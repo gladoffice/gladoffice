@@ -15,7 +15,8 @@ large classical piece 1.77 MB). It stays plain text, so a person, an AI and git 
 and every JSON tool still opens it. It is not a `.glad` kind: `.glad` belongs to the
 artboard. It is in `textFormats` (`packages/platform/src/platform.ts`), so it is never
 offered as plain text to rename. A score holds no binary media (samples are synthesized
-from the instrument tables), so there is no container.
+from the instrument tables), so there is no container yet: a ZIP package for sampled
+instruments is reserved for Beta (Kept instrument sounds, below).
 
 **Schema 2: organised by bar** (owner decision, 2026-11-25, before the Alpha release). A
 section's `bars` is a list of bar objects, one per bar, each holding its tracks' strings
@@ -37,7 +38,10 @@ file, the CLI, MCP and the in-app AI (owner decision, 2026-11-25).
 
 **Versions.** Like `.gladdoc`, `.gladsheet` and the SVG editor, `.gladmusic` uses
 `readVersion` from `@gladoffice/gladformat` ([Versions and extensions](../../format/README.md)).
-`schema` is the major version. This version writes **2.0** and omits `minor`.
+`schema` is the major version. This version reads **2.1** (`FILE_MINOR` 1: a track's kept
+sound, `instrument.engine` and `instrument.voice`, below) and writes the lowest version
+that holds the song: 2.1 (`"minor": 1`) when a track keeps its sound, else 2.0 with
+`minor` omitted, so a file without kept sounds stays a 2.0 file byte for byte.
 
 - A higher major version is refused. For `"schema": 3`, the message is "this song was made
   with a newer GladOffice (schema 3; this version reads 2)". A lower major version gives
@@ -57,7 +61,7 @@ file, the CLI, MCP and the in-app AI (owner decision, 2026-11-25).
 
 The envelope has a JSON Schema (2020-12), `gladmusicSchema()` in
 `packages/music-core/src/file-schema.ts`, published at `gladoffice.com/schema/gladmusic.json`
-(the current version) and `schema/gladmusic-2.0.json` (pinned). It checks the envelope's
+(the current version) and `schema/gladmusic-2.1.json` (pinned). It checks the envelope's
 structure and value types; the strings inside are checked by the grammar and the gate. The
 schema is also kept as data in `packages/music-core/src/file-schema.json`
 (`bun run gen:gladmusic-schema`), which the site build publishes: the schema's code reaches
@@ -144,6 +148,43 @@ unknown preset falls back by role: the role's preset for an auto track, the pian
 notes`, `setTrackInstrument stays strict for new writes`;
   (`apps/music/tests/names.test.ts`): `the issue list explains an unknown preset and an
 unused parameter`.
+
+- **Kept instrument sounds** (owner decision, 2026-11-30; music.md, Instrument sounds as
+  data). A track's `instrument` may hold `engine` (the voice engine version, a whole number
+  1 to 1000) and `voice` (the full voice description); both or neither. The model keeps
+  them as written (`Track.instrument.engine`, `.voice`); `writeMusicText` writes them after
+  `params`, the voice's numbers exactly as JSON writes them (not rounded), and the file's
+  `"minor": 1` when any track has them.
+  - _Reading_ (`readMusicFile`, after the zod gate): `validateVoice`
+    (`synth/voice-data.ts`) checks a voice of this engine strictly and throws
+    `MusicFileError` with the path (`tracks[2].instrument.voice.nodes[1].cutoff: 30000 is
+outside 1-24000`). A voice of a newer `engine` is checked only for its size (an object
+    of at most 64 KiB of JSON, nested at most 8 deep). A voice with an unknown node type or
+    a `sampler` node is checked for its structure (ids, inputs, sizes) but not that node's
+    fields.
+  - _Playing_ (`trackVoice`, `synth/voice-render.ts`): a playable kept voice plays with the
+    track's `params`, defaults from the voice's specs, each value clamped to its spec's
+    range; else the track's preset plays as before (`playedTrack`, `effectiveParams`). A
+    playable kept voice also plays for a preset name this version does not know, so no
+    `unknown-preset` is reported for it. A segment's and an event's cache keys hold the
+    kept voice, so two tracks of one preset with different voices never share a render;
+    the random seeds still come from the preset name, so a kept voice sounds exactly as
+    its preset did.
+  - _Check_: `voice-unplayable` (warning; `value` the reason `sampler`, `node` or `engine`,
+    `preset` the preset that plays instead): "this file uses sampled instruments, which
+    this version cannot play yet; the track plays as Y", "the kept sound uses “X”, which
+    this version does not have; the track plays as Y", "the kept sound needs a newer
+    GladOffice (engine N); the track plays as Y".
+  - _The package_ (reserved for Beta): bytes that start with the ZIP local header `PK\3\4`
+    are a package (`isMusicPackage`). `readMusicFile` refuses it; `readMusicPackage`
+    (`@gladoffice/music-core/package`, its own module, so the unzipper loads only when a
+    package is opened) reads its `score.gladmusic` entry (at most 64 MiB inflated; nothing
+    else is inflated) through the same gate and says so (`packaged: true`); the
+    editor opens it read-only until Save As with the notice "This song uses sampled
+    instruments, which this version cannot play yet…", and the CLI refuses to write it back
+    in place, as for a newer minor version. A package without that entry is refused ("not
+    a .gladmusic package: it has no score.gladmusic").
+  - Tests: music.md, Instrument sounds as data.
 
 - **Unknown fields and `extensions`** (owner decision, 2026-11-24; the same rule as
   `.glad`). A key the format does not define is refused, and the error names its path
@@ -383,6 +424,12 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | sound      | `setTrackInstrument`, `setTrackMix`, `setSectionMix`, `setTrackPattern`, `setMaster`                                                                                     |
 | song       | `setGlobal` (bpm, key, time signature), `setMeta`, `transposePiece`                                                                                                      |
 
+- `setMaster {keepSounds}` (owner decision, 2026-11-30; music.md, Instrument sounds as
+  data): `true` gives every track whose preset this version has, and that keeps no voice
+  yet, its preset's resolved voice and `engine`; `false` removes every track's kept voice.
+  While a track keeps a voice, every op batch ends by giving the same to a track that keeps
+  none (a new track, a track with a new preset), so the song keeps all its sounds or none.
+  `setTrackInstrument` with a `preset` replaces the instrument and so its kept voice.
 - `setBarNotes {section, bar, track?, voice?, notes}` writes whole bars from the text
   `music_read` prints for a track's bar (owner, 2026-11-18; audit M1): `notes` is the
   text after `t1: ` on a bar's line, and `|` starts the next bar (a `|` inside braced
@@ -718,7 +765,8 @@ time signature (`bar-underfull`, `bar-overfull`), notes outside the instrument's
 key change (`unknown-key`), parameters out of range, also a bar's tempo or ramp
 (`param-range`), an instrument preset this version does not know (`unknown-preset`,
 warning) and a parameter its preset no longer has (`unused-param`, warning; File format,
-Renamed and removed instruments), a form that is empty, a grace note with no note after it
+Renamed and removed instruments), a kept instrument sound this version cannot play
+(`voice-unplayable`, warning; File format, Kept instrument sounds), a form that is empty, a grace note with no note after it
 (`grace-dangling`, warning), a hairpin with no end (`hairpin-open`, warning) and a
 slur with no end (`slur-open`, warning).
 

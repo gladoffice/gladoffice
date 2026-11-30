@@ -1,0 +1,222 @@
+// SPDX-License-Identifier: Apache-2.0
+// Instrument sounds as data (docs/spec/music.md; docs/format/gladmusic.md, Kept instrument
+// sounds): every preset is voice data, a file may keep its tracks' voices, and the reader
+// checks them strictly.
+import { readFileSync } from 'node:fs'
+import { zipSync, strToU8 } from 'fflate'
+import { describe, expect, it } from 'vitest'
+import {
+  PRESET_NAMES,
+  applyMusicOps,
+  checkScore,
+  isMusicPackage,
+  newScore,
+  parseMusicFile,
+  readMusicFile,
+  renderScore,
+  serializeText,
+  trackVoice,
+  type MusicDoc,
+} from '../src'
+import { readMusicPackage } from '../src/file-package'
+import { CORE_VOICES } from '../src/synth/core-voices'
+import { mulberry32 } from '../src/synth/prng'
+import { ENGINE_VERSION, presetVoice, validateVoice } from '../src/synth/voice-data'
+import { renderVoiceData } from '../src/synth/voice-render'
+
+const kept = (doc: MusicDoc): MusicDoc => {
+  const result = applyMusicOps(doc, [{ op: 'setMaster', keepSounds: true }])
+  if ('failure' in result) throw new Error(result.failure.error)
+  return result.doc
+}
+/** A new score keeping its sounds, as file JSON, with one track's voice changed by `edit`. */
+const withVoice = (edit: (voice: Record<string, any>, instrument: Record<string, any>) => void) => {
+  const file = JSON.parse(serializeText(kept(newScore())))
+  const instrument = file.tracks.find((t: { id: string }) => t.id === 'arp').instrument
+  edit(instrument.voice, instrument)
+  return JSON.stringify(file)
+}
+const render = (doc: MusicDoc) => renderScore(doc, { to: 3, sampleRate: 22_050 })
+
+describe('instrument sounds as data', () => {
+  it('every preset is voice data the strict validator accepts', () => {
+    for (const preset of PRESET_NAMES) {
+      const voice = JSON.parse(JSON.stringify(presetVoice(preset)))
+      expect(() => validateVoice(voice, ENGINE_VERSION, preset), preset).not.toThrow()
+    }
+    // the eight original presets are graphs; every other preset names its model
+    const graphs = PRESET_NAMES.filter((p) => !presetVoice(p).nodes[0]!.type.startsWith('model:'))
+    expect(graphs.sort()).toEqual(Object.keys(CORE_VOICES).sort())
+    // the format page's example is the pluck preset's own voice
+    const page = readFileSync(new URL('../../../docs/format/gladmusic.md', import.meta.url), 'utf8')
+    const example = JSON.parse(/```jsonc\n([\s\S]*?)```/.exec(page)![1]!)
+    expect(example.voice).toEqual(JSON.parse(JSON.stringify(CORE_VOICES.pluck)))
+  })
+
+  it('a kept voice renders exactly as its preset', () => {
+    const doc = newScore()
+    const a = render(doc)
+    const b = render(kept(doc))
+    expect(b.left).toEqual(a.left)
+    expect(b.right).toEqual(a.right)
+    expect(a.left.some((x) => x !== 0)).toBe(true)
+  })
+
+  it('a track that keeps its sound round-trips through the file', () => {
+    const doc = kept(newScore())
+    const text = serializeText(doc)
+    const file = JSON.parse(text)
+    expect(file.minor).toBe(1)
+    for (const track of file.tracks) {
+      expect(track.instrument.engine).toBe(ENGINE_VERSION)
+      expect(track.instrument.voice).toEqual(presetVoice(track.instrument.preset))
+    }
+    const read = parseMusicFile(text)
+    expect(read).toEqual(doc)
+    expect(serializeText(read)).toBe(text)
+    expect(checkScore(read)).toEqual([])
+  })
+
+  it('a file without kept sounds is written as 2.0, with them as 2.1', () => {
+    const plain = JSON.parse(serializeText(newScore()))
+    expect(plain).not.toHaveProperty('minor')
+    expect(JSON.stringify(plain)).not.toContain('"voice"')
+    expect(JSON.parse(serializeText(kept(newScore()))).minor).toBe(1)
+  })
+
+  it('a kept sound plays the same after the app’s preset changes', () => {
+    const doc = parseMusicFile(serializeText(kept(newScore())))
+    const arp = doc.tracks.find((t) => t.id === 'arp')!
+    const play = (track: typeof arp) => {
+      const { voice, params } = trackVoice(track)
+      return renderVoiceData(voice, params, [60, 64], 0.5, 0.8, 22_050, mulberry32(3))
+    }
+    const unkept = { ...arp, instrument: { preset: arp.instrument.preset, params: {} } }
+    const before = play(arp)
+    const presetBefore = play(unkept)
+    // a later version changes the pluck preset's attack
+    const envelope = CORE_VOICES.pluck.nodes[1] as { attack: number }
+    const attack = envelope.attack
+    envelope.attack = 0.2
+    try {
+      expect(play(arp)).toEqual(before)
+      expect(play(unkept)).not.toEqual(presetBefore)
+    } finally {
+      envelope.attack = attack
+    }
+  })
+
+  it('bad voice data is refused with its path', () => {
+    const refused = (edit: Parameters<typeof withVoice>[0], message: string) =>
+      expect(() => parseMusicFile(withVoice(edit))).toThrow(message)
+    const at = 'tracks[2].instrument'
+    refused((v) => (v.nodes[1].release = 99), `${at}.voice.nodes[1].release: 99 is outside 0-30`)
+    refused((v) => (v.nodes[1].extra = 1), `${at}.voice.nodes[1].extra: unknown field`)
+    refused(
+      (v) => (v.nodes[1].in = 'later'),
+      `${at}.voice.nodes[1].in: an input names an earlier node`,
+    )
+    refused((v) => (v.nodes[0].count = { param: 'missing' }), 'is not a parameter of the voice')
+    refused(
+      (v) => (v.params.harmonics.max = 500),
+      `${at}.voice.nodes[0].count: parameter "harmonics" ranges 1-500, outside 1-64`,
+    )
+    refused(
+      (v) =>
+        (v.nodes = Array.from({ length: 40 }, (_, i) => ({ id: `n${i}`, type: 'noise', diff: 0 }))),
+      'expected 1 to 32 nodes',
+    )
+    refused((v) => (v.nodes[0].id = 'out'), 'duplicate node id')
+    refused((v) => (v.code = 'alert(1)'), `${at}.voice.code: unknown field`)
+    refused((v) => (v.nodes[0].count = Number.MAX_VALUE), 'expected a number or {"param": name}')
+    refused(
+      (v) => (v.params.big = { default: 0, min: 0, max: 1, note: 'x'.repeat(70_000) }),
+      'a voice is at most',
+    )
+    refused((v) => (v.seconds = { ring: 60, per: 1 }), 'ring / per is at most 30 seconds')
+    refused((_, i) => delete i.engine, `${at}: engine and voice come together`)
+  })
+
+  it('an unknown node type keeps the voice and plays the preset with a notice', () => {
+    const text = withVoice((v) => v.nodes.push({ id: 'shimmer', type: 'granular', grains: 64 }))
+    const doc = parseMusicFile(text)
+    const arp = doc.tracks.find((t) => t.id === 'arp')!
+    expect(trackVoice(arp).voice).toBe(presetVoice('pluck'))
+    expect(checkScore(doc)).toEqual([
+      expect.objectContaining({
+        code: 'voice-unplayable',
+        track: 'arp',
+        value: 'node',
+        preset: 'pluck',
+      }),
+    ])
+    // kept as written, so a save loses nothing
+    expect(JSON.parse(serializeText(doc))).toEqual(JSON.parse(text))
+  })
+
+  it('a newer engine keeps the voice and plays the preset with a notice', () => {
+    const text = withVoice((v, i) => {
+      i.engine = 2
+      v.nodes[0].anything = 'a newer engine’s field'
+    })
+    const doc = parseMusicFile(text)
+    expect(checkScore(doc)).toEqual([
+      expect.objectContaining({ code: 'voice-unplayable', value: 'engine', parameter: '2' }),
+    ])
+    expect(JSON.parse(serializeText(doc))).toEqual(JSON.parse(text))
+  })
+
+  it('a sampler voice opens with the sampled-instruments notice', () => {
+    const sampler = {
+      id: 'out',
+      type: 'sampler',
+      zones: [{ sample: 'samples/c4.flac', root: 60, keys: [55, 66], velocities: [0, 1] }],
+    }
+    const doc = parseMusicFile(withVoice((v) => (v.nodes = [sampler])))
+    const [issue] = checkScore(doc)
+    expect(issue).toMatchObject({ code: 'voice-unplayable', value: 'sampler', preset: 'pluck' })
+    expect(issue!.message).toContain(
+      'this file uses sampled instruments, which this version cannot play yet',
+    )
+    expect(render(doc).left.some((x) => x !== 0)).toBe(true)
+  })
+
+  it('a .gladmusic package opens its score read-only with the sampled-instruments notice', () => {
+    const score = withVoice((v) => (v.nodes = [{ id: 'out', type: 'sampler', zones: [] }]))
+    const bytes = zipSync({
+      'score.gladmusic': strToU8(score),
+      'samples/c4.flac': new Uint8Array([1, 2, 3]),
+    })
+    expect(isMusicPackage(bytes)).toBe(true)
+    expect(isMusicPackage(strToU8(score))).toBe(false)
+    const read = readMusicPackage(bytes)
+    expect(read.packaged).toBe(true)
+    expect(read.doc).toEqual(parseMusicFile(score))
+    expect(checkScore(read.doc)[0]!.code).toBe('voice-unplayable')
+    // the strict gate leaves a package to its reader, which loads on use
+    expect(() => readMusicFile(bytes)).toThrow('read it with readMusicPackage')
+    expect(() => readMusicPackage(zipSync({ 'other.json': strToU8('{}') }))).toThrow(
+      'not a .gladmusic package: it has no score.gladmusic',
+    )
+  })
+
+  it('setMaster keepSounds keeps every track’s voice and removes them again', () => {
+    const doc = kept(newScore())
+    expect(
+      doc.tracks.every((t) => t.instrument.engine === ENGINE_VERSION && t.instrument.voice),
+    ).toBe(true)
+    // a new track and a new preset keep theirs too
+    const more = applyMusicOps(doc, [
+      { op: 'addTrack', role: 'bass' },
+      { op: 'setTrackInstrument', track: 'arp', preset: 'violin' },
+    ])
+    if ('failure' in more) throw new Error(more.failure.error)
+    expect(more.doc.tracks.every((t) => t.instrument.voice)).toBe(true)
+    expect(more.doc.tracks.find((t) => t.id === 'arp')!.instrument.voice).toEqual(
+      presetVoice('violin'),
+    )
+    const off = applyMusicOps(more.doc, [{ op: 'setMaster', keepSounds: false }])
+    if ('failure' in off) throw new Error(off.failure.error)
+    expect(off.doc.tracks.some((t) => t.instrument.voice || t.instrument.engine)).toBe(false)
+  })
+})

@@ -2,7 +2,7 @@
 /**
  * The JSON Schema (2020-12) of the `.gladmusic` envelope (docs/format/gladmusic.md;
  * format-ops.md, File format › Versions), published at gladoffice.com/schema/gladmusic.json
- * and gladmusic-2.0.json. It checks the structure, keys, types and ranges; the bar, event
+ * and gladmusic-2.1.json. It checks the structure, keys, types and ranges; the bar, event
  * and pattern strings are checked by the grammar and the strict gate (`readMusicFile`).
  */
 import { MAX_BARS, MAX_FORM, MAX_SECTIONS, MAX_TRACKS } from './file'
@@ -65,11 +65,21 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
       kind: { enum: ['notes', 'auto'] },
       role: { enum: ['pad', 'arp', 'bass', 'drums'] },
       pattern: { type: 'string', description: 'a pattern string (docs/format/gladmusic.md)' },
-      instrument: object({
-        // a preset this version does not know is kept (docs/format/README.md)
-        preset: { type: 'string', pattern: CATALOG_NAME.source, examples: [...PRESET_NAMES] },
-        params: { type: 'object', additionalProperties: number },
-      }),
+      instrument: object(
+        {
+          // a preset this version does not know is kept (docs/format/README.md)
+          preset: { type: 'string', pattern: CATALOG_NAME.source, examples: [...PRESET_NAMES] },
+          params: { type: 'object', additionalProperties: number },
+          // a kept sound (2.1): both or neither; the voice's rules are the gate's
+          engine: { type: 'integer', minimum: 1, maximum: 1000 },
+          voice: {
+            type: 'object',
+            description:
+              "the track's sound as data: params, pitches, seconds and nodes (docs/format/gladmusic.md, Kept instrument sounds)",
+          },
+        },
+        ['preset', 'params'],
+      ),
       mix: object({
         gainDb: number,
         pan: number,
@@ -119,7 +129,7 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
     ...(id_ ? { $id: id_ } : {}),
     title: `GladOffice music score (.gladmusic, schema ${FILE_SCHEMA})`,
     description:
-      "A .gladmusic file (https://gladoffice.com/agents.md): a song or score as UTF-8 JSON whose sections hold one object per bar, with each track's notes, the chord symbols and the accompaniment patterns as compact text strings. This schema checks the envelope of a file of minor version 0; the strings follow the grammar of docs/format/gladmusic.md.",
+      "A .gladmusic file (https://gladoffice.com/agents.md): a song or score as UTF-8 JSON whose sections hold one object per bar, with each track's notes, the chord symbols and the accompaniment patterns as compact text strings. This schema checks the envelope of a file of minor version 1 or below; the strings follow the grammar of docs/format/gladmusic.md.",
     ...object(
       {
         format: { const: 'gladmusic' },

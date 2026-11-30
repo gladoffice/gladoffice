@@ -868,7 +868,10 @@ export const kindBuild = {
   music: {
     source: '/apps/music/src/index.ts',
     mount: 'page',
-    firstOpenMs: 2390,
+    // 2390 → 2420 (2026-11-30, feat/gladmusic-voice): the strict gate checks a kept instrument
+    // sound before the score plays, so the voice validator and the core voices' data load with
+    // the reader (docs/spec/music.md, Instrument sounds as data); the package reader is lazy
+    firstOpenMs: 2420,
     likelyAfterOpen: [
       {
         module: /\/apps\/music\/src\/score-export\.ts$/,

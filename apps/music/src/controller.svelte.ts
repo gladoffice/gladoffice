@@ -74,6 +74,11 @@ export class MusicController {
    */
   readOnly = $state(false)
   /**
+   * Why it is read-only: a newer file's notice, or a sampled-instruments package's
+   * (docs/spec/music.md, Instrument sounds as data).
+   */
+  notice: 'newerFile' | 'sampledFile' = 'newerFile'
+  /**
    * The file is edited in another window (docs/spec/shell.md, Same file in several windows):
    * every edit is refused, Undo and Redo included, until Edit here.
    */

@@ -18,8 +18,8 @@ a file of a newer minor version opens read-only ([README.md](README.md), Status)
 | Extension     | `.gladmusic`                             |
 | Media type    | `application/vnd.gladoffice.music+json`  |
 | Encoding      | UTF-8 JSON (a leading byte order mark is ignored) |
-| Version field | `"schema": 2` (this version is 2.0; Versions and extensions) |
-| JSON Schema   | [gladoffice.com/schema/gladmusic.json](https://gladoffice.com/schema/gladmusic.json) (pinned: [gladmusic-2.0.json](https://gladoffice.com/schema/gladmusic-2.0.json)) |
+| Version field | `"schema": 2` and, for a file whose tracks keep their sounds, `"minor": 1` (this version is 2.1; Versions and extensions) |
+| JSON Schema   | [gladoffice.com/schema/gladmusic.json](https://gladoffice.com/schema/gladmusic.json) (pinned: [gladmusic-2.1.json](https://gladoffice.com/schema/gladmusic-2.1.json)) |
 | Reader        | `readMusicFile` / `parseMusicFile` (`packages/music-core/src/file.ts`) |
 | Writer        | `serializeText` / `writeMusicText` (`packages/music-core/src/file-text.ts`) |
 
@@ -80,7 +80,7 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | ---------- | ----- |
 | `format`   | always `"gladmusic"` |
 | `schema`   | the major version, `2` |
-| `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice 2.0 writes none |
+| `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice writes `1` when a track keeps its sound (`instrument.voice`), and none otherwise |
 | `synth`    | the synth version the file was made for, a whole number 1 or more; GladOffice writes `1` (absent: 1). A later GladOffice whose instruments sound different raises it and keeps a file of an older `synth` sounding as it did, or says that it plays it differently; a file of a higher `synth` than the reader has plays with the reader's own synth, which may sound different, and is written back with its number |
 | `meta`     | `title` (string; the file's own, never taken from the file name), optional `composer`, optional `source` (where a library piece was transcribed from: `url`, `edition?`, `license` `"CC0"` or `"public-domain"`, `deviations` (a list), `others?`, `record?`) |
 | `global`   | `bpm` (number), `key` (`"D major"`, `"B minor"`), `timeSig` (`[upper, lower]`, upper 1 to 16, lower 2, 4 or 8) |
@@ -100,7 +100,7 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | `kind`       | `"notes"` (written notes) or `"auto"` (plays a pattern from the chord symbols) |
 | `role`       | auto tracks only, required there: `pad`, `arp`, `bass` or `drums` |
 | `pattern`    | auto tracks only, required there: a pattern string of the track's role (below) |
-| `instrument` | `preset` (an instrument name such as `piano`, `violin`, `flute`, `fingerBass`, `kick`; the list is `PRESET_NAMES` in `packages/music-core/src/model.ts`; a renamed preset opens under its new name; a name this version does not know is kept with its `params` and plays as a fallback: the nearest preset for a removed one, else its role's preset for an auto track, else the piano: README, Names from a growing list) and `params` (an object of that preset's parameter names to numbers; `{}` keeps the preset's defaults; a name the preset no longer has is kept but does not play) |
+| `instrument` | `preset` (an instrument name such as `piano`, `violin`, `flute`, `fingerBass`, `kick`; the list is `PRESET_NAMES` in `packages/music-core/src/model.ts`; a renamed preset opens under its new name; a name this version does not know is kept with its `params` and plays as a fallback: the nearest preset for a removed one, else its role's preset for an auto track, else the piano: README, Names from a growing list) and `params` (an object of that preset's parameter names to numbers; `{}` keeps the preset's defaults; a name the preset no longer has is kept but does not play); optional, both or neither (2.1): `engine` (the voice engine version, a whole number 1 to 1000; GladOffice writes `1`) and `voice` (the track's sound itself, below: Kept instrument sounds) |
 | `mix`        | `gainDb`, `pan`, `reverbSend` (numbers), `mute`, `solo` (booleans); all five are written |
 | `clef`       | notes tracks only, optional: `treble`, `bass`, `alto` or `tenor`; absent, the app chooses |
 | `extensions` | optional; data of other programs, kept verbatim and never interpreted |
@@ -302,6 +302,95 @@ drums steps=0.9,0,0.4,0 pitch=42
 
 A pattern must fit its track's role.
 
+## Kept instrument sounds
+
+A track's sound is normally its preset, as the GladOffice that plays the file makes it:
+a later version that improves a preset changes how the file sounds. A file can instead
+**keep its sounds** (version 2.1; docs/spec/music.md, Instrument sounds as data): the
+track's `instrument` then also holds `engine` and `voice`, the full description of the
+sound in data, and every GladOffice that has that engine plays it the same.
+
+```jsonc
+{
+  "preset": "pluck",
+  "params": {"release": 0.4},
+  "engine": 1,
+  "voice": {
+    "params": {
+      "harmonics": {"default": 8, "min": 1, "max": 32, "step": 1},
+      "baseDecay": {"default": 3, "min": 0, "max": 40, "step": 0.1},
+      "decaySlope": {"default": 2.5, "min": 0, "max": 20, "step": 0.1},
+      "release": {"default": 0.25, "min": 0.01, "max": 5, "step": 0.01, "unit": "s"}
+    },
+    "pitches": "each",
+    "seconds": {"hold": 1, "plus": {"param": "release"}},
+    "nodes": [
+      {"id": "tone", "type": "partials", "count": {"param": "harmonics"}, "slope": {"param": "decaySlope"}},
+      {"id": "out", "type": "envelope", "in": "tone", "attack": 0.002, "release": {"param": "release"}, "decay": {"param": "baseDecay"}}
+    ]
+  }
+}
+```
+
+A voice is an object of:
+
+| Key       | Value |
+| --------- | ----- |
+| `params`  | 0 to 64 parameters: a name (a letter, then up to 39 letters, digits or `_`) → `default`, `min`, `max` (numbers, min ≤ default ≤ max, at most 10⁶ in size), optional `step` (above 0) and `unit` (`s`, `Hz`, `cents` or `""`). The track's `params` give the values; a value is clamped to its range, a missing one is the default |
+| `pitches` | how a chord plays: `each` (every pitch through the graph, summed), `chord` (all pitches through one graph run) or `once` (a drum: one run, at the first pitch); a graph with a `model:` node has none (the model decides) |
+| `seconds` | how long one note sounds, from the time it is held: `hold` (a factor, 0 to 4) × the held time, plus `plus` (0 to 30 s), plus `ring` (0 to 60) / `per` (0.05 to 1000; at most 30 s); `ring` and `per` come together. A graph with a `model:` node has none |
+| `nodes`   | 1 to 32 nodes, run in order; the last one is the sound |
+
+A node is `id` (a lower-case letter, then up to 23 letters or digits; unique), `type`, `in`
+for a processor (the id of an earlier node; a list of 2 to 16 for `mix`), and its fields.
+A field is a number or `{"param": "name"}`, one of the voice's parameters, allowed only
+when the parameter's whole range lies within the field's bounds. A field with a default
+may be left out. A whole JSON voice is at most 64 KiB. The node types of engine 1:
+
+| Type | Kind | Fields |
+| ---- | ---- | ------ |
+| `partials` | source | `count` (1 to 64 harmonics, rounded), `slope` (0 to 100: harmonic k fades as e^(−slope·k·t)), `rolloff` (0 to 8, default 1: harmonic k's level is k^−rolloff) |
+| `table` | source | `count`, `rolloff` (as `partials`, without fading), `unison` (1 to 16 copies, rounded), `detune` (0 to 100 cents: the copies spread evenly over ±detune); each copy starts at a random phase |
+| `saw` | source | `unison`, `detune` (as `table`): band-limited sawtooth copies, each at 1/unison, at random phases |
+| `pulse` | source | `width` (0.01 to 0.99), `vibratoDepth` (0 to 1200 cents), `vibratoRate` (0 to 50 Hz): a band-limited pulse |
+| `sine` | source | `ratio` (0.125 to 32 times the pitch), `gain` (0 to 16, default 1), `fall` (0 to 1000, default 0: the gain fades as e^(−fall·t)); silent at or above half the sample rate |
+| `sweep` | source | `freq`, `sweep` (0 to 20000 Hz), `sweepDecay` (0 to 1000): a sine at freq + sweep·e^(−sweepDecay·t), whatever the pitch |
+| `partial` | source | `freq` (0 to 20000 Hz), `gain` (0 to 16), `decay` (0 to 1000): a sine at a fixed frequency fading as e^(−decay·t) |
+| `noise` | source | `diff` (0, 1 or 2, a plain number: Gaussian noise differenced that often), `gain` (0 to 16, default 1) |
+| `model:NAME` | source | none: GladOffice's built-in model `NAME` (one of the presets other than the eight above, such as `model:violin`) plays the note with all the voice's parameters; at most one in a voice |
+| `envelope` | processor | `attack` (0 to 30 s, a linear rise), `hold` (0 to 4, default 1: × the held time), `release` (0 to 30 s, a linear fall after it), `decay` (0 to 1000, default 0: × e^(−decay·t)) |
+| `decay` | processor | `rate` (0 to 1000), `gain` (0 to 16, default 1): × gain·e^(−rate·t) |
+| `lowpass` | processor | `cutoff` (1 to 24000 Hz): a one-pole low-pass filter |
+| `gain` | processor | `gain` (0 to 16) |
+| `mix` | processor | none: the sum of its inputs, in order |
+| `sampler` | source | reserved (Sampled instruments, below) |
+
+The eight presets `pluck`, `pad`, `bass`, `squareLead`, `stringPad`, `kick`, `snare` and
+`hat` are graphs of these nodes; every other preset is a `model:` node with its
+parameters. An `engine` above the reader's, or a node type it does not know, keeps the
+voice as written (and writes it back), and the track plays its preset instead, with a
+notice; malformed voice data refuses the file (Validation).
+
+### Sampled instruments
+
+Reserved for a later version; GladOffice 2.1 cannot play them yet. A `sampler` node plays
+recordings:
+
+```jsonc
+{"id": "out", "type": "sampler", "zones": [{"sample": "samples/c4.flac", "root": 60, "keys": [55, 66], "velocities": [0, 1], "loop": [44100, 88200]}]}
+```
+
+`zones` lists key ranges (MIDI, inclusive) and velocity ranges (0 to 1), each with the
+sample file it plays, its root pitch and optional loop points (in samples). The samples
+travel in a **package**: a ZIP file with the `.gladmusic` extension and the media type
+`application/vnd.gladoffice.music+zip`, holding `score.gladmusic` (the score, a JSON file
+as on this page) and a `samples/` folder. A reader tells it from a JSON file by its first
+four bytes, the ZIP signature `PK` 03 04 (a JSON file starts with `{`, white space or a
+byte order mark). GladOffice 2.1 opens a package's score read-only, plays a sampler track
+as its preset and says "this file uses sampled instruments, which this version cannot play
+yet"; saving a copy with Save As writes the score alone. GladOffice ships no recordings:
+the samples in a file are the user's own, and their licence is the user's responsibility.
+
 ## A worked example
 
 ```json
@@ -429,14 +518,17 @@ file changes none of its bytes.
 
 ## Versions and extensions
 
-`schema` is the major version and the optional `minor` the minor one; this version is 2.0
-(`"schema": 2`, no `minor`). Following the rule of [README.md](README.md) (Versions and
-extensions):
+`schema` is the major version and the optional `minor` the minor one; this version is 2.1.
+Version 2.1 added a track's kept sound (`instrument.engine` and `instrument.voice`: Kept
+instrument sounds); a 2.0 reader opens such a file read-only and plays the presets.
+GladOffice writes the lowest version that holds the song: `"minor": 1` when a track keeps
+its sound, and no `minor` (2.0) otherwise. Following the rule of [README.md](README.md)
+(Versions and extensions):
 
 - A file of a **newer major** version (`"schema": 3`) is refused with "this song was made
   with a newer GladOffice (schema 3; this version reads 2)". An older schema gives "schema
   is not 2". A missing or non-integer schema gives "schema is not a number".
-- A file of the same major and a **newer minor** version (`"schema": 2, "minor": 1`) opens:
+- A file of the same major and a **newer minor** version (`"schema": 2, "minor": 2`) opens:
   keys this version does not define and marks its grammar does not have (an unknown `;mark`
   or `;name=value` in an event string, an unknown `name=value` in a bar string, an unknown
   field of a pattern) are ignored. GladOffice says the file was made by a newer GladOffice
@@ -487,7 +579,12 @@ file (`sections[0].bars[3].melody`) and the token. It refuses:
   one verse on a note, a `blend` that is not a chord taking time without `chordVel`, and a
   chord symbol past the bar's beats;
 - more than 64 sections, 4096 bars a section, 256 `form` entries, 64 tracks or 256 events
-  a track in one bar, and values outside the ranges in `packages/music-core/src/file.ts`.
+  a track in one bar, and values outside the ranges in `packages/music-core/src/file.ts`;
+- an `engine` without a `voice` or a `voice` without an `engine`, and voice data that
+  breaks the rules of Kept instrument sounds: a key a node or the voice does not have, a
+  number outside its field's bounds, a parameter whose range does not fit the field that
+  uses it, an unknown parameter, an `in` that does not name an earlier node, a duplicate
+  id, more than 32 nodes or 64 parameters, more than 64 KiB of JSON (`tracks[0].instrument.voice.nodes[1].cutoff: 30000 is outside 1-24000`).
 
 Values that are well-formed but questionable open: a bar that is not full, a note out of
 an instrument's range, an unknown chord symbol, a parameter out of range. The score check

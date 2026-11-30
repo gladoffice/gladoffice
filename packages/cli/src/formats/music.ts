@@ -13,6 +13,7 @@ import {
   MusicFileError,
   parseChord,
   parseKey,
+  isMusicPackage,
   readMusicFile,
   PRESET_NAMES,
   renderScore,
@@ -22,6 +23,7 @@ import {
   type TimeSig,
 } from '@gladoffice/music-core'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
+import { readMusicPackage } from '@gladoffice/music-core/package'
 import { encodeFlacAudio } from '@gladoffice/music-core/flac'
 import { starterScore } from '@gladoffice/music/starter'
 import type {
@@ -54,13 +56,19 @@ import { MUSIC_STYLES, type MusicStyle } from '../commands/music'
 
 // ── files ──────────────────────────────────────────────────────────────
 
-/** Scores read from a file of a newer minor version (format-ops.md, File format › Versions). */
+/**
+ * Scores read from a file of a newer minor version (format-ops.md, File format › Versions)
+ * or from a package with samples (Kept instrument sounds): `packaged` holds the latter.
+ */
 const newer = new WeakSet<MusicDoc>()
+const packaged = new WeakSet<MusicDoc>()
 
 export function parseMusic(bytes: Uint8Array | string, file: string): MusicDoc {
   try {
-    const read = readMusicFile(bytes)
-    if (read.newer) newer.add(read.doc)
+    const isPackage = typeof bytes !== 'string' && isMusicPackage(bytes)
+    const read = isPackage ? readMusicPackage(bytes) : readMusicFile(bytes)
+    if (read.newer || isPackage) newer.add(read.doc)
+    if (isPackage) packaged.add(read.doc)
     return read.doc
   } catch (err) {
     if (err instanceof MusicFileError || err instanceof Error)
@@ -86,7 +94,9 @@ export function refuseNewerInPlace(doc: MusicDoc, input: string, output: string)
   if (newer.has(doc) && resolve(input) === resolve(output))
     throw new CliError(
       EXIT.usage,
-      `${input}: made by a newer GladOffice; it opens read-only, so it is not written back in place`,
+      packaged.has(doc)
+        ? `${input}: a package with sampled instruments, which this version cannot play yet; it opens read-only, so it is not written back in place`
+        : `${input}: made by a newer GladOffice; it opens read-only, so it is not written back in place`,
       undefined,
       {
         reason: 'invalid_file',
@@ -174,6 +184,7 @@ const CODES = {
   'slur-open': true,
   'unknown-preset': true,
   'unused-param': true,
+  'voice-unplayable': true,
 } satisfies Record<IssueCode, true>
 
 /** Every check `music check` runs (the checker's issue codes). */

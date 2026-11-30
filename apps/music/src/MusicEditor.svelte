@@ -168,7 +168,7 @@
   })
   // the newer-version notice goes once the song is saved as this version's file (Save As)
   $effect(() => {
-    if (!controller.readOnly && untrack(() => message?.key === 'newerFile')) message = null
+    if (!controller.readOnly && untrack(() => message?.key === controller.notice)) message = null
   })
   // a new export replaces whatever the line said before; its failure comes back as `failure`
   $effect(() => {
@@ -186,7 +186,7 @@
   /** What a refused edit says, in the user's language. */
   function explain(failure: OpFailure): MusicMessage {
     const error = failure.error
-    if (error === READ_ONLY) return { key: 'newerFile' }
+    if (error === READ_ONLY) return { key: controller.notice }
     const symbol = /unknown chord symbol "([^"]*)"/.exec(error)?.[1]
     if (symbol !== undefined) return { key: 'unknownChord', params: { symbol } }
     if (/crosses the bar line/.test(error)) return { key: 'crossesBarLine' }

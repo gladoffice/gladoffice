@@ -1954,7 +1954,7 @@ the picture site`, `a picture's name gives its picture site`).
     a newer minor added is rejected by the schema and still opens, read-only
     (docs/spec/gladdoc.md, one forward-compatibility rule).
   - **The `.gladmusic` JSON Schema** of the envelope: `schema/gladmusic.json` and
-    `schema/gladmusic-2.0.json` (`application/schema+json`, JSON Schema 2020-12), made by
+    `schema/gladmusic-2.1.json` (`application/schema+json`, JSON Schema 2020-12), made by
     `gladmusicSchema()` (`packages/music-core/src/file-schema.ts`) and kept as data in
     `file-schema.json` (`bun run gen:gladmusic-schema`; a test keeps it current), which the build
     publishes (the schema's code reaches packages Node cannot load with the Vite config; the

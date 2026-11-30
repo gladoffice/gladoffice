@@ -249,6 +249,14 @@ export function formatIssue(issue: Issue, doc: MusicDoc, strings: MusicStrings):
         fallback: presetLabel(issue.value as InstrumentPreset, strings),
       })
       break
+    case 'voice-unplayable': {
+      const fallback = presetLabel(issue.preset!, strings)
+      text =
+        issue.value === 'sampler'
+          ? t('issueVoiceSampled', { fallback })
+          : t('issueVoiceUnplayable', { fallback })
+      break
+    }
     case 'unused-param':
       text = t('issueUnusedParam', {
         parameter: issue.parameter!,

@@ -16,6 +16,7 @@ import {
   type Track,
 } from '../model'
 import { knownPreset } from '../preset-compat'
+import { keepSounds } from '../played-track'
 import { FreezeError, dropOverrides, freezeTrack, newTrack } from '../tracks'
 import { keyName, parseKey } from '../theory'
 import type { MusicOp } from './schemas'
@@ -279,12 +280,14 @@ export function applyStructureOp(
       return `${track.name} in ${where}: ${op.pattern === null ? 'silent' : op.pattern === 'inherit' ? 'inherits' : 'pattern'}`
     }
     case 'setMaster': {
-      const { op: _op, reverb, ...rest } = op
+      const { op: _op, reverb, keepSounds: keep, ...rest } = op
+      // the song's instrument sounds kept in it, or not (music.md, Instrument sounds as data)
+      if (keep !== undefined) keepSounds(doc, keep)
       Object.assign(doc.master, rest)
       // the default is not stored, so the file stays as it was (schema 4 only when needed)
       if (doc.master.compression === DEFAULT_COMPRESSION) delete doc.master.compression
       if (reverb) Object.assign(doc.master.reverb, reverb)
-      return `master: ${[...Object.keys(rest), ...(reverb ? Object.keys(reverb).map((k) => `reverb ${k}`) : [])].join(', ')}`
+      return `master: ${[...Object.keys(rest), ...(keep === undefined ? [] : [keep ? 'sounds kept' : 'sounds not kept']), ...(reverb ? Object.keys(reverb).map((k) => `reverb ${k}`) : [])].join(', ')}`
     }
     case 'setMeta': {
       if (op.title !== undefined) doc.meta.title = op.title

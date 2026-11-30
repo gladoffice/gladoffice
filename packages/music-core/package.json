@@ -22,7 +22,8 @@
     "./conform": "./src/conform.ts",
     "./synth/master": "./src/synth/master.ts",
     "./synth/prng": "./src/synth/prng.ts",
-    "./file-text": "./src/file-text.ts"
+    "./file-text": "./src/file-text.ts",
+    "./package": "./src/file-package.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

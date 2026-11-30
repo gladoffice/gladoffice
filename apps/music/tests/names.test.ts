@@ -37,6 +37,27 @@ describe('music issue list', () => {
       `${trackName(doc.tracks[1]!, en)}: This version has no instrument “gone”; the track plays as ${en.preset_pad}.`,
     ])
   })
+
+  it('the issue list explains a voice it cannot play', () => {
+    const doc = newScore()
+    const keep = (track: Track, type: string, engine = 1) =>
+      (track.instrument = {
+        ...track.instrument,
+        engine,
+        voice: { params: {}, nodes: [{ id: 'out', type }] },
+      })
+    keep(doc.tracks[0]!, 'sampler')
+    keep(doc.tracks[1]!, 'granular')
+    keep(doc.tracks[2]!, 'model:piano', 2)
+    const texts = checkScore(doc)
+      .filter((i) => i.code === 'voice-unplayable')
+      .map((i) => formatIssue(i, doc, en))
+    expect(texts).toEqual([
+      `${trackName(doc.tracks[0]!, en)}: This file uses sampled instruments, which this version cannot play yet; the track plays as ${en.preset_epiano}.`,
+      `${trackName(doc.tracks[1]!, en)}: The sound kept for this track needs a newer GladOffice; the track plays as ${en.preset_pad}.`,
+      `${trackName(doc.tracks[2]!, en)}: The sound kept for this track needs a newer GladOffice; the track plays as ${en.preset_pluck}.`,
+    ])
+  })
 })
 
 describe('music track names', () => {

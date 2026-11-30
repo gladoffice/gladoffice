@@ -599,10 +599,21 @@ Versions) opens with what this version does not know left out, and the status li
 copy you can edit." (`newerFile`). Every edit is refused with the same line, the AI's
 too (`MusicController.readOnly`). The file is never saved over: the editor asks the
 shell for `onSaveAsFirst`, so the tab's first Save opens the save picker, and a recovery
-copy is the file's own bytes. The Save As writes this version's file (schema 2.0, without
-what was left out); once it is written (`saved`), the tab edits that copy normally.
+copy is the file's own bytes. The Save As writes this version's file (schema 2.0 or 2.1,
+without what was left out); once it is written (`saved`), the tab edits that copy normally.
 Acceptance (`apps/music/tests/mount.test.ts`): `a file of a newer minor version opens
 read-only until Save As`.
+
+A `.gladmusic` package with sampled instruments (reserved for Beta; music.md, Instrument
+sounds as data) opens its score the same way, read-only until Save As, with "This song
+uses sampled instruments, which this version cannot play yet. It is read-only here; use
+Save As to keep a copy without the samples." (`sampledFile`) in place of `newerFile`, so
+the samples are never saved away.
+
+The Master tab (`MasterPanel.svelte`) ends with **Keep the instrument sounds in the file**
+(`keepSounds`, off for a new song; `setMaster {keepSounds}`; music.md, Instrument sounds
+as data). It is checked when a track keeps its voice. A track's sound sliders show the
+kept voice's parameters when it keeps one.
 
 The same refusal holds while the file is edited in another window (shell.md, Same file in
 several windows: `EditorHandle.setReadOnly`, `MusicController.lockedElsewhere`), Undo and Redo

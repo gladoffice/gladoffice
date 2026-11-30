@@ -4,6 +4,11 @@
  * the score `readMusicText` reads, and `serialize`, which writes with `writeMusicText`.
  */
 import { z } from 'zod'
+import {
+  validateVoice as validateVoiceData,
+  VoiceDataError,
+  type VoiceData,
+} from './synth/voice-data'
 import { BAR_KEY, MusicFileError, readMusicFileText, writeMusicText } from './file-text'
 import { FILE_MINOR, FILE_SCHEMA } from './file-version'
 import { sectionMixFields } from './section-mix'
@@ -260,6 +265,9 @@ const trackSchema = z.strictObject({
     // a preset this version does not know is kept (docs/format/README.md, Names from a growing list)
     preset: z.string().regex(CATALOG_NAME) as unknown as z.ZodType<InstrumentPreset>,
     params: z.record(z.string(), finite),
+    // a kept sound (format-ops.md, Kept instrument sounds): checked by validateVoice below
+    engine: z.number().int().min(1).max(1000).optional(),
+    voice: (z.unknown() as unknown as z.ZodType<VoiceData>).optional(),
   }),
   mix: z.strictObject({
     gainDb: finite,
@@ -344,14 +352,42 @@ export interface NewerFile {
 }
 
 /**
+ * Whether the bytes are a `.gladmusic` package (the ZIP local header; docs/format/gladmusic.md,
+ * Sampled instruments): `readMusicPackage` (`@gladoffice/music-core/package`, loaded on use)
+ * reads it.
+ */
+export const isMusicPackage = (bytes: Uint8Array) =>
+  bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 3 && bytes[3] === 4
+
+/** Kept voices: both fields or neither, and voice data that passes `validateVoice` (voice-data.ts). */
+function validateVoices(doc: MusicDoc): void {
+  doc.tracks.forEach((track, i) => {
+    const { engine, voice } = track.instrument
+    const at = `tracks[${i}].instrument`
+    if ((engine === undefined) !== (voice === undefined))
+      throw new MusicFileError('engine and voice come together', at)
+    if (voice === undefined) return
+    try {
+      validateVoiceData(voice, engine!, `${at}.voice`)
+    } catch (error) {
+      if (error instanceof VoiceDataError) throw new MusicFileError(error.message, error.path)
+      throw error
+    }
+  })
+}
+
+/**
  * The strict gate: a valid score, or `MusicFileError` with the path in the score model.
  * `newer` is set for a file of a newer minor version, read with what this version does not
  * know ignored: the editor opens it read-only (format-ops.md, File format › Versions).
+ * A package is refused here: `readMusicPackage` reads it (format-ops.md, Kept instrument sounds).
  */
 export function readMusicFile(input: Uint8Array | string): {
   doc: MusicDoc
   newer: NewerFile | null
 } {
+  if (typeof input !== 'string' && isMusicPackage(input))
+    throw new MusicFileError('a .gladmusic package: read it with readMusicPackage', '')
   const text =
     typeof input === 'string' ? input : new TextDecoder('utf-8', { fatal: true }).decode(input)
   const { doc: raw, minor } = readMusicFileText(text)
@@ -361,6 +397,7 @@ export function readMusicFile(input: Uint8Array | string): {
     if (parsed.success) {
       const doc = parsed.data as MusicDoc
       validateReferences(doc)
+      validateVoices(doc)
       return { doc, newer: lenient ? { schema: FILE_SCHEMA, minor } : null }
     }
     const issues = parsed.error.issues

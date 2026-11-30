@@ -6,7 +6,7 @@
  * `writeMusicText` writes a score in the file's fixed order and layout.
  */
 import { readVersion } from '@gladoffice/gladformat/version'
-import { FILE_MINOR, FILE_SCHEMA } from './file-version'
+import { FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
 import {
   ARTICULATIONS,
   DYNAMICS,
@@ -589,9 +589,9 @@ class BarObject {
   constructor(readonly entries: [string, string][]) {}
 }
 
-/** An `extensions` object: written as it is, its numbers as JSON writes them. */
+/** An `extensions` object or a kept voice: written as it is, its numbers as JSON writes them. */
 class Verbatim {
-  constructor(readonly value: Extensions) {}
+  constructor(readonly value: object) {}
 }
 const verbatim = (extensions: Extensions | undefined) =>
   extensions ? { extensions: new Verbatim(extensions) } : {}
@@ -666,7 +666,14 @@ function trackValue(t: Track): Record<string, unknown> {
     kind: t.kind,
     ...(t.role ? { role: t.role } : {}),
     ...(t.pattern ? { pattern: writePattern(t.pattern) } : {}),
-    instrument: { preset: t.instrument.preset, params },
+    instrument: {
+      preset: t.instrument.preset,
+      params,
+      // a kept sound, its numbers exactly as JSON writes them (format-ops.md, Kept instrument sounds)
+      ...(t.instrument.voice
+        ? { engine: t.instrument.engine, voice: new Verbatim(t.instrument.voice) }
+        : {}),
+    },
     mix: {
       gainDb: t.mix.gainDb,
       pan: t.mix.pan,
@@ -719,6 +726,8 @@ function envelope(doc: MusicDoc): Record<string, unknown> {
   return {
     format: 'gladmusic',
     schema: FILE_SCHEMA,
+    // the lowest version that holds the song: 2.1 for kept sounds, else 2.0 (format-ops.md, Versions)
+    ...(doc.tracks.some((t) => t.instrument.voice) ? { minor: VOICE_MINOR } : {}),
     synth: doc.synth ?? SYNTH_VERSION,
     meta: metaValue(doc.meta),
     global: {

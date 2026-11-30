@@ -6,11 +6,10 @@
  * a full render.
  */
 import { arrange, secondsAt, secondsFor, type Arrangement } from '../arrange'
-import { DRUM_PRESETS, type MusicDoc, type Track } from '../model'
-import { effectiveParams } from '../preset-compat'
-import { playedTrack } from '../played-track'
-import { renderVoice, voiceSeconds } from './instruments'
-import { voiceOf } from './instruments/index'
+import type { MusicDoc, Track } from '../model'
+import { trackVoice } from '../played-track'
+import type { VoiceData } from './voice-data'
+import { renderVoiceData, voiceDataSeconds } from './voice-render'
 import { applyMaster, compressorFor } from './master'
 import { renderMetronome, type MetronomeOptions } from '../metronome'
 import { hash32, mulberry32 } from './prng'
@@ -41,6 +40,12 @@ export interface SegmentSpec {
     recover?: number
   }[]
   params: Record<string, number>
+  /** what plays: the kept voice or the preset's (played-track.ts, `trackVoice`) */
+  voice: VoiceData
+  /** the voice as a render cache tells it apart */
+  voiceKey: string
+  /** a percussion voice: a hit's place in the bar seeds it too */
+  drum: boolean
   /** a cut tail's fade, [from, to) samples from the segment's start; it ends at the cut */
   cut?: [number, number]
 }
@@ -58,9 +63,8 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
   const specs: SegmentSpec[] = []
   const cuts = tailCuts(doc, arrangement, sr).tracks
   for (const { track: own, events } of arrangement.tracks) {
-    const track = playedTrack(own) // an unknown preset plays as the piano
-    const params = effectiveParams(track)
-    const legato = voiceOf(track.instrument.preset)?.legato
+    // a kept voice, else the preset's; an unknown preset plays as its fallback
+    const { track, voice, params, key: voiceKey, drum, legato, pizzicato } = trackVoice(own)
     const byBar = new Map<number, number[]>()
     events.forEach((event, i) => {
       const list = byBar.get(event.bar)
@@ -81,8 +85,7 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
           previous.pitches.length === 1 &&
           previous.start < e.start &&
           previous.start + previous.dur >= e.start - 1e-9
-        const pizz: true | undefined =
-          e.pizz && voiceOf(track.instrument.preset)?.pizzicato ? true : undefined
+        const pizz: true | undefined = e.pizz && pizzicato ? true : undefined
         return {
           ...(connected ? { previousMidi: previous.pitches[0]! } : {}),
           ...(e.from !== undefined && e.pitches.length === 1 && !pizz
@@ -98,15 +101,13 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
       })
       let length = Math.max(
         ...placed.map(
-          (e) =>
-            e.offset +
-            Math.ceil(voiceSeconds(track.instrument.preset, params, e.hold, !!e.pizz) * sr),
+          (e) => e.offset + Math.ceil(voiceDataSeconds(voice, params, e.hold, !!e.pizz) * sr),
         ),
       )
       const start = Math.round(secondsAt(arrangement, barStart) * sr)
       const cut = segmentCut(cuts.get(track.id), start, length, fadeSamples(sr))
       if (cut) length = cut[1]
-      const key = JSON.stringify([track.instrument.preset, params, sr, doc.seed, placed, cut])
+      const key = JSON.stringify([voiceKey, params, sr, doc.seed, placed, cut])
       specs.push({
         key,
         track,
@@ -115,6 +116,9 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
         length,
         events: placed,
         params,
+        voice,
+        voiceKey,
+        drum,
         ...(cut ? { cut } : {}),
       })
     }
@@ -128,8 +132,6 @@ export const byStart = (specs: SegmentSpec[]): SegmentSpec[] =>
     .map((spec, i) => ({ spec, i }))
     .sort((a, b) => a.spec.start - b.spec.start || a.i - b.i)
     .map(({ spec }) => spec)
-
-const DRUMS = new Set<string>(DRUM_PRESETS)
 
 /** seconds: the time constant of an accent's fall to the level after it */
 const RECOVER_SECONDS = 0.12
@@ -150,13 +152,15 @@ function voiceFor(
   sr: number,
 ): Float32Array {
   const preset = spec.track.instrument.preset
-  const content = `${preset}:${event.pitches.join(',')}:${event.hold}:${event.vel}${DRUMS.has(preset) ? `:${event.offset}` : ''}`
-  const key = `${content}|${JSON.stringify(spec.params)}|${seed}|${sr}${event.previousMidi === undefined ? '' : `|from:${event.previousMidi}`}${event.pizz ? '|pizz' : ''}${event.recover === undefined ? '' : `|recover:${event.recover}`}`
+  // the seed comes from the preset's name, so a kept voice sounds exactly as its preset
+  const content = `${preset}:${event.pitches.join(',')}:${event.hold}:${event.vel}${spec.drum ? `:${event.offset}` : ''}`
+  const voiceKey = spec.voiceKey === preset ? '' : `|voice:${spec.voiceKey}`
+  const key = `${content}|${JSON.stringify(spec.params)}|${seed}|${sr}${event.previousMidi === undefined ? '' : `|from:${event.previousMidi}`}${event.pizz ? '|pizz' : ''}${event.recover === undefined ? '' : `|recover:${event.recover}`}${voiceKey}`
   const cached = voices.get(key)
   if (cached) return cached
   const rendered = Float32Array.from(
-    renderVoice(
-      preset,
+    renderVoiceData(
+      spec.voice,
       spec.params,
       event.pitches,
       event.hold,

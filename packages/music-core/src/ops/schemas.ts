@@ -541,8 +541,16 @@ export const OP_SCHEMAS = {
             .describe('reverb level as a multiple, 0 to 2'),
         })
         .optional(),
+      keepSounds: z
+        .boolean()
+        .optional()
+        .describe(
+          "true keeps every track's instrument sound in the file, so it sounds the same in later versions; false lets the tracks follow the app's presets",
+        ),
     })
-    .describe('Master reverb, drive, gain, soft-clip limiter and gentle compression'),
+    .describe(
+      'Master reverb, drive, gain, soft-clip limiter, gentle compression, and whether the file keeps its instrument sounds',
+    ),
   setMeta: z
     .strictObject({
       op: z.literal('setMeta'),

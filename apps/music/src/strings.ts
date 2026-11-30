@@ -615,10 +615,24 @@ export const en = {
   // owner decision, 2026-11-30 (docs/spec/music/format-ops.md, Renamed and removed instruments)
   issueUnknownPreset: 'This version has no instrument “{preset}”; the track plays as {fallback}.',
   issueUnusedParam: 'The setting “{parameter}” of {preset} is no longer used.',
+  // owner decision, 2026-11-30 (docs/spec/music.md, Instrument sounds as data)
+  keepSounds: 'Keep the instrument sounds in the file',
+  issueVoiceSampled:
+    'This file uses sampled instruments, which this version cannot play yet; the track plays as {fallback}.',
+  issueVoiceUnplayable:
+    'The sound kept for this track needs a newer GladOffice; the track plays as {fallback}.',
+  sampledFile:
+    'This song uses sampled instruments, which this version cannot play yet. It is read-only here; use Save As to keep a copy without the samples.',
 }
 export type MusicKey = keyof typeof en
 /** English keys still waiting for their translations: until then they show in English. */
-type PendingKey = 'issueUnknownPreset' | 'issueUnusedParam'
+type PendingKey =
+  | 'issueUnknownPreset'
+  | 'issueUnusedParam'
+  | 'keepSounds'
+  | 'issueVoiceSampled'
+  | 'issueVoiceUnplayable'
+  | 'sampledFile'
 export type MusicStrings = Record<Exclude<MusicKey, PendingKey>, string> &
   Partial<Record<PendingKey, string>>
 export interface MusicMessage {

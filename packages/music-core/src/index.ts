@@ -9,6 +9,7 @@ export {
   MAX_SECTIONS,
   MAX_TRACKS,
   MusicFileError,
+  isMusicPackage,
   parseMusicFile,
   readMusicFile,
   type NewerFile,

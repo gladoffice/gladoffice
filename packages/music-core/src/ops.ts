@@ -11,6 +11,7 @@ import {
   type OpFailure,
 } from '@gladoffice/platform/op-catalog'
 import { clone, type MusicDoc } from './model'
+import { keepSounds, keepsSounds } from './played-track'
 import type { MusicOp } from './ops/schemas'
 import { musicOpCatalogBody, parseOp } from './ops/catalog'
 import { barSigs, refillChanged } from './ops/helpers'
@@ -95,5 +96,7 @@ export function applyMusicOps(doc: MusicDoc, ops: unknown[]): MusicOpsResult {
       return { failure: { index, op: name, error: err.message, reason: err.reason, ...err.extra } }
     }
   }
+  // a song that keeps its sounds keeps every track's: a new track's, a new preset's (format-ops.md, Op catalog)
+  if (keepsSounds(copy)) keepSounds(copy, true)
   return { doc: copy, summary }
 }

@@ -8,6 +8,7 @@ import {
   exportMusicXml,
   exportMidi,
   exportAbc,
+  isMusicPackage,
   type InterchangeNote,
   type MixNote,
   MusicFileError,
@@ -85,6 +86,8 @@ export async function mountEditor(
    * file (docs/spec/music/editor.md, Files of a newer version)
    */
   let readOnly = false
+  /** a package with sampled instruments: read-only for that reason (music.md, Instrument sounds as data) */
+  let packaged = false
   if (original) {
     try {
       if (/\.(musicxml|mxl|midi?|abc)$/i.test(original.name)) {
@@ -97,9 +100,13 @@ export async function mountEditor(
         importedName = `${sourceBase(original.name)}.${MUSIC_EXTENSION}`
         original = undefined
       } else {
-        const opened = readMusicFile(original.bytes)
+        // a package with samples: its reader loads on use (format-ops.md, Kept instrument sounds)
+        packaged = isMusicPackage(original.bytes)
+        const opened = packaged
+          ? (await import('@gladoffice/music-core/package')).readMusicPackage(original.bytes)
+          : readMusicFile(original.bytes)
         doc = opened.doc
-        readOnly = !!opened.newer
+        readOnly = !!opened.newer || packaged
       }
     } catch (error) {
       throw new Error(
@@ -137,6 +144,7 @@ export async function mountEditor(
   let running: AbortController | null = null
   const controller = new MusicController(doc)
   controller.readOnly = readOnly
+  if (packaged) controller.notice = 'sampledFile'
   const player = new Player()
   let agent: ReturnType<typeof createMusicAgentSurface> | undefined
 
@@ -273,7 +281,7 @@ export async function mountEditor(
      */
     unsaved: edited || !original || !!context.unsaved,
     /** a failed import, export or example: the status line shows it (docs/spec/quality.md) */
-    failure: (readOnly ? { key: 'newerFile' } : null) as MusicMessage | null,
+    failure: (readOnly ? { key: controller.notice } : null) as MusicMessage | null,
     /** an export or import in progress: the status line shows it (docs/spec/music.md, Interchange) */
     busy: null as MusicMessage | null,
     accompaniment: storedAccompaniment,
@@ -488,7 +496,7 @@ export async function mountEditor(
       if (readOnly) {
         // saved as this version's file: editable from now on
         readOnly = controller.readOnly = false
-        if (props.failure?.key === 'newerFile') props.failure = null
+        if (props.failure?.key === controller.notice) props.failure = null
       }
       original = file
       name = file.name
