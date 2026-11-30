@@ -212,6 +212,12 @@
       "min": 18
     },
     {
+      "id": "timeline-rows",
+      "files": ["apps/scene3d/src/timeline/Timeline.svelte"],
+      "pattern": "class=\"tl-(expand)\"",
+      "prefix": "timeline."
+    },
+    {
       "id": "render-dialog",
       "files": [
         "apps/scene3d/src/render/RenderDialog.svelte"
@@ -2509,6 +2515,17 @@
       ],
       "status": "covered",
       "manual": true
+    },
+    {
+      "id": "timeline.expand",
+      "label": "Show tracks / Hide tracks",
+      "surface": "panel",
+      "defined": "apps/scene3d/src/timeline/Timeline.svelte",
+      "tests": [
+        "apps/scene3d/tests/timeline.test.ts › a node row's Show tracks and Hide tracks open and close its tracks without editing",
+        "apps/scene3d/tests/timeline.test.ts › the timeline lists animated nodes and drags a key in time"
+      ],
+      "status": "covered"
     },
     {
       "id": "timeline.prev",
