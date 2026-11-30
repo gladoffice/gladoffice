@@ -2469,8 +2469,11 @@ never imports the template library and the two packages form no cycle.
 The package's `exports` name the lower layers explicitly: single modules (`./model`,
 `./types`, `./capabilities`, `./thumbnail`, `./PageRenderer.svelte`, `./video-encoder`,
 `./export-fonts`, `./template-search`, `./style-service`, `./style-previews`,
-`./motion-showcase`, `./pptx-saver`, `./stylepicker/types`, `./gallery/galleryUrl`, two
-`.mjs` tables and the three stylesheets the CLI's page reads) and one pattern per lower
+`./motion-showcase`, `./pptx-saver`, `./stylepicker/types`, `./gallery/galleryUrl`, the
+plain `.mjs` modules Node scripts import (`./search/lexicon-shards.mjs`,
+`./search/stage-core.mjs`, `./search/staged-file.mjs`, `./animation/parallax-rate.mjs`;
+the folder patterns map to `.ts` only) and the three stylesheets the CLI's page reads)
+and one pattern per lower
 folder (`./<folder>/*` → `./src/<folder>/*.ts` for `agent`, `animation`, `chart`, `data`,
 `export`, `fonts`, `keep`, `layout`, `media`, `restyle`, `search`, `sound`, `utils`,
 `video`). The UI exports are `.`, `./mount`, `./island`, `./gallery`, `./gallery/home`,
