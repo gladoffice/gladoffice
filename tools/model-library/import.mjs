@@ -10,6 +10,9 @@
  *   node tools/model-library/import.mjs polyhaven [--limit <n>]
  *       Takes up to <n> (default 60) more Poly Haven models of the categories in
  *       picks.mjs whose 1k glTF fits the limits, most downloaded first.
+ *   node tools/model-library/import.mjs gladoffice
+ *       Makes GladOffice's own models (sources/gladoffice.mjs: code, no download) and puts
+ *       them in the catalogue as the `gladoffice-originals` pack.
  *   node tools/model-library/import.mjs thumbs [--limit <n>] [--force] [--port <p>] [--max-load <l>]
  *       [--only <id,...>]
  *       Renders the missing 256 px WebP thumbnails in headless Chromium (thumbs.mjs) on
@@ -44,6 +47,7 @@ import {
 } from './lib/catalogue.mjs'
 import { StopError } from './lib/net.mjs'
 import { KENNEY, POLYHAVEN } from './picks.mjs'
+import * as gladoffice from './sources/gladoffice.mjs'
 import * as kenney from './sources/kenney.mjs'
 import * as polyhaven from './sources/polyhaven.mjs'
 
@@ -195,8 +199,32 @@ async function importPolyhaven(limit) {
   await writeSources(catalogue)
 }
 
+/** our own models: made here, the same bytes every run */
+async function importGladoffice() {
+  const catalogue = readCatalogue()
+  const previous = catalogue.packs.find((p) => p.id === gladoffice.PACK.id)
+  putPack(catalogue, { ...gladoffice.PACK, downloaded: previous?.downloaded ?? today })
+  for (const model of gladoffice.MODELS) {
+    putModel(catalogue, model.make(), {
+      id: `${gladoffice.PACK.id}-${model.stem}`,
+      name: model.name,
+      tags: model.tags,
+      category: model.category,
+      source: 'gladoffice',
+      pack: gladoffice.PACK.id,
+      sourceId: model.stem,
+      sourceUrl: gladoffice.PACK.url,
+      author: 'GladOffice',
+    })
+    console.log(`  ${model.stem}`)
+  }
+  writeCatalogue(catalogue)
+  await writeSources(catalogue)
+}
+
 try {
-  if (command === 'kenney') await importKenney(rest.filter((arg) => !arg.startsWith('--')))
+  if (command === 'gladoffice') await importGladoffice()
+  else if (command === 'kenney') await importKenney(rest.filter((arg) => !arg.startsWith('--')))
   else if (command === 'polyhaven') await importPolyhaven(Number(option('--limit', '60')))
   else if (command === 'thumbs') {
     const { renderThumbs } = await import('./thumbs.mjs')
@@ -224,7 +252,7 @@ try {
   } else if (command === 'sources') await writeSources(readCatalogue())
   else {
     console.error(
-      'Usage: import.mjs kenney [<kit>...] | polyhaven [--limit <n>] | thumbs [--limit <n>] [--force] [--port <p>] [--max-load <l>] [--only <id,...>] | scene-thumbs [--force] [--port <p>] [--max-load <l>] [--only <id,...>] | scene-sheet <out.webp> | sources',
+      'Usage: import.mjs gladoffice | kenney [<kit>...] | polyhaven [--limit <n>] | thumbs [--limit <n>] [--force] [--port <p>] [--max-load <l>] [--only <id,...>] | scene-thumbs [--force] [--port <p>] [--max-load <l>] [--only <id,...>] | scene-sheet <out.webp> | sources',
     )
     process.exit(2)
   }

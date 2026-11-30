@@ -1,6 +1,7 @@
 {
   "license": "SPDX-License-Identifier: Apache-2.0",
   "names": {
+    "gladoffice-originals-stoneware-bowl": "Kameninová mísa",
     "kenney-car-ambulance": "Sanitka",
     "kenney-car-box": "Bedna",
     "kenney-car-cone": "Dopravní kužel",
@@ -340,6 +341,7 @@
     "scene-windmill-hill": "Větrný mlýn na kopci"
   },
   "source": {
+    "gladoffice-originals-stoneware-bowl": "5e0e9937153f",
     "kenney-car-ambulance": "5db2f0ea0053",
     "kenney-car-box": "ef90fcddc4f0",
     "kenney-car-cone": "72d35e02e983",
@@ -737,6 +739,7 @@
     "bookshelf": "knihovna",
     "botany": "botanika",
     "bottle": "láhev",
+    "bowl": "mísa",
     "box": "krabice",
     "brass": "mosaz",
     "bread": "chléb",
@@ -776,6 +779,7 @@
     "celebration": "slavnost",
     "celler": "sklípek",
     "ceramic vases": "keramické vázy",
+    "ceramics": "keramika",
     "chair": "židle",
     "chairs": "židle",
     "chandelier": "lustr",
@@ -1082,6 +1086,7 @@
     "portable audio": "přenosné audio",
     "pot": "hrnec",
     "potplant": "květina v květináči",
+    "pottery": "hrnčířství",
     "pouf": "puf",
     "power": "energie",
     "power tools": "elektrické nářadí",
@@ -1178,6 +1183,7 @@
     "stone": "kámen",
     "stone sets": "sady kamenů",
     "stones": "kameny",
+    "stoneware": "kamenina",
     "stool": "stolička",
     "storage": "úložiště",
     "storage furniture": "úložný nábytek",

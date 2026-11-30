@@ -1,6 +1,7 @@
 {
   "license": "SPDX-License-Identifier: Apache-2.0",
   "names": {
+    "gladoffice-originals-stoneware-bowl": "스톤웨어 그릇",
     "kenney-car-ambulance": "구급차",
     "kenney-car-box": "나무 상자",
     "kenney-car-cone": "교통 콘",
@@ -340,6 +341,7 @@
     "scene-windmill-hill": "언덕 위의 풍차"
   },
   "source": {
+    "gladoffice-originals-stoneware-bowl": "5e0e9937153f",
     "kenney-car-ambulance": "5db2f0ea0053",
     "kenney-car-box": "ef90fcddc4f0",
     "kenney-car-cone": "72d35e02e983",
@@ -737,6 +739,7 @@
     "bookshelf": "책장",
     "botany": "식물학",
     "bottle": "병",
+    "bowl": "그릇",
     "box": "상자",
     "brass": "황동",
     "bread": "빵",
@@ -776,6 +779,7 @@
     "celebration": "축하",
     "celler": "와인 저장고",
     "ceramic vases": "도자기 꽃병",
+    "ceramics": "세라믹",
     "chair": "의자",
     "chairs": "의자",
     "chandelier": "샹들리에",
@@ -1082,6 +1086,7 @@
     "portable audio": "휴대용 오디오",
     "pot": "냄비",
     "potplant": "화분",
+    "pottery": "도자기",
     "pouf": "푸프",
     "power": "전력",
     "power tools": "전동 공구",
@@ -1178,6 +1183,7 @@
     "stone": "돌",
     "stone sets": "돌 세트",
     "stones": "돌",
+    "stoneware": "스톤웨어",
     "stool": "스툴",
     "storage": "수납",
     "storage furniture": "수납 가구",
