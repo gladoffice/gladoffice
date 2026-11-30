@@ -6386,6 +6386,21 @@
             ],
             "type": "string"
           },
+          "slides": {
+            "anyOf": [
+              {
+                "enum": [
+                  "scene",
+                  "canvas",
+                  "flat"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "src": {
             "type": "string"
           },
@@ -6695,6 +6710,17 @@
               }
             ]
           },
+          "camera": {
+            "anyOf": [
+              {
+                "const": true,
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "city": {
             "type": "string"
           },
@@ -6828,6 +6854,17 @@
                   }
                 },
                 "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reveal": {
+            "anyOf": [
+              {
+                "const": true,
+                "type": "boolean"
               },
               {
                 "type": "null"
