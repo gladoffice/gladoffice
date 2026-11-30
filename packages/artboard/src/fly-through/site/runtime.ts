@@ -326,7 +326,7 @@ export function runSite(
   doc: Document = document,
   linked?: ScrollLinked,
   root: Document | HTMLElement = doc,
-  /** the road's runtime: its sections laid out as its boards (2.5, `./boards`) */
+  /** road and space runtimes: the sections laid out as scene boards (2.5, `./boards`) */
   boardsOf?: (sections: readonly HTMLElement[], win: Window) => SiteBoards,
 ): FlyThroughLayer | null | undefined {
   return runSitePage(kind, data, doc, linked, root, sitePlanes, boardsOf)
@@ -341,7 +341,7 @@ export function runSitePage(
   /** a single file's page root holding this fly-through's backdrop and sections */
   root: Document | HTMLElement,
   placeSections?: typeof sitePlanes,
-  /** the road's runtime: its sections laid out as its boards (2.5, `./boards`) */
+  /** road and space runtimes: the sections laid out as scene boards (2.5, `./boards`) */
   boardsOf?: (sections: readonly HTMLElement[], win: Window) => SiteBoards,
 ): FlyThroughLayer | null | undefined {
   const stack = slidesOf(data.flyThrough) === 'canvas' ? canvasRuntime() : undefined
@@ -353,8 +353,8 @@ export function runSitePage(
   if (!backdrop || !sections.length) return
   const still = backdrop.querySelector<HTMLImageElement>('img')
   const win = doc.defaultView!
-  // on a 2D canvas the sections ride the canvas's boards (14.5); in the scene a road's sections
-  // are its boards (2.5); with normal transitions they stay in flow (14.4)
+  // On a 2D canvas the sections ride the canvas's boards (14.5). In a road or space scene
+  // they are the world's boards (2.5); with normal transitions they stay in flow (14.4).
   const layout = stack ? placeSections?.(sections, win) : undefined
   const boards =
     !layout && boardsOf && slidesOf(data.flyThrough) === 'scene' ? boardsOf(sections, win) : null
