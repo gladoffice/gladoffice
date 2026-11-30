@@ -23,7 +23,7 @@ import {
   type NoteEvent,
 } from './model'
 import { playedTrack } from './played-track'
-import { effectiveParams, fallbackPreset, knownPreset } from './preset-compat'
+import { fallbackPreset, knownPreset } from './preset-compat'
 import { parseChord, parseKey } from './theory'
 
 export type IssueCode =
@@ -74,11 +74,16 @@ export function checkScore(doc: MusicDoc): Issue[] {
     message: string,
     extra: Partial<Issue> = {},
   ) => {
-    if (value < r.min || value > r.max)
+    // a value out of range plays clamped; one that is not a number cannot play
+    // (format-ops.md, File format)
+    const finite = Number.isFinite(value)
+    if (!finite || value < r.min || value > r.max)
       issues.push({
-        severity: 'error',
+        severity: finite ? 'warning' : 'error',
         code: 'param-range',
-        message: `${message} ${value} is outside ${r.min}-${r.max}`,
+        message: finite
+          ? `${message} ${value} is outside ${r.min}-${r.max}`
+          : `${message} is not a number`,
         value,
         min: r.min,
         max: r.max,
@@ -226,9 +231,10 @@ export function checkScore(doc: MusicDoc): Issue[] {
             preset,
             parameter: name,
           })
-    const specs = paramSpecs(track.instrument.preset)
-    for (const [name, value] of Object.entries(effectiveParams(track))) {
-      const spec = specs[name]
+    // the written values: an unknown preset's own are not this version's to judge
+    const specs = paramSpecs(preset)
+    for (const [name, value] of Object.entries(knownPreset(preset) ? params : {})) {
+      const spec = Object.hasOwn(specs, name) ? specs[name] : undefined
       if (spec)
         range(value, spec, `${track.name}: ${name}`, {
           track: track.id,

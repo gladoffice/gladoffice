@@ -163,7 +163,10 @@ export class Player {
       // Svelte state proxies cannot be cloned; the score is plain data
       const plain = $state.snapshot(doc) as MusicDoc
       this.plain = plain
-      const invalid = checkScore(plain).find((issue) => issue.code === 'param-range')
+      // an instrument parameter out of range plays clamped; other settings block synthesis
+      const invalid = checkScore(plain).find(
+        (issue) => issue.code === 'param-range' && issue.severity === 'error',
+      )
       if (invalid) {
         this.fail(new Error(invalid.message), { key: 'renderInvalidSettings' })
         return

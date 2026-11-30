@@ -6,6 +6,7 @@ import {
   arrange,
   defaultMaster,
   defaultMix,
+  MIX_RANGES,
   parseMusicFile,
   PRESETS,
   renderScore,
@@ -488,8 +489,10 @@ describe('re-orchestration', () => {
     const piece = catalog.pieces.find((p) => p.style === 'chinese-jiangnan')!
     const doc = parseMusicFile(readFileSync(join(root, `pieces/${piece.id}.gladmusic`)))
     const mapped = reorchestrate(doc, piece.id, piece.style)
-    // far above the library level (the master's compressor keeps a piece 6 dB up inside the gate)
-    mapped.doc.tracks.forEach((track) => (track.mix.gainDb += 12))
+    // far above the library level (the master's compressor keeps a piece 6 dB up inside the
+    // gate, and a track gain above the mix range plays clamped: format-ops.md, File format)
+    mapped.doc.tracks.forEach((track) => (track.mix.gainDb = MIX_RANGES.gainDb.max))
+    mapped.doc.master.gainDb = 6
     const balanced = await renderAndBalance(mapped.doc)
     expect(balanced.gains.length).toBeGreaterThan(0)
     expect(balanced.metrics.finite).toBe(true)

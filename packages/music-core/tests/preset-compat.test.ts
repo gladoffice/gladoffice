@@ -3,16 +3,24 @@
 // File format › Renamed and removed instruments): reading is tolerant, the ops stay strict.
 import { afterEach, describe, expect, it } from 'vitest'
 import {
+  MASTER_RANGES,
+  MIX_RANGES,
   PARAM_RENAMES,
   PRESET_RENAMES,
   REMOVED_PRESETS,
+  REVERB_RANGES,
+  arrange,
   checkScore,
   defaultParams,
   effectiveParams,
   newScore,
+  paramSpecs,
   parseMusicFile,
+  playedScore,
   playedTrack,
+  renderScore,
   serializeText,
+  type MusicDoc,
 } from '../src'
 import { rejected } from './helpers'
 
@@ -130,5 +138,124 @@ describe('renamed and removed instruments', () => {
     expect(
       rejected(unknown, [{ op: 'setTrackInstrument', track: 'melody', params: { tine: 1 } }]),
     ).toMatchObject({ error: expect.stringContaining('choose a preset first') })
+  })
+
+  it('a parameter out of range plays clamped to the range, and the file keeps its value', () => {
+    const [name, spec] = Object.entries(paramSpecs('epiano'))[0]!
+    for (const value of [spec.max + 5, spec.min - 5]) {
+      const text = written('melody', { preset: 'epiano', params: { [name]: value } })
+      const doc = parseMusicFile(text)
+      const melody = trackOf(doc, 'melody')
+      expect(melody.instrument.params[name]).toBe(value)
+      expect(writtenTrack(serializeText(doc), 'melody').instrument.params[name]).toBe(value)
+      expect(effectiveParams(melody)[name]).toBe(value > spec.max ? spec.max : spec.min)
+      expect(checkScore(doc).filter((i) => i.code === 'param-range')).toEqual([
+        expect.objectContaining({
+          severity: 'warning',
+          scope: 'instrument',
+          track: 'melody',
+          parameter: name,
+          value,
+        }),
+      ])
+    }
+  })
+
+  /** The score with `edit` applied, read back from its file: what an old file holds. */
+  const opened = (edit: (doc: MusicDoc) => void) => {
+    const doc = newScore()
+    edit(doc)
+    return parseMusicFile(serializeText(doc))
+  }
+  const warned = (doc: MusicDoc, scope: string) =>
+    checkScore(doc).filter((i) => i.code === 'param-range' && i.scope === scope)
+  const small = { sampleRate: 8000 }
+
+  it('a tempo out of range plays clamped, and the file keeps its value', () => {
+    const still = opened((d) => (d.global.bpm = 0))
+    expect(still.global.bpm).toBe(0)
+    expect(JSON.parse(serializeText(still)).global.bpm).toBe(0)
+    expect(arrange(still).secondsPerBeat).toBe(60 / 10)
+    expect(warned(still, 'tempo')).toEqual([
+      expect.objectContaining({ severity: 'warning', value: 0 }),
+    ])
+    // the classical library's tempos outside the editor's 20 to 300 play as written
+    const written = opened((d) => (d.sections[0]!.bars[1]!.tempo = 400))
+    expect(arrange(written).tempo).not.toEqual(
+      arrange(opened((d) => (d.sections[0]!.bars[1]!.tempo = 300))).tempo,
+    )
+    expect(warned(written, 'tempo').map((i) => i.severity)).toEqual(['warning'])
+    const fast = opened((d) => {
+      d.global.bpm = 5000
+      d.sections[0]!.bars[2]!.ramp = { bpm: 1000, bars: 1 }
+    })
+    const fitted = opened((d) => {
+      d.global.bpm = 1000
+      d.sections[0]!.bars[2]!.ramp = { bpm: 1000, bars: 1 }
+    })
+    expect(JSON.parse(serializeText(fast)).global.bpm).toBe(5000)
+    expect(arrange(fast).tempo).toEqual(arrange(fitted).tempo)
+    expect(renderScore(fast, small)).toEqual(renderScore(fitted, small))
+  })
+
+  it('a track mix out of range plays clamped, and the file keeps its value', () => {
+    const loud = opened((d) =>
+      Object.assign(d.tracks[0]!.mix, { gainDb: 40, pan: -3, reverbSend: 2 }),
+    )
+    expect(JSON.parse(serializeText(loud)).tracks[0].mix).toMatchObject({
+      gainDb: 40,
+      pan: -3,
+      reverbSend: 2,
+    })
+    expect(playedScore(loud).tracks[0]!.mix).toMatchObject({
+      gainDb: MIX_RANGES.gainDb.max,
+      pan: MIX_RANGES.pan.min,
+      reverbSend: MIX_RANGES.reverbSend.max,
+    })
+    expect(loud.tracks[0]!.mix.gainDb).toBe(40)
+    expect(warned(loud, 'mix').map((i) => [i.parameter, i.severity])).toEqual([
+      ['gainDb', 'warning'],
+      ['pan', 'warning'],
+      ['reverbSend', 'warning'],
+    ])
+  })
+
+  it('a reverb setting out of range plays clamped, and the file keeps its value', () => {
+    const wet = opened((d) => Object.assign(d.master.reverb, { decay: -1, wet: 9 }))
+    expect(JSON.parse(serializeText(wet)).master.reverb).toMatchObject({ decay: -1, wet: 9 })
+    expect(playedScore(wet).master.reverb).toMatchObject({
+      decay: REVERB_RANGES.decay.min,
+      wet: REVERB_RANGES.wet.max,
+    })
+    expect(warned(wet, 'reverb').map((i) => i.severity)).toEqual(['warning', 'warning'])
+  })
+
+  it('a master setting out of range plays clamped, and the file keeps its value', () => {
+    const hot = opened((d) =>
+      Object.assign(d.master, { gainDb: 100, driveDb: -90, compression: 5 }),
+    )
+    expect(JSON.parse(serializeText(hot)).master).toMatchObject({
+      gainDb: 100,
+      driveDb: -90,
+      compression: 5,
+    })
+    const fitted = opened((d) =>
+      Object.assign(d.master, {
+        gainDb: MASTER_RANGES.gainDb.max,
+        driveDb: MASTER_RANGES.driveDb.min,
+        compression: MASTER_RANGES.compression.max,
+      }),
+    )
+    expect(playedScore(hot).master).toEqual(fitted.master)
+    expect(warned(hot, 'master').map((i) => i.severity)).toEqual(['warning', 'warning', 'warning'])
+    expect(renderScore(hot, small)).toEqual(renderScore(fitted, small))
+  })
+
+  it('only a value that is not a number is a param-range error', () => {
+    const doc = newScore()
+    doc.master.gainDb = Number.NaN
+    expect(checkScore(doc).filter((i) => i.code === 'param-range')).toEqual([
+      expect.objectContaining({ severity: 'error', scope: 'master', parameter: 'gainDb' }),
+    ])
   })
 })
