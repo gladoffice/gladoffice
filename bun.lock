@@ -423,6 +423,7 @@
         "svgo": "4.1.0",
       },
       "devDependencies": {
+        "@gladoffice/templates": "*",
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
         "@testing-library/svelte": "^5.4.2",
         "@types/node": "^24.10.1",
@@ -1006,6 +1007,7 @@
       "name": "@gladoffice/model-library",
       "version": "0.1.0",
       "devDependencies": {
+        "@gladoffice/platform": "*",
         "@types/node": "^24.10.1",
         "typescript": "~6.0.3",
         "vite": "^7.3.7",
@@ -1039,6 +1041,7 @@
       "dependencies": {
         "@gladoffice/i18n": "*",
         "@gladoffice/music-core": "*",
+        "@gladoffice/platform": "*",
         "svelte": "^5.57.2",
       },
       "devDependencies": {
