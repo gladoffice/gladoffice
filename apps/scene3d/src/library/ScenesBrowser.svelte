@@ -7,9 +7,11 @@
   import { untrack } from 'svelte'
   import { ListboxGrid } from '@gladoffice/ui/svelte/listbox-grid'
   import { format, type Lang, type Params } from '@gladoffice/i18n'
-  import { normalize, thumbUrl } from '@gladoffice/model-library'
+  import { thumbUrl } from '@gladoffice/model-library'
+  import { watchQueryPositions, type QueryPositions } from '@gladoffice/platform/search-lexicon'
   import {
     loadScenes,
+    searchScenes,
     SCENE_CATEGORIES,
     type SceneCategory,
     type SceneEntry,
@@ -71,22 +73,12 @@
     else dialog?.focus()
   })
 
-  /** scripts written without spaces: a word matches anywhere (as the library's search) */
-  const NO_SPACES =
-    /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u
+  // a word of any language, through the lexicon (docs/spec/libraries.md, 9)
+  let expanded = $state.raw<{ query: string; positions: QueryPositions } | null>(null)
+  $effect(() => watchQueryPositions(query, lang, (found) => (expanded = found)))
+  const positions = $derived(expanded?.query === query ? expanded.positions : undefined)
   /** every word of the query starts a word of the name or a tag (English ones too) */
-  function matches(entry: SceneEntry, terms: string[]): boolean {
-    const words = ` ${normalize(
-      [entry.name, ...entry.tags, entry.en?.name ?? '', ...(entry.en?.tags ?? [])].join(' '),
-    )}`
-    return terms.every((term) =>
-      NO_SPACES.test(term) ? words.includes(term) : words.includes(` ${term}`),
-    )
-  }
-  const found = $derived.by(() => {
-    const terms = normalize(query).split(' ').filter(Boolean)
-    return list ? list.scenes.filter((entry) => matches(entry, terms)) : []
-  })
+  const found = $derived(list ? searchScenes(list.scenes, query, positions) : [])
   const results = $derived(category ? found.filter((e) => e.category === category) : found)
   const byCategory = $derived.by(() => {
     const map = new Map<SceneCategory, number>()

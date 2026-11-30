@@ -18,6 +18,7 @@
     type SfxId,
   } from '@gladoffice/music-core/sfx-ids'
   import { searchSfx } from '@gladoffice/music-core/sfx-search'
+  import { watchQueryPositions, type QueryPositions } from '@gladoffice/platform/search-lexicon'
   import { en } from './locales/en'
   import { soundLibraryStringsFor, soundLibraryText, type SoundLibraryKey } from './strings'
 
@@ -97,9 +98,13 @@
       string
     >,
   )
+  // a word of any language, through the lexicon (docs/spec/libraries.md, 9)
+  let expanded = $state.raw<{ query: string; positions: QueryPositions } | null>(null)
+  $effect(() => watchQueryPositions(query, lang, (found) => (expanded = found)))
+  const positions = $derived(expanded?.query === query ? expanded.positions : undefined)
   /** the sounds the search keeps, best first (by name without words) */
   const found = $derived(
-    names ? searchSfx(query, { sounds: names, categories: categoryNames }, lang) : [],
+    names ? searchSfx(query, { sounds: names, categories: categoryNames }, lang, positions) : [],
   )
   const counts = $derived(
     Object.fromEntries(

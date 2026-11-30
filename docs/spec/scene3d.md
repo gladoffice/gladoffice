@@ -851,6 +851,22 @@ Google Drive folders. Unclear, so out until the owner decides otherwise.
     and tags (the same rules: start of a word, any case, Latin accents dropped; a script
     without spaces matches anywhere), so a French user finds the armchair by "fauteuil"
     and by "armchair".
+  - **Any language** (libraries.md, 9, Search in any language): a word of any lexicon
+    language finds models too. `search(catalogue, { query, positions })` takes the query's
+    positions; a model the words above do not find is found when each position matches
+    the name, a tag, the category or the pack name through its typed words or English
+    concepts (the same rules), after the other hits and ranked the same way among
+    themselves (`rankEntries`). The browser and the scene list ask for the positions on
+    their first search (`watchQueryPositions`); the scene list's search is
+    `searchScenes(scenes, query, positions?)`: every word starts a word of the name or a tag
+    (English ones too), in the list's order, then the positions' hits. The agents'
+    `scene_library_search` keeps the words alone. Covered: the English tags that are
+    lexicon concepts (models 538 distinct, 59 %, every model with one; scenes 70, 81 %,
+    every scene; libraries.md, 9). Acceptance (`packages/model-library/tests/search.test.ts`):
+    `with a French interface the model library finds models for a Chinese word`,
+    `a cross-language hit comes after the hits of the query's own words`;
+    (`packages/model-library/tests/scenes.test.ts`)
+    `with a French interface the scene list finds scenes for a Chinese word`.
   - **Pending languages:** `translations/pending.json` (`{ "pending": [<lang>…] }`,
     sorted) names the languages not translated yet. The unit test checks every other
     language is complete and fresh, and is reported as skipped for a pending one; a

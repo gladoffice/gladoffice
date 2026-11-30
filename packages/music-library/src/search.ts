@@ -177,27 +177,62 @@ function matches(field: string, term: string, anywhere: boolean): boolean {
   return anywhere ? field.includes(term) : ` ${field}`.includes(` ${term}`)
 }
 
-/** The ids of the pieces every word of `query` matches, best first; all for an empty query. */
-export function searchPieces(index: SearchIndex, query: string): string[] {
+/** a query's words with the words that stand for them (a lexicon position), filler left out */
+function withoutFiller(positions: readonly (readonly string[])[]): string[][] {
+  const words = positions.map((alts) => [...new Set(alts.map(normalize).filter(Boolean))])
+  const kept = words.filter((alts) => !alts.some((alt) => FILLER.has(alt)))
+  return kept.length ? kept : words
+}
+
+/** a piece's score for every position, each its best alternative's; -1 when one has none */
+function scoreOf(fields: SearchIndex['fields'][number], positions: readonly string[][]): number {
+  let score = 0
+  for (const alts of positions) {
+    let best = 0
+    for (const term of alts) {
+      const anywhere = NO_SPACES.test(term)
+      fields.forEach((field, i) => {
+        if (best < WEIGHTS[i]! && matches(field, term, anywhere)) best = WEIGHTS[i]!
+      })
+    }
+    if (!best) return -1
+    score += best
+  }
+  return score
+}
+
+/**
+ * The ids of the pieces every word of `query` matches, best first; all for an empty query.
+ * Then the pieces that every one of the query's lexicon `positions` (filler left out)
+ * matches through one of its words or English concepts (docs/spec/libraries.md, 9, Search
+ * in any language), ranked the same way among themselves.
+ */
+export function searchPieces(
+  index: SearchIndex,
+  query: string,
+  positions: readonly (readonly string[])[] = [],
+): string[] {
   const terms = queryTerms(index, query)
   if (!terms.length) return [...index.ids]
   // the words together and whole, as a field says them ("game over", not "game overworld")
   const phrase =
     terms.length > 1 && !terms.some((term) => NO_SPACES.test(term)) ? terms.join(' ') : ''
-  const scored: { id: string; score: number; order: number }[] = []
+  const words = terms.map((term) => [term])
+  const alternatives = positions.length ? withoutFiller(positions) : []
+  const own: { id: string; score: number; order: number }[] = []
+  const more: typeof own = []
   index.fields.forEach((fields, order) => {
-    let score = 0
-    for (const term of terms) {
-      const anywhere = NO_SPACES.test(term)
-      let best = 0
-      fields.forEach((field, i) => {
-        if (best < WEIGHTS[i]! && matches(field, term, anywhere)) best = WEIGHTS[i]!
-      })
-      if (!best) return
-      score += best
+    let score = scoreOf(fields, words)
+    if (score >= 0) {
+      if (phrase && fields.some((field) => ` ${field} `.includes(` ${phrase} `)))
+        score += WEIGHTS[0]
+      own.push({ id: index.ids[order]!, score, order })
+    } else if (alternatives.length) {
+      const extra = scoreOf(fields, alternatives)
+      if (extra >= 0) more.push({ id: index.ids[order]!, score: extra, order })
     }
-    if (phrase && fields.some((field) => ` ${field} `.includes(` ${phrase} `))) score += WEIGHTS[0]
-    scored.push({ id: index.ids[order]!, score, order })
   })
-  return scored.sort((a, b) => b.score - a.score || a.order - b.order).map((entry) => entry.id)
+  const ranked = (list: typeof own) =>
+    list.sort((a, b) => b.score - a.score || a.order - b.order).map((entry) => entry.id)
+  return [...ranked(own), ...ranked(more)]
 }

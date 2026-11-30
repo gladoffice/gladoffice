@@ -10,6 +10,7 @@
     "./pictures": "./src/pictures.ts",
     "./counts": "./src/counts.json",
     "./picture-library": "./src/picture-library.ts",
+    "./lexicon": "./src/lexicon.ts",
     "./detect-lang": "./scripts/detect-lang.mjs",
     "./build-translations": "./scripts/build-translations.mjs",
     "./translations-core": "./scripts/translations-core.mjs",

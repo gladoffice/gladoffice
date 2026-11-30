@@ -554,6 +554,19 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   Results are ranked: name before style and place, before tags, before description, and a
   query of several words that a field says together, as whole words, ranks first ("game
   over" before "game overworld"); ties keep the catalogue order.
+  A word of any lexicon language finds pieces too (libraries.md, 9, Search in any
+  language): `searchPieces(index, query, positions?)` takes the query's positions; a piece
+  the words above do not find is found when each position (filler positions dropped while
+  another is left) matches a field through its typed words or English concepts, as a word
+  above matches. Those pieces come after the others, ranked the same way among themselves.
+  The view asks for the positions on its first search (`watchQueryPositions`), and so does
+  `queryLibrary` (the agents' music search) where the host provides the lexicon (the CLI does
+  not). Covered: the
+  English labels and search words of the moods, uses, instruments and tags that are
+  lexicon concepts (177 distinct, 58 % of them; every piece has one; libraries.md, 9).
+  Acceptance (`tests/search.test.ts`):
+  `with a French interface the music library finds pieces for a Chinese word`,
+  `a cross-language hit comes after the hits of the query's own words`.
 - **Preview** plays in the browser with the music editor's synthesizer (`MusicRenderer`),
   in one Worker that lives as long as the view: its data files and loaded instrument
   models stay in memory from piece to piece, and a switch cancels the old render inside it

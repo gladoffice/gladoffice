@@ -62,8 +62,12 @@ import { isStalePreload, sessionStore, STALE_BUILD_EVENT, staleChunkHandler } fr
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 import { startTitleBar } from './lib/title-bar.svelte'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { provideSearchLexicon } from '@gladoffice/platform/search-lexicon'
 import { migrateStoredAiConfiguration } from './settings/stored-keys'
 
+// every library's search finds words of any language; the lexicon loads on the first search
+// (docs/spec/libraries.md, 9)
+provideSearchLexicon(() => import('@gladoffice/templates/lexicon'))
 // before anything awaits: Chromium offers its install prompt once, early
 watchInstall()
 startErrorReports(

@@ -2,6 +2,7 @@
 // Search (docs/spec/music-library.md, Library view › Search) over the real catalogue.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { provideSearchLexicon, queryPositions } from '@gladoffice/platform/search-lexicon'
 import type { LibraryCatalog, LibrarySearchData } from '../src/catalog'
 import { buildSearchIndex, normalize, searchPieces, type SearchTexts } from '../src/search'
 import { en } from '../src/strings'
@@ -14,6 +15,13 @@ const english = (key: string) => (key in en ? [en[key as keyof typeof en]] : [])
 const texts: SearchTexts = { labels: english, descriptions }
 const index = buildSearchIndex(catalog, texts)
 const byId = new Map(catalog.pieces.map((piece) => [piece.id, piece]))
+// the template lexicon's concepts for these words, as `@gladoffice/templates/lexicon` gives them
+// (its own test, src/lexicon.test.ts); this package does not reach templates
+const LEXICON: Record<string, string[]> = { 钢琴: ['piano'], musique: ['music'] }
+const lexicon = async () => ({
+  expandQuery: async (query: string) =>
+    query.split(/\s+/).map((word) => ({ concepts: [word, ...(LEXICON[word] ?? [])] })),
+})
 const styleOf = (id: string) => catalog.styles.find((s) => s.id === byId.get(id)!.style)!
 
 describe('search', () => {
@@ -107,5 +115,28 @@ describe('search', () => {
     )
     // English keeps working under another interface language
     expect(searchPieces(localized, 'Chinese')).toEqual(searchPieces(index, 'Chinese'))
+  })
+
+  it('with a French interface the music library finds pieces for a Chinese word', async () => {
+    provideSearchLexicon(lexicon)
+    const piano = searchPieces(index, 'piano')
+    expect(piano.length).toBeGreaterThan(10)
+    expect(searchPieces(index, '钢琴')).toEqual([])
+    expect(searchPieces(index, '钢琴', await queryPositions('钢琴', 'fr'))).toEqual(piano)
+    // filler words stay out, in any language ("musique" is "music")
+    expect(searchPieces(index, 'musique 钢琴', await queryPositions('musique 钢琴', 'fr'))).toEqual(
+      piano,
+    )
+  })
+
+  it("a cross-language hit comes after the hits of the query's own words", () => {
+    const own = searchPieces(index, 'nostalgic')
+    const piano = searchPieces(index, 'piano')
+    const extra = piano.filter((id) => !own.includes(id))
+    expect(own.length).toBeGreaterThan(0)
+    expect(extra.length).toBeGreaterThan(0)
+    expect(searchPieces(index, 'nostalgic', [['nostalgic', 'piano']])).toEqual([...own, ...extra])
+    // no positions: as before
+    expect(searchPieces(index, 'nostalgic', [])).toEqual(own)
   })
 })

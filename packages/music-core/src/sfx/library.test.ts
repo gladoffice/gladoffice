@@ -2,6 +2,7 @@
 // The sound effects library's manifest and search (docs/spec/libraries.md, 4), and the SFX1
 // sounds in it (docs/spec/sound-effects.md, SFX1).
 import { describe, expect, it } from 'vitest'
+import { provideSearchLexicon, queryPositions } from '@gladoffice/platform/search-lexicon'
 import { SFX, SFX_CATEGORIES, type SfxCategory, type SfxId } from './ids'
 import { renderSfx } from './index'
 import { searchSfx, sfxBrowseOrder, type SfxNames } from './search'
@@ -163,6 +164,33 @@ describe('the sound effects library', () => {
       ),
     )
     expect(searchSfx('人', chinese, 'zh')).toEqual(['applause', 'heartbeat'])
+  })
+
+  it('with a French interface the sound library finds sounds for a Chinese word', async () => {
+    // the template lexicon's concepts for the two words (music-core does not reach templates)
+    const lexicon: Record<string, string[]> = { 掌声: ['applause'], 雨: ['rain'] }
+    provideSearchLexicon(async () => ({
+      expandQuery: async (query: string) => [{ concepts: [query, ...(lexicon[query] ?? [])] }],
+    }))
+    const french: SfxNames = {
+      sounds: { ...english.sounds, applause: 'Applaudissements', 'rain-loop': 'Pluie' },
+      categories: { ...english.categories, people: 'Personnes' },
+    }
+    expect(searchSfx('掌声', french, 'fr')).toEqual([])
+    const found = searchSfx('掌声', french, 'fr', await queryPositions('掌声', 'fr'))
+    expect(found[0]).toBe('applause')
+    expect(searchSfx('雨', french, 'fr', await queryPositions('雨', 'fr'))).toContain('rain-loop')
+  })
+
+  it("a cross-language hit comes after the hits of the query's own words", () => {
+    expect(searchSfx('cash', english, 'en', [['cash', 'applause']])).toEqual([
+      'cash-register',
+      'coins',
+      'applause',
+    ])
+    // no positions, or no words: as before
+    expect(searchSfx('cash', english, 'en', [])).toEqual(['cash-register', 'coins'])
+    expect(searchSfx('', english, 'en', [['applause']])).toEqual(sfxBrowseOrder())
   })
 
   it('a name ranks before a category and a category before a tag', () => {

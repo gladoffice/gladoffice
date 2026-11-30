@@ -49,7 +49,9 @@ Left out: PowerPoint's Bomb, Explosion, Suction and Voltage (rarely wanted, and 
 The other 79 are the SFX1 set (SFX1 below), listed after these 22.
 
 Since 2026-11-18 the sounds are also a library with categories, search and an address of
-its own, `#/sounds` (libraries.md, 4).
+its own, `#/sounds` (libraries.md, 4); since 2026-11-30 its search finds sounds for a word
+of any lexicon language through their English tags and names (libraries.md, 9; 130 of the
+292 distinct tags are lexicon concepts, 86 % of the sounds have one).
 
 ### How they are made
 

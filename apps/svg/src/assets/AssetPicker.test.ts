@@ -4,6 +4,7 @@
 // Animated or rigged toggle on top, the tiles in the gallery's grid.
 import { fireEvent, render } from '@testing-library/svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { provideSearchLexicon } from '@gladoffice/platform/search-lexicon'
 import { pixelTileScale, type SvgAsset } from '../samples'
 
 const loaded = vi.hoisted(() => ({ assets: [] as SvgAsset[], bundles: [] as string[] }))
@@ -298,6 +299,16 @@ describe('the SVG assets picker', () => {
     expect(shown()).toHaveLength(60)
     await vi.waitFor(() => expect(img(people[59]!.id)).not.toBeNull())
     expect(loaded.bundles).toHaveLength(before + 1)
+  })
+
+  it('the picker finds assets for a word of another language', async () => {
+    // the shell's lexicon, here a Chinese word for "dog"
+    provideSearchLexicon(async () => ({
+      expandQuery: async (query: string) => (query === '狗' ? [{ concepts: ['狗', 'dog'] }] : []),
+    }))
+    const { shown, search } = await picker([ball, bell, worker, dog, lamp])
+    await fireEvent.input(search(), { target: { value: '狗' } })
+    await vi.waitFor(() => expect(shown()).toEqual([dog.id]))
   })
 
   it('the compact picker shows the categories as chips', async () => {

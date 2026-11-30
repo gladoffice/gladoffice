@@ -79,6 +79,14 @@ editor's indexed PNG use it. The APNG writer keeps its own small copy because it
 fflate, and so does the PDF editor's PNG: it is in that editor's first open and uses
 CompressionStream.
 
+## Search in any language
+
+`./search-lexicon`: the shell provides the template search lexicon once
+(`provideSearchLexicon`), and a library view asks for a query's positions, its words with
+their English concepts (`queryPositions`, `watchQueryPositions` for an effect); nothing loads
+before a query has words, and without a provider a query has none (docs/spec/libraries.md, 9).
+Imports nothing.
+
 ## Subtitles
 
 `./subtitles` reads SubRip and WebVTT into cues in ms (`readSubtitles`) and writes them

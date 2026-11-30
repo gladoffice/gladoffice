@@ -100,7 +100,11 @@ export interface SvgAsset {
 /** `@gladoffice/svg/samples` */
 export interface SvgSamplesModule {
   loadSvgAssets(lang?: string): Promise<SvgAsset[]>
-  searchSvgAssets(assets: readonly SvgAsset[], query: string): SvgAsset[]
+  searchSvgAssets(
+    assets: readonly SvgAsset[],
+    query: string,
+    positions?: readonly (readonly string[])[],
+  ): SvgAsset[]
   fetchSvgAsset(
     asset: Pick<SvgAsset, 'id' | 'name' | 'url'>,
     fetcher?: typeof fetch,

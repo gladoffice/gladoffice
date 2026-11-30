@@ -3,14 +3,24 @@
 // in git: the GLBs and thumbnails travel in the models pack and may be absent.
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { provideSearchLexicon, queryPositions } from '@gladoffice/platform/search-lexicon'
 import {
   loadScenes,
+  searchScenes,
   localiseScenes,
   SCENE_CATEGORIES,
   type ModelCatalogue,
   type SceneEntry,
   type SceneList,
 } from '../src/index'
+
+// the template lexicon's concepts for these words, as `@gladoffice/templates/lexicon` gives them
+// (its own test, src/lexicon.test.ts); this package does not reach templates
+const LEXICON: Record<string, string[]> = { 马克杯: ['mug', 'mugs', 'coffee mug', 'tea mug'] }
+const lexicon = async () => ({
+  expandQuery: async (query: string) =>
+    query.split(/\s+/).map((word) => ({ concepts: [word, ...(LEXICON[word] ?? [])] })),
+})
 
 const packageFile = (path: string) => new URL(`../${path}`, import.meta.url)
 const read = <T>(path: string) => JSON.parse(readFileSync(packageFile(path), 'utf8')) as T
@@ -150,5 +160,28 @@ describe('sample scenes', () => {
       en: { name: 'Desk lamp', tags: ['lamp', 'product'] },
     })
     expect(localiseScenes(sample, null)).toBe(sample)
+  })
+})
+
+describe('searching the sample scenes', () => {
+  it('with a French interface the scene list finds scenes for a Chinese word', async () => {
+    provideSearchLexicon(lexicon)
+    // a French list keeps its English names and tags for matching
+    const french = real.scenes.map((entry) => ({
+      ...entry,
+      name: `fr ${entry.id}`,
+      tags: [],
+      en: { name: entry.name, tags: entry.tags },
+    }))
+    expect(searchScenes(french, '马克杯')).toEqual([])
+    const found = searchScenes(french, '马克杯', await queryPositions('马克杯', 'fr'))
+    expect(found.map((entry) => entry.id)).toContain('scene-mug-rim-light')
+    // the list's own words: every word starts a word of a name or a tag, in the list's order
+    expect(searchScenes(french, 'mug').map((entry) => entry.id)).toEqual(
+      real.scenes
+        .filter((entry) => /(^|\s)mug/i.test([entry.name, ...entry.tags].join(' ')))
+        .map((entry) => entry.id),
+    )
+    expect(searchScenes(french, '  ')).toEqual(french)
   })
 })

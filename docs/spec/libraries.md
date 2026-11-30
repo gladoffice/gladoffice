@@ -125,7 +125,9 @@ The 101 built-in sounds (sound-effects.md, Sounds; 22, then the 79 of SFX1) are 
   and English), its category's name (both) or a tag; a Latin word matches the start of a
   word, a word in a script without spaces anywhere. Ranked: name, then category, then tag;
   ties in the order of the names in the interface language. No query lists every sound in
-  the browse order (8). Pure code (`packages/music-core/src/sfx/search.ts`), no DOM.
+  the browse order (8). A word of another language finds sounds through the lexicon (9):
+  `searchSfx(query, names, lang, positions?)`. Pure code
+  (`packages/music-core/src/sfx/search.ts`), no DOM.
 - **View** (`@gladoffice/audio/sound-library`): the gallery frame in a `.gallery-dialog`,
   heading **Sound effects library**; the rail lists the categories with their counts, All
   first; the search box; the grid's cards show the name, the length and a ▶ button that plays
@@ -290,6 +292,45 @@ templates and from data each library already has, counted at build time.
 needs a topic, `svg_asset_search` a query; there is no sound listing), and the in-app
 `picture_search` without a query ranks pictures for a frame; their orders are unchanged.
 
+## 9. Search in any language (owner decision, 2026-11-30)
+
+Every searchable library finds its items for a word of any of the lexicon's 25 languages,
+whatever the interface language: the SVG asset library (svg-asset-library.md, Search), the
+music library (music-library.md, Search), the sound effects library (4) and the 3D model and
+scene libraries (scene3d.md, Model library). The image library already did (IMAGES.md §12,
+Searching). Fonts and icons are not in it yet.
+
+- **The lexicon** is the template search's (docs/spec/editors/design.md, Templates › Search):
+  concept (English) → its terms per language, in numbered shards. A query goes through
+  `lexiconExpander` (`@gladoffice/artboard/search/expand`), which loads the shards of the
+  interface language, of English for a query with a Latin letter, of the query's writing
+  systems, and of every Latin-script language once a Latin word is no term of those. It
+  gives the query's positions: each the typed words and every English concept they stand
+  for. `@gladoffice/templates/lexicon` holds the one expander over the template files'
+  shards (`expandQuery`), which the picture library uses too.
+- **How a library reaches it:** `@gladoffice/platform/search-lexicon`. The web shell
+  provides the lexicon once at startup (`provideSearchLexicon` with a literal import of
+  `@gladoffice/templates/lexicon`, in `apps/web/src/main.ts`); a library view asks for a query's positions (`watchQueryPositions(query, lang, set)` in an effect, or
+  `queryPositions(query, lang)`). Nothing loads before a query has words: the module and the
+  shards it needs load on the first search, never at a first open. Without a provider (a
+  package's dev harness, the CLI, a unit test that sets none) or when a load fails, a query
+  has no positions and the search is the library's own, unchanged.
+- **Matching:** each library's search takes the positions as an optional argument. An item
+  its own matching finds (the interface language and English, unchanged) is found as before,
+  in the same order. An item it does not find is found too when every position matches it
+  through one of its alternatives (a typed word or a concept), matched the way the library
+  matches a word (a Latin word starts a word of the item's names and tags, a word in a script
+  without spaces is found anywhere), against the same texts. These extra items come after the
+  library's own hits, each group in the library's own order. So the change only adds hits.
+- **Coverage** is the lexicon's: only words that are terms of a concept expand, and an item
+  is found only through an English tag or name word that is a concept. Measured 2026-11-30
+  (`share of the distinct English tags that are lexicon concepts`; most items have at least
+  one): SVG assets 1,402 of 2,680 tags (52 %; 99 % of the assets have one), sound effects
+  130 of 292 (45 %; 86 % of the sounds), 3D models 320 of 538 (59 %; every model), 3D
+  scenes 57 of 70 (81 %; every scene), music (moods, uses, instruments and tags) 103 of 177
+  (58 %; every piece). Nothing is translated for this; new concepts for the rest go to the
+  lexicon (a package of concepts for Dot) later.
+
 ## Acceptance (test names)
 
 Shell (`apps/web/tests/libraries.test.ts`): `each library's address round-trips its category,
@@ -312,8 +353,18 @@ and SVG vector asset libraries`, `the sound effects library is where audio is ad
 background, SVG asset, sound`, `a template from the library offers the Templates panel's
 choices: a deck with content and a video`.
 
+Search in any language (9) (`packages/platform/tests/search-lexicon.test.ts`): `a query
+without words or without a provider has no positions`, `a query's positions are its words
+and their English concepts`, `a failed lexicon load leaves the library's own search`, `the
+lexicon loads only for a query with words`; (`packages/templates/src/lexicon.test.ts`) `the
+lexicon expands a Chinese word to its English concepts whatever the interface language`,
+`the words the libraries' tests stand in for expand to the concepts those tests use` (the
+music, sound and 3D packages, which do not reach templates, test with those words' concepts).
+
 Sounds (`packages/music-core/src/sfx/library.test.ts`): `every sound has one known category
-and tags`, `search matches names, categories and tags and ranks names first`;
+and tags`, `search matches names, categories and tags and ranks names first`, `with a French
+interface the sound library finds sounds for a Chinese word`, `a cross-language hit comes
+after the hits of the query's own words`;
 (`apps/audio/tests/sound-library.test.ts`) `the sound library rail lists the categories with
 their counts`, `choosing a category keeps its sounds`, `a card plays its sound and Enter
 chooses it`, `the Sound effects popover links to the sound library`.

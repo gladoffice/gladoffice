@@ -242,7 +242,10 @@ or single-size filter` (`e2e/web/slides-layouts.spec.ts`).
     nothing, so a word typed in another language than the UI's is still found. These
     languages and buckets are chosen in one place, `@gladoffice/artboard/search/expand`
     (`queryLangs`, `lexiconBuckets`, `LATIN_LANGS`), which the picture library's search uses
-    too (`lexiconExpander`; IMAGES.md §12, Searching). Acceptance: `loads
+    too (`lexiconExpander`; IMAGES.md §12, Searching), and so do the SVG asset, music, sound
+    effects and 3D libraries through `@gladoffice/templates/lexicon` (`expandQuery`, the one
+    expander over the template files' shards) and `@gladoffice/platform/search-lexicon`
+    (libraries.md, 9, Search in any language). Acceptance: `loads
 the shards of the query's writing system`, `a Latin word that matches nothing loads
 the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
   - A search reads the index of each category in its scope (`search/<category>.idx`),

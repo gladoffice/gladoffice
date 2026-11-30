@@ -6,6 +6,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { provideSearchLexicon, queryPositions } from '@gladoffice/platform/search-lexicon'
 import { NO_BACKGROUND } from './model/background'
 import { createForeign, createImage, createRect, createText } from './model/factories'
 import type { Project, SceneNode } from './model/types'
@@ -427,6 +428,47 @@ describe('sample files and gallery entries', () => {
     expect(searchSvgAssets(all, 'woman')).toEqual([peep, toon, cut, line])
     // the whole list (no words) keeps its own order
     expect(searchSvgAssets(all, '')).toEqual(all)
+  })
+
+  it('with a French interface the SVG library finds assets for a Chinese word', async () => {
+    provideSearchLexicon(() => import('@gladoffice/templates/lexicon'))
+    const base = 'https://tmpl0.gladoffice.com/svg/'
+    const french = { names: { 'svg-cat': 'Chat tigré' }, tags: { cat: 'chat', pet: 'animal' } }
+    const cat = svgAsset(
+      sample({ id: 'svg-cat', name: 'Tabby cat', tags: ['cat', 'pet'], animated: false }),
+      french,
+      base,
+    )
+    // "cat" inside a word is no hit
+    const school = svgAsset(
+      sample({ id: 'svg-school', name: 'Education', tags: ['education'], animated: false }),
+      null,
+      base,
+    )
+    const positions = await queryPositions('猫', 'fr')
+    expect(searchSvgAssets([school, cat], '猫')).toEqual([])
+    expect(searchSvgAssets([school, cat], '猫', positions)).toEqual([cat])
+    expect(filterSvgAssets([school, cat], { query: '猫', positions }).shown).toEqual([cat])
+  })
+
+  it("a cross-language hit comes after the hits of the query's own words", () => {
+    const base = 'https://tmpl0.gladoffice.com/svg/'
+    const french = { names: { 'svg-black-cat': 'Chat noir' }, tags: {} }
+    const black = svgAsset(
+      sample({ id: 'svg-black-cat', name: 'Black cat', tags: ['animal'], animated: false }),
+      french,
+      base,
+    )
+    const tabby = svgAsset(
+      sample({ id: 'svg-tabby', name: 'Tabby', tags: ['cat'], animated: false }),
+      null,
+      base,
+    )
+    const positions = [['chat', 'cat']]
+    expect(searchSvgAssets([tabby, black], 'chat')).toEqual([black])
+    expect(searchSvgAssets([tabby, black], 'chat', positions)).toEqual([black, tabby])
+    // no positions, or a query without words: as before
+    expect(searchSvgAssets([tabby, black], '', positions)).toEqual([tabby, black])
   })
 
   it('every asset says whether it moves, as its file does', async () => {
