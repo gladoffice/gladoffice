@@ -163,10 +163,18 @@ window.__renderFlyThrough = async (t, driver, pageIndex = 0) => {
     const height = pageHeight(doc, page)
     const max = Math.max(0, height - t.height)
     const sections = shot.stops.map((s) => page.elements.find((el) => el.id === s.id))
-    const tops = sections.map((el) => Math.min(max, el?.y ?? 0))
-    // a road's sections are its boards, as the website runtime lays them out (fly-through.md, 2.5);
-    // with normal transitions or on a 2D canvas they are not (14.4, 14.5)
-    const boards = shot.flyThrough.kind === 'road' && !shot.flyThrough.slides
+    const { slidesOf } = await import('../../src/fly-through/slides')
+    const space = shot.flyThrough.kind === 'space'
+    // Keep this in step with the site's road and space runtimes (fly-through.md, 2.5).
+    // Flat sections keep scrolling in flow; the foreground canvas has its own planes (14.5).
+    const boards =
+      (space || shot.flyThrough.kind === 'road') && slidesOf(shot.flyThrough) === 'scene'
+    const sectionTops = sections.map((el) => el?.y ?? 0)
+    const { spreadTops } = await import('../../src/fly-through/site/runtime')
+    // Space's site runtime spreads the final unreachable stops across the last screen. Preserve
+    // the road and the scenery paths' existing framing in this development harness.
+    const tops =
+      space && boards ? spreadTops(sectionTops, max) : sectionTops.map((y) => Math.min(max, y))
     const { boardTransform, restEnds } = await import('../../src/fly-through/site/boards')
     const ends = boards
       ? restEnds(
@@ -209,7 +217,10 @@ window.__renderFlyThrough = async (t, driver, pageIndex = 0) => {
         const box = { top: el.y, left: 0, height: el.height, scale: 1 }
         node.style.transformOrigin = '0 0'
         node.style.transform = boardTransform(box, tops[i]!, ends[i]!, hi, size, plane.transform)
-        node.style.opacity = String(plane.opacity)
+        // The exported runtime multiplies a space section's stored opacity by its plane's.
+        node.style.opacity = String(
+          space ? Number(node.style.opacity || 1) * plane.opacity : plane.opacity,
+        )
         node.style.zIndex = String(plane.z)
       }
     }
