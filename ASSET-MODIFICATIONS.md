@@ -412,6 +412,16 @@ list and looked at full size against each original reason: 43 are in the library
 out again (a dishwasher and an erhu that still could not work, an SUV that copies a known front,
 a busy text side).
 
+The 2,551 typical pictures of Dot's package PX7 (2026-11-30, imported the same day on picture
+site 2) were made and are recorded the same way (`pack: PX7`; 2,556 photographs and 74
+illustrations were delivered in 66 batch zips, each checked against its in-zip SHA256SUMS and
+looked at on contact sheets and full-size crops). Of the 2,630 delivered, 79 were left out (a
+calm text area that is a pasted flat block, an invented face that repeats inside its batch, a
+lizard with a fifth foot, a dartboard that is an archery target, a mirror-reversed microscope,
+forearms with different sleeves, a smart-speaker design that copies a known one, religious
+dress and a biblical-style scene, a wedding that does not read as one, one corner sparkle). The
+PX7-R redraws and Dot's report had not arrived yet.
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
