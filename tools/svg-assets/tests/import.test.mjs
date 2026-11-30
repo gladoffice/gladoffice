@@ -141,6 +141,23 @@ test('import refuses an asset with checker errors', async () => {
   assert.ok(!existsSync(bundlePath(out, 'people--flat-cut')))
 })
 
+test('the import refuses a Claude author without its effort', async () => {
+  const bare = withMeta(fixture(DOG), (meta) => {
+    meta.author = 'Opus 5.5'
+  })
+  const from = delivery({ [DOG]: bare, [PERSON]: fixture(PERSON) })
+  const result = await run({ approved: [DOG, PERSON], from: [from], out: newOut() })
+  assert.deepEqual(result.added, [PERSON])
+  assert.deepEqual(
+    result.refused.map((r) => r.id),
+    [DOG],
+  )
+  assert.match(
+    result.refused[0].reasons.join('\n'),
+    /\[author\].*Claude <Family> <version> <effort>/,
+  )
+})
+
 test('a new batch adds to the existing bundles', async () => {
   const out = newOut()
   await run({ approved: [PERSON], from: [delivery({ [PERSON]: fixture(PERSON) })], out })

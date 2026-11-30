@@ -28,6 +28,8 @@
     scopeAuthors,
     modelOptions,
     authors,
+    byEffort,
+    setByEffort,
     showStyle,
     style,
     onStyle,
@@ -55,6 +57,9 @@
     scopeAuthors: string[]
     modelOptions: Choices
     authors: string[]
+    /** the Made with filter lists each author with its effort (docs/spec/author-names.md) */
+    byEffort: boolean
+    setByEffort: (on: boolean) => void
     /** whether the gallery has a Style filter */
     showStyle: boolean
     style: string | undefined
@@ -110,6 +115,7 @@
       name="model"
       item="model"
       texts={{ search: t('Search models'), empty: t('No models found') }}
+      pressToggle={{ label: t('Split by effort'), pressed: byEffort, set: setByEffort }}
       choices={modelOptions}
       bind:selected={() => authors, (selected) => set({ authors: selected })}
     />

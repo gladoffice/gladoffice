@@ -25,24 +25,27 @@ later change to them). Never write or edit `colorScheme.map` by hand.
   the current time if it is not committed yet).
 - Set `"author"` to the model authoring the file and its reasoning effort, placed right after
   `"category"`. Every template ships with an author string; the validator and catalog tests
-  require it, and the gallery's model filter lists the strings as they are, so keep one format:
+  require it, and the gallery's model filter groups the strings by model (docs/spec/author-names.md), so keep one format:
   - `<model> <effort>`, single spaces, no commas, semicolons, brackets or hyphens:
-    `GPT 6 Astra xhigh`, `GPT 6.1 Sol max`, `Opus 5.5 xhigh`, `Fable 5.1 max`, `Kimi K3 max`.
+    `GPT 6 Astra xhigh`, `GPT 6.1 Sol max`, `Claude Opus 5.5 xhigh`, `Claude Fable 5.2 medium`,
+    `Kimi K3 max`.
+  - A Claude model is named in full: `Claude <Family> <version> <effort>`, the effort it
+    actually ran at (docs/spec/author-names.md). `Opus 5.5 xhigh` or `Claude Fable 5.2` alone
+    is refused.
   - GPT models are `GPT <version> <Name>` (not `gpt-6-astra` or `GPT-6 Astra`).
   - The effort is required: `minimal`, `low`, `medium`, `high`, `xhigh` or `max`. If it cannot be
-    found while authoring, write `unknown` (the validator warns) and fill it in later. A model
-    without an effort setting is listed in `AUTHOR_NO_EFFORT` (`scripts/validate-core.mjs`) and
-    written alone.
+    found while authoring, write `unknown` (the validator warns) and fill it in later; a Claude
+    model takes no `unknown`, its effort is always known from the session.
   - Only the authoring model: no notes such as "copy reviewed by …" or "(configured)".
   - Templates from the video production line name their authoring model like any other
     template (owner decision, 2026-11-18).
   - The video templates of the owner-approved Fable video run (2026-11-19) carry the author
-    `Claude Fable 5.2`, alone, without an effort (listed in `AUTHOR_NO_EFFORT`).
+    `Claude Fable 5.2 medium` (owner decision, 2026-11-30: the session records show medium).
   - No author carries the old mark ` O` (once: templates made before 2026-10-08, without the
     design rules of TASTE.md). The old templates were polished or kept and lost the mark
     (owner decision, 2026-11-25: `Opus 4.8 max O` became `Opus 4.8 max`); the validator
     rejects it like any other word after the effort. Acceptance (`src/author-format.test.ts`):
-    `rejects the old mark " O"`.
+    `rejects the old mark " O"`, `names a Claude model in full, with its effort`.
 
 ## Top-level schema
 

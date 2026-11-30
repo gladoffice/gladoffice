@@ -327,7 +327,8 @@ describe('author format', () => {
     ['GPT-6 Astra; copy reviewed by GPT-6.1 Sol', 'GPT 6 Astra xhigh'],
     ['GPT-6.1 Sol max', 'GPT 6.1 Sol max'],
     ['GPT 6 Astra xhigh', 'GPT 6 Astra xhigh'],
-    ['Opus 5.5 xhigh', 'Opus 5.5 xhigh'],
+    ['Opus 5.5 xhigh', 'Claude Opus 5.5 xhigh'],
+    ['Claude Opus 5.5 xhigh', 'Claude Opus 5.5 xhigh'],
   ])('%s becomes %s, which the validator accepts', (from, to) => {
     expect(normalizeAuthor(from)).toBe(to)
     expect(authorProblem(to)).toBeNull()
@@ -335,6 +336,7 @@ describe('author format', () => {
 
   it('leaves an author without a known effort for the validator to reject', () => {
     expect(authorProblem(normalizeAuthor('Some Model'))).not.toBeNull()
+    expect(authorProblem(normalizeAuthor('Opus 5.5'))).not.toBeNull()
   })
 
   it('rewrites only the author in the template text', () => {

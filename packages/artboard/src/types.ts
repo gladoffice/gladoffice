@@ -1643,7 +1643,7 @@ export interface TemplateMeta {
   palette: string[]
   /** premium-feeling short description shown in gallery */
   description?: string
-  /** the model and effort that authored this template (e.g. 'Opus 5.5 xhigh', 'GPT 6 Astra xhigh') */
+  /** the model and effort that authored this template (e.g. 'Claude Opus 5.5 xhigh', 'GPT 6 Astra xhigh'; docs/spec/author-names.md) */
   author?: string
   /** translations keyed by locale (e.g. 'zh', 'fr') */
   i18n?: Record<string, TemplateI18nEntry>

@@ -26,8 +26,8 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
    the second (`date -u +%Y-%m-%dT%H:%M:%SZ`); never change it in later rewrites or fixes (it
    orders the Template library, newest first, and is never shown). If a batch was written
    without it, run `bun run --filter @gladoffice/templates created` before committing.
-   `author` = the model actually running and its effort, `<model> <effort>` (e.g. `Opus 5.5 xhigh`,
-   `GPT 6.1 Sol xhigh`; AUTHORING.md "File & identity"). Build it restylable (AUTHORING.md
+   `author` = the model actually running and its effort, `<model> <effort>` (e.g. `Claude Opus 5.5 xhigh`,
+   `GPT 6.1 Sol xhigh`; a Claude model always in full, docs/spec/author-names.md; AUTHORING.md "File & identity"). Build it restylable (AUTHORING.md
    "Restylable templates"): roles on content, decoration as separate simple elements, texture
    at the bottom, palette colours only, at most three font families with fixed jobs. On a
    website, give each page a role from the website list (AUTHORING.md "Roles"), make every

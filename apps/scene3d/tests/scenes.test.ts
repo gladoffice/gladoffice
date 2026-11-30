@@ -28,7 +28,7 @@ const sample = (id: string, name: string, category: SceneEntry['category']): Sce
   name,
   tags: ['sample'],
   category,
-  author: 'Claude Opus 5.5',
+  author: 'Claude Opus 5.5 medium',
   licence: 'CC0-1.0',
   file: `scenes/${id}.glb`,
   bytes: 1,

@@ -101,6 +101,12 @@ describe('import', () => {
     expect(parseMusicFile(bytes).meta).toEqual({ title: 'Morning', composer: 'GPT 6.1 Sol xhigh' })
   })
 
+  it('the import refuses a Claude name without its effort', () => {
+    expect(authorName('fable-5.2 medium')).toBe('Claude Fable 5.2 medium')
+    expect(() => authorName('fable-5.2')).toThrow(/Claude <Family> <version> <effort>/)
+    expect(() => authorName('claude')).toThrow()
+  })
+
   it('import keeps one piece of each near-duplicate pair within a style', () => {
     const a = fingerprint(score(tune))
     const copy = fingerprint(score(tune.map((pitch) => pitch + 5)))
@@ -306,12 +312,12 @@ describe('import', () => {
       reason: 'clipped samples: undefined',
     })
     // any model name is taken; the delivery's own composer never reaches the library
-    expect(authorName('opus-5.5\n')).toBe('Opus 5.5')
-    expect(authorName('fable-5.2')).toBe('Fable 5.2')
+    expect(authorName('opus-5.5 medium\n')).toBe('Claude Opus 5.5 medium')
+    expect(authorName('claude-fable-5.2 medium')).toBe('Claude Fable 5.2 medium')
     const doc = { ...score(tune), meta: { title: 'Song', composer: 'Fable 5.2' } }
-    expect(parseMusicFile(libraryFile(doc, 'Song', authorName('opus-5.5'))).meta.composer).toBe(
-      'Opus 5.5',
-    )
+    expect(
+      parseMusicFile(libraryFile(doc, 'Song', authorName('opus-5.5 medium'))).meta.composer,
+    ).toBe('Claude Opus 5.5 medium')
     // a piece of the same id replaces the library's: its name stays free for it, and the
     // author list follows
     const lofi = { id: 'lofi', name: 'Lo-fi', group: 'background' }
@@ -324,16 +330,16 @@ describe('import', () => {
       descriptions: { 'lofi-01': 'A song.' },
     }
     const added = [
-      { meta, doc: score(tune, ['F', 'Dm', 'Bb', 'C']), author: authorName('opus-5.5') },
+      { meta, doc: score(tune, ['F', 'Dm', 'Bb', 'C']), author: authorName('opus-5.5 medium') },
     ]
     const result = addPieces(index, () => score(otherTune), added, new Map([['lofi', lofi]]))
     expect(result.dropped).toEqual([])
     expect(result.files.map((file) => file.id)).toEqual(['lofi-01'])
     const { authors, pieces } = result.catalog
     expect(pieces.map((piece) => [piece.id, piece.name, authors[piece.author]])).toEqual([
-      ['lofi-01', 'Song', 'Opus 5.5'],
+      ['lofi-01', 'Song', 'Claude Opus 5.5 medium'],
     ])
-    expect(authors).toEqual(['GPT 6.2 Astra max', 'Opus 5.5'])
+    expect(authors).toEqual(['Claude Opus 5.5 medium', 'GPT 6.2 Astra max'])
   })
 
   it('import writes a video score into the shard and checks it against the main library and the shard', () => {

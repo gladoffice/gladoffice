@@ -17,6 +17,8 @@ import {
 import { svf } from '../src/sfx/dsp'
 import { encodeWav } from '../src/wav'
 import { onsetsPerSecond } from '../scripts/sfx-models/score'
+import { PRESET_NAMES, presetAuthor } from '../src/model'
+import { authorNameProblem } from '../../../tools/author-names.mjs'
 
 const RATE = 44_100
 /** level, DC and fades, the same rules for every sound */
@@ -95,6 +97,15 @@ describe('sfx', { timeout: 300_000 }, () => {
       expect(x.every(Number.isFinite), id).toBe(true)
       finished(id, x, RATE)
     }
+  })
+
+  it('every Claude author of a sound or an instrument is in full or on the allow-list', () => {
+    // docs/spec/author-names.md: tools/author-effort-unknown.json names the ones not known yet
+    const problems = [
+      ...SFX.map((s) => authorNameProblem('sound-effects', s.id, s.author) && s.id),
+      ...PRESET_NAMES.map((p) => authorNameProblem('instruments', p, presetAuthor(p)) && p),
+    ].filter(Boolean)
+    expect(problems).toEqual([])
   })
 
   it('every sound has an author', () => {

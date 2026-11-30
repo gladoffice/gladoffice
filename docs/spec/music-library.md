@@ -47,7 +47,9 @@ gives the same bytes, and prints what it took, dropped and renamed.
    `checkScore` with no issue. Every other piece is dropped as failing, with the reason.
 2. **Author.** `meta.composer` is the model and effort that wrote the piece, written as
    templates write `author`: `gpt-6-astra high` → "GPT 6 Astra high", `gpt-6.1-sol
-xhigh` → "GPT 6.1 Sol xhigh". The title is the (possibly renamed) name.
+xhigh` → "GPT 6.1 Sol xhigh", `opus-5.5 medium` → "Claude Opus 5.5 medium"; a Claude model
+without its effort (`fable-5.2`) is refused (docs/spec/author-names.md; acceptance: `the
+import refuses a Claude name without its effort`). The title is the (possibly renamed) name.
 3. **Near-duplicates.** Within a style, in id order, a piece whose melody similarity to
    a piece already kept is at least 0.15, or whose chord similarity is at least 0.5, is
    dropped. Melody: the notes track with the highest mean pitch, its notes along the form
@@ -79,7 +81,7 @@ in two styles the library lacked, both under Genres (`styles-4.json`): Rock and 
 (`rock-indie`, job `rock-indie-a`) and Children's (`kids`, job `kids-a`).
 
 The next 33 (owner approval after listening, 2026-11-19) are new pieces by Fable 5.2 (author
-"Fable 5.2", jobs `fable-pilot` and `fable-r3`), one per style, ids `<style>-f1` (`lofi-f2`,
+"Claude Fable 5.2 medium" since 2026-11-30, the effort the session records show; jobs `fable-pilot` and `fable-r3`), one per style, ids `<style>-f1` (`lofi-f2`,
 `kids-f2`), beside the styles' existing pieces: the five pilot pieces (lo-fi, cinematic, jazz
 lounge, baroque, synthwave) and 28 of the third round. Their moods and tags were chosen in the
 vocabulary (Moods; Tags and search words). Nine styles are new: Background › Documentary,
@@ -112,8 +114,8 @@ our package, arrive as `pieces/<style>/<id>.gladmusic`, `<id>.meta.json` and
 `out/<job>/` holding the three files of each piece and a `MODEL` file. The author is always
 written from `MODEL`, never from the score's own `composer` or the report's, so a delivery
 that names the wrong model is corrected at the import, and the library accepts any model name
-there (`authorName`: `opus-5.5` is "Opus 5.5", `fable-5.2` is "Fable 5.2"; nothing lists the
-allowed authors). Duet still writes `.gladmusic` schema 1: the gate converts such a score
+there (`authorName`: `opus-5.5 medium` is "Claude Opus 5.5 medium"; nothing lists the
+allowed authors, but a Claude model needs its effort, docs/spec/author-names.md). Duet still writes `.gladmusic` schema 1: the gate converts such a score
 with `tools/gladmusic-schema1.ts` (`readOutsideScore`; docs/spec/music/format-ops.md, File
 format) before it reads it, and the library stores schema 2. The classical sources and a
 re-orchestration baseline are read the same way.

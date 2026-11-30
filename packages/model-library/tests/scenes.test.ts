@@ -72,7 +72,7 @@ const scene = (id: string, extra: Partial<SceneEntry> = {}): SceneEntry => ({
   name: 'Desk lamp',
   tags: ['lamp', 'product'],
   category: 'product',
-  author: 'Claude Opus 5.5',
+  author: 'Claude Opus 5.5 medium',
   licence: 'CC0-1.0',
   file: `scenes/${id}.glb`,
   bytes: 120_000,

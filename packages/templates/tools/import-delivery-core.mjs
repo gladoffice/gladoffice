@@ -318,6 +318,8 @@ export function normalizeAuthor(author) {
     (_, v, name) => `GPT ${v} ${name[0].toUpperCase()}${name.slice(1).toLowerCase()}`,
   )
   a = a.replace(/\s+/g, ' ')
+  // a Claude model is named in full (docs/spec/author-names.md): Opus 5.5 xhigh → Claude Opus 5.5 xhigh
+  a = a.replace(/^(Fable|Opus|Sonnet|Haiku) /, 'Claude $1 ')
   const last = /** @type {string} */ (a.split(' ').pop())
   if (!EFFORTS.includes(last)) {
     const effort =

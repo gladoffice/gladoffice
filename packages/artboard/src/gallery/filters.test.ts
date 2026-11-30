@@ -677,9 +677,12 @@ describe('the gallery filters', () => {
   })
 
   it('the model filter chooses authors and searches them', async () => {
-    const authored = ['Opus 4.8 max', 'Fable 5 high', 'GPT 6 Astra xhigh', 'Opus 5.5 xhigh'].map(
-      (author, i) => ({ ...meta(String(i), [], []), author }),
-    )
+    const authored = [
+      'Claude Opus 4.8 max',
+      'Claude Fable 5 high',
+      'GPT 6 Astra xhigh',
+      'Claude Opus 5.5 xhigh',
+    ].map((author, i) => ({ ...meta(String(i), [], []), author }))
     render(GalleryHost, {
       library: { ...library, index: authored, loadCategory: async () => authored },
       onPreview: vi.fn(),
@@ -689,18 +692,18 @@ describe('the gallery filters', () => {
     expect(screen.queryByRole('combobox', { name: 'Made with' })).toBeNull()
     await fireEvent.click(screen.getByRole('button', { name: 'Made with' }))
     const panel = await screen.findByRole('dialog', { name: 'Made with' })
-    // newest model names first, each with its count
+    // newest model names first, each model once with its count
     expect(
       [...panel.querySelectorAll<HTMLElement>('[data-model]')].map((row) => row.dataset.model),
-    ).toEqual(['Opus 5.5 xhigh', 'Opus 4.8 max', 'GPT 6 Astra xhigh', 'Fable 5 high'])
+    ).toEqual(['GPT 6 Astra', 'Claude Opus 5.5', 'Claude Opus 4.8', 'Claude Fable 5'])
     const address = () => screen.getByTestId('address').textContent
     await fireEvent.click(
-      panel.querySelector<HTMLInputElement>('[data-model="Opus 4.8 max"] input')!,
+      panel.querySelector<HTMLInputElement>('[data-model="Claude Opus 4.8"] input')!,
     )
     await waitFor(() => expect(count()).toBe('1 template'))
-    expect(address()).toBe('model=Opus+4.8+max')
+    expect(address()).toBe('model=Claude+Opus+4.8')
     await fireEvent.click(
-      panel.querySelector<HTMLInputElement>('[data-model="Fable 5 high"] input')!,
+      panel.querySelector<HTMLInputElement>('[data-model="Claude Fable 5"] input')!,
     )
     await waitFor(() => expect(count()).toBe('2 templates'))
     // the search box narrows the list
@@ -712,5 +715,57 @@ describe('the gallery filters', () => {
     expect(address()).toBe('')
     await fireEvent.click(within(panel).getByRole('button', { name: 'Done' }))
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Made with' })).toBeNull())
+  })
+
+  it('the model filter lists each model once and splits by effort on request', async () => {
+    const authored = [
+      'Claude Fable 5.2 medium',
+      'Claude Fable 5.2 high',
+      'Claude Fable 5.2 medium',
+      'GPT 6 Astra xhigh',
+    ].map((author, i) => ({ ...meta(String(i), [], []), author }))
+    render(GalleryHost, {
+      library: { ...library, index: authored, loadCategory: async () => authored },
+      onPreview: vi.fn(),
+      filters: GALLERY_DEFAULTS,
+    })
+    await waitFor(() => expect(count()).toBe('4 templates'))
+    await fireEvent.click(screen.getByRole('button', { name: 'Made with' }))
+    const panel = await screen.findByRole('dialog', { name: 'Made with' })
+    const rows = () =>
+      [...panel.querySelectorAll<HTMLElement>('[data-model]')].map((row) => [
+        row.dataset.model,
+        row.querySelector('.choice-count')!.textContent,
+      ])
+    expect(rows()).toEqual([
+      ['GPT 6 Astra', '1'],
+      ['Claude Fable 5.2', '3'],
+    ])
+    await fireEvent.click(
+      panel.querySelector<HTMLInputElement>('[data-model="Claude Fable 5.2"] input')!,
+    )
+    await waitFor(() => expect(count()).toBe('3 templates'))
+    const split = within(panel).getByRole('button', { name: 'Split by effort' })
+    expect(split.getAttribute('aria-pressed')).toBe('false')
+    await fireEvent.click(split)
+    expect(split.getAttribute('aria-pressed')).toBe('true')
+    expect(rows()).toEqual([
+      ['GPT 6 Astra xhigh', '1'],
+      ['Claude Fable 5.2 medium', '2'],
+      ['Claude Fable 5.2 high', '1'],
+    ])
+    // the chosen model became its efforts: the same templates
+    await waitFor(() => expect(count()).toBe('3 templates'))
+    const address = () => screen.getByTestId('address').textContent
+    expect(address()).toBe('model=Claude+Fable+5.2+high&model=Claude+Fable+5.2+medium')
+    await fireEvent.click(
+      panel.querySelector<HTMLInputElement>('[data-model="Claude Fable 5.2 high"] input')!,
+    )
+    await waitFor(() => expect(count()).toBe('2 templates'))
+    // back to one row per model: the chosen effort became its model again
+    await fireEvent.click(split)
+    expect(split.getAttribute('aria-pressed')).toBe('false')
+    await waitFor(() => expect(count()).toBe('3 templates'))
+    expect(address()).toBe('model=Claude+Fable+5.2')
   })
 })

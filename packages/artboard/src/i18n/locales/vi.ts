@@ -1698,6 +1698,8 @@ export default {
   'No uses found': 'Không tìm thấy mục đích',
   'Search models': 'Tìm mô hình',
   'No models found': 'Không tìm thấy mô hình',
+  // English until translated (docs/spec/author-names.md)
+  'Split by effort': 'Split by effort',
   'Remove {name}': 'Xóa {name}',
   'Any style': 'Mọi phong cách',
   Formats: 'Kích thước',

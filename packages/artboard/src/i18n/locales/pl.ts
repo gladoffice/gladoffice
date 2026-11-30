@@ -1706,6 +1706,8 @@ export default {
   'No uses found': 'Nie znaleziono zastosowań',
   'Search models': 'Szukaj modeli',
   'No models found': 'Nie znaleziono modeli',
+  // English until translated (docs/spec/author-names.md)
+  'Split by effort': 'Split by effort',
   'Remove {name}': 'Usuń {name}',
   'Any style': 'Dowolny styl',
   Formats: 'Formaty',
