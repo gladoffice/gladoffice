@@ -41,7 +41,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] Repack the desktop converter tarball and re-pin `apps/desktop/converter.json` (2026-12-01) — spec: docs/spec/desktop.md (Release workflow)
 - [ ] First real CI run, macOS and Windows included (2026-12-01) — spec: docs/testing/ci.md; the lines "First GitHub CI run" and "After the first push: check the first CI runs" below
 - [ ] Final all-browser E2E, then the full release suites started by hand (2026-12-01) — spec: docs/RELEASE.md, docs/testing/ci.md
-- [ ] Build the desktop packages (Linux, Windows, macOS), then release (2026-12-01) — spec: docs/RELEASE.md, docs/spec/desktop.md
+- [ ] Build the desktop packages (Linux and Windows; macOS only if ready, owner's call), then release (2026-12-01) — spec: docs/RELEASE.md, docs/spec/desktop.md
 
 ## Alpha release
 
