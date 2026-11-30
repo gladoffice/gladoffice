@@ -229,6 +229,41 @@
       ],
       "pattern": "data-command=\"image\\.frames\\.([\\w-]+)\"",
       "prefix": "frames."
+    },
+    {
+      "id": "ocr-dialog",
+      "files": [
+        "packages/image-editor/src/ocr/OcrDialog.svelte"
+      ],
+      "pattern": "\\bdata-pe-ocr-(language|copy|add|recognise)\\b",
+      "prefix": "dialog.ocr-",
+      "min": 4
+    },
+    {
+      "id": "batch-dialog",
+      "files": [
+        "packages/image-editor/src/batch/BatchDialog.svelte"
+      ],
+      "pattern": "\\bdata-pe-batch-(add|run)>",
+      "prefix": "dialog.batch-",
+      "min": 2
+    },
+    {
+      "id": "rotate-angle-dialog",
+      "files": [
+        "packages/image-editor/src/rotate/RotateAngle.svelte"
+      ],
+      "pattern": "\\bdata-pe-rotate-angle-(ok)\\b",
+      "prefix": "dialog.rotate-angle-"
+    },
+    {
+      "id": "move-options",
+      "files": [
+        "packages/image-editor/src/editor/ToolOptions.svelte"
+      ],
+      "pattern": "data-(?:pe-|command=\"image\\.)(rotate-frame|align)\\b",
+      "prefix": "options.",
+      "min": 2
     }
   ],
   "commands": [
@@ -3858,6 +3893,115 @@
         "e2e/web/image-editor-animation.spec.ts › Close hides the strip and the Animation button shows it again"
       ],
       "status": "covered"
+    },
+    {
+      "id": "dialog.ocr-recognise",
+      "label": "Recognize",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/ocr/OcrDialog.svelte",
+      "tests": [
+        "packages/image-editor/tests/ocr.test.ts › recognize text shows the text and Copy copies all of it",
+        "packages/image-editor/tests/ocr.test.ts › recognize text reads the selection's box",
+        "packages/image-editor/tests/ocr.test.ts › recognize text says when nothing was found"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.ocr-copy",
+      "label": "Copy",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/ocr/OcrDialog.svelte",
+      "tests": [
+        "packages/image-editor/tests/ocr.test.ts › recognize text shows the text and Copy copies all of it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.ocr-add",
+      "label": "Add as text layers",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/ocr/OcrDialog.svelte",
+      "tests": [
+        "packages/image-editor/tests/ocr.test.ts › Add as text layers adds one text layer per line in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.ocr-language",
+      "label": "Language",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/ocr/OcrDialog.svelte",
+      "tests": [
+        "packages/image-editor/tests/ocr.test.ts › a language chosen in the dialog is remembered for both OCR dialogs",
+        "packages/image-editor/tests/ocr.test.ts › recognize text starts in the remembered language"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.batch-add",
+      "label": "Add images…",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/batch/BatchDialog.svelte",
+      "tests": [
+        "packages/image-editor/tests/batch-dialog.test.ts › the batch dialog lists the chosen files and hands one ZIP to the export"
+      ],
+      "status": "covered",
+      "note": "The button opens the file input; the test feeds the input and checks the listed files and the ZIP."
+    },
+    {
+      "id": "dialog.batch-run",
+      "label": "Convert",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/batch/BatchDialog.svelte",
+      "tests": [
+        "packages/image-editor/tests/batch-dialog.test.ts › the batch dialog lists the chosen files and hands one ZIP to the export",
+        "packages/image-editor/tests/batch-dialog.test.ts › the batch Convert shows each file's progress before that file is read"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.rotate-angle-ok",
+      "label": "Rotate by angle (OK)",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/rotate/RotateAngle.svelte",
+      "tests": [
+        "packages/image-editor/tests/rotate-angle.test.ts › Image › Rotate by angle… applies a pending transform and rotates on OK",
+        "packages/image-editor/tests/rotate-angle.test.ts › rotating by an angle is one undo step that undo and redo restore exactly"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "options.rotate-frame",
+      "label": "Rotate by angle…",
+      "surface": "toolbar",
+      "defined": "packages/image-editor/src/editor/ToolOptions.svelte",
+      "tests": [
+        "packages/image-editor/tests/rotate-angle.test.ts › Rotate by angle… turns the free transform"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "options.align",
+      "label": "Align (left, horizontal centers, right, top, vertical centers, bottom)",
+      "surface": "toolbar",
+      "defined": "packages/image-editor/src/editor/ToolOptions.svelte",
+      "tests": [
+        "packages/image-editor/tests/move-align.test.ts › Align horizontal centers centres the layer on the canvas in one undo step",
+        "packages/image-editor/tests/move-align.test.ts › the six alignments of a box to a target, in whole pixels",
+        "packages/image-editor/tests/move-align.test.ts › with a selection the layer aligns to the selection's box"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "options.penMakeShape",
+      "label": "makeShape",
+      "surface": "toolbar",
+      "defined": "packages/image-editor/src/tools/pen/PenOptions.svelte",
+      "tests": [
+        "packages/image-editor/tests/shape-layers.test.ts › Make shape turns the work path into a shape layer"
+      ],
+      "status": "covered",
+      "manual": true
     }
   ]
 }
