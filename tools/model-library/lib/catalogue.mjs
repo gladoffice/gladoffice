@@ -4,7 +4,7 @@
  * library), as the import tool writes them.
  */
 import { writeFileUnshared } from '../../packs/unshared.mjs'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { measureGlb } from './glb.mjs'
@@ -69,6 +69,24 @@ export function kebab(text) {
 export function readCatalogue() {
   if (!existsSync(CATALOGUE)) return { version: 1, categories: CATEGORIES, packs: [], models: [] }
   return JSON.parse(readFileSync(CATALOGUE, 'utf8'))
+}
+
+/**
+ * Sets each model's `bytes` to the size of its fetched file (a file that is not there keeps
+ * its entry) and returns the ids that changed: a tool that rewrites GLBs calls this, the
+ * catalogue test compares the two.
+ */
+export function syncBytes(catalogue, files = FILES) {
+  const changed = []
+  for (const entry of catalogue.models) {
+    const path = join(files, entry.file)
+    if (!existsSync(path)) continue
+    const { size } = statSync(path)
+    if (size === entry.bytes) continue
+    entry.bytes = size
+    changed.push(entry.id)
+  }
+  return changed
 }
 
 /** One pack and one model per line, in id order: diffs stay readable. */

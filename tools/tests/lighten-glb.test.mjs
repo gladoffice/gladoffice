@@ -2,10 +2,11 @@
 // The GLB lightener (docs/spec/fly-through.md, 4.1, Lighter library models).
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { syncBytes } from '../model-library/lib/catalogue.mjs'
 import { packGlb, parseGlb } from '../model-library/lib/glb.mjs'
 import { hasMagick, lightenGlb } from '../model-library/lighten-glb.mjs'
 
@@ -99,3 +100,23 @@ test(
     }
   },
 )
+
+test("the catalogue's bytes follow the files", () => {
+  const dir = mkdtempSync(join(tmpdir(), 'sync-bytes-test-'))
+  try {
+    mkdirSync(join(dir, 'models'))
+    writeFileSync(join(dir, 'models/a.glb'), Buffer.alloc(120))
+    writeFileSync(join(dir, 'models/b.glb'), Buffer.alloc(80))
+    const entry = (id, bytes) => ({ id, file: `models/${id}.glb`, bytes })
+    // a: lighter than recorded; b: already right; c: not fetched, left as recorded
+    const catalogue = { models: [entry('a', 500), entry('b', 80), entry('c', 40)] }
+    assert.deepEqual(syncBytes(catalogue, dir), ['a'])
+    assert.deepEqual(
+      catalogue.models.map((m) => m.bytes),
+      [120, 80, 40],
+    )
+    assert.deepEqual(syncBytes(catalogue, dir), [])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
