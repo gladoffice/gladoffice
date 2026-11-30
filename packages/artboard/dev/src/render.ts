@@ -164,11 +164,12 @@ window.__renderFlyThrough = async (t, driver, pageIndex = 0) => {
     const max = Math.max(0, height - t.height)
     const sections = shot.stops.map((s) => page.elements.find((el) => el.id === s.id))
     const { slidesOf } = await import('../../src/fly-through/slides')
-    const space = shot.flyThrough.kind === 'space'
+    const { kind: flyKind } = shot.flyThrough
     // Keep this in step with the site's road and space runtimes (fly-through.md, 2.5).
     // Flat sections keep scrolling in flow; the foreground canvas has its own planes (14.5).
     const boards =
-      (space || shot.flyThrough.kind === 'road') && slidesOf(shot.flyThrough) === 'scene'
+      (flyKind === 'space' || flyKind === 'road') && slidesOf(shot.flyThrough) === 'scene'
+    const space = flyKind === 'space'
     const sectionTops = sections.map((el) => el?.y ?? 0)
     const { spreadTops } = await import('../../src/fly-through/site/runtime')
     // Space's site runtime spreads the final unreachable stops across the last screen. Preserve
