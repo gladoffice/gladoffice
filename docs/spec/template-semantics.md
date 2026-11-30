@@ -736,6 +736,16 @@ Architecture refactor K1, 2026-11-15: the shape of a template file is a JSON Sch
 below it`, `boxes that fill the row by their design widths fit at every width`, `texts that
 give way to their longest word keep the row in`, `a bleed the design draws on purpose is not
 reported`, `only websites are checked`.
+- **Fill shares.** A row's fill children share its free space by `grow`, and an unset `grow`
+  is 1, so a fill left without one beside a sibling whose `grow` is its design width (470)
+  gets 1/471 of the space whenever the sibling's `maxWidth` does not stop it: Shuttle Index's
+  hero card was one pixel wide in the editor's tablet view and 100 px in the export (2026-11-30;
+  the engine's single clamp pass was fixed too: auto-layout.md, Layout engine, Container algorithm). In a row, at the
+  design width and at each breakpoint (overrides applied), a fill beside a sibling whose `grow`
+  is 10 or more (a design width, not a ratio such as 1.5) sets its own; the fix is in the
+  template (the missing `grow` is the fill's design width). Acceptance (`src/fill-grow.test.ts`):
+  `a fill at grow 1 beside a sibling's design-width grow is named`, `no website row leaves a
+fill at grow 1 beside a design-width grow`.
 - **Made from the types.** No schema generator is a dependency, so the schema is written by
   hand and tied to the TypeScript types the templates follow (`packages/artboard/src/types.ts`:
   `Template`, `Page`, `CanvasElement`, `DocMotion`, `ColorScheme`, `AudioClip`, `CaptionCue`,

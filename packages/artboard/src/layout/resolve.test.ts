@@ -21,8 +21,13 @@ const al = (more: Partial<AutoLayout> = {}): AutoLayout => ({
   justify: 'start',
   ...more,
 })
-const group = (id: string, w: number, h: number, children: CanvasElement[], more: object = {}): CanvasElement =>
-  base(id, 0, 0, w, h, { type: 'group', children, ...more })
+const group = (
+  id: string,
+  w: number,
+  h: number,
+  children: CanvasElement[],
+  more: object = {},
+): CanvasElement => base(id, 0, 0, w, h, { type: 'group', children, ...more })
 const page = (elements: CanvasElement[], more: object = {}): Page =>
   ({ id: 'p', background: '#fff', elements, height: 900, autoLayout: al(), ...more }) as Page
 
@@ -44,12 +49,58 @@ describe('resolveLayout', () => {
   })
 
   it('fill children share free space by grow', () => {
-    const row = group('r', 1000, 100, [box('a', 1, 10, { layout: { width: 'fill', grow: 1 } }), box('b', 1, 10, { layout: { width: 'fill', grow: 3 } })], {
-      autoLayout: al({ direction: 'row', gap: 40 }),
-    })
+    const row = group(
+      'r',
+      1000,
+      100,
+      [
+        box('a', 1, 10, { layout: { width: 'fill', grow: 1 } }),
+        box('b', 1, 10, { layout: { width: 'fill', grow: 3 } }),
+      ],
+      {
+        autoLayout: al({ direction: 'row', gap: 40 }),
+      },
+    )
     const b = at(page([row], { autoLayout: al({ align: 'start' }) }), 1440)
     expect(xywh(b.get('a'))).toEqual([0, 0, 240, 10])
     expect(xywh(b.get('b'))).toEqual([280, 0, 720, 10])
+  })
+
+  it('a fill capped at its maximum gives the rest of the row to the other fills', () => {
+    // Shuttle Index's hero at 768 px: a card at grow 1 beside a picture at grow 470 capped at 470
+    const row = group(
+      'r',
+      600,
+      100,
+      [
+        box('card', 1, 10, { layout: { width: 'fill' } }),
+        box('pic', 1, 10, { layout: { width: 'fill', grow: 470, maxWidth: 470 } }),
+      ],
+      {
+        autoLayout: al({ direction: 'row', gap: 30 }),
+      },
+    )
+    const b = at(page([row], { autoLayout: al({ align: 'start' }) }), 1440)
+    expect(xywh(b.get('card'))).toEqual([0, 0, 100, 10])
+    expect(xywh(b.get('pic'))).toEqual([130, 0, 470, 10])
+  })
+
+  it('a fill raised to its minimum takes its room from the other fills', () => {
+    const row = group(
+      'r',
+      1000,
+      100,
+      [
+        box('a', 1, 10, { layout: { width: 'fill', minWidth: 400 } }),
+        box('b', 1, 10, { layout: { width: 'fill', grow: 3 } }),
+      ],
+      {
+        autoLayout: al({ direction: 'row' }),
+      },
+    )
+    const b = at(page([row], { autoLayout: al({ align: 'start' }) }), 1440)
+    expect(xywh(b.get('a'))).toEqual([0, 0, 400, 10])
+    expect(xywh(b.get('b'))).toEqual([400, 0, 600, 10])
   })
 
   it('a fixed-height row aligns its children across its own height', () => {
@@ -62,7 +113,10 @@ describe('resolveLayout', () => {
   })
 
   it('hug groups take their content size', () => {
-    const g = group('g', 300, 999, [text('t', 50)], { autoLayout: al(), layout: { width: 'fill', height: 'hug' } })
+    const g = group('g', 300, 999, [text('t', 50)], {
+      autoLayout: al(),
+      layout: { width: 'fill', height: 'hug' },
+    })
     const b = at(page([g]), 1440)
     // a fixed 200 px text of 500 px: three lines
     expect(b.get('g')!.height).toBe(60)
@@ -90,16 +144,33 @@ describe('resolveLayout', () => {
   })
 
   it('align stretch fills the cross axis', () => {
-    const col = group('c', 600, 0, [group('inner', 100, 40, [], { autoLayout: al(), layout: { width: 'hug', height: 'fixed' } })], {
-      autoLayout: al({ align: 'stretch' }),
-      layout: { height: 'hug' },
-    })
+    const col = group(
+      'c',
+      600,
+      0,
+      [
+        group('inner', 100, 40, [], {
+          autoLayout: al(),
+          layout: { width: 'hug', height: 'fixed' },
+        }),
+      ],
+      {
+        autoLayout: al({ align: 'stretch' }),
+        layout: { height: 'hug' },
+      },
+    )
     expect(at(page([col]), 1440).get('inner')!.width).toBe(600)
   })
 
   it('absolute children follow their constraints', () => {
-    const ground = box('bg', 1440, 400, { layout: { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } } })
-    const badge = base('badge', 1340, 20, 80, 40, { type: 'shape', shapeId: 'rect', layout: { absolute: true, constraints: { h: 'right', v: 'top' } } }) as CanvasElement
+    const ground = box('bg', 1440, 400, {
+      layout: { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } },
+    })
+    const badge = base('badge', 1340, 20, 80, 40, {
+      type: 'shape',
+      shapeId: 'rect',
+      layout: { absolute: true, constraints: { h: 'right', v: 'top' } },
+    }) as CanvasElement
     const sec = group('s', 1440, 400, [ground, badge, box('t', 200, 100)], {
       autoLayout: al({ padding: { t: 150, r: 0, b: 150, l: 0 } }),
       layout: { width: 'fill', height: 'hug' },
@@ -109,7 +180,7 @@ describe('resolveLayout', () => {
     expect(xywh(b.get('badge'))).toEqual([290, 20, 80, 40])
   })
 
-  it('absolute children are measured from the group\'s stored box at a breakpoint', () => {
+  it("absolute children are measured from the group's stored box at a breakpoint", () => {
     // a group with its own size at tablet: its ground still spans it (left-right from 0 to 0)
     const ground = box('bg', 1440, 88, { layout: { absolute: true } })
     const bar = group('bar', 1440, 88, [ground, box('t', 200, 40)], {
@@ -141,9 +212,19 @@ describe('resolveLayout', () => {
         ...more,
       })
     /** a section as the converter makes it: its design height a floor that tablet drops */
-    const section = (id: string, w: number, h: number, children: CanvasElement[], more: object = {}) =>
+    const section = (
+      id: string,
+      w: number,
+      h: number,
+      children: CanvasElement[],
+      more: object = {},
+    ) =>
       setOverride(
-        group(id, w, h, children, { autoLayout: al(), layout: { width: 'fill', height: 'hug', minHeight: h }, ...more }),
+        group(id, w, h, children, {
+          autoLayout: al(),
+          layout: { width: 'fill', height: 'hug', minHeight: h },
+          ...more,
+        }),
         'tablet',
         { layout: { minHeight: 0 } },
       )
@@ -155,7 +236,11 @@ describe('resolveLayout', () => {
       expect(xywh(at(p, 672).get('pic'))).toEqual([0, 0, 672, 448])
       expect(xywh(at(p, 390).get('pic'))).toEqual([0, 0, 390, 260])
       // a designed floor still holds
-      const floored = setOverride(section('f', 1440, 960, [ground('pic2', 'image', 1440, 960)]), 'tablet', { layout: { minHeight: 600 } })
+      const floored = setOverride(
+        section('f', 1440, 960, [ground('pic2', 'image', 1440, 960)]),
+        'tablet',
+        { layout: { minHeight: 600 } },
+      )
       expect(at(page([floored]), 672).get('f')!.height).toBe(600)
     })
 
@@ -167,7 +252,9 @@ describe('resolveLayout', () => {
 
     it('a hug group with no shown children hugs its padding', () => {
       const pic = setOverride(ground('pic', 'image', 1440, 960), 'tablet', { hidden: true })
-      const s = section('s', 1440, 960, [pic], { autoLayout: al({ padding: { t: 10, r: 0, b: 6, l: 0 } }) })
+      const s = section('s', 1440, 960, [pic], {
+        autoLayout: al({ padding: { t: 10, r: 0, b: 6, l: 0 } }),
+      })
       expect(at(page([s]), 672).get('s')!.height).toBe(16)
       // content in flow is hugged as before
       const t = section('t', 1440, 960, [ground('pic3', 'image', 1440, 960), text('x', 10)])
@@ -176,10 +263,16 @@ describe('resolveLayout', () => {
   })
 
   it('scaleContent scales its content', () => {
-    const art = group('art', 600, 300, [base('p', 300, 150, 200, 100, { type: 'shape', shapeId: 'rect' }) as CanvasElement], {
-      scaleContent: true,
-      layout: { width: 'fill', height: 'ratio' },
-    })
+    const art = group(
+      'art',
+      600,
+      300,
+      [base('p', 300, 150, 200, 100, { type: 'shape', shapeId: 'rect' }) as CanvasElement],
+      {
+        scaleContent: true,
+        layout: { width: 'fill', height: 'ratio' },
+      },
+    )
     const b = at(page([art]), 300)
     expect(xywh(b.get('art'))).toEqual([0, 0, 300, 150])
     expect(xywh(b.get('p'))).toEqual([150, 75, 100, 50])
@@ -188,8 +281,15 @@ describe('resolveLayout', () => {
 
   it("scaled art's children keep their design visibility at a breakpoint", () => {
     // the canvas and the export draw scaled art as designed: a child's own override never shows
-    const tape = setOverride(base('t', 0, 0, 100, 20, { type: 'shape', shapeId: 'rect' }) as CanvasElement, 'tablet', { hidden: true })
-    const art = group('art', 600, 300, [tape], { scaleContent: true, layout: { width: 'fill', height: 'ratio' } })
+    const tape = setOverride(
+      base('t', 0, 0, 100, 20, { type: 'shape', shapeId: 'rect' }) as CanvasElement,
+      'tablet',
+      { hidden: true },
+    )
+    const art = group('art', 600, 300, [tape], {
+      scaleContent: true,
+      layout: { width: 'fill', height: 'ratio' },
+    })
     expect(at(page([art]), 800).get('t')!.hidden).toBe(false)
     expect(at(page([art]), 390).get('t')!.hidden).toBe(false)
   })
@@ -220,7 +320,9 @@ describe('resolveLayout', () => {
   })
 
   it('rtl rows run right to left', () => {
-    const row = group('r', 1000, 50, [box('a', 100, 50), box('b', 100, 50)], { autoLayout: al({ direction: 'row' }) })
+    const row = group('r', 1000, 50, [box('a', 100, 50), box('b', 100, 50)], {
+      autoLayout: al({ direction: 'row' }),
+    })
     const b = at(page([row]), 1440, true)
     // the page's column starts at the right too
     expect(b.get('r')!.x).toBe(440)
@@ -230,14 +332,29 @@ describe('resolveLayout', () => {
 
   it('right-to-left pages mirror every inline-direction spacing', () => {
     // the start padding and margins (`l`) are on the right of an rtl page
-    const row = group('r', 1440, 50, [box('a', 100, 50, { layout: { margin: { t: 0, r: 0, b: 0, l: 30 } } }), box('b', 100, 50, { layout: { margin: { t: 0, r: 0, b: 0, l: 10 } } })], {
-      autoLayout: al({ direction: 'row', padding: { t: 0, r: 20, b: 0, l: 80 } }),
-      layout: { width: 'fill' },
-    })
-    const col = group('c', 1440, 100, [box('x', 300, 50, { layout: { margin: { t: 0, r: 0, b: 0, l: 40 } } })], {
-      autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 80 } }),
-      layout: { width: 'fill' },
-    })
+    const row = group(
+      'r',
+      1440,
+      50,
+      [
+        box('a', 100, 50, { layout: { margin: { t: 0, r: 0, b: 0, l: 30 } } }),
+        box('b', 100, 50, { layout: { margin: { t: 0, r: 0, b: 0, l: 10 } } }),
+      ],
+      {
+        autoLayout: al({ direction: 'row', padding: { t: 0, r: 20, b: 0, l: 80 } }),
+        layout: { width: 'fill' },
+      },
+    )
+    const col = group(
+      'c',
+      1440,
+      100,
+      [box('x', 300, 50, { layout: { margin: { t: 0, r: 0, b: 0, l: 40 } } })],
+      {
+        autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 80 } }),
+        layout: { width: 'fill' },
+      },
+    )
     const ltr = at(page([row, col]), 1440)
     const rtl = at(page([row, col]), 1440, true)
     for (const id of ['a', 'b', 'x']) {
@@ -249,42 +366,75 @@ describe('resolveLayout', () => {
   })
 
   it('a bottom bar of a right-to-left column starts at the right', () => {
-    const col = group('c', 400, 800, [box('t', 100, 50), box('bar', 200, 50, { layout: { pin: 'bottom' } })], {
-      autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 10 } }),
-      layout: { height: 'fixed' },
-    })
+    const col = group(
+      'c',
+      400,
+      800,
+      [box('t', 100, 50), box('bar', 200, 50, { layout: { pin: 'bottom' } })],
+      {
+        autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 10 } }),
+        layout: { height: 'fixed' },
+      },
+    )
     const b = at(page([col]), 1440, true)
     const c = b.get('c')!
     expect(b.get('bar')!.x).toBe(c.x + 400 - 10 - 200)
     expect(b.get('t')!.x).toBe(c.x + 400 - 10 - 100)
   })
 
-  it('relayout at the document width keeps a converted page\'s design boxes', () => {
-    const row = group('r', 1440, 0, [box('a', 1, 200, { layout: { width: 'fill', grow: 560, height: 'fixed' } }), box('b', 1, 200, { layout: { width: 'fill', grow: 560 } })], {
-      autoLayout: al({ direction: 'row', gap: 80, padding: { t: 40, r: 120, b: 40, l: 120 } }),
-      layout: { width: 'fill', height: 'hug' },
-    })
+  it("relayout at the document width keeps a converted page's design boxes", () => {
+    const row = group(
+      'r',
+      1440,
+      0,
+      [
+        box('a', 1, 200, { layout: { width: 'fill', grow: 560, height: 'fixed' } }),
+        box('b', 1, 200, { layout: { width: 'fill', grow: 560 } }),
+      ],
+      {
+        autoLayout: al({ direction: 'row', gap: 80, padding: { t: 40, r: 120, b: 40, l: 120 } }),
+        layout: { width: 'fill', height: 'hug' },
+      },
+    )
     const p = relayoutPage(page([row]), 1440, measure)
     const r = p.elements[0] as Extract<CanvasElement, { type: 'group' }>
     expect([r.width, r.height]).toEqual([1440, 280])
-    expect(r.children.map((c) => [c.x, c.y, c.width])).toEqual([[120, 40, 560], [760, 40, 560]])
+    expect(r.children.map((c) => [c.x, c.y, c.width])).toEqual([
+      [120, 40, 560],
+      [760, 40, 560],
+    ])
     expect(p.height).toBe(280)
     // and again: stable
     expect(relayoutPage(p, 1440, measure)).toEqual(p)
   })
 
   it('a background covering its group stretches with it without constraints', () => {
-    const bar = group('bar', 390, 60, [box('bg', 390, 60, { layout: { absolute: true } }), box('t', 100, 20)], {
-      autoLayout: al({ padding: { t: 20, r: 0, b: 20, l: 0 } }),
-      layout: { width: 'fill', height: 'hug' },
-    })
+    const bar = group(
+      'bar',
+      390,
+      60,
+      [box('bg', 390, 60, { layout: { absolute: true } }), box('t', 100, 20)],
+      {
+        autoLayout: al({ padding: { t: 20, r: 0, b: 20, l: 0 } }),
+        layout: { width: 'fill', height: 'hug' },
+      },
+    )
     const b = at(page([bar]), 430)
     expect(xywh(b.get('bg'))).toEqual([0, 0, 430, 60])
   })
 
   it('a floating child stays where it was designed on the screen', () => {
-    const fab = base('fab', 1340, 800, 60, 60, { type: 'shape', shapeId: 'circle', layout: { pin: 'stay', constraints: { h: 'right', v: 'bottom' } } }) as CanvasElement
-    const { boxes } = resolveLayout(page([box('a', 100, 2000), fab], { height: 900 }), 390, measure, { designWidth: 1440, viewportHeight: 844 })
+    const fab = base('fab', 1340, 800, 60, 60, {
+      type: 'shape',
+      shapeId: 'circle',
+      layout: { pin: 'stay', constraints: { h: 'right', v: 'bottom' } },
+    }) as CanvasElement
+    const { boxes } = resolveLayout(
+      page([box('a', 100, 2000), fab], { height: 900 }),
+      390,
+      measure,
+      { designWidth: 1440, viewportHeight: 844 },
+    )
     expect(xywh(boxes.get('fab'))).toEqual([290, 744, 60, 60])
     expect(boxes.get('a')!.y).toBe(0)
   })
@@ -304,14 +454,26 @@ describe('resolveLayout', () => {
     const counted: MeasureText = (el, w, f) => (calls++, measure(el, w, f))
     let inner: CanvasElement = text('t', 300)
     for (let i = 0; i < 6; i++)
-      inner = group(`g${i}`, 400, 0, [inner], { autoLayout: al(), layout: { width: 'fill', height: 'hug' } })
+      inner = group(`g${i}`, 400, 0, [inner], {
+        autoLayout: al(),
+        layout: { width: 'fill', height: 'hug' },
+      })
     const b = resolveLayout(page([inner]), 1440, counted, { designWidth: 1440 }).boxes
     expect(calls).toBe(1)
     expect(xywh(b.get('g5'))?.[3]).toBe(300)
   })
 
   it('a page without a height takes the document height', () => {
-    const p = { ...page([box('a', 100, 50, { y: 800, layout: { absolute: true, constraints: { h: 'left', v: 'bottom' } } })]), height: undefined, autoLayout: undefined } as unknown as Page
+    const p = {
+      ...page([
+        box('a', 100, 50, {
+          y: 800,
+          layout: { absolute: true, constraints: { h: 'left', v: 'bottom' } },
+        }),
+      ]),
+      height: undefined,
+      autoLayout: undefined,
+    } as unknown as Page
     const { boxes } = resolveLayout(p, 1440, measure, { designWidth: 1440, designHeight: 900 })
     expect(boxes.get('a')!.y).toBe(800)
   })

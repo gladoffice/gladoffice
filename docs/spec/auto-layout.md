@@ -461,9 +461,14 @@ export function heightOf(el: CanvasElement, width: number, measure: MeasureText)
      main sizes (fill children count `minWidth` or 0) plus gaps and margins exceed the
      content size.
   5. Free space per line = content main size − sizes − gaps − margins. Fill children share
-     the positive free space by `grow`; then clamp to `minWidth`/`maxWidth` (one pass, no
-     redistribution, as an approximation of CSS that the export avoids depending on: the
-     converter sets min/max only where they bind).
+     the positive free space by `grow`, then clamp to `minWidth`/`maxWidth`; as in CSS flex
+     layout, the boxes a clamp moves keep their clamped size and the others share the rest
+     again by `grow`, until no clamp moves a box. A fill capped at its `maxWidth` therefore
+     gives the room it cannot take to the other fills, in the editor as in the export (a
+     single pass left a sibling at grow 1 beside a capped grow of 470 one pixel wide on a
+     tablet, 2026-11-30). A row's fills give each a `grow` (their design widths) or none:
+     a fill left at grow 1 beside a grow of its sibling's design width gets a sliver of the
+     row whenever the sibling is not capped (template-semantics.md, Fill shares).
   6. Cross sizes: fill → the line's cross size (single line: the content's cross size;
      a hug container's cross size is its tallest child); hug text in a row → measured at
      its main size; `ratio` → main/cross from the stored ratio.
@@ -498,7 +503,7 @@ export function heightOf(el: CanvasElement, width: number, measure: MeasureText)
     (template-semantics.md, Rows in the desktop range).
 
 Acceptance (`layout/resolve.test.ts`): `a column stacks children with gap and padding`,
-`fill children share free space by grow`, `hug groups take their content size`, `wrap moves
+`fill children share free space by grow`, `a fill capped at its maximum gives the rest of the row to the other fills`, `a fill raised to its minimum takes its room from the other fills`, `hug groups take their content size`, `wrap moves
 children to the next line`, `justify space-between spreads children`, `align stretch fills
 the cross axis`, `absolute children follow their constraints`, `scaleContent scales its
 content`, `scaled art's children keep their design visibility at a breakpoint`, `a hug group of only absolute pictures keeps its design proportions`, `a hug group
