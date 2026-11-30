@@ -1,4 +1,8 @@
 {
+ "group_game": [
+  "muzyka z gier",
+  "vgm"
+ ],
  "mood_bright": [
   "Świetlisty",
   "Promienny",
@@ -18,6 +22,10 @@
  "mood_cool": [
   "Gładki",
   "Wytworny"
+ ],
+ "mood_cozy": [
+  "przytulny",
+  "przytulna atmosfera"
  ],
  "mood_dark": [
   "Posępny"
@@ -42,6 +50,10 @@
   "Bohaterski",
   "Triumfalny",
   "Przygodowy"
+ ],
+ "mood_festive": [
+  "świętowanie",
+  "uroczysty"
  ],
  "mood_flowing": [
   "Liryczny"
@@ -75,6 +87,10 @@
  "mood_mysterious": [
   "Intrygujący"
  ],
+ "mood_nostalgic": [
+  "nostalgia",
+  "wspomnienia"
+ ],
  "mood_playful": [
   "Dziarski",
   "Urokliwy"
@@ -87,6 +103,10 @@
  ],
  "mood_relaxed": [
   "Swobodny"
+ ],
+ "mood_retro": [
+  "vintage",
+  "stara szkoła"
  ],
  "mood_steady": [
   "Stonowany"
@@ -112,15 +132,82 @@
  "mood_wistful": [
   "Słodko-gorzki"
  ],
+ "style_ambient": [
+  "ambient",
+  "pejzaż dźwiękowy"
+ ],
+ "style_baroque": [
+  "muzyka klasyczna",
+  "barok",
+  "klawesyn"
+ ],
+ "style_c-pop": [
+  "cpop",
+  "chiński pop"
+ ],
+ "style_chillout": [
+  "chillout",
+  "downtempo"
+ ],
+ "style_chinese-festive": [
+  "chiński nowy rok",
+  "święto wiosny"
+ ],
+ "style_chiptune": [
+  "chiptune",
+  "8 bit",
+  "muzyka 8-bitowa"
+ ],
+ "style_cinematic": [
+  "muzyka filmowa",
+  "ścieżka dźwiękowa"
+ ],
+ "style_corporate": [
+  "muzyka korporacyjna",
+  "muzyka biznesowa"
+ ],
+ "style_country-bluegrass": [
+  "country",
+  "bluegrass",
+  "western"
+ ],
  "style_documentary": [
   "muzyka do dokumentu",
   "film przyrodniczy",
   "film popularnonaukowy"
  ],
+ "style_east-asian": [
+  "muzyka wschodnioazjatycka",
+  "muzyka Azji Wschodniej"
+ ],
+ "style_game-adventure": [
+  "przygoda fantasy",
+  "rpg"
+ ],
+ "style_game-battle": [
+  "muzyka do walki",
+  "akcja"
+ ],
+ "style_game-cozy": [
+  "symulacja życia",
+  "przytulne gry"
+ ],
  "style_game-dungeon": [
   "muzyka z lochów",
   "eksploracja lochów",
   "motyw jaskini"
+ ],
+ "style_game-jingles": [
+  "dżingle do gier",
+  "efekty dźwiękowe"
+ ],
+ "style_game-menu": [
+  "muzyka menu",
+  "ekran tytułowy"
+ ],
+ "style_game-puzzle": [
+  "gry logiczne",
+  "łamigłówki"
  ],
  "style_game-racing": [
   "gra wyścigowa",
@@ -143,20 +230,115 @@
   "muzyka z karczmy",
   "motyw sklepu"
  ],
+ "style_gospel-organ": [
+  "gospel",
+  "hymny kościelne"
+ ],
+ "style_hip-hop": [
+  "hip hop",
+  "rap",
+  "boom bap"
+ ],
+ "style_holiday": [
+  "boże narodzenie",
+  "muzyka świąteczna"
+ ],
+ "style_house": [
+  "edm",
+  "muzyka klubowa"
+ ],
  "style_inspirational": [
   "muzyka motywacyjna",
   "muzyka na galę",
   "emocjonalne crescendo"
+ ],
+ "style_j-pop-anime": [
+  "jpop",
+  "muzyka z anime"
+ ],
+ "style_jazz-lounge": [
+  "jazz",
+  "muzyka lounge"
+ ],
+ "style_k-pop": [
+  "kpop",
+  "koreański pop"
+ ],
+ "style_kids": [
+  "piosenki dla dzieci",
+  "piosenki dziecięce"
+ ],
+ "style_light-electronic": [
+  "elektronika",
+  "synthpop"
+ ],
+ "style_lofi": [
+  "lofi",
+  "lofi hip hop"
+ ],
+ "style_meditation": [
+  "muzyka do medytacji",
+  "zen"
+ ],
+ "style_music-box": [
+  "kołysanka",
+  "pozytywka"
+ ],
+ "style_neo-soul": [
+  "soul",
+  "rnb"
+ ],
+ "style_pastoral": [
+  "folk",
+  "muzyka ludowa"
+ ],
+ "style_polka-waltz": [
+  "walc wiedeński",
+  "polka"
  ],
  "style_presentation-underscore": [
   "podkład pod narrację",
   "muzyka do webinaru",
   "tło do prelekcji"
  ],
+ "style_reggaeton": [
+  "latino urban",
+  "perreo"
+ ],
+ "style_rock-indie": [
+  "rock",
+  "indie rock",
+  "pop rock"
+ ],
+ "style_solo-keys": [
+  "fortepian solo",
+  "solo na pianinie"
+ ],
+ "style_suspense": [
+  "thriller",
+  "tajemnica",
+  "śledztwo"
+ ],
+ "style_swing-big-band": [
+  "swing",
+  "big-band"
+ ],
+ "style_synthwave": [
+  "retrowave",
+  "lata 80"
+ ],
+ "style_tropical-house": [
+  "tropical house",
+  "letni house"
+ ],
  "style_upbeat-pop": [
   "radosny pop",
   "energiczny pop",
   "pop do vloga"
+ ],
+ "style_warm-acoustic": [
+  "gitara akustyczna",
+  "folk pop"
  ],
  "tag_arcade": [
   "Salon gier"
@@ -234,16 +416,75 @@
   "komiczny",
   "mem"
  ],
+ "tag_game-battle": [
+  "Walka",
+  "starcie",
+  "bitwa"
+ ],
+ "tag_game-boss": [
+  "Walka z bossem",
+  "ostatni boss",
+  "boss"
+ ],
+ "tag_game-cutscene": [
+  "Przerywniki i fabuła",
+  "przerywnik filmowy",
+  "fabuła"
+ ],
+ "tag_game-dungeon": [
+  "Lochy i jaskinie",
+  "podziemia",
+  "labirynt"
+ ],
  "tag_game-festival": [
   "Festiwal"
+ ],
+ "tag_game-life-sim": [
+  "Przytulny symulator życia",
+  "symulator życia",
+  "cozy game"
+ ],
+ "tag_game-menu": [
+  "Ekran tytułowy i menu",
+  "menu główne",
+  "ekran startowy"
+ ],
+ "tag_game-over": [
+  "Koniec gry",
+  "przegrana",
+  "game over"
+ ],
+ "tag_game-overworld": [
+  "Mapa świata i otwarty teren",
+  "eksploracja",
+  "mapa świata"
  ],
  "tag_game-puzzle": [
   "Puzzle",
   "łamigłówka"
  ],
+ "tag_game-romance": [
+  "Scena romantyczna",
+  "symulator randek"
+ ],
+ "tag_game-stealth": [
+  "Skradanie się",
+  "skradanka",
+  "infiltracja"
+ ],
+ "tag_game-stinger": [
+  "Dżingle i przerywniki dźwiękowe",
+  "dżingiel",
+  "sygnał"
+ ],
  "tag_game-town": [
   "Wieś",
   "wioska"
+ ],
+ "tag_game-victory": [
+  "Zwycięstwo i wyniki",
+  "ukończenie poziomu",
+  "fanfary"
  ],
  "tag_graduation": [
   "Rozdanie dyplomów",
@@ -300,6 +541,10 @@
   "sztuka pikselowa",
   "spikselowany"
  ],
+ "tag_platformer": [
+  "Platformówka",
+  "gra platformowa"
+ ],
  "tag_racing": [
   "Wyścigi"
  ],
@@ -322,6 +567,10 @@
   "smętny",
   "żałobny",
   "elegijny"
+ ],
+ "tag_sci-fi": [
+  "Fantastyka naukowa",
+  "science fiction"
  ],
  "tag_sleep": [
   "Sen",
@@ -391,5 +640,71 @@
  "tag_workout": [
   "Trening",
   "ćwiczenia"
+ ],
+ "use_ad": [
+  "reklama",
+  "spot reklamowy"
+ ],
+ "use_animation": [
+  "kreskówka",
+  "film animowany"
+ ],
+ "use_background": [
+  "muzyka w tle",
+  "podkład muzyczny"
+ ],
+ "use_event": [
+  "ceremonia",
+  "konferencja",
+  "gala"
+ ],
+ "use_game": [
+  "gry wideo",
+  "gaming"
+ ],
+ "use_intro": [
+  "otwarcie",
+  "czołówka"
+ ],
+ "use_kids": [
+  "dla dzieci",
+  "muzyka dziecięca"
+ ],
+ "use_meditation": [
+  "joga",
+  "uważność"
+ ],
+ "use_outro": [
+  "zakończenie",
+  "napisy końcowe"
+ ],
+ "use_product-demo": [
+  "film produktowy",
+  "demo aplikacji"
+ ],
+ "use_slides": [
+  "prezentacja",
+  "pokaz slajdów"
+ ],
+ "use_social-media": [
+  "rolki",
+  "krótkie filmy"
+ ],
+ "use_study": [
+  "nauka",
+  "koncentracja",
+  "odrabianie lekcji"
+ ],
+ "use_trailer": [
+  "zapowiedź",
+  "teaser"
+ ],
+ "use_video": [
+  "film",
+  "nagranie filmowe"
+ ],
+ "use_vlog": [
+  "vlogowanie",
+  "wideoblog"
  ]
 }

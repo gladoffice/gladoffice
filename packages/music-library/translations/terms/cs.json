@@ -1,4 +1,9 @@
 {
+ "group_game": [
+  "herní hudba",
+  "hudba z videoher",
+  "vgm"
+ ],
  "mood_bright": [
   "Zářivá",
   "Prozářená",
@@ -18,6 +23,10 @@
  "mood_cool": [
   "Sametová",
   "Uhlazená"
+ ],
+ "mood_cozy": [
+  "útulný",
+  "pohodový"
  ],
  "mood_dark": [
   "Zádumčivá"
@@ -43,6 +52,10 @@
   "Hrdinská",
   "Vítězná",
   "Dobrodružná"
+ ],
+ "mood_festive": [
+  "slavnostní",
+  "oslavný"
  ],
  "mood_flowing": [
   "Lyrická"
@@ -77,6 +90,10 @@
  "mood_mysterious": [
   "Podmanivá"
  ],
+ "mood_nostalgic": [
+  "nostalgie",
+  "vzpomínky"
+ ],
  "mood_playful": [
   "Zábavná",
   "Rozverná",
@@ -91,6 +108,10 @@
  "mood_relaxed": [
   "Pohodová",
   "Nenucená"
+ ],
+ "mood_retro": [
+  "vintage",
+  "stará škola"
  ],
  "mood_steady": [
   "Zemitá"
@@ -115,15 +136,82 @@
  "mood_wistful": [
   "Hořkosladká"
  ],
+ "style_ambient": [
+  "ambientní hudba",
+  "zvuková krajina"
+ ],
+ "style_baroque": [
+  "klasická hudba",
+  "baroko",
+  "cembalo"
+ ],
+ "style_c-pop": [
+  "cpop",
+  "čínský pop"
+ ],
+ "style_chillout": [
+  "chillout",
+  "downtempo"
+ ],
+ "style_chinese-festive": [
+  "čínský nový rok",
+  "svátky jara"
+ ],
+ "style_chiptune": [
+  "chiptune",
+  "8 bit",
+  "osmibitová hudba"
+ ],
+ "style_cinematic": [
+  "filmová hudba",
+  "soundtrack"
+ ],
+ "style_corporate": [
+  "firemní hudba",
+  "hudba k prezentaci"
+ ],
+ "style_country-bluegrass": [
+  "country",
+  "bluegrass",
+  "western"
+ ],
  "style_documentary": [
   "hudba k dokumentu",
   "přírodopisný film",
   "vědecký dokument"
  ],
+ "style_east-asian": [
+  "východoasijská hudba",
+  "hudba východní Asie"
+ ],
+ "style_game-adventure": [
+  "fantasy dobrodružství",
+  "rpg"
+ ],
+ "style_game-battle": [
+  "bojová hudba",
+  "akce"
+ ],
+ "style_game-cozy": [
+  "simulace života",
+  "pohodové hry"
+ ],
  "style_game-dungeon": [
   "průzkum podzemí",
   "hudba do jeskyně",
   "kobka v RPG"
+ ],
+ "style_game-jingles": [
+  "herní znělky",
+  "zvukové efekty"
+ ],
+ "style_game-menu": [
+  "hudba v menu",
+  "titulní obrazovka"
+ ],
+ "style_game-puzzle": [
+  "logické hry",
+  "hlavolamy"
  ],
  "style_game-racing": [
   "závodní hra",
@@ -145,20 +233,115 @@
   "hudba z krčmy",
   "hudba v obchodě"
  ],
+ "style_gospel-organ": [
+  "gospel",
+  "kostelní hudba"
+ ],
+ "style_hip-hop": [
+  "hip hop",
+  "rap",
+  "boom bap"
+ ],
+ "style_holiday": [
+  "Vánoce",
+  "vánoční hudba"
+ ],
+ "style_house": [
+  "edm",
+  "taneční hudba"
+ ],
  "style_inspirational": [
   "motivační hudba",
   "slavnostní předávání cen",
   "dojemná gradace"
+ ],
+ "style_j-pop-anime": [
+  "jpop",
+  "anime hudba"
+ ],
+ "style_jazz-lounge": [
+  "jazz",
+  "lounge jazz"
+ ],
+ "style_k-pop": [
+  "kpop",
+  "korejský pop"
+ ],
+ "style_kids": [
+  "dětské písničky",
+  "říkanky"
+ ],
+ "style_light-electronic": [
+  "elektronická hudba",
+  "synthpop"
+ ],
+ "style_lofi": [
+  "lofi",
+  "lofi hip hop"
+ ],
+ "style_meditation": [
+  "meditační hudba",
+  "zen"
+ ],
+ "style_music-box": [
+  "ukolébavka",
+  "hrací skříňka"
+ ],
+ "style_neo-soul": [
+  "soul",
+  "rnb"
+ ],
+ "style_pastoral": [
+  "folk",
+  "venkovská hudba"
+ ],
+ "style_polka-waltz": [
+  "vídeňský valčík",
+  "polka"
  ],
  "style_presentation-underscore": [
   "hudba k přednášce",
   "podkres k webináři",
   "doprovod k výkladu"
  ],
+ "style_reggaeton": [
+  "reggaeton",
+  "latin urban",
+  "perreo"
+ ],
+ "style_rock-indie": [
+  "indie rock",
+  "pop rock"
+ ],
+ "style_solo-keys": [
+  "sólový klavír",
+  "klavírní sólo"
+ ],
+ "style_suspense": [
+  "thriller",
+  "záhada",
+  "pátrání"
+ ],
+ "style_swing-big-band": [
+  "swing",
+  "big band"
+ ],
+ "style_synthwave": [
+  "retrowave",
+  "80. léta"
+ ],
+ "style_tropical-house": [
+  "tropical house",
+  "letní house"
+ ],
  "style_upbeat-pop": [
   "veselý pop",
   "energický pop",
   "pohodový pop"
+ ],
+ "style_warm-acoustic": [
+  "akustická kytara",
+  "folk pop"
  ],
  "tag_arcade": [
   "Arkáda",
@@ -233,17 +416,76 @@
   "humoristický",
   "k popukání"
  ],
+ "tag_game-battle": [
+  "Boj",
+  "souboj",
+  "bitva"
+ ],
+ "tag_game-boss": [
+  "Souboj s bossem",
+  "závěrečný boss",
+  "boss"
+ ],
+ "tag_game-cutscene": [
+  "Filmové sekvence a příběh",
+  "příběhová scéna",
+  "cutscéna"
+ ],
+ "tag_game-dungeon": [
+  "Žaláře a jeskyně",
+  "dungeon",
+  "bludiště"
+ ],
  "tag_game-festival": [
   "Festival",
   "slavnost"
+ ],
+ "tag_game-life-sim": [
+  "Pohodová simulace života",
+  "simulátor života",
+  "cozy hra"
+ ],
+ "tag_game-menu": [
+  "Titulní obrazovka a menu",
+  "hlavní menu",
+  "úvodní obrazovka"
+ ],
+ "tag_game-over": [
+  "Konec hry",
+  "prohra",
+  "game over"
+ ],
+ "tag_game-overworld": [
+  "Mapa světa a krajina",
+  "mapa světa",
+  "průzkum"
  ],
  "tag_game-puzzle": [
   "Puzzle",
   "hádanka"
  ],
+ "tag_game-romance": [
+  "Romantická scéna",
+  "seznamovací simulátor"
+ ],
+ "tag_game-stealth": [
+  "Plížení",
+  "stealth",
+  "infiltrace"
+ ],
+ "tag_game-stinger": [
+  "Znělky a předěly",
+  "zvuková znělka",
+  "předěl"
+ ],
  "tag_game-town": [
   "Vesnice",
   "obec"
+ ],
+ "tag_game-victory": [
+  "Vítězství a výsledky",
+  "dokončená úroveň",
+  "fanfára"
  ],
  "tag_graduation": [
   "Promoce",
@@ -302,6 +544,10 @@
   "pixelová grafika",
   "pixelovaný"
  ],
+ "tag_platformer": [
+  "Plošinovka",
+  "skákačka"
+ ],
  "tag_racing": [
   "Závodění"
  ],
@@ -325,6 +571,11 @@
   "truchlivý",
   "zádumčivý",
   "teskný"
+ ],
+ "tag_sci-fi": [
+  "Sci-fi",
+  "science fiction",
+  "vědecká fantastika"
  ],
  "tag_sleep": [
   "Spánek",
@@ -391,5 +642,71 @@
  "tag_workout": [
   "Trénink",
   "cvičení"
+ ],
+ "use_ad": [
+  "reklama",
+  "reklamní spot"
+ ],
+ "use_animation": [
+  "kreslený film",
+  "animovaný film"
+ ],
+ "use_background": [
+  "hudební podkres",
+  "hudba na pozadí"
+ ],
+ "use_event": [
+  "slavnost",
+  "konference",
+  "galavečer"
+ ],
+ "use_game": [
+  "videohry",
+  "hraní her"
+ ],
+ "use_intro": [
+  "úvod",
+  "úvodní znělka"
+ ],
+ "use_kids": [
+  "děti",
+  "dětská hudba"
+ ],
+ "use_meditation": [
+  "jóga",
+  "všímavost"
+ ],
+ "use_outro": [
+  "závěr",
+  "závěrečná znělka"
+ ],
+ "use_product-demo": [
+  "produktové video",
+  "ukázka aplikace"
+ ],
+ "use_slides": [
+  "prezentace",
+  "promítání snímků"
+ ],
+ "use_social-media": [
+  "krátká videa",
+  "reels"
+ ],
+ "use_study": [
+  "učení",
+  "soustředění",
+  "studium"
+ ],
+ "use_trailer": [
+  "upoutávka",
+  "teaser"
+ ],
+ "use_video": [
+  "film",
+  "filmové záběry"
+ ],
+ "use_vlog": [
+  "vlogování",
+  "videoblog"
  ]
 }

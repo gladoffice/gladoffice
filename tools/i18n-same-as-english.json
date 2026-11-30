@@ -2177,6 +2177,7 @@
   "packages/artboard/src/i18n/locales|Scanlines": ["de"],
   "packages/artboard/src/i18n/locales|Scripts": ["fr", "es", "pt", "nl"],
   "packages/artboard/src/i18n/locales|Section {n}": ["fr"],
+  "packages/artboard/src/i18n/locales|Sections": ["fr"],
   "packages/artboard/src/i18n/locales|Sepia": ["de", "es", "nl", "pl", "id", "ms"],
   "packages/artboard/src/i18n/locales|Serif": ["it", "id", "ms"],
   "packages/artboard/src/i18n/locales|Silhouette": ["fr", "de"],

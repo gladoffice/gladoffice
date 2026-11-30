@@ -1,4 +1,9 @@
 {
+ "group_game": [
+  "游戏配乐",
+  "电子游戏音乐",
+  "VGM"
+ ],
  "mood_bright": [
   "明亮",
   "灿烂",
@@ -17,6 +22,10 @@
  ],
  "mood_cool": [
   "丝滑"
+ ],
+ "mood_cozy": [
+  "温暖舒适",
+  "温馨"
  ],
  "mood_dark": [
   "阴郁"
@@ -41,6 +50,10 @@
   "英勇",
   "凯旋",
   "冒险"
+ ],
+ "mood_festive": [
+  "欢庆",
+  "节庆气氛"
  ],
  "mood_flowing": [
   "抒情"
@@ -75,6 +88,10 @@
  "mood_mysterious": [
   "引人入胜"
  ],
+ "mood_nostalgic": [
+  "怀旧感",
+  "怀旧风"
+ ],
  "mood_playful": [
   "轻松活泼",
   "迷人"
@@ -88,6 +105,10 @@
  "mood_relaxed": [
   "柔和",
   "随性"
+ ],
+ "mood_retro": [
+  "复古风",
+  "老派"
  ],
  "mood_steady": [
   "沉稳"
@@ -113,15 +134,83 @@
  "mood_wistful": [
   "苦乐交织"
  ],
+ "style_ambient": [
+  "氛围音乐",
+  "环境音景",
+  "ambient"
+ ],
+ "style_baroque": [
+  "巴洛克音乐",
+  "古典乐"
+ ],
+ "style_c-pop": [
+  "华语流行",
+  "国语流行",
+  "C-pop"
+ ],
+ "style_chillout": [
+  "驰放音乐",
+  "慢拍",
+  "chillout"
+ ],
+ "style_chinese-festive": [
+  "春节音乐",
+  "新春贺岁"
+ ],
+ "style_chiptune": [
+  "芯片音乐",
+  "8位音乐",
+  "chiptune"
+ ],
+ "style_cinematic": [
+  "电影原声",
+  "影视配乐"
+ ],
+ "style_corporate": [
+  "企业宣传片",
+  "商务配乐"
+ ],
+ "style_country-bluegrass": [
+  "乡村音乐",
+  "蓝草音乐"
+ ],
  "style_documentary": [
   "纪录片配乐",
   "自然纪录片",
   "科学纪录片"
  ],
+ "style_east-asian": [
+  "东亚风音乐",
+  "东亚器乐"
+ ],
+ "style_game-adventure": [
+  "奇幻冒险配乐",
+  "RPG音乐"
+ ],
+ "style_game-battle": [
+  "战斗配乐",
+  "动作游戏音乐"
+ ],
+ "style_game-cozy": [
+  "生活模拟配乐",
+  "治愈游戏音乐"
+ ],
  "style_game-dungeon": [
   "地牢探险配乐",
   "地下城配乐",
   "洞穴主题曲"
+ ],
+ "style_game-jingles": [
+  "游戏短音效",
+  "游戏提示音"
+ ],
+ "style_game-menu": [
+  "菜单循环",
+  "待机音乐"
+ ],
+ "style_game-puzzle": [
+  "益智游戏配乐",
+  "解谜音乐"
  ],
  "style_game-racing": [
   "赛车游戏配乐",
@@ -144,9 +233,74 @@
   "商店主题曲",
   "奇幻小镇配乐"
  ],
+ "style_gospel-organ": [
+  "福音音乐",
+  "教堂风琴"
+ ],
+ "style_hip-hop": [
+  "嘻哈",
+  "说唱",
+  "boom bap"
+ ],
+ "style_holiday": [
+  "圣诞音乐",
+  "圣诞节配乐"
+ ],
+ "style_house": [
+  "浩室音乐",
+  "house",
+  "电子舞曲"
+ ],
  "style_inspirational": [
   "颁奖典礼配乐",
   "励志渐强配乐"
+ ],
+ "style_j-pop-anime": [
+  "日系流行",
+  "动漫歌曲",
+  "J-pop"
+ ],
+ "style_jazz-lounge": [
+  "休闲爵士",
+  "酒廊爵士"
+ ],
+ "style_k-pop": [
+  "K-pop",
+  "韩流音乐",
+  "韩国流行乐"
+ ],
+ "style_kids": [
+  "儿歌",
+  "童谣"
+ ],
+ "style_light-electronic": [
+  "轻电子乐",
+  "合成器流行"
+ ],
+ "style_lofi": [
+  "lofi",
+  "低保真音乐",
+  "chillhop"
+ ],
+ "style_meditation": [
+  "禅修音乐",
+  "冥想曲"
+ ],
+ "style_music-box": [
+  "八音盒",
+  "摇篮曲"
+ ],
+ "style_neo-soul": [
+  "新灵魂乐",
+  "neo soul"
+ ],
+ "style_pastoral": [
+  "田园民谣",
+  "乡野民谣"
+ ],
+ "style_polka-waltz": [
+  "波尔卡",
+  "维也纳华尔兹"
  ],
  "style_presentation-underscore": [
   "网络研讨会配乐",
@@ -154,10 +308,43 @@
   "演讲配乐",
   "旁白衬乐"
  ],
+ "style_reggaeton": [
+  "雷鬼顿",
+  "reggaeton"
+ ],
+ "style_rock-indie": [
+  "独立摇滚",
+  "流行摇滚"
+ ],
+ "style_solo-keys": [
+  "钢琴独奏",
+  "独奏钢琴"
+ ],
+ "style_suspense": [
+  "悬疑配乐",
+  "推理音乐"
+ ],
+ "style_swing-big-band": [
+  "摇摆爵士",
+  "大乐队"
+ ],
+ "style_synthwave": [
+  "合成器浪潮",
+  "synthwave",
+  "80年代合成器"
+ ],
+ "style_tropical-house": [
+  "热带浩室",
+  "tropical house"
+ ],
  "style_upbeat-pop": [
   "轻快流行乐",
   "阳光流行曲",
   "开箱流行配乐"
+ ],
+ "style_warm-acoustic": [
+  "原声吉他",
+  "木吉他"
  ],
  "tag_arcade": [
   "街机",
@@ -237,17 +424,76 @@
   "梗",
   "梗图"
  ],
+ "tag_game-battle": [
+  "战斗",
+  "对战",
+  "遭遇战"
+ ],
+ "tag_game-boss": [
+  "首领战",
+  "BOSS战",
+  "最终决战"
+ ],
+ "tag_game-cutscene": [
+  "过场与剧情",
+  "过场动画",
+  "剧情演出"
+ ],
+ "tag_game-dungeon": [
+  "地牢与洞穴",
+  "地下城",
+  "洞窟"
+ ],
  "tag_game-festival": [
   "节日",
   "庆典"
+ ],
+ "tag_game-life-sim": [
+  "温馨生活模拟",
+  "生活模拟",
+  "种田游戏"
+ ],
+ "tag_game-menu": [
+  "标题与菜单",
+  "游戏菜单",
+  "标题画面"
+ ],
+ "tag_game-over": [
+  "游戏结束",
+  "败北",
+  "闯关失败"
+ ],
+ "tag_game-overworld": [
+  "大地图与野外",
+  "世界地图",
+  "野外探索"
  ],
  "tag_game-puzzle": [
   "拼图",
   "谜题"
  ],
+ "tag_game-romance": [
+  "恋爱场景",
+  "恋爱剧情",
+  "恋爱模拟"
+ ],
+ "tag_game-stealth": [
+  "潜行",
+  "潜入"
+ ],
+ "tag_game-stinger": [
+  "短曲与提示音",
+  "提示音",
+  "游戏音效"
+ ],
  "tag_game-town": [
   "村庄",
   "村落"
+ ],
+ "tag_game-victory": [
+  "胜利与结算",
+  "通关",
+  "胜利画面"
  ],
  "tag_graduation": [
   "毕业",
@@ -308,6 +554,10 @@
   "像素艺术",
   "像素化"
  ],
+ "tag_platformer": [
+  "平台跳跃",
+  "横版跳跃"
+ ],
  "tag_racing": [
   "赛车",
   "竞速"
@@ -334,6 +584,10 @@
   "惆怅",
   "悲伤",
   "哀伤"
+ ],
+ "tag_sci-fi": [
+  "科幻",
+  "未来科幻"
  ],
  "tag_sleep": [
   "睡眠",
@@ -396,5 +650,72 @@
  "tag_workout": [
   "锻炼",
   "健身训练"
+ ],
+ "use_ad": [
+  "广告配乐",
+  "商业广告"
+ ],
+ "use_animation": [
+  "动画配乐",
+  "卡通配乐"
+ ],
+ "use_background": [
+  "背景音乐",
+  "BGM"
+ ],
+ "use_event": [
+  "活动配乐",
+  "典礼",
+  "晚会"
+ ],
+ "use_game": [
+  "游戏背景音乐",
+  "游戏配乐"
+ ],
+ "use_intro": [
+  "开场",
+  "片头曲"
+ ],
+ "use_kids": [
+  "儿童配乐",
+  "少儿"
+ ],
+ "use_meditation": [
+  "冥想配乐",
+  "正念",
+  "瑜伽"
+ ],
+ "use_outro": [
+  "收尾",
+  "片尾曲"
+ ],
+ "use_product-demo": [
+  "产品展示",
+  "产品介绍视频"
+ ],
+ "use_slides": [
+  "幻灯片配乐",
+  "PPT配乐"
+ ],
+ "use_social-media": [
+  "短视频配乐",
+  "短视频"
+ ],
+ "use_study": [
+  "学习配乐",
+  "专注",
+  "自习"
+ ],
+ "use_trailer": [
+  "预告片配乐",
+  "预告短片"
+ ],
+ "use_video": [
+  "视频配乐",
+  "电影配乐"
+ ],
+ "use_vlog": [
+  "视频日志",
+  "Vlog配乐"
  ]
 }

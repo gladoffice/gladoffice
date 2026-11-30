@@ -1,4 +1,9 @@
 {
+ "group_game": [
+  "gamemuziek",
+  "videospelmuziek",
+  "vgm"
+ ],
  "mood_bright": [
   "Stralend",
   "Sprankelend",
@@ -18,6 +23,10 @@
  "mood_cool": [
   "Soepel",
   "Strak"
+ ],
+ "mood_cozy": [
+  "knus",
+  "behaaglijk"
  ],
  "mood_dark": [
   "Somber"
@@ -43,6 +52,10 @@
   "Heldhaftig",
   "Triomfantelijk",
   "Avontuurlijk"
+ ],
+ "mood_festive": [
+  "feestelijk",
+  "feeststemming"
  ],
  "mood_flowing": [
   "Lyrisch"
@@ -76,6 +89,10 @@
  "mood_mysterious": [
   "Intrigerend"
  ],
+ "mood_nostalgic": [
+  "nostalgie",
+  "jeugdsentiment"
+ ],
  "mood_playful": [
   "Plezierig",
   "Kwiek",
@@ -90,6 +107,10 @@
  "mood_relaxed": [
   "Zwoel",
   "Gemoedelijk"
+ ],
+ "mood_retro": [
+  "vintage",
+  "ouderwets"
  ],
  "mood_steady": [
   "Aards"
@@ -115,15 +136,81 @@
  "mood_wistful": [
   "Bitterzoet"
  ],
+ "style_ambient": [
+  "klanklandschap",
+  "sfeermuziek"
+ ],
+ "style_baroque": [
+  "klassieke muziek",
+  "barok",
+  "klavecimbel"
+ ],
+ "style_c-pop": [
+  "cpop",
+  "Chinese pop"
+ ],
+ "style_chillout": [
+  "chill out",
+  "downtempo"
+ ],
+ "style_chinese-festive": [
+  "Chinees nieuwjaar",
+  "lentefeest"
+ ],
+ "style_chiptune": [
+  "chiptune",
+  "8-bitmuziek",
+  "chipmuziek"
+ ],
+ "style_cinematic": [
+  "filmmuziek",
+  "orkestmuziek"
+ ],
+ "style_corporate": [
+  "bedrijfsmuziek",
+  "zakelijke presentatie"
+ ],
+ "style_country-bluegrass": [
+  "country",
+  "bluegrass",
+  "western"
+ ],
  "style_documentary": [
   "documentairemuziek",
   "natuurfilmmuziek",
   "wetenschapsdocumentaire"
  ],
+ "style_east-asian": [
+  "Oost-Aziatische muziek"
+ ],
+ "style_game-adventure": [
+  "fantasyavontuur",
+  "rollenspel"
+ ],
+ "style_game-battle": [
+  "gevechtsmuziek",
+  "strijdmuziek"
+ ],
+ "style_game-cozy": [
+  "levenssimulatie",
+  "gezellig spel"
+ ],
  "style_game-dungeon": [
   "kerkertocht",
   "dungeon crawler",
   "grottenthema"
+ ],
+ "style_game-jingles": [
+  "gamejingle",
+  "geluidseffect"
+ ],
+ "style_game-menu": [
+  "menumuziek",
+  "titelscherm"
+ ],
+ "style_game-puzzle": [
+  "puzzelspel",
+  "casual game"
  ],
  "style_game-racing": [
   "racegame",
@@ -146,20 +233,113 @@
   "fantasystad",
   "winkelthema"
  ],
+ "style_gospel-organ": [
+  "kerkmuziek",
+  "lofzang"
+ ],
+ "style_hip-hop": [
+  "hiphop",
+  "rap",
+  "boom bap"
+ ],
+ "style_holiday": [
+  "kerstmuziek",
+  "kerstliedjes"
+ ],
+ "style_house": [
+  "edm",
+  "dancemuziek"
+ ],
  "style_inspirational": [
   "motiverende muziek",
   "muziek bij prijsuitreiking",
   "emotionele opbouw"
+ ],
+ "style_j-pop-anime": [
+  "jpop",
+  "animemuziek"
+ ],
+ "style_jazz-lounge": [
+  "jazz",
+  "loungemuziek"
+ ],
+ "style_k-pop": [
+  "kpop",
+  "Koreaanse pop"
+ ],
+ "style_kids": [
+  "kindermuziek",
+  "kinderliedjes"
+ ],
+ "style_light-electronic": [
+  "elektronische muziek",
+  "synthpop"
+ ],
+ "style_lofi": [
+  "lofi",
+  "lofi hiphop"
+ ],
+ "style_meditation": [
+  "meditatiemuziek",
+  "zen"
+ ],
+ "style_music-box": [
+  "wiegeliedje",
+  "speeldoos"
+ ],
+ "style_neo-soul": [
+  "soul",
+  "rnb"
+ ],
+ "style_pastoral": [
+  "folk",
+  "plattelandsmuziek"
+ ],
+ "style_polka-waltz": [
+  "Weense wals",
+  "polka"
  ],
  "style_presentation-underscore": [
   "webinarmuziek",
   "achtergrond voor voice-over",
   "muziek voor lezingen"
  ],
+ "style_reggaeton": [
+  "latin urban",
+  "perreo"
+ ],
+ "style_rock-indie": [
+  "indierock",
+  "poprock"
+ ],
+ "style_solo-keys": [
+  "solopiano",
+  "piano solo"
+ ],
+ "style_suspense": [
+  "mysterie",
+  "thrillermuziek"
+ ],
+ "style_swing-big-band": [
+  "swing",
+  "bigband"
+ ],
+ "style_synthwave": [
+  "retrowave",
+  "jaren 80"
+ ],
+ "style_tropical-house": [
+  "tropische house",
+  "summer house"
+ ],
  "style_upbeat-pop": [
   "opgewekte pop",
   "zonnige popmuziek",
   "feelgoodpop"
+ ],
+ "style_warm-acoustic": [
+  "akoestische gitaar",
+  "folkpop"
  ],
  "tag_arcade": [
   "Speelhal",
@@ -233,15 +413,73 @@
   "komisch",
   "humoristisch"
  ],
+ "tag_game-battle": [
+  "Gevecht",
+  "vechtmuziek",
+  "strijd"
+ ],
+ "tag_game-boss": [
+  "Gevecht met de eindbaas",
+  "eindbaas",
+  "bossfight"
+ ],
+ "tag_game-cutscene": [
+  "Tussenfilmpjes en verhaal",
+  "tussenfilmpje",
+  "cutscene"
+ ],
+ "tag_game-dungeon": [
+  "Kerkers en grotten",
+  "kerker",
+  "doolhof"
+ ],
  "tag_game-festival": [
   "Muziekfestival"
+ ],
+ "tag_game-life-sim": [
+  "Knusse levenssimulatie",
+  "levenssimulator",
+  "cozy game"
+ ],
+ "tag_game-menu": [
+  "Titelscherm en menu",
+  "hoofdmenu",
+  "startscherm"
+ ],
+ "tag_game-over": [
+  "Spel afgelopen",
+  "game over",
+  "nederlaag"
+ ],
+ "tag_game-overworld": [
+  "Wereldkaart en speelveld",
+  "wereldkaart",
+  "verkenning"
  ],
  "tag_game-puzzle": [
   "Puzzel",
   "raadsel"
  ],
+ "tag_game-romance": [
+  "Romantische scène",
+  "datingsim"
+ ],
+ "tag_game-stealth": [
+  "Sluipen",
+  "stealth",
+  "infiltratie"
+ ],
+ "tag_game-stinger": [
+  "Jingles en stingers",
+  "geluidsaccent"
+ ],
  "tag_game-town": [
   "Dorp"
+ ],
+ "tag_game-victory": [
+  "Overwinning en uitslag",
+  "level gehaald",
+  "overwinningsmuziek"
  ],
  "tag_graduation": [
   "Afstuderen",
@@ -298,6 +536,10 @@
   "gepixeld",
   "pixelstijl"
  ],
+ "tag_platformer": [
+  "Platformspel",
+  "platformer"
+ ],
  "tag_racing": [
   "Racen",
   "autosport"
@@ -322,6 +564,10 @@
   "droevig",
   "treurig",
   "mistroostig"
+ ],
+ "tag_sci-fi": [
+  "Sciencefiction",
+  "sci-fi"
  ],
  "tag_sleep": [
   "Slaap",
@@ -383,5 +629,71 @@
  "tag_workout": [
   "Training",
   "oefening"
+ ],
+ "use_ad": [
+  "reclame",
+  "commercial"
+ ],
+ "use_animation": [
+  "tekenfilm",
+  "animatiefilm"
+ ],
+ "use_background": [
+  "achtergrondmuziek",
+  "bgm"
+ ],
+ "use_event": [
+  "ceremonie",
+  "conferentie",
+  "gala"
+ ],
+ "use_game": [
+  "videogame",
+  "gaming"
+ ],
+ "use_intro": [
+  "opening",
+  "begintune"
+ ],
+ "use_kids": [
+  "kinderen",
+  "kindermuziek"
+ ],
+ "use_meditation": [
+  "yoga",
+  "mindfulness"
+ ],
+ "use_outro": [
+  "afsluiting",
+  "eindtune"
+ ],
+ "use_product-demo": [
+  "productvideo",
+  "uitlegvideo"
+ ],
+ "use_slides": [
+  "presentatie",
+  "diavoorstelling"
+ ],
+ "use_social-media": [
+  "reels",
+  "korte filmpjes"
+ ],
+ "use_study": [
+  "studeren",
+  "concentratie",
+  "huiswerk"
+ ],
+ "use_trailer": [
+  "teaser",
+  "promofilmpje"
+ ],
+ "use_video": [
+  "film",
+  "filmmateriaal"
+ ],
+ "use_vlog": [
+  "vloggen",
+  "videoblog"
  ]
 }

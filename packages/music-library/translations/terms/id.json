@@ -1,4 +1,8 @@
 {
+ "group_game": [
+  "musik game",
+  "musik gim"
+ ],
  "mood_bright": [
   "Bercahaya",
   "Berseri",
@@ -18,6 +22,14 @@
  "mood_cool": [
   "Halus",
   "Apik"
+ ],
+ "mood_cozy": [
+  "hangat",
+  "nyaman"
+ ],
+ "mood_dark": [
+  "gelap",
+  "suram"
  ],
  "mood_determined": [
   "Teguh"
@@ -40,6 +52,10 @@
   "Heroik",
   "Penuh kemenangan",
   "Penuh petualangan"
+ ],
+ "mood_festive": [
+  "suasana pesta",
+  "perayaan"
  ],
  "mood_flowing": [
   "Liris"
@@ -72,6 +88,10 @@
  "mood_mysterious": [
   "Mengundang penasaran"
  ],
+ "mood_nostalgic": [
+  "nostalgia",
+  "kenangan lama"
+ ],
  "mood_playful": [
   "Menyenangkan",
   "Riang lincah",
@@ -86,6 +106,10 @@
  "mood_relaxed": [
   "Syahdu",
   "Santai"
+ ],
+ "mood_retro": [
+  "jadul",
+  "vintage"
  ],
  "mood_steady": [
   "Membumi"
@@ -111,14 +135,77 @@
  "mood_wistful": [
   "Manis getir"
  ],
+ "style_ambient": [
+  "musik atmosferik",
+  "ambient"
+ ],
+ "style_baroque": [
+  "musik barok",
+  "klasik"
+ ],
+ "style_c-pop": [
+  "mandopop",
+  "pop mandarin"
+ ],
+ "style_chillout": [
+  "musik santai",
+  "chill out"
+ ],
+ "style_chinese-festive": [
+  "musik imlek",
+  "tahun baru imlek"
+ ],
+ "style_chiptune": [
+  "musik 8-bit",
+  "chiptune"
+ ],
+ "style_cinematic": [
+  "musik film",
+  "skor film"
+ ],
+ "style_corporate": [
+  "musik perusahaan",
+  "musik presentasi"
+ ],
+ "style_country-bluegrass": [
+  "country",
+  "bluegrass"
+ ],
  "style_documentary": [
   "musik dokumenter",
   "musik dokumenter alam",
   "musik film sains"
  ],
+ "style_east-asian": [
+  "musik asia timur"
+ ],
+ "style_game-adventure": [
+  "musik petualangan",
+  "fantasi rpg"
+ ],
+ "style_game-battle": [
+  "musik pertempuran",
+  "musik aksi"
+ ],
+ "style_game-cozy": [
+  "game simulasi hidup",
+  "musik game santai"
+ ],
  "style_game-dungeon": [
   "musik penjelajahan dungeon",
   "tema gua dalam gim"
+ ],
+ "style_game-jingles": [
+  "jingle game",
+  "stinger game"
+ ],
+ "style_game-menu": [
+  "musik menu",
+  "musik lobi"
+ ],
+ "style_game-puzzle": [
+  "musik teka-teki",
+  "game puzzle"
  ],
  "style_game-racing": [
   "musik gim balap",
@@ -141,19 +228,114 @@
   "tema toko",
   "musik kota fantasi"
  ],
+ "style_gospel-organ": [
+  "gospel",
+  "musik gereja"
+ ],
+ "style_hip-hop": [
+  "hip hop",
+  "rap",
+  "boom bap"
+ ],
+ "style_holiday": [
+  "lagu natal",
+  "musik natal"
+ ],
+ "style_house": [
+  "musik house",
+  "edm"
+ ],
  "style_inspirational": [
   "musik penyemangat",
   "musik penganugerahan"
+ ],
+ "style_j-pop-anime": [
+  "lagu anime",
+  "jpop"
+ ],
+ "style_jazz-lounge": [
+  "jazz santai",
+  "lounge jazz"
+ ],
+ "style_k-pop": [
+  "kpop",
+  "pop korea"
+ ],
+ "style_kids": [
+  "lagu anak",
+  "musik anak-anak"
+ ],
+ "style_light-electronic": [
+  "elektronik ringan",
+  "synth pop"
+ ],
+ "style_lofi": [
+  "lofi",
+  "beat lofi"
+ ],
+ "style_meditation": [
+  "musik meditasi",
+  "zen"
+ ],
+ "style_music-box": [
+  "kotak musik",
+  "nina bobo"
+ ],
+ "style_neo-soul": [
+  "neo soul",
+  "rnb"
+ ],
+ "style_pastoral": [
+  "musik folk pedesaan",
+  "folk akustik"
+ ],
+ "style_polka-waltz": [
+  "polka",
+  "waltz wina",
+  "vals wina"
  ],
  "style_presentation-underscore": [
   "musik latar webinar",
   "iringan narasi",
   "musik pengiring ceramah"
  ],
+ "style_reggaeton": [
+  "reggaeton",
+  "urban latin"
+ ],
+ "style_rock-indie": [
+  "rock indie",
+  "pop rock"
+ ],
+ "style_solo-keys": [
+  "piano solo",
+  "piano tunggal"
+ ],
+ "style_suspense": [
+  "musik misteri",
+  "thriller"
+ ],
+ "style_swing-big-band": [
+  "swing",
+  "big band"
+ ],
+ "style_synthwave": [
+  "synthwave",
+  "retrowave",
+  "synth 80-an"
+ ],
+ "style_tropical-house": [
+  "tropical house",
+  "house tropis"
+ ],
  "style_upbeat-pop": [
   "pop riang",
   "pop bersemangat",
   "pop bernuansa cerah"
+ ],
+ "style_warm-acoustic": [
+  "gitar akustik",
+  "folk pop"
  ],
  "tag_arcade": [
   "Arkade",
@@ -228,16 +410,64 @@
   "lawak",
   "jenaka"
  ],
+ "tag_game-battle": [
+  "Pertempuran",
+  "laga"
+ ],
+ "tag_game-boss": [
+  "Lawan bos",
+  "bos terakhir"
+ ],
+ "tag_game-cutscene": [
+  "Cutscene dan cerita",
+  "adegan cerita"
+ ],
+ "tag_game-dungeon": [
+  "Dungeon dan gua",
+  "labirin bawah tanah"
+ ],
  "tag_game-festival": [
   "Perayaan"
+ ],
+ "tag_game-life-sim": [
+  "Simulasi hidup santai",
+  "game santai"
+ ],
+ "tag_game-menu": [
+  "Layar judul dan menu",
+  "menu utama"
+ ],
+ "tag_game-over": [
+  "Permainan berakhir",
+  "game over"
+ ],
+ "tag_game-overworld": [
+  "Peta dunia dan penjelajahan",
+  "jelajah dunia"
  ],
  "tag_game-puzzle": [
   "Teka-teki",
   "puzzle"
  ],
+ "tag_game-romance": [
+  "Adegan romantis",
+  "kisah cinta"
+ ],
+ "tag_game-stealth": [
+  "Aksi menyelinap",
+  "infiltrasi"
+ ],
+ "tag_game-stinger": [
+  "Jingle dan aksen pendek",
+  "bunyi notifikasi"
+ ],
  "tag_game-town": [
   "Desa",
   "kampung"
+ ],
+ "tag_game-victory": [
+  "Kemenangan dan hasil",
+  "naik level"
  ],
  "tag_graduation": [
   "Kelulusan",
@@ -297,6 +527,10 @@
   "gambar piksel",
   "berpiksel"
  ],
+ "tag_platformer": [
+  "Gim platform",
+  "platformer"
+ ],
  "tag_racing": [
   "Balapan"
  ],
@@ -320,6 +554,10 @@
   "sedih",
   "pilu",
   "murung"
+ ],
+ "tag_sci-fi": [
+  "Fiksi ilmiah",
+  "sci-fi"
  ],
  "tag_sleep": [
   "Tidur",
@@ -381,5 +619,70 @@
  "tag_workout": [
   "Latihan",
   "olahraga"
+ ],
+ "use_ad": [
+  "musik iklan",
+  "promosi"
+ ],
+ "use_animation": [
+  "film animasi",
+  "kartun"
+ ],
+ "use_background": [
+  "musik latar",
+  "bgm"
+ ],
+ "use_event": [
+  "gala",
+  "konferensi"
+ ],
+ "use_game": [
+  "untuk game",
+  "video game"
+ ],
+ "use_intro": [
+  "pembuka",
+  "musik pembuka"
+ ],
+ "use_kids": [
+  "untuk anak",
+  "anak kecil"
+ ],
+ "use_meditation": [
+  "yoga",
+  "meditasi",
+  "mindfulness"
+ ],
+ "use_outro": [
+  "penutup",
+  "musik penutup"
+ ],
+ "use_product-demo": [
+  "video produk",
+  "demo aplikasi"
+ ],
+ "use_slides": [
+  "presentasi",
+  "tayangan slide"
+ ],
+ "use_social-media": [
+  "video pendek",
+  "reels"
+ ],
+ "use_study": [
+  "musik belajar",
+  "konsentrasi"
+ ],
+ "use_trailer": [
+  "cuplikan film",
+  "teaser"
+ ],
+ "use_video": [
+  "musik untuk video",
+  "musik pengiring video"
+ ],
+ "use_vlog": [
+  "musik vlog",
+  "vlogging"
  ]
 }

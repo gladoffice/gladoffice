@@ -1,4 +1,9 @@
 {
+ "group_game": [
+  "ゲーム音楽",
+  "ゲームBGM",
+  "VGM"
+ ],
  "mood_bright": [
   "光に満ちた",
   "輝くような",
@@ -18,6 +23,10 @@
  "mood_cool": [
   "滑らかな",
   "スタイリッシュな"
+ ],
+ "mood_cozy": [
+  "ほっこり",
+  "居心地のよい"
  ],
  "mood_dark": [
   "物憂げな"
@@ -43,6 +52,10 @@
   "英雄的な",
   "勝利に満ちた",
   "冒険心あふれる"
+ ],
+ "mood_festive": [
+  "お祝い",
+  "祝祭感"
  ],
  "mood_flowing": [
   "叙情的な"
@@ -77,6 +90,10 @@
  "mood_mysterious": [
   "興味をそそる"
  ],
+ "mood_nostalgic": [
+  "懐かしさ",
+  "ノスタルジック"
+ ],
  "mood_playful": [
   "楽しい",
   "陽気で軽快な"
@@ -90,6 +107,10 @@
  "mood_relaxed": [
   "メロウな",
   "気楽な"
+ ],
+ "mood_retro": [
+  "レトロ",
+  "オールドスクール"
  ],
  "mood_steady": [
   "地に足のついた"
@@ -114,16 +135,85 @@
  "mood_wistful": [
   "ほろ苦い"
  ],
+ "style_ambient": [
+  "アンビエント",
+  "環境音楽",
+  "ドローン"
+ ],
+ "style_baroque": [
+  "バロック音楽",
+  "チェンバロ"
+ ],
+ "style_c-pop": [
+  "C-POP",
+  "マンドポップ"
+ ],
+ "style_chillout": [
+  "チル",
+  "ダウンテンポ",
+  "chillout"
+ ],
+ "style_chinese-festive": [
+  "春節",
+  "旧正月"
+ ],
+ "style_chiptune": [
+  "チップチューン",
+  "8ビット",
+  "レトロゲーム音楽"
+ ],
+ "style_cinematic": [
+  "映画音楽",
+  "劇伴",
+  "サウンドトラック"
+ ],
+ "style_corporate": [
+  "企業紹介",
+  "企業VP",
+  "ビジネス向け"
+ ],
+ "style_country-bluegrass": [
+  "カントリー",
+  "ブルーグラス"
+ ],
  "style_documentary": [
   "記録映画の音楽",
   "ナレーションの伴奏",
   "自然ドキュメンタリー",
   "科学ドキュメンタリー"
  ],
+ "style_east-asian": [
+  "東アジア音楽",
+  "東アジア風"
+ ],
+ "style_game-adventure": [
+  "冒険曲",
+  "ファンタジーRPG"
+ ],
+ "style_game-battle": [
+  "戦闘曲",
+  "バトルBGM"
+ ],
+ "style_game-cozy": [
+  "生活シムBGM",
+  "ほのぼのゲーム"
+ ],
  "style_game-dungeon": [
   "ダンジョン探索曲",
   "洞窟のテーマ",
   "RPGの迷宮曲"
+ ],
+ "style_game-jingles": [
+  "ゲーム効果音",
+  "短いジングル"
+ ],
+ "style_game-menu": [
+  "メニュー曲",
+  "待機BGM"
+ ],
+ "style_game-puzzle": [
+  "パズルゲーム",
+  "カジュアルゲーム"
  ],
  "style_game-racing": [
   "レースゲーム曲",
@@ -146,19 +236,118 @@
   "酒場の音楽",
   "お店のテーマ"
  ],
+ "style_gospel-organ": [
+  "ゴスペル",
+  "教会オルガン",
+  "賛美歌"
+ ],
+ "style_hip-hop": [
+  "ヒップホップ",
+  "ラップ",
+  "ブーンバップ"
+ ],
+ "style_holiday": [
+  "クリスマス曲",
+  "ホリデーソング"
+ ],
+ "style_house": [
+  "ハウスミュージック",
+  "EDM",
+  "ダンスミュージック"
+ ],
  "style_inspirational": [
   "表彰式の曲",
   "感動の盛り上がり"
+ ],
+ "style_j-pop-anime": [
+  "J-POP",
+  "アニソン"
+ ],
+ "style_jazz-lounge": [
+  "ラウンジジャズ",
+  "カクテルジャズ"
+ ],
+ "style_k-pop": [
+  "K-POP",
+  "ケーポップ"
+ ],
+ "style_kids": [
+  "キッズソング",
+  "童謡"
+ ],
+ "style_light-electronic": [
+  "エレクトロニカ",
+  "シンセポップ"
+ ],
+ "style_lofi": [
+  "ローファイ",
+  "lofi",
+  "チルホップ"
+ ],
+ "style_meditation": [
+  "ヒーリング",
+  "瞑想音楽"
+ ],
+ "style_music-box": [
+  "オルゴール",
+  "子守歌"
+ ],
+ "style_neo-soul": [
+  "ネオソウル",
+  "ネオ・ソウル",
+  "neo soul"
+ ],
+ "style_pastoral": [
+  "田園フォーク",
+  "牧歌的なフォーク"
+ ],
+ "style_polka-waltz": [
+  "ポルカ",
+  "ウィンナワルツ"
  ],
  "style_presentation-underscore": [
   "ウェビナー用BGM",
   "講演用BGM",
   "語りの伴奏"
  ],
+ "style_reggaeton": [
+  "レゲトン",
+  "ラテンアーバン"
+ ],
+ "style_rock-indie": [
+  "インディーロック",
+  "ポップロック"
+ ],
+ "style_solo-keys": [
+  "ピアノソロ",
+  "ピアノ独奏"
+ ],
+ "style_suspense": [
+  "ミステリー",
+  "推理",
+  "スリラー"
+ ],
+ "style_swing-big-band": [
+  "スウィングジャズ",
+  "ビッグバンド"
+ ],
+ "style_synthwave": [
+  "シンセウェイブ",
+  "80年代シンセ",
+  "retrowave"
+ ],
+ "style_tropical-house": [
+  "トロピカルハウス",
+  "夏のハウス"
+ ],
  "style_upbeat-pop": [
   "明るいポップス",
   "元気なポップ",
   "開封動画向けポップ"
+ ],
+ "style_warm-acoustic": [
+  "アコースティックギター",
+  "アコギ"
  ],
  "tag_arcade": [
   "アーケード",
@@ -239,17 +428,77 @@
   "爆笑",
   "ミーム"
  ],
+ "tag_game-battle": [
+  "バトル",
+  "戦闘",
+  "通常戦闘"
+ ],
+ "tag_game-boss": [
+  "ボス戦",
+  "ボスバトル",
+  "ラスボス"
+ ],
+ "tag_game-cutscene": [
+  "カットシーン・物語",
+  "イベントシーン",
+  "ストーリー"
+ ],
+ "tag_game-dungeon": [
+  "ダンジョン・洞窟",
+  "地下迷宮",
+  "洞窟"
+ ],
  "tag_game-festival": [
   "フェス",
   "祭り",
   "フェスティバル"
  ],
+ "tag_game-life-sim": [
+  "ほのぼの生活シミュレーション",
+  "生活シム",
+  "スローライフ"
+ ],
+ "tag_game-menu": [
+  "タイトル・メニュー",
+  "タイトル画面",
+  "メニュー画面"
+ ],
+ "tag_game-over": [
+  "ゲームオーバー",
+  "全滅",
+  "敗北"
+ ],
+ "tag_game-overworld": [
+  "フィールド・ワールドマップ",
+  "フィールド曲",
+  "探索"
+ ],
  "tag_game-puzzle": [
   "パズル"
+ ],
+ "tag_game-romance": [
+  "恋愛シーン",
+  "恋愛ゲーム",
+  "恋愛イベント"
+ ],
+ "tag_game-stealth": [
+  "ステルス",
+  "潜入",
+  "隠密"
+ ],
+ "tag_game-stinger": [
+  "ジングル・効果音",
+  "ゲームジングル",
+  "通知音"
  ],
  "tag_game-town": [
   "村",
   "ビレッジ"
+ ],
+ "tag_game-victory": [
+  "勝利・リザルト",
+  "クリア画面",
+  "勝利ファンファーレ"
  ],
  "tag_graduation": [
   "卒業",
@@ -313,6 +562,10 @@
   "ドット",
   "8ビット"
  ],
+ "tag_platformer": [
+  "プラットフォームアクション",
+  "横スクロールアクション"
+ ],
  "tag_racing": [
   "レーシング"
  ],
@@ -337,6 +590,11 @@
   "物悲しい",
   "哀愁",
   "悲しい"
+ ],
+ "tag_sci-fi": [
+  "サイエンスフィクション",
+  "SF",
+  "近未来"
  ],
  "tag_sleep": [
   "睡眠",
@@ -403,5 +661,71 @@
   "ワークアウト",
   "筋トレ",
   "トレーニング"
+ ],
+ "use_ad": [
+  "CM曲",
+  "広告用BGM"
+ ],
+ "use_animation": [
+  "アニメ用BGM",
+  "アニメ動画"
+ ],
+ "use_background": [
+  "BGM",
+  "バックグラウンドミュージック"
+ ],
+ "use_event": [
+  "式典",
+  "イベント用BGM"
+ ],
+ "use_game": [
+  "ゲーム用BGM",
+  "ゲーム制作"
+ ],
+ "use_intro": [
+  "オープニング",
+  "開幕"
+ ],
+ "use_kids": [
+  "子供向け",
+  "こども用"
+ ],
+ "use_meditation": [
+  "瞑想用BGM",
+  "ヨガ",
+  "マインドフルネス"
+ ],
+ "use_outro": [
+  "エンディング",
+  "締めくくり"
+ ],
+ "use_product-demo": [
+  "製品紹介",
+  "デモ動画"
+ ],
+ "use_slides": [
+  "プレゼン",
+  "スライドショー"
+ ],
+ "use_social-media": [
+  "ショート動画",
+  "リール"
+ ],
+ "use_study": [
+  "勉強用BGM",
+  "集中",
+  "読書用"
+ ],
+ "use_trailer": [
+  "映画予告",
+  "ティザー"
+ ],
+ "use_video": [
+  "映像用BGM",
+  "動画用"
+ ],
+ "use_vlog": [
+  "日常動画",
+  "Vlog用BGM"
  ]
 }
