@@ -287,7 +287,7 @@ interface FlyThroughKindModule {
     size: { width: number; height: number },
     moving?: -1 | 1, // a frame inside a move, and its way (1 on, -1 back): the hero walks (3.1)
   ): Promise<string>
-  /** Slides only: which stops' contents show at t and how (2.4); a website's sections scroll in flow */
+  /** Which stops' content shows at t and how in Slides (2.4) or on a website's boards (2.5). */
   planes(track: Track, t: number): PlaneShot[]
 }
 ```
@@ -354,32 +354,42 @@ arriving slide's builds start (automatic steps, then clicks), as after a transit
 
 A website page with a fly-through shows the fly-through as a fixed backdrop behind its sections (a
 `position: sticky` box the size of the viewport at the top of the page, the page's content
-over it). The sections scroll in their flow and only the camera follows the scroll, except on
-a road, whose sections are its boards (below).
+over it). Normally the sections scroll in flow and only the camera follows the scroll. On a road
+or in a 3D space the sections are the scene's boards; with a foreground 2D canvas they follow
+its boards instead (14.5).
 
-- **A road's sections are its boards** (owner report, 2026-11-29: on Brakefield Push House the
-  sections slid up in 2D like ordinary scrolling while the camera flew on; a road website flies
-  as a deck does). The road's runtime (`js/fly-through-road.js`, which alone carries `fly-through/site/boards.ts`, so the
-  other runtimes keep their budgets) lays the page's sections out by
-  `planes(track, t)` as an exported deck lays out its slides (2.4): each section in the planes is
-  held in the viewport (its scroll undone by a translation) and carries its plane's transform
-  about the viewport's middle, its opacity and its stacking order, so as the page scrolls the
-  camera moves along the road and the next section comes toward it in depth; a section not in
-  the planes is hidden (`visibility: hidden`, so the page keeps its length, its anchors and its
-  scroll). At rest at stop i only section i shows, where its flow puts it. A section taller
-  than the viewport (a phone's or a tablet's reflowed section) rests while its extra height
-  scrolls past in flow, and the move to the next stop plays over the scroll left before the
-  next section's top (`restEnds`, `fly-through/site/boards.ts`, and `scrollT`'s rest ends). A page
-  scaled to the viewport's width is held in its own layout px (the transform wrapped in its
-  scale). Reduced motion, no JavaScript and the stills keep the sections in flow, as before;
-  the other kinds' sections scroll in flow. A road whose `slides` is `'flat'` keeps its sections
-  in flow under the moving road (14.4; Brakefield Push House), and on a 2D canvas (`'canvas'`)
-  the sections ride the canvas's boards instead (14.5). Acceptance:
-  `a road website lays its sections out by the planes, held in the viewport, and hides the others`
-  (`fly-through/site/runtime.test.ts`), `a section taller than the viewport rests while it
-scrolls, then the move plays before the next top` and `a board is held in the viewport about
-its middle, in the page's own scale` (`fly-through/site/boards.test.ts`), `scrollT rests at a
-stop until its rest ends` (`fly-through/driver.test.ts`).
+- **A road website or a space website in the scene uses its sections as boards** (owner reports,
+  2026-11-29 and 2026-11-30: the sections slid up in 2D as the camera flew on; they should fly
+  as the slides of a deck do). The road and both space runtimes carry
+  `fly-through/site/boards.ts`; other runtimes do not. With `slides` absent or read as
+  `'scene'`, the runtime lays out the sections by `planes(track, t)` as an exported deck lays
+  out its slides (2.4). A section in those planes is held in the viewport (its scroll undone
+  by a translation), with its plane's transform about the viewport's middle, its opacity and
+  stacking order. The backdrop and the sections use the same `t` and viewport dimensions.
+  A section not in the planes is hidden (`visibility: hidden`); the page keeps its length,
+  anchors and scroll. At rest the current section occupies its plane. In a space, other
+  sections shown at rest or during a move follow its `show` mode and visibility rules (9.3):
+  with `'all'` every visible board has its own depth and stacking order, while with `'fade'`
+  the leaving section fades in the first 40% of a move and the arriving one in the last 40%.
+  A section taller than the viewport (for example, a phone's reflowed section) rests while
+  its extra height scrolls past in flow; the move plays over the scroll left before the next
+  section's top (`restEnds`, `fly-through/site/boards.ts`, and `scrollT`'s rest ends).
+  The canvas and the DOM boards share the viewport on a phone just as on wider screens; on a
+  page scaled down to that width, the board transform is wrapped in the page's scale. With
+  reduced motion, no JavaScript, or stills, the sections stay in flow. With `slides: 'flat'`
+  they stay in flow under the moving scenery (14.4; Brakefield Push House). With
+  `slides: 'canvas'` they ride the foreground canvas's boards instead (14.5). Acceptance:
+  `a road website lays its sections out by the planes, held in the viewport, and hides the others`,
+  `a space website lays its sections out by the planes, held in the viewport, and hides the others`,
+  `a space with show 'all' holds every visible section at its own plane`,
+  `a tall section on a phone rests before its space camera and board move together`, and
+  `a reduced-motion space website leaves all sections in flow and uses stills`
+  (`fly-through/site/runtime.test.ts`);
+  `a section taller than the viewport rests while it scrolls, then the move plays before the next top`,
+  `a board is held in the viewport about its middle, in the page's own scale`, and
+  `a tall portrait space board rests in the viewport in the page's own scale`
+  (`fly-through/site/boards.test.ts`); `scrollT rests at a stop until its rest ends`
+  (`fly-through/driver.test.ts`).
 
 - **The scroll runtime** (`fly-through/site/runtime.ts`, our own, no third-party code): reads the
   sections' tops at load and on resize (`ResizeObserver`), maps the scroll to `t` with
@@ -1483,9 +1493,10 @@ keeps its eye and distance and writes its roll`; E2E (`e2e/web/slides-fly-throug
 As for the other kinds (5, 6), with these specifics:
 
 - **Present, presenter view, the audience window:** 2.4 with the space's planes.
-- **Websites:** 2.5: the sections scroll in flow and the camera follows `scrollT`; the boards'
-  places only aim the camera (their slides are the sections), the objects, environment and
-  bodies draw.
+- **Websites:** the camera follows `scrollT` (2.5). In the scene, each section is the content
+  of its 3D board and is placed by the space's planes at that camera, with or without WebGL.
+  With `slides: 'flat'` the sections stay in flow; with `slides: 'canvas'` they follow the 2D
+  canvas's boards. The objects, environment and bodies still draw in both scenery modes (14.2).
 - **PNG, JPEG, PDF, print, SVG:** each stop's still behind its slide's elements.
 - **PowerPoint:** each slide's still as its background and a `fade` transition (a single
   `model`-like object Morph is not mapped in Alpha); the export notice
@@ -1564,6 +1575,9 @@ and their runtimes stay within their budgets (`fly-through-road.js` ≤ 40 KiB, 
 - `an orbit is a circle about the Sun through the body, in the plane nearest the horizontal` (`orbit.test.ts`)
 - `sanitizeSpace keeps an object's orbit flag`
 - `the space runtime is fly-through-space.js without WebGL and fly-through-space-3d.js with it` (`tools/tests/check-web-build-lazy.test.mjs`)
+- `both space website runtimes link the board helper within their existing budgets` (`tools/tests/check-web-build-lazy.test.mjs`)
+- `a space with show 'all' holds every visible section at its own plane` (`fly-through/site/runtime.test.ts`)
+- `a tall section on a phone rests before its space camera and board move together` (`fly-through/site/runtime.test.ts`)
 - `space ops set boards, views, objects, the environment and city stops, one undo step each` (`agent/fly-through-ops.test.ts`)
 - `a road maps to a space whose planes and camera equal the road's` (`from-road.test.ts`)
 - `a model maps to a space whose object poses equal the model's` (`from-model.test.ts`)
@@ -1984,8 +1998,9 @@ camera's place, never by a clock. The `setFlyThroughStop` op takes `reveal: true
   is the show's (`restPlanes(kind, track, i)`, shared by the show and the stills): a canvas at
   every stop, the other kinds at a camera stop. The still is one SVG (the kind's still as an
   `<image>`, the faces as `<image>`s), cached with the slides' pictures it holds. Where no
-  slide can be drawn (the CLI in Node) the kind's still alone, as before. Websites are not
-  touched (their sections scroll in flow).
+  slide can be drawn (the CLI in Node) the kind's still alone, as before. This slide-picture
+  compositing does not apply to a website's still; the live website's sections are laid out
+  separately as 2.5 describes.
 - **PowerPoint, canvas** (10.6): each board's slide is one picture named
   `!!canvas-face-<stop id>` (the same picture on every slide, so Morph pairs it), placed and
   turned by that slide's camera as the plane picture is, over the plane picture and under
@@ -2460,7 +2475,7 @@ slides (a website: the sections) are:
 
 | `slides`          | UI name (a website: the same words) | The slides                                                                                      |
 | ----------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------- |
-| absent, `'scene'` | In the scene                        | in the kind's scene, as sections 1–13 say (today's behaviour, unchanged)                        |
+| absent, `'scene'` | In the scene                        | in the kind's scene, as sections 1–13 say                                                       |
 | `'canvas'`        | On a 2D canvas                      | boards on a 2D canvas (10) drawn over the world, which shows through; the world is scenery only |
 | `'flat'`          | Normal transitions                  | each slide changes with its own page transition (a website scrolls as usual); scenery only      |
 
@@ -2481,8 +2496,9 @@ interface FlyThroughBase {
 - **No second fly-through.** `kind` stays the world's kind; the foreground canvas reuses the
   canvas kind's model on the same object (no field of another kind has these names). The
   stops' map is shared: a stop's `duration`, `ease`, `camera` (11.2) and `reveal` (11.3) are
-  the foreground's and the world's at once. Existing files are unchanged: without `slides`
-  every fly-through draws as before (`a fly-through without slides draws exactly as before`).
+  the foreground's and the world's at once. Omitting `slides` defaults to the kind's own
+  scene (`a fly-through without slides draws exactly as before`); since 2.5 puts a space site's
+  sections on its scene boards, an older space site that should stay in flow must set `'flat'`.
 - **On a 2D canvas kind** `slides: 'canvas'` is the scene (the canvas's boards are the slides);
   the UI does not offer it there. On a strip, road, model, space or fixed kind the canvas
   fields are kept while `slides` is another value (switching back finds the boards where they
@@ -2536,8 +2552,8 @@ interface FlyThroughBase {
   transition picker again); at the same moment the world plays its move from the leaving
   stop to the arriving one (the world's duration and ease); no planes. A slide with no
   transition cuts while the world moves. The page fill stays under the world (2.3).
-- **Websites:** the sections scroll in their flow, as 2.5 already says; the world follows the
-  scroll as scenery. This is what the website roads want (owner, 2026-11-29: Brakefield).
+- **Websites:** the sections scroll in flow; the world follows the scroll as scenery (2.5).
+  This also lets a road or space website opt out of scene boards.
 - **Videos** (2.7; owner, 2026-11-29): the video driver reads the same `t` (`flyThroughDrive`).
   With `'flat'` the scene's own `transition` plays as on a video without a fly-through (the
   timeline's scene strip draws its wedge again, the Animate panel shows the picker) and the
@@ -2628,6 +2644,8 @@ untouched).
 - `the Scenes control is offered on a video` (`components/fly-through/fly-through-mode.test.ts`)
 - `an exported deck on a 2D canvas writes the world's and the canvas's runtimes, the canvas over the world` (`site/export.test.ts`)
 - `a flat website's road runtime lays out no slides and draws no boards` (`site/runtime.test.ts`)
+- `a flat space website keeps its sections in flow` (`site/runtime.test.ts`)
+- `a space website on a 2D canvas keeps its sections on the canvas's boards` (`site/runtime.test.ts`)
 - `a website scrolls the world and foreground canvas together and places sections on the cards` (`site/runtime.test.ts`)
 - `an exported flat deck retains its transitions and paints its fills under the live layer` (`site/export.test.ts`)
 - `a deck on a 2D canvas exports the stack's still and the world's transition to PowerPoint` (`pptx.test.ts`)
