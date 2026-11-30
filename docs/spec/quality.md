@@ -1393,7 +1393,9 @@ parsing, hashing, zipping or base64 of its own:
     more is taken in a worker. The page copies the bytes there in 1 MiB slices, moved, not
     cloned, and yields once 8 ms have passed, so no copy is one long task. A smaller input, a
     page with no Worker, and a call made inside a worker (Sheets' engine) hash on their own
-    thread; the digest is the same;
+    thread; the digest is the same. The shell loads it on first use (the image editor's
+    first open had no room for it), and it is a small chunk of its own in Docs' and Sheets'
+    first opens; its worker part loads on use, with the timed worker;
   - byte compares (`sameBytes`, `@gladoffice/platform/same-bytes`: a recovery copy against
     the saved file and the tab's own copy, Docs' clean-file check, PDF's save receipt) answer
     at once for the same array or a different length and otherwise compare four bytes a

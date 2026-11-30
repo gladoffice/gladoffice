@@ -504,4 +504,10 @@ export async function mountInPage(
   }
 }
 
-export { contentDigest } from '@gladoffice/platform/content-digest'
+/**
+ * A file's SHA-256 (the opened file's, to find its tab again), its code loaded on first use:
+ * the shell's first load, and so the image editor's first open, does not carry it
+ * (config/shared-helpers.ts).
+ */
+export const contentDigest = (bytes: Uint8Array): Promise<string> =>
+  import('@gladoffice/platform/content-digest').then((module) => module.contentDigest(bytes))

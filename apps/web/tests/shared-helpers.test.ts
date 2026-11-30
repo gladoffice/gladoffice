@@ -219,11 +219,11 @@ describe('the version history chunk', () => {
       expect(sharedLibraryChunk(`/repo/apps/web/src/${file}`), file).toBe('version-history')
     for (const file of ['lib/workspace/save.ts', 'lib/workspace/tabs.ts'])
       expect(sharedLibraryChunk(`/repo/apps/web/src/${file}`), file).toBeUndefined()
-    // a file's SHA-256 is in the shell's chunk, its worker part on use with the timed worker
-    expect(sharedLibraryChunk('/repo/packages/platform/src/content-digest.ts')).toBe('svelte')
-    expect(sharedLibraryChunk('/repo/packages/platform/src/content-digest-off-page.ts')).toBe(
-      'off-thread',
-    )
+    // a file's SHA-256 is a small chunk of its own, not the shell's initial one; its worker
+    // part loads on use with the timed worker
+    expect(sharedLibraryChunk('/repo/packages/platform/src/content-digest.ts')).toBeUndefined()
+    for (const file of ['content-digest-off-page.ts', 'content-digest-job.ts'])
+      expect(sharedLibraryChunk(`/repo/packages/platform/src/${file}`), file).toBe('off-thread')
   })
 })
 

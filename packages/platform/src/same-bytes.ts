@@ -8,14 +8,11 @@
 export function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
   if (a === b) return true
   if (a.length !== b.length) return false
-  let i = 0
-  if (a.byteOffset % 4 === 0 && b.byteOffset % 4 === 0) {
-    const words = a.length >>> 2
-    const left = new Uint32Array(a.buffer, a.byteOffset, words)
-    const right = new Uint32Array(b.buffer, b.byteOffset, words)
-    for (let w = 0; w < words; w++) if (left[w] !== right[w]) return false
-    i = words * 4
-  }
-  for (; i < a.length; i++) if (a[i] !== b[i]) return false
+  // whole words only where both start on a word boundary (no words: an empty view at 0)
+  const words = (a.byteOffset | b.byteOffset) & 3 ? 0 : a.length >>> 2
+  const x = new Uint32Array(a.buffer, words && a.byteOffset, words)
+  const y = new Uint32Array(b.buffer, words && b.byteOffset, words)
+  for (let i = 0; i < words; i++) if (x[i] !== y[i]) return false
+  for (let i = words * 4; i < a.length; i++) if (a[i] !== b[i]) return false
   return true
 }
