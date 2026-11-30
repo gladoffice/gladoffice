@@ -596,4 +596,7 @@ export default {
   clef_bass: 'מפתח פה',
   clef_alto: 'מפתח דו (אלט)',
   clef_tenor: 'מפתח דו (טנור)',
+  issueUnknownPreset:
+    'כלי הנגינה “{preset}” אינו זמין בגרסה זו. הרצועה תתנגן באמצעות {fallback} במקומו.',
+  issueUnusedParam: 'ההגדרה “{parameter}” של {preset} כבר אינה בשימוש.',
 } satisfies MusicStrings

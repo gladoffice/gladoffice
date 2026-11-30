@@ -1707,7 +1707,7 @@ export default {
   'Search models': 'Szukaj modeli',
   'No models found': 'Nie znaleziono modeli',
   // English until translated (docs/spec/author-names.md)
-  'Split by effort': 'Split by effort',
+  'Split by effort': 'Podziel według poziomu rozumowania',
   'Remove {name}': 'Usuń {name}',
   'Any style': 'Dowolny styl',
   Formats: 'Formaty',
@@ -2674,7 +2674,7 @@ export default {
     'Muzyka zaczyna się razem ze stroną w trybie „Prezentuj” i w wyeksportowanej witrynie.',
   'Rendering…': 'Renderowanie…',
   'The music could not be added.': 'Nie udało się dodać muzyki.',
-  'Background music loading… {percent}%': 'Background music loading… {percent}%',
+  'Background music loading… {percent}%': 'Wczytywanie muzyki w tle… {percent}%',
   'Handouts (Word)': 'Materiały dla uczestników (Word)',
   'Slides with their notes': 'Slajdy wraz z notatkami',
   Word: 'Word',

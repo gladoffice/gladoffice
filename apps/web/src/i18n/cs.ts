@@ -770,9 +770,9 @@ export default {
   hiddenDataExternalLinks: 'Odkazy na jiné soubory',
   hiddenDataMacros: 'Makra',
   hiddenDataEditProperties: 'Upravit…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: 'Soubor otevřený v jiném okně',
+  openElsewhereText: 'Tento soubor je otevřený v jiném okně. Zde je jen pro čtení.',
+  openElsewhereEditHere: 'Upravit zde',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    'Soubor „{name}“ je otevřený v jiném okně, proto zde nebyl uložen. Nejprve zvolte „Upravit zde“.',
 } satisfies ShellStrings

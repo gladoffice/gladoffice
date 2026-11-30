@@ -1694,7 +1694,7 @@ export default {
   'Search models': 'البحث عن نماذج',
   'No models found': 'لم يُعثر على نماذج',
   // English until translated (docs/spec/author-names.md)
-  'Split by effort': 'Split by effort',
+  'Split by effort': 'تقسيم حسب مستوى الاستدلال',
   'Remove {name}': 'إزالة {name}',
   'Any style': 'كل الأنماط',
   Formats: 'المقاسات',
@@ -2597,7 +2597,7 @@ export default {
     'تبدأ الموسيقى مع الصفحة في «عرض تقديمي» وفي الموقع المُصدَّر.',
   'Rendering…': 'جارٍ توليد الصوت…',
   'The music could not be added.': 'تعذرت إضافة الموسيقى.',
-  'Background music loading… {percent}%': 'Background music loading… {percent}%',
+  'Background music loading… {percent}%': 'جارٍ تحميل موسيقى الخلفية… {percent}%',
   'Handouts (Word)': 'نشرات (Word)',
   'Slides with their notes': 'الشرائح مع ملاحظاتها',
   Word: 'Word',

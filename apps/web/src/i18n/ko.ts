@@ -755,9 +755,9 @@ export default {
   hiddenDataExternalLinks: '다른 파일에 대한 링크',
   hiddenDataMacros: '매크로',
   hiddenDataEditProperties: '편집…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: '다른 창에 열려 있음',
+  openElsewhereText: '이 파일은 다른 창에 열려 있습니다. 여기서는 읽기 전용입니다.',
+  openElsewhereEditHere: '여기서 편집',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    '“{name}” 파일이 다른 창에 열려 있어 이 창에서는 저장되지 않았습니다. 먼저 “여기서 편집”을 선택하세요.',
 } satisfies ShellStrings

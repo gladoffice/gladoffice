@@ -611,4 +611,7 @@ export default {
   clef_bass: 'Clé de fa',
   clef_alto: 'Clé d’ut (alto)',
   clef_tenor: 'Clé d’ut (ténor)',
+  issueUnknownPreset:
+    'Cette version ne propose pas l’instrument « {preset} ». La piste utilise « {fallback} » à la place.',
+  issueUnusedParam: 'Le réglage « {parameter} » de l’instrument « {preset} » n’est plus utilisé.',
 } satisfies MusicStrings

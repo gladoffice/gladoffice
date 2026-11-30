@@ -742,9 +742,9 @@ export default {
   hiddenDataExternalLinks: 'קישורים לקבצים אחרים',
   hiddenDataMacros: 'פקודות מאקרו',
   hiddenDataEditProperties: 'עריכה…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: 'הקובץ פתוח בחלון אחר',
+  openElsewhereText: 'הקובץ הזה פתוח בחלון אחר. כאן הוא זמין לקריאה בלבד.',
+  openElsewhereEditHere: 'ערוך כאן',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    'הקובץ “{name}” פתוח בחלון אחר ולכן לא נשמר כאן. תחילה יש לבחור באפשרות “ערוך כאן”.',
 } satisfies ShellStrings

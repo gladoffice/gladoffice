@@ -1700,7 +1700,7 @@ export default {
   'Search models': '모델 검색',
   'No models found': '모델을 찾을 수 없습니다',
   // English until translated (docs/spec/author-names.md)
-  'Split by effort': 'Split by effort',
+  'Split by effort': '추론 강도별로 표시',
   'Remove {name}': '{name} 제거',
   'Any style': '모든 스타일',
   Formats: '규격',
@@ -2634,7 +2634,7 @@ export default {
     '음악은 “발표”와 내보낸 사이트에서 페이지와 함께 시작됩니다.',
   'Rendering…': '렌더링 중…',
   'The music could not be added.': '음악을 추가할 수 없습니다.',
-  'Background music loading… {percent}%': 'Background music loading… {percent}%',
+  'Background music loading… {percent}%': '배경 음악 불러오는 중… {percent}%',
   'Handouts (Word)': '유인물 (Word)',
   'Slides with their notes': '슬라이드와 노트',
   Word: 'Word',

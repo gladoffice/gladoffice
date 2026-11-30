@@ -1703,7 +1703,7 @@ export default {
   'Search models': 'Cari model',
   'No models found': 'Tidak ada model yang ditemukan',
   // English until translated (docs/spec/author-names.md)
-  'Split by effort': 'Split by effort',
+  'Split by effort': 'Pisahkan menurut tingkat penalaran',
   'Remove {name}': 'Hapus {name}',
   'Any style': 'Semua gaya',
   Formats: 'Format',
@@ -2671,7 +2671,7 @@ export default {
     'Musik mulai diputar bersama halaman di “Presentasikan” dan di situs yang diekspor.',
   'Rendering…': 'Merender…',
   'The music could not be added.': 'Musik tidak dapat ditambahkan.',
-  'Background music loading… {percent}%': 'Background music loading… {percent}%',
+  'Background music loading… {percent}%': 'Memuat musik latar… {percent}%',
   'Handouts (Word)': 'Handout (Word)',
   'Slides with their notes': 'Slide beserta catatannya',
   Word: 'Word',

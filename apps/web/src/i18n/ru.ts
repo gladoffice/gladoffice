@@ -776,9 +776,9 @@ export default {
   hiddenDataExternalLinks: 'Ссылки на другие файлы',
   hiddenDataMacros: 'Макросы',
   hiddenDataEditProperties: 'Изменить…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: 'Файл открыт в другом окне',
+  openElsewhereText: 'Этот файл открыт в другом окне. Здесь он доступен только для чтения.',
+  openElsewhereEditHere: 'Редактировать здесь',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    'Файл «{name}» открыт в другом окне, поэтому здесь он не сохранён. Сначала выберите «Редактировать здесь».',
 } satisfies ShellStrings

@@ -598,4 +598,7 @@ export default {
   clef_bass: '낮은음자리표',
   clef_alto: '알토 음자리표',
   clef_tenor: '테너 음자리표',
+  issueUnknownPreset:
+    '이 버전에는 “{preset}” 악기가 없어 트랙 재생 시 {fallback} 악기를 대신 사용합니다.',
+  issueUnusedParam: '{preset}의 “{parameter}” 설정은 더 이상 사용되지 않습니다.',
 } satisfies MusicStrings

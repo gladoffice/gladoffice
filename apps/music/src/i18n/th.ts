@@ -596,4 +596,6 @@ export default {
   clef_bass: 'กุญแจฟา',
   clef_alto: 'กุญแจโด (อัลโต)',
   clef_tenor: 'กุญแจโด (เทเนอร์)',
+  issueUnknownPreset: 'เวอร์ชันนี้ไม่มีเครื่องดนตรี “{preset}” แทร็กจึงใช้เสียง {fallback} แทน',
+  issueUnusedParam: 'เลิกใช้การตั้งค่า “{parameter}” ของ {preset} แล้ว',
 } satisfies MusicStrings

@@ -605,4 +605,7 @@ export default {
   clef_bass: 'Basový klíč',
   clef_alto: 'Altový klíč',
   clef_tenor: 'Tenorový klíč',
+  issueUnknownPreset:
+    'V této verzi chybí nástroj „{preset}“. Při přehrávání stopy se místo něj použije nástroj „{fallback}“.',
+  issueUnusedParam: 'Nastavení „{parameter}“ nástroje „{preset}“ se už nepoužívá.',
 } satisfies MusicStrings

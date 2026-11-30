@@ -610,4 +610,7 @@ export default {
   clef_bass: 'Chiave di basso',
   clef_alto: 'Chiave di contralto',
   clef_tenor: 'Chiave di tenore',
+  issueUnknownPreset:
+    'Questa versione non include lo strumento “{preset}”. Al suo posto, la traccia usa {fallback}.',
+  issueUnusedParam: 'L’impostazione “{parameter}” di {preset} non è più in uso.',
 } satisfies MusicStrings

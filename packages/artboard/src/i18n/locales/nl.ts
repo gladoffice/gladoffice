@@ -1705,7 +1705,7 @@ export default {
   'Search models': 'Modellen zoeken',
   'No models found': 'Geen modellen gevonden',
   // English until translated (docs/spec/author-names.md)
-  'Split by effort': 'Split by effort',
+  'Split by effort': 'Uitsplitsen naar redeneerniveau',
   'Remove {name}': '{name} verwijderen',
   'Any style': 'Alle stijlen',
   Formats: 'Formaten',
@@ -2671,7 +2671,7 @@ export default {
     'De muziek start met de pagina in ‘Presenteren’ en op de geëxporteerde site.',
   'Rendering…': 'Renderen…',
   'The music could not be added.': 'De muziek kan niet worden toegevoegd.',
-  'Background music loading… {percent}%': 'Background music loading… {percent}%',
+  'Background music loading… {percent}%': 'Achtergrondmuziek laden… {percent}%',
   'Handouts (Word)': 'Hand-outs (Word)',
   'Slides with their notes': 'Dia’s met hun notities',
   Word: 'Word',

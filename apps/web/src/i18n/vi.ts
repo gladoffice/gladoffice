@@ -763,9 +763,9 @@ export default {
   hiddenDataExternalLinks: 'Liên kết đến tệp khác',
   hiddenDataMacros: 'Macro',
   hiddenDataEditProperties: 'Chỉnh sửa…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: 'Tệp đang mở trong cửa sổ khác',
+  openElsewhereText: 'Tệp này đang mở trong cửa sổ khác. Tại đây, tệp ở chế độ chỉ đọc.',
+  openElsewhereEditHere: 'Chỉnh sửa tại đây',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    'Tệp “{name}” đang mở trong cửa sổ khác nên chưa được lưu ở đây. Trước tiên, hãy chọn “Chỉnh sửa tại đây”.',
 } satisfies ShellStrings

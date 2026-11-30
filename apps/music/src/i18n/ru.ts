@@ -607,4 +607,7 @@ export default {
   clef_bass: 'Басовый ключ',
   clef_alto: 'Альтовый ключ',
   clef_tenor: 'Теноровый ключ',
+  issueUnknownPreset:
+    'В этой версии нет инструмента «{preset}». Вместо него на дорожке звучит «{fallback}».',
+  issueUnusedParam: 'Настройка «{parameter}» инструмента «{preset}» больше не используется.',
 } satisfies MusicStrings

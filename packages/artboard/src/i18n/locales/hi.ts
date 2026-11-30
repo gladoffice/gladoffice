@@ -1703,7 +1703,7 @@ export default {
   'Search models': 'मॉडल खोजें',
   'No models found': 'कोई मॉडल नहीं मिला',
   // English until translated (docs/spec/author-names.md)
-  'Split by effort': 'Split by effort',
+  'Split by effort': 'तर्क के स्तर के अनुसार अलग करें',
   'Remove {name}': '{name} हटाएँ',
   'Any style': 'कोई भी स्टाइल',
   Formats: 'फ़ॉर्मैट',
@@ -2643,7 +2643,7 @@ export default {
     'संगीत “प्रस्तुत करें” में और एक्सपोर्ट की गई साइट में पेज के साथ शुरू होता है।',
   'Rendering…': 'रेंडर हो रहा है…',
   'The music could not be added.': 'संगीत जोड़ा नहीं जा सका।',
-  'Background music loading… {percent}%': 'Background music loading… {percent}%',
+  'Background music loading… {percent}%': 'पृष्ठभूमि संगीत लोड हो रहा है… {percent}%',
   'Handouts (Word)': 'हैंडआउट (Word)',
   'Slides with their notes': 'नोट्स के साथ स्लाइड',
   Word: 'Word',

@@ -612,4 +612,7 @@ export default {
   clef_bass: 'Bassschlüssel',
   clef_alto: 'Altschlüssel',
   clef_tenor: 'Tenorschlüssel',
+  issueUnknownPreset:
+    'Das Instrument „{preset}“ fehlt in dieser Version. Die Spur verwendet stattdessen den Klang „{fallback}“.',
+  issueUnusedParam: 'Die Einstellung „{parameter}“ für {preset} wird nicht mehr verwendet.',
 } satisfies MusicStrings

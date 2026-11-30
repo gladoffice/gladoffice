@@ -768,9 +768,9 @@ export default {
   hiddenDataExternalLinks: 'Tautan ke file lain',
   hiddenDataMacros: 'Makro',
   hiddenDataEditProperties: 'Edit…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: 'File terbuka di jendela lain',
+  openElsewhereText: 'File ini terbuka di jendela lain. Di sini, file hanya bisa dibaca.',
+  openElsewhereEditHere: 'Edit di sini',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    'File “{name}” terbuka di jendela lain sehingga tidak disimpan di sini. Pilih “Edit di sini” terlebih dahulu.',
 } satisfies ShellStrings

@@ -609,4 +609,7 @@ export default {
   clef_bass: 'Bassleutel',
   clef_alto: 'Altsleutel',
   clef_tenor: 'Tenorsleutel',
+  issueUnknownPreset:
+    'Het instrument “{preset}” ontbreekt in deze versie. Dit spoor wordt afgespeeld met {fallback}.',
+  issueUnusedParam: 'De instelling “{parameter}” van {preset} wordt niet meer gebruikt.',
 } satisfies MusicStrings

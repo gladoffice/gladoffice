@@ -602,4 +602,7 @@ export default {
   clef_bass: 'Kunci bes',
   clef_alto: 'Kunci alto',
   clef_tenor: 'Kunci tenor',
+  issueUnknownPreset:
+    'Alat muzik “{preset}” tidak tersedia dalam versi ini. Trek ini dimainkan menggunakan {fallback} sebagai ganti.',
+  issueUnusedParam: 'Tetapan “{parameter}” bagi {preset} tidak lagi digunakan.',
 } satisfies MusicStrings

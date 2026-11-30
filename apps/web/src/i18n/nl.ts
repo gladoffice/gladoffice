@@ -781,9 +781,9 @@ export default {
   hiddenDataExternalLinks: 'Koppelingen naar andere bestanden',
   hiddenDataMacros: 'Macro’s',
   hiddenDataEditProperties: 'Bewerken…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: 'Bestand geopend in een ander venster',
+  openElsewhereText: 'Dit bestand is geopend in een ander venster. Hier kun je het alleen lezen.',
+  openElsewhereEditHere: 'Hier bewerken',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    '‘{name}’ is geopend in een ander venster en is daarom hier niet opgeslagen. Kies eerst ‘Hier bewerken’.',
 } satisfies ShellStrings

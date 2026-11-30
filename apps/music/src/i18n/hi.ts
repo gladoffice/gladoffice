@@ -600,4 +600,7 @@ export default {
   clef_bass: 'बेस क्लेफ़',
   clef_alto: 'ऑल्टो क्लेफ़',
   clef_tenor: 'टेनर क्लेफ़',
+  issueUnknownPreset:
+    'इस संस्करण में “{preset}” वाद्य नहीं है। इस ट्रैक में उसकी जगह {fallback} बजेगा।',
+  issueUnusedParam: '{preset} की “{parameter}” सेटिंग अब इस्तेमाल नहीं होती।',
 } satisfies MusicStrings

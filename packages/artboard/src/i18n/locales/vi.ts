@@ -1699,7 +1699,7 @@ export default {
   'Search models': 'Tìm mô hình',
   'No models found': 'Không tìm thấy mô hình',
   // English until translated (docs/spec/author-names.md)
-  'Split by effort': 'Split by effort',
+  'Split by effort': 'Tách theo mức độ suy luận',
   'Remove {name}': 'Xóa {name}',
   'Any style': 'Mọi phong cách',
   Formats: 'Kích thước',
@@ -2639,7 +2639,7 @@ export default {
     'Nhạc bắt đầu cùng trang trong chế độ “Trình chiếu” và trên trang web đã xuất.',
   'Rendering…': 'Đang kết xuất…',
   'The music could not be added.': 'Không thể thêm nhạc.',
-  'Background music loading… {percent}%': 'Background music loading… {percent}%',
+  'Background music loading… {percent}%': 'Đang tải nhạc nền… {percent}%',
   'Handouts (Word)': 'Tài liệu phát tay (Word)',
   'Slides with their notes': 'Trang chiếu kèm ghi chú',
   Word: 'Word',

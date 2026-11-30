@@ -723,9 +723,8 @@ export default {
   hiddenDataExternalLinks: '指向其他文件的链接',
   hiddenDataMacros: '宏',
   hiddenDataEditProperties: '编辑…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
-  openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+  openElsewhereLabel: '已在另一个窗口中打开',
+  openElsewhereText: '此文件已在另一个窗口中打开，在此窗口处于只读状态。',
+  openElsewhereEditHere: '在此编辑',
+  openElsewhereSaveBlocked: '“{name}”已在另一个窗口中打开，因此未在此处保存。请先选择“在此编辑”。',
 } satisfies ShellStrings

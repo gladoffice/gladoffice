@@ -770,9 +770,10 @@ export default {
   hiddenDataExternalLinks: 'Pautan ke fail lain',
   hiddenDataMacros: 'Makro',
   hiddenDataEditProperties: 'Edit…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: 'Fail dibuka dalam tetingkap lain',
+  openElsewhereText:
+    'Fail ini sudah dibuka dalam tetingkap lain. Di sini, fail ini hanya boleh dibaca.',
+  openElsewhereEditHere: 'Edit di sini',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    'Fail “{name}” sudah dibuka dalam tetingkap lain, jadi fail itu tidak disimpan di sini. Pilih “Edit di sini” dahulu.',
 } satisfies ShellStrings
