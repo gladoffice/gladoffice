@@ -720,6 +720,22 @@ Architecture refactor K1, 2026-11-15: the shape of a template file is a JSON Sch
   The validator now asks the reader's own `strayField` for each template's pages
   (`tools/stray-fields-check.ts`, run by `scripts/validate.mjs`, Bun) and names each such
   field with its path; the fix is in the template (the picture inside keeps its own fields).
+- **Rows in the desktop range.** Between 1024 px and the design width the padding and gaps
+  shrink but fixed sizes do not (auto-layout.md, The desktop range), so a row of fixed-width
+  boxes that fills a 1440 design pushes its last box past the window at 1280 (TR26, 2026-11-29).
+  `tools/row-overflow.ts` (run by `scripts/validate.mjs`, Bun) lays each website page out with
+  the shared layout engine at 1024, 1280 and 1366 px and names every element that runs past the
+  window, or in the flow out of its auto-layout parent, further than at the design width (a
+  bleed the design draws keeps its overhang and is not named; a row whose fixed texts give way
+  to their longest word, as the export lets them, is not named). Widths do not depend on how a
+  text measures, so the check holds for every language. The fix is in the template: the row's
+  fixed boxes fill it in proportion to their design widths, capped at them (`width: "fill"`,
+  `grow` and `maxWidth` the design width), so the design is unchanged and narrows evenly below
+  it. A warning while the library still has such rows; an error once it has none. Acceptance
+  (`src/row-overflow.test.ts`): `a row of fixed boxes that fills the design runs past the window
+below it`, `boxes that fill the row by their design widths fit at every width`, `texts that
+give way to their longest word keep the row in`, `a bleed the design draws on purpose is not
+reported`, `only websites are checked`.
 - **Made from the types.** No schema generator is a dependency, so the schema is written by
   hand and tied to the TypeScript types the templates follow (`packages/artboard/src/types.ts`:
   `Template`, `Page`, `CanvasElement`, `DocMotion`, `ColorScheme`, `AudioClip`, `CaptionCue`,

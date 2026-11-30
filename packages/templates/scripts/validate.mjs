@@ -8,7 +8,8 @@
  * (first-view-gate.mjs), the pieces of joined paths
  * (tools/fix-winding.ts --check, run by Bun) and figures as the library draws them
  * (tools/figure-check.ts --check), and the fields the reader keeps
- * (tools/stray-fields-check.ts). The actual rules live in validate-core.mjs (shared
+ * (tools/stray-fields-check.ts), and websites' rows below the design width
+ * (tools/row-overflow.ts, a warning for now). The actual rules live in validate-core.mjs (shared
  * with the test suite).
  * Exits non-zero with a report.
  *
@@ -149,6 +150,27 @@ if (strayFields.status !== 0) {
       ? lines
       : [`stray-fields-check failed: ${strayFields.error?.message ?? strayFields.stderr}`]),
   )
+}
+
+// websites' rows in the desktop range (auto-layout.md, The desktop range): an element that runs
+// past the window or out of its row at 1024, 1280 or 1366 px. The layout engine is TypeScript,
+// so Bun runs it. A warning until the library is clean, then an error
+const rowOverflow = spawnSync('bun', ['tools/row-overflow.ts', ...windingIds], {
+  cwd: join(here, '..'),
+  encoding: 'utf8',
+  maxBuffer: 64 * 1024 * 1024,
+})
+if (rowOverflow.status !== 0) {
+  const lines = (rowOverflow.stdout ?? '').split('\n').filter(Boolean)
+  if (!lines.length)
+    errors.push(`row-overflow failed: ${rowOverflow.error?.message ?? rowOverflow.stderr}`)
+  else {
+    const sites = new Set(lines.map((l) => l.split(':')[0])).size
+    const shown = only.length ? lines : lines.slice(0, 10)
+    console.warn(
+      `! ${lines.length} element(s) in ${sites} website(s) run out of their row below the design width (bun tools/row-overflow.ts lists them):\n  ${shown.join('\n  ')}${shown.length < lines.length ? `\n  and ${lines.length - shown.length} more` : ''}`,
+    )
+  }
 }
 
 // Chinese is written in Simplified Chinese (template-semantics.md, Translations)
