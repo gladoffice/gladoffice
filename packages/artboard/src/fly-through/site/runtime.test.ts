@@ -308,6 +308,16 @@ describe('the fly-through runtime of an exported website', () => {
   })
 
   it('a road website lays its sections out by the planes, held in the viewport, and hides the others', async () => {
+    const oldRaf = window.requestAnimationFrame
+    const pending = new Set<ReturnType<typeof setTimeout>>()
+    window.requestAnimationFrame = ((step: FrameRequestCallback) => {
+      const timer = setTimeout(() => {
+        pending.delete(timer)
+        step(0)
+      }, 16)
+      pending.add(timer)
+      return timer
+    }) as never
     const page = (inFlow: boolean) => {
       document.body.innerHTML =
         '<div class="gladoffice-fly-through-backdrop"><img src="still-1.png"></div>' +
@@ -315,8 +325,6 @@ describe('the fly-through runtime of an exported website', () => {
       window.matchMedia = (() => ({ matches: false })) as never
       Object.defineProperty(window, 'innerWidth', { value: 1440, configurable: true })
       globalThis.CSS ??= { escape: (v: string) => v, supports: () => false } as never
-      window.requestAnimationFrame = ((step: FrameRequestCallback) =>
-        setTimeout(() => step(0), 16)) as never
       const data: FlyThroughData = {
         host: 'site',
         flyThrough: {
@@ -347,20 +355,24 @@ describe('the fly-through runtime of an exported website', () => {
       )
       return [...document.querySelectorAll<HTMLElement>('section')]
     }
-    const [a, b] = page(false)
-    await vi.waitFor(() => expect(a!.style.visibility).toBe('hidden'))
-    // the section in the planes carries its plane, held in the viewport; the other is hidden
-    expect(b!.style.transform).toContain('translateZ(-10px)')
-    expect(b!.style.opacity).toBe('0.5')
-    expect(b!.style.zIndex).toBe('1')
-    expect(b!.style.visibility).toBe('')
-    expect(a!.style.visibility).toBe('hidden')
-    // temporary: a road that keeps its sections in flow lays nothing out (Brakefield, 2.5)
-    const [a2, b2] = page(true)
-    await new Promise((r) => setTimeout(r, 50))
-    expect(b2!.style.transform).toBe('')
-    expect(a2!.style.visibility).toBe('')
-    window.requestAnimationFrame = (() => 0) as never
+    try {
+      const [a, b] = page(false)
+      await vi.waitFor(() => expect(a!.style.visibility).toBe('hidden'))
+      // the section in the planes carries its plane, held in the viewport; the other is hidden
+      expect(b!.style.transform).toContain('translateZ(-10px)')
+      expect(b!.style.opacity).toBe('0.5')
+      expect(b!.style.zIndex).toBe('1')
+      expect(b!.style.visibility).toBe('')
+      expect(a!.style.visibility).toBe('hidden')
+      // a road that keeps its sections in flow lays nothing out (Brakefield, 2.5)
+      const [a2, b2] = page(true)
+      await new Promise((r) => setTimeout(r, 50))
+      expect(b2!.style.transform).toBe('')
+      expect(a2!.style.visibility).toBe('')
+    } finally {
+      for (const timer of pending) clearTimeout(timer)
+      window.requestAnimationFrame = oldRaf
+    }
   })
 })
 
@@ -465,7 +477,10 @@ describe('space sections in the production website entry points', () => {
         draw,
         frame(scroll) {
           Object.defineProperty(window, 'scrollY', { value: scroll })
-          const step = frames.shift()
+          // The production entry queues its own frame after the import. Discard older
+          // queued callbacks so each assertion drives only the current page.
+          const step = frames.pop()
+          frames.length = 0
           expect(step).toBeTypeOf('function')
           step!(0)
         },
