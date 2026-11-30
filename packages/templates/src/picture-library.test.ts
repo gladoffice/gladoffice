@@ -37,6 +37,7 @@ import {
   isStyleSample,
   pictureTerms,
   type LibraryEntry,
+  type PictureKind,
 } from './picture-search'
 
 const tempDirs: string[] = []
@@ -905,6 +906,34 @@ describe('every picture of the package index', () => {
     const names = new Set(textures.map((hit) => hit.name))
     expect(plain.some((hit) => names.has(hit.name))).toBe(false)
     expect(plain.every((hit) => hit.kind === undefined)).toBe(true)
+  })
+
+  it('a query word that names a kind weighs that kind, also inside a lexicon phrase', async () => {
+    const { matchPicture, pictureTerms } = await import('./picture-search')
+    const entry = (name: string, kind: PictureKind) => ({
+      name,
+      styles: [],
+      aspect: 1,
+      textSide: 'none' as PictureEntry['textSide'],
+      cutout: false,
+      flags: [],
+      thumb: false,
+      kind,
+      keywords: ['paper texture'],
+    })
+    // "paper texture" is one lexicon phrase: its word "texture" still names the kind
+    const phrase = [{ concepts: ['paper texture'] }]
+    const terms = pictureTerms()
+    const texture = entry('a.webp', 'texture')
+    const drawing = entry('b.webp', 'picture')
+    expect(matchPicture(texture, terms(texture), phrase).score).toBeGreaterThan(
+      matchPicture(drawing, terms(drawing), phrase).score,
+    )
+    // the library: a search over every kind lists the paper texture among the first
+    const { pictureLibrary } = await import('./picture-library')
+    const kinds = ['picture', 'texture', 'pattern', 'graphic', 'decoration', 'logo'] as const
+    const any = await pictureLibrary.search!('paper texture', { n: 20, kinds: [...kinds] })
+    expect(any.some((hit) => hit.kind === 'texture')).toBe(true)
   })
 
   it("the picture count is the image library's", async () => {

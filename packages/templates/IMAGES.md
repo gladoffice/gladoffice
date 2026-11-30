@@ -561,7 +561,8 @@ the English concepts it stands for) matches a picture by its subject (the id's w
 subject and group names: 3, a word starting a subject word 2), its keywords (the lexicon
 concepts of its sentence and, for a typical picture, its tags and the tags themselves: 2), a
 word of its subject sentence (1, where the host has the sentences: the agent and the CLI), a
-colour name or its kind (1 each), and a style's id or name (1, only where nothing else
+colour name or its kind (1 each; a kind also where it is one word of a lexicon phrase, so
+"paper texture" weighs textures), and a style's id or name (1, only where nothing else
 matched; a picture that needed a style ranks just below the same score without one); its file
 name alone matches it first. The browser keeps the pictures every position matches; a
 `picture_search` keeps those any position matches, more positions first. The lexicon comes
@@ -574,7 +575,8 @@ interface language and English. Everything loads on first search: `keywords.json
 lexicon shards the query needs, and for `picture_search` the sentence files. Tests: `picture_search finds a
 typical picture by one of its tags`, `picture_search finds pictures for a word in another
 language`, `with a German interface the picture browser finds pictures for a Chinese and a
-Spanish word`.
+Spanish word`, `a query word that names a kind weighs that kind, also inside a lexicon
+phrase`.
 
 Acceptance (`src/picture-library.test.ts`): `palette lists the main colours, most area first`,
 `a calm side is found where the prompt asks for it and where the picture is calm`,

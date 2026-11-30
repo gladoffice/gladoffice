@@ -214,7 +214,8 @@ function termScore(entry: DescribedEntry, find: PictureTerms, raw: string) {
   if (find.sentence.has(term)) score += 1
   if (entry.colours?.includes(term === 'gray' ? 'grey' : (term as ColourName))) score += 1
   const kind = entry.kind && entry.kind !== 'picture' ? entry.kind : undefined
-  if (kind && (kind === term || kind === single(term))) score += 1
+  // a kind named by the term or by one word of a phrase ("paper texture")
+  if (kind && words(term).some((word) => kind === word || kind === single(word))) score += 1
   const style = find.styles.has(term) || (phrase && find.styleText.includes(term))
   return { score: score || (style ? 1 : 0), style }
 }
