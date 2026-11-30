@@ -1383,6 +1383,38 @@ parsing, hashing, zipping or base64 of its own:
     download: 0.2–0.3 s on a quiet machine, 0.7 s at a 4× CPU slowdown). A save that
     renames the file (Save As, a first save) updates it, as before, so a FILENAME field
     shows the new name.
+- **The shell's part of a Save** (apps/web and `@gladoffice/platform`, every editor;
+  2026-11-29, perf/shell-save-offpage, profiled on a built preview with the same 19.8 MB
+  file). Chromium's `crypto.subtle.digest` holds the calling thread for its whole input
+  (about 0.13 s for 20 MB on the shared machine), and every copy of the file's bytes costs
+  about half that, so:
+  - a file's SHA-256 (`contentDigest`, `@gladoffice/platform/content-digest`: a version's
+    digest, the opened file's, a Docs save's capture, Sheets' workbook identity) of 1 MiB or
+    more is taken in a worker. The page copies the bytes there in 1 MiB slices, moved, not
+    cloned, and yields once 8 ms have passed, so no copy is one long task. A smaller input, a
+    page with no Worker, and a call made inside a worker (Sheets' engine) hash on their own
+    thread; the digest is the same. The shell loads it on first use (the image editor's
+    first open had no room for it), and it is a small chunk of its own in Docs' and Sheets'
+    first opens; its worker part loads on use, with the timed worker;
+  - byte compares (`sameBytes`, `@gladoffice/platform/same-bytes`: a recovery copy against
+    the saved file and the tab's own copy, Docs' clean-file check, PDF's save receipt) answer
+    at once for the same array or a different length and otherwise compare four bytes a
+    step, with the same answer as a byte loop. A recovery copy is still compared by its
+    content inside the transaction that removes it (Recovery copies);
+  - the `saved` message after a Save does not send the bytes back to the editor that captured
+    them: it names the capture (`capture`, the `serialize` request id), and the editor's host
+    (the island runtime, or the shell page for an editor mounted there) gives the editor the
+    saved file with its own captured array. The editor gets the same file as before. A file
+    the editor did not capture (an outside AI tool's save, a linked tab's) still carries its
+    bytes. The message no longer carries the platform's save result, which no editor read
+    (it held a second copy of the bytes);
+  - Docs keeps a capture's digest with its bytes, so the saved file it gets back, the same
+    array, is not hashed again; the platform's save returns its own snapshot instead of one
+    more copy.
+
+  The parsed document still goes to the Docs save worker as a structured clone: the page
+  keeps using it (its original bytes too), so a move would need a copy of its own first,
+  which costs what the clone costs.
 
 The work is the same code the page ran: the same bytes, the same document, the same
 errors. A worker's error comes back with its name and message, so the user sees the same
@@ -1427,6 +1459,16 @@ back between blocks` (`packages/docs-core/tests/save-plan-steps.test.ts`).
   (`packages/docs-core/tests/chart-part-patches.test.ts`).
 - `a save that keeps the file's name leaves the document state as it is`, `a save that
 renames the file updates the document state` (`apps/docs/tests/document-runtime.test.ts`).
+- `contentDigest gives the SHA-256 of the bytes, on the page and in a worker`,
+  `contentDigest moves a large file to the worker in slices`
+  (`packages/platform/tests/content-digest.test.ts`).
+- `sameBytes gives a byte loop's answer` (`packages/platform/tests/same-bytes.test.ts`).
+- `a Save's saved message names the capture instead of sending its bytes`, `an editor in the
+shell page gets its own captured bytes with the saved file`, `an outside tool's save still
+sends its bytes` (`apps/web/tests/workspace-saving.test.ts`).
+- `the island gives the editor its own captured bytes with the saved file`, `a saved message
+for a capture the island no longer keeps reaches no editor`
+  (`apps/web/tests/editor-runtime-saved.test.ts`).
 
 ## Web platform
 

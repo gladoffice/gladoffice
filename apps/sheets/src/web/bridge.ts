@@ -10,7 +10,7 @@ import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { loadValueFonts } from './lazy-fonts'
 import { createBrowserServices } from './browser-services'
 import { browserEntrySource } from './archive-source'
-import { sha256Hex } from './sha256'
+import { contentDigest } from '@gladoffice/platform/content-digest'
 import type { TextOpened, TextOpenOptions } from './engine-tasks'
 import { selectWorkbookSnapshot } from './snapshot-bytes'
 import { captureDisplayFrame } from './screen-capture'
@@ -177,7 +177,7 @@ export async function workbookMetadata(
     ...raw,
     name: file.name,
     path: file.id,
-    sha256: sha256 ?? (await sha256Hex(file.bytes)),
+    sha256: sha256 ?? (await contentDigest(file.bytes)),
     fileBytes: file.bytes.byteLength,
     readOnly: false,
     unsavedNew: isNew,

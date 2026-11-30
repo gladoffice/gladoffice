@@ -103,7 +103,9 @@ Acceptance criteria:
   `MessageChannel`, using `initialize`, `serialize`, `saved`, `theme`, `lang`, `ai`,
   `focus`, `exported` and `dispose` (and from the island `new-document`, `export` and
   `import-report`). The island runtime turns these into the `EditorHandle` calls
-  above. This is how their global CSS and `window.*` desktop bridges are kept away from
+  above. A Save's `saved` names the capture it wrote instead of sending the bytes back:
+  the host keeps its last Save capture's bytes and hands the editor its own array
+  (quality.md, Saves and opens off the page). This is how their global CSS and `window.*` desktop bridges are kept away from
   the shell.
 - A Slides tab mounts Slides (the design island on a deck) in its frame. A `.pptx`
   reports `import-report` with what it could not show as it is.

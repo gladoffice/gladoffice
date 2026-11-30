@@ -8,6 +8,7 @@ import { showToast } from '@gladoffice/ui/toast-bus';
 import { mount, unmount } from 'svelte';
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform';
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface';
+import { sameBytes } from '@gladoffice/platform/same-bytes';
 import { htmlDir, htmlLang, isLang, type Lang } from '@gladoffice/i18n';
 import pdfiumWasmUrl from '@embedpdf/pdfium/pdfium.wasm?url';
 import App from '@/app/App.svelte';
@@ -184,8 +185,6 @@ export async function mountEditor(
         generation: number;
       }
     | undefined;
-  const sameBytes = (a: Uint8Array, b: Uint8Array) =>
-    a.length === b.length && a.every((byte, index) => byte === b[index]);
   const onSaveComplete = (event: Event) => {
     const detail = (event as CustomEvent<{ file?: OfficeFile; clean?: boolean }>).detail;
     const file = detail?.file;

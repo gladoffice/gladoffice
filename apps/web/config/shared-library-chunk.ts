@@ -36,7 +36,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   )
     return 'svelte'
   // what Docs and Code & Text load for work off the main thread: the Markdown converters
-  // they and the e-book viewer load on use share the diagram languages with it
+  // they and the e-book viewer load on use share the diagram languages with it; a large
+  // file's SHA-256 in a worker (`content-digest-off-page` and its job), on use, rides along
   if (offThread.test(path)) return 'off-thread'
   // React's core, which only the editors written in React load: on its own, it stays out
   // of the shared chunks Docs opens with (quality.md, Budgets)
@@ -95,7 +96,7 @@ const reactCore =
   /\/node_modules\/react\/(?:index|jsx-runtime|cjs\/react(?:-jsx-runtime)?\.production)\.js/
 const shellLanguage = /\/packages\/i18n\/src\/(?:index|key-names)\.ts$/
 const offThread =
-  /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/timed-worker\.ts$|\/node_modules\/w3c-keyname\//
+  /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/(?:timed-worker|content-digest-off-page|content-digest-job)\.ts$|\/node_modules\/w3c-keyname\//
 const exportFonts = /\/packages\/artboard\/src\/(?:fonts\/embed|text\/list)\.ts$/
 const fileMenuParts =
   /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|command-search\/button\.ts|svelte\/(?:Icon|MenuBar|LibraryButton|ShortcutsButton)\.svelte|strings-file-menu\.ts|file-menu\.css|menu-bar-styles\.ts|menu-bar\.css\?inline)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/

@@ -14,7 +14,7 @@ import {
 } from '@gladoffice/platform'
 import { messageForError } from './file-kind'
 import { shouldDeferBackgroundCapture } from './capture-state'
-import { captureEditor } from './capture-editor'
+import { captureEditor, createCaptureKeeper } from './capture-editor'
 import { focusClickedEditable } from './editable-focus'
 import { installFocusGuard } from './focus-guard'
 import { isLang, type Lang } from '@gladoffice/i18n'
@@ -95,6 +95,7 @@ let handle: EditorHandle | undefined
 let files: ReturnType<typeof createEditorFileBridge> | undefined
 let port: MessagePort | undefined
 let disposed = false
+const captures = createCaptureKeeper()
 /** the shell asked for the focus before the editor was mounted (see 'focus') */
 let focusAsked = false
 let disposedHandle: EditorHandle | undefined
@@ -246,13 +247,11 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         return
       }
       try {
-        send({
-          type: 'serialized',
-          requestId: data.requestId,
-          file: await captureEditor(handle, data, () =>
-            send({ type: 'capture-progress', requestId: data.requestId }),
-          ),
-        })
+        const file = await captureEditor(handle, data, () =>
+          send({ type: 'capture-progress', requestId: data.requestId }),
+        )
+        captures.keep(data.requestId, data.background, file)
+        send({ type: 'serialized', requestId: data.requestId, file })
       } catch (error) {
         send(captureFailure(error, data.requestId, messageForError(error)))
       }
@@ -266,14 +265,14 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       }
       send({ type: 'font-embedding', requestId: data.requestId, ...(state ? { state } : {}) })
     } else if (data.type === 'saved') {
+      const file = captures.savedFile(data)
+      if (!file) return
       // The event first: Docs listens for it with `clean`, and its handle call that
       // follows finds the save already adopted.
       window.dispatchEvent(
-        new CustomEvent('gladoffice-save-complete', {
-          detail: { file: data.file, result: data.result, clean: data.clean },
-        }),
+        new CustomEvent('gladoffice-save-complete', { detail: { file, clean: data.clean } }),
       )
-      handle?.saved?.(data.file)
+      handle?.saved?.(file)
     } else if (data.type === 'saving') {
       // a long save: editors with a status line show it (docs/spec/shell.md, Saving shows
       // on the tab)

@@ -44,6 +44,13 @@ export function armCaptureTimeout(requestId: string): void {
   }, 120_000)
 }
 
+/**
+ * The request a Save's capture answered, by its bytes: the editor's host keeps those bytes,
+ * so `saved` names the capture instead of sending them back (docs/spec/quality.md, Saves and
+ * opens off the page).
+ */
+const captureIds = new WeakMap<Uint8Array, string>()
+
 /** One capture at a time per tab: recovery copies queue, and a save pauses that queue. */
 export function serialize(
   tab: Tab,
@@ -57,7 +64,11 @@ export function serialize(
     return Promise.reject(new Error(t('editorNotReady')))
   const requestId = crypto.randomUUID()
   return new Promise<OfficeFile>((resolve, reject) => {
-    requests.set(requestId, { tabId: tab.id, resolve, reject, timer: 0, background })
+    const resolved = (file: OfficeFile) => {
+      if (!background && ArrayBuffer.isView(file?.bytes)) captureIds.set(file.bytes, requestId)
+      resolve(file)
+    }
+    requests.set(requestId, { tabId: tab.id, resolve: resolved, reject, timer: 0, background })
     armCaptureTimeout(requestId)
     tab.send({
       type: 'serialize',
@@ -417,7 +428,14 @@ export async function saveTab(
     if (tab.generation === generation) tab.dirty = false
     const result = platform.files.lastSaveResult(saved.id)
     tab.saveMethod = result?.method
-    tab.send({ type: 'saved', file: saved, result, clean: !tab.dirty })
+    // the saved file holds the capture's bytes, which its editor still has
+    const capture = captureIds.get(file.bytes)
+    const { bytes: _bytes, ...meta } = saved
+    tab.send(
+      capture
+        ? { type: 'saved', file: meta, capture, clean: !tab.dirty }
+        : { type: 'saved', file: saved, clean: !tab.dirty },
+    )
     notify(savedNotice(result, saved.name))
     for (const notice of notices) notify(notice)
     keepVersion(tab, saved, replaced)

@@ -6,7 +6,7 @@ import {
   type StorageMutation,
   type TransactionalStorage,
 } from '@gladoffice/platform'
-import { contentDigest } from '../content-digest'
+import { contentDigest } from '@gladoffice/platform/content-digest'
 
 /** Retention (docs/spec/version-history.md, Storage and retention). */
 export const MAX_VERSIONS_PER_FILE = 20

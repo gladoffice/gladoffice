@@ -8,7 +8,13 @@
  * every right-click menu uses (about 3 KB, the shell's tab menu included), and the stored
  * preferences' reads and writes that blocked storage cannot break (`local-pref`, the shell's
  * Home choices and Settings, Docs, the author name, the middle-click rule). Each has no
- * imports, so it takes nothing else into that chunk. No editor code, and nothing the shell
+ * imports, so it takes nothing else into that chunk. A file's SHA-256
+ * (`@gladoffice/platform/content-digest` with its job, about 0.4 KB) is not one of them: in
+ * this chunk it put the image editor's first open over its budget (861 ms of 860). The
+ * shell loads it on use, and it is a small chunk of its own that Docs' and Sheets' first
+ * opens load: an exception to "a new lazy module joins an existing chunk" (AGENTS.md,
+ * pitfall 9), as no existing chunk is shared by Docs and Sheets at first open without also
+ * being in the image editor's (coordinator, 2026-11-30). No editor code, and nothing the shell
  * does not need at once: that chunk is in the shell's initial JavaScript.
  */
 export const sharedHelpers =

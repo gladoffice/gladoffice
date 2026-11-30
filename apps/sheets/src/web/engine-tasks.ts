@@ -6,7 +6,7 @@
 import type { EngineTaskContext } from '@gladoffice/xlsx-wasm'
 import type { ArchiveEntry, BytesEntry, CsvOpenResult, SheetRows } from '@gladoffice/xlsx-wasm'
 import type { WorkbookSaveRequest } from '../shared/desktop-api'
-import { sha256Hex } from './sha256'
+import { contentDigest } from '@gladoffice/platform/content-digest'
 
 /** How a text file opens: its kind, its sheet's name and the UI language's legacy charset. */
 export interface TextOpenOptions {
@@ -60,9 +60,9 @@ export const sheetsTasks = {
       options.kind === 'tsv' ? '\t' : options.kind === 'json' ? ',' : undefined,
       undefined,
     )
-    return { ...opened, sha256: await sha256Hex(opened.bytes) }
+    return { ...opened, sha256: await contentDigest(opened.bytes) }
   },
-  digest: (_context: EngineTaskContext, bytes: Uint8Array) => sha256Hex(bytes),
+  digest: (_context: EngineTaskContext, bytes: Uint8Array) => contentDigest(bytes),
   /** A save request planned and written against the session's archive. */
   async planSave(
     context: EngineTaskContext,

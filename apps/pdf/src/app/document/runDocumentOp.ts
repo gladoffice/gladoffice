@@ -5,6 +5,7 @@
  * Works whether or not the editor is attached (its edits are flushed first).
  */
 import { nextPaint } from '@gladoffice/platform/yield-to-main';
+import { sameBytes } from '@gladoffice/platform/same-bytes';
 import { t } from '@/app/i18n.svelte';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { documentStore } from '@/app/stores/documentStore';
@@ -108,14 +109,6 @@ async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T> {
   } finally {
     uiStore.getState().setBusy(null);
   }
-}
-
-/** Equal bytes: a history step between them would change nothing. */
-function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
-  if (a === b) return true;
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
-  return true;
 }
 
 function acknowledgeCommit(

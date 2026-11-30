@@ -6,6 +6,8 @@ type BrowserTheme = 'light' | 'dark' | 'system'
 import { DEFAULT_AI_PANEL_PREFS } from '@gladoffice/ui/ai-panel-prefs'
 import { onShellLanguageChanged } from '@gladoffice/ui/shell-language'
 import { toBase64 } from '@gladoffice/platform/base64'
+import { sameBytes } from '@gladoffice/platform/same-bytes'
+import { contentDigest } from '@gladoffice/platform/content-digest'
 
 export function signal<T extends unknown[] = []>() {
   const listeners = new Set<(...args: T) => void>()
@@ -33,6 +35,24 @@ export function isByteBuffer(value: unknown): value is Uint8Array {
   )
 }
 
+/**
+ * A byte array's SHA-256, taken once (off the page for a large file): a capture's digest stays
+ * with its bytes, which the shell's `saved` hands back as the same array (quality.md, Saves and
+ * opens off the page). A failed digest is not kept.
+ */
+export function digestOnce() {
+  const digests = new WeakMap<Uint8Array, Promise<string>>()
+  return (bytes: Uint8Array): Promise<string> => {
+    let hash = digests.get(bytes)
+    if (!hash) {
+      hash = contentDigest(bytes)
+      digests.set(bytes, hash)
+      hash.catch(() => digests.delete(bytes))
+    }
+    return hash
+  }
+}
+
 export function createSession(context: EditorContext, extension: string, mimeType: string) {
   const initialId = context.file?.id ?? crypto.randomUUID()
   const contentType = context.file?.mimeType || mimeType
@@ -48,12 +68,7 @@ export function createSession(context: EditorContext, extension: string, mimeTyp
   const makeFile = (bytes: Uint8Array, nextName = name): OfficeFile => {
     name = nextName
     // Keep metadata and the original exact bytes when serializing a clean input.
-    if (
-      current &&
-      nextName === current.name &&
-      bytes.length === current.bytes.length &&
-      bytes.every((v, i) => v === current!.bytes[i])
-    ) {
+    if (current && nextName === current.name && sameBytes(bytes, current.bytes)) {
       return { ...current, bytes: current.bytes.slice() }
     }
     return {

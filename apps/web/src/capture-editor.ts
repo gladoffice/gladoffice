@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { EditorHandle } from '@gladoffice/platform'
+import type { EditorHandle, OfficeFile } from '@gladoffice/platform'
 import type { ShellToEditor } from './protocol'
 
 /**
@@ -22,4 +22,26 @@ export function captureEditor(
     ...(request.fonts ? { fonts: request.fonts } : {}),
     ...(onProgress ? { onProgress } : {}),
   })
+}
+
+/**
+ * A host's last capture for a Save (not a recovery copy's): its bytes stay here, so the
+ * shell's `saved` for it names the capture instead of sending the bytes back, and the editor
+ * gets its own array again (docs/spec/quality.md, Saves and opens off the page).
+ */
+export function createCaptureKeeper() {
+  let kept: { requestId: string; bytes: Uint8Array } | undefined
+  return {
+    keep(requestId: string, background: boolean | undefined, file: OfficeFile): void {
+      if (!background) kept = { requestId, bytes: file.bytes }
+    },
+    /** the saved file with its bytes; undefined for a capture this host no longer keeps */
+    savedFile(message: Extract<ShellToEditor, { type: 'saved' }>): OfficeFile | undefined {
+      if (!('capture' in message)) return message.file
+      if (kept?.requestId !== message.capture) return undefined
+      const { bytes } = kept
+      kept = undefined
+      return { ...message.file, bytes }
+    },
+  }
 }
