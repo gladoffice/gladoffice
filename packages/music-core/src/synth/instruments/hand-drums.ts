@@ -296,7 +296,7 @@ export const HAND_DRUMS = {
   /** Bongos: MIDI % 12 = 0–5 hembra (low), 6–11 macho (high). */
   bongos: {
     group: 'percussion',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source: 'Wikimedia Commons CC0 recording: "Bongo sound" by MarleneAyni',
     range: [0, 127],
     drum: true,
@@ -334,7 +334,7 @@ export const HAND_DRUMS = {
   /** Djembe: MIDI % 12 = 0–3 bass, 4–7 tone, 8–11 slap. */
   djembe: {
     group: 'percussion',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source:
       'Wikimedia Commons recordings: "Djembe accompaniment" by Michi Henning (CC0), "Djembe" by Freddythehat (public domain)',
     range: [0, 127],
@@ -375,7 +375,7 @@ export const HAND_DRUMS = {
   /** Cajon: MIDI % 12 = 0–5 bass, 6–11 slap with snare wires. */
   cajon: {
     group: 'percussion',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source:
       'Wikimedia Commons CC0 recording: bulerías with palmas and cajón by Santiago Sánchez Cifuentes (bass stroke only)',
     range: [0, 127],
@@ -426,7 +426,7 @@ export const HAND_DRUMS = {
   /** Tabla: MIDI % 12 = 0–1 na, 2–3 tin, 4 ge, 5 ke (dry), 6–11 dha (both). */
   tabla: {
     group: 'percussion',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source:
       'Freesound CC0 recordings: tabla bols by mmiron (pack 8162), dha strokes by subodh3012, na by Ninad_P',
     range: [0, 127],

@@ -766,7 +766,7 @@ export const presetGroup = (preset: InstrumentPreset): PresetGroup =>
     ? CORE_GROUPS[preset as keyof typeof CORE_PRESETS]
     : familyVoice(preset)!.group
 /** The music editor's agent wrote the original presets. */
-const CORE_AUTHOR = 'Claude Opus 5.5'
+const CORE_AUTHOR = 'Claude Opus 5.5 medium'
 /** Who wrote the preset: a person, or the model and effort that did. */
 export const presetAuthor = (preset: InstrumentPreset): string =>
   familyVoice(preset)?.author ?? CORE_AUTHOR

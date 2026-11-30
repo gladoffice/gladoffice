@@ -18,7 +18,7 @@ import { svf } from '../src/sfx/dsp'
 import { encodeWav } from '../src/wav'
 import { onsetsPerSecond } from '../scripts/sfx-models/score'
 import { PRESET_NAMES, presetAuthor } from '../src/model'
-import { authorNameProblem } from '../../../tools/author-names.mjs'
+import { claudeNameProblem } from '../../../tools/author-names.mjs'
 
 const RATE = 44_100
 /** level, DC and fades, the same rules for every sound */
@@ -99,11 +99,11 @@ describe('sfx', { timeout: 300_000 }, () => {
     }
   })
 
-  it('every Claude author of a sound or an instrument is in full or on the allow-list', () => {
-    // docs/spec/author-names.md: tools/author-effort-unknown.json names the ones not known yet
+  it('every Claude author of a sound or an instrument is in full', () => {
+    // docs/spec/author-names.md
     const problems = [
-      ...SFX.map((s) => authorNameProblem('sound-effects', s.id, s.author) && s.id),
-      ...PRESET_NAMES.map((p) => authorNameProblem('instruments', p, presetAuthor(p)) && p),
+      ...SFX.map((s) => claudeNameProblem(s.author) && s.id),
+      ...PRESET_NAMES.map((p) => claudeNameProblem(presetAuthor(p)) && p),
     ].filter(Boolean)
     expect(problems).toEqual([])
   })
@@ -114,7 +114,7 @@ describe('sfx', { timeout: 300_000 }, () => {
         s.id === 'applause'
           ? 'GPT 6.1 Sol xhigh'
           : FIRST.includes(s)
-            ? 'Claude Opus 5.5'
+            ? 'Claude Opus 5.5 medium'
             : 'GPT 6.2 Astra xhigh',
       )
   })

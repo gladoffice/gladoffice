@@ -94,7 +94,7 @@ export const PERCUSSION = {
   },
   gong: {
     group: 'percussion',
-    author: 'Claude Opus 5.5',
+    author: 'Claude Opus 5.5 medium',
     source: 'University of Iowa MIS, Gongs/Tamtams: 20" wind gong, 22", 28" and 40" tam-tams',
     data: [GONG],
     range: [0, 127],
