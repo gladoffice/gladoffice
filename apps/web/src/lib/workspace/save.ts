@@ -124,6 +124,9 @@ export function autosave(tab: Tab): Promise<void> {
   // a viewer never edits its file: nothing to recover (docs/spec/viewers.md)
   if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning || isViewer(tab.kind))
     return Promise.resolve()
+  // a read-only tab never replaces the editing window's newer copy with its own older one
+  // (docs/spec/shell.md, Same file in several windows)
+  if (tab.openElsewhere && !unsavedEdit(tab)) return Promise.resolve()
   return tab.recovery.run(() => persistRecovery(tab))
 }
 
@@ -318,6 +321,11 @@ export async function saveTab(
   options: { format?: string; preselect?: string; signal?: AbortSignal; agent?: boolean } = {},
 ): Promise<boolean> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning) return false
+  // the file is edited in another window: Edit here first (shell.md, Same file in several windows)
+  if (tab.openElsewhere) {
+    notify(() => t('openElsewhereSaveBlocked', { name: tab.title }), true)
+    return false
+  }
   // a linked tab's Save writes back into its host (docs/spec/shell.md, Linked tabs)
   if (tab.link && !saveAs) return (await linkedTabs()).saveLinked(tab)
   // a viewer's Save is Save As: it only converts (docs/spec/viewers.md, The viewer frame)

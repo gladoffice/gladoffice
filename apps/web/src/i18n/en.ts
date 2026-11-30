@@ -763,6 +763,12 @@ export const en = {
   hiddenDataExternalLinks: 'Links to other files',
   hiddenDataMacros: 'Macros',
   hiddenDataEditProperties: 'Edit…',
+  // Same file in several windows (docs/spec/shell.md)
+  openElsewhereLabel: 'Open in another window',
+  openElsewhereText: 'This file is open in another window. It is read-only here.',
+  openElsewhereEditHere: 'Edit here',
+  openElsewhereSaveBlocked:
+    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
 }
 
 export type ShellKey = keyof typeof en

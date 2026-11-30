@@ -436,6 +436,19 @@ export function versionHistoryErrors(report, preload = {}) {
   return onUseErrors(report, preload, versionHistoryModules)
 }
 
+/** The same-file lock and its strip (docs/spec/shell.md, Same file in several windows) */
+const fileLockModules = [
+  {
+    name: 'The same-file lock',
+    pattern: /apps\/web\/src\/(?:lib\/workspace\/file-lock|components\/OpenElsewhereStrip\.svelte)/,
+  },
+]
+
+/** The same-file lock loads after a file opens: none of it is in the initial shell or a first open. */
+export function fileLockErrors(report, preload = {}) {
+  return onUseErrors(report, preload, fileLockModules)
+}
+
 /**
  * Modules that load on use: in neither the initial shell nor any first open (the build's
  * first-open lists and the preload's opening lists); `initialOnly` ones only out of the shell.

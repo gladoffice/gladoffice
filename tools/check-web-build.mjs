@@ -68,6 +68,7 @@ import {
   svgArtworkErrors,
   unknownFileErrors,
   versionHistoryErrors,
+  fileLockErrors,
   videoFirstOpenErrors,
   viewerChecks,
 } from './check-web-build/viewers.mjs'
@@ -161,6 +162,7 @@ export {
   pictureBatchErrors,
   convertErrors,
   versionHistoryErrors,
+  fileLockErrors,
 } from './check-web-build/viewers.mjs'
 export {
   hostLimitErrors,
@@ -213,6 +215,7 @@ async function main() {
   errors.push(...pictureBatchErrors(report, previewPreload))
   errors.push(...convertErrors(report, previewPreload))
   errors.push(...versionHistoryErrors(report, previewPreload))
+  errors.push(...fileLockErrors(report, previewPreload))
   errors.push(...pdfPictureDecoderErrors(report))
   console.log(
     `Picture formats (loaded on use): ${Object.entries(formats.sizes)

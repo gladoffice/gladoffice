@@ -87,6 +87,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     void prefetchEditor(tab.kind)
     if (tab.renamed) tab.send({ type: 'rename', name: stemOf(tab.title, tab.named) })
     tab.send({ type: 'file-menu', ...fileMenuState(tab) })
+    // the file is edited in another window (shell.md, Same file in several windows)
+    if (tab.openElsewhere) tab.send({ type: 'read-only', readOnly: true })
     if (workspace.active === tab.id) tab.send({ type: 'focus' })
   } else if (data.type === 'capture-progress') {
     if (requests.get(data.requestId)?.tabId === tab.id) armCaptureTimeout(data.requestId)
@@ -423,6 +425,7 @@ export async function mountInPage(
       else if (message.type === 'ai') endpoint.setAi(message.available, message.pictures)
       else if (message.type === 'outside-ai') handle?.setOutsideAi?.(message.names)
       else if (message.type === 'theme') handle?.setTheme?.(theme.effective)
+      else if (message.type === 'read-only') handle?.setReadOnly?.(message.readOnly)
       // the shell's hand-over shows no focus ring (shell.md, Focus), as in an island's frame
       else if (message.type === 'focus') focusWithoutRing(window, () => handle?.focus?.())
       // the editor prints itself; printing this page would print the shell

@@ -5,6 +5,7 @@ import {
   dialogShared,
   editorHelpers,
   docsPrintParts,
+  fileLock,
   docsTextParts,
   hiddenData,
   latexParser,
@@ -52,6 +53,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (commandSearch.test(path)) return 'command-search'
   // version history, one chunk on first save or first open (config/shared-helpers.ts)
   if (versionHistory.test(path)) return 'version-history'
+  // the same-file lock with its strip, one chunk after a file opens (config/shared-helpers.ts)
+  if (fileLock.test(path)) return 'file-lock'
   // the light field's popover, presets and insert: one chunk on first use (config/shared-helpers.ts)
   if (lightfieldEdit.test(path)) return 'lightfield-edit'
   // PDF's idle part: the font subsetter with the PDFium worker's client (config/shared-helpers.ts)

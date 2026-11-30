@@ -1884,6 +1884,11 @@ drafts of its own.
   first reports the document clean (the copy stays byte for byte what was stored; acceptance:
   `a tab restored from its copy is not captured again until an edit`). A hidden page still
   captures every unsaved tab at once.
+- **One file in two windows.** One recovery copy per file, whichever window wrote it last.
+  Only one window edits a file at a time (shell.md, Same file in several windows): a window
+  that loses editing to Edit here writes its unsaved edit to the copy at once, and a read-only
+  window writes no copy without an edit of its own, so it never replaces the editing window's
+  newer one.
 - **Crash or kill.** No `beforeunload` work is needed: the tab list (`shell.session`)
   and the copies are already stored. On the next start each tab comes back, unsaved
   when its copy differs from its saved file; copies no tab claims are offered in one

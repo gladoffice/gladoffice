@@ -723,4 +723,9 @@ export default {
   hiddenDataExternalLinks: '指向其他文件的链接',
   hiddenDataMacros: '宏',
   hiddenDataEditProperties: '编辑…',
+  openElsewhereLabel: 'Open in another window',
+  openElsewhereText: 'This file is open in another window. It is read-only here.',
+  openElsewhereEditHere: 'Edit here',
+  openElsewhereSaveBlocked:
+    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
 } satisfies ShellStrings

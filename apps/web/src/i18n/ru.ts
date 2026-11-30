@@ -776,4 +776,9 @@ export default {
   hiddenDataExternalLinks: 'Ссылки на другие файлы',
   hiddenDataMacros: 'Макросы',
   hiddenDataEditProperties: 'Изменить…',
+  openElsewhereLabel: 'Open in another window',
+  openElsewhereText: 'This file is open in another window. It is read-only here.',
+  openElsewhereEditHere: 'Edit here',
+  openElsewhereSaveBlocked:
+    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
 } satisfies ShellStrings

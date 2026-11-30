@@ -106,6 +106,8 @@ export type ShellToEditor =
   /** open File › Document properties (Inspect document's Edit…; docs/spec/document-info.md) */
   | { type: 'document-properties' }
   | { type: 'theme'; theme: 'light' | 'dark' }
+  /** the file is edited in another window, or no longer (shell.md, Same file in several windows) */
+  | { type: 'read-only'; readOnly: boolean }
   | { type: 'lang'; lang: Lang }
   | { type: 'ai'; available: boolean; pictures?: boolean; direct?: boolean; prompt?: boolean }
   | { type: 'outside-ai'; names: string[] }

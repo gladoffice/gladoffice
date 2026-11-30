@@ -764,7 +764,7 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
      file then waited for. `node tools/check-web-build.mjs` prints the cold cost of the common
      actions (quality.md, Budgets, Common actions).
   4. Parts that always load together share one chunk (`docs-text`, `command-search`,
-     `version-history`, `hidden-data`); parts of one kind stay in that kind's chunk. Docs'
+     `version-history`, `hidden-data`, `file-lock`); parts of one kind stay in that kind's chunk. Docs'
      PDF export with pdf-lib is `docs-print`; the chart drawing, the Markdown, text and HTML
      sessions, readers and writers and the HTML export are `docs-text`, which imports no
      pdf-lib (`docsTextErrors` in `tools/check-web-build/graph.mjs`).

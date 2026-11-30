@@ -755,4 +755,9 @@ export default {
   hiddenDataExternalLinks: '다른 파일에 대한 링크',
   hiddenDataMacros: '매크로',
   hiddenDataEditProperties: '편집…',
+  openElsewhereLabel: 'Open in another window',
+  openElsewhereText: 'This file is open in another window. It is read-only here.',
+  openElsewhereEditHere: 'Edit here',
+  openElsewhereSaveBlocked:
+    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
 } satisfies ShellStrings

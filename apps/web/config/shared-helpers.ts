@@ -144,6 +144,16 @@ export const versionHistory =
   /\/apps\/web\/src\/(?:versions\/(?:store|actions)\.ts|components\/VersionHistoryDialog\.svelte)(?:\?|$)/
 
 /**
+ * Same file in several windows (docs/spec/shell.md): the lock code and its read-only strip as
+ * ONE lazy chunk, `file-lock`, loaded with the session's first file once the tab has opened;
+ * in no first open and not in the shell's initial JavaScript (`fileLockErrors` in
+ * tools/check-web-build). Without this the strip, which imports the lock code, and the lock
+ * code would be two chunks.
+ */
+export const fileLock =
+  /\/apps\/web\/src\/(?:lib\/workspace\/file-lock\.ts|components\/OpenElsewhereStrip\.svelte)(?:\?|$)/
+
+/**
  * The light field's editing parts (docs/spec/editors/design-objects.md, Light fields): the
  * toolbar's popover, its presets and the page-sized field the Elements panel inserts, as ONE
  * lazy chunk, `lightfield-edit`, loaded when a light field is selected or inserted; in no

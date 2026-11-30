@@ -51,6 +51,8 @@ export const sameAddress = (a: Address, b: Address) =>
 /** The refusal of an edit to a file of a newer minor version, until Save As. */
 export const READ_ONLY =
   'read-only: the file was made by a newer GladOffice; save a copy with Save As to edit it'
+/** The refusal of an edit while the file is edited in another window (shell.md). */
+const LOCKED_ELSEWHERE = 'read-only: the file is open in another window'
 
 export class MusicController {
   doc = $state.raw<MusicDoc>(undefined as unknown as MusicDoc)
@@ -71,6 +73,11 @@ export class MusicController {
    * Files of a newer version): every edit is refused, the AI's included.
    */
   readOnly = $state(false)
+  /**
+   * The file is edited in another window (docs/spec/shell.md, Same file in several windows):
+   * every edit is refused, Undo and Redo included, until Edit here.
+   */
+  lockedElsewhere = $state(false)
 
   constructor(doc: MusicDoc) {
     this.doc = doc
@@ -90,12 +97,12 @@ export class MusicController {
     ops: unknown[],
     accept?: (before: MusicDoc, after: MusicDoc) => boolean,
   ): Applied | { failure: OpFailure } | { refused: true } {
-    if (this.readOnly)
+    if (this.readOnly || this.lockedElsewhere)
       return {
         failure: {
           index: 0,
           op: String((ops[0] as { op?: unknown } | undefined)?.op ?? ''),
-          error: READ_ONLY,
+          error: this.readOnly ? READ_ONLY : LOCKED_ELSEWHERE,
           reason: 'op_rejected',
         },
       }
@@ -116,6 +123,7 @@ export class MusicController {
   }
 
   undo(): boolean {
+    if (this.lockedElsewhere) return false
     const step = this.undoStack.pop()
     if (!step) return false
     this.redoStack.push(step)
@@ -124,6 +132,7 @@ export class MusicController {
   }
 
   redo(): boolean {
+    if (this.lockedElsewhere) return false
     const step = this.redoStack.pop()
     if (!step) return false
     this.undoStack.push(step)

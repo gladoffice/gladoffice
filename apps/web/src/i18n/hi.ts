@@ -761,4 +761,9 @@ export default {
   hiddenDataExternalLinks: 'अन्य फ़ाइलों के लिंक',
   hiddenDataMacros: 'मैक्रो',
   hiddenDataEditProperties: 'संपादित करें…',
+  openElsewhereLabel: 'Open in another window',
+  openElsewhereText: 'This file is open in another window. It is read-only here.',
+  openElsewhereEditHere: 'Edit here',
+  openElsewhereSaveBlocked:
+    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
 } satisfies ShellStrings

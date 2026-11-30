@@ -381,6 +381,12 @@ export interface EditorHandle {
    * (docs/spec/shell.md, Header › Tabs › Names). Not an edit: no undo step, not unsaved.
    */
   rename?(name: string): void
+  /**
+   * The file is edited in another window, or no longer (docs/spec/shell.md, Same file in
+   * several windows): block edits with the editor's own read-only mode. Viewing, scrolling
+   * and copying stay; the shell refuses saves itself.
+   */
+  setReadOnly?(readOnly: boolean): void
   dispose(): void
   focus?(): void
   /** Insert an item a library opened in insert mode chose, as one undoable step (libraries.md, 5). */
