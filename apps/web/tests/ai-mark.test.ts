@@ -30,8 +30,6 @@ const AI_CONTROLS: readonly (readonly [string, number])[] = [
   ['packages/artboard/src/components/toolbar/TopBar.svelte', 1],
   // Generate semantic code
   ['packages/artboard/src/components/dialogs/ExportHtmlOptions.svelte', 1],
-  // Music's AI button, which carries the selected notes into the composer
-  ['apps/music/src/MusicToolbar.svelte', 1],
 ]
 /** on-device features: background removal, select subject, OCR, trace, local speech, Smart fill */
 const LOCAL: readonly string[] = [
@@ -50,6 +48,11 @@ it('every control that sends content to the AI provider shows the one AI mark', 
     expect(source, file).toContain("import AiMark from '@gladoffice/ui/svelte/AiMark.svelte'")
     expect(source.match(/<AiMark\b/g)?.length ?? 0, file).toBe(count)
   }
+  // Music's AI button, which carries the selected notes into the composer: the same component,
+  // loaded with the button (shown only with a provider), so not in Music's first open
+  const music = src('apps/music/src/MusicToolbar.svelte')
+  expect(music).toContain("lazyPart(() => import('@gladoffice/ui/svelte/AiMark.svelte'))")
+  expect(music.match(/<aiMark\.component\b/g)).toHaveLength(1)
   // Sheets' Ask AI on a selection is React: the same span, path and tooltip
   const ask = src('apps/sheets/src/renderer/ai/AiSelectionAsk.tsx')
   expect(ask).toContain("from '@gladoffice/ui/ai-mark'")

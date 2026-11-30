@@ -40,12 +40,13 @@ export const sharedHelpers =
  * the shell's Settings and the editors' late strings and shortcut lists share. The long press
  * that opens a button's menu (`@gladoffice/ui/press-menu`) is not one of them: only the image
  * editor's rail and the view tools use it, so the other editors' first opens do not carry it.
- * The one AI mark (`@gladoffice/ui/ai-mark` and `svelte/AiMark.svelte`, about 0.5 KB; ai.md,
- * AI mark), which the AI controls of Docs, Sheets, PDF, the artboard and Music show, joins it
- * too: a chunk of its own put Music's and the image editor's first opens over their budgets.
+ * The one AI mark (`@gladoffice/ui` `svelte/AiMark.svelte`; ai.md, AI mark) is not one of
+ * them: in this chunk it put the image editor's first open, which shows no AI control, over
+ * its budget (862 ms of 860). It is a chunk of its own, loaded with the AI controls that show
+ * it (Music's only once a provider is configured).
  */
 export const editorHelpers =
-  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|user-name|ai-mark|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$|\/packages\/ui\/src\/svelte\/AiMark\.svelte$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|user-name|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
 
 /**
  * The app's rule for middle, Ctrl and ⌘ clicks (docs/spec/shell.md, Links to routes):
