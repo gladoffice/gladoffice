@@ -1699,6 +1699,8 @@ export default {
   'No uses found': '용도를 찾을 수 없습니다',
   'Search models': '모델 검색',
   'No models found': '모델을 찾을 수 없습니다',
+  // English until translated (docs/spec/author-names.md)
+  'Split by effort': 'Split by effort',
   'Remove {name}': '{name} 제거',
   'Any style': '모든 스타일',
   Formats: '규격',

@@ -1691,6 +1691,8 @@ export default {
   'No uses found': 'ไม่พบจุดประสงค์',
   'Search models': 'ค้นหาโมเดล',
   'No models found': 'ไม่พบโมเดล',
+  // English until translated (docs/spec/author-names.md)
+  'Split by effort': 'Split by effort',
   'Remove {name}': 'นำ {name} ออก',
   'Any style': 'ทุกสไตล์',
   Formats: 'รูปแบบ',

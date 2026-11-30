@@ -10,7 +10,7 @@
       "height": 800,
       "thumbTime": 0,
       "animated": true,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["walking-club", "app-launch"],
       "styles": ["flat-vector"]
     },
@@ -23,7 +23,7 @@
       "height": 600,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["book-club", "bookshop", "library-programme"],
       "styles": ["flat-vector"]
     },
@@ -36,7 +36,7 @@
       "height": 600,
       "thumbTime": 2000,
       "animated": true,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["brand-guidelines", "video-production", "product-launch"],
       "styles": ["flat-vector"]
     },
@@ -49,7 +49,7 @@
       "height": 544,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["saas-product", "app-launch", "developer-tools"],
       "styles": ["monoline"]
     },
@@ -62,7 +62,7 @@
       "height": 600,
       "thumbTime": 2700,
       "animated": true,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["kids-app", "classroom-lesson", "travel-itinerary"],
       "styles": ["flat-vector"]
     },
@@ -75,7 +75,7 @@
       "height": 512,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["design-studio", "brand-guidelines", "packaging-label"],
       "styles": ["bauhaus", "geo-abstract"]
     },
@@ -88,7 +88,7 @@
       "height": 600,
       "thumbTime": 0,
       "animated": true,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["pet-shop", "veterinary-clinic", "pet-care"],
       "styles": ["flat-vector"]
     },
@@ -101,7 +101,7 @@
       "height": 800,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["data-dashboard", "quarterly-review", "annual-report"]
     },
     {
@@ -113,7 +113,7 @@
       "height": 600,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["food-delivery", "transport-service", "bike-shop"],
       "styles": ["flat-vector"]
     },
@@ -126,7 +126,7 @@
       "height": 500,
       "thumbTime": 1000,
       "animated": true,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["online-course", "classroom-lesson", "video-production"],
       "styles": ["flat-vector"]
     },
@@ -139,7 +139,7 @@
       "height": 800,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["sale-promotion", "online-shop", "grand-opening"],
       "styles": ["flat-vector"]
     },
@@ -152,7 +152,7 @@
       "height": 1000,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["adventure-tours", "walking-club", "travel-itinerary"],
       "styles": ["cartographic", "contour-lines"]
     },
@@ -165,7 +165,7 @@
       "height": 700,
       "thumbTime": 1000,
       "animated": true,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["kids-app", "customer-onboarding", "tech-conference"],
       "styles": ["flat-vector"]
     },
@@ -178,7 +178,7 @@
       "height": 600,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["florist", "gardening", "homeware-store"],
       "styles": ["flat-vector"]
     },
@@ -191,7 +191,7 @@
       "height": 400,
       "thumbTime": 600,
       "animated": true,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["saas-product", "app-launch", "developer-tools"],
       "styles": ["minimalism"]
     },
@@ -204,7 +204,7 @@
       "height": 544,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "styles": ["monoline"]
     },
     {
@@ -216,7 +216,7 @@
       "height": 700,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["florist", "wedding-invitation", "cultural-festival"],
       "styles": ["botanical"]
     },
@@ -229,7 +229,7 @@
       "height": 400,
       "thumbTime": 600,
       "animated": true,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["social-app", "productivity-app", "app-launch"],
       "styles": ["flat-vector"]
     },
@@ -242,7 +242,7 @@
       "height": 600,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["process-flow", "product-roadmap", "employee-onboarding"]
     },
     {
@@ -254,7 +254,7 @@
       "height": 512,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["interior-design", "homeware-store", "packaging-label"],
       "styles": ["terrazzo"]
     },
@@ -267,7 +267,7 @@
       "height": 800,
       "thumbTime": 1100,
       "animated": true,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["preschool-daycare", "kids-app", "toy-shop"],
       "styles": ["flat-vector"]
     },
@@ -280,7 +280,7 @@
       "height": 600,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["campsite", "adventure-tours", "summer-camp"],
       "styles": ["minimalism"]
     },
@@ -293,7 +293,7 @@
       "height": 600,
       "thumbTime": 1900,
       "animated": true,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["brand-guidelines", "video-production", "grand-opening"],
       "styles": ["flat-vector"]
     },
@@ -306,7 +306,7 @@
       "height": 416,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["travel-agency", "travel-itinerary", "hotel"],
       "styles": ["monoline"]
     },
@@ -319,7 +319,7 @@
       "height": 900,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["holiday-greetings", "holiday-party", "seasonal-market"]
     },
     {
@@ -331,7 +331,7 @@
       "height": 400,
       "thumbTime": 900,
       "animated": true,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["social-app", "dating-and-friendship", "creator-channel"],
       "styles": ["flat-vector"]
     },
@@ -344,7 +344,7 @@
       "height": 900,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["sports-awards", "reward-chart", "fitness-challenge"],
       "styles": ["flat-vector"]
     },
@@ -357,7 +357,7 @@
       "height": 600,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["cafe", "recipe", "food-blog"],
       "styles": ["flat-vector"]
     },
@@ -370,7 +370,7 @@
       "height": 600,
       "thumbTime": 0,
       "animated": true,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["nature-observation", "kids-app"],
       "styles": ["flat-vector"]
     },
@@ -383,7 +383,7 @@
       "height": 900,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["city-guide", "event-venue", "property-listing"],
       "styles": ["cartographic"]
     },
@@ -396,7 +396,7 @@
       "height": 200,
       "thumbTime": 300,
       "animated": true,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["saas-product", "app-launch", "kids-app"],
       "styles": ["flat-vector"]
     },
@@ -409,7 +409,7 @@
       "height": 544,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["recipe", "cooking-class", "restaurant"]
     },
     {
@@ -421,7 +421,7 @@
       "height": 512,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["tea-house", "packaging-label", "heritage-culture"]
     },
     {
@@ -433,7 +433,7 @@
       "height": 400,
       "thumbTime": 1150,
       "animated": true,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["saas-product", "order-booking-form", "customer-onboarding"],
       "styles": ["flat-vector"]
     },
@@ -446,7 +446,7 @@
       "height": 700,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["marketing-plan", "sales-proposal", "market-research"]
     },
     {
@@ -458,7 +458,7 @@
       "height": 480,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["saas-product", "app-launch", "productivity-app"],
       "styles": ["isometric"]
     },
@@ -471,7 +471,7 @@
       "height": 400,
       "thumbTime": 0,
       "animated": true,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["saas-product", "app-launch", "kids-app"],
       "styles": ["flat-vector"]
     },
@@ -484,7 +484,7 @@
       "height": 900,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["impact-report", "market-research", "public-health"],
       "styles": ["isotype"]
     },
@@ -497,7 +497,7 @@
       "height": 720,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["student-award", "sports-awards", "employee-recognition"]
     },
     {
@@ -509,7 +509,7 @@
       "height": 512,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 medium",
+      "author": "Claude Opus 5.5 medium",
       "uses": ["gardening", "florist", "packaging-label"],
       "styles": ["botanical"]
     },
@@ -522,7 +522,7 @@
       "height": 128,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 high",
+      "author": "Claude Opus 5.5 high",
       "uses": ["saas-product", "online-course", "video-production"]
     },
     {
@@ -534,7 +534,7 @@
       "height": 128,
       "thumbTime": 0,
       "animated": false,
-      "author": "Opus 5.5 high",
+      "author": "Claude Opus 5.5 high",
       "uses": ["saas-product", "online-course", "video-production"]
     }
   ]

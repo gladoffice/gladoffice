@@ -1431,15 +1431,19 @@ other filters` (`packages/artboard/src/gallery/filters.test.ts`); end to end (Ch
 address`.
     - **Model** (owner request, 2026-10-29; replaces the Made with dropdown): a "Made
       with" button (with the number chosen) opens the same popover as Looks (one
-      component, `ChoiceFilter.svelte`): a search box over the authors, the authors in
-      scope as checkboxes with their template counts (the newest model names first; a
-      chosen one stays listed at 0), Clear and Done; nothing chosen is every model, and a
-      template matches any chosen author (OR). Each chosen author is a chip with ✕. (The
+      component, `ChoiceFilter.svelte`): a search box over the authors, the models in
+      scope as checkboxes with their template counts (each model once, its efforts summed;
+      the newest model names first; a chosen one stays listed at 0), Clear and Done;
+      nothing chosen is every model, and a template matches any chosen model or author (OR).
+      Beside the search box, one pressed-state button, "Split by effort" (`aria-pressed`),
+      lists the authors with their efforts instead and keeps the choice
+      (docs/spec/author-names.md; owner decision, 2026-11-30). Each chosen author is a chip with ✕. (The
       All old and All new choices, for authors with and without the old mark " O", are gone
       with the mark: owner decision, 2026-11-25.) Acceptance: `the model filter keeps templates by any chosen author;
 none chosen keeps every template`, `lists the authors in scope newest first with
 counts, and keeps chosen ones at 0` (`packages/artboard/src/gallery/models.test.ts`),
-      `the model filter chooses authors and searches them`
+      `the model filter chooses authors and searches them`, `the model filter lists each
+model once and splits by effort on request`
       (`packages/artboard/src/gallery/filters.test.ts`).
     - **Tag** (owner request, 2026-10-29): no control of its own; the preview's tag links
       and an address (`tag=<tag>`) choose it. It keeps the templates that have the tag

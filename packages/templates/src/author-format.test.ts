@@ -13,25 +13,33 @@ describe('template author format', () => {
       'GPT 6 Astra xhigh',
       'GPT 6.1 Sol max',
       'GPT 5.6 Sol max',
-      'Opus 5.5 xhigh',
-      'Fable 5.1 max',
+      'Claude Opus 5.5 xhigh',
+      'Claude Fable 5.1 max',
       'Kimi K3 max',
       'DeepSeek V4 Pro max',
       'Grok 4.6 high',
-      'Opus 5.5 unknown',
+      'GPT 6 Astra unknown',
     ])
       expect(authorProblem(author), author).toBeNull()
   })
 
   it('names the authoring model for every template, the video production line included', () => {
     expect(authorProblem('GladOffice')).not.toBeNull()
-    expect(authorProblem('Opus 5.5 medium')).toBeNull()
+    expect(authorProblem('Claude Opus 5.5 medium')).toBeNull()
     expect(authorProblem('GPT 6.2 Astra xhigh')).toBeNull()
   })
 
-  it('accepts Claude Fable 5.2 alone as the author of the Fable video run', () => {
-    expect(authorProblem('Claude Fable 5.2')).toBeNull()
-    expect(authorProblem('Claude Fable 5.1')).not.toBeNull()
+  it('names a Claude model in full, with its effort', () => {
+    for (const author of ['Claude Fable 5.2 medium', 'Claude Sonnet 5.5 high'])
+      expect(authorProblem(author), author).toBeNull()
+    for (const author of [
+      'Claude Fable 5.2',
+      'Fable 5.2 medium',
+      'Opus 5.5 xhigh',
+      'Claude Opus 5.5 unknown',
+      'Claude',
+    ])
+      expect(authorProblem(author), author).not.toBeNull()
   })
 
   it('rejects punctuation, lower-case or hyphenated GPT names, notes and a missing effort', () => {
@@ -51,7 +59,12 @@ describe('template author format', () => {
   })
 
   it('rejects the old mark " O"', () => {
-    for (const author of ['Opus 4.8 max O', 'GPT 6 Astra max O', 'Fable 5 xhigh O', 'O'])
+    for (const author of [
+      'Claude Opus 4.8 max O',
+      'GPT 6 Astra max O',
+      'Claude Fable 5 xhigh O',
+      'O',
+    ])
       expect(authorProblem(author), author).not.toBeNull()
   })
 

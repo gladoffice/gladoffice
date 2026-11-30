@@ -25,6 +25,7 @@ import { PIXEL_CATEGORIES } from './lib/pixel.mjs'
 import { readLibraryIndex, writeLibraryIndex } from './lib/library-index.mjs'
 import { compilePx, loadPalettes } from './pixel/px.mjs'
 import { parseXml } from './lib/xml.mjs'
+import { claudeNameProblem } from '../author-names.mjs'
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const DEFAULT_OUT = join(REPO_ROOT, 'apps/svg/library')
@@ -394,6 +395,12 @@ export async function importAssets({
     let check = checkOf(delivered, text, source)
     if (check.errors.length) {
       refuse(delivered, checkErrors(check))
+      continue
+    }
+    // a Claude model is named in full, with its effort (docs/spec/author-names.md)
+    const authorProblem = claudeNameProblem(check.meta?.author ?? '')
+    if (authorProblem) {
+      refuse(delivered, [`[author]: ${authorProblem}`])
       continue
     }
     // a set-style name is put in sentence case (section 14, Names of the set styles)

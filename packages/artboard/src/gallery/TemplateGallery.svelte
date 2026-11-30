@@ -34,7 +34,7 @@
     withStyle,
     withTag,
   } from './looks'
-  import { authorChoices, withAuthors } from './models'
+  import { authorChoices, chosenForEffort, hasEffort, modelOf, withAuthors } from './models'
   import { countUses, useChoices, withUses } from './uses'
   import type { UseNames } from '../types'
   import { GALLERY_DEFAULTS, galleryHref, type GalleryFilters } from './galleryUrl'
@@ -292,11 +292,20 @@
   )
   const searching = $derived(loading || pending || tagsPending || usesPending)
 
-  // the model filter: the authors in scope; an address's unknown author is ignored
+  // the model filter: the authors in scope, each model once or split by effort
+  // (docs/spec/author-names.md); an address's unknown author is ignored
   const scopeAuthors = $derived([
     ...new Set(index.map((meta) => meta.author).filter((a): a is string => !!a)),
   ])
-  const authors = $derived(filters.authors.filter((author) => scopeAuthors.includes(author)))
+  const scopeIds = $derived(new Set([...scopeAuthors, ...scopeAuthors.map(modelOf)]))
+  const authors = $derived(filters.authors.filter((author) => scopeIds.has(author)))
+  // the effort button; an address that names an author with its effort opens with it pressed
+  let effortPressed = $state<boolean | undefined>(undefined)
+  const byEffort = $derived(effortPressed ?? authors.some(hasEffort))
+  function setByEffort(on: boolean) {
+    effortPressed = on
+    set({ authors: chosenForEffort(index, authors, on) })
+  }
   const byUse = $derived(withUses(tagged, uses, names))
   const byModel = $derived(withAuthors(byUse, authors))
 
@@ -306,7 +315,7 @@
   const lookCounts = $derived(countIds(withSize(withStyle(byModel, style), size), 'looks'))
   const sizeChoices = $derived(sizeOptions(withLooks(withStyle(byModel, style), looks), size))
   const modelOptions = $derived(
-    authorChoices(withSize(withLooks(withStyle(byUse, style), looks), size), authors),
+    authorChoices(withSize(withLooks(withStyle(byUse, style), looks), size), authors, byEffort),
   )
   const useOptions = $derived(
     names
@@ -402,6 +411,8 @@
         {scopeAuthors}
         {modelOptions}
         {authors}
+        {byEffort}
+        {setByEffort}
         showStyle={!!stylePicker && hasStyles}
         {style}
         onStyle={openPicker}

@@ -130,7 +130,7 @@ const sample = (patch: Partial<SvgSample> = {}): SvgSample => ({
   height: 360,
   thumbTime: 500,
   animated: true,
-  author: 'Opus 5.5 high',
+  author: 'Claude Opus 5.5 high',
   ...patch,
 })
 

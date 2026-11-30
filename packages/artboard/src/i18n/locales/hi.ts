@@ -1702,6 +1702,8 @@ export default {
   'No uses found': 'कोई उद्देश्य नहीं मिला',
   'Search models': 'मॉडल खोजें',
   'No models found': 'कोई मॉडल नहीं मिला',
+  // English until translated (docs/spec/author-names.md)
+  'Split by effort': 'Split by effort',
   'Remove {name}': '{name} हटाएँ',
   'Any style': 'कोई भी स्टाइल',
   Formats: 'फ़ॉर्मैट',

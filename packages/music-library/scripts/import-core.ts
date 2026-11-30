@@ -5,6 +5,7 @@
  * facets computed from a score.
  */
 import { convertSchema1 } from '../../../tools/gladmusic-schema1'
+import { claudeNameProblem } from '../../../tools/author-names.mjs'
 import {
   DRUM_PRESETS,
   arrange,
@@ -87,7 +88,11 @@ export function gateReason(
   return { doc }
 }
 
-/** "gpt-6.1-sol xhigh" → "GPT 6.1 Sol xhigh", as templates write `author`. */
+/**
+ * "gpt-6.1-sol xhigh" → "GPT 6.1 Sol xhigh", "opus-5.5 medium" → "Claude Opus 5.5 medium", as
+ * templates write `author`; a Claude model without its effort is refused
+ * (docs/spec/author-names.md).
+ */
 export function authorName(model: string): string {
   const [id = '', ...effort] = model.trim().split(/\s+/)
   const name = id
@@ -101,7 +106,11 @@ export function authorName(model: string): string {
           : part[0]!.toUpperCase() + part.slice(1),
     )
     .join(' ')
-  return [name, ...effort].join(' ')
+    .replace(/^(Fable|Opus|Sonnet|Haiku) /, 'Claude $1 ')
+  const author = [name, ...effort].join(' ')
+  const problem = claudeNameProblem(author)
+  if (problem) throw new Error(`MODEL "${model.trim()}": ${problem}`)
+  return author
 }
 
 // ---- near-duplicates (the generator's tools/collect.py) ----

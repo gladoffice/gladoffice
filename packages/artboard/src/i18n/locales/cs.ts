@@ -1699,6 +1699,8 @@ export default {
   'No uses found': 'Žádné účely nenalezeny',
   'Search models': 'Hledat modely',
   'No models found': 'Žádné modely nenalezeny',
+  // English until translated (docs/spec/author-names.md)
+  'Split by effort': 'Split by effort',
   'Remove {name}': 'Odebrat {name}',
   'Any style': 'Libovolný styl',
   Formats: 'Formáty',

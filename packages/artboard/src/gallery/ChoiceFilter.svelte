@@ -24,6 +24,7 @@
     selected = $bindable([]),
     onOpen,
     search,
+    pressToggle,
   }: {
     /** the button's and the list's name, translated */
     label: string
@@ -42,6 +43,8 @@
     onOpen?: () => void
     /** the choices a search shows; by default those whose name holds it */
     search?: (choices: UseChoice[], query: string) => UseChoice[]
+    /** a button beside the search box that stays pressed while on (the model filter's effort) */
+    pressToggle?: { label: string; pressed: boolean; set: (on: boolean) => void }
   } = $props()
 
   let open = $state(false)
@@ -103,6 +106,16 @@
       aria-label={texts.search}
       class="search-input"
     />
+    {#if pressToggle}
+      <button
+        type="button"
+        class="press-toggle"
+        class:on={pressToggle.pressed}
+        aria-pressed={pressToggle.pressed}
+        onclick={() => pressToggle.set(!pressToggle.pressed)}
+        data-choices-toggle>{pressToggle.label}</button
+      >
+    {/if}
   </div>
   <div class="artboard-scroll scroll">
     {#if failed}
@@ -190,13 +203,48 @@
   }
 
   .search-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     border-bottom-style: solid;
     border-bottom-width: 1px;
     border-color: var(--color-ink-100);
     padding: 0.5rem;
   }
 
+  /* the row's chip look (.style-filter in GalleryFilterRow), marked while pressed */
+  .press-toggle {
+    flex: none;
+    cursor: pointer;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: transparent;
+    padding-inline: 0.625rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--color-ink-700);
+  }
+
+  .press-toggle.on {
+    border-color: var(--color-brand-400);
+    background-color: var(--color-brand-100);
+    color: var(--color-brand-700);
+  }
+
+  @media (hover: hover) {
+    .press-toggle:not(.on):hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
   .search-input {
+    min-width: 0;
+    flex: 1;
     width: 100%;
     border-radius: 0.5rem;
     border-style: solid;

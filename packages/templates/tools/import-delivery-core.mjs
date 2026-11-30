@@ -303,8 +303,8 @@ export const KNOWN_EFFORT = { 'GPT 6 Astra': 'xhigh' }
 /**
  * The author in the one format, `<model> <effort>` (AUTHORING.md, File & identity), from the
  * spellings earlier templates used: `GPT-6 Astra xhigh`, `gpt-6-astra xhigh`,
- * `GPT-6 Astra (configured xhigh)`, `GPT-6 Astra; copy reviewed by …`. Returns the author
- * unchanged when nothing applies; the validator judges the result.
+ * `GPT-6 Astra (configured xhigh)`, `GPT-6 Astra; copy reviewed by …`; `Opus 5.5 xhigh` gets
+ * `Claude` (docs/spec/author-names.md). Unchanged when nothing applies; the validator judges.
  * @param {string} author
  */
 export function normalizeAuthor(author) {
@@ -317,7 +317,7 @@ export function normalizeAuthor(author) {
     /^gpt[\s-]*(\d+(?:\.\d+)?)[\s-]+([a-z]+)\b/i,
     (_, v, name) => `GPT ${v} ${name[0].toUpperCase()}${name.slice(1).toLowerCase()}`,
   )
-  a = a.replace(/\s+/g, ' ')
+  a = a.replace(/\s+/g, ' ').replace(/^(Fable|Opus|Sonnet|Haiku) /, 'Claude $1 ')
   const last = /** @type {string} */ (a.split(' ').pop())
   if (!EFFORTS.includes(last)) {
     const effort =

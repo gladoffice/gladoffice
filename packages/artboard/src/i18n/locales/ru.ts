@@ -1701,6 +1701,8 @@ export default {
   'No uses found': 'Назначения не найдены',
   'Search models': 'Поиск моделей',
   'No models found': 'Модели не найдены',
+  // English until translated (docs/spec/author-names.md)
+  'Split by effort': 'Split by effort',
   'Remove {name}': 'Удалить {name}',
   'Any style': 'Любой стиль',
   Formats: 'Форматы',
