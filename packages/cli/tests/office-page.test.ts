@@ -83,7 +83,7 @@ describe('office page modules', () => {
         ),
       ),
     ).toEqual([])
-    expect(sources.some((p) => /sheets[\\/]src[\\/]web[\\/]sha256\.ts$/.test(p))).toBe(true)
+    expect(sources.some((p) => /platform[\\/]src[\\/]content-digest\.ts$/.test(p))).toBe(true)
   })
 
   it('office pages leave out the Docs .docx save worker', () => {
