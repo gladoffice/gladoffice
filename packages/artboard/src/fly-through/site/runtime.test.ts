@@ -1,12 +1,35 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The exported deck's fly-through runtime (docs/spec/fly-through.md, 5), with the placeholder kind.
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { kind as road } from '../road/index'
 import * as props from '../road/landscape-props'
 import { placeholderKind } from '../placeholder'
 import { runDeck, runSite, spreadTops, type SlideEventDetail, type FlyThroughData } from './runtime'
 import { siteBoards } from './boards'
+
+// A site's runtime keeps its scroll loop for the page's life, and a frame that draws while the
+// page moves asks for the next one. Frames run on timers here, and every timer still pending
+// is stopped after each test: the environment's window, the runtime's `win`, loses
+// requestAnimationFrame when this file's environment is torn down.
+const jsdomFrame = window.requestAnimationFrame
+const frameTimers = new Set<ReturnType<typeof setTimeout>>()
+/** animation frames on 16 ms timers, stopped after the test */
+function timerFrames() {
+  window.requestAnimationFrame = ((step: FrameRequestCallback) => {
+    const id = setTimeout(() => {
+      frameTimers.delete(id)
+      step(0)
+    }, 16)
+    frameTimers.add(id)
+    return id
+  }) as never
+}
+afterEach(() => {
+  for (const id of frameTimers) clearTimeout(id)
+  frameTimers.clear()
+  window.requestAnimationFrame = jsdomFrame
+})
 
 describe('the fly-through runtime of an exported deck', () => {
   it('a slide change plays the move, lays the slides out by the planes and holds the builds until it arrives', async () => {
@@ -289,12 +312,7 @@ describe('the fly-through runtime of an exported website', () => {
       update() {},
       destroy() {},
     })
-    const frames = new Set<ReturnType<typeof setTimeout>>()
-    window.requestAnimationFrame = ((step: FrameRequestCallback) => {
-      const id = setTimeout(() => step(0), 16)
-      frames.add(id)
-      return id
-    }) as never
+    timerFrames()
     runSite({ ...placeholderKind, mount }, data)
     const body = document.querySelector<HTMLElement>('[data-el-id="a1"]')!
     // jsdom lays nothing out, so the page's scroll is past every top: the camera is at b, a
@@ -302,9 +320,6 @@ describe('the fly-through runtime of an exported website', () => {
     await vi.waitFor(() => expect(body.style.opacity).toBe('0'))
     expect(document.querySelector<HTMLElement>('[data-el-id="a0"]')!.style.opacity).toBe('')
     expect(document.querySelector<HTMLElement>('[data-el-id="b1"]')!.style.opacity).toBe('')
-    // stop the frame loop, so no frame runs after this file's window is gone
-    window.requestAnimationFrame = (() => 0) as never
-    for (const id of frames) clearTimeout(id)
   })
 
   it('a road website lays its sections out by the planes, held in the viewport, and hides the others', async () => {
