@@ -1443,7 +1443,7 @@ address`.
 none chosen keeps every template`, `lists the authors in scope newest first with
 counts, and keeps chosen ones at 0` (`packages/artboard/src/gallery/models.test.ts`),
       `the model filter chooses authors and searches them`, `the model filter lists each
-      model once and splits by effort on request`
+model once and splits by effort on request`
       (`packages/artboard/src/gallery/filters.test.ts`).
     - **Tag** (owner request, 2026-10-29): no control of its own; the preview's tag links
       and an address (`tag=<tag>`) choose it. It keeps the templates that have the tag

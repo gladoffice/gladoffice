@@ -169,11 +169,11 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   (`Claude Fable 5.2 high + Claude Opus 5.5 high`). A Claude model is named in full,
   `Claude <Family> <version> <effort>` (docs/spec/author-names.md): the import refuses
   `Opus 5.5` or `Claude` alone (acceptance: `the import refuses a Claude author without its
-  effort`); any other non-empty text is kept, so no list of authors needs extending when a new
+effort`); any other non-empty text is kept, so no list of authors needs extending when a new
   model draws. History (owner decisions, 2026-11-25 and 2026-11-30): Duet's first delivery,
   FS1, arrived as `Claude`; its Fable drawings (effort high) are `Claude Fable 5.2 high`, the
   17 Fable started and another Claude model finished are `Claude Fable 5.2 high + Claude
-  Opus 5.5 high`, and the bard Opus drew from scratch is `Claude Opus 5.5 high`. FS3-B01's
+Opus 5.5 high`, and the bard Opus drew from scratch is `Claude Opus 5.5 high`. FS3-B01's
   five, FS1R's 45, FS2's 87 and FS4's 53 (drawn by Opus subagents at effort medium) are
   `Claude Opus 5.5 medium`, and the 253 drawings of our own Fable runs (all at effort
   medium) are `Claude Fable 5.2 medium`.

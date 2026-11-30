@@ -40,7 +40,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [docs-model3d.md](docs-model3d.md)             | 3D models in Docs: a picture with its model beside it, Word's am3d, Turn, ops                                     |
 | [libraries.md](libraries.md)                   | Libraries everywhere: addresses, entry points, the choose rule, insert mode, sound effects library                |
 | [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view                                            |
-| [author-names.md](author-names.md)             | How a Claude model is named as an author (family, version, effort), the `check:author-names` guard, the Made with grouping |
+| [author-names.md](author-names.md)             | Claude model names as authors (family, version, effort), the `check:author-names` guard                           |
 | [assets-sources.md](assets-sources.md)         | Approved content sources for music, sounds and pictures, their conditions, the `check:asset-sources` guard        |
 | [motion.md](motion.md)                         | Motion language: effects, style signatures, choreographies, auto-animate (index; parts in `motion/`)              |
 | [motion/checker.md](motion/checker.md)         | The motion-quality checker for videos: fails, warnings, thresholds, the template gate                             |

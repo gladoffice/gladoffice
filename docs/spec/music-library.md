@@ -48,7 +48,7 @@ gives the same bytes, and prints what it took, dropped and renamed.
 2. **Author.** `meta.composer` is the model and effort that wrote the piece, written as
    templates write `author`: `gpt-6-astra high` → "GPT 6 Astra high", `gpt-6.1-sol
 xhigh` → "GPT 6.1 Sol xhigh", `opus-5.5 medium` → "Claude Opus 5.5 medium"; a Claude model
-without its effort (`fable-5.2`) is refused (docs/spec/author-names.md; acceptance: `the
+   without its effort (`fable-5.2`) is refused (docs/spec/author-names.md; acceptance: `the
 import refuses a Claude name without its effort`). The title is the (possibly renamed) name.
 3. **Near-duplicates.** Within a style, in id order, a piece whose melody similarity to
    a piece already kept is at least 0.15, or whose chord similarity is at least 0.5, is
