@@ -243,13 +243,21 @@ function lexiconTable(lang: string, n: number): Promise<Lexicon> {
 /** a query's positions over the lexicon shards it needs (IMAGES.md §12, Searching) */
 const expand = lexiconExpander(LEXICON_SHARDS, lexiconTable)
 
+/** the keywords the index rows name by position (`keywords.json`), read with the first search */
+const keywordList = once(() => readIndexFile<string[]>('keywords.json'))
+
 /**
  * What each picture is searched by: its subject's and styles' ids and their names in
- * English and the interface language (with its subject group's)
+ * English and the interface language (with its subject group's), and its keywords
  */
 async function termsIn(lang: string) {
-  const [index, en, own] = await Promise.all([head(), namesFile('en'), namesFile(lang)])
-  return pictureTerms(index, [en, own])
+  const [index, en, own, keywords] = await Promise.all([
+    head(),
+    namesFile('en'),
+    namesFile(lang),
+    keywordList(),
+  ])
+  return pictureTerms(index, [en, own], keywords)
 }
 
 /** a picture's subject group: the part of its subject id before the slash */

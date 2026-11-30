@@ -965,6 +965,7 @@ test('stylepick and the picker dialog stay out of the shell and the catalogue in
 test('picture index shards stay within their gzip budget', () => {
   const files = (gzip) => [
     { path: 'index.json', gzip: 8000 },
+    { path: 'keywords.json', gzip: 8000 },
     { path: 'photo.json', gzip },
   ]
   assert.deepEqual(pictureIndexErrors(files(PICTURE_INDEX_GZIP)), [])
@@ -973,12 +974,18 @@ test('picture index shards stay within their gzip budget', () => {
     /library\/photo\.json .*budget of 48 KB/,
   )
   assert.match(pictureIndexErrors([]).join(), /Missing the picture index/)
+  // the keywords are a file of their own beside the index
+  assert.match(
+    pictureIndexErrors(files(1000).filter(({ path }) => path !== 'keywords.json')).join(),
+    /Missing library\/keywords\.json/,
+  )
 })
 
 test('the picture index lists its parts, extra shards and sentence files, each within the budget', () => {
   const head = { parts: [['photo', 'photo-2'], ['other']], extra: ['extra-1'] }
   const files = [
     'index.json',
+    'keywords.json',
     'names.en.json',
     ...['photo', 'photo-2', 'other', 'extra-1'].flatMap((s) => [`${s}.json`, `${s}.text.json`]),
   ]

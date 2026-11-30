@@ -207,8 +207,8 @@ export function pictureLibraryErrors(report) {
 /**
  * The image library's browser index (IMAGES.md §12), `files` as `{ path, gzip }` below
  * the template files' `library/` folder: each within 48 KB gzip (the shards, the extra
- * shards, the sentence files and the names files alike); an error without `index.json`
- * and, given its content `head`, for each file it lists (every part of a shard, every
+ * shards, the sentence files, the names files and `keywords.json` alike); an error without
+ * `index.json` or, beside it, `keywords.json`, and, given its content `head`, for each file it lists (every part of a shard, every
  * extra shard, each with its sentence file) that is missing.
  */
 export function pictureIndexErrors(files, head) {
@@ -216,6 +216,8 @@ export function pictureIndexErrors(files, head) {
   if (!files.some(({ path }) => path === 'index.json'))
     errors.push('Missing the picture index (library/index.json)')
   const have = new Set(files.map(({ path }) => path))
+  if (have.has('index.json') && !have.has('keywords.json'))
+    errors.push('Missing library/keywords.json, the keywords the picture index rows name')
   const listed = [...(head?.parts ?? []).flat(), ...(head?.extra ?? [])]
   for (const stem of listed)
     for (const path of [`${stem}.json`, `${stem}.text.json`])
