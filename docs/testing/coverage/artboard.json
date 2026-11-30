@@ -7104,6 +7104,16 @@
       "status": "covered"
     },
     {
+      "id": "gallery.filters.Split by effort",
+      "label": "Split by effort",
+      "surface": "gallery",
+      "defined": "packages/artboard/src/gallery/GalleryFilterRow.svelte",
+      "tests": [
+        "packages/artboard/src/gallery/filters.test.ts › the model filter lists each model once and splits by effort on request"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "gallery.filters.Looks",
       "label": "Looks",
       "surface": "gallery",
