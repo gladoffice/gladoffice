@@ -341,19 +341,20 @@ export function activate(id: string, updateRoute = true): void {
 }
 
 /** Same file in several windows (shell.md): the lock code loads with the session's first file. */
-let fileLocks: Promise<typeof import('./file-lock')> | undefined
-function syncFileLocks(): void {
+let fileLocks: Promise<(tabs: readonly Tab[]) => void> | undefined
+function lockFiles(): void {
   if (!fileLocks && !workspace.tabs.some((tab) => tab.file)) return
-  fileLocks ??= import('./file-lock')
+  // a named binding lets the dead-code check (knip) see the export in use
+  fileLocks ??= import('./file-lock').then(({ syncFileLocks }) => syncFileLocks)
   void fileLocks.then(
-    (locks) => locks.syncFileLocks(workspace.tabs),
+    (sync) => sync(workspace.tabs),
     () => (fileLocks = undefined),
   )
 }
 
 function saveSession(): Promise<void> {
   clearTimeout(sessionTimer)
-  syncFileLocks()
+  lockFiles()
   const session: SavedSession = {
     tabs: workspace.tabs
       .filter((tab) => tab.file)
