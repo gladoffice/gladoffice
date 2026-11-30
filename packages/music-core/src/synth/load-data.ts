@@ -4,7 +4,7 @@
  * Worker and for Node: every preset a track uses lists its files (`Voice.data`).
  */
 import type { MusicDoc } from '../model'
-import { trackVoice } from '../played-track'
+import { playedVoice } from '../played-track'
 import { loadData } from './data'
 import { modelNode } from './voice-data'
 
@@ -19,7 +19,7 @@ export {
 
 /** The data files of the voices `doc` plays (its kept voices' models, else its presets'). */
 export const dataFilesFor = (doc: Pick<MusicDoc, 'tracks'>): string[] => [
-  ...new Set(doc.tracks.flatMap((t) => modelNode(trackVoice(t).voice)?.data ?? [])),
+  ...new Set(doc.tracks.flatMap((t) => modelNode(playedVoice(t))?.data ?? [])),
 ]
 
 /** Loads the data files of the presets `doc` uses (idempotent: each loads once). */

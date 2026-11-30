@@ -3,7 +3,7 @@
  * The classic keyboards (docs/spec/music.md, Synthesizer), rebuilt from modal measurements
  * and published acoustics: built-in models of the voice engine (`model:epiano`, …). The
  * engine itself and the original synthesizer's blocks are in voice-render.ts; its
- * `renderVoice` and `voiceSeconds` are re-exported here, where callers import them.
+ * `renderVoice` is re-exported here, where callers import it.
  */
 import {
   mtof,
@@ -16,7 +16,7 @@ import {
 } from './instruments/voice'
 import { dataOf } from './data'
 
-export { renderVoice, voiceSeconds } from './voice-render'
+export { renderVoice } from './voice-render'
 
 /**
  * Tine and tone-bar modes with a velocity-dependent pickup harmonic expansion.

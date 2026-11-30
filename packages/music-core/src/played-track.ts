@@ -95,6 +95,14 @@ interface TrackVoice {
  * What a track plays (format-ops.md, File format › Kept instrument sounds): its kept voice
  * when this version can play it, else its preset's (or the preset's fallback's).
  */
+/** The voice a track plays (`trackVoice`'s), from its instrument alone. */
+export const playedVoice = (
+  track: Pick<Track, 'instrument'> & Partial<Pick<Track, 'role'>>,
+): VoiceData =>
+  track.instrument.voice && !keptVoiceProblem(track)
+    ? track.instrument.voice
+    : presetVoice(playedTrack(track).instrument.preset)
+
 export function trackVoice(own: Track): TrackVoice {
   const kept = own.instrument.voice
   if (kept && !keptVoiceProblem(own)) {

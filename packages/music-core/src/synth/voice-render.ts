@@ -401,10 +401,6 @@ export function renderVoiceData(
   return out
 }
 
-/** How long the preset's event sounds, in seconds, for a note held `hold` seconds. */
-export const voiceSeconds = (preset: InstrumentPreset, p: Params, hold: number, pizz = false) =>
-  voiceDataSeconds(presetVoice(preset), p, hold, pizz)
-
 /** One event of a preset, as its voice data plays it. */
 export const renderVoice = (
   preset: InstrumentPreset,
