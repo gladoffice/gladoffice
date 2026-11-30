@@ -9,6 +9,7 @@ import { parseMusicFile } from '@gladoffice/music-core'
 import MusicLibrary from '../src/MusicLibrary.svelte'
 import type { LibraryCatalog, LibrarySearchData } from '../src/catalog'
 import { LibraryFiles } from '../src/files'
+import { lengthBand, tempoBand } from '../src/facets'
 import { sortPieces } from '../src/sort'
 import { FakePlayer } from './fake-player.svelte'
 
@@ -237,6 +238,28 @@ describe('library view', () => {
     )
   })
 
+  it('the tempo and length chips filter by their bands and combine', async () => {
+    await mount()
+    // browsing lists the main library's pieces (a shard's stay in its own category)
+    const browsed = catalog.pieces
+    await fireEvent.click(button('Slow (under 80 BPM)'))
+    const slow = browsed.filter((p) => tempoBand(p.bpm) === 'slow')
+    await waitFor(() =>
+      expect(count()).toMatch(new RegExp(`^${slow.length.toLocaleString('en')} of`)),
+    )
+    expect(button('Slow (under 80 BPM)').getAttribute('aria-pressed')).toBe('true')
+    await fireEvent.click(button('1 to 3 min'))
+    const slowLong = slow.filter((p) => lengthBand(p.seconds) === 'long')
+    await waitFor(() =>
+      expect(count()).toMatch(new RegExp(`^${slowLong.length.toLocaleString('en')} of`)),
+    )
+    await fireEvent.click(button('Slow (under 80 BPM)'))
+    const long = browsed.filter((p) => lengthBand(p.seconds) === 'long')
+    await waitFor(() =>
+      expect(count()).toMatch(new RegExp(`^${long.length.toLocaleString('en')} of`)),
+    )
+  })
+
   it('the Games filter lists game scenes and genres and filters every style by them', async () => {
     const { onParamsChange } = await mount()
     await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-facet-button="tag"]')!)
@@ -441,6 +464,35 @@ describe('library view', () => {
     expect(given.id).toBe(piece.id)
     expect(given.name).toBe(piece.name)
     expect(parseMusicFile(given.text).meta.composer).toBe(catalog.authors[piece.author])
+  })
+
+  it('a library that could not load says so, and Try again loads it', async () => {
+    let fail = true
+    const served = new LibraryFiles(async (url) => {
+      const path = decodeURIComponent(url.split('/library/')[1]!)
+      if (fail && path === 'catalog.json') return new Response('', { status: 503 })
+      return new Response(readFileSync(join(root, path)))
+    })
+    const view = render(MusicLibrary, {
+      props: {
+        lang: 'en',
+        files: served,
+        player: new FakePlayer(),
+        onOpen: vi.fn(),
+        onClose: vi.fn(),
+      },
+    })
+    await waitFor(() =>
+      expect(document.querySelector('.ml-state')!.textContent).toContain(
+        'The music library could not load: catalog.json: HTTP 503',
+      ),
+    )
+    expect(rows()).toHaveLength(0)
+    fail = false
+    await fireEvent.click(button('Try again'))
+    await waitFor(() => expect(rows().length).toBe(60))
+    expect(count()).toBe(`${popular.length.toLocaleString('en')} of ${total} pieces`)
+    expect(view.container.ownerDocument.querySelector('.ml-state')).toBeNull()
   })
 })
 
