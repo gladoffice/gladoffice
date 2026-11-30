@@ -277,7 +277,7 @@ function bundle(entry, files, format) {
       )
       b.onLoad({ filter: /.*/, namespace: 'export-engine-tasks' }, (args) => ({
         contents:
-          "import { sha256Hex } from './sha256'\nexport const sheetsTasks = { digest: (_context, bytes) => sha256Hex(bytes) }",
+          "import { contentDigest } from '@gladoffice/platform/content-digest'\nexport const sheetsTasks = { digest: (_context, bytes) => contentDigest(bytes) }",
         resolveDir: args.path,
         loader: 'js',
       }))
