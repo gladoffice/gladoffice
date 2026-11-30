@@ -139,7 +139,8 @@ describe('the render hook', () => {
     const backdrop = await backdropOf(target)
     await vi.waitFor(() => expect(backdrop.querySelector('canvas')).not.toBeNull())
     expect(mountSpy.mock.calls[0]![3]).toMatchObject({ width: 1920, height: 1080, mode: 'edit' })
-    expect(draw).toHaveBeenCalledWith(1)
+    // the first draw passes the shot's moving state: at rest, not moving
+    expect(draw).toHaveBeenCalledWith(1, false)
     void unmount(app)
     flushSync()
     expect(destroy).toHaveBeenCalled()

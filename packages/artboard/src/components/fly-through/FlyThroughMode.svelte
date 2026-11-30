@@ -133,6 +133,7 @@
       <label class="slides">
         {site ? t('Sections') : video ? t('Scenes|fly-through placement') : t('Slides')}
         <select
+          class="artboard-select"
           data-fly-through-slides
           value={slides}
           onchange={(event) => {
@@ -267,11 +268,6 @@
 
   .slides select {
     width: 100%;
-    border: 1px solid var(--color-ink-200);
-    border-radius: 0.375rem;
-    background: var(--color-surface);
-    color: var(--color-ink-800);
-    padding: 0.25rem;
     cursor: pointer;
   }
 
