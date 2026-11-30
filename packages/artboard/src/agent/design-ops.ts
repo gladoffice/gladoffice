@@ -36,6 +36,7 @@ import { parseColor } from '../utils/color'
 import { PAGE_ROLES_BY_KIND } from '../roles'
 import { pictureSummary, summarize, type ElementSummary } from './element-summary'
 import * as interactive from './interactive-ops'
+import { FORM_OP_SCHEMAS, applyFormOp } from './form-ops'
 import {
   designElementFields,
   issueMessage,
@@ -365,6 +366,7 @@ const OP_SCHEMAS = {
   ...MODEL3D_OP_SCHEMAS,
   ...TABLE_OP_SCHEMAS,
   ...interactive.INTERACTIVE_OP_SCHEMAS,
+  ...FORM_OP_SCHEMAS,
   ...SLIDE_OP_SCHEMAS,
 } as const
 
@@ -384,6 +386,8 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
       'addNumberInput',
       'addResult',
       'setInteractive',
+      'addFormControl',
+      'setFormControl',
       'updateElement',
       'removeElement',
       'setText',
@@ -824,6 +828,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       if (op.op in TABLE_OP_SCHEMAS) return applyTableOp(doc, op as never) as DesignOpRecord
       if (op.op in interactive.INTERACTIVE_OP_SCHEMAS)
         return interactive.applyInteractiveOp(doc, op as never, newElementOf) as DesignOpRecord
+      if (op.op in FORM_OP_SCHEMAS) return applyFormOp(doc, op as never) as DesignOpRecord
       return applySlideOp(doc, op as never, context) as DesignOpRecord
   }
 }
@@ -839,7 +844,13 @@ function targetsOf(doc: ArtboardDocument, op: Op): [string, ReturnType<typeof lo
 }
 
 /** ops whose `id` names something else than an existing element (a new embed, a section) */
-const ID_NOT_ELEMENT = new Set(['addEmbed', 'renameSection', 'removeSection', 'moveSection'])
+const ID_NOT_ELEMENT = new Set([
+  'addEmbed',
+  'addFormControl',
+  'renameSection',
+  'removeSection',
+  'moveSection',
+])
 
 /** An op naming elements by `id`/`ids` and given a `page`: each must be on that page */
 function checkGivenPage(doc: ArtboardDocument, raw: unknown, op: Op) {

@@ -30,6 +30,7 @@
 
 ### Added
 
+- Form control ops on websites and apps (docs/spec/agent-editors.md, Form controls): `addFormControl` adds a text, email, number, textarea, checkbox, radio, select or button control, optionally into a group's flow (`parent`, `index`); `setFormControl` changes its settings and look. `design read` shows other controls than number inputs as `form`.
 - Fly-through ops (docs/spec/fly-through.md): `setFlyThrough` takes the `fixed` kind and `backdrop`, `setFlyThroughItem` a fixed camera object's `state` at a stop; `design export --to pptx` warns `fly_through_not_in_pptx` when PowerPoint leaves out the fly-through's moves.
 - Video music now ducks under voice by default. `duck: false` turns ducking off. `duck: null`, which previously turned it off, restores the default.
 - `design apply` and MCP `design_apply` set element and page roles, section kinds on groups and image alt text. `setPage` edits a page's role and website post metadata, and `design read` and `design_read` show these fields.

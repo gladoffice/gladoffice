@@ -8,6 +8,7 @@ import type {
   CanvasElement,
   ElementAnimation,
   Fill,
+  FormControlElement,
   Shadow,
   TextCalc,
   TextParagraph,
@@ -65,6 +66,16 @@ export interface ElementSummary {
   speed?: number
   /** a number input (docs/spec/ai.md, Interactive elements): its name, label and value */
   input?: { name: string; label: string; value: string; step: number; min?: number; max?: number }
+  /** any other form control (website-app.md, Form controls): its kind and settings */
+  form?: {
+    control: FormControlElement['control']
+    label: string
+    name: string
+    value?: string
+    placeholder?: string
+    checked?: boolean
+    options?: string[]
+  }
   /** a calculated result's formula and format; its `text` is the value over the defaults */
   calc?: TextCalc
   children?: ElementSummary[]
@@ -138,6 +149,17 @@ export function summarize(el: CanvasElement): ElementSummary {
           step,
           ...(min !== undefined ? { min } : {}),
           ...(max !== undefined ? { max } : {}),
+        }
+      } else {
+        const { control, label, fieldName: name, value, placeholder, checked, options } = el
+        out.form = {
+          control,
+          label,
+          name,
+          ...(control !== 'button' ? { value } : {}),
+          ...(placeholder ? { placeholder } : {}),
+          ...(control === 'checkbox' || control === 'radio' ? { checked } : {}),
+          ...(control === 'select' ? { options } : {}),
         }
       }
       break

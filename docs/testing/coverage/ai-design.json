@@ -137,6 +137,27 @@
       "status": "covered"
     },
     {
+      "id": "op.addFormControl",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/form-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/form-ops.test.ts › addFormControl adds every control a website offers, as Elements does",
+        "packages/artboard/src/agent/form-ops.test.ts › addFormControl puts a control into a layout frame's flow",
+        "packages/artboard/src/agent/form-ops.test.ts › form ops are offered on websites and apps only"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setFormControl",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/form-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/form-ops.test.ts › setFormControl changes settings and style, one undo step",
+        "packages/artboard/src/agent/form-ops.test.ts › form ops refuse fields a control does not have, with its fields"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.addPage",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/design-ops.ts",

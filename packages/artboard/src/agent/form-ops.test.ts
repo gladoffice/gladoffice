@@ -1,0 +1,381 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The form control ops of design_apply (docs/spec/agent-editors.md, Design and Slides › Form
+// controls): what Elements › Form controls inserts on a website or an app, by the agent.
+import { beforeEach, describe, expect, it } from 'vitest'
+import type { Reply } from '@gladoffice/platform'
+import type { ArtboardDocument, CanvasElement, FormControlElement, GroupElement } from '../types'
+import { FORM_CONTROLS } from '../types-form'
+import { createDocument, createFormControl, createText } from '../utils/factory'
+import { serializeDoc } from '../export/gladoffice-file'
+import { buildHtmlFiles } from '../export/html/bundle'
+import { editor } from '../store/editorStore.svelte'
+import { applyDesignOps, describeDesign } from './design-ops'
+import { createArtboardAgentSurface } from './surface'
+
+const PANEL_LABELS = {
+  text: 'Text input',
+  email: 'Email',
+  number: 'Number input',
+  textarea: 'Textarea',
+  checkbox: 'Checkbox',
+  radio: 'Radio',
+  select: 'Select',
+  button: 'Button',
+} as const
+
+/** a website (or another kind) with a layout frame: a column section holding a heading */
+function site(kind: ArtboardDocument['kind'] = 'site'): ArtboardDocument {
+  const doc = createDocument({ name: 'Studio', width: 1440, height: 1024 })
+  doc.kind = kind
+  const heading = Object.assign(
+    createText({ text: 'Join us', x: 40, y: 40, width: 400, height: 40, fontSize: 32 }),
+    { id: 'h', layout: { height: 'fixed' as const } },
+  )
+  const section: GroupElement = {
+    id: 'sec',
+    type: 'group',
+    x: 0,
+    y: 0,
+    width: 1440,
+    height: 400,
+    rotation: 0,
+    opacity: 1,
+    role: 'section',
+    autoLayout: {
+      direction: 'column',
+      gap: 16,
+      padding: { t: 40, r: 40, b: 40, l: 40 },
+      align: 'start',
+      justify: 'start',
+    },
+    children: [heading],
+  }
+  doc.pages[0]!.elements = [section]
+  return doc
+}
+
+function run(doc: ArtboardDocument, ops: unknown[]) {
+  const r = applyDesignOps(doc, ops)
+  if ('failure' in r) throw new Error(r.failure.error)
+  return r
+}
+
+function failure(doc: ArtboardDocument, ops: unknown[]): string {
+  const r = applyDesignOps(doc, ops)
+  if (!('failure' in r)) throw new Error('the batch was applied')
+  return r.failure.error
+}
+
+const find = (doc: ArtboardDocument, id: string): CanvasElement | undefined => {
+  const walk = (list: CanvasElement[]): CanvasElement | undefined => {
+    for (const el of list) {
+      if (el.id === id) return el
+      if (el.type === 'group') {
+        const hit = walk(el.children)
+        if (hit) return hit
+      }
+    }
+  }
+  for (const p of doc.pages) {
+    const hit = walk(p.elements)
+    if (hit) return hit
+  }
+}
+const form = (doc: ArtboardDocument, id: string) => find(doc, id) as FormControlElement
+
+describe('form control ops', () => {
+  it('addFormControl adds every control a website offers, as Elements does', () => {
+    const ops = FORM_CONTROLS.map((control) => ({
+      op: 'addFormControl',
+      page: 0,
+      control,
+      id: `f-${control}`,
+      x: 100,
+      y: 600,
+    }))
+    const { doc, records } = run(site(), ops)
+    expect(records.map((r) => r.created)).toEqual(FORM_CONTROLS.map((c) => `f-${c}`))
+    for (const control of FORM_CONTROLS) {
+      const el = form(doc, `f-${control}`)
+      // the element the panel inserts: the factory's, with the panel's label and number defaults
+      const number = control === 'number' ? { fieldName: 'input1', value: '0' } : {}
+      expect(el).toEqual(
+        createFormControl(control, {
+          id: el.id,
+          fieldName: el.id,
+          label: PANEL_LABELS[control],
+          x: 100,
+          y: 600,
+          ...number,
+        }),
+      )
+    }
+    expect(form(doc, 'f-select').options).toEqual(['1', '2', '3'])
+    // design read shows each control's kind and settings
+    const read = describeDesign(doc).pages[0]!.elements.find((e) => e.id === 'f-select')!
+    expect(read.form).toEqual({
+      control: 'select',
+      label: 'Select',
+      name: 'f-select',
+      value: '',
+      options: ['1', '2', '3'],
+    })
+  })
+
+  it('addFormControl takes its settings and look in the same op', () => {
+    const { doc } = run(site('app'), [
+      {
+        op: 'addFormControl',
+        page: 0,
+        control: 'email',
+        id: 'mail',
+        label: 'Your e-mail',
+        name: 'email',
+        placeholder: 'you@example.com',
+        fontSize: 18,
+        color: '#102030',
+        fill: '#f5f5f5',
+        stroke: '#333333',
+        strokeWidth: 2,
+        radius: 8,
+        width: 320,
+      },
+      {
+        op: 'addFormControl',
+        page: 0,
+        control: 'radio',
+        id: 'r1',
+        name: 'plan',
+        label: 'Monthly',
+        value: 'monthly',
+        checked: true,
+      },
+      {
+        op: 'addFormControl',
+        page: 0,
+        control: 'radio',
+        id: 'r2',
+        name: 'plan',
+        label: 'Yearly',
+        value: 'yearly',
+      },
+      {
+        op: 'addFormControl',
+        page: 0,
+        control: 'number',
+        id: 'qty',
+        name: 'qty',
+        value: 2,
+        step: 1,
+        min: 1,
+        max: 10,
+      },
+      {
+        op: 'addFormControl',
+        page: 0,
+        control: 'select',
+        id: 'size',
+        options: ['S', 'M', 'L'],
+        value: 'M',
+      },
+    ])
+    expect(form(doc, 'mail')).toMatchObject({
+      label: 'Your e-mail',
+      fieldName: 'email',
+      placeholder: 'you@example.com',
+      fontSize: 18,
+      color: '#102030',
+      fill: '#f5f5f5',
+      stroke: '#333333',
+      strokeWidth: 2,
+      radius: 8,
+      width: 320,
+    })
+    expect([form(doc, 'r1').fieldName, form(doc, 'r2').fieldName]).toEqual(['plan', 'plan'])
+    expect(form(doc, 'r1').checked).toBe(true)
+    expect(form(doc, 'qty')).toMatchObject({
+      fieldName: 'qty',
+      value: '2',
+      step: 1,
+      min: 1,
+      max: 10,
+    })
+    expect(form(doc, 'size')).toMatchObject({ options: ['S', 'M', 'L'], value: 'M' })
+  })
+
+  it("addFormControl puts a control into a layout frame's flow", () => {
+    const { doc } = run(site(), [
+      { op: 'addFormControl', page: 0, control: 'text', id: 'name', parent: 'sec', label: 'Name' },
+      { op: 'addFormControl', page: 0, control: 'button', id: 'go', parent: 'sec', label: 'Send' },
+      { op: 'addFormControl', page: 0, control: 'email', id: 'mail', parent: 'sec', index: 1 },
+    ])
+    const sec = find(doc, 'sec') as GroupElement
+    expect(sec.children.map((c) => c.id)).toEqual(['h', 'mail', 'name', 'go'])
+    // in the flow: no absolute place, and the stored design is the layout's (heading 40 + gap 16)
+    expect(sec.children.every((c) => !c.layout?.absolute)).toBe(true)
+    const mail = form(doc, 'mail')
+    expect([mail.x, mail.y]).toEqual([40, 40 + 40 + 16])
+    expect(form(doc, 'name').y).toBe(mail.y + mail.height + 16)
+  })
+
+  it('setFormControl changes settings and style, one undo step', async () => {
+    const doc = run(site(), [
+      { op: 'addFormControl', page: 0, control: 'select', id: 'size', parent: 'sec' },
+    ]).doc
+    editor.loadDoc(doc)
+    const agent = createArtboardAgentSurface()
+    const value = <T>(reply: Reply<T>): T => {
+      if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
+      return reply.value
+    }
+    const before = serializeDoc(editor.doc)
+    value(await agent.beginRun({ runId: 'form', attachmentIds: [] }))
+    const result = value(
+      await agent.execute({
+        runId: 'form',
+        call: {
+          id: 'c1',
+          name: 'design_apply',
+          input: {
+            ops: [
+              {
+                op: 'setFormControl',
+                id: 'size',
+                set: {
+                  label: 'Size',
+                  name: 'size',
+                  options: ['Small', 'Medium', 'Large'],
+                  value: 'Medium',
+                  fontWeight: 700,
+                  fill: '#ffeecc',
+                },
+              },
+            ],
+          },
+        },
+      }),
+    )
+    value(await agent.endRun({ runId: 'form' }))
+    expect(result.isError, result.output).toBeFalsy()
+    expect(form(editor.doc, 'size')).toMatchObject({
+      label: 'Size',
+      fieldName: 'size',
+      options: ['Small', 'Medium', 'Large'],
+      value: 'Medium',
+      fontWeight: 700,
+      fill: '#ffeecc',
+    })
+    expect(value(await agent.undoRun({ runId: 'form' }))).toBe('undone')
+    expect(serializeDoc(editor.doc)).toBe(before)
+  })
+
+  it('form ops refuse fields a control does not have, with its fields', () => {
+    const doc = run(site(), [
+      { op: 'addFormControl', page: 0, control: 'checkbox', id: 'cb' },
+      { op: 'addFormControl', page: 0, control: 'text', id: 'tx' },
+      { op: 'addFormControl', page: 0, control: 'select', id: 'sel' },
+      { op: 'addFormControl', page: 0, control: 'number', id: 'num', name: 'price' },
+      { op: 'addFormControl', page: 0, control: 'button', id: 'btn' },
+    ]).doc
+    const set = (id: string, fields: object) =>
+      failure(doc, [{ op: 'setFormControl', id, set: fields }])
+    expect(set('cb', { placeholder: 'x' })).toMatch(
+      /a checkbox takes no placeholder \(its fields: .*checked/,
+    )
+    expect(set('cb', { fill: '#ff0000' })).toMatch(/a checkbox takes no fill/)
+    expect(set('tx', { checked: true })).toMatch(/a text input takes no checked/)
+    expect(set('tx', { options: ['a'] })).toMatch(/a text input takes no options/)
+    expect(set('sel', { step: 2 })).toMatch(/a select takes no step/)
+    expect(set('btn', { value: 'x' })).toMatch(/a button takes no value/)
+    expect(set('sel', { options: [] })).toMatch(/options/)
+    expect(set('sel', { options: ['a', 'a'] })).toMatch(/unique/)
+    expect(set('sel', { value: 'Z' })).toMatch(/one of its options/)
+    expect(set('num', { min: 5, max: 1 })).toMatch(/min 5 is above max 1/)
+    expect(set('num', { value: 'ten' })).toMatch(/a number/)
+    expect(set('num', { step: 0 })).toMatch(/step/)
+    expect(set('num', { name: '1x' })).toMatch(/not a name/)
+    expect(set('tx', { fontSize: 0 })).toMatch(/fontSize/)
+    expect(set('tx', { color: 'url(x)' })).toMatch(/color/)
+    expect(set('tx', { control: 'email' })).toMatch(/control/)
+    expect(set('h', { label: 'x' })).toMatch(/"h" is a text, not a form control/)
+    expect(
+      failure(doc, [{ op: 'addFormControl', page: 0, control: 'number', name: 'price' }]),
+    ).toMatch(/"price" is taken/)
+    expect(failure(doc, [{ op: 'addFormControl', page: 0, control: 'password' }])).toMatch(
+      /control/,
+    )
+    expect(
+      failure(doc, [{ op: 'addFormControl', page: 0, control: 'text', parent: 'tx' }]),
+    ).toMatch(/"tx" is a form, not a group/)
+    expect(failure(doc, [{ op: 'addFormControl', page: 0, control: 'text', id: 'tx' }])).toMatch(
+      /already used/,
+    )
+  })
+
+  it('form ops are offered on websites and apps only', () => {
+    for (const kind of ['design', 'deck'] as const)
+      expect(failure(site(kind), [{ op: 'addFormControl', page: 0, control: 'text' }])).toMatch(
+        /websites and apps/,
+      )
+    expect(
+      run(site('app'), [{ op: 'addFormControl', page: 0, control: 'text' }]).records,
+    ).toHaveLength(1)
+  })
+
+  for (const exact of [true, false])
+    it(`controls added by ops export as native labelled controls, as inserted ones do (${exact ? 'exact' : 'responsive'})`, () => {
+      const { doc } = run(
+        site(),
+        FORM_CONTROLS.map((control) => ({
+          op: 'addFormControl',
+          page: 0,
+          control,
+          parent: 'sec',
+          label: `Label ${control}`,
+          ...(control === 'radio' || control === 'checkbox' ? { checked: true } : {}),
+        })),
+      )
+      doc.pages[0]!.autoLayout = {
+        direction: 'column',
+        gap: 0,
+        padding: { t: 0, r: 0, b: 0, l: 0 },
+        align: 'stretch',
+        justify: 'start',
+      }
+      const files = buildHtmlFiles(doc, 'site', undefined, 'en', 'Pause', undefined, exact)
+      const html = files.get('index.html') as string
+      const parsed = new DOMParser().parseFromString(html, 'text/html')
+      const controls = [
+        ...parsed.body.querySelectorAll<HTMLInputElement>(
+          '.artboard-form input,.artboard-form textarea,.artboard-form select,.artboard-form button',
+        ),
+      ]
+      expect(controls).toHaveLength(8)
+      document.body.replaceChildren(...Array.from(parsed.body.childNodes))
+      const live = [
+        ...document.body.querySelectorAll<HTMLInputElement>(
+          '.artboard-form input,.artboard-form textarea,.artboard-form select,.artboard-form button',
+        ),
+      ]
+      for (const [i, control] of live.entries()) {
+        const kind = FORM_CONTROLS[i]!
+        if (kind === 'button') expect(control.textContent).toBe('Label button')
+        else expect(control.labels?.[0]?.textContent).toContain(`Label ${kind}`)
+      }
+      expect(live[2]!.type).toBe('number')
+      expect(live[2]!.value).toBe('0')
+      expect(live[4]!.checked).toBe(true)
+      document.body.replaceChildren()
+    })
+})
+
+describe('form ops through the agent surface', () => {
+  beforeEach(() => editor.loadDoc(createDocument({ width: 100, height: 100 })))
+
+  it('the design_apply catalog lists the form ops with the elements', async () => {
+    const { designOpCatalogBody } = await import('./design-ops')
+    const elements = designOpCatalogBody().groups.find((g) => g.name === 'elements')!
+    expect(elements.ops).toEqual(expect.arrayContaining(['addFormControl', 'setFormControl']))
+  })
+})

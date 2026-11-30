@@ -3324,6 +3324,146 @@
         },
         "group": "flyThrough"
       },
+      "addFormControl": {
+        "fields": {
+          "checked": {
+            "type": "boolean"
+          },
+          "color": {
+            "type": "string"
+          },
+          "control": {
+            "enum": [
+              "text",
+              "email",
+              "number",
+              "textarea",
+              "checkbox",
+              "radio",
+              "select",
+              "button"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "fill": {
+            "type": "string"
+          },
+          "fontFamily": {
+            "type": "string"
+          },
+          "fontSize": {
+            "maximum": 600,
+            "minimum": 6,
+            "type": "number",
+            "unit": "px"
+          },
+          "fontWeight": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "height": {
+            "type": "number",
+            "unit": "px"
+          },
+          "id": {
+            "type": "string"
+          },
+          "index": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          },
+          "max": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "min": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "parent": {
+            "type": "string"
+          },
+          "placeholder": {
+            "type": "string"
+          },
+          "radius": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
+          "step": {
+            "type": "number"
+          },
+          "stroke": {
+            "type": "string"
+          },
+          "strokeWidth": {
+            "maximum": 50,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "width": {
+            "type": "number",
+            "unit": "px"
+          },
+          "x": {
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "elements"
+      },
       "addLightField": {
         "fields": {
           "field": {
@@ -6931,6 +7071,19 @@
           }
         },
         "group": "flyThrough"
+      },
+      "setFormControl": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "set": {
+            "required": true,
+            "type": "object"
+          }
+        },
+        "group": "elements"
       },
       "setGrain": {
         "fields": {

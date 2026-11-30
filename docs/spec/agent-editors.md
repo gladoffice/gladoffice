@@ -846,6 +846,32 @@ keeps the flow order`).
   - `setSiteSettings {title?, description?, shareImage?, favicon?, lang?, url?, form?}`: a
     website's settings, which its HTML export writes into every page's head, and where its
     forms send (editors/website-app.md › Website settings, Form submission).
+  - **Form controls** (owner decision, 2026-11-30; editors/website-app.md, Form controls),
+    websites and apps only, as Elements offers them (any other document refuses them and
+    says where they are offered): `addFormControl {page, control, parent?, index?, id?}`
+    with the box (`x`, `y`, `width`, `height`) and the control's fields (`label`, `name`,
+    `value`, `placeholder`, `checked`, `step`, `min`, `max`, `options`, `fontFamily`,
+    `fontSize`, `fontWeight`, `color`, `fill`, `stroke`, `strokeWidth`, `radius`) adds one
+    control (`text`, `email`, `number`, `textarea`, `checkbox`, `radio`, `select`,
+    `button`) built by the editor's own factory, with the panel's defaults (a number
+    input is named `input1`, `input2`, … and starts at 0; a select starts with options 1, 2, 3).
+    `parent` puts it inside a group, at `index` of its children (default: last); in a layout
+    frame it joins the flow there, so a form field sits in its section's column instead of
+    over it. `setFormControl {id, set}` changes the same fields of an existing control.
+    Each field is checked as the form toolbar checks it, and a field the control does not
+    have is refused with the fields it has: `placeholder` only on text, email, number and
+    textarea; `checked` on checkbox and radio; `step` (> 0), `min` and `max` (null removes
+    one; min ≤ value ≤ max) on number; `options` (1–100 non-empty, unique) on select, whose
+    `value` must be one of them or empty; `value` on everything but button; `fill`,
+    `stroke`, `strokeWidth` and `radius` not on checkbox and radio; a number input's `name`
+    is a formula word, unique (as `setInteractive`), a radio's `name` is shared by its group.
+    Every export draws an op's control as it draws one inserted by hand (the same element),
+    and `design_read` shows each control's kind, label, name, value and settings as `form`
+    (`agent/form-ops.test.ts`: "addFormControl adds every control a website offers, as
+    Elements does", "addFormControl puts a control into a layout frame's flow",
+    "setFormControl changes settings and style, one undo step", "form ops refuse fields a
+    control does not have, with its fields", "form ops are offered on websites and apps
+    only", "controls added by ops export as native labelled controls, as inserted ones do").
   - `importDesignMd {markdown}`: a project's DESIGN.md as the design (colour, fonts and
     corners, as the Design panel's Import DESIGN.md…; stylepick.md 8.1); in the app it is
     alone in its batch, one undo step.
