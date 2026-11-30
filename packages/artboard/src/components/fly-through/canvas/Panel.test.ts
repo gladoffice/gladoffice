@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // The canvas's side panel and overview map (docs/spec/fly-through.md, 10.8).
 import { fireEvent, render } from '@testing-library/svelte'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../../store/editorStore.svelte'
 import type { CanvasFlyThrough } from '../../../types-fly-through'
 import { createDocument, createShape } from '../../../utils/factory'
@@ -156,6 +156,61 @@ describe('the canvas panel', () => {
     expect(canvas().decorations).toBeUndefined()
   })
 
+  it('Add text, its Text field, Add picture and Slight depth edit the plane, one undo step each', async () => {
+    const { container } = render(Panel, { props: { target: {}, stop: 'b' } })
+    const before = editor.past.length
+    await fireEvent.click(container.querySelector('[data-canvas-add="text"]')!)
+    const text = () => canvas().decorations![0]!.element as { type: string; text: string }
+    expect(text().type).toBe('text')
+    expect(text().text).toBe('Text')
+    const field = container.querySelector<HTMLTextAreaElement>('textarea.text')!
+    await fireEvent.change(field, { target: { value: 'Welcome' } })
+    expect(text().text).toBe('Welcome')
+
+    // a picture file: read, sized to 640 px on its long side
+    class LoadedImage {
+      naturalWidth = 320
+      naturalHeight = 160
+      onload: (() => void) | null = null
+      set src(_: string) {
+        queueMicrotask(() => this.onload?.())
+      }
+    }
+    const realImage = globalThis.Image
+    globalThis.Image = LoadedImage as unknown as typeof Image
+    try {
+      const input = container.querySelector<HTMLInputElement>('input[type="file"]')!
+      Object.defineProperty(input, 'files', {
+        configurable: true,
+        value: [new File(['png'], 'sun.png', { type: 'image/png' })],
+      })
+      await fireEvent.change(input)
+      await vi.waitFor(() => expect(canvas().decorations).toHaveLength(2))
+    } finally {
+      globalThis.Image = realImage
+    }
+    const picture = canvas().decorations![1]!.element as {
+      type: string
+      src: string
+      width: number
+      height: number
+    }
+    expect(picture.type).toBe('image')
+    expect(picture.src).toMatch(/^data:image\/png;base64,/)
+    expect([picture.width, picture.height]).toEqual([640, 320])
+
+    const depth = [...container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].at(
+      -1,
+    )!
+    await fireEvent.click(depth)
+    expect(canvas().depth).toEqual({})
+    expect(editor.past.length).toBe(before + 4)
+    await fireEvent.click(depth)
+    expect(canvas().depth).toBeUndefined()
+    editor.undo()
+    expect(editor.documentNow.flyThrough).toMatchObject({ depth: {} })
+  })
+
   it("the slide's selected elements move onto the plane, in one undo step", async () => {
     editor.selection = ['sel']
     const { container } = render(Panel, { props: { target: {}, stop: 'b' } })
@@ -187,6 +242,23 @@ describe('the canvas panel', () => {
     )!
     await fireEvent.click(depth)
     expect(canvas().depth).toEqual({})
+  })
+
+  it('on the map the arrow keys move the picked board and Delete removes a picked decoration', async () => {
+    const { container } = render(Panel, { props: { target: {}, stop: 'b' } })
+    const map = document.querySelector<HTMLElement>('[data-canvas-map]')!
+    canvasMap.pick = { board: 'b' }
+    const past = editor.past.length
+    await fireEvent.keyDown(map, { key: 'ArrowRight' })
+    await fireEvent.keyDown(map, { key: 'ArrowDown', shiftKey: true })
+    expect(canvas().boards!.b).toMatchObject({ x: 4010, y: 640 })
+    expect(editor.past.length).toBe(past + 2)
+    // a decoration: Delete takes it off the plane
+    await fireEvent.click(container.querySelector('[data-canvas-add="shape"]')!)
+    expect(canvas().decorations).toHaveLength(1)
+    await fireEvent.keyDown(map, { key: 'Delete' })
+    expect(canvas().decorations).toBeUndefined()
+    expect(canvasMap.pick).toBeNull()
   })
 })
 

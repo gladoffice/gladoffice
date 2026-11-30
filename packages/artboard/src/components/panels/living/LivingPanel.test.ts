@@ -14,6 +14,7 @@ import { overlays } from '../../overlays.svelte'
 import { openCanvasMenu } from '../../canvas/contextMenu'
 import { closeEditor, openEditor, stubBrowser } from '../../test-editor'
 import { openLivingPanel } from '../living-open'
+import LivingOverlay from './LivingOverlay.svelte'
 import LivingPanel from './LivingPanel.svelte'
 import { session } from './session.svelte'
 import { clearToast, lastToast } from '../../../../dev/src/toasts'
@@ -256,6 +257,87 @@ describe('the Living Photo panel', () => {
     const seed = living()!.seed
     await fireEvent.click(document.querySelector('[data-living-shuffle]')!)
     expect(living()!.seed).not.toBe(seed)
+  })
+})
+
+describe('the panel and the canvas tools', () => {
+  /** the panel and the canvas overlay, the overlay's frame laid out at the picture's size */
+  async function openTools(more: Partial<ImageElement> = {}) {
+    openDoc({ width: 400, height: 300, ...more })
+    await openPanel()
+    render(LivingOverlay)
+    await settled()
+    const frame = document.querySelector<HTMLElement>('[data-living-overlay]')!
+    const { zoom } = editor
+    frame.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 400 * zoom, height: 300 * zoom }) as DOMRect
+    /** a point at photo coordinates (u, v) */
+    const at = (u: number, v: number) => ({ clientX: 400 * zoom * u, clientY: 300 * zoom * v })
+    return { frame, at }
+  }
+
+  it('Detect finds the horizon, the sun and the masks again and keeps the layers', async () => {
+    openDoc({ living: { ...sea(), layers: presetLayers('lake'), horizon: 0.2, sun: [0.1, 0.1] } })
+    await openPanel()
+    const before = editor.past.length
+    await fireEvent.click(document.querySelector('[data-living-detect]')!)
+    await vi.waitFor(() => expect(living()!.horizon).toBe(0.5))
+    expect(living()).toMatchObject({
+      sun: [0.5, 0.25],
+      masks: expect.stringMatching(/^data:image\/png;base64,/),
+      layers: presetLayers('lake'),
+    })
+    expect(editor.past.length).toBe(before + 1)
+    editor.undo()
+    expect(living()!.horizon).toBe(0.2)
+  })
+
+  it('Fill fills the water where the picture is clicked, one undo step', async () => {
+    const { frame, at } = await openTools({ living: sea() })
+    await vi.waitFor(() => expect(session.masks).not.toBeNull())
+    session.channel = 'water'
+    await fireEvent.click(document.querySelector('[data-living-fill]')!)
+    expect(session.tool).toBe('fill')
+    expect(document.querySelector('[data-living-fill]')!.getAttribute('aria-pressed')).toBe('true')
+    const before = editor.past.length
+    await fireEvent.pointerDown(frame, { button: 0, ...at(0.5, 0.8) })
+    await vi.waitFor(() => expect(editor.past.length).toBe(before + 1))
+    expect(session.hasWater).toBe(true)
+    expect(living()!.masks).toMatch(/^data:image\/png;base64,/)
+    // Fill again: back to the brush
+    await fireEvent.click(document.querySelector('[data-living-fill]')!)
+    expect(session.tool).toBe('brush')
+    // Escape puts the tool down
+    await fireEvent.keyDown(window, { key: 'Escape' })
+    expect(session.tool).toBeNull()
+  })
+
+  it('Place sun puts the sun where the picture is clicked; the handles drag the sun and the horizon', async () => {
+    const { frame, at } = await openTools({ living: { ...sea(), horizon: 0.5 } })
+    await fireEvent.click(document.querySelector('[data-living-place-sun="row"]')!)
+    expect(session.tool).toBe('sun')
+    await fireEvent.pointerDown(frame, { button: 0, ...at(0.25, 0.25) })
+    flushSync()
+    expect(living()!.sun![0]).toBeCloseTo(0.25, 1)
+    expect(living()!.sun![1]).toBeCloseTo(0.25, 1)
+    expect(session.tool).toBeNull()
+
+    // the sun handle drags the sun, the horizon line the horizon: one undo step each
+    const drag = async (handle: Element, to: { clientX: number; clientY: number }) => {
+      await fireEvent.pointerDown(handle, { button: 0, clientX: 0, clientY: 0 })
+      window.dispatchEvent(new PointerEvent('pointermove', { ...to, bubbles: true }))
+      window.dispatchEvent(new PointerEvent('pointerup', { ...to, bubbles: true }))
+      flushSync()
+    }
+    const before = editor.past.length
+    await drag(document.querySelector('[data-living-sun]')!, at(0.75, 0.3))
+    expect(living()!.sun![0]).toBeCloseTo(0.75, 1)
+    expect(living()!.sun![1]).toBeCloseTo(0.3, 1)
+    await drag(document.querySelector('[data-living-horizon]')!, at(0.5, 0.6))
+    expect(living()!.horizon).toBeCloseTo(0.6, 1)
+    expect(editor.past.length).toBe(before + 2)
+    editor.undo()
+    expect(living()!.horizon).toBe(0.5)
   })
 })
 

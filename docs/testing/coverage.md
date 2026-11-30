@@ -33,6 +33,10 @@ its guard; the map itself is `docs/testing/coverage/<area>.json`.
 One JSON file per area: a kind (`docs`, `sheets`, `pdf`, …), a shared editor (`artboard` for
 Design, Slides, Website & App and Video), or a shared surface (`shell`).
 
+The style site and the Knowledge site (`apps/styles-site`) are not in the map (owner decision,
+2026-11-30): they are static content sites, not the app, and their own tests
+(`apps/styles-site/tests`: build, links, SEO, i18n and the Knowledge content) cover them.
+
 ```json
 {
   "area": "docs",
@@ -64,7 +68,12 @@ Design, Slides, Website & App and Video), or a shared surface (`shell`).
   root), `pattern` (a regular expression; its first capture group or group `id` is the id),
   optional `flags`, `prefix` (prepended to each id) and `min` (the least number of ids it must
   find, default 1). A source covers one registry: a palette, a ribbon model, a menu list, a
-  shortcut table, an op catalogue.
+  shortcut table, an op catalogue. A component whose buttons have no label key to match (a
+  ternary or attribute label, an icon) gets a source on what its controls carry instead: a
+  `data-command` or other `data-` attribute, a class, or its handlers' names
+  (`onclick={addShape}`, `onclick={() => arrange(…)}`; the Fly-through panels in
+  `artboard.json`), one source per file with its own prefix, so a new control in that file
+  needs its entry.
 - `commands` holds one entry per command:
   - `id`: stable, `<surface>.<name>`, unique in the area;
   - `label`: the label's i18n key (its English source string), when it has one;
@@ -100,22 +109,22 @@ The guard runs in the push tier's checks.
 
 | Area      | Commands |  Covered | Partial | Missing |  Exempt |
 | --------- | -------: | -------: | ------: | ------: | ------: |
-| ai-design |      168 |      168 |       0 |       0 |       0 |
-| artboard  |      650 |      602 |       0 |       0 |      48 |
-| audio     |      119 |      119 |       0 |       0 |       0 |
+| ai-design |      169 |      169 |       0 |       0 |       0 |
+| artboard  |      746 |      698 |       0 |       0 |      48 |
+| audio     |      123 |      123 |       0 |       0 |       0 |
 | cli       |      175 |      163 |       0 |       0 |      12 |
 | code      |       39 |       39 |       0 |       0 |       0 |
-| docs      |      654 |      631 |       0 |       0 |      23 |
-| image     |      333 |      331 |       0 |       0 |       2 |
-| music     |      224 |      221 |       0 |       0 |       3 |
-| pdf       |      408 |      359 |       0 |       0 |      49 |
-| scene3d   |      264 |      259 |       0 |       0 |       5 |
-| sheets    |      472 |      452 |       0 |       0 |      20 |
-| shell     |      256 |      253 |       0 |       0 |       3 |
-| slides    |      482 |      482 |       0 |       0 |       0 |
-| svg       |      271 |      271 |       0 |       0 |       0 |
+| docs      |      665 |      642 |       0 |       0 |      23 |
+| image     |      343 |      341 |       0 |       0 |       2 |
+| music     |      239 |      236 |       0 |       0 |       3 |
+| pdf       |      421 |      372 |       0 |       0 |      49 |
+| scene3d   |      265 |      260 |       0 |       0 |       5 |
+| sheets    |      475 |      455 |       0 |       0 |      20 |
+| shell     |      271 |      268 |       0 |       0 |       3 |
+| slides    |      483 |      483 |       0 |       0 |       0 |
+| svg       |      282 |      282 |       0 |       0 |       0 |
 | video     |      149 |      149 |       0 |       0 |       0 |
 | viewers   |      168 |      166 |       0 |       0 |       2 |
-| **All**   | **4832** | **4665** |   **0** |   **0** | **167** |
+| **All**   | **5013** | **4846** |   **0** |   **0** | **167** |
 
 <!-- coverage-counts:end -->

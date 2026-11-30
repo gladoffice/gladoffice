@@ -91,6 +91,26 @@ describe('slides layout', () => {
     expect(next.querySelector('[data-slide-rail]')).not.toBeNull()
   })
 
+  it('Hide notes folds the speaker notes and Show notes brings them back, notes kept', async () => {
+    const { host } = await open(deck)
+    const notes = () => host.querySelector<HTMLTextAreaElement>('textarea[data-speaker-notes]')
+    notes()!.value = 'Thank the hosts'
+    notes()!.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    expect(editor.page.notes).toBe('Thank the hosts')
+    const toggle = () => host.querySelector<HTMLButtonElement>('[data-command="notes.toggle"]')!
+    expect(toggle().getAttribute('aria-label')).toBe('Hide notes')
+    toggle().click()
+    flushSync()
+    expect(notes()).toBeNull()
+    expect(toggle().getAttribute('aria-expanded')).toBe('false')
+    expect(toggle().getAttribute('aria-label')).toBe('Show notes')
+    toggle().click()
+    flushSync()
+    expect(notes()!.value).toBe('Thank the hosts')
+    expect(editor.page.notes).toBe('Thank the hosts')
+  })
+
   it('folding the rail holds within the open deck', async () => {
     const { host } = await open(deck)
     host.querySelector<HTMLElement>('[data-add-slide]')!.click()

@@ -11,7 +11,8 @@ vi.mock('./library', () => ({
   searchPieces: async () => [],
 }))
 
-const { deleteItem, moveItem, placePiece, setGround, setTheme, stripOf } = await import('./actions')
+const { deleteItem, moveItem, placePiece, setGround, setHero, setTheme, stripOf } =
+  await import('./actions')
 
 const strip = () => stripOf(editor.doc, {})!
 
@@ -64,5 +65,18 @@ describe.skipIf(!hasLibrary)('the platformer panel edits', () => {
     expect(strip().hero!.asset).toBe('people-backpacker-flat-cut')
     editor.undo()
     expect(strip().theme).toBe('meadow')
+  })
+
+  it('the hero tiles pick a hero of the theme and None takes it out, one undo step each', async () => {
+    const before = editor.past.length
+    await setHero({}, 'people-pf-knight-teal-pixel')
+    expect(strip().hero!.asset).toBe('people-pf-knight-teal-pixel')
+    expect(strip().assets!['people-pf-knight-teal-pixel']).toMatch(/^<svg/)
+    await setHero({}, null)
+    // null: no hero, not the theme's default one
+    expect(strip().hero).toBeNull()
+    expect(editor.past.length).toBe(before + 2)
+    editor.undo()
+    expect(strip().hero!.asset).toBe('people-pf-knight-teal-pixel')
   })
 })

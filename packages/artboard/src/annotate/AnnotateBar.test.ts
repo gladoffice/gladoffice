@@ -155,6 +155,15 @@ it('the annotate bar arms tools, places pins with notes and leaves with Esc', as
   flushSync()
   expect(annotate.set!.pins).toHaveLength(2)
   expect(layer.querySelectorAll('[data-pin]')).toHaveLength(2)
+  // Remove pin takes that pin and its note out; a third placed and removed leaves two
+  await fireEvent.pointerDown(layer, at(80, 90))
+  flushSync()
+  expect(annotate.set!.pins).toHaveLength(3)
+  await fireEvent.click($('[aria-label="Remove pin 3"]')!)
+  flushSync()
+  expect(annotate.set!.pins).toHaveLength(2)
+  expect(annotate.set!.pins[0]!.note).toBe('bigger')
+  expect(layer.querySelectorAll('[data-pin]')).toHaveLength(2)
   await fireEvent.input($('[data-annotate-comment]')!, { target: { value: 'Tidy this up' } })
   // Send: the dock gets the launch with the text and both pictures
   const send = $<HTMLButtonElement>('[data-annotate-send]')!

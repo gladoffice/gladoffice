@@ -1100,7 +1100,7 @@
       "id": "audio-clip.duck",
       "status": "covered",
       "tests": [
-        "packages/artboard/src/components/video/AudioLanes.test.ts › Duck under voice turns ducking on with the defaults",
+        "packages/artboard/src/components/video/AudioLanes.test.ts › Duck under voice is on by default, edits its numbers and turns off as duck false and on again",
         "e2e/web/video-audio.spec.ts › an audio clip's Speed and Duck under voice"
       ],
       "label": "Duck under voice",
@@ -1112,7 +1112,7 @@
       "id": "audio-clip.duck-fields",
       "status": "covered",
       "tests": [
-        "packages/artboard/src/components/video/AudioLanes.test.ts › Duck under voice turns ducking on with the defaults, edits its numbers"
+        "packages/artboard/src/components/video/AudioLanes.test.ts › Duck under voice is on by default, edits its numbers"
       ],
       "label": "Duck (dB), Attack (ms), Release (ms)",
       "surface": "dialog",

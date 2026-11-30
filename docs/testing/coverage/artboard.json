@@ -1081,6 +1081,266 @@
       "pattern": "(?<=(?:\\b(?:title|label|aria-label)=\\{|\\blabel: )[^}\\n]*)\\bt\\('([^']+)'\\)",
       "prefix": "stylepicker.round.",
       "min": 1
+    },
+    {
+      "id": "fly-through.mode",
+      "files": ["packages/artboard/src/components/fly-through/FlyThroughMode.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "fly-through.mode.",
+      "min": 3
+    },
+    {
+      "id": "fly-through.ribbon",
+      "files": ["packages/artboard/src/components/fly-through/FlyThroughRibbon.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "fly-through.ribbon.",
+      "min": 1
+    },
+    {
+      "id": "fly-through.inline",
+      "files": [
+        "packages/artboard/src/components/fly-through/FlyThroughMode.svelte",
+        "packages/artboard/src/components/fly-through/FlyThroughRibbon.svelte",
+        "packages/artboard/src/components/fly-through/TransitionChip.svelte",
+        "packages/artboard/src/components/fly-through/layers/Panel.svelte",
+        "packages/artboard/src/components/fly-through/space/Panel.svelte"
+      ],
+      "pattern": "\\bdata-(?:fly-through-)?(slides|reveal|space|chip|ease|layer-depth|board-shape)\\b",
+      "prefix": "fly-through.",
+      "min": 7
+    },
+    {
+      "id": "fly-through.view-toggle",
+      "files": ["packages/artboard/src/components/fly-through/FlyThroughCanvas.svelte"],
+      "pattern": "class=\"(space-view-toggle)\"",
+      "prefix": "fly-through."
+    },
+    {
+      "id": "fly-through.canvas-map",
+      "files": ["packages/artboard/src/components/fly-through/canvas/Map.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "fly-through.canvas-map.",
+      "min": 3
+    },
+    {
+      "id": "fly-through.canvas",
+      "files": ["packages/artboard/src/components/fly-through/canvas/Panel.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "fly-through.canvas.",
+      "min": 10
+    },
+    {
+      "id": "fly-through.fixed",
+      "files": ["packages/artboard/src/components/fly-through/fixed/Panel.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "fly-through.fixed.",
+      "min": 4
+    },
+    {
+      "id": "fly-through.layers",
+      "files": ["packages/artboard/src/components/fly-through/layers/Panel.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "fly-through.layers.",
+      "min": 5
+    },
+    {
+      "id": "fly-through.object",
+      "files": ["packages/artboard/src/components/fly-through/model/PageObject.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "fly-through.object.",
+      "min": 1
+    },
+    {
+      "id": "fly-through.model",
+      "files": ["packages/artboard/src/components/fly-through/model/Panel.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "fly-through.model.",
+      "min": 2
+    },
+    {
+      "id": "fly-through.road",
+      "files": ["packages/artboard/src/components/fly-through/road/Panel.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "fly-through.road.",
+      "min": 3
+    },
+    {
+      "id": "fly-through.space-env",
+      "files": ["packages/artboard/src/components/fly-through/space/Environment.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "fly-through.space-env.",
+      "min": 2
+    },
+    {
+      "id": "fly-through.globe",
+      "files": ["packages/artboard/src/components/fly-through/space/GlobeStop.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "fly-through.globe.",
+      "min": 1
+    },
+    {
+      "id": "fly-through.globe-off",
+      "files": ["packages/artboard/src/components/fly-through/space/GlobeStop.svelte"],
+      "pattern": "\\{t\\('(Not over the globe)\\|3D space'\\)\\}",
+      "prefix": "fly-through.globe."
+    },
+    {
+      "id": "fly-through.space-objects",
+      "files": ["packages/artboard/src/components/fly-through/space/Objects.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "fly-through.space-objects.",
+      "min": 4
+    },
+    {
+      "id": "fly-through.space",
+      "files": ["packages/artboard/src/components/fly-through/space/Panel.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "fly-through.space.",
+      "min": 6
+    },
+    {
+      "id": "fly-through.strip-item",
+      "files": ["packages/artboard/src/components/fly-through/strip/Overlay.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "fly-through.strip-item.",
+      "min": 2
+    },
+    {
+      "id": "fly-through.strip",
+      "files": ["packages/artboard/src/components/fly-through/strip/Panel.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "fly-through.strip.",
+      "min": 4
+    },
+    {
+      "id": "living",
+      "files": ["packages/artboard/src/components/panels/living/LivingPanel.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "living.",
+      "min": 8
+    },
+    {
+      "id": "living.buttons",
+      "files": [
+        "packages/artboard/src/components/panels/living/LivingPanel.svelte",
+        "packages/artboard/src/components/panels/living/LivingLayers.svelte"
+      ],
+      "pattern": "\\bdata-living-(remove|place-sun|disclose)\\b",
+      "prefix": "living.",
+      "min": 3
+    },
+    {
+      "id": "living.layers",
+      "files": ["packages/artboard/src/components/panels/living/LivingLayers.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "living.layers.",
+      "min": 1
+    },
+    {
+      "id": "living.overlay",
+      "files": ["packages/artboard/src/components/panels/living/LivingOverlay.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "living.overlay.",
+      "min": 2
+    },
+    {
+      "id": "dialog.site-settings",
+      "files": ["packages/artboard/src/components/dialogs/SiteSettingsDialog.svelte"],
+      "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
+      "prefix": "dialog.site-settings.",
+      "min": 3
+    },
+    {
+      "id": "dialog.post-details",
+      "files": ["packages/artboard/src/components/dialogs/PostDetailsDialog.svelte"],
+      "pattern": "<button type=\"(submit)\"",
+      "prefix": "dialog.post-details."
+    },
+    {
+      "id": "dialog.recording",
+      "files": ["packages/artboard/src/components/dialogs/RecordingBar.svelte"],
+      "pattern": "\\bdata-recording-(stop)\\b",
+      "prefix": "dialog.recording."
+    },
+    {
+      "id": "annotate.pins",
+      "files": ["packages/artboard/src/annotate/AnnotateBar.svelte"],
+      "pattern": "\\bannotate\\.(removePin)\\(",
+      "prefix": "annotate."
+    },
+    {
+      "id": "canvas.placeholder-upload",
+      "files": ["packages/artboard/src/components/canvas/PlaceholderUpload.svelte"],
+      "pattern": "class=\"artboard-(placeholder-upload)\"",
+      "prefix": "canvas."
+    },
+    {
+      "id": "panel.site-pages",
+      "files": [
+        "packages/artboard/src/components/panels/SiteAddMenu.svelte",
+        "packages/artboard/src/components/panels/StandardPagesBlock.svelte"
+      ],
+      "pattern": "((?<=\\bdata-)new-article\\b|(?<=toggle\\(')(?:article|lists)(?='))",
+      "prefix": "panel.site.",
+      "min": 3
+    },
+    {
+      "id": "panel.icons.qr",
+      "files": ["packages/artboard/src/components/panels/IconsSection.svelte"],
+      "pattern": "data-command=\"(panel\\.icons\\.Add a QR code)\""
+    },
+    {
+      "id": "panel.status.strip",
+      "files": ["packages/artboard/src/components/panels/StatusBar.svelte"],
+      "pattern": "data-command=\"(panel\\.status\\.Pages)\""
+    },
+    {
+      "id": "toolbar.text.warp",
+      "files": ["packages/artboard/src/components/pickers/WarpGallery.svelte"],
+      "pattern": "\\bdata-warp-(preset)=",
+      "prefix": "toolbar.text.warp-"
+    },
+    {
+      "id": "responsive.layout.reset",
+      "files": ["packages/artboard/src/components/responsive/LayoutPanel.svelte"],
+      "pattern": "\\bdata-(reset-breakpoint)\\b",
+      "prefix": "responsive.layout."
+    },
+    {
+      "id": "toolbar.generated.suggested",
+      "files": ["packages/artboard/src/components/toolbar/SuggestedPictures.svelte"],
+      "pattern": "\\bdata-(suggested-picture)=",
+      "prefix": "toolbar.generated."
+    },
+    {
+      "id": "gallery.card",
+      "files": ["packages/artboard/src/gallery/TemplateCard.svelte"],
+      "pattern": "href=\\{(templateHref)\\(",
+      "prefix": "gallery.card."
+    },
+    {
+      "id": "gallery.preview.actions",
+      "files": ["packages/artboard/src/gallery/TemplatePreview.svelte"],
+      "pattern": "((?<=onchange=\\{\\(e\\) => )onLang(?=\\()|(?<=onclick=\\{)onUse(?=\\}))",
+      "prefix": "gallery.preview.",
+      "min": 2
+    },
+    {
+      "id": "gallery.strip",
+      "files": ["packages/artboard/src/gallery/TemplateStrip.svelte"],
+      "pattern": "((?<=\\bdata-)see-all\\b|(?<=follow\\(event, \\(\\) => )onCategory(?=\\?))",
+      "prefix": "gallery.strip.",
+      "min": 2
+    },
+    {
+      "id": "stylepicker.session",
+      "files": [
+        "packages/artboard/src/stylepicker/StylePicker.svelte",
+        "packages/artboard/src/stylepicker/StylePickerHeader.svelte"
+      ],
+      "pattern": "class=\"(start-again|filters-toggle)\"",
+      "prefix": "stylepicker.",
+      "min": 2
     }
   ],
   "commands": [
@@ -7949,6 +8209,1001 @@
       "tests": [],
       "status": "exempt",
       "note": "the name of the group of view buttons, which fold into More on a phone (command search's path, docs/spec/command-search.md), not a command; each button has its own entry"
+    },
+    {
+      "id": "fly-through.mode.choose",
+      "label": "Fly-through kind (in the scene, a 2D canvas, a road, …)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/FlyThroughMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › a deck without a fly-through offers every kind"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.mode.done",
+      "label": "Done / None",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/FlyThroughMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › Fly-through switches between Page mode and Fly-through mode",
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › a deck without a fly-through offers every kind"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.mode.preview",
+      "label": "Preview transition",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/FlyThroughMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › Preview transition plays the move to the next slide and gives the canvas back",
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › Preview transition plays a flat slide transition over the moving fly-through"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.slides",
+      "label": "Slides / Sections / Scenes: in the scene, on a 2D canvas, normal transitions",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/FlyThroughMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › the Slides control sets slides in one undo step and offers no 2D canvas on a canvas kind",
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › the Scenes control is offered on a video"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.reveal",
+      "label": "Zoom reveal",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/FlyThroughMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › the Zoom reveal checkbox sets the stop reveal in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.ribbon.go",
+      "label": "Go to stop {n}",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/FlyThroughRibbon.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › the ribbon shows a marker per slide and dragging between two sets the gap",
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › a website page’s sections are its stops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.space",
+      "label": "Drag to change the distance (ribbon gap)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/FlyThroughRibbon.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › the ribbon shows a marker per slide and dragging between two sets the gap"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.chip",
+      "label": "Transition chip (its duration and the move of a 3D object)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/TransitionChip.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › a fly-through edit is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.ease",
+      "label": "Easing",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/TransitionChip.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › a fly-through edit is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.space-view-toggle",
+      "label": "Orbit view / View from stop",
+      "surface": "canvas",
+      "defined": "packages/artboard/src/components/fly-through/FlyThroughCanvas.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/fly-through-mode.test.ts › Orbit view and View from stop switch the canvas view without editing the deck",
+        "e2e/web/slides-fly-through.spec.ts › the camera gizmo moves a stop's camera in the orbit view, and undo puts it back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.canvas-map.start",
+      "label": "Canvas map: pan, move, scale and turn",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/canvas/Map.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/canvas/Panel.test.ts › the map selects a board, makes its slide current and drags it in one undo step",
+        "packages/artboard/src/components/fly-through/canvas/map.test.ts › the overview map moves, turns and scales a board in one undo step",
+        "e2e/web/canvas-fly-through.spec.ts › a canvas camera stop shows the overview and a click flies to a board"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.canvas-map.key",
+      "label": "Canvas map keys (arrows move, Delete removes a decoration)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/canvas/Map.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/canvas/Panel.test.ts › on the map the arrow keys move the picked board and Delete removes a picked decoration"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.canvas-map.addCameraStop",
+      "label": "Add camera stop here (canvas)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/canvas/Map.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/canvas/Panel.test.ts › Add camera stop here adds an empty slide framed as the map shows, one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.canvas.setShape",
+      "label": "Board shape (canvas)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/canvas/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/canvas/Panel.test.ts › the Shape choice writes the picked board at its default place and Rounded clears its shape"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.canvas.arrange",
+      "label": "Align, distribute, arrange in a circle",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/canvas/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/canvas/Panel.test.ts › with two boards selected the panel offers align, distribute and arrange in a circle",
+        "packages/artboard/src/components/fly-through/canvas/Panel.test.ts › distribute spaces three selected boards in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.canvas.addShape",
+      "label": "Add shape (canvas decoration)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/canvas/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/canvas/Panel.test.ts › adding a decoration puts it on the plane in view"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.canvas.addText",
+      "label": "Add text (canvas decoration)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/canvas/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/canvas/Panel.test.ts › Add text, its Text field, Add picture and Slight depth edit the plane, one undo step each"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.canvas.addPicture",
+      "label": "Add picture (canvas decoration)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/canvas/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/canvas/Panel.test.ts › Add text, its Text field, Add picture and Slight depth edit the plane, one undo step each"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.canvas.setText",
+      "label": "Text (canvas decoration)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/canvas/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/canvas/Panel.test.ts › Add text, its Text field, Add picture and Slight depth edit the plane, one undo step each"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.canvas.setDepth",
+      "label": "Slight depth",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/canvas/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/canvas/Panel.test.ts › Add text, its Text field, Add picture and Slight depth edit the plane, one undo step each",
+        "packages/artboard/src/components/fly-through/canvas/Panel.test.ts › the map selects a board, makes its slide current and drags it in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.canvas.moveToPlane",
+      "label": "Move the selected elements onto the plane",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/canvas/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/canvas/Panel.test.ts › the slide's selected elements move onto the plane, in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.canvas.setLift",
+      "label": "Lift (canvas decoration)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/canvas/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/canvas/Panel.test.ts › adding a decoration puts it on the plane in view"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.canvas.remove",
+      "label": "Remove (canvas decoration)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/canvas/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/canvas/Panel.test.ts › adding a decoration puts it on the plane in view"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.fixed.moveIntoScene",
+      "label": "Move the selected elements into the scene",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/fixed/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/fixed/Panel.test.ts › moving the selected elements into the scene makes them scene objects",
+        "e2e/web/fixed-fly-through.spec.ts › a fixed camera deck plays in Present: the objects tween to the next stop"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.fixed.setHere",
+      "label": "At this stop: place, size, turn, opacity, colour",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/fixed/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/fixed/Panel.test.ts › editing the picked object's place at a stop records its state there in one undo step",
+        "packages/artboard/src/components/fly-through/fixed/Panel.test.ts › the colour at a stop keys the object's fill there"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.fixed.inBetween",
+      "label": "In between",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/fixed/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/fixed/Panel.test.ts › editing the picked object's place at a stop records its state there in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.fixed.remove",
+      "label": "Remove from the scene",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/fixed/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/fixed/Panel.test.ts › Remove from the scene takes it out"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.layers.moveWithKeys",
+      "label": "Reorder a background layer (Alt+arrow, drag)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/layers/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/layers/Panel.test.ts › the panel adds, reorders, removes and sets the depth of a layer, one undo step each"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.layers.edit",
+      "label": "Remove layer",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/layers/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/layers/Panel.test.ts › the panel adds, reorders, removes and sets the depth of a layer, one undo step each"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.layer-depth",
+      "label": "Depth of a background layer",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/layers/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/layers/Panel.test.ts › dragging a depth slider previews without an undo step and writes on release",
+        "packages/artboard/src/components/fly-through/layers/Panel.test.ts › the panel adds, reorders, removes and sets the depth of a layer, one undo step each"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.layers.add",
+      "label": "+ Add layer: gradient, theme pieces, library picture",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/layers/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/layers/Panel.test.ts › the panel adds, reorders, removes and sets the depth of a layer, one undo step each",
+        "packages/artboard/src/components/fly-through/layers/Panel.test.ts › the panel offers a road only sky layers and a 3D object only standing ones"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.layers.addFile",
+      "label": "Picture from a file…",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/layers/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/layers/Panel.test.ts › a picture file is embedded as a background layer in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.layers.choosePreset",
+      "label": "Presets (background layers)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/layers/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/layers/Panel.test.ts › a preset fills the layers"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.object.press",
+      "label": "3D object gizmo: move, turn, resize",
+      "surface": "canvas",
+      "defined": "packages/artboard/src/components/fly-through/model/PageObject.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/model/gizmo.test.ts › drags move, size and turn the pose",
+        "packages/artboard/src/components/fly-through/model/gizmo.test.ts › the 3D object is posed per slide with the gizmo in Page mode"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.model.useModel",
+      "label": "From the model library / From a file / Replace model",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/model/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/model/gizmo.test.ts › From the model library and From a file replace the model, one undo step each"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.model.editStop",
+      "label": "Pose on this slide, Same as previous, the move arriving here",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/model/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/model/gizmo.test.ts › the panel sets the pose, Same as previous and the move arriving at the stop"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.road.down",
+      "label": "Route map: drag a stop",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/road/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/road/Panel.test.ts › a dot a stop; dragging one sideways bends the road and along it sets its gap, one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.road.key",
+      "label": "Route map: arrow keys move a stop",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/road/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/road/Panel.test.ts › the arrow keys move a stop, and the scenery select sets the theme, one undo step each"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.road.setTheme",
+      "label": "Scenery (road)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/road/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/road/Panel.test.ts › the arrow keys move a stop, and the scenery select sets the theme, one undo step each",
+        "packages/artboard/src/components/fly-through/road/Panel.test.ts › the scenery picker lists the four ice themes by name"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.space-env.setEnvironment",
+      "label": "Sky, stars and fog",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/space/Environment.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/space/sections.test.ts › the sky, stars, fog and clouds write the environment and keep its other fields"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.space-env.setClouds",
+      "label": "Clouds",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/space/Environment.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/space/sections.test.ts › the sky, stars, fog and clouds write the environment and keep its other fields"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.globe.pick",
+      "label": "Globe stop: pick a place",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/space/GlobeStop.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/space/sections.test.ts › picking a city writes the stop's globe",
+        "packages/artboard/src/components/fly-through/space/sections.test.ts › picking a country fills lat, lon and alt and the result shows its type"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.globe.Not over the globe",
+      "label": "Not over the globe",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/space/GlobeStop.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/space/sections.test.ts › picking a city writes the stop's globe"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.space-objects.addObject",
+      "label": "Add planet / Earth / body",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/space/Objects.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/space/sections.test.ts › Add Earth puts an Earth in view of the current stop, one undo step",
+        "packages/artboard/src/components/fly-through/space/Panel.test.ts › the Add planet menu adds a planet once, named in the object list"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.space-objects.addModel",
+      "label": "Add a model from the library (3D space)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/space/Objects.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/space/sections.test.ts › the model library puts the picked GLB in view and the Sun sits behind the target"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.space-objects.updateObject",
+      "label": "An object's pose and motion at this stop, Same as previous",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/space/Objects.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/space/sections.test.ts › an object's pose and motion here write this stop's entry; Same as previous removes it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.space-objects.removeObject",
+      "label": "Remove (3D space object)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/space/Objects.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/space/sections.test.ts › an object's pose and motion here write this stop's entry; Same as previous removes it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.space.addCameraStop",
+      "label": "Add camera stop here (3D space)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/space/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/space/Panel.test.ts › Add camera stop here adds an empty slide seeing the editor view, one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.space.startDrag",
+      "label": "Map: drag a board (3D space)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/space/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/space/Panel.test.ts › the map shows a dot a board and dragging one moves the board, one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.space.moveByKey",
+      "label": "Map: arrow keys move a board (3D space)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/space/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/space/Panel.test.ts › the map shows a dot a board and dragging one moves the board, one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.space.editStop",
+      "label": "Board and camera of a stop: place, Default place, Frame the board, Set from view",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/space/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/space/Panel.test.ts › the board numbers write the stop's board and Default place clears it",
+        "packages/artboard/src/components/fly-through/space/Panel.test.ts › Frame the board clears the view"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.board-shape",
+      "label": "Board shape (3D space)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/space/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/space/Panel.test.ts › the Board Shape choice sets the current stop and None clears it, one undo step each"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.space.setShow",
+      "label": "Show other slides",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/space/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/space/Panel.test.ts › Show other slides off sets fade"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.space.setTheme",
+      "label": "Scenery (3D space)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/space/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/space/Panel.test.ts › the scenery select sets the theme"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.strip-item.down",
+      "label": "Platformer item: drag to move it",
+      "surface": "canvas",
+      "defined": "packages/artboard/src/components/fly-through/strip/Overlay.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/strip/actions.test.ts › moves and deletes a placed item, and sets the ground line and the theme",
+        "e2e/web/slides-fly-through.spec.ts › Fly-through mode places a coin and the preview jumps it"
+      ],
+      "status": "covered",
+      "note": "The overlay hands the drag to moveItem(target, id, dx, dy), tested with those arguments."
+    },
+    {
+      "id": "fly-through.strip-item.key",
+      "label": "Platformer item: Delete removes it, arrows move it",
+      "surface": "canvas",
+      "defined": "packages/artboard/src/components/fly-through/strip/Overlay.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/strip/actions.test.ts › moves and deletes a placed item, and sets the ground line and the theme"
+      ],
+      "status": "covered",
+      "note": "The keys call deleteItem and moveItem with the item's id, tested with those arguments."
+    },
+    {
+      "id": "fly-through.strip.setTheme",
+      "label": "Theme (platformer)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/strip/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/strip/actions.test.ts › moves and deletes a placed item, and sets the ground line and the theme",
+        "packages/artboard/src/components/fly-through/strip/Panel.test.ts › the picker lists a new theme by its name"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.strip.setGround",
+      "label": "Ground line (platformer)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/strip/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/strip/actions.test.ts › moves and deletes a placed item, and sets the ground line and the theme"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.strip.setHero",
+      "label": "Hero / None (platformer)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/strip/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/strip/actions.test.ts › the hero tiles pick a hero of the theme and None takes it out, one undo step each"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fly-through.strip.place",
+      "label": "Theme pieces (place in the stop)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/fly-through/strip/Panel.svelte",
+      "tests": [
+        "packages/artboard/src/components/fly-through/strip/actions.test.ts › places a dropped piece in the stop, centred on the pointer, as one undo step",
+        "e2e/web/slides-fly-through.spec.ts › Fly-through mode places a coin and the preview jumps it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "living.onKey",
+      "label": "Escape puts the Living Photo tool down",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/panels/living/LivingPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › Fill fills the water where the picture is clicked, one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "living.detect",
+      "label": "Detect",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/living/LivingPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › Detect finds the horizon, the sun and the masks again and keeps the layers",
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › opening on a picture without living runs Detect and applies Sea in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "living.applyPreset",
+      "label": "Preset",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/living/LivingPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › a preset sets the layers and changing a layer makes it Custom"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "living.toggleFill",
+      "label": "Fill (mask tool)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/living/LivingPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › Fill fills the water where the picture is clicked, one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "living.freezeSubject",
+      "label": "Freeze subject",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/living/LivingPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › Freeze subject freezes the subject next to water or sky, and says when it finds none or fails"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "living.setPeriod",
+      "label": "Loop length",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/living/LivingPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › the loop length and the seed are the step and the seed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "living.setSeed",
+      "label": "Seed / Shuffle",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/living/LivingPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › the loop length and the seed are the step and the seed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "living.exportLivingPicture",
+      "label": "Export as video or animation…",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/living/LivingPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/export-picture.test.ts › the export of one picture opens the Export dialog on its frame with MP4 chosen",
+        "e2e/web/living-photo.spec.ts › a living photo plays in present mode and frame at 0 equals frame at the period"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "living.remove",
+      "label": "Remove Living Photo",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/living/LivingPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › Remove Living Photo removes living and the step in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "living.place-sun",
+      "label": "Place sun",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/living/LivingPanel.svelte, packages/artboard/src/components/panels/living/LivingLayers.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › Place sun puts the sun where the picture is clicked"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "living.disclose",
+      "label": "Expand an effect's settings",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/living/LivingLayers.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › a slider drag is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "living.layers.toggleLayer",
+      "label": "An effect on / off",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/living/LivingLayers.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › a preset sets the layers and changing a layer makes it Custom"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "living.overlay.down",
+      "label": "On the picture: brush, Fill, place the sun",
+      "surface": "canvas",
+      "defined": "packages/artboard/src/components/panels/living/LivingOverlay.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › Fill fills the water where the picture is clicked, one undo step",
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › Place sun puts the sun where the picture is clicked",
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › a brush stroke and a fill click are one undo step each"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "living.overlay.drag",
+      "label": "Horizon line and sun handles",
+      "surface": "canvas",
+      "defined": "packages/artboard/src/components/panels/living/LivingOverlay.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/living/LivingPanel.test.ts › the handles drag the sun and the horizon"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.site-settings.choose",
+      "label": "Choose picture… (share picture, favicon)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/SiteSettingsDialog.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/SiteSettingsDialog.test.ts › Website settings choose, take from the selection and remove the share picture and the favicon"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.site-settings.set",
+      "label": "Use selected picture / Remove (share picture, favicon)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/SiteSettingsDialog.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/SiteSettingsDialog.test.ts › Website settings choose, take from the selection and remove the share picture and the favicon"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.site-settings.save",
+      "label": "Save (Website settings)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/SiteSettingsDialog.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/SiteSettingsDialog.test.ts › Website settings save standard pages and the site title together, and Cancel discards changes",
+        "e2e/web/design-site-settings.spec.ts › Website settings are saved with the website and written into its export",
+        "e2e/web/design-site-forms.spec.ts › Website settings set where the forms send"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.post-details.submit",
+      "label": "Save (Post details)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/PostDetailsDialog.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PostDetailsDialog.test.ts › post details are saved as one step",
+        "packages/artboard/src/components/dialogs/PostDetailsDialog.test.ts › Post details defaults to today and requires a date before saving"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.recording.stop",
+      "label": "Stop recording",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/RecordingBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/elements-insert.test.ts › the recording bar's Stop recording stops it and inserts the video"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "annotate.removePin",
+      "label": "Remove pin {n}",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "tests": [
+        "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate bar arms tools, places pins with notes and leaves with Esc"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "canvas.placeholder-upload",
+      "label": "Add a picture (on an empty picture placeholder)",
+      "surface": "canvas",
+      "defined": "packages/artboard/src/components/canvas/PlaceholderUpload.svelte",
+      "tests": [
+        "packages/artboard/src/components/canvas/placeholders.test.ts › a picture that cannot be read shows the could-not-import toast on Replace image and a placeholder"
+      ],
+      "status": "covered",
+      "note": "The button calls pickAndFillImage(id) with the placeholder's id; the test runs it with an id and checks the filled picture and the toast."
+    },
+    {
+      "id": "panel.site.new-article",
+      "label": "New article",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/SiteAddMenu.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/StandardPagesBlock.test.ts › New article is in the website's add menu"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "panel.site.article",
+      "label": "Standard pages: Article & text pages",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/StandardPagesBlock.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/StandardPagesBlock.test.ts › the Standard pages block toggles each switch",
+        "e2e/web/site-standard-pages.spec.ts › standard pages are off by default and turning them on shows Auto-generated pages"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "panel.site.lists",
+      "label": "Standard pages: List pages",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/StandardPagesBlock.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/StandardPagesBlock.test.ts › the Standard pages block toggles each switch",
+        "e2e/web/site-standard-pages.spec.ts › the export holds only the standard pages that are on"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "panel.icons.Add a QR code",
+      "label": "Add a QR code",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/IconsSection.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/panel-effects.test.ts › Add a QR code inserts a QR code to the GladOffice site in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "panel.status.Pages",
+      "label": "Show / Hide pages (or slides, scenes)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/StatusBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/deck.test.ts › folding the rail holds within the open deck",
+        "packages/artboard/src/components/panels/deck.test.ts › a design keeps its remembered page strip after a deck opens"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.text.warp-preset",
+      "label": "Transform gallery: No Transform and the warps",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/pickers/WarpGallery.svelte",
+      "tests": ["e2e/web/slides-shapes.spec.ts › the Transform gallery warps WordArt"],
+      "status": "covered"
+    },
+    {
+      "id": "responsive.layout.reset-breakpoint",
+      "label": "Reset to desktop / Reset to tablet / Reset to the phone design",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › Reset to desktop and Reset to tablet drop only that breakpoint's overrides"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.generated.suggested-picture",
+      "label": "Suggested picture (Replace menu)",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/SuggestedPictures.svelte",
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › a suggested picture in the Replace menu replaces the picture with the library one",
+        "packages/artboard/src/components/toolbar/SuggestedPictures.test.ts › the replace menu suggests pictures ranked by the template's styles"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "gallery.card.templateHref",
+      "label": "Template card (opens its preview)",
+      "surface": "gallery",
+      "defined": "packages/artboard/src/gallery/TemplateCard.svelte",
+      "tests": [
+        "packages/artboard/src/gallery/TemplateCard.test.ts › a card asks the host to preview the template when clicked",
+        "packages/artboard/src/gallery/TemplateCard.test.ts › a plain click previews; a modified click is left to the browser",
+        "packages/artboard/src/gallery/TemplateCard.test.ts › previews from the keyboard"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "gallery.preview.onLang",
+      "label": "Language (template preview)",
+      "surface": "gallery",
+      "defined": "packages/artboard/src/gallery/TemplatePreview.svelte",
+      "tests": [
+        "packages/artboard/src/gallery/TemplateLinkPreview.test.ts › choosing a language draws the template and its name in that language"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "gallery.preview.onUse",
+      "label": "Use this template",
+      "surface": "gallery",
+      "defined": "packages/artboard/src/gallery/TemplatePreview.svelte",
+      "tests": [
+        "packages/artboard/src/gallery/TemplateLinkPreview.test.ts › Use this template opens in the chosen language",
+        "packages/artboard/src/gallery/TemplateLinkPreview.test.ts › Use this template opens once on a double click, and again after the host is done"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "gallery.strip.see-all",
+      "label": "See all (template strip)",
+      "surface": "gallery",
+      "defined": "packages/artboard/src/gallery/TemplateStrip.svelte",
+      "tests": [
+        "packages/artboard/src/gallery/TemplateStrip.test.ts › See all opens the gallery with a decorative SVG arrow",
+        "packages/artboard/src/gallery/TemplateStrip.test.ts › See all and the category chips are links to the gallery's addresses"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "gallery.strip.onCategory",
+      "label": "Category chips (template strip)",
+      "surface": "gallery",
+      "defined": "packages/artboard/src/gallery/TemplateStrip.svelte",
+      "tests": ["packages/artboard/src/gallery/TemplateStrip.test.ts › category chips open that category"],
+      "status": "covered"
+    },
+    {
+      "id": "stylepicker.start-again",
+      "label": "Start again",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/stylepicker/StylePicker.svelte",
+      "tests": [
+        "packages/artboard/src/stylepicker/controls.test.ts › Start again after the styles it found begins a new round"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "stylepicker.filters-toggle",
+      "label": "Filters",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/stylepicker/StylePickerHeader.svelte",
+      "tests": [
+        "packages/artboard/src/stylepicker/controls.test.ts › the header Filters button opens and closes the filters drawer"
+      ],
+      "status": "covered"
     }
   ]
 }

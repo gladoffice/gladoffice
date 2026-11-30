@@ -117,6 +117,26 @@ describe('timeline', () => {
     expect(times(doc)).toEqual([0, 1])
   })
 
+  it("a node row's Show tracks and Hide tracks open and close its tracks without editing", async () => {
+    const { doc, $, $$ } = await setup()
+    const head = $<HTMLButtonElement>('[data-row="node"] .tl-expand')!
+    const before = doc.describeAnimation()
+    expect(head.getAttribute('aria-expanded')).toBe('false')
+    expect(head.title).toBe('Show tracks')
+    expect($$('[data-row="track"]')).toHaveLength(0)
+    head.click()
+    flushSync()
+    const open = $<HTMLButtonElement>('[data-row="node"] .tl-expand')!
+    expect(open.getAttribute('aria-expanded')).toBe('true')
+    expect(open.title).toBe('Hide tracks')
+    expect($$('[data-row="track"]').map((r) => r.textContent!.trim())).toEqual(['Position'])
+    open.click()
+    flushSync()
+    expect($$('[data-row="track"]')).toHaveLength(0)
+    expect($('[data-row="node"] .tl-expand')!.getAttribute('aria-expanded')).toBe('false')
+    expect(doc.describeAnimation()).toEqual(before)
+  })
+
   it('space plays and pauses', async () => {
     const { state, $, key, driven, onPose } = await setup()
     const panel = $('[data-testid="timeline"]')!

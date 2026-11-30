@@ -49,3 +49,39 @@ it('Docs View New Tab asks the host to open a copy of the open document', async 
   expect(view.host.openCopy).toHaveBeenCalledOnce()
   expect(view.host.requestNew).not.toHaveBeenCalled()
 })
+
+it('Docs Exit Read Mode button leaves reading mode and keeps the document', async () => {
+  const view = await nativeRetirementDocs()
+  const { editor } = view.controller
+  editor.commands.insertContent('Reading text')
+  flushSync()
+  const before = editor.state.doc
+  expect(view.target.querySelector('.read-exit')).toBeNull()
+  view.controller.setReadMode(true)
+  flushSync()
+  const exit = view.target.querySelector<HTMLButtonElement>('.read-exit')!
+  expect(exit.textContent).toBe('Exit Read Mode (Esc)')
+  exit.click()
+  flushSync()
+  expect(view.controller.readMode).toBe(false)
+  expect(view.target.querySelector('.read-exit')).toBeNull()
+  expect(editor.state.doc).toBe(before)
+})
+
+it('Docs Remove Split button closes the second pane and keeps the document', async () => {
+  const view = await nativeRetirementDocs()
+  const { editor } = view.controller
+  editor.commands.insertContent('Split text')
+  flushSync()
+  const before = editor.state.doc
+  viewButton(view, 'view.ribbonSplit').click()
+  flushSync()
+  expect(view.controller.splitView).toBe(true)
+  const close = view.target.querySelector<HTMLButtonElement>('.split-pane .split-pane-close')!
+  expect(close.getAttribute('aria-label')).toBe('Remove Split')
+  close.click()
+  flushSync()
+  expect(view.controller.splitView).toBe(false)
+  expect(view.target.querySelector('.split-pane')).toBeNull()
+  expect(editor.state.doc).toBe(before)
+})

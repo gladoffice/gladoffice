@@ -56,6 +56,23 @@
       ],
       "pattern": "command: '(insert\\.\\w+)'",
       "min": 1
+    },
+    {
+      "id": "label-strip",
+      "files": [
+        "apps/audio/src/LabelStrip.svelte"
+      ],
+      "pattern": "class=\"au-(label)\"",
+      "prefix": "labels."
+    },
+    {
+      "id": "speech-dialog",
+      "files": [
+        "packages/tts-ui/src/SpeechDialog.svelte"
+      ],
+      "pattern": "\\bdata-speech-(preview|retry|generate)\\b",
+      "prefix": "speech.",
+      "min": 3
     }
   ],
   "commands": [
@@ -1233,6 +1250,49 @@
       "tests": [
         "apps/audio/tests/speech.test.ts › insert speech puts the speech in at the cursor as one undo step",
         "apps/audio/tests/speech.test.ts › cancelling the dialog changes nothing",
+        "e2e/web/tts-insert-speech.spec.ts › insert speech adds speech at the cursor"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "labels.label",
+      "label": "Label (drag to move, double-click or Enter to rename, Delete to remove)",
+      "surface": "track",
+      "defined": "apps/audio/src/LabelStrip.svelte",
+      "tests": [
+        "apps/audio/tests/labels.test.ts › dragging a label moves it as one undo step; a double-click renames it",
+        "apps/audio/tests/labels.test.ts › Add label names the selection and Enter keeps the text typed; a click selects its range"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "speech.preview",
+      "label": "Preview",
+      "surface": "dialog",
+      "defined": "packages/tts-ui/src/SpeechDialog.svelte",
+      "tests": [
+        "packages/tts-ui/tests/dialog.test.ts › Preview speaks and plays the first sentence only"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "speech.retry",
+      "label": "Retry",
+      "surface": "dialog",
+      "defined": "packages/tts-ui/src/SpeechDialog.svelte",
+      "tests": [
+        "packages/tts-ui/tests/dialog.test.ts › a failed download says so and Retry tries again"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "speech.generate",
+      "label": "Generate / Insert",
+      "surface": "dialog",
+      "defined": "packages/tts-ui/src/SpeechDialog.svelte",
+      "tests": [
+        "packages/tts-ui/tests/dialog.test.ts › generating downloads first with a progress bar, then resolves the speech",
+        "apps/audio/tests/speech.test.ts › insert speech puts the speech in at the cursor as one undo step",
         "e2e/web/tts-insert-speech.spec.ts › insert speech adds speech at the cursor"
       ],
       "status": "covered"

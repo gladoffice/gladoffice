@@ -83,6 +83,11 @@
       "pattern": "id: '([a-z]+)',\\s*label: '[^']+',\\s*path:",
       "prefix": "path.",
       "min": 5
+    },
+    {
+      "id": "notes-pane",
+      "files": ["packages/artboard/src/components/panels/NotesPane.svelte"],
+      "pattern": "data-command=\"(notes\\.[\\w-]+)\""
     }
   ],
   "commands": [
@@ -1216,6 +1221,17 @@
       ],
       "status": "covered",
       "manual": true
+    },
+    {
+      "id": "notes.toggle",
+      "label": "Hide notes / Show notes",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/NotesPane.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/deck.test.ts › Hide notes folds the speaker notes and Show notes brings them back, notes kept",
+        "e2e/web/pane-splitters.spec.ts"
+      ],
+      "status": "covered"
     },
     {
       "id": "notes.pptx-export",

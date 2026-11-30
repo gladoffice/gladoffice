@@ -92,6 +92,41 @@
       "pattern": "onchange=\\{choose\\((\\w+)\\)\\}",
       "prefix": "marks.",
       "min": 6
+    },
+    {
+      "id": "status-shortcuts",
+      "files": [
+        "apps/music/src/MusicEditor.svelte"
+      ],
+      "pattern": "<ShortcutsButton label=\\{t\\('(shortcutsHelp)'\\)\\}",
+      "prefix": "status."
+    },
+    {
+      "id": "library-filters",
+      "files": [
+        "packages/music-library/src/LibraryFilters.svelte"
+      ],
+      "pattern": "((?<=data-facet-button=\")sort(?=\")|(?<=data-facet-button=\\{)facet(?=\\})|(?<=toggle\\(')(?:tempo|length|loop)(?=')|(?<=class=\"ml-chip )ml-chosen-chip(?=\")|(?<=onclick=\\{)clearFilters(?=\\}))",
+      "prefix": "library.",
+      "min": 7
+    },
+    {
+      "id": "library-list",
+      "files": [
+        "packages/music-library/src/LibraryList.svelte"
+      ],
+      "pattern": "((?<=class=\"ml-)(?:play|open)(?=\")|(?<=valueView\\(')(?:style|mood|author)(?=')|(?<=\\{t\\(')showMore(?='\\)\\}))",
+      "prefix": "library.",
+      "min": 6
+    },
+    {
+      "id": "library-dialog",
+      "files": [
+        "packages/music-library/src/MusicLibrary.svelte"
+      ],
+      "pattern": "((?<=class=\"ml-)style(?= level)|(?<=onclick=\\{load\\}>\\{t\\(')retry(?='\\)\\}))",
+      "prefix": "library.",
+      "min": 2
     }
   ],
   "commands": [
@@ -2278,6 +2313,166 @@
       ],
       "status": "covered",
       "manual": true
+    },
+    {
+      "id": "status.shortcutsHelp",
+      "label": "Keyboard shortcuts",
+      "surface": "status",
+      "defined": "apps/music/src/MusicEditor.svelte",
+      "tests": [
+        "apps/music/tests/editor.test.ts › the shortcuts button is the last control before Zoom out and opens the list",
+        "apps/music/tests/shortcut-rows.test.ts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "library.sort",
+      "label": "Sort by",
+      "surface": "dialog",
+      "defined": "packages/music-library/src/LibraryFilters.svelte",
+      "tests": [
+        "packages/music-library/tests/view.test.ts › the sort control reorders filtered search results and keeps its choice across categories",
+        "packages/music-library/tests/view.test.ts › All music starts by popularity and Default restores category order"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "library.facet",
+      "label": "Mood, Use, Games, Instrument, Country, Author filters",
+      "surface": "dialog",
+      "defined": "packages/music-library/src/LibraryFilters.svelte",
+      "tests": [
+        "packages/music-library/tests/view.test.ts › a search narrows the list and a chip filters it",
+        "packages/music-library/tests/view.test.ts › the Games filter lists game scenes and genres and filters every style by them",
+        "packages/music-library/tests/view.test.ts › Author filters human and model pieces together with search and other filters"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "library.tempo",
+      "label": "Tempo chips",
+      "surface": "dialog",
+      "defined": "packages/music-library/src/LibraryFilters.svelte",
+      "tests": [
+        "packages/music-library/tests/view.test.ts › the tempo and length chips filter by their bands and combine",
+        "packages/music-library/tests/facets.test.ts › tempo bands"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "library.length",
+      "label": "Length chips",
+      "surface": "dialog",
+      "defined": "packages/music-library/src/LibraryFilters.svelte",
+      "tests": [
+        "packages/music-library/tests/view.test.ts › the tempo and length chips filter by their bands and combine",
+        "packages/music-library/tests/facets.test.ts › length bands"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "library.loop",
+      "label": "Loops",
+      "surface": "dialog",
+      "defined": "packages/music-library/src/LibraryFilters.svelte",
+      "tests": [
+        "packages/music-library/tests/view.test.ts › a search narrows the list and a chip filters it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "library.ml-chosen-chip",
+      "label": "Remove filter: {name}",
+      "surface": "dialog",
+      "defined": "packages/music-library/src/LibraryFilters.svelte",
+      "tests": [
+        "packages/music-library/tests/view.test.ts › a search narrows the list and a chip filters it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "library.clearFilters",
+      "label": "Clear filters",
+      "surface": "dialog",
+      "defined": "packages/music-library/src/LibraryFilters.svelte",
+      "tests": [
+        "packages/music-library/tests/view.test.ts › a search narrows the list and a chip filters it",
+        "packages/music-library/tests/view.test.ts › Author filters human and model pieces together with search and other filters"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "library.play",
+      "label": "Play / stop preview",
+      "surface": "dialog",
+      "defined": "packages/music-library/src/LibraryList.svelte",
+      "tests": [
+        "packages/music-library/tests/view.test.ts › ▶ previews a row and another row switches the preview",
+        "packages/music-library/tests/preview.test.ts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "library.open",
+      "label": "Open (a copy in the music editor)",
+      "surface": "dialog",
+      "defined": "packages/music-library/src/LibraryList.svelte",
+      "tests": [
+        "packages/music-library/tests/view.test.ts › Open hands a copy of the piece to the host",
+        "packages/music-library/tests/view.test.ts › searching a famous classical name opens a score with that name first"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "library.style",
+      "label": "Styles column, and a row's style link",
+      "surface": "dialog",
+      "defined": "packages/music-library/src/MusicLibrary.svelte, packages/music-library/src/LibraryList.svelte",
+      "tests": [
+        "packages/music-library/tests/view.test.ts › a style on the left limits the list",
+        "packages/music-library/tests/view.test.ts › a row's style, moods and author link to the library filtered by that value"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "library.mood",
+      "label": "Mood link in a row",
+      "surface": "dialog",
+      "defined": "packages/music-library/src/LibraryList.svelte",
+      "tests": [
+        "packages/music-library/tests/view.test.ts › a row's style, moods and author link to the library filtered by that value"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "library.author",
+      "label": "Author link in a row",
+      "surface": "dialog",
+      "defined": "packages/music-library/src/LibraryList.svelte",
+      "tests": [
+        "packages/music-library/tests/view.test.ts › a row's style, moods and author link to the library filtered by that value"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "library.showMore",
+      "label": "Show more",
+      "surface": "dialog",
+      "defined": "packages/music-library/src/LibraryList.svelte",
+      "tests": [
+        "packages/music-library/tests/view.test.ts › All music starts by popularity and Default restores category order"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "library.retry",
+      "label": "Try again",
+      "surface": "dialog",
+      "defined": "packages/music-library/src/MusicLibrary.svelte",
+      "tests": [
+        "packages/music-library/tests/view.test.ts › a library that could not load says so, and Try again loads it"
+      ],
+      "status": "covered"
     }
   ]
 }

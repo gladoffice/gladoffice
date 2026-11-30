@@ -176,3 +176,27 @@ describe('deleting a note whose list order differs from document order', () => {
     editor.destroy()
   })
 })
+
+describe('editing a note (its Edit button opens the prompt on its id)', () => {
+  it('replaces only the text of that note and leaves the marks alone', () => {
+    const editor = makeEditor()
+    const { ctx, state } = makeCtx(editor, [
+      { id: '3', text: 'first note' },
+      { id: '5', text: 'second note' },
+    ])
+    ;(ctx as { notePrompt: unknown }).notePrompt = { kind: 'footnote', id: '5' }
+    const before = editor.state.doc.toJSON()
+
+    submitNote(ctx, 'second note, edited')
+
+    expect(state).toEqual([
+      { id: '3', text: 'first note' },
+      { id: '5', text: 'second note, edited' },
+    ])
+    expect(editor.state.doc.toJSON()).toEqual(before)
+    expect(marks(editor, 'footnote')).toEqual([
+      { id: '3', num: 1 },
+      { id: '5', num: 2 },
+    ])
+  })
+})

@@ -1661,6 +1661,16 @@
         "packages/artboard/src/agent/surface.test.ts › write_design keeps the ids the model gave its elements"
       ],
       "status": "covered"
+    },
+    {
+      "id": "op.arrangeBoards",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/fly-through-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/fly-through-ops.test.ts › arrangeBoards aligns, distributes and circles the boards in one undo step",
+        "packages/artboard/src/fly-through/canvas/arrange.test.ts"
+      ],
+      "status": "covered"
     }
   ]
 }

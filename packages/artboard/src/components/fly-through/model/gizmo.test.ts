@@ -10,6 +10,7 @@ import type { ArtboardDocument } from '../../../types'
 import type { ModelPose, ModelFlyThrough } from '../../../types-fly-through'
 import { createDocument, createPage, createText } from '../../../utils/factory'
 import { defaultPose } from '../../../fly-through/model/motion'
+import { model3dHost } from '../../../model3d/host'
 import { dragPose } from './gizmo'
 import PageObject from './PageObject.svelte'
 import Panel from './Panel.svelte'
@@ -19,6 +20,16 @@ vi.mock('../../../fly-through/model/live', () => ({
 }))
 vi.mock('@gladoffice/scene3d-core/embed/draw', () => ({
   drawPoster: async () => new Uint8Array([0x89, 0x50]),
+}))
+/** core's model reader: a file's bytes become its data URL; one named bad.glb fails */
+vi.mock('../../../model3d/insert', () => ({
+  readModelFile: async (file: File) => {
+    if (file.name === 'bad.glb') throw new Error('unreadable')
+    return {
+      src: `data:model/gltf-binary;base64,${btoa(await file.text())}`,
+      bounds: { center: [0, 1, 0], radius: 2 },
+    }
+  },
 }))
 
 const flyThrough = (): ModelFlyThrough => ({
@@ -103,6 +114,47 @@ describe('the 3D object gizmo', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     flushSync()
     expect(viewport.querySelector('[data-fly-through-gizmo]')).toBeNull()
+  })
+
+  it('From the model library and From a file replace the model, one undo step each', async () => {
+    editor.loadDoc(deck())
+    const [, b] = editor.doc.pages.map((p) => p.id)
+    model3dHost.pickLibraryModel = async () => ({
+      name: 'Tree.glb',
+      bytes: new TextEncoder().encode('tree'),
+    })
+    const panel = render(Panel, { props: { target: {}, stop: b } })
+    const model = () => editor.doc.flyThrough as ModelFlyThrough
+    const before = editor.past.length
+    panel.container.querySelector<HTMLButtonElement>('[data-fly-through-model-library]')!.click()
+    await vi.waitFor(() => expect(model().name).toBe('Tree'))
+    expect(model().src).toBe(`data:model/gltf-binary;base64,${btoa('tree')}`)
+    expect(model().bounds).toEqual({ center: [0, 1, 0], radius: 2 })
+    expect(editor.past.length).toBe(before + 1)
+
+    const input = panel.container.querySelector<HTMLInputElement>('.file-input')!
+    const choose = async (file: File) => {
+      Object.defineProperty(input, 'files', { configurable: true, value: [file] })
+      await fireEvent.change(input)
+    }
+    await choose(new File(['boat'], 'Boat.glb'))
+    await vi.waitFor(() => expect(model().name).toBe('Boat'))
+    expect(editor.past.length).toBe(before + 2)
+    // a file core cannot read changes nothing
+    await choose(new File(['x'], 'bad.glb'))
+    await vi.waitFor(() =>
+      expect(
+        panel.container
+          .querySelector<HTMLButtonElement>('[data-fly-through-model-file]')!
+          .hasAttribute('disabled'),
+      ).toBe(false),
+    )
+    expect(model().name).toBe('Boat')
+    expect(editor.past.length).toBe(before + 2)
+    editor.undo()
+    expect(model().name).toBe('Tree')
+    delete model3dHost.pickLibraryModel
+    panel.unmount()
   })
 
   it('the panel sets the pose, Same as previous and the move arriving at the stop', async () => {
