@@ -1292,7 +1292,7 @@ interface the picture browser finds pictures for a Chinese and a Spanish word`);
 - It loads on first use: the dialog (`src/library/`), the library module of
   `@gladoffice/templates`, the lexicon and the index files are not in the editor's first
   open. Opening the browser reads the index and its shards; the keywords
-  (`library/keywords.json`) and the lexicon shards wait for the first non-empty query
+  (the shards of `library/keywords-<n>.json` its words need) and the lexicon shards wait for the first non-empty query
   (IMAGES.md §12, Browser index). The pictures come from our own origin or picture sites (architecture.md, Pictures
   site).
 - The entries register through the frame (`src/packs/library.ts`); the editor component

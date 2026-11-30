@@ -5,6 +5,7 @@
  * `assets/library.json`, its check, and the browser index built from it. Pure, no Node
  * APIs: the builder (`build-library.mjs`), the validator and the tests share it.
  */
+import { foldDiacritics, lexiconBucket } from '../../artboard/src/search/lexicon-shards.mjs'
 import { TEXT_SIDES, subjectSentence } from './picture-measure.mjs'
 import { assetName, forEachPictureSource } from './picture-sources.mjs'
 
@@ -21,7 +22,10 @@ export const NON_LIBRARY_KINDS = Object.freeze(['texture', 'pattern', 'graphic']
 export const NON_LIBRARY_ROLES = Object.freeze(['logo', 'icon', 'qr', 'chart', 'video'])
 
 /** The browser index's format (`library/index.json`). */
-export const INDEX_VERSION = 2
+export const INDEX_VERSION = 3
+
+/** The gzip budget of one keyword shard (IMAGES.md §12): half the index file budget, so a search reads little. */
+export const KEYWORD_SHARD_GZIP = 24 * 1024
 
 /** Bits of a browser index row's flags. */
 export const INDEX_FLAGS = Object.freeze({
@@ -401,10 +405,11 @@ export function checkLibrary(manifest, library, uses, options) {
  * shards (`shards`, the style groups and `other`) with the files of each (`parts`), the
  * shards of the pictures that are not suggested (`extra`), the text sides, the subjects with
  * their similar subjects (`similar`, positions in `subjects`), the kinds and the colour names;
- * `keywords.json` lists the keywords (only a search reads them). Each shard file is a list of rows
+ * the keywords are a token index in `keywords-<n>.json` (`keywordShards`; only a search reads
+ * them). Each shard file is a list of rows
  * `[name, styles, aspect × 100, textSide, flags, subject, kind, colours, keywords, uses, day]`
  * (styles, text side, subject (-1 for none) and kind as positions in the index's lists,
- * keywords as positions in `keywords.json`, flags as `INDEX_FLAGS` bits, colours as bits in the order of `colours`; for the
+ * keywords as positions in the keyword list (every keyword once, in code-point order), flags as `INDEX_FLAGS` bits, colours as bits in the order of `colours`; for the
  * browse order (docs/spec/libraries.md, 8) how many templates use the picture (`uses`, by
  * name) and its import day as a position in `days`, the manifest's `createdAt` dates newest
  * first, -1 for none; `typical` from the manifest's `origin`). A suggested
@@ -416,7 +421,7 @@ export function checkLibrary(manifest, library, uses, options) {
  * @param {Record<string, any>} pictures `assets/library.json`'s pictures
  * @param {{ id: string, group: string }[]} styles the catalogue styles (`styles/styles.json`, byeskills ones)
  * @param {(subject: string) => string[]} [similarSubjects]
- * @param {{ size?: (text: string) => number, budget?: number, uses?: Map<string, number>, manifest?: Record<string, { createdAt?: string, origin?: string }> }} [options]
+ * @param {{ size?: (text: string) => number, budget?: number, keywordBudget?: number, uses?: Map<string, number>, manifest?: Record<string, { createdAt?: string, origin?: string }> }} [options]
  * @returns {Record<string, unknown>} file name → content
  */
 export function libraryIndex(pictures, styles, similarSubjects, options = {}) {
@@ -493,6 +498,7 @@ export function libraryIndex(pictures, styles, similarSubjects, options = {}) {
     write(stem, list)
     return stem
   })
+  const keywordFiles = keywordShards(keywords, options)
   return {
     'index.json': {
       version: INDEX_VERSION,
@@ -511,10 +517,43 @@ export function libraryIndex(pictures, styles, similarSubjects, options = {}) {
       kinds: PICTURE_KINDS,
       colours: COLOUR_NAMES,
       days,
+      keywordShards: keywordFiles.length,
     },
-    // the keywords the rows name by position: a file of their own, read on the first search
-    'keywords.json': keywords,
+    // the keywords the rows name by position: a token index in hashed shards, read by a search
+    ...Object.fromEntries(keywordFiles.map((shard, n) => [`keywords-${n}.json`, shard])),
     ...files,
+  }
+}
+
+/**
+ * The keyword token index (IMAGES.md §12, Browser index): every keyword folded and each word
+ * of a multi-word one, mapped to the positions in `keywords` of the keywords it stands for (one
+ * number, or rising positions each after the first as its distance from the one before), in
+ * as few shards by `lexiconBucket` as keep each within `keywordBudget` gzip (one without `size`).
+ * @param {string[]} keywords
+ * @param {{ size?: (text: string) => number, keywordBudget?: number }} options
+ * @returns {Record<string, number | number[]>[]}
+ */
+function keywordShards(keywords, { size, keywordBudget = KEYWORD_SHARD_GZIP }) {
+  /** @type {Map<string, number[]>} */
+  const tokens = new Map()
+  keywords.forEach((keyword, id) => {
+    const folded = foldDiacritics(keyword.toLowerCase())
+    for (const token of new Set([folded, ...folded.split(' ')])) {
+      const ids = tokens.get(token)
+      if (ids) ids.push(id)
+      else tokens.set(token, [id])
+    }
+  })
+  const sorted = [...tokens].sort(([a], [b]) => byCodePoint(a, b))
+  for (let count = 1; ; count++) {
+    /** @type {Record<string, number | number[]>[]} */
+    const shards = Array.from({ length: count }, () => ({}))
+    for (const [token, ids] of sorted)
+      shards[lexiconBucket(token, count)][token] =
+        ids.length === 1 ? ids[0] : ids.map((id, i) => (i ? id - ids[i - 1] : id))
+    if (!size || shards.every((shard) => size(JSON.stringify(shard)) <= keywordBudget))
+      return shards
   }
 }
 

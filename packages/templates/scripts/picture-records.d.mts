@@ -99,9 +99,20 @@ export interface IndexHead {
   similar: number[][]
   kinds: PictureKind[]
   colours: ColourName[]
+  /** how many keyword shards (`keywords-<n>.json`) the token index has */
+  keywordShards: number
   /** the import days (`createdAt`), newest first */
   days?: string[]
 }
+
+/**
+ * `library/keywords-<n>.json`: folded keyword tokens → the positions of their keywords (one
+ * number, or rising positions each after the first as its distance from the one before).
+ */
+export type KeywordShard = Record<string, number | number[]>
+
+/** The gzip budget of one keyword shard. */
+export const KEYWORD_SHARD_GZIP: number
 
 /** `library/names.<lang>.json`: the browser's names in one language. */
 export interface IndexNames {
@@ -178,6 +189,8 @@ export function libraryIndex(
   options?: {
     size?: (text: string) => number
     budget?: number
+    /** gzip bytes of one keyword shard (default `KEYWORD_SHARD_GZIP`) */
+    keywordBudget?: number
     uses?: Map<string, number>
     manifest?: Record<string, { createdAt?: string; origin?: string }>
   },

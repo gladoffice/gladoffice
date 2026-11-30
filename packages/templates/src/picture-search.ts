@@ -5,13 +5,14 @@
 // server on the checkout's files.
 import type { PictureChoice, PictureHit } from '@gladoffice/artboard/model'
 import type { Slot } from '@gladoffice/artboard/search/expand'
-import { foldDiacritics } from '@gladoffice/artboard/search/lexicon-shards.mjs'
+import { foldDiacritics, lexiconBucket } from '@gladoffice/artboard/search/lexicon-shards.mjs'
 import {
   INDEX_FLAGS,
   type ColourName,
   type IndexHead,
   type IndexNames,
   type IndexRow,
+  type KeywordShard,
 } from '../scripts/picture-records.mjs'
 import { STYLE_PICTURE_NAME_RE } from '../scripts/picture-library.mjs'
 import type { PictureEntry } from './picture-rank'
@@ -38,7 +39,7 @@ export interface LibraryEntry extends PictureEntry {
   colours: ColourName[]
   /**
    * its keywords (the lexicon concepts of its sentence, a typical picture's tags) as
-   * positions in `keywords.json`, which only a search reads (`pictureTerms`)
+   * positions in the keyword list, whose token shards only a search reads (`pictureTerms`)
    */
   keywordIds: number[]
   /** the Suggested lists and restyles may offer it (not `library: false`) */
@@ -145,12 +146,13 @@ export interface PictureTerms {
 /**
  * The terms of each picture, built once per picture: the subject and style ids, with the
  * names of `names` (`names.<lang>.json` files of the index) where given; an entry's
- * `keywordIds` are read in `keywords` (the index's `keywords.json`).
+ * `keywordIds` stand for the tokens `tokens` lists for them (`keywordTokens`: those of the
+ * keyword shards a search read).
  */
 export function pictureTerms(
   index?: Pick<IndexHead, 'subjects' | 'styles'>,
   names: readonly IndexNames[] = [],
-  keywords: readonly string[] = [],
+  tokens: ReadonlyMap<number, readonly string[]> = new Map(),
 ): (entry: DescribedEntry) => PictureTerms {
   const text = (list: string[]) => list.filter(Boolean).map(lower).join(' | ')
   const named = (ids: readonly string[], of: (names: IndexNames, i: number) => string[]) =>
@@ -181,10 +183,9 @@ export function pictureTerms(
         styles: new Set(styles.flatMap((s) => [...s.words])),
         styleText: styles.map((s) => s.text).join(' | '),
         keywords: new Set(
-          (entry.keywords ?? entry.keywordIds?.map((i) => keywords[i]!) ?? []).flatMap((k) => [
-            k,
-            ...k.split(' '),
-          ]),
+          entry.keywords
+            ? entry.keywords.flatMap((k) => [lower(k), ...lower(k).split(' ')])
+            : (entry.keywordIds ?? []).flatMap((i) => tokens.get(i) ?? []),
         ),
       }
       cache.set(entry.name, found)
@@ -195,6 +196,35 @@ export function pictureTerms(
 
 /** A query position: the typed text and the English concepts it stands for (`Slot`, expand.ts). */
 export type QueryPosition = Pick<Slot, 'concepts'>
+
+/**
+ * The keyword tokens a search looks up (IMAGES.md §12, Browser index): the folded concepts of
+ * its positions and their singulars, each once.
+ */
+export function queryTokens(positions: readonly QueryPosition[]): string[] {
+  const terms = positions.flatMap((p) => p.concepts.map(lower))
+  return [...new Set(terms.flatMap((term) => [term, single(term)]))]
+}
+
+/** The keyword shards (`keywords-<n>.json`) that hold `tokens`, of `count`. */
+export const tokenShards = (tokens: readonly string[], count: number): number[] =>
+  count ? [...new Set(tokens.map((token) => lexiconBucket(token, count)))] : []
+
+/** Keyword position → the tokens that stand for it, in the shards read. */
+export function keywordTokens(shards: Iterable<KeywordShard>): Map<number, string[]> {
+  const out = new Map<number, string[]>()
+  for (const shard of shards)
+    for (const [token, at] of Object.entries(shard)) {
+      let id = 0
+      for (const step of typeof at === 'number' ? [at] : at) {
+        id += step
+        const list = out.get(id)
+        if (list) list.push(token)
+        else out.set(id, [token])
+      }
+    }
+  return out
+}
 
 /** a query's words as positions of their own, for a search without the lexicon */
 const plainPositions = (query: string): QueryPosition[] =>

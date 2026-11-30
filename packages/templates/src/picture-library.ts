@@ -7,7 +7,7 @@
 // of the interface language, the sentence files and the template search lexicon
 // (./lexicon). Loaded on first use, never with the catalogue index.
 import type { PictureLibrary, PictureOptions, PictureSlot } from '@gladoffice/artboard/model'
-import type { IndexHead, IndexNames, IndexRow } from '../scripts/picture-records.mjs'
+import type { IndexHead, IndexNames, IndexRow, KeywordShard } from '../scripts/picture-records.mjs'
 import { orientationOf } from '../scripts/picture-records.mjs'
 import { expandQuery as expand } from './lexicon'
 import { filesBase, pictureUrl } from './pictures'
@@ -16,11 +16,14 @@ import {
   browseOrder,
   choice,
   decode,
+  keywordTokens,
   matchPicture,
   ofKinds,
   pictureTerms,
+  queryTokens,
   samplesLast,
   searchPictures,
+  tokenShards,
   type LibraryEntry,
   type PictureKind,
 } from './picture-search'
@@ -216,21 +219,30 @@ function namesFile(lang: string): Promise<IndexNames> {
   return load()
 }
 
-/** the keywords the index rows name by position (`keywords.json`), read with the first search */
-const keywordList = once(() => readIndexFile<string[]>('keywords.json'))
+const keywordFiles = new Map<number, () => Promise<KeywordShard>>()
+
+/** one shard of the keyword token index (`keywords-<n>.json`), read once */
+function keywordShard(n: number): Promise<KeywordShard> {
+  let load = keywordFiles.get(n)
+  if (!load)
+    keywordFiles.set(n, (load = once(() => readIndexFile<KeywordShard>(`keywords-${n}.json`))))
+  return load()
+}
 
 /**
- * What each picture is searched by: its subject's and styles' ids and their names in
- * English and the interface language (with its subject group's), and its keywords
+ * A query's positions through the lexicon and what each picture is searched by: its
+ * subject's and styles' ids and their names in English and the interface language (with
+ * its subject group's), and its keywords, from the keyword shards of the query's tokens only
+ * (IMAGES.md §12, Browser index)
  */
-async function termsIn(lang: string) {
-  const [index, en, own, keywords] = await Promise.all([
-    head(),
-    namesFile('en'),
-    namesFile(lang),
-    keywordList(),
-  ])
-  return pictureTerms(index, [en, own], keywords)
+async function queryTerms(query: string, lang: string) {
+  const files = Promise.all([head(), namesFile('en'), namesFile(lang)])
+  const positions = await expand(query, lang)
+  const [index, en, own] = await files
+  const shards = await Promise.all(
+    tokenShards(queryTokens(positions), index.keywordShards ?? 0).map(keywordShard),
+  )
+  return { positions, terms: pictureTerms(index, [en, own], keywordTokens(shards)) }
 }
 
 /** a picture's subject group: the part of its subject id before the slash */
@@ -258,7 +270,7 @@ export async function browsePictures(options: BrowseOptions): Promise<BrowsePage
   const query = options.query?.trim()
   if (query) {
     const lang = options.lang ?? 'en'
-    const [positions, terms] = await Promise.all([expand(query, lang), termsIn(lang)])
+    const { positions, terms } = await queryTerms(query, lang)
     // every position must match something
     list = list
       .map((entry) => ({ entry, ...matchPicture(entry, terms(entry), positions, query) }))
@@ -315,9 +327,8 @@ export const pictureLibrary: PictureLibrary = {
     const named = all.find((e) => e.name === query.trim())
     if (named) return searchPictures([named], query, options)
     const lang = options.lang ?? 'en'
-    const [positions, terms, sentences] = await Promise.all([
-      expand(query, lang),
-      termsIn(lang),
+    const [{ positions, terms }, sentences] = await Promise.all([
+      queryTerms(query, lang),
       allSentences(!!options.kinds),
     ])
     return searchPictures(
