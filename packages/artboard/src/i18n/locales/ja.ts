@@ -2633,6 +2633,7 @@ export default {
     'BGMは、「プレゼン」とエクスポートしたサイトで、ページと同時に再生が始まります。',
   'Rendering…': 'レンダリング中…',
   'The music could not be added.': '音楽を追加できませんでした。',
+  'Background music loading… {percent}%': 'Background music loading… {percent}%',
   'Handouts (Word)': '配布資料(Word)',
   'Slides with their notes': 'スライドとそのノート',
   Word: 'Word',

@@ -16,7 +16,7 @@
   import { boxPick, clipWidth, EDGES_MIN, nearView, type View } from './lane-pick'
   import { timeline } from './state.svelte'
   import { editor } from '../../store/editorStore.svelte'
-  import { templateMusicWait, waitJoins } from '../template-music-wait.svelte'
+  import { waitingClips } from '../template-music-wait.svelte'
 
   /**
    * The audio rows (docs/spec/video.md, 3, Audio rows): Music, Sound effects and Voice,
@@ -53,12 +53,7 @@
    * a template's music still on its way, shown loading at its place (video.md, 1, Templates
    * with sound and captions) while it has a state to join
    */
-  const waiting = $derived.by(() => {
-    const wait = templateMusicWait.current
-    if (!wait || !waitJoins(wait, editor.doc, editor.past)) return []
-    const have = new Set((editor.doc.audio ?? []).map((c) => c.id))
-    return wait.clips.filter((c) => !have.has(c.id))
-  })
+  const waiting = $derived(waitingClips(editor.doc, editor.past))
 
   const msOf = (dx: number) => (dx * 1000) / timeline.zoom
   /** every clip edge but those of `except`, the scene ends and the playhead */

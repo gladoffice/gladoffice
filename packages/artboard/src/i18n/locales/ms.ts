@@ -2677,6 +2677,7 @@ export default {
     'Muzik bermula bersama halaman dalam “Bentang” dan dalam laman yang dieksport.',
   'Rendering…': 'Merender…',
   'The music could not be added.': 'Muzik tidak dapat ditambah.',
+  'Background music loading… {percent}%': 'Background music loading… {percent}%',
   'Handouts (Word)': 'Risalah (Word)',
   'Slides with their notes': 'Slaid beserta nota',
   Word: 'Word',

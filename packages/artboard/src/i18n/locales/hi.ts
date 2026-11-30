@@ -2641,6 +2641,7 @@ export default {
     'संगीत “प्रस्तुत करें” में और एक्सपोर्ट की गई साइट में पेज के साथ शुरू होता है।',
   'Rendering…': 'रेंडर हो रहा है…',
   'The music could not be added.': 'संगीत जोड़ा नहीं जा सका।',
+  'Background music loading… {percent}%': 'Background music loading… {percent}%',
   'Handouts (Word)': 'हैंडआउट (Word)',
   'Slides with their notes': 'नोट्स के साथ स्लाइड',
   Word: 'Word',

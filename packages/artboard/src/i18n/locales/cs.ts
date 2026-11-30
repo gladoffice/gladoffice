@@ -2647,6 +2647,7 @@ export default {
     'Hudba se spustí společně se stránkou v režimu „Prezentovat“ a na exportovaném webu.',
   'Rendering…': 'Generování zvuku…',
   'The music could not be added.': 'Hudbu se nepodařilo přidat.',
+  'Background music loading… {percent}%': 'Background music loading… {percent}%',
   'Handouts (Word)': 'Podklady pro posluchače (Word)',
   'Slides with their notes': 'Snímky včetně poznámek',
   Word: 'Word',

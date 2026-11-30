@@ -2659,6 +2659,7 @@ export default {
     'Музыка начинает играть вместе со страницей в режиме «Начать показ» и на экспортированном сайте.',
   'Rendering…': 'Рендеринг…',
   'The music could not be added.': 'Не удалось добавить музыку.',
+  'Background music loading… {percent}%': 'Background music loading… {percent}%',
   'Handouts (Word)': 'Заметки и раздаточные материалы (Word)',
   'Slides with their notes': 'Слайды вместе с заметками',
   Word: 'Word',

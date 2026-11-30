@@ -21,7 +21,7 @@ interface MusicWait {
  * joins it): the applied state is current or in the history, or a sync without an undo step
  * replaced it and no step was made or undone since
  */
-export const waitJoins = (
+const waitJoins = (
   wait: MusicWait,
   doc: ArtboardDocument,
   past: readonly ArtboardDocument[],
@@ -30,12 +30,26 @@ export const waitJoins = (
   past.includes(wait.base) ||
   (past.length === wait.depth && past.at(-1) === wait.before)
 
+/**
+ * the template music clips still on their way that `doc` (with history `past`) shows loading:
+ * the latest apply's, while it has a state to join, less those already in the document
+ */
+export function waitingClips(
+  doc: ArtboardDocument,
+  past: readonly ArtboardDocument[],
+): readonly AudioClip[] {
+  const wait = templateMusicWait.current
+  if (!wait || !waitJoins(wait, doc, past)) return []
+  const have = new Set((doc.audio ?? []).map((c) => c.id))
+  return wait.clips.filter((c) => !have.has(c.id))
+}
+
 class Wait {
   /** the latest apply's music still loading, if any (a later apply replaces it); raw, so
    * `base` stays the history's own state */
   current = $state.raw<MusicWait | null>(null)
 }
-export const templateMusicWait = new Wait()
+const templateMusicWait = new Wait()
 
 let pending: Promise<unknown>[] = []
 

@@ -44,8 +44,18 @@ export type PreviewReply =
   | { id: number; kind: 'error'; error: string }
   /** a whole render (`render` requests) */
   | { id: number; kind: 'rendered'; sampleRate: number; left: Float32Array; right: Float32Array }
-  /** a whole render's share done so far, 0 to 1, after each chunk */
-  | { id: number; kind: 'render-progress'; done: number }
+  /** a whole render's share done so far, 0 to 1, after each chunk, with the chunk's samples
+   * from `from` and the render's `length` and `sampleRate` */
+  | {
+      id: number
+      kind: 'render-progress'
+      done: number
+      from: number
+      left: Float32Array
+      right: Float32Array
+      length: number
+      sampleRate: number
+    }
   | { id: number; kind: 'render-error'; error: string }
 
 /** Hands a request to the service; resolves once it has handled it (or dropped it). */
@@ -106,16 +116,34 @@ export function previewService(
             : Math.min(pass.length, Math.max(0, Math.round(seconds * renderer.sampleRate)))
         const left = new Float32Array(length)
         const right = new Float32Array(length)
+        const sampleRate = renderer.sampleRate
+        // chunks that grow as a play's do, so the first second is out at once (a video plays
+        // a template's music from it, docs/spec/video.md 1); never resting
+        let size = FIRST_CHUNK_SECONDS * sampleRate
         let at = 0
         while (at < length) {
-          const chunk = pass.next(
-            Math.min(LONGEST_CHUNK_SECONDS * renderer.sampleRate, length - at),
-          )
+          const chunk = pass.next(Math.min(size, length - at))
           if (!chunk) break
-          left.set(chunk.left.subarray(0, length - chunk.from), chunk.from)
-          right.set(chunk.right.subarray(0, length - chunk.from), chunk.from)
+          const cut = (c: Float32Array) => c.subarray(0, Math.max(0, length - chunk.from))
+          left.set(cut(chunk.left), chunk.from)
+          right.set(cut(chunk.right), chunk.from)
           at = chunk.from + chunk.left.length
-          post({ id, kind: 'render-progress', done: Math.min(1, at / length) })
+          size = Math.min(size * 2, LONGEST_CHUNK_SECONDS * sampleRate)
+          const l = cut(chunk.left).slice()
+          const r = cut(chunk.right).slice()
+          post(
+            {
+              id,
+              kind: 'render-progress',
+              done: Math.min(1, at / length),
+              from: chunk.from,
+              left: l,
+              right: r,
+              length,
+              sampleRate,
+            },
+            [l.buffer, r.buffer],
+          )
         }
         post({ id, kind: 'rendered', sampleRate: renderer.sampleRate, left, right }, [
           left.buffer,

@@ -19,6 +19,15 @@ export interface RenderedPiece {
   right: Float32Array
 }
 
+/** a whole render's chunk: the samples from `from`, of `length` at `sampleRate` in all */
+export interface RenderedChunk {
+  from: number
+  left: Float32Array
+  right: Float32Array
+  length: number
+  sampleRate: number
+}
+
 /** What the view needs of a player; tests give a fake. */
 export interface PreviewControl {
   readonly current: string | null
@@ -151,28 +160,35 @@ export class PreviewPlayer implements PreviewControl {
       resolve: (r: RenderedPiece) => void
       reject: (e: Error) => void
       progress?: (done: number) => void
+      chunk?: (chunk: RenderedChunk) => void
     }
   >()
   private renderId = 0
 
   /**
    * Renders a piece whole, in the preview's Worker (background music), or only its first
-   * `seconds`; `progress` hears the share done (0 to 1) as it goes.
+   * `seconds`; `progress` hears the share done (0 to 1) as it goes, `chunk` each chunk's
+   * samples (a video plays them while the rest renders).
    */
   render(
     doc: MusicDoc,
     progress?: (done: number) => void,
     seconds?: number,
+    chunk?: (chunk: RenderedChunk) => void,
   ): Promise<RenderedPiece> {
     const id = ++this.renderId
     return new Promise((resolve, reject) => {
-      this.renders.set(id, { resolve, reject, progress })
+      this.renders.set(id, { resolve, reject, progress, chunk })
       this.send({ type: 'render', id, doc, ...(seconds !== undefined ? { seconds } : {}) })
     })
   }
 
   private receive(reply: PreviewReply): void {
-    if (reply.kind === 'render-progress') return this.renders.get(reply.id)?.progress?.(reply.done)
+    if (reply.kind === 'render-progress') {
+      const pending = this.renders.get(reply.id)
+      pending?.chunk?.(reply)
+      return pending?.progress?.(reply.done)
+    }
     if (reply.kind === 'rendered' || reply.kind === 'render-error') {
       const pending = this.renders.get(reply.id)
       this.renders.delete(reply.id)

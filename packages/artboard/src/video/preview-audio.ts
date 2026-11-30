@@ -3,13 +3,15 @@
 // document's audio clips scheduled with Web Audio from the playhead, each a buffer source
 // with a gain for its volume and fades. No mixing here: the export mixes
 // (export/video/audio-mix.ts). Sources are decoded (a synthesized clip's rendered) once and
-// kept: the waveforms read them too.
+// kept: the waveforms read them too. A template's music still on its way plays from its music
+// stream as it renders (video.md, 1, The music streams into the preview).
 import { isSfxId } from '@gladoffice/music-core/sfx-ids'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import type { AudioClip } from '../types'
 import { dataUrlBytes } from '../sound/sounds'
 import { duckEnvelope, duckGain } from './duck'
 import { clipSource, validRate } from './model'
+import { clipStream, keptSamples, waitsForPiece, type MusicStream } from './music-stream'
 
 /** a clip's source decoded: its channels and their rate */
 export interface ClipSamples {
@@ -28,6 +30,9 @@ const decoded = new Map<string, Promise<ClipSamples | null>>()
  */
 export function clipSamples(clip: Pick<AudioClip, 'src' | 'synth'>): Promise<ClipSamples | null> {
   const { src, synth } = clip
+  // library music this session rendered: the samples its MP3 was encoded from
+  const kept = synth ? null : keptSamples(src)
+  if (kept) return Promise.resolve(kept)
   const key = clipSource(clip)
   let found = decoded.get(key)
   if (!found) {
@@ -136,6 +141,8 @@ export function clipGain(clip: AudioClip, t: number): number {
 export function previewAudio() {
   let ctx: AudioContext | null = null
   let playing: { source: AudioBufferSourceNode; gains: GainNode[] }[] = []
+  /** stops following the music streams of this play */
+  let unfollow: (() => void)[] = []
   let run = 0
   /** the clips this play has scheduled, by id */
   let scheduled = new Set<string>()
@@ -147,6 +154,14 @@ export function previewAudio() {
       s.channels.forEach((ch, i) => b!.copyToChannel(ch as Float32Array<ArrayBuffer>, i))
       buffers.set(s, b)
     }
+    return b
+  }
+  /** the samples of `window` alone, as a buffer of their own */
+  const windowBuffer = (c: AudioContext, s: ClipSamples, [lo, hi]: [number, number]) => {
+    const b = c.createBuffer(s.channels.length, hi - lo, s.rate)
+    s.channels.forEach((ch, i) =>
+      b.copyToChannel(ch.subarray(lo, hi) as Float32Array<ArrayBuffer>, i),
+    )
     return b
   }
   const stop = () => {
@@ -162,6 +177,8 @@ export function previewAudio() {
     }
     playing = []
     scheduled = new Set()
+    for (const off of unfollow) off()
+    unfollow = []
   }
   /** what plays of `clips` (those this play has not scheduled) from `playhead` */
   async function join(all: readonly AudioClip[], playhead: number) {
@@ -178,10 +195,6 @@ export function previewAudio() {
     const c = ctx
     if (c.state === 'suspended') void c.resume().catch(() => undefined)
     const sources = new Map<string, ClipSamples | null>()
-    const length = (clip: AudioClip) => {
-      const s = sources.get(clipSource(clip))
-      return s ? (s.channels[0]!.length / s.rate) * 1000 : undefined
-    }
     // in the order they start, each scheduled as soon as its source is ready: a video of
     // hundreds of synthesized sounds starts playing at once, the later ones rendered while
     // the first play (docs/spec/video.md, 1, Synthesized sound effects)
@@ -189,32 +202,83 @@ export function previewAudio() {
     for (const clip of order) {
       // over before the playhead gets past the decoding: nothing to read
       if (clip.start + clip.duration <= playhead + (performance.now() - asked)) continue
+      if (waitsForPiece(clip)) {
+        follow(c, clip, clipStream(clip), all, mine, () => playhead + (performance.now() - asked))
+        continue
+      }
       const key = clipSource(clip)
       if (!sources.has(key)) sources.set(key, await clipSamples(clip))
       // stopped or started again while decoding
       if (mine !== run) return
       // the playhead went on while the sources were decoded
       const from = playhead + (performance.now() - asked)
-      schedule(c, clip, from, sources, length, all)
+      const samples = sources.get(key)
+      if (samples) schedule(c, clip, from, samples, all)
     }
   }
-  /** `clip`'s stretches from `from` on the context's clock, its source in `sources` */
+  /**
+   * `clip` played from `stream` as it renders: what is rendered at once, each later chunk
+   * right after it on the same clock (`from`: the playhead when the first is scheduled)
+   */
+  function follow(
+    c: AudioContext,
+    clip: AudioClip,
+    stream: MusicStream,
+    all: readonly AudioClip[],
+    mine: number,
+    from: () => number,
+  ) {
+    /** the source's samples scheduled so far */
+    let done = 0
+    /** the context's time `at` is `ms` on the video's clock */
+    let clock: { at: number; ms: number } | null = null
+    const step = () => {
+      if (mine !== run) return
+      if (stream.length && stream.ready > done) {
+        const now = c.currentTime
+        clock ??= { at: now, ms: from() }
+        const samples = { channels: stream.channels, rate: stream.rate }
+        schedule(c, clip, clock.ms + (now - clock.at) * 1000, samples, all, [done, stream.ready])
+        done = stream.ready
+      }
+    }
+    unfollow.push(stream.listen(step))
+    step()
+  }
+  /**
+   * `clip`'s stretches from `from` (ms on the video's clock, now on the context's) played from
+   * `samples`; only the source's samples in `window` when given (a stream's new chunk)
+   */
   function schedule(
     c: AudioContext,
     clip: AudioClip,
     from: number,
-    sources: ReadonlyMap<string, ClipSamples | null>,
-    length: (clip: AudioClip) => number | undefined,
+    samples: ClipSamples,
     all: readonly AudioClip[],
+    window?: [number, number],
   ) {
     const now = c.currentTime
+    const ms = (n: number) => (n / samples.rate) * 1000
+    const length = () => ms(samples.channels[0]!.length)
+    const [lo, hi] = window ? (window.map(ms) as [number, number]) : [0, Infinity]
+    const rate = clipRate(clip)
     // a music clip's duck under the voice (docs/spec/video.md, 4, Ducking)
     const duck = duckEnvelope(clip, all)
-    for (const part of clipParts([clip], from, length)) {
-      const samples = sources.get(clipSource(part.clip))
-      if (!samples) continue
+    let buffer: AudioBuffer | null = null
+    for (const whole of clipParts([clip], from, length)) {
+      // the stretch of it that `window` holds
+      const a = Math.max(whole.offset, lo)
+      const b = Math.min(whole.offset + whole.duration * rate, hi)
+      if (b <= a) continue
+      const part: ClipPart = {
+        clip,
+        when: whole.when + (a - whole.offset) / rate,
+        offset: a - lo,
+        duration: (b - a) / rate,
+      }
+      buffer ??= window ? windowBuffer(c, samples, window) : bufferOf(c, samples)
       const source = c.createBufferSource()
-      source.buffer = bufferOf(c, samples)
+      source.buffer = buffer
       const gain = c.createGain()
       const at = now + part.when / 1000
       // the clip's gain over this stretch: its value now, then linear to each fade's edge
@@ -231,7 +295,6 @@ export function previewAudio() {
           gain.gain.setValueAtTime(clipGain(part.clip, outFrom), at + (outFrom - into) / 1000)
         gain.gain.linearRampToValueAtTime(clipGain(part.clip, end), at + part.duration / 1000)
       }
-      const rate = clipRate(part.clip)
       if (rate !== 1) source.playbackRate.value = rate
       const gains = [gain]
       let out: AudioNode = source.connect(gain)

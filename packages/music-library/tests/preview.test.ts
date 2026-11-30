@@ -306,6 +306,27 @@ describe('a library piece renders whole for background music', () => {
     player.dispose()
   })
 
+  it('a whole render hands each chunk on as it renders', async () => {
+    const doc = piece(shortPiece.id)
+    const player = new PreviewPlayer((receive) => {
+      const handle = previewService(loadData, receive, racing())
+      return { post: (r: PreviewRequest) => void handle(r), dispose() {} }
+    })
+    const chunks: { from: number; size: number; length: number; rate: number }[] = []
+    const left = new Float32Array(4 * SAMPLE_RATE)
+    const rendered = await player.render(doc, undefined, 4, (c) => {
+      chunks.push({ from: c.from, size: c.left.length, length: c.length, rate: c.sampleRate })
+      left.set(c.left, c.from)
+    })
+    // a first chunk of 1 s, then twice as long, back to back to the end
+    expect(chunks.map((c) => c.size / SAMPLE_RATE)).toEqual([FIRST_CHUNK_SECONDS, 2, 1])
+    expect(chunks.map((c) => c.from)).toEqual([0, SAMPLE_RATE, 3 * SAMPLE_RATE])
+    expect(chunks.every((c) => c.length === 4 * SAMPLE_RATE && c.rate === SAMPLE_RATE)).toBe(true)
+    // the chunks together are the render, sample for sample
+    expect(left).toEqual(rendered.left)
+    player.dispose()
+  })
+
   it('a whole render reports rising progress', async () => {
     const doc = piece(shortPiece.id)
     const player = new PreviewPlayer((receive) => {

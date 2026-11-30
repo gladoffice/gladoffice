@@ -2672,6 +2672,7 @@ export default {
     'Muzyka zaczyna się razem ze stroną w trybie „Prezentuj” i w wyeksportowanej witrynie.',
   'Rendering…': 'Renderowanie…',
   'The music could not be added.': 'Nie udało się dodać muzyki.',
+  'Background music loading… {percent}%': 'Background music loading… {percent}%',
   'Handouts (Word)': 'Materiały dla uczestników (Word)',
   'Slides with their notes': 'Slajdy wraz z notatkami',
   Word: 'Word',

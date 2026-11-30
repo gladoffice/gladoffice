@@ -2579,6 +2579,7 @@ export default {
     'המוזיקה מתחילה עם העמוד ב״הצגה״ ובאתר המיוצא.',
   'Rendering…': 'מעבד…',
   'The music could not be added.': 'לא ניתן להוסיף את המוזיקה.',
+  'Background music loading… {percent}%': 'Background music loading… {percent}%',
   'Handouts (Word)': 'דפי עזר (Word)',
   'Slides with their notes': 'שקופיות עם ההערות שלהן',
   Word: 'Word',

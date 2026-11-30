@@ -7,7 +7,9 @@ import type { ArtboardDocument, AudioClip } from '../types'
 import { createDocument } from '../utils/factory'
 import { scoreDataUrl } from '../media/backgroundMusic'
 import { applyDesignOps } from './design-ops'
-import { libraryPieceAudio, pieceSeconds } from './video-audio'
+import { libraryPieceAudio, pieceSeconds, templatePieceAudio } from './video-audio'
+import { startStream } from '../video/music-stream'
+import { clipSamples } from '../video/preview-audio'
 import { videoContext } from './video-host'
 import { registerVideoOps } from './video-ops'
 
@@ -29,9 +31,24 @@ vi.mock('@gladoffice/music-library/files', () => ({
 }))
 vi.mock('@gladoffice/music-library/view', () => ({
   PreviewPlayer: class {
-    async render(doc: { meta: { title: string } }) {
+    async render(
+      doc: { meta: { title: string } },
+      _progress?: unknown,
+      _seconds?: number,
+      chunk?: (c: object) => void,
+    ) {
       rendered.push(doc.meta.title)
-      return { left: new Float32Array(88_200), right: new Float32Array(88_200), sampleRate: 44_100 }
+      const left = new Float32Array(88_200).fill(0.25)
+      // the render hands its samples on as it goes, a second at a time
+      for (const from of [0, 44_100])
+        chunk?.({
+          from,
+          left: left.slice(from, from + 44_100),
+          right: left.slice(from, from + 44_100),
+          length: 88_200,
+          sampleRate: 44_100,
+        })
+      return { left, right: left.slice(), sampleRate: 44_100 }
     }
     dispose() {}
   },
@@ -110,4 +127,25 @@ describe('score snapshot', () => {
     // without a score the library's piece as it is now
     expect((await libraryPieceAudio('p')).score).toBe(scoreDataUrl(titled('Rewritten')))
   })
+})
+
+it("a template's piece streams into its clips and renders once", async () => {
+  library.text = titled('Streamed')
+  rendered.length = 0
+  const music = [clip({ id: 'a', piece: 'p' }), clip({ id: 'b', piece: 'p', start: 30_000 })]
+  // the preview waits on the piece's stream before its render begins
+  const stream = startStream('p')
+  const heard: number[] = []
+  stream.listen(() => heard.push(stream.ready))
+  const render = templatePieceAudio(music)
+  const [a, b] = await Promise.all([render('p'), render('p')])
+  // one render for both clips of the piece, streamed a second at a time
+  expect(rendered).toEqual(['Streamed'])
+  expect(a).toBe(b)
+  expect(heard.filter((n, i) => n !== heard[i - 1])).toEqual([0, 44_100, 88_200])
+  expect(stream.state).toBe('done')
+  // the clip's MP3 maps to the samples it was encoded from: no decode in the preview
+  const samples = await clipSamples({ src: a.src })
+  expect(samples?.channels[0]?.[1000]).toBe(0.25)
+  expect(samples?.rate).toBe(44_100)
 })

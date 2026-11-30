@@ -2,7 +2,8 @@
 // Sound in the timeline's preview (docs/spec/video.md, 3).
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AudioClip } from '../types'
-import { clipGain, clipParts, previewAudio } from './preview-audio'
+import { clipGain, clipParts, clipSamples, previewAudio } from './preview-audio'
+import { keepSamples, startStream } from './music-stream'
 
 const clip = (over: Partial<AudioClip>): AudioClip => ({
   id: 'c',
@@ -174,5 +175,119 @@ describe('preview audio', () => {
     await audio.join([sfx, music], 0)
     expect(starts).toHaveLength(4)
     audio.close()
+  })
+})
+
+describe('template music streams into the preview', () => {
+  /** a context whose clock the test moves; each source's start and its buffer's length */
+  function fakeContext() {
+    const starts: { at: number; offset: number; length: number; frames: number }[] = []
+    const param = { setValueAtTime() {}, linearRampToValueAtTime() {} }
+    const context = { currentTime: 10 }
+    class FakeContext {
+      state = 'running'
+      destination = {}
+      get currentTime() {
+        return context.currentTime
+      }
+      createBuffer = (_n: number, frames: number) => ({ frames, copyToChannel() {} })
+      createGain = () => ({ gain: param, connect: (n: unknown) => n, disconnect() {} })
+      createBufferSource = () => {
+        const node = {
+          buffer: null as { frames: number } | null,
+          connect: (n: unknown) => n,
+          disconnect() {},
+          stop() {},
+          start: (at: number, offset: number, length: number) =>
+            starts.push({ at, offset, length, frames: node.buffer!.frames }),
+        }
+        return node
+      }
+      close = async () => {}
+    }
+    vi.stubGlobal('AudioContext', FakeContext)
+    vi.spyOn(performance, 'now').mockImplementation(() => 0)
+    return { starts, context }
+  }
+  /** a template's music clip still on its way: its piece, no audio yet */
+  const waiting = (over: Partial<AudioClip> = {}) =>
+    clip({ id: 'w', src: '', piece: `p-${Math.random()}`, start: 0, duration: 6000, ...over })
+  /** `n` samples at 1,000 a second (1 ms each) */
+  const pcm = (n: number) => new Float32Array(n).fill(0.5)
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('a waiting clip plays from its stream as it renders', async () => {
+    const { starts } = fakeContext()
+    const music = waiting()
+    const stream = startStream(music.piece!)
+    const audio = previewAudio()
+    await audio.start([music], 0)
+    // nothing rendered yet: nothing plays
+    expect(starts).toEqual([])
+    stream.begin(6000, 1000)
+    stream.push(0, pcm(1000), pcm(1000))
+    // the first second plays at once, the next two right after it, on the same clock
+    expect(starts).toEqual([{ at: 10, offset: 0, length: 1, frames: 1000 }])
+    stream.push(1000, pcm(2000), pcm(2000))
+    expect(starts[1]).toEqual({ at: 11, offset: 0, length: 2, frames: 2000 })
+    expect(stream.progress).toBe(0.5)
+    // a stop drops the stream's later chunks
+    audio.stop()
+    stream.push(3000, pcm(3000), pcm(3000))
+    expect(starts).toHaveLength(2)
+    audio.close()
+  })
+
+  it('a stream chunk that comes late plays from the playhead', async () => {
+    const { starts, context } = fakeContext()
+    const music = waiting()
+    const stream = startStream(music.piece!)
+    stream.begin(6000, 1000)
+    stream.push(0, pcm(1000), pcm(1000))
+    const audio = previewAudio()
+    await audio.start([music], 0)
+    expect(starts).toHaveLength(1)
+    // the next chunk comes 1.5 s after Play: it plays from 1.5 s into the source, at once
+    context.currentTime = 11.5
+    stream.push(1000, pcm(2000), pcm(2000))
+    expect(starts[1]!.at).toBeCloseTo(11.5)
+    expect(starts[1]!.offset).toBeCloseTo(0.5)
+    expect(starts[1]!.length).toBeCloseTo(1.5)
+    audio.close()
+  })
+
+  it("a looped clip waits for its stream's length", async () => {
+    const { starts } = fakeContext()
+    const music = waiting({ loop: true, duration: 5000 })
+    const stream = startStream(music.piece!)
+    const audio = previewAudio()
+    await audio.start([music], 0)
+    stream.begin(2000, 1000)
+    stream.push(0, pcm(2000), pcm(2000))
+    // 2 s of source fill 5 s: three times from its start, the last cut
+    expect(starts.map((s) => [s.at, s.offset, s.length])).toEqual([
+      [10, 0, 2],
+      [12, 0, 2],
+      [14, 0, 1],
+    ])
+    audio.close()
+  })
+
+  it('the joined clip plays the samples it was encoded from', async () => {
+    // no decoder at all: the MP3 is never decoded back
+    vi.stubGlobal('OfflineAudioContext', undefined)
+    const stream = startStream('joined')
+    stream.begin(3, 1000)
+    stream.push(0, pcm(3), pcm(3))
+    stream.end()
+    const src = 'data:audio/mpeg;base64,AAAA'
+    keepSamples(src, stream)
+    const samples = await clipSamples({ src })
+    expect(samples?.rate).toBe(1000)
+    expect(samples?.channels[0]).toEqual(pcm(3))
   })
 })
