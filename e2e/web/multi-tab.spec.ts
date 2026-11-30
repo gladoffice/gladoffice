@@ -5,7 +5,8 @@
 // the recovery copy that tab wrote or opened from, atomically checking its contents; a copy
 // another window wrote since is newer work and stays", and "Closing a clean tab removes only
 // the last recovery copy written by that tab ... A copy written by another window survives."
-// There is no live sync, lock or read-only state between windows: none is specced.
+// One window edits the file at a time (shell.md, Same file in several windows): the one that
+// opened it first, until another takes editing over with Edit here. No live sync.
 //
 // The second window gets the same file (the same file id, so the same recovery copy) the way
 // a reload does: it restores the session the first window stored (shell.md, Recovery: "Open
@@ -70,6 +71,9 @@ async function sessionTabs(page: Page): Promise<{ title: string; dirty: boolean 
   )
 }
 
+/** The strip of a window whose file another window edits (shell.md, Same file in several windows). */
+const openElsewhere = (page: Page) => page.locator('[data-open-elsewhere]')
+
 /** Window A: the file dropped and shown, its tab stored in the session. */
 async function openFirst(page: Page): Promise<void> {
   await dropFile(page, name, Buffer.from(original), 'text/plain')
@@ -84,13 +88,25 @@ async function openSecond(context: BrowserContext): Promise<Page> {
   await fallbackFileApis(page)
   await page.goto('/')
   await expect(page.locator('.tab', { hasText: name })).toHaveCount(1)
+  // the first window edits the file, so this one shows it read-only
+  await expect(openElsewhere(page)).toHaveCount(1)
   return page
+}
+
+/** Edit here in `page`: editing moves to it (shell.md, Same file in several windows). */
+async function editHere(page: Page): Promise<void> {
+  await page.bringToFront()
+  await page.locator('.tab', { hasText: name }).click()
+  await openElsewhere(page).getByRole('button', { name: 'Edit here', exact: true }).click()
+  await expect(openElsewhere(page)).toHaveCount(0)
 }
 
 /** Type at the end of the shown file in `page` and wait for its recovery copy to hold it. */
 async function typeAndCopy(page: Page, text: string): Promise<void> {
   await page.bringToFront()
   await page.locator('.tab', { hasText: name }).click()
+  // only the window that edits the file types into it
+  if (await openElsewhere(page).count()) await editHere(page)
   const code = await editor(page, 'code')
   await code.locator('.cm-content').click()
   await page.keyboard.press('ControlOrMeta+End')
@@ -138,7 +154,9 @@ test("a save in one window keeps the other window's newer recovery copy", async 
   await typeAndCopy(second, secondMarker)
   expect(await recoveryText(page)).not.toContain(firstMarker)
 
-  await page.bringToFront()
+  // window B edits now: window A takes editing back to save (B's copy is already written)
+  await editHere(page)
+  await expect(openElsewhere(second)).toHaveCount(1)
   const download = page.waitForEvent('download')
   await (await editor(page, 'code')).locator('.cm-content').press('ControlOrMeta+s')
   await download
@@ -198,4 +216,55 @@ test("closing a clean tab in one window keeps the other window's recovery copy",
   await expect(page.getByRole('dialog').filter({ hasText: 'Save your changes?' })).toHaveCount(0)
   expect(await recoveryText(page)).toContain(secondMarker)
   await expect(second.locator('.tab', { hasText: name })).toHaveClass(/is-dirty/)
+})
+
+// shell.md, Same file in several windows: "A tab whose lock request is refused is read-only:
+// a strip above the editor says ... with Edit here. ... Its Save and Save As are refused with
+// a notice"
+test('a file open in another window is read-only here with Edit here', async ({
+  page,
+  context,
+}) => {
+  await openFirst(page)
+  const second = await openSecond(context)
+  await second.locator('.tab', { hasText: name }).click()
+  const strip = openElsewhere(second)
+  await expect(strip).toContainText('This file is open in another window. It is read-only here.')
+  await expect(strip.getByRole('button', { name: 'Edit here', exact: true })).toBeVisible()
+  // the window that opened the file first edits it, without a strip
+  await expect(openElsewhere(page)).toHaveCount(0)
+  // Save is refused with a notice, and nothing is downloaded
+  let downloaded = false
+  second.on('download', () => (downloaded = true))
+  await (await editor(second, 'code')).locator('.cm-content').press('ControlOrMeta+s')
+  await expect(
+    second.locator('#notices .notice').filter({ hasText: 'is open in another window' }),
+  ).toBeVisible()
+  expect(downloaded).toBe(false)
+})
+
+// shell.md, Same file in several windows: "Edit here ... asks for the lock with steal: true
+// ... The window that held it ... becomes read-only with the same strip."
+test('Edit here moves editing to this window and the other becomes read-only', async ({
+  page,
+  context,
+}) => {
+  await openFirst(page)
+  const second = await openSecond(context)
+  await editHere(second)
+  await page.bringToFront()
+  await expect(openElsewhere(page)).toContainText('This file is open in another window.')
+  // the window that lost editing saves nothing
+  await (await editor(page, 'code')).locator('.cm-content').press('ControlOrMeta+s')
+  await expect(
+    page.locator('#notices .notice').filter({ hasText: 'is open in another window' }),
+  ).toBeVisible()
+  // the window that took it over saves
+  await second.bringToFront()
+  const download = second.waitForEvent('download')
+  await (await editor(second, 'code')).locator('.cm-content').press('ControlOrMeta+s')
+  await download
+  // and editing can move back
+  await editHere(page)
+  await expect(openElsewhere(second)).toHaveCount(1)
 })

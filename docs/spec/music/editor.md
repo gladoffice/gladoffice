@@ -604,6 +604,12 @@ what was left out); once it is written (`saved`), the tab edits that copy normal
 Acceptance (`apps/music/tests/mount.test.ts`): `a file of a newer minor version opens
 read-only until Save As`.
 
+The same refusal holds while the file is edited in another window (shell.md, Same file in
+several windows: `EditorHandle.setReadOnly`, `MusicController.lockedElsewhere`), Undo and Redo
+included, with the general "That change could not be made." in place of `newerFile`; Edit
+here lifts it. Acceptance (`apps/music/tests/read-only.test.ts`): `a score open in another
+window refuses edits, Undo and Redo`.
+
 ### New song
 
 New Score opens a starter, not an empty page (owner, 2026-10-23): eight bars in C major,

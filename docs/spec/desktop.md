@@ -114,7 +114,8 @@ All of this already exists and is unchanged by the Alpha work:
   only on paths the user granted ([desktop-file-access.md](desktop-file-access.md),
   [desktop-atomic-save.md](desktop-atomic-save.md)).
 - **One instance.** A second launch hands its files to the running window
-  (`tauri-plugin-single-instance`) and exits.
+  (`tauri-plugin-single-instance`) and exits. So the same-file lock (shell.md, Same file in
+  several windows) is always granted here: a file already open switches to its tab.
 - **Opening a file from the system.** Launch arguments (Linux, Windows) and the macOS open
   event go through `openable_paths` and arrive as `open-files`.
 - **File associations** for every format the shell opens (`bundle.fileAssociations`:

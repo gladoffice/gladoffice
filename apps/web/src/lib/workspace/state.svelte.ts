@@ -186,6 +186,11 @@ export class Tab {
    * closing asks first (docs/spec/shell.md, Long actions)
    */
   busy = $state<string | null>(null)
+  /**
+   * The file is edited in another window: this tab is read-only, with Edit here
+   * (docs/spec/shell.md, Same file in several windows; workspace/file-lock.ts).
+   */
+  openElsewhere = $state(false)
   /** name, time and size of the file as opened: a second pick of it is this tab */
   /** what the opened file was, to find it again when it is picked a second time */
   openedAs?: { name: string; lastModified: number; size: number; digest: Promise<string> }
@@ -335,8 +340,20 @@ export function activate(id: string, updateRoute = true): void {
   scheduleSession()
 }
 
+/** Same file in several windows (shell.md): the lock code loads with the session's first file. */
+let fileLocks: Promise<typeof import('./file-lock')> | undefined
+function syncFileLocks(): void {
+  if (!fileLocks && !workspace.tabs.some((tab) => tab.file)) return
+  fileLocks ??= import('./file-lock')
+  void fileLocks.then(
+    (locks) => locks.syncFileLocks(workspace.tabs),
+    () => (fileLocks = undefined),
+  )
+}
+
 function saveSession(): Promise<void> {
   clearTimeout(sessionTimer)
+  syncFileLocks()
   const session: SavedSession = {
     tabs: workspace.tabs
       .filter((tab) => tab.file)

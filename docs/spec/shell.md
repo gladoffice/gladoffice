@@ -2668,6 +2668,75 @@ the other editor after Discard opens the saved file, not the discarded edit`.
   (`apps/web/tests/workspace-save-as.test.ts`), `an editor frame sends save-as-first to
 the shell` (`apps/web/tests/editor-runtime-save-as-first.test.ts`).
 
+## Same file in several windows (owner decision, 2026-11-30, Alpha)
+
+One file is edited in one window at a time. When a tab shows a file that another browser tab
+or window of the app already has open, this tab is read-only and says so; **Edit here** moves
+editing to it, and the other window becomes read-only with the same notice. Nothing else
+passes between the windows: no live sync of content, and each window keeps its own unsaved
+state (Recovery, above).
+
+- **The lock.** Each tab that shows a file holds a Web Lock (`navigator.locks`) named
+  `gladoffice-file:<id>`, where `<id>` is the file's browser-local id: the one the session
+  (`shell.session`, `fileId`) and its recovery copy are kept under. A file picked again from
+  disk keeps that id (`isSameEntry` against the stored handles), so two windows that open the
+  same file, or restore the same session, ask for the same lock. A new document holds one too
+  once its first recovery copy gives it an id. Viewers take none: they never write their file.
+  The lock goes with the tab (closed, reopened elsewhere or the page unloaded), and follows the
+  tab's file when a save gives it another id. A tab reopened in its own place (another editor,
+  a cross-format Save As) keeps the lock its window already holds. Within one window a file is
+  only ever in one tab (Recovery, Opening a file that a tab already shows).
+- **Read-only.** A tab whose lock request is refused (`ifAvailable`) is read-only: a strip
+  above the editor says "This file is open in another window. It is read-only here." with
+  **Edit here**. The tab can still be viewed, scrolled, searched, copied from, printed and
+  exported. Its Save and Save As are refused with a notice that names the file and says to
+  choose Edit here first (`openElsewhereSaveBlocked`), the AI's and an outside tool's saves
+  included. The editor is told through `EditorHandle.setReadOnly(true)` (`{ type: 'read-only' }`
+  to a frame, sent again when the editor mounts) and blocks edits with the read-only mode it
+  already has:
+  - **Docs** opens its Read mode (the reading view, in which the document is not editable);
+    Edit here leaves it again, unless the user had chosen Read mode themselves.
+  - **Music** refuses every edit, Undo and Redo and the AI's ops included, as for a file of a
+    newer version (music/editor.md, Files of a newer version; `MusicController.lockedElsewhere`),
+    with its plain "That change could not be made." (the strip says why).
+  - **Sheets, Slides, PDF, Design (and Website & App, Video), Code & Text, Image, SVG Vector,
+    Audio and 3D** have no read-only mode yet: they stay editable, and only the shell's block
+    holds (no save, no recovery copy over another window's newer one).
+- **Edit here.** It asks for the lock with `steal: true`, so it never waits for the other
+  window. The window that held it sees its own lock request fail (`AbortError`) and becomes
+  read-only with the same strip. Edit here does not reload the file: the tab keeps what it
+  shows. When the other window saved meanwhile, the next save here writes over it; that window's
+  save is still a version of the file (version-history.md).
+- **Data safety.** The lock never decides what is kept. A tab that loses the lock keeps its
+  unsaved state and writes its recovery copy at once if it holds an edit its last copy does
+  not; so unsaved work is in the copy by the time the other window edits. A read-only tab
+  writes a recovery copy only for an edit made in it (an editor without a read-only mode), so
+  hiding or reloading it never replaces the newer copy the editing window wrote. Closing it
+  follows Recovery as before: Save is refused, Discard removes only its own copy.
+- **Without Web Locks** (a page outside a secure context, an old browser): no lock, no strip,
+  every tab editable, as before this section; Recovery's rules alone keep the work.
+- **The desktop app** is one window (desktop.md, One instance): a second launch hands its
+  files to it, and a file already in a tab switches to that tab, so its locks are always
+  granted and the strip never shows there. The same code runs in its webview; when it gets more
+  than one window, the lock holds across them as in a browser.
+- **Loading.** The lock code and the strip are one lazy chunk, loaded with the session's first
+  file after the tab opens; no editor's first open and not the shell's initial JavaScript.
+
+Acceptance (`apps/web/tests/workspace-file-lock.test.ts`): `a tab takes the lock of its file
+and releases it when it closes`, `a tab whose file is locked elsewhere is read-only and its
+save is refused`, `Edit here steals the lock and the tab that lost it becomes read-only`,
+`a tab that loses the lock writes its unsaved edit to its recovery copy`, `a read-only tab
+writes no recovery copy without an edit of its own`, `a tab reopened in place keeps its
+window's lock`, `the editor hears read-only when it mounts and when the lock changes`,
+`viewers take no lock`, `without Web Locks every tab stays editable`;
+(`apps/music/tests/read-only.test.ts`) `a score open in another window refuses edits, Undo and
+Redo`; (`apps/docs/tests/read-only-elsewhere.test.ts`) `the lock's read-only opens Read mode
+and Edit here leaves it`, `Edit here keeps the Read mode the user chose`;
+(`apps/web/tests/editor-runtime-read-only.test.ts`) `an editor frame passes read-only to its
+editor`; (E2E, `e2e/web/multi-tab.spec.ts`) `a file open in another window is read-only
+here with Edit here`, `Edit here moves editing to this window and the other becomes
+read-only`.
+
 ## Linked tabs (owner, 2026-11-11)
 
 A tab may be linked to a part of another tab's document: a picture (image-editor.md,

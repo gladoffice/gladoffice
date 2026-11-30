@@ -1,0 +1,271 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Same file in several windows (docs/spec/shell.md): each tab that shows a file holds a Web
+// Lock named after the file's id; a tab refused it is read-only, and Edit here steals it.
+// The other window is played by the test, through the same fake lock manager.
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+
+const f = vi.hoisted(() => ({
+  settings: {
+    get: vi.fn(async (_key: string, fallback: unknown) => fallback),
+    set: vi.fn(async () => {}),
+  },
+  autosave: {
+    put: vi.fn(async () => {}),
+    remove: vi.fn(async () => {}),
+    get: vi.fn(),
+    list: vi.fn(async () => []),
+  },
+  files: {
+    save: vi.fn(async (file: unknown) => file),
+    export: vi.fn(),
+    recent: vi.fn(async () => []),
+    lastSaveResult: vi.fn(),
+    get: vi.fn(async () => undefined),
+  },
+  notify: vi.fn(),
+}))
+vi.mock('@gladoffice/platform', async (original) => ({
+  ...(await original<object>()),
+  platform: { settings: f.settings, autosave: f.autosave, files: f.files },
+}))
+vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
+vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
+vi.mock('../src/lib/dialogs.svelte', () => ({
+  askClose: vi.fn(async () => 'discard'),
+  askConfirm: vi.fn(async () => false),
+  askGesture: vi.fn(),
+  askSaveGesture: vi.fn(),
+  askSaveFormat: vi.fn(),
+}))
+vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
+vi.mock('../src/i18n/runtime.svelte', () => ({
+  t: (key: string, params?: Record<string, string>) =>
+    params ? `${key} ${JSON.stringify(params)}` : key,
+  currentLang: () => 'en',
+}))
+vi.mock('../src/prefetch', () => ({
+  prefetchEditor: vi.fn(),
+  downloadEditor: vi.fn(async () => {}),
+}))
+
+type Callback = (lock: { name: string } | null) => unknown
+interface Held {
+  stolen(): void
+}
+/** One profile's lock manager, shared by this window and the test's "other window". */
+class FakeLocks {
+  held = new Map<string, Held>()
+  request(name: string, options: LockOptions | Callback, given?: Callback): Promise<unknown> {
+    const [settings, callback] =
+      typeof options === 'function' ? [{} as LockOptions, options] : [options, given!]
+    if (settings.steal) {
+      this.held.get(name)?.stolen()
+      this.held.delete(name)
+    } else if (this.held.has(name)) {
+      if (settings.ifAvailable) return Promise.resolve().then(() => callback(null))
+      return new Promise(() => {})
+    }
+    return new Promise((resolve, reject) => {
+      const entry: Held = {
+        stolen: () => reject(new DOMException('The lock was stolen.', 'AbortError')),
+      }
+      this.held.set(name, entry)
+      void Promise.resolve()
+        .then(() => callback({ name }))
+        .then((value) => {
+          if (this.held.get(name) === entry) this.held.delete(name)
+          resolve(value)
+        })
+    })
+  }
+}
+/** The other window: it holds the lock until it releases it, or loses it to a steal. */
+function otherWindow(locks: FakeLocks, id: string, steal = false) {
+  let release!: () => void
+  const lost = vi.fn()
+  locks
+    .request(
+      `gladoffice-file:${id}`,
+      steal ? { steal: true } : {},
+      () => new Promise<void>((resolve) => (release = resolve)),
+    )
+    .catch(lost)
+  return { release: () => release(), lost }
+}
+
+const setLocks = (value: FakeLocks | undefined) =>
+  Object.defineProperty(navigator, 'locks', { value, configurable: true })
+
+let workspace: typeof import('../src/lib/workspace.svelte')
+let locks: typeof import('../src/lib/workspace/file-lock')
+let manager: FakeLocks
+type Tab = InstanceType<typeof workspace.Tab>
+const file = (id = 'report', name = 'notes.txt'): OfficeFile => ({
+  id,
+  name,
+  bytes: new Uint8Array([1]),
+  mimeType: 'text/plain',
+  lastModified: 1,
+})
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
+const sync = async () => {
+  locks.syncFileLocks(workspace.workspace.tabs)
+  await settle()
+}
+
+/** a page editor whose read-only calls are spied */
+async function mount(tab: Tab) {
+  let context!: EditorContext
+  const setReadOnly = vi.fn()
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_container: HTMLElement, given: EditorContext): Promise<EditorHandle> => {
+      context = given
+      return { save: async () => tab.file!, setReadOnly, dispose: vi.fn() }
+    },
+  }))
+  expect(tab.mounted).toBe(true)
+  return { context, setReadOnly }
+}
+
+beforeEach(async () => {
+  vi.resetModules()
+  vi.clearAllMocks()
+  vi.stubGlobal(
+    '$state',
+    Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
+  )
+  manager = new FakeLocks()
+  setLocks(manager)
+  workspace = await import('../src/lib/workspace.svelte')
+  locks = await import('../src/lib/workspace/file-lock')
+})
+afterEach(async () => {
+  for (const tab of [...workspace.workspace.tabs].reverse()) {
+    tab.dirty = false
+    await workspace.closeTab(tab)
+  }
+  vi.unstubAllGlobals()
+  setLocks(undefined)
+})
+
+it('a tab takes the lock of its file and releases it when it closes', async () => {
+  const tab = workspace.createTab('code', file())
+  await sync()
+  expect(manager.held.has('gladoffice-file:report')).toBe(true)
+  expect(tab.openElsewhere).toBe(false)
+  await workspace.closeTab(tab)
+  await sync()
+  expect(manager.held.has('gladoffice-file:report')).toBe(false)
+})
+
+it('a tab whose file is locked elsewhere is read-only and its save is refused', async () => {
+  otherWindow(manager, 'report')
+  const tab = workspace.createTab('code', file())
+  await mount(tab)
+  await sync()
+  expect(tab.openElsewhere).toBe(true)
+  expect(await workspace.saveTab(tab)).toBe(false)
+  expect(await workspace.saveTab(tab, true)).toBe(false)
+  expect(f.files.save).not.toHaveBeenCalled()
+  expect(f.notify).toHaveBeenCalled()
+  const notice = f.notify.mock.calls.at(-1)![0] as string | (() => string)
+  expect(typeof notice === 'function' ? notice() : notice).toContain('openElsewhereSaveBlocked')
+})
+
+it('Edit here steals the lock and the tab that lost it becomes read-only', async () => {
+  const other = otherWindow(manager, 'report')
+  const tab = workspace.createTab('code', file())
+  await mount(tab)
+  await sync()
+  expect(tab.openElsewhere).toBe(true)
+  locks.takeOver(tab)
+  await settle()
+  expect(tab.openElsewhere).toBe(false)
+  expect(other.lost).toHaveBeenCalled()
+  expect(await workspace.saveTab(tab)).toBe(true)
+  // the other window's own Edit here takes it back
+  otherWindow(manager, 'report', true)
+  await settle()
+  expect(tab.openElsewhere).toBe(true)
+})
+
+it('a tab that loses the lock writes its unsaved edit to its recovery copy', async () => {
+  const tab = workspace.createTab('code', file())
+  const { context } = await mount(tab)
+  await sync()
+  context.onDirty(true)
+  expect(f.autosave.put).not.toHaveBeenCalled()
+  otherWindow(manager, 'report', true)
+  await vi.waitFor(() => expect(f.autosave.put).toHaveBeenCalledTimes(1))
+  expect(tab.openElsewhere).toBe(true)
+  expect(tab.dirty).toBe(true)
+})
+
+it('a read-only tab writes no recovery copy without an edit of its own', async () => {
+  otherWindow(manager, 'report')
+  const tab = workspace.createTab('code', file(), {
+    id: 't1',
+    kind: 'code',
+    fileId: 'report',
+    title: 'notes.txt',
+    dirty: true,
+  })
+  // restored from its copy, which is its last one (save.ts, restoredFrom)
+  tab.copiedGeneration = tab.generation
+  const { context } = await mount(tab)
+  await sync()
+  expect(tab.openElsewhere).toBe(true)
+  // hiding or reloading the page writes nothing over the other window's newer copy
+  await workspace.autosave(tab)
+  expect(f.autosave.put).not.toHaveBeenCalled()
+  // an edit made here (an editor without a read-only mode) is kept
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  expect(f.autosave.put).toHaveBeenCalledTimes(1)
+})
+
+it("a tab reopened in place keeps its window's lock", async () => {
+  const first = workspace.createTab('code', file())
+  await sync()
+  const held = manager.held.get('gladoffice-file:report')
+  expect(held).toBeDefined()
+  const reopened = new workspace.Tab('t2', 'docs', 'notes.txt', file(), false)
+  locks.syncFileLocks([reopened])
+  await settle()
+  expect(manager.held.get('gladoffice-file:report')).toBe(held)
+  expect(reopened.openElsewhere).toBe(false)
+  // first is gone from the list the shell hands over; its own close changes nothing more
+  locks.syncFileLocks([reopened, first])
+  await settle()
+  expect(manager.held.get('gladoffice-file:report')).toBe(held)
+})
+
+it('the editor hears read-only when it mounts and when the lock changes', async () => {
+  otherWindow(manager, 'report')
+  const tab = workspace.createTab('code', file())
+  await sync()
+  expect(tab.openElsewhere).toBe(true)
+  const { setReadOnly } = await mount(tab)
+  expect(setReadOnly).toHaveBeenCalledWith(true)
+  locks.takeOver(tab)
+  await settle()
+  expect(setReadOnly).toHaveBeenLastCalledWith(false)
+})
+
+it('viewers take no lock', async () => {
+  workspace.createTab('ebook', file('book', 'book.epub'))
+  await sync()
+  expect(manager.held.size).toBe(0)
+})
+
+it('without Web Locks every tab stays editable', async () => {
+  setLocks(undefined)
+  otherWindow(manager, 'report')
+  const tab = workspace.createTab('code', file())
+  await mount(tab)
+  await sync()
+  expect(tab.openElsewhere).toBe(false)
+  expect(await workspace.saveTab(tab)).toBe(true)
+})

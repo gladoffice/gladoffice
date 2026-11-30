@@ -504,6 +504,8 @@ export async function mountEditor(
     focus: () => container.querySelector<HTMLElement>('.music-score')?.focus(),
     undo: () => controller.undo(),
     redo: () => controller.redo(),
+    // the file is edited in another window (docs/spec/shell.md, Same file in several windows)
+    setReadOnly: (locked) => void (controller.lockedElsewhere = locked),
     setLang(lang: string) {
       props.lang = lang
       void loadStrings(lang).then((next) => {

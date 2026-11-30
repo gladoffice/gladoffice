@@ -44,6 +44,7 @@ import { bindFontEmbedding, currentFontEmbedding, storeFontEmbedding } from './f
 import { documentProperties } from '../renderer/document-properties.svelte'
 import type { MarkdownSaveReceipt } from './markdown-session'
 import { installEditState } from './edit-state'
+import { lockReadMode } from './read-only-elsewhere'
 import {
   docsFormatForName,
   docsFormatOf,
@@ -154,8 +155,7 @@ export async function mountEditor(
     if (failures.length) throw new AggregateError(failures, 'Failed to release the Docs editor')
   }
   try {
-    // HTML w:altChunk parts show through the HTML import (docs/spec/docs-alt-chunks.md),
-    // loaded for the first such part (docs-text chunk)
+    // w:altChunk parts show through the HTML import, loaded on first use (docs-alt-chunks.md)
     setDocsAltChunkHtmlConverter((html) =>
       import('../renderer/html-import').then((m) =>
         m.htmlToDocxBytes(html, { unmergeCells: true }),
@@ -545,6 +545,7 @@ export async function mountEditor(
     applyAiPanelPrefs(await common.getAiPanelPrefs())
     cleanups.push(installScreenTips())
     cleanups.push(installEditState())
+    const lockedRead = lockReadMode()
     const props = createComponentProps<BrowserDocsProps>({
       host,
       lang: currentLanguage,
@@ -555,6 +556,7 @@ export async function mountEditor(
         controller = value
         agent = createDocsAgentMount(value, context)
         if (agent?.writer) props.agentWriter = agent.writer
+        lockedRead.ready(value)
       },
     })
     live.props = props
@@ -862,8 +864,7 @@ export async function mountEditor(
       get agentTrack() {
         return agent?.track
       },
-      // the workspace control's history (docs/spec/agent-rpc.md): the toolbar's Undo and
-      // Redo, without moving focus out of the dock
+      // the workspace control's Undo and Redo (agent-rpc.md), without moving focus out of the dock
       undo() {
         const editor = controller?.editor
         return !disposed && !!editor && !editor.isDestroyed && editor.commands.undo()
@@ -872,8 +873,7 @@ export async function mountEditor(
         const editor = controller?.editor
         return !disposed && !!editor && !editor.isDestroyed && editor.commands.redo()
       },
-      // Version history's Compare with current (docs/spec/version-history.md): Review ›
-      // Compare with the version in place of a picked file
+      // Version history's Compare with current (version-history.md): Review › Compare, no picker
       compareExtensions: () => [...COMPARE_EXTENSIONS],
       compareWith(file) {
         if (disposed || !controller) return
@@ -931,6 +931,7 @@ export async function mountEditor(
       saved(file) {
         return saved(file)
       },
+      setReadOnly: lockedRead.set,
       // the shell's handle call waits for the language's labels as its event does
       setLang: whenLoaded(setLang),
       setAi(available) {

@@ -84,6 +84,12 @@
     {/await}
   {/if}
   <EditorChoiceStrip {tab} />
+  {#if tab.openElsewhere}
+    <!-- the file is edited in another window (docs/spec/shell.md, Same file in several windows) -->
+    {#await import('./OpenElsewhereStrip.svelte') then strip}
+      <strip.default {tab} />
+    {/await}
+  {/if}
   {#if tab.link}
     <!-- loaded with the first linked tab (docs/spec/shell.md, Linked tabs) -->
     {#await import('./LinkedChip.svelte') then chip}
