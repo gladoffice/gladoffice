@@ -137,13 +137,16 @@ export interface PictureLibrary {
   /** a library picture's URL; with `thumb`, its thumbnail (only for a choice with `thumb`) */
   url(name: string, options?: { thumb?: boolean }): string
   /**
-   * pictures whose name, subject or styles match the words of `query` (docs/spec/agent-editors.md,
-   * Library pictures), best first; with `slot`, those that fit its shape first
+   * pictures whose name, subject, sentence, keywords, colours, kind or styles match the words
+   * of `query` in any language (docs/spec/agent-editors.md, Library pictures; IMAGES.md §12,
+   * Searching), best first; with `slot`, those that fit its shape first
    */
   search?(
     query: string,
     options: {
       n: number
+      /** the interface language, whose lexicon and names the search reads first (default `en`) */
+      lang?: string
       slot?: Pick<PictureSlot, 'width' | 'height'>
       exclude?: string[]
       /** by default the suggested pictures of a subject; with kinds, every picture of them */

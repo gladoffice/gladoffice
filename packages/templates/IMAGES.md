@@ -321,7 +321,9 @@ in Dot's package TR18 on 2026-11-24); each was reviewed by eye before the import
   style picture; its `subjectSentence` is its description without the final full stop, and
   its `keywords` are the lexicon concepts of its description and its tags, then the tags
   themselves. A tag that is no lexicon concept (`woman`, `wheelchair`) is thus found by an
-  English search in the browser and in `picture_search`; other languages find it once the
+  English search in the browser, in the in-app agent's `picture_search` and in the CLI's
+  `design pictures`, which all match through one matcher (section 12, Searching); other
+  languages find it once the
   lexicon has terms for it in every language: `scripts/lexicon-concepts.mjs` then makes it a
   concept (the import lists the tags still without terms for the lexicon's next translation
   job, TODO.md). The PX1 tags became concepts on 2026-11-22 (Dot TR4 and TR6), the PX2, PX3
@@ -534,6 +536,28 @@ decode to the record they came from`, `every picture is in the browser index wit
 kind`, `pictures that are not suggested are only in the extra shards`, `colour names come
 from the palette by hue`, `orientation and copy space come from the aspect and the text
 side`, `keywords are the lexicon concepts of the subject sentence`.
+
+**Searching** (2026-11-30). The library browser, the in-app agent's `picture_search` and the
+CLI's `design pictures` (docs/spec/ai.md, Outside agents) score a picture with one matcher,
+`matchPicture` in `src/picture-search.ts`. A query position (a word or a lexicon phrase, with
+the English concepts it stands for) matches a picture by its subject (the id's words and the
+subject and group names: 3, a word starting a subject word 2), its keywords (the lexicon
+concepts of its sentence and, for a typical picture, its tags and the tags themselves: 2), a
+word of its subject sentence (1, where the host has the sentences: the agent and the CLI), a
+colour name or its kind (1 each), and a style's id or name (1, only where nothing else
+matched; a picture that needed a style ranks just below the same score without one); its file
+name alone matches it first. The browser keeps the pictures every position matches; a
+`picture_search` keeps those any position matches, more positions first. The lexicon comes
+with the same languages as the template search (docs/spec/editors/design.md, Templates:
+`lexiconExpander` of `@gladoffice/artboard/search/expand`): the interface language's, English's
+for a query with a Latin letter, every language of the query's writing systems, and every
+Latin-script language once a Latin word is no term of those; so a word of any language is
+found whatever the interface language. Only the subject and style names shown stay in the
+interface language and English. Everything loads on first search: the lexicon shards the
+query needs, and for `picture_search` the sentence files. Tests: `picture_search finds a
+typical picture by one of its tags`, `picture_search finds pictures for a word in another
+language`, `with a German interface the picture browser finds pictures for a Chinese and a
+Spanish word`.
 
 Acceptance (`src/picture-library.test.ts`): `palette lists the main colours, most area first`,
 `a calm side is found where the prompt asks for it and where the picture is calm`,

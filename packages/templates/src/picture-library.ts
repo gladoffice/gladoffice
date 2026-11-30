@@ -9,8 +9,7 @@
 import type { PictureLibrary, PictureOptions, PictureSlot } from '@gladoffice/artboard/model'
 import type { IndexHead, IndexNames, IndexRow } from '../scripts/picture-records.mjs'
 import { orientationOf } from '../scripts/picture-records.mjs'
-import { queryExpansion, type Lexicon } from '@gladoffice/artboard/search/expand'
-import { foldDiacritics, lexiconQueryShards } from '@gladoffice/artboard/search/lexicon-shards.mjs'
+import { lexiconExpander, type Lexicon } from '@gladoffice/artboard/search/expand'
 import lexiconShards from './lexicon-shards.json'
 import { filesBase, pictureUrl } from './pictures'
 import { choosePictures, rankPictures, type PictureEntry, type RankSlot } from './picture-rank'
@@ -18,7 +17,9 @@ import {
   browseOrder,
   choice,
   decode,
+  matchPicture,
   ofKinds,
+  pictureTerms,
   samplesLast,
   searchPictures,
   type LibraryEntry,
@@ -170,6 +171,17 @@ export async function pictureSentence(name: string): Promise<string | undefined>
   return (await load())[at[1]] || undefined
 }
 
+const sentenceMaps = [false, true].map((extra) =>
+  once(async () => {
+    const list = await allPictures(extra)
+    const said = await Promise.all(list.map((e) => pictureSentence(e.name)))
+    return new Map(list.flatMap((e, i) => (said[i] ? [[e.name, said[i]] as const] : [])))
+  }),
+)
+
+/** every picture's subject sentence, by name (a search reads them all; `extra` as `allPictures`) */
+const allSentences = (extra: boolean) => sentenceMaps[extra ? 1 : 0]!()
+
 const nameFiles = new Map<string, () => Promise<IndexNames>>()
 
 /**
@@ -228,122 +240,16 @@ function lexiconTable(lang: string, n: number): Promise<Lexicon> {
   return load()
 }
 
-/** the query's positions, each with the English concepts its words stand for in `lang` and English */
-async function querySlots(query: string, lang: string) {
-  const expansion = queryExpansion()
-  const wanted = [...new Set([lang, 'en'])].flatMap((code) => {
-    const count = LEXICON_SHARDS[code]
-    return count ? lexiconQueryShards(query, count).map((n) => [code, n] as const) : []
-  })
-  for (const table of await Promise.all(wanted.map(([code, n]) => lexiconTable(code, n))))
-    expansion.extend(table)
-  return expansion.slots(query)
-}
-
-const lower = (text: string) => foldDiacritics(text.toLowerCase())
-const wordsOf = (text: string) =>
-  lower(text)
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean)
-/** a plural's singular: textures → texture */
-const single = (word: string) => (word.length > 3 && word.endsWith('s') ? word.slice(0, -1) : word)
+/** a query's positions over the lexicon shards it needs (IMAGES.md §12, Searching) */
+const expand = lexiconExpander(LEXICON_SHARDS, lexiconTable)
 
 /**
- * What one picture is searched by: its subject's id words and its names (English and the
- * interface language's, with its group's), its styles' id words and names, its keywords,
- * colour names and kind.
+ * What each picture is searched by: its subject's and styles' ids and their names in
+ * English and the interface language (with its subject group's)
  */
-interface Searchable {
-  subject: Set<string>
-  subjectText: string
-  styles: Set<string>
-  styleText: string
-  keywords: Set<string>
-}
-
-async function searchables(lang: string) {
+async function termsIn(lang: string) {
   const [index, en, own] = await Promise.all([head(), namesFile('en'), namesFile(lang)])
-  const text = (names: string[]) => names.filter(Boolean).map(lower).join(' | ')
-  const subjectOf = new Map(
-    index.subjects.map((id, i) => {
-      const group = id.split('/')[0]!
-      const names = [en.subjects[i]!, own.subjects[i]!, en.groups[group]!, own.groups[group]!]
-      return [
-        id,
-        {
-          words: new Set([...wordsOf(id), ...names.flatMap((n) => wordsOf(n ?? ''))]),
-          text: text([id, ...names]),
-        },
-      ]
-    }),
-  )
-  const styleOf = new Map(
-    index.styles.map((id, i) => {
-      const names = [en.styles[i]!, own.styles[i]!]
-      return [
-        id,
-        {
-          words: new Set([...wordsOf(id), ...names.flatMap((n) => wordsOf(n ?? ''))]),
-          text: text([id, ...names]),
-        },
-      ]
-    }),
-  )
-  const cache = new Map<string, Searchable>()
-  return (entry: LibraryEntry): Searchable => {
-    let found = cache.get(entry.name)
-    if (!found) {
-      const subject = entry.subject ? subjectOf.get(entry.subject) : undefined
-      const styles = entry.styles.map((id) => styleOf.get(id)).filter((s) => !!s)
-      found = {
-        subject: subject?.words ?? new Set(),
-        subjectText: subject?.text ?? '',
-        styles: new Set(styles.flatMap((s) => [...s.words])),
-        styleText: styles.map((s) => s.text).join(' | '),
-        keywords: new Set(entry.keywords.flatMap((k) => [k, ...k.split(' ')])),
-      }
-      cache.set(entry.name, found)
-    }
-    return found
-  }
-}
-
-const CJK = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]/
-
-/**
- * How well a picture matches the query's positions: each position must match something
- * (its subject 3, a keyword 2, a colour name or kind 1, a style name 1 only where nothing
- * else matched); 0 when one matches nothing. A picture that matched a style name ranks just
- * below the same score without one, so "nature" shows nature photos before the "Nature
- * print" style's pictures (libraries.md, 6).
- */
-function browseScore(
-  entry: LibraryEntry,
-  find: Searchable,
-  slots: { concepts: string[] }[],
-): number {
-  let total = 0
-  let styled = false
-  for (const slot of slots) {
-    let best = 0
-    for (const raw of slot.concepts) {
-      const term = lower(raw)
-      // a phrase, a hyphenated word or CJK text is looked for in the names
-      const phrase = /[^\p{L}\p{N}]/u.test(term) || CJK.test(term)
-      let score = 0
-      if (find.subject.has(term) || (phrase && find.subjectText.includes(term))) score += 3
-      if (find.keywords.has(term) || find.keywords.has(single(term))) score += 2
-      if (entry.colours.includes(term === 'gray' ? 'grey' : (term as never))) score += 1
-      if (entry.kind === term || entry.kind === single(term)) score += 1
-      const style = find.styles.has(term) || (phrase && find.styleText.includes(term))
-      if (style) styled = true
-      if (!score && style) score = 1
-      best = Math.max(best, score)
-    }
-    if (!best) return 0
-    total += best
-  }
-  return total * 2 - Number(styled)
+  return pictureTerms(index, [en, own])
 }
 
 /** a picture's subject group: the part of its subject id before the slash */
@@ -371,10 +277,11 @@ export async function browsePictures(options: BrowseOptions): Promise<BrowsePage
   const query = options.query?.trim()
   if (query) {
     const lang = options.lang ?? 'en'
-    const [slots, find] = await Promise.all([querySlots(query, lang), searchables(lang)])
+    const [positions, terms] = await Promise.all([expand(query, lang), termsIn(lang)])
+    // every position must match something
     list = list
-      .map((entry) => ({ entry, score: browseScore(entry, find(entry), slots) }))
-      .filter((hit) => hit.score > 0)
+      .map((entry) => ({ entry, ...matchPicture(entry, terms(entry), positions, query) }))
+      .filter((hit) => hit.score > 0 && hit.matched === positions.length)
       .sort((a, b) => b.score - a.score || (a.entry.name < b.entry.name ? -1 : 1))
       .map((hit) => hit.entry)
     // the real photos and illustrations first, the style samples after them (libraries.md, 6)
@@ -420,11 +327,22 @@ export const pictureLibrary: PictureLibrary = {
   url: (name, options) => pictureUrl(name, options),
   async search(query, options) {
     // the other kinds and the pictures that are not suggested only for a search with kinds
-    const all = await allPictures(!!options.kinds)
+    const all = (await allPictures(!!options.kinds)).filter((e) =>
+      ofKinds(e, options.kinds as PictureKind[] | undefined),
+    )
+    // a file name (picture_replace checks one) needs no lexicon and no sentences
+    const named = all.find((e) => e.name === query.trim())
+    if (named) return searchPictures([named], query, options)
+    const lang = options.lang ?? 'en'
+    const [positions, terms, sentences] = await Promise.all([
+      expand(query, lang),
+      termsIn(lang),
+      allSentences(!!options.kinds),
+    ])
     return searchPictures(
-      all.filter((e) => ofKinds(e, options.kinds as PictureKind[] | undefined)),
+      all.map((e) => ({ ...e, sentence: sentences.get(e.name) })),
       query,
-      options,
+      { ...options, positions, terms },
     )
   },
   browse: browsePictures,

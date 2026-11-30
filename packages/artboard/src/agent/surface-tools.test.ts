@@ -125,8 +125,10 @@ describe('artboard agent helpers for outside harnesses', () => {
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const found = out(await call('picture_search', { query: 'finance', id: 'photo' }))
     expect(found.pictures.map((p: PictureHit) => p.name)).toEqual(['coins.jpg', 'chart.jpg'])
+    // with the interface language, whose lexicon the search reads first
     expect(pictures.search).toHaveBeenLastCalledWith('finance', {
       n: 8,
+      lang: 'en',
       exclude: [],
       slot: { width: 600, height: 400 },
     })

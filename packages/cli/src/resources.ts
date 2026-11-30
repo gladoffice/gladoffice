@@ -149,6 +149,10 @@ export interface PictureLibraryFiles {
   records: string
   /** the picture subjects (`packages/stylepick/data/subjects.json`) */
   subjects: string
+  /** the template search lexicon's shards (`packages/templates/src/search/lexicon.<lang>.<n>.json`) */
+  lexicon: string
+  /** how many shards each language's lexicon has (`packages/templates/src/lexicon-shards.json`) */
+  lexiconShards: string
 }
 
 /** The image library, when the checkout has its index and its pictures are fetched; else null. */
@@ -161,9 +165,17 @@ export function pictureLibrary(): PictureLibraryFiles | null {
     index: join(templates, 'src', 'library'),
     records: join(templates, 'assets', 'library.json'),
     subjects: join(root, 'packages', 'stylepick', 'data', 'subjects.json'),
+    lexicon: join(templates, 'src', 'search'),
+    lexiconShards: join(templates, 'src', 'lexicon-shards.json'),
   }
   if (
-    ![join(files.index, 'index.json'), files.records, files.subjects, files.img].every(existsSync)
+    ![
+      join(files.index, 'index.json'),
+      files.records,
+      files.subjects,
+      files.lexiconShards,
+      files.img,
+    ].every(existsSync)
   )
     return null
   // a checkout before `bun run assets:fetch` has the folder with only its .gitkeep

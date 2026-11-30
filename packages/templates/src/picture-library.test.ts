@@ -1025,4 +1025,75 @@ describe('every picture of the package index', () => {
         expect(records[p.name]!.keywords, query).toContain(tag)
     }
   })
+
+  it('with a German interface the picture browser finds pictures for a Chinese and a Spanish word', async () => {
+    const { browsePictures } = await import('./picture-library')
+    const records = JSON.parse(
+      readFileSync(join(__dirname, '..', 'assets', 'library.json'), 'utf8'),
+    ).pictures as Record<string, LibraryRecord>
+    // neither word is German or English: the query's script and the Latin-script languages
+    // (Spanish "tetera" is a teapot or a kettle)
+    for (const [query, concepts] of [
+      ['茶壶', ['teapot']],
+      ['tetera', ['teapot', 'kettle']],
+      ['silla de ruedas', ['wheelchair']],
+    ] as const) {
+      const found = await browsePictures({ query, lang: 'de', offset: 0, n: 20 })
+      expect(found.total, query).toBeGreaterThan(0)
+      for (const p of found.pictures.slice(0, 5))
+        expect(
+          records[p.name]!.keywords!.some((k) => (concepts as readonly string[]).includes(k)),
+          query,
+        ).toBe(true)
+    }
+  })
+
+  it('picture_search finds a typical picture by one of its tags', async () => {
+    const { pictureLibrary } = await import('./picture-library')
+    const records = JSON.parse(
+      readFileSync(join(__dirname, '..', 'assets', 'library.json'), 'utf8'),
+    ).pictures as Record<string, LibraryRecord>
+    const manifest = JSON.parse(
+      readFileSync(join(__dirname, '..', 'assets', 'manifest.json'), 'utf8'),
+    ) as { assets: Record<string, { origin?: string; tags?: string[] }> }
+    const holders = new Map<string, number>()
+    for (const record of Object.values(records))
+      for (const keyword of record.keywords ?? [])
+        holders.set(keyword, (holders.get(keyword) ?? 0) + 1)
+    // a one-word tag of a suggested typical picture that its subject and sentence do not
+    // say, held by few pictures: only the tag can find it
+    const wordsOf = (text: string) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u)
+    const picked = Object.entries(manifest.assets).flatMap(([name, asset]) => {
+      const record = records[name]
+      if (!record || asset.origin !== 'typical' || record.library === false) return []
+      const said = new Set([
+        ...wordsOf(record.subject ?? ''),
+        ...wordsOf(record.subjectSentence ?? ''),
+        ...record.styles.flatMap(wordsOf),
+      ])
+      return (asset.tags ?? [])
+        .filter((tag) => /^[a-z]+$/.test(tag) && !said.has(tag) && (holders.get(tag) ?? 0) <= 5)
+        .map((tag) => ({ name, tag }))
+    })[0]
+    expect(picked).toBeDefined()
+    const hits = await pictureLibrary.search!(picked!.tag, { n: 20 })
+    expect(hits.map((hit) => hit.name)).toContain(picked!.name)
+  })
+
+  it('picture_search finds pictures for a word in another language', async () => {
+    const { pictureLibrary } = await import('./picture-library')
+    const records = JSON.parse(
+      readFileSync(join(__dirname, '..', 'assets', 'library.json'), 'utf8'),
+    ).pictures as Record<string, LibraryRecord>
+    // (Spanish "tetera" is a teapot or a kettle)
+    for (const query of ['茶壶', 'tetera']) {
+      const hits = await pictureLibrary.search!(query, { n: 5, lang: 'en' })
+      expect(hits.length, query).toBeGreaterThan(0)
+      for (const hit of hits)
+        expect(
+          records[hit.name]!.keywords!.some((k) => k === 'teapot' || k === 'kettle'),
+          query,
+        ).toBe(true)
+    }
+  })
 })

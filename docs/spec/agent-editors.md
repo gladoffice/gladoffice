@@ -949,9 +949,13 @@ text's lines and height at a width`, `measure_text's natural width is the text's
 advance, not the narrowest box`, `measure_text counts lines, not paragraph spacing or a
 larger run`).
 - **Library pictures** (with a template library that carries the image library):
-  `picture_search {query?, id?, limit?}` (read) lists library pictures: `query` words
-  match the pictures' subjects (`business/finance`, `food/desserts-baking`, …) and styles
-  (`watercolor`, `bauhaus`, …), `id` (an image element) ranks them for that frame as
+  `picture_search {query?, id?, limit?}` (read) lists library pictures: `query` words, in
+  any language through the search lexicon, match the pictures' subjects
+  (`business/finance`, `food/desserts-baking`, …), subject sentences, keywords and
+  typical pictures' tags, colour names, kinds and, last, styles (`watercolor`, `bauhaus`,
+  …), with the library browser's matcher (IMAGES.md §12, Searching; `picture_search finds
+a typical picture by one of its tags`, `picture_search finds pictures for a word in
+another language`); `id` (an image element) ranks them for that frame as
   Replace › Suggested does (its subject, the template's styles, its shape); each hit
   has its `name`, `subject`, first styles and `aspect`. `kind` (`picture`, `texture`,
   `pattern`, `graphic`, `decoration`, `logo`, or `any`; default `picture`, the suggested

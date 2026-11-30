@@ -1267,9 +1267,14 @@ editors/design-styles.md, Library pictures), all kinds, through a **library brow
 - **The browser** is a dialog with (since 2026-11-17 in the gallery frame, with the subject
   groups as its category rail: [gallery-frame.md](gallery-frame.md), The image library browser):
   - one text box that searches everything: subject, styles (their names and aliases),
-    keywords, colour names and kind, in any interface language, through the template
-    search lexicon (a query's words map to the shared English concepts; the lexicon is
-    reused, not rebuilt);
+    keywords (typical pictures' tags among them), colour names and kind, through the
+    template search lexicon (a query's words map to the shared English concepts; the
+    lexicon is reused, not rebuilt). A word of any of the 21 languages is found whatever
+    the interface language: the lexicon shards load as for the template search (the
+    interface language's, English's for a Latin letter, the query's writing systems', every
+    Latin-script language after a Latin miss; IMAGES.md §12, Searching). Only the subject
+    and style names shown stay in the interface language and English (`with a German
+interface the picture browser finds pictures for a Chinese and a Spanish word`);
   - four filters: **Kind** (Pictures, Textures, Patterns, Graphics, Decorations, Logos and
     icons; all at the start), **Orientation** (Landscape, Portrait, Square), a row of
     twelve **colour** swatches (red, orange, yellow, green, teal, blue, purple, pink,
@@ -2723,6 +2728,8 @@ Image library (`tests/library.test.ts`):
 - `the library browser filters by kind, orientation, colour and transparent background`
 - `a subject chip searches that subject`
 - `a picture's title is its subject and style in the interface language`
+- `with a German interface the picture browser finds pictures for a Chinese and a Spanish word`
+  (`packages/templates/src/picture-library.test.ts`)
 - `the library browser shows 60 pictures and more as it scrolls`
 - `insert from the image library adds a fitted layer as one undo step and chooses Move`
 - `open from the image library opens the picture as a new document`

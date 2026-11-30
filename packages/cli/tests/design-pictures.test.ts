@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // `gladoffice design pictures` on the command line (docs/spec/ai.md, Outside agents, Library
 // pictures): its options, which design_pictures passes through over MCP.
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { pictureLibrary } from '../src/resources'
 import { run } from './helpers'
@@ -57,6 +57,29 @@ describe.skipIf(!pictureLibrary())('design pictures', () => {
       const textures: Hit[] = (await pictures('paper', '--kind', 'texture', '--limit', '3')).json
         .detail.pictures
       expect(textures.every((h) => h.kind === 'texture')).toBe(true)
+    },
+    T,
+  )
+
+  it(
+    'design pictures matches keywords and tags, also through the lexicon of another language',
+    async () => {
+      const records = JSON.parse(readFileSync(pictureLibrary()!.records, 'utf8'))
+        .pictures as Record<string, { keywords?: string[] }>
+      // a Spanish word for a concept no subject is named after; a tag of the typical pictures
+      // (Spanish "tetera" is a teapot or a kettle)
+      for (const [query, keywords] of [
+        ['tetera', ['teapot', 'kettle']],
+        ['wheelchair', ['wheelchair']],
+      ] as const) {
+        const hits: Hit[] = (await pictures(query, '--limit', '5')).json.detail.pictures
+        expect(hits.length, query).toBeGreaterThan(0)
+        for (const h of hits)
+          expect(
+            records[h.id]!.keywords!.some((k) => (keywords as readonly string[]).includes(k)),
+            query,
+          ).toBe(true)
+      }
     },
     T,
   )

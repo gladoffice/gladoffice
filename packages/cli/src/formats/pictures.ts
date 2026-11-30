@@ -4,19 +4,18 @@
 // checkout's index and pictures, and the `src` fields of design ops that name a picture file.
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, isAbsolute, join, resolve } from 'node:path'
-import type { IndexHead, IndexRow } from '@gladoffice/templates/picture-records'
+import { lexiconExpander, type Lexicon, type Slot } from '@gladoffice/artboard/search/expand'
+import type { IndexHead, IndexNames, IndexRow } from '@gladoffice/templates/picture-records'
 import {
   decode,
+  pictureTerms,
   searchPictures,
   type DescribedEntry,
   type PictureKind,
+  type PictureTerms,
 } from '@gladoffice/templates/picture-search'
 import { PICTURE_KINDS } from '@gladoffice/templates/picture-records'
-import {
-  subjectOf,
-  subjectsNamed,
-  type SubjectData,
-} from '@gladoffice/stylepick/picker/subjects'
+import { subjectOf, subjectsNamed, type SubjectData } from '@gladoffice/stylepick/picker/subjects'
 import { assertAllowed, type PathContext } from '../fs'
 import type { PictureLibraryFiles } from '../resources'
 import { imageSize } from './image-size'
@@ -52,6 +51,10 @@ interface Library {
   subjects: SubjectData
   /** the words of the subject ids (`business`, `desk`, `office`, …) */
   subjectWords: Set<string>
+  /** what each picture is searched by: its ids and their English names */
+  terms: (entry: DescribedEntry) => PictureTerms
+  /** a query's positions over the lexicon shards it needs */
+  expand: (query: string, lang: string) => Promise<Slot[]>
 }
 
 let cached: { img: string; library: Library } | undefined
@@ -61,11 +64,15 @@ function load(files: PictureLibraryFiles): Library {
   if (cached?.img === files.img) return cached.library
   const read = <T>(path: string) => JSON.parse(readFileSync(path, 'utf8')) as T
   const head = read<IndexHead>(join(files.index, 'index.json'))
-  const records = read<{ pictures: Record<string, { subjectSentence?: string }> }>(files.records)
-    .pictures
+  const records = read<{ pictures: Record<string, { subjectSentence?: string }> }>(
+    files.records,
+  ).pictures
   const seen = new Map<string, DescribedEntry>()
   // every file of the index: the shards' parts and the extra shards (IMAGES.md §12)
-  const shardFiles = [...(head.parts ?? head.shards.map((shard) => [shard])).flat(), ...(head.extra ?? [])]
+  const shardFiles = [
+    ...(head.parts ?? head.shards.map((shard) => [shard])).flat(),
+    ...(head.extra ?? []),
+  ]
   for (const shard of shardFiles) {
     const path = join(files.index, `${shard}.json`)
     if (!existsSync(path)) continue
@@ -86,6 +93,10 @@ function load(files: PictureLibraryFiles): Library {
     subjectWords: new Set(
       subjects.groups.flatMap((g) => g.subjects.flatMap((s) => s.id.split(/[/-]/))),
     ),
+    terms: pictureTerms(head, [read<IndexNames>(join(files.index, 'names.en.json'))]),
+    expand: lexiconExpander(read<Record<string, number>>(files.lexiconShards), (lang, n) =>
+      read<Lexicon>(join(files.lexicon, `lexicon.${lang}.${n}.json`)),
+    ),
   }
   cached = { img: files.img, library }
   return library
@@ -97,7 +108,11 @@ function orientationOf(aspect: number): Orientation {
 
 /** Pixel size of a WebP (VP8, VP8L or VP8X), PNG, JPEG or GIF file; undefined otherwise. */
 function pixelSize(bytes: Buffer): { width: number; height: number } | undefined {
-  if (bytes.length >= 30 && bytes.toString('latin1', 0, 4) === 'RIFF' && bytes.toString('latin1', 8, 12) === 'WEBP') {
+  if (
+    bytes.length >= 30 &&
+    bytes.toString('latin1', 0, 4) === 'RIFF' &&
+    bytes.toString('latin1', 8, 12) === 'WEBP'
+  ) {
     const chunk = bytes.toString('latin1', 12, 16)
     if (chunk === 'VP8X')
       return { width: 1 + bytes.readUIntLE(24, 3), height: 1 + bytes.readUIntLE(27, 3) }
@@ -117,21 +132,29 @@ function pixelSize(bytes: Buffer): { width: number; height: number } | undefined
  * Library pictures for a topic in any language, best first: the in-app search, with the
  * subjects the query names (by English keywords or by a name in any UI language) added.
  */
-export function searchLibrary(
+export async function searchLibrary(
   files: PictureLibraryFiles,
   query: string,
   options: { limit: number; orientation?: Orientation; aspect?: number; kind?: SearchKind },
-): { pictures: PictureResult[]; previews: { id: string; path: string }[] } {
+): Promise<{ pictures: PictureResult[]; previews: { id: string; path: string }[] }> {
   const library = load(files)
   // a query without a word of a subject id ("coffee cup", a topic in another language) gets
   // the subjects it names; one that has such words is ranked as the in-app search ranks it
-  const words = (text: string) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+  const words = (text: string) =>
+    text
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter(Boolean)
   const named = library.subjectWords
   const subjects = words(query).some((w) => named.has(w))
     ? []
     : [subjectOf(query, library.subjects), ...subjectsNamed(query, library.subjects)]
   const extra = new Set(subjects.flatMap((s) => (s ? words(s) : [])))
-  const expanded = [query, ...extra].join(' ')
+  // the query's words through the lexicon (IMAGES.md §12, Searching), then the named subjects'
+  const positions = [
+    ...(await library.expand(query, 'en')),
+    ...[...extra].map((word) => ({ concepts: [word] })),
+  ]
   const pool = options.orientation
     ? library.entries.filter((e) => orientationOf(e.aspect) === options.orientation)
     : library.entries
@@ -141,8 +164,10 @@ export function searchLibrary(
       ? [...PICTURE_KINDS]
       : [options.kind]
     : undefined
-  const hits = searchPictures(pool, expanded, {
+  const hits = searchPictures(pool, query, {
     n: options.limit,
+    positions,
+    terms: library.terms,
     ...(options.aspect ? { slot: { width: options.aspect * 1000, height: 1000 } } : {}),
     ...(kinds ? { kinds } : {}),
   })
