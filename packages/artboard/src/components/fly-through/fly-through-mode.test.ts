@@ -127,6 +127,25 @@ describe('the Fly-through toggle', () => {
   })
 })
 
+describe('the 3D space view toggle', () => {
+  it('Orbit view and View from stop switch the canvas view without editing the deck', async () => {
+    await openDeck([page('a'), page('b')], { kind: 'space', stops: {} })
+    flyThroughView.spaceView = 'stop'
+    await enterFlyThrough()
+    const toggle = await shown('.space-view-toggle')
+    const before = editor.past.length
+    expect(toggle.textContent!.trim()).toBe('Orbit view')
+    toggle.click()
+    flushSync()
+    expect(flyThroughView.spaceView).toBe('orbit')
+    expect(document.querySelector('.space-view-toggle')!.textContent!.trim()).toBe('View from stop')
+    document.querySelector<HTMLElement>('.space-view-toggle')!.click()
+    flushSync()
+    expect(flyThroughView.spaceView).toBe('stop')
+    expect(editor.past.length).toBe(before)
+  })
+})
+
 describe('Fly-through mode in a video', () => {
   it('Fly-through is offered on a video', async () => {
     await openEditor([], { kind: 'video', width: W, height: H })

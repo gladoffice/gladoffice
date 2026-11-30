@@ -404,6 +404,32 @@ describe('at tablet and phone', () => {
     expect(group().responsive?.tablet?.collapse).toBe(true)
   })
 
+  it("Reset to desktop and Reset to tablet drop only that breakpoint's overrides", async () => {
+    site([
+      frame([
+        shape('a', 0, {
+          responsive: { tablet: { hidden: true }, phone: { hidden: false } },
+        }),
+      ]),
+    ])
+    tablet()
+    const p = panel('a')
+    const reset = () => $<HTMLButtonElement>('[data-reset-breakpoint]')
+    expect(reset().textContent!.trim()).toBe('Reset to desktop')
+    expect(reset().disabled).toBe(false)
+    await oneStep(() => fireEvent.click(reset()))
+    expect(el('a').responsive?.tablet).toBeUndefined()
+    expect(el('a').responsive?.phone).toEqual({ hidden: false })
+    p.sync()
+    expect(reset().disabled).toBe(true)
+    document.body.replaceChildren()
+    phone()
+    panel('a')
+    expect(reset().textContent!.trim()).toBe('Reset to tablet')
+    await fireEvent.click(reset())
+    expect(el('a').responsive?.phone).toBeUndefined()
+  })
+
   it('Hide on tablet and Hide on phone hide the element at that breakpoint', async () => {
     site([frame([shape('a', 0), shape('b', 110)])])
     tablet()

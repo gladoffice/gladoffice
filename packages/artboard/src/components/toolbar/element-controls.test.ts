@@ -324,6 +324,42 @@ describe('picture', () => {
     await press(command('image.Upload image'))
     expect(opened).toHaveBeenCalledOnce()
   })
+
+  it('a suggested picture in the Replace menu replaces the picture with the library one', async () => {
+    host.config = {
+      templates: {
+        index: [],
+        loadCategory: async () => [],
+        pictures: {
+          candidates: async () => [{ name: 'lake.webp', aspect: 1.5, textSide: 'none' }],
+          choose: async () => [],
+          url: (name: string) => `https://img.example/${name}`,
+        },
+      },
+    }
+    const fetched: string[] = []
+    vi.stubGlobal('fetch', async (url: string) => {
+      fetched.push(url)
+      return new Response('webp', { headers: { 'content-type': 'image/webp' } })
+    })
+    try {
+      const id = show(picture())
+      await press(command('image.Replace image'))
+      const choice = await vi.waitFor(() => {
+        const found = document.querySelector<HTMLElement>('[data-suggested-picture="lake.webp"]')
+        if (!found) throw new Error('no suggestions yet')
+        return found
+      })
+      const before = editor.past.length
+      await press(choice)
+      await vi.waitFor(() => expect(get<ImageElement>(id).src).toMatch(/^data:image\/webp;base64,/))
+      expect(fetched).toEqual(['https://img.example/lake.webp'])
+      expect(get<ImageElement>(id).picture).toBe('lake.webp')
+      expect(editor.past.length).toBe(before + 1)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })
 
 describe('generated pictures', () => {

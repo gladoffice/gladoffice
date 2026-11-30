@@ -24,11 +24,15 @@ vi.mock('../../export/rasterize', async (original) => ({
   rasterizePageToDataUrl: async () => 'data:image/png;base64,ZOOM',
 }))
 // the browser shares a screen and records it until Stop
-const recording = vi.hoisted(() => ({ finish: (_file: File | null) => {} }))
+const recording = vi.hoisted(() => ({ finish: (_file: File | null) => {}, stops: 0 }))
 vi.mock('../../media/screenRecording', () => ({
   canRecordScreen: () => true,
   startScreenRecording: async () => ({
-    stop: () => {},
+    // Stop ends the recording: what was recorded comes out
+    stop: () => {
+      recording.stops++
+      recording.finish(new File(['webm'], 'Screen recording.webm', { type: 'video/webm' }))
+    },
     done: new Promise<File | null>((resolve) => (recording.finish = resolve)),
   }),
 }))
@@ -233,6 +237,23 @@ it('Screen recording inserts the recording as a video once it stops', async () =
   expect(elements()[0]).toMatchObject({ type: 'media', kind: 'video', mimeType: 'video/webm' })
   expect(ui.recording).toBe(null)
   expect(button('panel.elements.Screen recording')).toBeDefined()
+})
+
+it("the recording bar's Stop recording stops it and inserts the video", async () => {
+  const { button } = await open(createDocument({ width: 1920, height: 1080 }))
+  button('panel.elements.Screen recording')!.click()
+  await vi.waitFor(() => expect(ui.recording).not.toBe(null))
+  await settle()
+  const stop = document.querySelector<HTMLButtonElement>('[data-recording-stop]')!
+  expect(stop.textContent).toBe('Stop recording')
+  const stops = recording.stops
+  stop.click()
+  expect(recording.stops).toBe(stops + 1)
+  await vi.waitFor(() => expect(elements()).toHaveLength(1))
+  expect(elements()[0]).toMatchObject({ type: 'media', kind: 'video' })
+  await settle()
+  expect(ui.recording).toBe(null)
+  expect(document.querySelector('[data-recording]')).toBeNull()
 })
 
 it('a recording that stops with nothing recorded inserts nothing', async () => {

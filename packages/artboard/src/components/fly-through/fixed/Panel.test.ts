@@ -66,4 +66,27 @@ describe('the fixed camera panel', () => {
     await fireEvent.click(container.querySelector('[data-fixed-between]')!)
     expect(scene().objects![0]!.states).toEqual({ c: { x: 800 } })
   })
+
+  it("the colour at a stop keys the object's fill there, and Remove from the scene takes it out", async () => {
+    editor.mapDocument((d) => {
+      ;(d.flyThrough as FixedFlyThrough).objects = [
+        {
+          element: { ...createShape(), id: 'sun', x: 0, y: 0, width: 100, height: 100 },
+          states: {},
+        },
+      ]
+    })
+    const { container } = render(Panel, { props: { target: {}, stop: 'a' } })
+    await fireEvent.click(container.querySelector('[data-fixed-pick="sun"]')!)
+    const colour = container.querySelector<HTMLInputElement>('[data-fixed-colour]')!
+    await fireEvent.change(colour, { target: { value: '#ff8800' } })
+    expect(Object.values(scene().objects![0]!.states!.a!)).toContain('#ff8800')
+    const past = editor.past.length
+    await fireEvent.click(container.querySelector('[data-fixed-remove]')!)
+    expect(scene().objects ?? []).toHaveLength(0)
+    expect(editor.past.length).toBe(past + 1)
+    expect(container.querySelector('[data-fixed-state]')).toBeNull()
+    editor.undo()
+    expect(scene().objects).toHaveLength(1)
+  })
 })

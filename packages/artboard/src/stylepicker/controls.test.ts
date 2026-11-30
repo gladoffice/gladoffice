@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The style picker's category chevrons, All styles, Clear filters, Close and both Backs, and
-// the first image of a Not sure? round (docs/spec/editors.md, Style picker).
+// The style picker's category chevrons, All styles, Clear filters, Close, Filters, both Backs,
+// Start again and the first image of a Not sure? round (docs/spec/editors.md, Style picker).
 import { render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
@@ -203,6 +203,42 @@ it('Back leaves Not sure? from a round and from its result', async () => {
   await settle()
   expect(picker.querySelector('[data-list-title]')).toBeNull()
   expect(names()).toEqual(ALL)
+})
+
+it('Start again after the styles it found begins a new round', async () => {
+  const { picker } = await openPicker()
+  control(picker, 'stylepicker.header.Not sure?')!.click()
+  await settle()
+  for (let i = 0; i < 3; i++) {
+    control(picker, ROUND.b)!.click()
+    await settle()
+  }
+  expect(picker.querySelector('[data-list-title]')!.textContent).toContain('Styles for you')
+  const again = picker.querySelector<HTMLButtonElement>('.start-again')!
+  expect(again.textContent!.trim()).toBe('Start again')
+  again.click()
+  await settle()
+  expect(picker.querySelector('[data-style-round]')).not.toBeNull()
+  expect(picker.querySelector('[data-list-title]')!.textContent).toContain(
+    'Which do you like more?',
+  )
+  expect(picker.querySelector('.start-again')).toBeNull()
+})
+
+it('the header Filters button opens and closes the filters drawer', async () => {
+  const { picker } = await openPicker()
+  const toggle = picker.querySelector<HTMLButtonElement>('.filters-toggle')!
+  const drawer = () => picker.querySelector<HTMLElement>('aside.filters')!
+  expect(toggle.getAttribute('aria-expanded')).toBe('false')
+  expect(drawer().classList.contains('open')).toBe(false)
+  toggle.click()
+  await settle()
+  expect(toggle.getAttribute('aria-expanded')).toBe('true')
+  expect(drawer().classList.contains('open')).toBe(true)
+  toggle.click()
+  await settle()
+  expect(toggle.getAttribute('aria-expanded')).toBe('false')
+  expect(drawer().classList.contains('open')).toBe(false)
 })
 
 it('choosing the first image in every round ranks other styles than the second', async () => {

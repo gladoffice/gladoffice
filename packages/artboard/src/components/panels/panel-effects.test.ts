@@ -104,6 +104,28 @@ it('Import HyperFrames composition adds the composition as a new scene after the
   panel.unmount()
 })
 
+it('Add a QR code inserts a QR code to the GladOffice site in one undo step', async () => {
+  editor.loadDoc(createDocument({ width: 800, height: 600 }))
+  const panel = render(IconsSection)
+  const before = editor.past.length
+  await fireEvent.click(
+    panel.container.querySelector('[data-command="panel.icons.Add a QR code"]')!,
+  )
+  const [qr] = editor.page.elements
+  expect(qr).toMatchObject({
+    type: 'image',
+    name: 'QR code',
+    generated: { kind: 'qr', text: 'https://gladoffice.com' },
+    src: expect.stringMatching(/^data:image\/svg\+xml/),
+  })
+  expect(qr!.width).toBe(qr!.height)
+  expect(editor.selection).toEqual([qr!.id])
+  expect(editor.past.length).toBe(before + 1)
+  editor.undo()
+  expect(editor.page.elements).toHaveLength(0)
+  panel.unmount()
+})
+
 it('Show more icons lists every featured icon, not the first 18', async () => {
   editor.loadDoc(createDocument({ width: 800, height: 600 }))
   const panel = render(IconsSection)
