@@ -567,8 +567,10 @@ and apps, at every breakpoint's preview width (`utils/ungroup.ts`).
   group as it is: ungrouping it would move things.
 - **Checked before it is kept.** Every ungroup is tried on a copy of the page and kept only when
   every element is drawn where it was at the design width and at each breakpoint's preview
-  width, after the relayout the edit runs; otherwise the group stays as it is (a fill card held
-  by its maximum width, whose share of the row no child can take).
+  width, after the relayout the edit runs; otherwise the group stays as it is (a card with inner
+  padding in a swipe row, whose swipe-width slot no child can take; a fill card held by its
+  maximum width is no longer such a case since the layout engine shares a row's space as CSS
+  does, auto-layout.md, Container algorithm).
 - **Scaled art.** Children of a `scaleContent` group keep its scale: their boxes and type
   sizes at each width, and an absolute group among them scales its content too.
 - **The engine measures absolute children from the stored box.** At every width, a group's
