@@ -36,8 +36,11 @@ export type PictureKind = NonNullable<PictureHit['kind']>
 export interface LibraryEntry extends PictureEntry {
   kind: PictureKind
   colours: ColourName[]
-  /** the lexicon concepts of its subject sentence */
-  keywords: string[]
+  /**
+   * its keywords (the lexicon concepts of its sentence, a typical picture's tags) as
+   * positions in `keywords.json`, which only a search reads (`pictureTerms`)
+   */
+  keywordIds: number[]
   /** the Suggested lists and restyles may offer it (not `library: false`) */
   suggested: boolean
   /** how many templates use it (the browse order, docs/spec/libraries.md, 8) */
@@ -61,7 +64,7 @@ export function decode(row: IndexRow, index: IndexHead): LibraryEntry {
     thumb: !!(flags & INDEX_FLAGS.thumb),
     kind: index.kinds?.[kind] ?? 'picture',
     colours: (index.colours ?? []).filter((_, bit) => (colours ?? 0) & (1 << bit)),
-    keywords: (keywords ?? []).map((i) => index.keywords[i]!),
+    keywordIds: keywords ?? [],
     suggested: !(flags & INDEX_FLAGS.notSuggested),
     uses: uses ?? 0,
     day: day ?? -1,
@@ -121,7 +124,9 @@ export type DescribedEntry = PictureEntry & {
   kind?: PictureKind
   suggested?: boolean
   colours?: readonly ColourName[]
+  /** its keywords, or their positions in `keywords` of `pictureTerms` */
   keywords?: readonly string[]
+  keywordIds?: readonly number[]
 }
 
 /** What one picture is searched by (IMAGES.md §12, Searching). */
@@ -139,11 +144,13 @@ export interface PictureTerms {
 
 /**
  * The terms of each picture, built once per picture: the subject and style ids, with the
- * names of `names` (`names.<lang>.json` files of the index) where given.
+ * names of `names` (`names.<lang>.json` files of the index) where given; an entry's
+ * `keywordIds` are read in `keywords` (the index's `keywords.json`).
  */
 export function pictureTerms(
   index?: Pick<IndexHead, 'subjects' | 'styles'>,
   names: readonly IndexNames[] = [],
+  keywords: readonly string[] = [],
 ): (entry: DescribedEntry) => PictureTerms {
   const text = (list: string[]) => list.filter(Boolean).map(lower).join(' | ')
   const named = (ids: readonly string[], of: (names: IndexNames, i: number) => string[]) =>
@@ -173,7 +180,12 @@ export function pictureTerms(
         sentence: new Set(words(entry.sentence ?? '')),
         styles: new Set(styles.flatMap((s) => [...s.words])),
         styleText: styles.map((s) => s.text).join(' | '),
-        keywords: new Set((entry.keywords ?? []).flatMap((k) => [k, ...k.split(' ')])),
+        keywords: new Set(
+          (entry.keywords ?? entry.keywordIds?.map((i) => keywords[i]!) ?? []).flatMap((k) => [
+            k,
+            ...k.split(' '),
+          ]),
+        ),
       }
       cache.set(entry.name, found)
     }

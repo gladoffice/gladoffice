@@ -31,7 +31,13 @@ import {
 } from '../scripts/picture-records.mjs'
 import { buildLibrary, librarySources } from '../scripts/build-library.mjs'
 import type { PictureEntry } from './picture-rank'
-import { browseOrder, decode, isStyleSample, type LibraryEntry } from './picture-search'
+import {
+  browseOrder,
+  decode,
+  isStyleSample,
+  pictureTerms,
+  type LibraryEntry,
+} from './picture-search'
 
 const tempDirs: string[] = []
 afterAll(() => {
@@ -337,6 +343,7 @@ describe('the browser index', () => {
       styles,
     )
     const head = files['index.json'] as IndexHead
+    const keywords = files['keywords.json'] as string[]
     const [cut, person] = files['print.json'] as IndexRow[]
     expect(person).toEqual([
       'p--person.webp',
@@ -361,7 +368,7 @@ describe('the browser index', () => {
       -1,
       head.kinds.indexOf('decoration'),
       (1 << head.colours.indexOf('red')) | (1 << head.colours.indexOf('grey')),
-      [head.keywords.indexOf('teapot'), head.keywords.indexOf('still life')],
+      [keywords.indexOf('teapot'), keywords.indexOf('still life')],
       0,
       -1,
     ])
@@ -372,10 +379,33 @@ describe('the browser index', () => {
       cutout: true,
       kind: 'decoration',
       colours: ['red', 'grey'],
-      keywords: ['teapot', 'still life'],
+      keywordIds: [keywords.indexOf('teapot'), keywords.indexOf('still life')],
       suggested: true,
     })
+    // a search reads them in keywords.json
+    expect([...pictureTerms(head, [], keywords)(decode(cut!, head)).keywords]).toEqual(
+      expect.arrayContaining(['teapot', 'still life', 'still', 'life']),
+    )
     expect(files['print.text.json']).toEqual(['', ''])
+  })
+
+  it('the keywords are a file of their own, read only by a search', () => {
+    const files = libraryIndex(
+      {
+        'a.webp': record({ styles: ['woodcut'], keywords: ['teapot', 'table'] }),
+        'b.webp': record({ styles: ['woodcut'], keywords: ['table', 'apple'] }),
+      },
+      styles,
+    )
+    // not in the index a ranking, a restyle and a browse without a query read
+    expect(files['index.json']).not.toHaveProperty('keywords')
+    expect(files['keywords.json']).toEqual(['apple', 'table', 'teapot'])
+    // the package's index as built
+    const dir = join(__dirname, 'library')
+    expect(JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8'))).not.toHaveProperty('keywords')
+    const listed = JSON.parse(readFileSync(join(dir, 'keywords.json'), 'utf8')) as string[]
+    expect(listed.length).toBeGreaterThan(1000)
+    expect([...listed].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))).toEqual(listed)
   })
 
   it('the browser index rows carry the template count, the import day and the typical flag', () => {

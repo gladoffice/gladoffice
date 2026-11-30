@@ -93,7 +93,11 @@ function load(files: PictureLibraryFiles): Library {
     subjectWords: new Set(
       subjects.groups.flatMap((g) => g.subjects.flatMap((s) => s.id.split(/[/-]/))),
     ),
-    terms: pictureTerms(head, [read<IndexNames>(join(files.index, 'names.en.json'))]),
+    terms: pictureTerms(
+      head,
+      [read<IndexNames>(join(files.index, 'names.en.json'))],
+      read<string[]>(join(files.index, 'keywords.json')),
+    ),
     expand: lexiconExpander(read<Record<string, number>>(files.lexiconShards), (lang, n) =>
       read<Lexicon>(join(files.lexicon, `lexicon.${lang}.${n}.json`)),
     ),

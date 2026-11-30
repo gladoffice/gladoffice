@@ -21,7 +21,7 @@ export const NON_LIBRARY_KINDS = Object.freeze(['texture', 'pattern', 'graphic']
 export const NON_LIBRARY_ROLES = Object.freeze(['logo', 'icon', 'qr', 'chart', 'video'])
 
 /** The browser index's format (`library/index.json`). */
-export const INDEX_VERSION = 1
+export const INDEX_VERSION = 2
 
 /** Bits of a browser index row's flags. */
 export const INDEX_FLAGS = Object.freeze({
@@ -400,11 +400,11 @@ export function checkLibrary(manifest, library, uses, options) {
  * picture. `index.json` lists the catalogue styles in order with the shard of each, the
  * shards (`shards`, the style groups and `other`) with the files of each (`parts`), the
  * shards of the pictures that are not suggested (`extra`), the text sides, the subjects with
- * their similar subjects (`similar`, positions in `subjects`), the kinds, the colour names and
- * the keywords. Each shard file is a list of rows
+ * their similar subjects (`similar`, positions in `subjects`), the kinds and the colour names;
+ * `keywords.json` lists the keywords (only a search reads them). Each shard file is a list of rows
  * `[name, styles, aspect × 100, textSide, flags, subject, kind, colours, keywords, uses, day]`
- * (styles, text side, subject (-1 for none), kind and keywords as positions in the index's
- * lists, flags as `INDEX_FLAGS` bits, colours as bits in the order of `colours`; for the
+ * (styles, text side, subject (-1 for none) and kind as positions in the index's lists,
+ * keywords as positions in `keywords.json`, flags as `INDEX_FLAGS` bits, colours as bits in the order of `colours`; for the
  * browse order (docs/spec/libraries.md, 8) how many templates use the picture (`uses`, by
  * name) and its import day as a position in `days`, the manifest's `createdAt` dates newest
  * first, -1 for none; `typical` from the manifest's `origin`). A suggested
@@ -510,9 +510,10 @@ export function libraryIndex(pictures, styles, similarSubjects, options = {}) {
       ),
       kinds: PICTURE_KINDS,
       colours: COLOUR_NAMES,
-      keywords,
       days,
     },
+    // the keywords the rows name by position: a file of their own, read on the first search
+    'keywords.json': keywords,
     ...files,
   }
 }

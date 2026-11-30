@@ -99,7 +99,6 @@ export interface IndexHead {
   similar: number[][]
   kinds: PictureKind[]
   colours: ColourName[]
-  keywords: string[]
   /** the import days (`createdAt`), newest first */
   days?: string[]
 }
