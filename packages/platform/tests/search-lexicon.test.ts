@@ -65,4 +65,14 @@ describe('search lexicon', () => {
       },
     ])
   })
+
+  it('a search before the shell provides the lexicon gets its positions once it does', async () => {
+    const { watchQueryPositions, provideSearchLexicon } = await fresh()
+    const seen: unknown[] = []
+    watchQueryPositions('猫 rouge', 'fr', (found) => seen.push(found))
+    await new Promise((done) => setTimeout(done, 0))
+    expect(seen).toEqual([])
+    provideSearchLexicon(async () => lexicon)
+    await vi.waitFor(() => expect(seen).toHaveLength(1))
+  })
 })

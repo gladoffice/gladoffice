@@ -62,12 +62,8 @@ import { isStalePreload, sessionStore, STALE_BUILD_EVENT, staleChunkHandler } fr
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 import { startTitleBar } from './lib/title-bar.svelte'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
-import { provideSearchLexicon } from '@gladoffice/platform/search-lexicon'
 import { migrateStoredAiConfiguration } from './settings/stored-keys'
 
-// every library's search finds words of any language; the lexicon loads on the first search
-// (docs/spec/libraries.md, 9)
-provideSearchLexicon(() => import('@gladoffice/templates/lexicon'))
 // before anything awaits: Chromium offers its install prompt once, early
 watchInstall()
 startErrorReports(
@@ -127,8 +123,12 @@ startTitleBar()
 mount(App, { target: document.querySelector('#app')! })
 startWorkspace()
 shellUp()
-// the app's rule for middle, Ctrl and ⌘ clicks, after the first paint (shell.md, Links to routes)
-setTimeout(() => void import('./middle-click').then((module) => module.followMiddleClicks()), 500)
+// after the first paint, in one chunk: the app's rule for middle, Ctrl and ⌘ clicks (shell.md,
+// Links to routes) and the libraries' search in any language (libraries.md, 9)
+setTimeout(() => {
+  void import('./middle-click').then((module) => module.followMiddleClicks())
+  void import('./library-search').then((module) => module.provideLibrarySearch())
+}, 500)
 // the desktop app's endpoint: the bridge loads on the app's first mail
 if (platform.app === 'desktop')
   void listenForDesktopBridge(desktopBridgeChannel(), (channel) =>

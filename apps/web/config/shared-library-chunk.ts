@@ -8,6 +8,7 @@ import {
   docsTextParts,
   hiddenData,
   latexParser,
+  lexiconExpand,
   lightfieldEdit,
   middleClick,
   opCatalog,
@@ -48,6 +49,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (opCatalog.test(path)) return 'op-catalog'
   // the rule for middle, Ctrl and ⌘ clicks, loaded after the first paint (config/shared-helpers.ts)
   if (middleClick.test(path)) return 'middle-click'
+  // the search lexicon's expander with the template files' one (config/shared-helpers.ts)
+  if (lexiconExpand.test(path)) return 'expand'
   // command search, one chunk on first use (config/shared-helpers.ts)
   if (commandSearch.test(path)) return 'command-search'
   // version history, one chunk on first save or first open (config/shared-helpers.ts)

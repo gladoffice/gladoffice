@@ -309,10 +309,13 @@ Searching). Fonts and icons are not in it yet.
   for. `@gladoffice/templates/lexicon` holds the one expander over the template files'
   shards (`expandQuery`), which the picture library uses too.
 - **How a library reaches it:** `@gladoffice/platform/search-lexicon`. The web shell
-  provides the lexicon once at startup (`provideSearchLexicon` with a literal import of
-  `@gladoffice/templates/lexicon`, in `apps/web/src/main.ts`); a library view asks for a query's positions (`watchQueryPositions(query, lang, set)` in an effect, or
-  `queryPositions(query, lang)`). Nothing loads before a query has words: the module and the
-  shards it needs load on the first search, never at a first open. Without a provider (a
+  provides the lexicon once, after its first paint (`provideSearchLexicon` with a literal
+  import of `@gladoffice/templates/lexicon`, in `apps/web/src/library-search.ts`, which
+  `main.ts` loads with the middle-click rule in the `middle-click` chunk); a library view
+  asks for a query's positions (`watchQueryPositions(query, lang, set)` in an effect, or
+  `queryPositions(query, lang)`); a view's query typed before the lexicon is provided waits
+  for it. Nothing loads before a query has words: the lexicon module and the shards it
+  needs load on the first search, never at a first open. Without a provider (a
   package's dev harness, the CLI, a unit test that sets none) or when a load fails, a query
   has no positions and the search is the library's own, unchanged.
 - **Matching:** each library's search takes the positions as an optional argument. An item
@@ -356,7 +359,8 @@ choices: a deck with content and a video`.
 Search in any language (9) (`packages/platform/tests/search-lexicon.test.ts`): `a query
 without words or without a provider has no positions`, `a query's positions are its words
 and their English concepts`, `a failed lexicon load leaves the library's own search`, `the
-lexicon loads only for a query with words`; (`packages/templates/src/lexicon.test.ts`) `the
+lexicon loads only for a query with words`, `a search before the shell provides the lexicon
+gets its positions once it does`; (`packages/templates/src/lexicon.test.ts`) `the
 lexicon expands a Chinese word to its English concepts whatever the interface language`,
 `the words the libraries' tests stand in for expand to the concepts those tests use` (the
 music, sound and 3D packages, which do not reach templates, test with those words' concepts).

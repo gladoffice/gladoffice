@@ -12,10 +12,14 @@ export interface SearchLexicon {
 }
 
 let provider: (() => Promise<SearchLexicon>) | undefined
+let provided = () => {}
+/** settles once the host provides the lexicon (the web shell, after its first paint) */
+const ready = new Promise<void>((resolve) => (provided = resolve))
 
 /** The lexicon every library search uses: a literal `import()`, called on the first search. */
 export function provideSearchLexicon(load: () => Promise<SearchLexicon>): void {
   provider = load
+  provided()
 }
 
 /**
@@ -34,7 +38,8 @@ export async function queryPositions(query: string, lang: string): Promise<Query
 
 /**
  * Calls `set` with the positions of `query` unless the returned function runs first (a
- * Svelte effect's cleanup, as the query changes); nothing for a query without words.
+ * Svelte effect's cleanup, as the query changes); nothing for a query without words. A query
+ * typed before the host provides the lexicon waits for it.
  */
 export function watchQueryPositions(
   query: string,
@@ -43,9 +48,11 @@ export function watchQueryPositions(
 ): () => void {
   let alive = !!query.trim()
   if (alive)
-    void queryPositions(query, lang).then((positions) => {
-      if (alive) set({ query, positions })
-    })
+    void ready
+      .then(() => (alive ? queryPositions(query, lang) : []))
+      .then((positions) => {
+        if (alive) set({ query, positions })
+      })
   return () => {
     alive = false
   }
