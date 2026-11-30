@@ -528,6 +528,65 @@
       "pattern": "\\{ id: '([a-z][a-z0-9-]*)', key:",
       "prefix": "md.",
       "min": 17
+    },
+    {
+      "id": "e1-ask-trigger",
+      "files": [
+        "apps/docs/src/web-svelte/AiAskPopover.svelte"
+      ],
+      "pattern": "class=\"ai-ask-(trigger)\"",
+      "prefix": "ai.ask-"
+    },
+    {
+      "id": "c-comments-resolved",
+      "files": [
+        "apps/docs/src/web-svelte/CommentsPanel.svelte"
+      ],
+      "pattern": "data-opens=\"(panel\\.comments-resolved)\""
+    },
+    {
+      "id": "c-view-exits",
+      "files": [
+        "apps/docs/src/web-svelte/Docs.svelte"
+      ],
+      "pattern": "class=\"(read-exit|split-pane-close)\"",
+      "prefix": "view.",
+      "min": 2
+    },
+    {
+      "id": "c-navigation-tabs",
+      "files": [
+        "apps/docs/src/web-svelte/NavigationPane.svelte"
+      ],
+      "pattern": "class=\"nav-(tab)\"",
+      "prefix": "panel.navigation-"
+    },
+    {
+      "id": "b-page-notes",
+      "files": [
+        "apps/docs/src/web-svelte/PageNotes.svelte"
+      ],
+      "pattern": "aria-label=\\{(edit|delete)Tip\\}",
+      "prefix": "notes.",
+      "min": 2
+    },
+    {
+      "id": "a1-ribbon-chrome",
+      "files": [
+        "apps/docs/src/web-svelte/Ribbon.svelte"
+      ],
+      "pattern": "class=\"(?:docs-)?ribbon-(tab|fold)(?= gladoffice-ribbon-tab\"|-button\")",
+      "prefix": "ribbon.",
+      "min": 2
+    },
+    {
+      "id": "a2-style-menu",
+      "files": [
+        "apps/docs/src/web-svelte/StyleMenu.svelte"
+      ],
+      "pattern": "<span class=\"ctx-label\">\\{t\\('(ribbonStyle(?:Modify|New))'\\)\\}",
+      "prefix": "home.style-menu.",
+      "min": 2
     }
   ],
   "commands": [
@@ -2514,7 +2573,7 @@
       ],
       "status": "covered",
       "manual": true,
-      "note": "Style card context menu (gallery and Styles pane). Modify… and New Style… in the same menu only open dialog.style."
+      "note": "Style card context menu (gallery and Styles pane); Modify… and New Style… in the same menu are home.style-menu.*."
     },
     {
       "id": "panel.styles-apply",
@@ -8048,6 +8107,124 @@
       "defined": "apps/docs/src/renderer/shortcuts.ts:181",
       "tests": [
         "apps/docs/tests/document-commands.test.ts › Alt+= opens Insert Equation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.ask-trigger",
+      "label": "Ask AI (selection button)",
+      "surface": "toolbar",
+      "defined": "apps/docs/src/web-svelte/AiAskPopover.svelte",
+      "tests": [
+        "apps/docs/tests/ai-ask-popover-ui.test.ts › Ask AI appears only for a focused nonempty selection and preserves its target on press",
+        "apps/docs/tests/ai-ask-popover-ui.test.ts › Ask AI suggestions match the selected object and fill without submitting"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "panel.comments-resolved",
+      "label": "Resolved comments ({n})",
+      "surface": "panel",
+      "defined": "apps/docs/src/web-svelte/CommentsPanel.svelte",
+      "tests": [
+        "apps/docs/tests/coverage-c-review.test.ts › Docs Comments Reopen brings a resolved thread back as open, in the pane and the saved file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "view.read-exit",
+      "label": "Exit Read Mode (Esc)",
+      "surface": "view",
+      "defined": "apps/docs/src/web-svelte/Docs.svelte",
+      "tests": [
+        "apps/docs/tests/coverage-c-view.test.ts › Docs Exit Read Mode button leaves reading mode and keeps the document"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "view.split-pane-close",
+      "label": "Remove Split",
+      "surface": "view",
+      "defined": "apps/docs/src/web-svelte/Docs.svelte",
+      "tests": [
+        "apps/docs/tests/coverage-c-view.test.ts › Docs Remove Split button closes the second pane and keeps the document"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "panel.navigation-tab",
+      "label": "Headings / Pages / Results",
+      "surface": "panel",
+      "defined": "apps/docs/src/web-svelte/NavigationPane.svelte",
+      "tests": [
+        "e2e/web/docs-navigation.spec.ts › Docs navigation browser pages and results jump to document content",
+        "apps/docs/tests/svelte-navigation.test.ts › Docs Svelte navigation searches immediately, follows edits and restores its previous tab"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "notes.edit",
+      "label": "Edit footnote / Edit endnote",
+      "surface": "panel",
+      "defined": "apps/docs/src/web-svelte/PageNotes.svelte",
+      "tests": [
+        "apps/docs/tests/svelte-page-notes.test.ts › keeps footnote numbering in full-list order and honors supplied numbering",
+        "apps/docs/tests/note-insert-renumber.test.ts › replaces only the text of that note and leaves the marks alone"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "notes.delete",
+      "label": "Delete footnote / Delete endnote",
+      "surface": "panel",
+      "defined": "apps/docs/src/web-svelte/PageNotes.svelte",
+      "tests": [
+        "apps/docs/tests/svelte-page-notes.test.ts › keeps footnote numbering in full-list order and honors supplied numbering",
+        "apps/docs/tests/svelte-page-notes.test.ts › guards note edits and deletion after permission loss or note removal",
+        "apps/docs/tests/note-insert-renumber.test.ts › renumbers the surviving marks by document order, not by list index"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.tab",
+      "label": "Ribbon tabs (a double-click collapses the ribbon)",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Ribbon.svelte",
+      "tests": [
+        "apps/docs/tests/svelte-ribbon.test.ts › preserves regular and contextual tab transitions and explicit tab requests",
+        "apps/docs/tests/svelte-ribbon.test.ts › handles Mac density shortcuts and a double-click relative to its first press"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.fold",
+      "label": "Folded ribbon group",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Ribbon.svelte",
+      "tests": [
+        "apps/docs/tests/svelte-ribbon.test.ts › compacts before folding and restores original group nodes and keyboard focus",
+        "apps/docs/tests/svelte-paragraph-dialog-focus.test.ts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.style-menu.ribbonStyleModify",
+      "label": "Modify…",
+      "surface": "context-menu",
+      "defined": "apps/docs/src/web-svelte/StyleMenu.svelte",
+      "tests": [
+        "apps/docs/tests/svelte-styles.test.ts › Docs Svelte Styles creates and modifies definitions without losing untouched fields"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "home.style-menu.ribbonStyleNew",
+      "label": "New Style…",
+      "surface": "context-menu",
+      "defined": "apps/docs/src/web-svelte/StyleMenu.svelte",
+      "tests": [
+        "apps/docs/tests/svelte-styles.test.ts › Docs Svelte Styles creates and modifies definitions without losing untouched fields",
+        "apps/docs/tests/svelte-styles.test.ts › Docs Svelte Styles creates a character style on the active sub-editor only"
       ],
       "status": "covered"
     }
