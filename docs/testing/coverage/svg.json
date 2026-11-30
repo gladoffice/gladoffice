@@ -110,6 +110,50 @@
       "flags": "m",
       "prefix": "ai.svg_apply.",
       "min": 40
+    },
+    {
+      "id": "trace-dialog",
+      "files": [
+        "apps/svg/src/trace/TraceDialog.svelte"
+      ],
+      "pattern": "\\bdata-trace-(find-best|apply)>",
+      "prefix": "trace.",
+      "min": 2
+    },
+    {
+      "id": "effects",
+      "files": [
+        "apps/svg/src/components/PropertiesPanel/EffectsSection.svelte"
+      ],
+      "pattern": "(?<=<span>\\{t\\('props\\.|fieldKey=\"|data-command=\"svg\\.)(blend|blur|shadow)(?=['\".])",
+      "prefix": "props.",
+      "min": 3
+    },
+    {
+      "id": "markers",
+      "files": [
+        "apps/svg/src/components/PropertiesPanel/MarkerFields.svelte"
+      ],
+      "pattern": "\\{ field: '(marker\\w+)'",
+      "prefix": "props.",
+      "min": 2
+    },
+    {
+      "id": "path-operations",
+      "files": [
+        "apps/svg/src/components/PropertiesPanel/PathSection.svelte"
+      ],
+      "pattern": "\\{t\\('nodeEdit\\.(break|join)'\\)\\}",
+      "prefix": "path.",
+      "min": 2
+    },
+    {
+      "id": "panel-error",
+      "files": [
+        "apps/svg/src/components/PanelErrorBoundary/PanelErrorBoundary.svelte"
+      ],
+      "pattern": "onclick=\\{reset\\}>\\{t\\('panel\\.(reload)'\\)",
+      "prefix": "panel."
     }
   ],
   "commands": [
@@ -3057,6 +3101,127 @@
         "apps/svg/src/agent/svg-ops.test.ts › path operations reverse, simplify, break, join and offset paths"
       ],
       "status": "covered"
+    },
+    {
+      "id": "trace.apply",
+      "label": "Trace",
+      "surface": "dialog",
+      "defined": "apps/svg/src/trace/TraceDialog.svelte",
+      "tests": [
+        "apps/svg/src/trace/TraceDialog.test.ts › Trace hands the traced result and the insert options to the editor",
+        "apps/svg/src/trace/insert.test.ts",
+        "e2e/web/svg-trace.spec.ts › Trace image turns the picture into one group per colour, as one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "trace.find-best",
+      "label": "Find the best settings",
+      "surface": "dialog",
+      "defined": "apps/svg/src/trace/TraceDialog.svelte",
+      "tests": [
+        "apps/svg/src/trace/TraceDialog.test.ts › Find the best settings takes the tuned settings, makes the preset Custom and traces again",
+        "apps/svg/src/trace/TraceDialog.test.ts › a failed tuning keeps the settings as they were",
+        "packages/trace-wasm/tests/autotune.test.ts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.blend",
+      "label": "Blend mode",
+      "surface": "panel",
+      "defined": "apps/svg/src/components/PropertiesPanel/EffectsSection.svelte",
+      "tests": [
+        "apps/svg/src/components/PropertiesPanel/EffectsSection.test.ts › the Blend mode dropdown sets the selected layers' blend mode as one undo step",
+        "e2e/web/svg-effects.spec.ts › a blend mode chosen in Effects draws on the canvas and is saved"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.blur",
+      "label": "Blur",
+      "surface": "panel",
+      "defined": "apps/svg/src/components/PropertiesPanel/EffectsSection.svelte",
+      "tests": [
+        "apps/svg/src/components/PropertiesPanel/EffectsSection.test.ts › the Effects section sets blur and toggles the drop shadow as undo steps",
+        "e2e/web/svg-effects.spec.ts › blur and drop shadow from the Effects section show on the canvas and in the saved file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.shadow",
+      "label": "Add / remove drop shadow, and its offset, blur, opacity and colour",
+      "surface": "panel",
+      "defined": "apps/svg/src/components/PropertiesPanel/EffectsSection.svelte",
+      "tests": [
+        "apps/svg/src/components/PropertiesPanel/EffectsSection.test.ts › the Effects section sets blur and toggles the drop shadow as undo steps",
+        "e2e/web/svg-effects.spec.ts › blur and drop shadow from the Effects section show on the canvas and in the saved file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "props.markerStart",
+      "label": "Start marker",
+      "surface": "panel",
+      "defined": "apps/svg/src/components/PropertiesPanel/MarkerFields.svelte",
+      "tests": [
+        "apps/svg/src/io/svg-markers.test.ts",
+        "e2e/web/svg-effects.spec.ts › an arrow end chosen in Stroke draws on the canvas and is saved"
+      ],
+      "status": "covered",
+      "note": "The E2E picks the end marker; both selects run the same change(field, kind)."
+    },
+    {
+      "id": "props.markerEnd",
+      "label": "End marker",
+      "surface": "panel",
+      "defined": "apps/svg/src/components/PropertiesPanel/MarkerFields.svelte",
+      "tests": [
+        "e2e/web/svg-effects.spec.ts › an arrow end chosen in Stroke draws on the canvas and is saved",
+        "apps/svg/src/io/svg-markers.test.ts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "path.break",
+      "label": "Break at point",
+      "surface": "panel",
+      "defined": "apps/svg/src/components/PropertiesPanel/PathSection.svelte",
+      "tests": [
+        "apps/svg/src/store/path-ops-actions.test.ts › Break at point and Join end points act on the selected anchors"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "path.join",
+      "label": "Join end points",
+      "surface": "panel",
+      "defined": "apps/svg/src/components/PropertiesPanel/PathSection.svelte",
+      "tests": [
+        "apps/svg/src/store/path-ops-actions.test.ts › Break at point and Join end points act on the selected anchors"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "panel.reload",
+      "label": "Reload panel",
+      "surface": "panel",
+      "defined": "apps/svg/src/components/PanelErrorBoundary/PanelErrorBoundary.svelte",
+      "tests": [
+        "apps/svg/src/components/PanelErrorBoundary/PanelErrorBoundary.test.ts › Reload panel draws the panel again once it no longer fails"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "export.optimizeReset",
+      "label": "Reset to defaults",
+      "surface": "dialog",
+      "defined": "apps/svg/src/components/ExportDialog/OptimizeOptions.svelte",
+      "tests": [
+        "apps/svg/src/components/ExportDialog/ExportDialog.optimize.test.ts › the choices are remembered and Reset to defaults restores them"
+      ],
+      "status": "covered",
+      "manual": true
     }
   ]
 }
