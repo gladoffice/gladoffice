@@ -16,13 +16,11 @@ import {
   ORNAMENTS,
   OTTAVAS,
   ornamentNeeds,
-  PRESET_NAMES,
   TRACK_CLEFS,
   VOICE_NUMBERS,
   barTicks,
   durationTicks,
   eventPitches,
-  paramSpecs,
   sectionContexts,
   tupletWritten,
   validDuration,
@@ -510,7 +508,7 @@ export function validateBarEvents(events: NoteEvent[], at: string): void {
   }
 }
 
-/** What the schema cannot say: ids, references, roles, parameter names, durations. */
+/** What the schema cannot say: ids, references, roles, durations. */
 export function validateReferences(doc: MusicDoc): void {
   const tracks = new Map<string, MusicDoc['tracks'][number]>()
   doc.tracks.forEach((track, t) => {
@@ -531,15 +529,8 @@ export function validateReferences(doc: MusicDoc): void {
           `${at}.pattern.role`,
         )
     }
-    // an unknown preset's parameters are its own: kept as written
-    const specs = paramSpecs(track.instrument.preset)
-    if (PRESET_NAMES.includes(track.instrument.preset))
-      for (const name of Object.keys(track.instrument.params))
-        if (!(name in specs))
-          throw new MusicFileError(
-            `"${name}" is not a parameter of ${track.instrument.preset} (${Object.keys(specs).join(', ')})`,
-            `${at}.instrument.params.${name}`,
-          )
+    // an unknown preset or parameter name opens, kept as written; check reports it
+    // (format-ops.md, File format › Renamed and removed instruments)
   })
   const checkOverrides = (overrides: Record<string, unknown> | undefined, at: string) => {
     for (const [trackId, pattern] of Object.entries(overrides ?? {})) {

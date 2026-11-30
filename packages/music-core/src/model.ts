@@ -788,18 +788,11 @@ export const DRUM_PRESETS: InstrumentPreset[] = [
 ]
 
 export function paramSpecs(preset: InstrumentPreset): Record<string, ParamSpec> {
-  return (PRESETS[preset] ?? PRESETS.piano).params as Record<string, ParamSpec>
+  return (Object.hasOwn(PRESETS, preset) ? PRESETS[preset] : PRESETS.piano).params
 }
 
 export function defaultParams(preset: InstrumentPreset): Record<string, number> {
   return Object.fromEntries(Object.entries(paramSpecs(preset)).map(([k, s]) => [k, s.default]))
-}
-
-/** The preset's parameters with defaults for any the track leaves out. */
-export function effectiveParams(track: Pick<Track, 'instrument'>): Record<string, number> {
-  // an unknown preset plays as the piano with its defaults (played-track.ts)
-  const { preset, params } = track.instrument
-  return { ...defaultParams(preset), ...(preset in PRESETS ? params : {}) }
 }
 
 export const REVERB_RANGES = {

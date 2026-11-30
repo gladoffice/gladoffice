@@ -23,7 +23,9 @@ heading and its acceptance test names; the anchors below keep old links to this 
       - <a id="master-compression"></a>[Master compression](music/score-model.md#master-compression)
       - <a id="lyrics-and-blended-chords"></a>[Lyrics and blended chords](music/score-model.md#lyrics-and-blended-chords)
 - [Music: file format, operations, tracks, clipboard, harmonizer, check and arranger](music/format-ops.md)
-  - <a id="file-format"></a>[File format](music/format-ops.md#file-format)
+  - <a id="file-format"></a>[File format](music/format-ops.md#file-format): old files keep
+    opening when a later version renames or removes an instrument preset or a parameter (an
+    alias table on read, a fallback preset, a `check` notice; owner decision, 2026-11-30)
   - <a id="op-catalog"></a>[Op catalog](music/format-ops.md#op-catalog)
   - <a id="tracks"></a>[Tracks](music/format-ops.md#tracks)
   - <a id="clipboard"></a>[Clipboard](music/format-ops.md#clipboard)

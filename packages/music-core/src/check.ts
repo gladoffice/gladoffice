@@ -10,7 +10,6 @@ import {
   PRESETS,
   REVERB_RANGES,
   TICKS_PER_QUARTER,
-  effectiveParams,
   paramSpecs,
   sectionContexts,
   timeVoice,
@@ -24,6 +23,7 @@ import {
   type NoteEvent,
 } from './model'
 import { playedTrack } from './played-track'
+import { effectiveParams, fallbackPreset, knownPreset } from './preset-compat'
 import { parseChord, parseKey } from './theory'
 
 export type IssueCode =
@@ -37,6 +37,8 @@ export type IssueCode =
   | 'grace-dangling'
   | 'hairpin-open'
   | 'slur-open'
+  | 'unknown-preset'
+  | 'unused-param'
 
 export interface Issue {
   severity: 'error' | 'warning'
@@ -201,6 +203,29 @@ export function checkScore(doc: MusicDoc): Issue[] {
   }
   issues.push(...hairpins.values(), ...slurs.values())
   for (const track of doc.tracks) {
+    // an instrument a later version renamed or removed (format-ops.md, File format)
+    const { preset, params } = track.instrument
+    if (!knownPreset(preset)) {
+      const fallback = fallbackPreset(track)
+      issues.push({
+        severity: 'warning',
+        code: 'unknown-preset',
+        message: `preset “${preset}” is not known here; the track plays as ${fallback}`,
+        track: track.id,
+        preset,
+        value: fallback,
+      })
+    } else
+      for (const name of Object.keys(params))
+        if (!Object.hasOwn(paramSpecs(preset), name))
+          issues.push({
+            severity: 'warning',
+            code: 'unused-param',
+            message: `parameter “${name}” of preset ${preset} is no longer used`,
+            track: track.id,
+            preset,
+            parameter: name,
+          })
     const specs = paramSpecs(track.instrument.preset)
     for (const [name, value] of Object.entries(effectiveParams(track))) {
       const spec = specs[name]

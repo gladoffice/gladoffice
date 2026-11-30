@@ -90,14 +90,61 @@ track added on another merge in git into a valid file`; (`tools/tests/gladmusic-
   `chordVel` whose length differs from `chord`'s, `pedalAt` positions that are not
   increasing inside their event, a lyric on a rest or two lyrics of one verse on a note,
   a `blend` on a rest, a grace note, a single pitch or with `chordVel`, a chord beat
-  past its bar's time signature, a pattern
-  that does not fit its role, or a parameter name the preset does not have, all throw
+  past its bar's time signature, or a pattern
+  that does not fit its role, all throw
   `MusicFileError` with the path in the score model (`sections[0].bars[3].notes.melody[2].dur`);
   a grammar error names the string in the file (`sections[0].bars[3].melody`) and the
   token. Values that are
   well-formed but questionable (a bar that is not full, a note out of an instrument's
-  range, an unknown chord symbol, a parameter out of range) open, and `check` reports
-  them.
+  range, an unknown chord symbol, a parameter out of range, an instrument preset or a
+  parameter name this version does not have: Renamed and removed instruments, below) open,
+  and `check` reports them.
+- **Renamed and removed instruments** (owner decision, 2026-11-30). A file keeps opening
+  after a later version renames or removes an instrument preset or one of its parameters;
+  reading is tolerant, the ops stay strict (`setTrackInstrument` takes only today's
+  presets and their parameters, and refuses `params` on a track whose preset this version
+  does not know: choose a preset first). The model keeps the file's instrument object as
+  written, so a save loses nothing and the change can be undone by hand.
+  - _Renames_: `PRESET_RENAMES` (old preset name → new) and `PARAM_RENAMES` (per preset,
+    under its current name: old parameter name → new), in
+    `packages/music-core/src/preset-compat.ts`, are applied by `readMusicFileText` before
+    the gate: the track opens as the new preset with its parameters under their new
+    names, and is saved so. A parameter whose new name the file also holds keeps both as
+    written (the new name wins). Both tables start empty: no preset or parameter was
+    renamed in git history before Alpha (2026-11-30), and formats need no compatibility
+    before Alpha. When renaming a preset or a parameter after Alpha, add `old: 'new'` to
+    the table in the same change, never reuse an old name for another sound, and keep the
+    entry for good.
+  - _Unknown preset_ (removed, or a newer version's): the name is kept as written with its
+    `params` (docs/format/README.md, Names from a growing list) and the track plays as its
+    fallback (`fallbackPreset`, `playedTrack`): the preset `REMOVED_PRESETS` names for it
+    (when removing a preset after Alpha, add `old: 'nearest'`, a preset of the same family,
+    in the same change), else the preset a new score's track of its role has (pad `pad`,
+    arpeggio `pluck`, bass `bass`, drums `kick`), else, for a notes track, the piano. The
+    file's own parameters do not play. `check` reports `unknown-preset` (warning; `preset`
+    the written name, `value` the fallback): "preset “X” is not known here; the track
+    plays as Y". The panel shows no parameter sliders for such a track until a preset is
+    chosen.
+  - _Unknown parameter_ of a known preset: kept as written in `instrument.params` and
+    written back (after the preset's own, in the writer's order), but left out of the
+    effective parameters (`effectiveParams`): it does not play, and it plays again if a
+    later version brings the name back. `check` reports `unused-param` (warning;
+    `preset`, `parameter`): "parameter “X” of preset Y is no longer used".
+  - The editor lists both in its issue list (Check), the CLI's `music check` reports them,
+    and the music library's gate refuses a delivery that has them (music-library.md,
+    Gate). Out-of-range values are unchanged: they open, `check` reports `param-range`, and
+    the editor's player does not synthesise until they are corrected (editor.md); the
+    synthesizer itself does not clamp them.
+
+  Tests (`packages/music-core/tests/preset-compat.test.ts`): `a file with a parameter the
+preset no longer has opens, drops it and says so`, `a file with a renamed preset opens
+as the new preset`, `a file with a renamed parameter opens with the new name`, `a file
+with a removed preset opens as the nearest preset, keeps its name and says so`, `an
+unknown preset falls back by role: the role's preset for an auto track, the piano for
+notes`, `setTrackInstrument stays strict for new writes`;
+  (`apps/music/tests/names.test.ts`): `the issue list explains an unknown preset and an
+unused parameter`.
+
 - **Unknown fields and `extensions`** (owner decision, 2026-11-24; the same rule as
   `.glad`). A key the format does not define is refused, and the error names its path
   (`sections[1].extra: unknown field`), except inside an `extensions` object, which the
@@ -402,7 +449,9 @@ trem?, orn?, tech?, ottava?, words?, rehearsal?}`: `null` removes a mark; `art` 
   signature's accidental, or the written `accUpper`/`accLower`).
 - `transpose` moves an ornament's auxiliaries with its note.
 - `setTrackInstrument` with a new preset starts from that preset's defaults; `params`
-  must name the preset's parameters, within their ranges.
+  must name the preset's parameters, within their ranges; on a track whose preset this
+  version does not know, `params` without a `preset` is refused (File format, Renamed and
+  removed instruments).
 - `setTrackPattern {track, pattern, section?, bar?}`: without `section` it sets the
   track's default; with it an override; `pattern: null` silences, `"inherit"` removes the
   override.
@@ -667,7 +716,9 @@ length are in sixteenths), for the UI and phase 2's `music_check`: bars under- o
 time signature (`bar-underfull`, `bar-overfull`), notes outside the instrument's range
 (`out-of-range`), unknown chord symbols (`unknown-chord`), unknown keys, also of a bar's
 key change (`unknown-key`), parameters out of range, also a bar's tempo or ramp
-(`param-range`), a form that is empty, a grace note with no note after it
+(`param-range`), an instrument preset this version does not know (`unknown-preset`,
+warning) and a parameter its preset no longer has (`unused-param`, warning; File format,
+Renamed and removed instruments), a form that is empty, a grace note with no note after it
 (`grace-dangling`, warning), a hairpin with no end (`hairpin-open`, warning) and a
 slur with no end (`slur-open`, warning).
 

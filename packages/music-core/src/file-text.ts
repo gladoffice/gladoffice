@@ -29,6 +29,7 @@ import {
   type Section,
   type Track,
 } from './model'
+import { knownPreset, renamedInstrument } from './preset-compat'
 import { parseKey, pitchName } from './theory'
 
 /** The synth version this app plays and writes (docs/format/gladmusic.md, `synth`). */
@@ -651,7 +652,8 @@ function sectionValue(doc: MusicDoc, s: Section, order: string[]): Record<string
 }
 
 function trackValue(t: Track): Record<string, unknown> {
-  const specs = Object.keys(paramSpecs(t.instrument.preset))
+  // the preset's own parameters first; an unknown preset's as written
+  const specs = knownPreset(t.instrument.preset) ? Object.keys(paramSpecs(t.instrument.preset)) : []
   const keys = Object.keys(t.instrument.params)
   const params = Object.fromEntries(
     [...specs.filter((k) => keys.includes(k)), ...keys.filter((k) => !specs.includes(k))].map(
@@ -870,6 +872,26 @@ function readOverrides(value: unknown, path: string): PatternOverrides {
   )
 }
 
+/** A track as written, its pattern read and a renamed instrument under its new names. */
+function readTrack(t: unknown, i: number): unknown {
+  if (!isRecord(t)) return t
+  const { instrument } = t
+  return {
+    ...t,
+    ...(t.pattern !== undefined
+      ? { pattern: at(`tracks[${i}].pattern`, t.pattern, readPattern) }
+      : {}),
+    // format-ops.md, File format › Renamed and removed instruments
+    ...(isRecord(instrument) && typeof instrument.preset === 'string' && isRecord(instrument.params)
+      ? {
+          instrument: renamedInstrument(
+            instrument as { preset: string; params: Record<string, number> },
+          ),
+        }
+      : {}),
+  }
+}
+
 /**
  * The score in a `.gladmusic` text and the file's minor version, read by the grammar but
  * not yet through the strict gate (`readMusicFile`, file.ts). A minor above `FILE_MINOR`
@@ -916,11 +938,7 @@ export function readMusicFileText(input: string): { doc: MusicDoc; minor: number
       seed,
       sections: sections.map((section, s) => readSection(section, s, kinds)),
       form,
-      tracks: tracks.map((t, i) =>
-        isRecord(t) && t.pattern !== undefined
-          ? { ...t, pattern: at(`tracks[${i}].pattern`, t.pattern, readPattern) }
-          : t,
-      ),
+      tracks: tracks.map((t, i) => readTrack(t, i)),
       master,
       ...unknown,
     } as MusicDoc

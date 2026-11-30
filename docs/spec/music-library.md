@@ -45,6 +45,10 @@ gives the same bytes, and prints what it took, dropped and renamed.
    `clippedSamples` is 0 (the report's own, or `level.clippedSamples` in Duet's reports,
    below), its meta has a name, and the score passes `parseMusicFile` and
    `checkScore` with no issue. Every other piece is dropped as failing, with the reason.
+   A preset or a parameter name this version does not have opens in `parseMusicFile`
+   (format-ops.md, Renamed and removed instruments) and is refused here by its check
+   (`unknown-preset`, `unused-param`): `import refuses a delivery with a preset or a
+parameter this version does not have` (`packages/music-library/tests/import.test.ts`).
 2. **Author.** `meta.composer` is the model and effort that wrote the piece, written as
    templates write `author`: `gpt-6-astra high` → "GPT 6 Astra high", `gpt-6.1-sol
 xhigh` → "GPT 6.1 Sol xhigh". The title is the (possibly renamed) name.

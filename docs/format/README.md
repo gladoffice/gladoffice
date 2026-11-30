@@ -93,7 +93,7 @@ letters, digits, `.`, `_`, `:` or `-`; anything else in these fields is dropped 
 | `.glad` an effect's `sound`, a page's `transitionSound` (a built-in id) | silent                                  |
 | `.glad` shape `shapeId`, picture `mask`                                | a rectangle                             |
 | `.glad` a fly-through's `kind` (the whole fly-through kept as written), a strip item's `role`   | not drawn; no op edits it, removing works |
-| `.gladmusic` a track's `instrument.preset` (its `params` kept as written) | plays as the piano                   |
+| `.gladmusic` a track's `instrument.preset` (its `params` kept as written) | plays as the nearest preset for a removed one, else its role's preset, else the piano |
 
 A page's `layout`, a master's `layout` and a strip or road fly-through's `theme` already take any
 string. Every other word with a fixed meaning (an alignment, a trigger, a fit, a

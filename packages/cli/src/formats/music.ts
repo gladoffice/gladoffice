@@ -172,6 +172,8 @@ const CODES = {
   'grace-dangling': true,
   'hairpin-open': true,
   'slur-open': true,
+  'unknown-preset': true,
+  'unused-param': true,
 } satisfies Record<IssueCode, true>
 
 /** Every check `music check` runs (the checker's issue codes). */

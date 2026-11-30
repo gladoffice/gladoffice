@@ -93,6 +93,14 @@ describe('import', () => {
     expect(gateReason(ok, meta, text(short))).toEqual({ reason: 'check: bar-underfull' })
   })
 
+  it('import refuses a delivery with a preset or a parameter this version does not have', () => {
+    const file = JSON.parse(text(score(tune)))
+    file.tracks[0].instrument.params.wobble = 1
+    expect(gateReason(ok, meta, JSON.stringify(file))).toEqual({ reason: 'check: unused-param' })
+    file.tracks[0].instrument = { preset: 'gone', params: {} }
+    expect(gateReason(ok, meta, JSON.stringify(file))).toEqual({ reason: 'check: unknown-preset' })
+  })
+
   it('import names the author from the model and effort as templates do', () => {
     expect(authorName('gpt-6-astra high')).toBe('GPT 6 Astra high')
     expect(authorName('gpt-6-astra xhigh')).toBe('GPT 6 Astra xhigh')

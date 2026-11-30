@@ -612,10 +612,13 @@ export const en = {
   clef_bass: 'Bass clef',
   clef_alto: 'Alto clef',
   clef_tenor: 'Tenor clef',
+  // owner decision, 2026-11-30 (docs/spec/music/format-ops.md, Renamed and removed instruments)
+  issueUnknownPreset: 'This version has no instrument “{preset}”; the track plays as {fallback}.',
+  issueUnusedParam: 'The setting “{parameter}” of {preset} is no longer used.',
 }
 export type MusicKey = keyof typeof en
 /** English keys still waiting for their translations: until then they show in English. */
-type PendingKey = never
+type PendingKey = 'issueUnknownPreset' | 'issueUnusedParam'
 export type MusicStrings = Record<Exclude<MusicKey, PendingKey>, string> &
   Partial<Record<PendingKey, string>>
 export interface MusicMessage {
