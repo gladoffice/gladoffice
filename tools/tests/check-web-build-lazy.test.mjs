@@ -2,6 +2,7 @@
 // The lazy-loading rules tools/check-web-build.mjs applies to every web build: parts that
 // load on use stay out of the shell and out of each editor's and viewer's first open.
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
   checkModuleGraph,
@@ -1530,4 +1531,61 @@ test('the fly-through runtimes stay within their budgets', () => {
     flyThroughRuntimeChecks({ ...report, workerImports: { 'worker:assets/road-b.js': [] } }).errors,
     [],
   )
+})
+
+test('both space website runtimes link the board helper within their existing budgets', () => {
+  const runtime = (kind) => `/r/packages/artboard/src/fly-through/site/${kind}.ts`
+  const kinds = {
+    strip: 24,
+    road: 40,
+    model: 200,
+    space: 40,
+    'space-3d': 220,
+    canvas: 8,
+    fixed: 8,
+    layers: 8,
+  }
+  const board = runtime('boards')
+  const three = '/r/node_modules/three/build/three.core.js'
+  const hasSpaceBoards = (kind) => {
+    const entry = new URL(
+      `../../packages/artboard/src/fly-through/site/${kind}.ts`,
+      import.meta.url,
+    )
+    const source = readFileSync(entry, 'utf8')
+    return (
+      /import\s*\{\s*siteBoards\s*\}\s*from\s*['"]\.\/boards['"]/.test(source) &&
+      new RegExp(
+        `startFlyThrough\\(\\s*kind,\\s*linkedLayers,\\s*['"]${kind}['"],\\s*document,\\s*siteBoards,?\\s*\\)`,
+      ).test(source)
+    )
+  }
+  const modules = Object.fromEntries(
+    Object.keys(kinds).map((kind) => [
+      `worker:assets/${kind}.js`,
+      [
+        runtime(kind),
+        ...(kind === 'road' || (kind.startsWith('space') && hasSpaceBoards(kind)) ? [board] : []),
+        ...(kind === 'model' || kind === 'space-3d' ? [three] : []),
+      ],
+    ]),
+  )
+  const sizes = Object.entries(kinds).map(([kind, cap]) => ({
+    file: `assets/${kind}.js`,
+    brotli: cap * 1024,
+  }))
+  assert.deepEqual(flyThroughRuntimeChecks({ modules, sizes }).errors, [])
+  const over = sizes.map((s) => ({
+    ...s,
+    brotli: s.brotli + Number(s.file === 'assets/space.js' || s.file === 'assets/space-3d.js'),
+  }))
+  const { errors } = flyThroughRuntimeChecks({ modules, sizes: over })
+  assert.equal(errors.length, 2)
+  assert.match(errors[0], /space fly-through runtime .* over its budget of 40 KiB/)
+  assert.match(errors[1], /space-3d fly-through runtime .* over its budget of 220 KiB/)
+  for (const kind of ['space', 'space-3d'])
+    assert.ok(
+      modules[`worker:assets/${kind}.js`].includes(board),
+      `${kind} must wire the site board helper`,
+    )
 })

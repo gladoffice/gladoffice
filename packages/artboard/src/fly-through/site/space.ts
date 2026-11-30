@@ -4,7 +4,8 @@
 import { kind } from '../space/index'
 import { startFlyThrough } from './runtime'
 import { linkedLayers } from '../layers/hook'
+import { siteBoards } from './boards'
 
 // the background layers ride the scroll timeline where there is one (12.6), when the page runs
-// js/fly-through-layers.js before this runtime
-startFlyThrough(kind, linkedLayers, 'space')
+// js/fly-through-layers.js before this runtime; the site's sections are the space's boards (2.5)
+startFlyThrough(kind, linkedLayers, 'space', document, siteBoards)

@@ -31,3 +31,17 @@ describe("a road website's boards", () => {
     ).toBe(`scale(2) translate(700px, -50px) ${plane} translate(-700px, -450px) scale(0.5)`)
   })
 })
+
+it("a tall portrait space board rests in the viewport in the page's own scale", () => {
+  const portrait = { width: 390, height: 750 }
+  const [end] = restEnds([0, 1500], [1500, 750], portrait.height, 1500)
+  expect(end).toBe(750)
+  const section = { top: 0, left: 0, height: 1500, scale: 0.5 }
+  const plane = 'perspective(650px) matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1)'
+  expect(boardTransform(section, 0, end!, 275, portrait, plane)).toBe(
+    `scale(2) translate(195px, 650px) ${plane} translate(-195px, -650px) scale(0.5)`,
+  )
+  expect(boardTransform(section, 0, end!, 975, portrait, plane)).toBe(
+    `scale(2) translate(195px, 1350px) ${plane} translate(-195px, -1125px) scale(0.5)`,
+  )
+})

@@ -308,6 +308,16 @@ describe('the fly-through runtime of an exported website', () => {
   })
 
   it('a road website lays its sections out by the planes, held in the viewport, and hides the others', async () => {
+    const oldRaf = window.requestAnimationFrame
+    const pending = new Set<ReturnType<typeof setTimeout>>()
+    window.requestAnimationFrame = ((step: FrameRequestCallback) => {
+      const timer = setTimeout(() => {
+        pending.delete(timer)
+        step(0)
+      }, 16)
+      pending.add(timer)
+      return timer
+    }) as never
     const page = (inFlow: boolean) => {
       document.body.innerHTML =
         '<div class="gladoffice-fly-through-backdrop"><img src="still-1.png"></div>' +
@@ -315,8 +325,6 @@ describe('the fly-through runtime of an exported website', () => {
       window.matchMedia = (() => ({ matches: false })) as never
       Object.defineProperty(window, 'innerWidth', { value: 1440, configurable: true })
       globalThis.CSS ??= { escape: (v: string) => v, supports: () => false } as never
-      window.requestAnimationFrame = ((step: FrameRequestCallback) =>
-        setTimeout(() => step(0), 16)) as never
       const data: FlyThroughData = {
         host: 'site',
         flyThrough: {
@@ -347,19 +355,252 @@ describe('the fly-through runtime of an exported website', () => {
       )
       return [...document.querySelectorAll<HTMLElement>('section')]
     }
-    const [a, b] = page(false)
-    await vi.waitFor(() => expect(a!.style.visibility).toBe('hidden'))
-    // the section in the planes carries its plane, held in the viewport; the other is hidden
-    expect(b!.style.transform).toContain('translateZ(-10px)')
-    expect(b!.style.opacity).toBe('0.5')
-    expect(b!.style.zIndex).toBe('1')
-    expect(b!.style.visibility).toBe('')
-    expect(a!.style.visibility).toBe('hidden')
-    // temporary: a road that keeps its sections in flow lays nothing out (Brakefield, 2.5)
-    const [a2, b2] = page(true)
-    await new Promise((r) => setTimeout(r, 50))
-    expect(b2!.style.transform).toBe('')
-    expect(a2!.style.visibility).toBe('')
-    window.requestAnimationFrame = (() => 0) as never
+    try {
+      const [a, b] = page(false)
+      await vi.waitFor(() => expect(a!.style.visibility).toBe('hidden'))
+      // the section in the planes carries its plane, held in the viewport; the other is hidden
+      expect(b!.style.transform).toContain('translateZ(-10px)')
+      expect(b!.style.opacity).toBe('0.5')
+      expect(b!.style.zIndex).toBe('1')
+      expect(b!.style.visibility).toBe('')
+      expect(a!.style.visibility).toBe('hidden')
+      // a road that keeps its sections in flow lays nothing out (Brakefield, 2.5)
+      const [a2, b2] = page(true)
+      await new Promise((r) => setTimeout(r, 50))
+      expect(b2!.style.transform).toBe('')
+      expect(a2!.style.visibility).toBe('')
+    } finally {
+      for (const timer of pending) clearTimeout(timer)
+      window.requestAnimationFrame = oldRaf
+    }
+  })
+})
+
+describe('space sections in the production website entry points', () => {
+  async function withSpaceSite(
+    options: {
+      show?: 'all' | 'fade'
+      slides?: 'flat' | 'canvas'
+      webgl?: boolean
+      reduced?: boolean
+      width?: number
+      heights?: number[]
+    },
+    check: (site: {
+      sections: HTMLElement[]
+      mount: { mock: { calls: unknown[][] } }
+      draw: ReturnType<typeof vi.fn>
+      frame(scroll: number): void
+      shots(t: number): { index: number; transform: string; opacity: number; z: number }[]
+    }) => void,
+  ) {
+    vi.resetModules()
+    const { kind } = await import('../space/index')
+    const ids = ['a', 'b', 'c']
+    const width = options.width ?? 1440
+    const height = 800
+    const heights = options.heights ?? [800, 800, 800]
+    const tops = [0, heights[0]!, heights[0]! + heights[1]!]
+    const data: FlyThroughData = {
+      host: 'site',
+      flyThrough: {
+        kind: 'space',
+        show: options.show ?? 'fade',
+        ...(options.slides ? { slides: options.slides } : {}),
+        ...(options.webgl
+          ? { environment: { fog: { near: 1000, far: 18000, color: '#22364e' } } }
+          : {}),
+        ...(options.slides === 'canvas'
+          ? { boards: { a: { x: 0, y: 0 }, b: { x: 3000, y: 0 }, c: { x: 6000, y: 0 } } }
+          : {}),
+        stops: { b: { ease: 'linear' }, c: { ease: 'linear' } },
+      },
+      stops: ids.map((id) => ({ id })),
+      width: 1440,
+      height: 900,
+      stills: ['still-a.png', 'still-b.png', 'still-c.png'],
+    }
+    document.body.innerHTML =
+      '<div class="gladoffice-fly-through-backdrop"><img src="still-a.png"></div>' +
+      '<div class="artboard-frame" data-responsive>' +
+      ids.map((id) => `<section data-el-id="${id}"></section>`).join('') +
+      '</div><script type="application/json" id="gladoffice-fly-through"></script>'
+    document.getElementById('gladoffice-fly-through')!.textContent = JSON.stringify(data)
+    const sections = [...document.querySelectorAll<HTMLElement>('section')]
+    sections[0]!.style.opacity = '0.8'
+    globalThis.CSS ??= { escape: (v: string) => v, supports: () => false } as never
+    const oldViewport = Object.getOwnPropertyDescriptors(window)
+    const oldMedia = window.matchMedia
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes('prefers-reduced-motion')
+        ? !!options.reduced
+        : query.includes('max-width') && width < 640,
+    })) as never
+    for (const [key, value] of Object.entries({
+      innerWidth: width,
+      innerHeight: height,
+      scrollY: 0,
+    }))
+      Object.defineProperty(window, key, { value, writable: true, configurable: true })
+    const rects = sections.map((el, i) =>
+      vi
+        .spyOn(el, 'getBoundingClientRect')
+        .mockImplementation(() => new DOMRect(0, tops[i]! - window.scrollY, width, heights[i]!)),
+    )
+    const scrollHeight = vi
+      .spyOn(document.documentElement, 'scrollHeight', 'get')
+      .mockReturnValue(heights.reduce((sum, h) => sum + h, 0))
+    const frames: FrameRequestCallback[] = []
+    const raf = vi
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((step) => frames.push(step))
+    const listeners = vi.spyOn(window, 'addEventListener')
+    const draw = vi.fn()
+    const mount = vi.spyOn(kind, 'mount').mockReturnValue({
+      ready: Promise.resolve(),
+      draw,
+      resize() {},
+      update() {},
+      destroy() {},
+    })
+    const canvasKey = '__gladofficeFlyThroughCanvas'
+    const oldCanvas = Object.getOwnPropertyDescriptor(globalThis, canvasKey)
+    try {
+      if (options.slides === 'canvas') await import('./canvas')
+      // Load the actual export entry. Only the background drawing layer is replaced in JSDOM;
+      // the entry wiring, scroll driver, placement choice, planes and section DOM are real.
+      if (options.webgl) await import('./space-3d')
+      else await import('./space')
+      check({
+        sections,
+        mount,
+        draw,
+        frame(scroll) {
+          Object.defineProperty(window, 'scrollY', { value: scroll })
+          // The production entry queues its own frame after the import. Discard older
+          // queued callbacks so each assertion drives only the current page.
+          const step = frames.pop()
+          frames.length = 0
+          expect(step).toBeTypeOf('function')
+          step!(0)
+        },
+        shots(t) {
+          const track = mount.mock.calls[0]?.[2]
+          expect(track).toBeDefined()
+          return kind.planes(track!, t)
+        },
+      })
+    } finally {
+      for (const [event, listener, options] of listeners.mock.calls)
+        window.removeEventListener(event, listener, options)
+      listeners.mockRestore()
+      mount.mockRestore()
+      raf.mockRestore()
+      scrollHeight.mockRestore()
+      for (const rect of rects) rect.mockRestore()
+      for (const key of ['innerWidth', 'innerHeight', 'scrollY'])
+        Object.defineProperty(window, key, oldViewport[key]!)
+      window.matchMedia = oldMedia
+      if (oldCanvas) Object.defineProperty(globalThis, canvasKey, oldCanvas)
+      else Reflect.deleteProperty(globalThis, canvasKey)
+    }
+  }
+
+  it('a space website lays its sections out by the planes, held in the viewport, and hides the others', async () => {
+    await withSpaceSite({ show: 'fade' }, ({ sections: [a, b, c], frame, shots }) => {
+      frame(0)
+      const [first] = shots(0)
+      expect(first!.index).toBe(0)
+      expect(a!.style.transform).toContain(first!.transform)
+      expect(a!.style.transformOrigin).toBe('0 0')
+      expect(a!.style.opacity).toBe('0.8')
+      expect(b!.style.visibility).toBe('hidden')
+      expect(c!.style.visibility).toBe('hidden')
+      frame(800)
+      expect(a!.style.visibility).toBe('hidden')
+      expect(b!.style.visibility).toBe('')
+      expect(b!.style.transform).toContain(shots(1)[0]!.transform)
+    })
+  })
+
+  it("a space with show 'all' holds every visible section at its own plane", async () => {
+    await withSpaceSite({ show: 'all', webgl: true }, ({ sections, frame, shots }) => {
+      frame(0)
+      const planes = shots(0)
+      expect(planes.map((p) => p.index)).toEqual([2, 1, 0])
+      expect(new Set(planes.map((p) => p.transform)).size).toBe(3)
+      for (const plane of planes) {
+        const section = sections[plane.index]!
+        expect(section.style.transform).toContain(plane.transform)
+        expect(section.style.visibility).toBe('')
+        expect(section.style.zIndex).toBe(String(plane.z))
+      }
+    })
+  })
+
+  it('a tall section on a phone rests before its space camera and board move together', async () => {
+    await withSpaceSite(
+      { width: 390, heights: [1600, 800, 800], show: 'all', webgl: true },
+      ({ sections, mount, draw, frame, shots }) => {
+        expect(mount.mock.calls[0]?.[3]).toMatchObject({
+          width: 390,
+          height: 800,
+          light: true,
+          design: { responsive: true },
+        })
+        frame(600)
+        expect(draw).toHaveBeenLastCalledWith(0, true)
+        expect(sections[0]!.style.transform).toContain(
+          shots(0).find((s) => s.index === 0)!.transform,
+        )
+        const atRest = sections[1]!.style.transform
+        frame(1200)
+        expect(draw.mock.lastCall![0]).toBeCloseTo(0.5)
+        expect(sections[1]!.style.transform).not.toBe(atRest)
+        expect(sections[1]!.style.transform).toContain(
+          shots(0.5).find((s) => s.index === 1)!.transform,
+        )
+      },
+    )
+  })
+
+  it('a flat space website keeps its sections in flow', async () => {
+    await withSpaceSite(
+      { slides: 'flat', show: 'all', webgl: true },
+      ({ sections, draw, frame }) => {
+        frame(400)
+        expect(draw.mock.lastCall![0]).toBeCloseTo(0.5)
+        expect(sections.map((s) => s.style.transform)).toEqual(['', '', ''])
+        expect(sections.map((s) => s.style.visibility)).toEqual(['', '', ''])
+      },
+    )
+  })
+
+  it("a space website on a 2D canvas keeps its sections on the canvas's boards", async () => {
+    await withSpaceSite({ slides: 'canvas' }, ({ sections, draw, frame }) => {
+      frame(0)
+      const card = document.querySelector<HTMLElement>('.gladoffice-canvas [data-board="0"]')!
+      expect(card).not.toBeNull()
+      expect(sections[0]!.style.transform).toContain(card.style.transform)
+      const rest = card.style.transform
+      frame(400)
+      expect(draw.mock.lastCall![0]).toBeCloseTo(0.5)
+      expect(card.style.transform).not.toBe(rest)
+      expect(sections[0]!.style.transform).toContain(card.style.transform)
+    })
+  })
+
+  it('a reduced-motion space website leaves all sections in flow and uses stills', async () => {
+    await withSpaceSite(
+      { width: 390, reduced: true, webgl: true },
+      ({ sections, mount, frame }) => {
+        frame(700)
+        expect(mount.mock.calls).toHaveLength(0)
+        expect(sections.map((s) => s.style.transform)).toEqual(['', '', ''])
+        expect(sections.map((s) => s.style.visibility)).toEqual(['', '', ''])
+        const still = document.querySelector('.gladoffice-fly-through-backdrop img')
+        expect(still?.getAttribute('src')).toBe('still-b.png')
+      },
+    )
   })
 })

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * A road website's sections as its boards (docs/spec/fly-through.md, 2.5): where each stop's
- * rest ends on the scroll, and the transform that holds a section in the viewport at its plane.
- * Only the road's runtime (`./road.ts`) brings this module, so the other runtimes stay small.
+ * The sections of a road or space website as its boards (docs/spec/fly-through.md, 2.5):
+ * where each stop rests on the scroll and how its section is held in the viewport at its plane.
+ * Only the road and space runtimes bring this module.
  */
 import type { PlaneShot } from '../kind'
 
@@ -58,7 +58,7 @@ export function boardTransform(
   return s === 1 ? body : `scale(${1 / s}) ${body} scale(${s})`
 }
 
-/** a road website's sections laid out as its boards, for the scroll runtime (2.5) */
+/** a road or space website's sections laid out as its boards, for the scroll runtime (2.5) */
 export interface SiteBoards {
   /** the sections back in flow, as the page wrote them */
   unlay(): void
