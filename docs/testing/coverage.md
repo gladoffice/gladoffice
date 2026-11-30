@@ -68,7 +68,12 @@ The style site and the Knowledge site (`apps/styles-site`) are not in the map (o
   root), `pattern` (a regular expression; its first capture group or group `id` is the id),
   optional `flags`, `prefix` (prepended to each id) and `min` (the least number of ids it must
   find, default 1). A source covers one registry: a palette, a ribbon model, a menu list, a
-  shortcut table, an op catalogue.
+  shortcut table, an op catalogue. A component whose buttons have no label key to match (a
+  ternary or attribute label, an icon) gets a source on what its controls carry instead: a
+  `data-command` or other `data-` attribute, a class, or its handlers' names
+  (`onclick={addShape}`, `onclick={() => arrange(…)}`; the Fly-through panels in
+  `artboard.json`), one source per file with its own prefix, so a new control in that file
+  needs its entry.
 - `commands` holds one entry per command:
   - `id`: stable, `<surface>.<name>`, unique in the area;
   - `label`: the label's i18n key (its English source string), when it has one;
