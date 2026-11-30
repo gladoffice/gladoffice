@@ -2544,6 +2544,7 @@ export default {
     '音乐会在“演示”中和导出的网站里随页面一起开始播放。',
   'Rendering…': '正在渲染…',
   'The music could not be added.': '无法添加音乐。',
+  'Background music loading… {percent}%': 'Background music loading… {percent}%',
   'Handouts (Word)': '讲义(Word)',
   'Slides with their notes': '幻灯片及其备注',
   Word: 'Word',

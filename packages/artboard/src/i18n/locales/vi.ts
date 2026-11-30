@@ -2639,6 +2639,7 @@ export default {
     'Nhạc bắt đầu cùng trang trong chế độ “Trình chiếu” và trên trang web đã xuất.',
   'Rendering…': 'Đang kết xuất…',
   'The music could not be added.': 'Không thể thêm nhạc.',
+  'Background music loading… {percent}%': 'Background music loading… {percent}%',
   'Handouts (Word)': 'Tài liệu phát tay (Word)',
   'Slides with their notes': 'Trang chiếu kèm ghi chú',
   Word: 'Word',

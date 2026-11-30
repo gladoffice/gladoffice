@@ -2634,6 +2634,7 @@ export default {
     '음악은 “발표”와 내보낸 사이트에서 페이지와 함께 시작됩니다.',
   'Rendering…': '렌더링 중…',
   'The music could not be added.': '음악을 추가할 수 없습니다.',
+  'Background music loading… {percent}%': 'Background music loading… {percent}%',
   'Handouts (Word)': '유인물 (Word)',
   'Slides with their notes': '슬라이드와 노트',
   Word: 'Word',

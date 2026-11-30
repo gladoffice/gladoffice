@@ -2671,6 +2671,7 @@ export default {
     'De muziek start met de pagina in ‘Presenteren’ en op de geëxporteerde site.',
   'Rendering…': 'Renderen…',
   'The music could not be added.': 'De muziek kan niet worden toegevoegd.',
+  'Background music loading… {percent}%': 'Background music loading… {percent}%',
   'Handouts (Word)': 'Hand-outs (Word)',
   'Slides with their notes': 'Dia’s met hun notities',
   Word: 'Word',

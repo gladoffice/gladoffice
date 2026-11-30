@@ -588,10 +588,15 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   renders its first chunk; the click then starts from there. A spinner shows until sound
   starts. ▶ becomes ■ on the playing row; another row's ▶ switches to it; closing the view
   stops it.
-- **Whole renders** (background music, editors.md): `PreviewPlayer.render(doc, onProgress?)`
-  renders a piece whole in the same Worker, in time order (`MusicRenderer.progressive`
-  from the start, 8 s chunks, equal to the full render sample for sample), and reports
-  the share done after each chunk (`render-progress`, 0 to 1) to `onProgress`.
+- **Whole renders** (background music, editors.md):
+  `PreviewPlayer.render(doc, onProgress?, seconds?, onChunk?)` renders a piece whole (or
+  its first `seconds`) in the same Worker, in time order (`MusicRenderer.progressive` from the start, equal to the full render sample
+  for sample), in chunks that grow as the preview's do (1 s, then twice as long up to 8 s,
+  never resting), and reports the share done after each chunk (`render-progress`, 0 to 1)
+  to `onProgress`, with the chunk's samples (`from`, `left`, `right`) and the render's
+  `length` and `sampleRate` to `onChunk`, so a video plays a template's music from its
+  first second while the rest renders (docs/spec/video.md, 1, Templates with sound and
+  captions). Acceptance: `a whole render hands each chunk on as it renders`.
 - **Open** fetches the piece and opens a copy in a new music tab, named after the
   piece, not yet saved anywhere (its first save asks where, as a template does).
 - **Look:** theme tokens only, the music kind colour for accents; no movement on hover;

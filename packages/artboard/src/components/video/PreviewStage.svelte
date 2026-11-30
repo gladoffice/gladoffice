@@ -25,6 +25,8 @@
   import { grainTileUrl } from '../../export/video/look'
   import StageScene from './StageScene.svelte'
   import CaptionLayer from './CaptionLayer.svelte'
+  import MusicLoadingNotice from './MusicLoadingNotice.svelte'
+  import { waitingClips } from '../template-music-wait.svelte'
   import { timeline } from './state.svelte'
 
   /**
@@ -196,6 +198,9 @@
 
   // ── sound: the audio clips from the playhead; each scene's effect and transition sounds
   const audio = previewAudio()
+  /** a template's music still on its way: it plays from its stream as it renders (video.md, 1) */
+  const waiting = $derived(waitingClips(editor.doc, editor.past))
+  const clips = () => [...(editor.doc.audio ?? []), ...waiting]
   const sounds = createSoundPlayer()
   let timers: ReturnType<typeof setTimeout>[] = []
   const quiet = () => {
@@ -207,14 +212,14 @@
       audio.stop()
       return
     }
-    untrack(() => void audio.start(editor.doc.audio ?? [], timeline.playhead))
+    untrack(() => void audio.start(clips(), timeline.playhead))
   })
   // a clip that joins the document while it plays (a template's music arriving) joins the
   // sound at the playhead (docs/spec/video.md, 1, Templates with sound and captions)
   $effect(() => {
-    const clips = editor.doc.audio ?? []
+    const all = clips()
     if (!untrack(() => timeline.playing && !timeline.muted)) return
-    untrack(() => void audio.join(clips, timeline.playhead))
+    untrack(() => void audio.join(all, timeline.playhead))
   })
   // the scene under the playhead and the next are readied in idle time
   // (docs/spec/sound-effects.md, Ready before they play)
@@ -333,6 +338,9 @@
       {/each}
       <CaptionLayer {doc} time={timeline.playhead} {scale} />
     </div>
+  {/if}
+  {#if timeline.playing && !timeline.muted && waiting.length}
+    <MusicLoadingNotice clips={waiting} time={timeline.playhead} />
   {/if}
 </div>
 

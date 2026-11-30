@@ -2734,6 +2734,7 @@ export const en = {
     'The music starts with the page in Present and in the exported site.',
   'Rendering…': 'Rendering…',
   'The music could not be added.': 'The music could not be added.',
+  'Background music loading… {percent}%': 'Background music loading… {percent}%',
   'Handouts (Word)': 'Handouts (Word)',
   'Slides with their notes': 'Slides with their notes',
   Word: 'Word',

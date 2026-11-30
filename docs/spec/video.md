@@ -249,7 +249,9 @@ vary and reverbSend`, `411 synth clips schedule and mix within the budget`.
     from). A background music score edited in the Music editor replaces it and is marked
     `music.edited: true` (the dialog says "(edited)").
   - **Playing and exporting** use the clip's own audio (`src`, the MP3 rendered when it
-    was added), as before; whatever renders the music again (Add background music reopened
+    was added), as before (the preview plays the samples that MP3 was encoded from while
+    this session holds them: Templates with sound and captions, The music streams into
+    the preview); whatever renders the music again (Add background music reopened
     with the page's music, Edit in Music, a template's music, the CLI) renders the stored
     score, and the library piece by its id only when the clip has no score (a template, a
     file written before this change). The sounds the score names do not
@@ -357,7 +359,46 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
     rest, and the clip joins the sound at the playhead when it arrives (`previewAudio().join`:
     any clip that joins the document while it plays is scheduled from the playhead). An
     export (the Export dialog, the workspace control's `exportAs`) waits for it first, so a
-    video is never exported without its music. When it cannot be
+    video is never exported without its music.
+  - **The music streams into the preview** (owner request, 2026-11-30). Before, a piece was
+    rendered whole, encoded to MP3, stored as the clip's `src` and decoded again for the
+    preview, so Play heard nothing until all three were done (measured 2026-11-30, Node on
+    the Linux box under a load of 10 to 18, the longest template span, 52 s of
+    `chillout-14`: data files 0.1 s, render 5.4 to 7.6 s, MP3 encode 5.5 to 10.6 s, then
+    the browser's decode, so 11 to 18 s before the first sound; 45 s of `video-score-115`:
+    4.1 s and 4.9 s, 9 s). Now the
+    render hands its samples on chunk by chunk as the library's preview does (1 s first,
+    then twice as long up to 8 s; music-library.md, Whole renders), into a music stream
+    per piece (`video/music-stream.ts`: the piece's samples as far as rendered, its length
+    once known, its share done). The preview plays a waiting clip from its stream: what is
+    rendered is scheduled at once, each later chunk right after it on the same clock, so
+    the music starts about a second after its data files load (the first chunk 0.6 to 1.1
+    s for `chillout-14`, 0.13 s for `video-score-115`; the whole span streamed in 4.2 to
+    8.2 s and 1.5 s) and keeps ahead of the playhead, a render being several times faster
+    than the sound. The clip joins the document, and an export may start, when the MP3 is
+    encoded, as before.
+    The MP3 is encoded only when the render is whole, in the encoder's own Worker, for
+    `src`: the saved document, the copy, the version history, the CLI, every export and an
+    older build read the clip's audio from `src` as before (a `.glad` keeps it as a media
+    file), so the file format does not change. The preview never decodes that MP3 back:
+    the clip's `src` maps to the samples it was encoded from (`clipSamples`), which the
+    waveform reads too; a clip read from a file is decoded as before. Each piece renders
+    once for all its clips. The export still waits for the whole render and the encoding
+    (`templateMusicReady`). Tests: `a waiting clip plays from its stream as it renders`,
+    `a stream chunk that comes late plays from the playhead`, `a looped clip waits for its
+stream's length`, `the joined clip plays the samples it was encoded from`
+    (`video/preview-audio.test.ts`), `a template's piece streams into its clips and renders
+once` (`agent/video-audio.test.ts`).
+  - **Background music loading notice** (owner request, 2026-11-30). While the preview plays
+    and a waiting music clip is under the playhead with its samples there not yet rendered,
+    a notice floats centred at the top of the preview stage: "Background music loading…
+    40%", the share of the clip's piece rendered (`MusicStream.progress`; 0 % until the
+    render begins). It goes as soon as the music sounds; playback picks it up mid-play. It
+    is a polite status (`role="status"`), uses the theme's tokens, takes no clicks, and its
+    spinner and fade stop under reduced motion. The Music lane keeps its own loading block.
+    Test: `the stage shows the music loading notice while the music under the playhead is
+not rendered` (`components/video/MusicLoadingNotice.test.ts`).
+  - When the music cannot be
     rendered it stays out and the editor says "The music could not be added." The
     rendered clip joins the step that applied the template (2026-11-13): that state and
     every state after it in the history take it, each clip once, so undoing the apply

@@ -2677,6 +2677,7 @@ export default {
     'A música começa com a página em “Apresentar” e no site exportado.',
   'Rendering…': 'Renderizando…',
   'The music could not be added.': 'Não foi possível adicionar a música.',
+  'Background music loading… {percent}%': 'Background music loading… {percent}%',
   'Handouts (Word)': 'Folhetos (Word)',
   'Slides with their notes': 'Slides com as anotações',
   Word: 'Word',

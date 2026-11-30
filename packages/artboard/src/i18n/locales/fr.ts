@@ -2694,6 +2694,7 @@ export default {
     'La musique démarre avec la page dans « Présenter » et sur le site exporté.',
   'Rendering…': 'Rendu en cours…',
   'The music could not be added.': 'Impossible d’ajouter la musique.',
+  'Background music loading… {percent}%': 'Background music loading… {percent}%',
   'Handouts (Word)': 'Documents (Word)',
   'Slides with their notes': 'Diapositives avec leurs notes',
   Word: 'Word',

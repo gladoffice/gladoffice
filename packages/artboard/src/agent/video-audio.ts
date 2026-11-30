@@ -10,12 +10,16 @@ import { toBase64 } from '@gladoffice/platform/base64'
 import { MUSIC_MIME, scoreDataUrl, stereo } from '../media/backgroundMusic'
 import { decodeDataUrl } from '../export/html/assets'
 import { tempoOf } from '../video/beats'
+import { keepSamples, startStream } from '../video/music-stream'
 import type { ResolvedAudio } from './op-common'
 
 /**
  * piece `id` as MP3, whole or only its first `seconds`, with the score it rendered: the
  * document's stored `score` when it has one (docs/spec/video.md, 1, Score snapshot), else
- * the library's piece as it is now
+ * the library's piece as it is now. The samples stream as they render into the piece's music
+ * stream (video/music-stream.ts), which the preview plays at once; the MP3 encoded from them
+ * maps back to them, so the preview never decodes it (docs/spec/video.md, 1, The music
+ * streams into the preview).
  */
 export async function libraryPieceAudio(
   id: string,
@@ -38,17 +42,27 @@ export async function libraryPieceAudio(
   if (!meta && !stored) throw new Error(`no music library piece "${id}"`)
   const doc = readMusicText(text)
   const player = new PreviewPlayer()
+  const stream = startStream(id, score)
   try {
-    const { left, right, sampleRate } = await player.render(doc, undefined, seconds)
+    const { left, right, sampleRate } = await player.render(doc, undefined, seconds, (c) => {
+      stream.begin(c.length, c.sampleRate)
+      stream.push(c.from, c.left, c.right)
+    })
+    stream.end([left, right])
     const bytes = await encodeAudio(stereo([left, right], sampleRate), 'mp3')
+    const src = `data:${MUSIC_MIME};base64,${toBase64(bytes)}`
+    keepSamples(src, stream)
     return {
-      src: `data:${MUSIC_MIME};base64,${toBase64(bytes)}`,
+      src,
       // a piece gone from the library keeps the title its score gives
       name: meta?.name ?? (doc.meta.title || id),
       duration: Math.round((left.length / sampleRate) * 1000),
       ...(meta ? tempoOf(meta) : {}),
       score: stored ? score! : scoreDataUrl(text),
     }
+  } catch (error) {
+    if (!stream.settled) stream.fail()
+    throw error
   } finally {
     player.dispose()
   }
@@ -67,8 +81,17 @@ export function pieceSeconds(clips: readonly AudioClip[], piece: string): number
   return Math.ceil(Math.max(...of.map((c) => (c.offset ?? 0) + c.duration * rate(c))) / 1000)
 }
 
-/** a template's library pieces, each rendered only as far as its clips in `music` play */
-export const templatePieceAudio =
-  (music: readonly AudioClip[]) =>
-  (piece: string, score?: string): Promise<ResolvedAudio> =>
-    libraryPieceAudio(piece, pieceSeconds(music, piece), score)
+/**
+ * a template's library pieces, each rendered only as far as its clips in `music` play, and
+ * once for all of them
+ */
+export function templatePieceAudio(music: readonly AudioClip[]) {
+  const renders = new Map<string, Promise<ResolvedAudio>>()
+  return (piece: string, score?: string): Promise<ResolvedAudio> => {
+    const key = `${piece}\n${score ?? ''}`
+    let found = renders.get(key)
+    if (!found)
+      renders.set(key, (found = libraryPieceAudio(piece, pieceSeconds(music, piece), score)))
+    return found
+  }
+}
