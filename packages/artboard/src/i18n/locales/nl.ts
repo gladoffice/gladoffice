@@ -3144,7 +3144,7 @@ export default {
   'Pictures|look group': 'Afbeeldingen',
   'Inspired by|look group': 'Inspiratie',
   'Memes & jokes|look group': 'Memes en grappen',
-  'Zoom reveal|fly-through look': 'Zoom reveal',
+  'Zoom reveal|fly-through look': 'Tonen bij nadering',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'Artikel',
@@ -3366,7 +3366,7 @@ export default {
   'Swimming pool|platformer theme': 'Binnenzwembad',
   'Gymnasium|platformer theme': 'Sporthal',
   'Beach|platformer theme': 'Strand',
-  'Open-water surf|platformer theme': 'Open-water surf',
+  'Open-water surf|platformer theme': 'Surfen op open zee',
   'Forest ice track|road scenery': 'IJsbaan in het bos',
   'Alpine ice track|road scenery': 'IJsbaan in de bergen',
   'Floodlit ice track|road scenery': 'IJsbaan met schijnwerpers',
@@ -3378,8 +3378,8 @@ export default {
   'Swimming pool|layer preset': 'Binnenzwembad',
   'Gymnasium|layer preset': 'Sporthal',
   'Beach|layer preset': 'Strand',
-  'Open-water surf|layer preset': 'Open-water surf',
-  'Lunar surface|layer preset': 'Lunar surface',
+  'Open-water surf|layer preset': 'Surfen op open zee',
+  'Lunar surface|layer preset': 'Maanoppervlak',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Stad',
   'Country or region|globe place type': 'Land of regio',

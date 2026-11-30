@@ -3106,7 +3106,7 @@ export default {
   'Pictures|look group': '画像',
   'Inspired by|look group': 'インスピレーション',
   'Memes & jokes|look group': 'ミームとジョーク',
-  'Zoom reveal|fly-through look': 'Zoom reveal',
+  'Zoom reveal|fly-through look': '近づくと表示',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: '記事',
@@ -3325,7 +3325,7 @@ export default {
   'Swimming pool|platformer theme': '屋内プール',
   'Gymnasium|platformer theme': '体育館',
   'Beach|platformer theme': '砂浜',
-  'Open-water surf|platformer theme': 'Open-water surf',
+  'Open-water surf|platformer theme': '外洋サーフィン',
   'Forest ice track|road scenery': '森の氷上コース',
   'Alpine ice track|road scenery': '雪山の氷上コース',
   'Floodlit ice track|road scenery': '照明付き氷上コース',
@@ -3337,8 +3337,8 @@ export default {
   'Swimming pool|layer preset': '屋内プール',
   'Gymnasium|layer preset': '体育館',
   'Beach|layer preset': '砂浜',
-  'Open-water surf|layer preset': 'Open-water surf',
-  'Lunar surface|layer preset': 'Lunar surface',
+  'Open-water surf|layer preset': '外洋サーフィン',
+  'Lunar surface|layer preset': '月面',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': '都市',
   'Country or region|globe place type': '国または地域',

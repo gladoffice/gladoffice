@@ -3067,7 +3067,7 @@ export default {
   'Pictures|look group': 'ภาพ',
   'Inspired by|look group': 'แรงบันดาลใจ',
   'Memes & jokes|look group': 'มีมและมุกตลก',
-  'Zoom reveal|fly-through look': 'Zoom reveal',
+  'Zoom reveal|fly-through look': 'แสดงเมื่อกล้องเข้าใกล้',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'บทความ',
@@ -3287,7 +3287,7 @@ export default {
   'Swimming pool|platformer theme': 'สระว่ายน้ำในร่ม',
   'Gymnasium|platformer theme': 'อาคารกีฬาในร่ม',
   'Beach|platformer theme': 'ชายหาด',
-  'Open-water surf|platformer theme': 'Open-water surf',
+  'Open-water surf|platformer theme': 'โต้คลื่นกลางทะเล',
   'Forest ice track|road scenery': 'ลู่น้ำแข็งในป่า',
   'Alpine ice track|road scenery': 'ลู่น้ำแข็งกลางภูเขา',
   'Floodlit ice track|road scenery': 'ลู่น้ำแข็งใต้แสงไฟ',
@@ -3299,8 +3299,8 @@ export default {
   'Swimming pool|layer preset': 'สระว่ายน้ำในร่ม',
   'Gymnasium|layer preset': 'อาคารกีฬาในร่ม',
   'Beach|layer preset': 'ชายหาด',
-  'Open-water surf|layer preset': 'Open-water surf',
-  'Lunar surface|layer preset': 'Lunar surface',
+  'Open-water surf|layer preset': 'โต้คลื่นกลางทะเล',
+  'Lunar surface|layer preset': 'พื้นผิวดวงจันทร์',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'เมือง',
   'Country or region|globe place type': 'ประเทศหรือภูมิภาค',

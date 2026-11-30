@@ -3003,7 +3003,7 @@ export default {
   'Pictures|look group': '图片',
   'Inspired by|look group': '灵感来源',
   'Memes & jokes|look group': '梗图与恶搞',
-  'Zoom reveal|fly-through look': 'Zoom reveal',
+  'Zoom reveal|fly-through look': '拉近时显示',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: '文章',
@@ -3219,7 +3219,7 @@ export default {
   'Swimming pool|platformer theme': '游泳馆',
   'Gymnasium|platformer theme': '体育馆',
   'Beach|platformer theme': '海滩',
-  'Open-water surf|platformer theme': 'Open-water surf',
+  'Open-water surf|platformer theme': '海上冲浪',
   'Forest ice track|road scenery': '林间冰道',
   'Alpine ice track|road scenery': '高山冰道',
   'Floodlit ice track|road scenery': '灯光冰道',
@@ -3231,8 +3231,8 @@ export default {
   'Swimming pool|layer preset': '游泳馆',
   'Gymnasium|layer preset': '体育馆',
   'Beach|layer preset': '海滩',
-  'Open-water surf|layer preset': 'Open-water surf',
-  'Lunar surface|layer preset': 'Lunar surface',
+  'Open-water surf|layer preset': '海上冲浪',
+  'Lunar surface|layer preset': '月面',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': '城市',
   'Country or region|globe place type': '国家或地区',

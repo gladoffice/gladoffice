@@ -3113,7 +3113,7 @@ export default {
   'Pictures|look group': 'तस्वीरें',
   'Inspired by|look group': 'प्रेरणा',
   'Memes & jokes|look group': 'मीम और चुटकुले',
-  'Zoom reveal|fly-through look': 'Zoom reveal',
+  'Zoom reveal|fly-through look': 'पास आने पर दिखाएँ',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'लेख',
@@ -3333,7 +3333,7 @@ export default {
   'Swimming pool|platformer theme': 'इनडोर स्विमिंग पूल',
   'Gymnasium|platformer theme': 'इनडोर खेल हॉल',
   'Beach|platformer theme': 'समुद्र तट',
-  'Open-water surf|platformer theme': 'Open-water surf',
+  'Open-water surf|platformer theme': 'खुले समुद्र में सर्फ़िंग',
   'Forest ice track|road scenery': 'जंगल का बर्फ़ीला ट्रैक',
   'Alpine ice track|road scenery': 'पहाड़ों का बर्फ़ीला ट्रैक',
   'Floodlit ice track|road scenery': 'रोशन बर्फ़ीला ट्रैक',
@@ -3345,8 +3345,8 @@ export default {
   'Swimming pool|layer preset': 'इनडोर स्विमिंग पूल',
   'Gymnasium|layer preset': 'इनडोर खेल हॉल',
   'Beach|layer preset': 'समुद्र तट',
-  'Open-water surf|layer preset': 'Open-water surf',
-  'Lunar surface|layer preset': 'Lunar surface',
+  'Open-water surf|layer preset': 'खुले समुद्र में सर्फ़िंग',
+  'Lunar surface|layer preset': 'चंद्रमा की सतह',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'शहर',
   'Country or region|globe place type': 'देश या क्षेत्र',

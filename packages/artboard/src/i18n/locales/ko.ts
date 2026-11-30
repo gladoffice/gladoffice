@@ -3103,7 +3103,7 @@ export default {
   'Pictures|look group': '이미지',
   'Inspired by|look group': '영감의 원천',
   'Memes & jokes|look group': '밈과 유머',
-  'Zoom reveal|fly-through look': 'Zoom reveal',
+  'Zoom reveal|fly-through look': '가까워지면 표시',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: '글',
@@ -3321,7 +3321,7 @@ export default {
   'Swimming pool|platformer theme': '실내 수영장',
   'Gymnasium|platformer theme': '체육관',
   'Beach|platformer theme': '해변',
-  'Open-water surf|platformer theme': 'Open-water surf',
+  'Open-water surf|platformer theme': '먼바다 서핑',
   'Forest ice track|road scenery': '숲속 빙상 트랙',
   'Alpine ice track|road scenery': '고산 빙상 트랙',
   'Floodlit ice track|road scenery': '조명을 밝힌 빙상 트랙',
@@ -3333,8 +3333,8 @@ export default {
   'Swimming pool|layer preset': '실내 수영장',
   'Gymnasium|layer preset': '체육관',
   'Beach|layer preset': '해변',
-  'Open-water surf|layer preset': 'Open-water surf',
-  'Lunar surface|layer preset': 'Lunar surface',
+  'Open-water surf|layer preset': '먼바다 서핑',
+  'Lunar surface|layer preset': '달 표면',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': '도시',
   'Country or region|globe place type': '국가 또는 지역',

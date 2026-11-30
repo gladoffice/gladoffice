@@ -3131,7 +3131,7 @@ export default {
   'Pictures|look group': 'Изображения',
   'Inspired by|look group': 'Источники вдохновения',
   'Memes & jokes|look group': 'Мемы и шутки',
-  'Zoom reveal|fly-through look': 'Zoom reveal',
+  'Zoom reveal|fly-through look': 'Появление при приближении',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'Статья',
@@ -3352,7 +3352,7 @@ export default {
   'Swimming pool|platformer theme': 'Крытый бассейн',
   'Gymnasium|platformer theme': 'Спортивный зал',
   'Beach|platformer theme': 'Пляж',
-  'Open-water surf|platformer theme': 'Open-water surf',
+  'Open-water surf|platformer theme': 'Сёрфинг в открытом море',
   'Forest ice track|road scenery': 'Ледовая трасса в лесу',
   'Alpine ice track|road scenery': 'Ледовая трасса в горах',
   'Floodlit ice track|road scenery': 'Освещённая ледовая трасса',
@@ -3364,8 +3364,8 @@ export default {
   'Swimming pool|layer preset': 'Крытый бассейн',
   'Gymnasium|layer preset': 'Спортивный зал',
   'Beach|layer preset': 'Пляж',
-  'Open-water surf|layer preset': 'Open-water surf',
-  'Lunar surface|layer preset': 'Lunar surface',
+  'Open-water surf|layer preset': 'Сёрфинг в открытом море',
+  'Lunar surface|layer preset': 'Лунная поверхность',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'Город',
   'Country or region|globe place type': 'Страна или регион',

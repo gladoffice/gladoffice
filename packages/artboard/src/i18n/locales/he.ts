@@ -3046,7 +3046,7 @@ export default {
   'Pictures|look group': 'תמונות',
   'Inspired by|look group': 'השראה',
   'Memes & jokes|look group': 'ממים ובדיחות',
-  'Zoom reveal|fly-through look': 'Zoom reveal',
+  'Zoom reveal|fly-through look': 'הצגה בהתקרבות',
 
   // ── website standard pages: sample texts (docs/spec/editors/website-app.md, Standard pages)
   Article: 'מאמר',
@@ -3264,7 +3264,7 @@ export default {
   'Swimming pool|platformer theme': 'בריכת שחייה מקורה',
   'Gymnasium|platformer theme': 'אולם ספורט',
   'Beach|platformer theme': 'חוף ים',
-  'Open-water surf|platformer theme': 'Open-water surf',
+  'Open-water surf|platformer theme': 'גלישה בים הפתוח',
   'Forest ice track|road scenery': 'מסלול קרח ביער',
   'Alpine ice track|road scenery': 'מסלול קרח אלפיני',
   'Floodlit ice track|road scenery': 'מסלול קרח מואר',
@@ -3276,8 +3276,8 @@ export default {
   'Swimming pool|layer preset': 'בריכת שחייה מקורה',
   'Gymnasium|layer preset': 'אולם ספורט',
   'Beach|layer preset': 'חוף ים',
-  'Open-water surf|layer preset': 'Open-water surf',
-  'Lunar surface|layer preset': 'Lunar surface',
+  'Open-water surf|layer preset': 'גלישה בים הפתוח',
+  'Lunar surface|layer preset': 'פני הירח',
   // ── 3D space: globe place types (docs/spec/fly-through.md, Places on the globe)
   'City|globe place type': 'עיר',
   'Country or region|globe place type': 'מדינה או אזור',
