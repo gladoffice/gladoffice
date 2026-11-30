@@ -157,6 +157,59 @@
       "pattern": "model\\.(?!subscribe\\b)(\\w+)\\(",
       "prefix": "agent-panel.",
       "min": 20
+    },
+    {
+      "id": "version-history",
+      "files": [
+        "apps/web/src/components/VersionHistoryDialog.svelte"
+      ],
+      "pattern": "data-command=\"dialog\\.version-history\\.([\\w-]+)\"",
+      "prefix": "version-history.",
+      "min": 3
+    },
+    {
+      "id": "hidden-data",
+      "files": [
+        "apps/web/src/components/HiddenDataDialog.svelte"
+      ],
+      "pattern": "data-command=\"dialog\\.hidden-data\\.(?!cancel\"|close\")([\\w-]+)\"",
+      "prefix": "hidden-data.",
+      "min": 2
+    },
+    {
+      "id": "skip-link",
+      "files": [
+        "apps/web/src/App.svelte"
+      ],
+      "pattern": "<a\\s+class=\"(skip-link)\"",
+      "prefix": "shell."
+    },
+    {
+      "id": "copy-prompt",
+      "files": [
+        "packages/ai-web/src/CopyPromptDialog.svelte"
+      ],
+      "pattern": "class=\"copy-prompt-(copy)\"",
+      "prefix": "copy-prompt."
+    },
+    {
+      "id": "font-embed",
+      "files": [
+        "packages/fonts/src/FontEmbedList.svelte",
+        "packages/fonts/src/FontScopeChoice.svelte"
+      ],
+      "pattern": "class=\"font-(embed-switch|embed-row|embed-access|scope-option)\"",
+      "prefix": "fonts.",
+      "min": 4
+    },
+    {
+      "id": "font-picker-filters",
+      "files": [
+        "packages/fonts/src/FontPicker.svelte"
+      ],
+      "pattern": "(?:<div class=\"|aria-label=\\{t\\(')(chips|Filter by script)\\b",
+      "prefix": "fonts.picker-filter.",
+      "min": 2
     }
   ],
   "commands": [
@@ -3011,6 +3064,172 @@
       ],
       "status": "covered",
       "manual": true
+    },
+    {
+      "id": "version-history.preview",
+      "label": "Preview",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/VersionHistoryDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/version-history-dialog.test.ts › Compare shows only for a format the editor compares and hands it the version",
+        "apps/web/tests/workspace-versions.test.ts › Preview opens the version in a new tab beside, unsaved and with no file behind it",
+        "e2e/web/version-history.spec.ts › two saves list two versions; Restore brings back the first, unsaved; Preview opens a copy"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "version-history.compare",
+      "label": "Compare",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/VersionHistoryDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/version-history-dialog.test.ts › Compare shows only for a format the editor compares and hands it the version",
+        "apps/web/tests/workspace-versions.test.ts › an editor's compare formats reach the tab once mounted, and compare hands it the version",
+        "e2e/web/version-history.spec.ts › Docs compares a version with the current document"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "version-history.restore",
+      "label": "Restore",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/VersionHistoryDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/version-history-dialog.test.ts › Restore is disabled for a version in another format",
+        "apps/web/tests/workspace-versions.test.ts › Restore reopens the tab on the version, unsaved, in its place",
+        "e2e/web/version-history.spec.ts › two saves list two versions; Restore brings back the first, unsaved; Preview opens a copy"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "hidden-data.remove",
+      "label": "Remove",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/HiddenDataDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/hidden-data-dialog.test.ts › Remove takes the chosen categories out of a fresh capture and reopens the tab unsaved",
+        "packages/ooxml-repair/tests/hidden-data.test.ts",
+        "e2e/web/office-hidden-data.spec.ts › Docs inspects and removes hidden data"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "hidden-data.edit-properties",
+      "label": "Edit…",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/HiddenDataDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/hidden-data-dialog.test.ts › Edit… opens Document properties in the tab"
+      ],
+      "status": "covered",
+      "note": "The button sends document-properties to the tab; the editors' Document properties dialog has its own entries."
+    },
+    {
+      "id": "shell.skip-link",
+      "label": "Skip to main content",
+      "surface": "shell",
+      "defined": "apps/web/src/App.svelte",
+      "tests": [
+        "apps/web/tests/skip-link.test.ts › focuses the File button of an editor mounted in the page",
+        "apps/web/tests/skip-link.test.ts › on Home focuses Home's content"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "install.not-now",
+      "label": "Not now",
+      "surface": "settings",
+      "defined": "apps/web/src/components/InstallDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/offline-not-now.test.ts › Not now keeps full chosen, stops asking and downloads nothing"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "copy-prompt.copy",
+      "label": "Copy again",
+      "surface": "dialog",
+      "defined": "packages/ai-web/src/CopyPromptDialog.svelte",
+      "tests": [
+        "packages/ai-web/tests/copy-prompt-dialog.test.ts › copy again copies the edited prompt"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "notice.copy-error",
+      "label": "Copy error details (toast)",
+      "surface": "notice",
+      "defined": "packages/ui/src/svelte/ToastHost.svelte",
+      "tests": [
+        "packages/ui/tests/toast-host.test.ts › an editor error toast offers Report on GitHub",
+        "apps/web/tests/components/error-report-ui.test.ts"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "fonts.embed-switch",
+      "label": "Embed fonts",
+      "surface": "dialog",
+      "defined": "packages/fonts/src/FontEmbedList.svelte",
+      "tests": [
+        "packages/fonts/tests/embed-list.test.ts › the font list draws statuses, the star footnote and the scope choice",
+        "e2e/web/docs-font-embed.spec.ts › a docx saved with embedded fonts reopens and draws with them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fonts.embed-row",
+      "label": "Embed this font (per-font checkbox)",
+      "surface": "dialog",
+      "defined": "packages/fonts/src/FontEmbedList.svelte",
+      "tests": [
+        "packages/fonts/tests/embed-list.test.ts › the font list draws statuses, the star footnote and the scope choice"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fonts.embed-access",
+      "label": "Allow access to this device's fonts",
+      "surface": "dialog",
+      "defined": "packages/fonts/src/FontEmbedList.svelte",
+      "tests": [
+        "packages/fonts/tests/embed-list.test.ts › the font list draws statuses, the star footnote and the scope choice"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fonts.scope-option",
+      "label": "How much of each font",
+      "surface": "dialog",
+      "defined": "packages/fonts/src/FontScopeChoice.svelte",
+      "tests": [
+        "packages/fonts/tests/embed-list.test.ts › the scope choice offers Whole font, Used slices and Used characters",
+        "e2e/web/docs-font-embed.spec.ts › a docx saves with each font scope"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fonts.picker-filter.chips",
+      "label": "Font category / CJK style chips",
+      "surface": "picker",
+      "defined": "packages/fonts/src/FontPicker.svelte",
+      "tests": [
+        "packages/fonts/tests/picker-filters.test.ts › a category chip lists only that category",
+        "packages/fonts/tests/picker-filters.test.ts › a CJK script offers the CJK styles"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "fonts.picker-filter.Filter by script",
+      "label": "Filter by script",
+      "surface": "picker",
+      "defined": "packages/fonts/src/FontPicker.svelte",
+      "tests": [
+        "packages/fonts/tests/picker-filters.test.ts › the script select keeps the fonts with that script"
+      ],
+      "status": "covered"
     }
   ]
 }

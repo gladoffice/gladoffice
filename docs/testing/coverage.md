@@ -33,6 +33,10 @@ its guard; the map itself is `docs/testing/coverage/<area>.json`.
 One JSON file per area: a kind (`docs`, `sheets`, `pdf`, …), a shared editor (`artboard` for
 Design, Slides, Website & App and Video), or a shared surface (`shell`).
 
+The style site and the Knowledge site (`apps/styles-site`) are not in the map (owner decision,
+2026-11-30): they are static content sites, not the app, and their own tests
+(`apps/styles-site/tests`: build, links, SEO, i18n and the Knowledge content) cover them.
+
 ```json
 {
   "area": "docs",
@@ -100,7 +104,7 @@ The guard runs in the push tier's checks.
 
 | Area      | Commands |  Covered | Partial | Missing |  Exempt |
 | --------- | -------: | -------: | ------: | ------: | ------: |
-| ai-design |      168 |      168 |       0 |       0 |       0 |
+| ai-design |      169 |      169 |       0 |       0 |       0 |
 | artboard  |      650 |      602 |       0 |       0 |      48 |
 | audio     |      119 |      119 |       0 |       0 |       0 |
 | cli       |      175 |      163 |       0 |       0 |      12 |
@@ -111,11 +115,11 @@ The guard runs in the push tier's checks.
 | pdf       |      408 |      359 |       0 |       0 |      49 |
 | scene3d   |      264 |      259 |       0 |       0 |       5 |
 | sheets    |      472 |      452 |       0 |       0 |      20 |
-| shell     |      256 |      253 |       0 |       0 |       3 |
+| shell     |      271 |      268 |       0 |       0 |       3 |
 | slides    |      482 |      482 |       0 |       0 |       0 |
 | svg       |      271 |      271 |       0 |       0 |       0 |
 | video     |      149 |      149 |       0 |       0 |       0 |
 | viewers   |      168 |      166 |       0 |       0 |       2 |
-| **All**   | **4832** | **4665** |   **0** |   **0** | **167** |
+| **All**   | **4848** | **4681** |   **0** |   **0** | **167** |
 
 <!-- coverage-counts:end -->
