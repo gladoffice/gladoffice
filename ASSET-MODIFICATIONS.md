@@ -389,6 +389,29 @@ The seven came back redrawn in Dot's package TR18 (part PX4-FIX, 2026-11-24; sam
 `pack: PX4`, local pack `img-20261124px4fix-01.tar`), each checked against the delivery's
 SHA-256 list and looked at full size, so all 249 PX4 pictures are in the library.
 
+The 526 typical pictures of Dot's package PX5 (2026-11-29, imported the same day on picture
+site 2) were made and are recorded the same way (`pack: PX5`), from the 14 PX5 batch zips,
+each checked against Dot's report and the SHA-256 list inside it. Of the 547 delivered, 21 were
+left out after the visual review (vans, cars, a water bottle and a headset that copy known
+products, pasted flat planes and an outpaint seam, a missing arm, a mirror that shows the backs
+of the people facing it, an impossible flight deck and road, a mandolin held back to front,
+brand-like marks on shoes, a drum head and a life vest, a number plate, a busy text side).
+
+The 1,313 typical pictures of Dot's package PX6 (2026-11-29, imported the same day on picture
+site 2) were made and are recorded the same way (`pack: PX6`), from the 33 PX6 batch zips,
+each checked against Dot's report and the SHA-256 list inside it. Of the 1,339 delivered, 26
+were left out after the visual review (cars, a jeep, a coach and laptops that copy known
+products or are not the subject, a swoosh-like shoe mark, malformed bodies and animal limbs,
+a chessboard, Go board, crab, erhu, dishwasher, water wheel and welding mask that could not
+exist, a pasted panel, artificial-looking bacteria, an eclipse that reads as a day moon, a
+massage that does not read as one).
+
+The 47 PX5 and PX6 pictures left out came back redrawn in Dot's package PXR1 (2026-11-29; same
+ids, `pack: PXR1`, local pack `img-20261129pxr1-01.tar`), checked against the delivery's SHA-256
+list and looked at full size against each original reason: 43 are in the library; 4 were left
+out again (a dishwasher and an erhu that still could not work, an SUV that copies a known front,
+a busy text side).
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,

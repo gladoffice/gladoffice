@@ -298,7 +298,16 @@ and city details, secular seasons); the fourth, PX4 (2026-11-23), has 242 more f
 subjects the library still lacked (festivals and celebrations in a secular reading, people
 and jobs, events and occasions, animals, places, buildings, transport and weather, health,
 money, technology, food and school; the 7 of the 249 left out at first came back redrawn
-in Dot's package TR18 on 2026-11-24); each was reviewed by eye before the import.
+in Dot's package TR18 on 2026-11-24); the fifth, PX5 (2026-11-29), has 526 more: three
+new pictures for each of 17 subjects the audit still reported, and 125 everyday subjects
+raised to six typical pictures each (festivities, people at work, moments, animals, places,
+health, money and technology, food and drink, hobbies and sport, everyday objects; 21 of the
+547 left out for Dot's rework); the sixth, PX6 (2026-11-29), has 1,313 more for 498 subjects
+of the broad gap list (activities, concepts, viewpoints, observances in a secular reading,
+weather and climate, foods and dishes, buildings and vehicles, landscapes, animals, plants,
+everyday articles; 26 of the 1,339 left out for Dot's rework); 43 of the 47 PX5 and PX6
+pictures left out came back redrawn in Dot's package PXR1 the same day (same ids, `pack:
+PXR1`); each was reviewed by eye before the import.
 
 - **Files**: `assets/img/img2-typical-<id>.webp` on picture site 2, the open site (`<id>` is
   the package's item id, `people-work-001`; a picture imported before 2026-11-19 keeps its
@@ -327,7 +336,10 @@ in Dot's package TR18 on 2026-11-24); each was reviewed by eye before the import
   lexicon has terms for it in every language: `scripts/lexicon-concepts.mjs` then makes it a
   concept (the import lists the tags still without terms for the lexicon's next translation
   job, TODO.md). The PX1 tags became concepts on 2026-11-22 (Dot TR4 and TR6), the PX2, PX3
-  and R5 tags on 2026-11-23 (Dot TR15), the other 541 PX4 tags on 2026-11-24 (Dot TR18).
+  and R5 tags on 2026-11-23 (Dot TR15), the other 541 PX4 tags on 2026-11-24 (Dot TR18); of PX5's 1,615 tags, the 933 with terms
+  already were concepts, the other 682 got terms in the lexicon job TR29 (Dot, 2026-11-30); of PX6's 3,590 tags, 1,268 were
+  concepts and the 2,322 others got terms in TR29 too (2,912 distinct tags of PX5 and PX6 in all, now 14,312
+  lexicon concepts). The 54 tags that only the PXR1 redraws carry wait for the next lexicon job (TODO.md).
 - **Import**, idempotent, after the visual review:
 
   ```bash
