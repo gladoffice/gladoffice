@@ -30,11 +30,10 @@ export const SAVE_THROUGH_WORKSPACE =
 
 /** A failure the editor explains; its message reaches the model. Other throws do not. */
 export class AgentSurfaceError extends Error {
-  constructor(
-    readonly code: AgentErrorCode,
-    message: string,
-  ) {
+  readonly code: AgentErrorCode
+  constructor(code: AgentErrorCode, message: string) {
     super(message)
+    this.code = code
   }
 }
 

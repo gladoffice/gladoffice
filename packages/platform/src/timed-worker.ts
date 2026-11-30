@@ -32,9 +32,13 @@ export interface WorkerScope {
 
 /** A call refused because it ran past its time limit. */
 export class WorkerTimeoutError extends Error {
-  constructor(readonly ms: number) {
+  readonly ms: number
+  // a plain field, no parameter property: Node's type stripping loads this file in the tools
+  // (tools/verify-mp4.mjs) and refuses them (tsconfig.json, erasableSyntaxOnly)
+  constructor(ms: number) {
     super(`The worker did not finish within ${ms} ms and was stopped.`)
     this.name = 'WorkerTimeoutError'
+    this.ms = ms
   }
 }
 

@@ -58,10 +58,8 @@ export interface PlatformOptions {
 
 /** The external write completed, but local recovery/recents could not be committed. */
 export class SavePersistenceError extends PlatformError {
-  constructor(
-    readonly result: SaveResult,
-    cause: unknown,
-  ) {
+  readonly result: SaveResult
+  constructor(result: SaveResult, cause: unknown) {
     const error = platformError(cause, 'Save browser copy')
     const outcome =
       result.method === 'file-system' ? 'The file was saved to disk' : 'The download was started'
@@ -72,6 +70,7 @@ export class SavePersistenceError extends PlatformError {
       { cause, params: error.params },
     )
     this.name = 'SavePersistenceError'
+    this.result = result
   }
 }
 

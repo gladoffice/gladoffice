@@ -22,14 +22,14 @@ export type ExpressionErrorCode =
 
 export class ExpressionError extends Error {
   override name = 'ExpressionError'
-  constructor(
-    message: string,
-    /** the kind of problem; 'syntax' when not given */
-    readonly code: ExpressionErrorCode = 'syntax',
-    /** the 1-based character a syntax error is at, or the name or function in question */
-    readonly detail?: number | string,
-  ) {
+  /** the kind of problem; 'syntax' when not given */
+  readonly code: ExpressionErrorCode
+  /** the 1-based character a syntax error is at, or the name or function in question */
+  readonly detail: number | string | undefined
+  constructor(message: string, code: ExpressionErrorCode = 'syntax', detail?: number | string) {
     super(message)
+    this.code = code
+    this.detail = detail
   }
 }
 

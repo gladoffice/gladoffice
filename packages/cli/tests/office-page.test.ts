@@ -86,6 +86,11 @@ describe('office page modules', () => {
     expect(sources.some((p) => /sheets[\\/]src[\\/]web[\\/]sha256\.ts$/.test(p))).toBe(true)
   })
 
+  it('office pages leave out the Docs .docx save worker', () => {
+    // the page never saves a .docx; a build asked for runs on the page (office-page.mjs)
+    expect([...files.keys()].filter((name) => /docx-build\.worker/.test(name))).toEqual([])
+  })
+
   it('office pages ship each metric-compatible face once, as WOFF2', () => {
     const names = [...files.keys()]
     expect(names.filter((name) => name.endsWith('.ttf'))).toEqual([])
