@@ -18,6 +18,7 @@
   import { PreviewPlayer, type PreviewControl } from './preview.svelte'
   import { sortPieces, type LibrarySort } from './sort'
   import { buildSearchIndex, searchPieces } from './search'
+  import { watchQueryPositions, type QueryPositions } from '@gladoffice/platform/search-lexicon'
   import { TAGS, isGameTag } from './tags'
   import {
     DEFAULT_VIEW,
@@ -228,11 +229,15 @@
         })
       : null,
   )
+  // a word of any language, through the lexicon (docs/spec/libraries.md, 9)
+  let expanded = $state.raw<{ query: string; positions: QueryPositions } | null>(null)
+  $effect(() => watchQueryPositions(query, lang, (found) => (expanded = found)))
+  const positions = $derived(expanded?.query === query ? expanded.positions : undefined)
   const searched = $derived.by(() => {
     if (!catalog) return []
     if (!index) return catalog.pieces
     const byId = new Map(catalog.pieces.map((piece) => [piece.id, piece]))
-    return searchPieces(index, query).map((id) => byId.get(id)!)
+    return searchPieces(index, query, positions).map((id) => byId.get(id)!)
   })
   /** the left column's choice when it is a collection served in a shard (Video scores) */
   const shardScope = $derived(scope && scope in SHARDS ? scope : null)

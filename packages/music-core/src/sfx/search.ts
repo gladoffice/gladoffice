@@ -52,14 +52,32 @@ const NO_SPACES =
 /** a field's weight: name, category, tags */
 const WEIGHTS = [4, 2, 1] as const
 
+/** a field's weight for `term`, or -1 when no field has it */
+function weightOf(fields: readonly string[], term: string): number {
+  const anywhere = NO_SPACES.test(term)
+  const field = fields.findIndex((text) =>
+    anywhere ? text.includes(term) : ` ${text}`.includes(` ${term}`),
+  )
+  return field < 0 ? -1 : WEIGHTS[field as 0 | 1 | 2]
+}
+
 /**
  * The sounds every word of `query` matches, best first; every sound, in the browse order
- * (`sfxBrowseOrder`), for an empty query.
+ * (`sfxBrowseOrder`), for an empty query. Then the sounds that every one of the query's
+ * lexicon `positions` matches through one of its words or English concepts
+ * (docs/spec/libraries.md, 9, Search in any language), ranked the same way.
  */
-export function searchSfx(query: string, names: SfxNames, lang: string): SfxId[] {
+export function searchSfx(
+  query: string,
+  names: SfxNames,
+  lang: string,
+  positions: readonly (readonly string[])[] = [],
+): SfxId[] {
   const terms = [...new Set(normalize(query).split(' ').filter(Boolean))]
   if (!terms.length) return sfxBrowseOrder()
-  const scored: { id: SfxId; name: string; score: number }[] = []
+  const alternatives = positions.map((alts) => alts.map(normalize).filter(Boolean))
+  const own: { id: SfxId; name: string; score: number }[] = []
+  const more: typeof own = []
   for (const sound of SFX) {
     const name = names.sounds[sound.id]
     const fields = [
@@ -67,22 +85,26 @@ export function searchSfx(query: string, names: SfxNames, lang: string): SfxId[]
       normalize(`${names.categories[sound.category]} ${sound.category}`),
       normalize(sound.tags.join(' ')),
     ]
-    let score = 0
-    for (const term of terms) {
-      const anywhere = NO_SPACES.test(term)
-      const field = fields.findIndex((text) =>
-        anywhere ? text.includes(term) : ` ${text}`.includes(` ${term}`),
-      )
-      if (field < 0) {
-        score = -1
-        break
+    const score = (choices: readonly (readonly string[])[]) => {
+      let sum = 0
+      for (const alts of choices) {
+        const best = Math.max(-1, ...alts.map((alt) => weightOf(fields, alt)))
+        if (best < 0) return -1
+        sum += best
       }
-      score += WEIGHTS[field as 0 | 1 | 2]
+      return sum
     }
-    if (score >= 0) scored.push({ id: sound.id, name, score })
+    const plain = score(terms.map((term) => [term]))
+    if (plain >= 0) own.push({ id: sound.id, name, score: plain })
+    else if (alternatives.length) {
+      const extra = score(alternatives)
+      if (extra >= 0) more.push({ id: sound.id, name, score: extra })
+    }
   }
   const collator = new Intl.Collator(lang)
-  return scored
-    .sort((a, b) => b.score - a.score || collator.compare(a.name, b.name))
-    .map((entry) => entry.id)
+  const ranked = (list: typeof own) =>
+    list
+      .sort((a, b) => b.score - a.score || collator.compare(a.name, b.name))
+      .map((entry) => entry.id)
+  return [...ranked(own), ...ranked(more)]
 }

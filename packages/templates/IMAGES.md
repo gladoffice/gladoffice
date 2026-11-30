@@ -568,7 +568,9 @@ matched; a picture that needed a style ranks just below the same score without o
 name alone matches it first. The browser keeps the pictures every position matches; a
 `picture_search` keeps those any position matches, more positions first. The lexicon comes
 with the same languages as the template search (docs/spec/editors/design.md, Templates:
-`lexiconExpander` of `@gladoffice/artboard/search/expand`): the interface language's, English's
+`expandQuery` of `src/lexicon.ts`, the `lexiconExpander` of `@gladoffice/artboard/search/expand`
+over the template files' shards, which the other libraries share: docs/spec/libraries.md, 9):
+the interface language's, English's
 for a query with a Latin letter, every language of the query's writing systems, and every
 Latin-script language once a Latin word is no term of those; so a word of any language is
 found whatever the interface language. Only the subject and style names shown stay in the

@@ -15,7 +15,7 @@ are `@gladoffice/artboard`; the visual-style catalogue is `@gladoffice/stylepick
   (`src/importance.ts`; template-semantics.md, Importance and the library's order);
   `TEMPLATE_INDEX` keeps the catalogue order. The site supplies the prebuilt index; a checkout searches its text.
 - `./search-index`: the Node builder `buildSearchIndexFiles(srcDir, { categories })` produces gzipped category indexes for the template site.
-- `./pictures`: file URLs (`pictureUrl`, `motionPreview`); `./picture-library`: the image library (on use); `./detect-lang`.
+- `./pictures`: file URLs (`pictureUrl`, `motionPreview`); `./picture-library`: the image library (on use); `./lexicon`: `expandQuery`, the one query expander over the search lexicon's shards (on first search; docs/spec/libraries.md, 9); `./detect-lang`.
 - `./shards`: the one resolver of a template's file on the template site, `templateShardFile(id)`
   (`template/<xxx>.json`, one of a fixed 4,096; architecture.md, Templates, Template shards).
 

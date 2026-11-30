@@ -7,6 +7,7 @@
   import { untrack } from 'svelte'
   import { ListboxGrid } from '@gladoffice/ui/svelte/listbox-grid'
   import { format, type Lang, type Params } from '@gladoffice/i18n'
+  import { watchQueryPositions, type QueryPositions } from '@gladoffice/platform/search-lexicon'
   import {
     MODEL_CATEGORIES,
     MODEL_SOURCES,
@@ -101,9 +102,18 @@
     else dialog?.focus()
   })
 
+  // a word of any language, through the lexicon (docs/spec/libraries.md, 9)
+  let expanded = $state.raw<{ query: string; positions: QueryPositions } | null>(null)
+  $effect(() => watchQueryPositions(query, lang, (found) => (expanded = found)))
+  const positions = $derived(expanded?.query === query ? expanded.positions : undefined)
   const results = $derived(
     catalogue
-      ? search(catalogue, { query, category: category || null, source: source || null })
+      ? search(catalogue, {
+          query,
+          category: category || null,
+          source: source || null,
+          positions,
+        })
       : [],
   )
   const visible = $derived(results.slice(0, shown))
@@ -115,12 +125,12 @@
   }
   const byCategory = $derived(
     catalogue
-      ? counts(search(catalogue, { query, source: source || null }), (e) => e.category)
+      ? counts(search(catalogue, { query, source: source || null, positions }), (e) => e.category)
       : new Map(),
   )
   const bySource = $derived(
     catalogue
-      ? counts(search(catalogue, { query, category: category || null }), (e) => e.source)
+      ? counts(search(catalogue, { query, category: category || null, positions }), (e) => e.source)
       : new Map(),
   )
   const categories = $derived(MODEL_CATEGORIES.filter((c) => catalogue?.categories.includes(c)))

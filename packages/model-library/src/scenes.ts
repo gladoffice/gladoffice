@@ -4,6 +4,7 @@
  * with its names and tags in a language, on the model library's machinery (its files'
  * folder, its translations). No DOM.
  */
+import { normalize, rankEntries, type QueryPositions } from './search'
 import { loadTranslations, localiseScenes } from './translations'
 
 /** Categories in display order. */
@@ -67,4 +68,22 @@ export function loadScenes(lang = 'en'): Promise<SceneList> {
   english.catch(() => (english = null))
   if (lang === 'en') return english
   return Promise.all([english, loadTranslations(lang)]).then(([list, t]) => localiseScenes(list, t))
+}
+
+/**
+ * The scenes whose names and tags (a localised entry's English ones too) have every word of
+ * `query` at the start of a word (a script without spaces: anywhere), in the list's order;
+ * then those the query's lexicon `positions` find (docs/spec/libraries.md, 9).
+ */
+export function searchScenes(
+  scenes: readonly SceneEntry[],
+  query: string,
+  positions?: QueryPositions,
+): SceneEntry[] {
+  const fieldsOf = (entry: SceneEntry) => [
+    normalize(
+      [entry.name, ...entry.tags, entry.en?.name ?? '', ...(entry.en?.tags ?? [])].join(' '),
+    ),
+  ]
+  return rankEntries(scenes, query, fieldsOf, positions)
 }

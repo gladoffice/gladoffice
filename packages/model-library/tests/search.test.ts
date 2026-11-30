@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
+import { provideSearchLexicon, queryPositions } from '@gladoffice/platform/search-lexicon'
 import {
   search,
   searchCatalogueForAgent,
@@ -8,6 +9,13 @@ import {
   type ModelEntry,
 } from '../src/index'
 
+// the template lexicon's concepts for these words, as `@gladoffice/templates/lexicon` gives them
+// (its own test, src/lexicon.test.ts); this package does not reach templates
+const LEXICON: Record<string, string[]> = { 椅子: ['chair', 'chairs'] }
+const lexicon = async () => ({
+  expandQuery: async (query: string) =>
+    query.split(/\s+/).map((word) => ({ concepts: [word, ...(LEXICON[word] ?? [])] })),
+})
 function model(id: string, fields: Partial<ModelEntry>): ModelEntry {
   return {
     id,
@@ -118,6 +126,39 @@ describe('search', () => {
     ])
     // an empty query lists everything in catalogue order
     expect(ids(search(catalogue, { query: '  ' }))).toEqual(ids(catalogue.models))
+  })
+})
+
+describe('search in any language', () => {
+  it('with a French interface the model library finds models for a Chinese word', async () => {
+    provideSearchLexicon(lexicon)
+    // a French catalogue keeps its English names and tags for matching
+    const french: ModelCatalogue = {
+      ...catalogue,
+      models: catalogue.models.map((entry) => ({
+        ...entry,
+        name: `fr ${entry.id}`,
+        tags: [],
+        en: { name: entry.name, tags: entry.tags },
+      })),
+    }
+    expect(search(french, { query: '椅子' })).toEqual([])
+    const positions = await queryPositions('椅子', 'fr')
+    expect(ids(search(french, { query: '椅子', positions }))).toEqual(
+      ids(search(catalogue, { query: 'chair' })),
+    )
+  })
+
+  it("a cross-language hit comes after the hits of the query's own words", () => {
+    expect(ids(search(catalogue, { query: 'apple', positions: [['apple', 'seat']] }))).toEqual([
+      'kenney-food-apple',
+      'kenney-furniture-armchair',
+      'kenney-furniture-desk-chair',
+    ])
+    // the filters still apply
+    expect(
+      ids(search(catalogue, { query: 'apple', category: 'food', positions: [['apple', 'seat']] })),
+    ).toEqual(['kenney-food-apple'])
   })
 })
 

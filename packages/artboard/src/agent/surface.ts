@@ -51,6 +51,7 @@ import {
   type WriteResult,
 } from './content'
 import { readGuide } from '@gladoffice/platform/op-catalog'
+import { queryPositions } from '@gladoffice/platform/search-lexicon'
 import { applyDesignOpsInPlace, describeDesign, loadedGroups, newErrors } from './design-ops'
 import { ui, type ExportPreset } from '../components/uiState.svelte'
 import { DESIGN_GUIDE } from './design-guide'
@@ -820,7 +821,12 @@ export function createArtboardAgentSurface(
             ? Math.min(20, Math.max(1, input.limit as number))
             : 8
           const { loadSvgAssets, searchSvgAssets } = await svgSamples()
-          const hits = searchSvgAssets(await loadSvgAssets(locale.current), query)
+          // a word of any language, through the lexicon (docs/spec/libraries.md, 9)
+          const [assets, positions] = await Promise.all([
+            loadSvgAssets(locale.current),
+            queryPositions(query, locale.current),
+          ])
+          const hits = searchSvgAssets(assets, query, positions)
             .slice(0, n)
             .map(({ id, name, tags, style, animated, width, height }) => ({
               id,

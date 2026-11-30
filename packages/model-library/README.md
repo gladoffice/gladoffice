@@ -12,7 +12,11 @@ not read or render models: that is `@gladoffice/scene3d-core`.
 - `.`: `loadCatalogue(lang?)` (lazy, its own chunk), `search`, `normalize`, `localise`,
   `loadTranslations`, `modelUrl`, `thumbUrl`, `modelFilesBase`, `searchForAgent`,
   `searchCatalogueForAgent`, `MODEL_CATEGORIES` and the catalogue types.
-- `./scenes`: `loadScenes(lang?)`, `SCENE_CATEGORIES` (the sample scenes of New from template).
+- `./scenes`: `loadScenes(lang?)`, `searchScenes(scenes, query, positions?)`,
+  `SCENE_CATEGORIES` (the sample scenes of New from template).
+- `search` and `searchScenes` take a query's lexicon `positions` (from
+  `@gladoffice/platform/search-lexicon`), whose hits follow the words' own
+  (docs/spec/libraries.md, 9); `rankEntries` is the ranking both use.
 
 ## Layout
 

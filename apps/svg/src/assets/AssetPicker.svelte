@@ -11,6 +11,7 @@
   import GalleryFilterToggle from '@gladoffice/ui/svelte/GalleryFilterToggle.svelte'
   import GalleryFrame from '@gladoffice/ui/svelte/GalleryFrame.svelte'
   import GalleryGrid from '@gladoffice/ui/svelte/GalleryGrid.svelte'
+  import { watchQueryPositions, type QueryPositions } from '@gladoffice/platform/search-lexicon'
   import { untrack } from 'svelte'
   import {
     SVG_ASSET_CATEGORIES,
@@ -120,9 +121,14 @@
     }
   })
 
+  // a word of any language, through the lexicon (docs/spec/libraries.md, 9)
+  let expanded = $state.raw<{ query: string; positions: QueryPositions } | null>(null)
+  $effect(() => watchQueryPositions(query, lang, (found) => (expanded = found)))
+  const positions = $derived(expanded?.query === query ? expanded.positions : undefined)
+
   const hasStyles = $derived(!!assets?.some((asset) => asset.style))
   const result = $derived(
-    assets ? filterSvgAssets(assets, { query, category, style, moving }) : null,
+    assets ? filterSvgAssets(assets, { query, category, style, moving, positions }) : null,
   )
   // a new result list starts again with its first page
   let shown = $derived.by(() => {

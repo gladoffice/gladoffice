@@ -1558,7 +1558,19 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   and any id or tag the file lacks). `searchSvgAssets` finds every query word in the names
   or tags (the reader's language or English) and, for a query with words, lists the assets
   of the set styles first, each group in its own order (section 4, The AI and the people
-  sets).
+  sets). A word of any lexicon language finds assets too (libraries.md, 9, Search in any
+  language): `searchSvgAssets(assets, query, positions?)` and `filterSvgAssets`'s
+  `positions` take the query's positions, whose words and English concepts must each start a
+  word of the asset's names or tags; those assets come after the ones the query's own words
+  find, with the same set-style rule. The picker asks for the positions on its first search
+  (`watchQueryPositions`), and so do the in-app agent's `svg_asset_search` and the
+  fly-through's layer and strip pickers (`queryPositions`). Covered: the assets' English
+  tags and names that are lexicon concepts (2,680 distinct tags, 52 % of them concepts, 99 %
+  of the assets with one; libraries.md, 9).
+  Acceptance (`apps/svg/src/samples.test.ts`):
+  `with a French interface the SVG library finds assets for a Chinese word`,
+  `a cross-language hit comes after the hits of the query's own words`;
+  (`apps/svg/src/assets/AssetPicker.test.ts`) `the picker finds assets for a word of another language`.
 - **The picker** (`AssetPicker.svelte`, every host): above the grid, two compact selects,
   **Style** (All styles, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game, the four
   set styles Humaaans, Open Peeps, Kenney Toon and Kenney Shape (section 4; their names are

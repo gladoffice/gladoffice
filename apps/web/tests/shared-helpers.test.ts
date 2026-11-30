@@ -87,7 +87,13 @@ describe("the editors' shared helpers", () => {
     // the app's rule for middle, Ctrl and ⌘ clicks: one lazy chunk the shell and every editor
     // frame load after their first paint (docs/spec/shell.md, Links to routes; coordinator,
     // owner-delegated, 2026-11-20); it imports only the platform and its own rule
-    for (const file of ['packages/ui/src/in-app-clicks.ts', 'apps/web/src/middle-click.ts']) {
+    // with the libraries' search lexicon hook and the shell's call that provides it (libraries.md, 9)
+    for (const file of [
+      'packages/ui/src/in-app-clicks.ts',
+      'apps/web/src/middle-click.ts',
+      'packages/platform/src/search-lexicon.ts',
+      'apps/web/src/library-search.ts',
+    ]) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(false)
       expect(sharedLibraryChunk(`/repo/${file}`)).toBe('middle-click')
       const imports = [
@@ -100,7 +106,8 @@ describe("the editors' shared helpers", () => {
           (name) =>
             name === '@gladoffice/platform' ||
             name === '@gladoffice/platform/local-pref' ||
-            name === '@gladoffice/ui/in-app-clicks',
+            name === '@gladoffice/ui/in-app-clicks' ||
+            name === '@gladoffice/platform/search-lexicon',
         ),
       ).toBe(true)
     }

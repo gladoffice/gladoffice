@@ -50,6 +50,7 @@
     "./animated-image": "./src/animated-image.ts",
     "./png": "./src/png.ts",
     "./subtitles": "./src/subtitles.ts",
+    "./search-lexicon": "./src/search-lexicon.ts",
     "./tauri-agent-host": "./src/tauri-agent-host.ts"
   },
   "scripts": {

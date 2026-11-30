@@ -51,10 +51,14 @@ export const editorHelpers =
  * `middle-click`, which the shell and every editor frame load after their first paint, so it is
  * in no first open. An exception to "a new lazy module joins an existing chunk" (AGENTS.md, pitfall 9):
  * middle-click/in-app-clicks: one lazy chunk loaded after first paint by the shell and
- * the editors (coordinator, owner-delegated, 2026-11-20).
+ * the editors (coordinator, owner-delegated, 2026-11-20). The libraries' search lexicon hook
+ * (`@gladoffice/platform/search-lexicon`, about 0.3 KB) and the shell's call that provides
+ * it (`library-search.ts`) ride along: the shell provides the lexicon after its first paint,
+ * so nothing of it is in a first open, and the library views that ask for it load later
+ * (docs/spec/libraries.md, 9).
  */
 export const middleClick =
-  /\/(?:packages\/ui\/src\/in-app-clicks|apps\/web\/src\/middle-click)\.ts$/
+  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/search-lexicon)|apps\/web\/src\/(?:middle-click|library-search))\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard
@@ -220,3 +224,14 @@ export const docsTextParts =
  */
 export const latexParser =
   /\/packages\/math-latex\/src\/(?:parse|latex-parser|ast|errors|omml-to-latex)\.ts$/
+
+/**
+ * The search lexicon's query expander (`@gladoffice/artboard/search/expand`, with the shard
+ * hashing it imports, as before) and the one expander over the template files' shards
+ * (`@gladoffice/templates/lexicon`, about 0.3 KB): one chunk, `expand`, which the template
+ * search, the style picker and the image library load anyway. The lexicon module on its own
+ * was a chunk more in the image library's import list (72 bytes in the image editor's first
+ * open) and a request more on a library's first search (docs/spec/libraries.md, 9).
+ */
+export const lexiconExpand =
+  /\/packages\/(?:artboard\/src\/search\/(?:expand\.ts|lexicon-shards\.mjs)|templates\/src\/lexicon\.ts)$/

@@ -4,13 +4,12 @@
 // IMAGES.md §12, Browser index): the index's head and the shards a style needs, fetched
 // once each beside the template files (dev servers and tests read the package's own), and
 // the ranking over them; for the image editor's library browser every shard, the names
-// of the interface language, the sentence files and the template search lexicon. Loaded on
-// first use, never with the catalogue index.
+// of the interface language, the sentence files and the template search lexicon
+// (./lexicon). Loaded on first use, never with the catalogue index.
 import type { PictureLibrary, PictureOptions, PictureSlot } from '@gladoffice/artboard/model'
 import type { IndexHead, IndexNames, IndexRow } from '../scripts/picture-records.mjs'
 import { orientationOf } from '../scripts/picture-records.mjs'
-import { lexiconExpander, type Lexicon } from '@gladoffice/artboard/search/expand'
-import lexiconShards from './lexicon-shards.json'
+import { expandQuery as expand } from './lexicon'
 import { filesBase, pictureUrl } from './pictures'
 import { choosePictures, rankPictures, type PictureEntry, type RankSlot } from './picture-rank'
 import {
@@ -216,32 +215,6 @@ function namesFile(lang: string): Promise<IndexNames> {
   }
   return load()
 }
-
-// ---- the template search lexicon (search/lexicon.<lang>.<n>.json), shared with the template search ----
-
-const LEXICON_SHARDS: Record<string, number> = lexiconShards
-const lexicons = new Map<string, () => Promise<Lexicon>>()
-
-function lexiconTable(lang: string, n: number): Promise<Lexicon> {
-  const key = `${lang}.${n}`
-  let load = lexicons.get(key)
-  if (!load) {
-    load = once(async () => {
-      if (import.meta.env.GLADOFFICE_TEMPLATES_URL) {
-        const response = await fetch(new URL(`search/lexicon.${key}.json`, filesBase()))
-        if (!response.ok) throw new Error(`search/lexicon.${key}.json: HTTP ${response.status}`)
-        return response.json() as Promise<Lexicon>
-      } else {
-        return (await import('./catalog-bundled')).lexicon(lang, n)
-      }
-    })
-    lexicons.set(key, load)
-  }
-  return load()
-}
-
-/** a query's positions over the lexicon shards it needs (IMAGES.md §12, Searching) */
-const expand = lexiconExpander(LEXICON_SHARDS, lexiconTable)
 
 /** the keywords the index rows name by position (`keywords.json`), read with the first search */
 const keywordList = once(() => readIndexFile<string[]>('keywords.json'))

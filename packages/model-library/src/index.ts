@@ -15,6 +15,7 @@ export { modelFilesBase, modelUrl, thumbUrl } from './files'
 export { normalize, search, type ModelQuery } from './search'
 export {
   loadScenes,
+  searchScenes,
   SCENE_CATEGORIES,
   type SceneCategory,
   type SceneEntry,

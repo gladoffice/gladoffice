@@ -12,6 +12,8 @@ export interface ModelQuery {
   query?: string
   category?: ModelCategory | null
   source?: ModelSource | null
+  /** the query's lexicon positions (`rankEntries`) */
+  positions?: QueryPositions
 }
 
 /** Lower case, Latin accents dropped, anything but letters and digits a single space. */
@@ -40,29 +42,67 @@ function fieldsOf(entry: ModelEntry, packNames: Map<string, string>): string[] {
 const matches = (field: string, term: string) =>
   NO_SPACES.test(term) ? field.includes(term) : ` ${field}`.includes(` ${term}`)
 
+/** a query's lexicon positions: per position its typed words and English concepts */
+export type QueryPositions = readonly (readonly string[])[]
+
+/** the score of `fields` for every choice of words (weights by field), or -1 */
+function scoreOf(fields: readonly string[], choices: readonly (readonly string[])[]): number {
+  let score = 0
+  for (const alts of choices) {
+    let best = 0
+    for (const term of alts) {
+      const at = fields.findIndex((field) => matches(field, term))
+      if (at >= 0) best = Math.max(best, WEIGHTS[at as 0 | 1 | 2] ?? 0)
+    }
+    if (!best) return -1
+    score += best
+  }
+  return score
+}
+
+/**
+ * The `entries` every word of `query` matches in their `fieldsOf` (the first field weighs
+ * most), best first, ties in their order; all of them for an empty query. Then those that
+ * every one of the query's lexicon `positions` matches through one of its words or English
+ * concepts (docs/spec/libraries.md, 9, Search in any language), ranked the same way.
+ */
+export function rankEntries<T>(
+  entries: readonly T[],
+  query: string,
+  fieldsOf: (entry: T) => string[],
+  positions: QueryPositions = [],
+): T[] {
+  const terms = [...new Set(normalize(query).split(' ').filter(Boolean))]
+  if (!terms.length) return [...entries]
+  const words = terms.map((term) => [term])
+  const alternatives = positions.map((alts) => alts.map(normalize).filter(Boolean))
+  const own: { entry: T; score: number; order: number }[] = []
+  const more: typeof own = []
+  entries.forEach((entry, order) => {
+    const fields = fieldsOf(entry)
+    const score = scoreOf(fields, words)
+    if (score >= 0) own.push({ entry, score, order })
+    else if (alternatives.length) {
+      const extra = scoreOf(fields, alternatives)
+      if (extra >= 0) more.push({ entry, score: extra, order })
+    }
+  })
+  const ranked = (list: typeof own) =>
+    list.sort((a, b) => b.score - a.score || a.order - b.order).map((item) => item.entry)
+  return [...ranked(own), ...ranked(more)]
+}
+
 /** The models that match, best first; all of them (filtered) for an empty query. */
 export function search(catalogue: ModelCatalogue, options: ModelQuery = {}): ModelEntry[] {
   const { category = null, source = null } = options
-  const terms = [
-    ...new Set(
-      normalize(options.query ?? '')
-        .split(' ')
-        .filter(Boolean),
-    ),
-  ]
   const packNames = new Map(catalogue.packs.map((pack) => [pack.id, pack.name]))
-  const scored: { entry: ModelEntry; score: number; order: number }[] = []
-  catalogue.models.forEach((entry, order) => {
-    if (category && entry.category !== category) return
-    if (source && entry.source !== source) return
-    const fields = terms.length ? fieldsOf(entry, packNames) : []
-    let score = 0
-    for (const term of terms) {
-      const at = fields.findIndex((field) => matches(field, term))
-      if (at < 0) return
-      score += WEIGHTS[at]!
-    }
-    scored.push({ entry, score, order })
-  })
-  return scored.sort((a, b) => b.score - a.score || a.order - b.order).map((item) => item.entry)
+  const kept = catalogue.models.filter(
+    (entry) => (!category || entry.category === category) && (!source || entry.source === source),
+  )
+  return rankEntries(
+    kept,
+    options.query ?? '',
+    (entry) => fieldsOf(entry, packNames),
+    options.positions,
+  )
 }

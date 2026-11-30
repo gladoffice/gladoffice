@@ -12,6 +12,7 @@ import type { LibraryFiles } from './files'
 import { buildSearchIndex, searchPieces } from './search'
 import { pieceTags } from './tags'
 import { sortPieces, type LibrarySort } from './sort'
+import { queryPositions } from '@gladoffice/platform/search-lexicon'
 import { en, label, loadStrings, styleName, translate, type LibraryKey } from './strings'
 
 export interface LibraryQuery {
@@ -76,6 +77,8 @@ export async function queryLibrary(
     key in en ? [...new Set([en[key as LibraryKey], translate(strings, key as LibraryKey)])] : []
   const byId = new Map(catalog.pieces.map((piece) => [piece.id, piece]))
   const words = request.query?.trim() ?? ''
+  // a word of any language, through the lexicon where the host provides one (libraries.md, 9)
+  const positions = await queryPositions(words, lang)
   const searched: LibraryPiece[] = words
     ? searchPieces(
         buildSearchIndex(catalog, {
@@ -86,6 +89,7 @@ export async function queryLibrary(
           terms,
         }),
         words,
+        positions,
       ).map((id) => byId.get(id)!)
     : catalog.pieces
   // an old mood word names its mood, or its tag (Moods)

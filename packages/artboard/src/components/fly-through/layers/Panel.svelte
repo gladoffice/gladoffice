@@ -3,8 +3,9 @@
   import { X } from 'lucide'
   import { blobToDataUrl } from '@gladoffice/platform/base64'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { queryPositions } from '@gladoffice/platform/search-lexicon'
   import { svgSamples } from '../../../host/capabilities'
-  import { t } from '../../../i18n'
+  import { locale, t } from '../../../i18n'
   import type { MessageKey } from '../../../i18n/en'
   import { flyThroughOf, type FlyThroughTarget } from '../../../fly-through/edit'
   import { layerDepth, MAX_PANEL_DEPTH } from '../../../fly-through/layers/depth'
@@ -91,8 +92,12 @@
     if (!q) return
     let active = true
     void (async () => {
-      const [{ searchSvgAssets }, list] = await Promise.all([svgSamples(), libraryAssets()])
-      const matches = searchSvgAssets(list, q)
+      const [{ searchSvgAssets }, list, positions] = await Promise.all([
+        svgSamples(),
+        libraryAssets(),
+        queryPositions(q, locale.current),
+      ])
+      const matches = searchSvgAssets(list, q, positions)
         .filter(
           (asset) =>
             !asset.id.startsWith('people-') &&
