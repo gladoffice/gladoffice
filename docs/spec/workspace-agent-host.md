@@ -121,11 +121,27 @@ name whose lower-case extension is not in `accept` (at most 16 entries of 1 to 8
 letters or digits) is refused unread. The reply carries `name` and a copied
 `bytes` buffer (up to 64 MiB, within the registry's per-file limits). Sheets
 `merge_attached_workbooks` and the PDF attachment tools (`pdf_pages_insert_file`,
-`pdf_signature_place`, [pdf-agent.md](pdf-agent.md)) use it.
+`pdf_signature_place`, [pdf-agent.md](pdf-agent.md)) use it, and so do the Docs
+picture tools, the Audio agent's `join` and `addTrack`, the design editors'
+`design_apply` ([agent-editors.md](agent-editors.md), The user's files), the Image
+tab's `insertPicture` and the SVG editor's `addImage` (owner-approved 2026-11-30).
+
+The model names a file as `attachment:<index>` (0-based, the attachment list's order)
+or `attachment:<id>`. One helper resolves that reference and reads the file for every
+editor (`@gladoffice/platform/agent-attachment`: `runAttachmentId`,
+`readRunAttachment`); a reference to no file of the run, an unreadable file or a type
+outside the tool's list is an error the model can act on. A picture placed from an
+attachment goes through `attachmentPicture`: its bytes must be a PNG, JPEG or WebP
+picture (by its signature, not its name) that the browser decodes, and the document
+stores those bytes as a data URL. SVG and other markup are never taken from an
+attachment as a picture (architecture.md, Outside content).
 
 Acceptance: `host RPC carries run attachment reads and copies the bytes`; ai-web `a
 run capture hands an executing tool the exact bytes of an accepted attachment
-only`, `the session reads attachment files only for its active run`.
+only`, `the session reads attachment files only for its active run`; platform
+`an attachment reference names a run file by index or id`, `a run attachment is read
+through the host and refused outside the tool's types`, `an attached picture must
+decode as a PNG, JPEG or WebP picture`.
 
 ## Selection release
 

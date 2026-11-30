@@ -3485,7 +3485,9 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/agent.test.ts › a library picture is inserted as a layer by its name"
+        "packages/image-editor/tests/agent.test.ts › a library picture is inserted as a layer by its name",
+        "packages/image-editor/tests/agent-attachments.test.ts › insertPicture adds an attached picture as a layer",
+        "packages/image-editor/tests/agent-attachments.test.ts › insertPicture refuses an attachment that is not a picture"
       ],
       "status": "covered"
     },

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
 import type { AgentSurface } from '@gladoffice/platform'
-import { createAgentAttachmentRegistry } from '../src/agent-attachments'
+import { createAgentAttachmentRegistry, createAttachmentSkill } from '../src/agent-attachments'
 import { createAgentSession, type AgentSession } from '../src/agent-session'
 import { forgetConfiguration, setConfiguration } from '../src/settings'
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
@@ -27,6 +27,42 @@ it('a run capture hands an executing tool the exact bytes of an accepted attachm
   expect(await capture.file('unknown', accept)).toMatchObject({ ok: false, code: 'expired' })
   capture.dispose()
   expect(await capture.file(csv!.id, accept)).toMatchObject({ ok: false })
+})
+
+it('a sound or video file registers and reaches an editor tool as exact bytes', async () => {
+  const registry = createAgentAttachmentRegistry('session')
+  const bytes = Uint8Array.from([0x49, 0x44, 0x33, 4, 0, 0, 0, 0])
+  const [song, clip] = registry.register([
+    new File([bytes], 'Song.MP3', { type: 'audio/mpeg' }),
+    new File([new Uint8Array(16)], 'clip.mp4', { type: 'video/mp4' }),
+  ])
+  expect(song).not.toHaveProperty('picture')
+  const capture = registry.capture('session', [song!.id, clip!.id])
+  expect(await capture.file(song!.id, ['mp3'])).toEqual({ ok: true, name: 'Song.MP3', bytes })
+  expect(await capture.file(clip!.id, ['mp3'])).toMatchObject({ ok: false, code: 'unsupported' })
+  expect(() =>
+    registry.register([new File([new Uint8Array(1)], 'tape.mkv', { type: 'video/x-matroska' })]),
+  ).toThrow('unsupported')
+  capture.dispose()
+})
+
+it('read_attachment says a sound or video file has no text', async () => {
+  const registry = createAgentAttachmentRegistry('session')
+  const references = registry.register([new File([new Uint8Array(8)], 'voice.wav')])
+  const capture = registry.capture('session', [references[0]!.id])
+  const slice = vi.spyOn(File.prototype, 'slice')
+  const skill = createAttachmentSkill(references, capture, () => true)
+  const result = await skill.executeTool!({
+    id: 'r',
+    name: 'read_attachment',
+    input: { index: 0 },
+  })
+  expect(result).toMatchObject({ isError: true })
+  expect(result.output).toContain('sound or video file')
+  expect(result.output).toContain('attachment:<index>')
+  expect(slice).not.toHaveBeenCalled()
+  slice.mockRestore()
+  capture.dispose()
 })
 
 it('the session reads attachment files only for its active run', async () => {

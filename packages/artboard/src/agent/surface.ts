@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { produce } from 'immer'
 import type { DecisionQuestion, DecisionQuestions, DecisionValue } from '@gladoffice/ai-web/decide'
-import type { ToolExecution, UndoStatus } from '@gladoffice/platform'
+import type { AgentHostPort, ToolExecution, UndoStatus } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
   createAgentSurface,
@@ -61,6 +61,7 @@ import { measureText } from './measure-text'
 import { fitScriptFonts } from './script-fonts'
 import { imageTarget, locate, type OpContext, type ResolvedAudio } from './op-common'
 import { designCheck } from './design-check'
+import { attachedSound, giveLengths, inlineAttachments } from './attachments'
 import { sampleTextOf, wordsOf } from './sample-text'
 import { pageTexts } from './design-review'
 import { critiqueDesign, estimateLayouter } from './critic'
@@ -134,7 +135,13 @@ export interface ArtboardSurfaceOptions {
    * 6); replaced in tests. Default: the library and synthesizer the background music picker uses.
    */
   piece?: (id: string, score?: string) => Promise<ResolvedAudio>
+  /** the shell's reader of the files the user attached (agent-editors.md, The user's files) */
+  readAttachment?: AgentHostPort['readAttachment']
 }
+
+/** the user's own files (agent-editors.md, The user's files) */
+const ATTACHMENT_PROMPT =
+  'A file the user attached is "attachment:<index>" in any src: a picture, a video (the image becomes a video) or, outside a video, a sound (an audio element); in a video, a sound goes on a lane with addAudioClip {file: "attachment:<index>"}.'
 
 /** the export_video formats and the Export dialog's choices (docs/spec/video.md, 6) */
 const EXPORT_FORMATS = ['mp4', 'webm', 'gif', 'hyperframes'] as const
@@ -548,6 +555,7 @@ export function createArtboardAgentSurface(
               "Swap pictures for GladOffice library ones with picture_search and picture_replace (nothing is generated); replace a template's photos that do not match the topic. Otherwise images stay placeholders.",
             ]
           : []),
+        ...(options.readAttachment ? [ATTACHMENT_PROMPT] : []),
         ...(deck() ? [DECK_PROMPT] : []),
         ...(site() ? [SITE_PROMPT] : []),
         ...(store.documentNow.kind === 'site' ? [WEBSITE_SEMANTICS] : []),
@@ -981,11 +989,24 @@ export function createArtboardAgentSurface(
               'Imported a DESIGN.md',
             )
           }
-          // a video's music pieces and speech, made before the batch runs (video-host.ts)
+          // the files the user attached, named in a src, read before the batch runs (attachments.ts)
+          const files = { run, read: options.readAttachment }
+          const attached = await inlineAttachments(input.ops as unknown[], files, video())
+          if (attached === 'stopped')
+            return rejected(
+              { applied: false, error: 'the run was stopped: nothing changed' },
+              'Stopped',
+            )
+          if ('failure' in attached)
+            return rejected({ applied: false, failure: attached.failure }, 'Design edit rejected')
+          const { ops } = attached
+          // a video's music pieces, attached sounds and speech, made before the batch runs (video-host.ts)
           let context: OpContext = {}
           if (video()) {
             const { videoContext } = await import('./video-host')
-            const read = await videoContext(input.ops as unknown[], run, piece, store.documentNow)
+            const read = await videoContext(ops, run, piece, store.documentNow, (file) =>
+              attachedSound(files, file),
+            )
             if (read === 'stopped')
               return rejected(
                 { applied: false, error: 'the run was stopped: nothing changed' },
@@ -998,7 +1019,7 @@ export function createArtboardAgentSurface(
           // a fly-through's layer preset and a strip's theme copy their SVGs from the asset
           // library (fly-through.md 12.7, 3.1)
           if (
-            (input.ops as { preset?: unknown; kind?: unknown }[]).some(
+            (ops as { preset?: unknown; kind?: unknown }[]).some(
               (op) => op?.preset !== undefined || op?.kind === 'strip',
             )
           ) {
@@ -1006,10 +1027,7 @@ export function createArtboardAgentSurface(
               import('./fly-through-ops'),
               import('../components/fly-through/strip/library'),
             ])
-            const flyThroughPresets = await prepareFlyThroughPresets(
-              input.ops as unknown[],
-              readAsset,
-            )
+            const flyThroughPresets = await prepareFlyThroughPresets(ops, readAsset)
             if (flyThroughPresets) context = { ...context, flyThroughPresets }
           }
           let outcome: ReturnType<typeof applyDesignOpsInPlace> = { records: [] }
@@ -1017,13 +1035,10 @@ export function createArtboardAgentSurface(
           let next: ArtboardDocument
           try {
             next = produce(store.doc, (draft) => {
-              outcome = applyDesignOpsInPlace(
-                draft as ArtboardDocument,
-                input.ops as unknown[],
-                context,
-              )
+              outcome = applyDesignOpsInPlace(draft as ArtboardDocument, ops, context)
               // a rejected batch discards the draft: the document stays as it was
               if ('failure' in outcome) throw REJECTED
+              giveLengths(draft as ArtboardDocument, attached.lengths)
               sectioned = sectionAdded(draft as ArtboardDocument, outcome.records)
             })
           } catch (value) {

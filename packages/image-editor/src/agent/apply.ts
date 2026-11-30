@@ -93,7 +93,11 @@ export interface ApplyEnv {
   subject?(picture: Pixels): Promise<Uint8Array>
   /** draws a text into a new layer named after it (one step) */
   text?(doc: PictureDoc, spec: TextSpec): Promise<void>
-  /** a library picture by its name from picture_search; null when there is none */
+  /**
+   * a library picture by its name from picture_search, or in the app a picture the user
+   * attached ("attachment:<index>"); null when there is none, throws when an attachment
+   * cannot be used (its message reaches the model)
+   */
   library?(name: string): Promise<{ pixels: Pixels; title: string } | null>
   /** the content-aware fill in this thread (spot healing where there is no Worker: `inProcessFill`) */
   fill?: Fill
@@ -139,7 +143,9 @@ const rotateDegrees = (raw: Raw) =>
  */
 function rotateLabel(raw: Raw, env: ApplyEnv): Key {
   const turns: Record<number, Key> = { 90: 'rotateRight', [-90]: 'rotateLeft', 180: 'rotate180' }
-  return turns[normal(rotateDegrees(raw))] ?? ((env.late?.('rotateAngle') ?? late.rotateAngle) as Key)
+  return (
+    turns[normal(rotateDegrees(raw))] ?? ((env.late?.('rotateAngle') ?? late.rotateAngle) as Key)
+  )
 }
 
 /** the history step's name of an op */
@@ -614,7 +620,8 @@ async function other(
         transformPixels(layer.pixels, null, box, quad)
         if (def.op !== 'move' && !shapeMoves.text?.(doc, e, box, quad)) withShape(e, layer)
         doc.commit(e)
-      } else doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)
+      } else
+        doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)
       const selected = !!doc.selection
       if (selected) doc.selection = moved && bounds(moved, doc.width, doc.height) ? moved : null
       const where = selected ? 'the selection' : `layer #${doc.active}`
@@ -834,7 +841,10 @@ async function other(
       return `background removed from #${doc.active}: ${Math.round((clear / mask.length) * 100)}% of it transparent`
     }
     case 'insertPicture': {
-      const found = await env.library!(raw.name as string)
+      // an attached picture that cannot be used says why (its reader's message)
+      const found = await env.library!(raw.name as string).catch((err: unknown) => {
+        throw fail(err instanceof Error ? err.message : String(err), def)
+      })
       if (!found)
         throw fail(
           `no library picture "${raw.name as string}": use a name from picture_search`,

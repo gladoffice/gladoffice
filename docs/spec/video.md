@@ -1523,7 +1523,9 @@ initial JS or another kind's first open.
     duration) on the scene's clock;
   - audio: `addAudioClip` (lane `music` with a music library piece id, lane `sfx` with a
     built-in sound id, lane `voice` or any lane with a local audio file path in the CLI;
-    the in-app agent may use audio the user attached to the chat), `setAudioClip` (start,
+    in the app, `file` is a sound the user attached to the message, `attachment:<index>`
+    (owner-approved 2026-11-30; agent-editors.md, The user's files), and an attached
+    video file in an element's `src` adds a video element), `setAudioClip` (start,
     duration, offset, volume, fades, loop: move and trim; `duck` on a music clip (an object
     sets the numbers, `false` turns it off, `null` returns to the default) and `rate`,
     section 4), `removeAudioClip`; no audio
@@ -2105,8 +2107,6 @@ sound plays once whichever window is open`, `the next-slide preview stays still`
 - Cancelled (owner decision, 2026-11-21): the rule "no 3D scenes beyond a 3D model element".
   A video has the 3D model as a clip (section 12) and the light field (section 14). Still
   not in a document: GSAP, or any script channel (a light field is data only).
-- The in-app agent using audio attached to the chat (`addAudioClip`): the artboard surface
-  has no attachment port yet (the shell's `readAttachment` is not wired to it).
 
 ## 9. Order of work
 

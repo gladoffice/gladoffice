@@ -6,6 +6,7 @@
  * (`@gladoffice/tts-ui/agent-speech`, which refuses until the person has downloaded the
  * speech files once). A file path is the CLI's.
  */
+import { isAttachmentReference } from '@gladoffice/platform/agent-attachment'
 import type { OpFailure } from '@gladoffice/platform/op-catalog'
 import type { OpContext, ResolvedAudio, ResolvedSpeech } from './op-common'
 import { audioRequests } from './video-ops'
@@ -21,13 +22,16 @@ const renderPiece = (id: string, score?: string) =>
 
 /**
  * the batch's audio and speech, a failure naming the op, or `stopped` when the run stopped;
- * `piece` renders a music piece (default: the library's, with `doc`'s stored score of it)
+ * `piece` renders a music piece (default: the library's, with `doc`'s stored score of it);
+ * `file` reads a sound the user attached (`attachment:<index>`, agent-editors.md, The
+ * user's files)
  */
 export async function videoContext(
   ops: readonly unknown[],
   { signal }: { signal: AbortSignal },
   piece: (id: string, score?: string) => Promise<ResolvedAudio> = renderPiece,
   doc?: Pick<ArtboardDocument, 'audio' | 'pages'>,
+  file?: (reference: string) => Promise<ResolvedAudio>,
 ): Promise<Required<Pick<OpContext, 'audio' | 'speech'>> | { failure: OpFailure } | 'stopped'> {
   const audio = new Map<string, ResolvedAudio>()
   for (const request of audioRequests(ops)) {
@@ -39,14 +43,21 @@ export async function videoContext(
         reason: 'target_not_found' as const,
       },
     })
-    if (request.file !== undefined)
-      return failure('a file path is read by the CLI only: in the app give sound or piece')
+    const attached = request.file !== undefined && file && isAttachmentReference(request.file)
+    if (request.file !== undefined && !attached)
+      return failure(
+        'a file path is read by the CLI only: in the app give sound, piece or a sound the user attached ("attachment:<index>")',
+      )
     if (audio.has(request.key)) continue
     try {
       // a piece the video already stores renders its stored score (video.md, 1, Score snapshot)
       const id = request.piece!
-      audio.set(request.key, await piece(id, doc && storedScore(doc, id)))
+      audio.set(
+        request.key,
+        attached ? await file(request.file!) : await piece(id, doc && storedScore(doc, id)),
+      )
     } catch (error) {
+      if (signal.aborted) return 'stopped'
       return failure(message(error))
     }
     if (signal.aborted) return 'stopped'

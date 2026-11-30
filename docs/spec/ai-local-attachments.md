@@ -19,9 +19,10 @@ HTML/SVG is plain untrusted text, never rendered or executed.
 It also reads documents, locally and lazily, with the parsers GladOffice already ships
 (see "Documents, PDF and OCR" below): Word (docx, docm, dotx, dotm), PowerPoint
 (pptx, pptm, ppsx, ppsm, potx, potm), Excel (xlsx, xlsm, xltx, xltm, xls, xlsb, ods)
-and PDF, and pictures (png, jpg, jpeg, webp, bmp; see "Pictures" below).
-Other formats (legacy doc/ppt, odt, rtf, archives, media, executables) are
-rejected at registration. The type comes from the extension, then the MIME type;
+and PDF, pictures (png, jpg, jpeg, webp, bmp; see "Pictures" below), and sound and
+video files (mp3, m4a, aac, wav, ogg, oga, opus, flac; mp4, m4v, webm, mov; see "Sound
+and video" below; each editor tool narrows them to what it takes). Other formats (legacy doc/ppt, odt, rtf,
+archives, other media, executables) are rejected at registration. The type comes from the extension, then the MIME type;
 a text extension with a binary document or image MIME type is rejected as
 unsupported, except csv and tsv reported as an Excel MIME type (as Windows
 browsers do), which stay text. The bytes must then match the type (zip, OLE2, `%PDF-` or image
@@ -79,8 +80,9 @@ A picture registers like any other file, with or without OCR. Its metadata carri
 
 - **For editor tools.** Its exact bytes reach an executing editor tool through
   `capture.file` / `AgentHostPort.readAttachment` (PDF signatures and pictures,
-  Docs and Sheets picture insertion, picture backgrounds), within the same limits
-  as every attachment (16 MiB per file and in total).
+  Docs and Sheets picture insertion, picture backgrounds, the design editors' picture
+  `src`, the Image tab's `insertPicture` and the SVG editor's `addImage`), within the
+  same limits as every attachment (16 MiB per file and in total).
 - **For the model.** `read_attachment` on a picture returns it as a tool-result image
   (docs/spec/agent-rpc.md, Images in tool results), which each provider receives as
   described in [ai.md](ai.md) (Images in tool results). In the browser the picture is
@@ -91,6 +93,17 @@ A picture registers like any other file, with or without OCR. Its metadata carri
 - **OCR adds text.** With OCR on at Send, the same result also carries the
   recognized text, paged like any attachment text; with OCR off it says so and
   carries the picture only.
+
+## Sound and video
+
+Owner-approved 2026-11-30 (the design editors and Video use the user's own files, as
+Audio does). A sound or video file registers like a picture, by metadata only, within
+the same limits (16 MiB per file and in total). It has no text: `read_attachment` on one
+says that it is a sound or video file an editor tool takes as `attachment:<index>`, and
+reads no bytes. Its exact bytes reach an executing editor tool only through
+`capture.file` / `AgentHostPort.readAttachment`, as a picture's do; the editor checks
+them before the file joins the document (the design editors read a video's container
+and a sound's length, [video.md](video.md), 11; Audio decodes it).
 
 ## Documents, PDF and OCR
 
@@ -174,6 +187,8 @@ text registry.
 - `read_attachment shows a picture as an image, without OCR text when OCR is off`
 - `with OCR on a picture also brings its recognized text`
 - `a picture whose bytes are not a picture fails explicitly`
+- `a sound or video file registers and reaches an editor tool as exact bytes`
+- `read_attachment says a sound or video file has no text`
 - `docx, pptx and xlsx attachments extract bounded text`
 - `xls and ods attachments convert locally before sheet text extraction`
 - `PDF attachments read the text layer page by page`

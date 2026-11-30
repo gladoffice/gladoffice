@@ -240,6 +240,10 @@ export async function mountEditor(
         undo: () => (props.editor ? props.editor.undo() : doc.undo()),
         name: (key) => text(strings, uiLang(props.lang), key),
         lang: () => props.lang,
+        // the files the user attached to a message (image-editor.md, AI)
+        ...(context.agentHost?.readAttachment
+          ? { readAttachment: context.agentHost.readAttachment.bind(context.agentHost) }
+          : {}),
       })
     : undefined
   const loadStrings = async (lang: string) => {

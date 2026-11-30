@@ -16,6 +16,7 @@
     "./desktop-fonts": "./src/desktop-fonts.ts",
     "./op-catalog": "./src/op-catalog.ts",
     "./agent-surface": "./src/agent-surface.ts",
+    "./agent-attachment": "./src/agent-attachment.ts",
     "./lazy-agent-surface": "./src/lazy-agent-surface.ts",
     "./agent-render": "./src/agent-render.ts",
     "./rulers": "./src/rulers.ts",

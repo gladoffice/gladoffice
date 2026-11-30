@@ -166,7 +166,9 @@ const HINTS: Record<string, Partial<Field>> = {
   'hslRanges.saturation': { description: 'percent, 0 unchanged' },
   'hslRanges.lightness': { description: 'percent, 0 unchanged' },
   'photoFilter.density': { description: 'percent of the filter colour' },
-  'temperatureTint.temperature': { description: 'percent toward warm (+) or cool (-), 0 unchanged' },
+  'temperatureTint.temperature': {
+    description: 'percent toward warm (+) or cool (-), 0 unchanged',
+  },
   'temperatureTint.tint': { description: 'percent toward magenta (+) or green (-), 0 unchanged' },
   'channelMixer.red': { description: 'percent of the source red channel' },
   'channelMixer.green': { description: 'percent of the source green channel' },
@@ -297,10 +299,12 @@ function adjustOp(def: AdjustmentDef): OpDef {
       : parts.has(key)
         ? {
             type: 'object',
-            fields: Object.fromEntries(def.parts!.sliders.map((s) => [
+            fields: Object.fromEntries(
+              def.parts!.sliders.map((s) => [
                 s.key,
                 hinted(num(s.min, s.max), `${def.id}.${s.key}`),
-              ])),
+              ]),
+            ),
           }
         : fieldOf(value, `${def.id}.${key}`)
   }
@@ -697,7 +701,7 @@ const OTHER: OpDef[] = [
     op: 'insertPicture',
     group: 'picture',
     name: 'libraryInsert',
-    note: 'a library picture (a name from picture_search) as a new layer, scaled down to fit and centred',
+    note: 'a library picture (a name from picture_search) or, in the app, a picture the user attached (name "attachment:<index>") as a new layer, scaled down to fit and centred',
     fields: { name: req({ type: 'string', maxLength: 255 }) },
     needs: 'library',
   },

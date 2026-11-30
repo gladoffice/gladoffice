@@ -272,3 +272,55 @@ describe('svg agent surface', () => {
     expect(steps).toEqual(['Zeichnung gelesen', 'Anleitung gelesen', 'Zeichnung bearbeitet (1)'])
   })
 })
+
+describe('svg agent and attached pictures', () => {
+  const PNG =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+  const files: Record<string, { name: string; bytes: Uint8Array }> = {
+    a: { name: 'logo.png', bytes: Uint8Array.from(atob(PNG), (c) => c.charCodeAt(0)) },
+    b: { name: 'art.png', bytes: new TextEncoder().encode('<svg onload="x()"/>') },
+  }
+  const attached = (runId: string, ids: string[]) => {
+    const setUp = setup({
+      readAttachment: async ({ attachmentId }) => ({ ok: true, value: files[attachmentId]! }),
+    })
+    return {
+      ...setUp,
+      begin: async () =>
+        expect((await setUp.surface.beginRun({ runId, attachmentIds: ids })).ok).toBe(true),
+    }
+  }
+
+  it('addImage embeds an attached picture as its data URL', async () => {
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 1, height: 1, close() {} }))
+    const { editor, begin, call } = attached('r', ['a'])
+    await begin()
+    const result = await call('r', 'svg_apply', {
+      ops: [
+        { op: 'addImage', id: 'logo', href: 'attachment:0', x: 0, y: 0, width: 80, height: 80 },
+      ],
+    })
+    expect(result.isError, result.output).toBeFalsy()
+    expect(editor.document.project.nodes.logo).toMatchObject({
+      type: 'image',
+      href: `data:image/png;base64,${PNG}`,
+    })
+    vi.unstubAllGlobals()
+  })
+
+  it('addImage refuses an attachment that is not a picture', async () => {
+    const { editor, begin, call } = attached('r', ['a', 'b'])
+    await begin()
+    const before = editor.document.project
+    const result = await call('r', 'svg_apply', {
+      ops: [
+        { op: 'addRect', id: 'card', x: 0, y: 0, width: 10, height: 10 },
+        { op: 'addImage', href: 'attachment:1', x: 0, y: 0, width: 80, height: 80 },
+      ],
+    })
+    expect(result.isError).toBe(true)
+    expect(JSON.parse(result.output).failure).toMatchObject({ index: 1, op: 'addImage' })
+    expect(result.output).toContain('is not a PNG, JPEG or WebP picture')
+    expect(editor.document.project).toBe(before)
+  })
+})

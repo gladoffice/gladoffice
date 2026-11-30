@@ -96,6 +96,13 @@ editor imports and exports captions through the same functions. `writeAss` write
 karaoke tag per word when a cue has `words`, and `wordsToCues` groups speech's word times
 into cues (docs/spec/tts.md, 5). Pure, no DOM.
 
+`./agent-attachment` is the one copy every editor's agent uses for a file the user
+attached to a message (docs/spec/workspace-agent-host.md, Run attachments):
+`runAttachmentId` resolves `attachment:<index>` or `attachment:<id>`, `readRunAttachment`
+reads it through `AgentHostPort.readAttachment` within a tool's extensions, and
+`attachmentPicture` checks a picture by its signature (PNG, JPEG or WebP, never SVG),
+decodes it and returns its bytes as a data URL with its size.
+
 ## Dialogs
 
 Dialog methods return the browser's actual confirm decision and complete only after alert dismissal.
