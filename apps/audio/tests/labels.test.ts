@@ -68,6 +68,38 @@ describe('audio labels', () => {
     expect(labelButtons().map((b) => b.textContent)).toEqual(['Intro'])
   })
 
+  it('dragging a label moves it as one undo step; a double-click renames it', async () => {
+    await open(soundFile([ramp(2), ramp(2)]))
+    selectFrames(1000, 3000)
+    click('toolbar.addLabel')
+    await strip()
+    key(ui.host.querySelector('.au-label-field')!, 'Enter')
+    const label = () => labelButtons()[0]!
+    const left = () => parseFloat(label().style.left)
+    const before = left()
+    const pointer = (type: string, clientX: number) =>
+      label().dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, clientX }))
+    pointer('pointerdown', 100)
+    pointer('pointermove', 140)
+    pointer('pointerup', 140)
+    flushSync()
+    expect(left()).toBeCloseTo(before + 40, 0)
+    click('quick.undo')
+    expect(left()).toBeCloseTo(before, 5)
+    click('quick.redo')
+    expect(left()).toBeCloseTo(before + 40, 0)
+
+    label().dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    flushSync()
+    const field = ui.host.querySelector<HTMLInputElement>('.au-label-field')!
+    expect(field.value).toBe('Label 1')
+    field.value = 'Verse'
+    key(field, 'Enter')
+    expect(labelButtons().map((b) => b.textContent)).toEqual(['Verse'])
+    // the rename keeps the moved place
+    expect(left()).toBeCloseTo(before + 40, 0)
+  })
+
   it('a WAV opens with its labels and saves them back; another format says it leaves them out', async () => {
     const labels = [
       { id: 'l1', at: 0, end: 4000, text: 'Intro' },
