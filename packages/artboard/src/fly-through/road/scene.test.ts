@@ -33,6 +33,12 @@ function worldStrand(field: LightField, li: number, i: number) {
 }
 
 describe('depth road scenery', () => {
+  it("the night field, the default space's, is lifted so boards stay readable", () => {
+    const night = ROAD_THEMES.find((t) => t.id === 'night')!.field
+    expect(night.background).toBe('#08122a')
+    expect(night.layers.find((l) => l.kind === 'glow')?.alpha).toBe(0.35)
+  })
+
   it("the light field's camera follows the road's in every theme and in a fly-through's own field", () => {
     const own: LightField = { layers: [{ kind: 'glow', z: -5000 }], camera: { focus: 900 } }
     for (const flyThrough of [

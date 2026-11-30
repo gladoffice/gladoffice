@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The layers a kind that draws its own world takes (docs/spec/fly-through.md, 12.1): a road only
 // sky layers (standing, a gradient or a picture hung in the upper half of the frame), a 3D object
-// only standing ones (any gradient or picture at depth 0, ground included). Pure and tiny: the
-// kinds, the op, the panel and the templates' check read it.
+// and a 3D space only standing ones (any gradient or picture at depth 0, ground included). Pure
+// and tiny: the kinds, the op, the panel and the templates' check read it.
 import type { FlyThroughBackLayer } from '../../types-fly-through'
 
 /** a standing layer: depth 0, no theme pieces, and colours or a picture */
@@ -21,12 +21,13 @@ export function isSkyLayer(layer: FlyThroughBackLayer): boolean {
   )
 }
 
-/** whether a layer of `kind` fits it: a road takes sky layers, a 3D object standing ones, the rest any */
+/** whether a layer of `kind` fits it: a road takes sky layers, a 3D object or space standing ones, the rest any */
 export const layerFits = (kind: string | undefined, layer: FlyThroughBackLayer): boolean =>
-  kind === 'road' ? isSkyLayer(layer) : kind === 'model' ? isStandingLayer(layer) : true
+  kind === 'road' ? isSkyLayer(layer) : standsOnly(kind) ? isStandingLayer(layer) : true
 
-/** whether `kind` takes only standing layers (a road and a 3D object) */
-export const standsOnly = (kind: string | undefined): boolean => kind === 'road' || kind === 'model'
+/** whether `kind` takes only standing layers (the space engine's kinds: a road, a 3D object, a 3D space) */
+export const standsOnly = (kind: string | undefined): boolean =>
+  kind === 'road' || kind === 'model' || kind === 'space'
 
 type WithLayers = { kind: string; layers?: FlyThroughBackLayer[] }
 
@@ -46,6 +47,6 @@ export function newPictureLayer(
   layer: FlyThroughBackLayer,
 ): FlyThroughBackLayer {
   if (kind === 'road') return { ...layer, depth: 0, align: 'top', height: 0.5 }
-  if (kind === 'model') return { ...layer, depth: 0 }
+  if (standsOnly(kind)) return { ...layer, depth: 0 }
   return { ...layer, depth: 0.3 }
 }

@@ -1,28 +1,65 @@
 // SPDX-License-Identifier: Apache-2.0
 // The fly-through's picture in a video export, drawn on the page (docs/spec/fly-through.md,
-// 5): the kind's still, with a canvas fly-through's decorations (`loadFlyThroughKindWithArt`). The worker
-// only lays the slides out by the kind's planes (./fly-through.ts).
+// 5): the stills' own drawing (`drawStill`: the world, a 2D canvas or flat foreground over it, the
+// boards in view); in a move drawn moving (a strip's hero walks), at rest with the boards in view as
+// the stills draw them (11.4, 11.5). The worker only lays the slides out by the kind's planes
+// (./fly-through.ts).
+import type { ArtboardDocument } from '../../types'
+import { pageShot, type FlyThroughShot } from '../../fly-through/shot'
 import { drawStill } from '../../fly-through/still'
 import type { Picture } from './draw'
 import type { VideoFlyThrough } from './fly-through-frames'
 
+/** how the picture at a moment is drawn: a move's way, and the document for a rest's boards */
+export interface StillAt {
+  moving?: -1 | 1
+  doc?: ArtboardDocument
+}
+
+/**
+ * The still's shot at rest at stop `t` of `doc`: the fly-through of the export with the other
+ * boards' slides as faces (11.5); undefined between stops or where no slide can be drawn
+ */
+export function restShot(
+  doc: ArtboardDocument,
+  vs: VideoFlyThrough,
+  t: number,
+): FlyThroughShot | undefined {
+  if (!Number.isInteger(t)) return undefined
+  const page = doc.pages.find((p) => p.id === vs.track.stops[t]?.id)
+  const shot = page && pageShot(doc, page, 'still')
+  return shot?.faces ? { ...shot, flyThrough: vs.flyThrough, t } : undefined
+}
+
+/** the fly-through at `t` as a data URL of the page's frame: in a move moving, at rest with its boards */
+export function flyThroughStillUrl(
+  vs: VideoFlyThrough,
+  t: number,
+  { moving, doc }: StillAt = {},
+): Promise<string> {
+  const size = { width: vs.track.width, height: vs.track.height }
+  const shot = (!moving && doc && restShot(doc, vs, t)) || {
+    flyThrough: vs.flyThrough,
+    stops: vs.track.stops,
+    t,
+    mode: 'still' as const,
+  }
+  return drawStill(shot, size, vs.track, moving)
+}
+
 /**
  * The fly-through at `t` as a picture of the page's frame (page px) at `scale` output px per page
- * px: the kind's still, drawn on the page (a still may need the DOM or WebGL)
+ * px: drawn on the page (a still may need the DOM or WebGL)
  */
 export async function flyThroughPicture(
   vs: VideoFlyThrough,
   t: number,
   scale: number,
+  at: StillAt = {},
 ): Promise<Picture> {
   const { width, height } = vs.track
-  const url = await drawStill(
-    { flyThrough: vs.flyThrough, stops: vs.track.stops, t, mode: 'still' },
-    { width, height },
-    vs.track,
-  )
   const image = new Image()
-  image.src = url
+  image.src = await flyThroughStillUrl(vs, t, at)
   await image.decode()
   const canvas = document.createElement('canvas')
   canvas.width = Math.max(1, Math.round(width * scale))

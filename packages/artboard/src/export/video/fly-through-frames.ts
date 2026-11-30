@@ -36,6 +36,8 @@ export interface FlyThroughMove {
 export interface FlyThroughUnder {
   t: number
   fills: { page: number; alpha: number }[]
+  /** in a move, its way (1 on, -1 back): the fly-through is drawn moving (a strip's hero walks) */
+  moving?: -1 | 1
 }
 
 /** the deck's or video's fly-through over its frame; undefined for any other document or without one */
@@ -252,6 +254,7 @@ export function flyThroughScene(
       { page: prev.index, alpha: 1 },
       { page: at.current, alpha: u },
     ],
+    moving: to > from ? 1 : -1,
   }
   return out
 }

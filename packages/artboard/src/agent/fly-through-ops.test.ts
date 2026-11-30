@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The fly-through's ops (docs/spec/fly-through.md, 6).
 import { readFileSync } from 'node:fs'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Reply } from '@gladoffice/platform'
 import type { ArtboardDocument } from '../types'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
@@ -32,6 +32,24 @@ import {
   registerFlyThroughOps,
 } from './fly-through-ops'
 import { createArtboardAgentSurface } from './surface'
+import { chooseTheme } from '../fly-through/strip/choose'
+import { stripTheme, themeAssetIds } from '../fly-through/strip/themes'
+
+/** every library asset, as the tests read it */
+const LIBRARY_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>'
+const readLibrary = async () => LIBRARY_SVG
+// the in-app agent reads the library through the platformer panel's reader
+vi.mock('../components/fly-through/strip/library', () => ({
+  readAsset: async () =>
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>',
+}))
+
+/** the ops applied with the SVG library at hand, as the CLI and the app apply them */
+async function withLibrary(doc: ArtboardDocument, ops: Record<string, unknown>[]) {
+  const flyThroughPresets = await prepareFlyThroughPresets(ops, readLibrary)
+  return applyDesignOps(doc, ops, flyThroughPresets ? { flyThroughPresets } : {})
+}
 
 beforeAll(() => registerFlyThroughOps())
 afterAll(() => dropFlyThroughOps())
@@ -268,6 +286,35 @@ describe('fly-through ops', () => {
       expect(flyThrough.assets?.[`${background}-rounded-cartoon`]).toBe(svg)
       expect(flyThrough.assets?.[`${foreground}-rounded-cartoon`]).toBe(svg)
     })
+
+  it("setFlyThrough with a strip theme copies the theme's pieces, layers and hero as the theme picker does", async () => {
+    const out = await withLibrary(deck(), [{ op: 'setFlyThrough', kind: 'strip', theme: 'meadow' }])
+    if ('failure' in out) throw new Error(out.failure.error)
+    const made = out.doc.flyThrough as StripFlyThrough
+    const picked = await chooseTheme(undefined, 'meadow', readLibrary)
+    expect(made.hero).toEqual(picked.hero)
+    expect(made.hero?.asset).toBe(stripTheme('meadow').hero)
+    expect(made.layers).toEqual(picked.layers)
+    expect(made.scale).toBe(picked.scale)
+    expect(Object.keys(made.assets ?? {}).sort()).toEqual(Object.keys(picked.assets ?? {}).sort())
+    for (const id of themeAssetIds(stripTheme('meadow')))
+      expect(made.assets?.[id], id).toBeDefined()
+    // the same theme again keeps the layers the author changed; another theme is chosen anew
+    const kept = await withLibrary(out.doc, [
+      { op: 'setFlyThrough', kind: 'strip', layers: [{ colors: ['#123456'] }] },
+      { op: 'setFlyThrough', kind: 'strip', theme: 'meadow', ground: 0.7 },
+    ])
+    if ('failure' in kept) throw new Error(kept.failure.error)
+    expect(kept.doc.flyThrough?.layers).toEqual([{ colors: ['#123456'] }])
+    const park = await withLibrary(kept.doc, [
+      { op: 'setFlyThrough', kind: 'strip', theme: 'park' },
+    ])
+    if ('failure' in park) throw new Error(park.failure.error)
+    expect((park.doc.flyThrough as StripFlyThrough).hero?.asset).toBe(stripTheme('park').hero)
+    // without the library a new theme is refused
+    const bare = applyDesignOps(deck(), [{ op: 'setFlyThrough', kind: 'strip', theme: 'meadow' }])
+    expect('failure' in bare && bare.failure.error).toMatch(/theme: load the SVG library/)
+  })
 
   it('setFlyThrough refuses to replace an unknown fly-through and removes it with kind null', () => {
     const doc = { ...deck(), unknownFlyThrough: { kind: 'future-space', stops: {} } }
@@ -600,9 +647,9 @@ describe('fly-through ops', () => {
     expect(fail([{ op: 'setFlyThrough', kind: 'road', theme: 'neon' }], design)).toThrow()
   })
 
-  it('fly-through ops accept a video', () => {
+  it('fly-through ops accept a video', async () => {
     const video = { ...deck(), kind: 'video' as const }
-    const out = applyDesignOps(video, [
+    const out = await withLibrary(video, [
       { op: 'setFlyThrough', kind: 'strip', theme: 'meadow' },
       { op: 'setFlyThroughStop', stop: 's2', duration: 900 },
     ])
@@ -628,7 +675,7 @@ describe('fly-through ops', () => {
     })
   })
 
-  it('fly-through ops place a canvas: boards, decorations and depth', () => {
+  it('fly-through ops place a canvas: boards, decorations and depth', async () => {
     const out = applyDesignOps(deck(), [
       { op: 'setFlyThrough', kind: 'canvas', plane: '#102030', depth: { tilt: 12 } },
       {
@@ -669,7 +716,7 @@ describe('fly-through ops', () => {
     if ('failure' in cleared) throw new Error(cleared.failure.error)
     expect((cleared.doc.flyThrough as CanvasFlyThrough).boards).toBeUndefined()
     // a platformer's item needs its stop, dx and role; a canvas decoration its element
-    const strip = applyDesignOps(deck(), [
+    const strip = await withLibrary(deck(), [
       { op: 'setFlyThrough', kind: 'strip', theme: 'meadow' },
       { op: 'addFlyThroughItem', element: { type: 'shape', x: 0, y: 0, width: 1, height: 1 } },
     ])

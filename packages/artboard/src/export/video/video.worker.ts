@@ -21,7 +21,7 @@ export type FromWorker =
   /** an SVG editor picture `element` at `ms` on its clock (answered with `sampled`) */
   | { type: 'artwork'; id: number; index: number; element: string; ms: number }
   /** a deck's fly-through at driver `t` (answered with `sampled`) */
-  | { type: 'flyThrough'; id: number; t: number }
+  | { type: 'flyThrough'; id: number; t: number; moving?: -1 | 1 }
   /** a caption's picture (answered with `sampled`) */
   | { type: 'caption'; id: number; cue: number; read?: number }
   | { type: 'release'; index: number }
@@ -84,11 +84,11 @@ async function start(job: VideoJob, choice: Exclude<ExportChoice, { kind: 'recor
             scope.postMessage({ type: 'artwork', id, index, element, ms })
           }),
         release: (index) => scope.postMessage({ type: 'release', index }),
-        flyThrough: (t) =>
+        flyThrough: (t, moving) =>
           new Promise<Picture | null>((resolve, reject) => {
             const id = nextSample++
             samples.set(id, { resolve, reject })
-            scope.postMessage({ type: 'flyThrough', id, t })
+            scope.postMessage({ type: 'flyThrough', id, t, moving })
           }),
         caption: (cue, read) =>
           new Promise<Picture | null>((resolve, reject) => {

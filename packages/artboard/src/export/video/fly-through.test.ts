@@ -152,6 +152,7 @@ describe('the fly-through in a video export', () => {
         { page: 0, alpha: 1 },
         { page: 1, alpha: 0.5 },
       ],
+      moving: 1,
     })
     const shots = canvasPlanes(track, 0.5).sort((a, b) => a.z - b.z)
     expect(shots).toHaveLength(2)
@@ -276,6 +277,22 @@ describe('the fly-through in a video export', () => {
     const mid = frameScene(plan, 3500, () => ({ meta }), 0, planes)
     expect(mid[0]!.under!.t).toBeCloseTo(0.5)
     expect(mid.map((d) => d.page)).toEqual([0, 1])
+  })
+
+  it("a move's frames draw the fly-through moving the way the move goes, a rest frame standing", async () => {
+    const doc = strip({ ...deck(), kind: 'video' })
+    for (const p of doc.pages) p.advanceAfter = 3000
+    const forward = planVideo(doc, { pages: [0, 1, 2], perPage: 5000 })
+    const planes = await flyThroughPlanes(forward.flyThrough!)
+    const under = (plan: typeof forward, ms: number) =>
+      frameScene(plan, ms, () => ({ meta }), 0, planes)[0]!.under!
+    expect(under(forward, 1000).moving).toBeUndefined()
+    expect(under(forward, 3500).moving).toBe(1)
+    expect(under(forward, 4500).moving).toBeUndefined()
+    // scenes in the other order: the move goes back
+    const back = planVideo(doc, { pages: [1, 0], perPage: 5000 })
+    expect(back.pages[1]!.move?.from).toBe(1)
+    expect(under(back, 3200).moving).toBe(-1)
   })
 
   it("the video driver rests at each scene's stop and eases through the move a scene enters with", () => {

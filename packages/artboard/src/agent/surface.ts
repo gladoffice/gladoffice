@@ -988,8 +988,13 @@ export function createArtboardAgentSurface(
               return rejected({ applied: false, failure: read.failure }, 'Design edit rejected')
             context = read
           }
-          // a fly-through's layer preset copies its SVGs from the asset library (fly-through.md 12.7)
-          if ((input.ops as { preset?: unknown }[]).some((op) => op?.preset !== undefined)) {
+          // a fly-through's layer preset and a strip's theme copy their SVGs from the asset
+          // library (fly-through.md 12.7, 3.1)
+          if (
+            (input.ops as { preset?: unknown; kind?: unknown }[]).some(
+              (op) => op?.preset !== undefined || op?.kind === 'strip',
+            )
+          ) {
             const [{ prepareFlyThroughPresets }, { readAsset }] = await Promise.all([
               import('./fly-through-ops'),
               import('../components/fly-through/strip/library'),

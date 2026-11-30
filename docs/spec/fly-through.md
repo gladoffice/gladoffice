@@ -285,6 +285,7 @@ interface FlyThroughKindModule {
     track: Track,
     t: number,
     size: { width: number; height: number },
+    moving?: -1 | 1, // a frame inside a move, and its way (1 on, -1 back): the hero walks (3.1)
   ): Promise<string>
   /** Slides only: which stops' contents show at t and how (2.4); a website's sections scroll in flow */
   planes(track: Track, t: number): PlaneShot[]
@@ -482,7 +483,10 @@ t)` as the export's 2-D matrices (`planeMatrix`), nearer in front, each scene's 
 - **Thumbnails:** the scene strip, the pages bar and the gallery draw each scene's stop as a
   still (2.3).
 - **Exports:** MP4, WebM, GIF, APNG and animated WebP play the moves frame by frame (5, Video
-  export); PNG, JPEG, PDF and SVG draw each scene's stop as a still behind it; the HTML export
+  export): inside a move the fly-through is drawn moving the way the move goes (a strip's hero
+  walks and jumps as in the show; at rest it stands), and at rest the boards in view show
+  their scenes as the stills draw them (11.4, 11.5); PNG, JPEG, PDF and SVG draw each scene's
+  stop as a still behind it; the HTML export
   writes a video's scenes as pages (video.md, 2), each with its stop's still behind it.
 - **Templates:** a video template carries its fly-through at the top level as a deck's does; making
   a document from it copies the fly-through (4.1, Templates).
@@ -496,7 +500,11 @@ t)` as the export's 2-D matrices (`planeMatrix`), nearer in front, each scene's 
   (`fly-through/edit.test.ts`), `the reader keeps a video's fly-through and drops a design's`
   (`fly-through/glad.test.ts`), `the video driver rests at each scene's stop and eases through the
 move a scene enters with`, `a video with a fly-through exports frames whose scene changes show the
-move` (`export/video/fly-through.test.ts`), `the preview draws the fly-through at the playhead's driver
+move`, `a move's frames draw the fly-through moving the way the move goes, a rest frame standing`
+  (`export/video/fly-through.test.ts`), `a rest frame pictures the boards in view as the stills
+do; a move frame does not`, `a move frame draws the still moving the way the move goes`
+  (`export/video/fly-through-picture.test.ts`), `a strip's still in a move walks the hero; at rest it
+stands` (`fly-through/strip/strip.test.ts`), `the preview draws the fly-through at the playhead's driver
 and lays a move's scenes out by planes`, `the preview fades a moving scene's revealing elements by the camera, as the export does`, `reduced motion cuts a video's fly-through to the
 arriving stop` (`components/video/PreviewStage-fly-through.test.ts`), `Fly-through is offered on a
 video` (`components/fly-through/fly-through-mode.test.ts`), `fly-through ops accept a video`
@@ -543,9 +551,17 @@ level, a website on its pages` (`packages/templates/src/fly-through-validate.tes
     A theme may set `foreground?: StripBand`. Its repeated, mirrored asset is the last layer, at front depth, ahead of the lane and its hero. The top sits `lift + height` frame heights above the ground line; opacity may reveal the hero through the water. The surf crest just reaches the board, while the pool's water crosses the swimmer. A theme without this band omits the key and keeps its existing layers.
     A theme may set `swim: true`: its hero swims along the surface and never jumps, so it passes blocks, hazards and gaps (water there) on the ground line and the strip has no jump arcs; a step still raises the ground under it. The pool sets it; the surf rider still hops, as a board can.
     Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
-    open; choosing a pixel theme also sets `scale` to 6 when the fly-through has none, and items whose
+    open (and fills the layers and the hero, below); the theme picker, the kind chooser's
+    Platformer (4.1) and `setFlyThrough` with a new strip theme (6) all choose it through one
+    function (`chooseTheme`, `fly-through/strip/choose.ts`: the library read first, `readTheme`,
+    then the synchronous `withTheme` the ops run), so a strip made by an agent is as complete
+    as one made in the editor (video audit, 2026-11-29: CLI-made strips had no hero, lane
+    pieces or props); choosing a pixel theme also sets `scale` to 6 when the fly-through has none, and items whose
     own asset is of another style fall back to the role's piece. Acceptance: `every theme's hero
-and world assets share one style`, `the hero picker offers only the theme's style`.
+and world assets share one style`, `the hero picker offers only the theme's style`,
+    `setFlyThrough with a strip theme copies the theme's pieces, layers and hero as the theme picker
+does` (`agent/fly-through-ops.test.ts`), `choosing Platformer sets the meadow theme with its
+pieces, layers and hero` (`components/fly-through/fly-through-mode.test.ts`).
 - **Ground.** At `ground` × height, tiled with the theme's ground top and fill pieces at
   `scale` (the top row's end pieces where the ground drops). A `step` raises the ground to `h`
   over `[x, x + w]`; a `gap` removes it over `[x, x + w]` (the hero jumps it; nothing falls)
@@ -591,7 +607,9 @@ and world assets share one style`, `the hero picker offers only the theme's styl
   Never a copy of a known game's character, item or level (the library's not-like rule).
 - **Walk.** While the driver moves, the walk cycle's phase is the distance walked over the
   stride (`0.9 × heroHeight` a cycle), so the feet never slide, whatever the speed; at rest the
-  hero stands (`idle`).
+  hero stands (`idle`). A still stands too, unless its caller says the driver moves and which
+  way (`still(…, moving)`, 2.2: the video export's and `render --transitions`' frames inside a
+  move); then its hero walks and jumps as the live layer's.
 - **Auto-jump** (`fly-through/strip/jump.ts`, pure). From the items, the hero's height `H` and the
   ground: every `block`, `hazard`, `gap`, `step` edge and `coin` within reach makes a jump
   arc over `[x0, x1]`, where `x0 = left − 0.6H`, `x1 = right + 0.6H` (a step up lands on
@@ -673,7 +691,9 @@ stays hidden under an exported page's img{display:block}`).
   whose camera is the road's (`fieldCamera`: at the camera, looking `D` ahead along its yaw,
   fov 42°): themes are recipes of its `grid` and `tunnel` forms, dust and glows (`neon`: a
   grid tunnel in magenta and cyan; `sunset`: a grid floor running to a low sun over a sky
-  gradient; `night`: strand tunnel with dust). A theme's layers are written relative to the
+  gradient; `night`: strand tunnel with dust over a deep blue `#08122a`, its far glow at alpha
+  0.35; owner, 2026-11-29, from the video audit: lifted from `#02040c` and 0.2 so boards over
+  the default space, whose field this is (9.2), stay readable). A theme's layers are written relative to the
   camera and ride with it, while their content stays still in the world: a grid's `phase`
   is the distance travelled (its rings stand), a tunnel's `phase` and `spin` follow its
   move (its waves stand), and a dust layer is drawn as three cells of the road ahead (cell
@@ -770,7 +790,8 @@ margin and sways only in flight`; the other themes draw as before.
   default; slides are edited as today, the fly-through shows behind them, locked) and **Fly-through
   mode**. On a deck without a fly-through, Fly-through opens the kind chooser: Platformer, 3D object,
   Depth road (each with a still preview), and None. Platformer sets a strip with the theme
-  `meadow`, Depth road a road with the theme `neon`; 3D object sets nothing and shows its
+  `meadow` chosen as the theme picker chooses it (its pieces, layers and hero copied in, 3.1;
+  one undo step), Depth road a road with the theme `neon`; 3D object sets nothing and shows its
   panel, whose model picker sets the fly-through (4.4); None goes back to Page mode.
 - **Fly-through mode:**
   - the canvas shows the current stop with the fly-through editable: the slide's elements dimmed
@@ -915,7 +936,11 @@ canvas from the current section to the next one. App screens have no fly-through
   transforms as 2D matrices (a road's perspective included; a turned plane drawn flat, as
   other 3-D turns in the video). The fly-through's picture is the kind's `still` at t, drawn on the
   page (a still may need the DOM or WebGL) and handed to the worker like the artwork and
-  caption pictures; a slide at rest reuses it. The planes run wherever the frames run (the
+  caption pictures; a slide at rest reuses it. In a move the still is told the move's way
+  (`moving`, the frame's `under.moving`), so a strip's hero walks and jumps; at rest it is the
+  slide's still with the boards in view (11.5, The pictures show them too: `restShot`,
+  `fly-through-picture.ts`, the stills' own `drawStill`, which also lays a 2D canvas or flat foreground over the world), so a camera stop's overview
+  shows the boards' slides, not blank cards, as the deck's stills and the show do (11.4). The planes run wherever the frames run (the
   worker or the page). A road's billboards past the arriving one are not drawn in the video
   (their slides are not loaded). Acceptance (`export/video/fly-through.test.ts`):
   `a deck with a fly-through exports video whose frames between two slides show the move`.
@@ -957,11 +982,15 @@ canvas from the current section to the next one. App screens have no fly-through
   every page of a deck or a video with a fly-through is drawn over its stop's still (the headless
   page's `mountRenderedPage` with `pageShot`). With `--transitions` (MCP `transitions`) and
   `--time`, a frame inside a move is drawn as the video export draws it: both pages' fills
-  (the arriving one fading in), the fly-through's still at `flyThroughDrive`'s t, and the two pages
-  without their fills laid out by the kind's planes (`planeMatrix`). A video's time is its
+  (the arriving one fading in), the fly-through's still at `flyThroughDrive`'s t drawn moving
+  (the export's `flyThroughStillUrl`), and the two pages without their fills laid out by the
+  kind's planes (`planeMatrix`), each revealing page at zoom reveal's share for its stop (11.3).
+  As in the export, the frame is black where no page or fill paints (a scene with a
+  transparent fill over a 3D object shows black, not white). A video's time is its
   clock; a deck with a fly-through takes `--time` on its video export's clock (each slide's time
   and its move, `planVideo`). Acceptance (`packages/cli/tests/render-fly-through.test.ts`): `a
-rendered frame mid-move differs from both rest frames and matches the export's frame`.
+rendered frame mid-move differs from both rest frames and matches the export's frame`,
+  `a rendered frame mid-move fades a revealing scene's body and is black under a transparent fill`.
 
 ## 6. AI, the CLI and MCP
 
@@ -981,7 +1010,11 @@ by stop. The ops are an op group (`agent/fly-through-ops.ts`, `DesignOpGroup`, a
 the CLI registers it on start, the in-app agent while a deck or website is open
 (agent/lazy.ts), so design-ops.ts and every first open stay as they were. `setFlyThrough` keeps
 the stops and items when the kind stays; `hero` names an asset already in the fly-through's
-`assets` (the strip line's theme and hero pickers copy the SVGs and sample the frames). The CLI and the MCP server take the same ops (`design apply`); the guide gets a
+`assets` (the strip line's theme and hero pickers copy the SVGs and sample the frames). A
+new strip, or a strip given another `theme`, takes the theme as the theme picker does (3.1:
+its pieces, layers and hero copied in; the host reads them from the SVG library before the
+batch, `prepareFlyThroughPresets`, as it does a `preset`'s); without the library the op is
+refused, naming the theme. The CLI and the MCP server take the same ops (`design apply`); the guide gets a
 **fly-through-recipes** topic with one recipe per kind (`guide design fly-through-recipes`, the MCP
 `guide("design", "fly-through-recipes")` and the `gladoffice://guide/design/fly-through-recipes` resource, and the
 in-app `guide` tool; `guide design flyThrough` stays the op listing). Every op is one undo step in the app.
@@ -1062,6 +1095,7 @@ ST1 ice road (`fly-through/road/landscape.test.ts`):
 
 - `the ice channel's walls follow the course and the outer wall rises in a bend`
 - `floodlights glow only in a night landscape`
+- `the night field, the default space's, is lifted so boards stay readable` (`fly-through/road/scene.test.ts`)
 - `stars stand still in reduced motion`
 - `the ice oval draws lane lines and no walls`
 - `the light mode draws one row of props a side in the ice themes`
@@ -2030,14 +2064,19 @@ interface FlyThroughBackLayer {
   object draws only its object and has no world of its own, and its camera never moves, so a
   backdrop cannot make a second world there: on `model` a layer is allowed when it is a
   **standing layer** (`isStandingLayer`): depth 0, no theme pieces, colours or a picture, ground
-  included (a static backdrop, no parallax). `layerFits(kind, layer)` says which rule a kind
-  takes (every other kind: any layer). A layer that does not fit is not drawn on that kind (live,
+  included (a static backdrop, no parallax). **The 3D space takes standing layers too**
+  (coordinator, 2026-11-29, from the video audit: on a space with the Starry sky preset the
+  landscape billboards skewed strongly as the camera turned, the road band's cause): a space
+  draws its own world (its field, sky, bodies and boards) and its camera turns freely, so a
+  layer there is a standing backdrop or nothing. So every kind of the space engine (road,
+  3D object, 3D space) draws its layers standing, and no layer is a billboard any more.
+  `layerFits(kind, layer)` says which rule a kind takes (every other kind: any layer). A layer that does not fit is not drawn on that kind (live,
   stills, video, export): the file keeps it (unknown values are preserved, below; choosing
   another kind shows it again). Enforcement, the KISS one: `setFlyThrough` refuses `layers` or a
-  `preset` with a layer that does not fit a road or a 3D object (12.7); the templates' validator
+  `preset` with a layer that does not fit a road, a 3D object or a 3D space (12.7); the templates' validator
   refuses such a template (`tools/fly-through-check.ts`, run by `validate.mjs`); the `.glad`
   reader keeps such a layer and the kind leaves it out, as it does every layer it cannot draw.
-  The editor offers on those two kinds only what fits (12.5).
+  The editor offers on those three kinds only what fits (12.5).
 - **The file.** `cleanLayers` (`fly-through/layers/sanitize.ts`, string tests only): numbers
   clamped into their ranges; a `src` that is not a PNG, JPEG or WebP data URL is dropped, an
   `asset` or a piece not in `assets` is dropped; colours follow `safeColor` (10.1). **Unknown values are preserved** (format decision,
@@ -2075,16 +2114,10 @@ Each kind gives the layer's **matrix at t**, a 2D affine map from layer space to
   far layer barely changes, depth 1 moves exactly with the plane, a near one pans and zooms
   more. The plane's lean (10.3, depth) applies to the layers as to the plane: the layers' box
   is under the same `perspective() rotateX() rotateY()`.
-- **3D space, road, 3D object (the space engine):** (the road's and the 3D object's layers
-  stand, 12.1) depth 0 is the backdrop: it stands, as
-  the sky. A layer of depth `d > 0` is a large **billboard** at distance `L = D / d` in front
-  of the first stop's eye (`D` the rest distance, 9.1), facing it, `L / D` times the frame's
-  size so at the first stop it fills the frame. It keeps its distance as the camera travels
-  forward (along the first stop's line of sight: it is never passed) and stays in the world
-  sideways and up and down, so it shifts by `d` of what the boards shift: farther ones less,
-  a foreground (`d > 1`) more; the camera's turns move it as everything else. Drawn through its
-  corners as a 2D matrix (as the video draws turned planes); a billboard behind the camera
-  draws nothing. The 3D object's camera is fixed: its layers stand.
+- **3D space, road, 3D object (the space engine):** their layers stand (12.1): each is laid
+  out over the frame (`standingLayers`) and drawn with the identity matrix at every t, the
+  backdrop under the field, whatever the camera does. (Until 2026-11-29 a deeper layer was a
+  billboard in front of the first stop's eye; a turning camera skewed it.)
 - **Fixed camera** (`fixed`, its own branch): the layers stand; a layer with `drift` slides
   sideways by `drift × W` a second (`driftMatrix(layer, seconds, frame, period)`, the hook
   that kind calls with its own clock) and wraps at **its own period**, the distance after which
@@ -2113,11 +2146,11 @@ Each kind gives the layer's **matrix at t**, a 2D affine map from layer space to
 - **Order:** the layers of depth 1 or less behind the kind's content, in their order; deeper
   ones in front of it, in their order. Platformer: behind and in front of the lane (3.1).
   Canvas: over the plane's colour and under the cards, and over the decorations. Space
-  engine: the backdrop and the back billboards over the light field (whose sky and background
+  engine: the standing layers over the light field (whose sky and background
   the backdrop replaces when there is a depth-0 layer; on a road with a landscape theme, the
   landscape's sky (its gradient and sun) is left out the same way, its mountains, clouds and ground drawn over
-  the layers) and under the 3D scene (whose sky dome is left out while there are layers), the
-  front ones over the boards' cards. Everything is
+  the layers) and under the 3D scene (whose sky dome is left out while there are layers).
+  Everything is
   under the slides, as every fly-through layer is (2.3).
 - **The live layer** writes each `<g>`'s matrix on every draw; nothing is laid out again.
 - **Stills:** the strip's and the canvas's SVG stills include the layers; the space engine's
@@ -2167,7 +2200,7 @@ every kind's side panel (owner-approved UI, 2026-11-28; nothing else visible):
   colours) or theme pieces (a platformer theme's piece set);
 - **Presets**: the list of 12.4, filling the layers.
 
-On a road or a 3D object (12.1) the panel offers only what fits: no depth slider (their layers
+On a road, a 3D object or a 3D space (12.1) the panel offers only what fits: no depth slider (their layers
 stand), no theme pieces, a picture added at depth 0 (on a road hung from the top over the upper
 half, `align: 'top'`, `height: 0.5`), and only the presets whose every layer fits the kind (on a
 3D object the Lunar surface, whose layers all stand; on a road none, as every other preset of
@@ -2193,8 +2226,8 @@ without an undo step, and the release writes the depth (one undo step).
 
 `setFlyThrough` takes `layers?` (the array, replacing the layers; `null` removes them) and
 `preset?` (a preset id of 12.4, filling the layers and copying its assets on the CLI too). On
-a road or a 3D object either is refused when it would give a layer that does not fit the kind
-(12.1: a sky layer on a road, a standing layer on a 3D object), the error naming the layer.
+a road, a 3D object or a 3D space either is refused when it would give a layer that does not
+fit the kind (12.1: a sky layer on a road, a standing layer on a 3D object or a 3D space), the error naming the layer.
 `design read` lists the layers (content kind, depth, repeat, align). The fly-through recipes
 mention them.
 
@@ -2213,7 +2246,7 @@ mention them.
 - `a strip layer at depth d moves at d of the camera`
 - `a canvas layer pans by d of the camera and scales by its zoom to the power d`
 - `a decoration's lift and a layer's depth share one mapping and the same parallax`
-- `a space layer is a billboard at D over d that is never passed and shifts by d sideways`
+- `a space's layers stand: the identity at every t, whatever the camera does`
 - `in the light mode every layer stands`
 - `the fixed camera's drift slides a layer and wraps`
 - `a drifting layer's period is its tile, twice its tile mirrored, the frame plus its picture drawn once, or the frame for pieces`
@@ -2225,10 +2258,10 @@ mention them.
 - `setFlyThrough sets layers and a preset in one undo step` (`agent/fly-through-ops.test.ts`)
 - `a sky layer stands, has no pieces and is a gradient or a picture in the upper half` (`fly-through/layers/fit.test.ts`)
 - `a standing layer is any gradient or picture at depth 0, ground included` (`fly-through/layers/fit.test.ts`)
-- `a road draws only its sky layers and a 3D object only its standing layers` (`fly-through/layers/fit.test.ts`)
+- `a road draws only its sky layers, a 3D object and a 3D space only their standing layers` (`fly-through/layers/fit.test.ts`)
 - `a road still draws a sky layer under its scenery and leaves out a ground layer`
   (`fly-through/space/backdrop-still.test.ts`)
-- `setFlyThrough refuses a layer that does not fit a road or a 3D object` (`agent/fly-through-ops.test.ts`)
+- `setFlyThrough refuses a layer that does not fit a road, a 3D object or a 3D space` (`agent/fly-through-ops.test.ts`)
 - `a road or 3D object template with a layer that does not fit the kind is refused`
   (`packages/templates/src/model-sources.test.ts`)
 - `a road is offered the all-sky presets and a 3D object the all-standing ones` (`fly-through/layers/presets.test.ts`, `presetsFor`)

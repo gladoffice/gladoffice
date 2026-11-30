@@ -52,7 +52,8 @@ import { applyPreset, setLayers } from '../fly-through/layers/edit'
 import { LAYER_PRESETS, layerAssetIds } from '../fly-through/layers/presets'
 import { cleanLayers } from '../fly-through/layers/sanitize'
 import { misfitLayers } from '../fly-through/layers/fit'
-import type { ReadAsset } from '../fly-through/strip/choose'
+import { readTheme, withTheme, type ReadAsset, type ThemeRead } from '../fly-through/strip/choose'
+import { stripTheme, themeAssetIds } from '../fly-through/strip/themes'
 import { elementProblem } from '../export/glad-strict'
 import { FLY_THROUGH_KIND_NAMES } from '../fly-through/names'
 import { FLY_THROUGH_STYLES } from '../fly-through/styles'
@@ -367,6 +368,7 @@ function newFlyThrough(
   op: Extract<FlyThroughOp, { op: 'setFlyThrough' }>,
   kind: FlyThroughKind,
   old: FlyThrough | undefined,
+  presets?: PreparedPresets,
 ) {
   const same = old?.kind === kind ? old : undefined
   if (kind === 'fixed') {
@@ -410,7 +412,15 @@ function newFlyThrough(
     }
   }
   const prev = same?.kind === 'strip' ? same : undefined
-  const flyThrough = { ...prev, kind, theme } as FlyThrough & { kind: 'strip' }
+  let flyThrough = { ...prev, kind, theme } as FlyThrough & { kind: 'strip' }
+  // a new theme is chosen as the theme picker chooses it: pieces, layers and hero (3.1)
+  if (prev?.theme !== theme) {
+    const read = presets?.get(themeKey(theme))
+    const held = { ...prev?.assets, ...read?.assets }
+    if (!read || themeAssetIds(stripTheme(theme)).some((id) => !held[id]))
+      throw new OpError(`theme: load the SVG library to use "${theme}"`)
+    flyThrough = withTheme(prev, theme, { ...read, assets: read.assets ?? {} })
+  }
   if (op.ground !== undefined) flyThrough.ground = op.ground
   if (op.hero === null) flyThrough.hero = null
   else if (op.hero !== undefined) {
@@ -510,7 +520,11 @@ function applySpaceItemOp(
   return { op: op.op, id: op.id }
 }
 
-type PreparedPresets = ReadonlyMap<string, Pick<FlyThrough, 'layers' | 'assets'>>
+/** a layer preset's layers and SVGs by its id, a strip theme's read (`ThemeRead`) by `themeKey` */
+type Prepared = Pick<FlyThrough, 'layers' | 'assets'> & Pick<ThemeRead, 'hero'>
+type PreparedPresets = ReadonlyMap<string, Prepared>
+
+const themeKey = (theme: string) => `strip-theme:${theme}`
 
 declare module './op-common' {
   interface OpContext {
@@ -525,24 +539,23 @@ export function prepareFlyThroughPresets(
   read: ReadAsset,
 ): Promise<PreparedPresets> | undefined {
   const ids = new Set<string>()
+  const themes = new Set<string>()
   for (const raw of ops) {
-    const op = raw as { op?: unknown; kind?: unknown; preset?: unknown } | null
-    if (
-      op?.op === 'setFlyThrough' &&
-      op.kind !== null &&
-      typeof op.preset === 'string' &&
-      PRESET_IDS.includes(op.preset)
-    )
-      ids.add(op.preset)
+    const op = raw as { op?: unknown; kind?: unknown; preset?: unknown; theme?: unknown } | null
+    if (op?.op !== 'setFlyThrough' || op.kind === null) continue
+    if (typeof op.preset === 'string' && PRESET_IDS.includes(op.preset)) ids.add(op.preset)
+    // a strip theme's SVGs and hero (3.1); the batch takes them only for a new theme
+    if (op.kind === 'strip' && typeof op.theme === 'string') themes.add(op.theme)
   }
-  if (!ids.size) return undefined
-  return Promise.all(
-    [...ids].map(async (id) => {
+  if (!ids.size && !themes.size) return undefined
+  return Promise.all([
+    ...[...ids].map(async (id) => {
       const flyThrough: CanvasFlyThrough = { kind: 'canvas' }
       await applyPreset(flyThrough, id, read)
       return [id, flyThrough] as const
     }),
-  ).then((entries) => new Map(entries))
+    ...[...themes].map(async (theme) => [themeKey(theme), await readTheme(theme, read)] as const),
+  ]).then((entries) => new Map<string, Prepared>(entries))
 }
 
 function applyFlyThroughOp(
@@ -561,7 +574,7 @@ function applyFlyThroughOp(
       throw new OpError(
         `the fly-through is a ${String(unknown.kind)} fly-through of a newer GladOffice, which this version keeps but cannot edit: remove it first (kind null)`,
       )
-    const raw = newFlyThrough(op, op.kind, flyThroughOf(doc, target))
+    const raw = newFlyThrough(op, op.kind, flyThroughOf(doc, target), presets)
     if (op.slides !== undefined) raw.slides = op.slides ?? 'scene'
     if (raw.kind === 'canvas' || slidesOf(raw) === 'canvas') {
       const { card, depth, tiltAtRest } = op
@@ -589,7 +602,7 @@ function applyFlyThroughOp(
       throw new OpError(
         next.kind === 'road'
           ? `layers: a road takes sky layers only (depth 0: a gradient, or a picture with align "top" whose height minus lift is at most 0.5); layer ${misfit[0]! + 1} is not one`
-          : `layers: a model takes standing layers only (depth 0, a gradient or a picture, no pieces); layer ${misfit[0]! + 1} is not one`,
+          : `layers: a ${next.kind === 'space' ? 'space' : 'model'} takes standing layers only (depth 0, a gradient or a picture, no pieces); layer ${misfit[0]! + 1} is not one`,
       )
     setFlyThrough(doc, next, target)
     if (op.slides !== undefined) setFlyThroughSlides(doc, op.slides ?? 'scene', target)

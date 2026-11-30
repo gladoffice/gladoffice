@@ -161,6 +161,25 @@ describe.skipIf(!hasLibrary)('the platformer fly-through', () => {
     )
   })
 
+  it("a strip's still in a move walks the hero; at rest it stands", async () => {
+    for (const id of ['meadow', 'park']) {
+      const { flyThrough, track } = await themedFlyThrough(id)
+      const scene = stripScene(flyThrough, track)
+      // before the first block's arc: the hero on the ground
+      const t = 0.1
+      expect(stripShot(scene, t, 1).hero!.url, id).not.toBe(stripShot(scene, t, 0).hero!.url)
+      const standing = await kind.still(flyThrough, track, t, FRAME)
+      const walking = await kind.still(flyThrough, track, t, FRAME, 1)
+      expect(walking, id).not.toBe(standing)
+      expect(decodeURIComponent(walking), id).toContain(
+        stripStill(flyThrough, track, t, FRAME, false, 1),
+      )
+      // going back: the hero faces the other way
+      const back = decodeURIComponent(await kind.still(flyThrough, track, t, FRAME, -1))
+      expect(back, id).toMatch(/<image data-hero=""[^>]*scale\(-1/)
+    }
+  })
+
   it('the planes fix each slide to its stop in the world', () => {
     const track = flyThroughTrack({ kind: 'strip', theme: 'meadow' }, STOPS, FRAME)
     expect(kind.planes(track, 0)).toEqual([

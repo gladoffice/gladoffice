@@ -19,13 +19,8 @@ import type { BodyMaps } from './scenery'
 import type { SpaceGl } from './webgl'
 import { layersPart } from '../layers/hook'
 import type { PlacedLayer } from '../layers/place'
-import {
-  hasBackdrop,
-  paintOverBackdrop,
-  spaceLayerMatrices,
-  spaceLayers,
-  stillCanvas,
-} from './back'
+import { hasBackdrop, paintOverBackdrop, spaceLayers, standingMatrices, stillCanvas } from './back'
+import { drawnLayers } from '../layers/fit'
 
 const loadDraw = () => import('../../lightfield/draw').then((m) => m.drawField)
 
@@ -44,8 +39,13 @@ export function setSpaceGl(load: LoadGl, maps?: LoadMaps): void {
   if (maps) loadMaps = maps
 }
 
+/** the fly-through as a space, with only the layers a space draws (standing ones, 12.1) */
 const asSpace = (flyThrough: FlyThrough): SpaceFlyThrough =>
-  flyThrough.kind === 'space' ? flyThrough : { kind: 'space' }
+  flyThrough.kind !== 'space'
+    ? { kind: 'space' }
+    : flyThrough.layers
+      ? { ...flyThrough, layers: drawnLayers(flyThrough) }
+      : flyThrough
 
 /** the fly-through the 3D scene draws: under background layers, no sky dome (the layers are the sky) */
 const glFlyThrough = (flyThrough: SpaceFlyThrough): SpaceFlyThrough =>
@@ -88,14 +88,11 @@ function mount(
     if (!part) return
     const placed = spaceLayers(space, current)
     part.fillLayerBoxes(layerBoxes, part.spaceGroups(placed), current)
-    const flyThrough = space
-    const track = current
+    const mats = standingMatrices(placed)
     backLayers = part.bindLayers(
       host,
       placed,
-      part.perT(placed, (t) =>
-        spaceLayerMatrices(flyThrough, track, placed, t, { light: frame.light }),
-      ),
+      part.perT(placed, () => mats),
     )
   }
   let gl: SpaceGl | null = null
@@ -293,7 +290,7 @@ async function still(
   const ctx = canvas.getContext('2d') as Ctx2D
   // the background layers (12.3): the backdrop, the field, the other back ones, the 3D scene, the front ones
   const placed = spaceLayers(space, track)
-  const mats = spaceLayerMatrices(space, track, placed, t, { light })
+  const mats = standingMatrices(placed)
   const layersOf = async (keep: (p: PlacedLayer) => boolean) => {
     const at = placed.flatMap((p, i) => (keep(p) ? [i] : []))
     const k = px.width / track.width

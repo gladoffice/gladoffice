@@ -31,11 +31,15 @@ export function shotTrack(shot: FlyThroughShot, size: { width: number; height: n
   return flyThroughTrack(shot.flyThrough, shot.stops, shot.frame ?? size)
 }
 
-/** Draw a still using the supplied track when the output is smaller than the design frame. */
+/**
+ * Draw a still using the supplied track when the output is smaller than the design frame;
+ * `moving`: a frame inside a move and its way, so the world is drawn moving (a strip's hero walks, 3.1)
+ */
 export async function drawStill(
   shot: FlyThroughShot,
   frame: { width: number; height: number },
   track = shotTrack(shot, frame),
+  moving?: -1 | 1,
 ): Promise<string> {
   const { flyThrough, t, faces } = shot
   const front = slidesOf(flyThrough) === 'canvas' ? canvasOf(flyThrough) : undefined
@@ -45,8 +49,8 @@ export async function drawStill(
   ])
   const faceTrack = front ? flyThroughTrack(front, shot.stops, track) : track
   const [background, foreground] = await Promise.all([
-    world.still(flyThrough, track, t, frame),
-    front && canvas?.still(front, faceTrack, t, frame),
+    world.still(flyThrough, track, t, frame, moving),
+    front && canvas?.still(front, faceTrack, t, frame, moving),
   ])
   const planes = faces ? restPlanes(canvas ?? world, faceTrack, t) : []
   if (!foreground && !planes.length) return background

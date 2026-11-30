@@ -46,6 +46,7 @@ import {
   flyThroughDrive,
 } from '@gladoffice/artboard/export/video/fly-through-frames'
 import { pageShot } from '@gladoffice/artboard/fly-through/shot'
+import { revealAt, revealPage } from '@gladoffice/artboard/fly-through/reveal'
 import { slidesOf } from '@gladoffice/artboard/fly-through/slides'
 import { PER_PAGE_MS } from '@gladoffice/artboard/export/dialog-exports'
 import { exportAnimationCss, transitionAnimation } from '@gladoffice/artboard/animation/keyframes'
@@ -107,6 +108,8 @@ async function renderPage(
   const page = doc.pages[index]!
   const width = doc.width
   const height = pageHeight(doc, page)
+  // only a moment on the video's clock is drawn over black, as the export draws it (renderMoment)
+  document.body.style.background = ''
   // a deck's or a video's fly-through behind the page at its stop (fly-through.md, 5)
   const { node, dispose } = await mountRenderedPage(
     page,
@@ -186,6 +189,16 @@ async function renderMoment(
   doc: ArtboardDocument,
   time: number,
 ): Promise<{ width: number; height: number; index: number; local: number }> {
+  const size = await drawMoment(doc, time)
+  // black where no page or fill paints, as the export's frame (fly-through.md, 5, render)
+  document.body.style.background = '#000'
+  return size
+}
+
+async function drawMoment(
+  doc: ArtboardDocument,
+  time: number,
+): Promise<{ width: number; height: number; index: number; local: number }> {
   const plan = planVideo(doc, { pages: doc.pages.map((_, i) => i), perPage: PER_PAGE_MS })
   const at = videoAt(plan, time)
   const index = plan.pages[at.current]!.index
@@ -258,11 +271,23 @@ async function renderFlyThroughMove(
   )
   const index = plan.pages[at.current]!.index
   const before = plan.pages[at.previous!.index]!.index
+  const { from, to } = at.move!
+  // a revealing page at zoom reveal's share for its stop at t (11.3)
+  const revealed = (p: ArtboardDocument['pages'][number], i: number) => {
+    const stop = i === before ? from : i === index ? to : undefined
+    const r =
+      stop !== undefined && vs.track.stops[stop]?.stop.reveal ? revealAt(vs.track, t, stop) : 1
+    return r < 1 ? revealPage(p, r) : p
+  }
   // the pages without their fills and without the fly-through at rest
   const bare: ArtboardDocument = {
     ...doc,
     flyThrough: undefined,
-    pages: doc.pages.map((p) => ({ ...p, background: 'transparent', backgroundImage: undefined })),
+    pages: doc.pages.map((p, i) => ({
+      ...revealed(p, i),
+      background: 'transparent',
+      backgroundImage: undefined,
+    })),
   }
   const size = await renderFrame(bare, index, at.local)
   const { width, height } = size
@@ -285,19 +310,14 @@ async function renderFlyThroughMove(
     backdrop.append(host)
     mounted.push(fill)
   }
-  const shot = pageShot(doc, doc.pages[index]!, 'still')
-  if (shot) {
-    const { withStill } = await import('@gladoffice/artboard/fly-through/still')
-    const still = await withStill(
-      { ...shot, t, ...(mode === 'canvas' ? { faces: undefined } : {}) },
-      { width, height },
-    )
-    const img = new Image()
-    img.src = still.still!
-    await img.decode().catch(() => undefined)
-    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
-    backdrop.append(img)
-  }
+  // the fly-through moving the way the move goes, as the export draws it
+  const { flyThroughStillUrl } =
+    await import('@gladoffice/artboard/export/video/fly-through-picture')
+  const img = new Image()
+  img.src = await flyThroughStillUrl(vs, t, { moving: to > from ? 1 : -1 })
+  await img.decode().catch(() => undefined)
+  img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
+  backdrop.append(img)
   const dispose = shown!.dispose
   shown!.dispose = () => {
     for (const m of mounted) m.dispose()
@@ -330,8 +350,8 @@ async function renderFlyThroughMove(
     const planes = (await flyThroughPlanes(vs))(t)
     const persp = perspectiveOf(vs)
     for (const [stop, host] of [
-      [at.move!.from, underHost],
-      [at.move!.to, shown!.host],
+      [from, underHost],
+      [to, shown!.host],
     ] as const) {
       const plane = planes.find((p) => p.index === stop)
       if (!plane) {

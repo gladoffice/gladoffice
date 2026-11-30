@@ -8,11 +8,22 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createPage, createShape } from '../../utils/factory'
 import type { ArtboardDocument, Page } from '../../types'
-import type { FlyThrough } from '../../types-fly-through'
+import type { FlyThrough, StripFlyThrough } from '../../types-fly-through'
+import { themeLayers } from '../../fly-through/layers/presets'
+import { stripTheme, themeAssetIds } from '../../fly-through/strip/themes'
 import { flyThroughOf } from '../../fly-through/edit'
 import { ui } from '../uiState.svelte'
 import { closeEditor, cmd, openEditor, pointer, stubBrowser } from '../test-editor'
 import { flyThroughView } from './state.svelte'
+
+/** every library asset, as the platformer's panel reads it here */
+const SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>'
+vi.mock('./strip/library', () => ({
+  readAsset: async () => SVG,
+  libraryAssets: async () => [],
+  searchPieces: async () => [],
+}))
 
 beforeAll(async () => {
   stubBrowser()
@@ -155,7 +166,16 @@ describe('the kind chooser', () => {
     await shown('[data-fly-through-kind="strip"]')
     document.querySelector<HTMLElement>('[data-fly-through-kind="strip"]')!.click()
     await shown('[data-fly-through-panel="strip"]')
-    expect(editor.doc.flyThrough).toEqual({ kind: 'strip', theme: 'meadow' })
+    // choosing Platformer sets the meadow theme with its pieces, layers and hero, one undo step
+    const strip = editor.doc.flyThrough as StripFlyThrough
+    expect(strip).toMatchObject({
+      kind: 'strip',
+      theme: 'meadow',
+      hero: { asset: stripTheme('meadow').hero },
+    })
+    expect(strip.layers).toEqual(themeLayers(stripTheme('meadow')))
+    for (const id of themeAssetIds(stripTheme('meadow'))) expect(strip.assets?.[id], id).toBe(SVG)
+    expect(editor.past.length).toBe(before + 1)
     editor.undo()
     // the 3D object waits for its model: its panel shows, no fly-through yet
     await shown('[data-fly-through-kind="model"]')

@@ -92,7 +92,11 @@
   function choose(choice: FlyThroughKind) {
     const next = DEFAULTS[choice]
     flyThroughView.pending = next ? null : choice
-    if (next) editor.mapDocument((d) => setFlyThrough(d, next, target))
+    // a platformer's theme brings its pieces, layers and hero from the library (3.1)
+    if (choice === 'strip') {
+      const at = target
+      void import('./strip/actions').then((m) => m.newStrip(at, 'meadow'))
+    } else if (next) editor.mapDocument((d) => setFlyThrough(d, next, target))
   }
 
   const done = () => (ui.flyThrough = false)

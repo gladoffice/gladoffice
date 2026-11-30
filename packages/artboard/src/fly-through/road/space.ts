@@ -10,7 +10,7 @@ import { trackFlyThrough, type Track } from '../track'
 import type { RoadFlyThrough, SpaceFlyThrough } from '../../types-fly-through'
 import { spaceOfRoad } from '../space/from-road'
 import { spacePlanes, spaceShot } from '../space/planes'
-import { spaceLayerMatrices, spaceLayers } from '../space/back'
+import { spaceLayers, standingMatrices } from '../space/back'
 import { drawnLayers } from '../layers/fit'
 import { REST_DISTANCE, roadOf, type RoadCamera } from './camera'
 
@@ -56,11 +56,8 @@ export function roadLayers(track: Track, road: RoadFlyThrough) {
   const s = spaced(track, road)
   const flyThrough = { ...s.flyThrough, layers: drawnLayers(road), assets: road.assets }
   const placed = spaceLayers(flyThrough, s.track)
-  return {
-    placed,
-    at: (t: number, light: boolean) =>
-      spaceLayerMatrices(flyThrough, s.track, placed, t, { light }),
-  }
+  const mats = standingMatrices(placed)
+  return { placed, at: (_t: number, _light: boolean) => mats }
 }
 
 /** the stops' contents at t (2.4): the space's planes, each with the road's perspective */
