@@ -1,0 +1,201 @@
+// SPDX-License-Identifier: Apache-2.0
+// One file in two browser tabs (two pages in one browser context, so one profile and one
+// IndexedDB): each window keeps its own tabs and unsaved state, and both share the file's one
+// recovery copy. docs/spec/shell.md, Recovery: "Saving, and discarding at close, remove only
+// the recovery copy that tab wrote or opened from, atomically checking its contents; a copy
+// another window wrote since is newer work and stays", and "Closing a clean tab removes only
+// the last recovery copy written by that tab ... A copy written by another window survives."
+// There is no live sync, lock or read-only state between windows: none is specced.
+//
+// The second window gets the same file (the same file id, so the same recovery copy) the way
+// a reload does: it restores the session the first window stored (shell.md, Recovery: "Open
+// tabs come back after a reload").
+import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { dropFile, editor, fallbackFileApis } from './helpers'
+
+const name = 'shared.txt'
+const original = 'First line\n'
+const firstMarker = 'Window A edit 4471'
+const secondMarker = 'Window B edit 8812'
+
+/** The recovery copy the shell stored for the file, as text; null when none. */
+async function recoveryText(page: Page): Promise<string | null> {
+  return page.evaluate(
+    (name) =>
+      new Promise<string | null>((resolve) => {
+        const open = indexedDB.open('gladoffice-browser-v1')
+        open.onerror = () => resolve(null)
+        open.onsuccess = () => {
+          const db = open.result
+          if (!db.objectStoreNames.contains('autosaves')) {
+            db.close()
+            return resolve(null)
+          }
+          const read = db.transaction('autosaves').objectStore('autosaves').getAll()
+          read.onsuccess = () => {
+            const file = read.result.find((entry: { name: string }) => entry.name === name)
+            db.close()
+            resolve(file ? new TextDecoder().decode(file.bytes as Uint8Array) : null)
+          }
+          read.onerror = () => {
+            db.close()
+            resolve(null)
+          }
+        }
+      }),
+    name,
+  )
+}
+
+/** The tabs of the stored session (shell.session), as the next window restores them. */
+async function sessionTabs(page: Page): Promise<{ title: string; dirty: boolean }[]> {
+  return page.evaluate(
+    () =>
+      new Promise<{ title: string; dirty: boolean }[]>((resolve, reject) => {
+        const open = indexedDB.open('gladoffice-browser-v1')
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const db = open.result
+          const read = db.transaction('settings').objectStore('settings').get('shell.session')
+          read.onerror = () => {
+            db.close()
+            reject(read.error)
+          }
+          read.onsuccess = () => {
+            db.close()
+            resolve(read.result?.value.tabs ?? [])
+          }
+        }
+      }),
+  )
+}
+
+/** Window A: the file dropped and shown, its tab stored in the session. */
+async function openFirst(page: Page): Promise<void> {
+  await dropFile(page, name, Buffer.from(original), 'text/plain')
+  const code = await editor(page, 'code')
+  await expect(code.locator('.cm-content')).toContainText('First line')
+  await expect.poll(async () => (await sessionTabs(page)).map((tab) => tab.title)).toEqual([name])
+}
+
+/** Window B, in the same profile: it restores the stored session, so the same file's tab. */
+async function openSecond(context: BrowserContext): Promise<Page> {
+  const page = await context.newPage()
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await expect(page.locator('.tab', { hasText: name })).toHaveCount(1)
+  return page
+}
+
+/** Type at the end of the shown file in `page` and wait for its recovery copy to hold it. */
+async function typeAndCopy(page: Page, text: string): Promise<void> {
+  await page.bringToFront()
+  await page.locator('.tab', { hasText: name }).click()
+  const code = await editor(page, 'code')
+  await code.locator('.cm-content').click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type(text)
+  await expect(page.locator('.tab', { hasText: name })).toHaveClass(/is-dirty/)
+  // the copy follows the edit within seconds (docs/spec/quality.md, Data safety)
+  await expect
+    .poll(async () => (await recoveryText(page))?.includes(text), { timeout: 20_000 })
+    .toBe(true)
+}
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+})
+
+// shell.md, Recovery: "Open tabs come back after a reload. A tab comes back unsaved only if
+// it was unsaved, or its recovery copy differs from its saved file."
+test('a second window opens the tab another window edited, unsaved, with its edit', async ({
+  page,
+  context,
+}) => {
+  await openFirst(page)
+  await typeAndCopy(page, firstMarker)
+  await expect.poll(async () => (await sessionTabs(page))[0]?.dirty).toBe(true)
+  const second = await openSecond(context)
+  const tab = second.locator('.tab', { hasText: name })
+  await expect(tab).toHaveClass(/is-dirty/)
+  await tab.click()
+  const code = await editor(second, 'code')
+  await expect(code.locator('.cm-content')).toContainText(firstMarker)
+})
+
+// shell.md, Recovery: "Saving ... remove[s] only the recovery copy that tab wrote or opened
+// from, atomically checking its contents; a copy another window wrote since is newer work and
+// stays." (unit test: `saving keeps a newer recovery written by another window`)
+test("a save in one window keeps the other window's newer recovery copy", async ({
+  page,
+  context,
+}) => {
+  await openFirst(page)
+  const second = await openSecond(context)
+  await typeAndCopy(page, firstMarker)
+  // window B's copy replaces window A's: the same file, the same copy
+  await typeAndCopy(second, secondMarker)
+  expect(await recoveryText(page)).not.toContain(firstMarker)
+
+  await page.bringToFront()
+  const download = page.waitForEvent('download')
+  await (await editor(page, 'code')).locator('.cm-content').press('ControlOrMeta+s')
+  await download
+  // the tab is clean only once its own copy is handled (save.ts removes it first)
+  await expect(page.locator('.tab', { hasText: name })).not.toHaveClass(/is-dirty/)
+  const kept = await recoveryText(page)
+  expect(kept).toContain(secondMarker)
+  expect(kept).not.toContain(firstMarker)
+  // window A's save is not window B's: B's tab still holds unsaved work
+  // (shell.md, Recovery: "Only a successful save clears a tab's unsaved state.")
+  await expect(second.locator('.tab', { hasText: name })).toHaveClass(/is-dirty/)
+  await expect((await editor(second, 'code')).locator('.cm-content')).toContainText(secondMarker)
+})
+
+// shell.md, Recovery: "Saving, and discarding at close, remove only the recovery copy that tab
+// wrote or opened from ... a copy another window wrote since is newer work and stays."
+// (unit test: `discarding keeps a newer recovery written by another window`)
+test("discarding at close in one window keeps the other window's newer recovery copy", async ({
+  page,
+  context,
+}) => {
+  await openFirst(page)
+  const second = await openSecond(context)
+  await typeAndCopy(page, firstMarker)
+  await typeAndCopy(second, secondMarker)
+
+  await page.bringToFront()
+  await page.locator('.tab', { hasText: name }).locator('.tab-close').click()
+  await page
+    .getByRole('dialog')
+    .filter({ hasText: 'Save your changes?' })
+    .getByRole('button', { name: 'Discard changes', exact: true })
+    .click()
+  // the tab goes once its discard has run
+  await expect(page.locator('.tab')).toHaveCount(0)
+  expect(await recoveryText(page)).toContain(secondMarker)
+  await expect(second.locator('.tab', { hasText: name })).toHaveClass(/is-dirty/)
+})
+
+// shell.md, Recovery: "Closing a clean tab removes only the last recovery copy written by that
+// tab, atomically checking its contents before removal. A copy written by another window
+// survives." (acceptance: `closing a clean window preserves another window recovery`)
+test("closing a clean tab in one window keeps the other window's recovery copy", async ({
+  page,
+  context,
+}) => {
+  await openFirst(page)
+  const second = await openSecond(context)
+  await typeAndCopy(second, secondMarker)
+
+  await page.bringToFront()
+  const tab = page.locator('.tab', { hasText: name })
+  await expect(tab).not.toHaveClass(/is-dirty/)
+  await tab.locator('.tab-close').click()
+  // a clean tab closes without asking
+  await expect(page.locator('.tab')).toHaveCount(0)
+  await expect(page.getByRole('dialog').filter({ hasText: 'Save your changes?' })).toHaveCount(0)
+  expect(await recoveryText(page)).toContain(secondMarker)
+  await expect(second.locator('.tab', { hasText: name })).toHaveClass(/is-dirty/)
+})
