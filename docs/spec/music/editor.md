@@ -153,8 +153,10 @@ selected bars as cut does, without copying`.
   module Worker (same origin, `worker-src 'self'`) and plays through
   `AudioBufferSourceNode`s (Progressive playback below). After an edit the next render
   replaces the audio; playing continues from the same place, in the loop too. Render and Worker failures stop playback, clear the busy state, reject pending
-  sample requests and WAV exports, and show a message explaining how to retry; out-of-range
-  numeric settings block synthesis while the score stays open for correction.
+  sample requests and WAV exports, and show a message explaining how to retry; an out-of-range
+  tempo, mix, reverb or master setting blocks synthesis while the score stays open for
+  correction, while an instrument parameter out of range plays clamped to its range
+  (format-ops.md, File format).
   Play/Pause, Stop and Loop show no visible text, at any width (owner, 2026-11-20):
   everyone knows these three icons. Each is the toolbar's square icon button
   (`.gladoffice-tool-button`, 28 px; 44 px on a touch screen) with its state in its

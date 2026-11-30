@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { MusicRenderer, newScore, parseMusicFile, serializeText, type MusicDoc } from '@gladoffice/music-core'
+import {
+  MusicRenderer,
+  newScore,
+  paramSpecs,
+  parseMusicFile,
+  serializeText,
+  type MusicDoc,
+} from '@gladoffice/music-core'
 import { Player } from '../src/player.svelte'
 import type { RenderRequest, WorkerRequest } from '../src/render-worker'
 
@@ -139,6 +146,21 @@ describe('music player render failures', () => {
     await vi.runOnlyPendingTimersAsync()
     RenderWorker.latest.settle()
     expect((await recovered).left.every(Number.isFinite)).toBe(true)
+  })
+})
+
+describe('music player clamped parameters', () => {
+  it('the player plays a score whose instrument parameter is out of range', async () => {
+    const doc = score()
+    const [name, spec] = Object.entries(paramSpecs(doc.tracks[0]!.instrument.preset))[0]!
+    doc.tracks[0]!.instrument.params[name] = spec.max + 1
+    const subject = player()
+    subject.render(doc, 0)
+    const samples = subject.current()
+    await vi.runOnlyPendingTimersAsync()
+    expect(RenderWorker.latest.requests).toHaveLength(1)
+    RenderWorker.latest.settle()
+    expect((await samples).left.length).toBeGreaterThan(0)
   })
 })
 

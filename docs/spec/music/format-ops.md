@@ -132,9 +132,16 @@ track added on another merge in git into a valid file`; (`tools/tests/gladmusic-
     `preset`, `parameter`): "parameter “X” of preset Y is no longer used".
   - The editor lists both in its issue list (Check), the CLI's `music check` reports them,
     and the music library's gate refuses a delivery that has them (music-library.md,
-    Gate). Out-of-range values are unchanged: they open, `check` reports `param-range`, and
-    the editor's player does not synthesise until they are corrected (editor.md); the
-    synthesizer itself does not clamp them.
+    Gate).
+  - _A parameter out of its range_ (owner decision, 2026-11-30): the file opens and keeps
+    the value as written; it plays clamped to the preset's range (`effectiveParams`), and
+    `check` reports `param-range` as a warning (`scope: 'instrument'`). The editor's
+    player plays it. A tempo, mix, reverb or master value out of range stays a
+    `param-range` error, which still keeps the player from synthesising until it is
+    corrected (editor.md). Test (`packages/music-core/tests/preset-compat.test.ts`): `a
+parameter out of range plays clamped to the range, and the file keeps its value`;
+    (`apps/music/tests/player.test.ts`): `the player plays a score whose instrument
+parameter is out of range`.
 
   Tests (`packages/music-core/tests/preset-compat.test.ts`): `a file with a parameter the
 preset no longer has opens, drops it and says so`, `a file with a renamed preset opens
@@ -716,7 +723,7 @@ length are in sixteenths), for the UI and phase 2's `music_check`: bars under- o
 time signature (`bar-underfull`, `bar-overfull`), notes outside the instrument's range
 (`out-of-range`), unknown chord symbols (`unknown-chord`), unknown keys, also of a bar's
 key change (`unknown-key`), parameters out of range, also a bar's tempo or ramp
-(`param-range`), an instrument preset this version does not know (`unknown-preset`,
+(`param-range`; a warning for an instrument parameter, which plays clamped), an instrument preset this version does not know (`unknown-preset`,
 warning) and a parameter its preset no longer has (`unused-param`, warning; File format,
 Renamed and removed instruments), a form that is empty, a grace note with no note after it
 (`grace-dangling`, warning), a hairpin with no end (`hairpin-open`, warning) and a

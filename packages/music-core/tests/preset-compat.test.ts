@@ -10,6 +10,7 @@ import {
   defaultParams,
   effectiveParams,
   newScore,
+  paramSpecs,
   parseMusicFile,
   playedTrack,
   serializeText,
@@ -130,5 +131,30 @@ describe('renamed and removed instruments', () => {
     expect(
       rejected(unknown, [{ op: 'setTrackInstrument', track: 'melody', params: { tine: 1 } }]),
     ).toMatchObject({ error: expect.stringContaining('choose a preset first') })
+  })
+
+  it('a parameter out of range plays clamped to the range, and the file keeps its value', () => {
+    const [name, spec] = Object.entries(paramSpecs('epiano'))[0]!
+    for (const value of [spec.max + 5, spec.min - 5]) {
+      const text = written('melody', { preset: 'epiano', params: { [name]: value } })
+      const doc = parseMusicFile(text)
+      const melody = trackOf(doc, 'melody')
+      expect(melody.instrument.params[name]).toBe(value)
+      expect(writtenTrack(serializeText(doc), 'melody').instrument.params[name]).toBe(value)
+      expect(effectiveParams(melody)[name]).toBe(value > spec.max ? spec.max : spec.min)
+      expect(checkScore(doc).filter((i) => i.code === 'param-range')).toEqual([
+        expect.objectContaining({
+          severity: 'warning',
+          scope: 'instrument',
+          track: 'melody',
+          parameter: name,
+          value,
+        }),
+      ])
+    }
+    // a tempo out of range stays an error
+    const fast = newScore()
+    fast.global.bpm = 5000
+    expect(checkScore(fast).find((i) => i.code === 'param-range')?.severity).toBe('error')
   })
 })

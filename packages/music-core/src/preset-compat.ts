@@ -4,7 +4,14 @@
  * File format › Renamed and removed instruments). Add an entry in the change that renames or
  * removes; each entry stays for good, and an old name is never reused for another sound.
  */
-import { PRESETS, defaultParams, defaultTracks, type InstrumentPreset, type Track } from './model'
+import {
+  PRESETS,
+  defaultParams,
+  defaultTracks,
+  paramSpecs,
+  type InstrumentPreset,
+  type Track,
+} from './model'
 
 /** Presets renamed after Alpha: old name → new name. None so far. */
 export const PRESET_RENAMES: Record<string, InstrumentPreset> = {}
@@ -42,13 +49,18 @@ export function renamedInstrument<T extends { preset: string; params: Record<str
 }
 
 /**
- * The preset's parameters as they play: the track's values, defaults for any it leaves out.
- * A name the preset does not have is left out, and so are an unknown preset's own.
+ * The preset's parameters as they play: the track's values clamped to their ranges, defaults
+ * for any it leaves out. A name the preset does not have is left out, and so are an unknown
+ * preset's own.
  */
 export function effectiveParams(track: Pick<Track, 'instrument'>): Record<string, number> {
   const { preset, params } = track.instrument
   const out = defaultParams(preset)
-  if (knownPreset(preset)) for (const k in out) if (Object.hasOwn(params, k)) out[k] = params[k]!
+  if (!knownPreset(preset)) return out
+  const specs = paramSpecs(preset)
+  for (const k in out)
+    if (Object.hasOwn(params, k))
+      out[k] = Math.min(specs[k]!.max, Math.max(specs[k]!.min, params[k]!))
   return out
 }
 
