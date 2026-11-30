@@ -3,8 +3,10 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { gzipSync } from 'node:zlib'
 import { PNG } from 'pngjs'
 import { describe, expect, it, afterAll } from 'vitest'
+import { lexiconBucket } from '@gladoffice/artboard/search/lexicon-shards.mjs'
 import {
   MEASURE_VERSION,
   isCutout,
@@ -15,6 +17,7 @@ import {
 } from '../scripts/picture-measure.mjs'
 import {
   INDEX_FLAGS,
+  KEYWORD_SHARD_GZIP,
   checkLibrary,
   colourName,
   colourNames,
@@ -27,6 +30,7 @@ import {
   pictureUses,
   type IndexHead,
   type IndexRow,
+  type KeywordShard,
   type LibraryRecord,
 } from '../scripts/picture-records.mjs'
 import { buildLibrary, librarySources } from '../scripts/build-library.mjs'
@@ -35,10 +39,20 @@ import {
   browseOrder,
   decode,
   isStyleSample,
+  keywordTokens,
   pictureTerms,
+  queryTokens,
+  tokenShards,
   type LibraryEntry,
   type PictureKind,
 } from './picture-search'
+
+/** an index's keyword shards, in order */
+const shardsOf = (files: Record<string, unknown>) =>
+  Array.from(
+    { length: (files['index.json'] as IndexHead).keywordShards },
+    (_, n) => files[`keywords-${n}.json`] as KeywordShard,
+  )
 
 const tempDirs: string[] = []
 afterAll(() => {
@@ -344,7 +358,8 @@ describe('the browser index', () => {
       styles,
     )
     const head = files['index.json'] as IndexHead
-    const keywords = files['keywords.json'] as string[]
+    // every keyword once, in code-point order: the rows count positions in it
+    const keywords = ['still life', 'teapot']
     const [cut, person] = files['print.json'] as IndexRow[]
     expect(person).toEqual([
       'p--person.webp',
@@ -383,30 +398,68 @@ describe('the browser index', () => {
       keywordIds: [keywords.indexOf('teapot'), keywords.indexOf('still life')],
       suggested: true,
     })
-    // a search reads them in keywords.json
-    expect([...pictureTerms(head, [], keywords)(decode(cut!, head)).keywords]).toEqual(
+    // a search reads them in the keyword shards: the keywords and their words
+    const tokens = keywordTokens(shardsOf(files))
+    expect([...pictureTerms(head, [], tokens)(decode(cut!, head)).keywords]).toEqual(
       expect.arrayContaining(['teapot', 'still life', 'still', 'life']),
     )
     expect(files['print.text.json']).toEqual(['', ''])
   })
 
-  it('the keywords are a file of their own, read only by a search', () => {
-    const files = libraryIndex(
-      {
-        'a.webp': record({ styles: ['woodcut'], keywords: ['teapot', 'table'] }),
-        'b.webp': record({ styles: ['woodcut'], keywords: ['table', 'apple'] }),
-      },
-      styles,
+  it("the keywords are a token index in hashed shards, each within its budget, and a search reads only its tokens' shards", () => {
+    const pictures = Object.fromEntries(
+      Array.from({ length: 400 }, (_, i) => [
+        `p${i}.webp`,
+        record({ styles: ['woodcut'], keywords: [`thing ${i}`, `Café ${i % 7}`, 'table'] }),
+      ]),
     )
+    const size = (text: string) => gzipSync(text, { level: 9 }).length
+    const files = libraryIndex(pictures, styles, undefined, { size, keywordBudget: 1500 })
+    const head = files['index.json'] as IndexHead
     // not in the index a ranking, a restyle and a browse without a query read
-    expect(files['index.json']).not.toHaveProperty('keywords')
-    expect(files['keywords.json']).toEqual(['apple', 'table', 'teapot'])
-    // the package's index as built
+    expect(head).not.toHaveProperty('keywords')
+    expect(files).not.toHaveProperty(['keywords.json'])
+    const count = head.keywordShards
+    expect(count).toBeGreaterThan(1)
+    const shards = shardsOf(files)
+    expect(shards).toHaveLength(count)
+    shards.forEach((shard, n) => {
+      expect(size(JSON.stringify(shard))).toBeLessThanOrEqual(1500)
+      // each token in its hash's shard, folded
+      for (const token of Object.keys(shard)) {
+        expect(lexiconBucket(token, count)).toBe(n)
+        expect(token).toBe(
+          token
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, ''),
+        )
+      }
+    })
+    // every keyword and each of its words lead back to its position
+    const keywords = [...new Set(Object.values(pictures).flatMap((r) => r.keywords!))].sort(
+      (a, b) => (a < b ? -1 : a > b ? 1 : 0),
+    )
+    const tokens = keywordTokens(shards)
+    keywords.forEach((keyword, id) => {
+      const folded = keyword.toLowerCase().replace('é', 'e')
+      expect(tokens.get(id)).toEqual(expect.arrayContaining([folded, ...folded.split(' ')]))
+    })
+    // a search reads the shards of its tokens: its folded concepts and their singulars
+    const query = [{ concepts: ['Tables', 'paper texture'] }]
+    expect(queryTokens(query)).toEqual(['tables', 'table', 'paper texture'])
+    expect(tokenShards(queryTokens(query), count)).toEqual([
+      ...new Set(['tables', 'table', 'paper texture'].map((t) => lexiconBucket(t, count))),
+    ])
+    // the package's index as built: every shard within 24 KB gzip
     const dir = join(__dirname, 'library')
-    expect(JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8'))).not.toHaveProperty('keywords')
-    const listed = JSON.parse(readFileSync(join(dir, 'keywords.json'), 'utf8')) as string[]
-    expect(listed.length).toBeGreaterThan(1000)
-    expect([...listed].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))).toEqual(listed)
+    const built = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')) as IndexHead
+    expect(built).not.toHaveProperty('keywords')
+    expect(built.keywordShards).toBeGreaterThan(0)
+    for (let n = 0; n < built.keywordShards; n++)
+      expect(size(readFileSync(join(dir, `keywords-${n}.json`), 'utf8'))).toBeLessThanOrEqual(
+        KEYWORD_SHARD_GZIP,
+      )
   })
 
   it('the browser index rows carry the template count, the import day and the typical flag', () => {

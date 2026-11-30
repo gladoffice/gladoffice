@@ -5,9 +5,15 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, isAbsolute, join, resolve } from 'node:path'
 import { lexiconExpander, type Lexicon, type Slot } from '@gladoffice/artboard/search/expand'
-import type { IndexHead, IndexNames, IndexRow } from '@gladoffice/templates/picture-records'
+import type {
+  IndexHead,
+  IndexNames,
+  IndexRow,
+  KeywordShard,
+} from '@gladoffice/templates/picture-records'
 import {
   decode,
+  keywordTokens,
   pictureTerms,
   searchPictures,
   type DescribedEntry,
@@ -96,7 +102,12 @@ function load(files: PictureLibraryFiles): Library {
     terms: pictureTerms(
       head,
       [read<IndexNames>(join(files.index, 'names.en.json'))],
-      read<string[]>(join(files.index, 'keywords.json')),
+      // every keyword shard: a process reads them once
+      keywordTokens(
+        Array.from({ length: head.keywordShards }, (_, n) =>
+          read<KeywordShard>(join(files.index, `keywords-${n}.json`)),
+        ),
+      ),
     ),
     expand: lexiconExpander(read<Record<string, number>>(files.lexiconShards), (lang, n) =>
       read<Lexicon>(join(files.lexicon, `lexicon.${lang}.${n}.json`)),

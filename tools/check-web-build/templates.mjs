@@ -6,6 +6,7 @@ import { resolve } from 'node:path'
 import { brotliCompress, constants, gzipSync } from 'node:zlib'
 import { promisify } from 'node:util'
 import { categoryFileBudget } from '../../packages/templates/scripts/catalog-files.mjs'
+import { KEYWORD_SHARD_GZIP } from '../../packages/templates/scripts/picture-records.mjs'
 import {
   TEMPLATE_FOLDER,
   TEMPLATE_SHARDS,
@@ -207,26 +208,34 @@ export function pictureLibraryErrors(report) {
 /**
  * The image library's browser index (IMAGES.md §12), `files` as `{ path, gzip }` below
  * the template files' `library/` folder: each within 48 KB gzip (the shards, the extra
- * shards, the sentence files, the names files and `keywords.json` alike); an error without
- * `index.json` or, beside it, `keywords.json`, and, given its content `head`, for each file it lists (every part of a shard, every
- * extra shard, each with its sentence file) that is missing.
+ * shards, the sentence files and the names files alike), each keyword shard
+ * (`keywords-<n>.json`) within its own 24 KB; an error without `index.json` and, given its
+ * content `head`, for each file it lists (every part of a shard, every extra shard, each with
+ * its sentence file, every keyword shard it counts) that is missing.
  */
 export function pictureIndexErrors(files, head) {
   const errors = []
   if (!files.some(({ path }) => path === 'index.json'))
     errors.push('Missing the picture index (library/index.json)')
   const have = new Set(files.map(({ path }) => path))
-  if (have.has('index.json') && !have.has('keywords.json'))
-    errors.push('Missing library/keywords.json, the keywords the picture index rows name')
-  const listed = [...(head?.parts ?? []).flat(), ...(head?.extra ?? [])]
-  for (const stem of listed)
-    for (const path of [`${stem}.json`, `${stem}.text.json`])
-      if (!have.has(path)) errors.push(`Missing library/${path}, which library/index.json lists`)
-  for (const { path, gzip } of files)
-    if (gzip > PICTURE_INDEX_GZIP)
+  const listed = [...(head?.parts ?? []).flat(), ...(head?.extra ?? [])].flatMap((stem) => [
+    `${stem}.json`,
+    `${stem}.text.json`,
+  ])
+  const keywordFiles = Array.from(
+    { length: head?.keywordShards ?? 0 },
+    (_, n) => `keywords-${n}.json`,
+  )
+  for (const path of [...listed, ...keywordFiles])
+    if (!have.has(path)) errors.push(`Missing library/${path}, which library/index.json lists`)
+  for (const { path, gzip } of files) {
+    const keywords = /^keywords-\d+\.json$/.test(path)
+    const budget = keywords ? KEYWORD_SHARD_GZIP : PICTURE_INDEX_GZIP
+    if (gzip > budget)
       errors.push(
-        `library/${path} is ${gzip} bytes gzip, over the picture index budget of ${PICTURE_INDEX_GZIP / 1024} KB.`,
+        `library/${path} is ${gzip} bytes gzip, over the ${keywords ? 'keyword shard' : 'picture index'} budget of ${budget / 1024} KB.`,
       )
+  }
   return errors
 }
 

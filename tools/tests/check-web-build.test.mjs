@@ -965,7 +965,6 @@ test('stylepick and the picker dialog stay out of the shell and the catalogue in
 test('picture index shards stay within their gzip budget', () => {
   const files = (gzip) => [
     { path: 'index.json', gzip: 8000 },
-    { path: 'keywords.json', gzip: 8000 },
     { path: 'photo.json', gzip },
   ]
   assert.deepEqual(pictureIndexErrors(files(PICTURE_INDEX_GZIP)), [])
@@ -974,30 +973,39 @@ test('picture index shards stay within their gzip budget', () => {
     /library\/photo\.json .*budget of 48 KB/,
   )
   assert.match(pictureIndexErrors([]).join(), /Missing the picture index/)
-  // the keywords are a file of their own beside the index
+  // a keyword shard has a budget of its own: 24 KB
+  assert.deepEqual(
+    pictureIndexErrors([...files(1000), { path: 'keywords-0.json', gzip: 24 * 1024 }]),
+    [],
+  )
   assert.match(
-    pictureIndexErrors(files(1000).filter(({ path }) => path !== 'keywords.json')).join(),
-    /Missing library\/keywords\.json/,
+    pictureIndexErrors([...files(1000), { path: 'keywords-1.json', gzip: 24 * 1024 + 1 }]).join(),
+    /library\/keywords-1\.json .*keyword shard budget of 24 KB/,
   )
 })
 
 test('the picture index lists its parts, extra shards and sentence files, each within the budget', () => {
-  const head = { parts: [['photo', 'photo-2'], ['other']], extra: ['extra-1'] }
+  const head = { parts: [['photo', 'photo-2'], ['other']], extra: ['extra-1'], keywordShards: 2 }
   const files = [
     'index.json',
-    'keywords.json',
+    'keywords-0.json',
+    'keywords-1.json',
     'names.en.json',
     ...['photo', 'photo-2', 'other', 'extra-1'].flatMap((s) => [`${s}.json`, `${s}.text.json`]),
   ]
   const all = files.map((path) => ({ path, gzip: 1000 }))
   assert.deepEqual(pictureIndexErrors(all, head), [])
   const errors = pictureIndexErrors(
-    all.filter(({ path }) => path !== 'extra-1.text.json' && path !== 'photo-2.json'),
+    all.filter(
+      ({ path }) =>
+        path !== 'extra-1.text.json' && path !== 'photo-2.json' && path !== 'keywords-1.json',
+    ),
     head,
   )
   assert.deepEqual(errors, [
     'Missing library/photo-2.json, which library/index.json lists',
     'Missing library/extra-1.text.json, which library/index.json lists',
+    'Missing library/keywords-1.json, which library/index.json lists',
   ])
   const over = all.map((f) =>
     f.path === 'extra-1.text.json' ? { ...f, gzip: PICTURE_INDEX_GZIP + 1 } : f,

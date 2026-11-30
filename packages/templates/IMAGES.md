@@ -539,8 +539,8 @@ shard names, the text sides, the subjects and, for each subject, its similar sub
 list, the text side as a position in `sides`, flags as bits: 1 `crop-square-tight`, 2 cut-out,
 4 thumbnail, 8 not suggested; the subject as a position in `subjects`, or −1), followed by
 three more fields: the kind as a position in `kinds`, the colours as bits in the order of
-`colours` (both lists in `index.json`), and the keywords as positions in `keywords.json`
-(orientation and copy space are read from the aspect and the text side), and two for the
+`colours` (both lists in `index.json`), and the keywords as positions in the index's
+keyword list (orientation and copy space are read from the aspect and the text side), and two for the
 browse order (docs/spec/libraries.md, 8): how many templates use the picture, and its import
 day as a position in `days` (the manifest's `createdAt` dates, newest first; −1 for none).
 Flag 16 marks a typical picture (`origin: "typical"`). The pictures that
@@ -550,17 +550,26 @@ ranking never loads them, browsing and searching load every shard. The subject s
 (tooltips) are not in the shards: each shard has a file beside it, `<shard>.text.json`,
 with its rows' sentences in order, loaded when a tooltip of that shard is first needed.
 The keywords are not in `index.json` either (2026-11-30: the typical pictures' tags had
-pushed it over its budget): `keywords.json` lists them, every keyword once in code-point
-order, and is read with the first search (a non-empty query in the browser,
-`picture_search`, `design pictures`), never for a ranking, a restyle or a browse without a
-query. Every file stays within **48 KB gzip** (docs/spec/quality.md, Budgets); a shard the new
+pushed it over its budget), nor in one file (2026-11-30, after PX7: 17,206 keywords, 72 KB
+gzip). The keyword list (every keyword once in code-point order, which the rows' positions
+count in) is written as a token index in hashed shards, `keywords-0.json` …
+`keywords-<n−1>.json` (`index.json` gives `keywordShards`, n): a token is a keyword, folded
+(lower case, without diacritics), or one word of a multi-word keyword, and each shard maps
+its tokens (`lexiconBucket(token, n)`, the lexicon's FNV-1a hash) to the positions of the
+keywords they stand for (one number, or the positions in rising order, each after the first
+as its distance from the one before). n is the fewest shards that keep each within **24 KB
+gzip**, half the file budget, so a search reads little. A search reads only the shards of
+its tokens: the folded concepts of its positions after the lexicon expansion, and their
+singulars (`textures` → `texture`); a picture has a keyword token when one of its keyword
+positions is listed under it. Never for a ranking, a restyle or a browse without a query.
+The CLI reads every shard. Every file stays within **48 KB gzip** (docs/spec/quality.md, Budgets); a shard the new
 fields push over it is split (`<group>-2.json`…, all parts listed for the group). Tests:
 `the browser index lists library pictures in the shard of each of their groups`, `rows
 decode to the record they came from`, `every picture is in the browser index with its
 kind`, `pictures that are not suggested are only in the extra shards`, `colour names come
 from the palette by hue`, `orientation and copy space come from the aspect and the text
-side`, `keywords are the lexicon concepts of the subject sentence`, `the keywords are a file
-of their own, read only by a search`.
+side`, `keywords are the lexicon concepts of the subject sentence`, `the keywords are a token
+index in hashed shards, each within its budget, and a search reads only its tokens' shards`.
 
 **Searching** (2026-11-30). The library browser, the in-app agent's `picture_search` and the
 CLI's `design pictures` (docs/spec/ai.md, Outside agents) score a picture with one matcher,
@@ -581,8 +590,8 @@ the interface language's, English's
 for a query with a Latin letter, every language of the query's writing systems, and every
 Latin-script language once a Latin word is no term of those; so a word of any language is
 found whatever the interface language. Only the subject and style names shown stay in the
-interface language and English. Everything loads on first search: `keywords.json`, the
-lexicon shards the query needs, and for `picture_search` the sentence files. Tests: `picture_search finds a
+interface language and English. Everything loads on first search: the
+keyword shards and the lexicon shards the query needs, and for `picture_search` the sentence files. Tests: `picture_search finds a
 typical picture by one of its tags`, `picture_search finds pictures for a word in another
 language`, `with a German interface the picture browser finds pictures for a Chinese and a
 Spanish word`, `a query word that names a kind weighs that kind, also inside a lexicon
