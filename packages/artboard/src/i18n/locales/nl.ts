@@ -1704,7 +1704,6 @@ export default {
   'No uses found': 'Geen doelen gevonden',
   'Search models': 'Modellen zoeken',
   'No models found': 'Geen modellen gevonden',
-  // English until translated (docs/spec/author-names.md)
   'Split by effort': 'Uitsplitsen naar redeneerniveau',
   'Remove {name}': '{name} verwijderen',
   'Any style': 'Alle stijlen',

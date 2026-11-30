@@ -1698,7 +1698,6 @@ export default {
   'No uses found': '用途が見つかりません',
   'Search models': 'モデルを検索',
   'No models found': 'モデルが見つかりません',
-  // English until translated (docs/spec/author-names.md)
   'Split by effort': '推論の強度別に表示',
   'Remove {name}': '「{name}」を削除',
   'Any style': 'スタイル指定なし',

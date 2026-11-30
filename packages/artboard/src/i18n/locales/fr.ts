@@ -1710,7 +1710,6 @@ export default {
   'No uses found': 'Aucune finalité trouvée',
   'Search models': 'Rechercher des modèles',
   'No models found': 'Aucun modèle trouvé',
-  // English until translated (docs/spec/author-names.md)
   'Split by effort': 'Séparer par niveau de raisonnement',
   'Remove {name}': 'Retirer {name}',
   'Any style': 'Tous les styles',

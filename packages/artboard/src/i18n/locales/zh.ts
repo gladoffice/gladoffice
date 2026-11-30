@@ -1682,7 +1682,6 @@ export default {
   'No uses found': '未找到用途',
   'Search models': '搜索模型',
   'No models found': '未找到模型',
-  // English until translated (docs/spec/author-names.md)
   'Split by effort': '按推理强度细分',
   'Remove {name}': '移除{name}',
   'Any style': '不限风格',

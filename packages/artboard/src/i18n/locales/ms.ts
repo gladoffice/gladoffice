@@ -1706,7 +1706,6 @@ export default {
   'No uses found': 'Tiada tujuan ditemui',
   'Search models': 'Cari model',
   'No models found': 'Tiada model ditemui',
-  // English until translated (docs/spec/author-names.md)
   'Split by effort': 'Asingkan mengikut tahap penaakulan',
   'Remove {name}': 'Alih keluar {name}',
   'Any style': 'Semua gaya',

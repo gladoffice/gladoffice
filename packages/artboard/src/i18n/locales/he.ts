@@ -1689,7 +1689,6 @@ export default {
   'No uses found': 'לא נמצאו ייעודים',
   'Search models': 'חיפוש מודלים',
   'No models found': 'לא נמצאו מודלים',
-  // English until translated (docs/spec/author-names.md)
   'Split by effort': 'פיצול לפי עומק החשיבה',
   'Remove {name}': 'הסרת {name}',
   'Any style': 'כל סגנון',

@@ -1693,7 +1693,6 @@ export default {
   'No uses found': 'لم يتم العثور على أغراض',
   'Search models': 'البحث عن نماذج',
   'No models found': 'لم يُعثر على نماذج',
-  // English until translated (docs/spec/author-names.md)
   'Split by effort': 'تقسيم حسب مستوى الاستدلال',
   'Remove {name}': 'إزالة {name}',
   'Any style': 'كل الأنماط',

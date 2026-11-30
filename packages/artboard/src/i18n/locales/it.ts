@@ -1707,7 +1707,6 @@ export default {
   'No uses found': 'Nessuno scopo trovato',
   'Search models': 'Cerca modelli',
   'No models found': 'Nessun modello trovato',
-  // English until translated (docs/spec/author-names.md)
   'Split by effort': 'Separa per livello di ragionamento',
   'Remove {name}': 'Rimuovi {name}',
   'Any style': 'Qualsiasi stile',
