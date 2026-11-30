@@ -166,6 +166,34 @@ it('PDF measure dialog calibrates points and saves an undoable measurement', asy
   expect(readAnnotations(documentStore.getState().doc!, 0)).toHaveLength(0);
 });
 
+it('PDF measure dialog Clear points drops every point and saves nothing', async () => {
+  vi.stubGlobal('PointerEvent', MouseEvent);
+  const close = setup(MeasureDialog);
+  const canvas = await screen.findByTestId('measure-canvas');
+  vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+    left: 0,
+    top: 0,
+    width: 595,
+    height: 842,
+  } as DOMRect);
+  const point = (x: number) =>
+    flushSync(() => fireEvent.pointerDown(canvas, { clientX: x, clientY: 100 }));
+  const clear = () => screen.getByRole<HTMLButtonElement>('button', { name: t('measure.clear') });
+  const save = () => screen.getByTestId<HTMLButtonElement>('measure-save');
+  expect(clear().disabled).toBe(true);
+  point(100);
+  point(200);
+  expect(canvas.querySelectorAll('circle')).toHaveLength(2);
+  expect(save().disabled).toBe(false);
+  click(clear());
+  expect(canvas.querySelectorAll('circle')).toHaveLength(0);
+  expect(canvas.querySelector('polyline')?.getAttribute('points') ?? '').toBe('');
+  expect(save().disabled).toBe(true);
+  expect(clear().disabled).toBe(true);
+  expect(close).not.toHaveBeenCalled();
+  expect(readAnnotations(documentStore.getState().doc!, 0)).toHaveLength(0);
+});
+
 it('PDF batch dialog reorders files and exports processed PDFs', async () => {
   openFiles.mockResolvedValue([
     { name: 'first.pdf', bytes: await makeFixture('blank') },
@@ -174,6 +202,11 @@ it('PDF batch dialog reorders files and exports processed PDFs', async () => {
   setup(BatchDialog);
   click(screen.getByTestId('batch-choose'));
   await waitFor(() => expect(screen.getByText('1. first.pdf')).toBeInTheDocument());
+  click(screen.getByRole('button', { name: `${t('batch.moveUp')} 2` }));
+  expect(screen.getByText('1. second.pdf')).toBeInTheDocument();
+  click(screen.getByRole('button', { name: `${t('batch.moveDown')} 1` }));
+  expect(screen.getByText('1. first.pdf')).toBeInTheDocument();
+  expect(screen.getByText('2. second.pdf')).toBeInTheDocument();
   click(screen.getByRole('button', { name: `${t('batch.moveUp')} 2` }));
   expect(screen.getByText('1. second.pdf')).toBeInTheDocument();
   select(screen.getByRole('combobox'), '2');

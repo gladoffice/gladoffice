@@ -183,6 +183,81 @@
       "pattern": "\\{\"op\":\"(pdf_[a-z_]+)\"",
       "prefix": "headless.",
       "min": 9
+    },
+    {
+      "id": "busy",
+      "files": [
+        "apps/pdf/src/app/components/Busy.svelte"
+      ],
+      "pattern": "data-testid=\"busy-(cancel)\"",
+      "prefix": "busy."
+    },
+    {
+      "id": "batch-order",
+      "files": [
+        "apps/pdf/src/app/components/dialogs/BatchDialog.svelte"
+      ],
+      "pattern": "t\\('batch\\.(move(?:Up|Down))'\\)",
+      "prefix": "dialog.batch-",
+      "min": 2
+    },
+    {
+      "id": "measure-points",
+      "files": [
+        "apps/pdf/src/app/components/dialogs/MeasureDialog.svelte"
+      ],
+      "pattern": "t\\((?:calibrating \\? '[\\w.]+' : )?'measure\\.(calibrate|undoPoint|clear)'\\)",
+      "prefix": "dialog.measure-",
+      "min": 3
+    },
+    {
+      "id": "quick-sign-saved",
+      "files": [
+        "apps/pdf/src/app/components/dialogs/QuickSignDialog.svelte"
+      ],
+      "pattern": "((?<=title=\\{t\\('quickSign\\.)use(?='\\)\\})|(?<=class=\")remove(?=\"))",
+      "prefix": "dialog.quickSign-",
+      "min": 2
+    },
+    {
+      "id": "ribbon-more",
+      "files": [
+        "apps/pdf/src/app/components/ribbon/Ribbon.svelte"
+      ],
+      "pattern": "data-testid=\"tab-(more)\"",
+      "prefix": "ribbon.tab-"
+    },
+    {
+      "id": "form-fill-signature",
+      "files": [
+        "apps/pdf/src/app/components/stage/FormFillControl.svelte"
+      ],
+      "pattern": "t\\('quickSign\\.(fillField)'\\)",
+      "prefix": "stage."
+    },
+    {
+      "id": "status-shortcuts",
+      "files": [
+        "apps/pdf/src/app/components/StatusBar.svelte"
+      ],
+      "pattern": "<ShortcutsButton\\s+label=\\{t\\('status\\.(shortcuts)'\\)\\}",
+      "prefix": "status."
+    },
+    {
+      "id": "comment-margin-select",
+      "files": [
+        "apps/pdf/src/web-svelte/CommentMargin.svelte"
+      ],
+      "pattern": "data-testid=\"margin-(select)\"",
+      "prefix": "comment-margin."
+    },
+    {
+      "id": "heading-outline-toggle",
+      "files": [
+        "apps/pdf/src/web-svelte/HeadingOutline.svelte"
+      ],
+      "pattern": "aria-label=\\{t\\('view\\.(subheadings)'\\)\\}",
+      "prefix": "heading-outline."
     }
   ],
   "commands": [
@@ -4470,6 +4545,139 @@
       "defined": "apps/pdf/src/headless/catalog.ts",
       "tests": [
         "packages/cli/tests/pdf-apply.test.ts › pdf apply splits by ranges into files next to the output and leaves the source alone"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "busy.cancel",
+      "label": "Cancel (busy)",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/components/Busy.svelte",
+      "tests": [
+        "apps/pdf/tests/app/busy.test.ts › PDF busy progress stays above dialogs and cancels the operation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.batch-moveUp",
+      "label": "Move up",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/components/dialogs/BatchDialog.svelte",
+      "tests": [
+        "apps/pdf/tests/app/svelte-remaining-dialogs.test.ts › PDF batch dialog reorders files and exports processed PDFs"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.batch-moveDown",
+      "label": "Move down",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/components/dialogs/BatchDialog.svelte",
+      "tests": [
+        "apps/pdf/tests/app/svelte-remaining-dialogs.test.ts › PDF batch dialog reorders files and exports processed PDFs"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.measure-calibrate",
+      "label": "Calibrate",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/components/dialogs/MeasureDialog.svelte",
+      "tests": [
+        "apps/pdf/tests/app/svelte-remaining-dialogs.test.ts › PDF measure dialog calibrates points and saves an undoable measurement"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.measure-undoPoint",
+      "label": "Undo point",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/components/dialogs/MeasureDialog.svelte",
+      "tests": [
+        "apps/pdf/tests/app/svelte-remaining-dialogs.test.ts › PDF measure dialog calibrates points and saves an undoable measurement"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.measure-clear",
+      "label": "Clear points",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/components/dialogs/MeasureDialog.svelte",
+      "tests": [
+        "apps/pdf/tests/app/svelte-remaining-dialogs.test.ts › PDF measure dialog Clear points drops every point and saves nothing"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.quickSign-use",
+      "label": "Use a saved signature",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/components/dialogs/QuickSignDialog.svelte",
+      "tests": [
+        "apps/pdf/tests/app/quick-sign-image-tools.test.ts › ordinary image signatures still use free placement and support saved reuse and deletion"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "dialog.quickSign-remove",
+      "label": "Remove (saved signature)",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/components/dialogs/QuickSignDialog.svelte",
+      "tests": [
+        "apps/pdf/tests/app/quick-sign-image-tools.test.ts › ordinary image signatures still use free placement and support saved reuse and deletion"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon.tab-more",
+      "label": "More tabs",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/Ribbon.svelte",
+      "tests": [
+        "e2e/web/narrow.spec.ts"
+      ],
+      "status": "covered",
+      "note": "The narrow-window spec reaches every hidden PDF tab through More (its reach helper) and checks the tab shows."
+    },
+    {
+      "id": "stage.fillField",
+      "label": "Add visual signature",
+      "surface": "canvas",
+      "defined": "apps/pdf/src/app/components/stage/FormFillControl.svelte",
+      "tests": [
+        "apps/pdf/tests/app/quick-sign-image-tools.test.ts › an empty writable signature widget launches its captured visual target",
+        "e2e/web/pdf-acceptance-sign.spec.ts › PDF clicking an empty signature field fits a typed signature inside it without signing it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "status.shortcuts",
+      "label": "Keyboard shortcuts",
+      "surface": "status-bar",
+      "defined": "apps/pdf/src/app/components/StatusBar.svelte",
+      "tests": [
+        "apps/pdf/tests/app/pdf-status-outline-buttons.test.ts › PDF status bar Keyboard shortcuts opens the list of the keys the editor handles",
+        "apps/pdf/tests/app/shortcut-rows.test.ts › every PDF shortcut row is a key the PDF editor handles"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "comment-margin.select",
+      "label": "Comment thread (select)",
+      "surface": "panel",
+      "defined": "apps/pdf/src/web-svelte/CommentMargin.svelte",
+      "tests": [
+        "apps/pdf/tests/app/svelte-comment-margin.test.ts › selects existing identities and deletes a reply through the same mutation callback"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "heading-outline.subheadings",
+      "label": "Subheadings (expand / collapse)",
+      "surface": "panel",
+      "defined": "apps/pdf/src/web-svelte/HeadingOutline.svelte",
+      "tests": [
+        "apps/pdf/tests/app/pdf-status-outline-buttons.test.ts › PDF heading outline Subheadings hides and shows the headings under a heading"
       ],
       "status": "covered"
     }
