@@ -1707,7 +1707,7 @@ export default {
   'Search models': 'Cari model',
   'No models found': 'Tiada model ditemui',
   // English until translated (docs/spec/author-names.md)
-  'Split by effort': 'Split by effort',
+  'Split by effort': 'Asingkan mengikut tahap penaakulan',
   'Remove {name}': 'Alih keluar {name}',
   'Any style': 'Semua gaya',
   Formats: 'Format',
@@ -2679,7 +2679,7 @@ export default {
     'Muzik bermula bersama halaman dalam “Bentang” dan dalam laman yang dieksport.',
   'Rendering…': 'Merender…',
   'The music could not be added.': 'Muzik tidak dapat ditambah.',
-  'Background music loading… {percent}%': 'Background music loading… {percent}%',
+  'Background music loading… {percent}%': 'Memuatkan muzik latar… {percent}%',
   'Handouts (Word)': 'Risalah (Word)',
   'Slides with their notes': 'Slaid beserta nota',
   Word: 'Word',

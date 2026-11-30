@@ -1690,7 +1690,7 @@ export default {
   'Search models': 'חיפוש מודלים',
   'No models found': 'לא נמצאו מודלים',
   // English until translated (docs/spec/author-names.md)
-  'Split by effort': 'Split by effort',
+  'Split by effort': 'פיצול לפי עומק החשיבה',
   'Remove {name}': 'הסרת {name}',
   'Any style': 'כל סגנון',
   Formats: 'פורמטים',
@@ -2581,7 +2581,7 @@ export default {
     'המוזיקה מתחילה עם העמוד ב״הצגה״ ובאתר המיוצא.',
   'Rendering…': 'מעבד…',
   'The music could not be added.': 'לא ניתן להוסיף את המוזיקה.',
-  'Background music loading… {percent}%': 'Background music loading… {percent}%',
+  'Background music loading… {percent}%': 'טוען מוזיקת רקע… {percent}%',
   'Handouts (Word)': 'דפי עזר (Word)',
   'Slides with their notes': 'שקופיות עם ההערות שלהן',
   Word: 'Word',

@@ -598,4 +598,7 @@ export default {
   clef_bass: 'مفتاح فا',
   clef_alto: 'مفتاح دو (ألتو)',
   clef_tenor: 'مفتاح دو (تينور)',
+  issueUnknownPreset:
+    'لا تتوفر الآلة «{preset}» في هذا الإصدار. يُشغَّل المسار باستخدام {fallback} بدلًا منها.',
+  issueUnusedParam: 'لم يعد الإعداد «{parameter}» للآلة {preset} مستخدمًا.',
 } satisfies MusicStrings

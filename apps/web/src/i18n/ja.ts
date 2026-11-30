@@ -770,9 +770,9 @@ export default {
   hiddenDataExternalLinks: '他のファイルへのリンク',
   hiddenDataMacros: 'マクロ',
   hiddenDataEditProperties: '編集…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: '別のウィンドウで開いています',
+  openElsewhereText: 'このファイルは別のウィンドウで開いています。ここでは読み取り専用です。',
+  openElsewhereEditHere: 'ここで編集',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    '「{name}」は別のウィンドウで開いているため、このウィンドウでは保存されませんでした。先に「ここで編集」を選んでください。',
 } satisfies ShellStrings

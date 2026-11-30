@@ -598,4 +598,7 @@ export default {
   clef_bass: 'Khóa Fa',
   clef_alto: 'Khóa Đô (alto)',
   clef_tenor: 'Khóa Đô (tenor)',
+  issueUnknownPreset:
+    'Phiên bản này không có nhạc cụ “{preset}”. Khi phát, rãnh nhạc sẽ dùng {fallback} thay thế.',
+  issueUnusedParam: 'Cài đặt “{parameter}” của {preset} không còn được dùng.',
 } satisfies MusicStrings

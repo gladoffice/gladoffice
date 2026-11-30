@@ -602,4 +602,7 @@ export default {
   clef_bass: 'Kunci F (bas)',
   clef_alto: 'Kunci C (alto)',
   clef_tenor: 'Kunci C (tenor)',
+  issueUnknownPreset:
+    'Instrumen “{preset}” tidak tersedia pada versi ini. Trek diputar dengan {fallback} sebagai gantinya.',
+  issueUnusedParam: 'Pengaturan “{parameter}” untuk {preset} tidak lagi digunakan.',
 } satisfies MusicStrings

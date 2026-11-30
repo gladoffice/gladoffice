@@ -754,9 +754,9 @@ export default {
   hiddenDataExternalLinks: 'ลิงก์ไปยังไฟล์อื่น',
   hiddenDataMacros: 'แมโคร',
   hiddenDataEditProperties: 'แก้ไข…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: 'ไฟล์เปิดอยู่ในหน้าต่างอื่น',
+  openElsewhereText: 'ไฟล์นี้เปิดอยู่ในหน้าต่างอื่น ในหน้าต่างนี้จะอ่านได้อย่างเดียว',
+  openElsewhereEditHere: 'แก้ไขที่นี่',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    'ไฟล์ “{name}” เปิดอยู่ในหน้าต่างอื่น จึงไม่ได้บันทึกในหน้าต่างนี้ ให้เลือก “แก้ไขที่นี่” ก่อน',
 } satisfies ShellStrings

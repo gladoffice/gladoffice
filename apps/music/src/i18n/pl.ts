@@ -608,4 +608,7 @@ export default {
   clef_bass: 'Klucz basowy',
   clef_alto: 'Klucz altowy',
   clef_tenor: 'Klucz tenorowy',
+  issueUnknownPreset:
+    'W tej wersji nie ma instrumentu „{preset}”. Zamiast niego na ścieżce słychać instrument „{fallback}”.',
+  issueUnusedParam: 'Ustawienie „{parameter}” instrumentu „{preset}” nie jest już używane.',
 } satisfies MusicStrings

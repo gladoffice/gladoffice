@@ -756,9 +756,9 @@ export default {
   hiddenDataExternalLinks: 'ارتباطات بملفات أخرى',
   hiddenDataMacros: 'وحدات الماكرو',
   hiddenDataEditProperties: 'تحرير…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: 'الملف مفتوح في نافذة أخرى',
+  openElsewhereText: 'هذا الملف مفتوح في نافذة أخرى. وهو هنا للقراءة فقط.',
+  openElsewhereEditHere: 'تحرير هنا',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    'الملف «{name}» مفتوح في نافذة أخرى، لذلك لم يُحفظ هنا. اختر «تحرير هنا» أولًا.',
 } satisfies ShellStrings

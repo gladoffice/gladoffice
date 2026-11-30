@@ -1700,7 +1700,7 @@ export default {
   'Search models': 'Hledat modely',
   'No models found': 'Žádné modely nenalezeny',
   // English until translated (docs/spec/author-names.md)
-  'Split by effort': 'Split by effort',
+  'Split by effort': 'Rozdělit podle úrovně uvažování',
   'Remove {name}': 'Odebrat {name}',
   'Any style': 'Libovolný styl',
   Formats: 'Formáty',
@@ -2649,7 +2649,7 @@ export default {
     'Hudba se spustí společně se stránkou v režimu „Prezentovat“ a na exportovaném webu.',
   'Rendering…': 'Generování zvuku…',
   'The music could not be added.': 'Hudbu se nepodařilo přidat.',
-  'Background music loading… {percent}%': 'Background music loading… {percent}%',
+  'Background music loading… {percent}%': 'Načítá se hudba na pozadí… {percent}%',
   'Handouts (Word)': 'Podklady pro posluchače (Word)',
   'Slides with their notes': 'Snímky včetně poznámek',
   Word: 'Word',

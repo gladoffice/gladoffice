@@ -602,4 +602,7 @@ export default {
   clef_bass: 'ヘ音記号',
   clef_alto: 'ハ音記号（アルト）',
   clef_tenor: 'ハ音記号（テノール）',
+  issueUnknownPreset:
+    'このバージョンには楽器「{preset}」がないため、このトラックは{fallback}で再生されます。',
+  issueUnusedParam: '{preset}の設定「{parameter}」は使われなくなりました。',
 } satisfies MusicStrings

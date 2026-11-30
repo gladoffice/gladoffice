@@ -611,4 +611,7 @@ export default {
   clef_bass: 'Clave de fa',
   clef_alto: 'Clave de do (alto)',
   clef_tenor: 'Clave de do (tenor)',
+  issueUnknownPreset:
+    'Esta versión no incluye el instrumento «{preset}». En su lugar, la pista se reproduce con {fallback}.',
+  issueUnusedParam: 'Ya no se usa el ajuste «{parameter}» de {preset}.',
 } satisfies MusicStrings

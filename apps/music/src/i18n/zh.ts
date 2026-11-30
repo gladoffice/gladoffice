@@ -591,4 +591,6 @@ export default {
   clef_bass: '低音谱号',
   clef_alto: '中音谱号',
   clef_tenor: '次中音谱号',
+  issueUnknownPreset: '此版本没有乐器“{preset}”，此音轨将改用{fallback}播放。',
+  issueUnusedParam: '乐器{preset}的“{parameter}”设置已不再使用。',
 } satisfies MusicStrings

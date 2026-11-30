@@ -617,10 +617,7 @@ export const en = {
   issueUnusedParam: 'The setting “{parameter}” of {preset} is no longer used.',
 }
 export type MusicKey = keyof typeof en
-/** English keys still waiting for their translations: until then they show in English. */
-type PendingKey = 'issueUnknownPreset' | 'issueUnusedParam'
-export type MusicStrings = Record<Exclude<MusicKey, PendingKey>, string> &
-  Partial<Record<PendingKey, string>>
+export type MusicStrings = Record<MusicKey, string>
 export interface MusicMessage {
   key: MusicKey
   params?: Params

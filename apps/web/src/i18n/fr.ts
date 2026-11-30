@@ -784,9 +784,9 @@ export default {
   hiddenDataExternalLinks: 'Liens vers d’autres fichiers',
   hiddenDataMacros: 'Macros',
   hiddenDataEditProperties: 'Modifier…',
-  openElsewhereLabel: 'Open in another window',
-  openElsewhereText: 'This file is open in another window. It is read-only here.',
-  openElsewhereEditHere: 'Edit here',
+  openElsewhereLabel: 'Fichier ouvert dans une autre fenêtre',
+  openElsewhereText: 'Ce fichier est ouvert dans une autre fenêtre. Ici, il est en lecture seule.',
+  openElsewhereEditHere: 'Modifier ici',
   openElsewhereSaveBlocked:
-    '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+    'Le fichier « {name} » est ouvert dans une autre fenêtre et n’a donc pas été enregistré ici. Choisissez d’abord « Modifier ici ».',
 } satisfies ShellStrings
