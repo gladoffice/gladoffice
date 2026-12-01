@@ -139,7 +139,8 @@ test('import requires the .px beside a pixel SVG, refuses a mismatch and copies 
   const out = tempDir()
   const sources = tempDir()
   const quiet = () => {}
-  writeFileSync(join(from, `${name}.svg`), golden(`${name}.svg`))
+  const source = golden(`${name}.px`).replace(/^author: .*$/m, 'author: Test')
+  writeFileSync(join(from, `${name}.svg`), build(source))
   const missing = await importAssets({
     approved: [name],
     from: [from],
@@ -149,10 +150,7 @@ test('import requires the .px beside a pixel SVG, refuses a mismatch and copies 
     log: quiet,
   })
   assert.match(missing.refused[0].reasons[0], /not beside/)
-  writeFileSync(
-    join(from, `${name}.px`),
-    golden(`${name}.px`).replace(/^name: .*$/m, 'name: Other'),
-  )
+  writeFileSync(join(from, `${name}.px`), source.replace(/^name: .*$/m, 'name: Other'))
   const mismatch = await importAssets({
     approved: [name],
     from: [from],
@@ -162,7 +160,7 @@ test('import requires the .px beside a pixel SVG, refuses a mismatch and copies 
     log: quiet,
   })
   assert.match(mismatch.refused[0].reasons[0], /not the build/)
-  writeFileSync(join(from, `${name}.px`), golden(`${name}.px`))
+  writeFileSync(join(from, `${name}.px`), source)
   const ok = await importAssets({
     approved: [name],
     from: [from],
@@ -172,7 +170,7 @@ test('import requires the .px beside a pixel SVG, refuses a mismatch and copies 
     log: quiet,
   })
   assert.deepEqual(ok.added, [name])
-  assert.equal(readFileSync(join(sources, `${name}.px`), 'utf8'), golden(`${name}.px`))
+  assert.equal(readFileSync(join(sources, `${name}.px`), 'utf8'), source)
   assert.ok(existsSync(join(out, 'bundles', 'tiles--pixel.json')))
   const index = JSON.parse(readFileSync(join(out, 'index.json'), 'utf8'))
   assert.deepEqual(
