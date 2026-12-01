@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentToolCapability, AgentToolDef } from '@gladoffice/platform'
-import { guideTool, opNamesArray, type GuideTopic } from '@gladoffice/platform/op-catalog'
+import { guideTool, type GuideTopic } from '@gladoffice/platform/op-catalog'
 import { designGuideTopics, designOpCatalogBody } from './design-ops'
 import { STYLE_PROMPT_KINDS } from '../stylepicker/types'
 import { WRITE_CONTENT_INPUT } from './content'
@@ -69,8 +69,11 @@ export function artboardTools(): ArtboardTools {
   const catalog = designOpCatalogBody()
   if (cache && madeFrom === catalog) return cache
   madeFrom = catalog
+  // the op names once, in design_apply's description by guide topic (no enum: the CLI's MCP
+  // schemas list none either, mcp-op-names.test.ts; the surface checks each op's name)
   const opsSchema = {
-    ...opNamesArray(catalog),
+    type: 'array',
+    items: { type: 'object', properties: { op: { type: 'string' } }, required: ['op'] },
     description: 'design ops, each with "op" and the fields its guide topic lists',
   }
   const pageInput = {

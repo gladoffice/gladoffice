@@ -113,8 +113,11 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   descriptions), notes and examples; an unknown topic is refused with the topic list
   and a did-you-mean. Code & Text has four small ops and keeps its typed schema and no
   guide.
-- **Op catalogs by name.** `design_apply` advertises its `ops` as `{op: enum}` items
-  (`opNamesArray`) and lists the ops of each topic in its description; the topics are
+- **Op catalogs by name.** `design_apply` advertises its `ops` as `{op: string}` items
+  and lists the ops of each topic in its description, the one list of its op names (no
+  enum since 2026-12-01, as in the MCP schemas: an unknown name is refused with the
+  supported ops and a guess, `an unknown op name is refused with the supported ops and a
+guess`); the image and 3D agents keep `opNamesArray`. The topics are
   the catalog's groups (`opGroupTopics`; the element fields join `elements`). Sheets'
   `propose_operations` lists its ops by guide in its description as before; its guides
   (writing, formatting, layout, …) are the topics (the tool was `load_guide`).
@@ -140,7 +143,7 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   The CLI validates every op server-side as before: an unknown op name is the structured
   `unknown_op` failure with `did_you_mean` and the supported names, never a client-side
   schema refusal. No MCP tool schema enumerates op names, so a new op costs no tool-list
-  bytes. The in-app agents keep `opNamesArray` (their own catalogs and budgets). The
+  bytes. The image and 3D agents keep `opNamesArray` (their own catalogs and budgets). The
   `--compact-schemas` option is gone: the default is smaller than it was.
 - **Budgets** (bytes of `JSON.stringify(manifest)` or of the MCP `tools/list` result;
   about 4 bytes a token), measured 2026-10-17 with every optional tool offered:

@@ -1062,6 +1062,19 @@ describe('design ops refuse what the editor would not make', () => {
     expect(el<ShapeElement>('a').shapeId).toBe('circle')
   })
 
+  it('an unknown op name is refused with the supported ops and a guess', async () => {
+    // design_apply's schema lists no op enum (its description names the ops by topic)
+    const { result, before } = await apply('unknown op', [{ op: 'addElemnt', page: 0 }])
+    expect(result.isError).toBe(true)
+    const { failure } = JSON.parse(result.output) as {
+      failure: { error: string; reason?: string; did_you_mean?: string }
+    }
+    expect(failure.error).toMatch(/unknown op "addElemnt"\. Supported ops: \[/)
+    expect(failure.error).toContain('addElement')
+    expect(JSON.stringify(failure)).toContain('addElement')
+    expect(serializeDoc(editor.doc)).toEqual(before)
+  })
+
   it('an unknown shape name is refused with the valid names', async () => {
     const { result } = await apply('unknown shape', [
       { op: 'addElement', page: 0, element: { type: 'shape', shapeId: 'flame' } },
