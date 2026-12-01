@@ -920,6 +920,24 @@
       "status": "covered"
     },
     {
+      "id": "editor-op.autofit_col_width",
+      "surface": "ai-op",
+      "defined": "apps/sheets/src/renderer/op-executor/autofit.ts",
+      "tests": [
+        "apps/sheets/tests/shared-agent-ops.test.ts › autofitColWidth sends the ribbon's column autofit over whole columns of the op's sheet"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editor-op.autofit_row_height",
+      "surface": "ai-op",
+      "defined": "apps/sheets/src/renderer/op-executor/autofit.ts",
+      "tests": [
+        "apps/sheets/tests/shared-agent-ops.test.ts › autofitRowHeight turns whole rows back to automatic height and undoes with the run"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "editor-op.calculate",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
@@ -1393,7 +1411,8 @@
       "tests": [
         "apps/sheets/tests/lazy-plan.test.ts › expands sort_range against live cells into CAS-protected changes",
         "apps/sheets/tests/lazy-plan.test.ts › keeps a large sort_range range-level instead of expanding per cell",
-        "apps/sheets/tests/editor-ops-data.test.ts › sort_range orders rows with a header in a"
+        "apps/sheets/tests/editor-ops-data.test.ts › sort_range orders rows with a header in a",
+        "apps/sheets/tests/editor-ops-data.test.ts › a large sortRange orders rows by every key, as the per-cell path does"
       ],
       "status": "covered"
     },
@@ -1972,6 +1991,26 @@
       "status": "covered"
     },
     {
+      "id": "op.autofit_col_width",
+      "surface": "ai-op",
+      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "tests": [
+        "packages/cli/tests/xlsx-dsl.test.ts › refuses the autofit ops headless: only the editor measures text"
+      ],
+      "status": "exempt",
+      "note": "Refused headless by design (REFUSED_DSL_OPS in packages/cli/src/formats/xlsx-gateway-payloads.ts): only the editor lays out text to measure it; the effect lives in editor-op.autofit_col_width."
+    },
+    {
+      "id": "op.autofit_row_height",
+      "surface": "ai-op",
+      "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
+      "tests": [
+        "packages/cli/tests/xlsx-dsl.test.ts › refuses the autofit ops headless: only the editor measures text"
+      ],
+      "status": "exempt",
+      "note": "Refused headless by design (REFUSED_DSL_OPS in packages/cli/src/formats/xlsx-gateway-payloads.ts): only the editor lays out text to measure it; the effect lives in editor-op.autofit_row_height."
+    },
+    {
       "id": "op.calculate",
       "surface": "ai-op",
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
@@ -2515,7 +2554,10 @@
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
         "packages/cli/tests/xlsx.test.ts › sortRange moves row-local formulas with their rows and refuses cross-row ones",
-        "apps/sheets/tests/workbook-transactions.test.ts › sorts a range into per-cell changes with CAS protection"
+        "apps/sheets/tests/workbook-transactions.test.ts › sorts a range into per-cell changes with CAS protection",
+        "packages/xlsx-gateway/tests/sort-range.test.ts › sortRange sorts ties on byColumn by the thenBy keys in order",
+        "packages/xlsx-gateway/tests/sort-range.test.ts › sortRange refuses a thenBy key outside the range or used twice",
+        "packages/cli/tests/xlsx.test.ts › sortRange with thenBy moves row-local formulas with their rows headless"
       ],
       "status": "covered"
     },

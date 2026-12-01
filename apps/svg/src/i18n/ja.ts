@@ -706,6 +706,9 @@ export default {
   'agent.unchanged': '描画に変更はありませんでした',
   'agent.read': '描画を確認しました',
   'agent.readGuide': 'ガイドを確認しました',
+  'agent.traced': '画像をトレースして{count}個のシェイプを作成しました',
+  'agent.foundAssets': 'SVG素材が{count}件見つかりました',
+  'agent.insertedAsset': 'SVG素材を挿入しました',
   'io.lottie.effectsIgnored':
     'このLottie書き出し機能はぼかしとドロップシャドウに対応していないため、省略しました。',
   'props.effects': '効果',

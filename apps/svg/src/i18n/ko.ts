@@ -702,6 +702,9 @@ export default {
   'agent.unchanged': '그림에서 변경된 내용이 없습니다',
   'agent.read': '그림을 읽었습니다',
   'agent.readGuide': '가이드를 읽었습니다',
+  'agent.traced': '이미지를 추적해 도형 {count}개를 만들었습니다',
+  'agent.foundAssets': 'SVG 에셋 {count}개를 찾았습니다',
+  'agent.insertedAsset': 'SVG 에셋을 삽입했습니다',
   'io.lottie.effectsIgnored':
     '이 Lottie 내보내기는 흐림 효과와 그림자를 지원하지 않아 두 효과를 제외했습니다.',
   'props.effects': '효과',

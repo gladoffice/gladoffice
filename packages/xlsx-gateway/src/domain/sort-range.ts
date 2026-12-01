@@ -1,4 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { columnIndex, formatAddress, parseRange } from './cell-address'
+import { sortKeyError, sortKeyOffsets, type SortKey, type SortKeyOffset } from './sort-keys'
 import type { CellScalar, CellState } from './workbook.types'
 
 /**
@@ -24,6 +27,8 @@ export interface SortSpec {
   readonly byColumn: string
   readonly ascending: boolean
   readonly hasHeader: boolean
+  /** the keys that order rows tying on byColumn, in order (sort-keys.ts) */
+  readonly thenBy?: readonly SortKey[]
 }
 
 /// blanks always sort last; numbers before booleans before text (Excel order)
@@ -54,18 +59,27 @@ function compareScalars(a: CellScalar, b: CellScalar): number {
 /// Stable data-row order for a sort: returns source-row indexes in their
 /// sorted sequence (order[target] = source). Blanks stay last in both
 /// directions (Excel behavior). Shared by the per-cell expansion path and the
-/// range-level bulk executor so both sort identically.
+/// range-level bulk executor so both sort identically. Rows that tie on the
+/// key are ordered by the `thenBy` keys in turn, each with the same rules.
 export function computeSortedRowOrder(
   rows: readonly (readonly CellScalar[])[],
   keyOffset: number,
   ascending: boolean,
+  thenBy: readonly SortKeyOffset[] = [],
 ): number[] {
+  const keys = [{ offset: keyOffset, ascending }, ...thenBy]
   return rows
-    .map((row, index) => ({ key: row[keyOffset] ?? null, index }))
+    .map((row, index) => ({ row, index }))
     .sort((a, b) => {
-      const cmp = compareScalars(a.key, b.key)
-      const oriented = a.key === null || b.key === null || cmp === 0 ? cmp : ascending ? cmp : -cmp
-      return oriented !== 0 ? oriented : a.index - b.index
+      for (const key of keys) {
+        const left = a.row[key.offset] ?? null
+        const right = b.row[key.offset] ?? null
+        const cmp = compareScalars(left, right)
+        const oriented =
+          left === null || right === null || cmp === 0 ? cmp : key.ascending ? cmp : -cmp
+        if (oriented !== 0) return oriented
+      }
+      return a.index - b.index
     })
     .map((entry) => entry.index)
 }
@@ -76,9 +90,11 @@ export function computeSortChanges(
 ): SortComputedChange[] {
   const bounds = parseRange(spec.range)
   const keyColumn = columnIndex(spec.byColumn)
-  if (keyColumn < bounds.startColumn || keyColumn > bounds.endColumn) {
-    throw new Error(`Sort column ${spec.byColumn} is outside the range ${spec.range}.`)
-  }
+  const keyError = sortKeyError(
+    [{ column: spec.byColumn, ascending: spec.ascending }, ...(spec.thenBy ?? [])],
+    spec.range,
+  )
+  if (keyError) throw new Error(keyError)
   const firstDataRow = bounds.startRow + (spec.hasHeader ? 1 : 0)
   if (firstDataRow >= bounds.endRow) {
     throw new Error('The sort range needs at least two data rows.')
@@ -108,6 +124,7 @@ export function computeSortChanges(
     rows.map((row) => row.cells),
     keyColumn - bounds.startColumn,
     spec.ascending,
+    sortKeyOffsets(spec.thenBy ?? [], bounds.startColumn),
   )
 
   const changes: SortComputedChange[] = []

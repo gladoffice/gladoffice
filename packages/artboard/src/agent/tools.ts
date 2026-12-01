@@ -8,6 +8,7 @@ import { GENERATED_DESIGN_SCHEMA } from './generate'
 import { TEMPLATE_SEARCH_INPUT } from './templates'
 import { CRITIC_GUIDE, DESIGN_CHECK_INPUT } from './critic'
 import { fontGuide } from './validate'
+import { SVG_ASSET_SEARCH_TOOL, svgAssetInsertTool } from './svg-asset-tools'
 
 export const WEBSITE_SEMANTICS =
   'On websites, give each band a group with role "section" and a kind (nav first, footer last), each page its role and one title, and each picture alt.'
@@ -187,37 +188,14 @@ export function artboardTools(): ArtboardTools {
     },
   ]
   const svgAssets: AgentToolCapability[] = [
-    {
-      tool: tool(
-        'svg_asset_search',
-        'Find GladOffice SVG assets (icons, illustrations, animated characters, loaders, badges, patterns, maps, a chart kit) whose names or tags match every query word. Each hit: id, name, tags, style, animated (moves in shows, videos and websites, still elsewhere), aspect. Then svg_asset_insert. For people, use the four new sets first (humaaans, open-peeps, kenney-toon, kenney-shape). Their hits come first. Old people sets are a fallback: use one only when no new set has a fitting character, profession or style AND the old one matches both; users still find them in the library.',
-        {
-          type: 'object',
-          properties: {
-            query: { type: 'string' },
-            limit: { type: 'integer', minimum: 1, maximum: 20, description: 'default 8' },
-          },
-          required: ['query'],
-        },
-      ),
-      effect: 'read',
-    },
-    {
-      tool: tool(
-        'svg_asset_insert',
-        'Insert an SVG asset (an id from svg_asset_search) as an SVG picture: into the image element id (cropped to its frame), else as a new picture centred on the current page, width px wide (default 40 % of the page). One undo step.',
-        {
-          type: 'object',
-          properties: {
-            asset: { type: 'string' },
-            id: { type: 'string', description: 'an image element to put it in' },
-            width: { type: 'number', description: 'px, a new picture only' },
-          },
-          required: ['asset'],
-        },
-      ),
-      effect: 'edit',
-    },
+    SVG_ASSET_SEARCH_TOOL,
+    svgAssetInsertTool(
+      'Insert an SVG asset (an id from svg_asset_search) as an SVG picture: into the image element id (cropped to its frame), else as a new picture centred on the current page, width px wide (default 40 % of the page). One undo step.',
+      {
+        id: { type: 'string', description: 'an image element to put it in' },
+        width: { type: 'number', description: 'px, a new picture only' },
+      },
+    ),
   ]
   const slides: AgentToolCapability[] = [
     {

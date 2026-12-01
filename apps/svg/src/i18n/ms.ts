@@ -719,6 +719,9 @@ export default {
   'agent.unchanged': 'Tiada apa yang berubah dalam lukisan',
   'agent.read': 'Lukisan dibaca',
   'agent.readGuide': 'Panduan dibaca',
+  'agent.traced': 'Imej disurih menjadi {count} bentuk',
+  'agent.foundAssets': '{count} aset SVG ditemui',
+  'agent.insertedAsset': 'Satu aset SVG disisipkan',
   'io.lottie.effectsIgnored':
     'Ciri Lottie yang disokong tidak merangkumi kesan kabur atau bayang jatuh. Kedua-duanya tidak disertakan.',
   'props.effects': 'Kesan',

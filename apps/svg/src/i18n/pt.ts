@@ -720,6 +720,9 @@ export default {
   'agent.unchanged': 'Nada mudou no desenho',
   'agent.read': 'Desenho lido',
   'agent.readGuide': 'Guia lido',
+  'agent.traced': 'Imagem traçada (formas: {count})',
+  'agent.foundAssets': 'Recursos SVG encontrados ({count})',
+  'agent.insertedAsset': 'Recurso SVG inserido',
   'io.lottie.effectsIgnored':
     'O subconjunto de Lottie usado na exportação não aceita desfoque nem sombra projetada. Esses efeitos foram omitidos.',
   'props.effects': 'Efeitos',

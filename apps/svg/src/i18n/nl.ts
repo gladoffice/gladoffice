@@ -720,6 +720,9 @@ export default {
   'agent.unchanged': 'Er is niets in de tekening gewijzigd',
   'agent.read': 'Tekening gelezen',
   'agent.readGuide': 'Handleiding gelezen',
+  'agent.traced': 'Afbeelding overgetrokken (vormen: {count})',
+  'agent.foundAssets': 'SVG-assets gevonden ({count})',
+  'agent.insertedAsset': 'SVG-asset ingevoegd',
   'io.lottie.effectsIgnored':
     'Vervaging en slagschaduw zijn weggelaten omdat deze Lottie-export ze niet ondersteunt.',
   'props.effects': 'Effecten',

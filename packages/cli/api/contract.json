@@ -17893,6 +17893,22 @@
         },
         "group": "format"
       },
+      "autofitColWidth": {
+        "aliases": [
+          "autofit_col_width"
+        ],
+        "fields": {},
+        "group": "editor-only",
+        "needs": "app"
+      },
+      "autofitRowHeight": {
+        "aliases": [
+          "autofit_row_height"
+        ],
+        "fields": {},
+        "group": "editor-only",
+        "needs": "app"
+      },
       "calculate": {
         "fields": {},
         "group": "editor-only",
@@ -19789,6 +19805,28 @@
           },
           "sheet": {
             "type": "string"
+          },
+          "thenBy": {
+            "items": {
+              "properties": {
+                "column": {
+                  "required": true,
+                  "type": "string"
+                },
+                "order": {
+                  "enum": [
+                    "asc",
+                    "desc"
+                  ],
+                  "required": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 63,
+            "minItems": 1,
+            "type": "array"
           }
         },
         "group": "content"

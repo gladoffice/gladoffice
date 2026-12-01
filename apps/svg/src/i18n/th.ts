@@ -683,6 +683,9 @@ export default {
   'agent.unchanged': 'ไม่มีอะไรเปลี่ยนแปลงในภาพวาด',
   'agent.read': 'อ่านภาพวาดแล้ว',
   'agent.readGuide': 'อ่านคู่มือแล้ว',
+  'agent.traced': 'แปลงภาพเป็นเวกเตอร์แล้ว ({count} รูปทรง)',
+  'agent.foundAssets': 'พบแอสเซ็ต SVG {count} รายการ',
+  'agent.insertedAsset': 'แทรกแอสเซ็ต SVG 1 รายการแล้ว',
   'io.lottie.effectsIgnored':
     'ชุดฟังก์ชัน Lottie ที่ใช้อยู่ไม่รองรับเอฟเฟกต์เบลอและเงาตกกระทบ จึงไม่รวมเอฟเฟกต์เหล่านี้ในไฟล์ที่ส่งออก',
   'props.effects': 'เอฟเฟกต์',

@@ -712,6 +712,9 @@ export default {
   'agent.unchanged': 'Không có gì thay đổi trong bản vẽ',
   'agent.read': 'Đã đọc bản vẽ',
   'agent.readGuide': 'Đã đọc hướng dẫn',
+  'agent.traced': 'Đã đồ lại ảnh thành {count} hình',
+  'agent.foundAssets': 'Đã tìm thấy {count} tài nguyên SVG',
+  'agent.insertedAsset': 'Đã chèn một tài nguyên SVG',
   'io.lottie.effectsIgnored':
     'Các tính năng Lottie được hỗ trợ không bao gồm làm mờ và bóng đổ nên hai hiệu ứng này đã bị bỏ qua.',
   'props.effects': 'Hiệu ứng',

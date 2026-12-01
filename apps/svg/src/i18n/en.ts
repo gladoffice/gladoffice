@@ -747,6 +747,9 @@ export const en = {
   'agent.unchanged': 'Nothing in the drawing changed',
   'agent.read': 'Read the drawing',
   'agent.readGuide': 'Read the guide',
+  'agent.traced': 'Traced a picture into {count} shapes',
+  'agent.foundAssets': 'Found {count} SVG assets',
+  'agent.insertedAsset': 'Inserted an SVG asset',
 } as const
 
 export type EnglishKey = keyof typeof en

@@ -710,6 +710,9 @@ export default {
   'agent.unchanged': 'Tidak ada yang berubah pada gambar',
   'agent.read': 'Gambar dibaca',
   'agent.readGuide': 'Panduan dibaca',
+  'agent.traced': 'Gambar dijiplak menjadi {count} bentuk',
+  'agent.foundAssets': '{count} aset SVG ditemukan',
+  'agent.insertedAsset': 'Satu aset SVG disisipkan',
   'io.lottie.effectsIgnored':
     'Pengaburan dan bayangan jatuh diabaikan karena tidak termasuk dalam fitur Lottie yang didukung.',
   'props.effects': 'Efek',

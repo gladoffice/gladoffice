@@ -724,6 +724,9 @@ export default {
   'agent.unchanged': 'Nic się nie zmieniło w rysunku',
   'agent.read': 'Przeczytano rysunek',
   'agent.readGuide': 'Przeczytano przewodnik',
+  'agent.traced': 'Zwektoryzowano obraz (liczba kształtów: {count})',
+  'agent.foundAssets': 'Liczba znalezionych zasobów SVG: {count}',
+  'agent.insertedAsset': 'Wstawiono zasób SVG',
   'io.lottie.effectsIgnored':
     'Używany podzbiór funkcji Lottie nie obsługuje rozmycia ani cienia. Efekty te pominięto.',
   'props.effects': 'Efekty',

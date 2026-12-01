@@ -724,6 +724,9 @@ export default {
   'agent.unchanged': 'Nel disegno non è cambiato nulla',
   'agent.read': 'Disegno letto',
   'agent.readGuide': 'Guida letta',
+  'agent.traced': 'Immagine ricalcata (forme: {count})',
+  'agent.foundAssets': 'Risorse SVG trovate ({count})',
+  'agent.insertedAsset': 'Risorsa SVG inserita',
   'io.lottie.effectsIgnored':
     'La sfocatura e l’ombra esterna sono state omesse perché non rientrano nelle funzioni Lottie supportate.',
   'props.effects': 'Effetti',

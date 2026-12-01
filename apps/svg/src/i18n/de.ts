@@ -732,6 +732,9 @@ export default {
   'agent.unchanged': 'An der Zeichnung hat sich nichts geändert',
   'agent.read': 'Zeichnung gelesen',
   'agent.readGuide': 'Anleitung gelesen',
+  'agent.traced': 'Bild nachgezeichnet (Formen: {count})',
+  'agent.foundAssets': 'SVG-Assets gefunden ({count})',
+  'agent.insertedAsset': 'SVG-Asset eingefügt',
   'io.lottie.effectsIgnored':
     'Die unterstützten Lottie-Funktionen umfassen weder Weichzeichnung noch Schlagschatten. Beide wurden ausgelassen.',
   'props.effects': 'Effekte',

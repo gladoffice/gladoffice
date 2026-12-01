@@ -13,6 +13,7 @@ import {
   rangeCellCount,
 } from './cell-address'
 import { computeSortChanges } from './sort-range'
+import { MAX_THEN_BY, sortKeys, sortKeysLabel } from './sort-keys'
 import {
   describeStyleColor,
   normalizeStyleColor,
@@ -269,8 +270,20 @@ const addSheetSchema = z.object({
   op: z.literal('add_sheet'),
   name: sheetNameSchema,
   /** writes and formula spills beyond the grid are rejected/truncated, so size it to the expected data */
-  rows: z.number().int().min(1).max(1_048_576).optional().describe('number of grid rows, default 1000'),
-  columns: z.number().int().min(1).max(16_384).optional().describe('number of grid columns, default 20'),
+  rows: z
+    .number()
+    .int()
+    .min(1)
+    .max(1_048_576)
+    .optional()
+    .describe('number of grid rows, default 1000'),
+  columns: z
+    .number()
+    .int()
+    .min(1)
+    .max(16_384)
+    .optional()
+    .describe('number of grid columns, default 20'),
 })
 
 const deleteSheetSchema = z.object({
@@ -540,7 +553,11 @@ const addPivotSchema = z.object({
         z.object({
           kind: z.literal('range'),
           field: z.string().min(1).max(255),
-          rangeStep: z.number().positive().finite().describe("bucket width, in the field's own units"),
+          rangeStep: z
+            .number()
+            .positive()
+            .finite()
+            .describe("bucket width, in the field's own units"),
           rangeStart: z
             .number()
             .finite()
@@ -573,9 +590,23 @@ const addPivotSchema = z.object({
           /** The data field it measures (values array index, defaults to 0) */
           valueIndex: z.number().int().nonnegative().max(7).default(0),
           op: z.enum(['top', 'greaterThan', 'between']),
-          count: z.number().int().min(1).max(10_000).optional().describe('top: number of members kept'),
-          from: z.number().finite().optional().describe("an aggregate in the measured field's units, any"),
-          to: z.number().finite().optional().describe("between: upper aggregate, in the field's units, any"),
+          count: z
+            .number()
+            .int()
+            .min(1)
+            .max(10_000)
+            .optional()
+            .describe('top: number of members kept'),
+          from: z
+            .number()
+            .finite()
+            .optional()
+            .describe("an aggregate in the measured field's units, any"),
+          to: z
+            .number()
+            .finite()
+            .optional()
+            .describe("between: upper aggregate, in the field's units, any"),
         }),
       ]),
     )
@@ -724,7 +755,12 @@ const cfRuleSchema = z.discriminatedUnion('kind', [
   }),
   z.object({
     kind: z.literal('top10'),
-    rank: z.number().int().min(1).max(1000).describe('number of items, or a percent with percent: true'),
+    rank: z
+      .number()
+      .int()
+      .min(1)
+      .max(1000)
+      .describe('number of items, or a percent with percent: true'),
     percent: z.boolean().optional(),
     bottom: z.boolean().optional(),
     format: cfFormatSchema,
@@ -1005,6 +1041,13 @@ const sortRangeSchema = z.object({
   range: cellRangeSchema,
   byColumn: columnLabelSchema,
   order: z.enum(['asc', 'desc']),
+  /** more keys for rows that tie, in order (the Sort dialog's Then by; sort-keys.ts) */
+  thenBy: z
+    .array(z.object({ column: columnLabelSchema, order: z.enum(['asc', 'desc']) }))
+    .min(1)
+    .max(MAX_THEN_BY)
+    .optional()
+    .describe('further keys, in order, for rows that tie on byColumn'),
   hasHeader: z.boolean().optional(),
 })
 
@@ -1037,6 +1080,24 @@ const setColWidthSchema = z.object({
   column: columnLabelSchema,
   count: z.number().int().min(1).max(100).default(1).describe('number of columns, default 1'),
   widthPx: z.number().min(10).max(2000),
+})
+
+/// Home › Format › AutoFit Row Height / Column Width over whole rows or columns: the
+/// editor measures the text it lays out (docs/spec/sheets-agent.md, Editor operations).
+const autofitRowHeightSchema = z
+  .object({
+    op: z.literal('autofit_row_height'),
+    sheetId: z.string().min(1),
+    row: rowStartSchema,
+    count: z.number().int().min(1).max(500).default(1).describe('number of rows, default 1'),
+  })
+  .refine(rowSpanFits, ROW_SPAN_ERROR)
+
+const autofitColWidthSchema = z.object({
+  op: z.literal('autofit_col_width'),
+  sheetId: z.string().min(1),
+  column: columnLabelSchema,
+  count: z.number().int().min(1).max(100).default(1).describe('number of columns, default 1'),
 })
 
 const renameSheetSchema = z.object({
@@ -1257,6 +1318,8 @@ export const workbookOperationSchema = z.discriminatedUnion('op', [
   unmergeCellsSchema,
   setRowHeightSchema,
   setColWidthSchema,
+  autofitRowHeightSchema,
+  autofitColWidthSchema,
   editChartSchema,
   addChartSchema,
   addShapeSchema,
@@ -1415,6 +1478,8 @@ export type LayoutOperation =
   | z.infer<typeof unmergeCellsSchema>
   | z.infer<typeof setRowHeightSchema>
   | z.infer<typeof setColWidthSchema>
+  | z.infer<typeof autofitRowHeightSchema>
+  | z.infer<typeof autofitColWidthSchema>
   | EditChartOperation
   | AddChartOperation
   | AddShapeOperation
@@ -1505,6 +1570,8 @@ const LAYOUT_OPS = new Set([
   'unmerge_cells',
   'set_row_height',
   'set_col_width',
+  'autofit_row_height',
+  'autofit_col_width',
   'edit_chart',
   'add_chart',
   'add_shape',
@@ -1891,7 +1958,7 @@ export function textToColumnsOpLabel(op: TextToColumnsOperation): string {
 }
 
 export function sortOpLabel(op: SortRangeOperation): string {
-  return `Sort ${op.range} by ${op.byColumn} ${op.order === 'asc' ? 'ascending' : 'descending'}`
+  return `Sort ${op.range} by ${sortKeysLabel(sortKeys(op))}`
 }
 
 export function replaceOccurrences(
@@ -2205,6 +2272,7 @@ export function expandToPrimitiveOps(
           byColumn: operation.byColumn,
           ascending: operation.order === 'asc',
           hasHeader: operation.hasHeader ?? false,
+          thenBy: sortKeys(operation).slice(1),
         },
         (address) => readCell(address, operation.sheetId),
       )
@@ -2512,6 +2580,14 @@ export function layoutOpLabel(op: LayoutOperation): string {
       return op.count === 1
         ? `Set column ${op.column} width to ${op.widthPx}px`
         : `Set columns ${op.column}–${columnLabel(columnIndex(op.column) + op.count - 1)} width to ${op.widthPx}px`
+    case 'autofit_row_height':
+      return op.count === 1
+        ? `AutoFit row ${op.row} height`
+        : `AutoFit rows ${op.row}–${op.row + op.count - 1} height`
+    case 'autofit_col_width':
+      return op.count === 1
+        ? `AutoFit column ${op.column} width`
+        : `AutoFit columns ${op.column}–${columnLabel(columnIndex(op.column) + op.count - 1)} width`
     case 'edit_chart': {
       const parts: string[] = []
       if (op.title !== undefined) parts.push(`title "${op.title}"`)

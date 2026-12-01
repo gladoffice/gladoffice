@@ -51,7 +51,7 @@ import {
   type WriteResult,
 } from './content'
 import { readGuide } from '@gladoffice/platform/op-catalog'
-import { queryPositions } from '@gladoffice/platform/search-lexicon'
+import { findSvgAsset, svgAssetHits } from './svg-asset-tools'
 import { applyDesignOpsInPlace, describeDesign, loadedGroups, newErrors } from './design-ops'
 import { ui, type ExportPreset } from '../components/uiState.svelte'
 import { DESIGN_GUIDE } from './design-guide'
@@ -824,42 +824,23 @@ export function createArtboardAgentSurface(
           return edited({ applied: true, id, picture: name }, t('Replaced an image'))
         }
         case 'svg_asset_search': {
-          const query = typeof input.query === 'string' ? input.query.trim() : ''
-          if (!query) return rejected({ error: 'give query' }, 'Rejected')
-          const n = Number.isInteger(input.limit)
-            ? Math.min(20, Math.max(1, input.limit as number))
-            : 8
-          const { loadSvgAssets, searchSvgAssets } = await svgSamples()
-          // a word of any language, through the lexicon (docs/spec/libraries.md, 9)
-          const [assets, positions] = await Promise.all([
-            loadSvgAssets(locale.current),
-            queryPositions(query, locale.current),
-          ])
-          const hits = searchSvgAssets(assets, query, positions)
-            .slice(0, n)
-            .map(({ id, name, tags, style, animated, width, height }) => ({
-              id,
-              name,
-              tags,
-              style,
-              animated,
-              aspect: Math.round((width / height) * 100) / 100,
-            }))
+          const found = await svgAssetHits(
+            await svgSamples(),
+            input.query,
+            input.limit,
+            locale.current,
+          )
+          if (!found) return rejected({ error: 'give query' }, 'Rejected')
           return {
-            output: json({ assets: hits }),
-            summary: t('Found {count} SVG assets', { count: hits.length }),
+            output: json(found),
+            summary: t('Found {count} SVG assets', { count: found.assets.length }),
           }
         }
         case 'svg_asset_insert': {
           const stopped = () =>
             rejected({ applied: false, error: 'the run was stopped: nothing changed' }, 'Stopped')
-          const { loadSvgAssets } = await svgSamples()
-          const asset = (await loadSvgAssets(locale.current)).find((a) => a.id === input.asset)
-          if (!asset)
-            return rejected(
-              { error: `no SVG asset "${String(input.asset)}": use an id from svg_asset_search` },
-              'Rejected',
-            )
+          const asset = await findSvgAsset(await svgSamples(), input.asset, locale.current)
+          if ('error' in asset) return rejected(asset, 'Rejected')
           const frameId = input.id === undefined ? undefined : String(input.id)
           const target = frameId === undefined ? undefined : imageTarget(store.documentNow, frameId)
           if (typeof target === 'string') return rejected({ error: target }, 'Rejected')
