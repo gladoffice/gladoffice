@@ -7,6 +7,7 @@
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyImageOps, imageOpCatalogBody, inProcessFill, type ApplyEnv } from '../src/agent'
+import { createPictureAgentSurface } from '../src/agent/surface'
 import { PictureDoc } from '../src/doc'
 import { paint } from '../src/packs/paint'
 import { blank, type Pixels } from '../src/pixels'
@@ -405,6 +406,192 @@ describe('content-aware fill', () => {
     for (let q = 0; q < 40 * 30; q++) expect(p.data[q * 4 + 1], `pixel ${q}`).toBe(160)
     expect(doc.history.steps).toHaveLength(1)
     expect(doc.history.steps[0]).toMatchObject({ prefix: 'AI', label: 'selectSubject' })
+  })
+})
+
+describe('bounded work', () => {
+  it('a distant path point is cut to the picture, so the stroke stays bounded and paints the same', async () => {
+    const started = performance.now()
+    // a stroke toward a point far away paints what the part inside the picture paints:
+    // from (10, 10) at 45° the brush (radius 8) leaves the grown picture at y = 38
+    const far = new PictureDoc(40, 30, twoHalves())
+    await ok(far, [
+      {
+        op: 'brush',
+        points: [
+          [10, 10],
+          [1e9, 1e9],
+        ],
+        size: 16,
+        color: '#00ff00',
+      },
+    ])
+    const near = new PictureDoc(40, 30, twoHalves())
+    await ok(near, [
+      {
+        op: 'brush',
+        points: [
+          [10, 10],
+          [38, 38],
+        ],
+        size: 16,
+        color: '#00ff00',
+      },
+    ])
+    same(far.layers[0]!.pixels.data, near.layers[0]!.pixels.data)
+    // a segment with both ends far outside that crosses the picture paints across it
+    const across = new PictureDoc(40, 30, twoHalves())
+    await ok(across, [
+      {
+        op: 'eraser',
+        points: [
+          [-1e9, 15],
+          [1e9, 15],
+        ],
+        size: 4,
+        hardness: 100,
+      },
+    ])
+    expect(at(across.layers[0]!.pixels, 20, 15)[3]).toBe(0)
+    expect(at(across.layers[0]!.pixels, 20, 25)[3]).toBe(255)
+    // the pen lifts where the path leaves the picture: no line from where it left to where it came back
+    const lifted = new PictureDoc(40, 30, twoHalves())
+    await ok(lifted, [
+      {
+        op: 'eraser',
+        points: [
+          [20, 5],
+          [20, -1e9],
+          [-1e9, 15],
+          [5, 15],
+        ],
+        size: 4,
+        hardness: 100,
+      },
+    ])
+    const l = lifted.layers[0]!.pixels
+    expect([at(l, 20, 2)[3], at(l, 2, 15)[3], at(l, 10, 6)[3]]).toEqual([0, 0, 255])
+    // the same for quick selection and the retouch strokes
+    const quick = new PictureDoc(40, 30, twoHalves())
+    await ok(quick, [
+      {
+        op: 'quickSelect',
+        points: [
+          [5, 15],
+          [-1e9, -1e9],
+        ],
+      },
+    ])
+    expect(selected(quick, 10, 10)).toBe(255)
+    const toned = new PictureDoc(40, 30, twoHalves())
+    await ok(toned, [
+      {
+        op: 'tone',
+        mode: 'burn',
+        points: [
+          [30, 15],
+          [1e9, 15],
+        ],
+      },
+    ])
+    expect(at(toned.layers[0]!.pixels, 35, 15)).not.toEqual(at(twoHalves(), 35, 15))
+    const cloned = new PictureDoc(40, 30, twoHalves())
+    await ok(cloned, [
+      {
+        op: 'cloneStamp',
+        source: [5, 5],
+        points: [
+          [30, 15],
+          [30, 1e9],
+        ],
+        size: 4,
+        hardness: 100,
+      },
+    ])
+    expect(at(cloned.layers[0]!.pixels, 30, 15)).toEqual(at(twoHalves(), 5, 5))
+    expect(performance.now() - started).toBeLessThan(5000)
+  })
+
+  it('a path too long inside the picture is rejected with its length and the limit', async () => {
+    const doc = new PictureDoc(40, 30, twoHalves())
+    // 2000 points zigzagging across the picture: 80,000 px of path, the limit 100 × (40 + 30)
+    const zigzag = Array.from({ length: 2000 }, (_, i) => [i % 2 ? 39 : 0, 15])
+    for (const op of [{ op: 'brush' }, { op: 'quickSelect' }, { op: 'spotHeal' }])
+      expect(
+        await applyImageOps(doc, [{ ...op, points: zigzag }], { fill: inProcessFill }),
+        op.op,
+      ).toMatchObject({
+        failure: { reason: 'out_of_range', error: expect.stringMatching(/at most 7000 px/) },
+      })
+    same(doc.layers[0]!.pixels.data, twoHalves().data)
+  })
+
+  it('expand grows the hole by a square of the radius, linear in the picture', async () => {
+    // a fill that paints the whole hole magenta shows which pixels the hole holds
+    const magenta: ApplyEnv['fill'] = async (pic, hole) => {
+      for (let q = 0; q < hole.length; q++) if (hole[q]) pic.data.set([255, 0, 255, 255], q * 4)
+      return pic.data
+    }
+    const seeds = [
+      [3, 3],
+      [20, 14],
+      [38, 28],
+      [25, 2],
+    ]
+    const doc = new PictureDoc(40, 30, solid(40, 30, [0, 0, 0, 255]))
+    const mask = new Uint8Array(40 * 30)
+    for (const [x, y] of seeds) mask[y! * 40 + x!] = 255
+    doc.selection = mask
+    await ok(doc, [{ op: 'contentAwareFill', expand: 3 }], { fill: magenta })
+    for (let y = 0; y < 30; y++)
+      for (let x = 0; x < 40; x++) {
+        const near = seeds.some(([sx, sy]) => Math.abs(x - sx!) <= 3 && Math.abs(y - sy!) <= 3)
+        expect(at(doc.layers[0]!.pixels, x, y)[0], `${x}, ${y}`).toBe(near ? 255 : 0)
+      }
+    // a 2000 × 1500 selection grown by 50 px stays quick (it was 2r + 1 row fills a pixel)
+    const big = new PictureDoc(2000, 1500, solid(2000, 1500, [0, 0, 0, 255]))
+    big.selection = boxMask(2000, 1500, [100, 100, 1900, 1400])
+    const started = performance.now()
+    await ok(big, [{ op: 'contentAwareFill', expand: 50 }], { fill: async (pic) => pic.data })
+    expect(performance.now() - started).toBeLessThan(5000)
+  })
+})
+
+describe('the editor during a batch', () => {
+  it('the editor takes no input while a batch runs, so no manual edit joins the AI step', async () => {
+    const doc = new PictureDoc(40, 30, twoHalves())
+    const busy: boolean[] = []
+    let duringGroup: boolean | undefined
+    const group = doc.group.bind(doc)
+    vi.spyOn(doc, 'group').mockImplementation((...args) => {
+      duringGroup = busy.at(-1)
+      return group(...args)
+    })
+    const surface = createPictureAgentSurface({
+      doc: () => doc,
+      colors: () => ({ foreground: '#000000', background: '#ffffff' }),
+      readsPictures: () => false,
+      selectionChanged: () => {},
+      finishPending: () => {},
+      undo: () => doc.undo(),
+      busy: (on) => busy.push(on),
+    })
+    await surface.beginRun({ runId: 'r', attachmentIds: [] })
+    const run = (ops: unknown[]) =>
+      surface.execute({
+        runId: 'r',
+        call: { id: 'c', name: 'image_apply', input: { ops } },
+      } as never)
+    expect(await run([{ op: 'brush', points: [[5, 5]] }])).toMatchObject({
+      ok: true,
+      value: { mutated: true },
+    })
+    expect(duringGroup).toBe(true)
+    expect(busy).toEqual([true, false])
+    // a rejected batch frees the editor too
+    await run([{ op: 'brush', points: [[500, 500]] }])
+    expect(busy).toEqual([true, false, true, false])
+    surface.dispose()
   })
 })
 

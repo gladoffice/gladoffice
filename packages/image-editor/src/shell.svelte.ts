@@ -237,7 +237,11 @@ export async function mountEditor(
         readsPictures: () => readsPictures,
         selectionChanged: () => props.editor?.context().setSelection(doc.selection),
         finishPending: () => props.editor?.finishPending(),
-        undo: () => (props.editor ?? doc).undo(),
+        undo: () => (props.editor ? props.editor.undo() : doc.undo()),
+        busy: (on) => {
+          const ctx = props.editor?.context()
+          if (ctx) ctx.busy = on
+        },
         name: (key) => text(strings, uiLang(props.lang), key),
         lang: () => props.lang,
         // reads the files the user attached to a message (image-editor.md, AI)

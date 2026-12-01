@@ -58,6 +58,11 @@ export class Dabs {
     }
   }
 
+  /** lifts the pen (the agent's path, which has no smoothing): the next point starts a new run of dabs, the coverage kept */
+  lift(): void {
+    this.last = null
+  }
+
   /** ends the stroke: the pen catches up with the pointer (Smoothing) */
   end(): void {
     const end = this.smoother.end()

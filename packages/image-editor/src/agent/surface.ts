@@ -51,6 +51,11 @@ export interface PictureAgentHost {
   finishPending(): void
   /** the editor's own undo (its pending tool state dropped first) */
   undo(): void
+  /**
+   * the editor takes no input while on (its long-action busy state): a batch's history step
+   * stays open while it awaits a fill or a model, and a manual edit then would join it
+   */
+  busy?(on: boolean): void
   /** a dictionary string in the interface language (English without it) */
   name?(key: Key): string
   /** the interface language (an `@gladoffice/i18n` code; English without it): late step names */
@@ -193,7 +198,14 @@ export function createPictureAgentSurface(
     host.finishPending()
     const doc = host.doc()
     const selection = doc.selection
-    const result = await applyImageOps(doc, ops, { ...env(run), late })
+    // no manual edit while the batch runs: it would join the batch's open step (and its undo)
+    host.busy?.(true)
+    let result: Awaited<ReturnType<typeof applyImageOps>>
+    try {
+      result = await applyImageOps(doc, ops, { ...env(run), late })
+    } finally {
+      host.busy?.(false)
+    }
     if (doc.selection !== selection) host.selectionChanged()
     if ('failure' in result)
       return {

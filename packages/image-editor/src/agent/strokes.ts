@@ -13,6 +13,7 @@ import { Stroke } from '../paint'
 import { fillSelection, type Fill } from '../patch'
 import { bounds, combine, lassoMask, type SelectMode } from '../selection'
 import { QuickGrow } from '../tools/select2/grow'
+import { strokeRuns } from './path'
 import type { OpError } from '@gladoffice/platform/op-catalog'
 import type { Field, OpDef } from './catalog'
 
@@ -175,11 +176,8 @@ export async function strokeOp(
   const { width: W, height: H } = doc
   const path = raw.points as [number, number][] | undefined
   const size = (raw.size as number | undefined) ?? 16
-  const r = size / 2
-  const onPicture = () => {
-    if (!path!.some(([x, y]) => x > -r && y > -r && x < W + r && y < H + r))
-      throw h.fail(`the path lies outside the ${W} × ${H} picture`, 'out_of_range')
-  }
+  // the path cut to the picture grown by the brush, so the dabs' work stays bounded (./path.ts)
+  const runs = () => strokeRuns(path!, W, H, size / 2, (message) => h.fail(message, 'out_of_range'))
   switch (def.op) {
     case 'selectLasso':
     case 'selectPolygon': {
@@ -189,11 +187,15 @@ export async function strokeOp(
       return select(doc, def.name, mask, raw.mode, def.op === 'selectLasso' ? 'lasso' : 'polygon')
     }
     case 'quickSelect': {
-      onPicture()
+      const [first, ...rest] = runs()
       const layer = doc.layer.pixels
       const src = raw.sampleAll || !layer.width ? doc.flatten() : layer
-      const grow = new QuickGrow(src, size, path![0]![0], path![0]![1])
-      for (const [x, y] of path!.slice(1)) grow.to(x, y)
+      const grow = new QuickGrow(src, size, first![0]![0], first![0]![1])
+      for (const [x, y] of first!.slice(1)) grow.to(x, y)
+      for (const run of rest) {
+        grow.jump(...run[0]!)
+        for (const [x, y] of run.slice(1)) grow.to(x, y)
+      }
       return select(doc, def.name, grow.grown, raw.mode, 'quick selection')
     }
     case 'contentAwareFill':
@@ -202,7 +204,7 @@ export async function strokeOp(
   // brush, eraser, smudge: the Brush tool's stroke (src/editor/pointer.ts)
   h.pick()
   h.needPixels()
-  onPicture()
+  const parts = runs()
   const layer = doc.layers[doc.active]!
   const edit = doc.begin(def.name, layer)
   const stroke = new Stroke(layer.pixels, edit, {
@@ -214,7 +216,10 @@ export async function strokeOp(
     strength: ((raw.strength as number | undefined) ?? 60) / 100,
     mask: doc.selection,
   })
-  for (const [x, y] of path!) stroke.to(x, y, 1)
+  for (const run of parts) {
+    stroke.lift()
+    for (const [x, y] of run) stroke.to(x, y, 1)
+  }
   doc.commit(edit)
   const box = Number.isFinite(stroke.box[0]) ? stroke.box : null
   return box
@@ -236,15 +241,26 @@ function select(
   return doc.selection ? `${what} selected` : `${what}: nothing left selected`
 }
 
-/** every pixel within `r` px (a square) of a selected one, fully selected */
+/**
+ * every pixel within `r` px (a square) of a selected one, fully selected: the square is a
+ * row pass then a column pass, each a sliding count of selected pixels in its window, so the
+ * work is linear in the picture whatever `r` is
+ */
 function expanded(mask: Uint8Array, w: number, h: number, r: number): Uint8Array {
+  const rows = new Uint8Array(w * h)
   const out = new Uint8Array(w * h)
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      if (!mask[y * w + x]) continue
-      for (let j = Math.max(0, y - r); j <= Math.min(h - 1, y + r); j++)
-        out.fill(255, j * w + Math.max(0, x - r), j * w + Math.min(w - 1, x + r) + 1)
+  /** `to[at + k·step]` set where `from` has a selected pixel within r of it along the line of n */
+  const pass = (from: Uint8Array, to: Uint8Array, at: number, step: number, n: number) => {
+    let count = 0
+    for (let k = 0; k < Math.min(r, n); k++) if (from[at + k * step]) count++
+    for (let k = 0; k < n; k++) {
+      if (k + r < n && from[at + (k + r) * step]) count++
+      if (k - r - 1 >= 0 && from[at + (k - r - 1) * step]) count--
+      if (count) to[at + k * step] = 255
     }
+  }
+  for (let y = 0; y < h; y++) pass(mask, rows, y * w, 1, w)
+  for (let x = 0; x < w; x++) pass(rows, out, x, w, h)
   return out
 }
 
