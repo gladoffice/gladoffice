@@ -176,11 +176,7 @@ export function svgGuideText(group?: string): string {
       'Export: convert the .svg to pdf, png, gif, mp4, webm, zip (PNG frames) or lottie (MCP: the convert tool); the command line also has svg export, with webp, dotlottie, --time, --fps and a size.',
     ].join('\n')
   const g = catalog.groups.find((x) => x.name === group)!
-  const lines = [
-    NOTATION,
-    '',
-    `${group[0]!.toUpperCase()}${group.slice(1)} (${g.summary}):`,
-  ]
+  const lines = [NOTATION, '', `${group[0]!.toUpperCase()}${group.slice(1)} (${g.summary}):`]
   // a long field type (fill, stroke) or a field note shared by several ops of the group is
   // printed once; a number's note that its n(…) already shows is left out
   const shown = new Map<string, string>()
