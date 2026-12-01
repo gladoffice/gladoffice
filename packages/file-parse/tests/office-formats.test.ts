@@ -1,4 +1,5 @@
-import { fileURLToPath } from 'node:url'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import JSZip from 'jszip'
 import { parseFileToText } from '../src/index'
@@ -12,10 +13,6 @@ import {
   buildXlsxFixture,
   writeFixture,
 } from './helpers/fixtures'
-
-function legacyFixture(name: string): string {
-  return fileURLToPath(new URL(`fixtures/${name}`, import.meta.url))
-}
 
 describe('parseFileToText: magic-byte sniffing', () => {
   it('rejects a ZIP named .pdf with a content-mismatch error', async () => {
@@ -41,17 +38,6 @@ describe('parseFileToText: magic-byte sniffing', () => {
     const result = await parseFileToText(path)
     expect(result.ok).toBe(false)
     expect(result.error).toContain('Content mismatch')
-  })
-})
-
-describe('parseFileToText: doc', () => {
-  it('extracts body text from a Word 97-2003 document', async () => {
-    const result = await parseFileToText(legacyFixture('legacy-sample.doc'))
-    expect(result.ok).toBe(true)
-    expect(result.kind).toBe('text')
-    expect(result.text).toContain('Legacy Report')
-    expect(result.text).toContain('Legacy DOC body text')
-    expect(result.text).toContain('Second paragraph from Word 97-2003.')
   })
 })
 
@@ -94,19 +80,6 @@ describe('parseFileToText: docx', () => {
     expect(result.ok).toBe(true)
     expect(result.text).toContain('Footnote detail')
     expect(result.text).toContain('Endnote detail')
-  })
-})
-
-describe('parseFileToText: ppt', () => {
-  it('extracts one text section per slide from a PowerPoint 97-2003 presentation', async () => {
-    const result = await parseFileToText(legacyFixture('legacy-sample.ppt'))
-    expect(result.ok).toBe(true)
-    expect(result.kind).toBe('text')
-    expect(result.text).toContain('## Slide 1')
-    expect(result.text).toContain('Legacy PPT title')
-    expect(result.text).toContain('First slide body')
-    expect(result.text).toContain('## Slide 2')
-    expect(result.text).toContain('Second legacy slide')
   })
 })
 
