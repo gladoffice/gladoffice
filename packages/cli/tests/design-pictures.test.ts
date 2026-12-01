@@ -2,6 +2,7 @@
 // `gladoffice design pictures` on the command line (docs/spec/ai.md, Outside agents, Library
 // pictures): its options, which design_pictures passes through over MCP.
 import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { pictureLibrary } from '../src/resources'
 import { run } from './helpers'
@@ -85,16 +86,23 @@ describe.skipIf(!pictureLibrary())('design pictures', () => {
   )
 
   it(
-    'picture_search keeps only pictures of the medium (design pictures --medium)',
+    'picture_search keeps only pictures of the type (design pictures --type)',
     async () => {
       const records = JSON.parse(readFileSync(pictureLibrary()!.records, 'utf8'))
         .pictures as Record<string, { medium?: string }>
-      const hits: Hit[] = (await pictures('coffee', '--medium', 'photo', '--limit', '8')).json
-        .detail.pictures
+      const manifest = JSON.parse(
+        readFileSync(join(dirname(pictureLibrary()!.records), 'manifest.json'), 'utf8'),
+      ).assets as Record<string, { kind: string }>
+      // Photo: a photo of no other medium, or a photoreal picture whose medium is photo
+      const hits: Hit[] = (await pictures('coffee', '--type', 'photo', '--limit', '8')).json.detail
+        .pictures
       expect(hits.length).toBeGreaterThan(0)
-      for (const h of hits) expect(records[h.id]!.medium, h.id).toBe('photo')
-      // a group keeps every medium of it
-      const painted: Hit[] = (await pictures('flowers', '--medium', 'painted', '--limit', '8')).json
+      for (const h of hits) {
+        const medium = records[h.id]!.medium
+        expect(medium === 'photo' || (!medium && manifest[h.id]!.kind === 'photo'), h.id).toBe(true)
+      }
+      // a sub-type keeps every medium of it
+      const painted: Hit[] = (await pictures('flowers', '--type', 'painted', '--limit', '8')).json
         .detail.pictures
       expect(painted.length).toBeGreaterThan(0)
       for (const h of painted)
@@ -112,7 +120,9 @@ describe.skipIf(!pictureLibrary())('design pictures', () => {
         ['coffee', '--aspect', 'wide'],
         ['coffee', '--limit', '50'],
         ['coffee', '--orientation', 'round'],
-        ['coffee', '--medium', 'watercolour'],
+        // a fine medium is no type, and a bare --type is no filter
+        ['coffee', '--type', 'watercolour'],
+        ['coffee', '--type'],
         ['coffee', '--kind', 'poster'],
         [],
       ]) {

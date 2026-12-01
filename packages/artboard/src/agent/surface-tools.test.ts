@@ -141,35 +141,36 @@ describe('artboard agent helpers for outside harnesses', () => {
     expect(tools).not.toContain('picture_search')
   })
 
-  it('picture_search keeps only pictures of the medium', async () => {
+  it('picture_search keeps only pictures of the type', async () => {
     const { agent, value, call } = open()
     const context = value(await agent.inspect({}))
     const tool = context.manifest.tools.find((t) => t.name === 'picture_search')!
     const properties = tool.inputSchema.properties as Record<string, { enum?: string[] }>
-    // the coarse groups, not the fine mediums
-    expect(properties.medium!.enum).toEqual([
+    // the Type filter's choices, not the fine mediums
+    expect(properties.type!.enum).toEqual([
       'photo',
       '3d',
+      'illustration',
       'painted',
       'drawn',
       'print',
       'vector',
       'collage',
-      'other',
+      'texture',
     ])
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
-    await call('picture_search', { query: 'finance', medium: 'painted' })
+    await call('picture_search', { query: 'finance', type: 'painted' })
     expect(pictures.search).toHaveBeenLastCalledWith('finance', {
       n: 8,
       lang: 'en',
       exclude: [],
-      medium: 'painted',
+      type: 'painted',
     })
-    // an unknown group (a fine medium too), and a medium without a query, are refused
-    expect(
-      (await call('picture_search', { query: 'finance', medium: 'watercolour' })).isError,
-    ).toBe(true)
-    expect((await call('picture_search', { id: 'photo', medium: 'photo' })).isError).toBe(true)
+    // an unknown type (a fine medium too), and a type without a query, are refused
+    expect((await call('picture_search', { query: 'finance', type: 'watercolour' })).isError).toBe(
+      true,
+    )
+    expect((await call('picture_search', { id: 'photo', type: 'photo' })).isError).toBe(true)
   })
 
   it('picture_replace puts a library picture into a frame', async () => {

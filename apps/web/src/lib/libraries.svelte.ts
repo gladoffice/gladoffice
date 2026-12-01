@@ -119,24 +119,24 @@ export function libraryChosen(insertedInto?: string): void {
 }
 
 /**
- * The view's category, search or medium changed: it replaces the address, so Back still
+ * The view's category, search or type changed: it replaces the address, so Back still
  * closes it.
  */
 export function libraryViewChanged({
   category,
   query,
-  medium,
+  type,
 }: {
   category?: string
   query?: string
-  medium?: string
+  type?: string
 }): void {
   const view = libraries.view
   if (!view || !onLibrary()) return
-  const next: LibraryView = { ...view, category, query, medium }
+  const next: LibraryView = { ...view, category, query, type }
   if (!category) delete next.category
   if (!query) delete next.query
-  if (!medium) delete next.medium
+  if (!type) delete next.type
   libraries.view = next
   history.replaceState(history.state, '', libraryAddress(next))
 }

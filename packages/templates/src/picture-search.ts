@@ -8,7 +8,8 @@ import type { Slot } from '@gladoffice/artboard/search/expand'
 import { foldDiacritics, lexiconBucket } from '@gladoffice/artboard/search/lexicon-shards.mjs'
 import {
   INDEX_FLAGS,
-  mediumGroup,
+  ofPictureType,
+  type PictureForm,
   type ColourName,
   type IndexHead,
   type IndexNames,
@@ -52,9 +53,13 @@ export interface LibraryEntry extends PictureEntry {
   day: number
   /** a typical picture (`origin: "typical"`) */
   typical: boolean
-  /** how it is made (IMAGES.md §12), absent when unknown */
+  /** how it is rendered (IMAGES.md §12), absent when unknown */
   medium?: PictureMedium
+  /** what it is, from the manifest's kind (a graphic has none) */
+  form?: PictureForm
 }
+
+const FORMS: readonly PictureForm[] = ['photo', 'illustration', 'texture']
 
 /** A row of an index shard as the entry it stands for (IMAGES.md §12, Browser index). */
 export function decode(row: IndexRow, index: IndexHead): LibraryEntry {
@@ -77,6 +82,8 @@ export function decode(row: IndexRow, index: IndexHead): LibraryEntry {
     typical: !!(flags & INDEX_FLAGS.typical),
   }
   if (subject >= 0) entry.subject = index.subjects[subject]
+  const form = FORMS.find((f) => flags & INDEX_FLAGS[f])
+  if (form) entry.form = form
   const made = medium !== undefined && medium >= 0 ? index.mediums?.[medium] : undefined
   if (made) entry.medium = made
   return entry
@@ -136,6 +143,7 @@ export type DescribedEntry = PictureEntry & {
   keywords?: readonly string[]
   keywordIds?: readonly number[]
   medium?: PictureMedium
+  form?: PictureForm
 }
 
 /** What one picture is searched by (IMAGES.md §12, Searching). */
@@ -304,8 +312,8 @@ export function ofKinds(entry: DescribedEntry, kinds?: readonly PictureKind[]): 
  * Pictures matching `query`, best first (`picture_search`, the CLI's `design pictures`):
  * those any position matches, more positions and a higher score first; a slot's shape breaks
  * ties. `positions` are the query's lexicon positions (its plain words without them), `terms`
- * what each picture is searched by (its ids without it); `medium`, a medium group, keeps only
- * the pictures made in a medium of that group (IMAGES.md §12).
+ * what each picture is searched by (its ids without it); `type`, a choice of the Type filter,
+ * keeps only the pictures of that type (IMAGES.md §12), of any kind unless `kinds` are given.
  */
 export function searchPictures(
   entries: Iterable<DescribedEntry>,
@@ -315,7 +323,7 @@ export function searchPictures(
     slot?: { width: number; height: number }
     exclude?: string[]
     kinds?: readonly PictureKind[]
-    medium?: string
+    type?: string
     positions?: readonly QueryPosition[]
     terms?: (entry: DescribedEntry) => PictureTerms
   },
@@ -329,8 +337,10 @@ export function searchPictures(
     .filter(
       (e) =>
         !exclude.has(e.name) &&
-        ofKinds(e, options.kinds) &&
-        (!options.medium || mediumGroup(e.medium) === options.medium),
+        (options.type
+          ? ofPictureType(options.type, e.form, e.medium) &&
+            (!options.kinds || ofKinds(e, options.kinds))
+          : ofKinds(e, options.kinds)),
     )
     .map((entry) => ({ entry, ...matchPicture(entry, terms(entry), positions, query) }))
     .filter((hit) => hit.score > 0)

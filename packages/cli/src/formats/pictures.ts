@@ -155,8 +155,8 @@ export async function searchLibrary(
     orientation?: Orientation
     aspect?: number
     kind?: SearchKind
-    /** only pictures of this medium group */
-    medium?: string
+    /** only pictures of this type (IMAGES.md §12, Type filter) */
+    type?: string
   },
 ): Promise<{ pictures: PictureResult[]; previews: { id: string; path: string }[] }> {
   const library = load(files)
@@ -192,7 +192,7 @@ export async function searchLibrary(
     terms: library.terms,
     ...(options.aspect ? { slot: { width: options.aspect * 1000, height: 1000 } } : {}),
     ...(kinds ? { kinds } : {}),
-    ...(options.medium ? { medium: options.medium } : {}),
+    ...(options.type ? { type: options.type } : {}),
   })
   const pictures = hits.map((hit): PictureResult => {
     const entry = byName.get(hit.name)!

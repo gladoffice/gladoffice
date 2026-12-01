@@ -986,7 +986,7 @@ follow.
   plan; colours, aspect and text side are measured from the pictures. A record may also
   have a **medium** (2026-12-01; IMAGES.md §12): a style sample's comes from its style's
   `category` or id where they name one plainly; the library browser and `picture_search`
-  filter by its coarse group.
+  filter by the Type it gives with the picture's kind.
 - **Growing with the templates**: records are built incrementally by a script that runs as
   part of importing templates and assets, and again in the template build, so the validator
   reports any picture without a record. A record comes from the prompt's "Subject:"

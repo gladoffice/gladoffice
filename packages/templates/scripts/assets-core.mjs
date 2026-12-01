@@ -138,7 +138,7 @@ export function checkAsset(name, assets) {
   if (isSvg) for (const p of svgProblems(buf.toString('utf8'))) errors.push(`asset "${name}": ${p}`)
   if (!KINDS.has(meta.kind))
     errors.push(`asset "${name}": kind must be one of ${[...KINDS].join('|')}`)
-  if (meta.medium !== undefined && !PICTURE_MEDIUMS.includes(meta.medium))
+  if (Object.hasOwn(meta, 'medium') && !PICTURE_MEDIUMS.includes(meta.medium))
     errors.push(`asset "${name}": medium must be one of ${PICTURE_MEDIUMS.join('|')}`)
   if (!METHODS.has(meta.method))
     errors.push(`asset "${name}": method must be native|api|code|cutout|extracted`)

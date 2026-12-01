@@ -10,6 +10,7 @@ import { PictureDoc } from '../src/doc'
 import ImageEditor from '../src/ImageEditor.svelte'
 import { library } from '../src/packs/library'
 import type { BrowseHit, BrowseOptions } from '../src/library/source'
+import { ofPictureType } from '@gladoffice/templates/picture-records'
 import { clickMenu, mountEditor, solid, stubBrowser } from './harness'
 
 const hits: BrowseHit[] = Array.from({ length: 150 }, (_, i) => ({
@@ -24,9 +25,19 @@ const hits: BrowseHit[] = Array.from({ length: 150 }, (_, i) => ({
   cutout: i % 7 === 0,
 }))
 
+/** each stand-in picture's form and medium, for the real Type matcher: photo, watercolour, unknown, 3D */
+const made = (name: string) =>
+  [
+    { form: 'photo' },
+    { form: 'illustration', medium: 'watercolour' },
+    { form: 'illustration' },
+    { form: 'illustration', medium: '3d-render' },
+  ][Number(name.slice(1, 4)) % 4]!
+
 const browse = vi.fn(async (options: BrowseOptions) => {
   let list = hits.filter(
     (hit) =>
+      (!options.type || ofPictureType(options.type, made(hit.name).form, made(hit.name).medium)) &&
       (!options.kinds || options.kinds.includes(hit.kind)) &&
       (!options.orientation || (options.orientation === 'portrait') === hit.aspect < 0.9) &&
       (!options.colour || hit.colours.includes(options.colour)) &&
@@ -550,45 +561,74 @@ describe('the picture browser', () => {
     expect(onpick).toHaveBeenCalledOnce()
   })
 
-  it("the picture browser's Medium select filters and reports the medium", async () => {
+  it("the picture browser's Type select filters the grid and reports the type", async () => {
     const { default: PictureBrowser } = await import('../src/library/PictureBrowser.svelte')
     const onView = vi.fn()
     const view = render(PictureBrowser, {
-      props: { lang: 'en', medium: 'painted', onView, onpick: vi.fn() },
+      props: { lang: 'en', type: 'painted', onView, onpick: vi.fn() },
     })
     const $ = (selector: string) => view.container.querySelector<HTMLElement>(selector)
-    // the host's medium group is the first search's
-    await vi.waitFor(() => expect(lastOptions()).toMatchObject({ medium: 'painted' }))
-    const select = $('[data-pe-library-medium] select') as HTMLSelectElement
+    const shown = () => items($).map((item) => item.dataset.peLibraryItem!)
+    // the host's type is the first search's: only the watercolours
+    await vi.waitFor(() => expect(lastOptions()).toMatchObject({ type: 'painted' }))
+    await vi.waitFor(() => expect(shown().length).toBeGreaterThan(0))
+    expect(shown().every((name) => made(name).medium === 'watercolour')).toBe(true)
+    const select = $('[data-pe-library-type] select') as HTMLSelectElement
     expect(select.value).toBe('painted')
-    expect(select.getAttribute('aria-label')).toBe('Medium')
-    // Any medium, then the coarse groups
+    expect(select.getAttribute('aria-label')).toBe('Type')
+    // Any, then the types, Illustration (all)'s sub-types indented under it
     expect([...select.options].map((o) => o.value)).toEqual([
       '',
       'photo',
       '3d',
+      'illustration',
       'painted',
       'drawn',
       'print',
       'vector',
       'collage',
-      'other',
+      'texture',
     ])
-    expect(select.options[0]!.text).toBe('Any medium')
-    // the user's choice searches and is reported
-    await fireEvent.change(select, { target: { value: 'vector' } })
-    await vi.waitFor(() => expect(lastOptions()).toMatchObject({ medium: 'vector' }))
-    expect(onView).toHaveBeenLastCalledWith({ query: '', medium: 'vector' })
-    // Any medium searches without one
+    expect([...select.options].map((o) => o.text)).toEqual([
+      'Any',
+      'Photo',
+      '3D render',
+      'Illustration (all)',
+      '   Painted',
+      '   Drawn',
+      '   Print',
+      '   Vector',
+      '   Collage',
+      'Texture & pattern',
+    ])
+    // Illustration (all): the illustrations of a known and an unknown medium, never a 3D render
+    await fireEvent.change(select, { target: { value: 'illustration' } })
+    await vi.waitFor(() => expect(lastOptions()).toMatchObject({ type: 'illustration' }))
+    expect(onView).toHaveBeenLastCalledWith({ query: '', type: 'illustration' })
+    await vi.waitFor(() =>
+      expect(new Set(shown().map((name) => made(name).medium ?? 'unknown'))).toEqual(
+        new Set(['watercolour', 'unknown']),
+      ),
+    )
+    // 3D render: only the renders
+    await fireEvent.change(select, { target: { value: '3d' } })
+    await vi.waitFor(() =>
+      expect(shown().every((name) => made(name).medium === '3d-render')).toBe(true),
+    )
+    // Any searches without a type, and every picture is back
     await fireEvent.change(select, { target: { value: '' } })
-    await vi.waitFor(() => expect(lastOptions()).not.toHaveProperty('medium'))
+    await vi.waitFor(() => expect(lastOptions()).not.toHaveProperty('type'))
     expect(onView).toHaveBeenLastCalledWith({ query: '' })
-    // the host's later medium is followed; an unknown one is Any medium
-    await view.rerender({ medium: 'photo' })
-    await vi.waitFor(() => expect(lastOptions()).toMatchObject({ medium: 'photo' }))
-    // a fine medium is no group
-    await view.rerender({ medium: 'watercolour' })
-    await vi.waitFor(() => expect(lastOptions()).not.toHaveProperty('medium'))
+    await vi.waitFor(() =>
+      expect(new Set(shown().map((name) => made(name).form))).toEqual(
+        new Set(['photo', 'illustration']),
+      ),
+    )
+    // the host's later type is followed; an unknown one (a fine medium) is Any
+    await view.rerender({ type: 'photo' })
+    await vi.waitFor(() => expect(lastOptions()).toMatchObject({ type: 'photo' }))
+    await view.rerender({ type: 'watercolour' })
+    await vi.waitFor(() => expect(lastOptions()).not.toHaveProperty('type'))
   })
 
   it('a library picture becomes a file named after it', async () => {

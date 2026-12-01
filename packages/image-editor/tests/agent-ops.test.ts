@@ -541,7 +541,7 @@ describe('picture_search', () => {
     surface.dispose()
   })
 
-  it('picture_search keeps only pictures of the medium', async () => {
+  it('picture_search keeps only pictures of the type', async () => {
     const doc = picture()
     const surface = createPictureAgentSurface({
       doc: () => doc,
@@ -556,14 +556,14 @@ describe('picture_search', () => {
       ? inspected.value.manifest.tools.find((t) => t.name === 'picture_search')
       : undefined
     const properties = tool?.inputSchema.properties as Record<string, { enum?: string[] }>
-    // the eight coarse groups
-    expect(properties.medium!.enum).toHaveLength(8)
+    // the Type filter's nine choices
+    expect(properties.type!.enum).toHaveLength(9)
     await surface.beginRun({ runId: 'r', attachmentIds: [] })
     const run = (input: Record<string, unknown>) =>
       surface.execute({ runId: 'r', call: { id: 's', name: 'picture_search', input } } as never)
-    await run({ query: 'cat', medium: 'painted' })
-    expect(searches.at(-1)).toEqual({ query: 'cat', options: { n: 8, medium: 'painted' } })
-    const bad = await run({ query: 'cat', medium: 'watercolour' })
+    await run({ query: 'cat', type: 'illustration' })
+    expect(searches.at(-1)).toEqual({ query: 'cat', options: { n: 8, type: 'illustration' } })
+    const bad = await run({ query: 'cat', type: 'watercolour' })
     expect(bad.ok && bad.value.isError).toBe(true)
     surface.dispose()
   })

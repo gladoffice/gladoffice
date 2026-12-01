@@ -1,8 +1,16 @@
 // SPDX-License-Identifier: MIT
 // Types for picture-records.mjs (plain JavaScript, run by Node and bundled by the shell).
 import type { TextSide } from './picture-measure.mjs'
-import type { MediumGroup, PictureMedium } from '../../artboard/src/host/picture-mediums.mjs'
-import { MEDIUM_GROUPS, mediumGroup } from '../../artboard/src/host/picture-mediums.mjs'
+import type {
+  PictureForm,
+  PictureMedium,
+  PictureType,
+} from '../../artboard/src/host/picture-mediums.mjs'
+import {
+  PICTURE_TYPES,
+  mediumType,
+  ofPictureType,
+} from '../../artboard/src/host/picture-mediums.mjs'
 
 export interface PictureUse {
   roles: Set<string>
@@ -38,9 +46,9 @@ export interface LibraryRecord {
   medium?: PictureMedium
 }
 
-/** How a picture is made (IMAGES.md §12), and the coarse groups the filters offer. */
-export type { MediumGroup, PictureMedium }
-export { MEDIUM_GROUPS, mediumGroup }
+/** How a picture is rendered and what it is (IMAGES.md §12), and the Type filter over both. */
+export type { PictureForm, PictureMedium, PictureType }
+export { PICTURE_TYPES, mediumType, ofPictureType }
 
 /** What a picture is (IMAGES.md §12). */
 export type PictureKind = 'picture' | 'texture' | 'pattern' | 'graphic' | 'decoration' | 'logo'
@@ -151,6 +159,9 @@ export const INDEX_FLAGS: Readonly<{
   thumb: number
   notSuggested: number
   typical: number
+  photo: number
+  illustration: number
+  texture: number
 }>
 export const PICTURE_KINDS: readonly PictureKind[]
 export const COLOUR_NAMES: readonly ColourName[]
@@ -217,7 +228,7 @@ export function libraryIndex(
     /** gzip bytes of one keyword shard (default `KEYWORD_SHARD_GZIP`) */
     keywordBudget?: number
     uses?: Map<string, number>
-    manifest?: Record<string, { createdAt?: string; origin?: string }>
+    manifest?: Record<string, { createdAt?: string; origin?: string; kind?: string }>
   },
 ): Record<string, unknown>
 export function libraryNames(

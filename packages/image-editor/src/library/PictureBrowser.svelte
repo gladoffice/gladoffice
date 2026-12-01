@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The picture browser (docs/spec/libraries.md, 1 and 7; gallery-frame.md, The image library
      browser): the gallery frame without its dialog. The rail lists the 14 subject groups with
-     their counts; the top bar has the search box, the Kind, Orientation and Medium selects, the twelve
+     their counts; the top bar has the search box, the Kind, Orientation and Type selects, the twelve
      colour swatches and Transparent background; the grid of thumbnails grows by 60 as it
      scrolls. A click or Enter chooses. The host gives the first category and search (the
      shell's address) and hears of every change; the editor's own dialog (LibraryBrowser) and
@@ -17,9 +17,9 @@
     COLOURS,
     KINDS,
     loadLibrary,
-    MEDIUMS,
     ORIENTATIONS,
     PAGE,
+    TYPES,
     type BrowseHit,
     type BrowseOptions,
     type LibraryModule,
@@ -33,7 +33,7 @@
     lang,
     category,
     query: initialQuery,
-    medium: initialMedium,
+    type: initialType,
     href,
     onView,
     onpick,
@@ -46,12 +46,12 @@
     category?: string
     /** the search words (the address's `q`) */
     query?: string
-    /** the Medium filter's choice (the address's `medium`); undefined is Any medium */
-    medium?: string
+    /** the Type filter's choice (the address's `type`); undefined is Any */
+    type?: string
     /** each rail entry's address: the entries become links */
     href?: (category: string | undefined) => string
-    /** the user changed the category, the search or the medium */
-    onView?: (view: { category?: string; query: string; medium?: string }) => void
+    /** the user changed the category, the search or the type */
+    onView?: (view: { category?: string; query: string; type?: string }) => void
     /** a picture was chosen (a click, or Enter on its card) */
     onpick: (pick: LibraryPick) => void | Promise<void>
     /** the name of the picture being placed: its card shows busy, the others wait */
@@ -69,9 +69,9 @@
   let orientation = $state<BrowseOptions['orientation'] | ''>('')
   let colour = $state('')
   let cutout = $state(false)
-  /** the Medium filter's choice: one of MEDIUMS, '' for Any medium */
-  const knownMedium = (id: string | undefined) => (MEDIUMS.some(([m]) => m === id) ? id! : '')
-  let medium = $state(untrack(() => knownMedium(initialMedium)))
+  /** the Type filter's choice: one of TYPES, '' for Any */
+  const knownType = (id: string | undefined) => (TYPES.some(([t]) => t === id) ? id! : '')
+  let type = $state(untrack(() => knownType(initialType)))
   /** the chosen subject group; undefined is All */
   let group = $state<string | undefined>(untrack(() => category))
   /** each group's count for the filters and the query, without the group */
@@ -116,9 +116,9 @@
     })
   })
   $effect(() => {
-    const wanted = knownMedium(initialMedium)
+    const wanted = knownType(initialType)
     untrack(() => {
-      if (wanted !== medium) medium = wanted
+      if (wanted !== type) type = wanted
     })
   })
   $effect(() => {
@@ -139,7 +139,7 @@
       ...(orientation ? { orientation } : {}),
       ...(colour ? { colour } : {}),
       ...(cutout ? { cutout: true } : {}),
-      ...(medium ? { medium } : {}),
+      ...(type ? { type } : {}),
       ...(group ? { group } : {}),
       offset,
       n: PAGE,
@@ -181,7 +181,7 @@
 
   // a new search when a filter changes (the text box waits for a pause in typing)
   $effect(() => {
-    void [kind, orientation, colour, cutout, medium, group, library]
+    void [kind, orientation, colour, cutout, type, group, library]
     untrack(() => void search())
   })
   let typing: ReturnType<typeof setTimeout> | undefined
@@ -191,9 +191,9 @@
   }
   $effect(() => () => clearTimeout(typing))
 
-  /** the view the host's address shows: the category, the search and the medium */
+  /** the view the host's address shows: the category, the search and the type */
   const report = () =>
-    onView?.({ ...(group ? { category: group } : {}), query, ...(medium ? { medium } : {}) })
+    onView?.({ ...(group ? { category: group } : {}), query, ...(type ? { type } : {}) })
 
   function onQuery(text: string) {
     query = text
@@ -206,8 +206,8 @@
     report()
   }
 
-  function onMedium(id: string) {
-    medium = knownMedium(id)
+  function onType(id: string) {
+    type = knownType(id)
     report()
   }
 
@@ -315,12 +315,16 @@
           label={lt('libraryOrientation')}
         />
       </span>
-      <span class="pe-library-filter" data-pe-library-medium>
+      <span class="pe-library-filter" data-pe-library-type>
         <GalleryFilterSelect
-          bind:value={() => medium, onMedium}
+          bind:value={() => type, onType}
           options={[
-            { value: '', label: lt('libraryAnyMedium') },
-            ...MEDIUMS.map(([id, key]) => ({ value: id, label: lt(key) })),
+            { value: '', label: lt('libraryAny') },
+            // Illustration (all)'s sub-types are indented under it
+            ...TYPES.map(([id, key, sub]) => ({
+              value: id,
+              label: `${sub ? '   ' : ''}${lt(key)}`,
+            })),
           ]}
           label={lt('libraryMedium')}
         />

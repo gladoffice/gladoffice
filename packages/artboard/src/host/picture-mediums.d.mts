@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Types for picture-mediums.mjs.
 
-/** How a library picture is made (packages/templates/IMAGES.md §12). */
+/** How a library picture is rendered (packages/templates/IMAGES.md §12). */
 export type PictureMedium =
   | 'photo'
   | '3d-render'
@@ -17,10 +17,18 @@ export type PictureMedium =
   | 'pixel-art'
   | 'mixed-or-other'
 
-/** A coarse medium group, what the filters offer. */
-export type MediumGroup =
-  'photo' | '3d' | 'painted' | 'drawn' | 'print' | 'vector' | 'collage' | 'other'
+/** What a picture is, from the manifest's kind (a texture or a pattern is `texture`). */
+export type PictureForm = 'photo' | 'illustration' | 'texture'
+
+/** A choice of the Type filter. */
+export type PictureType =
+  'photo' | '3d' | 'illustration' | 'painted' | 'drawn' | 'print' | 'vector' | 'collage' | 'texture'
 
 export const PICTURE_MEDIUMS: readonly PictureMedium[]
-export const MEDIUM_GROUPS: readonly MediumGroup[]
-export function mediumGroup(medium: string | undefined): MediumGroup | undefined
+export const PICTURE_TYPES: readonly PictureType[]
+export function ofPictureType(
+  type: string,
+  form: string | undefined,
+  medium: string | undefined,
+): boolean
+export function mediumType(medium: string | undefined): PictureType | undefined
