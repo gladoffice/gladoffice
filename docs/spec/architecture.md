@@ -706,7 +706,9 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   generated distributions and the music library, while watching application source and
   the imported template catalogue. Translation shards are rebuilt when the dev server
   starts; restart it after changing template translation data. Acceptance:
-  `bulk library changes leave the dev server responsive and source HMR active`.
+  `bulk library changes leave the dev server responsive and source HMR active`
+  checks the complete watch list after the initial scan and waits for the source
+  change before requesting the page.
 
 - **Vite 7 builds one static site.** The shell's initial JavaScript stays under
   150 KB Brotli, measured by `tools/check-web-build.mjs`. Every editor, engine, WASM

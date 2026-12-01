@@ -375,7 +375,7 @@ its length at its end, as a light beam or a rainbow band thins out (an arc with
   set it too (agent-editors.md, Fields). An arc's `startAngle`/`endAngle` have no field:
   the shape controls show no adjust numbers, and the arc's handles change them. Acceptance
   (`components/toolbar/ShapeControls.test.ts`): `Fade at end sets strokeFade and 0
-  removes it`.
+removes it`.
 - **PowerPoint:** a line has no fade along its length; the stroke is written solid (lossy).
 - **Acceptance:** `an arc's stroke fades out over its last part`, `the SVG export masks a
 faded stroke`, `the compositor fades a stroke as the canvas does`.
@@ -534,7 +534,8 @@ The renderers for the fields of template-semantics.md › Visual styles: `stroke
 - **Cache:** the geometry is cached per element (key: id, path, kind, parameters, width,
   dash, compound, and for the realistic kinds the rotation and flips; the last 2000), so
   the canvas, the rail and the exports compute it once. A page of 200 drawn lines stays
-  interactive; a realistic kind draws a 1000 px line at 6 px in a few milliseconds.
+  interactive. For a 1000 px curve at 6 px, each realistic kind has a point budget
+  based on how much geometry its material draws.
 - **PowerPoint:** a drawn line exports as a freeform (`a:custGeom`, one `a:path` per piece)
   filled with the stroke colour (alpha for crayon and opacity), no outline, editable in
   PowerPoint; its box is the line's box grown evenly to hold the drawing, so it turns about
@@ -573,5 +574,5 @@ layer overlap`, `the level of detail follows the width`, `light stays at the top
 of the page whatever the rotation and flips`, `closed outlines fit whole repeats`,
   `realistic kinds ignore dashes and compounds`, `tones are mixed from the stroke colour`,
   `a drawing over budget drops layers in order before simplifying`, `a realistic kind
-generates a 1000 px line within budget`, `a realistic drawn line exports as a group of
+keeps a 1000 px curve within its point budget`, `a realistic drawn line exports as a group of
 one freeform per layer`, `a line kind picked in the outline popover draws in layers`.

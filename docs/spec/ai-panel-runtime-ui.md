@@ -149,7 +149,9 @@ the chosen style`, `toggling Review before finishing stores the setting`, `the c
 hide while no provider is configured`; `a review step row is labelled Review`
 (`packages/ai-web/tests/agent-step-label.test.ts`); `the dock offers the visual controls
 only in Design and Slides tabs` (`apps/web/tests/agent-dock.test.ts`); `the style picker
-shows no counts without them` (`packages/artboard/src/stylepicker/stylepicker.test.ts`).
+shows no counts without them` (`packages/artboard/src/stylepicker/stylepicker.test.ts`);
+`the dock Style button opens the style picker for the tab, and a pick becomes the run style`
+(`apps/web/tests/components/agent-dock.test.ts`).
 
 ### New chat and released selections
 

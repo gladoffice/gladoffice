@@ -26,7 +26,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 - [ ] Fast-forward `next` and `main` to the integration tip after every build switch (2026-12-01) — spec: AGENTS.md, Who does what
 - [ ] Back up `../keep/` and `../fixtures-local/` to the owner's external drive (2026-12-01)
-- [ ] Fix the flaky tests before the final run: image-editor teardown, agent-dock Style, MIDI export, artboard drawnReal speed (2026-12-01)
+- [ ] Fix the flaky tests before the final run (2026-12-01) — PowerPoint import, dev server, agent dock Style, MIDI export and drawn-line geometry are fixed on `fix/flaky-tests`. The image-editor teardown fix is on `fix/image-editor-teardown`.
 - [ ] Desktop file associations (format audit A7) in the desktop build (2026-12-01) — spec: docs/spec/desktop.md
 
 **C. Content in progress**

@@ -8,7 +8,7 @@ import {
   type WorkerScope,
 } from '@gladoffice/platform/timed-worker'
 import { MAX_XML_PART_BYTES, PartTooLargeError } from '@gladoffice/platform/zip-parts'
-import { runImportJob } from '../src/import-jobs'
+import { runImportJob, type ImportRequest } from '../src/import-jobs'
 import { importPptx, importPptxOffThread, warmPptxImport } from '../src/index'
 
 class ImportWorker implements WorkerLike {
@@ -112,17 +112,21 @@ it('the PowerPoint import on the page only posts to the worker', async () => {
   const postMessage = vi.spyOn(ImportWorker.prototype, 'postMessage')
   vi.stubGlobal('Worker', ImportWorker)
   vi.stubGlobal('document', {})
-  const bytes = largeDeck('../../../fixtures/slides/10-notes-sections-links.pptx')
+  const bytes = fixture('./fixtures/time-field.pptx')
   const copy = bytes.slice()
   const ids = vi.spyOn(crypto, 'getRandomValues')
-  const promise = importPptxOffThread(bytes, { name: 'Notes' })
-  expect(postMessage).toHaveBeenCalledExactlyOnceWith(
-    { id: 1, request: { bytes, name: 'Notes' } },
-    [],
-  )
+  const promise = importPptxOffThread(bytes, { name: 'Time field' })
+  expect(postMessage).toHaveBeenCalledOnce()
+  const [message, transfer] = postMessage.mock.calls[0]!
+  const { id, request } = message as { id: number; request: ImportRequest }
+  expect(id).toBe(1)
+  expect(request.name).toBe('Time field')
+  expect(request.bytes).toBe(bytes)
+  expect(transfer).toEqual([])
   expect(ids).not.toHaveBeenCalled()
-  expect((await promise).doc.name).toBe('Notes')
-  expect(bytes).toEqual(copy)
+  expect((await promise).doc.name).toBe('Time field')
+  // Compare the binary directly so Vitest does not expand every byte into an object entry.
+  expect(Buffer.compare(bytes, copy)).toBe(0)
 })
 
 it('without a worker the import runs on the page, with progress and cancel', async () => {
