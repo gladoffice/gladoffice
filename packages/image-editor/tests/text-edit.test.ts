@@ -8,42 +8,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { commitTransform, layerAt } from '../src/editor/transform'
 import type { EditorState } from '../src/editor/state.svelte'
-import { commitText, editText, restyleText, textAt, textBoxOf, type TextSpec } from '../src/text/commit'
-import { boxQuad, contentBox, flipH, rotate, scale, transformPixels, type Quad } from '../src/transform'
+import {
+  commitText,
+  editText,
+  restyleText,
+  textAt,
+  textBoxOf,
+  type TextSpec,
+} from '../src/text/commit'
+import {
+  boxQuad,
+  contentBox,
+  flipH,
+  rotate,
+  scale,
+  transformPixels,
+  type Quad,
+} from '../src/transform'
 import type { ToolContext } from '../src/tools/context'
-import { found, mountEditor, press, solid, stubBrowser } from './harness'
-
-/**
- * a 2D context that draws each text as a filled box, one size-wide cell a character, so pixels
- * show where it is; its font's ascent fills the line (1.25 em: ascent 1 em, descent 0.25 em),
- * so a line's box starts at the line's top
- */
-function boxes(canvas: HTMLCanvasElement) {
-  const data = new Uint8ClampedArray(canvas.width * canvas.height * 4)
-  const state: Record<string, unknown> = { font: '10px sans-serif' }
-  const size = () => Number(/(\d+(?:\.\d+)?)px/.exec(String(state.font))?.[1] ?? 10)
-  // the context's transform (setTransform): a text's box is filled where its corners land
-  let m = [1, 0, 0, 1, 0, 0]
-  const api = {
-    canvas,
-    setTransform: (...t: number[]) => void (m = t),
-    measureText: (text: string) => ({ width: [...text].length * size(), fontBoundingBoxAscent: size(), fontBoundingBoxDescent: size() * 0.25 }),
-    fillText(text: string, x: number, baseline: number) {
-      const y = state.textBaseline === 'alphabetic' ? baseline - size() : baseline
-      const corners = [[x, y], [x + [...text].length * size(), y + size()]].map(([px, py]) => [m[0]! * px! + m[2]! * py! + m[4]!, m[1]! * px! + m[3]! * py! + m[5]!])
-      const [x0, x1] = [Math.min(corners[0]![0]!, corners[1]![0]!), Math.max(corners[0]![0]!, corners[1]![0]!)]
-      const [y0, y1] = [Math.min(corners[0]![1]!, corners[1]![1]!), Math.max(corners[0]![1]!, corners[1]![1]!)]
-      for (let yy = Math.round(y0); yy < Math.round(y1); yy++)
-        for (let xx = Math.round(x0); xx < Math.round(x1); xx++)
-          if (xx >= 0 && yy >= 0 && xx < canvas.width && yy < canvas.height) data.set([255, 0, 0, 255], (yy * canvas.width + xx) * 4)
-    },
-    getImageData: (_x: number, _y: number, w: number, h: number) => ({ width: w, height: h, data: new Uint8ClampedArray(data) }),
-  }
-  return new Proxy(api, {
-    get: (target, key: string) => (key in target ? target[key as keyof typeof target] : (state[key] ?? (() => {}))),
-    set: (_, key: string, value) => ((state[key] = value), true),
-  })
-}
+import { boxes, found, mountEditor, press, solid, stubBrowser } from './harness'
 
 const spec = (value: string, x = 2, y = 2): TextSpec => ({
   x,
@@ -58,11 +41,14 @@ const spec = (value: string, x = 2, y = 2): TextSpec => ({
 /** the open box's text, without its zero-width end */
 const textOf = (box: Element) => (box.textContent ?? '').replaceAll('\u200b', '')
 const context = (doc: PictureDoc) => ({ doc, t: (k: string) => k }) as unknown as ToolContext
-const alpha = (doc: PictureDoc, i: number, x: number, y: number) => doc.layers[i]!.pixels.data[(y * doc.width + x) * 4 + 3]
+const alpha = (doc: PictureDoc, i: number, x: number, y: number) =>
+  doc.layers[i]!.pixels.data[(y * doc.width + x) * 4 + 3]
 
 describe('text layers', () => {
   beforeEach(() => {
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
       return boxes(this) as unknown as CanvasRenderingContext2D
     } as never)
   })
@@ -73,7 +59,14 @@ describe('text layers', () => {
     await commitText(context(doc), spec('Hi'))
     const layer = doc.layers[1]!
     expect(layer.name).toBe('Hi')
-    expect(layer.text!.spec).toMatchObject({ value: 'Hi', x: 2, y: 2, size: 4, bold: true, color: '#ff0000' })
+    expect(layer.text!.spec).toMatchObject({
+      value: 'Hi',
+      x: 2,
+      y: 2,
+      size: 4,
+      bold: true,
+      color: '#ff0000',
+    })
     // the box its lettering covers: two 4 px cells
     expect(layer.text!.box).toEqual([2, 2, 10, 6])
     expect(alpha(doc, 1, 3, 3)).toBe(255)
@@ -117,7 +110,12 @@ describe('text layers', () => {
     const p = layer.pixels
     const copy = new Uint8ClampedArray(p.data)
     p.data.fill(0)
-    for (let y = 0; y + 3 < 30; y++) for (let x = 0; x + 5 < 40; x++) p.data.set(copy.subarray((y * 40 + x) * 4, (y * 40 + x) * 4 + 4), ((y + 3) * 40 + x + 5) * 4)
+    for (let y = 0; y + 3 < 30; y++)
+      for (let x = 0; x + 5 < 40; x++)
+        p.data.set(
+          copy.subarray((y * 40 + x) * 4, (y * 40 + x) * 4 + 4),
+          ((y + 3) * 40 + x + 5) * 4,
+        )
     doc.commit(edit)
     expect(textAt(layer)).toMatchObject({ x: 7, y: 5, value: 'Hi' })
     await editText(context(doc), layer, { ...textAt(layer), value: 'Ho' })
@@ -135,7 +133,9 @@ describe('text layers', () => {
 
 describe('a text keeps a transform', () => {
   beforeEach(() => {
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
       return boxes(this) as unknown as CanvasRenderingContext2D
     } as never)
   })
@@ -255,12 +255,21 @@ describe('the Text tool on a text layer', () => {
   function withText() {
     const { doc, $ } = mountEditor()
     const layer = doc.addLayer(solid(40, 30, [0, 0, 0, 0]), 'Hello', 'text')
-    layer.text = { spec: { ...spec('Hello', 10, 10), size: 16, font: 'Georgia', color: '#00ff00' }, box: [10, 10, 30, 20] }
+    layer.text = {
+      spec: { ...spec('Hello', 10, 10), size: 16, font: 'Georgia', color: '#00ff00' },
+      box: [10, 10, 30, 20],
+    }
     return { doc, $, layer }
   }
   /** a click on the 40 × 30 picture at 100 % (its top-left corner at (180, 135)) */
   const click = (canvas: Element, x: number, y: number) =>
-    fireEvent.pointerDown(canvas, { clientX: 180 + x, clientY: 135 + y, button: 0, buttons: 1, pointerId: 1 })
+    fireEvent.pointerDown(canvas, {
+      clientX: 180 + x,
+      clientY: 135 + y,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+    })
 
   it('a click with the Text tool on a text layer reopens its text and settings', async () => {
     const { $, layer } = withText()
@@ -339,7 +348,8 @@ describe('a text layer holds only its text', () => {
   function withText() {
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
     const pixels = solid(40, 30, [0, 0, 0, 0])
-    for (let y = 10; y < 20; y++) for (let x = 10; x < 20; x++) pixels.data.set([255, 0, 0, 255], (y * 40 + x) * 4)
+    for (let y = 10; y < 20; y++)
+      for (let x = 10; x < 20; x++) pixels.data.set([255, 0, 0, 255], (y * 40 + x) * 4)
     const layer = doc.addLayer(pixels, 'Hello', 'text')
     layer.text = { spec: spec('Hello', 10, 10), box: [10, 10, 20, 20] }
     return { doc, layer }
@@ -358,7 +368,9 @@ describe('a text layer holds only its text', () => {
     const steps = doc.history.steps.length
     await drag($('[data-pe-canvas]')!, [12, 12], [14, 12])
     const question = await found($, '[data-pe-rasterize-question]', 3000)
-    expect(question.textContent).toContain('This text layer must be rasterized before proceeding. Its text will no longer be editable.')
+    expect(question.textContent).toContain(
+      'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
+    )
     expect(doc.history.steps.length).toBe(steps)
     await fireEvent.click(question.querySelector('[data-pe-question-primary]')!)
     await waitFor(() => expect($('[data-pe-rasterize-question]')).toBeNull())

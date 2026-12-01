@@ -33,6 +33,13 @@ editor yet" state disappears for these editors because the handle now has a surf
   - `bulkCreate keeps the generated slides in their section and custom show`
   - `bulkCreate keeps visible video scenes within the playback limit`
 
+- The Image editor shares `packages/image-editor/src/agent/catalog.ts` with
+  `gladoffice guide image` and MCP. The `layer` topic documents `layerViaCopy` and
+  `deleteSelected`, `adjust` explains how to update an existing adjustment layer,
+  and `paint` documents `editText` and `shapeLayer`. The latter creates editable
+  geometry, including rounded rectangles, polygons, stars, lines and arrows. For
+  `editText`, the file-based CLI and MCP guide direct the agent to an open Image
+  tab. See [Image editor AI](image-editor.md#ai-owner-delegated-decision-2026-11-12).
 - Generic catalog helpers (`signatureOf`, `didYouMean`, `compactSchema`,
   `opsSchemaFromCatalog` for schema catalogs, the op failure shape) live in
   `packages/platform/src/op-catalog.ts`, a subpath export that the shell index does

@@ -2173,7 +2173,7 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
 (2026-11-20: the list had grown to 31 files, about 0.4 KiB Brotli of the first open).
 
 - **Read** (`image_read {section?}` in the app; `{part?}` over MCP and `--part` on the command line, as the viewers name it): the picture as compact text: its size, the layers
-  top first (index, name, kind: pixels, group, adjustment with its values; visibility,
+  top first (index, name, kind: pixels, text, shape, group, adjustment with its values; visibility,
   opacity, blend mode, mask, the active one), the selection (none, or its box and the share
   of the picture it covers), the history (step names, the current position), the
   foreground and background colours. `section: "pixels"` adds a small description made by
@@ -2213,13 +2213,16 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     selection's pixels or the whole layer by `dx`, `dy` picture pixels (the Move tool), and
     **transform** them (the free transform: `scaleX`, `scaleY` in percent, `angle` in
     degrees clockwise, about `center`, by default the middle of the selection's box or of
-    the layer's opaque pixels); the selection follows its pixels, as in the app;
+    the layer's opaque pixels); the selection follows its pixels, as in the app; **layer
+    via copy** and **delete selected** (Layer extras and shape layers, below);
   - **paint:** fill the selection or layer with a colour, gradient, a shape, text (with
     its options). Fill, gradient and shape paint the layer's pixels, never its mask, in
     full colour, also while the user has the mask as the paint target (owner decision,
     2026-11-17); text adds a layer; the guide says so on each of them and on the group;
     **brush**, **eraser** and **smudge** strokes along a list of points (Strokes and
-    outlines, below), which paint the layer's pixels too, never its mask;
+    outlines, below), which paint the layer's pixels too, never its mask; **edit text** of
+    an existing text layer and editable **shape layers** of every kind of the shape tools
+    (Layer extras and shape layers, below);
   - **picture:** remove background; insert a library picture as a layer (a name from the
     existing `picture_search`), or in the app a picture the user attached to the message
     (`insertPicture {name: "attachment:<index>"}`, owner-approved 2026-11-30): a PNG, JPEG
@@ -2336,6 +2339,43 @@ an attached picture decodes adds nothing`). Remove
     reason and the recipe; the selection stays as it was. To remove an object: `selectSubject`
     or `selectDescription` (or `selectLasso` round it), then `contentAwareFill {expand: 4}`;
     the guide gives this recipe on the op.
+- **Layer extras and shape layers** (through the existing `image_apply`). Each op is a
+  history step named as the user's own
+  command, inside the batch's one undo step.
+  - `layerViaCopy {layer?}` (group `layer`; Layer via copy, Ctrl/⌘+J, the same
+    `copySelected`): the selected pixels of the layer (all of it without a selection; a soft
+    selection scales their alpha) as a new layer above it, named as the editor names a new
+    layer; it becomes active. Needs a pixel layer.
+  - `deleteSelected {layer?}` (group `layer`; Delete, `clearSelected`): the selected pixels
+    of the layer become transparent, a soft selection in part; the selection stays. Without
+    a selection it is rejected ("select first; selectAll clears the whole layer"), so a
+    batch never empties a layer by accident. `layerViaCopy` then `deleteSelected` on the
+    source layer is Layer via cut.
+  - **Editing an adjustment layer:** an adjustment op whose `layer` is an adjustment layer
+    of the same adjustment changes that layer's values (the fields given over its current
+    ones, as the Layers panel's dialog does: `setAdjustment`), one step named after the
+    adjustment; `asLayer` still adds a new adjustment layer above. An adjustment layer of
+    another adjustment is rejected, naming the one it holds.
+  - `editText {layer?, text?, x?, y?, size?, color?, font?, bold?}` (group `paint`; needs
+    the browser's text drawing, as `text`): redraws an existing text layer from its source
+    with the fields given (Text stays editable: `editText`, one step "Edit text"); `x`, `y`
+    change its text origin. A layer that is not a text
+    layer, a locked layer or an op that gives no edit field is rejected. Replacing the text
+    uses one run in the current base style with the supplied changes. A style-only edit
+    applies the supplied fields to each run and preserves its other style fields.
+  - `shapeLayer {shape, x?, y?, width?, height?, from?, to?, fill?, stroke?, strokeWidth?,
+radius?, sides?, points?, lineWidth?}` (group `paint`): a new **shape layer** above the
+    active one, as a drag of the shape tools makes (Shape layers: `addShapeLayer`, named
+    "Rectangle 1"…, a step named after the shape), which stays editable in the app (the
+    options bar, Move and free transform keep its geometry). `shape` is `rectangle`,
+    `roundedRectangle` (`radius`, default 16), `ellipse`, `polygon` (`sides` 3–12, default
+    5), `star` (`points` 3–12, default 5) by the box `x`, `y`, `width`, `height`; or `line`
+    and `arrow` from `from` to `to` (`[x, y]`), `lineWidth` 1–100 px (default 4), the arrow's
+    head at `to`. `fill` is the colour (default the foreground; a line's colour), `stroke` a
+    stroke colour inside the edge (none by default; not for lines) and `strokeWidth` its
+    width, 1–100 px (default 4). A box or line with nothing to draw, or a missing box or
+    ends, is rejected. The existing `shape` op still paints a rectangle or ellipse into the
+    layer's pixels; its note points to `shapeLayer` for an editable shape.
 - **Masks:** a mask is made by `addMask`, from the selection at that moment (white where
   selected, black elsewhere; all white without a selection); a layer with a mask rejects a
   second `addMask`. Since 2026-11-14 (owner decision, #28; AI evaluation proposal 3) the
@@ -2363,7 +2403,7 @@ an attached picture decodes adds nothing`). Remove
 - **CLI and MCP** (`packages/cli`): `gladoffice image read|apply <file>` and the MCP tools
   `image_read`, `image_apply`, `guide("image", …)` work on a picture file on disk,
   everything local; ops that need a browser or a model (select subject, by description,
-  remove background, text) are rejected there with that reason unless a live tab is
+  remove background, text, editText) are rejected there with that reason unless a live tab is
   connected (`live_connect`), in which case the same ops run in the tab. A PSD opened there
   with masks, blend modes, groups or adjustment layers composites, merges and duplicates
   through the layer model, as in the app, so reading it or saving it to another format shows
@@ -2460,6 +2500,18 @@ too long inside the picture is rejected with its length and the limit`, `expand 
 hole by a square of the radius, linear in the picture`, `the editor takes no input while a
 batch runs, so no manual edit joins the AI step`; CLI:
   `image apply paints, lassos and content-aware fills a PNG on disk`
+- Layer extras and shape layers (`packages/image-editor/tests/agent-layer-extras.test.ts`,
+  CLI `packages/cli/tests/image.test.ts`): `layer via copy copies the selected pixels to a
+new layer above`, `delete selected clears the selection and is rejected without one`, `an
+adjustment op on an adjustment layer of the same kind changes its values`, `an adjustment op
+on another adjustment's layer is rejected`, `edit text redraws a text layer with the new text
+and style`, `edit text keeps unedited run styles when changing the font`,
+  `edit text is rejected on a layer that is not text`, `shape layer makes editable
+shape layers of every kind, drawn as the shape tools draw them`, `shape layer rejects a
+missing box or ends and an empty shape`, `the guide lists the layer extras and shapeLayer`;
+  CLI: `image apply copies a layer, deletes a selection and adds a star shape layer to a PSD`,
+  `image apply updates the settings of an adjustment layer reopened from PSD`,
+  `image apply directs editText to a live Image tab`
 - `the agent surface stays out of the image editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
 - `the assistant offers the image tools only for an Image tab and only with a provider` (`apps/web/tests`)
 - `move and transform shift, scale and rotate the pixels of a layer through the agent`

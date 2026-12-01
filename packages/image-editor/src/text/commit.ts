@@ -67,7 +67,11 @@ export interface TextSpec {
  */
 export function cssBaseline(c: CanvasRenderingContext2D, size: number): number {
   const m = c.measureText('') as Partial<TextMetrics> | undefined
-  return aboveBaseline(size, m?.fontBoundingBoxAscent ?? size * 0.8, m?.fontBoundingBoxDescent ?? size * 0.2)
+  return aboveBaseline(
+    size,
+    m?.fontBoundingBoxAscent ?? size * 0.8,
+    m?.fontBoundingBoxDescent ?? size * 0.2,
+  )
 }
 
 /** the name a text gives its layer: its first line */
@@ -101,7 +105,11 @@ async function render(doc: PictureDoc, spec: TextSpec, transform?: Affine): Prom
         }
       }
   }
-  return { width: doc.width, height: doc.height, data: c2d.getImageData(0, 0, doc.width, doc.height).data }
+  return {
+    width: doc.width,
+    height: doc.height,
+    data: c2d.getImageData(0, 0, doc.width, doc.height).data,
+  }
 }
 
 /** every run's font, weight and style loaded: a GladOffice font from our own font site first (docs/spec/fonts.md) */
@@ -143,7 +151,7 @@ const sourceOf = (pixels: Pixels, spec: TextSpec, transform?: Affine): TextSourc
 })
 
 /** draws the text into a new layer named after its first line (one undo step, 'text'); the layer keeps its source */
-export async function commitText(ctx: ToolContext, spec: TextSpec): Promise<void> {
+export async function commitText(ctx: Pick<ToolContext, 'doc'>, spec: TextSpec): Promise<void> {
   const { doc } = ctx
   if (!spec.value.trim()) return
   const pixels = await render(doc, spec)
@@ -189,14 +197,22 @@ export function textAt(layer: Layer): TextSpec {
  * The edited text redrawn into its own layer, one undo step ('editText') that brings back
  * the old pixels, text and name. An empty text changes nothing.
  */
-export async function editText(ctx: ToolContext, layer: Layer, spec: TextSpec): Promise<void> {
+export async function editText(
+  ctx: Pick<ToolContext, 'doc'>,
+  layer: Layer,
+  spec: TextSpec,
+): Promise<void> {
   if (!spec.value.trim() || !layer.text) return
   const transform = transformOf(layer)
   redraw(ctx.doc, layer, spec, transform, await render(ctx.doc, spec, transform), 'editText')
 }
 
 /** the last layer restyle's step and when it ended (a run less than a second apart is one step) */
-let restyled: { time: number; step: Step | null; layer: Layer | null } = { time: -Infinity, step: null, layer: null }
+let restyled: { time: number; step: Step | null; layer: Layer | null } = {
+  time: -Infinity,
+  step: null,
+  layer: null,
+}
 /** the newest restyle waiting while one is drawn (a slider drag sends many) */
 let queued: { ctx: ToolContext; layer: Layer; spec: TextSpec } | null = null
 let drawing: Promise<void> | null = null
@@ -218,8 +234,13 @@ export function restyleText(ctx: ToolContext, layer: Layer, spec: TextSpec): Pro
         const transform = transformOf(job.layer)
         const pixels = await render(job.ctx.doc, job.spec, transform)
         const now = performance.now()
-        const join = restyled.layer === job.layer && now - restyled.time < 1000 ? restyled.step : null
-        restyled = { time: performance.now(), step: redraw(job.ctx.doc, job.layer, job.spec, transform, pixels, 'textStyle', join), layer: job.layer }
+        const join =
+          restyled.layer === job.layer && now - restyled.time < 1000 ? restyled.step : null
+        restyled = {
+          time: performance.now(),
+          step: redraw(job.ctx.doc, job.layer, job.spec, transform, pixels, 'textStyle', join),
+          layer: job.layer,
+        }
       }
     } finally {
       drawing = null
@@ -229,10 +250,21 @@ export function restyleText(ctx: ToolContext, layer: Layer, spec: TextSpec): Pro
 }
 
 /** the layer's pixels and text replaced as one step named `label` (joined to `join` when it is still the last step) */
-function redraw(doc: PictureDoc, layer: Layer, spec: TextSpec, transform: Affine | undefined, pixels: Pixels, label: 'editText' | 'textStyle', join: Step | null = null): Step | null {
+function redraw(
+  doc: PictureDoc,
+  layer: Layer,
+  spec: TextSpec,
+  transform: Affine | undefined,
+  pixels: Pixels,
+  label: 'editText' | 'textStyle',
+  join: Step | null = null,
+): Step | null {
   const before = { text: layer.text!, name: layer.name }
   // a layer named after its text takes the new first line
-  const after = { text: sourceOf(pixels, spec, transform), name: layer.name === nameOf(before.text.spec.value) ? nameOf(spec.value) : layer.name }
+  const after = {
+    text: sourceOf(pixels, spec, transform),
+    name: layer.name === nameOf(before.text.spec.value) ? nameOf(spec.value) : layer.name,
+  }
   const edit = doc.begin(label, layer, true)
   edit.touchAll()
   layer.pixels.data.set(pixels.data)
@@ -268,7 +300,10 @@ shapeMoves.text = (doc, edit, box, quad) => {
   const old = layer.text
   if (!m || !old) return false
   // `box` is the lettering's box now: the text moved since it was drawn by its corner's offset
-  const now = compose(translate(box[0] - old.box[0], box[1] - old.box[1]), old.transform ?? translate(0, 0))
+  const now = compose(
+    translate(box[0] - old.box[0], box[1] - old.box[1]),
+    old.transform ?? translate(0, 0),
+  )
   const transform = compose(m, now)
   const text = { spec: old.spec, box: contentBox(layer.pixels) ?? old.box, transform }
   withShape(edit, layer, undefined, text)
@@ -287,5 +322,6 @@ async function sharpen(doc: PictureDoc, layer: Layer, text: TextSource) {
     // the transformed pixels stay
     return
   }
-  if (step && layer.text === text && doc.history.last === step) redraw(doc, layer, text.spec, text.transform, pixels, 'textStyle', step)
+  if (step && layer.text === text && doc.history.last === step)
+    redraw(doc, layer, text.spec, text.transform, pixels, 'textStyle', step)
 }

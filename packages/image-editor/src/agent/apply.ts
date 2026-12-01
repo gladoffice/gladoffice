@@ -27,6 +27,7 @@ import {
   deleteMask,
   groupLayer,
   install,
+  setAdjustment,
   setBlend,
   toggleMask,
 } from '../layers/model'
@@ -78,6 +79,7 @@ import {
 } from './catalog'
 import { retouchOp } from './retouch'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
+import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
 import { layerStyleOp } from './layer-style'
 import type { Fill } from '../patch'
 
@@ -154,6 +156,7 @@ function rotateLabel(raw: Raw, env: ApplyEnv): Key {
 function labelOf(def: OpDef, raw: Raw, env: ApplyEnv): Key {
   if (def.op === 'tone' || def.op === 'focusBrush') return raw.mode as Key
   if (def.op === 'flip') return raw.direction === 'vertical' ? 'flipV' : 'flipH'
+  if (def.op === 'shapeLayer') return shapeLabel(raw)
   if (def.op === 'rotate') return rotateLabel(raw, env)
   if (def.op === 'editMask' && raw.fill === undefined && !raw.invert && raw.enabled !== undefined)
     return raw.enabled ? 'enableMask' : 'disableMask'
@@ -173,11 +176,12 @@ const hex = (color: string): [number, number, number] => [
   parseInt(color.slice(5, 7), 16),
 ]
 
-/** a colour field's value as RGB: a hex colour or the foreground or background colour */
-function rgbOf(env: ApplyEnv, color: string): [number, number, number] {
+/** a colour field's hex value, resolving foreground and background */
+function colorOf(env: ApplyEnv, color: string): string {
   const colors = env.colors ?? { foreground: '#000000', background: '#ffffff' }
-  return hex(color === 'foreground' || color === 'background' ? colors[color] : color)
+  return color === 'foreground' || color === 'background' ? colors[color] : color
 }
+const rgbOf = (env: ApplyEnv, color: string) => hex(colorOf(env, color))
 
 /** the active layer itself: paint ops never paint its mask, whatever the paint target */
 const pixelLayer = (doc: PictureDoc) => doc.layers[doc.active]!
@@ -195,14 +199,19 @@ function pick(doc: PictureDoc, def: OpDef, raw: Raw): number {
   return i
 }
 
-function needPixels(doc: PictureDoc, def: OpDef): void {
+function needUnlocked(doc: PictureDoc, def: OpDef): void {
+  if (doc.lockedLayer(pixelLayer(doc)))
+    throw fail(`layer #${doc.active} is locked: unlock it first`, def)
+}
+
+function needPixels(doc: PictureDoc, def: OpDef, editing = true): void {
   const layer = doc.layers[doc.active]!
   if (layer.kind || !layer.pixels.width)
     throw fail(
       `layer #${doc.active} has no pixels (a ${layer.kind ?? 'empty'} layer): choose a pixel layer`,
       def,
     )
-  if (doc.lockedLayer(layer)) throw fail(`layer #${doc.active} is locked: unlock it first`, def)
+  if (editing) needUnlocked(doc, def)
 }
 
 /** `render` on the active layer (or its mask) inside the selection, one step named `label` */
@@ -293,6 +302,16 @@ async function run(
 ): Promise<string> {
   const name = (key: Key) => env.name?.(key) ?? en[key]
   const at = () => `#${doc.active}`
+  if (LAYER_EXTRA_OP_NAMES.has(def.op))
+    return layerExtraOp(doc, def, raw, {
+      pick: () => pick(doc, def, raw),
+      needPixels: (editing) => needPixels(doc, def, editing),
+      needUnlocked: () => needUnlocked(doc, def),
+      color: (color) => colorOf(env, color),
+      name,
+      late: (key) => env.late?.(key) ?? late[key],
+      fail: (message) => fail(message, def),
+    })
   if (STROKE_OP_NAMES.has(def.op))
     return strokeOp(doc, def, raw, {
       pick: () => pick(doc, def, raw),
@@ -305,13 +324,27 @@ async function run(
     case 'adjust': {
       const adjust = adjustmentDef(def.op)!
       pick(doc, def, raw)
-      const colors = env.colors ?? { foreground: '#000000', background: '#ffffff' }
-      const fake = { rgb: (which: 'foreground' | 'background') => hex(colors[which]) }
-      const values = merge(adjust.defaults(fake as never), fieldsOf(raw, 'asLayer', 'layer')) as Raw
+      const layer = pixelLayer(doc)
+      const held = raw.asLayer ? undefined : layer.adjustment
+      if (held && held.id !== adjust.id)
+        throw fail(
+          `layer #${doc.active} holds the ${held.id} adjustment: use ${held.id} to edit it, or set asLayer to add a new adjustment layer`,
+          def,
+        )
+      const fake = { rgb: (which: 'foreground' | 'background') => rgbOf(env, which) }
+      const values = merge(
+        held?.values ?? adjust.defaults(fake as never),
+        fieldsOf(raw, 'asLayer', 'layer'),
+      ) as Raw
       if (raw.asLayer) {
         install(doc)
         addAdjustmentLayer(doc, adjust.id, values, name(adjust.name))
         return `${def.op} layer added as ${at()}`
+      }
+      if (held) {
+        needUnlocked(doc, def)
+        setAdjustment(doc, layer, values, adjust.name)
+        return `adjustment layer ${at()} changed`
       }
       needPixels(doc, def)
       renderOn(doc, adjust.name, renderOf(adjust, values))
@@ -807,7 +840,6 @@ async function other(
       return `${raw.shape as string} on #${doc.active}`
     }
     case 'text': {
-      const colors = env.colors ?? { foreground: '#000000', background: '#ffffff' }
       const color = (raw.color as string | undefined) ?? 'foreground'
       await env.text!(doc, {
         x: raw.x as number,
@@ -816,7 +848,7 @@ async function other(
         font: (raw.font as string | undefined) ?? 'sans-serif',
         size: (raw.size as number | undefined) ?? 48,
         bold: raw.bold === true,
-        color: color === 'foreground' || color === 'background' ? colors[color] : color,
+        color: colorOf(env, color),
         box: {
           extra: fieldsOf(raw, 'text', 'x', 'y', 'size', 'color', 'font', 'bold'),
           css: '',

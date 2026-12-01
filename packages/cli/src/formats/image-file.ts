@@ -294,6 +294,7 @@ async function psdBytes(doc: PictureDoc, flat: Pixels): Promise<Uint8Array> {
     ...(l.folded ? { folded: l.folded } : {}),
     ...(l.adjustment ? { adjustment: l.adjustment } : {}),
     ...(l.style ? { style: l.style } : {}),
+    ...(l.shape ? { shape: l.shape } : {}),
     ...(l.mask ? { mask: { visible: l.mask.visible, pixels: l.mask.pixels } } : {}),
     ...(i === doc.active ? { active: true as const } : {}),
   }))

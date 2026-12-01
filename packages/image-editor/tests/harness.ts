@@ -8,6 +8,57 @@ import { PictureDoc } from '../src/doc'
 import ImageEditor from '../src/ImageEditor.svelte'
 import type { Pack } from '../src/tools/context'
 
+/**
+ * a 2D context that draws each text as a filled red box, one size-wide cell a character, so
+ * pixels show where it is; its font's ascent fills the line (1.25 em: ascent 1 em, descent
+ * 0.25 em), so a line's box starts at the line's top (text-edit and agent-layer-extras tests)
+ */
+export function boxes(canvas: HTMLCanvasElement) {
+  const data = new Uint8ClampedArray(canvas.width * canvas.height * 4)
+  const state: Record<string, unknown> = { font: '10px sans-serif' }
+  const size = () => Number(/(\d+(?:\.\d+)?)px/.exec(String(state.font))?.[1] ?? 10)
+  // the context's transform (setTransform): a text's box is filled where its corners land
+  let m = [1, 0, 0, 1, 0, 0]
+  const api = {
+    canvas,
+    setTransform: (...t: number[]) => void (m = t),
+    measureText: (text: string) => ({
+      width: [...text].length * size(),
+      fontBoundingBoxAscent: size(),
+      fontBoundingBoxDescent: size() * 0.25,
+    }),
+    fillText(text: string, x: number, baseline: number) {
+      const y = state.textBaseline === 'alphabetic' ? baseline - size() : baseline
+      const corners = [
+        [x, y],
+        [x + [...text].length * size(), y + size()],
+      ].map(([px, py]) => [m[0]! * px! + m[2]! * py! + m[4]!, m[1]! * px! + m[3]! * py! + m[5]!])
+      const [x0, x1] = [
+        Math.min(corners[0]![0]!, corners[1]![0]!),
+        Math.max(corners[0]![0]!, corners[1]![0]!),
+      ]
+      const [y0, y1] = [
+        Math.min(corners[0]![1]!, corners[1]![1]!),
+        Math.max(corners[0]![1]!, corners[1]![1]!),
+      ]
+      for (let yy = Math.round(y0); yy < Math.round(y1); yy++)
+        for (let xx = Math.round(x0); xx < Math.round(x1); xx++)
+          if (xx >= 0 && yy >= 0 && xx < canvas.width && yy < canvas.height)
+            data.set([255, 0, 0, 255], (yy * canvas.width + xx) * 4)
+    },
+    getImageData: (_x: number, _y: number, w: number, h: number) => ({
+      width: w,
+      height: h,
+      data: new Uint8ClampedArray(data),
+    }),
+  }
+  return new Proxy(api, {
+    get: (target, key: string) =>
+      key in target ? target[key as keyof typeof target] : (state[key] ?? (() => {})),
+    set: (_, key: string, value) => ((state[key] = value), true),
+  })
+}
+
 export function stubBrowser(): void {
   vi.stubGlobal(
     'ImageData',
@@ -112,12 +163,16 @@ export async function clickMenu(
   const button = $(`[data-pe-${id}-menu]`) as HTMLElement
   await fireEvent.click(button)
   if (button.getAttribute('aria-expanded') !== 'true') return
-  await vi.waitFor(() => {
-    const panel = $(`[data-pe-menu="${id}"]`)
-    if (!panel?.querySelector('[data-command]')) throw new Error(`the ${id} menu has no rows yet`)
-    // a submenu row draws once the menu bar's submenu code is there
-    if (panel.firstElementChild?.getAttribute('role') === 'separator') throw new Error(`the ${id} menu's first rows are not drawn yet`)
-  }, { timeout: 10_000 })
+  await vi.waitFor(
+    () => {
+      const panel = $(`[data-pe-menu="${id}"]`)
+      if (!panel?.querySelector('[data-command]')) throw new Error(`the ${id} menu has no rows yet`)
+      // a submenu row draws once the menu bar's submenu code is there
+      if (panel.firstElementChild?.getAttribute('role') === 'separator')
+        throw new Error(`the ${id} menu's first rows are not drawn yet`)
+    },
+    { timeout: 10_000 },
+  )
 }
 
 /**
@@ -125,18 +180,28 @@ export async function clickMenu(
  * waits for its rows, up to 10 s like the other lazy-load waits (image-editor.md, Menus beside File;
  * the submenu's code loads on first use)
  */
-export async function openSubmenu($: (selector: string) => Element | null, id: 'adjustments' | 'image-rotation') {
-  const row = await vi.waitFor(() => {
-    const found = $(`[data-pe-${id}]`)
-    if (!found) throw new Error(`the ${id} row is not drawn yet`)
-    return found
-  }, { timeout: 10_000 })
+export async function openSubmenu(
+  $: (selector: string) => Element | null,
+  id: 'adjustments' | 'image-rotation',
+) {
+  const row = await vi.waitFor(
+    () => {
+      const found = $(`[data-pe-${id}]`)
+      if (!found) throw new Error(`the ${id} row is not drawn yet`)
+      return found
+    },
+    { timeout: 10_000 },
+  )
   // as a pointer moving onto it: over (another open submenu closes), then enter
   await fireEvent.pointerOver(row)
   await fireEvent.pointerEnter(row)
-  await vi.waitFor(() => {
-    if (!$('[data-menubar-submenu] [data-command]')) throw new Error(`the ${id} submenu has no rows yet`)
-  }, { timeout: 10_000 })
+  await vi.waitFor(
+    () => {
+      if (!$('[data-menubar-submenu] [data-command]'))
+        throw new Error(`the ${id} submenu has no rows yet`)
+    },
+    { timeout: 10_000 },
+  )
 }
 
 /** the element once it is there: a part that loads on first use (image-editor.md, Budgets) */
