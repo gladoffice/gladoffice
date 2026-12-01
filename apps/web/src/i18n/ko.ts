@@ -720,6 +720,7 @@ export default {
   versionEditNote: 'Edit note…',
   versionNote: 'Note',
   settingsAskNote: 'Ask for a note when saving',
+  gitFolderDisable: 'Stop keeping history',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: '글꼴 포함',
   fontEmbedList: '포함할 글꼴',

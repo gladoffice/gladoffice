@@ -6,7 +6,12 @@ import type { GitFolderHost } from '@gladoffice/platform'
 import { packPackage } from '@gladoffice/platform/package-folder'
 import type { AgentSessionSnapshot } from '@gladoffice/ai-web/agent-session'
 import { LARGE_FILE, commitSaved, gitSavePlan } from '../src/git-folder/commit'
-import { finishedAiEdit, watchAiEdits } from '../src/git-folder/ai-commits'
+import {
+  OUTSIDE_EDIT_REST_MS,
+  finishedAiEdit,
+  outsideEdits,
+  watchAiEdits,
+} from '../src/git-folder/ai-commits'
 
 const bytes = (text: string) => new TextEncoder().encode(text)
 
@@ -15,6 +20,7 @@ function host(changes: string[], folder: string | null = '/work'): GitFolderHost
     folders: vi.fn(async () => (folder ? [folder] : [])),
     pickFolder: vi.fn(async () => null),
     enable: vi.fn(async () => '/work'),
+    disable: vi.fn(async () => '/work'),
     folderOf: vi.fn(async (path: string) => (folder && path.startsWith(folder) ? folder : null)),
     changes: vi.fn(async () => changes),
     commit: vi.fn(async () => 'c0ffee'),
@@ -112,4 +118,23 @@ it('an AI run that changed the document is committed with its instruction', () =
   listener!(snapshot('running', []))
   listener!(snapshot('idle', edited))
   expect(seen).toEqual(['Make the title bigger'])
+})
+
+it("an outside agent's calls on a document become one version once they rest", () => {
+  vi.useFakeTimers()
+  try {
+    const edited = vi.fn()
+    const note = outsideEdits<string>(edited, OUTSIDE_EDIT_REST_MS)
+    note('deck', 'design_apply')
+    vi.advanceTimersByTime(OUTSIDE_EDIT_REST_MS - 1)
+    note('deck', 'design_apply')
+    note('report', 'docs_apply')
+    expect(edited).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(OUTSIDE_EDIT_REST_MS)
+    expect(edited).toHaveBeenCalledWith('deck', ['design_apply', 'design_apply'])
+    expect(edited).toHaveBeenCalledWith('report', ['docs_apply'])
+    expect(edited).toHaveBeenCalledTimes(2)
+  } finally {
+    vi.useRealTimers()
+  }
 })

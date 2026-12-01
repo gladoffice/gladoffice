@@ -25,6 +25,31 @@ export function finishedAiEdit(before: Runs, after: Runs): string | undefined {
   return asked?.text ?? ''
 }
 
+/** An outside agent's calls on one document count as one edit once they rest this long. */
+export const OUTSIDE_EDIT_REST_MS = 1500
+
+/**
+ * An outside agent's edits (the bridge, MCP; docs/spec/git-folder.md, AI edits): its calls
+ * on a document are gathered until they rest, then `edited` gets the tools it called, so
+ * each burst of calls is one version right after it.
+ */
+export function outsideEdits<K>(
+  edited: (key: K, tools: string[]) => void,
+  rest = OUTSIDE_EDIT_REST_MS,
+): (key: K, tool: string) => void {
+  const pending = new Map<K, { tools: string[]; timer: ReturnType<typeof setTimeout> }>()
+  return (key, tool) => {
+    const entry = pending.get(key)
+    if (entry) clearTimeout(entry.timer)
+    const tools = [...(entry?.tools ?? []), tool]
+    const timer = setTimeout(() => {
+      pending.delete(key)
+      edited(key, tools)
+    }, rest)
+    pending.set(key, { tools, timer })
+  }
+}
+
 /**
  * Watch a session: `edited` gets each AI edit's instruction when its run ends. Returns the
  * unsubscribe.

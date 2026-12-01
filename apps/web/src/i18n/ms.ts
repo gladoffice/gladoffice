@@ -735,6 +735,7 @@ export default {
   versionEditNote: 'Edit note…',
   versionNote: 'Note',
   settingsAskNote: 'Ask for a note when saving',
+  gitFolderDisable: 'Stop keeping history',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Benamkan fon',
   fontEmbedList: 'Fon untuk dibenamkan',

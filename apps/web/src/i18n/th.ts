@@ -719,6 +719,7 @@ export default {
   versionEditNote: 'Edit note…',
   versionNote: 'Note',
   settingsAskNote: 'Ask for a note when saving',
+  gitFolderDisable: 'Stop keeping history',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'ฝังฟอนต์',
   fontEmbedList: 'ฟอนต์ที่จะฝัง',

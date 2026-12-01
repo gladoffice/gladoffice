@@ -748,6 +748,7 @@ export const en = {
   versionEditNote: 'Edit note…',
   versionNote: 'Note',
   settingsAskNote: 'Ask for a note when saving',
+  gitFolderDisable: 'Stop keeping history',
   // Inspect document (docs/spec/office-hidden-data.md, Editors)
   inspectDocumentMenu: 'Inspect document…',
   inspectDocument: 'Inspect document',

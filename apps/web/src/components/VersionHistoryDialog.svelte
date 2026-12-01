@@ -148,6 +148,16 @@
     }
   }
 
+  /** Stop keeping history: saves keep local versions again; the folder's history stays */
+  function stop(): void {
+    const open = tab
+    if (!open) return
+    close()
+    void gitShell()
+      .then((git) => git.disableGitFolder(open))
+      .catch(failed)
+  }
+
   function turnOn(): void {
     const open = tab
     if (!open) return
@@ -200,6 +210,11 @@
       {#if canTurnOn}
         <button type="button" data-command="dialog.version-history.git-folder" onclick={turnOn}
           >{t('gitFolderEnable')}</button
+        >
+      {/if}
+      {#if gitPath}
+        <button type="button" data-command="dialog.version-history.git-folder-stop" onclick={stop}
+          >{t('gitFolderDisable')}</button
         >
       {/if}
       {#if chosen && 'git' in chosen}

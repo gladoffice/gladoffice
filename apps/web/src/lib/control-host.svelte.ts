@@ -293,6 +293,16 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       const tab = findTab(tabId)
       return !!tab && conversing(tab)
     },
+    // an outside agent's edit is its own version in a git folder (docs/spec/git-folder.md)
+    outsideEdit(tabId, tool) {
+      const tab = findTab(tabId)
+      if (!tab || !platform.gitFolder) return
+      void import('../git-folder/shell').then((git) =>
+        git.noteOutsideEdit(tab, tool, (edited, message) =>
+          saveTab(edited, false, { agent: true, message }),
+        ),
+      )
+    },
   }
 }
 

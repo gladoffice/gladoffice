@@ -13,8 +13,9 @@ import { askText } from '../lib/dialogs.svelte'
 import type { Tab } from '../lib/workspace/state.svelte'
 import { fileMenuState, reopenTab } from '../lib/workspace/tabs'
 import { type GitSave, commitSaved, gitSavePlan } from './commit'
-import { aiMessage, commitSummary, restoreMessage } from './messages'
-import { watchAiEdits } from './ai-commits'
+import { aiMessage, commitSummary, outsideAiMessage, restoreMessage } from './messages'
+import { outsideEdits, watchAiEdits } from './ai-commits'
+import { pageBridge } from '../lib/page-bridge.svelte'
 
 export { askNoteOnSave } from './prefs'
 
@@ -82,6 +83,33 @@ export function watchTabAiEdits(
       if (tab.inGitFolder && !tab.closed) void save(tab, aiMessage(instruction))
     }),
   )
+}
+
+let outsideSave: ((tab: Tab, message: string) => unknown) | undefined
+const outside = outsideEdits<Tab>((tab, tools) => {
+  if (tab.inGitFolder && tab.dirty && !tab.closed)
+    void outsideSave?.(tab, outsideAiMessage(pageBridge.clients.join(', '), tools))
+})
+
+/**
+ * An outside agent (the bridge, MCP) called `tool` on the tab: once its calls rest, a tab in
+ * a git folder with changes saves as its own `AI:` version (docs/spec/git-folder.md, AI edits).
+ */
+export function noteOutsideEdit(
+  tab: Tab,
+  tool: string,
+  save: (tab: Tab, message: string) => unknown,
+): void {
+  outsideSave = save
+  outside(tab, tool)
+}
+
+/** Stop keeping history (docs/spec/git-folder.md): saves no longer commit; the history stays. */
+export async function disableGitFolder(tab: Tab): Promise<void> {
+  const path = pathOf(tab)
+  if (!host() || !path) return
+  await host()!.disable(path)
+  mark(tab, false)
 }
 
 /** Version history in a git folder: the tab's path, or undefined outside one. */

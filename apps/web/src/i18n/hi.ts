@@ -726,6 +726,7 @@ export default {
   versionEditNote: 'Edit note…',
   versionNote: 'Note',
   settingsAskNote: 'Ask for a note when saving',
+  gitFolderDisable: 'Stop keeping history',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'फ़ॉन्ट एम्बेड करें',
   fontEmbedList: 'एम्बेड करने के लिए फ़ॉन्ट',

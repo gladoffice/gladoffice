@@ -40,8 +40,12 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
 - **Then** the document is saved at once (the first save below), so the dialog lists its
   first version.
 
-There is no "turn off" in this version (question 1). Clear all data (desktop.md, Updates and
-storage) forgets the list and never touches a repository.
+- **Stop keeping history** (owner decision, 2026-12-01): in the same dialog, for a document
+  in a git folder (`data-command="dialog.version-history.git-folder-stop"`). The app forgets
+  the folder that holds the document (`git_folder_disable`): saves there no longer commit and
+  keep local versions again, as anywhere else. The repository and its history stay as they
+  are; turning on again picks them up. Clear all data (desktop.md, Updates and storage)
+  forgets every folder the same way and never touches a repository.
 
 ## Saving in a git folder
 
@@ -113,8 +117,16 @@ Each AI edit is its own commit. An AI edit is one run of the AI panel that chang
 document (`AgentSessionSnapshot.runs` gains a record or a record's parts grow when the run
 ends). When it ends, the shell saves the tab if it is in a git folder and has changes, with
 the message `AI: <the run's user message>`. A run that changed nothing makes no commit; an
-Undo run of the panel is an edit like any other and is committed at the next save. An
-outside agent's edits (the bridge, MCP) are committed by the next save, as the user's own.
+Undo run of the panel is an edit like any other and is committed at the next save.
+
+**An outside agent's edit** (the bridge, MCP; owner decision, 2026-12-01) is committed at
+once as its own version, never folded into the next save: each `tab_execute` of a bridge
+caller tells the shell (`WorkspaceControlHost.outsideEdit`); once that agent's calls on the
+document have rested for 1.5 s (`OUTSIDE_EDIT_REST_MS`, so one burst of calls is one
+version), a tab in a git folder with changes saves with `AI: <agent> (<tools>)`, the agent
+being the connected clients' names (`outside agent` when unknown) and the tools it called
+(`outsideAiMessage`). An agent that saves the document itself in that time makes that save
+the version.
 
 ## Version history in a git folder
 
@@ -168,7 +180,7 @@ that much each time." once per file and session. The save and the commit go ahea
   owner decision, 2026-12-01). The pinned version and its features are in `Cargo.toml`:
   no network or transport feature.
 - **Commands** (every one confined to a folder turned on, inside a granted folder):
-  `git_folder_enable(folder, document)`, `git_folder_of(path)`, `git_changes(path)`,
+  `git_folder_enable(folder, document)`, `git_folder_disable(path)`, `git_folder_of(path)`, `git_changes(path)`,
   `git_commit(path, message)`, `git_log(path)`, `git_read(path, version)` (the files, framed
   as `u32` name length, name, `u32` size, bytes, little-endian), `git_compare(path, version)`,
   `git_set_note(path, version, note)`, `git_folders()`; and `replace_with_folder(from, to)`
@@ -191,20 +203,19 @@ that much each time." once per file and session. The save and the commit go ahea
 English in every dictionary for now (owner decision, 2026-12-01; the translations follow
 through the usual process, `tools/i18n-untranslated.mjs` lists them): `gitFolderEnable`,
 `gitFolderPickHolder`, `gitFolderLarge`, `saveWithNoteMenu`, `saveWithNote`, `saveNote`,
-`versionEditNote`, `versionNote`, `settingsAskNote`. The messages themselves are always
+`versionEditNote`, `versionNote`, `settingsAskNote`, `gitFolderDisable`. The messages themselves are always
 English, as git's own are.
 
-## Questions for the owner
+## Owner answers (2026-12-01)
 
-1. Turning a folder off: no control in this version. Needed in Alpha, and where?
-2. The first commit of a new repository is `Start history` with only `.gitattributes`. Keep,
-   or leave `.gitattributes` out?
-3. Save with note: the note is the first line and the generated message git's body (after a
-   blank line), so `git log --oneline` shows the note. Keep, or the summary on the literal
-   second line?
-4. The large-media threshold of 50 MiB.
-5. Documents in a git folder that the app never opened stay as they are (a ZIP `.gladdoc`
-   stays a file until it is saved in the app). Convert a whole folder at once?
+1. Turning off: **Stop keeping history** in the Version history dialog (above).
+2. The first commit of a new repository stays `Start history` with only `.gitattributes`.
+3. Save with note keeps the note, a blank line, then the generated message.
+4. The large-file warning stays at 50 MiB.
+5. Each document converts to its folder on its own save; a folder is never converted at once.
+6. File associations for `.glad`, `.gladdoc` and `.gladsheet` (double-click opening on every
+   system) come with the desktop build of Alpha (A7, TODO.md), not in this change.
+7. An outside agent's edit is its own `AI:` version at once (AI edits, above).
 
 ## Acceptance (test names)
 
@@ -218,6 +229,7 @@ Native (`cargo test`, `git_folder.rs`, `git_gix.rs`):
 - `compare_lists_the_entries_a_version_added_changed_and_removed`
 - `notes_are_git_notes_set_changed_and_removed`
 - `paths_outside_a_folder_turned_on_are_refused`
+- `stopping_forgets_the_folder_and_keeps_its_history`
 - `replace_with_folder_swaps_the_file_for_the_folder`
 
 Shell (`apps/web/tests/git-folder-messages.test.ts`):
@@ -232,10 +244,16 @@ Shell (`apps/web/tests/git-folder-commit.test.ts`):
 - `a save outside a git folder keeps a local version as before`
 - `a large changed file is reported once`
 - `an AI run that changed the document is committed with its instruction`
+- `an outside agent's calls on a document become one version once they rest`
+
+Control (`apps/web/tests/control.test.ts`):
+
+- `a bridge caller's tab_execute tells the shell of an outside edit; the dock's does not`
 
 Dialog (`apps/web/tests/components/version-history-git.test.ts`):
 
 - `in a git folder the dialog lists the versions with their messages, notes and what changed`
+- `Stop keeping history turns the folder off and keeps its versions`
 - `a file on disk outside a git folder offers Keep history in a folder`
 
 File menu (`packages/ui/tests/file-menu.test.ts`):

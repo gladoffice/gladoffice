@@ -28,6 +28,7 @@
     "allow-replace-with-folder",
     "allow-git-folders",
     "allow-git-folder-enable",
+    "allow-git-folder-disable",
     "allow-git-folder-of",
     "allow-git-changes",
     "allow-git-commit",

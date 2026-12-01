@@ -122,6 +122,15 @@ export function aiMessage(instruction: string): string {
   return `AI: ${cut.trimEnd()}…`
 }
 
+/**
+ * An outside agent's edit (the bridge, MCP), which has no instruction of the user's:
+ * `AI: <agent> (<tools>)`, shortened like any AI message.
+ */
+export function outsideAiMessage(agent: string, tools: readonly string[]): string {
+  const names = [...new Set(tools)]
+  return aiMessage(`${agent || 'outside agent'} (${list(names)})`)
+}
+
 /** `Restore to <date time> version`, the time as the interface shows it. */
 export function restoreMessage(time: string): string {
   return `Restore to ${time} version`

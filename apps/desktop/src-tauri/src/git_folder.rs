@@ -137,6 +137,19 @@ impl GitFolders {
         Ok(root.to_string_lossy().into_owned())
     }
 
+    /// Stop keeping history for the folder that holds `path`: saves there no longer commit;
+    /// the repository and its history stay. The folder stopped, if there was one.
+    pub fn disable(&self, path: &str) -> Result<Option<String>, String> {
+        let Some(folder) = self.folder_of(path) else { return Ok(None) };
+        let mut folders = self.folders.lock().unwrap();
+        folders.retain(|known| *known != folder);
+        if let Some(file) = &self.file {
+            let bytes = serde_json::to_vec(&*folders).map_err(|error| error.to_string())?;
+            write_atomically(file, &bytes)?;
+        }
+        Ok(Some(folder))
+    }
+
     /// The document's path when it is in a folder turned on.
     fn document(&self, path: &str) -> Result<PathBuf, String> {
         self.folder_of(path)
@@ -191,6 +204,17 @@ pub fn git_folder_enable(
     grants.check_folder(&folder)?;
     granted(&grants, &document)?;
     git.enable(&folder, &document)
+}
+
+/// Stop keeping history for the folder that holds `path` (the repository stays).
+#[tauri::command]
+pub fn git_folder_disable(
+    grants: State<'_, Grants>,
+    git: State<'_, GitFolders>,
+    path: String,
+) -> Result<Option<String>, String> {
+    granted(&grants, &path)?;
+    git.disable(&path)
 }
 
 /// The folder turned on that holds `path`, or None.
@@ -304,6 +328,26 @@ mod tests {
         // remembered across restarts, and forgotten by Clear all data
         assert_eq!(GitFolders::new(Some(list.clone()), Box::new(NoGit)).folders(), vec![project.to_owned()]);
         folders.forget();
+        assert!(GitFolders::new(Some(list.clone()), Box::new(NoGit)).folders().is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn stopping_forgets_the_folder_and_keeps_its_history() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-git-stop-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("project")).unwrap();
+        let list = dir.join("git-folders.json");
+        let folders = GitFolders::new(Some(list.clone()), Box::new(NoGit));
+        let project = dir.join("project");
+        let document = project.join("deck.glad");
+        let (project, document) = (project.to_str().unwrap(), document.to_str().unwrap());
+        folders.enable(project, document).unwrap();
+        std::fs::create_dir_all(dir.join("project/.git")).unwrap();
+        assert_eq!(folders.disable(document).unwrap().as_deref(), Some(project));
+        assert!(folders.document(document).is_err(), "saves there no longer commit");
+        assert!(GitFolders::new(Some(list.clone()), Box::new(NoGit)).folders().is_empty());
+        assert!(dir.join("project/.git").is_dir(), "the history stays");
+        assert_eq!(folders.disable(document).unwrap(), None);
         assert!(GitFolders::new(Some(list), Box::new(NoGit)).folders().is_empty());
         std::fs::remove_dir_all(&dir).unwrap();
     }

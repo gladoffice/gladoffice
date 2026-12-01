@@ -21,6 +21,7 @@ const f = vi.hoisted(() => ({
   restore: vi.fn(async () => {}),
   note: vi.fn(async () => true),
   enable: vi.fn(async () => true),
+  disable: vi.fn(async () => {}),
 }))
 vi.mock('@gladoffice/platform', () => ({
   platform: {
@@ -55,6 +56,7 @@ vi.mock('../../src/git-folder/shell', () => ({
   restoreGitVersion: f.restore,
   editGitNote: f.note,
   enableGitFolder: f.enable,
+  disableGitFolder: f.disable,
 }))
 
 const { ui } = await import('../../src/lib/ui.svelte')
@@ -113,11 +115,21 @@ it('in a git folder the dialog lists the versions with their messages, notes and
   await vi.waitFor(() => expect(f.restore).toHaveBeenCalled())
 })
 
+it('Stop keeping history turns the folder off and keeps its versions', async () => {
+  f.path = '/work/Report.gladdoc'
+  f.versions = [{ id: 'a1', time: 1_000, message: 'Save: Report.gladdoc' }]
+  const dialog = await open()
+  button(dialog, 'git-folder-stop')!.click()
+  await vi.waitFor(() => expect(f.disable).toHaveBeenCalledWith(f.tabs[0]))
+  expect(ui.versionHistory).toBeUndefined()
+})
+
 it('a file on disk outside a git folder offers Keep history in a folder', async () => {
   f.path = undefined
   const dialog = await open()
   expect(dialog.querySelector('.version-none')).not.toBeNull()
   expect(button(dialog, 'note')).toBeNull()
+  expect(button(dialog, 'git-folder-stop')).toBeNull()
   button(dialog, 'git-folder')!.click()
   await vi.waitFor(() => expect(f.enable).toHaveBeenCalled())
 })

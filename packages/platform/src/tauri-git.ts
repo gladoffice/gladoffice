@@ -39,6 +39,7 @@ export function tauriGitFolder(invoke: Invoke): GitFolderHost {
     folders: () => invoke<string[]>('git_folders'),
     pickFolder: () => invoke<string | null>('pick_folder'),
     enable: (folder, document) => invoke<string>('git_folder_enable', { folder, document }),
+    disable: (path) => invoke<string | null>('git_folder_disable', { path }),
     folderOf: (path) => invoke<string | null>('git_folder_of', { path }),
     changes: (path) => invoke<string[]>('git_changes', { path }),
     commit: (path, message) => invoke<string | null>('git_commit', { path, message }),

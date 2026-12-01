@@ -658,6 +658,7 @@ pub fn run() {
             package_folders::replace_with_folder,
             git_folder::git_folders,
             git_folder::git_folder_enable,
+            git_folder::git_folder_disable,
             git_folder::git_folder_of,
             git_folder::git_changes,
             git_folder::git_commit,

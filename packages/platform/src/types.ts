@@ -569,6 +569,8 @@ export interface GitFolderHost {
   pickFolder(): Promise<string | null>
   /** turn on `folder`, which holds `document`; the repository's working folder */
   enable(folder: string, document: string): Promise<string>
+  /** stop keeping history for the folder that holds `path`; its history stays */
+  disable(path: string): Promise<string | null>
   /** the folder turned on that holds `path`, or null */
   folderOf(path: string): Promise<string | null>
   /** the document's entries that differ from its last version */

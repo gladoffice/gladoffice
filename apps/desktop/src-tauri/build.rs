@@ -13,6 +13,7 @@ pub const COMMANDS: &[&str] = &[
     "replace_with_folder",
     "git_folders",
     "git_folder_enable",
+    "git_folder_disable",
     "git_folder_of",
     "git_changes",
     "git_commit",

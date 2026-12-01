@@ -729,6 +729,7 @@ export default {
   versionEditNote: 'Edit note…',
   versionNote: 'Note',
   settingsAskNote: 'Ask for a note when saving',
+  gitFolderDisable: 'Stop keeping history',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Nhúng phông chữ',
   fontEmbedList: 'Phông chữ cần nhúng',

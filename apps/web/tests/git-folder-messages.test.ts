@@ -4,6 +4,7 @@ import { expect, it } from 'vitest'
 import {
   aiMessage,
   commitSummary,
+  outsideAiMessage,
   restoreMessage,
   saveMessage,
   withNote,
@@ -60,6 +61,11 @@ it('several files are counted and an AI edit carries the instruction on one shor
   expect([...long].length).toBeLessThanOrEqual(72)
   expect(long.endsWith('…')).toBe(true)
   expect(restoreMessage('1 Dec 2026, 14:05')).toBe('Restore to 1 Dec 2026, 14:05 version')
+  // an outside agent has no instruction: its name and the tools it called
+  expect(outsideAiMessage('Claude Code', ['docs_apply', 'docs_apply', 'tab_execute'])).toBe(
+    'AI: Claude Code (docs_apply, tab_execute)',
+  )
+  expect(outsideAiMessage('', ['design_apply'])).toBe('AI: outside agent (design_apply)')
 })
 
 it('a note leads and the generated message follows', () => {

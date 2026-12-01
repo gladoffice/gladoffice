@@ -692,6 +692,7 @@ export default {
   versionEditNote: 'Edit note…',
   versionNote: 'Note',
   settingsAskNote: 'Ask for a note when saving',
+  gitFolderDisable: 'Stop keeping history',
   createCardName: '{name}，{description}：{action}',
   fontEmbedToggle: '嵌入字体',
   fontEmbedList: '要嵌入的字体',
