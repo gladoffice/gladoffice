@@ -213,8 +213,10 @@ async function apply(
   return done({
     summary: main
       ? `applied ${applied} op(s) to ${basename(main)} (${plural(result.pageCount, 'page')})${made}`
+  const outputPath =
+    main ?? (written.length === 1 && parts[0]?.suffix === '-pages' ? written[0] : undefined)
       : `${plural(parts.length, 'file')} written; ${basename(path)} unchanged`,
-    ...(main ? { outputPath: main } : {}),
+    ...(outputPath ? { outputPath } : {}),
     detail: { ...detail, hint: 'run `gladoffice pdf read` to confirm' },
     ...warnings,
   })
