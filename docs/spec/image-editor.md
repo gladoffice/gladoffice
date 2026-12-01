@@ -2204,7 +2204,8 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     colour, tolerance, contiguous), subject (the cut-out model), and **by description**
     (only when the provider's model reads pictures: the model answers with a box or points
     on the preview, which seed Select subject or Quick selection; without such a model the
-    op is rejected with that reason);
+    op is rejected with that reason); **lasso** and **polygonal lasso** from a list of
+    points, and **quick selection** from seed points (Strokes and outlines, below);
   - **layer:** add, duplicate, delete, rename, reorder, visibility, opacity, blend mode,
     group, add a mask from the selection, merge down, set the active layer; **move** the
     selection's pixels or the whole layer by `dx`, `dy` picture pixels (the Move tool), and
@@ -2215,6 +2216,8 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     its options). Fill, gradient and shape paint the layer's pixels, never its mask, in
     full colour, also while the user has the mask as the paint target (owner decision,
     2026-11-17); text adds a layer; the guide says so on each of them and on the group;
+    **brush**, **eraser** and **smudge** strokes along a list of points (Strokes and
+    outlines, below), which paint the layer's pixels too, never its mask;
   - **picture:** remove background; insert a library picture as a layer (a name from the
     existing `picture_search`). Remove background reports the layer's transparent share
     afterwards; when the cut-out model leaves every pixel as it was, the op is rejected with
@@ -2223,7 +2226,8 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     frame, the loop, flatten frames to layers (Full image editor → Animation); in the app
     only, since the CLI opens and saves no animation;
   - **retouch**: spot healing, healing brush, clone stamp, dodge or burn, blur or
-    sharpen brush as strokes along a list of points (Retouch ops, below).
+    sharpen brush as strokes along a list of points (Retouch ops, below), and
+    **content-aware fill** of the selection (Strokes and outlines, below).
 - **Retouch ops** (audit P3; no switch: they ship in Alpha (owner decision, 2026-11-19)
   and reach the agent through the existing `image_apply`). Each op is one stroke of the
   tool of the same name (Paint tools, Retouch tools), run by the tool's own pixel code: the
@@ -2259,8 +2263,58 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     `focusBrush` after their mode: Dodge, Burn, Blur, Sharpen), inside
     the batch's one undo step. The guide's `retouch` group lists the fields; the summary line
     names the op, the layer and the painted box. They run in the CLI and over MCP as in the
-    app (nothing of them needs a browser or a model). `contentAwareFill` (Alpha) is a
-    separate op of the agent pack, not of this group.
+    app (nothing of them needs a browser or a model). `contentAwareFill` is in the same
+    group but takes no path: it fills the selection (Strokes and outlines, below).
+- **Strokes and outlines** (owner-approved, 2026-11-30; AI gaps audit, image items 2–4; no
+  switch, through the existing `image_apply`). The brush, eraser and smudge, the lasso, the
+  polygonal lasso and quick selection along a list of points, and content-aware fill of the
+  selection, each run by the tool's own code with the agent's path in place of the pointer
+  (no smoothing, full pen pressure), as the retouch ops are. Each op is a history step named
+  after its tool (Brush, Eraser, Smudge, Lasso, Polygonal lasso, Quick selection,
+  Content-aware fill) inside the batch's one undo step; a selection op records its step
+  even when the batch changes no pixel, so a batch of them alone is one undo step ("AI:
+  Lasso") that brings back the selection before it. Nothing of them needs a browser or a
+  model: they run in the CLI and over MCP as in the app.
+  - **Paint strokes** (group `paint`): `points` and `layer` as for the retouch ops (1–2000
+    `[x, y]` picture pixels in order, one point one dab; a path wholly outside the picture
+    is rejected with `out_of_range`; a layer without pixels is rejected), `size` 1–300 px
+    (default 16) and `hardness` 0–100 % (default 70), the brush's defaults. The stroke is the
+    Brush tool's (`Stroke`, src/paint.ts): round dabs a quarter of the size apart, a pixel
+    never painted twice over, weighted by the selection, on the layer's pixels, never its
+    mask.
+    - `brush {points, color?, size?, hardness?, opacity?, layer?}`: paints `color`
+      (`#rrggbb`, foreground or background; default the foreground colour); `opacity`
+      1–100 %, default 100.
+    - `eraser {points, size?, hardness?, opacity?, layer?}`: lowers the alpha under the path
+      by `opacity` (default 100: transparent).
+    - `smudge {points, size?, hardness?, strength?, layer?}`: drags the colour under the
+      first point along the path, each dab mixing the colour it carries with the pixels under
+      it; `strength` 1–100 %, default 60 (the tool's).
+  - **Path selections** (group `select`; `mode` replace, add or subtract, default replace,
+    as the other select ops):
+    - `selectLasso {points, mode?}`: the freehand outline through the points (3–2000), closed
+      back to the first point, filled into an antialiased selection by the Lasso tool's code
+      (`lassoMask`, src/selection.ts).
+    - `selectPolygon {points, mode?}`: the Polygonal lasso: `points` are its corners (3–200),
+      the same code. An outline of either that encloses no pixel of the picture is rejected
+      with `out_of_range`.
+    - `quickSelect {points, size?, sampleAll?, mode?}`: one stroke of Quick selection
+      through the seed points (1–2000; one point is one dab): the brushed pixels are selected
+      and the selection grows over neighbouring pixels near the mean colour under the brush,
+      stopping at edges (its growth, `src/tools/select2/grow.ts`, is the tool's). `size` is
+      the brush, 1–300 px, default 16; it samples the active layer, or the visible picture
+      with `sampleAll` or when the active layer has no pixels. A path wholly outside the
+      picture is rejected with `out_of_range`.
+  - **Content-aware fill** (group `retouch`, the Select menu's Content-aware fill):
+    `contentAwareFill {expand?, layer?}` fills the selected pixels of the layer from the rest
+    of the picture by the editor's fill (`fillSelection`, src/patch.ts: the patch worker in
+    the app, or the AI model when the user chose the AI fill; `inProcessFill` on the command
+    line), a soft selection mixed in by its value. `expand` 0–50 px (default 0) grows the
+    hole first, every pixel within that distance of a selected one filled in full, so the
+    soft edge of a cut-out leaves no halo. Without a selection it is rejected with that
+    reason and the recipe; the selection stays as it was. To remove an object: `selectSubject`
+    or `selectDescription` (or `selectLasso` round it), then `contentAwareFill {expand: 4}`;
+    the guide gives this recipe on the op.
 - **Masks:** a mask is made by `addMask`, from the selection at that moment (white where
   selected, black elsewhere; all white without a selection); a layer with a mask rejects a
   second `addMask`. Since 2026-11-14 (owner decision, #28; AI evaluation proposal 3) the
@@ -2369,6 +2423,18 @@ path outside the picture and a layer without pixels`, `the retouch ops are one g
 guide with their fields`; CLI: `image apply heals a spot and clones in a PNG on disk`;
   E2E (`e2e/web/image-editor-agent.spec.ts`): `the assistant clones and dodges a picture
 as undoable steps`
+- Strokes and outlines (`packages/image-editor/tests/agent-strokes.test.ts`, CLI
+  `packages/cli/tests/image.test.ts`): `brush, eraser and smudge paint the same pixels as
+the tools for the same stroke`, `brush paints its colour and opacity inside the selection
+only`, `eraser makes the path transparent and undo brings it back`, `lasso and polygonal
+lasso select the outline as the tools do, with add and subtract`, `quick selection grows
+from the seed points as the tool does and stops at the edge`, `a selection op alone is one
+undo step named after its tool`, `content-aware fill fills the selection from the rest of
+the picture`, `content-aware fill with expand leaves no halo of a soft selection`,
+  `content-aware fill after select subject removes the object`, `the new ops reject a path
+or outline outside the picture, a fill without a selection and a layer without pixels`,
+  `the guide lists the new ops in their groups with the remove-an-object recipe`; CLI:
+  `image apply paints, lassos and content-aware fills a PNG on disk`
 - `the agent surface stays out of the image editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
 - `the assistant offers the image tools only for an Image tab and only with a provider` (`apps/web/tests`)
 - `move and transform shift, scale and rotate the pixels of a layer through the agent`

@@ -10011,6 +10011,48 @@
         },
         "group": "adjust"
       },
+      "brush": {
+        "fields": {
+          "color": {
+            "type": "string"
+          },
+          "hardness": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "opacity": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "number"
+          },
+          "points": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 2000,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "size": {
+            "maximum": 300,
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "paint"
+      },
       "canvasSize": {
         "fields": {
           "anchor": {
@@ -10230,6 +10272,21 @@
         },
         "group": "adjust"
       },
+      "contentAwareFill": {
+        "fields": {
+          "expand": {
+            "maximum": 50,
+            "minimum": 0,
+            "type": "integer",
+            "unit": "px"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "group": "retouch"
+      },
       "crop": {
         "fields": {
           "angle": {
@@ -10391,6 +10448,45 @@
           }
         },
         "group": "filter"
+      },
+      "eraser": {
+        "fields": {
+          "hardness": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "opacity": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "number"
+          },
+          "points": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 2000,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "size": {
+            "maximum": 300,
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "paint"
       },
       "feather": {
         "fields": {
@@ -11144,6 +11240,41 @@
         },
         "group": "filter"
       },
+      "quickSelect": {
+        "fields": {
+          "mode": {
+            "enum": [
+              "replace",
+              "add",
+              "subtract"
+            ]
+          },
+          "points": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 2000,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "sampleAll": {
+            "type": "boolean"
+          },
+          "size": {
+            "maximum": 300,
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "select"
+      },
       "reduceNoise": {
         "fields": {
           "layer": {
@@ -11325,8 +11456,60 @@
         "fields": {},
         "group": "select"
       },
+      "selectLasso": {
+        "fields": {
+          "mode": {
+            "enum": [
+              "replace",
+              "add",
+              "subtract"
+            ]
+          },
+          "points": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 2000,
+            "minItems": 3,
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "select"
+      },
       "selectNone": {
         "fields": {},
+        "group": "select"
+      },
+      "selectPolygon": {
+        "fields": {
+          "mode": {
+            "enum": [
+              "replace",
+              "add",
+              "subtract"
+            ]
+          },
+          "points": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 200,
+            "minItems": 3,
+            "required": true,
+            "type": "array"
+          }
+        },
         "group": "select"
       },
       "selectRect": {
@@ -11726,6 +11909,45 @@
             "required": true,
             "type": "number",
             "unit": "px"
+          }
+        },
+        "group": "paint"
+      },
+      "smudge": {
+        "fields": {
+          "hardness": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "points": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 2000,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "size": {
+            "maximum": 300,
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
+          },
+          "strength": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "number"
           }
         },
         "group": "paint"

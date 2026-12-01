@@ -76,6 +76,7 @@ import {
   type OpDef,
 } from './catalog'
 import { retouchOp } from './retouch'
+import { STROKE_OP_NAMES, strokeOp } from './strokes'
 import { layerStyleOp } from './layer-style'
 import type { Fill } from '../patch'
 
@@ -139,7 +140,9 @@ const rotateDegrees = (raw: Raw) =>
  */
 function rotateLabel(raw: Raw, env: ApplyEnv): Key {
   const turns: Record<number, Key> = { 90: 'rotateRight', [-90]: 'rotateLeft', 180: 'rotate180' }
-  return turns[normal(rotateDegrees(raw))] ?? ((env.late?.('rotateAngle') ?? late.rotateAngle) as Key)
+  return (
+    turns[normal(rotateDegrees(raw))] ?? ((env.late?.('rotateAngle') ?? late.rotateAngle) as Key)
+  )
 }
 
 /** the history step's name of an op */
@@ -285,6 +288,14 @@ async function run(
 ): Promise<string> {
   const name = (key: Key) => env.name?.(key) ?? en[key]
   const at = () => `#${doc.active}`
+  if (STROKE_OP_NAMES.has(def.op))
+    return strokeOp(doc, def, raw, {
+      pick: () => pick(doc, def, raw),
+      needPixels: () => needPixels(doc, def),
+      rgb: (color) => rgbOf(env, color),
+      fail: (message, reason) => fail(message, def, reason),
+      ...(env.fill ? { fill: env.fill } : {}),
+    })
   switch (def.group) {
     case 'adjust': {
       const adjust = adjustmentDef(def.op)!
@@ -614,7 +625,8 @@ async function other(
         transformPixels(layer.pixels, null, box, quad)
         if (def.op !== 'move' && !shapeMoves.text?.(doc, e, box, quad)) withShape(e, layer)
         doc.commit(e)
-      } else doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)
+      } else
+        doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)
       const selected = !!doc.selection
       if (selected) doc.selection = moved && bounds(moved, doc.width, doc.height) ? moved : null
       const where = selected ? 'the selection' : `layer #${doc.active}`
