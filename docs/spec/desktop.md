@@ -507,6 +507,10 @@ Measured on Linux, 2026-11-10 (`next` at `ebb9f55367` plus this work):
 | NSIS installer                                              | 198 MiB             |
 | Converter package release asset (`convert-20261113.tar.gz`) | 109 MB              |
 
+Git folders' `gix` (2026-12-01, [git-folder.md](git-folder.md)) adds about 1.6 MB to the app
+binary: a release build of the same profile (`opt-level = "s"`, LTO, stripped) with the git
+layer's calls is 1,914,560 B against 296,688 B without, on Linux.
+
 Without the converter, OCR and Remove Background the packages would be about 170 MB
 smaller; downloading them on first launch was rejected (What the app carries).
 Speech (`tts/`, about 49 MB gzipped as served) and the AI fill model (14 MB) came after this
