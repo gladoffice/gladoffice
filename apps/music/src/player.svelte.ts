@@ -12,7 +12,6 @@ import {
   checkScore,
   clickSamples,
   metronomeClicks,
-  MusicRenderer,
   SAMPLE_RATE,
   type Click,
   type MusicDoc,
@@ -79,7 +78,7 @@ export class Player {
   /** A transport position has been established; the score keeps its cursor visible. */
   cursorVisible = $state(false)
   private worker: Worker | null = null
-  private fallback: MusicRenderer | null = null
+  private fallback: import('@gladoffice/music-core/engine').MusicRenderer | null = null
   private context: AudioContext | null = null
   private buffer: { track: Track; buffer: AudioBuffer } | null = null
   private track: Track | null = null
@@ -171,21 +170,33 @@ export class Player {
       try {
         if (this.worker)
           this.post({ id, doc: plain, from: this.loop ? this.loop.start : this.position() })
-        else {
-          this.fallback ??= new MusicRenderer()
-          const result = this.fallback.update(plain)
-          this.receive({
-            id,
-            ...result,
-            ms: result.stats.ms,
-            rendered: result.stats.rendered,
-            full: result.stats.full,
-          })
-        }
+        else void this.renderHere(plain, id)
       } catch (error) {
         this.fail(error instanceof Error ? error : new Error(String(error)))
       }
     }, delay)
+  }
+
+  /**
+   * Without a Worker the score renders here; the synthesizer's engine loads on that use, so
+   * the first open does not carry it (docs/spec/quality.md, Budgets).
+   */
+  private async renderHere(plain: MusicDoc, id: number): Promise<void> {
+    try {
+      const { MusicRenderer } = await import('@gladoffice/music-core/engine')
+      if (this.disposed || id !== this.requested) return
+      this.fallback ??= new MusicRenderer()
+      const result = this.fallback.update(plain)
+      this.receive({
+        id,
+        ...result,
+        ms: result.stats.ms,
+        rendered: result.stats.rendered,
+        full: result.stats.full,
+      })
+    } catch (error) {
+      this.fail(error instanceof Error ? error : new Error(String(error)))
+    }
   }
 
   /**

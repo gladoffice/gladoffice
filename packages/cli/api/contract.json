@@ -1134,7 +1134,8 @@
     "video_caption_fast",
     "video_clip",
     "video_silent",
-    "video_time"
+    "video_time",
+    "voice-unplayable"
   ],
   "ops": {
     "audio": {
@@ -15259,6 +15260,9 @@
             "minimum": -60,
             "type": "number",
             "unit": "dB"
+          },
+          "keepSounds": {
+            "type": "boolean"
           },
           "limiter": {
             "type": "boolean"

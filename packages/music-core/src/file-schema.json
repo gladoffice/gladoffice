@@ -302,6 +302,10 @@
                 "type": "object",
                 "description": "the track's sound as data: params, pitches, seconds and nodes (docs/format/gladmusic.md, Kept instrument sounds)"
               }
+            },
+            "dependentRequired": {
+              "engine": ["voice"],
+              "voice": ["engine"]
             }
           },
           "mix": {
@@ -446,6 +450,44 @@
     "extensions": {
       "type": "object",
       "description": "another program's data, kept verbatim and never interpreted"
+    }
+  },
+  "if": {
+    "properties": {
+      "tracks": {
+        "type": "array",
+        "contains": {
+          "type": "object",
+          "properties": {
+            "instrument": {
+              "type": "object",
+              "anyOf": [
+                {
+                  "properties": {
+                    "voice": true
+                  },
+                  "required": ["voice"]
+                },
+                {
+                  "properties": {
+                    "engine": true
+                  },
+                  "required": ["engine"]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "required": ["minor"],
+    "properties": {
+      "minor": {
+        "type": "integer",
+        "minimum": 1
+      }
     }
   }
 }

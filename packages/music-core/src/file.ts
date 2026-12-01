@@ -4,13 +4,9 @@
  * the score `readMusicText` reads, and `serialize`, which writes with `writeMusicText`.
  */
 import { z } from 'zod'
-import {
-  validateVoice as validateVoiceData,
-  VoiceDataError,
-  type VoiceData,
-} from './synth/voice-data'
+import type { VoiceData } from './synth/voice-data'
 import { BAR_KEY, MusicFileError, readMusicFileText, writeMusicText } from './file-text'
-import { FILE_MINOR, FILE_SCHEMA } from './file-version'
+import { FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
 import { sectionMixFields } from './section-mix'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 import {
@@ -359,21 +355,40 @@ export interface NewerFile {
 export const isMusicPackage = (bytes: Uint8Array) =>
   bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 3 && bytes[3] === 4
 
-/** Kept voices: both fields or neither, and voice data that passes `validateVoice` (voice-data.ts). */
-function validateVoices(doc: MusicDoc): void {
-  doc.tracks.forEach((track, i) => {
-    const { engine, voice } = track.instrument
-    const at = `tracks[${i}].instrument`
-    if ((engine === undefined) !== (voice === undefined))
-      throw new MusicFileError('engine and voice come together', at)
-    if (voice === undefined) return
-    try {
-      validateVoiceData(voice, engine!, `${at}.voice`)
-    } catch (error) {
-      if (error instanceof VoiceDataError) throw new MusicFileError(error.message, error.path)
-      throw error
-    }
-  })
+/**
+ * The strict check of kept voices (synth/voice-check.ts), loaded on use: a score without one,
+ * every 2.0 file, never loads it (format-ops.md, File format › Kept instrument sounds).
+ */
+let voiceCheck: ((doc: MusicDoc) => void) | undefined
+/** voice-check.ts registers itself when it is imported. */
+export const registerVoiceCheck = (check: (doc: MusicDoc) => void) => void (voiceCheck = check)
+/** Loads the check of kept voices; `readMusicFile` needs it for a score that keeps one. */
+export const loadVoiceCheck = async (): Promise<void> => void (await import('./synth/voice-check'))
+
+/** Thrown by `readMusicFile` for a score that keeps a voice before `loadVoiceCheck`. */
+export class VoiceCheckNotLoaded extends MusicFileError {
+  constructor() {
+    super('this song keeps its instrument sounds: await loadVoiceCheck() first', '')
+  }
+}
+
+const keepsVoices = (doc: MusicDoc) =>
+  doc.tracks.some((t) => t.instrument.voice !== undefined || t.instrument.engine !== undefined)
+
+/**
+ * `readMusicFile`, loading the check of kept voices first when the score has one: what an
+ * editor that opens any file calls.
+ */
+export async function openMusicFile(
+  input: Uint8Array | string,
+): Promise<ReturnType<typeof readMusicFile>> {
+  try {
+    return readMusicFile(input)
+  } catch (error) {
+    if (!(error instanceof VoiceCheckNotLoaded)) throw error
+    await loadVoiceCheck()
+    return readMusicFile(input)
+  }
 }
 
 /**
@@ -397,7 +412,16 @@ export function readMusicFile(input: Uint8Array | string): {
     if (parsed.success) {
       const doc = parsed.data as MusicDoc
       validateReferences(doc)
-      validateVoices(doc)
+      if (keepsVoices(doc)) {
+        // kept sounds are 2.1: a 2.0 file with them is not one a 2.0 reader would open
+        if (minor < VOICE_MINOR)
+          throw new MusicFileError(
+            `a kept instrument sound needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
+            `tracks[${doc.tracks.findIndex((t) => t.instrument.voice !== undefined || t.instrument.engine !== undefined)}].instrument`,
+          )
+        if (!voiceCheck) throw new VoiceCheckNotLoaded()
+        voiceCheck(doc)
+      }
       return { doc, newer: lenient ? { schema: FILE_SCHEMA, minor } : null }
     }
     const issues = parsed.error.issues

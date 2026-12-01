@@ -10,9 +10,9 @@
     SECTION_GAIN_RANGE,
     TRACK_CLEFS,
     accompanimentStyleOps,
-    knownPreset,
     fittingStyles,
     notesTracks,
+    instrumentSpecs,
     trackVoice,
     type AccompanimentStyleId,
     type DrumPattern,
@@ -332,9 +332,8 @@
         </select>
       </label>
       {#each doc.tracks as track, index (track.id)}
-        {@const played = trackVoice(track)}
-        {@const specs = knownPreset(track.instrument.preset) ? played.voice.params : {}}
-        {@const params = played.params}
+        {@const specs = instrumentSpecs(track)}
+        {@const params = trackVoice(track).params}
         {@const level = levelOf(track)}
         <section class="music-track" data-track={track.id}>
           <!-- svelte-ignore a11y_no_static_element_interactions (the ↑ and ↓ buttons reorder by keyboard) -->

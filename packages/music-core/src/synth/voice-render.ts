@@ -13,6 +13,7 @@ import { mtof, type Params, type VoiceContext } from './instruments/voice'
 import {
   MODEL_PREFIX,
   NODE_TYPES,
+  inputsOf,
   modelNode,
   modelOf,
   presetVoice,
@@ -36,7 +37,9 @@ function wavetable(amps: number[]): Float64Array {
   }
   return table
 }
-const SINE = wavetable([1])
+/** One cycle of a sine, made on first use: a module without top-level work stays out of first opens. */
+let sineTable: Float64Array | undefined
+const sine = () => (sineTable ??= wavetable([1]))
 
 /** The table at `phase` cycles (any real number). */
 function look(table: Float64Array, phase: number): number {
@@ -177,6 +180,11 @@ interface Run {
 function runGraph(voice: VoiceData, run: Run): Float64Array {
   const { p, pitches, hold, vel, sr, n, rng, context } = run
   const buffers = new Map<string, Float64Array>()
+  // a node's samples are dropped after their last reader, so few buffers live at once
+  const lastUse = new Map<string, number>()
+  voice.nodes.forEach((node, index) => {
+    for (const id of inputsOf(node)) lastUse.set(id, index)
+  })
   let out: Float64Array = new Float64Array(n)
   voice.nodes.forEach((node, index) => {
     const fields = NODE_TYPES[node.type]?.fields
@@ -250,12 +258,13 @@ function runGraph(voice: VoiceData, run: Run): Float64Array {
         out = new Float64Array(n)
         const ratio = v('ratio')
         const k = Math.exp(-v('fall') / sr)
+        const table = sine()
         for (const m of pitches) {
           const f = mtof(m)
           const dp = f / sr
           let gain = ratio * f < sr / 2 ? v('gain') : 0
           for (let i = 0; i < n; i++) {
-            out[i] = out[i]! + gain * look(SINE, ratio * (dp * i))
+            out[i] = out[i]! + gain * look(table, ratio * (dp * i))
             gain *= k
           }
         }
@@ -348,6 +357,7 @@ function runGraph(voice: VoiceData, run: Run): Float64Array {
         }
       }
     }
+    for (const id of inputsOf(node)) if (lastUse.get(id) === index) buffers.delete(id)
     buffers.set(node.id, out)
   })
   return out

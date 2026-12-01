@@ -339,7 +339,7 @@ A voice is an object of:
 | `params`  | 0 to 64 parameters: a name (a letter, then up to 39 letters, digits or `_`) → `default`, `min`, `max` (numbers, min ≤ default ≤ max, at most 10⁶ in size), optional `step` (above 0) and `unit` (`s`, `Hz`, `cents` or `""`). The track's `params` give the values; a value is clamped to its range, a missing one is the default |
 | `pitches` | how a chord plays: `each` (every pitch through the graph, summed), `chord` (all pitches through one graph run) or `once` (a drum: one run, at the first pitch); a graph with a `model:` node has none (the model decides) |
 | `seconds` | how long one note sounds, from the time it is held: `hold` (a factor, 0 to 4) × the held time, plus `plus` (0 to 30 s), plus `ring` (0 to 60) / `per` (0.05 to 1000; at most 30 s); `ring` and `per` come together. A graph with a `model:` node has none |
-| `nodes`   | 1 to 32 nodes, run in order; the last one is the sound |
+| `nodes`   | 1 to 32 nodes, run in order; the last one is the sound, and every other one is read by a later node; at most 8 nodes' samples are needed at once |
 
 A node is `id` (a lower-case letter, then up to 23 letters or digits; unique), `type`, `in`
 for a processor (the id of an earlier node; a list of 2 to 16 for `mix`), and its fields.
@@ -584,7 +584,10 @@ file (`sections[0].bars[3].melody`) and the token. It refuses:
   breaks the rules of Kept instrument sounds: a key a node or the voice does not have, a
   number outside its field's bounds, a parameter whose range does not fit the field that
   uses it, an unknown parameter, an `in` that does not name an earlier node, a duplicate
-  id, more than 32 nodes or 64 parameters, more than 64 KiB of JSON (`tracks[0].instrument.voice.nodes[1].cutoff: 30000 is outside 1-24000`).
+  id, a node no later node reads (but the last), more than 8 nodes' samples needed at once
+  (a node's samples are needed from it to its last reader), more than 32 nodes or 64
+  parameters, more than 64 KiB of JSON (`tracks[0].instrument.voice.nodes[1].cutoff: 30000 is outside 1-24000`),
+  and a kept voice in a file without `"minor": 1` or more.
 
 Values that are well-formed but questionable open: a bar that is not full, a note out of
 an instrument's range, an unknown chord symbol, a parameter out of range. The score check

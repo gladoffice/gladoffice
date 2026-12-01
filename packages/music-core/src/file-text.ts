@@ -668,8 +668,9 @@ function trackValue(t: Track): Record<string, unknown> {
     ...(t.pattern ? { pattern: writePattern(t.pattern) } : {}),
     instrument: {
       preset: t.instrument.preset,
-      params,
-      // a kept sound, its numbers exactly as JSON writes them (format-ops.md, Kept instrument sounds)
+      // a kept sound and its values, their numbers exactly as JSON writes them (format-ops.md,
+      // Kept instrument sounds): a kept voice's steps may be finer than six decimals
+      params: t.instrument.voice ? new Verbatim(params) : params,
       ...(t.instrument.voice
         ? { engine: t.instrument.engine, voice: new Verbatim(t.instrument.voice) }
         : {}),

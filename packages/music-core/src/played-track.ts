@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { MusicDoc, Track } from './model'
+import { paramSpecs, type MusicDoc, type ParamSpec, type Track } from './model'
 import { effectiveParams, fallbackPreset, knownPreset } from './preset-compat'
 import type { Params } from './synth/instruments/voice'
 import {
@@ -95,6 +95,17 @@ interface TrackVoice {
  * What a track plays (format-ops.md, File format › Kept instrument sounds): its kept voice
  * when this version can play it, else its preset's (or the preset's fallback's).
  */
+/**
+ * The parameters a track's sound takes: its playable kept voice's, else its preset's (none
+ * for a preset this version does not know). What the panel shows and `setTrackInstrument`
+ * accepts.
+ */
+export function instrumentSpecs(track: Pick<Track, 'instrument'>): Record<string, ParamSpec> {
+  const { preset, voice } = track.instrument
+  if (voice && !keptVoiceProblem(track)) return voice.params
+  return knownPreset(preset) ? paramSpecs(preset) : {}
+}
+
 /** The voice a track plays (`trackVoice`'s), from its instrument alone. */
 export const playedVoice = (
   track: Pick<Track, 'instrument'> & Partial<Pick<Track, 'role'>>,

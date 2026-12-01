@@ -15,8 +15,9 @@ import { renderMetronome, type MetronomeOptions } from '../metronome'
 import { hash32, mulberry32 } from './prng'
 import { reverbPlan } from './reverb'
 import { CutReverb, fadeOut, fadeSamples, segmentCut, tailCuts } from './cuts'
+import { SAMPLE_RATE } from './sample-rate'
 
-export const SAMPLE_RATE = 44_100
+export { SAMPLE_RATE }
 
 /** One track's events of one bar, rendered relative to the bar's start. */
 export interface SegmentSpec {

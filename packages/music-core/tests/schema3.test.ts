@@ -14,7 +14,7 @@ import {
   type MusicDoc,
   type NoteEvent,
 } from '../src'
-import { renderVoice } from '../src/synth/instruments'
+import { renderVoice } from '../src/synth/voice-render'
 import { renderSegment, segmentSpecs } from '../src/synth/render'
 import { loadDataFromDisk } from '../src/synth/data-disk'
 import { mulberry32 } from '../src/synth/prng'

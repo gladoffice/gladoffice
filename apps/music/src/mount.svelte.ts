@@ -13,7 +13,7 @@ import {
   type MixNote,
   MusicFileError,
   parseMusicFile,
-  readMusicFile,
+  openMusicFile,
   serialize,
   type MusicDoc,
 } from '@gladoffice/music-core'
@@ -100,11 +100,12 @@ export async function mountEditor(
         importedName = `${sourceBase(original.name)}.${MUSIC_EXTENSION}`
         original = undefined
       } else {
-        // a package with samples: its reader loads on use (format-ops.md, Kept instrument sounds)
+        // a package with samples, and the check of kept sounds, load on use (format-ops.md,
+        // Kept instrument sounds)
         packaged = isMusicPackage(original.bytes)
         const opened = packaged
           ? (await import('@gladoffice/music-core/package')).readMusicPackage(original.bytes)
-          : readMusicFile(original.bytes)
+          : await openMusicFile(original.bytes)
         doc = opened.doc
         readOnly = !!opened.newer || packaged
       }

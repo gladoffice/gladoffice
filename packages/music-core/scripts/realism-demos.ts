@@ -31,7 +31,7 @@ import {
   type InstrumentPreset,
 } from '../src'
 import { mtof, type VoiceContext } from '../src/synth/instruments/voice'
-import { renderVoice } from '../src/synth/instruments'
+import { renderVoice } from '../src/synth/voice-render'
 import { voiceOf } from '../src/synth/instruments/index'
 import { mulberry32 } from '../src/synth/prng'
 import {

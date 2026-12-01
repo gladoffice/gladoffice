@@ -7,7 +7,7 @@
  */
 import { MAX_BARS, MAX_FORM, MAX_SECTIONS, MAX_TRACKS } from './file'
 import { BAR_KEY } from './file-text'
-import { FILE_SCHEMA } from './file-version'
+import { FILE_SCHEMA, VOICE_MINOR } from './file-version'
 import { PRESET_NAMES, TRACK_CLEFS } from './model'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 
@@ -65,21 +65,24 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
       kind: { enum: ['notes', 'auto'] },
       role: { enum: ['pad', 'arp', 'bass', 'drums'] },
       pattern: { type: 'string', description: 'a pattern string (docs/format/gladmusic.md)' },
-      instrument: object(
-        {
-          // a preset this version does not know is kept (docs/format/README.md)
-          preset: { type: 'string', pattern: CATALOG_NAME.source, examples: [...PRESET_NAMES] },
-          params: { type: 'object', additionalProperties: number },
-          // a kept sound (2.1): both or neither; the voice's rules are the gate's
-          engine: { type: 'integer', minimum: 1, maximum: 1000 },
-          voice: {
-            type: 'object',
-            description:
-              "the track's sound as data: params, pitches, seconds and nodes (docs/format/gladmusic.md, Kept instrument sounds)",
+      instrument: {
+        ...object(
+          {
+            // a preset this version does not know is kept (docs/format/README.md)
+            preset: { type: 'string', pattern: CATALOG_NAME.source, examples: [...PRESET_NAMES] },
+            params: { type: 'object', additionalProperties: number },
+            // a kept sound (2.1): both or neither; the voice's rules are the gate's
+            engine: { type: 'integer', minimum: 1, maximum: 1000 },
+            voice: {
+              type: 'object',
+              description:
+                "the track's sound as data: params, pitches, seconds and nodes (docs/format/gladmusic.md, Kept instrument sounds)",
+            },
           },
-        },
-        ['preset', 'params'],
-      ),
+          ['preset', 'params'],
+        ),
+        dependentRequired: { engine: ['voice'], voice: ['engine'] },
+      },
       mix: object({
         gainDb: number,
         pan: number,
@@ -165,5 +168,29 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
       },
       ['format', 'schema', 'meta', 'global', 'seed', 'form', 'tracks', 'master', 'sections'],
     ),
+    // a kept instrument sound is version 2.1: such a file says "minor": 1 or more
+    if: {
+      properties: {
+        tracks: {
+          type: 'array',
+          contains: {
+            type: 'object',
+            properties: {
+              instrument: {
+                type: 'object',
+                anyOf: [
+                  { properties: { voice: true }, required: ['voice'] },
+                  { properties: { engine: true }, required: ['engine'] },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
+    then: {
+      required: ['minor'],
+      properties: { minor: { type: 'integer', minimum: VOICE_MINOR } },
+    },
   }
 }

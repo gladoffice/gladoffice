@@ -10,8 +10,11 @@ export {
   MAX_TRACKS,
   MusicFileError,
   isMusicPackage,
+  loadVoiceCheck,
+  openMusicFile,
   parseMusicFile,
   readMusicFile,
+  VoiceCheckNotLoaded,
   type NewerFile,
   serialize,
   serializeText,
@@ -55,7 +58,8 @@ export {
   type TempoSegment,
   type TimelineBar,
 } from './arrange'
-export { SAMPLE_RATE, renderScore, type RenderOptions, type StereoBuffer } from './synth/render'
+export { renderScore, type RenderOptions, type StereoBuffer } from './synth/render'
+export { SAMPLE_RATE } from './synth/sample-rate'
 export { MusicRenderer, type RenderStats } from './synth/engine'
 export { encodeWav } from './wav'
 export { importMusicXml, exportMusicXml } from './interchange/musicxml'

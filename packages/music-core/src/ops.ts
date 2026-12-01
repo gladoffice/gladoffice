@@ -85,11 +85,15 @@ export function applyMusicOps(doc: MusicDoc, ops: unknown[]): MusicOpsResult {
   const rawOps = normalizeOps(opAliasIndex(musicOpCatalogBody().ops), ops)
   const copy = clone(doc)
   const summary: string[] = []
+  // whether the song keeps its sounds: as before the batch, unless setMaster says otherwise
+  let keep = keepsSounds(copy)
   for (let index = 0; index < rawOps.length; index++) {
     const name = String((rawOps[index] as { op?: unknown } | null)?.op ?? '?')
     try {
       const sigs = barSigs(copy)
-      summary.push(applyOne(copy, parseOp(rawOps[index])))
+      const op = parseOp(rawOps[index])
+      summary.push(applyOne(copy, op))
+      if (op.op === 'setMaster' && op.keepSounds !== undefined) keep = op.keepSounds
       refillChanged(copy, sigs)
     } catch (err) {
       if (!(err instanceof OpError)) throw err
@@ -97,6 +101,6 @@ export function applyMusicOps(doc: MusicDoc, ops: unknown[]): MusicOpsResult {
     }
   }
   // a song that keeps its sounds keeps every track's: a new track's, a new preset's (format-ops.md, Op catalog)
-  if (keepsSounds(copy)) keepSounds(copy, true)
+  if (keep) keepSounds(copy, true)
   return { doc: copy, summary }
 }

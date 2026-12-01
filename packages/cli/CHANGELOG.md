@@ -30,6 +30,7 @@
 
 ### Added
 
+- Music kept instrument sounds (docs/spec/music.md, Instrument sounds as data): `music apply` takes `setMaster` with `keepSounds` (true writes every track's resolved voice and `engine` into the file, a `.gladmusic` 2.1 file; false removes them), `music check` reports the new warning `voice-unplayable` (a kept voice this version cannot play: a `sampler`, an unknown node type or a newer engine; the track plays its preset), and a `.gladmusic` package with samples (reserved for Beta) reads its score and is not written back in place.
 - Fly-through ops (docs/spec/fly-through.md): `setFlyThrough` takes the `fixed` kind and `backdrop`, `setFlyThroughItem` a fixed camera object's `state` at a stop; `design export --to pptx` warns `fly_through_not_in_pptx` when PowerPoint leaves out the fly-through's moves.
 - Video music now ducks under voice by default. `duck: false` turns ducking off. `duck: null`, which previously turned it off, restores the default.
 - `design apply` and MCP `design_apply` set element and page roles, section kinds on groups and image alt text. `setPage` edits a page's role and website post metadata, and `design read` and `design_read` show these fields.

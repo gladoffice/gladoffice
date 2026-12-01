@@ -132,7 +132,9 @@ parameters' specs, and the track's `params` hold the values.
 from a file. The reader validates it strictly (known node types and fields, numbers in each
 field's bounds, a parameter used by a field only when its whole range fits the field's
 bounds, at most 32 nodes, 64 parameters and 64 KiB of JSON, inputs that name earlier
-nodes only, so the graph has no cycle); malformed voice data refuses the file with the
+nodes only, so the graph has no cycle, and memory: every node but the last read by a later
+one and at most 8 nodes' samples needed at once, as the engine drops each node's samples
+after their last reader); malformed voice data refuses the file with the
 path of the error, like any malformed field. A voice the engine cannot play, because a
 node type is unknown (a newer version's), a node is a `sampler` (below) or its `engine` is
 newer than this version's, is kept as written and written back; the track plays its
@@ -162,5 +164,11 @@ keeps the voice and plays the preset with a notice`, `a newer engine keeps the v
 plays the preset with a notice`, `a sampler voice opens with the sampled-instruments
 notice`, `a .gladmusic package opens its score read-only with the sampled-instruments
 notice`, `setMaster keepSounds keeps every track's voice and removes them again`, `a file
-without kept sounds is written as 2.0, with them as 2.1`; (`apps/music/tests/names.test.ts`):
+without kept sounds is written as 2.0, with them as 2.1`, `a new preset on the only track
+keeps the song keeping its sounds`, `a kept voice takes its own parameters in the panel and
+in setTrackInstrument`, `the reader and the JSON Schema agree on kept voices`, `a voice needs
+few buffers at once and no node nobody reads`, `a package reads its one score and never past
+its declared size`; (`packages/music-core/tests/voice-check-lazy.test.ts`): `a file without
+kept sounds never loads the voice check; one with them loads it on open`;
+(`apps/music/tests/names.test.ts`):
 `the issue list explains a voice it cannot play`.

@@ -153,15 +153,24 @@ unused parameter`.
   data). A track's `instrument` may hold `engine` (the voice engine version, a whole number
   1 to 1000) and `voice` (the full voice description); both or neither. The model keeps
   them as written (`Track.instrument.engine`, `.voice`); `writeMusicText` writes them after
-  `params`, the voice's numbers exactly as JSON writes them (not rounded), and the file's
+  `params`, the voice's numbers and that track's `params` exactly as JSON writes them (not
+  rounded to six decimals: a kept voice's step may be finer), and the file's
   `"minor": 1` when any track has them.
-  - _Reading_ (`readMusicFile`, after the zod gate): `validateVoice`
-    (`synth/voice-data.ts`) checks a voice of this engine strictly and throws
+  - _Reading_ (`readMusicFile`, after the zod gate): a kept voice in a file below
+    `"minor": 1` is refused (`a kept instrument sound needs "minor": 1`), as the JSON Schema
+    refuses it, and the schema also requires `engine` and `voice` together. `validateVoice`
+    (`synth/voice-check.ts`) checks a voice of this engine strictly and throws
     `MusicFileError` with the path (`tracks[2].instrument.voice.nodes[1].cutoff: 30000 is
 outside 1-24000`). A voice of a newer `engine` is checked only for its size (an object
     of at most 64 KiB of JSON, nested at most 8 deep). A voice with an unknown node type or
     a `sampler` node is checked for its structure (ids, inputs, sizes) but not that node's
-    fields.
+    fields. The check loads on use (pitfall 9, first-open budgets): a score with no kept
+    voice, every 2.0 file and every library piece, never loads it. `readMusicFile` of a score
+    that keeps one throws `VoiceCheckNotLoaded` until `loadVoiceCheck()` has run;
+    `openMusicFile` (what the editor opens with) loads it when the score needs it and reads
+    again; the CLI and `readMusicPackage` import it. Test
+    (`packages/music-core/tests/voice-check-lazy.test.ts`): `a file without kept sounds never
+loads the voice check; one with them loads it on open`.
   - _Playing_ (`trackVoice`, `synth/voice-render.ts`): a playable kept voice plays with the
     track's `params`, defaults from the voice's specs, each value clamped to its spec's
     range; else the track's preset plays as before (`playedTrack`, `effectiveParams`). A
@@ -178,8 +187,10 @@ outside 1-24000`). A voice of a newer `engine` is checked only for its size (an 
   - _The package_ (reserved for Beta): bytes that start with the ZIP local header `PK\3\4`
     are a package (`isMusicPackage`). `readMusicFile` refuses it; `readMusicPackage`
     (`@gladoffice/music-core/package`, its own module, so the unzipper loads only when a
-    package is opened) reads its `score.gladmusic` entry (at most 64 MiB inflated; nothing
-    else is inflated) through the same gate and says so (`packaged: true`); the
+    package is opened) finds exactly one `score.gladmusic` in the central directory (two
+    are refused), at most 64 MiB stored and declared, and inflates it alone in 64 KiB slices,
+    stopping as soon as it passes its declared size (nothing else is opened, the samples
+    included), then reads it through the same gate and says so (`packaged: true`); the
     editor opens it read-only until Save As with the notice "This song uses sampled
     instruments, which this version cannot play yet…", and the CLI refuses to write it back
     in place, as for a newer minor version. A package without that entry is refused ("not
@@ -427,9 +438,13 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 - `setMaster {keepSounds}` (owner decision, 2026-11-30; music.md, Instrument sounds as
   data): `true` gives every track whose preset this version has, and that keeps no voice
   yet, its preset's resolved voice and `engine`; `false` removes every track's kept voice.
-  While a track keeps a voice, every op batch ends by giving the same to a track that keeps
-  none (a new track, a track with a new preset), so the song keeps all its sounds or none.
-  `setTrackInstrument` with a `preset` replaces the instrument and so its kept voice.
+  When the song kept its sounds before a batch (a track kept a voice) and the batch does not
+  turn it off, the batch ends by giving the same to every track that keeps none (a new
+  track, a track with a new preset, the only track's new preset included), so the song keeps
+  all its sounds or none. `setTrackInstrument` with a `preset` replaces the instrument and so
+  its kept voice, and takes that preset's parameters; with `params` alone it takes those of
+  the track's playable kept voice, else of its preset (`instrumentSpecs`, which the panel's
+  sliders show too).
 - `setBarNotes {section, bar, track?, voice?, notes}` writes whole bars from the text
   `music_read` prints for a track's bar (owner, 2026-11-18; audit M1): `notes` is the
   text after `t1: ` on a bar's line, and `|` starts the next bar (a `|` inside braced

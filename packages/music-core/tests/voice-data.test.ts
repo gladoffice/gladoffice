@@ -18,10 +18,15 @@ import {
   trackVoice,
   type MusicDoc,
 } from '../src'
+import Ajv2020 from 'ajv/dist/2020'
 import { readMusicPackage } from '../src/file-package'
+import { gladmusicSchema } from '../src/file-schema'
+import { instrumentSpecs } from '../src/played-track'
 import { CORE_VOICES } from '../src/synth/core-voices'
 import { mulberry32 } from '../src/synth/prng'
-import { ENGINE_VERSION, presetVoice, validateVoice } from '../src/synth/voice-data'
+import { ENGINE_VERSION, presetVoice } from '../src/synth/voice-data'
+// the strict check of kept voices loads on use (voice-check-lazy.test.ts); here it is loaded
+import { validateVoice } from '../src/synth/voice-check'
 import { renderVoiceData } from '../src/synth/voice-render'
 
 const kept = (doc: MusicDoc): MusicDoc => {
@@ -138,7 +143,9 @@ describe('instrument sounds as data', () => {
   })
 
   it('an unknown node type keeps the voice and plays the preset with a notice', () => {
-    const text = withVoice((v) => v.nodes.push({ id: 'shimmer', type: 'granular', grains: 64 }))
+    const text = withVoice((v) =>
+      v.nodes.push({ id: 'shimmer', type: 'granular', in: 'out', grains: 64 }),
+    )
     const doc = parseMusicFile(text)
     const arp = doc.tracks.find((t) => t.id === 'arp')!
     expect(trackVoice(arp).voice).toBe(presetVoice('pluck'))
@@ -218,5 +225,102 @@ describe('instrument sounds as data', () => {
     const off = applyMusicOps(more.doc, [{ op: 'setMaster', keepSounds: false }])
     if ('failure' in off) throw new Error(off.failure.error)
     expect(off.doc.tracks.some((t) => t.instrument.voice || t.instrument.engine)).toBe(false)
+  })
+
+  it('a new preset on the only track keeps the song keeping its sounds', () => {
+    const one = newScore()
+    one.tracks = [one.tracks[0]!]
+    for (const s of one.sections)
+      s.bars = s.bars.map((b) => ({
+        ...b,
+        notes: { [one.tracks[0]!.id]: b.notes[one.tracks[0]!.id] ?? [] },
+      }))
+    const changed = applyMusicOps(kept(one), [
+      { op: 'setTrackInstrument', track: one.tracks[0]!.id, preset: 'violin' },
+    ])
+    if ('failure' in changed) throw new Error(changed.failure.error)
+    expect(changed.doc.tracks[0]!.instrument.voice).toEqual(presetVoice('violin'))
+    expect(JSON.parse(serializeText(changed.doc)).minor).toBe(1)
+  })
+
+  it('a kept voice takes its own parameters in the panel and in setTrackInstrument', () => {
+    const doc = parseMusicFile(
+      withVoice((v, i) => {
+        v.params.brightness = { default: 0.5, min: 0, max: 1, step: 0.001 }
+        i.preset = 'pluckDeluxe'
+      }),
+    )
+    const arp = doc.tracks.find((t) => t.id === 'arp')!
+    expect(Object.keys(instrumentSpecs(arp))).toContain('brightness')
+    const edited = applyMusicOps(doc, [
+      { op: 'setTrackInstrument', track: 'arp', params: { brightness: 0.123456789 } },
+    ])
+    if ('failure' in edited) throw new Error(edited.failure.error)
+    // written at full precision: a kept voice's step may be finer than six decimals
+    const again = parseMusicFile(serializeText(edited.doc))
+    expect(again.tracks.find((t) => t.id === 'arp')!.instrument.params.brightness).toBe(0.123456789)
+    // a replacement preset takes the preset's own parameters again
+    const replaced = applyMusicOps(edited.doc, [
+      { op: 'setTrackInstrument', track: 'arp', preset: 'pluck', params: { brightness: 0.2 } },
+    ])
+    expect('failure' in replaced).toBe(true)
+  })
+
+  it('the reader and the JSON Schema agree on kept voices', () => {
+    const validate = new Ajv2020({ strict: true }).compile(gladmusicSchema('https://x/s.json'))
+    const text = serializeText(kept(newScore()))
+    expect(validate(JSON.parse(text))).toBe(true)
+    const noMinor = JSON.parse(text)
+    delete noMinor.minor
+    expect(validate(noMinor)).toBe(false)
+    expect(() => parseMusicFile(JSON.stringify(noMinor))).toThrow('needs "minor": 1')
+    const engineOnly = JSON.parse(text)
+    delete engineOnly.tracks[0].instrument.voice
+    expect(validate(engineOnly)).toBe(false)
+    expect(() => parseMusicFile(JSON.stringify(engineOnly))).toThrow(
+      'engine and voice come together',
+    )
+  })
+
+  it('a voice needs few buffers at once and no node nobody reads', () => {
+    const at = 'tracks[2].instrument.voice'
+    expect(() =>
+      parseMusicFile(
+        withVoice((v) => v.nodes.splice(1, 0, { id: 'unused', type: 'noise', diff: 0 })),
+      ),
+    ).toThrow(`${at}.nodes[1]: no later node reads this node`)
+    const sources = Array.from({ length: 9 }, (_, i) => ({ id: `n${i}`, type: 'noise', diff: 0 }))
+    const mixes = [
+      { id: 'a', type: 'mix', in: sources.slice(0, 9).map((s) => s.id) },
+      { id: 'out', type: 'gain', in: 'a', gain: 1 },
+    ]
+    expect(() => parseMusicFile(withVoice((v) => (v.nodes = [...sources, ...mixes])))).toThrow(
+      "at most 8 nodes' samples are needed at once",
+    )
+  })
+
+  it('a package reads its one score and never past its declared size', () => {
+    const score = withVoice((v) => (v.nodes = [{ id: 'out', type: 'sampler', zones: [] }]))
+    const twin = zipSync({ 'score.gladmusic': strToU8(score), 'score.gladmusiX': strToU8(score) })
+    const rename = (bytes: Uint8Array, from: string, to: string) => {
+      const out = bytes.slice()
+      const a = strToU8(from)
+      for (let i = 0; i + a.length <= out.length; i++)
+        if (a.every((b, k) => out[i + k] === b)) out.set(strToU8(to), i)
+      return out
+    }
+    expect(() => readMusicPackage(rename(twin, 'score.gladmusiX', 'score.gladmusic'))).toThrow(
+      'holds one score.gladmusic',
+    )
+    // a central directory that understates the score's size
+    const one = zipSync({ 'score.gladmusic': strToU8(score) })
+    const view = new DataView(one.buffer)
+    const central = one.findIndex(
+      (_, i) => i + 4 <= one.length && view.getUint32(i, true) === 0x02014b50,
+    )
+    view.setUint32(central + 24, 100, true)
+    expect(() => readMusicPackage(one)).toThrow('inflates past its declared size')
+    view.setUint32(central + 24, 65 * 1024 * 1024, true)
+    expect(() => readMusicPackage(one)).toThrow('larger than 64 MiB')
   })
 })

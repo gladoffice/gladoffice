@@ -24,6 +24,8 @@ import {
 } from '@gladoffice/music-core'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
 import { readMusicPackage } from '@gladoffice/music-core/package'
+// the strict check of kept instrument sounds, which the app loads on use
+import '@gladoffice/music-core/voice-check'
 import { encodeFlacAudio } from '@gladoffice/music-core/flac'
 import { starterScore } from '@gladoffice/music/starter'
 import type {
