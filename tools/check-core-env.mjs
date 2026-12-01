@@ -102,6 +102,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/json-lines',
   // the name rule of a format's growing lists (docs/format/README.md)
   '@gladoffice/platform/catalog-name',
+  // the one error every format reader gives for a newer major (docs/format/README.md)
+  '@gladoffice/platform/newer-format',
   // the React-free subpaths of @gladoffice/ui (React-free subpaths of `@gladoffice/ui`)
   '@gladoffice/ui/color',
   '@gladoffice/ui/font-list',

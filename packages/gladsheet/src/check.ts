@@ -43,7 +43,7 @@ export function checkGladsheet(entries: GladsheetFiles): GladsheetIssue[] {
   let sheets: Sheet[]
   try {
     const r = filesToWorkbook(files)
-    issues.push(...r.warnings)
+    issues.push(...r.warnings, ...unknownEntries(files))
     sheets = r.wb.sheets
   } catch (e) {
     const g = e as GladsheetError
@@ -109,4 +109,24 @@ export function checkGladsheet(entries: GladsheetFiles): GladsheetIssue[] {
     }
   }
   return issues
+}
+
+/** the entries of a package (docs/format/gladsheet.md, The package); `marks/` is checked apart */
+const OWN_ENTRY =
+  /^(?:mimetype|workbook\.json|names\.txt|media\.txt|sheets\/[a-km-z2-9]{6}\.gst|styles\/[0-9a-f]{6,64}\.txt|cache\/[a-km-z2-9]{6}\.tsv)$|^(?:marks|parts|media)\//
+
+/**
+ * The entries the decoder never reads (a note someone put in the folder), as `unknown-entry`
+ * warnings: a save leaves them out (docs/format/gladsheet.md, Validation). Dot-files of the
+ * folder form are never entries.
+ */
+function unknownEntries(entries: GladsheetFiles): GladsheetIssue[] {
+  return [...entries.keys()]
+    .filter((name) => !OWN_ENTRY.test(name))
+    .map((name) => ({
+      code: 'unknown-entry' as const,
+      severity: 'warning' as const,
+      path: name,
+      message: `${name} is not part of the workbook: GladOffice leaves it out when it saves`,
+    }))
 }

@@ -2,7 +2,7 @@
 // The .glad package from the CLI (docs/spec/editors/design.md, The .glad file;
 // docs/spec/agent-editors.md, Designs): what the design commands read and write, and a deck as
 // Slides' Project file in Node (docs/spec/conversions.md, Headless exports, Designs and decks).
-import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
@@ -179,9 +179,40 @@ describe('the design commands read and write the .glad package', () => {
       ['design', 'apply', file, '--ops', ops, '--json'],
     ]) {
       const r = await run(argv)
-      expect(r.json()).toMatchObject({ code: 'invalid_file', message: sentence })
+      expect(r.json()).toMatchObject({
+        code: 'newer_format',
+        message: sentence,
+        detail: { format: 'glad', file_schema: 7, app_schema: 6 },
+      })
     }
     expect(readFileSync(file)).toEqual(before)
+  })
+
+  it('design check warns about a key inside a field and a file the package does not hold', async () => {
+    const dir = tempDir()
+    const folder = join(dir, 'odd-src.glad')
+    const made = await run(['design', 'unpack', await blank(dir), folder])
+    expect(made.code, made.stderr).toBe(0)
+    const pageFile = join(folder, 'pages', readdirSync(join(folder, 'pages'))[0]!)
+    const page = JSON.parse(readFileSync(pageFile, 'utf-8'))
+    page.transition = { effect: 'fade', duration: 400, wobble: true }
+    writeFileSync(pageFile, JSON.stringify(page))
+    writeFileSync(join(folder, 'notes.txt'), 'to do')
+    const r = await run(['design', 'check', folder, '--json'])
+    expect(r.code, r.stderr).toBe(0)
+    const issues = r.json().detail.issues as { code: string; level: string; message: string }[]
+    expect(issues.filter((i) => i.code === 'unknown_field')).toEqual([
+      expect.objectContaining({
+        level: 'warning',
+        message: expect.stringMatching(/^pages\/.+\.json: transition\.wobble: /),
+      }),
+    ])
+    expect(issues.filter((i) => i.code === 'unknown_entry')).toEqual([
+      expect.objectContaining({
+        level: 'warning',
+        message: expect.stringMatching(/^notes\.txt: /),
+      }),
+    ])
   })
 
   it('info names a .glad saved under an Office name as the design it is', async () => {

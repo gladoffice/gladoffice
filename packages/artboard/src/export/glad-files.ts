@@ -14,7 +14,8 @@ import { opaqueElement } from './glad-unknown'
 import { fnv1a } from '../animation/random'
 import { ELEMENT_FIELDS } from './glad-fields'
 import { formatGladJson } from './glad-json'
-import { APP_FIELDS, GLAD_MINOR, GLAD_SCHEMA_VERSION, PAGE_NAME } from './glad-schema'
+import { APP_FIELDS, GLAD_FORMAT, GLAD_MINOR, GLAD_SCHEMA_VERSION, PAGE_NAME } from './glad-schema'
+import { NewerFormatError } from '@gladoffice/platform/newer-format'
 
 type Json = Record<string, unknown>
 const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -118,9 +119,13 @@ export interface GladReadNotes {
   ignored?: string[]
   /** the values the reader reset to their default or dropped, by their place */
   resets?: string[]
+  /** the keys inside a field that the format does not define, kept as written (glad-nested.ts) */
+  unknown?: string[]
+  /** the package's entries that are not part of it (a save leaves them out), by path */
+  extra?: string[]
 }
 
-export const newNotes = (): GladReadNotes => ({ ignored: [], resets: [] })
+export const newNotes = (): GladReadNotes => ({ ignored: [], resets: [], unknown: [], extra: [] })
 
 /** a value as a note shows it: JSON, cut short */
 const shown = (value: unknown) => {
@@ -234,9 +239,11 @@ export function assemblePackage(
   const doc = parse('document.json')
   const { schema, minor = 0 } = doc
   if (typeof schema === 'number' && schema > GLAD_SCHEMA_VERSION)
-    throw new Error(
-      `This design was made with a newer GladOffice (file schema ${schema}; this version reads ${GLAD_SCHEMA_VERSION}). Update GladOffice to open it.`,
-    )
+    throw new NewerFormatError({
+      format: GLAD_FORMAT,
+      fileSchema: schema,
+      appSchema: GLAD_SCHEMA_VERSION,
+    })
   if (schema !== GLAD_SCHEMA_VERSION) fail(`schema is not ${GLAD_SCHEMA_VERSION}`)
   if (!(Number.isInteger(minor) && (minor as number) >= 0))
     fail('minor is not a whole number of 0 or more')

@@ -776,4 +776,8 @@ export default {
   openElsewhereEditHere: 'Edit di sini',
   openElsewhereSaveBlocked:
     'Fail “{name}” sudah dibuka dalam tetingkap lain, jadi fail itu tidak disimpan di sini. Pilih “Edit di sini” dahulu.',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: '{name} needs a newer GladOffice',
+  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
+  newerFileGet: 'Get the latest GladOffice',
 } satisfies ShellStrings

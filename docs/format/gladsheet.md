@@ -439,9 +439,10 @@ not survive; encrypted workbooks cannot be read.
 schema 1, minor 0; a file without `minor` is minor 0. The rule is the one all the formats
 share ([README.md](README.md)):
 
-- **A higher `schema`** is refused as a whole ("this workbook was made with a newer GladOffice
-  (schema N; this version reads 1)"), so a file is never opened with what the reader does not
-  know dropped and then saved back without it. A change to the text grammar or to what a field
+- **A higher `schema`** is refused as a whole with the `newer_format` error of every format
+  ("This workbook was made with a newer GladOffice (file schema N; this version reads 1).
+  Update GladOffice to open it."; Sheets shows the shell's newer-file notice), so a file is
+  never opened with what the reader does not know dropped and then saved back without it. A change to the text grammar or to what a field
   means is a new `schema`.
 - **The same `schema` and a higher `minor`** opens. The reader ignores the fields of
   `workbook.json` that it does not know, and `checkGladsheet` says so with a `newer-minor`
@@ -450,7 +451,8 @@ share ([README.md](README.md)):
   minor, without what the reader ignored; the command line refuses to write over it (`sheet
   apply` without `--out`, `convert … --force`, `gladsheet check --reviewed`). A minor adds only
   fields to `workbook.json` and new entries; the `.gst` text and every other entry mean the
-  same at every minor.
+  same at every minor. A writer writes the lowest minor the file actually uses (README.md,
+  Versions and extensions).
 - **At the reader's own minor or lower**, a field of `workbook.json` that this version does
   not define is refused with its path (`unknown field "colour"`). So are a `#sheet` key, a
   line or a value the grammar does not have, with the file and line, at every minor.
@@ -507,7 +509,7 @@ calculate needs the values.
   | `zip` | error | a malformed ZIP, or an entry name that leaves the workbook |
   | `xlsx` | error | the xlsx to encode cannot be read |
   | `field` | error | a field of `workbook.json` that is unknown or of the wrong type, or two sheets of one name |
-  | `schema` | error | a newer schema |
+  | `schema` | error | another schema than 1 (a newer one is the `newer_format` error, below) |
   | `conflict` | error | a git conflict marker, with the file and line |
   | `syntax` | error | a line the grammar does not allow, with the file and line |
   | `missing` | error | a style, media entry, sheet or part the workbook refers to |
@@ -516,10 +518,13 @@ calculate needs the values.
   | `duplicate-id` | warning | a row id used twice in a sheet |
   | `sheet-order` | warning | two sheets with the same `order` |
   | `newer-minor` | warning | a `minor` newer than the reader's: unknown fields are ignored and the file is read-only |
+  | `unknown-entry` | warning | an entry that is not part of the workbook (a note put in the folder, a file the table above does not name): a save leaves it out |
   | `rows-moved` | review | both branches moved rows of a sheet |
   | `stale-refs` | review | references written against an older row layout |
 
-  `gladsheetToXlsx` refuses a file with an error.
+  `gladsheetToXlsx` refuses a file with an error. A file of a newer `schema` is not checked:
+  `checkGladsheet` and `gladsheetToXlsx` throw the `newer_format` error every GladOffice format
+  gives (README.md, Versions and extensions).
 - **The command line.** `gladoffice gladsheet check <path>` runs the same check on a file or a
   folder; `gladoffice convert in.gladsheet out.xlsx` decodes it.
 - **These examples.** The examples on this page are read by the real reader in

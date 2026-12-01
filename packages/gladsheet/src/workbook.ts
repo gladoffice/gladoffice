@@ -51,8 +51,7 @@ export function readWorkbookJson(text: string): WorkbookJson {
   if (v.format !== 'gladsheet') fail('field', 'format is not "gladsheet"')
   const newer = readVersion(
     v,
-    { schema: GLADSHEET_SCHEMA, minor: GLADSHEET_MINOR },
-    'workbook',
+    { format: 'gladsheet', schema: GLADSHEET_SCHEMA, minor: GLADSHEET_MINOR },
     fail,
   )
   for (const k of Object.keys(v))

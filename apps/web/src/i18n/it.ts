@@ -780,4 +780,8 @@ export default {
   openElsewhereEditHere: 'Modifica qui',
   openElsewhereSaveBlocked:
     'Il file «{name}» è aperto in un’altra finestra, quindi non è stato salvato qui. Seleziona prima «Modifica qui».',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: '{name} needs a newer GladOffice',
+  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
+  newerFileGet: 'Get the latest GladOffice',
 } satisfies ShellStrings

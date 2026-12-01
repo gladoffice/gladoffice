@@ -8,7 +8,8 @@ import { ASSET_NAMESPACE } from '../library/index'
 import type { Project } from '../model/types'
 import { measureMarkupBBox, releaseMarkupMeasurements } from '../utils/svg-measure'
 import { exportAnimatedSvg } from './animated-svg-export'
-import { deserializeProject, NewerSvgSchemaError, serializeProject } from './project-file'
+import { newerFormatOf, type NewerFormat } from '@gladoffice/platform/newer-format'
+import { deserializeProject, serializeProject, SVG_VERSION } from './project-file'
 import { exportStaticSvg } from './svg-export'
 import { importSvg } from './svg-import'
 import type { SvgText } from './svg-serialization'
@@ -132,7 +133,10 @@ function artworkMatches(text: string, element: Element, project: Project): boole
 interface OpenedSvg {
   project: Project
   warnings: Array<string | TranslationMessage>
+  /** a newer minor: read-only until Save As (from its model, or its markup when that fails) */
   newer?: FormatVersion
+  /** a newer major: its markup alone, read-only until Save As */
+  newerFormat?: NewerFormat
   /** True when the project came from GladOffice metadata, false when the SVG was imported. */
   fromMetadata: boolean
   /** True when the model opened although the markup differs from its own (say so). */
@@ -200,6 +204,23 @@ function openedAsset(document: Document, element: Element, text: string, fileNam
   return { ...opened, project: rigAsset(opened.project, meta, origin) }
 }
 
+/** The version of a model of this major and a newer minor, else undefined. */
+function newerMinorOf(json: string): FormatVersion | undefined {
+  let model: unknown
+  try {
+    model = JSON.parse(json)
+  } catch {
+    return undefined
+  }
+  const { schema, minor } = (model ?? {}) as { schema?: unknown; minor?: unknown }
+  return schema === SVG_VERSION.schema &&
+    typeof minor === 'number' &&
+    Number.isInteger(minor) &&
+    minor > SVG_VERSION.minor
+    ? { schema, minor }
+    : undefined
+}
+
 /** The file's markup without the editor's metadata, imported as any SVG. */
 function markupOnly(text: string, fileName: string): OpenedSvg {
   const document = parse(text)
@@ -223,9 +244,14 @@ export function readSvgFile(text: string, fileName: string): OpenedSvg {
   try {
     result = deserializeProject(element.textContent ?? '', element.getAttribute('version') === '1')
   } catch (error) {
-    if (error instanceof NewerSvgSchemaError) throw error
-    // Unreadable metadata: the drawing itself is still there to import.
-    return importedProject(withoutMetadata(document, element), fileName)
+    // Unreadable metadata: the drawing itself is still there to import. A model of a newer
+    // version (a higher major, or a newer minor this version cannot read) opens that way
+    // read-only, so a save never drops the bones and keyframes it holds.
+    const opened = importedProject(withoutMetadata(document, element), fileName)
+    const newerFormat = newerFormatOf(error)
+    if (newerFormat) return { ...opened, newerFormat }
+    const newer = newerMinorOf(element.textContent ?? '')
+    return newer ? { ...opened, newer } : opened
   }
   let markup: OpenedSvg | undefined
   return {

@@ -23,7 +23,7 @@
     "format:check": "node tools/format-changed.mjs --check",
     "check:theme-colors": "node tools/check-theme-colors.mjs",
     "gen:conversions": "bun tools/gen-conversions.ts",
-    "gen:glad-fields": "bun tools/gen-glad-fields.ts && prettier --write packages/artboard/src/export/glad-fields.ts",
+    "gen:glad-fields": "bun tools/gen-glad-fields.ts && prettier --write packages/artboard/src/export/glad-fields.ts packages/artboard/src/export/glad-nested-fields.ts",
     "gen:glad-schema": "bun tools/gen-glad-schema.ts && prettier --write packages/artboard/src/export/glad-schema.json",
     "gen:gladmusic-schema": "bun tools/gen-gladmusic-schema.ts && prettier --write packages/music-core/src/file-schema.json",
     "check:core-env": "node tools/check-core-env.mjs",

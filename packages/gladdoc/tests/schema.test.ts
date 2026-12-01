@@ -40,7 +40,13 @@ function opens(json: unknown): boolean {
       'comments/x.gdt': '',
     }).map(([k, v]) => [k, strToU8(v)]),
   )
-  return !checkGladdoc(files).some((i) => i.severity === 'error')
+  try {
+    return !checkGladdoc(files).some((i) => i.severity === 'error')
+  } catch (error) {
+    // a newer major: the one newer-file error of every format
+    if ((error as { code?: string }).code === 'newer_format') return false
+    throw error
+  }
 }
 const mutate = (edit: (j: any) => void) => {
   const j = structuredClone(minimal)
@@ -68,11 +74,20 @@ describe('the .gladdoc JSON Schema', () => {
       ['a part of an unknown kind', mutate((j) => (j.parts[0].kind = 'blob'))],
       ['a text part without its file', mutate((j) => delete j.parts[0].file)],
       ['a text part without its root', mutate((j) => delete j.parts[0].root)],
-      ['a set part without its dir', mutate((j) => ((j.parts[0].kind = 'set'), delete j.parts[0].file))],
+      [
+        'a set part without its dir',
+        mutate((j) => ((j.parts[0].kind = 'set'), delete j.parts[0].file)),
+      ],
       ['an entry path that leaves the package', mutate((j) => (j.parts[0].file = '../x.gdt'))],
       ['an absolute entry path', mutate((j) => (j.parts[0].file = '/x.gdt'))],
-      ['a root attribute that is not a pair', mutate((j) => (j.parts[0].root.attrs = [['xmlns:w']]))],
-      ['a rule that is not known', mutate((j) => ((j.parts[0].kind = 'derived'), (j.parts[0].rule = 'x')))],
+      [
+        'a root attribute that is not a pair',
+        mutate((j) => (j.parts[0].root.attrs = [['xmlns:w']])),
+      ],
+      [
+        'a rule that is not known',
+        mutate((j) => ((j.parts[0].kind = 'derived'), (j.parts[0].rule = 'x'))),
+      ],
       ['relTypes that are not text', mutate((j) => (j.relTypes = { a: 1 }))],
     ]
     for (const [what, json] of bad) {

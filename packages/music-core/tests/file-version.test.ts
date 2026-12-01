@@ -21,7 +21,14 @@ describe('gladmusic versions', () => {
     const file = json()
     file.schema = 3
     expect(() => parseMusicFile(text(file))).toThrow(
-      'this song was made with a newer GladOffice (schema 3; this version reads 2)',
+      expect.objectContaining({
+        code: 'newer_format',
+        format: 'gladmusic',
+        fileSchema: 3,
+        appSchema: 2,
+        message:
+          'This song was made with a newer GladOffice (file schema 3; this version reads 2). Update GladOffice to open it.',
+      }),
     )
     file.schema = 1
     expect(() => parseMusicFile(text(file))).toThrow('schema is not 2')
@@ -35,7 +42,7 @@ describe('gladmusic versions', () => {
   it('gladmusic refuses and accepts versions exactly as readVersion does', () => {
     const song = json()
     delete song.schema
-    const mine = { schema: FILE_SCHEMA, minor: FILE_MINOR }
+    const mine = { format: 'gladmusic', schema: FILE_SCHEMA, minor: FILE_MINOR }
     for (const version of [
       { schema: 3 },
       { schema: 1 },
@@ -50,12 +57,17 @@ describe('gladmusic versions', () => {
     ]) {
       const file = text({ ...song, ...version })
       try {
-        readVersion(version, mine, 'song', (_code, message) => {
+        readVersion(version, mine, (_code, message) => {
           throw new Error(message)
         })
       } catch (error) {
+        // a newer major is the shared newer_format error, the rest the format's own
+        const newer = (error as { code?: string }).code === 'newer_format'
         expect(() => readMusicFileText(file)).toThrow(
-          expect.objectContaining({ message: (error as Error).message, path: '' }),
+          expect.objectContaining({
+            message: (error as Error).message,
+            ...(newer ? { code: 'newer_format' } : { path: '' }),
+          }),
         )
         continue
       }

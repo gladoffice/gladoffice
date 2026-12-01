@@ -9,6 +9,7 @@ import {
   newerMinorNotice,
   safePath,
 } from '@gladoffice/gladformat'
+import { newerFormatOf } from '@gladoffice/platform/newer-format'
 import { decodeChecked } from './decode'
 import { isNewerMinor, readDocumentJson, type GladdocDocument } from './document'
 import { GladdocError, type GladdocIssue } from './errors'
@@ -20,7 +21,8 @@ import { dec } from './opc'
 import type { GladdocFiles } from './index'
 
 /** an entry of text (a checkout may have given it CRLF line ends: `lfEntries`); media are binary */
-export const isTextEntry = (name: string): boolean => /\.(gdt|json|xml|txt|rels)$|^mimetype$/.test(name)
+export const isTextEntry = (name: string): boolean =>
+  /\.(gdt|json|xml|txt|rels)$|^mimetype$/.test(name)
 const RAW_REF = /(?:[ {]x=|⟦x:)([0-9a-f]{16})/g
 const MEDIA_REF = /media\/[0-9a-f]{16}\.[a-z0-9]{1,10}/g
 
@@ -62,6 +64,8 @@ export function checkStructure(entries: GladdocFiles): GladdocIssue[] {
   try {
     doc = readChecked(files)
   } catch (e) {
+    // a newer major is the one newer-file error of every format, never an issue of this one
+    if (newerFormatOf(e)) throw e
     const g = e as GladdocError
     error(g.code ?? 'field', g.path ?? 'document.json', g.detail ?? g.message)
   }
@@ -135,12 +139,41 @@ export function checkStructure(entries: GladdocFiles): GladdocIssue[] {
 }
 
 /**
+ * The entries the decoder never reads (a note someone put in the folder), as `unknown-entry`
+ * warnings: a save leaves them out (docs/format/gladdoc.md, Validation). The decoder reads
+ * `mimetype`, `document.json`, `rels.txt`, every `parts/` and `media/` entry, the raw
+ * fragments and each part's entry or folder. Dot-files of the folder form are never entries.
+ */
+function unknownEntries(files: GladdocFiles, doc: GladdocDocument): GladdocIssue[] {
+  const own = (name: string) =>
+    /^(?:mimetype|document\.json|rels\.txt|raw\/[0-9a-f]{16}\.xml)$|^(?:parts|media)\//.test(
+      name,
+    ) ||
+    doc.parts.some(
+      (m) =>
+        m.file === name ||
+        (!!m.dir && name.startsWith(`${m.dir}/`) && name.endsWith('.gdt')) ||
+        (!!m.entities && name.startsWith(`${m.entities}/`) && name.endsWith('.xml')),
+    )
+  return [...files.keys()]
+    .filter((name) => !own(name))
+    .map((name) => ({
+      code: 'unknown-entry' as const,
+      path: name,
+      message: `${name} is not part of the document: GladOffice leaves it out when it saves`,
+      severity: 'warning' as const,
+    }))
+}
+
+/**
  * The issues of a .gladdoc: its structure, and then the decoding itself when the structure
- * is sound, so a file this finds no error in decodes to a package Word can open.
+ * is sound, so a file this finds no error in decodes to a package Word can open, and the
+ * entries a save would leave out.
  */
 export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
   const issues = checkStructure(files)
   if (issues.some((i) => i.severity === 'error')) return issues
+  issues.push(...unknownEntries(files, readChecked(files)))
   try {
     decodeChecked(files)
   } catch (e) {

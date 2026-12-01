@@ -36,7 +36,13 @@
   aria-labelledby="tab-{tab.id}"
   hidden={workspace.active !== tab.id}
 >
-  {#if tab.failure && tab.failureLimit}
+  {#if typeof tab.failure === 'string' && tab.newerFormat}
+    <!-- made with a newer GladOffice: nothing to retry or report, a newer version to get;
+         loaded only for such a file (docs/spec/shell.md, A file of a newer version) -->
+    {#await import('./NewerFileNotice.svelte') then notice}
+      <notice.default name={tab.title} opened={false} />
+    {/await}
+  {:else if tab.failure && tab.failureLimit}
     <!-- a known browser limit, not a fault: nothing to retry or report (shell.md, Opening) -->
     <div class="editor-loading editor-error" role="status">
       <h2>{t('browserCannotOpenTitle', { name: tab.title })}</h2>
@@ -76,6 +82,11 @@
   {/if}
   {#if tab.kind === 'slides' || tab.kind === 'design'}
     <ImportStrip {tab} />
+  {/if}
+  {#if tab.newerFormat && !tab.failure}
+    {#await import('./NewerFileNotice.svelte') then notice}
+      <notice.default name={tab.title} opened />
+    {/await}
   {/if}
   {#if tab.fontReport?.length}
     <!-- loaded with the first font report (docs/spec/fonts.md, Font substitution notice) -->

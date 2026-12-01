@@ -760,4 +760,8 @@ export default {
   openElsewhereEditHere: '여기서 편집',
   openElsewhereSaveBlocked:
     '“{name}” 파일이 다른 창에 열려 있어 이 창에서는 저장되지 않았습니다. 먼저 “여기서 편집”을 선택하세요.',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: '{name} needs a newer GladOffice',
+  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
+  newerFileGet: 'Get the latest GladOffice',
 } satisfies ShellStrings

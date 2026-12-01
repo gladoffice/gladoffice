@@ -706,7 +706,9 @@ path inside the repository`.
   from its build, where that lowered them: Docs 5,560 (measured 5,401 ms), Slides and Design
   6,970 (6,771 ms), Audio 810 (796 ms); every other kind kept its budget, as its measured value
   plus 3 % would have raised it. A change that pushes an editor over its time budget is trimmed, merged or
-  deferred, never budgeted in. The byte caps stay as a second guard: Docs' and Sheets'
+  deferred, never budgeted in, except a small rise with its reason (AGENTS.md, pitfall 9): Music
+  2,392 (2026-11-30), for the newer-file error its reader of `.gladmusic` throws, which the
+  first open needs (shell.md, A file of a newer version). The byte caps stay as a second guard: Docs' and Sheets'
   first-open Brotli (below), Slides' first-open CSS, the image editor's first open
   (image-editor.md, Budgets) and each viewer's own code (viewers.md, Budgets). The number of
   files is still printed for each editor (`node tools/check-web-build.mjs`: depth, files,

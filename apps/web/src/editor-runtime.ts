@@ -20,6 +20,7 @@ import { installFocusGuard } from './focus-guard'
 import { isLang, type Lang } from '@gladoffice/i18n'
 import {
   captureFailure,
+  newerField,
   setAiAvailable,
   setAiDirect,
   setTheme,
@@ -369,6 +370,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       ...(design ? { onImportReport: (summary) => send({ type: 'import-report', summary }) } : {}),
       onFontReport: (fonts) => send({ type: 'font-report', fonts }),
       onSaveAsFirst: () => send({ type: 'save-as-first' }),
+      onNewerFormat: (newer) => send({ type: 'newer-format', newer }),
       ...(design
         ? { onCompositionNotes: (notes) => send({ type: 'composition-notes', notes }) }
         : {}),
@@ -439,6 +441,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       message: messageForError(error),
       ...(stack ? { stack } : {}),
       ...(isBrowserLimit(error) ? { limit: true } : {}),
+      ...(await newerField(error)),
     })
   }
 })

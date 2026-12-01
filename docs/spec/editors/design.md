@@ -754,8 +754,22 @@ Chromium holds mimetype, kind, document.json and media and reopens from Recent` 
   and element level: a JSON object (anything else is refused) whose contents are kept
   verbatim, written back on save, and never read or checked. The published JSON Schema
   says the same (`unevaluatedProperties: false` at each level, `extensions` an object).
-  Nested objects (an animation, a chart, a cell) keep their own rule: their malformed or
-  unknown values are reset or dropped. The repository's own data follows it: every template
+  Nested objects (an animation, a chart, a cell) keep their own rule: their malformed values
+  are reset or dropped, and a key they do not define is kept and written back (owner
+  decision, 2026-11-30; docs/format/glad.md, Unknown keys inside a field): only the document,
+  page, element and `app` levels are strict. The keys each nested object may have are
+  generated with the levels' fields (`NESTED_FIELDS`, `glad-nested-fields.ts`, by
+  `bun run gen:glad-fields`); the reader lists the others (`GladReadNotes.unknown`,
+  `unknownNestedKeys`), and `gladoffice design check` warns about each with its file and
+  path (`unknown_field`). A caption cue keeps such a key too; a caption style, an embedded
+  font face and a caption word are rebuilt and drop it, which the check names
+  (`value_reset`). Entries of the package that are not part of it (a file put in the folder,
+  a media file nothing uses), which a save leaves out, are listed (`GladReadNotes.extra`) and
+  warned about (`unknown_entry`). Acceptance (`glad-nested.test.ts`): `a key inside a field
+the format does not define is kept, written back and named`, `a document with only the keys
+the format defines has none`, `a key of an embedded font face is dropped when the file opens,
+and named`, `a file someone put in the package is named: a save leaves it out`. The
+  repository's own data follows it: every template
   of the library opens (`glad-package.integration.test.ts`) and every fixture is clean. The
   template validator (`scripts/validate.mjs`, so an import's own checks) refuses the same
   fields in a template's pages and elements, with their path
@@ -778,10 +792,12 @@ reader keeps whole has no problem`, `packages/templates/src/stray-fields-check.t
   and drop the rest on the next save. The version is `schema` (major, 6) and `minor`
   (absent: 0; GladOffice writes it only above 0; this version knows minor 0,
   `GLAD_SCHEMA_VERSION` and `GLAD_MINOR` in `glad-schema.ts`).
-  - A higher major is refused whole: "This design was made with a newer GladOffice (file
-    schema N; this version reads 6). Update GladOffice to open it." (the open error, the
-    CLI's and the MCP tools' error). Another major is "Not a valid .glad design file: schema
-    is not 6".
+  - A higher major is refused whole with the newer-file error every format gives
+    (`NewerFormatError`, `format: "glad"`): "This design was made with a newer GladOffice
+    (file schema N; this version reads 6). Update GladOffice to open it." The app shows the
+    shell's newer-file panel in the user's language (shell.md, A file of a newer version);
+    the CLI and the MCP tools give the `newer_format` error. Another major is "Not a valid
+    .glad design file: schema is not 6".
   - The same major and a higher minor opens: the reader drops the fields it does not know
     at every level (`app` included) instead of refusing them and reports them
     (`GladReadNotes.newer` and `.ignored`, `readGlad(bytes, notes)`). The app shows the

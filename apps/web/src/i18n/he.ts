@@ -747,4 +747,8 @@ export default {
   openElsewhereEditHere: 'ערוך כאן',
   openElsewhereSaveBlocked:
     'הקובץ “{name}” פתוח בחלון אחר ולכן לא נשמר כאן. תחילה יש לבחור באפשרות “ערוך כאן”.',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: '{name} needs a newer GladOffice',
+  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
+  newerFileGet: 'Get the latest GladOffice',
 } satisfies ShellStrings

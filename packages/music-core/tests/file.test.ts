@@ -27,9 +27,11 @@ describe('gladmusic file', () => {
       expect(() => parseMusicFile(JSON.stringify(file))).toThrow(MusicFileError)
       expect(() => parseMusicFile(JSON.stringify(file))).toThrow(message)
     }
-    rejectText(
-      (f) => (f.schema = 5),
-      /this song was made with a newer GladOffice \(schema 5; this version reads 2\)/,
+    // a newer major is the shared error every format gives (file-version.test.ts)
+    const newer = JSON.parse(serializeText(sample()))
+    newer.schema = 5
+    expect(() => parseMusicFile(JSON.stringify(newer))).toThrow(
+      /^This song was made with a newer GladOffice \(file schema 5; this version reads 2\)/,
     )
     rejectText((f) => (f.schema = 1), /schema is not 2/)
     rejectText((f) => (f.format = 'other'), /not a \.gladmusic file/)

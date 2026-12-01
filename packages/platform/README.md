@@ -34,6 +34,14 @@ Browser storage is origin-local, quota-limited and can be evicted or cleared. Pr
 order, a small object on one line, a larger one a field per line, chosen lists always an item
 per line. The SVG editor's saved file uses it (docs/spec/svg-editor.md, Git-friendly layout).
 
+`./newer-format` (`NewerFormatError`, `newerFormatOf`, `NewerFormat`) is the one error every
+GladOffice format reader throws for a file of a newer major version (`code: 'newer_format'`,
+`format`, `fileSchema`, `appSchema`; docs/format/README.md, Versions and extensions). The shell
+finds it behind an editor's own error (`cause`) and across a worker or a frame (its fields
+are plain data; `./timed-worker` carries an error's plain fields back) and words it once
+(docs/spec/shell.md, A file of a newer version). An editor that opens such a file read-only
+from what it reads of it calls `EditorContext.onNewerFormat`.
+
 `./catalog-name` (`CATALOG_NAME`, `isCatalogName`) is what a format reader keeps from a list
 that grows (a role, an effect, an instrument) when it does not know the value
 (docs/format/README.md, Names from a growing list): `.glad` and `.gladmusic` use it.

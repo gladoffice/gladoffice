@@ -7,8 +7,13 @@ import { MessageChannel } from 'node:worker_threads'
 import { expect, it, vi } from 'vitest'
 
 vi.mock('../src/artboard-island.ts', () => ({
-  mountEditor: (_root: HTMLElement, context: { onSaveAsFirst?(): void }) => {
+  mountEditor: (
+    _root: HTMLElement,
+    context: { onSaveAsFirst?(): void; onNewerFormat?(newer: unknown): void },
+  ) => {
     context.onSaveAsFirst?.()
+    // a newer major opened read-only (docs/spec/shell.md, A file of a newer version)
+    context.onNewerFormat?.({ format: 'glad-svg', fileSchema: 2, appSchema: 1 })
     return Promise.resolve({ save: vi.fn(), dispose: vi.fn() })
   },
 }))
@@ -45,6 +50,11 @@ it('an editor frame sends save-as-first to the shell', async () => {
     )
     await vi.waitFor(() => expect(replies).toContainEqual({ type: 'mounted' }))
     expect(replies).toContainEqual({ type: 'save-as-first' })
+    // and a newer file as data, which the shell words (docs/spec/shell.md)
+    expect(replies).toContainEqual({
+      type: 'newer-format',
+      newer: { format: 'glad-svg', fileSchema: 2, appSchema: 1 },
+    })
   } finally {
     channel.port1.close()
     channel.port2.close()

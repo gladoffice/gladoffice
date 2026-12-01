@@ -46,12 +46,27 @@ describe('the strict reader', () => {
   })
 
   it('a newer schema is refused', () => {
-    const e = refusal(edit(book(), 'workbook.json', (s) => s.replace('"schema": 1', '"schema": 2')))
-    expect(e.code).toBe('schema')
-    expect(e.message).toMatch(/newer GladOffice \(schema 2; this version reads 1\)/)
+    // the one newer-file error of every format, which the shell words (docs/format/README.md)
+    const newer = edit(book(), 'workbook.json', (s) => s.replace('"schema": 1', '"schema": 2'))
+    const error = { code: 'newer_format', format: 'gladsheet', fileSchema: 2, appSchema: 1 }
+    expect(() => gladsheetToXlsx(newer)).toThrow(expect.objectContaining(error))
+    expect(() => checkGladsheet(newer)).toThrow(
+      'This workbook was made with a newer GladOffice (file schema 2; this version reads 1). Update GladOffice to open it.',
+    )
   })
 
-  it('a minor newer than the reader\'s opens with unknown fields ignored, with a warning', () => {
+  it('an entry that is not part of the workbook is warned about: a save leaves it out', () => {
+    const noted = new Map(book()).set('notes.txt', enc('to do'))
+    noted.set('sheets/draft.gst', enc('#sheet name=Draft\n'))
+    expect(checkGladsheet(noted)).toEqual([
+      expect.objectContaining({ code: 'unknown-entry', path: 'notes.txt', severity: 'warning' }),
+      expect.objectContaining({ code: 'unknown-entry', path: 'sheets/draft.gst' }),
+    ])
+    const saved = xlsxToGladsheet(gladsheetToXlsx(noted), { previous: noted })
+    expect(saved.has('notes.txt') || saved.has('sheets/draft.gst')).toBe(false)
+  })
+
+  it("a minor newer than the reader's opens with unknown fields ignored, with a warning", () => {
     expect(GLADSHEET_MINOR).toBe(0)
     expect(JSON.parse(dec(book().get('workbook.json')!)).minor).toBe(0)
     expect(checkGladsheet(book())).toEqual([])
@@ -74,7 +89,7 @@ describe('the strict reader', () => {
     expect(checkGladsheet(copy)).toEqual([])
   })
 
-  it('an unknown field at the reader\'s own minor stays an error; a bad minor is a field error', () => {
+  it("an unknown field at the reader's own minor stays an error; a bad minor is a field error", () => {
     const noMinor = edit(book(), 'workbook.json', (s) => s.replace('  "minor": 0,\n', ''))
     expect(checkGladsheet(noMinor)).toEqual([])
     const bad = edit(noMinor, 'workbook.json', (s) =>

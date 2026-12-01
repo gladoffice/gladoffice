@@ -759,4 +759,8 @@ export default {
   openElsewhereEditHere: 'แก้ไขที่นี่',
   openElsewhereSaveBlocked:
     'ไฟล์ “{name}” เปิดอยู่ในหน้าต่างอื่น จึงไม่ได้บันทึกในหน้าต่างนี้ ให้เลือก “แก้ไขที่นี่” ก่อน',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: '{name} needs a newer GladOffice',
+  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
+  newerFileGet: 'Get the latest GladOffice',
 } satisfies ShellStrings

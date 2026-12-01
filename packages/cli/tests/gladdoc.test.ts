@@ -66,7 +66,9 @@ describe('gladoffice and .gladdoc', () => {
     // --folder says the same
     mkdirSync(join(dir, 'flagged'))
     const flagged = join(dir, 'flagged', 'lists.gladdoc')
-    expect((await run(['convert', DOCX, '--to', 'gladdoc', '--out', flagged, '--folder'])).code).toBe(0)
+    expect(
+      (await run(['convert', DOCX, '--to', 'gladdoc', '--out', flagged, '--folder'])).code,
+    ).toBe(0)
     expect(readPackageFolder(flagged)).toEqual(fromZip)
     // and the folder converts back
     const back = join(dir, 'back.docx')
@@ -93,7 +95,11 @@ describe('gladoffice and .gladdoc', () => {
     writeFileSync(
       ops,
       JSON.stringify([
-        { op: 'findReplace', find: 'Fire extinguishers in date', replace: 'Fire extinguishers in-date' },
+        {
+          op: 'findReplace',
+          find: 'Fire extinguishers in date',
+          replace: 'Fire extinguishers in-date',
+        },
       ]),
     )
     const index = texts.indexOf('Fire extinguishers in date')
@@ -156,7 +162,11 @@ describe('gladoffice and .gladdoc', () => {
     writeFileSync(
       ops,
       JSON.stringify([
-        { op: 'findReplace', find: 'Fire extinguishers in date', replace: 'Fire extinguishers in-date' },
+        {
+          op: 'findReplace',
+          find: 'Fire extinguishers in date',
+          replace: 'Fire extinguishers in-date',
+        },
       ]),
     )
     const r = await run(['docs', 'apply', folder, '--ops', ops, '--json'])
@@ -189,7 +199,11 @@ describe('gladoffice and .gladdoc', () => {
     writeFileSync(
       ops,
       JSON.stringify([
-        { op: 'findReplace', find: 'Fire extinguishers in date', replace: 'Fire extinguishers in-date' },
+        {
+          op: 'findReplace',
+          find: 'Fire extinguishers in date',
+          replace: 'Fire extinguishers in-date',
+        },
       ]),
     )
     const refused = await run(['docs', 'apply', folder, '--ops', ops, '--json'])
@@ -207,6 +221,31 @@ describe('gladoffice and .gladdoc', () => {
       minor: 0,
     })
     expect((await blockTexts(copy)).includes('Fire extinguishers in-date')).toBe(true)
+  })
+
+  it('a gladdoc of a newer major is the newer_format error; a file put in the folder is warned about', async () => {
+    const dir = tempDir()
+    const folder = join(dir, 'doc.gladdoc')
+    expect((await run(['convert', DOCX, `${folder}/`])).code).toBe(0)
+    writeFileSync(join(folder, 'notes.txt'), 'to do')
+    const noted = await run(['gladdoc', 'check', folder, '--json'])
+    expect(noted.code, noted.stderr).toBe(0)
+    expect(noted.json().detail.issues).toEqual([
+      expect.objectContaining({ code: 'unknown-entry', path: 'notes.txt', severity: 'warning' }),
+    ])
+    const json = join(folder, 'document.json')
+    writeFileSync(json, readFileSync(json, 'utf-8').replace('"schema": 1,', '"schema": 2,'))
+    for (const argv of [
+      ['gladdoc', 'check', folder, '--json'],
+      ['docs', 'read', folder, '--json'],
+    ]) {
+      const r = await run(argv)
+      expect(r.code, argv.join(' ')).toBe(2)
+      expect(r.json()).toMatchObject({
+        code: 'newer_format',
+        detail: { format: 'gladdoc', file_schema: 2, app_schema: 1 },
+      })
+    }
   })
 
   it('gladdoc check names a conflict marker', async () => {

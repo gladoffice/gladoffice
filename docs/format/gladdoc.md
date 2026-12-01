@@ -436,9 +436,10 @@ A report with a heading, a paragraph with a link and a footnote, a comment and a
 schema 1, minor 0; a file without `minor` is minor 0. The rule is the one all the formats
 share ([README.md](README.md)):
 
-- **A higher `schema`** is refused as a whole ("this document was made with a newer
-  GladOffice (schema N; this version reads 1)"), so a file is never opened with what the
-  reader does not know dropped and then saved back without it. A change to the text grammar
+- **A higher `schema`** is refused as a whole with the `newer_format` error of every format
+  ("This document was made with a newer GladOffice (file schema N; this version reads 1).
+  Update GladOffice to open it."; Docs shows the shell's newer-file notice), so a file is
+  never opened with what the reader does not know dropped and then saved back without it. A change to the text grammar
   or to what a field means is a new `schema`.
 - **The same `schema` and a higher `minor`** opens. The reader ignores the fields of
   `document.json` and of its `parts` entries that it does not know, and `checkGladdoc` says
@@ -447,7 +448,8 @@ share ([README.md](README.md)):
   writes a copy at the reader's minor, without what the reader ignored; the command line
   refuses to write over it (`docs apply` without `--out`, `convert … --force`). A minor adds
   only fields to those two objects and new entries; the `.gdt` text and every other entry
-  mean the same at every minor.
+  mean the same at every minor. A writer writes the lowest minor the file actually uses
+  (README.md, Versions and extensions).
 - **At the reader's own minor or lower**, a field of `document.json` or of an entry of
   `parts` that this version does not define is refused, with its path (`unknown field
   "parts[2].shade"`). So are a block kind, an attribute, a run key or an atom the grammar
@@ -494,6 +496,11 @@ the attribute a checkout on Windows never changes the line ends in the first pla
   names. When the structure is sound it decodes the file as well, so what only decoding
   finds (a namespace prefix nothing declares, a relationship type nobody defined) is an
   error here too: a file that checks decodes. `gladdocToDocx` refuses a file with an error.
+  An entry the decoder never reads (a note put in the folder: anything but `mimetype`,
+  `document.json`, `rels.txt`, the `parts/`, `media/` and `raw/` entries and each part's
+  entry or folder) is an `unknown-entry` warning: a save leaves it out. A file of a newer
+  `schema` is not checked: `checkGladdoc` and `gladdocToDocx` throw the `newer_format` error
+  every GladOffice format gives (README.md, Versions and extensions).
 - **The command line.** `gladoffice gladdoc check <path>` runs the same check on a file or
   a folder; `gladoffice convert in.gladdoc out.docx` decodes it.
 - **These examples.** The examples on this page are read by the real reader in

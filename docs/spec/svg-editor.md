@@ -114,16 +114,25 @@ Alpha ships it on, with no Preview label. With it off:
   written only above 0. The metadata element uses the namespace
   `https://gladoffice.com/ns/svg/1` without a `version` attribute. Pre-Alpha files with
   no `format` and `version: 1` in the JSON or `version="1"` on the element open as schema 1.
-  A higher major refuses to open the drawing: "This drawing was made with a newer
-  GladOffice (file schema N; this version reads 1). Update GladOffice to open it."
-  A higher minor opens the drawing from its model, ignores unknown fields, and tells
-  the shell to show the newer-version notice and make the first Save a Save As.
-  At minor 0 the reader still warns about unknown fields.
+  A higher major does not read the model (the reader's `NewerFormatError`, format
+  `glad-svg`): the drawing opens from its markup alone, read-only, and the editor tells the
+  shell (`onNewerFormat`), which shows the newer-file notice and makes the first Save a Save
+  As (shell.md, A file of a newer version), so the newer model's bones and keyframes are
+  never written over (owner decision, 2026-11-30). A higher minor opens the drawing from its
+  model, ignores unknown fields, and tells the shell to show the newer-version notice and
+  make the first Save a Save As; a model of a higher minor that this version cannot read even
+  so (a later version's node type) opens from its markup in the same read-only way, never as
+  an editable plain SVG. At minor 0 the reader warns about unknown fields and ignores them:
+  the one exception to the strict rule of the formats (docs/format/README.md), since a model
+  refused there would open as its plain markup. The command line refuses a drawing of a
+  higher major (`newer_format`).
   Acceptance (`io/svg-file.test.ts`, `mount.test.ts`, `io/svg-roundtrip-corpus.test.ts`):
   `writes format and schema first in the model JSON`,
-  `refuses a drawing from a newer major schema`,
+  `a newer major opens its drawing alone, read-only with the newer-file notice`,
+  `a newer minor whose model cannot be read opens its drawing alone, read-only`,
   `opens a newer minor and ignores its unknown fields`,
   `opens a legacy schema 1 drawing`, `a newer minor opens and asks the shell for Save As`,
+  `a newer major opens its drawing read-only and asks the shell for the newer-file notice`,
   and `has the metadata JSON that the writer produces` for each sample.
 - **Git-friendly layout** (owner decision, 2026-11-24): the same project always saves to
   the same bytes, laid out for git's line diffs and merges (`io/svg-file.ts`,
@@ -157,8 +166,9 @@ Alpha ships it on, with no Preview label. With it off:
   opened from the editor's copy, so its animation is kept; saving rewrites the markup."
   with the action **Open the markup instead**, which replaces the drawing by an import of
   the markup as one undoable step (Undo goes back to the model). A model that does not
-  parse or is not valid opens the markup, as any SVG, except that a newer major refuses
-  to open. A file with unresolved merge
+  parse or is not valid opens the markup, as any SVG, except that a model of a newer
+  version (a higher major, or a higher minor) opens the markup read-only (Model version,
+  above). A file with unresolved merge
   conflict markers is not well-formed XML and does not open. A design or video that
   places such a file draws its markup still (the sampler uses only a model that matches).
   Acceptance (`io/svg-file.test.ts`, `io/svg-git-merge.test.ts`): `the same project saves

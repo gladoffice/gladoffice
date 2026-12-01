@@ -30,6 +30,8 @@
 
 ### Added
 
+- `newer_format` (exit 2): a file made with a newer GladOffice, a newer major of its format, from any reader (`.glad`, `.gladdoc`, `.gladsheet`, `.gladmusic`, the SVG model, the 3D scene); `detail` is `{ format, file_schema, app_schema }`. Such a file was `invalid_file` or `conversion_failed` before (docs/format/README.md, Versions and extensions).
+- `design check` warns `unknown_field` for a key inside a field that the format does not define (kept as written) and `unknown_entry` for a file in the package that is not part of it (a save leaves it out); `gladdoc check` and `gladsheet check` warn `unknown-entry` (docs/format/glad.md, gladdoc.md, gladsheet.md).
 - Fly-through ops (docs/spec/fly-through.md): `setFlyThrough` takes the `fixed` kind and `backdrop`, `setFlyThroughItem` a fixed camera object's `state` at a stop; `design export --to pptx` warns `fly_through_not_in_pptx` when PowerPoint leaves out the fly-through's moves.
 - Video music now ducks under voice by default. `duck: false` turns ducking off. `duck: null`, which previously turned it off, restores the default.
 - `design apply` and MCP `design_apply` set element and page roles, section kinds on groups and image alt text. `setPage` edits a page's role and website post metadata, and `design read` and `design_read` show these fields.

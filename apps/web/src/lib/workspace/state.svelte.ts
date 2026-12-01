@@ -14,6 +14,7 @@ import {
   platform,
 } from '@gladoffice/platform'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
+import type { NewerFormat } from '@gladoffice/platform/newer-format'
 import type { RecentSort } from '../../recent-order'
 import { RecoveryQueue, hasRecoveryChanges } from '../../recovery'
 import type { EditorToShell, ShellToEditor } from '../../protocol'
@@ -121,7 +122,12 @@ export class Tab {
   failureStack?: string | undefined
   /** the failure is a known browser limit: no Try again or bug report (shell.md, Opening) */
   failureLimit = $state(false)
-  /** Mount identity is never saved or restored with a tab. */
+  /**
+   * The file was made with a newer GladOffice (docs/spec/shell.md, A file of a newer
+   * version): with `failure`, it did not open; without, it opened read-only. The panel or
+   * strip says so in the user's language, with a way to get the newer version.
+   */
+  newerFormat = $state<NewerFormat | undefined>()
   agentSessionId = crypto.randomUUID()
   agentSession = $state<AgentSession | undefined>()
   agentLaunch = $state<AgentLaunchRequest | undefined>()

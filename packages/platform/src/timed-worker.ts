@@ -71,7 +71,18 @@ type Reply =
   | { ready: true }
   | { id: number; progress: unknown }
   | { id: number; ok: true; value: unknown }
-  | { id: number; ok: false; name: string; message: string }
+  | { id: number; ok: false; name: string; message: string; fields?: Record<string, Primitive> }
+
+type Primitive = string | number | boolean
+
+/** an error's own plain fields (a code, a version), which a copy keeps across the worker */
+function plainFields(error: unknown): Record<string, Primitive> | undefined {
+  if (typeof error !== 'object' || error === null) return undefined
+  const fields = Object.entries(error).filter(
+    ([key, value]) => key !== 'stack' && ['string', 'number', 'boolean'].includes(typeof value),
+  )
+  return fields.length ? (Object.fromEntries(fields) as Record<string, Primitive>) : undefined
+}
 
 interface Pending {
   resolve(value: unknown): void
@@ -187,7 +198,7 @@ export function createTimedWorker<Request, Response>(
       const entry = take(reply.id)
       if (!entry) return
       if (reply.ok) entry.resolve(reply.value)
-      else entry.reject(Object.assign(new Error(reply.message), { name: reply.name }))
+      else entry.reject(Object.assign(new Error(reply.message), reply.fields, { name: reply.name }))
     }
     own.onerror = (event: ErrorEvent) => {
       event.preventDefault()
@@ -298,7 +309,14 @@ export function serveTimedWorker<Request, Response>(
     } catch (error) {
       const { name, message } =
         error instanceof Error ? error : { name: 'Error', message: String(error) }
-      scope.postMessage({ id, ok: false, name, message } satisfies Reply)
+      const fields = plainFields(error)
+      scope.postMessage({
+        id,
+        ok: false,
+        name,
+        message,
+        ...(fields ? { fields } : {}),
+      } satisfies Reply)
     }
   }
   scope.postMessage({ ready: true } satisfies Reply)

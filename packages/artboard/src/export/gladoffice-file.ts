@@ -64,6 +64,7 @@ import { fontsEntry, sanitizeFonts } from './glad-fonts'
 import { isEmptyInfo, sanitizeInfo } from './glad-info'
 import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { nestApp, resetsOf, type GladReadNotes } from './glad-files'
+import { unknownNestedKeys } from './glad-nested'
 import { formatGladJson } from './glad-json'
 
 const STROKE_KIND_SET = new Set<unknown>(STROKE_KINDS)
@@ -1135,6 +1136,7 @@ export function parseGladModel(raw: unknown, options: GladModelOptions = {}): Ar
   sanitizeFonts(d)
   sanitizeInfo(d)
   if (before) options.notes!.resets!.push(...resetsOf(nestApp(before), nestApp(d)).map(where))
+  options.notes?.unknown?.push(...unknownNestedKeys(d).map(where))
   // a deck's layouts come from its layout pages when it has them (documentObject)
   if (hasLayoutPages(doc))
     doc.layouts = doc.masters!.filter((m) => m.kind === 'layout').map(layoutOfPage)

@@ -41,6 +41,7 @@ import {
   EXIT,
   formatHuman,
   formatHumanError,
+  newerFormatError,
   toJsonError,
   toJsonOk,
   type ExitCode,
@@ -249,7 +250,8 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
     const error =
       err instanceof CliError
         ? err
-        : (staleBundle(err) ??
+        : (newerFormatError(err) ??
+          staleBundle(err) ??
           new CliError(EXIT.conversion, err instanceof Error ? err.message : String(err)))
     audit('error', error.exitCode)
     return fail(error)

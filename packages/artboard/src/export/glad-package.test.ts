@@ -209,6 +209,20 @@ describe('.glad package', () => {
     await expect(readGlad(newer)).rejects.toThrow(
       'This design was made with a newer GladOffice (file schema 7; this version reads 6). Update GladOffice to open it.',
     )
+    // the one newer-file error of every format, which the shell words (docs/format/README.md)
+    await expect(readGlad(newer)).rejects.toMatchObject({
+      code: 'newer_format',
+      format: 'glad',
+      fileSchema: 7,
+      appSchema: 6,
+    })
+  })
+
+  it('a writer writes the lowest minor the file uses: none for a file of minor 0', async () => {
+    const files = unzipSync(await writeGlad(createDocument({ name: 'x', width: 1, height: 1 })))
+    const json = JSON.parse(new TextDecoder().decode(files['document.json']))
+    expect(json).toMatchObject({ format: 'glad', schema: 6 })
+    expect(json).not.toHaveProperty('minor')
   })
 
   it('a media file whose bytes do not match its name is refused', async () => {

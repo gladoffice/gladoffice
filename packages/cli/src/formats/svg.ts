@@ -28,7 +28,8 @@ import {
   type JsonSchema,
   type OpCatalog,
 } from '../op-catalog'
-import { CliError, EXIT } from '../result'
+import { NewerFormatError } from '@gladoffice/platform/newer-format'
+import { CliError, EXIT, newerFormatError } from '../result'
 
 export { applySvgOps, describeSvgObject, svgChanges, UnknownIdError }
 export type { Project as SvgProject }
@@ -62,17 +63,9 @@ export async function openDrawing(bytes: Uint8Array, path: string): Promise<Open
     })
   await ensureDom()
   const { readSvgFile } = await import('@gladoffice/svg/io/svg-file')
+  let opened: ReturnType<typeof readSvgFile>
   try {
-    const opened = readSvgFile(text, basename(path))
-    return {
-      project: opened.project,
-      fromMetadata: opened.fromMetadata,
-      warnings: [
-        ...opened.warnings,
-        // the model wins over differing markup (svg-editor.md, When the markup and the model disagree)
-        ...(opened.markupDiffers ? [{ key: 'io.svg.markupDiffers' as const }] : []),
-      ].map((w) => (typeof w === 'string' ? w : translate('en', w.key, 'vars' in w ? w.vars : undefined))),
-    }
+    opened = readSvgFile(text, basename(path))
   } catch (err) {
     throw new CliError(
       EXIT.file,
@@ -80,6 +73,19 @@ export async function openDrawing(bytes: Uint8Array, path: string): Promise<Open
       undefined,
       { reason: 'invalid_file', suggestion: 'pass a well-formed SVG file' },
     )
+  }
+  // a newer major's model is not read: the drawing alone would drop its bones and keyframes
+  if (opened.newerFormat) throw newerFormatError(new NewerFormatError(opened.newerFormat))!
+  return {
+    project: opened.project,
+    fromMetadata: opened.fromMetadata,
+    warnings: [
+      ...opened.warnings,
+      // the model wins over differing markup (svg-editor.md, When the markup and the model disagree)
+      ...(opened.markupDiffers ? [{ key: 'io.svg.markupDiffers' as const }] : []),
+    ].map((w) =>
+      typeof w === 'string' ? w : translate('en', w.key, 'vars' in w ? w.vars : undefined),
+    ),
   }
 }
 

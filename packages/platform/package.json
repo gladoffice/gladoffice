@@ -12,6 +12,7 @@
     "./format-categories": "./src/format-categories.ts",
     "./video-categories": "./src/video-categories.ts",
     "./export-settings": "./src/export-settings.ts",
+    "./newer-format": "./src/newer-format.ts",
     "./font-embed": "./src/font-embed.ts",
     "./desktop-fonts": "./src/desktop-fonts.ts",
     "./op-catalog": "./src/op-catalog.ts",

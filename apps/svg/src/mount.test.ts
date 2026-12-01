@@ -31,6 +31,7 @@ function context(file?: OfficeFile): EditorContext {
     onTitle: vi.fn(),
     onSaveAsFirst: vi.fn(),
     onImportReport: vi.fn(),
+    onNewerFormat: vi.fn(),
     request: vi.fn(),
     exportFile: vi.fn(async () => true),
   }
@@ -124,6 +125,19 @@ describe('SVG editor', () => {
       compat: [],
       items: [],
       newer: { schema: 1, minor: 3 },
+    })
+    tab.handle.dispose()
+  })
+
+  it('a newer major opens its drawing read-only and asks the shell for the newer-file notice', async () => {
+    const text = serializeSvgFile(createDefaultProject()).replace('"schema": 1', '"schema": 4')
+    const tab = await open(svgFile(text))
+    expect(tab.host.querySelector('.gladoffice-svg')).not.toBeNull()
+    expect(tab.context.onSaveAsFirst).toHaveBeenCalledOnce()
+    expect(tab.context.onNewerFormat).toHaveBeenCalledWith({
+      format: 'glad-svg',
+      fileSchema: 4,
+      appSchema: 1,
     })
     tab.handle.dispose()
   })
