@@ -978,19 +978,27 @@ subject and for a frame`, `picture_replace puts a library picture into a frame`)
   decoded) as its data URL; a video (mp4, m4v, webm, mov) as a `data:video/…` URL, so the
   image becomes a video element (video.md, 11, Clips from outside) with the length its
   container gives; a sound (mp3, m4a, wav, ogg) as a `data:audio/…` URL, so the image
-  becomes an audio element as Insert › Audio makes it, except in a video, where sound
-  goes on a lane: there the op is refused, naming `addAudioClip`. In a video,
+  becomes an audio element as Insert › Audio makes it. Sound and video files are read from
+  their containers by the export's reader (`media/probe.ts`, which also reads mp3, wav and
+  ogg): a sound must hold a sound track of known length and a video a picture track, so a
+  truncated MP3 or a sound-only MP4 is refused, never added as a silent or blank clip
+  (Codex review, 2026-12-01). In a video, sound goes on a lane: the design ops refuse any
+  `addElement` or `updateElement` that makes an audio element there, an attached file or
+  a literal `data:audio/…` URL alike (CLI included), naming `addAudioClip`; and
   `addAudioClip {file: "attachment:<index>"}` puts an attached sound on a lane (voice by
-  default), with the length the browser reads from it. A reference to no attached file,
-  a file of another type or one that cannot be read refuses the batch, naming the op;
-  nothing changes. The same files keep the attachment limits (16 MiB each,
+  default), with its length. A reference to no attached file, a file of another type or
+  one that cannot be read refuses the batch, naming the op; nothing changes. A Stop while
+  a file is read or decoded leaves the document as it was (here, in the Image tab and in
+  the SVG editor). The same files keep the attachment limits (16 MiB each,
   ai-local-attachments.md). With the shell's attachment reader the prompt says so in one
   line. Acceptance (`packages/artboard/src/agent/attachments.test.ts`): `an attached
 picture fills an image element and a page background`, `an attached video becomes a
 video element with its length`, `an attached sound becomes an audio element in a deck`,
   `a video refuses an attached sound in src and names addAudioClip`, `addAudioClip puts an
 attached sound on a lane`, `an attachment the run does not have refuses the batch`,
-  `a file that is no picture refuses the batch`.
+  `a file that is no picture refuses the batch`, `a video refuses an embedded sound in src
+as it refuses an attached one`, `a sound or video the container reader cannot use refuses
+the batch`.
 - **SVG assets** (owner decision, 2026-11-14; svg-editor.md, SVG assets). In every
   build, `svg_asset_search {query, limit?}` (read) finds the SVG assets by name and tag
   (`id`, `name`, `tags`, `style`, `animated`, `aspect`; the four people set styles first, and

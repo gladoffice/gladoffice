@@ -330,4 +330,39 @@ describe('svg agent and attached pictures', () => {
     expect(result.output).toContain('is not a PNG, JPEG or WebP picture')
     expect(editor.document.project).toBe(before)
   })
+
+  it('addImage takes an attachment under any accepted spelling of the op', async () => {
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 1, height: 1, close() {} }))
+    const { editor, begin, call } = attached('r', ['a'])
+    await begin()
+    const result = await call('r', 'svg_apply', {
+      ops: [{ op: 'add_image', id: 'logo', href: 'attachment:0', x: 0, y: 0, width: 8, height: 8 }],
+    })
+    expect(result.isError, result.output).toBeFalsy()
+    expect(editor.document.project.nodes.logo).toMatchObject({
+      href: `data:image/png;base64,${PNG}`,
+    })
+    vi.unstubAllGlobals()
+  })
+
+  it('a Stop while an attached picture decodes adds nothing', async () => {
+    const { editor, surface, begin } = attached('r', ['a'])
+    await begin()
+    vi.stubGlobal('createImageBitmap', async () => {
+      surface.abortRun()
+      return { width: 1, height: 1, close() {} }
+    })
+    const before = editor.document.project
+    const reply = await surface.execute({
+      runId: 'r',
+      call: {
+        id: 's',
+        name: 'svg_apply',
+        input: { ops: [{ op: 'addImage', href: 'attachment:0', x: 0, y: 0, width: 8, height: 8 }] },
+      },
+    })
+    expect(reply.ok && !reply.value.isError).toBe(false)
+    expect(editor.document.project).toBe(before)
+    vi.unstubAllGlobals()
+  })
 })

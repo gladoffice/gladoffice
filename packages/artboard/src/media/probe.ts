@@ -17,14 +17,18 @@ export interface MediaProbe {
   audio: boolean
 }
 
-/** a media data URL's container read; null when it cannot be read as mp4, mov or webm */
+/**
+ * a media data URL's container read; null when it cannot be read as mp4 (m4a), mov, webm,
+ * mp3, wav or ogg
+ */
 export async function probeMedia(src: string): Promise<MediaProbe | null> {
   let input: { dispose(): void } | null = null
   try {
-    const { BlobSource, Input, MATROSKA, MP4, QTFF, WEBM } = await import('../export/video/media')
+    const { BlobSource, Input, MATROSKA, MP3, MP4, OGG, QTFF, WAVE, WEBM } =
+      await import('../export/video/media')
     const source = new Input({
       source: new BlobSource(await blobOf(src)),
-      formats: [MP4, QTFF, WEBM, MATROSKA],
+      formats: [MP4, QTFF, WEBM, MATROSKA, MP3, WAVE, OGG],
     })
     input = source
     const [video, sound, seconds] = await Promise.all([

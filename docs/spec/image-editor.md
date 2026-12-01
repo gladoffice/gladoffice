@@ -2223,8 +2223,10 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     (`insertPicture {name: "attachment:<index>"}`, owner-approved 2026-11-30): a PNG, JPEG
     or WebP checked by its bytes, decoded by the editor's own codec and added as a new
     pixel layer named after the file, scaled down to fit and centred, as a library picture
-    is (workspace-agent-host.md, Run attachments; `insertPicture adds an attached picture
-as a layer`, `insertPicture refuses an attachment that is not a picture`). Remove
+    is. A Stop while it is read or decoded fails the batch, which rolls back
+    (workspace-agent-host.md, Run attachments; `insertPicture adds an attached picture
+as a layer`, `insertPicture refuses an attachment that is not a picture`, `a Stop while
+an attached picture decodes adds nothing`). Remove
     background reports the layer's transparent share
     afterwards; when the cut-out model leaves every pixel as it was, the op is rejected with
     that reason instead of reporting a change;

@@ -55,8 +55,11 @@ export interface PictureAgentHost {
   name?(key: Key): string
   /** the interface language (an `@gladoffice/i18n` code; English without it): late step names */
   lang?(): string
-  /** the shell's reader of the files the user attached (`insertPicture {name: "attachment:<index>"}`) */
-  readAttachment?: AgentHostPort['readAttachment']
+  /**
+   * the shell's host, whose `readAttachment` reads the files the user attached
+   * (`insertPicture {name: "attachment:<index>"}`); the image tab hands it over as it is
+   */
+  agentHost?: AgentHostPort | undefined
 }
 
 const PICTURE_SYSTEM_PROMPT = [
@@ -157,10 +160,18 @@ export function createPictureAgentSurface(
     library: async (wanted) => {
       // a picture the user attached (image-editor.md, AI: picture), checked by its bytes
       if (isAttachmentReference(wanted)) {
-        const file = await readRunAttachment(host.readAttachment, run, wanted, PICTURE_ATTACHMENTS)
+        const shell = host.agentHost
+        const file = await readRunAttachment(
+          shell?.readAttachment?.bind(shell),
+          run,
+          wanted,
+          PICTURE_ATTACHMENTS,
+        )
         const { mime } = await attachmentPicture(file)
         const { decode } = await import('../codec')
         const { pixels } = await decode(new Blob([file.bytes.slice()], { type: mime }))
+        // a Stop while the picture was read or decoded: the batch fails and rolls back
+        if (run.signal.aborted) throw new Error('the run was stopped: nothing changed')
         return { pixels, title: file.name.replace(/\.[^.]+$/, '').slice(0, 255) || wanted }
       }
       const lib = await library()

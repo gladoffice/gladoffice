@@ -973,7 +973,7 @@ export function createArtboardAgentSurface(
           }
           // the files the user attached, named in a src, read before the batch runs (attachments.ts)
           const files = { run, read: options.readAttachment }
-          const attached = await inlineAttachments(input.ops as unknown[], files, video())
+          const attached = await inlineAttachments(input.ops as unknown[], files)
           if (attached === 'stopped')
             return rejected(
               { applied: false, error: 'the run was stopped: nothing changed' },

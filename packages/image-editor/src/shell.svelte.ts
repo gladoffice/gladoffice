@@ -228,22 +228,20 @@ export async function mountEditor(
   const agent = context.agentSessionId
     ? createLazyPictureAgentSurface({
         doc: () => doc,
-        colors: () => {
-          const colors = props.editor?.context().colors
-          return colors
-            ? { foreground: colors.foreground, background: colors.background }
-            : { foreground: '#000000', background: '#ffffff' }
-        },
+        // a copy of the tab's colours, black and white before the editor is up
+        colors: () => ({
+          foreground: '#000000',
+          background: '#ffffff',
+          ...props.editor?.context().colors,
+        }),
         readsPictures: () => readsPictures,
         selectionChanged: () => props.editor?.context().setSelection(doc.selection),
         finishPending: () => props.editor?.finishPending(),
-        undo: () => (props.editor ? props.editor.undo() : doc.undo()),
+        undo: () => (props.editor ?? doc).undo(),
         name: (key) => text(strings, uiLang(props.lang), key),
         lang: () => props.lang,
-        // the files the user attached to a message (image-editor.md, AI)
-        ...(context.agentHost?.readAttachment
-          ? { readAttachment: context.agentHost.readAttachment.bind(context.agentHost) }
-          : {}),
+        // reads the files the user attached to a message (image-editor.md, AI)
+        agentHost: context.agentHost,
       })
     : undefined
   const loadStrings = async (lang: string) => {
