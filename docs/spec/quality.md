@@ -13,6 +13,12 @@
 
 - **Test-driven.** A behaviour change starts with a failing test named after the spec's
   acceptance line.
+- **Local unit cache.** An affected workspace suite can reuse its last complete pass on
+  the same inputs. When a suite gains an external input, include it in the key or run
+  that suite every time. Acceptance in
+  `tools/tests/test-green-cache.test.mjs` includes `a transitive dependency edit changes the key`,
+  `an unrelated workspace edit preserves the key`, `a failed suite leaves no green record`
+  and `--no-cache runs a suite with a matching green record`.
 - **Shared-package gates.** Root test and typecheck commands include extracted
   shared packages, including `@gladoffice/markdown-docx`; moving code out of an app
   must not remove its checks from the workspace validation path.
