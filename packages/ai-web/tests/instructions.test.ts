@@ -80,6 +80,29 @@ it("the settings dialog edits the active editor's instructions", async () => {
   })
 })
 
+it('the Instructions follow the active editor in the open dock, the rest of the form kept', async () => {
+  await setConfiguration(config)
+  await setInstructions('sheets', 'Use ISO dates.')
+  const container = document.body.appendChild(document.createElement('div'))
+  const panel = await mountAiPanel(container, { editor: 'docs' })
+  disposers.push(() => panel.dispose())
+  const root = container.firstElementChild!.shadowRoot!
+  const select = root.getElementById('instructions-editor') as HTMLSelectElement
+  const text = root.getElementById('instructions-text') as HTMLTextAreaElement
+  const model = root.getElementById('model') as HTMLInputElement
+  model.value = 'typed-but-unsaved'
+  expect(select.value).toBe('docs')
+  // the user switches to a Sheets tab with the dock open
+  panel.setEditor('sheets')
+  expect(select.value).toBe('sheets')
+  expect(text.value).toBe('Use ISO dates.')
+  expect(model.value).toBe('typed-but-unsaved')
+  // Home (no editor) and an editor without instructions leave the choice alone
+  panel.setEditor(undefined)
+  panel.setEditor('not-an-editor')
+  expect(select.value).toBe('sheets')
+})
+
 it("each Send carries the editor's instructions in its system prompt", async () => {
   await setConfiguration(config)
   await setInstructions('docs', 'Write in British English.')

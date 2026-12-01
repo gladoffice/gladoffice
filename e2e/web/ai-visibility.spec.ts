@@ -56,6 +56,13 @@ for (const item of editors) {
     const frame = await editor(page, item.kind)
     await page.waitForTimeout(1000)
     expect(await visibleAiLabels(frame)).toEqual([])
+    // Docs' and Sheets' Home tabs have no AI control (the AI button opens the panel): their
+    // contextual AI is on the Review tab, hidden there too until a provider is configured
+    if (!item.dock) {
+      await frame.getByText('Review', { exact: true }).first().click()
+      await page.waitForTimeout(500)
+      expect(await visibleAiLabels(frame)).toEqual([])
+    }
     // the one AI button is always there; no other AI control is
     await expect(aiButton(page)).toBeVisible()
     await expect(page.locator('#agent-dock-button')).toHaveCount(0)
@@ -64,6 +71,9 @@ for (const item of editors) {
     await expect
       .poll(() => visibleAiLabels(frame).then((labels) => labels.length))
       .toBeGreaterThan(0)
+    // each of them carries the one AI mark
+    if (!item.dock)
+      await expect(frame.locator('.gladoffice-ai .gladoffice-ai-mark').first()).toBeVisible()
   })
 }
 

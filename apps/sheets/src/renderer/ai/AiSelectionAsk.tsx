@@ -79,12 +79,7 @@ export function AiSelectionAsk({ anchor, range, onSend, onDismiss }: Props): Rea
       >
         {askLabel}
         {/* the one AI mark (docs/spec/ai.md, AI mark), as packages/ui's AiMark.svelte draws it */}
-        <span
-          className="gladoffice-ai-mark"
-          style={markStyle}
-          aria-hidden
-          title={aiMarkTip(lang)}
-        >
+        <span className="gladoffice-ai-mark" style={markStyle} aria-hidden title={aiMarkTip(lang)}>
           <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" focusable="false">
             <path d={AI_MARK_PATH} />
           </svg>

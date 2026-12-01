@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 import './helpers/lazy-parts'
-import { presetPrompt } from './docs-preset-prompt'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import { Editor } from '@tiptap/core'

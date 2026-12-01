@@ -5,8 +5,8 @@
 // context menu (apps/docs/tests/context-menu.test.ts) and the image editor's Smart fill
 // (packages/image-editor/tests/ai-fill-mode.test.ts).
 import { readFileSync } from 'node:fs'
-import { Astroid } from 'lucide'
 import { expect, it } from 'vitest'
+import { icon } from '../src/icons'
 import { AI_MARK_PATH, AI_MARK_STYLE, AI_MARK_SVG, aiMarkTip } from '@gladoffice/ui/ai-mark'
 
 const root = new URL('../../../', import.meta.url)
@@ -70,7 +70,8 @@ it('no on-device feature shows the AI mark', () => {
 })
 
 it("the AI mark is the AI button's star, filled, with the tooltip Uses your AI provider", () => {
-  expect(AI_MARK_PATH).toBe((Astroid as unknown as [[string, { d: string }]])[0][1].d)
+  // the star of the shell's AI button
+  expect(icon('ai')).toContain(`d="${AI_MARK_PATH}"`)
   expect(AI_MARK_SVG).toContain(`<path d="${AI_MARK_PATH}"/>`)
   expect(AI_MARK_SVG).toContain('fill="currentColor"')
   expect(AI_MARK_SVG).toContain('aria-hidden="true"')

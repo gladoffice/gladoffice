@@ -6,7 +6,6 @@
   import { aiMarkTip } from '@gladoffice/ui/ai-mark'
   import { closeHistory } from '@tiptap/pm/history'
   import { htmlDir, platformShortcuts, type Lang } from '@gladoffice/i18n'
-  import { translate } from '@gladoffice/docs-core/i18n/locale'
   import {
     getActiveSubEditor,
     subscribeSubEditorState,

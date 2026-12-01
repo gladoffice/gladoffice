@@ -133,6 +133,8 @@ export interface AiPanelHandle {
   readonly open: boolean
   /** focus the first field (the provider menu) */
   focus(): void
+  /** the Instructions section follows the active tab's editor; the rest of the form stays */
+  setEditor(editor: string | undefined): void
 }
 
 export async function mountAiPanel(
@@ -593,6 +595,12 @@ export async function mountAiPanel(
     },
     focus() {
       provider.focus()
+    },
+    setEditor(editor) {
+      if (!editor || !(INSTRUCTION_EDITORS as readonly string[]).includes(editor)) return
+      if (instructionsEditor.value === editor) return
+      instructionsEditor.value = editor
+      showInstructions()
     },
   }
 }

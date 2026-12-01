@@ -550,9 +550,8 @@
             stroke="none"
           />
         </svg>
-        <span class="music-tool-label">{t('ai')}</span>{#if aiMark.need(() => {})}<aiMark.component
-            {lang}
-          />{/if}
+        <span class="music-tool-label">{t('ai')}</span
+        >{#if aiMark.need(() => {})}<aiMark.component {lang} />{/if}
       </button>
     </span>
   {/if}

@@ -83,14 +83,27 @@
   $effect(() => {
     if (expanded) handle?.setOpen(true)
   })
-  // each request focuses once, when the settings are there (a remount does not take focus)
+  // the Instructions section follows the active tab's editor while the dock stays open
+  $effect(() => {
+    const editor = activeTab()?.kind
+    handle?.setEditor(editor)
+  })
+  // Each request focuses once, when the settings are there (a remount does not take focus),
+  // and only while the focus is still where it was when asked: the form loads after the
+  // request, and the user may have moved on meanwhile.
+  let seen = 0
   let focused = 0
+  let owner: Element | null = null
   $effect(() => {
     const request = focusRequest
+    if (request !== seen) {
+      seen = request
+      owner = document.activeElement
+    }
     const current = handle
     if (!current || !request || request === focused) return
     focused = request
-    if (current.open) current.focus()
+    if (current.open && document.activeElement === owner) current.focus()
   })
 </script>
 

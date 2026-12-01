@@ -317,7 +317,7 @@ test('the agent dock follows the shell language and theme live', async ({ page }
   const panel = dock(page).locator('aside')
   await expect(panel).toHaveAttribute('dir', 'rtl')
   await expect(panel).toHaveAttribute('lang', 'ar')
-  await expect(dock(page).locator('textarea')).toHaveValue('Draft kept across languages')
+  await expect(panel.locator('textarea')).toHaveValue('Draft kept across languages')
   // Right-to-left: the dock sits at the inline end, on the left.
   const box = (await dock(page).boundingBox())!
   expect(box.x).toBeLessThan(10)
