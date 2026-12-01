@@ -19,6 +19,9 @@ import {
 
 const cached = new Map<boolean, OpCatalog>()
 
+export const CUTOUT_GUIDANCE =
+  '`removeBackground` requires a connected GladOffice Image tab. Run `live_status` first. If it lists no Image tab, open the photo in GladOffice and connect with `live_connect` before using `live_tab_execute` with `image_apply`.'
+
 /** why the frames ops do not run here (`gladoffice image apply` refuses them with it) */
 const FRAMES_REFUSED =
   'the command line opens and saves no animation (GIF, APNG or WebP frames); with the animation open in a GladOffice Image tab, connect it with live_connect and run the op there with live_tab_execute (tool image_apply)'
@@ -43,7 +46,13 @@ function catalogFor(pictures: boolean): OpCatalog {
       ops: all.ops.map((e): OpEntry => {
         if (e.group === 'frames') return { ...e, available: false, reason: FRAMES_REFUSED }
         const need = needs.get(e.op)
-        return need ? { ...e, available: false, reason: needRefused(need) } : e
+        return need
+          ? {
+              ...e,
+              available: false,
+              reason: e.op === 'removeBackground' ? CUTOUT_GUIDANCE : needRefused(need),
+            }
+          : e
       }),
     }
     const library = new Set([...needs].filter(([, need]) => need === 'library').map(([op]) => op))
@@ -87,9 +96,12 @@ export function imageGuideText(group?: string, pictures = pictureLibrary() !== n
   if (!group) {
     lines.push('Groups (`gladoffice guide image <group>` prints one with its fields):')
     for (const g of catalog.groups)
-      lines.push(`  ${g.name}: ${g.summary ?? ''} (${g.ops.join(', ')})`)
+      lines.push(
+        `  ${g.name}: ${g.summary ?? ''} (${g.ops.join(', ')})${g.name === 'picture' ? ` ${CUTOUT_GUIDANCE}` : ''}`,
+      )
     return lines.join('\n')
   }
+  if (group === 'picture') lines.push(CUTOUT_GUIDANCE, '')
   for (const line of renderGroups(typed, group)) {
     lines.push(line)
     // the ranges and choices of each field under its op (an op of the app only: its fields too,
