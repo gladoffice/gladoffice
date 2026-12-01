@@ -609,7 +609,7 @@ library record`.
 
 ## 13. Cut-outs
 
-Dot's PX-C01 pilot supplies native-alpha PNGs for the picture library (section 11a).
+Dot's PX-C01 through PX-C04 deliveries supply native-alpha PNGs for the picture library (section 11a).
 Review the whole subject on light and dark backgrounds and its edges at native size.
 At least 8 % of the pixels must have alpha below 16, with fully transparent padding on
 every side as specified in the brief. Reject baked checkerboards, white or black mattes

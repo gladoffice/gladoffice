@@ -435,6 +435,11 @@ and 23 illustrations passed the light- and dark-background review. The PNGs were
 encoded as WebP on picture site 2, keeping their canvas dimensions and alpha.
 `assets/manifest.json` records each exact prompt, generator, alpha note and brief tags.
 
+Dot's 2026-12-01 PX-C02, PX-C03 and PX-C04 deliveries added 33, 31 and 31
+native-alpha cut-outs respectively, generated for GladOffice with OpenAI's built-in
+image generator and dedicated to CC0-1.0. The img2 WebPs retain the source canvas
+and alpha. PX-C03-019 was omitted because its clear tumbler retained a pale matte.
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
