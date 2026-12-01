@@ -175,6 +175,47 @@ it.each([4, 701])(
   },
 )
 
+it.each([5, 701])(
+  'a large sortRange orders rows by every key, as the per-cell path does',
+  async (height) => {
+    const f = fixture()
+    if (height > 40) f.sheet().insertRowsAfter(39, height - 40)
+    // Group cycles West/East; Score repeats every two rows, so ties need the third key
+    const rows = [
+      ['Group', 'Score', 'Name'],
+      ...Array.from({ length: height - 1 }, (_, i) => [
+        i % 2 ? 'East' : 'West',
+        Math.floor(i / 4),
+        `n-${String(i).padStart(4, '0')}`,
+      ]),
+    ]
+    f.sheet().getRange(`A1:C${height}`).setValues(rows)
+    await apply(f, {
+      op: 'sort_range',
+      sheetId: 'data',
+      range: `A1:C${height}`,
+      byColumn: 'A',
+      order: 'asc',
+      hasHeader: true,
+      thenBy: [
+        { column: 'B', order: 'desc' },
+        { column: 'C', order: 'asc' },
+      ],
+    })
+    const expected = rows
+      .slice(1)
+      .sort(
+        (a, b) =>
+          String(a[0]).localeCompare(String(b[0])) ||
+          Number(b[1]) - Number(a[1]) ||
+          String(a[2]).localeCompare(String(b[2])),
+      )
+    expect(f.sheet().getRange(`A2:C${height}`).getValues()).toEqual(expected)
+    await undo(f)
+    expect(f.sheet().getRange(`A1:C${height}`).getValues()).toEqual(rows)
+  },
+)
+
 it.each([4, 220])(
   'find_replace replaces repeated text in a %i-row range while preserving formulas and numbers with undo',
   async (height) => {

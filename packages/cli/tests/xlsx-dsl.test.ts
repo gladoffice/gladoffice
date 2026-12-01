@@ -253,6 +253,23 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     }
   })
 
+  it('refuses the autofit ops headless: only the editor measures text', async () => {
+    const dir = tempDir()
+    const out = await book(dir, [['a long heading']])
+    for (const op of [
+      { op: 'autofitColWidth', sheet: 'table', column: 'A' },
+      { op: 'autofitRowHeight', sheet: 'table', row: 1, count: 2 },
+    ]) {
+      const ops = join(dir, `${op.op}.json`)
+      writeFileSync(ops, JSON.stringify([op]))
+      const r = await run(['sheet', 'apply', out, '--ops', ops, '--json'])
+      expect(r.code).toBe(4)
+      expect(r.json()).toMatchObject({ code: 'unavailable', detail: { needs: 'app' } })
+      expect(r.json().message).toContain(`"${op.op}" is not available headless`)
+      expect(r.json().message).toContain('measured')
+    }
+  })
+
   it('refuses unsupported ops, runs structural and content ops in one batch', async () => {
     const dir = tempDir()
     const out = await book(dir, [['a']])

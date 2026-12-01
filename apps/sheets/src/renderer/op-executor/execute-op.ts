@@ -71,6 +71,7 @@ import {
 import type { PlannedOp, OpRun } from './types'
 import { executeClearRange, executeFillRange } from './range-fill'
 import { executeCopyRange } from './range-copy'
+import { executeAutofit } from './autofit'
 import { executeConvertToValues, executeFindReplace, executeSortRange } from './range-rewrite'
 
 /** The DSL's outline actions as the ribbon's. */
@@ -153,6 +154,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     )
   } else if (op.op === 'set_col_width') {
     sheetById(op.sheetId).setColumnWidths(columnIndex(op.column), op.count, Math.round(op.widthPx))
+  } else if (op.op === 'autofit_col_width' || op.op === 'autofit_row_height') {
+    await executeAutofit(op, run)
   } else if (op.op === 'set_rows_hidden') {
     if (op.hidden) sheetById(op.sheetId).hideRows(op.row - 1, op.count)
     else sheetById(op.sheetId).showRows(op.row - 1, op.count)

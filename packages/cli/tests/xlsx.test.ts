@@ -689,6 +689,42 @@ describe('sheet guard rails', () => {
     expect(refused.json().message).toContain('another row')
   })
 
+  it('sortRange with thenBy moves row-local formulas with their rows headless', async () => {
+    const dir = tempDir()
+    const xlsx = await book(dir, [
+      ['region', 'q1', 'q2', 'total'],
+      ['West', 1, 2, '=SUM(B2:C2)'],
+      ['East', 5, 5, '=SUM(B3:C3)'],
+      ['West', 4, 5, '=SUM(B4:C4)'],
+      ['East', 1, 1, '=SUM(B5:C5)'],
+    ])
+    const sort = join(dir, 'sort.json')
+    writeFileSync(
+      sort,
+      JSON.stringify([
+        {
+          op: 'sortRange',
+          range: 'A1:D5',
+          byColumn: 'A',
+          order: 'asc',
+          thenBy: [{ column: 'D', order: 'desc' }],
+          hasHeader: true,
+        },
+      ]),
+    )
+    const r = await run(['sheet', 'apply', xlsx, '--ops', sort, '--json'])
+    expect(r.code).toBe(0)
+    const read = await run(['sheet', 'read', xlsx, '--range', 'A2:D5', '--json'])
+    const d = read.json().detail
+    expect(d.rows.map((row: unknown[]) => [row[0], row[3]])).toEqual([
+      ['East', 10],
+      ['East', 2],
+      ['West', 9],
+      ['West', 3],
+    ])
+    expect(d.formulas).toMatchObject({ D2: '=SUM(B2:C2)', D5: '=SUM(B5:C5)' })
+  })
+
   it('cells write literal text with type text and refuse unknown fields', async () => {
     const dir = tempDir()
     const xlsx = await book(dir, [['a'], [1]])

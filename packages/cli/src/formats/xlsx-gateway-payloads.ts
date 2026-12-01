@@ -78,6 +78,8 @@ export const REFUSED_DSL_OPS: Readonly<Record<string, string>> = {
   setCalculationMode: "calculation mode is the editor's session state",
   calculate: 'the CLI evaluates formulas on every write',
   goalSeek: "the solver recalculates in the editor's formula engine",
+  autofitColWidth: 'column widths are measured from the text the editor lays out',
+  autofitRowHeight: 'row heights are measured from the text the editor lays out',
 }
 
 /** Variants of supported ops only the live editor can apply, with the reason the agent sees. */

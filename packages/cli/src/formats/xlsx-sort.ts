@@ -10,11 +10,13 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { offsetFormulaRefs } from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import { computeSortedRowOrder } from '@gladoffice/xlsx-gateway/domain/sort-range'
+import { sortKeyError, sortKeyOffsets, sortKeys } from '@gladoffice/xlsx-gateway/domain/sort-keys'
 
 interface SortOp {
   range: string
   byColumn: string
   order: 'asc' | 'desc'
+  thenBy?: readonly { column: string; order: 'asc' | 'desc' }[]
   hasHeader?: boolean
 }
 
@@ -75,16 +77,16 @@ export function sortWithFormulas(
   keyOf: (address: string) => CellScalar,
 ): SortWrite[] {
   const bounds = parseRange(op.range)
-  const key = columnIndex(op.byColumn)
-  if (key < bounds.startColumn || key > bounds.endColumn) {
-    throw new Error(`Sort column ${op.byColumn} is outside the range ${op.range}.`)
-  }
+  const keys = sortKeys(op)
+  const keyError = sortKeyError(keys, op.range)
+  if (keyError) throw new Error(keyError)
+  const keyColumns = new Set(keys.map((key) => columnIndex(key.column)))
   const first = bounds.startRow + (op.hasHeader ? 1 : 0)
   if (first >= bounds.endRow) throw new Error('The sort range needs at least two data rows.')
-  const rows: { cells: CellState[]; keys: CellScalar[] }[] = []
+  const rows: { cells: CellState[]; values: CellScalar[] }[] = []
   for (let row = first; row <= bounds.endRow; row += 1) {
     const cells: CellState[] = []
-    const keys: CellScalar[] = []
+    const values: CellScalar[] = []
     for (let column = bounds.startColumn; column <= bounds.endColumn; column += 1) {
       const address = formatAddress(row, column)
       const cell = readCell(address)
@@ -97,8 +99,8 @@ export function sortWithFormulas(
         }
       }
       cells.push(cell)
-      keys.push(
-        column === key
+      values.push(
+        keyColumns.has(column)
           ? cell.formula
             ? keyOf(address)
             : cell.rawValue !== undefined
@@ -107,12 +109,14 @@ export function sortWithFormulas(
           : null,
       )
     }
-    rows.push({ cells, keys })
+    rows.push({ cells, values })
   }
+  const [primary, ...thenBy] = sortKeyOffsets(keys, bounds.startColumn)
   const order = computeSortedRowOrder(
-    rows.map((r) => r.keys),
-    key - bounds.startColumn,
-    op.order === 'asc',
+    rows.map((r) => r.values),
+    primary!.offset,
+    primary!.ascending,
+    thenBy,
   )
   const writes: SortWrite[] = []
   order.forEach((source, offset) => {

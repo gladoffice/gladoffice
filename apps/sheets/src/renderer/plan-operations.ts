@@ -18,6 +18,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { CHART_EDIT_TYPES, chartDataFromValues } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
+import { sortKeyError, sortKeys } from '@gladoffice/xlsx-gateway/domain/sort-keys'
 import {
   type WorkbookOperation,
   workbookCommandBatchSchema,
@@ -489,13 +490,8 @@ export function proposeOperations(
             }
           }
           if (operation.op === 'sort_range') {
-            const keyColumn = columnIndex(operation.byColumn)
-            if (keyColumn < bounds.startColumn || keyColumn > bounds.endColumn) {
-              return {
-                ok: false,
-                error: `Sort column ${operation.byColumn} is outside the range ${operation.range}.`,
-              }
-            }
+            const keyError = sortKeyError(sortKeys(operation), operation.range)
+            if (keyError) return { ok: false, error: keyError }
             if (bounds.startRow + (operation.hasHeader ? 1 : 0) >= bounds.endRow) {
               return { ok: false, error: 'The sort range needs at least two data rows.' }
             }

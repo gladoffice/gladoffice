@@ -129,7 +129,7 @@ const NOTES: Record<string, string> = {
   addImage: 'path is a local file (absolute or relative) or an https URL',
   addShape: 'shapeType "textbox" for a text box',
   sortRange:
-    'hasHeader keeps the first row in place; formulas that stay in their own row (a row total =SUM(B2:D2)) move with their rows, one that refers to another row of the block is refused',
+    "thenBy [{column, order}] orders rows that tie on byColumn, key by key (the Sort dialog's Then by); hasHeader keeps the first row in place; formulas that stay in their own row (a row total =SUM(B2:D2)) move with their rows, one that refers to another row of the block is refused",
   removeDuplicates: 'keeps each first row (columns: which decide); kept rows move up as values',
   textToColumns:
     'splits one column at the delimiter into the cells to its right (overwritten); numeric fields become numbers',

@@ -3,7 +3,7 @@
 // (docs/spec/sheets-agent.md, Editor operations): each runs the editor's own command or
 // store function, records what the save needs, and undoes with the run.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ICommandService } from '@univerjs/core'
+import { CommandType, ICommandService } from '@univerjs/core'
 import { journalRangeSnapshot, matrixBounds } from '../src/renderer/univer-sync'
 import { toSavePageSetupStates } from '../src/renderer/edit-journal'
 import { COLOR_SCHEMES } from '../src/renderer/themes'
@@ -750,6 +750,58 @@ describe('setCalculationMode, calculate and goalSeek', () => {
     )
     expect(result.isError).toBe(true)
     expect(result.output).toContain('C1 must hold a formula')
+  })
+})
+
+describe('autofitColWidth and autofitRowHeight', () => {
+  it("autofitColWidth sends the ribbon's column autofit over whole columns of the op's sheet", async () => {
+    const f = fixture()
+    // the measuring command lives in Univer's UI plugin (it lays out the text in the
+    // browser); record what the op sends it, as the ribbon test does
+    const sent: unknown[] = []
+    f.runtime.univer
+      .__getInjector()
+      .get(ICommandService)
+      .registerCommand({
+        id: 'sheet.command.set-col-auto-width',
+        type: CommandType.COMMAND,
+        handler: (_, params) => {
+          sent.push(params)
+          return true
+        },
+      })
+    await f.begin()
+    const result = value(
+      await f.execute(run([{ op: 'autofitColWidth', sheetId: 'total', column: 'B', count: 2 }])),
+    )
+    expect(result.isError).not.toBe(true)
+    expect(sent).toEqual([
+      {
+        unitId: 'wb',
+        subUnitId: 'total',
+        ranges: [{ startRow: 0, endRow: 39, startColumn: 1, endColumn: 2 }],
+      },
+    ])
+    // the command reads the shown sheet's layout, so the op's sheet is shown first
+    expect(f.workbook.getActiveSheet().getSheetId()).toBe('total')
+  })
+
+  it('autofitRowHeight turns whole rows back to automatic height and undoes with the run', async () => {
+    const f = fixture()
+    const sheet = f.workbook.getSheetBySheetId('data')!
+    const rows = sheet.getSheet().getRowManager()
+    const auto = () => [1, 2, 3].map((row) => rows.getRow(row)?.ia ?? null)
+    sheet.setRowHeightsForced(1, 3, 60)
+    expect(auto()).toEqual([0, 0, 0])
+    await f.begin()
+    const result = value(
+      await f.execute(run([{ op: 'autofitRowHeight', sheetId: 'data', row: 3, count: 2 }])),
+    )
+    expect(result.isError).not.toBe(true)
+    expect(auto()).toEqual([0, 1, 1])
+    await f.end()
+    expect(await f.undo()).toBe('undone')
+    expect(auto()).toEqual([0, 0, 0])
   })
 })
 
