@@ -40,10 +40,10 @@ const box = {
 const name = z.string().describe('a letter or _, then letters, digits or _; unique per document')
 const INPUT_FIELDS = {
   label: z.string().max(200),
-  value: z.number().describe('the default, in the input\'s own units, any'),
-  step: z.number().positive().describe('the input\'s own units'),
-  min: z.number().describe('the input\'s own units, any'),
-  max: z.number().describe('the input\'s own units, any'),
+  value: z.number().describe("the default, in the input's own units, any"),
+  step: z.number().positive().describe("the input's own units"),
+  min: z.number().describe("the input's own units, any"),
+  max: z.number().describe("the input's own units, any"),
 }
 const RESULT_FIELDS = {
   formula: z.string().max(200).describe('e.g. price * qty'),

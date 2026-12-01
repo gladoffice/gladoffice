@@ -48,10 +48,13 @@ export const en = {
   shapeLayer: 'Shape layer',
   fillColor: 'Fill color',
   rasterize: 'Rasterize',
-  rasterizeQuestion: 'This shape layer must be rasterized before proceeding. Its shape will no longer be editable.',
-  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
+  rasterizeQuestion:
+    'This shape layer must be rasterized before proceeding. Its shape will no longer be editable.',
+  rasterizeTextQuestion:
+    'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
   // the Move tool: the free transform's hint and the Align buttons (Tools › Move, Align)
-  transformHint: 'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
+  transformHint:
+    'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
   alignGroup: 'Align',
   alignLeft: 'Align left edges',
   alignHCenter: 'Align horizontal centers',

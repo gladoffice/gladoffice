@@ -18,7 +18,9 @@ test.beforeEach(async ({ page }) => {
 async function centre(canvas: Locator): Promise<number[]> {
   return canvas.evaluate((node) => {
     const c = node as HTMLCanvasElement
-    const d = c.getContext('2d')!.getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data
+    const d = c
+      .getContext('2d')!
+      .getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data
     return [d[0]!, d[1]!, d[2]!]
   })
 }
@@ -45,9 +47,13 @@ test('the assistant applies levels and a crop to a picture as undoable steps', a
   const composer = dock.getByRole('textbox', { name: 'Your message' })
   await composer.fill('Make it darker and crop the middle.')
   await composer.press('Enter')
-  await expect(dock.getByRole('log', { name: 'Conversation' })).toContainText('Darkened the picture')
+  await expect(dock.getByRole('log', { name: 'Conversation' })).toContainText(
+    'Darkened the picture',
+  )
   const tools = JSON.parse(requests[0]!).tools.map((tool: { name: string }) => tool.name)
-  expect(tools).toEqual(expect.arrayContaining(['image_read', 'image_apply', 'picture_search', 'guide']))
+  expect(tools).toEqual(
+    expect.arrayContaining(['image_read', 'image_apply', 'picture_search', 'guide']),
+  )
   // the picture's text reached the model
   expect(requests[1]).toContain('picture 1200 × 800 px')
 
@@ -59,7 +65,10 @@ test('the assistant applies levels and a crop to a picture as undoable steps', a
   // the editor's own undo takes each step back
   const undo = root.getByRole('button', { name: 'Undo', exact: true })
   await undo.click()
-  await expect(history.getByRole('button', { name: 'AI: Levels' })).toHaveAttribute('aria-current', 'step')
+  await expect(history.getByRole('button', { name: 'AI: Levels' })).toHaveAttribute(
+    'aria-current',
+    'step',
+  )
   await undo.click()
   await expect.poll(() => centre(canvas)).toEqual([255, 255, 255])
   await expect(undo).toBeDisabled()
@@ -68,9 +77,19 @@ test('the assistant applies levels and a crop to a picture as undoable steps', a
 // Retouch ops (Beta; docs/spec/image-editor.md, AI → Retouch ops)
 test('the assistant clones and dodges a picture as undoable steps', async ({ page }) => {
   await mockMessages(page, [
-    toolReply('image_apply', { ops: [{ op: 'shape', shape: 'rectangle', x: 0, y: 0, width: 100, height: 100, color: '#204080' }] }),
-    toolReply('image_apply', { ops: [{ op: 'cloneStamp', source: [50, 50], points: [[600, 400]], size: 40, hardness: 100 }] }),
-    toolReply('image_apply', { ops: [{ op: 'tone', mode: 'dodge', points: [[600, 400]], size: 40, hardness: 100, exposure: 100 }] }),
+    toolReply('image_apply', {
+      ops: [
+        { op: 'shape', shape: 'rectangle', x: 0, y: 0, width: 100, height: 100, color: '#204080' },
+      ],
+    }),
+    toolReply('image_apply', {
+      ops: [{ op: 'cloneStamp', source: [50, 50], points: [[600, 400]], size: 40, hardness: 100 }],
+    }),
+    toolReply('image_apply', {
+      ops: [
+        { op: 'tone', mode: 'dodge', points: [[600, 400]], size: 40, hardness: 100, exposure: 100 },
+      ],
+    }),
     textReply('Stamped the square into the middle and lightened it.'),
   ])
   await page.goto('/#/new/image')
@@ -87,7 +106,12 @@ test('the assistant clones and dodges a picture as undoable steps', async ({ pag
   await expect(dock.getByRole('log', { name: 'Conversation' })).toContainText('Stamped the square')
 
   const history = root.locator('[data-pe-panel="history"]')
-  await expect(history.getByRole('button')).toHaveText(['Open', 'AI: Shapes', 'AI: Clone stamp', 'AI: Dodge'])
+  await expect(history.getByRole('button')).toHaveText([
+    'Open',
+    'AI: Shapes',
+    'AI: Clone stamp',
+    'AI: Dodge',
+  ])
   // dodged: lighter than the stamped colour, still blue
   const lit = await centre(canvas)
   expect(lit[2]!).toBeGreaterThan(lit[0]!)

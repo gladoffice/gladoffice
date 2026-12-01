@@ -43,8 +43,10 @@ export default {
   rasterize: '래스터화',
   rasterizeQuestion:
     '계속하려면 이 도형 레이어를 래스터화해야 합니다. 래스터화한 뒤에는 도형을 편집할 수 없습니다.',
-  rasterizeTextQuestion: '계속하려면 이 텍스트 레이어를 래스터화해야 합니다. 래스터화한 뒤에는 텍스트를 편집할 수 없습니다.',
-  transformHint: '핸들을 드래그해 크기 조절(⇧로 비율 유지), 모서리 바깥쪽을 드래그해 회전, 프레임 안쪽을 드래그해 이동',
+  rasterizeTextQuestion:
+    '계속하려면 이 텍스트 레이어를 래스터화해야 합니다. 래스터화한 뒤에는 텍스트를 편집할 수 없습니다.',
+  transformHint:
+    '핸들을 드래그해 크기 조절(⇧로 비율 유지), 모서리 바깥쪽을 드래그해 회전, 프레임 안쪽을 드래그해 이동',
   alignGroup: '정렬',
   alignLeft: '왼쪽 가장자리 정렬',
   alignHCenter: '수평 가운데 정렬',

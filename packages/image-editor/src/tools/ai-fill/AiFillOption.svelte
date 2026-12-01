@@ -15,7 +15,13 @@
 
 {#if aiFillShipped()}
   <label title={t(filesInApp() ? 'aiFillHintInApp' : 'aiFillHint')}
-    ><input type="checkbox" checked={fillMode.ai} {disabled} onchange={(e) => (fillMode.ai = e.currentTarget.checked)} data-pe-ai-fill />
+    ><input
+      type="checkbox"
+      checked={fillMode.ai}
+      {disabled}
+      onchange={(e) => (fillMode.ai = e.currentTarget.checked)}
+      data-pe-ai-fill
+    />
     {t('smartFill')}</label
   >
 {/if}
