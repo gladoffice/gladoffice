@@ -1,10 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Review markup and drawn annotations through the annotation commands (docs/spec/pdf-agent.md). */
 import { annotationActions } from '@/app/annotations/annotationActions';
+import { runDocumentOp } from '@/app/document/runDocumentOp';
 import { annotationStore } from '@/app/stores/annotationStore';
 import { documentStore } from '@/app/stores/documentStore';
-import { ANNOT, LINE_ENDING, readAnnotations, type AnnotationSpec } from '@/engine/pdfium/annots';
-import type { Rect } from '@/engine/pdfium/links';
+import {
+  ANNOT,
+  LINE_ENDING,
+  readAnnotations,
+  type AnnotationPatch,
+  type AnnotationSpec,
+} from '@/engine/pdfium/annots';
+import { addLink, type Rect } from '@/engine/pdfium/links';
 import { searchPage, selectionRects } from '@/engine/pdfium/textsel';
 import {
   edited,
@@ -48,6 +55,39 @@ function doc() {
   if (!current || current.isDisposed) throw new PdfAgentFailure('stale', 'The PDF is unavailable.');
   return current;
 }
+
+/** The one named, unlocked annotation on a page that is not a widget, link, popup or redaction mark. */
+function editable(index: number, name: unknown) {
+  const matches = readAnnotations(doc(), index).filter((item) => item.name === name);
+  if (
+    matches.length !== 1 ||
+    matches[0]!.flags & (64 | 128) ||
+    [ANNOT.WIDGET, ANNOT.LINK, ANNOT.POPUP, ANNOT.REDACT].includes(
+      matches[0]!.subtype as 2 | 16 | 20 | 28,
+    )
+  )
+    throw new PdfAgentFailure('invalid', 'The annotation is missing, ambiguous or locked.');
+  return matches[0]!;
+}
+
+/** The annotation kinds the properties panel offers each property for; null: every kind. */
+const FILLED = [ANNOT.SQUARE, ANNOT.CIRCLE, ANNOT.POLYGON, ANNOT.FREETEXT, ANNOT.LINE];
+const PROPERTY_KINDS: Record<string, number[] | null> = {
+  color: Object.values(ANNOT).filter((kind) => kind !== ANNOT.TEXT && kind !== ANNOT.STAMP),
+  fill: FILLED,
+  clearFill: FILLED,
+  width: [
+    ANNOT.SQUARE,
+    ANNOT.CIRCLE,
+    ANNOT.LINE,
+    ANNOT.POLYGON,
+    ANNOT.POLYLINE,
+    ANNOT.INK,
+    ANNOT.FREETEXT,
+  ],
+  opacity: null,
+  fontSize: [ANNOT.FREETEXT],
+};
 
 /** The text-markup spec the markup tools create from a native character range. */
 function markupSpec(
@@ -279,18 +319,86 @@ export const PDF_MARKUP_OPS: readonly PdfOpDefinition[] = [
     effect: 'source-edit',
     async execute(input, context) {
       const index = pageIndex(input.page, context.pageCount);
-      const matches = readAnnotations(doc(), index).filter((item) => item.name === input.name);
-      if (
-        matches.length !== 1 ||
-        matches[0]!.flags & (64 | 128) ||
-        [ANNOT.WIDGET, ANNOT.LINK, ANNOT.POPUP, ANNOT.REDACT].includes(
-          matches[0]!.subtype as 2 | 16 | 20 | 28,
-        )
-      )
-        throw new PdfAgentFailure('invalid', 'The annotation is missing, ambiguous or locked.');
       return edited(
-        await annotationActions.remove(index, matches[0]!.index, context.guard),
+        await annotationActions.remove(index, editable(index, input.name).index, context.guard),
         'Removed the annotation.',
+      );
+    },
+  },
+  {
+    tool: opTool(
+      'pdf_annotation_update',
+      'Change one named, unlocked annotation. As its properties panel does: stroke color (not notes or stamps), fill or clearFill (rectangles, ellipses, polygons, lines, text boxes), width in points (rectangles, ellipses, lines, polygons, polylines, ink, text boxes), opacity in percent, fontSize (text boxes). Names come from pdf_notes_list.',
+      {
+        page: schema.page,
+        name: schema.text(512),
+        color: { ...schema.color, description: 'Stroke colour, #rrggbb.' },
+        fill: { ...schema.color, description: 'Fill colour, #rrggbb.' },
+        clearFill: { type: 'boolean', description: 'true removes the fill.' },
+        width: { type: 'number', minimum: 0, maximum: 40 },
+        opacity: { type: 'number', minimum: 5, maximum: 100 },
+        fontSize: { type: 'number', minimum: 4, maximum: 120 },
+      },
+      ['color', 'fill', 'clearFill', 'width', 'opacity', 'fontSize'],
+    ),
+    needs: ['annotate'],
+    effect: 'source-edit',
+    async execute(input, context) {
+      const index = pageIndex(input.page, context.pageCount);
+      const target = editable(index, input.name);
+      const patch: AnnotationPatch = {};
+      for (const [key, kinds] of Object.entries(PROPERTY_KINDS)) {
+        if (input[key] === undefined) continue;
+        if (kinds && !kinds.includes(target.subtype))
+          throw new PdfAgentFailure('invalid', `This kind of annotation has no ${key}.`);
+      }
+      if (input.fill !== undefined && input.clearFill)
+        throw new PdfAgentFailure('invalid', 'Give fill or clearFill, not both.');
+      if (input.color !== undefined) patch.color = hexColor(input.color as string);
+      if (input.fill !== undefined) patch.interiorColor = hexColor(input.fill as string);
+      if (input.clearFill) patch.interiorColor = null;
+      if (input.width !== undefined) patch.strokeWidth = input.width as number;
+      if (input.opacity !== undefined) patch.opacity = (input.opacity as number) / 100;
+      if (input.fontSize !== undefined) patch.fontSize = input.fontSize as number;
+      if (!Object.keys(patch).length)
+        throw new PdfAgentFailure('invalid', 'Give at least one property to change.');
+      return edited(
+        await annotationActions.update(index, target.index, patch, context.guard),
+        'Changed the annotation.',
+      );
+    },
+  },
+  {
+    tool: opTool(
+      'pdf_link_add',
+      'Add a web or page link over a rectangle of a page. As the Links tool does, in native PDF points: to a web address (url: http, https or mailto) or to a one-based targetPage of this PDF. Give exactly one of url and targetPage.',
+      {
+        page: schema.page,
+        rect: schema.rect,
+        url: { type: 'string', minLength: 1, maxLength: 2048 },
+        targetPage: { ...schema.page, description: 'One-based page the link goes to.' },
+      },
+      ['url', 'targetPage'],
+    ),
+    needs: ['annotate'],
+    effect: 'source-edit',
+    async execute(input, context) {
+      const index = pageIndex(input.page, context.pageCount);
+      const rect = validRect(input.rect as Rect);
+      if ((input.url === undefined) === (input.targetPage === undefined))
+        throw new PdfAgentFailure('invalid', 'Give exactly one of url and targetPage.');
+      const url = (input.url as string | undefined)?.trim();
+      if (url !== undefined && !/^(https?:\/\/\S+|mailto:\S+)$/i.test(url))
+        throw new PdfAgentFailure(
+          'invalid',
+          'A link address must start with http, https or mailto.',
+        );
+      const target = url
+        ? { uri: url }
+        : { pageIndex: pageIndex(input.targetPage, context.pageCount) };
+      return edited(
+        await runDocumentOp('link', (pdf) => void addLink(pdf, index, rect, target), context.guard),
+        'Added the link.',
       );
     },
   },

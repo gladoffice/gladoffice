@@ -975,4 +975,13 @@ export default {
   'aiSteps.ocr': 'Testo riconosciuto',
   'aiSteps.render': 'Renderizzato: {pages}',
   'aiSteps.renderAll': 'Pagine renderizzate',
+  'aiSteps.annotationUpdate': 'Changed an annotation',
+  'aiSteps.linkAdd': 'Added a link',
+  'aiSteps.objectsList': 'Read the page objects',
+  'aiSteps.objectsDelete': 'Deleted page objects',
+  'aiSteps.objectTransform': 'Moved or turned an object',
+  'aiSteps.objectsArrange': 'Arranged page objects',
+  'aiSteps.textStyle': 'Restyled text',
+  'aiSteps.redactArea': 'Redacted areas',
+  'aiSteps.redactionsApply': 'Applied the redaction marks',
 } satisfies Record<keyof typeof en, string>;

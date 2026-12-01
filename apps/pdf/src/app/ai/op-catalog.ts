@@ -5,6 +5,8 @@ import { PDF_DECORATION_OPS } from './decoration-executor';
 import { PDF_FILE_OPS } from './file-executor';
 import { PDF_FORM_FIELD_OPS } from './form-field-executor';
 import { PDF_MARKUP_OPS } from './markup-executor';
+import { PDF_OBJECT_OPS } from './object-executor';
+import { PDF_REDACTION_OPS } from './redaction-executor';
 import { PDF_PAGE_FILE_OPS } from './page-file-executor';
 import { PDF_SIGNATURE_OPS } from './signature-executor';
 import type { PdfOpDefinition } from './ops';
@@ -21,8 +23,20 @@ export const PDF_OP_TOPICS: readonly {
 }[] = [
   {
     name: 'markup',
-    summary: 'text markup, shapes, text boxes, stamps, notes, removing annotations',
+    summary:
+      'text markup, shapes, text boxes, stamps, notes, links, changing and removing annotations',
     ops: PDF_MARKUP_OPS,
+  },
+  {
+    name: 'objects',
+    summary:
+      'list, delete, move, resize, rotate, flip, layer and align page text and images; restyle text',
+    ops: PDF_OBJECT_OPS,
+  },
+  {
+    name: 'redaction',
+    summary: 'redact areas, apply the user’s redaction marks',
+    ops: PDF_REDACTION_OPS,
   },
   {
     name: 'forms',

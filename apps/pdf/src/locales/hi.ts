@@ -969,4 +969,13 @@ export default {
   'aiSteps.ocr': 'टेक्स्ट पहचाना गया',
   'aiSteps.render': 'रेंडर किया गया: {pages}',
   'aiSteps.renderAll': 'पृष्ठ रेंडर किए गए',
+  'aiSteps.annotationUpdate': 'Changed an annotation',
+  'aiSteps.linkAdd': 'Added a link',
+  'aiSteps.objectsList': 'Read the page objects',
+  'aiSteps.objectsDelete': 'Deleted page objects',
+  'aiSteps.objectTransform': 'Moved or turned an object',
+  'aiSteps.objectsArrange': 'Arranged page objects',
+  'aiSteps.textStyle': 'Restyled text',
+  'aiSteps.redactArea': 'Redacted areas',
+  'aiSteps.redactionsApply': 'Applied the redaction marks',
 } satisfies Record<keyof typeof en, string>;

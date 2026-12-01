@@ -50,6 +50,17 @@ export function redactionTargets(input: Input): [string, number] {
   return [phrases.join(', '), targets.length];
 }
 
+/** The pages of an input's `objects` (or `object`, or `areas`) as a `pages` input. */
+function objectPages(input: Input): Input {
+  const items = [input.object, ...[input.objects, input.areas].flatMap((list) => list ?? [])];
+  return { pages: (items as (Input | undefined)[]).map((item) => item?.page) };
+}
+/** The pages of an area redaction ("pages 1, 2") and how many areas. */
+export function redactionAreas(input: Input): [string, number] {
+  return [pagesOf(objectPages(input)), Array.isArray(input.areas) ? input.areas.length : 0];
+}
+const onObjects = (input: Input, key: StepKey) => on(objectPages(input), key);
+
 const named = (input: Input, key: StepKey, any: StepKey) =>
   typeof input.name === 'string' ? say(key, { name: input.name }) : say(any);
 
@@ -118,6 +129,15 @@ const SUMMARIES: Record<string, (input: Input) => string> = {
   pdf_textbox_add: (input) => on(input, 'textbox'),
   pdf_stamp_add: (input) => on(input, 'stamp', { text: quote(input.text) }),
   pdf_annotation_remove: (input) => on(input, 'annotationRemove'),
+  pdf_annotation_update: (input) => on(input, 'annotationUpdate'),
+  pdf_link_add: (input) => on(input, 'linkAdd'),
+  pdf_objects_list: (input) => on(input, 'objectsList'),
+  pdf_objects_delete: (input) => onObjects(input, 'objectsDelete'),
+  pdf_object_transform: (input) => onObjects(input, 'objectTransform'),
+  pdf_objects_arrange: (input) => onObjects(input, 'objectsArrange'),
+  pdf_text_style: (input) => onObjects(input, 'textStyle'),
+  pdf_redact_area: (input) => onObjects(input, 'redactArea'),
+  pdf_redactions_apply: () => say('redactionsApply'),
   pdf_signature_place: (input) => on(input, 'signature'),
   pdf_bookmarks_set: () => say('bookmarksSet'),
   pdf_compress: () => say('compress'),

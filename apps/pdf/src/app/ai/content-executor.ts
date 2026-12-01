@@ -30,10 +30,10 @@ import { PdfAgentFailure } from './page-executor';
 const coordinate = { type: 'number', minimum: -14400, maximum: 14400 };
 
 /** Run `edit` in an isolated editing session of the current bytes and commit its output. */
-function editContent(
+export function editContent(
   label: string,
   context: PdfOpContext,
-  edit: (session: EditSession) => void,
+  edit: (session: EditSession) => void | Promise<void>,
 ): Promise<boolean> {
   const { password } = documentStore.getState();
   return runBytesOp(
@@ -42,7 +42,8 @@ function editContent(
       const session = await openForEditing(bytes, password);
       try {
         context.guard.assertCurrent();
-        edit(session);
+        await edit(session);
+        context.guard.assertCurrent();
         const output = await serialize(session.doc);
         context.guard.assertCurrent();
         return output;

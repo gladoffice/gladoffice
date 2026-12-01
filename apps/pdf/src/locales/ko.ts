@@ -958,4 +958,13 @@ export default {
   'aiSteps.ocr': '텍스트 인식',
   'aiSteps.render': '{pages} 렌더링',
   'aiSteps.renderAll': '페이지 렌더링',
+  'aiSteps.annotationUpdate': 'Changed an annotation',
+  'aiSteps.linkAdd': 'Added a link',
+  'aiSteps.objectsList': 'Read the page objects',
+  'aiSteps.objectsDelete': 'Deleted page objects',
+  'aiSteps.objectTransform': 'Moved or turned an object',
+  'aiSteps.objectsArrange': 'Arranged page objects',
+  'aiSteps.textStyle': 'Restyled text',
+  'aiSteps.redactArea': 'Redacted areas',
+  'aiSteps.redactionsApply': 'Applied the redaction marks',
 } satisfies Record<keyof typeof en, string>;
