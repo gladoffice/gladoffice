@@ -210,6 +210,15 @@
       "pattern": "(?:<div class=\"|aria-label=\\{t\\(')(chips|Filter by script)\\b",
       "prefix": "fonts.picker-filter.",
       "min": 2
+    },
+    {
+      "id": "version-history-agent",
+      "files": [
+        "apps/web/src/control-catalog.ts"
+      ],
+      "pattern": "name: '(document_version_history)'",
+      "prefix": "tool.",
+      "min": 1
     }
   ],
   "commands": [
@@ -3228,6 +3237,15 @@
       "defined": "packages/fonts/src/FontPicker.svelte",
       "tests": [
         "packages/fonts/tests/picker-filters.test.ts › the script select keeps the fonts with that script"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.document_version_history",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/workspace-versions.test.ts › the workspace agent lists this file's versions and restores the chosen version after confirmation"
       ],
       "status": "covered"
     }

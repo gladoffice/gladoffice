@@ -70,6 +70,13 @@ export const FAKE_TOOLS: ToolInfo[] = [
     }),
   },
   {
+    name: 'document_version_history',
+    effect: 'edit',
+    destructive: true,
+    description: 'List or restore a saved version.',
+    inputSchema: object({ tabId: str, versionId: str }),
+  },
+  {
     name: 'document_save',
     effect: 'edit',
     destructive: true,

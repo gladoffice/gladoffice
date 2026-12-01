@@ -152,6 +152,7 @@ function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
       tabs.push(info('song', { kind: 'music', title: 'Song.gladmusic', named: false }))
       return 'song'
     }),
+    versionHistory: vi.fn(async () => ({ versions: [] })),
     save: vi.fn(async () => ({ saved: true, name: 'a.docx', method: 'file-system' as const })),
     capture: vi.fn(async (_id: string, format?: string) => file(`a.${format ?? 'docx'}`, 'DOC')),
     openBytes: vi.fn(async (opened: { name: string; bytes: Uint8Array }, _activate: boolean) => {
@@ -967,6 +968,7 @@ describe('workspace control', () => {
     const listed = bridge.listTools().tools
     expect(listed.filter((tool) => tool.destructive).map((tool) => tool.name)).toEqual([
       'tab_close',
+      'document_version_history',
       'document_save',
       'tab_execute',
     ])

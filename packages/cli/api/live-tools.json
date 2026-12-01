@@ -157,6 +157,26 @@
         "type": "object"
       }
     },
+    "live_document_version_history": {
+      "destructive": true,
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "versionId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
     "live_file_open": {
       "effect": "edit",
       "inputSchema": {

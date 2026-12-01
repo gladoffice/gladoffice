@@ -32,6 +32,9 @@ export const DESIGN_OP_EXAMPLES: Partial<Record<string, string[]>> = {
   findReplace: ['{"op":"findReplace","find":"Body","replace":"Copy"}'],
   // content
   fillFields: ['{"op":"fillFields","values":{"Name":"Ada"}}'],
+  bulkCreate: [
+    '[{"op":"setText","id":"title","text":"Hello {{Name}}"},{"op":"bulkCreate","page":0,"rows":[{"Name":"Ada"},{"Name":"Lin"}]}]',
+  ],
   // fly-through
   setFlyThrough: ['{"op":"setFlyThrough","kind":"road","theme":"neon"}'],
   // video

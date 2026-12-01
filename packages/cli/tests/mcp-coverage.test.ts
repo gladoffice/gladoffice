@@ -113,6 +113,7 @@ const COVERED: Record<string, string> = {
 const LIVE_COVERED: Record<string, string> = {
   live_tabs_list: 'live.test.ts',
   live_file_open: 'mcp-coverage.test.ts',
+  live_document_version_history: 'mcp-coverage.test.ts',
   live_document_save: 'live.test.ts',
   live_document_save_as: 'mcp-coverage.test.ts',
   live_document_export: 'mcp-coverage.test.ts',
@@ -706,6 +707,10 @@ describe('live tools over MCP', () => {
       const both = await call('live_file_open', { path: src, recentId: 'r1' }, c)
       expect(both.isError).toBe(true)
       expect(both.text).toContain('either path or recentId')
+
+      const version = { tabId: 't1', versionId: 'v1' }
+      await ok('live_document_version_history', version, c)
+      expect(app.calls.at(-1)).toEqual({ tool: 'document_version_history', input: version })
 
       const odt = join(home, 'Report.odt')
       await ok('live_document_save_as', { path: odt, format: 'odt' }, c)

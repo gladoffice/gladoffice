@@ -35,6 +35,7 @@ import { addRamp } from '../utils/ramp'
 import { parseColor } from '../utils/color'
 import { PAGE_ROLES_BY_KIND } from '../roles'
 import { pictureSummary, summarize, type ElementSummary } from './element-summary'
+import { bulkCreateGroup } from './bulk-create'
 import * as interactive from './interactive-ops'
 import {
   designElementFields,
@@ -490,7 +491,7 @@ export interface DesignOpGroup {
   prompt?: string
 }
 
-const loaded: DesignOpGroup[] = []
+const loaded: DesignOpGroup[] = [bulkCreateGroup]
 
 /** Adds an op group to the catalog (once; later calls with the same name do nothing). */
 export function registerDesignOpGroup(group: DesignOpGroup): void {

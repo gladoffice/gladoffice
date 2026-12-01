@@ -247,6 +247,15 @@ export const TOOLS: ToolSpec[] = [
     bridgeOnly: ['name', 'bytesBase64', 'activate', 'path'],
   },
   {
+    name: 'document_version_history',
+    effect: 'edit',
+    description:
+      "List this document's saved versions, newest first. Give a listed versionId to restore it as unsaved. Restoring this conversation's tab reopens it and ends the conversation.",
+    properties: { tabId, versionId: id('A restorable version id from the document version list.') },
+    destructive: (input, target) =>
+      input.versionId === undefined ? null : { kind: 'replace-document', name: target.title },
+  },
+  {
     name: 'document_save',
     effect: 'edit',
     description:

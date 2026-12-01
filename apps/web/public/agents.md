@@ -56,6 +56,19 @@ package's `kind` entry.
 Common sizes: a deck 1920 × 1080, a website 1440 wide (each page sets its own `height`
 when it scrolls), an app screen 390 × 844, a square post 1080 × 1080.
 
+### Bulk create and version history
+
+To fill a template page, call `design_apply` with an op such as
+`{"op":"bulkCreate","page":0,"rows":[{"Name":"Ada"},{"Name":"Lin"}]}`.
+A text box containing `{{Name}}` becomes “Ada” on the first new page and “Lin” on the
+second. The new pages replace the template. Use the returned `ids` for later edits.
+Send up to 100 rows per op.
+
+Call `document_version_history` (MCP `live_document_version_history`) to list an open
+document's saved versions. To restore one, call it again with its `versionId` and the
+same tab. Restore reopens the document as unsaved. Restoring the conversation's own tab
+ends the conversation.
+
 ### Pages
 
 Each page is its own file, `pages/<id>.json`, and `document.json`'s `pages` lists the ids

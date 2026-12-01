@@ -78,6 +78,22 @@ describe('design rich text', () => {
     expect(result.json().detail.check.errors).toBe(0)
   })
 
+  it('bulkCreate saves one filled page per row in the .glad file', async () => {
+    const { file } = await styledDesign()
+    const result = await apply(file, [
+      { op: 'bulkCreate', page: 0, rows: [{ Name: 'Ada', src: 'literal.txt' }, { Name: 'Lin' }] },
+    ])
+    expect(result.code, result.stdout).toBe(0)
+    const { pages } = await readGladFile(file)
+    expect(result.json().detail.records[0].ids).toEqual(
+      pages.map((page: { id: string }) => page.id),
+    )
+    expect(pages.map((page: { elements: { text: string }[] }) => page.elements[0]!.text)).toEqual([
+      'Hello Ada!',
+      'Hello Lin!',
+    ])
+  })
+
   it('design fillFields preserves run styles through save and reload', async () => {
     const { file } = await styledDesign()
     const result = await apply(file, [{ op: 'fillFields', values: { name: 'Ada' } }])

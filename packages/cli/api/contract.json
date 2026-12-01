@@ -4407,6 +4407,34 @@
         },
         "group": "flyThrough"
       },
+      "bulkCreate": {
+        "fields": {
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "rows": {
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "bulk"
+      },
       "cursorPath": {
         "fields": {
           "bend": {

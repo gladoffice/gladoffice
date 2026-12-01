@@ -17,6 +17,12 @@ editor yet" state disappears for these editors because the handle now has a surf
   DOM-free and Node-free; the CLI wraps them with file I/O, CLI errors and its
   `node:crypto` fingerprint. The CLI/MCP behaviour, op list and schemas stay as they
   were.
+- `bulkCreate { page, rows }` uses Design's Bulk create on the specified template page.
+  Each of 1–100 rows supplies up to 32 string fields (names of 1–128 characters,
+  values up to 2,048 characters). Each row must match at least one `{{field}}`, ignoring
+  case. The filled pages replace the template in row order. The op returns their `ids`
+  and a single Undo restores the template. The acceptance test in `surface-ops.test.ts` is
+  `bulkCreate returns the filled page ids in row order and one undo restores the template`.
 - Generic catalog helpers (`signatureOf`, `didYouMean`, `compactSchema`,
   `opsSchemaFromCatalog` for schema catalogs, the op failure shape) live in
   `packages/platform/src/op-catalog.ts`, a subpath export that the shell index does

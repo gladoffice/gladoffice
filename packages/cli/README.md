@@ -560,7 +560,7 @@ Over MCP, `live_status` lists the apps and tabs without asking the user and
 (the live catalog, announced with `tools/list_changed`): `live_tabs_list`,
 `live_tab_activate`, `live_tab_close`, `live_recent_list`, `live_templates_search`,
 `live_music_library_search`, `live_music_library_open`, `live_document_new`,
-`live_file_open`, `live_document_save`, `live_document_save_as`,
+`live_file_open`, `live_document_version_history`, `live_document_save`, `live_document_save_as`,
 `live_document_export`, `live_document_mark_saved`, `live_undo`, `live_redo`,
 `live_navigate`, `live_tab_inspect`, `live_tab_execute`, `live_tab_end_run` and
 `live_tab_undo_run`; `live_tab_inspect` gives each editor's own tools. `live_file_open` takes a `path`; `live_document_save`,

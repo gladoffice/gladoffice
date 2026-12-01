@@ -108,7 +108,8 @@ export async function inlineAttachments(
   const result: unknown[] = []
   for (const [index, op] of ops.entries()) {
     try {
-      result.push(await visit(op))
+      // Bulk create's column names and cell values are literal text, including a column named src.
+      result.push((op as { op?: unknown } | null)?.op === 'bulkCreate' ? op : await visit(op))
     } catch (error) {
       if (files.run.signal.aborted) return 'stopped'
       return {

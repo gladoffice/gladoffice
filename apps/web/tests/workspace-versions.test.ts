@@ -27,8 +27,9 @@ const f = vi.hoisted(() => ({
     record: vi.fn(async (_saved: unknown, _replaced?: Promise<unknown>) => {}),
     forget: vi.fn(async () => {}),
     read: vi.fn(),
-    list: vi.fn(async () => []),
+    list: vi.fn(async (_fileId: string): Promise<VersionEntry[]> => []),
   },
+  askClose: vi.fn(async () => 'discard'),
   askSaveFormat: vi.fn(),
   notify: vi.fn(),
   ui: {} as { versionHistory?: string; inspectDocument?: string },
@@ -53,7 +54,7 @@ vi.mock('../src/versions/store', () => ({ versionStore: () => f.store }))
 vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
 vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
 vi.mock('../src/lib/dialogs.svelte', () => ({
-  askClose: vi.fn(async () => 'discard'),
+  askClose: f.askClose,
   askGesture: vi.fn(),
   askSaveGesture: vi.fn(),
   askSaveFormat: f.askSaveFormat,
@@ -241,6 +242,56 @@ it('Preview opens the version in a new tab beside, unsaved and with no file behi
   expect(copy.dirty).toBe(false)
   expect(copy.saveAsFirst).toBe(true)
   expect(tab.file?.id).toBe('report')
+})
+
+it("the workspace agent lists this file's versions and restores the chosen version after confirmation", async () => {
+  const { createShellControl } = await import('../src/lib/control-host.svelte')
+  const tab = await mounted()
+  const dock = createShellControl({ caller: 'dock', tabId: tab.id })
+  const tool = 'document_version_history'
+  const first = entry('Original.docx')
+  const older = { ...entry('Report.md'), id: 'older', savedAt: 1 }
+  const foreign = { ...first, id: 'foreign', fileId: 'other' }
+  f.store.list.mockImplementation(async (id) =>
+    [first, older, foreign].filter((v) => v.fileId === id),
+  )
+  f.store.read.mockResolvedValue({ ...source, bytes: new Uint8Array([7]) })
+  expect(await dock.call(tool, {})).toEqual({
+    ok: true,
+    value: {
+      versions: [
+        { id: 'v1', name: 'Original.docx', savedAt: 5, size: 1, canRestore: true },
+        { id: 'older', name: 'Report.md', savedAt: 1, size: 1, canRestore: false },
+      ],
+    },
+  })
+  const confirm = vi.fn(async () => true)
+  const restore = (versionId: string) => dock.call(tool, { versionId }, { confirm })
+  expect(await restore('x'.repeat(257))).toMatchObject({ ok: false, code: 'invalid' })
+  expect(await restore('foreign')).toMatchObject({
+    ok: false,
+    message: expect.stringMatching(/list/i),
+  })
+  expect(await restore('older')).toMatchObject({
+    ok: false,
+    message: expect.stringMatching(/format/i),
+  })
+  confirm.mockResolvedValueOnce(false)
+  expect(await restore(first.id)).toMatchObject({ ok: false, code: 'forbidden' })
+  expect(f.store.read).not.toHaveBeenCalled()
+  tab.dirty = true
+  f.askClose.mockResolvedValueOnce('cancel')
+  expect(await restore(first.id)).toMatchObject({ ok: true, value: { restored: false } })
+  expect(workspace.findTab(tab.id)).toBe(tab)
+  expect([...tab.file!.bytes]).toEqual([1])
+  const result = await restore(first.id)
+  const next = workspace.workspace.tabs[0]!
+  expect(result).toEqual({ ok: true, value: { restored: true, tabId: next.id } })
+  expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ kind: 'replace-document' }))
+  expect(next.id).not.toBe(tab.id)
+  expect(next.dirty).toBe(true)
+  expect([...next.file!.bytes]).toEqual([7])
+  expect(f.files.save).not.toHaveBeenCalled()
 })
 
 it('Restore reopens the tab on the version, unsaved, in its place', async () => {

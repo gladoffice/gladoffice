@@ -121,8 +121,8 @@ function open(doc: ArtboardDocument) {
 }
 
 /** run one design_apply through the surface; returns its parsed output */
-async function apply(runId: string, ops: unknown[]) {
-  const { agent, value } = open(deck())
+async function apply(runId: string, ops: unknown[], source = deck()) {
+  const { agent, value } = open(source)
   const before = serializeDoc(editor.doc)
   value(await agent.beginRun({ runId, attachmentIds: [] }))
   const result = value(
@@ -759,6 +759,60 @@ const CASES: [string, unknown[], () => void][] = [
 
 describe('design ops through the artboard agent surface', () => {
   beforeEach(() => editor.loadDoc(createDocument({ width: 100, height: 100 })))
+
+  it('bulkCreate returns the filled page ids in row order and one undo restores the template', async () => {
+    const source = deck()
+    source.pages[1]!.elements = [createText({ text: 'Badge for {{Name}} ({{src}})' })]
+    const { output, before, undo } = await apply(
+      'badges',
+      [
+        {
+          op: 'bulkCreate',
+          page: 'p1',
+          rows: [
+            { name: 'Ada', src: 'attachment:0' },
+            { Name: 'Lin', src: 'lab' },
+          ],
+        },
+      ],
+      source,
+    )
+    const copies = doc().pages.slice(1, 3)
+    expect(output).toMatchObject({ applied: true, records: [{ ids: copies.map((p) => p.id) }] })
+    expect(copies.map((p) => (p.elements[0] as TextElement).text)).toEqual([
+      'Badge for Ada (attachment:0)',
+      'Badge for Lin (lab)',
+    ])
+    expect(new Set(doc().pages.map((p) => p.id)).size).toBe(4)
+    expect(doc().pages.at(-1)?.id).toBe('p2')
+    expect(copies.map((p) => p.id)).not.toContain('p1')
+    expect(editor.past).toHaveLength(1)
+    expect(await undo()).toBe('undone')
+    expect(serializeDoc(editor.doc)).toBe(before)
+  })
+
+  it('bulkCreate refuses invalid rows before creating any pages', async () => {
+    const source = deck()
+    source.pages[1]!.elements = [createText({ text: '{{Name}}' })]
+    for (const [rows, message] of [
+      [[], /rows/],
+      [Array(101).fill({ Name: 'A' }), /100/],
+      [[{ Name: 42 }], /string/],
+      [[{ Name: 'a'.repeat(2049) }], /2048/],
+      [[{ ['a'.repeat(129)]: 'A' }], /key|128/i],
+      [[Object.fromEntries(Array.from({ length: 33 }, (_, i) => [String(i), 'A']))], /32/],
+      [[{ Name: 'A' }, { Missing: 'B' }], /match/i],
+    ] as const) {
+      const { before, output } = await apply(
+        'bad rows',
+        [{ op: 'bulkCreate', page: 1, rows }],
+        source,
+      )
+      expect((output.failure as { error: string }).error).toMatch(message)
+      expect(serializeDoc(editor.doc)).toBe(before)
+      expect(editor.past).toHaveLength(0)
+    }
+  })
 
   it('the fixture deck is valid', () => {
     expect(checkDesign(deck()).errors).toEqual([])
