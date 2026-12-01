@@ -25,9 +25,10 @@ the language first (`/de/help/…`, URLs, below), as on the style site.
   Information menu lists Help in the same place (shell.md, Site footer; owner decision,
   2026-11-12). The Docs link is in the top bar only.
 - **Help menu** (owner decision, 2026-11-16). On the Help pages only, the top bar's
-  "Help" link has a dropdown with "Apps", "File formats" and "Conversions" (the
-  Help strings `wayApps`, `wayFormats`, `crumbConvert`), linking to the three index pages
-  in the page's language (`/help/apps`, `/de/help/apps`…). It follows the WAI
+  "Help" link has a dropdown with "Apps", "File formats", "Conversions" and "Guides" (the
+  Help strings `wayApps`, `wayFormats`, `crumbConvert`, `wayGuides`), linking to the three
+  index pages in the page's language (`/help/apps`, `/de/help/apps`…) and to the hub's list
+  of guides (`/help#guides`; Guide pages, owner decision 2026-12-01). It follows the WAI
   disclosure-navigation pattern: "Help" stays a link to the hub; a small chevron button
   beside it (`aria-expanded`, `aria-controls`, named "Help") opens and closes the menu on a
   click, a tap, Enter or Space. Hovering the link or the button opens it, and so does focus
@@ -179,6 +180,8 @@ hover and keyboard focus and stops for reduced motion`.
 | A format        | `/help/formats/<ext>`              | `/<lang>/help/formats/<ext>`              |
 | All conversions | `/help/conversions`                | `/<lang>/help/conversions`                |
 | A conversion    | `/help/conversions/<from>-to-<to>` | `/<lang>/help/conversions/<from>-to-<to>` |
+| A guide         | `/help/<id>`                       | `/<lang>/help/<id>`                       |
+| An app's keys   | `/help/shortcuts/<slug>`           | `/<lang>/help/shortcuts/<slug>`           |
 
 - **Everything under `/help`, the language first** (owner decisions, 2026-12-01). The section
   is `/help`; English has no language segment, another language puts its code before the
@@ -226,6 +229,7 @@ All page texts are data, one JSON file per page and language:
 apps/styles-site/src/help/content/<lang>/apps/<slug>.json
 apps/styles-site/src/help/content/<lang>/formats/<ext>.json
 apps/styles-site/src/help/content/<lang>/convert/<from>-to-<to>.json
+apps/styles-site/src/help/content/<lang>/guides/<id>.json
 apps/styles-site/src/help/content/<lang>/pages.json       hub and the three index pages
 ```
 
@@ -347,6 +351,20 @@ interface ConvertPage extends Meta {
   related: string[]
 }
 
+/** a guide (Guide pages) */
+interface GuidePage extends Meta {
+  /** a Lucide glyph for the guide's card on the hub */
+  glyph: string
+  /** app slugs whose generated Opens and Saves rows the page shows after its hero */
+  apps?: string[]
+  /** the page's own sections, its own headings; a section may have numbered steps */
+  sections?: (Section & { steps?: { title: string; text: T; src: string[] }[] })[]
+  /** the page's own questions (Questions); a guide has sections, questions or both */
+  faq?: Faq[]
+  /** 2–6 page ids of any kind */
+  related: string[]
+}
+
 /** pages.json */
 interface IndexPages {
   hub: Meta & { sections: Section[] }
@@ -380,10 +398,11 @@ run it on every content file.
   them; a page's `title` and `description` may name them, because they are what people search
   for. A sentence that would be the same on several pages belongs once in the page it is
   about (a converter fact on the app's page, not on every format it opens). The test
-  `no sentence is said twice on a page or on two app or format pages` refuses a sentence of
-  30 characters or more twice in one page's text (`title`, `description`, `h1`, headings,
-  labels, questions and table cells aside) and a sentence of 40 or more on two app or format
-  pages (a facts box's values aside: two formats may share a standard), and a sentence of 40
+  `no sentence is said twice on a page or on two app, format or guide pages` refuses a
+  sentence of 30 characters or more twice in one page's text (`title`, `description`, `h1`,
+  headings, labels, questions and table cells aside) and a sentence of 40 or more on two app,
+  format or guide pages or the hub (a facts box's values aside: two formats may share a
+  standard), and a sentence of 40
   or more on four conversion pages outside their steps (steps share the app's menu words by
   design: two pages into JPG both pick JPEG Image (.jpg); the Image app's 4096-pixel limit is
   said on its app page, not on every picture conversion).
@@ -480,16 +499,15 @@ take the daily palette.
   without script); at 760 px and narrower the page's script closes all but the first, and
   opens a closed one when a jump link leads into it. `/help`: the hub: a short
   introduction with the three ways in (apps, formats, conversions) and their counts in the
-  hero's right column, then the GladOffice intro, then the most common pages of each. The
-  hub's own sections (`hub.sections`) hold what works the same in every app and so has no app
-  page of its own: "Working across the apps" (opening, Commands, Version history, Settings and
-  the other shell features), "Using the keyboard" (the skip link, F6, Tab order, Escape, tab
-  lists; accessibility.md, Keyboard), "AI on your own coding agent" (the local ACP agent, off
-  until turned on outside the page; ai-acp.md), "Copy the prompt to your own AI tool" (the
-  Copy prompt provider; ai-copy-prompt.md, 2026-11-23) and "Built-in AI models" (2026-11-22).
-  "Working across the apps" also says how the Template library and the image, SVG asset and
-  sound effects libraries order what they list (template-semantics.md, Importance and the
-  library's order; libraries.md, 8; 2026-11-23).
+  hero's right column, then the GladOffice intro, then the most common pages of each, then
+  the guides (Guide pages). What works the same in every app and so has no app page of its
+  own is said in the guides; the hub's own sections (`hub.sections`) keep only "How these
+  pages are written". The sections the hub had until 2026-12-01 moved into the guides word
+  for word (owner decision, 2026-12-01): "Working across the apps" into Getting started,
+  "Using the keyboard" and the shortcuts button and zoom keys into Keyboard shortcuts, and
+  "AI on your own coding agent", "Copy the prompt to your own AI tool" and "Built-in AI
+  models" into Setting up AI. A translated hub keeps its old sections until that language's
+  guides are delivered (Guide pages, Translations).
 - Every page ends with the styles site's footer.
 - **Section headings** (design review, 2026-11-13): a section whose content is a grid or a
   diagram (features, steps, kept and changes, conversions, related) has its heading full width
@@ -657,6 +675,82 @@ Every format id with a page is listed in the icon module's category table; a tes
 The glyph data holds the category and app glyphs and every `glyph` a content file names
 (`scripts/make-icon-data.mjs` collects them); a name Lucide does not have fails the build.
 
+## Guide pages
+
+Owner decisions, 2026-12-01: Help gets the "how do I" pages it lacked, in English first, all
+other languages from Dot. A guide is about something that works across the apps; it never
+repeats an app, format or conversion page and links to them instead.
+
+- **The guides**, in this order (their ids): Getting started (`getting-started`: starting and
+  opening documents, saving and recovery, working without a connection, Home, Settings and the
+  top bar), Setting up AI (`ai`: a key, the providers, what is sent and when, turning AI off,
+  local agents, the copied prompt, the built-in models), What GladOffice sends and keeps
+  (`privacy`: every request and when it happens, what stays on the device, how to remove
+  it; the privacy page `/privacy` stays the policy), Word, Excel and PowerPoint files
+  (`office-files`: fonts that are missing, embedding fonts, macros, older formats), Keyboard
+  shortcuts (`shortcuts`), Troubleshooting (`troubleshooting`), and Desktop app and browser
+  extension (`desktop`). The desktop guide waits in `content-held/` until the release has
+  the desktop downloads (owner decision, 2026-12-01); its extension part describes what the
+  extension does and links no store until the listings exist.
+- **The promises.** The guides about files and data (Getting started, What GladOffice sends
+  and keeps) may explain how the suite's promises work: where copies are kept, which request
+  goes where, which button removes what. They never restate the GladOffice intro's four
+  promises (owner decision, 2026-12-01). The question rules hold for guides too.
+- **Supported browsers.** Help names no minimum versions; Troubleshooting says "Tested on the
+  latest Chrome, Edge, Firefox and Safari; use an up-to-date browser." (owner decision,
+  2026-12-01).
+- **Addresses.** `/help/<id>` and `/<lang>/help/<id>` (URLs). A guide id is never an index or
+  kind name (`help`, `apps`, `formats`, `convert`, `conversions`, `guides`, `shortcuts` is the
+  keyboard guide itself). Page id `guides/<id>`, content file `content/<lang>/guides/<id>.json`;
+  `pathOf('guides/ai', 'de')` is `/de/help/ai`.
+- **Template** (`pages/[...lang]/help/[guide].astro`): breadcrumb (Help, the guide); hero (h1
+  and lead; no button); the GladOffice intro; the generated Opens and Saves rows of the
+  page's `apps` (each app's Home card lists, `APPS.formatsOf`, as chips, the app's name a link
+  to its page); "On this page" when the page has four or more sections and questions together;
+  the sections (heading in the left rail; numbered steps as on a conversion page, then the
+  paragraphs and the list); the questions; the generated list of the per-app keyboard pages
+  on the Keyboard shortcuts guide; "Related"; the end call to the app. JSON-LD: `TechArticle`,
+  and `FAQPage` when the page has questions.
+- **On the hub and in the menu.** The hub's ways in get a fourth card, **Guides**
+  (`wayGuides`, `wayGuidesText`), to the hub's "Guides" list (`#guides`): a card per guide,
+  its glyph, h1 and the first sentence of its description, in the order above. The Help menu
+  links the same list (Help menu).
+- **Keyboard shortcuts of each app** (`/help/shortcuts/<slug>`), generated, never written by
+  hand: for each editor with a Keyboard shortcuts button (Document, Spreadsheet, Presentation,
+  PDF, Design, Website & App, Video, Image, SVG, Music & Scores; editors.md, Keyboard
+  shortcuts button) the page lists the rows of the app's own list, by group, each with its
+  keys for Windows and Linux and for Mac. The data step reads them from each editor's
+  `shortcut-list` module (`@gladoffice/<package>/shortcut-list`, `shortcutList(lang)`), which
+  builds the list from the same tables, dictionaries and key formatter the app's dialog uses,
+  and writes `shortcuts` into `.cache/help.json`. It runs that step twice, as a Mac and as
+  another system (`scripts/help-shortcuts.ts`, a preload that sets `navigator.platform`), so
+  every key that depends on the system (`IS_MAC`) is the one the app shows there. The row
+  names come from the editors' dictionaries, so the pages are in every language the app is;
+  only the page's frame words are Help strings. The Spreadsheet page lists a browser tab's
+  keys and names the desktop app's where they differ; the Website & App page is a website's
+  list; the Document page lists the AI commands too, each marked "needs AI set up"
+  (`shortcutsNeedsAi`; owner decision, 2026-12-01). Code & Text, Audio and the viewers have
+  no list and no page. JSON-LD: `TechArticle`. A page is translated (canonical, hreflang,
+  sitemap) in the languages whose Help strings and editor names are delivered: all 21.
+- **Translations.** Guides go to Dot as whole pages, as the other Help pages did; a
+  translated guide is the same JSON without `src`. Until a language's guides arrive, its
+  hub keeps the sections that moved, and its guides are fallback pages (Languages).
+  `node tools/i18n-untranslated.mjs --list` lists the Help strings left in English and every
+  English Help page with no file in a language.
+
+Acceptance (`apps/styles-site/tests/help-guides.test.ts`):
+
+- `a guide lives at /help/<id>, the language first, and no guide id is an index or kind name`
+- `every guide matches its schema and every English fact and step names a source`
+- `a guide's Opens and Saves rows are its apps' Home card formats`
+- `the hub's moved sections are said only in their guides`
+- `the hub and the Help menu list every guide`
+- `every editor with a Keyboard shortcuts button has a shortcuts page, and only those`
+- `a shortcuts page lists every row of the app's own list, with Windows and Linux and Mac keys`
+- `a shortcuts page names its rows in the page's language, from the app's dictionary`
+- `the Document shortcuts page marks the AI commands as needing AI set up`
+- `the untranslated listing names every English Help page without a translation`
+
 ## Languages
 
 The 21 site languages (`SITE_LANGS`). English content is the source. A page in another
@@ -709,7 +803,8 @@ extensions left to right and points the conversion arrow at the target` (2026-11
   `SoftwareApplication` (`applicationCategory`, `operatingSystem` "Web browser", `offers`
   price 0, `isAccessibleForFree`, `featureList` from the features' titles) and `FAQPage`.
   Format: `TechArticle` (`about` the format with its name, extension and media type) and
-  `FAQPage`. Conversion: `HowTo` (the steps) and `FAQPage`. `FAQPage` only when the page has
+  `FAQPage`. Conversion: `HowTo` (the steps) and `FAQPage`. A guide and an app's keyboard
+  page: `TechArticle` (Guide pages), a guide's with `FAQPage`. `FAQPage` only when the page has
   questions. Index pages and the hub:
   `CollectionPage` with an `ItemList`.
 - **Sitemaps.** `sitemap-help-<lang>.xml` at the site root for each language that has at
@@ -837,7 +932,9 @@ Unit (`apps/styles-site/tests/help*.test.ts`):
 
 - `every help content file matches its schema`
 - `every English fact names a source`
-- `the hub's local-agent section names the interface's own labels in every language` checks that all five bold labels match the language's interface strings exactly.
+- `the local-agent section names the interface's own labels in every language` checks that
+  all five bold labels match the language's interface strings exactly, in the AI guide where
+  the language has it, else in the hub's section that moved there.
 - `a page has any number of its own questions, or none`
 - `no question asks about a promise of the whole suite`
 - `no question duplicates a conversion page`
@@ -876,8 +973,9 @@ Unit (`apps/styles-site/tests/help*.test.ts`):
   (`help-chrome.test.ts`)
 - `an app page relates apps only and a format page formats only`
 - `every app page follows the app page structure`
-- `no sentence is said twice on a page or on two app or format pages`
+- `no sentence is said twice on a page or on two app, format or guide pages`
 - `a format matches its name, extensions and category`
+- the guides' and keyboard pages' tests (Guide pages)
 
 End to end (`e2e/styles-site/help.spec.ts`, against `dist-help` on a port from
 4900 to 4929):
