@@ -8744,6 +8744,13 @@
         },
         "group": "block"
       },
+      "defineList": {
+        "fields": {
+          "levels": {},
+          "target": {}
+        },
+        "group": "block"
+      },
       "defineStyle": {
         "field_aliases": {
           "paragraph.indentFirstLine": "firstLineIndent"
@@ -9007,6 +9014,18 @@
           }
         },
         "group": "content"
+      },
+      "editListLevel": {
+        "fields": {
+          "format": {},
+          "hanging": {},
+          "indentLeft": {},
+          "level": {},
+          "start": {},
+          "target": {},
+          "text": {}
+        },
+        "group": "block"
       },
       "editNote": {
         "fields": {
@@ -9603,6 +9622,13 @@
         },
         "group": "block"
       },
+      "setListLevel": {
+        "fields": {
+          "level": {},
+          "target": {}
+        },
+        "group": "block"
+      },
       "setMatchedFont": {
         "fields": {
           "baseline": {},
@@ -9630,6 +9656,14 @@
           "target": {},
           "target3d": {},
           "view": {}
+        },
+        "group": "block"
+      },
+      "setNumberingValue": {
+        "fields": {
+          "mode": {},
+          "target": {},
+          "value": {}
         },
         "group": "block"
       },
@@ -9780,6 +9814,15 @@
         },
         "group": "block"
       },
+      "setTabStops": {
+        "fields": {
+          "clearAll": {},
+          "remove": {},
+          "set": {},
+          "target": {}
+        },
+        "group": "block"
+      },
       "setTableCellFormat": {
         "fields": {
           "borders": {},
@@ -9799,6 +9842,15 @@
           "columns": {},
           "distributeColumns": {},
           "repeatHeaderRows": {},
+          "target": {}
+        },
+        "group": "block"
+      },
+      "setTableRowHeight": {
+        "fields": {
+          "height": {},
+          "rows": {},
+          "rule": {},
           "target": {}
         },
         "group": "block"

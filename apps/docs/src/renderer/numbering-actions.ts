@@ -16,8 +16,20 @@ import {
   type NumberingDef,
   type NumberingLevel,
 } from '@gladoffice/docx-engine'
+import {
+  defaultListLevels,
+  fallbackLevel,
+  nextNumId as nextPendingNumId,
+  pendingNumberingDefs,
+  picBulletSrc as pendingPicBulletSrc,
+  previousListNumId as previousListBefore,
+  rewriteNumIdForward as rewriteNumIdForwardSteps,
+  withLevelEdit,
+} from '@gladoffice/docs-core/editor/pending-numbering'
 import type { DocState, PendingNumbering } from './doc-state'
 import { t } from '@gladoffice/docs-core/i18n/locale'
+
+export { pruneUnreferencedNumbering } from '@gladoffice/docs-core/editor/pending-numbering'
 
 /** The App state the numbering actions need; built fresh per call. */
 export interface NumberingContext {
@@ -32,14 +44,11 @@ export interface NumberingContext {
 }
 
 function nextNumId(ctx: NumberingContext): string {
-  let max = 2 // the blank template occupies 1/2
-  for (const id of ctx.doc?.parsed.numbering.keys() ?? [])
-    max = Math.max(max, parseInt(id, 10) || 0)
-  for (const d of ctx.pendingNumbering.newDefs) max = Math.max(max, parseInt(d.numId, 10) || 0)
-  for (const r of ctx.pendingNumbering.restartNums) max = Math.max(max, parseInt(r.numId, 10) || 0)
-  max = Math.max(max, ctx.numIdFloorRef.current)
-  ctx.numIdFloorRef.current = max + 1
-  return String(max + 1)
+  return nextPendingNumId(
+    ctx.doc?.parsed.numbering.keys() ?? [],
+    ctx.pendingNumbering,
+    ctx.numIdFloorRef,
+  )
 }
 
 /** Instant display of editor markers: inject pending definitions into listNumbering storage (re-parsing takes over after save) */
@@ -47,6 +56,31 @@ function overlayNumberingDef(ctx: NumberingContext, def: NumberingDef): void {
   if (!ctx.editor) return
   const store = ctx.editor.storage.listNumbering as { defs: Map<string, NumberingDef> }
   store.defs = new Map(store.defs).set(def.numId, def)
+}
+
+/**
+ * The marker overlay as a function of the file's definitions and the pending numbering
+ * (docs/spec/docs-shared-agent.md, List numbering). The controller runs it whenever the
+ * pending numbering changes, however it changed: an AI edit, Undo, Redo or a dialog.
+ */
+export function refreshNumberingOverlay(
+  editor: Editor | null,
+  parsed: ReadonlyMap<string, NumberingDef> | undefined,
+  pending: PendingNumbering,
+): void {
+  if (!editor || editor.isDestroyed || !parsed) return
+  const store = editor.storage.listNumbering as { defs: Map<string, NumberingDef> }
+  const next = pendingNumberingDefs(parsed, pending)
+  const same =
+    store.defs.size === next.size &&
+    [...next].every(([id, def]) => {
+      const shown = store.defs.get(id)
+      return shown === def || JSON.stringify(shown) === JSON.stringify(def)
+    })
+  if (same) return
+  store.defs = next
+  // the marker plugin recomputes when the defs table identity changes on the next transaction
+  editor.view.dispatch(editor.state.tr)
 }
 
 /** Fallback when a new list can't reuse a numId: adopt an existing same-kind definition, otherwise create a new one */
@@ -58,16 +92,7 @@ function createNumberingDef(ctx: NumberingContext, kind: 'bullet' | 'ordered'): 
     numId,
     abstractNumId: `pending-${numId}`,
     levels: Object.fromEntries(
-      Array.from({ length: 5 }, (_, i) => [
-        i,
-        {
-          numFmt: kind === 'bullet' ? 'bullet' : 'decimal',
-          lvlText: kind === 'bullet' ? '' : `%${i + 1}.`,
-          start: 1,
-          indentLeft: 720 * (i + 1),
-          hanging: 360,
-        },
-      ]),
+      defaultListLevels(kind).map((l, i) => [i, numberingLevelFromCustom(l)]),
     ),
     startOverrides: {},
   })
@@ -99,13 +124,7 @@ export function createCustomListDef(
 
 /** data URL of a pending picture bullet (parsed ones already carry picBulletSrc on the level) */
 function picBulletSrc(ctx: NumberingContext, id: number | undefined): string | undefined {
-  if (id === undefined) return undefined
-  const pic = ctx.pendingNumbering.picBullets.find((p) => p.id === id)
-  if (pic) return `data:${pic.mime};base64,${pic.base64}`
-  for (const def of ctx.doc?.parsed.numbering.values() ?? [])
-    for (const level of Object.values(def.levels))
-      if (level.picBulletId === id && level.picBulletSrc) return level.picBulletSrc
-  return undefined
+  return pendingPicBulletSrc(ctx.doc?.parsed.numbering ?? new Map(), ctx.pendingNumbering, id)
 }
 
 /** Register picture-bullet bytes; the returned id goes into a level's picBulletId */
@@ -162,41 +181,10 @@ export function editListLevel(
   const ilvl = ilvlOverride ?? target.ilvl
   const base: CustomNumberingLevel = target.def.levels[ilvl]
     ? customLevelFromNumberingLevel(target.def.levels[ilvl])
-    : { numFmt: 'decimal', lvlText: `%${ilvl + 1}.`, indentLeft: 720 * (ilvl + 1), hanging: 360 }
+    : fallbackLevel(ilvl)
   const level: CustomNumberingLevel = { ...base, ...patch }
   const abstractNumId = target.def.abstractNumId
-  if (abstractNumId.startsWith('pending-')) {
-    const pendingNumId = abstractNumId.slice('pending-'.length)
-    ctx.setPendingNumbering((p) => ({
-      ...p,
-      newDefs: p.newDefs.map((d) => {
-        if (d.numId !== pendingNumId) return d
-        const levels = d.levels
-          ? [...d.levels]
-          : Object.keys(target.def.levels)
-              .map(Number)
-              .sort((a, b) => a - b)
-              .map((i) => customLevelFromNumberingLevel(target.def.levels[i]))
-        while (levels.length <= ilvl)
-          levels.push({
-            numFmt: 'decimal',
-            lvlText: `%${levels.length + 1}.`,
-            indentLeft: 720 * (levels.length + 1),
-            hanging: 360,
-          })
-        levels[ilvl] = level
-        return { ...d, levels }
-      }),
-    }))
-  } else {
-    ctx.setPendingNumbering((p) => ({
-      ...p,
-      levelEdits: [
-        ...p.levelEdits.filter((e) => !(e.abstractNumId === abstractNumId && e.ilvl === ilvl)),
-        { abstractNumId, ilvl, level },
-      ],
-    }))
-  }
+  ctx.setPendingNumbering((p) => withLevelEdit(p, target.def, ilvl, level))
   const store = ctx.editor.storage.listNumbering as { defs: Map<string, NumberingDef> }
   const overlay = numberingLevelFromCustom(level, picBulletSrc(ctx, level.picBulletId))
   const next = new Map(store.defs)
@@ -324,42 +312,6 @@ export function allocateListNumId(
   return createNumberingDef(ctx, kind)
 }
 
-interface PmJsonNode {
-  type?: string
-  attrs?: Record<string, unknown>
-  content?: PmJsonNode[]
-}
-
-/**
- * Pending definitions no list item references (a list made by the ribbon or
- * autocorrect, then undone or reverted with Backspace) are left out of the
- * save. Undo/redo only touch the document, so the document is the one source
- * of truth for which definitions matter.
- */
-export function pruneUnreferencedNumbering(
-  pending: PendingNumbering,
-  doc: PmJsonNode,
-): PendingNumbering {
-  const used = new Set<string>()
-  const walk = (node: PmJsonNode) => {
-    if (node.type === 'docListItem' && node.attrs?.numId != null) used.add(String(node.attrs.numId))
-    node.content?.forEach(walk)
-  }
-  walk(doc)
-  const newDefs = pending.newDefs.filter((d) => used.has(d.numId))
-  const picIds = new Set<number>()
-  for (const d of newDefs)
-    for (const l of d.levels ?? []) if (l.picBulletId !== undefined) picIds.add(l.picBulletId)
-  for (const e of pending.levelEdits)
-    if (e.level.picBulletId !== undefined) picIds.add(e.level.picBulletId)
-  return {
-    newDefs,
-    restartNums: pending.restartNums.filter((r) => used.has(r.numId)),
-    levelEdits: pending.levelEdits,
-    picBullets: pending.picBullets.filter((p) => picIds.has(p.id)),
-  }
-}
-
 /**
  * Definitions for the lists of a w:altChunk saved as native content
  * (docs/spec/docs-alt-chunks.md): the chunk's numbering lives only in the parsed
@@ -390,28 +342,8 @@ export function altChunkNumbering(
   return newDefs.length ? { ...pending, newDefs: [...pending.newDefs, ...newDefs] } : pending
 }
 
-/** Steps for "from the cursor's block onward, items of numId become newNumId", appended to `tr` */
-function rewriteNumIdForwardSteps(
-  tr: Transaction,
-  startIdx: number,
-  oldNumId: string,
-  newNumId: string,
-): Transaction {
-  tr.doc.forEach((node, offset, idx) => {
-    if (idx < startIdx) return
-    if (node.type.name === 'docListItem' && node.attrs.numId === oldNumId) {
-      tr.setNodeMarkup(offset, undefined, { ...node.attrs, numId: newNumId })
-    }
-  })
-  return tr
-}
-
 /** From the cursor's block onward, move list items sharing the numId to a new numId (Word: restart applies to all later items of that list) */
-function rewriteNumIdForward(
-  ctx: NumberingContext,
-  oldNumId: string,
-  newNumId: string,
-): void {
+function rewriteNumIdForward(ctx: NumberingContext, oldNumId: string, newNumId: string): void {
   if (!ctx.editor) return
   const { state, view } = ctx.editor
   view.dispatch(
@@ -421,14 +353,7 @@ function rewriteNumIdForward(
 
 /** numId of the nearest earlier list that is not the caret's own */
 function previousListNumId(editor: Editor, curNumId: string): string | null {
-  const startIdx = editor.state.selection.$from.index(0)
-  let prev: string | null = null
-  editor.state.doc.forEach((node, _offset, idx) => {
-    if (idx >= startIdx) return
-    if (node.type.name === 'docListItem' && node.attrs.numId && node.attrs.numId !== curNumId)
-      prev = node.attrs.numId as string
-  })
-  return prev
+  return previousListBefore(editor.state.doc, editor.state.selection.$from.index(0), curNumId)
 }
 
 /** Context menu: restart numbering (new num + startOverride pointing at the same abstractNum;

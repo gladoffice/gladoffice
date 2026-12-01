@@ -1,85 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Editor, type JSONContent } from '@tiptap/core'
-import type { Reply, ToolExecution } from '@gladoffice/platform'
-import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { createDocsAgentSurface, type DocsAgentOptions } from '../src/renderer/ai/agent-surface'
+import { describe, expect, it, vi } from 'vitest'
+import type { Editor, JSONContent } from '@tiptap/core'
+import { cleanup, fixture, paragraph, table, value } from './helpers/agent-ops-fixture'
 
 /**
  * The 2026-10-17 Docs agent additions, each through the shared surface: the call
  * changes the document (or only reads it) and Undo run restores it.
  */
-const disposers: Array<() => void> = []
-afterEach(() =>
-  disposers
-    .splice(0)
-    .reverse()
-    .forEach((dispose) => dispose()),
-)
-const value = <T>(reply: Reply<T>): T => {
-  expect(reply.ok, reply.ok ? '' : reply.message).toBe(true)
-  if (!reply.ok) throw new Error(reply.message)
-  return reply.value
-}
-export const paragraph = (text: string, attrs: Record<string, unknown> = {}): JSONContent => ({
-  type: 'docParagraph',
-  attrs,
-  content: text ? [{ type: 'text', text }] : [],
-})
-const cell = (text: string): JSONContent => ({
-  type: 'docTableCell',
-  content: [paragraph(text)],
-})
-export const table = (rows: string[][]): JSONContent => ({
-  type: 'docTable',
-  content: rows.map((row) => ({ type: 'docTableRow', content: row.map(cell) })),
-})
-
-export function fixture(
-  content: JSONContent[],
-  overrides: Partial<DocsAgentOptions> = {},
-  attachmentIds: string[] = [],
-) {
-  const editor = new Editor({
-    element: document.createElement('div'),
-    extensions: editorExtensions,
-    content: { type: 'doc', content },
-  })
-  const state = { editable: true }
-  const adapter = createDocsAgentSurface({
-    getEditor: () => editor,
-    getSourceGeneration: () => 1,
-    editable: () => state.editable,
-    getNumIds: () => ({ bullet: null, ordered: null }),
-    ...overrides,
-  })
-  disposers.push(
-    () => editor.destroy(),
-    () => adapter.dispose(),
-  )
-  let counter = 0
-  let begun = false
-  const call = async (name: string, input: Record<string, unknown>): Promise<ToolExecution> => {
-    if (!begun) {
-      value(await adapter.surface.beginRun({ runId: 'run', attachmentIds }))
-      begun = true
-    }
-    return value(
-      await adapter.surface.execute({
-        runId: 'run',
-        call: { id: `tool-${++counter}`, name, input },
-      }),
-    )
-  }
-  const ops = (list: Array<Record<string, unknown>>) => call('apply_ops', { ops: list })
-  const undo = async () => {
-    value(await adapter.surface.endRun({ runId: 'run' }))
-    return value(await adapter.surface.undoRun({ runId: 'run' }))
-  }
-  const tools = async () =>
-    value(await adapter.surface.inspect({})).manifest.tools.map((tool) => tool.name)
-  return { editor, state, adapter, call, ops, undo, tools }
-}
 
 describe('find_text', () => {
   it('lists matches with block indexes, table cells and occurrences without editing', async () => {
@@ -129,7 +56,7 @@ function decodeImagesAs(size: { width: number; height: number }) {
     }
   }
   globalThis.Image = DecodedImage as unknown as typeof Image
-  disposers.push(() => {
+  cleanup(() => {
     globalThis.Image = original
   })
 }
@@ -222,7 +149,7 @@ describe('pictures', () => {
       drawImage,
     } as unknown as CanvasRenderingContext2D)
     vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(PNG)
-    disposers.push(() => vi.restoreAllMocks())
+    cleanup(() => vi.restoreAllMocks())
     const f = fixture([picture({ docxIndex: null, genImage: { base64: 'x', mime: 'image/png' } })])
     const before = f.editor.getJSON()
     expect((await f.call('crop_picture', { blockIndex: 0, left: 1 })).isError).toBe(true)

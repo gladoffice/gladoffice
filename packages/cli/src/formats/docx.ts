@@ -20,6 +20,12 @@ import {
   type ThemeFonts,
   type WatermarkSpec,
 } from '@gladoffice/docx-engine'
+import {
+  EMPTY_PENDING_NUMBERING,
+  pendingNumberingDirty,
+  pruneUnreferencedNumbering,
+  type PendingNumbering,
+} from '@gladoffice/docs-core/editor/pending-numbering'
 import { ensureDom } from '../dom'
 import { applySectionEdits } from './docx-sections'
 export { documentHtml, notesHtml, notesMarkdown, fillFromHtml } from './docx-html'
@@ -63,6 +69,7 @@ export async function docsModules() {
     noteOps,
     tableOps,
     blockIds,
+    listOps,
   ] = await Promise.all([
     import('@tiptap/core'),
     import('@gladoffice/docs-core/editor/extensions'),
@@ -80,6 +87,7 @@ export async function docsModules() {
     import('@gladoffice/docs-core/ai/note-ops'),
     import('@gladoffice/docs-core/ai/table-ops'),
     import('@gladoffice/docs-core/ai/block-ids'),
+    import('@gladoffice/docs-core/ai/list-ops'),
   ])
   // <formula> and $LaTeX$ build equations with the LaTeX parser, which loads on its own
   await (
@@ -102,6 +110,7 @@ export async function docsModules() {
     noteOps,
     tableOps,
     blockIds,
+    listOps,
   }
 }
 
@@ -134,14 +143,17 @@ interface SideState {
   footnotes: NoteInfo[]
   endnotes: NoteInfo[]
   notesDirty: boolean
+  /**
+   * List definitions the save writes when a list uses them: the new ids of `numIds` and
+   * what defineList, editListLevel and setNumberingValue made (docs-shared-agent.md, List numbering)
+   */
+  numbering: PendingNumbering
 }
 
 export interface OpenDocument {
   parsed: Parsed
   editor: Editor
   numIds: { bullet: string; ordered: string }
-  /** numIds of `numIds` the file does not define yet: the save adds them when a list uses them */
-  newNumIds: Map<string, ListKind>
   mods: Modules
   side: SideState
 }
@@ -156,36 +168,28 @@ type ListKind = 'bullet' | 'ordered'
 function listNumIds(
   parsed: Parsed,
   findNumId: (blocks: Parsed['blocks'], kind: ListKind) => string | null,
-): Pick<OpenDocument, 'numIds' | 'newNumIds'> {
+): { numIds: OpenDocument['numIds']; numbering: PendingNumbering } {
   const defs = [...parsed.numbering.values()]
   // a numbering part the save creates starts from the blank template, which holds 1 and 2
   let next = defs.reduce((max, d) => Math.max(max, parseInt(d.numId, 10) || 0), 2) + 1
-  const newNumIds = new Map<string, ListKind>()
+  const newDefs: PendingNumbering['newDefs'] = []
   const pick = (kind: ListKind): string => {
     const found =
       findNumId(parsed.blocks, kind) ??
       defs.find((d) => (d.levels[0]?.numFmt === 'bullet') === (kind === 'bullet'))?.numId
     if (found) return found
     const numId = String(next++)
-    newNumIds.set(numId, kind)
+    newDefs.push({ numId, kind })
     return numId
   }
-  return { numIds: { bullet: pick('bullet'), ordered: pick('ordered') }, newNumIds }
+  const numIds = { bullet: pick('bullet'), ordered: pick('ordered') }
+  return { numIds, numbering: { ...EMPTY_PENDING_NUMBERING, newDefs } }
 }
 
-/** the new definitions the save writes: the `newNumIds` some list item uses */
-function usedNewNumIds(doc: OpenDocument, json: unknown): SaveOptions['numbering'] {
-  if (doc.newNumIds.size === 0) return undefined
-  const used = new Set<string>()
-  const walk = (node: { type?: string; attrs?: Record<string, unknown>; content?: unknown[] }) => {
-    if (node.type === 'docListItem' && node.attrs?.numId != null) used.add(String(node.attrs.numId))
-    for (const child of node.content ?? []) walk(child as typeof node)
-  }
-  walk(json as never)
-  const newDefs = [...doc.newNumIds]
-    .filter(([numId]) => used.has(numId))
-    .map(([numId, kind]) => ({ numId, kind }))
-  return newDefs.length ? { newDefs } : undefined
+/** the pending definitions the save writes: the ones some list item uses */
+function savedNumbering(doc: OpenDocument, json: unknown): SaveOptions['numbering'] {
+  const used = pruneUnreferencedNumbering(doc.side.numbering, json as never)
+  return pendingNumberingDirty(used) ? used : undefined
 }
 
 function hfFromPart(part: HfPartInfo | null | undefined): HeaderFooter | null {
@@ -201,7 +205,7 @@ function hfFromPart(part: HfPartInfo | null | undefined): HeaderFooter | null {
   }
 }
 
-function sideStateOf(parsed: Parsed): SideState {
+function sideStateOf(parsed: Parsed): Omit<SideState, 'numbering'> {
   const dflt = (kind: 'header' | 'footer'): HeaderFooter | null => {
     const text = kind === 'header' ? parsed.headerText : parsed.footerText
     const pageNumber = kind === 'header' ? parsed.headerHasPageNumber : parsed.footerHasPageNumber
@@ -252,13 +256,8 @@ export async function openDocument(bytes: Uint8Array): Promise<OpenDocument> {
   if (pass && passes) passes.attachModel3d(json as never, parsed.blocks, pass.found)
   editor.commands.setContent(json as never)
   editor.storage.listNumbering.styles = parsed.styles
-  return {
-    parsed,
-    editor,
-    ...listNumIds(parsed, mods.protocol.findNumId),
-    mods,
-    side: sideStateOf(parsed),
-  }
+  const { numIds, numbering } = listNumIds(parsed, mods.protocol.findNumId)
+  return { parsed, editor, numIds, mods, side: { ...sideStateOf(parsed), numbering } }
 }
 
 export async function blankDocument(): Promise<OpenDocument> {
@@ -273,7 +272,7 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
   const sectionEdits = applySectionEdits(doc, plan)
   const options: SaveOptions = {
     ...sectionEdits.options,
-    numbering: usedNewNumIds(doc, pmJson),
+    numbering: savedNumbering(doc, pmJson),
     header: hf('header'),
     footer: hf('footer'),
     headerFirst: hf('headerFirst'),

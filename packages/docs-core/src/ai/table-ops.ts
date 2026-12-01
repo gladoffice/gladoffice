@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { Fragment, type Node as PmNode } from '@tiptap/pm/model'
 import { EditorState } from '@tiptap/pm/state'
-import type { Command, Transaction } from '@tiptap/pm/state'
+import type { Transaction } from '@tiptap/pm/state'
 import {
   CellSelection,
   TableMap,
@@ -17,6 +17,7 @@ import {
 } from '@tiptap/pm/tables'
 import type { CellBorder, CellBorders, StyleInfo, TableLook } from '@gladoffice/docx-engine'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
+import { runCellCommand } from './table-cells'
 import { setTableAutoFit } from '../editor/table-properties'
 import { distributeSelectedColumns } from '../editor/table-sizing'
 import {
@@ -94,7 +95,7 @@ interface TableHit {
   index: number
 }
 
-function resolveTable(op: Op, env: RunEnv, helpers: TableOpHelpers): TableHit | null {
+export function resolveTable(op: Op, env: RunEnv, helpers: TableOpHelpers): TableHit | null {
   const blocks = helpers.matchTarget(env.tr.doc, op.target!, env.sel)
   if (blocks.length === 0) return null
   const tables = blocks.filter((b) => b.node.type.name === 'docTable')
@@ -386,28 +387,6 @@ function tableRect(tr: Transaction, tablePos: number): TableRect {
     right: map.width,
     bottom: map.height,
   }
-}
-
-/**
- * Runs one of the editor's own table commands (the Layout tab's) on a cell selection
- * over `rect` of the table at `tablePos`; its steps join the batch transaction.
- */
-function runCellCommand(env: RunEnv, tablePos: number, rect: Rect, command: Command): boolean {
-  const table = env.tr.doc.nodeAt(tablePos)!
-  const map = TableMap.get(table)
-  const start = tablePos + 1
-  const anchor = start + map.map[rect.top * map.width + rect.left]!
-  const head = start + map.map[(rect.bottom - 1) * map.width + rect.right - 1]!
-  const state = EditorState.create({
-    doc: env.tr.doc,
-    selection: CellSelection.create(env.tr.doc, anchor, head),
-  })
-  let applied = false
-  command(state, (t) => {
-    for (const step of t.steps) env.tr.step(step)
-    applied = true
-  })
-  return applied
 }
 
 /** the body width a table may fill: the section's text column, else Word's Letter default */
@@ -794,7 +773,8 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     },
     {
       name: 'deleteTableRow',
-      signature: rowSig('deleteTableRow', 'count?: n(count 1-100)') + '; cells merged across the row shrink',
+      signature:
+        rowSig('deleteTableRow', 'count?: n(count 1-100)') + '; cells merged across the row shrink',
       keys: ['row', 'count'],
       target: 'required',
       validate(op, where) {
@@ -823,7 +803,9 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     },
     {
       name: 'deleteTableColumn',
-      signature: colSig('deleteTableColumn', 'count?: n(count 1-100)') + '; cells merged across the column shrink',
+      signature:
+        colSig('deleteTableColumn', 'count?: n(count 1-100)') +
+        '; cells merged across the column shrink',
       keys: ['col', 'count'],
       target: 'required',
       validate(op, where) {

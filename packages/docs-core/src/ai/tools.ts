@@ -13,6 +13,7 @@ import type { AiTrackChangesAccess } from './track-mode'
 import type { AiPageSetupAccess } from './page-setup'
 import type { AiWatermarkAccess } from './floating-ops'
 import type { AiStyleAccess } from './style-ops'
+import type { AiListAccess } from './list-ops'
 import type { AiNotesAccess } from './note-ops'
 import type { ParaIdLookup } from './block-ids'
 import {
@@ -64,6 +65,8 @@ export interface AiHeaderFooterAccess {
 /** Document-level stores beyond the PM doc (styles.xml, the page watermark), handed to the tool executor. */
 export interface AiDocExtras {
   styles?: AiStyleAccess
+  /** pending list numbering (docs/spec/docs-shared-agent.md, List numbering) */
+  lists?: AiListAccess
   watermark?: AiWatermarkAccess
   trackChanges?: AiTrackChangesAccess
   design?: AiDesignAccess

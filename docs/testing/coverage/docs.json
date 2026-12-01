@@ -443,11 +443,14 @@
         "packages/docs-core/src/ai/style-ops.ts",
         "packages/docs-core/src/ai/table-ops.ts",
         "packages/docs-core/src/ai/field-ops.ts",
-        "packages/docs-core/src/ai/model3d-op-catalog.ts"
+        "packages/docs-core/src/ai/model3d-op-catalog.ts",
+        "packages/docs-core/src/ai/list-ops.ts",
+        "packages/docs-core/src/ai/tab-ops.ts",
+        "packages/docs-core/src/ai/table-row-ops.ts"
       ],
       "pattern": "name: '([a-z]+[A-Z]\\w*)',(?:(?!hidden: true)[\\s\\S])*?(?:validate|\\n\\s*\\},)",
       "prefix": "ai.",
-      "min": 29
+      "min": 35
     },
     {
       "id": "e1-design-md-op",
@@ -6651,6 +6654,73 @@
       ],
       "status": "covered",
       "note": "Block op: headless (docs_apply block group) and in-app (apply_ops); one shared runner (executeOps)."
+    },
+    {
+      "id": "ai.setTableRowHeight",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/table-row-ops.ts:59",
+      "tests": [
+        "apps/docs/tests/ai-tabs-rows-ops.test.ts › setTableRowHeight sets and clears row heights like Table Properties, and Undo run restores",
+        "packages/cli/tests/docx-list-ops.test.ts › docs apply writes tab stops and row heights"
+      ],
+      "status": "covered",
+      "note": "Block op: Table Properties › Row › Specify height through setRowProps; headless (docs_apply) and in-app (apply_ops); one shared runner (executeOps)."
+    },
+    {
+      "id": "ai.setTabStops",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/tab-ops.ts:128",
+      "tests": [
+        "apps/docs/tests/ai-tabs-rows-ops.test.ts › setTabStops sets, changes and removes tab stops like the Tabs dialog, and Undo run restores",
+        "apps/docs/tests/ai-tabs-rows-ops.test.ts › setTabStops writes a removed style stop as a clear and names the stops when nothing is at a position",
+        "packages/cli/tests/docx-list-ops.test.ts › docs apply writes tab stops and row heights"
+      ],
+      "status": "covered",
+      "note": "Block op: the Tabs dialog's Set / Clear / Clear All on the paragraph tabStops attr the ruler writes (directTabStops shared with the ruler)."
+    },
+    {
+      "id": "ai.setListLevel",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/list-ops.ts:260",
+      "tests": [
+        "apps/docs/tests/ai-tabs-rows-ops.test.ts › setListLevel moves list items to a level like Change List Level, and Undo run restores"
+      ],
+      "status": "covered",
+      "note": "Block op: Change List Level on list items; headless (docs_apply) and in-app (apply_ops)."
+    },
+    {
+      "id": "ai.defineList",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/list-ops.ts:273",
+      "tests": [
+        "apps/docs/tests/shared-agent-lists.test.ts › defineList makes a multilevel list the live editor numbers at once, and Undo run removes it",
+        "packages/cli/tests/docx-list-ops.test.ts › docs apply writes defineList, setNumberingValue and editListLevel into numbering.xml"
+      ],
+      "status": "covered",
+      "note": "Block op: Define New Multilevel List / Number Format through the pending numbering store (docs-shared-agent.md, List numbering); in-app on the real controller, headless through the CLI's own pending numbering."
+    },
+    {
+      "id": "ai.editListLevel",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/list-ops.ts:302",
+      "tests": [
+        "apps/docs/tests/shared-agent-lists.test.ts › editListLevel rewrites a level of the list definition and the markers follow",
+        "packages/cli/tests/docx-list-ops.test.ts › docs apply writes defineList, setNumberingValue and editListLevel into numbering.xml"
+      ],
+      "status": "covered",
+      "note": "Block op: Adjust List Indents / Define on an existing list (withLevelEdit, shared with numbering-actions)."
+    },
+    {
+      "id": "ai.setNumberingValue",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/list-ops.ts:318",
+      "tests": [
+        "apps/docs/tests/shared-agent-lists.test.ts › setNumberingValue restarts, continues and sets the value like the numbering dialog",
+        "apps/docs/tests/ai-tabs-rows-ops.test.ts › list definitions are not offered without the store access",
+        "packages/cli/tests/docx-list-ops.test.ts › docs apply writes defineList, setNumberingValue and editListLevel into numbering.xml"
+      ],
+      "status": "covered",
+      "note": "Block op: Restart / Continue Numbering and Set Numbering Value (rewriteNumIdForward, shared with numbering-actions)."
     },
     {
       "id": "ai.splitTable",
