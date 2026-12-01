@@ -49,7 +49,7 @@ export const slug = (text: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, '-')
     .replace(/^-|-$/g, '')
 
-export interface Rendered {
+interface Rendered {
   html: string
   /** the first level-1 heading's text, which the page shows as its title */
   title: string

@@ -38,7 +38,7 @@ const segmentOf = (id: string) =>
       : `/${id === 'convert' || id.startsWith('convert/') ? `conversions${id.slice(7)}` : id}`
 
 /** a language's section root: `/help`, `/de/help` */
-export const helpRoot = (lang: string) => `${lang === 'en' ? '' : `/${lang}`}/help`
+const helpRoot = (lang: string) => `${lang === 'en' ? '' : `/${lang}`}/help`
 
 /** a page's path in a language: `/help/apps/pdf`, `/de/help/apps/pdf`, `/de/help` */
 export const pathOf = (id: string, lang: string) => `${helpRoot(lang)}${segmentOf(id)}`

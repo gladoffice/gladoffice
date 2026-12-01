@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
   AgentSurface,
@@ -11,9 +13,13 @@ import type {
 import { createAgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachments'
 import { parseMusicFile } from '@gladoffice/music-core'
 import { mountEditor } from '../src/index'
-import abc from '../../../e2e/fixtures/conversion-matrix/matrix.abc?raw'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 
+// the conversion-matrix ABC, read from the e2e fixtures (no import leaves the workspace)
+const abc = readFileSync(
+  join(import.meta.dirname, '../../../e2e/fixtures/conversion-matrix/matrix.abc'),
+  'utf8',
+)
 const sampleBytes = new TextEncoder().encode(sample)
 const file = (): OfficeFile => ({
   id: 'm1',

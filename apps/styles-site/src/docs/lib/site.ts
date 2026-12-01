@@ -14,14 +14,14 @@ import { shareLogo } from '../../help/lib/chrome-files.mjs'
 import { docsScriptPath } from './assets.mjs'
 import { SITE_LANGS } from '../../lib/types'
 
-export const DATA = JSON.parse(
+const DATA = JSON.parse(
   readFileSync(join(process.cwd(), '.cache', 'docs.json'), 'utf8'),
 ) as DocsData
 
 const env = (name: string, fallback: string) => process.env[name]?.trim() || fallback
 const slash = (url: string) => (url.endsWith('/') ? url : `${url}/`)
 /** the main site's origin, which the docs share */
-export const SITE_URL = slash(env('GLADOFFICE_SITE_URL', 'https://gladoffice.com/'))
+const SITE_URL = slash(env('GLADOFFICE_SITE_URL', 'https://gladoffice.com/'))
 /** a path of this origin as a production address */
 export const absolute = (path: string) => new URL(path, SITE_URL).href
 

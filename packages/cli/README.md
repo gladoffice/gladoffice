@@ -61,7 +61,7 @@ gladoffice export deck.pdf --to png                         # makes it: convert,
 gladoffice guide export                                     # every route (source → targets → command) and the batch categories
 
 gladoffice guide slides                                     # op groups; `guide slides setText` for one op
-gladoffice guide search "水印" --json                        # ranked matches from the op and topic guides
+gladoffice guide search "Wasserzeichen" --json              # ranked matches from the op and topic guides
 gladoffice guide --query "autofit"                          # search using the query flag
 gladoffice guide style ukiyo-e --lang fr                   # a visual style's brief: tone of copy, layout tendency, what to avoid
 gladoffice guide style de-stijl --prompt --kind poster     # the style's full prompt, as the in-app AI gets it from style_prompt

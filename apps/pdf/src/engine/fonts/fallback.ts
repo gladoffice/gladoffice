@@ -38,7 +38,7 @@ import { isBoldFamily, nearestStandardFont } from '../text/util/fontFamily';
 import { sha256Hex } from '@gladoffice/platform/sha256';
 
 /** The GladOffice families behind the regional CJK fallback. */
-export const REGIONAL_FAMILIES = {
+const REGIONAL_FAMILIES = {
   SC: 'Noto Sans SC',
   TC: 'Noto Sans TC',
   JP: 'Noto Sans JP',

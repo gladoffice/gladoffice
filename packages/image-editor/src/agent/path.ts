@@ -12,7 +12,7 @@ type Point = [number, number]
 /** how long the path inside the picture may be, in multiples of the picture's width plus height */
 const LENGTH_FACTOR = 100
 
-export interface ClippedPath {
+interface ClippedPath {
   /** the parts of the path inside the grown picture, each in order, each painted as one stroke */
   runs: Point[][]
   /** the runs' length, px */
@@ -53,12 +53,7 @@ function clip(
 }
 
 /** `path` cut to the `width` × `height` picture grown by `r` on every side */
-export function clipPath(
-  path: readonly Point[],
-  width: number,
-  height: number,
-  r: number,
-): ClippedPath {
+function clipPath(path: readonly Point[], width: number, height: number, r: number): ClippedPath {
   const [x0, y0, x1, y1] = [-r, -r, width + r, height + r]
   const inside = ([x, y]: Point) => x >= x0 && y >= y0 && x <= x1 && y <= y1
   const runs: Point[][] = []

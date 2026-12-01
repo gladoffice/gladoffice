@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 /** a section of the site that its own Worker serves */
-export type SiteSection = 'styles' | 'help' | 'docs'
+type SiteSection = 'styles' | 'help' | 'docs'
 
 interface SiteWorker {
   /** what the scripts and messages call it */

@@ -46,5 +46,3 @@ export function docsStrings(lang: string): DocsStrings {
 }
 
 /** a string with its placeholders filled */
-export const fill = (text: string, values: Record<string, string | number>, lang = 'en') =>
-  format(text, values, lang as never)

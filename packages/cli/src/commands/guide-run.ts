@@ -85,6 +85,7 @@ const { search, guideTermMatcher } = createGuideSearch(() =>
     ),
   ]),
 )
+/** @public build.mjs imports it from the built lazy-commands-guide-run.mjs to make the guide lexicon */
 export { guideTermMatcher }
 
 /**

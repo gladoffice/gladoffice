@@ -31,13 +31,13 @@ export interface DocsPage {
 }
 
 /** what a page needs to render: its language's strings, units and link targets */
-export interface RenderContext {
+interface RenderContext {
   lang: string
   s: DocsStrings
   translate: (unit: string) => string
 }
 
-export interface PageBody {
+interface PageBody {
   title: string
   html: string
   toc: { id: string; text: string }[]
@@ -63,7 +63,7 @@ const DOMAIN_KEYS: Record<string, DocsKey> = {
   svg: 'opsSvg',
   text: 'opsCodeText',
 }
-export const domainKey = (domain: string): DocsKey => DOMAIN_KEYS[domain] ?? 'ops'
+const domainKey = (domain: string): DocsKey => DOMAIN_KEYS[domain] ?? 'ops'
 
 const README_OVERVIEW = (readme: string) =>
   sections(readme)
@@ -211,7 +211,7 @@ const md = (markdown: string, from: string, ctx: RenderContext, shift = 0) =>
 const code = (text: string) => `<code>${escapeMarkup(text)}</code>`
 const para = (text: string) => `<p>${inline(text)}</p>`
 /** a plain unit's text as HTML: escaped, with its `code` spans */
-export const inline = (text: string) =>
+const inline = (text: string) =>
   escapeMarkup(text).replace(/`([^`]+)`/g, (_, c: string) => `<code>${c}</code>`)
 
 /** a table of rows of HTML cells, the first row the head */
@@ -241,7 +241,7 @@ function versionTable(data: DocsData, ctx: RenderContext) {
 }
 
 /** A sample file: a minimal example from a format's page, or a fixture of the repository. */
-export interface Sample {
+interface Sample {
   file: string
   format: OwnFormat
   kind: 'minimal' | 'fixture'
@@ -252,7 +252,7 @@ export interface Sample {
 }
 
 /** the fixtures offered as larger examples, as the repository holds them */
-export const SAMPLE_FIXTURES: Sample[] = [
+const SAMPLE_FIXTURES: Sample[] = [
   {
     file: 'photo.glad',
     format: 'glad',
@@ -280,7 +280,7 @@ export function samples(data: DocsData): Sample[] {
 }
 
 /** the address a sample is downloaded from */
-export const samplePath = (file: string) => `/docs/samples/${file}`
+const samplePath = (file: string) => `/docs/samples/${file}`
 
 /** A page's body in a language. */
 export function renderPage(

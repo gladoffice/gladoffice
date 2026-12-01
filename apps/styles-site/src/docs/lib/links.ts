@@ -9,7 +9,7 @@ export const OWN_FORMATS = ['glad', 'gladdoc', 'gladsheet', 'gladmusic'] as cons
 export type OwnFormat = (typeof OWN_FORMATS)[number]
 
 /** a language's section root: `/docs`, `/de/docs` */
-export const docsRoot = (lang: string) => `${lang === 'en' ? '' : `/${lang}`}/docs`
+const docsRoot = (lang: string) => `${lang === 'en' ? '' : `/${lang}`}/docs`
 
 /** a page's path in a language: `''` is the home, `cli` is `/docs/cli` */
 export const docsPathOf = (id: string, lang: string) => `${docsRoot(lang)}${id ? `/${id}` : ''}`
