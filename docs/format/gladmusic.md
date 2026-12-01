@@ -433,9 +433,11 @@ file changes none of its bytes.
 (`"schema": 2`, no `minor`). Following the rule of [README.md](README.md) (Versions and
 extensions):
 
-- A file of a **newer major** version (`"schema": 3`) is refused with "this song was made
-  with a newer GladOffice (schema 3; this version reads 2)". An older schema gives "schema
-  is not 2". A missing or non-integer schema gives "schema is not a number".
+- A file of a **newer major** version (`"schema": 3`) is refused with the `newer_format`
+  error of every format: "This song was made with a newer GladOffice (file schema 3; this
+  version reads 2). Update GladOffice to open it." (the app shows its newer-file notice, the
+  command line the `newer_format` code). An older schema gives "schema is not 2". A missing
+  or non-integer schema gives "schema is not a number".
 - A file of the same major and a **newer minor** version (`"schema": 2, "minor": 1`) opens:
   keys this version does not define and marks its grammar does not have (an unknown `;mark`
   or `;name=value` in an event string, an unknown `name=value` in a bar string, an unknown
@@ -447,7 +449,15 @@ extensions):
   error, as below.
 
 A new field or mark of the format raises `minor` when an older reader may safely open the
-file without it, and `schema` when it may not; it never goes into `extensions`.
+file without it, and `schema` when it may not; it never goes into `extensions`. A writer
+writes the lowest minor the file actually uses: a song that uses nothing a later minor added
+has no `minor` (GladOffice 2.0 never writes one), so a later version's save of such a song
+opens editable in an earlier one.
+
+A score inside a `.glad` (a video's music, `media/<hash>.gladmusic`) is opaque bytes to the
+design and kept verbatim; editing or rendering it again follows the score's own version, so
+a score of a newer version is read-only there with the newer-file notice, and the `.glad`
+does not change its own version for it ([README.md](README.md), Files inside files).
 
 A key the format does not define is refused, and the error names its path
 (`sections[1].extra: unknown field`). The one

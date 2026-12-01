@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { newerFormatOf } from '@gladoffice/platform/newer-format'
+
 /** Process exit codes; the JSON error envelope carries the same number as `exit_code`. */
 export const EXIT = {
   ok: 0,
@@ -44,6 +46,7 @@ export const EXIT_CODES = {
   setup_failed: EXIT.usage,
   file_not_found: EXIT.file,
   invalid_file: EXIT.file,
+  newer_format: EXIT.file,
   output_exists: EXIT.file,
   outside_allowed_roots: EXIT.file,
   resource_limit: EXIT.file,
@@ -134,6 +137,25 @@ export function unavailable(
       ...(opts.run_in ? { run_in: opts.run_in } : {}),
     },
     { reason: 'unavailable', ...(opts.suggestion ? { suggestion: opts.suggestion } : {}) },
+  )
+}
+
+/**
+ * A file made with a newer GladOffice (a newer major version of its format;
+ * docs/format/README.md, Versions and extensions) as the `newer_format` error, or undefined
+ * for any other error. Every format's reader gives it, so a command wraps it first.
+ */
+export function newerFormatError(err: unknown): CliError | undefined {
+  const newer = newerFormatOf(err)
+  if (!newer) return undefined
+  return new CliError(
+    EXIT.file,
+    err instanceof Error && err.message ? err.message : 'made with a newer GladOffice',
+    { format: newer.format, file_schema: newer.fileSchema, app_schema: newer.appSchema },
+    {
+      reason: 'newer_format',
+      suggestion: 'update GladOffice (the CLI and the MCP server) to read this file',
+    },
   )
 }
 

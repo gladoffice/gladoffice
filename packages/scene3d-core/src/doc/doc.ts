@@ -28,7 +28,7 @@ import type { AnimProperty, AnimationInfo } from '../anim/types'
 import { disposeObject } from '../io/dispose'
 import { loadModel, type LoadOptions } from '../io/load'
 import { triangles } from '../io/stats'
-import { openInto, saveDoc } from './file'
+import { openInto, saveDoc, type SceneDocOptions } from './file'
 import { carryMaterials, COLOR, defaultMaterial, materialError, specOf, withSpec } from './material'
 import {
   CAMERA_DEFAULTS,
@@ -109,12 +109,7 @@ export class SceneOpError extends Error {
   }
 }
 
-export interface SceneDocOptions {
-  /** builds recipe nodes; by default `buildRecipe` of `./recipe`, loaded on first use */
-  buildRecipe?: RecipeBuilder
-  renderer?: LoadOptions['renderer'] // `open`: KTX2 textures' renderer (`./io` loadModel)
-  onNewerMinor?(version: { schema: number; minor: number }): void // `open`: first Save copies
-}
+export type { SceneDocOptions } from './file'
 
 interface Undo {
   undo(): void

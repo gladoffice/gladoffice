@@ -226,7 +226,8 @@ describe('line ends', () => {
       expect(gladdocToDocx(crlf), name).toEqual(gladdocToDocx(lf))
       // a save over them carries the ids and writes LF again
       const again = docxToGladdoc(gladdocToDocx(crlf), { previous: crlf })
-      const texts = (f: GladdocFiles) => Object.fromEntries([...f].map(([k, v]) => [k, strFromU8(v)]))
+      const texts = (f: GladdocFiles) =>
+        Object.fromEntries([...f].map(([k, v]) => [k, strFromU8(v)]))
       expect(texts(again), name).toEqual(texts(lf))
     }
   })
@@ -260,10 +261,25 @@ describe('refusals', () => {
 
   it('a newer schema is refused', () => {
     const bad = withText(files, 'document.json', (s) => s.replace('"schema": 1', '"schema": 2'))
-    expect(expectRefused(bad, 'schema', 'document.json').message).toContain('newer')
+    // the one newer-file error of every format, which the shell words (docs/format/README.md)
+    const error = { code: 'newer_format', format: 'gladdoc', fileSchema: 2, appSchema: 1 }
+    expect(() => gladdocToDocx(bad)).toThrow(expect.objectContaining(error))
+    expect(() => checkGladdoc(bad)).toThrow(expect.objectContaining(error))
   })
 
-  it('a minor newer than the reader\'s opens with unknown fields ignored, read-only', () => {
+  it('an entry that is not part of the document is warned about: a save leaves it out', () => {
+    expect(checkGladdoc(files)).toEqual([])
+    const noted = new Map(files).set('notes.txt', strToU8('to do'))
+    noted.set('text/draft.gdt', strToU8('#gdt 1\n'))
+    expect(checkGladdoc(noted)).toEqual([
+      expect.objectContaining({ code: 'unknown-entry', path: 'notes.txt', severity: 'warning' }),
+      expect.objectContaining({ code: 'unknown-entry', path: 'text/draft.gdt' }),
+    ])
+    const saved = docxToGladdoc(gladdocToDocx(noted), { previous: noted })
+    expect(saved.has('notes.txt') || saved.has('text/draft.gdt')).toBe(false)
+  })
+
+  it("a minor newer than the reader's opens with unknown fields ignored, read-only", () => {
     expect(GLADDOC_MINOR).toBe(0)
     expect(JSON.parse(text(files, 'document.json')).minor).toBe(0)
     expect(hasNewerMinor(files)).toBe(false)
@@ -292,7 +308,7 @@ describe('refusals', () => {
     expect(hasNewerMinor(copy)).toBe(false)
   })
 
-  it('an unknown field at the reader\'s own minor stays an error, and a newer schema is refused', () => {
+  it("an unknown field at the reader's own minor stays an error, and a newer schema is refused", () => {
     // minor 0 is this reader's minor; a file with no minor is minor 0 as well
     const bare = withText(files, 'document.json', (s) => s.replace('  "minor": 0,\n', ''))
     expect(hasNewerMinor(bare)).toBe(false)
@@ -303,7 +319,7 @@ describe('refusals', () => {
     const major = withText(files, 'document.json', (s) =>
       s.replace('"schema": 1,\n  "minor": 0', '"schema": 2,\n  "minor": 0'),
     )
-    expect(expectRefused(major, 'schema', 'document.json').message).toContain('newer GladOffice')
+    expect(() => gladdocToDocx(major)).toThrow(/^This document was made with a newer GladOffice/)
     const odd = withText(files, 'document.json', (s) => s.replace('"minor": 0', '"minor": -1'))
     expect(expectRefused(odd, 'field', 'document.json').message).toContain('minor')
   })

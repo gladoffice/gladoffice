@@ -2671,6 +2671,48 @@ the other editor after Discard opens the saved file, not the discarded edit`.
   `a tab reopened after a cross-format Save As ignores save-as-first`
   (`apps/web/tests/workspace-save-as.test.ts`), `an editor frame sends save-as-first to
 the shell` (`apps/web/tests/editor-runtime-save-as-first.test.ts`).
+- **A file of a newer version** (owner decision, 2026-11-30): a file of a higher major
+  version than this GladOffice reads (docs/format/README.md, Versions and extensions). Every
+  reader throws one error for it, `NewerFormatError` (`code: 'newer_format'`, `format`,
+  `fileSchema`, `appSchema`; `@gladoffice/platform/newer-format`), and the shell words it
+  once, whatever the format and whichever editor read it. What an old version says to a file
+  from a newer one cannot be changed after it ships, so the words are the shell's own, in the
+  user's language, never an engine's English message.
+  - **Refused** (`.glad`, `.gladdoc`, `.gladsheet`, `.gladmusic`): the editor's mount
+    rejects with the error, or an error whose `cause` is it, and the shell finds it there
+    (`newerFormatOf`, `newerField`; its code and the panel's load only with such a failure,
+    in no first open); a frame sends it as `newer` on its `failed` message. The tab shows the
+    newer-file panel in place of Could not open: "{name} needs a newer GladOffice" and "This
+    file was made with a newer version of GladOffice. Update GladOffice to open it."
+    (`newerFileTitle`, `newerFile`), with no Try again and no bug report. Every reader runs in
+    the editor, so this panel is the one place the shell says it.
+  - **Opened read-only** (the SVG editor's drawing and the 3D scene, which open what they
+    read of it: the markup, the plain geometry): the editor calls
+    `EditorContext.onNewerFormat(newer)` (a frame sends `{ type: 'newer-format', newer }`);
+    the shell makes the first Save a Save As, as for save-as-first, and shows a strip above
+    the editor with the newer-minor sentence (`importNewer`, `importNewerLabel`). The same
+    strip shows for a newer minor that an editor reports through `onImportReport` without a
+    strip of its own (the SVG editor, 3D; Slides and Design say it in their import strip).
+    A linked tab (shell.md, Linked tabs) that opens such a file, or any file it must not save
+    over, drops its link: its Save never writes what this version read back into the host.
+    The command line refuses to write a drawing of a newer minor over itself (`svg apply`
+    without `--out`, `unsupported`), and a batch convert skips a newer file with
+    `newer_format`.
+  - Both have **Get the latest GladOffice** (`newerFileGet`): an `<a href="#/install">` that
+    opens the Download & storage dialog (the desktop app's Updates & storage, whose Check for
+    updates runs its updater; desktop.md, Updates). A host with neither dialog shows no link.
+  - Acceptance: `a newer file's failure shows the translated newer-file panel with a link to
+get the latest version`, `a newer file opened read-only shows the strip and its first save
+asks where`, `a failure the editor wrapped is still a newer file`
+    (`apps/web/tests/newer-format.test.ts`), `a newer file's panel says so in the user's
+language and links to get the latest version`, `a newer file opened read-only shows the strip
+with the same link` (`apps/web/tests/components/newer-file-notice.test.ts`), `an SVG or 3D file
+of a newer minor shows the newer-file strip` (`apps/web/tests/components/editor-panel-newer.test.ts`),
+    `a linked newer GladOffice file is never saved back into its host: Save asks where`
+    (`apps/web/tests/linked-tabs.test.ts`), `an editor frame
+sends save-as-first to the shell` (with the newer file as data;
+    `apps/web/tests/editor-runtime-save-as-first.test.ts`); each reader's own test that a
+    higher major is the `newer_format` error.
 
 ## Same file in several windows (owner decision, 2026-11-30, Alpha)
 

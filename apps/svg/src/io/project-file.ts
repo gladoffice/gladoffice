@@ -27,15 +27,8 @@ import { isSafeImageHref, isUnsafeAttribute, sanitizeMarkup } from './svg-preser
 
 type JsonObject = Record<string, unknown>
 const SVG_FORMAT = 'glad-svg'
-const SVG_VERSION = { schema: 1, minor: 0 } as const
-
-export class NewerSvgSchemaError extends Error {
-  constructor(schema: number) {
-    super(
-      `This drawing was made with a newer GladOffice (file schema ${schema}; this version reads ${SVG_VERSION.schema}). Update GladOffice to open it.`,
-    )
-  }
-}
+/** the model's version this editor reads and writes (docs/spec/svg-editor.md, Model version) */
+export const SVG_VERSION = { format: SVG_FORMAT, schema: 1, minor: 0 } as const
 
 interface WarningList {
   legacy: string[]
@@ -741,12 +734,8 @@ export function deserializeProject(
   const legacy = object.format === undefined && (object.version === 1 || legacyAttribute)
   if (object.format !== SVG_FORMAT && !legacy) fail('the project format is not glad-svg')
   const envelope = legacy ? { ...object, schema: object.schema ?? 1 } : object
-  const schema = envelope.schema
-  const newer = readVersion(envelope, SVG_VERSION, 'drawing', (code, message) => {
-    if (code === 'schema' && typeof schema === 'number' && schema > SVG_VERSION.schema)
-      throw new NewerSvgSchemaError(schema)
-    fail(message)
-  })
+  // a newer major is NewerFormatError, which readSvgFile opens as the drawing alone
+  const newer = readVersion(envelope, SVG_VERSION, (_code, message) => fail(message))
   const warnings = createWarningList(newer)
   warnUnknown(
     object,

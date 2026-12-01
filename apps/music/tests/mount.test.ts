@@ -249,7 +249,7 @@ describe('music editor', () => {
         context(musicFile(new TextEncoder().encode('{"format":"gladmusic","schema":9}'))),
       ),
     ).rejects.toThrow(
-      /could not be opened as a music score: this song was made with a newer GladOffice \(schema 9; this version reads 2\)/,
+      /could not be opened as a music score: This song was made with a newer GladOffice \(file schema 9; this version reads 2\)/,
     )
   })
 

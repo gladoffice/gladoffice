@@ -39,8 +39,10 @@ file, the CLI, MCP and the in-app AI (owner decision, 2026-11-25).
 `readVersion` from `@gladoffice/gladformat` ([Versions and extensions](../../format/README.md)).
 `schema` is the major version. This version writes **2.0** and omits `minor`.
 
-- A higher major version is refused. For `"schema": 3`, the message is "this song was made
-  with a newer GladOffice (schema 3; this version reads 2)". A lower major version gives
+- A higher major version is refused with the newer-file error every format gives
+  (`NewerFormatError`, `format: "gladmusic"`; the shell words it, shell.md, A file of a newer
+  version). For `"schema": 3`, its message is "This song was made with a newer GladOffice
+  (file schema 3; this version reads 2). Update GladOffice to open it.". A lower major version gives
   "schema is not 2". A missing or non-integer schema gives "schema is not a number".
 - An absent `minor` reads as 0. A negative or non-integer minor gives "minor is not a whole
   number of 0 or more".

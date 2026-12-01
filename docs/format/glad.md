@@ -84,7 +84,8 @@ newline (LF or CR LF) after it is allowed. GladOffice names the folder `<name>.g
 the name is a convention, as with the unpacked forms of EPUB and OpenDocument: nothing in
 the folder depends on it, so renaming the folder changes no file. Dot-files and
 dot-folders (`.git`, `.gitattributes`) are never read or touched; keep other notes outside
-the folder, since a save removes any other file that is not part of the package.
+the folder, since a save removes any other file that is not part of the package
+(`gladoffice design check` names each one, `unknown_entry`).
 
 A folder is read by the same reader as a ZIP, with the same checks: a media file whose
 bytes do not match its name is refused. GladOffice saves a folder by writing only the
@@ -289,6 +290,13 @@ reader registers each face under its family and style before it draws text in th
 an embedded family wins over a reader's own face of that name. `families`, when present, is
 the user's explicit choice of families (absent: the default choice).
 
+Reserved for Beta: an optional `weight` on a face (100 to 900, for text set in a weight
+other than 400 or 700) and variable fonts (one file for a range of weights). Each arrives
+with a higher minor (Versions and extensions), so a file that has them opens read-only in
+this version; a writer must not use the names for anything else. This version keeps only
+the four styles above: a face with another key is dropped as malformed when the file opens,
+and `gladoffice design check` names it (`value_reset`).
+
 ### Pages
 
 `document.json`'s `pages` lists the pages in order, each by the name of its file: the page
@@ -382,8 +390,23 @@ file: unknown field pages/intro.json: elements[3].note; another tool's data belo
 data of your own in `extensions` (Versions and extensions, below). A malformed value of a
 known optional field is reset to its default, or dropped, and the file still opens;
 objects inside a field (an animation, a chart, a table cell) keep that rule for their own
-unknown values. `gladoffice design check` names every value the reader reset, with its
-file and path, so a writer learns about it.
+values. `gladoffice design check` names every value the reader reset, with its file and
+path (`value_reset`), so a writer learns about it.
+
+### Unknown keys inside a field
+
+Only the document, a page (master pages too), an element of a known type and an `app` object
+are strict. An object nested in one of their fields (an `animation`, a page's `transition`,
+a caption cue, a chart's series) is not: a key it does not define is **kept**, written back
+when GladOffice saves, and never read. `gladoffice design check` warns about each one
+(`unknown_field`, with its file and path), since a misspelt key there does nothing. The keys
+each nested object may have are generated from the model's types (`NESTED_FIELDS`,
+`packages/artboard/src/export/glad-nested-fields.ts`); a map keyed by ids or names (an
+effect's `params`, `extensions`) takes any key. A few nested objects are rebuilt when the
+file opens and lose a key they do not define instead (a caption's `style`, an embedded font
+face, a word of a caption); `design check` names each such key (`value_reset`). From Beta
+on, a new key inside a field raises the minor like any new field (README.md, Versions and
+extensions).
 
 The fields each level may have are generated from the TypeScript types in
 `packages/artboard/src/types.ts` (`ArtboardDocument`, `Page`, `ElementBase` and each element
@@ -410,9 +433,24 @@ reader that does not know the type, at any minor version, does not drop the elem
 - Exports (PNG, PDF, PPTX, HTML, SVG, video) draw the poster or the box.
 - `gladoffice design check` warns (`unknown_element`) and never fails on it.
 
-The type name `code` is reserved for a future sandboxed canvas element (planned for Beta).
-It is not implemented: a reader treats it like any unknown type, and a writer must not use
-the name for anything else.
+The type name `code` is reserved for the code layer, a sandboxed canvas element planned for
+Beta ([docs/spec/editors/design-animation.md](../spec/editors/design-animation.md)). It is not
+implemented: this version treats it like any unknown type, shows its `poster` and **never
+runs its code**; a writer must not use the name for anything else. Its reserved shape:
+
+```json
+{"type": "code", "x": 0, "y": 0, "width": 1080, "height": 1080,
+ "poster": "media/<16 hex>.webp", "src": "media/<16 hex>.js",
+ "runtime": "canvas2d", "params": {"speed": 1}, "seek": true}
+```
+
+- `poster` (required): a static picture of the element, what a reader that does not run the
+  code draws and exports.
+- `src`: the script, a `media/<16 hex>.js` file of the package, never a URL.
+- `runtime`: which sandboxed runtime runs it, a name from a list Beta defines.
+- `params` (optional): the values the script reads, an object of the author's own.
+- `seek: true`: the script draws any moment of the page's clock on request, so a video
+  export and a scrub draw the same frame as playing does.
 
 ### App fields
 
@@ -556,6 +594,13 @@ post 1080 × 1080.
   it was when it was added. A score is about 19 KB, 2–3 KB in the package (deflated).
 - **Captions.** A video's `captions` is `{cues: [{id, start, end, text, words?}],
   style?}`, times in milliseconds, each cue at least 200 ms and at most 500 characters.
+  `words` times the cue's words for karaoke captions (narration):
+  `words: [{t0, t1, text}, …]`, 1 to 500 words, each word's start and end in whole
+  milliseconds on the video's clock (`start ≤ t0 < t1 ≤ end`, sorted, never overlapping)
+  and its text; together the words spell the cue's `text` (spaces and punctuation aside).
+  Words that break a rule are dropped as a whole and the cue shows in one colour; the style's
+  `readColor` and `unreadColor` colour the spoken and the coming words
+  ([docs/spec/video.md](../spec/video.md), Word-timed captions).
 
 [docs/spec/video.md](../spec/video.md) and [docs/spec/motion.md](../spec/motion.md)
 specify the rest.
@@ -764,10 +809,14 @@ GladOffice writes it only above 0). This version of the format is schema 6, mino
 rule, the same for all four GladOffice formats, is in
 [README.md](README.md) (Versions and extensions):
 
-- A file of a higher major is refused as a whole: GladOffice says "This design was made
-  with a newer GladOffice (file schema N; this version reads 6). Update GladOffice to open
-  it." Another major is refused too ("Not a valid .glad design file: schema is not 6");
-  nothing was released before schema 6.
+- A file of a higher major is refused as a whole with the `newer_format` error of every
+  format: "This design was made with a newer GladOffice (file schema N; this version reads
+  6). Update GladOffice to open it." The app shows its newer-file notice with a link to get
+  the latest version; the command line gives the `newer_format` code (README.md, Versions
+  and extensions). Another major is refused too ("Not a valid .glad design file: schema is
+  not 6"); nothing was released before schema 6.
+- A writer writes the lowest minor the file actually uses (README.md, Versions and
+  extensions); GladOffice leaves `minor` out, since this version adds nothing above minor 0.
 - A file of schema 6 and a higher minor opens: the reader drops the fields it does not
   know (except inside an element of an unknown type), at every level and inside `app`,
   says that the file was made by a newer GladOffice, and keeps the file read-only:
@@ -804,7 +853,10 @@ another program's (the worked example uses `"com.example.planner"`).
   the same code: `gladoffice design read file.glad --json` refuses a file the app would
   refuse, with the same reason, and `gladoffice design check file.glad --json` also runs
   the design checks GladOffice's own templates are held to (an unknown field is one of its
-  errors) and warns about every value the reader reset and about a newer minor.
+  errors) and warns about every value the reader reset (`value_reset`), every key inside a
+  field the format does not define (`unknown_field`, Unknown keys inside a field), every
+  entry that is not part of the package (`unknown_entry`: a file someone put in the folder,
+  a media file nothing uses; a save leaves it out) and about a newer minor (`newer_minor`).
 - **These examples.** The examples on this page are read by the real reader in
   `apps/web/tests/format-docs.test.ts`, packaged as described above, so they cannot drift
   from the code.

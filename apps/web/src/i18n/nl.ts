@@ -786,4 +786,8 @@ export default {
   openElsewhereEditHere: 'Hier bewerken',
   openElsewhereSaveBlocked:
     '‘{name}’ is geopend in een ander venster en is daarom hier niet opgeslagen. Kies eerst ‘Hier bewerken’.',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: '{name} needs a newer GladOffice',
+  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
+  newerFileGet: 'Get the latest GladOffice',
 } satisfies ShellStrings

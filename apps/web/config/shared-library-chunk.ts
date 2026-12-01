@@ -6,6 +6,7 @@ import {
   editorHelpers,
   docsPrintParts,
   fileLock,
+  formatVersion,
   docsTextParts,
   hiddenData,
   latexParser,
@@ -48,6 +49,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (shellEditorShared.test(path)) return 'renamed-kinds'
   // the op catalogue with its alias normalizer (config/shared-helpers.ts)
   if (opCatalog.test(path)) return 'op-catalog'
+  // the formats' version rule with the newer-file error (config/shared-helpers.ts)
+  if (formatVersion.test(path)) return 'format-version'
   // the rule for middle, Ctrl and ⌘ clicks, loaded after the first paint (config/shared-helpers.ts)
   if (middleClick.test(path)) return 'middle-click'
   // the search lexicon's expander with the template files' one (config/shared-helpers.ts)

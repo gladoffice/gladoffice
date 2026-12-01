@@ -19,7 +19,13 @@ const minimal = { format: 'gladsheet', schema: 1, workbookPart: 'xl/workbook.xml
 function opens(json: unknown): boolean {
   const files: GladsheetFiles = new Map(real)
   files.set('workbook.json', enc(JSON.stringify(json)))
-  return !checkGladsheet(files).some((i) => i.severity === 'error')
+  try {
+    return !checkGladsheet(files).some((i) => i.severity === 'error')
+  } catch (error) {
+    // a newer major: the one newer-file error of every format
+    if ((error as { code?: string }).code === 'newer_format') return false
+    throw error
+  }
 }
 const mutate = (edit: (j: any) => void) => {
   const j = structuredClone(realJson)
@@ -29,7 +35,11 @@ const mutate = (edit: (j: any) => void) => {
 
 describe('the .gladsheet JSON Schema', () => {
   it('accepts the envelopes the writer makes and the minimal one', () => {
-    for (const json of [minimal, realJson, { ...realJson, name: 'Book', extensions: { 'com.x': 1 } }])
+    for (const json of [
+      minimal,
+      realJson,
+      { ...realJson, name: 'Book', extensions: { 'com.x': 1 } },
+    ])
       expect(validate(json), ajv.errorsText(validate.errors)).toBe(true)
     expect(realJson.minor).toBe(0)
     expect(opens(realJson)).toBe(true)

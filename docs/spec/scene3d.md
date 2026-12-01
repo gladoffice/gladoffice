@@ -315,7 +315,13 @@ background, ambient, ambientColor, activeCamera }`. The optional `minor` is writ
   `model` node, a glTF light or camera a `light` or `camera` node. Ids missing in the
   file are minted.
 - Scene extras with `version: 1` and no `format` read as schema 1. A higher major opens
-  the GLB or glTF as plain geometry with its standard glTF lights, cameras and animations.
+  the GLB or glTF as plain geometry with its standard glTF lights, cameras and animations,
+  **read-only** (owner decision, 2026-11-30): `open` calls `onNewer` with the newer-file
+  error's data (`format: "glad-scene3d"`, `fileSchema`, `appSchema`), and the editor tells
+  the shell (`onSaveAsFirst`, `onNewerFormat`), which shows the newer-file notice and makes
+  the first Save a Save As (shell.md, A file of a newer version). The scene is never saved
+  over with its newer extras stripped. The command line refuses such a scene
+  (`newer_format`); a 3D element's clip in a design draws its plain geometry.
   A higher minor of schema 1 skips unknown fields, shows the shell's newer-version
   notice and makes the first Save a Save As.
 - Outside files are never fetched ([viewers.md](viewers.md), 3D model).
@@ -394,7 +400,9 @@ Acceptance (`packages/scene3d-core/tests/doc*.test.ts`):
 - `a saved primitive is plain geometry to a reader that ignores extras`
 - `writes schema 1 scene extras`
 - `opens legacy scene extras with their settings and editable nodes`
-- `opens a newer major as the file's own geometry`
+- `opens a newer major as the file's own geometry` (and reports it through `onNewer`)
+- `a newer major scene opens read-only and asks the shell for the newer-file notice`
+  (`apps/scene3d/tests/save.test.ts`)
 - `reports a newer minor and opens its known scene settings`
 - `a newer minor scene asks the shell for Save As` (`apps/scene3d/tests/save.test.ts`)
 - `a GLB without extras opens as model nodes, lights and cameras`

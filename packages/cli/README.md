@@ -342,7 +342,12 @@ know is kept as it is and reported by `design check` as an `unknown_element` war
 from a newer GladOffice of the same major (a higher `minor`) opens with the fields this
 version does not know left out, with a `newer_minor` warning, and is never written back in place: `apply`, `apply-template` and
 `write` refuse (`unsupported`) unless `--out` names another path. A malformed value the reader
-reset is a `value_reset` warning (`design check` lists each with its file and path). The
+reset is a `value_reset` warning (`design check` lists each with its file and path), and a
+key inside a field that the format does not define (an animation's, a caption cue's) is kept
+and reported by `design check` as an `unknown_field` warning. A file of a newer major (made
+with a newer GladOffice) is refused with the `newer_format` error, `detail` naming its
+`format`, `file_schema` and `app_schema`; every format gives it (`.glad`, `.gladdoc`,
+`.gladsheet`, `.gladmusic`, the SVG model, the 3D scene). The
 document's name is its own field, never the file's or folder's name. `design apply` takes a JSON array of ops, run in order on one
 copy of the document (strict by default: one rejected op writes nothing; `--mode best-effort`):
 

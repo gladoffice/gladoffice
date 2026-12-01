@@ -768,4 +768,8 @@ export default {
   openElsewhereEditHere: 'Chỉnh sửa tại đây',
   openElsewhereSaveBlocked:
     'Tệp “{name}” đang mở trong cửa sổ khác nên chưa được lưu ở đây. Trước tiên, hãy chọn “Chỉnh sửa tại đây”.',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: '{name} needs a newer GladOffice',
+  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
+  newerFileGet: 'Get the latest GladOffice',
 } satisfies ShellStrings

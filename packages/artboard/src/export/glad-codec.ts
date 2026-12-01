@@ -50,6 +50,8 @@ const TYPE_OF = new Map(GLAD_MEDIA.map(([type, ext]) => [ext, type]))
 const DATA_URL = /^data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/]*={0,2})$/
 /** a string that is a media path */
 const MEDIA_PATH = /^media\/[0-9a-f]{16}\.[a-z0-9]{1,10}$/
+/** the package's own entries besides its media (the reader refuses a page file not listed) */
+const OWN = /^(?:mimetype|kind|document\.json|pages\/[^/]+\.json)$/
 
 async function mediaName(bytes: Uint8Array, ext: string): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as BufferSource))
@@ -215,6 +217,8 @@ export async function readGladEntries(
     if (file && (await mediaName(file, path.slice(path.lastIndexOf('.') + 1))) !== path)
       fail(`${path} does not match its contents`)
   }
+  // what is not part of the package (a note, a media file nothing uses): a save leaves it out
+  notes?.extra?.push(...[...entries.keys()].filter((path) => !used.has(path) && !OWN.test(path)))
   return parseGladModel(inline, { notes, where, newer: !!found.newer })
 }
 

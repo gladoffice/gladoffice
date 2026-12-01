@@ -12,7 +12,7 @@ import { flagString, flagStrings, type ParsedArgs } from '../args'
 import { assertAllowed, resolveInput } from '../fs'
 import { isPackagePath } from '../package-folder'
 import type { CommandContext } from '../registry'
-import { CliError, EXIT, type CommandResult, type ErrorReason } from '../result'
+import { CliError, EXIT, newerFormatError, type CommandResult, type ErrorReason } from '../result'
 import { categoryShown } from '../beta-formats'
 
 type ConvertFile = (
@@ -188,7 +188,9 @@ export async function runBatch(
       const failure =
         error instanceof CliError
           ? error
-          : new CliError(EXIT.conversion, error instanceof Error ? error.message : String(error))
+          : // a file made with a newer GladOffice keeps its own code (result.ts)
+            (newerFormatError(error) ??
+            new CliError(EXIT.conversion, error instanceof Error ? error.message : String(error)))
       first ??= failure
       skipped.push({
         input,

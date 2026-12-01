@@ -727,4 +727,8 @@ export default {
   openElsewhereText: '此文件已在另一个窗口中打开，在此窗口处于只读状态。',
   openElsewhereEditHere: '在此编辑',
   openElsewhereSaveBlocked: '“{name}”已在另一个窗口中打开，因此未在此处保存。请先选择“在此编辑”。',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: '{name} needs a newer GladOffice',
+  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
+  newerFileGet: 'Get the latest GladOffice',
 } satisfies ShellStrings

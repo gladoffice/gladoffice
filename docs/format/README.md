@@ -37,9 +37,14 @@ The **SVG Vector editor** saves an ordinary `.svg` that every browser shows and 
 not a format of its own. It adds its project model (layers, keyframes, bones) as JSON in a
 `<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1">`
 element right after the root's start tag. The JSON starts with `"format": "glad-svg"`,
-`"schema": 1` and, above 0, `"minor"`. A higher major refuses to open the drawing.
-A higher minor opens read-only and ignores unknown fields with the shell's newer-version
-notice. At minor 0 the reader warns about unknown fields and ignores them. Pre-Alpha
+`"schema": 1` and, above 0, `"minor"`. A higher major opens the drawing from its markup
+alone, read-only, with the shell's newer-file notice: the model is not read, so its first
+Save is a Save As and the newer model (bones, keyframes) is never written over. A higher
+minor opens from its model, read-only, ignoring the fields it does not know; when even that
+model cannot be read, the markup opens alone, read-only, as for a higher major. At minor 0
+the reader warns about unknown fields and ignores them: the one exception to the strict
+rule below, because a drawing whose model is refused would open as its plain markup and
+lose its animation. Pre-Alpha
 drawings with version 1 and no `format` read as schema 1. The file is laid out for git:
 one element per line, the JSON a field or an item per line in a fixed key order, the same bytes for the
 same drawing. When the markup and the model disagree, the editor opens the model and offers
@@ -67,7 +72,13 @@ in a `.gladmusic` file, in `.gladdoc`'s `document.json` and in `.gladsheet`'s
 All four formats are **strict**:
 
 - A field the format does not define is refused, and the error names its path, so a
-  misspelt or invented field never goes unnoticed and is never lost on the next save.
+  misspelt or invented field never goes unnoticed and is never lost on the next save. In
+  `.glad` the strict levels are the document, a page, an element and an `app` object; an
+  object nested in a field (an animation, a transition, a caption cue) keeps a key it does
+  not define and writes it back, and `gladoffice design check` warns about it
+  (`unknown_field`; [glad.md](glad.md), Unknown keys inside a field). `.gladdoc` and
+  `.gladsheet` are strict in their JSON and in their text grammars, `.gladmusic` at every
+  level.
 - The one place for data of your own is an **`extensions`** object: in `.glad` on the
   document, on a page and on an element; in `.gladmusic` on the envelope, on a track and
   on a section; in `.gladdoc` in `document.json`; in `.gladsheet` in `workbook.json`. GladOffice keeps what is inside it
@@ -108,12 +119,32 @@ How the version changes:
 - A new `.glad` element type that carries a static `poster` is a minor change too: an older
   reader shows the poster and keeps the element (docs/format/glad.md, Element types added
   later).
+- From Beta on, every new field raises the minor, a new key of an object nested in a field
+  included (a caption cue's, an animation's), even where the reader of this version would
+  keep it: the minor is how an older reader knows that a file holds what it cannot show.
+
+How a writer writes the version: it writes the **lowest minor the file actually uses**, the
+highest minor of the fields and element types the document has, not the minor of the
+writer. A file a later version saves without using anything that version added has the
+minor an earlier reader knows, and opens there editable. GladOffice leaves `minor` out (or
+writes `0`) for a file that uses nothing added after minor 0, which is every file of this
+version.
 
 How a reader treats a version:
 
-- **A higher major** than its own: the file is refused as a whole ("This design was made
-  with a newer GladOffice (file schema N; this version reads M). Update GladOffice to open
-  it." for a `.glad`).
+- **A higher major** than its own: the file is refused as a whole with one error every
+  reader gives, `newer_format` with the file's `format`, its major (`fileSchema`) and the
+  reader's (`appSchema`) (`NewerFormatError`, `@gladoffice/platform/newer-format`). Its
+  English sentence is "This design was made with a newer GladOffice (file schema N; this
+  version reads M). Update GladOffice to open it." (`design`, `document`, `workbook`, `song`,
+  `drawing` or `3D scene`); the command line's error code is `newer_format`. The app shows
+  one notice in the user's language, "This file was made with a newer version of
+  GladOffice. Update GladOffice to open it.", with **Get the latest GladOffice**, a link to the
+  app's Download & storage dialog (`#/install`; in the desktop app Updates & storage, where
+  its updater checks for and installs the new version; docs/spec/shell.md, A file of a newer
+  version). The SVG editor's model and the 3D scene's extras are the exception: a file whose
+  model a newer major wrote still opens, as its plain drawing or geometry, read-only with
+  the same notice (below, and docs/spec/scene3d.md).
 - **The same major and a higher minor:** the file opens. The reader ignores the fields it
   does not know (instead of refusing them), says that the file was made by a newer
   GladOffice, and keeps the document **read-only until Save As**: it never writes onto that
@@ -126,6 +157,18 @@ How a reader treats a version:
 
 The current versions are `.glad` schema 6 (minor 0), `.gladmusic` schema 2 ([gladmusic.md](gladmusic.md), Versions and extensions), `.gladdoc`
 schema 1 and `.gladsheet` schema 1.
+
+### Files inside files
+
+A `.glad` may hold files of other formats under `media/`: a video's music score as a
+`.gladmusic` file, a 3D model as a GLB (with the 3D scene's extras). To the `.glad` they are
+opaque bytes, named by their hash and kept verbatim: a reader of any version keeps and
+writes them back as they are, and a newer version of the inner format never raises the
+`.glad`'s own version. Whatever edits or renders such a file reads it with the inner
+format's own reader and rule: a score of a newer version (a higher minor or major) is
+read-only there with the newer-file notice. Its clip keeps playing the audio the file holds,
+and the score is never edited or rendered again by the older version; the `.glad` around it
+opens as usual.
 
 ## What these descriptions are
 

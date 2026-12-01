@@ -42,11 +42,30 @@ describe('SVG file format', () => {
     expect(readSvgFile(text, 'a.svg')).toMatchObject({ fromMetadata: true, project })
   })
 
-  it('refuses a drawing from a newer major schema', () => {
-    const text = serializeSvgFile(createDefaultProject()).replace('"schema": 1', '"schema": 7')
-    expect(() => readSvgFile(text, 'future.svg')).toThrow(
-      /^This drawing was made with a newer GladOffice \(file schema 7; this version reads 1\)\. Update GladOffice to open it\.$/,
+  it('a newer major opens its drawing alone, read-only with the newer-file notice', () => {
+    const text = serializeSvgFile(animated(createDefaultProject())).replace(
+      '"schema": 1',
+      '"schema": 7',
     )
+    const opened = readSvgFile(text, 'future.svg')
+    expect(opened).toMatchObject({
+      fromMetadata: false,
+      newerFormat: { format: 'glad-svg', fileSchema: 7, appSchema: 1 },
+    })
+    expect(Object.keys(opened.project.nodes).length).toBeGreaterThan(0)
+  })
+
+  it('a newer minor whose model cannot be read opens its drawing alone, read-only', () => {
+    // a later version's nodes, which this one cannot read
+    const text = serializeSvgFile(createDefaultProject())
+      .replace('"schema": 1,', '"schema": 1,\n  "minor": 3,')
+      .replace('"nodes": {', '"nodes": "in a later layout",\n  "laterNodes": {')
+    const opened = readSvgFile(text, 'future.svg')
+    expect(opened).toMatchObject({ fromMetadata: false, newer: { schema: 1, minor: 3 } })
+    expect(opened.newerFormat).toBeUndefined()
+    // a minor-0 model that cannot be read stays an ordinary import, editable and writable
+    const broken = readSvgFile(text.replace('  "minor": 3,\n', ''), 'broken.svg')
+    expect(broken.newer).toBeUndefined()
   })
 
   it('opens a newer minor and ignores its unknown fields', () => {

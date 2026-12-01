@@ -59,6 +59,8 @@ export async function readGlad(
     newer: notes.newer,
     ignored: notes.ignored && [],
     resets: notes.resets && [],
+    unknown: notes.unknown && [],
+    extra: notes.extra && [],
   }
   const reply = await run<GladReadReply>({ op: 'read', bytes, notes: requested }, async () => ({
     doc: { doc: await readInline(bytes, notes), opaque: [] },
@@ -67,6 +69,8 @@ export async function readGlad(
     if (reply.notes.newer) notes.newer = reply.notes.newer
     if (reply.notes.ignored) notes.ignored?.push(...reply.notes.ignored)
     if (reply.notes.resets) notes.resets?.push(...reply.notes.resets)
+    if (reply.notes.unknown) notes.unknown?.push(...reply.notes.unknown)
+    if (reply.notes.extra) notes.extra?.push(...reply.notes.extra)
   }
   return gladDocumentFromWorker(reply.doc)
 }

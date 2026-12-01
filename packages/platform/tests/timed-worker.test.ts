@@ -8,6 +8,7 @@ import {
   type WorkerLike,
   type WorkerScope,
 } from '../src/timed-worker'
+import { NewerFormatError, newerFormatOf } from '../src/newer-format'
 
 /** A worker in this thread: messages cross through a task, as structured clones. */
 class FakeWorker<Request = number, Response = number> implements WorkerLike {
@@ -182,6 +183,16 @@ describe('timed worker', () => {
     })
     const worker = createTimedWorker<number, number>({ create: fake.create, inline: () => 0 })
     await expect(worker.run(1, 1000)).rejects.toMatchObject({ name: 'RangeError', message: 'nope' })
+  })
+
+  it('carries a thrown error back with its own plain fields', async () => {
+    const fake = workers(() => {
+      throw new NewerFormatError({ format: 'glad', fileSchema: 7, appSchema: 6 })
+    })
+    const worker = createTimedWorker<number, number>({ create: fake.create, inline: () => 0 })
+    const error = await worker.run(1, 1000).catch((e: unknown) => e)
+    expect(error).toMatchObject({ name: 'NewerFormatError', code: 'newer_format' })
+    expect(newerFormatOf(error)).toEqual({ format: 'glad', fileSchema: 7, appSchema: 6 })
   })
 
   it('runs inline when the worker fails to load, and refuses when it crashes later', async () => {

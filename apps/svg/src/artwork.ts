@@ -6,7 +6,6 @@
  * Svelte component, store or artboard module. It parses with the page's DOMParser.
  */
 import { importLottie } from './io/lottie-import'
-import { NewerSvgSchemaError } from './io/project-file'
 import { exportStaticSvg } from './io/svg-export'
 import { GLADOFFICE_SVG_NAMESPACE, readSvgFile, serializeSvgFile } from './io/svg-file'
 import type { Project } from './model/types'
@@ -37,13 +36,8 @@ export function artworkProject(svgText: string): Project | null {
  * Null for an SVG without the editor's metadata, or whose drawing was changed outside it.
  */
 export function artworkClock(svgText: string): ArtworkClock | null {
-  let project: Project | null
-  try {
-    project = artworkProject(svgText)
-  } catch (error) {
-    if (error instanceof NewerSvgSchemaError) return null
-    throw error
-  }
+  // a newer version's model is not read: its markup shows still
+  const project = artworkProject(svgText)
   if (!project) return null
   const duration = Math.max(0, project.duration)
   const loop = project.loop !== false

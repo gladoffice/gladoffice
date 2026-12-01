@@ -761,4 +761,8 @@ export default {
   openElsewhereEditHere: 'تحرير هنا',
   openElsewhereSaveBlocked:
     'الملف «{name}» مفتوح في نافذة أخرى، لذلك لم يُحفظ هنا. اختر «تحرير هنا» أولًا.',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: '{name} needs a newer GladOffice',
+  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
+  newerFileGet: 'Get the latest GladOffice',
 } satisfies ShellStrings

@@ -188,6 +188,39 @@ describe('svg command', () => {
     ])
   })
 
+  it('svg apply never writes over a drawing of a newer version; another path gets the result', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'drawing.svg')
+    expect(
+      (await cli(['svg', 'create', '--out', file, '--width', '100', '--height', '100'], dir)).code,
+    ).toBe(0)
+    const fresh = readFileSync(file, 'utf8')
+    const ops = join(dir, 'ops.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'setArtboard', width: 200, height: 200 }]))
+    for (const [what, text] of [
+      // a newer minor read from its model, and one whose model this version cannot read
+      ['model', fresh.replace('"schema": 1,', '"schema": 1,\n  "minor": 2,')],
+      [
+        'markup',
+        fresh
+          .replace('"schema": 1,', '"schema": 1,\n  "minor": 2,')
+          .replace('"nodes": {', '"nodes": "in a later layout",\n  "laterNodes": {'),
+      ],
+      // a newer major is not read at all
+      ['major', fresh.replace('"schema": 1', '"schema": 3')],
+    ] as const) {
+      writeFileSync(file, text)
+      const r = await cli(['svg', 'apply', file, '--ops', ops], dir)
+      expect(r.code, what).not.toBe(0)
+      expect(r.json().code, what).toBe(what === 'major' ? 'newer_format' : 'unsupported')
+      expect(readFileSync(file, 'utf8'), what).toBe(text)
+      if (what === 'major') continue
+      const copy = join(dir, `copy-${what}.svg`)
+      const saved = await cli(['svg', 'apply', file, '--ops', ops, '--out', copy], dir)
+      expect(saved.code, `${what}: ${saved.stdout}`).toBe(0)
+    }
+  })
+
   it('svg create writes a blank drawing that the editor opens', async () => {
     const dir = tempDir()
     const file = join(dir, 'poster.svg')

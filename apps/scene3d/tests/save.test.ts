@@ -87,6 +87,27 @@ describe('saving', () => {
     })
   })
 
+  it('a newer major scene opens read-only and asks the shell for the newer-file notice', async () => {
+    const scene = new Scene()
+    scene.userData.gladoffice = { format: 'glad-scene3d', schema: 2 }
+    const file = {
+      id: 'future-major',
+      name: 'future.glb',
+      bytes: await saveModel(scene, 'glb'),
+      mimeType: 'model/gltf-binary',
+      lastModified: 1,
+    }
+    const onSaveAsFirst = vi.fn()
+    const onNewerFormat = vi.fn()
+    await open(file, { onSaveAsFirst, onNewerFormat })
+    expect(onSaveAsFirst).toHaveBeenCalledOnce()
+    expect(onNewerFormat).toHaveBeenCalledWith({
+      format: 'glad-scene3d',
+      fileSchema: 2,
+      appSchema: 1,
+    })
+  })
+
   it('a new scene saves as GLB and opens again with the same tree', async () => {
     const { host, handle } = await open()
     const click = (name: string) =>

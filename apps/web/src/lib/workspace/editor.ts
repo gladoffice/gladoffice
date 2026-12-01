@@ -13,6 +13,7 @@ import {
   type ShellToEditor,
   captureFailure,
   captureFailureError,
+  newerField,
 } from '../../protocol'
 import { STALE_BUILD_EVENT, isStaleChunkError } from '../../stale-build'
 import { Tab, ai, linkedTabs, requests, workspace } from './state.svelte'
@@ -153,6 +154,7 @@ function receive(tab: Tab, data: EditorToShell): void {
       tab.failure = isStaleChunkError(data.message) ? true : data.message
       tab.failureStack = data.stack
       tab.failureLimit = data.limit === true
+      tab.newerFormat = data.newer
       tab.mounted = false
       clearTimeout(tab.autosaveTimer)
     }
@@ -199,7 +201,12 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'save-as-first') {
     // a newer GladOffice's file opens read-only: never saved over, as an import report;
     // a tab reopened after a Save As holds the copy the user just picked
-    if (tab.file && !tab.reopenedOnSave) tab.saveAsFirst = true
+    if (tab.file && !tab.reopenedOnSave) keepNewerFile(tab)
+  } else if (data.type === 'newer-format') {
+    // a newer major opened read-only, what this version reads of it (an SVG's drawing, a 3D
+    // scene's geometry): the strip says so, and the file is never saved over
+    tab.newerFormat = data.newer
+    if (tab.file && !tab.reopenedOnSave) keepNewerFile(tab)
   } else if (data.type === 'font-report') {
     tab.fontReport = data.fonts
   } else if (data.type === 'open-library') {
@@ -221,6 +228,17 @@ function receive(tab: Tab, data: EditorToShell): void {
     else if (data.command === 'version-history') openVersionHistory(tab)
     else if (data.command === 'inspect-document') openInspectDocument(tab)
   }
+}
+
+/**
+ * A newer GladOffice's file is never saved over: the tab's first Save asks where. A linked
+ * tab (an SVG picture or a 3D model of a design) also drops its link, so no Save writes what
+ * this version read of it back into the host over the newer file (shell.md, A file of a
+ * newer version; Linked tabs).
+ */
+function keepNewerFile(tab: Tab): void {
+  tab.saveAsFirst = true
+  tab.link = undefined
 }
 
 /**
@@ -312,6 +330,7 @@ export function connect(tab: Tab): void {
 function initialize(tab: Tab, port: MessagePort): void {
   stopLoading(tab)
   if (tab.failure === true) tab.failure = undefined
+  tab.newerFormat = undefined
   tab.frame!.contentWindow!.postMessage(
     {
       type: 'initialize',
@@ -353,8 +372,9 @@ export async function mountInPage(
   await tab.downloaded
   if (tab.closed || tab.closing) return
   stopLoading(tab)
-  // a new mount of this tab replaces an earlier editor's open failure
+  // a new mount of this tab replaces an earlier editor's open failure and newer-file notice
   if (typeof tab.failure === 'string') tab.failure = undefined
+  tab.newerFormat = undefined
   let handle: EditorHandle | undefined
   let disposed = false
   const previousMount = tab.agentMount,
@@ -465,6 +485,7 @@ export async function mountInPage(
       onImportReport: (summary) => receiveMounted({ type: 'import-report', summary }),
       onFontReport: (fonts) => receiveMounted({ type: 'font-report', fonts }),
       onSaveAsFirst: () => receiveMounted({ type: 'save-as-first' }),
+      onNewerFormat: (newer) => receiveMounted({ type: 'newer-format', newer }),
       onCompositionNotes: (notes) => receiveMounted({ type: 'composition-notes', notes }),
       request: (command) => receiveMounted({ type: 'command', command }),
       // a derived or example document opens in its own tab, as from an island
@@ -503,6 +524,7 @@ export async function mountInPage(
       message: messageForError(error),
       ...(stack ? { stack } : {}),
       ...(isBrowserLimit(error) ? { limit: true } : {}),
+      ...(await newerField(error)),
     })
   }
 }

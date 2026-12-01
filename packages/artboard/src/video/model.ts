@@ -309,12 +309,16 @@ export function fitCues(cues: readonly CueInput[]): CaptionCue[] {
     if (!finite(c.start) || !finite(c.end)) continue
     const start = Math.round(Math.min(Math.max(0, c.start), VIDEO_MAX - CUE_MIN))
     const end = Math.round(Math.min(VIDEO_MAX, Math.max(start + CUE_MIN, c.end)))
+    // a key of a later version is kept and written back (docs/format/glad.md, Unknown keys
+    // inside a field); the four fields are always as above
+    const { words, ...later } = c
     fitted.push({
+      ...later,
       id: c.id || uid(),
       start,
       end,
       text: cueText(String(c.text ?? '')),
-      ...(c.words !== undefined ? { words: c.words } : {}),
+      ...(words !== undefined ? { words } : {}),
     })
   }
   fitted.sort((a, b) => a.start - b.start)

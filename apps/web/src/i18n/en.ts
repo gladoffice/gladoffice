@@ -769,6 +769,10 @@ export const en = {
   openElsewhereEditHere: 'Edit here',
   openElsewhereSaveBlocked:
     '{name} is open in another window, so it was not saved here. Choose Edit here first.',
+  // A file of a newer version (docs/spec/shell.md); read-only opening uses importNewer
+  newerFileTitle: '{name} needs a newer GladOffice',
+  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
+  newerFileGet: 'Get the latest GladOffice',
 }
 
 export type ShellKey = keyof typeof en

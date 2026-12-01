@@ -21,6 +21,18 @@ export const sharedHelpers =
   /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref))\.ts$/
 
 /**
+ * The formats' version rule (`@gladoffice/gladformat/version`) with the newer-file error every
+ * reader throws (`@gladoffice/platform/newer-format`, about 0.4 KB; docs/spec/shell.md, A file
+ * of a newer version) as one chunk, `format-version`: the SVG, Music, Docs and Sheets openings
+ * load the rule already, and the shell loads the error only when an open fails. Left to
+ * Rollup, the error joined a 48 KB shell chunk that the SVG editor's first open then loaded
+ * (1,351 ms of 1,270), and in the `svelte` chunk it put the image editor's first open over
+ * its budget (862 ms of 860). Neither module imports more than the other.
+ */
+export const formatVersion =
+  /\/packages\/(?:gladformat\/src\/version|platform\/src\/newer-format)\.ts$/
+
+/**
  * The reuse helpers that the editors' openings share, each well under 1 KB: markup escaping
  * and base64 (`@gladoffice/platform/escape`, `/base64`), the lazy agent surface, the "does
  * the user type here" check (`@gladoffice/ui/editable-target`), the viewers' lazy

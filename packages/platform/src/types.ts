@@ -11,6 +11,7 @@ import type {
 import type { ExportSettings } from './export-settings'
 import type { FontEmbedSetting, FontEmbedState } from './font-embed'
 import type { DirectoryHandleLike } from './directory-handle'
+import type { NewerFormat } from './newer-format'
 export type EditorKind =
   | 'docs'
   | 'sheets'
@@ -182,6 +183,13 @@ export interface EditorContext {
    * read-only; docs/spec/shell.md).
    */
   onSaveAsFirst?(): void
+  /**
+   * The opened file was made with a newer GladOffice (a higher major) and the editor opened
+   * what it reads of it read-only (an SVG's drawing, a 3D scene's geometry): the shell shows
+   * the newer-file notice and makes the first Save a Save As (docs/spec/shell.md, A file of
+   * a newer version). An editor that cannot open such a file throws `NewerFormatError`.
+   */
+  onNewerFormat?(newer: NewerFormat): void
   /**
    * The fonts the opened file names that draw here in another face, for the shell's font
    * notice (docs/spec/fonts.md, Font substitution notice). Sent once per open.

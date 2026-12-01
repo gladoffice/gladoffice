@@ -766,4 +766,8 @@ export default {
   openElsewhereEditHere: 'यहाँ संपादित करें',
   openElsewhereSaveBlocked:
     '“{name}” दूसरी विंडो में खुली है, इसलिए इसे यहाँ सहेजा नहीं गया। पहले “यहाँ संपादित करें” चुनें।',
+  // English until translated (docs/spec/shell.md, A file of a newer version)
+  newerFileTitle: '{name} needs a newer GladOffice',
+  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
+  newerFileGet: 'Get the latest GladOffice',
 } satisfies ShellStrings

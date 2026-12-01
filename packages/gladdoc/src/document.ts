@@ -72,7 +72,11 @@ export function readDocumentJson(text: string): GladdocDocument {
   }
   if (!isObj(v)) return fail('field', 'not a JSON object')
   if (v.format !== 'gladdoc') fail('field', 'format is not "gladdoc"')
-  const newer = readVersion(v, { schema: GLADDOC_SCHEMA, minor: GLADDOC_MINOR }, 'document', fail)
+  const newer = readVersion(
+    v,
+    { format: 'gladdoc', schema: GLADDOC_SCHEMA, minor: GLADDOC_MINOR },
+    fail,
+  )
   for (const k of Object.keys(v))
     if (!(DOCUMENT_FIELDS as readonly string[]).includes(k)) {
       if (!newer) fail('field', `unknown field "${k}"`)

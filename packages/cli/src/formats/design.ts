@@ -42,7 +42,7 @@ import type { OpCatalogBody } from '@gladoffice/platform/op-catalog'
 import { DOC_INFO_OP, docInfoEntry } from './doc-info'
 import { modelLibraryDir, pictureLibrary, templatesDir } from '../resources'
 import { forEachModelSource, modelRefId } from '@gladoffice/artboard/template-rules/model-sources'
-import { CliError, EXIT, unavailable, type Warning } from '../result'
+import { CliError, EXIT, newerFormatError, unavailable, type Warning } from '../result'
 import { didYouMean } from '../suggest'
 import { isEmptyFolder, isGladFolder, readInput, realizedPath, writeChecked } from '../fs'
 import { readPackageFolder, writePackageFolder } from '../package-folder'
@@ -83,6 +83,8 @@ export async function parseDesign(
     embedAssetPictures(entries)
     return await readGladEntries(entries, notes)
   } catch (err) {
+    const newer = newerFormatError(err)
+    if (newer) throw newer
     const message = err instanceof Error ? err.message : String(err)
     const invalid = /^Not a valid \.glad design file: /
     throw new CliError(
@@ -93,9 +95,7 @@ export async function parseDesign(
       undefined,
       {
         reason: 'invalid_file',
-        suggestion: invalid.test(message)
-          ? 'run `gladoffice design check <file>` for the details'
-          : 'update GladOffice (the CLI and the MCP server) to read this file',
+        suggestion: 'run `gladoffice design check <file>` for the details',
       },
     )
   }
@@ -184,6 +184,26 @@ export function readNoteIssues(
         fix: 'set a valid value with design apply (guide design lists each field)',
       }
     }),
+    // a key inside a field that the format does not define: kept, but no version reads it
+    // (docs/format/glad.md, Unknown keys inside a field)
+    ...(notes.unknown ?? []).map((place) => {
+      const page = names.indexOf(/^pages\/(.+)\.json: /.exec(place)?.[1] ?? '')
+      return {
+        code: 'unknown_field',
+        level: 'warning' as const,
+        path: page < 0 ? 'document' : `page ${page}`,
+        message: `${place}: a key the .glad format does not define; GladOffice keeps it but nothing reads it`,
+        fix: 'remove it, or move another tool\'s data into "extensions"',
+      }
+    }),
+    // a file in the package that is not part of it: the next save leaves it out
+    ...(notes.extra ?? []).map((entry) => ({
+      code: 'unknown_entry',
+      level: 'warning' as const,
+      path: 'document',
+      message: `${entry}: not part of the .glad package (a media file nothing uses, or another file); GladOffice leaves it out when it saves`,
+      fix: 'keep other files outside the package, or refer to the media file from the design',
+    })),
   ]
 }
 
@@ -596,4 +616,9 @@ export function designGuideText(group?: string, pictures = pictureLibrary() !== 
 export const DESIGN_SCHEMA_CODES = ['schema', 'unknown_element'] as const
 
 /** The codes reading a design gives, as check issues and as command warnings (readNoteIssues). */
-export const GLAD_READ_CODES = ['newer_minor', 'value_reset'] as const
+export const GLAD_READ_CODES = [
+  'newer_minor',
+  'value_reset',
+  'unknown_field',
+  'unknown_entry',
+] as const

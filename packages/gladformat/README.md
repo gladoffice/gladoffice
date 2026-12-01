@@ -22,9 +22,10 @@ imports it from here and never keeps its own.
   `conflictLines(files, isText)`, `MEDIA_ENTRY`, `mediaName(data, ext)`, `badMedia(files)`,
   `lfEntries(files, isText)` (the text entries with CRLF line ends read as LF).
 - Version (also `@gladoffice/gladformat/version`, used by `music-core` for `.gladmusic`):
-  `readVersion(envelope, mine, noun, fail)`, the forward-compatibility rule the formats
+  `readVersion(envelope, mine, fail)`, the forward-compatibility rule the formats
   share (`"schema"` is the major and an optional `"minor"` counts additions: a higher major is
-  refused, a higher minor opens with unknown envelope fields ignored and the file read-only,
+  refused with `NewerFormatError` of `@gladoffice/platform/newer-format`, naming
+  `mine.format`, which the shell words in the user's language; a higher minor opens with unknown envelope fields ignored and the file read-only,
   an unknown field at the reader's own minor stays an error) and `newerMinorNotice`
   (docs/spec/gladdoc.md, one forward-compatibility rule).
 

@@ -3,6 +3,7 @@
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { COMMON_ELEMENT_FIELDS, DOC_FIELDS, ELEMENT_FIELDS, PAGE_FIELDS } from './glad-fields'
+import { NESTED_FIELDS } from './glad-nested-fields'
 import { GLAD_ELEMENT_TYPES } from './glad-schema'
 
 describe('.glad strict fields', () => {
@@ -12,15 +13,24 @@ describe('.glad strict fields', () => {
       new URL('../../../../tools/gen-glad-fields.ts', import.meta.url),
     )
     const { gladFields } = (await import(/* @vite-ignore */ generator)) as {
-      gladFields(): { doc: string[]; page: string[]; elements: Record<string, string[]> }
+      gladFields(): {
+        doc: string[]
+        page: string[]
+        elements: Record<string, string[]>
+        nested: Record<string, string[]>
+      }
     }
     // run `bun run gen:glad-fields` when this fails
+    const { nested, ...levels } = gladFields()
     expect({
       doc: DOC_FIELDS,
       page: PAGE_FIELDS,
       common: COMMON_ELEMENT_FIELDS,
       elements: ELEMENT_FIELDS,
-    }).toEqual(gladFields())
+    }).toEqual(levels)
+    expect(
+      Object.fromEntries(Object.entries(NESTED_FIELDS).map(([path, k]) => [path, k.split(' ')])),
+    ).toEqual(nested)
     expect(Object.keys(ELEMENT_FIELDS).sort()).toEqual([...GLAD_ELEMENT_TYPES].sort())
   }, 120_000)
 })

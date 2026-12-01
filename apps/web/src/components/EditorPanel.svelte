@@ -36,7 +36,13 @@
   aria-labelledby="tab-{tab.id}"
   hidden={workspace.active !== tab.id}
 >
-  {#if tab.failure && tab.failureLimit}
+  {#if typeof tab.failure === 'string' && tab.newerFormat}
+    <!-- made with a newer GladOffice: nothing to retry or report, a newer version to get;
+         loaded only for such a file (docs/spec/shell.md, A file of a newer version) -->
+    {#await import('./NewerFileNotice.svelte') then notice}
+      <notice.default name={tab.title} opened={false} />
+    {/await}
+  {:else if tab.failure && tab.failureLimit}
     <!-- a known browser limit, not a fault: nothing to retry or report (shell.md, Opening) -->
     <div class="editor-loading editor-error" role="status">
       <h2>{t('browserCannotOpenTitle', { name: tab.title })}</h2>
@@ -76,6 +82,13 @@
   {/if}
   {#if tab.kind === 'slides' || tab.kind === 'design'}
     <ImportStrip {tab} />
+  {/if}
+  <!-- a newer file opened read-only: a newer major (SVG, 3D), or a newer minor an editor
+       reports with no strip of its own (SVG, 3D; Slides and Design say it in theirs) -->
+  {#if !tab.failure && (tab.newerFormat || (tab.importSummary?.newer && tab.kind !== 'slides' && tab.kind !== 'design'))}
+    {#await import('./NewerFileNotice.svelte') then notice}
+      <notice.default name={tab.title} opened />
+    {/await}
   {/if}
   {#if tab.fontReport?.length}
     <!-- loaded with the first font report (docs/spec/fonts.md, Font substitution notice) -->

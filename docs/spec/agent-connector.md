@@ -416,12 +416,18 @@ valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_
 Every error code has exactly one exit code (`EXIT_CODES`, `packages/cli/src/result.ts`;
 a `CliError` takes its exit code from it, so a code never sits under two):
 
-| Exit          | Codes                                                                                                                                                                                                                                                                                                                               |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 usage       | `unknown_command`, `unknown_option`, `unknown_parameter`, `missing_argument`, `invalid_argument`, `invalid_json`, `invalid_usage`, `unknown_op`, `unknown_field`, `op_rejected`, `unresolved_placeholder`, `target_not_found`, `out_of_range`, `sheet_not_found`, `unsupported`, `file_open_in_app`, `live_refused`, `setup_failed` |
-| 2 file        | `file_not_found`, `invalid_file`, `output_exists`, `outside_allowed_roots`, `resource_limit`                                                                                                                                                                                                                                        |
-| 3 failed      | `conversion_failed`, `restart_required`                                                                                                                                                                                                                                                                                             |
-| 4 unavailable | `unavailable`, `live_unavailable`                                                                                                                                                                                                                                                                                                   |
+| Exit    | Codes                                                                                                                                                                                                                                                                                                                               |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 usage | `unknown_command`, `unknown_option`, `unknown_parameter`, `missing_argument`, `invalid_argument`, `invalid_json`, `invalid_usage`, `unknown_op`, `unknown_field`, `op_rejected`, `unresolved_placeholder`, `target_not_found`, `out_of_range`, `sheet_not_found`, `unsupported`, `file_open_in_app`, `live_refused`, `setup_failed` |
+| 2 file  | `file_not_found`, `invalid_file`, `newer_format`, `output_exists`, `outside_allowed_roots`, `resource_limit`                                                                                                                                                                                                                        |
+
+`newer_format` is a file made with a newer GladOffice: a newer major version of its format
+(docs/format/README.md, Versions and extensions), from any reader (`.glad`, `.gladdoc`,
+`.gladsheet`, `.gladmusic`, the SVG model, the 3D scene's extras). Its `detail` is
+`{ format, file_schema, app_schema }` and its suggestion is to update GladOffice. Before
+2026-11-30 the same file was `invalid_file` or `conversion_failed`.
+| 3 failed | `conversion_failed`, `restart_required` |
+| 4 unavailable | `unavailable`, `live_unavailable` |
 
 0 is success, `partial` included (the human output starts with `partial:`). 5 is a
 checker run with `--fail-on` that found an issue at that level: the output is the success
