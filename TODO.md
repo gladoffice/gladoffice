@@ -32,7 +32,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 **C. Content in progress**
 
 - [ ] Finish the /help guide pages 1–7 and the /docs developer section 1–8; every translation goes to Dot packages (2026-12-01)
-- [ ] Dot packages: the SW1 site patch, the next UI translation package and LX2 (picture tags) (2026-12-01)
+- [ ] Dot packages: the SW1 site patch, the next UI translation package and LX2 (picture tags) (2026-12-01) — The remaining Patchwork Gye Busan layout is fixed on `tmpl/patchwork-fix`.
 
 **D. Push and release day**
 
