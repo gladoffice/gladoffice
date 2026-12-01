@@ -203,7 +203,8 @@ The dialog of version-history.md, with its versions read from git:
   each with its date and time and its message's first line (the note of Save with note, or
   the generated message) in place of the size. A version's **note** (below) shows under it:
   its first 500 characters (then `…`); a note over 64 KiB, which only another program can
-  write, is not loaded and shows as `…`.
+  write, is not loaded and shows as `…`. Such a note is marked cut (`noteCut`) and **Edit
+  note…** is off for it, so the shortened text never replaces the whole note.
 - **What changed** (the "summary of what changed" of the owner's decision): the selected
   version's row shows one more line, the summary of what that version changed against the
   version before it, worded as the messages are (`commitSummary`), reading only the entries
@@ -213,8 +214,10 @@ The dialog of version-history.md, with its versions read from git:
   change several documents: a summary belongs to the document's path and the commit, and a
   result for an earlier selection is dropped.
 - **Preview** opens the version's bytes in a new tab, **read-only** (`Tab.readOnly`, the
-  editor's own read-only state the shell already sets for a file open in another window); a
-  local version's Preview stays an editable copy, as today. A package version is
+  editor's own read-only state the shell already sets for a file open in another window; an
+  editor without one, such as SVG, is made `inert`, so it takes no input at all, the same
+  for a file open in another window); a local version's Preview stays an editable copy, as
+  today. A package version is
   the folder's entries at that commit packed into the ZIP form (`packPackage`). A version over
   the package limits is refused before anything of it is loaded (sizes from the object
   headers); the native side frames one blob at a time into its answer.
@@ -230,7 +233,8 @@ The dialog of version-history.md, with its versions read from git:
   whatever form the version was kept in), and its version's message is
   `Restore to <date time> version`. Later saves are ordinary saves. So a restore is undone by
   restoring the version before it, and no file is replaced, moved or rolled back for it. The
-  mark is not kept across a restart: a recovered tab saves as an ordinary one.
+  mark is kept with the session's tabs (`SessionTab.restoredFrom`), so a tab recovered after a
+  restart still asks.
 - **Edit note…** (owner decision, 2026-12-01; approved extra UI): adds, changes or removes a
   short note on the selected version, in the same dialog frame as Save with note. Notes are
   **git notes** (`refs/notes/commits`): they survive, travel with the repository and change
@@ -320,7 +324,9 @@ reached through a link refused, Save As's copy decided by the same package's oth
 fresh membership, `info/attributes` from the common folder, an outside agent's edits kept
 pending during a save, the folder entries handed to the caller and not kept, notes capped,
 a git Preview read-only, the change summary keyed by path and commit, and two tests made to
-reach their named outcomes.
+reach their named outcomes. Its re-check (on 34586208a0, 4 P2): the Restore mark kept across
+a restart, an outside agent's edits requeued when a save starts during the folder lookup, an
+editor without its own read-only state made inert, and a cut note not editable.
 
 ## Owner answers (2026-12-01)
 
@@ -377,6 +383,7 @@ Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 - `Save As commits in the destination's history folder`
 - `in a git folder Save As to a package's other form is a copy that makes no version`
 - `a git folder's Preview is read-only: its editor takes no edit`
+- `a note shown cut short is never edited from that text`
 - `Restore reopens the version unsaved and writes nothing; its Save asks first and is the next version`
 - `an outside agent's edits are a version only while the folder keeps history and no save covered them`
 - `an outside agent's own save is committed as the bytes it wrote`

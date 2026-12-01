@@ -114,21 +114,30 @@ const svgFile = (bytes: number[]) => new Map([['', new Uint8Array(bytes)]])
 const deck: OfficeFile = { ...source, id: 'deck', name: 'Deck.glad', mimeType: 'x', form: 'folder' }
 
 /** the tab's editor mounted: its saves capture its file with `bytes` ([2] unless given) */
-async function mount(tab: Tab, file: OfficeFile, bytes: OfficeFile['bytes'] = new Uint8Array([2])) {
+async function mount(
+  tab: Tab,
+  file: OfficeFile,
+  bytes: OfficeFile['bytes'] = new Uint8Array([2]),
+  readOnlyState = true,
+) {
   const handle = {
     save: vi.fn(async (): Promise<EditorCapture> => ({ ...file, bytes })),
-    setReadOnly: vi.fn(),
+    ...(readOnlyState ? { setReadOnly: vi.fn() } : {}),
     dispose: vi.fn(),
   }
-  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+  const container = document.createElement('div')
+  await workspace.mountInPage(tab, container, async () => ({
     mountEditor: async (_container: HTMLElement, _context: EditorContext) =>
       handle as unknown as EditorHandle,
   }))
   expect(tab.mounted).toBe(true)
-  editors.set(tab, handle)
+  editors.set(tab, { ...handle, container })
   return tab
 }
-const editors = new WeakMap<Tab, { setReadOnly: ReturnType<typeof vi.fn> }>()
+const editors = new WeakMap<
+  Tab,
+  { setReadOnly?: ReturnType<typeof vi.fn>; container: HTMLElement }
+>()
 const mounted = (kind: EditorKind = 'svg', file: OfficeFile = source) =>
   mount(workspace.createTab(kind, file), file)
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
@@ -259,10 +268,14 @@ it("a git folder's Preview is read-only: its editor takes no edit", async () => 
   const copy = previewFile(tab, { ...source, bytes: new Uint8Array([7]) }, 'then', true)
   await mount(copy, copy.file!)
   expect(editors.get(copy)!.setReadOnly).toHaveBeenCalledWith(true)
+  // an editor with no read-only state of its own (SVG) takes no input at all
+  const svg = previewFile(tab, { ...source, bytes: new Uint8Array([8]) }, 'earlier', true)
+  await mount(svg, svg.file!, undefined, false)
+  expect(editors.get(svg)!.container.inert).toBe(true)
   // a local Preview stays an editable copy
   const local = previewFile(tab, source, 'then')
-  await mount(local, local.file!)
-  expect(editors.get(local)!.setReadOnly).not.toHaveBeenCalled()
+  await mount(local, local.file!, undefined, false)
+  expect(editors.get(local)!.container.inert).not.toBe(true)
 })
 
 it('Restore reopens the version unsaved and writes nothing; its Save asks first and is the next version', async () => {
@@ -337,6 +350,12 @@ it("an outside agent's edits are a version only while the folder keeps history a
   } finally {
     vi.useRealTimers()
   }
+})
+
+it('a note shown cut short is never edited from that text', async () => {
+  const cut = { id: 'c1', time: 1, message: 'Save', note: 'a…', noteCut: true as const }
+  expect(await shell.editGitNote('/work/report', cut)).toBe(false)
+  expect(f.git.setNote).not.toHaveBeenCalled()
 })
 
 it("an outside agent's own save is committed as the bytes it wrote", async () => {

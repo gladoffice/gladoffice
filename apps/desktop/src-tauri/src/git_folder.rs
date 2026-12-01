@@ -20,6 +20,9 @@ pub struct Version {
     pub message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    /// the note is shown cut short (or not loaded, over the size limit): never edited from it
+    #[serde(rename = "noteCut", skip_serializing_if = "std::ops::Not::not")]
+    pub note_cut: bool,
 }
 
 /// What a version changed against the version before it, by entry name below the document

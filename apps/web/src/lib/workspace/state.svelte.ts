@@ -47,6 +47,8 @@ export interface SessionTab {
   dirty: boolean
   /** the user named the tab (`Tab.renamed`) */
   renamed?: boolean
+  /** Restore reopened it on a version (`Tab.restoredFrom`): its Save still asks first */
+  restoredFrom?: string
 }
 interface SavedSession {
   tabs: SessionTab[]
@@ -371,6 +373,7 @@ function saveSession(): Promise<void> {
         title: tab.title,
         dirty: tab.dirty,
         ...(tab.renamed ? { renamed: true } : {}),
+        ...(tab.restoredFrom !== undefined ? { restoredFrom: tab.restoredFrom } : {}),
       })),
     active: workspace.active,
   }
@@ -540,6 +543,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       // a document that was never saved is unsaved work only if the session says so
       const dirty = saved.dirty || (!!original && hasRecoveryChanges(original, recovery))
       const tab = createTab(saved.kind, file, { ...saved, dirty }, false)
+      tab.restoredFrom = saved.restoredFrom
       if (recovery) restoredFrom(tab, recovery)
       if (dirty) recovered += 1
     }

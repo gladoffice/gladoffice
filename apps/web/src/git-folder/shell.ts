@@ -121,14 +121,14 @@ const outside = outsideEdits<Tab>((tab, tools) => {
   if (!tab.dirty || tab.closed) return
   // a save is under way (its note asked, its type chosen…): the edits stay pending, and only
   // that save, once it completes, covers them (`savedOutsideEdits`)
-  if (tab.saveRunning) {
-    for (const tool of tools) outside.note(tab, tool)
-    return
-  }
+  const later = () => tools.forEach((tool) => outside.note(tab, tool))
+  if (tab.saveRunning) return later()
   // checked afresh when it fires: the folder may have stopped keeping history meanwhile
   void planGitSave(tab).then((plan) => {
-    if (plan && tab.dirty && !tab.closed)
-      void outsideSave?.(tab, outsideAiMessage(agentName(), tools))
+    if (!plan || !tab.dirty || tab.closed) return
+    // a save that started during the lookup: the same
+    if (tab.saveRunning) later()
+    else void outsideSave?.(tab, outsideAiMessage(agentName(), tools))
   })
 })
 
@@ -212,6 +212,8 @@ export async function gitVersionSummary(
 
 /** Edit note… on a version: asks, then stores it; true when it changed. */
 export async function editGitNote(path: string, version: GitVersion): Promise<boolean> {
+  // a note shown cut short is never edited from that text: it would replace the whole note
+  if (version.noteCut) return false
   const note = await askText({
     title: t('versionEditNote'),
     label: t('versionNote'),

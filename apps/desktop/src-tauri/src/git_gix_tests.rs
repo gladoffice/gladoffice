@@ -421,11 +421,17 @@ fn a_long_note_is_listed_short_and_a_huge_one_is_not_loaded() {
     let (dir, document) = project("long-note");
     let id = Gix.commit(&document, "one", None).unwrap().unwrap();
     Gix.set_note(&document, &id, &"a".repeat(MAX_NOTE_CHARS + 10)).unwrap();
-    let note = Gix.log(&document, 1).unwrap()[0].note.clone().unwrap();
+    let listed = &Gix.log(&document, 1).unwrap()[0];
+    let note = listed.note.clone().unwrap();
     assert_eq!(note.chars().count(), MAX_NOTE_CHARS + 1);
     assert!(note.ends_with('…'));
+    // marked cut: the dialog never edits it from this text
+    assert!(listed.note_cut);
     Gix.set_note(&document, &id, &"b".repeat(MAX_NOTE_BYTES as usize + 1)).unwrap();
-    assert_eq!(Gix.log(&document, 1).unwrap()[0].note.as_deref(), Some("…"));
+    let listed = &Gix.log(&document, 1).unwrap()[0];
+    assert_eq!((listed.note.as_deref(), listed.note_cut), (Some("…"), true));
+    Gix.set_note(&document, &id, "short").unwrap();
+    assert!(!Gix.log(&document, 1).unwrap()[0].note_cut);
     std::fs::remove_dir_all(&dir).unwrap();
 }
 

@@ -438,7 +438,11 @@ export async function mountInPage(
       else if (message.type === 'ai') endpoint.setAi(message.available, message.pictures)
       else if (message.type === 'outside-ai') handle?.setOutsideAi?.(message.names)
       else if (message.type === 'theme') handle?.setTheme?.(theme.effective)
-      else if (message.type === 'read-only') handle?.setReadOnly?.(message.readOnly)
+      // an editor with no read-only state of its own takes no input at all (shell.md)
+      else if (message.type === 'read-only') {
+        if (handle?.setReadOnly) handle.setReadOnly(message.readOnly)
+        else container.inert = message.readOnly
+      }
       // the shell's hand-over shows no focus ring (shell.md, Focus), as in an island's frame
       else if (message.type === 'focus') focusWithoutRing(window, () => handle?.focus?.())
       // the editor prints itself; printing this page would print the shell

@@ -298,7 +298,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         new CustomEvent('gladoffice-theme-changed', { detail: { theme: data.theme } }),
       )
     } else if (data.type === 'read-only') {
-      handle?.setReadOnly?.(data.readOnly)
+      // an editor with no read-only state of its own takes no input at all (shell.md)
+      if (handle?.setReadOnly) handle.setReadOnly(data.readOnly)
+      else document.body.inert = data.readOnly
     } else if (data.type === 'lang') {
       currentLang = data.lang
       applyDocumentLanguage(data.lang)

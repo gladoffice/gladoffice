@@ -224,8 +224,12 @@
         >
       {/if}
       {#if chosen && 'git' in chosen}
-        <button type="button" data-command="dialog.version-history.note" onclick={editNote}
-          >{t('versionEditNote')}</button
+        <!-- a note shown cut short is never edited from that text (git-folder.md) -->
+        <button
+          type="button"
+          data-command="dialog.version-history.note"
+          disabled={!!chosen.git.noteCut}
+          onclick={editNote}>{t('versionEditNote')}</button
         >
       {/if}
       <button

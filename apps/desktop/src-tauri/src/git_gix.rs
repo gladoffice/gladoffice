@@ -475,25 +475,26 @@ fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str
     Ok(Some(id.to_string()))
 }
 
-/// A commit's note, from `refs/notes/commits` (flat or fanned out names); none when absent.
-fn note_of(repo: &gix::Repository, notes_tree: Option<&gix::Tree<'_>>, id: &str) -> Result<Option<String>, String> {
-    let Some(tree) = notes_tree else { return Ok(None) };
+/// A commit's note, from `refs/notes/commits` (flat or fanned out names; none when absent),
+/// and whether it is cut short (over the listed
+/// length, or not loaded at all over the size limit: a note written elsewhere can be any size).
+fn note_of(repo: &gix::Repository, notes_tree: Option<&gix::Tree<'_>>, id: &str) -> Result<(Option<String>, bool), String> {
+    let Some(tree) = notes_tree else { return Ok((None, false)) };
     let entry = match tree.lookup_entry_by_path(id).map_err(err)? {
         Some(entry) => Some(entry),
         None => tree.lookup_entry_by_path(format!("{}/{}", &id[..2], &id[2..])).map_err(err)?,
     };
-    let Some(entry) = entry else { return Ok(None) };
-    // a note written elsewhere can be any size: one over the limit is not loaded
+    let Some(entry) = entry else { return Ok((None, false)) };
     if repo.find_header(entry.object_id()).map_err(err)?.size() > MAX_NOTE_BYTES {
-        return Ok(Some("…".into()));
+        return Ok((Some("…".into()), true));
     }
     let blob = repo.find_blob(entry.object_id()).map_err(err)?;
     let text = blob.data.to_str_lossy();
     let text = text.trim_end();
-    Ok(Some(match text.char_indices().nth(MAX_NOTE_CHARS) {
-        Some((at, _)) => format!("{}…", &text[..at]),
-        None => text.to_owned(),
-    }))
+    Ok(match text.char_indices().nth(MAX_NOTE_CHARS) {
+        Some((at, _)) => (Some(format!("{}…", &text[..at])), true),
+        None => (Some(text.to_owned()), false),
+    })
 }
 
 fn notes_tree(repo: &gix::Repository) -> Result<Option<gix::Tree<'_>>, String> {
@@ -601,11 +602,13 @@ impl GitStore for Gix {
                 continue;
             }
             let id = info.id.to_string();
+            // only the notes of the versions listed are read
+            let (note, note_cut) = note_of(&repo, notes.as_ref(), &id)?;
             versions.push(Version {
                 time: commit.time().map_err(err)?.seconds * 1000,
                 message: commit.message_raw_sloppy().to_str_lossy().lines().next().unwrap_or_default().to_owned(),
-                // only the notes of the versions listed are read
-                note: note_of(&repo, notes.as_ref(), &id)?,
+                note,
+                note_cut,
                 id,
             });
             if versions.len() >= limit {

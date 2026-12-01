@@ -554,6 +554,8 @@ export interface GitVersion {
   /** the message's first line */
   message: string
   note?: string
+  /** the note is shown cut short (or not loaded): it is never edited from this text */
+  noteCut?: true
 }
 
 /** What a version changed against the one before it, by entry name (`''`: a single file). */
