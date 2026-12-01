@@ -301,12 +301,9 @@ export const OPS = {
     note: 'Add an image from a data URL; x, y is its top-left corner',
     fields: {
       ...placement,
-      href: text(
-        'a data:image/png, jpeg, gif, webp or svg+xml URL; in the app also "attachment:<index>", a picture the user attached',
-        {
-          pattern: '^data:image/(png|jpeg|gif|webp|svg\\+xml)[;,]',
-        },
-      ),
+      href: text('a data:image/png, jpeg, gif, webp or svg+xml URL or "attachment:<n>"', {
+        pattern: '^data:image/(png|jpeg|gif|webp|svg\\+xml)[;,]',
+      }),
       x: px(),
       y: px(),
       width: size(),
