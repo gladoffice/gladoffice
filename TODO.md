@@ -835,6 +835,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
+- [ ] Desktop git folder (owner 2026-12-01): opt-in per folder, one repo; .glad/.gladdoc/.gladsheet saved unpacked as <name>.<ext>/ folders, .svg/.gladmusic as files; auto-commit on save, AI edits as their own commits; version history backed by git (history, compare, restore; no git jargon, no branches in v1); Export as single file; gitoxide or system git; remote sync is step 2.
 - [ ] First-open budget headroom for the image editor and the music editor (2026-12-01): move code to a later tier before touching a budget — spec: docs/spec/architecture.md (Build and hosting, Chunk grouping rules)
 - [ ] Exported fly-through runtimes embed only the theme the deck uses (2026-11-28, from batch39 build 9: ST1 grew strip 14.0 → 15.6 KiB and road, space and space-3d by about 2 KiB, because space/paint.ts imports roadTheme): fill the runtime's theme registry from the deck JSON instead of importing STRIP_THEMES/ROAD_THEMES; saves about 2.5-3 KiB in strip and 1.3-1.5 KiB in road and space. Move to Alpha only if a runtime reaches 80 % of its budget (strip 19.2 KiB, road and space 32 KiB); ST2 adds 3 strip themes (about 0.4 KiB)
 - [ ] Fixed camera: drag handles for scene objects on the canvas (owner, 2026-11-28: Beta; Alpha edits them by numbers in the Stage mode panel; spec docs/spec/fly-through.md, 13)
