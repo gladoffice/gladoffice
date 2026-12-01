@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The libraries' addresses (docs/spec/libraries.md, 1): the picture, SVG asset and sound
-// libraries' `#/pictures`, `#/svg-assets` and `#/sounds` with their view (`category`, `q`) and
+// libraries' `#/pictures`, `#/svg-assets` and `#/sounds` with their view (`category`, `q`, and
+// the image library's `medium`) and
 // where they were opened (`from`, `insert`, `into`); the template gallery and the music
 // library keep their own parameters and take the same origin after them. Pure, no DOM.
 import { FEATURE_SVG } from '@gladoffice/platform/features'
@@ -24,6 +25,8 @@ export interface LibraryView extends LibraryOrigin {
   category?: string
   /** the search words; none is no search */
   query?: string
+  /** the image library's Medium filter, a medium group (packages/templates/IMAGES.md §12); none is Any medium */
+  medium?: string
 }
 
 /** a stable id: a subject group, an asset category, a sound category */
@@ -72,10 +75,13 @@ export function parseLibraryAddress(
   const params = new URLSearchParams(match[2] ?? '')
   const category = params.get('category')
   const query = params.get('q')?.trim()
+  // only the image library has a Medium filter
+  const medium = library === 'pictures' ? params.get('medium') : null
   return {
     library,
     ...(category && ID.test(category) ? { category } : {}),
     ...(query && query.length <= MAX_QUERY ? { query } : {}),
+    ...(medium && ID.test(medium) ? { medium } : {}),
     ...readOrigin(params, isOpen),
   }
 }
@@ -86,6 +92,7 @@ export function libraryAddress(view: LibraryView): string {
   if (view.category) params.append('category', view.category)
   const query = view.query?.trim()
   if (query) params.append('q', query)
+  if (view.medium && view.library === 'pictures') params.append('medium', view.medium)
   addOrigin(params, view)
   const search = params.toString()
   return search ? `${libraryRoute(view.library)}?${search}` : libraryRoute(view.library)

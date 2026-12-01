@@ -41,6 +41,7 @@ import {
   PictureSourceError,
   searchLibrary,
 } from '../formats/pictures'
+import { MEDIUM_GROUPS } from '@gladoffice/templates/picture-records'
 import { outputDirectory } from '../formats/render'
 import { AudioSourceError, addTemplateMusic, readAudioSources } from '../formats/design-audio'
 import { templateMusic } from '@gladoffice/artboard/utils/template-sound'
@@ -680,6 +681,14 @@ async function pictures(query: string, args: ParsedArgs): Promise<CommandResult>
       { supported: ORIENTATIONS },
       { reason: 'invalid_argument' },
     )
+  const medium = flagString(args, 'medium')
+  if (medium !== undefined && !(MEDIUM_GROUPS as readonly string[]).includes(medium))
+    throw new CliError(
+      EXIT.usage,
+      `--medium must be one of: ${MEDIUM_GROUPS.join(', ')}`,
+      { supported: MEDIUM_GROUPS },
+      { reason: 'invalid_argument' },
+    )
   const kind = flagString(args, 'kind')
   if (kind !== undefined && !(PICTURE_SEARCH_KINDS as readonly string[]).includes(kind))
     throw new CliError(
@@ -699,6 +708,7 @@ async function pictures(query: string, args: ParsedArgs): Promise<CommandResult>
     ...(orientation ? { orientation: orientation as (typeof ORIENTATIONS)[number] } : {}),
     ...(aspect ? { aspect } : {}),
     ...(kind ? { kind: kind as (typeof PICTURE_SEARCH_KINDS)[number] } : {}),
+    ...(medium ? { medium } : {}),
   })
   return {
     summary: pictures.length

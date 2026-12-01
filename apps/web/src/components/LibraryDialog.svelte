@@ -122,13 +122,14 @@
     }
   }
 
-  /** each rail entry's address: the library on that category, with the search kept */
+  /** each rail entry's address: the library on that category, with the search and medium kept */
   const href = (category: string | undefined) =>
     view
       ? libraryAddress({
           library: view.library,
           ...(category ? { category } : {}),
           query: view.query,
+          medium: view.medium,
         })
       : ''
   const common = $derived({
@@ -180,6 +181,7 @@
         {#if view.library === 'pictures'}
           <View
             {...common}
+            medium={view.medium}
             heading={names.pictures()}
             onpick={(pick: PicturePick) => choose(pick.name, choices.pictures(pick))}
           />

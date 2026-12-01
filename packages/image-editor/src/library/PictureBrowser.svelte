@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The picture browser (docs/spec/libraries.md, 1 and 7; gallery-frame.md, The image library
      browser): the gallery frame without its dialog. The rail lists the 14 subject groups with
-     their counts; the top bar has the search box, the Kind and Orientation selects, the twelve
+     their counts; the top bar has the search box, the Kind, Orientation and Medium selects, the twelve
      colour swatches and Transparent background; the grid of thumbnails grows by 60 as it
      scrolls. A click or Enter chooses. The host gives the first category and search (the
      shell's address) and hears of every change; the editor's own dialog (LibraryBrowser) and
@@ -17,6 +17,7 @@
     COLOURS,
     KINDS,
     loadLibrary,
+    MEDIUMS,
     ORIENTATIONS,
     PAGE,
     type BrowseHit,
@@ -32,6 +33,7 @@
     lang,
     category,
     query: initialQuery,
+    medium: initialMedium,
     href,
     onView,
     onpick,
@@ -44,10 +46,12 @@
     category?: string
     /** the search words (the address's `q`) */
     query?: string
+    /** the Medium filter's choice (the address's `medium`); undefined is Any medium */
+    medium?: string
     /** each rail entry's address: the entries become links */
     href?: (category: string | undefined) => string
-    /** the user changed the category or the search */
-    onView?: (view: { category?: string; query: string }) => void
+    /** the user changed the category, the search or the medium */
+    onView?: (view: { category?: string; query: string; medium?: string }) => void
     /** a picture was chosen (a click, or Enter on its card) */
     onpick: (pick: LibraryPick) => void | Promise<void>
     /** the name of the picture being placed: its card shows busy, the others wait */
@@ -65,6 +69,9 @@
   let orientation = $state<BrowseOptions['orientation'] | ''>('')
   let colour = $state('')
   let cutout = $state(false)
+  /** the Medium filter's choice: one of MEDIUMS, '' for Any medium */
+  const knownMedium = (id: string | undefined) => (MEDIUMS.some(([m]) => m === id) ? id! : '')
+  let medium = $state(untrack(() => knownMedium(initialMedium)))
   /** the chosen subject group; undefined is All */
   let group = $state<string | undefined>(untrack(() => category))
   /** each group's count for the filters and the query, without the group */
@@ -109,6 +116,12 @@
     })
   })
   $effect(() => {
+    const wanted = knownMedium(initialMedium)
+    untrack(() => {
+      if (wanted !== medium) medium = wanted
+    })
+  })
+  $effect(() => {
     const wanted = initialQuery ?? ''
     untrack(() => {
       // the host may tidy the words (spaces): only other words are a new search
@@ -126,6 +139,7 @@
       ...(orientation ? { orientation } : {}),
       ...(colour ? { colour } : {}),
       ...(cutout ? { cutout: true } : {}),
+      ...(medium ? { medium } : {}),
       ...(group ? { group } : {}),
       offset,
       n: PAGE,
@@ -167,7 +181,7 @@
 
   // a new search when a filter changes (the text box waits for a pause in typing)
   $effect(() => {
-    void [kind, orientation, colour, cutout, group, library]
+    void [kind, orientation, colour, cutout, medium, group, library]
     untrack(() => void search())
   })
   let typing: ReturnType<typeof setTimeout> | undefined
@@ -177,15 +191,24 @@
   }
   $effect(() => () => clearTimeout(typing))
 
+  /** the view the host's address shows: the category, the search and the medium */
+  const report = () =>
+    onView?.({ ...(group ? { category: group } : {}), query, ...(medium ? { medium } : {}) })
+
   function onQuery(text: string) {
     query = text
     typed()
-    onView?.({ ...(group ? { category: group } : {}), query })
+    report()
   }
 
   function onChoose(id: string | undefined) {
     group = id
-    onView?.({ ...(id ? { category: id } : {}), query })
+    report()
+  }
+
+  function onMedium(id: string) {
+    medium = knownMedium(id)
+    report()
   }
 
   /** the rail: the subject groups in the index's order, each with its count */
@@ -290,6 +313,16 @@
             ...ORIENTATIONS.map(([id, key]) => ({ value: id, label: lt(key) })),
           ]}
           label={lt('libraryOrientation')}
+        />
+      </span>
+      <span class="pe-library-filter" data-pe-library-medium>
+        <GalleryFilterSelect
+          bind:value={() => medium, onMedium}
+          options={[
+            { value: '', label: lt('libraryAnyMedium') },
+            ...MEDIUMS.map(([id, key]) => ({ value: id, label: lt(key) })),
+          ]}
+          label={lt('libraryMedium')}
         />
       </span>
       <div class="pe-library-colours" role="group" aria-label={lt('libraryColor')}>

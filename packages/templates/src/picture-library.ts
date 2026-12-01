@@ -8,7 +8,7 @@
 // (./lexicon). Loaded on first use, never with the catalogue index.
 import type { PictureLibrary, PictureOptions, PictureSlot } from '@gladoffice/artboard/model'
 import type { IndexHead, IndexNames, IndexRow, KeywordShard } from '../scripts/picture-records.mjs'
-import { orientationOf } from '../scripts/picture-records.mjs'
+import { mediumGroup, orientationOf } from '../scripts/picture-records.mjs'
 import { expandQuery as expand } from './lexicon'
 import { filesBase, pictureUrl } from './pictures'
 import { choosePictures, rankPictures, type PictureEntry, type RankSlot } from './picture-rank'
@@ -251,7 +251,7 @@ const groupOf = (entry: LibraryEntry) => entry.subject?.split('/')[0]
 /**
  * Every picture of the library for the image editor's library browser
  * (docs/spec/editors.md, Library pictures; image-editor.md, Image library): filtered by
- * kind, orientation, colour and cut-out; with a query, those whose subject, styles,
+ * kind, orientation, colour, cut-out and medium; with a query, those whose subject, styles,
  * keywords, colour names or kind match every word (through the lexicon of `lang`), best
  * first; without one, in the browse order (docs/spec/libraries.md, 8); the style samples
  * after the real photos and illustrations either way (docs/spec/libraries.md, 6). With `group`, only the pictures whose subject is in that
@@ -265,7 +265,8 @@ export async function browsePictures(options: BrowseOptions): Promise<BrowsePage
       (!kinds || kinds.includes(e.kind)) &&
       (!options.orientation || orientationOf(e.aspect) === options.orientation) &&
       (!options.colour || e.colours.includes(options.colour as never)) &&
-      (!options.cutout || e.cutout),
+      (!options.cutout || e.cutout) &&
+      (!options.medium || mediumGroup(e.medium) === options.medium),
   )
   const query = options.query?.trim()
   if (query) {

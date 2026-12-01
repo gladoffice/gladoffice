@@ -36,6 +36,10 @@ import type { TextSpec } from '../text/commit'
 import { applyImageOps, type ApplyEnv } from './apply'
 import { imageOpCatalogBody } from './catalog'
 import { previewOf, readImage, READ_SECTIONS, type ReadSection } from './read'
+import { MEDIUMS } from '../library/source'
+
+/** the library's medium groups (packages/templates/IMAGES.md §12), as the browser's Medium filter lists them */
+const MEDIUM_IDS = MEDIUMS.map(([id]) => id)
 
 /** what the surface needs from the open Image tab */
 export interface PictureAgentHost {
@@ -124,6 +128,7 @@ function pictureTools(): AgentToolCapability[] {
               type: 'array',
               items: { enum: ['picture', 'texture', 'pattern', 'graphic', 'decoration', 'logo'] },
             },
+            medium: { enum: MEDIUM_IDS },
             limit: { type: 'integer', minimum: 1, maximum: 20, description: 'default 8' },
           },
           required: ['query'],
@@ -231,7 +236,20 @@ export function createPictureAgentSurface(
     if (!query) return { output: 'give a query', isError: true, summary: 'Rejected' }
     const n = Number.isInteger(input.limit) ? Math.min(20, Math.max(1, input.limit as number)) : 8
     const kinds = Array.isArray(input.kinds) ? (input.kinds as never[]) : undefined
-    const hits = await (await library()).search!(query, { n, ...(kinds?.length ? { kinds } : {}) })
+    const medium = input.medium === undefined ? undefined : String(input.medium)
+    if (medium !== undefined && !MEDIUM_IDS.includes(medium as never))
+      return {
+        output: `medium is one of ${MEDIUM_IDS.join(', ')}`,
+        isError: true,
+        summary: 'Rejected',
+      }
+    const hits = await (
+      await library()
+    ).search!(query, {
+      n,
+      ...(kinds?.length ? { kinds } : {}),
+      ...(medium ? { medium } : {}),
+    })
     return { output: JSON.stringify({ pictures: hits }), summary: `Found ${hits.length} pictures` }
   }
 

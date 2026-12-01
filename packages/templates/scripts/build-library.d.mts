@@ -15,7 +15,9 @@ export function libraryPaths(
   | 'templates'
   | 'index'
   | 'styles'
-  | 'concepts',
+  | 'concepts'
+  | 'mediums'
+  | 'styleData',
   string
 >
 export const INDEX_FILE_BUDGET: number
@@ -23,6 +25,8 @@ export const NAME_LANGS: readonly string[]
 export function librarySources(root?: string): {
   listed: Record<string, string>
   subjects: Record<string, string>
+  mediums: Record<string, string>
+  styleMediums: Record<string, string>
   subjectOf?: (text: string | undefined) => string | undefined
   concepts?: ConceptSet
 }

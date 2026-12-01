@@ -9,6 +9,7 @@ import { TEMPLATE_SEARCH_INPUT } from './templates'
 import { CRITIC_GUIDE, DESIGN_CHECK_INPUT } from './critic'
 import { fontGuide } from './validate'
 import { SVG_ASSET_SEARCH_TOOL, svgAssetInsertTool } from './svg-asset-tools'
+import { MEDIUM_GROUPS } from '../host/picture-mediums.mjs'
 
 export const WEBSITE_SEMANTICS =
   'On websites, give each band a group with role "section" and a kind (nav first, footer last), each page its role and one title, and each picture alt.'
@@ -171,6 +172,7 @@ export function artboardTools(): ArtboardTools {
           properties: {
             query: { type: 'string' },
             id: { type: 'string', description: 'an image element' },
+            medium: { enum: MEDIUM_GROUPS },
             limit: { type: 'integer', minimum: 1, maximum: 20, description: 'default 8' },
           },
         },

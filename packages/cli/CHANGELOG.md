@@ -30,6 +30,7 @@
 
 ### Added
 
+- `design pictures --medium <id>` and MCP `design_pictures.medium` keep only library pictures of one medium group: `photo`, `3d`, `painted`, `drawn`, `print`, `vector`, `collage` or `other`.
 - `gladoffice guide search "<words>"` and the MCP `guide.query` option search op and group names, fields, notes, examples and long guides across domains. The first ten matches include a guide call to read next. Queries can use translated terms from the shared lexicon. The guide also documents the PDF editor's `pdf_watermark_add` op.
 - Docs `setTableCell` edits the text of one native Word table cell by zero-based row and column.
 - PDF CLI and MCP apply add `pdf_pages_add_numbers` and `pdf_pages_add_watermark`, using the editor's modification permissions and Unicode fonts. Each batch can decorate up to 1,000 pages across its operations. A single extract returns its actual file in `output_path`.

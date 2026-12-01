@@ -550,6 +550,47 @@ describe('the picture browser', () => {
     expect(onpick).toHaveBeenCalledOnce()
   })
 
+  it("the picture browser's Medium select filters and reports the medium", async () => {
+    const { default: PictureBrowser } = await import('../src/library/PictureBrowser.svelte')
+    const onView = vi.fn()
+    const view = render(PictureBrowser, {
+      props: { lang: 'en', medium: 'painted', onView, onpick: vi.fn() },
+    })
+    const $ = (selector: string) => view.container.querySelector<HTMLElement>(selector)
+    // the host's medium group is the first search's
+    await vi.waitFor(() => expect(lastOptions()).toMatchObject({ medium: 'painted' }))
+    const select = $('[data-pe-library-medium] select') as HTMLSelectElement
+    expect(select.value).toBe('painted')
+    expect(select.getAttribute('aria-label')).toBe('Medium')
+    // Any medium, then the coarse groups
+    expect([...select.options].map((o) => o.value)).toEqual([
+      '',
+      'photo',
+      '3d',
+      'painted',
+      'drawn',
+      'print',
+      'vector',
+      'collage',
+      'other',
+    ])
+    expect(select.options[0]!.text).toBe('Any medium')
+    // the user's choice searches and is reported
+    await fireEvent.change(select, { target: { value: 'vector' } })
+    await vi.waitFor(() => expect(lastOptions()).toMatchObject({ medium: 'vector' }))
+    expect(onView).toHaveBeenLastCalledWith({ query: '', medium: 'vector' })
+    // Any medium searches without one
+    await fireEvent.change(select, { target: { value: '' } })
+    await vi.waitFor(() => expect(lastOptions()).not.toHaveProperty('medium'))
+    expect(onView).toHaveBeenLastCalledWith({ query: '' })
+    // the host's later medium is followed; an unknown one is Any medium
+    await view.rerender({ medium: 'photo' })
+    await vi.waitFor(() => expect(lastOptions()).toMatchObject({ medium: 'photo' }))
+    // a fine medium is no group
+    await view.rerender({ medium: 'watercolour' })
+    await vi.waitFor(() => expect(lastOptions()).not.toHaveProperty('medium'))
+  })
+
   it('a library picture becomes a file named after it', async () => {
     const bytes = new Uint8Array([82, 73, 70, 70, 1, 2, 3, 4])
     const fetched = vi.fn(async () => ({

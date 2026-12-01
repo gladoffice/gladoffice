@@ -58,6 +58,7 @@ import { DESIGN_GUIDE } from './design-guide'
 import { DESIGN_RULES } from './design-rules'
 import { buildDesign, restyle } from './generate'
 import { measureText } from './measure-text'
+import { MEDIUM_GROUPS } from '../host/picture-mediums.mjs'
 import { fitScriptFonts } from './script-fonts'
 import { imageTarget, locate, type OpContext, type ResolvedAudio } from './op-common'
 import { needsPictures } from './picture-ops'
@@ -746,6 +747,11 @@ export function createArtboardAgentSurface(
             frame = hit
           }
           if (!query && !frame) return rejected({ error: 'give query or id' }, 'Rejected')
+          // a medium group filters a query search (IMAGES.md §12)
+          const medium = input.medium === undefined ? undefined : String(input.medium)
+          if (medium !== undefined && !(MEDIUM_GROUPS as readonly string[]).includes(medium))
+            return rejected({ error: `medium is one of ${MEDIUM_GROUPS.join(', ')}` }, 'Rejected')
+          if (medium && !query) return rejected({ error: 'medium needs a query' }, 'Rejected')
           const exclude = picturesShown(doc)
           let hits: unknown[]
           if (query)
@@ -754,6 +760,7 @@ export function createArtboardAgentSurface(
               lang: locale.current,
               exclude,
               ...(frame ? { slot: { width: frame.el.width, height: frame.el.height } } : {}),
+              ...(medium ? { medium } : {}),
             })
           else {
             // ranked for the frame as Replace › Suggested ranks them

@@ -171,6 +171,7 @@ Code art can be gorgeous when it commits to a medium:
 | `createdAt`                  | `YYYY-MM-DD`                                                                                                                                                        |
 | `width` · `height` · `bytes` | measured by the tools; the validator re-checks them                                                                                                                 |
 | `description`                | optional alt-text style description                                                                                                                                 |
+| `medium`                     | optional: how the picture is made, one of the 13 medium ids of section 12 (`medium`); import tools keep a sidecar's `medium`                                        |
 
 The tools fill this in — don't edit sizes by hand. Never pass off a copyrighted image as generated;
 only CC0 or self-generated images go into the store. API keys are never written to the manifest or logs.
@@ -525,6 +526,49 @@ rules only (no AI at build or run time):
   lexicon (its English concept list, `scripts/build-lexicon.mjs`), each once, in the
   sentence's order. A query in any language reaches them through the lexicon, as the
   template search does.
+- `medium` (owner decision, 2026-12-01): how the picture is made, one of 13 ids
+  (`PICTURE_MEDIUMS`, `scripts/picture-records.mjs`): `photo`, `3d-render`, `watercolour`,
+  `gouache-or-painted`, `oil-or-acrylic`, `ink-or-line-art`, `pencil-or-charcoal`,
+  `woodcut-or-linocut`, `risograph-or-screenprint`, `flat-vector`, `paper-cut-or-collage`,
+  `pixel-art`, `mixed-or-other`. The first of these that gives one:
+  1. the manifest's `medium` (section 9; a delivery's sidecar carries it);
+  2. a reviewed label in `assets/picture-mediums.json` (`{ "<asset name>": "<medium>" }`,
+     one per line; vision labels fill it later);
+  3. rules (`ruleMedium`): an `.svg` file is `flat-vector`; a style sample
+     (`<style>--<theme>`) takes the medium its style implies, where stylepick's style data
+     says it plainly (`STYLE_MEDIUMS`: the style's `category`, e.g. `photography/…` →
+     `photo`, `printmaking/relief-print` → `woodcut-or-linocut`, or the style id, e.g.
+     `watercolor`, `pixel`, `lowpoly`); a `photo` whose prompt names a photograph is `photo`;
+     else the medium word the prompt names first (`PROMPT_MEDIUMS`, one small table:
+     watercolour, gouache, oil or acrylic painting, ink or line drawing, pencil or charcoal
+     drawing, woodcut or linocut, risograph or screen print, flat vector, paper cut or
+     collage, pixel art, 3D render), leaving out what the prompt rules out ("no 3D render",
+     "avoid photographs").
+
+  Otherwise it is unset, which is allowed: a medium filter then leaves the picture out.
+
+  **Medium groups** (owner decision, 2026-12-01). The data keeps the 13 fine ids; every
+  filter (the browser's Medium select, the library address's `medium`, `picture_search`'s
+  `medium`, `design pictures --medium`) takes a coarse group, so near-identical media do not
+  hide pictures. One table (`mediumGroup`, `packages/artboard/src/host/picture-mediums.mjs`):
+
+  | group     | mediums                                               |
+  | --------- | ----------------------------------------------------- |
+  | `photo`   | `photo`                                               |
+  | `3d`      | `3d-render`                                           |
+  | `painted` | `watercolour`, `gouache-or-painted`, `oil-or-acrylic` |
+  | `drawn`   | `ink-or-line-art`, `pencil-or-charcoal`               |
+  | `print`   | `woodcut-or-linocut`, `risograph-or-screenprint`      |
+  | `vector`  | `flat-vector`, `pixel-art`                            |
+  | `collage` | `paper-cut-or-collage`                                |
+  | `other`   | `mixed-or-other`                                      |
+
+  The reviewed labels come from two Codex vision passes (owner decision, 2026-12-01): a
+  first-pass label at confidence 0.8 or more is kept; one below 0.8 is looked at again and
+  kept when both passes agree, the first pass's kept when they disagree within one group (the
+  group, which is what the filter uses, is right), and left unset when the groups differ;
+  `tools/images/import-medium-labels.mjs` merges them.
+  `checkLibrary` refuses a manifest or a label medium that is not one of the 13.
 
 **Browser index** (`src/library/`, served as `library/` beside the template files, never in the
 initial JavaScript or the catalogue index; read for every restyle, since a template's pictures
@@ -543,7 +587,8 @@ three more fields: the kind as a position in `kinds`, the colours as bits in the
 `colours` (both lists in `index.json`), and the keywords as positions in the index's
 keyword list (orientation and copy space are read from the aspect and the text side), and two for the
 browse order (docs/spec/libraries.md, 8): how many templates use the picture, and its import
-day as a position in `days` (the manifest's `createdAt` dates, newest first; −1 for none).
+day as a position in `days` (the manifest's `createdAt` dates, newest first; −1 for none),
+and last its medium as a position in `mediums` (`index.json`; −1 for none).
 Flag 16 marks a typical picture (`origin: "typical"`). The pictures that
 are not suggested are in shards of their own, `extra-1.json`, `extra-2.json`… (in name
 order, as many as keep each within the budget), listed in `index.json` as `extra`; a
@@ -592,7 +637,15 @@ for a query with a Latin letter, every language of the query's writing systems, 
 Latin-script language once a Latin word is no term of those; so a word of any language is
 found whatever the interface language. Only the subject and style names shown stay in the
 interface language and English. Everything loads on first search: the
-keyword shards and the lexicon shards the query needs, and for `picture_search` the sentence files. Tests: `picture_search finds a
+keyword shards and the lexicon shards the query needs, and for `picture_search` the sentence files.
+A **medium group** (2026-12-01) is a filter, not a search word: the browser's Medium select,
+the library address's `medium` (docs/spec/libraries.md, 1), `picture_search`'s `medium` and
+the CLI's `design pictures --medium` keep only the pictures whose medium is in that group
+(an unset one is left out). Tests: `the medium comes from the manifest, then the reviewed labels, then the
+rules`, `the medium rules: svg, style samples, photographs and prompt words`, `the browser
+index rows carry the medium and the browser filters by it`, `picture_search keeps only
+pictures of the medium`, `the vision labels keep sure first passes, agreeing second looks
+and same-group disagreements`. Tests: `picture_search finds a
 typical picture by one of its tags`, `picture_search finds pictures for a word in another
 language`, `with a German interface the picture browser finds pictures for a Chinese and a
 Spanish word`, `a query word that names a kind weighs that kind, also inside a lexicon

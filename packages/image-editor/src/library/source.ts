@@ -3,6 +3,7 @@
 // the templates package's library module, loaded on first use as a chunk of its own (never a
 // static import: it stays out of the editor's first open and its budget), and the filters the
 // browser offers.
+import type { MediumGroup } from '@gladoffice/templates/picture-records'
 import type { LibraryKey as Key } from './strings'
 
 export type LibraryModule = typeof import('@gladoffice/templates/picture-library')
@@ -37,6 +38,23 @@ export const ORIENTATIONS: readonly [NonNullable<BrowseOptions['orientation']>, 
   ['portrait', 'orientationPortrait'],
   ['square', 'orientationSquare'],
 ]
+
+/**
+ * The Medium filter's choices: the library's coarse medium groups (packages/templates/IMAGES.md
+ * §12, medium), in their order; a record, so a group the library adds is a type error here
+ * until it has a label.
+ */
+const MEDIUM_KEYS: Record<MediumGroup, Key> = {
+  photo: 'mediumPhoto',
+  '3d': 'medium3d',
+  painted: 'mediumPainted',
+  drawn: 'mediumDrawn',
+  print: 'mediumPrint',
+  vector: 'mediumVector',
+  collage: 'mediumCollage',
+  other: 'mediumOther',
+}
+export const MEDIUMS = Object.entries(MEDIUM_KEYS) as [MediumGroup, Key][]
 
 /**
  * The twelve colour swatches: the library's colour names (packages/templates/IMAGES.md §12),

@@ -22,9 +22,9 @@ it("each library's address round-trips its category, search and origin", () => {
   ])
   views.push({ library: 'pictures', insert: 'tab-1', into: 'background' })
   for (const view of views) expect(parse(libraryAddress(view))).toEqual(view)
-  expect(libraryAddress({ library: 'pictures', category: 'nature', query: 'red fox', from: 'tab-1' })).toBe(
-    '#/pictures?category=nature&q=red+fox&from=tab-1',
-  )
+  expect(
+    libraryAddress({ library: 'pictures', category: 'nature', query: 'red fox', from: 'tab-1' }),
+  ).toBe('#/pictures?category=nature&q=red+fox&from=tab-1')
   expect(libraryAddress({ library: 'pictures', insert: 'tab-1', into: 'background' })).toBe(
     '#/pictures?insert=tab-1&into=background',
   )
@@ -43,6 +43,26 @@ it("each library's address round-trips its category, search and origin", () => {
     params: 'q=rain+%26+snow&mood=calm',
     origin: {},
   })
+})
+
+it("the image library's address round-trips its medium", () => {
+  const view: LibraryView = {
+    library: 'pictures',
+    category: 'nature',
+    query: 'fox',
+    medium: '3d',
+    from: 'tab-1',
+  }
+  // a medium group, after the search, before the origin
+  expect(libraryAddress(view)).toBe('#/pictures?category=nature&q=fox&medium=3d&from=tab-1')
+  expect(parse(libraryAddress(view))).toEqual(view)
+  expect(parse('#/pictures?medium=painted')).toEqual({ library: 'pictures', medium: 'painted' })
+  // Any medium is the default: left out
+  expect(libraryAddress({ library: 'pictures', medium: '' })).toBe('#/pictures')
+  // a malformed value is dropped, and only the image library has a medium
+  expect(parse('#/pictures?medium=Water%20colour')).toEqual({ library: 'pictures' })
+  expect(parse('#/sounds?medium=photo')).toEqual({ library: 'sounds' })
+  expect(libraryAddress({ library: 'sounds', medium: 'photo' })).toBe('#/sounds')
 })
 
 it('the default view of a library is its bare address', () => {

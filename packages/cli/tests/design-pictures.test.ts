@@ -85,12 +85,34 @@ describe.skipIf(!pictureLibrary())('design pictures', () => {
   )
 
   it(
+    'picture_search keeps only pictures of the medium (design pictures --medium)',
+    async () => {
+      const records = JSON.parse(readFileSync(pictureLibrary()!.records, 'utf8'))
+        .pictures as Record<string, { medium?: string }>
+      const hits: Hit[] = (await pictures('coffee', '--medium', 'photo', '--limit', '8')).json
+        .detail.pictures
+      expect(hits.length).toBeGreaterThan(0)
+      for (const h of hits) expect(records[h.id]!.medium, h.id).toBe('photo')
+      // a group keeps every medium of it
+      const painted: Hit[] = (await pictures('flowers', '--medium', 'painted', '--limit', '8')).json
+        .detail.pictures
+      expect(painted.length).toBeGreaterThan(0)
+      for (const h of painted)
+        expect(['watercolour', 'gouache-or-painted', 'oil-or-acrylic']).toContain(
+          records[h.id]!.medium,
+        )
+    },
+    T,
+  )
+
+  it(
     'refuses a bad aspect, limit, orientation or kind, and an empty query',
     async () => {
       for (const argv of [
         ['coffee', '--aspect', 'wide'],
         ['coffee', '--limit', '50'],
         ['coffee', '--orientation', 'round'],
+        ['coffee', '--medium', 'watercolour'],
         ['coffee', '--kind', 'poster'],
         [],
       ]) {

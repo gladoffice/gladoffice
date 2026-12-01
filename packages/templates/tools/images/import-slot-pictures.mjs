@@ -21,7 +21,7 @@ import { writeFileUnshared } from '../../../../tools/packs/unshared.mjs'
 import { ASSETS_ROOT, imageSize } from '../../scripts/assets-core.mjs'
 import { newPictureName } from '../../scripts/picture-sites.mjs'
 import { setAt } from '../lib/json-text-edit.mjs'
-import { withRecord } from './lib.mjs'
+import { sidecarMedium, withRecord } from './lib.mjs'
 
 const PACKAGE_ROOT = fileURLToPath(new URL('../..', import.meta.url))
 const SIDECAR_FIELDS = [
@@ -94,6 +94,7 @@ export function slotRecord({ side, bytes }, { pack, date }) {
     description: side.description,
     pack,
     tags: [...side.tags],
+    ...sidecarMedium(side).fields,
   }
 }
 
@@ -161,7 +162,9 @@ export function importSlotPictures({
       }
       const keys = Object.keys(side ?? {})
       const missing = SIDECAR_FIELDS.filter((k) => !keys.includes(k))
-      const extra = keys.filter((k) => !SIDECAR_FIELDS.includes(k))
+      const extra = keys.filter((k) => !SIDECAR_FIELDS.includes(k) && k !== 'medium')
+      const medium = sidecarMedium(side)
+      if (medium.problem) say(medium.problem)
       if (missing.length) say(`sidecar lacks ${missing.join(', ')}`)
       if (extra.length) say(`sidecar has unknown ${extra.join(', ')}`)
       if (side.id !== id) say('sidecar id is not the file name')

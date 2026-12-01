@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Types for picture-records.mjs (plain JavaScript, run by Node and bundled by the shell).
 import type { TextSide } from './picture-measure.mjs'
+import type { MediumGroup, PictureMedium } from '../../artboard/src/host/picture-mediums.mjs'
+import { MEDIUM_GROUPS, mediumGroup } from '../../artboard/src/host/picture-mediums.mjs'
 
 export interface PictureUse {
   roles: Set<string>
@@ -32,7 +34,13 @@ export interface LibraryRecord {
   copySpace?: true
   /** the lexicon concepts of its subject sentence, absent when none */
   keywords?: string[]
+  /** how it is made, absent when unknown */
+  medium?: PictureMedium
 }
+
+/** How a picture is made (IMAGES.md §12), and the coarse groups the filters offer. */
+export type { MediumGroup, PictureMedium }
+export { MEDIUM_GROUPS, mediumGroup }
 
 /** What a picture is (IMAGES.md §12). */
 export type PictureKind = 'picture' | 'texture' | 'pattern' | 'graphic' | 'decoration' | 'logo'
@@ -62,12 +70,17 @@ export interface LibrarySources {
   subjects?: Record<string, string>
   subjectOf?: (sentence: string | undefined, name: string) => string | undefined
   concepts?: ConceptSet
+  /** reviewed medium labels (`assets/picture-mediums.json`): name → medium */
+  mediums?: Record<string, string>
+  /** each style's medium (style id → medium, `styleMediumsOf`) */
+  styleMediums?: Record<string, string>
 }
 
 /**
  * A row of a browser index shard:
- * `[name, styles, aspect × 100, textSide, flags, subject, kind, colours, keywords, uses, day]`
- * (`uses` and `day` for the browse order; older indexes lack them).
+ * `[name, styles, aspect × 100, textSide, flags, subject, kind, colours, keywords, uses, day, medium]`
+ * (`uses` and `day` for the browse order, `medium` a position in `mediums` or -1; older
+ * indexes lack them).
  */
 export type IndexRow = [
   string,
@@ -79,6 +92,7 @@ export type IndexRow = [
   number,
   number,
   number[],
+  number?,
   number?,
   number?,
 ]
@@ -99,6 +113,8 @@ export interface IndexHead {
   similar: number[][]
   kinds: PictureKind[]
   colours: ColourName[]
+  /** the mediums, in the order rows name them */
+  mediums?: PictureMedium[]
   /** how many keyword shards (`keywords-<n>.json`) the token index has */
   keywordShards: number
   /** the import days (`createdAt`), newest first */
@@ -138,6 +154,15 @@ export const INDEX_FLAGS: Readonly<{
 }>
 export const PICTURE_KINDS: readonly PictureKind[]
 export const COLOUR_NAMES: readonly ColourName[]
+export const PICTURE_MEDIUMS: readonly PictureMedium[]
+export function ruleMedium(
+  name: string,
+  asset: { kind?: string; prompt?: string; origin?: string },
+  styleMediums?: Record<string, string>,
+): PictureMedium | undefined
+export function styleMediumsOf(
+  styles: Iterable<{ id: string; category?: string }>,
+): Record<string, PictureMedium>
 export const OTHER_SHARD: string
 export const EXTRA_SHARD: string
 export function orientationOf(aspect: number): 'landscape' | 'portrait' | 'square'
