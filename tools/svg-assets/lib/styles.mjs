@@ -56,3 +56,55 @@ export const SET_STYLES = {
 
 /** Whether the style is one of the set styles. */
 export const isSetStyle = (style) => Object.hasOwn(SET_STYLES, style)
+
+const WEIGHT_LIMITS = { 'mono-line': [28], 'flat-cut': [14, 8, 4], 'rounded-cartoon': [20] }
+
+/** Style weights in the authored drawing and their maximum thickness in a 1000-unit box. */
+export function checkStrokeWidths(style, strokes, longerSide, mayBeBlank, error, warn) {
+  const limits = WEIGHT_LIMITS[style]
+  const flatSet = SET_STYLES[style]?.base === 'flat-cut'
+  if (!limits && !flatSet) return
+  const widths = new Set()
+  const weights = new Map()
+  for (const { width, matrix, object, line } of strokes) {
+    if (!Number.isFinite(width) || width < 0) {
+      error('stroke-width', 'give stroke-width as a nonnegative number in viewBox units', line)
+      continue
+    }
+    if (object !== undefined) continue
+    widths.add(width)
+    if (!limits) continue
+    let scale = 1
+    if (matrix) {
+      // Largest stretch of a circle under the part matrix, including shear and reflection.
+      const [a, b, c, d] = matrix
+      scale = (Math.hypot(a + d, b - c) + Math.hypot(a - d, b + c)) / 2
+    }
+    const weight = Number(((width * scale * 1000) / longerSide).toFixed(8))
+    if (!weights.has(weight)) weights.set(weight, line)
+  }
+  if (style === 'mono-line') {
+    if (widths.size > 1)
+      error('style', `mono-line uses one stroke width (${[...widths].join(', ')})`)
+    if (!strokes.length && !mayBeBlank)
+      error('style', 'mono-line draws with lines, but nothing is stroked')
+  } else if (widths.size > 3) {
+    error('style', `${style} uses at most three stroke widths (${[...widths].join(', ')})`)
+  }
+  if (style === 'rounded-cartoon' && widths.size && Math.max(...widths) < 12)
+    warn(
+      'style',
+      `the thickest outline is ${Math.max(...widths)}; rounded-cartoon silhouettes are 14-18`,
+    )
+  if (!limits) return
+  const ranked = [...weights.keys()].sort((a, b) => b - a)
+  for (const [index, weight] of ranked.entries()) {
+    const limit = limits[Math.min(index, limits.length - 1)]
+    if (weight > limit)
+      error(
+        'stroke-width',
+        `${style} stroke width ${weight} exceeds ${limit} on a 1000-unit longer side`,
+        weights.get(weight),
+      )
+  }
+}

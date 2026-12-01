@@ -1146,11 +1146,75 @@ const CHECK_MARK = (start, hint = 'draw-on 0..1 along the stroke', extra = '') =
       bones: { check: { parent: null, pivot: [100, 500], hint } },
       body:
         '<g data-gladoffice-bone="check"><circle cx="900" cy="150" r="30" fill="#2F6B57" data-gladoffice-swatch="primary"/>' +
-        '<path d="M 100 500 L 400 820 L 900 150" fill="none" stroke="#183E37" stroke-width="40" stroke-linecap="round" data-gladoffice-swatch="outline"/></g>' +
+        '<path d="M 100 500 L 400 820 L 900 150" fill="none" stroke="#183E37" stroke-width="24" stroke-linecap="round" data-gladoffice-swatch="outline"/></g>' +
         extra,
     }),
   )
 const CHECK_FILE = 'symbols-check-mark-mono-line.svg'
+
+test('the checker accepts the target line weight and rejects an over-heavy drawing', () => {
+  const correct = CHECK_MARK(undefined)
+  const heavy = correct.replace('stroke-width="24"', 'stroke-width="45"')
+  assert.deepEqual(checkAsset(correct, CHECK_FILE).errors, [])
+  const { errors } = checkAsset(heavy, CHECK_FILE)
+  assert.deepEqual(
+    errors.map((e) => e.rule),
+    ['stroke-width'],
+  )
+  assert.match(errors[0].message, /45.*28/)
+})
+
+test('style caps apply to inherited widths, the viewBox and a moved part', () => {
+  for (const [style, widths, limit] of [
+    ['flat-cut', [14, 8, 4], 4],
+    ['flat-cut', [14, 8], 8],
+    ['flat-cut', [14], 14],
+    ['rounded-cartoon', [20], 20],
+    ['mono-line', [28], 28],
+  ]) {
+    const id = `objects-mark-${style}`
+    const body = widths
+      .map(
+        (w, i) =>
+          `<g stroke-width="${w}"><path d="M50 ${100 + i * 30} L950 300" fill="none" stroke="#183E37" data-gladoffice-swatch="outline"/></g>`,
+      )
+      .join('')
+    const svg = asset({ id, style, body })
+    assert.deepEqual(checkAsset(svg, id + '.svg').errors, [], style)
+    const heavy = svg.replace(`stroke-width="${limit}"`, `stroke-width="${limit + 1}"`)
+    assert.ok(rules(checkAsset(heavy, id + '.svg')).includes('stroke-width'), style)
+  }
+  const normalized = CHECK_MARK(undefined).replace(
+    'viewBox="0 0 1000 1000"',
+    'viewBox="0 0 800 600"',
+  )
+  assert.ok(rules(checkAsset(normalized, CHECK_FILE)).includes('stroke-width'))
+  const posed = (matrix) =>
+    checkAsset(
+      CHECK_MARK(undefined).replace(
+        'data-gladoffice-bone="check"',
+        `data-gladoffice-bone="check" transform="matrix(${matrix})"`,
+      ),
+      CHECK_FILE,
+      { partPosition: true },
+    )
+  assert.ok(rules(posed('1 0 1 1 0 0')).includes('stroke-width'))
+  assert.ok(!rules(posed('0 -1 1 0 0 1000')).includes('stroke-width'))
+})
+
+test('a stroke that draws the object is exempt only on that unfilled shape', () => {
+  const object =
+    '<path data-gladoffice-stroke-object="neon-tube" d="M100 500 L500 500" fill="none" stroke="#183E37" stroke-width="60" data-gladoffice-swatch="outline"/>'
+  const drawing = CHECK_MARK(undefined, 'draw-on 0..1', object)
+  assert.deepEqual(checkAsset(drawing, CHECK_FILE).errors, [])
+  assert.ok(
+    rules(
+      checkAsset(drawing.replace('stroke-width="24"', 'stroke-width="35"'), CHECK_FILE),
+    ).includes('stroke-width'),
+  )
+  const filled = drawing.replace('L500 500" fill="none"', 'L500 500" fill="#183E37"')
+  assert.ok(rules(checkAsset(filled, CHECK_FILE)).includes('stroke-width'))
+})
 
 test('start: "empty" is accepted only on a parts asset whose every part opens from nothing', () => {
   const check = (text) => checkAsset(text, CHECK_FILE)
@@ -1164,7 +1228,7 @@ test('start: "empty" is accepted only on a parts asset whose every part opens fr
     assert.ok(rules(check(CHECK_MARK('empty', hint))).includes('start'), hint)
   // A shape outside the opening bones stays: the start is not blank.
   const stays =
-    '<path d="M 60 900 L 940 900" fill="none" stroke="#183E37" stroke-width="40" data-gladoffice-swatch="outline"/>'
+    '<path d="M 60 900 L 940 900" fill="none" stroke="#183E37" stroke-width="24" data-gladoffice-swatch="outline"/>'
   assert.ok(rules(check(CHECK_MARK('empty', 'draw-on 0..1', stays))).includes('start'))
   assert.ok(rules(check(CHECK_MARK('blank'))).includes('start'))
   const still = withMeta((m) => {
