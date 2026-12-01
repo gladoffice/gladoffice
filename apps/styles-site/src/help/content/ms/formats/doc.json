@@ -67,28 +67,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Jenis fail",
-      "Boleh dibuka dalam GladOffice",
-      "Sesuai untuk"
-    ],
+    "columns": ["Format", "Jenis fail", "Boleh dibuka dalam GladOffice", "Sesuai untuk"],
     "rows": [
       {
         "label": "DOC",
-        "cells": [
-          "Binari",
-          "Melalui penukar",
-          "Dokumen lama dan versi Word lama"
-        ]
+        "cells": ["Binari", "Melalui penukar", "Dokumen lama dan versi Word lama"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP yang mengandungi XML",
-          "Secara langsung",
-          "Dokumen masa kini"
-        ]
+        "cells": ["ZIP yang mengandungi XML", "Secara langsung", "Dokumen masa kini"]
       },
       {
         "label": "RTF",
@@ -100,9 +87,5 @@
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/rtf",
-    "formats/odt"
-  ]
+  "related": ["formats/docx", "formats/rtf", "formats/odt"]
 }

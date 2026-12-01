@@ -58,10 +58,5 @@
       "a": "Посмотрите размер и содержимое. TypeScript — небольшой текст со словами `import`, `function` или `interface`; видео обычно велико и выглядит случайными байтами в редакторе."
     }
   ],
-  "related": [
-    "formats/js",
-    "formats/json",
-    "formats/html",
-    "formats/mp4"
-  ]
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
 }

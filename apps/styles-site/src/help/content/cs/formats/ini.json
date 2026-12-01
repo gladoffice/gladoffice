@@ -61,9 +61,5 @@
       "a": "Ne. INI nemá jednotný standard, proto pro něj Kód a text nenabízí převod. TOML, podobně vypadající, ale přísnější formát, se převádí na JSON, YAML a XML."
     }
   ],
-  "related": [
-    "formats/toml",
-    "formats/yaml",
-    "formats/txt"
-  ]
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
 }

@@ -67,9 +67,5 @@
       "a": "Usa il correttore del browser, che non conosce LaTeX e può segnalare nomi di comandi. È disattivato finché non lo attivi."
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/pdf",
-    "formats/txt"
-  ]
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
 }

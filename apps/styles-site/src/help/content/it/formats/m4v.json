@@ -49,44 +49,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Struttura",
-      "Protezione anticopia",
-      "Si riproduce in"
-    ],
+    "columns": ["Formato", "Struttura", "Protezione anticopia", "Si riproduce in"],
     "rows": [
       {
         "label": "M4V",
-        "cells": [
-          "MP4",
-          "A volte (FairPlay)",
-          "App Apple; altri lettori se non protetto"
-        ]
+        "cells": ["MP4", "A volte (FairPlay)", "App Apple; altri lettori se non protetto"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "Raramente nel file",
-          "Quasi ogni dispositivo, browser e app"
-        ]
+        "cells": ["MP4", "Raramente nel file", "Quasi ogni dispositivo, browser e app"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "QuickTime",
-          "No",
-          "Dispositivi Apple, molti lettori e browser"
-        ]
+        "cells": ["QuickTime", "No", "Dispositivi Apple, molti lettori e browser"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/mov",
-    "formats/webm"
-  ],
+  "related": ["formats/mp4", "formats/mov", "formats/webm"],
   "faq": [
     {
       "q": "Posso rinominare un M4V in MP4?",

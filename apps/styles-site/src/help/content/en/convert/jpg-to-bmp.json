@@ -46,35 +46,25 @@
     },
     {
       "text": "Any crop, resize or retouching you did before saving.",
-      "src": [
-        "packages/image-editor/src/codec.ts encodeLayers (flattened)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encodeLayers (flattened)"]
     }
   ],
   "changes": [
     {
       "text": "The BMP is uncompressed, 4 bytes a pixel, so it is many times larger than the JPG: a 4000 × 3000 photo is about 48 MB.",
-      "src": [
-        "packages/image-editor/src/formats/bmp.ts encodeBmp (HEADER + width × height × 4)"
-      ]
+      "src": ["packages/image-editor/src/formats/bmp.ts encodeBmp (HEADER + width × height × 4)"]
     },
     {
       "text": "Converting does not bring back detail the JPG compression removed; its marks stay in the BMP.",
-      "src": [
-        "general: decoding a JPEG cannot restore data lost in compression"
-      ]
+      "src": ["general: decoding a JPEG cannot restore data lost in compression"]
     },
     {
       "text": "The photo's EXIF data (date taken, camera, location) is not copied.",
-      "src": [
-        "packages/image-editor/src/formats/bmp.ts encodeBmp (pixels only)"
-      ]
+      "src": ["packages/image-editor/src/formats/bmp.ts encodeBmp (pixels only)"]
     },
     {
       "text": "The BMP is always 32-bit with a version 4 header; the Image app does not write 24-bit, 8-bit or compressed BMP.",
-      "src": [
-        "packages/image-editor/src/formats/bmp.ts encodeBmp BITMAPV4HEADER"
-      ]
+      "src": ["packages/image-editor/src/formats/bmp.ts encodeBmp BITMAPV4HEADER"]
     }
   ],
   "related": [

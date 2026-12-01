@@ -3,13 +3,7 @@
   "description": "Lees EPUB, MOBI, AZW3, FB2 en CBZ in je browser met bladwijzers en notities. Zet EPUB om naar AZW3 voor Kindle, PDF of Word. Offline, zonder account.",
   "h1": "Lees EPUB-, MOBI- en Kindle-boeken in je browser",
   "lead": "**Gratis e-booklezer.** Een rustige lezer met inhoudsopgave, bladwijzers, markeringen en notities. Wijzig lettergrootte, regelafstand en paginakleur en zet boeken om naar AZW3 voor Kindle, PDF om af te drukken of Word om te bewerken.",
-  "fan": [
-    "mobi",
-    "azw3",
-    "epub",
-    "fb2",
-    "cbz"
-  ],
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
   "glance": [
     {
       "label": "Strips (CBZ)",
@@ -91,10 +85,5 @@
       "a": "Hoofdstukken worden getoond in een sandbox waar scripts niet kunnen draaien. De lezer laadt nooit afbeeldingen of andere internetinhoud waarnaar een boek verwijst. Koppelingen in een boek openen pas als je erop klikt, in een nieuw tabblad."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/pdf",
-    "apps/text",
-    "apps/archive"
-  ]
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
 }

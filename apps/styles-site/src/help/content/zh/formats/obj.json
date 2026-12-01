@@ -65,44 +65,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "类型",
-      "颜色和纹理",
-      "典型用途"
-    ],
+    "columns": ["格式", "类型", "颜色和纹理", "典型用途"],
     "rows": [
       {
         "label": "OBJ",
-        "cells": [
-          "文本",
-          "保存在独立`.mtl`文件中",
-          "3D程序间交换模型"
-        ]
+        "cells": ["文本", "保存在独立`.mtl`文件中", "3D程序间交换模型"]
       },
       {
         "label": "STL",
-        "cells": [
-          "文本或二进制",
-          "不支持",
-          "3D打印"
-        ]
+        "cells": ["文本或二进制", "不支持", "3D打印"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "二进制",
-          "保存在文件内部",
-          "网页、AR和游戏"
-        ]
+        "cells": ["二进制", "保存在文件内部", "网页、AR和游戏"]
       }
     ]
   },
-  "related": [
-    "formats/stl",
-    "formats/glb",
-    "formats/gltf"
-  ],
+  "related": ["formats/stl", "formats/glb", "formats/gltf"],
   "faq": [
     {
       "q": "OBJ使用什么单位？",

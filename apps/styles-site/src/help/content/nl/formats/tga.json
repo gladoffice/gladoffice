@@ -66,36 +66,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Compressie",
-      "Alfakanaal",
-      "Gebruikelijk gebruik"
-    ],
+    "columns": ["Formaat", "Compressie", "Alfakanaal", "Gebruikelijk gebruik"],
     "rows": [
       {
         "label": "TGA",
-        "cells": [
-          "Geen of run-lengthcodering",
-          "Ja",
-          "Gametexturen en gerenderde beelden"
-        ]
+        "cells": ["Geen of run-lengthcodering", "Ja", "Gametexturen en gerenderde beelden"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Zonder kwaliteitsverlies (Deflate)",
-          "Ja",
-          "Web en schermafbeeldingen"
-        ]
+        "cells": ["Zonder kwaliteitsverlies (Deflate)", "Ja", "Web en schermafbeeldingen"]
       },
       {
         "label": "BMP",
-        "cells": [
-          "Meestal geen",
-          "Zelden",
-          "Windows-programma’s"
-        ]
+        "cells": ["Meestal geen", "Zelden", "Windows-programma’s"]
       }
     ]
   },
@@ -105,9 +88,5 @@
       "a": "Ja. `gladoffice convert texture.tga texture.png` schrijft een PNG op je computer. Met hetzelfde commando zet je PNG, JPG, WebP, GIF, PSD, TIFF of BMP om naar TGA."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/psd"
-  ]
+  "related": ["formats/png", "formats/bmp", "formats/psd"]
 }

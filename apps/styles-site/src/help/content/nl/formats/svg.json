@@ -72,20 +72,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Soort",
-      "Scherp bij vergroten",
-      "Geschikt voor"
-    ],
+    "columns": ["Formaat", "Soort", "Scherp bij vergroten", "Geschikt voor"],
     "rows": [
       {
         "label": "SVG",
-        "cells": [
-          "Vectoren, XML-tekst",
-          "Ja",
-          "Logo's, pictogrammen, diagrammen"
-        ]
+        "cells": ["Vectoren, XML-tekst", "Ja", "Logo's, pictogrammen, diagrammen"]
       },
       {
         "label": "PNG",
@@ -97,19 +88,11 @@
       },
       {
         "label": "JPG",
-        "cells": [
-          "Pixels, met verlies",
-          "Nee",
-          "Foto's"
-        ]
+        "cells": ["Pixels, met verlies", "Nee", "Foto's"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Pagina's, vectoren en pixels",
-          "Ja, voor vectorinhoud",
-          "Documenten en drukwerk"
-        ]
+        "cells": ["Pagina's, vectoren en pixels", "Ja, voor vectorinhoud", "Documenten en drukwerk"]
       }
     ]
   },
@@ -119,9 +102,5 @@
       "a": "Ja. Upload het als afbeelding. Bij export van de presentatie naar PowerPoint gaat de SVG mee met een PNG-kopie voor programma's die SVG niet kunnen tekenen."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/glad",
-    "formats/html"
-  ]
+  "related": ["formats/png", "formats/glad", "formats/html"]
 }

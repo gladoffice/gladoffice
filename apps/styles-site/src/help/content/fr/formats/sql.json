@@ -61,9 +61,5 @@
       "a": "GladOffice n’importe pas les exports SQL. Exportez la table de votre base en CSV, puis ouvrez le CSV dans [l’application Feuille de calcul](apps/sheet)."
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

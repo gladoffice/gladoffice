@@ -65,10 +65,5 @@
       "a": "नहीं। इसमें फ़ॉर्मैटर, लिंटर या स्वतः पूर्ण करना नहीं है; यह सिंटैक्स हाइलाइट करता और कोष्ठक मिलाता है।"
     }
   ],
-  "related": [
-    "formats/ts",
-    "formats/json",
-    "formats/html",
-    "formats/css"
-  ]
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
 }

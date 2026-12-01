@@ -47,12 +47,7 @@
       "text": "Unveränderte Einzelbilder werden zu einem länger angezeigten Bild zusammengefasst, wodurch statische Folien wenig Speicher benötigen."
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "Wie halte ich das GIF klein?",

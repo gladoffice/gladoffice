@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "内容",
-      "圧縮"
-    ],
+    "columns": ["形式", "内容", "圧縮"],
     "rows": [
       {
         "label": "GZ",
-        "cells": [
-          "1ファイル",
-          "Deflate"
-        ]
+        "cells": ["1ファイル", "Deflate"]
       },
       {
         "label": "TAR.GZ / TGZ",
-        "cells": [
-          "多数のファイルを含むTAR",
-          "TAR全体にDeflate"
-        ]
+        "cells": ["多数のファイルを含むTAR", "TAR全体にDeflate"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "多数のファイル",
-          "ファイルごとにDeflate"
-        ]
+        "cells": ["多数のファイル", "ファイルごとにDeflate"]
       },
       {
         "label": "TAR.BZ2, TAR.XZ",
-        "cells": [
-          "多数のファイルを含むTAR",
-          "bzip2またはxz。GladOfficeでは開けません"
-        ]
+        "cells": ["多数のファイルを含むTAR", "bzip2またはxz。GladOfficeでは開けません"]
       }
     ]
   },
-  "related": [
-    "formats/tar",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
 }

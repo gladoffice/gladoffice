@@ -61,9 +61,5 @@
       "a": "GladOffice SQL डंप आयात नहीं करता। डेटाबेस से तालिका CSV में निर्यात करें, फिर CSV [स्प्रेडशीट ऐप](apps/sheet) में खोलें।"
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

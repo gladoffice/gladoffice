@@ -70,28 +70,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kompresi",
-      "Transparansi",
-      "Dibuka di"
-    ],
+    "columns": ["Format", "Kompresi", "Transparansi", "Dibuka di"],
     "rows": [
       {
         "label": "JPG",
-        "cells": [
-          "Dengan kehilangan data",
-          "Tidak",
-          "Setiap browser dan program"
-        ]
+        "cells": ["Dengan kehilangan data", "Tidak", "Setiap browser dan program"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Tanpa kehilangan data",
-          "Ya",
-          "Setiap browser dan program"
-        ]
+        "cells": ["Tanpa kehilangan data", "Ya", "Setiap browser dan program"]
       },
       {
         "label": "WebP",
@@ -111,11 +98,7 @@
       },
       {
         "label": "HEIC",
-        "cells": [
-          "Dengan kehilangan data",
-          "Ya",
-          "Perangkat Apple, beberapa sistem lain"
-        ]
+        "cells": ["Dengan kehilangan data", "Ya", "Perangkat Apple, beberapa sistem lain"]
       }
     ]
   },
@@ -133,9 +116,5 @@
       "a": "Simpan kembali sebagai JPEG dengan kualitas lebih rendah. Kartu **Opsi JPEG** menampilkan ukuran berkas saat penggeser digerakkan. Gambar › Ukuran gambar… mengurangi ukuran dalam piksel."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/heic"
-  ]
+  "related": ["formats/png", "formats/webp", "formats/heic"]
 }

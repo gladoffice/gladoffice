@@ -64,42 +64,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "ภายใน",
-      "แถวต่อเวิร์กชีต",
-      "เปิดได้ด้วย"
-    ],
+    "columns": ["รูปแบบ", "ภายใน", "แถวต่อเวิร์กชีต", "เปิดได้ด้วย"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "ไฟล์ไบนารี BIFF8",
-          "65,536",
-          "Excel ทุกรุ่น และ LibreOffice"
-        ]
+        "cells": ["ไฟล์ไบนารี BIFF8", "65,536", "Excel ทุกรุ่น และ LibreOffice"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "ZIP ที่มีส่วน XML",
-          "1,048,576",
-          "Excel 2007 ขึ้นไป และแอปสเปรดชีตส่วนใหญ่"
-        ]
+        "cells": ["ZIP ที่มีส่วน XML", "1,048,576", "Excel 2007 ขึ้นไป และแอปสเปรดชีตส่วนใหญ่"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "ZIP ที่มีส่วนไบนารี",
-          "1,048,576",
-          "Excel 2007 ขึ้นไป"
-        ]
+        "cells": ["ZIP ที่มีส่วนไบนารี", "1,048,576", "Excel 2007 ขึ้นไป"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

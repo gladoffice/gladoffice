@@ -69,52 +69,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "주석",
-      "가독성",
-      "일반적인 용도"
-    ],
+    "columns": ["형식", "주석", "가독성", "일반적인 용도"],
     "rows": [
       {
         "label": "JSON",
-        "cells": [
-          "없음",
-          "괄호와 따옴표",
-          "웹 API, 데이터 교환, 설정"
-        ]
+        "cells": ["없음", "괄호와 따옴표", "웹 API, 데이터 교환, 설정"]
       },
       {
         "label": "YAML",
-        "cells": [
-          "있음",
-          "들여쓰기, 적은 따옴표",
-          "설정, CI 파이프라인, Kubernetes"
-        ]
+        "cells": ["있음", "들여쓰기, 적은 따옴표", "설정, CI 파이프라인, Kubernetes"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "있음",
-          "섹션과 key = value 줄",
-          "`pyproject.toml` 같은 설정 파일"
-        ]
+        "cells": ["있음", "섹션과 key = value 줄", "`pyproject.toml` 같은 설정 파일"]
       },
       {
         "label": "XML",
-        "cells": [
-          "있음",
-          "속성이 있는 태그",
-          "문서, 피드, 이전 데이터 교환"
-        ]
+        "cells": ["있음", "속성이 있는 태그", "문서, 피드, 이전 데이터 교환"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "없음",
-          "한 줄에 한 행",
-          "레코드 표"
-        ]
+        "cells": ["없음", "한 줄에 한 행", "레코드 표"]
       }
     ]
   },
@@ -128,11 +103,5 @@
       "a": "JSON에서 허용하지 않는 주석, 후행 쉼표나 작은따옴표가 있을 수 있습니다. CSV에는 레코드 목록이, TOML에는 최상위 객체가 필요합니다."
     }
   ],
-  "related": [
-    "formats/yaml",
-    "formats/toml",
-    "formats/xml",
-    "formats/csv",
-    "formats/ipynb"
-  ]
+  "related": ["formats/yaml", "formats/toml", "formats/xml", "formats/csv", "formats/ipynb"]
 }

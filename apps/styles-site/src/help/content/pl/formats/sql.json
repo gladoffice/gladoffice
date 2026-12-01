@@ -61,9 +61,5 @@
       "a": "GladOffice nie importuje zrzutów SQL. Wyeksportuj tabelę z bazy jako CSV i otwórz CSV w [aplikacji Arkusz kalkulacyjny](apps/sheet)."
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

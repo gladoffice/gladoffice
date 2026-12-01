@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pemisah",
-      "Perlu kutip",
-      "Sumber umum"
-    ],
+    "columns": ["Format", "Pemisah", "Perlu kutip", "Sumber umum"],
     "rows": [
       {
         "label": "TSV",
-        "cells": [
-          "Tab",
-          "Jarang",
-          "Sel salinan, ekspor basis data"
-        ]
+        "cells": ["Tab", "Jarang", "Sel salinan, ekspor basis data"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Koma atau titik koma",
-          "Sering",
-          "Ekspor hampir semua program"
-        ]
+        "cells": ["Koma atau titik koma", "Sering", "Ekspor hampir semua program"]
       }
     ]
   },
-  "related": [
-    "formats/csv",
-    "formats/xlsx",
-    "formats/txt"
-  ],
+  "related": ["formats/csv", "formats/xlsx", "formats/txt"],
   "faq": [
     {
       "q": "TSV saya berekstensi .txt. Bisakah dibuka sebagai tabel?",

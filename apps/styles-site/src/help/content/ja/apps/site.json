@@ -3,13 +3,7 @@
   "description": "キャンバスでウェブサイト、ランディングページ、モバイルアプリ画面をデザインし、レスポンシブなHTMLとCSSに出力。無料、ブラウザーで動作、アップロードもアカウントも不要。",
   "h1": "ウェブサイトやアプリをデザインし、HTMLに出力",
   "lead": "キャンバスにページを配置し、デスクトップ、タブレット、スマートフォンの幅で確認して、任意のホスティング先に置けるHTMLとCSSのフォルダーに出力できます。",
-  "fan": [
-    "png",
-    "glad",
-    "html",
-    "css",
-    "pdf"
-  ],
+  "fan": ["png", "glad", "html", "css", "pdf"],
   "glance": [
     {
       "label": "キャンバス",
@@ -104,9 +98,5 @@
       "a": "はい。通常のHTMLとCSSを出力します。`.html`は[コードとテキストアプリ](apps/text)で開けます。"
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/text",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/text", "apps/svg"]
 }

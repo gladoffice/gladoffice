@@ -56,36 +56,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Standard",
-      "Czytelny jako tekst",
-      "Otwiera się w"
-    ],
+    "columns": ["Format", "Standard", "Czytelny jako tekst", "Otwiera się w"],
     "rows": [
       {
         "label": "MSG",
-        "cells": [
-          "Format Microsoft",
-          "Nie, binarny",
-          "Outlook, aplikacja Poczta GladOffice"
-        ]
+        "cells": ["Format Microsoft", "Nie, binarny", "Outlook, aplikacja Poczta GladOffice"]
       },
       {
         "label": "EML",
-        "cells": [
-          "Standard internetowy",
-          "Tak",
-          "Większość programów pocztowych"
-        ]
+        "cells": ["Standard internetowy", "Tak", "Większość programów pocztowych"]
       },
       {
         "label": "PST",
-        "cells": [
-          "Format Microsoft",
-          "Nie, binarny",
-          "Outlook (cała skrzynka pocztowa)"
-        ]
+        "cells": ["Format Microsoft", "Nie, binarny", "Outlook (cała skrzynka pocztowa)"]
       }
     ]
   },
@@ -103,9 +86,5 @@
       "a": "Aplikacja E-mail zamienia go w załącznik `.eml`, który można otworzyć w nowej karcie lub zapisać."
     }
   ],
-  "related": [
-    "formats/eml",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
 }

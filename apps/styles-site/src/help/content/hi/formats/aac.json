@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "ध्वनि",
-      "कंटेनर",
-      "टैग और कवर"
-    ],
+    "columns": ["फ़ॉर्मैट", "ध्वनि", "कंटेनर", "टैग और कवर"],
     "rows": [
       {
         "label": "AAC",
-        "cells": [
-          "AAC",
-          "कोई नहीं (ADTS फ़्रेम)",
-          "कभी-कभार"
-        ]
+        "cells": ["AAC", "कोई नहीं (ADTS फ़्रेम)", "कभी-कभार"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC या Apple Lossless",
-          "MP4",
-          "हाँ"
-        ]
+        "cells": ["AAC या Apple Lossless", "MP4", "हाँ"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "कोई नहीं (MP3 फ़्रेम)",
-          "हाँ, ID3"
-        ]
+        "cells": ["MP3", "कोई नहीं (MP3 फ़्रेम)", "हाँ, ID3"]
       }
     ]
   },
@@ -106,9 +89,5 @@
       "a": "GladOffice में नहीं। ऑडियो ऐप ध्वनि डिकोड करके M4A सहेजते समय 192 kbit/s पर फिर एनकोड करता है, जिससे थोड़ा विवरण खोता है।"
     }
   ],
-  "related": [
-    "formats/m4a",
-    "formats/mp3",
-    "formats/opus"
-  ]
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
 }

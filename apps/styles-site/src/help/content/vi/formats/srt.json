@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Định dạng thời gian",
-      "Định kiểu",
-      "Được dùng bởi"
-    ],
+    "columns": ["Định dạng", "Định dạng thời gian", "Định kiểu", "Được dùng bởi"],
     "rows": [
       {
         "label": "SRT",
@@ -104,9 +99,5 @@
       "a": "Không, chưa có lệnh dịch chuyển hoặc co giãn thời gian. Bạn có thể sửa từng mốc hoặc dùng Tìm và thay thế."
     }
   ],
-  "related": [
-    "formats/vtt",
-    "formats/mp4",
-    "formats/txt"
-  ]
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
 }

@@ -45,39 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "打开结果",
-      "宏"
-    ],
+    "columns": ["格式", "打开结果", "宏"],
     "rows": [
       {
         "label": "XLTX",
-        "cells": [
-          "新工作簿",
-          "不支持"
-        ]
+        "cells": ["新工作簿", "不支持"]
       },
       {
         "label": "XLTM",
-        "cells": [
-          "新的启用宏工作簿",
-          "支持"
-        ]
+        "cells": ["新的启用宏工作簿", "支持"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "文件本身",
-          "不支持"
-        ]
+        "cells": ["文件本身", "不支持"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/dotx",
-    "formats/potx"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
 }

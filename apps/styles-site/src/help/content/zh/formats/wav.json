@@ -66,44 +66,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "压缩方式",
-      "一分钟CD音质立体声的大小",
-      "适合用途"
-    ],
+    "columns": ["格式", "压缩方式", "一分钟CD音质立体声的大小", "适合用途"],
     "rows": [
       {
         "label": "WAV",
-        "cells": [
-          "无",
-          "约10 MB",
-          "录制和编辑"
-        ]
+        "cells": ["无", "约10 MB", "录制和编辑"]
       },
       {
         "label": "FLAC",
-        "cells": [
-          "无损",
-          "通常约为WAV的一半，取决于声音内容",
-          "保留完全无损的副本"
-        ]
+        "cells": ["无损", "通常约为WAV的一半，取决于声音内容", "保留完全无损的副本"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "有损",
-          "192 kbit/s时约1.4 MB",
-          "分享和广泛播放"
-        ]
+        "cells": ["有损", "192 kbit/s时约1.4 MB", "分享和广泛播放"]
       }
     ]
   },
-  "related": [
-    "formats/flac",
-    "formats/mp3",
-    "formats/ogg"
-  ],
+  "related": ["formats/flac", "formats/mp3", "formats/ogg"],
   "faq": [
     {
       "q": "应该选择16位还是24位WAV？",

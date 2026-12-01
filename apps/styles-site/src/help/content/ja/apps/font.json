@@ -3,13 +3,7 @@
   "description": "ブラウザーでTTF、OTF、WOFF、WOFF2の名前、ライセンス、字形、バリアブル軸を確認。WOFF2やTTFに変換できます。アップロードもアカウントも不要。",
   "h1": "フォントを表示し、WOFF2やTTFに変換",
   "lead": "TrueType、OpenType、WOFF、WOFF2を開き、名前とライセンスを確認し、7段階のサイズで試し、含まれる全文字を見られます。ウェブ用WOFF2やデスクトップ用フォントとして保存できます。",
-  "fan": [
-    "woff",
-    "otf",
-    "ttf",
-    "woff2",
-    "css"
-  ],
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
   "glance": [
     {
       "label": "フォントの編集",
@@ -100,9 +94,5 @@
       "a": "いいえ。フォントアプリはCFFアウトラインをTrueTypeアウトラインに変換しません。"
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/site",
-    "apps/text"
-  ]
+  "related": ["apps/design", "apps/site", "apps/text"]
 }

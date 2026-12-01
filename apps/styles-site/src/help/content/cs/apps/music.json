@@ -3,13 +3,7 @@
   "description": "Pište a přehrávejte noty v prohlížeči. Otevřete MusicXML, MIDI a ABC, přidejte akordy a doprovod a exportujte MP3, WAV, FLAC či partituru PDF.",
   "h1": "Pište, přehrávejte a převádějte noty v prohlížeči",
   "lead": "Pište noty do osnovy, přidejte akordové značky a doprovodnou kapelu a výsledek hned uslyšíte. Otevírejte MusicXML, MIDI a ABC a exportujte zvuk nebo partituru k tisku.",
-  "fan": [
-    "musicxml",
-    "abc",
-    "mid",
-    "mp3",
-    "pdf"
-  ],
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "Vlastní soubory",
@@ -118,9 +112,5 @@
       "a": "Ano. Nová skladba začíná osmi takty akordů a již hrajícím doprovodem harmonické plochy, arpeggia, basy a bicích, takže píšete jen melodii."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/movie",
-    "apps/text"
-  ]
+  "related": ["apps/audio", "apps/movie", "apps/text"]
 }

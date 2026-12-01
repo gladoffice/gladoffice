@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Memuat",
-      "Yang bisa disunting kemudian",
-      "Dibuka di"
-    ],
+    "columns": ["Format", "Memuat", "Yang bisa disunting kemudian", "Dibuka di"],
     "rows": [
       {
         "label": "RAW kamera",
@@ -99,9 +94,5 @@
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/tiff",
-    "formats/heic"
-  ]
+  "related": ["formats/jpg", "formats/tiff", "formats/heic"]
 }

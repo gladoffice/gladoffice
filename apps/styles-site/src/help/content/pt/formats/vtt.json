@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Cabeçalho",
-      "Posição e estilos",
-      "Usado por"
-    ],
+    "columns": ["Formato", "Cabeçalho", "Posição e estilos", "Usado por"],
     "rows": [
       {
         "label": "WebVTT",
@@ -87,11 +82,7 @@
       }
     ]
   },
-  "related": [
-    "formats/srt",
-    "formats/webm",
-    "formats/mp4"
-  ],
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
   "faq": [
     {
       "q": "Posso assistir ao vídeo com estas legendas no GladOffice?",

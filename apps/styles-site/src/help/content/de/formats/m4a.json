@@ -63,44 +63,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Container",
-      "Ton",
-      "Hinweise"
-    ],
+    "columns": ["Format", "Container", "Ton", "Hinweise"],
     "rows": [
       {
         "label": "M4A",
-        "cells": [
-          "MP4",
-          "AAC oder Apple Lossless",
-          "Tags und Coverbild in der Datei"
-        ]
+        "cells": ["MP4", "AAC oder Apple Lossless", "Tags und Coverbild in der Datei"]
       },
       {
         "label": "AAC",
-        "cells": [
-          "Keiner (ADTS-Frames)",
-          "AAC",
-          "Ein roher Datenstrom; wenig Platz für Tags"
-        ]
+        "cells": ["Keiner (ADTS-Frames)", "AAC", "Ein roher Datenstrom; wenig Platz für Tags"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "Video mit Ton",
-          "Derselbe Container mit Bildspur"
-        ]
+        "cells": ["MP4", "Video mit Ton", "Derselbe Container mit Bildspur"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Keiner (MP3-Frames)",
-          "MP3",
-          "Spielt auf mehr älteren Geräten"
-        ]
+        "cells": ["Keiner (MP3-Frames)", "MP3", "Spielt auf mehr älteren Geräten"]
       }
     ]
   },
@@ -114,9 +93,5 @@
       "a": "Nach einer Bearbeitung nicht. Die von der App Audio geschriebene M4A enthält weder Titel noch Interpret oder Cover. Ohne Änderungen gespeichert behält die Datei sie."
     }
   ],
-  "related": [
-    "formats/aac",
-    "formats/mp3",
-    "formats/mp4"
-  ]
+  "related": ["formats/aac", "formats/mp3", "formats/mp4"]
 }

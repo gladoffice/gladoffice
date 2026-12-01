@@ -3,13 +3,7 @@
   "description": "Escribe y edita documentos Word en tu navegador. Abre DOCX, DOC, ODT y RTF, registra cambios y exporta PDF, HTML o EPUB. Sin subir archivos ni crear cuenta.",
   "h1": "Escribe y edita documentos Word en tu navegador",
   "lead": "Abre archivos DOCX, DOC, ODT y RTF, edítalos con comentarios y control de cambios y exporta PDF, páginas web y libros electrónicos.",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "Formatos antiguos",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

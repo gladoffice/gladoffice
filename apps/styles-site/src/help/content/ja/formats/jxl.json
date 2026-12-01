@@ -66,42 +66,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "同じ写真のファイルサイズ",
-      "可逆圧縮",
-      "開けるソフト"
-    ],
+    "columns": ["形式", "同じ写真のファイルサイズ", "可逆圧縮", "開けるソフト"],
     "rows": [
       {
         "label": "JPEG XL",
-        "cells": [
-          "JPGより小さい",
-          "あり",
-          "Safari、Chrome、Firefox、一部の画像ソフト"
-        ]
+        "cells": ["JPGより小さい", "あり", "Safari、Chrome、Firefox、一部の画像ソフト"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "JPGの約半分",
-          "あり",
-          "現在のブラウザー"
-        ]
+        "cells": ["JPGの約半分", "あり", "現在のブラウザー"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "比較の基準",
-          "なし",
-          "あらゆる環境"
-        ]
+        "cells": ["比較の基準", "なし", "あらゆる環境"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/webp"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
 }

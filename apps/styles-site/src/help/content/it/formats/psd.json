@@ -98,42 +98,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Livelli",
-      "Senza perdita",
-      "Si apre in"
-    ],
+    "columns": ["Formato", "Livelli", "Senza perdita", "Si apre in"],
     "rows": [
       {
         "label": "PSD",
-        "cells": [
-          "Sì",
-          "Sì",
-          "Photoshop ed editor con supporto livelli"
-        ]
+        "cells": ["Sì", "Sì", "Photoshop ed editor con supporto livelli"]
       },
       {
         "label": "TIFF",
-        "cells": [
-          "Solo con estensioni Photoshop",
-          "Sì",
-          "Quasi tutti i programmi di immagini"
-        ]
+        "cells": ["Solo con estensioni Photoshop", "Sì", "Quasi tutti i programmi di immagini"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "No",
-          "Sì",
-          "Ovunque"
-        ]
+        "cells": ["No", "Sì", "Ovunque"]
       }
     ]
   },
-  "related": [
-    "formats/tiff",
-    "formats/png",
-    "formats/jpg"
-  ]
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
 }

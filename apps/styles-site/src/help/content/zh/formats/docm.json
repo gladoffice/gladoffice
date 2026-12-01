@@ -59,48 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "宏",
-      "模板"
-    ],
+    "columns": ["格式", "宏", "模板"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "不支持",
-          "不是"
-        ]
+        "cells": ["不支持", "不是"]
       },
       {
         "label": "DOCM",
-        "cells": [
-          "支持",
-          "不是"
-        ]
+        "cells": ["支持", "不是"]
       },
       {
         "label": "DOTX",
-        "cells": [
-          "不支持",
-          "是"
-        ]
+        "cells": ["不支持", "是"]
       },
       {
         "label": "DOTM",
-        "cells": [
-          "支持",
-          "是"
-        ]
+        "cells": ["支持", "是"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/dotx",
-    "formats/xlsm",
-    "formats/pptm"
-  ],
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
   "faq": [
     {
       "q": "在GladOffice中打开DOCM安全吗？",

@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Jaren",
-      "Bestandstype",
-      "Geopend door"
-    ],
+    "columns": ["Formaat", "Jaren", "Bestandstype", "Geopend door"],
     "rows": [
       {
         "label": "PPT",
-        "cells": [
-          "Versies van 1997 tot 2003",
-          "Binaire records",
-          "PowerPoint, Impress, Keynote"
-        ]
+        "cells": ["Versies van 1997 tot 2003", "Binaire records", "PowerPoint, Impress, Keynote"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "2007 en later",
-          "ZIP met XML",
-          "Vrijwel elk presentatieprogramma"
-        ]
+        "cells": ["2007 en later", "ZIP met XML", "Vrijwel elk presentatieprogramma"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OpenDocument",
-          "ZIP met XML",
-          "Impress, PowerPoint, Keynote"
-        ]
+        "cells": ["OpenDocument", "ZIP met XML", "Impress, PowerPoint, Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/key"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
 }

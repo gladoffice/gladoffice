@@ -63,44 +63,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Kontejner",
-      "Zvuk",
-      "Noty"
-    ],
+    "columns": ["Formát", "Kontejner", "Zvuk", "Noty"],
     "rows": [
       {
         "label": "M4A",
-        "cells": [
-          "MP4",
-          "AAC nebo Apple Lossless",
-          "Tagy a obrázek obalu v souboru"
-        ]
+        "cells": ["MP4", "AAC nebo Apple Lossless", "Tagy a obrázek obalu v souboru"]
       },
       {
         "label": "AAC",
-        "cells": [
-          "Žádný (rámce ADTS)",
-          "AAC",
-          "Surový proud; málo místa pro tagy"
-        ]
+        "cells": ["Žádný (rámce ADTS)", "AAC", "Surový proud; málo místa pro tagy"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "Video se zvukem",
-          "Stejný kontejner s obrazovou stopou"
-        ]
+        "cells": ["MP4", "Video se zvukem", "Stejný kontejner s obrazovou stopou"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Žádný (rámce MP3)",
-          "MP3",
-          "Přehrává se na více starších zařízeních"
-        ]
+        "cells": ["Žádný (rámce MP3)", "MP3", "Přehrává se na více starších zařízeních"]
       }
     ]
   },
@@ -114,9 +93,5 @@
       "a": "Po úpravě ne. M4A zapsaný aplikací Zvuk nemá název, interpreta ani obal. Při uložení beze změn je soubor zachová."
     }
   ],
-  "related": [
-    "formats/aac",
-    "formats/mp3",
-    "formats/mp4"
-  ]
+  "related": ["formats/aac", "formats/mp3", "formats/mp4"]
 }

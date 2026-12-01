@@ -3,13 +3,7 @@
   "description": "Edit teks PDF, isi dan tandatangani borang, gabung, pisah, mampatkan, kenali teks imbasan dan tukar ke Word, Excel atau PowerPoint. Dalam pelayar.",
   "h1": "Edit, tandatangani dan tukar PDF tanpa memuat naiknya",
   "lead": "**Editor PDF percuma.** Ubah teks, isi dan tandatangani borang, tambah komen, gabung dan pisah fail, kenali teks imbasan dan tukar kepada Word, Excel atau PowerPoint.",
-  "fan": [
-    "docx",
-    "xlsx",
-    "pdf",
-    "pptx",
-    "jpg"
-  ],
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
   "glance": [
     {
       "label": "Membuat PDF daripada",
@@ -144,11 +138,5 @@
       "a": "Tidak. **Tandatangan** meletakkan imej tandatangan anda. Untuk tandatangan digital yang membolehkan pembaca menyemak sama ada dokumen telah berubah, gunakan Lindungi › **Tandatangan** dengan ID digital."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/slides",
-    "apps/image",
-    "apps/ebook"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
 }

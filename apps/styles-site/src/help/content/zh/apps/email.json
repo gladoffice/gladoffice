@@ -3,13 +3,7 @@
   "description": "无需邮件程序，即可阅读保存的电子邮件(.eml)和Outlook邮件(.msg)。打开附件，另存为PDF或EML。无需上传，阻止远程图片。",
   "h1": "无需邮件程序，阅读EML和Outlook MSG文件",
   "lead": "打开保存的电子邮件或Outlook邮件，阅读邮件头和正文，并打开附件。可另存为PDF，或将Outlook的`.msg`转换为任何邮件程序都能读取的`.eml`。",
-  "fan": [
-    "docx",
-    "msg",
-    "eml",
-    "pdf",
-    "ics"
-  ],
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
   "glance": [
     {
       "label": "编辑或发送邮件",
@@ -79,11 +73,7 @@
       ]
     }
   ],
-  "related": [
-    "apps/calendar",
-    "apps/pdf",
-    "apps/text"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "可以打开整个邮箱（.mbox或.pst）吗？",

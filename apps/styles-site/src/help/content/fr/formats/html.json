@@ -72,12 +72,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Contenu",
-      "Mise en page",
-      "Idéal pour"
-    ],
+    "columns": ["Format", "Contenu", "Mise en page", "Idéal pour"],
     "rows": [
       {
         "label": "HTML",
@@ -123,10 +118,5 @@
       "a": "Aucune. `.htm` vient des systèmes limitant les extensions à trois lettres. GladOffice ouvre les deux de la même manière."
     }
   ],
-  "related": [
-    "formats/css",
-    "formats/js",
-    "formats/md",
-    "formats/xml"
-  ]
+  "related": ["formats/css", "formats/js", "formats/md", "formats/xml"]
 }

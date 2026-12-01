@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Formát času",
-      "Stylování",
-      "Používají"
-    ],
+    "columns": ["Formát", "Formát času", "Stylování", "Používají"],
     "rows": [
       {
         "label": "SRT",
@@ -104,9 +99,5 @@
       "a": "Ne, není tu příkaz pro posun či změnu měřítka časování. Časy můžete měnit jednotlivě nebo přes Najít a nahradit."
     }
   ],
-  "related": [
-    "formats/vtt",
-    "formats/mp4",
-    "formats/txt"
-  ]
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
 }

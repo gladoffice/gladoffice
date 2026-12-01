@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert AZW3 to EPUB",
     "text": "AZW3 is a Kindle format. If you move to a Kobo, PocketBook or Tolino reader, or read in Apple Books or a library app, you need EPUB. Books you made yourself or got without DRM can move with you.",
-    "src": [
-      "general: e-reader format support; EPUB 3, W3C"
-    ]
+    "src": ["general: e-reader format support; EPUB 3, W3C"]
   },
   "steps": [
     {
@@ -32,24 +30,17 @@
     {
       "title": "Choose where to save",
       "text": "Save the EPUB.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
     {
       "text": "The chapters with their text, styles and images.",
-      "src": [
-        "packages/ebook/src/convert/model.ts toModel",
-        "packages/ebook/src/epub-write.ts"
-      ]
+      "src": ["packages/ebook/src/convert/model.ts toModel", "packages/ebook/src/epub-write.ts"]
     },
     {
       "text": "Fonts embedded in the book, which AZW3 can carry and EPUB keeps.",
-      "src": [
-        "packages/ebook/src/convert/model.ts cleanCss, fontType"
-      ]
+      "src": ["packages/ebook/src/convert/model.ts cleanCss, fontType"]
     },
     {
       "text": "The table of contents and the links between chapters.",
@@ -76,15 +67,11 @@
     },
     {
       "text": "The EPUB is EPUB 3 with an EPUB 2 `toc.ncx`, one file per chapter.",
-      "src": [
-        "docs/spec/viewers.md › E-book › Save As › EPUB"
-      ]
+      "src": ["docs/spec/viewers.md › E-book › Save As › EPUB"]
     },
     {
       "text": "Scripts, forms, audio and video are removed.",
-      "src": [
-        "packages/ebook/src/convert/model.ts DROP"
-      ]
+      "src": ["packages/ebook/src/convert/model.ts DROP"]
     }
   ],
   "sections": [

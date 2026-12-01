@@ -66,42 +66,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "표준",
-      "기본 사용 프로그램",
-      "GladOffice에서 열기"
-    ],
+    "columns": ["형식", "표준", "기본 사용 프로그램", "GladOffice에서 열기"],
     "rows": [
       {
         "label": "ODT",
-        "cells": [
-          "ISO/IEC 26300",
-          "LibreOffice Writer",
-          "변환기를 통해"
-        ]
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "변환기를 통해"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ISO/IEC 29500",
-          "Microsoft Word",
-          "직접"
-        ]
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "직접"]
       },
       {
         "label": "RTF",
-        "cells": [
-          "Microsoft 규격",
-          "WordPad, TextEdit",
-          "변환기를 통해"
-        ]
+        "cells": ["Microsoft 규격", "WordPad, TextEdit", "변환기를 통해"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/ods",
-    "formats/odp"
-  ]
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
 }

@@ -64,9 +64,5 @@
       "a": "Als de velden door komma's of tabs worden gescheiden, sla je een kopie op als `.csv` of `.tsv` en open je die in de [Spreadsheet-app](apps/sheet) of in Code en tekst, dat een tabelvoorbeeld toont."
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

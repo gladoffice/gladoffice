@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Header",
-      "Posisi dan gaya",
-      "Digunakan oleh"
-    ],
+    "columns": ["Format", "Header", "Posisi dan gaya", "Digunakan oleh"],
     "rows": [
       {
         "label": "WebVTT",
@@ -87,11 +82,7 @@
       }
     ]
   },
-  "related": [
-    "formats/srt",
-    "formats/webm",
-    "formats/mp4"
-  ],
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
   "faq": [
     {
       "q": "Bisakah saya menonton video dengan subtitel ini di GladOffice?",

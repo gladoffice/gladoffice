@@ -3,13 +3,7 @@
   "description": "Редактируйте документы Word в браузере. DOCX, DOC, ODT, RTF, исправления, экспорт PDF, HTML и EPUB. Без отправки файлов и регистрации.",
   "h1": "Пишите и редактируйте документы Word в браузере",
   "lead": "Открывайте DOCX, DOC, ODT и RTF, редактируйте с комментариями и исправлениями, экспортируйте PDF, веб-страницы и электронные книги.",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "Старые форматы",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

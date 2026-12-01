@@ -61,40 +61,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Standaard",
-      "Standaard in"
-    ],
+    "columns": ["Formaat", "Standaard", "Standaard in"],
     "rows": [
       {
         "label": "ODP",
-        "cells": [
-          "OASIS, ISO/IEC 26300",
-          "LibreOffice Impress"
-        ]
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "ECMA-376, ISO/IEC 29500",
-          "PowerPoint"
-        ]
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
       },
       {
         "label": "KEY",
-        "cells": [
-          "Geen, eigen formaat van Apple",
-          "Keynote"
-        ]
+        "cells": ["Geen, eigen formaat van Apple", "Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/ppt",
-    "formats/key"
-  ],
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
   "faq": [
     {
       "q": "Behoudt een ODP alles wanneer ik die in GladOffice bewerk?",

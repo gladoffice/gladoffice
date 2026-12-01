@@ -3,13 +3,7 @@
   "description": "브라우저에서 Word 문서를 작성하고 편집하세요. DOCX, DOC, ODT, RTF를 열고 변경 내용을 추적하며 PDF, HTML, EPUB로 내보냅니다. 업로드와 계정이 필요 없습니다.",
   "h1": "브라우저에서 Word 문서 작성 및 편집",
   "lead": "DOCX, DOC, ODT, RTF를 열고 메모와 변경 내용 추적으로 편집한 뒤 PDF, 웹페이지, 전자책으로 내보내세요.",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "기존 형식",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

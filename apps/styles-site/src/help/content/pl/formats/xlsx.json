@@ -66,62 +66,31 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Wewnątrz",
-      "Makra",
-      "Zastosowanie"
-    ],
+    "columns": ["Format", "Wewnątrz", "Makra", "Zastosowanie"],
     "rows": [
       {
         "label": "XLSX",
-        "cells": [
-          "ZIP z częściami XML",
-          "Nie",
-          "Skoroszyty do udostępniania i edycji"
-        ]
+        "cells": ["ZIP z częściami XML", "Nie", "Skoroszyty do udostępniania i edycji"]
       },
       {
         "label": "XLSM",
-        "cells": [
-          "ZIP z częściami XML",
-          "Tak",
-          "Skoroszyty z makrami VBA"
-        ]
+        "cells": ["ZIP z częściami XML", "Tak", "Skoroszyty z makrami VBA"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Plik binarny",
-          "Tak",
-          "Excel 97–2003"
-        ]
+        "cells": ["Plik binarny", "Tak", "Excel 97–2003"]
       },
       {
         "label": "ODS",
-        "cells": [
-          "ZIP z częściami XML",
-          "Tak",
-          "Użytkownicy LibreOffice i OpenDocument"
-        ]
+        "cells": ["ZIP z częściami XML", "Tak", "Użytkownicy LibreOffice i OpenDocument"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Zwykły tekst",
-          "Nie",
-          "Przenoszenie danych między programami"
-        ]
+        "cells": ["Zwykły tekst", "Nie", "Przenoszenie danych między programami"]
       }
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "formats/gladsheet"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
   "faq": [
     {
       "q": "Dlaczego mój plik XLSX otwiera się jako archiwum ZIP?",

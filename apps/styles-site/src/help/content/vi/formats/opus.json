@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Codec",
-      "Cách dùng thường gặp"
-    ],
+    "columns": ["Định dạng", "Codec", "Cách dùng thường gặp"],
     "rows": [
       {
         "label": "OPUS",
-        "cells": [
-          "Opus trong Ogg",
-          "Tin nhắn thoại, podcast, âm thanh web"
-        ]
+        "cells": ["Opus trong Ogg", "Tin nhắn thoại, podcast, âm thanh web"]
       },
       {
         "label": "OGG",
-        "cells": [
-          "Vorbis hoặc Opus trong Ogg",
-          "Game, phần mềm tự do, âm thanh mở cũ"
-        ]
+        "cells": ["Vorbis hoặc Opus trong Ogg", "Game, phần mềm tự do, âm thanh mở cũ"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC trong MP4",
-          "Nhạc trên thiết bị Apple và điện thoại"
-        ]
+        "cells": ["AAC trong MP4", "Nhạc trên thiết bị Apple và điện thoại"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Nhạc, lời nói cần phát mọi nơi"
-        ]
+        "cells": ["MP3", "Nhạc, lời nói cần phát mọi nơi"]
       }
     ]
   },
-  "related": [
-    "formats/ogg",
-    "formats/mp3",
-    "formats/aac"
-  ]
+  "related": ["formats/ogg", "formats/mp3", "formats/aac"]
 }

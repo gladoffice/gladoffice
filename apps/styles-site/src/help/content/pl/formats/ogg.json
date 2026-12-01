@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kodek",
-      "Mocna strona",
-      "Odtwarzanie na"
-    ],
+    "columns": ["Format", "Kodek", "Mocna strona", "Odtwarzanie na"],
     "rows": [
       {
         "label": "OGG (Vorbis)",
@@ -88,11 +83,7 @@
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Zgodność",
-          "Niemal wszystko"
-        ]
+        "cells": ["MP3", "Zgodność", "Niemal wszystko"]
       },
       {
         "label": "M4A",
@@ -104,11 +95,7 @@
       }
     ]
   },
-  "related": [
-    "formats/opus",
-    "formats/mp3",
-    "formats/flac"
-  ],
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
   "faq": [
     {
       "q": "Czy tagi są zachowywane?",

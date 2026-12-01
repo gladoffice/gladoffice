@@ -75,33 +75,17 @@
     "rows": [
       {
         "label": "JPEG XL",
-        "cells": [
-          "เล็กกว่า JPG",
-          "มี",
-          "Safari, Chrome, Firefox และโปรแกรมด้านภาพบางตัว"
-        ]
+        "cells": ["เล็กกว่า JPG", "มี", "Safari, Chrome, Firefox และโปรแกรมด้านภาพบางตัว"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "ประมาณครึ่งหนึ่งของ JPG",
-          "มี",
-          "เบราว์เซอร์ปัจจุบัน"
-        ]
+        "cells": ["ประมาณครึ่งหนึ่งของ JPG", "มี", "เบราว์เซอร์ปัจจุบัน"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "ขนาดฐานเปรียบเทียบ",
-          "ไม่มี",
-          "ทุกที่"
-        ]
+        "cells": ["ขนาดฐานเปรียบเทียบ", "ไม่มี", "ทุกที่"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/webp"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
 }

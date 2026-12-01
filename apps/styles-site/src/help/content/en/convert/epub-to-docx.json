@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert EPUB to Word",
     "text": "An e-book is made for reading, not editing. As a Word document you can correct the text, quote from it, reformat it or reuse it in your own work, in any word processor.",
-    "src": [
-      "general: EPUB as a reading format; DOCX, ISO/IEC 29500"
-    ]
+    "src": ["general: EPUB as a reading format; DOCX, ISO/IEC 29500"]
   },
   "steps": [
     {
@@ -33,9 +31,7 @@
     {
       "title": "Choose where to save",
       "text": "Save the DOCX.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
@@ -56,9 +52,7 @@
     },
     {
       "text": "JPEG, PNG and GIF images; WebP and AVIF images are turned into PNG so Word can show them.",
-      "src": [
-        "packages/ebook/src/convert/docx.ts inlineImage"
-      ]
+      "src": ["packages/ebook/src/convert/docx.ts inlineImage"]
     }
   ],
   "changes": [
@@ -71,31 +65,22 @@
     },
     {
       "text": "A second Heading 1 inside a chapter becomes a Heading 2, so each chapter is one Heading 1.",
-      "src": [
-        "packages/ebook/src/convert/docx.ts bookHtml"
-      ]
+      "src": ["packages/ebook/src/convert/docx.ts bookHtml"]
     },
     {
       "text": "SVG images are left out, and other images Word cannot take are replaced by their alternative text.",
-      "src": [
-        "packages/ebook/src/convert/docx.ts bookHtml"
-      ]
+      "src": ["packages/ebook/src/convert/docx.ts bookHtml"]
     },
     {
       "text": "The cover appears only if a chapter shows it, and there is no table of contents page.",
-      "src": [
-        "packages/ebook/src/convert/docx.ts bookHtml"
-      ]
+      "src": ["packages/ebook/src/convert/docx.ts bookHtml"]
     }
   ],
   "faq": [
     {
       "q": "Does it convert EPUB books with DRM?",
       "a": "No. Protected books are refused when you open them, with the message \"This book is protected (DRM) and cannot be opened\".",
-      "src": [
-        "packages/ebook/src/drm.ts refusal",
-        "packages/ebook/src/locales/en.ts protectedBook"
-      ]
+      "src": ["packages/ebook/src/drm.ts refusal", "packages/ebook/src/locales/en.ts protectedBook"]
     }
   ],
   "related": [

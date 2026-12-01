@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Chứa",
-      "Có thể chỉnh sửa về sau",
-      "Mở trong"
-    ],
+    "columns": ["Định dạng", "Chứa", "Có thể chỉnh sửa về sau", "Mở trong"],
     "rows": [
       {
         "label": "RAW của máy ảnh",
@@ -99,9 +94,5 @@
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/tiff",
-    "formats/heic"
-  ]
+  "related": ["formats/jpg", "formats/tiff", "formats/heic"]
 }

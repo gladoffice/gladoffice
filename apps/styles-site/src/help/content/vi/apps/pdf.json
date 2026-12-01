@@ -3,13 +3,7 @@
   "description": "Sửa văn bản PDF, điền và ký biểu mẫu, gộp, tách, nén, nhận dạng bản quét và chuyển sang Word, Excel hoặc PowerPoint. Chạy trong trình duyệt.",
   "h1": "Sửa, ký và chuyển đổi PDF mà không tải lên",
   "lead": "**Trình chỉnh sửa PDF miễn phí.** Đổi văn bản, điền và ký biểu mẫu, thêm nhận xét, gộp và tách tệp, nhận dạng văn bản quét, chuyển sang Word, Excel hoặc PowerPoint.",
-  "fan": [
-    "docx",
-    "xlsx",
-    "pdf",
-    "pptx",
-    "jpg"
-  ],
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
   "glance": [
     {
       "label": "Tạo PDF từ",
@@ -144,11 +138,5 @@
       "a": "Không. **Ký** đặt một ảnh chữ ký. Để dùng chữ ký số cho phép người đọc kiểm tra xem tài liệu có thay đổi không, chọn Bảo vệ › **Ký** và dùng chứng thư số."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/slides",
-    "apps/image",
-    "apps/ebook"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
 }

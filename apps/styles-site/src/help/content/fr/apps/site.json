@@ -3,13 +3,7 @@
   "description": "Créez sites web, pages de destination et écrans mobiles, puis exportez HTML et CSS adaptatifs dans le navigateur. Gratuit, sans téléversement ni compte.",
   "h1": "Concevez un site ou une application et exportez en HTML",
   "lead": "Composez les pages sur un canevas, vérifiez-les aux largeurs ordinateur, tablette et téléphone, puis exportez un dossier HTML et CSS à déposer chez tout hébergeur web.",
-  "fan": [
-    "png",
-    "glad",
-    "html",
-    "css",
-    "pdf"
-  ],
+  "fan": ["png", "glad", "html", "css", "pdf"],
   "glance": [
     {
       "label": "Canevas",
@@ -104,9 +98,5 @@
       "a": "Oui. L’exportation est du HTML et CSS ordinaires. Ouvrez les `.html` dans l’[application Code et texte](apps/text)."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/text",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/text", "apps/svg"]
 }

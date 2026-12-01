@@ -47,32 +47,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "מכיל מאקרו",
-      "נפתח כ-"
-    ],
+    "columns": ["פורמט", "מכיל מאקרו", "נפתח כ-"],
     "rows": [
       {
         "label": "PPTM",
-        "cells": [
-          "כן",
-          "מצגת"
-        ]
+        "cells": ["כן", "מצגת"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "לא",
-          "מצגת"
-        ]
+        "cells": ["לא", "מצגת"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "לא",
-          "הצגת שקופיות"
-        ]
+        "cells": ["לא", "הצגת שקופיות"]
       }
     ]
   },
@@ -86,9 +73,5 @@
       "a": "מאקרו הם תוכניות, לכן פתח PPTM ב-PowerPoint רק ממישהו שאתה סומך עליו, והשאר את המאקרו כבויים כש-PowerPoint שואל. צפייה ב-GladOffice אינה מפעילה מאקרו."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/potx"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
 }

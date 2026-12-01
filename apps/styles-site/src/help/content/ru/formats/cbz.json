@@ -61,47 +61,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Архив внутри",
-      "Открывается в GladOffice"
-    ],
+    "columns": ["Формат", "Архив внутри", "Открывается в GladOffice"],
     "rows": [
       {
         "label": "CBZ",
-        "cells": [
-          "ZIP",
-          "Да"
-        ]
+        "cells": ["ZIP", "Да"]
       },
       {
         "label": "CBR",
-        "cells": [
-          "RAR",
-          "Нет"
-        ]
+        "cells": ["RAR", "Нет"]
       },
       {
         "label": "CB7",
-        "cells": [
-          "7z",
-          "Нет"
-        ]
+        "cells": ["7z", "Нет"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Нет, страницы в одном документе",
-          "Да, в приложении PDF"
-        ]
+        "cells": ["Нет, страницы в одном документе", "Да, в приложении PDF"]
       }
     ]
   },
-  "related": [
-    "formats/zip",
-    "formats/epub",
-    "formats/pdf"
-  ],
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
   "faq": [
     {
       "q": "Как посмотреть файлы внутри CBZ?",

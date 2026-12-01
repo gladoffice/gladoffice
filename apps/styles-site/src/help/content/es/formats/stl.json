@@ -45,20 +45,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contiene",
-      "Unidades",
-      "Uso habitual"
-    ],
+    "columns": ["Formato", "Contiene", "Unidades", "Uso habitual"],
     "rows": [
       {
         "label": "STL",
-        "cells": [
-          "Solo triángulos",
-          "Ninguna",
-          "Impresión 3D"
-        ]
+        "cells": ["Solo triángulos", "Ninguna", "Impresión 3D"]
       },
       {
         "label": "OBJ",
@@ -70,11 +61,7 @@
       },
       {
         "label": "GLB",
-        "cells": [
-          "Mallas, materiales, texturas, animación",
-          "Metros",
-          "Web, RA y juegos"
-        ]
+        "cells": ["Mallas, materiales, texturas, animación", "Metros", "Web, RA y juegos"]
       },
       {
         "label": "3MF",
@@ -96,9 +83,5 @@
       "a": "Los números STL suelen ser milímetros y glTF los lee como metros. La aplicación no cambia la escala: una pieza de 100 mm pasa a 100 m. Aplica escala 0.001 en el otro programa."
     }
   ],
-  "related": [
-    "formats/obj",
-    "formats/glb",
-    "formats/gltf"
-  ]
+  "related": ["formats/obj", "formats/glb", "formats/gltf"]
 }

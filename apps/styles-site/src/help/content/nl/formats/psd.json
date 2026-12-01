@@ -98,42 +98,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Lagen",
-      "Verliesloos",
-      "Opent in"
-    ],
+    "columns": ["Formaat", "Lagen", "Verliesloos", "Opent in"],
     "rows": [
       {
         "label": "PSD",
-        "cells": [
-          "Ja",
-          "Ja",
-          "Photoshop en editors met lagenondersteuning"
-        ]
+        "cells": ["Ja", "Ja", "Photoshop en editors met lagenondersteuning"]
       },
       {
         "label": "TIFF",
-        "cells": [
-          "Alleen met Photoshop-uitbreidingen",
-          "Ja",
-          "De meeste afbeeldingsprogramma's"
-        ]
+        "cells": ["Alleen met Photoshop-uitbreidingen", "Ja", "De meeste afbeeldingsprogramma's"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Nee",
-          "Ja",
-          "Alles"
-        ]
+        "cells": ["Nee", "Ja", "Alles"]
       }
     ]
   },
-  "related": [
-    "formats/tiff",
-    "formats/png",
-    "formats/jpg"
-  ]
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
 }

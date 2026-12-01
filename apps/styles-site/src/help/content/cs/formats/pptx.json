@@ -73,44 +73,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Určeno pro",
-      "Otevírá se v PowerPointu jako",
-      "Druh souboru"
-    ],
+    "columns": ["Formát", "Určeno pro", "Otevírá se v PowerPointu jako", "Druh souboru"],
     "rows": [
       {
         "label": "PPTX",
-        "cells": [
-          "Úpravy a sdílení prezentací",
-          "Prezentace",
-          "ZIP souborů XML"
-        ]
+        "cells": ["Úpravy a sdílení prezentací", "Prezentace", "ZIP souborů XML"]
       },
       {
         "label": "PPTM",
-        "cells": [
-          "Prezentace s makry",
-          "Prezentace s makry",
-          "ZIP s XML a projektem VBA"
-        ]
+        "cells": ["Prezentace s makry", "Prezentace s makry", "ZIP s XML a projektem VBA"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "Předávání předvádění",
-          "Předvádění, které se ihned spustí",
-          "ZIP souborů XML"
-        ]
+        "cells": ["Předávání předvádění", "Předvádění, které se ihned spustí", "ZIP souborů XML"]
       },
       {
         "label": "POTX",
-        "cells": [
-          "Vytváření nových prezentací",
-          "Nová nepojmenovaná prezentace",
-          "ZIP souborů XML"
-        ]
+        "cells": ["Vytváření nových prezentací", "Nová nepojmenovaná prezentace", "ZIP souborů XML"]
       },
       {
         "label": "PPT",
@@ -122,11 +101,5 @@
       }
     ]
   },
-  "related": [
-    "formats/ppt",
-    "formats/pptm",
-    "formats/ppsx",
-    "formats/potx",
-    "formats/odp"
-  ]
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
 }

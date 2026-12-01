@@ -8,23 +8,17 @@
     {
       "label": "Extension",
       "value": "`.mobi`",
-      "src": [
-        "apps/web/src/file-kind.ts ebook"
-      ]
+      "src": ["apps/web/src/file-kind.ts ebook"]
     },
     {
       "label": "Media type",
       "value": "`application/x-mobipocket-ebook`",
-      "src": [
-        "apps/web/src/file-kind.ts application/x-mobipocket-ebook"
-      ]
+      "src": ["apps/web/src/file-kind.ts application/x-mobipocket-ebook"]
     },
     {
       "label": "Made by",
       "value": "Mobipocket, bought by Amazon in 2005",
-      "src": [
-        "general: Mobipocket history, Amazon acquisition 2005"
-      ]
+      "src": ["general: Mobipocket history, Amazon acquisition 2005"]
     },
     {
       "label": "Kind of file",
@@ -37,9 +31,7 @@
     {
       "label": "Successor",
       "value": "AZW3 (KF8), then KFX",
-      "src": [
-        "general: Kindle format history, Amazon Kindle Publishing Guidelines"
-      ]
+      "src": ["general: Kindle format history, Amazon Kindle Publishing Guidelines"]
     }
   ],
   "sections": [
@@ -58,9 +50,7 @@
       "list": [
         {
           "text": "Reads old MOBI books and MOBI files that also hold a KF8 part, which it then reads instead.",
-          "src": [
-            "packages/ebook/src/vendor/foliate-js/mobi.js MOBI.open"
-          ]
+          "src": ["packages/ebook/src/vendor/foliate-js/mobi.js MOBI.open"]
         },
         {
           "text": "Refuses a book with DRM: a MOBI whose encryption type is not 0 shows \"This book is protected (DRM) and cannot be opened\".",
@@ -94,43 +84,23 @@
     {
       "app": "ebook",
       "text": "Reads it with contents, bookmarks, highlights and notes, and saves it as EPUB, AZW3, PDF or DOCX.",
-      "src": [
-        "docs/spec/viewers.md › E-book",
-        "docs/spec/viewers.md › Kinds"
-      ]
+      "src": ["docs/spec/viewers.md › E-book", "docs/spec/viewers.md › Kinds"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Made by",
-      "Read on",
-      "Layout"
-    ],
+    "columns": ["Format", "Made by", "Read on", "Layout"],
     "rows": [
       {
         "label": "MOBI",
-        "cells": [
-          "Mobipocket, then Amazon",
-          "Kindles, by cable",
-          "Simple HTML"
-        ]
+        "cells": ["Mobipocket, then Amazon", "Kindles, by cable", "Simple HTML"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Amazon",
-          "Kindles, by cable",
-          "HTML5 and CSS subset"
-        ]
+        "cells": ["Amazon", "Kindles, by cable", "HTML5 and CSS subset"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "IDPF, now W3C",
-          "Most readers except Kindle by cable",
-          "HTML and CSS, reflowing"
-        ]
+        "cells": ["IDPF, now W3C", "Most readers except Kindle by cable", "HTML and CSS, reflowing"]
       },
       {
         "label": "KFX",

@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert MP3 to FLAC",
     "text": "Some players, music servers and audio programs accept only lossless files, and FLAC stops any further loss if you will edit and save the sound many times. It does not make the MP3 sound better.",
-    "src": [
-      "general: lossless working copies; lossy compression is not reversible"
-    ]
+    "src": ["general: lossless working copies; lossy compression is not reversible"]
   },
   "steps": [
     {
@@ -44,10 +42,7 @@
     },
     {
       "text": "The MP3's sample rate.",
-      "src": [
-        "apps/audio/src/decode.ts sniffRate",
-        "packages/audio-core/src/sniff.ts sniffRate"
-      ]
+      "src": ["apps/audio/src/decode.ts sniffRate", "packages/audio-core/src/sniff.ts sniffRate"]
     },
     {
       "text": "The MP3's channels: mono stays mono.",
@@ -68,15 +63,11 @@
     },
     {
       "text": "The detail the MP3 encoder left out does not come back.",
-      "src": [
-        "general: lossy compression is not reversible"
-      ]
+      "src": ["general: lossy compression is not reversible"]
     },
     {
       "text": "The ID3 tag and the cover are not copied; the FLAC has only its `STREAMINFO` block.",
-      "src": [
-        "packages/music-core/src/flac.ts STREAMINFO is the only metadata block"
-      ]
+      "src": ["packages/music-core/src/flac.ts STREAMINFO is the only metadata block"]
     }
   ],
   "sections": [
@@ -85,19 +76,14 @@
       "paragraphs": [
         "Convert to FLAC when a program requires it, or as a working copy you will edit in several sessions: saving an MP3 again after each edit loses a little each time, saving a FLAC does not. For a smaller file or for sharing, keep the MP3."
       ],
-      "src": [
-        "general: generation loss in lossy codecs",
-        "apps/audio/src/mount.svelte.ts save"
-      ]
+      "src": ["general: generation loss in lossy codecs", "apps/audio/src/mount.svelte.ts save"]
     }
   ],
   "faq": [
     {
       "q": "Can a program tell that the FLAC came from an MP3?",
       "a": "Often, yes. Spectrum views usually show the high frequencies the MP3 encoder cut off.",
-      "src": [
-        "general: spectral analysis of transcoded audio"
-      ]
+      "src": ["general: spectral analysis of transcoded audio"]
     }
   ],
   "related": [

@@ -64,20 +64,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contenuto",
-      "Righe per foglio",
-      "Aperto da"
-    ],
+    "columns": ["Formato", "Contenuto", "Righe per foglio", "Aperto da"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "File binario BIFF8",
-          "65,536",
-          "Ogni versione Excel, LibreOffice"
-        ]
+        "cells": ["File binario BIFF8", "65,536", "Ogni versione Excel, LibreOffice"]
       },
       {
         "label": "XLSX",
@@ -89,17 +80,9 @@
       },
       {
         "label": "XLSB",
-        "cells": [
-          "ZIP di parti binarie",
-          "1,048,576",
-          "Excel 2007 e successivi"
-        ]
+        "cells": ["ZIP di parti binarie", "1,048,576", "Excel 2007 e successivi"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

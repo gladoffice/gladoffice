@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pemampatan",
-      "Dimainkan pada",
-      "Sesuai untuk"
-    ],
+    "columns": ["Format", "Pemampatan", "Dimainkan pada", "Sesuai untuk"],
     "rows": [
       {
         "label": "MP3",
@@ -104,11 +99,7 @@
       },
       {
         "label": "WAV",
-        "cells": [
-          "Tiada",
-          "Setiap program audio",
-          "Penyuntingan dan rakaman"
-        ]
+        "cells": ["Tiada", "Setiap program audio", "Penyuntingan dan rakaman"]
       }
     ]
   },
@@ -122,9 +113,5 @@
       "a": "Tidak. Program pelesenan paten MP3 berakhir pada 2017, dan sesiapa sahaja boleh menulis pengekod atau penyahkod MP3."
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/m4a",
-    "formats/flac"
-  ]
+  "related": ["formats/wav", "formats/m4a", "formats/flac"]
 }

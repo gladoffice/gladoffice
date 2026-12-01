@@ -3,13 +3,7 @@
   "description": "Markdown, HTML, JSON, YAML, Python und weitere Textdateien im Browser bearbeiten. Live-Vorschau, Word- und EPUB-Export, jede Codierung. Ohne Upload oder Konto.",
   "h1": "Text, Markdown und Code im Browser bearbeiten",
   "lead": "Öffnen Sie beliebige Textdateien, sehen Sie Markdown und HTML gerendert neben dem Quelltext und exportieren Sie Markdown als Word oder EPUB.",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "Hebt hervor",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

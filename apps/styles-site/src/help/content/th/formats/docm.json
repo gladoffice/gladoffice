@@ -59,48 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "แมโคร",
-      "เทมเพลต"
-    ],
+    "columns": ["รูปแบบ", "แมโคร", "เทมเพลต"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "ไม่มี",
-          "ไม่ใช่"
-        ]
+        "cells": ["ไม่มี", "ไม่ใช่"]
       },
       {
         "label": "DOCM",
-        "cells": [
-          "มี",
-          "ไม่ใช่"
-        ]
+        "cells": ["มี", "ไม่ใช่"]
       },
       {
         "label": "DOTX",
-        "cells": [
-          "ไม่มี",
-          "ใช่"
-        ]
+        "cells": ["ไม่มี", "ใช่"]
       },
       {
         "label": "DOTM",
-        "cells": [
-          "มี",
-          "ใช่"
-        ]
+        "cells": ["มี", "ใช่"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/dotx",
-    "formats/xlsm",
-    "formats/pptm"
-  ],
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
   "faq": [
     {
       "q": "เปิด DOCM ใน GladOffice ปลอดภัยไหม?",

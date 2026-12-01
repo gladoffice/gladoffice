@@ -66,42 +66,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Standard",
-      "Predefinito in",
-      "Si apre in GladOffice"
-    ],
+    "columns": ["Formato", "Standard", "Predefinito in", "Si apre in GladOffice"],
     "rows": [
       {
         "label": "ODT",
-        "cells": [
-          "ISO/IEC 26300",
-          "LibreOffice Writer",
-          "Tramite convertitore"
-        ]
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "Tramite convertitore"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ISO/IEC 29500",
-          "Microsoft Word",
-          "Direttamente"
-        ]
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "Direttamente"]
       },
       {
         "label": "RTF",
-        "cells": [
-          "Specifica Microsoft",
-          "WordPad, TextEdit",
-          "Tramite convertitore"
-        ]
+        "cells": ["Specifica Microsoft", "WordPad, TextEdit", "Tramite convertitore"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/ods",
-    "formats/odp"
-  ]
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
 }

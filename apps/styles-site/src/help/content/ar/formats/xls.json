@@ -64,20 +64,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "التنسيق",
-      "المحتوى الداخلي",
-      "الصفوف في كل ورقة",
-      "يفتحه"
-    ],
+    "columns": ["التنسيق", "المحتوى الداخلي", "الصفوف في كل ورقة", "يفتحه"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "ملف BIFF8 ثنائي",
-          "65,536",
-          "كل إصدارات Excel وLibreOffice"
-        ]
+        "cells": ["ملف BIFF8 ثنائي", "65,536", "كل إصدارات Excel وLibreOffice"]
       },
       {
         "label": "XLSX",
@@ -89,17 +80,9 @@
       },
       {
         "label": "XLSB",
-        "cells": [
-          "أجزاء ثنائية داخل ZIP",
-          "1,048,576",
-          "Excel 2007 والإصدارات الأحدث"
-        ]
+        "cells": ["أجزاء ثنائية داخل ZIP", "1,048,576", "Excel 2007 والإصدارات الأحدث"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

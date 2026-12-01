@@ -58,12 +58,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "本文",
-      "読める環境",
-      "適した用途"
-    ],
+    "columns": ["形式", "本文", "読める環境", "適した用途"],
     "rows": [
       {
         "label": "EPUB",
@@ -75,27 +70,15 @@
       },
       {
         "label": "AZW3",
-        "cells": [
-          "リフロー",
-          "Kindle端末・アプリ",
-          "ケーブルでKindleへ転送"
-        ]
+        "cells": ["リフロー", "Kindle端末・アプリ", "ケーブルでKindleへ転送"]
       },
       {
         "label": "MOBI",
-        "cells": [
-          "リフロー",
-          "旧Kindle",
-          "古いKindle蔵書"
-        ]
+        "cells": ["リフロー", "旧Kindle", "古いKindle蔵書"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "固定ページ",
-          "あらゆる環境",
-          "印刷、帳票、正確なレイアウト"
-        ]
+        "cells": ["固定ページ", "あらゆる環境", "印刷、帳票、正確なレイアウト"]
       }
     ]
   },
@@ -117,11 +100,5 @@
       "a": "最も多い理由はDRMです。購入書籍は通常そのストアのアプリに制限され、GladOfficeでは開けません。他には破損や不完全なファイルが考えられるため、もう一度ダウンロードしてみてください。"
     }
   ],
-  "related": [
-    "formats/azw3",
-    "formats/mobi",
-    "formats/fb2",
-    "formats/cbz",
-    "formats/pdf"
-  ]
+  "related": ["formats/azw3", "formats/mobi", "formats/fb2", "formats/cbz", "formats/pdf"]
 }

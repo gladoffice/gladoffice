@@ -57,12 +57,7 @@
       "text": "Otwiera i zapisuje z podświetlaniem Python, bez uruchamiania."
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "Dlaczego mój kod Python przestaje działać po edycji?",

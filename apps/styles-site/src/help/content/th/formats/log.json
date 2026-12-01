@@ -64,9 +64,5 @@
       "a": "หากเขตข้อมูลแยกด้วยจุลภาคหรือแท็บ ให้บันทึกสำเนาเป็น `.csv` หรือ `.tsv` แล้วเปิดสำเนานั้นใน[แอปสเปรดชีต](apps/sheet) หรือในโค้ดและข้อความ ซึ่งแสดงตัวอย่างตารางได้"
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

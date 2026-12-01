@@ -57,7 +57,8 @@ export function makeModel(content: Content, apps: Apps) {
     pairs.push({ from: c.from, to: c.to, app, apps: doers, ...(page ? { page: page.id } : {}) })
   }
   for (const p of conversions)
-    if (!seen.has(p.key)) pairs.push({ ...pair(p), app: p.en.app as AppSlug, apps: [p.en.app as AppSlug], page: p.id })
+    if (!seen.has(p.key))
+      pairs.push({ ...pair(p), app: p.en.app as AppSlug, apps: [p.en.app as AppSlug], page: p.id })
   /** opened by some app, written by none: never a target (Conversion diagrams) */
   const written = new Set(apps.data.writes.map(canonical))
   const isOpenOnly = (ext: string) => !written.has(ext) && caps.some((c) => c.from === ext)

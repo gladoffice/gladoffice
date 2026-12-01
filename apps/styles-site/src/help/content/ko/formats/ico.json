@@ -49,44 +49,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "파일 하나의 크기 수",
-      "투명도",
-      "용도"
-    ],
+    "columns": ["형식", "파일 하나의 크기 수", "투명도", "용도"],
     "rows": [
       {
         "label": "ICO",
-        "cells": [
-          "여러 개",
-          "지원",
-          "Windows 아이콘, 파비콘"
-        ]
+        "cells": ["여러 개", "지원", "Windows 아이콘, 파비콘"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "하나",
-          "지원",
-          "웹 파비콘과 앱 아이콘"
-        ]
+        "cells": ["하나", "지원", "웹 파비콘과 앱 아이콘"]
       },
       {
         "label": "SVG",
-        "cells": [
-          "확대/축소하므로 제한 없음",
-          "지원",
-          "어떤 크기로도 조절되는 아이콘"
-        ]
+        "cells": ["확대/축소하므로 제한 없음", "지원", "어떤 크기로도 조절되는 아이콘"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/svg"
-  ],
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
   "faq": [
     {
       "q": "아이콘을 픽셀 단위로 편집할 수 있나요?",

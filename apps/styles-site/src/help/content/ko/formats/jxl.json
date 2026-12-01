@@ -75,33 +75,17 @@
     "rows": [
       {
         "label": "JPEG XL",
-        "cells": [
-          "JPG보다 작음",
-          "지원",
-          "Safari, Chrome, Firefox 및 일부 이미지 프로그램"
-        ]
+        "cells": ["JPG보다 작음", "지원", "Safari, Chrome, Firefox 및 일부 이미지 프로그램"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "JPG의 약 절반",
-          "지원",
-          "최신 브라우저"
-        ]
+        "cells": ["JPG의 약 절반", "지원", "최신 브라우저"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "기준",
-          "없음",
-          "모든 환경"
-        ]
+        "cells": ["기준", "없음", "모든 환경"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/webp"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
 }

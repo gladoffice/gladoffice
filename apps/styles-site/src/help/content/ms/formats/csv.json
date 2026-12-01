@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pembatas",
-      "Pemformatan dan formula",
-      "Jadual setiap fail"
-    ],
+    "columns": ["Format", "Pembatas", "Pemformatan dan formula", "Jadual setiap fail"],
     "rows": [
       {
         "label": "CSV",
-        "cells": [
-          "Koma (kadangkala koma bertitik)",
-          "Tidak",
-          "Satu"
-        ]
+        "cells": ["Koma (kadangkala koma bertitik)", "Tidak", "Satu"]
       },
       {
         "label": "TSV",
-        "cells": [
-          "Tab",
-          "Tidak",
-          "Satu"
-        ]
+        "cells": ["Tab", "Tidak", "Satu"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Tiada, ZIP yang mengandungi XML",
-          "Ya",
-          "Banyak"
-        ]
+        "cells": ["Tiada, ZIP yang mengandungi XML", "Ya", "Banyak"]
       }
     ]
   },
@@ -113,9 +96,5 @@
       "a": "Aplikasi Hamparan membuka sehingga 1,048,576 baris setiap helaian. Sebagai panduan, CSV 45 MB dengan sejuta baris memaparkan sel pertamanya selepas 6 hingga 8 saat dalam Chrome."
     }
   ],
-  "related": [
-    "formats/tsv",
-    "formats/xlsx",
-    "formats/json"
-  ]
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
 }

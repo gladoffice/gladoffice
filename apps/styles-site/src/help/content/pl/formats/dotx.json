@@ -54,10 +54,5 @@
       "text": "Otwiera i edytuje szablony DOTX i DOTM, zapisuje je z powrotem jako szablony i tworzy z nich nowe dokumenty DOCX."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/docm",
-    "formats/potx",
-    "formats/xltx"
-  ]
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
 }

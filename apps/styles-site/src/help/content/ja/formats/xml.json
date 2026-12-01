@@ -59,54 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "属性",
-      "コメント",
-      "一般的な用途"
-    ],
+    "columns": ["形式", "属性", "コメント", "一般的な用途"],
     "rows": [
       {
         "label": "XML",
-        "cells": [
-          "あり",
-          "あり",
-          "文書、フィード、企業データ"
-        ]
+        "cells": ["あり", "あり", "文書、フィード、企業データ"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "なし",
-          "なし",
-          "ウェブAPIやアプリのデータ"
-        ]
+        "cells": ["なし", "なし", "ウェブAPIやアプリのデータ"]
       },
       {
         "label": "YAML",
-        "cells": [
-          "なし",
-          "あり",
-          "設定ファイル"
-        ]
+        "cells": ["なし", "あり", "設定ファイル"]
       },
       {
         "label": "HTML",
-        "cells": [
-          "あり",
-          "あり",
-          "決められたタグを使うウェブページ"
-        ]
+        "cells": ["あり", "あり", "決められたタグを使うウェブページ"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/html",
-    "formats/svg",
-    "formats/musicxml"
-  ],
+  "related": ["formats/json", "formats/yaml", "formats/html", "formats/svg", "formats/musicxml"],
   "faq": [
     {
       "q": "SVGやMusicXMLもここで開けますか？",

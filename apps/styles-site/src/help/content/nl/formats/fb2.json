@@ -59,20 +59,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Inhoud",
-      "Afbeeldingen",
-      "Opmaak"
-    ],
+    "columns": ["Formaat", "Inhoud", "Afbeeldingen", "Opmaak"],
     "rows": [
       {
         "label": "FB2",
-        "cells": [
-          "Eén XML-bestand",
-          "Base64 in de XML",
-          "Overgelaten aan de leesapp"
-        ]
+        "cells": ["Eén XML-bestand", "Base64 in de XML", "Overgelaten aan de leesapp"]
       },
       {
         "label": "EPUB",
@@ -84,19 +75,11 @@
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Een Palm-database",
-          "Afzonderlijke records",
-          "De eigen CSS van het boek"
-        ]
+        "cells": ["Een Palm-database", "Afzonderlijke records", "De eigen CSS van het boek"]
       }
     ]
   },
-  "related": [
-    "formats/epub",
-    "formats/mobi",
-    "formats/azw3"
-  ],
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
   "faq": [
     {
       "q": "Waarom is de Cyrillische tekst onleesbaar in andere programma's?",

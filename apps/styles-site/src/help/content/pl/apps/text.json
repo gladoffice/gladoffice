@@ -3,13 +3,7 @@
   "description": "Edytuj Markdown, HTML, JSON, YAML, Python i inne pliki tekstowe. Podgląd na żywo, eksport Word i EPUB, dowolne kodowanie. Bez wysyłania i konta.",
   "h1": "Edytuj tekst, Markdown i kod w przeglądarce",
   "lead": "Otwórz dowolny plik tekstowy, oglądaj Markdown i HTML obok źródła, eksportuj Markdown do Word lub EPUB.",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "Wyróżnia",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

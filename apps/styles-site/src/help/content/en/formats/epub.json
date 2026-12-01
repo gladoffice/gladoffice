@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.epub`",
-      "src": [
-        "apps/web/src/file-kind.ts editors.ebook"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.ebook"]
     },
     {
       "label": "Media type",
@@ -23,16 +21,12 @@
     {
       "label": "Made by",
       "value": "IDPF (2007, EPUB 2), now W3C (EPUB 3)",
-      "src": [
-        "general: EPUB specification history, W3C"
-      ]
+      "src": ["general: EPUB specification history, W3C"]
     },
     {
       "label": "Kind of file",
       "value": "A ZIP archive of XHTML, CSS and images",
-      "src": [
-        "general: EPUB Open Container Format, W3C EPUB 3 specification"
-      ]
+      "src": ["general: EPUB Open Container Format, W3C EPUB 3 specification"]
     }
   ],
   "sections": [
@@ -42,18 +36,14 @@
         "EPUB (short for electronic publication) is how most e-books are sold and shared outside Amazon's store. Apple Books, Kobo, Google Play Books, PocketBook, Tolino and most library apps use it.",
         "Unlike a PDF, an EPUB has no fixed pages. The reader app lays out the text for the screen in front of it, so the same book reads well on a phone, a tablet and an e-ink reader, at whatever font size you like. Fixed-layout EPUBs also exist, for image books and comics."
       ],
-      "src": [
-        "general: EPUB 3 specification, W3C; the reading apps' own documentation"
-      ]
+      "src": ["general: EPUB 3 specification, W3C; the reading apps' own documentation"]
     },
     {
       "h2": "A short history",
       "paragraphs": [
         "The International Digital Publishing Forum published EPUB 2 in 2007, replacing its older Open eBook format. EPUB 3 followed in 2011, based on HTML5; since the IDPF joined the W3C in 2017, the W3C maintains the standard."
       ],
-      "src": [
-        "general: EPUB specification history, W3C"
-      ]
+      "src": ["general: EPUB specification history, W3C"]
     },
     {
       "h2": "What is inside",
@@ -61,10 +51,7 @@
         "A `mimetype` entry, a `META-INF/container.xml` that points to the package file (`.opf`: title, author, language, the list of files and the reading order), a table of contents, and the chapters themselves.",
         "GladOffice writes EPUB 3 files that also carry an EPUB 2 table of contents, with the cover, a contents page and one file per chapter."
       ],
-      "src": [
-        "general: EPUB Open Container Format, W3C",
-        "docs/spec/viewers.md › Save As EPUB"
-      ]
+      "src": ["general: EPUB Open Container Format, W3C", "docs/spec/viewers.md › Save As EPUB"]
     },
     {
       "h2": "Making and editing EPUB",
@@ -84,18 +71,11 @@
     {
       "app": "ebook",
       "text": "Reads EPUB 2 and 3 with contents, bookmarks, highlights and notes; saves as EPUB, AZW3, PDF or Word.",
-      "src": [
-        "docs/spec/viewers.md › E-book"
-      ]
+      "src": ["docs/spec/viewers.md › E-book"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Text",
-      "Read on",
-      "Best for"
-    ],
+    "columns": ["Format", "Text", "Read on", "Best for"],
     "rows": [
       {
         "label": "EPUB",
@@ -107,27 +87,15 @@
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Reflows",
-          "Kindle devices and apps",
-          "Kindle by cable"
-        ]
+        "cells": ["Reflows", "Kindle devices and apps", "Kindle by cable"]
       },
       {
         "label": "MOBI",
-        "cells": [
-          "Reflows",
-          "Older Kindles",
-          "Old Kindle libraries"
-        ]
+        "cells": ["Reflows", "Older Kindles", "Old Kindle libraries"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Fixed pages",
-          "Everything",
-          "Printing, forms, exact layout"
-        ]
+        "cells": ["Fixed pages", "Everything", "Printing, forms, exact layout"]
       }
     ],
     "src": [
@@ -138,33 +106,22 @@
     {
       "q": "Can a Kindle read EPUB?",
       "a": "Not when the file is copied over a USB cable: Kindle devices read AZW3 and MOBI that way. Amazon's Send to Kindle service accepts EPUB and converts it on Amazon's servers.",
-      "src": [
-        "docs/spec/viewers.md › E-book",
-        "general: Send to Kindle, Amazon's help pages"
-      ]
+      "src": ["docs/spec/viewers.md › E-book", "general: Send to Kindle, Amazon's help pages"]
     },
     {
       "q": "Is an EPUB file just a ZIP?",
       "a": "Yes. Rename `book.epub` to `book.zip` and you can see the chapters (XHTML files), stylesheets, images and the package file inside. The first entry must be an uncompressed file named `mimetype` containing `application/epub+zip`; that is how readers recognize the format.",
-      "src": [
-        "general: EPUB Open Container Format, W3C"
-      ]
+      "src": ["general: EPUB Open Container Format, W3C"]
     },
     {
       "q": "What is the difference between EPUB 2 and EPUB 3?",
       "a": "EPUB 3 uses HTML5 and adds audio, video, better support for right-to-left and vertical scripts, accessibility metadata and fixed-layout pages. Almost every current reader handles both; a well-made EPUB 3 also carries an EPUB 2 table of contents for older devices, as GladOffice's does.",
-      "src": [
-        "general: EPUB 3 specification, W3C",
-        "docs/spec/viewers.md › Save As EPUB"
-      ]
+      "src": ["general: EPUB 3 specification, W3C", "docs/spec/viewers.md › Save As EPUB"]
     },
     {
       "q": "Why does an EPUB not open?",
       "a": "The most common reason is DRM: books bought from a store are usually locked to that store's apps, and GladOffice does not open them. Otherwise the file may be damaged or incomplete; try downloading it again.",
-      "src": [
-        "docs/spec/viewers.md › E-book",
-        "packages/ebook/src/locales/en.ts"
-      ]
+      "src": ["docs/spec/viewers.md › E-book", "packages/ebook/src/locales/en.ts"]
     }
   ],
   "related": ["formats/azw3", "formats/mobi", "formats/fb2", "formats/cbz", "formats/pdf"]

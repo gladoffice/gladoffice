@@ -70,52 +70,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Komprese",
-      "Průhlednost",
-      "Otevře se v"
-    ],
+    "columns": ["Formát", "Komprese", "Průhlednost", "Otevře se v"],
     "rows": [
       {
         "label": "JPG",
-        "cells": [
-          "Ztrátová",
-          "Ne",
-          "Každý prohlížeč a program"
-        ]
+        "cells": ["Ztrátová", "Ne", "Každý prohlížeč a program"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Bezeztrátová",
-          "Ano",
-          "Každý prohlížeč a program"
-        ]
+        "cells": ["Bezeztrátová", "Ano", "Každý prohlížeč a program"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Ztrátová nebo bezeztrátová",
-          "Ano",
-          "Současné prohlížeče, většina programů"
-        ]
+        "cells": ["Ztrátová nebo bezeztrátová", "Ano", "Současné prohlížeče, většina programů"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Ztrátová nebo bezeztrátová",
-          "Ano",
-          "Současné prohlížeče, méně programů"
-        ]
+        "cells": ["Ztrátová nebo bezeztrátová", "Ano", "Současné prohlížeče, méně programů"]
       },
       {
         "label": "HEIC",
-        "cells": [
-          "Ztrátová",
-          "Ano",
-          "Zařízení Apple, některé další systémy"
-        ]
+        "cells": ["Ztrátová", "Ano", "Zařízení Apple, některé další systémy"]
       }
     ]
   },
@@ -133,9 +108,5 @@
       "a": "Uložte obrázek znovu jako JPEG v nižší kvalitě. Panel **Možnosti JPEG** při posunu jezdce ukazuje velikost souboru. Obrázek › Velikost obrázku… zmenší rozměry v pixelech."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/heic"
-  ]
+  "related": ["formats/png", "formats/webp", "formats/heic"]
 }

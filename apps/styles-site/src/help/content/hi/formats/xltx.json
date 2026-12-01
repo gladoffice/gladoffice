@@ -45,39 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "किस रूप में खुलता है",
-      "मैक्रो"
-    ],
+    "columns": ["फ़ॉर्मैट", "किस रूप में खुलता है", "मैक्रो"],
     "rows": [
       {
         "label": "XLTX",
-        "cells": [
-          "नई कार्यपुस्तिका",
-          "नहीं"
-        ]
+        "cells": ["नई कार्यपुस्तिका", "नहीं"]
       },
       {
         "label": "XLTM",
-        "cells": [
-          "नई मैक्रो-सक्षम कार्यपुस्तिका",
-          "हाँ"
-        ]
+        "cells": ["नई मैक्रो-सक्षम कार्यपुस्तिका", "हाँ"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "फ़ाइल स्वयं",
-          "नहीं"
-        ]
+        "cells": ["फ़ाइल स्वयं", "नहीं"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/dotx",
-    "formats/potx"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
 }

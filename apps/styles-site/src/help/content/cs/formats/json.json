@@ -69,52 +69,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Komentáře",
-      "Čitelnost",
-      "Běžné použití"
-    ],
+    "columns": ["Formát", "Komentáře", "Čitelnost", "Běžné použití"],
     "rows": [
       {
         "label": "JSON",
-        "cells": [
-          "Ne",
-          "Závorky a uvozovky",
-          "Webová API, výměna dat, nastavení"
-        ]
+        "cells": ["Ne", "Závorky a uvozovky", "Webová API, výměna dat, nastavení"]
       },
       {
         "label": "YAML",
-        "cells": [
-          "Ano",
-          "Odsazení, málo uvozovek",
-          "Konfigurace, procesy CI, Kubernetes"
-        ]
+        "cells": ["Ano", "Odsazení, málo uvozovek", "Konfigurace, procesy CI, Kubernetes"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "Ano",
-          "Sekce a řádky key = value",
-          "Konfigurační soubory jako `pyproject.toml`"
-        ]
+        "cells": ["Ano", "Sekce a řádky key = value", "Konfigurační soubory jako `pyproject.toml`"]
       },
       {
         "label": "XML",
-        "cells": [
-          "Ano",
-          "Značky s atributy",
-          "Dokumenty, kanály, starší výměna dat"
-        ]
+        "cells": ["Ano", "Značky s atributy", "Dokumenty, kanály, starší výměna dat"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Ne",
-          "Jeden záznam na řádku",
-          "Tabulky záznamů"
-        ]
+        "cells": ["Ne", "Jeden záznam na řádku", "Tabulky záznamů"]
       }
     ]
   },
@@ -128,11 +103,5 @@
       "a": "Může obsahovat komentář, koncovou čárku nebo jednoduché uvozovky, což JSON nedovoluje. Pro CSV musí být data seznamem záznamů, pro TOML objektem na nejvyšší úrovni."
     }
   ],
-  "related": [
-    "formats/yaml",
-    "formats/toml",
-    "formats/xml",
-    "formats/csv",
-    "formats/ipynb"
-  ]
+  "related": ["formats/yaml", "formats/toml", "formats/xml", "formats/csv", "formats/ipynb"]
 }

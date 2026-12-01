@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Gecomprimeerd",
-      "Behoudt Unix-machtigingen",
-      "Gebruikelijk gebruik"
-    ],
+    "columns": ["Formaat", "Gecomprimeerd", "Behoudt Unix-machtigingen", "Gebruikelijk gebruik"],
     "rows": [
       {
         "label": "TAR",
-        "cells": [
-          "Nee",
-          "Ja",
-          "Bestanden bundelen vóór compressie"
-        ]
+        "cells": ["Nee", "Ja", "Bestanden bundelen vóór compressie"]
       },
       {
         "label": "TAR.GZ",
-        "cells": [
-          "Ja, gzip",
-          "Ja",
-          "Broncode en Linux-software"
-        ]
+        "cells": ["Ja, gzip", "Ja", "Broncode en Linux-software"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "Ja, elk bestand",
-          "Meestal niet",
-          "Bestanden delen op elk systeem"
-        ]
+        "cells": ["Ja, elk bestand", "Meestal niet", "Bestanden delen op elk systeem"]
       }
     ]
   },
-  "related": [
-    "formats/gz",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/gz", "formats/zip", "formats/7z"]
 }

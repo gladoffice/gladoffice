@@ -49,39 +49,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "תקן",
-      "ברירת מחדל ב-"
-    ],
+    "columns": ["פורמט", "תקן", "ברירת מחדל ב-"],
     "rows": [
       {
         "label": "ODS",
-        "cells": [
-          "OASIS ODF, ISO/IEC 26300",
-          "LibreOffice Calc"
-        ]
+        "cells": ["OASIS ODF, ISO/IEC 26300", "LibreOffice Calc"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "ECMA-376, ISO/IEC 29500",
-          "Microsoft Excel"
-        ]
+        "cells": ["ECMA-376, ISO/IEC 29500", "Microsoft Excel"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "RFC 4180 (למידע)",
-          "ללא תוכנה מסוימת; פורמט העברה בטקסט רגיל"
-        ]
+        "cells": ["RFC 4180 (למידע)", "ללא תוכנה מסוימת; פורמט העברה בטקסט רגיל"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/odt",
-    "formats/odp",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/odt", "formats/odp", "formats/csv"]
 }

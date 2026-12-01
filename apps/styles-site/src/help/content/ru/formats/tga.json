@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Сжатие",
-      "Альфа-канал",
-      "Типичное применение"
-    ],
+    "columns": ["Формат", "Сжатие", "Альфа-канал", "Типичное применение"],
     "rows": [
       {
         "label": "TGA",
@@ -83,19 +78,11 @@
       },
       {
         "label": "PNG",
-        "cells": [
-          "Без потерь (Deflate)",
-          "Да",
-          "Веб и снимки экрана"
-        ]
+        "cells": ["Без потерь (Deflate)", "Да", "Веб и снимки экрана"]
       },
       {
         "label": "BMP",
-        "cells": [
-          "Обычно нет",
-          "Редко",
-          "Программы для Windows"
-        ]
+        "cells": ["Обычно нет", "Редко", "Программы для Windows"]
       }
     ]
   },
@@ -105,9 +92,5 @@
       "a": "Да. Команда `gladoffice convert texture.tga texture.png` создаёт PNG на вашем компьютере. Та же команда преобразует PNG, JPG, WebP, GIF, PSD, TIFF или BMP в TGA."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/psd"
-  ]
+  "related": ["formats/png", "formats/bmp", "formats/psd"]
 }

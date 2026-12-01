@@ -3,13 +3,7 @@
   "description": "Corte, apare, grave, trate e misture áudio no navegador. Adicione marcadores e voz por texto. Abra MP3, WAV, M4A, FLAC e OGG; salve em MP3, WAV, FLAC ou M4A.",
   "h1": "Edite, grave e converta som no navegador",
   "lead": "Corte e apare gravações, remova ruído, iguale a sonoridade, mixe faixas e salve como MP3, WAV, FLAC, M4A ou Ogg Opus.",
-  "fan": [
-    "wav",
-    "flac",
-    "mp3",
-    "m4a",
-    "ogg"
-  ],
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
   "glance": [
     {
       "label": "Abre o som de vídeos",
@@ -135,9 +129,5 @@
       "a": "Não. O modelo de fala faz parte do GladOffice e funciona no seu dispositivo. Inserir fala nunca envia o texto para fora dele. O assistente de IA é independente: exige uma chave do seu provedor e fica oculto até você configurá-la."
     }
   ],
-  "related": [
-    "apps/music",
-    "apps/video",
-    "apps/movie"
-  ]
+  "related": ["apps/music", "apps/video", "apps/movie"]
 }

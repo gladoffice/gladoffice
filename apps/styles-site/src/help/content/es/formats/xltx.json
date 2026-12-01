@@ -45,39 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Se abre como",
-      "Macros"
-    ],
+    "columns": ["Formato", "Se abre como", "Macros"],
     "rows": [
       {
         "label": "XLTX",
-        "cells": [
-          "Un libro nuevo",
-          "No"
-        ]
+        "cells": ["Un libro nuevo", "No"]
       },
       {
         "label": "XLTM",
-        "cells": [
-          "Un libro nuevo habilitado para macros",
-          "Sí"
-        ]
+        "cells": ["Un libro nuevo habilitado para macros", "Sí"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "El propio archivo",
-          "No"
-        ]
+        "cells": ["El propio archivo", "No"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/dotx",
-    "formats/potx"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
 }

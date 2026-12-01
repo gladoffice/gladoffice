@@ -62,28 +62,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "开发者",
-      "阅读平台",
-      "版式"
-    ],
+    "columns": ["格式", "开发者", "阅读平台", "版式"],
     "rows": [
       {
         "label": "MOBI",
-        "cells": [
-          "Mobipocket，后为Amazon",
-          "Kindle，通过数据线传输",
-          "简单HTML"
-        ]
+        "cells": ["Mobipocket，后为Amazon", "Kindle，通过数据线传输", "简单HTML"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Amazon",
-          "Kindle，通过数据线传输",
-          "HTML5和CSS子集"
-        ]
+        "cells": ["Amazon", "Kindle，通过数据线传输", "HTML5和CSS子集"]
       },
       {
         "label": "EPUB",
@@ -95,17 +82,9 @@
       },
       {
         "label": "KFX",
-        "cells": [
-          "Amazon",
-          "Kindle，来自Kindle商店",
-          "Amazon自有格式，GladOffice无法打开"
-        ]
+        "cells": ["Amazon", "Kindle，来自Kindle商店", "Amazon自有格式，GladOffice无法打开"]
       }
     ]
   },
-  "related": [
-    "formats/azw3",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
 }

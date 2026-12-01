@@ -3,12 +3,7 @@
   "description": "Sehen Sie DXF-CAD-Zeichnungen im Browser an: zoomen, verschieben, Ebenen ausblenden und als SVG, PNG oder Vektor-PDF speichern. Nur Ansicht, ohne Installation.",
   "h1": "DXF-Zeichnungen ansehen und als SVG, PNG oder PDF speichern",
   "lead": "Öffnen Sie eine `.dxf`-Zeichnung aus einem CAD-Programm, zoomen und verschieben Sie die Ansicht, schalten Sie Ebenen ein und aus und speichern Sie die sichtbare Zeichnung als SVG, PNG oder einseitiges PDF.",
-  "fan": [
-    "png",
-    "dxf",
-    "svg",
-    "pdf"
-  ],
+  "fan": ["png", "dxf", "svg", "pdf"],
   "glance": [
     {
       "label": "Liest",
@@ -89,9 +84,5 @@
       "a": "Dateien über 64 MB oder mit mehr als 2,000,000 Objekten nach Auflösung ihrer Blöcke werden nicht gezeichnet. Bereinigen Sie ungenutzte Blöcke in Ihrem CAD-Programm oder speichern Sie nur einen Teil der Zeichnung."
     }
   ],
-  "related": [
-    "apps/svg",
-    "apps/paged",
-    "apps/pdf"
-  ]
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
 }

@@ -75,11 +75,7 @@
     "rows": [
       {
         "label": "WAV",
-        "cells": [
-          "Ninguna",
-          "Unos 10 MB",
-          "Grabación y edición"
-        ]
+        "cells": ["Ninguna", "Unos 10 MB", "Grabación y edición"]
       },
       {
         "label": "FLAC",
@@ -99,11 +95,7 @@
       }
     ]
   },
-  "related": [
-    "formats/flac",
-    "formats/mp3",
-    "formats/ogg"
-  ],
+  "related": ["formats/flac", "formats/mp3", "formats/ogg"],
   "faq": [
     {
       "q": "¿Elijo WAV de 16 bits o 24 bits?",

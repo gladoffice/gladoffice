@@ -78,20 +78,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Bleibt alles erhalten?",
-      "Lässt sich öffnen in",
-      "Geeignet für"
-    ],
+    "columns": ["Format", "Bleibt alles erhalten?", "Lässt sich öffnen in", "Geeignet für"],
     "rows": [
       {
         "label": "GLAD",
-        "cells": [
-          "Ja",
-          "GladOffice",
-          "Ihre Arbeitsdatei"
-        ]
+        "cells": ["Ja", "GladOffice", "Ihre Arbeitsdatei"]
       },
       {
         "label": "PPTX",
@@ -133,10 +124,5 @@
       "a": "Ja. Speichern Sie das Design als Ordner oder führen Sie `gladoffice design unpack` aus. Der Ordner enthält dieselben Dateien wie das ZIP-Archiv: Jede Seite und jedes Bild haben eine eigene Datei. In den JSON-Dateien steht jedes Feld in einer eigenen Zeile. So zeigt Git, was sich geändert hat. Wenn Sie eine Seite verschieben, ändert sich nur eine Zeile. Änderungen an verschiedenen Seiten lassen sich zusammenführen. Wie das geht, steht in [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
-  "related": [
-    "formats/svg",
-    "formats/pptx",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
 }

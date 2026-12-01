@@ -70,52 +70,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Compression",
-      "Transparence",
-      "Idéal pour"
-    ],
+    "columns": ["Format", "Compression", "Transparence", "Idéal pour"],
     "rows": [
       {
         "label": "PNG",
-        "cells": [
-          "Sans perte",
-          "Oui, progressive",
-          "Captures d’écran, logos, textes, diagrammes"
-        ]
+        "cells": ["Sans perte", "Oui, progressive", "Captures d’écran, logos, textes, diagrammes"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Avec perte",
-          "Non",
-          "Photos"
-        ]
+        "cells": ["Avec perte", "Non", "Photos"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Avec ou sans perte",
-          "Oui, progressive",
-          "Images des pages web"
-        ]
+        "cells": ["Avec ou sans perte", "Oui, progressive", "Images des pages web"]
       },
       {
         "label": "GIF",
-        "cells": [
-          "Sans perte, 256 couleurs",
-          "Tout ou rien seulement",
-          "Petites animations"
-        ]
+        "cells": ["Sans perte, 256 couleurs", "Tout ou rien seulement", "Petites animations"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/webp",
-    "formats/gif"
-  ],
+  "related": ["formats/jpg", "formats/webp", "formats/gif"],
   "faq": [
     {
       "q": "Puis-je rendre le fond d’un PNG transparent ?",

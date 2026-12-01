@@ -68,44 +68,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contornos",
-      "Comprimido",
-      "Melhor para"
-    ],
+    "columns": ["Formato", "Contornos", "Comprimido", "Melhor para"],
     "rows": [
       {
         "label": "TTF",
-        "cells": [
-          "TrueType (curvas quadráticas)",
-          "Não",
-          "Instalação no computador"
-        ]
+        "cells": ["TrueType (curvas quadráticas)", "Não", "Instalação no computador"]
       },
       {
         "label": "OTF",
-        "cells": [
-          "CFF (curvas cúbicas) ou TrueType",
-          "Não",
-          "Instalação no computador, impressão"
-        ]
+        "cells": ["CFF (curvas cúbicas) ou TrueType", "Não", "Instalação no computador, impressão"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Ambos, dentro de invólucro web",
-          "Sim, Brotli",
-          "Sites"
-        ]
+        "cells": ["Ambos, dentro de invólucro web", "Sim, Brotli", "Sites"]
       }
     ]
   },
-  "related": [
-    "formats/otf",
-    "formats/woff2",
-    "formats/woff"
-  ],
+  "related": ["formats/otf", "formats/woff2", "formats/woff"],
   "faq": [
     {
       "q": "Por que meu TTF não abre?",

@@ -49,44 +49,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Groottes in één bestand",
-      "Transparantie",
-      "Gebruikt voor"
-    ],
+    "columns": ["Formaat", "Groottes in één bestand", "Transparantie", "Gebruikt voor"],
     "rows": [
       {
         "label": "ICO",
-        "cells": [
-          "Meerdere",
-          "Ja",
-          "Windows-pictogrammen, favicons"
-        ]
+        "cells": ["Meerdere", "Ja", "Windows-pictogrammen, favicons"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Eén",
-          "Ja",
-          "Favicons en apppictogrammen op het web"
-        ]
+        "cells": ["Eén", "Ja", "Favicons en apppictogrammen op het web"]
       },
       {
         "label": "SVG",
-        "cells": [
-          "Elke grootte, het schaalt",
-          "Ja",
-          "Pictogrammen die naar elke grootte schalen"
-        ]
+        "cells": ["Elke grootte, het schaalt", "Ja", "Pictogrammen die naar elke grootte schalen"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/svg"
-  ],
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
   "faq": [
     {
       "q": "Kan ik een pictogram pixel voor pixel bewerken?",

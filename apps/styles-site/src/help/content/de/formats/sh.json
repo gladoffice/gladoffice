@@ -51,9 +51,5 @@
       "text": "Öffnet und speichert als reinen Text ohne Ausführung und wandelt die Zeilenenden um."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

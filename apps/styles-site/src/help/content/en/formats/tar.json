@@ -8,37 +8,27 @@
     {
       "label": "Extension",
       "value": "`.tar`",
-      "src": [
-        "apps/web/src/file-kind.ts archive"
-      ]
+      "src": ["apps/web/src/file-kind.ts archive"]
     },
     {
       "label": "Media type",
       "value": "`application/x-tar`",
-      "src": [
-        "apps/web/src/file-kind.ts application/x-tar"
-      ]
+      "src": ["apps/web/src/file-kind.ts application/x-tar"]
     },
     {
       "label": "Made by",
       "value": "Unix (Version 7), later standardized in POSIX",
-      "src": [
-        "general: tar history, Version 7 Unix; POSIX.1 ustar and pax formats"
-      ]
+      "src": ["general: tar history, Version 7 Unix; POSIX.1 ustar and pax formats"]
     },
     {
       "label": "Kind of file",
       "value": "An uncompressed archive of 512-byte blocks",
-      "src": [
-        "general: POSIX.1 ustar format"
-      ]
+      "src": ["general: POSIX.1 ustar format"]
     },
     {
       "label": "Variants",
       "value": "ustar, GNU tar, pax",
-      "src": [
-        "general: GNU tar manual, archive formats"
-      ]
+      "src": ["general: GNU tar manual, archive formats"]
     }
   ],
   "sections": [
@@ -48,25 +38,18 @@
         "TAR began as the Unix tape archiver. Each file gets a 512-byte header with its name, size, date, owner and permissions, followed by its content. There is no directory at the end, so a reader goes through the archive from the start.",
         "Because TAR itself does not compress, it is nearly always paired with a compressor: gzip gives `.tar.gz` or `.tgz`, bzip2 `.tar.bz2`, xz `.tar.xz`. Source code and Linux software are often shared this way."
       ],
-      "src": [
-        "general: POSIX.1 ustar format; GNU tar manual"
-      ]
+      "src": ["general: POSIX.1 ustar format; GNU tar manual"]
     },
     {
       "h2": "What GladOffice reads in a TAR",
       "list": [
         {
           "text": "ustar headers, GNU long names, and pax records for long paths, large sizes and dates.",
-          "src": [
-            "packages/viewer-archive/src/tar.ts readTar",
-            "docs/spec/viewers.md › Archive"
-          ]
+          "src": ["packages/viewer-archive/src/tar.ts readTar", "docs/spec/viewers.md › Archive"]
         },
         {
           "text": "Files and folders. Symbolic links, hard links and devices are left out.",
-          "src": [
-            "packages/viewer-archive/src/tar.ts readTar"
-          ]
+          "src": ["packages/viewer-archive/src/tar.ts readTar"]
         },
         {
           "text": "`.tar`, `.tar.gz` and `.tgz`. A `.tar.bz2` or `.tar.xz` does not open.",
@@ -89,48 +72,26 @@
     {
       "app": "archive",
       "text": "Lists the files as a tree, opens each in its app, extracts them on Windows, macOS or Linux, and saves the archive as a ZIP.",
-      "src": [
-        "docs/spec/viewers.md › Archive",
-        "packages/viewer-archive/src/extract.ts saveAsZip"
-      ]
+      "src": ["docs/spec/viewers.md › Archive", "packages/viewer-archive/src/extract.ts saveAsZip"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Compressed",
-      "Keeps Unix permissions",
-      "Typical use"
-    ],
+    "columns": ["Format", "Compressed", "Keeps Unix permissions", "Typical use"],
     "rows": [
       {
         "label": "TAR",
-        "cells": [
-          "No",
-          "Yes",
-          "Bundling files before compressing"
-        ]
+        "cells": ["No", "Yes", "Bundling files before compressing"]
       },
       {
         "label": "TAR.GZ",
-        "cells": [
-          "Yes, gzip",
-          "Yes",
-          "Source code and Linux software"
-        ]
+        "cells": ["Yes, gzip", "Yes", "Source code and Linux software"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "Yes, each file",
-          "Not usually",
-          "Sharing files on any system"
-        ]
+        "cells": ["Yes, each file", "Not usually", "Sharing files on any system"]
       }
     ],
-    "src": [
-      "general: tar, gzip and ZIP format documentation"
-    ]
+    "src": ["general: tar, gzip and ZIP format documentation"]
   },
   "related": ["formats/gz", "formats/zip", "formats/7z"]
 }

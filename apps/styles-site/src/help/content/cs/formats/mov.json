@@ -53,20 +53,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Autor",
-      "Obvyklé kodeky",
-      "Nejlépe se přehrává na"
-    ],
+    "columns": ["Formát", "Autor", "Obvyklé kodeky", "Nejlépe se přehrává na"],
     "rows": [
       {
         "label": "MOV",
-        "cells": [
-          "Apple",
-          "H.264, H.265, ProRes",
-          "Zařízení Apple a střihové programy"
-        ]
+        "cells": ["Apple", "H.264, H.265, ProRes", "Zařízení Apple a střihové programy"]
       },
       {
         "label": "MP4",
@@ -78,11 +69,7 @@
       },
       {
         "label": "M4V",
-        "cells": [
-          "Apple",
-          "H.264, H.265",
-          "Apple TV, iTunes a zařízení Apple"
-        ]
+        "cells": ["Apple", "H.264, H.265", "Apple TV, iTunes a zařízení Apple"]
       }
     ]
   },
@@ -96,9 +83,5 @@
       "a": "Ne sám o sobě. Velikost závisí na kodeku a jeho nastavení, ne na kontejneru. MOV s H.264 a MP4 s H.264 téhož videa mají přibližně stejnou velikost."
     }
   ],
-  "related": [
-    "formats/mp4",
-    "formats/m4v",
-    "formats/webm"
-  ]
+  "related": ["formats/mp4", "formats/m4v", "formats/webm"]
 }

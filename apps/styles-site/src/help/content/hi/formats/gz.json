@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "प्रारूप",
-      "इसमें होता है",
-      "संपीड़न"
-    ],
+    "columns": ["प्रारूप", "इसमें होता है", "संपीड़न"],
     "rows": [
       {
         "label": "GZ",
-        "cells": [
-          "एक फ़ाइल",
-          "Deflate"
-        ]
+        "cells": ["एक फ़ाइल", "Deflate"]
       },
       {
         "label": "TAR.GZ / TGZ",
-        "cells": [
-          "कई फ़ाइलों वाला TAR",
-          "पूरे TAR पर Deflate"
-        ]
+        "cells": ["कई फ़ाइलों वाला TAR", "पूरे TAR पर Deflate"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "कई फ़ाइलें",
-          "Deflate, हर फ़ाइल अलग"
-        ]
+        "cells": ["कई फ़ाइलें", "Deflate, हर फ़ाइल अलग"]
       },
       {
         "label": "TAR.BZ2, TAR.XZ",
-        "cells": [
-          "कई फ़ाइलों वाला TAR",
-          "bzip2 या xz; GladOffice नहीं खोलता"
-        ]
+        "cells": ["कई फ़ाइलों वाला TAR", "bzip2 या xz; GladOffice नहीं खोलता"]
       }
     ]
   },
-  "related": [
-    "formats/tar",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
 }

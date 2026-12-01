@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert MOBI to AZW3",
     "text": "MOBI is the old Kindle format with simple HTML. AZW3 (KF8) is the format Kindles have used since 2011, and it holds more styling.",
-    "src": [
-      "general: Kindle Format 8, Amazon Kindle Publishing Guidelines"
-    ]
+    "src": ["general: Kindle Format 8, Amazon Kindle Publishing Guidelines"]
   },
   "steps": [
     {
@@ -32,18 +30,13 @@
     {
       "title": "Copy it to the Kindle",
       "text": "Connect the Kindle to your computer by USB and copy the `.azw3` to it.",
-      "src": [
-        "docs/spec/viewers.md › E-book › Save As › AZW3"
-      ]
+      "src": ["docs/spec/viewers.md › E-book › Save As › AZW3"]
     }
   ],
   "kept": [
     {
       "text": "The chapters, text and images.",
-      "src": [
-        "packages/ebook/src/convert/model.ts toModel",
-        "packages/ebook/src/kf8-write.ts"
-      ]
+      "src": ["packages/ebook/src/convert/model.ts toModel", "packages/ebook/src/kf8-write.ts"]
     },
     {
       "text": "The table of contents and links between chapters.",
@@ -54,36 +47,25 @@
     },
     {
       "text": "The cover, title, authors, publisher, description, date and language.",
-      "src": [
-        "packages/ebook/src/kf8-write.ts exthRecords"
-      ]
+      "src": ["packages/ebook/src/kf8-write.ts exthRecords"]
     }
   ],
   "changes": [
     {
       "text": "The book is rebuilt in the KF8 layout: chapters as separate parts with indexes, and the text in compressed 4096-byte records.",
-      "src": [
-        "packages/ebook/src/kf8-write.ts",
-        "docs/spec/viewers.md › E-book › Save As › AZW3"
-      ]
+      "src": ["packages/ebook/src/kf8-write.ts", "docs/spec/viewers.md › E-book › Save As › AZW3"]
     },
     {
       "text": "If the MOBI already holds a KF8 part, that part is the one converted.",
-      "src": [
-        "packages/ebook/src/vendor/foliate-js/mobi.js MOBI.open"
-      ]
+      "src": ["packages/ebook/src/vendor/foliate-js/mobi.js MOBI.open"]
     },
     {
       "text": "Images other than JPEG, PNG, GIF and SVG, such as BMP, are redrawn as PNG.",
-      "src": [
-        "packages/ebook/src/convert/azw3.ts KINDLE_PICTURES, asPng"
-      ]
+      "src": ["packages/ebook/src/convert/azw3.ts KINDLE_PICTURES, asPng"]
     },
     {
       "text": "The headers mark the file as a book, with the document type `EBOK`.",
-      "src": [
-        "packages/ebook/src/kf8-write.ts exthRecords 501"
-      ]
+      "src": ["packages/ebook/src/kf8-write.ts exthRecords 501"]
     }
   ],
   "faq": [

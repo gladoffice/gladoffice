@@ -78,20 +78,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Conserva tutto",
-      "Si apre con",
-      "Uso consigliato"
-    ],
+    "columns": ["Formato", "Conserva tutto", "Si apre con", "Uso consigliato"],
     "rows": [
       {
         "label": "GLAD",
-        "cells": [
-          "Sì",
-          "GladOffice",
-          "Il tuo file di lavoro"
-        ]
+        "cells": ["Sì", "GladOffice", "Il tuo file di lavoro"]
       },
       {
         "label": "PPTX",
@@ -133,10 +124,5 @@
       "a": "Sì. Salva il progetto come cartella oppure esegui `gladoffice design unpack`. La cartella contiene gli stessi file dello ZIP: ogni pagina e ogni immagine hanno un file a sé e nei file JSON ogni campo occupa una riga. Così Git mostra cosa è cambiato: spostare una pagina modifica una sola riga e le modifiche a pagine diverse si possono unire. Trovi le istruzioni in [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
-  "related": [
-    "formats/svg",
-    "formats/pptx",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
 }

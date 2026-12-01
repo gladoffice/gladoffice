@@ -67,9 +67,5 @@
       "a": "Spelling controleren gebruikt de spellingcontrole van je browser, die LaTeX niet kent en dus opdrachtnamen kan markeren. De functie staat uit totdat je deze inschakelt."
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/pdf",
-    "formats/txt"
-  ]
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
 }

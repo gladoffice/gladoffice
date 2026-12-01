@@ -73,20 +73,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Direka untuk",
-      "Dibuka dalam PowerPoint sebagai",
-      "Jenis fail"
-    ],
+    "columns": ["Format", "Direka untuk", "Dibuka dalam PowerPoint sebagai", "Jenis fail"],
     "rows": [
       {
         "label": "PPTX",
-        "cells": [
-          "Menyunting dan berkongsi persembahan",
-          "Persembahan",
-          "ZIP yang mengandungi XML"
-        ]
+        "cells": ["Menyunting dan berkongsi persembahan", "Persembahan", "ZIP yang mengandungi XML"]
       },
       {
         "label": "PPTM",
@@ -122,11 +113,5 @@
       }
     ]
   },
-  "related": [
-    "formats/ppt",
-    "formats/pptm",
-    "formats/ppsx",
-    "formats/potx",
-    "formats/odp"
-  ]
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
 }

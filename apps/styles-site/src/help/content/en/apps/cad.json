@@ -3,27 +3,17 @@
   "description": "View DXF CAD drawings in your browser: zoom, pan and hide layers, then save the drawing as SVG, PNG or a vector PDF. Read-only, with nothing to install.",
   "h1": "View DXF drawings and save them as SVG, PNG or PDF",
   "lead": "Open a `.dxf` drawing from a CAD program, zoom and pan around it, turn layers on and off, and save what you see as an SVG, a PNG or a one-page PDF.",
-  "fan": [
-    "png",
-    "dxf",
-    "svg",
-    "pdf"
-  ],
+  "fan": ["png", "dxf", "svg", "pdf"],
   "glance": [
     {
       "label": "Reads",
       "text": "ASCII and binary DXF, from R12 to 2018",
-      "src": [
-        "docs/spec/viewers.md › CAD drawing (Reads)"
-      ]
+      "src": ["docs/spec/viewers.md › CAD drawing (Reads)"]
     },
     {
       "label": "New document",
       "text": "None. The CAD drawing app opens a file; its link asks you for one",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/new-links.ts viewerKinds"]
     }
   ],
   "features": [
@@ -67,9 +57,7 @@
       "glyph": "drafting-compass",
       "title": "Lines, curves, text and blocks",
       "text": "Lines, polylines, arcs, circles, ellipses, splines, fills and hatches, text, dimensions, leaders and nested blocks are drawn.",
-      "src": [
-        "docs/spec/viewers.md › CAD drawing (Reads)"
-      ]
+      "src": ["docs/spec/viewers.md › CAD drawing (Reads)"]
     },
     {
       "glyph": "languages",
@@ -96,27 +84,19 @@
       "list": [
         {
           "text": "Only model space; paper-space layouts are not shown.",
-          "src": [
-            "docs/spec/viewers.md › CAD drawing (Reads)"
-          ]
+          "src": ["docs/spec/viewers.md › CAD drawing (Reads)"]
         },
         {
           "text": "3D solids, meshes, images, viewports and proxy objects are skipped.",
-          "src": [
-            "docs/spec/viewers.md › CAD drawing (Reads)"
-          ]
+          "src": ["docs/spec/viewers.md › CAD drawing (Reads)"]
         },
         {
           "text": "All lines are drawn one hairline thick; line weights and line type patterns are not drawn.",
-          "src": [
-            "docs/spec/viewers.md › CAD drawing (Reads, Colours)"
-          ]
+          "src": ["docs/spec/viewers.md › CAD drawing (Reads, Colours)"]
         },
         {
           "text": "No measuring, no selection and no editing.",
-          "src": [
-            "docs/spec/viewers.md › CAD drawing (View)"
-          ]
+          "src": ["docs/spec/viewers.md › CAD drawing (View)"]
         }
       ]
     }
@@ -125,10 +105,7 @@
     {
       "q": "Can I open a DWG file?",
       "a": "No. DWG is a closed format, so a `.dwg` file is not opened. Save the drawing as DXF in your CAD program first.",
-      "src": [
-        "docs/spec/viewers.md › CAD drawing",
-        "general: DXF export in CAD programs"
-      ]
+      "src": ["docs/spec/viewers.md › CAD drawing", "general: DXF export in CAD programs"]
     },
     {
       "q": "Why is some text missing from my PDF?",

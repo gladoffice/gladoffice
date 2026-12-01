@@ -66,62 +66,31 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Conteúdo",
-      "Macros",
-      "Melhor para"
-    ],
+    "columns": ["Formato", "Conteúdo", "Macros", "Melhor para"],
     "rows": [
       {
         "label": "XLSX",
-        "cells": [
-          "ZIP de partes XML",
-          "Não",
-          "Pastas de trabalho para compartilhar e editar"
-        ]
+        "cells": ["ZIP de partes XML", "Não", "Pastas de trabalho para compartilhar e editar"]
       },
       {
         "label": "XLSM",
-        "cells": [
-          "ZIP de partes XML",
-          "Sim",
-          "Pastas de trabalho com macros VBA"
-        ]
+        "cells": ["ZIP de partes XML", "Sim", "Pastas de trabalho com macros VBA"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Arquivo binário",
-          "Sim",
-          "Excel 97 a 2003"
-        ]
+        "cells": ["Arquivo binário", "Sim", "Excel 97 a 2003"]
       },
       {
         "label": "ODS",
-        "cells": [
-          "ZIP de partes XML",
-          "Sim",
-          "Usuários de LibreOffice e OpenDocument"
-        ]
+        "cells": ["ZIP de partes XML", "Sim", "Usuários de LibreOffice e OpenDocument"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Texto simples",
-          "Não",
-          "Transferir dados entre programas"
-        ]
+        "cells": ["Texto simples", "Não", "Transferir dados entre programas"]
       }
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "formats/gladsheet"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
   "faq": [
     {
       "q": "Por que meu XLSX abre como ZIP?",

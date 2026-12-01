@@ -65,10 +65,5 @@
       "a": "Нет. Форматировщика, линтера и автодополнения нет; есть подсветка синтаксиса и сопоставление скобок."
     }
   ],
-  "related": [
-    "formats/ts",
-    "formats/json",
-    "formats/html",
-    "formats/css"
-  ]
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
 }

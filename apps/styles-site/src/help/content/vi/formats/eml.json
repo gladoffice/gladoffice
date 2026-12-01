@@ -56,12 +56,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Tác giả",
-      "Bên trong",
-      "Mở trong"
-    ],
+    "columns": ["Định dạng", "Tác giả", "Bên trong", "Mở trong"],
     "rows": [
       {
         "label": "EML",
@@ -99,9 +94,5 @@
       "a": "Mở thư trong ứng dụng Email. Mỗi đính kèm có nút **Lưu** và nút **Mở** nếu GladOffice mở được định dạng đó."
     }
   ],
-  "related": [
-    "formats/msg",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
 }

@@ -3,12 +3,7 @@
   "description": "Veja desenhos CAD DXF no navegador: amplie, mova e oculte camadas, depois salve como SVG, PNG ou PDF vetorial. Somente leitura, sem instalar nada.",
   "h1": "Veja desenhos DXF e salve-os como SVG, PNG ou PDF",
   "lead": "Abra um desenho `.dxf` de um programa CAD, amplie e mova a visualização, ative ou desative camadas e salve o que vê como SVG, PNG ou PDF de uma página.",
-  "fan": [
-    "png",
-    "dxf",
-    "svg",
-    "pdf"
-  ],
+  "fan": ["png", "dxf", "svg", "pdf"],
   "glance": [
     {
       "label": "Lê",
@@ -89,9 +84,5 @@
       "a": "Um arquivo com mais de 64 MB, ou com mais de 2,000,000 entidades após expandir seus blocos, não é desenhado. Elimine os blocos não utilizados no seu programa CAD ou salve apenas parte do desenho."
     }
   ],
-  "related": [
-    "apps/svg",
-    "apps/paged",
-    "apps/pdf"
-  ]
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
 }

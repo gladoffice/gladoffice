@@ -47,12 +47,7 @@
       "text": "Các khung hình không thay đổi được gộp thành một khung dài hơn, giúp trang chiếu tĩnh có dung lượng nhỏ."
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "Làm sao giữ GIF có dung lượng nhỏ?",

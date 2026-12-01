@@ -58,10 +58,5 @@
       "a": "查看文件大小和内容。TypeScript是较小的文本，包含`import`、`function`或`interface`等词；视频文件通常很大，在文本编辑器中看起来像随机字节。"
     }
   ],
-  "related": [
-    "formats/js",
-    "formats/json",
-    "formats/html",
-    "formats/mp4"
-  ]
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
 }

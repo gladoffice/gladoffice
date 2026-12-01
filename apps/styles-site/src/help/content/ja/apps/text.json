@@ -3,13 +3,7 @@
   "description": "ブラウザーでMarkdown、HTML、JSON、YAML、Pythonなどを編集。ライブプレビュー、Word・EPUB出力、各種文字コードに対応。アップロードもアカウントも不要。",
   "h1": "ブラウザーでテキスト・Markdown・コードを編集",
   "lead": "各種テキストファイルを開き、MarkdownやHTMLの表示結果をソースの横で確認し、MarkdownをWordやEPUBに出力できます。",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "色分け対応",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

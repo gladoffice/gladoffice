@@ -70,52 +70,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Komprese",
-      "Průhlednost",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Komprese", "Průhlednost", "Vhodné pro"],
     "rows": [
       {
         "label": "PNG",
-        "cells": [
-          "Bezeztrátová",
-          "Ano, plynulá",
-          "Snímky obrazovky, loga, text, diagramy"
-        ]
+        "cells": ["Bezeztrátová", "Ano, plynulá", "Snímky obrazovky, loga, text, diagramy"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Ztrátová",
-          "Ne",
-          "Fotky"
-        ]
+        "cells": ["Ztrátová", "Ne", "Fotky"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Ztrátová nebo bezeztrátová",
-          "Ano, plynulá",
-          "Obrázky na webových stránkách"
-        ]
+        "cells": ["Ztrátová nebo bezeztrátová", "Ano, plynulá", "Obrázky na webových stránkách"]
       },
       {
         "label": "GIF",
-        "cells": [
-          "Bezeztrátový, 256 barev",
-          "Jen zapnuto nebo vypnuto",
-          "Malé animace"
-        ]
+        "cells": ["Bezeztrátový, 256 barev", "Jen zapnuto nebo vypnuto", "Malé animace"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/webp",
-    "formats/gif"
-  ],
+  "related": ["formats/jpg", "formats/webp", "formats/gif"],
   "faq": [
     {
       "q": "Mohu zprůhlednit pozadí PNG?",

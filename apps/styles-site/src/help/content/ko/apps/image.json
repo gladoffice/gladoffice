@@ -3,13 +3,7 @@
   "description": "레이어, 선택 영역, 브러시, 보정 도구와 곡선으로 사진을 편집하세요. PSD, HEIC, TIFF, AVIF를 열 수 있습니다. 무료이며 업로드나 계정 없이 오프라인에서도 작동합니다.",
   "h1": "브라우저에서 레이어로 사진과 이미지 편집",
   "lead": "사진, 스크린샷 또는 Photoshop 파일을 열고 레이어, 선택 영역, 브러시와 보정 도구로 편집한 뒤 PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP 또는 ICO로 저장하세요.",
-  "fan": [
-    "webp",
-    "png",
-    "jpg",
-    "psd",
-    "heic"
-  ],
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
   "glance": [
     {
       "label": "PNG로 저장",
@@ -222,9 +216,5 @@
       "a": "울타리 앞에 선 사람처럼 지울 물체가 선이나 경계와 겹칠 때는 **AI**를 사용하세요. 잔디, 자갈처럼 질감이 있는 넓은 영역이나 작은 점을 지울 때는 끄세요. 주변 질감으로 채우면 원래 해상도가 유지되지만 모델은 해당 영역을 중심으로 한 변이 512 px인 정사각형에서 작동합니다."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
 }

@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Jahre",
-      "Dateiart",
-      "Geöffnet von"
-    ],
+    "columns": ["Format", "Jahre", "Dateiart", "Geöffnet von"],
     "rows": [
       {
         "label": "PPT",
-        "cells": [
-          "Versionen 1997 bis 2003",
-          "Binäre Datensätze",
-          "PowerPoint, Impress, Keynote"
-        ]
+        "cells": ["Versionen 1997 bis 2003", "Binäre Datensätze", "PowerPoint, Impress, Keynote"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "2007 und neuer",
-          "ZIP mit XML",
-          "Fast jedem Präsentationsprogramm"
-        ]
+        "cells": ["2007 und neuer", "ZIP mit XML", "Fast jedem Präsentationsprogramm"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OpenDocument",
-          "ZIP mit XML",
-          "Impress, PowerPoint, Keynote"
-        ]
+        "cells": ["OpenDocument", "ZIP mit XML", "Impress, PowerPoint, Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/key"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
 }

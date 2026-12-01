@@ -67,42 +67,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "파일 종류",
-      "GladOffice에서 열기",
-      "적합한 용도"
-    ],
+    "columns": ["형식", "파일 종류", "GladOffice에서 열기", "적합한 용도"],
     "rows": [
       {
         "label": "DOC",
-        "cells": [
-          "바이너리",
-          "변환기를 통해",
-          "이전 문서와 이전 Word 버전"
-        ]
+        "cells": ["바이너리", "변환기를 통해", "이전 문서와 이전 Word 버전"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "XML을 담은 ZIP",
-          "직접",
-          "현재 문서"
-        ]
+        "cells": ["XML을 담은 ZIP", "직접", "현재 문서"]
       },
       {
         "label": "RTF",
-        "cells": [
-          "제어 단어가 있는 일반 텍스트",
-          "변환기를 통해",
-          "프로그램 간 간단한 교환"
-        ]
+        "cells": ["제어 단어가 있는 일반 텍스트", "변환기를 통해", "프로그램 간 간단한 교환"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/rtf",
-    "formats/odt"
-  ]
+  "related": ["formats/docx", "formats/rtf", "formats/odt"]
 }

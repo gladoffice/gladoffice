@@ -98,42 +98,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Lapisan",
-      "Tanpa kehilangan data",
-      "Dibuka di"
-    ],
+    "columns": ["Format", "Lapisan", "Tanpa kehilangan data", "Dibuka di"],
     "rows": [
       {
         "label": "PSD",
-        "cells": [
-          "Ya",
-          "Ya",
-          "Photoshop dan editor pendukung lapisan"
-        ]
+        "cells": ["Ya", "Ya", "Photoshop dan editor pendukung lapisan"]
       },
       {
         "label": "TIFF",
-        "cells": [
-          "Hanya dengan ekstensi Photoshop",
-          "Ya",
-          "Sebagian besar program gambar"
-        ]
+        "cells": ["Hanya dengan ekstensi Photoshop", "Ya", "Sebagian besar program gambar"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Tidak",
-          "Ya",
-          "Semua perangkat dan aplikasi"
-        ]
+        "cells": ["Tidak", "Ya", "Semua perangkat dan aplikasi"]
       }
     ]
   },
-  "related": [
-    "formats/tiff",
-    "formats/png",
-    "formats/jpg"
-  ]
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
 }

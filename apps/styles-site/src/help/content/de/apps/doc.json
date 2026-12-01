@@ -3,13 +3,7 @@
   "description": "Word-Dokumente im Browser schreiben und bearbeiten. DOCX, DOC, ODT und RTF öffnen, Änderungen verfolgen, PDF, HTML, EPUB exportieren. Ohne Upload oder Konto.",
   "h1": "Word-Dokumente im Browser schreiben und bearbeiten",
   "lead": "Öffnen Sie DOCX-, DOC-, ODT- und RTF-Dateien, bearbeiten Sie sie mit Kommentaren und Änderungsverfolgung und exportieren Sie PDF, Webseiten und E-Books.",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "Alte Formate",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

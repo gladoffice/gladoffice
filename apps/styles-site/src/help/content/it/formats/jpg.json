@@ -70,52 +70,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Compressione",
-      "Trasparenza",
-      "Si apre in"
-    ],
+    "columns": ["Formato", "Compressione", "Trasparenza", "Si apre in"],
     "rows": [
       {
         "label": "JPG",
-        "cells": [
-          "Con perdita",
-          "No",
-          "Ogni browser e programma"
-        ]
+        "cells": ["Con perdita", "No", "Ogni browser e programma"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Senza perdita",
-          "Sì",
-          "Ogni browser e programma"
-        ]
+        "cells": ["Senza perdita", "Sì", "Ogni browser e programma"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Con o senza perdita",
-          "Sì",
-          "Browser attuali, quasi tutti i programmi"
-        ]
+        "cells": ["Con o senza perdita", "Sì", "Browser attuali, quasi tutti i programmi"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Con o senza perdita",
-          "Sì",
-          "Browser attuali, meno programmi"
-        ]
+        "cells": ["Con o senza perdita", "Sì", "Browser attuali, meno programmi"]
       },
       {
         "label": "HEIC",
-        "cells": [
-          "Con perdita",
-          "Sì",
-          "Dispositivi Apple, alcuni altri sistemi"
-        ]
+        "cells": ["Con perdita", "Sì", "Dispositivi Apple, alcuni altri sistemi"]
       }
     ]
   },
@@ -133,9 +108,5 @@
       "a": "Salvala di nuovo come JPEG con una qualità inferiore: la scheda **Opzioni JPEG** mostra le dimensioni del file mentre sposti il cursore. Immagine › Dimensione immagine… riduce le dimensioni in pixel."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/heic"
-  ]
+  "related": ["formats/png", "formats/webp", "formats/heic"]
 }

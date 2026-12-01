@@ -72,9 +72,5 @@
       "a": "لا. يلوّن الصياغة ويطابق الأقواس، لكنه لا يملك مدققًا أو منسّقًا."
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

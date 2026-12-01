@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert TXT to PDF",
     "text": "A text file has no page, font or margins: every program shows it differently, and many forms and printers want a PDF. A PDF fixes the pages so the text prints and reads the same everywhere.",
-    "src": [
-      "general: plain text carries no layout; PDF fixes the page, ISO 32000"
-    ]
+    "src": ["general: plain text carries no layout; PDF fixes the page, ISO 32000"]
   },
   "steps": [
     {
@@ -32,10 +30,7 @@
     {
       "title": "Export as PDF",
       "text": "Choose **File › Export PDF** and pick where to save.",
-      "src": [
-        "packages/docs-core/src/i18n/app/en.ts appExportPdf",
-        "docs/spec/docs-pdf-export.md"
-      ]
+      "src": ["packages/docs-core/src/i18n/app/en.ts appExportPdf", "docs/spec/docs-pdf-export.md"]
     }
   ],
   "kept": [
@@ -47,9 +42,7 @@
     },
     {
       "text": "**Real text** in the PDF: it can be selected, searched and copied.",
-      "src": [
-        "docs/spec/docs-pdf-export.md"
-      ]
+      "src": ["docs/spec/docs-pdf-export.md"]
     },
     {
       "text": "**Any character set** the file is in: UTF-8, UTF-16 and the older encodings are read.",
@@ -68,9 +61,7 @@
     },
     {
       "text": "**The page and font are the Document app's defaults** until you change them.",
-      "src": [
-        "apps/docs/src/web/text-format-adapter.ts (no styles in a text file)"
-      ]
+      "src": ["apps/docs/src/web/text-format-adapter.ts (no styles in a text file)"]
     }
   ],
   "related": [

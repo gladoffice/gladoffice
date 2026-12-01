@@ -63,32 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "通过数据线复制到Kindle",
-      "可在GladOffice中打开"
-    ],
+    "columns": ["格式", "通过数据线复制到Kindle", "可在GladOffice中打开"],
     "rows": [
       {
         "label": "AZW3",
-        "cells": [
-          "可以",
-          "可以，不含DRM时"
-        ]
+        "cells": ["可以", "可以，不含DRM时"]
       },
       {
         "label": "MOBI",
-        "cells": [
-          "可以",
-          "可以，不含DRM时"
-        ]
+        "cells": ["可以", "可以，不含DRM时"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "不可以",
-          "可以，不含DRM时"
-        ]
+        "cells": ["不可以", "可以，不含DRM时"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "AZW3，也称KF8，Kindle设备可读取通过数据线复制的这种文件。GladOffice不写入较旧的MOBI格式或KFX。"
     }
   ],
-  "related": [
-    "formats/mobi",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/mobi", "formats/epub", "formats/fb2"]
 }

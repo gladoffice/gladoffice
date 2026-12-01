@@ -61,40 +61,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "표준",
-      "기본 사용 프로그램"
-    ],
+    "columns": ["형식", "표준", "기본 사용 프로그램"],
     "rows": [
       {
         "label": "ODP",
-        "cells": [
-          "OASIS, ISO/IEC 26300",
-          "LibreOffice Impress"
-        ]
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "ECMA-376, ISO/IEC 29500",
-          "PowerPoint"
-        ]
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
       },
       {
         "label": "KEY",
-        "cells": [
-          "없음, Apple 자체 형식",
-          "Keynote"
-        ]
+        "cells": ["없음, Apple 자체 형식", "Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/ppt",
-    "formats/key"
-  ],
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
   "faq": [
     {
       "q": "GladOffice에서 ODP를 편집하면 모든 내용이 유지되나요?",

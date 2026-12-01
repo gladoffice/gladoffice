@@ -3,13 +3,7 @@
   "description": "Edite Markdown, HTML, JSON, YAML, Python e outros textos no navegador. Prévia ao vivo, exportação Word e EPUB, qualquer codificação. Sem envio nem conta.",
   "h1": "Edite texto, Markdown e código no navegador",
   "lead": "Abra qualquer arquivo de texto, veja Markdown e HTML renderizados ao lado do código-fonte e exporte Markdown para Word ou EPUB.",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "Realça",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

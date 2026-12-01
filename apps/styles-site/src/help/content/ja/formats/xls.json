@@ -64,42 +64,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "中身",
-      "1シートの行数",
-      "開けるソフト"
-    ],
+    "columns": ["形式", "中身", "1シートの行数", "開けるソフト"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "バイナリーBIFF8ファイル",
-          "65,536",
-          "すべてのExcelバージョン、LibreOffice"
-        ]
+        "cells": ["バイナリーBIFF8ファイル", "65,536", "すべてのExcelバージョン、LibreOffice"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "XMLパーツを格納したZIP",
-          "1,048,576",
-          "Excel 2007以降、ほとんどの表計算アプリ"
-        ]
+        "cells": ["XMLパーツを格納したZIP", "1,048,576", "Excel 2007以降、ほとんどの表計算アプリ"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "バイナリーパーツを格納したZIP",
-          "1,048,576",
-          "Excel 2007以降"
-        ]
+        "cells": ["バイナリーパーツを格納したZIP", "1,048,576", "Excel 2007以降"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

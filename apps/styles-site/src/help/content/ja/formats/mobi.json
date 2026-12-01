@@ -62,28 +62,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "開発元",
-      "読める環境",
-      "レイアウト"
-    ],
+    "columns": ["形式", "開発元", "読める環境", "レイアウト"],
     "rows": [
       {
         "label": "MOBI",
-        "cells": [
-          "Mobipocket、後にAmazon",
-          "Kindle（ケーブル転送）",
-          "簡単なHTML"
-        ]
+        "cells": ["Mobipocket、後にAmazon", "Kindle（ケーブル転送）", "簡単なHTML"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Amazon",
-          "Kindle（ケーブル転送）",
-          "HTML5とCSSの一部"
-        ]
+        "cells": ["Amazon", "Kindle（ケーブル転送）", "HTML5とCSSの一部"]
       },
       {
         "label": "EPUB",
@@ -103,9 +90,5 @@
       }
     ]
   },
-  "related": [
-    "formats/azw3",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
 }

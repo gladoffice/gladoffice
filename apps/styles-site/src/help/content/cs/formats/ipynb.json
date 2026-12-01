@@ -65,28 +65,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Obsahuje kód",
-      "Obsahuje výstupy",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Obsahuje kód", "Obsahuje výstupy", "Vhodné pro"],
     "rows": [
       {
         "label": "IPYNB",
-        "cells": [
-          "Ano, v buňkách",
-          "Ano, uložené se souborem",
-          "Analýza sdílená s výsledky"
-        ]
+        "cells": ["Ano, v buňkách", "Ano, uložené se souborem", "Analýza sdílená s výsledky"]
       },
       {
         "label": "PY",
-        "cells": [
-          "Ano, jeden skript",
-          "Ne",
-          "Spouštění kódu a správa verzí"
-        ]
+        "cells": ["Ano, jeden skript", "Ne", "Spouštění kódu a správa verzí"]
       },
       {
         "label": "HTML",
@@ -98,11 +85,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Jako text",
-          "Text a obrázky",
-          "Tisk a pevně rozvržené zprávy"
-        ]
+        "cells": ["Jako text", "Text a obrázky", "Tisk a pevně rozvržené zprávy"]
       }
     ]
   },
@@ -120,9 +103,5 @@
       "a": "Ano. Soubory v nbformat 3, formátu starších zápisníků IPython, se při čtení převedou na novější verzi."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/json",
-    "formats/md"
-  ]
+  "related": ["formats/py", "formats/json", "formats/md"]
 }

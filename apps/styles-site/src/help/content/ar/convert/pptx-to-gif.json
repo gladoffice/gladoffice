@@ -47,12 +47,7 @@
       "text": "تُدمج الإطارات التي لا تتغير في إطار واحد أطول، مما يُبقي الشرائح الثابتة صغيرة الحجم."
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "كيف أبقي GIF صغيرًا؟",

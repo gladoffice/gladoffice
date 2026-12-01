@@ -84,12 +84,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Layout",
-      "Edição",
-      "Melhor para"
-    ],
+    "columns": ["Formato", "Layout", "Edição", "Melhor para"],
     "rows": [
       {
         "label": "PDF",
@@ -131,11 +126,5 @@
       "a": "Não. Uma assinatura desenhada é uma imagem na página. Uma digital usa certificado e mostra se o arquivo mudou após assinar. O app PDF faz ambas."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/epub",
-    "formats/xlsx",
-    "formats/pptx",
-    "formats/jpg"
-  ]
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
 }

@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pemampatan",
-      "Penyulitan",
-      "Dalam GladOffice"
-    ],
+    "columns": ["Format", "Pemampatan", "Penyulitan", "Dalam GladOffice"],
     "rows": [
       {
         "label": "7z",
@@ -94,11 +89,7 @@
       },
       {
         "label": "RAR",
-        "cells": [
-          "Kaedahnya sendiri",
-          "AES",
-          "Tidak dibuka"
-        ]
+        "cells": ["Kaedahnya sendiri", "AES", "Tidak dibuka"]
       }
     ]
   },
@@ -112,9 +103,5 @@
       "a": "Dalam 7z padu, fail dimampatkan bersama fail lain dalam satu blok, dan seluruh blok dinyahmampat untuk mencapainya. Fail lain dalam blok yang sama kemudian dibuka serta-merta kerana blok tersebut disimpan."
     }
   ],
-  "related": [
-    "formats/zip",
-    "formats/tar",
-    "formats/gz"
-  ]
+  "related": ["formats/zip", "formats/tar", "formats/gz"]
 }

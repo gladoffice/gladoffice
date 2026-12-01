@@ -3,13 +3,7 @@
   "description": "ブラウザーでEPUB、MOBI、AZW3、FB2、CBZを読み、しおりやメモを追加。EPUBをKindle用AZW3、PDF、Wordに変換できます。オフライン対応、アカウント不要。",
   "h1": "ブラウザーでEPUB・MOBI・Kindle書籍を読む",
   "lead": "**無料の電子書籍リーダー。**目次、しおり、ハイライト、メモを備えた落ち着いた読書画面です。文字サイズ、行間、ページの色を変え、Kindle用AZW3、印刷用PDF、編集用Wordに変換できます。",
-  "fan": [
-    "mobi",
-    "azw3",
-    "epub",
-    "fb2",
-    "cbz"
-  ],
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
   "glance": [
     {
       "label": "コミック（CBZ）",
@@ -91,10 +85,5 @@
       "a": "各章はスクリプトを実行できないサンドボックス内に表示され、書籍が参照するインターネット上の画像などをリーダーが読み込むこともありません。書籍内のリンクはクリックしたときだけ新しいタブで開きます。"
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/pdf",
-    "apps/text",
-    "apps/archive"
-  ]
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
 }

@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Contenu",
-      "Norme"
-    ],
+    "columns": ["Format", "Contenu", "Norme"],
     "rows": [
       {
         "label": "ICS",
-        "cells": [
-          "Événements, tâches, fuseaux horaires",
-          "RFC 5545"
-        ]
+        "cells": ["Événements, tâches, fuseaux horaires", "RFC 5545"]
       },
       {
         "label": "VCF",
-        "cells": [
-          "Contacts",
-          "RFC 6350 (vCard 4.0)"
-        ]
+        "cells": ["Contacts", "RFC 6350 (vCard 4.0)"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Tout tableau, sans champs fixes",
-          "RFC 4180 (informatif)"
-        ]
+        "cells": ["Tout tableau, sans champs fixes", "RFC 4180 (informatif)"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "Les règles quotidiennes, hebdomadaires, mensuelles et annuelles avec intervalle, nombre d’occurrences ou date de fin, jours de semaine, jours du mois et mois choisis. Les règles répétées chaque heure ou minute n’affichent que la première occurrence."
     }
   ],
-  "related": [
-    "formats/vcf",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/vcf", "formats/csv", "formats/xlsx"]
 }

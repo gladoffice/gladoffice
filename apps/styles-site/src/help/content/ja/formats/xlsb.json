@@ -49,32 +49,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "セルの保存形式",
-      "読めるソフト"
-    ],
+    "columns": ["形式", "セルの保存形式", "読めるソフト"],
     "rows": [
       {
         "label": "XLSB",
-        "cells": [
-          "バイナリーレコード",
-          "Excelと一部の他のソフト"
-        ]
+        "cells": ["バイナリーレコード", "Excelと一部の他のソフト"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "XML",
-          "Excelとほとんどの表計算ソフト"
-        ]
+        "cells": ["XML", "Excelとほとんどの表計算ソフト"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "1ファイル内のバイナリーレコード",
-          "Excelとほとんどの表計算ソフト"
-        ]
+        "cells": ["1ファイル内のバイナリーレコード", "Excelとほとんどの表計算ソフト"]
       }
     ]
   },
@@ -88,9 +75,5 @@
       "a": "いいえ。GladOfficeはマクロを実行せず、`.xlsx`のコピーにも保持しません。"
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
 }

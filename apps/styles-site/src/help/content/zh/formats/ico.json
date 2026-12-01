@@ -49,44 +49,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "单个文件中的尺寸",
-      "透明度",
-      "用途"
-    ],
+    "columns": ["格式", "单个文件中的尺寸", "透明度", "用途"],
     "rows": [
       {
         "label": "ICO",
-        "cells": [
-          "多个",
-          "支持",
-          "Windows图标、网站图标"
-        ]
+        "cells": ["多个", "支持", "Windows图标、网站图标"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "一个",
-          "支持",
-          "网页中的网站图标和应用图标"
-        ]
+        "cells": ["一个", "支持", "网页中的网站图标和应用图标"]
       },
       {
         "label": "SVG",
-        "cells": [
-          "任意，可缩放",
-          "支持",
-          "可缩放到任意尺寸的图标"
-        ]
+        "cells": ["任意，可缩放", "支持", "可缩放到任意尺寸的图标"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/svg"
-  ],
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
   "faq": [
     {
       "q": "可以逐像素编辑图标吗？",

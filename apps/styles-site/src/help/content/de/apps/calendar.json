@@ -3,13 +3,7 @@
   "description": ".ics-Kalender als Liste oder Monat und .vcf-Kontakte mit Details im Browser ansehen. Termine oder Kontakte als CSV oder Excel exportieren. Ohne Konto.",
   "h1": "ICS-Kalender und VCF-Kontakte ansehen und in eine Tabelle exportieren",
   "lead": "Öffnen Sie eine Kalenderdatei, um Termine nach Datum oder in einer Monatsansicht zu sehen, oder eine Kontaktdatei, um alle Karten anzuzeigen. Speichern Sie beides als CSV oder XLSX mit einer Zeile je Termin oder Kontakt.",
-  "fan": [
-    "vcf",
-    "csv",
-    "ics",
-    "xlsx",
-    "eml"
-  ],
+  "fan": ["vcf", "csv", "ics", "xlsx", "eml"],
   "glance": [
     {
       "label": "Bearbeitet Termine oder Kontakte",
@@ -110,9 +104,5 @@
       "a": "Ein Wert, der mit `=`, `@` oder einem Plus- oder Minuszeichen gefolgt von einem Buchstaben beginnt, könnte in einer Tabellenkalkulation als Formel ausgeführt werden. Deshalb wird er als Text mit vorangestelltem Apostroph geschrieben. Gewöhnliche Telefonnummern wie `+1 555 0100` werden unverändert geschrieben."
     }
   ],
-  "related": [
-    "apps/sheet",
-    "apps/email",
-    "apps/text"
-  ]
+  "related": ["apps/sheet", "apps/email", "apps/text"]
 }

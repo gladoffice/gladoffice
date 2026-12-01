@@ -8,38 +8,27 @@
     {
       "label": "Extension",
       "value": "`.ics`",
-      "src": [
-        "apps/web/src/file-kind.ts calendar"
-      ]
+      "src": ["apps/web/src/file-kind.ts calendar"]
     },
     {
       "label": "Media type",
       "value": "`text/calendar`",
-      "src": [
-        "general: RFC 5545 section 8.1",
-        "apps/web/src/file-kind.ts text/calendar"
-      ]
+      "src": ["general: RFC 5545 section 8.1", "apps/web/src/file-kind.ts text/calendar"]
     },
     {
       "label": "Made by",
       "value": "IETF",
-      "src": [
-        "general: RFC 5545"
-      ]
+      "src": ["general: RFC 5545"]
     },
     {
       "label": "Kind of file",
       "value": "Plain text: `BEGIN:` and `END:` blocks of `NAME:value` lines",
-      "src": [
-        "general: RFC 5545 section 3"
-      ]
+      "src": ["general: RFC 5545 section 3"]
     },
     {
       "label": "Standard",
       "value": "RFC 5545 (2009), which replaced RFC 2445",
-      "src": [
-        "general: RFC 5545"
-      ]
+      "src": ["general: RFC 5545"]
     }
   ],
   "sections": [
@@ -49,36 +38,26 @@
         "Calendar programs exchange events as ICS files. A meeting invitation in an email is usually an `.ics` attachment, and Google Calendar, Apple Calendar and Outlook can export a whole calendar as one ICS file.",
         "The file is text. A `VCALENDAR` block holds `VEVENT` blocks, one per event, and may hold `VTIMEZONE` definitions, to-dos and reminders."
       ],
-      "src": [
-        "general: RFC 5545; calendar program export features"
-      ]
+      "src": ["general: RFC 5545; calendar program export features"]
     },
     {
       "h2": "What an event holds",
       "list": [
         {
           "text": "`SUMMARY`, `DESCRIPTION` and `LOCATION`: the title, notes and place.",
-          "src": [
-            "general: RFC 5545 section 3.8.1"
-          ]
+          "src": ["general: RFC 5545 section 3.8.1"]
         },
         {
           "text": "`DTSTART` and `DTEND` or `DURATION`: when it starts and ends, with a `TZID` time zone, in UTC, or as a date for an all-day event.",
-          "src": [
-            "general: RFC 5545 section 3.8.2"
-          ]
+          "src": ["general: RFC 5545 section 3.8.2"]
         },
         {
           "text": "`RRULE`: how it repeats, for example `FREQ=WEEKLY;BYDAY=MO`, with `EXDATE` for skipped dates and `RECURRENCE-ID` for a moved one.",
-          "src": [
-            "general: RFC 5545 sections 3.3.10 and 3.8.5"
-          ]
+          "src": ["general: RFC 5545 sections 3.3.10 and 3.8.5"]
         },
         {
           "text": "`ORGANIZER`, `ATTENDEE` and `VALARM` blocks for invitations and reminders.",
-          "src": [
-            "general: RFC 5545 sections 3.6.6 and 3.8.4"
-          ]
+          "src": ["general: RFC 5545 sections 3.6.6 and 3.8.4"]
         }
       ]
     }
@@ -94,37 +73,22 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Holds",
-      "Standard"
-    ],
+    "columns": ["Format", "Holds", "Standard"],
     "rows": [
       {
         "label": "ICS",
-        "cells": [
-          "Events, to-dos, time zones",
-          "RFC 5545"
-        ]
+        "cells": ["Events, to-dos, time zones", "RFC 5545"]
       },
       {
         "label": "VCF",
-        "cells": [
-          "Contacts",
-          "RFC 6350 (vCard 4.0)"
-        ]
+        "cells": ["Contacts", "RFC 6350 (vCard 4.0)"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Any table, no fixed fields",
-          "RFC 4180 (informational)"
-        ]
+        "cells": ["Any table, no fixed fields", "RFC 4180 (informational)"]
       }
     ],
-    "src": [
-      "general: RFC 5545, RFC 6350, RFC 4180"
-    ]
+    "src": ["general: RFC 5545, RFC 6350, RFC 4180"]
   },
   "faq": [
     {
@@ -138,9 +102,7 @@
     {
       "q": "Does the app show to-dos and reminders?",
       "a": "No. It shows events only. To-dos, journal entries and alarms in the file are skipped.",
-      "src": [
-        "packages/viewer-calendar/src/ics.ts parseIcs"
-      ]
+      "src": ["packages/viewer-calendar/src/ics.ts parseIcs"]
     },
     {
       "q": "Which repeating rules are supported?",

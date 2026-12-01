@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Séparateur",
-      "Mise en forme et formules",
-      "Tableaux par fichier"
-    ],
+    "columns": ["Format", "Séparateur", "Mise en forme et formules", "Tableaux par fichier"],
     "rows": [
       {
         "label": "CSV",
-        "cells": [
-          "Virgule (parfois point-virgule)",
-          "Non",
-          "Un"
-        ]
+        "cells": ["Virgule (parfois point-virgule)", "Non", "Un"]
       },
       {
         "label": "TSV",
-        "cells": [
-          "Tabulation",
-          "Non",
-          "Un"
-        ]
+        "cells": ["Tabulation", "Non", "Un"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Aucun, un ZIP de XML",
-          "Oui",
-          "Plusieurs"
-        ]
+        "cells": ["Aucun, un ZIP de XML", "Oui", "Plusieurs"]
       }
     ]
   },
@@ -113,9 +96,5 @@
       "a": "L’application Feuille de calcul ouvre jusqu’à 1,048,576 lignes par feuille. À titre indicatif, un CSV de 45 Mo contenant un million de lignes affichait ses premières cellules après 6 à 8 secondes dans Chrome."
     }
   ],
-  "related": [
-    "formats/tsv",
-    "formats/xlsx",
-    "formats/json"
-  ]
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
 }

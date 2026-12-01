@@ -45,42 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Isi",
-      "Ukuran",
-      "GladOffice"
-    ],
+    "columns": ["Format", "Isi", "Ukuran", "GladOffice"],
     "rows": [
       {
         "label": "MXL",
-        "cells": [
-          "MusicXML dalam arsip ZIP",
-          "Kecil",
-          "Membuka"
-        ]
+        "cells": ["MusicXML dalam arsip ZIP", "Kecil", "Membuka"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Teks XML biasa",
-          "Besar",
-          "Membuka dan mengekspor"
-        ]
+        "cells": ["Teks XML biasa", "Besar", "Membuka dan mengekspor"]
       },
       {
         "label": "MSCZ",
-        "cells": [
-          "Format ZIP milik MuseScore",
-          "Kecil",
-          "Segera hadir"
-        ]
+        "cells": ["Format ZIP milik MuseScore", "Kecil", "Segera hadir"]
       }
     ]
   },
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/zip"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
 }

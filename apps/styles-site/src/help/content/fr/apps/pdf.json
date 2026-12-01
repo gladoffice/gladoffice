@@ -3,13 +3,7 @@
   "description": "Modifiez le texte PDF, remplissez et signez, fusionnez, scindez, compressez, lancez l’OCR et convertissez en Word, Excel ou PowerPoint dans le navigateur.",
   "h1": "Modifiez, signez et convertissez les PDF sans les téléverser",
   "lead": "**Éditeur PDF gratuit.** Modifiez le texte, remplissez et signez les formulaires, ajoutez des commentaires, fusionnez et scindez des fichiers, reconnaissez le texte numérisé et convertissez en Word, Excel ou PowerPoint.",
-  "fan": [
-    "docx",
-    "xlsx",
-    "pdf",
-    "pptx",
-    "jpg"
-  ],
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
   "glance": [
     {
       "label": "Création de PDF à partir de",
@@ -144,11 +138,5 @@
       "a": "Non. **Signer** appose une image de votre signature. Pour créer une signature numérique qui permet de vérifier si le fichier a été modifié, utilisez Protéger › **Signer** avec une identité numérique."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/slides",
-    "apps/image",
-    "apps/ebook"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
 }

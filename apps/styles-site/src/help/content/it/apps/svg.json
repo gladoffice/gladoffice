@@ -3,13 +3,7 @@
   "description": "Disegna forme e tracciati vettoriali, animali con fotogrammi chiave, crea scheletri per personaggi ed esporta SVG, PNG, Lottie, MP4 o GIF nel browser.",
   "h1": "Disegna e anima grafica SVG nel browser",
   "lead": "Disegna con forme, tracciati e testo, poi animali su una timeline. Il file salvato è un normale `.svg` che ogni browser mostra e riproduce e che l'editor SVG vettoriale riapre con i fotogrammi chiave.",
-  "fan": [
-    "png",
-    "gif",
-    "svg",
-    "json",
-    "mp4"
-  ],
+  "fan": ["png", "gif", "svg", "json", "mp4"],
   "glance": [
     {
       "label": "Modalità",
@@ -134,9 +128,5 @@
       "a": "Richiedono movimento. Un disegno senza fotogrammi chiave dice \"Aggiungi un’animazione per esportare video o GIF.\" Passa ad Animazione e cambia prima qualcosa in un altro punto della timeline."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/movie",
-    "apps/image"
-  ]
+  "related": ["apps/design", "apps/movie", "apps/image"]
 }

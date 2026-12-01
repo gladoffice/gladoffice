@@ -62,28 +62,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pembuat",
-      "Dibaca di",
-      "Tata letak"
-    ],
+    "columns": ["Format", "Pembuat", "Dibaca di", "Tata letak"],
     "rows": [
       {
         "label": "MOBI",
-        "cells": [
-          "Mobipocket, lalu Amazon",
-          "Kindle, melalui kabel",
-          "HTML sederhana"
-        ]
+        "cells": ["Mobipocket, lalu Amazon", "Kindle, melalui kabel", "HTML sederhana"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Amazon",
-          "Kindle, melalui kabel",
-          "Sebagian HTML5 dan CSS"
-        ]
+        "cells": ["Amazon", "Kindle, melalui kabel", "Sebagian HTML5 dan CSS"]
       },
       {
         "label": "EPUB",
@@ -103,9 +90,5 @@
       }
     ]
   },
-  "related": [
-    "formats/azw3",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
 }

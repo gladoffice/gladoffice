@@ -3,13 +3,7 @@
   "description": "MP4, WebM, MOV und M4V im Browser abspielen, Ausschnitte schneiden, Einzelbilder als PNG speichern, in WebM, MP4 oder GIF konvertieren. Kostenlos, ohne Upload.",
   "h1": "Video im Browser abspielen, schneiden und konvertieren",
   "lead": "Öffnen Sie ein Video, gehen Sie Bild für Bild hindurch, markieren Sie den gewünschten Ausschnitt und speichern Sie ihn als WebM, MP4 oder animiertes GIF.",
-  "fan": [
-    "mov",
-    "webm",
-    "mp4",
-    "gif",
-    "m4v"
-  ],
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
   "glance": [
     {
       "label": "Neues Dokument",
@@ -97,9 +91,5 @@
       "a": "Nicht in dieser App. Sie spielt eine Datei ab und konvertiert sie, verändert sie aber niemals. Ihr Dateimenü hat Öffnen, Öffnen mit und Speichern unter…, aber kein Speichern. Für ein Video mit Text, Musik und Übergängen nutzen Sie [Video](apps/movie), das ein neues Video aus Szenen erstellt und Ihren Clip aufnehmen kann."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/image",
-    "apps/movie"
-  ]
+  "related": ["apps/audio", "apps/image", "apps/movie"]
 }

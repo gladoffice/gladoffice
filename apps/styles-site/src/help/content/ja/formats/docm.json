@@ -59,48 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "マクロ",
-      "テンプレート"
-    ],
+    "columns": ["形式", "マクロ", "テンプレート"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "なし",
-          "いいえ"
-        ]
+        "cells": ["なし", "いいえ"]
       },
       {
         "label": "DOCM",
-        "cells": [
-          "あり",
-          "いいえ"
-        ]
+        "cells": ["あり", "いいえ"]
       },
       {
         "label": "DOTX",
-        "cells": [
-          "なし",
-          "はい"
-        ]
+        "cells": ["なし", "はい"]
       },
       {
         "label": "DOTM",
-        "cells": [
-          "あり",
-          "はい"
-        ]
+        "cells": ["あり", "はい"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/dotx",
-    "formats/xlsm",
-    "formats/pptm"
-  ],
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
   "faq": [
     {
       "q": "GladOfficeでDOCMを開いても安全ですか？",

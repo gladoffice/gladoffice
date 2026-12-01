@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pengepala",
-      "Kedudukan dan penggayaan",
-      "Digunakan oleh"
-    ],
+    "columns": ["Format", "Pengepala", "Kedudukan dan penggayaan", "Digunakan oleh"],
     "rows": [
       {
         "label": "WebVTT",
@@ -79,19 +74,11 @@
       },
       {
         "label": "SRT",
-        "cells": [
-          "Tiada",
-          "Tag asas dalam banyak pemain",
-          "Pemain video, editor, laman sari kata"
-        ]
+        "cells": ["Tiada", "Tag asas dalam banyak pemain", "Pemain video, editor, laman sari kata"]
       }
     ]
   },
-  "related": [
-    "formats/srt",
-    "formats/webm",
-    "formats/mp4"
-  ],
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
   "faq": [
     {
       "q": "Bolehkah saya menonton video dengan sari kata ini dalam GladOffice?",

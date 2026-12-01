@@ -49,44 +49,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Velikosti v jednom souboru",
-      "Průhlednost",
-      "Použití"
-    ],
+    "columns": ["Formát", "Velikosti v jednom souboru", "Průhlednost", "Použití"],
     "rows": [
       {
         "label": "ICO",
-        "cells": [
-          "Několik",
-          "Ano",
-          "Ikony Windows, favicony"
-        ]
+        "cells": ["Několik", "Ano", "Ikony Windows, favicony"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Jedna",
-          "Ano",
-          "Favicony a ikony aplikací na webu"
-        ]
+        "cells": ["Jedna", "Ano", "Favicony a ikony aplikací na webu"]
       },
       {
         "label": "SVG",
-        "cells": [
-          "Libovolné, mění měřítko",
-          "Ano",
-          "Ikony škálovatelné na libovolnou velikost"
-        ]
+        "cells": ["Libovolné, mění měřítko", "Ano", "Ikony škálovatelné na libovolnou velikost"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/svg"
-  ],
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
   "faq": [
     {
       "q": "Mohu ikonu upravovat pixel po pixelu?",

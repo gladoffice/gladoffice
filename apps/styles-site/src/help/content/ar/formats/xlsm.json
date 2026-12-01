@@ -55,45 +55,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "التنسيق",
-      "وحدات الماكرو",
-      "نوع الملف"
-    ],
+    "columns": ["التنسيق", "وحدات الماكرو", "نوع الملف"],
     "rows": [
       {
         "label": "XLSM",
-        "cells": [
-          "نعم، في `xl/vbaProject.bin`",
-          "أجزاء XML داخل ZIP"
-        ]
+        "cells": ["نعم، في `xl/vbaProject.bin`", "أجزاء XML داخل ZIP"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "مطلقًا لا",
-          "أجزاء XML داخل ZIP"
-        ]
+        "cells": ["مطلقًا لا", "أجزاء XML داخل ZIP"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "يمكن أن يحتوي عليها",
-          "أجزاء ثنائية داخل ZIP"
-        ]
+        "cells": ["يمكن أن يحتوي عليها", "أجزاء ثنائية داخل ZIP"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "يمكن أن يحتوي عليها",
-          "ملف ثنائي"
-        ]
+        "cells": ["يمكن أن يحتوي عليها", "ملف ثنائي"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
 }

@@ -7,5 +7,7 @@ const raw = import.meta.glob('../content/**/*.json', { eager: true, import: 'def
 
 /** the content of this build */
 export const CONTENT: Content = makeContent(
-  Object.fromEntries(Object.entries(raw).map(([path, data]) => [path.replace(/^\.\.\/content\//, ''), data])),
+  Object.fromEntries(
+    Object.entries(raw).map(([path, data]) => [path.replace(/^\.\.\/content\//, ''), data]),
+  ),
 )

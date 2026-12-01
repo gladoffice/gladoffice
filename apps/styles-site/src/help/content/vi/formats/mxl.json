@@ -45,42 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Nội dung",
-      "Kích thước",
-      "GladOffice"
-    ],
+    "columns": ["Định dạng", "Nội dung", "Kích thước", "GladOffice"],
     "rows": [
       {
         "label": "MXL",
-        "cells": [
-          "MusicXML trong ZIP",
-          "Nhỏ",
-          "Mở"
-        ]
+        "cells": ["MusicXML trong ZIP", "Nhỏ", "Mở"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Văn bản XML thuần",
-          "Lớn",
-          "Mở và xuất"
-        ]
+        "cells": ["Văn bản XML thuần", "Lớn", "Mở và xuất"]
       },
       {
         "label": "MSCZ",
-        "cells": [
-          "Định dạng ZIP riêng của MuseScore",
-          "Nhỏ",
-          "Sắp có"
-        ]
+        "cells": ["Định dạng ZIP riêng của MuseScore", "Nhỏ", "Sắp có"]
       }
     ]
   },
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/zip"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
 }

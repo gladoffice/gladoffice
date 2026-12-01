@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Dimensioni a parità di foto",
-      "Opzione senza perdita",
-      "Si apre in"
-    ],
+    "columns": ["Formato", "Dimensioni a parità di foto", "Opzione senza perdita", "Si apre in"],
     "rows": [
       {
         "label": "JPEG XL",
@@ -83,25 +78,13 @@
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Circa la metà di un JPG",
-          "Sì",
-          "Browser attuali"
-        ]
+        "cells": ["Circa la metà di un JPG", "Sì", "Browser attuali"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Riferimento",
-          "No",
-          "Ovunque"
-        ]
+        "cells": ["Riferimento", "No", "Ovunque"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/webp"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
 }

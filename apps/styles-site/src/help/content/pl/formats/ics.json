@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Zawiera",
-      "Standard"
-    ],
+    "columns": ["Format", "Zawiera", "Standard"],
     "rows": [
       {
         "label": "ICS",
-        "cells": [
-          "Wydarzenia, zadania, strefy czasowe",
-          "RFC 5545"
-        ]
+        "cells": ["Wydarzenia, zadania, strefy czasowe", "RFC 5545"]
       },
       {
         "label": "VCF",
-        "cells": [
-          "Kontakty",
-          "RFC 6350 (vCard 4.0)"
-        ]
+        "cells": ["Kontakty", "RFC 6350 (vCard 4.0)"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Dowolna tabela, bez stałych pól",
-          "RFC 4180 (informacyjny)"
-        ]
+        "cells": ["Dowolna tabela, bez stałych pól", "RFC 4180 (informacyjny)"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "Reguły dzienne, tygodniowe, miesięczne i roczne z interwałem, liczbą wystąpień lub datą końca, wybranymi dniami tygodnia, dniami miesiąca i miesiącami. Reguły godzinowe lub minutowe pokazują tylko pierwsze wystąpienie."
     }
   ],
-  "related": [
-    "formats/vcf",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/vcf", "formats/csv", "formats/xlsx"]
 }

@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Bevat",
-      "Achteraf aan te passen",
-      "Opent in"
-    ],
+    "columns": ["Formaat", "Bevat", "Achteraf aan te passen", "Opent in"],
     "rows": [
       {
         "label": "Camera-RAW",
@@ -91,17 +86,9 @@
       },
       {
         "label": "JPG",
-        "cells": [
-          "De afgewerkte foto",
-          "Weinig zonder kwaliteitsverlies",
-          "Alles"
-        ]
+        "cells": ["De afgewerkte foto", "Weinig zonder kwaliteitsverlies", "Alles"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/tiff",
-    "formats/heic"
-  ]
+  "related": ["formats/jpg", "formats/tiff", "formats/heic"]
 }

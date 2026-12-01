@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Codec",
-      "Ponto forte",
-      "Reproduz em"
-    ],
+    "columns": ["Formato", "Codec", "Ponto forte", "Reproduz em"],
     "rows": [
       {
         "label": "OGG (Vorbis)",
@@ -88,11 +83,7 @@
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Compatibilidade",
-          "Quase tudo"
-        ]
+        "cells": ["MP3", "Compatibilidade", "Quase tudo"]
       },
       {
         "label": "M4A",
@@ -104,11 +95,7 @@
       }
     ]
   },
-  "related": [
-    "formats/opus",
-    "formats/mp3",
-    "formats/flac"
-  ],
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
   "faq": [
     {
       "q": "As tags são mantidas?",

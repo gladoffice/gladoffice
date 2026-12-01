@@ -56,28 +56,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "開発元",
-      "内部構造",
-      "対応ソフト"
-    ],
+    "columns": ["形式", "開発元", "内部構造", "対応ソフト"],
     "rows": [
       {
         "label": "EML",
-        "cells": [
-          "IETF規格",
-          "インターネットメッセージ形式のテキスト",
-          "大半のメールソフト"
-        ]
+        "cells": ["IETF規格", "インターネットメッセージ形式のテキスト", "大半のメールソフト"]
       },
       {
         "label": "MSG",
-        "cells": [
-          "Microsoft",
-          "Outlookプロパティのバイナリ複合ファイル",
-          "Outlookと少数の他ソフト"
-        ]
+        "cells": ["Microsoft", "Outlookプロパティのバイナリ複合ファイル", "Outlookと少数の他ソフト"]
       },
       {
         "label": "MBOX",
@@ -99,9 +86,5 @@
       "a": "メールアプリで開いてください。各添付に**保存**ボタンがあり、GladOffice対応形式なら**開く**ボタンもあります。"
     }
   ],
-  "related": [
-    "formats/msg",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
 }

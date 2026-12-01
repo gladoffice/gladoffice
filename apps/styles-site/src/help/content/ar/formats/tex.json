@@ -67,9 +67,5 @@
       "a": "يستخدم التدقيق الإملائي مدقق متصفحك، وهو لا يعرف LaTeX، لذا قد يعلّم أسماء الأوامر. يبقى معطلًا حتى تشغّله."
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/pdf",
-    "formats/txt"
-  ]
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
 }

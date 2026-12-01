@@ -3,13 +3,7 @@
   "description": "Thiết kế bài đăng, tờ rơi, áp phích, CV và thiệp mời từ mẫu trong trình duyệt. Xuất PNG, JPG, PDF, SVG hoặc video. Không tải lên, không tài khoản.",
   "h1": "Thiết kế bài đăng, áp phích và tờ rơi trong trình duyệt",
   "lead": "Bắt đầu từ mẫu hoặc trang trắng, đặt văn bản, ảnh, hình dạng và biểu đồ, rồi xuất ảnh, PDF, SVG hoặc video.",
-  "fan": [
-    "svg",
-    "png",
-    "glad",
-    "jpg",
-    "pdf"
-  ],
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
   "glance": [
     {
       "label": "Kích thước ảnh",
@@ -111,11 +105,5 @@
       "a": "Có. Chọn **Tất cả** trong mục Trang. PDF chứa mọi trang; PNG và JPG được đóng thành một ZIP gồm ảnh đánh số, còn SVG thành ZIP gồm các trang."
     }
   ],
-  "related": [
-    "apps/site",
-    "apps/slides",
-    "apps/image",
-    "apps/svg",
-    "apps/movie"
-  ]
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
 }

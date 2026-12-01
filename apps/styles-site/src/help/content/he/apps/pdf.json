@@ -3,13 +3,7 @@
   "description": "ערוך טקסט ב-PDF, מלא וחתום על טפסים, מזג, פצל, דחוס, זהה טקסט סרוק והמר ל-Word, Excel או PowerPoint. פועל בדפדפן.",
   "h1": "ערוך, חתום והמר קובצי PDF בלי להעלות אותם",
   "lead": "**עורך PDF חינמי.** שנה טקסט, מלא וחתום על טפסים, הוסף הערות, מזג ופצל קבצים, זהה טקסט סרוק והמר ל-Word, Excel או PowerPoint.",
-  "fan": [
-    "docx",
-    "xlsx",
-    "pdf",
-    "pptx",
-    "jpg"
-  ],
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
   "glance": [
     {
       "label": "יוצר PDF מתוך",
@@ -144,11 +138,5 @@
       "a": "לא. **חתימה** מציבה תמונה של חתימתך. לחתימה דיגיטלית, המאפשרת לקורא לבדוק אם המסמך השתנה, בחרו הגנה › **חתימה** והשתמשו במזהה דיגיטלי."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/slides",
-    "apps/image",
-    "apps/ebook"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
 }

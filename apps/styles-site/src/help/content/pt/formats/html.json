@@ -72,12 +72,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "O que contém",
-      "Layout",
-      "Melhor para"
-    ],
+    "columns": ["Formato", "O que contém", "Layout", "Melhor para"],
     "rows": [
       {
         "label": "HTML",
@@ -89,11 +84,7 @@
       },
       {
         "label": "Markdown",
-        "cells": [
-          "Texto com marcação leve",
-          "Definido pelo renderizador",
-          "Notas e documentação"
-        ]
+        "cells": ["Texto com marcação leve", "Definido pelo renderizador", "Notas e documentação"]
       },
       {
         "label": "PDF",
@@ -123,10 +114,5 @@
       "a": "Nenhuma. `.htm` vem de sistemas que permitiam apenas extensões de três letras. O GladOffice abre ambos da mesma forma."
     }
   ],
-  "related": [
-    "formats/css",
-    "formats/js",
-    "formats/md",
-    "formats/xml"
-  ]
+  "related": ["formats/css", "formats/js", "formats/md", "formats/xml"]
 }

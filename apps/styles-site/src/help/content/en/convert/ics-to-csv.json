@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert ICS to CSV",
     "text": "An ICS file is made for calendar programs, not for counting hours, listing a season's fixtures or printing a schedule. A CSV opens in any spreadsheet program and is easy to filter and sort.",
-    "src": [
-      "general: RFC 5545 iCalendar; RFC 4180 CSV"
-    ]
+    "src": ["general: RFC 5545 iCalendar; RFC 4180 CSV"]
   },
   "steps": [
     {
@@ -25,17 +23,12 @@
     {
       "title": "Save as CSV",
       "text": "Choose File › Save As, pick **CSV, Comma-Separated Values (.csv)** and choose where to save.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_csv",
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["apps/web/src/i18n/en.ts saveFormat_csv", "docs/spec/viewers.md › The viewer frame"]
     },
     {
       "title": "Open the CSV",
       "text": "Open the file in the [Spreadsheet app](apps/sheet) or any spreadsheet program.",
-      "src": [
-        "apps/web/src/file-kind.ts sheets csv"
-      ]
+      "src": ["apps/web/src/file-kind.ts sheets csv"]
     }
   ],
   "kept": [
@@ -85,21 +78,15 @@
     },
     {
       "text": "A moved occurrence of a repeating event gets its own row.",
-      "src": [
-        "packages/viewer-calendar/src/ics.ts RECURRENCE-ID readEvent"
-      ]
+      "src": ["packages/viewer-calendar/src/ics.ts RECURRENCE-ID readEvent"]
     },
     {
       "text": "The organizer, attendees, reminders and the event's own time zone name are not exported.",
-      "src": [
-        "packages/viewer-calendar/src/table.ts eventRows"
-      ]
+      "src": ["packages/viewer-calendar/src/table.ts eventRows"]
     },
     {
       "text": "To-dos and journal entries are skipped, and an hourly or minutely rule leaves Repeats empty.",
-      "src": [
-        "packages/viewer-calendar/src/ics.ts parseIcs parseRule"
-      ]
+      "src": ["packages/viewer-calendar/src/ics.ts parseIcs parseRule"]
     },
     {
       "text": "A value that a spreadsheet would run as a formula is written as text with a leading apostrophe.",

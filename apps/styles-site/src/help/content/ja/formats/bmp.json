@@ -49,42 +49,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "圧縮",
-      "透明度",
-      "一般的なサイズ"
-    ],
+    "columns": ["形式", "圧縮", "透明度", "一般的なサイズ"],
     "rows": [
       {
         "label": "BMP",
-        "cells": [
-          "通常なし",
-          "32ビットの一部のみ",
-          "最大"
-        ]
+        "cells": ["通常なし", "32ビットの一部のみ", "最大"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "可逆圧縮",
-          "あり",
-          "かなり小さい"
-        ]
+        "cells": ["可逆圧縮", "あり", "かなり小さい"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "非可逆圧縮",
-          "なし",
-          "写真では最小"
-        ]
+        "cells": ["非可逆圧縮", "なし", "写真では最小"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/ico",
-    "formats/jpg"
-  ]
+  "related": ["formats/png", "formats/ico", "formats/jpg"]
 }

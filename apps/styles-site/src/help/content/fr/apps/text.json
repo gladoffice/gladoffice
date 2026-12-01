@@ -3,13 +3,7 @@
   "description": "Modifiez Markdown, HTML, JSON, YAML, Python et autres textes. Aperçu immédiat, exportation Word et EPUB, tout encodage. Sans téléversement ni compte.",
   "h1": "Modifiez texte, Markdown et code dans votre navigateur",
   "lead": "Ouvrez tout fichier texte, voyez le rendu Markdown et HTML à côté du code source et exportez Markdown en Word ou EPUB.",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "Coloration",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

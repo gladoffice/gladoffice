@@ -3,13 +3,7 @@
   "description": "Leggi email salvate (.eml) e messaggi Outlook (.msg) senza programma di posta. Apri allegati, salva in PDF o EML. Senza upload, immagini remote bloccate.",
   "h1": "Leggi file EML e Outlook MSG senza programma di posta",
   "lead": "Apri un'email salvata o un messaggio Outlook per leggerne intestazioni e corpo e aprire gli allegati. Salvalo in PDF o trasforma un `.msg` Outlook in un `.eml` leggibile da qualsiasi programma di posta.",
-  "fan": [
-    "docx",
-    "msg",
-    "eml",
-    "pdf",
-    "ics"
-  ],
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
   "glance": [
     {
       "label": "Modifica o invia posta",
@@ -79,11 +73,7 @@
       ]
     }
   ],
-  "related": [
-    "apps/calendar",
-    "apps/pdf",
-    "apps/text"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "Apre un'intera casella di posta (.mbox o .pst)?",

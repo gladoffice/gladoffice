@@ -55,45 +55,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Macros",
-      "Tipo de archivo"
-    ],
+    "columns": ["Formato", "Macros", "Tipo de archivo"],
     "rows": [
       {
         "label": "XLSM",
-        "cells": [
-          "Sí, en `xl/vbaProject.bin`",
-          "ZIP de partes XML"
-        ]
+        "cells": ["Sí, en `xl/vbaProject.bin`", "ZIP de partes XML"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Nunca",
-          "ZIP de partes XML"
-        ]
+        "cells": ["Nunca", "ZIP de partes XML"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "Puede contenerlas",
-          "ZIP de partes binarias"
-        ]
+        "cells": ["Puede contenerlas", "ZIP de partes binarias"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Puede contenerlas",
-          "Archivo binario"
-        ]
+        "cells": ["Puede contenerlas", "Archivo binario"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
 }

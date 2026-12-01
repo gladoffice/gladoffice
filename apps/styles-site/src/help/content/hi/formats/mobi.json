@@ -62,28 +62,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "निर्माता",
-      "यहाँ पढ़ें",
-      "लेआउट"
-    ],
+    "columns": ["फ़ॉर्मैट", "निर्माता", "यहाँ पढ़ें", "लेआउट"],
     "rows": [
       {
         "label": "MOBI",
-        "cells": [
-          "Mobipocket, फिर Amazon",
-          "Kindle, केबल से",
-          "सरल HTML"
-        ]
+        "cells": ["Mobipocket, फिर Amazon", "Kindle, केबल से", "सरल HTML"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Amazon",
-          "Kindle, केबल से",
-          "HTML5 और CSS का उपसमूह"
-        ]
+        "cells": ["Amazon", "Kindle, केबल से", "HTML5 और CSS का उपसमूह"]
       },
       {
         "label": "EPUB",
@@ -95,17 +82,9 @@
       },
       {
         "label": "KFX",
-        "cells": [
-          "Amazon",
-          "Kindle, Kindle स्टोर से",
-          "Amazon का अपना; GladOffice नहीं खोलता"
-        ]
+        "cells": ["Amazon", "Kindle, Kindle स्टोर से", "Amazon का अपना; GladOffice नहीं खोलता"]
       }
     ]
   },
-  "related": [
-    "formats/azw3",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
 }

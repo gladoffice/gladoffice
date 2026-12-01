@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Codec",
-      "Gebruikelijk gebruik"
-    ],
+    "columns": ["Formaat", "Codec", "Gebruikelijk gebruik"],
     "rows": [
       {
         "label": "OPUS",
-        "cells": [
-          "Opus in Ogg",
-          "Spraakberichten, podcasts, webaudio"
-        ]
+        "cells": ["Opus in Ogg", "Spraakberichten, podcasts, webaudio"]
       },
       {
         "label": "OGG",
-        "cells": [
-          "Vorbis of Opus in Ogg",
-          "Games, vrije software, oudere open audio"
-        ]
+        "cells": ["Vorbis of Opus in Ogg", "Games, vrije software, oudere open audio"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC in MP4",
-          "Muziek op Apple-apparaten en telefoons"
-        ]
+        "cells": ["AAC in MP4", "Muziek op Apple-apparaten en telefoons"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Muziek en spraak die overal moeten afspelen"
-        ]
+        "cells": ["MP3", "Muziek en spraak die overal moeten afspelen"]
       }
     ]
   },
-  "related": [
-    "formats/ogg",
-    "formats/mp3",
-    "formats/aac"
-  ]
+  "related": ["formats/ogg", "formats/mp3", "formats/aac"]
 }

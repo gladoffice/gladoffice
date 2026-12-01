@@ -47,12 +47,7 @@
       "text": "न बदलने वाले फ़्रेम एक अधिक समय तक रहने वाले फ़्रेम में मिलते हैं, जिससे स्थिर स्लाइड का आकार छोटा रहता है।"
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "GIF छोटा कैसे रखूँ?",

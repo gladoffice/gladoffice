@@ -55,51 +55,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "类型",
-      "嵌套方式",
-      "常见用途"
-    ],
+    "columns": ["格式", "类型", "嵌套方式", "常见用途"],
     "rows": [
       {
         "label": "TOML",
-        "cells": [
-          "字符串、数字、日期、列表、表",
-          "`[a.b]`等分节",
-          "`Cargo.toml`、`pyproject.toml`"
-        ]
+        "cells": ["字符串、数字、日期、列表、表", "`[a.b]`等分节", "`Cargo.toml`、`pyproject.toml`"]
       },
       {
         "label": "INI",
-        "cells": [
-          "只有文本；由程序决定类型",
-          "单层分节",
-          "较早的应用和Windows设置"
-        ]
+        "cells": ["只有文本；由程序决定类型", "单层分节", "较早的应用和Windows设置"]
       },
       {
         "label": "YAML",
-        "cells": [
-          "字符串、数字、列表、映射、null",
-          "缩进",
-          "CI流水线、Kubernetes"
-        ]
+        "cells": ["字符串、数字、列表、映射、null", "缩进", "CI流水线、Kubernetes"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "字符串、数字、列表、对象、null",
-          "括号",
-          "网页API、`package.json`"
-        ]
+        "cells": ["字符串、数字、列表、对象、null", "括号", "网页API、`package.json`"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/ini",
-    "formats/py"
-  ]
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
 }

@@ -55,12 +55,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "ชนิดข้อมูล",
-      "การซ้อนระดับ",
-      "การใช้งานทั่วไป"
-    ],
+    "columns": ["รูปแบบ", "ชนิดข้อมูล", "การซ้อนระดับ", "การใช้งานทั่วไป"],
     "rows": [
       {
         "label": "TOML",
@@ -80,26 +75,13 @@
       },
       {
         "label": "YAML",
-        "cells": [
-          "สตริง ตัวเลข รายการ แมป null",
-          "การเยื้อง",
-          "กระบวนการ CI, Kubernetes"
-        ]
+        "cells": ["สตริง ตัวเลข รายการ แมป null", "การเยื้อง", "กระบวนการ CI, Kubernetes"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "สตริง ตัวเลข รายการ วัตถุ null",
-          "วงเล็บ",
-          "API ของเว็บ, `package.json`"
-        ]
+        "cells": ["สตริง ตัวเลข รายการ วัตถุ null", "วงเล็บ", "API ของเว็บ, `package.json`"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/ini",
-    "formats/py"
-  ]
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
 }

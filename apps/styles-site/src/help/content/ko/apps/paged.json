@@ -3,13 +3,7 @@
   "description": "브라우저에서 DjVu 스캔과 XPS 문서를 페이지별로 읽고 모든 페이지를 PDF로 또는 현재 페이지를 PNG로 저장하세요. 프로그램 설치가 필요하지 않습니다.",
   "h1": "DjVu와 XPS 문서 읽기 및 PDF로 저장",
   "lead": "DjVu 책이나 스캔 또는 Windows에서 인쇄한 XPS 문서를 열고 연속 스크롤로 페이지를 넘기세요. 문서 전체를 PDF로 또는 현재 페이지를 PNG로 저장할 수 있습니다.",
-  "fan": [
-    "djv",
-    "djvu",
-    "pdf",
-    "xps",
-    "oxps"
-  ],
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
   "glance": [
     {
       "label": "열 수 없는 파일",
@@ -90,9 +84,5 @@
       "a": "웹 주소 링크는 클릭하면 새 탭에서 열립니다. 다른 유형의 링크는 무시됩니다."
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/ebook",
-    "apps/cad"
-  ]
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
 }

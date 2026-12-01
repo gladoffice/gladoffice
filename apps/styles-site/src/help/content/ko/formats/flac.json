@@ -63,44 +63,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "압축",
-      "태그",
-      "적합한 용도"
-    ],
+    "columns": ["형식", "압축", "태그", "적합한 용도"],
     "rows": [
       {
         "label": "FLAC",
-        "cells": [
-          "무손실",
-          "Vorbis 주석과 표지",
-          "완전한 사본을 더 작은 크기로 보관"
-        ]
+        "cells": ["무손실", "Vorbis 주석과 표지", "완전한 사본을 더 작은 크기로 보관"]
       },
       {
         "label": "WAV",
-        "cells": [
-          "없음",
-          "지원이 적음",
-          "녹음과 편집"
-        ]
+        "cells": ["없음", "지원이 적음", "녹음과 편집"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "손실",
-          "ID3",
-          "어디서나 재생"
-        ]
+        "cells": ["손실", "ID3", "어디서나 재생"]
       },
       {
         "label": "Apple Lossless (M4A)",
-        "cells": [
-          "무손실",
-          "MP4 태그",
-          "Apple 기기의 무손실 음악"
-        ]
+        "cells": ["무손실", "MP4 태그", "Apple 기기의 무손실 음악"]
       }
     ]
   },
@@ -114,9 +93,5 @@
       "a": "편집 후에는 유지되지 않습니다. 오디오 앱이 기록하는 FLAC에는 `STREAMINFO` 블록만 있습니다. 변경 없이 저장하면 원본 파일을 다시 기록합니다."
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/mp3",
-    "formats/ogg"
-  ]
+  "related": ["formats/wav", "formats/mp3", "formats/ogg"]
 }

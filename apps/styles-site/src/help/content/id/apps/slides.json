@@ -3,13 +3,7 @@
   "description": "Buka, edit, dan presentasikan PPTX, PPT, ODP, Keynote di browser. Catatan pembicara, tampilan penyaji, animasi, ekspor PDF dan video. Tanpa unggah.",
   "h1": "Buat, edit, dan presentasikan slide di browser",
   "lead": "Buka PowerPoint, OpenDocument, dan Keynote, edit, presentasikan dengan catatan Anda, lalu ekspor PDF, gambar, video, atau halaman web.",
-  "fan": [
-    "key",
-    "ppt",
-    "pptx",
-    "odp",
-    "pdf"
-  ],
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
   "glance": [
     {
       "label": "Simpan Sebagai",
@@ -122,9 +116,5 @@
       "a": "Di Chrome dan Edge, tekan dan tahan Escape untuk keluar dari layar penuh dan melanjutkan peragaan di jendela. Menekan Escape sebentar akan mengakhiri peragaan, kecuali jika Anda sedang mengetik di kolom angka. Dalam hal itu, Anda hanya keluar dari kolom tersebut. Di Firefox dan Safari, Escape selalu menutup layar penuh. Peragaan juga berakhir kecuali jika fokus berada pada kolom angka."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
 }

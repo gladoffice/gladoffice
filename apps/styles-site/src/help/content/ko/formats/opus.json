@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "코덱",
-      "일반적인 용도"
-    ],
+    "columns": ["형식", "코덱", "일반적인 용도"],
     "rows": [
       {
         "label": "OPUS",
-        "cells": [
-          "Ogg의 Opus",
-          "음성 메시지, 팟캐스트, 웹 오디오"
-        ]
+        "cells": ["Ogg의 Opus", "음성 메시지, 팟캐스트, 웹 오디오"]
       },
       {
         "label": "OGG",
-        "cells": [
-          "Ogg의 Vorbis 또는 Opus",
-          "게임, 자유 소프트웨어, 이전 개방형 오디오"
-        ]
+        "cells": ["Ogg의 Vorbis 또는 Opus", "게임, 자유 소프트웨어, 이전 개방형 오디오"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "MP4의 AAC",
-          "Apple 기기와 휴대폰의 음악"
-        ]
+        "cells": ["MP4의 AAC", "Apple 기기와 휴대폰의 음악"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "어디서나 재생되어야 하는 음악과 음성"
-        ]
+        "cells": ["MP3", "어디서나 재생되어야 하는 음악과 음성"]
       }
     ]
   },
-  "related": [
-    "formats/ogg",
-    "formats/mp3",
-    "formats/aac"
-  ]
+  "related": ["formats/ogg", "formats/mp3", "formats/aac"]
 }

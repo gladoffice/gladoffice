@@ -56,40 +56,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Compressione",
-      "Per"
-    ],
+    "columns": ["Formato", "Compressione", "Per"],
     "rows": [
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli e trasformazioni dei contorni",
-          "Siti web attuali"
-        ]
+        "cells": ["Brotli e trasformazioni dei contorni", "Siti web attuali"]
       },
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, per tabella",
-          "Vecchi siti, alternativa di compatibilità"
-        ]
+        "cells": ["zlib, per tabella", "Vecchi siti, alternativa di compatibilità"]
       },
       {
         "label": "TTF o OTF",
-        "cells": [
-          "Nessuna",
-          "Installazione su computer"
-        ]
+        "cells": ["Nessuna", "Installazione su computer"]
       }
     ]
   },
-  "related": [
-    "formats/woff",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Il font ricavato da WOFF2 è uguale all'originale?",

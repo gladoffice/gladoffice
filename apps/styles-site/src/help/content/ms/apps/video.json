@@ -3,13 +3,7 @@
   "description": "Main MP4, WebM, MOV dan M4V dalam pelayar. Potong bahagian, simpan bingkai PNG, tukar kepada WebM, MP4 atau GIF beranimasi. Percuma, tanpa muat naik atau akaun.",
   "h1": "Main, potong dan tukar video dalam pelayar",
   "lead": "Buka video, lihat bingkai demi bingkai, tandakan bahagian yang diperlukan dan simpan sebagai WebM, MP4 atau GIF beranimasi.",
-  "fan": [
-    "mov",
-    "webm",
-    "mp4",
-    "gif",
-    "m4v"
-  ],
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
   "glance": [
     {
       "label": "Dokumen baharu",
@@ -97,9 +91,5 @@
       "a": "Bukan dalam aplikasi ini. Ia memainkan dan menukar fail tanpa mengubahnya: menu Fail mempunyai Buka, Buka dengan dan Simpan Sebagai, tanpa Simpan. Untuk mencipta video dengan teks, muzik dan peralihan, gunakan [Video](apps/movie), yang membina video baharu daripada adegan dan boleh memuatkan klip anda."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/image",
-    "apps/movie"
-  ]
+  "related": ["apps/audio", "apps/image", "apps/movie"]
 }

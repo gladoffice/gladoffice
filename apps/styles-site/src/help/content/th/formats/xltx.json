@@ -45,39 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "เปิดเป็น",
-      "แมโคร"
-    ],
+    "columns": ["รูปแบบ", "เปิดเป็น", "แมโคร"],
     "rows": [
       {
         "label": "XLTX",
-        "cells": [
-          "เวิร์กบุ๊กใหม่",
-          "ไม่มี"
-        ]
+        "cells": ["เวิร์กบุ๊กใหม่", "ไม่มี"]
       },
       {
         "label": "XLTM",
-        "cells": [
-          "เวิร์กบุ๊กใหม่ที่เปิดใช้แมโคร",
-          "มี"
-        ]
+        "cells": ["เวิร์กบุ๊กใหม่ที่เปิดใช้แมโคร", "มี"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "ไฟล์นั้นเอง",
-          "ไม่มี"
-        ]
+        "cells": ["ไฟล์นั้นเอง", "ไม่มี"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/dotx",
-    "formats/potx"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
 }

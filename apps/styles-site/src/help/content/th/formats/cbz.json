@@ -61,47 +61,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "ไฟล์เก็บถาวรภายใน",
-      "เปิดใน GladOffice"
-    ],
+    "columns": ["รูปแบบ", "ไฟล์เก็บถาวรภายใน", "เปิดใน GladOffice"],
     "rows": [
       {
         "label": "CBZ",
-        "cells": [
-          "ZIP",
-          "ได้"
-        ]
+        "cells": ["ZIP", "ได้"]
       },
       {
         "label": "CBR",
-        "cells": [
-          "RAR",
-          "ไม่ได้"
-        ]
+        "cells": ["RAR", "ไม่ได้"]
       },
       {
         "label": "CB7",
-        "cells": [
-          "7z",
-          "ไม่ได้"
-        ]
+        "cells": ["7z", "ไม่ได้"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "ไม่มี รวมหน้าในเอกสารเดียว",
-          "ได้ ในแอป PDF"
-        ]
+        "cells": ["ไม่มี รวมหน้าในเอกสารเดียว", "ได้ ในแอป PDF"]
       }
     ]
   },
-  "related": [
-    "formats/zip",
-    "formats/epub",
-    "formats/pdf"
-  ],
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
   "faq": [
     {
       "q": "ฉันดูไฟล์ภายใน CBZ อย่างไร?",

@@ -47,12 +47,7 @@
       "text": "변화가 없는 프레임은 재생 시간이 더 긴 한 프레임으로 합쳐져 정적인 슬라이드의 용량을 줄입니다."
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "GIF 용량을 작게 유지하려면 어떻게 하나요?",

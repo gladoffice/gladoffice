@@ -54,10 +54,5 @@
       "text": "Mở và sửa mẫu DOTX, DOTM, lưu lại thành mẫu, lưu tài liệu mới từ mẫu thành DOCX."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/docm",
-    "formats/potx",
-    "formats/xltx"
-  ]
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
 }

@@ -26,7 +26,10 @@
     {
       "label": "Kind of file",
       "value": "A ZIP package of text files: one file per sheet with one cell per line, a file per cell format, the defined names, with the workbook's pictures",
-      "src": ["docs/spec/gladsheet.md › What it is", "packages/gladsheet/src/encode.ts xlsxToGladsheet"]
+      "src": [
+        "docs/spec/gladsheet.md › What it is",
+        "packages/gladsheet/src/encode.ts xlsxToGladsheet"
+      ]
     },
     {
       "label": "Version",
@@ -122,26 +125,41 @@
       },
       {
         "label": "CSV",
-        "cells": ["The values of one sheet", "Any spreadsheet or text editor", "Moving data between programs"]
+        "cells": [
+          "The values of one sheet",
+          "Any spreadsheet or text editor",
+          "Moving data between programs"
+        ]
       }
     ],
-    "src": ["docs/spec/gladsheet.md › What it is", "docs/spec/conversions.md (6: CSV and TSV keep the active sheet's values)"]
+    "src": [
+      "docs/spec/gladsheet.md › What it is",
+      "docs/spec/conversions.md (6: CSV and TSV keep the active sheet's values)"
+    ]
   },
   "faq": [
     {
       "q": "Can I open a .gladsheet file in Excel?",
       "a": "Not directly. Open it in GladOffice and save it as XLSX; the Excel file has everything the `.gladsheet` file had, and Excel works out the formula results when it opens.",
-      "src": ["docs/spec/gladsheet.md › What it is (a lossless projection of an Excel package)", "docs/spec/gladsheet.md › Package (fullCalcOnLoad)"]
+      "src": [
+        "docs/spec/gladsheet.md › What it is (a lossless projection of an Excel package)",
+        "docs/spec/gladsheet.md › Package (fullCalcOnLoad)"
+      ]
     },
     {
       "q": "Do I need a special merge tool?",
       "a": "No. Plain git merges `.gladsheet` files; there is no merge driver to install and no git setting to change.",
-      "src": ["docs/spec/gladsheet.md (Plain git: no merge driver, no textconv, no git configuration)"]
+      "src": [
+        "docs/spec/gladsheet.md (Plain git: no merge driver, no textconv, no git configuration)"
+      ]
     },
     {
       "q": "Why does the app ask me to check some cells after a merge?",
       "a": "Both branches moved rows of a sheet, or a formula was written against rows the other branch moved. Git merged the lines, but a formula or a range may now point one row off. The app names those cells; once you have checked them, save and the notice does not come back.",
-      "src": ["docs/spec/gladsheet.md › Merges and the check (no driver)", "docs/spec/gladsheet.md › Sheets editor (The check on open)"]
+      "src": [
+        "docs/spec/gladsheet.md › Merges and the check (no driver)",
+        "docs/spec/gladsheet.md › Sheets editor (The check on open)"
+      ]
     },
     {
       "q": "Does the check see changes I make by hand in the text files?",

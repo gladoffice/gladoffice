@@ -61,9 +61,5 @@
       "a": "不可以。INI没有统一标准，因此代码与文本不提供转换。外观相似但规则更严格的TOML可转换为JSON、YAML和XML。"
     }
   ],
-  "related": [
-    "formats/toml",
-    "formats/yaml",
-    "formats/txt"
-  ]
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
 }

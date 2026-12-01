@@ -53,44 +53,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Codec",
-      "Livre de royalties",
-      "Abre em"
-    ],
+    "columns": ["Formato", "Codec", "Livre de royalties", "Abre em"],
     "rows": [
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "Sim",
-          "Navegadores atuais"
-        ]
+        "cells": ["AV1", "Sim", "Navegadores atuais"]
       },
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "Não",
-          "Dispositivos Apple, Safari"
-        ]
+        "cells": ["HEVC", "Não", "Dispositivos Apple, Safari"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "VP8 ou sem perdas",
-          "Sim",
-          "Navegadores atuais"
-        ]
+        "cells": ["VP8 ou sem perdas", "Sim", "Navegadores atuais"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "Sim",
-          "Todos os programas"
-        ]
+        "cells": ["JPEG", "Sim", "Todos os programas"]
       }
     ]
   },
@@ -104,9 +83,5 @@
       "a": "AVIF costuma gerar arquivos menores na mesma qualidade, mas é mais lento para codificar e menos programas o abrem. WebP é aceito em mais lugares."
     }
   ],
-  "related": [
-    "formats/webp",
-    "formats/heic",
-    "formats/jpg"
-  ]
+  "related": ["formats/webp", "formats/heic", "formats/jpg"]
 }

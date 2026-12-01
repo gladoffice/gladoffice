@@ -3,12 +3,7 @@
   "description": "Esplora archivi ZIP, 7z, TAR, GZ e TGZ nel browser, apri i file nella loro app, estrai cartelle e salva in ZIP. Gratis, senza upload né account.",
   "h1": "Apri ed estrai archivi ZIP, 7z, TAR e GZ nel browser",
   "lead": "Visualizza ogni file di un archivio, aprilo nella sua app con un doppio clic, estrai alcuni file o tutti e trasforma un 7z o TAR in ZIP.",
-  "fan": [
-    "tar",
-    "7z",
-    "zip",
-    "gz"
-  ],
+  "fan": ["tar", "7z", "zip", "gz"],
   "glance": [
     {
       "label": "Estrae",
@@ -106,9 +101,5 @@
       "a": "No. L'app Archivio è un visualizzatore: non modifica mai l'archivio. Puoi estrarre file e salvare l'intero archivio in ZIP."
     }
   ],
-  "related": [
-    "apps/ebook",
-    "apps/doc",
-    "apps/image"
-  ]
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
 }

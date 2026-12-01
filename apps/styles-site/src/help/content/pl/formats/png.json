@@ -70,52 +70,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kompresja",
-      "Przezroczystość",
-      "Zastosowanie"
-    ],
+    "columns": ["Format", "Kompresja", "Przezroczystość", "Zastosowanie"],
     "rows": [
       {
         "label": "PNG",
-        "cells": [
-          "Bezstratna",
-          "Tak, płynna",
-          "Zrzuty ekranu, logo, tekst, diagramy"
-        ]
+        "cells": ["Bezstratna", "Tak, płynna", "Zrzuty ekranu, logo, tekst, diagramy"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Stratna",
-          "Nie",
-          "Zdjęcia"
-        ]
+        "cells": ["Stratna", "Nie", "Zdjęcia"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Stratny lub bezstratny",
-          "Tak, płynna",
-          "Obrazy na stronach internetowych"
-        ]
+        "cells": ["Stratny lub bezstratny", "Tak, płynna", "Obrazy na stronach internetowych"]
       },
       {
         "label": "GIF",
-        "cells": [
-          "Bezstratny, 256 kolorów",
-          "Tylko włączona lub wyłączona",
-          "Małe animacje"
-        ]
+        "cells": ["Bezstratny, 256 kolorów", "Tylko włączona lub wyłączona", "Małe animacje"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/webp",
-    "formats/gif"
-  ],
+  "related": ["formats/jpg", "formats/webp", "formats/gif"],
   "faq": [
     {
       "q": "Czy mogę zrobić przezroczyste tło PNG?",

@@ -3,13 +3,7 @@
   "description": "Lisez MP4, WebM, MOV et M4V. Découpez un passage, enregistrez une image en PNG et convertissez en WebM, MP4 ou GIF animé. Gratuit, sans téléversement ni compte.",
   "h1": "Lisez, découpez et convertissez des vidéos dans votre navigateur",
   "lead": "Ouvrez une vidéo, parcourez-la image par image, marquez le passage voulu et enregistrez-le en WebM, MP4 ou GIF animé.",
-  "fan": [
-    "mov",
-    "webm",
-    "mp4",
-    "gif",
-    "m4v"
-  ],
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
   "glance": [
     {
       "label": "Nouveau document",
@@ -97,9 +91,5 @@
       "a": "Pas dans cette application. Elle lit et convertit un fichier sans le modifier : son menu Fichier contient Ouvrir, Ouvrir avec et Enregistrer sous, mais pas Enregistrer. Pour créer une vidéo avec textes, musique et transitions, utilisez [Vidéo](apps/movie), qui compose une nouvelle vidéo par scènes et peut inclure votre clip."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/image",
-    "apps/movie"
-  ]
+  "related": ["apps/audio", "apps/image", "apps/movie"]
 }

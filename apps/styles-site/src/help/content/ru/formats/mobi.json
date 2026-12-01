@@ -62,28 +62,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Разработчик",
-      "Где читать",
-      "Компоновка"
-    ],
+    "columns": ["Формат", "Разработчик", "Где читать", "Компоновка"],
     "rows": [
       {
         "label": "MOBI",
-        "cells": [
-          "Mobipocket, затем Amazon",
-          "Kindle по кабелю",
-          "Простой HTML"
-        ]
+        "cells": ["Mobipocket, затем Amazon", "Kindle по кабелю", "Простой HTML"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Amazon",
-          "Kindle по кабелю",
-          "Подмножество HTML5 и CSS"
-        ]
+        "cells": ["Amazon", "Kindle по кабелю", "Подмножество HTML5 и CSS"]
       },
       {
         "label": "EPUB",
@@ -103,9 +90,5 @@
       }
     ]
   },
-  "related": [
-    "formats/azw3",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
 }

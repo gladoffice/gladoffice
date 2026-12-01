@@ -63,42 +63,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Gemaakt door",
-      "Gepubliceerde standaard",
-      "GladOffice slaat het op"
-    ],
+    "columns": ["Formaat", "Gemaakt door", "Gepubliceerde standaard", "GladOffice slaat het op"],
     "rows": [
       {
         "label": "KEY",
-        "cells": [
-          "Apple",
-          "Nee",
-          "Nee, opent als PPTX"
-        ]
+        "cells": ["Apple", "Nee", "Nee, opent als PPTX"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Microsoft",
-          "ECMA-376, ISO/IEC 29500",
-          "Ja"
-        ]
+        "cells": ["Microsoft", "ECMA-376, ISO/IEC 29500", "Ja"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OASIS",
-          "ISO/IEC 26300",
-          "Ja, via de converter"
-        ]
+        "cells": ["OASIS", "ISO/IEC 26300", "Ja, via de converter"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/ppt"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/ppt"]
 }

@@ -8,9 +8,7 @@
     {
       "label": "Extensions",
       "value": "`.heic`, `.heif`",
-      "src": [
-        "apps/web/src/file-kind.ts picture"
-      ]
+      "src": ["apps/web/src/file-kind.ts picture"]
     },
     {
       "label": "Media types",
@@ -23,30 +21,22 @@
     {
       "label": "Made by",
       "value": "MPEG (ISO/IEC JTC 1/SC 29); Apple made it the iPhone default",
-      "src": [
-        "general: ISO/IEC 23008-12 (HEIF); Apple iOS 11 camera formats"
-      ]
+      "src": ["general: ISO/IEC 23008-12 (HEIF); Apple iOS 11 camera formats"]
     },
     {
       "label": "On iPhone since",
       "value": "iOS 11, 2017",
-      "src": [
-        "general: HEIF/HEVC adoption in iOS 11 (2017), Apple documentation"
-      ]
+      "src": ["general: HEIF/HEVC adoption in iOS 11 (2017), Apple documentation"]
     },
     {
       "label": "Kind of file",
       "value": "HEVC-compressed images in an ISO base media container",
-      "src": [
-        "general: ISO/IEC 23008-12"
-      ]
+      "src": ["general: ISO/IEC 23008-12"]
     },
     {
       "label": "Standard",
       "value": "ISO/IEC 23008-12",
-      "src": [
-        "general: ISO/IEC 23008-12"
-      ]
+      "src": ["general: ISO/IEC 23008-12"]
     }
   ],
   "sections": [
@@ -94,21 +84,15 @@
         },
         {
           "text": "EXIF data such as the date, camera and location is not written to the new file.",
-          "src": [
-            "packages/image-editor/src/codec.ts encode"
-          ]
+          "src": ["packages/image-editor/src/codec.ts encode"]
         },
         {
           "text": "Live Photo motion, depth maps and the other images in the file are not opened.",
-          "src": [
-            "packages/image-editor/src/formats/heic.ts readHeif pitm"
-          ]
+          "src": ["packages/image-editor/src/formats/heic.ts readHeif pitm"]
         },
         {
           "text": "The image is edited at 8 bits a channel, so HDR and wide colour are not kept.",
-          "src": [
-            "packages/image-editor/src/pixels.ts Pixels"
-          ]
+          "src": ["packages/image-editor/src/pixels.ts Pixels"]
         }
       ]
     }
@@ -125,36 +109,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Codec",
-      "Size for the same photo",
-      "Opens in"
-    ],
+    "columns": ["Format", "Codec", "Size for the same photo", "Opens in"],
     "rows": [
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "About half of JPG",
-          "Apple devices, Safari, some systems"
-        ]
+        "cells": ["HEVC", "About half of JPG", "Apple devices, Safari, some systems"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "Baseline",
-          "Everything"
-        ]
+        "cells": ["JPEG", "Baseline", "Everything"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "About half of JPG or less",
-          "Current browsers"
-        ]
+        "cells": ["AV1", "About half of JPG or less", "Current browsers"]
       }
     ],
     "src": [
@@ -165,9 +132,7 @@
     {
       "q": "How do I stop my iPhone from taking HEIC photos?",
       "a": "On the iPhone, open Settings › Camera › Formats and choose Most Compatible. New photos are then saved as JPG.",
-      "src": [
-        "general: iPhone camera format setting, Apple support documentation"
-      ]
+      "src": ["general: iPhone camera format setting, Apple support documentation"]
     },
     {
       "q": "Can I open HEIC files from my file manager?",

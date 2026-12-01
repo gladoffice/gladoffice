@@ -3,13 +3,7 @@
   "description": "Bewerk PDF-tekst, vul en onderteken formulieren, voeg samen, splits, comprimeer, herken scans en zet om naar Word, Excel of PowerPoint. In je browser.",
   "h1": "Bewerk, onderteken en converteer PDF's zonder upload",
   "lead": "**Gratis PDF-editor.** Wijzig tekst, vul en onderteken formulieren, voeg opmerkingen toe, voeg bestanden samen of splits ze, herken gescande tekst en zet om naar Word, Excel of PowerPoint.",
-  "fan": [
-    "docx",
-    "xlsx",
-    "pdf",
-    "pptx",
-    "jpg"
-  ],
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
   "glance": [
     {
       "label": "Maakt PDF's van",
@@ -144,11 +138,5 @@
       "a": "Nee. **Ondertekenen** plaatst een afbeelding van je handtekening. Voor een digitale handtekening waarmee een lezer kan nagaan of het bestand is gewijzigd, kies je Beveiligen › **Ondertekenen** en gebruik je een digitale ID."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/slides",
-    "apps/image",
-    "apps/ebook"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
 }

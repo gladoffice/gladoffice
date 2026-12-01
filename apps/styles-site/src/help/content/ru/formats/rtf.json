@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Тип файла",
-      "Форматирование",
-      "Изображения"
-    ],
+    "columns": ["Формат", "Тип файла", "Форматирование", "Изображения"],
     "rows": [
       {
         "label": "RTF",
@@ -79,25 +74,13 @@
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP с XML",
-          "Все возможности Word",
-          "Сжатые файлы"
-        ]
+        "cells": ["ZIP с XML", "Все возможности Word", "Сжатые файлы"]
       },
       {
         "label": "TXT",
-        "cells": [
-          "Обычный текст",
-          "Нет",
-          "Нет"
-        ]
+        "cells": ["Обычный текст", "Нет", "Нет"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/doc",
-    "formats/txt"
-  ]
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
 }

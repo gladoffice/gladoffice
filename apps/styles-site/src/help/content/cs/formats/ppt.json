@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Roky",
-      "Druh souboru",
-      "Otevírají"
-    ],
+    "columns": ["Formát", "Roky", "Druh souboru", "Otevírají"],
     "rows": [
       {
         "label": "PPT",
-        "cells": [
-          "Verze 1997 až 2003",
-          "Binární záznamy",
-          "PowerPoint, Impress, Keynote"
-        ]
+        "cells": ["Verze 1997 až 2003", "Binární záznamy", "PowerPoint, Impress, Keynote"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "2007 a novější",
-          "ZIP souborů XML",
-          "Téměř každý prezentační program"
-        ]
+        "cells": ["2007 a novější", "ZIP souborů XML", "Téměř každý prezentační program"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OpenDocument",
-          "ZIP souborů XML",
-          "Impress, PowerPoint, Keynote"
-        ]
+        "cells": ["OpenDocument", "ZIP souborů XML", "Impress, PowerPoint, Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/key"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
 }

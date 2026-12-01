@@ -72,44 +72,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Tipo",
-      "Nitido ingrandendo",
-      "Ideale per"
-    ],
+    "columns": ["Formato", "Tipo", "Nitido ingrandendo", "Ideale per"],
     "rows": [
       {
         "label": "SVG",
-        "cells": [
-          "Vettoriale, testo XML",
-          "Sì",
-          "Loghi, icone, diagrammi"
-        ]
+        "cells": ["Vettoriale, testo XML", "Sì", "Loghi, icone, diagrammi"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Pixel, senza perdita",
-          "No",
-          "Schermate, grafica con trasparenza"
-        ]
+        "cells": ["Pixel, senza perdita", "No", "Schermate, grafica con trasparenza"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Pixel, con perdita",
-          "No",
-          "Foto"
-        ]
+        "cells": ["Pixel, con perdita", "No", "Foto"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Pagine, vettori e pixel",
-          "Sì per contenuti vettoriali",
-          "Documenti e stampa"
-        ]
+        "cells": ["Pagine, vettori e pixel", "Sì per contenuti vettoriali", "Documenti e stampa"]
       }
     ]
   },
@@ -119,9 +98,5 @@
       "a": "Sì. Caricalo come immagine. Esportando la presentazione in PowerPoint, l'SVG viene accompagnato da una copia PNG per i programmi che non sanno disegnarlo."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/glad",
-    "formats/html"
-  ]
+  "related": ["formats/png", "formats/glad", "formats/html"]
 }

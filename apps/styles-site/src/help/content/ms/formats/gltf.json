@@ -59,40 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Bentuk",
-      "Fail",
-      "Boleh dibuka dalam aplikasi Model 3D"
-    ],
+    "columns": ["Bentuk", "Fail", "Boleh dibuka dalam aplikasi Model 3D"],
     "rows": [
       {
         "label": "glTF, terbenam",
-        "cells": [
-          "Satu `.gltf`, data sebagai base64",
-          "Ya"
-        ]
+        "cells": ["Satu `.gltf`, data sebagai base64", "Ya"]
       },
       {
         "label": "glTF, berasingan",
-        "cells": [
-          "`.gltf`, `.bin` dan imej",
-          "Tidak"
-        ]
+        "cells": ["`.gltf`, `.bin` dan imej", "Tidak"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "Satu `.glb` binari",
-          "Ya"
-        ]
+        "cells": ["Satu `.glb` binari", "Ya"]
       }
     ]
   },
-  "related": [
-    "formats/glb",
-    "formats/obj",
-    "formats/stl"
-  ],
+  "related": ["formats/glb", "formats/obj", "formats/stl"],
   "faq": [
     {
       "q": "Mengapakah fail .gltf saya tidak dapat dibuka?",

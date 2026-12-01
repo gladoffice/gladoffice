@@ -3,13 +3,7 @@
   "description": "Modifiez les photos avec calques, sélections, pinceaux, retouches et courbes. Ouvrez PSD, HEIC, TIFF et AVIF. Gratuit, sans téléversement ni compte, hors ligne.",
   "h1": "Modifiez photos et images dans votre navigateur, avec des calques",
   "lead": "Ouvrez une photo, une capture d’écran ou un fichier Photoshop, modifiez-le avec calques, sélections, pinceaux et outils de retouche, puis enregistrez en PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP ou ICO.",
-  "fan": [
-    "webp",
-    "png",
-    "jpg",
-    "psd",
-    "heic"
-  ],
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
   "glance": [
     {
       "label": "Enregistrement en PNG",
@@ -222,9 +216,5 @@
       "a": "Activez **IA** si l’objet à supprimer traverse des lignes ou des bords, par exemple une personne devant une clôture. Laissez l’option désactivée pour les grandes surfaces texturées comme l’herbe ou le gravier, ou pour les petites taches. Le remplissage par texture y conserve la pleine résolution, tandis que le modèle travaille sur un carré de 512 px autour de la zone."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
 }

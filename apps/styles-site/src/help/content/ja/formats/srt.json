@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "時刻形式",
-      "スタイル",
-      "利用環境"
-    ],
+    "columns": ["形式", "時刻形式", "スタイル", "利用環境"],
     "rows": [
       {
         "label": "SRT",
@@ -104,9 +99,5 @@
       "a": "いいえ。時刻をずらしたり間隔を伸縮したりするコマンドはありません。1つずつ、または検索と置換で変更できます。"
     }
   ],
-  "related": [
-    "formats/vtt",
-    "formats/mp4",
-    "formats/txt"
-  ]
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
 }

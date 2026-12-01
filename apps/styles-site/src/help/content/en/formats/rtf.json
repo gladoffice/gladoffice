@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.rtf`",
-      "src": [
-        "apps/web/src/file-kind.ts editors.docs"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.docs"]
     },
     {
       "label": "Media type",
@@ -23,9 +21,7 @@
     {
       "label": "Made by",
       "value": "Microsoft",
-      "src": [
-        "general: Rich Text Format, Microsoft RTF specification"
-      ]
+      "src": ["general: Rich Text Format, Microsoft RTF specification"]
     },
     {
       "label": "Kind of file",
@@ -38,9 +34,7 @@
     {
       "label": "Last version",
       "value": "RTF 1.9.1, 2008",
-      "src": [
-        "general: Rich Text Format, Microsoft RTF specification 1.9.1"
-      ]
+      "src": ["general: Rich Text Format, Microsoft RTF specification 1.9.1"]
     }
   ],
   "sections": [
@@ -59,21 +53,15 @@
       "list": [
         {
           "text": "Newer Word features have no RTF form, so they are simplified or lost in an RTF file.",
-          "src": [
-            "general: Rich Text Format, frozen at version 1.9.1 (2008)"
-          ]
+          "src": ["general: Rich Text Format, frozen at version 1.9.1 (2008)"]
         },
         {
           "text": "Images are written as hexadecimal text, so an RTF with images is much larger than the same DOCX.",
-          "src": [
-            "general: Rich Text Format, Microsoft RTF specification \\pict"
-          ]
+          "src": ["general: Rich Text Format, Microsoft RTF specification \\pict"]
         },
         {
           "text": "RTF cannot hold macros.",
-          "src": [
-            "general: Rich Text Format, Microsoft RTF specification"
-          ]
+          "src": ["general: Rich Text Format, Microsoft RTF specification"]
         }
       ]
     },
@@ -101,12 +89,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kind of file",
-      "Formatting",
-      "Images"
-    ],
+    "columns": ["Format", "Kind of file", "Formatting", "Images"],
     "rows": [
       {
         "label": "RTF",
@@ -118,24 +101,14 @@
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP of XML",
-          "All of Word's",
-          "As files, compressed"
-        ]
+        "cells": ["ZIP of XML", "All of Word's", "As files, compressed"]
       },
       {
         "label": "TXT",
-        "cells": [
-          "Plain text",
-          "None",
-          "None"
-        ]
+        "cells": ["Plain text", "None", "None"]
       }
     ],
-    "src": [
-      "general: Rich Text Format, Office Open XML and plain text"
-    ]
+    "src": ["general: Rich Text Format, Office Open XML and plain text"]
   },
   "related": ["formats/docx", "formats/doc", "formats/txt"]
 }

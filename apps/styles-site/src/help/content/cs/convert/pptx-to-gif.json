@@ -47,12 +47,7 @@
       "text": "Snímky, které se nemění, se sloučí do jednoho delšího snímku, což udržuje nehybné snímky prezentace malé."
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "Jak udržím GIF malý?",

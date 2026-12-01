@@ -66,44 +66,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Zawiera",
-      "Rozmiar",
-      "Brzmi tak samo wszędzie"
-    ],
+    "columns": ["Format", "Zawiera", "Rozmiar", "Brzmi tak samo wszędzie"],
     "rows": [
       {
         "label": "MIDI",
-        "cells": [
-          "Nuty do zagrania",
-          "Bardzo mały",
-          "Nie, zależy od syntezatora"
-        ]
+        "cells": ["Nuty do zagrania", "Bardzo mały", "Nie, zależy od syntezatora"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Zapis nutowy",
-          "Średni",
-          "Nie, zależy od odtwarzacza"
-        ]
+        "cells": ["Zapis nutowy", "Średni", "Nie, zależy od odtwarzacza"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Nagrany dźwięk, skompresowany",
-          "Duży",
-          "Tak"
-        ]
+        "cells": ["Nagrany dźwięk, skompresowany", "Duży", "Tak"]
       },
       {
         "label": "WAV",
-        "cells": [
-          "Nagrany dźwięk, nieskompresowany",
-          "Bardzo duży",
-          "Tak"
-        ]
+        "cells": ["Nagrany dźwięk, nieskompresowany", "Bardzo duży", "Tak"]
       }
     ]
   },
@@ -121,10 +100,5 @@
       "a": "Pliki typu 2 i pliki z czasem w klatkach SMPTE są odrzucane z komunikatem. Tak samo pliki z ponad 200,000 nut lub ponad 64 ścieżkami; najpierw je podziel."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/abc",
-    "formats/mp3",
-    "formats/wav"
-  ]
+  "related": ["formats/musicxml", "formats/abc", "formats/mp3", "formats/wav"]
 }

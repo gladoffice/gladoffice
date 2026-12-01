@@ -3,13 +3,7 @@
   "description": "Cắt, xén, thu, làm sạch và trộn âm thanh trong trình duyệt. Thêm nhãn và lời đọc từ văn bản. Mở MP3, WAV, M4A, FLAC, OGG; lưu thành MP3, WAV, FLAC hoặc M4A.",
   "h1": "Chỉnh sửa, ghi và chuyển đổi âm thanh trong trình duyệt",
   "lead": "Cắt và tỉa bản ghi, khử nhiễu, cân bằng độ lớn, trộn các rãnh và lưu thành MP3, WAV, FLAC, M4A hoặc Ogg Opus.",
-  "fan": [
-    "wav",
-    "flac",
-    "mp3",
-    "m4a",
-    "ogg"
-  ],
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
   "glance": [
     {
       "label": "Mở âm thanh video",
@@ -135,9 +129,5 @@
       "a": "Không. Mô hình giọng nói có sẵn trong GladOffice và chạy trên thiết bị của bạn. Chèn giọng nói không gửi văn bản đi đâu. Tính năng này tách biệt với trợ lý AI, vốn cần khóa của nhà cung cấp do bạn chọn và chỉ xuất hiện sau khi được cấu hình."
     }
   ],
-  "related": [
-    "apps/music",
-    "apps/video",
-    "apps/movie"
-  ]
+  "related": ["apps/music", "apps/video", "apps/movie"]
 }

@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert DOCX to ODT",
     "text": "ODT is an ISO standard and the default format of LibreOffice. Some public administrations require OpenDocument for documents they receive or publish, and LibreOffice users get the most faithful result in its own format.",
-    "src": [
-      "general: OpenDocument Format, ISO/IEC 26300, and its use in public administration"
-    ]
+    "src": ["general: OpenDocument Format, ISO/IEC 26300, and its use in public administration"]
   },
   "steps": [
     {
@@ -31,10 +29,7 @@
     {
       "title": "Choose where to save",
       "text": "The first time, the converter downloads about 35 MB and shows its progress. The tab then edits the new `.odt`, and Save keeps that format.",
-      "src": [
-        "docs/spec/architecture.md › Heavy files on use",
-        "docs/spec/docs-format-entry.md"
-      ]
+      "src": ["docs/spec/architecture.md › Heavy files on use", "docs/spec/docs-format-entry.md"]
     }
   ],
   "kept": [
@@ -47,15 +42,11 @@
     },
     {
       "text": "A real OpenDocument file: a ZIP whose `mimetype` is `application/vnd.oasis.opendocument.text`, which opens again with its text.",
-      "src": [
-        "docs/spec/docs-format-entry.md › Browser acceptance with the converter"
-      ]
+      "src": ["docs/spec/docs-format-entry.md › Browser acceptance with the converter"]
     },
     {
       "text": "The original `.docx`, which is not changed.",
-      "src": [
-        "docs/spec/docs-format-entry.md"
-      ]
+      "src": ["docs/spec/docs-format-entry.md"]
     }
   ],
   "changes": [
@@ -68,21 +59,15 @@
     },
     {
       "text": "A Word file with a password to open is saved as an ODT without a password, and the app tells you so.",
-      "src": [
-        "docs/spec/docs-encrypted-files.md › Saving"
-      ]
+      "src": ["docs/spec/docs-encrypted-files.md › Saving"]
     },
     {
       "text": "Macros in a DOCM are not written to the ODT.",
-      "src": [
-        "apps/docs/src/web/save-as.ts encodeDocsAs (converted from a docx copy)"
-      ]
+      "src": ["apps/docs/src/web/save-as.ts encodeDocsAs (converted from a docx copy)"]
     },
     {
       "text": "Undo history and the tab's AI conversation end at the Save As, because the tab reopens on the new file.",
-      "src": [
-        "docs/spec/docs-format-entry.md"
-      ]
+      "src": ["docs/spec/docs-format-entry.md"]
     }
   ],
   "sections": [
@@ -91,10 +76,7 @@
       "paragraphs": [
         "Save As lists ODT, DOC and RTF only when the document converter can run on the page. If the list does not show them, the converter is not part of this copy of GladOffice or cannot run in this browser; DOCX, the text formats and PDF export still work."
       ],
-      "src": [
-        "docs/spec/docs-format-entry.md",
-        "apps/docs/src/web/docs-converter.ts canExport"
-      ]
+      "src": ["docs/spec/docs-format-entry.md", "apps/docs/src/web/docs-converter.ts canExport"]
     }
   ],
   "related": [

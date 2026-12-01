@@ -3,13 +3,7 @@
   "description": "Đọc EPUB, MOBI, AZW3, FB2, CBZ trong trình duyệt với dấu trang và ghi chú. Chuyển EPUB sang AZW3 cho Kindle, PDF hoặc Word. Ngoại tuyến, không tài khoản.",
   "h1": "Đọc EPUB, MOBI và sách Kindle trong trình duyệt",
   "lead": "**Trình đọc sách điện tử miễn phí.** Giao diện đọc nhẹ nhàng với mục lục, dấu trang, đánh dấu và ghi chú. Đổi cỡ chữ, giãn dòng, màu trang; chuyển sách sang AZW3 cho Kindle, PDF để in hoặc Word để chỉnh sửa.",
-  "fan": [
-    "mobi",
-    "azw3",
-    "epub",
-    "fb2",
-    "cbz"
-  ],
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
   "glance": [
     {
       "label": "Truyện tranh (CBZ)",
@@ -91,10 +85,5 @@
       "a": "Các chương sách hiển thị trong vùng cách ly không chạy được mã lệnh, và trình đọc không bao giờ tải ảnh hay nội dung khác từ internet mà sách trỏ tới. Liên kết trong sách chỉ mở khi bạn nhấp, trong tab mới."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/pdf",
-    "apps/text",
-    "apps/archive"
-  ]
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
 }

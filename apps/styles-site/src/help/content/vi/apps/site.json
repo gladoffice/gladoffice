@@ -3,13 +3,7 @@
   "description": "Thiết kế website, trang đích và màn hình ứng dụng di động trên khung vẽ, xuất HTML và CSS thích ứng. Miễn phí trong trình duyệt, không tải lên hay tài khoản.",
   "h1": "Thiết kế trang web hoặc ứng dụng và xuất thành HTML",
   "lead": "Bố cục trang trên khung vẽ, kiểm tra ở chiều rộng máy tính, máy tính bảng, điện thoại, rồi xuất thư mục HTML và CSS để đưa lên bất kỳ dịch vụ lưu trữ web nào.",
-  "fan": [
-    "png",
-    "glad",
-    "html",
-    "css",
-    "pdf"
-  ],
+  "fan": ["png", "glad", "html", "css", "pdf"],
   "glance": [
     {
       "label": "Khung vẽ",
@@ -104,9 +98,5 @@
       "a": "Có. Bản xuất là HTML và CSS thông thường. Bạn có thể mở `.html` trong [ứng dụng Mã và văn bản](apps/text)."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/text",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/text", "apps/svg"]
 }

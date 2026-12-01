@@ -45,20 +45,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Contenu",
-      "Unités",
-      "Usage courant"
-    ],
+    "columns": ["Format", "Contenu", "Unités", "Usage courant"],
     "rows": [
       {
         "label": "STL",
-        "cells": [
-          "Triangles seulement",
-          "Aucune",
-          "Impression 3D"
-        ]
+        "cells": ["Triangles seulement", "Aucune", "Impression 3D"]
       },
       {
         "label": "OBJ",
@@ -96,9 +87,5 @@
       "a": "Les nombres STL sont généralement en millimètres, et glTF les lit en mètres. L’application ne change pas l’échelle : une pièce de 100 mm devient donc 100 m. Appliquez une échelle de 0.001 dans l’autre programme."
     }
   ],
-  "related": [
-    "formats/obj",
-    "formats/glb",
-    "formats/gltf"
-  ]
+  "related": ["formats/obj", "formats/glb", "formats/gltf"]
 }

@@ -3,13 +3,7 @@
   "description": "Bewerk Markdown, HTML, JSON, YAML, Python en andere tekst in je browser. Livevoorbeeld, Word- en EPUB-export, elke codering. Zonder upload of account.",
   "h1": "Bewerk tekst, Markdown en code in je browser",
   "lead": "Open elk tekstbestand, bekijk opgemaakte Markdown en HTML naast de broncode en exporteer Markdown naar Word of EPUB.",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "Markeert",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

@@ -3,13 +3,7 @@
   "description": "Crie vídeos curtos a partir de cenas no navegador: anime textos e imagens, adicione música, efeitos, voz e legendas e exporte MP4, WebM ou GIF.",
   "h1": "Crie vídeos animados com linha do tempo e som",
   "lead": "Monte um vídeo com cenas de textos, imagens, formas e clipes, ajuste os tempos na linha do tempo, adicione música, efeitos sonoros, sua voz e legendas e exporte MP4 ou WebM.",
-  "fan": [
-    "webm",
-    "gif",
-    "mp4",
-    "glad",
-    "srt"
-  ],
+  "fan": ["webm", "gif", "mp4", "glad", "srt"],
   "glance": [
     {
       "label": "Novo vídeo",
@@ -115,10 +109,5 @@
       "a": "Fala chinês e inglês. Uma palavra em inglês dentro de um roteiro em chinês é pronunciada em inglês. No primeiro uso, a janela informa que serão baixados cerca de 60 MB do próprio site do GladOffice, para o modelo de fala e os dados de pronúncia. Os arquivos ficam no navegador, e cada voz extra acrescenta cerca de 0,5 MB. Tudo funciona no dispositivo, sem assistente de IA nem chave de provedor."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/design",
-    "apps/svg",
-    "apps/audio"
-  ]
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
 }

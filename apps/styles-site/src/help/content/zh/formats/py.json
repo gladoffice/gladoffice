@@ -57,12 +57,7 @@
       "text": "以Python语法高亮打开和保存，不运行代码。"
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "为什么编辑后Python代码出错？",

@@ -72,9 +72,5 @@
       "a": "No. Evidenzia la sintassi e abbina le parentesi, ma non ha strumenti di analisi statica o formattazione."
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

@@ -3,12 +3,7 @@
   "description": "Przeglądaj ZIP, 7z, TAR, GZ i TGZ w przeglądarce, otwieraj pliki w ich aplikacjach, wypakowuj foldery i zapisuj ZIP. Za darmo, bez wysyłania i konta.",
   "h1": "Otwieraj i wypakowuj archiwa ZIP, 7z, TAR i GZ w przeglądarce",
   "lead": "Zobacz wszystkie pliki archiwum, otwórz plik w jego aplikacji dwuklikiem, wypakuj wybrane lub wszystkie pliki i zamień 7z lub TAR na ZIP.",
-  "fan": [
-    "tar",
-    "7z",
-    "zip",
-    "gz"
-  ],
+  "fan": ["tar", "7z", "zip", "gz"],
   "glance": [
     {
       "label": "Wypakowuje",
@@ -106,9 +101,5 @@
       "a": "Nie. Aplikacja Archiwum to przeglądarka: nigdy nie zmienia archiwum. Możesz wypakować pliki i zapisać całe archiwum jako ZIP."
     }
   ],
-  "related": [
-    "apps/ebook",
-    "apps/doc",
-    "apps/image"
-  ]
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
 }

@@ -61,40 +61,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "标准",
-      "默认使用的程序"
-    ],
+    "columns": ["格式", "标准", "默认使用的程序"],
     "rows": [
       {
         "label": "ODP",
-        "cells": [
-          "OASIS、ISO/IEC 26300",
-          "LibreOffice Impress"
-        ]
+        "cells": ["OASIS、ISO/IEC 26300", "LibreOffice Impress"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "ECMA-376、ISO/IEC 29500",
-          "PowerPoint"
-        ]
+        "cells": ["ECMA-376、ISO/IEC 29500", "PowerPoint"]
       },
       {
         "label": "KEY",
-        "cells": [
-          "无，Apple自有格式",
-          "Keynote"
-        ]
+        "cells": ["无，Apple自有格式", "Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/ppt",
-    "formats/key"
-  ],
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
   "faq": [
     {
       "q": "在GladOffice中编辑ODP会保留所有内容吗？",

@@ -222,7 +222,10 @@ function validator(ctx: Ctx) {
     (v, path) => {
       const id: Check = (x, at) => {
         if (typeof x !== 'string' || !new RegExp(`^${kind}/[a-z0-9]+$`).test(x))
-          fail(at, `must be a ${kind === 'apps' ? 'app' : 'format'} page id such as ${kind === 'apps' ? 'apps/pdf' : 'formats/jpg'}`)
+          fail(
+            at,
+            `must be a ${kind === 'apps' ? 'app' : 'format'} page id such as ${kind === 'apps' ? 'apps/pdf' : 'formats/jpg'}`,
+          )
       }
       list(id, 3)(v, path)
       if (Array.isArray(v) && v.length > 6) fail(path, 'has at most 6 page ids')
@@ -372,7 +375,22 @@ export function lengthNotes(data: Meta, file: string): Issue[] {
 // --- no repeats (Writing rules) -----------------------------------------------------------
 
 /** fields that are not the page's text: meta, headings, labels, questions and table cells */
-const NOT_TEXT = new Set(['src', 'related', 'fan', 'glyph', 'app', 'title', 'description', 'h1', 'h2', 'label', 'q', 'name', 'columns', 'cells'])
+const NOT_TEXT = new Set([
+  'src',
+  'related',
+  'fan',
+  'glyph',
+  'app',
+  'title',
+  'description',
+  'h1',
+  'h2',
+  'label',
+  'q',
+  'name',
+  'columns',
+  'cells',
+])
 
 function* textsOf(value: unknown, path = ''): Generator<[string, string]> {
   if (typeof value === 'string') yield [path, value]
@@ -410,7 +428,11 @@ export function repeatedSentences(pages: readonly [id: string, data: unknown][])
       for (const sentence of sentencesOf(text)) {
         if (sentence.length >= 30) seen.set(sentence, [...(seen.get(sentence) ?? []), path])
         // a facts box's values are data two formats may share ("glTF 2.0")
-        if (sentence.length >= 40 && /^(?:apps|formats)\//.test(id) && !/^facts\[\d+\]\.value$/.test(path))
+        if (
+          sentence.length >= 40 &&
+          /^(?:apps|formats)\//.test(id) &&
+          !/^facts\[\d+\]\.value$/.test(path)
+        )
           across.set(sentence, (across.get(sentence) ?? new Set()).add(id))
         if (sentence.length >= 40 && id.startsWith('convert/') && !path.startsWith('steps'))
           conversions.set(sentence, (conversions.get(sentence) ?? new Set()).add(id))

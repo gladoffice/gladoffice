@@ -47,40 +47,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "التنسيق",
-      "يفتح في PowerPoint",
-      "المحتوى الداخلي"
-    ],
+    "columns": ["التنسيق", "يفتح في PowerPoint", "المحتوى الداخلي"],
     "rows": [
       {
         "label": "PPSX",
-        "cells": [
-          "كعرض شرائح",
-          "أجزاء XML داخل ZIP"
-        ]
+        "cells": ["كعرض شرائح", "أجزاء XML داخل ZIP"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "في المحرّر",
-          "أجزاء XML داخل ZIP"
-        ]
+        "cells": ["في المحرّر", "أجزاء XML داخل ZIP"]
       },
       {
         "label": "PPS",
-        "cells": [
-          "كعرض شرائح",
-          "ثنائي، PowerPoint 97 إلى 2003"
-        ]
+        "cells": ["كعرض شرائح", "ثنائي، PowerPoint 97 إلى 2003"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/pptm",
-    "formats/potx"
-  ],
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
   "faq": [
     {
       "q": "هل يمكنني إعادة تسمية .ppsx إلى .pptx؟",

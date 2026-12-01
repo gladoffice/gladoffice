@@ -55,12 +55,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "الصيغة",
-      "الأنواع",
-      "التداخل",
-      "الاستخدام الشائع"
-    ],
+    "columns": ["الصيغة", "الأنواع", "التداخل", "الاستخدام الشائع"],
     "rows": [
       {
         "label": "TOML",
@@ -96,10 +91,5 @@
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/ini",
-    "formats/py"
-  ]
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
 }

@@ -73,44 +73,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Dibuat untuk",
-      "Dibuka di PowerPoint sebagai",
-      "Jenis berkas"
-    ],
+    "columns": ["Format", "Dibuat untuk", "Dibuka di PowerPoint sebagai", "Jenis berkas"],
     "rows": [
       {
         "label": "PPTX",
-        "cells": [
-          "Mengedit dan berbagi presentasi",
-          "Presentasi",
-          "ZIP berisi XML"
-        ]
+        "cells": ["Mengedit dan berbagi presentasi", "Presentasi", "ZIP berisi XML"]
       },
       {
         "label": "PPTM",
-        "cells": [
-          "Presentasi bermakro",
-          "Presentasi dengan makro",
-          "ZIP berisi XML dan proyek VBA"
-        ]
+        "cells": ["Presentasi bermakro", "Presentasi dengan makro", "ZIP berisi XML dan proyek VBA"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "Membagikan peragaan",
-          "Peragaan slide yang langsung dimulai",
-          "ZIP berisi XML"
-        ]
+        "cells": ["Membagikan peragaan", "Peragaan slide yang langsung dimulai", "ZIP berisi XML"]
       },
       {
         "label": "POTX",
-        "cells": [
-          "Memulai presentasi baru",
-          "Presentasi baru tanpa judul",
-          "ZIP berisi XML"
-        ]
+        "cells": ["Memulai presentasi baru", "Presentasi baru tanpa judul", "ZIP berisi XML"]
       },
       {
         "label": "PPT",
@@ -122,11 +101,5 @@
       }
     ]
   },
-  "related": [
-    "formats/ppt",
-    "formats/pptm",
-    "formats/ppsx",
-    "formats/potx",
-    "formats/odp"
-  ]
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
 }

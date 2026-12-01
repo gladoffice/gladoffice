@@ -3,13 +3,7 @@
   "description": "브라우저에서 EPUB, MOBI, AZW3, FB2, CBZ를 북마크와 메모로 읽으세요. EPUB를 Kindle용 AZW3, PDF, Word로 변환합니다. 오프라인 지원, 계정 불필요.",
   "h1": "브라우저에서 EPUB, MOBI, Kindle 책 읽기",
   "lead": "**무료 전자책 리더.** 목차, 북마크, 하이라이트, 메모를 갖춘 읽기에 집중할 수 있는 화면입니다. 글꼴 크기, 줄 간격, 페이지 색을 바꾸고 Kindle용 AZW3, 인쇄용 PDF, 편집용 Word로 변환하세요.",
-  "fan": [
-    "mobi",
-    "azw3",
-    "epub",
-    "fb2",
-    "cbz"
-  ],
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
   "glance": [
     {
       "label": "만화(CBZ)",
@@ -91,10 +85,5 @@
       "a": "각 장은 스크립트를 실행할 수 없는 샌드박스에서 표시하며, 책이 가리키는 인터넷의 이미지나 다른 콘텐츠를 불러오지 않습니다. 책의 링크는 직접 클릭할 때만 새 탭으로 열립니다."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/pdf",
-    "apps/text",
-    "apps/archive"
-  ]
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
 }

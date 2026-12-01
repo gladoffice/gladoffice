@@ -3,13 +3,7 @@
   "description": "Teken vectorvormen en paden, animeer op een keyframetijdlijn, geef figuren een skelet en exporteer SVG, PNG, Lottie, MP4 of GIF in je browser.",
   "h1": "Teken en animeer SVG-afbeeldingen in je browser",
   "lead": "Teken met vormen, paden en tekst en animeer ze daarna op een tijdlijn. Het opgeslagen bestand is een gewone `.svg` die elke browser toont en afspeelt; de SVG-vectoreditor opent het opnieuw met zijn keyframes.",
-  "fan": [
-    "png",
-    "gif",
-    "svg",
-    "json",
-    "mp4"
-  ],
+  "fan": ["png", "gif", "svg", "json", "mp4"],
   "glance": [
     {
       "label": "Modi",
@@ -134,9 +128,5 @@
       "a": "Ze vereisen beweging. Een tekening zonder keyframes meldt \"Voeg animatie toe om video of GIF te exporteren.\" Schakel eerst naar Animatie en wijzig iets op een ander tijdstip op de tijdlijn."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/movie",
-    "apps/image"
-  ]
+  "related": ["apps/design", "apps/movie", "apps/image"]
 }

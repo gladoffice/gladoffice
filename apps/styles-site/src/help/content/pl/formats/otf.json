@@ -48,36 +48,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Krzywe konturów",
-      "Skompresowany",
-      "Użycie"
-    ],
+    "columns": ["Format", "Krzywe konturów", "Skompresowany", "Użycie"],
     "rows": [
       {
         "label": "OTF (CFF)",
-        "cells": [
-          "Sześcienne",
-          "Nie",
-          "Instalacja na komputerze, druk i projektowanie"
-        ]
+        "cells": ["Sześcienne", "Nie", "Instalacja na komputerze, druk i projektowanie"]
       },
       {
         "label": "TTF",
-        "cells": [
-          "Kwadratowe",
-          "Nie",
-          "Instalacja na komputerze"
-        ]
+        "cells": ["Kwadratowe", "Nie", "Instalacja na komputerze"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Dowolne z obu",
-          "Tak, Brotli",
-          "Witryny"
-        ]
+        "cells": ["Dowolne z obu", "Tak, Brotli", "Witryny"]
       }
     ]
   },
@@ -91,9 +74,5 @@
       "a": "Żaden nie jest lepszy do wszystkiego. Oba zawierają ten sam rodzaj danych czcionki; różnią się sposobem rysowania konturów. Używaj pliku dostarczonego przez twórcę czcionki, a w internecie WOFF2."
     }
   ],
-  "related": [
-    "formats/ttf",
-    "formats/woff2",
-    "formats/woff"
-  ]
+  "related": ["formats/ttf", "formats/woff2", "formats/woff"]
 }

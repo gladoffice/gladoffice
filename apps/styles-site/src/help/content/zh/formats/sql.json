@@ -61,9 +61,5 @@
       "a": "GladOffice不导入SQL转储。请从数据库将表导出为CSV，再在[表格应用](apps/sheet)中打开。"
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

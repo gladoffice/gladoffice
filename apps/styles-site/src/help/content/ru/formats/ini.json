@@ -61,9 +61,5 @@
       "a": "Нет. У INI нет единого стандарта, поэтому Код и текст не предлагает преобразование. Более строгий похожий TOML преобразуется в JSON, YAML и XML."
     }
   ],
-  "related": [
-    "formats/toml",
-    "formats/yaml",
-    "formats/txt"
-  ]
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
 }

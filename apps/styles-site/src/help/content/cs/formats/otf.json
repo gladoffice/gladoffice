@@ -48,36 +48,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Křivky obrysů",
-      "Komprimovaný",
-      "Použití"
-    ],
+    "columns": ["Formát", "Křivky obrysů", "Komprimovaný", "Použití"],
     "rows": [
       {
         "label": "OTF (CFF)",
-        "cells": [
-          "Kubické",
-          "Ne",
-          "Instalace na počítač, tisk a návrhy"
-        ]
+        "cells": ["Kubické", "Ne", "Instalace na počítač, tisk a návrhy"]
       },
       {
         "label": "TTF",
-        "cells": [
-          "Kvadratické",
-          "Ne",
-          "Instalace na počítač"
-        ]
+        "cells": ["Kvadratické", "Ne", "Instalace na počítač"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Obojí",
-          "Ano, Brotli",
-          "Weby"
-        ]
+        "cells": ["Obojí", "Ano, Brotli", "Weby"]
       }
     ]
   },
@@ -91,9 +74,5 @@
       "a": "Ani jeden není lepší pro každé použití. Oba obsahují stejný druh dat písma; liší se způsobem kreslení obrysů. Použijte soubor, který poskytuje autor písma, a na webu WOFF2."
     }
   ],
-  "related": [
-    "formats/ttf",
-    "formats/woff2",
-    "formats/woff"
-  ]
+  "related": ["formats/ttf", "formats/woff2", "formats/woff"]
 }

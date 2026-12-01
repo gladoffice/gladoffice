@@ -56,12 +56,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Créé par",
-      "Contenu",
-      "S’ouvre dans"
-    ],
+    "columns": ["Format", "Créé par", "Contenu", "S’ouvre dans"],
     "rows": [
       {
         "label": "EML",
@@ -99,9 +94,5 @@
       "a": "Ouvrez le message dans l’application E-mail. Chaque pièce jointe a un bouton **Enregistrer**, et un bouton **Ouvrir** si GladOffice peut ouvrir son format."
     }
   ],
-  "related": [
-    "formats/msg",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
 }

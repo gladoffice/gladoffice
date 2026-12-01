@@ -54,10 +54,5 @@
       "text": "Öffnet und bearbeitet DOTX- und DOTM-Vorlagen, speichert sie wieder als Vorlagen und erstellt daraus neue DOCX-Dokumente."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/docm",
-    "formats/potx",
-    "formats/xltx"
-  ]
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
 }

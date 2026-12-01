@@ -3,13 +3,7 @@
   "description": "ערוך Markdown, HTML, JSON, YAML, Python וקובצי טקסט אחרים בדפדפן. תצוגה מקדימה חיה, ייצוא ל-Word ול-EPUB, כל קידוד. ללא העלאה או חשבון.",
   "h1": "עריכת טקסט, Markdown וקוד בדפדפן",
   "lead": "פתח כל קובץ טקסט, הצג Markdown ו-HTML מרונדרים לצד המקור וייצא Markdown ל-Word או ל-EPUB.",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "הדגשת תחביר",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

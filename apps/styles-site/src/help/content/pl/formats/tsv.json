@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Separator",
-      "Wymagane cudzysłowy",
-      "Typowe źródło"
-    ],
+    "columns": ["Format", "Separator", "Wymagane cudzysłowy", "Typowe źródło"],
     "rows": [
       {
         "label": "TSV",
-        "cells": [
-          "Tabulator",
-          "Rzadko",
-          "Skopiowane komórki, eksporty baz danych"
-        ]
+        "cells": ["Tabulator", "Rzadko", "Skopiowane komórki, eksporty baz danych"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Przecinek lub średnik",
-          "Często",
-          "Eksporty z niemal każdego programu"
-        ]
+        "cells": ["Przecinek lub średnik", "Często", "Eksporty z niemal każdego programu"]
       }
     ]
   },
-  "related": [
-    "formats/csv",
-    "formats/xlsx",
-    "formats/txt"
-  ],
+  "related": ["formats/csv", "formats/xlsx", "formats/txt"],
   "faq": [
     {
       "q": "Mój plik TSV ma rozszerzenie .txt. Czy mogę otworzyć go jako tabelę?",

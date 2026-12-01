@@ -3,13 +3,7 @@
   "description": "Explora fuentes TTF, OTF, WOFF y WOFF2 en tu navegador: nombre, licencia, glifos y ejes variables. Convierte a WOFF2 o TTF. Sin subir archivos ni cuenta.",
   "h1": "Consulta fuentes y conviértelas a WOFF2 o TTF",
   "lead": "Abre una fuente TrueType, OpenType, WOFF o WOFF2 para leer sus nombres y licencia, probarla en siete tamaños y ver todos sus caracteres. Guárdala como WOFF2 para la web o como fuente de escritorio.",
-  "fan": [
-    "woff",
-    "otf",
-    "ttf",
-    "woff2",
-    "css"
-  ],
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
   "glance": [
     {
       "label": "Edita la fuente",
@@ -100,9 +94,5 @@
       "a": "No. La aplicación Fuente no convierte contornos CFF a contornos TrueType."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/site",
-    "apps/text"
-  ]
+  "related": ["apps/design", "apps/site", "apps/text"]
 }

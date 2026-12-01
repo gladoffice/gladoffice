@@ -48,44 +48,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Compressione",
-      "Installabile sul computer",
-      "Letto dai browser"
-    ],
+    "columns": ["Formato", "Compressione", "Installabile sul computer", "Letto dai browser"],
     "rows": [
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, per tabella",
-          "No",
-          "Tutti i browser attuali"
-        ]
+        "cells": ["zlib, per tabella", "No", "Tutti i browser attuali"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli, intero font",
-          "No",
-          "Tutti i browser attuali"
-        ]
+        "cells": ["Brotli, intero font", "No", "Tutti i browser attuali"]
       },
       {
         "label": "TTF o OTF",
-        "cells": [
-          "Nessuna",
-          "Sì",
-          "Sì"
-        ]
+        "cells": ["Nessuna", "Sì", "Sì"]
       }
     ]
   },
-  "related": [
-    "formats/woff2",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Cosa succede al blocco metadati WOFF?",

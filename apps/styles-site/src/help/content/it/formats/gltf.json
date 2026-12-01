@@ -59,40 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Forma",
-      "File",
-      "Si apre nell'app Modello 3D"
-    ],
+    "columns": ["Forma", "File", "Si apre nell'app Modello 3D"],
     "rows": [
       {
         "label": "glTF incorporato",
-        "cells": [
-          "Un `.gltf`, dati in base64",
-          "Sì"
-        ]
+        "cells": ["Un `.gltf`, dati in base64", "Sì"]
       },
       {
         "label": "glTF separato",
-        "cells": [
-          "`.gltf`, `.bin` e immagini",
-          "No"
-        ]
+        "cells": ["`.gltf`, `.bin` e immagini", "No"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "Un `.glb` binario",
-          "Sì"
-        ]
+        "cells": ["Un `.glb` binario", "Sì"]
       }
     ]
   },
-  "related": [
-    "formats/glb",
-    "formats/obj",
-    "formats/stl"
-  ],
+  "related": ["formats/glb", "formats/obj", "formats/stl"],
   "faq": [
     {
       "q": "Perché il mio .gltf non si apre?",

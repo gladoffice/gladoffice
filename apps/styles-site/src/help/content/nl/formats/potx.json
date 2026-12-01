@@ -44,32 +44,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Openen geeft",
-      "Opgeslagen door GladOffice"
-    ],
+    "columns": ["Formaat", "Openen geeft", "Opgeslagen door GladOffice"],
     "rows": [
       {
         "label": "POTX",
-        "cells": [
-          "Een nieuwe presentatie in de stijl van het sjabloon",
-          "Nee, alleen openen"
-        ]
+        "cells": ["Een nieuwe presentatie in de stijl van het sjabloon", "Nee, alleen openen"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "De presentatie zelf",
-          "Ja"
-        ]
+        "cells": ["De presentatie zelf", "Ja"]
       },
       {
         "label": "Mijn sjablonen",
-        "cells": [
-          "Een sjabloon binnen de app",
-          "Ja, in de browser"
-        ]
+        "cells": ["Een sjabloon binnen de app", "Ja, in de browser"]
       }
     ]
   },
@@ -83,9 +70,5 @@
       "a": "Ja. De presentatie wordt over het eigen pakket van het sjabloon opgeslagen, dus ongewijzigde diamodellen, indelingen en het thema behouden hun XML."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/pptm"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
 }

@@ -3,13 +3,7 @@
   "description": "Čtěte e-maily (.eml) a zprávy Outlook (.msg) bez poštovního programu. Otevírejte přílohy, ukládejte PDF či EML. Bez nahrávání, vzdálené obrázky blokovány.",
   "h1": "Čtěte soubory EML a Outlook MSG bez poštovního programu",
   "lead": "Otevřete uložený e-mail nebo zprávu Outlook, přečtěte záhlaví a tělo a otevřete přílohy. Uložte ji jako PDF nebo převeďte Outlook `.msg` na `.eml`, který přečte každý poštovní program.",
-  "fan": [
-    "docx",
-    "msg",
-    "eml",
-    "pdf",
-    "ics"
-  ],
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
   "glance": [
     {
       "label": "Upravuje či odesílá poštu",
@@ -79,11 +73,7 @@
       ]
     }
   ],
-  "related": [
-    "apps/calendar",
-    "apps/pdf",
-    "apps/text"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "Otevře celou poštovní schránku (.mbox nebo .pst)?",

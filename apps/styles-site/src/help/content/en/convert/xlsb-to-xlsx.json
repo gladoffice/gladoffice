@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert XLSB to XLSX",
     "text": "XLSB is fast in Excel, but many other programs, online services and data tools cannot read it. XLSX is the open standard almost every spreadsheet program accepts.",
-    "src": [
-      "general: Microsoft Open Specifications [MS-XLSB]; ECMA-376"
-    ]
+    "src": ["general: Microsoft Open Specifications [MS-XLSB]; ECMA-376"]
   },
   "steps": [
     {
@@ -33,15 +31,11 @@
   "kept": [
     {
       "text": "Every sheet, with its name.",
-      "src": [
-        "apps/sheets/native/xlsx-engine/src/convert.rs convert_workbook"
-      ]
+      "src": ["apps/sheets/native/xlsx-engine/src/convert.rs convert_workbook"]
     },
     {
       "text": "Every value: text, numbers and true or false.",
-      "src": [
-        "apps/sheets/native/xlsx-engine/src/convert.rs cell_xml"
-      ]
+      "src": ["apps/sheets/native/xlsx-engine/src/convert.rs cell_xml"]
     },
     {
       "text": "Formulas, which the app recalculates.",
@@ -52,9 +46,7 @@
     },
     {
       "text": "Dates, shown in a standard short date or date-and-time format.",
-      "src": [
-        "apps/sheets/native/xlsx-engine/src/convert.rs STYLES_XML numFmt 14 22"
-      ]
+      "src": ["apps/sheets/native/xlsx-engine/src/convert.rs STYLES_XML numFmt 14 22"]
     }
   ],
   "changes": [
@@ -67,9 +59,7 @@
     },
     {
       "text": "Charts, images, tables and PivotTables are not carried over.",
-      "src": [
-        "apps/sheets/native/xlsx-engine/src/convert.rs convert_workbook"
-      ]
+      "src": ["apps/sheets/native/xlsx-engine/src/convert.rs convert_workbook"]
     },
     {
       "text": "Macros are not kept, and GladOffice cannot save in the `.xlsb` format.",
@@ -85,9 +75,7 @@
       "paragraphs": [
         "Old formats such as `.xls` and `.ods` go through LibreOffice, which keeps styles. The LibreOffice build in GladOffice has no XLSB filter, so `.xlsb` is read by a simpler reader that takes the data only. If you need the formatting, save the file as `.xlsx` in Excel."
       ],
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Through the office converter"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › Through the office converter"]
     }
   ],
   "faq": [
@@ -107,10 +95,5 @@
       ]
     }
   ],
-  "related": [
-    "convert/xls-to-xlsx",
-    "convert/xlsx-to-csv",
-    "formats/xlsb",
-    "formats/xlsx"
-  ]
+  "related": ["convert/xls-to-xlsx", "convert/xlsx-to-csv", "formats/xlsb", "formats/xlsx"]
 }

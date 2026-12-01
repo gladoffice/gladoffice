@@ -3,13 +3,7 @@
   "description": "Lee libros EPUB, MOBI, AZW3, FB2 y CBZ en tu navegador con marcadores y notas. Convierte EPUB a AZW3 para Kindle, PDF o Word. Sin conexión ni cuenta.",
   "h1": "Lee EPUB, MOBI y libros Kindle en tu navegador",
   "lead": "**Lector de libros electrónicos gratis.** Lectura sin distracciones con índice, marcadores, resaltados y notas. Cambia el tamaño de letra, interlineado y color de página; convierte libros a AZW3 para Kindle, PDF para imprimir o Word para editar.",
-  "fan": [
-    "mobi",
-    "azw3",
-    "epub",
-    "fb2",
-    "cbz"
-  ],
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
   "glance": [
     {
       "label": "Cómics (CBZ)",
@@ -91,10 +85,5 @@
       "a": "Los capítulos se muestran en un entorno aislado donde no pueden ejecutarse scripts; el lector nunca carga imágenes ni otro contenido de internet al que apunte el libro. Sus enlaces solo se abren al pulsarlos, en una pestaña nueva."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/pdf",
-    "apps/text",
-    "apps/archive"
-  ]
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
 }

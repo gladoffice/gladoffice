@@ -62,10 +62,5 @@
       "a": "Для открытия `.odp` нужен офисный преобразователь. Если он не может работать в вашем браузере или на этом сайте, приложение сообщает об этом и ничего не открывает."
     }
   ],
-  "related": [
-    "convert/odp-to-pptx",
-    "convert/pptx-to-pdf",
-    "convert/ppt-to-pdf",
-    "formats/odp"
-  ]
+  "related": ["convert/odp-to-pptx", "convert/pptx-to-pdf", "convert/ppt-to-pdf", "formats/odp"]
 }

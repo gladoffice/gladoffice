@@ -3,13 +3,7 @@
   "description": "Xem lịch .ics dạng danh sách hoặc tháng và chi tiết liên hệ .vcf trong trình duyệt. Xuất sự kiện hoặc danh bạ sang CSV hay Excel. Không cần tài khoản.",
   "h1": "Xem lịch ICS và danh bạ VCF, rồi xuất sang bảng tính",
   "lead": "Mở tệp lịch để xem sự kiện theo ngày hoặc tháng, hay tệp danh bạ để xem từng thẻ. Lưu dưới dạng CSV hoặc XLSX, mỗi sự kiện hoặc liên hệ một hàng.",
-  "fan": [
-    "vcf",
-    "csv",
-    "ics",
-    "xlsx",
-    "eml"
-  ],
+  "fan": ["vcf", "csv", "ics", "xlsx", "eml"],
   "glance": [
     {
       "label": "Sửa sự kiện hoặc liên hệ",
@@ -110,9 +104,5 @@
       "a": "Giá trị bắt đầu bằng `=`, `@` hoặc dấu cộng hay trừ rồi đến chữ cái có thể chạy như công thức trong bảng tính, nên được ghi thành văn bản với dấu nháy đơn ở đầu. Số điện thoại thông thường như `+1 555 0100` được ghi nguyên dạng."
     }
   ],
-  "related": [
-    "apps/sheet",
-    "apps/email",
-    "apps/text"
-  ]
+  "related": ["apps/sheet", "apps/email", "apps/text"]
 }

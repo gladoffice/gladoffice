@@ -59,40 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "ไฟล์",
-      "เปิดในแอปโมเดล 3D"
-    ],
+    "columns": ["รูปแบบ", "ไฟล์", "เปิดในแอปโมเดล 3D"],
     "rows": [
       {
         "label": "glTF แบบฝัง",
-        "cells": [
-          "หนึ่ง `.gltf` ข้อมูลเป็น base64",
-          "ได้"
-        ]
+        "cells": ["หนึ่ง `.gltf` ข้อมูลเป็น base64", "ได้"]
       },
       {
         "label": "glTF แบบแยก",
-        "cells": [
-          "`.gltf`, `.bin` และรูปภาพ",
-          "ไม่ได้"
-        ]
+        "cells": ["`.gltf`, `.bin` และรูปภาพ", "ไม่ได้"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "ไบนารี `.glb` เดียว",
-          "ได้"
-        ]
+        "cells": ["ไบนารี `.glb` เดียว", "ได้"]
       }
     ]
   },
-  "related": [
-    "formats/glb",
-    "formats/obj",
-    "formats/stl"
-  ],
+  "related": ["formats/glb", "formats/obj", "formats/stl"],
   "faq": [
     {
       "q": "ทำไมไฟล์ .gltf ของฉันเปิดไม่ได้?",

@@ -56,36 +56,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Standard",
-      "Čitelný jako text",
-      "Otevře se v"
-    ],
+    "columns": ["Formát", "Standard", "Čitelný jako text", "Otevře se v"],
     "rows": [
       {
         "label": "MSG",
-        "cells": [
-          "Formát Microsoftu",
-          "Ne, binární",
-          "Outlook, aplikace E-mail v GladOffice"
-        ]
+        "cells": ["Formát Microsoftu", "Ne, binární", "Outlook, aplikace E-mail v GladOffice"]
       },
       {
         "label": "EML",
-        "cells": [
-          "Internetový standard",
-          "Ano",
-          "Většina poštovních programů"
-        ]
+        "cells": ["Internetový standard", "Ano", "Většina poštovních programů"]
       },
       {
         "label": "PST",
-        "cells": [
-          "Formát Microsoftu",
-          "Ne, binární",
-          "Outlook (celá poštovní schránka)"
-        ]
+        "cells": ["Formát Microsoftu", "Ne, binární", "Outlook (celá poštovní schránka)"]
       }
     ]
   },
@@ -103,9 +86,5 @@
       "a": "Aplikace E-mail ho převede na přílohu `.eml`, kterou můžete otevřít na nové kartě nebo uložit."
     }
   ],
-  "related": [
-    "formats/eml",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
 }

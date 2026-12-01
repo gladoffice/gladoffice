@@ -3,12 +3,7 @@
   "description": "Explora ZIP, 7z, TAR, GZ y TGZ en tu navegador. Abre archivos, extrae carpetas y guarda como ZIP. Gratis, sin subir archivos ni crear cuenta.",
   "h1": "Abre y extrae archivos ZIP, 7z, TAR y GZ en tu navegador",
   "lead": "Consulta todos los archivos de un paquete, abre uno en su aplicación con un doble clic, extrae algunos o todos y convierte un 7z o TAR en ZIP.",
-  "fan": [
-    "tar",
-    "7z",
-    "zip",
-    "gz"
-  ],
+  "fan": ["tar", "7z", "zip", "gz"],
   "glance": [
     {
       "label": "Extrae",
@@ -106,9 +101,5 @@
       "a": "No. La aplicación Archivo comprimido es un visor: nunca modifica el paquete. Puedes extraer archivos y guardar todo el paquete como ZIP."
     }
   ],
-  "related": [
-    "apps/ebook",
-    "apps/doc",
-    "apps/image"
-  ]
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
 }

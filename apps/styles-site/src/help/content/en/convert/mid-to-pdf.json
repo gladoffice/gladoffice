@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why make sheet music from MIDI",
     "text": "Many songs are only available as MIDI files. A musician cannot read a MIDI file, but can read the same notes on a printed score.",
-    "src": [
-      "general: MIDI as a performance format, not notation"
-    ]
+    "src": ["general: MIDI as a performance format, not notation"]
   },
   "steps": [
     {
@@ -33,40 +31,26 @@
     {
       "title": "Choose what to print",
       "text": "In the File menu, tick or untick **Score exports include accompaniment**. The drums of a MIDI file are accompaniment tracks.",
-      "src": [
-        "apps/music/src/strings.ts exportAccompaniment",
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["apps/music/src/strings.ts exportAccompaniment", "docs/spec/music.md › MIDI"]
     },
     {
       "title": "Export the PDF",
       "text": "Choose File › Export › PDF score….",
-      "src": [
-        "apps/music/src/strings.ts exportPdf"
-      ]
+      "src": ["apps/music/src/strings.ts exportPdf"]
     }
   ],
   "kept": [
     {
       "text": "Every pitch, spelled from the key signature.",
-      "src": [
-        "docs/spec/music.md › MIDI",
-        "packages/music-core/src/theory.ts spell"
-      ]
+      "src": ["docs/spec/music.md › MIDI", "packages/music-core/src/theory.ts spell"]
     },
     {
       "text": "Time signature changes, key changes and the sustain pedal as Ped. marks.",
-      "src": [
-        "docs/spec/music.md › MIDI",
-        "docs/spec/music.md › Editor"
-      ]
+      "src": ["docs/spec/music.md › MIDI", "docs/spec/music.md › Editor"]
     },
     {
       "text": "One staff per track, named after the track.",
-      "src": [
-        "docs/spec/music.md › MIDI",
-        "docs/spec/music.md › Editor"
-      ]
+      "src": ["docs/spec/music.md › MIDI", "docs/spec/music.md › Editor"]
     },
     {
       "text": "Kick, snare and hi-hat, printed together on one percussion staff.",
@@ -79,29 +63,19 @@
   "changes": [
     {
       "text": "Rhythms are quantised to 16th notes or 16th-note triplets per beat, so fast or loose playing is written in simpler values.",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["docs/spec/music.md › MIDI"]
     },
     {
       "text": "Clefs are chosen from each staff's notes.",
-      "src": [
-        "docs/spec/music.md › Editor"
-      ]
+      "src": ["docs/spec/music.md › Editor"]
     },
     {
       "text": "MIDI files have no slurs, articulations or chord symbols, so the score has none until you add them.",
-      "src": [
-        "docs/spec/music.md › MIDI",
-        "general: Standard MIDI Files specification"
-      ]
+      "src": ["docs/spec/music.md › MIDI", "general: Standard MIDI Files specification"]
     },
     {
       "text": "The tempo mark is printed only when **Show tempo on the score** is on in Song settings.",
-      "src": [
-        "apps/music/src/strings.ts showTempo",
-        "apps/music/src/mount.svelte.ts exportAs"
-      ]
+      "src": ["apps/music/src/strings.ts showTempo", "apps/music/src/mount.svelte.ts exportAs"]
     }
   ],
   "sections": [
@@ -111,18 +85,14 @@
         "The pages are A4, or Letter in the United States, Canada, Mexico and other regions that use it, with 15 mm margins. Page 1 starts with the title in the centre and the composer on the right, each page has its number at the foot, and a system is never split across two pages.",
         "The music is vector, so it prints sharp at any size. A score of one or two staves is printed larger than a full score. The title is real text that you can search and copy."
       ],
-      "src": [
-        "docs/spec/music.md › Score PDF and image"
-      ]
+      "src": ["docs/spec/music.md › Score PDF and image"]
     }
   ],
   "faq": [
     {
       "q": "Why does the sheet music look busy or wrong?",
       "a": "A MIDI file records playing, not writing. Overlapping notes become extra voices and timing is rounded to the grid. Fix notes on the staff before you export, and check the conversion report for notes that moved.",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["docs/spec/music.md › MIDI"]
     },
     {
       "q": "Can I print only the melody?",

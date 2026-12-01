@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert a notebook to PDF",
     "text": "A PDF opens everywhere and prints the same way each time, which suits reports, homework and appendices. Jupyter's own PDF export usually needs a LaTeX installation, which many computers do not have.",
-    "src": [
-      "general: Jupyter nbconvert PDF export uses LaTeX, nbconvert documentation"
-    ]
+    "src": ["general: Jupyter nbconvert PDF export uses LaTeX, nbconvert documentation"]
   },
   "steps": [
     {
@@ -40,15 +38,11 @@
   "kept": [
     {
       "text": "Every cell in order. Code cells keep their `In [n]:` label.",
-      "src": [
-        "packages/viewer-notebook/src/pdf.ts notebookBlocks"
-      ]
+      "src": ["packages/viewer-notebook/src/pdf.ts notebookBlocks"]
     },
     {
       "text": "The text of Markdown cells.",
-      "src": [
-        "packages/viewer-notebook/src/pdf.ts notebookBlocks markdownText"
-      ]
+      "src": ["packages/viewer-notebook/src/pdf.ts notebookBlocks markdownText"]
     },
     {
       "text": "Code, printed output and error tracebacks in a monospaced font.",
@@ -66,9 +60,7 @@
     },
     {
       "text": "Real, selectable text in Noto Sans and JetBrains Mono, with fallback fonts for other scripts.",
-      "src": [
-        "packages/viewer-email/src/text-pdf.ts embedFaces"
-      ]
+      "src": ["packages/viewer-email/src/text-pdf.ts embedFaces"]
     }
   ],
   "changes": [
@@ -81,27 +73,19 @@
     },
     {
       "text": "Code is not coloured.",
-      "src": [
-        "packages/viewer-notebook/src/pdf.ts notebookBlocks kind mono"
-      ]
+      "src": ["packages/viewer-notebook/src/pdf.ts notebookBlocks kind mono"]
     },
     {
       "text": "HTML outputs, such as data tables, become their text without the table grid.",
-      "src": [
-        "packages/viewer-notebook/src/pdf.ts htmlText"
-      ]
+      "src": ["packages/viewer-notebook/src/pdf.ts htmlText"]
     },
     {
       "text": "SVG and GIF outputs and images in Markdown cells are left out.",
-      "src": [
-        "packages/viewer-notebook/src/pdf.ts notebookBlocks"
-      ]
+      "src": ["packages/viewer-notebook/src/pdf.ts notebookBlocks"]
     },
     {
       "text": "The pages are A4. There is no page size or margin choice.",
-      "src": [
-        "packages/viewer-email/src/text-pdf.ts PAGE MARGIN"
-      ]
+      "src": ["packages/viewer-email/src/text-pdf.ts PAGE MARGIN"]
     }
   ],
   "sections": [

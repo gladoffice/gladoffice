@@ -3,12 +3,7 @@
   "description": "在浏览器中查看ZIP、7z、TAR、GZ和TGZ压缩包，用对应应用打开文件、解压文件夹并另存为ZIP。免费，无需上传或注册账号。",
   "h1": "在浏览器中打开和解压ZIP、7z、TAR和GZ压缩包",
   "lead": "查看压缩包中的所有文件，双击即可用对应应用打开，解压部分或全部文件，并将7z或TAR转换为ZIP。",
-  "fan": [
-    "tar",
-    "7z",
-    "zip",
-    "gz"
-  ],
+  "fan": ["tar", "7z", "zip", "gz"],
   "glance": [
     {
       "label": "解压内容",
@@ -106,9 +101,5 @@
       "a": "不可以。压缩包应用是查看器，不会更改压缩包。你可以解压文件，也可以将整个压缩包另存为ZIP。"
     }
   ],
-  "related": [
-    "apps/ebook",
-    "apps/doc",
-    "apps/image"
-  ]
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
 }

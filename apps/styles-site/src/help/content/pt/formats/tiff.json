@@ -67,36 +67,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Páginas",
-      "Compressão",
-      "Abre em navegadores"
-    ],
+    "columns": ["Formato", "Páginas", "Compressão", "Abre em navegadores"],
     "rows": [
       {
         "label": "TIFF",
-        "cells": [
-          "Uma ou mais",
-          "Nenhuma, sem perdas ou JPEG",
-          "Só Safari"
-        ]
+        "cells": ["Uma ou mais", "Nenhuma, sem perdas ou JPEG", "Só Safari"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Uma",
-          "Sem perdas",
-          "Todos"
-        ]
+        "cells": ["Uma", "Sem perdas", "Todos"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Várias",
-          "Varia",
-          "Todos, no visualizador PDF"
-        ]
+        "cells": ["Várias", "Varia", "Todos, no visualizador PDF"]
       }
     ]
   },
@@ -114,9 +97,5 @@
       "a": "Sim. Com GladOffice instalado como app web, `.tif` e `.tiff` podem ser abertos nele pelo gerenciador de arquivos do sistema."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/jpg",
-    "formats/pdf"
-  ]
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
 }

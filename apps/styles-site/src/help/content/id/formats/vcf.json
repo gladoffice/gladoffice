@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Bidang",
-      "Dibuka di"
-    ],
+    "columns": ["Format", "Bidang", "Dibuka di"],
     "rows": [
       {
         "label": "VCF",
-        "cells": [
-          "Bidang kontak tetap dengan jenis",
-          "Ponsel, program email dan kontak"
-        ]
+        "cells": ["Bidang kontak tetap dengan jenis", "Ponsel, program email dan kontak"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Kolom berbeda menurut program pengekspor",
-          "Spreadsheet, pengimpor kontak"
-        ]
+        "cells": ["Kolom berbeda menurut program pengekspor", "Spreadsheet, pengimpor kontak"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Kolom apa pun",
-          "Program spreadsheet"
-        ]
+        "cells": ["Kolom apa pun", "Program spreadsheet"]
       }
     ]
   },
@@ -98,9 +85,5 @@
       "a": "Aplikasi Kalender & kontak mendekode teks quoted-printable vCard 2.1 dalam set karakter yang disebut kartu, sehingga aksen biasanya benar. Jika tidak disebutkan, aplikasi membaca UTF-8."
     }
   ],
-  "related": [
-    "formats/ics",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
 }

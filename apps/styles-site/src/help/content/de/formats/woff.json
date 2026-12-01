@@ -57,35 +57,19 @@
     "rows": [
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, je Tabelle",
-          "Nein",
-          "Alle aktuellen Browser"
-        ]
+        "cells": ["zlib, je Tabelle", "Nein", "Alle aktuellen Browser"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli, gesamte Schrift",
-          "Nein",
-          "Alle aktuellen Browser"
-        ]
+        "cells": ["Brotli, gesamte Schrift", "Nein", "Alle aktuellen Browser"]
       },
       {
         "label": "TTF oder OTF",
-        "cells": [
-          "Keine",
-          "Ja",
-          "Ja"
-        ]
+        "cells": ["Keine", "Ja", "Ja"]
       }
     ]
   },
-  "related": [
-    "formats/woff2",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Was passiert mit dem WOFF-Metadatenblock?",

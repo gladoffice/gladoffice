@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Taille pour une même photo",
-      "Option sans perte",
-      "S’ouvre dans"
-    ],
+    "columns": ["Format", "Taille pour une même photo", "Option sans perte", "S’ouvre dans"],
     "rows": [
       {
         "label": "JPEG XL",
@@ -83,25 +78,13 @@
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Environ la moitié de la taille d’un JPG",
-          "Oui",
-          "Navigateurs actuels"
-        ]
+        "cells": ["Environ la moitié de la taille d’un JPG", "Oui", "Navigateurs actuels"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Référence",
-          "Non",
-          "Partout"
-        ]
+        "cells": ["Référence", "Non", "Partout"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/webp"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
 }

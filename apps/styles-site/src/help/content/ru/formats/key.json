@@ -63,42 +63,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Разработчик",
-      "Опубликованный стандарт",
-      "GladOffice сохраняет"
-    ],
+    "columns": ["Формат", "Разработчик", "Опубликованный стандарт", "GladOffice сохраняет"],
     "rows": [
       {
         "label": "KEY",
-        "cells": [
-          "Apple",
-          "Нет",
-          "Нет, открывается как PPTX"
-        ]
+        "cells": ["Apple", "Нет", "Нет, открывается как PPTX"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Microsoft",
-          "ECMA-376, ISO/IEC 29500",
-          "Да"
-        ]
+        "cells": ["Microsoft", "ECMA-376, ISO/IEC 29500", "Да"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OASIS",
-          "ISO/IEC 26300",
-          "Да, через преобразователь"
-        ]
+        "cells": ["OASIS", "ISO/IEC 26300", "Да, через преобразователь"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/ppt"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/ppt"]
 }

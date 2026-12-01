@@ -67,42 +67,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "文件类型",
-      "GladOffice打开方式",
-      "适合用途"
-    ],
+    "columns": ["格式", "文件类型", "GladOffice打开方式", "适合用途"],
     "rows": [
       {
         "label": "DOC",
-        "cells": [
-          "二进制",
-          "通过转换器",
-          "旧文档和旧版Word"
-        ]
+        "cells": ["二进制", "通过转换器", "旧文档和旧版Word"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "XML组成的ZIP",
-          "直接打开",
-          "现代文档"
-        ]
+        "cells": ["XML组成的ZIP", "直接打开", "现代文档"]
       },
       {
         "label": "RTF",
-        "cells": [
-          "带控制字的纯文本",
-          "通过转换器",
-          "程序间的简单交换"
-        ]
+        "cells": ["带控制字的纯文本", "通过转换器", "程序间的简单交换"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/rtf",
-    "formats/odt"
-  ]
+  "related": ["formats/docx", "formats/rtf", "formats/odt"]
 }

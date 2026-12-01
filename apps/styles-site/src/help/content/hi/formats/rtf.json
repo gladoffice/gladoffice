@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "फ़ाइल का प्रकार",
-      "फ़ॉर्मैटिंग",
-      "चित्र"
-    ],
+    "columns": ["फ़ॉर्मैट", "फ़ाइल का प्रकार", "फ़ॉर्मैटिंग", "चित्र"],
     "rows": [
       {
         "label": "RTF",
@@ -79,25 +74,13 @@
       },
       {
         "label": "DOCX",
-        "cells": [
-          "XML का ZIP",
-          "Word की सारी",
-          "फ़ाइलों में, संपीड़ित"
-        ]
+        "cells": ["XML का ZIP", "Word की सारी", "फ़ाइलों में, संपीड़ित"]
       },
       {
         "label": "TXT",
-        "cells": [
-          "सादा पाठ",
-          "नहीं",
-          "नहीं"
-        ]
+        "cells": ["सादा पाठ", "नहीं", "नहीं"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/doc",
-    "formats/txt"
-  ]
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
 }

@@ -59,48 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Макросы",
-      "Шаблон"
-    ],
+    "columns": ["Формат", "Макросы", "Шаблон"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "Нет",
-          "Нет"
-        ]
+        "cells": ["Нет", "Нет"]
       },
       {
         "label": "DOCM",
-        "cells": [
-          "Да",
-          "Нет"
-        ]
+        "cells": ["Да", "Нет"]
       },
       {
         "label": "DOTX",
-        "cells": [
-          "Нет",
-          "Да"
-        ]
+        "cells": ["Нет", "Да"]
       },
       {
         "label": "DOTM",
-        "cells": [
-          "Да",
-          "Да"
-        ]
+        "cells": ["Да", "Да"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/dotx",
-    "formats/xlsm",
-    "formats/pptm"
-  ],
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
   "faq": [
     {
       "q": "Безопасно ли открывать DOCM в GladOffice?",

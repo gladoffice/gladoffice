@@ -3,13 +3,7 @@
   "description": "Reproduza MP4, WebM, MOV e M4V no navegador. Corte um trecho, salve um quadro como PNG e converta em WebM, MP4 ou GIF animado. Grátis, sem envio nem conta.",
   "h1": "Reproduza, corte e converta vídeo no navegador",
   "lead": "Abra um vídeo, percorra quadro a quadro, marque o trecho necessário e salve como WebM, MP4 ou GIF animado.",
-  "fan": [
-    "mov",
-    "webm",
-    "mp4",
-    "gif",
-    "m4v"
-  ],
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
   "glance": [
     {
       "label": "Novo documento",
@@ -97,9 +91,5 @@
       "a": "Não neste app. Ele reproduz e converte um arquivo sem nunca alterá-lo: seu menu Arquivo tem Abrir, Abrir com e Salvar Como, mas não Salvar. Para criar um vídeo com texto, música e transições, use [Vídeo](apps/movie), que monta um novo vídeo a partir de cenas e pode conter seu clipe."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/image",
-    "apps/movie"
-  ]
+  "related": ["apps/audio", "apps/image", "apps/movie"]
 }

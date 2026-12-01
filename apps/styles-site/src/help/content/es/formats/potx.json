@@ -44,32 +44,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Al abrir obtienes",
-      "GladOffice lo guarda"
-    ],
+    "columns": ["Formato", "Al abrir obtienes", "GladOffice lo guarda"],
     "rows": [
       {
         "label": "POTX",
-        "cells": [
-          "Una presentación nueva con el estilo de la plantilla",
-          "No, solo abre"
-        ]
+        "cells": ["Una presentación nueva con el estilo de la plantilla", "No, solo abre"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "La propia presentación",
-          "Sí"
-        ]
+        "cells": ["La propia presentación", "Sí"]
       },
       {
         "label": "Mis plantillas",
-        "cells": [
-          "Una plantilla dentro de la aplicación",
-          "Sí, en el navegador"
-        ]
+        "cells": ["Una plantilla dentro de la aplicación", "Sí, en el navegador"]
       }
     ]
   },
@@ -83,9 +70,5 @@
       "a": "Sí. La presentación se guarda sobre el paquete de la plantilla, por lo que patrones, diseños y tema que no has cambiado conservan su XML."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/pptm"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
 }

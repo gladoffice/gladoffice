@@ -52,12 +52,7 @@
       ]
     }
   ],
-  "related": [
-    "convert/pptx-to-pdf",
-    "convert/ppt-to-pptx",
-    "convert/odp-to-pdf",
-    "formats/ppt"
-  ],
+  "related": ["convert/pptx-to-pdf", "convert/ppt-to-pptx", "convert/odp-to-pdf", "formats/ppt"],
   "faq": [
     {
       "q": "Czy mogę połączyć kilka plików PPT w jeden PDF?",

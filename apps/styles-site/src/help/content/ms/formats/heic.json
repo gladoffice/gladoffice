@@ -73,36 +73,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kodek",
-      "Saiz untuk foto yang sama",
-      "Boleh dibuka dalam"
-    ],
+    "columns": ["Format", "Kodek", "Saiz untuk foto yang sama", "Boleh dibuka dalam"],
     "rows": [
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "Kira-kira separuh JPG",
-          "Peranti Apple, Safari, sesetengah sistem"
-        ]
+        "cells": ["HEVC", "Kira-kira separuh JPG", "Peranti Apple, Safari, sesetengah sistem"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "Saiz rujukan",
-          "Semua aplikasi"
-        ]
+        "cells": ["JPEG", "Saiz rujukan", "Semua aplikasi"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "Kira-kira separuh JPG atau kurang",
-          "Pelayar semasa"
-        ]
+        "cells": ["AV1", "Kira-kira separuh JPG atau kurang", "Pelayar semasa"]
       }
     ]
   },
@@ -116,9 +99,5 @@
       "a": "Ya, selepas GladOffice dipasang sebagai aplikasi web: ia mendaftarkan `.heic` dan `.heif` supaya anda boleh membukanya dengannya."
     }
   ],
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/png"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/png"]
 }

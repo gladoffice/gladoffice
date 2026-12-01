@@ -3,13 +3,7 @@
   "description": "اكتب وحرّر مستندات Word في متصفحك. افتح DOCX وDOC وODT وRTF، وتعقّب التغييرات، وصدّر PDF أو HTML أو EPUB. دون رفع ملفات أو حساب.",
   "h1": "اكتب وحرّر مستندات Word في متصفحك",
   "lead": "افتح ملفات DOCX وDOC وODT وRTF، وحرّرها مع التعليقات وتعقّب التغييرات، وصدّر ملفات PDF وصفحات ويب وكتبًا إلكترونية.",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "الصيغ القديمة",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

@@ -76,12 +76,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Compression",
-      "Contenu",
-      "Dans GladOffice"
-    ],
+    "columns": ["Format", "Compression", "Contenu", "Dans GladOffice"],
     "rows": [
       {
         "label": "ZIP",
@@ -101,27 +96,15 @@
       },
       {
         "label": "TAR",
-        "cells": [
-          "Aucune",
-          "Plusieurs fichiers avec permissions Unix",
-          "Ouvre ; enregistre en ZIP"
-        ]
+        "cells": ["Aucune", "Plusieurs fichiers avec permissions Unix", "Ouvre ; enregistre en ZIP"]
       },
       {
         "label": "GZ",
-        "cells": [
-          "Deflate, un flux",
-          "Un fichier, souvent un TAR",
-          "Ouvre ; enregistre en ZIP"
-        ]
+        "cells": ["Deflate, un flux", "Un fichier, souvent un TAR", "Ouvre ; enregistre en ZIP"]
       },
       {
         "label": "RAR",
-        "cells": [
-          "Sa propre méthode",
-          "Plusieurs fichiers et dossiers",
-          "Non ouvert"
-        ]
+        "cells": ["Sa propre méthode", "Plusieurs fichiers et dossiers", "Non ouvert"]
       }
     ]
   },
@@ -135,11 +118,5 @@
       "a": "GladOffice choisit l’application par extension. Un `.docx` s’ouvre dans Document et un `.epub` dans Livre numérique. Pour voir l’intérieur comme archive, renommez une copie avec l’extension `.zip`."
     }
   ],
-  "related": [
-    "formats/7z",
-    "formats/tar",
-    "formats/gz",
-    "formats/cbz",
-    "formats/epub"
-  ]
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
 }

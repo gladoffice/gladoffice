@@ -59,44 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Interior",
-      "Imágenes",
-      "Estilo"
-    ],
+    "columns": ["Formato", "Interior", "Imágenes", "Estilo"],
     "rows": [
       {
         "label": "FB2",
-        "cells": [
-          "Un XML",
-          "Base64 dentro del XML",
-          "Lo decide la aplicación de lectura"
-        ]
+        "cells": ["Un XML", "Base64 dentro del XML", "Lo decide la aplicación de lectura"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "ZIP de archivos XHTML",
-          "Archivos separados",
-          "CSS del propio libro"
-        ]
+        "cells": ["ZIP de archivos XHTML", "Archivos separados", "CSS del propio libro"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Base de datos Palm",
-          "Registros separados",
-          "CSS del propio libro"
-        ]
+        "cells": ["Base de datos Palm", "Registros separados", "CSS del propio libro"]
       }
     ]
   },
-  "related": [
-    "formats/epub",
-    "formats/mobi",
-    "formats/azw3"
-  ],
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
   "faq": [
     {
       "q": "¿Por qué el texto cirílico se ve mal en otros programas?",

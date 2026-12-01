@@ -3,13 +3,7 @@
   "description": "Escreva e edite documentos Word no navegador. Abra DOCX, DOC, ODT e RTF, controle alterações e exporte PDF, HTML ou EPUB. Sem envio nem conta.",
   "h1": "Escreva e edite documentos Word no navegador",
   "lead": "Abra arquivos DOCX, DOC, ODT e RTF, edite-os com comentários e controle de alterações e exporte PDF, páginas da web e e-books.",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "Formatos antigos",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

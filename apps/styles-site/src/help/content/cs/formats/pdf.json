@@ -84,20 +84,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Rozložení",
-      "Úpravy",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Rozložení", "Úpravy", "Vhodné pro"],
     "rows": [
       {
         "label": "PDF",
-        "cells": [
-          "Pevné stránky",
-          "Možné, ale určený ke čtení",
-          "Sdílení a tisk hotových stránek"
-        ]
+        "cells": ["Pevné stránky", "Možné, ale určený ke čtení", "Sdílení a tisk hotových stránek"]
       },
       {
         "label": "PDF/A",
@@ -131,11 +122,5 @@
       "a": "Ne. Nakreslený podpis je obrázek na stránce. Digitální podpis se vytváří certifikátem a ukazuje, zda se soubor po podpisu změnil. Aplikace PDF vytváří oba."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/epub",
-    "formats/xlsx",
-    "formats/pptx",
-    "formats/jpg"
-  ]
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
 }

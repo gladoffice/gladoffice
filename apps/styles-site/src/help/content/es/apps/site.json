@@ -3,13 +3,7 @@
   "description": "Diseña sitios web, páginas de destino y pantallas de móvil en un lienzo; exporta HTML y CSS adaptables. Gratis, en tu navegador, sin subir archivos ni cuenta.",
   "h1": "Diseña un sitio web o una aplicación y exporta HTML",
   "lead": "Distribuye páginas en un lienzo, revísalas con anchuras de ordenador, tableta y móvil y exporta una carpeta de HTML y CSS que puedes subir a cualquier alojamiento web.",
-  "fan": [
-    "png",
-    "glad",
-    "html",
-    "css",
-    "pdf"
-  ],
+  "fan": ["png", "glad", "html", "css", "pdf"],
   "glance": [
     {
       "label": "Lienzo",
@@ -104,9 +98,5 @@
       "a": "Sí. La exportación es HTML y CSS normales. Puedes abrir los `.html` en la [aplicación Código y texto](apps/text)."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/text",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/text", "apps/svg"]
 }

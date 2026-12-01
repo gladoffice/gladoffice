@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pemampatan",
-      "Alfa",
-      "Kegunaan biasa"
-    ],
+    "columns": ["Format", "Pemampatan", "Alfa", "Kegunaan biasa"],
     "rows": [
       {
         "label": "TGA",
@@ -83,19 +78,11 @@
       },
       {
         "label": "PNG",
-        "cells": [
-          "Tanpa kehilangan data (Deflate)",
-          "Ya",
-          "Web dan tangkapan skrin"
-        ]
+        "cells": ["Tanpa kehilangan data (Deflate)", "Ya", "Web dan tangkapan skrin"]
       },
       {
         "label": "BMP",
-        "cells": [
-          "Biasanya tiada",
-          "Jarang",
-          "Program Windows"
-        ]
+        "cells": ["Biasanya tiada", "Jarang", "Program Windows"]
       }
     ]
   },
@@ -105,9 +92,5 @@
       "a": "Ya. Perintah `gladoffice convert texture.tga texture.png` menghasilkan PNG pada komputer anda. Perintah yang sama juga boleh menukar PNG, JPG, WebP, GIF, PSD, TIFF atau BMP kepada TGA."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/psd"
-  ]
+  "related": ["formats/png", "formats/bmp", "formats/psd"]
 }

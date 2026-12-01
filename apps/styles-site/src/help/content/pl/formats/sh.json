@@ -51,9 +51,5 @@
       "text": "Otwiera i zapisuje jako zwykły tekst bez uruchamiania oraz konwertuje zakończenia wierszy."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

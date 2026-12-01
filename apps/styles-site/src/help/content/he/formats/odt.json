@@ -66,42 +66,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "תקן",
-      "ברירת מחדל ב-",
-      "נפתח ב-GladOffice"
-    ],
+    "columns": ["פורמט", "תקן", "ברירת מחדל ב-", "נפתח ב-GladOffice"],
     "rows": [
       {
         "label": "ODT",
-        "cells": [
-          "ISO/IEC 26300",
-          "LibreOffice Writer",
-          "דרך הממיר"
-        ]
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "דרך הממיר"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ISO/IEC 29500",
-          "Microsoft Word",
-          "ישירות"
-        ]
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "ישירות"]
       },
       {
         "label": "RTF",
-        "cells": [
-          "מפרט Microsoft",
-          "WordPad, TextEdit",
-          "דרך הממיר"
-        ]
+        "cells": ["מפרט Microsoft", "WordPad, TextEdit", "דרך הממיר"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/ods",
-    "formats/odp"
-  ]
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
 }

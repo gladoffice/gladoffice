@@ -47,12 +47,7 @@
       "text": "変化しないフレームは表示時間の長い1フレームにまとめるため、静止スライドは小さく保てます。"
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "GIFを小さく保つには？",

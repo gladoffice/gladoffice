@@ -64,9 +64,5 @@
       "a": "Pokud jsou jeho pole oddělena čárkami nebo tabulátory, uložte kopii jako `.csv` či `.tsv` a otevřete ji v aplikaci [Tabulka](apps/sheet) nebo v aplikaci Kód a text, která zobrazuje tabulkový náhled."
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Tahun",
-      "Jenis fail",
-      "Dibuka oleh"
-    ],
+    "columns": ["Format", "Tahun", "Jenis fail", "Dibuka oleh"],
     "rows": [
       {
         "label": "PPT",
-        "cells": [
-          "Versi 1997 hingga 2003",
-          "Rekod binari",
-          "PowerPoint, Impress, Keynote"
-        ]
+        "cells": ["Versi 1997 hingga 2003", "Rekod binari", "PowerPoint, Impress, Keynote"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "2007 dan kemudian",
-          "ZIP yang mengandungi XML",
-          "Hampir semua program slaid"
-        ]
+        "cells": ["2007 dan kemudian", "ZIP yang mengandungi XML", "Hampir semua program slaid"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OpenDocument",
-          "ZIP yang mengandungi XML",
-          "Impress, PowerPoint, Keynote"
-        ]
+        "cells": ["OpenDocument", "ZIP yang mengandungi XML", "Impress, PowerPoint, Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/key"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
 }

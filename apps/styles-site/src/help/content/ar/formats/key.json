@@ -63,42 +63,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "التنسيق",
-      "الجهة المطوّرة",
-      "معيار منشور",
-      "يحفظه GladOffice"
-    ],
+    "columns": ["التنسيق", "الجهة المطوّرة", "معيار منشور", "يحفظه GladOffice"],
     "rows": [
       {
         "label": "KEY",
-        "cells": [
-          "Apple",
-          "لا",
-          "لا، يفتح كـPPTX"
-        ]
+        "cells": ["Apple", "لا", "لا، يفتح كـPPTX"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Microsoft",
-          "ECMA-376, ISO/IEC 29500",
-          "نعم"
-        ]
+        "cells": ["Microsoft", "ECMA-376, ISO/IEC 29500", "نعم"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OASIS",
-          "ISO/IEC 26300",
-          "نعم، عبر المحوّل"
-        ]
+        "cells": ["OASIS", "ISO/IEC 26300", "نعم، عبر المحوّل"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/ppt"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/ppt"]
 }

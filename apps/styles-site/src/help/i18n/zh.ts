@@ -16,13 +16,15 @@ export default {
   aboutGladOffice: '关于GladOffice',
   introLead: '{brand}是在浏览器中运行的免费开源办公套件。',
   introDevice: '一切都留在你的设备上',
-  introDeviceText: '纯前端，仅包含静态文件：整个应用都在你的设备上运行，服务器不会接触你的文档。所有操作都在本地完成，不会上传文件。',
+  introDeviceText:
+    '纯前端，仅包含静态文件：整个应用都在你的设备上运行，服务器不会接触你的文档。所有操作都在本地完成，不会上传文件。',
   introAccount: '无需账号，没有追踪',
   introAccountText: '打开即可使用。无需注册，也不会统计你的操作。',
   introOffline: '可离线使用',
   introOfflineText: '通过浏览器[安装](/#/install)，或安装桌面应用，之后即可离线使用。',
   introAi: '仅在你连接后启用AI',
-  introAiText: 'AI在你连接前始终关闭：你可以添加自己所用服务商的密钥，也可以使用自己的AI订阅，让Claude Code、Codex等智能体通过MCP或命令行在GladOffice中工作。GladOffice没有AI服务器。',
+  introAiText:
+    'AI在你连接前始终关闭：你可以添加自己所用服务商的密钥，也可以使用自己的AI订阅，让Claude Code、Codex等智能体通过MCP或命令行在GladOffice中工作。GladOffice没有AI服务器。',
   introToggle: '显示或隐藏详情',
   atAGlance: '概览',
   facts: '基本信息',
@@ -83,7 +85,8 @@ export default {
   filterNone: '没有匹配的格式。',
   convertFrom: '{category}转换',
   mapHeading: '格式转换关系',
-  mapHint: '选择一种格式，查看它可以转换成哪些格式。点击高亮的格式，可打开对应的转换页面，或用于转换的应用。',
+  mapHint:
+    '选择一种格式，查看它可以转换成哪些格式。点击高亮的格式，可打开对应的转换页面，或用于转换的应用。',
   mapChosen: '{format}可转为{count}种格式：{list}。按Esc清除选择。',
   mapCleared: '尚未选择格式。',
   moreConversions: '全部{count}种转换',

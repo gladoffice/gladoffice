@@ -67,12 +67,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Type de fichier",
-      "S’ouvre dans GladOffice",
-      "Idéal pour"
-    ],
+    "columns": ["Format", "Type de fichier", "S’ouvre dans GladOffice", "Idéal pour"],
     "rows": [
       {
         "label": "DOC",
@@ -84,11 +79,7 @@
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP de XML",
-          "Directement",
-          "Documents actuels"
-        ]
+        "cells": ["ZIP de XML", "Directement", "Documents actuels"]
       },
       {
         "label": "RTF",
@@ -100,9 +91,5 @@
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/rtf",
-    "formats/odt"
-  ]
+  "related": ["formats/docx", "formats/rtf", "formats/odt"]
 }

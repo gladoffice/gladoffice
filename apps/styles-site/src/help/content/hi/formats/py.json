@@ -57,12 +57,7 @@
       "text": "बिना चलाए Python हाइलाइटिंग के साथ खोलता और सहेजता है।"
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "संपादन के बाद मेरा Python कोड क्यों टूट जाता है?",

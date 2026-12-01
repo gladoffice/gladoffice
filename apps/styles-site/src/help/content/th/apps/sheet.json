@@ -3,13 +3,7 @@
   "description": "เปิด แก้ไข และบันทึก XLSX, XLS, ODS และ CSV ในเบราว์เซอร์ มีสูตร แผนภูมิ PivotTable และส่งออก PDF ไม่อัปโหลด ไม่ต้องมีบัญชี ใช้ออฟไลน์ได้",
   "h1": "แก้ไขสเปรดชีต Excel, ODS และ CSV ในเบราว์เซอร์",
   "lead": "ทำงานด้วยสูตร แผนภูมิ ตาราง และ PivotTable แล้วบันทึกกลับไฟล์เดิมหรือส่งออก PDF, CSV หรือ TSV",
-  "fan": [
-    "csv",
-    "xls",
-    "xlsx",
-    "ods",
-    "tsv"
-  ],
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
   "glance": [
     {
       "label": "รูปแบบเก่า",
@@ -129,10 +123,5 @@
       "a": "ได้ ไฟล์ `.csv` หรือ `.tsv` เปิดในแอปสเปรดชีตตามค่าเริ่มต้น เลือก ไฟล์ › เปิดด้วย แล้วเลือก[โค้ดและข้อความ](apps/text) เพื่อแก้ไขข้อความดิบ"
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/slides",
-    "apps/pdf",
-    "apps/text"
-  ]
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
 }

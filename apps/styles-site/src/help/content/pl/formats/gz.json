@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Zawiera",
-      "Kompresja"
-    ],
+    "columns": ["Format", "Zawiera", "Kompresja"],
     "rows": [
       {
         "label": "GZ",
-        "cells": [
-          "Jeden plik",
-          "Deflate"
-        ]
+        "cells": ["Jeden plik", "Deflate"]
       },
       {
         "label": "TAR.GZ / TGZ",
-        "cells": [
-          "TAR z wieloma plikami",
-          "Deflate na całym TAR"
-        ]
+        "cells": ["TAR z wieloma plikami", "Deflate na całym TAR"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "Wiele plików",
-          "Deflate, każdy plik osobno"
-        ]
+        "cells": ["Wiele plików", "Deflate, każdy plik osobno"]
       },
       {
         "label": "TAR.BZ2, TAR.XZ",
-        "cells": [
-          "TAR z wieloma plikami",
-          "bzip2 lub xz; nieotwierane przez GladOffice"
-        ]
+        "cells": ["TAR z wieloma plikami", "bzip2 lub xz; nieotwierane przez GladOffice"]
       }
     ]
   },
-  "related": [
-    "formats/tar",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
 }

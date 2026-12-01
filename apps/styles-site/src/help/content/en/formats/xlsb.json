@@ -8,30 +8,22 @@
     {
       "label": "Extension",
       "value": "`.xlsb`",
-      "src": [
-        "apps/web/src/file-kind.ts editors sheets"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors sheets"]
     },
     {
       "label": "Media type",
       "value": "`application/vnd.ms-excel.sheet.binary.macroEnabled.12`",
-      "src": [
-        "general: Excel file formats, Microsoft documentation"
-      ]
+      "src": ["general: Excel file formats, Microsoft documentation"]
     },
     {
       "label": "Made by",
       "value": "Microsoft",
-      "src": [
-        "general: Microsoft Open Specifications [MS-XLSB]"
-      ]
+      "src": ["general: Microsoft Open Specifications [MS-XLSB]"]
     },
     {
       "label": "First released",
       "value": "2007, with Excel 2007",
-      "src": [
-        "general: Excel file formats, Microsoft documentation"
-      ]
+      "src": ["general: Excel file formats, Microsoft documentation"]
     },
     {
       "label": "Kind of file",
@@ -78,45 +70,28 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Cells stored as",
-      "Read by"
-    ],
+    "columns": ["Format", "Cells stored as", "Read by"],
     "rows": [
       {
         "label": "XLSB",
-        "cells": [
-          "Binary records",
-          "Excel and some other programs"
-        ]
+        "cells": ["Binary records", "Excel and some other programs"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "XML",
-          "Excel and most spreadsheet programs"
-        ]
+        "cells": ["XML", "Excel and most spreadsheet programs"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Binary records in one file",
-          "Excel and most spreadsheet programs"
-        ]
+        "cells": ["Binary records in one file", "Excel and most spreadsheet programs"]
       }
     ],
-    "src": [
-      "general: Excel file formats, Microsoft documentation"
-    ]
+    "src": ["general: Excel file formats, Microsoft documentation"]
   },
   "faq": [
     {
       "q": "Why not open XLSB through the document converter, like XLS?",
       "a": "The LibreOffice build that GladOffice uses has no XLSB filter, so `.xlsb` always goes through the simpler reader.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Through the office converter"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › Through the office converter"]
     },
     {
       "q": "Do macros in an XLSB file run?",

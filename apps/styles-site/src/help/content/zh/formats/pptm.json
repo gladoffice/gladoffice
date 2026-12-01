@@ -47,32 +47,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "可包含宏",
-      "打开形式"
-    ],
+    "columns": ["格式", "可包含宏", "打开形式"],
     "rows": [
       {
         "label": "PPTM",
-        "cells": [
-          "可以",
-          "演示文稿"
-        ]
+        "cells": ["可以", "演示文稿"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "不可以",
-          "演示文稿"
-        ]
+        "cells": ["不可以", "演示文稿"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "不可以",
-          "幻灯片放映"
-        ]
+        "cells": ["不可以", "幻灯片放映"]
       }
     ]
   },
@@ -86,9 +73,5 @@
       "a": "宏是程序，因此只应在PowerPoint中打开来自可信人士的PPTM，并在PowerPoint询问时保持宏关闭。在GladOffice中查看不会运行宏。"
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/potx"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
 }

@@ -56,36 +56,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "표준",
-      "텍스트로 읽기",
-      "열 수 있는 프로그램"
-    ],
+    "columns": ["형식", "표준", "텍스트로 읽기", "열 수 있는 프로그램"],
     "rows": [
       {
         "label": "MSG",
-        "cells": [
-          "Microsoft 형식",
-          "불가능, 바이너리",
-          "Outlook, GladOffice 이메일 앱"
-        ]
+        "cells": ["Microsoft 형식", "불가능, 바이너리", "Outlook, GladOffice 이메일 앱"]
       },
       {
         "label": "EML",
-        "cells": [
-          "인터넷 표준",
-          "가능",
-          "대부분의 메일 프로그램"
-        ]
+        "cells": ["인터넷 표준", "가능", "대부분의 메일 프로그램"]
       },
       {
         "label": "PST",
-        "cells": [
-          "Microsoft 형식",
-          "불가능, 바이너리",
-          "Outlook(전체 사서함)"
-        ]
+        "cells": ["Microsoft 형식", "불가능, 바이너리", "Outlook(전체 사서함)"]
       }
     ]
   },
@@ -103,9 +86,5 @@
       "a": "이메일 앱이 새 탭에서 열거나 저장할 수 있는 `.eml` 첨부 파일로 바꿉니다."
     }
   ],
-  "related": [
-    "formats/eml",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
 }

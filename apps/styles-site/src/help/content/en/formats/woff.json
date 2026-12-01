@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.woff`",
-      "src": [
-        "apps/web/src/file-kind.ts font"
-      ]
+      "src": ["apps/web/src/file-kind.ts font"]
     },
     {
       "label": "Media type",
@@ -23,24 +21,17 @@
     {
       "label": "Made by",
       "value": "W3C Web Fonts Working Group",
-      "src": [
-        "general: W3C WOFF File Format 1.0 Recommendation"
-      ]
+      "src": ["general: W3C WOFF File Format 1.0 Recommendation"]
     },
     {
       "label": "Kind of file",
       "value": "A wrapper around an sfnt font: a header, a table directory and each table compressed with zlib",
-      "src": [
-        "general: W3C WOFF File Format 1.0",
-        "packages/viewer-font/src/woff.ts woffToSfnt"
-      ]
+      "src": ["general: W3C WOFF File Format 1.0", "packages/viewer-font/src/woff.ts woffToSfnt"]
     },
     {
       "label": "Standard",
       "value": "W3C Recommendation (2012)",
-      "src": [
-        "general: W3C WOFF File Format 1.0 Recommendation, December 2012"
-      ]
+      "src": ["general: W3C WOFF File Format 1.0 Recommendation, December 2012"]
     }
   ],
   "sections": [
@@ -50,18 +41,14 @@
         "WOFF wraps the same tables a TTF or OTF holds. Each table is compressed on its own, so a browser can unpack the font quickly. The font itself does not change: unpacking a WOFF gives back the TrueType or OpenType font inside.",
         "A WOFF can also carry an XML metadata block and a private data block for the font's vendor. Browsers ignore both when they draw text."
       ],
-      "src": [
-        "general: W3C WOFF File Format 1.0"
-      ]
+      "src": ["general: W3C WOFF File Format 1.0"]
     },
     {
       "h2": "WOFF today",
       "paragraphs": [
         "WOFF2 has replaced WOFF on most websites, because Brotli compression makes the files smaller and every current browser reads WOFF2. Sites that still list a WOFF usually keep it as a fallback for old browsers. To update a site, see [WOFF to WOFF2](convert/woff-to-woff2)."
       ],
-      "src": [
-        "general: W3C WOFF 2.0 Recommendation; browser support of WOFF2"
-      ]
+      "src": ["general: W3C WOFF 2.0 Recommendation; browser support of WOFF2"]
     }
   ],
   "apps": [
@@ -76,50 +63,29 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Compression",
-      "Installs on a computer",
-      "Read by browsers"
-    ],
+    "columns": ["Format", "Compression", "Installs on a computer", "Read by browsers"],
     "rows": [
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, per table",
-          "No",
-          "All current browsers"
-        ]
+        "cells": ["zlib, per table", "No", "All current browsers"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli, whole font",
-          "No",
-          "All current browsers"
-        ]
+        "cells": ["Brotli, whole font", "No", "All current browsers"]
       },
       {
         "label": "TTF or OTF",
-        "cells": [
-          "None",
-          "Yes",
-          "Yes"
-        ]
+        "cells": ["None", "Yes", "Yes"]
       }
     ],
-    "src": [
-      "general: W3C WOFF 1.0 and WOFF 2.0 Recommendations"
-    ]
+    "src": ["general: W3C WOFF 1.0 and WOFF 2.0 Recommendations"]
   },
   "related": ["formats/woff2", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "What happens to the WOFF metadata block?",
       "a": "It is not kept. The Font app reads only the font tables, so the TTF, OTF or WOFF2 it saves has no WOFF metadata or private data.",
-      "src": [
-        "packages/viewer-font/src/woff.ts woffToSfnt"
-      ]
+      "src": ["packages/viewer-font/src/woff.ts woffToSfnt"]
     }
   ]
 }

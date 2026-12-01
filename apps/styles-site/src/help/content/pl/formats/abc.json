@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Tworzone przez",
-      "Zawiera",
-      "Zastosowanie"
-    ],
+    "columns": ["Format", "Tworzone przez", "Zawiera", "Zastosowanie"],
     "rows": [
       {
         "label": "ABC",
@@ -87,11 +82,7 @@
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Instrumenty i sekwencery",
-          "Nuty tak, jak są grane",
-          "Odtwarzanie"
-        ]
+        "cells": ["Instrumenty i sekwencery", "Nuty tak, jak są grane", "Odtwarzanie"]
       }
     ]
   },
@@ -105,9 +96,5 @@
       "a": "Pokazuje je nad pięciolinią, ale same nie brzmią. Dodaj ścieżkę akompaniamentu na karcie **Ścieżki**, np. podkład lub linię basu, a będzie grać na podstawie tych akordów."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/txt"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
 }

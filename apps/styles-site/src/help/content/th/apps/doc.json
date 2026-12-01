@@ -3,13 +3,7 @@
   "description": "เขียนและแก้ไขเอกสาร Word ในเบราว์เซอร์ เปิด DOCX, DOC, ODT และ RTF ติดตามการเปลี่ยนแปลง และส่งออก PDF, HTML หรือ EPUB ไม่อัปโหลด ไม่ต้องมีบัญชี",
   "h1": "เขียนและแก้ไขเอกสาร Word ในเบราว์เซอร์",
   "lead": "เปิดไฟล์ DOCX, DOC, ODT และ RTF แก้ไขพร้อมข้อคิดเห็นและการติดตามการเปลี่ยนแปลง แล้วส่งออก PDF เว็บเพจ และอีบุ๊ก",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "รูปแบบเก่า",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

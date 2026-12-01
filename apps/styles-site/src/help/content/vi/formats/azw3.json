@@ -63,32 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Chép bằng cáp vào Kindle",
-      "Mở trong GladOffice"
-    ],
+    "columns": ["Định dạng", "Chép bằng cáp vào Kindle", "Mở trong GladOffice"],
     "rows": [
       {
         "label": "AZW3",
-        "cells": [
-          "Có",
-          "Có, nếu không DRM"
-        ]
+        "cells": ["Có", "Có, nếu không DRM"]
       },
       {
         "label": "MOBI",
-        "cells": [
-          "Có",
-          "Có, nếu không DRM"
-        ]
+        "cells": ["Có", "Có, nếu không DRM"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "Không",
-          "Có, nếu không DRM"
-        ]
+        "cells": ["Không", "Có, nếu không DRM"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "AZW3, còn gọi KF8, được thiết bị Kindle đọc từ tệp chép bằng cáp. GladOffice không ghi MOBI cũ hay KFX."
     }
   ],
-  "related": [
-    "formats/mobi",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/mobi", "formats/epub", "formats/fb2"]
 }

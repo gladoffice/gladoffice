@@ -64,9 +64,5 @@
       "a": "필드가 쉼표나 탭으로 구분되어 있다면 사본을 `.csv`나 `.tsv`로 저장하고 [스프레드시트 앱](apps/sheet) 또는 표 미리 보기를 제공하는 코드 및 텍스트에서 여세요."
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

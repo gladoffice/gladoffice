@@ -3,13 +3,7 @@
   "description": "Přehrávejte MP4, WebM, MOV a M4V v prohlížeči. Vystřihněte část, uložte snímek PNG a převeďte na WebM, MP4 či animovaný GIF. Zdarma, bez nahrávání a účtu.",
   "h1": "Přehrávejte, stříhejte a převádějte video v prohlížeči",
   "lead": "Otevřete video, procházejte jej po snímcích, označte potřebnou část a uložte ji jako WebM, MP4 nebo animovaný GIF.",
-  "fan": [
-    "mov",
-    "webm",
-    "mp4",
-    "gif",
-    "m4v"
-  ],
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
   "glance": [
     {
       "label": "Nový dokument",
@@ -97,9 +91,5 @@
       "a": "Ne v této aplikaci. Přehrává a převádí soubor, ale nikdy jej nemění: nabídka Soubor má Otevřít, Otevřít v editoru a Uložit jako, ne Uložit. Pro video s textem, hudbou a přechody použijte [Video](apps/movie), které tvoří nové video ze scén a může obsahovat váš klip."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/image",
-    "apps/movie"
-  ]
+  "related": ["apps/audio", "apps/image", "apps/movie"]
 }

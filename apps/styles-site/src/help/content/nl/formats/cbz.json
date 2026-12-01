@@ -61,47 +61,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Archief erin",
-      "Opent in GladOffice"
-    ],
+    "columns": ["Formaat", "Archief erin", "Opent in GladOffice"],
     "rows": [
       {
         "label": "CBZ",
-        "cells": [
-          "ZIP",
-          "Ja"
-        ]
+        "cells": ["ZIP", "Ja"]
       },
       {
         "label": "CBR",
-        "cells": [
-          "RAR",
-          "Nee"
-        ]
+        "cells": ["RAR", "Nee"]
       },
       {
         "label": "CB7",
-        "cells": [
-          "7z",
-          "Nee"
-        ]
+        "cells": ["7z", "Nee"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Geen, pagina's in één document",
-          "Ja, in de PDF-app"
-        ]
+        "cells": ["Geen, pagina's in één document", "Ja, in de PDF-app"]
       }
     ]
   },
-  "related": [
-    "formats/zip",
-    "formats/epub",
-    "formats/pdf"
-  ],
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
   "faq": [
     {
       "q": "Hoe bekijk ik de bestanden in een CBZ?",

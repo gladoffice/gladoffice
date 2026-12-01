@@ -3,12 +3,7 @@
   "description": "Xem GLB, glTF, OBJ, STL trong trình duyệt: xoay, khung dây, kích thước, số tam giác. Chuyển giữa GLB, OBJ, STL. Miễn phí, không tải gì lên.",
   "h1": "Xem và chuyển đổi mô hình 3D trong trình duyệt",
   "lead": "Mở tệp GLB, glTF, OBJ hoặc STL, xoay xem, kiểm tra kích thước và tam giác, rồi lưu thành GLB, OBJ hoặc STL.",
-  "fan": [
-    "obj",
-    "gltf",
-    "glb",
-    "stl"
-  ],
+  "fan": ["obj", "gltf", "glb", "stl"],
   "glance": [
     {
       "label": "Tệp glTF",
@@ -107,9 +102,5 @@
       "a": "Không. Ứng dụng Mô hình 3D chỉ xem và chuyển đổi. Menu Tệp có Mở và Lưu dưới dạng, không có Lưu."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/image",
-    "apps/design"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

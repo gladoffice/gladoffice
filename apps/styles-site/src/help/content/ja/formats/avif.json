@@ -53,44 +53,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "コーデック",
-      "ロイヤリティ不要",
-      "対応環境"
-    ],
+    "columns": ["形式", "コーデック", "ロイヤリティ不要", "対応環境"],
     "rows": [
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "はい",
-          "現在のブラウザー"
-        ]
+        "cells": ["AV1", "はい", "現在のブラウザー"]
       },
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "いいえ",
-          "Apple製品、Safari"
-        ]
+        "cells": ["HEVC", "いいえ", "Apple製品、Safari"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "VP8または可逆圧縮",
-          "はい",
-          "現在のブラウザー"
-        ]
+        "cells": ["VP8または可逆圧縮", "はい", "現在のブラウザー"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "はい",
-          "あらゆる環境"
-        ]
+        "cells": ["JPEG", "はい", "あらゆる環境"]
       }
     ]
   },
@@ -104,9 +83,5 @@
       "a": "通常は同じ品質でより小さくなりますが、エンコードに時間がかかり、対応プログラムは少なめです。WebPの方が広く使えます。"
     }
   ],
-  "related": [
-    "formats/webp",
-    "formats/heic",
-    "formats/jpg"
-  ]
+  "related": ["formats/webp", "formats/heic", "formats/jpg"]
 }

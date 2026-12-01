@@ -51,9 +51,5 @@
       "text": "Mở và lưu dưới dạng văn bản thuần mà không chạy, đồng thời chuyển đổi dấu kết thúc dòng."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

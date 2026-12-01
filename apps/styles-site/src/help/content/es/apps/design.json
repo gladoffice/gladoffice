@@ -3,13 +3,7 @@
   "description": "Diseña publicaciones, folletos, carteles, currículums e invitaciones con plantillas en tu navegador. Exporta PNG, JPG, PDF, SVG o vídeo. Sin cuenta.",
   "h1": "Diseña publicaciones, carteles y folletos en tu navegador",
   "lead": "Empieza con una plantilla o una página en blanco, coloca texto, imágenes, formas y gráficos y exporta una imagen, un PDF, un SVG o un vídeo.",
-  "fan": [
-    "svg",
-    "png",
-    "glad",
-    "jpg",
-    "pdf"
-  ],
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
   "glance": [
     {
       "label": "Tamaño de imagen",
@@ -111,11 +105,5 @@
       "a": "Sí. Elige **Todas** en Páginas. Un PDF contiene todas las páginas; PNG y JPG se entregan en un ZIP de imágenes numeradas, y SVG en un ZIP de páginas."
     }
   ],
-  "related": [
-    "apps/site",
-    "apps/slides",
-    "apps/image",
-    "apps/svg",
-    "apps/movie"
-  ]
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
 }

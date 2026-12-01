@@ -45,42 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "내용",
-      "크기",
-      "GladOffice"
-    ],
+    "columns": ["형식", "내용", "크기", "GladOffice"],
     "rows": [
       {
         "label": "MXL",
-        "cells": [
-          "ZIP 안의 MusicXML",
-          "작음",
-          "열기 지원"
-        ]
+        "cells": ["ZIP 안의 MusicXML", "작음", "열기 지원"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "일반 XML 텍스트",
-          "큼",
-          "열기와 내보내기 지원"
-        ]
+        "cells": ["일반 XML 텍스트", "큼", "열기와 내보내기 지원"]
       },
       {
         "label": "MSCZ",
-        "cells": [
-          "MuseScore 자체 ZIP 형식",
-          "작음",
-          "곧 제공"
-        ]
+        "cells": ["MuseScore 자체 ZIP 형식", "작음", "곧 제공"]
       }
     ]
   },
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/zip"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
 }

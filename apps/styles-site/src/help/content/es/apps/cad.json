@@ -3,12 +3,7 @@
   "description": "Consulta dibujos CAD en DXF en tu navegador: amplía, desplaza y oculta capas; guarda como SVG, PNG o PDF vectorial. Solo lectura, sin instalar nada.",
   "h1": "Consulta dibujos DXF y guárdalos como SVG, PNG o PDF",
   "lead": "Abre un dibujo `.dxf` de un programa CAD, amplía y desplázate por él, activa y desactiva capas y guarda lo que ves como SVG, PNG o PDF de una página.",
-  "fan": [
-    "png",
-    "dxf",
-    "svg",
-    "pdf"
-  ],
+  "fan": ["png", "dxf", "svg", "pdf"],
   "glance": [
     {
       "label": "Lee",
@@ -89,9 +84,5 @@
       "a": "No se dibujan archivos de más de 64 MB ni con más de 2,000,000 de entidades tras expandir los bloques. Purga los bloques sin usar en tu programa CAD o guarda solo una parte del dibujo."
     }
   ],
-  "related": [
-    "apps/svg",
-    "apps/paged",
-    "apps/pdf"
-  ]
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
 }

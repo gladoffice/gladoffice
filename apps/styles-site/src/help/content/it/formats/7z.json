@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Compressione",
-      "Crittografia",
-      "In GladOffice"
-    ],
+    "columns": ["Formato", "Compressione", "Crittografia", "In GladOffice"],
     "rows": [
       {
         "label": "7z",
@@ -94,11 +89,7 @@
       },
       {
         "label": "RAR",
-        "cells": [
-          "Metodo proprio",
-          "AES",
-          "Non aperto"
-        ]
+        "cells": ["Metodo proprio", "AES", "Non aperto"]
       }
     ]
   },
@@ -112,9 +103,5 @@
       "a": "In un 7z solido, un file è compresso insieme ad altri in un blocco, che viene decompresso interamente per raggiungerlo. Gli altri file dello stesso blocco si aprono poi subito perché il blocco viene conservato."
     }
   ],
-  "related": [
-    "formats/zip",
-    "formats/tar",
-    "formats/gz"
-  ]
+  "related": ["formats/zip", "formats/tar", "formats/gz"]
 }

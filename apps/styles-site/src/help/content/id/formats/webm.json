@@ -69,20 +69,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Codec video",
-      "Bebas royalti",
-      "Diputar di"
-    ],
+    "columns": ["Format", "Codec video", "Bebas royalti", "Diputar di"],
     "rows": [
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Ya",
-          "Browser, banyak pemutar media"
-        ]
+        "cells": ["VP8, VP9, AV1", "Ya", "Browser, banyak pemutar media"]
       },
       {
         "label": "MP4",
@@ -94,17 +85,9 @@
       },
       {
         "label": "MKV",
-        "cells": [
-          "Apa pun",
-          "Bergantung pada codec",
-          "Pemutar media desktop"
-        ]
+        "cells": ["Apa pun", "Bergantung pada codec", "Pemutar media desktop"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/gif",
-    "formats/mov"
-  ]
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
 }

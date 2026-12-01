@@ -62,10 +62,5 @@
       "a": "Abrir `.odp` requiere el conversor ofimático. Si no puede ejecutarse en tu navegador o en este sitio, la aplicación lo indica y no se abre nada."
     }
   ],
-  "related": [
-    "convert/odp-to-pptx",
-    "convert/pptx-to-pdf",
-    "convert/ppt-to-pdf",
-    "formats/odp"
-  ]
+  "related": ["convert/odp-to-pptx", "convert/pptx-to-pdf", "convert/ppt-to-pdf", "formats/odp"]
 }

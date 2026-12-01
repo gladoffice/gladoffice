@@ -55,12 +55,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Tipe",
-      "Susunan bersarang",
-      "Penggunaan umum"
-    ],
+    "columns": ["Format", "Tipe", "Susunan bersarang", "Penggunaan umum"],
     "rows": [
       {
         "label": "TOML",
@@ -80,26 +75,13 @@
       },
       {
         "label": "YAML",
-        "cells": [
-          "String, angka, daftar, peta, null",
-          "Indentasi",
-          "Pipeline CI, Kubernetes"
-        ]
+        "cells": ["String, angka, daftar, peta, null", "Indentasi", "Pipeline CI, Kubernetes"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "String, angka, daftar, objek, null",
-          "Kurung",
-          "API web, `package.json`"
-        ]
+        "cells": ["String, angka, daftar, objek, null", "Kurung", "API web, `package.json`"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/ini",
-    "formats/py"
-  ]
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
 }

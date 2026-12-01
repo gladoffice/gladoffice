@@ -3,13 +3,7 @@
   "description": "Putar MP4, WebM, MOV, M4V di browser. Potong bagian, simpan bingkai PNG, dan konversi ke WebM, MP4, atau GIF animasi. Gratis, tanpa unggah atau akun.",
   "h1": "Putar, potong, dan konversi video di browser",
   "lead": "Buka video, telusuri bingkai demi bingkai, tandai bagian yang diperlukan, lalu simpan sebagai WebM, MP4, atau GIF animasi.",
-  "fan": [
-    "mov",
-    "webm",
-    "mp4",
-    "gif",
-    "m4v"
-  ],
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
   "glance": [
     {
       "label": "Dokumen baru",
@@ -97,9 +91,5 @@
       "a": "Tidak di aplikasi ini. Aplikasi memutar dan mengonversi berkas tanpa mengubahnya: menu File memiliki Buka, Buka dengan, dan Simpan Sebagai, tanpa Simpan. Untuk membuat video dengan teks, musik, dan transisi, gunakan [Video](apps/movie), yang menyusun video baru dari adegan dan dapat memuat klip Anda."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/image",
-    "apps/movie"
-  ]
+  "related": ["apps/audio", "apps/image", "apps/movie"]
 }

@@ -61,47 +61,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "التنسيق",
-      "الأرشيف الداخلي",
-      "يفتح في GladOffice"
-    ],
+    "columns": ["التنسيق", "الأرشيف الداخلي", "يفتح في GladOffice"],
     "rows": [
       {
         "label": "CBZ",
-        "cells": [
-          "ZIP",
-          "نعم"
-        ]
+        "cells": ["ZIP", "نعم"]
       },
       {
         "label": "CBR",
-        "cells": [
-          "RAR",
-          "لا"
-        ]
+        "cells": ["RAR", "لا"]
       },
       {
         "label": "CB7",
-        "cells": [
-          "7z",
-          "لا"
-        ]
+        "cells": ["7z", "لا"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "لا يوجد، صفحات في مستند واحد",
-          "نعم، في تطبيق PDF"
-        ]
+        "cells": ["لا يوجد، صفحات في مستند واحد", "نعم، في تطبيق PDF"]
       }
     ]
   },
-  "related": [
-    "formats/zip",
-    "formats/epub",
-    "formats/pdf"
-  ],
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
   "faq": [
     {
       "q": "كيف أرى الملفات داخل CBZ؟",

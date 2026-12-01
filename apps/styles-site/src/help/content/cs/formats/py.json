@@ -57,12 +57,7 @@
       "text": "Otevírá a ukládá ho se zvýrazněním Pythonu bez spouštění."
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "Proč můj kód Python po úpravě nefunguje?",

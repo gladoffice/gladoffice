@@ -59,40 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Dạng",
-      "Tệp",
-      "Mở trong ứng dụng Mô hình 3D"
-    ],
+    "columns": ["Dạng", "Tệp", "Mở trong ứng dụng Mô hình 3D"],
     "rows": [
       {
         "label": "glTF, nhúng",
-        "cells": [
-          "Một `.gltf`, dữ liệu dạng base64",
-          "Có"
-        ]
+        "cells": ["Một `.gltf`, dữ liệu dạng base64", "Có"]
       },
       {
         "label": "glTF, riêng biệt",
-        "cells": [
-          "`.gltf`, `.bin` và ảnh",
-          "Không"
-        ]
+        "cells": ["`.gltf`, `.bin` và ảnh", "Không"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "Một `.glb` nhị phân",
-          "Có"
-        ]
+        "cells": ["Một `.glb` nhị phân", "Có"]
       }
     ]
   },
-  "related": [
-    "formats/glb",
-    "formats/obj",
-    "formats/stl"
-  ],
+  "related": ["formats/glb", "formats/obj", "formats/stl"],
   "faq": [
     {
       "q": "Vì sao .gltf không mở được?",

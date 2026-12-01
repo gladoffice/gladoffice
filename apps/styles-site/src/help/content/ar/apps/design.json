@@ -3,13 +3,7 @@
   "description": "صمّم منشورات ونشرات وملصقات وسيرًا ذاتية ودعوات من قوالب في متصفحك. صدّر PNG أو JPG أو PDF أو SVG أو فيديو. دون رفع ملفات أو حساب.",
   "h1": "صمّم المنشورات والملصقات والنشرات في متصفحك",
   "lead": "ابدأ من قالب أو صفحة فارغة، وضع نصوصًا وصورًا وأشكالًا ومخططات، وصدّر صورة أو PDF أو SVG أو فيديو.",
-  "fan": [
-    "svg",
-    "png",
-    "glad",
-    "jpg",
-    "pdf"
-  ],
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
   "glance": [
     {
       "label": "حجم الصورة",
@@ -111,11 +105,5 @@
       "a": "نعم. اختر **الكل** ضمن الصفحات. يضم PDF كل الصفحات؛ وتأتي PNG وJPG في ZIP واحد من صور مرقمة، وSVG في ZIP من الصفحات."
     }
   ],
-  "related": [
-    "apps/site",
-    "apps/slides",
-    "apps/image",
-    "apps/svg",
-    "apps/movie"
-  ]
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
 }

@@ -3,13 +3,7 @@
   "description": "Edytuj tekst PDF, wypełniaj i podpisuj formularze, scalaj, dziel, kompresuj, rozpoznawaj skany, konwertuj do Word, Excel i PowerPoint. W przeglądarce.",
   "h1": "Edytuj, podpisuj i konwertuj PDF bez wysyłania",
   "lead": "**Darmowy edytor PDF.** Zmieniaj tekst, wypełniaj i podpisuj formularze, dodawaj komentarze, scalaj i dziel pliki, rozpoznawaj skany, konwertuj do Word, Excel lub PowerPoint.",
-  "fan": [
-    "docx",
-    "xlsx",
-    "pdf",
-    "pptx",
-    "jpg"
-  ],
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
   "glance": [
     {
       "label": "Tworzy PDF z",
@@ -144,11 +138,5 @@
       "a": "Nie. **Podpisz** umieszcza na stronie obraz podpisu. Podpis cyfrowy, który pozwala odbiorcy sprawdzić, czy dokument został zmieniony, utworzysz w Chroń › **Podpisz**, używając identyfikatora cyfrowego."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/slides",
-    "apps/image",
-    "apps/ebook"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
 }

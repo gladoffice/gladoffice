@@ -61,9 +61,5 @@
       "a": "いいえ。INIには統一規格がないため、コードとテキストでは変換を提供しません。見た目が似た厳密な形式のTOMLは、JSON、YAML、XMLに変換できます。"
     }
   ],
-  "related": [
-    "formats/toml",
-    "formats/yaml",
-    "formats/txt"
-  ]
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
 }

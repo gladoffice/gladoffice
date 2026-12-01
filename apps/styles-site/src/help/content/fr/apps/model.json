@@ -3,12 +3,7 @@
   "description": "Consultez GLB, glTF, OBJ et STL : rotation, fil de fer, dimensions et triangles. Convertissez entre GLB, OBJ et STL. Gratuit, sans téléversement.",
   "h1": "Consultez et convertissez des modèles 3D dans votre navigateur",
   "lead": "Ouvrez un fichier GLB, glTF, OBJ ou STL, faites-le tourner, vérifiez ses dimensions et ses triangles, puis enregistrez-le en GLB, OBJ ou STL.",
-  "fan": [
-    "obj",
-    "gltf",
-    "glb",
-    "stl"
-  ],
+  "fan": ["obj", "gltf", "glb", "stl"],
   "glance": [
     {
       "label": "Fichiers glTF",
@@ -107,9 +102,5 @@
       "a": "Non. L’application Modèle 3D sert à consulter et convertir. Son menu Fichier contient Ouvrir et Enregistrer sous, mais pas Enregistrer."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/image",
-    "apps/design"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

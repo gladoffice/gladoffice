@@ -72,9 +72,5 @@
       "a": "Nein. Es hebt die Syntax hervor und ordnet Klammern zu, hat aber weder Linter noch Formatierer."
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

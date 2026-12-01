@@ -67,50 +67,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Compressie",
-      "Transparantie",
-      "Animatie"
-    ],
+    "columns": ["Formaat", "Compressie", "Transparantie", "Animatie"],
     "rows": [
       {
         "label": "WebP",
-        "cells": [
-          "Met of zonder verlies",
-          "Ja",
-          "Ja"
-        ]
+        "cells": ["Met of zonder verlies", "Ja", "Ja"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Met verlies",
-          "Nee",
-          "Nee"
-        ]
+        "cells": ["Met verlies", "Nee", "Nee"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Verliesloos",
-          "Ja",
-          "Alleen als APNG"
-        ]
+        "cells": ["Verliesloos", "Ja", "Alleen als APNG"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Met of zonder verlies",
-          "Ja",
-          "Ja"
-        ]
+        "cells": ["Met of zonder verlies", "Ja", "Ja"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/png",
-    "formats/avif"
-  ]
+  "related": ["formats/jpg", "formats/png", "formats/avif"]
 }

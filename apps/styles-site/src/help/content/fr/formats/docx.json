@@ -74,36 +74,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Type de fichier",
-      "Conçu pour",
-      "Mise en page modifiable"
-    ],
+    "columns": ["Format", "Type de fichier", "Conçu pour", "Mise en page modifiable"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP de XML",
-          "Word depuis 2007",
-          "Oui"
-        ]
+        "cells": ["ZIP de XML", "Word depuis 2007", "Oui"]
       },
       {
         "label": "DOC",
-        "cells": [
-          "Binaire",
-          "Word 97 à 2003",
-          "Oui"
-        ]
+        "cells": ["Binaire", "Word 97 à 2003", "Oui"]
       },
       {
         "label": "ODT",
-        "cells": [
-          "ZIP de XML",
-          "LibreOffice et autres programmes ODF",
-          "Oui"
-        ]
+        "cells": ["ZIP de XML", "LibreOffice et autres programmes ODF", "Oui"]
       },
       {
         "label": "RTF",
@@ -115,11 +98,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Pages fixes",
-          "Lecture et impression",
-          "Non"
-        ]
+        "cells": ["Pages fixes", "Lecture et impression", "Non"]
       }
     ]
   },
@@ -133,11 +112,5 @@
       "a": "Le plus souvent, une police nommée par le document n’y est pas installée et une autre la remplace. L’application Document indique les polices manquantes et affiche des remplaçantes de même largeur pour les polices Office courantes."
     }
   ],
-  "related": [
-    "formats/doc",
-    "formats/odt",
-    "formats/docm",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
 }

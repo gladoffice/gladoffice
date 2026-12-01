@@ -64,9 +64,5 @@
       "a": "फ़ील्ड अल्पविराम या टैब से अलग हों तो कॉपी `.csv` या `.tsv` में सहेजें और उसे [स्प्रेडशीट ऐप](apps/sheet) में या तालिका पूर्वावलोकन दिखाने वाले कोड और टेक्स्ट में खोलें।"
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

@@ -58,10 +58,5 @@
       "a": "Lihat ukuran dan isinya. TypeScript berupa teks kecil dengan kata seperti `import`, `function`, atau `interface`; video biasanya besar dan tampak seperti byte acak dalam editor teks."
     }
   ],
-  "related": [
-    "formats/js",
-    "formats/json",
-    "formats/html",
-    "formats/mp4"
-  ]
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
 }

@@ -8,24 +8,17 @@
     {
       "label": "Extension",
       "value": "`.docm`",
-      "src": [
-        "apps/web/src/file-kind.ts editors.docs"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.docs"]
     },
     {
       "label": "Media type",
       "value": "`application/vnd.ms-word.document.macroEnabled.12`",
-      "src": [
-        "apps/web/src/file-kind.ts mimeKinds",
-        "apps/docs/src/web/docs-formats.ts"
-      ]
+      "src": ["apps/web/src/file-kind.ts mimeKinds", "apps/docs/src/web/docs-formats.ts"]
     },
     {
       "label": "Made by",
       "value": "Microsoft",
-      "src": [
-        "general: Office Open XML macro-enabled formats, Microsoft Office 2007"
-      ]
+      "src": ["general: Office Open XML macro-enabled formats, Microsoft Office 2007"]
     },
     {
       "label": "Kind of file",
@@ -38,9 +31,7 @@
     {
       "label": "Same family as",
       "value": "[DOCX](formats/docx) and [DOTX](formats/dotx)",
-      "src": [
-        "apps/docs/src/web/docs-formats.ts DocsFamily"
-      ]
+      "src": ["apps/docs/src/web/docs-formats.ts DocsFamily"]
     }
   ],
   "sections": [
@@ -60,16 +51,11 @@
       "list": [
         {
           "text": "Macros are never run. The Document app opens the document's text and layout only.",
-          "src": [
-            "docs/spec/docs-format-entry.md"
-          ]
+          "src": ["docs/spec/docs-format-entry.md"]
         },
         {
           "text": "Macros are kept as data. Saving the file as DOCM or DOTM writes them back unchanged.",
-          "src": [
-            "docs/spec/docs-format-entry.md",
-            "apps/docs/src/web/save-as.ts macroFormats"
-          ]
+          "src": ["docs/spec/docs-format-entry.md", "apps/docs/src/web/save-as.ts macroFormats"]
         },
         {
           "text": "Saving as DOCX or DOTX removes the macro project and its links. The Save As dialog says \"Macros are not saved in this format.\" before it saves.",
@@ -80,9 +66,7 @@
         },
         {
           "text": "You cannot view or edit the VBA code itself.",
-          "src": [
-            "docs/spec/docs-format-entry.md"
-          ]
+          "src": ["docs/spec/docs-format-entry.md"]
         }
       ]
     }
@@ -91,46 +75,27 @@
     {
       "app": "doc",
       "text": "Opens and edits DOCM without running its macros, saves it back with the macros, or saves a copy without them as DOCX.",
-      "src": [
-        "docs/spec/docs-format-entry.md",
-        "apps/docs/src/web/save-as.ts docsSaveFormats"
-      ]
+      "src": ["docs/spec/docs-format-entry.md", "apps/docs/src/web/save-as.ts docsSaveFormats"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Macros",
-      "Template"
-    ],
+    "columns": ["Format", "Macros", "Template"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "No",
-          "No"
-        ]
+        "cells": ["No", "No"]
       },
       {
         "label": "DOCM",
-        "cells": [
-          "Yes",
-          "No"
-        ]
+        "cells": ["Yes", "No"]
       },
       {
         "label": "DOTX",
-        "cells": [
-          "No",
-          "Yes"
-        ]
+        "cells": ["No", "Yes"]
       },
       {
         "label": "DOTM",
-        "cells": [
-          "Yes",
-          "Yes"
-        ]
+        "cells": ["Yes", "Yes"]
       }
     ],
     "src": [
@@ -143,9 +108,7 @@
     {
       "q": "Is it safe to open a DOCM file in GladOffice?",
       "a": "GladOffice never runs the macros, so opening the file runs no code from it. The macros stay in the file, though, so take care if you later open it in Word.",
-      "src": [
-        "docs/spec/docs-format-entry.md"
-      ]
+      "src": ["docs/spec/docs-format-entry.md"]
     }
   ]
 }

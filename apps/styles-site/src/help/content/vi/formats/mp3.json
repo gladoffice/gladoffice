@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Nén",
-      "Phát trên",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Nén", "Phát trên", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "MP3",
@@ -104,11 +99,7 @@
       },
       {
         "label": "WAV",
-        "cells": [
-          "Không có",
-          "Mọi chương trình âm thanh",
-          "Chỉnh sửa và ghi"
-        ]
+        "cells": ["Không có", "Mọi chương trình âm thanh", "Chỉnh sửa và ghi"]
       }
     ]
   },
@@ -122,9 +113,5 @@
       "a": "Không. Chương trình cấp phép bằng sáng chế MP3 kết thúc năm 2017; bất kỳ ai cũng có thể viết bộ mã hóa hoặc giải mã MP3."
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/m4a",
-    "formats/flac"
-  ]
+  "related": ["formats/wav", "formats/m4a", "formats/flac"]
 }

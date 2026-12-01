@@ -62,28 +62,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "ผู้สร้าง",
-      "อ่านได้บน",
-      "เค้าโครง"
-    ],
+    "columns": ["รูปแบบ", "ผู้สร้าง", "อ่านได้บน", "เค้าโครง"],
     "rows": [
       {
         "label": "MOBI",
-        "cells": [
-          "Mobipocket แล้วจึงเป็น Amazon",
-          "Kindle โดยส่งผ่านสาย",
-          "HTML แบบเรียบง่าย"
-        ]
+        "cells": ["Mobipocket แล้วจึงเป็น Amazon", "Kindle โดยส่งผ่านสาย", "HTML แบบเรียบง่าย"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Amazon",
-          "Kindle โดยส่งผ่านสาย",
-          "HTML5 และบางส่วนของ CSS"
-        ]
+        "cells": ["Amazon", "Kindle โดยส่งผ่านสาย", "HTML5 และบางส่วนของ CSS"]
       },
       {
         "label": "EPUB",
@@ -103,9 +90,5 @@
       }
     ]
   },
-  "related": [
-    "formats/azw3",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
 }

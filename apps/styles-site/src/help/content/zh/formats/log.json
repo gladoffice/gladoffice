@@ -64,9 +64,5 @@
       "a": "如果字段以逗号或制表符分隔，可另存副本为`.csv`或`.tsv`，然后在[表格应用](apps/sheet)中打开，或使用提供表格预览的代码与文本。"
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

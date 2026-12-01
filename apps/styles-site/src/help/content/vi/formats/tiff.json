@@ -67,36 +67,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Số trang",
-      "Nén",
-      "Mở trong trình duyệt"
-    ],
+    "columns": ["Định dạng", "Số trang", "Nén", "Mở trong trình duyệt"],
     "rows": [
       {
         "label": "TIFF",
-        "cells": [
-          "Một hoặc nhiều",
-          "Không nén, không mất dữ liệu hoặc JPEG",
-          "Chỉ Safari"
-        ]
+        "cells": ["Một hoặc nhiều", "Không nén, không mất dữ liệu hoặc JPEG", "Chỉ Safari"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Một",
-          "Không mất dữ liệu",
-          "Tất cả"
-        ]
+        "cells": ["Một", "Không mất dữ liệu", "Tất cả"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Nhiều",
-          "Tùy tệp",
-          "Tất cả, trong trình xem PDF"
-        ]
+        "cells": ["Nhiều", "Tùy tệp", "Tất cả, trong trình xem PDF"]
       }
     ]
   },
@@ -114,9 +97,5 @@
       "a": "Có. Khi GladOffice được cài làm ứng dụng web, bạn có thể dùng nó để mở tệp `.tif` và `.tiff` từ trình quản lý tệp của hệ thống."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/jpg",
-    "formats/pdf"
-  ]
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
 }

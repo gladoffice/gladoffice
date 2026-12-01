@@ -72,12 +72,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Что содержит",
-      "Компоновка",
-      "Применение"
-    ],
+    "columns": ["Формат", "Что содержит", "Компоновка", "Применение"],
     "rows": [
       {
         "label": "HTML",
@@ -123,10 +118,5 @@
       "a": "Ничем. `.htm` появился в системах с расширениями только из трёх букв. GladOffice открывает оба одинаково."
     }
   ],
-  "related": [
-    "formats/css",
-    "formats/js",
-    "formats/md",
-    "formats/xml"
-  ]
+  "related": ["formats/css", "formats/js", "formats/md", "formats/xml"]
 }

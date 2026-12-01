@@ -98,42 +98,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Ebenen",
-      "Verlustfrei",
-      "Öffnet in"
-    ],
+    "columns": ["Format", "Ebenen", "Verlustfrei", "Öffnet in"],
     "rows": [
       {
         "label": "PSD",
-        "cells": [
-          "Ja",
-          "Ja",
-          "Photoshop und Editoren mit Ebenenunterstützung"
-        ]
+        "cells": ["Ja", "Ja", "Photoshop und Editoren mit Ebenenunterstützung"]
       },
       {
         "label": "TIFF",
-        "cells": [
-          "Nur mit Photoshop-Erweiterungen",
-          "Ja",
-          "Den meisten Bildprogrammen"
-        ]
+        "cells": ["Nur mit Photoshop-Erweiterungen", "Ja", "Den meisten Bildprogrammen"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Nein",
-          "Ja",
-          "Allen Programmen"
-        ]
+        "cells": ["Nein", "Ja", "Allen Programmen"]
       }
     ]
   },
-  "related": [
-    "formats/tiff",
-    "formats/png",
-    "formats/jpg"
-  ]
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
 }

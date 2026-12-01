@@ -72,12 +72,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Wat het bevat",
-      "Opmaak",
-      "Geschikt voor"
-    ],
+    "columns": ["Formaat", "Wat het bevat", "Opmaak", "Geschikt voor"],
     "rows": [
       {
         "label": "HTML",
@@ -123,10 +118,5 @@
       "a": "Geen. `.htm` komt van systemen die alleen extensies met drie letters toestonden. GladOffice opent beide op dezelfde manier."
     }
   ],
-  "related": [
-    "formats/css",
-    "formats/js",
-    "formats/md",
-    "formats/xml"
-  ]
+  "related": ["formats/css", "formats/js", "formats/md", "formats/xml"]
 }

@@ -66,62 +66,31 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "中身",
-      "マクロ",
-      "適した用途"
-    ],
+    "columns": ["形式", "中身", "マクロ", "適した用途"],
     "rows": [
       {
         "label": "XLSX",
-        "cells": [
-          "XMLパーツを格納したZIP",
-          "なし",
-          "共有・編集するブック"
-        ]
+        "cells": ["XMLパーツを格納したZIP", "なし", "共有・編集するブック"]
       },
       {
         "label": "XLSM",
-        "cells": [
-          "XMLパーツを格納したZIP",
-          "あり",
-          "VBAマクロ付きブック"
-        ]
+        "cells": ["XMLパーツを格納したZIP", "あり", "VBAマクロ付きブック"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "バイナリーファイル",
-          "あり",
-          "Excel 97〜2003"
-        ]
+        "cells": ["バイナリーファイル", "あり", "Excel 97〜2003"]
       },
       {
         "label": "ODS",
-        "cells": [
-          "XMLパーツを格納したZIP",
-          "あり",
-          "LibreOfficeやOpenDocumentの利用者"
-        ]
+        "cells": ["XMLパーツを格納したZIP", "あり", "LibreOfficeやOpenDocumentの利用者"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "プレーンテキスト",
-          "なし",
-          "ソフト間でのデータの受け渡し"
-        ]
+        "cells": ["プレーンテキスト", "なし", "ソフト間でのデータの受け渡し"]
       }
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "formats/gladsheet"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
   "faq": [
     {
       "q": "XLSXがZIPアーカイブとして開くのはなぜですか？",

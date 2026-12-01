@@ -47,32 +47,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contém macros",
-      "Abre como"
-    ],
+    "columns": ["Formato", "Contém macros", "Abre como"],
     "rows": [
       {
         "label": "PPTM",
-        "cells": [
-          "Sim",
-          "Apresentação"
-        ]
+        "cells": ["Sim", "Apresentação"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Não",
-          "Apresentação"
-        ]
+        "cells": ["Não", "Apresentação"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "Não",
-          "Exibição de slides"
-        ]
+        "cells": ["Não", "Exibição de slides"]
       }
     ]
   },
@@ -86,9 +73,5 @@
       "a": "Macros são programas, então abra PPTM no PowerPoint apenas de pessoas confiáveis e deixe macros desativadas quando o PowerPoint perguntar. Visualizar no GladOffice não executa macros."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/potx"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
 }

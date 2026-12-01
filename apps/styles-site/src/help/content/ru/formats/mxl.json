@@ -45,42 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Оглавление",
-      "Размер",
-      "GladOffice"
-    ],
+    "columns": ["Формат", "Оглавление", "Размер", "GladOffice"],
     "rows": [
       {
         "label": "MXL",
-        "cells": [
-          "MusicXML в ZIP-архиве",
-          "Маленький",
-          "Открывает"
-        ]
+        "cells": ["MusicXML в ZIP-архиве", "Маленький", "Открывает"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Обычный текст XML",
-          "Большой",
-          "Открывает и экспортирует"
-        ]
+        "cells": ["Обычный текст XML", "Большой", "Открывает и экспортирует"]
       },
       {
         "label": "MSCZ",
-        "cells": [
-          "Собственный ZIP-формат MuseScore",
-          "Маленький",
-          "Скоро"
-        ]
+        "cells": ["Собственный ZIP-формат MuseScore", "Маленький", "Скоро"]
       }
     ]
   },
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/zip"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
 }

@@ -68,20 +68,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Formato de texto",
-      "Se abre en",
-      "Ideal para"
-    ],
+    "columns": ["Formato", "Formato de texto", "Se abre en", "Ideal para"],
     "rows": [
       {
         "label": "TXT",
-        "cells": [
-          "Ninguno",
-          "Cualquier editor de texto",
-          "Notas, registros, datos, código"
-        ]
+        "cells": ["Ninguno", "Cualquier editor de texto", "Notas, registros, datos, código"]
       },
       {
         "label": "Markdown",
@@ -109,12 +100,7 @@
       }
     ]
   },
-  "related": [
-    "formats/md",
-    "formats/log",
-    "formats/csv",
-    "formats/rtf"
-  ],
+  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf"],
   "faq": [
     {
       "q": "¿Puedo cambiar .txt a otra extensión?",

@@ -69,28 +69,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Komentarze",
-      "Czytelność",
-      "Typowe użycie"
-    ],
+    "columns": ["Format", "Komentarze", "Czytelność", "Typowe użycie"],
     "rows": [
       {
         "label": "JSON",
-        "cells": [
-          "Nie",
-          "Nawiasy i cudzysłowy",
-          "Internetowe API, wymiana danych, ustawienia"
-        ]
+        "cells": ["Nie", "Nawiasy i cudzysłowy", "Internetowe API, wymiana danych, ustawienia"]
       },
       {
         "label": "YAML",
-        "cells": [
-          "Tak",
-          "Wcięcia, mało cudzysłowów",
-          "Konfiguracja, potoki CI, Kubernetes"
-        ]
+        "cells": ["Tak", "Wcięcia, mało cudzysłowów", "Konfiguracja, potoki CI, Kubernetes"]
       },
       {
         "label": "TOML",
@@ -110,11 +97,7 @@
       },
       {
         "label": "CSV",
-        "cells": [
-          "Nie",
-          "Jeden wiersz na linię",
-          "Tabele rekordów"
-        ]
+        "cells": ["Nie", "Jeden wiersz na linię", "Tabele rekordów"]
       }
     ]
   },
@@ -128,11 +111,5 @@
       "a": "Może zawierać komentarz, końcowy przecinek lub pojedyncze cudzysłowy, niedozwolone w JSON. Dla CSV dane muszą być listą rekordów, a dla TOML obiektem na najwyższym poziomie."
     }
   ],
-  "related": [
-    "formats/yaml",
-    "formats/toml",
-    "formats/xml",
-    "formats/csv",
-    "formats/ipynb"
-  ]
+  "related": ["formats/yaml", "formats/toml", "formats/xml", "formats/csv", "formats/ipynb"]
 }

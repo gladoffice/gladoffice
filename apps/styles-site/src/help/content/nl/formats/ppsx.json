@@ -47,40 +47,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Opent in PowerPoint",
-      "Inhoud"
-    ],
+    "columns": ["Formaat", "Opent in PowerPoint", "Inhoud"],
     "rows": [
       {
         "label": "PPSX",
-        "cells": [
-          "Als diavoorstelling",
-          "XML-onderdelen in een ZIP"
-        ]
+        "cells": ["Als diavoorstelling", "XML-onderdelen in een ZIP"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "In de editor",
-          "XML-onderdelen in een ZIP"
-        ]
+        "cells": ["In de editor", "XML-onderdelen in een ZIP"]
       },
       {
         "label": "PPS",
-        "cells": [
-          "Als diavoorstelling",
-          "Binair, PowerPoint 97 tot 2003"
-        ]
+        "cells": ["Als diavoorstelling", "Binair, PowerPoint 97 tot 2003"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/pptm",
-    "formats/potx"
-  ],
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
   "faq": [
     {
       "q": "Kan ik een .ppsx hernoemen naar .pptx?",

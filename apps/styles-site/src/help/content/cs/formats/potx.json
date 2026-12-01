@@ -44,32 +44,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Otevřením získáte",
-      "Ukládá GladOffice"
-    ],
+    "columns": ["Formát", "Otevřením získáte", "Ukládá GladOffice"],
     "rows": [
       {
         "label": "POTX",
-        "cells": [
-          "Novou prezentaci ve stylu šablony",
-          "Ne, jen otevírá"
-        ]
+        "cells": ["Novou prezentaci ve stylu šablony", "Ne, jen otevírá"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Samotnou prezentaci",
-          "Ano"
-        ]
+        "cells": ["Samotnou prezentaci", "Ano"]
       },
       {
         "label": "Moje šablony",
-        "cells": [
-          "Šablonu uvnitř aplikace",
-          "Ano, v prohlížeči"
-        ]
+        "cells": ["Šablonu uvnitř aplikace", "Ano, v prohlížeči"]
       }
     ]
   },
@@ -83,9 +70,5 @@
       "a": "Ano. Prezentace se ukládá do původního balíčku šablony, takže nezměněné předlohy, rozložení a motiv si ponechají své XML."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/pptm"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
 }

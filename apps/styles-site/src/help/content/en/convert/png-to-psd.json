@@ -58,9 +58,7 @@
     },
     {
       "text": "Transparency of each layer.",
-      "src": [
-        "packages/image-editor/src/formats/psd.ts encodePsd (layer imageData RGBA)"
-      ]
+      "src": ["packages/image-editor/src/formats/psd.ts encodePsd (layer imageData RGBA)"]
     },
     {
       "text": "A flattened copy of the whole image, for programs that read only that.",
@@ -73,9 +71,7 @@
   "changes": [
     {
       "text": "A single PNG gives a PSD with one layer; the PSD is not split into parts automatically.",
-      "src": [
-        "packages/image-editor/src/doc.ts docFrom (one layer for a flat picture)"
-      ]
+      "src": ["packages/image-editor/src/doc.ts docFrom (one layer for a flat picture)"]
     },
     {
       "text": "The PSD has 8 bits per channel in RGB, and a 16-bit PNG is reduced to 8.",
@@ -86,9 +82,7 @@
     },
     {
       "text": "Images larger than 4096 pixels on the longer side are scaled down to 4096 when they open.",
-      "src": [
-        "docs/spec/image-editor.md › Document"
-      ]
+      "src": ["docs/spec/image-editor.md › Document"]
     }
   ],
   "sections": [

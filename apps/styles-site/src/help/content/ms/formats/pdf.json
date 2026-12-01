@@ -84,12 +84,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Tataletak",
-      "Penyuntingan",
-      "Paling sesuai untuk"
-    ],
+    "columns": ["Format", "Tataletak", "Penyuntingan", "Paling sesuai untuk"],
     "rows": [
       {
         "label": "PDF",
@@ -131,11 +126,5 @@
       "a": "Tidak. Tandatangan dilukis ialah imej pada halaman. Tandatangan digital dibuat dengan sijil dan menunjukkan sama ada fail berubah selepas ditandatangani. Aplikasi PDF menghasilkan kedua-duanya."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/epub",
-    "formats/xlsx",
-    "formats/pptx",
-    "formats/jpg"
-  ]
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
 }

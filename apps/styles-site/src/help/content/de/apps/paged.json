@@ -3,13 +3,7 @@
   "description": "Lesen Sie DjVu-Scans und XPS-Dokumente seitenweise im Browser. Speichern Sie alle Seiten als PDF oder die aktuelle als PNG. Ohne Programminstallation.",
   "h1": "DjVu- und XPS-Dokumente lesen und als PDF speichern",
   "lead": "Öffnen Sie ein DjVu-Buch oder einen Scan oder ein aus Windows gedrucktes XPS-Dokument und scrollen Sie durch seine Seiten. Speichern Sie das ganze Dokument als PDF oder die aktuelle Seite als PNG.",
-  "fan": [
-    "djv",
-    "djvu",
-    "pdf",
-    "xps",
-    "oxps"
-  ],
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
   "glance": [
     {
       "label": "Öffnet nicht",
@@ -90,9 +84,5 @@
       "a": "Ein Link zu einer Webadresse öffnet sich nach einem Klick in einem neuen Tab. Andere Linkarten werden ignoriert."
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/ebook",
-    "apps/cad"
-  ]
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
 }

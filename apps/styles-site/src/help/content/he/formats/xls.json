@@ -64,42 +64,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "בפנים",
-      "שורות בגיליון",
-      "נפתח על ידי"
-    ],
+    "columns": ["פורמט", "בפנים", "שורות בגיליון", "נפתח על ידי"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "קובץ BIFF8 בינארי",
-          "65,536",
-          "כל גרסת Excel, ‏LibreOffice"
-        ]
+        "cells": ["קובץ BIFF8 בינארי", "65,536", "כל גרסת Excel, ‏LibreOffice"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "ZIP של חלקי XML",
-          "1,048,576",
-          "Excel 2007 ומעלה, רוב יישומי הגיליונות"
-        ]
+        "cells": ["ZIP של חלקי XML", "1,048,576", "Excel 2007 ומעלה, רוב יישומי הגיליונות"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "ZIP של חלקים בינאריים",
-          "1,048,576",
-          "Excel 2007 ומעלה"
-        ]
+        "cells": ["ZIP של חלקים בינאריים", "1,048,576", "Excel 2007 ומעלה"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

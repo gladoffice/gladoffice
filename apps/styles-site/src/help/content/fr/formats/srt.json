@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Format temporel",
-      "Styles",
-      "Utilisé par"
-    ],
+    "columns": ["Format", "Format temporel", "Styles", "Utilisé par"],
     "rows": [
       {
         "label": "SRT",
@@ -104,9 +99,5 @@
       "a": "Non, aucune commande ne décale ni n’étire le minutage. Modifiez les horaires un à un ou avec Rechercher et remplacer."
     }
   ],
-  "related": [
-    "formats/vtt",
-    "formats/mp4",
-    "formats/txt"
-  ]
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
 }

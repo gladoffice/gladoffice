@@ -57,12 +57,7 @@
       "text": "يفتحه ويحفظه مع تلوين Python دون تشغيله."
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "لماذا تتعطل شيفرة Python بعد التحرير؟",

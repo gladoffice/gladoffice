@@ -65,44 +65,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contiene codice",
-      "Contiene output",
-      "Ideale per"
-    ],
+    "columns": ["Formato", "Contiene codice", "Contiene output", "Ideale per"],
     "rows": [
       {
         "label": "IPYNB",
-        "cells": [
-          "Sì, in celle",
-          "Sì, salvati nel file",
-          "Analisi condivise con i risultati"
-        ]
+        "cells": ["Sì, in celle", "Sì, salvati nel file", "Analisi condivise con i risultati"]
       },
       {
         "label": "PY",
-        "cells": [
-          "Sì, uno script",
-          "No",
-          "Esecuzione del codice e controllo versione"
-        ]
+        "cells": ["Sì, uno script", "No", "Esecuzione del codice e controllo versione"]
       },
       {
         "label": "HTML",
-        "cells": [
-          "Come testo",
-          "Sì, come pagina",
-          "Condividere risultati con chi non usa Jupyter"
-        ]
+        "cells": ["Come testo", "Sì, come pagina", "Condividere risultati con chi non usa Jupyter"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Come testo",
-          "Testo e immagini",
-          "Stampa e rapporti fissi"
-        ]
+        "cells": ["Come testo", "Testo e immagini", "Stampa e rapporti fissi"]
       }
     ]
   },
@@ -120,9 +99,5 @@
       "a": "Sì. I file nbformat 3, il formato dei vecchi notebook IPython, vengono aggiornati durante la lettura."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/json",
-    "formats/md"
-  ]
+  "related": ["formats/py", "formats/json", "formats/md"]
 }

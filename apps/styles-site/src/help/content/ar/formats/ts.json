@@ -58,10 +58,5 @@
       "a": "انظر إلى حجمه ومحتواه. TypeScript نص صغير بكلمات مثل `import` أو `function` أو `interface`؛ أما الفيديو فعادةً كبير ويبدو كأنه بايتات عشوائية في محرر نصوص."
     }
   ],
-  "related": [
-    "formats/js",
-    "formats/json",
-    "formats/html",
-    "formats/mp4"
-  ]
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
 }

@@ -51,9 +51,5 @@
       "text": "実行せずにプレーンテキストとして開いて保存し、改行形式を変換できます。"
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

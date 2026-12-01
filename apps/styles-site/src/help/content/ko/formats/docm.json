@@ -59,48 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "매크로",
-      "템플릿"
-    ],
+    "columns": ["형식", "매크로", "템플릿"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "없음",
-          "아니요"
-        ]
+        "cells": ["없음", "아니요"]
       },
       {
         "label": "DOCM",
-        "cells": [
-          "있음",
-          "아니요"
-        ]
+        "cells": ["있음", "아니요"]
       },
       {
         "label": "DOTX",
-        "cells": [
-          "없음",
-          "예"
-        ]
+        "cells": ["없음", "예"]
       },
       {
         "label": "DOTM",
-        "cells": [
-          "있음",
-          "예"
-        ]
+        "cells": ["있음", "예"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/dotx",
-    "formats/xlsm",
-    "formats/pptm"
-  ],
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
   "faq": [
     {
       "q": "GladOffice에서 DOCM 파일을 열어도 안전한가요?",

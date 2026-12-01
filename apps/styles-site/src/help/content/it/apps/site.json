@@ -3,13 +3,7 @@
   "description": "Progetta siti web, landing page e schermate di app su una tela, poi esporta HTML e CSS responsive. Gratis, nel browser, senza upload né account.",
   "h1": "Progetta un sito o un'app ed esportalo in HTML",
   "lead": "Disponi le pagine su una tela, controllale alle larghezze di desktop, tablet e telefono ed esporta una cartella di HTML e CSS pubblicabile su qualsiasi hosting web.",
-  "fan": [
-    "png",
-    "glad",
-    "html",
-    "css",
-    "pdf"
-  ],
+  "fan": ["png", "glad", "html", "css", "pdf"],
   "glance": [
     {
       "label": "Tela",
@@ -104,9 +98,5 @@
       "a": "Sì. L'esportazione è normale HTML e CSS. Puoi aprire i `.html` nell'[app Codice e testo](apps/text)."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/text",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/text", "apps/svg"]
 }

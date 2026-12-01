@@ -47,32 +47,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Chứa macro",
-      "Mở dưới dạng"
-    ],
+    "columns": ["Định dạng", "Chứa macro", "Mở dưới dạng"],
     "rows": [
       {
         "label": "PPTM",
-        "cells": [
-          "Có",
-          "Bản trình bày"
-        ]
+        "cells": ["Có", "Bản trình bày"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Không",
-          "Bản trình bày"
-        ]
+        "cells": ["Không", "Bản trình bày"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "Không",
-          "Trình chiếu"
-        ]
+        "cells": ["Không", "Trình chiếu"]
       }
     ]
   },
@@ -86,9 +73,5 @@
       "a": "Macro là chương trình, vì vậy chỉ mở PPTM bằng PowerPoint khi nhận từ người bạn tin tưởng, và giữ macro ở trạng thái tắt khi PowerPoint hỏi. Xem tệp bằng GladOffice không chạy macro."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/potx"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
 }

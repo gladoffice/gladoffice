@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "वर्ष",
-      "फ़ाइल का प्रकार",
-      "कहाँ खुलता है"
-    ],
+    "columns": ["फ़ॉर्मैट", "वर्ष", "फ़ाइल का प्रकार", "कहाँ खुलता है"],
     "rows": [
       {
         "label": "PPT",
-        "cells": [
-          "1997 से 2003 के संस्करण",
-          "बाइनरी रिकॉर्ड",
-          "PowerPoint, Impress, Keynote"
-        ]
+        "cells": ["1997 से 2003 के संस्करण", "बाइनरी रिकॉर्ड", "PowerPoint, Impress, Keynote"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "2007 और बाद के संस्करण",
-          "XML का ZIP",
-          "लगभग हर स्लाइड प्रोग्राम"
-        ]
+        "cells": ["2007 और बाद के संस्करण", "XML का ZIP", "लगभग हर स्लाइड प्रोग्राम"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OpenDocument",
-          "XML का ZIP",
-          "Impress, PowerPoint, Keynote"
-        ]
+        "cells": ["OpenDocument", "XML का ZIP", "Impress, PowerPoint, Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/key"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
 }

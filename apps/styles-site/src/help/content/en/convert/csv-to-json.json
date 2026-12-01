@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert CSV to JSON",
     "text": "Web applications, APIs and JavaScript code read JSON directly, while CSV needs a parser and has no types: every cell is text. As JSON, each row becomes an object with named fields, and numbers are numbers.",
-    "src": [
-      "general: RFC 4180 (CSV) and RFC 8259 (JSON)"
-    ]
+    "src": ["general: RFC 4180 (CSV) and RFC 8259 (JSON)"]
   },
   "steps": [
     {
@@ -50,9 +48,7 @@
     },
     {
       "text": "Numbers as JSON numbers.",
-      "src": [
-        "apps/sheets/src/shared/json-table.ts sheetRecordsJson"
-      ]
+      "src": ["apps/sheets/src/shared/json-table.ts sheetRecordsJson"]
     },
     {
       "text": "Codes with leading zeros such as `007`, and whole numbers longer than 15 digits, as text, so they are not changed.",
@@ -63,9 +59,7 @@
     },
     {
       "text": "Commas, quotes and line breaks inside quoted fields.",
-      "src": [
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs parse_rows"
-      ]
+      "src": ["apps/sheets/native/xlsx-engine/src/csv_import.rs parse_rows"]
     }
   ],
   "changes": [
@@ -78,9 +72,7 @@
     },
     {
       "text": "A blank heading is named after its column letter (`C`), and a repeated heading is numbered (`Name 2`).",
-      "src": [
-        "apps/sheets/src/shared/json-table.ts sheetRecordsJson"
-      ]
+      "src": ["apps/sheets/src/shared/json-table.ts sheetRecordsJson"]
     },
     {
       "text": "The JSON is indented by two spaces and written as UTF-8 without a byte-order mark.",

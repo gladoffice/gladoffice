@@ -56,36 +56,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "標準規格",
-      "テキストとして読めるか",
-      "開けるソフト"
-    ],
+    "columns": ["形式", "標準規格", "テキストとして読めるか", "開けるソフト"],
     "rows": [
       {
         "label": "MSG",
-        "cells": [
-          "Microsoft形式",
-          "いいえ。バイナリーです",
-          "Outlook、GladOfficeのメールアプリ"
-        ]
+        "cells": ["Microsoft形式", "いいえ。バイナリーです", "Outlook、GladOfficeのメールアプリ"]
       },
       {
         "label": "EML",
-        "cells": [
-          "インターネット標準",
-          "はい",
-          "ほとんどのメールソフト"
-        ]
+        "cells": ["インターネット標準", "はい", "ほとんどのメールソフト"]
       },
       {
         "label": "PST",
-        "cells": [
-          "Microsoft形式",
-          "いいえ。バイナリーです",
-          "Outlook（メールボックス全体）"
-        ]
+        "cells": ["Microsoft形式", "いいえ。バイナリーです", "Outlook（メールボックス全体）"]
       }
     ]
   },
@@ -103,9 +86,5 @@
       "a": "メールアプリが`.eml`の添付ファイルに変換し、新しいタブで開くか保存できます。"
     }
   ],
-  "related": [
-    "formats/eml",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
 }

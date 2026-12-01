@@ -49,44 +49,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Struktur",
-      "Kopierschutz",
-      "Spielt in"
-    ],
+    "columns": ["Format", "Struktur", "Kopierschutz", "Spielt in"],
     "rows": [
       {
         "label": "M4V",
-        "cells": [
-          "MP4",
-          "Manchmal (FairPlay)",
-          "Apple-Apps; ungeschützt auch in anderen Playern"
-        ]
+        "cells": ["MP4", "Manchmal (FairPlay)", "Apple-Apps; ungeschützt auch in anderen Playern"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "Selten in der Datei",
-          "Fast jedem Gerät, Browser und jeder App"
-        ]
+        "cells": ["MP4", "Selten in der Datei", "Fast jedem Gerät, Browser und jeder App"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "QuickTime",
-          "Nein",
-          "Apple-Geräten, vielen Playern und Browsern"
-        ]
+        "cells": ["QuickTime", "Nein", "Apple-Geräten, vielen Playern und Browsern"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/mov",
-    "formats/webm"
-  ],
+  "related": ["formats/mp4", "formats/mov", "formats/webm"],
   "faq": [
     {
       "q": "Kann ich eine M4V-Datei in MP4 umbenennen?",

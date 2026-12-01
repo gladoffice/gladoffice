@@ -3,13 +3,7 @@
   "description": "Soạn và phát bản nhạc trong trình duyệt. Mở MusicXML, MIDI, ABC, thêm hợp âm, nhạc đệm và xuất MP3, WAV, FLAC hoặc bản nhạc PDF.",
   "h1": "Soạn, phát và chuyển đổi bản nhạc trong trình duyệt",
   "lead": "Viết nốt trên khuông, thêm ký hiệu hợp âm và ban nhạc đệm, nghe ngay kết quả. Mở tệp MusicXML, MIDI, ABC và xuất âm thanh hoặc bản nhạc để in.",
-  "fan": [
-    "musicxml",
-    "abc",
-    "mid",
-    "mp3",
-    "pdf"
-  ],
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "Tệp của bạn",
@@ -118,9 +112,5 @@
       "a": "Có. Bài mới bắt đầu với tám ô nhịp hợp âm và ban nhạc gồm âm nền, hợp âm rải, bè trầm, trống đã phát, nên bạn chỉ cần viết giai điệu."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/movie",
-    "apps/text"
-  ]
+  "related": ["apps/audio", "apps/movie", "apps/text"]
 }

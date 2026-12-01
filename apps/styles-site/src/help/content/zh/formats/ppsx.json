@@ -47,40 +47,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "在PowerPoint中的打开方式",
-      "内部结构"
-    ],
+    "columns": ["格式", "在PowerPoint中的打开方式", "内部结构"],
     "rows": [
       {
         "label": "PPSX",
-        "cells": [
-          "直接放映",
-          "ZIP中的XML部件"
-        ]
+        "cells": ["直接放映", "ZIP中的XML部件"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "进入编辑器",
-          "ZIP中的XML部件"
-        ]
+        "cells": ["进入编辑器", "ZIP中的XML部件"]
       },
       {
         "label": "PPS",
-        "cells": [
-          "直接放映",
-          "二进制，PowerPoint 97至2003"
-        ]
+        "cells": ["直接放映", "二进制，PowerPoint 97至2003"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/pptm",
-    "formats/potx"
-  ],
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
   "faq": [
     {
       "q": "可以将.ppsx重命名为.pptx吗？",

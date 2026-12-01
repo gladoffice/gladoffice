@@ -45,39 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "열리는 방식",
-      "매크로"
-    ],
+    "columns": ["형식", "열리는 방식", "매크로"],
     "rows": [
       {
         "label": "XLTX",
-        "cells": [
-          "새 통합 문서",
-          "아니요"
-        ]
+        "cells": ["새 통합 문서", "아니요"]
       },
       {
         "label": "XLTM",
-        "cells": [
-          "새 매크로 사용 통합 문서",
-          "예"
-        ]
+        "cells": ["새 매크로 사용 통합 문서", "예"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "파일 자체",
-          "아니요"
-        ]
+        "cells": ["파일 자체", "아니요"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/dotx",
-    "formats/potx"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
 }

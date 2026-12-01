@@ -3,13 +3,7 @@
   "description": "在浏览器中查看TTF、OTF、WOFF和WOFF2字体的名称、许可协议、字形和可变轴。转换为WOFF2或TTF。无需上传或注册账号。",
   "h1": "查看字体并转换为WOFF2或TTF",
   "lead": "打开TrueType、OpenType、WOFF或WOFF2字体，查看名称和许可协议，以七种字号试用，并查看其包含的每个字符。可保存为供网页使用的WOFF2或桌面字体。",
-  "fan": [
-    "woff",
-    "otf",
-    "ttf",
-    "woff2",
-    "css"
-  ],
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
   "glance": [
     {
       "label": "编辑字体",
@@ -100,9 +94,5 @@
       "a": "不可以。字体应用不会将CFF轮廓转换为TrueType轮廓。"
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/site",
-    "apps/text"
-  ]
+  "related": ["apps/design", "apps/site", "apps/text"]
 }

@@ -51,9 +51,5 @@
       "text": "Abre e salva como texto simples, sem executar, e converte finais de linha."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

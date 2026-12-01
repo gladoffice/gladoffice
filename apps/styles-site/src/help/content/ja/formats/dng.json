@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "内容",
-      "後から調整できる項目",
-      "開けるソフト"
-    ],
+    "columns": ["形式", "内容", "後から調整できる項目", "開けるソフト"],
     "rows": [
       {
         "label": "カメラRAW",
@@ -91,17 +86,9 @@
       },
       {
         "label": "JPG",
-        "cells": [
-          "仕上がった写真",
-          "画質を損なわずに調整できる項目はわずか",
-          "あらゆる環境"
-        ]
+        "cells": ["仕上がった写真", "画質を損なわずに調整できる項目はわずか", "あらゆる環境"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/tiff",
-    "formats/heic"
-  ]
+  "related": ["formats/jpg", "formats/tiff", "formats/heic"]
 }

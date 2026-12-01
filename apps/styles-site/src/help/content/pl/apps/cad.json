@@ -3,12 +3,7 @@
   "description": "Przeglądaj rysunki CAD DXF: powiększaj, przesuwaj, ukrywaj warstwy, zapisuj jako SVG, PNG lub wektorowy PDF. Tylko odczyt, bez instalowania.",
   "h1": "Przeglądaj rysunki DXF i zapisuj je jako SVG, PNG lub PDF",
   "lead": "Otwórz rysunek `.dxf` z programu CAD, powiększaj i przesuwaj widok, włączaj i wyłączaj warstwy, a widoczną zawartość zapisz jako SVG, PNG lub jednostronicowy PDF.",
-  "fan": [
-    "png",
-    "dxf",
-    "svg",
-    "pdf"
-  ],
+  "fan": ["png", "dxf", "svg", "pdf"],
   "glance": [
     {
       "label": "Odczytuje",
@@ -89,9 +84,5 @@
       "a": "Plik ponad 64 MB lub zawierający ponad 2,000,000 obiektów po rozwinięciu bloków nie jest rysowany. Usuń nieużywane bloki w programie CAD lub zapisz tylko część rysunku."
     }
   ],
-  "related": [
-    "apps/svg",
-    "apps/paged",
-    "apps/pdf"
-  ]
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
 }

@@ -55,45 +55,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "マクロ",
-      "ファイルの種類"
-    ],
+    "columns": ["形式", "マクロ", "ファイルの種類"],
     "rows": [
       {
         "label": "XLSM",
-        "cells": [
-          "あり。`xl/vbaProject.bin`に格納",
-          "XMLパーツを格納したZIP"
-        ]
+        "cells": ["あり。`xl/vbaProject.bin`に格納", "XMLパーツを格納したZIP"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "なし",
-          "XMLパーツを格納したZIP"
-        ]
+        "cells": ["なし", "XMLパーツを格納したZIP"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "格納可能",
-          "バイナリーパーツを格納したZIP"
-        ]
+        "cells": ["格納可能", "バイナリーパーツを格納したZIP"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "格納可能",
-          "バイナリーファイル"
-        ]
+        "cells": ["格納可能", "バイナリーファイル"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
 }

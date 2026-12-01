@@ -53,20 +53,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Dicipta oleh",
-      "Kodek biasa",
-      "Paling sesuai dimainkan pada"
-    ],
+    "columns": ["Format", "Dicipta oleh", "Kodek biasa", "Paling sesuai dimainkan pada"],
     "rows": [
       {
         "label": "MOV",
-        "cells": [
-          "Apple",
-          "H.264, H.265, ProRes",
-          "Peranti Apple dan program penyuntingan"
-        ]
+        "cells": ["Apple", "H.264, H.265, ProRes", "Peranti Apple dan program penyuntingan"]
       },
       {
         "label": "MP4",
@@ -78,11 +69,7 @@
       },
       {
         "label": "M4V",
-        "cells": [
-          "Apple",
-          "H.264, H.265",
-          "Apple TV, iTunes dan peranti Apple"
-        ]
+        "cells": ["Apple", "H.264, H.265", "Apple TV, iTunes dan peranti Apple"]
       }
     ]
   },
@@ -96,9 +83,5 @@
       "a": "Bukan disebabkan formatnya semata-mata. Saiz bergantung pada kodek dan tetapannya, bukan bekas. MOV dengan H.264 dan MP4 dengan H.264 bagi video sama bersaiz hampir sama."
     }
   ],
-  "related": [
-    "formats/mp4",
-    "formats/m4v",
-    "formats/webm"
-  ]
+  "related": ["formats/mp4", "formats/m4v", "formats/webm"]
 }

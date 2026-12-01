@@ -48,36 +48,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Contourkrommen",
-      "Gecomprimeerd",
-      "Gebruik"
-    ],
+    "columns": ["Formaat", "Contourkrommen", "Gecomprimeerd", "Gebruik"],
     "rows": [
       {
         "label": "OTF (CFF)",
-        "cells": [
-          "Kubisch",
-          "Nee",
-          "Installatie op een computer, drukwerk en ontwerp"
-        ]
+        "cells": ["Kubisch", "Nee", "Installatie op een computer, drukwerk en ontwerp"]
       },
       {
         "label": "TTF",
-        "cells": [
-          "Kwadratisch",
-          "Nee",
-          "Installatie op een computer"
-        ]
+        "cells": ["Kwadratisch", "Nee", "Installatie op een computer"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Beide",
-          "Ja, Brotli",
-          "Websites"
-        ]
+        "cells": ["Beide", "Ja, Brotli", "Websites"]
       }
     ]
   },
@@ -91,9 +74,5 @@
       "a": "Geen van beide is voor elk gebruik beter. Ze bevatten hetzelfde soort lettertypegegevens; het verschil is hoe de contouren worden getekend. Gebruik het bestand dat de maker levert en WOFF2 op het web."
     }
   ],
-  "related": [
-    "formats/ttf",
-    "formats/woff2",
-    "formats/woff"
-  ]
+  "related": ["formats/ttf", "formats/woff2", "formats/woff"]
 }

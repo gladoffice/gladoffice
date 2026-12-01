@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Có nén",
-      "Giữ quyền Unix",
-      "Công dụng thường gặp"
-    ],
+    "columns": ["Định dạng", "Có nén", "Giữ quyền Unix", "Công dụng thường gặp"],
     "rows": [
       {
         "label": "TAR",
-        "cells": [
-          "Không",
-          "Có",
-          "Gom tệp trước khi nén"
-        ]
+        "cells": ["Không", "Có", "Gom tệp trước khi nén"]
       },
       {
         "label": "TAR.GZ",
-        "cells": [
-          "Có, gzip",
-          "Có",
-          "Mã nguồn và phần mềm Linux"
-        ]
+        "cells": ["Có, gzip", "Có", "Mã nguồn và phần mềm Linux"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "Có, từng tệp",
-          "Thường không",
-          "Chia sẻ tệp trên mọi hệ thống"
-        ]
+        "cells": ["Có, từng tệp", "Thường không", "Chia sẻ tệp trên mọi hệ thống"]
       }
     ]
   },
-  "related": [
-    "formats/gz",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/gz", "formats/zip", "formats/7z"]
 }

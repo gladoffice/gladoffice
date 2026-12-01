@@ -8,39 +8,27 @@
     {
       "label": "Extension",
       "value": "`.vcf`",
-      "src": [
-        "apps/web/src/file-kind.ts calendar"
-      ]
+      "src": ["apps/web/src/file-kind.ts calendar"]
     },
     {
       "label": "Media type",
       "value": "`text/vcard` (older files also `text/x-vcard`)",
-      "src": [
-        "general: RFC 6350 section 10.1",
-        "apps/web/src/file-kind.ts text/vcard text/x-vcard"
-      ]
+      "src": ["general: RFC 6350 section 10.1", "apps/web/src/file-kind.ts text/vcard text/x-vcard"]
     },
     {
       "label": "Made by",
       "value": "The versit Consortium, later the IETF",
-      "src": [
-        "general: vCard 2.1 specification; RFC 2426; RFC 6350"
-      ]
+      "src": ["general: vCard 2.1 specification; RFC 2426; RFC 6350"]
     },
     {
       "label": "Kind of file",
       "value": "Plain text: `BEGIN:VCARD` and `END:VCARD` blocks of `NAME:value` lines",
-      "src": [
-        "general: RFC 6350 section 3"
-      ]
+      "src": ["general: RFC 6350 section 3"]
     },
     {
       "label": "Versions",
       "value": "2.1, 3.0 (RFC 2426) and 4.0 (RFC 6350)",
-      "src": [
-        "general: RFC 2426; RFC 6350",
-        "docs/spec/viewers.md › Calendar and contacts"
-      ]
+      "src": ["general: RFC 2426; RFC 6350", "docs/spec/viewers.md › Calendar and contacts"]
     }
   ],
   "sections": [
@@ -50,36 +38,26 @@
         "When you share a contact from a phone, or export an address book from Google Contacts, Apple Contacts or Outlook, you usually get a VCF file. One file can hold a single card or thousands, one after another.",
         "Old phones often write vCard 2.1, with quoted-printable text in a named character set. Newer programs write 3.0 or 4.0 in UTF-8."
       ],
-      "src": [
-        "general: vCard 2.1 specification; RFC 6350; contact program export features"
-      ]
+      "src": ["general: vCard 2.1 specification; RFC 6350; contact program export features"]
     },
     {
       "h2": "What a card holds",
       "list": [
         {
           "text": "`FN` and `N`: the full name and its parts.",
-          "src": [
-            "general: RFC 6350 section 6.2"
-          ]
+          "src": ["general: RFC 6350 section 6.2"]
         },
         {
           "text": "`TEL`, `EMAIL` and `ADR`, each with types such as home, work or cell.",
-          "src": [
-            "general: RFC 6350 sections 6.3 and 6.4"
-          ]
+          "src": ["general: RFC 6350 sections 6.3 and 6.4"]
         },
         {
           "text": "`ORG`, `TITLE`, `BDAY`, `NOTE` and `URL`.",
-          "src": [
-            "general: RFC 6350 sections 6.2, 6.6 and 6.7"
-          ]
+          "src": ["general: RFC 6350 sections 6.2, 6.6 and 6.7"]
         },
         {
           "text": "`PHOTO`: an image stored in the card as base64, or a link to an image elsewhere.",
-          "src": [
-            "general: RFC 6350 section 6.2.4; RFC 2426 section 3.1.4"
-          ]
+          "src": ["general: RFC 6350 section 6.2.4; RFC 2426 section 3.1.4"]
         }
       ]
     }
@@ -95,37 +73,22 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Fields",
-      "Opens in"
-    ],
+    "columns": ["Format", "Fields", "Opens in"],
     "rows": [
       {
         "label": "VCF",
-        "cells": [
-          "Fixed contact fields with types",
-          "Phones, mail and contact programs"
-        ]
+        "cells": ["Fixed contact fields with types", "Phones, mail and contact programs"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Columns that differ by exporting program",
-          "Spreadsheets, contact importers"
-        ]
+        "cells": ["Columns that differ by exporting program", "Spreadsheets, contact importers"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Any columns",
-          "Spreadsheet programs"
-        ]
+        "cells": ["Any columns", "Spreadsheet programs"]
       }
     ],
-    "src": [
-      "general: RFC 6350; RFC 4180; ISO/IEC 29500"
-    ]
+    "src": ["general: RFC 6350; RFC 4180; ISO/IEC 29500"]
   },
   "faq": [
     {
@@ -139,9 +102,7 @@
     {
       "q": "Why are the accents wrong in an old VCF file?",
       "a": "The Calendar & Contacts app decodes vCard 2.1 quoted-printable text in the character set the card names, so accents usually come out right. Without a named character set it reads UTF-8.",
-      "src": [
-        "packages/viewer-calendar/src/vcard.ts rawValue"
-      ]
+      "src": ["packages/viewer-calendar/src/vcard.ts rawValue"]
     }
   ],
   "related": ["formats/ics", "formats/csv", "formats/xlsx"]

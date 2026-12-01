@@ -65,10 +65,5 @@
       "a": "No. Non ha formattatore, analisi statica o completamento automatico; evidenzia la sintassi e abbina le parentesi."
     }
   ],
-  "related": [
-    "formats/ts",
-    "formats/json",
-    "formats/html",
-    "formats/css"
-  ]
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
 }

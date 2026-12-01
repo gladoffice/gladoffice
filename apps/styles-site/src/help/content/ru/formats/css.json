@@ -72,9 +72,5 @@
       "a": "Нет. Он подсвечивает синтаксис и сопоставляет скобки, но не содержит линтера или форматировщика."
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

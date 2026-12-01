@@ -51,9 +51,5 @@
       "text": "Opent en bewaart het als platte tekst zonder uitvoering en zet de regeleinden om."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

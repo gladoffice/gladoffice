@@ -3,12 +3,7 @@
   "description": "Bekijk DXF-CAD-tekeningen in je browser: zoom, verschuif en verberg lagen en sla op als SVG, PNG of vector-PDF. Alleen-lezen, zonder installatie.",
   "h1": "Bekijk DXF-tekeningen en sla ze op als SVG, PNG of PDF",
   "lead": "Open een `.dxf`-tekening uit een CAD-programma, zoom en verschuif, schakel lagen in en uit en sla wat je ziet op als SVG, PNG of PDF van één pagina.",
-  "fan": [
-    "png",
-    "dxf",
-    "svg",
-    "pdf"
-  ],
+  "fan": ["png", "dxf", "svg", "pdf"],
   "glance": [
     {
       "label": "Leest",
@@ -89,9 +84,5 @@
       "a": "Een bestand groter dan 64 MB of met meer dan 2,000,000 entiteiten nadat de blokken zijn uitgewerkt wordt niet getekend. Verwijder ongebruikte blokken in je CAD-programma of sla slechts een deel van de tekening op."
     }
   ],
-  "related": [
-    "apps/svg",
-    "apps/paged",
-    "apps/pdf"
-  ]
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
 }

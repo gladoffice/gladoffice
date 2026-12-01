@@ -49,44 +49,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Größen pro Datei",
-      "Transparenz",
-      "Verwendung"
-    ],
+    "columns": ["Format", "Größen pro Datei", "Transparenz", "Verwendung"],
     "rows": [
       {
         "label": "ICO",
-        "cells": [
-          "Mehrere",
-          "Ja",
-          "Windows-Symbole, Favicons"
-        ]
+        "cells": ["Mehrere", "Ja", "Windows-Symbole, Favicons"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Eine",
-          "Ja",
-          "Favicons und App-Symbole im Web"
-        ]
+        "cells": ["Eine", "Ja", "Favicons und App-Symbole im Web"]
       },
       {
         "label": "SVG",
-        "cells": [
-          "Beliebig, skalierbar",
-          "Ja",
-          "In jede Größe skalierbare Symbole"
-        ]
+        "cells": ["Beliebig, skalierbar", "Ja", "In jede Größe skalierbare Symbole"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/svg"
-  ],
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
   "faq": [
     {
       "q": "Kann ich ein Symbol Pixel für Pixel bearbeiten?",

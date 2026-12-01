@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contiene",
-      "Estándar"
-    ],
+    "columns": ["Formato", "Contiene", "Estándar"],
     "rows": [
       {
         "label": "ICS",
-        "cells": [
-          "Eventos, tareas, zonas horarias",
-          "RFC 5545"
-        ]
+        "cells": ["Eventos, tareas, zonas horarias", "RFC 5545"]
       },
       {
         "label": "VCF",
-        "cells": [
-          "Contactos",
-          "RFC 6350 (vCard 4.0)"
-        ]
+        "cells": ["Contactos", "RFC 6350 (vCard 4.0)"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Cualquier tabla, sin campos fijos",
-          "RFC 4180 (informativo)"
-        ]
+        "cells": ["Cualquier tabla, sin campos fijos", "RFC 4180 (informativo)"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "Reglas diarias, semanales, mensuales y anuales con intervalo, número o fecha final, días de la semana, días del mes y meses elegidos. Las reglas horarias o por minutos solo muestran la primera aparición."
     }
   ],
-  "related": [
-    "formats/vcf",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/vcf", "formats/csv", "formats/xlsx"]
 }

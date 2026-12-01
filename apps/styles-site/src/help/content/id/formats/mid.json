@@ -66,44 +66,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Memuat",
-      "Ukuran",
-      "Bunyi sama di mana saja"
-    ],
+    "columns": ["Format", "Memuat", "Ukuran", "Bunyi sama di mana saja"],
     "rows": [
       {
         "label": "MIDI",
-        "cells": [
-          "Not untuk dimainkan",
-          "Sangat kecil",
-          "Tidak, bergantung pada synthesizer"
-        ]
+        "cells": ["Not untuk dimainkan", "Sangat kecil", "Tidak, bergantung pada synthesizer"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Partitur tertulis",
-          "Sedang",
-          "Tidak, bergantung pada pemutar"
-        ]
+        "cells": ["Partitur tertulis", "Sedang", "Tidak, bergantung pada pemutar"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Rekaman suara terkompresi",
-          "Besar",
-          "Ya"
-        ]
+        "cells": ["Rekaman suara terkompresi", "Besar", "Ya"]
       },
       {
         "label": "WAV",
-        "cells": [
-          "Rekaman suara tanpa kompresi",
-          "Sangat besar",
-          "Ya"
-        ]
+        "cells": ["Rekaman suara tanpa kompresi", "Sangat besar", "Ya"]
       }
     ]
   },
@@ -121,10 +100,5 @@
       "a": "Berkas tipe 2 dan berkas dengan waktu dalam bingkai SMPTE ditolak dengan pesan. Begitu juga berkas dengan lebih dari 200,000 not atau lebih dari 64 trek; bagi dahulu berkas tersebut."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/abc",
-    "formats/mp3",
-    "formats/wav"
-  ]
+  "related": ["formats/musicxml", "formats/abc", "formats/mp3", "formats/wav"]
 }

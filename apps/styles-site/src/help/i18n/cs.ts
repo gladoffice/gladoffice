@@ -14,15 +14,19 @@ export default {
   openApp: 'Otevřít {app}',
   openFormat: 'Otevřít soubory {format}',
   aboutGladOffice: 'O GladOffice',
-  introLead: '{brand} je bezplatný kancelářský balík s otevřeným zdrojovým kódem, který běží ve vašem prohlížeči.',
+  introLead:
+    '{brand} je bezplatný kancelářský balík s otevřeným zdrojovým kódem, který běží ve vašem prohlížeči.',
   introDevice: 'Nic neopustí vaše zařízení',
-  introDeviceText: 'Jen statické soubory, bez aplikačního serveru: celá aplikace běží ve vašem zařízení, takže žádný server nemá přístup k vašim dokumentům. Vše zůstává ve vašem zařízení a nikam se nenahrává.',
+  introDeviceText:
+    'Jen statické soubory, bez aplikačního serveru: celá aplikace běží ve vašem zařízení, takže žádný server nemá přístup k vašim dokumentům. Vše zůstává ve vašem zařízení a nikam se nenahrává.',
   introAccount: 'Bez účtu, bez sledování',
   introAccountText: 'Otevřete a začněte. Registrace není potřeba a nic nesleduje, co děláte.',
   introOffline: 'Funguje offline',
-  introOfflineText: '[Nainstalujte si jej](/#/install) z prohlížeče nebo jako aplikaci pro počítač a pak jej používejte bez připojení.',
+  introOfflineText:
+    '[Nainstalujte si jej](/#/install) z prohlížeče nebo jako aplikaci pro počítač a pak jej používejte bez připojení.',
   introAi: 'AI až po připojení',
-  introAiText: 'AI zůstává vypnutá, dokud ji nepřipojíte: přidejte klíč vlastního poskytovatele nebo nechte agenta ze svého vlastního předplatného AI, například Claude Code nebo Codex, pracovat v GladOffice přes MCP nebo příkazový řádek. GladOffice nemá server AI.',
+  introAiText:
+    'AI zůstává vypnutá, dokud ji nepřipojíte: přidejte klíč vlastního poskytovatele nebo nechte agenta ze svého vlastního předplatného AI, například Claude Code nebo Codex, pracovat v GladOffice přes MCP nebo příkazový řádek. GladOffice nemá server AI.',
   introToggle: 'Zobrazit nebo skrýt podrobnosti',
   atAGlance: 'Stručný přehled',
   facts: 'Základní údaje',
@@ -83,12 +87,15 @@ export default {
   filterNone: 'Žádný formát neodpovídá hledání.',
   convertFrom: 'Z kategorie {category}',
   mapHeading: 'Co lze převést na co',
-  mapHint: 'Vyberte formát a zjistěte, na co jej lze převést. Kliknutím na zvýrazněný formát otevřete stránku převodu nebo aplikaci, která jej převádí.',
-  mapChosen: 'Formát {format} lze převést do dalších formátů ({count}): {list}. Stisknutím Esc zrušíte výběr.',
+  mapHint:
+    'Vyberte formát a zjistěte, na co jej lze převést. Kliknutím na zvýrazněný formát otevřete stránku převodu nebo aplikaci, která jej převádí.',
+  mapChosen:
+    'Formát {format} lze převést do dalších formátů ({count}): {list}. Stisknutím Esc zrušíte výběr.',
   mapCleared: 'Není vybraný žádný formát.',
   moreConversions: 'Všechny převody ({count})',
   mapOpenApp: 'Z formátu {from} do formátu {to} v aplikaci {app}',
-  mapOpenOnly: 'Formát s přerušovaným ohraničením lze v GladOffice otevřít, ale nelze do něj ukládat.',
+  mapOpenOnly:
+    'Formát s přerušovaným ohraničením lze v GladOffice otevřít, ale nelze do něj ukládat.',
   batchLink: 'Převeďte více souborů najednou: Hromadný převod',
   onThisPage: 'Na této stránce',
   sameFile: 'Stejný soubor lze také převést na:',

@@ -3,13 +3,7 @@
   "description": "Przeglądaj czcionki TTF, OTF, WOFF i WOFF2: nazwę, licencję, glify, osie zmienne. Konwertuj na WOFF2 lub TTF. Bez wysyłania i konta.",
   "h1": "Przeglądaj czcionki i konwertuj je na WOFF2 lub TTF",
   "lead": "Otwórz czcionkę TrueType, OpenType, WOFF lub WOFF2, aby odczytać nazwy i licencję, wypróbować siedem rozmiarów i zobaczyć wszystkie znaki. Zapisz ją jako WOFF2 do internetu lub czcionkę komputerową.",
-  "fan": [
-    "woff",
-    "otf",
-    "ttf",
-    "woff2",
-    "css"
-  ],
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
   "glance": [
     {
       "label": "Edytuje czcionkę",
@@ -100,9 +94,5 @@
       "a": "Nie. Aplikacja Czcionka nie konwertuje obrysów CFF na obrysy TrueType."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/site",
-    "apps/text"
-  ]
+  "related": ["apps/design", "apps/site", "apps/text"]
 }

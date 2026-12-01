@@ -78,20 +78,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "全内容を保持",
-      "対応環境",
-      "適した用途"
-    ],
+    "columns": ["形式", "全内容を保持", "対応環境", "適した用途"],
     "rows": [
       {
         "label": "GLAD",
-        "cells": [
-          "はい",
-          "GladOffice",
-          "作業中のファイル"
-        ]
+        "cells": ["はい", "GladOffice", "作業中のファイル"]
       },
       {
         "label": "PPTX",
@@ -103,11 +94,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "外観のみ。編集機能は保持しない",
-          "各種PDFリーダー",
-          "送付と印刷"
-        ]
+        "cells": ["外観のみ。編集機能は保持しない", "各種PDFリーダー", "送付と印刷"]
       },
       {
         "label": "SVG",
@@ -133,10 +120,5 @@
       "a": "はい。フォルダーとして保存するか、`gladoffice design unpack`を実行してください。フォルダーの中身はZIPと同じで、ページも画像も個別のファイルになり、各フィールドは一行ずつ書き出されます。Gitで変更箇所を確認でき、ページを移動しても変わるのは一行だけです。別々のページへの変更はマージできます。手順は[docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)を参照してください。"
     }
   ],
-  "related": [
-    "formats/svg",
-    "formats/pptx",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
 }

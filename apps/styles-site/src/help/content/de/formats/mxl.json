@@ -45,42 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Inhalt",
-      "Größe",
-      "GladOffice"
-    ],
+    "columns": ["Format", "Inhalt", "Größe", "GladOffice"],
     "rows": [
       {
         "label": "MXL",
-        "cells": [
-          "MusicXML in einem ZIP-Archiv",
-          "Klein",
-          "Öffnet"
-        ]
+        "cells": ["MusicXML in einem ZIP-Archiv", "Klein", "Öffnet"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Reiner XML-Text",
-          "Groß",
-          "Öffnet und exportiert"
-        ]
+        "cells": ["Reiner XML-Text", "Groß", "Öffnet und exportiert"]
       },
       {
         "label": "MSCZ",
-        "cells": [
-          "MuseScores eigenes ZIP-Format",
-          "Klein",
-          "Demnächst"
-        ]
+        "cells": ["MuseScores eigenes ZIP-Format", "Klein", "Demnächst"]
       }
     ]
   },
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/zip"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
 }

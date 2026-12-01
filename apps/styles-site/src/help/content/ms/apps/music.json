@@ -3,13 +3,7 @@
   "description": "Tulis dan mainkan skor muzik dalam pelayar. Buka MusicXML, MIDI dan ABC, tambah kord dan iringan, eksport MP3, WAV, FLAC atau skor PDF.",
   "h1": "Tulis, mainkan dan tukar skor muzik dalam pelayar",
   "lead": "Tulis not pada staf, tambah simbol kord dan kumpulan pengiring, dan dengar hasilnya serta-merta. Buka MusicXML, MIDI dan ABC dan eksport audio atau skor boleh cetak.",
-  "fan": [
-    "musicxml",
-    "abc",
-    "mid",
-    "mp3",
-    "pdf"
-  ],
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "Fail anda sendiri",
@@ -118,9 +112,5 @@
       "a": "Ya. Lagu baharu bermula dengan lapan bar kord dan kumpulan pad, arpeggio, bes dan dram yang sudah bermain, jadi anda hanya menulis melodi."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/movie",
-    "apps/text"
-  ]
+  "related": ["apps/audio", "apps/movie", "apps/text"]
 }

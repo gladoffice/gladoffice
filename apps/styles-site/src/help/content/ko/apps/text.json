@@ -3,13 +3,7 @@
   "description": "브라우저에서 Markdown, HTML, JSON, YAML, Python 등 텍스트 파일을 편집하세요. 실시간 미리 보기, Word와 EPUB 내보내기, 다양한 인코딩을 지원하며 업로드나 계정이 필요 없습니다.",
   "h1": "브라우저에서 텍스트, Markdown과 코드 편집",
   "lead": "텍스트 파일을 열고 소스 옆에서 렌더링된 Markdown과 HTML을 확인하며 Markdown을 Word 또는 EPUB로 내보내세요.",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "구문 강조",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Komprimovaný",
-      "Zachovává unixová oprávnění",
-      "Typické použití"
-    ],
+    "columns": ["Formát", "Komprimovaný", "Zachovává unixová oprávnění", "Typické použití"],
     "rows": [
       {
         "label": "TAR",
-        "cells": [
-          "Ne",
-          "Ano",
-          "Spojení souborů před kompresí"
-        ]
+        "cells": ["Ne", "Ano", "Spojení souborů před kompresí"]
       },
       {
         "label": "TAR.GZ",
-        "cells": [
-          "Ano, gzip",
-          "Ano",
-          "Zdrojový kód a software pro Linux"
-        ]
+        "cells": ["Ano, gzip", "Ano", "Zdrojový kód a software pro Linux"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "Ano, každý soubor",
-          "Obvykle ne",
-          "Sdílení souborů na libovolném systému"
-        ]
+        "cells": ["Ano, každý soubor", "Obvykle ne", "Sdílení souborů na libovolném systému"]
       }
     ]
   },
-  "related": [
-    "formats/gz",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/gz", "formats/zip", "formats/7z"]
 }

@@ -73,36 +73,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "编解码器",
-      "同一照片的大小",
-      "可打开的平台"
-    ],
+    "columns": ["格式", "编解码器", "同一照片的大小", "可打开的平台"],
     "rows": [
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "约为JPG的一半",
-          "Apple设备、Safari、部分系统"
-        ]
+        "cells": ["HEVC", "约为JPG的一半", "Apple设备、Safari、部分系统"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "比较基准",
-          "几乎所有平台"
-        ]
+        "cells": ["JPEG", "比较基准", "几乎所有平台"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "约为JPG的一半或更小",
-          "当前浏览器"
-        ]
+        "cells": ["AV1", "约为JPG的一半或更小", "当前浏览器"]
       }
     ]
   },
@@ -116,9 +99,5 @@
       "a": "可以。将GladOffice安装为网页应用后，它会注册`.heic`和`.heif`，让你使用它打开这些文件。"
     }
   ],
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/png"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/png"]
 }

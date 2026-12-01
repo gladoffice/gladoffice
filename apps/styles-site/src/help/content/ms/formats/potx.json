@@ -44,32 +44,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Hasil apabila dibuka",
-      "Disimpan oleh GladOffice"
-    ],
+    "columns": ["Format", "Hasil apabila dibuka", "Disimpan oleh GladOffice"],
     "rows": [
       {
         "label": "POTX",
-        "cells": [
-          "Persembahan baharu mengikut gaya templat",
-          "Tidak, buka sahaja"
-        ]
+        "cells": ["Persembahan baharu mengikut gaya templat", "Tidak, buka sahaja"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Persembahan itu sendiri",
-          "Ya"
-        ]
+        "cells": ["Persembahan itu sendiri", "Ya"]
       },
       {
         "label": "Templat saya",
-        "cells": [
-          "Templat di dalam aplikasi",
-          "Ya, dalam pelayar"
-        ]
+        "cells": ["Templat di dalam aplikasi", "Ya, dalam pelayar"]
       }
     ]
   },
@@ -83,9 +70,5 @@
       "a": "Ya. Persembahan disimpan pada pakej templat asal, jadi induk, tataletak dan tema yang tidak anda ubah mengekalkan XML mereka."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/pptm"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
 }

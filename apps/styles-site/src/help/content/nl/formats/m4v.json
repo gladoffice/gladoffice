@@ -49,44 +49,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Structuur",
-      "Kopieerbeveiliging",
-      "Speelt af in"
-    ],
+    "columns": ["Formaat", "Structuur", "Kopieerbeveiliging", "Speelt af in"],
     "rows": [
       {
         "label": "M4V",
-        "cells": [
-          "MP4",
-          "Soms (FairPlay)",
-          "Apple-apps; andere spelers als het onbeveiligd is"
-        ]
+        "cells": ["MP4", "Soms (FairPlay)", "Apple-apps; andere spelers als het onbeveiligd is"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "Zelden in het bestand",
-          "Bijna elk apparaat, elke browser en app"
-        ]
+        "cells": ["MP4", "Zelden in het bestand", "Bijna elk apparaat, elke browser en app"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "QuickTime",
-          "Nee",
-          "Apple-apparaten, veel spelers en browsers"
-        ]
+        "cells": ["QuickTime", "Nee", "Apple-apparaten, veel spelers en browsers"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/mov",
-    "formats/webm"
-  ],
+  "related": ["formats/mp4", "formats/mov", "formats/webm"],
   "faq": [
     {
       "q": "Kan ik een M4V-bestand hernoemen naar MP4?",

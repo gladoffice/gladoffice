@@ -3,13 +3,7 @@
   "description": "Navrhujte příspěvky, letáky, plakáty, životopisy a pozvánky ze šablon v prohlížeči. Exportujte PNG, JPG, PDF, SVG nebo video. Bez nahrávání a účtu.",
   "h1": "Navrhujte příspěvky, plakáty a letáky v prohlížeči",
   "lead": "Začněte šablonou nebo prázdnou stránkou, vložte text, obrázky, tvary a grafy a exportujte obrázek, PDF, SVG nebo video.",
-  "fan": [
-    "svg",
-    "png",
-    "glad",
-    "jpg",
-    "pdf"
-  ],
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
   "glance": [
     {
       "label": "Velikost obrázku",
@@ -111,11 +105,5 @@
       "a": "Ano. V části Stránky zvolte **Vše**. PDF obsahuje všechny stránky; PNG a JPG se stáhnou jako ZIP s očíslovanými obrázky a SVG jako ZIP se stránkami."
     }
   ],
-  "related": [
-    "apps/site",
-    "apps/slides",
-    "apps/image",
-    "apps/svg",
-    "apps/movie"
-  ]
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
 }

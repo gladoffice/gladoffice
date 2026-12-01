@@ -73,36 +73,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "코덱",
-      "같은 사진의 크기",
-      "열 수 있는 환경"
-    ],
+    "columns": ["형식", "코덱", "같은 사진의 크기", "열 수 있는 환경"],
     "rows": [
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "JPG의 약 절반",
-          "Apple 기기, Safari, 일부 시스템"
-        ]
+        "cells": ["HEVC", "JPG의 약 절반", "Apple 기기, Safari, 일부 시스템"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "기준",
-          "모든 환경"
-        ]
+        "cells": ["JPEG", "기준", "모든 환경"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "JPG의 약 절반 이하",
-          "최신 브라우저"
-        ]
+        "cells": ["AV1", "JPG의 약 절반 이하", "최신 브라우저"]
       }
     ]
   },
@@ -116,9 +99,5 @@
       "a": "네. GladOffice를 웹 앱으로 설치하면 `.heic`와 `.heif`를 등록하므로 해당 파일을 GladOffice로 열 수 있습니다."
     }
   ],
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/png"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/png"]
 }

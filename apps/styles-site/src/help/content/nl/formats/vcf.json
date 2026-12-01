@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Velden",
-      "Opent in"
-    ],
+    "columns": ["Formaat", "Velden", "Opent in"],
     "rows": [
       {
         "label": "VCF",
-        "cells": [
-          "Vaste contactvelden met typen",
-          "Telefoons, e-mail- en contactprogramma's"
-        ]
+        "cells": ["Vaste contactvelden met typen", "Telefoons, e-mail- en contactprogramma's"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Kolommen die verschillen per exportprogramma",
-          "Spreadsheets, contactimporteurs"
-        ]
+        "cells": ["Kolommen die verschillen per exportprogramma", "Spreadsheets, contactimporteurs"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Willekeurige kolommen",
-          "Spreadsheetprogramma's"
-        ]
+        "cells": ["Willekeurige kolommen", "Spreadsheetprogramma's"]
       }
     ]
   },
@@ -98,9 +85,5 @@
       "a": "De app Agenda en contacten decodeert quoted-printable-tekst van vCard 2.1 in de tekenset die de kaart vermeldt, zodat accenten meestal juist verschijnen. Zonder benoemde tekenset leest de app UTF-8."
     }
   ],
-  "related": [
-    "formats/ics",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
 }

@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Delimitatore",
-      "Formattazione e formule",
-      "Tabelle per file"
-    ],
+    "columns": ["Formato", "Delimitatore", "Formattazione e formule", "Tabelle per file"],
     "rows": [
       {
         "label": "CSV",
-        "cells": [
-          "Virgola (a volte punto e virgola)",
-          "No",
-          "Una"
-        ]
+        "cells": ["Virgola (a volte punto e virgola)", "No", "Una"]
       },
       {
         "label": "TSV",
-        "cells": [
-          "Tabulazione",
-          "No",
-          "Una"
-        ]
+        "cells": ["Tabulazione", "No", "Una"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Nessuno, uno ZIP di XML",
-          "Sì",
-          "Molte"
-        ]
+        "cells": ["Nessuno, uno ZIP di XML", "Sì", "Molte"]
       }
     ]
   },
@@ -113,9 +96,5 @@
       "a": "L'app Foglio di calcolo apre fino a 1,048,576 righe per foglio. Come riferimento, un CSV da 45 MB con un milione di righe ha mostrato le prime celle dopo 6–8 secondi in Chrome."
     }
   ],
-  "related": [
-    "formats/tsv",
-    "formats/xlsx",
-    "formats/json"
-  ]
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
 }

@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Header",
-      "Positie en opmaak",
-      "Gebruikt door"
-    ],
+    "columns": ["Formaat", "Header", "Positie en opmaak", "Gebruikt door"],
     "rows": [
       {
         "label": "WebVTT",
@@ -79,19 +74,11 @@
       },
       {
         "label": "SRT",
-        "cells": [
-          "Geen",
-          "Basistags in veel spelers",
-          "Videospelers, editors, ondertitelsites"
-        ]
+        "cells": ["Geen", "Basistags in veel spelers", "Videospelers, editors, ondertitelsites"]
       }
     ]
   },
-  "related": [
-    "formats/srt",
-    "formats/webm",
-    "formats/mp4"
-  ],
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
   "faq": [
     {
       "q": "Kan ik de video met deze ondertitels bekijken in GladOffice?",

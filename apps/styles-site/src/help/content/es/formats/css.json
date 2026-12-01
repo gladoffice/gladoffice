@@ -72,9 +72,5 @@
       "a": "No. Resalta la sintaxis y empareja corchetes, pero no incluye analizador estático ni formateador."
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

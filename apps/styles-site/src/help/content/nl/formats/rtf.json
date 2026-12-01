@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Bestandstype",
-      "Opmaak",
-      "Afbeeldingen"
-    ],
+    "columns": ["Formaat", "Bestandstype", "Opmaak", "Afbeeldingen"],
     "rows": [
       {
         "label": "RTF",
@@ -79,25 +74,13 @@
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP met XML",
-          "Alle Word-opmaak",
-          "Als bestanden, gecomprimeerd"
-        ]
+        "cells": ["ZIP met XML", "Alle Word-opmaak", "Als bestanden, gecomprimeerd"]
       },
       {
         "label": "TXT",
-        "cells": [
-          "Platte tekst",
-          "Geen",
-          "Geen"
-        ]
+        "cells": ["Platte tekst", "Geen", "Geen"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/doc",
-    "formats/txt"
-  ]
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
 }

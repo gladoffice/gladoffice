@@ -3,12 +3,7 @@
   "description": "Sehen Sie GLB, glTF, OBJ und STL im Browser: Umlaufansicht, Drahtgitter, Größe und Dreiecke. Wandeln Sie GLB, OBJ und STL ineinander um. Kostenlos, ohne Upload.",
   "h1": "3D-Modelle im Browser ansehen und konvertieren",
   "lead": "Öffnen Sie eine GLB-, glTF-, OBJ- oder STL-Datei, drehen Sie sie, prüfen Sie Größe und Dreiecke und speichern Sie sie als GLB, OBJ oder STL.",
-  "fan": [
-    "obj",
-    "gltf",
-    "glb",
-    "stl"
-  ],
+  "fan": ["obj", "gltf", "glb", "stl"],
   "glance": [
     {
       "label": "glTF-Dateien",
@@ -107,9 +102,5 @@
       "a": "Nein. Die App 3D-Modell zeigt an und konvertiert. Ihr Dateimenü hat Öffnen und Speichern unter…, aber kein Speichern."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/image",
-    "apps/design"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

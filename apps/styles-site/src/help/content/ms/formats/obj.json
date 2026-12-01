@@ -65,44 +65,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Jenis",
-      "Warna dan tekstur",
-      "Kegunaan biasa"
-    ],
+    "columns": ["Format", "Jenis", "Warna dan tekstur", "Kegunaan biasa"],
     "rows": [
       {
         "label": "OBJ",
-        "cells": [
-          "Teks",
-          "Dalam fail `.mtl` berasingan",
-          "Memindahkan model antara program 3D"
-        ]
+        "cells": ["Teks", "Dalam fail `.mtl` berasingan", "Memindahkan model antara program 3D"]
       },
       {
         "label": "STL",
-        "cells": [
-          "Teks atau binari",
-          "Tiada",
-          "Percetakan 3D"
-        ]
+        "cells": ["Teks atau binari", "Tiada", "Percetakan 3D"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "Binari",
-          "Di dalam fail",
-          "Web, AR dan permainan"
-        ]
+        "cells": ["Binari", "Di dalam fail", "Web, AR dan permainan"]
       }
     ]
   },
-  "related": [
-    "formats/stl",
-    "formats/glb",
-    "formats/gltf"
-  ],
+  "related": ["formats/stl", "formats/glb", "formats/gltf"],
   "faq": [
     {
       "q": "Apakah unit yang digunakan oleh OBJ?",

@@ -56,36 +56,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Estándar",
-      "Legible como texto",
-      "Se abre en"
-    ],
+    "columns": ["Formato", "Estándar", "Legible como texto", "Se abre en"],
     "rows": [
       {
         "label": "MSG",
-        "cells": [
-          "Formato Microsoft",
-          "No, binario",
-          "Outlook, Correo electrónico de GladOffice"
-        ]
+        "cells": ["Formato Microsoft", "No, binario", "Outlook, Correo electrónico de GladOffice"]
       },
       {
         "label": "EML",
-        "cells": [
-          "Estándar de internet",
-          "Sí",
-          "La mayoría de los programas de correo"
-        ]
+        "cells": ["Estándar de internet", "Sí", "La mayoría de los programas de correo"]
       },
       {
         "label": "PST",
-        "cells": [
-          "Formato Microsoft",
-          "No, binario",
-          "Outlook (un buzón completo)"
-        ]
+        "cells": ["Formato Microsoft", "No, binario", "Outlook (un buzón completo)"]
       }
     ]
   },
@@ -103,9 +86,5 @@
       "a": "Correo electrónico lo convierte en un adjunto `.eml` que puedes abrir en otra pestaña o guardar."
     }
   ],
-  "related": [
-    "formats/eml",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
 }

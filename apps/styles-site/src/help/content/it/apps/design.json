@@ -3,13 +3,7 @@
   "description": "Crea post social, volantini, poster, CV e inviti da modelli nel browser. Esporta PNG, JPG, PDF, SVG o video. Senza upload né account.",
   "h1": "Crea post, poster e volantini nel browser",
   "lead": "Parti da un modello o da una pagina vuota, disponi testo, immagini, forme e grafici ed esporta un'immagine, un PDF, un SVG o un video.",
-  "fan": [
-    "svg",
-    "png",
-    "glad",
-    "jpg",
-    "pdf"
-  ],
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
   "glance": [
     {
       "label": "Dimensioni immagine",
@@ -111,11 +105,5 @@
       "a": "Sì. Scegli **Tutte** sotto Pagine. Un PDF contiene ogni pagina; PNG e JPG vengono scaricati in uno ZIP di immagini numerate e SVG in uno ZIP di pagine."
     }
   ],
-  "related": [
-    "apps/site",
-    "apps/slides",
-    "apps/image",
-    "apps/svg",
-    "apps/movie"
-  ]
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
 }

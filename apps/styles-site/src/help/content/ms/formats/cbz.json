@@ -61,47 +61,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Arkib di dalamnya",
-      "Boleh dibuka dalam GladOffice"
-    ],
+    "columns": ["Format", "Arkib di dalamnya", "Boleh dibuka dalam GladOffice"],
     "rows": [
       {
         "label": "CBZ",
-        "cells": [
-          "ZIP",
-          "Ya"
-        ]
+        "cells": ["ZIP", "Ya"]
       },
       {
         "label": "CBR",
-        "cells": [
-          "RAR",
-          "Tidak"
-        ]
+        "cells": ["RAR", "Tidak"]
       },
       {
         "label": "CB7",
-        "cells": [
-          "7z",
-          "Tidak"
-        ]
+        "cells": ["7z", "Tidak"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Tiada, halaman dalam satu dokumen",
-          "Ya, dalam aplikasi PDF"
-        ]
+        "cells": ["Tiada, halaman dalam satu dokumen", "Ya, dalam aplikasi PDF"]
       }
     ]
   },
-  "related": [
-    "formats/zip",
-    "formats/epub",
-    "formats/pdf"
-  ],
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
   "faq": [
     {
       "q": "Bagaimanakah saya melihat fail di dalam CBZ?",

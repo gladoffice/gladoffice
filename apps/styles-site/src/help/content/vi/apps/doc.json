@@ -3,13 +3,7 @@
   "description": "Soạn và sửa tài liệu Word trong trình duyệt. Mở DOCX, DOC, ODT, RTF, theo dõi thay đổi và xuất PDF, HTML hoặc EPUB. Không tải lên, không tài khoản.",
   "h1": "Soạn và sửa tài liệu Word trong trình duyệt",
   "lead": "Mở tệp DOCX, DOC, ODT và RTF, chỉnh sửa với nhận xét và theo dõi thay đổi, rồi xuất PDF, trang web và sách điện tử.",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "Định dạng cũ",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

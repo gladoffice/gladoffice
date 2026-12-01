@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Chứa",
-      "Văn bản hay nhị phân",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Chứa", "Văn bản hay nhị phân", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "MusicXML",
@@ -80,27 +75,15 @@
       },
       {
         "label": "MXL",
-        "cells": [
-          "Giống vậy, có nén",
-          "Tệp lưu trữ ZIP",
-          "Cùng bản nhạc, tệp nhỏ hơn"
-        ]
+        "cells": ["Giống vậy, có nén", "Tệp lưu trữ ZIP", "Cùng bản nhạc, tệp nhỏ hơn"]
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Phát gì, khi nào",
-          "Nhị phân",
-          "Phát trên nhạc cụ và bộ phối nhạc"
-        ]
+        "cells": ["Phát gì, khi nào", "Nhị phân", "Phát trên nhạc cụ và bộ phối nhạc"]
       },
       {
         "label": "ABC",
-        "cells": [
-          "Giai điệu bằng chữ",
-          "Văn bản thuần",
-          "Dân ca gõ thủ công"
-        ]
+        "cells": ["Giai điệu bằng chữ", "Văn bản thuần", "Dân ca gõ thủ công"]
       }
     ]
   },
@@ -118,10 +101,5 @@
       "a": "Chưa: sắp có mở `.mscz`. Trước đó, xuất MusicXML từ MuseScore rồi mở tệp đó."
     }
   ],
-  "related": [
-    "formats/mxl",
-    "formats/mid",
-    "formats/abc",
-    "formats/gladmusic"
-  ]
+  "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
 }

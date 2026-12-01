@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Contenu",
-      "Texte ou binaire",
-      "Idéal pour"
-    ],
+    "columns": ["Format", "Contenu", "Texte ou binaire", "Idéal pour"],
     "rows": [
       {
         "label": "MusicXML",
@@ -88,19 +83,11 @@
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Quoi jouer et quand",
-          "Binaire",
-          "Lecture sur instruments et séquenceurs"
-        ]
+        "cells": ["Quoi jouer et quand", "Binaire", "Lecture sur instruments et séquenceurs"]
       },
       {
         "label": "ABC",
-        "cells": [
-          "Mélodies en lettres",
-          "Texte brut",
-          "Mélodies traditionnelles saisies à la main"
-        ]
+        "cells": ["Mélodies en lettres", "Texte brut", "Mélodies traditionnelles saisies à la main"]
       }
     ]
   },
@@ -118,10 +105,5 @@
       "a": "Pas encore : l’ouverture des `.mscz` arrive prochainement. En attendant, exportez en MusicXML depuis MuseScore et ouvrez ce fichier."
     }
   ],
-  "related": [
-    "formats/mxl",
-    "formats/mid",
-    "formats/abc",
-    "formats/gladmusic"
-  ]
+  "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
 }

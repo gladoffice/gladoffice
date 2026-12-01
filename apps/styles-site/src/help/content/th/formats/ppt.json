@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "ปี",
-      "ชนิดไฟล์",
-      "เปิดได้ด้วย"
-    ],
+    "columns": ["รูปแบบ", "ปี", "ชนิดไฟล์", "เปิดได้ด้วย"],
     "rows": [
       {
         "label": "PPT",
-        "cells": [
-          "รุ่นปี 1997 ถึง 2003",
-          "ระเบียนไบนารี",
-          "PowerPoint, Impress, Keynote"
-        ]
+        "cells": ["รุ่นปี 1997 ถึง 2003", "ระเบียนไบนารี", "PowerPoint, Impress, Keynote"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "ปี 2007 เป็นต้นไป",
-          "ZIP ที่มี XML",
-          "โปรแกรมสไลด์แทบทุกตัว"
-        ]
+        "cells": ["ปี 2007 เป็นต้นไป", "ZIP ที่มี XML", "โปรแกรมสไลด์แทบทุกตัว"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OpenDocument",
-          "ZIP ที่มี XML",
-          "Impress, PowerPoint, Keynote"
-        ]
+        "cells": ["OpenDocument", "ZIP ที่มี XML", "Impress, PowerPoint, Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/key"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
 }

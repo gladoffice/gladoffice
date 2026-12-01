@@ -98,42 +98,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "レイヤー",
-      "可逆",
-      "開けるソフト"
-    ],
+    "columns": ["形式", "レイヤー", "可逆", "開けるソフト"],
     "rows": [
       {
         "label": "PSD",
-        "cells": [
-          "あり",
-          "はい",
-          "Photoshopやレイヤー対応の編集ソフト"
-        ]
+        "cells": ["あり", "はい", "Photoshopやレイヤー対応の編集ソフト"]
       },
       {
         "label": "TIFF",
-        "cells": [
-          "Photoshop拡張を使う場合のみ",
-          "はい",
-          "ほとんどの画像ソフト"
-        ]
+        "cells": ["Photoshop拡張を使う場合のみ", "はい", "ほとんどの画像ソフト"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "なし",
-          "はい",
-          "あらゆるソフト"
-        ]
+        "cells": ["なし", "はい", "あらゆるソフト"]
       }
     ]
   },
-  "related": [
-    "formats/tiff",
-    "formats/png",
-    "formats/jpg"
-  ]
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
 }

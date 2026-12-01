@@ -68,20 +68,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Formatowanie",
-      "Otwiera się w",
-      "Zastosowanie"
-    ],
+    "columns": ["Format", "Formatowanie", "Otwiera się w", "Zastosowanie"],
     "rows": [
       {
         "label": "TXT",
-        "cells": [
-          "Brak",
-          "Dowolny edytor tekstu",
-          "Notatki, dzienniki, dane, kod"
-        ]
+        "cells": ["Brak", "Dowolny edytor tekstu", "Notatki, dzienniki, dane, kod"]
       },
       {
         "label": "Markdown",
@@ -109,12 +100,7 @@
       }
     ]
   },
-  "related": [
-    "formats/md",
-    "formats/log",
-    "formats/csv",
-    "formats/rtf"
-  ],
+  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf"],
   "faq": [
     {
       "q": "Czy mogę zmienić rozszerzenie pliku .txt na inne?",

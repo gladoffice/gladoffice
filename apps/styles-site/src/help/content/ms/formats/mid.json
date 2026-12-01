@@ -66,44 +66,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kandungan",
-      "Saiz",
-      "Bunyi sama di mana-mana"
-    ],
+    "columns": ["Format", "Kandungan", "Saiz", "Bunyi sama di mana-mana"],
     "rows": [
       {
         "label": "MIDI",
-        "cells": [
-          "Not untuk dimainkan",
-          "Sangat kecil",
-          "Tidak, bergantung pada pensintesis"
-        ]
+        "cells": ["Not untuk dimainkan", "Sangat kecil", "Tidak, bergantung pada pensintesis"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Skor bertulis",
-          "Sederhana",
-          "Tidak, bergantung pada pemain"
-        ]
+        "cells": ["Skor bertulis", "Sederhana", "Tidak, bergantung pada pemain"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Bunyi rakaman, termampat",
-          "Besar",
-          "Ya"
-        ]
+        "cells": ["Bunyi rakaman, termampat", "Besar", "Ya"]
       },
       {
         "label": "WAV",
-        "cells": [
-          "Bunyi rakaman, tidak dimampatkan",
-          "Sangat besar",
-          "Ya"
-        ]
+        "cells": ["Bunyi rakaman, tidak dimampatkan", "Sangat besar", "Ya"]
       }
     ]
   },
@@ -121,10 +100,5 @@
       "a": "Fail jenis 2 dan fail dengan pemasaan bingkai SMPTE ditolak dengan mesej. Begitu juga fail dengan lebih daripada 200,000 not atau lebih daripada 64 trek; bahagikannya dahulu."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/abc",
-    "formats/mp3",
-    "formats/wav"
-  ]
+  "related": ["formats/musicxml", "formats/abc", "formats/mp3", "formats/wav"]
 }

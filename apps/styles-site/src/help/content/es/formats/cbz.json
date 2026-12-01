@@ -61,47 +61,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Paquete interior",
-      "Se abre en GladOffice"
-    ],
+    "columns": ["Formato", "Paquete interior", "Se abre en GladOffice"],
     "rows": [
       {
         "label": "CBZ",
-        "cells": [
-          "ZIP",
-          "Sí"
-        ]
+        "cells": ["ZIP", "Sí"]
       },
       {
         "label": "CBR",
-        "cells": [
-          "RAR",
-          "No"
-        ]
+        "cells": ["RAR", "No"]
       },
       {
         "label": "CB7",
-        "cells": [
-          "7z",
-          "No"
-        ]
+        "cells": ["7z", "No"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Ninguno; páginas en un documento",
-          "Sí, en PDF"
-        ]
+        "cells": ["Ninguno; páginas en un documento", "Sí, en PDF"]
       }
     ]
   },
-  "related": [
-    "formats/zip",
-    "formats/epub",
-    "formats/pdf"
-  ],
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
   "faq": [
     {
       "q": "¿Cómo veo los archivos dentro de un CBZ?",

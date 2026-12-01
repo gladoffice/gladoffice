@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Nén",
-      "Thẻ",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Nén", "Thẻ", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "FLAC",
@@ -80,27 +75,15 @@
       },
       {
         "label": "WAV",
-        "cells": [
-          "Không có",
-          "Ít hỗ trợ",
-          "Ghi và chỉnh sửa"
-        ]
+        "cells": ["Không có", "Ít hỗ trợ", "Ghi và chỉnh sửa"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Mất dữ liệu",
-          "ID3",
-          "Phát ở mọi nơi"
-        ]
+        "cells": ["Mất dữ liệu", "ID3", "Phát ở mọi nơi"]
       },
       {
         "label": "Apple Lossless (M4A)",
-        "cells": [
-          "Không mất dữ liệu",
-          "Thẻ MP4",
-          "Nhạc không mất dữ liệu trên thiết bị Apple"
-        ]
+        "cells": ["Không mất dữ liệu", "Thẻ MP4", "Nhạc không mất dữ liệu trên thiết bị Apple"]
       }
     ]
   },
@@ -114,9 +97,5 @@
       "a": "Không sau khi chỉnh sửa. FLAC do ứng dụng Âm thanh ghi chỉ có khối `STREAMINFO`. Lưu không thay đổi sẽ ghi lại tệp gốc."
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/mp3",
-    "formats/ogg"
-  ]
+  "related": ["formats/wav", "formats/mp3", "formats/ogg"]
 }

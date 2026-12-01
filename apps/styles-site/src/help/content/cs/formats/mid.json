@@ -66,44 +66,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Obsahuje",
-      "Velikost",
-      "Zní všude stejně"
-    ],
+    "columns": ["Formát", "Obsahuje", "Velikost", "Zní všude stejně"],
     "rows": [
       {
         "label": "MIDI",
-        "cells": [
-          "Noty k přehrání",
-          "Velmi malý",
-          "Ne, záleží na syntezátoru"
-        ]
+        "cells": ["Noty k přehrání", "Velmi malý", "Ne, záleží na syntezátoru"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Zapsaná partitura",
-          "Střední",
-          "Ne, záleží na přehrávači"
-        ]
+        "cells": ["Zapsaná partitura", "Střední", "Ne, záleží na přehrávači"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Nahraný zvuk, komprimovaný",
-          "Velký",
-          "Ano"
-        ]
+        "cells": ["Nahraný zvuk, komprimovaný", "Velký", "Ano"]
       },
       {
         "label": "WAV",
-        "cells": [
-          "Nahraný zvuk, nekomprimovaný",
-          "Velmi velký",
-          "Ano"
-        ]
+        "cells": ["Nahraný zvuk, nekomprimovaný", "Velmi velký", "Ano"]
       }
     ]
   },
@@ -121,10 +100,5 @@
       "a": "Soubory typu 2 a soubory časované ve snímcích SMPTE odmítne se zprávou. Stejně tak soubory s více než 200 000 notami nebo 64 stopami; vy nejprve rozdělte."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/abc",
-    "formats/mp3",
-    "formats/wav"
-  ]
+  "related": ["formats/musicxml", "formats/abc", "formats/mp3", "formats/wav"]
 }

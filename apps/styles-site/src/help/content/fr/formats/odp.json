@@ -61,40 +61,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Norme",
-      "Par défaut dans"
-    ],
+    "columns": ["Format", "Norme", "Par défaut dans"],
     "rows": [
       {
         "label": "ODP",
-        "cells": [
-          "OASIS, ISO/IEC 26300",
-          "LibreOffice Impress"
-        ]
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "ECMA-376, ISO/IEC 29500",
-          "PowerPoint"
-        ]
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
       },
       {
         "label": "KEY",
-        "cells": [
-          "Aucune, propre à Apple",
-          "Keynote"
-        ]
+        "cells": ["Aucune, propre à Apple", "Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/ppt",
-    "formats/key"
-  ],
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
   "faq": [
     {
       "q": "Un ODP conserve-t-il tout après modification dans GladOffice ?",

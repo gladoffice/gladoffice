@@ -66,42 +66,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "同一张照片的文件大小",
-      "支持无损压缩",
-      "可打开的平台"
-    ],
+    "columns": ["格式", "同一张照片的文件大小", "支持无损压缩", "可打开的平台"],
     "rows": [
       {
         "label": "JPEG XL",
-        "cells": [
-          "比JPG小",
-          "支持",
-          "Safari、Chrome、Firefox及部分图像处理程序"
-        ]
+        "cells": ["比JPG小", "支持", "Safari、Chrome、Firefox及部分图像处理程序"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "约为JPG的一半",
-          "支持",
-          "当前浏览器"
-        ]
+        "cells": ["约为JPG的一半", "支持", "当前浏览器"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "比较基准",
-          "不支持",
-          "几乎所有平台"
-        ]
+        "cells": ["比较基准", "不支持", "几乎所有平台"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/webp"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
 }

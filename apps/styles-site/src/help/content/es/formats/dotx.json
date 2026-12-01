@@ -54,10 +54,5 @@
       "text": "Abre y edita plantillas DOTX y DOTM, las guarda como plantillas y crea documentos DOCX a partir de ellas."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/docm",
-    "formats/potx",
-    "formats/xltx"
-  ]
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
 }

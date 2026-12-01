@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "เสียง",
-      "คอนเทนเนอร์",
-      "แท็กและปก"
-    ],
+    "columns": ["รูปแบบ", "เสียง", "คอนเทนเนอร์", "แท็กและปก"],
     "rows": [
       {
         "label": "AAC",
-        "cells": [
-          "AAC",
-          "ไม่มี (เฟรม ADTS)",
-          "พบไม่บ่อย"
-        ]
+        "cells": ["AAC", "ไม่มี (เฟรม ADTS)", "พบไม่บ่อย"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC หรือ Apple Lossless",
-          "MP4",
-          "มี"
-        ]
+        "cells": ["AAC หรือ Apple Lossless", "MP4", "มี"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "ไม่มี (เฟรม MP3)",
-          "มี ID3"
-        ]
+        "cells": ["MP3", "ไม่มี (เฟรม MP3)", "มี ID3"]
       }
     ]
   },
@@ -106,9 +89,5 @@
       "a": "ไม่ได้ใน GladOffice แอปเสียงถอดรหัสแล้วเข้ารหัสใหม่ที่ 192 kbit/s เมื่อบันทึก M4A จึงสูญเสียรายละเอียดเล็กน้อย"
     }
   ],
-  "related": [
-    "formats/m4a",
-    "formats/mp3",
-    "formats/opus"
-  ]
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
 }

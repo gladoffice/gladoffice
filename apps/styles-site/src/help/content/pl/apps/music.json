@@ -3,13 +3,7 @@
   "description": "Pisz i odtwarzaj nuty w przeglądarce. Otwieraj MusicXML, MIDI, ABC, dodawaj akordy i akompaniament, eksportuj MP3, WAV, FLAC lub partyturę PDF.",
   "h1": "Pisz, odtwarzaj i konwertuj nuty w przeglądarce",
   "lead": "Zapisuj nuty na pięciolinii, dodawaj symbole akordów i zespół akompaniujący, od razu słuchaj wyniku. Otwieraj MusicXML, MIDI i ABC, eksportuj audio lub partyturę do druku.",
-  "fan": [
-    "musicxml",
-    "abc",
-    "mid",
-    "mp3",
-    "pdf"
-  ],
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "Własne pliki",
@@ -118,9 +112,5 @@
       "a": "Tak. Nowy utwór zaczyna się od ośmiu taktów akordów z grającymi już ścieżkami Pad, Arpeggio, Bas i Perkusja, więc piszesz tylko melodię."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/movie",
-    "apps/text"
-  ]
+  "related": ["apps/audio", "apps/movie", "apps/text"]
 }

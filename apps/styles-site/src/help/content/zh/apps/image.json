@@ -3,13 +3,7 @@
   "description": "使用图层、选区、画笔、修饰工具和曲线编辑照片。可打开PSD、HEIC、TIFF和AVIF。免费，无需上传或注册账号，可离线使用。",
   "h1": "在浏览器中使用图层编辑照片和图像",
   "lead": "打开照片、屏幕截图或Photoshop文件，使用图层、选区、画笔和修饰工具进行编辑，并保存为PNG、JPEG、WebP、AVIF、TIFF、PSD、GIF、TGA、BMP或ICO。",
-  "fan": [
-    "webp",
-    "png",
-    "jpg",
-    "psd",
-    "heic"
-  ],
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
   "glance": [
     {
       "label": "保存为PNG",
@@ -222,9 +216,5 @@
       "a": "要去除的物体与其他线条或边缘相交时，例如栅栏前的人，可开启**AI**。处理草地、碎石等大片纹理或小斑点时，请关闭它：纹理填充能保留这些区域的原始分辨率，而模型只处理以该区域为中心、边长512 px的正方形。"
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
 }

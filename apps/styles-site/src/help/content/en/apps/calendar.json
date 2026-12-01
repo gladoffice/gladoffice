@@ -3,13 +3,7 @@
   "description": "View .ics calendars as a list or month and .vcf contacts with their details, in your browser. Export events or contacts to CSV or Excel. No account.",
   "h1": "View ICS calendars and VCF contacts, and export them to a spreadsheet",
   "lead": "Open a calendar file to see its events by date or in a month view, or a contacts file to see every card. Save either as CSV or XLSX, one row per event or contact.",
-  "fan": [
-    "vcf",
-    "csv",
-    "ics",
-    "xlsx",
-    "eml"
-  ],
+  "fan": ["vcf", "csv", "ics", "xlsx", "eml"],
   "glance": [
     {
       "label": "Edits events or contacts",
@@ -22,9 +16,7 @@
     {
       "label": "Shows from calendars",
       "text": "Events (`VEVENT`). To-dos and journal entries are not shown.",
-      "src": [
-        "packages/viewer-calendar/src/ics.ts parseIcs VEVENT"
-      ]
+      "src": ["packages/viewer-calendar/src/ics.ts parseIcs VEVENT"]
     },
     {
       "label": "Reads contacts in",
@@ -141,9 +133,7 @@
       "list": [
         {
           "text": "Rules that repeat every hour or every minute are not expanded or described: such an event shows only its first time.",
-          "src": [
-            "packages/viewer-calendar/src/ics.ts parseRule"
-          ]
+          "src": ["packages/viewer-calendar/src/ics.ts parseRule"]
         },
         {
           "text": "Attendees and reminders are not shown. The organizer is shown in the details but is not exported.",
@@ -154,15 +144,11 @@
         },
         {
           "text": "When a calendar names a time zone the browser does not know, the zone's standard offset from the file is used, without daylight saving time.",
-          "src": [
-            "packages/viewer-calendar/src/ics.ts parseIcs offsets"
-          ]
+          "src": ["packages/viewer-calendar/src/ics.ts parseIcs offsets"]
         },
         {
           "text": "Contact photos, phone and email types and websites are not exported.",
-          "src": [
-            "packages/viewer-calendar/src/table.ts contactRows"
-          ]
+          "src": ["packages/viewer-calendar/src/table.ts contactRows"]
         }
       ]
     }
@@ -187,9 +173,7 @@
     {
       "q": "Why does a phone number start with an apostrophe in the CSV?",
       "a": "A value that starts with `=`, `@` or a plus or minus sign followed by a letter could run as a formula in a spreadsheet, so it is written as text with a leading apostrophe. Ordinary phone numbers such as `+1 555 0100` are written as they are.",
-      "src": [
-        "packages/viewer-calendar/src/table.ts writeCsv"
-      ]
+      "src": ["packages/viewer-calendar/src/table.ts writeCsv"]
     }
   ],
   "related": ["apps/sheet", "apps/email", "apps/text"]

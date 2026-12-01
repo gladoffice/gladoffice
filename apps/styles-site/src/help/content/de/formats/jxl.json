@@ -66,42 +66,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Dateigröße beim selben Foto",
-      "Verlustfreie Option",
-      "Öffnet in"
-    ],
+    "columns": ["Format", "Dateigröße beim selben Foto", "Verlustfreie Option", "Öffnet in"],
     "rows": [
       {
         "label": "JPEG XL",
-        "cells": [
-          "Kleiner als JPG",
-          "Ja",
-          "Safari, Chrome, Firefox und einige Bildprogramme"
-        ]
+        "cells": ["Kleiner als JPG", "Ja", "Safari, Chrome, Firefox und einige Bildprogramme"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Etwa halb so groß wie JPG",
-          "Ja",
-          "Aktuellen Browsern"
-        ]
+        "cells": ["Etwa halb so groß wie JPG", "Ja", "Aktuellen Browsern"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Vergleichsbasis",
-          "Nein",
-          "Allen Programmen"
-        ]
+        "cells": ["Vergleichsbasis", "Nein", "Allen Programmen"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/webp"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
 }

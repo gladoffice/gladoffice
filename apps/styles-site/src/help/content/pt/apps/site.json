@@ -3,13 +3,7 @@
   "description": "Crie sites, landing pages e telas de apps móveis em uma tela de design e exporte HTML e CSS responsivos. Grátis, no navegador, sem envio nem conta.",
   "h1": "Crie um site ou app e exporte como HTML",
   "lead": "Organize páginas em uma tela de design, confira em larguras de computador, tablet e celular e exporte uma pasta de HTML e CSS para qualquer hospedagem web.",
-  "fan": [
-    "png",
-    "glad",
-    "html",
-    "css",
-    "pdf"
-  ],
+  "fan": ["png", "glad", "html", "css", "pdf"],
   "glance": [
     {
       "label": "Tela de design",
@@ -104,9 +98,5 @@
       "a": "Sim. A exportação é HTML e CSS comuns. Você pode abrir arquivos `.html` no [app Código e texto](apps/text)."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/text",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/text", "apps/svg"]
 }

@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert WOFF to WOFF2",
     "text": "WOFF compresses each table on its own with zlib. WOFF2 compresses the whole font with Brotli and is the format current browsers and font services use. If a site still lists only a WOFF, adding the WOFF2 lets browsers take the newer file.",
-    "src": [
-      "general: W3C WOFF File Format 1.0 and 2.0; CSS Fonts Module @font-face src"
-    ]
+    "src": ["general: W3C WOFF File Format 1.0 and 2.0; CSS Fonts Module @font-face src"]
   },
   "steps": [
     {
@@ -42,23 +40,17 @@
     },
     {
       "text": "TrueType or CFF outlines, as the font had them.",
-      "src": [
-        "packages/viewer-font/src/woff2-write.ts flavor"
-      ]
+      "src": ["packages/viewer-font/src/woff2-write.ts flavor"]
     },
     {
       "text": "The font name, so `@font-face` rules that name the family keep working.",
-      "src": [
-        "packages/viewer-font/src/woff2-write.ts every table"
-      ]
+      "src": ["packages/viewer-font/src/woff2-write.ts every table"]
     }
   ],
   "changes": [
     {
       "text": "The WOFF metadata block and private data block are not carried over.",
-      "src": [
-        "packages/viewer-font/src/woff.ts woffToSfnt"
-      ]
+      "src": ["packages/viewer-font/src/woff.ts woffToSfnt"]
     },
     {
       "text": "How much smaller the file gets depends on the font. GladOffice's Brotli compressor and its untransformed outline tables pack less tightly than Google's encoder, so the gain over WOFF can be small.",
@@ -79,9 +71,7 @@
     {
       "q": "Should I keep the WOFF on my site?",
       "a": "Only for very old browsers. List the WOFF2 first in `@font-face`; browsers that read it never download the WOFF.",
-      "src": [
-        "general: CSS Fonts Module @font-face src fallback order"
-      ]
+      "src": ["general: CSS Fonts Module @font-face src fallback order"]
     }
   ]
 }

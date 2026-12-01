@@ -49,32 +49,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Zellen gespeichert als",
-      "Gelesen von"
-    ],
+    "columns": ["Format", "Zellen gespeichert als", "Gelesen von"],
     "rows": [
       {
         "label": "XLSB",
-        "cells": [
-          "Binäre Datensätze",
-          "Excel und einige andere Programme"
-        ]
+        "cells": ["Binäre Datensätze", "Excel und einige andere Programme"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "XML",
-          "Excel und die meisten Tabellenkalkulationen"
-        ]
+        "cells": ["XML", "Excel und die meisten Tabellenkalkulationen"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Binäre Datensätze in einer Datei",
-          "Excel und die meisten Tabellenkalkulationen"
-        ]
+        "cells": ["Binäre Datensätze in einer Datei", "Excel und die meisten Tabellenkalkulationen"]
       }
     ]
   },
@@ -88,9 +75,5 @@
       "a": "Nein. GladOffice führt niemals Makros aus, und die `.xlsx`-Kopie behält sie nicht bei."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
 }

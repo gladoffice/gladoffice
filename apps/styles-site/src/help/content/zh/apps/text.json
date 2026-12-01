@@ -3,13 +3,7 @@
   "description": "在浏览器中编辑Markdown、HTML、JSON、YAML、Python和其他文本文件。支持实时预览、Word和EPUB导出及各种编码。无需上传或注册账号。",
   "h1": "在浏览器中编辑文本、Markdown和代码",
   "lead": "打开任何文本文件，在源代码旁预览Markdown和HTML，并将Markdown导出为Word或EPUB。",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "语法高亮",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

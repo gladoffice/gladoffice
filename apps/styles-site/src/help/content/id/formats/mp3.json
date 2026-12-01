@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kompresi",
-      "Diputar di",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Kompresi", "Diputar di", "Cocok untuk"],
     "rows": [
       {
         "label": "MP3",
@@ -104,11 +99,7 @@
       },
       {
         "label": "WAV",
-        "cells": [
-          "Tidak ada",
-          "Semua program audio",
-          "Pengeditan dan perekaman"
-        ]
+        "cells": ["Tidak ada", "Semua program audio", "Pengeditan dan perekaman"]
       }
     ]
   },
@@ -122,9 +113,5 @@
       "a": "Tidak. Program lisensi paten MP3 berakhir pada 2017, dan siapa pun boleh membuat encoder atau decoder MP3."
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/m4a",
-    "formats/flac"
-  ]
+  "related": ["formats/wav", "formats/m4a", "formats/flac"]
 }

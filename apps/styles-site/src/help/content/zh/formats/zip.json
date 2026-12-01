@@ -76,52 +76,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "压缩方式",
-      "存储内容",
-      "GladOffice支持情况"
-    ],
+    "columns": ["格式", "压缩方式", "存储内容", "GladOffice支持情况"],
     "rows": [
       {
         "label": "ZIP",
-        "cells": [
-          "各文件独立压缩，通常使用Deflate",
-          "多个文件和文件夹",
-          "在压缩包应用中打开"
-        ]
+        "cells": ["各文件独立压缩，通常使用Deflate", "多个文件和文件夹", "在压缩包应用中打开"]
       },
       {
         "label": "7z",
-        "cells": [
-          "文件按块一起压缩，通常使用LZMA2",
-          "多个文件和文件夹",
-          "可以打开；保存为ZIP"
-        ]
+        "cells": ["文件按块一起压缩，通常使用LZMA2", "多个文件和文件夹", "可以打开；保存为ZIP"]
       },
       {
         "label": "TAR",
-        "cells": [
-          "无",
-          "带Unix权限的多个文件",
-          "可以打开；保存为ZIP"
-        ]
+        "cells": ["无", "带Unix权限的多个文件", "可以打开；保存为ZIP"]
       },
       {
         "label": "GZ",
-        "cells": [
-          "单个数据流使用Deflate",
-          "单个文件，通常是TAR",
-          "可以打开；保存为ZIP"
-        ]
+        "cells": ["单个数据流使用Deflate", "单个文件，通常是TAR", "可以打开；保存为ZIP"]
       },
       {
         "label": "RAR",
-        "cells": [
-          "专有方法",
-          "多个文件和文件夹",
-          "不支持打开"
-        ]
+        "cells": ["专有方法", "多个文件和文件夹", "不支持打开"]
       }
     ]
   },
@@ -135,11 +110,5 @@
       "a": "GladOffice按扩展名选择应用。`.docx`会在文档应用中打开，`.epub`会在电子书应用中打开。要按压缩包查看这类文件的内容，请复制一份，将副本扩展名改为`.zip`。"
     }
   ],
-  "related": [
-    "formats/7z",
-    "formats/tar",
-    "formats/gz",
-    "formats/cbz",
-    "formats/epub"
-  ]
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
 }

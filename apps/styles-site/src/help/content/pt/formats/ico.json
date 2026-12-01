@@ -49,44 +49,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Tamanhos em um arquivo",
-      "Transparência",
-      "Usado para"
-    ],
+    "columns": ["Formato", "Tamanhos em um arquivo", "Transparência", "Usado para"],
     "rows": [
       {
         "label": "ICO",
-        "cells": [
-          "Vários",
-          "Sim",
-          "Ícones do Windows, favicons"
-        ]
+        "cells": ["Vários", "Sim", "Ícones do Windows, favicons"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Um",
-          "Sim",
-          "Favicons e ícones de apps na web"
-        ]
+        "cells": ["Um", "Sim", "Favicons e ícones de apps na web"]
       },
       {
         "label": "SVG",
-        "cells": [
-          "Qualquer um, é escalável",
-          "Sim",
-          "Ícones que se ajustam a qualquer tamanho"
-        ]
+        "cells": ["Qualquer um, é escalável", "Sim", "Ícones que se ajustam a qualquer tamanho"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/svg"
-  ],
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
   "faq": [
     {
       "q": "Posso editar um ícone pixel por pixel?",

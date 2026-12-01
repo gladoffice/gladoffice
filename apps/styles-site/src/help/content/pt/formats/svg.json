@@ -72,36 +72,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Tipo",
-      "Nítido ao ampliar",
-      "Melhor para"
-    ],
+    "columns": ["Formato", "Tipo", "Nítido ao ampliar", "Melhor para"],
     "rows": [
       {
         "label": "SVG",
-        "cells": [
-          "Vetor, texto XML",
-          "Sim",
-          "Logotipos, ícones, diagramas"
-        ]
+        "cells": ["Vetor, texto XML", "Sim", "Logotipos, ícones, diagramas"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Pixels, sem perdas",
-          "Não",
-          "Capturas de tela, gráficos com transparência"
-        ]
+        "cells": ["Pixels, sem perdas", "Não", "Capturas de tela, gráficos com transparência"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Pixels, com perdas",
-          "Não",
-          "Fotos"
-        ]
+        "cells": ["Pixels, com perdas", "Não", "Fotos"]
       },
       {
         "label": "PDF",
@@ -119,9 +102,5 @@
       "a": "Sim. Importe como imagem. Ao exportar a apresentação para PowerPoint, o SVG acompanha uma cópia PNG para programas que não desenham SVG."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/glad",
-    "formats/html"
-  ]
+  "related": ["formats/png", "formats/glad", "formats/html"]
 }

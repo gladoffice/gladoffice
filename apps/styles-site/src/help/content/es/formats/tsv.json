@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Delimitador",
-      "Necesita comillas",
-      "Origen habitual"
-    ],
+    "columns": ["Formato", "Delimitador", "Necesita comillas", "Origen habitual"],
     "rows": [
       {
         "label": "TSV",
-        "cells": [
-          "Tabulador",
-          "Rara vez",
-          "Celdas copiadas, exportaciones de bases de datos"
-        ]
+        "cells": ["Tabulador", "Rara vez", "Celdas copiadas, exportaciones de bases de datos"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Coma o punto y coma",
-          "A menudo",
-          "Exportaciones de casi cualquier programa"
-        ]
+        "cells": ["Coma o punto y coma", "A menudo", "Exportaciones de casi cualquier programa"]
       }
     ]
   },
-  "related": [
-    "formats/csv",
-    "formats/xlsx",
-    "formats/txt"
-  ],
+  "related": ["formats/csv", "formats/xlsx", "formats/txt"],
   "faq": [
     {
       "q": "Mi TSV termina en .txt. ¿Puedo abrirlo como tabla?",

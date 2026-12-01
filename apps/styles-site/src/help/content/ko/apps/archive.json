@@ -3,12 +3,7 @@
   "description": "브라우저에서 ZIP, 7z, TAR, GZ, TGZ 내부를 살펴보고, 파일을 해당 앱으로 열고, 폴더의 압축을 풀거나 ZIP으로 저장하세요. 무료이며 업로드와 계정이 필요 없습니다.",
   "h1": "브라우저에서 ZIP, 7z, TAR, GZ 압축 파일 열기 및 압축 풀기",
   "lead": "압축 파일의 모든 파일을 살펴보고, 두 번 클릭해 해당 앱으로 열고, 일부 또는 전체의 압축을 풀 수 있습니다. 7z나 TAR를 ZIP으로 바꿀 수도 있습니다.",
-  "fan": [
-    "tar",
-    "7z",
-    "zip",
-    "gz"
-  ],
+  "fan": ["tar", "7z", "zip", "gz"],
   "glance": [
     {
       "label": "압축 풀기",
@@ -106,9 +101,5 @@
       "a": "아니요. 압축 파일 앱은 뷰어이며 원본을 변경하지 않습니다. 파일의 압축을 풀거나 전체를 ZIP으로 저장할 수 있습니다."
     }
   ],
-  "related": [
-    "apps/ebook",
-    "apps/doc",
-    "apps/image"
-  ]
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
 }

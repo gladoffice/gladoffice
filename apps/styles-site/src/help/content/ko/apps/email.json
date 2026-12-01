@@ -3,13 +3,7 @@
   "description": "메일 프로그램 없이 저장한 이메일(.eml)과 Outlook 메시지(.msg)를 읽으세요. 첨부 파일을 열고 PDF나 EML로 저장할 수 있습니다. 업로드 없이 원격 이미지를 차단합니다.",
   "h1": "메일 프로그램 없이 EML과 Outlook MSG 읽기",
   "lead": "저장한 이메일이나 Outlook 메시지를 열어 헤더와 본문을 읽고 첨부 파일을 여세요. PDF로 저장하거나 Outlook `.msg`를 모든 메일 프로그램이 읽는 `.eml`로 바꿀 수 있습니다.",
-  "fan": [
-    "docx",
-    "msg",
-    "eml",
-    "pdf",
-    "ics"
-  ],
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
   "glance": [
     {
       "label": "메일 편집 및 발송",
@@ -79,11 +73,7 @@
       ]
     }
   ],
-  "related": [
-    "apps/calendar",
-    "apps/pdf",
-    "apps/text"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "전체 사서함(.mbox 또는 .pst)을 열 수 있나요?",

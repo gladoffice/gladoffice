@@ -49,32 +49,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "单元格存储方式",
-      "读取工具"
-    ],
+    "columns": ["格式", "单元格存储方式", "读取工具"],
     "rows": [
       {
         "label": "XLSB",
-        "cells": [
-          "二进制记录",
-          "Excel和部分其他程序"
-        ]
+        "cells": ["二进制记录", "Excel和部分其他程序"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "XML",
-          "Excel和大多数电子表格程序"
-        ]
+        "cells": ["XML", "Excel和大多数电子表格程序"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "单个文件中的二进制记录",
-          "Excel和大多数电子表格程序"
-        ]
+        "cells": ["单个文件中的二进制记录", "Excel和大多数电子表格程序"]
       }
     ]
   },
@@ -88,9 +75,5 @@
       "a": "不会。GladOffice从不运行宏，生成的`.xlsx`副本也不会保留宏。"
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
 }

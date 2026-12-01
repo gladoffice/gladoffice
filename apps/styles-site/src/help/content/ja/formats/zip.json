@@ -76,12 +76,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "圧縮",
-      "格納する内容",
-      "GladOfficeでの対応"
-    ],
+    "columns": ["形式", "圧縮", "格納する内容", "GladOfficeでの対応"],
     "rows": [
       {
         "label": "ZIP",
@@ -101,27 +96,15 @@
       },
       {
         "label": "TAR",
-        "cells": [
-          "なし",
-          "Unix権限付きの多数のファイル",
-          "開いてZIPで保存可能"
-        ]
+        "cells": ["なし", "Unix権限付きの多数のファイル", "開いてZIPで保存可能"]
       },
       {
         "label": "GZ",
-        "cells": [
-          "1つのストリームをDeflate圧縮",
-          "1ファイル。多くはTAR",
-          "開いてZIPで保存可能"
-        ]
+        "cells": ["1つのストリームをDeflate圧縮", "1ファイル。多くはTAR", "開いてZIPで保存可能"]
       },
       {
         "label": "RAR",
-        "cells": [
-          "独自方式",
-          "多数のファイルとフォルダー",
-          "開けません"
-        ]
+        "cells": ["独自方式", "多数のファイルとフォルダー", "開けません"]
       }
     ]
   },
@@ -135,11 +118,5 @@
       "a": "GladOfficeは拡張子でアプリを選びます。`.docx`はドキュメントアプリ、`.epub`は電子書籍アプリで開きます。中をアーカイブとして見るには、コピーの拡張子を`.zip`に変更してください。"
     }
   ],
-  "related": [
-    "formats/7z",
-    "formats/tar",
-    "formats/gz",
-    "formats/cbz",
-    "formats/epub"
-  ]
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
 }

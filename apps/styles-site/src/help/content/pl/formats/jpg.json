@@ -70,52 +70,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kompresja",
-      "Przezroczystość",
-      "Otwiera się w"
-    ],
+    "columns": ["Format", "Kompresja", "Przezroczystość", "Otwiera się w"],
     "rows": [
       {
         "label": "JPG",
-        "cells": [
-          "Stratna",
-          "Nie",
-          "Każda przeglądarka i program"
-        ]
+        "cells": ["Stratna", "Nie", "Każda przeglądarka i program"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Bezstratna",
-          "Tak",
-          "Każda przeglądarka i program"
-        ]
+        "cells": ["Bezstratna", "Tak", "Każda przeglądarka i program"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Stratny lub bezstratny",
-          "Tak",
-          "Aktualne przeglądarki, większość programów"
-        ]
+        "cells": ["Stratny lub bezstratny", "Tak", "Aktualne przeglądarki, większość programów"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Stratny lub bezstratny",
-          "Tak",
-          "Aktualne przeglądarki, mniej programów"
-        ]
+        "cells": ["Stratny lub bezstratny", "Tak", "Aktualne przeglądarki, mniej programów"]
       },
       {
         "label": "HEIC",
-        "cells": [
-          "Stratna",
-          "Tak",
-          "Urządzenia Apple, niektóre inne systemy"
-        ]
+        "cells": ["Stratna", "Tak", "Urządzenia Apple, niektóre inne systemy"]
       }
     ]
   },
@@ -133,9 +108,5 @@
       "a": "Zapisz obraz ponownie jako JPEG z niższą jakością. Karta **Opcje JPEG** pokazuje rozmiar pliku podczas przesuwania suwaka. Obraz › Rozmiar obrazu… zmniejsza jego wymiary w pikselach."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/heic"
-  ]
+  "related": ["formats/png", "formats/webp", "formats/heic"]
 }

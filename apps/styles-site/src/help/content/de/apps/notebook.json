@@ -3,13 +3,7 @@
   "description": "Jupyter-Notebooks mit Ausgaben, Diagrammen und Tabellen ohne Python oder Server lesen. Als HTML, PDF oder Python-Skript speichern. Gratis, offline, ohne Upload.",
   "h1": "Jupyter-Notebooks ohne Jupyter-Installation lesen",
   "lead": "Öffnen Sie eine `.ipynb`-Datei und sehen Sie Markdown, hervorgehobenen Code und gespeicherte Ausgaben samt Diagrammen und Tabellen. Speichern Sie sie als Webseite, PDF oder Python-Skript.",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "Führt Code aus",
@@ -107,9 +101,5 @@
       "a": "Ja. Jedes Notebook im Standardformat öffnet sich mit Markdown und Ausgaben."
     }
   ],
-  "related": [
-    "apps/text",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

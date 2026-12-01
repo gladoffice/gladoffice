@@ -61,9 +61,5 @@
       "a": "ไม่ได้ INI ไม่มีมาตรฐานเดียว โค้ดและข้อความจึงไม่มีตัวเลือกแปลงไฟล์นี้ ส่วน TOML ซึ่งมีรูปแบบคล้ายกันแต่เข้มงวดกว่า แปลงเป็น JSON, YAML และ XML ได้"
     }
   ],
-  "related": [
-    "formats/toml",
-    "formats/yaml",
-    "formats/txt"
-  ]
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
 }

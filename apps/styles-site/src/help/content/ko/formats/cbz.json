@@ -61,47 +61,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "내부 압축 형식",
-      "GladOffice에서 열기"
-    ],
+    "columns": ["형식", "내부 압축 형식", "GladOffice에서 열기"],
     "rows": [
       {
         "label": "CBZ",
-        "cells": [
-          "ZIP",
-          "가능"
-        ]
+        "cells": ["ZIP", "가능"]
       },
       {
         "label": "CBR",
-        "cells": [
-          "RAR",
-          "불가능"
-        ]
+        "cells": ["RAR", "불가능"]
       },
       {
         "label": "CB7",
-        "cells": [
-          "7z",
-          "불가능"
-        ]
+        "cells": ["7z", "불가능"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "없음, 하나의 문서에 페이지 포함",
-          "PDF 앱에서 가능"
-        ]
+        "cells": ["없음, 하나의 문서에 페이지 포함", "PDF 앱에서 가능"]
       }
     ]
   },
-  "related": [
-    "formats/zip",
-    "formats/epub",
-    "formats/pdf"
-  ],
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
   "faq": [
     {
       "q": "CBZ 안의 파일은 어떻게 보나요?",

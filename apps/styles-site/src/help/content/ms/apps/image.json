@@ -3,13 +3,7 @@
   "description": "Edit foto dengan lapisan, pilihan, berus, alat retus dan lengkung. Buka PSD, HEIC, TIFF dan AVIF. Percuma, tanpa muat naik atau akaun, boleh luar talian.",
   "h1": "Edit foto dan imej dalam pelayar, dengan lapisan",
   "lead": "Buka foto, tangkapan skrin atau fail Photoshop, edit dengan lapisan, pilihan, berus dan alat retus, dan simpan sebagai PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP atau ICO.",
-  "fan": [
-    "webp",
-    "png",
-    "jpg",
-    "psd",
-    "heic"
-  ],
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
   "glance": [
     {
       "label": "Disimpan sebagai PNG",
@@ -222,9 +216,5 @@
       "a": "Gunakan **AI** apabila objek yang hendak dibuang merentasi garisan atau tepi, seperti seseorang di hadapan pagar. Biarkan AI tidak aktif untuk kawasan bertekstur yang luas seperti rumput atau batu kerikil, serta untuk bintik kecil. Isian tekstur mengekalkan resolusi penuh pada kawasan tersebut, manakala model hanya memproses kawasan berbentuk segi empat sama bersisi 512 px di sekelilingnya."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
 }

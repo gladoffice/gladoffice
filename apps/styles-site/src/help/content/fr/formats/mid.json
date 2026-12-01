@@ -66,44 +66,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Contenu",
-      "Taille",
-      "Même son partout"
-    ],
+    "columns": ["Format", "Contenu", "Taille", "Même son partout"],
     "rows": [
       {
         "label": "MIDI",
-        "cells": [
-          "Notes à jouer",
-          "Très petite",
-          "Non, dépend du synthétiseur"
-        ]
+        "cells": ["Notes à jouer", "Très petite", "Non, dépend du synthétiseur"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Partition écrite",
-          "Moyenne",
-          "Non, dépend du lecteur"
-        ]
+        "cells": ["Partition écrite", "Moyenne", "Non, dépend du lecteur"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Son enregistré, compressé",
-          "Grande",
-          "Oui"
-        ]
+        "cells": ["Son enregistré, compressé", "Grande", "Oui"]
       },
       {
         "label": "WAV",
-        "cells": [
-          "Son enregistré, non compressé",
-          "Très grande",
-          "Oui"
-        ]
+        "cells": ["Son enregistré, non compressé", "Très grande", "Oui"]
       }
     ]
   },
@@ -121,10 +100,5 @@
       "a": "Les fichiers de type 2 et ceux minutés en images SMPTE sont refusés avec un message. De même pour ceux de plus de 200,000 notes ou 64 pistes ; divisez-les d’abord."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/abc",
-    "formats/mp3",
-    "formats/wav"
-  ]
+  "related": ["formats/musicxml", "formats/abc", "formats/mp3", "formats/wav"]
 }

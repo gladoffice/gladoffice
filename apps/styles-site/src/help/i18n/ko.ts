@@ -16,13 +16,16 @@ export default {
   aboutGladOffice: 'GladOffice 소개',
   introLead: '{brand}는 브라우저에서 실행되는 무료 오픈 소스 오피스 제품군입니다.',
   introDevice: '어떤 데이터도 기기 밖으로 나가지 않습니다',
-  introDeviceText: '정적 파일로만 구성된 프런트엔드 앱입니다. 앱 전체가 기기에서 실행되므로 서버는 문서를 볼 수 없습니다. 모든 처리는 기기 안에서 이루어지며 업로드하지 않습니다.',
+  introDeviceText:
+    '정적 파일로만 구성된 프런트엔드 앱입니다. 앱 전체가 기기에서 실행되므로 서버는 문서를 볼 수 없습니다. 모든 처리는 기기 안에서 이루어지며 업로드하지 않습니다.',
   introAccount: '계정 없이, 추적 없이',
   introAccountText: '열고 바로 시작하세요. 가입할 필요가 없고, 사용자의 활동을 집계하지 않습니다.',
   introOffline: '오프라인에서도 사용',
-  introOfflineText: '브라우저에서 또는 데스크톱 앱으로 [설치](/#/install)한 뒤 인터넷 연결 없이 사용하세요.',
+  introOfflineText:
+    '브라우저에서 또는 데스크톱 앱으로 [설치](/#/install)한 뒤 인터넷 연결 없이 사용하세요.',
   introAi: '직접 연결할 때만 쓰는 AI',
-  introAiText: '직접 연결하기 전에는 AI가 꺼져 있습니다. 사용하는 AI 제공업체의 키를 추가하거나 Claude Code나 Codex처럼 본인의 AI 구독으로 이용하는 에이전트가 MCP 또는 명령줄을 통해 GladOffice에서 작업하도록 하세요. GladOffice에는 AI 서버가 없습니다.',
+  introAiText:
+    '직접 연결하기 전에는 AI가 꺼져 있습니다. 사용하는 AI 제공업체의 키를 추가하거나 Claude Code나 Codex처럼 본인의 AI 구독으로 이용하는 에이전트가 MCP 또는 명령줄을 통해 GladOffice에서 작업하도록 하세요. GladOffice에는 AI 서버가 없습니다.',
   introToggle: '자세한 내용 표시 또는 숨기기',
   atAGlance: '한눈에 보기',
   facts: '기본 정보',
@@ -83,8 +86,10 @@ export default {
   filterNone: '일치하는 형식이 없습니다.',
   convertFrom: '{category}에서 변환',
   mapHeading: '형식별 변환 가능 경로',
-  mapHint: '형식을 선택하면 변환할 수 있는 형식이 표시됩니다. 강조된 형식을 선택하면 변환 안내 페이지나 해당 변환을 지원하는 앱이 열립니다.',
-  mapChosen: '{format}에서 {count}개 형식으로 변환할 수 있습니다: {list}. 선택을 해제하려면 Esc를 누르세요.',
+  mapHint:
+    '형식을 선택하면 변환할 수 있는 형식이 표시됩니다. 강조된 형식을 선택하면 변환 안내 페이지나 해당 변환을 지원하는 앱이 열립니다.',
+  mapChosen:
+    '{format}에서 {count}개 형식으로 변환할 수 있습니다: {list}. 선택을 해제하려면 Esc를 누르세요.',
   mapCleared: '선택한 형식이 없습니다.',
   moreConversions: '전체 {count}가지 변환',
   mapOpenApp: '{app}에서 {from} 파일을 {to} 형식으로 변환',

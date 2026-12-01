@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "音频",
-      "容器",
-      "标签和封面"
-    ],
+    "columns": ["格式", "音频", "容器", "标签和封面"],
     "rows": [
       {
         "label": "AAC",
-        "cells": [
-          "AAC",
-          "无（ADTS帧）",
-          "很少"
-        ]
+        "cells": ["AAC", "无（ADTS帧）", "很少"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC或Apple Lossless",
-          "MP4",
-          "支持"
-        ]
+        "cells": ["AAC或Apple Lossless", "MP4", "支持"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "无（MP3帧）",
-          "支持，使用ID3"
-        ]
+        "cells": ["MP3", "无（MP3帧）", "支持，使用ID3"]
       }
     ]
   },
@@ -106,9 +89,5 @@
       "a": "GladOffice不支持。音频应用会先解码声音，保存M4A时再以192 kbit/s重新编码，因此会损失少量细节。"
     }
   ],
-  "related": [
-    "formats/m4a",
-    "formats/mp3",
-    "formats/opus"
-  ]
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
 }

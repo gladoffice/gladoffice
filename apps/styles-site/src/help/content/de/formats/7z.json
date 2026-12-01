@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Komprimierung",
-      "Verschlüsselung",
-      "In GladOffice"
-    ],
+    "columns": ["Format", "Komprimierung", "Verschlüsselung", "In GladOffice"],
     "rows": [
       {
         "label": "7z",
@@ -94,11 +89,7 @@
       },
       {
         "label": "RAR",
-        "cells": [
-          "Eigenes Verfahren",
-          "AES",
-          "Wird nicht geöffnet"
-        ]
+        "cells": ["Eigenes Verfahren", "AES", "Wird nicht geöffnet"]
       }
     ]
   },
@@ -112,9 +103,5 @@
       "a": "In einer soliden 7z ist eine Datei mit anderen in einem Block gepackt. Um sie zu erreichen, wird der ganze Block entpackt. Andere Dateien desselben Blocks öffnen sich danach sofort, weil der Block vorgehalten wird."
     }
   ],
-  "related": [
-    "formats/zip",
-    "formats/tar",
-    "formats/gz"
-  ]
+  "related": ["formats/zip", "formats/tar", "formats/gz"]
 }

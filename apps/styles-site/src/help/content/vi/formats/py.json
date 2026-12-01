@@ -57,12 +57,7 @@
       "text": "Mở và lưu với tô sáng Python mà không chạy mã."
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "Vì sao mã Python bị lỗi sau khi chỉnh sửa?",

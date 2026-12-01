@@ -67,36 +67,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Halaman",
-      "Kompresi",
-      "Dibuka di browser"
-    ],
+    "columns": ["Format", "Halaman", "Kompresi", "Dibuka di browser"],
     "rows": [
       {
         "label": "TIFF",
-        "cells": [
-          "Satu atau lebih",
-          "Tidak ada, tanpa kehilangan data, atau JPEG",
-          "Hanya Safari"
-        ]
+        "cells": ["Satu atau lebih", "Tidak ada, tanpa kehilangan data, atau JPEG", "Hanya Safari"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Satu",
-          "Tanpa kehilangan data",
-          "Semua"
-        ]
+        "cells": ["Satu", "Tanpa kehilangan data", "Semua"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Banyak",
-          "Beragam",
-          "Semua, dalam penampil PDF"
-        ]
+        "cells": ["Banyak", "Beragam", "Semua, dalam penampil PDF"]
       }
     ]
   },
@@ -114,9 +97,5 @@
       "a": "Bisa. Setelah GladOffice dipasang sebagai aplikasi web, `.tif` dan `.tiff` dapat dibuka dengannya dari pengelola berkas sistem."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/jpg",
-    "formats/pdf"
-  ]
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
 }

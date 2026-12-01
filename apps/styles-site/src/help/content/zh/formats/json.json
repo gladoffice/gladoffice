@@ -69,52 +69,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "注释",
-      "可读性",
-      "常见用途"
-    ],
+    "columns": ["格式", "注释", "可读性", "常见用途"],
     "rows": [
       {
         "label": "JSON",
-        "cells": [
-          "不支持",
-          "括号和引号",
-          "Web API、数据交换、设置"
-        ]
+        "cells": ["不支持", "括号和引号", "Web API、数据交换、设置"]
       },
       {
         "label": "YAML",
-        "cells": [
-          "支持",
-          "缩进，较少引号",
-          "配置、CI流水线、Kubernetes"
-        ]
+        "cells": ["支持", "缩进，较少引号", "配置、CI流水线、Kubernetes"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "支持",
-          "分节和key = value行",
-          "`pyproject.toml`等配置文件"
-        ]
+        "cells": ["支持", "分节和key = value行", "`pyproject.toml`等配置文件"]
       },
       {
         "label": "XML",
-        "cells": [
-          "支持",
-          "带属性的标签",
-          "文档、订阅源、较旧的数据交换"
-        ]
+        "cells": ["支持", "带属性的标签", "文档、订阅源、较旧的数据交换"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "不支持",
-          "每行一条记录",
-          "记录表格"
-        ]
+        "cells": ["不支持", "每行一条记录", "记录表格"]
       }
     ]
   },
@@ -128,11 +103,5 @@
       "a": "文件可能有JSON不允许的注释、尾随逗号或单引号。转换为CSV时，数据必须是记录列表；转换为TOML时，顶层必须是对象。"
     }
   ],
-  "related": [
-    "formats/yaml",
-    "formats/toml",
-    "formats/xml",
-    "formats/csv",
-    "formats/ipynb"
-  ]
+  "related": ["formats/yaml", "formats/toml", "formats/xml", "formats/csv", "formats/ipynb"]
 }

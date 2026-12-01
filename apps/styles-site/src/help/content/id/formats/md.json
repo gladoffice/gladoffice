@@ -86,12 +86,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pengertian",
-      "Diedit dengan",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Pengertian", "Diedit dengan", "Cocok untuk"],
     "rows": [
       {
         "label": "Markdown",
@@ -103,11 +98,7 @@
       },
       {
         "label": "Teks biasa",
-        "cells": [
-          "Teks tanpa pemformatan",
-          "Editor teks apa pun",
-          "Catatan pendek dan data"
-        ]
+        "cells": ["Teks tanpa pemformatan", "Editor teks apa pun", "Catatan pendek dan data"]
       },
       {
         "label": "HTML",
@@ -127,12 +118,7 @@
       }
     ]
   },
-  "related": [
-    "formats/html",
-    "formats/txt",
-    "formats/docx",
-    "formats/epub"
-  ],
+  "related": ["formats/html", "formats/txt", "formats/docx", "formats/epub"],
   "faq": [
     {
       "q": "Apakah .md dan .markdown sama?",

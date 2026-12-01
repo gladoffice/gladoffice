@@ -56,12 +56,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Gemaakt door",
-      "Inhoud",
-      "Opent in"
-    ],
+    "columns": ["Formaat", "Gemaakt door", "Inhoud", "Opent in"],
     "rows": [
       {
         "label": "EML",
@@ -99,9 +94,5 @@
       "a": "Open het bericht in de E-mail-app. Elke bijlage heeft een knop **Opslaan** en een knop **Openen** als GladOffice het formaat kan openen."
     }
   ],
-  "related": [
-    "formats/msg",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
 }

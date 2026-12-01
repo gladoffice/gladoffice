@@ -3,13 +3,7 @@
   "description": "Websites, Landingpages und App-Bildschirme auf einer Leinwand gestalten, responsives HTML und CSS exportieren. Kostenlos im Browser, ohne Upload oder Konto.",
   "h1": "Eine Website oder App gestalten und als HTML exportieren",
   "lead": "Gestalten Sie Seiten auf einer Leinwand, prüfen Sie sie in Desktop-, Tablet- und Smartphone-Breite und exportieren Sie einen HTML- und CSS-Ordner für einen beliebigen Webhost.",
-  "fan": [
-    "png",
-    "glad",
-    "html",
-    "css",
-    "pdf"
-  ],
+  "fan": ["png", "glad", "html", "css", "pdf"],
   "glance": [
     {
       "label": "Leinwand",
@@ -104,9 +98,5 @@
       "a": "Ja. Der Export ist gewöhnliches HTML und CSS. Sie können `.html`-Dateien in der [App Code & Text](apps/text) öffnen."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/text",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/text", "apps/svg"]
 }

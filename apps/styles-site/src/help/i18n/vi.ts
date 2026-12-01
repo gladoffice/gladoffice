@@ -16,13 +16,17 @@ export default {
   aboutGladOffice: 'Về GladOffice',
   introLead: '{brand} là bộ văn phòng miễn phí, mã nguồn mở, chạy trong trình duyệt.',
   introDevice: 'Dữ liệu không rời khỏi thiết bị',
-  introDeviceText: 'Ứng dụng chỉ gồm các tệp tĩnh và chạy hoàn toàn trên thiết bị của bạn, nên không máy chủ nào thấy tài liệu. Mọi thứ đều ở trên thiết bị và không được tải lên.',
+  introDeviceText:
+    'Ứng dụng chỉ gồm các tệp tĩnh và chạy hoàn toàn trên thiết bị của bạn, nên không máy chủ nào thấy tài liệu. Mọi thứ đều ở trên thiết bị và không được tải lên.',
   introAccount: 'Không tài khoản, không theo dõi',
-  introAccountText: 'Mở lên là bắt đầu dùng. Không cần đăng ký và không có công cụ nào thống kê hoạt động của bạn.',
+  introAccountText:
+    'Mở lên là bắt đầu dùng. Không cần đăng ký và không có công cụ nào thống kê hoạt động của bạn.',
   introOffline: 'Dùng được ngoại tuyến',
-  introOfflineText: '[Cài đặt](/#/install) từ trình duyệt hoặc dưới dạng ứng dụng máy tính, rồi dùng mà không cần kết nối mạng.',
+  introOfflineText:
+    '[Cài đặt](/#/install) từ trình duyệt hoặc dưới dạng ứng dụng máy tính, rồi dùng mà không cần kết nối mạng.',
   introAi: 'AI chỉ bật khi bạn kết nối',
-  introAiText: 'AI luôn tắt cho đến khi bạn kết nối: thêm khóa của nhà cung cấp bạn dùng, hoặc để một trợ lý như Claude Code hay Codex dùng gói đăng ký AI riêng của bạn để làm việc trong GladOffice qua MCP hoặc dòng lệnh. GladOffice không có máy chủ AI.',
+  introAiText:
+    'AI luôn tắt cho đến khi bạn kết nối: thêm khóa của nhà cung cấp bạn dùng, hoặc để một trợ lý như Claude Code hay Codex dùng gói đăng ký AI riêng của bạn để làm việc trong GladOffice qua MCP hoặc dòng lệnh. GladOffice không có máy chủ AI.',
   introToggle: 'Hiện hoặc ẩn chi tiết',
   atAGlance: 'Tổng quan',
   facts: 'Thông tin',
@@ -83,7 +87,8 @@ export default {
   filterNone: 'Không có định dạng phù hợp.',
   convertFrom: 'Từ {category}',
   mapHeading: 'Định dạng nào chuyển được sang định dạng nào',
-  mapHint: 'Chọn một định dạng để xem có thể chuyển sang những định dạng nào. Bấm vào định dạng được tô sáng để mở trang chuyển đổi hoặc ứng dụng thực hiện chuyển đổi.',
+  mapHint:
+    'Chọn một định dạng để xem có thể chuyển sang những định dạng nào. Bấm vào định dạng được tô sáng để mở trang chuyển đổi hoặc ứng dụng thực hiện chuyển đổi.',
   mapChosen: '{format} chuyển đổi được sang {count} định dạng: {list}. Nhấn Esc để bỏ chọn.',
   mapCleared: 'Chưa chọn định dạng.',
   moreConversions: 'Tất cả {count} cách chuyển đổi',

@@ -8,44 +8,32 @@
     {
       "label": "Extension",
       "value": "`.psd`",
-      "src": [
-        "apps/web/src/file-kind.ts picture"
-      ]
+      "src": ["apps/web/src/file-kind.ts picture"]
     },
     {
       "label": "Media type",
       "value": "`image/vnd.adobe.photoshop`",
-      "src": [
-        "general: IANA media types, image/vnd.adobe.photoshop"
-      ]
+      "src": ["general: IANA media types, image/vnd.adobe.photoshop"]
     },
     {
       "label": "Made by",
       "value": "Adobe",
-      "src": [
-        "general: Adobe Photoshop File Formats Specification"
-      ]
+      "src": ["general: Adobe Photoshop File Formats Specification"]
     },
     {
       "label": "Kind of file",
       "value": "Layered raster image with a flattened copy",
-      "src": [
-        "general: Adobe Photoshop File Formats Specification"
-      ]
+      "src": ["general: Adobe Photoshop File Formats Specification"]
     },
     {
       "label": "Largest size",
       "value": "30,000 × 30,000 px; larger images use PSB",
-      "src": [
-        "general: Adobe Photoshop File Formats Specification, PSD and PSB size limits"
-      ]
+      "src": ["general: Adobe Photoshop File Formats Specification, PSD and PSB size limits"]
     },
     {
       "label": "Standard",
       "value": "Adobe Photoshop File Formats Specification (published by Adobe, not an open standard)",
-      "src": [
-        "general: Adobe Photoshop File Formats Specification"
-      ]
+      "src": ["general: Adobe Photoshop File Formats Specification"]
     }
   ],
   "sections": [
@@ -189,41 +177,22 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Layers",
-      "Lossless",
-      "Opens in"
-    ],
+    "columns": ["Format", "Layers", "Lossless", "Opens in"],
     "rows": [
       {
         "label": "PSD",
-        "cells": [
-          "Yes",
-          "Yes",
-          "Photoshop and layer-aware editors"
-        ]
+        "cells": ["Yes", "Yes", "Photoshop and layer-aware editors"]
       },
       {
         "label": "TIFF",
-        "cells": [
-          "Only with Photoshop extensions",
-          "Yes",
-          "Most image programs"
-        ]
+        "cells": ["Only with Photoshop extensions", "Yes", "Most image programs"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "No",
-          "Yes",
-          "Everything"
-        ]
+        "cells": ["No", "Yes", "Everything"]
       }
     ],
-    "src": [
-      "general: PSD, TIFF and PNG feature comparison, format specifications"
-    ]
+    "src": ["general: PSD, TIFF and PNG feature comparison, format specifications"]
   },
   "related": ["formats/tiff", "formats/png", "formats/jpg"]
 }

@@ -59,18 +59,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Campi",
-      "Si apre in"
-    ],
+    "columns": ["Formato", "Campi", "Si apre in"],
     "rows": [
       {
         "label": "VCF",
-        "cells": [
-          "Campi contatto fissi con tipi",
-          "Telefoni, programmi di posta e contatti"
-        ]
+        "cells": ["Campi contatto fissi con tipi", "Telefoni, programmi di posta e contatti"]
       },
       {
         "label": "CSV",
@@ -81,10 +74,7 @@
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Qualsiasi colonna",
-          "Programmi di fogli di calcolo"
-        ]
+        "cells": ["Qualsiasi colonna", "Programmi di fogli di calcolo"]
       }
     ]
   },
@@ -98,9 +88,5 @@
       "a": "L'app Calendario e contatti decodifica il testo quoted-printable vCard 2.1 nel set di caratteri indicato, quindi di solito gli accenti sono corretti. Senza codifica indicata legge UTF-8."
     }
   ],
-  "related": [
-    "formats/ics",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
 }

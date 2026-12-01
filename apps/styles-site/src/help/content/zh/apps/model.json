@@ -3,12 +3,7 @@
   "description": "在浏览器中查看GLB、glTF、OBJ和STL模型：旋转视角、线框、尺寸和三角形数量。支持GLB、OBJ和STL互转。免费，无需上传。",
   "h1": "在浏览器中查看和转换3D模型",
   "lead": "打开GLB、glTF、OBJ或STL文件，旋转查看，检查尺寸和三角形，并保存为GLB、OBJ或STL。",
-  "fan": [
-    "obj",
-    "gltf",
-    "glb",
-    "stl"
-  ],
+  "fan": ["obj", "gltf", "glb", "stl"],
   "glance": [
     {
       "label": "glTF文件",
@@ -107,9 +102,5 @@
       "a": "不可以。3D模型应用用于查看和转换。文件菜单中有打开和另存为，没有保存。"
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/image",
-    "apps/design"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

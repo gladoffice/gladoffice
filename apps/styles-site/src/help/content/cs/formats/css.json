@@ -72,9 +72,5 @@
       "a": "Ne. Zvýrazňuje syntaxi a páruje závorky, ale nemá nástroj pro kontrolu chyb ani formátování kódu."
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

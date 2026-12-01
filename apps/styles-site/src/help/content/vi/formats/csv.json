@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Dấu phân cách",
-      "Định dạng và công thức",
-      "Số bảng mỗi tệp"
-    ],
+    "columns": ["Định dạng", "Dấu phân cách", "Định dạng và công thức", "Số bảng mỗi tệp"],
     "rows": [
       {
         "label": "CSV",
-        "cells": [
-          "Dấu phẩy (đôi khi chấm phẩy)",
-          "Không",
-          "Một"
-        ]
+        "cells": ["Dấu phẩy (đôi khi chấm phẩy)", "Không", "Một"]
       },
       {
         "label": "TSV",
-        "cells": [
-          "Tab",
-          "Không",
-          "Một"
-        ]
+        "cells": ["Tab", "Không", "Một"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Không có, ZIP chứa XML",
-          "Có",
-          "Nhiều"
-        ]
+        "cells": ["Không có, ZIP chứa XML", "Có", "Nhiều"]
       }
     ]
   },
@@ -113,9 +96,5 @@
       "a": "Ứng dụng Bảng tính mở tối đa 1,048,576 hàng mỗi trang tính. Để tham khảo, CSV 45 MB với một triệu hàng hiển thị các ô đầu sau 6 đến 8 giây trong Chrome."
     }
   ],
-  "related": [
-    "formats/tsv",
-    "formats/xlsx",
-    "formats/json"
-  ]
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
 }

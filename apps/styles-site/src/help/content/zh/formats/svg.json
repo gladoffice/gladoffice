@@ -72,44 +72,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "类型",
-      "放大后是否清晰",
-      "适合用途"
-    ],
+    "columns": ["格式", "类型", "放大后是否清晰", "适合用途"],
     "rows": [
       {
         "label": "SVG",
-        "cells": [
-          "矢量、XML文本",
-          "是",
-          "标志、图标、图表"
-        ]
+        "cells": ["矢量、XML文本", "是", "标志、图标、图表"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "像素、无损",
-          "否",
-          "截图、透明图形"
-        ]
+        "cells": ["像素、无损", "否", "截图、透明图形"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "像素、有损",
-          "否",
-          "照片"
-        ]
+        "cells": ["像素、有损", "否", "照片"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "页面、矢量和像素",
-          "矢量内容可以",
-          "文档和印刷"
-        ]
+        "cells": ["页面、矢量和像素", "矢量内容可以", "文档和印刷"]
       }
     ]
   },
@@ -119,9 +98,5 @@
       "a": "可以，作为图片上传。导出为PowerPoint时，SVG会附带PNG副本，供无法绘制SVG的程序使用。"
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/glad",
-    "formats/html"
-  ]
+  "related": ["formats/png", "formats/glad", "formats/html"]
 }

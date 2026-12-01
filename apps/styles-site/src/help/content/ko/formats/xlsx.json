@@ -66,62 +66,31 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "내부 구조",
-      "매크로",
-      "적합한 용도"
-    ],
+    "columns": ["형식", "내부 구조", "매크로", "적합한 용도"],
     "rows": [
       {
         "label": "XLSX",
-        "cells": [
-          "XML 구성 요소를 담은 ZIP",
-          "아니요",
-          "공유하고 편집할 통합 문서"
-        ]
+        "cells": ["XML 구성 요소를 담은 ZIP", "아니요", "공유하고 편집할 통합 문서"]
       },
       {
         "label": "XLSM",
-        "cells": [
-          "XML 구성 요소를 담은 ZIP",
-          "예",
-          "VBA 매크로가 있는 통합 문서"
-        ]
+        "cells": ["XML 구성 요소를 담은 ZIP", "예", "VBA 매크로가 있는 통합 문서"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "바이너리 파일",
-          "예",
-          "Excel 97~2003"
-        ]
+        "cells": ["바이너리 파일", "예", "Excel 97~2003"]
       },
       {
         "label": "ODS",
-        "cells": [
-          "XML 구성 요소를 담은 ZIP",
-          "예",
-          "LibreOffice 및 OpenDocument 사용자"
-        ]
+        "cells": ["XML 구성 요소를 담은 ZIP", "예", "LibreOffice 및 OpenDocument 사용자"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "일반 텍스트",
-          "아니요",
-          "프로그램 간 데이터 이동"
-        ]
+        "cells": ["일반 텍스트", "아니요", "프로그램 간 데이터 이동"]
       }
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "formats/gladsheet"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
   "faq": [
     {
       "q": "XLSX 파일이 ZIP 압축 파일로 열리는 이유는 무엇인가요?",

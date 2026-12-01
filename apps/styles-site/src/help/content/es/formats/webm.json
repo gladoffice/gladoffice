@@ -69,20 +69,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Códecs de vídeo",
-      "Sin regalías",
-      "Se reproduce en"
-    ],
+    "columns": ["Formato", "Códecs de vídeo", "Sin regalías", "Se reproduce en"],
     "rows": [
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Sí",
-          "Navegadores y muchos reproductores"
-        ]
+        "cells": ["VP8, VP9, AV1", "Sí", "Navegadores y muchos reproductores"]
       },
       {
         "label": "MP4",
@@ -94,17 +85,9 @@
       },
       {
         "label": "MKV",
-        "cells": [
-          "Cualquiera",
-          "Depende del códec",
-          "Reproductores multimedia de escritorio"
-        ]
+        "cells": ["Cualquiera", "Depende del códec", "Reproductores multimedia de escritorio"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/gif",
-    "formats/mov"
-  ]
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
 }

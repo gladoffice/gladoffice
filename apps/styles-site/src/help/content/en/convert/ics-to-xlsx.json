@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert ICS to Excel",
     "text": "A workbook is the easiest way to share a schedule with people who do not use the same calendar, to add columns of your own, or to print a list of dates.",
-    "src": [
-      "general: spreadsheet use for schedules"
-    ]
+    "src": ["general: spreadsheet use for schedules"]
   },
   "steps": [
     {
@@ -48,9 +46,7 @@
     },
     {
       "text": "Columns sized to their content, up to a fixed maximum width.",
-      "src": [
-        "packages/viewer-calendar/src/xlsx.ts widths"
-      ]
+      "src": ["packages/viewer-calendar/src/xlsx.ts widths"]
     },
     {
       "text": "Times in your time zone, all-day events as dates, and the repeat rule in words.",
@@ -61,9 +57,7 @@
     },
     {
       "text": "Multi-line descriptions, kept in one cell.",
-      "src": [
-        "packages/viewer-calendar/src/xlsx.ts xml:space preserve"
-      ]
+      "src": ["packages/viewer-calendar/src/xlsx.ts xml:space preserve"]
     }
   ],
   "changes": [
@@ -76,9 +70,7 @@
     },
     {
       "text": "A repeating event is one row with its rule, not one row per date.",
-      "src": [
-        "docs/spec/viewers.md › Calendar and contacts"
-      ]
+      "src": ["docs/spec/viewers.md › Calendar and contacts"]
     },
     {
       "text": "Organizer, attendees, reminders and to-dos are not exported.",

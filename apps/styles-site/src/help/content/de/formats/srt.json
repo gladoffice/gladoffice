@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Zeitformat",
-      "Gestaltung",
-      "Verwendet von"
-    ],
+    "columns": ["Format", "Zeitformat", "Gestaltung", "Verwendet von"],
     "rows": [
       {
         "label": "SRT",
@@ -104,9 +99,5 @@
       "a": "Nein, es gibt keinen Befehl zum Verschieben oder Strecken der Zeiten. Sie können Zeiten einzeln oder mit Suchen und Ersetzen ändern."
     }
   ],
-  "related": [
-    "formats/vtt",
-    "formats/mp4",
-    "formats/txt"
-  ]
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
 }

@@ -53,44 +53,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Codec",
-      "Royaltyvrij",
-      "Opent in"
-    ],
+    "columns": ["Formaat", "Codec", "Royaltyvrij", "Opent in"],
     "rows": [
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "Ja",
-          "Actuele browsers"
-        ]
+        "cells": ["AV1", "Ja", "Actuele browsers"]
       },
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "Nee",
-          "Apple-apparaten, Safari"
-        ]
+        "cells": ["HEVC", "Nee", "Apple-apparaten, Safari"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "VP8 of verliesvrij",
-          "Ja",
-          "Actuele browsers"
-        ]
+        "cells": ["VP8 of verliesvrij", "Ja", "Actuele browsers"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "Ja",
-          "Alles"
-        ]
+        "cells": ["JPEG", "Ja", "Alles"]
       }
     ]
   },
@@ -104,9 +83,5 @@
       "a": "AVIF maakt meestal kleinere bestanden op dezelfde kwaliteit, maar codeert langzamer en minder programma's openen het. WebP wordt op meer plekken geaccepteerd."
     }
   ],
-  "related": [
-    "formats/webp",
-    "formats/heic",
-    "formats/jpg"
-  ]
+  "related": ["formats/webp", "formats/heic", "formats/jpg"]
 }

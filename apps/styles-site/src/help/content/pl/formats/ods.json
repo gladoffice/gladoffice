@@ -49,39 +49,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Standard",
-      "Domyślny w"
-    ],
+    "columns": ["Format", "Standard", "Domyślny w"],
     "rows": [
       {
         "label": "ODS",
-        "cells": [
-          "OASIS ODF, ISO/IEC 26300",
-          "LibreOffice Calc"
-        ]
+        "cells": ["OASIS ODF, ISO/IEC 26300", "LibreOffice Calc"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "ECMA-376, ISO/IEC 29500",
-          "Microsoft Excel"
-        ]
+        "cells": ["ECMA-376, ISO/IEC 29500", "Microsoft Excel"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "RFC 4180 (informacyjny)",
-          "Żaden program; tekstowy format wymiany"
-        ]
+        "cells": ["RFC 4180 (informacyjny)", "Żaden program; tekstowy format wymiany"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/odt",
-    "formats/odp",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/odt", "formats/odp", "formats/csv"]
 }

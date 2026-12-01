@@ -67,9 +67,5 @@
       "a": "맞춤법 검사는 LaTeX를 모르는 브라우저 검사기를 사용하여 명령 이름에도 표시할 수 있습니다. 직접 켜기 전에는 꺼져 있습니다."
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/pdf",
-    "formats/txt"
-  ]
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
 }

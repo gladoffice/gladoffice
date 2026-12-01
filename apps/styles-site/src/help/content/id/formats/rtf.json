@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Jenis berkas",
-      "Pemformatan",
-      "Gambar"
-    ],
+    "columns": ["Format", "Jenis berkas", "Pemformatan", "Gambar"],
     "rows": [
       {
         "label": "RTF",
@@ -79,25 +74,13 @@
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP berisi XML",
-          "Semua pemformatan Word",
-          "Sebagai berkas terkompresi"
-        ]
+        "cells": ["ZIP berisi XML", "Semua pemformatan Word", "Sebagai berkas terkompresi"]
       },
       {
         "label": "TXT",
-        "cells": [
-          "Teks biasa",
-          "Tidak ada",
-          "Tidak ada"
-        ]
+        "cells": ["Teks biasa", "Tidak ada", "Tidak ada"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/doc",
-    "formats/txt"
-  ]
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
 }

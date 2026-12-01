@@ -98,42 +98,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Camadas",
-      "Sem perdas",
-      "Abre em"
-    ],
+    "columns": ["Formato", "Camadas", "Sem perdas", "Abre em"],
     "rows": [
       {
         "label": "PSD",
-        "cells": [
-          "Sim",
-          "Sim",
-          "Photoshop e editores com suporte a camadas"
-        ]
+        "cells": ["Sim", "Sim", "Photoshop e editores com suporte a camadas"]
       },
       {
         "label": "TIFF",
-        "cells": [
-          "Só com extensões Photoshop",
-          "Sim",
-          "Maioria dos programas de imagem"
-        ]
+        "cells": ["Só com extensões Photoshop", "Sim", "Maioria dos programas de imagem"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Não",
-          "Sim",
-          "Todos os programas"
-        ]
+        "cells": ["Não", "Sim", "Todos os programas"]
       }
     ]
   },
-  "related": [
-    "formats/tiff",
-    "formats/png",
-    "formats/jpg"
-  ]
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
 }

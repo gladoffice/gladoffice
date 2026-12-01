@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert DOCX to RTF",
     "text": "Some older programs, document management systems and medical or legal software import RTF but not DOCX. WordPad and TextEdit open RTF, and its plain-text structure makes it easy for other software to read.",
-    "src": [
-      "general: Rich Text Format as an exchange format"
-    ]
+    "src": ["general: Rich Text Format as an exchange format"]
   },
   "steps": [
     {
@@ -40,23 +38,17 @@
     },
     {
       "text": "Images, written into the file as hexadecimal text.",
-      "src": [
-        "general: Rich Text Format \\pict"
-      ]
+      "src": ["general: Rich Text Format \\pict"]
     },
     {
       "text": "A standard RTF file that starts with `{\\rtf` and opens again with its text.",
-      "src": [
-        "docs/spec/docs-format-entry.md › Browser acceptance with the converter"
-      ]
+      "src": ["docs/spec/docs-format-entry.md › Browser acceptance with the converter"]
     }
   ],
   "changes": [
     {
       "text": "The RTF is often several times larger than the DOCX when the document has images, because RTF does not compress them.",
-      "src": [
-        "general: Rich Text Format \\pict hexadecimal image data"
-      ]
+      "src": ["general: Rich Text Format \\pict hexadecimal image data"]
     },
     {
       "text": "Newer Word features that RTF cannot describe are simplified or dropped, and the converter does not yet list them.",
@@ -67,15 +59,11 @@
     },
     {
       "text": "A password-protected Word file is saved as RTF without a password.",
-      "src": [
-        "docs/spec/docs-encrypted-files.md › Saving"
-      ]
+      "src": ["docs/spec/docs-encrypted-files.md › Saving"]
     },
     {
       "text": "Macros are not saved: RTF cannot hold them.",
-      "src": [
-        "general: Rich Text Format, Microsoft RTF specification"
-      ]
+      "src": ["general: Rich Text Format, Microsoft RTF specification"]
     }
   ],
   "sections": [
@@ -84,19 +72,14 @@
       "paragraphs": [
         "If the other program needs only the words, [DOCX to TXT](convert/docx-to-txt) gives a smaller file and needs no converter. Choose RTF when fonts, bold and tables must survive."
       ],
-      "src": [
-        "apps/docs/src/web/save-as.ts plainText",
-        "general: Rich Text Format and plain text"
-      ]
+      "src": ["apps/docs/src/web/save-as.ts plainText", "general: Rich Text Format and plain text"]
     }
   ],
   "faq": [
     {
       "q": "Does Save keep writing RTF after the conversion?",
       "a": "Yes. After Save As the tab edits the RTF file, and each Save writes RTF again through the converter.",
-      "src": [
-        "docs/spec/docs-format-entry.md"
-      ]
+      "src": ["docs/spec/docs-format-entry.md"]
     }
   ],
   "related": [

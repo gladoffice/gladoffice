@@ -54,10 +54,5 @@
       "text": "打开和编辑DOTX及DOTM模板，保存回模板，并基于它们将新文档保存为DOCX。"
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/docm",
-    "formats/potx",
-    "formats/xltx"
-  ]
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
 }

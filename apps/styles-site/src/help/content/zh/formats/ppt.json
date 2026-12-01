@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "使用年代",
-      "文件类型",
-      "可打开的程序"
-    ],
+    "columns": ["格式", "使用年代", "文件类型", "可打开的程序"],
     "rows": [
       {
         "label": "PPT",
-        "cells": [
-          "1997至2003版本",
-          "二进制记录",
-          "PowerPoint、Impress、Keynote"
-        ]
+        "cells": ["1997至2003版本", "二进制记录", "PowerPoint、Impress、Keynote"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "2007及以后",
-          "XML组成的ZIP",
-          "几乎所有演示文稿程序"
-        ]
+        "cells": ["2007及以后", "XML组成的ZIP", "几乎所有演示文稿程序"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OpenDocument",
-          "XML组成的ZIP",
-          "Impress、PowerPoint、Keynote"
-        ]
+        "cells": ["OpenDocument", "XML组成的ZIP", "Impress、PowerPoint、Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/key"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
 }

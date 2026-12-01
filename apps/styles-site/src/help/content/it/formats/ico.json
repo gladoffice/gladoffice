@@ -49,44 +49,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Dimensioni in un file",
-      "Trasparenza",
-      "Usato per"
-    ],
+    "columns": ["Formato", "Dimensioni in un file", "Trasparenza", "Usato per"],
     "rows": [
       {
         "label": "ICO",
-        "cells": [
-          "Diverse",
-          "Sì",
-          "Icone Windows, favicon"
-        ]
+        "cells": ["Diverse", "Sì", "Icone Windows, favicon"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Una",
-          "Sì",
-          "Favicon e icone di app sul web"
-        ]
+        "cells": ["Una", "Sì", "Favicon e icone di app sul web"]
       },
       {
         "label": "SVG",
-        "cells": [
-          "Qualsiasi, scalabile",
-          "Sì",
-          "Icone adattabili a ogni dimensione"
-        ]
+        "cells": ["Qualsiasi, scalabile", "Sì", "Icone adattabili a ogni dimensione"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/svg"
-  ],
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
   "faq": [
     {
       "q": "Posso modificare un'icona pixel per pixel?",

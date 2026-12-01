@@ -3,13 +3,7 @@
   "description": "Правьте Markdown, HTML, JSON, YAML, Python и другие тексты в браузере. Предпросмотр, экспорт Word и EPUB, любая кодировка. Без загрузки и регистрации.",
   "h1": "Редактируйте текст, Markdown и код в браузере",
   "lead": "Откройте любой текстовый файл, смотрите Markdown и HTML рядом с исходником, экспортируйте Markdown в Word или EPUB.",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "Подсветка",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

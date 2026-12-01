@@ -15,17 +15,12 @@
     {
       "title": "Open your video",
       "text": "Press **Open Video** on this page and choose your `.mp4` file.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/file-kind.ts video"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/file-kind.ts video"]
     },
     {
       "title": "Find the moment",
       "text": "Play the video, or use **Previous frame** and **Next frame** to stop exactly where the clip should start.",
-      "src": [
-        "packages/viewer-video/src/locales/en.ts frameBack, frameForward"
-      ]
+      "src": ["packages/viewer-video/src/locales/en.ts frameBack, frameForward"]
     },
     {
       "title": "Mark the part",
@@ -54,29 +49,21 @@
     },
     {
       "text": "The timing: the GIF lasts as long as the part.",
-      "src": [
-        "packages/viewer-video/src/gif.ts writeGif endCs, delay"
-      ]
+      "src": ["packages/viewer-video/src/gif.ts writeGif endCs, delay"]
     },
     {
       "text": "The shape of the image. A video up to 480 px wide keeps its size.",
-      "src": [
-        "packages/viewer-video/src/gif.ts gifSize"
-      ]
+      "src": ["packages/viewer-video/src/gif.ts gifSize"]
     }
   ],
   "changes": [
     {
       "text": "A wider video is scaled down to 480 px wide: a 1920 × 1080 video becomes a 480 × 270 GIF.",
-      "src": [
-        "packages/viewer-video/src/gif.ts GIF_MAX_WIDTH, gifSize"
-      ]
+      "src": ["packages/viewer-video/src/gif.ts GIF_MAX_WIDTH, gifSize"]
     },
     {
       "text": "A 30 or 60 frames a second video becomes 15 frames a second.",
-      "src": [
-        "packages/viewer-video/src/gif.ts GIF_MAX_FPS, gifTimes"
-      ]
+      "src": ["packages/viewer-video/src/gif.ts GIF_MAX_FPS, gifTimes"]
     },
     {
       "text": "Each frame has at most 256 colours, so smooth gradients can show bands.",
@@ -87,15 +74,11 @@
     },
     {
       "text": "There is no sound: GIF cannot hold any.",
-      "src": [
-        "general: GIF89a specification"
-      ]
+      "src": ["general: GIF89a specification"]
     },
     {
       "text": "The GIF loops forever.",
-      "src": [
-        "packages/viewer-video/src/gif.ts writeFrame repeat: 0"
-      ]
+      "src": ["packages/viewer-video/src/gif.ts writeFrame repeat: 0"]
     }
   ],
   "sections": [

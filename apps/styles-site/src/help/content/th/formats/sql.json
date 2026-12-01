@@ -61,9 +61,5 @@
       "a": "GladOffice ไม่นำเข้าข้อมูลส่งออก SQL ให้ส่งออกตารางจากฐานข้อมูลเป็น CSV แล้วเปิด CSV ใน[แอปสเปรดชีต](apps/sheet)"
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

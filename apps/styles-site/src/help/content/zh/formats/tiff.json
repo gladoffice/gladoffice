@@ -67,36 +67,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "页数",
-      "压缩方式",
-      "在浏览器中打开"
-    ],
+    "columns": ["格式", "页数", "压缩方式", "在浏览器中打开"],
     "rows": [
       {
         "label": "TIFF",
-        "cells": [
-          "一页或多页",
-          "不压缩、无损压缩或JPEG压缩",
-          "仅Safari"
-        ]
+        "cells": ["一页或多页", "不压缩、无损压缩或JPEG压缩", "仅Safari"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "一页",
-          "无损",
-          "全部"
-        ]
+        "cells": ["一页", "无损", "全部"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "多页",
-          "各不相同",
-          "全部，使用PDF查看器"
-        ]
+        "cells": ["多页", "各不相同", "全部，使用PDF查看器"]
       }
     ]
   },
@@ -114,9 +97,5 @@
       "a": "可以。将GladOffice安装为网页App后，即可从系统文件管理器中用它打开`.tif`和`.tiff`文件。"
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/jpg",
-    "formats/pdf"
-  ]
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
 }

@@ -48,44 +48,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kompresi",
-      "Bisa diinstal di komputer",
-      "Dibaca browser"
-    ],
+    "columns": ["Format", "Kompresi", "Bisa diinstal di komputer", "Dibaca browser"],
     "rows": [
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, per tabel",
-          "Tidak",
-          "Semua browser saat ini"
-        ]
+        "cells": ["zlib, per tabel", "Tidak", "Semua browser saat ini"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli, seluruh font",
-          "Tidak",
-          "Semua browser saat ini"
-        ]
+        "cells": ["Brotli, seluruh font", "Tidak", "Semua browser saat ini"]
       },
       {
         "label": "TTF atau OTF",
-        "cells": [
-          "Tidak ada",
-          "Ya",
-          "Ya"
-        ]
+        "cells": ["Tidak ada", "Ya", "Ya"]
       }
     ]
   },
-  "related": [
-    "formats/woff2",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Apa yang terjadi pada blok metadata WOFF?",

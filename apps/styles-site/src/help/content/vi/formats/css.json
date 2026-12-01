@@ -72,9 +72,5 @@
       "a": "Không. Ứng dụng tô màu cú pháp và ghép ngoặc, nhưng không có công cụ kiểm tra mã tĩnh hay định dạng mã."
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

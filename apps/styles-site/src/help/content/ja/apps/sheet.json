@@ -3,13 +3,7 @@
   "description": "ブラウザーでXLSX、XLS、ODS、CSVを開いて編集・保存。数式、グラフ、ピボットテーブル、PDF出力に対応。アップロードもアカウントも不要、オフラインで使えます。",
   "h1": "ブラウザーでExcel・ODS・CSVを編集",
   "lead": "数式、グラフ、テーブル、ピボットテーブルを使い、同じファイルに保存するか、PDF、CSV、TSVに出力できます。",
-  "fan": [
-    "csv",
-    "xls",
-    "xlsx",
-    "ods",
-    "tsv"
-  ],
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
   "glance": [
     {
       "label": "旧形式",
@@ -129,10 +123,5 @@
       "a": "はい。`.csv`や`.tsv`は既定でスプレッドシートアプリに開きます。ファイル › エディターで開くから[コードとテキスト](apps/text)を選ぶと、生のテキストを編集できます。"
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/slides",
-    "apps/pdf",
-    "apps/text"
-  ]
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
 }

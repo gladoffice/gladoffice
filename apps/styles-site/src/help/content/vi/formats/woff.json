@@ -48,44 +48,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Nén",
-      "Cài trên máy tính",
-      "Trình duyệt đọc được"
-    ],
+    "columns": ["Định dạng", "Nén", "Cài trên máy tính", "Trình duyệt đọc được"],
     "rows": [
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, từng bảng",
-          "Không",
-          "Mọi trình duyệt hiện nay"
-        ]
+        "cells": ["zlib, từng bảng", "Không", "Mọi trình duyệt hiện nay"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli, toàn bộ phông",
-          "Không",
-          "Mọi trình duyệt hiện nay"
-        ]
+        "cells": ["Brotli, toàn bộ phông", "Không", "Mọi trình duyệt hiện nay"]
       },
       {
         "label": "TTF hoặc OTF",
-        "cells": [
-          "Không nén",
-          "Có",
-          "Có"
-        ]
+        "cells": ["Không nén", "Có", "Có"]
       }
     ]
   },
-  "related": [
-    "formats/woff2",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Khối siêu dữ liệu WOFF sẽ ra sao?",

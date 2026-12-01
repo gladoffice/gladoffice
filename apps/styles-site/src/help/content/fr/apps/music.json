@@ -3,13 +3,7 @@
   "description": "Écrivez et jouez des partitions. Ouvrez MusicXML, MIDI et ABC, ajoutez accords et accompagnement, puis exportez en MP3, WAV, FLAC ou partition PDF.",
   "h1": "Écrivez, jouez et convertissez des partitions dans votre navigateur",
   "lead": "Écrivez des notes sur une portée, ajoutez des symboles d’accords et un accompagnement, puis écoutez aussitôt. Ouvrez MusicXML, MIDI et ABC et exportez du son ou une partition imprimable.",
-  "fan": [
-    "musicxml",
-    "abc",
-    "mid",
-    "mp3",
-    "pdf"
-  ],
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "Vos fichiers",
@@ -118,9 +112,5 @@
       "a": "Oui. Un nouveau morceau commence avec huit mesures d’accords et des pistes de nappe, arpège, basse et batterie déjà actives : vous n’écrivez que la mélodie."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/movie",
-    "apps/text"
-  ]
+  "related": ["apps/audio", "apps/movie", "apps/text"]
 }

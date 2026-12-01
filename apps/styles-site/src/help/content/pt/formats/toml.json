@@ -55,12 +55,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Tipos",
-      "Aninhamento",
-      "Uso comum"
-    ],
+    "columns": ["Formato", "Tipos", "Aninhamento", "Uso comum"],
     "rows": [
       {
         "label": "TOML",
@@ -80,11 +75,7 @@
       },
       {
         "label": "YAML",
-        "cells": [
-          "Strings, números, listas, mapas, nulo",
-          "Recuo",
-          "Pipelines de CI, Kubernetes"
-        ]
+        "cells": ["Strings, números, listas, mapas, nulo", "Recuo", "Pipelines de CI, Kubernetes"]
       },
       {
         "label": "JSON",
@@ -96,10 +87,5 @@
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/ini",
-    "formats/py"
-  ]
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
 }

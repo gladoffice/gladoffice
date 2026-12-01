@@ -3,13 +3,7 @@
   "description": "Buka, edit dan simpan XLSX, XLS, ODS dan CSV dalam pelayar. Formula, carta, Jadual Pangsi dan eksport PDF. Tanpa muat naik atau akaun, boleh luar talian.",
   "h1": "Edit hamparan Excel, ODS dan CSV dalam pelayar",
   "lead": "Gunakan formula, carta, jadual dan Jadual Pangsi, kemudian simpan kembali ke fail yang sama atau eksport PDF, CSV atau TSV.",
-  "fan": [
-    "csv",
-    "xls",
-    "xlsx",
-    "ods",
-    "tsv"
-  ],
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
   "glance": [
     {
       "label": "Format lama",
@@ -129,10 +123,5 @@
       "a": "Ya. Fail `.csv` atau `.tsv` dibuka dalam aplikasi Hamparan secara lalai. Pilih Fail › Buka dengan dan pilih [Kod & Teks](apps/text) untuk mengedit teks mentah."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/slides",
-    "apps/pdf",
-    "apps/text"
-  ]
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
 }

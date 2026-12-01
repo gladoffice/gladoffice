@@ -56,40 +56,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "圧縮",
-      "用途"
-    ],
+    "columns": ["形式", "圧縮", "用途"],
     "rows": [
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotliとアウトライン変換",
-          "現在のウェブサイト"
-        ]
+        "cells": ["Brotliとアウトライン変換", "現在のウェブサイト"]
       },
       {
         "label": "WOFF",
-        "cells": [
-          "テーブルごとのzlib",
-          "古いサイトや代替形式"
-        ]
+        "cells": ["テーブルごとのzlib", "古いサイトや代替形式"]
       },
       {
         "label": "TTFまたはOTF",
-        "cells": [
-          "なし",
-          "コンピューターへのインストール"
-        ]
+        "cells": ["なし", "コンピューターへのインストール"]
       }
     ]
   },
-  "related": [
-    "formats/woff",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "WOFF2から取り出すフォントは元と同じですか？",

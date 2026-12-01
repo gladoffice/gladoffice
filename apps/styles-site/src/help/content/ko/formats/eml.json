@@ -56,28 +56,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "개발자",
-      "내부 내용",
-      "열 수 있는 프로그램"
-    ],
+    "columns": ["형식", "개발자", "내부 내용", "열 수 있는 프로그램"],
     "rows": [
       {
         "label": "EML",
-        "cells": [
-          "IETF 표준",
-          "인터넷 메시지 형식의 일반 텍스트",
-          "대부분의 메일 프로그램"
-        ]
+        "cells": ["IETF 표준", "인터넷 메시지 형식의 일반 텍스트", "대부분의 메일 프로그램"]
       },
       {
         "label": "MSG",
-        "cells": [
-          "Microsoft",
-          "Outlook 속성을 담은 바이너리 복합 파일",
-          "Outlook과 일부 프로그램"
-        ]
+        "cells": ["Microsoft", "Outlook 속성을 담은 바이너리 복합 파일", "Outlook과 일부 프로그램"]
       },
       {
         "label": "MBOX",
@@ -99,9 +86,5 @@
       "a": "이메일 앱에서 메시지를 여세요. 각 첨부 파일에는 **저장** 단추가 있고 GladOffice가 해당 형식을 열 수 있으면 **열기** 단추도 있습니다."
     }
   ],
-  "related": [
-    "formats/msg",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
 }

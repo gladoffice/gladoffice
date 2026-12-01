@@ -56,40 +56,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Nén",
-      "Dành cho"
-    ],
+    "columns": ["Định dạng", "Nén", "Dành cho"],
     "rows": [
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli và biến đổi đường nét",
-          "Trang web hiện nay"
-        ]
+        "cells": ["Brotli và biến đổi đường nét", "Trang web hiện nay"]
       },
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, từng bảng",
-          "Trang web cũ, phương án dự phòng"
-        ]
+        "cells": ["zlib, từng bảng", "Trang web cũ, phương án dự phòng"]
       },
       {
         "label": "TTF hoặc OTF",
-        "cells": [
-          "Không nén",
-          "Cài trên máy tính"
-        ]
+        "cells": ["Không nén", "Cài trên máy tính"]
       }
     ]
   },
-  "related": [
-    "formats/woff",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Phông lấy từ WOFF2 có giống bản gốc không?",

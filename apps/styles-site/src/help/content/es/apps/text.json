@@ -3,13 +3,7 @@
   "description": "Edita Markdown, HTML, JSON, YAML, Python y otros textos en tu navegador. Vista previa, exportación Word y EPUB, cualquier codificación. Sin subirlos ni cuenta.",
   "h1": "Edita texto, Markdown y código en tu navegador",
   "lead": "Abre cualquier archivo de texto, ve Markdown y HTML renderizados junto al código fuente y exporta Markdown a Word o EPUB.",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "Resalta",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

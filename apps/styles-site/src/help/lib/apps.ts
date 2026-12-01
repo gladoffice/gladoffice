@@ -59,10 +59,17 @@ const SLUG_OF_KIND: Record<string, AppSlug> = Object.fromEntries(
   APP_SLUGS.filter((s) => s !== 'site' && s !== 'movie').map((s) => [APP_TABLE[s].kind, s]),
 )
 /** a Home card's (or a viewer's) slug */
-const SLUG_OF_CARD: Record<string, AppSlug> = Object.fromEntries(APP_SLUGS.map((s) => [APP_TABLE[s].card, s]))
+const SLUG_OF_CARD: Record<string, AppSlug> = Object.fromEntries(
+  APP_SLUGS.map((s) => [APP_TABLE[s].card, s]),
+)
 
 /** the `.glad` document kind each Design-based app makes (conversions.md 10.1, `docKind`) */
-const DOC_KIND: Partial<Record<AppSlug, string>> = { slides: 'deck', design: 'design', site: 'site', movie: 'video' }
+const DOC_KIND: Partial<Record<AppSlug, string>> = {
+  slides: 'deck',
+  design: 'design',
+  site: 'site',
+  movie: 'video',
+}
 
 /**
  * Whether an app does a conversion of the capability table: its kind does it, and for the
@@ -107,7 +114,8 @@ export function makeApps(data: AppData) {
      */
     formatsOf: (slug: AppSlug): { opens: string[]; saves: string[]; exports: string[] } => {
       const c = card(slug)
-      if (c) return { opens: formats(c.opens), saves: formats(c.saves), exports: formats(c.exports) }
+      if (c)
+        return { opens: formats(c.opens), saves: formats(c.saves), exports: formats(c.exports) }
       const kind = APP_TABLE[slug].kind
       return {
         opens: formats(data.editors[kind]?.extensions ?? []),
@@ -121,11 +129,18 @@ export function makeApps(data: AppData) {
     /** the app that does a conversion: its kind's page, a design target's `.glad` kind's app */
     appFor: (c: Capability): AppSlug | undefined =>
       c.kind === 'design' && c.docKind
-        ? APP_SLUGS.find((slug) => (APP_TABLE[slug].kind === 'design' || slug === 'slides') && appDoes(slug, c))
+        ? APP_SLUGS.find(
+            (slug) => (APP_TABLE[slug].kind === 'design' || slug === 'slides') && appDoes(slug, c),
+          )
         : SLUG_OF_KIND[c.kind],
     /** the apps that open a format (its id): the default first, as the app chooses */
     appsOpening: (ext: string): AppSlug[] => {
-      const spellings = [ext, ...Object.entries(ALIASES).filter(([, to]) => to === ext).map(([from]) => from)]
+      const spellings = [
+        ext,
+        ...Object.entries(ALIASES)
+          .filter(([, to]) => to === ext)
+          .map(([from]) => from),
+      ]
       // the editors that open it (fileKind, then File › Open with: editorChoiceFor)
       const kinds = spellings.flatMap((e) => data.opensIn[e] ?? [])
       const slugs = kinds.map((k) => SLUG_OF_KIND[k])

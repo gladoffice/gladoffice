@@ -62,10 +62,5 @@
       "a": "Membuka fail `.odp` memerlukan penukar pejabat. Jika ia tidak dapat berjalan dalam pelayar anda atau di laman ini, aplikasi menyatakannya dan tiada apa dibuka."
     }
   ],
-  "related": [
-    "convert/odp-to-pptx",
-    "convert/pptx-to-pdf",
-    "convert/ppt-to-pdf",
-    "formats/odp"
-  ]
+  "related": ["convert/odp-to-pptx", "convert/pptx-to-pdf", "convert/ppt-to-pdf", "formats/odp"]
 }

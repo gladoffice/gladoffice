@@ -56,36 +56,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "制定者",
-      "内部结构",
-      "可打开的程序"
-    ],
+    "columns": ["格式", "制定者", "内部结构", "可打开的程序"],
     "rows": [
       {
         "label": "EML",
-        "cells": [
-          "IETF标准",
-          "互联网邮件格式的纯文本",
-          "大多数邮件程序"
-        ]
+        "cells": ["IETF标准", "互联网邮件格式的纯文本", "大多数邮件程序"]
       },
       {
         "label": "MSG",
-        "cells": [
-          "Microsoft",
-          "保存Outlook属性的二进制复合文件",
-          "Outlook及少数其他程序"
-        ]
+        "cells": ["Microsoft", "保存Outlook属性的二进制复合文件", "Outlook及少数其他程序"]
       },
       {
         "label": "MBOX",
-        "cells": [
-          "Unix邮件传统",
-          "一个文本文件中保存多封邮件",
-          "Thunderbird、邮件归档工具"
-        ]
+        "cells": ["Unix邮件传统", "一个文本文件中保存多封邮件", "Thunderbird、邮件归档工具"]
       }
     ]
   },
@@ -99,9 +82,5 @@
       "a": "在电子邮件应用中打开邮件。每个附件都有**保存**按钮；如果GladOffice可打开其格式，还会有**打开**按钮。"
     }
   ],
-  "related": [
-    "formats/msg",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
 }

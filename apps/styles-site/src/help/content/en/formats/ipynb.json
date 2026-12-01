@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.ipynb`",
-      "src": [
-        "apps/web/src/file-kind.ts notebook"
-      ]
+      "src": ["apps/web/src/file-kind.ts notebook"]
     },
     {
       "label": "Media type",
@@ -23,16 +21,12 @@
     {
       "label": "Made by",
       "value": "Project Jupyter, which grew out of IPython",
-      "src": [
-        "general: history of the IPython Notebook and Project Jupyter, Jupyter documentation"
-      ]
+      "src": ["general: history of the IPython Notebook and Project Jupyter, Jupyter documentation"]
     },
     {
       "label": "Kind of file",
       "value": "A JSON text file",
-      "src": [
-        "general: nbformat specification, Jupyter documentation"
-      ]
+      "src": ["general: nbformat specification, Jupyter documentation"]
     },
     {
       "label": "Current version",
@@ -110,12 +104,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Holds code",
-      "Holds outputs",
-      "Best for"
-    ],
+    "columns": ["Format", "Holds code", "Holds outputs", "Best for"],
     "rows": [
       {
         "label": "IPYNB",
@@ -127,41 +116,24 @@
       },
       {
         "label": "PY",
-        "cells": [
-          "Yes, one script",
-          "No",
-          "Running code and version control"
-        ]
+        "cells": ["Yes, one script", "No", "Running code and version control"]
       },
       {
         "label": "HTML",
-        "cells": [
-          "As text",
-          "Yes, as a page",
-          "Sharing results with people who do not use Jupyter"
-        ]
+        "cells": ["As text", "Yes, as a page", "Sharing results with people who do not use Jupyter"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "As text",
-          "Text and images",
-          "Printing and fixed reports"
-        ]
+        "cells": ["As text", "Text and images", "Printing and fixed reports"]
       }
     ],
-    "src": [
-      "general: notebook, script and report formats",
-      "docs/spec/viewers.md › Notebook"
-    ]
+    "src": ["general: notebook, script and report formats", "docs/spec/viewers.md › Notebook"]
   },
   "faq": [
     {
       "q": "Can I open an IPYNB file in a text editor?",
       "a": "Yes, it is plain JSON, but it is hard to read that way: the text is split into lines inside lists, and images are long base64 strings. A notebook viewer shows it as it was meant to look.",
-      "src": [
-        "general: nbformat specification, multiline strings and base64 images"
-      ]
+      "src": ["general: nbformat specification, multiline strings and base64 images"]
     },
     {
       "q": "Is an IPYNB file safe to open?",

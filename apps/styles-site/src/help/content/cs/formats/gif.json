@@ -67,44 +67,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Barvy",
-      "Průhlednost",
-      "Animace"
-    ],
+    "columns": ["Formát", "Barvy", "Průhlednost", "Animace"],
     "rows": [
       {
         "label": "GIF",
-        "cells": [
-          "Až 256 na snímek",
-          "Zapnuto nebo vypnuto",
-          "Ano"
-        ]
+        "cells": ["Až 256 na snímek", "Zapnuto nebo vypnuto", "Ano"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Miliony",
-          "Plynulá",
-          "Jen jako APNG"
-        ]
+        "cells": ["Miliony", "Plynulá", "Jen jako APNG"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Miliony",
-          "Plynulá",
-          "Ano"
-        ]
+        "cells": ["Miliony", "Plynulá", "Ano"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/mp4"
-  ],
+  "related": ["formats/png", "formats/webp", "formats/mp4"],
   "faq": [
     {
       "q": "Mohu změnit rychlost animace?",

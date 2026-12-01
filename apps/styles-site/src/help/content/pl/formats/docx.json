@@ -74,36 +74,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Rodzaj pliku",
-      "Przeznaczenie",
-      "Edytowalny układ"
-    ],
+    "columns": ["Format", "Rodzaj pliku", "Przeznaczenie", "Edytowalny układ"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP z XML",
-          "Word od 2007",
-          "Tak"
-        ]
+        "cells": ["ZIP z XML", "Word od 2007", "Tak"]
       },
       {
         "label": "DOC",
-        "cells": [
-          "Binarny",
-          "Word od 97 do 2003",
-          "Tak"
-        ]
+        "cells": ["Binarny", "Word od 97 do 2003", "Tak"]
       },
       {
         "label": "ODT",
-        "cells": [
-          "ZIP z XML",
-          "LibreOffice i inne programy ODF",
-          "Tak"
-        ]
+        "cells": ["ZIP z XML", "LibreOffice i inne programy ODF", "Tak"]
       },
       {
         "label": "RTF",
@@ -115,11 +98,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Stałe strony",
-          "Czytanie i drukowanie",
-          "Nie"
-        ]
+        "cells": ["Stałe strony", "Czytanie i drukowanie", "Nie"]
       }
     ]
   },
@@ -133,11 +112,5 @@
       "a": "Najczęściej wskazana w dokumencie czcionka nie jest tam zainstalowana i zastępuje ją inna. Aplikacja Dokument informuje o brakujących czcionkach i dla typowych czcionek Office pokazuje zamienniki o tej samej szerokości."
     }
   ],
-  "related": [
-    "formats/doc",
-    "formats/odt",
-    "formats/docm",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
 }

@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Komprese",
-      "Alfa kanál",
-      "Typické použití"
-    ],
+    "columns": ["Formát", "Komprese", "Alfa kanál", "Typické použití"],
     "rows": [
       {
         "label": "TGA",
@@ -83,19 +78,11 @@
       },
       {
         "label": "PNG",
-        "cells": [
-          "Bezeztrátová (Deflate)",
-          "Ano",
-          "Web a snímky obrazovky"
-        ]
+        "cells": ["Bezeztrátová (Deflate)", "Ano", "Web a snímky obrazovky"]
       },
       {
         "label": "BMP",
-        "cells": [
-          "Obvykle žádná",
-          "Zřídka",
-          "Programy pro Windows"
-        ]
+        "cells": ["Obvykle žádná", "Zřídka", "Programy pro Windows"]
       }
     ]
   },
@@ -105,9 +92,5 @@
       "a": "Ano. Příkaz `gladoffice convert texture.tga texture.png` zapíše soubor PNG do vašeho počítače. Stejným příkazem můžete převést PNG, JPG, WebP, GIF, PSD, TIFF nebo BMP na TGA."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/psd"
-  ]
+  "related": ["formats/png", "formats/bmp", "formats/psd"]
 }

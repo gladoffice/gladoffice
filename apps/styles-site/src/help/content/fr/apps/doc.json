@@ -3,13 +3,7 @@
   "description": "Rédigez et modifiez des documents Word. Ouvrez DOCX, DOC, ODT et RTF, suivez les modifications et exportez en PDF, HTML ou EPUB. Sans téléversement ni compte.",
   "h1": "Rédigez et modifiez des documents Word dans votre navigateur",
   "lead": "Ouvrez des fichiers DOCX, DOC, ODT et RTF, modifiez-les avec des commentaires et le suivi des modifications, puis exportez en PDF, pages web ou livres numériques.",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "Anciens formats",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

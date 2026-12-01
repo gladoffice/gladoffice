@@ -49,28 +49,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Saiz dalam satu fail",
-      "Ketelusan",
-      "Kegunaan"
-    ],
+    "columns": ["Format", "Saiz dalam satu fail", "Ketelusan", "Kegunaan"],
     "rows": [
       {
         "label": "ICO",
-        "cells": [
-          "Beberapa",
-          "Ya",
-          "Ikon Windows, favicon"
-        ]
+        "cells": ["Beberapa", "Ya", "Ikon Windows, favicon"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Satu",
-          "Ya",
-          "Favicon dan ikon aplikasi di web"
-        ]
+        "cells": ["Satu", "Ya", "Favicon dan ikon aplikasi di web"]
       },
       {
         "label": "SVG",
@@ -82,11 +69,7 @@
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/svg"
-  ],
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
   "faq": [
     {
       "q": "Bolehkah saya menyunting ikon piksel demi piksel?",

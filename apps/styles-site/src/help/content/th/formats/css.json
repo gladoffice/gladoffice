@@ -72,9 +72,5 @@
       "a": "ไม่ตรวจ แอปเน้นสีไวยากรณ์และจับคู่วงเล็บ แต่ไม่มีตัวตรวจโค้ดหรือตัวจัดรูปแบบ"
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

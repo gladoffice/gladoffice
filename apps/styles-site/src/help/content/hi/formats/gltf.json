@@ -59,40 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "रूप",
-      "फ़ाइलें",
-      "3D मॉडल ऐप में खुलता है"
-    ],
+    "columns": ["रूप", "फ़ाइलें", "3D मॉडल ऐप में खुलता है"],
     "rows": [
       {
         "label": "glTF, एम्बेड",
-        "cells": [
-          "एक `.gltf`, डेटा base64 में",
-          "हाँ"
-        ]
+        "cells": ["एक `.gltf`, डेटा base64 में", "हाँ"]
       },
       {
         "label": "glTF, अलग-अलग",
-        "cells": [
-          "`.gltf`, `.bin` और चित्र",
-          "नहीं"
-        ]
+        "cells": ["`.gltf`, `.bin` और चित्र", "नहीं"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "एक बाइनरी `.glb`",
-          "हाँ"
-        ]
+        "cells": ["एक बाइनरी `.glb`", "हाँ"]
       }
     ]
   },
-  "related": [
-    "formats/glb",
-    "formats/obj",
-    "formats/stl"
-  ],
+  "related": ["formats/glb", "formats/obj", "formats/stl"],
   "faq": [
     {
       "q": "मेरी .gltf फ़ाइल क्यों नहीं खुलती?",

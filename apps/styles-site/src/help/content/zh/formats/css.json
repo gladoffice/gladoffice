@@ -72,9 +72,5 @@
       "a": "不会。它提供语法高亮和括号匹配，但没有代码检查器或格式化器。"
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

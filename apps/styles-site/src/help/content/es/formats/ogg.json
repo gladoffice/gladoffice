@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Códec",
-      "Destaca en",
-      "Se reproduce en"
-    ],
+    "columns": ["Formato", "Códec", "Destaca en", "Se reproduce en"],
     "rows": [
       {
         "label": "OGG (Vorbis)",
@@ -88,11 +83,7 @@
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Compatibilidad",
-          "Casi todo"
-        ]
+        "cells": ["MP3", "Compatibilidad", "Casi todo"]
       },
       {
         "label": "M4A",
@@ -104,11 +95,7 @@
       }
     ]
   },
-  "related": [
-    "formats/opus",
-    "formats/mp3",
-    "formats/flac"
-  ],
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
   "faq": [
     {
       "q": "¿Se conservan las etiquetas?",

@@ -3,13 +3,7 @@
   "description": "브라우저에서 소리를 잘라내고 다듬고 녹음하고 정리하거나 믹싱하고, 레이블과 음성으로 읽은 텍스트를 추가하세요. MP3, WAV, M4A, FLAC, OGG를 열고 MP3, WAV, FLAC 또는 M4A로 저장할 수 있습니다.",
   "h1": "브라우저에서 오디오 편집, 녹음, 변환",
   "lead": "녹음을 잘라내고 다듬고, 잡음을 줄이고, 음량을 맞추고, 트랙을 믹싱해 MP3, WAV, FLAC, M4A, Ogg Opus로 저장하세요.",
-  "fan": [
-    "wav",
-    "flac",
-    "mp3",
-    "m4a",
-    "ogg"
-  ],
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
   "glance": [
     {
       "label": "동영상의 오디오 열기",
@@ -135,9 +129,5 @@
       "a": "아니요. 음성 모델은 GladOffice에 포함되어 기기에서 실행되며 음성 삽입은 텍스트를 어디로도 보내지 않습니다. AI 도우미와는 별개입니다. AI 도우미는 직접 등록한 제공업체 키가 필요하며 설정하기 전까지는 표시되지 않습니다."
     }
   ],
-  "related": [
-    "apps/music",
-    "apps/video",
-    "apps/movie"
-  ]
+  "related": ["apps/music", "apps/video", "apps/movie"]
 }

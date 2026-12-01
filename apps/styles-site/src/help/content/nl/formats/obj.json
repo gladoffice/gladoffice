@@ -65,12 +65,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Type",
-      "Kleuren en texturen",
-      "Gebruikelijk gebruik"
-    ],
+    "columns": ["Formaat", "Type", "Kleuren en texturen", "Gebruikelijk gebruik"],
     "rows": [
       {
         "label": "OBJ",
@@ -82,27 +77,15 @@
       },
       {
         "label": "STL",
-        "cells": [
-          "Tekst of binair",
-          "Nee",
-          "3D-printen"
-        ]
+        "cells": ["Tekst of binair", "Nee", "3D-printen"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "Binair",
-          "In het bestand",
-          "Web, AR en games"
-        ]
+        "cells": ["Binair", "In het bestand", "Web, AR en games"]
       }
     ]
   },
-  "related": [
-    "formats/stl",
-    "formats/glb",
-    "formats/gltf"
-  ],
+  "related": ["formats/stl", "formats/glb", "formats/gltf"],
   "faq": [
     {
       "q": "Welke eenheden gebruikt een OBJ?",

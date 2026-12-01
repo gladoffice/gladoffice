@@ -49,44 +49,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Cấu trúc",
-      "Bảo vệ sao chép",
-      "Phát trong"
-    ],
+    "columns": ["Định dạng", "Cấu trúc", "Bảo vệ sao chép", "Phát trong"],
     "rows": [
       {
         "label": "M4V",
-        "cells": [
-          "MP4",
-          "Đôi khi (FairPlay)",
-          "Ứng dụng Apple; trình phát khác nếu không bảo vệ"
-        ]
+        "cells": ["MP4", "Đôi khi (FairPlay)", "Ứng dụng Apple; trình phát khác nếu không bảo vệ"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "Hiếm khi trong tệp",
-          "Hầu hết thiết bị, trình duyệt và ứng dụng"
-        ]
+        "cells": ["MP4", "Hiếm khi trong tệp", "Hầu hết thiết bị, trình duyệt và ứng dụng"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "QuickTime",
-          "Không",
-          "Thiết bị Apple, nhiều trình phát và trình duyệt"
-        ]
+        "cells": ["QuickTime", "Không", "Thiết bị Apple, nhiều trình phát và trình duyệt"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/mov",
-    "formats/webm"
-  ],
+  "related": ["formats/mp4", "formats/mov", "formats/webm"],
   "faq": [
     {
       "q": "Tôi có thể đổi tên M4V thành MP4 không?",

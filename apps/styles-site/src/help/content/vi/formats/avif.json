@@ -53,44 +53,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Codec",
-      "Miễn phí bản quyền",
-      "Mở trong"
-    ],
+    "columns": ["Định dạng", "Codec", "Miễn phí bản quyền", "Mở trong"],
     "rows": [
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "Có",
-          "Trình duyệt hiện đại"
-        ]
+        "cells": ["AV1", "Có", "Trình duyệt hiện đại"]
       },
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "Không",
-          "Thiết bị Apple, Safari"
-        ]
+        "cells": ["HEVC", "Không", "Thiết bị Apple, Safari"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "VP8 hoặc không mất dữ liệu",
-          "Có",
-          "Trình duyệt hiện đại"
-        ]
+        "cells": ["VP8 hoặc không mất dữ liệu", "Có", "Trình duyệt hiện đại"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "Có",
-          "Mọi nơi"
-        ]
+        "cells": ["JPEG", "Có", "Mọi nơi"]
       }
     ]
   },
@@ -104,9 +83,5 @@
       "a": "AVIF thường nhỏ hơn ở cùng chất lượng nhưng mã hóa chậm hơn, ít chương trình mở được hơn. WebP được chấp nhận rộng hơn."
     }
   ],
-  "related": [
-    "formats/webp",
-    "formats/heic",
-    "formats/jpg"
-  ]
+  "related": ["formats/webp", "formats/heic", "formats/jpg"]
 }

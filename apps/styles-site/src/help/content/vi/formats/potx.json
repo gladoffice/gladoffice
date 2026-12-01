@@ -44,32 +44,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Khi mở sẽ có",
-      "GladOffice lưu được"
-    ],
+    "columns": ["Định dạng", "Khi mở sẽ có", "GladOffice lưu được"],
     "rows": [
       {
         "label": "POTX",
-        "cells": [
-          "Bản trình bày mới theo kiểu mẫu",
-          "Không, chỉ mở"
-        ]
+        "cells": ["Bản trình bày mới theo kiểu mẫu", "Không, chỉ mở"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Chính bản trình bày",
-          "Có"
-        ]
+        "cells": ["Chính bản trình bày", "Có"]
       },
       {
         "label": "Mẫu của tôi",
-        "cells": [
-          "Mẫu bên trong ứng dụng",
-          "Có, trong trình duyệt"
-        ]
+        "cells": ["Mẫu bên trong ứng dụng", "Có, trong trình duyệt"]
       }
     ]
   },
@@ -83,9 +70,5 @@
       "a": "Có. Bản trình bày lưu trên gói riêng của mẫu, nên trang cái, bố cục, chủ đề chưa đổi giữ XML."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/pptm"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
 }

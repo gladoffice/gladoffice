@@ -62,10 +62,5 @@
       "a": "Otevření souborů `.odp` vyžaduje kancelářský převodník. Pokud nemůže běžet v prohlížeči nebo na tomto webu, aplikace to oznámí a nic se neotevře."
     }
   ],
-  "related": [
-    "convert/odp-to-pptx",
-    "convert/pptx-to-pdf",
-    "convert/ppt-to-pdf",
-    "formats/odp"
-  ]
+  "related": ["convert/odp-to-pptx", "convert/pptx-to-pdf", "convert/ppt-to-pdf", "formats/odp"]
 }

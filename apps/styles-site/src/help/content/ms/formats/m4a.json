@@ -63,44 +63,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Bekas",
-      "Bunyi",
-      "Nota"
-    ],
+    "columns": ["Format", "Bekas", "Bunyi", "Nota"],
     "rows": [
       {
         "label": "M4A",
-        "cells": [
-          "MP4",
-          "AAC atau Apple Lossless",
-          "Tag dan imej kulit dalam fail"
-        ]
+        "cells": ["MP4", "AAC atau Apple Lossless", "Tag dan imej kulit dalam fail"]
       },
       {
         "label": "AAC",
-        "cells": [
-          "Tiada (bingkai ADTS)",
-          "AAC",
-          "Aliran mentah; ruang terhad untuk tag"
-        ]
+        "cells": ["Tiada (bingkai ADTS)", "AAC", "Aliran mentah; ruang terhad untuk tag"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "Video dengan bunyi",
-          "Bekas yang sama dengan trek imej"
-        ]
+        "cells": ["MP4", "Video dengan bunyi", "Bekas yang sama dengan trek imej"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Tiada (bingkai MP3)",
-          "MP3",
-          "Boleh dimainkan pada lebih banyak peranti lama"
-        ]
+        "cells": ["Tiada (bingkai MP3)", "MP3", "Boleh dimainkan pada lebih banyak peranti lama"]
       }
     ]
   },
@@ -114,9 +93,5 @@
       "a": "Tidak selepas suntingan. M4A yang ditulis oleh aplikasi Audio tiada tajuk, artis atau kulit. Jika disimpan tanpa perubahan, fail mengekalkannya."
     }
   ],
-  "related": [
-    "formats/aac",
-    "formats/mp3",
-    "formats/mp4"
-  ]
+  "related": ["formats/aac", "formats/mp3", "formats/mp4"]
 }

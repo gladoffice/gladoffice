@@ -55,45 +55,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "宏",
-      "文件类型"
-    ],
+    "columns": ["格式", "宏", "文件类型"],
     "rows": [
       {
         "label": "XLSM",
-        "cells": [
-          "支持，存于`xl/vbaProject.bin`",
-          "XML部件组成的ZIP"
-        ]
+        "cells": ["支持，存于`xl/vbaProject.bin`", "XML部件组成的ZIP"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "不支持",
-          "XML部件组成的ZIP"
-        ]
+        "cells": ["不支持", "XML部件组成的ZIP"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "可以包含",
-          "二进制部件组成的ZIP"
-        ]
+        "cells": ["可以包含", "二进制部件组成的ZIP"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "可以包含",
-          "二进制文件"
-        ]
+        "cells": ["可以包含", "二进制文件"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
 }

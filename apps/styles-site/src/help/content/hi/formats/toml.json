@@ -55,12 +55,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "प्रारूप",
-      "प्रकार",
-      "नेस्टिंग",
-      "सामान्य उपयोग"
-    ],
+    "columns": ["प्रारूप", "प्रकार", "नेस्टिंग", "सामान्य उपयोग"],
     "rows": [
       {
         "label": "TOML",
@@ -80,11 +75,7 @@
       },
       {
         "label": "YAML",
-        "cells": [
-          "स्ट्रिंग, संख्याएँ, सूचियाँ, मैप, null",
-          "इंडेंटेशन",
-          "CI पाइपलाइन, Kubernetes"
-        ]
+        "cells": ["स्ट्रिंग, संख्याएँ, सूचियाँ, मैप, null", "इंडेंटेशन", "CI पाइपलाइन, Kubernetes"]
       },
       {
         "label": "JSON",
@@ -96,10 +87,5 @@
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/ini",
-    "formats/py"
-  ]
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
 }

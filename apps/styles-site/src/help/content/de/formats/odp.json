@@ -61,40 +61,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Standard",
-      "Standardformat in"
-    ],
+    "columns": ["Format", "Standard", "Standardformat in"],
     "rows": [
       {
         "label": "ODP",
-        "cells": [
-          "OASIS, ISO/IEC 26300",
-          "LibreOffice Impress"
-        ]
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "ECMA-376, ISO/IEC 29500",
-          "PowerPoint"
-        ]
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
       },
       {
         "label": "KEY",
-        "cells": [
-          "Keiner, Apple-eigen",
-          "Keynote"
-        ]
+        "cells": ["Keiner, Apple-eigen", "Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/ppt",
-    "formats/key"
-  ],
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
   "faq": [
     {
       "q": "Bleibt beim Bearbeiten einer ODP in GladOffice alles erhalten?",

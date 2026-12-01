@@ -49,12 +49,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Struktura",
-      "Ochrona przed kopiowaniem",
-      "Odtwarzanie w"
-    ],
+    "columns": ["Format", "Struktura", "Ochrona przed kopiowaniem", "Odtwarzanie w"],
     "rows": [
       {
         "label": "M4V",
@@ -66,27 +61,15 @@
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "Rzadko w pliku",
-          "Niemal każdym urządzeniu, przeglądarce i aplikacji"
-        ]
+        "cells": ["MP4", "Rzadko w pliku", "Niemal każdym urządzeniu, przeglądarce i aplikacji"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "QuickTime",
-          "Nie",
-          "Urządzeniach Apple, wielu odtwarzaczach i przeglądarkach"
-        ]
+        "cells": ["QuickTime", "Nie", "Urządzeniach Apple, wielu odtwarzaczach i przeglądarkach"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/mov",
-    "formats/webm"
-  ],
+  "related": ["formats/mp4", "formats/mov", "formats/webm"],
   "faq": [
     {
       "q": "Czy mogę zmienić rozszerzenie M4V na MP4?",

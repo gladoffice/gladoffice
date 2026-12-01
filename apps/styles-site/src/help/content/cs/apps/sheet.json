@@ -3,13 +3,7 @@
   "description": "Otevírejte, upravujte a ukládejte XLSX, XLS, ODS a CSV v prohlížeči. Vzorce, grafy, kontingenční tabulky a export PDF. Bez nahrávání a účtu, i offline.",
   "h1": "Upravujte tabulky Excel, ODS a CSV v prohlížeči",
   "lead": "Pracujte se vzorci, grafy, tabulkami a kontingenčními tabulkami, pak uložte zpět do stejného souboru nebo exportujte PDF, CSV či TSV.",
-  "fan": [
-    "csv",
-    "xls",
-    "xlsx",
-    "ods",
-    "tsv"
-  ],
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
   "glance": [
     {
       "label": "Starší formáty",
@@ -129,10 +123,5 @@
       "a": "Ano. `.csv` a `.tsv` se ve výchozím stavu otevírají v aplikaci Tabulka. Zvolte Soubor › Otevřít v editoru a vyberte [Kód a text](apps/text) pro úpravu surového textu."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/slides",
-    "apps/pdf",
-    "apps/text"
-  ]
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
 }

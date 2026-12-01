@@ -59,40 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Вид",
-      "Файлы",
-      "Открывается в 3D-модели"
-    ],
+    "columns": ["Вид", "Файлы", "Открывается в 3D-модели"],
     "rows": [
       {
         "label": "glTF, встроенные данные",
-        "cells": [
-          "Один `.gltf`, данные в base64",
-          "Да"
-        ]
+        "cells": ["Один `.gltf`, данные в base64", "Да"]
       },
       {
         "label": "glTF, отдельные файлы",
-        "cells": [
-          "`.gltf`, `.bin` и изображения",
-          "Нет"
-        ]
+        "cells": ["`.gltf`, `.bin` и изображения", "Нет"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "Один двоичный `.glb`",
-          "Да"
-        ]
+        "cells": ["Один двоичный `.glb`", "Да"]
       }
     ]
   },
-  "related": [
-    "formats/glb",
-    "formats/obj",
-    "formats/stl"
-  ],
+  "related": ["formats/glb", "formats/obj", "formats/stl"],
   "faq": [
     {
       "q": "Почему .gltf не открывается?",

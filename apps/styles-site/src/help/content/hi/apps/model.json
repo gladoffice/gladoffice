@@ -3,12 +3,7 @@
   "description": "ब्राउज़र में GLB, glTF, OBJ और STL देखें: घुमाएँ, वायरफ़्रेम, आकार और त्रिकोण गिनें। GLB, OBJ और STL में बदलें। मुफ़्त, कुछ अपलोड नहीं होता।",
   "h1": "ब्राउज़र में 3D मॉडल देखें और बदलें",
   "lead": "GLB, glTF, OBJ या STL खोलें, घुमाएँ, आकार और त्रिकोण जाँचें और GLB, OBJ या STL में सहेजें।",
-  "fan": [
-    "obj",
-    "gltf",
-    "glb",
-    "stl"
-  ],
+  "fan": ["obj", "gltf", "glb", "stl"],
   "glance": [
     {
       "label": "glTF फ़ाइलें",
@@ -107,9 +102,5 @@
       "a": "नहीं। 3D मॉडल ऐप देखता और बदलता है। फ़ाइल मेन्यू में खोलें और इस रूप में सहेजें हैं, सहेजें नहीं।"
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/image",
-    "apps/design"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

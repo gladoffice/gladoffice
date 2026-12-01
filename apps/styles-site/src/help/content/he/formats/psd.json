@@ -98,42 +98,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "שכבות",
-      "ללא אובדן",
-      "נפתח ב-"
-    ],
+    "columns": ["פורמט", "שכבות", "ללא אובדן", "נפתח ב-"],
     "rows": [
       {
         "label": "PSD",
-        "cells": [
-          "כן",
-          "כן",
-          "Photoshop ועורכים שתומכים בשכבות"
-        ]
+        "cells": ["כן", "כן", "Photoshop ועורכים שתומכים בשכבות"]
       },
       {
         "label": "TIFF",
-        "cells": [
-          "רק עם הרחבות Photoshop",
-          "כן",
-          "רוב תוכנות התמונות"
-        ]
+        "cells": ["רק עם הרחבות Photoshop", "כן", "רוב תוכנות התמונות"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "לא",
-          "כן",
-          "הכול"
-        ]
+        "cells": ["לא", "כן", "הכול"]
       }
     ]
   },
-  "related": [
-    "formats/tiff",
-    "formats/png",
-    "formats/jpg"
-  ]
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
 }

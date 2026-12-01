@@ -69,42 +69,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Videocodecs",
-      "Lizenzgebührenfrei",
-      "Spielt in"
-    ],
+    "columns": ["Format", "Videocodecs", "Lizenzgebührenfrei", "Spielt in"],
     "rows": [
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Ja",
-          "Browsern, vielen Medienplayern"
-        ]
+        "cells": ["VP8, VP9, AV1", "Ja", "Browsern, vielen Medienplayern"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "H.264, H.265, AV1 und andere",
-          "Codecabhängig",
-          "Fast jedem Gerät und jeder App"
-        ]
+        "cells": ["H.264, H.265, AV1 und andere", "Codecabhängig", "Fast jedem Gerät und jeder App"]
       },
       {
         "label": "MKV",
-        "cells": [
-          "Beliebig",
-          "Codecabhängig",
-          "Desktop-Medienplayern"
-        ]
+        "cells": ["Beliebig", "Codecabhängig", "Desktop-Medienplayern"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/gif",
-    "formats/mov"
-  ]
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
 }

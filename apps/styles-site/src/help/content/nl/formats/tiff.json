@@ -67,36 +67,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Pagina's",
-      "Compressie",
-      "Opent in browsers"
-    ],
+    "columns": ["Formaat", "Pagina's", "Compressie", "Opent in browsers"],
     "rows": [
       {
         "label": "TIFF",
-        "cells": [
-          "Een of meer",
-          "Geen of verliesloos, of JPEG",
-          "Alleen Safari"
-        ]
+        "cells": ["Een of meer", "Geen of verliesloos, of JPEG", "Alleen Safari"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Eén",
-          "Verliesloos",
-          "Alle"
-        ]
+        "cells": ["Eén", "Verliesloos", "Alle"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Veel",
-          "Verschilt",
-          "Alle, in de PDF-viewer"
-        ]
+        "cells": ["Veel", "Verschilt", "Alle, in de PDF-viewer"]
       }
     ]
   },
@@ -114,9 +97,5 @@
       "a": "Ja. Als GladOffice als webapp is geïnstalleerd, kun je `.tif`- en `.tiff`-bestanden ermee openen vanuit het bestandsbeheer van je systeem."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/jpg",
-    "formats/pdf"
-  ]
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
 }

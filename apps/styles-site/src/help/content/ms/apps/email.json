@@ -3,13 +3,7 @@
   "description": "Baca e-mel tersimpan (.eml) dan mesej Outlook (.msg) tanpa program e-mel. Buka lampiran, simpan PDF atau EML. Tanpa muat naik, imej jauh disekat.",
   "h1": "Baca fail EML dan Outlook MSG tanpa program e-mel",
   "lead": "Buka e-mel tersimpan atau mesej Outlook untuk membaca pengepala dan isinya serta membuka lampiran. Simpan sebagai PDF atau tukar Outlook `.msg` kepada `.eml` yang dibaca mana-mana program e-mel.",
-  "fan": [
-    "docx",
-    "msg",
-    "eml",
-    "pdf",
-    "ics"
-  ],
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
   "glance": [
     {
       "label": "Mengedit atau menghantar e-mel",
@@ -79,11 +73,7 @@
       ]
     }
   ],
-  "related": [
-    "apps/calendar",
-    "apps/pdf",
-    "apps/text"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "Adakah ia membuka seluruh peti mel (.mbox atau .pst)?",

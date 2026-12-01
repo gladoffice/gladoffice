@@ -61,40 +61,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "มาตรฐาน",
-      "เป็นค่าเริ่มต้นใน"
-    ],
+    "columns": ["รูปแบบ", "มาตรฐาน", "เป็นค่าเริ่มต้นใน"],
     "rows": [
       {
         "label": "ODP",
-        "cells": [
-          "OASIS, ISO/IEC 26300",
-          "LibreOffice Impress"
-        ]
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "ECMA-376, ISO/IEC 29500",
-          "PowerPoint"
-        ]
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
       },
       {
         "label": "KEY",
-        "cells": [
-          "ไม่มี เป็นรูปแบบเฉพาะของ Apple",
-          "Keynote"
-        ]
+        "cells": ["ไม่มี เป็นรูปแบบเฉพาะของ Apple", "Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/ppt",
-    "formats/key"
-  ],
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
   "faq": [
     {
       "q": "ODP จะเก็บทุกอย่างไว้เมื่อแก้ไขใน GladOffice ไหม",

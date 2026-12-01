@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Compression",
-      "Lecture sur",
-      "Idéal pour"
-    ],
+    "columns": ["Format", "Compression", "Lecture sur", "Idéal pour"],
     "rows": [
       {
         "label": "MP3",
@@ -104,11 +99,7 @@
       },
       {
         "label": "WAV",
-        "cells": [
-          "Aucune",
-          "Tous les programmes audio",
-          "Montage et enregistrement"
-        ]
+        "cells": ["Aucune", "Tous les programmes audio", "Montage et enregistrement"]
       }
     ]
   },
@@ -122,9 +113,5 @@
       "a": "Non. Le programme de licences des brevets MP3 s’est terminé en 2017, et chacun peut écrire un encodeur ou décodeur MP3."
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/m4a",
-    "formats/flac"
-  ]
+  "related": ["formats/wav", "formats/m4a", "formats/flac"]
 }

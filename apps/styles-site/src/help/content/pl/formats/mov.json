@@ -53,20 +53,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Twórca",
-      "Typowe kodeki",
-      "Najlepiej działa na"
-    ],
+    "columns": ["Format", "Twórca", "Typowe kodeki", "Najlepiej działa na"],
     "rows": [
       {
         "label": "MOV",
-        "cells": [
-          "Apple",
-          "H.264, H.265, ProRes",
-          "Urządzeniach Apple i w programach montażowych"
-        ]
+        "cells": ["Apple", "H.264, H.265, ProRes", "Urządzeniach Apple i w programach montażowych"]
       },
       {
         "label": "MP4",
@@ -78,11 +69,7 @@
       },
       {
         "label": "M4V",
-        "cells": [
-          "Apple",
-          "H.264, H.265",
-          "Apple TV, iTunes i urządzeniach Apple"
-        ]
+        "cells": ["Apple", "H.264, H.265", "Apple TV, iTunes i urządzeniach Apple"]
       }
     ]
   },
@@ -96,9 +83,5 @@
       "a": "Nie z samej natury formatu. Rozmiar zależy od kodeka i ustawień, nie od kontenera. MOV z H.264 i MP4 z H.264 tego samego wideo mają podobny rozmiar."
     }
   ],
-  "related": [
-    "formats/mp4",
-    "formats/m4v",
-    "formats/webm"
-  ]
+  "related": ["formats/mp4", "formats/m4v", "formats/webm"]
 }

@@ -70,52 +70,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Compressie",
-      "Transparantie",
-      "Opent in"
-    ],
+    "columns": ["Formaat", "Compressie", "Transparantie", "Opent in"],
     "rows": [
       {
         "label": "JPG",
-        "cells": [
-          "Met verlies",
-          "Nee",
-          "Elke browser en elk programma"
-        ]
+        "cells": ["Met verlies", "Nee", "Elke browser en elk programma"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Verliesvrij",
-          "Ja",
-          "Elke browser en elk programma"
-        ]
+        "cells": ["Verliesvrij", "Ja", "Elke browser en elk programma"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Met of zonder verlies",
-          "Ja",
-          "Actuele browsers, de meeste programma's"
-        ]
+        "cells": ["Met of zonder verlies", "Ja", "Actuele browsers, de meeste programma's"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Met of zonder verlies",
-          "Ja",
-          "Actuele browsers, minder programma's"
-        ]
+        "cells": ["Met of zonder verlies", "Ja", "Actuele browsers, minder programma's"]
       },
       {
         "label": "HEIC",
-        "cells": [
-          "Met verlies",
-          "Ja",
-          "Apple-apparaten, sommige andere systemen"
-        ]
+        "cells": ["Met verlies", "Ja", "Apple-apparaten, sommige andere systemen"]
       }
     ]
   },
@@ -133,9 +108,5 @@
       "a": "Sla het bestand opnieuw op als JPEG met een lagere kwaliteit. **JPEG-opties** toont de bestandsgrootte terwijl je de schuifregelaar verplaatst. Met Afbeelding › Afbeeldingsgrootte… verklein je de afmetingen in pixels."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/heic"
-  ]
+  "related": ["formats/png", "formats/webp", "formats/heic"]
 }

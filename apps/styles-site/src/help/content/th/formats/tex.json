@@ -67,9 +67,5 @@
       "a": "ตรวจการสะกดใช้ตัวตรวจของเบราว์เซอร์ ซึ่งไม่รู้จัก LaTeX จึงอาจทำเครื่องหมายชื่อคำสั่ง คุณสมบัตินี้ปิดอยู่จนกว่าคุณจะเปิด"
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/pdf",
-    "formats/txt"
-  ]
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
 }

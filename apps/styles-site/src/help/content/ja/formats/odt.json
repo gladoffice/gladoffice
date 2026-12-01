@@ -66,42 +66,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "標準規格",
-      "既定で使うソフト",
-      "GladOfficeでの開き方"
-    ],
+    "columns": ["形式", "標準規格", "既定で使うソフト", "GladOfficeでの開き方"],
     "rows": [
       {
         "label": "ODT",
-        "cells": [
-          "ISO/IEC 26300",
-          "LibreOffice Writer",
-          "変換機能を使用"
-        ]
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "変換機能を使用"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ISO/IEC 29500",
-          "Microsoft Word",
-          "直接開く"
-        ]
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "直接開く"]
       },
       {
         "label": "RTF",
-        "cells": [
-          "Microsoftの仕様",
-          "WordPad、TextEdit",
-          "変換機能を使用"
-        ]
+        "cells": ["Microsoftの仕様", "WordPad、TextEdit", "変換機能を使用"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/ods",
-    "formats/odp"
-  ]
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
 }

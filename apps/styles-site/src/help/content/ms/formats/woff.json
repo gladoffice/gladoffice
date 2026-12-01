@@ -48,44 +48,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pemampatan",
-      "Boleh dipasang pada komputer",
-      "Dibaca oleh pelayar"
-    ],
+    "columns": ["Format", "Pemampatan", "Boleh dipasang pada komputer", "Dibaca oleh pelayar"],
     "rows": [
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, setiap jadual",
-          "Tidak",
-          "Semua pelayar terkini"
-        ]
+        "cells": ["zlib, setiap jadual", "Tidak", "Semua pelayar terkini"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli, keseluruhan fon",
-          "Tidak",
-          "Semua pelayar terkini"
-        ]
+        "cells": ["Brotli, keseluruhan fon", "Tidak", "Semua pelayar terkini"]
       },
       {
         "label": "TTF atau OTF",
-        "cells": [
-          "Tiada",
-          "Ya",
-          "Ya"
-        ]
+        "cells": ["Tiada", "Ya", "Ya"]
       }
     ]
   },
-  "related": [
-    "formats/woff2",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Apakah yang berlaku kepada blok metadata WOFF?",

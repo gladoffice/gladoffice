@@ -59,40 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Vorm",
-      "Bestanden",
-      "Opent in de 3D-model-app"
-    ],
+    "columns": ["Vorm", "Bestanden", "Opent in de 3D-model-app"],
     "rows": [
       {
         "label": "glTF, ingesloten",
-        "cells": [
-          "Eén `.gltf`, gegevens als base64",
-          "Ja"
-        ]
+        "cells": ["Eén `.gltf`, gegevens als base64", "Ja"]
       },
       {
         "label": "glTF, afzonderlijk",
-        "cells": [
-          "`.gltf`, `.bin` en afbeeldingen",
-          "Nee"
-        ]
+        "cells": ["`.gltf`, `.bin` en afbeeldingen", "Nee"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "Eén binaire `.glb`",
-          "Ja"
-        ]
+        "cells": ["Eén binaire `.glb`", "Ja"]
       }
     ]
   },
-  "related": [
-    "formats/glb",
-    "formats/obj",
-    "formats/stl"
-  ],
+  "related": ["formats/glb", "formats/obj", "formats/stl"],
   "faq": [
     {
       "q": "Waarom opent mijn .gltf-bestand niet?",

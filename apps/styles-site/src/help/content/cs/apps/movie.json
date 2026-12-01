@@ -3,13 +3,7 @@
   "description": "Vytvářejte krátká videa ze scén v prohlížeči: animujte text a obrázky, přidejte hudbu, efekty, hlas a titulky a exportujte MP4, WebM či GIF.",
   "h1": "Vytvářejte animovaná videa s časovou osou a zvukem",
   "lead": "Sestavte video ze scén s textem, obrázky, tvary a klipy, načasujte je na časové ose, přidejte hudbu, zvukové efekty, vlastní hlas a titulky a exportujte MP4 nebo WebM.",
-  "fan": [
-    "webm",
-    "gif",
-    "mp4",
-    "glad",
-    "srt"
-  ],
+  "fan": ["webm", "gif", "mp4", "glad", "srt"],
   "glance": [
     {
       "label": "Nové video",
@@ -115,10 +109,5 @@
       "a": "Funkce předčítá čínsky a anglicky. Anglické slovo v čínském scénáři vysloví anglicky. Při prvním použití dialog oznámí stažení asi 60 MB z webu GladOffice: hlasového modelu a dat výslovnosti. Soubory zůstanou v prohlížeči pro další použití. Každý další hlas přidá asi 0,5 MB. Nástroj běží na zařízení a nepotřebuje asistenta AI ani klíč poskytovatele."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/design",
-    "apps/svg",
-    "apps/audio"
-  ]
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
 }

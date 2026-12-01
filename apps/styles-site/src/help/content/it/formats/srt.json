@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Formato temporale",
-      "Stile",
-      "Usato da"
-    ],
+    "columns": ["Formato", "Formato temporale", "Stile", "Usato da"],
     "rows": [
       {
         "label": "SRT",
@@ -104,9 +99,5 @@
       "a": "No, non c'è un comando per spostare o dilatare i tempi. Puoi cambiarli uno per uno o con Trova e sostituisci."
     }
   ],
-  "related": [
-    "formats/vtt",
-    "formats/mp4",
-    "formats/txt"
-  ]
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
 }

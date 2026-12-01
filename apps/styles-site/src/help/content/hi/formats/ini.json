@@ -61,9 +61,5 @@
       "a": "नहीं। INI का एक मानक नहीं है, इसलिए कोड और टेक्स्ट इसके लिए रूपांतरण नहीं देता। TOML, जो दिखने में समान लेकिन अधिक सख्त प्रारूप है, JSON, YAML और XML में बदलता है।"
     }
   ],
-  "related": [
-    "formats/toml",
-    "formats/yaml",
-    "formats/txt"
-  ]
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
 }

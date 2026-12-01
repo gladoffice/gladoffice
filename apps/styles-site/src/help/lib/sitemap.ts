@@ -6,7 +6,6 @@ import { LANGS, indexLanguages, languagesOf, type Content, type HelpLang } from 
 import { ALIASES } from './format-icon'
 import { INDEX_IDS, pathOf } from './links'
 
-
 /** every page id with the languages it is translated into, English first */
 function translatedPages(content: Content): [string, HelpLang[]][] {
   const index = indexLanguages(content)
@@ -46,5 +45,7 @@ export function aliasRedirects(content: Content): string {
         `${pathOf(`formats/${alias}`, 'en')} ${pathOf(`formats/${ext}`, 'en')} 301`,
         `/:lang${pathOf(`formats/${alias}`, 'en')} /:lang${pathOf(`formats/${ext}`, 'en')} 301`,
       )
-  return lines.length ? `# the Help site's format spellings (docs/spec/help-site.md, URLs)\n${lines.join('\n')}\n` : ''
+  return lines.length
+    ? `# the Help site's format spellings (docs/spec/help-site.md, URLs)\n${lines.join('\n')}\n`
+    : ''
 }

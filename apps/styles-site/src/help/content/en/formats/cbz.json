@@ -8,30 +8,22 @@
     {
       "label": "Extension",
       "value": "`.cbz`",
-      "src": [
-        "apps/web/src/file-kind.ts ebook"
-      ]
+      "src": ["apps/web/src/file-kind.ts ebook"]
     },
     {
       "label": "Media type",
       "value": "`application/vnd.comicbook+zip`",
-      "src": [
-        "apps/web/src/file-kind.ts application/vnd.comicbook+zip"
-      ]
+      "src": ["apps/web/src/file-kind.ts application/vnd.comicbook+zip"]
     },
     {
       "label": "Kind of file",
       "value": "A ZIP of JPEG, PNG or other images, one per page",
-      "src": [
-        "general: comic book archive format"
-      ]
+      "src": ["general: comic book archive format"]
     },
     {
       "label": "Related",
       "value": "CBR (RAR), CB7 (7z), CBT (TAR)",
-      "src": [
-        "general: comic book archive variants"
-      ]
+      "src": ["general: comic book archive variants"]
     }
   ],
   "sections": [
@@ -41,9 +33,7 @@
         "A CBZ is an ordinary ZIP file with a different extension. Each page is one image, and readers show them in the order of their names, so pages are usually named `001.jpg`, `002.jpg` and so on. Some CBZ files add a `ComicInfo.xml` with the series, number and writers.",
         "The other letters name other archive types: CBR is a RAR archive, CB7 a 7z archive and CBT a TAR archive."
       ],
-      "src": [
-        "general: comic book archive format; ComicInfo.xml, ComicRack schema"
-      ]
+      "src": ["general: comic book archive format; ComicInfo.xml, ComicRack schema"]
     },
     {
       "h2": "How GladOffice reads a CBZ",
@@ -57,22 +47,15 @@
         },
         {
           "text": "Pages can be JPEG, PNG, GIF, BMP, WebP, SVG or AVIF. Extensions are matched in lower case, so an image named `PAGE01.JPG` is skipped.",
-          "src": [
-            "packages/ebook/src/vendor/foliate-js/comic-book.js exts"
-          ]
+          "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js exts"]
         },
         {
           "text": "The first page is the cover and the file name is the title. `ComicInfo.xml` is not read.",
-          "src": [
-            "packages/ebook/src/vendor/foliate-js/comic-book.js getCover, metadata"
-          ]
+          "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js getCover, metadata"]
         },
         {
           "text": "A CBR is not opened.",
-          "src": [
-            "docs/spec/viewers.md › Kinds",
-            "apps/web/src/file-kind.ts binaryExtensions"
-          ]
+          "src": ["docs/spec/viewers.md › Kinds", "apps/web/src/file-kind.ts binaryExtensions"]
         }
       ]
     },
@@ -92,52 +75,30 @@
     {
       "app": "ebook",
       "text": "Shows the comic page by page and saves it as PDF, EPUB or AZW3, one image per page.",
-      "src": [
-        "docs/spec/viewers.md › E-book",
-        "packages/ebook/src/convert/index.ts bookConverters"
-      ]
+      "src": ["docs/spec/viewers.md › E-book", "packages/ebook/src/convert/index.ts bookConverters"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Archive inside",
-      "Opens in GladOffice"
-    ],
+    "columns": ["Format", "Archive inside", "Opens in GladOffice"],
     "rows": [
       {
         "label": "CBZ",
-        "cells": [
-          "ZIP",
-          "Yes"
-        ]
+        "cells": ["ZIP", "Yes"]
       },
       {
         "label": "CBR",
-        "cells": [
-          "RAR",
-          "No"
-        ]
+        "cells": ["RAR", "No"]
       },
       {
         "label": "CB7",
-        "cells": [
-          "7z",
-          "No"
-        ]
+        "cells": ["7z", "No"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "None, pages in one document",
-          "Yes, in the PDF app"
-        ]
+        "cells": ["None, pages in one document", "Yes, in the PDF app"]
       }
     ],
-    "src": [
-      "general: comic book archive variants",
-      "apps/web/src/file-kind.ts ebook, pdf"
-    ]
+    "src": ["general: comic book archive variants", "apps/web/src/file-kind.ts ebook, pdf"]
   },
   "related": ["formats/zip", "formats/epub", "formats/pdf"],
   "faq": [

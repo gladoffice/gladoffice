@@ -3,13 +3,7 @@
   "description": "כתוב וערוך מסמכי Word בדפדפן. פתח DOCX, DOC, ODT ו-RTF, עקוב אחר שינויים וייצא PDF, HTML או EPUB. ללא העלאה וללא חשבון.",
   "h1": "כתוב וערוך מסמכי Word בדפדפן",
   "lead": "פתח קובצי DOCX, DOC, ODT ו-RTF, ערוך אותם עם הערות ומעקב אחר שינויים, וייצא PDF, דפי אינטרנט וספרים אלקטרוניים.",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "פורמטים ישנים",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

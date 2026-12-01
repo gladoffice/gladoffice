@@ -45,20 +45,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contiene",
-      "Unità",
-      "Uso tipico"
-    ],
+    "columns": ["Formato", "Contiene", "Unità", "Uso tipico"],
     "rows": [
       {
         "label": "STL",
-        "cells": [
-          "Solo triangoli",
-          "Nessuna",
-          "Stampa 3D"
-        ]
+        "cells": ["Solo triangoli", "Nessuna", "Stampa 3D"]
       },
       {
         "label": "OBJ",
@@ -70,11 +61,7 @@
       },
       {
         "label": "GLB",
-        "cells": [
-          "Mesh, materiali, texture, animazione",
-          "Metri",
-          "Web, AR e giochi"
-        ]
+        "cells": ["Mesh, materiali, texture, animazione", "Metri", "Web, AR e giochi"]
       },
       {
         "label": "3MF",
@@ -96,9 +83,5 @@
       "a": "I numeri STL sono di solito millimetri e glTF li legge come metri. L'app non ridimensiona, quindi una parte da 100 mm diventa 100 m. Scalali per 0.001 nell'altro programma."
     }
   ],
-  "related": [
-    "formats/obj",
-    "formats/glb",
-    "formats/gltf"
-  ]
+  "related": ["formats/obj", "formats/glb", "formats/gltf"]
 }

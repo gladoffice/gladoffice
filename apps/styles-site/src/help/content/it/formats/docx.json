@@ -74,36 +74,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Tipo di file",
-      "Creato per",
-      "Layout modificabile"
-    ],
+    "columns": ["Formato", "Tipo di file", "Creato per", "Layout modificabile"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP di XML",
-          "Word dal 2007",
-          "Sì"
-        ]
+        "cells": ["ZIP di XML", "Word dal 2007", "Sì"]
       },
       {
         "label": "DOC",
-        "cells": [
-          "Binario",
-          "Word da 97 a 2003",
-          "Sì"
-        ]
+        "cells": ["Binario", "Word da 97 a 2003", "Sì"]
       },
       {
         "label": "ODT",
-        "cells": [
-          "ZIP di XML",
-          "LibreOffice e altri programmi ODF",
-          "Sì"
-        ]
+        "cells": ["ZIP di XML", "LibreOffice e altri programmi ODF", "Sì"]
       },
       {
         "label": "RTF",
@@ -115,11 +98,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Pagine fisse",
-          "Lettura e stampa",
-          "No"
-        ]
+        "cells": ["Pagine fisse", "Lettura e stampa", "No"]
       }
     ]
   },
@@ -133,11 +112,5 @@
       "a": "Di solito un carattere richiesto dal documento non è installato e viene sostituito. L'app Documento indica i caratteri mancanti e mostra sostituti della stessa larghezza per i comuni caratteri Office."
     }
   ],
-  "related": [
-    "formats/doc",
-    "formats/odt",
-    "formats/docm",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
 }

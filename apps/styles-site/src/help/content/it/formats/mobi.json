@@ -62,28 +62,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Creato da",
-      "Si legge su",
-      "Layout"
-    ],
+    "columns": ["Formato", "Creato da", "Si legge su", "Layout"],
     "rows": [
       {
         "label": "MOBI",
-        "cells": [
-          "Mobipocket, poi Amazon",
-          "Kindle, via cavo",
-          "HTML semplice"
-        ]
+        "cells": ["Mobipocket, poi Amazon", "Kindle, via cavo", "HTML semplice"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Amazon",
-          "Kindle, via cavo",
-          "Sottoinsieme di HTML5 e CSS"
-        ]
+        "cells": ["Amazon", "Kindle, via cavo", "Sottoinsieme di HTML5 e CSS"]
       },
       {
         "label": "EPUB",
@@ -103,9 +90,5 @@
       }
     ]
   },
-  "related": [
-    "formats/azw3",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
 }

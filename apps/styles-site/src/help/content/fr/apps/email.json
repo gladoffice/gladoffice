@@ -3,13 +3,7 @@
   "description": "Lisez les e-mails .eml et messages Outlook .msg sans logiciel de messagerie. Ouvrez les pièces jointes, enregistrez en PDF ou EML. Images distantes bloquées.",
   "h1": "Lisez les fichiers EML et Outlook MSG sans logiciel de messagerie",
   "lead": "Ouvrez un e-mail enregistré ou un message Outlook pour lire ses en-têtes et son contenu et ouvrir ses pièces jointes. Enregistrez-le en PDF ou convertissez un `.msg` Outlook en `.eml` lisible par tout logiciel de messagerie.",
-  "fan": [
-    "docx",
-    "msg",
-    "eml",
-    "pdf",
-    "ics"
-  ],
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
   "glance": [
     {
       "label": "Modification ou envoi d’e-mails",
@@ -79,11 +73,7 @@
       ]
     }
   ],
-  "related": [
-    "apps/calendar",
-    "apps/pdf",
-    "apps/text"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "Peut-il ouvrir une boîte aux lettres entière (.mbox ou .pst) ?",

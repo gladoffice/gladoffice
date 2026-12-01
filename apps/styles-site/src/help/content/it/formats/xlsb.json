@@ -49,32 +49,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Celle memorizzate come",
-      "Letto da"
-    ],
+    "columns": ["Formato", "Celle memorizzate come", "Letto da"],
     "rows": [
       {
         "label": "XLSB",
-        "cells": [
-          "Record binari",
-          "Excel e alcuni altri programmi"
-        ]
+        "cells": ["Record binari", "Excel e alcuni altri programmi"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "XML",
-          "Excel e quasi tutti i programmi di fogli di calcolo"
-        ]
+        "cells": ["XML", "Excel e quasi tutti i programmi di fogli di calcolo"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Record binari in un file",
-          "Excel e quasi tutti i programmi di fogli di calcolo"
-        ]
+        "cells": ["Record binari in un file", "Excel e quasi tutti i programmi di fogli di calcolo"]
       }
     ]
   },
@@ -88,9 +75,5 @@
       "a": "No. GladOffice non esegue mai macro e la copia `.xlsx` non le conserva."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
 }

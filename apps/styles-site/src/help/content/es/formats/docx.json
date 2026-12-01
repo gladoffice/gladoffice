@@ -74,36 +74,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Tipo de archivo",
-      "Creado para",
-      "Diseño editable"
-    ],
+    "columns": ["Formato", "Tipo de archivo", "Creado para", "Diseño editable"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP de XML",
-          "Word desde 2007",
-          "Sí"
-        ]
+        "cells": ["ZIP de XML", "Word desde 2007", "Sí"]
       },
       {
         "label": "DOC",
-        "cells": [
-          "Binario",
-          "Word 97 a 2003",
-          "Sí"
-        ]
+        "cells": ["Binario", "Word 97 a 2003", "Sí"]
       },
       {
         "label": "ODT",
-        "cells": [
-          "ZIP de XML",
-          "LibreOffice y otros programas ODF",
-          "Sí"
-        ]
+        "cells": ["ZIP de XML", "LibreOffice y otros programas ODF", "Sí"]
       },
       {
         "label": "RTF",
@@ -115,11 +98,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Páginas fijas",
-          "Lectura e impresión",
-          "No"
-        ]
+        "cells": ["Páginas fijas", "Lectura e impresión", "No"]
       }
     ]
   },
@@ -133,11 +112,5 @@
       "a": "Lo más frecuente es que falte una fuente del documento y otra la sustituya. Documento indica qué fuentes faltan y muestra sustitutas del mismo ancho para las fuentes habituales de Office."
     }
   ],
-  "related": [
-    "formats/doc",
-    "formats/odt",
-    "formats/docm",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
 }

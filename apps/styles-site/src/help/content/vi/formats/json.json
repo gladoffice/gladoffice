@@ -69,52 +69,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Chú thích",
-      "Dễ đọc",
-      "Cách dùng phổ biến"
-    ],
+    "columns": ["Định dạng", "Chú thích", "Dễ đọc", "Cách dùng phổ biến"],
     "rows": [
       {
         "label": "JSON",
-        "cells": [
-          "Không",
-          "Ngoặc và dấu nháy",
-          "API web, trao đổi dữ liệu, cài đặt"
-        ]
+        "cells": ["Không", "Ngoặc và dấu nháy", "API web, trao đổi dữ liệu, cài đặt"]
       },
       {
         "label": "YAML",
-        "cells": [
-          "Có",
-          "Thụt dòng, ít dấu nháy",
-          "Cấu hình, quy trình CI, Kubernetes"
-        ]
+        "cells": ["Có", "Thụt dòng, ít dấu nháy", "Cấu hình, quy trình CI, Kubernetes"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "Có",
-          "Các phần và dòng key = value",
-          "Tệp cấu hình như `pyproject.toml`"
-        ]
+        "cells": ["Có", "Các phần và dòng key = value", "Tệp cấu hình như `pyproject.toml`"]
       },
       {
         "label": "XML",
-        "cells": [
-          "Có",
-          "Thẻ với thuộc tính",
-          "Tài liệu, nguồn cấp, trao đổi dữ liệu cũ"
-        ]
+        "cells": ["Có", "Thẻ với thuộc tính", "Tài liệu, nguồn cấp, trao đổi dữ liệu cũ"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Không",
-          "Mỗi dòng một hàng",
-          "Bảng bản ghi"
-        ]
+        "cells": ["Không", "Mỗi dòng một hàng", "Bảng bản ghi"]
       }
     ]
   },
@@ -128,11 +103,5 @@
       "a": "Có thể có chú thích, dấu phẩy cuối hoặc nháy đơn, JSON không cho phép. Với CSV, dữ liệu phải là danh sách bản ghi; với TOML, phải có đối tượng ở cấp cao nhất."
     }
   ],
-  "related": [
-    "formats/yaml",
-    "formats/toml",
-    "formats/xml",
-    "formats/csv",
-    "formats/ipynb"
-  ]
+  "related": ["formats/yaml", "formats/toml", "formats/xml", "formats/csv", "formats/ipynb"]
 }

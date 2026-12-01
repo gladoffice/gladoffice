@@ -57,12 +57,7 @@
       "text": "Lo abre y guarda con resaltado Python, sin ejecutarlo."
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "¿Por qué deja de funcionar mi Python tras editarlo?",

@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "שמע",
-      "מכל",
-      "תגיות ועטיפה"
-    ],
+    "columns": ["פורמט", "שמע", "מכל", "תגיות ועטיפה"],
     "rows": [
       {
         "label": "AAC",
-        "cells": [
-          "AAC",
-          "ללא (מסגרות ADTS)",
-          "לעיתים רחוקות"
-        ]
+        "cells": ["AAC", "ללא (מסגרות ADTS)", "לעיתים רחוקות"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC או Apple Lossless",
-          "MP4",
-          "כן"
-        ]
+        "cells": ["AAC או Apple Lossless", "MP4", "כן"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "ללא (מסגרות MP3)",
-          "כן, ID3"
-        ]
+        "cells": ["MP3", "ללא (מסגרות MP3)", "כן, ID3"]
       }
     ]
   },
@@ -106,9 +89,5 @@
       "a": "לא ב-GladOffice. היישום אודיו מפענח את השמע ומקודד אותו מחדש ב-192 kbit/s כשהוא שומר M4A, כך שמעט פרטים אובדים."
     }
   ],
-  "related": [
-    "formats/m4a",
-    "formats/mp3",
-    "formats/opus"
-  ]
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
 }

@@ -98,42 +98,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "التنسيق",
-      "الطبقات",
-      "دون فقد",
-      "يفتح في"
-    ],
+    "columns": ["التنسيق", "الطبقات", "دون فقد", "يفتح في"],
     "rows": [
       {
         "label": "PSD",
-        "cells": [
-          "نعم",
-          "نعم",
-          "Photoshop والمحررات الداعمة للطبقات"
-        ]
+        "cells": ["نعم", "نعم", "Photoshop والمحررات الداعمة للطبقات"]
       },
       {
         "label": "TIFF",
-        "cells": [
-          "مع امتدادات Photoshop فقط",
-          "نعم",
-          "معظم برامج الصور"
-        ]
+        "cells": ["مع امتدادات Photoshop فقط", "نعم", "معظم برامج الصور"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "لا",
-          "نعم",
-          "كل الأجهزة والبرامج"
-        ]
+        "cells": ["لا", "نعم", "كل الأجهزة والبرامج"]
       }
     ]
   },
-  "related": [
-    "formats/tiff",
-    "formats/png",
-    "formats/jpg"
-  ]
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
 }

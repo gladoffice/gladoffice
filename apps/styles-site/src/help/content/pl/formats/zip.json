@@ -76,12 +76,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kompresja",
-      "Zawiera",
-      "W GladOffice"
-    ],
+    "columns": ["Format", "Kompresja", "Zawiera", "W GladOffice"],
     "rows": [
       {
         "label": "ZIP",
@@ -101,27 +96,15 @@
       },
       {
         "label": "TAR",
-        "cells": [
-          "Brak",
-          "Wiele plików z uprawnieniami Unix",
-          "Otwiera; zapisuje jako ZIP"
-        ]
+        "cells": ["Brak", "Wiele plików z uprawnieniami Unix", "Otwiera; zapisuje jako ZIP"]
       },
       {
         "label": "GZ",
-        "cells": [
-          "Deflate, jeden strumień",
-          "Jeden plik, często TAR",
-          "Otwiera; zapisuje jako ZIP"
-        ]
+        "cells": ["Deflate, jeden strumień", "Jeden plik, często TAR", "Otwiera; zapisuje jako ZIP"]
       },
       {
         "label": "RAR",
-        "cells": [
-          "Własna metoda",
-          "Wiele plików i folderów",
-          "Nie otwiera"
-        ]
+        "cells": ["Własna metoda", "Wiele plików i folderów", "Nie otwiera"]
       }
     ]
   },
@@ -135,11 +118,5 @@
       "a": "GladOffice wybiera aplikację według rozszerzenia. `.docx` otwiera się w aplikacji Dokument, a `.epub` w aplikacji E-book. Aby zajrzeć do takiego pliku jak do archiwum, zmień rozszerzenie kopii na `.zip`."
     }
   ],
-  "related": [
-    "formats/7z",
-    "formats/tar",
-    "formats/gz",
-    "formats/cbz",
-    "formats/epub"
-  ]
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
 }

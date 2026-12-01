@@ -3,13 +3,7 @@
   "description": "Baca EPUB, MOBI, AZW3, FB2, dan CBZ di browser dengan penanda dan catatan. Konversi EPUB ke AZW3 untuk Kindle, PDF, atau Word. Offline, tanpa akun.",
   "h1": "Baca buku EPUB, MOBI, dan Kindle di browser",
   "lead": "**Pembaca buku elektronik gratis.** Pembaca yang nyaman dengan daftar isi, penanda, sorotan, dan catatan. Ubah ukuran font, spasi baris, dan warna halaman, lalu konversi buku ke AZW3 untuk Kindle, PDF untuk dicetak, atau Word untuk diedit.",
-  "fan": [
-    "mobi",
-    "azw3",
-    "epub",
-    "fb2",
-    "cbz"
-  ],
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
   "glance": [
     {
       "label": "Komik (CBZ)",
@@ -91,10 +85,5 @@
       "a": "Bab buku ditampilkan dalam lingkungan terisolasi yang tidak dapat menjalankan skrip, dan pembaca tidak pernah memuat gambar atau konten internet lain yang dirujuk buku. Tautan dalam buku hanya dibuka saat Anda mengekliknya, di tab baru."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/pdf",
-    "apps/text",
-    "apps/archive"
-  ]
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
 }

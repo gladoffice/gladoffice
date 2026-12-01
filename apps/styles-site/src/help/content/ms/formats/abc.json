@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Ditulis oleh",
-      "Kandungan",
-      "Sesuai untuk"
-    ],
+    "columns": ["Format", "Ditulis oleh", "Kandungan", "Sesuai untuk"],
     "rows": [
       {
         "label": "ABC",
@@ -79,19 +74,11 @@
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Program notasi",
-          "Skor bertulis lengkap",
-          "Memindahkan skor antara program"
-        ]
+        "cells": ["Program notasi", "Skor bertulis lengkap", "Memindahkan skor antara program"]
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Alat muzik dan penjujuk",
-          "Not seperti dimainkan",
-          "Main balik"
-        ]
+        "cells": ["Alat muzik dan penjujuk", "Not seperti dimainkan", "Main balik"]
       }
     ]
   },
@@ -105,9 +92,5 @@
       "a": "Simbol dipaparkan di atas staf tetapi tidak berbunyi sendiri. Tambah trek iringan pada tab **Trek**, seperti pad atau garis bes, dan trek itu dimainkan berdasarkan kord tersebut."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/txt"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
 }

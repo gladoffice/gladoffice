@@ -3,13 +3,7 @@
   "description": "Twórz krótkie filmy ze scen: animuj tekst i obrazy, dodawaj muzykę, efekty dźwiękowe, głos i napisy; eksportuj MP4, WebM lub GIF.",
   "h1": "Twórz animowane filmy z osią czasu i dźwiękiem",
   "lead": "Zbuduj film ze scen z tekstem, obrazami, kształtami i klipami, ustaw czas na osi, dodaj muzykę, efekty dźwiękowe, głos i napisy, wyeksportuj MP4 lub WebM.",
-  "fan": [
-    "webm",
-    "gif",
-    "mp4",
-    "glad",
-    "srt"
-  ],
+  "fan": ["webm", "gif", "mp4", "glad", "srt"],
   "glance": [
     {
       "label": "Nowy film",
@@ -115,10 +109,5 @@
       "a": "Odczytuje tekst po chińsku i angielsku, a angielskie słowa w chińskim scenariuszu wymawia po angielsku. Przy pierwszym użyciu okno pokazuje pobieranie około 60 MB z witryny GladOffice: modelu mowy i danych wymowy. Pliki pozostają w przeglądarce, a każdy dodatkowy głos zajmuje około 0,5 MB. Funkcja działa na urządzeniu, bez asystenta AI i klucza dostawcy."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/design",
-    "apps/svg",
-    "apps/audio"
-  ]
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
 }

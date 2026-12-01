@@ -57,12 +57,7 @@
       "text": "เปิดและบันทึกพร้อมการเน้นสี Python โดยไม่เรียกใช้โค้ด"
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "ทำไมโค้ด Python จึงทำงานไม่ได้หลังแก้ไข",

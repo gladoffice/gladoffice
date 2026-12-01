@@ -65,12 +65,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Memuat kode",
-      "Memuat output",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Memuat kode", "Memuat output", "Cocok untuk"],
     "rows": [
       {
         "label": "IPYNB",
@@ -82,11 +77,7 @@
       },
       {
         "label": "PY",
-        "cells": [
-          "Ya, satu skrip",
-          "Tidak",
-          "Menjalankan kode dan kontrol versi"
-        ]
+        "cells": ["Ya, satu skrip", "Tidak", "Menjalankan kode dan kontrol versi"]
       },
       {
         "label": "HTML",
@@ -98,11 +89,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Sebagai teks",
-          "Teks dan gambar",
-          "Pencetakan dan laporan tetap"
-        ]
+        "cells": ["Sebagai teks", "Teks dan gambar", "Pencetakan dan laporan tetap"]
       }
     ]
   },
@@ -120,9 +107,5 @@
       "a": "Ya. Berkas nbformat 3, format notebook IPython lama, ditingkatkan saat dibaca."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/json",
-    "formats/md"
-  ]
+  "related": ["formats/py", "formats/json", "formats/md"]
 }

@@ -48,36 +48,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Curvas dos contornos",
-      "Comprimido",
-      "Uso"
-    ],
+    "columns": ["Formato", "Curvas dos contornos", "Comprimido", "Uso"],
     "rows": [
       {
         "label": "OTF (CFF)",
-        "cells": [
-          "Cúbicas",
-          "Não",
-          "Instalação no computador, impressão e design"
-        ]
+        "cells": ["Cúbicas", "Não", "Instalação no computador, impressão e design"]
       },
       {
         "label": "TTF",
-        "cells": [
-          "Quadráticas",
-          "Não",
-          "Instalação no computador"
-        ]
+        "cells": ["Quadráticas", "Não", "Instalação no computador"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Ambas",
-          "Sim, Brotli",
-          "Sites"
-        ]
+        "cells": ["Ambas", "Sim, Brotli", "Sites"]
       }
     ]
   },
@@ -91,9 +74,5 @@
       "a": "Nenhum é melhor para todos os usos. Ambos contêm os mesmos tipos de dados de fonte; diferem no desenho dos contornos. Use o arquivo fornecido pelo criador da fonte e WOFF2 na web."
     }
   ],
-  "related": [
-    "formats/ttf",
-    "formats/woff2",
-    "formats/woff"
-  ]
+  "related": ["formats/ttf", "formats/woff2", "formats/woff"]
 }

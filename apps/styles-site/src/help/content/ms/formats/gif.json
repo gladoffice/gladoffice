@@ -67,44 +67,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Warna",
-      "Ketelusan",
-      "Animasi"
-    ],
+    "columns": ["Format", "Warna", "Ketelusan", "Animasi"],
     "rows": [
       {
         "label": "GIF",
-        "cells": [
-          "Sehingga 256 setiap bingkai",
-          "Hidup atau mati",
-          "Ya"
-        ]
+        "cells": ["Sehingga 256 setiap bingkai", "Hidup atau mati", "Ya"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Jutaan",
-          "Licin",
-          "Hanya sebagai APNG"
-        ]
+        "cells": ["Jutaan", "Licin", "Hanya sebagai APNG"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Jutaan",
-          "Licin",
-          "Ya"
-        ]
+        "cells": ["Jutaan", "Licin", "Ya"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/mp4"
-  ],
+  "related": ["formats/png", "formats/webp", "formats/mp4"],
   "faq": [
     {
       "q": "Bolehkah saya mengubah kelajuan animasi?",

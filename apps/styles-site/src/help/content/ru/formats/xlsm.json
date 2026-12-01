@@ -55,45 +55,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Макросы",
-      "Тип файла"
-    ],
+    "columns": ["Формат", "Макросы", "Тип файла"],
     "rows": [
       {
         "label": "XLSM",
-        "cells": [
-          "Да, в `xl/vbaProject.bin`",
-          "ZIP с частями XML"
-        ]
+        "cells": ["Да, в `xl/vbaProject.bin`", "ZIP с частями XML"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Никогда",
-          "ZIP с частями XML"
-        ]
+        "cells": ["Никогда", "ZIP с частями XML"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "Может содержать",
-          "ZIP с двоичными частями"
-        ]
+        "cells": ["Может содержать", "ZIP с двоичными частями"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Может содержать",
-          "Двоичный файл"
-        ]
+        "cells": ["Может содержать", "Двоичный файл"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
 }

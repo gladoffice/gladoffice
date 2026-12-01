@@ -48,44 +48,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "压缩方式",
-      "能否安装到电脑",
-      "浏览器支持"
-    ],
+    "columns": ["格式", "压缩方式", "能否安装到电脑", "浏览器支持"],
     "rows": [
       {
         "label": "WOFF",
-        "cells": [
-          "各表分别用zlib压缩",
-          "不能",
-          "所有当前浏览器"
-        ]
+        "cells": ["各表分别用zlib压缩", "不能", "所有当前浏览器"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "整个字体用Brotli压缩",
-          "不能",
-          "所有当前浏览器"
-        ]
+        "cells": ["整个字体用Brotli压缩", "不能", "所有当前浏览器"]
       },
       {
         "label": "TTF或OTF",
-        "cells": [
-          "无",
-          "能",
-          "支持"
-        ]
+        "cells": ["无", "能", "支持"]
       }
     ]
   },
-  "related": [
-    "formats/woff2",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "WOFF元数据块会怎样？",

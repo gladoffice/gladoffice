@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Năm",
-      "Loại tệp",
-      "Mở bằng"
-    ],
+    "columns": ["Định dạng", "Năm", "Loại tệp", "Mở bằng"],
     "rows": [
       {
         "label": "PPT",
-        "cells": [
-          "Phiên bản 1997 đến 2003",
-          "Bản ghi nhị phân",
-          "PowerPoint, Impress, Keynote"
-        ]
+        "cells": ["Phiên bản 1997 đến 2003", "Bản ghi nhị phân", "PowerPoint, Impress, Keynote"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "2007 trở lên",
-          "ZIP chứa XML",
-          "Hầu hết chương trình trình chiếu"
-        ]
+        "cells": ["2007 trở lên", "ZIP chứa XML", "Hầu hết chương trình trình chiếu"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OpenDocument",
-          "ZIP chứa XML",
-          "Impress, PowerPoint, Keynote"
-        ]
+        "cells": ["OpenDocument", "ZIP chứa XML", "Impress, PowerPoint, Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/key"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
 }

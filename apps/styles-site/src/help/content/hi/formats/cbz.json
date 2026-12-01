@@ -61,47 +61,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "अंदर का आर्काइव",
-      "GladOffice में खुलता है"
-    ],
+    "columns": ["फ़ॉर्मैट", "अंदर का आर्काइव", "GladOffice में खुलता है"],
     "rows": [
       {
         "label": "CBZ",
-        "cells": [
-          "ZIP",
-          "हाँ"
-        ]
+        "cells": ["ZIP", "हाँ"]
       },
       {
         "label": "CBR",
-        "cells": [
-          "RAR",
-          "नहीं"
-        ]
+        "cells": ["RAR", "नहीं"]
       },
       {
         "label": "CB7",
-        "cells": [
-          "7z",
-          "नहीं"
-        ]
+        "cells": ["7z", "नहीं"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "कोई नहीं, एक दस्तावेज़ में पृष्ठ",
-          "हाँ, PDF ऐप में"
-        ]
+        "cells": ["कोई नहीं, एक दस्तावेज़ में पृष्ठ", "हाँ, PDF ऐप में"]
       }
     ]
   },
-  "related": [
-    "formats/zip",
-    "formats/epub",
-    "formats/pdf"
-  ],
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
   "faq": [
     {
       "q": "CBZ के अंदर की फ़ाइलें कैसे देखूँ?",

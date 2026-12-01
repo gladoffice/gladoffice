@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "कोडेक",
-      "आम उपयोग"
-    ],
+    "columns": ["फ़ॉर्मैट", "कोडेक", "आम उपयोग"],
     "rows": [
       {
         "label": "OPUS",
-        "cells": [
-          "Ogg में Opus",
-          "वॉइस संदेश, पॉडकास्ट, वेब ऑडियो"
-        ]
+        "cells": ["Ogg में Opus", "वॉइस संदेश, पॉडकास्ट, वेब ऑडियो"]
       },
       {
         "label": "OGG",
-        "cells": [
-          "Ogg में Vorbis या Opus",
-          "गेम, मुक्त सॉफ़्टवेयर, पुराना खुला ऑडियो"
-        ]
+        "cells": ["Ogg में Vorbis या Opus", "गेम, मुक्त सॉफ़्टवेयर, पुराना खुला ऑडियो"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "MP4 में AAC",
-          "Apple डिवाइस और फ़ोन पर संगीत"
-        ]
+        "cells": ["MP4 में AAC", "Apple डिवाइस और फ़ोन पर संगीत"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "हर जगह चलने वाला संगीत और वाणी"
-        ]
+        "cells": ["MP3", "हर जगह चलने वाला संगीत और वाणी"]
       }
     ]
   },
-  "related": [
-    "formats/ogg",
-    "formats/mp3",
-    "formats/aac"
-  ]
+  "related": ["formats/ogg", "formats/mp3", "formats/aac"]
 }

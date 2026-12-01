@@ -68,20 +68,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kontury",
-      "Skompresowany",
-      "Zastosowanie"
-    ],
+    "columns": ["Format", "Kontury", "Skompresowany", "Zastosowanie"],
     "rows": [
       {
         "label": "TTF",
-        "cells": [
-          "TrueType (krzywe kwadratowe)",
-          "Nie",
-          "Instalacja na komputerze"
-        ]
+        "cells": ["TrueType (krzywe kwadratowe)", "Nie", "Instalacja na komputerze"]
       },
       {
         "label": "OTF",
@@ -93,19 +84,11 @@
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Dowolne, w opakowaniu internetowym",
-          "Tak, Brotli",
-          "Witryny"
-        ]
+        "cells": ["Dowolne, w opakowaniu internetowym", "Tak, Brotli", "Witryny"]
       }
     ]
   },
-  "related": [
-    "formats/otf",
-    "formats/woff2",
-    "formats/woff"
-  ],
+  "related": ["formats/otf", "formats/woff2", "formats/woff"],
   "faq": [
     {
       "q": "Dlaczego mój plik TTF się nie otwiera?",

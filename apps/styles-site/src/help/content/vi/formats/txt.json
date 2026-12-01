@@ -68,20 +68,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Định dạng nội dung",
-      "Mở bằng",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Định dạng nội dung", "Mở bằng", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "TXT",
-        "cells": [
-          "Không có",
-          "Mọi trình soạn thảo văn bản",
-          "Ghi chú, nhật ký, dữ liệu, mã"
-        ]
+        "cells": ["Không có", "Mọi trình soạn thảo văn bản", "Ghi chú, nhật ký, dữ liệu, mã"]
       },
       {
         "label": "Markdown",
@@ -93,28 +84,15 @@
       },
       {
         "label": "RTF",
-        "cells": [
-          "Phông, kiểu, bảng",
-          "Trình xử lý văn bản",
-          "Tài liệu có định dạng đơn giản"
-        ]
+        "cells": ["Phông, kiểu, bảng", "Trình xử lý văn bản", "Tài liệu có định dạng đơn giản"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "Bố cục trang đầy đủ",
-          "Trình xử lý văn bản",
-          "Tài liệu để sửa, in và chia sẻ"
-        ]
+        "cells": ["Bố cục trang đầy đủ", "Trình xử lý văn bản", "Tài liệu để sửa, in và chia sẻ"]
       }
     ]
   },
-  "related": [
-    "formats/md",
-    "formats/log",
-    "formats/csv",
-    "formats/rtf"
-  ],
+  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf"],
   "faq": [
     {
       "q": "Tôi có thể đổi đuôi tệp .txt không?",

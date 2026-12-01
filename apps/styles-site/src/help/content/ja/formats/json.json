@@ -69,52 +69,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "コメント",
-      "読みやすさ",
-      "主な用途"
-    ],
+    "columns": ["形式", "コメント", "読みやすさ", "主な用途"],
     "rows": [
       {
         "label": "JSON",
-        "cells": [
-          "なし",
-          "括弧と引用符",
-          "ウェブAPI、データ交換、設定"
-        ]
+        "cells": ["なし", "括弧と引用符", "ウェブAPI、データ交換、設定"]
       },
       {
         "label": "YAML",
-        "cells": [
-          "あり",
-          "インデント中心、引用符は少なめ",
-          "設定、CIパイプライン、Kubernetes"
-        ]
+        "cells": ["あり", "インデント中心、引用符は少なめ", "設定、CIパイプライン、Kubernetes"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "あり",
-          "セクションとkey = value行",
-          "`pyproject.toml`などの設定ファイル"
-        ]
+        "cells": ["あり", "セクションとkey = value行", "`pyproject.toml`などの設定ファイル"]
       },
       {
         "label": "XML",
-        "cells": [
-          "あり",
-          "属性付きタグ",
-          "文書、フィード、旧来のデータ交換"
-        ]
+        "cells": ["あり", "属性付きタグ", "文書、フィード、旧来のデータ交換"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "なし",
-          "1行1レコード",
-          "レコードの表"
-        ]
+        "cells": ["なし", "1行1レコード", "レコードの表"]
       }
     ]
   },
@@ -128,11 +103,5 @@
       "a": "JSONが認めないコメント、末尾コンマ、単一引用符を含む可能性があります。CSVにはレコード一覧、TOMLには最上位オブジェクトが必要です。"
     }
   ],
-  "related": [
-    "formats/yaml",
-    "formats/toml",
-    "formats/xml",
-    "formats/csv",
-    "formats/ipynb"
-  ]
+  "related": ["formats/yaml", "formats/toml", "formats/xml", "formats/csv", "formats/ipynb"]
 }

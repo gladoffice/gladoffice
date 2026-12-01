@@ -66,20 +66,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Nén",
-      "Dung lượng một phút stereo chất lượng CD",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Nén", "Dung lượng một phút stereo chất lượng CD", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "WAV",
-        "cells": [
-          "Không nén",
-          "Khoảng 10 MB",
-          "Ghi và chỉnh sửa"
-        ]
+        "cells": ["Không nén", "Khoảng 10 MB", "Ghi và chỉnh sửa"]
       },
       {
         "label": "FLAC",
@@ -91,19 +82,11 @@
       },
       {
         "label": "MP3",
-        "cells": [
-          "Mất dữ liệu",
-          "Khoảng 1.4 MB ở 192 kbit/s",
-          "Chia sẻ và phát ở mọi nơi"
-        ]
+        "cells": ["Mất dữ liệu", "Khoảng 1.4 MB ở 192 kbit/s", "Chia sẻ và phát ở mọi nơi"]
       }
     ]
   },
-  "related": [
-    "formats/flac",
-    "formats/mp3",
-    "formats/ogg"
-  ],
+  "related": ["formats/flac", "formats/mp3", "formats/ogg"],
   "faq": [
     {
       "q": "Nên chọn WAV 16-bit hay 24-bit?",

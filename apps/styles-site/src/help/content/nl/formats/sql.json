@@ -61,9 +61,5 @@
       "a": "GladOffice importeert geen SQL-dumps. Exporteer de tabel uit je database als CSV en open die CSV in de [app Spreadsheet](apps/sheet)."
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

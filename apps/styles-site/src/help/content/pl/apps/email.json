@@ -3,13 +3,7 @@
   "description": "Czytaj zapisane e-maile (.eml) i wiadomości Outlook (.msg) bez programu pocztowego. Otwieraj załączniki, zapisuj PDF lub EML. Bez wysyłania i zdalnych obrazów.",
   "h1": "Czytaj pliki EML i Outlook MSG bez programu pocztowego",
   "lead": "Otwórz zapisany e-mail lub wiadomość Outlook, aby przeczytać nagłówki i treść oraz otworzyć załączniki. Zapisz PDF lub zamień Outlook `.msg` na `.eml` czytelny dla każdego programu pocztowego.",
-  "fan": [
-    "docx",
-    "msg",
-    "eml",
-    "pdf",
-    "ics"
-  ],
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
   "glance": [
     {
       "label": "Edytuje lub wysyła pocztę",
@@ -79,11 +73,7 @@
       ]
     }
   ],
-  "related": [
-    "apps/calendar",
-    "apps/pdf",
-    "apps/text"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "Czy otwiera całą skrzynkę pocztową (.mbox lub .pst)?",

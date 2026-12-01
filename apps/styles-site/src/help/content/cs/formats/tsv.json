@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Oddělovač",
-      "Potřeba uvozovek",
-      "Běžný zdroj"
-    ],
+    "columns": ["Formát", "Oddělovač", "Potřeba uvozovek", "Běžný zdroj"],
     "rows": [
       {
         "label": "TSV",
-        "cells": [
-          "Tabulátor",
-          "Zřídka",
-          "Kopírované buňky, exporty databází"
-        ]
+        "cells": ["Tabulátor", "Zřídka", "Kopírované buňky, exporty databází"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Čárka nebo středník",
-          "Často",
-          "Exporty téměř z každého programu"
-        ]
+        "cells": ["Čárka nebo středník", "Často", "Exporty téměř z každého programu"]
       }
     ]
   },
-  "related": [
-    "formats/csv",
-    "formats/xlsx",
-    "formats/txt"
-  ],
+  "related": ["formats/csv", "formats/xlsx", "formats/txt"],
   "faq": [
     {
       "q": "Můj soubor TSV má příponu .txt. Mohu ho otevřít jako tabulku?",

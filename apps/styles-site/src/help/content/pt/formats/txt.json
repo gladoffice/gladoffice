@@ -68,20 +68,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Formatação",
-      "Abre em",
-      "Melhor para"
-    ],
+    "columns": ["Formato", "Formatação", "Abre em", "Melhor para"],
     "rows": [
       {
         "label": "TXT",
-        "cells": [
-          "Nenhuma",
-          "Qualquer editor de texto",
-          "Notas, logs, dados, código"
-        ]
+        "cells": ["Nenhuma", "Qualquer editor de texto", "Notas, logs, dados, código"]
       },
       {
         "label": "Markdown",
@@ -109,12 +100,7 @@
       }
     ]
   },
-  "related": [
-    "formats/md",
-    "formats/log",
-    "formats/csv",
-    "formats/rtf"
-  ],
+  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf"],
   "faq": [
     {
       "q": "Posso renomear .txt para outra extensão?",

@@ -14,15 +14,19 @@ export default {
   openApp: 'Ouvrir {app}',
   openFormat: 'Ouvrir des fichiers {format}',
   aboutGladOffice: 'À propos de GladOffice',
-  introLead: '{brand} est une suite bureautique gratuite et open source qui fonctionne dans votre navigateur.',
+  introLead:
+    '{brand} est une suite bureautique gratuite et open source qui fonctionne dans votre navigateur.',
   introDevice: 'Rien ne quitte votre appareil',
-  introDeviceText: 'L’application fonctionne entièrement sur votre appareil à partir de simples fichiers statiques : aucun serveur ne voit jamais vos documents. Tout reste en local, sans téléversement.',
+  introDeviceText:
+    'L’application fonctionne entièrement sur votre appareil à partir de simples fichiers statiques : aucun serveur ne voit jamais vos documents. Tout reste en local, sans téléversement.',
   introAccount: 'Sans compte ni pistage',
   introAccountText: 'Ouvrez et commencez. Aucune inscription, aucun suivi de vos actions.',
   introOffline: 'Fonctionne hors ligne',
-  introOfflineText: '[Installez-la](/#/install) depuis votre navigateur ou comme application de bureau, puis utilisez-la sans connexion.',
+  introOfflineText:
+    '[Installez-la](/#/install) depuis votre navigateur ou comme application de bureau, puis utilisez-la sans connexion.',
   introAi: 'L’IA seulement si vous la connectez',
-  introAiText: 'L’IA reste désactivée tant que vous ne la connectez pas : ajoutez la clé de votre propre fournisseur, ou laissez un agent utilisant votre propre abonnement à une IA, comme Claude Code ou Codex, travailler dans GladOffice via MCP ou la ligne de commande. GladOffice n’a pas de serveur d’IA.',
+  introAiText:
+    'L’IA reste désactivée tant que vous ne la connectez pas : ajoutez la clé de votre propre fournisseur, ou laissez un agent utilisant votre propre abonnement à une IA, comme Claude Code ou Codex, travailler dans GladOffice via MCP ou la ligne de commande. GladOffice n’a pas de serveur d’IA.',
   introToggle: 'Afficher ou masquer les détails',
   atAGlance: 'En un coup d’œil',
   facts: 'Fiche technique',
@@ -83,18 +87,22 @@ export default {
   filterNone: 'Aucun format ne correspond.',
   convertFrom: 'Depuis la catégorie {category}',
   mapHeading: 'Les conversions possibles',
-  mapHint: 'Choisissez un format pour voir en quoi le convertir. Un format mis en évidence ouvre sa page de conversion ou l’application qui effectue la conversion.',
-  mapChosen: '{format} peut être converti en {count} formats : {list}. Appuyez sur Échap pour effacer la sélection.',
+  mapHint:
+    'Choisissez un format pour voir en quoi le convertir. Un format mis en évidence ouvre sa page de conversion ou l’application qui effectue la conversion.',
+  mapChosen:
+    '{format} peut être converti en {count} formats : {list}. Appuyez sur Échap pour effacer la sélection.',
   mapCleared: 'Aucun format sélectionné.',
   moreConversions: 'Toutes les conversions ({count})',
   mapOpenApp: 'De {from} en {to} dans {app}',
-  mapOpenOnly: 'Une bordure en pointillés indique un format que GladOffice peut ouvrir, mais jamais enregistrer.',
+  mapOpenOnly:
+    'Une bordure en pointillés indique un format que GladOffice peut ouvrir, mais jamais enregistrer.',
   batchLink: 'Convertir plusieurs fichiers à la fois : Conversion par lot',
   onThisPage: 'Sur cette page',
   technicalSpec: 'Technical specification',
   sameFile: 'Le même fichier peut aussi être converti en :',
   notFoundTitle: 'Page introuvable',
-  notFoundText: 'Il n’y a rien à cette adresse. Le lien est peut-être périmé ou contient une faute de frappe.',
+  notFoundText:
+    'Il n’y a rien à cette adresse. Le lien est peut-être périmé ou contient une faute de frappe.',
   notFoundHub: 'Go to GladOffice Help',
   notFoundApp: 'Ouvrir GladOffice',
   cat_document: 'Documents',

@@ -61,9 +61,5 @@
       "a": "아니요. INI에는 단일 표준이 없어 코드 및 텍스트에서 변환을 제공하지 않습니다. 비슷하게 생겼지만 더 엄격한 형식인 TOML은 JSON, YAML과 XML로 변환됩니다."
     }
   ],
-  "related": [
-    "formats/toml",
-    "formats/yaml",
-    "formats/txt"
-  ]
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
 }

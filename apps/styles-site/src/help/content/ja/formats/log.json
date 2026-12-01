@@ -64,9 +64,5 @@
       "a": "フィールドがコンマやタブで区切られているなら、コピーを`.csv`または`.tsv`で保存し、[スプレッドシートアプリ](apps/sheet)で開いてください。コードとテキストでも表のプレビューを表示できます。"
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

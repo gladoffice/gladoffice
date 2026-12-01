@@ -73,36 +73,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Kodek",
-      "Velikost stejné fotky",
-      "Otevře se v"
-    ],
+    "columns": ["Formát", "Kodek", "Velikost stejné fotky", "Otevře se v"],
     "rows": [
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "Asi polovina JPG",
-          "Zařízení Apple, Safari, některé systémy"
-        ]
+        "cells": ["HEVC", "Asi polovina JPG", "Zařízení Apple, Safari, některé systémy"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "Základ pro srovnání",
-          "Všude"
-        ]
+        "cells": ["JPEG", "Základ pro srovnání", "Všude"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "Asi polovina JPG nebo méně",
-          "Současné prohlížeče"
-        ]
+        "cells": ["AV1", "Asi polovina JPG nebo méně", "Současné prohlížeče"]
       }
     ]
   },
@@ -116,9 +99,5 @@
       "a": "Ano, jakmile nainstalujete GladOffice jako webovou aplikaci: zaregistruje `.heic` a `.heif`, takže je s ním můžete otevírat."
     }
   ],
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/png"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/png"]
 }

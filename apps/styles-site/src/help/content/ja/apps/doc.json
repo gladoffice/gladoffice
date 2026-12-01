@@ -3,13 +3,7 @@
   "description": "ブラウザーでWord文書を作成・編集。DOCX、DOC、ODT、RTFを開き、変更履歴を記録してPDF、HTML、EPUBに出力できます。アップロードもアカウントも不要。",
   "h1": "ブラウザーでWord文書を作成・編集",
   "lead": "DOCX、DOC、ODT、RTFファイルを開き、コメントや変更履歴を使って編集し、PDF、ウェブページ、電子書籍に出力できます。",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "旧形式",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

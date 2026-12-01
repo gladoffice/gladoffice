@@ -56,36 +56,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Standard",
-      "Leggibile come testo",
-      "Si apre in"
-    ],
+    "columns": ["Formato", "Standard", "Leggibile come testo", "Si apre in"],
     "rows": [
       {
         "label": "MSG",
-        "cells": [
-          "Formato Microsoft",
-          "No, binario",
-          "Outlook, app Email di GladOffice"
-        ]
+        "cells": ["Formato Microsoft", "No, binario", "Outlook, app Email di GladOffice"]
       },
       {
         "label": "EML",
-        "cells": [
-          "Standard internet",
-          "Sì",
-          "Quasi tutti i programmi di posta"
-        ]
+        "cells": ["Standard internet", "Sì", "Quasi tutti i programmi di posta"]
       },
       {
         "label": "PST",
-        "cells": [
-          "Formato Microsoft",
-          "No, binario",
-          "Outlook (intera casella di posta)"
-        ]
+        "cells": ["Formato Microsoft", "No, binario", "Outlook (intera casella di posta)"]
       }
     ]
   },
@@ -103,9 +86,5 @@
       "a": "L'app Email la trasforma in un allegato `.eml` apribile in una nuova scheda o salvabile."
     }
   ],
-  "related": [
-    "formats/eml",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
 }

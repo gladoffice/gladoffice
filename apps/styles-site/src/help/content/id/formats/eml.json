@@ -56,12 +56,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pembuat",
-      "Isi",
-      "Dibuka di"
-    ],
+    "columns": ["Format", "Pembuat", "Isi", "Dibuka di"],
     "rows": [
       {
         "label": "EML",
@@ -99,9 +94,5 @@
       "a": "Buka pesan di aplikasi Email. Setiap lampiran memiliki tombol **Simpan**, serta **Buka** jika GladOffice mendukung formatnya."
     }
   ],
-  "related": [
-    "formats/msg",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
 }

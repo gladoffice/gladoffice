@@ -3,13 +3,7 @@
   "description": "แก้ไข Markdown, HTML, JSON, YAML, Python และไฟล์ข้อความอื่นในเบราว์เซอร์ ดูตัวอย่างทันที ส่งออก Word และ EPUB รองรับทุกการเข้ารหัส ไม่อัปโหลด",
   "h1": "แก้ไขข้อความ Markdown และโค้ดในเบราว์เซอร์",
   "lead": "เปิดไฟล์ข้อความใดก็ได้ ดู Markdown และ HTML ที่จัดรูปแบบแล้วข้างซอร์ส และส่งออก Markdown เป็น Word หรือ EPUB",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "เน้นสีได้",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

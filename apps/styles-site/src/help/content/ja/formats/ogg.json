@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "コーデック",
-      "得意な用途",
-      "再生環境"
-    ],
+    "columns": ["形式", "コーデック", "得意な用途", "再生環境"],
     "rows": [
       {
         "label": "OGG（Vorbis）",
@@ -80,35 +75,19 @@
       },
       {
         "label": "OGGまたはOPUS（Opus）",
-        "cells": [
-          "Opus",
-          "低ビットレートの音声や音楽",
-          "現在のほとんどのブラウザーとAndroid"
-        ]
+        "cells": ["Opus", "低ビットレートの音声や音楽", "現在のほとんどのブラウザーとAndroid"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "互換性",
-          "ほぼすべての環境"
-        ]
+        "cells": ["MP3", "互換性", "ほぼすべての環境"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC",
-          "中程度のビットレートの音楽",
-          "Apple製品とほとんどのブラウザー"
-        ]
+        "cells": ["AAC", "中程度のビットレートの音楽", "Apple製品とほとんどのブラウザー"]
       }
     ]
   },
-  "related": [
-    "formats/opus",
-    "formats/mp3",
-    "formats/flac"
-  ],
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
   "faq": [
     {
       "q": "タグは保持されますか？",

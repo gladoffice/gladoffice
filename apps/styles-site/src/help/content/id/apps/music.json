@@ -3,13 +3,7 @@
   "description": "Tulis dan putar partitur di browser. Buka MusicXML, MIDI, ABC, tambahkan akor dan pengiring, lalu ekspor MP3, WAV, FLAC, atau partitur PDF.",
   "h1": "Tulis, putar, dan konversi partitur di browser",
   "lead": "Tulis not pada paranada, tambahkan simbol akor dan grup pengiring, lalu dengarkan hasilnya langsung. Buka berkas MusicXML, MIDI, dan ABC, lalu ekspor audio atau partitur siap cetak.",
-  "fan": [
-    "musicxml",
-    "abc",
-    "mid",
-    "mp3",
-    "pdf"
-  ],
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "Berkas Anda sendiri",
@@ -118,9 +112,5 @@
       "a": "Ada. Lagu baru dimulai dengan delapan birama akor serta grup Pad, Arpegio, Bas, dan Drum yang sudah bermain, sehingga Anda cukup menulis melodinya."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/movie",
-    "apps/text"
-  ]
+  "related": ["apps/audio", "apps/movie", "apps/text"]
 }

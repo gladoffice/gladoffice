@@ -3,12 +3,7 @@
   "description": "Explorez les archives ZIP, 7z, TAR, GZ et TGZ, ouvrez leurs fichiers, extrayez des dossiers et enregistrez en ZIP. Gratuit, sans téléversement ni compte.",
   "h1": "Ouvrez et extrayez des archives ZIP, 7z, TAR et GZ dans votre navigateur",
   "lead": "Consultez tous les fichiers d’une archive, ouvrez-en un dans son application par un double-clic, extrayez certains fichiers ou tous, et convertissez un 7z ou TAR en ZIP.",
-  "fan": [
-    "tar",
-    "7z",
-    "zip",
-    "gz"
-  ],
+  "fan": ["tar", "7z", "zip", "gz"],
   "glance": [
     {
       "label": "Extraction",
@@ -106,9 +101,5 @@
       "a": "Non. L’application Archive est une visionneuse : elle ne modifie jamais l’archive. Vous pouvez extraire des fichiers et enregistrer toute l’archive en ZIP."
     }
   ],
-  "related": [
-    "apps/ebook",
-    "apps/doc",
-    "apps/image"
-  ]
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
 }

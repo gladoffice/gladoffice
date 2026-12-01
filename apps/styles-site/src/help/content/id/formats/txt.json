@@ -68,20 +68,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pemformatan",
-      "Dibuka di",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Pemformatan", "Dibuka di", "Cocok untuk"],
     "rows": [
       {
         "label": "TXT",
-        "cells": [
-          "Tidak ada",
-          "Editor teks apa pun",
-          "Catatan, log, data, kode"
-        ]
+        "cells": ["Tidak ada", "Editor teks apa pun", "Catatan, log, data, kode"]
       },
       {
         "label": "Markdown",
@@ -93,11 +84,7 @@
       },
       {
         "label": "RTF",
-        "cells": [
-          "Font, gaya, tabel",
-          "Pengolah kata",
-          "Dokumen berformat sederhana"
-        ]
+        "cells": ["Font, gaya, tabel", "Pengolah kata", "Dokumen berformat sederhana"]
       },
       {
         "label": "DOCX",
@@ -109,12 +96,7 @@
       }
     ]
   },
-  "related": [
-    "formats/md",
-    "formats/log",
-    "formats/csv",
-    "formats/rtf"
-  ],
+  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf"],
   "faq": [
     {
       "q": "Bisakah saya mengganti .txt menjadi ekstensi lain?",

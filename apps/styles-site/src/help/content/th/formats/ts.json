@@ -58,10 +58,5 @@
       "a": "ดูขนาดและเนื้อหา TypeScript เป็นข้อความขนาดเล็กที่มีคำ เช่น `import`, `function` หรือ `interface` ส่วนวิดีโอมักใหญ่และดูเหมือนไบต์สุ่มในโปรแกรมแก้ไขข้อความ"
     }
   ],
-  "related": [
-    "formats/js",
-    "formats/json",
-    "formats/html",
-    "formats/mp4"
-  ]
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
 }

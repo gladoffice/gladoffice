@@ -49,32 +49,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Sel disimpan sebagai",
-      "Dibaca oleh"
-    ],
+    "columns": ["Format", "Sel disimpan sebagai", "Dibaca oleh"],
     "rows": [
       {
         "label": "XLSB",
-        "cells": [
-          "Rekaman biner",
-          "Excel dan beberapa program lain"
-        ]
+        "cells": ["Rekaman biner", "Excel dan beberapa program lain"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "XML",
-          "Excel dan sebagian besar program spreadsheet"
-        ]
+        "cells": ["XML", "Excel dan sebagian besar program spreadsheet"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Rekaman biner dalam satu berkas",
-          "Excel dan sebagian besar program spreadsheet"
-        ]
+        "cells": ["Rekaman biner dalam satu berkas", "Excel dan sebagian besar program spreadsheet"]
       }
     ]
   },
@@ -88,9 +75,5 @@
       "a": "Tidak. GladOffice tidak pernah menjalankan makro, dan salinan `.xlsx` tidak menyimpannya."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
 }

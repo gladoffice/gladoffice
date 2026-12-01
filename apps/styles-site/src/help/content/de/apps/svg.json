@@ -3,13 +3,7 @@
   "description": "Vektorformen und Pfade zeichnen, mit Keyframes animieren, Figuren mit Knochen riggen. SVG, PNG, Lottie, MP4 oder GIF im Browser exportieren.",
   "h1": "SVG-Grafiken im Browser zeichnen und animieren",
   "lead": "Zeichnen Sie mit Formen, Pfaden und Text und animieren Sie sie anschließend auf einer Zeitleiste. Die gespeicherte Datei ist eine gewöhnliche `.svg`, die jeder Browser anzeigt und abspielt. Der SVG-Vektorgrafik-Editor öffnet sie wieder mit ihren Keyframes.",
-  "fan": [
-    "png",
-    "gif",
-    "svg",
-    "json",
-    "mp4"
-  ],
+  "fan": ["png", "gif", "svg", "json", "mp4"],
   "glance": [
     {
       "label": "Modi",
@@ -134,9 +128,5 @@
       "a": "Sie benötigen Bewegung. Bei einer Zeichnung ohne Keyframes erscheint „Zum Exportieren als Video oder GIF eine Animation hinzufügen.“ Wechseln Sie zuerst zu Animation und ändern Sie etwas an einem anderen Zeitpunkt auf der Zeitleiste."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/movie",
-    "apps/image"
-  ]
+  "related": ["apps/design", "apps/movie", "apps/image"]
 }

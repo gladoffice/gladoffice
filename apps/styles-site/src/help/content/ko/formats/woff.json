@@ -48,44 +48,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "압축",
-      "컴퓨터에 설치",
-      "브라우저에서 읽기"
-    ],
+    "columns": ["형식", "압축", "컴퓨터에 설치", "브라우저에서 읽기"],
     "rows": [
       {
         "label": "WOFF",
-        "cells": [
-          "테이블별 zlib",
-          "아니요",
-          "현재의 모든 브라우저"
-        ]
+        "cells": ["테이블별 zlib", "아니요", "현재의 모든 브라우저"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "글꼴 전체에 Brotli",
-          "아니요",
-          "현재의 모든 브라우저"
-        ]
+        "cells": ["글꼴 전체에 Brotli", "아니요", "현재의 모든 브라우저"]
       },
       {
         "label": "TTF 또는 OTF",
-        "cells": [
-          "없음",
-          "예",
-          "예"
-        ]
+        "cells": ["없음", "예", "예"]
       }
     ]
   },
-  "related": [
-    "formats/woff2",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "WOFF 메타데이터 블록은 어떻게 되나요?",

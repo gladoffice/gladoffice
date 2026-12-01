@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kommentare",
-      "Lesbarkeit",
-      "Übliche Verwendung"
-    ],
+    "columns": ["Format", "Kommentare", "Lesbarkeit", "Übliche Verwendung"],
     "rows": [
       {
         "label": "JSON",
@@ -102,19 +97,11 @@
       },
       {
         "label": "XML",
-        "cells": [
-          "Ja",
-          "Tags mit Attributen",
-          "Dokumente, Feeds, älterer Datenaustausch"
-        ]
+        "cells": ["Ja", "Tags mit Attributen", "Dokumente, Feeds, älterer Datenaustausch"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Nein",
-          "Ein Datensatz pro Zeile",
-          "Datensatztabellen"
-        ]
+        "cells": ["Nein", "Ein Datensatz pro Zeile", "Datensatztabellen"]
       }
     ]
   },
@@ -128,11 +115,5 @@
       "a": "Sie kann einen Kommentar, ein abschließendes Komma oder einfache Anführungszeichen enthalten, die JSON nicht erlaubt. Für CSV müssen die Daten eine Datensatzliste sein, für TOML ein Objekt auf oberster Ebene."
     }
   ],
-  "related": [
-    "formats/yaml",
-    "formats/toml",
-    "formats/xml",
-    "formats/csv",
-    "formats/ipynb"
-  ]
+  "related": ["formats/yaml", "formats/toml", "formats/xml", "formats/csv", "formats/ipynb"]
 }

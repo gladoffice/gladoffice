@@ -74,52 +74,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "파일 종류",
-      "대상 용도",
-      "편집 가능한 레이아웃"
-    ],
+    "columns": ["형식", "파일 종류", "대상 용도", "편집 가능한 레이아웃"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "XML을 담은 ZIP",
-          "Word 2007 이상",
-          "지원"
-        ]
+        "cells": ["XML을 담은 ZIP", "Word 2007 이상", "지원"]
       },
       {
         "label": "DOC",
-        "cells": [
-          "바이너리",
-          "Word 97~2003",
-          "지원"
-        ]
+        "cells": ["바이너리", "Word 97~2003", "지원"]
       },
       {
         "label": "ODT",
-        "cells": [
-          "XML을 담은 ZIP",
-          "LibreOffice와 기타 ODF 프로그램",
-          "지원"
-        ]
+        "cells": ["XML을 담은 ZIP", "LibreOffice와 기타 ODF 프로그램", "지원"]
       },
       {
         "label": "RTF",
-        "cells": [
-          "제어 단어가 있는 일반 텍스트",
-          "워드 프로세서 간 교환",
-          "지원하지만 기능이 적음"
-        ]
+        "cells": ["제어 단어가 있는 일반 텍스트", "워드 프로세서 간 교환", "지원하지만 기능이 적음"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "고정 페이지",
-          "읽기와 인쇄",
-          "지원 안 함"
-        ]
+        "cells": ["고정 페이지", "읽기와 인쇄", "지원 안 함"]
       }
     ]
   },
@@ -133,11 +108,5 @@
       "a": "대부분은 문서가 지정한 글꼴이 설치되어 있지 않아 다른 글꼴로 대체되기 때문입니다. 문서 앱은 누락된 문서 글꼴을 알려 주며 일반적인 Office 글꼴은 같은 너비의 대체 글꼴로 표시합니다."
     }
   ],
-  "related": [
-    "formats/doc",
-    "formats/odt",
-    "formats/docm",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
 }

@@ -64,9 +64,5 @@
       "a": "Si sus campos están separados por comas o tabuladores, guarda una copia como `.csv` o `.tsv` y ábrela en [Hoja de cálculo](apps/sheet) o en Código y texto, que muestra una vista previa de tabla."
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

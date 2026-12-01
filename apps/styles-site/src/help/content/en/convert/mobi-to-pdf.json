@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert MOBI to PDF",
     "text": "A MOBI book opens mostly on Kindles and in e-book apps. A PDF opens in every browser and on every phone and computer, and it prints with the same pages every time.",
-    "src": [
-      "general: MOBI and PDF reader support; ISO 32000"
-    ]
+    "src": ["general: MOBI and PDF reader support; ISO 32000"]
   },
   "steps": [
     {
@@ -32,9 +30,7 @@
     {
       "title": "Choose where to save",
       "text": "Save the PDF.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
@@ -47,65 +43,45 @@
     },
     {
       "text": "The text as real text you can select, copy and search.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts toPdf"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts toPdf"]
     },
     {
       "text": "Images stored in the MOBI, headings, lists, bold and italic.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts toPdf, PAGE_CSS"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts toPdf, PAGE_CSS"]
     },
     {
       "text": "Title, authors and language in the PDF's document properties.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts setTitle, setAuthor, setLanguage"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts setTitle, setAuthor, setLanguage"]
     }
   ],
   "changes": [
     {
       "text": "Pages are A5, black on white in the Carlito font, whatever the MOBI asked for.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts PAGE_PT, PAGE_CSS"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts PAGE_PT, PAGE_CSS"]
     },
     {
       "text": "If the MOBI also holds a newer KF8 part, that part is the one laid out.",
-      "src": [
-        "packages/ebook/src/vendor/foliate-js/mobi.js MOBI.open"
-      ]
+      "src": ["packages/ebook/src/vendor/foliate-js/mobi.js MOBI.open"]
     },
     {
       "text": "Each page is stored as an image of about 192 dpi with the text over it, so the PDF is much larger than the MOBI.",
-      "src": [
-        "packages/pdf-text/src/picture.ts pagePicture"
-      ]
+      "src": ["packages/pdf-text/src/picture.ts pagePicture"]
     },
     {
       "text": "No PDF bookmarks and no clickable links.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts toPdf"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts toPdf"]
     }
   ],
   "faq": [
     {
       "q": "Can I print a MOBI book?",
       "a": "Convert it to PDF first, then print the PDF. The A5 pages print well on A5 paper or two to a sheet on A4 or Letter.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts PAGE_PT",
-        "general: A5 is half of A4, ISO 216"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts PAGE_PT", "general: A5 is half of A4, ISO 216"]
     },
     {
       "q": "Why does my MOBI not open?",
       "a": "Books bought in a store usually have DRM, which GladOffice does not remove; they show \"This book is protected (DRM) and cannot be opened\".",
-      "src": [
-        "packages/ebook/src/drm.ts refusal",
-        "packages/ebook/src/locales/en.ts protectedBook"
-      ]
+      "src": ["packages/ebook/src/drm.ts refusal", "packages/ebook/src/locales/en.ts protectedBook"]
     }
   ],
   "related": [

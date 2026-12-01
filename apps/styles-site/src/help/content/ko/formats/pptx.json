@@ -73,20 +73,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "용도",
-      "PowerPoint에서 열리는 형태",
-      "파일 종류"
-    ],
+    "columns": ["형식", "용도", "PowerPoint에서 열리는 형태", "파일 종류"],
     "rows": [
       {
         "label": "PPTX",
-        "cells": [
-          "프레젠테이션 편집과 공유",
-          "프레젠테이션",
-          "XML의 ZIP"
-        ]
+        "cells": ["프레젠테이션 편집과 공유", "프레젠테이션", "XML의 ZIP"]
       },
       {
         "label": "PPTM",
@@ -98,35 +89,17 @@
       },
       {
         "label": "PPSX",
-        "cells": [
-          "슬라이드 쇼 배포",
-          "즉시 시작하는 슬라이드 쇼",
-          "XML의 ZIP"
-        ]
+        "cells": ["슬라이드 쇼 배포", "즉시 시작하는 슬라이드 쇼", "XML의 ZIP"]
       },
       {
         "label": "POTX",
-        "cells": [
-          "새 프레젠테이션 시작",
-          "제목 없는 새 프레젠테이션",
-          "XML의 ZIP"
-        ]
+        "cells": ["새 프레젠테이션 시작", "제목 없는 새 프레젠테이션", "XML의 ZIP"]
       },
       {
         "label": "PPT",
-        "cells": [
-          "PowerPoint 97~2003",
-          "호환 모드의 프레젠테이션",
-          "바이너리 복합 파일"
-        ]
+        "cells": ["PowerPoint 97~2003", "호환 모드의 프레젠테이션", "바이너리 복합 파일"]
       }
     ]
   },
-  "related": [
-    "formats/ppt",
-    "formats/pptm",
-    "formats/ppsx",
-    "formats/potx",
-    "formats/odp"
-  ]
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
 }

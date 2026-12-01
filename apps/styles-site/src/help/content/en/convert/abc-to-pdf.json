@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert ABC to PDF",
     "text": "ABC is quick to type and easy to share, but most players read from staff notation. A PDF prints the same everywhere and opens on any phone or tablet.",
-    "src": [
-      "general: ABC notation and printed sheet music"
-    ]
+    "src": ["general: ABC notation and printed sheet music"]
   },
   "steps": [
     {
@@ -24,92 +22,60 @@
     {
       "title": "Check the score",
       "text": "Read the **Conversion report** for anything left out, then fix notes, the title or the composer if you need to.",
-      "src": [
-        "docs/spec/music.md › Interchange",
-        "docs/spec/music.md › Editor"
-      ]
+      "src": ["docs/spec/music.md › Interchange", "docs/spec/music.md › Editor"]
     },
     {
       "title": "Export the PDF",
       "text": "Choose File › Export › PDF score….",
-      "src": [
-        "apps/music/src/strings.ts exportPdf"
-      ]
+      "src": ["apps/music/src/strings.ts exportPdf"]
     }
   ],
   "kept": [
     {
       "text": "The notes, chords in brackets, ties, slurs, triplets and other tuplets, and grace notes.",
-      "src": [
-        "docs/spec/music.md › ABC"
-      ]
+      "src": ["docs/spec/music.md › ABC"]
     },
     {
       "text": "Repeat signs and first and second endings, printed as written, and segno, coda, D.C., D.S. and Fine.",
-      "src": [
-        "docs/spec/music.md › ABC",
-        "docs/spec/music.md › Score PDF and image"
-      ]
+      "src": ["docs/spec/music.md › ABC", "docs/spec/music.md › Score PDF and image"]
     },
     {
       "text": "Chord symbols such as `\"Am\"` above the staff, and lyrics from `w:` lines under it, with several verses.",
-      "src": [
-        "docs/spec/music.md › ABC",
-        "docs/spec/music.md › Score PDF and image"
-      ]
+      "src": ["docs/spec/music.md › ABC", "docs/spec/music.md › Score PDF and image"]
     },
     {
       "text": "Dynamics, hairpins, staccato, accents, fermatas, trills, mordents and turns.",
-      "src": [
-        "docs/spec/music.md › ABC"
-      ]
+      "src": ["docs/spec/music.md › ABC"]
     },
     {
       "text": "The title from `T:` and the composer from `C:`, at the top of page 1.",
-      "src": [
-        "docs/spec/music.md › ABC",
-        "docs/spec/music.md › Score PDF and image"
-      ]
+      "src": ["docs/spec/music.md › ABC", "docs/spec/music.md › Score PDF and image"]
     },
     {
       "text": "Each `V:` voice on its own staff, named from `name=`.",
-      "src": [
-        "docs/spec/music.md › ABC"
-      ]
+      "src": ["docs/spec/music.md › ABC"]
     }
   ],
   "changes": [
     {
       "text": "Only the first tune of a file with several tunes is printed.",
-      "src": [
-        "docs/spec/music.md › Editor wiring"
-      ]
+      "src": ["docs/spec/music.md › Editor wiring"]
     },
     {
       "text": "A mode such as D dorian or G mixolydian is shown with the key signature of the matching major or minor key. The notes stay the same.",
-      "src": [
-        "docs/spec/music.md › ABC"
-      ]
+      "src": ["docs/spec/music.md › ABC"]
     },
     {
       "text": "Parts from `P:` print one after another in written order, each with its name in a box. The header's play order, such as `AABB`, is used for playback, not for printing.",
-      "src": [
-        "docs/spec/music.md › ABC",
-        "docs/spec/music.md › Score PDF and image"
-      ]
+      "src": ["docs/spec/music.md › ABC", "docs/spec/music.md › Score PDF and image"]
     },
     {
       "text": "Formatting directives (`%%…`), clef words and line breaks in the file are ignored. The app lays the music out by the bars' natural widths.",
-      "src": [
-        "docs/spec/music.md › ABC",
-        "docs/spec/music.md › Score PDF and image"
-      ]
+      "src": ["docs/spec/music.md › ABC", "docs/spec/music.md › Score PDF and image"]
     },
     {
       "text": "Information fields such as `O:`, `R:` and `N:` are not printed. Fingering, rolls (`~`) and bowing marks are dropped. The report lists both.",
-      "src": [
-        "docs/spec/music.md › ABC"
-      ]
+      "src": ["docs/spec/music.md › ABC"]
     }
   ],
   "sections": [
@@ -119,18 +85,14 @@
         "Pages are A4, or Letter where your browser's region uses it, with 15 mm margins and the page number at the foot of each page. A system is never split across two pages.",
         "A tune of one or two staves gets a staff of about 5.3 mm, a good size for reading on a music stand. Scores with more voices use a smaller staff of about 3.7 mm."
       ],
-      "src": [
-        "docs/spec/music.md › Score PDF and image"
-      ]
+      "src": ["docs/spec/music.md › Score PDF and image"]
     }
   ],
   "faq": [
     {
       "q": "My file is a tunebook. Can I print all the tunes?",
       "a": "The app opens the first tune only. Put each tune in a file of its own, export a PDF of each, and join them with a PDF merge tool.",
-      "src": [
-        "docs/spec/music.md › Editor wiring"
-      ]
+      "src": ["docs/spec/music.md › Editor wiring"]
     },
     {
       "q": "Can I add a chord accompaniment to the printout?",
@@ -143,9 +105,7 @@
     {
       "q": "Is the text in the PDF searchable?",
       "a": "The title, composer, staff names and other words are real text you can search and copy. The music symbols are drawn as vector shapes, so the PDF needs no music font.",
-      "src": [
-        "docs/spec/music.md › Score PDF and image"
-      ]
+      "src": ["docs/spec/music.md › Score PDF and image"]
     }
   ],
   "related": [

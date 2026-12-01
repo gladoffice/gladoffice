@@ -46,7 +46,9 @@
         "A TGA file is a short header followed by the pixels, row by row, either as they are or packed with run-length encoding, where a run of equal pixels is stored once with a count. Pixels can be true colour with or without alpha, shades of grey, or indexes into a colour palette.",
         "The rows can run from the bottom up or the top down, and the header says which. Version 2.0 added a footer for extra data such as a thumbnail and the author's name."
       ],
-      "src": ["general: Truevision TGA File Format Specification, image types, image descriptor and the 2.0 footer"]
+      "src": [
+        "general: Truevision TGA File Format Specification, image types, image descriptor and the 2.0 footer"
+      ]
     },
     {
       "h2": "What the Image app reads and writes",

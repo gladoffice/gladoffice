@@ -63,44 +63,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "圧縮",
-      "タグ",
-      "適した用途"
-    ],
+    "columns": ["形式", "圧縮", "タグ", "適した用途"],
     "rows": [
       {
         "label": "FLAC",
-        "cells": [
-          "可逆圧縮",
-          "Vorbisコメントとカバー",
-          "完全なコピーを小さく保存"
-        ]
+        "cells": ["可逆圧縮", "Vorbisコメントとカバー", "完全なコピーを小さく保存"]
       },
       {
         "label": "WAV",
-        "cells": [
-          "なし",
-          "対応は限定的",
-          "録音と編集"
-        ]
+        "cells": ["なし", "対応は限定的", "録音と編集"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "非可逆圧縮",
-          "ID3",
-          "幅広い環境で再生"
-        ]
+        "cells": ["非可逆圧縮", "ID3", "幅広い環境で再生"]
       },
       {
         "label": "Apple Lossless (M4A)",
-        "cells": [
-          "可逆圧縮",
-          "MP4タグ",
-          "Apple製品の可逆圧縮音楽"
-        ]
+        "cells": ["可逆圧縮", "MP4タグ", "Apple製品の可逆圧縮音楽"]
       }
     ]
   },
@@ -114,9 +93,5 @@
       "a": "編集後は残りません。オーディオアプリが書くFLACは`STREAMINFO`だけを含みます。変更せず保存した場合は元ファイルを書き戻します。"
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/mp3",
-    "formats/ogg"
-  ]
+  "related": ["formats/wav", "formats/mp3", "formats/ogg"]
 }

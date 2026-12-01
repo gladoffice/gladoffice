@@ -55,45 +55,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Makra",
-      "Druh souboru"
-    ],
+    "columns": ["Formát", "Makra", "Druh souboru"],
     "rows": [
       {
         "label": "XLSM",
-        "cells": [
-          "Ano, v `xl/vbaProject.bin`",
-          "ZIP s částmi XML"
-        ]
+        "cells": ["Ano, v `xl/vbaProject.bin`", "ZIP s částmi XML"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Nikdy",
-          "ZIP s částmi XML"
-        ]
+        "cells": ["Nikdy", "ZIP s částmi XML"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "Může je obsahovat",
-          "ZIP s binárními částmi"
-        ]
+        "cells": ["Může je obsahovat", "ZIP s binárními částmi"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Může je obsahovat",
-          "Binární soubor"
-        ]
+        "cells": ["Může je obsahovat", "Binární soubor"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
 }

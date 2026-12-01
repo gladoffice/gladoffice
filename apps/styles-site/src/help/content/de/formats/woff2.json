@@ -56,40 +56,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Komprimierung",
-      "Einsatz"
-    ],
+    "columns": ["Format", "Komprimierung", "Einsatz"],
     "rows": [
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli und Konturtransformationen",
-          "Heutige Websites"
-        ]
+        "cells": ["Brotli und Konturtransformationen", "Heutige Websites"]
       },
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, je Tabelle",
-          "Ältere Websites, Ausweichformat"
-        ]
+        "cells": ["zlib, je Tabelle", "Ältere Websites, Ausweichformat"]
       },
       {
         "label": "TTF oder OTF",
-        "cells": [
-          "Keine",
-          "Installation auf einem Computer"
-        ]
+        "cells": ["Keine", "Installation auf einem Computer"]
       }
     ]
   },
-  "related": [
-    "formats/woff",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Ist die Schrift aus einer WOFF2-Datei identisch mit dem Original?",

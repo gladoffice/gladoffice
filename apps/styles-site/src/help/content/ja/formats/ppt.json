@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "年代",
-      "ファイルの種類",
-      "開けるソフト"
-    ],
+    "columns": ["形式", "年代", "ファイルの種類", "開けるソフト"],
     "rows": [
       {
         "label": "PPT",
-        "cells": [
-          "1997〜2003年のバージョン",
-          "バイナリーレコード",
-          "PowerPoint、Impress、Keynote"
-        ]
+        "cells": ["1997〜2003年のバージョン", "バイナリーレコード", "PowerPoint、Impress、Keynote"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "2007年以降",
-          "XMLを格納したZIP",
-          "ほぼすべてのスライド作成ソフト"
-        ]
+        "cells": ["2007年以降", "XMLを格納したZIP", "ほぼすべてのスライド作成ソフト"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OpenDocument",
-          "XMLを格納したZIP",
-          "Impress、PowerPoint、Keynote"
-        ]
+        "cells": ["OpenDocument", "XMLを格納したZIP", "Impress、PowerPoint、Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/key"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
 }

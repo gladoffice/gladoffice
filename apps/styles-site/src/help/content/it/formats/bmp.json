@@ -49,42 +49,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Compressione",
-      "Trasparenza",
-      "Dimensioni tipiche"
-    ],
+    "columns": ["Formato", "Compressione", "Trasparenza", "Dimensioni tipiche"],
     "rows": [
       {
         "label": "BMP",
-        "cells": [
-          "Di solito nessuna",
-          "Solo nelle varianti a 32 bit",
-          "Le più grandi"
-        ]
+        "cells": ["Di solito nessuna", "Solo nelle varianti a 32 bit", "Le più grandi"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Senza perdita",
-          "Sì",
-          "Molto più piccole"
-        ]
+        "cells": ["Senza perdita", "Sì", "Molto più piccole"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Con perdita",
-          "No",
-          "Le più piccole per le foto"
-        ]
+        "cells": ["Con perdita", "No", "Le più piccole per le foto"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/ico",
-    "formats/jpg"
-  ]
+  "related": ["formats/png", "formats/ico", "formats/jpg"]
 }

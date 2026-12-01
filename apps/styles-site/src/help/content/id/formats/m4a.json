@@ -63,44 +63,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Wadah",
-      "Suara",
-      "Catatan"
-    ],
+    "columns": ["Format", "Wadah", "Suara", "Catatan"],
     "rows": [
       {
         "label": "M4A",
-        "cells": [
-          "MP4",
-          "AAC, atau Apple Lossless",
-          "Tag dan gambar sampul dalam berkas"
-        ]
+        "cells": ["MP4", "AAC, atau Apple Lossless", "Tag dan gambar sampul dalam berkas"]
       },
       {
         "label": "AAC",
-        "cells": [
-          "Tidak ada (bingkai ADTS)",
-          "AAC",
-          "Aliran mentah; ruang tag terbatas"
-        ]
+        "cells": ["Tidak ada (bingkai ADTS)", "AAC", "Aliran mentah; ruang tag terbatas"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "Video dengan suara",
-          "Wadah yang sama dengan trek gambar"
-        ]
+        "cells": ["MP4", "Video dengan suara", "Wadah yang sama dengan trek gambar"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Tidak ada (bingkai MP3)",
-          "MP3",
-          "Dapat diputar di lebih banyak perangkat lama"
-        ]
+        "cells": ["Tidak ada (bingkai MP3)", "MP3", "Dapat diputar di lebih banyak perangkat lama"]
       }
     ]
   },
@@ -114,9 +93,5 @@
       "a": "Tidak setelah pengeditan. M4A yang ditulis aplikasi Audio tidak memiliki judul, artis, atau sampul. Jika disimpan tanpa perubahan, semuanya tetap utuh."
     }
   ],
-  "related": [
-    "formats/aac",
-    "formats/mp3",
-    "formats/mp4"
-  ]
+  "related": ["formats/aac", "formats/mp3", "formats/mp4"]
 }

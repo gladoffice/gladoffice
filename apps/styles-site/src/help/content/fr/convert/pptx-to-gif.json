@@ -47,12 +47,7 @@
       "text": "Les images identiques sont fusionnées en une image plus longue, ce qui allège les diapositives fixes."
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "Comment garder le GIF léger ?",

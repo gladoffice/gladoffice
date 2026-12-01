@@ -3,13 +3,7 @@
   "description": "Abre, edita y presenta PPTX, PPT, ODP y Keynote en tu navegador. Notas, vista del moderador, animaciones y exportación a PDF y vídeo. Sin subir archivos.",
   "h1": "Crea, edita y presenta diapositivas en tu navegador",
   "lead": "Abre archivos PowerPoint, OpenDocument y Keynote, edítalos, presenta con tus notas y exporta PDF, imágenes, vídeo o una página web.",
-  "fan": [
-    "key",
-    "ppt",
-    "pptx",
-    "odp",
-    "pdf"
-  ],
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
   "glance": [
     {
       "label": "Guardar como",
@@ -122,9 +116,5 @@
       "a": "En Chrome y Edge, mantén pulsada la tecla Esc para salir de la pantalla completa y continuar la presentación en la ventana. Si pulsas Esc brevemente, la presentación termina, salvo que estés escribiendo en un campo numérico: en ese caso, solo sales del campo. En Firefox y Safari, pulsar Esc siempre cierra la pantalla completa. También termina la presentación, a menos que el foco esté en un campo numérico."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
 }

@@ -63,42 +63,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "開発元",
-      "公開規格",
-      "GladOfficeで保存"
-    ],
+    "columns": ["形式", "開発元", "公開規格", "GladOfficeで保存"],
     "rows": [
       {
         "label": "KEY",
-        "cells": [
-          "Apple",
-          "なし",
-          "不可。PPTXとして開く"
-        ]
+        "cells": ["Apple", "なし", "不可。PPTXとして開く"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Microsoft",
-          "ECMA-376、ISO/IEC 29500",
-          "可能"
-        ]
+        "cells": ["Microsoft", "ECMA-376、ISO/IEC 29500", "可能"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OASIS",
-          "ISO/IEC 26300",
-          "変換器を通じて可能"
-        ]
+        "cells": ["OASIS", "ISO/IEC 26300", "変換器を通じて可能"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/ppt"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/ppt"]
 }

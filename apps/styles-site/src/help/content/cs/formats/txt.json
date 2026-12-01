@@ -68,20 +68,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Formátování",
-      "Otevře se v",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Formátování", "Otevře se v", "Vhodné pro"],
     "rows": [
       {
         "label": "TXT",
-        "cells": [
-          "Žádné",
-          "Libovolný textový editor",
-          "Poznámky, protokoly, data, kód"
-        ]
+        "cells": ["Žádné", "Libovolný textový editor", "Poznámky, protokoly, data, kód"]
       },
       {
         "label": "Markdown",
@@ -93,11 +84,7 @@
       },
       {
         "label": "RTF",
-        "cells": [
-          "Písma, styly, tabulky",
-          "Textové procesory",
-          "Jednoduché formátované dokumenty"
-        ]
+        "cells": ["Písma, styly, tabulky", "Textové procesory", "Jednoduché formátované dokumenty"]
       },
       {
         "label": "DOCX",
@@ -109,12 +96,7 @@
       }
     ]
   },
-  "related": [
-    "formats/md",
-    "formats/log",
-    "formats/csv",
-    "formats/rtf"
-  ],
+  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf"],
   "faq": [
     {
       "q": "Mohu soubor .txt přejmenovat na jinou příponu?",

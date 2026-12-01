@@ -109,11 +109,16 @@
   "compare": {
     "columns": ["Format", "Size for the same photo", "Lossless option", "Opens in"],
     "rows": [
-      { "label": "JPEG XL", "cells": ["Smaller than JPG", "Yes", "Safari, Chrome, Firefox, some image programs"] },
+      {
+        "label": "JPEG XL",
+        "cells": ["Smaller than JPG", "Yes", "Safari, Chrome, Firefox, some image programs"]
+      },
       { "label": "AVIF", "cells": ["About half of JPG", "Yes", "Current browsers"] },
       { "label": "JPG", "cells": ["Baseline", "No", "Everything"] }
     ],
-    "src": ["general: JPEG XL, AVIF and JPEG compression and support, format specifications, MDN image format guide and caniuse.com/jpegxl"]
+    "src": [
+      "general: JPEG XL, AVIF and JPEG compression and support, format specifications, MDN image format guide and caniuse.com/jpegxl"
+    ]
   },
   "related": ["formats/jpg", "formats/avif", "formats/webp"]
 }

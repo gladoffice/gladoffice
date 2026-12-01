@@ -56,12 +56,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Autor",
-      "Uvnitř",
-      "Otevře se v"
-    ],
+    "columns": ["Formát", "Autor", "Uvnitř", "Otevře se v"],
     "rows": [
       {
         "label": "EML",
@@ -99,9 +94,5 @@
       "a": "Otevřete zprávu v aplikaci E-mail. Každá příloha má tlačítko **Uložit** a také **Otevřít**, pokud GladOffice umí otevřít její formát."
     }
   ],
-  "related": [
-    "formats/msg",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
 }

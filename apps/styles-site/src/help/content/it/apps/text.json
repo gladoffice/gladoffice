@@ -3,13 +3,7 @@
   "description": "Modifica Markdown, HTML, JSON, YAML, Python e altri file di testo nel browser. Anteprima dal vivo, export Word ed EPUB, ogni codifica. Senza upload.",
   "h1": "Modifica testo, Markdown e codice nel browser",
   "lead": "Apri qualsiasi file di testo, visualizza Markdown e HTML accanto al sorgente ed esporta Markdown in Word o EPUB.",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "Evidenzia",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

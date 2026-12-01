@@ -16,13 +16,16 @@ export default {
   aboutGladOffice: 'GladOfficeについて',
   introLead: '{brand}は、ブラウザーで使える無料のオープンソースのオフィススイートです。',
   introDevice: 'データはデバイスの外に出ません',
-  introDeviceText: '静的ファイルだけで構成され、アプリ全体がお使いのデバイス上で動作します。文書がサーバーに送られることはありません。すべての処理はローカルで行い、アップロードしません。',
+  introDeviceText:
+    '静的ファイルだけで構成され、アプリ全体がお使いのデバイス上で動作します。文書がサーバーに送られることはありません。すべての処理はローカルで行い、アップロードしません。',
   introAccount: 'アカウント不要、トラッキングなし',
   introAccountText: '開けばすぐに使えます。登録は不要で、利用状況の追跡もありません。',
   introOffline: 'オフラインで使えます',
-  introOfflineText: 'ブラウザーから、またはデスクトップアプリとして[インストール](/#/install)すれば、接続なしで使えます。',
+  introOfflineText:
+    'ブラウザーから、またはデスクトップアプリとして[インストール](/#/install)すれば、接続なしで使えます。',
   introAi: '接続したときだけAIを利用',
-  introAiText: '接続するまでAIは無効です。自分のAIプロバイダーのキーを追加するか、契約中のAIサービスで使うClaude CodeやCodexなどのエージェントから、MCPまたはコマンドライン経由でGladOfficeを操作できます。GladOfficeにAIサーバーはありません。',
+  introAiText:
+    '接続するまでAIは無効です。自分のAIプロバイダーのキーを追加するか、契約中のAIサービスで使うClaude CodeやCodexなどのエージェントから、MCPまたはコマンドライン経由でGladOfficeを操作できます。GladOfficeにAIサーバーはありません。',
   introToggle: '詳細を表示または非表示',
   atAGlance: '概要',
   facts: '基本情報',
@@ -83,7 +86,8 @@ export default {
   filterNone: '一致する形式はありません。',
   convertFrom: '{category}から変換',
   mapHeading: '形式ごとの変換先',
-  mapHint: '形式を選ぶと、変換先が表示されます。強調表示された形式を選ぶと、変換ページまたは変換を行うアプリが開きます。',
+  mapHint:
+    '形式を選ぶと、変換先が表示されます。強調表示された形式を選ぶと、変換ページまたは変換を行うアプリが開きます。',
   mapChosen: '{format}は{count}形式に変換できます：{list}。Escキーで選択を解除できます。',
   mapCleared: '形式は選択されていません。',
   moreConversions: '全{count}通りの変換',
@@ -94,7 +98,8 @@ export default {
   sameFile: '同じファイルは次の形式にも変換できます：',
   technicalSpec: 'Technical specification',
   notFoundTitle: 'ページが見つかりません',
-  notFoundText: 'このアドレスにページはありません。リンクが古いか、入力に誤りがある可能性があります。',
+  notFoundText:
+    'このアドレスにページはありません。リンクが古いか、入力に誤りがある可能性があります。',
   notFoundHub: 'Go to GladOffice Help',
   notFoundApp: 'GladOfficeを開く',
   cat_document: '文書',

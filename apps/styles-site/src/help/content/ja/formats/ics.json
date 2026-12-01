@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "内容",
-      "規格"
-    ],
+    "columns": ["形式", "内容", "規格"],
     "rows": [
       {
         "label": "ICS",
-        "cells": [
-          "予定、ToDo、タイムゾーン",
-          "RFC 5545"
-        ]
+        "cells": ["予定、ToDo、タイムゾーン", "RFC 5545"]
       },
       {
         "label": "VCF",
-        "cells": [
-          "連絡先",
-          "RFC 6350（vCard 4.0）"
-        ]
+        "cells": ["連絡先", "RFC 6350（vCard 4.0）"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "固定フィールドのない任意の表",
-          "RFC 4180（参考情報）"
-        ]
+        "cells": ["固定フィールドのない任意の表", "RFC 4180（参考情報）"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "間隔、回数、終了日、曜日、月内の日付、月を指定する毎日・毎週・毎月・毎年のルールに対応します。毎時や毎分のルールは最初の時刻だけ表示します。"
     }
   ],
-  "related": [
-    "formats/vcf",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/vcf", "formats/csv", "formats/xlsx"]
 }

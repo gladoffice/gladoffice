@@ -59,44 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "内部構造",
-      "画像",
-      "スタイル"
-    ],
+    "columns": ["形式", "内部構造", "画像", "スタイル"],
     "rows": [
       {
         "label": "FB2",
-        "cells": [
-          "1つのXML",
-          "XML内のBase64",
-          "読書アプリに任せる"
-        ]
+        "cells": ["1つのXML", "XML内のBase64", "読書アプリに任せる"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "XHTMLをまとめたZIP",
-          "別ファイル",
-          "書籍自身のCSS"
-        ]
+        "cells": ["XHTMLをまとめたZIP", "別ファイル", "書籍自身のCSS"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Palmデータベース",
-          "別レコード",
-          "書籍自身のCSS"
-        ]
+        "cells": ["Palmデータベース", "別レコード", "書籍自身のCSS"]
       }
     ]
   },
-  "related": [
-    "formats/epub",
-    "formats/mobi",
-    "formats/azw3"
-  ],
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
   "faq": [
     {
       "q": "他のプログラムでキリル文字が文字化けするのはなぜですか？",

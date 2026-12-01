@@ -72,9 +72,5 @@
       "a": "Tidak. Ia menyerlahkan sintaks dan memadankan kurungan, tetapi tiada penyemak lint atau pemformat."
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

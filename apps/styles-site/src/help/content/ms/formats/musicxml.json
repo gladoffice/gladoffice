@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kandungan",
-      "Teks atau binari",
-      "Sesuai untuk"
-    ],
+    "columns": ["Format", "Kandungan", "Teks atau binari", "Sesuai untuk"],
     "rows": [
       {
         "label": "MusicXML",
@@ -80,11 +75,7 @@
       },
       {
         "label": "MXL",
-        "cells": [
-          "Sama, dimampatkan",
-          "Arkib ZIP",
-          "Fail lebih kecil bagi skor sama"
-        ]
+        "cells": ["Sama, dimampatkan", "Arkib ZIP", "Fail lebih kecil bagi skor sama"]
       },
       {
         "label": "MIDI",
@@ -96,11 +87,7 @@
       },
       {
         "label": "ABC",
-        "cells": [
-          "Lagu dalam huruf",
-          "Teks biasa",
-          "Lagu rakyat yang ditaip secara manual"
-        ]
+        "cells": ["Lagu dalam huruf", "Teks biasa", "Lagu rakyat yang ditaip secara manual"]
       }
     ]
   },
@@ -118,10 +105,5 @@
       "a": "Belum: sokongan membuka fail `.mscz` akan datang. Sementara itu, eksport MusicXML daripada MuseScore dan buka fail tersebut."
     }
   ],
-  "related": [
-    "formats/mxl",
-    "formats/mid",
-    "formats/abc",
-    "formats/gladmusic"
-  ]
+  "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
 }

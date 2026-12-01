@@ -73,60 +73,29 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "设计用途",
-      "在PowerPoint中的打开形式",
-      "文件类型"
-    ],
+    "columns": ["格式", "设计用途", "在PowerPoint中的打开形式", "文件类型"],
     "rows": [
       {
         "label": "PPTX",
-        "cells": [
-          "编辑和分享演示文稿",
-          "演示文稿",
-          "XML组成的ZIP"
-        ]
+        "cells": ["编辑和分享演示文稿", "演示文稿", "XML组成的ZIP"]
       },
       {
         "label": "PPTM",
-        "cells": [
-          "含宏的演示文稿",
-          "含宏的演示文稿",
-          "XML和VBA项目组成的ZIP"
-        ]
+        "cells": ["含宏的演示文稿", "含宏的演示文稿", "XML和VBA项目组成的ZIP"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "分发放映文件",
-          "立即开始的幻灯片放映",
-          "XML组成的ZIP"
-        ]
+        "cells": ["分发放映文件", "立即开始的幻灯片放映", "XML组成的ZIP"]
       },
       {
         "label": "POTX",
-        "cells": [
-          "创建新演示文稿",
-          "新的未命名演示文稿",
-          "XML组成的ZIP"
-        ]
+        "cells": ["创建新演示文稿", "新的未命名演示文稿", "XML组成的ZIP"]
       },
       {
         "label": "PPT",
-        "cells": [
-          "PowerPoint 97至2003",
-          "兼容模式下的演示文稿",
-          "二进制复合文件"
-        ]
+        "cells": ["PowerPoint 97至2003", "兼容模式下的演示文稿", "二进制复合文件"]
       }
     ]
   },
-  "related": [
-    "formats/ppt",
-    "formats/pptm",
-    "formats/ppsx",
-    "formats/potx",
-    "formats/odp"
-  ]
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
 }

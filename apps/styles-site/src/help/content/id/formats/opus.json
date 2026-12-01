@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Codec",
-      "Penggunaan umum"
-    ],
+    "columns": ["Format", "Codec", "Penggunaan umum"],
     "rows": [
       {
         "label": "OPUS",
-        "cells": [
-          "Opus dalam Ogg",
-          "Pesan suara, podcast, audio web"
-        ]
+        "cells": ["Opus dalam Ogg", "Pesan suara, podcast, audio web"]
       },
       {
         "label": "OGG",
-        "cells": [
-          "Vorbis atau Opus dalam Ogg",
-          "Game, perangkat lunak bebas, audio terbuka lama"
-        ]
+        "cells": ["Vorbis atau Opus dalam Ogg", "Game, perangkat lunak bebas, audio terbuka lama"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC dalam MP4",
-          "Musik pada perangkat Apple dan ponsel"
-        ]
+        "cells": ["AAC dalam MP4", "Musik pada perangkat Apple dan ponsel"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Musik dan ucapan yang harus dapat diputar di mana saja"
-        ]
+        "cells": ["MP3", "Musik dan ucapan yang harus dapat diputar di mana saja"]
       }
     ]
   },
-  "related": [
-    "formats/ogg",
-    "formats/mp3",
-    "formats/aac"
-  ]
+  "related": ["formats/ogg", "formats/mp3", "formats/aac"]
 }

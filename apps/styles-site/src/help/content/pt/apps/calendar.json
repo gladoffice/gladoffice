@@ -3,13 +3,7 @@
   "description": "Veja calendários .ics em lista ou por mês e contatos .vcf com seus detalhes, no navegador. Exporte eventos ou contatos para CSV ou Excel. Sem conta.",
   "h1": "Veja calendários ICS e contatos VCF e exporte-os para uma planilha",
   "lead": "Abra um arquivo de calendário para ver seus eventos por data ou em uma visão mensal, ou um arquivo de contatos para ver cada cartão. Salve como CSV ou XLSX, com uma linha por evento ou contato.",
-  "fan": [
-    "vcf",
-    "csv",
-    "ics",
-    "xlsx",
-    "eml"
-  ],
+  "fan": ["vcf", "csv", "ics", "xlsx", "eml"],
   "glance": [
     {
       "label": "Edita eventos ou contatos",
@@ -110,9 +104,5 @@
       "a": "Um valor que começa com `=`, `@` ou um sinal de mais ou menos seguido de letra poderia ser executado como fórmula em uma planilha, então é gravado como texto com um apóstrofo no início. Telefones comuns, como `+1 555 0100`, são gravados como estão."
     }
   ],
-  "related": [
-    "apps/sheet",
-    "apps/email",
-    "apps/text"
-  ]
+  "related": ["apps/sheet", "apps/email", "apps/text"]
 }

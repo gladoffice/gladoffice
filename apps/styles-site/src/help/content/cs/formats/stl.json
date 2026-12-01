@@ -45,20 +45,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Obsahuje",
-      "Jednotky",
-      "Typické použití"
-    ],
+    "columns": ["Formát", "Obsahuje", "Jednotky", "Typické použití"],
     "rows": [
       {
         "label": "STL",
-        "cells": [
-          "Jen trojúhelníky",
-          "Žádné",
-          "3D tisk"
-        ]
+        "cells": ["Jen trojúhelníky", "Žádné", "3D tisk"]
       },
       {
         "label": "OBJ",
@@ -70,19 +61,11 @@
       },
       {
         "label": "GLB",
-        "cells": [
-          "Sítě, materiály, textury, animace",
-          "Metry",
-          "Web, AR a hry"
-        ]
+        "cells": ["Sítě, materiály, textury, animace", "Metry", "Web, AR a hry"]
       },
       {
         "label": "3MF",
-        "cells": [
-          "Sítě, barvy, materiály, nastavení tisku",
-          "Určené v souboru",
-          "3D tisk"
-        ]
+        "cells": ["Sítě, barvy, materiály, nastavení tisku", "Určené v souboru", "3D tisk"]
       }
     ]
   },
@@ -96,9 +79,5 @@
       "a": "Čísla STL jsou obvykle milimetry a glTF je čte jako metry. Aplikace nemění měřítko, takže díl o 100 mm se změní na 100 m. V druhém programu změňte měřítko na 0,001."
     }
   ],
-  "related": [
-    "formats/obj",
-    "formats/glb",
-    "formats/gltf"
-  ]
+  "related": ["formats/obj", "formats/glb", "formats/gltf"]
 }

@@ -3,13 +3,7 @@
   "description": "Read saved emails (.eml) and Outlook messages (.msg) without a mail program. Open attachments, save as PDF or EML. No upload, remote images blocked.",
   "h1": "Read EML and Outlook MSG files without a mail program",
   "lead": "Open a saved email or an Outlook message to read its headers and body and open its attachments. Save it as a PDF, or turn an Outlook `.msg` into an `.eml` any mail program reads.",
-  "fan": [
-    "docx",
-    "msg",
-    "eml",
-    "pdf",
-    "ics"
-  ],
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
   "glance": [
     {
       "label": "Edits or sends mail",
@@ -56,9 +50,7 @@
       "glyph": "external-link",
       "title": "Links on a click",
       "text": "Web and mail links in the body open only when you click them, in a new browser tab.",
-      "src": [
-        "packages/viewer-email/src/sanitize.ts SAFE_LINK target _blank"
-      ]
+      "src": ["packages/viewer-email/src/sanitize.ts SAFE_LINK target _blank"]
     },
     {
       "glyph": "paperclip",
@@ -122,17 +114,11 @@
         },
         {
           "text": "An Outlook message whose body is stored only as compressed RTF shows no text. Most messages also carry a plain-text body, which is shown.",
-          "src": [
-            "docs/spec/viewers.md › Email",
-            "packages/viewer-email/src/msg.ts"
-          ]
+          "src": ["docs/spec/viewers.md › Email", "packages/viewer-email/src/msg.ts"]
         },
         {
           "text": "The PDF holds the text of the message, not an image of its HTML layout: colours, columns and images in the body are not in the PDF.",
-          "src": [
-            "docs/spec/viewers.md › Email",
-            "packages/viewer-email/src/email-pdf.ts"
-          ]
+          "src": ["docs/spec/viewers.md › Email", "packages/viewer-email/src/email-pdf.ts"]
         }
       ]
     }
@@ -142,9 +128,7 @@
     {
       "q": "Does it open a whole mailbox (.mbox or .pst)?",
       "a": "No. The Email app opens one message per file: `.eml` and `.msg`.",
-      "src": [
-        "apps/web/src/file-kind.ts email"
-      ]
+      "src": ["apps/web/src/file-kind.ts email"]
     }
   ]
 }

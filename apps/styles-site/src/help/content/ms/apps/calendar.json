@@ -3,13 +3,7 @@
   "description": "Lihat kalendar .ics sebagai senarai atau bulan dan butiran kenalan .vcf dalam pelayar. Eksport acara atau kenalan ke CSV atau Excel. Tanpa akaun.",
   "h1": "Lihat kalendar ICS dan kenalan VCF, dan eksport ke hamparan",
   "lead": "Buka fail kalendar untuk melihat acara mengikut tarikh atau dalam paparan bulan, atau fail kenalan untuk melihat setiap kad. Simpan sebagai CSV atau XLSX, satu baris setiap acara atau kenalan.",
-  "fan": [
-    "vcf",
-    "csv",
-    "ics",
-    "xlsx",
-    "eml"
-  ],
+  "fan": ["vcf", "csv", "ics", "xlsx", "eml"],
   "glance": [
     {
       "label": "Mengedit acara atau kenalan",
@@ -110,9 +104,5 @@
       "a": "Nilai yang bermula dengan `=`, `@` atau tanda tambah atau tolak diikuti huruf boleh dijalankan sebagai formula dalam hamparan, jadi ia ditulis sebagai teks dengan apostrof di hadapan. Nombor telefon biasa seperti `+1 555 0100` ditulis seperti asalnya."
     }
   ],
-  "related": [
-    "apps/sheet",
-    "apps/email",
-    "apps/text"
-  ]
+  "related": ["apps/sheet", "apps/email", "apps/text"]
 }

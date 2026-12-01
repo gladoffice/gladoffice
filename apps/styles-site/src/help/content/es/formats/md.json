@@ -86,12 +86,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Qué es",
-      "Editar con",
-      "Ideal para"
-    ],
+    "columns": ["Formato", "Qué es", "Editar con", "Ideal para"],
     "rows": [
       {
         "label": "Markdown",
@@ -127,12 +122,7 @@
       }
     ]
   },
-  "related": [
-    "formats/html",
-    "formats/txt",
-    "formats/docx",
-    "formats/epub"
-  ],
+  "related": ["formats/html", "formats/txt", "formats/docx", "formats/epub"],
   "faq": [
     {
       "q": "¿.md y .markdown son lo mismo?",

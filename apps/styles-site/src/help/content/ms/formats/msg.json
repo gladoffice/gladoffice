@@ -56,36 +56,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Piawaian",
-      "Boleh dibaca sebagai teks",
-      "Boleh dibuka dalam"
-    ],
+    "columns": ["Format", "Piawaian", "Boleh dibaca sebagai teks", "Boleh dibuka dalam"],
     "rows": [
       {
         "label": "MSG",
-        "cells": [
-          "Format Microsoft",
-          "Tidak, binari",
-          "Outlook, aplikasi E-mel GladOffice"
-        ]
+        "cells": ["Format Microsoft", "Tidak, binari", "Outlook, aplikasi E-mel GladOffice"]
       },
       {
         "label": "EML",
-        "cells": [
-          "Piawaian internet",
-          "Ya",
-          "Kebanyakan program e-mel"
-        ]
+        "cells": ["Piawaian internet", "Ya", "Kebanyakan program e-mel"]
       },
       {
         "label": "PST",
-        "cells": [
-          "Format Microsoft",
-          "Tidak, binari",
-          "Outlook (seluruh peti mel)"
-        ]
+        "cells": ["Format Microsoft", "Tidak, binari", "Outlook (seluruh peti mel)"]
       }
     ]
   },
@@ -103,9 +86,5 @@
       "a": "Aplikasi E-mel menukarnya kepada lampiran `.eml` yang boleh anda buka dalam tab baharu atau simpan."
     }
   ],
-  "related": [
-    "formats/eml",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
 }

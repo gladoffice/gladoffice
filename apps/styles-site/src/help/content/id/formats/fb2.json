@@ -59,44 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Isi",
-      "Gambar",
-      "Gaya"
-    ],
+    "columns": ["Format", "Isi", "Gambar", "Gaya"],
     "rows": [
       {
         "label": "FB2",
-        "cells": [
-          "Satu berkas XML",
-          "Base64 di dalam XML",
-          "Ditentukan aplikasi pembaca"
-        ]
+        "cells": ["Satu berkas XML", "Base64 di dalam XML", "Ditentukan aplikasi pembaca"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "ZIP berisi berkas XHTML",
-          "Berkas terpisah",
-          "CSS buku sendiri"
-        ]
+        "cells": ["ZIP berisi berkas XHTML", "Berkas terpisah", "CSS buku sendiri"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Basis data Palm",
-          "Rekaman terpisah",
-          "CSS buku sendiri"
-        ]
+        "cells": ["Basis data Palm", "Rekaman terpisah", "CSS buku sendiri"]
       }
     ]
   },
-  "related": [
-    "formats/epub",
-    "formats/mobi",
-    "formats/azw3"
-  ],
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
   "faq": [
     {
       "q": "Mengapa teks Sirilik rusak di program lain?",

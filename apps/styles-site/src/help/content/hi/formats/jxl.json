@@ -66,42 +66,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "एक ही फ़ोटो का आकार",
-      "बिना हानि का विकल्प",
-      "इनमें खुलता है"
-    ],
+    "columns": ["फ़ॉर्मैट", "एक ही फ़ोटो का आकार", "बिना हानि का विकल्प", "इनमें खुलता है"],
     "rows": [
       {
         "label": "JPEG XL",
-        "cells": [
-          "JPG से छोटा",
-          "हाँ",
-          "Safari, Chrome, Firefox और कुछ इमेज प्रोग्राम"
-        ]
+        "cells": ["JPG से छोटा", "हाँ", "Safari, Chrome, Firefox और कुछ इमेज प्रोग्राम"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "JPG का लगभग आधा",
-          "हाँ",
-          "वर्तमान ब्राउज़र"
-        ]
+        "cells": ["JPG का लगभग आधा", "हाँ", "वर्तमान ब्राउज़र"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "तुलना का आधार",
-          "नहीं",
-          "हर जगह"
-        ]
+        "cells": ["तुलना का आधार", "नहीं", "हर जगह"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/webp"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
 }

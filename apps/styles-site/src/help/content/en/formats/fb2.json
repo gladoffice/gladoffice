@@ -8,23 +8,17 @@
     {
       "label": "Extension",
       "value": "`.fb2`",
-      "src": [
-        "apps/web/src/file-kind.ts ebook"
-      ]
+      "src": ["apps/web/src/file-kind.ts ebook"]
     },
     {
       "label": "Media type",
       "value": "`application/x-fictionbook+xml`",
-      "src": [
-        "apps/web/src/file-kind.ts application/x-fictionbook+xml"
-      ]
+      "src": ["apps/web/src/file-kind.ts application/x-fictionbook+xml"]
     },
     {
       "label": "Kind of file",
       "value": "One XML document describing the book's structure",
-      "src": [
-        "general: FictionBook 2.0 schema"
-      ]
+      "src": ["general: FictionBook 2.0 schema"]
     },
     {
       "label": "Images",
@@ -50,9 +44,7 @@
         "FictionBook describes what each part of a book is rather than how it looks: a title block with the author, genre and annotation, sections, titles, paragraphs, poems, epigraphs, citations and notes. The reading app chooses the fonts and the layout.",
         "Because the whole book, images included, is one XML file, an FB2 is easy to make and check with ordinary tools. Older files are often in a Cyrillic code page such as windows-1251 instead of UTF-8."
       ],
-      "src": [
-        "general: FictionBook 2.0 description and schema"
-      ]
+      "src": ["general: FictionBook 2.0 description and schema"]
     },
     {
       "h2": "What GladOffice does with FB2",
@@ -66,22 +58,15 @@
         },
         {
           "text": "Saves it as EPUB, AZW3, PDF or DOCX through File › Save As, with the title, authors and language and the images stored in the file.",
-          "src": [
-            "docs/spec/viewers.md › Kinds",
-            "packages/ebook/src/convert/model.ts toModel"
-          ]
+          "src": ["docs/spec/viewers.md › Kinds", "packages/ebook/src/convert/model.ts toModel"]
         },
         {
           "text": "Opens `.fb2` files only. Extract a `.fb2.zip` in the [Archive app](apps/archive) first; rename a `.fbz` to end in `.zip` to open it there.",
-          "src": [
-            "apps/web/src/file-kind.ts ebook, archive"
-          ]
+          "src": ["apps/web/src/file-kind.ts ebook, archive"]
         },
         {
           "text": "GladOffice does not write FB2.",
-          "src": [
-            "docs/spec/viewers.md › Kinds"
-          ]
+          "src": ["docs/spec/viewers.md › Kinds"]
         }
       ]
     }
@@ -90,48 +75,26 @@
     {
       "app": "ebook",
       "text": "Reads the book with contents, bookmarks, highlights and notes, and saves it as EPUB, AZW3, PDF or DOCX.",
-      "src": [
-        "docs/spec/viewers.md › E-book",
-        "docs/spec/viewers.md › Kinds"
-      ]
+      "src": ["docs/spec/viewers.md › E-book", "docs/spec/viewers.md › Kinds"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Inside",
-      "Images",
-      "Styling"
-    ],
+    "columns": ["Format", "Inside", "Images", "Styling"],
     "rows": [
       {
         "label": "FB2",
-        "cells": [
-          "One XML file",
-          "Base64 inside the XML",
-          "Left to the reading app"
-        ]
+        "cells": ["One XML file", "Base64 inside the XML", "Left to the reading app"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "A ZIP of XHTML files",
-          "Separate files",
-          "The book's own CSS"
-        ]
+        "cells": ["A ZIP of XHTML files", "Separate files", "The book's own CSS"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "A Palm database",
-          "Separate records",
-          "The book's own CSS"
-        ]
+        "cells": ["A Palm database", "Separate records", "The book's own CSS"]
       }
     ],
-    "src": [
-      "general: FictionBook 2.0 schema; EPUB 3, W3C; KF8, MobileRead wiki"
-    ]
+    "src": ["general: FictionBook 2.0 schema; EPUB 3, W3C; KF8, MobileRead wiki"]
   },
   "related": ["formats/epub", "formats/mobi", "formats/azw3"],
   "faq": [

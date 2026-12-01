@@ -57,12 +57,7 @@
       "text": "Membuka dan menyimpan dengan pewarnaan Python, tanpa menjalankannya."
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "Mengapa kode Python saya rusak setelah diedit?",

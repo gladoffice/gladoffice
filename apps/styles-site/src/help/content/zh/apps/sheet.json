@@ -3,13 +3,7 @@
   "description": "在浏览器中打开、编辑和保存XLSX、XLS、ODS和CSV文件。支持公式、图表、数据透视表和PDF导出。无需上传或注册账号，可离线使用。",
   "h1": "在浏览器中编辑Excel、ODS和CSV电子表格",
   "lead": "使用公式、图表、表格和数据透视表，再保存回原文件，或导出为PDF、CSV或TSV。",
-  "fan": [
-    "csv",
-    "xls",
-    "xlsx",
-    "ods",
-    "tsv"
-  ],
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
   "glance": [
     {
       "label": "旧格式",
@@ -129,10 +123,5 @@
       "a": "可以。`.csv`和`.tsv`默认在表格应用中打开。选择文件 › 打开方式，再选择[代码与文本](apps/text)，即可编辑原始文本。"
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/slides",
-    "apps/pdf",
-    "apps/text"
-  ]
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
 }

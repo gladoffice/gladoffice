@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Skompresowany",
-      "Zachowuje uprawnienia Unix",
-      "Typowe zastosowanie"
-    ],
+    "columns": ["Format", "Skompresowany", "Zachowuje uprawnienia Unix", "Typowe zastosowanie"],
     "rows": [
       {
         "label": "TAR",
-        "cells": [
-          "Nie",
-          "Tak",
-          "Łączenie plików przed kompresją"
-        ]
+        "cells": ["Nie", "Tak", "Łączenie plików przed kompresją"]
       },
       {
         "label": "TAR.GZ",
-        "cells": [
-          "Tak, gzip",
-          "Tak",
-          "Kod źródłowy i programy Linux"
-        ]
+        "cells": ["Tak, gzip", "Tak", "Kod źródłowy i programy Linux"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "Tak, każdy plik",
-          "Zwykle nie",
-          "Udostępnianie plików w każdym systemie"
-        ]
+        "cells": ["Tak, każdy plik", "Zwykle nie", "Udostępnianie plików w każdym systemie"]
       }
     ]
   },
-  "related": [
-    "formats/gz",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/gz", "formats/zip", "formats/7z"]
 }

@@ -66,36 +66,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "압축",
-      "알파 채널",
-      "일반적인 용도"
-    ],
+    "columns": ["형식", "압축", "알파 채널", "일반적인 용도"],
     "rows": [
       {
         "label": "TGA",
-        "cells": [
-          "비압축 또는 런 길이 부호화",
-          "지원",
-          "게임 텍스처, 렌더링한 프레임"
-        ]
+        "cells": ["비압축 또는 런 길이 부호화", "지원", "게임 텍스처, 렌더링한 프레임"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "무손실 압축(Deflate)",
-          "지원",
-          "웹, 스크린샷"
-        ]
+        "cells": ["무손실 압축(Deflate)", "지원", "웹, 스크린샷"]
       },
       {
         "label": "BMP",
-        "cells": [
-          "보통 없음",
-          "드묾",
-          "Windows 프로그램"
-        ]
+        "cells": ["보통 없음", "드묾", "Windows 프로그램"]
       }
     ]
   },
@@ -105,9 +88,5 @@
       "a": "네. `gladoffice convert texture.tga texture.png`를 실행하면 컴퓨터에 PNG 파일을 저장합니다. 같은 명령으로 PNG, JPG, WebP, GIF, PSD, TIFF 또는 BMP를 TGA로 변환할 수도 있습니다."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/psd"
-  ]
+  "related": ["formats/png", "formats/bmp", "formats/psd"]
 }

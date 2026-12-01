@@ -8,37 +8,27 @@
     {
       "label": "Extension",
       "value": "`.bmp`",
-      "src": [
-        "apps/web/src/file-kind.ts picture"
-      ]
+      "src": ["apps/web/src/file-kind.ts picture"]
     },
     {
       "label": "Media type",
       "value": "`image/bmp`",
-      "src": [
-        "general: IANA media types, image/bmp"
-      ]
+      "src": ["general: IANA media types, image/bmp"]
     },
     {
       "label": "Made by",
       "value": "Microsoft",
-      "src": [
-        "general: Windows bitmap (DIB) file format, Microsoft documentation"
-      ]
+      "src": ["general: Windows bitmap (DIB) file format, Microsoft documentation"]
     },
     {
       "label": "Kind of file",
       "value": "Raster image, usually uncompressed",
-      "src": [
-        "general: BITMAPFILEHEADER and BITMAPINFOHEADER, Microsoft documentation"
-      ]
+      "src": ["general: BITMAPFILEHEADER and BITMAPINFOHEADER, Microsoft documentation"]
     },
     {
       "label": "Also called",
       "value": "DIB (device-independent bitmap)",
-      "src": [
-        "general: Windows bitmap (DIB) file format, Microsoft documentation"
-      ]
+      "src": ["general: Windows bitmap (DIB) file format, Microsoft documentation"]
     }
   ],
   "sections": [
@@ -84,41 +74,22 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Compression",
-      "Transparency",
-      "Typical size"
-    ],
+    "columns": ["Format", "Compression", "Transparency", "Typical size"],
     "rows": [
       {
         "label": "BMP",
-        "cells": [
-          "Usually none",
-          "Only in 32-bit variants",
-          "Largest"
-        ]
+        "cells": ["Usually none", "Only in 32-bit variants", "Largest"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Lossless",
-          "Yes",
-          "Much smaller"
-        ]
+        "cells": ["Lossless", "Yes", "Much smaller"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Lossy",
-          "No",
-          "Smallest for photos"
-        ]
+        "cells": ["Lossy", "No", "Smallest for photos"]
       }
     ],
-    "src": [
-      "general: BMP, PNG and JPEG feature comparison, format specifications"
-    ]
+    "src": ["general: BMP, PNG and JPEG feature comparison, format specifications"]
   },
   "related": ["formats/png", "formats/ico", "formats/jpg"]
 }

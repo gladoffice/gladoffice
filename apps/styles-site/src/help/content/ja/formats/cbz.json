@@ -61,47 +61,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "内部のアーカイブ",
-      "GladOfficeで開く"
-    ],
+    "columns": ["形式", "内部のアーカイブ", "GladOfficeで開く"],
     "rows": [
       {
         "label": "CBZ",
-        "cells": [
-          "ZIP",
-          "可能"
-        ]
+        "cells": ["ZIP", "可能"]
       },
       {
         "label": "CBR",
-        "cells": [
-          "RAR",
-          "不可"
-        ]
+        "cells": ["RAR", "不可"]
       },
       {
         "label": "CB7",
-        "cells": [
-          "7z",
-          "不可"
-        ]
+        "cells": ["7z", "不可"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "なし。1つの文書内に各ページを保持",
-          "PDFアプリで可能"
-        ]
+        "cells": ["なし。1つの文書内に各ページを保持", "PDFアプリで可能"]
       }
     ]
   },
-  "related": [
-    "formats/zip",
-    "formats/epub",
-    "formats/pdf"
-  ],
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
   "faq": [
     {
       "q": "CBZ内のファイルを見るには？",

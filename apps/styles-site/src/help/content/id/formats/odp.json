@@ -61,40 +61,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Standar",
-      "Format bawaan di"
-    ],
+    "columns": ["Format", "Standar", "Format bawaan di"],
     "rows": [
       {
         "label": "ODP",
-        "cells": [
-          "OASIS, ISO/IEC 26300",
-          "LibreOffice Impress"
-        ]
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "ECMA-376, ISO/IEC 29500",
-          "PowerPoint"
-        ]
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
       },
       {
         "label": "KEY",
-        "cells": [
-          "Tidak ada, milik Apple",
-          "Keynote"
-        ]
+        "cells": ["Tidak ada, milik Apple", "Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/ppt",
-    "formats/key"
-  ],
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
   "faq": [
     {
       "q": "Apakah semua isi ODP tetap utuh saat diedit di GladOffice?",

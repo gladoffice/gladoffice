@@ -56,40 +56,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pemampatan",
-      "Untuk"
-    ],
+    "columns": ["Format", "Pemampatan", "Untuk"],
     "rows": [
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli dan transformasi garis luar",
-          "Laman web masa kini"
-        ]
+        "cells": ["Brotli dan transformasi garis luar", "Laman web masa kini"]
       },
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, setiap jadual",
-          "Laman web lama, pilihan sandaran"
-        ]
+        "cells": ["zlib, setiap jadual", "Laman web lama, pilihan sandaran"]
       },
       {
         "label": "TTF atau OTF",
-        "cells": [
-          "Tiada",
-          "Pemasangan pada komputer"
-        ]
+        "cells": ["Tiada", "Pemasangan pada komputer"]
       }
     ]
   },
-  "related": [
-    "formats/woff",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Adakah fon daripada WOFF2 sama dengan yang asal?",

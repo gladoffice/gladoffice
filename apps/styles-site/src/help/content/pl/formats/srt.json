@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Format czasu",
-      "Stylowanie",
-      "Używany przez"
-    ],
+    "columns": ["Format", "Format czasu", "Stylowanie", "Używany przez"],
     "rows": [
       {
         "label": "SRT",
@@ -104,9 +99,5 @@
       "a": "Nie, nie ma polecenia przesuwania ani rozciągania czasów. Możesz zmieniać je pojedynczo lub przez Znajdź i zamień."
     }
   ],
-  "related": [
-    "formats/vtt",
-    "formats/mp4",
-    "formats/txt"
-  ]
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
 }

@@ -3,13 +3,7 @@
   "description": "Crea vídeos cortos por escenas en tu navegador: anima texto e imágenes, añade música, efectos de sonido, voz y subtítulos y exporta MP4, WebM o GIF.",
   "h1": "Crea vídeos animados con línea de tiempo y sonido",
   "lead": "Compón un vídeo con escenas de texto, imágenes, formas y clips, ajústalas en una línea de tiempo, añade música, efectos de sonido, voz y subtítulos y exporta MP4 o WebM.",
-  "fan": [
-    "webm",
-    "gif",
-    "mp4",
-    "glad",
-    "srt"
-  ],
+  "fan": ["webm", "gif", "mp4", "glad", "srt"],
   "glance": [
     {
       "label": "Vídeo nuevo",
@@ -115,10 +109,5 @@
       "a": "Habla chino e inglés. Las palabras inglesas en un guion chino se pronuncian en inglés. La primera vez, el cuadro de diálogo indica que se descargarán unos 60 MB del sitio de GladOffice: el modelo de voz y sus datos de pronunciación. Los archivos se conservan en el navegador para usos posteriores y cada voz adicional ocupa unos 0,5 MB. Se ejecuta en tu dispositivo, por lo que no necesita el asistente de IA ni una clave de proveedor."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/design",
-    "apps/svg",
-    "apps/audio"
-  ]
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
 }

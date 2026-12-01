@@ -3,13 +3,7 @@
   "description": "Ontwerp websites, landingspagina's en mobiele appschermen op een canvas en exporteer responsieve HTML en CSS. Gratis in je browser, zonder upload of account.",
   "h1": "Ontwerp een website of app en exporteer als HTML",
   "lead": "Maak pagina's op een canvas, controleer ze op desktop-, tablet- en telefoonbreedtes en exporteer een map met HTML en CSS voor elke webhost.",
-  "fan": [
-    "png",
-    "glad",
-    "html",
-    "css",
-    "pdf"
-  ],
+  "fan": ["png", "glad", "html", "css", "pdf"],
   "glance": [
     {
       "label": "Canvas",
@@ -104,9 +98,5 @@
       "a": "Ja. De export is gewone HTML en CSS. Je kunt `.html`-bestanden openen in de [app Code en tekst](apps/text)."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/text",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/text", "apps/svg"]
 }

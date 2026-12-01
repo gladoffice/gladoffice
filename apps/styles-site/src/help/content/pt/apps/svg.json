@@ -3,13 +3,7 @@
   "description": "Desenhe formas e caminhos vetoriais, anime com quadros-chave, articule personagens com ossos e exporte SVG, PNG, Lottie, MP4 ou GIF no navegador.",
   "h1": "Desenhe e anime gráficos SVG no navegador",
   "lead": "Desenhe com formas, caminhos e texto e anime em uma linha do tempo. O arquivo salvo é um `.svg` comum que todos os navegadores exibem e reproduzem, e o editor Vetor SVG o reabre com seus quadros-chave.",
-  "fan": [
-    "png",
-    "gif",
-    "svg",
-    "json",
-    "mp4"
-  ],
+  "fan": ["png", "gif", "svg", "json", "mp4"],
   "glance": [
     {
       "label": "Modos",
@@ -134,9 +128,5 @@
       "a": "Eles precisam de movimento. Um desenho sem quadros-chave mostra \"Adicione animação para exportar vídeo ou GIF.\" Primeiro mude para Animação e altere algo em outro momento da linha do tempo."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/movie",
-    "apps/image"
-  ]
+  "related": ["apps/design", "apps/movie", "apps/image"]
 }

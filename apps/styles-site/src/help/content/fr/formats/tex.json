@@ -67,9 +67,5 @@
       "a": "Elle utilise le correcteur du navigateur, qui ne connaît pas LaTeX et peut donc marquer les noms de commande. Elle est désactivée jusqu’à votre activation."
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/pdf",
-    "formats/txt"
-  ]
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
 }

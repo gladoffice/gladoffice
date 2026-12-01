@@ -72,9 +72,5 @@
       "a": "Não. Ele realça a sintaxe e identifica pares de delimitadores, mas não tem linter nem formatador."
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

@@ -49,32 +49,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Buňky uložené jako",
-      "Čtou"
-    ],
+    "columns": ["Formát", "Buňky uložené jako", "Čtou"],
     "rows": [
       {
         "label": "XLSB",
-        "cells": [
-          "Binární záznamy",
-          "Excel a některé další programy"
-        ]
+        "cells": ["Binární záznamy", "Excel a některé další programy"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "XML",
-          "Excel a většina tabulkových programů"
-        ]
+        "cells": ["XML", "Excel a většina tabulkových programů"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Binární záznamy v jednom souboru",
-          "Excel a většina tabulkových programů"
-        ]
+        "cells": ["Binární záznamy v jednom souboru", "Excel a většina tabulkových programů"]
       }
     ]
   },
@@ -88,9 +75,5 @@
       "a": "Ne. GladOffice makra nikdy nespouští a kopie `.xlsx` je nezachovává."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
 }

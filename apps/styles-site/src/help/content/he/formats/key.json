@@ -63,42 +63,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "נוצר על ידי",
-      "תקן מפורסם",
-      "GladOffice שומר אותו"
-    ],
+    "columns": ["פורמט", "נוצר על ידי", "תקן מפורסם", "GladOffice שומר אותו"],
     "rows": [
       {
         "label": "KEY",
-        "cells": [
-          "Apple",
-          "לא",
-          "לא, נפתח כ-PPTX"
-        ]
+        "cells": ["Apple", "לא", "לא, נפתח כ-PPTX"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Microsoft",
-          "ECMA-376, ISO/IEC 29500",
-          "כן"
-        ]
+        "cells": ["Microsoft", "ECMA-376, ISO/IEC 29500", "כן"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OASIS",
-          "ISO/IEC 26300",
-          "כן, דרך הממיר"
-        ]
+        "cells": ["OASIS", "ISO/IEC 26300", "כן, דרך הממיר"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/ppt"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/ppt"]
 }

@@ -3,13 +3,7 @@
   "description": "Apri, modifica e salva XLSX, XLS, ODS e CSV nel browser. Formule, grafici, tabelle pivot ed export PDF. Senza upload né account, funziona offline.",
   "h1": "Modifica fogli Excel, ODS e CSV nel browser",
   "lead": "Lavora con formule, grafici, tabelle e tabelle pivot, poi salva nello stesso file o esporta in PDF, CSV o TSV.",
-  "fan": [
-    "csv",
-    "xls",
-    "xlsx",
-    "ods",
-    "tsv"
-  ],
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
   "glance": [
     {
       "label": "Vecchi formati",
@@ -129,10 +123,5 @@
       "a": "Sì. Un `.csv` o `.tsv` si apre per impostazione predefinita nell'app Foglio di calcolo. Scegli File › Apri con e seleziona [Codice e testo](apps/text) per modificare il testo grezzo."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/slides",
-    "apps/pdf",
-    "apps/text"
-  ]
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
 }

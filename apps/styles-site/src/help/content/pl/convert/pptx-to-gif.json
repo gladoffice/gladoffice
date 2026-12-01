@@ -47,12 +47,7 @@
       "text": "Klatki, które się nie zmieniają, są łączone w jedną dłuższą klatkę, dzięki czemu nieruchome slajdy zajmują mało miejsca."
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "Jak utrzymać mały rozmiar GIF?",

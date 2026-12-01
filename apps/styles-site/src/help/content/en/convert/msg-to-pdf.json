@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert MSG to PDF",
     "text": "An MSG file opens only in Outlook and a few other programs. A PDF of the message opens on any device and is easy to attach to a report or a case file.",
-    "src": [
-      "general: Microsoft [MS-OXMSG]; PDF use in records"
-    ]
+    "src": ["general: Microsoft [MS-OXMSG]; PDF use in records"]
   },
   "steps": [
     {
@@ -25,17 +23,12 @@
     {
       "title": "Check the body",
       "text": "Make sure the message text shows. A message stored only as compressed RTF has no text to put in the PDF.",
-      "src": [
-        "docs/spec/viewers.md › Email"
-      ]
+      "src": ["docs/spec/viewers.md › Email"]
     },
     {
       "title": "Save as PDF",
       "text": "Choose File › Save As, pick **PDF Document (.pdf)** and choose where to save.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_pdf",
-        "docs/spec/viewers.md › Email"
-      ]
+      "src": ["apps/web/src/i18n/en.ts saveFormat_pdf", "docs/spec/viewers.md › Email"]
     }
   ],
   "kept": [
@@ -62,19 +55,13 @@
     },
     {
       "text": "The plain-text body Outlook stores, or the text of the HTML body when there is no plain one, as searchable text.",
-      "src": [
-        "packages/viewer-email/src/email-pdf.ts",
-        "packages/viewer-email/src/text-pdf.ts"
-      ]
+      "src": ["packages/viewer-email/src/email-pdf.ts", "packages/viewer-email/src/text-pdf.ts"]
     }
   ],
   "changes": [
     {
       "text": "Only the text is written: Outlook's formatting, images and signature logos are not in the PDF.",
-      "src": [
-        "docs/spec/viewers.md › Email",
-        "packages/viewer-email/src/email-pdf.ts"
-      ]
+      "src": ["docs/spec/viewers.md › Email", "packages/viewer-email/src/email-pdf.ts"]
     },
     {
       "text": "Attachments are listed by name but not embedded. Save them with the **Save** button beside each one.",
@@ -85,15 +72,11 @@
     },
     {
       "text": "Bcc recipients are not shown.",
-      "src": [
-        "packages/viewer-email/src/msg.ts recipient kinds"
-      ]
+      "src": ["packages/viewer-email/src/msg.ts recipient kinds"]
     },
     {
       "text": "The pages are A4.",
-      "src": [
-        "packages/viewer-email/src/text-pdf.ts PAGE"
-      ]
+      "src": ["packages/viewer-email/src/text-pdf.ts PAGE"]
     }
   ],
   "related": [

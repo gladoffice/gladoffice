@@ -86,12 +86,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Co to je",
-      "Úpravy pomocí",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Co to je", "Úpravy pomocí", "Vhodné pro"],
     "rows": [
       {
         "label": "Markdown",
@@ -103,11 +98,7 @@
       },
       {
         "label": "Prostý text",
-        "cells": [
-          "Text bez formátování",
-          "Libovolný textový editor",
-          "Krátké poznámky a data"
-        ]
+        "cells": ["Text bez formátování", "Libovolný textový editor", "Krátké poznámky a data"]
       },
       {
         "label": "HTML",
@@ -127,12 +118,7 @@
       }
     ]
   },
-  "related": [
-    "formats/html",
-    "formats/txt",
-    "formats/docx",
-    "formats/epub"
-  ],
+  "related": ["formats/html", "formats/txt", "formats/docx", "formats/epub"],
   "faq": [
     {
       "q": "Jsou .md a .markdown totéž?",

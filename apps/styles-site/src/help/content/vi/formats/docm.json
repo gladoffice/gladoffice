@@ -59,48 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Macro",
-      "Mẫu"
-    ],
+    "columns": ["Định dạng", "Macro", "Mẫu"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "Không",
-          "Không"
-        ]
+        "cells": ["Không", "Không"]
       },
       {
         "label": "DOCM",
-        "cells": [
-          "Có",
-          "Không"
-        ]
+        "cells": ["Có", "Không"]
       },
       {
         "label": "DOTX",
-        "cells": [
-          "Không",
-          "Có"
-        ]
+        "cells": ["Không", "Có"]
       },
       {
         "label": "DOTM",
-        "cells": [
-          "Có",
-          "Có"
-        ]
+        "cells": ["Có", "Có"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/dotx",
-    "formats/xlsm",
-    "formats/pptm"
-  ],
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
   "faq": [
     {
       "q": "Mở DOCM trong GladOffice có an toàn không?",

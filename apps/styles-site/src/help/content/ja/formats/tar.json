@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "圧縮",
-      "Unix権限の保持",
-      "主な用途"
-    ],
+    "columns": ["形式", "圧縮", "Unix権限の保持", "主な用途"],
     "rows": [
       {
         "label": "TAR",
-        "cells": [
-          "なし",
-          "あり",
-          "圧縮前にファイルをまとめる"
-        ]
+        "cells": ["なし", "あり", "圧縮前にファイルをまとめる"]
       },
       {
         "label": "TAR.GZ",
-        "cells": [
-          "あり。gzipを使用",
-          "あり",
-          "ソースコードやLinuxソフト"
-        ]
+        "cells": ["あり。gzipを使用", "あり", "ソースコードやLinuxソフト"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "あり。ファイルごとに圧縮",
-          "通常はなし",
-          "あらゆるシステムでのファイル共有"
-        ]
+        "cells": ["あり。ファイルごとに圧縮", "通常はなし", "あらゆるシステムでのファイル共有"]
       }
     ]
   },
-  "related": [
-    "formats/gz",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/gz", "formats/zip", "formats/7z"]
 }

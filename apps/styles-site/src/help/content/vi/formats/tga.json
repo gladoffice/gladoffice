@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Nén",
-      "Kênh alpha",
-      "Cách dùng thường gặp"
-    ],
+    "columns": ["Định dạng", "Nén", "Kênh alpha", "Cách dùng thường gặp"],
     "rows": [
       {
         "label": "TGA",
@@ -83,19 +78,11 @@
       },
       {
         "label": "PNG",
-        "cells": [
-          "Không mất dữ liệu (Deflate)",
-          "Có",
-          "Trang web và ảnh chụp màn hình"
-        ]
+        "cells": ["Không mất dữ liệu (Deflate)", "Có", "Trang web và ảnh chụp màn hình"]
       },
       {
         "label": "BMP",
-        "cells": [
-          "Thường không có",
-          "Hiếm khi",
-          "Chương trình Windows"
-        ]
+        "cells": ["Thường không có", "Hiếm khi", "Chương trình Windows"]
       }
     ]
   },
@@ -105,9 +92,5 @@
       "a": "Có. Lệnh `gladoffice convert texture.tga texture.png` ghi một tệp PNG trên máy tính của bạn. Cũng với lệnh này, bạn có thể chuyển PNG, JPG, WebP, GIF, PSD, TIFF hoặc BMP sang TGA."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/psd"
-  ]
+  "related": ["formats/png", "formats/bmp", "formats/psd"]
 }

@@ -67,50 +67,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Nén",
-      "Độ trong suốt",
-      "Hoạt ảnh"
-    ],
+    "columns": ["Định dạng", "Nén", "Độ trong suốt", "Hoạt ảnh"],
     "rows": [
       {
         "label": "WebP",
-        "cells": [
-          "Mất dữ liệu hoặc không mất dữ liệu",
-          "Có",
-          "Có"
-        ]
+        "cells": ["Mất dữ liệu hoặc không mất dữ liệu", "Có", "Có"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Mất dữ liệu",
-          "Không",
-          "Không"
-        ]
+        "cells": ["Mất dữ liệu", "Không", "Không"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Không mất dữ liệu",
-          "Có",
-          "Chỉ dưới dạng APNG"
-        ]
+        "cells": ["Không mất dữ liệu", "Có", "Chỉ dưới dạng APNG"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Mất dữ liệu hoặc không mất dữ liệu",
-          "Có",
-          "Có"
-        ]
+        "cells": ["Mất dữ liệu hoặc không mất dữ liệu", "Có", "Có"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/png",
-    "formats/avif"
-  ]
+  "related": ["formats/jpg", "formats/png", "formats/avif"]
 }

@@ -53,36 +53,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "開発元",
-      "一般的なコーデック",
-      "主な再生環境"
-    ],
+    "columns": ["形式", "開発元", "一般的なコーデック", "主な再生環境"],
     "rows": [
       {
         "label": "MOV",
-        "cells": [
-          "Apple",
-          "H.264、H.265、ProRes",
-          "Apple製品や編集ソフト"
-        ]
+        "cells": ["Apple", "H.264、H.265、ProRes", "Apple製品や編集ソフト"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "ISOとIEC（MPEG）",
-          "H.264、H.265、AV1",
-          "ほぼすべての機器、ブラウザー、アプリ"
-        ]
+        "cells": ["ISOとIEC（MPEG）", "H.264、H.265、AV1", "ほぼすべての機器、ブラウザー、アプリ"]
       },
       {
         "label": "M4V",
-        "cells": [
-          "Apple",
-          "H.264、H.265",
-          "Apple TV、iTunes、Apple製品"
-        ]
+        "cells": ["Apple", "H.264、H.265", "Apple TV、iTunes、Apple製品"]
       }
     ]
   },
@@ -96,9 +79,5 @@
       "a": "形式だけでは決まりません。サイズはコンテナーではなく、コーデックとその設定によって変わります。同じ動画をH.264で格納したMOVとMP4は、ほぼ同じサイズです。"
     }
   ],
-  "related": [
-    "formats/mp4",
-    "formats/m4v",
-    "formats/webm"
-  ]
+  "related": ["formats/mp4", "formats/m4v", "formats/webm"]
 }

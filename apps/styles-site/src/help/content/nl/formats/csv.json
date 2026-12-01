@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Scheidingsteken",
-      "Opmaak en formules",
-      "Tabellen per bestand"
-    ],
+    "columns": ["Formaat", "Scheidingsteken", "Opmaak en formules", "Tabellen per bestand"],
     "rows": [
       {
         "label": "CSV",
-        "cells": [
-          "Komma (soms puntkomma)",
-          "Nee",
-          "Eén"
-        ]
+        "cells": ["Komma (soms puntkomma)", "Nee", "Eén"]
       },
       {
         "label": "TSV",
-        "cells": [
-          "Tab",
-          "Nee",
-          "Eén"
-        ]
+        "cells": ["Tab", "Nee", "Eén"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Geen, een ZIP met XML",
-          "Ja",
-          "Veel"
-        ]
+        "cells": ["Geen, een ZIP met XML", "Ja", "Veel"]
       }
     ]
   },
@@ -113,9 +96,5 @@
       "a": "De Spreadsheet-app opent maximaal 1,048,576 rijen per werkblad. Als indicatie: een CSV van 45 MB met een miljoen rijen toonde de eerste cellen na 6 tot 8 seconden in Chrome."
     }
   ],
-  "related": [
-    "formats/tsv",
-    "formats/xlsx",
-    "formats/json"
-  ]
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
 }

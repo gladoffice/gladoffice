@@ -66,62 +66,31 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "בפנים",
-      "מאקרו",
-      "מתאים במיוחד ל-"
-    ],
+    "columns": ["פורמט", "בפנים", "מאקרו", "מתאים במיוחד ל-"],
     "rows": [
       {
         "label": "XLSX",
-        "cells": [
-          "ZIP של חלקי XML",
-          "לא",
-          "חוברות עבודה שמשתפים ועורכים"
-        ]
+        "cells": ["ZIP של חלקי XML", "לא", "חוברות עבודה שמשתפים ועורכים"]
       },
       {
         "label": "XLSM",
-        "cells": [
-          "ZIP של חלקי XML",
-          "כן",
-          "חוברות עבודה עם מאקרו VBA"
-        ]
+        "cells": ["ZIP של חלקי XML", "כן", "חוברות עבודה עם מאקרו VBA"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "קובץ בינארי",
-          "כן",
-          "Excel 97 עד 2003"
-        ]
+        "cells": ["קובץ בינארי", "כן", "Excel 97 עד 2003"]
       },
       {
         "label": "ODS",
-        "cells": [
-          "ZIP של חלקי XML",
-          "כן",
-          "משתמשי LibreOffice ו-OpenDocument"
-        ]
+        "cells": ["ZIP של חלקי XML", "כן", "משתמשי LibreOffice ו-OpenDocument"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "טקסט רגיל",
-          "לא",
-          "העברת נתונים בין תוכנות"
-        ]
+        "cells": ["טקסט רגיל", "לא", "העברת נתונים בין תוכנות"]
       }
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "formats/gladsheet"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
   "faq": [
     {
       "q": "למה קובץ ה-XLSX נפתח כארכיון ZIP?",

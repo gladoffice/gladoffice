@@ -49,32 +49,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Cellen opgeslagen als",
-      "Gelezen door"
-    ],
+    "columns": ["Formaat", "Cellen opgeslagen als", "Gelezen door"],
     "rows": [
       {
         "label": "XLSB",
-        "cells": [
-          "Binaire records",
-          "Excel en enkele andere programma's"
-        ]
+        "cells": ["Binaire records", "Excel en enkele andere programma's"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "XML",
-          "Excel en de meeste spreadsheetprogramma's"
-        ]
+        "cells": ["XML", "Excel en de meeste spreadsheetprogramma's"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Binaire records in één bestand",
-          "Excel en de meeste spreadsheetprogramma's"
-        ]
+        "cells": ["Binaire records in één bestand", "Excel en de meeste spreadsheetprogramma's"]
       }
     ]
   },
@@ -88,9 +75,5 @@
       "a": "Nee. GladOffice voert nooit macro's uit en de `.xlsx`-kopie bewaart ze niet."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
 }

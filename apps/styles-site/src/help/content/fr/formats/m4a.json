@@ -63,44 +63,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Conteneur",
-      "Son",
-      "Remarques"
-    ],
+    "columns": ["Format", "Conteneur", "Son", "Remarques"],
     "rows": [
       {
         "label": "M4A",
-        "cells": [
-          "MP4",
-          "AAC ou Apple Lossless",
-          "Métadonnées et pochette dans le fichier"
-        ]
+        "cells": ["MP4", "AAC ou Apple Lossless", "Métadonnées et pochette dans le fichier"]
       },
       {
         "label": "AAC",
-        "cells": [
-          "Aucun (trames ADTS)",
-          "AAC",
-          "Flux brut ; peu de place pour les métadonnées"
-        ]
+        "cells": ["Aucun (trames ADTS)", "AAC", "Flux brut ; peu de place pour les métadonnées"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "Vidéo avec son",
-          "Le même conteneur avec une piste d’image"
-        ]
+        "cells": ["MP4", "Vidéo avec son", "Le même conteneur avec une piste d’image"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Aucun (trames MP3)",
-          "MP3",
-          "Se lit sur davantage d’anciens appareils"
-        ]
+        "cells": ["Aucun (trames MP3)", "MP3", "Se lit sur davantage d’anciens appareils"]
       }
     ]
   },
@@ -114,9 +93,5 @@
       "a": "Pas après modification. Le M4A écrit par l’application Audio n’a ni titre, ni artiste, ni pochette. Enregistré sans changements, le fichier les garde."
     }
   ],
-  "related": [
-    "formats/aac",
-    "formats/mp3",
-    "formats/mp4"
-  ]
+  "related": ["formats/aac", "formats/mp3", "formats/mp4"]
 }

@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Trennzeichen",
-      "Formatierung und Formeln",
-      "Tabellen pro Datei"
-    ],
+    "columns": ["Format", "Trennzeichen", "Formatierung und Formeln", "Tabellen pro Datei"],
     "rows": [
       {
         "label": "CSV",
-        "cells": [
-          "Komma (manchmal Semikolon)",
-          "Nein",
-          "Eine"
-        ]
+        "cells": ["Komma (manchmal Semikolon)", "Nein", "Eine"]
       },
       {
         "label": "TSV",
-        "cells": [
-          "Tabulator",
-          "Nein",
-          "Eine"
-        ]
+        "cells": ["Tabulator", "Nein", "Eine"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Keines, eine ZIP mit XML",
-          "Ja",
-          "Viele"
-        ]
+        "cells": ["Keines, eine ZIP mit XML", "Ja", "Viele"]
       }
     ]
   },
@@ -113,9 +96,5 @@
       "a": "Die App Tabelle öffnet bis zu 1.048.576 Zeilen pro Blatt. Als Richtwert: Eine 45-MB-CSV mit einer Million Zeilen zeigte in Chrome ihre ersten Zellen nach 6 bis 8 Sekunden."
     }
   ],
-  "related": [
-    "formats/tsv",
-    "formats/xlsx",
-    "formats/json"
-  ]
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
 }

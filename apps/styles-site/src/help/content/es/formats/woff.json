@@ -48,44 +48,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Compresión",
-      "Se instala en un ordenador",
-      "Lo leen navegadores"
-    ],
+    "columns": ["Formato", "Compresión", "Se instala en un ordenador", "Lo leen navegadores"],
     "rows": [
       {
         "label": "WOFF",
-        "cells": [
-          "zlib por tabla",
-          "No",
-          "Todos los actuales"
-        ]
+        "cells": ["zlib por tabla", "No", "Todos los actuales"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli, toda la fuente",
-          "No",
-          "Todos los actuales"
-        ]
+        "cells": ["Brotli, toda la fuente", "No", "Todos los actuales"]
       },
       {
         "label": "TTF u OTF",
-        "cells": [
-          "Ninguna",
-          "Sí",
-          "Sí"
-        ]
+        "cells": ["Ninguna", "Sí", "Sí"]
       }
     ]
   },
-  "related": [
-    "formats/woff2",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "¿Qué pasa con los metadatos WOFF?",

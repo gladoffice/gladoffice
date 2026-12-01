@@ -76,12 +76,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Compressie",
-      "Bevat",
-      "In GladOffice"
-    ],
+    "columns": ["Formaat", "Compressie", "Bevat", "In GladOffice"],
     "rows": [
       {
         "label": "ZIP",
@@ -101,27 +96,15 @@
       },
       {
         "label": "TAR",
-        "cells": [
-          "Geen",
-          "Meerdere bestanden met Unix-machtigingen",
-          "Opent; slaat op als ZIP"
-        ]
+        "cells": ["Geen", "Meerdere bestanden met Unix-machtigingen", "Opent; slaat op als ZIP"]
       },
       {
         "label": "GZ",
-        "cells": [
-          "Deflate, één stroom",
-          "Eén bestand, vaak een TAR",
-          "Opent; slaat op als ZIP"
-        ]
+        "cells": ["Deflate, één stroom", "Eén bestand, vaak een TAR", "Opent; slaat op als ZIP"]
       },
       {
         "label": "RAR",
-        "cells": [
-          "Eigen methode",
-          "Meerdere bestanden en mappen",
-          "Wordt niet geopend"
-        ]
+        "cells": ["Eigen methode", "Meerdere bestanden en mappen", "Wordt niet geopend"]
       }
     ]
   },
@@ -135,11 +118,5 @@
       "a": "GladOffice kiest de app op basis van de extensie. Een `.docx` opent in de app Document en een `.epub` in de app E-book. Om zo'n bestand als archief te bekijken, geef je een kopie de extensie `.zip`."
     }
   ],
-  "related": [
-    "formats/7z",
-    "formats/tar",
-    "formats/gz",
-    "formats/cbz",
-    "formats/epub"
-  ]
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
 }

@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "是否压缩",
-      "保留Unix权限",
-      "典型用途"
-    ],
+    "columns": ["格式", "是否压缩", "保留Unix权限", "典型用途"],
     "rows": [
       {
         "label": "TAR",
-        "cells": [
-          "否",
-          "是",
-          "压缩前打包文件"
-        ]
+        "cells": ["否", "是", "压缩前打包文件"]
       },
       {
         "label": "TAR.GZ",
-        "cells": [
-          "是，gzip",
-          "是",
-          "源代码和Linux软件"
-        ]
+        "cells": ["是，gzip", "是", "源代码和Linux软件"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "是，各文件独立压缩",
-          "通常不保留",
-          "在任何系统上分享文件"
-        ]
+        "cells": ["是，各文件独立压缩", "通常不保留", "在任何系统上分享文件"]
       }
     ]
   },
-  "related": [
-    "formats/gz",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/gz", "formats/zip", "formats/7z"]
 }

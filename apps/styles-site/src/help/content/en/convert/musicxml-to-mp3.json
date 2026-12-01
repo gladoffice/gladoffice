@@ -7,56 +7,37 @@
   "why": {
     "h2": "Why convert MusicXML to MP3",
     "text": "An MP3 lets anyone hear the score: choir members learning their part, a band checking an arrangement, or a teacher sharing an exercise. They do not need a notation program to listen.",
-    "src": [
-      "general: MP3 as a universally playable audio format"
-    ]
+    "src": ["general: MP3 as a universally playable audio format"]
   },
   "steps": [
     {
       "title": "Open the score",
       "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.musicxml` or `.mxl` file.",
-      "src": [
-        "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts music"
-      ]
+      "src": ["docs/spec/shell.md › New links", "apps/web/src/file-kind.ts music"]
     },
     {
       "title": "Listen and set the sound",
       "text": "Press **Play**. In the **Tracks** tab choose another instrument for a part, or change its level, pan or reverb.",
-      "src": [
-        "apps/music/src/strings.ts play",
-        "docs/spec/music.md › Editor"
-      ]
+      "src": ["apps/music/src/strings.ts play", "docs/spec/music.md › Editor"]
     },
     {
       "title": "Export the MP3",
       "text": "Choose File › Export › MP3….",
-      "src": [
-        "apps/music/src/strings.ts exportMp3"
-      ]
+      "src": ["apps/music/src/strings.ts exportMp3"]
     }
   ],
   "kept": [
     {
       "text": "Dynamics from pppp to ffff, accents such as sfz and fp, and crescendo and diminuendo hairpins, as changes in loudness.",
-      "src": [
-        "docs/spec/music.md › MusicXML",
-        "docs/spec/music.md › Schema 3: performance marks"
-      ]
+      "src": ["docs/spec/music.md › MusicXML", "docs/spec/music.md › Schema 3: performance marks"]
     },
     {
       "text": "Repeats, endings and jumps, played in order; tempo changes, rit., accel. and fermatas.",
-      "src": [
-        "docs/spec/music.md › Editor",
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["docs/spec/music.md › Editor", "docs/spec/music.md › MIDI"]
     },
     {
       "text": "The sustain pedal, trills, turns, tremolos, arpeggiated chords and pizzicato.",
-      "src": [
-        "docs/spec/music.md › MusicXML",
-        "docs/spec/music.md › Synthesizer"
-      ]
+      "src": ["docs/spec/music.md › MusicXML", "docs/spec/music.md › Synthesizer"]
     },
     {
       "text": "Each part's instrument when the file names a General MIDI program; percussion parts get matching drum voices.",
@@ -69,38 +50,26 @@
   "changes": [
     {
       "text": "A part with no instrument the app can recognise plays on the electric piano. Change it in the **Tracks** tab.",
-      "src": [
-        "docs/spec/music.md › MusicXML"
-      ]
+      "src": ["docs/spec/music.md › MusicXML"]
     },
     {
       "text": "Parts are seated like an ensemble: violins left, violas right, cellos and basses near the centre, each with some reverb.",
-      "src": [
-        "docs/spec/music.md › Default import mix"
-      ]
+      "src": ["docs/spec/music.md › Default import mix"]
     },
     {
       "text": "Lyrics are not sung. The choir voice sings vowels only.",
-      "src": [
-        "docs/spec/music.md › Beta release"
-      ]
+      "src": ["docs/spec/music.md › Beta release"]
     },
     {
       "text": "The MP3 is stereo at 192 kbit/s and 44,100 Hz.",
-      "src": [
-        "docs/spec/music.md › Audio",
-        "packages/music-core/src/synth/render.ts SAMPLE_RATE"
-      ]
+      "src": ["docs/spec/music.md › Audio", "packages/music-core/src/synth/render.ts SAMPLE_RATE"]
     }
   ],
   "faq": [
     {
       "q": "Can I make a practice track for one part?",
       "a": "Yes. Solo that part, or raise its level and lower the others in the **Tracks** tab, then export. The render follows mute, solo and the levels.",
-      "src": [
-        "docs/spec/music.md › Synthesizer",
-        "docs/spec/music.md › Editor"
-      ]
+      "src": ["docs/spec/music.md › Synthesizer", "docs/spec/music.md › Editor"]
     },
     {
       "q": "Can I change the tempo before I export?",

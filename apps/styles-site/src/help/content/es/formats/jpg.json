@@ -70,52 +70,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Compresión",
-      "Transparencia",
-      "Se abre en"
-    ],
+    "columns": ["Formato", "Compresión", "Transparencia", "Se abre en"],
     "rows": [
       {
         "label": "JPG",
-        "cells": [
-          "Con pérdidas",
-          "No",
-          "Cualquier navegador y programa"
-        ]
+        "cells": ["Con pérdidas", "No", "Cualquier navegador y programa"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Sin pérdidas",
-          "Sí",
-          "Cualquier navegador y programa"
-        ]
+        "cells": ["Sin pérdidas", "Sí", "Cualquier navegador y programa"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Con o sin pérdidas",
-          "Sí",
-          "Navegadores actuales, mayoría de programas"
-        ]
+        "cells": ["Con o sin pérdidas", "Sí", "Navegadores actuales, mayoría de programas"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Con o sin pérdidas",
-          "Sí",
-          "Navegadores actuales, menos programas"
-        ]
+        "cells": ["Con o sin pérdidas", "Sí", "Navegadores actuales, menos programas"]
       },
       {
         "label": "HEIC",
-        "cells": [
-          "Con pérdidas",
-          "Sí",
-          "Dispositivos Apple y algunos sistemas"
-        ]
+        "cells": ["Con pérdidas", "Sí", "Dispositivos Apple y algunos sistemas"]
       }
     ]
   },
@@ -133,9 +108,5 @@
       "a": "Vuelve a guardarla como JPEG con una calidad inferior. **Opciones de JPEG** muestra el tamaño del archivo mientras mueves el control. Imagen › Tamaño de imagen… reduce sus dimensiones en píxeles."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/heic"
-  ]
+  "related": ["formats/png", "formats/webp", "formats/heic"]
 }

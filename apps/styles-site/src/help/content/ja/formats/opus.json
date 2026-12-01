@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "コーデック",
-      "主な用途"
-    ],
+    "columns": ["形式", "コーデック", "主な用途"],
     "rows": [
       {
         "label": "OPUS",
-        "cells": [
-          "Ogg内のOpus",
-          "ボイスメッセージ、ポッドキャスト、ウェブ音声"
-        ]
+        "cells": ["Ogg内のOpus", "ボイスメッセージ、ポッドキャスト、ウェブ音声"]
       },
       {
         "label": "OGG",
-        "cells": [
-          "Ogg内のVorbisまたはOpus",
-          "ゲーム、フリーソフト、従来のオープン音声"
-        ]
+        "cells": ["Ogg内のVorbisまたはOpus", "ゲーム、フリーソフト、従来のオープン音声"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "MP4内のAAC",
-          "Apple製品やスマートフォンの音楽"
-        ]
+        "cells": ["MP4内のAAC", "Apple製品やスマートフォンの音楽"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "どこでも再生したい音楽や音声"
-        ]
+        "cells": ["MP3", "どこでも再生したい音楽や音声"]
       }
     ]
   },
-  "related": [
-    "formats/ogg",
-    "formats/mp3",
-    "formats/aac"
-  ]
+  "related": ["formats/ogg", "formats/mp3", "formats/aac"]
 }

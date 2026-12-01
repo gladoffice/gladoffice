@@ -3,12 +3,7 @@
   "description": "Prohlížejte GLB, glTF, OBJ a STL v prohlížeči: otáčení, drátěný model, rozměry a počet trojúhelníků. Převádějte mezi GLB, OBJ a STL. Zdarma, bez nahrávání.",
   "h1": "Prohlížejte a převádějte 3D modely v prohlížeči",
   "lead": "Otevřete GLB, glTF, OBJ nebo STL, otáčejte jej, zkontrolujte rozměry a trojúhelníky a uložte jako GLB, OBJ nebo STL.",
-  "fan": [
-    "obj",
-    "gltf",
-    "glb",
-    "stl"
-  ],
+  "fan": ["obj", "gltf", "glb", "stl"],
   "glance": [
     {
       "label": "Soubory glTF",
@@ -107,9 +102,5 @@
       "a": "Ne. Aplikace 3D model prohlíží a převádí. Nabídka Soubor má Otevřít a Uložit jako, ale ne Uložit."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/image",
-    "apps/design"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

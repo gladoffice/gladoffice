@@ -3,13 +3,7 @@
   "description": "Upravujte Markdown, HTML, JSON, YAML, Python i další texty v prohlížeči. Živý náhled, export Word a EPUB, libovolné kódování. Bez nahrávání a účtu.",
   "h1": "Upravujte text, Markdown a kód v prohlížeči",
   "lead": "Otevřete libovolný textový soubor, sledujte vykreslený Markdown a HTML vedle zdroje a exportujte Markdown do Word nebo EPUB.",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "Zvýrazňuje",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

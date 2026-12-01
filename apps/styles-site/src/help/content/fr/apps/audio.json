@@ -3,13 +3,7 @@
   "description": "Coupez, rognez, enregistrez, nettoyez et mixez dans le navigateur. Ajoutez repères et voix. Ouvrir : MP3, WAV, M4A, FLAC, OGG. Export : MP3, WAV, FLAC, M4A.",
   "h1": "Modifiez, enregistrez et convertissez du son dans votre navigateur",
   "lead": "Coupez et rognez des enregistrements, réduisez le bruit, harmonisez le niveau sonore, mixez des pistes et enregistrez en MP3, WAV, FLAC, M4A ou Ogg Opus.",
-  "fan": [
-    "wav",
-    "flac",
-    "mp3",
-    "m4a",
-    "ogg"
-  ],
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
   "glance": [
     {
       "label": "Ouverture du son des vidéos",
@@ -135,9 +129,5 @@
       "a": "Non. Le modèle vocal fait partie de GladOffice et s’exécute sur votre appareil. Insérer une voix n’envoie jamais votre texte ailleurs. Cet outil est indépendant de l’assistant IA, qui nécessite votre propre clé de fournisseur et reste masqué tant que vous n’en avez pas configuré."
     }
   ],
-  "related": [
-    "apps/music",
-    "apps/video",
-    "apps/movie"
-  ]
+  "related": ["apps/music", "apps/video", "apps/movie"]
 }

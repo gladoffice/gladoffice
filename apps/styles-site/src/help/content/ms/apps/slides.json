@@ -3,13 +3,7 @@
   "description": "Buka, edit dan persembahkan PPTX, PPT, ODP dan Keynote dalam pelayar. Nota dan paparan pembentang, animasi, eksport PDF dan video. Tanpa muat naik.",
   "h1": "Cipta, edit dan persembahkan slaid dalam pelayar",
   "lead": "Buka fail PowerPoint, OpenDocument dan Keynote, edit, persembahkan dengan nota anda, dan eksport PDF, imej, video atau halaman web.",
-  "fan": [
-    "key",
-    "ppt",
-    "pptx",
-    "odp",
-    "pdf"
-  ],
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
   "glance": [
     {
       "label": "Simpan Sebagai",
@@ -122,9 +116,5 @@
       "a": "Dalam Chrome dan Edge, tekan dan tahan kekunci Escape untuk keluar daripada skrin penuh dan meneruskan tayangan dalam tetingkap. Jika anda menekan Escape sebentar, tayangan tamat, kecuali jika anda sedang menaip nombor: dalam keadaan itu, anda hanya keluar daripada medan tersebut. Dalam Firefox dan Safari, kekunci Escape sentiasa menutup paparan skrin penuh. Tayangan juga tamat kecuali jika medan nombor sedang aktif."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
 }

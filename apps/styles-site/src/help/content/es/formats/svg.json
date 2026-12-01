@@ -72,36 +72,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Tipo",
-      "Nítido al ampliar",
-      "Ideal para"
-    ],
+    "columns": ["Formato", "Tipo", "Nítido al ampliar", "Ideal para"],
     "rows": [
       {
         "label": "SVG",
-        "cells": [
-          "Vectorial, texto XML",
-          "Sí",
-          "Logotipos, iconos, diagramas"
-        ]
+        "cells": ["Vectorial, texto XML", "Sí", "Logotipos, iconos, diagramas"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Píxeles, sin pérdidas",
-          "No",
-          "Capturas, gráficos transparentes"
-        ]
+        "cells": ["Píxeles, sin pérdidas", "No", "Capturas, gráficos transparentes"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Píxeles, con pérdidas",
-          "No",
-          "Fotos"
-        ]
+        "cells": ["Píxeles, con pérdidas", "No", "Fotos"]
       },
       {
         "label": "PDF",
@@ -119,9 +102,5 @@
       "a": "Sí. Súbelo como imagen. Al exportar la presentación a PowerPoint, el SVG lleva una copia PNG para programas que no dibujan SVG."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/glad",
-    "formats/html"
-  ]
+  "related": ["formats/png", "formats/glad", "formats/html"]
 }

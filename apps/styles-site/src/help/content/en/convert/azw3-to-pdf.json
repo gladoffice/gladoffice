@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert AZW3 to PDF",
     "text": "Outside Kindle devices and apps, few programs open AZW3. A PDF opens in any browser, on any phone or computer, and keeps the same pages when printed.",
-    "src": [
-      "general: AZW3 and PDF reader support; ISO 32000"
-    ]
+    "src": ["general: AZW3 and PDF reader support; ISO 32000"]
   },
   "steps": [
     {
@@ -32,9 +30,7 @@
     {
       "title": "Choose where to save",
       "text": "Save the PDF.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
@@ -47,21 +43,15 @@
     },
     {
       "text": "The words as selectable, searchable text.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts toPdf"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts toPdf"]
     },
     {
       "text": "Images, headings, lists, tables, bold and italic.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts toPdf, PAGE_CSS"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts toPdf, PAGE_CSS"]
     },
     {
       "text": "Title, authors and language in the PDF's properties.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts setTitle, setAuthor, setLanguage"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts setTitle, setAuthor, setLanguage"]
     }
   ],
   "changes": [
@@ -74,15 +64,11 @@
     },
     {
       "text": "Each page is also stored as an image of about 192 dpi, which makes the file larger.",
-      "src": [
-        "packages/pdf-text/src/picture.ts pagePicture"
-      ]
+      "src": ["packages/pdf-text/src/picture.ts pagePicture"]
     },
     {
       "text": "The book's table of contents does not become PDF bookmarks, and links are not clickable.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts toPdf"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts toPdf"]
     }
   ],
   "faq": [

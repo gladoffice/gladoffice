@@ -44,32 +44,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Aprendolo ottieni",
-      "Salvato da GladOffice"
-    ],
+    "columns": ["Formato", "Aprendolo ottieni", "Salvato da GladOffice"],
     "rows": [
       {
         "label": "POTX",
-        "cells": [
-          "Nuova presentazione nello stile del modello",
-          "No, solo apertura"
-        ]
+        "cells": ["Nuova presentazione nello stile del modello", "No, solo apertura"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "La presentazione stessa",
-          "Sì"
-        ]
+        "cells": ["La presentazione stessa", "Sì"]
       },
       {
         "label": "I miei modelli",
-        "cells": [
-          "Un modello dentro l'app",
-          "Sì, nel browser"
-        ]
+        "cells": ["Un modello dentro l'app", "Sì, nel browser"]
       }
     ]
   },
@@ -83,9 +70,5 @@
       "a": "Sì. La presentazione si salva sul pacchetto del modello, quindi schemi, layout e tema non modificati conservano il loro XML."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/pptm"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
 }

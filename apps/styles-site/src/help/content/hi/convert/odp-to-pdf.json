@@ -62,10 +62,5 @@
       "a": "`.odp` फ़ाइलें खोलने के लिए ऑफ़िस कन्वर्टर चाहिए। आपके ब्राउज़र या इस साइट पर वह न चल सके, तो ऐप बता देता है और कुछ नहीं खुलता।"
     }
   ],
-  "related": [
-    "convert/odp-to-pptx",
-    "convert/pptx-to-pdf",
-    "convert/ppt-to-pdf",
-    "formats/odp"
-  ]
+  "related": ["convert/odp-to-pptx", "convert/pptx-to-pdf", "convert/ppt-to-pdf", "formats/odp"]
 }

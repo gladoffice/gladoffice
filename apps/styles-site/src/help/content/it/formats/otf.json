@@ -48,36 +48,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Curve dei contorni",
-      "Compresso",
-      "Uso"
-    ],
+    "columns": ["Formato", "Curve dei contorni", "Compresso", "Uso"],
     "rows": [
       {
         "label": "OTF (CFF)",
-        "cells": [
-          "Cubiche",
-          "No",
-          "Installazione su computer, stampa e grafica"
-        ]
+        "cells": ["Cubiche", "No", "Installazione su computer, stampa e grafica"]
       },
       {
         "label": "TTF",
-        "cells": [
-          "Quadratiche",
-          "No",
-          "Installazione su computer"
-        ]
+        "cells": ["Quadratiche", "No", "Installazione su computer"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Entrambe",
-          "Sì, Brotli",
-          "Siti web"
-        ]
+        "cells": ["Entrambe", "Sì, Brotli", "Siti web"]
       }
     ]
   },
@@ -91,9 +74,5 @@
       "a": "Nessuno è migliore per ogni uso. Contengono gli stessi tipi di dati dei font; cambia come sono disegnati i contorni. Usa il file fornito dall'autore del font e WOFF2 sul web."
     }
   ],
-  "related": [
-    "formats/ttf",
-    "formats/woff2",
-    "formats/woff"
-  ]
+  "related": ["formats/ttf", "formats/woff2", "formats/woff"]
 }

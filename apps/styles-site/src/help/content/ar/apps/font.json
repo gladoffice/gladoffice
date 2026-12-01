@@ -3,13 +3,7 @@
   "description": "افحص خطوط TTF وOTF وWOFF وWOFF2 في متصفحك: الاسم والترخيص والمحارف ومحاور الخط المتغير. حوّل إلى WOFF2 أو TTF. دون رفع ملفات أو حساب.",
   "h1": "اعرض الخطوط وحوّلها إلى WOFF2 أو TTF",
   "lead": "افتح خط TrueType أو OpenType أو WOFF أو WOFF2 لقراءة أسمائه وترخيصه، وتجربته بسبعة أحجام، ورؤية كل أحرفه. احفظه بصيغة WOFF2 للويب أو كخط لسطح المكتب.",
-  "fan": [
-    "woff",
-    "otf",
-    "ttf",
-    "woff2",
-    "css"
-  ],
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
   "glance": [
     {
       "label": "تحرير الخط",
@@ -100,9 +94,5 @@
       "a": "لا. لا يحوّل تطبيق «خط» حدود CFF إلى حدود TrueType."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/site",
-    "apps/text"
-  ]
+  "related": ["apps/design", "apps/site", "apps/text"]
 }

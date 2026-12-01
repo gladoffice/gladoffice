@@ -47,40 +47,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "เปิดใน PowerPoint",
-      "ภายใน"
-    ],
+    "columns": ["รูปแบบ", "เปิดใน PowerPoint", "ภายใน"],
     "rows": [
       {
         "label": "PPSX",
-        "cells": [
-          "เป็นการแสดงสไลด์",
-          "ส่วน XML ใน ZIP"
-        ]
+        "cells": ["เป็นการแสดงสไลด์", "ส่วน XML ใน ZIP"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "ในตัวแก้ไข",
-          "ส่วน XML ใน ZIP"
-        ]
+        "cells": ["ในตัวแก้ไข", "ส่วน XML ใน ZIP"]
       },
       {
         "label": "PPS",
-        "cells": [
-          "เป็นการแสดงสไลด์",
-          "ไบนารี PowerPoint 97 ถึง 2003"
-        ]
+        "cells": ["เป็นการแสดงสไลด์", "ไบนารี PowerPoint 97 ถึง 2003"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/pptm",
-    "formats/potx"
-  ],
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
   "faq": [
     {
       "q": "เปลี่ยนชื่อ .ppsx เป็น .pptx ได้ไหม",

@@ -62,36 +62,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Zapisuje",
-      "Obsahuje",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Zapisuje", "Obsahuje", "Vhodné pro"],
     "rows": [
       {
         "label": "ABC",
-        "cells": [
-          "Lidé ručně",
-          "Melodie, akordy a texty",
-          "Lidové melodie a rychlé sdílení"
-        ]
+        "cells": ["Lidé ručně", "Melodie, akordy a texty", "Lidové melodie a rychlé sdílení"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Notační programy",
-          "Úplná zapsaná partitura",
-          "Přenos partitur mezi programy"
-        ]
+        "cells": ["Notační programy", "Úplná zapsaná partitura", "Přenos partitur mezi programy"]
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Nástroje a sekvencery",
-          "Noty podle provedení",
-          "Přehrávání"
-        ]
+        "cells": ["Nástroje a sekvencery", "Noty podle provedení", "Přehrávání"]
       }
     ]
   },
@@ -105,9 +88,5 @@
       "a": "Zobrazuje je nad osnovou, ale samy nezní. Na kartě **Stopy** přidejte doprovodnou stopu, například harmonickou plochu nebo basovou linku, a bude hrát podle těchto akordů."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/txt"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
 }

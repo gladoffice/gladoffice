@@ -66,62 +66,31 @@
     }
   ],
   "compare": {
-    "columns": [
-      "التنسيق",
-      "المحتوى الداخلي",
-      "وحدات الماكرو",
-      "الأنسب لـ"
-    ],
+    "columns": ["التنسيق", "المحتوى الداخلي", "وحدات الماكرو", "الأنسب لـ"],
     "rows": [
       {
         "label": "XLSX",
-        "cells": [
-          "أجزاء XML داخل ZIP",
-          "لا",
-          "مصنفات تشاركها وتحرّرها"
-        ]
+        "cells": ["أجزاء XML داخل ZIP", "لا", "مصنفات تشاركها وتحرّرها"]
       },
       {
         "label": "XLSM",
-        "cells": [
-          "أجزاء XML داخل ZIP",
-          "نعم",
-          "مصنفات بوحدات ماكرو VBA"
-        ]
+        "cells": ["أجزاء XML داخل ZIP", "نعم", "مصنفات بوحدات ماكرو VBA"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "ملف ثنائي",
-          "نعم",
-          "Excel 97 إلى 2003"
-        ]
+        "cells": ["ملف ثنائي", "نعم", "Excel 97 إلى 2003"]
       },
       {
         "label": "ODS",
-        "cells": [
-          "أجزاء XML داخل ZIP",
-          "نعم",
-          "مستخدمي LibreOffice وOpenDocument"
-        ]
+        "cells": ["أجزاء XML داخل ZIP", "نعم", "مستخدمي LibreOffice وOpenDocument"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "نص عادي",
-          "لا",
-          "نقل البيانات بين البرامج"
-        ]
+        "cells": ["نص عادي", "لا", "نقل البيانات بين البرامج"]
       }
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "formats/gladsheet"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
   "faq": [
     {
       "q": "لماذا يفتح ملف XLSX كأرشيف ZIP؟",

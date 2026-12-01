@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Obsahuje",
-      "Textový nebo binární",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Obsahuje", "Textový nebo binární", "Vhodné pro"],
     "rows": [
       {
         "label": "MusicXML",
@@ -80,27 +75,15 @@
       },
       {
         "label": "MXL",
-        "cells": [
-          "Totéž, komprimované",
-          "Archiv ZIP",
-          "Menší soubory stejné partitury"
-        ]
+        "cells": ["Totéž, komprimované", "Archiv ZIP", "Menší soubory stejné partitury"]
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Co hrát a kdy",
-          "Binární",
-          "Přehrávání na nástrojích a v sekvencerech"
-        ]
+        "cells": ["Co hrát a kdy", "Binární", "Přehrávání na nástrojích a v sekvencerech"]
       },
       {
         "label": "ABC",
-        "cells": [
-          "Melodie zapsané písmeny",
-          "Prostý text",
-          "Ručně psané lidové melodie"
-        ]
+        "cells": ["Melodie zapsané písmeny", "Prostý text", "Ručně psané lidové melodie"]
       }
     ]
   },
@@ -118,10 +101,5 @@
       "a": "Zatím ne: otevírání souborů `.mscz` se chystá. Do té doby exportujte z MuseScore MusicXML a otevřete ten."
     }
   ],
-  "related": [
-    "formats/mxl",
-    "formats/mid",
-    "formats/abc",
-    "formats/gladmusic"
-  ]
+  "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
 }

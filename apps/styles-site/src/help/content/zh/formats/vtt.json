@@ -62,36 +62,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "文件头",
-      "位置和样式",
-      "使用场景"
-    ],
+    "columns": ["格式", "文件头", "位置和样式", "使用场景"],
     "rows": [
       {
         "label": "WebVTT",
-        "cells": [
-          "`WEBVTT`行",
-          "字幕设置、类、CSS",
-          "浏览器中的HTML视频、流媒体"
-        ]
+        "cells": ["`WEBVTT`行", "字幕设置、类、CSS", "浏览器中的HTML视频、流媒体"]
       },
       {
         "label": "SRT",
-        "cells": [
-          "无",
-          "许多播放器支持基本标签",
-          "视频播放器、编辑器、字幕网站"
-        ]
+        "cells": ["无", "许多播放器支持基本标签", "视频播放器、编辑器、字幕网站"]
       }
     ]
   },
-  "related": [
-    "formats/srt",
-    "formats/webm",
-    "formats/mp4"
-  ],
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
   "faq": [
     {
       "q": "能在GladOffice中用这些字幕观看视频吗？",

@@ -3,13 +3,7 @@
   "description": "Otwieraj, edytuj i zapisuj XLSX, XLS, ODS i CSV w przeglądarce. Formuły, wykresy, tabele przestawne i PDF. Bez wysyłania, bez konta, offline.",
   "h1": "Edytuj arkusze Excel, ODS i CSV w przeglądarce",
   "lead": "Pracuj z formułami, wykresami, tabelami i tabelami przestawnymi, potem zapisz ten sam plik lub wyeksportuj PDF, CSV lub TSV.",
-  "fan": [
-    "csv",
-    "xls",
-    "xlsx",
-    "ods",
-    "tsv"
-  ],
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
   "glance": [
     {
       "label": "Starsze formaty",
@@ -129,10 +123,5 @@
       "a": "Tak. `.csv` lub `.tsv` domyślnie otwiera się w aplikacji Arkusz kalkulacyjny. Wybierz Plik › Otwórz w edytorze i [Kod i tekst](apps/text), aby edytować surowy tekst."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/slides",
-    "apps/pdf",
-    "apps/text"
-  ]
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
 }

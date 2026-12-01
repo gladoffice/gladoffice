@@ -47,40 +47,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Открывается в PowerPoint",
-      "Внутри"
-    ],
+    "columns": ["Формат", "Открывается в PowerPoint", "Внутри"],
     "rows": [
       {
         "label": "PPSX",
-        "cells": [
-          "Как показ слайдов",
-          "Части XML в ZIP"
-        ]
+        "cells": ["Как показ слайдов", "Части XML в ZIP"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "В редакторе",
-          "Части XML в ZIP"
-        ]
+        "cells": ["В редакторе", "Части XML в ZIP"]
       },
       {
         "label": "PPS",
-        "cells": [
-          "Как показ слайдов",
-          "Двоичный, PowerPoint с 97 по 2003"
-        ]
+        "cells": ["Как показ слайдов", "Двоичный, PowerPoint с 97 по 2003"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/pptm",
-    "formats/potx"
-  ],
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
   "faq": [
     {
       "q": "Можно переименовать .ppsx в .pptx?",

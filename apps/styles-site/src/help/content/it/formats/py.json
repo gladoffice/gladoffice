@@ -57,12 +57,7 @@
       "text": "Lo apre e salva con evidenziazione Python, senza eseguirlo."
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "Perché il codice Python smette di funzionare dopo la modifica?",

@@ -3,13 +3,7 @@
   "description": "קרא הודעות שמורות (.eml) והודעות Outlook (.msg) ללא תוכנת דואר. פתח קבצים מצורפים ושמור כ-PDF או EML. ללא העלאה, תמונות מרוחקות חסומות.",
   "h1": "קרא קובצי EML ו-Outlook MSG ללא תוכנת דואר",
   "lead": "פתח הודעת דואר שמורה או הודעת Outlook כדי לקרוא את הכותרות והגוף שלה ולפתוח את הקבצים המצורפים. שמור אותה כ-PDF, או המר Outlook ‏`.msg` ל-`.eml` שכל תוכנת דואר קוראת.",
-  "fan": [
-    "docx",
-    "msg",
-    "eml",
-    "pdf",
-    "ics"
-  ],
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
   "glance": [
     {
       "label": "עריכת דואר או שליחתו",
@@ -79,11 +73,7 @@
       ]
     }
   ],
-  "related": [
-    "apps/calendar",
-    "apps/pdf",
-    "apps/text"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "האם אפשר לפתוח תיבת דואר שלמה (.mbox או .pst)?",

@@ -47,12 +47,7 @@
       "text": "เฟรมที่ไม่เปลี่ยนจะรวมเป็นเฟรมเดียวนานขึ้น ทำให้สไลด์นิ่งมีขนาดเล็ก"
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "ทำอย่างไรให้ GIF มีขนาดเล็ก",

@@ -74,36 +74,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Tipo de arquivo",
-      "Feito para",
-      "Layout editável"
-    ],
+    "columns": ["Formato", "Tipo de arquivo", "Feito para", "Layout editável"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP de XML",
-          "Word desde 2007",
-          "Sim"
-        ]
+        "cells": ["ZIP de XML", "Word desde 2007", "Sim"]
       },
       {
         "label": "DOC",
-        "cells": [
-          "Binário",
-          "Word 97 a 2003",
-          "Sim"
-        ]
+        "cells": ["Binário", "Word 97 a 2003", "Sim"]
       },
       {
         "label": "ODT",
-        "cells": [
-          "ZIP de XML",
-          "LibreOffice e outros programas ODF",
-          "Sim"
-        ]
+        "cells": ["ZIP de XML", "LibreOffice e outros programas ODF", "Sim"]
       },
       {
         "label": "RTF",
@@ -115,11 +98,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Páginas fixas",
-          "Leitura e impressão",
-          "Não"
-        ]
+        "cells": ["Páginas fixas", "Leitura e impressão", "Não"]
       }
     ]
   },
@@ -133,11 +112,5 @@
       "a": "Geralmente uma fonte indicada no documento não está instalada ali, e outra a substitui. O app Documento informa quais fontes estão ausentes e mostra substitutas com a mesma largura para fontes comuns do Office."
     }
   ],
-  "related": [
-    "formats/doc",
-    "formats/odt",
-    "formats/docm",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
 }

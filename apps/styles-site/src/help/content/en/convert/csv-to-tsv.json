@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert CSV to TSV",
     "text": "Tabs rarely occur in data, so TSV needs almost no quoting. That makes it easier to paste into a spreadsheet, to read in a terminal and to load into databases and scripts that split lines on tabs.",
-    "src": [
-      "general: IANA text/tab-separated-values; RFC 4180"
-    ]
+    "src": ["general: IANA text/tab-separated-values; RFC 4180"]
   },
   "steps": [
     {
@@ -24,9 +22,7 @@
     {
       "title": "Check the columns",
       "text": "Make sure each field sits in its own column. A first line `sep=;` in the file fixes the delimiter if the guess is wrong.",
-      "src": [
-        "packages/xlsx-gateway/src/gateway/csv-import.ts SEP_DECLARATION"
-      ]
+      "src": ["packages/xlsx-gateway/src/gateway/csv-import.ts SEP_DECLARATION"]
     },
     {
       "title": "Export TSV",
@@ -40,15 +36,11 @@
   "kept": [
     {
       "text": "Every row and field, in the same order.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv"]
     },
     {
       "text": "Commas inside fields, which no longer need quotes.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts csvField"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts csvField"]
     },
     {
       "text": "Text in any character set, written out as UTF-8 with a byte-order mark.",
@@ -59,17 +51,13 @@
     },
     {
       "text": "Leading zeros and long IDs, which were read as text.",
-      "src": [
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"
-      ]
+      "src": ["apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"]
     }
   ],
   "changes": [
     {
       "text": "The delimiter becomes a tab, whether the CSV used commas or semicolons.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts DELIMITERS"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts DELIMITERS"]
     },
     {
       "text": "A field that contains a tab, a quote or a line break is still quoted, as in CSV; some simple TSV readers do not expect quotes.",
@@ -80,18 +68,14 @@
     },
     {
       "text": "Rows end with Windows line endings (CRLF).",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts csvFromDisplayRows"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts csvFromDisplayRows"]
     }
   ],
   "faq": [
     {
       "q": "Can I keep working on the TSV afterwards?",
       "a": "Yes. Open the `.tsv` file; its Save writes TSV again.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › CSV and TSV Save"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › CSV and TSV Save"]
     },
     {
       "q": "How large a CSV can I convert?",

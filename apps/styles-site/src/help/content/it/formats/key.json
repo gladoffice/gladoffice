@@ -63,42 +63,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Creato da",
-      "Standard pubblicato",
-      "GladOffice lo salva"
-    ],
+    "columns": ["Formato", "Creato da", "Standard pubblicato", "GladOffice lo salva"],
     "rows": [
       {
         "label": "KEY",
-        "cells": [
-          "Apple",
-          "No",
-          "No, si apre come PPTX"
-        ]
+        "cells": ["Apple", "No", "No, si apre come PPTX"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Microsoft",
-          "ECMA-376, ISO/IEC 29500",
-          "Sì"
-        ]
+        "cells": ["Microsoft", "ECMA-376, ISO/IEC 29500", "Sì"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OASIS",
-          "ISO/IEC 26300",
-          "Sì, tramite convertitore"
-        ]
+        "cells": ["OASIS", "ISO/IEC 26300", "Sì, tramite convertitore"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/ppt"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/ppt"]
 }

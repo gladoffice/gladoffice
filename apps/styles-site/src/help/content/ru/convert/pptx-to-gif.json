@@ -47,12 +47,7 @@
       "text": "Неизменяющиеся кадры объединяются в один более долгий, поэтому неподвижные слайды занимают мало места."
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "Как сделать GIF небольшим?",

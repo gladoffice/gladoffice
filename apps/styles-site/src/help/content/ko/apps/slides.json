@@ -3,13 +3,7 @@
   "description": "브라우저에서 PPTX, PPT, ODP, Keynote를 열고 편집하고 발표하세요. 발표자 노트, 발표자 보기, 애니메이션, PDF와 동영상 내보내기를 지원하며 업로드하지 않습니다.",
   "h1": "브라우저에서 슬라이드 작성, 편집과 발표",
   "lead": "PowerPoint, OpenDocument와 Keynote 파일을 열고 편집한 뒤 노트를 보며 발표하고 PDF, 이미지, 동영상 또는 웹페이지로 내보내세요.",
-  "fan": [
-    "key",
-    "ppt",
-    "pptx",
-    "odp",
-    "pdf"
-  ],
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
   "glance": [
     {
       "label": "다른 이름으로 저장",
@@ -122,9 +116,5 @@
       "a": "Chrome과 Edge에서는 Esc 키를 길게 누르면 전체 화면이 종료되고 창에서 발표가 계속됩니다. Esc 키를 짧게 누르면 발표가 끝나지만, 숫자 입력란에 입력하는 중이라면 입력란에서만 빠져나옵니다. Firefox와 Safari에서는 Esc 키를 누르면 항상 전체 화면이 종료되며, 숫자 입력란에 포커스가 있던 경우를 제외하면 발표도 끝납니다."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
 }

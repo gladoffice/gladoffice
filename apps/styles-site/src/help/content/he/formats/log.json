@@ -64,9 +64,5 @@
       "a": "אם השדות שלו מופרדים בפסיקים או בטאבים, שמור עותק כ-`.csv` או כ-`.tsv` ופתח את העותק ב[יישום גיליון אלקטרוני](apps/sheet), או בקוד וטקסט, שמציג תצוגת טבלה מקדימה."
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

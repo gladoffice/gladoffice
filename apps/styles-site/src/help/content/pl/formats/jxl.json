@@ -83,25 +83,13 @@
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Około połowy rozmiaru JPG",
-          "Tak",
-          "Aktualnych przeglądarkach"
-        ]
+        "cells": ["Około połowy rozmiaru JPG", "Tak", "Aktualnych przeglądarkach"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Punkt odniesienia",
-          "Nie",
-          "Wszystkim"
-        ]
+        "cells": ["Punkt odniesienia", "Nie", "Wszystkim"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/webp"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
 }

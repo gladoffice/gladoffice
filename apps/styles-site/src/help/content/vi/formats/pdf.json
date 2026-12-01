@@ -84,20 +84,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Bố cục",
-      "Chỉnh sửa",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Bố cục", "Chỉnh sửa", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "PDF",
-        "cells": [
-          "Trang cố định",
-          "Có thể, nhưng dành để đọc",
-          "Chia sẻ, in trang hoàn chỉnh"
-        ]
+        "cells": ["Trang cố định", "Có thể, nhưng dành để đọc", "Chia sẻ, in trang hoàn chỉnh"]
       },
       {
         "label": "PDF/A",
@@ -109,19 +100,11 @@
       },
       {
         "label": "DOCX",
-        "cells": [
-          "Văn bản dàn lại khi sửa",
-          "Dành để sửa",
-          "Tài liệu bạn đang viết"
-        ]
+        "cells": ["Văn bản dàn lại khi sửa", "Dành để sửa", "Tài liệu bạn đang viết"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "Văn bản dàn lại theo màn hình",
-          "Dành để đọc",
-          "Sách trên điện thoại, máy đọc"
-        ]
+        "cells": ["Văn bản dàn lại theo màn hình", "Dành để đọc", "Sách trên điện thoại, máy đọc"]
       }
     ]
   },
@@ -131,11 +114,5 @@
       "a": "Không. Chữ ký vẽ là ảnh trên trang. Chữ ký số tạo bằng chứng chỉ, cho biết tệp đổi sau khi ký không. Ứng dụng PDF tạo được cả hai."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/epub",
-    "formats/xlsx",
-    "formats/pptx",
-    "formats/jpg"
-  ]
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
 }

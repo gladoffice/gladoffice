@@ -98,42 +98,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Warstwy",
-      "Bezstratna",
-      "Otwiera się w"
-    ],
+    "columns": ["Format", "Warstwy", "Bezstratna", "Otwiera się w"],
     "rows": [
       {
         "label": "PSD",
-        "cells": [
-          "Tak",
-          "Tak",
-          "Photoshop i edytory obsługujące warstwy"
-        ]
+        "cells": ["Tak", "Tak", "Photoshop i edytory obsługujące warstwy"]
       },
       {
         "label": "TIFF",
-        "cells": [
-          "Tylko z rozszerzeniami Photoshopa",
-          "Tak",
-          "Większość programów graficznych"
-        ]
+        "cells": ["Tylko z rozszerzeniami Photoshopa", "Tak", "Większość programów graficznych"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Nie",
-          "Tak",
-          "Wszystkim"
-        ]
+        "cells": ["Nie", "Tak", "Wszystkim"]
       }
     ]
   },
-  "related": [
-    "formats/tiff",
-    "formats/png",
-    "formats/jpg"
-  ]
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
 }

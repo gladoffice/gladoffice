@@ -55,45 +55,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "매크로",
-      "파일 유형"
-    ],
+    "columns": ["형식", "매크로", "파일 유형"],
     "rows": [
       {
         "label": "XLSM",
-        "cells": [
-          "예, `xl/vbaProject.bin`에 저장",
-          "XML 구성 요소를 담은 ZIP"
-        ]
+        "cells": ["예, `xl/vbaProject.bin`에 저장", "XML 구성 요소를 담은 ZIP"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "포함하지 않음",
-          "XML 구성 요소를 담은 ZIP"
-        ]
+        "cells": ["포함하지 않음", "XML 구성 요소를 담은 ZIP"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "포함 가능",
-          "바이너리 구성 요소를 담은 ZIP"
-        ]
+        "cells": ["포함 가능", "바이너리 구성 요소를 담은 ZIP"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "포함 가능",
-          "바이너리 파일"
-        ]
+        "cells": ["포함 가능", "바이너리 파일"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
 }

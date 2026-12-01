@@ -68,20 +68,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Formatierung",
-      "Öffnet in",
-      "Geeignet für"
-    ],
+    "columns": ["Format", "Formatierung", "Öffnet in", "Geeignet für"],
     "rows": [
       {
         "label": "TXT",
-        "cells": [
-          "Keine",
-          "Jedem Texteditor",
-          "Notizen, Protokolle, Daten, Code"
-        ]
+        "cells": ["Keine", "Jedem Texteditor", "Notizen, Protokolle, Daten, Code"]
       },
       {
         "label": "Markdown",
@@ -109,12 +100,7 @@
       }
     ]
   },
-  "related": [
-    "formats/md",
-    "formats/log",
-    "formats/csv",
-    "formats/rtf"
-  ],
+  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf"],
   "faq": [
     {
       "q": "Kann ich einer .txt-Datei eine andere Erweiterung geben?",

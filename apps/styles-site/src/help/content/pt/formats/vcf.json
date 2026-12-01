@@ -59,18 +59,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Campos",
-      "Abre em"
-    ],
+    "columns": ["Formato", "Campos", "Abre em"],
     "rows": [
       {
         "label": "VCF",
-        "cells": [
-          "Campos fixos de contato com tipos",
-          "Celulares, programas de e-mail e contatos"
-        ]
+        "cells": ["Campos fixos de contato com tipos", "Celulares, programas de e-mail e contatos"]
       },
       {
         "label": "CSV",
@@ -81,10 +74,7 @@
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Quaisquer colunas",
-          "Programas de planilha"
-        ]
+        "cells": ["Quaisquer colunas", "Programas de planilha"]
       }
     ]
   },
@@ -98,9 +88,5 @@
       "a": "O app Agenda e contatos decodifica texto quoted-printable vCard 2.1 no conjunto de caracteres indicado no cartão, então acentos geralmente ficam corretos. Sem conjunto indicado, lê UTF-8."
     }
   ],
-  "related": [
-    "formats/ics",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
 }

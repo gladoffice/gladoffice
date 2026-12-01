@@ -49,39 +49,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Standard",
-      "Lalai dalam"
-    ],
+    "columns": ["Format", "Standard", "Lalai dalam"],
     "rows": [
       {
         "label": "ODS",
-        "cells": [
-          "OASIS ODF, ISO/IEC 26300",
-          "LibreOffice Calc"
-        ]
+        "cells": ["OASIS ODF, ISO/IEC 26300", "LibreOffice Calc"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "ECMA-376, ISO/IEC 29500",
-          "Microsoft Excel"
-        ]
+        "cells": ["ECMA-376, ISO/IEC 29500", "Microsoft Excel"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "RFC 4180 (maklumat)",
-          "Tiada program tertentu; format pertukaran teks biasa"
-        ]
+        "cells": ["RFC 4180 (maklumat)", "Tiada program tertentu; format pertukaran teks biasa"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/odt",
-    "formats/odp",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/odt", "formats/odp", "formats/csv"]
 }

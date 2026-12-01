@@ -70,44 +70,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "주요 영상 코덱",
-      "소리",
-      "적합한 용도"
-    ],
+    "columns": ["형식", "주요 영상 코덱", "소리", "적합한 용도"],
     "rows": [
       {
         "label": "MP4",
-        "cells": [
-          "H.264, H.265, AV1",
-          "지원",
-          "거의 어디서나 재생되는 동영상 공유"
-        ]
+        "cells": ["H.264, H.265, AV1", "지원", "거의 어디서나 재생되는 동영상 공유"]
       },
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "지원",
-          "로열티 없는 웹페이지 동영상"
-        ]
+        "cells": ["VP8, VP9, AV1", "지원", "로열티 없는 웹페이지 동영상"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "H.264, H.265, ProRes",
-          "지원",
-          "Apple 기기와 동영상 편집"
-        ]
+        "cells": ["H.264, H.265, ProRes", "지원", "Apple 기기와 동영상 편집"]
       },
       {
         "label": "GIF",
-        "cells": [
-          "없음(이미지 형식)",
-          "없음",
-          "채팅과 문서의 짧은 무음 반복 영상"
-        ]
+        "cells": ["없음(이미지 형식)", "없음", "채팅과 문서의 짧은 무음 반복 영상"]
       }
     ]
   },
@@ -121,10 +100,5 @@
       "a": "완전히 같지는 않습니다. MPEG-4는 영상, 소리와 파일의 표준 계열이며 MP4는 그중 Part 14인 파일 형식입니다. MP4에는 MPEG-4 영상을 담을 수 있지만 오늘날에는 보통 MPEG-4 Part 10인 H.264를 담습니다."
     }
   ],
-  "related": [
-    "formats/webm",
-    "formats/mov",
-    "formats/m4v",
-    "formats/gif"
-  ]
+  "related": ["formats/webm", "formats/mov", "formats/m4v", "formats/gif"]
 }

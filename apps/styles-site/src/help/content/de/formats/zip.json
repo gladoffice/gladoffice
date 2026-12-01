@@ -76,12 +76,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Komprimierung",
-      "Inhalt",
-      "In GladOffice"
-    ],
+    "columns": ["Format", "Komprimierung", "Inhalt", "In GladOffice"],
     "rows": [
       {
         "label": "ZIP",
@@ -117,11 +112,7 @@
       },
       {
         "label": "RAR",
-        "cells": [
-          "Eigenes Verfahren",
-          "Viele Dateien und Ordner",
-          "Wird nicht geöffnet"
-        ]
+        "cells": ["Eigenes Verfahren", "Viele Dateien und Ordner", "Wird nicht geöffnet"]
       }
     ]
   },
@@ -135,11 +126,5 @@
       "a": "GladOffice wählt die App anhand der Erweiterung. `.docx` öffnet sich in der App Dokument und `.epub` in der App E-Book. Um eine solche Datei als Archiv zu betrachten, benennen Sie eine Kopie so um, dass sie auf `.zip` endet."
     }
   ],
-  "related": [
-    "formats/7z",
-    "formats/tar",
-    "formats/gz",
-    "formats/cbz",
-    "formats/epub"
-  ]
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
 }

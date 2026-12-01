@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert MXL to MusicXML",
     "text": "Some programs and scripts read only uncompressed MusicXML. A plain `.musicxml` file can also be opened in a text editor, compared line by line or kept in version control.",
-    "src": [
-      "general: MusicXML 4.0 specification, compressed and uncompressed files"
-    ]
+    "src": ["general: MusicXML 4.0 specification, compressed and uncompressed files"]
   },
   "steps": [
     {
@@ -24,10 +22,7 @@
     {
       "title": "Check the report",
       "text": "The **Conversion report** lists anything the app could not carry over, such as fingering.",
-      "src": [
-        "docs/spec/music.md › MusicXML",
-        "apps/music/src/strings.ts interchangeReport"
-      ]
+      "src": ["docs/spec/music.md › MusicXML", "apps/music/src/strings.ts interchangeReport"]
     },
     {
       "title": "Export MusicXML",
@@ -41,22 +36,15 @@
   "kept": [
     {
       "text": "Every note, rest, voice, tie, tuplet and grace note.",
-      "src": [
-        "docs/spec/music.md › MusicXML",
-        "docs/spec/music.md › Acceptance (test names)"
-      ]
+      "src": ["docs/spec/music.md › MusicXML", "docs/spec/music.md › Acceptance (test names)"]
     },
     {
       "text": "Repeats, endings and jumps, dynamics, slurs, ornaments, tremolo, octave lines, pedal marks, words and rehearsal marks.",
-      "src": [
-        "docs/spec/music.md › MusicXML"
-      ]
+      "src": ["docs/spec/music.md › MusicXML"]
     },
     {
       "text": "Lyrics with their verses, syllables and extender lines.",
-      "src": [
-        "docs/spec/music.md › MusicXML"
-      ]
+      "src": ["docs/spec/music.md › MusicXML"]
     },
     {
       "text": "The title, the composer and each part's name.",
@@ -69,39 +57,27 @@
   "changes": [
     {
       "text": "The file is written again as MusicXML 4.0, not copied out of the archive.",
-      "src": [
-        "docs/spec/music.md › MusicXML"
-      ]
+      "src": ["docs/spec/music.md › MusicXML"]
     },
     {
       "text": "Page layout, system breaks, stem directions, beams, fonts, colours and clefs from the original are not written back.",
-      "src": [
-        "docs/spec/music.md › MusicXML"
-      ]
+      "src": ["docs/spec/music.md › MusicXML"]
     },
     {
       "text": "A part with several staves, such as a piano, comes back as one part per staff.",
-      "src": [
-        "docs/spec/music.md › MusicXML"
-      ]
+      "src": ["docs/spec/music.md › MusicXML"]
     },
     {
       "text": "Black-key notes are written as sharps, so a B flat comes out as A sharp.",
-      "src": [
-        "packages/music-core/src/interchange/musicxml-export.ts pitchXml"
-      ]
+      "src": ["packages/music-core/src/interchange/musicxml-export.ts pitchXml"]
     },
     {
       "text": "Fingering, glissando and other marks the app does not hold are dropped.",
-      "src": [
-        "docs/spec/music.md › MusicXML"
-      ]
+      "src": ["docs/spec/music.md › MusicXML"]
     },
     {
       "text": "Images and other extra files in the archive are not kept.",
-      "src": [
-        "packages/music-core/src/interchange/musicxml-xml.ts musicXmlText"
-      ]
+      "src": ["packages/music-core/src/interchange/musicxml-xml.ts musicXmlText"]
     }
   ],
   "sections": [
@@ -121,16 +97,12 @@
     {
       "q": "Why is the MusicXML file so much bigger?",
       "a": "MusicXML is verbose XML, and MXL is that XML compressed in a ZIP archive. The uncompressed file is often several times larger.",
-      "src": [
-        "general: MusicXML 4.0 specification, compressed file format"
-      ]
+      "src": ["general: MusicXML 4.0 specification, compressed file format"]
     },
     {
       "q": "The MXL file will not open. Why?",
       "a": "The app refuses an archive without `META-INF/container.xml`, one whose named score is missing, and archives that would unpack to an unsafe size. Try exporting the score from its program again.",
-      "src": [
-        "packages/music-core/src/interchange/musicxml-xml.ts musicXmlText"
-      ]
+      "src": ["packages/music-core/src/interchange/musicxml-xml.ts musicXmlText"]
     }
   ],
   "related": [

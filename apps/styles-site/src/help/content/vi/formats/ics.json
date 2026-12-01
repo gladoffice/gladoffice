@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Chứa",
-      "Tiêu chuẩn"
-    ],
+    "columns": ["Định dạng", "Chứa", "Tiêu chuẩn"],
     "rows": [
       {
         "label": "ICS",
-        "cells": [
-          "Sự kiện, việc cần làm, múi giờ",
-          "RFC 5545"
-        ]
+        "cells": ["Sự kiện, việc cần làm, múi giờ", "RFC 5545"]
       },
       {
         "label": "VCF",
-        "cells": [
-          "Danh bạ",
-          "RFC 6350 (vCard 4.0)"
-        ]
+        "cells": ["Danh bạ", "RFC 6350 (vCard 4.0)"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Mọi bảng, không trường cố định",
-          "RFC 4180 (mang tính thông tin)"
-        ]
+        "cells": ["Mọi bảng, không trường cố định", "RFC 4180 (mang tính thông tin)"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "Hằng ngày, tuần, tháng, năm với khoảng lặp, số lần hoặc ngày kết thúc, các thứ, ngày trong tháng và tháng được chọn. Quy tắc lặp mỗi giờ hoặc phút chỉ hiện lần đầu."
     }
   ],
-  "related": [
-    "formats/vcf",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/vcf", "formats/csv", "formats/xlsx"]
 }

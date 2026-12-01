@@ -74,36 +74,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Druh souboru",
-      "Určeno pro",
-      "Upravitelné rozvržení"
-    ],
+    "columns": ["Formát", "Druh souboru", "Určeno pro", "Upravitelné rozvržení"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP souborů XML",
-          "Word od roku 2007",
-          "Ano"
-        ]
+        "cells": ["ZIP souborů XML", "Word od roku 2007", "Ano"]
       },
       {
         "label": "DOC",
-        "cells": [
-          "Binární",
-          "Word 97 až 2003",
-          "Ano"
-        ]
+        "cells": ["Binární", "Word 97 až 2003", "Ano"]
       },
       {
         "label": "ODT",
-        "cells": [
-          "ZIP souborů XML",
-          "LibreOffice a další programy ODF",
-          "Ano"
-        ]
+        "cells": ["ZIP souborů XML", "LibreOffice a další programy ODF", "Ano"]
       },
       {
         "label": "RTF",
@@ -115,11 +98,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Pevné stránky",
-          "Čtení a tisk",
-          "Ne"
-        ]
+        "cells": ["Pevné stránky", "Čtení a tisk", "Ne"]
       }
     ]
   },
@@ -133,11 +112,5 @@
       "a": "Nejčastěji tam není nainstalované písmo uvedené v dokumentu a nahradí ho jiné. Aplikace Dokument oznámí chybějící písma dokumentu a u běžných písem Office zobrazí náhrady se stejnou šířkou."
     }
   ],
-  "related": [
-    "formats/doc",
-    "formats/odt",
-    "formats/docm",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
 }

@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Formato temporal",
-      "Estilo",
-      "Usado por"
-    ],
+    "columns": ["Formato", "Formato temporal", "Estilo", "Usado por"],
     "rows": [
       {
         "label": "SRT",
@@ -104,9 +99,5 @@
       "a": "No hay comando para desplazar o estirar tiempos. Puedes cambiarlos uno a uno o con Buscar y reemplazar."
     }
   ],
-  "related": [
-    "formats/vtt",
-    "formats/mp4",
-    "formats/txt"
-  ]
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
 }

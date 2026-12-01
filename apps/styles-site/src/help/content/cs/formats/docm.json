@@ -59,48 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Makra",
-      "Šablona"
-    ],
+    "columns": ["Formát", "Makra", "Šablona"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "Ne",
-          "Ne"
-        ]
+        "cells": ["Ne", "Ne"]
       },
       {
         "label": "DOCM",
-        "cells": [
-          "Ano",
-          "Ne"
-        ]
+        "cells": ["Ano", "Ne"]
       },
       {
         "label": "DOTX",
-        "cells": [
-          "Ne",
-          "Ano"
-        ]
+        "cells": ["Ne", "Ano"]
       },
       {
         "label": "DOTM",
-        "cells": [
-          "Ano",
-          "Ano"
-        ]
+        "cells": ["Ano", "Ano"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/dotx",
-    "formats/xlsm",
-    "formats/pptm"
-  ],
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
   "faq": [
     {
       "q": "Je bezpečné otevřít DOCM v GladOffice?",

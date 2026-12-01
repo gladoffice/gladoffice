@@ -65,53 +65,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "注释",
-      "结构",
-      "常见用途"
-    ],
+    "columns": ["格式", "注释", "结构", "常见用途"],
     "rows": [
       {
         "label": "YAML",
-        "cells": [
-          "支持",
-          "缩进",
-          "CI流水线、Kubernetes、Ansible"
-        ]
+        "cells": ["支持", "缩进", "CI流水线、Kubernetes、Ansible"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "不支持",
-          "括号和引号",
-          "网页API、应用数据"
-        ]
+        "cells": ["不支持", "括号和引号", "网页API、应用数据"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "支持",
-          "方括号中的分节",
-          "`Cargo.toml`等项目设置"
-        ]
+        "cells": ["支持", "方括号中的分节", "`Cargo.toml`等项目设置"]
       },
       {
         "label": "INI",
-        "cells": [
-          "支持",
-          "分节及key = value行",
-          "较早的Windows和应用设置"
-        ]
+        "cells": ["支持", "分节及key = value行", "较早的Windows和应用设置"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/toml",
-    "formats/xml",
-    "formats/ini"
-  ],
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
   "faq": [
     {
       "q": "代码与文本会在输入时检查YAML吗？",

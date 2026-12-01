@@ -3,13 +3,7 @@
   "description": "Abre, edita y guarda XLSX, XLS, ODS y CSV en tu navegador. Fórmulas, gráficos, tablas dinámicas y exportación PDF. Sin subir archivos ni cuenta; sin conexión.",
   "h1": "Edita hojas Excel, ODS y CSV en tu navegador",
   "lead": "Trabaja con fórmulas, gráficos, tablas y tablas dinámicas; guarda en el mismo archivo o exporta PDF, CSV o TSV.",
-  "fan": [
-    "csv",
-    "xls",
-    "xlsx",
-    "ods",
-    "tsv"
-  ],
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
   "glance": [
     {
       "label": "Formatos antiguos",
@@ -129,10 +123,5 @@
       "a": "Sí. Un `.csv` o `.tsv` se abre en Hoja de cálculo de forma predeterminada. Elige Archivo › Abrir con y selecciona [Código y texto](apps/text) para editar el texto original."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/slides",
-    "apps/pdf",
-    "apps/text"
-  ]
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
 }

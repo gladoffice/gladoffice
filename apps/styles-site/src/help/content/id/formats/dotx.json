@@ -54,10 +54,5 @@
       "text": "Membuka dan mengedit templat DOTX dan DOTM, menyimpannya kembali sebagai templat, serta menyimpan dokumen baru darinya sebagai DOCX."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/docm",
-    "formats/potx",
-    "formats/xltx"
-  ]
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
 }

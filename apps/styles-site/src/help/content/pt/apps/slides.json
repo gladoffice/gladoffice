@@ -3,13 +3,7 @@
   "description": "Abra, edite e apresente PPTX, PPT, ODP e Keynote no navegador. Notas, modo do apresentador, animações e exportação PDF e vídeo. Sem enviar arquivos.",
   "h1": "Crie, edite e apresente slides no navegador",
   "lead": "Abra arquivos PowerPoint, OpenDocument e Keynote, edite, apresente com suas notas e exporte PDF, imagens, vídeo ou página da web.",
-  "fan": [
-    "key",
-    "ppt",
-    "pptx",
-    "odp",
-    "pdf"
-  ],
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
   "glance": [
     {
       "label": "Salvar Como",
@@ -122,9 +116,5 @@
       "a": "No Chrome e no Edge, mantenha a tecla Esc pressionada: a apresentação sai da tela cheia e continua na janela. Um toque rápido em Esc encerra a apresentação ou, se você estiver digitando em um campo numérico, apenas tira o foco desse campo. No Firefox e no Safari, Esc sempre desativa a tela cheia e também encerra a apresentação, a menos que um campo numérico esteja com o foco."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
 }

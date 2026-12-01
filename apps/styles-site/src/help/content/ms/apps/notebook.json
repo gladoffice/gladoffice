@@ -3,13 +3,7 @@
   "description": "Baca buku nota Jupyter dengan output, carta dan jadual tanpa Python atau pelayan. Simpan HTML, PDF atau skrip Python. Percuma, luar talian, tanpa muat naik.",
   "h1": "Baca buku nota Jupyter tanpa memasang Jupyter",
   "lead": "Buka fail `.ipynb` dan lihat Markdown, kod terserlah dan output tersimpan, termasuk carta dan jadual. Simpan sebagai halaman web, PDF atau skrip Python.",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "Menjalankan kod",
@@ -107,9 +101,5 @@
       "a": "Ya. Sebarang buku nota dalam format standard dibuka dengan Markdown dan outputnya."
     }
   ],
-  "related": [
-    "apps/text",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

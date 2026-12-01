@@ -3,13 +3,7 @@
   "description": "עצב פוסטים, עלונים, פוסטרים, קורות חיים והזמנות מתבניות בדפדפן. ייצא PNG, JPG, PDF, SVG או וידאו. ללא העלאה או חשבון.",
   "h1": "עיצוב פוסטים, פוסטרים ועלונים בדפדפן",
   "lead": "התחל מתבנית או מעמוד ריק, מקם טקסט, תמונות, צורות ותרשימים וייצא תמונה, PDF, SVG או וידאו.",
-  "fan": [
-    "svg",
-    "png",
-    "glad",
-    "jpg",
-    "pdf"
-  ],
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
   "glance": [
     {
       "label": "גודל התמונה",
@@ -111,11 +105,5 @@
       "a": "כן. בחר **הכול** תחת עמודים. PDF מכיל את כל העמודים; PNG ו-JPG מתקבלים כ-ZIP אחד של תמונות ממוספרות, ו-SVG כ-ZIP של עמודים."
     }
   ],
-  "related": [
-    "apps/site",
-    "apps/slides",
-    "apps/image",
-    "apps/svg",
-    "apps/movie"
-  ]
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
 }

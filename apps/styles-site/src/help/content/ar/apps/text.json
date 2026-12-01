@@ -3,13 +3,7 @@
   "description": "حرّر Markdown وHTML وJSON وYAML وPython وملفات النص الأخرى في متصفحك. معاينة مباشرة وتصدير Word وEPUB ودعم الترميزات. دون رفع أو حساب.",
   "h1": "حرّر النص وMarkdown والشيفرة في متصفحك",
   "lead": "افتح أي ملف نصي، واعرض Markdown وHTML منسقين بجوار المصدر، وصدّر Markdown إلى Word أو EPUB.",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "تلوين الصياغة",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

@@ -86,53 +86,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "内容形式",
-      "编辑工具",
-      "适合用途"
-    ],
+    "columns": ["格式", "内容形式", "编辑工具", "适合用途"],
     "rows": [
       {
         "label": "Markdown",
-        "cells": [
-          "带轻量标记的文本",
-          "任何文本编辑器",
-          "笔记、README文件、文档说明"
-        ]
+        "cells": ["带轻量标记的文本", "任何文本编辑器", "笔记、README文件、文档说明"]
       },
       {
         "label": "纯文本",
-        "cells": [
-          "没有格式的文本",
-          "任何文本编辑器",
-          "简短笔记和数据"
-        ]
+        "cells": ["没有格式的文本", "任何文本编辑器", "简短笔记和数据"]
       },
       {
         "label": "HTML",
-        "cells": [
-          "带网页标签的文本",
-          "任何文本编辑器",
-          "具有完整布局的网页"
-        ]
+        "cells": ["带网页标签的文本", "任何文本编辑器", "具有完整布局的网页"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "XML组成的ZIP包",
-          "文字处理软件",
-          "需要打印、审阅或作为Word分享的文档"
-        ]
+        "cells": ["XML组成的ZIP包", "文字处理软件", "需要打印、审阅或作为Word分享的文档"]
       }
     ]
   },
-  "related": [
-    "formats/html",
-    "formats/txt",
-    "formats/docx",
-    "formats/epub"
-  ],
+  "related": ["formats/html", "formats/txt", "formats/docx", "formats/epub"],
   "faq": [
     {
       "q": ".md和.markdown相同吗？",

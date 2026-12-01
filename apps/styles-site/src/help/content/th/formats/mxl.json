@@ -45,42 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "เนื้อหา",
-      "ขนาด",
-      "GladOffice"
-    ],
+    "columns": ["รูปแบบ", "เนื้อหา", "ขนาด", "GladOffice"],
     "rows": [
       {
         "label": "MXL",
-        "cells": [
-          "MusicXML ในไฟล์เก็บถาวร ZIP",
-          "เล็ก",
-          "เปิดได้"
-        ]
+        "cells": ["MusicXML ในไฟล์เก็บถาวร ZIP", "เล็ก", "เปิดได้"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "ข้อความ XML ล้วน",
-          "ใหญ่",
-          "เปิดและส่งออกได้"
-        ]
+        "cells": ["ข้อความ XML ล้วน", "ใหญ่", "เปิดและส่งออกได้"]
       },
       {
         "label": "MSCZ",
-        "cells": [
-          "รูปแบบ ZIP เฉพาะของ MuseScore",
-          "เล็ก",
-          "เร็ว ๆ นี้"
-        ]
+        "cells": ["รูปแบบ ZIP เฉพาะของ MuseScore", "เล็ก", "เร็ว ๆ นี้"]
       }
     ]
   },
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/zip"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
 }

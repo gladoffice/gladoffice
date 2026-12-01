@@ -3,13 +3,7 @@
   "description": "ブラウザーでテンプレートからSNS投稿、チラシ、ポスター、履歴書、招待状をデザイン。PNG、JPG、PDF、SVG、動画に出力できます。アップロードもアカウントも不要。",
   "h1": "ブラウザーで投稿・ポスター・チラシをデザイン",
   "lead": "テンプレートまたは白紙から始め、文字、画像、図形、グラフを配置して、画像、PDF、SVG、動画に書き出せます。",
-  "fan": [
-    "svg",
-    "png",
-    "glad",
-    "jpg",
-    "pdf"
-  ],
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
   "glance": [
     {
       "label": "画像サイズ",
@@ -111,11 +105,5 @@
       "a": "はい。ページで**すべて**を選びます。PDFは全ページを1ファイルに収め、PNGとJPGは連番画像のZIP、SVGは各ページをまとめたZIPになります。"
     }
   ],
-  "related": [
-    "apps/site",
-    "apps/slides",
-    "apps/image",
-    "apps/svg",
-    "apps/movie"
-  ]
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
 }

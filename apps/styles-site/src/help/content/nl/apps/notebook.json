@@ -3,13 +3,7 @@
   "description": "Lees Jupyter-notebooks met uitvoer, grafieken en tabellen zonder Python of server. Sla op als HTML, PDF of Python-script. Gratis, offline, zonder upload.",
   "h1": "Lees Jupyter-notebooks zonder Jupyter te installeren",
   "lead": "Open een `.ipynb`-bestand en bekijk Markdown, gemarkeerde code en opgeslagen uitvoer, inclusief grafieken en tabellen. Sla het op als webpagina, PDF of Python-script.",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "Voert code uit",
@@ -107,9 +101,5 @@
       "a": "Ja. Elk notebook in het standaardformaat opent met zijn Markdown en uitvoer."
     }
   ],
-  "related": [
-    "apps/text",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

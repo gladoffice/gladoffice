@@ -70,52 +70,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Nén",
-      "Độ trong suốt",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Nén", "Độ trong suốt", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "PNG",
-        "cells": [
-          "Không mất dữ liệu",
-          "Có, mượt",
-          "Ảnh chụp màn hình, logo, chữ, sơ đồ"
-        ]
+        "cells": ["Không mất dữ liệu", "Có, mượt", "Ảnh chụp màn hình, logo, chữ, sơ đồ"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Mất dữ liệu",
-          "Không",
-          "Ảnh chụp"
-        ]
+        "cells": ["Mất dữ liệu", "Không", "Ảnh chụp"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Mất hoặc không mất dữ liệu",
-          "Có, mượt",
-          "Ảnh trên trang web"
-        ]
+        "cells": ["Mất hoặc không mất dữ liệu", "Có, mượt", "Ảnh trên trang web"]
       },
       {
         "label": "GIF",
-        "cells": [
-          "Không mất dữ liệu, 256 màu",
-          "Chỉ có hoặc không",
-          "Hoạt ảnh nhỏ"
-        ]
+        "cells": ["Không mất dữ liệu, 256 màu", "Chỉ có hoặc không", "Hoạt ảnh nhỏ"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/webp",
-    "formats/gif"
-  ],
+  "related": ["formats/jpg", "formats/webp", "formats/gif"],
   "faq": [
     {
       "q": "Tôi có thể làm nền PNG trong suốt không?",

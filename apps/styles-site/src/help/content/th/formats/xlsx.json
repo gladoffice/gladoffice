@@ -66,62 +66,31 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "ภายใน",
-      "แมโคร",
-      "เหมาะสำหรับ"
-    ],
+    "columns": ["รูปแบบ", "ภายใน", "แมโคร", "เหมาะสำหรับ"],
     "rows": [
       {
         "label": "XLSX",
-        "cells": [
-          "ZIP ที่มีส่วน XML",
-          "ไม่มี",
-          "เวิร์กบุ๊กที่แบ่งปันและแก้ไข"
-        ]
+        "cells": ["ZIP ที่มีส่วน XML", "ไม่มี", "เวิร์กบุ๊กที่แบ่งปันและแก้ไข"]
       },
       {
         "label": "XLSM",
-        "cells": [
-          "ZIP ที่มีส่วน XML",
-          "มี",
-          "เวิร์กบุ๊กที่มีแมโคร VBA"
-        ]
+        "cells": ["ZIP ที่มีส่วน XML", "มี", "เวิร์กบุ๊กที่มีแมโคร VBA"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "ไฟล์ไบนารี",
-          "มี",
-          "Excel 97 ถึง 2003"
-        ]
+        "cells": ["ไฟล์ไบนารี", "มี", "Excel 97 ถึง 2003"]
       },
       {
         "label": "ODS",
-        "cells": [
-          "ZIP ที่มีส่วน XML",
-          "มี",
-          "ผู้ใช้ LibreOffice และ OpenDocument"
-        ]
+        "cells": ["ZIP ที่มีส่วน XML", "มี", "ผู้ใช้ LibreOffice และ OpenDocument"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "ข้อความล้วน",
-          "ไม่มี",
-          "ย้ายข้อมูลระหว่างโปรแกรม"
-        ]
+        "cells": ["ข้อความล้วน", "ไม่มี", "ย้ายข้อมูลระหว่างโปรแกรม"]
       }
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "formats/gladsheet"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
   "faq": [
     {
       "q": "ทำไมไฟล์ XLSX จึงเปิดเป็นไฟล์เก็บถาวร ZIP",

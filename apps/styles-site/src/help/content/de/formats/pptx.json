@@ -73,20 +73,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Gedacht für",
-      "Öffnet in PowerPoint als",
-      "Dateiart"
-    ],
+    "columns": ["Format", "Gedacht für", "Öffnet in PowerPoint als", "Dateiart"],
     "rows": [
       {
         "label": "PPTX",
-        "cells": [
-          "Präsentationen bearbeiten und teilen",
-          "Präsentation",
-          "ZIP mit XML"
-        ]
+        "cells": ["Präsentationen bearbeiten und teilen", "Präsentation", "ZIP mit XML"]
       },
       {
         "label": "PPTM",
@@ -106,11 +97,7 @@
       },
       {
         "label": "POTX",
-        "cells": [
-          "Neue Präsentationen beginnen",
-          "Neue unbenannte Präsentation",
-          "ZIP mit XML"
-        ]
+        "cells": ["Neue Präsentationen beginnen", "Neue unbenannte Präsentation", "ZIP mit XML"]
       },
       {
         "label": "PPT",
@@ -122,11 +109,5 @@
       }
     ]
   },
-  "related": [
-    "formats/ppt",
-    "formats/pptm",
-    "formats/ppsx",
-    "formats/potx",
-    "formats/odp"
-  ]
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
 }

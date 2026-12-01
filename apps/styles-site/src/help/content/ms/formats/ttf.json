@@ -68,20 +68,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Garis luar",
-      "Dimampatkan",
-      "Paling sesuai untuk"
-    ],
+    "columns": ["Format", "Garis luar", "Dimampatkan", "Paling sesuai untuk"],
     "rows": [
       {
         "label": "TTF",
-        "cells": [
-          "TrueType (lengkung kuadratik)",
-          "Tidak",
-          "Pemasangan pada komputer"
-        ]
+        "cells": ["TrueType (lengkung kuadratik)", "Tidak", "Pemasangan pada komputer"]
       },
       {
         "label": "OTF",
@@ -93,19 +84,11 @@
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Kedua-dua jenis, dalam pembungkus web",
-          "Ya, Brotli",
-          "Laman web"
-        ]
+        "cells": ["Kedua-dua jenis, dalam pembungkus web", "Ya, Brotli", "Laman web"]
       }
     ]
   },
-  "related": [
-    "formats/otf",
-    "formats/woff2",
-    "formats/woff"
-  ],
+  "related": ["formats/otf", "formats/woff2", "formats/woff"],
   "faq": [
     {
       "q": "Mengapakah fail TTF saya tidak boleh dibuka?",

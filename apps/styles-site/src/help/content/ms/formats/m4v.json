@@ -49,12 +49,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Struktur",
-      "Perlindungan salinan",
-      "Boleh dimainkan dalam"
-    ],
+    "columns": ["Format", "Struktur", "Perlindungan salinan", "Boleh dimainkan dalam"],
     "rows": [
       {
         "label": "M4V",
@@ -66,27 +61,15 @@
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "Jarang dalam fail",
-          "Hampir setiap peranti, pelayar dan aplikasi"
-        ]
+        "cells": ["MP4", "Jarang dalam fail", "Hampir setiap peranti, pelayar dan aplikasi"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "QuickTime",
-          "Tidak",
-          "Peranti Apple, banyak pemain dan pelayar"
-        ]
+        "cells": ["QuickTime", "Tidak", "Peranti Apple, banyak pemain dan pelayar"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/mov",
-    "formats/webm"
-  ],
+  "related": ["formats/mp4", "formats/mov", "formats/webm"],
   "faq": [
     {
       "q": "Bolehkah saya menamakan semula fail M4V kepada MP4?",

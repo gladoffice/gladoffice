@@ -3,13 +3,7 @@
   "description": "Reka siaran sosial, risalah, poster, resume dan jemputan daripada templat dalam pelayar. Eksport PNG, JPG, PDF, SVG atau video. Tanpa muat naik atau akaun.",
   "h1": "Reka siaran, poster dan risalah dalam pelayar",
   "lead": "Mulakan dengan templat atau halaman kosong, letakkan teks, imej, bentuk dan carta, kemudian eksport imej, PDF, SVG atau video.",
-  "fan": [
-    "svg",
-    "png",
-    "glad",
-    "jpg",
-    "pdf"
-  ],
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
   "glance": [
     {
       "label": "Saiz imej",
@@ -111,11 +105,5 @@
       "a": "Ya. Pilih **Semua** di bawah Halaman. PDF mengandungi setiap halaman; PNG dan JPG menjadi satu ZIP imej bernombor, dan SVG menjadi ZIP halaman."
     }
   ],
-  "related": [
-    "apps/site",
-    "apps/slides",
-    "apps/image",
-    "apps/svg",
-    "apps/movie"
-  ]
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
 }

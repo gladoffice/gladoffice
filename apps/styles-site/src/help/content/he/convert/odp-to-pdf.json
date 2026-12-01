@@ -62,10 +62,5 @@
       "a": "פתיחת קובצי `.odp` דורשת את ממיר מסמכי Office. אם הוא אינו יכול לפעול בדפדפן שלך או באתר זה, היישום מודיע על כך ודבר אינו נפתח."
     }
   ],
-  "related": [
-    "convert/odp-to-pptx",
-    "convert/pptx-to-pdf",
-    "convert/ppt-to-pdf",
-    "formats/odp"
-  ]
+  "related": ["convert/odp-to-pptx", "convert/pptx-to-pdf", "convert/ppt-to-pdf", "formats/odp"]
 }

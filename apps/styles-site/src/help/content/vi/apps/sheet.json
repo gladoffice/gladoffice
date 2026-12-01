@@ -3,13 +3,7 @@
   "description": "Mở, sửa, lưu XLSX, XLS, ODS và CSV trong trình duyệt. Công thức, biểu đồ, PivotTable và xuất PDF. Không tải lên, không tài khoản, dùng ngoại tuyến.",
   "h1": "Sửa bảng tính Excel, ODS và CSV trong trình duyệt",
   "lead": "Làm việc với công thức, biểu đồ, bảng và PivotTable, rồi lưu lại vào cùng tệp hoặc xuất PDF, CSV hay TSV.",
-  "fan": [
-    "csv",
-    "xls",
-    "xlsx",
-    "ods",
-    "tsv"
-  ],
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
   "glance": [
     {
       "label": "Định dạng cũ",
@@ -129,10 +123,5 @@
       "a": "Có. `.csv` hoặc `.tsv` mặc định mở trong ứng dụng Bảng tính. Chọn Tệp › Mở bằng rồi [Mã và văn bản](apps/text) để sửa văn bản thô."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/slides",
-    "apps/pdf",
-    "apps/text"
-  ]
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
 }

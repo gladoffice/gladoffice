@@ -3,13 +3,7 @@
   "description": "Baca notebook Jupyter beserta output, bagan, dan tabel tanpa Python atau server. Simpan sebagai HTML, PDF, atau skrip Python. Gratis, offline, tanpa unggah.",
   "h1": "Baca notebook Jupyter tanpa memasang Jupyter",
   "lead": "Buka berkas `.ipynb` dan lihat Markdown, kode berwarna, serta output tersimpannya, termasuk bagan dan tabel. Simpan sebagai halaman web, PDF, atau skrip Python.",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "Menjalankan kode",
@@ -107,9 +101,5 @@
       "a": "Bisa. Notebook apa pun dalam format standar dibuka beserta Markdown dan output-nya."
     }
   ],
-  "related": [
-    "apps/text",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

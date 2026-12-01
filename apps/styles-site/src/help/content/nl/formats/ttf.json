@@ -68,20 +68,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Contouren",
-      "Gecomprimeerd",
-      "Geschikt voor"
-    ],
+    "columns": ["Formaat", "Contouren", "Gecomprimeerd", "Geschikt voor"],
     "rows": [
       {
         "label": "TTF",
-        "cells": [
-          "TrueType (kwadratische krommen)",
-          "Nee",
-          "Installatie op een computer"
-        ]
+        "cells": ["TrueType (kwadratische krommen)", "Nee", "Installatie op een computer"]
       },
       {
         "label": "OTF",
@@ -93,19 +84,11 @@
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Beide, in een webverpakking",
-          "Ja, Brotli",
-          "Websites"
-        ]
+        "cells": ["Beide, in een webverpakking", "Ja, Brotli", "Websites"]
       }
     ]
   },
-  "related": [
-    "formats/otf",
-    "formats/woff2",
-    "formats/woff"
-  ],
+  "related": ["formats/otf", "formats/woff2", "formats/woff"],
   "faq": [
     {
       "q": "Waarom opent mijn TTF-bestand niet?",

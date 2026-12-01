@@ -49,42 +49,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Nén",
-      "Độ trong suốt",
-      "Kích thước thường gặp"
-    ],
+    "columns": ["Định dạng", "Nén", "Độ trong suốt", "Kích thước thường gặp"],
     "rows": [
       {
         "label": "BMP",
-        "cells": [
-          "Thường không có",
-          "Chỉ ở biến thể 32-bit",
-          "Lớn nhất"
-        ]
+        "cells": ["Thường không có", "Chỉ ở biến thể 32-bit", "Lớn nhất"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Không mất dữ liệu",
-          "Có",
-          "Nhỏ hơn nhiều"
-        ]
+        "cells": ["Không mất dữ liệu", "Có", "Nhỏ hơn nhiều"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Mất dữ liệu",
-          "Không",
-          "Nhỏ nhất cho ảnh chụp"
-        ]
+        "cells": ["Mất dữ liệu", "Không", "Nhỏ nhất cho ảnh chụp"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/ico",
-    "formats/jpg"
-  ]
+  "related": ["formats/png", "formats/ico", "formats/jpg"]
 }

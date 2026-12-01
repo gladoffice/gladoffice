@@ -59,18 +59,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Pole",
-      "Otevře se v"
-    ],
+    "columns": ["Formát", "Pole", "Otevře se v"],
     "rows": [
       {
         "label": "VCF",
-        "cells": [
-          "Pevná kontaktní pole s typy",
-          "Telefony, poštovní a kontaktní programy"
-        ]
+        "cells": ["Pevná kontaktní pole s typy", "Telefony, poštovní a kontaktní programy"]
       },
       {
         "label": "CSV",
@@ -81,10 +74,7 @@
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Libovolné sloupce",
-          "Tabulkové programy"
-        ]
+        "cells": ["Libovolné sloupce", "Tabulkové programy"]
       }
     ]
   },
@@ -98,9 +88,5 @@
       "a": "Aplikace Kalendář a kontakty dekóduje text quoted-printable ve vCard 2.1 ve znakové sadě uvedené vizitkou, takže diakritika obvykle vyjde správně. Pokud znaková sada není uvedena, čte UTF-8."
     }
   ],
-  "related": [
-    "formats/ics",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
 }

@@ -45,20 +45,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Zawiera",
-      "Jednostki",
-      "Typowe zastosowanie"
-    ],
+    "columns": ["Format", "Zawiera", "Jednostki", "Typowe zastosowanie"],
     "rows": [
       {
         "label": "STL",
-        "cells": [
-          "Tylko trójkąty",
-          "Brak",
-          "Druk 3D"
-        ]
+        "cells": ["Tylko trójkąty", "Brak", "Druk 3D"]
       },
       {
         "label": "OBJ",
@@ -70,19 +61,11 @@
       },
       {
         "label": "GLB",
-        "cells": [
-          "Siatki, materiały, tekstury, animacja",
-          "Metry",
-          "Internet, AR i gry"
-        ]
+        "cells": ["Siatki, materiały, tekstury, animacja", "Metry", "Internet, AR i gry"]
       },
       {
         "label": "3MF",
-        "cells": [
-          "Siatki, kolory, materiały, ustawienia druku",
-          "Ustawione w pliku",
-          "Druk 3D"
-        ]
+        "cells": ["Siatki, kolory, materiały, ustawienia druku", "Ustawione w pliku", "Druk 3D"]
       }
     ]
   },
@@ -96,9 +79,5 @@
       "a": "Liczby STL zwykle oznaczają milimetry, a glTF odczytuje je jako metry. Aplikacja nie skaluje, więc część 100 mm staje się 100 m. Przeskaluj przez 0.001 w drugim programie."
     }
   ],
-  "related": [
-    "formats/obj",
-    "formats/glb",
-    "formats/gltf"
-  ]
+  "related": ["formats/obj", "formats/glb", "formats/gltf"]
 }

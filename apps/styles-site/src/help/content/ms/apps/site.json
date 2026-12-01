@@ -3,13 +3,7 @@
   "description": "Reka laman web, halaman pendaratan dan skrin aplikasi pada kanvas, kemudian eksport HTML dan CSS responsif. Percuma dalam pelayar, tanpa muat naik atau akaun.",
   "h1": "Reka laman web atau aplikasi dan eksport sebagai HTML",
   "lead": "Susun halaman pada kanvas, semak pada lebar komputer, tablet dan telefon, dan eksport folder HTML dan CSS yang boleh diletakkan pada mana-mana hos web.",
-  "fan": [
-    "png",
-    "glad",
-    "html",
-    "css",
-    "pdf"
-  ],
+  "fan": ["png", "glad", "html", "css", "pdf"],
   "glance": [
     {
       "label": "Kanvas",
@@ -104,9 +98,5 @@
       "a": "Ya. Eksport ialah HTML dan CSS biasa. Anda boleh membuka fail `.html` dalam [aplikasi Kod & Teks](apps/text)."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/text",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/text", "apps/svg"]
 }

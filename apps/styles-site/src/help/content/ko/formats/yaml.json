@@ -65,53 +65,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "주석",
-      "구조",
-      "일반적인 용도"
-    ],
+    "columns": ["형식", "주석", "구조", "일반적인 용도"],
     "rows": [
       {
         "label": "YAML",
-        "cells": [
-          "예",
-          "들여쓰기",
-          "CI 파이프라인, Kubernetes, Ansible"
-        ]
+        "cells": ["예", "들여쓰기", "CI 파이프라인, Kubernetes, Ansible"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "아니요",
-          "괄호와 따옴표",
-          "웹 API, 앱 데이터"
-        ]
+        "cells": ["아니요", "괄호와 따옴표", "웹 API, 앱 데이터"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "예",
-          "대괄호로 표시한 섹션",
-          "`Cargo.toml`과 같은 프로젝트 설정"
-        ]
+        "cells": ["예", "대괄호로 표시한 섹션", "`Cargo.toml`과 같은 프로젝트 설정"]
       },
       {
         "label": "INI",
-        "cells": [
-          "예",
-          "섹션과 key = value 줄",
-          "이전 Windows 및 앱 설정"
-        ]
+        "cells": ["예", "섹션과 key = value 줄", "이전 Windows 및 앱 설정"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/toml",
-    "formats/xml",
-    "formats/ini"
-  ],
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
   "faq": [
     {
       "q": "코드 및 텍스트는 입력 중에 YAML을 검사하나요?",

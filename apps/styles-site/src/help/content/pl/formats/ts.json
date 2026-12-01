@@ -58,10 +58,5 @@
       "a": "Sprawdź rozmiar i zawartość. TypeScript to niewielki tekst ze słowami takimi jak `import`, `function` lub `interface`; wideo zwykle jest duże i wygląda w edytorze tekstu jak losowe bajty."
     }
   ],
-  "related": [
-    "formats/js",
-    "formats/json",
-    "formats/html",
-    "formats/mp4"
-  ]
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
 }

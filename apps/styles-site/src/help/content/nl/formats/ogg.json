@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Codec",
-      "Sterk in",
-      "Speelt af op"
-    ],
+    "columns": ["Formaat", "Codec", "Sterk in", "Speelt af op"],
     "rows": [
       {
         "label": "OGG (Vorbis)",
@@ -88,11 +83,7 @@
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Compatibiliteit",
-          "Bijna alles"
-        ]
+        "cells": ["MP3", "Compatibiliteit", "Bijna alles"]
       },
       {
         "label": "M4A",
@@ -104,11 +95,7 @@
       }
     ]
   },
-  "related": [
-    "formats/opus",
-    "formats/mp3",
-    "formats/flac"
-  ],
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
   "faq": [
     {
       "q": "Blijven de tags behouden?",

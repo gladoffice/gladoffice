@@ -47,12 +47,7 @@
       "text": "Frames die niet veranderen, worden samengevoegd tot één langer frame, waardoor stilstaande dia's klein blijven."
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "Hoe houd ik de GIF klein?",

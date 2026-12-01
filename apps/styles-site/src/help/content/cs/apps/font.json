@@ -3,13 +3,7 @@
   "description": "Prohlížejte TTF, OTF, WOFF a WOFF2 v prohlížeči: název, licence, glyfy, proměnné osy. Převádějte na WOFF2 nebo TTF. Bez nahrávání a účtu.",
   "h1": "Prohlížejte písma a převádějte je na WOFF2 nebo TTF",
   "lead": "Otevřete písmo TrueType, OpenType, WOFF nebo WOFF2, přečtěte názvy a licenci, vyzkoušejte sedm velikostí a prohlédněte všechny znaky. Uložte jej jako WOFF2 pro web nebo jako písmo pro počítač.",
-  "fan": [
-    "woff",
-    "otf",
-    "ttf",
-    "woff2",
-    "css"
-  ],
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
   "glance": [
     {
       "label": "Upravuje písmo",
@@ -100,9 +94,5 @@
       "a": "Ne. Aplikace Písmo nepřevádí obrysy CFF na obrysy TrueType."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/site",
-    "apps/text"
-  ]
+  "related": ["apps/design", "apps/site", "apps/text"]
 }

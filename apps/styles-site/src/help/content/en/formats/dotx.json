@@ -8,24 +8,17 @@
     {
       "label": "Extension",
       "value": "`.dotx` (`.dotm` for a template with macros)",
-      "src": [
-        "apps/web/src/file-kind.ts editors.docs"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.docs"]
     },
     {
       "label": "Media type",
       "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.template`",
-      "src": [
-        "apps/web/src/file-kind.ts mimeKinds",
-        "apps/docs/src/web/docs-formats.ts"
-      ]
+      "src": ["apps/web/src/file-kind.ts mimeKinds", "apps/docs/src/web/docs-formats.ts"]
     },
     {
       "label": "Made by",
       "value": "Microsoft, standardised by Ecma and ISO",
-      "src": [
-        "general: Office Open XML, ECMA-376 and ISO/IEC 29500"
-      ]
+      "src": ["general: Office Open XML, ECMA-376 and ISO/IEC 29500"]
     },
     {
       "label": "Kind of file",
@@ -75,9 +68,7 @@
         },
         {
           "text": "A DOTM keeps its macros on save, and they never run.",
-          "src": [
-            "docs/spec/docs-format-entry.md"
-          ]
+          "src": ["docs/spec/docs-format-entry.md"]
         }
       ]
     }
@@ -86,10 +77,7 @@
     {
       "app": "doc",
       "text": "Opens and edits DOTX and DOTM templates, saves them back as templates, and saves new documents from them as DOCX.",
-      "src": [
-        "docs/spec/docs-format-entry.md",
-        "apps/docs/src/web/save-as.ts docsSaveFormats"
-      ]
+      "src": ["docs/spec/docs-format-entry.md", "apps/docs/src/web/save-as.ts docsSaveFormats"]
     }
   ],
   "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]

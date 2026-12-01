@@ -3,13 +3,7 @@
   "description": "Edite fotos com camadas, seleções, pincéis, retoques e curvas. Abre PSD, HEIC, TIFF e AVIF. Grátis, sem envio nem conta, funciona offline.",
   "h1": "Edite fotos e imagens no navegador, com camadas",
   "lead": "Abra uma foto, uma captura de tela ou um arquivo Photoshop, edite com camadas, seleções, pincéis e ferramentas de retoque e salve como PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP ou ICO.",
-  "fan": [
-    "webp",
-    "png",
-    "jpg",
-    "psd",
-    "heic"
-  ],
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
   "glance": [
     {
       "label": "Salva como PNG",
@@ -222,9 +216,5 @@
       "a": "Use **IA** quando o objeto a remover estiver sobre linhas ou bordas, como uma pessoa em frente a uma cerca. Deixe a opção desativada em áreas extensas com textura, como grama ou cascalho, e em manchas pequenas. O preenchimento pela textura mantém a resolução total nesses casos, enquanto o modelo trabalha em um quadrado de 512 px de lado ao redor da área."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
 }

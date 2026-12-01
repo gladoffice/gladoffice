@@ -59,48 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "מאקרו",
-      "תבנית"
-    ],
+    "columns": ["פורמט", "מאקרו", "תבנית"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "לא",
-          "לא"
-        ]
+        "cells": ["לא", "לא"]
       },
       {
         "label": "DOCM",
-        "cells": [
-          "כן",
-          "לא"
-        ]
+        "cells": ["כן", "לא"]
       },
       {
         "label": "DOTX",
-        "cells": [
-          "לא",
-          "כן"
-        ]
+        "cells": ["לא", "כן"]
       },
       {
         "label": "DOTM",
-        "cells": [
-          "כן",
-          "כן"
-        ]
+        "cells": ["כן", "כן"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/dotx",
-    "formats/xlsm",
-    "formats/pptm"
-  ],
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
   "faq": [
     {
       "q": "האם בטוח לפתוח קובץ DOCM ב-GladOffice?",

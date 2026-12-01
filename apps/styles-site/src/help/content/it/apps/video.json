@@ -3,13 +3,7 @@
   "description": "Riproduci MP4, WebM, MOV e M4V nel browser. Taglia una parte, salva un fotogramma PNG e converti in WebM, MP4 o GIF animata. Gratis, senza upload né account.",
   "h1": "Riproduci, taglia e converti video nel browser",
   "lead": "Apri un video, avanzalo fotogramma per fotogramma, segna la parte che ti serve e salvala in WebM, MP4 o GIF animata.",
-  "fan": [
-    "mov",
-    "webm",
-    "mp4",
-    "gif",
-    "m4v"
-  ],
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
   "glance": [
     {
       "label": "Nuovo documento",
@@ -97,9 +91,5 @@
       "a": "Non in questa app. Riproduce e converte un file senza modificarlo: il menu File ha Apri, Apri con e Salva con nome, ma non Salva. Per creare un video con testo, musica e transizioni usa [Video](apps/movie), che costruisce un nuovo video da scene e può contenere la tua clip."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/image",
-    "apps/movie"
-  ]
+  "related": ["apps/audio", "apps/image", "apps/movie"]
 }

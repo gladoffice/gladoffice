@@ -59,54 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Thuộc tính",
-      "Chú thích",
-      "Công dụng phổ biến"
-    ],
+    "columns": ["Định dạng", "Thuộc tính", "Chú thích", "Công dụng phổ biến"],
     "rows": [
       {
         "label": "XML",
-        "cells": [
-          "Có",
-          "Có",
-          "Tài liệu, nguồn tin, dữ liệu doanh nghiệp"
-        ]
+        "cells": ["Có", "Có", "Tài liệu, nguồn tin, dữ liệu doanh nghiệp"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "Không",
-          "Không",
-          "API web và dữ liệu ứng dụng"
-        ]
+        "cells": ["Không", "Không", "API web và dữ liệu ứng dụng"]
       },
       {
         "label": "YAML",
-        "cells": [
-          "Không",
-          "Có",
-          "Tệp cấu hình"
-        ]
+        "cells": ["Không", "Có", "Tệp cấu hình"]
       },
       {
         "label": "HTML",
-        "cells": [
-          "Có",
-          "Có",
-          "Trang web, với bộ thẻ cố định"
-        ]
+        "cells": ["Có", "Có", "Trang web, với bộ thẻ cố định"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/html",
-    "formats/svg",
-    "formats/musicxml"
-  ],
+  "related": ["formats/json", "formats/yaml", "formats/html", "formats/svg", "formats/musicxml"],
   "faq": [
     {
       "q": "Tôi có thể mở SVG hoặc MusicXML ở đây không?",

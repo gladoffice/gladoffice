@@ -3,13 +3,7 @@
   "description": "无需Python或服务器，阅读Jupyter笔记本及其输出、图表和表格。另存为HTML、PDF或Python脚本。免费，可离线，无需上传。",
   "h1": "无需安装Jupyter，即可阅读Jupyter笔记本",
   "lead": "打开`.ipynb`文件，查看Markdown、高亮代码和已保存的输出，包括图表和表格。可另存为网页、PDF或Python脚本。",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "运行代码",
@@ -107,9 +101,5 @@
       "a": "可以。任何采用标准格式的笔记本都能打开，显示其中的Markdown和输出。"
     }
   ],
-  "related": [
-    "apps/text",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

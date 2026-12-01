@@ -98,42 +98,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Vrstvy",
-      "Bezeztrátová",
-      "Otevře se v"
-    ],
+    "columns": ["Formát", "Vrstvy", "Bezeztrátová", "Otevře se v"],
     "rows": [
       {
         "label": "PSD",
-        "cells": [
-          "Ano",
-          "Ano",
-          "Photoshop a editory podporující vrstvy"
-        ]
+        "cells": ["Ano", "Ano", "Photoshop a editory podporující vrstvy"]
       },
       {
         "label": "TIFF",
-        "cells": [
-          "Jen s rozšířeními Photoshopu",
-          "Ano",
-          "Většina obrázkových programů"
-        ]
+        "cells": ["Jen s rozšířeními Photoshopu", "Ano", "Většina obrázkových programů"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Ne",
-          "Ano",
-          "Všude"
-        ]
+        "cells": ["Ne", "Ano", "Všude"]
       }
     ]
   },
-  "related": [
-    "formats/tiff",
-    "formats/png",
-    "formats/jpg"
-  ]
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
 }

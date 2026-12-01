@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.woff2`",
-      "src": [
-        "apps/web/src/file-kind.ts font"
-      ]
+      "src": ["apps/web/src/file-kind.ts font"]
     },
     {
       "label": "Media type",
@@ -23,23 +21,17 @@
     {
       "label": "Made by",
       "value": "W3C Web Fonts Working Group, from work at Google",
-      "src": [
-        "general: W3C WOFF File Format 2.0 Recommendation"
-      ]
+      "src": ["general: W3C WOFF File Format 2.0 Recommendation"]
     },
     {
       "label": "Kind of file",
       "value": "An sfnt font's tables in one Brotli stream, with optional transforms of the outline tables",
-      "src": [
-        "general: W3C WOFF File Format 2.0, sections 4 and 5"
-      ]
+      "src": ["general: W3C WOFF File Format 2.0, sections 4 and 5"]
     },
     {
       "label": "Standard",
       "value": "W3C Recommendation (2018)",
-      "src": [
-        "general: W3C WOFF File Format 2.0 Recommendation, March 2018"
-      ]
+      "src": ["general: W3C WOFF File Format 2.0 Recommendation, March 2018"]
     }
   ],
   "sections": [
@@ -49,9 +41,7 @@
         "WOFF2 holds the same font as a TTF or OTF, packed tighter than WOFF. All tables go into one Brotli stream, and the `glyf` and `loca` outline tables are usually rewritten in a compact form before compression. A browser undoes both steps and gets a working font back.",
         "Every current browser reads WOFF2. Operating systems do not install it, so to use a WOFF2 font in a desktop program you convert it back to TTF or OTF."
       ],
-      "src": [
-        "general: W3C WOFF File Format 2.0; browser and operating system support"
-      ]
+      "src": ["general: W3C WOFF File Format 2.0; browser and operating system support"]
     },
     {
       "h2": "How GladOffice reads and writes WOFF2",
@@ -66,10 +56,7 @@
         },
         {
           "text": "A WOFF2 that uses the optional `hmtx` transform, or that holds a font collection, cannot be opened.",
-          "src": [
-            "docs/spec/viewers.md › Font",
-            "packages/fonts/src/woff2.ts"
-          ]
+          "src": ["docs/spec/viewers.md › Font", "packages/fonts/src/woff2.ts"]
         },
         {
           "text": "Writing uses GladOffice's own WOFF2 writer and Brotli compressor, loaded only on Save As WOFF2. It stores every table without a transform, so its files are valid but larger than those of Google's encoder.",
@@ -86,44 +73,26 @@
     {
       "app": "font",
       "text": "Decodes the WOFF2, shows the font's names, licence, glyphs and variable axes, and saves it as TTF or OTF for a desktop.",
-      "src": [
-        "docs/spec/viewers.md › Font",
-        "packages/viewer-font/src/viewer.svelte.ts converters"
-      ]
+      "src": ["docs/spec/viewers.md › Font", "packages/viewer-font/src/viewer.svelte.ts converters"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Compression",
-      "For"
-    ],
+    "columns": ["Format", "Compression", "For"],
     "rows": [
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli and outline transforms",
-          "Websites today"
-        ]
+        "cells": ["Brotli and outline transforms", "Websites today"]
       },
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, per table",
-          "Older websites, fallback"
-        ]
+        "cells": ["zlib, per table", "Older websites, fallback"]
       },
       {
         "label": "TTF or OTF",
-        "cells": [
-          "None",
-          "Installing on a computer"
-        ]
+        "cells": ["None", "Installing on a computer"]
       }
     ],
-    "src": [
-      "general: W3C WOFF 1.0 and WOFF 2.0 Recommendations"
-    ]
+    "src": ["general: W3C WOFF 1.0 and WOFF 2.0 Recommendations"]
   },
   "related": ["formats/woff", "formats/ttf", "formats/otf"],
   "faq": [

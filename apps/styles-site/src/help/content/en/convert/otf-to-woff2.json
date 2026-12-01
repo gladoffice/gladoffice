@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert OTF to WOFF2",
     "text": "Browsers can load an OTF, but it is not compressed. A WOFF2 holds the same OpenType font in a Brotli stream, so your pages load faster. Type foundries often deliver OTF for print, and you need WOFF2 for the web.",
-    "src": [
-      "general: W3C WOFF File Format 2.0; font distribution practice"
-    ]
+    "src": ["general: W3C WOFF File Format 2.0; font distribution practice"]
   },
   "steps": [
     {
@@ -25,10 +23,7 @@
     {
       "title": "Save as WOFF2",
       "text": "Choose File › Save As and pick **Web Font (.woff2)**. Choose where to save; the tab stays on the OTF.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_woff2",
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["apps/web/src/i18n/en.ts saveFormat_woff2", "docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
@@ -48,29 +43,21 @@
     },
     {
       "text": "The font's flavour: the WOFF2 says it holds an OpenType CFF font, and decodes back to an OTF.",
-      "src": [
-        "packages/viewer-font/src/woff2-write.ts flavor"
-      ]
+      "src": ["packages/viewer-font/src/woff2-write.ts flavor"]
     },
     {
       "text": "Names, version and licence text.",
-      "src": [
-        "packages/viewer-font/tests/font.test.ts Save As WOFF2 decodes back to the same sfnt"
-      ]
+      "src": ["packages/viewer-font/tests/font.test.ts Save As WOFF2 decodes back to the same sfnt"]
     }
   ],
   "changes": [
     {
       "text": "The file is Brotli-compressed with GladOffice's own compressor, which packs less tightly than Google's encoder.",
-      "src": [
-        "packages/viewer-font/src/brotli.ts"
-      ]
+      "src": ["packages/viewer-font/src/brotli.ts"]
     },
     {
       "text": "Every glyph is kept: nothing is subset, so a font with many scripts stays large.",
-      "src": [
-        "packages/viewer-font/src/woff2-write.ts"
-      ]
+      "src": ["packages/viewer-font/src/woff2-write.ts"]
     }
   ],
   "related": [

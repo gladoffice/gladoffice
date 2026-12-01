@@ -72,12 +72,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "प्रारूप",
-      "इसमें क्या होता है",
-      "लेआउट",
-      "सबसे उपयुक्त"
-    ],
+    "columns": ["प्रारूप", "इसमें क्या होता है", "लेआउट", "सबसे उपयुक्त"],
     "rows": [
       {
         "label": "HTML",
@@ -123,10 +118,5 @@
       "a": "कोई नहीं। `.htm` उन सिस्टम से आया है जहाँ सिर्फ़ तीन-अक्षर एक्सटेंशन की अनुमति थी। GladOffice दोनों समान तरह खोलता है।"
     }
   ],
-  "related": [
-    "formats/css",
-    "formats/js",
-    "formats/md",
-    "formats/xml"
-  ]
+  "related": ["formats/css", "formats/js", "formats/md", "formats/xml"]
 }

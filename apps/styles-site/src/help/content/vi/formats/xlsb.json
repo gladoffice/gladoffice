@@ -49,32 +49,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Ô được lưu dưới dạng",
-      "Được đọc bởi"
-    ],
+    "columns": ["Định dạng", "Ô được lưu dưới dạng", "Được đọc bởi"],
     "rows": [
       {
         "label": "XLSB",
-        "cells": [
-          "Bản ghi nhị phân",
-          "Excel và một số chương trình khác"
-        ]
+        "cells": ["Bản ghi nhị phân", "Excel và một số chương trình khác"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "XML",
-          "Excel và hầu hết chương trình bảng tính"
-        ]
+        "cells": ["XML", "Excel và hầu hết chương trình bảng tính"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Bản ghi nhị phân trong một tệp",
-          "Excel và hầu hết chương trình bảng tính"
-        ]
+        "cells": ["Bản ghi nhị phân trong một tệp", "Excel và hầu hết chương trình bảng tính"]
       }
     ]
   },
@@ -88,9 +75,5 @@
       "a": "Không. GladOffice không bao giờ chạy macro và bản sao `.xlsx` không giữ chúng."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
 }

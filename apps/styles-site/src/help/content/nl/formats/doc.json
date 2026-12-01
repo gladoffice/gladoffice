@@ -67,28 +67,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Bestandstype",
-      "Opent in GladOffice",
-      "Geschikt voor"
-    ],
+    "columns": ["Formaat", "Bestandstype", "Opent in GladOffice", "Geschikt voor"],
     "rows": [
       {
         "label": "DOC",
-        "cells": [
-          "Binair",
-          "Via de converter",
-          "Oude documenten en oude Word-versies"
-        ]
+        "cells": ["Binair", "Via de converter", "Oude documenten en oude Word-versies"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP met XML",
-          "Direct",
-          "Documenten van nu"
-        ]
+        "cells": ["ZIP met XML", "Direct", "Documenten van nu"]
       },
       {
         "label": "RTF",
@@ -100,9 +87,5 @@
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/rtf",
-    "formats/odt"
-  ]
+  "related": ["formats/docx", "formats/rtf", "formats/odt"]
 }

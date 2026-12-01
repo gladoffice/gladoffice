@@ -3,13 +3,7 @@
   "description": "Lisez les scans DjVu et documents XPS page par page, puis enregistrez toutes les pages en PDF ou la page actuelle en PNG. Sans logiciel à installer.",
   "h1": "Lisez les documents DjVu et XPS et enregistrez-les en PDF",
   "lead": "Ouvrez un livre ou scan DjVu, ou un document XPS imprimé depuis Windows, et parcourez ses pages en défilement continu. Enregistrez tout le document en PDF ou la page actuelle en PNG.",
-  "fan": [
-    "djv",
-    "djvu",
-    "pdf",
-    "xps",
-    "oxps"
-  ],
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
   "glance": [
     {
       "label": "Formats non ouverts",
@@ -90,9 +84,5 @@
       "a": "Un lien web s’ouvre dans un nouvel onglet au clic. Les autres types de liens sont ignorés."
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/ebook",
-    "apps/cad"
-  ]
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
 }

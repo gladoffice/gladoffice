@@ -45,20 +45,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Bevat",
-      "Eenheden",
-      "Gebruikelijk gebruik"
-    ],
+    "columns": ["Formaat", "Bevat", "Eenheden", "Gebruikelijk gebruik"],
     "rows": [
       {
         "label": "STL",
-        "cells": [
-          "Alleen driehoeken",
-          "Geen",
-          "3D-printen"
-        ]
+        "cells": ["Alleen driehoeken", "Geen", "3D-printen"]
       },
       {
         "label": "OBJ",
@@ -70,11 +61,7 @@
       },
       {
         "label": "GLB",
-        "cells": [
-          "Meshes, materialen, texturen, animatie",
-          "Meters",
-          "Web, AR en games"
-        ]
+        "cells": ["Meshes, materialen, texturen, animatie", "Meters", "Web, AR en games"]
       },
       {
         "label": "3MF",
@@ -96,9 +83,5 @@
       "a": "STL-getallen zijn meestal millimeters, terwijl glTF ze als meters leest. De app schaalt niet om, dus een onderdeel van 100 mm wordt 100 m. Schaal het in het andere programma met een factor 0.001."
     }
   ],
-  "related": [
-    "formats/obj",
-    "formats/glb",
-    "formats/gltf"
-  ]
+  "related": ["formats/obj", "formats/glb", "formats/gltf"]
 }

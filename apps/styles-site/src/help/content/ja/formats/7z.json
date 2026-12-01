@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "圧縮",
-      "暗号化",
-      "GladOfficeでの対応"
-    ],
+    "columns": ["形式", "圧縮", "暗号化", "GladOfficeでの対応"],
     "rows": [
       {
         "label": "7z",
@@ -94,11 +89,7 @@
       },
       {
         "label": "RAR",
-        "cells": [
-          "独自方式",
-          "AES",
-          "開けない"
-        ]
+        "cells": ["独自方式", "AES", "開けない"]
       }
     ]
   },
@@ -112,9 +103,5 @@
       "a": "ソリッド7zでは複数ファイルが同じブロックに圧縮され、目的のファイルに到達するにはブロック全体を展開します。そのブロックは保持するため、同じブロックの他のファイルはすぐに開けます。"
     }
   ],
-  "related": [
-    "formats/zip",
-    "formats/tar",
-    "formats/gz"
-  ]
+  "related": ["formats/zip", "formats/tar", "formats/gz"]
 }

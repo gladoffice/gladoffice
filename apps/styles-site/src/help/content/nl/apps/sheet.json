@@ -3,13 +3,7 @@
   "description": "Open, bewerk en bewaar XLSX, XLS, ODS en CSV in je browser. Formules, grafieken, draaitabellen en PDF-export. Zonder upload of account, werkt offline.",
   "h1": "Bewerk Excel-, ODS- en CSV-spreadsheets in je browser",
   "lead": "Werk met formules, grafieken, tabellen en draaitabellen en sla terug op in hetzelfde bestand of exporteer PDF, CSV of TSV.",
-  "fan": [
-    "csv",
-    "xls",
-    "xlsx",
-    "ods",
-    "tsv"
-  ],
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
   "glance": [
     {
       "label": "Oude formaten",
@@ -129,10 +123,5 @@
       "a": "Ja. Een `.csv` of `.tsv` opent standaard in de app Spreadsheet. Kies Bestand › Openen met en selecteer [Code en tekst](apps/text) om de ruwe tekst te bewerken."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/slides",
-    "apps/pdf",
-    "apps/text"
-  ]
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
 }

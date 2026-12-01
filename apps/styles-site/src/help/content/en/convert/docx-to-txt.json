@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert DOCX to TXT",
     "text": "Plain text opens in every editor and on every system, and it is what many forms, databases, scripts, subtitle tools and word counters take. It carries no hidden formatting or metadata.",
-    "src": [
-      "general: plain text files and UTF-8, RFC 3629"
-    ]
+    "src": ["general: plain text files and UTF-8, RFC 3629"]
   },
   "steps": [
     {
@@ -23,9 +21,7 @@
     {
       "title": "Save as Plain Text",
       "text": "Choose File › Save As…. Under **Save as type**, pick Plain Text (.txt). The dialog warns that only the text and basic structure are kept.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_txt, saveFormatNoticeLossy"
-      ]
+      "src": ["apps/web/src/i18n/en.ts saveFormat_txt, saveFormatNoticeLossy"]
     },
     {
       "title": "Choose where to save",
@@ -40,21 +36,15 @@
   "kept": [
     {
       "text": "The text of every paragraph, heading and list item, one line each.",
-      "src": [
-        "apps/docs/src/web/save-as.ts plainText"
-      ]
+      "src": ["apps/docs/src/web/save-as.ts plainText"]
     },
     {
       "text": "Tables, one line per row with the cells separated by tabs, so they paste into a spreadsheet.",
-      "src": [
-        "apps/docs/src/web/save-as.ts plainText (docTable)"
-      ]
+      "src": ["apps/docs/src/web/save-as.ts plainText (docTable)"]
     },
     {
       "text": "Line breaks inside a paragraph.",
-      "src": [
-        "apps/docs/src/web/save-as.ts plainText (hardBreak)"
-      ]
+      "src": ["apps/docs/src/web/save-as.ts plainText (hardBreak)"]
     },
     {
       "text": "Every script and language, encoded as UTF-8.",
@@ -81,9 +71,7 @@
     },
     {
       "text": "List bullets and numbers are not written as characters.",
-      "src": [
-        "apps/docs/src/web/save-as.ts plainText"
-      ]
+      "src": ["apps/docs/src/web/save-as.ts plainText"]
     },
     {
       "text": "Lines end with LF, the Linux and macOS line ending; Notepad on current Windows reads it.",
@@ -99,9 +87,7 @@
       "paragraphs": [
         "If you want to keep headings, lists and links as readable marks, save as Markdown instead; see [DOCX to Markdown](convert/docx-to-md). If fonts and bold must stay but the file must be simple, see [DOCX to RTF](convert/docx-to-rtf)."
       ],
-      "src": [
-        "apps/docs/src/web/save-as.ts docsSaveFormats"
-      ]
+      "src": ["apps/docs/src/web/save-as.ts docsSaveFormats"]
     }
   ],
   "faq": [

@@ -65,22 +65,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Soubory",
-      "Materiály a textury",
-      "Animace",
-      "Typické použití"
-    ],
+    "columns": ["Formát", "Soubory", "Materiály a textury", "Animace", "Typické použití"],
     "rows": [
       {
         "label": "GLB",
-        "cells": [
-          "Jeden binární soubor",
-          "Ano, uvnitř",
-          "Ano",
-          "Web, AR, hry"
-        ]
+        "cells": ["Jeden binární soubor", "Ano, uvnitř", "Ano", "Web, AR, hry"]
       },
       {
         "label": "glTF",
@@ -102,18 +91,9 @@
       },
       {
         "label": "STL",
-        "cells": [
-          "Jeden soubor, textový nebo binární",
-          "Ne",
-          "Ne",
-          "3D tisk"
-        ]
+        "cells": ["Jeden soubor, textový nebo binární", "Ne", "Ne", "3D tisk"]
       }
     ]
   },
-  "related": [
-    "formats/gltf",
-    "formats/obj",
-    "formats/stl"
-  ]
+  "related": ["formats/gltf", "formats/obj", "formats/stl"]
 }

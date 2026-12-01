@@ -58,10 +58,5 @@
       "a": "उसका आकार और सामग्री देखें। TypeScript छोटा पाठ है जिसमें `import`, `function` या `interface` जैसे शब्द होते हैं; वीडियो आम तौर पर बड़ा होता है और पाठ एडिटर में बेतरतीब बाइट जैसा दिखता है।"
     }
   ],
-  "related": [
-    "formats/js",
-    "formats/json",
-    "formats/html",
-    "formats/mp4"
-  ]
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
 }

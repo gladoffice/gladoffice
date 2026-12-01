@@ -47,32 +47,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Memuat makro",
-      "Dibuka sebagai"
-    ],
+    "columns": ["Format", "Memuat makro", "Dibuka sebagai"],
     "rows": [
       {
         "label": "PPTM",
-        "cells": [
-          "Ya",
-          "Presentasi"
-        ]
+        "cells": ["Ya", "Presentasi"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Tidak",
-          "Presentasi"
-        ]
+        "cells": ["Tidak", "Presentasi"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "Tidak",
-          "Peragaan slide"
-        ]
+        "cells": ["Tidak", "Peragaan slide"]
       }
     ]
   },
@@ -86,9 +73,5 @@
       "a": "Makro adalah program, jadi buka PPTM di PowerPoint hanya dari orang tepercaya dan biarkan makro nonaktif saat PowerPoint bertanya. Melihatnya di GladOffice tidak menjalankan makro."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/potx"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
 }

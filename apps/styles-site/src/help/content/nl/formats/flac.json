@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Compressie",
-      "Tags",
-      "Geschikt voor"
-    ],
+    "columns": ["Formaat", "Compressie", "Tags", "Geschikt voor"],
     "rows": [
       {
         "label": "FLAC",
@@ -80,27 +75,15 @@
       },
       {
         "label": "WAV",
-        "cells": [
-          "Geen",
-          "Weinig ondersteuning",
-          "Opnemen en bewerken"
-        ]
+        "cells": ["Geen", "Weinig ondersteuning", "Opnemen en bewerken"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Met verlies",
-          "ID3",
-          "Overal afspelen"
-        ]
+        "cells": ["Met verlies", "ID3", "Overal afspelen"]
       },
       {
         "label": "Apple Lossless (M4A)",
-        "cells": [
-          "Verliesvrij",
-          "MP4-tags",
-          "Verliesvrije muziek op Apple-apparaten"
-        ]
+        "cells": ["Verliesvrij", "MP4-tags", "Verliesvrije muziek op Apple-apparaten"]
       }
     ]
   },
@@ -114,9 +97,5 @@
       "a": "Niet na een bewerking. De FLAC die de Audio-app schrijft bevat alleen het blok `STREAMINFO`. Opslaan zonder wijzigingen schrijft het oorspronkelijke bestand terug."
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/mp3",
-    "formats/ogg"
-  ]
+  "related": ["formats/wav", "formats/mp3", "formats/ogg"]
 }

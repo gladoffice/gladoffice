@@ -62,10 +62,5 @@
       "a": "يحتاج فتح ملفات `.odp` إلى محوّل ملفات المكتب. إذا لم يستطع العمل في متصفحك أو على هذا الموقع، يخبرك التطبيق بذلك ولا يُفتح شيء."
     }
   ],
-  "related": [
-    "convert/odp-to-pptx",
-    "convert/pptx-to-pdf",
-    "convert/ppt-to-pdf",
-    "formats/odp"
-  ]
+  "related": ["convert/odp-to-pptx", "convert/pptx-to-pdf", "convert/ppt-to-pdf", "formats/odp"]
 }

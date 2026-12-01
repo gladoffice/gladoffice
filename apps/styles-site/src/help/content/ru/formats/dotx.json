@@ -54,10 +54,5 @@
       "text": "Открывает и редактирует шаблоны DOTX и DOTM, сохраняет их шаблонами и создаёт на их основе документы DOCX."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/docm",
-    "formats/potx",
-    "formats/xltx"
-  ]
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
 }

@@ -8,38 +8,27 @@
     {
       "label": "Extension",
       "value": "`.odt`",
-      "src": [
-        "apps/web/src/file-kind.ts editors.docs"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.docs"]
     },
     {
       "label": "Media type",
       "value": "`application/vnd.oasis.opendocument.text`",
-      "src": [
-        "apps/web/src/file-kind.ts mimeKinds",
-        "docs/spec/docs-format-entry.md"
-      ]
+      "src": ["apps/web/src/file-kind.ts mimeKinds", "docs/spec/docs-format-entry.md"]
     },
     {
       "label": "Made by",
       "value": "OASIS, standardised by ISO",
-      "src": [
-        "general: OpenDocument Format, OASIS ODF specification and ISO/IEC 26300"
-      ]
+      "src": ["general: OpenDocument Format, OASIS ODF specification and ISO/IEC 26300"]
     },
     {
       "label": "Kind of file",
       "value": "A ZIP archive of XML files, with an uncompressed `mimetype` entry first",
-      "src": [
-        "general: OpenDocument packages, OASIS ODF specification"
-      ]
+      "src": ["general: OpenDocument packages, OASIS ODF specification"]
     },
     {
       "label": "Standard",
       "value": "ISO/IEC 26300",
-      "src": [
-        "general: ISO/IEC 26300"
-      ]
+      "src": ["general: ISO/IEC 26300"]
     }
   ],
   "sections": [
@@ -58,27 +47,19 @@
       "list": [
         {
           "text": "`mimetype`, stored first and uncompressed, naming the type.",
-          "src": [
-            "general: OpenDocument packages, OASIS ODF specification"
-          ]
+          "src": ["general: OpenDocument packages, OASIS ODF specification"]
         },
         {
           "text": "`content.xml` with the text, tables and frames.",
-          "src": [
-            "general: OpenDocument packages, OASIS ODF specification"
-          ]
+          "src": ["general: OpenDocument packages, OASIS ODF specification"]
         },
         {
           "text": "`styles.xml` with the styles and page layouts, and `meta.xml` with the title, author and dates.",
-          "src": [
-            "general: OpenDocument packages, OASIS ODF specification"
-          ]
+          "src": ["general: OpenDocument packages, OASIS ODF specification"]
         },
         {
           "text": "`META-INF/manifest.xml`, the list of files, and a `Pictures/` folder.",
-          "src": [
-            "general: OpenDocument packages, OASIS ODF specification"
-          ]
+          "src": ["general: OpenDocument packages, OASIS ODF specification"]
         }
       ]
     },
@@ -108,36 +89,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Standard",
-      "Default in",
-      "Opens in GladOffice"
-    ],
+    "columns": ["Format", "Standard", "Default in", "Opens in GladOffice"],
     "rows": [
       {
         "label": "ODT",
-        "cells": [
-          "ISO/IEC 26300",
-          "LibreOffice Writer",
-          "Through the converter"
-        ]
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "Through the converter"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ISO/IEC 29500",
-          "Microsoft Word",
-          "Directly"
-        ]
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "Directly"]
       },
       {
         "label": "RTF",
-        "cells": [
-          "Microsoft specification",
-          "WordPad, TextEdit",
-          "Through the converter"
-        ]
+        "cells": ["Microsoft specification", "WordPad, TextEdit", "Through the converter"]
       }
     ],
     "src": [

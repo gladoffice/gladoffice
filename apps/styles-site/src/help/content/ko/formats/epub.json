@@ -58,12 +58,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "텍스트",
-      "읽을 수 있는 환경",
-      "적합한 용도"
-    ],
+    "columns": ["형식", "텍스트", "읽을 수 있는 환경", "적합한 용도"],
     "rows": [
       {
         "label": "EPUB",
@@ -75,27 +70,15 @@
       },
       {
         "label": "AZW3",
-        "cells": [
-          "화면에 맞게 재배치",
-          "Kindle 기기와 앱",
-          "케이블로 Kindle에 전송"
-        ]
+        "cells": ["화면에 맞게 재배치", "Kindle 기기와 앱", "케이블로 Kindle에 전송"]
       },
       {
         "label": "MOBI",
-        "cells": [
-          "화면에 맞게 재배치",
-          "이전 Kindle",
-          "이전 Kindle 서재"
-        ]
+        "cells": ["화면에 맞게 재배치", "이전 Kindle", "이전 Kindle 서재"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "고정 페이지",
-          "모든 환경",
-          "인쇄, 양식, 정확한 레이아웃"
-        ]
+        "cells": ["고정 페이지", "모든 환경", "인쇄, 양식, 정확한 레이아웃"]
       }
     ]
   },
@@ -117,11 +100,5 @@
       "a": "가장 흔한 원인은 DRM입니다. 스토어에서 산 책은 대개 해당 스토어 앱에서만 열리도록 잠겨 있으며 GladOffice는 열지 않습니다. 그 외에는 파일이 손상되었거나 불완전할 수 있으므로 다시 다운로드해 보세요."
     }
   ],
-  "related": [
-    "formats/azw3",
-    "formats/mobi",
-    "formats/fb2",
-    "formats/cbz",
-    "formats/pdf"
-  ]
+  "related": ["formats/azw3", "formats/mobi", "formats/fb2", "formats/cbz", "formats/pdf"]
 }

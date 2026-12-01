@@ -59,48 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "التنسيق",
-      "وحدات الماكرو",
-      "قالب"
-    ],
+    "columns": ["التنسيق", "وحدات الماكرو", "قالب"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "لا",
-          "لا"
-        ]
+        "cells": ["لا", "لا"]
       },
       {
         "label": "DOCM",
-        "cells": [
-          "نعم",
-          "لا"
-        ]
+        "cells": ["نعم", "لا"]
       },
       {
         "label": "DOTX",
-        "cells": [
-          "لا",
-          "نعم"
-        ]
+        "cells": ["لا", "نعم"]
       },
       {
         "label": "DOTM",
-        "cells": [
-          "نعم",
-          "نعم"
-        ]
+        "cells": ["نعم", "نعم"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/dotx",
-    "formats/xlsm",
-    "formats/pptm"
-  ],
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
   "faq": [
     {
       "q": "هل فتح ملف DOCM في GladOffice آمن؟",

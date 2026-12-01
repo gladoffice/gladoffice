@@ -54,10 +54,5 @@
       "text": "DOTX와 DOTM 템플릿을 열고 편집한 뒤 템플릿으로 다시 저장하거나 이를 바탕으로 새 문서를 DOCX로 저장합니다."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/docm",
-    "formats/potx",
-    "formats/xltx"
-  ]
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
 }

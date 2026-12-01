@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Bevat",
-      "Compressie"
-    ],
+    "columns": ["Formaat", "Bevat", "Compressie"],
     "rows": [
       {
         "label": "GZ",
-        "cells": [
-          "Eén bestand",
-          "Deflate"
-        ]
+        "cells": ["Eén bestand", "Deflate"]
       },
       {
         "label": "TAR.GZ / TGZ",
-        "cells": [
-          "Een TAR met veel bestanden",
-          "Deflate over de hele TAR"
-        ]
+        "cells": ["Een TAR met veel bestanden", "Deflate over de hele TAR"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "Veel bestanden",
-          "Deflate, elk bestand afzonderlijk"
-        ]
+        "cells": ["Veel bestanden", "Deflate, elk bestand afzonderlijk"]
       },
       {
         "label": "TAR.BZ2, TAR.XZ",
-        "cells": [
-          "Een TAR met veel bestanden",
-          "bzip2 of xz; niet geopend door GladOffice"
-        ]
+        "cells": ["Een TAR met veel bestanden", "bzip2 of xz; niet geopend door GladOffice"]
       }
     ]
   },
-  "related": [
-    "formats/tar",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
 }

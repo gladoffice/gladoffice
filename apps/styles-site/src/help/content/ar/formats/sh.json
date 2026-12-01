@@ -51,9 +51,5 @@
       "text": "يفتحه ويحفظه كنص عادي دون تشغيله، ويحوّل نهايات أسطره."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

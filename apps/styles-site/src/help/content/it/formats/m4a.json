@@ -63,44 +63,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contenitore",
-      "Audio",
-      "Note"
-    ],
+    "columns": ["Formato", "Contenitore", "Audio", "Note"],
     "rows": [
       {
         "label": "M4A",
-        "cells": [
-          "MP4",
-          "AAC o Apple Lossless",
-          "Tag e copertina nel file"
-        ]
+        "cells": ["MP4", "AAC o Apple Lossless", "Tag e copertina nel file"]
       },
       {
         "label": "AAC",
-        "cells": [
-          "Nessuno (frame ADTS)",
-          "AAC",
-          "Flusso grezzo; poco spazio per i tag"
-        ]
+        "cells": ["Nessuno (frame ADTS)", "AAC", "Flusso grezzo; poco spazio per i tag"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "Video con audio",
-          "Stesso contenitore con traccia immagine"
-        ]
+        "cells": ["MP4", "Video con audio", "Stesso contenitore con traccia immagine"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Nessuno (frame MP3)",
-          "MP3",
-          "Si riproduce su più dispositivi vecchi"
-        ]
+        "cells": ["Nessuno (frame MP3)", "MP3", "Si riproduce su più dispositivi vecchi"]
       }
     ]
   },
@@ -114,9 +93,5 @@
       "a": "Non dopo una modifica. L'M4A scritto dall'app Audio non ha titolo, artista o copertina. Salvato senza modifiche, li conserva."
     }
   ],
-  "related": [
-    "formats/aac",
-    "formats/mp3",
-    "formats/mp4"
-  ]
+  "related": ["formats/aac", "formats/mp3", "formats/mp4"]
 }

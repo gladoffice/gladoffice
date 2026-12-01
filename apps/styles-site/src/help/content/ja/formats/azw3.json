@@ -63,32 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "ケーブルでKindleにコピー",
-      "GladOfficeで開く"
-    ],
+    "columns": ["形式", "ケーブルでKindleにコピー", "GladOfficeで開く"],
     "rows": [
       {
         "label": "AZW3",
-        "cells": [
-          "可能",
-          "DRMなしなら可能"
-        ]
+        "cells": ["可能", "DRMなしなら可能"]
       },
       {
         "label": "MOBI",
-        "cells": [
-          "可能",
-          "DRMなしなら可能"
-        ]
+        "cells": ["可能", "DRMなしなら可能"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "不可",
-          "DRMなしなら可能"
-        ]
+        "cells": ["不可", "DRMなしなら可能"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "AZW3（KF8）です。ケーブルでコピーしたファイルをKindle端末で読めます。GladOfficeは古いMOBIやKFXを書き出しません。"
     }
   ],
-  "related": [
-    "formats/mobi",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/mobi", "formats/epub", "formats/fb2"]
 }

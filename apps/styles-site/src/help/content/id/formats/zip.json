@@ -76,12 +76,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kompresi",
-      "Memuat",
-      "Di GladOffice"
-    ],
+    "columns": ["Format", "Kompresi", "Memuat", "Di GladOffice"],
     "rows": [
       {
         "label": "ZIP",
@@ -117,11 +112,7 @@
       },
       {
         "label": "RAR",
-        "cells": [
-          "Metodenya sendiri",
-          "Banyak berkas dan folder",
-          "Tidak dibuka"
-        ]
+        "cells": ["Metodenya sendiri", "Banyak berkas dan folder", "Tidak dibuka"]
       }
     ]
   },
@@ -135,11 +126,5 @@
       "a": "GladOffice memilih aplikasi berdasarkan ekstensi. `.docx` dibuka di aplikasi Dokumen dan `.epub` di aplikasi E-book. Untuk melihat isi berkas tersebut sebagai arsip, ganti nama salinannya agar berakhiran `.zip`."
     }
   ],
-  "related": [
-    "formats/7z",
-    "formats/tar",
-    "formats/gz",
-    "formats/cbz",
-    "formats/epub"
-  ]
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
 }

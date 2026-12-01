@@ -65,53 +65,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "הערות",
-      "מבנה",
-      "שימוש נפוץ"
-    ],
+    "columns": ["פורמט", "הערות", "מבנה", "שימוש נפוץ"],
     "rows": [
       {
         "label": "YAML",
-        "cells": [
-          "כן",
-          "הזחה",
-          "תהליכי CI, ‏Kubernetes, ‏Ansible"
-        ]
+        "cells": ["כן", "הזחה", "תהליכי CI, ‏Kubernetes, ‏Ansible"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "לא",
-          "סוגריים ומירכאות",
-          "ממשקי API באינטרנט, נתוני יישומים"
-        ]
+        "cells": ["לא", "סוגריים ומירכאות", "ממשקי API באינטרנט, נתוני יישומים"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "כן",
-          "מקטעים בסוגריים מרובעים",
-          "הגדרות מיזם כגון `Cargo.toml`"
-        ]
+        "cells": ["כן", "מקטעים בסוגריים מרובעים", "הגדרות מיזם כגון `Cargo.toml`"]
       },
       {
         "label": "INI",
-        "cells": [
-          "כן",
-          "מקטעים ושורות מפתח = ערך",
-          "הגדרות ותיקות של Windows ויישומים"
-        ]
+        "cells": ["כן", "מקטעים ושורות מפתח = ערך", "הגדרות ותיקות של Windows ויישומים"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/toml",
-    "formats/xml",
-    "formats/ini"
-  ],
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
   "faq": [
     {
       "q": "האם קוד וטקסט בודק את ה-YAML בזמן ההקלדה?",

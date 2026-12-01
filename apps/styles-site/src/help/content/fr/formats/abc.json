@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Écrit par",
-      "Contenu",
-      "Idéal pour"
-    ],
+    "columns": ["Format", "Écrit par", "Contenu", "Idéal pour"],
     "rows": [
       {
         "label": "ABC",
@@ -87,11 +82,7 @@
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Instruments et séquenceurs",
-          "Les notes telles que jouées",
-          "Lecture musicale"
-        ]
+        "cells": ["Instruments et séquenceurs", "Les notes telles que jouées", "Lecture musicale"]
       }
     ]
   },
@@ -105,9 +96,5 @@
       "a": "Il les affiche au-dessus de la portée, mais ils ne sonnent pas seuls. Ajoutez une piste d’accompagnement dans l’onglet **Pistes**, comme une nappe ou une ligne de basse : elle jouera ces accords."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/txt"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
 }

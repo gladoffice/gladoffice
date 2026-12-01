@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Dimampatkan",
-      "Mengekalkan kebenaran Unix",
-      "Kegunaan biasa"
-    ],
+    "columns": ["Format", "Dimampatkan", "Mengekalkan kebenaran Unix", "Kegunaan biasa"],
     "rows": [
       {
         "label": "TAR",
-        "cells": [
-          "Tidak",
-          "Ya",
-          "Menggabungkan fail sebelum pemampatan"
-        ]
+        "cells": ["Tidak", "Ya", "Menggabungkan fail sebelum pemampatan"]
       },
       {
         "label": "TAR.GZ",
-        "cells": [
-          "Ya, gzip",
-          "Ya",
-          "Kod sumber dan perisian Linux"
-        ]
+        "cells": ["Ya, gzip", "Ya", "Kod sumber dan perisian Linux"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "Ya, setiap fail",
-          "Biasanya tidak",
-          "Berkongsi fail pada sebarang sistem"
-        ]
+        "cells": ["Ya, setiap fail", "Biasanya tidak", "Berkongsi fail pada sebarang sistem"]
       }
     ]
   },
-  "related": [
-    "formats/gz",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/gz", "formats/zip", "formats/7z"]
 }

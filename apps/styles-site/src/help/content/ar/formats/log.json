@@ -64,9 +64,5 @@
       "a": "إذا كانت حقوله مفصولة بفواصل أو علامات جدولة، فاحفظ نسخة كـ `.csv` أو `.tsv`، وافتحها في [تطبيق «جدول بيانات»](apps/sheet)، أو في الكود والنص الذي يعرض معاينة جدول."
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

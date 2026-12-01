@@ -44,32 +44,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Son ouverture donne",
-      "Enregistré par GladOffice"
-    ],
+    "columns": ["Format", "Son ouverture donne", "Enregistré par GladOffice"],
     "rows": [
       {
         "label": "POTX",
-        "cells": [
-          "Une nouvelle présentation au style du modèle",
-          "Non, ouverture seulement"
-        ]
+        "cells": ["Une nouvelle présentation au style du modèle", "Non, ouverture seulement"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "La présentation elle-même",
-          "Oui"
-        ]
+        "cells": ["La présentation elle-même", "Oui"]
       },
       {
         "label": "Mes modèles",
-        "cells": [
-          "Un modèle dans l’application",
-          "Oui, dans le navigateur"
-        ]
+        "cells": ["Un modèle dans l’application", "Oui, dans le navigateur"]
       }
     ]
   },
@@ -83,9 +70,5 @@
       "a": "Oui. La présentation s’enregistre sur le paquet du modèle lui-même : masques, dispositions et thème non modifiés gardent donc leur XML."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/pptm"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
 }

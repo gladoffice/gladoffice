@@ -63,44 +63,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "包含内容",
-      "文本或二进制",
-      "适合用途"
-    ],
+    "columns": ["格式", "包含内容", "文本或二进制", "适合用途"],
     "rows": [
       {
         "label": "MusicXML",
-        "cells": [
-          "包含版式的书面乐谱",
-          "XML文本",
-          "记谱程序间交换乐谱"
-        ]
+        "cells": ["包含版式的书面乐谱", "XML文本", "记谱程序间交换乐谱"]
       },
       {
         "label": "MXL",
-        "cells": [
-          "相同内容，已压缩",
-          "ZIP压缩包",
-          "以更小文件保存相同乐谱"
-        ]
+        "cells": ["相同内容，已压缩", "ZIP压缩包", "以更小文件保存相同乐谱"]
       },
       {
         "label": "MIDI",
-        "cells": [
-          "演奏内容及时间",
-          "二进制",
-          "在乐器和音序器中播放"
-        ]
+        "cells": ["演奏内容及时间", "二进制", "在乐器和音序器中播放"]
       },
       {
         "label": "ABC",
-        "cells": [
-          "用字母记录的曲调",
-          "纯文本",
-          "手工输入民间曲调"
-        ]
+        "cells": ["用字母记录的曲调", "纯文本", "手工输入民间曲调"]
       }
     ]
   },
@@ -118,10 +97,5 @@
       "a": "暂时不可以，打开`.mscz`的支持即将推出。目前请先从MuseScore导出MusicXML，再打开。"
     }
   ],
-  "related": [
-    "formats/mxl",
-    "formats/mid",
-    "formats/abc",
-    "formats/gladmusic"
-  ]
+  "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
 }

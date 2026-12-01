@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert JSON to XLSX",
     "text": "Data from an API or an app export is often JSON, which is hard to read for people who work in Excel. As a workbook, each record is a row you can sort, filter and chart.",
-    "src": [
-      "general: RFC 8259 (JSON); ISO/IEC 29500 (Office Open XML)"
-    ]
+    "src": ["general: RFC 8259 (JSON); ISO/IEC 29500 (Office Open XML)"]
   },
   "steps": [
     {
@@ -58,35 +56,25 @@
     },
     {
       "text": "Codes with leading zeros, which stay text.",
-      "src": [
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"
-      ]
+      "src": ["apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"]
     },
     {
       "text": "An array of arrays, row by row as it is.",
-      "src": [
-        "apps/sheets/src/shared/json-table.ts jsonTableCsv"
-      ]
+      "src": ["apps/sheets/src/shared/json-table.ts jsonTableCsv"]
     }
   ],
   "changes": [
     {
       "text": "Nested objects and lists go into one cell as JSON text.",
-      "src": [
-        "apps/sheets/src/shared/json-table.ts cellText"
-      ]
+      "src": ["apps/sheets/src/shared/json-table.ts cellText"]
     },
     {
       "text": "`null` and missing keys become empty cells.",
-      "src": [
-        "apps/sheets/src/shared/json-table.ts cellText jsonTableCsv"
-      ]
+      "src": ["apps/sheets/src/shared/json-table.ts cellText jsonTableCsv"]
     },
     {
       "text": "The sheet is named after the file, cut to the 31 characters a sheet name can have.",
-      "src": [
-        "apps/sheets/src/web/bridge.ts (Excel names the sheet after the file)"
-      ]
+      "src": ["apps/sheets/src/web/bridge.ts (Excel names the sheet after the file)"]
     },
     {
       "text": "Dates and other text stay text cells as written, such as `2024-01-02`. Only plain numbers become number cells.",
@@ -121,10 +109,7 @@
     {
       "q": "How do I make JSON files open in Code & Text again?",
       "a": "Choose File › Open with › Code & Text. GladOffice remembers the last choice for each format.",
-      "src": [
-        "docs/spec/shell.md › New and Open with",
-        "apps/web/src/file-kind.ts rememberEditor"
-      ]
+      "src": ["docs/spec/shell.md › New and Open with", "apps/web/src/file-kind.ts rememberEditor"]
     }
   ],
   "related": [

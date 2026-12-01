@@ -66,20 +66,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kompresi",
-      "Ukuran stereo satu menit kualitas CD",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Kompresi", "Ukuran stereo satu menit kualitas CD", "Cocok untuk"],
     "rows": [
       {
         "label": "WAV",
-        "cells": [
-          "Tidak ada",
-          "Sekitar 10 MB",
-          "Perekaman dan pengeditan"
-        ]
+        "cells": ["Tidak ada", "Sekitar 10 MB", "Perekaman dan pengeditan"]
       },
       {
         "label": "FLAC",
@@ -99,11 +90,7 @@
       }
     ]
   },
-  "related": [
-    "formats/flac",
-    "formats/mp3",
-    "formats/ogg"
-  ],
+  "related": ["formats/flac", "formats/mp3", "formats/ogg"],
   "faq": [
     {
       "q": "Sebaiknya memilih WAV 16-bit atau 24-bit?",

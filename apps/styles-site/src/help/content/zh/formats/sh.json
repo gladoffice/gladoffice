@@ -51,9 +51,5 @@
       "text": "以纯文本打开和保存，不运行，并可转换换行符。"
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

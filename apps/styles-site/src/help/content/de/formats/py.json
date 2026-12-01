@@ -57,12 +57,7 @@
       "text": "Öffnet und speichert mit Python-Hervorhebung, ohne Ausführung."
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "Warum funktioniert mein Python-Code nach dem Bearbeiten nicht mehr?",

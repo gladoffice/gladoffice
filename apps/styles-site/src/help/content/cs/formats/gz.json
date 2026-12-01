@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Obsahuje",
-      "Komprese"
-    ],
+    "columns": ["Formát", "Obsahuje", "Komprese"],
     "rows": [
       {
         "label": "GZ",
-        "cells": [
-          "Jeden soubor",
-          "Deflate"
-        ]
+        "cells": ["Jeden soubor", "Deflate"]
       },
       {
         "label": "TAR.GZ / TGZ",
-        "cells": [
-          "TAR s mnoha soubory",
-          "Deflate přes celý TAR"
-        ]
+        "cells": ["TAR s mnoha soubory", "Deflate přes celý TAR"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "Mnoho souborů",
-          "Deflate, každý soubor zvlášť"
-        ]
+        "cells": ["Mnoho souborů", "Deflate, každý soubor zvlášť"]
       },
       {
         "label": "TAR.BZ2, TAR.XZ",
-        "cells": [
-          "TAR s mnoha soubory",
-          "bzip2 nebo xz; GladOffice je neotevírá"
-        ]
+        "cells": ["TAR s mnoha soubory", "bzip2 nebo xz; GladOffice je neotevírá"]
       }
     ]
   },
-  "related": [
-    "formats/tar",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
 }

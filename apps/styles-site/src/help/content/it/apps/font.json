@@ -3,13 +3,7 @@
   "description": "Esplora font TTF, OTF, WOFF e WOFF2 nel browser: nome, licenza, glifi e assi variabili. Converti in WOFF2 o TTF. Senza upload né account.",
   "h1": "Visualizza font e convertili in WOFF2 o TTF",
   "lead": "Apri un font TrueType, OpenType, WOFF o WOFF2 per leggerne nomi e licenza, provarlo in sette dimensioni e vedere ogni carattere. Salvalo in WOFF2 per il web o come font desktop.",
-  "fan": [
-    "woff",
-    "otf",
-    "ttf",
-    "woff2",
-    "css"
-  ],
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
   "glance": [
     {
       "label": "Modifica il font",
@@ -100,9 +94,5 @@
       "a": "No. L'app Carattere non converte i contorni CFF in contorni TrueType."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/site",
-    "apps/text"
-  ]
+  "related": ["apps/design", "apps/site", "apps/text"]
 }

@@ -57,12 +57,7 @@
       "text": "Opent en bewaart het met Python-syntaxismarkering, zonder het uit te voeren."
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "Waarom werkt mijn Python-code niet meer na het bewerken?",

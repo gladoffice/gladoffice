@@ -3,13 +3,7 @@
   "description": "Lees DjVu-scans en XPS-documenten pagina voor pagina in je browser. Sla alle pagina's op als PDF of de huidige als PNG. Geen programma nodig.",
   "h1": "Lees DjVu- en XPS-documenten en sla ze op als PDF",
   "lead": "Open een DjVu-boek of scan, of een vanuit Windows afgedrukt XPS-document, en scrol door de pagina's. Sla het hele document op als PDF of de huidige pagina als PNG.",
-  "fan": [
-    "djv",
-    "djvu",
-    "pdf",
-    "xps",
-    "oxps"
-  ],
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
   "glance": [
     {
       "label": "Opent niet",
@@ -90,9 +84,5 @@
       "a": "Een koppeling naar een webadres opent in een nieuw tabblad als je erop klikt. Andere soorten koppelingen worden genegeerd."
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/ebook",
-    "apps/cad"
-  ]
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
 }

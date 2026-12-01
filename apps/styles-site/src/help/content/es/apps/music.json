@@ -3,13 +3,7 @@
   "description": "Escribe y reproduce partituras en tu navegador. Abre MusicXML, MIDI y ABC, añade acordes y acompañamiento y exporta MP3, WAV, FLAC o una partitura PDF.",
   "h1": "Escribe, reproduce y convierte partituras en tu navegador",
   "lead": "Escribe notas en un pentagrama, añade símbolos de acordes y una banda de acompañamiento y escucha el resultado al instante. Abre MusicXML, MIDI y ABC y exporta audio o una partitura imprimible.",
-  "fan": [
-    "musicxml",
-    "abc",
-    "mid",
-    "mp3",
-    "pdf"
-  ],
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "Tus propios archivos",
@@ -118,9 +112,5 @@
       "a": "Sí. Una canción nueva empieza con ocho compases de acordes y una banda de colchón armónico, arpegio, bajo y batería ya sonando, para que solo escribas la melodía."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/movie",
-    "apps/text"
-  ]
+  "related": ["apps/audio", "apps/movie", "apps/text"]
 }

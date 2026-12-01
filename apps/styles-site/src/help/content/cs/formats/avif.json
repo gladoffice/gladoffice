@@ -53,44 +53,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Kodek",
-      "Bez licenčních poplatků",
-      "Otevře se v"
-    ],
+    "columns": ["Formát", "Kodek", "Bez licenčních poplatků", "Otevře se v"],
     "rows": [
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "Ano",
-          "Současné prohlížeče"
-        ]
+        "cells": ["AV1", "Ano", "Současné prohlížeče"]
       },
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "Ne",
-          "Zařízení Apple, Safari"
-        ]
+        "cells": ["HEVC", "Ne", "Zařízení Apple, Safari"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "VP8 nebo bezztrátový",
-          "Ano",
-          "Současné prohlížeče"
-        ]
+        "cells": ["VP8 nebo bezztrátový", "Ano", "Současné prohlížeče"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "Ano",
-          "Všude"
-        ]
+        "cells": ["JPEG", "Ano", "Všude"]
       }
     ]
   },
@@ -104,9 +83,5 @@
       "a": "AVIF obvykle vytváří menší soubory při stejné kvalitě, ale kóduje se pomaleji a otevře ho méně programů. WebP přijímá více míst."
     }
   ],
-  "related": [
-    "formats/webp",
-    "formats/heic",
-    "formats/jpg"
-  ]
+  "related": ["formats/webp", "formats/heic", "formats/jpg"]
 }

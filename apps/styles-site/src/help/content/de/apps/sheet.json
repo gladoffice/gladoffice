@@ -3,13 +3,7 @@
   "description": "XLSX, XLS, ODS und CSV im Browser öffnen, bearbeiten und speichern. Formeln, Diagramme, PivotTables und PDF-Export. Ohne Upload oder Konto, auch offline.",
   "h1": "Excel-, ODS- und CSV-Tabellen im Browser bearbeiten",
   "lead": "Arbeiten Sie mit Formeln, Diagrammen, Tabellen und PivotTables und speichern Sie in dieselbe Datei zurück oder exportieren Sie PDF, CSV oder TSV.",
-  "fan": [
-    "csv",
-    "xls",
-    "xlsx",
-    "ods",
-    "tsv"
-  ],
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
   "glance": [
     {
       "label": "Alte Formate",
@@ -129,10 +123,5 @@
       "a": "Ja. Eine `.csv`- oder `.tsv`-Datei öffnet sich standardmäßig in der App Tabelle. Wählen Sie Datei › Öffnen mit und [Code & Text](apps/text), um den Rohtext zu bearbeiten."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/slides",
-    "apps/pdf",
-    "apps/text"
-  ]
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
 }

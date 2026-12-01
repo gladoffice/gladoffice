@@ -69,20 +69,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Commentaires",
-      "Lisibilité",
-      "Usage courant"
-    ],
+    "columns": ["Format", "Commentaires", "Lisibilité", "Usage courant"],
     "rows": [
       {
         "label": "JSON",
-        "cells": [
-          "Non",
-          "Crochets et guillemets",
-          "API web, échanges de données, paramètres"
-        ]
+        "cells": ["Non", "Crochets et guillemets", "API web, échanges de données, paramètres"]
       },
       {
         "label": "YAML",
@@ -102,19 +93,11 @@
       },
       {
         "label": "XML",
-        "cells": [
-          "Oui",
-          "Balises avec attributs",
-          "Documents, flux, anciens échanges de données"
-        ]
+        "cells": ["Oui", "Balises avec attributs", "Documents, flux, anciens échanges de données"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Non",
-          "Une rangée par ligne",
-          "Tableaux d’enregistrements"
-        ]
+        "cells": ["Non", "Une rangée par ligne", "Tableaux d’enregistrements"]
       }
     ]
   },
@@ -128,11 +111,5 @@
       "a": "Il peut contenir un commentaire, une virgule finale ou des guillemets simples, interdits en JSON. Pour CSV, les données doivent être une liste d’enregistrements ; pour TOML, un objet à la racine."
     }
   ],
-  "related": [
-    "formats/yaml",
-    "formats/toml",
-    "formats/xml",
-    "formats/csv",
-    "formats/ipynb"
-  ]
+  "related": ["formats/yaml", "formats/toml", "formats/xml", "formats/csv", "formats/ipynb"]
 }

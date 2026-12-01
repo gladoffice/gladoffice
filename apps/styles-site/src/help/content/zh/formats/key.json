@@ -63,42 +63,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "开发者",
-      "公开标准",
-      "GladOffice能否保存"
-    ],
+    "columns": ["格式", "开发者", "公开标准", "GladOffice能否保存"],
     "rows": [
       {
         "label": "KEY",
-        "cells": [
-          "Apple",
-          "没有",
-          "不能，以PPTX打开"
-        ]
+        "cells": ["Apple", "没有", "不能，以PPTX打开"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Microsoft",
-          "ECMA-376、ISO/IEC 29500",
-          "可以"
-        ]
+        "cells": ["Microsoft", "ECMA-376、ISO/IEC 29500", "可以"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OASIS",
-          "ISO/IEC 26300",
-          "可以，通过转换器"
-        ]
+        "cells": ["OASIS", "ISO/IEC 26300", "可以，通过转换器"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/ppt"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/ppt"]
 }

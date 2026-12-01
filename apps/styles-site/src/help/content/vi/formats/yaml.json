@@ -65,53 +65,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Chú thích",
-      "Cấu trúc",
-      "Công dụng phổ biến"
-    ],
+    "columns": ["Định dạng", "Chú thích", "Cấu trúc", "Công dụng phổ biến"],
     "rows": [
       {
         "label": "YAML",
-        "cells": [
-          "Có",
-          "Thụt lề",
-          "Quy trình CI, Kubernetes, Ansible"
-        ]
+        "cells": ["Có", "Thụt lề", "Quy trình CI, Kubernetes, Ansible"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "Không",
-          "Ngoặc và dấu nháy",
-          "API web, dữ liệu ứng dụng"
-        ]
+        "cells": ["Không", "Ngoặc và dấu nháy", "API web, dữ liệu ứng dụng"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "Có",
-          "Các mục trong ngoặc vuông",
-          "Thiết lập dự án như `Cargo.toml`"
-        ]
+        "cells": ["Có", "Các mục trong ngoặc vuông", "Thiết lập dự án như `Cargo.toml`"]
       },
       {
         "label": "INI",
-        "cells": [
-          "Có",
-          "Các mục và dòng key = value",
-          "Thiết lập Windows và ứng dụng cũ"
-        ]
+        "cells": ["Có", "Các mục và dòng key = value", "Thiết lập Windows và ứng dụng cũ"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/toml",
-    "formats/xml",
-    "formats/ini"
-  ],
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
   "faq": [
     {
       "q": "Mã và văn bản có kiểm tra YAML khi tôi gõ không?",

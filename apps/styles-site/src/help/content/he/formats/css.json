@@ -72,9 +72,5 @@
       "a": "לא. הוא מדגיש את התחביר ומתאים זוגות סוגריים, אך אין בו כלי בדיקה או עיצוב קוד."
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

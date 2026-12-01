@@ -68,20 +68,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Đường nét",
-      "Có nén",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Đường nét", "Có nén", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "TTF",
-        "cells": [
-          "TrueType (đường cong bậc hai)",
-          "Không",
-          "Cài trên máy tính"
-        ]
+        "cells": ["TrueType (đường cong bậc hai)", "Không", "Cài trên máy tính"]
       },
       {
         "label": "OTF",
@@ -93,19 +84,11 @@
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Một trong hai, bên trong vỏ chứa cho web",
-          "Có, Brotli",
-          "Trang web"
-        ]
+        "cells": ["Một trong hai, bên trong vỏ chứa cho web", "Có, Brotli", "Trang web"]
       }
     ]
   },
-  "related": [
-    "formats/otf",
-    "formats/woff2",
-    "formats/woff"
-  ],
+  "related": ["formats/otf", "formats/woff2", "formats/woff"],
   "faq": [
     {
       "q": "Vì sao tệp TTF của tôi không mở được?",

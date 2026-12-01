@@ -73,36 +73,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Codec",
-      "Grootte voor dezelfde foto",
-      "Opent in"
-    ],
+    "columns": ["Formaat", "Codec", "Grootte voor dezelfde foto", "Opent in"],
     "rows": [
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "Ongeveer de helft van JPG",
-          "Apple-apparaten, Safari, sommige systemen"
-        ]
+        "cells": ["HEVC", "Ongeveer de helft van JPG", "Apple-apparaten, Safari, sommige systemen"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "Referentie",
-          "Alles"
-        ]
+        "cells": ["JPEG", "Referentie", "Alles"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "Ongeveer de helft van JPG of minder",
-          "Actuele browsers"
-        ]
+        "cells": ["AV1", "Ongeveer de helft van JPG of minder", "Actuele browsers"]
       }
     ]
   },
@@ -116,9 +99,5 @@
       "a": "Ja, zodra GladOffice als webapp is geïnstalleerd: het registreert `.heic` en `.heif`, zodat je die ermee kunt openen."
     }
   ],
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/png"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/png"]
 }

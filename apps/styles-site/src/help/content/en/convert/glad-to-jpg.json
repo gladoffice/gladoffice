@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why export a design as JPG",
     "text": "Some sites and forms accept only JPG, and a JPG of a photo-heavy design is much smaller than a PNG. It suits flyers, posters and posts with photographs.",
-    "src": [
-      "general: JPEG compression and support, ITU T.81"
-    ]
+    "src": ["general: JPEG compression and support, ITU T.81"]
   },
   "steps": [
     {
@@ -41,21 +39,15 @@
   "kept": [
     {
       "text": "The page's own background colour, gradient or image.",
-      "src": [
-        "docs/spec/editors.md › Design › Exports (A JPG shows the page's own background)"
-      ]
+      "src": ["docs/spec/editors.md › Design › Exports (A JPG shows the page's own background)"]
     },
     {
       "text": "The page's size times 1, 2 or 3.",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
-      ]
+      "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"]
     },
     {
       "text": "Text in GladOffice fonts and device fonts, drawn into the image.",
-      "src": [
-        "docs/spec/fonts.md › Exports (PNG/JPG)"
-      ]
+      "src": ["docs/spec/fonts.md › Exports (PNG/JPG)"]
     }
   ],
   "changes": [
@@ -75,9 +67,7 @@
     },
     {
       "text": "Animations show their finished state.",
-      "src": [
-        "packages/artboard/src/export/rasterize.ts"
-      ]
+      "src": ["packages/artboard/src/export/rasterize.ts"]
     }
   ],
   "faq": [

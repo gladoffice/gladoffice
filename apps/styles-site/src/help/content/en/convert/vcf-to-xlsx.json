@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert VCF to Excel",
     "text": "In a workbook you can review a whole address book at once, find duplicates, add columns and share the list with people who do not use your contact program.",
-    "src": [
-      "general: spreadsheet use for contact lists"
-    ]
+    "src": ["general: spreadsheet use for contact lists"]
   },
   "steps": [
     {
@@ -25,10 +23,7 @@
     {
       "title": "Save as XLSX",
       "text": "Choose File › Save As, pick **Excel Workbook (.xlsx)** and choose where to save.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_xlsx",
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["apps/web/src/i18n/en.ts saveFormat_xlsx", "docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
@@ -48,9 +43,7 @@
     },
     {
       "text": "Phone numbers as text, so leading zeros and plus signs stay as written.",
-      "src": [
-        "packages/viewer-calendar/src/xlsx.ts inlineStr"
-      ]
+      "src": ["packages/viewer-calendar/src/xlsx.ts inlineStr"]
     },
     {
       "text": "Multi-line notes in one cell, and characters such as `<` and `&` in names.",
@@ -63,15 +56,11 @@
   "changes": [
     {
       "text": "Several phones, emails or addresses of one contact share a cell, separated by semicolons, without their types.",
-      "src": [
-        "packages/viewer-calendar/src/table.ts contactRows values"
-      ]
+      "src": ["packages/viewer-calendar/src/table.ts contactRows values"]
     },
     {
       "text": "Contact photos and websites are not in the workbook.",
-      "src": [
-        "packages/viewer-calendar/src/table.ts contactRows"
-      ]
+      "src": ["packages/viewer-calendar/src/table.ts contactRows"]
     },
     {
       "text": "Birthdays are text as the card wrote them, not Excel dates.",

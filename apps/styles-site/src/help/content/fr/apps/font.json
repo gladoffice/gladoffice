@@ -3,13 +3,7 @@
   "description": "Explorez les polices TTF, OTF, WOFF et WOFF2 : nom, licence, glyphes, axes variables. Convertissez en WOFF2 ou TTF. Sans téléversement ni compte.",
   "h1": "Consultez les polices et convertissez-les en WOFF2 ou TTF",
   "lead": "Ouvrez une police TrueType, OpenType, WOFF ou WOFF2 pour lire ses noms et sa licence, l’essayer à sept tailles et voir tous ses caractères. Enregistrez-la en WOFF2 pour le web ou comme police de bureau.",
-  "fan": [
-    "woff",
-    "otf",
-    "ttf",
-    "woff2",
-    "css"
-  ],
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
   "glance": [
     {
       "label": "Modification de la police",
@@ -100,9 +94,5 @@
       "a": "Non. L’application Police ne convertit pas les contours CFF en contours TrueType."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/site",
-    "apps/text"
-  ]
+  "related": ["apps/design", "apps/site", "apps/text"]
 }

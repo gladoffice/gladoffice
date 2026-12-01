@@ -3,13 +3,7 @@
   "description": "Schrijf en speel bladmuziek in je browser. Open MusicXML, MIDI en ABC, voeg akkoorden en begeleiding toe en exporteer MP3, WAV, FLAC of een PDF-partituur.",
   "h1": "Schrijf, speel en converteer bladmuziek in je browser",
   "lead": "Schrijf noten op een notenbalk, voeg akkoordsymbolen en een begeleidingsband toe en hoor het resultaat direct. Open MusicXML-, MIDI- en ABC-bestanden en exporteer audio of een afdrukbare partituur.",
-  "fan": [
-    "musicxml",
-    "abc",
-    "mid",
-    "mp3",
-    "pdf"
-  ],
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "Je eigen bestanden",
@@ -118,9 +112,5 @@
       "a": "Ja. Een nieuw stuk begint met acht maten akkoorden en een al spelende band met pad, arpeggio, bas en drums, zodat je alleen de melodie hoeft te schrijven."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/movie",
-    "apps/text"
-  ]
+  "related": ["apps/audio", "apps/movie", "apps/text"]
 }

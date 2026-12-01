@@ -59,40 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "النسخة",
-      "الملفات",
-      "تفتح في تطبيق «نموذج ثلاثي الأبعاد»"
-    ],
+    "columns": ["النسخة", "الملفات", "تفتح في تطبيق «نموذج ثلاثي الأبعاد»"],
     "rows": [
       {
         "label": "glTF، مضمّن",
-        "cells": [
-          "ملف `.gltf` واحد، والبيانات بترميز base64",
-          "نعم"
-        ]
+        "cells": ["ملف `.gltf` واحد، والبيانات بترميز base64", "نعم"]
       },
       {
         "label": "glTF، منفصل",
-        "cells": [
-          "`.gltf` و`.bin` وصور",
-          "لا"
-        ]
+        "cells": ["`.gltf` و`.bin` وصور", "لا"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "ملف `.glb` ثنائي واحد",
-          "نعم"
-        ]
+        "cells": ["ملف `.glb` ثنائي واحد", "نعم"]
       }
     ]
   },
-  "related": [
-    "formats/glb",
-    "formats/obj",
-    "formats/stl"
-  ],
+  "related": ["formats/glb", "formats/obj", "formats/stl"],
   "faq": [
     {
       "q": "لماذا لا يفتح ملف .gltf؟",

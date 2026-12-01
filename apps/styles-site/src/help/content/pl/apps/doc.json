@@ -3,13 +3,7 @@
   "description": "Pisz i edytuj dokumenty Word w przeglądarce. Otwieraj DOCX, DOC, ODT, RTF, śledź zmiany, eksportuj PDF, HTML lub EPUB. Bez wysyłania i konta.",
   "h1": "Pisz i edytuj dokumenty Word w przeglądarce",
   "lead": "Otwieraj pliki DOCX, DOC, ODT i RTF, edytuj z komentarzami i śledzeniem zmian, eksportuj PDF, strony internetowe i e-booki.",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "Starsze formaty",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

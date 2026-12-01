@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "เก็บ",
-      "การบีบอัด"
-    ],
+    "columns": ["รูปแบบ", "เก็บ", "การบีบอัด"],
     "rows": [
       {
         "label": "GZ",
-        "cells": [
-          "หนึ่งไฟล์",
-          "Deflate"
-        ]
+        "cells": ["หนึ่งไฟล์", "Deflate"]
       },
       {
         "label": "TAR.GZ / TGZ",
-        "cells": [
-          "TAR ที่มีหลายไฟล์",
-          "Deflate ครอบทั้ง TAR"
-        ]
+        "cells": ["TAR ที่มีหลายไฟล์", "Deflate ครอบทั้ง TAR"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "หลายไฟล์",
-          "Deflate แยกแต่ละไฟล์"
-        ]
+        "cells": ["หลายไฟล์", "Deflate แยกแต่ละไฟล์"]
       },
       {
         "label": "TAR.BZ2, TAR.XZ",
-        "cells": [
-          "TAR ที่มีหลายไฟล์",
-          "bzip2 หรือ xz ซึ่ง GladOffice เปิดไม่ได้"
-        ]
+        "cells": ["TAR ที่มีหลายไฟล์", "bzip2 หรือ xz ซึ่ง GladOffice เปิดไม่ได้"]
       }
     ]
   },
-  "related": [
-    "formats/tar",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
 }

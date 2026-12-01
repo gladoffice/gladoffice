@@ -65,36 +65,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Commentaires",
-      "Structure",
-      "Usage courant"
-    ],
+    "columns": ["Format", "Commentaires", "Structure", "Usage courant"],
     "rows": [
       {
         "label": "YAML",
-        "cells": [
-          "Oui",
-          "Indentation",
-          "Pipelines CI, Kubernetes, Ansible"
-        ]
+        "cells": ["Oui", "Indentation", "Pipelines CI, Kubernetes, Ansible"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "Non",
-          "Crochets et guillemets",
-          "API web, données d’application"
-        ]
+        "cells": ["Non", "Crochets et guillemets", "API web, données d’application"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "Oui",
-          "Sections entre crochets",
-          "Paramètres de projet comme `Cargo.toml`"
-        ]
+        "cells": ["Oui", "Sections entre crochets", "Paramètres de projet comme `Cargo.toml`"]
       },
       {
         "label": "INI",
@@ -106,12 +89,7 @@
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/toml",
-    "formats/xml",
-    "formats/ini"
-  ],
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
   "faq": [
     {
       "q": "Code et texte vérifie-t-il YAML pendant la saisie ?",

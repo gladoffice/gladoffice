@@ -67,44 +67,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Couleurs",
-      "Transparence",
-      "Animation"
-    ],
+    "columns": ["Format", "Couleurs", "Transparence", "Animation"],
     "rows": [
       {
         "label": "GIF",
-        "cells": [
-          "Jusqu’à 256 par image",
-          "Tout ou rien",
-          "Oui"
-        ]
+        "cells": ["Jusqu’à 256 par image", "Tout ou rien", "Oui"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Des millions",
-          "Progressive",
-          "Seulement en APNG"
-        ]
+        "cells": ["Des millions", "Progressive", "Seulement en APNG"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Des millions",
-          "Progressive",
-          "Oui"
-        ]
+        "cells": ["Des millions", "Progressive", "Oui"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/mp4"
-  ],
+  "related": ["formats/png", "formats/webp", "formats/mp4"],
   "faq": [
     {
       "q": "Puis-je changer la vitesse de l’animation ?",

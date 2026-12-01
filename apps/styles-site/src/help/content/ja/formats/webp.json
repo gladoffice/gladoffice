@@ -67,50 +67,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "圧縮",
-      "透明度",
-      "アニメーション"
-    ],
+    "columns": ["形式", "圧縮", "透明度", "アニメーション"],
     "rows": [
       {
         "label": "WebP",
-        "cells": [
-          "非可逆または可逆圧縮",
-          "あり",
-          "あり"
-        ]
+        "cells": ["非可逆または可逆圧縮", "あり", "あり"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "非可逆圧縮",
-          "なし",
-          "なし"
-        ]
+        "cells": ["非可逆圧縮", "なし", "なし"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "可逆圧縮",
-          "あり",
-          "APNGの場合のみ"
-        ]
+        "cells": ["可逆圧縮", "あり", "APNGの場合のみ"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "非可逆または可逆圧縮",
-          "あり",
-          "あり"
-        ]
+        "cells": ["非可逆または可逆圧縮", "あり", "あり"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/png",
-    "formats/avif"
-  ]
+  "related": ["formats/jpg", "formats/png", "formats/avif"]
 }

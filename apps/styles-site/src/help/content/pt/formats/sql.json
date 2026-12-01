@@ -61,9 +61,5 @@
       "a": "O GladOffice não importa exportações SQL. Exporte a tabela do banco como CSV e abra no [app Planilha](apps/sheet)."
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

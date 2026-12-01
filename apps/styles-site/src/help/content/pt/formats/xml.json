@@ -59,54 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Atributos",
-      "Comentários",
-      "Uso comum"
-    ],
+    "columns": ["Formato", "Atributos", "Comentários", "Uso comum"],
     "rows": [
       {
         "label": "XML",
-        "cells": [
-          "Sim",
-          "Sim",
-          "Documentos, feeds, dados empresariais"
-        ]
+        "cells": ["Sim", "Sim", "Documentos, feeds, dados empresariais"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "Não",
-          "Não",
-          "APIs web e dados de apps"
-        ]
+        "cells": ["Não", "Não", "APIs web e dados de apps"]
       },
       {
         "label": "YAML",
-        "cells": [
-          "Não",
-          "Sim",
-          "Arquivos de configuração"
-        ]
+        "cells": ["Não", "Sim", "Arquivos de configuração"]
       },
       {
         "label": "HTML",
-        "cells": [
-          "Sim",
-          "Sim",
-          "Páginas da web, com conjunto fixo de tags"
-        ]
+        "cells": ["Sim", "Sim", "Páginas da web, com conjunto fixo de tags"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/html",
-    "formats/svg",
-    "formats/musicxml"
-  ],
+  "related": ["formats/json", "formats/yaml", "formats/html", "formats/svg", "formats/musicxml"],
   "faq": [
     {
       "q": "Posso abrir SVG ou MusicXML aqui?",

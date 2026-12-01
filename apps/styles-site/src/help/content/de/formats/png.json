@@ -70,52 +70,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Komprimierung",
-      "Transparenz",
-      "Geeignet für"
-    ],
+    "columns": ["Format", "Komprimierung", "Transparenz", "Geeignet für"],
     "rows": [
       {
         "label": "PNG",
-        "cells": [
-          "Verlustfrei",
-          "Ja, stufenlos",
-          "Screenshots, Logos, Text, Diagramme"
-        ]
+        "cells": ["Verlustfrei", "Ja, stufenlos", "Screenshots, Logos, Text, Diagramme"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Verlustbehaftet",
-          "Nein",
-          "Fotos"
-        ]
+        "cells": ["Verlustbehaftet", "Nein", "Fotos"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Verlustbehaftet oder verlustfrei",
-          "Ja, stufenlos",
-          "Bilder auf Webseiten"
-        ]
+        "cells": ["Verlustbehaftet oder verlustfrei", "Ja, stufenlos", "Bilder auf Webseiten"]
       },
       {
         "label": "GIF",
-        "cells": [
-          "Verlustfrei, 256 Farben",
-          "Nur ein oder aus",
-          "Kleine Animationen"
-        ]
+        "cells": ["Verlustfrei, 256 Farben", "Nur ein oder aus", "Kleine Animationen"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/webp",
-    "formats/gif"
-  ],
+  "related": ["formats/jpg", "formats/webp", "formats/gif"],
   "faq": [
     {
       "q": "Kann ich einen PNG-Hintergrund transparent machen?",

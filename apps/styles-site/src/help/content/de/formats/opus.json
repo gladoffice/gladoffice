@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Codec",
-      "Typische Nutzung"
-    ],
+    "columns": ["Format", "Codec", "Typische Nutzung"],
     "rows": [
       {
         "label": "OPUS",
-        "cells": [
-          "Opus in Ogg",
-          "Sprachnachrichten, Podcasts, Webaudio"
-        ]
+        "cells": ["Opus in Ogg", "Sprachnachrichten, Podcasts, Webaudio"]
       },
       {
         "label": "OGG",
-        "cells": [
-          "Vorbis oder Opus in Ogg",
-          "Spiele, freie Software, älteres offenes Audio"
-        ]
+        "cells": ["Vorbis oder Opus in Ogg", "Spiele, freie Software, älteres offenes Audio"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC in MP4",
-          "Musik auf Apple-Geräten und Telefonen"
-        ]
+        "cells": ["AAC in MP4", "Musik auf Apple-Geräten und Telefonen"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Musik und Sprache, die überall spielen müssen"
-        ]
+        "cells": ["MP3", "Musik und Sprache, die überall spielen müssen"]
       }
     ]
   },
-  "related": [
-    "formats/ogg",
-    "formats/mp3",
-    "formats/aac"
-  ]
+  "related": ["formats/ogg", "formats/mp3", "formats/aac"]
 }

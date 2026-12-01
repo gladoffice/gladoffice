@@ -65,28 +65,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Commentaar",
-      "Structuur",
-      "Gangbaar gebruik"
-    ],
+    "columns": ["Formaat", "Commentaar", "Structuur", "Gangbaar gebruik"],
     "rows": [
       {
         "label": "YAML",
-        "cells": [
-          "Ja",
-          "Inspringing",
-          "CI-pipelines, Kubernetes, Ansible"
-        ]
+        "cells": ["Ja", "Inspringing", "CI-pipelines, Kubernetes, Ansible"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "Nee",
-          "Haakjes en aanhalingstekens",
-          "Web-API's, appgegevens"
-        ]
+        "cells": ["Nee", "Haakjes en aanhalingstekens", "Web-API's, appgegevens"]
       },
       {
         "label": "TOML",
@@ -98,20 +85,11 @@
       },
       {
         "label": "INI",
-        "cells": [
-          "Ja",
-          "Secties en key = value-regels",
-          "Oudere Windows- en appinstellingen"
-        ]
+        "cells": ["Ja", "Secties en key = value-regels", "Oudere Windows- en appinstellingen"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/toml",
-    "formats/xml",
-    "formats/ini"
-  ],
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
   "faq": [
     {
       "q": "Controleert Code en tekst mijn YAML terwijl ik typ?",

@@ -65,12 +65,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contém código",
-      "Contém saídas",
-      "Melhor para"
-    ],
+    "columns": ["Formato", "Contém código", "Contém saídas", "Melhor para"],
     "rows": [
       {
         "label": "IPYNB",
@@ -82,11 +77,7 @@
       },
       {
         "label": "PY",
-        "cells": [
-          "Sim, um script",
-          "Não",
-          "Execução de código e controle de versão"
-        ]
+        "cells": ["Sim, um script", "Não", "Execução de código e controle de versão"]
       },
       {
         "label": "HTML",
@@ -98,11 +89,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Como texto",
-          "Texto e imagens",
-          "Impressão e relatórios fixos"
-        ]
+        "cells": ["Como texto", "Texto e imagens", "Impressão e relatórios fixos"]
       }
     ]
   },
@@ -120,9 +107,5 @@
       "a": "Sim. Arquivos nbformat 3, formato de notebooks IPython antigos, são atualizados ao serem lidos."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/json",
-    "formats/md"
-  ]
+  "related": ["formats/py", "formats/json", "formats/md"]
 }

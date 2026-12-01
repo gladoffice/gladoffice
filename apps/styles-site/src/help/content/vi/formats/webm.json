@@ -69,20 +69,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Codec video",
-      "Miễn phí bản quyền",
-      "Phát bằng"
-    ],
+    "columns": ["Định dạng", "Codec video", "Miễn phí bản quyền", "Phát bằng"],
     "rows": [
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Có",
-          "Trình duyệt, nhiều trình phát đa phương tiện"
-        ]
+        "cells": ["VP8, VP9, AV1", "Có", "Trình duyệt, nhiều trình phát đa phương tiện"]
       },
       {
         "label": "MP4",
@@ -94,17 +85,9 @@
       },
       {
         "label": "MKV",
-        "cells": [
-          "Bất kỳ",
-          "Tùy codec",
-          "Trình phát đa phương tiện trên máy tính"
-        ]
+        "cells": ["Bất kỳ", "Tùy codec", "Trình phát đa phương tiện trên máy tính"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/gif",
-    "formats/mov"
-  ]
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
 }

@@ -78,20 +78,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Сохраняет всё",
-      "Где открывается",
-      "Для чего подходит"
-    ],
+    "columns": ["Формат", "Сохраняет всё", "Где открывается", "Для чего подходит"],
     "rows": [
       {
         "label": "GLAD",
-        "cells": [
-          "Да",
-          "GladOffice",
-          "Рабочий файл для редактирования"
-        ]
+        "cells": ["Да", "GladOffice", "Рабочий файл для редактирования"]
       },
       {
         "label": "PPTX",
@@ -133,10 +124,5 @@
       "a": "Да. Сохраните макет как папку или выполните команду `gladoffice design unpack`. В папке будут те же файлы, что и в ZIP-архиве: у каждой страницы и каждого изображения свой файл. В файлах JSON каждое поле занимает отдельную строку. В Git видно, что изменилось: при перемещении страницы меняется всего одна строка, а правки на разных страницах можно объединить. Подробнее см. в [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
-  "related": [
-    "formats/svg",
-    "formats/pptx",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
 }

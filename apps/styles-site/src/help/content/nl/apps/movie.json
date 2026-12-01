@@ -3,13 +3,7 @@
   "description": "Maak korte video's met scènes in je browser: animeer tekst en beelden, voeg muziek, geluidseffecten, stem en ondertitels toe en exporteer MP4, WebM of GIF.",
   "h1": "Maak geanimeerde video's met tijdlijn en geluid",
   "lead": "Bouw een video uit scènes met tekst, afbeeldingen, vormen en clips, plan ze op een tijdlijn, voeg muziek, geluidseffecten, je stem en ondertitels toe en exporteer MP4 of WebM.",
-  "fan": [
-    "webm",
-    "gif",
-    "mp4",
-    "glad",
-    "srt"
-  ],
+  "fan": ["webm", "gif", "mp4", "glad", "srt"],
   "glance": [
     {
       "label": "Nieuwe video",
@@ -115,10 +109,5 @@
       "a": "De functie spreekt Chinees en Engels. Engelse woorden in een Chinees script worden op zijn Engels uitgesproken. Bij het eerste gebruik toont het dialoogvenster een download van ongeveer 60 MB: het spraakmodel en uitspraakgegevens van GladOffice zelf. De bestanden blijven in je browser voor later gebruik. Elke extra stem kost ongeveer 0,5 MB. Alles draait op je apparaat, dus je hebt geen AI-assistent of sleutel van een aanbieder nodig."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/design",
-    "apps/svg",
-    "apps/audio"
-  ]
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
 }

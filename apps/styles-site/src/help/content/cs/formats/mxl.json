@@ -45,42 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Obsah",
-      "Velikost",
-      "GladOffice"
-    ],
+    "columns": ["Formát", "Obsah", "Velikost", "GladOffice"],
     "rows": [
       {
         "label": "MXL",
-        "cells": [
-          "MusicXML v archivu ZIP",
-          "Malý",
-          "Otevírá"
-        ]
+        "cells": ["MusicXML v archivu ZIP", "Malý", "Otevírá"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Prostý text XML",
-          "Velký",
-          "Otevírá a exportuje"
-        ]
+        "cells": ["Prostý text XML", "Velký", "Otevírá a exportuje"]
       },
       {
         "label": "MSCZ",
-        "cells": [
-          "Vlastní formát ZIP aplikace MuseScore",
-          "Malý",
-          "Připravuje se"
-        ]
+        "cells": ["Vlastní formát ZIP aplikace MuseScore", "Malý", "Připravuje se"]
       }
     ]
   },
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/zip"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
 }

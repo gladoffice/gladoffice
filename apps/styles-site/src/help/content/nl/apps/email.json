@@ -3,13 +3,7 @@
   "description": "Lees e-mails (.eml) en Outlook-berichten (.msg) zonder mailprogramma. Open bijlagen en sla op als PDF of EML. Zonder upload; externe afbeeldingen geblokkeerd.",
   "h1": "Lees EML- en Outlook-MSG-bestanden zonder mailprogramma",
   "lead": "Open een opgeslagen e-mail of Outlook-bericht om de kopteksten en inhoud te lezen en bijlagen te openen. Sla het op als PDF of zet een Outlook-`.msg` om naar een `.eml` die elk mailprogramma leest.",
-  "fan": [
-    "docx",
-    "msg",
-    "eml",
-    "pdf",
-    "ics"
-  ],
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
   "glance": [
     {
       "label": "Bewerkt of verstuurt e-mail",
@@ -79,11 +73,7 @@
       ]
     }
   ],
-  "related": [
-    "apps/calendar",
-    "apps/pdf",
-    "apps/text"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "Opent de app een hele mailbox (.mbox of .pst)?",

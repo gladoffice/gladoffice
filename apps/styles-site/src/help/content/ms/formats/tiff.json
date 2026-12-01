@@ -67,36 +67,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Halaman",
-      "Pemampatan",
-      "Dibuka dalam pelayar"
-    ],
+    "columns": ["Format", "Halaman", "Pemampatan", "Dibuka dalam pelayar"],
     "rows": [
       {
         "label": "TIFF",
-        "cells": [
-          "Satu atau lebih",
-          "Tiada atau tanpa kehilangan data, atau JPEG",
-          "Safari sahaja"
-        ]
+        "cells": ["Satu atau lebih", "Tiada atau tanpa kehilangan data, atau JPEG", "Safari sahaja"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Satu",
-          "Tanpa kehilangan data",
-          "Semua"
-        ]
+        "cells": ["Satu", "Tanpa kehilangan data", "Semua"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Banyak",
-          "Berbeza-beza",
-          "Semua, dalam pemapar PDF"
-        ]
+        "cells": ["Banyak", "Berbeza-beza", "Semua, dalam pemapar PDF"]
       }
     ]
   },
@@ -114,9 +97,5 @@
       "a": "Ya. Apabila GladOffice dipasang sebagai aplikasi web, fail `.tif` dan `.tiff` boleh dibuka dengannya daripada pengurus fail sistem anda."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/jpg",
-    "formats/pdf"
-  ]
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
 }

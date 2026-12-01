@@ -3,13 +3,7 @@
   "description": "ब्राउज़र में TTF, OTF, WOFF और WOFF2 फ़ॉन्ट देखें: नाम, लाइसेंस, ग्लिफ़ और परिवर्तनीय अक्ष। WOFF2 या TTF में बदलें। बिना अपलोड या खाते के।",
   "h1": "फ़ॉन्ट देखें और उन्हें WOFF2 या TTF में बदलें",
   "lead": "TrueType, OpenType, WOFF या WOFF2 फ़ॉन्ट खोलकर उसके नाम और लाइसेंस पढ़ें, उसे सात आकारों में आज़माएँ और उसके सभी वर्ण देखें। उसे वेब के लिए WOFF2 या डेस्कटॉप फ़ॉन्ट के रूप में सहेजें।",
-  "fan": [
-    "woff",
-    "otf",
-    "ttf",
-    "woff2",
-    "css"
-  ],
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
   "glance": [
     {
       "label": "फ़ॉन्ट संपादित करता है",
@@ -100,9 +94,5 @@
       "a": "नहीं। फ़ॉन्ट ऐप CFF आउटलाइन को TrueType आउटलाइन में नहीं बदलता।"
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/site",
-    "apps/text"
-  ]
+  "related": ["apps/design", "apps/site", "apps/text"]
 }

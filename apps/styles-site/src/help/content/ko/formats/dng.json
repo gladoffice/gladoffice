@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "담는 내용",
-      "나중에 조정할 수 있는 항목",
-      "열 수 있는 프로그램"
-    ],
+    "columns": ["형식", "담는 내용", "나중에 조정할 수 있는 항목", "열 수 있는 프로그램"],
     "rows": [
       {
         "label": "카메라 RAW",
@@ -91,17 +86,9 @@
       },
       {
         "label": "JPG",
-        "cells": [
-          "완성된 사진",
-          "화질 손실 없이 조정할 수 있는 항목이 적음",
-          "모든 환경"
-        ]
+        "cells": ["완성된 사진", "화질 손실 없이 조정할 수 있는 항목이 적음", "모든 환경"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/tiff",
-    "formats/heic"
-  ]
+  "related": ["formats/jpg", "formats/tiff", "formats/heic"]
 }

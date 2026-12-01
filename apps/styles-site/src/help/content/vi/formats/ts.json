@@ -58,10 +58,5 @@
       "a": "Xem kích thước và nội dung. TypeScript là văn bản nhỏ có từ như `import`, `function` hoặc `interface`; video thường lớn và trông như các byte ngẫu nhiên trong trình soạn thảo văn bản."
     }
   ],
-  "related": [
-    "formats/js",
-    "formats/json",
-    "formats/html",
-    "formats/mp4"
-  ]
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
 }

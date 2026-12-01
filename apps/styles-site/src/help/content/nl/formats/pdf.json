@@ -84,12 +84,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Indeling",
-      "Bewerken",
-      "Geschikt voor"
-    ],
+    "columns": ["Formaat", "Indeling", "Bewerken", "Geschikt voor"],
     "rows": [
       {
         "label": "PDF",
@@ -131,11 +126,5 @@
       "a": "Nee. Een getekende handtekening is een afbeelding op de pagina. Een digitale handtekening wordt gemaakt met een certificaat en toont of het bestand na ondertekening is gewijzigd. De app PDF maakt beide."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/epub",
-    "formats/xlsx",
-    "formats/pptx",
-    "formats/jpg"
-  ]
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
 }

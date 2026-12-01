@@ -54,10 +54,5 @@
       "text": "Otevírá a upravuje šablony DOTX a DOTM, ukládá je zpět jako šablony a nové dokumenty podle nich ukládá jako DOCX."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/docm",
-    "formats/potx",
-    "formats/xltx"
-  ]
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
 }

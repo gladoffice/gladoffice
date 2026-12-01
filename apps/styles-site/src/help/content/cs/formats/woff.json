@@ -48,44 +48,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Komprese",
-      "Instaluje se na počítač",
-      "Čtou prohlížeče"
-    ],
+    "columns": ["Formát", "Komprese", "Instaluje se na počítač", "Čtou prohlížeče"],
     "rows": [
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, po tabulkách",
-          "Ne",
-          "Všechny současné prohlížeče"
-        ]
+        "cells": ["zlib, po tabulkách", "Ne", "Všechny současné prohlížeče"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli, celé písmo",
-          "Ne",
-          "Všechny současné prohlížeče"
-        ]
+        "cells": ["Brotli, celé písmo", "Ne", "Všechny současné prohlížeče"]
       },
       {
         "label": "TTF nebo OTF",
-        "cells": [
-          "Žádné",
-          "Ano",
-          "Ano"
-        ]
+        "cells": ["Žádné", "Ano", "Ano"]
       }
     ]
   },
-  "related": [
-    "formats/woff2",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Co se stane s blokem metadat WOFF?",

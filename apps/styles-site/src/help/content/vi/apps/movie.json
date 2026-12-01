@@ -3,13 +3,7 @@
   "description": "Tạo video ngắn từ các cảnh trong trình duyệt: tạo chuyển động chữ và ảnh, thêm nhạc, hiệu ứng âm thanh, giọng nói, phụ đề; xuất MP4, WebM hoặc GIF.",
   "h1": "Tạo video động có dòng thời gian và âm thanh",
   "lead": "Dựng video từ các cảnh văn bản, ảnh, hình dạng và đoạn phim, căn thời gian, thêm nhạc, hiệu ứng âm thanh, giọng của bạn và phụ đề, rồi xuất MP4 hoặc WebM.",
-  "fan": [
-    "webm",
-    "gif",
-    "mp4",
-    "glad",
-    "srt"
-  ],
+  "fan": ["webm", "gif", "mp4", "glad", "srt"],
   "glance": [
     {
       "label": "Video mới",
@@ -115,10 +109,5 @@
       "a": "Tính năng đọc được tiếng Trung và tiếng Anh. Từ tiếng Anh trong kịch bản tiếng Trung được đọc theo tiếng Anh. Lần đầu, hộp thoại báo tải khoảng 60 MB từ trang GladOffice, gồm mô hình giọng nói và dữ liệu phát âm. Các tệp được giữ trong trình duyệt; mỗi giọng thêm cần khoảng 0,5 MB. Tính năng chạy trên thiết bị nên không cần trợ lý AI hay khóa của nhà cung cấp."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/design",
-    "apps/svg",
-    "apps/audio"
-  ]
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
 }

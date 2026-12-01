@@ -3,13 +3,7 @@
   "description": "Čtěte zápisníky Jupyter s výstupy, grafy a tabulkami bez Python či serveru. Uložte HTML, PDF nebo skript Python. Zdarma, offline, bez nahrávání.",
   "h1": "Čtěte zápisníky Jupyter bez instalace Jupyter",
   "lead": "Otevřete `.ipynb` a prohlédněte Markdown, zvýrazněný kód a uložené výstupy včetně grafů a tabulek. Uložte jej jako webovou stránku, PDF nebo skript Python.",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "Spouští kód",
@@ -107,9 +101,5 @@
       "a": "Ano. Každý zápisník ve standardním formátu se otevře se svým Markdown a výstupy."
     }
   ],
-  "related": [
-    "apps/text",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

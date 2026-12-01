@@ -65,53 +65,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "コメント",
-      "構造",
-      "一般的な用途"
-    ],
+    "columns": ["形式", "コメント", "構造", "一般的な用途"],
     "rows": [
       {
         "label": "YAML",
-        "cells": [
-          "あり",
-          "字下げ",
-          "CIパイプライン、Kubernetes、Ansible"
-        ]
+        "cells": ["あり", "字下げ", "CIパイプライン、Kubernetes、Ansible"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "なし",
-          "括弧と引用符",
-          "ウェブAPI、アプリのデータ"
-        ]
+        "cells": ["なし", "括弧と引用符", "ウェブAPI、アプリのデータ"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "あり",
-          "角括弧で囲むセクション",
-          "`Cargo.toml`などのプロジェクト設定"
-        ]
+        "cells": ["あり", "角括弧で囲むセクション", "`Cargo.toml`などのプロジェクト設定"]
       },
       {
         "label": "INI",
-        "cells": [
-          "あり",
-          "セクションとkey = valueの行",
-          "古いWindowsやアプリの設定"
-        ]
+        "cells": ["あり", "セクションとkey = valueの行", "古いWindowsやアプリの設定"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/toml",
-    "formats/xml",
-    "formats/ini"
-  ],
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
   "faq": [
     {
       "q": "コードとテキストは入力中にYAMLを検証しますか？",

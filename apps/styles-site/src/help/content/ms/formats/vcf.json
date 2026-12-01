@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Medan",
-      "Dibuka dalam"
-    ],
+    "columns": ["Format", "Medan", "Dibuka dalam"],
     "rows": [
       {
         "label": "VCF",
-        "cells": [
-          "Medan kenalan tetap dengan jenis",
-          "Telefon, program mel dan kenalan"
-        ]
+        "cells": ["Medan kenalan tetap dengan jenis", "Telefon, program mel dan kenalan"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Lajur yang berbeza mengikut program pengeksport",
-          "Hamparan, pengimport kenalan"
-        ]
+        "cells": ["Lajur yang berbeza mengikut program pengeksport", "Hamparan, pengimport kenalan"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Sebarang lajur",
-          "Program hamparan"
-        ]
+        "cells": ["Sebarang lajur", "Program hamparan"]
       }
     ]
   },
@@ -98,9 +85,5 @@
       "a": "Aplikasi Kalendar & kenalan menyahkod teks quoted-printable vCard 2.1 menggunakan set aksara yang dinyatakan oleh kad, jadi aksen biasanya betul. Tanpa set aksara yang dinyatakan, ia membaca UTF-8."
     }
   ],
-  "related": [
-    "formats/ics",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
 }

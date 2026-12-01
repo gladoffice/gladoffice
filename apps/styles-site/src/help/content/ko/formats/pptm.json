@@ -47,32 +47,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "매크로 포함",
-      "열리는 형태"
-    ],
+    "columns": ["형식", "매크로 포함", "열리는 형태"],
     "rows": [
       {
         "label": "PPTM",
-        "cells": [
-          "가능",
-          "프레젠테이션"
-        ]
+        "cells": ["가능", "프레젠테이션"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "불가능",
-          "프레젠테이션"
-        ]
+        "cells": ["불가능", "프레젠테이션"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "불가능",
-          "슬라이드 쇼"
-        ]
+        "cells": ["불가능", "슬라이드 쇼"]
       }
     ]
   },
@@ -86,9 +73,5 @@
       "a": "매크로는 프로그램이므로 신뢰하는 사람에게 받은 PPTM만 PowerPoint에서 열고 매크로 실행을 물으면 끈 상태로 두세요. GladOffice에서 보면 매크로가 실행되지 않습니다."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/potx"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
 }

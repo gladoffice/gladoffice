@@ -66,44 +66,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "압축",
-      "CD 음질 스테레오 1분 크기",
-      "적합한 용도"
-    ],
+    "columns": ["형식", "압축", "CD 음질 스테레오 1분 크기", "적합한 용도"],
     "rows": [
       {
         "label": "WAV",
-        "cells": [
-          "없음",
-          "약 10 MB",
-          "녹음과 편집"
-        ]
+        "cells": ["없음", "약 10 MB", "녹음과 편집"]
       },
       {
         "label": "FLAC",
-        "cells": [
-          "무손실",
-          "소리에 따라 다르지만 보통 WAV의 약 절반",
-          "완전한 사본 보관"
-        ]
+        "cells": ["무손실", "소리에 따라 다르지만 보통 WAV의 약 절반", "완전한 사본 보관"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "손실",
-          "192 kbit/s에서 약 1.4 MB",
-          "공유와 어디서나 재생"
-        ]
+        "cells": ["손실", "192 kbit/s에서 약 1.4 MB", "공유와 어디서나 재생"]
       }
     ]
   },
-  "related": [
-    "formats/flac",
-    "formats/mp3",
-    "formats/ogg"
-  ],
+  "related": ["formats/flac", "formats/mp3", "formats/ogg"],
   "faq": [
     {
       "q": "16비트와 24비트 WAV 중 무엇을 선택하나요?",

@@ -63,44 +63,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "담는 내용",
-      "텍스트 또는 바이너리",
-      "적합한 용도"
-    ],
+    "columns": ["형식", "담는 내용", "텍스트 또는 바이너리", "적합한 용도"],
     "rows": [
       {
         "label": "MusicXML",
-        "cells": [
-          "레이아웃을 포함한 악보",
-          "XML 텍스트",
-          "기보 프로그램 간 악보 이동"
-        ]
+        "cells": ["레이아웃을 포함한 악보", "XML 텍스트", "기보 프로그램 간 악보 이동"]
       },
       {
         "label": "MXL",
-        "cells": [
-          "같은 내용을 압축",
-          "ZIP 압축 파일",
-          "같은 악보를 더 작게 저장"
-        ]
+        "cells": ["같은 내용을 압축", "ZIP 압축 파일", "같은 악보를 더 작게 저장"]
       },
       {
         "label": "MIDI",
-        "cells": [
-          "무엇을 언제 연주할지",
-          "바이너리",
-          "악기와 시퀀서에서 재생"
-        ]
+        "cells": ["무엇을 언제 연주할지", "바이너리", "악기와 시퀀서에서 재생"]
       },
       {
         "label": "ABC",
-        "cells": [
-          "문자로 된 곡",
-          "일반 텍스트",
-          "직접 입력한 민요"
-        ]
+        "cells": ["문자로 된 곡", "일반 텍스트", "직접 입력한 민요"]
       }
     ]
   },
@@ -118,10 +97,5 @@
       "a": "아직은 아닙니다. `.mscz` 열기 기능은 곧 제공됩니다. 그전에는 MuseScore에서 MusicXML로 내보낸 후 여세요."
     }
   ],
-  "related": [
-    "formats/mxl",
-    "formats/mid",
-    "formats/abc",
-    "formats/gladmusic"
-  ]
+  "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
 }

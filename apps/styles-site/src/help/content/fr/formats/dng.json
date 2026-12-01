@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Contenu",
-      "Réglages possibles après la prise de vue",
-      "S’ouvre dans"
-    ],
+    "columns": ["Format", "Contenu", "Réglages possibles après la prise de vue", "S’ouvre dans"],
     "rows": [
       {
         "label": "RAW d’appareil photo",
@@ -91,17 +86,9 @@
       },
       {
         "label": "JPG",
-        "cells": [
-          "Photo finale",
-          "Peu de modifications sans perte",
-          "Partout"
-        ]
+        "cells": ["Photo finale", "Peu de modifications sans perte", "Partout"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/tiff",
-    "formats/heic"
-  ]
+  "related": ["formats/jpg", "formats/tiff", "formats/heic"]
 }

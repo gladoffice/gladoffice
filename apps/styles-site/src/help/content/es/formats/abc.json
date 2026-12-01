@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Escrito por",
-      "Contiene",
-      "Ideal para"
-    ],
+    "columns": ["Formato", "Escrito por", "Contiene", "Ideal para"],
     "rows": [
       {
         "label": "ABC",
@@ -87,11 +82,7 @@
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Instrumentos y secuenciadores",
-          "Notas tal como se tocan",
-          "Reproducción"
-        ]
+        "cells": ["Instrumentos y secuenciadores", "Notas tal como se tocan", "Reproducción"]
       }
     ]
   },
@@ -105,9 +96,5 @@
       "a": "Los muestra sobre el pentagrama, pero no suenan por sí solos. Añade una pista de acompañamiento en **Pistas**, como un colchón armónico o un bajo, y tocará a partir de esos acordes."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/txt"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
 }

@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.csv`",
-      "src": [
-        "apps/web/src/file-kind.ts editors sheets"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors sheets"]
     },
     {
       "label": "Media type",
@@ -23,24 +21,17 @@
     {
       "label": "Standard",
       "value": "RFC 4180 (2005) describes the common form",
-      "src": [
-        "general: RFC 4180, Common Format and MIME Type for CSV Files"
-      ]
+      "src": ["general: RFC 4180, Common Format and MIME Type for CSV Files"]
     },
     {
       "label": "Kind of file",
       "value": "Plain text",
-      "src": [
-        "general: RFC 4180"
-      ]
+      "src": ["general: RFC 4180"]
     },
     {
       "label": "Holds",
       "value": "One table of values, no formatting or formulas",
-      "src": [
-        "general: RFC 4180",
-        "docs/spec/editors.md › Spreadsheet › CSV and TSV Save"
-      ]
+      "src": ["general: RFC 4180", "docs/spec/editors.md › Spreadsheet › CSV and TSV Save"]
     }
   ],
   "sections": [
@@ -127,41 +118,22 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Delimiter",
-      "Formatting and formulas",
-      "Tables per file"
-    ],
+    "columns": ["Format", "Delimiter", "Formatting and formulas", "Tables per file"],
     "rows": [
       {
         "label": "CSV",
-        "cells": [
-          "Comma (sometimes semicolon)",
-          "No",
-          "One"
-        ]
+        "cells": ["Comma (sometimes semicolon)", "No", "One"]
       },
       {
         "label": "TSV",
-        "cells": [
-          "Tab",
-          "No",
-          "One"
-        ]
+        "cells": ["Tab", "No", "One"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "None, a ZIP of XML",
-          "Yes",
-          "Many"
-        ]
+        "cells": ["None, a ZIP of XML", "Yes", "Many"]
       }
     ],
-    "src": [
-      "general: RFC 4180; IANA text/tab-separated-values; ECMA-376"
-    ]
+    "src": ["general: RFC 4180; IANA text/tab-separated-values; ECMA-376"]
   },
   "faq": [
     {
@@ -175,9 +147,7 @@
     {
       "q": "How do I open a CSV that is too big for my spreadsheet program?",
       "a": "The Spreadsheet app opens up to 1,048,576 rows per sheet. As a guide, a 45 MB CSV with a million rows showed its first cells after 6 to 8 seconds in Chrome.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Large CSVs"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › Large CSVs"]
     }
   ],
   "related": ["formats/tsv", "formats/xlsx", "formats/json"]

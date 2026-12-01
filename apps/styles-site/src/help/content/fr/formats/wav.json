@@ -66,20 +66,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Compression",
-      "Taille d’une minute stéréo de qualité CD",
-      "Idéal pour"
-    ],
+    "columns": ["Format", "Compression", "Taille d’une minute stéréo de qualité CD", "Idéal pour"],
     "rows": [
       {
         "label": "WAV",
-        "cells": [
-          "Aucune",
-          "Environ 10 Mo",
-          "Enregistrement et montage"
-        ]
+        "cells": ["Aucune", "Environ 10 Mo", "Enregistrement et montage"]
       },
       {
         "label": "FLAC",
@@ -91,19 +82,11 @@
       },
       {
         "label": "MP3",
-        "cells": [
-          "Avec perte",
-          "Environ 1.4 Mo à 192 kbit/s",
-          "Partage et lecture partout"
-        ]
+        "cells": ["Avec perte", "Environ 1.4 Mo à 192 kbit/s", "Partage et lecture partout"]
       }
     ]
   },
-  "related": [
-    "formats/flac",
-    "formats/mp3",
-    "formats/ogg"
-  ],
+  "related": ["formats/flac", "formats/mp3", "formats/ogg"],
   "faq": [
     {
       "q": "Dois-je choisir WAV 16 ou 24 bits ?",

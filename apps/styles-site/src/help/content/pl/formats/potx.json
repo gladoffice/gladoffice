@@ -44,32 +44,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Otwarcie daje",
-      "Zapisywany przez GladOffice"
-    ],
+    "columns": ["Format", "Otwarcie daje", "Zapisywany przez GladOffice"],
     "rows": [
       {
         "label": "POTX",
-        "cells": [
-          "Nowa prezentacja w stylu szablonu",
-          "Nie, tylko otwieranie"
-        ]
+        "cells": ["Nowa prezentacja w stylu szablonu", "Nie, tylko otwieranie"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Sama prezentacja",
-          "Tak"
-        ]
+        "cells": ["Sama prezentacja", "Tak"]
       },
       {
         "label": "Moje szablony",
-        "cells": [
-          "Szablon wewnątrz aplikacji",
-          "Tak, w przeglądarce"
-        ]
+        "cells": ["Szablon wewnątrz aplikacji", "Tak, w przeglądarce"]
       }
     ]
   },
@@ -83,9 +70,5 @@
       "a": "Tak. Prezentacja zapisuje się na własnym pakiecie szablonu, więc niezmienione wzorce, układy i motyw zachowują XML."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/pptm"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
 }

@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Enthält",
-      "Standard"
-    ],
+    "columns": ["Format", "Enthält", "Standard"],
     "rows": [
       {
         "label": "ICS",
-        "cells": [
-          "Termine, Aufgaben, Zeitzonen",
-          "RFC 5545"
-        ]
+        "cells": ["Termine, Aufgaben, Zeitzonen", "RFC 5545"]
       },
       {
         "label": "VCF",
-        "cells": [
-          "Kontakte",
-          "RFC 6350 (vCard 4.0)"
-        ]
+        "cells": ["Kontakte", "RFC 6350 (vCard 4.0)"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Beliebige Tabelle ohne feste Felder",
-          "RFC 4180 (informativ)"
-        ]
+        "cells": ["Beliebige Tabelle ohne feste Felder", "RFC 4180 (informativ)"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "Tägliche, wöchentliche, monatliche und jährliche Regeln mit Intervall, Anzahl oder Enddatum, ausgewählten Wochentagen, Monatstagen und Monaten. Stündliche oder minütliche Regeln zeigen nur den ersten Termin."
     }
   ],
-  "related": [
-    "formats/vcf",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/vcf", "formats/csv", "formats/xlsx"]
 }

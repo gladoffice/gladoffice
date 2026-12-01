@@ -3,12 +3,7 @@
   "description": "Visualizza disegni CAD DXF nel browser: ingrandisci, sposta e nascondi livelli, poi salva in SVG, PNG o PDF vettoriale. Sola lettura, senza installazioni.",
   "h1": "Visualizza disegni DXF e salvali in SVG, PNG o PDF",
   "lead": "Apri un disegno `.dxf` da un programma CAD, ingrandiscilo e spostati al suo interno, attiva o disattiva i livelli e salva ciò che vedi in SVG, PNG o PDF di una pagina.",
-  "fan": [
-    "png",
-    "dxf",
-    "svg",
-    "pdf"
-  ],
+  "fan": ["png", "dxf", "svg", "pdf"],
   "glance": [
     {
       "label": "Legge",
@@ -89,9 +84,5 @@
       "a": "Un file oltre 64 MB, o con più di 2,000,000 entità dopo l'espansione dei blocchi, non viene disegnato. Elimina i blocchi inutilizzati nel programma CAD o salva solo parte del disegno."
     }
   ],
-  "related": [
-    "apps/svg",
-    "apps/paged",
-    "apps/pdf"
-  ]
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
 }

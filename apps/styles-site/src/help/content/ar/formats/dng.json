@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "التنسيق",
-      "المحتويات",
-      "ما يمكن تعديله لاحقًا",
-      "يفتح في"
-    ],
+    "columns": ["التنسيق", "المحتويات", "ما يمكن تعديله لاحقًا", "يفتح في"],
     "rows": [
       {
         "label": "ملفات RAW من الكاميرا",
@@ -99,9 +94,5 @@
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/tiff",
-    "formats/heic"
-  ]
+  "related": ["formats/jpg", "formats/tiff", "formats/heic"]
 }

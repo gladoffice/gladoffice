@@ -3,13 +3,7 @@
   "description": "Kreslete tvary a cesty, animujte je na časové ose, ovládejte postavy kostrou a exportujte SVG, PNG, Lottie, MP4 nebo GIF v prohlížeči.",
   "h1": "Kreslete a animujte grafiku SVG v prohlížeči",
   "lead": "Kreslete tvary, cesty a text a potom je animujte na časové ose. Uložený soubor je běžný `.svg`, který každý prohlížeč zobrazí a přehraje; editor SVG vektor jej znovu otevře i s klíčovými snímky.",
-  "fan": [
-    "png",
-    "gif",
-    "svg",
-    "json",
-    "mp4"
-  ],
+  "fan": ["png", "gif", "svg", "json", "mp4"],
   "glance": [
     {
       "label": "Režimy",
@@ -134,9 +128,5 @@
       "a": "Vyžadují pohyb. Kresba bez klíčových snímků hlásí „Pro export videa nebo GIFu přidejte animaci.“ Nejprve přepněte na Animace a změňte něco v jiném čase na časové ose."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/movie",
-    "apps/image"
-  ]
+  "related": ["apps/design", "apps/movie", "apps/image"]
 }

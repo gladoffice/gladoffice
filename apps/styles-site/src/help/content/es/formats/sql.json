@@ -61,9 +61,5 @@
       "a": "GladOffice no importa volcados SQL. Exporta la tabla como CSV desde tu base y ábrela en [Hoja de cálculo](apps/sheet)."
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

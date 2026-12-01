@@ -48,36 +48,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kurva kontur",
-      "Terkompresi",
-      "Penggunaan"
-    ],
+    "columns": ["Format", "Kurva kontur", "Terkompresi", "Penggunaan"],
     "rows": [
       {
         "label": "OTF (CFF)",
-        "cells": [
-          "Kubik",
-          "Tidak",
-          "Dipasang di komputer, pekerjaan cetak dan desain"
-        ]
+        "cells": ["Kubik", "Tidak", "Dipasang di komputer, pekerjaan cetak dan desain"]
       },
       {
         "label": "TTF",
-        "cells": [
-          "Kuadratik",
-          "Tidak",
-          "Dipasang di komputer"
-        ]
+        "cells": ["Kuadratik", "Tidak", "Dipasang di komputer"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Keduanya",
-          "Ya, Brotli",
-          "Situs web"
-        ]
+        "cells": ["Keduanya", "Ya, Brotli", "Situs web"]
       }
     ]
   },
@@ -91,9 +74,5 @@
       "a": "Tidak ada yang unggul untuk semua penggunaan. Keduanya memuat jenis data font yang sama; perbedaannya pada cara menggambar kontur. Gunakan berkas yang disediakan pembuat font, dan WOFF2 untuk web."
     }
   ],
-  "related": [
-    "formats/ttf",
-    "formats/woff2",
-    "formats/woff"
-  ]
+  "related": ["formats/ttf", "formats/woff2", "formats/woff"]
 }

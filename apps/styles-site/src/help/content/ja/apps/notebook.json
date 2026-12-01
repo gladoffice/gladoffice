@@ -3,13 +3,7 @@
   "description": "Pythonやサーバーなしで、出力、グラフ、表を含むJupyterノートブックを閲覧。HTML、PDF、Pythonスクリプトに保存できます。無料、オフライン対応、アップロード不要。",
   "h1": "Jupyterをインストールせずにノートブックを読む",
   "lead": "`.ipynb`を開き、Markdown、構文色分けされたコード、グラフや表を含む保存済み出力を表示します。ウェブページ、PDF、Pythonスクリプトとして保存できます。",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "コードの実行",
@@ -107,9 +101,5 @@
       "a": "はい。標準形式のノートブックなら、Markdownと出力を表示できます。"
     }
   ],
-  "related": [
-    "apps/text",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

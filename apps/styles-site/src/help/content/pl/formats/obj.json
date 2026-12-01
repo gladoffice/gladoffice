@@ -65,44 +65,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Rodzaj",
-      "Kolory i tekstury",
-      "Typowe zastosowanie"
-    ],
+    "columns": ["Format", "Rodzaj", "Kolory i tekstury", "Typowe zastosowanie"],
     "rows": [
       {
         "label": "OBJ",
-        "cells": [
-          "Tekst",
-          "W osobnym pliku `.mtl`",
-          "Przenoszenie modeli między programami 3D"
-        ]
+        "cells": ["Tekst", "W osobnym pliku `.mtl`", "Przenoszenie modeli między programami 3D"]
       },
       {
         "label": "STL",
-        "cells": [
-          "Tekstowy czy binarny",
-          "Nie",
-          "Druk 3D"
-        ]
+        "cells": ["Tekstowy czy binarny", "Nie", "Druk 3D"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "Binarny",
-          "Wewnątrz pliku",
-          "Internet, AR i gry"
-        ]
+        "cells": ["Binarny", "Wewnątrz pliku", "Internet, AR i gry"]
       }
     ]
   },
-  "related": [
-    "formats/stl",
-    "formats/glb",
-    "formats/gltf"
-  ],
+  "related": ["formats/stl", "formats/glb", "formats/gltf"],
   "faq": [
     {
       "q": "Jakich jednostek używa OBJ?",

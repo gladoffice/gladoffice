@@ -67,28 +67,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Loại tệp",
-      "Mở trong GladOffice",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Loại tệp", "Mở trong GladOffice", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "DOC",
-        "cells": [
-          "Nhị phân",
-          "Qua bộ chuyển đổi",
-          "Tài liệu và phiên bản Word cũ"
-        ]
+        "cells": ["Nhị phân", "Qua bộ chuyển đổi", "Tài liệu và phiên bản Word cũ"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP chứa XML",
-          "Trực tiếp",
-          "Tài liệu hiện nay"
-        ]
+        "cells": ["ZIP chứa XML", "Trực tiếp", "Tài liệu hiện nay"]
       },
       {
         "label": "RTF",
@@ -100,9 +87,5 @@
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/rtf",
-    "formats/odt"
-  ]
+  "related": ["formats/docx", "formats/rtf", "formats/odt"]
 }

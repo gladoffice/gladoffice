@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert MusicXML to MIDI",
     "text": "Sequencers, digital audio workstations, digital pianos and practice apps read MIDI, not MusicXML. MIDI also lets you play the score with your own instrument sounds.",
-    "src": [
-      "general: MIDI support in sequencers and instruments"
-    ]
+    "src": ["general: MIDI support in sequencers and instruments"]
   },
   "steps": [
     {
@@ -24,44 +22,30 @@
     {
       "title": "Play it through",
       "text": "Press **Play** to hear what the MIDI file will contain.",
-      "src": [
-        "apps/music/src/strings.ts play"
-      ]
+      "src": ["apps/music/src/strings.ts play"]
     },
     {
       "title": "Export MIDI",
       "text": "Choose File › Export › MIDI…. A short report lists what MIDI cannot hold.",
-      "src": [
-        "apps/music/src/strings.ts exportMidi",
-        "apps/music/src/mount.svelte.ts exportAs"
-      ]
+      "src": ["apps/music/src/strings.ts exportMidi", "apps/music/src/mount.svelte.ts exportAs"]
     }
   ],
   "kept": [
     {
       "text": "Every note with its exact time, and the tempo, meter and key, including tempo changes, gradual rit. and accel. in steps, and fermatas.",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["docs/spec/music.md › MIDI"]
     },
     {
       "text": "Repeats, endings, D.C. and D.S., written out in the order they play.",
-      "src": [
-        "packages/music-core/src/interchange/midi.ts exportMidi",
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["packages/music-core/src/interchange/midi.ts exportMidi", "docs/spec/music.md › MIDI"]
     },
     {
       "text": "Dynamics and accents as note velocities, and the sustain pedal as controller 64.",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["docs/spec/music.md › MIDI"]
     },
     {
       "text": "Trills, turns and tremolos as the notes they play; pizzicato switches the track to the Pizzicato Strings sound for those notes.",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["docs/spec/music.md › MIDI"]
     },
     {
       "text": "One MIDI track per part, with a General MIDI program for its instrument; drums go to channel 10.",
@@ -74,46 +58,31 @@
   "changes": [
     {
       "text": "Slurs, ties, voices, articulations, expression words and other notation become the performance only; the written look is gone.",
-      "src": [
-        "packages/music-core/src/interchange/midi.ts exportMidi"
-      ]
+      "src": ["packages/music-core/src/interchange/midi.ts exportMidi"]
     },
     {
       "text": "Chord symbols and lyrics are not written to the MIDI file.",
-      "src": [
-        "docs/spec/music.md › MIDI",
-        "packages/music-core/src/interchange/midi.ts exportMidi"
-      ]
+      "src": ["docs/spec/music.md › MIDI", "packages/music-core/src/interchange/midi.ts exportMidi"]
     },
     {
       "text": "MIDI has 16 channels and one is for drums, so a score with more than 15 pitched parts cannot be exported to MIDI.",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["docs/spec/music.md › MIDI"]
     },
     {
       "text": "The file is a type 1 MIDI file at 480 ticks per quarter note.",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["docs/spec/music.md › MIDI"]
     }
   ],
   "faq": [
     {
       "q": "Why does my MIDI file sound different in another program?",
       "a": "MIDI stores only the instrument number, and each program has its own sounds. GladOffice's synthesizer voices are not part of the file.",
-      "src": [
-        "docs/spec/music.md › MIDI",
-        "general: General MIDI program numbers"
-      ]
+      "src": ["docs/spec/music.md › MIDI", "general: General MIDI program numbers"]
     },
     {
       "q": "The export says there are too many tracks. What can I do?",
       "a": "MIDI has 15 channels for pitched instruments. Delete or merge parts in the **Tracks** tab until 15 or fewer remain, or export each group of parts separately.",
-      "src": [
-        "docs/spec/music.md › MIDI",
-        "docs/spec/music.md › Tracks in the panel"
-      ]
+      "src": ["docs/spec/music.md › MIDI", "docs/spec/music.md › Tracks in the panel"]
     }
   ],
   "related": [

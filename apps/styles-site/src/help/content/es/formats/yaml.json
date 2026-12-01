@@ -65,36 +65,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Comentarios",
-      "Estructura",
-      "Uso habitual"
-    ],
+    "columns": ["Formato", "Comentarios", "Estructura", "Uso habitual"],
     "rows": [
       {
         "label": "YAML",
-        "cells": [
-          "Sí",
-          "Sangría",
-          "Procesos de CI, Kubernetes, Ansible"
-        ]
+        "cells": ["Sí", "Sangría", "Procesos de CI, Kubernetes, Ansible"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "No",
-          "Corchetes y comillas",
-          "API web, datos de aplicaciones"
-        ]
+        "cells": ["No", "Corchetes y comillas", "API web, datos de aplicaciones"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "Sí",
-          "Secciones entre corchetes",
-          "Ajustes de proyectos como `Cargo.toml`"
-        ]
+        "cells": ["Sí", "Secciones entre corchetes", "Ajustes de proyectos como `Cargo.toml`"]
       },
       {
         "label": "INI",
@@ -106,12 +89,7 @@
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/toml",
-    "formats/xml",
-    "formats/ini"
-  ],
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
   "faq": [
     {
       "q": "¿Código y texto comprueba YAML mientras escribo?",

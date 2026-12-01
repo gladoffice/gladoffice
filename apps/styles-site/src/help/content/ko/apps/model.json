@@ -3,12 +3,7 @@
   "description": "브라우저에서 GLB, glTF, OBJ, STL 모델을 보고 회전, 와이어프레임, 크기와 삼각형 수를 확인하세요. GLB, OBJ, STL 간 변환도 무료이며 업로드하지 않습니다.",
   "h1": "브라우저에서 3D 모델 보기와 변환",
   "lead": "GLB, glTF, OBJ 또는 STL 파일을 열고 돌려 보며 크기와 삼각형을 확인한 뒤 GLB, OBJ 또는 STL로 저장하세요.",
-  "fan": [
-    "obj",
-    "gltf",
-    "glb",
-    "stl"
-  ],
+  "fan": ["obj", "gltf", "glb", "stl"],
   "glance": [
     {
       "label": "glTF 파일",
@@ -107,9 +102,5 @@
       "a": "아니요. 3D 모델 앱은 보기와 변환용입니다. 파일 메뉴에는 열기와 다른 이름으로 저장이 있으며 저장은 없습니다."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/image",
-    "apps/design"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kandungan",
-      "Makro",
-      "Paling sesuai untuk"
-    ],
+    "columns": ["Format", "Kandungan", "Makro", "Paling sesuai untuk"],
     "rows": [
       {
         "label": "XLSX",
@@ -83,19 +78,11 @@
       },
       {
         "label": "XLSM",
-        "cells": [
-          "ZIP yang mengandungi bahagian XML",
-          "Ya",
-          "Buku kerja dengan makro VBA"
-        ]
+        "cells": ["ZIP yang mengandungi bahagian XML", "Ya", "Buku kerja dengan makro VBA"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Fail binari",
-          "Ya",
-          "Excel 97 hingga 2003"
-        ]
+        "cells": ["Fail binari", "Ya", "Excel 97 hingga 2003"]
       },
       {
         "label": "ODS",
@@ -107,21 +94,11 @@
       },
       {
         "label": "CSV",
-        "cells": [
-          "Teks biasa",
-          "Tidak",
-          "Memindahkan data antara program"
-        ]
+        "cells": ["Teks biasa", "Tidak", "Memindahkan data antara program"]
       }
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "formats/gladsheet"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
   "faq": [
     {
       "q": "Mengapakah fail XLSX saya dibuka sebagai arkib ZIP?",

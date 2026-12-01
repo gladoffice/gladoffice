@@ -47,40 +47,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Otevírá se v PowerPointu",
-      "Uvnitř"
-    ],
+    "columns": ["Formát", "Otevírá se v PowerPointu", "Uvnitř"],
     "rows": [
       {
         "label": "PPSX",
-        "cells": [
-          "Jako předvádění",
-          "Části XML v ZIP"
-        ]
+        "cells": ["Jako předvádění", "Části XML v ZIP"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "V editoru",
-          "Části XML v ZIP"
-        ]
+        "cells": ["V editoru", "Části XML v ZIP"]
       },
       {
         "label": "PPS",
-        "cells": [
-          "Jako předvádění",
-          "Binární, PowerPoint 97 až 2003"
-        ]
+        "cells": ["Jako předvádění", "Binární, PowerPoint 97 až 2003"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/pptm",
-    "formats/potx"
-  ],
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
   "faq": [
     {
       "q": "Mohu přejmenovat .ppsx na .pptx?",

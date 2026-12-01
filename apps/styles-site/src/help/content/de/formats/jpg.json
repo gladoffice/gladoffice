@@ -70,28 +70,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Komprimierung",
-      "Transparenz",
-      "Öffnet in"
-    ],
+    "columns": ["Format", "Komprimierung", "Transparenz", "Öffnet in"],
     "rows": [
       {
         "label": "JPG",
-        "cells": [
-          "Verlustbehaftet",
-          "Nein",
-          "Jedem Browser und Programm"
-        ]
+        "cells": ["Verlustbehaftet", "Nein", "Jedem Browser und Programm"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Verlustfrei",
-          "Ja",
-          "Jedem Browser und Programm"
-        ]
+        "cells": ["Verlustfrei", "Ja", "Jedem Browser und Programm"]
       },
       {
         "label": "WebP",
@@ -111,11 +98,7 @@
       },
       {
         "label": "HEIC",
-        "cells": [
-          "Verlustbehaftet",
-          "Ja",
-          "Apple-Geräten, manchen anderen Systemen"
-        ]
+        "cells": ["Verlustbehaftet", "Ja", "Apple-Geräten, manchen anderen Systemen"]
       }
     ]
   },
@@ -133,9 +116,5 @@
       "a": "Speichern Sie es erneut als JPEG mit geringerer Qualität. Die **JPEG-Optionen** zeigen beim Verschieben des Reglers die Dateigröße an. Unter Bild › Bildgröße… können Sie die Pixelmaße verkleinern."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/heic"
-  ]
+  "related": ["formats/png", "formats/webp", "formats/heic"]
 }

@@ -3,13 +3,7 @@
   "description": "Baca imbasan DjVu dan dokumen XPS halaman demi halaman dalam pelayar, simpan semua halaman sebagai PDF atau halaman semasa sebagai PNG. Tanpa pemasangan.",
   "h1": "Baca dokumen DjVu dan XPS dan simpan sebagai PDF",
   "lead": "Buka buku atau imbasan DjVu, atau dokumen XPS yang dicetak dari Windows, dan selak halamannya dalam satu tatalan. Simpan seluruh dokumen sebagai PDF atau halaman semasa sebagai PNG.",
-  "fan": [
-    "djv",
-    "djvu",
-    "pdf",
-    "xps",
-    "oxps"
-  ],
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
   "glance": [
     {
       "label": "Tidak membuka",
@@ -90,9 +84,5 @@
       "a": "Pautan ke alamat web dibuka dalam tab baharu apabila diklik. Jenis pautan lain diabaikan."
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/ebook",
-    "apps/cad"
-  ]
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
 }

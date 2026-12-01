@@ -50,9 +50,7 @@
     },
     {
       "text": "**Your photos**: the HEIC files are read, never changed.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon (Create mode makes a new PDF)"
-      ]
+      "src": ["docs/spec/editors.md › PDF ribbon (Create mode makes a new PDF)"]
     }
   ],
   "changes": [

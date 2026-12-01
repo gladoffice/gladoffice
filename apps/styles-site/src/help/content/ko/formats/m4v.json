@@ -49,44 +49,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "구조",
-      "복사 방지",
-      "재생 환경"
-    ],
+    "columns": ["형식", "구조", "복사 방지", "재생 환경"],
     "rows": [
       {
         "label": "M4V",
-        "cells": [
-          "MP4",
-          "때로 있음(FairPlay)",
-          "Apple 앱, 보호되지 않으면 다른 플레이어"
-        ]
+        "cells": ["MP4", "때로 있음(FairPlay)", "Apple 앱, 보호되지 않으면 다른 플레이어"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "파일에 포함되는 경우는 드묾",
-          "거의 모든 기기, 브라우저와 앱"
-        ]
+        "cells": ["MP4", "파일에 포함되는 경우는 드묾", "거의 모든 기기, 브라우저와 앱"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "QuickTime",
-          "없음",
-          "Apple 기기, 여러 플레이어와 브라우저"
-        ]
+        "cells": ["QuickTime", "없음", "Apple 기기, 여러 플레이어와 브라우저"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/mov",
-    "formats/webm"
-  ],
+  "related": ["formats/mp4", "formats/mov", "formats/webm"],
   "faq": [
     {
       "q": "M4V 이름을 MP4로 바꿔도 되나요?",

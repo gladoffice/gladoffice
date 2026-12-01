@@ -67,28 +67,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Jenis berkas",
-      "Dibuka di GladOffice",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Jenis berkas", "Dibuka di GladOffice", "Cocok untuk"],
     "rows": [
       {
         "label": "DOC",
-        "cells": [
-          "Biner",
-          "Melalui konverter",
-          "Dokumen lama dan versi Word lama"
-        ]
+        "cells": ["Biner", "Melalui konverter", "Dokumen lama dan versi Word lama"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP berisi XML",
-          "Langsung",
-          "Dokumen masa kini"
-        ]
+        "cells": ["ZIP berisi XML", "Langsung", "Dokumen masa kini"]
       },
       {
         "label": "RTF",
@@ -100,9 +87,5 @@
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/rtf",
-    "formats/odt"
-  ]
+  "related": ["formats/docx", "formats/rtf", "formats/odt"]
 }

@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Compressão",
-      "Canal alfa",
-      "Uso típico"
-    ],
+    "columns": ["Formato", "Compressão", "Canal alfa", "Uso típico"],
     "rows": [
       {
         "label": "TGA",
@@ -83,19 +78,11 @@
       },
       {
         "label": "PNG",
-        "cells": [
-          "Sem perdas (Deflate)",
-          "Sim",
-          "Web e capturas de tela"
-        ]
+        "cells": ["Sem perdas (Deflate)", "Sim", "Web e capturas de tela"]
       },
       {
         "label": "BMP",
-        "cells": [
-          "Geralmente nenhuma",
-          "Raramente",
-          "Programas do Windows"
-        ]
+        "cells": ["Geralmente nenhuma", "Raramente", "Programas do Windows"]
       }
     ]
   },
@@ -105,9 +92,5 @@
       "a": "Sim. O comando `gladoffice convert texture.tga texture.png` grava um PNG no seu computador. O mesmo comando converte PNG, JPG, WebP, GIF, PSD, TIFF ou BMP em TGA."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/psd"
-  ]
+  "related": ["formats/png", "formats/bmp", "formats/psd"]
 }

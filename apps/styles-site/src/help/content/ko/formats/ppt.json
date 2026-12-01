@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "시기",
-      "파일 종류",
-      "지원 프로그램"
-    ],
+    "columns": ["형식", "시기", "파일 종류", "지원 프로그램"],
     "rows": [
       {
         "label": "PPT",
-        "cells": [
-          "1997~2003 버전",
-          "바이너리 레코드",
-          "PowerPoint, Impress, Keynote"
-        ]
+        "cells": ["1997~2003 버전", "바이너리 레코드", "PowerPoint, Impress, Keynote"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "2007 이상",
-          "XML의 ZIP",
-          "거의 모든 슬라이드 프로그램"
-        ]
+        "cells": ["2007 이상", "XML의 ZIP", "거의 모든 슬라이드 프로그램"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OpenDocument",
-          "XML의 ZIP",
-          "Impress, PowerPoint, Keynote"
-        ]
+        "cells": ["OpenDocument", "XML의 ZIP", "Impress, PowerPoint, Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/key"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
 }

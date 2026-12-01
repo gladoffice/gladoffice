@@ -73,36 +73,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Codec",
-      "Kích thước cùng ảnh",
-      "Mở trong"
-    ],
+    "columns": ["Định dạng", "Codec", "Kích thước cùng ảnh", "Mở trong"],
     "rows": [
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "Khoảng nửa JPG",
-          "Thiết bị Apple, Safari, một số hệ thống"
-        ]
+        "cells": ["HEVC", "Khoảng nửa JPG", "Thiết bị Apple, Safari, một số hệ thống"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "Mốc so sánh",
-          "Mọi nơi"
-        ]
+        "cells": ["JPEG", "Mốc so sánh", "Mọi nơi"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "Khoảng nửa JPG hoặc nhỏ hơn",
-          "Trình duyệt hiện đại"
-        ]
+        "cells": ["AV1", "Khoảng nửa JPG hoặc nhỏ hơn", "Trình duyệt hiện đại"]
       }
     ]
   },
@@ -116,9 +99,5 @@
       "a": "Có, sau khi GladOffice được cài như ứng dụng web: nó đăng ký `.heic` và `.heif` để bạn mở bằng ứng dụng."
     }
   ],
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/png"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/png"]
 }

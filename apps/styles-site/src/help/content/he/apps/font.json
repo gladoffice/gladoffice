@@ -3,13 +3,7 @@
   "description": "עיין בגופני TTF, OTF, WOFF ו-WOFF2 בדפדפן: שם, רישיון, גליפים וצירים משתנים. המר ל-WOFF2 או ל-TTF. ללא העלאה או חשבון.",
   "h1": "צפה בגופנים והמר אותם ל-WOFF2 או ל-TTF",
   "lead": "פתח גופן TrueType, ‏OpenType, ‏WOFF או WOFF2 כדי לקרוא את שמותיו ורישיונו, לנסות אותו בשבעה גדלים ולראות כל תו שיש בו. שמור אותו כ-WOFF2 לאינטרנט או כגופן למחשב.",
-  "fan": [
-    "woff",
-    "otf",
-    "ttf",
-    "woff2",
-    "css"
-  ],
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
   "glance": [
     {
       "label": "עריכת הגופן",
@@ -100,9 +94,5 @@
       "a": "לא. היישום גופן אינו ממיר קווי מתאר CFF לקווי מתאר TrueType."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/site",
-    "apps/text"
-  ]
+  "related": ["apps/design", "apps/site", "apps/text"]
 }

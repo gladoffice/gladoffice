@@ -3,12 +3,7 @@
   "description": "Lihat gambar CAD DXF di browser: zoom, geser, sembunyikan lapisan, lalu simpan sebagai SVG, PNG, atau PDF vektor. Hanya baca, tanpa instalasi.",
   "h1": "Lihat gambar DXF dan simpan sebagai SVG, PNG, atau PDF",
   "lead": "Buka gambar `.dxf` dari program CAD, perbesar dan geser, aktifkan atau nonaktifkan lapisan, lalu simpan tampilan sebagai SVG, PNG, atau PDF satu halaman.",
-  "fan": [
-    "png",
-    "dxf",
-    "svg",
-    "pdf"
-  ],
+  "fan": ["png", "dxf", "svg", "pdf"],
   "glance": [
     {
       "label": "Membaca",
@@ -89,9 +84,5 @@
       "a": "Berkas di atas 64 MB, atau yang memiliki lebih dari 2,000,000 entitas setelah bloknya diperluas, tidak digambar. Bersihkan blok tak terpakai di program CAD Anda, atau simpan hanya sebagian gambar."
     }
   ],
-  "related": [
-    "apps/svg",
-    "apps/paged",
-    "apps/pdf"
-  ]
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
 }

@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert MIDI to MP3",
     "text": "Phones, music players and most websites cannot play a MIDI file, or play it with thin built-in sounds. An MP3 of the same song plays the same way on every device.",
-    "src": [
-      "general: MIDI playback support in browsers and phones"
-    ]
+    "src": ["general: MIDI playback support in browsers and phones"]
   },
   "steps": [
     {
@@ -24,32 +22,22 @@
     {
       "title": "Listen and adjust",
       "text": "Press **Play**. In **Song settings** you can choose another instrument for a track and change its level, pan and reverb.",
-      "src": [
-        "apps/music/src/strings.ts play",
-        "docs/spec/music.md › Editor"
-      ]
+      "src": ["apps/music/src/strings.ts play", "docs/spec/music.md › Editor"]
     },
     {
       "title": "Export the MP3",
       "text": "Choose File › Export › MP3…. The whole song is rendered and saved under the file's name with `.mp3`.",
-      "src": [
-        "apps/music/src/strings.ts exportMp3",
-        "apps/music/src/mount.svelte.ts exportAs"
-      ]
+      "src": ["apps/music/src/strings.ts exportMp3", "apps/music/src/mount.svelte.ts exportAs"]
     }
   ],
   "kept": [
     {
       "text": "Every pitch and each note's velocity, so loud and soft notes stay loud and soft.",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["docs/spec/music.md › MIDI"]
     },
     {
       "text": "Tempo changes, time signatures and the sustain pedal, at their exact times.",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["docs/spec/music.md › MIDI"]
     },
     {
       "text": "The first instrument of each track, mapped from its General MIDI program to one of the app's 85 voices. Piano programs play the grand piano voice.",
@@ -60,45 +48,29 @@
     },
     {
       "text": "Kick, snare and hi-hat hits on the drum channel, with their velocities.",
-      "src": [
-        "docs/spec/music.md › MIDI",
-        "packages/music-core/src/interchange/midi.ts importMidi"
-      ]
+      "src": ["docs/spec/music.md › MIDI", "packages/music-core/src/interchange/midi.ts importMidi"]
     }
   ],
   "changes": [
     {
       "text": "Note timing is placed on a 16th-note or 16th-triplet grid, so the loose timing of a live recording becomes exact.",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["docs/spec/music.md › MIDI"]
     },
     {
       "text": "The sound is GladOffice's own synthesizer, not a General MIDI sound bank, so instruments sound different from other players.",
-      "src": [
-        "docs/spec/music.md › Synthesizer",
-        "docs/spec/music.md › Out of scope for phase 1"
-      ]
+      "src": ["docs/spec/music.md › Synthesizer", "docs/spec/music.md › Out of scope for phase 1"]
     },
     {
       "text": "Program changes after a track's first note, pitch bend, aftertouch and controllers other than the sustain pedal are dropped.",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["docs/spec/music.md › MIDI"]
     },
     {
       "text": "Drums other than kick, snare and hi-hat, such as toms and cymbals, are not imported, and drum hits sit on a 16th-note grid.",
-      "src": [
-        "packages/music-core/src/interchange/midi.ts importMidi",
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["packages/music-core/src/interchange/midi.ts importMidi", "docs/spec/music.md › MIDI"]
     },
     {
       "text": "Tracks are placed left and right like an ensemble on a stage, with some reverb. The MP3 is stereo at 192 kbit/s.",
-      "src": [
-        "docs/spec/music.md › Default import mix",
-        "docs/spec/music.md › Audio"
-      ]
+      "src": ["docs/spec/music.md › Default import mix", "docs/spec/music.md › Audio"]
     }
   ],
   "sections": [
@@ -119,10 +91,7 @@
     {
       "q": "Is MP3 export available in every browser?",
       "a": "It works in current Chrome, Edge, Firefox and Safari: the encoder is WebAssembly that ships with GladOffice.",
-      "src": [
-        "docs/spec/music.md › Audio",
-        "apps/music/src/audio-encode.ts audioExportFormats"
-      ]
+      "src": ["docs/spec/music.md › Audio", "apps/music/src/audio-encode.ts audioExportFormats"]
     }
   ],
   "related": [

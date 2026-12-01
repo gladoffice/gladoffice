@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Rodzaj pliku",
-      "Formatowanie",
-      "Obrazy"
-    ],
+    "columns": ["Format", "Rodzaj pliku", "Formatowanie", "Obrazy"],
     "rows": [
       {
         "label": "RTF",
@@ -79,25 +74,13 @@
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP z XML",
-          "Wszystkie funkcje Worda",
-          "Jako pliki, skompresowane"
-        ]
+        "cells": ["ZIP z XML", "Wszystkie funkcje Worda", "Jako pliki, skompresowane"]
       },
       {
         "label": "TXT",
-        "cells": [
-          "Zwykły tekst",
-          "Brak",
-          "Brak"
-        ]
+        "cells": ["Zwykły tekst", "Brak", "Brak"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/doc",
-    "formats/txt"
-  ]
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
 }

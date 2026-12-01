@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert PowerPoint to Word",
     "text": "Handouts let your audience follow a talk and take notes, and a Word file is easy to print, comment on or send. Speakers also use them to rehearse with the notes beside each slide.",
-    "src": [
-      "general: presentation handouts, PowerPoint documentation (Create handouts in Word)"
-    ]
+    "src": ["general: presentation handouts, PowerPoint documentation (Create handouts in Word)"]
   },
   "steps": [
     {
@@ -56,23 +54,17 @@
     },
     {
       "text": "In the right column, the slide's speaker notes, one paragraph per line.",
-      "src": [
-        "packages/artboard/src/export/handouts.ts exportHandouts notesCell"
-      ]
+      "src": ["packages/artboard/src/export/handouts.ts exportHandouts notesCell"]
     },
     {
       "text": "The deck's name as a heading at the top.",
-      "src": [
-        "packages/artboard/src/export/handouts.ts exportHandouts"
-      ]
+      "src": ["packages/artboard/src/export/handouts.ts exportHandouts"]
     }
   ],
   "changes": [
     {
       "text": "The slides are images. Their text cannot be edited, searched or copied in Word.",
-      "src": [
-        "packages/artboard/src/export/handouts.ts exportHandouts slideCell (PNG)"
-      ]
+      "src": ["packages/artboard/src/export/handouts.ts exportHandouts slideCell (PNG)"]
     },
     {
       "text": "Speaker notes come as plain text, without bold, lists or other formatting.",
@@ -116,9 +108,7 @@
     {
       "q": "What if a slide has no notes?",
       "a": "Its row still has the slide's image, and the notes cell stays empty, so there is room to write by hand on a printout.",
-      "src": [
-        "packages/artboard/src/export/handouts.ts exportHandouts notesCell"
-      ]
+      "src": ["packages/artboard/src/export/handouts.ts exportHandouts notesCell"]
     },
     {
       "q": "Why does the export ask about fonts?",

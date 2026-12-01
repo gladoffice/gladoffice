@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "เก็บข้อมูล",
-      "สิ่งที่แก้ไขได้ภายหลัง",
-      "เปิดได้ใน"
-    ],
+    "columns": ["รูปแบบ", "เก็บข้อมูล", "สิ่งที่แก้ไขได้ภายหลัง", "เปิดได้ใน"],
     "rows": [
       {
         "label": "RAW จากกล้อง",
@@ -99,9 +94,5 @@
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/tiff",
-    "formats/heic"
-  ]
+  "related": ["formats/jpg", "formats/tiff", "formats/heic"]
 }

@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert WAV to M4A",
     "text": "AAC sounds better than MP3 at the same bit rate, and M4A is the usual format on Apple devices. A WAV becomes several times smaller as M4A.",
-    "src": [
-      "general: AAC codec comparisons; M4A in the Apple ecosystem"
-    ]
+    "src": ["general: AAC codec comparisons; M4A in the Apple ecosystem"]
   },
   "steps": [
     {
@@ -81,9 +79,7 @@
     },
     {
       "text": "The bit depth of the WAV does not carry over; AAC has none of its own.",
-      "src": [
-        "general: AAC stores frequency-domain data, ISO/IEC 14496-3"
-      ]
+      "src": ["general: AAC stores frequency-domain data, ISO/IEC 14496-3"]
     }
   ],
   "sections": [

@@ -98,42 +98,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Lớp",
-      "Không mất dữ liệu",
-      "Mở bằng"
-    ],
+    "columns": ["Định dạng", "Lớp", "Không mất dữ liệu", "Mở bằng"],
     "rows": [
       {
         "label": "PSD",
-        "cells": [
-          "Có",
-          "Có",
-          "Photoshop và trình chỉnh sửa hỗ trợ lớp"
-        ]
+        "cells": ["Có", "Có", "Photoshop và trình chỉnh sửa hỗ trợ lớp"]
       },
       {
         "label": "TIFF",
-        "cells": [
-          "Chỉ với phần mở rộng của Photoshop",
-          "Có",
-          "Hầu hết chương trình ảnh"
-        ]
+        "cells": ["Chỉ với phần mở rộng của Photoshop", "Có", "Hầu hết chương trình ảnh"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Không",
-          "Có",
-          "Mọi chương trình"
-        ]
+        "cells": ["Không", "Có", "Mọi chương trình"]
       }
     ]
   },
-  "related": [
-    "formats/tiff",
-    "formats/png",
-    "formats/jpg"
-  ]
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
 }

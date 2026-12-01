@@ -49,25 +49,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Zapis komórek",
-      "Programy odczytujące"
-    ],
+    "columns": ["Format", "Zapis komórek", "Programy odczytujące"],
     "rows": [
       {
         "label": "XLSB",
-        "cells": [
-          "Rekordy binarne",
-          "Excel i niektóre inne programy"
-        ]
+        "cells": ["Rekordy binarne", "Excel i niektóre inne programy"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "XML",
-          "Excel i większość programów arkuszy kalkulacyjnych"
-        ]
+        "cells": ["XML", "Excel i większość programów arkuszy kalkulacyjnych"]
       },
       {
         "label": "XLS",
@@ -88,9 +78,5 @@
       "a": "Nie. GladOffice nigdy nie uruchamia makr, a kopia `.xlsx` ich nie zachowuje."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
 }

@@ -3,13 +3,7 @@
   "description": "Buat video pendek di browser: animasikan teks dan gambar, tambah musik, efek suara, narasi, dan takarir; ekspor MP4, WebM, atau GIF.",
   "h1": "Buat video animasi dengan linimasa dan suara",
   "lead": "Susun video dari adegan teks, gambar, bentuk, dan klip, atur waktunya pada linimasa, tambahkan musik, efek suara, suara Anda, serta takarir, lalu ekspor MP4 atau WebM.",
-  "fan": [
-    "webm",
-    "gif",
-    "mp4",
-    "glad",
-    "srt"
-  ],
+  "fan": ["webm", "gif", "mp4", "glad", "srt"],
   "glance": [
     {
       "label": "Video baru",
@@ -115,10 +109,5 @@
       "a": "Narasi tersedia dalam bahasa Mandarin dan Inggris. Kata berbahasa Inggris dalam naskah berbahasa Mandarin dibaca dengan pelafalan bahasa Inggris. Saat pertama digunakan, dialog menunjukkan unduhan sekitar 60 MB dari situs GladOffice sendiri, berisi model ucapan dan data pelafalan. Berkas tetap di browser untuk penggunaan berikutnya, dan setiap suara tambahan memerlukan sekitar 0,5 MB. Fitur ini berjalan di perangkat Anda, tanpa asisten AI atau kunci penyedia."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/design",
-    "apps/svg",
-    "apps/audio"
-  ]
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
 }

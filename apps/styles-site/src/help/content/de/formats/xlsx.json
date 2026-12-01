@@ -66,62 +66,31 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Inhalt",
-      "Makros",
-      "Geeignet für"
-    ],
+    "columns": ["Format", "Inhalt", "Makros", "Geeignet für"],
     "rows": [
       {
         "label": "XLSX",
-        "cells": [
-          "ZIP mit XML-Bestandteilen",
-          "Nein",
-          "Arbeitsmappen zum Teilen und Bearbeiten"
-        ]
+        "cells": ["ZIP mit XML-Bestandteilen", "Nein", "Arbeitsmappen zum Teilen und Bearbeiten"]
       },
       {
         "label": "XLSM",
-        "cells": [
-          "ZIP mit XML-Bestandteilen",
-          "Ja",
-          "Arbeitsmappen mit VBA-Makros"
-        ]
+        "cells": ["ZIP mit XML-Bestandteilen", "Ja", "Arbeitsmappen mit VBA-Makros"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Binärdatei",
-          "Ja",
-          "Excel 97 bis 2003"
-        ]
+        "cells": ["Binärdatei", "Ja", "Excel 97 bis 2003"]
       },
       {
         "label": "ODS",
-        "cells": [
-          "ZIP mit XML-Bestandteilen",
-          "Ja",
-          "LibreOffice- und OpenDocument-Nutzer"
-        ]
+        "cells": ["ZIP mit XML-Bestandteilen", "Ja", "LibreOffice- und OpenDocument-Nutzer"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Klartext",
-          "Nein",
-          "Datenaustausch zwischen Programmen"
-        ]
+        "cells": ["Klartext", "Nein", "Datenaustausch zwischen Programmen"]
       }
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "formats/gladsheet"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
   "faq": [
     {
       "q": "Warum wird meine XLSX-Datei als ZIP-Archiv geöffnet?",

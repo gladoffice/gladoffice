@@ -55,12 +55,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Tipos",
-      "Anidación",
-      "Uso habitual"
-    ],
+    "columns": ["Formato", "Tipos", "Anidación", "Uso habitual"],
     "rows": [
       {
         "label": "TOML",
@@ -80,26 +75,13 @@
       },
       {
         "label": "YAML",
-        "cells": [
-          "Cadenas, números, listas, mapas, nulo",
-          "Sangría",
-          "Procesos de CI, Kubernetes"
-        ]
+        "cells": ["Cadenas, números, listas, mapas, nulo", "Sangría", "Procesos de CI, Kubernetes"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "Cadenas, números, listas, objetos, nulo",
-          "Corchetes",
-          "API web, `package.json`"
-        ]
+        "cells": ["Cadenas, números, listas, objetos, nulo", "Corchetes", "API web, `package.json`"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/ini",
-    "formats/py"
-  ]
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
 }

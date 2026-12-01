@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "包含内容",
-      "标准"
-    ],
+    "columns": ["格式", "包含内容", "标准"],
     "rows": [
       {
         "label": "ICS",
-        "cells": [
-          "日程、待办事项、时区",
-          "RFC 5545"
-        ]
+        "cells": ["日程、待办事项、时区", "RFC 5545"]
       },
       {
         "label": "VCF",
-        "cells": [
-          "联系人",
-          "RFC 6350(vCard 4.0)"
-        ]
+        "cells": ["联系人", "RFC 6350(vCard 4.0)"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "任意表格，无固定字段",
-          "RFC 4180（信息性文档）"
-        ]
+        "cells": ["任意表格，无固定字段", "RFC 4180（信息性文档）"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "支持按天、周、月、年重复，可设置间隔、次数或结束日期，以及指定星期、月份中的日期和月份。每小时或每分钟重复的规则只显示首次时间。"
     }
   ],
-  "related": [
-    "formats/vcf",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/vcf", "formats/csv", "formats/xlsx"]
 }

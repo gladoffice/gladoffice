@@ -56,40 +56,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Compressie",
-      "Voor"
-    ],
+    "columns": ["Formaat", "Compressie", "Voor"],
     "rows": [
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli en contourtransformaties",
-          "Huidige websites"
-        ]
+        "cells": ["Brotli en contourtransformaties", "Huidige websites"]
       },
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, per tabel",
-          "Oudere websites, terugvaloptie"
-        ]
+        "cells": ["zlib, per tabel", "Oudere websites, terugvaloptie"]
       },
       {
         "label": "TTF of OTF",
-        "cells": [
-          "Geen",
-          "Installatie op een computer"
-        ]
+        "cells": ["Geen", "Installatie op een computer"]
       }
     ]
   },
-  "related": [
-    "formats/woff",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Is het lettertype uit een WOFF2 hetzelfde als het origineel?",

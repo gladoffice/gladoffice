@@ -56,12 +56,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Dicipta oleh",
-      "Kandungan",
-      "Boleh dibuka dalam"
-    ],
+    "columns": ["Format", "Dicipta oleh", "Kandungan", "Boleh dibuka dalam"],
     "rows": [
       {
         "label": "EML",
@@ -99,9 +94,5 @@
       "a": "Buka mesej dalam aplikasi E-mel. Setiap lampiran mempunyai butang **Simpan**, serta butang **Buka** apabila GladOffice boleh membuka formatnya."
     }
   ],
-  "related": [
-    "formats/msg",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
 }

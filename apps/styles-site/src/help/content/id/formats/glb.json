@@ -65,22 +65,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Berkas",
-      "Material dan tekstur",
-      "Animasi",
-      "Penggunaan umum"
-    ],
+    "columns": ["Format", "Berkas", "Material dan tekstur", "Animasi", "Penggunaan umum"],
     "rows": [
       {
         "label": "GLB",
-        "cells": [
-          "Satu berkas biner",
-          "Ya, di dalamnya",
-          "Ya",
-          "Web, AR, game"
-        ]
+        "cells": ["Satu berkas biner", "Ya, di dalamnya", "Ya", "Web, AR, game"]
       },
       {
         "label": "glTF",
@@ -102,18 +91,9 @@
       },
       {
         "label": "STL",
-        "cells": [
-          "Satu berkas, teks atau biner",
-          "Tidak",
-          "Tidak",
-          "Pencetakan 3D"
-        ]
+        "cells": ["Satu berkas, teks atau biner", "Tidak", "Tidak", "Pencetakan 3D"]
       }
     ]
   },
-  "related": [
-    "formats/gltf",
-    "formats/obj",
-    "formats/stl"
-  ]
+  "related": ["formats/gltf", "formats/obj", "formats/stl"]
 }

@@ -72,44 +72,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Art",
-      "Beim Vergrößern scharf",
-      "Geeignet für"
-    ],
+    "columns": ["Format", "Art", "Beim Vergrößern scharf", "Geeignet für"],
     "rows": [
       {
         "label": "SVG",
-        "cells": [
-          "Vektor, XML-Text",
-          "Ja",
-          "Logos, Symbole, Diagramme"
-        ]
+        "cells": ["Vektor, XML-Text", "Ja", "Logos, Symbole, Diagramme"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Pixel, verlustfrei",
-          "Nein",
-          "Screenshots, Grafiken mit Transparenz"
-        ]
+        "cells": ["Pixel, verlustfrei", "Nein", "Screenshots, Grafiken mit Transparenz"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Pixel, verlustbehaftet",
-          "Nein",
-          "Fotos"
-        ]
+        "cells": ["Pixel, verlustbehaftet", "Nein", "Fotos"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Seiten, Vektoren und Pixel",
-          "Bei Vektorinhalten ja",
-          "Dokumente und Druck"
-        ]
+        "cells": ["Seiten, Vektoren und Pixel", "Bei Vektorinhalten ja", "Dokumente und Druck"]
       }
     ]
   },
@@ -119,9 +98,5 @@
       "a": "Ja. Laden Sie sie als Bild hoch. Beim PowerPoint-Export der Präsentation wird die SVG mit einer PNG-Kopie für Programme übertragen, die SVG nicht darstellen können."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/glad",
-    "formats/html"
-  ]
+  "related": ["formats/png", "formats/glad", "formats/html"]
 }

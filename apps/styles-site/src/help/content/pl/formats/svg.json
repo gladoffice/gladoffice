@@ -72,44 +72,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Rodzaj",
-      "Ostry po powiększeniu",
-      "Zastosowanie"
-    ],
+    "columns": ["Format", "Rodzaj", "Ostry po powiększeniu", "Zastosowanie"],
     "rows": [
       {
         "label": "SVG",
-        "cells": [
-          "Wektor, tekst XML",
-          "Tak",
-          "Logo, ikony, diagramy"
-        ]
+        "cells": ["Wektor, tekst XML", "Tak", "Logo, ikony, diagramy"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Piksele, bezstratny",
-          "Nie",
-          "Zrzuty ekranu, grafiki z przezroczystością"
-        ]
+        "cells": ["Piksele, bezstratny", "Nie", "Zrzuty ekranu, grafiki z przezroczystością"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Piksele, stratny",
-          "Nie",
-          "Zdjęcia"
-        ]
+        "cells": ["Piksele, stratny", "Nie", "Zdjęcia"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Strony, wektory i piksele",
-          "Tak, dla treści wektorowej",
-          "Dokumenty i druk"
-        ]
+        "cells": ["Strony, wektory i piksele", "Tak, dla treści wektorowej", "Dokumenty i druk"]
       }
     ]
   },
@@ -119,9 +98,5 @@
       "a": "Tak. Dodaj go jako obraz. Przy eksporcie prezentacji do PowerPoint SVG otrzymuje kopię PNG dla programów, które nie potrafią rysować SVG."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/glad",
-    "formats/html"
-  ]
+  "related": ["formats/png", "formats/glad", "formats/html"]
 }

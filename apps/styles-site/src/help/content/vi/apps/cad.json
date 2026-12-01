@@ -3,12 +3,7 @@
   "description": "Xem bản vẽ CAD DXF trong trình duyệt: thu phóng, di chuyển, ẩn lớp, rồi lưu thành SVG, PNG hoặc PDF vectơ. Chỉ đọc, không cần cài đặt.",
   "h1": "Xem bản vẽ DXF và lưu thành SVG, PNG hoặc PDF",
   "lead": "Mở bản vẽ `.dxf` từ chương trình CAD, thu phóng và di chuyển, bật tắt các lớp, rồi lưu những gì bạn thấy thành SVG, PNG hoặc PDF một trang.",
-  "fan": [
-    "png",
-    "dxf",
-    "svg",
-    "pdf"
-  ],
+  "fan": ["png", "dxf", "svg", "pdf"],
   "glance": [
     {
       "label": "Đọc",
@@ -89,9 +84,5 @@
       "a": "Tệp trên 64 MB hoặc có hơn 2,000,000 đối tượng sau khi bung khối sẽ không được vẽ. Hãy dọn các khối không dùng trong chương trình CAD hoặc chỉ lưu một phần bản vẽ."
     }
   ],
-  "related": [
-    "apps/svg",
-    "apps/paged",
-    "apps/pdf"
-  ]
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
 }

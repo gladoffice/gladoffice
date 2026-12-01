@@ -58,12 +58,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Văn bản",
-      "Đọc trên",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Văn bản", "Đọc trên", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "EPUB",
@@ -75,27 +70,15 @@
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Tự dàn lại",
-          "Thiết bị và ứng dụng Kindle",
-          "Kindle qua cáp"
-        ]
+        "cells": ["Tự dàn lại", "Thiết bị và ứng dụng Kindle", "Kindle qua cáp"]
       },
       {
         "label": "MOBI",
-        "cells": [
-          "Tự dàn lại",
-          "Kindle cũ",
-          "Thư viện Kindle cũ"
-        ]
+        "cells": ["Tự dàn lại", "Kindle cũ", "Thư viện Kindle cũ"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Trang cố định",
-          "Mọi nơi",
-          "In, biểu mẫu, bố cục chính xác"
-        ]
+        "cells": ["Trang cố định", "Mọi nơi", "In, biểu mẫu, bố cục chính xác"]
       }
     ]
   },
@@ -117,11 +100,5 @@
       "a": "Lý do phổ biến nhất là DRM: sách mua thường khóa vào ứng dụng cửa hàng và GladOffice không mở được. Nếu không, tệp có thể hỏng hoặc chưa đầy đủ; thử tải lại."
     }
   ],
-  "related": [
-    "formats/azw3",
-    "formats/mobi",
-    "formats/fb2",
-    "formats/cbz",
-    "formats/pdf"
-  ]
+  "related": ["formats/azw3", "formats/mobi", "formats/fb2", "formats/cbz", "formats/pdf"]
 }

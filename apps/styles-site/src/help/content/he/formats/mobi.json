@@ -62,28 +62,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "מפתח",
-      "קריאה ב",
-      "פריסה"
-    ],
+    "columns": ["פורמט", "מפתח", "קריאה ב", "פריסה"],
     "rows": [
       {
         "label": "MOBI",
-        "cells": [
-          "Mobipocket, ואחר כך Amazon",
-          "מכשירי Kindle, באמצעות כבל",
-          "HTML פשוט"
-        ]
+        "cells": ["Mobipocket, ואחר כך Amazon", "מכשירי Kindle, באמצעות כבל", "HTML פשוט"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Amazon",
-          "מכשירי Kindle, באמצעות כבל",
-          "תת-קבוצה של HTML5 ו-CSS"
-        ]
+        "cells": ["Amazon", "מכשירי Kindle, באמצעות כבל", "תת-קבוצה של HTML5 ו-CSS"]
       },
       {
         "label": "EPUB",
@@ -103,9 +90,5 @@
       }
     ]
   },
-  "related": [
-    "formats/azw3",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
 }

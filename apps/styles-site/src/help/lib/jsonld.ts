@@ -81,7 +81,12 @@ export const howTo = (o: {
   url: o.url,
   description: o.description,
   inLanguage: o.lang,
-  step: o.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.name, text: s.text })),
+  step: o.steps.map((s, i) => ({
+    '@type': 'HowToStep',
+    position: i + 1,
+    name: s.name,
+    text: s.text,
+  })),
 })
 
 export const collectionPage = (o: {

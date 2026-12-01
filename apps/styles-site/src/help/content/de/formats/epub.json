@@ -58,12 +58,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Text",
-      "Lesbar auf",
-      "Geeignet für"
-    ],
+    "columns": ["Format", "Text", "Lesbar auf", "Geeignet für"],
     "rows": [
       {
         "label": "EPUB",
@@ -75,27 +70,15 @@
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Passt sich an",
-          "Kindle-Geräten und -Apps",
-          "Kindle per Kabel"
-        ]
+        "cells": ["Passt sich an", "Kindle-Geräten und -Apps", "Kindle per Kabel"]
       },
       {
         "label": "MOBI",
-        "cells": [
-          "Passt sich an",
-          "Älteren Kindles",
-          "Alte Kindle-Bibliotheken"
-        ]
+        "cells": ["Passt sich an", "Älteren Kindles", "Alte Kindle-Bibliotheken"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Feste Seiten",
-          "Allen Geräten",
-          "Druck, Formulare, exaktes Layout"
-        ]
+        "cells": ["Feste Seiten", "Allen Geräten", "Druck, Formulare, exaktes Layout"]
       }
     ]
   },
@@ -117,11 +100,5 @@
       "a": "Der häufigste Grund ist DRM: Gekaufte Bücher sind meist an die Apps des Shops gebunden, und GladOffice öffnet sie nicht. Andernfalls kann die Datei beschädigt oder unvollständig sein; versuchen Sie, sie erneut herunterzuladen."
     }
   ],
-  "related": [
-    "formats/azw3",
-    "formats/mobi",
-    "formats/fb2",
-    "formats/cbz",
-    "formats/pdf"
-  ]
+  "related": ["formats/azw3", "formats/mobi", "formats/fb2", "formats/cbz", "formats/pdf"]
 }

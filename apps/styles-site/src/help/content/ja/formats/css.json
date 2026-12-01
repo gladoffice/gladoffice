@@ -72,9 +72,5 @@
       "a": "いいえ。構文の色分けや括弧の対応表示はありますが、リンターや整形機能はありません。"
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

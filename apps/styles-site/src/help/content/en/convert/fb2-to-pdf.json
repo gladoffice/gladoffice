@@ -7,18 +7,13 @@
   "why": {
     "h2": "Why convert FB2 to PDF",
     "text": "Few programs outside e-book apps open FB2. A PDF opens everywhere, keeps its pages when printed, and is easy to send to someone who has no e-book reader.",
-    "src": [
-      "general: FictionBook and PDF reader support; ISO 32000"
-    ]
+    "src": ["general: FictionBook and PDF reader support; ISO 32000"]
   },
   "steps": [
     {
       "title": "Choose your FB2",
       "text": "Press **Open E-book** on this page, then pick the `.fb2` file, or drop it on the GladOffice window. Unzip a `.fb2.zip` first in the [Archive app](apps/archive).",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/file-kind.ts ebook, archive"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/file-kind.ts ebook, archive"]
     },
     {
       "title": "Save as PDF",
@@ -31,9 +26,7 @@
     {
       "title": "Choose where to save",
       "text": "Save the PDF.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
@@ -67,17 +60,13 @@
     },
     {
       "text": "Title, authors and language in the PDF's properties.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts setTitle, setAuthor, setLanguage"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts setTitle, setAuthor, setLanguage"]
     }
   ],
   "changes": [
     {
       "text": "Pages are A5, black on white. A paragraph moves whole to the next page rather than splitting, unless it is taller than a page.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts PAGE_PT, packPages"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts PAGE_PT, packPages"]
     },
     {
       "text": "The annotation, genres and other details from the FB2's title block are not printed.",
@@ -88,15 +77,11 @@
     },
     {
       "text": "Note references are not clickable in the PDF, and there are no PDF bookmarks.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts toPdf"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts toPdf"]
     },
     {
       "text": "Each page is also an image of about 192 dpi, so the PDF is much larger than the FB2.",
-      "src": [
-        "packages/pdf-text/src/picture.ts pagePicture"
-      ]
+      "src": ["packages/pdf-text/src/picture.ts pagePicture"]
     }
   ],
   "faq": [

@@ -3,13 +3,7 @@
   "description": "Bekijk TTF, OTF, WOFF en WOFF2 in je browser: naam, licentie, glyphs en variabele assen. Zet om naar WOFF2 of TTF. Zonder upload of account.",
   "h1": "Bekijk lettertypen en zet ze om naar WOFF2 of TTF",
   "lead": "Open een TrueType-, OpenType-, WOFF- of WOFF2-lettertype om namen en licentie te lezen, het in zeven groottes te proberen en elk teken te zien. Sla het op als WOFF2 voor het web of als desktoplettertype.",
-  "fan": [
-    "woff",
-    "otf",
-    "ttf",
-    "woff2",
-    "css"
-  ],
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
   "glance": [
     {
       "label": "Bewerkt het lettertype",
@@ -100,9 +94,5 @@
       "a": "Nee. De app Lettertype zet geen CFF-contouren om naar TrueType-contouren."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/site",
-    "apps/text"
-  ]
+  "related": ["apps/design", "apps/site", "apps/text"]
 }

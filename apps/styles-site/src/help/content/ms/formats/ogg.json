@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kodek",
-      "Kelebihan",
-      "Dimainkan pada"
-    ],
+    "columns": ["Format", "Kodek", "Kelebihan", "Dimainkan pada"],
     "rows": [
       {
         "label": "OGG (Vorbis)",
@@ -88,27 +83,15 @@
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Keserasian",
-          "Hampir semua peranti"
-        ]
+        "cells": ["MP3", "Keserasian", "Hampir semua peranti"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC",
-          "Muzik pada kadar bit sederhana",
-          "Peranti Apple dan kebanyakan pelayar"
-        ]
+        "cells": ["AAC", "Muzik pada kadar bit sederhana", "Peranti Apple dan kebanyakan pelayar"]
       }
     ]
   },
-  "related": [
-    "formats/opus",
-    "formats/mp3",
-    "formats/flac"
-  ],
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
   "faq": [
     {
       "q": "Adakah tag dikekalkan?",

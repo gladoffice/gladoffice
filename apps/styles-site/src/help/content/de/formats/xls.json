@@ -64,20 +64,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Inhalt",
-      "Zeilen je Blatt",
-      "Geöffnet von"
-    ],
+    "columns": ["Format", "Inhalt", "Zeilen je Blatt", "Geöffnet von"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "Binäre BIFF8-Datei",
-          "65,536",
-          "Jede Excel-Version, LibreOffice"
-        ]
+        "cells": ["Binäre BIFF8-Datei", "65,536", "Jede Excel-Version, LibreOffice"]
       },
       {
         "label": "XLSX",
@@ -89,17 +80,9 @@
       },
       {
         "label": "XLSB",
-        "cells": [
-          "ZIP mit binären Bestandteilen",
-          "1,048,576",
-          "Excel 2007 und neuer"
-        ]
+        "cells": ["ZIP mit binären Bestandteilen", "1,048,576", "Excel 2007 und neuer"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

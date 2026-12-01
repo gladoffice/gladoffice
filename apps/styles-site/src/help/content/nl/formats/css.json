@@ -72,9 +72,5 @@
       "a": "Nee. Het markeert de syntaxis en koppelt haken, maar heeft geen linter of formatter."
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

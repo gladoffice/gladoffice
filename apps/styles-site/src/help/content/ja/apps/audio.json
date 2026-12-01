@@ -3,13 +3,7 @@
   "description": "ブラウザーで音声を切り取り、トリミング、録音、補正、ミックスし、ラベルや読み上げ音声を追加できます。MP3、WAV、M4A、FLAC、OGGを開き、MP3、WAV、FLAC、M4Aで保存できます。",
   "h1": "ブラウザーで音声を編集・録音・変換",
   "lead": "録音を切り取り、トリミングし、ノイズを除去して音量をそろえ、トラックをミックス。MP3、WAV、FLAC、M4A、Ogg Opusとして保存できます。",
-  "fan": [
-    "wav",
-    "flac",
-    "mp3",
-    "m4a",
-    "ogg"
-  ],
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
   "glance": [
     {
       "label": "動画の音声を開く",
@@ -135,9 +129,5 @@
       "a": "いいえ。音声合成モデルはGladOfficeに含まれ、端末上で動作します。「読み上げ音声を挿入」が文章を外部に送信することはありません。ご自身のプロバイダーのキーを設定するまで表示されないAIアシスタントとは別の機能です。"
     }
   ],
-  "related": [
-    "apps/music",
-    "apps/video",
-    "apps/movie"
-  ]
+  "related": ["apps/music", "apps/video", "apps/movie"]
 }

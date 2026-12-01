@@ -8,44 +8,32 @@
     {
       "label": "Extension",
       "value": "`.doc`",
-      "src": [
-        "apps/web/src/file-kind.ts editors.docs"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.docs"]
     },
     {
       "label": "Media type",
       "value": "`application/msword`",
-      "src": [
-        "apps/web/src/file-kind.ts mimeKinds"
-      ]
+      "src": ["apps/web/src/file-kind.ts mimeKinds"]
     },
     {
       "label": "Made by",
       "value": "Microsoft",
-      "src": [
-        "general: Word binary file format, Microsoft [MS-DOC] specification"
-      ]
+      "src": ["general: Word binary file format, Microsoft [MS-DOC] specification"]
     },
     {
       "label": "Kind of file",
       "value": "Binary streams inside an OLE compound file",
-      "src": [
-        "general: Word binary file format, Microsoft [MS-DOC] and [MS-CFB] specifications"
-      ]
+      "src": ["general: Word binary file format, Microsoft [MS-DOC] and [MS-CFB] specifications"]
     },
     {
       "label": "Specification",
       "value": "Microsoft Open Specifications [MS-DOC]",
-      "src": [
-        "general: Microsoft Open Specifications, [MS-DOC]"
-      ]
+      "src": ["general: Microsoft Open Specifications, [MS-DOC]"]
     },
     {
       "label": "Replaced by",
       "value": "[DOCX](formats/docx), in Office 2007",
-      "src": [
-        "general: Office Open XML history, ECMA-376"
-      ]
+      "src": ["general: Office Open XML history, ECMA-376"]
     }
   ],
   "sections": [
@@ -85,16 +73,11 @@
         },
         {
           "text": "Macros in a DOC file are not run.",
-          "src": [
-            "docs/spec/docs-format-entry.md"
-          ]
+          "src": ["docs/spec/docs-format-entry.md"]
         },
         {
           "text": "Without the converter, for example in the light install while offline before its first use, a DOC file cannot open.",
-          "src": [
-            "docs/spec/docs-format-entry.md",
-            "docs/spec/shell.md › The comparison table"
-          ]
+          "src": ["docs/spec/docs-format-entry.md", "docs/spec/shell.md › The comparison table"]
         }
       ]
     }
@@ -103,35 +86,19 @@
     {
       "app": "doc",
       "text": "Opens DOC through the document converter, edits it, saves it as DOC, DOCX, ODT or RTF, and exports PDF.",
-      "src": [
-        "docs/spec/docs-format-entry.md",
-        "apps/docs/src/web/save-as.ts docsSaveFormats"
-      ]
+      "src": ["docs/spec/docs-format-entry.md", "apps/docs/src/web/save-as.ts docsSaveFormats"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kind of file",
-      "Opens in GladOffice",
-      "Best for"
-    ],
+    "columns": ["Format", "Kind of file", "Opens in GladOffice", "Best for"],
     "rows": [
       {
         "label": "DOC",
-        "cells": [
-          "Binary",
-          "Through the converter",
-          "Old documents and old Word versions"
-        ]
+        "cells": ["Binary", "Through the converter", "Old documents and old Word versions"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP of XML",
-          "Directly",
-          "Documents today"
-        ]
+        "cells": ["ZIP of XML", "Directly", "Documents today"]
       },
       {
         "label": "RTF",

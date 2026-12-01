@@ -61,10 +61,5 @@
       "a": "สูงสุด 128 MiB"
     }
   ],
-  "related": [
-    "convert/xls-to-xlsx",
-    "convert/xlsx-to-csv",
-    "formats/xlsb",
-    "formats/xlsx"
-  ]
+  "related": ["convert/xls-to-xlsx", "convert/xlsx-to-csv", "formats/xlsb", "formats/xlsx"]
 }

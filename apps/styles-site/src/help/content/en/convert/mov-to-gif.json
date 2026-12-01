@@ -16,10 +16,7 @@
     {
       "title": "Open your video",
       "text": "Press **Open Video** on this page and choose your `.mov` file.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/file-kind.ts video"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/file-kind.ts video"]
     },
     {
       "title": "Mark the seconds you need",
@@ -41,15 +38,11 @@
   "kept": [
     {
       "text": "The marked part, one frame every 1/15 of a second, with its real timing.",
-      "src": [
-        "packages/viewer-video/src/gif.ts gifTimes, writeGif delay"
-      ]
+      "src": ["packages/viewer-video/src/gif.ts gifTimes, writeGif delay"]
     },
     {
       "text": "The proportions of the recording, including portrait iPhone video.",
-      "src": [
-        "packages/viewer-video/src/gif.ts gifSize"
-      ]
+      "src": ["packages/viewer-video/src/gif.ts gifSize"]
     },
     {
       "text": "Still stretches stay cheap: frames that do not change are stored once, as one longer frame.",
@@ -62,28 +55,19 @@
   "changes": [
     {
       "text": "Screen recordings on a Retina display are wide, and the GIF is at most 480 px wide: a 2880 × 1800 recording becomes 480 × 300, so small text gets hard to read. Record a smaller area of the screen for readable text.",
-      "src": [
-        "packages/viewer-video/src/gif.ts GIF_MAX_WIDTH, gifSize"
-      ]
+      "src": ["packages/viewer-video/src/gif.ts GIF_MAX_WIDTH, gifSize"]
     },
     {
       "text": "A portrait 1080 × 1920 phone video becomes 480 × 853.",
-      "src": [
-        "packages/viewer-video/src/gif.ts gifSize"
-      ]
+      "src": ["packages/viewer-video/src/gif.ts gifSize"]
     },
     {
       "text": "Each frame is reduced to at most 256 colours.",
-      "src": [
-        "packages/viewer-video/src/gif.ts quantize 256"
-      ]
+      "src": ["packages/viewer-video/src/gif.ts quantize 256"]
     },
     {
       "text": "The sound is dropped, and the GIF loops forever.",
-      "src": [
-        "general: GIF89a specification",
-        "packages/viewer-video/src/gif.ts repeat: 0"
-      ]
+      "src": ["general: GIF89a specification", "packages/viewer-video/src/gif.ts repeat: 0"]
     }
   ],
   "sections": [
@@ -103,9 +87,7 @@
     {
       "q": "How long can the GIF be?",
       "a": "There is no limit, but every second adds up to 15 frames. Keep it to the few seconds that show the point.",
-      "src": [
-        "packages/viewer-video/src/gif.ts gifTimes"
-      ]
+      "src": ["packages/viewer-video/src/gif.ts gifTimes"]
     },
     {
       "q": "Does the GIF keep the mouse clicks and highlights of my recording?",

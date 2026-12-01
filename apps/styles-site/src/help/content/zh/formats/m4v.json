@@ -49,44 +49,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "结构",
-      "复制保护",
-      "播放平台"
-    ],
+    "columns": ["格式", "结构", "复制保护", "播放平台"],
     "rows": [
       {
         "label": "M4V",
-        "cells": [
-          "MP4",
-          "有时有（FairPlay）",
-          "Apple应用，未受保护时也可用其他播放器"
-        ]
+        "cells": ["MP4", "有时有（FairPlay）", "Apple应用，未受保护时也可用其他播放器"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "文件中很少使用",
-          "几乎所有设备、浏览器和应用"
-        ]
+        "cells": ["MP4", "文件中很少使用", "几乎所有设备、浏览器和应用"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "QuickTime",
-          "没有",
-          "Apple设备及许多播放器和浏览器"
-        ]
+        "cells": ["QuickTime", "没有", "Apple设备及许多播放器和浏览器"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/mov",
-    "formats/webm"
-  ],
+  "related": ["formats/mp4", "formats/mov", "formats/webm"],
   "faq": [
     {
       "q": "可以将M4V重命名为MP4吗？",

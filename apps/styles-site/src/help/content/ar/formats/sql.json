@@ -61,9 +61,5 @@
       "a": "لا يستورد GladOffice تفريغات SQL. صدّر الجدول من قاعدة بياناتك كـ CSV، ثم افتح CSV في [تطبيق «جدول بيانات»](apps/sheet)."
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

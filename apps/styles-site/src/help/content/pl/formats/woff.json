@@ -48,44 +48,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kompresja",
-      "Instalacja na komputerze",
-      "Odczyt w przeglądarkach"
-    ],
+    "columns": ["Format", "Kompresja", "Instalacja na komputerze", "Odczyt w przeglądarkach"],
     "rows": [
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, osobno dla każdej tabeli",
-          "Nie",
-          "Wszystkie współczesne przeglądarki"
-        ]
+        "cells": ["zlib, osobno dla każdej tabeli", "Nie", "Wszystkie współczesne przeglądarki"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli, cała czcionka",
-          "Nie",
-          "Wszystkie współczesne przeglądarki"
-        ]
+        "cells": ["Brotli, cała czcionka", "Nie", "Wszystkie współczesne przeglądarki"]
       },
       {
         "label": "TTF lub OTF",
-        "cells": [
-          "Brak",
-          "Tak",
-          "Tak"
-        ]
+        "cells": ["Brak", "Tak", "Tak"]
       }
     ]
   },
-  "related": [
-    "formats/woff2",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Co dzieje się z blokiem metadanych WOFF?",

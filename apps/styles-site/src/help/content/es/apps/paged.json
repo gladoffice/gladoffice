@@ -3,13 +3,7 @@
   "description": "Lee escaneos DjVu y documentos XPS por páginas en tu navegador; guarda todas como PDF o la actual como PNG. Sin instalar ningún programa.",
   "h1": "Lee documentos DjVu y XPS y guárdalos como PDF",
   "lead": "Abre un libro o escaneo DjVu, o un XPS impreso desde Windows, y recorre sus páginas en un desplazamiento continuo. Guarda todo como PDF o la página actual como PNG.",
-  "fan": [
-    "djv",
-    "djvu",
-    "pdf",
-    "xps",
-    "oxps"
-  ],
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
   "glance": [
     {
       "label": "No abre",
@@ -90,9 +84,5 @@
       "a": "Un enlace web se abre en una pestaña nueva al pulsarlo. Los demás tipos de enlaces se ignoran."
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/ebook",
-    "apps/cad"
-  ]
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
 }

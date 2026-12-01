@@ -48,44 +48,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Compressie",
-      "Installeerbaar op een computer",
-      "Gelezen door browsers"
-    ],
+    "columns": ["Formaat", "Compressie", "Installeerbaar op een computer", "Gelezen door browsers"],
     "rows": [
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, per tabel",
-          "Nee",
-          "Alle huidige browsers"
-        ]
+        "cells": ["zlib, per tabel", "Nee", "Alle huidige browsers"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli, volledig lettertype",
-          "Nee",
-          "Alle huidige browsers"
-        ]
+        "cells": ["Brotli, volledig lettertype", "Nee", "Alle huidige browsers"]
       },
       {
         "label": "TTF of OTF",
-        "cells": [
-          "Geen",
-          "Ja",
-          "Ja"
-        ]
+        "cells": ["Geen", "Ja", "Ja"]
       }
     ]
   },
-  "related": [
-    "formats/woff2",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Wat gebeurt er met het WOFF-metagegevensblok?",

@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Bevat",
-      "Tekst of binair",
-      "Geschikt voor"
-    ],
+    "columns": ["Formaat", "Bevat", "Tekst of binair", "Geschikt voor"],
     "rows": [
       {
         "label": "MusicXML",
@@ -88,11 +83,7 @@
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Wat je speelt en wanneer",
-          "Binair",
-          "Afspelen op instrumenten en in sequencers"
-        ]
+        "cells": ["Wat je speelt en wanneer", "Binair", "Afspelen op instrumenten en in sequencers"]
       },
       {
         "label": "ABC",
@@ -118,10 +109,5 @@
       "a": "Nog niet: het openen van `.mscz`-bestanden komt binnenkort. Exporteer tot die tijd MusicXML uit MuseScore en open dat."
     }
   ],
-  "related": [
-    "formats/mxl",
-    "formats/mid",
-    "formats/abc",
-    "formats/gladmusic"
-  ]
+  "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
 }

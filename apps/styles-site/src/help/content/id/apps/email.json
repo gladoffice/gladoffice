@@ -3,13 +3,7 @@
   "description": "Baca email tersimpan (.eml) dan pesan Outlook (.msg) tanpa program email. Buka lampiran, simpan sebagai PDF atau EML. Tanpa unggah, gambar luar diblokir.",
   "h1": "Baca berkas EML dan Outlook MSG tanpa program email",
   "lead": "Buka email tersimpan atau pesan Outlook untuk membaca header dan isi serta membuka lampirannya. Simpan sebagai PDF, atau ubah `.msg` Outlook menjadi `.eml` yang dapat dibaca program email apa pun.",
-  "fan": [
-    "docx",
-    "msg",
-    "eml",
-    "pdf",
-    "ics"
-  ],
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
   "glance": [
     {
       "label": "Mengedit atau mengirim email",
@@ -79,11 +73,7 @@
       ]
     }
   ],
-  "related": [
-    "apps/calendar",
-    "apps/pdf",
-    "apps/text"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "Apakah seluruh kotak email (.mbox atau .pst) dapat dibuka?",

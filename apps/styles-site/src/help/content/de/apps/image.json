@@ -3,13 +3,7 @@
   "description": "Bearbeiten Sie Fotos mit Ebenen, Auswahlen, Pinseln, Retusche und Kurven. Öffnet PSD, HEIC, TIFF und AVIF. Kostenlos, ohne Upload oder Konto, auch offline.",
   "h1": "Fotos und Bilder mit Ebenen im Browser bearbeiten",
   "lead": "Öffnen Sie ein Foto, einen Screenshot oder eine Photoshop-Datei, bearbeiten Sie sie mit Ebenen, Auswahlen, Pinseln und Retuschewerkzeugen und speichern Sie als PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP oder ICO.",
-  "fan": [
-    "webp",
-    "png",
-    "jpg",
-    "psd",
-    "heic"
-  ],
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
   "glance": [
     {
       "label": "Wird als PNG gespeichert",
@@ -222,9 +216,5 @@
       "a": "Aktivieren Sie **KI**, wenn das zu entfernende Objekt Linien oder Kanten kreuzt, etwa eine Person vor einem Zaun. Lassen Sie die Option bei kleinen Flecken und bei großen strukturierten Flächen wie Gras oder Kies aus. Dort behält die strukturbasierte Füllung die volle Auflösung bei, während das Modell einen quadratischen Ausschnitt mit 512 px Seitenlänge um den Bereich verarbeitet."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
 }

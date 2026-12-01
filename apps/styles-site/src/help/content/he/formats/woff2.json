@@ -56,40 +56,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "דחיסה",
-      "מיועד ל"
-    ],
+    "columns": ["פורמט", "דחיסה", "מיועד ל"],
     "rows": [
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli וטרנספורמציות קווי מתאר",
-          "אתרים כיום"
-        ]
+        "cells": ["Brotli וטרנספורמציות קווי מתאר", "אתרים כיום"]
       },
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, לכל טבלה",
-          "אתרים ישנים וחלופה"
-        ]
+        "cells": ["zlib, לכל טבלה", "אתרים ישנים וחלופה"]
       },
       {
         "label": "TTF או OTF",
-        "cells": [
-          "ללא",
-          "התקנה במחשב"
-        ]
+        "cells": ["ללא", "התקנה במחשב"]
       }
     ]
   },
-  "related": [
-    "formats/woff",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "האם הגופן שמתקבל מ-WOFF2 זהה למקור?",

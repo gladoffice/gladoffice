@@ -55,12 +55,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "טיפוסים",
-      "קינון",
-      "שימוש נפוץ"
-    ],
+    "columns": ["פורמט", "טיפוסים", "קינון", "שימוש נפוץ"],
     "rows": [
       {
         "label": "TOML",
@@ -80,11 +75,7 @@
       },
       {
         "label": "YAML",
-        "cells": [
-          "מחרוזות, מספרים, רשימות, מפות, null",
-          "הזחה",
-          "תהליכי CI, ‏Kubernetes"
-        ]
+        "cells": ["מחרוזות, מספרים, רשימות, מפות, null", "הזחה", "תהליכי CI, ‏Kubernetes"]
       },
       {
         "label": "JSON",
@@ -96,10 +87,5 @@
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/ini",
-    "formats/py"
-  ]
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
 }

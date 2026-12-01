@@ -3,13 +3,7 @@
   "description": "在浏览器中撰写和编辑Word文档。打开DOCX、DOC、ODT和RTF，追踪修订，并导出PDF、HTML或EPUB。无需上传或注册账号。",
   "h1": "在浏览器中撰写和编辑Word文档",
   "lead": "打开DOCX、DOC、ODT和RTF文件，使用批注和修订进行编辑，并导出PDF、网页和电子书。",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "旧格式",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

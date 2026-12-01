@@ -65,12 +65,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contiene código",
-      "Contiene resultados",
-      "Ideal para"
-    ],
+    "columns": ["Formato", "Contiene código", "Contiene resultados", "Ideal para"],
     "rows": [
       {
         "label": "IPYNB",
@@ -82,11 +77,7 @@
       },
       {
         "label": "PY",
-        "cells": [
-          "Sí, un script",
-          "No",
-          "Ejecutar código y controlar versiones"
-        ]
+        "cells": ["Sí, un script", "No", "Ejecutar código y controlar versiones"]
       },
       {
         "label": "HTML",
@@ -98,11 +89,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Como texto",
-          "Texto e imágenes",
-          "Imprimir e informes fijos"
-        ]
+        "cells": ["Como texto", "Texto e imágenes", "Imprimir e informes fijos"]
       }
     ]
   },
@@ -120,9 +107,5 @@
       "a": "Sí. Los nbformat 3, formato de cuadernos IPython antiguos, se actualizan al leerlos."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/json",
-    "formats/md"
-  ]
+  "related": ["formats/py", "formats/json", "formats/md"]
 }

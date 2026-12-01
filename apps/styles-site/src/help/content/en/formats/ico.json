@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.ico`",
-      "src": [
-        "apps/web/src/file-kind.ts picture"
-      ]
+      "src": ["apps/web/src/file-kind.ts picture"]
     },
     {
       "label": "Media type",
@@ -23,23 +21,17 @@
     {
       "label": "Made by",
       "value": "Microsoft",
-      "src": [
-        "general: icon file format, Microsoft documentation"
-      ]
+      "src": ["general: icon file format, Microsoft documentation"]
     },
     {
       "label": "Kind of file",
       "value": "A small directory of images, each stored as a bitmap or as PNG",
-      "src": [
-        "general: ICONDIR and ICONDIRENTRY structures, Microsoft documentation"
-      ]
+      "src": ["general: ICONDIR and ICONDIRENTRY structures, Microsoft documentation"]
     },
     {
       "label": "Largest size",
       "value": "256 × 256 px for each image",
-      "src": [
-        "general: icon file format, Microsoft documentation"
-      ]
+      "src": ["general: icon file format, Microsoft documentation"]
     }
   ],
   "sections": [
@@ -82,50 +74,29 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Sizes in one file",
-      "Transparency",
-      "Used for"
-    ],
+    "columns": ["Format", "Sizes in one file", "Transparency", "Used for"],
     "rows": [
       {
         "label": "ICO",
-        "cells": [
-          "Several",
-          "Yes",
-          "Windows icons, favicons"
-        ]
+        "cells": ["Several", "Yes", "Windows icons, favicons"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "One",
-          "Yes",
-          "Favicons and app icons on the web"
-        ]
+        "cells": ["One", "Yes", "Favicons and app icons on the web"]
       },
       {
         "label": "SVG",
-        "cells": [
-          "Any, it scales",
-          "Yes",
-          "Icons that scale to any size"
-        ]
+        "cells": ["Any, it scales", "Yes", "Icons that scale to any size"]
       }
     ],
-    "src": [
-      "general: ICO, PNG and SVG icon use, MDN and Microsoft documentation"
-    ]
+    "src": ["general: ICO, PNG and SVG icon use, MDN and Microsoft documentation"]
   },
   "related": ["formats/png", "formats/bmp", "formats/svg"],
   "faq": [
     {
       "q": "Can I edit an icon pixel by pixel?",
       "a": "Yes. Zoom in up to 3200 %. Past 200 % the Image app draws each pixel as a sharp square, so you can see exactly what you paint.",
-      "src": [
-        "docs/spec/image-editor.md › Document Zoom and pan"
-      ]
+      "src": ["docs/spec/image-editor.md › Document Zoom and pan"]
     }
   ]
 }

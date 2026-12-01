@@ -66,62 +66,31 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Bên trong",
-      "Macro",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Bên trong", "Macro", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "XLSX",
-        "cells": [
-          "ZIP chứa các phần XML",
-          "Không",
-          "Sổ làm việc để chia sẻ và chỉnh sửa"
-        ]
+        "cells": ["ZIP chứa các phần XML", "Không", "Sổ làm việc để chia sẻ và chỉnh sửa"]
       },
       {
         "label": "XLSM",
-        "cells": [
-          "ZIP chứa các phần XML",
-          "Có",
-          "Sổ làm việc có macro VBA"
-        ]
+        "cells": ["ZIP chứa các phần XML", "Có", "Sổ làm việc có macro VBA"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Tệp nhị phân",
-          "Có",
-          "Excel 97 đến 2003"
-        ]
+        "cells": ["Tệp nhị phân", "Có", "Excel 97 đến 2003"]
       },
       {
         "label": "ODS",
-        "cells": [
-          "ZIP chứa các phần XML",
-          "Có",
-          "Người dùng LibreOffice và OpenDocument"
-        ]
+        "cells": ["ZIP chứa các phần XML", "Có", "Người dùng LibreOffice và OpenDocument"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Văn bản thuần",
-          "Không",
-          "Chuyển dữ liệu giữa các chương trình"
-        ]
+        "cells": ["Văn bản thuần", "Không", "Chuyển dữ liệu giữa các chương trình"]
       }
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "formats/gladsheet"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
   "faq": [
     {
       "q": "Vì sao tệp XLSX mở thành kho ZIP?",

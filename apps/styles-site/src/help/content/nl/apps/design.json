@@ -3,13 +3,7 @@
   "description": "Ontwerp posts, flyers, posters, cv's en uitnodigingen met sjablonen in je browser. Exporteer PNG, JPG, PDF, SVG of video. Zonder upload of account.",
   "h1": "Ontwerp posts, posters en flyers in je browser",
   "lead": "Begin met een sjabloon of lege pagina, plaats tekst, afbeeldingen, vormen en grafieken en exporteer een afbeelding, PDF, SVG of video.",
-  "fan": [
-    "svg",
-    "png",
-    "glad",
-    "jpg",
-    "pdf"
-  ],
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
   "glance": [
     {
       "label": "Afbeeldingsgrootte",
@@ -111,11 +105,5 @@
       "a": "Ja. Kies **Alle** onder Pagina's. Een PDF bevat alle pagina's; PNG en JPG worden geleverd als één ZIP met genummerde afbeeldingen en SVG als een ZIP met pagina's."
     }
   ],
-  "related": [
-    "apps/site",
-    "apps/slides",
-    "apps/image",
-    "apps/svg",
-    "apps/movie"
-  ]
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
 }

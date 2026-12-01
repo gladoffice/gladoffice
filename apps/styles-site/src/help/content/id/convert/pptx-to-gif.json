@@ -47,12 +47,7 @@
       "text": "Bingkai yang tidak berubah digabung menjadi satu bingkai lebih panjang, sehingga slide diam tetap kecil."
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "Bagaimana menjaga GIF tetap kecil?",

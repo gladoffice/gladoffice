@@ -62,10 +62,5 @@
       "a": "`.odp`を開くにはOffice変換機能が必要です。ブラウザーやこのサイトで動作できない場合、アプリがその旨を表示し、ファイルは開きません。"
     }
   ],
-  "related": [
-    "convert/odp-to-pptx",
-    "convert/pptx-to-pdf",
-    "convert/ppt-to-pdf",
-    "formats/odp"
-  ]
+  "related": ["convert/odp-to-pptx", "convert/pptx-to-pdf", "convert/ppt-to-pdf", "formats/odp"]
 }

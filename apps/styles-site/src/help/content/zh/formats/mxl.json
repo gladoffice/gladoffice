@@ -45,42 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "内容",
-      "大小",
-      "GladOffice支持情况"
-    ],
+    "columns": ["格式", "内容", "大小", "GladOffice支持情况"],
     "rows": [
       {
         "label": "MXL",
-        "cells": [
-          "ZIP中的MusicXML",
-          "小",
-          "可打开"
-        ]
+        "cells": ["ZIP中的MusicXML", "小", "可打开"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "普通XML文本",
-          "大",
-          "可打开和导出"
-        ]
+        "cells": ["普通XML文本", "大", "可打开和导出"]
       },
       {
         "label": "MSCZ",
-        "cells": [
-          "MuseScore自有ZIP格式",
-          "小",
-          "即将推出"
-        ]
+        "cells": ["MuseScore自有ZIP格式", "小", "即将推出"]
       }
     ]
   },
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/zip"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
 }

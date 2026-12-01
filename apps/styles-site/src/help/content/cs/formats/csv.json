@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Oddělovač",
-      "Formátování a vzorce",
-      "Tabulky na soubor"
-    ],
+    "columns": ["Formát", "Oddělovač", "Formátování a vzorce", "Tabulky na soubor"],
     "rows": [
       {
         "label": "CSV",
-        "cells": [
-          "Čárka (někdy středník)",
-          "Ne",
-          "Jedna"
-        ]
+        "cells": ["Čárka (někdy středník)", "Ne", "Jedna"]
       },
       {
         "label": "TSV",
-        "cells": [
-          "Tabulátor",
-          "Ne",
-          "Jedna"
-        ]
+        "cells": ["Tabulátor", "Ne", "Jedna"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Žádný, ZIP souborů XML",
-          "Ano",
-          "Více"
-        ]
+        "cells": ["Žádný, ZIP souborů XML", "Ano", "Více"]
       }
     ]
   },
@@ -113,9 +96,5 @@
       "a": "Aplikace Tabulka otevírá až 1 048 576 řádků na list. Pro představu: CSV o 45 MB s milionem řádků zobrazilo v Chrome první buňky za 6 až 8 sekund."
     }
   ],
-  "related": [
-    "formats/tsv",
-    "formats/xlsx",
-    "formats/json"
-  ]
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
 }

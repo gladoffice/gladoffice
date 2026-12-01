@@ -49,42 +49,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pemampatan",
-      "Ketelusan",
-      "Saiz biasa"
-    ],
+    "columns": ["Format", "Pemampatan", "Ketelusan", "Saiz biasa"],
     "rows": [
       {
         "label": "BMP",
-        "cells": [
-          "Biasanya tiada",
-          "Hanya dalam varian 32 bit",
-          "Terbesar"
-        ]
+        "cells": ["Biasanya tiada", "Hanya dalam varian 32 bit", "Terbesar"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Tanpa kehilangan data",
-          "Ya",
-          "Jauh lebih kecil"
-        ]
+        "cells": ["Tanpa kehilangan data", "Ya", "Jauh lebih kecil"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Dengan kehilangan data",
-          "Tidak",
-          "Terkecil untuk foto"
-        ]
+        "cells": ["Dengan kehilangan data", "Tidak", "Terkecil untuk foto"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/ico",
-    "formats/jpg"
-  ]
+  "related": ["formats/png", "formats/ico", "formats/jpg"]
 }

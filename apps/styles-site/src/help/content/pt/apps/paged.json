@@ -3,13 +3,7 @@
   "description": "Leia digitalizações DjVu e documentos XPS página por página no navegador e salve tudo como PDF ou a página atual como PNG. Sem instalar programas.",
   "h1": "Leia documentos DjVu e XPS e salve como PDF",
   "lead": "Abra um livro ou uma digitalização DjVu, ou um documento XPS impresso pelo Windows, e percorra as páginas em uma rolagem contínua. Salve o documento inteiro como PDF ou a página atual como PNG.",
-  "fan": [
-    "djv",
-    "djvu",
-    "pdf",
-    "xps",
-    "oxps"
-  ],
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
   "glance": [
     {
       "label": "Não abre",
@@ -90,9 +84,5 @@
       "a": "Um link para um endereço web abre em uma nova aba quando você clica nele. Outros tipos de link são ignorados."
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/ebook",
-    "apps/cad"
-  ]
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
 }

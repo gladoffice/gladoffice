@@ -57,12 +57,7 @@
       "text": "L’ouvre et l’enregistre avec coloration Python, sans l’exécuter."
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "Pourquoi mon code Python ne fonctionne-t-il plus après modification ?",

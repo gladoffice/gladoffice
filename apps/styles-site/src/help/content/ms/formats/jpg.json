@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pemampatan",
-      "Ketelusan",
-      "Boleh dibuka dalam"
-    ],
+    "columns": ["Format", "Pemampatan", "Ketelusan", "Boleh dibuka dalam"],
     "rows": [
       {
         "label": "JPG",
-        "cells": [
-          "Dengan kehilangan data",
-          "Tidak",
-          "Setiap pelayar dan program"
-        ]
+        "cells": ["Dengan kehilangan data", "Tidak", "Setiap pelayar dan program"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Tanpa kehilangan data",
-          "Ya",
-          "Setiap pelayar dan program"
-        ]
+        "cells": ["Tanpa kehilangan data", "Ya", "Setiap pelayar dan program"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Dengan atau tanpa kehilangan data",
-          "Ya",
-          "Pelayar semasa, kebanyakan program"
-        ]
+        "cells": ["Dengan atau tanpa kehilangan data", "Ya", "Pelayar semasa, kebanyakan program"]
       },
       {
         "label": "AVIF",
@@ -111,11 +94,7 @@
       },
       {
         "label": "HEIC",
-        "cells": [
-          "Dengan kehilangan data",
-          "Ya",
-          "Peranti Apple, sesetengah sistem lain"
-        ]
+        "cells": ["Dengan kehilangan data", "Ya", "Peranti Apple, sesetengah sistem lain"]
       }
     ]
   },
@@ -133,9 +112,5 @@
       "a": "Simpan semula sebagai JPEG pada kualiti lebih rendah. Kad **Pilihan JPEG** menunjukkan saiz fail semasa peluncur digerakkan. Imej › Saiz imej… mengurangkan dimensinya dalam piksel."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/heic"
-  ]
+  "related": ["formats/png", "formats/webp", "formats/heic"]
 }

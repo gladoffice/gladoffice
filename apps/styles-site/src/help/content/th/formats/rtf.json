@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "ชนิดไฟล์",
-      "การจัดรูปแบบ",
-      "รูปภาพ"
-    ],
+    "columns": ["รูปแบบ", "ชนิดไฟล์", "การจัดรูปแบบ", "รูปภาพ"],
     "rows": [
       {
         "label": "RTF",
@@ -79,25 +74,13 @@
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP ที่มี XML",
-          "ทุกแบบของ Word",
-          "เป็นไฟล์แบบบีบอัด"
-        ]
+        "cells": ["ZIP ที่มี XML", "ทุกแบบของ Word", "เป็นไฟล์แบบบีบอัด"]
       },
       {
         "label": "TXT",
-        "cells": [
-          "ข้อความล้วน",
-          "ไม่มี",
-          "ไม่มี"
-        ]
+        "cells": ["ข้อความล้วน", "ไม่มี", "ไม่มี"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/doc",
-    "formats/txt"
-  ]
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
 }

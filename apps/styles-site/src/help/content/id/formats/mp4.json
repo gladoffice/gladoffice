@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Codec video umum",
-      "Suara",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Codec video umum", "Suara", "Cocok untuk"],
     "rows": [
       {
         "label": "MP4",
-        "cells": [
-          "H.264, H.265, AV1",
-          "Ya",
-          "Berbagi video yang dapat diputar hampir di mana saja"
-        ]
+        "cells": ["H.264, H.265, AV1", "Ya", "Berbagi video yang dapat diputar hampir di mana saja"]
       },
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Ya",
-          "Video halaman web, bebas royalti"
-        ]
+        "cells": ["VP8, VP9, AV1", "Ya", "Video halaman web, bebas royalti"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "H.264, H.265, ProRes",
-          "Ya",
-          "Perangkat Apple dan pengeditan video"
-        ]
+        "cells": ["H.264, H.265, ProRes", "Ya", "Perangkat Apple dan pengeditan video"]
       },
       {
         "label": "GIF",
@@ -121,10 +104,5 @@
       "a": "Tidak persis. MPEG-4 adalah keluarga standar untuk video, suara, dan berkas. MP4 adalah format berkasnya, Bagian 14. MP4 dapat memuat video MPEG-4, tetapi kini biasanya memuat H.264, yaitu MPEG-4 Bagian 10."
     }
   ],
-  "related": [
-    "formats/webm",
-    "formats/mov",
-    "formats/m4v",
-    "formats/gif"
-  ]
+  "related": ["formats/webm", "formats/mov", "formats/m4v", "formats/gif"]
 }

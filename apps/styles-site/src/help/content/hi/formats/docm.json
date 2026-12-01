@@ -59,48 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "मैक्रो",
-      "टेम्पलेट"
-    ],
+    "columns": ["फ़ॉर्मैट", "मैक्रो", "टेम्पलेट"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "नहीं",
-          "नहीं"
-        ]
+        "cells": ["नहीं", "नहीं"]
       },
       {
         "label": "DOCM",
-        "cells": [
-          "हाँ",
-          "नहीं"
-        ]
+        "cells": ["हाँ", "नहीं"]
       },
       {
         "label": "DOTX",
-        "cells": [
-          "नहीं",
-          "हाँ"
-        ]
+        "cells": ["नहीं", "हाँ"]
       },
       {
         "label": "DOTM",
-        "cells": [
-          "हाँ",
-          "हाँ"
-        ]
+        "cells": ["हाँ", "हाँ"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/dotx",
-    "formats/xlsm",
-    "formats/pptm"
-  ],
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
   "faq": [
     {
       "q": "क्या GladOffice में DOCM फ़ाइल खोलना सुरक्षित है?",

@@ -3,13 +3,7 @@
   "description": "Modifica testo PDF, compila e firma moduli, unisci, dividi, comprimi, riconosci testo scansionato e converti in Word, Excel o PowerPoint. Nel browser.",
   "h1": "Modifica, firma e converti PDF senza caricarli",
   "lead": "**Editor PDF gratuito.** Cambia testo, compila e firma moduli, aggiungi commenti, unisci e dividi file, riconosci testo scansionato e converti in Word, Excel o PowerPoint.",
-  "fan": [
-    "docx",
-    "xlsx",
-    "pdf",
-    "pptx",
-    "jpg"
-  ],
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
   "glance": [
     {
       "label": "Crea PDF da",
@@ -144,11 +138,5 @@
       "a": "No. **Firma** inserisce un’immagine della tua firma. Per una firma digitale che consenta a chi legge di verificare eventuali modifiche, scegli Proteggi › **Firma** e usa un ID digitale."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/slides",
-    "apps/image",
-    "apps/ebook"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
 }

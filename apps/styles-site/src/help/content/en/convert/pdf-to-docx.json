@@ -103,9 +103,7 @@
     },
     {
       "text": "Line breaks and page breaks can fall in other places than in the PDF, because Word lays the text out again.",
-      "src": [
-        "packages/pdf2docx/src/rebuild/fit.ts (rebuilt paragraphs render in the output font)"
-      ]
+      "src": ["packages/pdf2docx/src/rebuild/fit.ts (rebuilt paragraphs render in the output font)"]
     },
     {
       "text": "Page numbers printed on the pages are removed; a \"Page N of M\" footer becomes a page number field.",
@@ -116,9 +114,7 @@
     },
     {
       "text": "Scanned pages are recognized with OCR. The recognized text is editable but does not keep the original typography, and it replaces that page's images.",
-      "src": [
-        "docs/spec/pdf-office-ocr.md"
-      ]
+      "src": ["docs/spec/pdf-office-ocr.md"]
     },
     {
       "text": "Form fields become plain text: filled values are kept as text, empty fields are left out.",

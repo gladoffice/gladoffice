@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Ukuran untuk foto yang sama",
-      "Opsi tanpa kehilangan data",
-      "Dibuka di"
-    ],
+    "columns": ["Format", "Ukuran untuk foto yang sama", "Opsi tanpa kehilangan data", "Dibuka di"],
     "rows": [
       {
         "label": "JPEG XL",
@@ -83,25 +78,13 @@
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Sekitar separuh ukuran JPG",
-          "Ya",
-          "Browser terkini"
-        ]
+        "cells": ["Sekitar separuh ukuran JPG", "Ya", "Browser terkini"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Acuan",
-          "Tidak",
-          "Semua perangkat dan aplikasi"
-        ]
+        "cells": ["Acuan", "Tidak", "Semua perangkat dan aplikasi"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/webp"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
 }

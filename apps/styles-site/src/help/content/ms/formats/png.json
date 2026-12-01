@@ -70,12 +70,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pemampatan",
-      "Ketelusan",
-      "Paling sesuai untuk"
-    ],
+    "columns": ["Format", "Pemampatan", "Ketelusan", "Paling sesuai untuk"],
     "rows": [
       {
         "label": "PNG",
@@ -87,11 +82,7 @@
       },
       {
         "label": "JPG",
-        "cells": [
-          "Dengan kehilangan data",
-          "Tidak",
-          "Foto"
-        ]
+        "cells": ["Dengan kehilangan data", "Tidak", "Foto"]
       },
       {
         "label": "WebP",
@@ -111,11 +102,7 @@
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/webp",
-    "formats/gif"
-  ],
+  "related": ["formats/jpg", "formats/webp", "formats/gif"],
   "faq": [
     {
       "q": "Bolehkah saya menjadikan latar belakang PNG telus?",

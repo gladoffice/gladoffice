@@ -65,44 +65,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Druh",
-      "Barvy a textury",
-      "Typické použití"
-    ],
+    "columns": ["Formát", "Druh", "Barvy a textury", "Typické použití"],
     "rows": [
       {
         "label": "OBJ",
-        "cells": [
-          "Text",
-          "V samostatném souboru `.mtl`",
-          "Přenos modelů mezi 3D programy"
-        ]
+        "cells": ["Text", "V samostatném souboru `.mtl`", "Přenos modelů mezi 3D programy"]
       },
       {
         "label": "STL",
-        "cells": [
-          "Textový nebo binární",
-          "Ne",
-          "3D tisk"
-        ]
+        "cells": ["Textový nebo binární", "Ne", "3D tisk"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "Binární",
-          "Uvnitř souboru",
-          "Web, AR a hry"
-        ]
+        "cells": ["Binární", "Uvnitř souboru", "Web, AR a hry"]
       }
     ]
   },
-  "related": [
-    "formats/stl",
-    "formats/glb",
-    "formats/gltf"
-  ],
+  "related": ["formats/stl", "formats/glb", "formats/gltf"],
   "faq": [
     {
       "q": "Jaké jednotky OBJ používá?",

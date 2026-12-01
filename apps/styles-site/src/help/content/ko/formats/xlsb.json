@@ -49,32 +49,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "셀 저장 방식",
-      "읽을 수 있는 프로그램"
-    ],
+    "columns": ["형식", "셀 저장 방식", "읽을 수 있는 프로그램"],
     "rows": [
       {
         "label": "XLSB",
-        "cells": [
-          "바이너리 레코드",
-          "Excel 및 일부 다른 프로그램"
-        ]
+        "cells": ["바이너리 레코드", "Excel 및 일부 다른 프로그램"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "XML",
-          "Excel 및 대부분의 스프레드시트 프로그램"
-        ]
+        "cells": ["XML", "Excel 및 대부분의 스프레드시트 프로그램"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "단일 파일 안의 바이너리 레코드",
-          "Excel 및 대부분의 스프레드시트 프로그램"
-        ]
+        "cells": ["단일 파일 안의 바이너리 레코드", "Excel 및 대부분의 스프레드시트 프로그램"]
       }
     ]
   },
@@ -88,9 +75,5 @@
       "a": "아니요. GladOffice는 매크로를 실행하지 않으며 `.xlsx` 사본에도 매크로를 유지하지 않습니다."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
 }

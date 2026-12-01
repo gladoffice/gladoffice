@@ -72,20 +72,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Jenis",
-      "Tajam apabila dibesarkan",
-      "Paling sesuai untuk"
-    ],
+    "columns": ["Format", "Jenis", "Tajam apabila dibesarkan", "Paling sesuai untuk"],
     "rows": [
       {
         "label": "SVG",
-        "cells": [
-          "Vektor, teks XML",
-          "Ya",
-          "Logo, ikon, rajah"
-        ]
+        "cells": ["Vektor, teks XML", "Ya", "Logo, ikon, rajah"]
       },
       {
         "label": "PNG",
@@ -97,19 +88,11 @@
       },
       {
         "label": "JPG",
-        "cells": [
-          "Piksel, dengan kehilangan data",
-          "Tidak",
-          "Foto"
-        ]
+        "cells": ["Piksel, dengan kehilangan data", "Tidak", "Foto"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Halaman, vektor dan piksel",
-          "Ya untuk kandungan vektor",
-          "Dokumen dan cetakan"
-        ]
+        "cells": ["Halaman, vektor dan piksel", "Ya untuk kandungan vektor", "Dokumen dan cetakan"]
       }
     ]
   },
@@ -119,9 +102,5 @@
       "a": "Ya. Muat naik sebagai imej. Apabila persembahan dieksport ke PowerPoint, SVG disertakan dengan salinan PNG untuk program yang tidak boleh melukis SVG."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/glad",
-    "formats/html"
-  ]
+  "related": ["formats/png", "formats/glad", "formats/html"]
 }

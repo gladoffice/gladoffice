@@ -3,13 +3,7 @@
   "description": "Potong, pangkas, rakam, bersihkan dan adun audio dalam pelayar. Tambah label dan pertuturan. Buka MP3, WAV, M4A, FLAC dan OGG; simpan MP3, WAV, FLAC atau M4A.",
   "h1": "Edit, rakam dan tukar bunyi dalam pelayar",
   "lead": "Potong dan pangkas rakaman, buang hingar, padankan kelantangan, adun trek dan simpan sebagai MP3, WAV, FLAC, M4A atau Ogg Opus.",
-  "fan": [
-    "wav",
-    "flac",
-    "mp3",
-    "m4a",
-    "ogg"
-  ],
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
   "glance": [
     {
       "label": "Membuka bunyi video",
@@ -135,9 +129,5 @@
       "a": "Tidak. Model pertuturan ialah sebahagian daripada GladOffice dan berjalan pada peranti anda. Sisipkan pertuturan tidak menghantar teks anda ke mana-mana. Ciri ini berasingan daripada pembantu AI, yang memerlukan kunci penyedia anda sendiri dan tidak muncul sehingga anda menyediakannya."
     }
   ],
-  "related": [
-    "apps/music",
-    "apps/video",
-    "apps/movie"
-  ]
+  "related": ["apps/music", "apps/video", "apps/movie"]
 }

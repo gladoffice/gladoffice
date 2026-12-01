@@ -3,13 +3,7 @@
   "description": "Upravujte fotografie s vrstvami, výběry, štětci, retuší a křivkami. Otevírá PSD, HEIC, TIFF a AVIF. Zdarma, bez nahrávání a účtu, funguje offline.",
   "h1": "Upravujte fotografie a obrázky v prohlížeči, s vrstvami",
   "lead": "Otevřete fotografii, snímek obrazovky nebo soubor Photoshop, upravte jej pomocí vrstev, výběrů, štětců a retušovacích nástrojů a uložte jako PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP nebo ICO.",
-  "fan": [
-    "webp",
-    "png",
-    "jpg",
-    "psd",
-    "heic"
-  ],
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
   "glance": [
     {
       "label": "Ukládá jako PNG",
@@ -222,9 +216,5 @@
       "a": "Zapněte **AI**, pokud odstraňovaný objekt překrývá čáry nebo hrany, například když člověk stojí před plotem. U velkých ploch s texturou, jako je tráva či štěrk, a malých skvrn ji vypněte. Výplň texturou tam zachová plné rozlišení, zatímco model pracuje se čtvercem o straně 512 px kolem vybrané oblasti."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
 }

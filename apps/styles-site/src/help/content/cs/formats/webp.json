@@ -67,50 +67,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Komprese",
-      "Průhlednost",
-      "Animace"
-    ],
+    "columns": ["Formát", "Komprese", "Průhlednost", "Animace"],
     "rows": [
       {
         "label": "WebP",
-        "cells": [
-          "Ztrátová nebo bezeztrátová",
-          "Ano",
-          "Ano"
-        ]
+        "cells": ["Ztrátová nebo bezeztrátová", "Ano", "Ano"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Ztrátová",
-          "Ne",
-          "Ne"
-        ]
+        "cells": ["Ztrátová", "Ne", "Ne"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Bezeztrátová",
-          "Ano",
-          "Jen jako APNG"
-        ]
+        "cells": ["Bezeztrátová", "Ano", "Jen jako APNG"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Ztrátová nebo bezeztrátová",
-          "Ano",
-          "Ano"
-        ]
+        "cells": ["Ztrátová nebo bezeztrátová", "Ano", "Ano"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/png",
-    "formats/avif"
-  ]
+  "related": ["formats/jpg", "formats/png", "formats/avif"]
 }

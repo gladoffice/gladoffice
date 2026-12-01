@@ -3,13 +3,7 @@
   "description": "Potong, pangkas, rekam, bersihkan, dan campur audio di browser. Tambah label dan suara dari teks. Buka MP3, WAV, M4A, FLAC, OGG. Simpan ke MP3, WAV, FLAC, M4A.",
   "h1": "Edit, rekam, dan konversi suara di browser",
   "lead": "Potong rekaman, kurangi derau, samakan kenyaringan, campur trek, dan simpan sebagai MP3, WAV, FLAC, M4A, atau Ogg Opus.",
-  "fan": [
-    "wav",
-    "flac",
-    "mp3",
-    "m4a",
-    "ogg"
-  ],
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
   "glance": [
     {
       "label": "Membuka suara video",
@@ -135,9 +129,5 @@
       "a": "Tidak. Model ucapan merupakan bagian dari GladOffice dan berjalan di perangkat Anda. Sisipkan suara tidak pernah mengirim teks Anda ke mana pun. Fitur ini terpisah dari asisten AI, yang memerlukan kunci penyedia Anda sendiri dan tidak ditampilkan sebelum dikonfigurasi."
     }
   ],
-  "related": [
-    "apps/music",
-    "apps/video",
-    "apps/movie"
-  ]
+  "related": ["apps/music", "apps/video", "apps/movie"]
 }

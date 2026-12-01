@@ -65,53 +65,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Komen",
-      "Struktur",
-      "Kegunaan biasa"
-    ],
+    "columns": ["Format", "Komen", "Struktur", "Kegunaan biasa"],
     "rows": [
       {
         "label": "YAML",
-        "cells": [
-          "Ya",
-          "Inden",
-          "Saluran paip CI, Kubernetes, Ansible"
-        ]
+        "cells": ["Ya", "Inden", "Saluran paip CI, Kubernetes, Ansible"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "Tidak",
-          "Kurungan dan petikan",
-          "API web, data aplikasi"
-        ]
+        "cells": ["Tidak", "Kurungan dan petikan", "API web, data aplikasi"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "Ya",
-          "Bahagian dalam kurungan siku",
-          "Tetapan projek seperti `Cargo.toml`"
-        ]
+        "cells": ["Ya", "Bahagian dalam kurungan siku", "Tetapan projek seperti `Cargo.toml`"]
       },
       {
         "label": "INI",
-        "cells": [
-          "Ya",
-          "Bahagian dan baris key = value",
-          "Tetapan Windows dan aplikasi lama"
-        ]
+        "cells": ["Ya", "Bahagian dan baris key = value", "Tetapan Windows dan aplikasi lama"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/toml",
-    "formats/xml",
-    "formats/ini"
-  ],
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
   "faq": [
     {
       "q": "Adakah Kod & Teks menyemak YAML semasa saya menaip?",

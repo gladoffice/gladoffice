@@ -40,9 +40,7 @@
   "kept": [
     {
       "text": "The source of every code cell, in order.",
-      "src": [
-        "packages/viewer-notebook/src/py.ts notebookPy"
-      ]
+      "src": ["packages/viewer-notebook/src/py.ts notebookPy"]
     },
     {
       "text": "Cell boundaries, as a `# %%` line before each code cell.",
@@ -53,35 +51,25 @@
     },
     {
       "text": "Markdown cells, as `#` comments under a `# %% [markdown]` line.",
-      "src": [
-        "packages/viewer-notebook/src/py.ts notebookPy"
-      ]
+      "src": ["packages/viewer-notebook/src/py.ts notebookPy"]
     },
     {
       "text": "Raw cells, as comments under a `# %% [raw]` line.",
-      "src": [
-        "packages/viewer-notebook/src/py.ts notebookPy"
-      ]
+      "src": ["packages/viewer-notebook/src/py.ts notebookPy"]
     }
   ],
   "changes": [
     {
       "text": "Outputs are not written: no printed results, tables or charts.",
-      "src": [
-        "packages/viewer-notebook/src/py.ts notebookPy"
-      ]
+      "src": ["packages/viewer-notebook/src/py.ts notebookPy"]
     },
     {
       "text": "Execution counts are dropped.",
-      "src": [
-        "packages/viewer-notebook/src/py.ts notebookPy"
-      ]
+      "src": ["packages/viewer-notebook/src/py.ts notebookPy"]
     },
     {
       "text": "Images attached to Markdown cells are left out.",
-      "src": [
-        "packages/viewer-notebook/src/py.ts notebookPy"
-      ]
+      "src": ["packages/viewer-notebook/src/py.ts notebookPy"]
     },
     {
       "text": "Jupyter magics such as `%matplotlib inline` and shell lines such as `!pip install` stay as they are. Plain Python cannot run them, so remove or change them before you run the script.",

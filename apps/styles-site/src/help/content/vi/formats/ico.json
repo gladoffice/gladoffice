@@ -49,44 +49,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Kích thước trong một tệp",
-      "Độ trong suốt",
-      "Dùng cho"
-    ],
+    "columns": ["Định dạng", "Kích thước trong một tệp", "Độ trong suốt", "Dùng cho"],
     "rows": [
       {
         "label": "ICO",
-        "cells": [
-          "Nhiều",
-          "Có",
-          "Biểu tượng Windows, favicon"
-        ]
+        "cells": ["Nhiều", "Có", "Biểu tượng Windows, favicon"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Một",
-          "Có",
-          "Favicon và biểu tượng ứng dụng trên web"
-        ]
+        "cells": ["Một", "Có", "Favicon và biểu tượng ứng dụng trên web"]
       },
       {
         "label": "SVG",
-        "cells": [
-          "Bất kỳ, co giãn được",
-          "Có",
-          "Biểu tượng co giãn mọi kích thước"
-        ]
+        "cells": ["Bất kỳ, co giãn được", "Có", "Biểu tượng co giãn mọi kích thước"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/svg"
-  ],
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
   "faq": [
     {
       "q": "Tôi có thể sửa biểu tượng từng pixel không?",

@@ -67,50 +67,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Komprimierung",
-      "Transparenz",
-      "Animation"
-    ],
+    "columns": ["Format", "Komprimierung", "Transparenz", "Animation"],
     "rows": [
       {
         "label": "WebP",
-        "cells": [
-          "Verlustbehaftet oder verlustfrei",
-          "Ja",
-          "Ja"
-        ]
+        "cells": ["Verlustbehaftet oder verlustfrei", "Ja", "Ja"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Verlustbehaftet",
-          "Nein",
-          "Nein"
-        ]
+        "cells": ["Verlustbehaftet", "Nein", "Nein"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Verlustfrei",
-          "Ja",
-          "Nur als APNG"
-        ]
+        "cells": ["Verlustfrei", "Ja", "Nur als APNG"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Verlustbehaftet oder verlustfrei",
-          "Ja",
-          "Ja"
-        ]
+        "cells": ["Verlustbehaftet oder verlustfrei", "Ja", "Ja"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/png",
-    "formats/avif"
-  ]
+  "related": ["formats/jpg", "formats/png", "formats/avif"]
 }

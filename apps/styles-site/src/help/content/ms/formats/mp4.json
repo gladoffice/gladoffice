@@ -70,12 +70,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kodek video biasa",
-      "Bunyi",
-      "Sesuai untuk"
-    ],
+    "columns": ["Format", "Kodek video biasa", "Bunyi", "Sesuai untuk"],
     "rows": [
       {
         "label": "MP4",
@@ -87,19 +82,11 @@
       },
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Ya",
-          "Video pada halaman web, bebas royalti"
-        ]
+        "cells": ["VP8, VP9, AV1", "Ya", "Video pada halaman web, bebas royalti"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "H.264, H.265, ProRes",
-          "Ya",
-          "Peranti Apple dan penyuntingan video"
-        ]
+        "cells": ["H.264, H.265, ProRes", "Ya", "Peranti Apple dan penyuntingan video"]
       },
       {
         "label": "GIF",
@@ -121,10 +108,5 @@
       "a": "Tidak sepenuhnya. MPEG-4 ialah keluarga piawaian untuk video, bunyi dan fail. MP4 ialah format failnya, Part 14. Fail MP4 boleh mengandungi video MPEG-4, tetapi hari ini biasanya mengandungi H.264, iaitu MPEG-4 Part 10."
     }
   ],
-  "related": [
-    "formats/webm",
-    "formats/mov",
-    "formats/m4v",
-    "formats/gif"
-  ]
+  "related": ["formats/webm", "formats/mov", "formats/m4v", "formats/gif"]
 }

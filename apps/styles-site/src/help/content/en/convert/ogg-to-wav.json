@@ -45,23 +45,17 @@
     },
     {
       "text": "The sample rate of an Ogg Vorbis file; Ogg Opus decodes at 48 kHz.",
-      "src": [
-        "packages/audio-core/src/sniff.ts sniffRate vorbis, OpusHead 48000"
-      ]
+      "src": ["packages/audio-core/src/sniff.ts sniffRate vorbis, OpusHead 48000"]
     },
     {
       "text": "Every channel: mono stays mono, and a surround file keeps all its channels.",
-      "src": [
-        "packages/audio-core/src/wav.ts writeWav channels.length"
-      ]
+      "src": ["packages/audio-core/src/wav.ts writeWav channels.length"]
     }
   ],
   "changes": [
     {
       "text": "The WAV is many times larger, about 10 MB a minute for stereo at 44.1 kHz and 16 bits.",
-      "src": [
-        "general: PCM data rate"
-      ]
+      "src": ["general: PCM data rate"]
     },
     {
       "text": "The Vorbis comments (title, artist) are not copied.",
@@ -72,9 +66,7 @@
     },
     {
       "text": "The detail the Ogg encoder left out does not come back.",
-      "src": [
-        "general: lossy compression is not reversible"
-      ]
+      "src": ["general: lossy compression is not reversible"]
     }
   ],
   "sections": [
@@ -101,9 +93,7 @@
     {
       "q": "Should I pick 16-bit or 24-bit?",
       "a": "16-bit is enough for sound decoded from Ogg. Pick 24-bit if your editor asks for it.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"
-      ]
+      "src": ["apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"]
     }
   ]
 }

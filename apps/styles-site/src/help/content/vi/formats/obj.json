@@ -65,44 +65,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Loại",
-      "Màu và kết cấu",
-      "Cách dùng thường gặp"
-    ],
+    "columns": ["Định dạng", "Loại", "Màu và kết cấu", "Cách dùng thường gặp"],
     "rows": [
       {
         "label": "OBJ",
-        "cells": [
-          "Văn bản",
-          "Trong `.mtl` riêng",
-          "Chuyển mô hình giữa chương trình 3D"
-        ]
+        "cells": ["Văn bản", "Trong `.mtl` riêng", "Chuyển mô hình giữa chương trình 3D"]
       },
       {
         "label": "STL",
-        "cells": [
-          "Văn bản hoặc nhị phân",
-          "Không",
-          "In 3D"
-        ]
+        "cells": ["Văn bản hoặc nhị phân", "Không", "In 3D"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "Nhị phân",
-          "Trong tệp",
-          "Web, AR và game"
-        ]
+        "cells": ["Nhị phân", "Trong tệp", "Web, AR và game"]
       }
     ]
   },
-  "related": [
-    "formats/stl",
-    "formats/glb",
-    "formats/gltf"
-  ],
+  "related": ["formats/stl", "formats/glb", "formats/gltf"],
   "faq": [
     {
       "q": "OBJ dùng đơn vị gì?",

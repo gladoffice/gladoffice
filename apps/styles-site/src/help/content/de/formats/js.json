@@ -65,10 +65,5 @@
       "a": "Nein. Es gibt weder Formatierer noch Linter oder automatische Vervollständigung; es hebt Syntax hervor und ordnet Klammern zu."
     }
   ],
-  "related": [
-    "formats/ts",
-    "formats/json",
-    "formats/html",
-    "formats/css"
-  ]
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
 }

@@ -67,44 +67,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "颜色",
-      "透明度",
-      "动画"
-    ],
+    "columns": ["格式", "颜色", "透明度", "动画"],
     "rows": [
       {
         "label": "GIF",
-        "cells": [
-          "每帧最多256色",
-          "透明或不透明",
-          "支持"
-        ]
+        "cells": ["每帧最多256色", "透明或不透明", "支持"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "数百万色",
-          "平滑透明",
-          "仅APNG支持"
-        ]
+        "cells": ["数百万色", "平滑透明", "仅APNG支持"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "数百万色",
-          "平滑透明",
-          "支持"
-        ]
+        "cells": ["数百万色", "平滑透明", "支持"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/mp4"
-  ],
+  "related": ["formats/png", "formats/webp", "formats/mp4"],
   "faq": [
     {
       "q": "可以更改动画速度吗？",

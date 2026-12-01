@@ -3,12 +3,7 @@
   "description": "Visualizza modelli GLB, glTF, OBJ e STL nel browser: orbita, reticolo, dimensioni e triangoli. Converti tra GLB, OBJ e STL. Gratis, senza upload.",
   "h1": "Visualizza e converti modelli 3D nel browser",
   "lead": "Apri un file GLB, glTF, OBJ o STL, ruotalo, controlla dimensioni e triangoli e salvalo in GLB, OBJ o STL.",
-  "fan": [
-    "obj",
-    "gltf",
-    "glb",
-    "stl"
-  ],
+  "fan": ["obj", "gltf", "glb", "stl"],
   "glance": [
     {
       "label": "File glTF",
@@ -107,9 +102,5 @@
       "a": "No. L'app Modello 3D visualizza e converte. Il menu File ha Apri e Salva con nome, ma non Salva."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/image",
-    "apps/design"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

@@ -98,42 +98,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "레이어",
-      "무손실",
-      "열 수 있는 프로그램"
-    ],
+    "columns": ["형식", "레이어", "무손실", "열 수 있는 프로그램"],
     "rows": [
       {
         "label": "PSD",
-        "cells": [
-          "지원",
-          "예",
-          "Photoshop과 레이어 지원 편집기"
-        ]
+        "cells": ["지원", "예", "Photoshop과 레이어 지원 편집기"]
       },
       {
         "label": "TIFF",
-        "cells": [
-          "Photoshop 확장에서만 지원",
-          "예",
-          "대부분의 이미지 프로그램"
-        ]
+        "cells": ["Photoshop 확장에서만 지원", "예", "대부분의 이미지 프로그램"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "지원 안 함",
-          "예",
-          "모든 환경"
-        ]
+        "cells": ["지원 안 함", "예", "모든 환경"]
       }
     ]
   },
-  "related": [
-    "formats/tiff",
-    "formats/png",
-    "formats/jpg"
-  ]
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
 }

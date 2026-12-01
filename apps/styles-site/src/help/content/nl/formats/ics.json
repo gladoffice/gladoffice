@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Bevat",
-      "Standaard"
-    ],
+    "columns": ["Formaat", "Bevat", "Standaard"],
     "rows": [
       {
         "label": "ICS",
-        "cells": [
-          "Afspraken, taken, tijdzones",
-          "RFC 5545"
-        ]
+        "cells": ["Afspraken, taken, tijdzones", "RFC 5545"]
       },
       {
         "label": "VCF",
-        "cells": [
-          "Contacten",
-          "RFC 6350 (vCard 4.0)"
-        ]
+        "cells": ["Contacten", "RFC 6350 (vCard 4.0)"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Elke tabel, geen vaste velden",
-          "RFC 4180 (informatief)"
-        ]
+        "cells": ["Elke tabel, geen vaste velden", "RFC 4180 (informatief)"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "Dagelijkse, wekelijkse, maandelijkse en jaarlijkse regels met een interval, aantal of einddatum, gekozen weekdagen, dagen van de maand en maanden. Regels die elk uur of elke minuut herhalen, tonen alleen de eerste keer."
     }
   ],
-  "related": [
-    "formats/vcf",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/vcf", "formats/csv", "formats/xlsx"]
 }

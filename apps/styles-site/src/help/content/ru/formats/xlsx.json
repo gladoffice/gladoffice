@@ -66,62 +66,31 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Внутри",
-      "Макросы",
-      "Применение"
-    ],
+    "columns": ["Формат", "Внутри", "Макросы", "Применение"],
     "rows": [
       {
         "label": "XLSX",
-        "cells": [
-          "ZIP с частями XML",
-          "Нет",
-          "Книги для обмена и правок"
-        ]
+        "cells": ["ZIP с частями XML", "Нет", "Книги для обмена и правок"]
       },
       {
         "label": "XLSM",
-        "cells": [
-          "ZIP с частями XML",
-          "Да",
-          "Книги с VBA-макросами"
-        ]
+        "cells": ["ZIP с частями XML", "Да", "Книги с VBA-макросами"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Двоичный файл",
-          "Да",
-          "Excel с 97 по 2003"
-        ]
+        "cells": ["Двоичный файл", "Да", "Excel с 97 по 2003"]
       },
       {
         "label": "ODS",
-        "cells": [
-          "ZIP с частями XML",
-          "Да",
-          "Пользователи LibreOffice и OpenDocument"
-        ]
+        "cells": ["ZIP с частями XML", "Да", "Пользователи LibreOffice и OpenDocument"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Обычный текст",
-          "Нет",
-          "Перенос данных между программами"
-        ]
+        "cells": ["Обычный текст", "Нет", "Перенос данных между программами"]
       }
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "formats/gladsheet"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
   "faq": [
     {
       "q": "Почему XLSX открывается ZIP-архивом?",

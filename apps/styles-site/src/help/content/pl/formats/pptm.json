@@ -47,32 +47,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Zawiera makra",
-      "Otwiera się jako"
-    ],
+    "columns": ["Format", "Zawiera makra", "Otwiera się jako"],
     "rows": [
       {
         "label": "PPTM",
-        "cells": [
-          "Tak",
-          "Prezentacja"
-        ]
+        "cells": ["Tak", "Prezentacja"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Nie",
-          "Prezentacja"
-        ]
+        "cells": ["Nie", "Prezentacja"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "Nie",
-          "Pokaz slajdów"
-        ]
+        "cells": ["Nie", "Pokaz slajdów"]
       }
     ]
   },
@@ -86,9 +73,5 @@
       "a": "Makra są programami, więc otwieraj PPTM w PowerPoint tylko od zaufanych osób i pozostaw makra wyłączone, gdy PowerPoint zapyta. Podgląd w GladOffice nie uruchamia makr."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/potx"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
 }

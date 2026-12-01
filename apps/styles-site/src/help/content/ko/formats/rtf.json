@@ -62,42 +62,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "파일 종류",
-      "서식",
-      "이미지"
-    ],
+    "columns": ["형식", "파일 종류", "서식", "이미지"],
     "rows": [
       {
         "label": "RTF",
-        "cells": [
-          "제어 단어가 있는 일반 텍스트",
-          "일반 서식, 표",
-          "16진수 텍스트, 큼"
-        ]
+        "cells": ["제어 단어가 있는 일반 텍스트", "일반 서식, 표", "16진수 텍스트, 큼"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "XML의 ZIP",
-          "Word의 모든 서식",
-          "압축된 파일"
-        ]
+        "cells": ["XML의 ZIP", "Word의 모든 서식", "압축된 파일"]
       },
       {
         "label": "TXT",
-        "cells": [
-          "일반 텍스트",
-          "없음",
-          "없음"
-        ]
+        "cells": ["일반 텍스트", "없음", "없음"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/doc",
-    "formats/txt"
-  ]
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
 }

@@ -3,13 +3,7 @@
   "description": "Sửa Markdown, HTML, JSON, YAML, Python và tệp văn bản khác trong trình duyệt. Xem trước trực tiếp, xuất Word, EPUB, mọi bảng mã. Không tải lên hay tài khoản.",
   "h1": "Sửa văn bản, Markdown và mã trong trình duyệt",
   "lead": "Mở mọi tệp văn bản, xem Markdown và HTML được kết xuất cạnh mã nguồn, xuất Markdown sang Word hoặc EPUB.",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "Tô màu",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

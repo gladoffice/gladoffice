@@ -47,40 +47,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "נפתח ב-PowerPoint",
-      "בפנים"
-    ],
+    "columns": ["פורמט", "נפתח ב-PowerPoint", "בפנים"],
     "rows": [
       {
         "label": "PPSX",
-        "cells": [
-          "כהצגת שקופיות",
-          "חלקי XML ב-ZIP"
-        ]
+        "cells": ["כהצגת שקופיות", "חלקי XML ב-ZIP"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "בעורך",
-          "חלקי XML ב-ZIP"
-        ]
+        "cells": ["בעורך", "חלקי XML ב-ZIP"]
       },
       {
         "label": "PPS",
-        "cells": [
-          "כהצגת שקופיות",
-          "בינארי, PowerPoint 97 עד 2003"
-        ]
+        "cells": ["כהצגת שקופיות", "בינארי, PowerPoint 97 עד 2003"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/pptm",
-    "formats/potx"
-  ],
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
   "faq": [
     {
       "q": "האם אפשר לשנות שם מ-.ppsx ל-.pptx?",

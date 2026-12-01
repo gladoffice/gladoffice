@@ -45,39 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Otevírá se jako",
-      "Makra"
-    ],
+    "columns": ["Formát", "Otevírá se jako", "Makra"],
     "rows": [
       {
         "label": "XLTX",
-        "cells": [
-          "Nový sešit",
-          "Ne"
-        ]
+        "cells": ["Nový sešit", "Ne"]
       },
       {
         "label": "XLTM",
-        "cells": [
-          "Nový sešit s podporou maker",
-          "Ano"
-        ]
+        "cells": ["Nový sešit s podporou maker", "Ano"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Samotný soubor",
-          "Ne"
-        ]
+        "cells": ["Samotný soubor", "Ne"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/dotx",
-    "formats/potx"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
 }

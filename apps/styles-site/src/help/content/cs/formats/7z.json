@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Komprese",
-      "Šifrování",
-      "V GladOffice"
-    ],
+    "columns": ["Formát", "Komprese", "Šifrování", "V GladOffice"],
     "rows": [
       {
         "label": "7z",
@@ -94,11 +89,7 @@
       },
       {
         "label": "RAR",
-        "cells": [
-          "Vlastní metoda",
-          "AES",
-          "Neotevře se"
-        ]
+        "cells": ["Vlastní metoda", "AES", "Neotevře se"]
       }
     ]
   },
@@ -112,9 +103,5 @@
       "a": "V solidním 7z je soubor zabalený s ostatními v jednom bloku a pro přístup k němu se rozbalí celý blok. Další soubory ze stejného bloku se pak otevřou hned, protože se blok uchová."
     }
   ],
-  "related": [
-    "formats/zip",
-    "formats/tar",
-    "formats/gz"
-  ]
+  "related": ["formats/zip", "formats/tar", "formats/gz"]
 }

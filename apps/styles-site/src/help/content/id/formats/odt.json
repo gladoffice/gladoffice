@@ -66,42 +66,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Standar",
-      "Format bawaan di",
-      "Dibuka di GladOffice"
-    ],
+    "columns": ["Format", "Standar", "Format bawaan di", "Dibuka di GladOffice"],
     "rows": [
       {
         "label": "ODT",
-        "cells": [
-          "ISO/IEC 26300",
-          "LibreOffice Writer",
-          "Melalui konverter"
-        ]
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "Melalui konverter"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ISO/IEC 29500",
-          "Microsoft Word",
-          "Langsung"
-        ]
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "Langsung"]
       },
       {
         "label": "RTF",
-        "cells": [
-          "Spesifikasi Microsoft",
-          "WordPad, TextEdit",
-          "Melalui konverter"
-        ]
+        "cells": ["Spesifikasi Microsoft", "WordPad, TextEdit", "Melalui konverter"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/ods",
-    "formats/odp"
-  ]
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
 }

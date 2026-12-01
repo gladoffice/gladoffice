@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert MIDI to WAV",
     "text": "Audio editors, video editors and digital audio workstations take WAV without question, and WAV has no compression loss. It is the usual choice when the audio will be edited, mixed or encoded again later.",
-    "src": [
-      "general: WAV as an uncompressed PCM interchange format"
-    ]
+    "src": ["general: WAV as an uncompressed PCM interchange format"]
   },
   "steps": [
     {
@@ -24,10 +22,7 @@
     {
       "title": "Check the sound",
       "text": "Press **Play**. Change an instrument, a track's level or the master reverb in **Song settings** if you want.",
-      "src": [
-        "apps/music/src/strings.ts play",
-        "docs/spec/music.md › Editor"
-      ]
+      "src": ["apps/music/src/strings.ts play", "docs/spec/music.md › Editor"]
     },
     {
       "title": "Export WAV",
@@ -41,9 +36,7 @@
   "kept": [
     {
       "text": "Every pitch and velocity, the tempo changes and the sustain pedal.",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["docs/spec/music.md › MIDI"]
     },
     {
       "text": "Each track's first instrument, mapped to one of the app's voices.",
@@ -54,16 +47,11 @@
     },
     {
       "text": "The full sound of the render with no compression: the WAV holds exactly the samples the synthesizer made, rounded to 16 or 24 bits.",
-      "src": [
-        "docs/spec/music.md › Synthesizer encodeWav",
-        "docs/spec/music.md › FLAC"
-      ]
+      "src": ["docs/spec/music.md › Synthesizer encodeWav", "docs/spec/music.md › FLAC"]
     },
     {
       "text": "The ending: the file runs until the last note has faded and the reverb tail has finished.",
-      "src": [
-        "docs/spec/music.md › Synthesizer"
-      ]
+      "src": ["docs/spec/music.md › Synthesizer"]
     }
   ],
   "changes": [
@@ -76,28 +64,19 @@
     },
     {
       "text": "Notes are placed on a 16th-note or 16th-triplet grid on import, so a played performance becomes exact.",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["docs/spec/music.md › MIDI"]
     },
     {
       "text": "Pitch bend, aftertouch, later program changes and controllers other than the sustain pedal are dropped.",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["docs/spec/music.md › MIDI"]
     },
     {
       "text": "From the drum channel only kick, snare and hi-hat play.",
-      "src": [
-        "packages/music-core/src/interchange/midi.ts importMidi"
-      ]
+      "src": ["packages/music-core/src/interchange/midi.ts importMidi"]
     },
     {
       "text": "The level is not normalised. The mix plays as set, with the master's soft limiter keeping peaks in range.",
-      "src": [
-        "docs/spec/music.md › Synthesizer",
-        "packages/music-core/src/model.ts limiter: true"
-      ]
+      "src": ["docs/spec/music.md › Synthesizer", "packages/music-core/src/model.ts limiter: true"]
     }
   ],
   "sections": [
@@ -107,10 +86,7 @@
         "16-bit WAV is CD quality and opens everywhere. 24-bit keeps more detail in quiet passages and leaves room when you change the level later in an editor. Both are the same length and the same sound; a 24-bit file is half as large again.",
         "If you want a smaller file without any loss, choose FLAC (lossless)… instead: it decodes to exactly the samples of the 24-bit WAV."
       ],
-      "src": [
-        "general: PCM bit depth and dynamic range",
-        "docs/spec/music.md › FLAC"
-      ]
+      "src": ["general: PCM bit depth and dynamic range", "docs/spec/music.md › FLAC"]
     }
   ],
   "faq": [
@@ -133,9 +109,7 @@
     {
       "q": "Can I export only some tracks?",
       "a": "Yes. Mute the tracks you do not want, or solo the ones you do, before you export. The render follows mute and solo as a mixing desk does.",
-      "src": [
-        "docs/spec/music.md › Synthesizer"
-      ]
+      "src": ["docs/spec/music.md › Synthesizer"]
     }
   ],
   "related": [

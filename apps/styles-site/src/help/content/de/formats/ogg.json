@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Codec",
-      "Stärken",
-      "Spielt auf"
-    ],
+    "columns": ["Format", "Codec", "Stärken", "Spielt auf"],
     "rows": [
       {
         "label": "OGG (Vorbis)",
@@ -88,27 +83,15 @@
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Kompatibilität",
-          "Fast allem"
-        ]
+        "cells": ["MP3", "Kompatibilität", "Fast allem"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC",
-          "Musik bei mittleren Bitraten",
-          "Apple-Geräten und den meisten Browsern"
-        ]
+        "cells": ["AAC", "Musik bei mittleren Bitraten", "Apple-Geräten und den meisten Browsern"]
       }
     ]
   },
-  "related": [
-    "formats/opus",
-    "formats/mp3",
-    "formats/flac"
-  ],
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
   "faq": [
     {
       "q": "Bleiben die Tags erhalten?",

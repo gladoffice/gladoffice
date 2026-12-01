@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "التنسيق",
-      "السنوات",
-      "نوع الملف",
-      "يفتحه"
-    ],
+    "columns": ["التنسيق", "السنوات", "نوع الملف", "يفتحه"],
     "rows": [
       {
         "label": "PPT",
-        "cells": [
-          "إصدارات 1997 إلى 2003",
-          "سجلات ثنائية",
-          "PowerPoint, Impress, Keynote"
-        ]
+        "cells": ["إصدارات 1997 إلى 2003", "سجلات ثنائية", "PowerPoint, Impress, Keynote"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "2007 وما بعده",
-          "XML داخل ZIP",
-          "معظم برامج الشرائح"
-        ]
+        "cells": ["2007 وما بعده", "XML داخل ZIP", "معظم برامج الشرائح"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OpenDocument",
-          "XML داخل ZIP",
-          "Impress, PowerPoint, Keynote"
-        ]
+        "cells": ["OpenDocument", "XML داخل ZIP", "Impress, PowerPoint, Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/key"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
 }

@@ -61,9 +61,5 @@
       "a": "GladOfficeはSQLダンプをインポートしません。データベースからテーブルをCSVに書き出し、そのCSVを[スプレッドシートアプリ](apps/sheet)で開いてください。"
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

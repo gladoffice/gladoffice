@@ -65,12 +65,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Art",
-      "Farben und Texturen",
-      "Typische Nutzung"
-    ],
+    "columns": ["Format", "Art", "Farben und Texturen", "Typische Nutzung"],
     "rows": [
       {
         "label": "OBJ",
@@ -82,27 +77,15 @@
       },
       {
         "label": "STL",
-        "cells": [
-          "Text oder binär",
-          "Nein",
-          "3D-Druck"
-        ]
+        "cells": ["Text oder binär", "Nein", "3D-Druck"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "Binär",
-          "In der Datei",
-          "Web, AR und Spiele"
-        ]
+        "cells": ["Binär", "In der Datei", "Web, AR und Spiele"]
       }
     ]
   },
-  "related": [
-    "formats/stl",
-    "formats/glb",
-    "formats/gltf"
-  ],
+  "related": ["formats/stl", "formats/glb", "formats/gltf"],
   "faq": [
     {
       "q": "Welche Einheiten verwendet OBJ?",

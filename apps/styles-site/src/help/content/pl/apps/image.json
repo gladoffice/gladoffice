@@ -3,13 +3,7 @@
   "description": "Edytuj zdjęcia z warstwami, zaznaczeniami, pędzlami, retuszem i krzywymi. Otwiera PSD, HEIC, TIFF i AVIF. Za darmo, bez wysyłania, bez konta, offline.",
   "h1": "Edytuj zdjęcia i obrazy z warstwami w przeglądarce",
   "lead": "Otwórz zdjęcie, zrzut ekranu lub plik Photoshop, edytuj z warstwami, zaznaczeniami, pędzlami i retuszem, a następnie zapisz jako PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP lub ICO.",
-  "fan": [
-    "webp",
-    "png",
-    "jpg",
-    "psd",
-    "heic"
-  ],
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
   "glance": [
     {
       "label": "Zapisywane jako PNG",
@@ -222,9 +216,5 @@
       "a": "Włącz **AI**, gdy obiekt do usunięcia przecina linie lub krawędzie, np. gdy ktoś stoi przed ogrodzeniem. Pozostaw tę opcję wyłączoną przy dużych powierzchniach o wyraźnej teksturze, takich jak trawa lub żwir, oraz przy małych plamach. Wypełnianie teksturą zachowuje tam pełną rozdzielczość, podczas gdy model bierze pod uwagę kwadrat o boku 512 px wokół danego obszaru."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
 }

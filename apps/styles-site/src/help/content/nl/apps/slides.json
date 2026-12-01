@@ -3,13 +3,7 @@
   "description": "Open, bewerk en presenteer PPTX, PPT, ODP en Keynote in je browser. Sprekersnotities, presentatorweergave, animaties, PDF- en video-export. Zonder upload.",
   "h1": "Maak, bewerk en presenteer dia's in je browser",
   "lead": "Open PowerPoint-, OpenDocument- en Keynote-bestanden, bewerk ze, presenteer met je notities en exporteer PDF, afbeeldingen, video of een webpagina.",
-  "fan": [
-    "key",
-    "ppt",
-    "pptx",
-    "odp",
-    "pdf"
-  ],
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
   "glance": [
     {
       "label": "Opslaan als",
@@ -122,9 +116,5 @@
       "a": "Houd in Chrome en Edge de Esc-toets ingedrukt: de schermvullende weergave stopt en de diavoorstelling gaat verder in het venster. Druk je kort op Esc, dan stopt de diavoorstelling, behalve wanneer je net een getal invoert: dan verlaat je alleen het veld. In Firefox en Safari verlaat je met Esc altijd de schermvullende weergave. De diavoorstelling stopt dan ook, behalve als een numeriek veld actief was."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
 }

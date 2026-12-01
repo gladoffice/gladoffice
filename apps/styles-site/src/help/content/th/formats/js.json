@@ -65,10 +65,5 @@
       "a": "ไม่ได้ ไม่มีตัวจัดรูปแบบ ตัวตรวจข้อผิดพลาดเชิงรูปแบบ หรือการเติมโค้ดอัตโนมัติ มีการเน้นสีไวยากรณ์และจับคู่วงเล็บ"
     }
   ],
-  "related": [
-    "formats/ts",
-    "formats/json",
-    "formats/html",
-    "formats/css"
-  ]
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
 }

@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert EML to PDF",
     "text": "An EML file needs a mail program to open, and its look depends on that program. A PDF opens on any device, prints the same everywhere and can be filed with your other documents.",
-    "src": [
-      "general: EML needs a mail program; PDF opens in any PDF reader"
-    ]
+    "src": ["general: EML needs a mail program; PDF opens in any PDF reader"]
   },
   "steps": [
     {
@@ -49,9 +47,7 @@
     },
     {
       "text": "The names of the attachments, in one line.",
-      "src": [
-        "packages/viewer-email/src/email-pdf.ts messageBlocks"
-      ]
+      "src": ["packages/viewer-email/src/email-pdf.ts messageBlocks"]
     },
     {
       "text": "The text of the message: the plain-text body, or the text of the HTML body when there is no plain one, with its paragraphs and line breaks.",
@@ -62,52 +58,36 @@
     },
     {
       "text": "Real text in Noto Sans and its script fallbacks, which you can search and copy.",
-      "src": [
-        "packages/viewer-email/src/text-pdf.ts FAMILY",
-        "docs/spec/viewers.md › Email"
-      ]
+      "src": ["packages/viewer-email/src/text-pdf.ts FAMILY", "docs/spec/viewers.md › Email"]
     }
   ],
   "changes": [
     {
       "text": "The HTML layout is not kept: colours, columns, tables and images in the body are not drawn. The PDF holds the text only.",
-      "src": [
-        "docs/spec/viewers.md › Email",
-        "packages/viewer-email/src/email-pdf.ts"
-      ]
+      "src": ["docs/spec/viewers.md › Email", "packages/viewer-email/src/email-pdf.ts"]
     },
     {
       "text": "Links become plain text: the words of a link stay, the web address behind it does not.",
-      "src": [
-        "packages/viewer-email/src/sanitize.ts htmlText"
-      ]
+      "src": ["packages/viewer-email/src/sanitize.ts htmlText"]
     },
     {
       "text": "Attachments are not put inside the PDF.",
-      "src": [
-        "packages/viewer-email/src/email-pdf.ts messageBlocks"
-      ]
+      "src": ["packages/viewer-email/src/email-pdf.ts messageBlocks"]
     },
     {
       "text": "Pages are A4 with fixed margins. There is no choice of paper size.",
-      "src": [
-        "packages/viewer-email/src/text-pdf.ts PAGE MARGIN"
-      ]
+      "src": ["packages/viewer-email/src/text-pdf.ts PAGE MARGIN"]
     },
     {
       "text": "Other headers, such as Reply-To and Message-ID, are not in the PDF.",
-      "src": [
-        "packages/viewer-email/src/email-pdf.ts messageBlocks"
-      ]
+      "src": ["packages/viewer-email/src/email-pdf.ts messageBlocks"]
     }
   ],
   "faq": [
     {
       "q": "Does it work for Chinese, Arabic or other scripts?",
       "a": "Yes. The PDF uses Noto Sans with fallback fonts for other scripts. A character no font can draw is left out.",
-      "src": [
-        "packages/viewer-email/src/text-pdf.ts embedFaces fallbackRuns"
-      ]
+      "src": ["packages/viewer-email/src/text-pdf.ts embedFaces fallbackRuns"]
     },
     {
       "q": "Can I turn several emails into one PDF?",

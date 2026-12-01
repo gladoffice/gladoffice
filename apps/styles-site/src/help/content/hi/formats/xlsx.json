@@ -66,62 +66,31 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "अंदर",
-      "मैक्रो",
-      "सबसे उपयुक्त"
-    ],
+    "columns": ["फ़ॉर्मैट", "अंदर", "मैक्रो", "सबसे उपयुक्त"],
     "rows": [
       {
         "label": "XLSX",
-        "cells": [
-          "XML भागों का ZIP",
-          "नहीं",
-          "साझा और संपादित करने वाली कार्यपुस्तिकाएँ"
-        ]
+        "cells": ["XML भागों का ZIP", "नहीं", "साझा और संपादित करने वाली कार्यपुस्तिकाएँ"]
       },
       {
         "label": "XLSM",
-        "cells": [
-          "XML भागों का ZIP",
-          "हाँ",
-          "VBA मैक्रो वाली कार्यपुस्तिकाएँ"
-        ]
+        "cells": ["XML भागों का ZIP", "हाँ", "VBA मैक्रो वाली कार्यपुस्तिकाएँ"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "बाइनरी फ़ाइल",
-          "हाँ",
-          "Excel 97 से 2003"
-        ]
+        "cells": ["बाइनरी फ़ाइल", "हाँ", "Excel 97 से 2003"]
       },
       {
         "label": "ODS",
-        "cells": [
-          "XML भागों का ZIP",
-          "हाँ",
-          "LibreOffice और OpenDocument उपयोगकर्ता"
-        ]
+        "cells": ["XML भागों का ZIP", "हाँ", "LibreOffice और OpenDocument उपयोगकर्ता"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "सादा पाठ",
-          "नहीं",
-          "प्रोग्राम के बीच डेटा ले जाना"
-        ]
+        "cells": ["सादा पाठ", "नहीं", "प्रोग्राम के बीच डेटा ले जाना"]
       }
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "formats/gladsheet"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
   "faq": [
     {
       "q": "मेरी XLSX फ़ाइल ZIP आर्काइव की तरह क्यों खुलती है?",

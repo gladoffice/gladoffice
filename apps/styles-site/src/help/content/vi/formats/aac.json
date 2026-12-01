@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Âm thanh",
-      "Vỏ chứa",
-      "Thẻ và bìa"
-    ],
+    "columns": ["Định dạng", "Âm thanh", "Vỏ chứa", "Thẻ và bìa"],
     "rows": [
       {
         "label": "AAC",
-        "cells": [
-          "AAC",
-          "Không có (khung ADTS)",
-          "Hiếm khi"
-        ]
+        "cells": ["AAC", "Không có (khung ADTS)", "Hiếm khi"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC hoặc Apple Lossless",
-          "MP4",
-          "Có"
-        ]
+        "cells": ["AAC hoặc Apple Lossless", "MP4", "Có"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Không có (khung MP3)",
-          "Có, ID3"
-        ]
+        "cells": ["MP3", "Không có (khung MP3)", "Có, ID3"]
       }
     ]
   },
@@ -106,9 +89,5 @@
       "a": "Không trong GladOffice. Ứng dụng Âm thanh giải mã rồi mã hóa lại ở 192 kbit/s khi lưu M4A, làm mất một ít chi tiết."
     }
   ],
-  "related": [
-    "formats/m4a",
-    "formats/mp3",
-    "formats/opus"
-  ]
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
 }

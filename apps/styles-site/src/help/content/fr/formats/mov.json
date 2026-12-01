@@ -53,20 +53,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Créé par",
-      "Codecs habituels",
-      "Lecture optimale sur"
-    ],
+    "columns": ["Format", "Créé par", "Codecs habituels", "Lecture optimale sur"],
     "rows": [
       {
         "label": "MOV",
-        "cells": [
-          "Apple",
-          "H.264, H.265, ProRes",
-          "Appareils Apple et logiciels de montage"
-        ]
+        "cells": ["Apple", "H.264, H.265, ProRes", "Appareils Apple et logiciels de montage"]
       },
       {
         "label": "MP4",
@@ -78,11 +69,7 @@
       },
       {
         "label": "M4V",
-        "cells": [
-          "Apple",
-          "H.264, H.265",
-          "Apple TV, iTunes et appareils Apple"
-        ]
+        "cells": ["Apple", "H.264, H.265", "Apple TV, iTunes et appareils Apple"]
       }
     ]
   },
@@ -96,9 +83,5 @@
       "a": "Pas en soi. La taille dépend du codec et de ses réglages, pas du conteneur. Un MOV H.264 et un MP4 H.264 de la même vidéo ont à peu près la même taille."
     }
   ],
-  "related": [
-    "formats/mp4",
-    "formats/m4v",
-    "formats/webm"
-  ]
+  "related": ["formats/mp4", "formats/m4v", "formats/webm"]
 }

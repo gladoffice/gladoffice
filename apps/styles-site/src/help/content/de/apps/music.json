@@ -3,13 +3,7 @@
   "description": "Noten im Browser schreiben und spielen. MusicXML, MIDI und ABC öffnen, Akkorde und Begleitung ergänzen, MP3, WAV, FLAC oder PDF-Partituren exportieren.",
   "h1": "Noten im Browser schreiben, spielen und konvertieren",
   "lead": "Schreiben Sie Noten auf ein Notensystem, ergänzen Sie Akkordsymbole und eine Begleitband und hören Sie das Ergebnis sofort. Öffnen Sie MusicXML-, MIDI- und ABC-Dateien und exportieren Sie Audio oder eine druckbare Partitur.",
-  "fan": [
-    "musicxml",
-    "abc",
-    "mid",
-    "mp3",
-    "pdf"
-  ],
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "Ihre eigenen Dateien",
@@ -118,9 +112,5 @@
       "a": "Ja. Ein neues Stück beginnt mit acht Takten Akkorden und einer bereits spielenden Band aus Fläche, Arpeggio, Bass und Schlagzeug. Sie schreiben nur die Melodie."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/movie",
-    "apps/text"
-  ]
+  "related": ["apps/audio", "apps/movie", "apps/text"]
 }

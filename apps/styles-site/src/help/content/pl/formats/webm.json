@@ -69,20 +69,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kodeki wideo",
-      "Bez opłat licencyjnych",
-      "Odtwarzanie w"
-    ],
+    "columns": ["Format", "Kodeki wideo", "Bez opłat licencyjnych", "Odtwarzanie w"],
     "rows": [
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Tak",
-          "Przeglądarki, wiele odtwarzaczy multimedialnych"
-        ]
+        "cells": ["VP8, VP9, AV1", "Tak", "Przeglądarki, wiele odtwarzaczy multimedialnych"]
       },
       {
         "label": "MP4",
@@ -94,17 +85,9 @@
       },
       {
         "label": "MKV",
-        "cells": [
-          "Dowolne",
-          "Zależnie od kodeka",
-          "Komputerowe odtwarzacze multimedialne"
-        ]
+        "cells": ["Dowolne", "Zależnie od kodeka", "Komputerowe odtwarzacze multimedialne"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/gif",
-    "formats/mov"
-  ]
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
 }

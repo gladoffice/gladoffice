@@ -86,12 +86,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Wat het is",
-      "Bewerken met",
-      "Geschikt voor"
-    ],
+    "columns": ["Formaat", "Wat het is", "Bewerken met", "Geschikt voor"],
     "rows": [
       {
         "label": "Markdown",
@@ -103,11 +98,7 @@
       },
       {
         "label": "Platte tekst",
-        "cells": [
-          "Tekst zonder opmaak",
-          "Elke teksteditor",
-          "Korte notities en gegevens"
-        ]
+        "cells": ["Tekst zonder opmaak", "Elke teksteditor", "Korte notities en gegevens"]
       },
       {
         "label": "HTML",
@@ -127,12 +118,7 @@
       }
     ]
   },
-  "related": [
-    "formats/html",
-    "formats/txt",
-    "formats/docx",
-    "formats/epub"
-  ],
+  "related": ["formats/html", "formats/txt", "formats/docx", "formats/epub"],
   "faq": [
     {
       "q": "Zijn .md en .markdown hetzelfde?",

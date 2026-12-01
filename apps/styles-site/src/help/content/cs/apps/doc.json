@@ -3,13 +3,7 @@
   "description": "Pište a upravujte dokumenty Word v prohlížeči. Otevřete DOCX, DOC, ODT a RTF, sledujte změny a exportujte PDF, HTML či EPUB. Bez nahrávání a účtu.",
   "h1": "Pište a upravujte dokumenty Word v prohlížeči",
   "lead": "Otevírejte DOCX, DOC, ODT a RTF, upravujte je s komentáři a sledováním změn a exportujte PDF, webové stránky a e-knihy.",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "Starší formáty",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

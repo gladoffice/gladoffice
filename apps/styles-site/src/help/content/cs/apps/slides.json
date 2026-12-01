@@ -3,13 +3,7 @@
   "description": "Otevírejte, upravujte a promítejte PPTX, PPT, ODP a Keynote v prohlížeči. Poznámky, zobrazení předvádějícího, animace, export PDF a videa. Bez nahrávání.",
   "h1": "Vytvářejte, upravujte a promítejte snímky v prohlížeči",
   "lead": "Otevřete PowerPoint, OpenDocument a Keynote, upravujte je, prezentujte s poznámkami a exportujte PDF, obrázky, video nebo webovou stránku.",
-  "fan": [
-    "key",
-    "ppt",
-    "pptx",
-    "odp",
-    "pdf"
-  ],
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
   "glance": [
     {
       "label": "Uložit jako",
@@ -122,9 +116,5 @@
       "a": "V prohlížečích Chrome a Edge podržte klávesu Esc: režim celé obrazovky se ukončí a prezentace bude pokračovat v okně. Krátkým stisknutím Esc prezentaci ukončíte, ale pokud právě zadáváte číslo, pouze opustíte číselné pole. Ve Firefoxu a Safari se stisknutím Esc vždy vypne režim celé obrazovky. Prezentace přitom skončí jen tehdy, když není aktivní číselné pole."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
 }

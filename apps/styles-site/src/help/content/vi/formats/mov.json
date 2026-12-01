@@ -53,20 +53,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Tác giả",
-      "Codec thường dùng",
-      "Phát tốt nhất trên"
-    ],
+    "columns": ["Định dạng", "Tác giả", "Codec thường dùng", "Phát tốt nhất trên"],
     "rows": [
       {
         "label": "MOV",
-        "cells": [
-          "Apple",
-          "H.264, H.265, ProRes",
-          "Thiết bị Apple và chương trình chỉnh sửa"
-        ]
+        "cells": ["Apple", "H.264, H.265, ProRes", "Thiết bị Apple và chương trình chỉnh sửa"]
       },
       {
         "label": "MP4",
@@ -78,11 +69,7 @@
       },
       {
         "label": "M4V",
-        "cells": [
-          "Apple",
-          "H.264, H.265",
-          "Apple TV, iTunes và thiết bị Apple"
-        ]
+        "cells": ["Apple", "H.264, H.265", "Apple TV, iTunes và thiết bị Apple"]
       }
     ]
   },
@@ -96,9 +83,5 @@
       "a": "Không phải do định dạng. Kích thước tùy codec và cài đặt, không phải vỏ chứa. MOV H.264 và MP4 H.264 của cùng video có kích thước gần bằng nhau."
     }
   ],
-  "related": [
-    "formats/mp4",
-    "formats/m4v",
-    "formats/webm"
-  ]
+  "related": ["formats/mp4", "formats/m4v", "formats/webm"]
 }

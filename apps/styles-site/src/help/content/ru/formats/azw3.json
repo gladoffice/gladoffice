@@ -63,32 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Копирование на Kindle по кабелю",
-      "Открывается в GladOffice"
-    ],
+    "columns": ["Формат", "Копирование на Kindle по кабелю", "Открывается в GladOffice"],
     "rows": [
       {
         "label": "AZW3",
-        "cells": [
-          "Да",
-          "Да, без DRM"
-        ]
+        "cells": ["Да", "Да, без DRM"]
       },
       {
         "label": "MOBI",
-        "cells": [
-          "Да",
-          "Да, без DRM"
-        ]
+        "cells": ["Да", "Да, без DRM"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "Нет",
-          "Да, без DRM"
-        ]
+        "cells": ["Нет", "Да, без DRM"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "AZW3, он же KF8, который устройства Kindle читают из файла, скопированного по кабелю. GladOffice не записывает старый MOBI или KFX."
     }
   ],
-  "related": [
-    "formats/mobi",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/mobi", "formats/epub", "formats/fb2"]
 }

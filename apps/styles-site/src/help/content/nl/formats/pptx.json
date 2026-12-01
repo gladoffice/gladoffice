@@ -73,20 +73,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Bedoeld voor",
-      "Opent in PowerPoint als",
-      "Bestandstype"
-    ],
+    "columns": ["Formaat", "Bedoeld voor", "Opent in PowerPoint als", "Bestandstype"],
     "rows": [
       {
         "label": "PPTX",
-        "cells": [
-          "Presentaties bewerken en delen",
-          "Een presentatie",
-          "ZIP met XML"
-        ]
+        "cells": ["Presentaties bewerken en delen", "Een presentatie", "ZIP met XML"]
       },
       {
         "label": "PPTM",
@@ -106,11 +97,7 @@
       },
       {
         "label": "POTX",
-        "cells": [
-          "Nieuwe presentaties beginnen",
-          "Een nieuwe naamloze presentatie",
-          "ZIP met XML"
-        ]
+        "cells": ["Nieuwe presentaties beginnen", "Een nieuwe naamloze presentatie", "ZIP met XML"]
       },
       {
         "label": "PPT",
@@ -122,11 +109,5 @@
       }
     ]
   },
-  "related": [
-    "formats/ppt",
-    "formats/pptm",
-    "formats/ppsx",
-    "formats/potx",
-    "formats/odp"
-  ]
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
 }

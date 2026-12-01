@@ -3,13 +3,7 @@
   "description": "Modifica foto con livelli, selezioni, pennelli, ritocco e curve. Apre PSD, HEIC, TIFF e AVIF. Gratis, senza upload né account, funziona offline.",
   "h1": "Modifica foto e immagini nel browser, con livelli",
   "lead": "Apri una foto, una schermata o un file Photoshop, modificalo con livelli, selezioni, pennelli e strumenti di ritocco e salvalo in PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP o ICO.",
-  "fan": [
-    "webp",
-    "png",
-    "jpg",
-    "psd",
-    "heic"
-  ],
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
   "glance": [
     {
       "label": "Salvati in PNG",
@@ -222,9 +216,5 @@
       "a": "Usa **IA** se l’oggetto da rimuovere attraversa linee o bordi, come nel caso di una persona davanti a una recinzione. Lasciala disattivata per aree ampie con una texture (per esempio erba o ghiaia) e per piccoli punti. In questi casi il riempimento basato sulla texture conserva la risoluzione originale, mentre il modello opera su un quadrato di 512 px di lato intorno all’area."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
 }

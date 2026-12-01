@@ -3,13 +3,7 @@
   "description": "Lee cuadernos Jupyter con resultados, gráficos y tablas, sin Python ni servidor. Guarda como HTML, PDF o script de Python. Gratis, sin conexión ni subidas.",
   "h1": "Lee cuadernos Jupyter sin instalar Jupyter",
   "lead": "Abre un `.ipynb` y consulta su Markdown, código resaltado y resultados guardados, incluidos gráficos y tablas. Guárdalo como página web, PDF o script de Python.",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "Ejecuta código",
@@ -107,9 +101,5 @@
       "a": "Sí. Cualquier cuaderno en el formato estándar se abre con su Markdown y sus resultados."
     }
   ],
-  "related": [
-    "apps/text",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

@@ -47,32 +47,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "マクロの格納",
-      "開いたときの形式"
-    ],
+    "columns": ["形式", "マクロの格納", "開いたときの形式"],
     "rows": [
       {
         "label": "PPTM",
-        "cells": [
-          "可能",
-          "プレゼンテーション"
-        ]
+        "cells": ["可能", "プレゼンテーション"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "不可",
-          "プレゼンテーション"
-        ]
+        "cells": ["不可", "プレゼンテーション"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "不可",
-          "スライドショー"
-        ]
+        "cells": ["不可", "スライドショー"]
       }
     ]
   },
@@ -86,9 +73,5 @@
       "a": "マクロはプログラムなので、PowerPointで開くPPTMは信頼できる相手からのものに限り、確認が表示されてもマクロは無効のままにしてください。GladOfficeで閲覧してもマクロは実行されません。"
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/potx"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
 }

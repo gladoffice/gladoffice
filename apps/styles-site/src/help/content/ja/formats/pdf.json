@@ -84,20 +84,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "レイアウト",
-      "編集",
-      "適した用途"
-    ],
+    "columns": ["形式", "レイアウト", "編集", "適した用途"],
     "rows": [
       {
         "label": "PDF",
-        "cells": [
-          "固定ページ",
-          "可能ですが、閲覧向け",
-          "完成したページの共有と印刷"
-        ]
+        "cells": ["固定ページ", "可能ですが、閲覧向け", "完成したページの共有と印刷"]
       },
       {
         "label": "PDF/A",
@@ -109,11 +100,7 @@
       },
       {
         "label": "DOCX",
-        "cells": [
-          "編集に合わせてテキストを再配置",
-          "編集向け",
-          "作成途中の文書"
-        ]
+        "cells": ["編集に合わせてテキストを再配置", "編集向け", "作成途中の文書"]
       },
       {
         "label": "EPUB",
@@ -131,11 +118,5 @@
       "a": "いいえ。手描きの署名はページ上の画像です。デジタル署名は証明書で作成し、署名後にファイルが変わったかどうかを示します。PDFアプリは両方を作成できます。"
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/epub",
-    "formats/xlsx",
-    "formats/pptx",
-    "formats/jpg"
-  ]
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
 }

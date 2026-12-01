@@ -62,36 +62,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "헤더",
-      "위치와 스타일",
-      "사용 환경"
-    ],
+    "columns": ["형식", "헤더", "위치와 스타일", "사용 환경"],
     "rows": [
       {
         "label": "WebVTT",
-        "cells": [
-          "`WEBVTT` 줄",
-          "자막 설정, 클래스, CSS",
-          "브라우저 HTML 동영상, 스트리밍"
-        ]
+        "cells": ["`WEBVTT` 줄", "자막 설정, 클래스, CSS", "브라우저 HTML 동영상, 스트리밍"]
       },
       {
         "label": "SRT",
-        "cells": [
-          "없음",
-          "여러 플레이어의 기본 태그",
-          "동영상 플레이어, 편집기, 자막 사이트"
-        ]
+        "cells": ["없음", "여러 플레이어의 기본 태그", "동영상 플레이어, 편집기, 자막 사이트"]
       }
     ]
   },
-  "related": [
-    "formats/srt",
-    "formats/webm",
-    "formats/mp4"
-  ],
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
   "faq": [
     {
       "q": "GladOffice에서 이 자막과 함께 영상을 볼 수 있나요?",

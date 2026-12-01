@@ -63,44 +63,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "容器",
-      "音频",
-      "说明"
-    ],
+    "columns": ["格式", "容器", "音频", "说明"],
     "rows": [
       {
         "label": "M4A",
-        "cells": [
-          "MP4",
-          "AAC或Apple Lossless",
-          "文件中可含标签和封面"
-        ]
+        "cells": ["MP4", "AAC或Apple Lossless", "文件中可含标签和封面"]
       },
       {
         "label": "AAC",
-        "cells": [
-          "无（ADTS帧）",
-          "AAC",
-          "原始流，标签空间有限"
-        ]
+        "cells": ["无（ADTS帧）", "AAC", "原始流，标签空间有限"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "带声音的视频",
-          "相同容器，另有画面轨道"
-        ]
+        "cells": ["MP4", "带声音的视频", "相同容器，另有画面轨道"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "无（MP3帧）",
-          "MP3",
-          "可在更多旧设备上播放"
-        ]
+        "cells": ["无（MP3帧）", "MP3", "可在更多旧设备上播放"]
       }
     ]
   },
@@ -114,9 +93,5 @@
       "a": "编辑后不会。音频应用写入的M4A没有标题、艺术家或封面。未作修改就保存时，文件会保留这些内容。"
     }
   ],
-  "related": [
-    "formats/aac",
-    "formats/mp3",
-    "formats/mp4"
-  ]
+  "related": ["formats/aac", "formats/mp3", "formats/mp4"]
 }

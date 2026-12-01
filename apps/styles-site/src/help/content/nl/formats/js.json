@@ -65,10 +65,5 @@
       "a": "Nee. Er is geen formatter, linter of automatisch aanvullen; het markeert de syntaxis en koppelt haken."
     }
   ],
-  "related": [
-    "formats/ts",
-    "formats/json",
-    "formats/html",
-    "formats/css"
-  ]
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
 }

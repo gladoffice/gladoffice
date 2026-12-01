@@ -51,9 +51,5 @@
       "text": "बिना चलाए सादे पाठ में खोलता और सहेजता है और उसके पंक्ति-अंत बदलता है।"
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

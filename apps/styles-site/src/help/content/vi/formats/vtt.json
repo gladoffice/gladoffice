@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Phần đầu",
-      "Vị trí và định kiểu",
-      "Được dùng bởi"
-    ],
+    "columns": ["Định dạng", "Phần đầu", "Vị trí và định kiểu", "Được dùng bởi"],
     "rows": [
       {
         "label": "WebVTT",
@@ -87,11 +82,7 @@
       }
     ]
   },
-  "related": [
-    "formats/srt",
-    "formats/webm",
-    "formats/mp4"
-  ],
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
   "faq": [
     {
       "q": "Tôi có thể xem video với các phụ đề này trong GladOffice không?",

@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Kodek",
-      "Vhodný pro",
-      "Přehrává se na"
-    ],
+    "columns": ["Formát", "Kodek", "Vhodný pro", "Přehrává se na"],
     "rows": [
       {
         "label": "OGG (Vorbis)",
@@ -88,11 +83,7 @@
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Kompatibilita",
-          "Téměř vše"
-        ]
+        "cells": ["MP3", "Kompatibilita", "Téměř vše"]
       },
       {
         "label": "M4A",
@@ -104,11 +95,7 @@
       }
     ]
   },
-  "related": [
-    "formats/opus",
-    "formats/mp3",
-    "formats/flac"
-  ],
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
   "faq": [
     {
       "q": "Zachovají se tagy?",

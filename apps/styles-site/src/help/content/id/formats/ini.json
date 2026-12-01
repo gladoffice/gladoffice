@@ -61,9 +61,5 @@
       "a": "Tidak. INI tidak memiliki standar tunggal, sehingga Kode & Teks tidak menyediakan konversinya. TOML, format lebih ketat yang tampilannya serupa, dapat dikonversi ke JSON, YAML, dan XML."
     }
   ],
-  "related": [
-    "formats/toml",
-    "formats/yaml",
-    "formats/txt"
-  ]
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
 }

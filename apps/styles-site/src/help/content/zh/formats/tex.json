@@ -67,9 +67,5 @@
       "a": "拼写检查使用浏览器的拼写检查器，它不识别LaTeX，因此可能标记命令名。此功能默认关闭，需手动启用。"
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/pdf",
-    "formats/txt"
-  ]
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
 }

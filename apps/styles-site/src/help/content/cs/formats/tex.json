@@ -67,9 +67,5 @@
       "a": "Kontrola pravopisu používá kontrolu pravopisu prohlížeče, která LaTeX nezná, takže může označovat názvy příkazů. Je vypnutá, dokud ji nezapnete."
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/pdf",
-    "formats/txt"
-  ]
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
 }

@@ -47,40 +47,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "PowerPoint में खुलता है",
-      "अंदर"
-    ],
+    "columns": ["फ़ॉर्मैट", "PowerPoint में खुलता है", "अंदर"],
     "rows": [
       {
         "label": "PPSX",
-        "cells": [
-          "स्लाइड शो के रूप में",
-          "ZIP में XML भाग"
-        ]
+        "cells": ["स्लाइड शो के रूप में", "ZIP में XML भाग"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "संपादक में",
-          "ZIP में XML भाग"
-        ]
+        "cells": ["संपादक में", "ZIP में XML भाग"]
       },
       {
         "label": "PPS",
-        "cells": [
-          "स्लाइड शो के रूप में",
-          "बाइनरी, PowerPoint 97 से 2003"
-        ]
+        "cells": ["स्लाइड शो के रूप में", "बाइनरी, PowerPoint 97 से 2003"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/pptm",
-    "formats/potx"
-  ],
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
   "faq": [
     {
       "q": "क्या .ppsx का नाम .pptx कर सकता हूँ?",

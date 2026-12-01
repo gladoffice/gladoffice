@@ -61,40 +61,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "मानक",
-      "कहाँ डिफ़ॉल्ट है"
-    ],
+    "columns": ["फ़ॉर्मैट", "मानक", "कहाँ डिफ़ॉल्ट है"],
     "rows": [
       {
         "label": "ODP",
-        "cells": [
-          "OASIS, ISO/IEC 26300",
-          "LibreOffice Impress"
-        ]
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "ECMA-376, ISO/IEC 29500",
-          "PowerPoint"
-        ]
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
       },
       {
         "label": "KEY",
-        "cells": [
-          "नहीं, Apple का अपना",
-          "Keynote"
-        ]
+        "cells": ["नहीं, Apple का अपना", "Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/ppt",
-    "formats/key"
-  ],
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
   "faq": [
     {
       "q": "क्या GladOffice में संपादन करने पर ODP सब कुछ रखता है?",

@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kandungan",
-      "Pemampatan"
-    ],
+    "columns": ["Format", "Kandungan", "Pemampatan"],
     "rows": [
       {
         "label": "GZ",
-        "cells": [
-          "Satu fail",
-          "Deflate"
-        ]
+        "cells": ["Satu fail", "Deflate"]
       },
       {
         "label": "TAR.GZ / TGZ",
-        "cells": [
-          "TAR dengan banyak fail",
-          "Deflate pada seluruh TAR"
-        ]
+        "cells": ["TAR dengan banyak fail", "Deflate pada seluruh TAR"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "Banyak fail",
-          "Deflate, setiap fail secara berasingan"
-        ]
+        "cells": ["Banyak fail", "Deflate, setiap fail secara berasingan"]
       },
       {
         "label": "TAR.BZ2, TAR.XZ",
-        "cells": [
-          "TAR dengan banyak fail",
-          "bzip2 atau xz; tidak dibuka oleh GladOffice"
-        ]
+        "cells": ["TAR dengan banyak fail", "bzip2 atau xz; tidak dibuka oleh GladOffice"]
       }
     ]
   },
-  "related": [
-    "formats/tar",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
 }

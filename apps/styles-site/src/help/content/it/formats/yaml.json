@@ -65,28 +65,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Commenti",
-      "Struttura",
-      "Uso comune"
-    ],
+    "columns": ["Formato", "Commenti", "Struttura", "Uso comune"],
     "rows": [
       {
         "label": "YAML",
-        "cells": [
-          "Sì",
-          "Rientri",
-          "Pipeline CI, Kubernetes, Ansible"
-        ]
+        "cells": ["Sì", "Rientri", "Pipeline CI, Kubernetes, Ansible"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "No",
-          "Parentesi e virgolette",
-          "API web, dati delle app"
-        ]
+        "cells": ["No", "Parentesi e virgolette", "API web, dati delle app"]
       },
       {
         "label": "TOML",
@@ -98,20 +85,11 @@
       },
       {
         "label": "INI",
-        "cells": [
-          "Sì",
-          "Sezioni e righe key = value",
-          "Vecchie impostazioni Windows e delle app"
-        ]
+        "cells": ["Sì", "Sezioni e righe key = value", "Vecchie impostazioni Windows e delle app"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/toml",
-    "formats/xml",
-    "formats/ini"
-  ],
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
   "faq": [
     {
       "q": "Codice e testo controlla YAML mentre scrivo?",

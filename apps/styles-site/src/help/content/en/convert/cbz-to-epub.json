@@ -15,10 +15,7 @@
     {
       "title": "Choose your CBZ",
       "text": "Press **Open E-book** on this page, then pick the `.cbz` file, or drop it on the GladOffice window.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/file-kind.ts ebook"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/file-kind.ts ebook"]
     },
     {
       "title": "Save as EPUB",
@@ -31,9 +28,7 @@
     {
       "title": "Choose where to save",
       "text": "Save the EPUB.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
@@ -46,9 +41,7 @@
     },
     {
       "text": "The page order, by file name with numbers counted as numbers.",
-      "src": [
-        "packages/ebook/src/vendor/foliate-js/comic-book.js sort"
-      ]
+      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js sort"]
     },
     {
       "text": "The first page as the cover.",
@@ -68,31 +61,23 @@
     },
     {
       "text": "The table of contents lists every page by its image's file name.",
-      "src": [
-        "packages/ebook/src/vendor/foliate-js/comic-book.js toc"
-      ]
+      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js toc"]
     },
     {
       "text": "The title is the file name; series, number and creators from `ComicInfo.xml` are not carried over.",
-      "src": [
-        "packages/ebook/src/vendor/foliate-js/comic-book.js metadata"
-      ]
+      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js metadata"]
     }
   ],
   "faq": [
     {
       "q": "Why are some pages missing?",
       "a": "Only images whose extension is in lower case are used: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg` and `.avif`. A page named `PAGE01.JPG` is skipped.",
-      "src": [
-        "packages/ebook/src/vendor/foliate-js/comic-book.js exts"
-      ]
+      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js exts"]
     },
     {
       "q": "Can I convert a CBR?",
       "a": "No. CBR comics are RAR archives, which GladOffice does not read.",
-      "src": [
-        "docs/spec/viewers.md › Kinds"
-      ]
+      "src": ["docs/spec/viewers.md › Kinds"]
     }
   ],
   "related": [

@@ -69,20 +69,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Videocodecs",
-      "Zonder royalty's",
-      "Speelt af in"
-    ],
+    "columns": ["Formaat", "Videocodecs", "Zonder royalty's", "Speelt af in"],
     "rows": [
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Ja",
-          "Browsers, veel mediaspelers"
-        ]
+        "cells": ["VP8, VP9, AV1", "Ja", "Browsers, veel mediaspelers"]
       },
       {
         "label": "MP4",
@@ -94,17 +85,9 @@
       },
       {
         "label": "MKV",
-        "cells": [
-          "Alle",
-          "Afhankelijk van de codec",
-          "Desktopmediaspelers"
-        ]
+        "cells": ["Alle", "Afhankelijk van de codec", "Desktopmediaspelers"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/gif",
-    "formats/mov"
-  ]
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
 }

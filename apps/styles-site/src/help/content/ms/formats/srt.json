@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Format masa",
-      "Penggayaan",
-      "Digunakan oleh"
-    ],
+    "columns": ["Format", "Format masa", "Penggayaan", "Digunakan oleh"],
     "rows": [
       {
         "label": "SRT",
@@ -104,9 +99,5 @@
       "a": "Tidak, tiada arahan untuk mengalih atau meregangkan masa. Anda boleh mengubah masa satu demi satu atau menggunakan Cari dan Ganti."
     }
   ],
-  "related": [
-    "formats/vtt",
-    "formats/mp4",
-    "formats/txt"
-  ]
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
 }

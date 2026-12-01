@@ -45,42 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "सामग्री",
-      "आकार",
-      "GladOffice"
-    ],
+    "columns": ["फ़ॉर्मैट", "सामग्री", "आकार", "GladOffice"],
     "rows": [
       {
         "label": "MXL",
-        "cells": [
-          "ZIP आर्काइव में MusicXML",
-          "छोटा",
-          "खोलता है"
-        ]
+        "cells": ["ZIP आर्काइव में MusicXML", "छोटा", "खोलता है"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "सादा XML पाठ",
-          "बड़ा",
-          "खोलता और निर्यात करता है"
-        ]
+        "cells": ["सादा XML पाठ", "बड़ा", "खोलता और निर्यात करता है"]
       },
       {
         "label": "MSCZ",
-        "cells": [
-          "MuseScore का अपना ZIP फ़ॉर्मैट",
-          "छोटा",
-          "जल्द आ रहा है"
-        ]
+        "cells": ["MuseScore का अपना ZIP फ़ॉर्मैट", "छोटा", "जल्द आ रहा है"]
       }
     ]
   },
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/zip"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
 }

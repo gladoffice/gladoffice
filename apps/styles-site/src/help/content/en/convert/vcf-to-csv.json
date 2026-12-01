@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert VCF to CSV",
     "text": "A VCF file is made for phones and contact programs. A CSV opens in any spreadsheet program, where you can clean up, sort or merge a contact list, or use it for a mailing.",
-    "src": [
-      "general: RFC 6350 vCard; RFC 4180 CSV"
-    ]
+    "src": ["general: RFC 6350 vCard; RFC 4180 CSV"]
   },
   "steps": [
     {
@@ -24,30 +22,21 @@
     {
       "title": "Save as CSV",
       "text": "Choose File › Save As, pick **CSV, Comma-Separated Values (.csv)** and choose where to save.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_csv",
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["apps/web/src/i18n/en.ts saveFormat_csv", "docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
     {
       "text": "One row per contact with the columns Name, Organization, Job title, Phones, Emails, Addresses, Birthday and Note.",
-      "src": [
-        "packages/viewer-calendar/src/table.ts contactRows"
-      ]
+      "src": ["packages/viewer-calendar/src/table.ts contactRows"]
     },
     {
       "text": "Every phone number, email and address. Several of one kind share a cell, separated by semicolons.",
-      "src": [
-        "packages/viewer-calendar/src/table.ts contactRows values"
-      ]
+      "src": ["packages/viewer-calendar/src/table.ts contactRows values"]
     },
     {
       "text": "The full name, or a name built from its parts when the card has no full name.",
-      "src": [
-        "packages/viewer-calendar/src/vcard.ts readCard FN N"
-      ]
+      "src": ["packages/viewer-calendar/src/vcard.ts readCard FN N"]
     },
     {
       "text": "Accents and other scripts, including vCard 2.1 quoted-printable text, in a UTF-8 file with a byte-order mark.",
@@ -58,17 +47,13 @@
     },
     {
       "text": "Phone numbers that start with a plus sign, written as they are.",
-      "src": [
-        "packages/viewer-calendar/src/table.ts writeCsv a phone number stays"
-      ]
+      "src": ["packages/viewer-calendar/src/table.ts writeCsv a phone number stays"]
     }
   ],
   "changes": [
     {
       "text": "Phone and email types, such as home, work or cell, are not exported.",
-      "src": [
-        "packages/viewer-calendar/src/table.ts contactRows values"
-      ]
+      "src": ["packages/viewer-calendar/src/table.ts contactRows values"]
     },
     {
       "text": "Photos and websites are not exported, although the app shows them.",
@@ -79,15 +64,11 @@
     },
     {
       "text": "An address becomes one line, its parts joined by commas.",
-      "src": [
-        "packages/viewer-calendar/src/vcard.ts readCard ADR"
-      ]
+      "src": ["packages/viewer-calendar/src/vcard.ts readCard ADR"]
     },
     {
       "text": "A value a spreadsheet would run as a formula is written as text with a leading apostrophe.",
-      "src": [
-        "packages/viewer-calendar/src/table.ts writeCsv"
-      ]
+      "src": ["packages/viewer-calendar/src/table.ts writeCsv"]
     }
   ],
   "faq": [

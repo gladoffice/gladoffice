@@ -63,42 +63,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Tác giả",
-      "Tiêu chuẩn công bố",
-      "GladOffice lưu được"
-    ],
+    "columns": ["Định dạng", "Tác giả", "Tiêu chuẩn công bố", "GladOffice lưu được"],
     "rows": [
       {
         "label": "KEY",
-        "cells": [
-          "Apple",
-          "Không",
-          "Không, mở thành PPTX"
-        ]
+        "cells": ["Apple", "Không", "Không, mở thành PPTX"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Microsoft",
-          "ECMA-376, ISO/IEC 29500",
-          "Có"
-        ]
+        "cells": ["Microsoft", "ECMA-376, ISO/IEC 29500", "Có"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OASIS",
-          "ISO/IEC 26300",
-          "Có, qua bộ chuyển đổi"
-        ]
+        "cells": ["OASIS", "ISO/IEC 26300", "Có, qua bộ chuyển đổi"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/ppt"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/ppt"]
 }

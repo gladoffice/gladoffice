@@ -56,12 +56,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Creato da",
-      "Contenuto",
-      "Si apre in"
-    ],
+    "columns": ["Formato", "Creato da", "Contenuto", "Si apre in"],
     "rows": [
       {
         "label": "EML",
@@ -99,9 +94,5 @@
       "a": "Apri il messaggio nell'app Email. Ogni allegato ha un pulsante **Salva** e un pulsante **Apri** quando GladOffice può aprirne il formato."
     }
   ],
-  "related": [
-    "formats/msg",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
 }

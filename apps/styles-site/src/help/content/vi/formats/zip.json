@@ -76,12 +76,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Nén",
-      "Chứa",
-      "Trong GladOffice"
-    ],
+    "columns": ["Định dạng", "Nén", "Chứa", "Trong GladOffice"],
     "rows": [
       {
         "label": "ZIP",
@@ -101,27 +96,15 @@
       },
       {
         "label": "TAR",
-        "cells": [
-          "Không nén",
-          "Nhiều tệp cùng quyền Unix",
-          "Mở; lưu thành ZIP"
-        ]
+        "cells": ["Không nén", "Nhiều tệp cùng quyền Unix", "Mở; lưu thành ZIP"]
       },
       {
         "label": "GZ",
-        "cells": [
-          "Deflate, một luồng",
-          "Một tệp, thường là TAR",
-          "Mở; lưu thành ZIP"
-        ]
+        "cells": ["Deflate, một luồng", "Một tệp, thường là TAR", "Mở; lưu thành ZIP"]
       },
       {
         "label": "RAR",
-        "cells": [
-          "Phương pháp riêng",
-          "Nhiều tệp và thư mục",
-          "Không mở được"
-        ]
+        "cells": ["Phương pháp riêng", "Nhiều tệp và thư mục", "Không mở được"]
       }
     ]
   },
@@ -135,11 +118,5 @@
       "a": "GladOffice chọn ứng dụng theo phần mở rộng. `.docx` mở trong ứng dụng Tài liệu, `.epub` mở trong ứng dụng Sách điện tử. Muốn xem bên trong dưới dạng kho lưu trữ, hãy đổi đuôi một bản sao thành `.zip`."
     }
   ],
-  "related": [
-    "formats/7z",
-    "formats/tar",
-    "formats/gz",
-    "formats/cbz",
-    "formats/epub"
-  ]
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
 }

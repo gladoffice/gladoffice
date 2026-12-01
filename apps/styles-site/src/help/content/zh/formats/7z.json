@@ -69,36 +69,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "压缩方式",
-      "加密",
-      "GladOffice支持情况"
-    ],
+    "columns": ["格式", "压缩方式", "加密", "GladOffice支持情况"],
     "rows": [
       {
         "label": "7z",
-        "cells": [
-          "文件按块共同压缩，通常使用LZMA2",
-          "AES-256，可隐藏文件名",
-          "未加密时可打开"
-        ]
+        "cells": ["文件按块共同压缩，通常使用LZMA2", "AES-256，可隐藏文件名", "未加密时可打开"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "每个文件独立压缩，通常使用Deflate",
-          "传统ZIP加密或AES",
-          "未加密时可打开"
-        ]
+        "cells": ["每个文件独立压缩，通常使用Deflate", "传统ZIP加密或AES", "未加密时可打开"]
       },
       {
         "label": "RAR",
-        "cells": [
-          "自有压缩方式",
-          "AES",
-          "无法打开"
-        ]
+        "cells": ["自有压缩方式", "AES", "无法打开"]
       }
     ]
   },
@@ -112,9 +95,5 @@
       "a": "在固实7z中，一个文件与其他文件一起存放于同一个压缩块。为了读取它，需要解压整个块。该块会被保留，因此同一块中的其他文件随后可立即打开。"
     }
   ],
-  "related": [
-    "formats/zip",
-    "formats/tar",
-    "formats/gz"
-  ]
+  "related": ["formats/zip", "formats/tar", "formats/gz"]
 }

@@ -3,13 +3,7 @@
   "description": "Edit teks PDF, isi dan tanda tangani formulir, gabung, pisahkan, kompres, kenali teks pindaian, dan konversi ke Word, Excel, atau PowerPoint di browser.",
   "h1": "Edit, tanda tangani, dan konversi PDF tanpa mengunggahnya",
   "lead": "**Editor PDF gratis.** Ubah teks, isi dan tanda tangani formulir, tambahkan komentar, gabung dan pisahkan berkas, kenali teks pindaian, serta konversi ke Word, Excel, atau PowerPoint.",
-  "fan": [
-    "docx",
-    "xlsx",
-    "pdf",
-    "pptx",
-    "jpg"
-  ],
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
   "glance": [
     {
       "label": "Membuat PDF dari",
@@ -144,11 +138,5 @@
       "a": "Tidak. **Tandatangani** memasukkan gambar tanda tangan. Untuk tanda tangan digital yang memungkinkan pembaca memeriksa perubahan, pilih Lindungi › **Tandatangani** dan gunakan ID digital."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/slides",
-    "apps/image",
-    "apps/ebook"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
 }

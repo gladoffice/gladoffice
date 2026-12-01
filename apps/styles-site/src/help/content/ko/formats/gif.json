@@ -67,44 +67,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "색상",
-      "투명도",
-      "애니메이션"
-    ],
+    "columns": ["형식", "색상", "투명도", "애니메이션"],
     "rows": [
       {
         "label": "GIF",
-        "cells": [
-          "프레임당 최대 256색",
-          "켜짐 또는 꺼짐",
-          "지원"
-        ]
+        "cells": ["프레임당 최대 256색", "켜짐 또는 꺼짐", "지원"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "수백만 색",
-          "부드러움",
-          "APNG로만 지원"
-        ]
+        "cells": ["수백만 색", "부드러움", "APNG로만 지원"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "수백만 색",
-          "부드러움",
-          "지원"
-        ]
+        "cells": ["수백만 색", "부드러움", "지원"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/mp4"
-  ],
+  "related": ["formats/png", "formats/webp", "formats/mp4"],
   "faq": [
     {
       "q": "애니메이션 속도를 변경할 수 있나요?",

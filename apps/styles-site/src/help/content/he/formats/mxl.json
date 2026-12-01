@@ -45,42 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "תוכן",
-      "גודל",
-      "GladOffice"
-    ],
+    "columns": ["פורמט", "תוכן", "גודל", "GladOffice"],
     "rows": [
       {
         "label": "MXL",
-        "cells": [
-          "MusicXML בארכיון ZIP",
-          "קטן",
-          "פותח"
-        ]
+        "cells": ["MusicXML בארכיון ZIP", "קטן", "פותח"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "טקסט XML רגיל",
-          "גדול",
-          "פותח ומייצא"
-        ]
+        "cells": ["טקסט XML רגיל", "גדול", "פותח ומייצא"]
       },
       {
         "label": "MSCZ",
-        "cells": [
-          "פורמט ZIP הייחודי ל-MuseScore",
-          "קטן",
-          "בקרוב"
-        ]
+        "cells": ["פורמט ZIP הייחודי ל-MuseScore", "קטן", "בקרוב"]
       }
     ]
   },
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/zip"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
 }

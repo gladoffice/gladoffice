@@ -7,18 +7,13 @@
   "why": {
     "h2": "Why convert XLSX to XLS",
     "text": "Some older accounting programs, upload forms and machines still read only the binary `.xls` format that Excel used before 2007. For anything else, keep `.xlsx`: it holds more rows and newer features.",
-    "src": [
-      "general: Excel file formats, Microsoft documentation"
-    ]
+    "src": ["general: Excel file formats, Microsoft documentation"]
   },
   "steps": [
     {
       "title": "Open your workbook",
       "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.xlsx` file on the window.",
-      "src": [
-        "docs/spec/shell.md › New links",
-        "docs/spec/shell.md › Files › Opening"
-      ]
+      "src": ["docs/spec/shell.md › New links", "docs/spec/shell.md › Files › Opening"]
     },
     {
       "title": "Pick XLS in Save As",
@@ -40,47 +35,33 @@
   "kept": [
     {
       "text": "Every sheet with its values and formulas, in a real Excel 97 file that opens again.",
-      "src": [
-        "e2e/web/sheets-converter.spec.ts Save As xls writes an Excel 97 file that reopens"
-      ]
+      "src": ["e2e/web/sheets-converter.spec.ts Save As xls writes an Excel 97 file that reopens"]
     },
     {
       "text": "Cell formatting, written by LibreOffice into the old format.",
-      "src": [
-        "docs/spec/architecture.md › File formats › The converter"
-      ]
+      "src": ["docs/spec/architecture.md › File formats › The converter"]
     },
     {
       "text": "The original `.xlsx`, which is not changed.",
-      "src": [
-        "docs/spec/shell.md › Save as type"
-      ]
+      "src": ["docs/spec/shell.md › Save as type"]
     }
   ],
   "changes": [
     {
       "text": "An `.xls` sheet holds at most 65,536 rows and 256 columns, so data past that does not fit.",
-      "src": [
-        "general: Excel 97-2003 specifications and limits, Microsoft documentation"
-      ]
+      "src": ["general: Excel 97-2003 specifications and limits, Microsoft documentation"]
     },
     {
       "text": "Functions added in Excel 2007 and later, such as dynamic arrays, do not work in old Excel versions.",
-      "src": [
-        "general: Excel function availability by version, Microsoft documentation"
-      ]
+      "src": ["general: Excel function availability by version, Microsoft documentation"]
     },
     {
       "text": "Some formatting may change; the Save As dialog notes that the document converter writes this format.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormatNoticeConverter"
-      ]
+      "src": ["apps/web/src/i18n/en.ts saveFormatNoticeConverter"]
     },
     {
       "text": "The converter does not yet list what it could not carry over.",
-      "src": [
-        "docs/spec/architecture.md › File formats › The converter"
-      ]
+      "src": ["docs/spec/architecture.md › File formats › The converter"]
     }
   ],
   "related": [

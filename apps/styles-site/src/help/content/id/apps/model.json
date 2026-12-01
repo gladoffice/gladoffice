@@ -3,12 +3,7 @@
   "description": "Lihat model GLB, glTF, OBJ, dan STL di browser: orbit, kerangka, ukuran, jumlah segitiga. Konversi antara GLB, OBJ, dan STL. Gratis, tanpa unggah.",
   "h1": "Lihat dan konversi model 3D di browser",
   "lead": "Buka berkas GLB, glTF, OBJ, atau STL, putar, periksa ukuran dan segitiganya, lalu simpan sebagai GLB, OBJ, atau STL.",
-  "fan": [
-    "obj",
-    "gltf",
-    "glb",
-    "stl"
-  ],
+  "fan": ["obj", "gltf", "glb", "stl"],
   "glance": [
     {
       "label": "Berkas glTF",
@@ -107,9 +102,5 @@
       "a": "Tidak. Aplikasi Model 3D menampilkan dan mengonversi. Menu File memiliki Buka dan Simpan Sebagai, tanpa Simpan."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/image",
-    "apps/design"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

@@ -63,20 +63,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Codec",
-      "Punto di forza",
-      "Si riproduce su"
-    ],
+    "columns": ["Formato", "Codec", "Punto di forza", "Si riproduce su"],
     "rows": [
       {
         "label": "OGG (Vorbis)",
-        "cells": [
-          "Vorbis",
-          "Musica a bitrate medi",
-          "Quasi tutti i browser, molti giochi, Android"
-        ]
+        "cells": ["Vorbis", "Musica a bitrate medi", "Quasi tutti i browser, molti giochi, Android"]
       },
       {
         "label": "OGG o OPUS (Opus)",
@@ -88,27 +79,15 @@
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Compatibilità",
-          "Quasi tutto"
-        ]
+        "cells": ["MP3", "Compatibilità", "Quasi tutto"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC",
-          "Musica a bitrate medi",
-          "Dispositivi Apple e quasi tutti i browser"
-        ]
+        "cells": ["AAC", "Musica a bitrate medi", "Dispositivi Apple e quasi tutti i browser"]
       }
     ]
   },
-  "related": [
-    "formats/opus",
-    "formats/mp3",
-    "formats/flac"
-  ],
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
   "faq": [
     {
       "q": "I tag vengono conservati?",

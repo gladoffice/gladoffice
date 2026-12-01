@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Son",
-      "Conteneur",
-      "Métadonnées et pochette"
-    ],
+    "columns": ["Format", "Son", "Conteneur", "Métadonnées et pochette"],
     "rows": [
       {
         "label": "AAC",
-        "cells": [
-          "AAC",
-          "Aucun (trames ADTS)",
-          "Rarement"
-        ]
+        "cells": ["AAC", "Aucun (trames ADTS)", "Rarement"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC ou Apple Lossless",
-          "MP4",
-          "Oui"
-        ]
+        "cells": ["AAC ou Apple Lossless", "MP4", "Oui"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Aucun (trames MP3)",
-          "Oui, ID3"
-        ]
+        "cells": ["MP3", "Aucun (trames MP3)", "Oui, ID3"]
       }
     ]
   },
@@ -106,9 +89,5 @@
       "a": "Pas dans GladOffice. L’application Audio décode le son puis le réencode à 192 kbit/s lors de l’enregistrement en M4A, ce qui perd un peu de détail."
     }
   ],
-  "related": [
-    "formats/m4a",
-    "formats/mp3",
-    "formats/opus"
-  ]
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
 }

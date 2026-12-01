@@ -59,54 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Atributy",
-      "Komentáře",
-      "Běžné použití"
-    ],
+    "columns": ["Formát", "Atributy", "Komentáře", "Běžné použití"],
     "rows": [
       {
         "label": "XML",
-        "cells": [
-          "Ano",
-          "Ano",
-          "Dokumenty, kanály, podniková data"
-        ]
+        "cells": ["Ano", "Ano", "Dokumenty, kanály, podniková data"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "Ne",
-          "Ne",
-          "Webová API a data aplikací"
-        ]
+        "cells": ["Ne", "Ne", "Webová API a data aplikací"]
       },
       {
         "label": "YAML",
-        "cells": [
-          "Ne",
-          "Ano",
-          "Konfigurační soubory"
-        ]
+        "cells": ["Ne", "Ano", "Konfigurační soubory"]
       },
       {
         "label": "HTML",
-        "cells": [
-          "Ano",
-          "Ano",
-          "Webové stránky s pevnou sadou značek"
-        ]
+        "cells": ["Ano", "Ano", "Webové stránky s pevnou sadou značek"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/html",
-    "formats/svg",
-    "formats/musicxml"
-  ],
+  "related": ["formats/json", "formats/yaml", "formats/html", "formats/svg", "formats/musicxml"],
   "faq": [
     {
       "q": "Mohu tu otevřít soubor SVG nebo MusicXML?",

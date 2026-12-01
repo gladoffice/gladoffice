@@ -3,13 +3,7 @@
   "description": "קרא מחברות Jupyter עם הפלטים, התרשימים והטבלאות שלהן, בלי Python או שרת. שמור כ-HTML, כ-PDF או כסקריפט Python. בחינם, ללא חיבור וללא העלאה.",
   "h1": "קריאת מחברות Jupyter בלי להתקין Jupyter",
   "lead": "פתח קובץ `.ipynb` והצג את ה-Markdown, הקוד המודגש והפלטים השמורים שלו, כולל תרשימים וטבלאות. שמור אותו כדף אינטרנט, כ-PDF או כסקריפט Python.",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "מריץ קוד",
@@ -107,9 +101,5 @@
       "a": "כן. כל מחברת בפורמט התקני נפתחת עם ה-Markdown והפלטים שלה."
     }
   ],
-  "related": [
-    "apps/text",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

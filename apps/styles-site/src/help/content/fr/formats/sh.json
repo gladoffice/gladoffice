@@ -51,9 +51,5 @@
       "text": "L’ouvre et l’enregistre comme texte brut, sans l’exécuter, et convertit ses fins de ligne."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

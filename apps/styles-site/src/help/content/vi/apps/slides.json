@@ -3,13 +3,7 @@
   "description": "Mở, sửa, trình chiếu PPTX, PPT, ODP và Keynote trong trình duyệt. Ghi chú, Chế độ xem Người thuyết trình, hoạt ảnh, xuất PDF và video. Không tải lên.",
   "h1": "Tạo, sửa và trình chiếu trong trình duyệt",
   "lead": "Mở tệp PowerPoint, OpenDocument và Keynote, chỉnh sửa, trình chiếu kèm ghi chú và xuất PDF, ảnh, video hoặc trang web.",
-  "fan": [
-    "key",
-    "ppt",
-    "pptx",
-    "odp",
-    "pdf"
-  ],
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
   "glance": [
     {
       "label": "Lưu dưới dạng",
@@ -122,9 +116,5 @@
       "a": "Trong Chrome và Edge, nhấn giữ Esc để thoát toàn màn hình và tiếp tục trình chiếu trong cửa sổ. Nhấn nhanh Esc để kết thúc trình chiếu; nếu đang nhập số, thao tác này chỉ đưa bạn ra khỏi ô nhập. Trong Firefox và Safari, nhấn Esc luôn thoát toàn màn hình và cũng kết thúc trình chiếu, trừ khi con trỏ đang ở trong ô nhập số."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
 }

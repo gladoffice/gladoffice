@@ -47,12 +47,7 @@
       "text": "未发生变化的帧会合并为持续时间更长的一帧，以减小静态幻灯片的文件大小。"
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "怎样减小GIF文件？",

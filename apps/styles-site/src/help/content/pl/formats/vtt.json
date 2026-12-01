@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Nagłówek",
-      "Pozycja i styl",
-      "Używany przez"
-    ],
+    "columns": ["Format", "Nagłówek", "Pozycja i styl", "Używany przez"],
     "rows": [
       {
         "label": "WebVTT",
@@ -87,11 +82,7 @@
       }
     ]
   },
-  "related": [
-    "formats/srt",
-    "formats/webm",
-    "formats/mp4"
-  ],
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
   "faq": [
     {
       "q": "Czy mogę oglądać wideo z tymi napisami w GladOffice?",

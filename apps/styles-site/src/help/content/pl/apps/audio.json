@@ -3,13 +3,7 @@
   "description": "Tnij, przycinaj, nagrywaj, czyść i miksuj w przeglądarce. Znaczniki i mowa z tekstu. Otwórz MP3, WAV, M4A, FLAC, OGG; zapisz jako MP3, WAV, FLAC lub M4A.",
   "h1": "Edytuj, nagrywaj i konwertuj dźwięk w przeglądarce",
   "lead": "Wycinaj i przycinaj nagrania, usuwaj szum, wyrównuj głośność, miksuj ścieżki i zapisuj jako MP3, WAV, FLAC, M4A lub Ogg Opus.",
-  "fan": [
-    "wav",
-    "flac",
-    "mp3",
-    "m4a",
-    "ogg"
-  ],
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
   "glance": [
     {
       "label": "Otwiera dźwięk z wideo",
@@ -135,9 +129,5 @@
       "a": "Nie. Model mowy jest częścią GladOffice i działa na twoim urządzeniu. Funkcja Wstaw mowę nie wysyła nigdzie tekstu. To odrębne narzędzie od asystenta AI, który wymaga klucza własnego dostawcy i pozostaje ukryty do czasu jego skonfigurowania."
     }
   ],
-  "related": [
-    "apps/music",
-    "apps/video",
-    "apps/movie"
-  ]
+  "related": ["apps/music", "apps/video", "apps/movie"]
 }

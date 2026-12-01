@@ -57,12 +57,7 @@
       "text": "Abre e salva com realce Python, sem executar."
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "Por que meu código Python deixa de funcionar depois de editar?",

@@ -3,13 +3,7 @@
   "description": "Lee correos .eml y mensajes Outlook .msg sin programa de correo. Abre adjuntos y guarda PDF o EML. Sin subir archivos; imágenes remotas bloqueadas.",
   "h1": "Lee archivos EML y MSG de Outlook sin programa de correo",
   "lead": "Abre un correo guardado o un mensaje de Outlook para leer sus cabeceras y contenido y abrir sus adjuntos. Guárdalo como PDF o convierte un `.msg` de Outlook en un `.eml` que lea cualquier programa de correo.",
-  "fan": [
-    "docx",
-    "msg",
-    "eml",
-    "pdf",
-    "ics"
-  ],
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
   "glance": [
     {
       "label": "Edita o envía correo",
@@ -79,11 +73,7 @@
       ]
     }
   ],
-  "related": [
-    "apps/calendar",
-    "apps/pdf",
-    "apps/text"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "¿Abre un buzón completo (.mbox o .pst)?",

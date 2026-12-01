@@ -66,42 +66,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Standard",
-      "Výchozí v",
-      "Otevře se v GladOffice"
-    ],
+    "columns": ["Formát", "Standard", "Výchozí v", "Otevře se v GladOffice"],
     "rows": [
       {
         "label": "ODT",
-        "cells": [
-          "ISO/IEC 26300",
-          "LibreOffice Writer",
-          "Přes převodník"
-        ]
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "Přes převodník"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ISO/IEC 29500",
-          "Microsoft Word",
-          "Přímo"
-        ]
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "Přímo"]
       },
       {
         "label": "RTF",
-        "cells": [
-          "Specifikace Microsoftu",
-          "WordPad, TextEdit",
-          "Přes převodník"
-        ]
+        "cells": ["Specifikace Microsoftu", "WordPad, TextEdit", "Přes převodník"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/ods",
-    "formats/odp"
-  ]
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
 }

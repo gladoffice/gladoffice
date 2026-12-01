@@ -3,13 +3,7 @@
   "description": "Prohlížejte kalendáře .ics jako seznam či měsíc a kontakty .vcf s podrobnostmi v prohlížeči. Exportujte události nebo kontakty do CSV či Excel. Bez účtu.",
   "h1": "Prohlížejte kalendáře ICS a kontakty VCF a exportujte je do tabulky",
   "lead": "Otevřete soubor kalendáře a prohlížejte události podle data nebo v měsíčním zobrazení, či soubor kontaktů a prohlížejte vizitky. Obojí uložte jako CSV nebo XLSX, jeden řádek na událost či kontakt.",
-  "fan": [
-    "vcf",
-    "csv",
-    "ics",
-    "xlsx",
-    "eml"
-  ],
+  "fan": ["vcf", "csv", "ics", "xlsx", "eml"],
   "glance": [
     {
       "label": "Upravuje události či kontakty",
@@ -110,9 +104,5 @@
       "a": "Hodnota začínající `=`, `@` nebo znaménkem plus či minus následovaným písmenem by se mohla v tabulce spustit jako vzorec, proto se zapíše jako text s úvodním apostrofem. Běžná telefonní čísla, například `+1 555 0100`, se zapisují beze změn."
     }
   ],
-  "related": [
-    "apps/sheet",
-    "apps/email",
-    "apps/text"
-  ]
+  "related": ["apps/sheet", "apps/email", "apps/text"]
 }

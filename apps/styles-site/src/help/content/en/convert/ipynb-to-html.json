@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert a notebook to HTML",
     "text": "To read an `.ipynb` file, people need Jupyter or another notebook program. An HTML page opens in every browser, on any computer or phone, and shows the text, the code and the results in the same order.",
-    "src": [
-      "general: notebooks need a notebook program, HTML opens in any browser"
-    ]
+    "src": ["general: notebooks need a notebook program, HTML opens in any browser"]
   },
   "steps": [
     {
@@ -40,15 +38,11 @@
   "kept": [
     {
       "text": "Every cell in order, with the `In [n]:` and `Out[n]:` labels.",
-      "src": [
-        "packages/viewer-notebook/src/render.ts cellHtml"
-      ]
+      "src": ["packages/viewer-notebook/src/render.ts cellHtml"]
     },
     {
       "text": "Markdown cells as formatted text, with their attached images.",
-      "src": [
-        "packages/viewer-notebook/src/render.ts loadTools markdown"
-      ]
+      "src": ["packages/viewer-notebook/src/render.ts loadTools markdown"]
     },
     {
       "text": "Code coloured for Python, JavaScript and TypeScript notebooks.",
@@ -59,15 +53,11 @@
     },
     {
       "text": "PNG, JPEG, GIF and SVG outputs, stored inside the page.",
-      "src": [
-        "packages/viewer-notebook/src/render.ts dataHtml"
-      ]
+      "src": ["packages/viewer-notebook/src/render.ts dataHtml"]
     },
     {
       "text": "HTML outputs such as data tables, cleaned and placed in the page.",
-      "src": [
-        "packages/viewer-notebook/src/render.ts dataHtml mode export"
-      ]
+      "src": ["packages/viewer-notebook/src/render.ts dataHtml mode export"]
     },
     {
       "text": "Error tracebacks with their terminal colours.",
@@ -80,10 +70,7 @@
   "changes": [
     {
       "text": "Interactive widgets and JavaScript outputs do not work. Only their plain-text form appears, if they have one.",
-      "src": [
-        "docs/spec/viewers.md › Notebook",
-        "packages/viewer-notebook/src/render.ts"
-      ]
+      "src": ["docs/spec/viewers.md › Notebook", "packages/viewer-notebook/src/render.ts"]
     },
     {
       "text": "The page runs no script and loads nothing from other sites. Images that Markdown cells link from the web are left out.",
@@ -101,9 +88,7 @@
     },
     {
       "text": "The page has a light look of its own, the same whatever theme you use in GladOffice. On a narrow screen the labels move above the code.",
-      "src": [
-        "packages/viewer-notebook/src/render.ts PAGE_CSS"
-      ]
+      "src": ["packages/viewer-notebook/src/render.ts PAGE_CSS"]
     }
   ],
   "sections": [
@@ -122,16 +107,12 @@
     {
       "q": "Will the HTML show the outputs if the notebook was never run?",
       "a": "No. The converter does not run code, so a cell without saved outputs has none in the page. Run the notebook and save it in Jupyter first if you need the results.",
-      "src": [
-        "docs/spec/viewers.md › Notebook \"Read only\""
-      ]
+      "src": ["docs/spec/viewers.md › Notebook \"Read only\""]
     },
     {
       "q": "Can I hide the code in the HTML?",
       "a": "Not today. The page always shows the code cells with their outputs.",
-      "src": [
-        "packages/viewer-notebook/src/render.ts cellHtml"
-      ]
+      "src": ["packages/viewer-notebook/src/render.ts cellHtml"]
     }
   ],
   "related": [

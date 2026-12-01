@@ -61,47 +61,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Archiv uvnitř",
-      "Otevře se v GladOffice"
-    ],
+    "columns": ["Formát", "Archiv uvnitř", "Otevře se v GladOffice"],
     "rows": [
       {
         "label": "CBZ",
-        "cells": [
-          "ZIP",
-          "Ano"
-        ]
+        "cells": ["ZIP", "Ano"]
       },
       {
         "label": "CBR",
-        "cells": [
-          "RAR",
-          "Ne"
-        ]
+        "cells": ["RAR", "Ne"]
       },
       {
         "label": "CB7",
-        "cells": [
-          "7z",
-          "Ne"
-        ]
+        "cells": ["7z", "Ne"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Žádný, stránky v jednom dokumentu",
-          "Ano, v aplikaci PDF"
-        ]
+        "cells": ["Žádný, stránky v jednom dokumentu", "Ano, v aplikaci PDF"]
       }
     ]
   },
-  "related": [
-    "formats/zip",
-    "formats/epub",
-    "formats/pdf"
-  ],
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
   "faq": [
     {
       "q": "Jak zobrazím soubory uvnitř CBZ?",

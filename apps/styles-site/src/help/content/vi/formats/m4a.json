@@ -63,44 +63,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Vỏ chứa",
-      "Âm thanh",
-      "Ghi chú"
-    ],
+    "columns": ["Định dạng", "Vỏ chứa", "Âm thanh", "Ghi chú"],
     "rows": [
       {
         "label": "M4A",
-        "cells": [
-          "MP4",
-          "AAC hoặc Apple Lossless",
-          "Thẻ và ảnh bìa trong tệp"
-        ]
+        "cells": ["MP4", "AAC hoặc Apple Lossless", "Thẻ và ảnh bìa trong tệp"]
       },
       {
         "label": "AAC",
-        "cells": [
-          "Không có (khung ADTS)",
-          "AAC",
-          "Luồng thô; ít chỗ cho thẻ"
-        ]
+        "cells": ["Không có (khung ADTS)", "AAC", "Luồng thô; ít chỗ cho thẻ"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "Video có âm thanh",
-          "Cùng vỏ chứa, có rãnh hình"
-        ]
+        "cells": ["MP4", "Video có âm thanh", "Cùng vỏ chứa, có rãnh hình"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Không có (khung MP3)",
-          "MP3",
-          "Phát được trên nhiều thiết bị cũ hơn"
-        ]
+        "cells": ["Không có (khung MP3)", "MP3", "Phát được trên nhiều thiết bị cũ hơn"]
       }
     ]
   },
@@ -114,9 +93,5 @@
       "a": "Không sau khi chỉnh sửa. M4A ứng dụng Âm thanh ghi không có tiêu đề, nghệ sĩ hoặc bìa. Lưu không thay đổi thì tệp giữ chúng."
     }
   ],
-  "related": [
-    "formats/aac",
-    "formats/mp3",
-    "formats/mp4"
-  ]
+  "related": ["formats/aac", "formats/mp3", "formats/mp4"]
 }

@@ -75,11 +75,7 @@
     "rows": [
       {
         "label": "WAV",
-        "cells": [
-          "Nessuna",
-          "Circa 10 MB",
-          "Registrazione e modifica"
-        ]
+        "cells": ["Nessuna", "Circa 10 MB", "Registrazione e modifica"]
       },
       {
         "label": "FLAC",
@@ -91,19 +87,11 @@
       },
       {
         "label": "MP3",
-        "cells": [
-          "Con perdita",
-          "Circa 1.4 MB a 192 kbit/s",
-          "Condividere e riprodurre ovunque"
-        ]
+        "cells": ["Con perdita", "Circa 1.4 MB a 192 kbit/s", "Condividere e riprodurre ovunque"]
       }
     ]
   },
-  "related": [
-    "formats/flac",
-    "formats/mp3",
-    "formats/ogg"
-  ],
+  "related": ["formats/flac", "formats/mp3", "formats/ogg"],
   "faq": [
     {
       "q": "Scelgo WAV a 16 o 24 bit?",

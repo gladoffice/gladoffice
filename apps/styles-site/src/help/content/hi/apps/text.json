@@ -3,13 +3,7 @@
   "description": "ब्राउज़र में Markdown, HTML, JSON, YAML, Python व अन्य टेक्स्ट संपादित करें। लाइव पूर्वावलोकन, Word व EPUB निर्यात, कोई भी एनकोडिंग। बिना अपलोड या खाते के।",
   "h1": "ब्राउज़र में पाठ, Markdown और कोड संपादित करें",
   "lead": "कोई भी पाठ फ़ाइल खोलें, स्रोत के पास Markdown और HTML का बना रूप देखें और Markdown को Word या EPUB में निर्यात करें।",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "सिंटैक्स रंग",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

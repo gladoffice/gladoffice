@@ -47,40 +47,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Mở trong PowerPoint",
-      "Bên trong"
-    ],
+    "columns": ["Định dạng", "Mở trong PowerPoint", "Bên trong"],
     "rows": [
       {
         "label": "PPSX",
-        "cells": [
-          "Dạng trình chiếu",
-          "Các phần XML trong ZIP"
-        ]
+        "cells": ["Dạng trình chiếu", "Các phần XML trong ZIP"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Trong trình chỉnh sửa",
-          "Các phần XML trong ZIP"
-        ]
+        "cells": ["Trong trình chỉnh sửa", "Các phần XML trong ZIP"]
       },
       {
         "label": "PPS",
-        "cells": [
-          "Dạng trình chiếu",
-          "Nhị phân, PowerPoint 97 đến 2003"
-        ]
+        "cells": ["Dạng trình chiếu", "Nhị phân, PowerPoint 97 đến 2003"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/pptm",
-    "formats/potx"
-  ],
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
   "faq": [
     {
       "q": "Tôi có thể đổi tên .ppsx thành .pptx không?",

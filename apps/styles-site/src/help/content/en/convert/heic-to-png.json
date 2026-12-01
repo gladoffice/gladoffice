@@ -36,9 +36,7 @@
     {
       "title": "Choose where it goes",
       "text": "Where your browser lets GladOffice write files, you pick the place and name. Otherwise the PNG is downloaded.",
-      "src": [
-        "docs/spec/shell.md › Files, Saving"
-      ]
+      "src": ["docs/spec/shell.md › Files, Saving"]
     }
   ],
   "kept": [
@@ -51,15 +49,11 @@
     },
     {
       "text": "The photo's rotation and mirroring, applied to the pixels, so the PNG stands the right way up.",
-      "src": [
-        "packages/image-editor/src/formats/heic.ts decodeHeic (irot, imir)"
-      ]
+      "src": ["packages/image-editor/src/formats/heic.ts decodeHeic (irot, imir)"]
     },
     {
       "text": "The crop the camera stored in the file (the clean aperture).",
-      "src": [
-        "packages/image-editor/src/formats/heic.ts readHeif (clap)"
-      ]
+      "src": ["packages/image-editor/src/formats/heic.ts readHeif (clap)"]
     },
     {
       "text": "Photos made of tiles, as iPhones store them, are put back together in order.",
@@ -79,10 +73,7 @@
   "changes": [
     {
       "text": "Photos larger than 4096 pixels on the longer side, such as 48-megapixel shots, are scaled down to 4096 when they open.",
-      "src": [
-        "docs/spec/image-editor.md › Document",
-        "packages/image-editor/src/codec.ts decode"
-      ]
+      "src": ["docs/spec/image-editor.md › Document", "packages/image-editor/src/codec.ts decode"]
     },
     {
       "text": "Colours are kept at 8 bits per channel. The extra depth of a 10-bit or HDR photo is not kept.",
@@ -93,21 +84,15 @@
     },
     {
       "text": "Only the file's primary image opens. Other images stored in the same HEIC, such as a depth map, are left out.",
-      "src": [
-        "packages/image-editor/src/formats/heic.ts readHeif (pitm)"
-      ]
+      "src": ["packages/image-editor/src/formats/heic.ts readHeif (pitm)"]
     },
     {
       "text": "The photo's metadata (date taken, camera, location) is not copied: the PNG is written from the pixels only.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode"]
     },
     {
       "text": "The PNG is usually several times larger than the HEIC, because lossless files of photos are large.",
-      "src": [
-        "general: lossless PNG versus HEVC-compressed HEIC file sizes"
-      ]
+      "src": ["general: lossless PNG versus HEVC-compressed HEIC file sizes"]
     }
   ],
   "sections": [

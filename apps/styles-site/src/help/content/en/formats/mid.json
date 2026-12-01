@@ -8,37 +8,27 @@
     {
       "label": "Extension",
       "value": "`.mid`, also `.midi`",
-      "src": [
-        "apps/web/src/file-kind.ts music aliases"
-      ]
+      "src": ["apps/web/src/file-kind.ts music aliases"]
     },
     {
       "label": "Media type",
       "value": "`audio/midi`",
-      "src": [
-        "apps/web/src/file-kind.ts MIME table"
-      ]
+      "src": ["apps/web/src/file-kind.ts MIME table"]
     },
     {
       "label": "Made by",
       "value": "The MIDI Manufacturers Association, now The MIDI Association",
-      "src": [
-        "general: Standard MIDI Files specification, The MIDI Association"
-      ]
+      "src": ["general: Standard MIDI Files specification, The MIDI Association"]
     },
     {
       "label": "Kind of file",
       "value": "Binary: a header chunk and one or more track chunks of timed events",
-      "src": [
-        "general: Standard MIDI Files specification"
-      ]
+      "src": ["general: Standard MIDI Files specification"]
     },
     {
       "label": "GladOffice reads",
       "value": "Types 0 and 1 with beat-based timing",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["docs/spec/music.md › MIDI"]
     }
   ],
   "sections": [
@@ -48,36 +38,26 @@
         "MIDI is the language electronic instruments and computers use to talk about music. A Standard MIDI File saves those messages with their times, so a song can be played back on a keyboard, in a sequencer or by a software synthesizer.",
         "Because it stores events instead of sound, a three-minute song is often only a few kilobytes. How it sounds depends on the instrument that plays it: the same file sounds different on two synthesizers."
       ],
-      "src": [
-        "general: MIDI 1.0 and Standard MIDI Files specifications, The MIDI Association"
-      ]
+      "src": ["general: MIDI 1.0 and Standard MIDI Files specifications, The MIDI Association"]
     },
     {
       "h2": "What is inside",
       "list": [
         {
           "text": "Note-on and note-off events with a key number from 0 to 127 and a velocity, on one of 16 channels. Channel 10 is for drums in General MIDI.",
-          "src": [
-            "general: MIDI 1.0 specification and General MIDI 1"
-          ]
+          "src": ["general: MIDI 1.0 specification and General MIDI 1"]
         },
         {
           "text": "Program changes that choose an instrument, controllers such as the sustain pedal, and pitch bend.",
-          "src": [
-            "general: MIDI 1.0 specification"
-          ]
+          "src": ["general: MIDI 1.0 specification"]
         },
         {
           "text": "Meta events for tempo, time signature, key signature and track names.",
-          "src": [
-            "general: Standard MIDI Files specification"
-          ]
+          "src": ["general: Standard MIDI Files specification"]
         },
         {
           "text": "Type 0 puts everything in one track, type 1 has several tracks played together, and type 2 holds independent patterns.",
-          "src": [
-            "general: Standard MIDI Files specification"
-          ]
+          "src": ["general: Standard MIDI Files specification"]
         }
       ]
     },
@@ -105,49 +85,26 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Holds",
-      "Size",
-      "Sounds the same everywhere"
-    ],
+    "columns": ["Format", "Holds", "Size", "Sounds the same everywhere"],
     "rows": [
       {
         "label": "MIDI",
-        "cells": [
-          "Notes to play",
-          "Very small",
-          "No, it depends on the synthesizer"
-        ]
+        "cells": ["Notes to play", "Very small", "No, it depends on the synthesizer"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "The written score",
-          "Medium",
-          "No, it depends on the player"
-        ]
+        "cells": ["The written score", "Medium", "No, it depends on the player"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Recorded sound, compressed",
-          "Large",
-          "Yes"
-        ]
+        "cells": ["Recorded sound, compressed", "Large", "Yes"]
       },
       {
         "label": "WAV",
-        "cells": [
-          "Recorded sound, uncompressed",
-          "Very large",
-          "Yes"
-        ]
+        "cells": ["Recorded sound, uncompressed", "Very large", "Yes"]
       }
     ],
-    "src": [
-      "general: MIDI, MusicXML, MP3 and WAV specifications"
-    ]
+    "src": ["general: MIDI, MusicXML, MP3 and WAV specifications"]
   },
   "faq": [
     {
@@ -161,17 +118,12 @@
     {
       "q": "Is .midi different from .mid?",
       "a": "No, it is the same format under another name. A score opened from a `.midi` file is exported back as `.midi`.",
-      "src": [
-        "apps/web/src/file-kind.ts music aliases",
-        "docs/spec/music.md › Editor wiring"
-      ]
+      "src": ["apps/web/src/file-kind.ts music aliases", "docs/spec/music.md › Editor wiring"]
     },
     {
       "q": "Which MIDI files can GladOffice not open?",
       "a": "Type 2 files and files timed in SMPTE frames are refused with a message. So are files with more than 200,000 notes, or more than 64 tracks; split those first.",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
+      "src": ["docs/spec/music.md › MIDI"]
     }
   ],
   "related": ["formats/musicxml", "formats/abc", "formats/mp3", "formats/wav"]

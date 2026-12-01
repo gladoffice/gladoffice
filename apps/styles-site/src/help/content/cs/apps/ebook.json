@@ -3,13 +3,7 @@
   "description": "Čtěte EPUB, MOBI, AZW3, FB2 a CBZ v prohlížeči se záložkami a poznámkami. Převádějte EPUB na AZW3 pro Kindle, PDF či Word. Offline, bez účtu.",
   "h1": "Čtěte knihy EPUB, MOBI a Kindle v prohlížeči",
   "lead": "**Čtečka e-knih zdarma.** Pohodlné čtení s obsahem, záložkami, zvýrazněním a poznámkami. Měňte velikost písma, řádkování a barvu stránky a převádějte knihy na AZW3 pro Kindle, PDF pro tisk nebo Word pro úpravy.",
-  "fan": [
-    "mobi",
-    "azw3",
-    "epub",
-    "fb2",
-    "cbz"
-  ],
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
   "glance": [
     {
       "label": "Komiksy (CBZ)",
@@ -91,10 +85,5 @@
       "a": "Kapitoly se zobrazují v izolovaném prostředí, kde nemohou běžet skripty, a čtečka nikdy nenačítá obrázky ani jiný obsah z internetu, na který kniha odkazuje. Odkazy se otevírají až po kliknutí, na nové kartě."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/pdf",
-    "apps/text",
-    "apps/archive"
-  ]
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
 }

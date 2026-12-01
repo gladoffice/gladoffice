@@ -67,44 +67,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Kleuren",
-      "Transparantie",
-      "Animatie"
-    ],
+    "columns": ["Formaat", "Kleuren", "Transparantie", "Animatie"],
     "rows": [
       {
         "label": "GIF",
-        "cells": [
-          "Tot 256 per frame",
-          "Aan of uit",
-          "Ja"
-        ]
+        "cells": ["Tot 256 per frame", "Aan of uit", "Ja"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Miljoenen",
-          "Vloeiend",
-          "Alleen als APNG"
-        ]
+        "cells": ["Miljoenen", "Vloeiend", "Alleen als APNG"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Miljoenen",
-          "Vloeiend",
-          "Ja"
-        ]
+        "cells": ["Miljoenen", "Vloeiend", "Ja"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/mp4"
-  ],
+  "related": ["formats/png", "formats/webp", "formats/mp4"],
   "faq": [
     {
       "q": "Kan ik de snelheid van de animatie wijzigen?",

@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Jenis fail",
-      "Pemformatan",
-      "Imej"
-    ],
+    "columns": ["Format", "Jenis fail", "Pemformatan", "Imej"],
     "rows": [
       {
         "label": "RTF",
@@ -79,25 +74,13 @@
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP yang mengandungi XML",
-          "Semua pemformatan Word",
-          "Sebagai fail, dimampatkan"
-        ]
+        "cells": ["ZIP yang mengandungi XML", "Semua pemformatan Word", "Sebagai fail, dimampatkan"]
       },
       {
         "label": "TXT",
-        "cells": [
-          "Teks biasa",
-          "Tiada",
-          "Tiada"
-        ]
+        "cells": ["Teks biasa", "Tiada", "Tiada"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/doc",
-    "formats/txt"
-  ]
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
 }

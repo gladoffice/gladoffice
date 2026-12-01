@@ -65,10 +65,5 @@
       "a": "Non. Il n’a ni formateur, ni analyseur de qualité du code, ni autocomplétion ; il colore la syntaxe et associe les crochets."
     }
   ],
-  "related": [
-    "formats/ts",
-    "formats/json",
-    "formats/html",
-    "formats/css"
-  ]
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
 }

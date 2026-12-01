@@ -61,40 +61,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Padrão",
-      "Padrão em"
-    ],
+    "columns": ["Formato", "Padrão", "Padrão em"],
     "rows": [
       {
         "label": "ODP",
-        "cells": [
-          "OASIS, ISO/IEC 26300",
-          "LibreOffice Impress"
-        ]
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "ECMA-376, ISO/IEC 29500",
-          "PowerPoint"
-        ]
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
       },
       {
         "label": "KEY",
-        "cells": [
-          "Nenhum, próprio da Apple",
-          "Keynote"
-        ]
+        "cells": ["Nenhum, próprio da Apple", "Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/ppt",
-    "formats/key"
-  ],
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
   "faq": [
     {
       "q": "ODP mantém tudo ao editar no GladOffice?",

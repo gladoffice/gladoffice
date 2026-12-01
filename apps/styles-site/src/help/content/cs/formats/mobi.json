@@ -62,28 +62,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Autor",
-      "Čtení na",
-      "Rozložení"
-    ],
+    "columns": ["Formát", "Autor", "Čtení na", "Rozložení"],
     "rows": [
       {
         "label": "MOBI",
-        "cells": [
-          "Mobipocket, potom Amazon",
-          "Kindle, kabelem",
-          "Jednoduché HTML"
-        ]
+        "cells": ["Mobipocket, potom Amazon", "Kindle, kabelem", "Jednoduché HTML"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Amazon",
-          "Kindle, kabelem",
-          "HTML5 a podmnožina CSS"
-        ]
+        "cells": ["Amazon", "Kindle, kabelem", "HTML5 a podmnožina CSS"]
       },
       {
         "label": "EPUB",
@@ -103,9 +90,5 @@
       }
     ]
   },
-  "related": [
-    "formats/azw3",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
 }

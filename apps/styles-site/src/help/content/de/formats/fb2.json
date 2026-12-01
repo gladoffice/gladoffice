@@ -59,44 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Inhalt",
-      "Bilder",
-      "Gestaltung"
-    ],
+    "columns": ["Format", "Inhalt", "Bilder", "Gestaltung"],
     "rows": [
       {
         "label": "FB2",
-        "cells": [
-          "Eine XML-Datei",
-          "Base64 innerhalb der XML",
-          "Der Lese-App überlassen"
-        ]
+        "cells": ["Eine XML-Datei", "Base64 innerhalb der XML", "Der Lese-App überlassen"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "Eine ZIP mit XHTML-Dateien",
-          "Separate Dateien",
-          "Eigenes CSS des Buches"
-        ]
+        "cells": ["Eine ZIP mit XHTML-Dateien", "Separate Dateien", "Eigenes CSS des Buches"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Eine Palm-Datenbank",
-          "Separate Datensätze",
-          "Eigenes CSS des Buches"
-        ]
+        "cells": ["Eine Palm-Datenbank", "Separate Datensätze", "Eigenes CSS des Buches"]
       }
     ]
   },
-  "related": [
-    "formats/epub",
-    "formats/mobi",
-    "formats/azw3"
-  ],
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
   "faq": [
     {
       "q": "Warum ist kyrillischer Text in anderen Programmen unleserlich?",

@@ -3,13 +3,7 @@
   "description": "Abra, edite e salve XLSX, XLS, ODS e CSV no navegador. Fórmulas, gráficos, tabelas dinâmicas e exportação PDF. Sem envio nem conta, funciona offline.",
   "h1": "Edite planilhas Excel, ODS e CSV no navegador",
   "lead": "Trabalhe com fórmulas, gráficos, tabelas e tabelas dinâmicas e salve no mesmo arquivo ou exporte PDF, CSV ou TSV.",
-  "fan": [
-    "csv",
-    "xls",
-    "xlsx",
-    "ods",
-    "tsv"
-  ],
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
   "glance": [
     {
       "label": "Formatos antigos",
@@ -129,10 +123,5 @@
       "a": "Sim. Um arquivo `.csv` ou `.tsv` abre no app Planilha por padrão. Escolha Arquivo › Abrir com e selecione [Código e texto](apps/text) para editar o texto bruto."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/slides",
-    "apps/pdf",
-    "apps/text"
-  ]
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
 }

@@ -3,13 +3,7 @@
   "description": "在浏览器中编写和播放乐谱。打开MusicXML、MIDI和ABC，添加和弦及伴奏，并导出MP3、WAV、FLAC或PDF乐谱。",
   "h1": "在浏览器中编写、播放和转换乐谱",
   "lead": "在五线谱上写音符，添加和弦符号和伴奏乐队，即刻试听结果。打开MusicXML、MIDI和ABC文件，导出音频或可打印的乐谱。",
-  "fan": [
-    "musicxml",
-    "abc",
-    "mid",
-    "mp3",
-    "pdf"
-  ],
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "你的文件",
@@ -118,9 +112,5 @@
       "a": "有。新歌曲默认包含八小节和弦，以及已经演奏的铺底、琶音、低音声部和鼓组伴奏，你只需编写旋律。"
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/movie",
-    "apps/text"
-  ]
+  "related": ["apps/audio", "apps/movie", "apps/text"]
 }

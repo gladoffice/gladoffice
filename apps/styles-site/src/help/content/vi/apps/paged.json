@@ -3,13 +3,7 @@
   "description": "Đọc bản quét DjVu và tài liệu XPS từng trang trong trình duyệt, rồi lưu tất cả thành PDF hoặc trang hiện tại thành PNG. Không cần cài chương trình.",
   "h1": "Đọc DjVu và XPS rồi lưu thành PDF",
   "lead": "Mở sách hay bản quét DjVu, hoặc tài liệu XPS in từ Windows, và lướt các trang bằng cuộn liên tục. Lưu toàn bộ thành PDF hoặc trang đang xem thành PNG.",
-  "fan": [
-    "djv",
-    "djvu",
-    "pdf",
-    "xps",
-    "oxps"
-  ],
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
   "glance": [
     {
       "label": "Không mở",
@@ -90,9 +84,5 @@
       "a": "Liên kết tới địa chỉ web mở trong tab mới khi bạn nhấp. Loại liên kết khác bị bỏ qua."
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/ebook",
-    "apps/cad"
-  ]
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
 }

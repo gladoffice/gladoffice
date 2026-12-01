@@ -72,44 +72,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Loại",
-      "Sắc nét khi phóng to",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Loại", "Sắc nét khi phóng to", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "SVG",
-        "cells": [
-          "Vectơ, văn bản XML",
-          "Có",
-          "Logo, biểu tượng, sơ đồ"
-        ]
+        "cells": ["Vectơ, văn bản XML", "Có", "Logo, biểu tượng, sơ đồ"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Pixel, không mất dữ liệu",
-          "Không",
-          "Ảnh chụp màn hình, đồ họa có độ trong suốt"
-        ]
+        "cells": ["Pixel, không mất dữ liệu", "Không", "Ảnh chụp màn hình, đồ họa có độ trong suốt"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Pixel, mất dữ liệu",
-          "Không",
-          "Ảnh chụp"
-        ]
+        "cells": ["Pixel, mất dữ liệu", "Không", "Ảnh chụp"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Trang, vectơ và pixel",
-          "Có với nội dung vectơ",
-          "Tài liệu và bản in"
-        ]
+        "cells": ["Trang, vectơ và pixel", "Có với nội dung vectơ", "Tài liệu và bản in"]
       }
     ]
   },
@@ -119,9 +98,5 @@
       "a": "Có. Tải lên dưới dạng ảnh. Khi xuất bản trình bày sang PowerPoint, SVG đi kèm bản PNG cho chương trình không dựng được SVG."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/glad",
-    "formats/html"
-  ]
+  "related": ["formats/png", "formats/glad", "formats/html"]
 }

@@ -3,13 +3,7 @@
   "description": "Przeglądaj kalendarze .ics jako listę lub miesiąc oraz dane kontaktów .vcf w przeglądarce. Eksportuj wydarzenia i kontakty do CSV lub Excel. Bez konta.",
   "h1": "Przeglądaj kalendarze ICS i kontakty VCF, eksportuj je do arkusza",
   "lead": "Otwórz plik kalendarza, aby zobaczyć wydarzenia według dat lub w widoku miesiąca, albo plik kontaktów, aby zobaczyć wszystkie wizytówki. Zapisz jako CSV lub XLSX, po jednym wierszu na wydarzenie lub kontakt.",
-  "fan": [
-    "vcf",
-    "csv",
-    "ics",
-    "xlsx",
-    "eml"
-  ],
+  "fan": ["vcf", "csv", "ics", "xlsx", "eml"],
   "glance": [
     {
       "label": "Edytuje wydarzenia lub kontakty",
@@ -110,9 +104,5 @@
       "a": "Wartość zaczynająca się od `=`, `@` albo plusa lub minusa z następującą literą mogłaby uruchomić się jako formuła w arkuszu, więc jest zapisywana jako tekst z początkowym apostrofem. Zwykłe numery, takie jak `+1 555 0100`, są zapisywane bez zmian."
     }
   ],
-  "related": [
-    "apps/sheet",
-    "apps/email",
-    "apps/text"
-  ]
+  "related": ["apps/sheet", "apps/email", "apps/text"]
 }

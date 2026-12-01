@@ -45,20 +45,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Enthält",
-      "Einheiten",
-      "Typische Nutzung"
-    ],
+    "columns": ["Format", "Enthält", "Einheiten", "Typische Nutzung"],
     "rows": [
       {
         "label": "STL",
-        "cells": [
-          "Nur Dreiecke",
-          "Keine",
-          "3D-Druck"
-        ]
+        "cells": ["Nur Dreiecke", "Keine", "3D-Druck"]
       },
       {
         "label": "OBJ",
@@ -70,11 +61,7 @@
       },
       {
         "label": "GLB",
-        "cells": [
-          "Netze, Materialien, Texturen, Animation",
-          "Meter",
-          "Web, AR und Spiele"
-        ]
+        "cells": ["Netze, Materialien, Texturen, Animation", "Meter", "Web, AR und Spiele"]
       },
       {
         "label": "3MF",
@@ -96,9 +83,5 @@
       "a": "STL-Zahlen sind meist Millimeter, glTF liest sie als Meter. Die App skaliert nicht um, daher wird aus einem 100-mm-Bauteil eines von 100 m. Skalieren Sie es im anderen Programm mit 0,001."
     }
   ],
-  "related": [
-    "formats/obj",
-    "formats/glb",
-    "formats/gltf"
-  ]
+  "related": ["formats/obj", "formats/glb", "formats/gltf"]
 }

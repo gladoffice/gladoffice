@@ -59,44 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "내부 내용",
-      "이미지",
-      "스타일"
-    ],
+    "columns": ["형식", "내부 내용", "이미지", "스타일"],
     "rows": [
       {
         "label": "FB2",
-        "cells": [
-          "XML 파일 하나",
-          "XML 안의 Base64",
-          "읽기 앱에 맡김"
-        ]
+        "cells": ["XML 파일 하나", "XML 안의 Base64", "읽기 앱에 맡김"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "XHTML 파일을 담은 ZIP",
-          "별도 파일",
-          "책 자체의 CSS"
-        ]
+        "cells": ["XHTML 파일을 담은 ZIP", "별도 파일", "책 자체의 CSS"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Palm 데이터베이스",
-          "별도 레코드",
-          "책 자체의 CSS"
-        ]
+        "cells": ["Palm 데이터베이스", "별도 레코드", "책 자체의 CSS"]
       }
     ]
   },
-  "related": [
-    "formats/epub",
-    "formats/mobi",
-    "formats/azw3"
-  ],
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
   "faq": [
     {
       "q": "다른 프로그램에서 키릴 문자가 깨지는 이유는 무엇인가요?",

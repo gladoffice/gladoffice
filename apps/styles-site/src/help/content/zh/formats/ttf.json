@@ -68,44 +68,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "轮廓",
-      "是否压缩",
-      "适合用途"
-    ],
+    "columns": ["格式", "轮廓", "是否压缩", "适合用途"],
     "rows": [
       {
         "label": "TTF",
-        "cells": [
-          "TrueType（二次曲线）",
-          "否",
-          "安装到电脑"
-        ]
+        "cells": ["TrueType（二次曲线）", "否", "安装到电脑"]
       },
       {
         "label": "OTF",
-        "cells": [
-          "CFF（三次曲线）或TrueType",
-          "否",
-          "安装到电脑、印刷工作"
-        ]
+        "cells": ["CFF（三次曲线）或TrueType", "否", "安装到电脑、印刷工作"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "两者均可，封装于网页字体容器中",
-          "是，使用Brotli",
-          "网站"
-        ]
+        "cells": ["两者均可，封装于网页字体容器中", "是，使用Brotli", "网站"]
       }
     ]
   },
-  "related": [
-    "formats/otf",
-    "formats/woff2",
-    "formats/woff"
-  ],
+  "related": ["formats/otf", "formats/woff2", "formats/woff"],
   "faq": [
     {
       "q": "为什么我的TTF文件打不开？",

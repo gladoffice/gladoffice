@@ -53,44 +53,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Codec",
-      "Bebas royalti",
-      "Dibuka di"
-    ],
+    "columns": ["Format", "Codec", "Bebas royalti", "Dibuka di"],
     "rows": [
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "Ya",
-          "Browser terkini"
-        ]
+        "cells": ["AV1", "Ya", "Browser terkini"]
       },
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "Tidak",
-          "Perangkat Apple, Safari"
-        ]
+        "cells": ["HEVC", "Tidak", "Perangkat Apple, Safari"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "VP8 atau tanpa kehilangan data",
-          "Ya",
-          "Browser terkini"
-        ]
+        "cells": ["VP8 atau tanpa kehilangan data", "Ya", "Browser terkini"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "Ya",
-          "Semua perangkat dan aplikasi"
-        ]
+        "cells": ["JPEG", "Ya", "Semua perangkat dan aplikasi"]
       }
     ]
   },
@@ -104,9 +83,5 @@
       "a": "AVIF biasanya menghasilkan berkas lebih kecil pada kualitas sama, tetapi pengodeannya lebih lambat dan lebih sedikit program yang membukanya. WebP diterima lebih luas."
     }
   ],
-  "related": [
-    "formats/webp",
-    "formats/heic",
-    "formats/jpg"
-  ]
+  "related": ["formats/webp", "formats/heic", "formats/jpg"]
 }

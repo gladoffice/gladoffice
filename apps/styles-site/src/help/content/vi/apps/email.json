@@ -3,13 +3,7 @@
   "description": "Đọc email đã lưu (.eml) và thư Outlook (.msg) không cần ứng dụng thư. Mở đính kèm, lưu PDF hoặc EML. Không tải lên, chặn ảnh từ xa.",
   "h1": "Đọc EML và Outlook MSG không cần ứng dụng thư",
   "lead": "Mở email đã lưu hoặc thư Outlook để đọc phần đầu, nội dung và mở tệp đính kèm. Lưu dưới dạng PDF hoặc chuyển Outlook `.msg` thành `.eml` mà mọi ứng dụng thư đều đọc được.",
-  "fan": [
-    "docx",
-    "msg",
-    "eml",
-    "pdf",
-    "ics"
-  ],
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
   "glance": [
     {
       "label": "Sửa hoặc gửi thư",
@@ -79,11 +73,7 @@
       ]
     }
   ],
-  "related": [
-    "apps/calendar",
-    "apps/pdf",
-    "apps/text"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "Ứng dụng có mở toàn bộ hộp thư (.mbox hoặc .pst) không?",

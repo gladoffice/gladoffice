@@ -54,10 +54,5 @@
       "text": "DOTXとDOTMを開いて編集し、テンプレートとして保存するか、新しい文書としてDOCXに保存できます。"
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/docm",
-    "formats/potx",
-    "formats/xltx"
-  ]
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
 }

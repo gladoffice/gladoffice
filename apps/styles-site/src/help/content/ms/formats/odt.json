@@ -66,42 +66,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Standard",
-      "Lalai dalam",
-      "Dibuka dalam GladOffice"
-    ],
+    "columns": ["Format", "Standard", "Lalai dalam", "Dibuka dalam GladOffice"],
     "rows": [
       {
         "label": "ODT",
-        "cells": [
-          "ISO/IEC 26300",
-          "LibreOffice Writer",
-          "Melalui penukar"
-        ]
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "Melalui penukar"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ISO/IEC 29500",
-          "Microsoft Word",
-          "Secara terus"
-        ]
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "Secara terus"]
       },
       {
         "label": "RTF",
-        "cells": [
-          "Spesifikasi Microsoft",
-          "WordPad, TextEdit",
-          "Melalui penukar"
-        ]
+        "cells": ["Spesifikasi Microsoft", "WordPad, TextEdit", "Melalui penukar"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/ods",
-    "formats/odp"
-  ]
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
 }

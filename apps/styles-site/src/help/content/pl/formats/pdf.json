@@ -84,12 +84,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Układ",
-      "Edycja",
-      "Zastosowanie"
-    ],
+    "columns": ["Format", "Układ", "Edycja", "Zastosowanie"],
     "rows": [
       {
         "label": "PDF",
@@ -131,11 +126,5 @@
       "a": "Nie. Narysowany podpis jest obrazem na stronie. Podpis cyfrowy powstaje z certyfikatem i pokazuje, czy plik zmieniono po podpisaniu. Aplikacja PDF tworzy oba."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/epub",
-    "formats/xlsx",
-    "formats/pptx",
-    "formats/jpg"
-  ]
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
 }

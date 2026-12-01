@@ -3,13 +3,7 @@
   "description": "Reproduce MP4, WebM, MOV y M4V en tu navegador. Corta un fragmento, guarda un fotograma PNG y convierte a WebM, MP4 o GIF. Gratis, sin subidas ni cuenta.",
   "h1": "Reproduce, corta y convierte vídeo en tu navegador",
   "lead": "Abre un vídeo, avanza fotograma a fotograma, marca la parte que necesitas y guárdala como WebM, MP4 o GIF animado.",
-  "fan": [
-    "mov",
-    "webm",
-    "mp4",
-    "gif",
-    "m4v"
-  ],
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
   "glance": [
     {
       "label": "Documento nuevo",
@@ -97,9 +91,5 @@
       "a": "No en esta aplicación. Reproduce y convierte un archivo, pero nunca lo modifica: su menú Archivo tiene Abrir, Abrir con y Guardar como, no Guardar. Para crear un vídeo con texto, música y transiciones, usa [Vídeo](apps/movie), que crea un vídeo nuevo a partir de escenas y puede incluir tu clip."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/image",
-    "apps/movie"
-  ]
+  "related": ["apps/audio", "apps/image", "apps/movie"]
 }

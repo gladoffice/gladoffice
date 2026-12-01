@@ -68,44 +68,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "윤곽선",
-      "압축",
-      "적합한 용도"
-    ],
+    "columns": ["형식", "윤곽선", "압축", "적합한 용도"],
     "rows": [
       {
         "label": "TTF",
-        "cells": [
-          "TrueType(2차 곡선)",
-          "없음",
-          "컴퓨터 설치"
-        ]
+        "cells": ["TrueType(2차 곡선)", "없음", "컴퓨터 설치"]
       },
       {
         "label": "OTF",
-        "cells": [
-          "CFF(3차 곡선) 또는 TrueType",
-          "없음",
-          "컴퓨터 설치, 인쇄"
-        ]
+        "cells": ["CFF(3차 곡선) 또는 TrueType", "없음", "컴퓨터 설치, 인쇄"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "웹 컨테이너 안에 둘 다 가능",
-          "Brotli 압축",
-          "웹사이트"
-        ]
+        "cells": ["웹 컨테이너 안에 둘 다 가능", "Brotli 압축", "웹사이트"]
       }
     ]
   },
-  "related": [
-    "formats/otf",
-    "formats/woff2",
-    "formats/woff"
-  ],
+  "related": ["formats/otf", "formats/woff2", "formats/woff"],
   "faq": [
     {
       "q": "TTF 파일이 열리지 않는 이유는 무엇인가요?",

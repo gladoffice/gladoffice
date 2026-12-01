@@ -62,23 +62,17 @@
     },
     {
       "text": "The shape of the image: it is scaled to fit each square, never stretched.",
-      "src": [
-        "packages/image-editor/src/codec.ts icoBytes (fitted into its square)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts icoBytes (fitted into its square)"]
     },
     {
       "text": "Your edits, with all visible layers flattened into the icon.",
-      "src": [
-        "packages/image-editor/src/codec.ts encodeLayers (flattened)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encodeLayers (flattened)"]
     }
   ],
   "changes": [
     {
       "text": "An image that is not square gets transparent bands above and below, or left and right.",
-      "src": [
-        "packages/image-editor/src/codec.ts icoBytes (centred on a blank square)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts icoBytes (centred on a blank square)"]
     },
     {
       "text": "Each size is a high-quality resize of the image. Fine detail and thin text are lost at 16 px, so a simple logo works best.",
@@ -89,15 +83,11 @@
     },
     {
       "text": "An image smaller than 256 px is enlarged for the 256 px size and looks soft there.",
-      "src": [
-        "packages/image-editor/src/codec.ts icoBytes (k = size / longer side)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts icoBytes (k = size / longer side)"]
     },
     {
       "text": "The sizes are fixed: you cannot add 24, 64 or 128 px, or leave a size out.",
-      "src": [
-        "packages/image-editor/src/codec.ts ICO_SIZES"
-      ]
+      "src": ["packages/image-editor/src/codec.ts ICO_SIZES"]
     }
   ],
   "sections": [

@@ -59,48 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Makro",
-      "Templat"
-    ],
+    "columns": ["Format", "Makro", "Templat"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "Tidak",
-          "Tidak"
-        ]
+        "cells": ["Tidak", "Tidak"]
       },
       {
         "label": "DOCM",
-        "cells": [
-          "Ya",
-          "Tidak"
-        ]
+        "cells": ["Ya", "Tidak"]
       },
       {
         "label": "DOTX",
-        "cells": [
-          "Tidak",
-          "Ya"
-        ]
+        "cells": ["Tidak", "Ya"]
       },
       {
         "label": "DOTM",
-        "cells": [
-          "Ya",
-          "Ya"
-        ]
+        "cells": ["Ya", "Ya"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/dotx",
-    "formats/xlsm",
-    "formats/pptm"
-  ],
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
   "faq": [
     {
       "q": "Adakah selamat membuka fail DOCM dalam GladOffice?",

@@ -3,13 +3,7 @@
   "description": "Dibuja formas y trazados, anímalos con fotogramas clave, articula personajes con huesos y exporta SVG, PNG, Lottie, MP4 o GIF en tu navegador.",
   "h1": "Dibuja y anima gráficos SVG en tu navegador",
   "lead": "Dibuja con formas, trazados y texto y anímalos en una línea de tiempo. El archivo guardado es un `.svg` normal que cualquier navegador muestra y reproduce; el editor de Vector SVG lo reabre con sus fotogramas clave.",
-  "fan": [
-    "png",
-    "gif",
-    "svg",
-    "json",
-    "mp4"
-  ],
+  "fan": ["png", "gif", "svg", "json", "mp4"],
   "glance": [
     {
       "label": "Modos",
@@ -134,9 +128,5 @@
       "a": "Necesitan movimiento. Un dibujo sin fotogramas clave indica «Añade animación para exportar vídeo o GIF.» Cambia a Animación y modifica primero algo en otro momento de la línea de tiempo."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/movie",
-    "apps/image"
-  ]
+  "related": ["apps/design", "apps/movie", "apps/image"]
 }

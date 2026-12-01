@@ -59,12 +59,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Années",
-      "Type de fichier",
-      "Ouvert par"
-    ],
+    "columns": ["Format", "Années", "Type de fichier", "Ouvert par"],
     "rows": [
       {
         "label": "PPT",
@@ -76,25 +71,13 @@
       },
       {
         "label": "PPTX",
-        "cells": [
-          "2007 et suivantes",
-          "ZIP de XML",
-          "Presque tous les logiciels de présentation"
-        ]
+        "cells": ["2007 et suivantes", "ZIP de XML", "Presque tous les logiciels de présentation"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OpenDocument",
-          "ZIP de XML",
-          "Impress, PowerPoint, Keynote"
-        ]
+        "cells": ["OpenDocument", "ZIP de XML", "Impress, PowerPoint, Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/key"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
 }

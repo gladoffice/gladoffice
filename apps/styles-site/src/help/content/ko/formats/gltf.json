@@ -59,40 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형태",
-      "파일",
-      "3D 모델 앱에서 열기"
-    ],
+    "columns": ["형태", "파일", "3D 모델 앱에서 열기"],
     "rows": [
       {
         "label": "glTF, 포함형",
-        "cells": [
-          "데이터가 base64로 된 `.gltf` 하나",
-          "가능"
-        ]
+        "cells": ["데이터가 base64로 된 `.gltf` 하나", "가능"]
       },
       {
         "label": "glTF, 분리형",
-        "cells": [
-          "`.gltf`, `.bin`과 이미지",
-          "불가능"
-        ]
+        "cells": ["`.gltf`, `.bin`과 이미지", "불가능"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "바이너리 `.glb` 하나",
-          "가능"
-        ]
+        "cells": ["바이너리 `.glb` 하나", "가능"]
       }
     ]
   },
-  "related": [
-    "formats/glb",
-    "formats/obj",
-    "formats/stl"
-  ],
+  "related": ["formats/glb", "formats/obj", "formats/stl"],
   "faq": [
     {
       "q": ".gltf 파일이 열리지 않는 이유는 무엇인가요?",

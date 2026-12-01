@@ -3,13 +3,7 @@
   "description": "在浏览器中逐页阅读DjVu扫描件和XPS文档，将所有页面保存为PDF，或将当前页面保存为PNG。无需安装程序。",
   "h1": "阅读DjVu和XPS文档，并另存为PDF",
   "lead": "打开DjVu书籍或扫描件，或Windows打印生成的XPS文档，连续滚动浏览页面。可将整个文档保存为PDF，或将当前页面保存为PNG。",
-  "fan": [
-    "djv",
-    "djvu",
-    "pdf",
-    "xps",
-    "oxps"
-  ],
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
   "glance": [
     {
       "label": "无法打开",
@@ -90,9 +84,5 @@
       "a": "点击网页链接后会在新标签页中打开。其他类型的链接会被忽略。"
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/ebook",
-    "apps/cad"
-  ]
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
 }

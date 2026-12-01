@@ -74,52 +74,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "ファイルの種類",
-      "用途",
-      "レイアウト編集"
-    ],
+    "columns": ["形式", "ファイルの種類", "用途", "レイアウト編集"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "XMLをまとめたZIP",
-          "2007以降のWord",
-          "可能"
-        ]
+        "cells": ["XMLをまとめたZIP", "2007以降のWord", "可能"]
       },
       {
         "label": "DOC",
-        "cells": [
-          "バイナリ",
-          "Word 97〜2003",
-          "可能"
-        ]
+        "cells": ["バイナリ", "Word 97〜2003", "可能"]
       },
       {
         "label": "ODT",
-        "cells": [
-          "XMLをまとめたZIP",
-          "LibreOfficeなどのODF対応ソフト",
-          "可能"
-        ]
+        "cells": ["XMLをまとめたZIP", "LibreOfficeなどのODF対応ソフト", "可能"]
       },
       {
         "label": "RTF",
-        "cells": [
-          "制御語付きプレーンテキスト",
-          "ワープロソフト間の交換",
-          "可能、機能は少なめ"
-        ]
+        "cells": ["制御語付きプレーンテキスト", "ワープロソフト間の交換", "可能、機能は少なめ"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "固定ページ",
-          "閲覧と印刷",
-          "不可"
-        ]
+        "cells": ["固定ページ", "閲覧と印刷", "不可"]
       }
     ]
   },
@@ -133,11 +108,5 @@
       "a": "多くは文書が指定するフォントがそのパソコンにないため、別のフォントで置き換わることが原因です。ドキュメントアプリは不足するフォントを知らせ、一般的なOfficeフォントを同じ文字幅の代替書体で表示します。"
     }
   ],
-  "related": [
-    "formats/doc",
-    "formats/odt",
-    "formats/docm",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
 }

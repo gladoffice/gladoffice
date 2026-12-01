@@ -7,18 +7,13 @@
   "why": {
     "h2": "Why convert FB2 to EPUB",
     "text": "FB2 is common for Russian and Eastern European books, but many readers and apps outside that region do not open it. EPUB is the standard nearly all of them read.",
-    "src": [
-      "general: FictionBook usage and e-reader format support"
-    ]
+    "src": ["general: FictionBook usage and e-reader format support"]
   },
   "steps": [
     {
       "title": "Choose your FB2",
       "text": "Press **Open E-book** on this page, then pick the `.fb2` file, or drop it on the GladOffice window. A `.fb2.zip` must be unzipped first; the [Archive app](apps/archive) can do it.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/file-kind.ts ebook, archive"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/file-kind.ts ebook, archive"]
     },
     {
       "title": "Save as EPUB",
@@ -31,9 +26,7 @@
     {
       "title": "Choose where to save",
       "text": "Save the EPUB.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
@@ -67,9 +60,7 @@
     },
     {
       "text": "The table of contents.",
-      "src": [
-        "packages/ebook/src/convert/model.ts toModel toc"
-      ]
+      "src": ["packages/ebook/src/convert/model.ts toModel toc"]
     }
   ],
   "changes": [
@@ -89,9 +80,7 @@
     },
     {
       "text": "Genres, translators and the document history are not carried over.",
-      "src": [
-        "packages/ebook/src/convert/model.ts toModel metadata"
-      ]
+      "src": ["packages/ebook/src/convert/model.ts toModel metadata"]
     }
   ],
   "faq": [

@@ -45,39 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Geöffnet als",
-      "Makros"
-    ],
+    "columns": ["Format", "Geöffnet als", "Makros"],
     "rows": [
       {
         "label": "XLTX",
-        "cells": [
-          "Neue Arbeitsmappe",
-          "Nein"
-        ]
+        "cells": ["Neue Arbeitsmappe", "Nein"]
       },
       {
         "label": "XLTM",
-        "cells": [
-          "Neue Arbeitsmappe mit Makros",
-          "Ja"
-        ]
+        "cells": ["Neue Arbeitsmappe mit Makros", "Ja"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Die Datei selbst",
-          "Nein"
-        ]
+        "cells": ["Die Datei selbst", "Nein"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/dotx",
-    "formats/potx"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
 }

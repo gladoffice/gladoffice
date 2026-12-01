@@ -73,20 +73,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Conçu pour",
-      "S’ouvre dans PowerPoint comme",
-      "Type de fichier"
-    ],
+    "columns": ["Format", "Conçu pour", "S’ouvre dans PowerPoint comme", "Type de fichier"],
     "rows": [
       {
         "label": "PPTX",
-        "cells": [
-          "Modifier et partager des présentations",
-          "Une présentation",
-          "ZIP de XML"
-        ]
+        "cells": ["Modifier et partager des présentations", "Une présentation", "ZIP de XML"]
       },
       {
         "label": "PPTM",
@@ -98,11 +89,7 @@
       },
       {
         "label": "PPSX",
-        "cells": [
-          "Distribuer un diaporama",
-          "Un diaporama qui démarre aussitôt",
-          "ZIP de XML"
-        ]
+        "cells": ["Distribuer un diaporama", "Un diaporama qui démarre aussitôt", "ZIP de XML"]
       },
       {
         "label": "POTX",
@@ -122,11 +109,5 @@
       }
     ]
   },
-  "related": [
-    "formats/ppt",
-    "formats/pptm",
-    "formats/ppsx",
-    "formats/potx",
-    "formats/odp"
-  ]
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
 }

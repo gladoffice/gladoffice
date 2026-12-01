@@ -59,18 +59,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Campos",
-      "Se abre en"
-    ],
+    "columns": ["Formato", "Campos", "Se abre en"],
     "rows": [
       {
         "label": "VCF",
-        "cells": [
-          "Campos de contacto fijos con tipos",
-          "Móviles, programas de correo y contactos"
-        ]
+        "cells": ["Campos de contacto fijos con tipos", "Móviles, programas de correo y contactos"]
       },
       {
         "label": "CSV",
@@ -81,10 +74,7 @@
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Cualquier columna",
-          "Programas de hojas de cálculo"
-        ]
+        "cells": ["Cualquier columna", "Programas de hojas de cálculo"]
       }
     ]
   },
@@ -98,9 +88,5 @@
       "a": "Calendario y contactos descodifica el texto quoted-printable de vCard 2.1 con el juego de caracteres indicado, por lo que suelen verse bien. Sin codificación indicada, lee UTF-8."
     }
   ],
-  "related": [
-    "formats/ics",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
 }

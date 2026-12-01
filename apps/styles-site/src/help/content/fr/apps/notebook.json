@@ -3,13 +3,7 @@
   "description": "Lisez les carnets Jupyter avec résultats, graphiques et tableaux, sans Python ni serveur. Enregistrez en HTML, PDF ou script Python. Gratuit, hors ligne.",
   "h1": "Lisez les carnets Jupyter sans installer Jupyter",
   "lead": "Ouvrez un `.ipynb` pour voir son Markdown, son code coloré et ses résultats enregistrés, dont graphiques et tableaux. Enregistrez-le en page web, PDF ou script Python.",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "Exécution du code",
@@ -107,9 +101,5 @@
       "a": "Oui. Tout carnet au format standard s’ouvre avec son Markdown et ses résultats."
     }
   ],
-  "related": [
-    "apps/text",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

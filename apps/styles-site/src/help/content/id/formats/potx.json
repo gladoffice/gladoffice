@@ -44,32 +44,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Hasil saat dibuka",
-      "Disimpan oleh GladOffice"
-    ],
+    "columns": ["Format", "Hasil saat dibuka", "Disimpan oleh GladOffice"],
     "rows": [
       {
         "label": "POTX",
-        "cells": [
-          "Presentasi baru dengan gaya templat",
-          "Tidak, hanya dibuka"
-        ]
+        "cells": ["Presentasi baru dengan gaya templat", "Tidak, hanya dibuka"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Presentasi itu sendiri",
-          "Ya"
-        ]
+        "cells": ["Presentasi itu sendiri", "Ya"]
       },
       {
         "label": "Template saya",
-        "cells": [
-          "Templat dalam aplikasi",
-          "Ya, di browser"
-        ]
+        "cells": ["Templat dalam aplikasi", "Ya, di browser"]
       }
     ]
   },
@@ -83,9 +70,5 @@
       "a": "Ya. Presentasi disimpan menggunakan paket asli templat, sehingga master, tata letak, dan tema yang tidak diubah mempertahankan XML-nya."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/pptm"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
 }

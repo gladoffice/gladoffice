@@ -58,10 +58,5 @@
       "a": "サイズと内容を確認してください。TypeScriptは`import`、`function`、`interface`などの語を含む小さなテキストです。動画は通常大きく、テキストエディターでは不規則なバイト列に見えます。"
     }
   ],
-  "related": [
-    "formats/js",
-    "formats/json",
-    "formats/html",
-    "formats/mp4"
-  ]
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
 }

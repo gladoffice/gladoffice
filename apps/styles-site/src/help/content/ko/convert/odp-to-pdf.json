@@ -62,10 +62,5 @@
       "a": "`.odp` 파일을 열려면 오피스 변환기가 필요합니다. 브라우저나 이 사이트에서 실행할 수 없으면 앱에 이를 알리고 아무것도 열지 않습니다."
     }
   ],
-  "related": [
-    "convert/odp-to-pptx",
-    "convert/pptx-to-pdf",
-    "convert/ppt-to-pdf",
-    "formats/odp"
-  ]
+  "related": ["convert/odp-to-pptx", "convert/pptx-to-pdf", "convert/ppt-to-pdf", "formats/odp"]
 }

@@ -3,13 +3,7 @@
   "description": "Knip, mix en reinig audio in je browser. Neem op, snijd bij en voeg labels en spraak toe. Open MP3, WAV, M4A, FLAC en OGG; sla op als MP3, WAV, FLAC of M4A.",
   "h1": "Bewerk en converteer geluid en maak opnamen in je browser",
   "lead": "Knip en trim opnamen, verwijder ruis, stem de luidheid af, mix sporen en sla op als MP3, WAV, FLAC, M4A of Ogg Opus.",
-  "fan": [
-    "wav",
-    "flac",
-    "mp3",
-    "m4a",
-    "ogg"
-  ],
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
   "glance": [
     {
       "label": "Opent videogeluid",
@@ -135,9 +129,5 @@
       "a": "Nee. Het spraakmodel hoort bij GladOffice en draait op je apparaat. Spraak invoegen verstuurt je tekst nergens naartoe. De functie staat los van de AI-assistent. Daarvoor heb je wel een sleutel van je eigen aanbieder nodig. De assistent blijft verborgen totdat je zo'n sleutel instelt."
     }
   ],
-  "related": [
-    "apps/music",
-    "apps/video",
-    "apps/movie"
-  ]
+  "related": ["apps/music", "apps/video", "apps/movie"]
 }

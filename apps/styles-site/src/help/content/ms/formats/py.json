@@ -57,12 +57,7 @@
       "text": "Membuka dan menyimpannya dengan serlahan Python, tanpa menjalankannya."
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "Mengapakah kod Python saya rosak selepas disunting?",

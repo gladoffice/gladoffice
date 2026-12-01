@@ -65,10 +65,5 @@
       "a": "لا. لا يوجد منسّق أو مدقق أو إكمال تلقائي؛ يلوّن الصياغة ويطابق الأقواس."
     }
   ],
-  "related": [
-    "formats/ts",
-    "formats/json",
-    "formats/html",
-    "formats/css"
-  ]
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
 }

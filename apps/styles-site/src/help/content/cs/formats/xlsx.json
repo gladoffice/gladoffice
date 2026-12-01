@@ -66,62 +66,31 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Uvnitř",
-      "Makra",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Uvnitř", "Makra", "Vhodné pro"],
     "rows": [
       {
         "label": "XLSX",
-        "cells": [
-          "ZIP s částmi XML",
-          "Ne",
-          "Sešity ke sdílení a úpravám"
-        ]
+        "cells": ["ZIP s částmi XML", "Ne", "Sešity ke sdílení a úpravám"]
       },
       {
         "label": "XLSM",
-        "cells": [
-          "ZIP s částmi XML",
-          "Ano",
-          "Sešity s makry VBA"
-        ]
+        "cells": ["ZIP s částmi XML", "Ano", "Sešity s makry VBA"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Binární soubor",
-          "Ano",
-          "Excel 97 až 2003"
-        ]
+        "cells": ["Binární soubor", "Ano", "Excel 97 až 2003"]
       },
       {
         "label": "ODS",
-        "cells": [
-          "ZIP s částmi XML",
-          "Ano",
-          "Uživatelé LibreOffice a OpenDocument"
-        ]
+        "cells": ["ZIP s částmi XML", "Ano", "Uživatelé LibreOffice a OpenDocument"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Prostý text",
-          "Ne",
-          "Přenos dat mezi programy"
-        ]
+        "cells": ["Prostý text", "Ne", "Přenos dat mezi programy"]
       }
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "formats/gladsheet"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
   "faq": [
     {
       "q": "Proč se můj soubor XLSX otevírá jako archiv ZIP?",

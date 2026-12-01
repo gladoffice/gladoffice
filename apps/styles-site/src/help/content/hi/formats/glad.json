@@ -78,20 +78,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "क्या सब कुछ सुरक्षित रहता है?",
-      "कहाँ खुलता है",
-      "किस काम के लिए"
-    ],
+    "columns": ["फ़ॉर्मैट", "क्या सब कुछ सुरक्षित रहता है?", "कहाँ खुलता है", "किस काम के लिए"],
     "rows": [
       {
         "label": "GLAD",
-        "cells": [
-          "हाँ",
-          "GladOffice",
-          "आपके काम की मूल फ़ाइल"
-        ]
+        "cells": ["हाँ", "GladOffice", "आपके काम की मूल फ़ाइल"]
       },
       {
         "label": "PPTX",
@@ -133,10 +124,5 @@
       "a": "हाँ। डिज़ाइन को फ़ोल्डर के रूप में सहेजें या `gladoffice design unpack` चलाएँ। फ़ोल्डर में वही फ़ाइलें होती हैं जो ZIP में हैं। हर पन्ने और हर इमेज की अपनी फ़ाइल होती है और हर फ़ील्ड अलग पंक्ति पर लिखा जाता है। इससे Git में बदलाव साफ़ दिखते हैं: पन्ना दूसरी जगह रखने पर सिर्फ़ एक पंक्ति बदलती है और अलग-अलग पन्नों पर किए गए बदलाव मर्ज हो जाते हैं। तरीका जानने के लिए [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md) पढ़ें।"
     }
   ],
-  "related": [
-    "formats/svg",
-    "formats/pptx",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
 }

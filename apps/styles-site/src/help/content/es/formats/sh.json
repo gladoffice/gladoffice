@@ -51,9 +51,5 @@
       "text": "Lo abre y guarda como texto, sin ejecutarlo, y convierte sus finales de línea."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

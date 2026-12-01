@@ -86,28 +86,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "구성",
-      "편집 도구",
-      "적합한 용도"
-    ],
+    "columns": ["형식", "구성", "편집 도구", "적합한 용도"],
     "rows": [
       {
         "label": "Markdown",
-        "cells": [
-          "간단한 표시가 있는 텍스트",
-          "모든 텍스트 편집기",
-          "메모, README, 문서화"
-        ]
+        "cells": ["간단한 표시가 있는 텍스트", "모든 텍스트 편집기", "메모, README, 문서화"]
       },
       {
         "label": "일반 텍스트",
-        "cells": [
-          "서식 없는 텍스트",
-          "모든 텍스트 편집기",
-          "짧은 메모와 데이터"
-        ]
+        "cells": ["서식 없는 텍스트", "모든 텍스트 편집기", "짧은 메모와 데이터"]
       },
       {
         "label": "HTML",
@@ -119,20 +106,11 @@
       },
       {
         "label": "DOCX",
-        "cells": [
-          "XML의 ZIP 패키지",
-          "워드 프로세서",
-          "인쇄, 검토하거나 Word로 공유할 문서"
-        ]
+        "cells": ["XML의 ZIP 패키지", "워드 프로세서", "인쇄, 검토하거나 Word로 공유할 문서"]
       }
     ]
   },
-  "related": [
-    "formats/html",
-    "formats/txt",
-    "formats/docx",
-    "formats/epub"
-  ],
+  "related": ["formats/html", "formats/txt", "formats/docx", "formats/epub"],
   "faq": [
     {
       "q": ".md와 .markdown은 같은가요?",

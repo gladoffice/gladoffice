@@ -49,44 +49,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Ukuran dalam satu berkas",
-      "Transparansi",
-      "Digunakan untuk"
-    ],
+    "columns": ["Format", "Ukuran dalam satu berkas", "Transparansi", "Digunakan untuk"],
     "rows": [
       {
         "label": "ICO",
-        "cells": [
-          "Beberapa",
-          "Ya",
-          "Ikon Windows, favicon"
-        ]
+        "cells": ["Beberapa", "Ya", "Ikon Windows, favicon"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Satu",
-          "Ya",
-          "Favicon dan ikon aplikasi di web"
-        ]
+        "cells": ["Satu", "Ya", "Favicon dan ikon aplikasi di web"]
       },
       {
         "label": "SVG",
-        "cells": [
-          "Apa pun, dapat diskalakan",
-          "Ya",
-          "Ikon yang dapat diskalakan ke ukuran apa pun"
-        ]
+        "cells": ["Apa pun, dapat diskalakan", "Ya", "Ikon yang dapat diskalakan ke ukuran apa pun"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/svg"
-  ],
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
   "faq": [
     {
       "q": "Bisakah saya mengedit ikon piksel demi piksel?",

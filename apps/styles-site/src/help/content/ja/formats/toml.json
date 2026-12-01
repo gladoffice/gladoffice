@@ -55,12 +55,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "型",
-      "入れ子",
-      "一般的な用途"
-    ],
+    "columns": ["形式", "型", "入れ子", "一般的な用途"],
     "rows": [
       {
         "label": "TOML",
@@ -80,26 +75,13 @@
       },
       {
         "label": "YAML",
-        "cells": [
-          "文字列、数値、リスト、マップ、null",
-          "字下げ",
-          "CIパイプライン、Kubernetes"
-        ]
+        "cells": ["文字列、数値、リスト、マップ、null", "字下げ", "CIパイプライン、Kubernetes"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "文字列、数値、リスト、オブジェクト、null",
-          "括弧",
-          "ウェブAPI、`package.json`"
-        ]
+        "cells": ["文字列、数値、リスト、オブジェクト、null", "括弧", "ウェブAPI、`package.json`"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/ini",
-    "formats/py"
-  ]
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
 }

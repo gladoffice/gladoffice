@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contiene",
-      "Ajustes posteriores",
-      "Se abre en"
-    ],
+    "columns": ["Formato", "Contiene", "Ajustes posteriores", "Se abre en"],
     "rows": [
       {
         "label": "RAW de cámara",
@@ -91,17 +86,9 @@
       },
       {
         "label": "JPG",
-        "cells": [
-          "La foto terminada",
-          "Pocos ajustes sin pérdida de calidad",
-          "En todas partes"
-        ]
+        "cells": ["La foto terminada", "Pocos ajustes sin pérdida de calidad", "En todas partes"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/tiff",
-    "formats/heic"
-  ]
+  "related": ["formats/jpg", "formats/tiff", "formats/heic"]
 }

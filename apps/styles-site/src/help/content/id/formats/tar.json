@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Terkompresi",
-      "Mempertahankan izin Unix",
-      "Penggunaan umum"
-    ],
+    "columns": ["Format", "Terkompresi", "Mempertahankan izin Unix", "Penggunaan umum"],
     "rows": [
       {
         "label": "TAR",
-        "cells": [
-          "Tidak",
-          "Ya",
-          "Menggabungkan berkas sebelum dikompresi"
-        ]
+        "cells": ["Tidak", "Ya", "Menggabungkan berkas sebelum dikompresi"]
       },
       {
         "label": "TAR.GZ",
-        "cells": [
-          "Ya, gzip",
-          "Ya",
-          "Kode sumber dan perangkat lunak Linux"
-        ]
+        "cells": ["Ya, gzip", "Ya", "Kode sumber dan perangkat lunak Linux"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "Ya, setiap berkas",
-          "Biasanya tidak",
-          "Berbagi berkas di sistem apa pun"
-        ]
+        "cells": ["Ya, setiap berkas", "Biasanya tidak", "Berbagi berkas di sistem apa pun"]
       }
     ]
   },
-  "related": [
-    "formats/gz",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/gz", "formats/zip", "formats/7z"]
 }

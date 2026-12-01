@@ -61,40 +61,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "標準規格",
-      "既定で使うソフト"
-    ],
+    "columns": ["形式", "標準規格", "既定で使うソフト"],
     "rows": [
       {
         "label": "ODP",
-        "cells": [
-          "OASIS、ISO/IEC 26300",
-          "LibreOffice Impress"
-        ]
+        "cells": ["OASIS、ISO/IEC 26300", "LibreOffice Impress"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "ECMA-376、ISO/IEC 29500",
-          "PowerPoint"
-        ]
+        "cells": ["ECMA-376、ISO/IEC 29500", "PowerPoint"]
       },
       {
         "label": "KEY",
-        "cells": [
-          "なし。Apple独自形式",
-          "Keynote"
-        ]
+        "cells": ["なし。Apple独自形式", "Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/ppt",
-    "formats/key"
-  ],
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
   "faq": [
     {
       "q": "GladOfficeでODPを編集すると、すべての内容が保持されますか？",

@@ -72,12 +72,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Enthält",
-      "Layout",
-      "Geeignet für"
-    ],
+    "columns": ["Format", "Enthält", "Layout", "Geeignet für"],
     "rows": [
       {
         "label": "HTML",
@@ -123,10 +118,5 @@
       "a": "Nichts. `.htm` stammt von Systemen, die nur dreistellige Erweiterungen erlaubten. GladOffice öffnet beide auf dieselbe Weise."
     }
   ],
-  "related": [
-    "formats/css",
-    "formats/js",
-    "formats/md",
-    "formats/xml"
-  ]
+  "related": ["formats/css", "formats/js", "formats/md", "formats/xml"]
 }

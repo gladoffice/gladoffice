@@ -59,44 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Bên trong",
-      "Ảnh",
-      "Định kiểu"
-    ],
+    "columns": ["Định dạng", "Bên trong", "Ảnh", "Định kiểu"],
     "rows": [
       {
         "label": "FB2",
-        "cells": [
-          "Một tệp XML",
-          "Base64 trong XML",
-          "Do ứng dụng đọc quyết định"
-        ]
+        "cells": ["Một tệp XML", "Base64 trong XML", "Do ứng dụng đọc quyết định"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "ZIP chứa các tệp XHTML",
-          "Tệp riêng",
-          "CSS riêng của sách"
-        ]
+        "cells": ["ZIP chứa các tệp XHTML", "Tệp riêng", "CSS riêng của sách"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Cơ sở dữ liệu Palm",
-          "Bản ghi riêng",
-          "CSS riêng của sách"
-        ]
+        "cells": ["Cơ sở dữ liệu Palm", "Bản ghi riêng", "CSS riêng của sách"]
       }
     ]
   },
-  "related": [
-    "formats/epub",
-    "formats/mobi",
-    "formats/azw3"
-  ],
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
   "faq": [
     {
       "q": "Vì sao chữ Cyrillic bị lỗi trong chương trình khác?",

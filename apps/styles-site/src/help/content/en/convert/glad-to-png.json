@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why export a design as PNG",
     "text": "Social sites, chats and documents take images, not design files. PNG keeps text and edges sharp without compression artefacts and can have a transparent background, which logos and stickers need.",
-    "src": [
-      "general: PNG lossless compression and alpha channel, W3C PNG specification"
-    ]
+    "src": ["general: PNG lossless compression and alpha channel, W3C PNG specification"]
   },
   "steps": [
     {
@@ -48,9 +46,7 @@
     },
     {
       "text": "The page's size, times 1, 2 or 3. A 1080 × 1080 post at 2x is 2160 × 2160 px.",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
-      ]
+      "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"]
     },
     {
       "text": "Transparency where the page has none of its own background, or everywhere with **Transparent background**.",
@@ -61,9 +57,7 @@
     },
     {
       "text": "Text in GladOffice fonts and in fonts on your device, drawn into the image.",
-      "src": [
-        "docs/spec/fonts.md › Exports (PNG/JPG)"
-      ]
+      "src": ["docs/spec/fonts.md › Exports (PNG/JPG)"]
     }
   ],
   "changes": [
@@ -76,10 +70,7 @@
     },
     {
       "text": "Text becomes pixels and can no longer be edited. Keep the `.glad` file for changes.",
-      "src": [
-        "general: raster image formats",
-        "docs/spec/editors.md › Design › Storage"
-      ]
+      "src": ["general: raster image formats", "docs/spec/editors.md › Design › Storage"]
     },
     {
       "text": "Several pages come as one ZIP of numbered PNG files, such as `poster-01.png`.",
@@ -96,9 +87,7 @@
       "paragraphs": [
         "**Copy this page as an image** in the Export dialog puts the page on the clipboard as a PNG. Paste it into a chat, an email or a document without saving a file first."
       ],
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte copyToClipboard"
-      ]
+      "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte copyToClipboard"]
     }
   ],
   "faq": [

@@ -69,42 +69,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "视频编解码器",
-      "是否免版税",
-      "播放环境"
-    ],
+    "columns": ["格式", "视频编解码器", "是否免版税", "播放环境"],
     "rows": [
       {
         "label": "WebM",
-        "cells": [
-          "VP8、VP9、AV1",
-          "是",
-          "浏览器、许多媒体播放器"
-        ]
+        "cells": ["VP8、VP9、AV1", "是", "浏览器、许多媒体播放器"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "H.264、H.265、AV1等",
-          "取决于编解码器",
-          "几乎所有设备和应用"
-        ]
+        "cells": ["H.264、H.265、AV1等", "取决于编解码器", "几乎所有设备和应用"]
       },
       {
         "label": "MKV",
-        "cells": [
-          "任意",
-          "取决于编解码器",
-          "桌面媒体播放器"
-        ]
+        "cells": ["任意", "取决于编解码器", "桌面媒体播放器"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/gif",
-    "formats/mov"
-  ]
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
 }

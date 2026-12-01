@@ -56,36 +56,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "תקן",
-      "קריא כטקסט",
-      "נפתח ב"
-    ],
+    "columns": ["פורמט", "תקן", "קריא כטקסט", "נפתח ב"],
     "rows": [
       {
         "label": "MSG",
-        "cells": [
-          "פורמט של Microsoft",
-          "לא, בינארי",
-          "Outlook, היישום דואר אלקטרוני של GladOffice"
-        ]
+        "cells": ["פורמט של Microsoft", "לא, בינארי", "Outlook, היישום דואר אלקטרוני של GladOffice"]
       },
       {
         "label": "EML",
-        "cells": [
-          "תקן אינטרנט",
-          "כן",
-          "רוב תוכנות הדואר"
-        ]
+        "cells": ["תקן אינטרנט", "כן", "רוב תוכנות הדואר"]
       },
       {
         "label": "PST",
-        "cells": [
-          "פורמט של Microsoft",
-          "לא, בינארי",
-          "Outlook (תיבת דואר שלמה)"
-        ]
+        "cells": ["פורמט של Microsoft", "לא, בינארי", "Outlook (תיבת דואר שלמה)"]
       }
     ]
   },
@@ -103,9 +86,5 @@
       "a": "היישום דואר אלקטרוני הופך אותה לקובץ מצורף מסוג `.eml`, שתוכל לפתוח בכרטיסייה חדשה או לשמור."
     }
   ],
-  "related": [
-    "formats/eml",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
 }

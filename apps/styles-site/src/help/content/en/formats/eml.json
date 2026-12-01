@@ -8,38 +8,27 @@
     {
       "label": "Extension",
       "value": "`.eml`",
-      "src": [
-        "apps/web/src/file-kind.ts email"
-      ]
+      "src": ["apps/web/src/file-kind.ts email"]
     },
     {
       "label": "Media type",
       "value": "`message/rfc822`",
-      "src": [
-        "general: RFC 2046, message/rfc822",
-        "apps/web/src/file-kind.ts message/rfc822"
-      ]
+      "src": ["general: RFC 2046, message/rfc822", "apps/web/src/file-kind.ts message/rfc822"]
     },
     {
       "label": "Made by",
       "value": "IETF",
-      "src": [
-        "general: RFC 5322 and RFC 2045"
-      ]
+      "src": ["general: RFC 5322 and RFC 2045"]
     },
     {
       "label": "Kind of file",
       "value": "Plain text: header lines, an empty line, then the body, with MIME parts for HTML and attachments",
-      "src": [
-        "general: RFC 5322 Internet Message Format; RFC 2045 to 2049 MIME"
-      ]
+      "src": ["general: RFC 5322 Internet Message Format; RFC 2045 to 2049 MIME"]
     },
     {
       "label": "Standard",
       "value": "RFC 5322 with MIME (RFC 2045 to 2049)",
-      "src": [
-        "general: RFC 5322; RFC 2045 to 2049"
-      ]
+      "src": ["general: RFC 5322; RFC 2045 to 2049"]
     }
   ],
   "sections": [
@@ -49,30 +38,22 @@
         "Every email sent over the internet is text in one shared format. An EML file stores one message in that format: the From, To, Subject and Date lines, then the body.",
         "Thunderbird and Apple Mail can save a message as EML, and many mail services let you download a message as an `.eml` file."
       ],
-      "src": [
-        "general: RFC 5322; mail client export features"
-      ]
+      "src": ["general: RFC 5322; mail client export features"]
     },
     {
       "h2": "What is inside",
       "list": [
         {
           "text": "Headers such as From, To, Cc, Subject, Date and Message-ID. Words outside plain ASCII are written as encoded words.",
-          "src": [
-            "general: RFC 5322 and RFC 2047"
-          ]
+          "src": ["general: RFC 5322 and RFC 2047"]
         },
         {
           "text": "A body in plain text, HTML or both, often encoded as quoted-printable or base64.",
-          "src": [
-            "general: RFC 2045 and RFC 2046 multipart/alternative"
-          ]
+          "src": ["general: RFC 2045 and RFC 2046 multipart/alternative"]
         },
         {
           "text": "Attachments and images as further MIME parts, encoded as base64 text. An image shown in the body is linked from the HTML by its `cid:` content ID.",
-          "src": [
-            "general: RFC 2046 multipart/mixed, RFC 2392 cid URLs"
-          ]
+          "src": ["general: RFC 2046 multipart/mixed, RFC 2392 cid URLs"]
         }
       ]
     }
@@ -88,28 +69,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Made by",
-      "Inside",
-      "Opens in"
-    ],
+    "columns": ["Format", "Made by", "Inside", "Opens in"],
     "rows": [
       {
         "label": "EML",
-        "cells": [
-          "IETF standard",
-          "Plain text in internet message format",
-          "Most mail programs"
-        ]
+        "cells": ["IETF standard", "Plain text in internet message format", "Most mail programs"]
       },
       {
         "label": "MSG",
-        "cells": [
-          "Microsoft",
-          "Binary compound file of Outlook properties",
-          "Outlook, few others"
-        ]
+        "cells": ["Microsoft", "Binary compound file of Outlook properties", "Outlook, few others"]
       },
       {
         "label": "MBOX",
@@ -120,26 +88,18 @@
         ]
       }
     ],
-    "src": [
-      "general: RFC 5322; Microsoft [MS-OXMSG]; RFC 4155 application/mbox"
-    ]
+    "src": ["general: RFC 5322; Microsoft [MS-OXMSG]; RFC 4155 application/mbox"]
   },
   "faq": [
     {
       "q": "Can I open an EML file in a text editor?",
       "a": "Yes, it is plain text, but HTML bodies and attachments appear as encoded blocks that are hard to read. The Email app decodes them.",
-      "src": [
-        "general: RFC 2045 content transfer encodings",
-        "packages/viewer-email/src/mime.ts"
-      ]
+      "src": ["general: RFC 2045 content transfer encodings", "packages/viewer-email/src/mime.ts"]
     },
     {
       "q": "How do I get the attachments out of an EML file?",
       "a": "Open the message in the Email app. Each attachment has a **Save** button, and an **Open** button when GladOffice can open its format.",
-      "src": [
-        "packages/viewer-email/src/EmailView.svelte",
-        "docs/spec/viewers.md › Email"
-      ]
+      "src": ["packages/viewer-email/src/EmailView.svelte", "docs/spec/viewers.md › Email"]
     }
   ],
   "related": ["formats/msg", "formats/pdf", "formats/html"]

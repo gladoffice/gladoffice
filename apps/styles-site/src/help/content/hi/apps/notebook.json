@@ -3,13 +3,7 @@
   "description": "Python या सर्वर के बिना Jupyter नोटबुक आउटपुट, चार्ट और तालिकाओं सहित पढ़ें। HTML, PDF या Python स्क्रिप्ट में सहेजें। मुफ़्त, ऑफ़लाइन, बिना अपलोड।",
   "h1": "Jupyter इंस्टॉल किए बिना Jupyter नोटबुक पढ़ें",
   "lead": "`.ipynb` खोलकर Markdown, हाइलाइट किया कोड और चार्ट तथा तालिकाओं सहित सहेजे आउटपुट देखें। वेब पृष्ठ, PDF या Python स्क्रिप्ट में सहेजें।",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "कोड चलाता है",
@@ -107,9 +101,5 @@
       "a": "हाँ। मानक प्रारूप की कोई भी नोटबुक अपने Markdown और आउटपुट के साथ खुलती है।"
     }
   ],
-  "related": [
-    "apps/text",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

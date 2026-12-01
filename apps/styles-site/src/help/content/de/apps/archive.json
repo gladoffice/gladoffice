@@ -3,12 +3,7 @@
   "description": "ZIP, 7z, TAR, GZ und TGZ im Browser ansehen, Dateien öffnen, Ordner extrahieren und als ZIP speichern. Kostenlos, ohne Upload oder Konto.",
   "h1": "ZIP-, 7z-, TAR- und GZ-Archive im Browser öffnen und entpacken",
   "lead": "Sehen Sie alle Dateien eines Archivs, öffnen Sie eine per Doppelklick in ihrer App, entpacken Sie einzelne oder alle Dateien und wandeln Sie 7z oder TAR in ZIP um.",
-  "fan": [
-    "tar",
-    "7z",
-    "zip",
-    "gz"
-  ],
+  "fan": ["tar", "7z", "zip", "gz"],
   "glance": [
     {
       "label": "Entpackt",
@@ -106,9 +101,5 @@
       "a": "Nein. Die App Archiv ist ein Betrachter und verändert das Archiv niemals. Sie können Dateien entpacken und das gesamte Archiv als ZIP speichern."
     }
   ],
-  "related": [
-    "apps/ebook",
-    "apps/doc",
-    "apps/image"
-  ]
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
 }

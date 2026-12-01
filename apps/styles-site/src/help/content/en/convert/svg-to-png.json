@@ -65,15 +65,11 @@
   "changes": [
     {
       "text": "The PNG is made of pixels. It looks sharp at its own size and blurry when enlarged, unlike the SVG.",
-      "src": [
-        "general: raster versus vector graphics"
-      ]
+      "src": ["general: raster versus vector graphics"]
     },
     {
       "text": "An SVG without a stated size may come out at a size your browser picks; the Image app uses 512 pixels when the browser gives none.",
-      "src": [
-        "packages/image-editor/src/codec.ts decode (naturalWidth || 512)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts decode (naturalWidth || 512)"]
     },
     {
       "text": "Animation and interactive parts of the SVG are not kept; you get one still image.",
@@ -84,9 +80,7 @@
     },
     {
       "text": "Fonts and images the SVG links to outside the file are not loaded, so text uses fonts installed on your device.",
-      "src": [
-        "general: SVG used as an image does not load external resources, W3C SVG Integration"
-      ]
+      "src": ["general: SVG used as an image does not load external resources, W3C SVG Integration"]
     },
     {
       "text": "The PNG has the SVG's own size. Image › Image size… can make it larger after the SVG opens, but that enlarges pixels, not the drawing, so edges get soft.",
@@ -124,9 +118,7 @@
     {
       "q": "Why does the text in my PNG use a different font?",
       "a": "A browser rendering an SVG as an image does not load fonts linked from outside the file. Text falls back to fonts installed on your device, unless the font is embedded in the SVG or the text is converted to paths.",
-      "src": [
-        "general: SVG used as an image does not load external resources, W3C SVG Integration"
-      ]
+      "src": ["general: SVG used as an image does not load external resources, W3C SVG Integration"]
     }
   ]
 }

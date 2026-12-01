@@ -61,9 +61,5 @@
       "a": "GladOffice non importa dump SQL. Esporta la tabella dal database in CSV, poi apri il CSV nell'[app Foglio di calcolo](apps/sheet)."
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

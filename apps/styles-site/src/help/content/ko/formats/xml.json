@@ -59,54 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "속성",
-      "주석",
-      "일반적인 용도"
-    ],
+    "columns": ["형식", "속성", "주석", "일반적인 용도"],
     "rows": [
       {
         "label": "XML",
-        "cells": [
-          "예",
-          "예",
-          "문서, 피드, 기업 데이터"
-        ]
+        "cells": ["예", "예", "문서, 피드, 기업 데이터"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "아니요",
-          "아니요",
-          "웹 API 및 앱 데이터"
-        ]
+        "cells": ["아니요", "아니요", "웹 API 및 앱 데이터"]
       },
       {
         "label": "YAML",
-        "cells": [
-          "아니요",
-          "예",
-          "설정 파일"
-        ]
+        "cells": ["아니요", "예", "설정 파일"]
       },
       {
         "label": "HTML",
-        "cells": [
-          "예",
-          "예",
-          "고정된 태그 집합을 사용하는 웹페이지"
-        ]
+        "cells": ["예", "예", "고정된 태그 집합을 사용하는 웹페이지"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/html",
-    "formats/svg",
-    "formats/musicxml"
-  ],
+  "related": ["formats/json", "formats/yaml", "formats/html", "formats/svg", "formats/musicxml"],
   "faq": [
     {
       "q": "여기서 SVG나 MusicXML 파일을 열 수 있나요?",

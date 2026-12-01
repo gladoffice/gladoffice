@@ -56,40 +56,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Compression",
-      "Destiné à"
-    ],
+    "columns": ["Format", "Compression", "Destiné à"],
     "rows": [
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli et transformations des contours",
-          "Sites web actuels"
-        ]
+        "cells": ["Brotli et transformations des contours", "Sites web actuels"]
       },
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, par table",
-          "Anciens sites, solution de repli"
-        ]
+        "cells": ["zlib, par table", "Anciens sites, solution de repli"]
       },
       {
         "label": "TTF ou OTF",
-        "cells": [
-          "Aucune",
-          "Installation sur ordinateur"
-        ]
+        "cells": ["Aucune", "Installation sur ordinateur"]
       }
     ]
   },
-  "related": [
-    "formats/woff",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "La police obtenue d’un WOFF2 est-elle identique à l’original ?",

@@ -65,53 +65,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Komentarze",
-      "Struktura",
-      "Typowe użycie"
-    ],
+    "columns": ["Format", "Komentarze", "Struktura", "Typowe użycie"],
     "rows": [
       {
         "label": "YAML",
-        "cells": [
-          "Tak",
-          "Wcięcia",
-          "Potoki CI, Kubernetes, Ansible"
-        ]
+        "cells": ["Tak", "Wcięcia", "Potoki CI, Kubernetes, Ansible"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "Nie",
-          "Nawiasy i cudzysłowy",
-          "Internetowe API, dane aplikacji"
-        ]
+        "cells": ["Nie", "Nawiasy i cudzysłowy", "Internetowe API, dane aplikacji"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "Tak",
-          "Sekcje w nawiasach kwadratowych",
-          "Ustawienia projektu, np. `Cargo.toml`"
-        ]
+        "cells": ["Tak", "Sekcje w nawiasach kwadratowych", "Ustawienia projektu, np. `Cargo.toml`"]
       },
       {
         "label": "INI",
-        "cells": [
-          "Tak",
-          "Sekcje i wiersze key = value",
-          "Starsze ustawienia Windows i aplikacji"
-        ]
+        "cells": ["Tak", "Sekcje i wiersze key = value", "Starsze ustawienia Windows i aplikacji"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/toml",
-    "formats/xml",
-    "formats/ini"
-  ],
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
   "faq": [
     {
       "q": "Czy Kod i tekst sprawdza YAML podczas pisania?",

@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.msg`",
-      "src": [
-        "apps/web/src/file-kind.ts email"
-      ]
+      "src": ["apps/web/src/file-kind.ts email"]
     },
     {
       "label": "Media type",
@@ -23,24 +21,17 @@
     {
       "label": "Made by",
       "value": "Microsoft",
-      "src": [
-        "general: Microsoft Open Specifications [MS-OXMSG]"
-      ]
+      "src": ["general: Microsoft Open Specifications [MS-OXMSG]"]
     },
     {
       "label": "Kind of file",
       "value": "A compound file (the container of old Office files) holding MAPI property streams",
-      "src": [
-        "general: Microsoft [MS-OXMSG] and [MS-CFB]",
-        "packages/viewer-email/src/msg.ts"
-      ]
+      "src": ["general: Microsoft [MS-OXMSG] and [MS-CFB]", "packages/viewer-email/src/msg.ts"]
     },
     {
       "label": "Specification",
       "value": "[MS-OXMSG], Outlook Item (.msg) File Format",
-      "src": [
-        "general: Microsoft Open Specifications [MS-OXMSG]"
-      ]
+      "src": ["general: Microsoft Open Specifications [MS-OXMSG]"]
     }
   ],
   "sections": [
@@ -50,26 +41,18 @@
         "Outlook stores a message as a set of properties: subject, sender, recipients, the bodies and the attachments. An MSG file keeps those properties in a compound file, the same container `.doc` and `.xls` files use.",
         "Unlike [EML](formats/eml), MSG is not an internet standard. Outside Outlook, few mail programs open it, which is why people often need to convert MSG to EML or PDF."
       ],
-      "src": [
-        "general: Microsoft [MS-OXMSG] and [MS-CFB]"
-      ]
+      "src": ["general: Microsoft [MS-OXMSG] and [MS-CFB]"]
     },
     {
       "h2": "What is inside",
       "list": [
         {
           "text": "The subject, sender, To and Cc recipients and the sent time as MAPI properties.",
-          "src": [
-            "general: Microsoft [MS-OXMSG]",
-            "packages/viewer-email/src/msg.ts readMessage"
-          ]
+          "src": ["general: Microsoft [MS-OXMSG]", "packages/viewer-email/src/msg.ts readMessage"]
         },
         {
           "text": "The body as plain text, HTML or compressed RTF; Outlook often stores more than one.",
-          "src": [
-            "general: Microsoft [MS-OXMSG] and [MS-OXRTFCP]",
-            "docs/spec/viewers.md › Email"
-          ]
+          "src": ["general: Microsoft [MS-OXMSG] and [MS-OXRTFCP]", "docs/spec/viewers.md › Email"]
         },
         {
           "text": "Attachments, each in its own storage. An attached email is a whole message nested inside.",
@@ -92,65 +75,38 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Standard",
-      "Readable as text",
-      "Opens in"
-    ],
+    "columns": ["Format", "Standard", "Readable as text", "Opens in"],
     "rows": [
       {
         "label": "MSG",
-        "cells": [
-          "Microsoft format",
-          "No, binary",
-          "Outlook, the GladOffice Email app"
-        ]
+        "cells": ["Microsoft format", "No, binary", "Outlook, the GladOffice Email app"]
       },
       {
         "label": "EML",
-        "cells": [
-          "Internet standard",
-          "Yes",
-          "Most mail programs"
-        ]
+        "cells": ["Internet standard", "Yes", "Most mail programs"]
       },
       {
         "label": "PST",
-        "cells": [
-          "Microsoft format",
-          "No, binary",
-          "Outlook (a whole mailbox)"
-        ]
+        "cells": ["Microsoft format", "No, binary", "Outlook (a whole mailbox)"]
       }
     ],
-    "src": [
-      "general: Microsoft [MS-OXMSG] and [MS-PST]; RFC 5322",
-      "docs/spec/viewers.md › Email"
-    ]
+    "src": ["general: Microsoft [MS-OXMSG] and [MS-PST]; RFC 5322", "docs/spec/viewers.md › Email"]
   },
   "faq": [
     {
       "q": "Why does my MSG file show no message text?",
       "a": "Some messages keep their body only as compressed RTF, which the Email app does not read. Most messages also store a plain-text or HTML body, and that one is shown.",
-      "src": [
-        "docs/spec/viewers.md › Email",
-        "packages/viewer-email/src/msg.ts"
-      ]
+      "src": ["docs/spec/viewers.md › Email", "packages/viewer-email/src/msg.ts"]
     },
     {
       "q": "Can I open a PST mailbox?",
       "a": "No. The Email app opens single messages: `.msg` and `.eml` files.",
-      "src": [
-        "apps/web/src/file-kind.ts email"
-      ]
+      "src": ["apps/web/src/file-kind.ts email"]
     },
     {
       "q": "What happens to an email attached to an MSG?",
       "a": "The Email app turns it into an `.eml` attachment that you can open in a new tab or save.",
-      "src": [
-        "packages/viewer-email/src/msg.ts an attached message becomes an eml"
-      ]
+      "src": ["packages/viewer-email/src/msg.ts an attached message becomes an eml"]
     }
   ],
   "related": ["formats/eml", "formats/pdf", "formats/html"]

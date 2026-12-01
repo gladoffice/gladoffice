@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Komprimierung",
-      "Spielt auf",
-      "Geeignet für"
-    ],
+    "columns": ["Format", "Komprimierung", "Spielt auf", "Geeignet für"],
     "rows": [
       {
         "label": "MP3",
@@ -104,11 +99,7 @@
       },
       {
         "label": "WAV",
-        "cells": [
-          "Keine",
-          "Jedem Audioprogramm",
-          "Bearbeiten und Aufnehmen"
-        ]
+        "cells": ["Keine", "Jedem Audioprogramm", "Bearbeiten und Aufnehmen"]
       }
     ]
   },
@@ -122,9 +113,5 @@
       "a": "Nein. Das Lizenzprogramm für die MP3-Patente endete 2017, und jeder darf einen MP3-Encoder oder -Decoder schreiben."
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/m4a",
-    "formats/flac"
-  ]
+  "related": ["formats/wav", "formats/m4a", "formats/flac"]
 }

@@ -67,50 +67,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kompresja",
-      "Przezroczystość",
-      "Animacja"
-    ],
+    "columns": ["Format", "Kompresja", "Przezroczystość", "Animacja"],
     "rows": [
       {
         "label": "WebP",
-        "cells": [
-          "Stratny lub bezstratny",
-          "Tak",
-          "Tak"
-        ]
+        "cells": ["Stratny lub bezstratny", "Tak", "Tak"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Stratna",
-          "Nie",
-          "Nie"
-        ]
+        "cells": ["Stratna", "Nie", "Nie"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Bezstratna",
-          "Tak",
-          "Tylko jako APNG"
-        ]
+        "cells": ["Bezstratna", "Tak", "Tylko jako APNG"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Stratny lub bezstratny",
-          "Tak",
-          "Tak"
-        ]
+        "cells": ["Stratny lub bezstratny", "Tak", "Tak"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/png",
-    "formats/avif"
-  ]
+  "related": ["formats/jpg", "formats/png", "formats/avif"]
 }

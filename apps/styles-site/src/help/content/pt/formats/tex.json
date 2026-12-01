@@ -67,9 +67,5 @@
       "a": "A verificação usa o corretor do navegador, que não conhece LaTeX, então pode marcar nomes de comandos. Fica desativada até você ativar."
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/pdf",
-    "formats/txt"
-  ]
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
 }

@@ -51,9 +51,5 @@
       "text": "Lo apre e salva come testo semplice, senza eseguirlo, e ne converte i terminatori di riga."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

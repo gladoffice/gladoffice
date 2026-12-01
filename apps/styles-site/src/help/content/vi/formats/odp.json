@@ -61,40 +61,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Tiêu chuẩn",
-      "Mặc định trong"
-    ],
+    "columns": ["Định dạng", "Tiêu chuẩn", "Mặc định trong"],
     "rows": [
       {
         "label": "ODP",
-        "cells": [
-          "OASIS, ISO/IEC 26300",
-          "LibreOffice Impress"
-        ]
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "ECMA-376, ISO/IEC 29500",
-          "PowerPoint"
-        ]
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
       },
       {
         "label": "KEY",
-        "cells": [
-          "Không có, riêng của Apple",
-          "Keynote"
-        ]
+        "cells": ["Không có, riêng của Apple", "Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/ppt",
-    "formats/key"
-  ],
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
   "faq": [
     {
       "q": "ODP có giữ mọi thứ khi sửa trong GladOffice không?",

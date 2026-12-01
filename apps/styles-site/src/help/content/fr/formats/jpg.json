@@ -70,52 +70,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Compression",
-      "Transparence",
-      "S’ouvre dans"
-    ],
+    "columns": ["Format", "Compression", "Transparence", "S’ouvre dans"],
     "rows": [
       {
         "label": "JPG",
-        "cells": [
-          "Avec perte",
-          "Non",
-          "Tous les navigateurs et programmes"
-        ]
+        "cells": ["Avec perte", "Non", "Tous les navigateurs et programmes"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Sans perte",
-          "Oui",
-          "Tous les navigateurs et programmes"
-        ]
+        "cells": ["Sans perte", "Oui", "Tous les navigateurs et programmes"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Avec ou sans perte",
-          "Oui",
-          "Navigateurs actuels, plupart des programmes"
-        ]
+        "cells": ["Avec ou sans perte", "Oui", "Navigateurs actuels, plupart des programmes"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Avec ou sans perte",
-          "Oui",
-          "Navigateurs actuels, moins de programmes"
-        ]
+        "cells": ["Avec ou sans perte", "Oui", "Navigateurs actuels, moins de programmes"]
       },
       {
         "label": "HEIC",
-        "cells": [
-          "Avec perte",
-          "Oui",
-          "Appareils Apple, certains autres systèmes"
-        ]
+        "cells": ["Avec perte", "Oui", "Appareils Apple, certains autres systèmes"]
       }
     ]
   },
@@ -133,9 +108,5 @@
       "a": "Réenregistrez l’image en JPEG avec une qualité inférieure : le volet **Options JPEG** indique la taille du fichier lorsque vous déplacez le curseur. Image › Taille de l’image… réduit ses dimensions en pixels."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/heic"
-  ]
+  "related": ["formats/png", "formats/webp", "formats/heic"]
 }

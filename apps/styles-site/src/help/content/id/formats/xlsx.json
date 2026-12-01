@@ -66,62 +66,31 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Isi",
-      "Makro",
-      "Paling cocok untuk"
-    ],
+    "columns": ["Format", "Isi", "Makro", "Paling cocok untuk"],
     "rows": [
       {
         "label": "XLSX",
-        "cells": [
-          "ZIP berisi bagian XML",
-          "Tidak",
-          "Buku kerja yang Anda bagikan dan edit"
-        ]
+        "cells": ["ZIP berisi bagian XML", "Tidak", "Buku kerja yang Anda bagikan dan edit"]
       },
       {
         "label": "XLSM",
-        "cells": [
-          "ZIP berisi bagian XML",
-          "Ya",
-          "Buku kerja dengan makro VBA"
-        ]
+        "cells": ["ZIP berisi bagian XML", "Ya", "Buku kerja dengan makro VBA"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Berkas biner",
-          "Ya",
-          "Excel 97 hingga 2003"
-        ]
+        "cells": ["Berkas biner", "Ya", "Excel 97 hingga 2003"]
       },
       {
         "label": "ODS",
-        "cells": [
-          "ZIP berisi bagian XML",
-          "Ya",
-          "Pengguna LibreOffice dan OpenDocument"
-        ]
+        "cells": ["ZIP berisi bagian XML", "Ya", "Pengguna LibreOffice dan OpenDocument"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Teks biasa",
-          "Tidak",
-          "Memindahkan data antarprogram"
-        ]
+        "cells": ["Teks biasa", "Tidak", "Memindahkan data antarprogram"]
       }
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "formats/gladsheet"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
   "faq": [
     {
       "q": "Mengapa berkas XLSX saya terbuka sebagai arsip ZIP?",

@@ -51,9 +51,5 @@
       "text": "Membuka dan menyimpan sebagai teks biasa tanpa menjalankannya, serta mengonversi akhir baris."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

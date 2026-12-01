@@ -47,12 +47,7 @@
       "text": "Los fotogramas que no cambian se fusionan en uno más largo, para que las diapositivas fijas ocupen poco."
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "¿Cómo mantengo pequeño el GIF?",

@@ -61,47 +61,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Arsip di dalamnya",
-      "Dibuka di GladOffice"
-    ],
+    "columns": ["Format", "Arsip di dalamnya", "Dibuka di GladOffice"],
     "rows": [
       {
         "label": "CBZ",
-        "cells": [
-          "ZIP",
-          "Ya"
-        ]
+        "cells": ["ZIP", "Ya"]
       },
       {
         "label": "CBR",
-        "cells": [
-          "RAR",
-          "Tidak"
-        ]
+        "cells": ["RAR", "Tidak"]
       },
       {
         "label": "CB7",
-        "cells": [
-          "7z",
-          "Tidak"
-        ]
+        "cells": ["7z", "Tidak"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Tidak ada, halaman dalam satu dokumen",
-          "Ya, di aplikasi PDF"
-        ]
+        "cells": ["Tidak ada, halaman dalam satu dokumen", "Ya, di aplikasi PDF"]
       }
     ]
   },
-  "related": [
-    "formats/zip",
-    "formats/epub",
-    "formats/pdf"
-  ],
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
   "faq": [
     {
       "q": "Bagaimana cara melihat berkas di dalam CBZ?",

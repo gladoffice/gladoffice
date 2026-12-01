@@ -61,9 +61,5 @@
       "a": "Nee. INI heeft niet één standaard, dus Code en tekst biedt er geen omzetting voor aan. TOML, een strenger formaat dat erop lijkt, kan worden omgezet naar JSON, YAML en XML."
     }
   ],
-  "related": [
-    "formats/toml",
-    "formats/yaml",
-    "formats/txt"
-  ]
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
 }

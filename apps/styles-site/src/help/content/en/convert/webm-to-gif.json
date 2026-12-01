@@ -7,33 +7,23 @@
   "why": {
     "h2": "Why convert WebM to GIF",
     "text": "Browser-based screen recorders and the browser's own recorder save WebM. Many issue trackers, chat apps and document editors show a GIF inline but not a WebM.",
-    "src": [
-      "general: MediaStream Recording API, W3C",
-      "general: GIF89a, inline animated images"
-    ]
+    "src": ["general: MediaStream Recording API, W3C", "general: GIF89a, inline animated images"]
   },
   "steps": [
     {
       "title": "Open your video",
       "text": "Press **Open Video** on this page and choose your `.webm` file.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/file-kind.ts video"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/file-kind.ts video"]
     },
     {
       "title": "Let it measure the recording",
       "text": "A WebM from a recorder often has no length in its header. The Video app finds the length before you play, so the timeline and the markers work.",
-      "src": [
-        "packages/viewer-video/src/viewer.svelte.ts loaded"
-      ]
+      "src": ["packages/viewer-video/src/viewer.svelte.ts loaded"]
     },
     {
       "title": "Mark the part",
       "text": "Press **Set start** and **Set end** around the seconds you want in the GIF.",
-      "src": [
-        "packages/viewer-video/src/locales/en.ts markStart, markEnd"
-      ]
+      "src": ["packages/viewer-video/src/locales/en.ts markStart, markEnd"]
     },
     {
       "title": "Save as GIF",
@@ -47,9 +37,7 @@
   "kept": [
     {
       "text": "The part you marked, one frame every 1/15 of a second.",
-      "src": [
-        "packages/viewer-video/src/gif.ts gifTimes"
-      ]
+      "src": ["packages/viewer-video/src/gif.ts gifTimes"]
     },
     {
       "text": "The real timing, even when a recording's frame rate varies: frames are taken by time, not counted.",
@@ -60,36 +48,25 @@
     },
     {
       "text": "The image size, up to 480 px wide.",
-      "src": [
-        "packages/viewer-video/src/gif.ts gifSize"
-      ]
+      "src": ["packages/viewer-video/src/gif.ts gifSize"]
     }
   ],
   "changes": [
     {
       "text": "Transparent areas of a WebM with an alpha channel are not kept transparent; the GIF has no transparent colour.",
-      "src": [
-        "packages/viewer-video/src/gif.ts writeFrame (palette, delay, repeat only)"
-      ]
+      "src": ["packages/viewer-video/src/gif.ts writeFrame (palette, delay, repeat only)"]
     },
     {
       "text": "A recording wider than 480 px is scaled down: 1280 × 720 becomes 480 × 270.",
-      "src": [
-        "packages/viewer-video/src/gif.ts gifSize"
-      ]
+      "src": ["packages/viewer-video/src/gif.ts gifSize"]
     },
     {
       "text": "Each frame has at most 256 colours.",
-      "src": [
-        "packages/viewer-video/src/gif.ts quantize 256"
-      ]
+      "src": ["packages/viewer-video/src/gif.ts quantize 256"]
     },
     {
       "text": "The sound is dropped, and the GIF loops forever.",
-      "src": [
-        "general: GIF89a specification",
-        "packages/viewer-video/src/gif.ts repeat: 0"
-      ]
+      "src": ["general: GIF89a specification", "packages/viewer-video/src/gif.ts repeat: 0"]
     }
   ],
   "sections": [
@@ -115,9 +92,7 @@
     {
       "q": "Does it work in every browser?",
       "a": "Yes, in every browser that plays the WebM. Animated GIF needs no video encoder from the browser, so it is always in Save As.",
-      "src": [
-        "packages/viewer-video/src/formats.ts videoFormats gif always"
-      ]
+      "src": ["packages/viewer-video/src/formats.ts videoFormats gif always"]
     }
   ]
 }

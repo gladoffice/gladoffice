@@ -3,13 +3,7 @@
   "description": "Upravujte text PDF, vyplňujte a podepisujte formuláře, slučujte, dělte a komprimujte PDF, rozpoznávejte skeny a převádějte na Word, Excel či PowerPoint.",
   "h1": "Upravujte, podepisujte a převádějte PDF bez nahrávání",
   "lead": "**Editor PDF zdarma.** Měňte text, vyplňujte a podepisujte formuláře, komentujte, slučujte a rozdělujte soubory, rozpoznávejte naskenovaný text a převádějte na Word, Excel či PowerPoint.",
-  "fan": [
-    "docx",
-    "xlsx",
-    "pdf",
-    "pptx",
-    "jpg"
-  ],
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
   "glance": [
     {
       "label": "Vytváří PDF z",
@@ -144,11 +138,5 @@
       "a": "Ne. **Podepsat** vloží obrázek podpisu. Digitální podpis, s nímž může příjemce ověřit, zda se dokument změnil, vytvoříte příkazem Chránit › **Podepsat** s digitální identitou."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/slides",
-    "apps/image",
-    "apps/ebook"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
 }

@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Opmerkingen",
-      "Leesbaarheid",
-      "Gangbaar gebruik"
-    ],
+    "columns": ["Formaat", "Opmerkingen", "Leesbaarheid", "Gangbaar gebruik"],
     "rows": [
       {
         "label": "JSON",
@@ -102,19 +97,11 @@
       },
       {
         "label": "XML",
-        "cells": [
-          "Ja",
-          "Tags met attributen",
-          "Documenten, feeds, oudere gegevensuitwisseling"
-        ]
+        "cells": ["Ja", "Tags met attributen", "Documenten, feeds, oudere gegevensuitwisseling"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Nee",
-          "Eén rij per regel",
-          "Tabellen met records"
-        ]
+        "cells": ["Nee", "Eén rij per regel", "Tabellen met records"]
       }
     ]
   },
@@ -128,11 +115,5 @@
       "a": "Het kan een opmerking, afsluitende komma of enkele aanhalingstekens bevatten, die JSON niet toestaat. Voor CSV moeten de gegevens een lijst records zijn; voor TOML een object op het hoogste niveau."
     }
   ],
-  "related": [
-    "formats/yaml",
-    "formats/toml",
-    "formats/xml",
-    "formats/csv",
-    "formats/ipynb"
-  ]
+  "related": ["formats/yaml", "formats/toml", "formats/xml", "formats/csv", "formats/ipynb"]
 }

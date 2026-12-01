@@ -3,13 +3,7 @@
   "description": "Lisez EPUB, MOBI, AZW3, FB2 et CBZ avec signets et notes. Convertissez EPUB en AZW3 pour Kindle, PDF ou Word. Hors ligne, sans compte.",
   "h1": "Lisez des livres EPUB, MOBI et Kindle dans votre navigateur",
   "lead": "**Lecteur de livres numériques gratuit.** Une lecture paisible avec sommaire, signets, surlignages et notes. Réglez taille de police, interligne et couleur de page ; convertissez en AZW3 pour Kindle, PDF pour imprimer ou Word pour modifier.",
-  "fan": [
-    "mobi",
-    "azw3",
-    "epub",
-    "fb2",
-    "cbz"
-  ],
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
   "glance": [
     {
       "label": "Bandes dessinées (CBZ)",
@@ -91,10 +85,5 @@
       "a": "Les chapitres s’affichent dans un environnement isolé où les scripts ne peuvent pas s’exécuter ; le lecteur ne charge jamais les images ou autres contenus Internet référencés par un livre. Les liens ne s’ouvrent qu’à votre clic, dans un nouvel onglet."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/pdf",
-    "apps/text",
-    "apps/archive"
-  ]
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
 }

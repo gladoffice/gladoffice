@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "담는 내용",
-      "압축"
-    ],
+    "columns": ["형식", "담는 내용", "압축"],
     "rows": [
       {
         "label": "GZ",
-        "cells": [
-          "파일 하나",
-          "Deflate"
-        ]
+        "cells": ["파일 하나", "Deflate"]
       },
       {
         "label": "TAR.GZ / TGZ",
-        "cells": [
-          "여러 파일을 담은 TAR",
-          "TAR 전체에 Deflate 적용"
-        ]
+        "cells": ["여러 파일을 담은 TAR", "TAR 전체에 Deflate 적용"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "여러 파일",
-          "파일별로 Deflate 적용"
-        ]
+        "cells": ["여러 파일", "파일별로 Deflate 적용"]
       },
       {
         "label": "TAR.BZ2, TAR.XZ",
-        "cells": [
-          "여러 파일을 담은 TAR",
-          "bzip2 또는 xz, GladOffice에서 열 수 없음"
-        ]
+        "cells": ["여러 파일을 담은 TAR", "bzip2 또는 xz, GladOffice에서 열 수 없음"]
       }
     ]
   },
-  "related": [
-    "formats/tar",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
 }

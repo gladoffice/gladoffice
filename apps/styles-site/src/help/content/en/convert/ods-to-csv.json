@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert ODS to CSV",
     "text": "Public bodies often publish tables as ODS because it is an open standard. Data tools, databases and programming languages read CSV much more widely than ODS.",
-    "src": [
-      "general: OASIS OpenDocument Format, ISO/IEC 26300; RFC 4180"
-    ]
+    "src": ["general: OASIS OpenDocument Format, ISO/IEC 26300; RFC 4180"]
   },
   "steps": [
     {
@@ -24,9 +22,7 @@
     {
       "title": "Pick the sheet",
       "text": "Click the tab of the sheet you need. A CSV holds one sheet.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts activeSheetCsvRequest"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts activeSheetCsvRequest"]
     },
     {
       "title": "Export CSV",
@@ -40,51 +36,36 @@
   "kept": [
     {
       "text": "Every value of the sheet as displayed, including formula results.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv withoutFormulaView"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv withoutFormulaView"]
     },
     {
       "text": "Text in any language, written as UTF-8 with a byte-order mark.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › File › Export CSV"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › File › Export CSV"]
     },
     {
       "text": "Line breaks and commas inside cells, quoted so each cell stays one field.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts csvField"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts csvField"]
     }
   ],
   "changes": [
     {
       "text": "Only the active sheet is exported.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts activeSheetCsvRequest"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts activeSheetCsvRequest"]
     },
     {
       "text": "Styles, merged cells, comments and charts are not part of a CSV.",
-      "src": [
-        "general: RFC 4180",
-        "apps/sheets/src/renderer/csv-export.ts"
-      ]
+      "src": ["general: RFC 4180", "apps/sheets/src/renderer/csv-export.ts"]
     },
     {
       "text": "Rows end with Windows line endings (CRLF).",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts csvFromDisplayRows"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts csvFromDisplayRows"]
     }
   ],
   "faq": [
     {
       "q": "The CSV has a few lines of notes at the top. How do I remove them?",
       "a": "Delete those rows in the sheet before you export. The export writes the sheet from its first row.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv"]
     },
     {
       "q": "Can I choose semicolons as the delimiter?",

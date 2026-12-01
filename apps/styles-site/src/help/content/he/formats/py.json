@@ -57,12 +57,7 @@
       "text": "פותח ושומר אותו עם הדגשת Python, בלי להריץ אותו."
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "למה קוד ה-Python שלי מפסיק לפעול אחרי עריכה?",

@@ -3,13 +3,7 @@
   "description": "Edite texto PDF, preencha e assine formulários, una, divida, comprima, reconheça texto digitalizado e converta em Word, Excel ou PowerPoint. No navegador.",
   "h1": "Edite, assine e converta PDFs sem enviá-los",
   "lead": "**Editor PDF grátis.** Altere texto, preencha e assine formulários, adicione comentários, una e divida arquivos, reconheça texto digitalizado e converta em Word, Excel ou PowerPoint.",
-  "fan": [
-    "docx",
-    "xlsx",
-    "pdf",
-    "pptx",
-    "jpg"
-  ],
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
   "glance": [
     {
       "label": "Cria PDFs a partir de",
@@ -144,11 +138,5 @@
       "a": "Não. **Assinar** insere uma imagem da sua assinatura. Para criar uma assinatura digital, com a qual o leitor pode verificar se houve alterações, use Proteger › **Assinar** com uma identidade digital."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/slides",
-    "apps/image",
-    "apps/ebook"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
 }

@@ -56,40 +56,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "压缩方式",
-      "用途"
-    ],
+    "columns": ["格式", "压缩方式", "用途"],
     "rows": [
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli和轮廓变换",
-          "现代网站"
-        ]
+        "cells": ["Brotli和轮廓变换", "现代网站"]
       },
       {
         "label": "WOFF",
-        "cells": [
-          "各表分别用zlib压缩",
-          "旧网站、备用格式"
-        ]
+        "cells": ["各表分别用zlib压缩", "旧网站、备用格式"]
       },
       {
         "label": "TTF或OTF",
-        "cells": [
-          "无",
-          "安装到电脑"
-        ]
+        "cells": ["无", "安装到电脑"]
       }
     ]
   },
-  "related": [
-    "formats/woff",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "从WOFF2得到的字体与原字体相同吗？",

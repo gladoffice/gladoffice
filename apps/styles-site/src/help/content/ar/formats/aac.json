@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "الصيغة",
-      "الصوت",
-      "الحاوية",
-      "الوسوم والغلاف"
-    ],
+    "columns": ["الصيغة", "الصوت", "الحاوية", "الوسوم والغلاف"],
     "rows": [
       {
         "label": "AAC",
-        "cells": [
-          "AAC",
-          "لا توجد (إطارات ADTS)",
-          "نادرًا"
-        ]
+        "cells": ["AAC", "لا توجد (إطارات ADTS)", "نادرًا"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC أو Apple Lossless",
-          "MP4",
-          "نعم"
-        ]
+        "cells": ["AAC أو Apple Lossless", "MP4", "نعم"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "لا توجد (إطارات MP3)",
-          "نعم، ID3"
-        ]
+        "cells": ["MP3", "لا توجد (إطارات MP3)", "نعم، ID3"]
       }
     ]
   },
@@ -106,9 +89,5 @@
       "a": "ليس في GladOffice. يفك تطبيق «صوت» ترميز الصوت ويعيد ترميزه بمعدل 192 kbit/s عند حفظ M4A، مما يفقد قليلًا من التفاصيل."
     }
   ],
-  "related": [
-    "formats/m4a",
-    "formats/mp3",
-    "formats/opus"
-  ]
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
 }

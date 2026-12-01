@@ -67,9 +67,5 @@
       "a": "スペルチェックはLaTeXを認識しないブラウザー内蔵の機能を使うため、コマンド名を指摘することがあります。有効にするまでは無効です。"
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/pdf",
-    "formats/txt"
-  ]
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
 }

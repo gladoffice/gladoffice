@@ -3,12 +3,7 @@
   "description": "Consulta modelos GLB, glTF, OBJ y STL en tu navegador: órbita, malla, tamaño y número de triángulos. Convierte entre GLB, OBJ y STL. Gratis, sin subirlos.",
   "h1": "Consulta y convierte modelos 3D en tu navegador",
   "lead": "Abre un archivo GLB, glTF, OBJ o STL, gíralo, comprueba su tamaño y triángulos y guárdalo como GLB, OBJ o STL.",
-  "fan": [
-    "obj",
-    "gltf",
-    "glb",
-    "stl"
-  ],
+  "fan": ["obj", "gltf", "glb", "stl"],
   "glance": [
     {
       "label": "Archivos glTF",
@@ -107,9 +102,5 @@
       "a": "No. La aplicación Modelo 3D permite ver y convertir. Su menú Archivo tiene Abrir y Guardar como, pero no Guardar."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/image",
-    "apps/design"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

@@ -3,13 +3,7 @@
   "description": "Lesen Sie EPUB, MOBI, AZW3, FB2 und CBZ im Browser mit Lesezeichen und Notizen. Wandeln Sie EPUB in AZW3 für Kindle, PDF oder Word um. Offline, ohne Konto.",
   "h1": "EPUB-, MOBI- und Kindle-Bücher im Browser lesen",
   "lead": "**Kostenloser E-Book-Reader.** Eine ruhige Leseansicht mit Inhaltsverzeichnis, Lesezeichen, Hervorhebungen und Notizen. Ändern Sie Schriftgröße, Zeilenabstand und Seitenfarbe und wandeln Sie Bücher in AZW3 für Kindle, PDF zum Drucken oder Word zum Bearbeiten um.",
-  "fan": [
-    "mobi",
-    "azw3",
-    "epub",
-    "fb2",
-    "cbz"
-  ],
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
   "glance": [
     {
       "label": "Comics (CBZ)",
@@ -91,10 +85,5 @@
       "a": "Buchkapitel werden in einer Sandbox angezeigt, in der keine Skripte laufen können. Der Reader lädt niemals Bilder oder andere Internetinhalte nach, auf die ein Buch verweist. Links im Buch öffnen sich nur nach Ihrem Klick in einem neuen Tab."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/pdf",
-    "apps/text",
-    "apps/archive"
-  ]
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
 }

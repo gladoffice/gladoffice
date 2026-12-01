@@ -63,42 +63,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "ผู้สร้าง",
-      "มาตรฐานที่เผยแพร่",
-      "GladOffice บันทึกได้"
-    ],
+    "columns": ["รูปแบบ", "ผู้สร้าง", "มาตรฐานที่เผยแพร่", "GladOffice บันทึกได้"],
     "rows": [
       {
         "label": "KEY",
-        "cells": [
-          "Apple",
-          "ไม่มี",
-          "ไม่ได้ เปิดเป็น PPTX"
-        ]
+        "cells": ["Apple", "ไม่มี", "ไม่ได้ เปิดเป็น PPTX"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Microsoft",
-          "ECMA-376, ISO/IEC 29500",
-          "ได้"
-        ]
+        "cells": ["Microsoft", "ECMA-376, ISO/IEC 29500", "ได้"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OASIS",
-          "ISO/IEC 26300",
-          "ได้ ผ่านตัวแปลง"
-        ]
+        "cells": ["OASIS", "ISO/IEC 26300", "ได้ ผ่านตัวแปลง"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/ppt"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/ppt"]
 }

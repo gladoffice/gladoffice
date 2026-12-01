@@ -72,9 +72,5 @@
       "a": "아니요. 구문 강조와 괄호 대응은 제공하지만 린터나 서식 지정기는 없습니다."
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

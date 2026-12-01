@@ -3,12 +3,7 @@
   "description": "ブラウザーでGLB、glTF、OBJ、STLを表示。回転、ワイヤーフレーム、サイズと三角形数を確認し、GLB、OBJ、STL間で変換できます。無料、アップロードなし。",
   "h1": "ブラウザーで3Dモデルを表示・変換",
   "lead": "GLB、glTF、OBJ、STLを開き、回転してサイズや三角形を確認し、GLB、OBJ、STLとして保存できます。",
-  "fan": [
-    "obj",
-    "gltf",
-    "glb",
-    "stl"
-  ],
+  "fan": ["obj", "gltf", "glb", "stl"],
   "glance": [
     {
       "label": "glTFファイル",
@@ -107,9 +102,5 @@
       "a": "いいえ。3Dモデルアプリは表示と変換を行います。ファイルメニューには開くと名前を付けて保存があり、保存はありません。"
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/image",
-    "apps/design"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

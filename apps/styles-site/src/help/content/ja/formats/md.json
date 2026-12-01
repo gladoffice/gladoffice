@@ -86,12 +86,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "内容",
-      "編集ソフト",
-      "適した用途"
-    ],
+    "columns": ["形式", "内容", "編集ソフト", "適した用途"],
     "rows": [
       {
         "label": "Markdown",
@@ -103,11 +98,7 @@
       },
       {
         "label": "プレーンテキスト",
-        "cells": [
-          "書式のないテキスト",
-          "任意のテキストエディター",
-          "短いメモやデータ"
-        ]
+        "cells": ["書式のないテキスト", "任意のテキストエディター", "短いメモやデータ"]
       },
       {
         "label": "HTML",
@@ -127,12 +118,7 @@
       }
     ]
   },
-  "related": [
-    "formats/html",
-    "formats/txt",
-    "formats/docx",
-    "formats/epub"
-  ],
+  "related": ["formats/html", "formats/txt", "formats/docx", "formats/epub"],
   "faq": [
     {
       "q": ".mdと.markdownは同じですか？",

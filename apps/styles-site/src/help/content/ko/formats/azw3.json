@@ -63,32 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "케이블로 Kindle에 복사",
-      "GladOffice에서 열기"
-    ],
+    "columns": ["형식", "케이블로 Kindle에 복사", "GladOffice에서 열기"],
     "rows": [
       {
         "label": "AZW3",
-        "cells": [
-          "가능",
-          "DRM이 없으면 가능"
-        ]
+        "cells": ["가능", "DRM이 없으면 가능"]
       },
       {
         "label": "MOBI",
-        "cells": [
-          "가능",
-          "DRM이 없으면 가능"
-        ]
+        "cells": ["가능", "DRM이 없으면 가능"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "불가능",
-          "DRM이 없으면 가능"
-        ]
+        "cells": ["불가능", "DRM이 없으면 가능"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "KF8이라고도 하는 AZW3를 저장합니다. Kindle 기기는 케이블로 복사한 이 파일을 읽을 수 있습니다. GladOffice는 이전 MOBI 형식이나 KFX를 저장하지 않습니다."
     }
   ],
-  "related": [
-    "formats/mobi",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/mobi", "formats/epub", "formats/fb2"]
 }

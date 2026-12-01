@@ -3,13 +3,7 @@
   "description": "Dessinez formes et tracés, animez par images clés, articulez des personnages avec des os, puis exportez en SVG, PNG, Lottie, MP4 ou GIF.",
   "h1": "Dessinez et animez des graphiques SVG dans votre navigateur",
   "lead": "Dessinez avec formes, tracés et texte, puis animez-les sur une chronologie. Le fichier enregistré est un `.svg` ordinaire, affichable et lisible par tous les navigateurs ; l’éditeur SVG vectoriel le rouvre avec ses images clés.",
-  "fan": [
-    "png",
-    "gif",
-    "svg",
-    "json",
-    "mp4"
-  ],
+  "fan": ["png", "gif", "svg", "json", "mp4"],
   "glance": [
     {
       "label": "Modes",
@@ -134,9 +128,5 @@
       "a": "Ils nécessitent du mouvement. Sans images clés, le dessin indique « Ajoutez une animation pour exporter une vidéo ou un GIF. » Passez d’abord à Animation et modifiez un élément à un autre instant de la chronologie."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/movie",
-    "apps/image"
-  ]
+  "related": ["apps/design", "apps/movie", "apps/image"]
 }

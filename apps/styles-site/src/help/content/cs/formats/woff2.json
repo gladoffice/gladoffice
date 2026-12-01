@@ -56,40 +56,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Komprese",
-      "Pro"
-    ],
+    "columns": ["Formát", "Komprese", "Pro"],
     "rows": [
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli a transformace obrysů",
-          "Dnešní weby"
-        ]
+        "cells": ["Brotli a transformace obrysů", "Dnešní weby"]
       },
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, po tabulkách",
-          "Starší weby, záložní možnost"
-        ]
+        "cells": ["zlib, po tabulkách", "Starší weby, záložní možnost"]
       },
       {
         "label": "TTF nebo OTF",
-        "cells": [
-          "Žádné",
-          "Instalace na počítač"
-        ]
+        "cells": ["Žádné", "Instalace na počítač"]
       }
     ]
   },
-  "related": [
-    "formats/woff",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Je písmo získané z WOFF2 stejné jako originál?",

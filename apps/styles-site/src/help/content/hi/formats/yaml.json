@@ -65,53 +65,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "प्रारूप",
-      "टिप्पणियाँ",
-      "संरचना",
-      "सामान्य उपयोग"
-    ],
+    "columns": ["प्रारूप", "टिप्पणियाँ", "संरचना", "सामान्य उपयोग"],
     "rows": [
       {
         "label": "YAML",
-        "cells": [
-          "हाँ",
-          "इंडेंटेशन",
-          "CI पाइपलाइन, Kubernetes, Ansible"
-        ]
+        "cells": ["हाँ", "इंडेंटेशन", "CI पाइपलाइन, Kubernetes, Ansible"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "नहीं",
-          "कोष्ठक और उद्धरण चिह्न",
-          "वेब API, ऐप डेटा"
-        ]
+        "cells": ["नहीं", "कोष्ठक और उद्धरण चिह्न", "वेब API, ऐप डेटा"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "हाँ",
-          "वर्ग कोष्ठकों में खंड",
-          "`Cargo.toml` जैसी परियोजना सेटिंग"
-        ]
+        "cells": ["हाँ", "वर्ग कोष्ठकों में खंड", "`Cargo.toml` जैसी परियोजना सेटिंग"]
       },
       {
         "label": "INI",
-        "cells": [
-          "हाँ",
-          "खंड और key = value पंक्तियाँ",
-          "पुरानी Windows और ऐप सेटिंग"
-        ]
+        "cells": ["हाँ", "खंड और key = value पंक्तियाँ", "पुरानी Windows और ऐप सेटिंग"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/toml",
-    "formats/xml",
-    "formats/ini"
-  ],
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
   "faq": [
     {
       "q": "क्या टाइप करते समय कोड और टेक्स्ट मेरा YAML जाँचता है?",

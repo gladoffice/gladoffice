@@ -65,22 +65,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Fichiers",
-      "Matériaux et textures",
-      "Animation",
-      "Usage courant"
-    ],
+    "columns": ["Format", "Fichiers", "Matériaux et textures", "Animation", "Usage courant"],
     "rows": [
       {
         "label": "GLB",
-        "cells": [
-          "Un fichier binaire",
-          "Oui, intégrés",
-          "Oui",
-          "Web, réalité augmentée, jeux"
-        ]
+        "cells": ["Un fichier binaire", "Oui, intégrés", "Oui", "Web, réalité augmentée, jeux"]
       },
       {
         "label": "glTF",
@@ -102,18 +91,9 @@
       },
       {
         "label": "STL",
-        "cells": [
-          "Un fichier, texte ou binaire",
-          "Non",
-          "Non",
-          "Impression 3D"
-        ]
+        "cells": ["Un fichier, texte ou binaire", "Non", "Non", "Impression 3D"]
       }
     ]
   },
-  "related": [
-    "formats/gltf",
-    "formats/obj",
-    "formats/stl"
-  ]
+  "related": ["formats/gltf", "formats/obj", "formats/stl"]
 }

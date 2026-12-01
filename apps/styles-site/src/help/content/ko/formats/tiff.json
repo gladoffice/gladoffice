@@ -67,36 +67,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "페이지",
-      "압축",
-      "브라우저에서 열기"
-    ],
+    "columns": ["형식", "페이지", "압축", "브라우저에서 열기"],
     "rows": [
       {
         "label": "TIFF",
-        "cells": [
-          "하나 이상",
-          "없음, 무손실 또는 JPEG",
-          "Safari만"
-        ]
+        "cells": ["하나 이상", "없음, 무손실 또는 JPEG", "Safari만"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "하나",
-          "무손실",
-          "모두"
-        ]
+        "cells": ["하나", "무손실", "모두"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "여러 개",
-          "다양함",
-          "모든 브라우저의 PDF 뷰어"
-        ]
+        "cells": ["여러 개", "다양함", "모든 브라우저의 PDF 뷰어"]
       }
     ]
   },
@@ -114,9 +97,5 @@
       "a": "네. GladOffice를 웹 앱으로 설치하면 시스템 파일 관리자에서 `.tif`와 `.tiff`를 GladOffice로 열 수 있습니다."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/jpg",
-    "formats/pdf"
-  ]
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
 }

@@ -3,13 +3,7 @@
   "description": "Čtěte skeny DjVu a dokumenty XPS po stránkách v prohlížeči, pak uložte všechny stránky jako PDF nebo aktuální jako PNG. Bez instalace programu.",
   "h1": "Čtěte dokumenty DjVu a XPS a ukládejte je jako PDF",
   "lead": "Otevřete knihu či sken DjVu nebo dokument XPS vytištěný z Windows a procházejte stránky v jednom posuvu. Uložte celý dokument jako PDF nebo aktuální stránku jako PNG.",
-  "fan": [
-    "djv",
-    "djvu",
-    "pdf",
-    "xps",
-    "oxps"
-  ],
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
   "glance": [
     {
       "label": "Neotevře",
@@ -90,9 +84,5 @@
       "a": "Odkaz na webovou adresu se po kliknutí otevře na nové kartě. Jiné druhy odkazů se ignorují."
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/ebook",
-    "apps/cad"
-  ]
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
 }

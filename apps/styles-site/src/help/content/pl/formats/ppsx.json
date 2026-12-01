@@ -47,40 +47,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Otwiera się w PowerPoint",
-      "Wewnątrz"
-    ],
+    "columns": ["Format", "Otwiera się w PowerPoint", "Wewnątrz"],
     "rows": [
       {
         "label": "PPSX",
-        "cells": [
-          "Jako pokaz slajdów",
-          "Części XML w ZIP"
-        ]
+        "cells": ["Jako pokaz slajdów", "Części XML w ZIP"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "W edytorze",
-          "Części XML w ZIP"
-        ]
+        "cells": ["W edytorze", "Części XML w ZIP"]
       },
       {
         "label": "PPS",
-        "cells": [
-          "Jako pokaz slajdów",
-          "Binarny, PowerPoint od 97 do 2003"
-        ]
+        "cells": ["Jako pokaz slajdów", "Binarny, PowerPoint od 97 do 2003"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/pptm",
-    "formats/potx"
-  ],
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
   "faq": [
     {
       "q": "Czy mogę zmienić .ppsx na .pptx w nazwie?",

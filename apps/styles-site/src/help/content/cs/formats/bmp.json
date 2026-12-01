@@ -49,42 +49,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Komprese",
-      "Průhlednost",
-      "Obvyklá velikost"
-    ],
+    "columns": ["Formát", "Komprese", "Průhlednost", "Obvyklá velikost"],
     "rows": [
       {
         "label": "BMP",
-        "cells": [
-          "Obvykle žádná",
-          "Jen ve 32bitových variantách",
-          "Největší"
-        ]
+        "cells": ["Obvykle žádná", "Jen ve 32bitových variantách", "Největší"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Bezeztrátová",
-          "Ano",
-          "Mnohem menší"
-        ]
+        "cells": ["Bezeztrátová", "Ano", "Mnohem menší"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Ztrátová",
-          "Ne",
-          "Nejmenší pro fotografie"
-        ]
+        "cells": ["Ztrátová", "Ne", "Nejmenší pro fotografie"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/ico",
-    "formats/jpg"
-  ]
+  "related": ["formats/png", "formats/ico", "formats/jpg"]
 }

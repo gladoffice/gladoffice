@@ -63,32 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "التنسيق",
-      "النسخ بالكابل إلى Kindle",
-      "يفتح في GladOffice"
-    ],
+    "columns": ["التنسيق", "النسخ بالكابل إلى Kindle", "يفتح في GladOffice"],
     "rows": [
       {
         "label": "AZW3",
-        "cells": [
-          "نعم",
-          "نعم، دون DRM"
-        ]
+        "cells": ["نعم", "نعم، دون DRM"]
       },
       {
         "label": "MOBI",
-        "cells": [
-          "نعم",
-          "نعم، دون DRM"
-        ]
+        "cells": ["نعم", "نعم، دون DRM"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "لا",
-          "نعم، دون DRM"
-        ]
+        "cells": ["لا", "نعم، دون DRM"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "AZW3، ويُسمى أيضًا KF8، وتقرأه أجهزة Kindle من ملف منسوخ بالكابل. لا يكتب GladOffice تنسيق MOBI الأقدم ولا KFX."
     }
   ],
-  "related": [
-    "formats/mobi",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/mobi", "formats/epub", "formats/fb2"]
 }

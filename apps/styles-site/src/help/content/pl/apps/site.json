@@ -3,13 +3,7 @@
   "description": "Projektuj witryny, strony docelowe i ekrany aplikacji mobilnych, eksportuj responsywny HTML i CSS. Za darmo w przeglądarce, bez wysyłania i konta.",
   "h1": "Zaprojektuj witrynę lub aplikację i wyeksportuj HTML",
   "lead": "Układaj strony na obszarze roboczym, sprawdzaj przy szerokości komputera, tabletu i telefonu, eksportuj folder HTML i CSS na dowolny hosting.",
-  "fan": [
-    "png",
-    "glad",
-    "html",
-    "css",
-    "pdf"
-  ],
+  "fan": ["png", "glad", "html", "css", "pdf"],
   "glance": [
     {
       "label": "Obszar roboczy",
@@ -104,9 +98,5 @@
       "a": "Tak. Eksport to zwykły HTML i CSS. Możesz otworzyć `.html` w [aplikacji Kod i tekst](apps/text)."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/text",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/text", "apps/svg"]
 }

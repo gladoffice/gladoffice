@@ -3,13 +3,7 @@
   "description": "PPTX, PPT, ODP und Keynote im Browser öffnen, bearbeiten und präsentieren. Referentennotizen, Referentenansicht, Animationen, PDF- und Videoexport. Ohne Upload.",
   "h1": "Folien im Browser erstellen, bearbeiten und präsentieren",
   "lead": "Öffnen Sie PowerPoint-, OpenDocument- und Keynote-Dateien, bearbeiten Sie sie, präsentieren Sie mit Ihren Notizen und exportieren Sie PDF, Bilder, Video oder eine Webseite.",
-  "fan": [
-    "key",
-    "ppt",
-    "pptx",
-    "odp",
-    "pdf"
-  ],
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
   "glance": [
     {
       "label": "Speichern unter…",
@@ -122,9 +116,5 @@
       "a": "Halten Sie in Chrome und Edge die Esc-Taste gedrückt: Der Vollbildmodus endet und die Präsentation läuft im Fenster weiter. Ein kurzer Druck auf Esc beendet die Präsentation. Tippen Sie gerade in ein Zahlenfeld, verlassen Sie damit nur das Feld. In Firefox und Safari beendet Esc immer den Vollbildmodus. Die Präsentation endet ebenfalls, außer wenn ein Zahlenfeld den Fokus hatte."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
 }

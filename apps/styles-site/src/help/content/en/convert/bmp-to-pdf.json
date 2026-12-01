@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert BMP to PDF",
     "text": "BMP is the Windows bitmap format, written by Paint, older scanners and many Windows tools. BMP files are usually stored without compression, so they are large, and many websites and phones do not accept them. A PDF is accepted almost everywhere.",
-    "src": [
-      "general: BMP (Windows device-independent bitmap) format, Microsoft documentation"
-    ]
+    "src": ["general: BMP (Windows device-independent bitmap) format, Microsoft documentation"]
   },
   "steps": [
     {
@@ -46,9 +44,7 @@
     },
     {
       "text": "The full pixel size of each image.",
-      "src": [
-        "apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"
-      ]
+      "src": ["apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"]
     },
     {
       "text": "One page per BMP, in the order of the list.",
@@ -74,9 +70,7 @@
     },
     {
       "text": "A scanned page in BMP form has no text. Convert › Recognize text makes it searchable.",
-      "src": [
-        "apps/pdf/src/locales/en.json ribbon.convert.ocr, ribbon.hints.ocr"
-      ]
+      "src": ["apps/pdf/src/locales/en.json ribbon.convert.ocr, ribbon.hints.ocr"]
     }
   ],
   "faq": [

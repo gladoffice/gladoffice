@@ -46,7 +46,9 @@ for (const lang of langs) {
           // where the delivery goes: the dictionary, and one file per page of units by id
           dictionary: `apps/styles-site/src/docs/i18n/${lang}.ts`,
           content: `apps/styles-site/src/docs/content/${lang}/<page>.json`,
-          ui: Object.fromEntries(missing.ui.map((key) => [key, EN_STRINGS[key as keyof typeof EN_STRINGS]])),
+          ui: Object.fromEntries(
+            missing.ui.map((key) => [key, EN_STRINGS[key as keyof typeof EN_STRINGS]]),
+          ),
           units: missing.units,
         },
         null,

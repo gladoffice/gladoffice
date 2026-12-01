@@ -3,13 +3,7 @@
   "description": "Stříhejte, ořezávejte, nahrávejte, čistěte a mixujte zvuk v prohlížeči. Přidejte značky a řeč. Otevřete MP3, WAV, M4A, FLAC, OGG. Uložte MP3, WAV, FLAC, M4A.",
   "h1": "Upravujte, nahrávejte a převádějte zvuk v prohlížeči",
   "lead": "Stříhejte a ořezávejte nahrávky, odstraňujte šum, sjednoťte hlasitost, mixujte stopy a ukládejte jako MP3, WAV, FLAC, M4A nebo Ogg Opus.",
-  "fan": [
-    "wav",
-    "flac",
-    "mp3",
-    "m4a",
-    "ogg"
-  ],
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
   "glance": [
     {
       "label": "Otevře zvuk videa",
@@ -135,9 +129,5 @@
       "a": "Ne. Hlasový model je součástí GladOffice a běží na vašem zařízení. Vložení řeči text nikam neodesílá. Asistent AI je samostatný: potřebuje klíč vašeho poskytovatele a nezobrazí se, dokud si ho nenastavíte."
     }
   ],
-  "related": [
-    "apps/music",
-    "apps/video",
-    "apps/movie"
-  ]
+  "related": ["apps/music", "apps/video", "apps/movie"]
 }

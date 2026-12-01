@@ -3,13 +3,7 @@
   "description": "ブラウザーでPPTX、PPT、ODP、Keynoteを開いて編集・発表。発表者ノート、発表者ツール、アニメーション、PDF・動画出力に対応。アップロード不要。",
   "h1": "ブラウザーでスライドを作成・編集・発表",
   "lead": "PowerPoint、OpenDocument、Keynoteを開いて編集し、ノートを使って発表できます。PDF、画像、動画、ウェブページに出力できます。",
-  "fan": [
-    "key",
-    "ppt",
-    "pptx",
-    "odp",
-    "pdf"
-  ],
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
   "glance": [
     {
       "label": "名前を付けて保存",
@@ -122,9 +116,5 @@
       "a": "ChromeとEdgeでは、Escキーを長押しすると全画面表示が解除され、ウィンドウ内でスライドショーが続きます。短く押すとスライドショーが終了しますが、数値の入力中は入力欄からフォーカスが外れるだけです。FirefoxとSafariでは、Escキーを押すと必ず全画面表示が解除されます。数値入力欄にフォーカスがない場合は、スライドショーも終了します。"
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
 }

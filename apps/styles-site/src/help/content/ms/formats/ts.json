@@ -58,10 +58,5 @@
       "a": "Lihat saiz dan kandungannya. TypeScript ialah teks kecil dengan perkataan seperti `import`, `function` atau `interface`; video biasanya besar dan kelihatan seperti bait rawak dalam editor teks."
     }
   ],
-  "related": [
-    "formats/js",
-    "formats/json",
-    "formats/html",
-    "formats/mp4"
-  ]
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
 }

@@ -61,47 +61,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "内部压缩包",
-      "可在GladOffice中打开"
-    ],
+    "columns": ["格式", "内部压缩包", "可在GladOffice中打开"],
     "rows": [
       {
         "label": "CBZ",
-        "cells": [
-          "ZIP",
-          "可以"
-        ]
+        "cells": ["ZIP", "可以"]
       },
       {
         "label": "CBR",
-        "cells": [
-          "RAR",
-          "不可以"
-        ]
+        "cells": ["RAR", "不可以"]
       },
       {
         "label": "CB7",
-        "cells": [
-          "7z",
-          "不可以"
-        ]
+        "cells": ["7z", "不可以"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "无，所有页面在一个文档中",
-          "可以，使用PDF应用"
-        ]
+        "cells": ["无，所有页面在一个文档中", "可以，使用PDF应用"]
       }
     ]
   },
-  "related": [
-    "formats/zip",
-    "formats/epub",
-    "formats/pdf"
-  ],
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
   "faq": [
     {
       "q": "如何查看CBZ内部的文件？",

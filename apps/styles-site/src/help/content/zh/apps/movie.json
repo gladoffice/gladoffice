@@ -3,13 +3,7 @@
   "description": "在浏览器中用场景制作短视频：为文字和图片添加动画，加入音乐、音效、人声和字幕，再导出为MP4、WebM或GIF。",
   "h1": "使用时间线和声音制作动画视频",
   "lead": "用文字、图片、形状和视频片段组成场景，在时间线上安排时序，添加音乐、音效、你的人声和字幕，再导出为MP4或WebM。",
-  "fan": [
-    "webm",
-    "gif",
-    "mp4",
-    "glad",
-    "srt"
-  ],
+  "fan": ["webm", "gif", "mp4", "glad", "srt"],
   "glance": [
     {
       "label": "新建视频",
@@ -115,10 +109,5 @@
       "a": "支持中文和英文，中文稿件中的英文单词按英文读音朗读。首次使用时，对话框会提示从GladOffice自有站点下载约60 MB的语音模型和发音数据。文件会保存在浏览器中供日后使用；之后每添加一种声音，约需下载0.5 MB。语音合成在设备上运行，无需AI助手或服务商密钥。"
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/design",
-    "apps/svg",
-    "apps/audio"
-  ]
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
 }

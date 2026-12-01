@@ -65,28 +65,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Zawiera kod",
-      "Zawiera wyniki",
-      "Zastosowanie"
-    ],
+    "columns": ["Format", "Zawiera kod", "Zawiera wyniki", "Zastosowanie"],
     "rows": [
       {
         "label": "IPYNB",
-        "cells": [
-          "Tak, w komórkach",
-          "Tak, zapisane z plikiem",
-          "Analiza udostępniana z wynikami"
-        ]
+        "cells": ["Tak, w komórkach", "Tak, zapisane z plikiem", "Analiza udostępniana z wynikami"]
       },
       {
         "label": "PY",
-        "cells": [
-          "Tak, jeden skrypt",
-          "Nie",
-          "Uruchamianie kodu i kontrola wersji"
-        ]
+        "cells": ["Tak, jeden skrypt", "Nie", "Uruchamianie kodu i kontrola wersji"]
       },
       {
         "label": "HTML",
@@ -98,11 +85,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Jako tekst",
-          "Tekst i obrazy",
-          "Drukowanie i raporty o stałym układzie"
-        ]
+        "cells": ["Jako tekst", "Tekst i obrazy", "Drukowanie i raporty o stałym układzie"]
       }
     ]
   },
@@ -120,9 +103,5 @@
       "a": "Tak. Pliki nbformat 3, formatu starszych notatników IPython, są aktualizowane podczas odczytu."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/json",
-    "formats/md"
-  ]
+  "related": ["formats/py", "formats/json", "formats/md"]
 }

@@ -61,10 +61,5 @@
       "a": "최대 128 MiB입니다."
     }
   ],
-  "related": [
-    "convert/xls-to-xlsx",
-    "convert/xlsx-to-csv",
-    "formats/xlsb",
-    "formats/xlsx"
-  ]
+  "related": ["convert/xls-to-xlsx", "convert/xlsx-to-csv", "formats/xlsb", "formats/xlsx"]
 }

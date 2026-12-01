@@ -67,50 +67,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "压缩方式",
-      "透明度",
-      "动画"
-    ],
+    "columns": ["格式", "压缩方式", "透明度", "动画"],
     "rows": [
       {
         "label": "WebP",
-        "cells": [
-          "有损或无损",
-          "支持",
-          "支持"
-        ]
+        "cells": ["有损或无损", "支持", "支持"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "有损",
-          "不支持",
-          "不支持"
-        ]
+        "cells": ["有损", "不支持", "不支持"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "无损",
-          "支持",
-          "仅APNG支持"
-        ]
+        "cells": ["无损", "支持", "仅APNG支持"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "有损或无损",
-          "支持",
-          "支持"
-        ]
+        "cells": ["有损或无损", "支持", "支持"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/png",
-    "formats/avif"
-  ]
+  "related": ["formats/jpg", "formats/png", "formats/avif"]
 }

@@ -62,28 +62,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "개발자",
-      "읽기 환경",
-      "레이아웃"
-    ],
+    "columns": ["형식", "개발자", "읽기 환경", "레이아웃"],
     "rows": [
       {
         "label": "MOBI",
-        "cells": [
-          "Mobipocket, 이후 Amazon",
-          "케이블로 전송한 Kindle",
-          "단순한 HTML"
-        ]
+        "cells": ["Mobipocket, 이후 Amazon", "케이블로 전송한 Kindle", "단순한 HTML"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Amazon",
-          "케이블로 전송한 Kindle",
-          "HTML5와 CSS의 일부"
-        ]
+        "cells": ["Amazon", "케이블로 전송한 Kindle", "HTML5와 CSS의 일부"]
       },
       {
         "label": "EPUB",
@@ -103,9 +90,5 @@
       }
     ]
   },
-  "related": [
-    "formats/azw3",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
 }

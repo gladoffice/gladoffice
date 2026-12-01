@@ -55,45 +55,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Makro",
-      "Jenis berkas"
-    ],
+    "columns": ["Format", "Makro", "Jenis berkas"],
     "rows": [
       {
         "label": "XLSM",
-        "cells": [
-          "Ya, di `xl/vbaProject.bin`",
-          "ZIP berisi bagian XML"
-        ]
+        "cells": ["Ya, di `xl/vbaProject.bin`", "ZIP berisi bagian XML"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Tidak pernah",
-          "ZIP berisi bagian XML"
-        ]
+        "cells": ["Tidak pernah", "ZIP berisi bagian XML"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "Bisa memuatnya",
-          "ZIP berisi bagian biner"
-        ]
+        "cells": ["Bisa memuatnya", "ZIP berisi bagian biner"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Bisa memuatnya",
-          "Berkas biner"
-        ]
+        "cells": ["Bisa memuatnya", "Berkas biner"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
 }

@@ -53,20 +53,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Gemaakt door",
-      "Gebruikelijke codecs",
-      "Speelt het beste op"
-    ],
+    "columns": ["Formaat", "Gemaakt door", "Gebruikelijke codecs", "Speelt het beste op"],
     "rows": [
       {
         "label": "MOV",
-        "cells": [
-          "Apple",
-          "H.264, H.265, ProRes",
-          "Apple-apparaten en bewerkingsprogramma's"
-        ]
+        "cells": ["Apple", "H.264, H.265, ProRes", "Apple-apparaten en bewerkingsprogramma's"]
       },
       {
         "label": "MP4",
@@ -78,11 +69,7 @@
       },
       {
         "label": "M4V",
-        "cells": [
-          "Apple",
-          "H.264, H.265",
-          "Apple TV, iTunes en Apple-apparaten"
-        ]
+        "cells": ["Apple", "H.264, H.265", "Apple TV, iTunes en Apple-apparaten"]
       }
     ]
   },
@@ -96,9 +83,5 @@
       "a": "Niet op zichzelf. De grootte hangt af van de codec en instellingen, niet van de container. Een MOV met H.264 en een MP4 met H.264 van dezelfde video zijn ongeveer even groot."
     }
   ],
-  "related": [
-    "formats/mp4",
-    "formats/m4v",
-    "formats/webm"
-  ]
+  "related": ["formats/mp4", "formats/m4v", "formats/webm"]
 }

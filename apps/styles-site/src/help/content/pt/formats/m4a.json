@@ -63,44 +63,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contêiner",
-      "Som",
-      "Notas"
-    ],
+    "columns": ["Formato", "Contêiner", "Som", "Notas"],
     "rows": [
       {
         "label": "M4A",
-        "cells": [
-          "MP4",
-          "AAC ou Apple Lossless",
-          "Tags e capa no arquivo"
-        ]
+        "cells": ["MP4", "AAC ou Apple Lossless", "Tags e capa no arquivo"]
       },
       {
         "label": "AAC",
-        "cells": [
-          "Nenhum (quadros ADTS)",
-          "AAC",
-          "Fluxo bruto; pouco espaço para tags"
-        ]
+        "cells": ["Nenhum (quadros ADTS)", "AAC", "Fluxo bruto; pouco espaço para tags"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "Vídeo com som",
-          "O mesmo contêiner com uma faixa de imagem"
-        ]
+        "cells": ["MP4", "Vídeo com som", "O mesmo contêiner com uma faixa de imagem"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Nenhum (quadros MP3)",
-          "MP3",
-          "Toca em mais dispositivos antigos"
-        ]
+        "cells": ["Nenhum (quadros MP3)", "MP3", "Toca em mais dispositivos antigos"]
       }
     ]
   },
@@ -114,9 +93,5 @@
       "a": "Não após uma edição. O M4A gravado pelo app Áudio não tem título, artista ou capa. Salvo sem alterações, o arquivo os mantém."
     }
   ],
-  "related": [
-    "formats/aac",
-    "formats/mp3",
-    "formats/mp4"
-  ]
+  "related": ["formats/aac", "formats/mp3", "formats/mp4"]
 }

@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Zvuk",
-      "Kontejner",
-      "Tagy a obal"
-    ],
+    "columns": ["Formát", "Zvuk", "Kontejner", "Tagy a obal"],
     "rows": [
       {
         "label": "AAC",
-        "cells": [
-          "AAC",
-          "Žádný (rámce ADTS)",
-          "Zřídka"
-        ]
+        "cells": ["AAC", "Žádný (rámce ADTS)", "Zřídka"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC nebo Apple Lossless",
-          "MP4",
-          "Ano"
-        ]
+        "cells": ["AAC nebo Apple Lossless", "MP4", "Ano"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Žádný (rámce MP3)",
-          "Ano, ID3"
-        ]
+        "cells": ["MP3", "Žádný (rámce MP3)", "Ano, ID3"]
       }
     ]
   },
@@ -106,9 +89,5 @@
       "a": "V GladOffice ne. Aplikace Zvuk zvuk dekóduje a při ukládání M4A znovu zakóduje při 192 kbit/s, čímž se ztratí trochu detailů."
     }
   ],
-  "related": [
-    "formats/m4a",
-    "formats/mp3",
-    "formats/opus"
-  ]
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
 }

@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Compressie",
-      "Speelt af op",
-      "Geschikt voor"
-    ],
+    "columns": ["Formaat", "Compressie", "Speelt af op", "Geschikt voor"],
     "rows": [
       {
         "label": "MP3",
@@ -104,11 +99,7 @@
       },
       {
         "label": "WAV",
-        "cells": [
-          "Geen",
-          "Elk audioprogramma",
-          "Bewerken en opnemen"
-        ]
+        "cells": ["Geen", "Elk audioprogramma", "Bewerken en opnemen"]
       }
     ]
   },
@@ -122,9 +113,5 @@
       "a": "Nee. Het licentieprogramma voor de MP3-patenten eindigde in 2017 en iedereen mag een MP3-encoder of -decoder schrijven."
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/m4a",
-    "formats/flac"
-  ]
+  "related": ["formats/wav", "formats/m4a", "formats/flac"]
 }

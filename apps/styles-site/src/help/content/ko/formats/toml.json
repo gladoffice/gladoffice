@@ -55,12 +55,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "유형",
-      "중첩",
-      "일반적인 용도"
-    ],
+    "columns": ["형식", "유형", "중첩", "일반적인 용도"],
     "rows": [
       {
         "label": "TOML",
@@ -72,34 +67,17 @@
       },
       {
         "label": "INI",
-        "cells": [
-          "텍스트만, 프로그램이 해석",
-          "한 수준의 섹션",
-          "이전 앱과 Windows 설정"
-        ]
+        "cells": ["텍스트만, 프로그램이 해석", "한 수준의 섹션", "이전 앱과 Windows 설정"]
       },
       {
         "label": "YAML",
-        "cells": [
-          "문자열, 숫자, 목록, 맵, null",
-          "들여쓰기",
-          "CI 파이프라인, Kubernetes"
-        ]
+        "cells": ["문자열, 숫자, 목록, 맵, null", "들여쓰기", "CI 파이프라인, Kubernetes"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "문자열, 숫자, 목록, 객체, null",
-          "괄호",
-          "웹 API, `package.json`"
-        ]
+        "cells": ["문자열, 숫자, 목록, 객체, null", "괄호", "웹 API, `package.json`"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/ini",
-    "formats/py"
-  ]
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
 }

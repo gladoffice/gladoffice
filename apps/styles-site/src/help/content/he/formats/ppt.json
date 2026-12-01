@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "שנים",
-      "סוג הקובץ",
-      "נפתח על ידי"
-    ],
+    "columns": ["פורמט", "שנים", "סוג הקובץ", "נפתח על ידי"],
     "rows": [
       {
         "label": "PPT",
-        "cells": [
-          "גרסאות 1997 עד 2003",
-          "רשומות בינאריות",
-          "PowerPoint, Impress, Keynote"
-        ]
+        "cells": ["גרסאות 1997 עד 2003", "רשומות בינאריות", "PowerPoint, Impress, Keynote"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "2007 ומעלה",
-          "ZIP של XML",
-          "כמעט כל תוכנת מצגות"
-        ]
+        "cells": ["2007 ומעלה", "ZIP של XML", "כמעט כל תוכנת מצגות"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OpenDocument",
-          "ZIP של XML",
-          "Impress, PowerPoint, Keynote"
-        ]
+        "cells": ["OpenDocument", "ZIP של XML", "Impress, PowerPoint, Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/key"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
 }

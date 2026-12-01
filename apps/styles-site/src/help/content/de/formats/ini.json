@@ -61,9 +61,5 @@
       "a": "Nein. INI hat keinen einheitlichen Standard, daher bietet Code & Text keine Umwandlung dafür. TOML, ein strengeres, ähnlich aussehendes Format, lässt sich in JSON, YAML und XML umwandeln."
     }
   ],
-  "related": [
-    "formats/toml",
-    "formats/yaml",
-    "formats/txt"
-  ]
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
 }

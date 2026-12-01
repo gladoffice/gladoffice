@@ -59,44 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Contenu",
-      "Images",
-      "Styles"
-    ],
+    "columns": ["Format", "Contenu", "Images", "Styles"],
     "rows": [
       {
         "label": "FB2",
-        "cells": [
-          "Un fichier XML",
-          "Base64 dans le XML",
-          "Au choix de l’application de lecture"
-        ]
+        "cells": ["Un fichier XML", "Base64 dans le XML", "Au choix de l’application de lecture"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "Un ZIP de fichiers XHTML",
-          "Fichiers séparés",
-          "Le CSS du livre"
-        ]
+        "cells": ["Un ZIP de fichiers XHTML", "Fichiers séparés", "Le CSS du livre"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Une base Palm",
-          "Enregistrements séparés",
-          "Le CSS du livre"
-        ]
+        "cells": ["Une base Palm", "Enregistrements séparés", "Le CSS du livre"]
       }
     ]
   },
-  "related": [
-    "formats/epub",
-    "formats/mobi",
-    "formats/azw3"
-  ],
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
   "faq": [
     {
       "q": "Pourquoi le texte cyrillique est-il illisible dans d’autres programmes ?",

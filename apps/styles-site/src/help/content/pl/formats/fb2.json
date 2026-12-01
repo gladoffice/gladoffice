@@ -59,44 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Wewnątrz",
-      "Obrazy",
-      "Stylowanie"
-    ],
+    "columns": ["Format", "Wewnątrz", "Obrazy", "Stylowanie"],
     "rows": [
       {
         "label": "FB2",
-        "cells": [
-          "Jeden plik XML",
-          "Base64 wewnątrz XML",
-          "Pozostawione aplikacji czytnika"
-        ]
+        "cells": ["Jeden plik XML", "Base64 wewnątrz XML", "Pozostawione aplikacji czytnika"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "ZIP z plikami XHTML",
-          "Osobne pliki",
-          "Własny CSS książki"
-        ]
+        "cells": ["ZIP z plikami XHTML", "Osobne pliki", "Własny CSS książki"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Baza Palm",
-          "Osobne rekordy",
-          "Własny CSS książki"
-        ]
+        "cells": ["Baza Palm", "Osobne rekordy", "Własny CSS książki"]
       }
     ]
   },
-  "related": [
-    "formats/epub",
-    "formats/mobi",
-    "formats/azw3"
-  ],
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
   "faq": [
     {
       "q": "Dlaczego tekst cyrylicą jest zniekształcony w innych programach?",

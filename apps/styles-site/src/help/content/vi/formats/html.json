@@ -72,20 +72,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Nội dung",
-      "Bố cục",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Nội dung", "Bố cục", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "HTML",
-        "cells": [
-          "Thẻ, văn bản, liên kết tới kiểu và ảnh",
-          "Dàn lại theo cửa sổ",
-          "Trang web"
-        ]
+        "cells": ["Thẻ, văn bản, liên kết tới kiểu và ảnh", "Dàn lại theo cửa sổ", "Trang web"]
       },
       {
         "label": "Markdown",
@@ -97,11 +88,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Trang cố định chứa phông và ảnh",
-          "Cố định",
-          "In và chia sẻ bản cuối"
-        ]
+        "cells": ["Trang cố định chứa phông và ảnh", "Cố định", "In và chia sẻ bản cuối"]
       },
       {
         "label": "DOCX",
@@ -123,10 +110,5 @@
       "a": "Không khác. `.htm` đến từ hệ thống chỉ cho phần mở rộng ba chữ cái. GladOffice mở cả hai giống nhau."
     }
   ],
-  "related": [
-    "formats/css",
-    "formats/js",
-    "formats/md",
-    "formats/xml"
-  ]
+  "related": ["formats/css", "formats/js", "formats/md", "formats/xml"]
 }

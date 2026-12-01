@@ -75,33 +75,17 @@
     "rows": [
       {
         "label": "JPEG XL",
-        "cells": [
-          "Menší než JPG",
-          "Ano",
-          "Safari, Chrome, Firefox a některé grafické programy"
-        ]
+        "cells": ["Menší než JPG", "Ano", "Safari, Chrome, Firefox a některé grafické programy"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Přibližně poloviční velikost oproti JPG",
-          "Ano",
-          "Současné prohlížeče"
-        ]
+        "cells": ["Přibližně poloviční velikost oproti JPG", "Ano", "Současné prohlížeče"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Základ pro srovnání",
-          "Ne",
-          "Všude"
-        ]
+        "cells": ["Základ pro srovnání", "Ne", "Všude"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/webp"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
 }

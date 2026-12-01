@@ -62,20 +62,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Người ghi",
-      "Chứa",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Người ghi", "Chứa", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "ABC",
-        "cells": [
-          "Người dùng, bằng tay",
-          "Giai điệu, hợp âm và lời",
-          "Dân ca và chia sẻ nhanh"
-        ]
+        "cells": ["Người dùng, bằng tay", "Giai điệu, hợp âm và lời", "Dân ca và chia sẻ nhanh"]
       },
       {
         "label": "MusicXML",
@@ -87,11 +78,7 @@
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Nhạc cụ và bộ phối nhạc",
-          "Nốt như khi trình diễn",
-          "Phát nhạc"
-        ]
+        "cells": ["Nhạc cụ và bộ phối nhạc", "Nốt như khi trình diễn", "Phát nhạc"]
       }
     ]
   },
@@ -105,9 +92,5 @@
       "a": "Ứng dụng hiển thị chúng phía trên khuông nhưng chúng không tự phát âm. Thêm rãnh đệm trong tab **Rãnh**, như âm nền hoặc bè trầm, rãnh sẽ phát theo các hợp âm đó."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/txt"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
 }

@@ -73,36 +73,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "コーデック",
-      "同じ写真のサイズ",
-      "対応環境"
-    ],
+    "columns": ["形式", "コーデック", "同じ写真のサイズ", "対応環境"],
     "rows": [
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "JPGの約半分",
-          "Apple製品、Safari、一部のシステム"
-        ]
+        "cells": ["HEVC", "JPGの約半分", "Apple製品、Safari、一部のシステム"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "比較の基準",
-          "あらゆる環境"
-        ]
+        "cells": ["JPEG", "比較の基準", "あらゆる環境"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "JPGの約半分以下",
-          "現在のブラウザー"
-        ]
+        "cells": ["AV1", "JPGの約半分以下", "現在のブラウザー"]
       }
     ]
   },
@@ -116,9 +99,5 @@
       "a": "はい。GladOfficeをウェブアプリとしてインストールすると`.heic`と`.heif`が登録され、それらを開けます。"
     }
   ],
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/png"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/png"]
 }

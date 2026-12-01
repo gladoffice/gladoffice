@@ -67,44 +67,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "色数",
-      "透明度",
-      "アニメーション"
-    ],
+    "columns": ["形式", "色数", "透明度", "アニメーション"],
     "rows": [
       {
         "label": "GIF",
-        "cells": [
-          "1フレーム最大256色",
-          "オンまたはオフ",
-          "対応"
-        ]
+        "cells": ["1フレーム最大256色", "オンまたはオフ", "対応"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "数百万色",
-          "滑らか",
-          "APNGのみ"
-        ]
+        "cells": ["数百万色", "滑らか", "APNGのみ"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "数百万色",
-          "滑らか",
-          "対応"
-        ]
+        "cells": ["数百万色", "滑らか", "対応"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/mp4"
-  ],
+  "related": ["formats/png", "formats/webp", "formats/mp4"],
   "faq": [
     {
       "q": "アニメーションの速度を変えられますか？",

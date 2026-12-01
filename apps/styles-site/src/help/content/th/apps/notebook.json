@@ -3,13 +3,7 @@
   "description": "อ่าน Jupyter notebook พร้อมผลลัพธ์ แผนภูมิ และตาราง โดยไม่ใช้ Python หรือเซิร์ฟเวอร์ บันทึกเป็น HTML, PDF หรือสคริปต์ Python ฟรี ออฟไลน์ ไม่อัปโหลด",
   "h1": "อ่าน Jupyter notebook โดยไม่ต้องติดตั้ง Jupyter",
   "lead": "เปิดไฟล์ `.ipynb` เพื่อดู Markdown โค้ดเน้นสี และผลลัพธ์ที่บันทึกไว้ รวมถึงแผนภูมิและตาราง บันทึกเป็นเว็บเพจ PDF หรือสคริปต์ Python",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "รันโค้ดได้ไหม",
@@ -107,9 +101,5 @@
       "a": "ได้ โน้ตบุ๊กในรูปแบบมาตรฐานทุกไฟล์เปิดพร้อม Markdown และผลลัพธ์ได้"
     }
   ],
-  "related": [
-    "apps/text",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

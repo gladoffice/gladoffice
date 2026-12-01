@@ -55,7 +55,10 @@ const OUT = join(REPO, 'dist-help')
 export const FILE_BUDGET = 9000
 const env = (name, fallback) => process.env[name]?.trim() || fallback
 const slash = (url) => (url.endsWith('/') ? url : `${url}/`)
-const FONT_SITES = env('GLADOFFICE_FONTS_URL', 'https://font0.gladoffice.com/,https://font1.gladoffice.com/')
+const FONT_SITES = env(
+  'GLADOFFICE_FONTS_URL',
+  'https://font0.gladoffice.com/,https://font1.gladoffice.com/',
+)
   .split(',')
   .map((s) => slash(s.trim()))
 

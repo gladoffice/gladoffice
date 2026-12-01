@@ -63,52 +63,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "코덱",
-      "강점",
-      "재생 환경"
-    ],
+    "columns": ["형식", "코덱", "강점", "재생 환경"],
     "rows": [
       {
         "label": "OGG (Vorbis)",
-        "cells": [
-          "Vorbis",
-          "중간 비트 전송률의 음악",
-          "대부분의 브라우저, 여러 게임, Android"
-        ]
+        "cells": ["Vorbis", "중간 비트 전송률의 음악", "대부분의 브라우저, 여러 게임, Android"]
       },
       {
         "label": "OGG 또는 OPUS(Opus)",
-        "cells": [
-          "Opus",
-          "낮은 비트 전송률의 음성과 음악",
-          "대부분의 최신 브라우저와 Android"
-        ]
+        "cells": ["Opus", "낮은 비트 전송률의 음성과 음악", "대부분의 최신 브라우저와 Android"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "호환성",
-          "거의 모든 환경"
-        ]
+        "cells": ["MP3", "호환성", "거의 모든 환경"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC",
-          "중간 비트 전송률의 음악",
-          "Apple 기기와 대부분의 브라우저"
-        ]
+        "cells": ["AAC", "중간 비트 전송률의 음악", "Apple 기기와 대부분의 브라우저"]
       }
     ]
   },
-  "related": [
-    "formats/opus",
-    "formats/mp3",
-    "formats/flac"
-  ],
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
   "faq": [
     {
       "q": "태그가 유지되나요?",

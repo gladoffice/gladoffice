@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "ファイルの種類",
-      "書式",
-      "画像"
-    ],
+    "columns": ["形式", "ファイルの種類", "書式", "画像"],
     "rows": [
       {
         "label": "RTF",
@@ -79,25 +74,13 @@
       },
       {
         "label": "DOCX",
-        "cells": [
-          "XMLを格納したZIP",
-          "Wordのすべての書式",
-          "圧縮したファイルとして格納"
-        ]
+        "cells": ["XMLを格納したZIP", "Wordのすべての書式", "圧縮したファイルとして格納"]
       },
       {
         "label": "TXT",
-        "cells": [
-          "プレーンテキスト",
-          "なし",
-          "なし"
-        ]
+        "cells": ["プレーンテキスト", "なし", "なし"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/doc",
-    "formats/txt"
-  ]
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
 }

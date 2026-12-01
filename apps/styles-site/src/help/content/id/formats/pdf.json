@@ -84,12 +84,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Tata letak",
-      "Pengeditan",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Tata letak", "Pengeditan", "Cocok untuk"],
     "rows": [
       {
         "label": "PDF",
@@ -131,11 +126,5 @@
       "a": "Tidak. Tanda tangan gambar adalah gambar di halaman. Tanda tangan digital dibuat dengan sertifikat dan menunjukkan apakah berkas berubah setelah ditandatangani. Aplikasi PDF membuat keduanya."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/epub",
-    "formats/xlsx",
-    "formats/pptx",
-    "formats/jpg"
-  ]
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
 }

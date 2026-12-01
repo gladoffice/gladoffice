@@ -3,13 +3,7 @@
   "description": "E-Mails (.eml) und Outlook-Nachrichten (.msg) ohne E-Mail-Programm lesen. Anhänge öffnen, als PDF oder EML speichern. Ohne Upload, externe Bilder blockiert.",
   "h1": "EML- und Outlook-MSG-Dateien ohne E-Mail-Programm lesen",
   "lead": "Öffnen Sie eine gespeicherte E-Mail oder Outlook-Nachricht, um Kopfzeilen und Inhalt zu lesen und Anhänge zu öffnen. Speichern Sie sie als PDF oder wandeln Sie eine Outlook-`.msg` in eine `.eml` um, die jedes E-Mail-Programm liest.",
-  "fan": [
-    "docx",
-    "msg",
-    "eml",
-    "pdf",
-    "ics"
-  ],
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
   "glance": [
     {
       "label": "Bearbeitet oder sendet E-Mails",
@@ -79,11 +73,7 @@
       ]
     }
   ],
-  "related": [
-    "apps/calendar",
-    "apps/pdf",
-    "apps/text"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "Öffnet die App ein ganzes Postfach (.mbox oder .pst)?",

@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Dấu phân tách",
-      "Cần dấu nháy",
-      "Nguồn thường gặp"
-    ],
+    "columns": ["Định dạng", "Dấu phân tách", "Cần dấu nháy", "Nguồn thường gặp"],
     "rows": [
       {
         "label": "TSV",
-        "cells": [
-          "Tab",
-          "Hiếm khi",
-          "Ô được sao chép, bản xuất cơ sở dữ liệu"
-        ]
+        "cells": ["Tab", "Hiếm khi", "Ô được sao chép, bản xuất cơ sở dữ liệu"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Dấu phẩy hoặc chấm phẩy",
-          "Thường xuyên",
-          "Bản xuất từ hầu hết chương trình"
-        ]
+        "cells": ["Dấu phẩy hoặc chấm phẩy", "Thường xuyên", "Bản xuất từ hầu hết chương trình"]
       }
     ]
   },
-  "related": [
-    "formats/csv",
-    "formats/xlsx",
-    "formats/txt"
-  ],
+  "related": ["formats/csv", "formats/xlsx", "formats/txt"],
   "faq": [
     {
       "q": "Tệp TSV của tôi có đuôi .txt. Có thể mở thành bảng không?",

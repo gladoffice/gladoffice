@@ -45,39 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Mở thành",
-      "Macro"
-    ],
+    "columns": ["Định dạng", "Mở thành", "Macro"],
     "rows": [
       {
         "label": "XLTX",
-        "cells": [
-          "Sổ làm việc mới",
-          "Không"
-        ]
+        "cells": ["Sổ làm việc mới", "Không"]
       },
       {
         "label": "XLTM",
-        "cells": [
-          "Sổ làm việc mới có macro",
-          "Có"
-        ]
+        "cells": ["Sổ làm việc mới có macro", "Có"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Chính tệp đó",
-          "Không"
-        ]
+        "cells": ["Chính tệp đó", "Không"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/dotx",
-    "formats/potx"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
 }

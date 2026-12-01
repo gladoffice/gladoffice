@@ -65,10 +65,5 @@
       "a": "Không. Không có công cụ định dạng, kiểm tra mã tĩnh hay tự hoàn thành; chỉ tô màu cú pháp và ghép ngoặc."
     }
   ],
-  "related": [
-    "formats/ts",
-    "formats/json",
-    "formats/html",
-    "formats/css"
-  ]
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
 }

@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Delimitatore",
-      "Virgolette necessarie",
-      "Origine comune"
-    ],
+    "columns": ["Formato", "Delimitatore", "Virgolette necessarie", "Origine comune"],
     "rows": [
       {
         "label": "TSV",
-        "cells": [
-          "Tabulazione",
-          "Raramente",
-          "Celle copiate, esportazioni database"
-        ]
+        "cells": ["Tabulazione", "Raramente", "Celle copiate, esportazioni database"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Virgola o punto e virgola",
-          "Spesso",
-          "Esportazioni da quasi ogni programma"
-        ]
+        "cells": ["Virgola o punto e virgola", "Spesso", "Esportazioni da quasi ogni programma"]
       }
     ]
   },
-  "related": [
-    "formats/csv",
-    "formats/xlsx",
-    "formats/txt"
-  ],
+  "related": ["formats/csv", "formats/xlsx", "formats/txt"],
   "faq": [
     {
       "q": "Il mio TSV ha estensione .txt. Posso aprirlo come tabella?",

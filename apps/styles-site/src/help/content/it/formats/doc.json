@@ -67,28 +67,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Tipo di file",
-      "Si apre in GladOffice",
-      "Ideale per"
-    ],
+    "columns": ["Formato", "Tipo di file", "Si apre in GladOffice", "Ideale per"],
     "rows": [
       {
         "label": "DOC",
-        "cells": [
-          "Binario",
-          "Tramite convertitore",
-          "Vecchi documenti e versioni di Word"
-        ]
+        "cells": ["Binario", "Tramite convertitore", "Vecchi documenti e versioni di Word"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP di XML",
-          "Direttamente",
-          "Documenti attuali"
-        ]
+        "cells": ["ZIP di XML", "Direttamente", "Documenti attuali"]
       },
       {
         "label": "RTF",
@@ -100,9 +87,5 @@
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/rtf",
-    "formats/odt"
-  ]
+  "related": ["formats/docx", "formats/rtf", "formats/odt"]
 }

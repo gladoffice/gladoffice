@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert M4A to WAV",
     "text": "Audio and video editors, samplers and transcription tools often ask for WAV. Converting to WAV also stops further loss while you edit, because a WAV is not encoded again when you save it.",
-    "src": [
-      "general: WAV as the working format of audio software"
-    ]
+    "src": ["general: WAV as the working format of audio software"]
   },
   "steps": [
     {
@@ -52,9 +50,7 @@
     },
     {
       "text": "Mono stays mono and stereo stays stereo.",
-      "src": [
-        "packages/audio-core/src/wav.ts writeWav channels.length"
-      ]
+      "src": ["packages/audio-core/src/wav.ts writeWav channels.length"]
     },
     {
       "text": "An Apple Lossless (ALAC) M4A, if your browser decodes it, stays lossless.",
@@ -68,9 +64,7 @@
   "changes": [
     {
       "text": "The WAV is much larger: about 10 MB for each minute of stereo sound at 44.1 kHz and 16 bits.",
-      "src": [
-        "general: PCM data rate"
-      ]
+      "src": ["general: PCM data rate"]
     },
     {
       "text": "The title, artist, cover image and chapters are not copied.",
@@ -81,9 +75,7 @@
     },
     {
       "text": "The detail an AAC M4A left out does not come back.",
-      "src": [
-        "general: lossy compression is not reversible"
-      ]
+      "src": ["general: lossy compression is not reversible"]
     }
   ],
   "sections": [

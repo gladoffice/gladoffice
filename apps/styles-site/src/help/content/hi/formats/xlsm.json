@@ -55,45 +55,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "मैक्रो",
-      "फ़ाइल का प्रकार"
-    ],
+    "columns": ["फ़ॉर्मैट", "मैक्रो", "फ़ाइल का प्रकार"],
     "rows": [
       {
         "label": "XLSM",
-        "cells": [
-          "हाँ, `xl/vbaProject.bin` में",
-          "XML भागों का ZIP"
-        ]
+        "cells": ["हाँ, `xl/vbaProject.bin` में", "XML भागों का ZIP"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "कभी नहीं",
-          "XML भागों का ZIP"
-        ]
+        "cells": ["कभी नहीं", "XML भागों का ZIP"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "रख सकता है",
-          "बाइनरी भागों का ZIP"
-        ]
+        "cells": ["रख सकता है", "बाइनरी भागों का ZIP"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "रख सकता है",
-          "बाइनरी फ़ाइल"
-        ]
+        "cells": ["रख सकता है", "बाइनरी फ़ाइल"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
 }

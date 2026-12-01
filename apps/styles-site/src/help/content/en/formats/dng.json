@@ -104,8 +104,22 @@
   "compare": {
     "columns": ["Format", "Holds", "Edits later", "Opens in"],
     "rows": [
-      { "label": "Camera RAW", "cells": ["Sensor data and a JPEG preview", "Exposure, white balance, colour", "RAW developers; previews in many viewers"] },
-      { "label": "DNG", "cells": ["The same, in a published layout", "Exposure, white balance, colour", "Most RAW developers"] },
+      {
+        "label": "Camera RAW",
+        "cells": [
+          "Sensor data and a JPEG preview",
+          "Exposure, white balance, colour",
+          "RAW developers; previews in many viewers"
+        ]
+      },
+      {
+        "label": "DNG",
+        "cells": [
+          "The same, in a published layout",
+          "Exposure, white balance, colour",
+          "Most RAW developers"
+        ]
+      },
       { "label": "JPG", "cells": ["The finished photo", "Little without loss", "Everything"] }
     ],
     "src": ["general: camera RAW, DNG and JPEG compared, format specifications"]

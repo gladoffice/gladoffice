@@ -55,45 +55,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "แมโคร",
-      "ชนิดไฟล์"
-    ],
+    "columns": ["รูปแบบ", "แมโคร", "ชนิดไฟล์"],
     "rows": [
       {
         "label": "XLSM",
-        "cells": [
-          "มี ใน `xl/vbaProject.bin`",
-          "ZIP ที่มีส่วน XML"
-        ]
+        "cells": ["มี ใน `xl/vbaProject.bin`", "ZIP ที่มีส่วน XML"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "ไม่มีเสมอ",
-          "ZIP ที่มีส่วน XML"
-        ]
+        "cells": ["ไม่มีเสมอ", "ZIP ที่มีส่วน XML"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "เก็บได้",
-          "ZIP ที่มีส่วนไบนารี"
-        ]
+        "cells": ["เก็บได้", "ZIP ที่มีส่วนไบนารี"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "เก็บได้",
-          "ไฟล์ไบนารี"
-        ]
+        "cells": ["เก็บได้", "ไฟล์ไบนารี"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
 }

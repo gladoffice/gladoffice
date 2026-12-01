@@ -76,12 +76,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Komprese",
-      "Obsahuje",
-      "V GladOffice"
-    ],
+    "columns": ["Formát", "Komprese", "Obsahuje", "V GladOffice"],
     "rows": [
       {
         "label": "ZIP",
@@ -101,27 +96,15 @@
       },
       {
         "label": "TAR",
-        "cells": [
-          "Žádné",
-          "Mnoho souborů s unixovými oprávněními",
-          "Otevírá; ukládá jako ZIP"
-        ]
+        "cells": ["Žádné", "Mnoho souborů s unixovými oprávněními", "Otevírá; ukládá jako ZIP"]
       },
       {
         "label": "GZ",
-        "cells": [
-          "Deflate, jeden proud",
-          "Jeden soubor, často TAR",
-          "Otevírá; ukládá jako ZIP"
-        ]
+        "cells": ["Deflate, jeden proud", "Jeden soubor, často TAR", "Otevírá; ukládá jako ZIP"]
       },
       {
         "label": "RAR",
-        "cells": [
-          "Vlastní metoda",
-          "Mnoho souborů a složek",
-          "Neotevře se"
-        ]
+        "cells": ["Vlastní metoda", "Mnoho souborů a složek", "Neotevře se"]
       }
     ]
   },
@@ -135,11 +118,5 @@
       "a": "GladOffice vybírá aplikaci podle přípony. `.docx` se otevře v aplikaci Dokument a `.epub` v aplikaci E-kniha. Chcete-li se dovnitř takového souboru podívat jako do archivu, přejmenujte kopii tak, aby končila na `.zip`."
     }
   ],
-  "related": [
-    "formats/7z",
-    "formats/tar",
-    "formats/gz",
-    "formats/cbz",
-    "formats/epub"
-  ]
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
 }

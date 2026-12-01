@@ -45,39 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Otwiera się jako",
-      "Makra"
-    ],
+    "columns": ["Format", "Otwiera się jako", "Makra"],
     "rows": [
       {
         "label": "XLTX",
-        "cells": [
-          "Nowy skoroszyt",
-          "Nie"
-        ]
+        "cells": ["Nowy skoroszyt", "Nie"]
       },
       {
         "label": "XLTM",
-        "cells": [
-          "Nowy skoroszyt z obsługą makr",
-          "Tak"
-        ]
+        "cells": ["Nowy skoroszyt z obsługą makr", "Tak"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Sam plik",
-          "Nie"
-        ]
+        "cells": ["Sam plik", "Nie"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/dotx",
-    "formats/potx"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
 }

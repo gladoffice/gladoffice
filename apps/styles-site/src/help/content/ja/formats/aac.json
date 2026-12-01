@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "音声",
-      "コンテナー",
-      "タグとカバー"
-    ],
+    "columns": ["形式", "音声", "コンテナー", "タグとカバー"],
     "rows": [
       {
         "label": "AAC",
-        "cells": [
-          "AAC",
-          "なし（ADTSフレーム）",
-          "まれ"
-        ]
+        "cells": ["AAC", "なし（ADTSフレーム）", "まれ"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AACまたはApple Lossless",
-          "MP4",
-          "あり"
-        ]
+        "cells": ["AACまたはApple Lossless", "MP4", "あり"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "なし（MP3フレーム）",
-          "あり、ID3"
-        ]
+        "cells": ["MP3", "なし（MP3フレーム）", "あり、ID3"]
       }
     ]
   },
@@ -106,9 +89,5 @@
       "a": "GladOfficeではできません。オーディオアプリは音声をデコードし、M4A保存時に192kbit/sで再エンコードするため、細部が少し失われます。"
     }
   ],
-  "related": [
-    "formats/m4a",
-    "formats/mp3",
-    "formats/opus"
-  ]
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
 }

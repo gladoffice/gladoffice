@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Nén",
-      "Mã hóa",
-      "Trong GladOffice"
-    ],
+    "columns": ["Định dạng", "Nén", "Mã hóa", "Trong GladOffice"],
     "rows": [
       {
         "label": "7z",
@@ -94,11 +89,7 @@
       },
       {
         "label": "RAR",
-        "cells": [
-          "Phương thức riêng",
-          "AES",
-          "Không mở"
-        ]
+        "cells": ["Phương thức riêng", "AES", "Không mở"]
       }
     ]
   },
@@ -112,9 +103,5 @@
       "a": "Trong 7z solid, tệp được nén chung khối với các tệp khác; phải giải nén toàn khối để tới nó. Tệp khác cùng khối sau đó mở ngay vì khối được giữ lại."
     }
   ],
-  "related": [
-    "formats/zip",
-    "formats/tar",
-    "formats/gz"
-  ]
+  "related": ["formats/zip", "formats/tar", "formats/gz"]
 }

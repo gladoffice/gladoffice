@@ -56,40 +56,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "압축",
-      "용도"
-    ],
+    "columns": ["형식", "압축", "용도"],
     "rows": [
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli와 윤곽선 변환",
-          "현재의 웹사이트"
-        ]
+        "cells": ["Brotli와 윤곽선 변환", "현재의 웹사이트"]
       },
       {
         "label": "WOFF",
-        "cells": [
-          "테이블별 zlib",
-          "구형 웹사이트, 대체 형식"
-        ]
+        "cells": ["테이블별 zlib", "구형 웹사이트, 대체 형식"]
       },
       {
         "label": "TTF 또는 OTF",
-        "cells": [
-          "없음",
-          "컴퓨터에 설치"
-        ]
+        "cells": ["없음", "컴퓨터에 설치"]
       }
     ]
   },
-  "related": [
-    "formats/woff",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "WOFF2에서 얻은 글꼴은 원본과 같은가요?",

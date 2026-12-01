@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Formato de tempo",
-      "Estilos",
-      "Usado por"
-    ],
+    "columns": ["Formato", "Formato de tempo", "Estilos", "Usado por"],
     "rows": [
       {
         "label": "SRT",
@@ -104,9 +99,5 @@
       "a": "Não há comando para deslocar ou esticar os tempos. Você pode alterá-los um a um ou com Localizar e substituir."
     }
   ],
-  "related": [
-    "formats/vtt",
-    "formats/mp4",
-    "formats/txt"
-  ]
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
 }

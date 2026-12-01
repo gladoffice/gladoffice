@@ -62,10 +62,5 @@
       "a": "การเปิดไฟล์ `.odp` ต้องใช้ตัวแปลงเอกสารสำนักงาน หากทำงานในเบราว์เซอร์หรือบนเว็บไซต์นี้ไม่ได้ แอปจะแจ้งให้ทราบและไม่เปิดอะไร"
     }
   ],
-  "related": [
-    "convert/odp-to-pptx",
-    "convert/pptx-to-pdf",
-    "convert/ppt-to-pdf",
-    "formats/odp"
-  ]
+  "related": ["convert/odp-to-pptx", "convert/pptx-to-pdf", "convert/ppt-to-pdf", "formats/odp"]
 }

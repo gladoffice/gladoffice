@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert TSV to CSV",
     "text": "Many import forms accept only `.csv`. Replacing tabs with commas by hand breaks any field that already contains a comma, such as an address or a number with thousands separators. A real conversion quotes those fields.",
-    "src": [
-      "general: RFC 4180"
-    ]
+    "src": ["general: RFC 4180"]
   },
   "steps": [
     {
@@ -33,21 +31,15 @@
   "kept": [
     {
       "text": "Every row and field, in the same order.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv"]
     },
     {
       "text": "Fields that contain commas, quotes or line breaks, now quoted so they stay one field.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts csvField"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts csvField"]
     },
     {
       "text": "Leading zeros and long IDs, which were read as text.",
-      "src": [
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"
-      ]
+      "src": ["apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"]
     },
     {
       "text": "Any character set: the TSV is read in its own encoding and the CSV is written as UTF-8 with a byte-order mark.",
@@ -60,30 +52,22 @@
   "changes": [
     {
       "text": "Tabs between fields become commas.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts DELIMITERS"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts DELIMITERS"]
     },
     {
       "text": "Rows end with Windows line endings (CRLF), whatever the TSV used.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts csvFromDisplayRows"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts csvFromDisplayRows"]
     },
     {
       "text": "Values are written as the sheet displays them: a column you format, for example as currency, is exported in that form.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv getDisplayValues"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv getDisplayValues"]
     }
   ],
   "faq": [
     {
       "q": "My file is a tab-separated .txt. How do I convert it?",
       "a": "Rename it to end in `.tsv`, then open it. A `.txt` file opens in [Code & Text](apps/text) as plain text, not as a table.",
-      "src": [
-        "apps/web/src/file-kind.ts editors code"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors code"]
     },
     {
       "q": "Can I clean the data before converting?",

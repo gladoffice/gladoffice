@@ -98,42 +98,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Calques",
-      "Sans perte",
-      "S’ouvre dans"
-    ],
+    "columns": ["Format", "Calques", "Sans perte", "S’ouvre dans"],
     "rows": [
       {
         "label": "PSD",
-        "cells": [
-          "Oui",
-          "Oui",
-          "Photoshop et éditeurs gérant les calques"
-        ]
+        "cells": ["Oui", "Oui", "Photoshop et éditeurs gérant les calques"]
       },
       {
         "label": "TIFF",
-        "cells": [
-          "Seulement avec extensions Photoshop",
-          "Oui",
-          "Plupart des logiciels d’image"
-        ]
+        "cells": ["Seulement avec extensions Photoshop", "Oui", "Plupart des logiciels d’image"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Non",
-          "Oui",
-          "Partout"
-        ]
+        "cells": ["Non", "Oui", "Partout"]
       }
     ]
   },
-  "related": [
-    "formats/tiff",
-    "formats/png",
-    "formats/jpg"
-  ]
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
 }

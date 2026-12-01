@@ -64,9 +64,5 @@
       "a": "Se os campos são separados por vírgulas ou tabulações, salve uma cópia como `.csv` ou `.tsv` e abra no [app Planilha](apps/sheet) ou em Código e texto, que mostra uma prévia de tabela."
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

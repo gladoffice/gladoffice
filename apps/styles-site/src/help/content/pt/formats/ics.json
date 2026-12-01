@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contém",
-      "Padrão"
-    ],
+    "columns": ["Formato", "Contém", "Padrão"],
     "rows": [
       {
         "label": "ICS",
-        "cells": [
-          "Eventos, tarefas e fusos horários",
-          "RFC 5545"
-        ]
+        "cells": ["Eventos, tarefas e fusos horários", "RFC 5545"]
       },
       {
         "label": "VCF",
-        "cells": [
-          "Contatos",
-          "RFC 6350 (vCard 4.0)"
-        ]
+        "cells": ["Contatos", "RFC 6350 (vCard 4.0)"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Qualquer tabela, sem campos fixos",
-          "RFC 4180 (informativo)"
-        ]
+        "cells": ["Qualquer tabela, sem campos fixos", "RFC 4180 (informativo)"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "Regras diárias, semanais, mensais e anuais com intervalo, contagem ou data final, dias da semana, dias do mês e meses escolhidos. Regras que repetem a cada hora ou minuto mostram apenas o primeiro horário."
     }
   ],
-  "related": [
-    "formats/vcf",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/vcf", "formats/csv", "formats/xlsx"]
 }

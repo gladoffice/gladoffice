@@ -72,12 +72,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Yang dimuat",
-      "Tata letak",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Yang dimuat", "Tata letak", "Cocok untuk"],
     "rows": [
       {
         "label": "HTML",
@@ -123,10 +118,5 @@
       "a": "Tidak ada. `.htm` berasal dari sistem yang hanya mengizinkan ekstensi tiga huruf. GladOffice membuka keduanya dengan cara yang sama."
     }
   ],
-  "related": [
-    "formats/css",
-    "formats/js",
-    "formats/md",
-    "formats/xml"
-  ]
+  "related": ["formats/css", "formats/js", "formats/md", "formats/xml"]
 }

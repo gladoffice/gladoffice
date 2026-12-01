@@ -74,36 +74,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Loại tệp",
-      "Dành cho",
-      "Bố cục chỉnh sửa được"
-    ],
+    "columns": ["Định dạng", "Loại tệp", "Dành cho", "Bố cục chỉnh sửa được"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP chứa XML",
-          "Word từ 2007",
-          "Có"
-        ]
+        "cells": ["ZIP chứa XML", "Word từ 2007", "Có"]
       },
       {
         "label": "DOC",
-        "cells": [
-          "Nhị phân",
-          "Word 97 đến 2003",
-          "Có"
-        ]
+        "cells": ["Nhị phân", "Word 97 đến 2003", "Có"]
       },
       {
         "label": "ODT",
-        "cells": [
-          "ZIP chứa XML",
-          "LibreOffice và chương trình ODF khác",
-          "Có"
-        ]
+        "cells": ["ZIP chứa XML", "LibreOffice và chương trình ODF khác", "Có"]
       },
       {
         "label": "RTF",
@@ -115,11 +98,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Trang cố định",
-          "Đọc và in",
-          "Không"
-        ]
+        "cells": ["Trang cố định", "Đọc và in", "Không"]
       }
     ]
   },
@@ -133,11 +112,5 @@
       "a": "Thường là máy đó thiếu phông tài liệu chỉ định và dùng phông khác thay thế. Ứng dụng Tài liệu báo phông tài liệu bị thiếu, hiển thị phông thay thế cùng độ rộng cho các phông Office phổ biến."
     }
   ],
-  "related": [
-    "formats/doc",
-    "formats/odt",
-    "formats/docm",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
 }

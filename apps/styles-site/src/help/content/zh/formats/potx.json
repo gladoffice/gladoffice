@@ -44,32 +44,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "打开后得到",
-      "GladOffice可保存"
-    ],
+    "columns": ["格式", "打开后得到", "GladOffice可保存"],
     "rows": [
       {
         "label": "POTX",
-        "cells": [
-          "使用模板风格的新演示文稿",
-          "不能，仅可打开"
-        ]
+        "cells": ["使用模板风格的新演示文稿", "不能，仅可打开"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "演示文稿本身",
-          "可以"
-        ]
+        "cells": ["演示文稿本身", "可以"]
       },
       {
         "label": "我的模板",
-        "cells": [
-          "应用内模板",
-          "可以，保存在浏览器中"
-        ]
+        "cells": ["应用内模板", "可以，保存在浏览器中"]
       }
     ]
   },
@@ -83,9 +70,5 @@
       "a": "会。演示文稿保存基于模板原有的包，未更改的母版、版式和主题保留原XML。"
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/pptm"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
 }

@@ -59,44 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kandungan",
-      "Imej",
-      "Gaya"
-    ],
+    "columns": ["Format", "Kandungan", "Imej", "Gaya"],
     "rows": [
       {
         "label": "FB2",
-        "cells": [
-          "Satu fail XML",
-          "Base64 dalam XML",
-          "Ditentukan oleh aplikasi pembaca"
-        ]
+        "cells": ["Satu fail XML", "Base64 dalam XML", "Ditentukan oleh aplikasi pembaca"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "ZIP fail XHTML",
-          "Fail berasingan",
-          "CSS buku sendiri"
-        ]
+        "cells": ["ZIP fail XHTML", "Fail berasingan", "CSS buku sendiri"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Pangkalan data Palm",
-          "Rekod berasingan",
-          "CSS buku sendiri"
-        ]
+        "cells": ["Pangkalan data Palm", "Rekod berasingan", "CSS buku sendiri"]
       }
     ]
   },
-  "related": [
-    "formats/epub",
-    "formats/mobi",
-    "formats/azw3"
-  ],
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
   "faq": [
     {
       "q": "Mengapakah teks Cyrillic tidak dapat dibaca dalam program lain?",

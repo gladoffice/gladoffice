@@ -72,44 +72,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Druh",
-      "Ostrý při zvětšení",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Druh", "Ostrý při zvětšení", "Vhodné pro"],
     "rows": [
       {
         "label": "SVG",
-        "cells": [
-          "Vektorový, text XML",
-          "Ano",
-          "Loga, ikony, diagramy"
-        ]
+        "cells": ["Vektorový, text XML", "Ano", "Loga, ikony, diagramy"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Pixely, bezeztrátový",
-          "Ne",
-          "Snímky obrazovky, grafika s průhledností"
-        ]
+        "cells": ["Pixely, bezeztrátový", "Ne", "Snímky obrazovky, grafika s průhledností"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Pixely, ztrátový",
-          "Ne",
-          "Fotky"
-        ]
+        "cells": ["Pixely, ztrátový", "Ne", "Fotky"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Stránky, vektory a pixely",
-          "Ano, pro vektorový obsah",
-          "Dokumenty a tisk"
-        ]
+        "cells": ["Stránky, vektory a pixely", "Ano, pro vektorový obsah", "Dokumenty a tisk"]
       }
     ]
   },
@@ -119,9 +98,5 @@
       "a": "Ano. Nahrajte ho jako obrázek. Při exportu prezentace do PowerPointu se SVG přenese s kopií PNG pro programy, které SVG neumějí vykreslit."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/glad",
-    "formats/html"
-  ]
+  "related": ["formats/png", "formats/glad", "formats/html"]
 }

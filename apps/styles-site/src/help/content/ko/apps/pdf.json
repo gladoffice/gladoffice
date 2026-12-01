@@ -3,13 +3,7 @@
   "description": "PDF 텍스트 편집, 양식 작성 및 서명, 병합, 분할, 압축, 스캔한 텍스트 인식과 Word, Excel, PowerPoint 변환을 브라우저에서 할 수 있습니다.",
   "h1": "업로드 없이 PDF 편집, 서명과 변환",
   "lead": "**무료 PDF 편집기.** 텍스트 수정, 양식 작성 및 서명, 주석 추가, 파일 병합과 분할, 스캔한 텍스트 인식 및 Word, Excel, PowerPoint 변환을 할 수 있습니다.",
-  "fan": [
-    "docx",
-    "xlsx",
-    "pdf",
-    "pptx",
-    "jpg"
-  ],
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
   "glance": [
     {
       "label": "PDF 생성에 사용할 수 있는 형식",
@@ -144,11 +138,5 @@
       "a": "아니요. **서명**은 서명의 그림을 넣습니다. 파일이 변경되었는지 확인할 수 있는 디지털 서명은 보호 › **서명**에서 디지털 ID로 추가하세요."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/slides",
-    "apps/image",
-    "apps/ebook"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
 }

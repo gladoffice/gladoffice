@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "구분 기호",
-      "따옴표 필요",
-      "일반적인 출처"
-    ],
+    "columns": ["형식", "구분 기호", "따옴표 필요", "일반적인 출처"],
     "rows": [
       {
         "label": "TSV",
-        "cells": [
-          "탭",
-          "드묾",
-          "복사한 셀, 데이터베이스 내보내기"
-        ]
+        "cells": ["탭", "드묾", "복사한 셀, 데이터베이스 내보내기"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "쉼표 또는 세미콜론",
-          "자주 필요",
-          "거의 모든 프로그램의 내보내기"
-        ]
+        "cells": ["쉼표 또는 세미콜론", "자주 필요", "거의 모든 프로그램의 내보내기"]
       }
     ]
   },
-  "related": [
-    "formats/csv",
-    "formats/xlsx",
-    "formats/txt"
-  ],
+  "related": ["formats/csv", "formats/xlsx", "formats/txt"],
   "faq": [
     {
       "q": "TSV의 확장자가 .txt입니다. 표로 열 수 있나요?",

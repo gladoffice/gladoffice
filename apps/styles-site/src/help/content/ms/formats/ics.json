@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kandungan",
-      "Piawaian"
-    ],
+    "columns": ["Format", "Kandungan", "Piawaian"],
     "rows": [
       {
         "label": "ICS",
-        "cells": [
-          "Acara, tugasan, zon waktu",
-          "RFC 5545"
-        ]
+        "cells": ["Acara, tugasan, zon waktu", "RFC 5545"]
       },
       {
         "label": "VCF",
-        "cells": [
-          "Kenalan",
-          "RFC 6350 (vCard 4.0)"
-        ]
+        "cells": ["Kenalan", "RFC 6350 (vCard 4.0)"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Sebarang jadual, tiada medan tetap",
-          "RFC 4180 (makluman)"
-        ]
+        "cells": ["Sebarang jadual, tiada medan tetap", "RFC 4180 (makluman)"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "Peraturan harian, mingguan, bulanan dan tahunan dengan sela, bilangan atau tarikh tamat, hari minggu, hari dalam bulan dan bulan terpilih. Peraturan yang berulang setiap jam atau minit hanya memaparkan kejadian pertama."
     }
   ],
-  "related": [
-    "formats/vcf",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/vcf", "formats/csv", "formats/xlsx"]
 }

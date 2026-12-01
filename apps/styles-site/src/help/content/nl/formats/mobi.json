@@ -62,28 +62,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Gemaakt door",
-      "Lezen op",
-      "Opmaak"
-    ],
+    "columns": ["Formaat", "Gemaakt door", "Lezen op", "Opmaak"],
     "rows": [
       {
         "label": "MOBI",
-        "cells": [
-          "Mobipocket, daarna Amazon",
-          "Kindles, via een kabel",
-          "Eenvoudige HTML"
-        ]
+        "cells": ["Mobipocket, daarna Amazon", "Kindles, via een kabel", "Eenvoudige HTML"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Amazon",
-          "Kindles, via een kabel",
-          "Subset van HTML5 en CSS"
-        ]
+        "cells": ["Amazon", "Kindles, via een kabel", "Subset van HTML5 en CSS"]
       },
       {
         "label": "EPUB",
@@ -103,9 +90,5 @@
       }
     ]
   },
-  "related": [
-    "formats/azw3",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
 }

@@ -68,20 +68,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pemformatan",
-      "Dibuka dalam",
-      "Paling sesuai untuk"
-    ],
+    "columns": ["Format", "Pemformatan", "Dibuka dalam", "Paling sesuai untuk"],
     "rows": [
       {
         "label": "TXT",
-        "cells": [
-          "Tiada",
-          "Mana-mana editor teks",
-          "Nota, log, data, kod"
-        ]
+        "cells": ["Tiada", "Mana-mana editor teks", "Nota, log, data, kod"]
       },
       {
         "label": "Markdown",
@@ -93,11 +84,7 @@
       },
       {
         "label": "RTF",
-        "cells": [
-          "Fon, gaya, jadual",
-          "Pemproses kata",
-          "Dokumen ringkas berformat"
-        ]
+        "cells": ["Fon, gaya, jadual", "Pemproses kata", "Dokumen ringkas berformat"]
       },
       {
         "label": "DOCX",
@@ -109,12 +96,7 @@
       }
     ]
   },
-  "related": [
-    "formats/md",
-    "formats/log",
-    "formats/csv",
-    "formats/rtf"
-  ],
+  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf"],
   "faq": [
     {
       "q": "Bolehkah saya menamakan semula fail .txt kepada sambungan lain?",

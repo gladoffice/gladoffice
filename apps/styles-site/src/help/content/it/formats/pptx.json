@@ -73,44 +73,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Creato per",
-      "Si apre in PowerPoint come",
-      "Tipo di file"
-    ],
+    "columns": ["Formato", "Creato per", "Si apre in PowerPoint come", "Tipo di file"],
     "rows": [
       {
         "label": "PPTX",
-        "cells": [
-          "Modificare e condividere presentazioni",
-          "Presentazione",
-          "ZIP di XML"
-        ]
+        "cells": ["Modificare e condividere presentazioni", "Presentazione", "ZIP di XML"]
       },
       {
         "label": "PPTM",
-        "cells": [
-          "Presentazioni con macro",
-          "Presentazione con macro",
-          "ZIP di XML e progetto VBA"
-        ]
+        "cells": ["Presentazioni con macro", "Presentazione con macro", "ZIP di XML e progetto VBA"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "Distribuire una presentazione",
-          "Presentazione che parte subito",
-          "ZIP di XML"
-        ]
+        "cells": ["Distribuire una presentazione", "Presentazione che parte subito", "ZIP di XML"]
       },
       {
         "label": "POTX",
-        "cells": [
-          "Creare nuove presentazioni",
-          "Nuova presentazione senza titolo",
-          "ZIP di XML"
-        ]
+        "cells": ["Creare nuove presentazioni", "Nuova presentazione senza titolo", "ZIP di XML"]
       },
       {
         "label": "PPT",
@@ -122,11 +101,5 @@
       }
     ]
   },
-  "related": [
-    "formats/ppt",
-    "formats/pptm",
-    "formats/ppsx",
-    "formats/potx",
-    "formats/odp"
-  ]
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
 }

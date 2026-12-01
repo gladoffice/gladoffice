@@ -48,44 +48,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "圧縮",
-      "コンピューターへのインストール",
-      "ブラウザー対応"
-    ],
+    "columns": ["形式", "圧縮", "コンピューターへのインストール", "ブラウザー対応"],
     "rows": [
       {
         "label": "WOFF",
-        "cells": [
-          "テーブルごとのzlib",
-          "不可",
-          "現在のすべてのブラウザー"
-        ]
+        "cells": ["テーブルごとのzlib", "不可", "現在のすべてのブラウザー"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "フォント全体のBrotli",
-          "不可",
-          "現在のすべてのブラウザー"
-        ]
+        "cells": ["フォント全体のBrotli", "不可", "現在のすべてのブラウザー"]
       },
       {
         "label": "TTFまたはOTF",
-        "cells": [
-          "なし",
-          "可能",
-          "対応"
-        ]
+        "cells": ["なし", "可能", "対応"]
       }
     ]
   },
-  "related": [
-    "formats/woff2",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "WOFFのメタデータブロックはどうなりますか？",

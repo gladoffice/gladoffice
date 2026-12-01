@@ -63,44 +63,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Komprese",
-      "Tagy",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Komprese", "Tagy", "Vhodné pro"],
     "rows": [
       {
         "label": "FLAC",
-        "cells": [
-          "Bezeztrátová",
-          "Komentáře Vorbis a obal",
-          "Dokonalá kopie v menším souboru"
-        ]
+        "cells": ["Bezeztrátová", "Komentáře Vorbis a obal", "Dokonalá kopie v menším souboru"]
       },
       {
         "label": "WAV",
-        "cells": [
-          "Žádné",
-          "Malá podpora",
-          "Nahrávání a úpravy"
-        ]
+        "cells": ["Žádné", "Malá podpora", "Nahrávání a úpravy"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Ztrátová",
-          "ID3",
-          "Přehrávání všude"
-        ]
+        "cells": ["Ztrátová", "ID3", "Přehrávání všude"]
       },
       {
         "label": "Apple Lossless (M4A)",
-        "cells": [
-          "Bezeztrátová",
-          "Tagy MP4",
-          "Bezztrátová hudba na zařízeních Apple"
-        ]
+        "cells": ["Bezeztrátová", "Tagy MP4", "Bezztrátová hudba na zařízeních Apple"]
       }
     ]
   },
@@ -114,9 +93,5 @@
       "a": "Po úpravě ne. FLAC zapisovaný aplikací Zvuk má jen blok `STREAMINFO`. Uložení beze změn zapíše zpět původní soubor."
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/mp3",
-    "formats/ogg"
-  ]
+  "related": ["formats/wav", "formats/mp3", "formats/ogg"]
 }

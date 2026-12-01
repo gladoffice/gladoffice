@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why export a design as SVG",
     "text": "SVG is the vector format of the web. A logo, an icon or a diagram in SVG scales without blur, can be styled by a website, and can be edited further in a vector editor.",
-    "src": [
-      "general: SVG specification, W3C"
-    ]
+    "src": ["general: SVG specification, W3C"]
   },
   "steps": [
     {
@@ -54,9 +52,7 @@
     },
     {
       "text": "Images, cropped as on the page, tables and charts.",
-      "src": [
-        "packages/artboard/src/export/svg.ts elementSvg (image, table, chart)"
-      ]
+      "src": ["packages/artboard/src/export/svg.ts elementSvg (image, table, chart)"]
     },
     {
       "text": "Form controls, drawn with their labels and initial state.",
@@ -74,9 +70,7 @@
     },
     {
       "text": "Animations are not exported; the page is still.",
-      "src": [
-        "packages/artboard/src/export/svg.ts"
-      ]
+      "src": ["packages/artboard/src/export/svg.ts"]
     },
     {
       "text": "A font that cannot be embedded is named in the notice after the export, and other devices may show another font.",
@@ -86,18 +80,14 @@
     },
     {
       "text": "Pages in a ZIP are named by number and page name, for example `01-cover.svg`.",
-      "src": [
-        "packages/artboard/src/export/svg.ts exportSvg (padStart, pageSlugs)"
-      ]
+      "src": ["packages/artboard/src/export/svg.ts exportSvg (padStart, pageSlugs)"]
     }
   ],
   "faq": [
     {
       "q": "Why is my SVG file large?",
       "a": "It carries the font files its text needs and its images, so it stands alone. A design with photos is better as PNG or JPG.",
-      "src": [
-        "packages/artboard/src/export/svg.ts exportSvg (fonts embedded as data URLs)"
-      ]
+      "src": ["packages/artboard/src/export/svg.ts exportSvg (fonts embedded as data URLs)"]
     },
     {
       "q": "Does the SVG keep my image filters and rounded corners?",

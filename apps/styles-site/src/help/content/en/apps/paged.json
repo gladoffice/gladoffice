@@ -3,28 +3,17 @@
   "description": "Read DjVu scans and XPS documents page by page in your browser, then save every page as a PDF or the current page as a PNG. No program to install.",
   "h1": "Read DjVu and XPS documents and save them as PDF",
   "lead": "Open a DjVu book or scan, or an XPS document printed from Windows, and turn its pages in one scroll. Save the whole document as a PDF, or the page you are on as a PNG.",
-  "fan": [
-    "djv",
-    "djvu",
-    "pdf",
-    "xps",
-    "oxps"
-  ],
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
   "glance": [
     {
       "label": "Does not open",
       "text": "A DjVu whose pages are kept in separate files, and a protected XPS",
-      "src": [
-        "packages/viewer-paged/src/locales/en.ts djvuIndirect, xpsProtected"
-      ]
+      "src": ["packages/viewer-paged/src/locales/en.ts djvuIndirect, xpsProtected"]
     },
     {
       "label": "New document",
       "text": "None. The DjVu & XPS app opens a file; its link asks you for one",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/new-links.ts viewerKinds"]
     }
   ],
   "features": [
@@ -59,9 +48,7 @@
       "glyph": "book-copy",
       "title": "DjVu books and scans",
       "text": "Single-page and bundled many-page DjVu files open, in colour and in black and white, including old IW44 picture files.",
-      "src": [
-        "docs/spec/viewers.md › Fixed-page documents (DjVu)"
-      ]
+      "src": ["docs/spec/viewers.md › Fixed-page documents (DjVu)"]
     },
     {
       "glyph": "file-text",
@@ -97,27 +84,19 @@
       "list": [
         {
           "text": "No thumbnails, no search, no text selection and no rotation.",
-          "src": [
-            "docs/spec/viewers.md › Fixed-page documents (Page view)"
-          ]
+          "src": ["docs/spec/viewers.md › Fixed-page documents (Page view)"]
         },
         {
           "text": "A DjVu file's outline (its table of contents) is not shown.",
-          "src": [
-            "docs/spec/viewers.md › Fixed-page documents (DjVu)"
-          ]
+          "src": ["docs/spec/viewers.md › Fixed-page documents (DjVu)"]
         },
         {
           "text": "MMR-coded black-and-white DjVu layers are not decoded.",
-          "src": [
-            "docs/spec/viewers.md › Fixed-page documents (DjVu)"
-          ]
+          "src": ["docs/spec/viewers.md › Fixed-page documents (DjVu)"]
         },
         {
           "text": "JPEG XR pictures inside an XPS show as grey boxes.",
-          "src": [
-            "docs/spec/viewers.md › Fixed-page documents (XPS)"
-          ]
+          "src": ["docs/spec/viewers.md › Fixed-page documents (XPS)"]
         }
       ]
     }
@@ -143,9 +122,7 @@
     {
       "q": "Do links in an XPS document work?",
       "a": "A link to a web address opens in a new tab when you click it. Other kinds of links are ignored.",
-      "src": [
-        "docs/spec/viewers.md › Fixed-page documents (XPS, hyperlinks)"
-      ]
+      "src": ["docs/spec/viewers.md › Fixed-page documents (XPS, hyperlinks)"]
     }
   ],
   "related": ["apps/pdf", "apps/ebook", "apps/cad"]

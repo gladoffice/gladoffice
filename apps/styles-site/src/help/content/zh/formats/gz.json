@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "包含内容",
-      "压缩方式"
-    ],
+    "columns": ["格式", "包含内容", "压缩方式"],
     "rows": [
       {
         "label": "GZ",
-        "cells": [
-          "单个文件",
-          "Deflate"
-        ]
+        "cells": ["单个文件", "Deflate"]
       },
       {
         "label": "TAR.GZ / TGZ",
-        "cells": [
-          "包含多个文件的TAR",
-          "对整个TAR使用Deflate"
-        ]
+        "cells": ["包含多个文件的TAR", "对整个TAR使用Deflate"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "多个文件",
-          "各文件独立使用Deflate"
-        ]
+        "cells": ["多个文件", "各文件独立使用Deflate"]
       },
       {
         "label": "TAR.BZ2、TAR.XZ",
-        "cells": [
-          "包含多个文件的TAR",
-          "bzip2或xz，GladOffice无法打开"
-        ]
+        "cells": ["包含多个文件的TAR", "bzip2或xz，GladOffice无法打开"]
       }
     ]
   },
-  "related": [
-    "formats/tar",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
 }

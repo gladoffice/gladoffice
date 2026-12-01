@@ -70,52 +70,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Compressione",
-      "Trasparenza",
-      "Ideale per"
-    ],
+    "columns": ["Formato", "Compressione", "Trasparenza", "Ideale per"],
     "rows": [
       {
         "label": "PNG",
-        "cells": [
-          "Senza perdita",
-          "Sì, graduale",
-          "Schermate, loghi, testo, diagrammi"
-        ]
+        "cells": ["Senza perdita", "Sì, graduale", "Schermate, loghi, testo, diagrammi"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Con perdita",
-          "No",
-          "Foto"
-        ]
+        "cells": ["Con perdita", "No", "Foto"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Con o senza perdita",
-          "Sì, graduale",
-          "Immagini sulle pagine web"
-        ]
+        "cells": ["Con o senza perdita", "Sì, graduale", "Immagini sulle pagine web"]
       },
       {
         "label": "GIF",
-        "cells": [
-          "Senza perdita, 256 colori",
-          "Solo sì o no",
-          "Piccole animazioni"
-        ]
+        "cells": ["Senza perdita, 256 colori", "Solo sì o no", "Piccole animazioni"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/webp",
-    "formats/gif"
-  ],
+  "related": ["formats/jpg", "formats/webp", "formats/gif"],
   "faq": [
     {
       "q": "Posso rendere trasparente lo sfondo PNG?",

@@ -64,9 +64,5 @@
       "a": "Se i campi sono separati da virgole o tabulazioni, salva una copia in `.csv` o `.tsv` e aprila nell'[app Foglio di calcolo](apps/sheet) o in Codice e testo, che mostra un'anteprima tabellare."
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

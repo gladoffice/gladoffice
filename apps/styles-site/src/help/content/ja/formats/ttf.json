@@ -68,44 +68,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "アウトライン",
-      "圧縮",
-      "適した用途"
-    ],
+    "columns": ["形式", "アウトライン", "圧縮", "適した用途"],
     "rows": [
       {
         "label": "TTF",
-        "cells": [
-          "TrueType（2次曲線）",
-          "なし",
-          "コンピューターへのインストール"
-        ]
+        "cells": ["TrueType（2次曲線）", "なし", "コンピューターへのインストール"]
       },
       {
         "label": "OTF",
-        "cells": [
-          "CFF（3次曲線）またはTrueType",
-          "なし",
-          "コンピューターへのインストール、印刷"
-        ]
+        "cells": ["CFF（3次曲線）またはTrueType", "なし", "コンピューターへのインストール、印刷"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "どちらもウェブ用コンテナー内に格納可能",
-          "あり。Brotliを使用",
-          "ウェブサイト"
-        ]
+        "cells": ["どちらもウェブ用コンテナー内に格納可能", "あり。Brotliを使用", "ウェブサイト"]
       }
     ]
   },
-  "related": [
-    "formats/otf",
-    "formats/woff2",
-    "formats/woff"
-  ],
+  "related": ["formats/otf", "formats/woff2", "formats/woff"],
   "faq": [
     {
       "q": "TTFが開けないのはなぜですか？",

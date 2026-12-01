@@ -3,13 +3,7 @@
   "description": "Crea brevi video da scene nel browser: anima testi e immagini, aggiungi musica, effetti sonori, voce e sottotitoli ed esporta MP4, WebM o GIF.",
   "h1": "Crea video animati con timeline e audio",
   "lead": "Costruisci un video con scene di testo, immagini, forme e clip, imposta i tempi sulla timeline, aggiungi musica, effetti sonori, voce e sottotitoli ed esporta in MP4 o WebM.",
-  "fan": [
-    "webm",
-    "gif",
-    "mp4",
-    "glad",
-    "srt"
-  ],
+  "fan": ["webm", "gif", "mp4", "glad", "srt"],
   "glance": [
     {
       "label": "Nuovo video",
@@ -115,10 +109,5 @@
       "a": "Parla cinese e inglese. Le parole inglesi in un copione cinese vengono pronunciate in inglese. Al primo utilizzo la finestra indica che verranno scaricati circa 60 MB dal sito di GladOffice per il modello vocale e i dati di pronuncia. I file rimangono nel browser. Ogni ulteriore voce aggiunge circa 0,5 MB. La narrazione funziona sul dispositivo, senza assistente AI o chiave di un fornitore."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/design",
-    "apps/svg",
-    "apps/audio"
-  ]
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
 }

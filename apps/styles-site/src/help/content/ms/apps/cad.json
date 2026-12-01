@@ -3,12 +3,7 @@
   "description": "Lihat lukisan CAD DXF dalam pelayar: zum, sorot dan sembunyikan lapisan, kemudian simpan sebagai SVG, PNG atau PDF vektor. Baca sahaja, tanpa pemasangan.",
   "h1": "Lihat lukisan DXF dan simpan sebagai SVG, PNG atau PDF",
   "lead": "Buka lukisan `.dxf` daripada program CAD, zum dan sorot di sekelilingnya, hidupkan atau matikan lapisan, dan simpan paparan sebagai SVG, PNG atau PDF satu halaman.",
-  "fan": [
-    "png",
-    "dxf",
-    "svg",
-    "pdf"
-  ],
+  "fan": ["png", "dxf", "svg", "pdf"],
   "glance": [
     {
       "label": "Membaca",
@@ -89,9 +84,5 @@
       "a": "Fail melebihi 64 MB, atau mempunyai lebih daripada 2,000,000 entiti selepas bloknya dikembangkan, tidak dilukis. Bersihkan blok yang tidak digunakan dalam program CAD anda, atau simpan sebahagian lukisan sahaja."
     }
   ],
-  "related": [
-    "apps/svg",
-    "apps/paged",
-    "apps/pdf"
-  ]
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
 }

@@ -57,7 +57,8 @@ export function renderText(text: string, options: TextOptions): string {
         const label = parse('](', true)
         i = end + 1
         const kind = targetKind(target)
-        if (!kind) throw new TextError(`"${target}" is not a page id, a site path or an https address`)
+        if (!kind)
+          throw new TextError(`"${target}" is not a page id, a site path or an https address`)
         if (kind === 'external')
           out += `<a href="${escapeMarkup(target)}" target="_blank" rel="noopener noreferrer">${label}</a>`
         else if (kind === 'site') out += `<a href="${escapeMarkup(target)}">${label}</a>`

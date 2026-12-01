@@ -47,32 +47,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Obsahuje makra",
-      "Otevírá se jako"
-    ],
+    "columns": ["Formát", "Obsahuje makra", "Otevírá se jako"],
     "rows": [
       {
         "label": "PPTM",
-        "cells": [
-          "Ano",
-          "Prezentace"
-        ]
+        "cells": ["Ano", "Prezentace"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Ne",
-          "Prezentace"
-        ]
+        "cells": ["Ne", "Prezentace"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "Ne",
-          "Předvádění"
-        ]
+        "cells": ["Ne", "Předvádění"]
       }
     ]
   },
@@ -86,9 +73,5 @@
       "a": "Makra jsou programy, proto v PowerPointu otevírejte PPTM jen od někoho, komu důvěřujete, a na dotaz PowerPointu ponechte makra vypnutá. Zobrazení v GladOffice žádná makra nespouští."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/potx"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
 }

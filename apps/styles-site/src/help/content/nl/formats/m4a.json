@@ -63,44 +63,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Container",
-      "Geluid",
-      "Opmerkingen"
-    ],
+    "columns": ["Formaat", "Container", "Geluid", "Opmerkingen"],
     "rows": [
       {
         "label": "M4A",
-        "cells": [
-          "MP4",
-          "AAC of Apple Lossless",
-          "Tags en hoesafbeelding in het bestand"
-        ]
+        "cells": ["MP4", "AAC of Apple Lossless", "Tags en hoesafbeelding in het bestand"]
       },
       {
         "label": "AAC",
-        "cells": [
-          "Geen (ADTS-frames)",
-          "AAC",
-          "Een ruwe stroom; weinig ruimte voor tags"
-        ]
+        "cells": ["Geen (ADTS-frames)", "AAC", "Een ruwe stroom; weinig ruimte voor tags"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "Video met geluid",
-          "Dezelfde container met een beeldspoor"
-        ]
+        "cells": ["MP4", "Video met geluid", "Dezelfde container met een beeldspoor"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Geen (MP3-frames)",
-          "MP3",
-          "Speelt op meer oudere apparaten af"
-        ]
+        "cells": ["Geen (MP3-frames)", "MP3", "Speelt op meer oudere apparaten af"]
       }
     ]
   },
@@ -114,9 +93,5 @@
       "a": "Niet na een bewerking. De M4A die de Audio-app schrijft heeft geen titel, artiest of hoesafbeelding. Bij opslaan zonder wijzigingen behoudt het bestand die."
     }
   ],
-  "related": [
-    "formats/aac",
-    "formats/mp3",
-    "formats/mp4"
-  ]
+  "related": ["formats/aac", "formats/mp3", "formats/mp4"]
 }

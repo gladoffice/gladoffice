@@ -84,12 +84,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Layout",
-      "Bearbeitung",
-      "Geeignet für"
-    ],
+    "columns": ["Format", "Layout", "Bearbeitung", "Geeignet für"],
     "rows": [
       {
         "label": "PDF",
@@ -131,11 +126,5 @@
       "a": "Nein. Eine gezeichnete Unterschrift ist ein Bild auf der Seite. Eine digitale Signatur wird mit einem Zertifikat erstellt und zeigt, ob die Datei danach verändert wurde. Die App PDF erstellt beides."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/epub",
-    "formats/xlsx",
-    "formats/pptx",
-    "formats/jpg"
-  ]
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
 }

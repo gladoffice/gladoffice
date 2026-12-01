@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Obsahuje",
-      "Možnosti následných úprav",
-      "Otevře se v"
-    ],
+    "columns": ["Formát", "Obsahuje", "Možnosti následných úprav", "Otevře se v"],
     "rows": [
       {
         "label": "RAW z fotoaparátu",
@@ -91,17 +86,9 @@
       },
       {
         "label": "JPG",
-        "cells": [
-          "Hotová fotografie",
-          "Bez ztráty kvality jen omezeně",
-          "Všude"
-        ]
+        "cells": ["Hotová fotografie", "Bez ztráty kvality jen omezeně", "Všude"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/tiff",
-    "formats/heic"
-  ]
+  "related": ["formats/jpg", "formats/tiff", "formats/heic"]
 }

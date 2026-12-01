@@ -7,18 +7,13 @@
   "why": {
     "h2": "Why convert TSV to XLSX",
     "text": "Databases, analytics tools and lab instruments often export TSV. As a workbook the data can carry formulas, formatting, filters, charts and more sheets, and colleagues open it in Excel with a double-click.",
-    "src": [
-      "general: IANA text/tab-separated-values; ECMA-376"
-    ]
+    "src": ["general: IANA text/tab-separated-values; ECMA-376"]
   },
   "steps": [
     {
       "title": "Open the TSV file",
       "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.tsv` file on the window.",
-      "src": [
-        "docs/spec/shell.md › New links",
-        "docs/spec/shell.md › Files › Opening"
-      ]
+      "src": ["docs/spec/shell.md › New links", "docs/spec/shell.md › Files › Opening"]
     },
     {
       "title": "Save as XLSX",
@@ -31,35 +26,25 @@
     {
       "title": "Go on in the workbook",
       "text": "The tab reopens on the `.xlsx`, so formatting and formulas you add from now on are kept.",
-      "src": [
-        "docs/spec/shell.md › Save as type"
-      ]
+      "src": ["docs/spec/shell.md › Save as type"]
     }
   ],
   "kept": [
     {
       "text": "Every column exactly as split by the tabs, even when fields contain commas or semicolons, because a `.tsv` always uses the tab.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Large CSVs"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › Large CSVs"]
     },
     {
       "text": "Plain numbers as numbers you can calculate with.",
-      "src": [
-        "packages/xlsx-gateway/src/gateway/csv-import.ts isNumericCell"
-      ]
+      "src": ["packages/xlsx-gateway/src/gateway/csv-import.ts isNumericCell"]
     },
     {
       "text": "Sample IDs, codes and phone numbers with leading zeros or more than 15 digits, kept as text.",
-      "src": [
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"
-      ]
+      "src": ["apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"]
     },
     {
       "text": "Up to 1,048,576 rows and 16,384 columns.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Large CSVs"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › Large CSVs"]
     }
   ],
   "changes": [
@@ -72,15 +57,11 @@
     },
     {
       "text": "Numbers written with a decimal comma, such as `3,14`, stay text.",
-      "src": [
-        "packages/xlsx-gateway/src/gateway/csv-import.ts isNumericCell"
-      ]
+      "src": ["packages/xlsx-gateway/src/gateway/csv-import.ts isNumericCell"]
     },
     {
       "text": "Rows past 1,048,576 are not opened, and the app tells you.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Large CSVs"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › Large CSVs"]
     }
   ],
   "faq": [

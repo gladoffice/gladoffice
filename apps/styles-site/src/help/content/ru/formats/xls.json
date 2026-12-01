@@ -64,20 +64,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Внутри",
-      "Строк на лист",
-      "Кто открывает"
-    ],
+    "columns": ["Формат", "Внутри", "Строк на лист", "Кто открывает"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "Двоичный файл BIFF8",
-          "65,536",
-          "Все версии Excel, LibreOffice"
-        ]
+        "cells": ["Двоичный файл BIFF8", "65,536", "Все версии Excel, LibreOffice"]
       },
       {
         "label": "XLSX",
@@ -89,17 +80,9 @@
       },
       {
         "label": "XLSB",
-        "cells": [
-          "ZIP с двоичными частями",
-          "1,048,576",
-          "Excel 2007 и новее"
-        ]
+        "cells": ["ZIP с двоичными частями", "1,048,576", "Excel 2007 и новее"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

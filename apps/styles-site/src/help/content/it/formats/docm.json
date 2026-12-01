@@ -59,48 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Macro",
-      "Modello"
-    ],
+    "columns": ["Formato", "Macro", "Modello"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "No",
-          "No"
-        ]
+        "cells": ["No", "No"]
       },
       {
         "label": "DOCM",
-        "cells": [
-          "Sì",
-          "No"
-        ]
+        "cells": ["Sì", "No"]
       },
       {
         "label": "DOTX",
-        "cells": [
-          "No",
-          "Sì"
-        ]
+        "cells": ["No", "Sì"]
       },
       {
         "label": "DOTM",
-        "cells": [
-          "Sì",
-          "Sì"
-        ]
+        "cells": ["Sì", "Sì"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/dotx",
-    "formats/xlsm",
-    "formats/pptm"
-  ],
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
   "faq": [
     {
       "q": "È sicuro aprire un DOCM in GladOffice?",

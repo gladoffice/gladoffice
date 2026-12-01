@@ -3,13 +3,7 @@
   "description": "Cipta video pendek daripada adegan dalam pelayar: animasikan teks dan gambar, tambah muzik, kesan bunyi, suara dan kapsyen, eksport MP4, WebM atau GIF.",
   "h1": "Cipta video beranimasi dengan garis masa dan bunyi",
   "lead": "Bina video daripada adegan teks, gambar, bentuk dan klip, atur masanya pada garis masa, tambah muzik, kesan bunyi, suara anda dan kapsyen, dan eksport MP4 atau WebM.",
-  "fan": [
-    "webm",
-    "gif",
-    "mp4",
-    "glad",
-    "srt"
-  ],
+  "fan": ["webm", "gif", "mp4", "glad", "srt"],
   "glance": [
     {
       "label": "Video baharu",
@@ -115,10 +109,5 @@
       "a": "Ciri ini bertutur dalam bahasa Cina dan Inggeris. Perkataan Inggeris dalam skrip bahasa Cina disebut dalam bahasa Inggeris. Pada penggunaan pertama, dialog menunjukkan muat turun kira-kira 60 MB daripada laman GladOffice, iaitu model pertuturan dan data sebutan. Fail kekal dalam pelayar untuk kegunaan kemudian dan setiap suara tambahan menambah kira-kira 0.5 MB. Ciri ini berjalan pada peranti, jadi ia tidak memerlukan pembantu AI atau kunci penyedia."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/design",
-    "apps/svg",
-    "apps/audio"
-  ]
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
 }

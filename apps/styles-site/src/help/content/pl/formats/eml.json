@@ -56,12 +56,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Twórca",
-      "Wewnątrz",
-      "Otwiera się w"
-    ],
+    "columns": ["Format", "Twórca", "Wewnątrz", "Otwiera się w"],
     "rows": [
       {
         "label": "EML",
@@ -99,9 +94,5 @@
       "a": "Otwórz wiadomość w aplikacji E-mail. Każdy załącznik ma przycisk **Zapisz**, a jeśli GladOffice obsługuje jego format, także **Otwórz**."
     }
   ],
-  "related": [
-    "formats/msg",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
 }

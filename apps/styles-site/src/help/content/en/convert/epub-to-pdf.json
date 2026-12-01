@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert EPUB to PDF",
     "text": "An EPUB reflows to fit each screen, so it has no fixed pages. A PDF has fixed pages that look the same in every viewer and on paper, and it opens on devices that have no e-book reader.",
-    "src": [
-      "general: reflowable EPUB versus fixed-page PDF; EPUB 3, W3C; ISO 32000"
-    ]
+    "src": ["general: reflowable EPUB versus fixed-page PDF; EPUB 3, W3C; ISO 32000"]
   },
   "steps": [
     {
@@ -33,9 +31,7 @@
     {
       "title": "Choose where to save",
       "text": "Save the PDF.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
@@ -55,21 +51,15 @@
     },
     {
       "text": "Headings, paragraphs, lists, tables, bold and italic.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts PAGE_CSS, choose"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts PAGE_CSS, choose"]
     },
     {
       "text": "The book's images.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts toPdf"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts toPdf"]
     },
     {
       "text": "Title, authors and language in the PDF's document properties.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts setTitle, setAuthor, setLanguage"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts setTitle, setAuthor, setLanguage"]
     }
   ],
   "changes": [
@@ -82,9 +72,7 @@
     },
     {
       "text": "A paragraph or image moves whole to the next page instead of splitting, unless it is taller than a page.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts packPages"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts packPages"]
     },
     {
       "text": "Each page is stored as an image (about 192 dpi, JPEG) with the text over it, so the PDF is larger than the EPUB.",
@@ -95,9 +83,7 @@
     },
     {
       "text": "The table of contents does not become PDF bookmarks, and links are not clickable in the PDF.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts toPdf"
-      ]
+      "src": ["packages/ebook/src/convert/pdf.ts toPdf"]
     }
   ],
   "faq": [
@@ -112,10 +98,7 @@
     {
       "q": "Does it convert EPUB books with DRM?",
       "a": "No. Protected books are refused when you open them, so they cannot be converted.",
-      "src": [
-        "packages/ebook/src/drm.ts refusal",
-        "packages/ebook/src/locales/en.ts protectedBook"
-      ]
+      "src": ["packages/ebook/src/drm.ts refusal", "packages/ebook/src/locales/en.ts protectedBook"]
     }
   ],
   "related": [

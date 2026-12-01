@@ -66,44 +66,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contém",
-      "Tamanho",
-      "Soa igual em qualquer lugar"
-    ],
+    "columns": ["Formato", "Contém", "Tamanho", "Soa igual em qualquer lugar"],
     "rows": [
       {
         "label": "MIDI",
-        "cells": [
-          "Notas para tocar",
-          "Muito pequeno",
-          "Não, depende do sintetizador"
-        ]
+        "cells": ["Notas para tocar", "Muito pequeno", "Não, depende do sintetizador"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "A partitura escrita",
-          "Médio",
-          "Não, depende do player"
-        ]
+        "cells": ["A partitura escrita", "Médio", "Não, depende do player"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Som gravado, comprimido",
-          "Grande",
-          "Sim"
-        ]
+        "cells": ["Som gravado, comprimido", "Grande", "Sim"]
       },
       {
         "label": "WAV",
-        "cells": [
-          "Som gravado, sem compressão",
-          "Muito grande",
-          "Sim"
-        ]
+        "cells": ["Som gravado, sem compressão", "Muito grande", "Sim"]
       }
     ]
   },
@@ -121,10 +100,5 @@
       "a": "Arquivos tipo 2 e com temporização em quadros SMPTE são recusados com mensagem. O mesmo vale para mais de 200,000 notas ou mais de 64 faixas; divida-os primeiro."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/abc",
-    "formats/mp3",
-    "formats/wav"
-  ]
+  "related": ["formats/musicxml", "formats/abc", "formats/mp3", "formats/wav"]
 }

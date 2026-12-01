@@ -3,13 +3,7 @@
   "description": "Buka, edit, dan simpan XLSX, XLS, ODS, CSV di browser. Rumus, bagan, PivotTable, dan ekspor PDF. Tanpa unggah atau akun, dapat dipakai offline.",
   "h1": "Edit spreadsheet Excel, ODS, dan CSV di browser",
   "lead": "Gunakan rumus, bagan, tabel, dan PivotTable, lalu simpan kembali ke berkas yang sama atau ekspor PDF, CSV, atau TSV.",
-  "fan": [
-    "csv",
-    "xls",
-    "xlsx",
-    "ods",
-    "tsv"
-  ],
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
   "glance": [
     {
       "label": "Format lama",
@@ -129,10 +123,5 @@
       "a": "Bisa. `.csv` atau `.tsv` secara bawaan dibuka di aplikasi Spreadsheet. Pilih File › Buka dengan, lalu [Kode & Teks](apps/text) untuk mengedit teks mentahnya."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/slides",
-    "apps/pdf",
-    "apps/text"
-  ]
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
 }

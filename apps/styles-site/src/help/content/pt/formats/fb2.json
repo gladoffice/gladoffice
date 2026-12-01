@@ -59,44 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Conteúdo",
-      "Imagens",
-      "Estilos"
-    ],
+    "columns": ["Formato", "Conteúdo", "Imagens", "Estilos"],
     "rows": [
       {
         "label": "FB2",
-        "cells": [
-          "Um arquivo XML",
-          "Base64 dentro do XML",
-          "Definidos pelo app de leitura"
-        ]
+        "cells": ["Um arquivo XML", "Base64 dentro do XML", "Definidos pelo app de leitura"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "ZIP de arquivos XHTML",
-          "Arquivos separados",
-          "CSS do próprio livro"
-        ]
+        "cells": ["ZIP de arquivos XHTML", "Arquivos separados", "CSS do próprio livro"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Banco de dados Palm",
-          "Registros separados",
-          "CSS do próprio livro"
-        ]
+        "cells": ["Banco de dados Palm", "Registros separados", "CSS do próprio livro"]
       }
     ]
   },
-  "related": [
-    "formats/epub",
-    "formats/mobi",
-    "formats/azw3"
-  ],
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
   "faq": [
     {
       "q": "Por que o texto cirílico fica ilegível em outros programas?",

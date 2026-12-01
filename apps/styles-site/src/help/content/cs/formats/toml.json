@@ -55,12 +55,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Typy",
-      "Vnořování",
-      "Běžné použití"
-    ],
+    "columns": ["Formát", "Typy", "Vnořování", "Běžné použití"],
     "rows": [
       {
         "label": "TOML",
@@ -80,26 +75,13 @@
       },
       {
         "label": "YAML",
-        "cells": [
-          "Řetězce, čísla, seznamy, mapy, null",
-          "Odsazení",
-          "Procesy CI, Kubernetes"
-        ]
+        "cells": ["Řetězce, čísla, seznamy, mapy, null", "Odsazení", "Procesy CI, Kubernetes"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "Řetězce, čísla, seznamy, objekty, null",
-          "Závorky",
-          "Webová API, `package.json`"
-        ]
+        "cells": ["Řetězce, čísla, seznamy, objekty, null", "Závorky", "Webová API, `package.json`"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/ini",
-    "formats/py"
-  ]
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
 }

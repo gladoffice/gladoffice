@@ -3,13 +3,7 @@
   "description": "メールソフトなしで保存済みメール（.eml）やOutlookメッセージ（.msg）を閲覧。添付を開き、PDFやEMLに保存できます。アップロード不要、外部画像をブロック。",
   "h1": "メールソフトなしでEMLとOutlook MSGを読む",
   "lead": "保存済みメールやOutlookメッセージを開き、ヘッダーと本文を読み、添付ファイルを開けます。PDFで保存したり、Outlookの`.msg`を各種メールソフトが読める`.eml`に変換したりできます。",
-  "fan": [
-    "docx",
-    "msg",
-    "eml",
-    "pdf",
-    "ics"
-  ],
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
   "glance": [
     {
       "label": "メールの編集・送信",
@@ -79,11 +73,7 @@
       ]
     }
   ],
-  "related": [
-    "apps/calendar",
-    "apps/pdf",
-    "apps/text"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "メールボックス全体（.mboxや.pst）を開けますか？",

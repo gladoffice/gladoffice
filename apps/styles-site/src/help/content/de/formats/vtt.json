@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Header",
-      "Position und Gestaltung",
-      "Verwendet von"
-    ],
+    "columns": ["Format", "Header", "Position und Gestaltung", "Verwendet von"],
     "rows": [
       {
         "label": "WebVTT",
@@ -87,11 +82,7 @@
       }
     ]
   },
-  "related": [
-    "formats/srt",
-    "formats/webm",
-    "formats/mp4"
-  ],
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
   "faq": [
     {
       "q": "Kann ich das Video mit diesen Untertiteln in GladOffice ansehen?",

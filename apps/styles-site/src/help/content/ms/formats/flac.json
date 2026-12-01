@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pemampatan",
-      "Tag",
-      "Sesuai untuk"
-    ],
+    "columns": ["Format", "Pemampatan", "Tag", "Sesuai untuk"],
     "rows": [
       {
         "label": "FLAC",
@@ -80,19 +75,11 @@
       },
       {
         "label": "WAV",
-        "cells": [
-          "Tiada",
-          "Sokongan terhad",
-          "Rakaman dan penyuntingan"
-        ]
+        "cells": ["Tiada", "Sokongan terhad", "Rakaman dan penyuntingan"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Dengan kehilangan data",
-          "ID3",
-          "Main balik di mana-mana"
-        ]
+        "cells": ["Dengan kehilangan data", "ID3", "Main balik di mana-mana"]
       },
       {
         "label": "Apple Lossless (M4A)",
@@ -114,9 +101,5 @@
       "a": "Tidak selepas suntingan. FLAC yang ditulis oleh aplikasi Audio hanya mempunyai blok `STREAMINFO`. Menyimpan tanpa perubahan menulis semula fail asal."
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/mp3",
-    "formats/ogg"
-  ]
+  "related": ["formats/wav", "formats/mp3", "formats/ogg"]
 }

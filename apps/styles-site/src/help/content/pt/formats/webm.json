@@ -69,20 +69,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Codecs de vídeo",
-      "Livre de royalties",
-      "Reproduz em"
-    ],
+    "columns": ["Formato", "Codecs de vídeo", "Livre de royalties", "Reproduz em"],
     "rows": [
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Sim",
-          "Navegadores, muitos players de mídia"
-        ]
+        "cells": ["VP8, VP9, AV1", "Sim", "Navegadores, muitos players de mídia"]
       },
       {
         "label": "MP4",
@@ -94,17 +85,9 @@
       },
       {
         "label": "MKV",
-        "cells": [
-          "Qualquer um",
-          "Depende do codec",
-          "Players de mídia de desktop"
-        ]
+        "cells": ["Qualquer um", "Depende do codec", "Players de mídia de desktop"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/gif",
-    "formats/mov"
-  ]
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
 }

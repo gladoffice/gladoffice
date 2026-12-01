@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kompresja",
-      "Kanał alfa",
-      "Typowe zastosowanie"
-    ],
+    "columns": ["Format", "Kompresja", "Kanał alfa", "Typowe zastosowanie"],
     "rows": [
       {
         "label": "TGA",
@@ -83,19 +78,11 @@
       },
       {
         "label": "PNG",
-        "cells": [
-          "Bezstratna (Deflate)",
-          "Tak",
-          "Strony internetowe i zrzuty ekranu"
-        ]
+        "cells": ["Bezstratna (Deflate)", "Tak", "Strony internetowe i zrzuty ekranu"]
       },
       {
         "label": "BMP",
-        "cells": [
-          "Zwykle brak",
-          "Rzadko",
-          "Programy dla systemu Windows"
-        ]
+        "cells": ["Zwykle brak", "Rzadko", "Programy dla systemu Windows"]
       }
     ]
   },
@@ -105,9 +92,5 @@
       "a": "Tak. Polecenie `gladoffice convert texture.tga texture.png` zapisuje plik PNG na komputerze. Tym samym poleceniem można przekonwertować PNG, JPG, WebP, GIF, PSD, TIFF lub BMP na TGA."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/psd"
-  ]
+  "related": ["formats/png", "formats/bmp", "formats/psd"]
 }

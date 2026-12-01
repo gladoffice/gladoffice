@@ -86,12 +86,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "O que é",
-      "Editar com",
-      "Melhor para"
-    ],
+    "columns": ["Formato", "O que é", "Editar com", "Melhor para"],
     "rows": [
       {
         "label": "Markdown",
@@ -103,11 +98,7 @@
       },
       {
         "label": "Texto simples",
-        "cells": [
-          "Texto sem formatação",
-          "Qualquer editor de texto",
-          "Notas curtas e dados"
-        ]
+        "cells": ["Texto sem formatação", "Qualquer editor de texto", "Notas curtas e dados"]
       },
       {
         "label": "HTML",
@@ -127,12 +118,7 @@
       }
     ]
   },
-  "related": [
-    "formats/html",
-    "formats/txt",
-    "formats/docx",
-    "formats/epub"
-  ],
+  "related": ["formats/html", "formats/txt", "formats/docx", "formats/epub"],
   "faq": [
     {
       "q": ".md e .markdown são iguais?",

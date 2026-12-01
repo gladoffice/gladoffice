@@ -3,12 +3,7 @@
   "description": "הצג מודלי GLB, glTF, OBJ ו-STL בדפדפן: סיבוב, מסגרת תיל, גודל ומספר משולשים. המר בין GLB, OBJ ו-STL. בחינם וללא העלאה.",
   "h1": "הצגה והמרה של מודלים תלת-ממדיים בדפדפן",
   "lead": "פתח קובץ GLB, ‏glTF, ‏OBJ או STL, סובב אותו, בדוק את גודלו ואת המשולשים שלו ושמור אותו כ-GLB, כ-OBJ או כ-STL.",
-  "fan": [
-    "obj",
-    "gltf",
-    "glb",
-    "stl"
-  ],
+  "fan": ["obj", "gltf", "glb", "stl"],
   "glance": [
     {
       "label": "קובצי glTF",
@@ -107,9 +102,5 @@
       "a": "לא. היישום מודל תלת-ממדי מציג וממיר. תפריט קובץ כולל פתח… ושמירה בשם…, ואין בו שמור."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/image",
-    "apps/design"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

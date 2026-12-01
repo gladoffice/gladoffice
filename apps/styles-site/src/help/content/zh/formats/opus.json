@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "编解码器",
-      "典型用途"
-    ],
+    "columns": ["格式", "编解码器", "典型用途"],
     "rows": [
       {
         "label": "OPUS",
-        "cells": [
-          "Ogg中的Opus",
-          "语音消息、播客、网页音频"
-        ]
+        "cells": ["Ogg中的Opus", "语音消息、播客、网页音频"]
       },
       {
         "label": "OGG",
-        "cells": [
-          "Ogg中的Vorbis或Opus",
-          "游戏、自由软件、较早的开放音频"
-        ]
+        "cells": ["Ogg中的Vorbis或Opus", "游戏、自由软件、较早的开放音频"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "MP4中的AAC",
-          "Apple设备和手机上的音乐"
-        ]
+        "cells": ["MP4中的AAC", "Apple设备和手机上的音乐"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "需要广泛兼容的音乐和语音"
-        ]
+        "cells": ["MP3", "需要广泛兼容的音乐和语音"]
       }
     ]
   },
-  "related": [
-    "formats/ogg",
-    "formats/mp3",
-    "formats/aac"
-  ]
+  "related": ["formats/ogg", "formats/mp3", "formats/aac"]
 }

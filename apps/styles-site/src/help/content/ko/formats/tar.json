@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "압축",
-      "Unix 권한 유지",
-      "일반적인 용도"
-    ],
+    "columns": ["형식", "압축", "Unix 권한 유지", "일반적인 용도"],
     "rows": [
       {
         "label": "TAR",
-        "cells": [
-          "없음",
-          "예",
-          "압축 전에 파일 묶기"
-        ]
+        "cells": ["없음", "예", "압축 전에 파일 묶기"]
       },
       {
         "label": "TAR.GZ",
-        "cells": [
-          "gzip 압축",
-          "예",
-          "소스 코드와 Linux 소프트웨어"
-        ]
+        "cells": ["gzip 압축", "예", "소스 코드와 Linux 소프트웨어"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "파일별 압축",
-          "보통 아님",
-          "모든 시스템에서 파일 공유"
-        ]
+        "cells": ["파일별 압축", "보통 아님", "모든 시스템에서 파일 공유"]
       }
     ]
   },
-  "related": [
-    "formats/gz",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/gz", "formats/zip", "formats/7z"]
 }

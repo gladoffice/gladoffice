@@ -69,20 +69,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kodek video",
-      "Tanpa royalti",
-      "Dimainkan dalam"
-    ],
+    "columns": ["Format", "Kodek video", "Tanpa royalti", "Dimainkan dalam"],
     "rows": [
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Ya",
-          "Pelayar, banyak pemain media"
-        ]
+        "cells": ["VP8, VP9, AV1", "Ya", "Pelayar, banyak pemain media"]
       },
       {
         "label": "MP4",
@@ -94,17 +85,9 @@
       },
       {
         "label": "MKV",
-        "cells": [
-          "Sebarang kodek",
-          "Bergantung pada kodek",
-          "Pemain media desktop"
-        ]
+        "cells": ["Sebarang kodek", "Bergantung pada kodek", "Pemain media desktop"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/gif",
-    "formats/mov"
-  ]
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
 }

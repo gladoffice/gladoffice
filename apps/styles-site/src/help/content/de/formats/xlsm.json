@@ -55,45 +55,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Makros",
-      "Dateiart"
-    ],
+    "columns": ["Format", "Makros", "Dateiart"],
     "rows": [
       {
         "label": "XLSM",
-        "cells": [
-          "Ja, in `xl/vbaProject.bin`",
-          "ZIP mit XML-Bestandteilen"
-        ]
+        "cells": ["Ja, in `xl/vbaProject.bin`", "ZIP mit XML-Bestandteilen"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Niemals",
-          "ZIP mit XML-Bestandteilen"
-        ]
+        "cells": ["Niemals", "ZIP mit XML-Bestandteilen"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "Kann sie enthalten",
-          "ZIP mit binären Bestandteilen"
-        ]
+        "cells": ["Kann sie enthalten", "ZIP mit binären Bestandteilen"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Kann sie enthalten",
-          "Binärdatei"
-        ]
+        "cells": ["Kann sie enthalten", "Binärdatei"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
 }

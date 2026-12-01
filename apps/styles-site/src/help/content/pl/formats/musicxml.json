@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Zawiera",
-      "Tekstowy czy binarny",
-      "Zastosowanie"
-    ],
+    "columns": ["Format", "Zawiera", "Tekstowy czy binarny", "Zastosowanie"],
     "rows": [
       {
         "label": "MusicXML",
@@ -80,27 +75,15 @@
       },
       {
         "label": "MXL",
-        "cells": [
-          "To samo, skompresowane",
-          "Archiwum ZIP",
-          "Mniejsze pliki tej samej partytury"
-        ]
+        "cells": ["To samo, skompresowane", "Archiwum ZIP", "Mniejsze pliki tej samej partytury"]
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Co grać i kiedy",
-          "Binarny",
-          "Odtwarzanie na instrumentach i w sekwencerach"
-        ]
+        "cells": ["Co grać i kiedy", "Binarny", "Odtwarzanie na instrumentach i w sekwencerach"]
       },
       {
         "label": "ABC",
-        "cells": [
-          "Melodie zapisane literami",
-          "Zwykły tekst",
-          "Melodie ludowe wpisywane ręcznie"
-        ]
+        "cells": ["Melodie zapisane literami", "Zwykły tekst", "Melodie ludowe wpisywane ręcznie"]
       }
     ]
   },
@@ -118,10 +101,5 @@
       "a": "Jeszcze nie: otwieranie `.mscz` jest planowane. Na razie wyeksportuj MusicXML z MuseScore i otwórz go."
     }
   ],
-  "related": [
-    "formats/mxl",
-    "formats/mid",
-    "formats/abc",
-    "formats/gladmusic"
-  ]
+  "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
 }

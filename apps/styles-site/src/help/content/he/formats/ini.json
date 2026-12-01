@@ -61,9 +61,5 @@
       "a": "לא. ל-INI אין תקן יחיד, ולכן קוד וטקסט אינו מציע המרה שלו. TOML, פורמט מחמיר יותר שנראה דומה, ניתן להמרה ל-JSON, ל-YAML ול-XML."
     }
   ],
-  "related": [
-    "formats/toml",
-    "formats/yaml",
-    "formats/txt"
-  ]
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
 }

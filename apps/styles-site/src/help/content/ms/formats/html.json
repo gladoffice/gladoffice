@@ -72,12 +72,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kandungannya",
-      "Tataletak",
-      "Sesuai untuk"
-    ],
+    "columns": ["Format", "Kandungannya", "Tataletak", "Sesuai untuk"],
     "rows": [
       {
         "label": "HTML",
@@ -123,10 +118,5 @@
       "a": "Tiada. `.htm` berasal daripada sistem yang hanya membenarkan sambungan tiga huruf. GladOffice membuka kedua-duanya dengan cara yang sama."
     }
   ],
-  "related": [
-    "formats/css",
-    "formats/js",
-    "formats/md",
-    "formats/xml"
-  ]
+  "related": ["formats/css", "formats/js", "formats/md", "formats/xml"]
 }

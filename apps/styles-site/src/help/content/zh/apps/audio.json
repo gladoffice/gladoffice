@@ -3,13 +3,7 @@
   "description": "在浏览器中剪切、裁剪、录制、清理和混合音频，添加标签或将文本转为语音。可打开MP3、WAV、M4A、FLAC和OGG，另存为MP3、WAV、FLAC或M4A。",
   "h1": "在浏览器中编辑、录制和转换音频",
   "lead": "剪切和修剪录音、降噪、匹配响度、混合音轨，并保存为MP3、WAV、FLAC、M4A或Ogg Opus。",
-  "fan": [
-    "wav",
-    "flac",
-    "mp3",
-    "m4a",
-    "ogg"
-  ],
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
   "glance": [
     {
       "label": "打开视频中的音频",
@@ -135,9 +129,5 @@
       "a": "不需要。语音模型是GladOffice的一部分，在你的设备上运行；“插入语音”不会将文本发送到任何地方。它与AI助手相互独立；AI助手需要你自己的服务商密钥，配置后才会出现。"
     }
   ],
-  "related": [
-    "apps/music",
-    "apps/video",
-    "apps/movie"
-  ]
+  "related": ["apps/music", "apps/video", "apps/movie"]
 }

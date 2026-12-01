@@ -63,42 +63,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "निर्माता",
-      "प्रकाशित मानक",
-      "GladOffice सहेजता है"
-    ],
+    "columns": ["फ़ॉर्मैट", "निर्माता", "प्रकाशित मानक", "GladOffice सहेजता है"],
     "rows": [
       {
         "label": "KEY",
-        "cells": [
-          "Apple",
-          "नहीं",
-          "नहीं, PPTX में खुलता है"
-        ]
+        "cells": ["Apple", "नहीं", "नहीं, PPTX में खुलता है"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Microsoft",
-          "ECMA-376, ISO/IEC 29500",
-          "हाँ"
-        ]
+        "cells": ["Microsoft", "ECMA-376, ISO/IEC 29500", "हाँ"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OASIS",
-          "ISO/IEC 26300",
-          "हाँ, परिवर्तक के माध्यम से"
-        ]
+        "cells": ["OASIS", "ISO/IEC 26300", "हाँ, परिवर्तक के माध्यम से"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/ppt"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/ppt"]
 }

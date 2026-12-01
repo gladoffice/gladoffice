@@ -3,13 +3,7 @@
   "description": "PDF-Text bearbeiten, Formulare ausfüllen und signieren, PDFs verbinden, teilen, komprimieren, Scantext erkennen, in Word, Excel oder PowerPoint konvertieren.",
   "h1": "PDFs ohne Upload bearbeiten, unterschreiben und konvertieren",
   "lead": "**Kostenloser PDF-Editor.** Ändern Sie Text, füllen und unterschreiben Sie Formulare, kommentieren, verbinden und teilen Sie Dateien, erkennen Sie gescannten Text und konvertieren Sie in Word, Excel oder PowerPoint.",
-  "fan": [
-    "docx",
-    "xlsx",
-    "pdf",
-    "pptx",
-    "jpg"
-  ],
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
   "glance": [
     {
       "label": "Erstellt PDFs aus",
@@ -144,11 +138,5 @@
       "a": "Nein. **Unterschreiben** fügt ein Bild Ihrer Unterschrift ein. Eine digitale Signatur, mit der sich Änderungen prüfen lassen, erstellen Sie mit einer digitalen ID unter Schützen › **Signieren**."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/slides",
-    "apps/image",
-    "apps/ebook"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
 }

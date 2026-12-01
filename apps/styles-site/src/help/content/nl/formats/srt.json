@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Tijdnotatie",
-      "Opmaak",
-      "Gebruikt door"
-    ],
+    "columns": ["Formaat", "Tijdnotatie", "Opmaak", "Gebruikt door"],
     "rows": [
       {
         "label": "SRT",
@@ -104,9 +99,5 @@
       "a": "Nee, er is geen opdracht om tijden te verschuiven of uit te rekken. Je kunt tijden afzonderlijk wijzigen of via Zoeken en vervangen."
     }
   ],
-  "related": [
-    "formats/vtt",
-    "formats/mp4",
-    "formats/txt"
-  ]
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
 }

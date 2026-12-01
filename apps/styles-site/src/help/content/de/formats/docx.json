@@ -74,36 +74,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Dateiart",
-      "Gedacht für",
-      "Bearbeitbares Layout"
-    ],
+    "columns": ["Format", "Dateiart", "Gedacht für", "Bearbeitbares Layout"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP mit XML",
-          "Word seit 2007",
-          "Ja"
-        ]
+        "cells": ["ZIP mit XML", "Word seit 2007", "Ja"]
       },
       {
         "label": "DOC",
-        "cells": [
-          "Binär",
-          "Word 97 bis 2003",
-          "Ja"
-        ]
+        "cells": ["Binär", "Word 97 bis 2003", "Ja"]
       },
       {
         "label": "ODT",
-        "cells": [
-          "ZIP mit XML",
-          "LibreOffice und andere ODF-Programme",
-          "Ja"
-        ]
+        "cells": ["ZIP mit XML", "LibreOffice und andere ODF-Programme", "Ja"]
       },
       {
         "label": "RTF",
@@ -115,11 +98,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Feste Seiten",
-          "Lesen und Drucken",
-          "Nein"
-        ]
+        "cells": ["Feste Seiten", "Lesen und Drucken", "Nein"]
       }
     ]
   },
@@ -133,11 +112,5 @@
       "a": "Meist ist eine im Dokument genannte Schrift dort nicht installiert und wird ersetzt. Die App Dokument nennt fehlende Dokumentschriften und zeigt für gängige Office-Schriften Ersatzschriften mit gleicher Breite."
     }
   ],
-  "related": [
-    "formats/doc",
-    "formats/odt",
-    "formats/docm",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
 }

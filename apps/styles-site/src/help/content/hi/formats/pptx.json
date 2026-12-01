@@ -82,11 +82,7 @@
     "rows": [
       {
         "label": "PPTX",
-        "cells": [
-          "प्रस्तुतियाँ संपादित और साझा करना",
-          "प्रस्तुति",
-          "XML का ZIP"
-        ]
+        "cells": ["प्रस्तुतियाँ संपादित और साझा करना", "प्रस्तुति", "XML का ZIP"]
       },
       {
         "label": "PPTM",
@@ -98,35 +94,17 @@
       },
       {
         "label": "PPSX",
-        "cells": [
-          "शो वितरित करना",
-          "तुरंत शुरू होने वाला स्लाइड शो",
-          "XML का ZIP"
-        ]
+        "cells": ["शो वितरित करना", "तुरंत शुरू होने वाला स्लाइड शो", "XML का ZIP"]
       },
       {
         "label": "POTX",
-        "cells": [
-          "नई प्रस्तुतियाँ शुरू करना",
-          "नई बिना शीर्षक की प्रस्तुति",
-          "XML का ZIP"
-        ]
+        "cells": ["नई प्रस्तुतियाँ शुरू करना", "नई बिना शीर्षक की प्रस्तुति", "XML का ZIP"]
       },
       {
         "label": "PPT",
-        "cells": [
-          "PowerPoint 97 से 2003",
-          "संगतता मोड में प्रस्तुति",
-          "बाइनरी संयुक्त फ़ाइल"
-        ]
+        "cells": ["PowerPoint 97 से 2003", "संगतता मोड में प्रस्तुति", "बाइनरी संयुक्त फ़ाइल"]
       }
     ]
   },
-  "related": [
-    "formats/ppt",
-    "formats/pptm",
-    "formats/ppsx",
-    "formats/potx",
-    "formats/odp"
-  ]
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
 }

@@ -70,52 +70,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Nén",
-      "Độ trong suốt",
-      "Mở trong"
-    ],
+    "columns": ["Định dạng", "Nén", "Độ trong suốt", "Mở trong"],
     "rows": [
       {
         "label": "JPG",
-        "cells": [
-          "Mất dữ liệu",
-          "Không",
-          "Mọi trình duyệt và chương trình"
-        ]
+        "cells": ["Mất dữ liệu", "Không", "Mọi trình duyệt và chương trình"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Không mất dữ liệu",
-          "Có",
-          "Mọi trình duyệt và chương trình"
-        ]
+        "cells": ["Không mất dữ liệu", "Có", "Mọi trình duyệt và chương trình"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Mất hoặc không mất dữ liệu",
-          "Có",
-          "Trình duyệt hiện đại, hầu hết chương trình"
-        ]
+        "cells": ["Mất hoặc không mất dữ liệu", "Có", "Trình duyệt hiện đại, hầu hết chương trình"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Mất hoặc không mất dữ liệu",
-          "Có",
-          "Trình duyệt hiện đại, ít chương trình hơn"
-        ]
+        "cells": ["Mất hoặc không mất dữ liệu", "Có", "Trình duyệt hiện đại, ít chương trình hơn"]
       },
       {
         "label": "HEIC",
-        "cells": [
-          "Mất dữ liệu",
-          "Có",
-          "Thiết bị Apple, một số hệ thống khác"
-        ]
+        "cells": ["Mất dữ liệu", "Có", "Thiết bị Apple, một số hệ thống khác"]
       }
     ]
   },
@@ -133,9 +108,5 @@
       "a": "Lưu lại dưới dạng JPEG ở chất lượng thấp hơn: thẻ **Tùy chọn JPEG** báo dung lượng khi bạn kéo thanh trượt. Ảnh › Kích thước ảnh… giảm kích thước tính bằng điểm ảnh."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/heic"
-  ]
+  "related": ["formats/png", "formats/webp", "formats/heic"]
 }

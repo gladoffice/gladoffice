@@ -65,36 +65,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kommentare",
-      "Struktur",
-      "Häufiger Einsatz"
-    ],
+    "columns": ["Format", "Kommentare", "Struktur", "Häufiger Einsatz"],
     "rows": [
       {
         "label": "YAML",
-        "cells": [
-          "Ja",
-          "Einrückung",
-          "CI-Pipelines, Kubernetes, Ansible"
-        ]
+        "cells": ["Ja", "Einrückung", "CI-Pipelines, Kubernetes, Ansible"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "Nein",
-          "Klammern und Anführungszeichen",
-          "Web-APIs, App-Daten"
-        ]
+        "cells": ["Nein", "Klammern und Anführungszeichen", "Web-APIs, App-Daten"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "Ja",
-          "Abschnitte in eckigen Klammern",
-          "Projekteinstellungen wie `Cargo.toml`"
-        ]
+        "cells": ["Ja", "Abschnitte in eckigen Klammern", "Projekteinstellungen wie `Cargo.toml`"]
       },
       {
         "label": "INI",
@@ -106,12 +89,7 @@
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/toml",
-    "formats/xml",
-    "formats/ini"
-  ],
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
   "faq": [
     {
       "q": "Prüft Code & Text mein YAML während der Eingabe?",

@@ -3,12 +3,7 @@
   "description": "Bekijk GLB, glTF, OBJ en STL in je browser: ronddraaien, draadmodel, afmetingen en driehoeken. Zet GLB, OBJ en STL onderling om. Gratis, zonder upload.",
   "h1": "Bekijk en converteer 3D-modellen in je browser",
   "lead": "Open een GLB-, glTF-, OBJ- of STL-bestand, draai het rond, controleer afmetingen en driehoeken en sla het op als GLB, OBJ of STL.",
-  "fan": [
-    "obj",
-    "gltf",
-    "glb",
-    "stl"
-  ],
+  "fan": ["obj", "gltf", "glb", "stl"],
   "glance": [
     {
       "label": "glTF-bestanden",
@@ -107,9 +102,5 @@
       "a": "Nee. De app 3D-model bekijkt en converteert. Het menu Bestand heeft Openen en Opslaan als, maar geen Opslaan."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/image",
-    "apps/design"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

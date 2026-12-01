@@ -3,13 +3,7 @@
   "description": "Navrhujte weby, vstupní stránky a obrazovky mobilních aplikací na plátně a exportujte responzivní HTML a CSS. Zdarma v prohlížeči, bez nahrávání a účtu.",
   "h1": "Navrhněte web nebo aplikaci a exportujte HTML",
   "lead": "Rozvrhněte stránky na plátně, zkontrolujte je v šířkách počítače, tabletu a telefonu a exportujte složku HTML a CSS, kterou můžete umístit na libovolný hosting.",
-  "fan": [
-    "png",
-    "glad",
-    "html",
-    "css",
-    "pdf"
-  ],
+  "fan": ["png", "glad", "html", "css", "pdf"],
   "glance": [
     {
       "label": "Plátno",
@@ -104,9 +98,5 @@
       "a": "Ano. Export tvoří běžné HTML a CSS. Soubory `.html` můžete otevřít v [aplikaci Kód a text](apps/text)."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/text",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/text", "apps/svg"]
 }

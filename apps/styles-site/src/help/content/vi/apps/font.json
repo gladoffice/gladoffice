@@ -3,13 +3,7 @@
   "description": "Xem phông TTF, OTF, WOFF, WOFF2 trong trình duyệt: tên, giấy phép, glyph, trục biến thiên. Chuyển sang WOFF2 hoặc TTF. Không tải lên, không tài khoản.",
   "h1": "Xem phông và chuyển sang WOFF2 hoặc TTF",
   "lead": "Mở phông TrueType, OpenType, WOFF hoặc WOFF2 để đọc tên và giấy phép, thử bảy cỡ chữ và xem mọi ký tự. Lưu dưới dạng WOFF2 cho web hoặc phông máy tính.",
-  "fan": [
-    "woff",
-    "otf",
-    "ttf",
-    "woff2",
-    "css"
-  ],
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
   "glance": [
     {
       "label": "Chỉnh sửa phông",
@@ -100,9 +94,5 @@
       "a": "Không. Ứng dụng Phông chữ không chuyển đường nét CFF sang đường nét TrueType."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/site",
-    "apps/text"
-  ]
+  "related": ["apps/design", "apps/site", "apps/text"]
 }

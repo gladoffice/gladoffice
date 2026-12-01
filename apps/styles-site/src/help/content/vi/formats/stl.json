@@ -45,20 +45,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Chứa",
-      "Đơn vị",
-      "Công dụng thường gặp"
-    ],
+    "columns": ["Định dạng", "Chứa", "Đơn vị", "Công dụng thường gặp"],
     "rows": [
       {
         "label": "STL",
-        "cells": [
-          "Chỉ tam giác",
-          "Không có",
-          "In 3D"
-        ]
+        "cells": ["Chỉ tam giác", "Không có", "In 3D"]
       },
       {
         "label": "OBJ",
@@ -70,19 +61,11 @@
       },
       {
         "label": "GLB",
-        "cells": [
-          "Lưới, vật liệu, ảnh kết cấu, hoạt ảnh",
-          "Mét",
-          "Web, AR và trò chơi"
-        ]
+        "cells": ["Lưới, vật liệu, ảnh kết cấu, hoạt ảnh", "Mét", "Web, AR và trò chơi"]
       },
       {
         "label": "3MF",
-        "cells": [
-          "Lưới, màu, vật liệu, thiết lập in",
-          "Được đặt trong tệp",
-          "In 3D"
-        ]
+        "cells": ["Lưới, màu, vật liệu, thiết lập in", "Được đặt trong tệp", "In 3D"]
       }
     ]
   },
@@ -96,9 +79,5 @@
       "a": "Số trong STL thường tính bằng milimét, còn glTF hiểu là mét. Ứng dụng không đổi tỷ lệ nên bộ phận 100 mm thành 100 m. Hãy thu nhỏ theo hệ số 0.001 trong chương trình kia."
     }
   ],
-  "related": [
-    "formats/obj",
-    "formats/glb",
-    "formats/gltf"
-  ]
+  "related": ["formats/obj", "formats/glb", "formats/gltf"]
 }

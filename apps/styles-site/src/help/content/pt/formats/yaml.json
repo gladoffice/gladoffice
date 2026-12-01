@@ -65,36 +65,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Comentários",
-      "Estrutura",
-      "Uso comum"
-    ],
+    "columns": ["Formato", "Comentários", "Estrutura", "Uso comum"],
     "rows": [
       {
         "label": "YAML",
-        "cells": [
-          "Sim",
-          "Recuo",
-          "Pipelines de CI, Kubernetes, Ansible"
-        ]
+        "cells": ["Sim", "Recuo", "Pipelines de CI, Kubernetes, Ansible"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "Não",
-          "Chaves, colchetes e aspas",
-          "APIs web, dados de apps"
-        ]
+        "cells": ["Não", "Chaves, colchetes e aspas", "APIs web, dados de apps"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "Sim",
-          "Seções entre colchetes",
-          "Configurações de projeto como `Cargo.toml`"
-        ]
+        "cells": ["Sim", "Seções entre colchetes", "Configurações de projeto como `Cargo.toml`"]
       },
       {
         "label": "INI",
@@ -106,12 +89,7 @@
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/toml",
-    "formats/xml",
-    "formats/ini"
-  ],
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
   "faq": [
     {
       "q": "Código e texto verifica YAML enquanto digito?",

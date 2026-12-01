@@ -45,39 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Открывается как",
-      "Макросы"
-    ],
+    "columns": ["Формат", "Открывается как", "Макросы"],
     "rows": [
       {
         "label": "XLTX",
-        "cells": [
-          "Новая книга",
-          "Нет"
-        ]
+        "cells": ["Новая книга", "Нет"]
       },
       {
         "label": "XLTM",
-        "cells": [
-          "Новая книга с макросами",
-          "Да"
-        ]
+        "cells": ["Новая книга с макросами", "Да"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Сам файл",
-          "Нет"
-        ]
+        "cells": ["Сам файл", "Нет"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/dotx",
-    "formats/potx"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
 }

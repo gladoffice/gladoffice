@@ -61,9 +61,5 @@
       "a": "GladOffice tidak mengimpor dump SQL. Ekspor tabel dari basis data Anda sebagai CSV, lalu buka di [aplikasi Spreadsheet](apps/sheet)."
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

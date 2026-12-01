@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Звук",
-      "Контейнер",
-      "Теги и обложка"
-    ],
+    "columns": ["Формат", "Звук", "Контейнер", "Теги и обложка"],
     "rows": [
       {
         "label": "AAC",
-        "cells": [
-          "AAC",
-          "Нет (кадры ADTS)",
-          "Редко"
-        ]
+        "cells": ["AAC", "Нет (кадры ADTS)", "Редко"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC или Apple Lossless",
-          "MP4",
-          "Да"
-        ]
+        "cells": ["AAC или Apple Lossless", "MP4", "Да"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Нет (кадры MP3)",
-          "Да, ID3"
-        ]
+        "cells": ["MP3", "Нет (кадры MP3)", "Да, ID3"]
       }
     ]
   },
@@ -106,9 +89,5 @@
       "a": "Не в GladOffice. Приложение Аудио декодирует звук и снова кодирует с 192 kbit/s при сохранении M4A, теряя немного деталей."
     }
   ],
-  "related": [
-    "formats/m4a",
-    "formats/mp3",
-    "formats/opus"
-  ]
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
 }

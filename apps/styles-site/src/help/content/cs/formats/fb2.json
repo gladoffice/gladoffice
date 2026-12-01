@@ -59,44 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Uvnitř",
-      "Obrázky",
-      "Stylování"
-    ],
+    "columns": ["Formát", "Uvnitř", "Obrázky", "Stylování"],
     "rows": [
       {
         "label": "FB2",
-        "cells": [
-          "Jeden soubor XML",
-          "Base64 uvnitř XML",
-          "Ponecháno čtecí aplikaci"
-        ]
+        "cells": ["Jeden soubor XML", "Base64 uvnitř XML", "Ponecháno čtecí aplikaci"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "ZIP souborů XHTML",
-          "Samostatné soubory",
-          "Vlastní CSS knihy"
-        ]
+        "cells": ["ZIP souborů XHTML", "Samostatné soubory", "Vlastní CSS knihy"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Databáze Palm",
-          "Samostatné záznamy",
-          "Vlastní CSS knihy"
-        ]
+        "cells": ["Databáze Palm", "Samostatné záznamy", "Vlastní CSS knihy"]
       }
     ]
   },
-  "related": [
-    "formats/epub",
-    "formats/mobi",
-    "formats/azw3"
-  ],
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
   "faq": [
     {
       "q": "Proč je text v cyrilici v jiných programech nečitelný?",

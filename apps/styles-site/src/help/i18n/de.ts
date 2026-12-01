@@ -16,13 +16,17 @@ export default {
   aboutGladOffice: 'Über GladOffice',
   introLead: '{brand} ist ein kostenloses Open-Source-Office-Paket, das in Ihrem Browser läuft.',
   introDevice: 'Nichts verlässt Ihr Gerät',
-  introDeviceText: 'Reines Frontend aus statischen Dateien: Die gesamte App läuft auf Ihrem Gerät, daher sieht kein Server Ihre Dokumente. Alles bleibt lokal und wird nicht hochgeladen.',
+  introDeviceText:
+    'Reines Frontend aus statischen Dateien: Die gesamte App läuft auf Ihrem Gerät, daher sieht kein Server Ihre Dokumente. Alles bleibt lokal und wird nicht hochgeladen.',
   introAccount: 'Kein Konto, kein Tracking',
-  introAccountText: 'Öffnen und loslegen. Keine Registrierung, und Ihre Aktivitäten werden nicht erfasst.',
+  introAccountText:
+    'Öffnen und loslegen. Keine Registrierung, und Ihre Aktivitäten werden nicht erfasst.',
   introOffline: 'Funktioniert offline',
-  introOfflineText: '[Installieren Sie GladOffice](/#/install) über Ihren Browser oder als Desktop-App und nutzen Sie es dann ohne Internetverbindung.',
+  introOfflineText:
+    '[Installieren Sie GladOffice](/#/install) über Ihren Browser oder als Desktop-App und nutzen Sie es dann ohne Internetverbindung.',
   introAi: 'KI nur, wenn Sie sie anbinden',
-  introAiText: 'KI bleibt ausgeschaltet, bis Sie sie anbinden: Hinterlegen Sie den Schlüssel Ihres eigenen Anbieters oder nutzen Sie Ihr eigenes KI-Abo, um einen Agenten wie Claude Code oder Codex über MCP oder die Befehlszeile in GladOffice arbeiten zu lassen. GladOffice hat keinen KI-Server.',
+  introAiText:
+    'KI bleibt ausgeschaltet, bis Sie sie anbinden: Hinterlegen Sie den Schlüssel Ihres eigenen Anbieters oder nutzen Sie Ihr eigenes KI-Abo, um einen Agenten wie Claude Code oder Codex über MCP oder die Befehlszeile in GladOffice arbeiten zu lassen. GladOffice hat keinen KI-Server.',
   introToggle: 'Details ein- oder ausblenden',
   atAGlance: 'Auf einen Blick',
   facts: 'Fakten',
@@ -70,7 +74,8 @@ export default {
   wayFormats: 'Dateiformate',
   wayFormatsText: '{count} Formate: was jedes ist und wie Sie es öffnen',
   wayConvert: 'Konvertierungen',
-  wayConvertText: '{count} Konvertierungen, jeweils mit Anleitung und Angaben dazu, was erhalten bleibt',
+  wayConvertText:
+    '{count} Konvertierungen, jeweils mit Anleitung und Angaben dazu, was erhalten bleibt',
   allApps: 'Alle Apps',
   allFormats: 'Alle Formate',
   allConversions: 'Alle Konvertierungen',
@@ -83,18 +88,22 @@ export default {
   filterNone: 'Kein passendes Format.',
   convertFrom: 'Aus der Kategorie {category}',
   mapHeading: 'Was sich in was konvertieren lässt',
-  mapHint: 'Wählen Sie ein Format, um zu sehen, in welche Formate es sich umwandeln lässt. Über ein hervorgehobenes Format öffnen Sie die zugehörige Konvertierungsseite oder die App zum Konvertieren.',
-  mapChosen: '{format} lässt sich in {count} Formate konvertieren: {list}. Drücken Sie Esc, um die Auswahl aufzuheben.',
+  mapHint:
+    'Wählen Sie ein Format, um zu sehen, in welche Formate es sich umwandeln lässt. Über ein hervorgehobenes Format öffnen Sie die zugehörige Konvertierungsseite oder die App zum Konvertieren.',
+  mapChosen:
+    '{format} lässt sich in {count} Formate konvertieren: {list}. Drücken Sie Esc, um die Auswahl aufzuheben.',
   mapCleared: 'Kein Format ausgewählt.',
   moreConversions: 'Alle {count} Konvertierungen',
   mapOpenApp: '{from} in {to} mit {app}',
-  mapOpenOnly: 'Formate mit gestricheltem Rand lassen sich in GladOffice öffnen, aber nicht speichern.',
+  mapOpenOnly:
+    'Formate mit gestricheltem Rand lassen sich in GladOffice öffnen, aber nicht speichern.',
   batchLink: 'Viele Dateien auf einmal konvertieren: Stapelkonvertierung',
   onThisPage: 'Auf dieser Seite',
   sameFile: 'Dieselbe Datei lässt sich auch in diese Formate umwandeln:',
   technicalSpec: 'Technical specification',
   notFoundTitle: 'Seite nicht gefunden',
-  notFoundText: 'Unter dieser Adresse gibt es keine Seite. Der Link ist möglicherweise veraltet oder enthält einen Tippfehler.',
+  notFoundText:
+    'Unter dieser Adresse gibt es keine Seite. Der Link ist möglicherweise veraltet oder enthält einen Tippfehler.',
   notFoundHub: 'Go to GladOffice Help',
   notFoundApp: 'GladOffice öffnen',
   cat_document: 'Dokumente',

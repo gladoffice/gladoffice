@@ -75,33 +75,17 @@
     "rows": [
       {
         "label": "JPEG XL",
-        "cells": [
-          "Nhỏ hơn JPG",
-          "Có",
-          "Safari, Chrome, Firefox và một số phần mềm xử lý ảnh"
-        ]
+        "cells": ["Nhỏ hơn JPG", "Có", "Safari, Chrome, Firefox và một số phần mềm xử lý ảnh"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Khoảng một nửa dung lượng của JPG",
-          "Có",
-          "Trình duyệt hiện đại"
-        ]
+        "cells": ["Khoảng một nửa dung lượng của JPG", "Có", "Trình duyệt hiện đại"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Mốc so sánh",
-          "Không",
-          "Mọi nơi"
-        ]
+        "cells": ["Mốc so sánh", "Không", "Mọi nơi"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/webp"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
 }

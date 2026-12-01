@@ -49,42 +49,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "压缩",
-      "透明度",
-      "典型大小"
-    ],
+    "columns": ["格式", "压缩", "透明度", "典型大小"],
     "rows": [
       {
         "label": "BMP",
-        "cells": [
-          "通常没有",
-          "仅32位变体支持",
-          "最大"
-        ]
+        "cells": ["通常没有", "仅32位变体支持", "最大"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "无损",
-          "支持",
-          "小得多"
-        ]
+        "cells": ["无损", "支持", "小得多"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "有损",
-          "不支持",
-          "照片通常最小"
-        ]
+        "cells": ["有损", "不支持", "照片通常最小"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/ico",
-    "formats/jpg"
-  ]
+  "related": ["formats/png", "formats/ico", "formats/jpg"]
 }

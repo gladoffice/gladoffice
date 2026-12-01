@@ -16,10 +16,7 @@
     {
       "title": "Choose your CBZ",
       "text": "Press **Open E-book** on this page, then pick the `.cbz` file, or drop it on the GladOffice window.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/file-kind.ts ebook"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/file-kind.ts ebook"]
     },
     {
       "title": "Save as AZW3",
@@ -32,9 +29,7 @@
     {
       "title": "Copy it to the Kindle",
       "text": "Connect the Kindle to your computer by USB and copy the `.azw3` to it.",
-      "src": [
-        "docs/spec/viewers.md › E-book › Save As › AZW3"
-      ]
+      "src": ["docs/spec/viewers.md › E-book › Save As › AZW3"]
     }
   ],
   "kept": [
@@ -47,9 +42,7 @@
     },
     {
       "text": "JPEG, PNG and GIF pages as they are.",
-      "src": [
-        "packages/ebook/src/convert/azw3.ts KINDLE_PICTURES"
-      ]
+      "src": ["packages/ebook/src/convert/azw3.ts KINDLE_PICTURES"]
     },
     {
       "text": "The first page as the cover, marked as the cover in the headers.",
@@ -62,37 +55,27 @@
   "changes": [
     {
       "text": "WebP, AVIF and BMP pages are redrawn as PNG, which can make them larger than the originals. A page that cannot be redrawn is left out.",
-      "src": [
-        "packages/ebook/src/convert/azw3.ts asPng"
-      ]
+      "src": ["packages/ebook/src/convert/azw3.ts asPng"]
     },
     {
       "text": "The AZW3 is not marked as a fixed-layout comic: it is written as a regular book with one image per page.",
-      "src": [
-        "packages/ebook/src/kf8-write.ts writeKf8"
-      ]
+      "src": ["packages/ebook/src/kf8-write.ts writeKf8"]
     },
     {
       "text": "The title is the CBZ's file name, and the contents list each page by its file name.",
-      "src": [
-        "packages/ebook/src/vendor/foliate-js/comic-book.js metadata, toc"
-      ]
+      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js metadata, toc"]
     }
   ],
   "faq": [
     {
       "q": "Why are some pages missing?",
       "a": "Only images with a lower-case extension are used. A page named `PAGE01.JPG` is skipped.",
-      "src": [
-        "packages/ebook/src/vendor/foliate-js/comic-book.js exts"
-      ]
+      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js exts"]
     },
     {
       "q": "Can I convert a CBR for my Kindle?",
       "a": "No. CBR comics are RAR archives, which GladOffice does not read.",
-      "src": [
-        "docs/spec/viewers.md › Kinds"
-      ]
+      "src": ["docs/spec/viewers.md › Kinds"]
     }
   ],
   "related": [

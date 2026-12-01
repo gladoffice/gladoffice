@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "分隔符",
-      "是否需要引号",
-      "常见来源"
-    ],
+    "columns": ["格式", "分隔符", "是否需要引号", "常见来源"],
     "rows": [
       {
         "label": "TSV",
-        "cells": [
-          "制表符",
-          "很少",
-          "复制的单元格、数据库导出"
-        ]
+        "cells": ["制表符", "很少", "复制的单元格、数据库导出"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "逗号或分号",
-          "经常",
-          "几乎所有程序的导出文件"
-        ]
+        "cells": ["逗号或分号", "经常", "几乎所有程序的导出文件"]
       }
     ]
   },
-  "related": [
-    "formats/csv",
-    "formats/xlsx",
-    "formats/txt"
-  ],
+  "related": ["formats/csv", "formats/xlsx", "formats/txt"],
   "faq": [
     {
       "q": "我的TSV文件使用.txt扩展名，能作为表格打开吗？",

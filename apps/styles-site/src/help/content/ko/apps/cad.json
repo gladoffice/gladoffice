@@ -3,12 +3,7 @@
   "description": "브라우저에서 DXF CAD 도면을 확대, 이동하고 레이어를 숨긴 뒤 SVG, PNG, 벡터 PDF로 저장하세요. 읽기 전용이며 설치할 필요가 없습니다.",
   "h1": "DXF 도면을 보고 SVG, PNG, PDF로 저장",
   "lead": "CAD 프로그램의 `.dxf` 도면을 열어 확대하거나 이동하고, 레이어를 켜거나 끄고, 보이는 내용을 SVG, PNG 또는 한 페이지 PDF로 저장하세요.",
-  "fan": [
-    "png",
-    "dxf",
-    "svg",
-    "pdf"
-  ],
+  "fan": ["png", "dxf", "svg", "pdf"],
   "glance": [
     {
       "label": "읽기 지원",
@@ -89,9 +84,5 @@
       "a": "64 MB를 넘거나 블록을 펼친 후 객체가 2,000,000개를 넘는 파일은 그리지 않습니다. CAD 프로그램에서 사용하지 않는 블록을 정리하거나 일부만 저장하세요."
     }
   ],
-  "related": [
-    "apps/svg",
-    "apps/paged",
-    "apps/pdf"
-  ]
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
 }

@@ -83,25 +83,13 @@
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Kira-kira separuh saiz JPG",
-          "Ya",
-          "Pelayar semasa"
-        ]
+        "cells": ["Kira-kira separuh saiz JPG", "Ya", "Pelayar semasa"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Saiz rujukan",
-          "Tidak",
-          "Semua aplikasi"
-        ]
+        "cells": ["Saiz rujukan", "Tidak", "Semua aplikasi"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/webp"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
 }

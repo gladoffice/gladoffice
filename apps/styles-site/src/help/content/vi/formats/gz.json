@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Chứa",
-      "Nén"
-    ],
+    "columns": ["Định dạng", "Chứa", "Nén"],
     "rows": [
       {
         "label": "GZ",
-        "cells": [
-          "Một tệp",
-          "Deflate"
-        ]
+        "cells": ["Một tệp", "Deflate"]
       },
       {
         "label": "TAR.GZ / TGZ",
-        "cells": [
-          "TAR chứa nhiều tệp",
-          "Deflate trên toàn TAR"
-        ]
+        "cells": ["TAR chứa nhiều tệp", "Deflate trên toàn TAR"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "Nhiều tệp",
-          "Deflate, mỗi tệp riêng"
-        ]
+        "cells": ["Nhiều tệp", "Deflate, mỗi tệp riêng"]
       },
       {
         "label": "TAR.BZ2, TAR.XZ",
-        "cells": [
-          "TAR chứa nhiều tệp",
-          "bzip2 hoặc xz; GladOffice không mở"
-        ]
+        "cells": ["TAR chứa nhiều tệp", "bzip2 hoặc xz; GladOffice không mở"]
       }
     ]
   },
-  "related": [
-    "formats/tar",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
 }

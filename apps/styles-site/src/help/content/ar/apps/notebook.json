@@ -3,13 +3,7 @@
   "description": "اقرأ دفاتر Jupyter بمخرجاتها ومخططاتها وجداولها دون Python أو خادم. احفظ بصيغة HTML أو PDF أو برنامج Python نصي. مجاني ودون اتصال أو رفع.",
   "h1": "اقرأ دفاتر Jupyter دون تثبيت Jupyter",
   "lead": "افتح ملف `.ipynb` واعرض Markdown والشيفرة الملوّنة والمخرجات المحفوظة، بما فيها المخططات والجداول. احفظه كصفحة ويب أو PDF أو برنامج Python نصي.",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "تشغيل الشيفرة",
@@ -107,9 +101,5 @@
       "a": "نعم. يُفتح أي دفتر بالصيغة القياسية مع Markdown ومخرجاته."
     }
   ],
-  "related": [
-    "apps/text",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

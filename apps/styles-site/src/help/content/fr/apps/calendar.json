@@ -3,13 +3,7 @@
   "description": "Consultez les calendriers .ics en liste ou par mois et les détails des contacts .vcf. Exportez événements ou contacts en CSV ou Excel. Sans compte.",
   "h1": "Consultez les calendriers ICS et contacts VCF, puis exportez-les vers un tableur",
   "lead": "Ouvrez un calendrier pour voir ses événements par date ou par mois, ou un fichier de contacts pour voir chaque fiche. Enregistrez en CSV ou XLSX, avec une ligne par événement ou contact.",
-  "fan": [
-    "vcf",
-    "csv",
-    "ics",
-    "xlsx",
-    "eml"
-  ],
+  "fan": ["vcf", "csv", "ics", "xlsx", "eml"],
   "glance": [
     {
       "label": "Modification des événements ou contacts",
@@ -110,9 +104,5 @@
       "a": "Une valeur commençant par `=`, `@` ou un signe plus ou moins suivi d’une lettre pourrait s’exécuter comme formule dans un tableur. Elle est donc écrite en texte, précédée d’une apostrophe. Les numéros ordinaires comme `+1 555 0100` sont écrits tels quels."
     }
   ],
-  "related": [
-    "apps/sheet",
-    "apps/email",
-    "apps/text"
-  ]
+  "related": ["apps/sheet", "apps/email", "apps/text"]
 }

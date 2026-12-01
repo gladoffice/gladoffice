@@ -3,13 +3,7 @@
   "description": "Apri, modifica e presenta PPTX, PPT, ODP e Keynote nel browser. Note relatore, vista relatore, animazioni, export PDF e video. Senza upload.",
   "h1": "Crea, modifica e presenta diapositive nel browser",
   "lead": "Apri file PowerPoint, OpenDocument e Keynote, modificali, presenta con le tue note ed esporta PDF, immagini, video o una pagina web.",
-  "fan": [
-    "key",
-    "ppt",
-    "pptx",
-    "odp",
-    "pdf"
-  ],
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
   "glance": [
     {
       "label": "Salva con nome",
@@ -122,9 +116,5 @@
       "a": "In Chrome ed Edge, tieni premuto Esc: esci dalla modalità a schermo intero e la presentazione continua nella finestra. Se premi Esc brevemente, la presentazione termina; se stai digitando in un campo numerico, esci soltanto dal campo. In Firefox e Safari, Esc chiude sempre la modalità a schermo intero. Termina anche la presentazione, tranne quando il cursore si trova in un campo numerico."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
 }

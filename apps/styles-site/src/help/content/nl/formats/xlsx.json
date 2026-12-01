@@ -66,62 +66,31 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Inhoud",
-      "Macro's",
-      "Geschikt voor"
-    ],
+    "columns": ["Formaat", "Inhoud", "Macro's", "Geschikt voor"],
     "rows": [
       {
         "label": "XLSX",
-        "cells": [
-          "ZIP met XML-onderdelen",
-          "Nee",
-          "Werkmappen die je deelt en bewerkt"
-        ]
+        "cells": ["ZIP met XML-onderdelen", "Nee", "Werkmappen die je deelt en bewerkt"]
       },
       {
         "label": "XLSM",
-        "cells": [
-          "ZIP met XML-onderdelen",
-          "Ja",
-          "Werkmappen met VBA-macro's"
-        ]
+        "cells": ["ZIP met XML-onderdelen", "Ja", "Werkmappen met VBA-macro's"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Binair bestand",
-          "Ja",
-          "Excel 97 tot 2003"
-        ]
+        "cells": ["Binair bestand", "Ja", "Excel 97 tot 2003"]
       },
       {
         "label": "ODS",
-        "cells": [
-          "ZIP met XML-onderdelen",
-          "Ja",
-          "Gebruikers van LibreOffice en OpenDocument"
-        ]
+        "cells": ["ZIP met XML-onderdelen", "Ja", "Gebruikers van LibreOffice en OpenDocument"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Platte tekst",
-          "Nee",
-          "Gegevens tussen programma's uitwisselen"
-        ]
+        "cells": ["Platte tekst", "Nee", "Gegevens tussen programma's uitwisselen"]
       }
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "formats/gladsheet"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
   "faq": [
     {
       "q": "Waarom opent mijn XLSX-bestand als ZIP-archief?",

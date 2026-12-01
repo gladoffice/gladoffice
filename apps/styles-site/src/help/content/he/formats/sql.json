@@ -61,9 +61,5 @@
       "a": "GladOffice אינו מייבא קובצי ייצוא SQL. ייצא את הטבלה ממסד הנתונים כ-CSV, ואז פתח את ה-CSV ב[יישום גיליון אלקטרוני](apps/sheet)."
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

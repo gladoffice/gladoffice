@@ -3,13 +3,7 @@
   "description": "캔버스에서 웹사이트, 랜딩 페이지와 모바일 앱 화면을 디자인하고 반응형 HTML과 CSS로 내보내세요. 무료이며 브라우저에서 업로드나 계정 없이 작동합니다.",
   "h1": "웹사이트나 앱 디자인 및 HTML로 내보내기",
   "lead": "캔버스에 페이지를 배치하고 데스크톱, 태블릿과 휴대폰 너비에서 확인한 뒤 웹 호스팅에 올릴 수 있는 HTML과 CSS 폴더로 내보내세요.",
-  "fan": [
-    "png",
-    "glad",
-    "html",
-    "css",
-    "pdf"
-  ],
+  "fan": ["png", "glad", "html", "css", "pdf"],
   "glance": [
     {
       "label": "캔버스",
@@ -104,9 +98,5 @@
       "a": "네. 내보낸 결과는 일반 HTML과 CSS입니다. [코드 및 텍스트 앱](apps/text)에서 `.html` 파일을 열 수 있습니다."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/text",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/text", "apps/svg"]
 }

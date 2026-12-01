@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Separator",
-      "Formatowanie i formuły",
-      "Tabele w pliku"
-    ],
+    "columns": ["Format", "Separator", "Formatowanie i formuły", "Tabele w pliku"],
     "rows": [
       {
         "label": "CSV",
-        "cells": [
-          "Przecinek (czasem średnik)",
-          "Nie",
-          "Jedna"
-        ]
+        "cells": ["Przecinek (czasem średnik)", "Nie", "Jedna"]
       },
       {
         "label": "TSV",
-        "cells": [
-          "Tabulator",
-          "Nie",
-          "Jedna"
-        ]
+        "cells": ["Tabulator", "Nie", "Jedna"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Brak, ZIP z XML",
-          "Tak",
-          "Wiele"
-        ]
+        "cells": ["Brak, ZIP z XML", "Tak", "Wiele"]
       }
     ]
   },
@@ -113,9 +96,5 @@
       "a": "Aplikacja Arkusz kalkulacyjny otwiera do 1,048,576 wierszy na arkusz. Orientacyjnie CSV o rozmiarze 45 MB z milionem wierszy pokazał pierwsze komórki po 6 do 8 sekundach w Chrome."
     }
   ],
-  "related": [
-    "formats/tsv",
-    "formats/xlsx",
-    "formats/json"
-  ]
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
 }

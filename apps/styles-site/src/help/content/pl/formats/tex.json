@@ -67,9 +67,5 @@
       "a": "Funkcja Sprawdź pisownię używa modułu sprawdzania pisowni przeglądarki, który nie zna LaTeX, więc może zaznaczać nazwy poleceń. Jest wyłączona, dopóki jej nie włączysz."
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/pdf",
-    "formats/txt"
-  ]
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
 }

@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Codec video thường dùng",
-      "Âm thanh",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Codec video thường dùng", "Âm thanh", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "MP4",
-        "cells": [
-          "H.264, H.265, AV1",
-          "Có",
-          "Chia sẻ video phát được hầu hết mọi nơi"
-        ]
+        "cells": ["H.264, H.265, AV1", "Có", "Chia sẻ video phát được hầu hết mọi nơi"]
       },
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Có",
-          "Video trên web, miễn phí bản quyền"
-        ]
+        "cells": ["VP8, VP9, AV1", "Có", "Video trên web, miễn phí bản quyền"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "H.264, H.265, ProRes",
-          "Có",
-          "Thiết bị Apple và chỉnh sửa video"
-        ]
+        "cells": ["H.264, H.265, ProRes", "Có", "Thiết bị Apple và chỉnh sửa video"]
       },
       {
         "label": "GIF",
@@ -121,10 +104,5 @@
       "a": "Không hẳn. MPEG-4 là họ tiêu chuẩn video, âm thanh, tệp. MP4 là định dạng tệp của nó, Phần 14. MP4 có thể chứa video MPEG-4 nhưng hiện nay thường chứa H.264, tức MPEG-4 Phần 10."
     }
   ],
-  "related": [
-    "formats/webm",
-    "formats/mov",
-    "formats/m4v",
-    "formats/gif"
-  ]
+  "related": ["formats/webm", "formats/mov", "formats/m4v", "formats/gif"]
 }

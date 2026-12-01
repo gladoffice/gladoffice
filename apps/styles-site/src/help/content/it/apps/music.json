@@ -3,13 +3,7 @@
   "description": "Scrivi e riproduci spartiti nel browser. Apri MusicXML, MIDI e ABC, aggiungi accordi e accompagnamento ed esporta MP3, WAV, FLAC o spartiti PDF.",
   "h1": "Scrivi, riproduci e converti spartiti nel browser",
   "lead": "Scrivi note sul pentagramma, aggiungi sigle degli accordi e un gruppo di accompagnamento e ascolta subito il risultato. Apri file MusicXML, MIDI e ABC ed esporta audio o uno spartito da stampare.",
-  "fan": [
-    "musicxml",
-    "abc",
-    "mid",
-    "mp3",
-    "pdf"
-  ],
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "I tuoi file",
@@ -118,9 +112,5 @@
       "a": "Sì. Un nuovo brano inizia con otto battute di accordi e un gruppo di accompagnamento con Pad, Arpeggio, Basso e Batteria già in riproduzione, così scrivi solo la melodia."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/movie",
-    "apps/text"
-  ]
+  "related": ["apps/audio", "apps/movie", "apps/text"]
 }

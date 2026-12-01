@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert MusicXML to PDF",
     "text": "Scores are often shared as MusicXML, but to print one or send it to a player you need a PDF. Without a notation program installed, you cannot open MusicXML at all.",
-    "src": [
-      "general: MusicXML as an interchange format between notation programs"
-    ]
+    "src": ["general: MusicXML as an interchange format between notation programs"]
   },
   "steps": [
     {
@@ -24,46 +22,30 @@
     {
       "title": "Check the score",
       "text": "Scroll through the score and read the **Conversion report** for anything left out. You can fix notes, the title or the composer before printing.",
-      "src": [
-        "docs/spec/music.md › Interchange",
-        "docs/spec/music.md › Editor"
-      ]
+      "src": ["docs/spec/music.md › Interchange", "docs/spec/music.md › Editor"]
     },
     {
       "title": "Export the PDF",
       "text": "Choose File › Export › PDF score….",
-      "src": [
-        "apps/music/src/strings.ts exportPdf"
-      ]
+      "src": ["apps/music/src/strings.ts exportPdf"]
     }
   ],
   "kept": [
     {
       "text": "The notes, rests, voices, ties, tuplets and grace notes of every part.",
-      "src": [
-        "docs/spec/music.md › MusicXML"
-      ]
+      "src": ["docs/spec/music.md › MusicXML"]
     },
     {
       "text": "Repeat signs, first and second endings, segno, coda and D.C. or D.S., printed as written.",
-      "src": [
-        "docs/spec/music.md › Score PDF and image",
-        "docs/spec/music.md › Editor"
-      ]
+      "src": ["docs/spec/music.md › Score PDF and image", "docs/spec/music.md › Editor"]
     },
     {
       "text": "Dynamics, hairpins, slurs, articulations, ornaments, pedal marks, rehearsal marks and expression words.",
-      "src": [
-        "docs/spec/music.md › MusicXML",
-        "docs/spec/music.md › Editor"
-      ]
+      "src": ["docs/spec/music.md › MusicXML", "docs/spec/music.md › Editor"]
     },
     {
       "text": "Chord symbols above the staff and lyrics under it, with hyphens and extender lines.",
-      "src": [
-        "docs/spec/music.md › Score PDF and image",
-        "docs/spec/music.md › MusicXML"
-      ]
+      "src": ["docs/spec/music.md › Score PDF and image", "docs/spec/music.md › MusicXML"]
     },
     {
       "text": "The title and composer from the file, at the top of page 1.",
@@ -76,30 +58,19 @@
   "changes": [
     {
       "text": "The layout is new: the file's page breaks, system breaks, spacing, fonts and colours are not used.",
-      "src": [
-        "docs/spec/music.md › MusicXML",
-        "docs/spec/music.md › Score PDF and image"
-      ]
+      "src": ["docs/spec/music.md › MusicXML", "docs/spec/music.md › Score PDF and image"]
     },
     {
       "text": "Clefs are chosen from each staff's notes, and stems and beams are drawn by the app.",
-      "src": [
-        "docs/spec/music.md › MusicXML",
-        "docs/spec/music.md › Editor"
-      ]
+      "src": ["docs/spec/music.md › MusicXML", "docs/spec/music.md › Editor"]
     },
     {
       "text": "Notes are spelled from the key, so an enharmonic spelling such as G flat in a sharp key prints as F sharp.",
-      "src": [
-        "packages/music-core/src/theory.ts spell",
-        "docs/spec/music.md › Op catalog"
-      ]
+      "src": ["packages/music-core/src/theory.ts spell", "docs/spec/music.md › Op catalog"]
     },
     {
       "text": "Fingering, glissando and some rarer ornaments are dropped, and the report says where.",
-      "src": [
-        "docs/spec/music.md › MusicXML"
-      ]
+      "src": ["docs/spec/music.md › MusicXML"]
     }
   ],
   "sections": [
@@ -109,25 +80,19 @@
         "Pages are A4, or Letter where your browser's region uses it, with 15 mm margins and the page number at the foot of each page. A system is never split across two pages.",
         "A melody, lead sheet or piano part of one or two staves gets a staff of about 5.3 mm. Larger scores use about 3.7 mm, close to a printed full score, so a six-staff piece of 114 bars fits on six Letter pages."
       ],
-      "src": [
-        "docs/spec/music.md › Score PDF and image"
-      ]
+      "src": ["docs/spec/music.md › Score PDF and image"]
     }
   ],
   "faq": [
     {
       "q": "Can I print a single part from a full score?",
       "a": "Delete the other tracks in the **Tracks** tab, export the PDF, then undo to bring them back.",
-      "src": [
-        "docs/spec/music.md › Tracks in the panel"
-      ]
+      "src": ["docs/spec/music.md › Tracks in the panel"]
     },
     {
       "q": "Is the text in the PDF searchable?",
       "a": "The title, composer, staff names and other words are real text you can search and copy. The music symbols are drawn as vector shapes, so the PDF needs no music font.",
-      "src": [
-        "docs/spec/music.md › Score PDF and image"
-      ]
+      "src": ["docs/spec/music.md › Score PDF and image"]
     }
   ],
   "related": [

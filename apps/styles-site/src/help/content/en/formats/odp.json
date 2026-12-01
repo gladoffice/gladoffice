@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.odp`",
-      "src": [
-        "apps/web/src/file-kind.ts editors.slides"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.slides"]
     },
     {
       "label": "Media type",
@@ -23,23 +21,17 @@
     {
       "label": "Made by",
       "value": "OASIS",
-      "src": [
-        "general: OpenDocument Format, OASIS"
-      ]
+      "src": ["general: OpenDocument Format, OASIS"]
     },
     {
       "label": "Kind of file",
       "value": "A ZIP package of XML files",
-      "src": [
-        "general: OpenDocument packages, OASIS ODF specification"
-      ]
+      "src": ["general: OpenDocument packages, OASIS ODF specification"]
     },
     {
       "label": "Standard",
       "value": "OASIS OpenDocument, ISO/IEC 26300",
-      "src": [
-        "general: ISO/IEC 26300"
-      ]
+      "src": ["general: ISO/IEC 26300"]
     }
   ],
   "sections": [
@@ -48,30 +40,22 @@
       "paragraphs": [
         "ODP is the presentation part of the OpenDocument Format, an OASIS standard that is also ISO/IEC 26300. LibreOffice Impress uses it by default, and PowerPoint and Keynote can open it. Some public bodies ask for OpenDocument files because the format is an open standard."
       ],
-      "src": [
-        "general: OpenDocument Format, OASIS and ISO/IEC 26300"
-      ]
+      "src": ["general: OpenDocument Format, OASIS and ISO/IEC 26300"]
     },
     {
       "h2": "What is inside",
       "list": [
         {
           "text": "`mimetype`, stored first and uncompressed, naming the presentation type.",
-          "src": [
-            "general: OpenDocument packages, OASIS ODF specification"
-          ]
+          "src": ["general: OpenDocument packages, OASIS ODF specification"]
         },
         {
           "text": "`content.xml` with the slides, and `styles.xml` with the master pages and styles.",
-          "src": [
-            "general: OpenDocument packages, OASIS ODF specification"
-          ]
+          "src": ["general: OpenDocument packages, OASIS ODF specification"]
         },
         {
           "text": "`meta.xml` with the title and author, and `Pictures/` with the images.",
-          "src": [
-            "general: OpenDocument packages, OASIS ODF specification"
-          ]
+          "src": ["general: OpenDocument packages, OASIS ODF specification"]
         }
       ]
     },
@@ -98,46 +82,29 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Standard",
-      "Default in"
-    ],
+    "columns": ["Format", "Standard", "Default in"],
     "rows": [
       {
         "label": "ODP",
-        "cells": [
-          "OASIS, ISO/IEC 26300",
-          "LibreOffice Impress"
-        ]
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "ECMA-376, ISO/IEC 29500",
-          "PowerPoint"
-        ]
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
       },
       {
         "label": "KEY",
-        "cells": [
-          "None, Apple's own",
-          "Keynote"
-        ]
+        "cells": ["None, Apple's own", "Keynote"]
       }
     ],
-    "src": [
-      "general: presentation file formats, OASIS, ECMA and Apple documentation"
-    ]
+    "src": ["general: presentation file formats, OASIS, ECMA and Apple documentation"]
   },
   "related": ["formats/pptx", "formats/ppt", "formats/key"],
   "faq": [
     {
       "q": "Does an ODP keep everything when I edit it in GladOffice?",
       "a": "Not always. The converter turns it into PowerPoint XML for editing and back on save, and it does not yet report what did not carry over. Keep the original if the deck matters.",
-      "src": [
-        "docs/spec/architecture.md › The converter (its result has no warnings)"
-      ]
+      "src": ["docs/spec/architecture.md › The converter (its result has no warnings)"]
     }
   ]
 }

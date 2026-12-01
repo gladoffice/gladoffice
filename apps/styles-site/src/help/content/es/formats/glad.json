@@ -78,20 +78,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Conserva todo",
-      "Se abre en",
-      "Ideal para"
-    ],
+    "columns": ["Formato", "Conserva todo", "Se abre en", "Ideal para"],
     "rows": [
       {
         "label": "GLAD",
-        "cells": [
-          "Sí",
-          "GladOffice",
-          "Tu archivo de trabajo"
-        ]
+        "cells": ["Sí", "GladOffice", "Tu archivo de trabajo"]
       },
       {
         "label": "PPTX",
@@ -133,10 +124,5 @@
       "a": "Sí. Guárdalo como carpeta o ejecuta `gladoffice design unpack`. La carpeta contiene los mismos archivos que el ZIP, con un archivo por página y otro por imagen y un campo por línea. Así, Git muestra qué ha cambiado: mover una página solo modifica una línea y los cambios en páginas distintas se pueden fusionar. En [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md) se explica cómo."
     }
   ],
-  "related": [
-    "formats/svg",
-    "formats/pptx",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
 }

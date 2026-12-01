@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Kodek",
-      "Typické použití"
-    ],
+    "columns": ["Formát", "Kodek", "Typické použití"],
     "rows": [
       {
         "label": "OPUS",
-        "cells": [
-          "Opus v Ogg",
-          "Hlasové zprávy, podcasty, webový zvuk"
-        ]
+        "cells": ["Opus v Ogg", "Hlasové zprávy, podcasty, webový zvuk"]
       },
       {
         "label": "OGG",
-        "cells": [
-          "Vorbis nebo Opus v Ogg",
-          "Hry, svobodný software, starší otevřené audio"
-        ]
+        "cells": ["Vorbis nebo Opus v Ogg", "Hry, svobodný software, starší otevřené audio"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC v MP4",
-          "Hudba na zařízeních Apple a telefonech"
-        ]
+        "cells": ["AAC v MP4", "Hudba na zařízeních Apple a telefonech"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Hudba a řeč, které se musí přehrát všude"
-        ]
+        "cells": ["MP3", "Hudba a řeč, které se musí přehrát všude"]
       }
     ]
   },
-  "related": [
-    "formats/ogg",
-    "formats/mp3",
-    "formats/aac"
-  ]
+  "related": ["formats/ogg", "formats/mp3", "formats/aac"]
 }

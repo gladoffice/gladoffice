@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kompresi",
-      "Enkripsi",
-      "Di GladOffice"
-    ],
+    "columns": ["Format", "Kompresi", "Enkripsi", "Di GladOffice"],
     "rows": [
       {
         "label": "7z",
@@ -94,11 +89,7 @@
       },
       {
         "label": "RAR",
-        "cells": [
-          "Metodenya sendiri",
-          "AES",
-          "Tidak dibuka"
-        ]
+        "cells": ["Metodenya sendiri", "AES", "Tidak dibuka"]
       }
     ]
   },
@@ -112,9 +103,5 @@
       "a": "Dalam 7z solid, suatu berkas dikompresi bersama berkas lain dalam satu blok; seluruh blok harus diekstrak untuk mengaksesnya. Berkas lain dalam blok yang sama kemudian langsung terbuka karena blok tersebut disimpan."
     }
   ],
-  "related": [
-    "formats/zip",
-    "formats/tar",
-    "formats/gz"
-  ]
+  "related": ["formats/zip", "formats/tar", "formats/gz"]
 }

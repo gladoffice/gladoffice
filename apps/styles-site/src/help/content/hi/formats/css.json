@@ -72,9 +72,5 @@
       "a": "नहीं। यह सिंटैक्स हाइलाइट करता और कोष्ठक मिलाता है, लेकिन इसमें लिंटर या फ़ॉर्मैटर नहीं है।"
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

@@ -64,42 +64,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "内部结构",
-      "每张工作表的行数",
-      "打开工具"
-    ],
+    "columns": ["格式", "内部结构", "每张工作表的行数", "打开工具"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "二进制BIFF8文件",
-          "65,536",
-          "所有Excel版本、LibreOffice"
-        ]
+        "cells": ["二进制BIFF8文件", "65,536", "所有Excel版本、LibreOffice"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "XML部件组成的ZIP",
-          "1,048,576",
-          "Excel 2007及更高版本、大多数表格应用"
-        ]
+        "cells": ["XML部件组成的ZIP", "1,048,576", "Excel 2007及更高版本、大多数表格应用"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "二进制部件组成的ZIP",
-          "1,048,576",
-          "Excel 2007及更高版本"
-        ]
+        "cells": ["二进制部件组成的ZIP", "1,048,576", "Excel 2007及更高版本"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

@@ -44,32 +44,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Beim Öffnen entsteht",
-      "Von GladOffice gespeichert"
-    ],
+    "columns": ["Format", "Beim Öffnen entsteht", "Von GladOffice gespeichert"],
     "rows": [
       {
         "label": "POTX",
-        "cells": [
-          "Eine neue Präsentation im Stil der Vorlage",
-          "Nein, nur Öffnen"
-        ]
+        "cells": ["Eine neue Präsentation im Stil der Vorlage", "Nein, nur Öffnen"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Die Präsentation selbst",
-          "Ja"
-        ]
+        "cells": ["Die Präsentation selbst", "Ja"]
       },
       {
         "label": "Meine Vorlagen",
-        "cells": [
-          "Eine Vorlage innerhalb der App",
-          "Ja, im Browser"
-        ]
+        "cells": ["Eine Vorlage innerhalb der App", "Ja, im Browser"]
       }
     ]
   },
@@ -83,9 +70,5 @@
       "a": "Ja. Die Präsentation wird auf Grundlage des ursprünglichen Vorlagenpakets gespeichert. Unveränderte Master, Layouts und das unveränderte Design behalten daher ihre XML."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/pptm"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
 }

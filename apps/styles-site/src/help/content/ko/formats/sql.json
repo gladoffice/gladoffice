@@ -61,9 +61,5 @@
       "a": "GladOffice는 SQL 덤프를 가져오지 않습니다. 데이터베이스에서 테이블을 CSV로 내보낸 뒤 [스프레드시트 앱](apps/sheet)에서 여세요."
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

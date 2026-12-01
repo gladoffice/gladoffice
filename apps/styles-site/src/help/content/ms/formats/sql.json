@@ -61,9 +61,5 @@
       "a": "GladOffice tidak mengimport dump SQL. Eksport jadual daripada pangkalan data anda sebagai CSV, kemudian buka CSV dalam [aplikasi Hamparan](apps/sheet)."
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

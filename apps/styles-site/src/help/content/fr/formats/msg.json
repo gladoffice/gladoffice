@@ -56,36 +56,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Norme",
-      "Lisible comme texte",
-      "S’ouvre dans"
-    ],
+    "columns": ["Format", "Norme", "Lisible comme texte", "S’ouvre dans"],
     "rows": [
       {
         "label": "MSG",
-        "cells": [
-          "Format Microsoft",
-          "Non, binaire",
-          "Outlook, application E-mail de GladOffice"
-        ]
+        "cells": ["Format Microsoft", "Non, binaire", "Outlook, application E-mail de GladOffice"]
       },
       {
         "label": "EML",
-        "cells": [
-          "Norme Internet",
-          "Oui",
-          "La plupart des messageries"
-        ]
+        "cells": ["Norme Internet", "Oui", "La plupart des messageries"]
       },
       {
         "label": "PST",
-        "cells": [
-          "Format Microsoft",
-          "Non, binaire",
-          "Outlook (boîte aux lettres entière)"
-        ]
+        "cells": ["Format Microsoft", "Non, binaire", "Outlook (boîte aux lettres entière)"]
       }
     ]
   },
@@ -103,9 +86,5 @@
       "a": "L’application E-mail le transforme en pièce jointe `.eml`, à ouvrir dans un nouvel onglet ou à enregistrer."
     }
   ],
-  "related": [
-    "formats/eml",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
 }

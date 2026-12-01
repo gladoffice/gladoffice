@@ -67,9 +67,5 @@
       "a": "Periksa ejaan memakai pemeriksa browser yang tidak memahami LaTeX, sehingga mungkin menandai nama perintah. Fitur ini nonaktif sampai Anda mengaktifkannya."
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/pdf",
-    "formats/txt"
-  ]
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
 }

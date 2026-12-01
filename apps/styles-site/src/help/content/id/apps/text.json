@@ -3,13 +3,7 @@
   "description": "Edit Markdown, HTML, JSON, YAML, Python, dan teks lain di browser. Pratinjau langsung, ekspor Word dan EPUB, berbagai pengodean. Tanpa unggah atau akun.",
   "h1": "Edit teks, Markdown, dan kode di browser",
   "lead": "Buka berkas teks apa pun, lihat Markdown dan HTML dirender di samping sumber, lalu ekspor Markdown ke Word atau EPUB.",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "Pewarnaan sintaks",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

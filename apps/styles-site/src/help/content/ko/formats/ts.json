@@ -58,10 +58,5 @@
       "a": "크기와 내용을 보세요. TypeScript는 `import`, `function`, `interface` 같은 단어가 있는 작은 텍스트입니다. 동영상은 보통 크며 텍스트 편집기에서 임의의 바이트처럼 보입니다."
     }
   ],
-  "related": [
-    "formats/js",
-    "formats/json",
-    "formats/html",
-    "formats/mp4"
-  ]
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
 }

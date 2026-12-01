@@ -54,10 +54,5 @@
       "text": "Abre e edita modelos DOTX e DOTM, salva novamente como modelos e cria novos documentos DOCX a partir deles."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/docm",
-    "formats/potx",
-    "formats/xltx"
-  ]
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
 }

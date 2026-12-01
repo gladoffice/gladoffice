@@ -3,13 +3,7 @@
   "description": "Phát MP4, WebM, MOV, M4V trong trình duyệt. Cắt đoạn, lưu khung PNG, chuyển sang WebM, MP4 hoặc GIF động. Miễn phí, không tải lên, không tài khoản.",
   "h1": "Phát, cắt và chuyển đổi video trong trình duyệt",
   "lead": "Mở video, xem từng khung, đánh dấu đoạn cần và lưu thành WebM, MP4 hoặc GIF động.",
-  "fan": [
-    "mov",
-    "webm",
-    "mp4",
-    "gif",
-    "m4v"
-  ],
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
   "glance": [
     {
       "label": "Tài liệu mới",
@@ -97,9 +91,5 @@
       "a": "Không trong ứng dụng này. Ứng dụng phát và chuyển đổi tệp, không bao giờ thay đổi tệp: menu Tệp có Mở, Mở bằng và Lưu dưới dạng, không có Lưu. Để tạo video có chữ, nhạc, chuyển cảnh, dùng [Video](apps/movie), ứng dụng dựng video mới từ các cảnh và chứa được đoạn phim của bạn."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/image",
-    "apps/movie"
-  ]
+  "related": ["apps/audio", "apps/image", "apps/movie"]
 }

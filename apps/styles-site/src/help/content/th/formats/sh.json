@@ -51,9 +51,5 @@
       "text": "เปิดและบันทึกเป็นข้อความล้วนโดยไม่เรียกใช้ และแปลงการจบบรรทัดได้"
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

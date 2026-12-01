@@ -57,12 +57,7 @@
       "text": "Открывает и сохраняет с подсветкой Python без запуска."
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "Почему Python-код ломается после правок?",

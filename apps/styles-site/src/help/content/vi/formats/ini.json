@@ -61,9 +61,5 @@
       "a": "Không. INI không có một chuẩn duy nhất nên Mã và văn bản không có chuyển đổi cho nó. TOML, định dạng chặt chẽ hơn có dạng tương tự, chuyển được sang JSON, YAML và XML."
     }
   ],
-  "related": [
-    "formats/toml",
-    "formats/yaml",
-    "formats/txt"
-  ]
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
 }

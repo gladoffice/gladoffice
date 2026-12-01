@@ -53,36 +53,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "מפתח",
-      "מקודדים נפוצים",
-      "מתנגן היטב במיוחד על"
-    ],
+    "columns": ["פורמט", "מפתח", "מקודדים נפוצים", "מתנגן היטב במיוחד על"],
     "rows": [
       {
         "label": "MOV",
-        "cells": [
-          "Apple",
-          "H.264, H.265, ProRes",
-          "מכשירי Apple ותוכנות עריכה"
-        ]
+        "cells": ["Apple", "H.264, H.265, ProRes", "מכשירי Apple ותוכנות עריכה"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "ISO ו-IEC ‏(MPEG)",
-          "H.264, H.265, AV1",
-          "כמעט כל מכשיר, דפדפן ויישום"
-        ]
+        "cells": ["ISO ו-IEC ‏(MPEG)", "H.264, H.265, AV1", "כמעט כל מכשיר, דפדפן ויישום"]
       },
       {
         "label": "M4V",
-        "cells": [
-          "Apple",
-          "H.264, H.265",
-          "Apple TV, ‏iTunes ומכשירי Apple"
-        ]
+        "cells": ["Apple", "H.264, H.265", "Apple TV, ‏iTunes ומכשירי Apple"]
       }
     ]
   },
@@ -96,9 +79,5 @@
       "a": "לא כשלעצמו. הגודל תלוי במקודד ובהגדרותיו, לא במכל. MOV עם H.264 ו-MP4 עם H.264 של אותו סרטון הם בערך באותו גודל."
     }
   ],
-  "related": [
-    "formats/mp4",
-    "formats/m4v",
-    "formats/webm"
-  ]
+  "related": ["formats/mp4", "formats/m4v", "formats/webm"]
 }

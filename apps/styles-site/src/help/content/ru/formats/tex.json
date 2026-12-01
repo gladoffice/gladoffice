@@ -67,9 +67,5 @@
       "a": "Используется проверка браузера, не знающая LaTeX, поэтому имена команд могут отмечаться. Она выключена, пока вы её не включите."
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/pdf",
-    "formats/txt"
-  ]
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
 }

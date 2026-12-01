@@ -55,45 +55,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Makro",
-      "Jenis fail"
-    ],
+    "columns": ["Format", "Makro", "Jenis fail"],
     "rows": [
       {
         "label": "XLSM",
-        "cells": [
-          "Ya, dalam `xl/vbaProject.bin`",
-          "ZIP yang mengandungi bahagian XML"
-        ]
+        "cells": ["Ya, dalam `xl/vbaProject.bin`", "ZIP yang mengandungi bahagian XML"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Tidak pernah",
-          "ZIP yang mengandungi bahagian XML"
-        ]
+        "cells": ["Tidak pernah", "ZIP yang mengandungi bahagian XML"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "Boleh mengandunginya",
-          "ZIP yang mengandungi bahagian binari"
-        ]
+        "cells": ["Boleh mengandunginya", "ZIP yang mengandungi bahagian binari"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Boleh mengandunginya",
-          "Fail binari"
-        ]
+        "cells": ["Boleh mengandunginya", "Fail binari"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
 }

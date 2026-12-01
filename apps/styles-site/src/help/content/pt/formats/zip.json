@@ -76,12 +76,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Compressão",
-      "Contém",
-      "No GladOffice"
-    ],
+    "columns": ["Formato", "Compressão", "Contém", "No GladOffice"],
     "rows": [
       {
         "label": "ZIP",
@@ -101,27 +96,15 @@
       },
       {
         "label": "TAR",
-        "cells": [
-          "Nenhuma",
-          "Vários arquivos com permissões Unix",
-          "Abre; salva como ZIP"
-        ]
+        "cells": ["Nenhuma", "Vários arquivos com permissões Unix", "Abre; salva como ZIP"]
       },
       {
         "label": "GZ",
-        "cells": [
-          "Deflate, um fluxo",
-          "Um arquivo, frequentemente TAR",
-          "Abre; salva como ZIP"
-        ]
+        "cells": ["Deflate, um fluxo", "Um arquivo, frequentemente TAR", "Abre; salva como ZIP"]
       },
       {
         "label": "RAR",
-        "cells": [
-          "Método próprio",
-          "Vários arquivos e pastas",
-          "Não abre"
-        ]
+        "cells": ["Método próprio", "Vários arquivos e pastas", "Não abre"]
       }
     ]
   },
@@ -135,11 +118,5 @@
       "a": "O GladOffice escolhe o app pela extensão. `.docx` abre no app Documento e `.epub`, no app E-book. Para ver por dentro como pacote, renomeie uma cópia para terminar em `.zip`."
     }
   ],
-  "related": [
-    "formats/7z",
-    "formats/tar",
-    "formats/gz",
-    "formats/cbz",
-    "formats/epub"
-  ]
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
 }

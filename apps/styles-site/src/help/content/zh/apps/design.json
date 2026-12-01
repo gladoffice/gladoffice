@@ -3,13 +3,7 @@
   "description": "在浏览器中从模板设计社交帖子、传单、海报、简历和邀请函。导出PNG、JPG、PDF、SVG或视频。无需上传或注册账号。",
   "h1": "在浏览器中设计帖子、海报和传单",
   "lead": "从模板或空白页面开始，放置文字、图片、形状和图表，再导出为图像、PDF、SVG或视频。",
-  "fan": [
-    "svg",
-    "png",
-    "glad",
-    "jpg",
-    "pdf"
-  ],
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
   "glance": [
     {
       "label": "图像尺寸",
@@ -111,11 +105,5 @@
       "a": "可以。在页数选项中选择**全部**。PDF包含所有页面；PNG和JPG会生成一个包含编号图像的ZIP，SVG也会生成包含各页面的ZIP。"
     }
   ],
-  "related": [
-    "apps/site",
-    "apps/slides",
-    "apps/image",
-    "apps/svg",
-    "apps/movie"
-  ]
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
 }

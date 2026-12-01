@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert PNG to PDF",
     "text": "PNG is the usual format for screenshots, diagrams and pages saved by scanner apps. Sending ten PNG files is awkward; one PDF keeps them in order, prints well and is accepted wherever documents are uploaded.",
-    "src": [
-      "general: PNG as the common screenshot and diagram format, ISO/IEC 15948"
-    ]
+    "src": ["general: PNG as the common screenshot and diagram format, ISO/IEC 15948"]
   },
   "steps": [
     {
@@ -24,9 +22,7 @@
     {
       "title": "Add the PNG files",
       "text": "Press **Add files…** or drop the `.png` files on the dialog, and drag the rows into order.",
-      "src": [
-        "apps/pdf/src/locales/en.json addFiles.addFiles, addFiles.reorder"
-      ]
+      "src": ["apps/pdf/src/locales/en.json addFiles.addFiles, addFiles.reorder"]
     },
     {
       "title": "Choose the page size",
@@ -54,9 +50,7 @@
     },
     {
       "text": "The full pixel size of every image.",
-      "src": [
-        "apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"
-      ]
+      "src": ["apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"]
     },
     {
       "text": "The order of the list, one page per image.",
@@ -75,9 +69,7 @@
     },
     {
       "text": "With **A4** or **Letter**, a wide image gets a landscape page and is scaled to fit inside the margin.",
-      "src": [
-        "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor (autoOrient), imagesToPdf"
-      ]
+      "src": ["apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor (autoOrient), imagesToPdf"]
     },
     {
       "text": "A PDF of large lossless images can be big. Home › Compress resamples images to 300, 150 or 96 dpi if you need a smaller file.",
@@ -87,9 +79,7 @@
     },
     {
       "text": "Text in a screenshot is part of the image. Convert › Recognize text adds a searchable layer.",
-      "src": [
-        "apps/pdf/src/locales/en.json ribbon.convert.ocr, dialogs.ocr.body"
-      ]
+      "src": ["apps/pdf/src/locales/en.json ribbon.convert.ocr, dialogs.ocr.body"]
     }
   ],
   "related": [
@@ -104,9 +94,7 @@
     {
       "q": "Can I add PNG pages to an existing PDF?",
       "a": "Yes. Open the PDF, choose Pages › Insert, add the PNG files and choose where they go. You can also press the + between two page thumbnails.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon (Insert mode, + between page thumbnails)"
-      ]
+      "src": ["docs/spec/editors.md › PDF ribbon (Insert mode, + between page thumbnails)"]
     }
   ]
 }

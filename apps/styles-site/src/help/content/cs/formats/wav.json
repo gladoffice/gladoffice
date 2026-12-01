@@ -66,44 +66,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Komprese",
-      "Velikost jedné minuty sterea v kvalitě CD",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Komprese", "Velikost jedné minuty sterea v kvalitě CD", "Vhodné pro"],
     "rows": [
       {
         "label": "WAV",
-        "cells": [
-          "Žádné",
-          "Asi 10 MB",
-          "Nahrávání a úpravy"
-        ]
+        "cells": ["Žádné", "Asi 10 MB", "Nahrávání a úpravy"]
       },
       {
         "label": "FLAC",
-        "cells": [
-          "Bezeztrátová",
-          "Často asi polovina WAV, podle zvuku",
-          "Uchování dokonalé kopie"
-        ]
+        "cells": ["Bezeztrátová", "Často asi polovina WAV, podle zvuku", "Uchování dokonalé kopie"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Ztrátová",
-          "Asi 1,4 MB při 192 kbit/s",
-          "Sdílení a přehrávání všude"
-        ]
+        "cells": ["Ztrátová", "Asi 1,4 MB při 192 kbit/s", "Sdílení a přehrávání všude"]
       }
     ]
   },
-  "related": [
-    "formats/flac",
-    "formats/mp3",
-    "formats/ogg"
-  ],
+  "related": ["formats/flac", "formats/mp3", "formats/ogg"],
   "faq": [
     {
       "q": "Mám zvolit 16bitový nebo 24bitový WAV?",

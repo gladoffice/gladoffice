@@ -3,13 +3,7 @@
   "description": "Edit foto dengan lapisan, seleksi, kuas, retus, dan kurva. Buka PSD, HEIC, TIFF, AVIF. Gratis, tanpa unggah atau akun, dapat dipakai offline.",
   "h1": "Edit foto dan gambar di browser dengan lapisan",
   "lead": "Buka foto, tangkapan layar, atau berkas Photoshop, edit dengan lapisan, seleksi, kuas, dan alat retus, lalu simpan sebagai PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP, atau ICO.",
-  "fan": [
-    "webp",
-    "png",
-    "jpg",
-    "psd",
-    "heic"
-  ],
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
   "glance": [
     {
       "label": "Disimpan sebagai PNG",
@@ -222,9 +216,5 @@
       "a": "Gunakan **AI** jika objek yang ingin dihapus melintasi garis atau tepi, misalnya orang di depan pagar. Biarkan nonaktif pada area luas bertekstur seperti rumput atau kerikil, dan untuk noda kecil. Pengisian berdasarkan tekstur mempertahankan resolusi penuh pada bagian itu, sedangkan model memproses area persegi dengan sisi 512 px di sekitar bagian yang dipilih."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
 }

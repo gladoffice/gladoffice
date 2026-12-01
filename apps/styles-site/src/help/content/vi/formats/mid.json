@@ -66,44 +66,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Chứa",
-      "Kích thước",
-      "Âm thanh giống nhau mọi nơi"
-    ],
+    "columns": ["Định dạng", "Chứa", "Kích thước", "Âm thanh giống nhau mọi nơi"],
     "rows": [
       {
         "label": "MIDI",
-        "cells": [
-          "Nốt cần phát",
-          "Rất nhỏ",
-          "Không, tùy bộ tổng hợp"
-        ]
+        "cells": ["Nốt cần phát", "Rất nhỏ", "Không, tùy bộ tổng hợp"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Bản nhạc viết",
-          "Vừa",
-          "Không, tùy trình phát"
-        ]
+        "cells": ["Bản nhạc viết", "Vừa", "Không, tùy trình phát"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Âm thanh thu, nén",
-          "Lớn",
-          "Có"
-        ]
+        "cells": ["Âm thanh thu, nén", "Lớn", "Có"]
       },
       {
         "label": "WAV",
-        "cells": [
-          "Âm thanh thu, không nén",
-          "Rất lớn",
-          "Có"
-        ]
+        "cells": ["Âm thanh thu, không nén", "Rất lớn", "Có"]
       }
     ]
   },
@@ -121,10 +100,5 @@
       "a": "Loại 2 và tệp dùng thời gian theo khung SMPTE bị từ chối kèm thông báo. Tệp trên 200,000 nốt hoặc 64 rãnh cũng vậy; hãy chia nhỏ trước."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/abc",
-    "formats/mp3",
-    "formats/wav"
-  ]
+  "related": ["formats/musicxml", "formats/abc", "formats/mp3", "formats/wav"]
 }

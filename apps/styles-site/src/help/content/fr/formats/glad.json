@@ -78,20 +78,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Conserve tout",
-      "S’ouvre dans",
-      "Idéal pour"
-    ],
+    "columns": ["Format", "Conserve tout", "S’ouvre dans", "Idéal pour"],
     "rows": [
       {
         "label": "GLAD",
-        "cells": [
-          "Oui",
-          "GladOffice",
-          "Votre fichier de travail"
-        ]
+        "cells": ["Oui", "GladOffice", "Votre fichier de travail"]
       },
       {
         "label": "PPTX",
@@ -133,10 +124,5 @@
       "a": "Oui. Enregistrez la création sous forme de dossier ou exécutez `gladoffice design unpack`. Le dossier contient les mêmes fichiers que l’archive ZIP, avec un fichier par page et par image et un champ par ligne pour les données structurées. Git montre ainsi ce qui a changé : déplacer une page ne modifie qu’une ligne et les modifications apportées à des pages différentes peuvent être fusionnées. Voir [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
-  "related": [
-    "formats/svg",
-    "formats/pptx",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
 }

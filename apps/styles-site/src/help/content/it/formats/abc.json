@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Scritto da",
-      "Contiene",
-      "Ideale per"
-    ],
+    "columns": ["Formato", "Scritto da", "Contiene", "Ideale per"],
     "rows": [
       {
         "label": "ABC",
@@ -87,11 +82,7 @@
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Strumenti e sequencer",
-          "Note come eseguite",
-          "Riproduzione"
-        ]
+        "cells": ["Strumenti e sequencer", "Note come eseguite", "Riproduzione"]
       }
     ]
   },
@@ -105,9 +96,5 @@
       "a": "Le mostra sopra il pentagramma, ma non suonano da sole. Aggiungi una traccia di accompagnamento nella scheda **Tracce**, come Pad o Linea di basso, e suonerà in base agli accordi."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/txt"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
 }

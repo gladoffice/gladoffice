@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contém",
-      "Texto ou binário",
-      "Melhor para"
-    ],
+    "columns": ["Formato", "Contém", "Texto ou binário", "Melhor para"],
     "rows": [
       {
         "label": "MusicXML",
@@ -80,27 +75,15 @@
       },
       {
         "label": "MXL",
-        "cells": [
-          "O mesmo, comprimido",
-          "Pacote ZIP",
-          "Arquivos menores da mesma partitura"
-        ]
+        "cells": ["O mesmo, comprimido", "Pacote ZIP", "Arquivos menores da mesma partitura"]
       },
       {
         "label": "MIDI",
-        "cells": [
-          "O que tocar e quando",
-          "Binário",
-          "Tocar em instrumentos e sequenciadores"
-        ]
+        "cells": ["O que tocar e quando", "Binário", "Tocar em instrumentos e sequenciadores"]
       },
       {
         "label": "ABC",
-        "cells": [
-          "Melodias em letras",
-          "Texto simples",
-          "Melodias folclóricas digitadas à mão"
-        ]
+        "cells": ["Melodias em letras", "Texto simples", "Melodias folclóricas digitadas à mão"]
       }
     ]
   },
@@ -118,10 +101,5 @@
       "a": "Ainda não: a abertura de `.mscz` está prevista para breve. Até lá, exporte MusicXML pelo MuseScore e abra o resultado."
     }
   ],
-  "related": [
-    "formats/mxl",
-    "formats/mid",
-    "formats/abc",
-    "formats/gladmusic"
-  ]
+  "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
 }

@@ -64,9 +64,5 @@
       "a": "Jeśli pola są rozdzielone przecinkami lub tabulatorami, zapisz kopię jako `.csv` lub `.tsv` i otwórz ją w [aplikacji Arkusz kalkulacyjny](apps/sheet) lub w Kod i tekst, który pokazuje podgląd tabeli."
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

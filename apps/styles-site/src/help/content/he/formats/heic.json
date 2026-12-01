@@ -73,36 +73,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "מקודד",
-      "גודל לאותו תצלום",
-      "נפתח ב-"
-    ],
+    "columns": ["פורמט", "מקודד", "גודל לאותו תצלום", "נפתח ב-"],
     "rows": [
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "כמחצית מ-JPG",
-          "מכשירי Apple, Safari, מערכות מסוימות"
-        ]
+        "cells": ["HEVC", "כמחצית מ-JPG", "מכשירי Apple, Safari, מערכות מסוימות"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "נקודת הייחוס",
-          "הכול"
-        ]
+        "cells": ["JPEG", "נקודת הייחוס", "הכול"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "כמחצית מ-JPG או פחות",
-          "דפדפנים עדכניים"
-        ]
+        "cells": ["AV1", "כמחצית מ-JPG או פחות", "דפדפנים עדכניים"]
       }
     ]
   },
@@ -116,9 +99,5 @@
       "a": "כן, אחרי התקנת GladOffice כיישום אינטרנט: הוא רושם את `.heic` ו-`.heif` כך שאפשר לפתוח אותם באמצעותו."
     }
   ],
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/png"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/png"]
 }

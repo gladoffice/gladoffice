@@ -62,10 +62,5 @@
       "a": "Membuka `.odp` memerlukan konverter perkantoran. Jika tidak bisa berjalan di browser atau situs ini, aplikasi memberi tahu dan tidak ada yang terbuka."
     }
   ],
-  "related": [
-    "convert/odp-to-pptx",
-    "convert/pptx-to-pdf",
-    "convert/ppt-to-pdf",
-    "formats/odp"
-  ]
+  "related": ["convert/odp-to-pptx", "convert/pptx-to-pdf", "convert/ppt-to-pdf", "formats/odp"]
 }

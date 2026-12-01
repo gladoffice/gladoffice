@@ -67,50 +67,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pemampatan",
-      "Ketelusan",
-      "Animasi"
-    ],
+    "columns": ["Format", "Pemampatan", "Ketelusan", "Animasi"],
     "rows": [
       {
         "label": "WebP",
-        "cells": [
-          "Dengan atau tanpa kehilangan data",
-          "Ya",
-          "Ya"
-        ]
+        "cells": ["Dengan atau tanpa kehilangan data", "Ya", "Ya"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Dengan kehilangan data",
-          "Tidak",
-          "Tidak"
-        ]
+        "cells": ["Dengan kehilangan data", "Tidak", "Tidak"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Tanpa kehilangan data",
-          "Ya",
-          "Hanya sebagai APNG"
-        ]
+        "cells": ["Tanpa kehilangan data", "Ya", "Hanya sebagai APNG"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Dengan atau tanpa kehilangan data",
-          "Ya",
-          "Ya"
-        ]
+        "cells": ["Dengan atau tanpa kehilangan data", "Ya", "Ya"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/png",
-    "formats/avif"
-  ]
+  "related": ["formats/jpg", "formats/png", "formats/avif"]
 }

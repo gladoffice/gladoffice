@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "מכיל",
-      "דחיסה"
-    ],
+    "columns": ["פורמט", "מכיל", "דחיסה"],
     "rows": [
       {
         "label": "GZ",
-        "cells": [
-          "קובץ אחד",
-          "Deflate"
-        ]
+        "cells": ["קובץ אחד", "Deflate"]
       },
       {
         "label": "TAR.GZ / TGZ",
-        "cells": [
-          "TAR עם קבצים רבים",
-          "Deflate על ה-TAR כולו"
-        ]
+        "cells": ["TAR עם קבצים רבים", "Deflate על ה-TAR כולו"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "קבצים רבים",
-          "Deflate, כל קובץ בנפרד"
-        ]
+        "cells": ["קבצים רבים", "Deflate, כל קובץ בנפרד"]
       },
       {
         "label": "TAR.BZ2, TAR.XZ",
-        "cells": [
-          "TAR עם קבצים רבים",
-          "bzip2 או xz; אינם נפתחים ב-GladOffice"
-        ]
+        "cells": ["TAR עם קבצים רבים", "bzip2 או xz; אינם נפתחים ב-GladOffice"]
       }
     ]
   },
-  "related": [
-    "formats/tar",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
 }

@@ -47,12 +47,7 @@
       "text": "I fotogrammi invariati vengono uniti in uno più lungo, mantenendo piccole le diapositive statiche."
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "Come mantengo piccola la GIF?",

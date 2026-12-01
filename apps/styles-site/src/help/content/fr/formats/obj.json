@@ -65,12 +65,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Type",
-      "Couleurs et textures",
-      "Usage courant"
-    ],
+    "columns": ["Format", "Type", "Couleurs et textures", "Usage courant"],
     "rows": [
       {
         "label": "OBJ",
@@ -82,27 +77,15 @@
       },
       {
         "label": "STL",
-        "cells": [
-          "Texte ou binaire",
-          "Non",
-          "Impression 3D"
-        ]
+        "cells": ["Texte ou binaire", "Non", "Impression 3D"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "Binaire",
-          "Dans le fichier",
-          "Web, réalité augmentée et jeux"
-        ]
+        "cells": ["Binaire", "Dans le fichier", "Web, réalité augmentée et jeux"]
       }
     ]
   },
-  "related": [
-    "formats/stl",
-    "formats/glb",
-    "formats/gltf"
-  ],
+  "related": ["formats/stl", "formats/glb", "formats/gltf"],
   "faq": [
     {
       "q": "Quelles unités utilise OBJ ?",

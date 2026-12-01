@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert MOBI to EPUB",
     "text": "MOBI is read mainly by Kindles. Kobo and PocketBook readers, Apple Books, Google Play Books and most library apps expect EPUB, the open e-book standard.",
-    "src": [
-      "general: e-reader format support; EPUB 3, W3C"
-    ]
+    "src": ["general: e-reader format support; EPUB 3, W3C"]
   },
   "steps": [
     {
@@ -32,18 +30,13 @@
     {
       "title": "Choose where to save",
       "text": "Save the EPUB.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
     {
       "text": "The chapters with their text, images and styles.",
-      "src": [
-        "packages/ebook/src/convert/model.ts toModel",
-        "packages/ebook/src/epub-write.ts"
-      ]
+      "src": ["packages/ebook/src/convert/model.ts toModel", "packages/ebook/src/epub-write.ts"]
     },
     {
       "text": "The table of contents, as both an EPUB 3 contents page and an EPUB 2 `toc.ncx` for older readers.",
@@ -67,29 +60,21 @@
     },
     {
       "text": "Title, authors, language, identifier, publisher, description and date.",
-      "src": [
-        "packages/ebook/src/convert/model.ts toModel metadata"
-      ]
+      "src": ["packages/ebook/src/convert/model.ts toModel metadata"]
     }
   ],
   "changes": [
     {
       "text": "A MOBI file that also holds a newer KF8 part is converted from the KF8 part, which holds the newer layout.",
-      "src": [
-        "packages/ebook/src/vendor/foliate-js/mobi.js MOBI.open"
-      ]
+      "src": ["packages/ebook/src/vendor/foliate-js/mobi.js MOBI.open"]
     },
     {
       "text": "Each section of the book becomes its own chapter file in the EPUB.",
-      "src": [
-        "packages/ebook/src/convert/model.ts toModel chapterOf"
-      ]
+      "src": ["packages/ebook/src/convert/model.ts toModel chapterOf"]
     },
     {
       "text": "Scripts, forms, audio and video are removed.",
-      "src": [
-        "packages/ebook/src/convert/model.ts DROP"
-      ]
+      "src": ["packages/ebook/src/convert/model.ts DROP"]
     }
   ],
   "sections": [

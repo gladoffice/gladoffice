@@ -51,9 +51,5 @@
       "text": "Открывает и сохраняет текстом без запуска, преобразует окончания строк."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

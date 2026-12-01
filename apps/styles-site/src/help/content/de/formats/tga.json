@@ -66,36 +66,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Komprimierung",
-      "Alphakanal",
-      "Typische Nutzung"
-    ],
+    "columns": ["Format", "Komprimierung", "Alphakanal", "Typische Nutzung"],
     "rows": [
       {
         "label": "TGA",
-        "cells": [
-          "Keine oder Lauflängenkodierung",
-          "Ja",
-          "Spieltexturen, gerenderte Einzelbilder"
-        ]
+        "cells": ["Keine oder Lauflängenkodierung", "Ja", "Spieltexturen, gerenderte Einzelbilder"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Verlustfrei (Deflate)",
-          "Ja",
-          "Web und Screenshots"
-        ]
+        "cells": ["Verlustfrei (Deflate)", "Ja", "Web und Screenshots"]
       },
       {
         "label": "BMP",
-        "cells": [
-          "Meist keine",
-          "Selten",
-          "Windows-Programme"
-        ]
+        "cells": ["Meist keine", "Selten", "Windows-Programme"]
       }
     ]
   },
@@ -105,9 +88,5 @@
       "a": "Ja. `gladoffice convert texture.tga texture.png` erstellt eine PNG-Datei auf Ihrem Computer. Mit demselben Befehl können Sie PNG, JPG, WebP, GIF, PSD, TIFF oder BMP in TGA umwandeln."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/psd"
-  ]
+  "related": ["formats/png", "formats/bmp", "formats/psd"]
 }

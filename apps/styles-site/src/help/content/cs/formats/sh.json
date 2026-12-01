@@ -51,9 +51,5 @@
       "text": "Otevírá a ukládá ho jako prostý text bez spouštění a převádí jeho konce řádků."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

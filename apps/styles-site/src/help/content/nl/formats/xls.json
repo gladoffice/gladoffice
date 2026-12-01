@@ -64,20 +64,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Inhoud",
-      "Rijen per werkblad",
-      "Geopend door"
-    ],
+    "columns": ["Formaat", "Inhoud", "Rijen per werkblad", "Geopend door"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "Binair BIFF8-bestand",
-          "65,536",
-          "Elke Excel-versie, LibreOffice"
-        ]
+        "cells": ["Binair BIFF8-bestand", "65,536", "Elke Excel-versie, LibreOffice"]
       },
       {
         "label": "XLSX",
@@ -89,17 +80,9 @@
       },
       {
         "label": "XLSB",
-        "cells": [
-          "ZIP met binaire onderdelen",
-          "1,048,576",
-          "Excel 2007 en later"
-        ]
+        "cells": ["ZIP met binaire onderdelen", "1,048,576", "Excel 2007 en later"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

@@ -3,13 +3,7 @@
   "description": "Projektuj posty, ulotki, plakaty, CV i zaproszenia z szablonów w przeglądarce. Eksportuj PNG, JPG, PDF, SVG lub wideo. Bez wysyłania i konta.",
   "h1": "Projektuj posty, plakaty i ulotki w przeglądarce",
   "lead": "Zacznij od szablonu lub pustej strony, umieść tekst, obrazy, kształty i wykresy, a potem wyeksportuj obraz, PDF, SVG lub wideo.",
-  "fan": [
-    "svg",
-    "png",
-    "glad",
-    "jpg",
-    "pdf"
-  ],
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
   "glance": [
     {
       "label": "Rozmiar obrazu",
@@ -111,11 +105,5 @@
       "a": "Tak. Wybierz **Wszystkie** w sekcji Strony. PDF zawiera wszystkie strony; PNG i JPG trafiają do jednego ZIP z numerowanymi obrazami, a SVG do ZIP ze stronami."
     }
   ],
-  "related": [
-    "apps/site",
-    "apps/slides",
-    "apps/image",
-    "apps/svg",
-    "apps/movie"
-  ]
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
 }

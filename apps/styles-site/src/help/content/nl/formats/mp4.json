@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Gebruikelijke videocodecs",
-      "Geluid",
-      "Geschikt voor"
-    ],
+    "columns": ["Formaat", "Gebruikelijke videocodecs", "Geluid", "Geschikt voor"],
     "rows": [
       {
         "label": "MP4",
-        "cells": [
-          "H.264, H.265, AV1",
-          "Ja",
-          "Video delen die bijna overal afspeelt"
-        ]
+        "cells": ["H.264, H.265, AV1", "Ja", "Video delen die bijna overal afspeelt"]
       },
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Ja",
-          "Video op webpagina's, royaltyvrij"
-        ]
+        "cells": ["VP8, VP9, AV1", "Ja", "Video op webpagina's, royaltyvrij"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "H.264, H.265, ProRes",
-          "Ja",
-          "Apple-apparaten en videobewerking"
-        ]
+        "cells": ["H.264, H.265, ProRes", "Ja", "Apple-apparaten en videobewerking"]
       },
       {
         "label": "GIF",
@@ -121,10 +104,5 @@
       "a": "Niet helemaal. MPEG-4 is een familie standaarden voor video, geluid en bestanden. MP4 is het bestandsformaat ervan, deel 14. Een MP4-bestand kan MPEG-4-video bevatten, maar tegenwoordig bevat het meestal H.264, oftewel MPEG-4 Part 10."
     }
   ],
-  "related": [
-    "formats/webm",
-    "formats/mov",
-    "formats/m4v",
-    "formats/gif"
-  ]
+  "related": ["formats/webm", "formats/mov", "formats/m4v", "formats/gif"]
 }

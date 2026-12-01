@@ -3,13 +3,7 @@
   "description": "Lihat nama, lisensi, glif, dan sumbu variabel font TTF, OTF, WOFF, dan WOFF2 di browser. Konversi ke WOFF2 atau TTF. Tanpa unggah atau akun.",
   "h1": "Lihat font dan konversi ke WOFF2 atau TTF",
   "lead": "Buka font TrueType, OpenType, WOFF, atau WOFF2 untuk membaca nama dan lisensinya, mencobanya dalam tujuh ukuran, dan melihat semua karakternya. Simpan sebagai WOFF2 untuk web atau sebagai font desktop.",
-  "fan": [
-    "woff",
-    "otf",
-    "ttf",
-    "woff2",
-    "css"
-  ],
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
   "glance": [
     {
       "label": "Mengedit font",
@@ -100,9 +94,5 @@
       "a": "Tidak. Aplikasi Font tidak mengonversi kontur CFF menjadi kontur TrueType."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/site",
-    "apps/text"
-  ]
+  "related": ["apps/design", "apps/site", "apps/text"]
 }

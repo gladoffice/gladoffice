@@ -3,13 +3,7 @@
   "description": "Speel MP4, WebM, MOV en M4V af in je browser. Knip een deel, sla een frame op als PNG en zet om naar WebM, MP4 of GIF. Gratis, zonder upload of account.",
   "h1": "Speel video's af, knip en converteer in je browser",
   "lead": "Open een video, ga er frame voor frame doorheen, markeer het gewenste deel en sla het op als WebM, MP4 of geanimeerde GIF.",
-  "fan": [
-    "mov",
-    "webm",
-    "mp4",
-    "gif",
-    "m4v"
-  ],
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
   "glance": [
     {
       "label": "Nieuw document",
@@ -97,9 +91,5 @@
       "a": "Niet in deze app. Die speelt een bestand af en converteert het zonder het ooit te wijzigen: het menu Bestand heeft Openen, Openen met en Opslaan als, maar geen Opslaan. Gebruik [Video](apps/movie) om een video met tekst, muziek en overgangen te maken; die app bouwt een nieuwe video uit scènes en kan je clip bevatten."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/image",
-    "apps/movie"
-  ]
+  "related": ["apps/audio", "apps/image", "apps/movie"]
 }

@@ -3,13 +3,7 @@
   "description": "Edita fotos con capas, selecciones, pinceles, retoque y curvas. Abre PSD, HEIC, TIFF y AVIF. Gratis, sin subir archivos ni cuenta; funciona sin conexión.",
   "h1": "Edita fotos e imágenes en tu navegador, con capas",
   "lead": "Abre una foto, una captura o un archivo Photoshop, edítalo con capas, selecciones, pinceles y retoque, y guárdalo como PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP o ICO.",
-  "fan": [
-    "webp",
-    "png",
-    "jpg",
-    "psd",
-    "heic"
-  ],
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
   "glance": [
     {
       "label": "Se guarda como PNG",
@@ -222,9 +216,5 @@
       "a": "Activa **IA** cuando el objeto que quieras borrar cruce líneas o bordes, por ejemplo, una persona delante de una cerca. Déjala desactivada si vas a rellenar zonas amplias con textura, como pasto o grava, o manchas pequeñas: el relleno con textura conserva toda la resolución en esos casos, mientras que el modelo trabaja en un cuadrado de 512 px de lado alrededor de la zona."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
 }

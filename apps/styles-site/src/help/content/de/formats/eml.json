@@ -56,12 +56,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Entwickelt von",
-      "Inhalt",
-      "Öffnet in"
-    ],
+    "columns": ["Format", "Entwickelt von", "Inhalt", "Öffnet in"],
     "rows": [
       {
         "label": "EML",
@@ -99,9 +94,5 @@
       "a": "Öffnen Sie die Nachricht in der App E-Mail. Jeder Anhang hat eine Schaltfläche **Speichern** und, wenn GladOffice sein Format öffnen kann, eine Schaltfläche **Öffnen**."
     }
   ],
-  "related": [
-    "formats/msg",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
 }

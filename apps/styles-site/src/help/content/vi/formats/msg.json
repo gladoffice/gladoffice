@@ -56,36 +56,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Tiêu chuẩn",
-      "Đọc như văn bản",
-      "Mở trong"
-    ],
+    "columns": ["Định dạng", "Tiêu chuẩn", "Đọc như văn bản", "Mở trong"],
     "rows": [
       {
         "label": "MSG",
-        "cells": [
-          "Định dạng Microsoft",
-          "Không, nhị phân",
-          "Outlook, ứng dụng Email GladOffice"
-        ]
+        "cells": ["Định dạng Microsoft", "Không, nhị phân", "Outlook, ứng dụng Email GladOffice"]
       },
       {
         "label": "EML",
-        "cells": [
-          "Chuẩn internet",
-          "Có",
-          "Hầu hết ứng dụng thư"
-        ]
+        "cells": ["Chuẩn internet", "Có", "Hầu hết ứng dụng thư"]
       },
       {
         "label": "PST",
-        "cells": [
-          "Định dạng Microsoft",
-          "Không, nhị phân",
-          "Outlook (cả hộp thư)"
-        ]
+        "cells": ["Định dạng Microsoft", "Không, nhị phân", "Outlook (cả hộp thư)"]
       }
     ]
   },
@@ -103,9 +86,5 @@
       "a": "Ứng dụng Email chuyển thành đính kèm `.eml` bạn có thể mở ở tab mới hoặc lưu."
     }
   ],
-  "related": [
-    "formats/eml",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
 }

@@ -3,13 +3,7 @@
   "description": "Leggi notebook Jupyter con output, grafici e tabelle, senza Python né server. Salva in HTML, PDF o script Python. Gratis, offline, senza upload.",
   "h1": "Leggi notebook Jupyter senza installare Jupyter",
   "lead": "Apri un `.ipynb` e visualizza Markdown, codice evidenziato e output salvati, inclusi grafici e tabelle. Salvalo come pagina web, PDF o script Python.",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "Esegue codice",
@@ -107,9 +101,5 @@
       "a": "Sì. Qualsiasi notebook nel formato standard si apre con il suo Markdown e gli output."
     }
   ],
-  "related": [
-    "apps/text",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

@@ -46,16 +46,26 @@ for (const list of Object.values(CATEGORY_FORMATS))
     SHADE[e] = [0, 1, -1, 2, -2, 3, -3][i % 7]!
   })
 /** Labels that differ from the upper-cased extension (too long for a page). */
-const LABELS: Record<string, string> = { gladmusic: 'GLAD', gladdoc: 'GLAD', gladsheet: 'GLAD', musicxml: 'MXL', markdown: 'MD', sqlite: 'SQL' }
+const LABELS: Record<string, string> = {
+  gladmusic: 'GLAD',
+  gladdoc: 'GLAD',
+  gladsheet: 'GLAD',
+  musicxml: 'MXL',
+  markdown: 'MD',
+  sqlite: 'SQL',
+}
 
 // --- colour helpers -------------------------------------------------------------------
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-const hex = (c: number[]) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')
+const hex = (c: number[]) =>
+  '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')
 /** `amount` of `b` mixed into `a`. */
 const mix = (a: string, b: string, amount: number) =>
   hex(rgb(a).map((v, i) => v + (rgb(b)[i]! - v) * amount))
 const luminance = (h: string) => {
-  const [r, g, b] = rgb(h).map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  const [r, g, b] = rgb(h).map((v) =>
+    (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4,
+  )
   return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
 }
 const contrast = (a: string, b: string) => {
@@ -64,7 +74,10 @@ const contrast = (a: string, b: string) => {
 }
 const toHsl = (h: string): [number, number, number] => {
   const [r, g, b] = rgb(h).map((v) => v / 255) as [number, number, number]
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min
+  const max = Math.max(r, g, b),
+    min = Math.min(r, g, b),
+    l = (max + min) / 2,
+    d = max - min
   if (!d) return [0, 0, l]
   const hue = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
   return [hue * 60, d / (1 - Math.abs(2 * l - 1)), l]
@@ -80,7 +93,8 @@ const fromHsl = (h: number, s: number, l: number) => {
 const tone = (color: string, against: string, ratio: number, step = -0.01) => {
   const [h, sat, l] = toHsl(color)
   let c = color
-  for (let v = l; v > 0.04 && v < 0.96 && contrast(c, against) < ratio; v += step) c = fromHsl(h, sat, v)
+  for (let v = l; v > 0.04 && v < 0.96 && contrast(c, against) < ratio; v += step)
+    c = fromHsl(h, sat, v)
   return c
 }
 /** One shade step: 10 degrees of hue and 4 points of lightness. Greys step in lightness only. */
@@ -97,7 +111,11 @@ export function formatColor(ext: string, category?: string): string {
   const step = SHADE[key] ?? 0
   if (!step) return base
   const [h, sat, l] = toHsl(base)
-  return fromHsl((h + step * SHADE_HUE + 360) % 360, sat, Math.min(0.72, Math.max(0.16, l + step * SHADE_LIGHT)))
+  return fromHsl(
+    (h + step * SHADE_HUE + 360) % 360,
+    sat,
+    Math.min(0.72, Math.max(0.16, l + step * SHADE_LIGHT)),
+  )
 }
 
 /** The colour moved towards `to` in small steps until it has `ratio` against `against`. */
@@ -111,10 +129,15 @@ const fillOf = (color: string, ratio = 4.5) => until(color, '#000000', '#ffffff'
 /** Pages and tiles: a bright colour (amber) keeps its hue and takes dark ink instead of white. */
 const bright = (color: string) => contrast(color, '#ffffff') < 2.2
 const pageColours = (color: string, base = color) =>
-  bright(base) ? { fill: color, ink: mix(color, '#000000', 0.78) } : { fill: fillOf(color, 3.6), ink: '#ffffff' }
+  bright(base)
+    ? { fill: color, ink: mix(color, '#000000', 0.78) }
+    : { fill: fillOf(color, 3.6), ink: '#ffffff' }
 /** The fill of a format's page, as formatIcon draws it (for a page's own tints). */
 export const formatFill = (ext: string, category?: string) =>
-  pageColours(formatColor(ext, category), (CATEGORIES[category ?? categoryOf(ext)] ?? CATEGORIES.other!).color).fill
+  pageColours(
+    formatColor(ext, category),
+    (CATEGORIES[category ?? categoryOf(ext)] ?? CATEGORIES.other!).color,
+  ).fill
 
 /**
  * The shades a web page takes from a kind or category colour.
@@ -135,7 +158,14 @@ export function kindTheme(color: string, { light = '#f6f5f1', dark = '#141518' }
 const n = (v: number) => +v.toFixed(2)
 
 /** The label as one path, cap height `cap`, at most `maxWidth` wide, centred on (cx, baseline). */
-function labelPath(text: string, cx: number, baseline: number, cap: number, maxWidth: number, refs?: { fill: string }) {
+function labelPath(
+  text: string,
+  cx: number,
+  baseline: number,
+  cap: number,
+  maxWidth: number,
+  refs?: { fill: string },
+) {
   const chars = [...text].filter((ch) => LETTERS[ch])
   const track = 28 // font units between letters
   const width = chars.reduce((w, ch) => w + LETTERS[ch]![0], 0) + track * (chars.length - 1)
@@ -160,7 +190,6 @@ function labelPath(text: string, cx: number, baseline: number, cap: number, maxW
   }
   return out
 }
-
 
 /**
  * @param {object} o
@@ -195,7 +224,10 @@ function cutShapes(small: boolean) {
 }
 
 /** a format icon's drawing on its 64-unit grid, without the outer `<svg>` */
-function formatIconBody({ ext = '', category, size = 64, label }: FormatIconOptions, refs = false): string {
+function formatIconBody(
+  { ext = '', category, size = 64, label }: FormatIconOptions,
+  refs = false,
+): string {
   const key = clean(ext)
   const cat = CATEGORIES[category ?? categoryOf(key)] ?? CATEGORIES.other!
   const { fill, ink } = pageColours(formatColor(key, category), cat.color)
@@ -254,15 +286,18 @@ function cutDefs(cut: 's' | 'l', used: string): string[] {
   const small = cut === 's'
   const { page, band, shade, flap } = cutShapes(small)
   const defs: string[] = []
-  if (used.includes(`#ki-s-page-${cut}"`)) defs.push(`<path id="ki-s-page-${cut}" d="${page}" style="${EDGE}"/>`)
-  if (used.includes(`#ki-s-band-${cut}"`)) defs.push(`<path id="ki-s-band-${cut}" d="${band}" fill="#000"/>`)
+  if (used.includes(`#ki-s-page-${cut}"`))
+    defs.push(`<path id="ki-s-page-${cut}" d="${page}" style="${EDGE}"/>`)
+  if (used.includes(`#ki-s-band-${cut}"`))
+    defs.push(`<path id="ki-s-band-${cut}" d="${band}" fill="#000"/>`)
   if (used.includes(`#ki-s-top-${cut}"`))
     defs.push(
       `<g id="ki-s-top-${cut}"><path d="${shade}" ${SHADE_PAINT}/><path d="${flap}"/><path d="${page}" ${rimPaint(small)}/></g>`,
     )
   return defs
 }
-const a11yOf = (title?: string) => (title ? `role="img" aria-label="${escapeMarkup(title)}"` : 'aria-hidden="true"')
+const a11yOf = (title?: string) =>
+  title ? `role="img" aria-label="${escapeMarkup(title)}"` : 'aria-hidden="true"'
 export function formatIcon(o: FormatIconOptions = {}): string {
   const { size = 64, title, className = '' } = o
   return `<svg xmlns="http://www.w3.org/2000/svg" class="${escapeMarkup(`ficon ${className}`.trim())}" width="${size}" height="${size}" viewBox="0 0 64 64" ${a11yOf(title)}>${formatIconBody(o)}</svg>`
@@ -276,7 +311,10 @@ const PDF_LETTERS =
  * saturated kind colours and a white glyph. Viewers (owner, 2026-11-12) each have a softer,
  * lighter tile in the hue of their format category, with the glyph in a dark shade of that hue.
  */
-export const APPS: Record<string, { name: string; color: string; glyph: string | null; viewer?: boolean }> = {
+export const APPS: Record<
+  string,
+  { name: string; color: string; glyph: string | null; viewer?: boolean }
+> = {
   doc: { name: 'Document', color: '#3276cd', glyph: 'file-text' },
   sheet: { name: 'Spreadsheet', color: '#4fa16b', glyph: 'sheet' },
   slides: { name: 'Presentation', color: '#d33922', glyph: 'presentation' },
@@ -328,7 +366,12 @@ const GLYPH_PAINT =
 // blank (no label); `ki-t-<kind>` an app tile; `ki-g-<name>` a glyph.
 
 /** a format icon's symbol id, or undefined when its inputs do not fit one (a custom label or category) */
-function formatSymbolId({ ext = '', size = 64, label, category }: FormatIconOptions): string | undefined {
+function formatSymbolId({
+  ext = '',
+  size = 64,
+  label,
+  category,
+}: FormatIconOptions): string | undefined {
   if (category !== undefined || (label !== undefined && label !== false)) return undefined
   // the spelling, not the format id: `jpeg` keeps its own label
   return `ki-f${size < 48 ? 's' : 'l'}${label === false ? 'b' : ''}-${clean(ext)}`
@@ -352,18 +395,24 @@ export const glyphUse = (name: string, size = 24) => use('gl', size, undefined, 
 function symbolOf(id: string): string | undefined {
   const f = /^ki-f([ls])(b?)-([a-z0-9]+)$/.exec(id)
   if (f) {
-    const body = formatIconBody({ ext: f[3], size: f[1] === 's' ? 24 : 64, ...(f[2] ? { label: false } : {}) }, true)
+    const body = formatIconBody(
+      { ext: f[3], size: f[1] === 's' ? 24 : 64, ...(f[2] ? { label: false } : {}) },
+      true,
+    )
     return `<symbol id="${id}" viewBox="0 0 64 64">${body}</symbol>`
   }
   const t = /^ki-t-([a-z0-9]+)$/.exec(id)
   if (t) return `<symbol id="${id}" viewBox="0 0 24 24">${appTileBody(t[1]!)}</symbol>`
   const g = /^ki-g-([a-z0-9-]+)$/.exec(id)
-  if (g && GLYPHS[g[1]!]) return `<symbol id="${id}" viewBox="0 0 24 24" ${GLYPH_PAINT}>${GLYPHS[g[1]!]}</symbol>`
+  if (g && GLYPHS[g[1]!])
+    return `<symbol id="${id}" viewBox="0 0 24 24" ${GLYPH_PAINT}>${GLYPHS[g[1]!]}</symbol>`
   return undefined
 }
 
 /** the ids an HTML text refers to with `<use href="#ki-…">`, in first-use order */
-export const iconRefs = (html: string) => [...new Set([...html.matchAll(/<use href="#(ki-[a-z0-9-]+)"/g)].map((m) => m[1]!))]
+export const iconRefs = (html: string) => [
+  ...new Set([...html.matchAll(/<use href="#(ki-[a-z0-9-]+)"/g)].map((m) => m[1]!)),
+]
 
 /**
  * The icon file's text: every icon an HTML text refers to as a `<symbol>`, each drawn once. An
@@ -383,7 +432,10 @@ export function iconSheet(html: string): string {
     ...[...new Set(used.match(/#ki-l-[A-Z0-9]/g) ?? [])]
       .sort()
       // the outline without the space before a minus sign, which path data does not need
-      .map((ref) => `<path id="${ref.slice(1)}" d="${LETTERS[ref.slice(-1)]![1].replaceAll(' -', '-')}"/>`),
+      .map(
+        (ref) =>
+          `<path id="${ref.slice(1)}" d="${LETTERS[ref.slice(-1)]![1].replaceAll(' -', '-')}"/>`,
+      ),
   ]
   return symbols.length
     ? `<svg xmlns="http://www.w3.org/2000/svg">${letters.length ? `<defs>${letters.join('')}</defs>` : ''}${symbols.join('')}</svg>`
@@ -391,4 +443,5 @@ export function iconSheet(html: string): string {
 }
 
 /** a page's icon references pointed at the icon file at `file` (an absolute path) */
-export const pointIcons = (html: string, file: string) => html.replaceAll('<use href="#ki-', `<use href="${file}#ki-`)
+export const pointIcons = (html: string, file: string) =>
+  html.replaceAll('<use href="#ki-', `<use href="${file}#ki-`)

@@ -55,12 +55,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Типы",
-      "Вложенность",
-      "Частое применение"
-    ],
+    "columns": ["Формат", "Типы", "Вложенность", "Частое применение"],
     "rows": [
       {
         "label": "TOML",
@@ -80,26 +75,13 @@
       },
       {
         "label": "YAML",
-        "cells": [
-          "Строки, числа, списки, отображения, null",
-          "Отступы",
-          "Конвейеры CI, Kubernetes"
-        ]
+        "cells": ["Строки, числа, списки, отображения, null", "Отступы", "Конвейеры CI, Kubernetes"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "Строки, числа, списки, объекты, null",
-          "Скобки",
-          "Веб-API, `package.json`"
-        ]
+        "cells": ["Строки, числа, списки, объекты, null", "Скобки", "Веб-API, `package.json`"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/ini",
-    "formats/py"
-  ]
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
 }

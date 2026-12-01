@@ -61,9 +61,5 @@
       "a": "GladOffice không nhập bản xuất SQL. Hãy xuất bảng từ cơ sở dữ liệu thành CSV, rồi mở CSV bằng [ứng dụng Bảng tính](apps/sheet)."
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

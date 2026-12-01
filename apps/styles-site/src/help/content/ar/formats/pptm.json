@@ -47,32 +47,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "التنسيق",
-      "يحتوي على ماكرو",
-      "يفتح كـ"
-    ],
+    "columns": ["التنسيق", "يحتوي على ماكرو", "يفتح كـ"],
     "rows": [
       {
         "label": "PPTM",
-        "cells": [
-          "نعم",
-          "عرض تقديمي"
-        ]
+        "cells": ["نعم", "عرض تقديمي"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "لا",
-          "عرض تقديمي"
-        ]
+        "cells": ["لا", "عرض تقديمي"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "لا",
-          "عرض شرائح"
-        ]
+        "cells": ["لا", "عرض شرائح"]
       }
     ]
   },
@@ -86,9 +73,5 @@
       "a": "وحدات الماكرو برامج، لذا لا تفتح PPTM في PowerPoint إلا من شخص تثق به، وأبقِ وحدات الماكرو معطّلة عندما يسألك PowerPoint. عرضه في GladOffice لا يشغّل أي وحدات ماكرو."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/potx"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
 }

@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contém",
-      "O que dá para ajustar depois",
-      "Abre em"
-    ],
+    "columns": ["Formato", "Contém", "O que dá para ajustar depois", "Abre em"],
     "rows": [
       {
         "label": "RAW de câmera",
@@ -99,9 +94,5 @@
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/tiff",
-    "formats/heic"
-  ]
+  "related": ["formats/jpg", "formats/tiff", "formats/heic"]
 }

@@ -59,54 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Atribut",
-      "Komentar",
-      "Penggunaan umum"
-    ],
+    "columns": ["Format", "Atribut", "Komentar", "Penggunaan umum"],
     "rows": [
       {
         "label": "XML",
-        "cells": [
-          "Ya",
-          "Ya",
-          "Dokumen, umpan, data perusahaan"
-        ]
+        "cells": ["Ya", "Ya", "Dokumen, umpan, data perusahaan"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "Tidak",
-          "Tidak",
-          "API web dan data aplikasi"
-        ]
+        "cells": ["Tidak", "Tidak", "API web dan data aplikasi"]
       },
       {
         "label": "YAML",
-        "cells": [
-          "Tidak",
-          "Ya",
-          "Berkas konfigurasi"
-        ]
+        "cells": ["Tidak", "Ya", "Berkas konfigurasi"]
       },
       {
         "label": "HTML",
-        "cells": [
-          "Ya",
-          "Ya",
-          "Halaman web, dengan kumpulan tag tetap"
-        ]
+        "cells": ["Ya", "Ya", "Halaman web, dengan kumpulan tag tetap"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/html",
-    "formats/svg",
-    "formats/musicxml"
-  ],
+  "related": ["formats/json", "formats/yaml", "formats/html", "formats/svg", "formats/musicxml"],
   "faq": [
     {
       "q": "Bisakah saya membuka berkas SVG atau MusicXML di sini?",

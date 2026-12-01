@@ -57,12 +57,7 @@
       "text": "실행하지 않고 Python 구문 강조와 함께 열고 저장합니다."
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "편집한 후 Python 코드가 작동하지 않는 이유는 무엇인가요?",

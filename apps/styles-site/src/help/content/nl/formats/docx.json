@@ -74,36 +74,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Bestandstype",
-      "Gemaakt voor",
-      "Bewerkbare opmaak"
-    ],
+    "columns": ["Formaat", "Bestandstype", "Gemaakt voor", "Bewerkbare opmaak"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP met XML",
-          "Word sinds 2007",
-          "Ja"
-        ]
+        "cells": ["ZIP met XML", "Word sinds 2007", "Ja"]
       },
       {
         "label": "DOC",
-        "cells": [
-          "Binair",
-          "Word 97 tot 2003",
-          "Ja"
-        ]
+        "cells": ["Binair", "Word 97 tot 2003", "Ja"]
       },
       {
         "label": "ODT",
-        "cells": [
-          "ZIP met XML",
-          "LibreOffice en andere ODF-programma's",
-          "Ja"
-        ]
+        "cells": ["ZIP met XML", "LibreOffice en andere ODF-programma's", "Ja"]
       },
       {
         "label": "RTF",
@@ -115,11 +98,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Vaste pagina's",
-          "Lezen en afdrukken",
-          "Nee"
-        ]
+        "cells": ["Vaste pagina's", "Lezen en afdrukken", "Nee"]
       }
     ]
   },
@@ -133,11 +112,5 @@
       "a": "Meestal is een lettertype dat het document vermeldt daar niet geïnstalleerd en neemt een ander lettertype de plaats in. De Document-app vertelt welke documentlettertypen ontbreken en toont voor gangbare Office-lettertypen vervangers met dezelfde breedte."
     }
   ],
-  "related": [
-    "formats/doc",
-    "formats/odt",
-    "formats/docm",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
 }

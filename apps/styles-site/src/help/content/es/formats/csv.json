@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Delimitador",
-      "Formato y fórmulas",
-      "Tablas por archivo"
-    ],
+    "columns": ["Formato", "Delimitador", "Formato y fórmulas", "Tablas por archivo"],
     "rows": [
       {
         "label": "CSV",
-        "cells": [
-          "Coma (a veces punto y coma)",
-          "No",
-          "Una"
-        ]
+        "cells": ["Coma (a veces punto y coma)", "No", "Una"]
       },
       {
         "label": "TSV",
-        "cells": [
-          "Tabulador",
-          "No",
-          "Una"
-        ]
+        "cells": ["Tabulador", "No", "Una"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Ninguno; ZIP de XML",
-          "Sí",
-          "Muchas"
-        ]
+        "cells": ["Ninguno; ZIP de XML", "Sí", "Muchas"]
       }
     ]
   },
@@ -113,9 +96,5 @@
       "a": "Hoja de cálculo abre hasta 1,048,576 filas por hoja. Como referencia, un CSV de 45 MB con un millón de filas mostró las primeras celdas tras 6 a 8 segundos en Chrome."
     }
   ],
-  "related": [
-    "formats/tsv",
-    "formats/xlsx",
-    "formats/json"
-  ]
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
 }

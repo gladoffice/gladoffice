@@ -59,18 +59,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pola",
-      "Otwiera się w"
-    ],
+    "columns": ["Format", "Pola", "Otwiera się w"],
     "rows": [
       {
         "label": "VCF",
-        "cells": [
-          "Stałe pola kontaktu z typami",
-          "Telefony, programy pocztowe i kontakty"
-        ]
+        "cells": ["Stałe pola kontaktu z typami", "Telefony, programy pocztowe i kontakty"]
       },
       {
         "label": "CSV",
@@ -81,10 +74,7 @@
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Dowolne kolumny",
-          "Programy arkuszy kalkulacyjnych"
-        ]
+        "cells": ["Dowolne kolumny", "Programy arkuszy kalkulacyjnych"]
       }
     ]
   },
@@ -98,9 +88,5 @@
       "a": "Aplikacja Kalendarz i kontakty dekoduje tekst quoted-printable vCard 2.1 w zestawie znaków wskazanym w wizytówce, więc znaki diakrytyczne zwykle są poprawne. Bez wskazanego zestawu odczytuje UTF-8."
     }
   ],
-  "related": [
-    "formats/ics",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
 }

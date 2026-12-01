@@ -98,42 +98,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Lapisan",
-      "Tanpa kehilangan data",
-      "Dibuka dalam"
-    ],
+    "columns": ["Format", "Lapisan", "Tanpa kehilangan data", "Dibuka dalam"],
     "rows": [
       {
         "label": "PSD",
-        "cells": [
-          "Ya",
-          "Ya",
-          "Photoshop dan editor yang menyokong lapisan"
-        ]
+        "cells": ["Ya", "Ya", "Photoshop dan editor yang menyokong lapisan"]
       },
       {
         "label": "TIFF",
-        "cells": [
-          "Hanya dengan peluasan Photoshop",
-          "Ya",
-          "Kebanyakan program imej"
-        ]
+        "cells": ["Hanya dengan peluasan Photoshop", "Ya", "Kebanyakan program imej"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Tidak",
-          "Ya",
-          "Semua program"
-        ]
+        "cells": ["Tidak", "Ya", "Semua program"]
       }
     ]
   },
-  "related": [
-    "formats/tiff",
-    "formats/png",
-    "formats/jpg"
-  ]
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
 }

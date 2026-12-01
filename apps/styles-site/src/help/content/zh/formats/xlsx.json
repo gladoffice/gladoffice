@@ -66,62 +66,31 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "内部结构",
-      "宏",
-      "适合用途"
-    ],
+    "columns": ["格式", "内部结构", "宏", "适合用途"],
     "rows": [
       {
         "label": "XLSX",
-        "cells": [
-          "XML部件组成的ZIP",
-          "不支持",
-          "需要分享和编辑的工作簿"
-        ]
+        "cells": ["XML部件组成的ZIP", "不支持", "需要分享和编辑的工作簿"]
       },
       {
         "label": "XLSM",
-        "cells": [
-          "XML部件组成的ZIP",
-          "支持",
-          "包含VBA宏的工作簿"
-        ]
+        "cells": ["XML部件组成的ZIP", "支持", "包含VBA宏的工作簿"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "二进制文件",
-          "支持",
-          "Excel 97至2003"
-        ]
+        "cells": ["二进制文件", "支持", "Excel 97至2003"]
       },
       {
         "label": "ODS",
-        "cells": [
-          "XML部件组成的ZIP",
-          "支持",
-          "LibreOffice和OpenDocument用户"
-        ]
+        "cells": ["XML部件组成的ZIP", "支持", "LibreOffice和OpenDocument用户"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "纯文本",
-          "不支持",
-          "在程序之间传递数据"
-        ]
+        "cells": ["纯文本", "不支持", "在程序之间传递数据"]
       }
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "formats/gladsheet"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
   "faq": [
     {
       "q": "为什么我的XLSX文件会作为ZIP压缩包打开？",

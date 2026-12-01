@@ -3,13 +3,7 @@
   "description": "Kurze Videos aus Szenen im Browser erstellen: Text und Bilder animieren, Musik, Soundeffekte, Stimme und Untertitel ergänzen, MP4, WebM oder GIF exportieren.",
   "h1": "Animierte Videos mit Zeitleiste und Ton erstellen",
   "lead": "Bauen Sie ein Video aus Szenen mit Text, Bildern, Formen und Clips, ordnen Sie deren Zeiten auf einer Zeitleiste an, ergänzen Sie Musik, Soundeffekte, Ihre Stimme und Untertitel und exportieren Sie MP4 oder WebM.",
-  "fan": [
-    "webm",
-    "gif",
-    "mp4",
-    "glad",
-    "srt"
-  ],
+  "fan": ["webm", "gif", "mp4", "glad", "srt"],
   "glance": [
     {
       "label": "Neues Video",
@@ -115,10 +109,5 @@
       "a": "Sie spricht Chinesisch und Englisch. Englische Wörter in chinesischen Skripten werden englisch ausgesprochen. Bei der ersten Nutzung zeigt der Dialog einen Download von etwa 60 MB für das Sprachmodell und die Aussprachedaten von der GladOffice-Website an. Die Dateien bleiben für später im Browser; jede weitere Stimme benötigt etwa 0,5 MB. Alles läuft auf Ihrem Gerät, ohne KI-Assistenten oder Anbieterschlüssel."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/design",
-    "apps/svg",
-    "apps/audio"
-  ]
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
 }

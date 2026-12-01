@@ -64,20 +64,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "내부 구조",
-      "시트당 행 수",
-      "열 수 있는 프로그램"
-    ],
+    "columns": ["형식", "내부 구조", "시트당 행 수", "열 수 있는 프로그램"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "바이너리 BIFF8 파일",
-          "65,536",
-          "모든 Excel 버전, LibreOffice"
-        ]
+        "cells": ["바이너리 BIFF8 파일", "65,536", "모든 Excel 버전, LibreOffice"]
       },
       {
         "label": "XLSX",
@@ -89,17 +80,9 @@
       },
       {
         "label": "XLSB",
-        "cells": [
-          "바이너리 구성 요소를 담은 ZIP",
-          "1,048,576",
-          "Excel 2007 이상"
-        ]
+        "cells": ["바이너리 구성 요소를 담은 ZIP", "1,048,576", "Excel 2007 이상"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

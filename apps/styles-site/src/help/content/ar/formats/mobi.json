@@ -62,28 +62,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "التنسيق",
-      "الجهة المطوّرة",
-      "أجهزة القراءة",
-      "التخطيط"
-    ],
+    "columns": ["التنسيق", "الجهة المطوّرة", "أجهزة القراءة", "التخطيط"],
     "rows": [
       {
         "label": "MOBI",
-        "cells": [
-          "Mobipocket، ثم Amazon",
-          "أجهزة Kindle، بالكابل",
-          "HTML بسيط"
-        ]
+        "cells": ["Mobipocket، ثم Amazon", "أجهزة Kindle، بالكابل", "HTML بسيط"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Amazon",
-          "أجهزة Kindle، بالكابل",
-          "HTML5 ومجموعة فرعية من CSS"
-        ]
+        "cells": ["Amazon", "أجهزة Kindle، بالكابل", "HTML5 ومجموعة فرعية من CSS"]
       },
       {
         "label": "EPUB",
@@ -95,17 +82,9 @@
       },
       {
         "label": "KFX",
-        "cells": [
-          "Amazon",
-          "أجهزة Kindle، من متجر Kindle",
-          "خاص بـ Amazon؛ لا يفتحه GladOffice"
-        ]
+        "cells": ["Amazon", "أجهزة Kindle، من متجر Kindle", "خاص بـ Amazon؛ لا يفتحه GladOffice"]
       }
     ]
   },
-  "related": [
-    "formats/azw3",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
 }

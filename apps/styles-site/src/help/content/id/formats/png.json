@@ -70,52 +70,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kompresi",
-      "Transparansi",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Kompresi", "Transparansi", "Cocok untuk"],
     "rows": [
       {
         "label": "PNG",
-        "cells": [
-          "Tanpa kehilangan data",
-          "Ya, halus",
-          "Tangkapan layar, logo, teks, diagram"
-        ]
+        "cells": ["Tanpa kehilangan data", "Ya, halus", "Tangkapan layar, logo, teks, diagram"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Dengan kehilangan data",
-          "Tidak",
-          "Foto"
-        ]
+        "cells": ["Dengan kehilangan data", "Tidak", "Foto"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Dengan atau tanpa kehilangan data",
-          "Ya, halus",
-          "Gambar di halaman web"
-        ]
+        "cells": ["Dengan atau tanpa kehilangan data", "Ya, halus", "Gambar di halaman web"]
       },
       {
         "label": "GIF",
-        "cells": [
-          "Tanpa kehilangan data, 256 warna",
-          "Hanya aktif atau nonaktif",
-          "Animasi kecil"
-        ]
+        "cells": ["Tanpa kehilangan data, 256 warna", "Hanya aktif atau nonaktif", "Animasi kecil"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/webp",
-    "formats/gif"
-  ],
+  "related": ["formats/jpg", "formats/webp", "formats/gif"],
   "faq": [
     {
       "q": "Bisakah saya membuat latar PNG transparan?",

@@ -3,13 +3,7 @@
   "description": "Bewerk foto's met lagen, selecties, penselen, retoucheertools en curven. Opent PSD, HEIC, TIFF en AVIF. Gratis, zonder upload of account, werkt offline.",
   "h1": "Bewerk foto's en afbeeldingen met lagen in je browser",
   "lead": "Open een foto, schermafbeelding of Photoshop-bestand, bewerk het met lagen, selecties, penselen en retoucheertools en sla het op als PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP of ICO.",
-  "fan": [
-    "webp",
-    "png",
-    "jpg",
-    "psd",
-    "heic"
-  ],
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
   "glance": [
     {
       "label": "Opgeslagen als PNG",
@@ -222,9 +216,5 @@
       "a": "Gebruik **AI** als het te verwijderen object over lijnen of randen heen valt, zoals iemand die voor een hek staat. Laat AI uit bij grote gebieden met textuur, zoals gras of grind, en bij kleine vlekjes. Vullen met textuur behoudt daar de volledige resolutie; het model werkt op een vierkant van 512 px per zijde rond het gebied."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
 }

@@ -3,13 +3,7 @@
   "description": "Sửa ảnh với lớp, vùng chọn, cọ, công cụ chỉnh sửa và đường cong. Mở PSD, HEIC, TIFF, AVIF. Miễn phí, không tải lên, không tài khoản, dùng ngoại tuyến.",
   "h1": "Chỉnh sửa ảnh trong trình duyệt, có lớp",
   "lead": "Mở ảnh, ảnh chụp màn hình hoặc tệp Photoshop, chỉnh sửa bằng lớp, vùng chọn, cọ và công cụ chỉnh sửa, rồi lưu thành PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP hoặc ICO.",
-  "fan": [
-    "webp",
-    "png",
-    "jpg",
-    "psd",
-    "heic"
-  ],
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
   "glance": [
     {
       "label": "Lưu dưới dạng PNG",
@@ -222,9 +216,5 @@
       "a": "Bật **AI** khi vật thể cần xóa cắt ngang các đường nét hoặc đường biên, chẳng hạn một người đứng trước hàng rào. Hãy tắt tùy chọn này với vùng kết cấu lớn như cỏ hoặc sỏi và với những đốm nhỏ. Cách lấp theo kết cấu giữ độ phân giải đầy đủ ở những vùng đó, còn mô hình xử lý một hình vuông cạnh 512 px bao quanh vùng cần sửa."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
 }

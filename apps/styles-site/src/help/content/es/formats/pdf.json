@@ -84,12 +84,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Diseño",
-      "Edición",
-      "Ideal para"
-    ],
+    "columns": ["Formato", "Diseño", "Edición", "Ideal para"],
     "rows": [
       {
         "label": "PDF",
@@ -131,11 +126,5 @@
       "a": "No. Una firma dibujada es una imagen en la página. Una digital se crea con un certificado y muestra si el archivo cambió después de firmar. PDF crea ambas."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/epub",
-    "formats/xlsx",
-    "formats/pptx",
-    "formats/jpg"
-  ]
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
 }

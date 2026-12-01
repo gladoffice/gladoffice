@@ -56,36 +56,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "标准",
-      "可作为文本阅读",
-      "可打开的程序"
-    ],
+    "columns": ["格式", "标准", "可作为文本阅读", "可打开的程序"],
     "rows": [
       {
         "label": "MSG",
-        "cells": [
-          "Microsoft格式",
-          "不能，为二进制",
-          "Outlook、GladOffice电子邮件应用"
-        ]
+        "cells": ["Microsoft格式", "不能，为二进制", "Outlook、GladOffice电子邮件应用"]
       },
       {
         "label": "EML",
-        "cells": [
-          "互联网标准",
-          "可以",
-          "大多数邮件程序"
-        ]
+        "cells": ["互联网标准", "可以", "大多数邮件程序"]
       },
       {
         "label": "PST",
-        "cells": [
-          "Microsoft格式",
-          "不能，为二进制",
-          "Outlook（整个邮箱）"
-        ]
+        "cells": ["Microsoft格式", "不能，为二进制", "Outlook（整个邮箱）"]
       }
     ]
   },
@@ -103,9 +86,5 @@
       "a": "电子邮件应用将其转换为`.eml`附件，可在新标签页中打开或保存。"
     }
   ],
-  "related": [
-    "formats/eml",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
 }

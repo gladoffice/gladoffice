@@ -3,13 +3,7 @@
   "description": "اقرأ البريد المحفوظ (.eml) ورسائل Outlook (.msg) دون برنامج بريد. افتح المرفقات واحفظ بصيغة PDF أو EML. دون رفع، مع حظر الصور البعيدة.",
   "h1": "اقرأ ملفات EML وOutlook MSG دون برنامج بريد",
   "lead": "افتح بريدًا محفوظًا أو رسالة Outlook لقراءة رؤوسها ومتنها وفتح مرفقاتها. احفظها كملف PDF، أو حوّل ملف Outlook بصيغة `.msg` إلى `.eml` يقرأه أي برنامج بريد.",
-  "fan": [
-    "docx",
-    "msg",
-    "eml",
-    "pdf",
-    "ics"
-  ],
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
   "glance": [
     {
       "label": "تحرير البريد أو إرساله",
@@ -79,11 +73,7 @@
       ]
     }
   ],
-  "related": [
-    "apps/calendar",
-    "apps/pdf",
-    "apps/text"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "هل يفتح صندوق بريد كاملًا (.mbox أو .pst)؟",

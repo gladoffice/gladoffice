@@ -56,12 +56,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Creado por",
-      "Interior",
-      "Se abre en"
-    ],
+    "columns": ["Formato", "Creado por", "Interior", "Se abre en"],
     "rows": [
       {
         "label": "EML",
@@ -99,9 +94,5 @@
       "a": "Abre el mensaje en Correo electrónico. Cada adjunto tiene un botón **Guardar** y uno **Abrir** si GladOffice puede abrir su formato."
     }
   ],
-  "related": [
-    "formats/msg",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
 }

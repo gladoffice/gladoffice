@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Geluid",
-      "Container",
-      "Tags en hoesafbeelding"
-    ],
+    "columns": ["Formaat", "Geluid", "Container", "Tags en hoesafbeelding"],
     "rows": [
       {
         "label": "AAC",
-        "cells": [
-          "AAC",
-          "Geen (ADTS-frames)",
-          "Zelden"
-        ]
+        "cells": ["AAC", "Geen (ADTS-frames)", "Zelden"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC of Apple Lossless",
-          "MP4",
-          "Ja"
-        ]
+        "cells": ["AAC of Apple Lossless", "MP4", "Ja"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Geen (MP3-frames)",
-          "Ja, ID3"
-        ]
+        "cells": ["MP3", "Geen (MP3-frames)", "Ja, ID3"]
       }
     ]
   },
@@ -106,9 +89,5 @@
       "a": "Niet in GladOffice. De Audio-app decodeert het geluid en codeert het opnieuw op 192 kbit/s bij het opslaan als M4A, waardoor wat detail verloren gaat."
     }
   ],
-  "related": [
-    "formats/m4a",
-    "formats/mp3",
-    "formats/opus"
-  ]
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
 }

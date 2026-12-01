@@ -57,12 +57,7 @@
       "text": "Pythonの構文を色分けして開き、実行せずに保存できます。"
     }
   ],
-  "related": [
-    "formats/ipynb",
-    "formats/toml",
-    "formats/sh",
-    "formats/js"
-  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
   "faq": [
     {
       "q": "編集後にPythonコードが動かなくなったのはなぜですか？",

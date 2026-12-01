@@ -3,13 +3,7 @@
   "description": "在浏览器中播放MP4、WebM、MOV和M4V。剪取片段，将帧保存为PNG，并转换为WebM、MP4或动态GIF。免费，无需上传或注册账号。",
   "h1": "在浏览器中播放、剪取和转换视频",
   "lead": "打开视频，逐帧查看，标记所需片段，并保存为WebM、MP4或动态GIF。",
-  "fan": [
-    "mov",
-    "webm",
-    "mp4",
-    "gif",
-    "m4v"
-  ],
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
   "glance": [
     {
       "label": "新建文档",
@@ -97,9 +91,5 @@
       "a": "此应用不支持。它用于播放和转换文件，不修改原文件：文件菜单中有打开、打开方式和另存为，没有保存。要制作包含文字、音乐和转场的视频，请使用[视频](apps/movie)应用，它可用场景构建新视频，并容纳你的视频片段。"
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/image",
-    "apps/movie"
-  ]
+  "related": ["apps/audio", "apps/image", "apps/movie"]
 }

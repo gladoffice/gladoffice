@@ -54,10 +54,5 @@
       "text": "เปิดและแก้ไขเทมเพลต DOTX และ DOTM บันทึกกลับเป็นเทมเพลต และบันทึกเอกสารใหม่จากเทมเพลตเป็น DOCX"
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/docm",
-    "formats/potx",
-    "formats/xltx"
-  ]
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
 }

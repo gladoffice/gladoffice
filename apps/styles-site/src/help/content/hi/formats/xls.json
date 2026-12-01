@@ -64,20 +64,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "अंदर",
-      "हर शीट की पंक्तियाँ",
-      "कहाँ खुलता है"
-    ],
+    "columns": ["फ़ॉर्मैट", "अंदर", "हर शीट की पंक्तियाँ", "कहाँ खुलता है"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "बाइनरी BIFF8 फ़ाइल",
-          "65,536",
-          "हर Excel संस्करण, LibreOffice"
-        ]
+        "cells": ["बाइनरी BIFF8 फ़ाइल", "65,536", "हर Excel संस्करण, LibreOffice"]
       },
       {
         "label": "XLSX",
@@ -89,17 +80,9 @@
       },
       {
         "label": "XLSB",
-        "cells": [
-          "बाइनरी भागों का ZIP",
-          "1,048,576",
-          "Excel 2007 और बाद के संस्करण"
-        ]
+        "cells": ["बाइनरी भागों का ZIP", "1,048,576", "Excel 2007 और बाद के संस्करण"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

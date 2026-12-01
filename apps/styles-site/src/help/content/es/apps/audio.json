@@ -3,13 +3,7 @@
   "description": "Corta, recorta, graba, limpia y mezcla audio. Añade etiquetas y voz desde texto. Abre MP3/WAV/M4A/FLAC/OGG en el navegador y guarda en MP3, WAV, FLAC o M4A.",
   "h1": "Edita, graba y convierte sonido en tu navegador",
   "lead": "Corta y recorta grabaciones, elimina ruido, iguala la sonoridad, mezcla pistas y guarda como MP3, WAV, FLAC, M4A u Ogg Opus.",
-  "fan": [
-    "wav",
-    "flac",
-    "mp3",
-    "m4a",
-    "ogg"
-  ],
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
   "glance": [
     {
       "label": "Abre audio de vídeo",
@@ -135,9 +129,5 @@
       "a": "No. El modelo de voz forma parte de GladOffice y se ejecuta en tu dispositivo. Insertar voz nunca envía tu texto a ningún sitio. Es independiente del asistente de IA, que necesita tu propia clave de proveedor y permanece oculto hasta que la configuras."
     }
   ],
-  "related": [
-    "apps/music",
-    "apps/video",
-    "apps/movie"
-  ]
+  "related": ["apps/music", "apps/video", "apps/movie"]
 }

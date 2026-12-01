@@ -3,12 +3,7 @@
   "description": "ブラウザーでDXF CAD図面を表示。ズーム、パン、レイヤーの非表示後、SVG、PNG、ベクターPDFに保存できます。読み取り専用、インストール不要。",
   "h1": "DXF図面を表示し、SVG・PNG・PDFに保存",
   "lead": "CADプログラムの`.dxf`図面を開き、ズームやパン、レイヤーの表示切り替えを行い、表示内容をSVG、PNG、1ページのPDFとして保存できます。",
-  "fan": [
-    "png",
-    "dxf",
-    "svg",
-    "pdf"
-  ],
+  "fan": ["png", "dxf", "svg", "pdf"],
   "glance": [
     {
       "label": "読み込み",
@@ -89,9 +84,5 @@
       "a": "64MBを超えるファイルや、ブロック展開後のエンティティ数が2,000,000を超えるファイルは描画しません。CADプログラムで未使用ブロックを削除するか、図面の一部だけを保存してください。"
     }
   ],
-  "related": [
-    "apps/svg",
-    "apps/paged",
-    "apps/pdf"
-  ]
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
 }

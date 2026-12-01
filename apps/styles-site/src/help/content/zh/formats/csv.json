@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "分隔符",
-      "格式和公式",
-      "每个文件中的表格数"
-    ],
+    "columns": ["格式", "分隔符", "格式和公式", "每个文件中的表格数"],
     "rows": [
       {
         "label": "CSV",
-        "cells": [
-          "逗号（有时为分号）",
-          "不支持",
-          "一个"
-        ]
+        "cells": ["逗号（有时为分号）", "不支持", "一个"]
       },
       {
         "label": "TSV",
-        "cells": [
-          "制表符",
-          "不支持",
-          "一个"
-        ]
+        "cells": ["制表符", "不支持", "一个"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "无，是XML组成的ZIP",
-          "支持",
-          "多个"
-        ]
+        "cells": ["无，是XML组成的ZIP", "支持", "多个"]
       }
     ]
   },
@@ -113,9 +96,5 @@
       "a": "表格应用每张工作表最多打开1,048,576行。供参考，一份45 MB、包含一百万行的CSV，在Chrome中约6至8秒后显示首批单元格。"
     }
   ],
-  "related": [
-    "formats/tsv",
-    "formats/xlsx",
-    "formats/json"
-  ]
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
 }

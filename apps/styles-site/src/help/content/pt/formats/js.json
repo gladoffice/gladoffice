@@ -65,10 +65,5 @@
       "a": "Não. Não há formatador, linter ou preenchimento automático; ele realça a sintaxe e identifica pares de delimitadores."
     }
   ],
-  "related": [
-    "formats/ts",
-    "formats/json",
-    "formats/html",
-    "formats/css"
-  ]
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
 }

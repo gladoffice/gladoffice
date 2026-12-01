@@ -3,13 +3,7 @@
   "description": "在浏览器中阅读EPUB、MOBI、AZW3、FB2和CBZ书籍，添加书签和笔记。将EPUB转换为适合Kindle的AZW3、PDF或Word。可离线，无需注册账号。",
   "h1": "在浏览器中阅读EPUB、MOBI和Kindle电子书",
   "lead": "**免费电子书阅读器。** 提供目录、书签、高亮和笔记的简洁阅读器。调整字号、行距和页面颜色，将书籍转换为供Kindle阅读的AZW3、供打印的PDF或供编辑的Word。",
-  "fan": [
-    "mobi",
-    "azw3",
-    "epub",
-    "fb2",
-    "cbz"
-  ],
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
   "glance": [
     {
       "label": "漫画（CBZ）",
@@ -91,10 +85,5 @@
       "a": "书籍章节在无法运行脚本的沙盒中显示，阅读器也不会加载书籍指向的互联网图片或其他内容。只有点击书中的链接时，才会在新标签页中打开。"
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/pdf",
-    "apps/text",
-    "apps/archive"
-  ]
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
 }

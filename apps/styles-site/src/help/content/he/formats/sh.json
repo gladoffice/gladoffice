@@ -51,9 +51,5 @@
       "text": "פותח ושומר אותו כטקסט פשוט, בלי להריץ אותו, וממיר את סיומות השורה שלו."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

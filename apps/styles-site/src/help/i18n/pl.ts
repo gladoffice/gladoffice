@@ -14,15 +14,20 @@ export default {
   openApp: 'Otwórz {app}',
   openFormat: 'Otwórz pliki {format}',
   aboutGladOffice: 'O GladOffice',
-  introLead: '{brand} to darmowy pakiet biurowy z otwartym kodem źródłowym, który działa w twojej przeglądarce.',
+  introLead:
+    '{brand} to darmowy pakiet biurowy z otwartym kodem źródłowym, który działa w twojej przeglądarce.',
   introDevice: 'Nic nie opuszcza twojego urządzenia',
-  introDeviceText: 'Tylko pliki statyczne, bez serwera aplikacji: cała aplikacja działa na twoim urządzeniu, więc żaden serwer nie ma wglądu w twoje dokumenty. Wszystko pozostaje lokalnie i nic nie jest wysyłane.',
+  introDeviceText:
+    'Tylko pliki statyczne, bez serwera aplikacji: cała aplikacja działa na twoim urządzeniu, więc żaden serwer nie ma wglądu w twoje dokumenty. Wszystko pozostaje lokalnie i nic nie jest wysyłane.',
   introAccount: 'Bez konta, bez śledzenia',
-  introAccountText: 'Otwórz i zacznij. Nie musisz się rejestrować i nic nie śledzi tego, co robisz.',
+  introAccountText:
+    'Otwórz i zacznij. Nie musisz się rejestrować i nic nie śledzi tego, co robisz.',
   introOffline: 'Działa offline',
-  introOfflineText: '[Zainstaluj](/#/install) z przeglądarki lub jako aplikację na komputer, a potem korzystaj bez połączenia z internetem.',
+  introOfflineText:
+    '[Zainstaluj](/#/install) z przeglądarki lub jako aplikację na komputer, a potem korzystaj bez połączenia z internetem.',
   introAi: 'AI dopiero po podłączeniu',
-  introAiText: 'AI pozostaje wyłączona, dopóki jej nie podłączysz: dodaj klucz własnego dostawcy lub pozwól agentowi z twojej własnej subskrypcji AI, takiemu jak Claude Code lub Codex, pracować w GladOffice przez MCP lub wiersz poleceń. GladOffice nie ma serwera AI.',
+  introAiText:
+    'AI pozostaje wyłączona, dopóki jej nie podłączysz: dodaj klucz własnego dostawcy lub pozwól agentowi z twojej własnej subskrypcji AI, takiemu jak Claude Code lub Codex, pracować w GladOffice przez MCP lub wiersz poleceń. GladOffice nie ma serwera AI.',
   introToggle: 'Pokaż lub ukryj szczegóły',
   atAGlance: 'W skrócie',
   facts: 'Podstawowe informacje',
@@ -70,7 +75,8 @@ export default {
   wayFormats: 'Formaty plików',
   wayFormatsText: 'Formaty ({count}): czym jest każdy z nich i jak go otworzyć',
   wayConvert: 'Konwersje',
-  wayConvertText: 'Konwersje ({count}): kroki każdej z nich i informacje o tym, co zostaje zachowane',
+  wayConvertText:
+    'Konwersje ({count}): kroki każdej z nich i informacje o tym, co zostaje zachowane',
   allApps: 'Wszystkie aplikacje',
   allFormats: 'Wszystkie formaty',
   allConversions: 'Wszystkie konwersje',
@@ -83,12 +89,15 @@ export default {
   filterNone: 'Brak pasujących formatów.',
   convertFrom: 'Z kategorii {category}',
   mapHeading: 'Co można przekonwertować na co',
-  mapHint: 'Wybierz format, aby zobaczyć, na jakie formaty można go przekonwertować. Kliknięcie wyróżnionego formatu otwiera stronę konwersji lub aplikację, która wykonuje konwersję.',
-  mapChosen: 'Format {format} można przekonwertować na inne formaty ({count}): {list}. Naciśnij Esc, aby wyczyścić wybór.',
+  mapHint:
+    'Wybierz format, aby zobaczyć, na jakie formaty można go przekonwertować. Kliknięcie wyróżnionego formatu otwiera stronę konwersji lub aplikację, która wykonuje konwersję.',
+  mapChosen:
+    'Format {format} można przekonwertować na inne formaty ({count}): {list}. Naciśnij Esc, aby wyczyścić wybór.',
   mapCleared: 'Nie wybrano formatu.',
   moreConversions: 'Wszystkie konwersje ({count})',
   mapOpenApp: 'Z {from} na {to} w aplikacji {app}',
-  mapOpenOnly: 'Format z przerywanym obramowaniem można otworzyć w GladOffice, ale nie można w nim zapisać pliku.',
+  mapOpenOnly:
+    'Format z przerywanym obramowaniem można otworzyć w GladOffice, ale nie można w nim zapisać pliku.',
   batchLink: 'Konwertuj wiele plików naraz: Konwersja zbiorcza',
   onThisPage: 'Na tej stronie',
   sameFile: 'Ten sam plik można też przekonwertować na:',

@@ -3,13 +3,7 @@
   "description": "PDFの文字編集、フォーム入力と署名、結合、分割、圧縮、スキャン文字認識、Word・Excel・PowerPointへの変換。ブラウザー内で動作します。",
   "h1": "アップロードせずPDFを編集・署名・変換",
   "lead": "**無料のPDFエディター。**文字の変更、フォーム入力と署名、コメント、ファイルの結合と分割、スキャン文字の認識、Word・Excel・PowerPointへの変換ができます。",
-  "fan": [
-    "docx",
-    "xlsx",
-    "pdf",
-    "pptx",
-    "jpg"
-  ],
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
   "glance": [
     {
       "label": "PDFにできる形式",
@@ -144,11 +138,5 @@
       "a": "いいえ。**署名**は署名の画像を配置します。読み手が改変の有無を検証できるデジタル署名には、保護 › **署名**でデジタルIDを使います。"
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/slides",
-    "apps/image",
-    "apps/ebook"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
 }

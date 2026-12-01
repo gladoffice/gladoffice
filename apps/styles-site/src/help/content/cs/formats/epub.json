@@ -58,12 +58,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Text",
-      "Čtení na",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Text", "Čtení na", "Vhodné pro"],
     "rows": [
       {
         "label": "EPUB",
@@ -75,27 +70,15 @@
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Přizpůsobuje tok textu",
-          "Zařízení a aplikace Kindle",
-          "Kindle přes kabel"
-        ]
+        "cells": ["Přizpůsobuje tok textu", "Zařízení a aplikace Kindle", "Kindle přes kabel"]
       },
       {
         "label": "MOBI",
-        "cells": [
-          "Přizpůsobuje tok textu",
-          "Starší Kindle",
-          "Staré knihovny Kindle"
-        ]
+        "cells": ["Přizpůsobuje tok textu", "Starší Kindle", "Staré knihovny Kindle"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Pevné stránky",
-          "Všude",
-          "Tisk, formuláře, přesné rozvržení"
-        ]
+        "cells": ["Pevné stránky", "Všude", "Tisk, formuláře, přesné rozvržení"]
       }
     ]
   },
@@ -117,11 +100,5 @@
       "a": "Nejčastějším důvodem je DRM: knihy koupené v obchodě bývají uzamčené pro aplikace daného obchodu a GladOffice je neotevře. Jinak může být soubor poškozený či neúplný; zkuste ho stáhnout znovu."
     }
   ],
-  "related": [
-    "formats/azw3",
-    "formats/mobi",
-    "formats/fb2",
-    "formats/cbz",
-    "formats/pdf"
-  ]
+  "related": ["formats/azw3", "formats/mobi", "formats/fb2", "formats/cbz", "formats/pdf"]
 }

@@ -63,20 +63,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Codec",
-      "Thế mạnh",
-      "Phát trên"
-    ],
+    "columns": ["Định dạng", "Codec", "Thế mạnh", "Phát trên"],
     "rows": [
       {
         "label": "OGG (Vorbis)",
-        "cells": [
-          "Vorbis",
-          "Nhạc ở tốc độ bit vừa",
-          "Hầu hết trình duyệt, nhiều game, Android"
-        ]
+        "cells": ["Vorbis", "Nhạc ở tốc độ bit vừa", "Hầu hết trình duyệt, nhiều game, Android"]
       },
       {
         "label": "OGG hoặc OPUS (Opus)",
@@ -88,27 +79,15 @@
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Tương thích",
-          "Hầu hết mọi thứ"
-        ]
+        "cells": ["MP3", "Tương thích", "Hầu hết mọi thứ"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC",
-          "Nhạc ở tốc độ bit vừa",
-          "Thiết bị Apple, hầu hết trình duyệt"
-        ]
+        "cells": ["AAC", "Nhạc ở tốc độ bit vừa", "Thiết bị Apple, hầu hết trình duyệt"]
       }
     ]
   },
-  "related": [
-    "formats/opus",
-    "formats/mp3",
-    "formats/flac"
-  ],
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
   "faq": [
     {
       "q": "Có giữ thẻ không?",

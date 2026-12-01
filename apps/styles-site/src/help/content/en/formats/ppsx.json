@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.ppsx`",
-      "src": [
-        "apps/web/src/file-kind.ts editors.slides"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.slides"]
     },
     {
       "label": "Media type",
@@ -23,23 +21,17 @@
     {
       "label": "Made by",
       "value": "Microsoft, standardized in ECMA-376",
-      "src": [
-        "general: Office Open XML, ECMA-376 and ISO/IEC 29500"
-      ]
+      "src": ["general: Office Open XML, ECMA-376 and ISO/IEC 29500"]
     },
     {
       "label": "First released",
       "value": "2007, with PowerPoint 2007",
-      "src": [
-        "general: Office Open XML introduced with Microsoft Office 2007"
-      ]
+      "src": ["general: Office Open XML introduced with Microsoft Office 2007"]
     },
     {
       "label": "Kind of file",
       "value": "A ZIP package of XML parts, like PPTX",
-      "src": [
-        "general: Open Packaging Conventions, ECMA-376 Part 2"
-      ]
+      "src": ["general: Open Packaging Conventions, ECMA-376 Part 2"]
     }
   ],
   "sections": [
@@ -75,37 +67,22 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Opens in PowerPoint",
-      "Inside"
-    ],
+    "columns": ["Format", "Opens in PowerPoint", "Inside"],
     "rows": [
       {
         "label": "PPSX",
-        "cells": [
-          "As a slide show",
-          "XML parts in a ZIP"
-        ]
+        "cells": ["As a slide show", "XML parts in a ZIP"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "In the editor",
-          "XML parts in a ZIP"
-        ]
+        "cells": ["In the editor", "XML parts in a ZIP"]
       },
       {
         "label": "PPS",
-        "cells": [
-          "As a slide show",
-          "Binary, PowerPoint 97 to 2003"
-        ]
+        "cells": ["As a slide show", "Binary, PowerPoint 97 to 2003"]
       }
     ],
-    "src": [
-      "general: PowerPoint file types, Microsoft documentation"
-    ]
+    "src": ["general: PowerPoint file types, Microsoft documentation"]
   },
   "related": ["formats/pptx", "formats/pptm", "formats/potx"],
   "faq": [

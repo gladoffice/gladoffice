@@ -3,13 +3,7 @@
   "description": "Đọc Jupyter notebook với kết quả, biểu đồ và bảng, không cần Python hay máy chủ. Lưu HTML, PDF hoặc mã Python. Miễn phí, ngoại tuyến, không tải lên.",
   "h1": "Đọc Jupyter notebook không cần cài Jupyter",
   "lead": "Mở `.ipynb` để xem Markdown, mã tô màu và kết quả đã lưu, gồm biểu đồ và bảng. Lưu dưới dạng trang web, PDF hoặc tập lệnh Python.",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "Chạy mã",
@@ -107,9 +101,5 @@
       "a": "Có. Bất kỳ notebook đúng định dạng chuẩn đều mở với Markdown và kết quả của nó."
     }
   ],
-  "related": [
-    "apps/text",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

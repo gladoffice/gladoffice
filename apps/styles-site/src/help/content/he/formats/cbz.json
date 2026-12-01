@@ -61,47 +61,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "הארכיון בפנים",
-      "נפתח ב-GladOffice"
-    ],
+    "columns": ["פורמט", "הארכיון בפנים", "נפתח ב-GladOffice"],
     "rows": [
       {
         "label": "CBZ",
-        "cells": [
-          "ZIP",
-          "כן"
-        ]
+        "cells": ["ZIP", "כן"]
       },
       {
         "label": "CBR",
-        "cells": [
-          "RAR",
-          "לא"
-        ]
+        "cells": ["RAR", "לא"]
       },
       {
         "label": "CB7",
-        "cells": [
-          "7z",
-          "לא"
-        ]
+        "cells": ["7z", "לא"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "ללא, עמודים במסמך אחד",
-          "כן, ביישום PDF"
-        ]
+        "cells": ["ללא, עמודים במסמך אחד", "כן, ביישום PDF"]
       }
     ]
   },
-  "related": [
-    "formats/zip",
-    "formats/epub",
-    "formats/pdf"
-  ],
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
   "faq": [
     {
       "q": "איך לראות את הקבצים בתוך CBZ?",

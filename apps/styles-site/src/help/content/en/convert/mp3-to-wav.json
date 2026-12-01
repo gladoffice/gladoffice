@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert MP3 to WAV",
     "text": "Many audio and video editors, samplers, CD burning programs and broadcast systems ask for WAV. A WAV is also safer to edit in many steps, because it does not lose detail each time it is saved.",
-    "src": [
-      "general: WAV as the working format of audio software"
-    ]
+    "src": ["general: WAV as the working format of audio software"]
   },
   "steps": [
     {
@@ -45,10 +43,7 @@
     },
     {
       "text": "The MP3's sample rate, such as 44.1 or 48 kHz.",
-      "src": [
-        "apps/audio/src/decode.ts sniffRate",
-        "packages/audio-core/src/sniff.ts sniffRate"
-      ]
+      "src": ["apps/audio/src/decode.ts sniffRate", "packages/audio-core/src/sniff.ts sniffRate"]
     },
     {
       "text": "The MP3's channels: a mono MP3 gives a mono WAV, a stereo MP3 a stereo WAV.",
@@ -59,24 +54,17 @@
     },
     {
       "text": "Your edits, mixed from all tracks.",
-      "src": [
-        "apps/audio/src/mount.svelte.ts save mix(doc)",
-        "packages/audio-core/src/mix.ts mix"
-      ]
+      "src": ["apps/audio/src/mount.svelte.ts save mix(doc)", "packages/audio-core/src/mix.ts mix"]
     }
   ],
   "changes": [
     {
       "text": "The WAV is about seven times larger than a 192 kbit/s MP3, and about eleven times larger than a 128 kbit/s one.",
-      "src": [
-        "general: 1,411 kbit/s PCM against the MP3 bit rate"
-      ]
+      "src": ["general: 1,411 kbit/s PCM against the MP3 bit rate"]
     },
     {
       "text": "The detail the MP3 encoder left out does not come back: the WAV sounds the same as the MP3.",
-      "src": [
-        "general: lossy compression is not reversible"
-      ]
+      "src": ["general: lossy compression is not reversible"]
     },
     {
       "text": "The ID3 tag with the title, artist and cover image is not copied into the WAV.",
@@ -111,10 +99,7 @@
     {
       "q": "What if my MP3 does not open?",
       "a": "The Audio app decodes MP3 with your browser. If the browser cannot decode the file, the tab says \"This browser cannot decode\" with the file name. The file may be damaged or not really an MP3.",
-      "src": [
-        "apps/audio/src/decode.ts decodeAudio",
-        "apps/audio/src/locales/en.ts cannotDecode"
-      ]
+      "src": ["apps/audio/src/decode.ts decodeAudio", "apps/audio/src/locales/en.ts cannotDecode"]
     }
   ],
   "related": [

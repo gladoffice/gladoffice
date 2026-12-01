@@ -3,13 +3,7 @@
   "description": "Read Jupyter notebooks with their outputs, charts and tables, without Python or a server. Save as HTML, PDF or a Python script. Free, offline, no upload.",
   "h1": "Read Jupyter notebooks without installing Jupyter",
   "lead": "Open an `.ipynb` file and see its Markdown, highlighted code and saved outputs, including charts and tables. Save it as a web page, a PDF or a Python script.",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "Runs code",
@@ -51,18 +45,13 @@
       "glyph": "code",
       "title": "Highlighted code",
       "text": "Python, JavaScript and TypeScript code is coloured with the same parsers the Code & Text app uses. Code in other languages shows as plain text.",
-      "src": [
-        "packages/viewer-notebook/src/highlight.ts",
-        "docs/spec/viewers.md › Notebook"
-      ]
+      "src": ["packages/viewer-notebook/src/highlight.ts", "docs/spec/viewers.md › Notebook"]
     },
     {
       "glyph": "images",
       "title": "Charts and images",
       "text": "PNG, JPEG, GIF and SVG outputs, such as plots, show as images. An SVG output is shown as an image, so a script inside it never runs.",
-      "src": [
-        "packages/viewer-notebook/src/render.ts dataHtml"
-      ]
+      "src": ["packages/viewer-notebook/src/render.ts dataHtml"]
     },
     {
       "glyph": "table",
@@ -86,10 +75,7 @@
       "glyph": "shield-check",
       "title": "Nothing runs",
       "text": "JavaScript and widget outputs are never run. If they also saved a plain-text form, that text shows instead.",
-      "src": [
-        "docs/spec/viewers.md › Notebook",
-        "packages/viewer-notebook/src/render.ts"
-      ]
+      "src": ["docs/spec/viewers.md › Notebook", "packages/viewer-notebook/src/render.ts"]
     },
     {
       "glyph": "globe",
@@ -125,25 +111,18 @@
       "paragraphs": [
         "Drop the `.ipynb` file on the GladOffice window, or choose File › Open. The file goes straight to the Notebook app. You can also choose **Other viewers** on the Home page and then **Notebook**."
       ],
-      "src": [
-        "docs/spec/viewers.md › Shell",
-        "apps/web/src/file-kind.ts notebook"
-      ]
+      "src": ["docs/spec/viewers.md › Shell", "apps/web/src/file-kind.ts notebook"]
     },
     {
       "h2": "Limits",
       "list": [
         {
           "text": "There is no kernel. To run a notebook, you need Jupyter, VS Code or another notebook program.",
-          "src": [
-            "docs/spec/viewers.md › Notebook \"Read only\""
-          ]
+          "src": ["docs/spec/viewers.md › Notebook \"Read only\""]
         },
         {
           "text": "It does not edit the notebook. The File menu has Open and Save As, and no Save.",
-          "src": [
-            "docs/spec/viewers.md › The viewer frame"
-          ]
+          "src": ["docs/spec/viewers.md › The viewer frame"]
         },
         {
           "text": "Formulas written in LaTeX show as their source, both in Markdown cells and in `text/latex` outputs.",
@@ -167,10 +146,7 @@
     {
       "q": "Why are some outputs missing?",
       "a": "If the notebook was saved without outputs, there are none to show.",
-      "src": [
-        "packages/viewer-notebook/src/render.ts dataHtml",
-        "docs/spec/viewers.md › Notebook"
-      ]
+      "src": ["packages/viewer-notebook/src/render.ts dataHtml", "docs/spec/viewers.md › Notebook"]
     },
     {
       "q": "Does it open notebooks made with R or Julia?",

@@ -3,13 +3,7 @@
   "description": "Rysuj kształty i ścieżki, animuj na osi klatek kluczowych, twórz szkielety postaci, eksportuj SVG, PNG, Lottie, MP4 i GIF w przeglądarce.",
   "h1": "Rysuj i animuj grafikę SVG w przeglądarce",
   "lead": "Rysuj kształty, ścieżki i tekst, a następnie animuj je na osi czasu. Zapisany plik to zwykły `.svg`, wyświetlany i odtwarzany przez każdą przeglądarkę; edytor grafiki wektorowej SVG otwiera go ponownie z klatkami kluczowymi.",
-  "fan": [
-    "png",
-    "gif",
-    "svg",
-    "json",
-    "mp4"
-  ],
+  "fan": ["png", "gif", "svg", "json", "mp4"],
   "glance": [
     {
       "label": "Tryby",
@@ -134,9 +128,5 @@
       "a": "Wymagają ruchu. Rysunek bez klatek kluczowych wyświetla komunikat „Dodaj animację, aby wyeksportować wideo lub GIF.” Najpierw przełącz na tryb Animacja i zmień coś w innym momencie osi czasu."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/movie",
-    "apps/image"
-  ]
+  "related": ["apps/design", "apps/movie", "apps/image"]
 }

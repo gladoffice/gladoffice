@@ -3,13 +3,7 @@
   "description": "Vẽ hình và đường vectơ, tạo chuyển động bằng khung hình chính, gắn xương nhân vật, xuất SVG, PNG, Lottie, MP4 hoặc GIF trong trình duyệt.",
   "h1": "Vẽ và tạo chuyển động SVG trong trình duyệt",
   "lead": "Vẽ bằng hình dạng, đường dẫn và văn bản, rồi tạo chuyển động trên dòng thời gian. Tệp lưu là `.svg` thông thường mà mọi trình duyệt hiển thị và phát được; trình chỉnh sửa Vector SVG mở lại cùng các khung hình chính.",
-  "fan": [
-    "png",
-    "gif",
-    "svg",
-    "json",
-    "mp4"
-  ],
+  "fan": ["png", "gif", "svg", "json", "mp4"],
   "glance": [
     {
       "label": "Chế độ",
@@ -134,9 +128,5 @@
       "a": "Chúng cần chuyển động. Bản vẽ không có khung hình chính báo \"Thêm hoạt ảnh để xuất video hoặc GIF.\" Hãy chuyển sang Hoạt ảnh và thay đổi gì đó ở thời điểm khác trên dòng thời gian trước."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/movie",
-    "apps/image"
-  ]
+  "related": ["apps/design", "apps/movie", "apps/image"]
 }

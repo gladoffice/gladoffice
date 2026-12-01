@@ -61,9 +61,5 @@
       "a": "لا. لا تملك INI معيارًا واحدًا، لذا لا يتيح الكود والنص تحويلها. أما TOML، الصيغة الأكثر صرامة والمشابهة لها، فتتحول إلى JSON وYAML وXML."
     }
   ],
-  "related": [
-    "formats/toml",
-    "formats/yaml",
-    "formats/txt"
-  ]
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
 }

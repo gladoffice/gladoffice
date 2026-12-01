@@ -3,12 +3,7 @@
   "description": "Lihat isi ZIP, 7z, TAR, GZ, dan TGZ di browser, buka berkas di aplikasinya, ekstrak folder, dan simpan sebagai ZIP. Gratis, tanpa unggah atau akun.",
   "h1": "Buka dan ekstrak arsip ZIP, 7z, TAR, dan GZ di browser",
   "lead": "Lihat semua berkas dalam arsip, buka di aplikasinya dengan klik dua kali, ekstrak sebagian atau semuanya, dan ubah 7z atau TAR menjadi ZIP.",
-  "fan": [
-    "tar",
-    "7z",
-    "zip",
-    "gz"
-  ],
+  "fan": ["tar", "7z", "zip", "gz"],
   "glance": [
     {
       "label": "Mengekstrak",
@@ -106,9 +101,5 @@
       "a": "Tidak. Aplikasi Arsip adalah penampil: aplikasi ini tidak pernah mengubah arsip. Anda dapat mengekstrak berkas dan menyimpan seluruh arsip sebagai ZIP."
     }
   ],
-  "related": [
-    "apps/ebook",
-    "apps/doc",
-    "apps/image"
-  ]
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
 }

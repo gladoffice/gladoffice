@@ -67,28 +67,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Druh souboru",
-      "Otevře se v GladOffice",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Druh souboru", "Otevře se v GladOffice", "Vhodné pro"],
     "rows": [
       {
         "label": "DOC",
-        "cells": [
-          "Binární",
-          "Přes převodník",
-          "Staré dokumenty a staré verze Wordu"
-        ]
+        "cells": ["Binární", "Přes převodník", "Staré dokumenty a staré verze Wordu"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP souborů XML",
-          "Přímo",
-          "Dnešní dokumenty"
-        ]
+        "cells": ["ZIP souborů XML", "Přímo", "Dnešní dokumenty"]
       },
       {
         "label": "RTF",
@@ -100,9 +87,5 @@
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/rtf",
-    "formats/odt"
-  ]
+  "related": ["formats/docx", "formats/rtf", "formats/odt"]
 }

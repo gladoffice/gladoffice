@@ -84,12 +84,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Layout",
-      "Modifica",
-      "Ideale per"
-    ],
+    "columns": ["Formato", "Layout", "Modifica", "Ideale per"],
     "rows": [
       {
         "label": "PDF",
@@ -131,11 +126,5 @@
       "a": "No. Una firma disegnata è un'immagine sulla pagina. Una firma digitale usa un certificato e mostra se il file è cambiato dopo la firma. L'app PDF crea entrambe."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/epub",
-    "formats/xlsx",
-    "formats/pptx",
-    "formats/jpg"
-  ]
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
 }

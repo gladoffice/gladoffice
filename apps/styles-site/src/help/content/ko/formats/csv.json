@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "구분 기호",
-      "서식과 수식",
-      "파일당 표 수"
-    ],
+    "columns": ["형식", "구분 기호", "서식과 수식", "파일당 표 수"],
     "rows": [
       {
         "label": "CSV",
-        "cells": [
-          "쉼표(때로는 세미콜론)",
-          "없음",
-          "하나"
-        ]
+        "cells": ["쉼표(때로는 세미콜론)", "없음", "하나"]
       },
       {
         "label": "TSV",
-        "cells": [
-          "탭",
-          "없음",
-          "하나"
-        ]
+        "cells": ["탭", "없음", "하나"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "없음, XML을 담은 ZIP",
-          "있음",
-          "여러 개"
-        ]
+        "cells": ["없음, XML을 담은 ZIP", "있음", "여러 개"]
       }
     ]
   },
@@ -113,9 +96,5 @@
       "a": "스프레드시트 앱은 시트당 최대 1,048,576행을 엽니다. 참고로 100만 행이 있는 45 MB CSV는 Chrome에서 6~8초 후 첫 셀이 표시되었습니다."
     }
   ],
-  "related": [
-    "formats/tsv",
-    "formats/xlsx",
-    "formats/json"
-  ]
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
 }

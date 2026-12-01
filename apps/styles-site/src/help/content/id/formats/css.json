@@ -72,9 +72,5 @@
       "a": "Tidak. Aplikasi mewarnai sintaks dan mencocokkan kurung, tetapi tidak memiliki linter atau pemformat."
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

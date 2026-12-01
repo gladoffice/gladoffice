@@ -66,12 +66,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "圧縮",
-      "アルファチャンネル",
-      "主な用途"
-    ],
+    "columns": ["形式", "圧縮", "アルファチャンネル", "主な用途"],
     "rows": [
       {
         "label": "TGA",
@@ -83,19 +78,11 @@
       },
       {
         "label": "PNG",
-        "cells": [
-          "可逆圧縮（Deflate）",
-          "あり",
-          "ウェブ、スクリーンショット"
-        ]
+        "cells": ["可逆圧縮（Deflate）", "あり", "ウェブ、スクリーンショット"]
       },
       {
         "label": "BMP",
-        "cells": [
-          "通常なし",
-          "まれ",
-          "Windows用ソフト"
-        ]
+        "cells": ["通常なし", "まれ", "Windows用ソフト"]
       }
     ]
   },
@@ -105,9 +92,5 @@
       "a": "はい。`gladoffice convert texture.tga texture.png`で、手元のコンピューターにPNGを保存できます。同じコマンドでPNG、JPG、WebP、GIF、PSD、TIFF、BMPをTGAに変換することもできます。"
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/psd"
-  ]
+  "related": ["formats/png", "formats/bmp", "formats/psd"]
 }

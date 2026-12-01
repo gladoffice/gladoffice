@@ -49,12 +49,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Estructura",
-      "Protección anticopia",
-      "Se reproduce en"
-    ],
+    "columns": ["Formato", "Estructura", "Protección anticopia", "Se reproduce en"],
     "rows": [
       {
         "label": "M4V",
@@ -74,19 +69,11 @@
       },
       {
         "label": "MOV",
-        "cells": [
-          "QuickTime",
-          "No",
-          "Dispositivos Apple, muchos reproductores y navegadores"
-        ]
+        "cells": ["QuickTime", "No", "Dispositivos Apple, muchos reproductores y navegadores"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/mov",
-    "formats/webm"
-  ],
+  "related": ["formats/mp4", "formats/mov", "formats/webm"],
   "faq": [
     {
       "q": "¿Puedo cambiar el nombre de M4V a MP4?",

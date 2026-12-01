@@ -67,44 +67,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Warna",
-      "Transparansi",
-      "Animasi"
-    ],
+    "columns": ["Format", "Warna", "Transparansi", "Animasi"],
     "rows": [
       {
         "label": "GIF",
-        "cells": [
-          "Hingga 256 per bingkai",
-          "Aktif atau nonaktif",
-          "Ya"
-        ]
+        "cells": ["Hingga 256 per bingkai", "Aktif atau nonaktif", "Ya"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Jutaan",
-          "Halus",
-          "Hanya sebagai APNG"
-        ]
+        "cells": ["Jutaan", "Halus", "Hanya sebagai APNG"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Jutaan",
-          "Halus",
-          "Ya"
-        ]
+        "cells": ["Jutaan", "Halus", "Ya"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/mp4"
-  ],
+  "related": ["formats/png", "formats/webp", "formats/mp4"],
   "faq": [
     {
       "q": "Bisakah saya mengubah kecepatan animasi?",

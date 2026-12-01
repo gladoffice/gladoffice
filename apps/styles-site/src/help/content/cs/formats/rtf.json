@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Druh souboru",
-      "Formátování",
-      "Obrázky"
-    ],
+    "columns": ["Formát", "Druh souboru", "Formátování", "Obrázky"],
     "rows": [
       {
         "label": "RTF",
@@ -79,25 +74,13 @@
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP souborů XML",
-          "Veškeré formátování Wordu",
-          "Jako soubory, komprimované"
-        ]
+        "cells": ["ZIP souborů XML", "Veškeré formátování Wordu", "Jako soubory, komprimované"]
       },
       {
         "label": "TXT",
-        "cells": [
-          "Prostý text",
-          "Žádné",
-          "Žádné"
-        ]
+        "cells": ["Prostý text", "Žádné", "Žádné"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/doc",
-    "formats/txt"
-  ]
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
 }

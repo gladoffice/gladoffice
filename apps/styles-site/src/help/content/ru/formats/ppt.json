@@ -59,42 +59,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Годы",
-      "Тип файла",
-      "Кто открывает"
-    ],
+    "columns": ["Формат", "Годы", "Тип файла", "Кто открывает"],
     "rows": [
       {
         "label": "PPT",
-        "cells": [
-          "Версии с 1997 по 2003",
-          "Двоичные записи",
-          "PowerPoint, Impress, Keynote"
-        ]
+        "cells": ["Версии с 1997 по 2003", "Двоичные записи", "PowerPoint, Impress, Keynote"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "2007 и новее",
-          "ZIP с XML",
-          "Почти все программы для слайдов"
-        ]
+        "cells": ["2007 и новее", "ZIP с XML", "Почти все программы для слайдов"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OpenDocument",
-          "ZIP с XML",
-          "Impress, PowerPoint, Keynote"
-        ]
+        "cells": ["OpenDocument", "ZIP с XML", "Impress, PowerPoint, Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/odp",
-    "formats/key"
-  ]
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
 }

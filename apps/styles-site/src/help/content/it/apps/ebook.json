@@ -3,13 +3,7 @@
   "description": "Leggi EPUB, MOBI, AZW3, FB2 e CBZ nel browser con segnalibri e note. Converti EPUB in AZW3 per Kindle, PDF o Word. Offline, senza account.",
   "h1": "Leggi libri EPUB, MOBI e Kindle nel browser",
   "lead": "**Lettore e-book gratuito.** Un lettore essenziale con indice, segnalibri, evidenziazioni e note. Cambia dimensioni del carattere, interlinea e colore della pagina e converti i libri in AZW3 per Kindle, PDF per la stampa o Word per modificarli.",
-  "fan": [
-    "mobi",
-    "azw3",
-    "epub",
-    "fb2",
-    "cbz"
-  ],
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
   "glance": [
     {
       "label": "Fumetti (CBZ)",
@@ -91,10 +85,5 @@
       "a": "I capitoli vengono mostrati in un ambiente isolato dove gli script non possono essere eseguiti e il lettore non carica mai immagini o altri contenuti internet a cui il libro rimanda. I link del libro si aprono solo quando ci fai clic, in una nuova scheda."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/pdf",
-    "apps/text",
-    "apps/archive"
-  ]
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
 }

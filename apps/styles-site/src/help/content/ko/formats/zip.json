@@ -76,52 +76,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "압축",
-      "내용",
-      "GladOffice에서의 지원"
-    ],
+    "columns": ["형식", "압축", "내용", "GladOffice에서의 지원"],
     "rows": [
       {
         "label": "ZIP",
-        "cells": [
-          "각 파일을 따로 압축, 보통 Deflate",
-          "여러 파일과 폴더",
-          "압축 파일 앱에서 열기"
-        ]
+        "cells": ["각 파일을 따로 압축, 보통 Deflate", "여러 파일과 폴더", "압축 파일 앱에서 열기"]
       },
       {
         "label": "7z",
-        "cells": [
-          "파일을 블록으로 묶어 압축, 보통 LZMA2",
-          "여러 파일과 폴더",
-          "열기, ZIP으로 저장"
-        ]
+        "cells": ["파일을 블록으로 묶어 압축, 보통 LZMA2", "여러 파일과 폴더", "열기, ZIP으로 저장"]
       },
       {
         "label": "TAR",
-        "cells": [
-          "없음",
-          "Unix 권한이 있는 여러 파일",
-          "열기, ZIP으로 저장"
-        ]
+        "cells": ["없음", "Unix 권한이 있는 여러 파일", "열기, ZIP으로 저장"]
       },
       {
         "label": "GZ",
-        "cells": [
-          "단일 스트림의 Deflate",
-          "파일 하나, 보통 TAR",
-          "열기, ZIP으로 저장"
-        ]
+        "cells": ["단일 스트림의 Deflate", "파일 하나, 보통 TAR", "열기, ZIP으로 저장"]
       },
       {
         "label": "RAR",
-        "cells": [
-          "자체 방식",
-          "여러 파일과 폴더",
-          "열 수 없음"
-        ]
+        "cells": ["자체 방식", "여러 파일과 폴더", "열 수 없음"]
       }
     ]
   },
@@ -135,11 +110,5 @@
       "a": "GladOffice는 확장명으로 앱을 선택합니다. `.docx`는 문서 앱, `.epub`은 전자책 앱에서 열립니다. 이런 파일의 내부를 압축 파일로 살펴보려면 사본의 이름을 `.zip`으로 끝나도록 바꾸세요."
     }
   ],
-  "related": [
-    "formats/7z",
-    "formats/tar",
-    "formats/gz",
-    "formats/cbz",
-    "formats/epub"
-  ]
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
 }

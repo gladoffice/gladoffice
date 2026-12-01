@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Scheidingsteken",
-      "Aanhalingstekens nodig",
-      "Gebruikelijke bron"
-    ],
+    "columns": ["Formaat", "Scheidingsteken", "Aanhalingstekens nodig", "Gebruikelijke bron"],
     "rows": [
       {
         "label": "TSV",
-        "cells": [
-          "Tab",
-          "Zelden",
-          "Gekopieerde cellen, database-exports"
-        ]
+        "cells": ["Tab", "Zelden", "Gekopieerde cellen, database-exports"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Komma of puntkomma",
-          "Vaak",
-          "Exports uit vrijwel elk programma"
-        ]
+        "cells": ["Komma of puntkomma", "Vaak", "Exports uit vrijwel elk programma"]
       }
     ]
   },
-  "related": [
-    "formats/csv",
-    "formats/xlsx",
-    "formats/txt"
-  ],
+  "related": ["formats/csv", "formats/xlsx", "formats/txt"],
   "faq": [
     {
       "q": "Mijn TSV-bestand heeft de extensie .txt. Kan ik het als tabel openen?",

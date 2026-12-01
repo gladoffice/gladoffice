@@ -3,13 +3,7 @@
   "description": "브라우저에서 TTF, OTF, WOFF, WOFF2의 이름, 라이선스, 글리프, 가변 축을 확인하고 WOFF2나 TTF로 변환하세요. 업로드와 계정이 필요 없습니다.",
   "h1": "글꼴을 보고 WOFF2 또는 TTF로 변환",
   "lead": "TrueType, OpenType, WOFF, WOFF2를 열어 이름과 라이선스를 읽고, 일곱 크기로 시험하고, 모든 문자를 확인하세요. 웹용 WOFF2나 데스크톱 글꼴로 저장할 수 있습니다.",
-  "fan": [
-    "woff",
-    "otf",
-    "ttf",
-    "woff2",
-    "css"
-  ],
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
   "glance": [
     {
       "label": "글꼴 편집",
@@ -100,9 +94,5 @@
       "a": "아니요. 글꼴 앱은 CFF 윤곽선을 TrueType 윤곽선으로 바꾸지 않습니다."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/site",
-    "apps/text"
-  ]
+  "related": ["apps/design", "apps/site", "apps/text"]
 }

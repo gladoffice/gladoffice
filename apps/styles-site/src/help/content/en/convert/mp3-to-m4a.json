@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert MP3 to M4A",
     "text": "Apple Music, iTunes and some apps and services prefer AAC in M4A files. M4A also holds tags and chapters in a standard way. Converting an MP3 does not make it sound better, so do it only when M4A is required.",
-    "src": [
-      "general: M4A in the Apple ecosystem, ISO/IEC 14496-14"
-    ]
+    "src": ["general: M4A in the Apple ecosystem, ISO/IEC 14496-14"]
   },
   "steps": [
     {
@@ -68,17 +66,11 @@
     },
     {
       "text": "The ID3 tag and cover image are not copied into the M4A.",
-      "src": [
-        "apps/audio/src/encode/mp4-mux.ts",
-        "apps/audio/src/decode.ts decodeAudio"
-      ]
+      "src": ["apps/audio/src/encode/mp4-mux.ts", "apps/audio/src/decode.ts decodeAudio"]
     },
     {
       "text": "The file is about the same size as a 192 kbit/s MP3, and larger than an MP3 at a lower bit rate.",
-      "src": [
-        "apps/audio/src/formats.ts AAC_BITRATE",
-        "general: file size follows bit rate"
-      ]
+      "src": ["apps/audio/src/formats.ts AAC_BITRATE", "general: file size follows bit rate"]
     }
   ],
   "sections": [

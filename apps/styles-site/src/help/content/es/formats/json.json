@@ -69,28 +69,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Comentarios",
-      "Legibilidad",
-      "Uso habitual"
-    ],
+    "columns": ["Formato", "Comentarios", "Legibilidad", "Uso habitual"],
     "rows": [
       {
         "label": "JSON",
-        "cells": [
-          "No",
-          "Corchetes y comillas",
-          "API web, intercambio de datos, ajustes"
-        ]
+        "cells": ["No", "Corchetes y comillas", "API web, intercambio de datos, ajustes"]
       },
       {
         "label": "YAML",
-        "cells": [
-          "Sí",
-          "Sangría y pocas comillas",
-          "Configuración, procesos de CI, Kubernetes"
-        ]
+        "cells": ["Sí", "Sangría y pocas comillas", "Configuración, procesos de CI, Kubernetes"]
       },
       {
         "label": "TOML",
@@ -110,11 +97,7 @@
       },
       {
         "label": "CSV",
-        "cells": [
-          "No",
-          "Una fila por línea",
-          "Tablas de registros"
-        ]
+        "cells": ["No", "Una fila por línea", "Tablas de registros"]
       }
     ]
   },
@@ -128,11 +111,5 @@
       "a": "Puede tener un comentario, coma final o comillas simples, que JSON no permite. Para CSV, los datos deben ser una lista de registros; para TOML, un objeto en el nivel superior."
     }
   ],
-  "related": [
-    "formats/yaml",
-    "formats/toml",
-    "formats/xml",
-    "formats/csv",
-    "formats/ipynb"
-  ]
+  "related": ["formats/yaml", "formats/toml", "formats/xml", "formats/csv", "formats/ipynb"]
 }

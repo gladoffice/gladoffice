@@ -49,32 +49,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Sel disimpan sebagai",
-      "Dibaca oleh"
-    ],
+    "columns": ["Format", "Sel disimpan sebagai", "Dibaca oleh"],
     "rows": [
       {
         "label": "XLSB",
-        "cells": [
-          "Rekod binari",
-          "Excel dan sesetengah program lain"
-        ]
+        "cells": ["Rekod binari", "Excel dan sesetengah program lain"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "XML",
-          "Excel dan kebanyakan program hamparan"
-        ]
+        "cells": ["XML", "Excel dan kebanyakan program hamparan"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Rekod binari dalam satu fail",
-          "Excel dan kebanyakan program hamparan"
-        ]
+        "cells": ["Rekod binari dalam satu fail", "Excel dan kebanyakan program hamparan"]
       }
     ]
   },
@@ -88,9 +75,5 @@
       "a": "Tidak. GladOffice tidak pernah menjalankan makro, dan salinan `.xlsx` tidak mengekalkannya."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
 }

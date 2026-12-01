@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Komprese",
-      "Přehrává se na",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Komprese", "Přehrává se na", "Vhodné pro"],
     "rows": [
       {
         "label": "MP3",
@@ -104,11 +99,7 @@
       },
       {
         "label": "WAV",
-        "cells": [
-          "Žádné",
-          "Každý zvukový program",
-          "Úpravy a nahrávání"
-        ]
+        "cells": ["Žádné", "Každý zvukový program", "Úpravy a nahrávání"]
       }
     ]
   },
@@ -122,9 +113,5 @@
       "a": "Ne. Licenční program pro patenty MP3 skončil v roce 2017 a kdokoli může napsat kodér či dekodér MP3."
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/m4a",
-    "formats/flac"
-  ]
+  "related": ["formats/wav", "formats/m4a", "formats/flac"]
 }

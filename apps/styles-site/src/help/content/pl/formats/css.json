@@ -72,9 +72,5 @@
       "a": "Nie. Podświetla składnię i dopasowuje nawiasy, ale nie ma lintera ani formatera."
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

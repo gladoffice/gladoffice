@@ -68,20 +68,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Opmaak",
-      "Opent in",
-      "Geschikt voor"
-    ],
+    "columns": ["Formaat", "Opmaak", "Opent in", "Geschikt voor"],
     "rows": [
       {
         "label": "TXT",
-        "cells": [
-          "Geen",
-          "Elke teksteditor",
-          "Notities, logboeken, gegevens, code"
-        ]
+        "cells": ["Geen", "Elke teksteditor", "Notities, logboeken, gegevens, code"]
       },
       {
         "label": "Markdown",
@@ -109,12 +100,7 @@
       }
     ]
   },
-  "related": [
-    "formats/md",
-    "formats/log",
-    "formats/csv",
-    "formats/rtf"
-  ],
+  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf"],
   "faq": [
     {
       "q": "Kan ik een .txt-bestand een andere extensie geven?",

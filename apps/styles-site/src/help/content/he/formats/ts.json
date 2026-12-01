@@ -58,10 +58,5 @@
       "a": "בדוק את הגודל והתוכן שלו. TypeScript הוא טקסט קטן עם מילים כגון `import`, ‏`function` או `interface`; וידאו הוא בדרך כלל גדול ונראה כמו בתים אקראיים בעורך טקסט."
     }
   ],
-  "related": [
-    "formats/js",
-    "formats/json",
-    "formats/html",
-    "formats/mp4"
-  ]
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
 }

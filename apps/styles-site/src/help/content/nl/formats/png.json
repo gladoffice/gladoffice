@@ -70,52 +70,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Compressie",
-      "Transparantie",
-      "Geschikt voor"
-    ],
+    "columns": ["Formaat", "Compressie", "Transparantie", "Geschikt voor"],
     "rows": [
       {
         "label": "PNG",
-        "cells": [
-          "Verliesloos",
-          "Ja, geleidelijk",
-          "Schermafbeeldingen, logo's, tekst, diagrammen"
-        ]
+        "cells": ["Verliesloos", "Ja, geleidelijk", "Schermafbeeldingen, logo's, tekst, diagrammen"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Met verlies",
-          "Nee",
-          "Foto's"
-        ]
+        "cells": ["Met verlies", "Nee", "Foto's"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Met of zonder verlies",
-          "Ja, geleidelijk",
-          "Afbeeldingen op webpagina's"
-        ]
+        "cells": ["Met of zonder verlies", "Ja, geleidelijk", "Afbeeldingen op webpagina's"]
       },
       {
         "label": "GIF",
-        "cells": [
-          "Verliesloos, 256 kleuren",
-          "Alleen aan of uit",
-          "Kleine animaties"
-        ]
+        "cells": ["Verliesloos, 256 kleuren", "Alleen aan of uit", "Kleine animaties"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/webp",
-    "formats/gif"
-  ],
+  "related": ["formats/jpg", "formats/webp", "formats/gif"],
   "faq": [
     {
       "q": "Kan ik een PNG-achtergrond transparant maken?",

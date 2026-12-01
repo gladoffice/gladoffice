@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Escrito por",
-      "Contém",
-      "Melhor para"
-    ],
+    "columns": ["Formato", "Escrito por", "Contém", "Melhor para"],
     "rows": [
       {
         "label": "ABC",
@@ -87,11 +82,7 @@
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Instrumentos e sequenciadores",
-          "Notas como executadas",
-          "Reprodução"
-        ]
+        "cells": ["Instrumentos e sequenciadores", "Notas como executadas", "Reprodução"]
       }
     ]
   },
@@ -105,9 +96,5 @@
       "a": "Ele as mostra acima da pauta, mas elas não soam sozinhas. Adicione uma faixa de acompanhamento na aba **Faixas**, como uma base sustentada ou linha de baixo, e ela tocará a partir desses acordes."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/txt"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
 }

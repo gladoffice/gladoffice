@@ -68,20 +68,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kontur",
-      "Terkompresi",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Kontur", "Terkompresi", "Cocok untuk"],
     "rows": [
       {
         "label": "TTF",
-        "cells": [
-          "TrueType (kurva kuadratik)",
-          "Tidak",
-          "Dipasang di komputer"
-        ]
+        "cells": ["TrueType (kurva kuadratik)", "Tidak", "Dipasang di komputer"]
       },
       {
         "label": "OTF",
@@ -93,19 +84,11 @@
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Keduanya, dalam pembungkus web",
-          "Ya, Brotli",
-          "Situs web"
-        ]
+        "cells": ["Keduanya, dalam pembungkus web", "Ya, Brotli", "Situs web"]
       }
     ]
   },
-  "related": [
-    "formats/otf",
-    "formats/woff2",
-    "formats/woff"
-  ],
+  "related": ["formats/otf", "formats/woff2", "formats/woff"],
   "faq": [
     {
       "q": "Mengapa TTF saya tidak dapat dibuka?",

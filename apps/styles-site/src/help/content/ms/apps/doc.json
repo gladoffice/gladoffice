@@ -3,13 +3,7 @@
   "description": "Tulis dan edit dokumen Word dalam pelayar. Buka DOCX, DOC, ODT dan RTF, jejaki perubahan dan eksport PDF, HTML atau EPUB. Tanpa muat naik atau akaun.",
   "h1": "Tulis dan edit dokumen Word dalam pelayar",
   "lead": "Buka fail DOCX, DOC, ODT dan RTF, edit dengan komen dan perubahan dijejaki, kemudian eksport PDF, halaman web dan e-buku.",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "Format lama",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

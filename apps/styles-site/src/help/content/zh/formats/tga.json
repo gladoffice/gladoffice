@@ -66,36 +66,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "压缩方式",
-      "Alpha通道",
-      "典型用途"
-    ],
+    "columns": ["格式", "压缩方式", "Alpha通道", "典型用途"],
     "rows": [
       {
         "label": "TGA",
-        "cells": [
-          "无压缩或游程编码",
-          "支持",
-          "游戏纹理、渲染帧"
-        ]
+        "cells": ["无压缩或游程编码", "支持", "游戏纹理、渲染帧"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "无损压缩（Deflate）",
-          "支持",
-          "网页和屏幕截图"
-        ]
+        "cells": ["无损压缩（Deflate）", "支持", "网页和屏幕截图"]
       },
       {
         "label": "BMP",
-        "cells": [
-          "通常没有",
-          "很少",
-          "Windows程序"
-        ]
+        "cells": ["通常没有", "很少", "Windows程序"]
       }
     ]
   },
@@ -105,9 +88,5 @@
       "a": "可以。`gladoffice convert texture.tga texture.png`会在你的电脑上写出一个PNG文件，同一条命令也能把PNG、JPG、WebP、GIF、PSD、TIFF或BMP转成TGA。"
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/psd"
-  ]
+  "related": ["formats/png", "formats/bmp", "formats/psd"]
 }

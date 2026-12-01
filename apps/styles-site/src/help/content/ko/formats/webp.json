@@ -67,50 +67,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "압축",
-      "투명도",
-      "애니메이션"
-    ],
+    "columns": ["형식", "압축", "투명도", "애니메이션"],
     "rows": [
       {
         "label": "WebP",
-        "cells": [
-          "손실 또는 무손실",
-          "지원",
-          "지원"
-        ]
+        "cells": ["손실 또는 무손실", "지원", "지원"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "손실",
-          "없음",
-          "없음"
-        ]
+        "cells": ["손실", "없음", "없음"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "무손실",
-          "지원",
-          "APNG로만"
-        ]
+        "cells": ["무손실", "지원", "APNG로만"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "손실 또는 무손실",
-          "지원",
-          "지원"
-        ]
+        "cells": ["손실 또는 무손실", "지원", "지원"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/png",
-    "formats/avif"
-  ]
+  "related": ["formats/jpg", "formats/png", "formats/avif"]
 }

@@ -65,44 +65,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Chứa mã",
-      "Chứa kết quả",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Chứa mã", "Chứa kết quả", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "IPYNB",
-        "cells": [
-          "Có, trong các ô",
-          "Có, lưu cùng tệp",
-          "Chia sẻ phân tích cùng kết quả"
-        ]
+        "cells": ["Có, trong các ô", "Có, lưu cùng tệp", "Chia sẻ phân tích cùng kết quả"]
       },
       {
         "label": "PY",
-        "cells": [
-          "Có, một tập lệnh",
-          "Không",
-          "Chạy mã và kiểm soát phiên bản"
-        ]
+        "cells": ["Có, một tập lệnh", "Không", "Chạy mã và kiểm soát phiên bản"]
       },
       {
         "label": "HTML",
-        "cells": [
-          "Dạng văn bản",
-          "Có, dạng trang",
-          "Chia sẻ kết quả với người không dùng Jupyter"
-        ]
+        "cells": ["Dạng văn bản", "Có, dạng trang", "Chia sẻ kết quả với người không dùng Jupyter"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Dạng văn bản",
-          "Văn bản và ảnh",
-          "In và báo cáo cố định"
-        ]
+        "cells": ["Dạng văn bản", "Văn bản và ảnh", "In và báo cáo cố định"]
       }
     ]
   },
@@ -120,9 +99,5 @@
       "a": "Có. Tệp nbformat 3, định dạng notebook IPython cũ, được nâng cấp khi đọc."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/json",
-    "formats/md"
-  ]
+  "related": ["formats/py", "formats/json", "formats/md"]
 }

@@ -73,36 +73,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Codec",
-      "Dimensioni per la stessa foto",
-      "Si apre in"
-    ],
+    "columns": ["Formato", "Codec", "Dimensioni per la stessa foto", "Si apre in"],
     "rows": [
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "Circa metà di JPG",
-          "Dispositivi Apple, Safari, alcuni sistemi"
-        ]
+        "cells": ["HEVC", "Circa metà di JPG", "Dispositivi Apple, Safari, alcuni sistemi"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "Riferimento",
-          "Ovunque"
-        ]
+        "cells": ["JPEG", "Riferimento", "Ovunque"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "Circa metà di JPG o meno",
-          "Browser attuali"
-        ]
+        "cells": ["AV1", "Circa metà di JPG o meno", "Browser attuali"]
       }
     ]
   },
@@ -116,9 +99,5 @@
       "a": "Sì, dopo aver installato GladOffice come app web: registra `.heic` e `.heif` per aprirli con l'app."
     }
   ],
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/png"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/png"]
 }

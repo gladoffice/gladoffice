@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Geschreven door",
-      "Bevat",
-      "Geschikt voor"
-    ],
+    "columns": ["Formaat", "Geschreven door", "Bevat", "Geschikt voor"],
     "rows": [
       {
         "label": "ABC",
@@ -87,11 +82,7 @@
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Instrumenten en sequencers",
-          "Noten zoals gespeeld",
-          "Afspelen"
-        ]
+        "cells": ["Instrumenten en sequencers", "Noten zoals gespeeld", "Afspelen"]
       }
     ]
   },
@@ -105,9 +96,5 @@
       "a": "Die worden boven de notenbalk getoond, maar klinken niet vanzelf. Voeg op het tabblad **Sporen** een begeleidingsspoor toe, zoals een pad of baslijn, en dat speelt op basis van die akkoorden."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/txt"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
 }

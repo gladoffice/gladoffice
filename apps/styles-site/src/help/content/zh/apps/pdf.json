@@ -3,13 +3,7 @@
   "description": "编辑PDF文本，填写和签署表单，合并、拆分、压缩文件，识别扫描文本，并转换为Word、Excel或PowerPoint。在浏览器中运行。",
   "h1": "无需上传，即可编辑、签署和转换PDF",
   "lead": "**免费PDF编辑器。** 修改文本，填写和签署表单，添加批注，合并和拆分文件，识别扫描文本，并转换为Word、Excel或PowerPoint。",
-  "fan": [
-    "docx",
-    "xlsx",
-    "pdf",
-    "pptx",
-    "jpg"
-  ],
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
   "glance": [
     {
       "label": "可生成PDF的来源格式",
@@ -144,11 +138,5 @@
       "a": "不是。**签名**只是在页面上放置签名图片。如需让阅读器可以验证文件是否被修改，请选择“保护 › **签名**”并使用数字证书。"
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/slides",
-    "apps/image",
-    "apps/ebook"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
 }

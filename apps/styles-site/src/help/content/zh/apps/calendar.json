@@ -3,13 +3,7 @@
   "description": "在浏览器中以列表或月视图查看.ics日历，查看.vcf联系人及其详细信息。将日程或联系人导出为CSV或Excel。无需注册账号。",
   "h1": "查看ICS日历和VCF联系人，并导出为电子表格",
   "lead": "打开日历文件，按日期或月视图查看日程；打开联系人文件，查看每张名片。两者都可保存为CSV或XLSX，每条日程或联系人占一行。",
-  "fan": [
-    "vcf",
-    "csv",
-    "ics",
-    "xlsx",
-    "eml"
-  ],
+  "fan": ["vcf", "csv", "ics", "xlsx", "eml"],
   "glance": [
     {
       "label": "编辑日程或联系人",
@@ -110,9 +104,5 @@
       "a": "以`=`、`@`或加减号后跟字母开头的值，可能在电子表格中作为公式运行，因此会加上前导单引号，以文本形式写入。`+1 555 0100`等普通电话号码会原样写入。"
     }
   ],
-  "related": [
-    "apps/sheet",
-    "apps/email",
-    "apps/text"
-  ]
+  "related": ["apps/sheet", "apps/email", "apps/text"]
 }

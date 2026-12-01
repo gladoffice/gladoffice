@@ -63,44 +63,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kontener",
-      "Dźwięk",
-      "Nuty"
-    ],
+    "columns": ["Format", "Kontener", "Dźwięk", "Nuty"],
     "rows": [
       {
         "label": "M4A",
-        "cells": [
-          "MP4",
-          "AAC lub Apple Lossless",
-          "Tagi i okładka w pliku"
-        ]
+        "cells": ["MP4", "AAC lub Apple Lossless", "Tagi i okładka w pliku"]
       },
       {
         "label": "AAC",
-        "cells": [
-          "Brak (ramki ADTS)",
-          "AAC",
-          "Surowy strumień; mało miejsca na tagi"
-        ]
+        "cells": ["Brak (ramki ADTS)", "AAC", "Surowy strumień; mało miejsca na tagi"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "Wideo z dźwiękiem",
-          "Ten sam kontener ze ścieżką obrazu"
-        ]
+        "cells": ["MP4", "Wideo z dźwiękiem", "Ten sam kontener ze ścieżką obrazu"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Brak (ramki MP3)",
-          "MP3",
-          "Działa na większej liczbie starszych urządzeń"
-        ]
+        "cells": ["Brak (ramki MP3)", "MP3", "Działa na większej liczbie starszych urządzeń"]
       }
     ]
   },
@@ -114,9 +93,5 @@
       "a": "Nie po edycji. M4A zapisywany przez aplikację Audio nie ma tytułu, wykonawcy ani okładki. Zapis bez zmian je zachowuje."
     }
   ],
-  "related": [
-    "formats/aac",
-    "formats/mp3",
-    "formats/mp4"
-  ]
+  "related": ["formats/aac", "formats/mp3", "formats/mp4"]
 }

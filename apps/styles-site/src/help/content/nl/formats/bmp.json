@@ -49,42 +49,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Compressie",
-      "Transparantie",
-      "Gebruikelijke grootte"
-    ],
+    "columns": ["Formaat", "Compressie", "Transparantie", "Gebruikelijke grootte"],
     "rows": [
       {
         "label": "BMP",
-        "cells": [
-          "Meestal geen",
-          "Alleen in 32-bits varianten",
-          "Grootst"
-        ]
+        "cells": ["Meestal geen", "Alleen in 32-bits varianten", "Grootst"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Verliesvrij",
-          "Ja",
-          "Veel kleiner"
-        ]
+        "cells": ["Verliesvrij", "Ja", "Veel kleiner"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Met verlies",
-          "Nee",
-          "Kleinst voor foto's"
-        ]
+        "cells": ["Met verlies", "Nee", "Kleinst voor foto's"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/ico",
-    "formats/jpg"
-  ]
+  "related": ["formats/png", "formats/ico", "formats/jpg"]
 }

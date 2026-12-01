@@ -58,12 +58,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "文本",
-      "阅读平台",
-      "适合用途"
-    ],
+    "columns": ["格式", "文本", "阅读平台", "适合用途"],
     "rows": [
       {
         "label": "EPUB",
@@ -75,27 +70,15 @@
       },
       {
         "label": "AZW3",
-        "cells": [
-          "可重排",
-          "Kindle设备和应用",
-          "通过数据线传输到Kindle"
-        ]
+        "cells": ["可重排", "Kindle设备和应用", "通过数据线传输到Kindle"]
       },
       {
         "label": "MOBI",
-        "cells": [
-          "可重排",
-          "旧版Kindle",
-          "旧Kindle书库"
-        ]
+        "cells": ["可重排", "旧版Kindle", "旧Kindle书库"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "固定页面",
-          "几乎所有平台",
-          "打印、表单、精确版式"
-        ]
+        "cells": ["固定页面", "几乎所有平台", "打印、表单、精确版式"]
       }
     ]
   },
@@ -117,11 +100,5 @@
       "a": "最常见的原因是DRM：商店购买的书籍通常只能在该商店的应用中使用，GladOffice不会打开它们。也可能是文件损坏或不完整，可以尝试重新下载。"
     }
   ],
-  "related": [
-    "formats/azw3",
-    "formats/mobi",
-    "formats/fb2",
-    "formats/cbz",
-    "formats/pdf"
-  ]
+  "related": ["formats/azw3", "formats/mobi", "formats/fb2", "formats/cbz", "formats/pdf"]
 }

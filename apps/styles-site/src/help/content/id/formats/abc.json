@@ -62,20 +62,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Ditulis oleh",
-      "Memuat",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Ditulis oleh", "Memuat", "Cocok untuk"],
     "rows": [
       {
         "label": "ABC",
-        "cells": [
-          "Orang, secara manual",
-          "Lagu, akor, dan lirik",
-          "Lagu rakyat dan berbagi cepat"
-        ]
+        "cells": ["Orang, secara manual", "Lagu, akor, dan lirik", "Lagu rakyat dan berbagi cepat"]
       },
       {
         "label": "MusicXML",
@@ -87,11 +78,7 @@
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Instrumen dan sequencer",
-          "Not sesuai permainan",
-          "Pemutaran"
-        ]
+        "cells": ["Instrumen dan sequencer", "Not sesuai permainan", "Pemutaran"]
       }
     ]
   },
@@ -105,9 +92,5 @@
       "a": "Simbol ditampilkan di atas paranada, tetapi tidak berbunyi sendiri. Tambahkan trek pengiring di tab **Trek**, seperti pad atau bas, dan trek akan mengikuti akor tersebut."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/txt"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
 }

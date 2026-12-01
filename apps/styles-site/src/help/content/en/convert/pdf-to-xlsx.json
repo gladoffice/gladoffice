@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert PDF to Excel",
     "text": "Bank statements, price lists and reports often arrive as PDFs. Copying their tables by hand is slow and error-prone. In a spreadsheet you can sort, filter and add up the numbers.",
-    "src": [
-      "general: PDF as a fixed-layout format for statements and reports, ISO 32000"
-    ]
+    "src": ["general: PDF as a fixed-layout format for statements and reports, ISO 32000"]
   },
   "steps": [
     {
@@ -31,9 +29,7 @@
     {
       "title": "Save the workbook",
       "text": "Choose where to save `<name>.xlsx`.",
-      "src": [
-        "apps/pdf/src/app/convert/convertActions.ts toOffice"
-      ]
+      "src": ["apps/pdf/src/app/convert/convertActions.ts toOffice"]
     }
   ],
   "kept": [
@@ -57,9 +53,7 @@
     },
     {
       "text": "Text outside the tables, in column A, in page order.",
-      "src": [
-        "packages/pdf2docx/src/rebuild-xlsx/index.ts (non-table text as column-A rows)"
-      ]
+      "src": ["packages/pdf2docx/src/rebuild-xlsx/index.ts (non-table text as column-A rows)"]
     },
     {
       "text": "Repeated page headers and footers, as the print header and footer of every sheet.",

@@ -3,13 +3,7 @@
   "description": "ブラウザーでDjVuスキャンやXPS文書をページごとに読み、全ページをPDF、現在のページをPNGで保存できます。ソフトのインストール不要。",
   "h1": "DjVu・XPS文書を読んでPDFに保存",
   "lead": "DjVuの書籍やスキャン、Windowsで印刷したXPSを開き、連続スクロールでページを読めます。文書全体をPDF、現在のページをPNGに保存できます。",
-  "fan": [
-    "djv",
-    "djvu",
-    "pdf",
-    "xps",
-    "oxps"
-  ],
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
   "glance": [
     {
       "label": "開けない形式",
@@ -90,9 +84,5 @@
       "a": "ウェブアドレスへのリンクは、クリックすると新しいタブで開きます。他の種類のリンクは無視します。"
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/ebook",
-    "apps/cad"
-  ]
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
 }

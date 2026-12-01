@@ -45,39 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "開いたときの内容",
-      "マクロ"
-    ],
+    "columns": ["形式", "開いたときの内容", "マクロ"],
     "rows": [
       {
         "label": "XLTX",
-        "cells": [
-          "新しいブック",
-          "なし"
-        ]
+        "cells": ["新しいブック", "なし"]
       },
       {
         "label": "XLTM",
-        "cells": [
-          "新しいマクロ有効ブック",
-          "あり"
-        ]
+        "cells": ["新しいマクロ有効ブック", "あり"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "元のファイル自体",
-          "なし"
-        ]
+        "cells": ["元のファイル自体", "なし"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/dotx",
-    "formats/potx"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
 }

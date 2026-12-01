@@ -55,12 +55,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Kiểu dữ liệu",
-      "Lồng nhau",
-      "Công dụng phổ biến"
-    ],
+    "columns": ["Định dạng", "Kiểu dữ liệu", "Lồng nhau", "Công dụng phổ biến"],
     "rows": [
       {
         "label": "TOML",
@@ -80,26 +75,13 @@
       },
       {
         "label": "YAML",
-        "cells": [
-          "Chuỗi, số, danh sách, ánh xạ, null",
-          "Thụt lề",
-          "Quy trình CI, Kubernetes"
-        ]
+        "cells": ["Chuỗi, số, danh sách, ánh xạ, null", "Thụt lề", "Quy trình CI, Kubernetes"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "Chuỗi, số, danh sách, đối tượng, null",
-          "Ngoặc",
-          "API web, `package.json`"
-        ]
+        "cells": ["Chuỗi, số, danh sách, đối tượng, null", "Ngoặc", "API web, `package.json`"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/ini",
-    "formats/py"
-  ]
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
 }

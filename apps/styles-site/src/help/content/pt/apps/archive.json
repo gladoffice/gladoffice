@@ -3,12 +3,7 @@
   "description": "Veja o conteúdo de ZIP, 7z, TAR, GZ e TGZ no navegador, abra arquivos no app correspondente, extraia pastas e salve como ZIP. Grátis, sem envio nem conta.",
   "h1": "Abra e extraia arquivos ZIP, 7z, TAR e GZ no navegador",
   "lead": "Veja todos os arquivos de um pacote, abra um no app correspondente com um clique duplo, extraia alguns ou todos e transforme um 7z ou TAR em ZIP.",
-  "fan": [
-    "tar",
-    "7z",
-    "zip",
-    "gz"
-  ],
+  "fan": ["tar", "7z", "zip", "gz"],
   "glance": [
     {
       "label": "Extrai",
@@ -106,9 +101,5 @@
       "a": "Não. O app Arquivo compactado é um visualizador: nunca altera o pacote. Você pode extrair os arquivos e salvar o pacote inteiro como ZIP."
     }
   ],
-  "related": [
-    "apps/ebook",
-    "apps/doc",
-    "apps/image"
-  ]
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
 }

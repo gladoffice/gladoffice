@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Compressie",
-      "Versleuteling",
-      "In GladOffice"
-    ],
+    "columns": ["Formaat", "Compressie", "Versleuteling", "In GladOffice"],
     "rows": [
       {
         "label": "7z",
@@ -94,11 +89,7 @@
       },
       {
         "label": "RAR",
-        "cells": [
-          "Eigen methode",
-          "AES",
-          "Wordt niet geopend"
-        ]
+        "cells": ["Eigen methode", "AES", "Wordt niet geopend"]
       }
     ]
   },
@@ -112,9 +103,5 @@
       "a": "In een solid-7z is een bestand samen met andere bestanden in een blok ingepakt; het hele blok wordt uitgepakt om het te bereiken. Andere bestanden uit hetzelfde blok openen daarna meteen, omdat het blok wordt bewaard."
     }
   ],
-  "related": [
-    "formats/zip",
-    "formats/tar",
-    "formats/gz"
-  ]
+  "related": ["formats/zip", "formats/tar", "formats/gz"]
 }

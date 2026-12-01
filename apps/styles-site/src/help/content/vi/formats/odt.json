@@ -66,42 +66,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Tiêu chuẩn",
-      "Mặc định trong",
-      "Mở trong GladOffice"
-    ],
+    "columns": ["Định dạng", "Tiêu chuẩn", "Mặc định trong", "Mở trong GladOffice"],
     "rows": [
       {
         "label": "ODT",
-        "cells": [
-          "ISO/IEC 26300",
-          "LibreOffice Writer",
-          "Qua bộ chuyển đổi"
-        ]
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "Qua bộ chuyển đổi"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ISO/IEC 29500",
-          "Microsoft Word",
-          "Trực tiếp"
-        ]
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "Trực tiếp"]
       },
       {
         "label": "RTF",
-        "cells": [
-          "Đặc tả Microsoft",
-          "WordPad, TextEdit",
-          "Qua bộ chuyển đổi"
-        ]
+        "cells": ["Đặc tả Microsoft", "WordPad, TextEdit", "Qua bộ chuyển đổi"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/ods",
-    "formats/odp"
-  ]
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
 }

@@ -84,12 +84,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Mise en page",
-      "Modification",
-      "Idéal pour"
-    ],
+    "columns": ["Format", "Mise en page", "Modification", "Idéal pour"],
     "rows": [
       {
         "label": "PDF",
@@ -131,11 +126,5 @@
       "a": "Non. Une signature dessinée est une image sur la page. Une signature numérique est créée avec un certificat et indique si le fichier a changé après signature. L’application PDF crée les deux."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/epub",
-    "formats/xlsx",
-    "formats/pptx",
-    "formats/jpg"
-  ]
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
 }

@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Codec",
-      "Unggul untuk",
-      "Diputar di"
-    ],
+    "columns": ["Format", "Codec", "Unggul untuk", "Diputar di"],
     "rows": [
       {
         "label": "OGG (Vorbis)",
@@ -88,27 +83,15 @@
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Kompatibilitas",
-          "Hampir semuanya"
-        ]
+        "cells": ["MP3", "Kompatibilitas", "Hampir semuanya"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC",
-          "Musik pada laju bit sedang",
-          "Perangkat Apple dan sebagian besar browser"
-        ]
+        "cells": ["AAC", "Musik pada laju bit sedang", "Perangkat Apple dan sebagian besar browser"]
       }
     ]
   },
-  "related": [
-    "formats/opus",
-    "formats/mp3",
-    "formats/flac"
-  ],
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
   "faq": [
     {
       "q": "Apakah tag dipertahankan?",

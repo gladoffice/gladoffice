@@ -64,20 +64,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Uvnitř",
-      "Řádky na list",
-      "Otevírají"
-    ],
+    "columns": ["Formát", "Uvnitř", "Řádky na list", "Otevírají"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "Binární soubor BIFF8",
-          "65 536",
-          "Každá verze Excelu, LibreOffice"
-        ]
+        "cells": ["Binární soubor BIFF8", "65 536", "Každá verze Excelu, LibreOffice"]
       },
       {
         "label": "XLSX",
@@ -89,17 +80,9 @@
       },
       {
         "label": "XLSB",
-        "cells": [
-          "ZIP s binárními částmi",
-          "1 048 576",
-          "Excel 2007 a novější"
-        ]
+        "cells": ["ZIP s binárními částmi", "1 048 576", "Excel 2007 a novější"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

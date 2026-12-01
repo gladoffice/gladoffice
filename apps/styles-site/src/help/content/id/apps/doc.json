@@ -3,13 +3,7 @@
   "description": "Tulis dan edit dokumen Word di browser. Buka DOCX, DOC, ODT, RTF, lacak perubahan, dan ekspor PDF, HTML, atau EPUB. Tanpa unggah atau akun.",
   "h1": "Tulis dan edit dokumen Word di browser",
   "lead": "Buka berkas DOCX, DOC, ODT, dan RTF, edit dengan komentar dan pelacakan perubahan, lalu ekspor PDF, halaman web, serta buku elektronik.",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "Format lama",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

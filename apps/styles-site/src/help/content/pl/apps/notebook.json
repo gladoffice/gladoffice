@@ -3,13 +3,7 @@
   "description": "Czytaj notatniki Jupyter z wynikami, wykresami i tabelami bez Python i serwera. Zapisuj HTML, PDF lub skrypt Python. Za darmo, offline, bez wysyłania.",
   "h1": "Czytaj notatniki Jupyter bez instalowania Jupyter",
   "lead": "Otwórz `.ipynb`, aby zobaczyć Markdown, wyróżniony kod i zapisane wyniki, w tym wykresy i tabele. Zapisz jako stronę, PDF lub skrypt Python.",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "Uruchamia kod",
@@ -107,9 +101,5 @@
       "a": "Tak. Każdy notatnik w standardowym formacie otwiera się z Markdown i wynikami."
     }
   ],
-  "related": [
-    "apps/text",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

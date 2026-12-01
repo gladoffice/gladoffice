@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Compresión",
-      "Etiquetas",
-      "Ideal para"
-    ],
+    "columns": ["Formato", "Compresión", "Etiquetas", "Ideal para"],
     "rows": [
       {
         "label": "FLAC",
@@ -80,27 +75,15 @@
       },
       {
         "label": "WAV",
-        "cells": [
-          "Ninguna",
-          "Compatibilidad limitada",
-          "Grabación y edición"
-        ]
+        "cells": ["Ninguna", "Compatibilidad limitada", "Grabación y edición"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Con pérdidas",
-          "ID3",
-          "Reproducir en todas partes"
-        ]
+        "cells": ["Con pérdidas", "ID3", "Reproducir en todas partes"]
       },
       {
         "label": "Apple Lossless (M4A)",
-        "cells": [
-          "Sin pérdidas",
-          "Etiquetas MP4",
-          "Música sin pérdidas en dispositivos Apple"
-        ]
+        "cells": ["Sin pérdidas", "Etiquetas MP4", "Música sin pérdidas en dispositivos Apple"]
       }
     ]
   },
@@ -114,9 +97,5 @@
       "a": "No después de editar. El FLAC que escribe Audio solo tiene el bloque `STREAMINFO`. Guardar sin cambios vuelve a escribir el archivo original."
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/mp3",
-    "formats/ogg"
-  ]
+  "related": ["formats/wav", "formats/mp3", "formats/ogg"]
 }

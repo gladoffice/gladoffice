@@ -69,20 +69,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Codecs vidéo",
-      "Sans redevances",
-      "Se lit dans"
-    ],
+    "columns": ["Format", "Codecs vidéo", "Sans redevances", "Se lit dans"],
     "rows": [
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Oui",
-          "Navigateurs, nombreux lecteurs multimédias"
-        ]
+        "cells": ["VP8, VP9, AV1", "Oui", "Navigateurs, nombreux lecteurs multimédias"]
       },
       {
         "label": "MP4",
@@ -94,17 +85,9 @@
       },
       {
         "label": "MKV",
-        "cells": [
-          "Tous",
-          "Selon le codec",
-          "Lecteurs multimédias de bureau"
-        ]
+        "cells": ["Tous", "Selon le codec", "Lecteurs multimédias de bureau"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/gif",
-    "formats/mov"
-  ]
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
 }

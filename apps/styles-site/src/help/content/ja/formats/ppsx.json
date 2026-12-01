@@ -47,40 +47,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "PowerPointでの起動方法",
-      "中身"
-    ],
+    "columns": ["形式", "PowerPointでの起動方法", "中身"],
     "rows": [
       {
         "label": "PPSX",
-        "cells": [
-          "スライドショー",
-          "ZIP内のXMLパーツ"
-        ]
+        "cells": ["スライドショー", "ZIP内のXMLパーツ"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "編集画面",
-          "ZIP内のXMLパーツ"
-        ]
+        "cells": ["編集画面", "ZIP内のXMLパーツ"]
       },
       {
         "label": "PPS",
-        "cells": [
-          "スライドショー",
-          "PowerPoint 97〜2003のバイナリー形式"
-        ]
+        "cells": ["スライドショー", "PowerPoint 97〜2003のバイナリー形式"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/pptm",
-    "formats/potx"
-  ],
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
   "faq": [
     {
       "q": ".ppsxを.pptxに名前変更できますか？",

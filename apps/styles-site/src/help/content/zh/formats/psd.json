@@ -98,42 +98,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "图层",
-      "无损",
-      "可打开的程序"
-    ],
+    "columns": ["格式", "图层", "无损", "可打开的程序"],
     "rows": [
       {
         "label": "PSD",
-        "cells": [
-          "支持",
-          "是",
-          "Photoshop和支持图层的编辑器"
-        ]
+        "cells": ["支持", "是", "Photoshop和支持图层的编辑器"]
       },
       {
         "label": "TIFF",
-        "cells": [
-          "仅通过Photoshop扩展",
-          "是",
-          "大多数图像程序"
-        ]
+        "cells": ["仅通过Photoshop扩展", "是", "大多数图像程序"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "不支持",
-          "是",
-          "几乎所有程序"
-        ]
+        "cells": ["不支持", "是", "几乎所有程序"]
       }
     ]
   },
-  "related": [
-    "formats/tiff",
-    "formats/png",
-    "formats/jpg"
-  ]
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
 }

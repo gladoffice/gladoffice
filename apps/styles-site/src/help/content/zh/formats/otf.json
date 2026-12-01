@@ -48,36 +48,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "轮廓曲线",
-      "是否压缩",
-      "用途"
-    ],
+    "columns": ["格式", "轮廓曲线", "是否压缩", "用途"],
     "rows": [
       {
         "label": "OTF(CFF)",
-        "cells": [
-          "三次",
-          "否",
-          "安装到电脑、印刷和设计工作"
-        ]
+        "cells": ["三次", "否", "安装到电脑、印刷和设计工作"]
       },
       {
         "label": "TTF",
-        "cells": [
-          "二次",
-          "否",
-          "安装到电脑"
-        ]
+        "cells": ["二次", "否", "安装到电脑"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "两者均可",
-          "是，Brotli",
-          "网站"
-        ]
+        "cells": ["两者均可", "是，Brotli", "网站"]
       }
     ]
   },
@@ -91,9 +74,5 @@
       "a": "没有一种适合所有用途。两者保存相同类型的字体数据，区别在于轮廓绘制方式。使用字体厂商提供的文件即可，网页则选WOFF2。"
     }
   ],
-  "related": [
-    "formats/ttf",
-    "formats/woff2",
-    "formats/woff"
-  ]
+  "related": ["formats/ttf", "formats/woff2", "formats/woff"]
 }

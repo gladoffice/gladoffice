@@ -56,40 +56,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kompresja",
-      "Zastosowanie"
-    ],
+    "columns": ["Format", "Kompresja", "Zastosowanie"],
     "rows": [
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli i transformacje konturów",
-          "Współczesne witryny"
-        ]
+        "cells": ["Brotli i transformacje konturów", "Współczesne witryny"]
       },
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, osobno dla każdej tabeli",
-          "Starsze witryny, rozwiązanie awaryjne"
-        ]
+        "cells": ["zlib, osobno dla każdej tabeli", "Starsze witryny, rozwiązanie awaryjne"]
       },
       {
         "label": "TTF lub OTF",
-        "cells": [
-          "Brak",
-          "Instalacja na komputerze"
-        ]
+        "cells": ["Brak", "Instalacja na komputerze"]
       }
     ]
   },
-  "related": [
-    "formats/woff",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Czy czcionka uzyskana z WOFF2 jest taka sama jak oryginał?",

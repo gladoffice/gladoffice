@@ -64,9 +64,5 @@
       "a": "Jika medannya dipisahkan oleh koma atau tab, simpan salinan sebagai `.csv` atau `.tsv` dan buka salinan itu dalam [aplikasi Hamparan](apps/sheet), atau dalam Kod & Teks, yang memaparkan pratonton jadual."
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

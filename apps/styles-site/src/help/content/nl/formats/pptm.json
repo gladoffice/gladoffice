@@ -47,32 +47,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Bevat macro's",
-      "Opent als"
-    ],
+    "columns": ["Formaat", "Bevat macro's", "Opent als"],
     "rows": [
       {
         "label": "PPTM",
-        "cells": [
-          "Ja",
-          "Een presentatie"
-        ]
+        "cells": ["Ja", "Een presentatie"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Nee",
-          "Een presentatie"
-        ]
+        "cells": ["Nee", "Een presentatie"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "Nee",
-          "Een diavoorstelling"
-        ]
+        "cells": ["Nee", "Een diavoorstelling"]
       }
     ]
   },
@@ -86,9 +73,5 @@
       "a": "Macro's zijn programma's. Open een PPTM in PowerPoint daarom alleen van iemand die je vertrouwt en laat macro's uitgeschakeld wanneer PowerPoint ernaar vraagt. Bij bekijken in GladOffice worden geen macro's uitgevoerd."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/potx"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
 }

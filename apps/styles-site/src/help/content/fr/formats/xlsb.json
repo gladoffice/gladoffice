@@ -49,32 +49,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Stockage des cellules",
-      "Lu par"
-    ],
+    "columns": ["Format", "Stockage des cellules", "Lu par"],
     "rows": [
       {
         "label": "XLSB",
-        "cells": [
-          "Enregistrements binaires",
-          "Excel et quelques autres programmes"
-        ]
+        "cells": ["Enregistrements binaires", "Excel et quelques autres programmes"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "XML",
-          "Excel et la plupart des tableurs"
-        ]
+        "cells": ["XML", "Excel et la plupart des tableurs"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Enregistrements binaires dans un fichier",
-          "Excel et la plupart des tableurs"
-        ]
+        "cells": ["Enregistrements binaires dans un fichier", "Excel et la plupart des tableurs"]
       }
     ]
   },
@@ -88,9 +75,5 @@
       "a": "Non. GladOffice n’exécute jamais les macros, et la copie `.xlsx` ne les conserve pas."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
 }

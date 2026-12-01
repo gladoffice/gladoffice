@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Suara",
-      "Wadah",
-      "Tag dan sampul"
-    ],
+    "columns": ["Format", "Suara", "Wadah", "Tag dan sampul"],
     "rows": [
       {
         "label": "AAC",
-        "cells": [
-          "AAC",
-          "Tidak ada (bingkai ADTS)",
-          "Jarang"
-        ]
+        "cells": ["AAC", "Tidak ada (bingkai ADTS)", "Jarang"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC atau Apple Lossless",
-          "MP4",
-          "Ya"
-        ]
+        "cells": ["AAC atau Apple Lossless", "MP4", "Ya"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Tidak ada (bingkai MP3)",
-          "Ya, ID3"
-        ]
+        "cells": ["MP3", "Tidak ada (bingkai MP3)", "Ya, ID3"]
       }
     ]
   },
@@ -106,9 +89,5 @@
       "a": "Tidak di GladOffice. Aplikasi Audio mendekode suara lalu mengenkode ulang pada 192 kbit/s saat menyimpan M4A, sehingga sedikit detail hilang."
     }
   ],
-  "related": [
-    "formats/m4a",
-    "formats/mp3",
-    "formats/opus"
-  ]
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
 }

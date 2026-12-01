@@ -67,36 +67,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "ページ数",
-      "圧縮",
-      "ブラウザーで表示"
-    ],
+    "columns": ["形式", "ページ数", "圧縮", "ブラウザーで表示"],
     "rows": [
       {
         "label": "TIFF",
-        "cells": [
-          "1ページ以上",
-          "なし、可逆圧縮、またはJPEG",
-          "Safariのみ"
-        ]
+        "cells": ["1ページ以上", "なし、可逆圧縮、またはJPEG", "Safariのみ"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "1ページ",
-          "可逆圧縮",
-          "すべて"
-        ]
+        "cells": ["1ページ", "可逆圧縮", "すべて"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "複数",
-          "さまざま",
-          "すべてのPDFビューアー"
-        ]
+        "cells": ["複数", "さまざま", "すべてのPDFビューアー"]
       }
     ]
   },
@@ -114,9 +97,5 @@
       "a": "はい。GladOfficeをウェブアプリとしてインストールすると、システムのファイルマネージャーから`.tif`や`.tiff`をGladOfficeで開けます。"
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/jpg",
-    "formats/pdf"
-  ]
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
 }

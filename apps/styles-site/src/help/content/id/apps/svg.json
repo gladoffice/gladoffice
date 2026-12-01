@@ -3,13 +3,7 @@
   "description": "Gambar bentuk dan jalur vektor, animasikan dengan linimasa keyframe, atur kerangka tokoh, dan ekspor SVG, PNG, Lottie, MP4, atau GIF di browser.",
   "h1": "Gambar dan animasikan grafik SVG di browser",
   "lead": "Gambar dengan bentuk, jalur, dan teks, lalu animasikan pada linimasa. Berkas tersimpan berupa `.svg` biasa yang dapat ditampilkan dan diputar setiap browser; editor Vektor SVG membukanya kembali beserta keyframe-nya.",
-  "fan": [
-    "png",
-    "gif",
-    "svg",
-    "json",
-    "mp4"
-  ],
+  "fan": ["png", "gif", "svg", "json", "mp4"],
   "glance": [
     {
       "label": "Mode",
@@ -134,9 +128,5 @@
       "a": "Keduanya memerlukan gerakan. Gambar tanpa keyframe menampilkan \"Tambahkan animasi untuk mengekspor video atau GIF.\" Beralih ke Animasi dan ubah sesuatu pada waktu lain di linimasa terlebih dahulu."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/movie",
-    "apps/image"
-  ]
+  "related": ["apps/design", "apps/movie", "apps/image"]
 }

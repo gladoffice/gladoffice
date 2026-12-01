@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert WOFF to TTF",
     "text": "WOFF is a wrapper for the web: computers do not install it and design programs do not load it. Inside is an ordinary TrueType or OpenType font, with each table compressed by zlib.",
-    "src": [
-      "general: W3C WOFF File Format 1.0; operating system font support"
-    ]
+    "src": ["general: W3C WOFF File Format 1.0; operating system font support"]
   },
   "steps": [
     {
@@ -33,9 +31,7 @@
     {
       "title": "Save the file",
       "text": "Choose where to save. The tab stays on the WOFF, and the original file is not changed.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
@@ -48,9 +44,7 @@
     },
     {
       "text": "The outline type: TrueType gives a TTF, CFF gives an OTF.",
-      "src": [
-        "packages/viewer-font/src/viewer.svelte.ts info.cff"
-      ]
+      "src": ["packages/viewer-font/src/viewer.svelte.ts info.cff"]
     },
     {
       "text": "Glyphs, hinting, kerning, OpenType features, names and licence text.",
@@ -70,15 +64,11 @@
     },
     {
       "text": "The table checksums and the `head` checksum adjustment are written anew for the rebuilt file.",
-      "src": [
-        "packages/viewer-font/src/sfnt.ts writeSfnt"
-      ]
+      "src": ["packages/viewer-font/src/sfnt.ts writeSfnt"]
     },
     {
       "text": "The file is larger, because the tables are no longer compressed.",
-      "src": [
-        "general: W3C WOFF File Format 1.0, zlib compression"
-      ]
+      "src": ["general: W3C WOFF File Format 1.0, zlib compression"]
     }
   ],
   "related": [

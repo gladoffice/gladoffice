@@ -72,9 +72,5 @@
       "a": "Non. Il colore la syntaxe et associe les crochets, mais n’a ni analyseur de qualité du code ni outil de formatage."
     }
   ],
-  "related": [
-    "formats/html",
-    "formats/js",
-    "formats/ts"
-  ]
+  "related": ["formats/html", "formats/js", "formats/ts"]
 }

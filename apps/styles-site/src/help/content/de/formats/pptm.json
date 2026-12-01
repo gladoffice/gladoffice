@@ -47,32 +47,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Enthält Makros",
-      "Öffnet als"
-    ],
+    "columns": ["Format", "Enthält Makros", "Öffnet als"],
     "rows": [
       {
         "label": "PPTM",
-        "cells": [
-          "Ja",
-          "Präsentation"
-        ]
+        "cells": ["Ja", "Präsentation"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Nein",
-          "Präsentation"
-        ]
+        "cells": ["Nein", "Präsentation"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "Nein",
-          "Bildschirmpräsentation"
-        ]
+        "cells": ["Nein", "Bildschirmpräsentation"]
       }
     ]
   },
@@ -86,9 +73,5 @@
       "a": "Makros sind Programme. Öffnen Sie eine PPTM in PowerPoint deshalb nur von vertrauenswürdigen Personen und lassen Sie Makros deaktiviert, wenn PowerPoint fragt. Das Betrachten in GladOffice führt keine Makros aus."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/potx"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
 }

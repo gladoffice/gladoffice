@@ -67,44 +67,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Màu",
-      "Độ trong suốt",
-      "Hoạt ảnh"
-    ],
+    "columns": ["Định dạng", "Màu", "Độ trong suốt", "Hoạt ảnh"],
     "rows": [
       {
         "label": "GIF",
-        "cells": [
-          "Tối đa 256 mỗi khung",
-          "Có hoặc không",
-          "Có"
-        ]
+        "cells": ["Tối đa 256 mỗi khung", "Có hoặc không", "Có"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Hàng triệu",
-          "Mượt",
-          "Chỉ ở dạng APNG"
-        ]
+        "cells": ["Hàng triệu", "Mượt", "Chỉ ở dạng APNG"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Hàng triệu",
-          "Mượt",
-          "Có"
-        ]
+        "cells": ["Hàng triệu", "Mượt", "Có"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/webp",
-    "formats/mp4"
-  ],
+  "related": ["formats/png", "formats/webp", "formats/mp4"],
   "faq": [
     {
       "q": "Tôi có thể đổi tốc độ hoạt ảnh không?",

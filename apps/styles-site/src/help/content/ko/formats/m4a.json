@@ -63,44 +63,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "컨테이너",
-      "소리",
-      "참고"
-    ],
+    "columns": ["형식", "컨테이너", "소리", "참고"],
     "rows": [
       {
         "label": "M4A",
-        "cells": [
-          "MP4",
-          "AAC 또는 Apple Lossless",
-          "파일에 태그와 표지 포함"
-        ]
+        "cells": ["MP4", "AAC 또는 Apple Lossless", "파일에 태그와 표지 포함"]
       },
       {
         "label": "AAC",
-        "cells": [
-          "없음(ADTS 프레임)",
-          "AAC",
-          "원시 스트림, 태그 공간이 적음"
-        ]
+        "cells": ["없음(ADTS 프레임)", "AAC", "원시 스트림, 태그 공간이 적음"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "소리와 함께 있는 동영상",
-          "영상 트랙을 담은 같은 컨테이너"
-        ]
+        "cells": ["MP4", "소리와 함께 있는 동영상", "영상 트랙을 담은 같은 컨테이너"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "없음(MP3 프레임)",
-          "MP3",
-          "더 많은 구형 기기에서 재생"
-        ]
+        "cells": ["없음(MP3 프레임)", "MP3", "더 많은 구형 기기에서 재생"]
       }
     ]
   },
@@ -114,9 +93,5 @@
       "a": "편집 후에는 유지되지 않습니다. 오디오 앱이 기록하는 M4A에는 제목, 아티스트나 표지가 없습니다. 변경 없이 저장하면 유지됩니다."
     }
   ],
-  "related": [
-    "formats/aac",
-    "formats/mp3",
-    "formats/mp4"
-  ]
+  "related": ["formats/aac", "formats/mp3", "formats/mp4"]
 }

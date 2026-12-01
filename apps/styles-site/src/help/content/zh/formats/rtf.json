@@ -62,42 +62,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "文件类型",
-      "格式支持",
-      "图像"
-    ],
+    "columns": ["格式", "文件类型", "格式支持", "图像"],
     "rows": [
       {
         "label": "RTF",
-        "cells": [
-          "带控制字的纯文本",
-          "常见格式、表格",
-          "十六进制文本，体积大"
-        ]
+        "cells": ["带控制字的纯文本", "常见格式、表格", "十六进制文本，体积大"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "XML组成的ZIP",
-          "Word的全部格式",
-          "压缩文件"
-        ]
+        "cells": ["XML组成的ZIP", "Word的全部格式", "压缩文件"]
       },
       {
         "label": "TXT",
-        "cells": [
-          "纯文本",
-          "无",
-          "无"
-        ]
+        "cells": ["纯文本", "无", "无"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/doc",
-    "formats/txt"
-  ]
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
 }

@@ -74,36 +74,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Jenis berkas",
-      "Dibuat untuk",
-      "Tata letak dapat diedit"
-    ],
+    "columns": ["Format", "Jenis berkas", "Dibuat untuk", "Tata letak dapat diedit"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP berisi XML",
-          "Word sejak 2007",
-          "Ya"
-        ]
+        "cells": ["ZIP berisi XML", "Word sejak 2007", "Ya"]
       },
       {
         "label": "DOC",
-        "cells": [
-          "Biner",
-          "Word 97 hingga 2003",
-          "Ya"
-        ]
+        "cells": ["Biner", "Word 97 hingga 2003", "Ya"]
       },
       {
         "label": "ODT",
-        "cells": [
-          "ZIP berisi XML",
-          "LibreOffice dan program ODF lain",
-          "Ya"
-        ]
+        "cells": ["ZIP berisi XML", "LibreOffice dan program ODF lain", "Ya"]
       },
       {
         "label": "RTF",
@@ -115,11 +98,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Halaman tetap",
-          "Membaca dan mencetak",
-          "Tidak"
-        ]
+        "cells": ["Halaman tetap", "Membaca dan mencetak", "Tidak"]
       }
     ]
   },
@@ -133,11 +112,5 @@
       "a": "Biasanya font yang disebut dokumen tidak terpasang di sana dan digantikan font lain. Aplikasi Dokumen memberi tahu font yang hilang dan memakai pengganti berlebar sama untuk font Office umum."
     }
   ],
-  "related": [
-    "formats/doc",
-    "formats/odt",
-    "formats/docm",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
 }

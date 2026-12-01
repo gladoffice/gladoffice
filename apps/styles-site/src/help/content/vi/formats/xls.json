@@ -64,20 +64,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Bên trong",
-      "Số hàng mỗi trang tính",
-      "Được mở bởi"
-    ],
+    "columns": ["Định dạng", "Bên trong", "Số hàng mỗi trang tính", "Được mở bởi"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "Tệp nhị phân BIFF8",
-          "65,536",
-          "Mọi phiên bản Excel, LibreOffice"
-        ]
+        "cells": ["Tệp nhị phân BIFF8", "65,536", "Mọi phiên bản Excel, LibreOffice"]
       },
       {
         "label": "XLSX",
@@ -89,17 +80,9 @@
       },
       {
         "label": "XLSB",
-        "cells": [
-          "ZIP chứa các phần nhị phân",
-          "1,048,576",
-          "Excel 2007 trở lên"
-        ]
+        "cells": ["ZIP chứa các phần nhị phân", "1,048,576", "Excel 2007 trở lên"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

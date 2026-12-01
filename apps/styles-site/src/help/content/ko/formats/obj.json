@@ -65,44 +65,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "종류",
-      "색상과 텍스처",
-      "일반적인 용도"
-    ],
+    "columns": ["형식", "종류", "색상과 텍스처", "일반적인 용도"],
     "rows": [
       {
         "label": "OBJ",
-        "cells": [
-          "텍스트",
-          "별도 `.mtl` 파일",
-          "3D 프로그램 간 모델 이동"
-        ]
+        "cells": ["텍스트", "별도 `.mtl` 파일", "3D 프로그램 간 모델 이동"]
       },
       {
         "label": "STL",
-        "cells": [
-          "텍스트 또는 바이너리",
-          "없음",
-          "3D 프린팅"
-        ]
+        "cells": ["텍스트 또는 바이너리", "없음", "3D 프린팅"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "바이너리",
-          "파일 내부",
-          "웹, AR과 게임"
-        ]
+        "cells": ["바이너리", "파일 내부", "웹, AR과 게임"]
       }
     ]
   },
-  "related": [
-    "formats/stl",
-    "formats/glb",
-    "formats/gltf"
-  ],
+  "related": ["formats/stl", "formats/glb", "formats/gltf"],
   "faq": [
     {
       "q": "OBJ는 어떤 단위를 사용하나요?",

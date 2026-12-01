@@ -3,12 +3,7 @@
   "description": "Przeglądaj GLB, glTF, OBJ i STL: obrót, siatka, rozmiar, liczba trójkątów. Konwertuj między GLB, OBJ i STL. Za darmo, bez wysyłania.",
   "h1": "Przeglądaj i konwertuj modele 3D w przeglądarce",
   "lead": "Otwórz GLB, glTF, OBJ lub STL, obracaj, sprawdzaj rozmiar i trójkąty, zapisuj jako GLB, OBJ lub STL.",
-  "fan": [
-    "obj",
-    "gltf",
-    "glb",
-    "stl"
-  ],
+  "fan": ["obj", "gltf", "glb", "stl"],
   "glance": [
     {
       "label": "Pliki glTF",
@@ -107,9 +102,5 @@
       "a": "Nie. Aplikacja Model 3D przegląda i konwertuje. Jej menu Plik ma Otwórz i Zapisz jako, ale nie Zapisz."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/image",
-    "apps/design"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

@@ -56,36 +56,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Standaard",
-      "Leesbaar als tekst",
-      "Opent in"
-    ],
+    "columns": ["Formaat", "Standaard", "Leesbaar als tekst", "Opent in"],
     "rows": [
       {
         "label": "MSG",
-        "cells": [
-          "Microsoft-formaat",
-          "Nee, binair",
-          "Outlook, de E-mail-app van GladOffice"
-        ]
+        "cells": ["Microsoft-formaat", "Nee, binair", "Outlook, de E-mail-app van GladOffice"]
       },
       {
         "label": "EML",
-        "cells": [
-          "Internetstandaard",
-          "Ja",
-          "De meeste e-mailprogramma's"
-        ]
+        "cells": ["Internetstandaard", "Ja", "De meeste e-mailprogramma's"]
       },
       {
         "label": "PST",
-        "cells": [
-          "Microsoft-formaat",
-          "Nee, binair",
-          "Outlook (een hele mailbox)"
-        ]
+        "cells": ["Microsoft-formaat", "Nee, binair", "Outlook (een hele mailbox)"]
       }
     ]
   },
@@ -103,9 +86,5 @@
       "a": "De E-mail-app zet die om naar een `.eml`-bijlage die je in een nieuw tabblad kunt openen of opslaan."
     }
   ],
-  "related": [
-    "formats/eml",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
 }

@@ -62,20 +62,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "ヘッダー",
-      "位置とスタイル",
-      "利用環境"
-    ],
+    "columns": ["形式", "ヘッダー", "位置とスタイル", "利用環境"],
     "rows": [
       {
         "label": "WebVTT",
-        "cells": [
-          "`WEBVTT`行",
-          "キュー設定、クラス、CSS",
-          "ブラウザーのHTML動画、ストリーミング"
-        ]
+        "cells": ["`WEBVTT`行", "キュー設定、クラス、CSS", "ブラウザーのHTML動画、ストリーミング"]
       },
       {
         "label": "SRT",
@@ -87,11 +78,7 @@
       }
     ]
   },
-  "related": [
-    "formats/srt",
-    "formats/webm",
-    "formats/mp4"
-  ],
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
   "faq": [
     {
       "q": "GladOfficeで動画にこの字幕を付けて見られますか？",

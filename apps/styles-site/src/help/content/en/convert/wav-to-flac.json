@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert WAV to FLAC",
     "text": "FLAC stores exactly the same samples as a WAV in roughly half the space, and has room for tags and a cover. It is the usual format for keeping recordings and music collections without loss.",
-    "src": [
-      "general: FLAC compression and use, RFC 9639 and Xiph.Org"
-    ]
+    "src": ["general: FLAC compression and use, RFC 9639 and Xiph.Org"]
   },
   "steps": [
     {
@@ -58,9 +56,7 @@
     },
     {
       "text": "Every channel, up to eight.",
-      "src": [
-        "packages/music-core/src/flac.ts encodeFlac 1 to 8 channels"
-      ]
+      "src": ["packages/music-core/src/flac.ts encodeFlac 1 to 8 channels"]
     }
   ],
   "changes": [
@@ -73,15 +69,11 @@
     },
     {
       "text": "An 8-bit WAV is written as 16-bit FLAC.",
-      "src": [
-        "packages/audio-core/src/wav.ts readWav Math.max(16, bits)"
-      ]
+      "src": ["packages/audio-core/src/wav.ts readWav Math.max(16, bits)"]
     },
     {
       "text": "The FLAC has no tags or cover; its only metadata block is `STREAMINFO` with an MD5 sum of the sound.",
-      "src": [
-        "packages/music-core/src/flac.ts STREAMINFO is the only metadata block"
-      ]
+      "src": ["packages/music-core/src/flac.ts STREAMINFO is the only metadata block"]
     }
   ],
   "sections": [
@@ -108,9 +100,7 @@
     {
       "q": "Does the FLAC play everywhere?",
       "a": "It plays in most music players and current browsers. Some older devices and car stereos need MP3 instead.",
-      "src": [
-        "general: FLAC player support"
-      ]
+      "src": ["general: FLAC player support"]
     }
   ]
 }

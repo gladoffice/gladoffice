@@ -63,32 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Copia por cable a Kindle",
-      "Se abre en GladOffice"
-    ],
+    "columns": ["Formato", "Copia por cable a Kindle", "Se abre en GladOffice"],
     "rows": [
       {
         "label": "AZW3",
-        "cells": [
-          "Sí",
-          "Sí, sin DRM"
-        ]
+        "cells": ["Sí", "Sí, sin DRM"]
       },
       {
         "label": "MOBI",
-        "cells": [
-          "Sí",
-          "Sí, sin DRM"
-        ]
+        "cells": ["Sí", "Sí, sin DRM"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "No",
-          "Sí, sin DRM"
-        ]
+        "cells": ["No", "Sí, sin DRM"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "AZW3, también llamado KF8, que los Kindle leen desde un archivo copiado por cable. GladOffice no escribe el formato antiguo MOBI ni KFX."
     }
   ],
-  "related": [
-    "formats/mobi",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/mobi", "formats/epub", "formats/fb2"]
 }

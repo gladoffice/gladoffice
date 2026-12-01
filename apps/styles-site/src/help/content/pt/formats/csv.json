@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Delimitador",
-      "Formatação e fórmulas",
-      "Tabelas por arquivo"
-    ],
+    "columns": ["Formato", "Delimitador", "Formatação e fórmulas", "Tabelas por arquivo"],
     "rows": [
       {
         "label": "CSV",
-        "cells": [
-          "Vírgula (às vezes ponto e vírgula)",
-          "Não",
-          "Uma"
-        ]
+        "cells": ["Vírgula (às vezes ponto e vírgula)", "Não", "Uma"]
       },
       {
         "label": "TSV",
-        "cells": [
-          "Tabulação",
-          "Não",
-          "Uma"
-        ]
+        "cells": ["Tabulação", "Não", "Uma"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Nenhum, um ZIP de XML",
-          "Sim",
-          "Várias"
-        ]
+        "cells": ["Nenhum, um ZIP de XML", "Sim", "Várias"]
       }
     ]
   },
@@ -113,9 +96,5 @@
       "a": "O app Planilha abre até 1,048,576 linhas por planilha. Como referência, um CSV de 45 MB com um milhão de linhas mostrou suas primeiras células após 6 a 8 segundos no Chrome."
     }
   ],
-  "related": [
-    "formats/tsv",
-    "formats/xlsx",
-    "formats/json"
-  ]
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
 }

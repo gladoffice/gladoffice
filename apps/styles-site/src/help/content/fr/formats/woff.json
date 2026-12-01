@@ -48,44 +48,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Compression",
-      "S’installe sur ordinateur",
-      "Lu par les navigateurs"
-    ],
+    "columns": ["Format", "Compression", "S’installe sur ordinateur", "Lu par les navigateurs"],
     "rows": [
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, par table",
-          "Non",
-          "Tous les navigateurs actuels"
-        ]
+        "cells": ["zlib, par table", "Non", "Tous les navigateurs actuels"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli, police entière",
-          "Non",
-          "Tous les navigateurs actuels"
-        ]
+        "cells": ["Brotli, police entière", "Non", "Tous les navigateurs actuels"]
       },
       {
         "label": "TTF ou OTF",
-        "cells": [
-          "Aucune",
-          "Oui",
-          "Oui"
-        ]
+        "cells": ["Aucune", "Oui", "Oui"]
       }
     ]
   },
-  "related": [
-    "formats/woff2",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Que devient le bloc de métadonnées WOFF ?",

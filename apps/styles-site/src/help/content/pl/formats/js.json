@@ -65,10 +65,5 @@
       "a": "Nie. Nie ma formatera, lintera ani autouzupełniania; podświetla składnię i dopasowuje nawiasy."
     }
   ],
-  "related": [
-    "formats/ts",
-    "formats/json",
-    "formats/html",
-    "formats/css"
-  ]
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
 }

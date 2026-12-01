@@ -70,44 +70,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Obvyklé videokodeky",
-      "Zvuk",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Obvyklé videokodeky", "Zvuk", "Vhodné pro"],
     "rows": [
       {
         "label": "MP4",
-        "cells": [
-          "H.264, H.265, AV1",
-          "Ano",
-          "Sdílení videa, které se přehraje téměř všude"
-        ]
+        "cells": ["H.264, H.265, AV1", "Ano", "Sdílení videa, které se přehraje téměř všude"]
       },
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Ano",
-          "Video na webových stránkách bez licenčních poplatků"
-        ]
+        "cells": ["VP8, VP9, AV1", "Ano", "Video na webových stránkách bez licenčních poplatků"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "H.264, H.265, ProRes",
-          "Ano",
-          "Zařízení Apple a střih videa"
-        ]
+        "cells": ["H.264, H.265, ProRes", "Ano", "Zařízení Apple a střih videa"]
       },
       {
         "label": "GIF",
-        "cells": [
-          "Žádný (obrázkový formát)",
-          "Ne",
-          "Krátké němé smyčky v chatech a dokumentech"
-        ]
+        "cells": ["Žádný (obrázkový formát)", "Ne", "Krátké němé smyčky v chatech a dokumentech"]
       }
     ]
   },
@@ -121,10 +100,5 @@
       "a": "Ne úplně. MPEG-4 je rodina standardů pro video, zvuk a soubory. MP4 je její souborový formát, část 14. Soubor MP4 může obsahovat video MPEG-4, ale dnes obvykle obsahuje H.264, což je MPEG-4 část 10."
     }
   ],
-  "related": [
-    "formats/webm",
-    "formats/mov",
-    "formats/m4v",
-    "formats/gif"
-  ]
+  "related": ["formats/webm", "formats/mov", "formats/m4v", "formats/gif"]
 }

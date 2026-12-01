@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pemisah",
-      "Pemformatan dan rumus",
-      "Tabel per berkas"
-    ],
+    "columns": ["Format", "Pemisah", "Pemformatan dan rumus", "Tabel per berkas"],
     "rows": [
       {
         "label": "CSV",
-        "cells": [
-          "Koma (terkadang titik koma)",
-          "Tidak",
-          "Satu"
-        ]
+        "cells": ["Koma (terkadang titik koma)", "Tidak", "Satu"]
       },
       {
         "label": "TSV",
-        "cells": [
-          "Tab",
-          "Tidak",
-          "Satu"
-        ]
+        "cells": ["Tab", "Tidak", "Satu"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Tidak ada, ZIP berisi XML",
-          "Ya",
-          "Banyak"
-        ]
+        "cells": ["Tidak ada, ZIP berisi XML", "Ya", "Banyak"]
       }
     ]
   },
@@ -113,9 +96,5 @@
       "a": "Aplikasi Spreadsheet membuka hingga 1,048,576 baris per lembar. Sebagai gambaran, CSV 45 MB dengan sejuta baris menampilkan sel awal setelah 6 hingga 8 detik di Chrome."
     }
   ],
-  "related": [
-    "formats/tsv",
-    "formats/xlsx",
-    "formats/json"
-  ]
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
 }

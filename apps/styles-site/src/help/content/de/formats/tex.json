@@ -67,9 +67,5 @@
       "a": "Rechtschreibung prüfen verwendet die Rechtschreibprüfung Ihres Browsers, die LaTeX nicht kennt und daher Befehlsnamen markieren kann. Sie bleibt aus, bis Sie sie einschalten."
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/pdf",
-    "formats/txt"
-  ]
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
 }

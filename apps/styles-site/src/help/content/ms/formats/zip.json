@@ -76,12 +76,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pemampatan",
-      "Kandungan",
-      "Dalam GladOffice"
-    ],
+    "columns": ["Format", "Pemampatan", "Kandungan", "Dalam GladOffice"],
     "rows": [
       {
         "label": "ZIP",
@@ -101,11 +96,7 @@
       },
       {
         "label": "TAR",
-        "cells": [
-          "Tiada",
-          "Banyak fail dengan kebenaran Unix",
-          "Dibuka; disimpan sebagai ZIP"
-        ]
+        "cells": ["Tiada", "Banyak fail dengan kebenaran Unix", "Dibuka; disimpan sebagai ZIP"]
       },
       {
         "label": "GZ",
@@ -117,11 +108,7 @@
       },
       {
         "label": "RAR",
-        "cells": [
-          "Kaedah tersendiri",
-          "Banyak fail dan folder",
-          "Tidak dibuka"
-        ]
+        "cells": ["Kaedah tersendiri", "Banyak fail dan folder", "Tidak dibuka"]
       }
     ]
   },
@@ -135,11 +122,5 @@
       "a": "GladOffice memilih aplikasi mengikut sambungan. `.docx` dibuka dalam aplikasi Dokumen dan `.epub` dalam aplikasi E-buku. Untuk melihat isi fail sedemikian sebagai arkib, namakan semula salinannya supaya berakhir dengan `.zip`."
     }
   ],
-  "related": [
-    "formats/7z",
-    "formats/tar",
-    "formats/gz",
-    "formats/cbz",
-    "formats/epub"
-  ]
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
 }

@@ -59,18 +59,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Felder",
-      "Öffnet in"
-    ],
+    "columns": ["Format", "Felder", "Öffnet in"],
     "rows": [
       {
         "label": "VCF",
-        "cells": [
-          "Feste Kontaktfelder mit Typen",
-          "Telefonen, E-Mail- und Kontaktprogrammen"
-        ]
+        "cells": ["Feste Kontaktfelder mit Typen", "Telefonen, E-Mail- und Kontaktprogrammen"]
       },
       {
         "label": "CSV",
@@ -81,10 +74,7 @@
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Beliebige Spalten",
-          "Tabellenkalkulationen"
-        ]
+        "cells": ["Beliebige Spalten", "Tabellenkalkulationen"]
       }
     ]
   },
@@ -98,9 +88,5 @@
       "a": "Die App Kalender & Kontakte dekodiert Quoted-Printable-Text aus vCard 2.1 im angegebenen Zeichensatz, sodass Akzente meist korrekt erscheinen. Ohne Zeichensatzangabe liest sie UTF-8."
     }
   ],
-  "related": [
-    "formats/ics",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
 }

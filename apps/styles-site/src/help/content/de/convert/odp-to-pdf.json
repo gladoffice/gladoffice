@@ -62,10 +62,5 @@
       "a": "Für `.odp` ist der Office-Konverter nötig. Kann er im Browser oder auf dieser Website nicht laufen, meldet die App dies und öffnet nichts."
     }
   ],
-  "related": [
-    "convert/odp-to-pptx",
-    "convert/pptx-to-pdf",
-    "convert/ppt-to-pdf",
-    "formats/odp"
-  ]
+  "related": ["convert/odp-to-pptx", "convert/pptx-to-pdf", "convert/ppt-to-pdf", "formats/odp"]
 }

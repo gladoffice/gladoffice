@@ -65,10 +65,5 @@
       "a": "いいえ。整形、リンター、自動補完はなく、構文の色分けと括弧の対応表示を行います。"
     }
   ],
-  "related": [
-    "formats/ts",
-    "formats/json",
-    "formats/html",
-    "formats/css"
-  ]
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
 }

@@ -3,12 +3,7 @@
   "description": "Prohlížejte ZIP, 7z, TAR, GZ a TGZ v prohlížeči, otevírejte soubory v jejich aplikaci, rozbalujte složky a ukládejte jako ZIP. Zdarma, bez nahrávání a účtu.",
   "h1": "Otevírejte a rozbalujte archivy ZIP, 7z, TAR a GZ v prohlížeči",
   "lead": "Prohlédněte si všechny soubory v archivu, dvojklikem je otevřete v jejich aplikaci, rozbalte několik souborů nebo všechny a převeďte 7z či TAR na ZIP.",
-  "fan": [
-    "tar",
-    "7z",
-    "zip",
-    "gz"
-  ],
+  "fan": ["tar", "7z", "zip", "gz"],
   "glance": [
     {
       "label": "Rozbaluje",
@@ -106,9 +101,5 @@
       "a": "Ne. Aplikace Archiv je prohlížeč: archiv nikdy nemění. Můžete rozbalovat soubory a uložit celý archiv jako ZIP."
     }
   ],
-  "related": [
-    "apps/ebook",
-    "apps/doc",
-    "apps/image"
-  ]
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
 }

@@ -47,12 +47,7 @@
       "text": "Quadros que não mudam são unidos em um quadro mais longo, mantendo slides estáticos pequenos."
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "Como mantenho o GIF pequeno?",

@@ -65,22 +65,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Fail",
-      "Bahan dan tekstur",
-      "Animasi",
-      "Kegunaan biasa"
-    ],
+    "columns": ["Format", "Fail", "Bahan dan tekstur", "Animasi", "Kegunaan biasa"],
     "rows": [
       {
         "label": "GLB",
-        "cells": [
-          "Satu fail binari",
-          "Ya, di dalamnya",
-          "Ya",
-          "Web, AR, permainan"
-        ]
+        "cells": ["Satu fail binari", "Ya, di dalamnya", "Ya", "Web, AR, permainan"]
       },
       {
         "label": "glTF",
@@ -102,18 +91,9 @@
       },
       {
         "label": "STL",
-        "cells": [
-          "Satu fail, teks atau binari",
-          "Tidak",
-          "Tidak",
-          "Cetakan 3D"
-        ]
+        "cells": ["Satu fail, teks atau binari", "Tidak", "Tidak", "Cetakan 3D"]
       }
     ]
   },
-  "related": [
-    "formats/gltf",
-    "formats/obj",
-    "formats/stl"
-  ]
+  "related": ["formats/gltf", "formats/obj", "formats/stl"]
 }

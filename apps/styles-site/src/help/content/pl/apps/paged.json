@@ -3,13 +3,7 @@
   "description": "Czytaj skany DjVu i dokumenty XPS strona po stronie w przeglądarce; zapisz wszystkie strony jako PDF lub bieżącą jako PNG. Bez instalacji programu.",
   "h1": "Czytaj dokumenty DjVu i XPS i zapisuj je jako PDF",
   "lead": "Otwórz książkę lub skan DjVu albo dokument XPS wydrukowany z Windows i przewijaj wszystkie strony. Zapisz cały dokument jako PDF lub bieżącą stronę jako PNG.",
-  "fan": [
-    "djv",
-    "djvu",
-    "pdf",
-    "xps",
-    "oxps"
-  ],
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
   "glance": [
     {
       "label": "Nie otwiera",
@@ -90,9 +84,5 @@
       "a": "Link do adresu internetowego otwiera się po kliknięciu na nowej karcie. Inne rodzaje linków są ignorowane."
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/ebook",
-    "apps/cad"
-  ]
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
 }

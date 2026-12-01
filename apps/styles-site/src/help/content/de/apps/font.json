@@ -3,13 +3,7 @@
   "description": "TTF-, OTF-, WOFF- und WOFF2-Schriften im Browser prüfen: Namen, Lizenz, Glyphen, variable Achsen. In WOFF2 oder TTF umwandeln. Ohne Upload oder Konto.",
   "h1": "Schriften ansehen und in WOFF2 oder TTF umwandeln",
   "lead": "Öffnen Sie eine TrueType-, OpenType-, WOFF- oder WOFF2-Schrift, lesen Sie Namen und Lizenz, testen Sie sie in sieben Größen und sehen Sie alle enthaltenen Zeichen. Speichern Sie sie als WOFF2 fürs Web oder als Desktopschrift.",
-  "fan": [
-    "woff",
-    "otf",
-    "ttf",
-    "woff2",
-    "css"
-  ],
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
   "glance": [
     {
       "label": "Bearbeitet die Schrift",
@@ -100,9 +94,5 @@
       "a": "Nein. Die App Schriftart wandelt CFF-Konturen nicht in TrueType-Konturen um."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/site",
-    "apps/text"
-  ]
+  "related": ["apps/design", "apps/site", "apps/text"]
 }

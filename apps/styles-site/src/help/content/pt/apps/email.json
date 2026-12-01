@@ -3,13 +3,7 @@
   "description": "Leia e-mails salvos (.eml) e mensagens Outlook (.msg) sem programa de e-mail. Abra anexos, salve como PDF ou EML. Sem envio, imagens remotas bloqueadas.",
   "h1": "Leia EML e Outlook MSG sem um programa de e-mail",
   "lead": "Abra um e-mail salvo ou uma mensagem Outlook para ler os cabeçalhos e o corpo e abrir anexos. Salve como PDF ou transforme um `.msg` do Outlook em um `.eml` que qualquer programa de e-mail lê.",
-  "fan": [
-    "docx",
-    "msg",
-    "eml",
-    "pdf",
-    "ics"
-  ],
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
   "glance": [
     {
       "label": "Edita ou envia e-mails",
@@ -79,11 +73,7 @@
       ]
     }
   ],
-  "related": [
-    "apps/calendar",
-    "apps/pdf",
-    "apps/text"
-  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
   "faq": [
     {
       "q": "Abre uma caixa de correio inteira (.mbox ou .pst)?",

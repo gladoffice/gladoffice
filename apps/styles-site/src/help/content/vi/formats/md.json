@@ -86,12 +86,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Đây là gì",
-      "Sửa bằng",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Đây là gì", "Sửa bằng", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "Markdown",
@@ -103,11 +98,7 @@
       },
       {
         "label": "Văn bản thuần",
-        "cells": [
-          "Văn bản không định dạng",
-          "Mọi trình soạn văn bản",
-          "Ghi chú ngắn và dữ liệu"
-        ]
+        "cells": ["Văn bản không định dạng", "Mọi trình soạn văn bản", "Ghi chú ngắn và dữ liệu"]
       },
       {
         "label": "HTML",
@@ -127,12 +118,7 @@
       }
     ]
   },
-  "related": [
-    "formats/html",
-    "formats/txt",
-    "formats/docx",
-    "formats/epub"
-  ],
+  "related": ["formats/html", "formats/txt", "formats/docx", "formats/epub"],
   "faq": [
     {
       "q": ".md và .markdown có giống nhau không?",

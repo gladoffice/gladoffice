@@ -3,13 +3,7 @@
   "description": "แก้ข้อความ PDF กรอกและเซ็นแบบฟอร์ม รวม แยก บีบอัด รู้จำข้อความสแกน และแปลงเป็น Word, Excel หรือ PowerPoint ทำงานในเบราว์เซอร์",
   "h1": "แก้ไข เซ็น และแปลง PDF โดยไม่อัปโหลด",
   "lead": "**ตัวแก้ไข PDF ฟรี** เปลี่ยนข้อความ กรอกและเซ็นแบบฟอร์ม เพิ่มข้อคิดเห็น รวมและแยกไฟล์ รู้จำข้อความสแกน และแปลงเป็น Word, Excel หรือ PowerPoint",
-  "fan": [
-    "docx",
-    "xlsx",
-    "pdf",
-    "pptx",
-    "jpg"
-  ],
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
   "glance": [
     {
       "label": "สร้าง PDF จาก",
@@ -144,11 +138,5 @@
       "a": "ไม่ใช่ **ลงนาม** วางรูปภาพลายเซ็น ส่วนลายเซ็นดิจิทัลที่ผู้อ่านตรวจสอบการแก้ไขได้ มาจาก ป้องกัน › **ลงนาม** โดยใช้ ID ดิจิทัล"
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/slides",
-    "apps/image",
-    "apps/ebook"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
 }

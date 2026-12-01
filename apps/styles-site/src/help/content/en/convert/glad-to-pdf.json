@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why export a design as PDF",
     "text": "Print shops, job sites and forms ask for PDF. It keeps several pages in one file, prints at the right size and lets the reader select and search the text.",
-    "src": [
-      "general: PDF as a print and exchange format, ISO 32000"
-    ]
+    "src": ["general: PDF as a print and exchange format, ISO 32000"]
   },
   "steps": [
     {
@@ -46,15 +44,11 @@
     },
     {
       "text": "Text as real, selectable and searchable text in its own font, subset into the file.",
-      "src": [
-        "packages/artboard/src/export/pdf.ts exportPdf"
-      ]
+      "src": ["packages/artboard/src/export/pdf.ts exportPdf"]
     },
     {
       "text": "Links on elements stay clickable, for example on a resume's email address.",
-      "src": [
-        "packages/artboard/src/export/pdf.ts linkBoxes"
-      ]
+      "src": ["packages/artboard/src/export/pdf.ts linkBoxes"]
     },
     {
       "text": "The page's background and every image and shape, as the canvas draws them.",
@@ -74,21 +68,15 @@
     },
     {
       "text": "Text in a font the PDF cannot embed, or covered by a later element, stays in the image, and the notice names the font.",
-      "src": [
-        "packages/artboard/src/export/pdf.ts exportPdf (covered text, onMissingFonts)"
-      ]
+      "src": ["packages/artboard/src/export/pdf.ts exportPdf (covered text, onMissingFonts)"]
     },
     {
       "text": "No crop marks or bleed are added, and colours stay RGB.",
-      "src": [
-        "packages/artboard/src/export/pdf.ts exportPdf"
-      ]
+      "src": ["packages/artboard/src/export/pdf.ts exportPdf"]
     },
     {
       "text": "Animations, videos and embedded players do not play in the PDF.",
-      "src": [
-        "packages/artboard/src/export/rasterize.ts (clips never play)"
-      ]
+      "src": ["packages/artboard/src/export/rasterize.ts (clips never play)"]
     }
   ],
   "sections": [
@@ -97,9 +85,7 @@
       "paragraphs": [
         "File › Print… (Ctrl+P) prints the design with its own preview. You can print all pages, the current page or a range such as `1-3, 5`, in colour, grayscale or black and white."
       ],
-      "src": [
-        "docs/spec/editors.md › Print"
-      ]
+      "src": ["docs/spec/editors.md › Print"]
     }
   ],
   "faq": [

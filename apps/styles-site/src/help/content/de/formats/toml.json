@@ -55,12 +55,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Typen",
-      "Verschachtelung",
-      "Übliche Verwendung"
-    ],
+    "columns": ["Format", "Typen", "Verschachtelung", "Übliche Verwendung"],
     "rows": [
       {
         "label": "TOML",
@@ -96,10 +91,5 @@
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/ini",
-    "formats/py"
-  ]
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
 }

@@ -63,29 +63,21 @@
     },
     {
       "text": "Title, authors, publisher, description, date and language.",
-      "src": [
-        "packages/ebook/src/kf8-write.ts exthRecords"
-      ]
+      "src": ["packages/ebook/src/kf8-write.ts exthRecords"]
     },
     {
       "text": "JPEG, PNG, GIF and SVG images as they are.",
-      "src": [
-        "packages/ebook/src/convert/azw3.ts KINDLE_PICTURES"
-      ]
+      "src": ["packages/ebook/src/convert/azw3.ts KINDLE_PICTURES"]
     }
   ],
   "changes": [
     {
       "text": "WebP, AVIF and BMP images are redrawn as PNG, so the AZW3 holds only JPEG, PNG, GIF and SVG images. An image that cannot be redrawn is left out.",
-      "src": [
-        "packages/ebook/src/convert/azw3.ts asPng KINDLE_PICTURES"
-      ]
+      "src": ["packages/ebook/src/convert/azw3.ts asPng KINDLE_PICTURES"]
     },
     {
       "text": "Fonts embedded in the EPUB are left out of the AZW3.",
-      "src": [
-        "packages/ebook/src/kf8-write.ts writeKf8 pictures and flows"
-      ]
+      "src": ["packages/ebook/src/kf8-write.ts writeKf8 pictures and flows"]
     },
     {
       "text": "Scripts, forms, audio, video and embedded frames are removed, and images the book loads from the web are left out.",
@@ -96,9 +88,7 @@
     },
     {
       "text": "The headers mark the file as a book, with the document type `EBOK`.",
-      "src": [
-        "packages/ebook/src/kf8-write.ts exthRecords 501"
-      ]
+      "src": ["packages/ebook/src/kf8-write.ts exthRecords 501"]
     }
   ],
   "sections": [

@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Заголовок",
-      "Положение и оформление",
-      "Используется в"
-    ],
+    "columns": ["Формат", "Заголовок", "Положение и оформление", "Используется в"],
     "rows": [
       {
         "label": "WebVTT",
@@ -87,11 +82,7 @@
       }
     ]
   },
-  "related": [
-    "formats/srt",
-    "formats/webm",
-    "formats/mp4"
-  ],
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
   "faq": [
     {
       "q": "Можно посмотреть видео с этими субтитрами в GladOffice?",

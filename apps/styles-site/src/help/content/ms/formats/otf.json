@@ -48,36 +48,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Lengkung garis luar",
-      "Dimampatkan",
-      "Kegunaan"
-    ],
+    "columns": ["Format", "Lengkung garis luar", "Dimampatkan", "Kegunaan"],
     "rows": [
       {
         "label": "OTF (CFF)",
-        "cells": [
-          "Kubik",
-          "Tidak",
-          "Pemasangan pada komputer, kerja cetak dan reka bentuk"
-        ]
+        "cells": ["Kubik", "Tidak", "Pemasangan pada komputer, kerja cetak dan reka bentuk"]
       },
       {
         "label": "TTF",
-        "cells": [
-          "Kuadratik",
-          "Tidak",
-          "Pemasangan pada komputer"
-        ]
+        "cells": ["Kuadratik", "Tidak", "Pemasangan pada komputer"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Kedua-dua jenis",
-          "Ya, Brotli",
-          "Laman web"
-        ]
+        "cells": ["Kedua-dua jenis", "Ya, Brotli", "Laman web"]
       }
     ]
   },
@@ -91,9 +74,5 @@
       "a": "Tiada yang lebih baik untuk semua kegunaan. Kedua-duanya mengandungi jenis data fon yang sama; perbezaannya ialah cara garis luar dilukis. Gunakan fail yang dibekalkan oleh pembuat fon, dan WOFF2 untuk web."
     }
   ],
-  "related": [
-    "formats/ttf",
-    "formats/woff2",
-    "formats/woff"
-  ]
+  "related": ["formats/ttf", "formats/woff2", "formats/woff"]
 }

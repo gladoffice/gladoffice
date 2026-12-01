@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Obsahuje",
-      "Standard"
-    ],
+    "columns": ["Formát", "Obsahuje", "Standard"],
     "rows": [
       {
         "label": "ICS",
-        "cells": [
-          "Události, úkoly, časová pásma",
-          "RFC 5545"
-        ]
+        "cells": ["Události, úkoly, časová pásma", "RFC 5545"]
       },
       {
         "label": "VCF",
-        "cells": [
-          "Kontakty",
-          "RFC 6350 (vCard 4.0)"
-        ]
+        "cells": ["Kontakty", "RFC 6350 (vCard 4.0)"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Libovolná tabulka, žádná pevná pole",
-          "RFC 4180 (informativní)"
-        ]
+        "cells": ["Libovolná tabulka, žádná pevná pole", "RFC 4180 (informativní)"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "Denní, týdenní, měsíční a roční pravidla s intervalem, počtem nebo koncovým datem, vybranými dny týdne, dny měsíce a měsíci. Pravidla opakovaná každou hodinu či minutu zobrazí jen první výskyt."
     }
   ],
-  "related": [
-    "formats/vcf",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/vcf", "formats/csv", "formats/xlsx"]
 }

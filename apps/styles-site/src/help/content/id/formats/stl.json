@@ -45,20 +45,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Memuat",
-      "Unit",
-      "Penggunaan umum"
-    ],
+    "columns": ["Format", "Memuat", "Unit", "Penggunaan umum"],
     "rows": [
       {
         "label": "STL",
-        "cells": [
-          "Hanya segitiga",
-          "Tidak ada",
-          "Pencetakan 3D"
-        ]
+        "cells": ["Hanya segitiga", "Tidak ada", "Pencetakan 3D"]
       },
       {
         "label": "OBJ",
@@ -70,19 +61,11 @@
       },
       {
         "label": "GLB",
-        "cells": [
-          "Mesh, material, tekstur, animasi",
-          "Meter",
-          "Web, AR, dan game"
-        ]
+        "cells": ["Mesh, material, tekstur, animasi", "Meter", "Web, AR, dan game"]
       },
       {
         "label": "3MF",
-        "cells": [
-          "Mesh, warna, material, pengaturan cetak",
-          "Diatur dalam berkas",
-          "Pencetakan 3D"
-        ]
+        "cells": ["Mesh, warna, material, pengaturan cetak", "Diatur dalam berkas", "Pencetakan 3D"]
       }
     ]
   },
@@ -96,9 +79,5 @@
       "a": "Angka STL biasanya dalam milimeter, sedangkan glTF membacanya sebagai meter. Aplikasi tidak mengubah skala, sehingga bagian 100 mm menjadi 100 m. Ubah skala menjadi 0.001 di program lain."
     }
   ],
-  "related": [
-    "formats/obj",
-    "formats/glb",
-    "formats/gltf"
-  ]
+  "related": ["formats/obj", "formats/glb", "formats/gltf"]
 }

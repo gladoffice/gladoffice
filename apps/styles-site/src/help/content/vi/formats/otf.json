@@ -48,36 +48,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Đường cong nét chữ",
-      "Nén",
-      "Sử dụng"
-    ],
+    "columns": ["Định dạng", "Đường cong nét chữ", "Nén", "Sử dụng"],
     "rows": [
       {
         "label": "OTF (CFF)",
-        "cells": [
-          "Bậc ba",
-          "Không",
-          "Cài trên máy tính, in và thiết kế"
-        ]
+        "cells": ["Bậc ba", "Không", "Cài trên máy tính, in và thiết kế"]
       },
       {
         "label": "TTF",
-        "cells": [
-          "Bậc hai",
-          "Không",
-          "Cài trên máy tính"
-        ]
+        "cells": ["Bậc hai", "Không", "Cài trên máy tính"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Cả hai",
-          "Có, Brotli",
-          "Website"
-        ]
+        "cells": ["Cả hai", "Có, Brotli", "Website"]
       }
     ]
   },
@@ -91,9 +74,5 @@
       "a": "Không loại nào tốt hơn cho mọi mục đích. Cả hai chứa cùng loại dữ liệu phông, khác cách vẽ nét. Dùng tệp nhà sản xuất cung cấp, dùng WOFF2 trên web."
     }
   ],
-  "related": [
-    "formats/ttf",
-    "formats/woff2",
-    "formats/woff"
-  ]
+  "related": ["formats/ttf", "formats/woff2", "formats/woff"]
 }

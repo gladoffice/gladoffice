@@ -3,13 +3,7 @@
   "description": "브라우저의 템플릿으로 소셜 게시물, 전단지, 포스터, 이력서, 초대장을 디자인하세요. PNG, JPG, PDF, SVG, 동영상으로 내보내며 업로드와 계정이 필요 없습니다.",
   "h1": "브라우저에서 게시물, 포스터, 전단지 디자인",
   "lead": "템플릿이나 빈 페이지에서 시작해 텍스트, 이미지, 도형, 차트를 배치하고 이미지, PDF, SVG, 동영상으로 내보내세요.",
-  "fan": [
-    "svg",
-    "png",
-    "glad",
-    "jpg",
-    "pdf"
-  ],
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
   "glance": [
     {
       "label": "이미지 크기",
@@ -111,11 +105,5 @@
       "a": "네. 페이지에서 **전체**를 선택하세요. PDF에는 모든 페이지가 들어가며, PNG와 JPG는 번호가 붙은 이미지를 ZIP 하나로, SVG는 페이지들을 ZIP으로 제공합니다."
     }
   ],
-  "related": [
-    "apps/site",
-    "apps/slides",
-    "apps/image",
-    "apps/svg",
-    "apps/movie"
-  ]
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
 }

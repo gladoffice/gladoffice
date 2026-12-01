@@ -13,7 +13,10 @@
     {
       "label": "Media type",
       "value": "`application/vnd.gladoffice.document+zip`",
-      "src": ["docs/spec/gladdoc.md (Media type)", "packages/platform/src/zip-head.ts GLADDOC_MIMETYPE"]
+      "src": [
+        "docs/spec/gladdoc.md (Media type)",
+        "packages/platform/src/zip-head.ts GLADDOC_MIMETYPE"
+      ]
     },
     {
       "label": "Made by",
@@ -111,7 +114,10 @@
         "cells": ["The text and headings, not the layout", "Any text editor", "Notes and READMEs"]
       }
     ],
-    "src": ["docs/spec/gladdoc.md › What it is", "docs/spec/docs-format-entry.md (txt, md and html are lossy)"]
+    "src": [
+      "docs/spec/gladdoc.md › What it is",
+      "docs/spec/docs-format-entry.md (txt, md and html are lossy)"
+    ]
   },
   "faq": [
     {

@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Audio",
-      "Contenitore",
-      "Tag e copertina"
-    ],
+    "columns": ["Formato", "Audio", "Contenitore", "Tag e copertina"],
     "rows": [
       {
         "label": "AAC",
-        "cells": [
-          "AAC",
-          "Nessuno (frame ADTS)",
-          "Raramente"
-        ]
+        "cells": ["AAC", "Nessuno (frame ADTS)", "Raramente"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC o Apple Lossless",
-          "MP4",
-          "Sì"
-        ]
+        "cells": ["AAC o Apple Lossless", "MP4", "Sì"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Nessuno (frame MP3)",
-          "Sì, ID3"
-        ]
+        "cells": ["MP3", "Nessuno (frame MP3)", "Sì, ID3"]
       }
     ]
   },
@@ -106,9 +89,5 @@
       "a": "Non in GladOffice. L'app Audio decodifica il suono e lo ricodifica a 192 kbit/s salvando M4A, perdendo un po' di dettaglio."
     }
   ],
-  "related": [
-    "formats/m4a",
-    "formats/mp3",
-    "formats/opus"
-  ]
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
 }

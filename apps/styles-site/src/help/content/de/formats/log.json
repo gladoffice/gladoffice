@@ -64,9 +64,5 @@
       "a": "Sind die Felder durch Kommas oder Tabulatoren getrennt, speichern Sie eine Kopie als `.csv` oder `.tsv` und öffnen Sie sie in der [App Tabelle](apps/sheet) oder in Code & Text mit seiner Tabellenvorschau."
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

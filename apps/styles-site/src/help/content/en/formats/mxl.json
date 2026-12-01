@@ -8,23 +8,17 @@
     {
       "label": "Extension",
       "value": "`.mxl`",
-      "src": [
-        "apps/web/src/file-kind.ts music"
-      ]
+      "src": ["apps/web/src/file-kind.ts music"]
     },
     {
       "label": "Media type",
       "value": "`application/vnd.recordare.musicxml`",
-      "src": [
-        "apps/web/src/file-kind.ts MIME table"
-      ]
+      "src": ["apps/web/src/file-kind.ts MIME table"]
     },
     {
       "label": "Made by",
       "value": "Recordare, as part of MusicXML; now the W3C Music Notation Community Group",
-      "src": [
-        "general: MusicXML history, W3C Music Notation Community Group"
-      ]
+      "src": ["general: MusicXML history, W3C Music Notation Community Group"]
     },
     {
       "label": "Kind of file",
@@ -42,9 +36,7 @@
         "MusicXML is verbose: every note is several lines of XML, so a full orchestral score can be many megabytes. MXL packs that XML into a ZIP archive, which makes it several times smaller. MuseScore and many other notation programs can export `.mxl`.",
         "Inside the archive, `META-INF/container.xml` names the score file, which is ordinary MusicXML. An MXL file can also carry other files, such as images, beside the score."
       ],
-      "src": [
-        "general: MusicXML 4.0 specification, compressed file format"
-      ]
+      "src": ["general: MusicXML 4.0 specification, compressed file format"]
     },
     {
       "h2": "How GladOffice opens it",
@@ -70,36 +62,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Contents",
-      "Size",
-      "GladOffice"
-    ],
+    "columns": ["Format", "Contents", "Size", "GladOffice"],
     "rows": [
       {
         "label": "MXL",
-        "cells": [
-          "MusicXML in a ZIP archive",
-          "Small",
-          "Opens"
-        ]
+        "cells": ["MusicXML in a ZIP archive", "Small", "Opens"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Plain XML text",
-          "Large",
-          "Opens and exports"
-        ]
+        "cells": ["Plain XML text", "Large", "Opens and exports"]
       },
       {
         "label": "MSCZ",
-        "cells": [
-          "MuseScore's own ZIP format",
-          "Small",
-          "Coming"
-        ]
+        "cells": ["MuseScore's own ZIP format", "Small", "Coming"]
       }
     ],
     "src": [

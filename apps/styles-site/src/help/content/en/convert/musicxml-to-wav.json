@@ -7,26 +7,18 @@
   "why": {
     "h2": "Why convert MusicXML to WAV",
     "text": "Video editors and audio workstations work best with uncompressed WAV. You can mix, cut and encode it later without the loss that comes from decoding and re-encoding an MP3.",
-    "src": [
-      "general: WAV as an uncompressed PCM interchange format"
-    ]
+    "src": ["general: WAV as an uncompressed PCM interchange format"]
   },
   "steps": [
     {
       "title": "Open the score",
       "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.musicxml` or `.mxl` file.",
-      "src": [
-        "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts music"
-      ]
+      "src": ["docs/spec/shell.md › New links", "apps/web/src/file-kind.ts music"]
     },
     {
       "title": "Set the mix",
       "text": "In the **Tracks** tab check each part's instrument, level, pan and reverb. To render one part alone, press its **Solo** button.",
-      "src": [
-        "docs/spec/music.md › Editor",
-        "apps/music/src/strings.ts solo"
-      ]
+      "src": ["docs/spec/music.md › Editor", "apps/music/src/strings.ts solo"]
     },
     {
       "title": "Export WAV",
@@ -40,57 +32,37 @@
   "kept": [
     {
       "text": "The performance of the score: dynamics, hairpins, repeats, tempo changes, pedal and ornaments.",
-      "src": [
-        "docs/spec/music.md › MusicXML",
-        "docs/spec/music.md › Editor"
-      ]
+      "src": ["docs/spec/music.md › MusicXML", "docs/spec/music.md › Editor"]
     },
     {
       "text": "Every sample of the render, rounded to 16 or 24 bits, with no compression.",
-      "src": [
-        "docs/spec/music.md › Synthesizer encodeWav"
-      ]
+      "src": ["docs/spec/music.md › Synthesizer encodeWav"]
     },
     {
       "text": "The full ending, until the last note and the reverb have faded.",
-      "src": [
-        "docs/spec/music.md › Synthesizer"
-      ]
+      "src": ["docs/spec/music.md › Synthesizer"]
     },
     {
       "text": "The same audio on every export: a file renders identically each time and on every device.",
-      "src": [
-        "docs/spec/music.md › Score model",
-        "docs/spec/music.md › Synthesizer"
-      ]
+      "src": ["docs/spec/music.md › Score model", "docs/spec/music.md › Synthesizer"]
     }
   ],
   "changes": [
     {
       "text": "The WAV is stereo at 44,100 Hz.",
-      "src": [
-        "packages/music-core/src/synth/render.ts SAMPLE_RATE"
-      ]
+      "src": ["packages/music-core/src/synth/render.ts SAMPLE_RATE"]
     },
     {
       "text": "Instruments are GladOffice's synthesizer voices, chosen from the part's instrument or General MIDI program, else the electric piano.",
-      "src": [
-        "docs/spec/music.md › MusicXML",
-        "docs/spec/music.md › Synthesizer"
-      ]
+      "src": ["docs/spec/music.md › MusicXML", "docs/spec/music.md › Synthesizer"]
     },
     {
       "text": "Lyrics are not sung.",
-      "src": [
-        "docs/spec/music.md › Beta release"
-      ]
+      "src": ["docs/spec/music.md › Beta release"]
     },
     {
       "text": "The level is not normalised; the master's soft limiter keeps the peaks in range.",
-      "src": [
-        "docs/spec/music.md › Synthesizer",
-        "packages/music-core/src/model.ts limiter: true"
-      ]
+      "src": ["docs/spec/music.md › Synthesizer", "packages/music-core/src/model.ts limiter: true"]
     }
   ],
   "sections": [
@@ -100,10 +72,7 @@
         "For a mix in another program, export each part on its own: solo the part, export the WAV, then solo the next. Every file starts at the start of the song, so the parts line up when you place them all at zero.",
         "The parts keep their pan and reverb from the **Tracks** tab. Set the pan to the centre and the reverb to zero first if you want dry, centred parts."
       ],
-      "src": [
-        "docs/spec/music.md › Synthesizer",
-        "docs/spec/music.md › Editor"
-      ]
+      "src": ["docs/spec/music.md › Synthesizer", "docs/spec/music.md › Editor"]
     }
   ],
   "faq": [
@@ -118,9 +87,7 @@
     {
       "q": "Does a soloed part still have the others' reverb?",
       "a": "No. With any track soloed only soloed tracks play, and each track sends its own sound to the reverb.",
-      "src": [
-        "docs/spec/music.md › Synthesizer"
-      ]
+      "src": ["docs/spec/music.md › Synthesizer"]
     },
     {
       "q": "Is the click track included?",

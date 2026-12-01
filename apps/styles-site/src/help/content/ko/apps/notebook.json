@@ -3,13 +3,7 @@
   "description": "Python이나 서버 없이 출력, 차트와 표를 포함한 Jupyter 노트북을 읽으세요. HTML, PDF 또는 Python 스크립트로 저장할 수 있습니다. 무료이며 업로드 없이 오프라인에서 작동합니다.",
   "h1": "Jupyter 설치 없이 Jupyter 노트북 읽기",
   "lead": "`.ipynb` 파일을 열어 Markdown, 구문이 강조된 코드와 차트 및 표를 포함한 저장된 출력을 확인하세요. 웹페이지, PDF 또는 Python 스크립트로 저장할 수 있습니다.",
-  "fan": [
-    "md",
-    "html",
-    "ipynb",
-    "pdf",
-    "py"
-  ],
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
   "glance": [
     {
       "label": "코드 실행",
@@ -107,9 +101,5 @@
       "a": "네. 표준 형식의 노트북이면 Markdown과 출력을 포함해 열립니다."
     }
   ],
-  "related": [
-    "apps/text",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
 }

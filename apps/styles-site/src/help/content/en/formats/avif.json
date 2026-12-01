@@ -8,44 +8,32 @@
     {
       "label": "Extension",
       "value": "`.avif`",
-      "src": [
-        "apps/web/src/file-kind.ts picture"
-      ]
+      "src": ["apps/web/src/file-kind.ts picture"]
     },
     {
       "label": "Media type",
       "value": "`image/avif`",
-      "src": [
-        "general: AV1 Image File Format specification, AOMedia; IANA media types"
-      ]
+      "src": ["general: AV1 Image File Format specification, AOMedia; IANA media types"]
     },
     {
       "label": "Made by",
       "value": "The Alliance for Open Media",
-      "src": [
-        "general: AV1 Image File Format specification, AOMedia"
-      ]
+      "src": ["general: AV1 Image File Format specification, AOMedia"]
     },
     {
       "label": "First released",
       "value": "2019",
-      "src": [
-        "general: AVIF specification v1.0.0, AOMedia, 2019"
-      ]
+      "src": ["general: AVIF specification v1.0.0, AOMedia, 2019"]
     },
     {
       "label": "Kind of file",
       "value": "AV1-compressed image in a HEIF container",
-      "src": [
-        "general: AVIF specification, based on ISO/IEC 23008-12 (HEIF)"
-      ]
+      "src": ["general: AVIF specification, based on ISO/IEC 23008-12 (HEIF)"]
     },
     {
       "label": "Standard",
       "value": "AV1 Image File Format (AVIF), AOMedia",
-      "src": [
-        "general: AV1 Image File Format specification, AOMedia"
-      ]
+      "src": ["general: AV1 Image File Format specification, AOMedia"]
     }
   ],
   "sections": [
@@ -91,44 +79,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Codec",
-      "Royalty-free",
-      "Opens in"
-    ],
+    "columns": ["Format", "Codec", "Royalty-free", "Opens in"],
     "rows": [
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "Yes",
-          "Current browsers"
-        ]
+        "cells": ["AV1", "Yes", "Current browsers"]
       },
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "No",
-          "Apple devices, Safari"
-        ]
+        "cells": ["HEVC", "No", "Apple devices, Safari"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "VP8 or lossless",
-          "Yes",
-          "Current browsers"
-        ]
+        "cells": ["VP8 or lossless", "Yes", "Current browsers"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "Yes",
-          "Everything"
-        ]
+        "cells": ["JPEG", "Yes", "Everything"]
       }
     ],
     "src": [
@@ -149,9 +116,7 @@
     {
       "q": "Is AVIF better than WebP?",
       "a": "AVIF usually makes smaller files at the same quality, but it is slower to encode and fewer programs open it. WebP is accepted in more places.",
-      "src": [
-        "general: AVIF and WebP compression and encoding speed, published codec comparisons"
-      ]
+      "src": ["general: AVIF and WebP compression and encoding speed, published codec comparisons"]
     }
   ],
   "related": ["formats/webp", "formats/heic", "formats/jpg"]

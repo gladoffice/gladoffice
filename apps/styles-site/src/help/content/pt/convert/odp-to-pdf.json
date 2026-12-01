@@ -62,10 +62,5 @@
       "a": "Abrir arquivos `.odp` exige o conversor de escritório. Se ele não puder rodar no navegador ou neste site, o app informa e nada abre."
     }
   ],
-  "related": [
-    "convert/odp-to-pptx",
-    "convert/pptx-to-pdf",
-    "convert/ppt-to-pdf",
-    "formats/odp"
-  ]
+  "related": ["convert/odp-to-pptx", "convert/pptx-to-pdf", "convert/ppt-to-pdf", "formats/odp"]
 }

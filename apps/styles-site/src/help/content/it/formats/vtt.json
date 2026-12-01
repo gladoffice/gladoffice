@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Intestazione",
-      "Posizione e stile",
-      "Usato da"
-    ],
+    "columns": ["Formato", "Intestazione", "Posizione e stile", "Usato da"],
     "rows": [
       {
         "label": "WebVTT",
@@ -79,19 +74,11 @@
       },
       {
         "label": "SRT",
-        "cells": [
-          "Nessuna",
-          "Tag di base in molti lettori",
-          "Lettori, editor, siti di sottotitoli"
-        ]
+        "cells": ["Nessuna", "Tag di base in molti lettori", "Lettori, editor, siti di sottotitoli"]
       }
     ]
   },
-  "related": [
-    "formats/srt",
-    "formats/webm",
-    "formats/mp4"
-  ],
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
   "faq": [
     {
       "q": "Posso guardare il video con questi sottotitoli in GladOffice?",

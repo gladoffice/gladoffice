@@ -45,39 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "נפתח כ-",
-      "מאקרו"
-    ],
+    "columns": ["פורמט", "נפתח כ-", "מאקרו"],
     "rows": [
       {
         "label": "XLTX",
-        "cells": [
-          "חוברת עבודה חדשה",
-          "לא"
-        ]
+        "cells": ["חוברת עבודה חדשה", "לא"]
       },
       {
         "label": "XLTM",
-        "cells": [
-          "חוברת עבודה חדשה שתומכת במאקרו",
-          "כן"
-        ]
+        "cells": ["חוברת עבודה חדשה שתומכת במאקרו", "כן"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "הקובץ עצמו",
-          "לא"
-        ]
+        "cells": ["הקובץ עצמו", "לא"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/dotx",
-    "formats/potx"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
 }

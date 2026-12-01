@@ -44,32 +44,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Ao abrir, obtém",
-      "Salvo pelo GladOffice"
-    ],
+    "columns": ["Formato", "Ao abrir, obtém", "Salvo pelo GladOffice"],
     "rows": [
       {
         "label": "POTX",
-        "cells": [
-          "Nova apresentação no estilo do modelo",
-          "Não, apenas abre"
-        ]
+        "cells": ["Nova apresentação no estilo do modelo", "Não, apenas abre"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "A própria apresentação",
-          "Sim"
-        ]
+        "cells": ["A própria apresentação", "Sim"]
       },
       {
         "label": "Meus modelos",
-        "cells": [
-          "Modelo dentro do app",
-          "Sim, no navegador"
-        ]
+        "cells": ["Modelo dentro do app", "Sim, no navegador"]
       }
     ]
   },
@@ -83,9 +70,5 @@
       "a": "Sim. A apresentação é salva sobre o pacote do próprio modelo, então mestres, layouts e tema não alterados mantêm seu XML."
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/pptm"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
 }

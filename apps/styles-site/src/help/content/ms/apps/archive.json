@@ -3,12 +3,7 @@
   "description": "Lihat arkib ZIP, 7z, TAR, GZ dan TGZ dalam pelayar, buka fail dalam aplikasinya, ekstrak folder dan simpan sebagai ZIP. Percuma, tanpa muat naik atau akaun.",
   "h1": "Buka dan ekstrak arkib ZIP, 7z, TAR dan GZ dalam pelayar",
   "lead": "Lihat setiap fail dalam arkib, buka dalam aplikasinya dengan klik dua kali, ekstrak beberapa atau semua fail, dan tukar 7z atau TAR kepada ZIP.",
-  "fan": [
-    "tar",
-    "7z",
-    "zip",
-    "gz"
-  ],
+  "fan": ["tar", "7z", "zip", "gz"],
   "glance": [
     {
       "label": "Mengekstrak",
@@ -106,9 +101,5 @@
       "a": "Tidak. Aplikasi Arkib ialah pemapar: ia tidak pernah mengubah arkib. Anda boleh mengekstrak fail dan menyimpan seluruh arkib sebagai ZIP."
     }
   ],
-  "related": [
-    "apps/ebook",
-    "apps/doc",
-    "apps/image"
-  ]
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
 }

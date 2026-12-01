@@ -66,44 +66,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Enthält",
-      "Größe",
-      "Klingt überall gleich"
-    ],
+    "columns": ["Format", "Enthält", "Größe", "Klingt überall gleich"],
     "rows": [
       {
         "label": "MIDI",
-        "cells": [
-          "Zu spielende Noten",
-          "Sehr klein",
-          "Nein, hängt vom Synthesizer ab"
-        ]
+        "cells": ["Zu spielende Noten", "Sehr klein", "Nein, hängt vom Synthesizer ab"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "Die notierte Partitur",
-          "Mittel",
-          "Nein, hängt vom Wiedergabeprogramm ab"
-        ]
+        "cells": ["Die notierte Partitur", "Mittel", "Nein, hängt vom Wiedergabeprogramm ab"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Aufgenommenen Ton, komprimiert",
-          "Groß",
-          "Ja"
-        ]
+        "cells": ["Aufgenommenen Ton, komprimiert", "Groß", "Ja"]
       },
       {
         "label": "WAV",
-        "cells": [
-          "Aufgenommenen Ton, unkomprimiert",
-          "Sehr groß",
-          "Ja"
-        ]
+        "cells": ["Aufgenommenen Ton, unkomprimiert", "Sehr groß", "Ja"]
       }
     ]
   },
@@ -121,10 +100,5 @@
       "a": "Dateien vom Typ 2 und mit Zeitsteuerung in SMPTE-Frames werden mit einer Meldung abgelehnt. Dasselbe gilt für Dateien mit mehr als 200.000 Noten oder mehr als 64 Spuren; teilen Sie sie zuerst auf."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/abc",
-    "formats/mp3",
-    "formats/wav"
-  ]
+  "related": ["formats/musicxml", "formats/abc", "formats/mp3", "formats/wav"]
 }

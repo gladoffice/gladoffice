@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contiene",
-      "Standard"
-    ],
+    "columns": ["Formato", "Contiene", "Standard"],
     "rows": [
       {
         "label": "ICS",
-        "cells": [
-          "Eventi, attività, fusi orari",
-          "RFC 5545"
-        ]
+        "cells": ["Eventi, attività, fusi orari", "RFC 5545"]
       },
       {
         "label": "VCF",
-        "cells": [
-          "Contatti",
-          "RFC 6350 (vCard 4.0)"
-        ]
+        "cells": ["Contatti", "RFC 6350 (vCard 4.0)"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Qualsiasi tabella, nessun campo fisso",
-          "RFC 4180 (informativo)"
-        ]
+        "cells": ["Qualsiasi tabella, nessun campo fisso", "RFC 4180 (informativo)"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "Regole giornaliere, settimanali, mensili e annuali con intervallo, numero di occorrenze o data finale, giorni della settimana, del mese e mesi scelti. Le regole ogni ora o minuto mostrano solo la prima occorrenza."
     }
   ],
-  "related": [
-    "formats/vcf",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/vcf", "formats/csv", "formats/xlsx"]
 }

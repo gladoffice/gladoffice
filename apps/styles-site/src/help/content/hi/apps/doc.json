@@ -3,13 +3,7 @@
   "description": "ब्राउज़र में Word दस्तावेज़ लिखें व संपादित करें। DOCX, DOC, ODT और RTF खोलें, बदलाव ट्रैक करें और PDF, HTML या EPUB निर्यात करें। बिना अपलोड या खाते के।",
   "h1": "ब्राउज़र में Word दस्तावेज़ लिखें और संपादित करें",
   "lead": "DOCX, DOC, ODT और RTF फ़ाइलें खोलें, टिप्पणियों और ट्रैक किए बदलावों के साथ संपादित करें तथा PDF, वेब पृष्ठ और ई-पुस्तक निर्यात करें।",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "पुराने फ़ॉर्मैट",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

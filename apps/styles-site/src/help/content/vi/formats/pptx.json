@@ -73,44 +73,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Dùng để",
-      "PowerPoint mở dưới dạng",
-      "Loại tệp"
-    ],
+    "columns": ["Định dạng", "Dùng để", "PowerPoint mở dưới dạng", "Loại tệp"],
     "rows": [
       {
         "label": "PPTX",
-        "cells": [
-          "Chỉnh sửa và chia sẻ bản trình bày",
-          "Bản trình bày",
-          "ZIP chứa XML"
-        ]
+        "cells": ["Chỉnh sửa và chia sẻ bản trình bày", "Bản trình bày", "ZIP chứa XML"]
       },
       {
         "label": "PPTM",
-        "cells": [
-          "Bản trình bày có macro",
-          "Bản trình bày có macro",
-          "ZIP chứa XML và dự án VBA"
-        ]
+        "cells": ["Bản trình bày có macro", "Bản trình bày có macro", "ZIP chứa XML và dự án VBA"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "Phân phối trình chiếu",
-          "Trình chiếu bắt đầu ngay",
-          "ZIP chứa XML"
-        ]
+        "cells": ["Phân phối trình chiếu", "Trình chiếu bắt đầu ngay", "ZIP chứa XML"]
       },
       {
         "label": "POTX",
-        "cells": [
-          "Tạo bản trình bày mới",
-          "Bản trình bày mới chưa đặt tên",
-          "ZIP chứa XML"
-        ]
+        "cells": ["Tạo bản trình bày mới", "Bản trình bày mới chưa đặt tên", "ZIP chứa XML"]
       },
       {
         "label": "PPT",
@@ -122,11 +101,5 @@
       }
     ]
   },
-  "related": [
-    "formats/ppt",
-    "formats/pptm",
-    "formats/ppsx",
-    "formats/potx",
-    "formats/odp"
-  ]
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
 }

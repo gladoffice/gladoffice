@@ -75,21 +75,11 @@
     "rows": [
       {
         "label": "GLB",
-        "cells": [
-          "Eén binair bestand",
-          "Ja, erin",
-          "Ja",
-          "Web, AR, games"
-        ]
+        "cells": ["Eén binair bestand", "Ja, erin", "Ja", "Web, AR, games"]
       },
       {
         "label": "glTF",
-        "cells": [
-          "JSON, vaak met `.bin` en afbeeldingen ernaast",
-          "Ja",
-          "Ja",
-          "Web, AR, games"
-        ]
+        "cells": ["JSON, vaak met `.bin` en afbeeldingen ernaast", "Ja", "Ja", "Web, AR, games"]
       },
       {
         "label": "OBJ",
@@ -102,18 +92,9 @@
       },
       {
         "label": "STL",
-        "cells": [
-          "Eén bestand, tekst of binair",
-          "Nee",
-          "Nee",
-          "3D-printen"
-        ]
+        "cells": ["Eén bestand, tekst of binair", "Nee", "Nee", "3D-printen"]
       }
     ]
   },
-  "related": [
-    "formats/gltf",
-    "formats/obj",
-    "formats/stl"
-  ]
+  "related": ["formats/gltf", "formats/obj", "formats/stl"]
 }

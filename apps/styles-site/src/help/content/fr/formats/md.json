@@ -86,28 +86,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Nature",
-      "Modifier avec",
-      "Idéal pour"
-    ],
+    "columns": ["Format", "Nature", "Modifier avec", "Idéal pour"],
     "rows": [
       {
         "label": "Markdown",
-        "cells": [
-          "Texte à balisage léger",
-          "Tout éditeur de texte",
-          "Notes, README, documentation"
-        ]
+        "cells": ["Texte à balisage léger", "Tout éditeur de texte", "Notes, README, documentation"]
       },
       {
         "label": "Texte brut",
-        "cells": [
-          "Texte sans mise en forme",
-          "Tout éditeur de texte",
-          "Notes courtes et données"
-        ]
+        "cells": ["Texte sans mise en forme", "Tout éditeur de texte", "Notes courtes et données"]
       },
       {
         "label": "HTML",
@@ -127,12 +114,7 @@
       }
     ]
   },
-  "related": [
-    "formats/html",
-    "formats/txt",
-    "formats/docx",
-    "formats/epub"
-  ],
+  "related": ["formats/html", "formats/txt", "formats/docx", "formats/epub"],
   "faq": [
     {
       "q": ".md et .markdown sont-ils identiques ?",

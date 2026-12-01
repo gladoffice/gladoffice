@@ -64,20 +64,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kandungan",
-      "Baris setiap helaian",
-      "Dibuka oleh"
-    ],
+    "columns": ["Format", "Kandungan", "Baris setiap helaian", "Dibuka oleh"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "Fail binari BIFF8",
-          "65,536",
-          "Setiap versi Excel, LibreOffice"
-        ]
+        "cells": ["Fail binari BIFF8", "65,536", "Setiap versi Excel, LibreOffice"]
       },
       {
         "label": "XLSX",
@@ -89,17 +80,9 @@
       },
       {
         "label": "XLSB",
-        "cells": [
-          "ZIP yang mengandungi bahagian binari",
-          "1,048,576",
-          "Excel 2007 dan kemudian"
-        ]
+        "cells": ["ZIP yang mengandungi bahagian binari", "1,048,576", "Excel 2007 dan kemudian"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

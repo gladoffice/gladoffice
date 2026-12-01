@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert HTML to Markdown",
     "text": "HTML exports from web pages, wikis and content systems are full of markup. Markdown keeps the text and structure in a form you can read and edit by hand, and that documentation tools and static site generators take.",
-    "src": [
-      "general: Markdown as plain-text markup, CommonMark specification"
-    ]
+    "src": ["general: Markdown as plain-text markup, CommonMark specification"]
   },
   "steps": [
     {
@@ -56,35 +54,25 @@
     },
     {
       "text": "Lists, quotes, code blocks and tables.",
-      "src": [
-        "packages/markdown-docx/src/editor.ts extension-table extension-list starter-kit"
-      ]
+      "src": ["packages/markdown-docx/src/editor.ts extension-table extension-list starter-kit"]
     },
     {
       "text": "Links, with their addresses.",
-      "src": [
-        "packages/markdown-docx/src/editor.ts starter-kit"
-      ]
+      "src": ["packages/markdown-docx/src/editor.ts starter-kit"]
     },
     {
       "text": "Images stored inside the page as `data:` addresses.",
-      "src": [
-        "apps/docs/src/renderer/html-import.ts importHtml \"embeds only data: pictures\""
-      ]
+      "src": ["apps/docs/src/renderer/html-import.ts importHtml \"embeds only data: pictures\""]
     }
   ],
   "changes": [
     {
       "text": "Styles are dropped: `<style>` elements, linked stylesheets, `style` and `class` attributes.",
-      "src": [
-        "apps/docs/src/renderer/html-import.ts REMOVED html-styling-normalized"
-      ]
+      "src": ["apps/docs/src/renderer/html-import.ts REMOVED html-styling-normalized"]
     },
     {
       "text": "Scripts, frames, forms, buttons, video, audio, canvas and inline SVG are removed.",
-      "src": [
-        "apps/docs/src/renderer/html-import.ts ACTIVE"
-      ]
+      "src": ["apps/docs/src/renderer/html-import.ts ACTIVE"]
     },
     {
       "text": "An image linked by a path or a web address becomes its alt text. Nothing is downloaded.",
@@ -107,9 +95,7 @@
       "paragraphs": [
         "Markdown tables have no merged cells. A page whose tables use `colspan` or `rowspan` does not open in the Document app, so it cannot be converted this way. Remove the merged cells in the Code & Text app first, or split such a table into simpler ones."
       ],
-      "src": [
-        "apps/docs/src/renderer/html-import.ts importHtml html-merged-table"
-      ]
+      "src": ["apps/docs/src/renderer/html-import.ts importHtml html-merged-table"]
     }
   ],
   "faq": [

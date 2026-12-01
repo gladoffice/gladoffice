@@ -62,20 +62,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "الصيغة",
-      "الرأس",
-      "الموضع والأنماط",
-      "مستخدموها"
-    ],
+    "columns": ["الصيغة", "الرأس", "الموضع والأنماط", "مستخدموها"],
     "rows": [
       {
         "label": "WebVTT",
-        "cells": [
-          "سطر `WEBVTT`",
-          "إعدادات المقاطع والفئات وCSS",
-          "فيديو HTML في المتصفحات والبث"
-        ]
+        "cells": ["سطر `WEBVTT`", "إعدادات المقاطع والفئات وCSS", "فيديو HTML في المتصفحات والبث"]
       },
       {
         "label": "SRT",
@@ -87,11 +78,7 @@
       }
     ]
   },
-  "related": [
-    "formats/srt",
-    "formats/webm",
-    "formats/mp4"
-  ],
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
   "faq": [
     {
       "q": "هل يمكنني مشاهدة الفيديو بهذه الترجمات في GladOffice؟",

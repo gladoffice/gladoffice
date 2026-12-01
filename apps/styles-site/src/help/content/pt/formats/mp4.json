@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Codecs de vídeo comuns",
-      "Som",
-      "Melhor para"
-    ],
+    "columns": ["Formato", "Codecs de vídeo comuns", "Som", "Melhor para"],
     "rows": [
       {
         "label": "MP4",
-        "cells": [
-          "H.264, H.265, AV1",
-          "Sim",
-          "Compartilhar vídeo que toca em quase qualquer lugar"
-        ]
+        "cells": ["H.264, H.265, AV1", "Sim", "Compartilhar vídeo que toca em quase qualquer lugar"]
       },
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Sim",
-          "Vídeo em páginas da web, livre de royalties"
-        ]
+        "cells": ["VP8, VP9, AV1", "Sim", "Vídeo em páginas da web, livre de royalties"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "H.264, H.265, ProRes",
-          "Sim",
-          "Dispositivos Apple e edição de vídeo"
-        ]
+        "cells": ["H.264, H.265, ProRes", "Sim", "Dispositivos Apple e edição de vídeo"]
       },
       {
         "label": "GIF",
@@ -121,10 +104,5 @@
       "a": "Não exatamente. MPEG-4 é uma família de padrões de vídeo, som e arquivos. MP4 é seu formato de arquivo, a Parte 14. Um MP4 pode conter vídeo MPEG-4, mas hoje costuma conter H.264, que é MPEG-4 Parte 10."
     }
   ],
-  "related": [
-    "formats/webm",
-    "formats/mov",
-    "formats/m4v",
-    "formats/gif"
-  ]
+  "related": ["formats/webm", "formats/mov", "formats/m4v", "formats/gif"]
 }

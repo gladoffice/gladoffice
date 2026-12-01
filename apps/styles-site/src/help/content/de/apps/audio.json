@@ -3,13 +3,7 @@
   "description": "Audio im Browser schneiden, kürzen, aufnehmen, säubern und mischen. Marken und Sprache. MP3, WAV, M4A, FLAC, OGG öffnen; MP3, WAV, FLAC, M4A speichern.",
   "h1": "Ton im Browser bearbeiten, aufnehmen und konvertieren",
   "lead": "Schneiden und kürzen Sie Aufnahmen, entfernen Sie Rauschen, passen Sie die Lautheit an, mischen Sie Spuren und speichern Sie als MP3, WAV, FLAC, M4A oder Ogg Opus.",
-  "fan": [
-    "wav",
-    "flac",
-    "mp3",
-    "m4a",
-    "ogg"
-  ],
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
   "glance": [
     {
       "label": "Öffnet Videoton",
@@ -135,9 +129,5 @@
       "a": "Nein. Das Sprachmodell gehört zu GladOffice und läuft auf Ihrem Gerät. „Sprache einfügen“ versendet Ihren Text nie. Der separate KI-Assistent benötigt Ihren eigenen Anbieterschlüssel und bleibt verborgen, bis Sie ihn eingerichtet haben."
     }
   ],
-  "related": [
-    "apps/music",
-    "apps/video",
-    "apps/movie"
-  ]
+  "related": ["apps/music", "apps/video", "apps/movie"]
 }

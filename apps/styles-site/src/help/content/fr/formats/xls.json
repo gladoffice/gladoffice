@@ -64,42 +64,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Contenu",
-      "Lignes par feuille",
-      "Ouvert par"
-    ],
+    "columns": ["Format", "Contenu", "Lignes par feuille", "Ouvert par"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "Fichier BIFF8 binaire",
-          "65,536",
-          "Toutes les versions d’Excel, LibreOffice"
-        ]
+        "cells": ["Fichier BIFF8 binaire", "65,536", "Toutes les versions d’Excel, LibreOffice"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "ZIP de parties XML",
-          "1,048,576",
-          "Excel 2007 et suivants, plupart des tableurs"
-        ]
+        "cells": ["ZIP de parties XML", "1,048,576", "Excel 2007 et suivants, plupart des tableurs"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "ZIP de parties binaires",
-          "1,048,576",
-          "Excel 2007 et suivants"
-        ]
+        "cells": ["ZIP de parties binaires", "1,048,576", "Excel 2007 et suivants"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

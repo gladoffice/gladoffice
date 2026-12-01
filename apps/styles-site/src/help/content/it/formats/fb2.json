@@ -59,44 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Contenuto",
-      "Immagini",
-      "Stile"
-    ],
+    "columns": ["Formato", "Contenuto", "Immagini", "Stile"],
     "rows": [
       {
         "label": "FB2",
-        "cells": [
-          "Un file XML",
-          "Base64 dentro l'XML",
-          "Affidato all'app di lettura"
-        ]
+        "cells": ["Un file XML", "Base64 dentro l'XML", "Affidato all'app di lettura"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "Uno ZIP di file XHTML",
-          "File separati",
-          "CSS del libro"
-        ]
+        "cells": ["Uno ZIP di file XHTML", "File separati", "CSS del libro"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Un database Palm",
-          "Record separati",
-          "CSS del libro"
-        ]
+        "cells": ["Un database Palm", "Record separati", "CSS del libro"]
       }
     ]
   },
-  "related": [
-    "formats/epub",
-    "formats/mobi",
-    "formats/azw3"
-  ],
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
   "faq": [
     {
       "q": "Perché il testo cirillico è illeggibile in altri programmi?",

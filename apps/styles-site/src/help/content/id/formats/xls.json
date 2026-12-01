@@ -64,20 +64,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Isi",
-      "Baris per lembar",
-      "Dibuka oleh"
-    ],
+    "columns": ["Format", "Isi", "Baris per lembar", "Dibuka oleh"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "Berkas biner BIFF8",
-          "65,536",
-          "Setiap versi Excel, LibreOffice"
-        ]
+        "cells": ["Berkas biner BIFF8", "65,536", "Setiap versi Excel, LibreOffice"]
       },
       {
         "label": "XLSX",
@@ -89,17 +80,9 @@
       },
       {
         "label": "XLSB",
-        "cells": [
-          "ZIP berisi bagian biner",
-          "1,048,576",
-          "Excel 2007 dan setelahnya"
-        ]
+        "cells": ["ZIP berisi bagian biner", "1,048,576", "Excel 2007 dan setelahnya"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

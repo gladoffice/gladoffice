@@ -61,9 +61,5 @@
       "a": "Tidak. INI tiada piawaian tunggal, jadi Kod & Teks tidak menawarkan penukaran untuknya. TOML, format lebih ketat yang kelihatan serupa, boleh ditukar kepada JSON, YAML dan XML."
     }
   ],
-  "related": [
-    "formats/toml",
-    "formats/yaml",
-    "formats/txt"
-  ]
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
 }

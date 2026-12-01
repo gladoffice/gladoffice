@@ -66,44 +66,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Bevat",
-      "Grootte",
-      "Klinkt overal hetzelfde"
-    ],
+    "columns": ["Formaat", "Bevat", "Grootte", "Klinkt overal hetzelfde"],
     "rows": [
       {
         "label": "MIDI",
-        "cells": [
-          "Noten om te spelen",
-          "Zeer klein",
-          "Nee, afhankelijk van de synthesizer"
-        ]
+        "cells": ["Noten om te spelen", "Zeer klein", "Nee, afhankelijk van de synthesizer"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "De genoteerde partituur",
-          "Middelgroot",
-          "Nee, afhankelijk van de speler"
-        ]
+        "cells": ["De genoteerde partituur", "Middelgroot", "Nee, afhankelijk van de speler"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Opgenomen geluid, gecomprimeerd",
-          "Groot",
-          "Ja"
-        ]
+        "cells": ["Opgenomen geluid, gecomprimeerd", "Groot", "Ja"]
       },
       {
         "label": "WAV",
-        "cells": [
-          "Opgenomen geluid, ongecomprimeerd",
-          "Zeer groot",
-          "Ja"
-        ]
+        "cells": ["Opgenomen geluid, ongecomprimeerd", "Zeer groot", "Ja"]
       }
     ]
   },
@@ -121,10 +100,5 @@
       "a": "Type 2-bestanden en bestanden met timing in SMPTE-frames worden met een melding geweigerd. Dat geldt ook voor bestanden met meer dan 200,000 noten of meer dan 64 sporen; splits die eerst."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/abc",
-    "formats/mp3",
-    "formats/wav"
-  ]
+  "related": ["formats/musicxml", "formats/abc", "formats/mp3", "formats/wav"]
 }

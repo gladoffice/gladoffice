@@ -53,44 +53,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "编解码器",
-      "免版税",
-      "可打开的平台"
-    ],
+    "columns": ["格式", "编解码器", "免版税", "可打开的平台"],
     "rows": [
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "是",
-          "当前浏览器"
-        ]
+        "cells": ["AV1", "是", "当前浏览器"]
       },
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "否",
-          "Apple设备、Safari"
-        ]
+        "cells": ["HEVC", "否", "Apple设备、Safari"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "VP8或无损",
-          "是",
-          "当前浏览器"
-        ]
+        "cells": ["VP8或无损", "是", "当前浏览器"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "是",
-          "几乎所有平台"
-        ]
+        "cells": ["JPEG", "是", "几乎所有平台"]
       }
     ]
   },
@@ -104,9 +83,5 @@
       "a": "在相同质量下，AVIF通常生成更小的文件，但编码更慢，支持打开的程序也更少。WebP的兼容范围更广。"
     }
   ],
-  "related": [
-    "formats/webp",
-    "formats/heic",
-    "formats/jpg"
-  ]
+  "related": ["formats/webp", "formats/heic", "formats/jpg"]
 }

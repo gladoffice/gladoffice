@@ -64,9 +64,5 @@
       "a": "Jika bidangnya dipisahkan koma atau tab, simpan salinan sebagai `.csv` atau `.tsv`, lalu buka di [aplikasi Spreadsheet](apps/sheet), atau Kode & Teks yang menampilkan pratinjau tabel."
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

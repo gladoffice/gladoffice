@@ -3,13 +3,7 @@
   "description": "Ouvrez, modifiez et présentez PPTX, PPT, ODP et Keynote. Notes, mode Présentateur, animations, exportation PDF et vidéo. Sans téléversement.",
   "h1": "Créez, modifiez et présentez des diapositives dans votre navigateur",
   "lead": "Ouvrez PowerPoint, OpenDocument et Keynote, modifiez-les, présentez avec vos notes et exportez en PDF, images, vidéo ou page web.",
-  "fan": [
-    "key",
-    "ppt",
-    "pptx",
-    "odp",
-    "pdf"
-  ],
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
   "glance": [
     {
       "label": "Enregistrer sous",
@@ -122,9 +116,5 @@
       "a": "Dans Chrome et Edge, maintenez la touche Échap enfoncée : vous quittez le plein écran et le diaporama continue dans la fenêtre. Un appui bref sur Échap arrête le diaporama, sauf si vous êtes en train de saisir un nombre : vous quittez alors seulement le champ. Dans Firefox et Safari, Échap quitte toujours le plein écran ; le diaporama s’arrête, sauf si le curseur se trouvait dans un champ numérique."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
 }

@@ -3,13 +3,7 @@
   "description": "Lukis bentuk dan laluan vektor, animasikan pada garis masa bingkai utama, pasang tulang pada watak, eksport SVG, PNG, Lottie, MP4 atau GIF dalam pelayar.",
   "h1": "Lukis dan animasikan grafik SVG dalam pelayar",
   "lead": "Lukis dengan bentuk, laluan dan teks, kemudian animasikan pada garis masa. Fail tersimpan ialah `.svg` biasa yang dipaparkan dan dimainkan setiap pelayar, dan editor Vektor SVG membukanya semula dengan bingkai utamanya.",
-  "fan": [
-    "png",
-    "gif",
-    "svg",
-    "json",
-    "mp4"
-  ],
+  "fan": ["png", "gif", "svg", "json", "mp4"],
   "glance": [
     {
       "label": "Mod",
@@ -134,9 +128,5 @@
       "a": "Kedua-duanya memerlukan gerakan. Lukisan tanpa bingkai utama menyatakan \"Tambah animasi untuk mengeksport video atau GIF.\" Tukar kepada Animasi dan ubah sesuatu pada masa lain pada garis masa dahulu."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/movie",
-    "apps/image"
-  ]
+  "related": ["apps/design", "apps/movie", "apps/image"]
 }

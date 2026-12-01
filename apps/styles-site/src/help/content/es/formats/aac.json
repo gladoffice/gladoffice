@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Sonido",
-      "Contenedor",
-      "Etiquetas y portada"
-    ],
+    "columns": ["Formato", "Sonido", "Contenedor", "Etiquetas y portada"],
     "rows": [
       {
         "label": "AAC",
-        "cells": [
-          "AAC",
-          "Ninguno (tramas ADTS)",
-          "Rara vez"
-        ]
+        "cells": ["AAC", "Ninguno (tramas ADTS)", "Rara vez"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC o Apple Lossless",
-          "MP4",
-          "Sí"
-        ]
+        "cells": ["AAC o Apple Lossless", "MP4", "Sí"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Ninguno (tramas MP3)",
-          "Sí, ID3"
-        ]
+        "cells": ["MP3", "Ninguno (tramas MP3)", "Sí, ID3"]
       }
     ]
   },
@@ -106,9 +89,5 @@
       "a": "No en GladOffice. Audio descodifica el sonido y lo vuelve a codificar a 192 kbit/s al guardar M4A, lo que pierde algo de detalle."
     }
   ],
-  "related": [
-    "formats/m4a",
-    "formats/mp3",
-    "formats/opus"
-  ]
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
 }

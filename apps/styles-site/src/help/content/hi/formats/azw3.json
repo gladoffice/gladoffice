@@ -63,32 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "केबल से Kindle पर कॉपी",
-      "GladOffice में खुलता है"
-    ],
+    "columns": ["फ़ॉर्मैट", "केबल से Kindle पर कॉपी", "GladOffice में खुलता है"],
     "rows": [
       {
         "label": "AZW3",
-        "cells": [
-          "हाँ",
-          "हाँ, बिना DRM"
-        ]
+        "cells": ["हाँ", "हाँ, बिना DRM"]
       },
       {
         "label": "MOBI",
-        "cells": [
-          "हाँ",
-          "हाँ, बिना DRM"
-        ]
+        "cells": ["हाँ", "हाँ, बिना DRM"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "नहीं",
-          "हाँ, बिना DRM"
-        ]
+        "cells": ["नहीं", "हाँ, बिना DRM"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "AZW3, जिसे KF8 भी कहते हैं, जिसे Kindle केबल से कॉपी फ़ाइल से पढ़ते हैं। GladOffice पुराना MOBI या KFX नहीं लिखता।"
     }
   ],
-  "related": [
-    "formats/mobi",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/mobi", "formats/epub", "formats/fb2"]
 }

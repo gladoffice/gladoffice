@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Trường",
-      "Mở bằng"
-    ],
+    "columns": ["Định dạng", "Trường", "Mở bằng"],
     "rows": [
       {
         "label": "VCF",
-        "cells": [
-          "Trường liên hệ cố định có loại",
-          "Điện thoại, chương trình thư và danh bạ"
-        ]
+        "cells": ["Trường liên hệ cố định có loại", "Điện thoại, chương trình thư và danh bạ"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Cột thay đổi tùy chương trình xuất",
-          "Bảng tính, công cụ nhập liên hệ"
-        ]
+        "cells": ["Cột thay đổi tùy chương trình xuất", "Bảng tính, công cụ nhập liên hệ"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Cột tùy ý",
-          "Chương trình bảng tính"
-        ]
+        "cells": ["Cột tùy ý", "Chương trình bảng tính"]
       }
     ]
   },
@@ -98,9 +85,5 @@
       "a": "Ứng dụng Lịch và liên hệ giải mã văn bản quoted-printable của vCard 2.1 bằng bộ ký tự mà thẻ chỉ định nên dấu thường hiển thị đúng. Nếu không có bộ ký tự được chỉ định, ứng dụng đọc bằng UTF-8."
     }
   ],
-  "related": [
-    "formats/ics",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
 }

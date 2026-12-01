@@ -47,40 +47,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Abre no PowerPoint",
-      "Conteúdo"
-    ],
+    "columns": ["Formato", "Abre no PowerPoint", "Conteúdo"],
     "rows": [
       {
         "label": "PPSX",
-        "cells": [
-          "Como exibição de slides",
-          "Partes XML em ZIP"
-        ]
+        "cells": ["Como exibição de slides", "Partes XML em ZIP"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "No editor",
-          "Partes XML em ZIP"
-        ]
+        "cells": ["No editor", "Partes XML em ZIP"]
       },
       {
         "label": "PPS",
-        "cells": [
-          "Como exibição de slides",
-          "Binário, PowerPoint 97 a 2003"
-        ]
+        "cells": ["Como exibição de slides", "Binário, PowerPoint 97 a 2003"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/pptm",
-    "formats/potx"
-  ],
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
   "faq": [
     {
       "q": "Posso renomear .ppsx para .pptx?",

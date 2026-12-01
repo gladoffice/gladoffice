@@ -53,20 +53,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pembuat",
-      "Codec umum",
-      "Paling sesuai diputar di"
-    ],
+    "columns": ["Format", "Pembuat", "Codec umum", "Paling sesuai diputar di"],
     "rows": [
       {
         "label": "MOV",
-        "cells": [
-          "Apple",
-          "H.264, H.265, ProRes",
-          "Perangkat Apple dan program pengeditan"
-        ]
+        "cells": ["Apple", "H.264, H.265, ProRes", "Perangkat Apple dan program pengeditan"]
       },
       {
         "label": "MP4",
@@ -78,11 +69,7 @@
       },
       {
         "label": "M4V",
-        "cells": [
-          "Apple",
-          "H.264, H.265",
-          "Apple TV, iTunes, dan perangkat Apple"
-        ]
+        "cells": ["Apple", "H.264, H.265", "Apple TV, iTunes, dan perangkat Apple"]
       }
     ]
   },
@@ -96,9 +83,5 @@
       "a": "Tidak dengan sendirinya. Ukuran bergantung pada codec dan pengaturannya, bukan wadah. MOV dan MP4 dengan H.264 untuk video yang sama berukuran kurang lebih sama."
     }
   ],
-  "related": [
-    "formats/mp4",
-    "formats/m4v",
-    "formats/webm"
-  ]
+  "related": ["formats/mp4", "formats/m4v", "formats/webm"]
 }

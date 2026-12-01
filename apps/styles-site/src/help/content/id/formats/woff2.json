@@ -56,40 +56,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kompresi",
-      "Untuk"
-    ],
+    "columns": ["Format", "Kompresi", "Untuk"],
     "rows": [
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli dan transformasi garis bentuk",
-          "Situs masa kini"
-        ]
+        "cells": ["Brotli dan transformasi garis bentuk", "Situs masa kini"]
       },
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, per tabel",
-          "Situs lama, cadangan"
-        ]
+        "cells": ["zlib, per tabel", "Situs lama, cadangan"]
       },
       {
         "label": "TTF atau OTF",
-        "cells": [
-          "Tidak ada",
-          "Instalasi di komputer"
-        ]
+        "cells": ["Tidak ada", "Instalasi di komputer"]
       }
     ]
   },
-  "related": [
-    "formats/woff",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "Apakah font yang saya dapat dari WOFF2 sama dengan aslinya?",

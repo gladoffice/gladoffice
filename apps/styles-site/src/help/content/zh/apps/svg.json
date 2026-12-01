@@ -3,13 +3,7 @@
   "description": "在浏览器中绘制矢量形状和路径，通过关键帧时间线制作动画，用骨骼绑定角色，并导出SVG、PNG、Lottie、MP4或GIF。",
   "h1": "在浏览器中绘制SVG图形并制作动画",
   "lead": "使用形状、路径和文字绘图，再在时间线上制作动画。保存的文件是普通`.svg`，每个浏览器都能显示和播放；SVG矢量编辑器也可连同关键帧再次打开。",
-  "fan": [
-    "png",
-    "gif",
-    "svg",
-    "json",
-    "mp4"
-  ],
+  "fan": ["png", "gif", "svg", "json", "mp4"],
   "glance": [
     {
       "label": "模式",
@@ -134,9 +128,5 @@
       "a": "这些选项需要动画。没有关键帧的绘图会提示“添加动画后才能导出视频或GIF。”请先切换到动画模式，在时间线的另一个时刻修改内容。"
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/movie",
-    "apps/image"
-  ]
+  "related": ["apps/design", "apps/movie", "apps/image"]
 }

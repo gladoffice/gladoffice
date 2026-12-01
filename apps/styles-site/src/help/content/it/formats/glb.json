@@ -65,31 +65,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "File",
-      "Materiali e texture",
-      "Animazione",
-      "Uso tipico"
-    ],
+    "columns": ["Formato", "File", "Materiali e texture", "Animazione", "Uso tipico"],
     "rows": [
       {
         "label": "GLB",
-        "cells": [
-          "Un file binario",
-          "Sì, all'interno",
-          "Sì",
-          "Web, AR, giochi"
-        ]
+        "cells": ["Un file binario", "Sì, all'interno", "Sì", "Web, AR, giochi"]
       },
       {
         "label": "glTF",
-        "cells": [
-          "JSON, spesso con `.bin` e immagini accanto",
-          "Sì",
-          "Sì",
-          "Web, AR, giochi"
-        ]
+        "cells": ["JSON, spesso con `.bin` e immagini accanto", "Sì", "Sì", "Web, AR, giochi"]
       },
       {
         "label": "OBJ",
@@ -102,18 +86,9 @@
       },
       {
         "label": "STL",
-        "cells": [
-          "Un file, testo o binario",
-          "No",
-          "No",
-          "Stampa 3D"
-        ]
+        "cells": ["Un file, testo o binario", "No", "No", "Stampa 3D"]
       }
     ]
   },
-  "related": [
-    "formats/gltf",
-    "formats/obj",
-    "formats/stl"
-  ]
+  "related": ["formats/gltf", "formats/obj", "formats/stl"]
 }

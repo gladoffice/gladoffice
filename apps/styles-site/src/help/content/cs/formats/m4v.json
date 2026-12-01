@@ -49,44 +49,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Struktura",
-      "Ochrana proti kopírování",
-      "Přehrává se v"
-    ],
+    "columns": ["Formát", "Struktura", "Ochrana proti kopírování", "Přehrává se v"],
     "rows": [
       {
         "label": "M4V",
-        "cells": [
-          "MP4",
-          "Někdy (FairPlay)",
-          "Aplikace Apple; jiné přehrávače, pokud není chráněný"
-        ]
+        "cells": ["MP4", "Někdy (FairPlay)", "Aplikace Apple; jiné přehrávače, pokud není chráněný"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "V souboru zřídka",
-          "Téměř každé zařízení, prohlížeč a aplikace"
-        ]
+        "cells": ["MP4", "V souboru zřídka", "Téměř každé zařízení, prohlížeč a aplikace"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "QuickTime",
-          "Ne",
-          "Zařízení Apple, mnoho přehrávačů a prohlížečů"
-        ]
+        "cells": ["QuickTime", "Ne", "Zařízení Apple, mnoho přehrávačů a prohlížečů"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/mov",
-    "formats/webm"
-  ],
+  "related": ["formats/mp4", "formats/mov", "formats/webm"],
   "faq": [
     {
       "q": "Mohu soubor M4V přejmenovat na MP4?",

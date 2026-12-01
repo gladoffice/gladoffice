@@ -59,44 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "内部结构",
-      "图像",
-      "样式"
-    ],
+    "columns": ["格式", "内部结构", "图像", "样式"],
     "rows": [
       {
         "label": "FB2",
-        "cells": [
-          "一个XML文件",
-          "XML中的Base64",
-          "交由阅读应用决定"
-        ]
+        "cells": ["一个XML文件", "XML中的Base64", "交由阅读应用决定"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "XHTML文件组成的ZIP",
-          "独立文件",
-          "书籍自己的CSS"
-        ]
+        "cells": ["XHTML文件组成的ZIP", "独立文件", "书籍自己的CSS"]
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Palm数据库",
-          "独立记录",
-          "书籍自己的CSS"
-        ]
+        "cells": ["Palm数据库", "独立记录", "书籍自己的CSS"]
       }
     ]
   },
-  "related": [
-    "formats/epub",
-    "formats/mobi",
-    "formats/azw3"
-  ],
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
   "faq": [
     {
       "q": "为什么其他程序中的西里尔文字显示乱码？",

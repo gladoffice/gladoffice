@@ -66,42 +66,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "मानक",
-      "कहाँ डिफ़ॉल्ट है",
-      "GladOffice में खुलता है"
-    ],
+    "columns": ["फ़ॉर्मैट", "मानक", "कहाँ डिफ़ॉल्ट है", "GladOffice में खुलता है"],
     "rows": [
       {
         "label": "ODT",
-        "cells": [
-          "ISO/IEC 26300",
-          "LibreOffice Writer",
-          "परिवर्तक के माध्यम से"
-        ]
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "परिवर्तक के माध्यम से"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ISO/IEC 29500",
-          "Microsoft Word",
-          "सीधे"
-        ]
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "सीधे"]
       },
       {
         "label": "RTF",
-        "cells": [
-          "Microsoft विनिर्देश",
-          "WordPad, TextEdit",
-          "परिवर्तक के माध्यम से"
-        ]
+        "cells": ["Microsoft विनिर्देश", "WordPad, TextEdit", "परिवर्तक के माध्यम से"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/ods",
-    "formats/odp"
-  ]
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
 }

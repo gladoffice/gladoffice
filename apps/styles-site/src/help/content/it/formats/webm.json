@@ -69,42 +69,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Codec video",
-      "Senza royalty",
-      "Si riproduce in"
-    ],
+    "columns": ["Formato", "Codec video", "Senza royalty", "Si riproduce in"],
     "rows": [
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Sì",
-          "Browser, molti lettori multimediali"
-        ]
+        "cells": ["VP8, VP9, AV1", "Sì", "Browser, molti lettori multimediali"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "H.264, H.265, AV1 e altri",
-          "Dipende dal codec",
-          "Quasi ogni dispositivo e app"
-        ]
+        "cells": ["H.264, H.265, AV1 e altri", "Dipende dal codec", "Quasi ogni dispositivo e app"]
       },
       {
         "label": "MKV",
-        "cells": [
-          "Qualsiasi",
-          "Dipende dal codec",
-          "Lettori multimediali desktop"
-        ]
+        "cells": ["Qualsiasi", "Dipende dal codec", "Lettori multimediali desktop"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/gif",
-    "formats/mov"
-  ]
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
 }

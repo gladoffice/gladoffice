@@ -3,13 +3,7 @@
   "description": "Leggi scansioni DjVu e documenti XPS pagina per pagina nel browser, poi salva tutto in PDF o la pagina corrente in PNG. Senza installare programmi.",
   "h1": "Leggi documenti DjVu e XPS e salvali in PDF",
   "lead": "Apri un libro o una scansione DjVu o un documento XPS stampato da Windows e sfoglialo con uno scorrimento continuo. Salva l'intero documento in PDF o la pagina corrente in PNG.",
-  "fan": [
-    "djv",
-    "djvu",
-    "pdf",
-    "xps",
-    "oxps"
-  ],
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
   "glance": [
     {
       "label": "Non apre",
@@ -90,9 +84,5 @@
       "a": "Un link a un indirizzo web si apre in una nuova scheda quando ci fai clic. Gli altri tipi di link vengono ignorati."
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/ebook",
-    "apps/cad"
-  ]
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
 }

@@ -8,38 +8,27 @@
     {
       "label": "Extension",
       "value": "`.ppt`",
-      "src": [
-        "apps/web/src/file-kind.ts editors.slides"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.slides"]
     },
     {
       "label": "Media type",
       "value": "`application/vnd.ms-powerpoint`",
-      "src": [
-        "packages/artboard/src/mount.ts CONVERTED_TYPES",
-        "general: IANA media type registry"
-      ]
+      "src": ["packages/artboard/src/mount.ts CONVERTED_TYPES", "general: IANA media type registry"]
     },
     {
       "label": "Made by",
       "value": "Microsoft",
-      "src": [
-        "general: PowerPoint binary file format, Microsoft [MS-PPT] open specification"
-      ]
+      "src": ["general: PowerPoint binary file format, Microsoft [MS-PPT] open specification"]
     },
     {
       "label": "Used by",
       "value": "PowerPoint 97 to PowerPoint 2003",
-      "src": [
-        "general: PowerPoint 97-2003 file format, Microsoft documentation"
-      ]
+      "src": ["general: PowerPoint 97-2003 file format, Microsoft documentation"]
     },
     {
       "label": "Kind of file",
       "value": "A binary compound file (OLE storage) of records",
-      "src": [
-        "general: Microsoft [MS-PPT] and [MS-CFB] specifications"
-      ]
+      "src": ["general: Microsoft [MS-PPT] and [MS-CFB] specifications"]
     }
   ],
   "sections": [
@@ -69,15 +58,11 @@
       "list": [
         {
           "text": "The converter needs a page that is cross-origin isolated. Where it is not available, the app says that opening `.ppt` files needs the office converter.",
-          "src": [
-            "docs/spec/editors.md › Presentation › .ppt and .odp"
-          ]
+          "src": ["docs/spec/editors.md › Presentation › .ppt and .odp"]
         },
         {
           "text": "The converter does not yet report what did not carry over from PPT to the editor.",
-          "src": [
-            "docs/spec/architecture.md › The converter (no warnings)"
-          ]
+          "src": ["docs/spec/architecture.md › The converter (no warnings)"]
         }
       ]
     }
@@ -93,41 +78,22 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Years",
-      "Kind of file",
-      "Opened by"
-    ],
+    "columns": ["Format", "Years", "Kind of file", "Opened by"],
     "rows": [
       {
         "label": "PPT",
-        "cells": [
-          "1997 to 2003 versions",
-          "Binary records",
-          "PowerPoint, Impress, Keynote"
-        ]
+        "cells": ["1997 to 2003 versions", "Binary records", "PowerPoint, Impress, Keynote"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "2007 and later",
-          "ZIP of XML",
-          "Almost every slide program"
-        ]
+        "cells": ["2007 and later", "ZIP of XML", "Almost every slide program"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OpenDocument",
-          "ZIP of XML",
-          "Impress, PowerPoint, Keynote"
-        ]
+        "cells": ["OpenDocument", "ZIP of XML", "Impress, PowerPoint, Keynote"]
       }
     ],
-    "src": [
-      "general: presentation file formats, Microsoft documentation and OASIS OpenDocument"
-    ]
+    "src": ["general: presentation file formats, Microsoft documentation and OASIS OpenDocument"]
   },
   "related": ["formats/pptx", "formats/odp", "formats/key"]
 }

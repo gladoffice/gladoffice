@@ -53,36 +53,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "开发者",
-      "常用编解码器",
-      "最适合的播放平台"
-    ],
+    "columns": ["格式", "开发者", "常用编解码器", "最适合的播放平台"],
     "rows": [
       {
         "label": "MOV",
-        "cells": [
-          "Apple",
-          "H.264、H.265、ProRes",
-          "Apple设备和编辑程序"
-        ]
+        "cells": ["Apple", "H.264、H.265、ProRes", "Apple设备和编辑程序"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "ISO和IEC(MPEG)",
-          "H.264、H.265、AV1",
-          "几乎所有设备、浏览器和应用"
-        ]
+        "cells": ["ISO和IEC(MPEG)", "H.264、H.265、AV1", "几乎所有设备、浏览器和应用"]
       },
       {
         "label": "M4V",
-        "cells": [
-          "Apple",
-          "H.264、H.265",
-          "Apple TV、iTunes和Apple设备"
-        ]
+        "cells": ["Apple", "H.264、H.265", "Apple TV、iTunes和Apple设备"]
       }
     ]
   },
@@ -96,9 +79,5 @@
       "a": "不一定。大小取决于编解码器及其设置，而非容器。同一视频采用H.264时，MOV和MP4大小大致相同。"
     }
   ],
-  "related": [
-    "formats/mp4",
-    "formats/m4v",
-    "formats/webm"
-  ]
+  "related": ["formats/mp4", "formats/m4v", "formats/webm"]
 }

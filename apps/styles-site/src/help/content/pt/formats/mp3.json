@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Compressão",
-      "Reproduz em",
-      "Melhor para"
-    ],
+    "columns": ["Formato", "Compressão", "Reproduz em", "Melhor para"],
     "rows": [
       {
         "label": "MP3",
@@ -104,11 +99,7 @@
       },
       {
         "label": "WAV",
-        "cells": [
-          "Nenhuma",
-          "Todos os programas de áudio",
-          "Edição e gravação"
-        ]
+        "cells": ["Nenhuma", "Todos os programas de áudio", "Edição e gravação"]
       }
     ]
   },
@@ -122,9 +113,5 @@
       "a": "Não. O programa de licenciamento das patentes MP3 terminou em 2017, e qualquer pessoa pode escrever um codificador ou decodificador MP3."
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/m4a",
-    "formats/flac"
-  ]
+  "related": ["formats/wav", "formats/m4a", "formats/flac"]
 }

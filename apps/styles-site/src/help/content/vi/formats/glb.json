@@ -65,31 +65,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Tệp",
-      "Vật liệu và kết cấu",
-      "Hoạt ảnh",
-      "Cách dùng thường gặp"
-    ],
+    "columns": ["Định dạng", "Tệp", "Vật liệu và kết cấu", "Hoạt ảnh", "Cách dùng thường gặp"],
     "rows": [
       {
         "label": "GLB",
-        "cells": [
-          "Một tệp nhị phân",
-          "Có, bên trong",
-          "Có",
-          "Web, AR, game"
-        ]
+        "cells": ["Một tệp nhị phân", "Có, bên trong", "Có", "Web, AR, game"]
       },
       {
         "label": "glTF",
-        "cells": [
-          "JSON, thường kèm `.bin` và ảnh bên cạnh",
-          "Có",
-          "Có",
-          "Web, AR, game"
-        ]
+        "cells": ["JSON, thường kèm `.bin` và ảnh bên cạnh", "Có", "Có", "Web, AR, game"]
       },
       {
         "label": "OBJ",
@@ -102,18 +86,9 @@
       },
       {
         "label": "STL",
-        "cells": [
-          "Một tệp, văn bản hoặc nhị phân",
-          "Không",
-          "Không",
-          "In 3D"
-        ]
+        "cells": ["Một tệp, văn bản hoặc nhị phân", "Không", "Không", "In 3D"]
       }
     ]
   },
-  "related": [
-    "formats/gltf",
-    "formats/obj",
-    "formats/stl"
-  ]
+  "related": ["formats/gltf", "formats/obj", "formats/stl"]
 }

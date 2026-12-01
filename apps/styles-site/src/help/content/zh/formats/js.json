@@ -65,10 +65,5 @@
       "a": "不可以。没有格式化器、代码检查器或自动补全，仅提供语法高亮和括号匹配。"
     }
   ],
-  "related": [
-    "formats/ts",
-    "formats/json",
-    "formats/html",
-    "formats/css"
-  ]
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
 }

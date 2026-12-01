@@ -65,12 +65,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Enthält Code",
-      "Enthält Ausgaben",
-      "Geeignet für"
-    ],
+    "columns": ["Format", "Enthält Code", "Enthält Ausgaben", "Geeignet für"],
     "rows": [
       {
         "label": "IPYNB",
@@ -82,27 +77,15 @@
       },
       {
         "label": "PY",
-        "cells": [
-          "Ja, ein Skript",
-          "Nein",
-          "Code ausführen und Versionsverwaltung"
-        ]
+        "cells": ["Ja, ein Skript", "Nein", "Code ausführen und Versionsverwaltung"]
       },
       {
         "label": "HTML",
-        "cells": [
-          "Als Text",
-          "Ja, als Seite",
-          "Ergebnisse mit Menschen ohne Jupyter teilen"
-        ]
+        "cells": ["Als Text", "Ja, als Seite", "Ergebnisse mit Menschen ohne Jupyter teilen"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Als Text",
-          "Text und Bilder",
-          "Druck und feste Berichte"
-        ]
+        "cells": ["Als Text", "Text und Bilder", "Druck und feste Berichte"]
       }
     ]
   },
@@ -120,9 +103,5 @@
       "a": "Ja. Dateien in nbformat 3, dem Format älterer IPython-Notebooks, werden beim Lesen aktualisiert."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/json",
-    "formats/md"
-  ]
+  "related": ["formats/py", "formats/json", "formats/md"]
 }

@@ -3,12 +3,7 @@
   "description": "在浏览器中查看DXF CAD图纸：缩放、平移和隐藏图层，再将图纸保存为SVG、PNG或矢量PDF。只读，无需安装软件。",
   "h1": "查看DXF图纸并另存为SVG、PNG或PDF",
   "lead": "打开CAD程序生成的`.dxf`图纸，缩放和平移，显示或隐藏图层，再将所见内容保存为SVG、PNG或单页PDF。",
-  "fan": [
-    "png",
-    "dxf",
-    "svg",
-    "pdf"
-  ],
+  "fan": ["png", "dxf", "svg", "pdf"],
   "glance": [
     {
       "label": "可读取",
@@ -89,9 +84,5 @@
       "a": "超过64 MB的文件，或展开块后实体数量超过2,000,000的文件，无法绘制。请在CAD程序中清理未使用的块，或仅保存部分图纸。"
     }
   ],
-  "related": [
-    "apps/svg",
-    "apps/paged",
-    "apps/pdf"
-  ]
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
 }

@@ -61,9 +61,5 @@
       "a": "GladOffice neimportuje výpisy SQL. Exportujte tabulku z databáze jako CSV a pak CSV otevřete v aplikaci [Tabulka](apps/sheet)."
     }
   ],
-  "related": [
-    "formats/csv",
-    "formats/json",
-    "formats/txt"
-  ]
+  "related": ["formats/csv", "formats/json", "formats/txt"]
 }

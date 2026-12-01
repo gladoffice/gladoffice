@@ -73,20 +73,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "用途",
-      "PowerPointでの起動方法",
-      "ファイルの種類"
-    ],
+    "columns": ["形式", "用途", "PowerPointでの起動方法", "ファイルの種類"],
     "rows": [
       {
         "label": "PPTX",
-        "cells": [
-          "資料の編集と共有",
-          "プレゼンテーション",
-          "XMLを格納したZIP"
-        ]
+        "cells": ["資料の編集と共有", "プレゼンテーション", "XMLを格納したZIP"]
       },
       {
         "label": "PPTM",
@@ -98,35 +89,17 @@
       },
       {
         "label": "PPSX",
-        "cells": [
-          "スライドショーの配布",
-          "すぐに始まるスライドショー",
-          "XMLを格納したZIP"
-        ]
+        "cells": ["スライドショーの配布", "すぐに始まるスライドショー", "XMLを格納したZIP"]
       },
       {
         "label": "POTX",
-        "cells": [
-          "新しい資料の作成",
-          "新しい無題のプレゼンテーション",
-          "XMLを格納したZIP"
-        ]
+        "cells": ["新しい資料の作成", "新しい無題のプレゼンテーション", "XMLを格納したZIP"]
       },
       {
         "label": "PPT",
-        "cells": [
-          "PowerPoint 97〜2003",
-          "互換モードのプレゼンテーション",
-          "バイナリー複合ファイル"
-        ]
+        "cells": ["PowerPoint 97〜2003", "互換モードのプレゼンテーション", "バイナリー複合ファイル"]
       }
     ]
   },
-  "related": [
-    "formats/ppt",
-    "formats/pptm",
-    "formats/ppsx",
-    "formats/potx",
-    "formats/odp"
-  ]
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
 }

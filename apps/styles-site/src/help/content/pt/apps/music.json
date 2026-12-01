@@ -3,13 +3,7 @@
   "description": "Escreva e toque partituras no navegador. Abra MusicXML, MIDI e ABC, adicione acordes e acompanhamento e exporte MP3, WAV, FLAC ou partitura em PDF.",
   "h1": "Escreva, toque e converta partituras no navegador",
   "lead": "Escreva notas na pauta, adicione cifras e uma banda de acompanhamento e ouça o resultado na hora. Abra arquivos MusicXML, MIDI e ABC e exporte áudio ou uma partitura para impressão.",
-  "fan": [
-    "musicxml",
-    "abc",
-    "mid",
-    "mp3",
-    "pdf"
-  ],
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "Seus próprios arquivos",
@@ -118,9 +112,5 @@
       "a": "Sim. Uma nova música começa com oito compassos de acordes e uma banda de base sustentada, arpejo, baixo e bateria já tocando, para que você só escreva a melodia."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/movie",
-    "apps/text"
-  ]
+  "related": ["apps/audio", "apps/movie", "apps/text"]
 }

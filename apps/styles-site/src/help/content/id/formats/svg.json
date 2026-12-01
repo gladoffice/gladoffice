@@ -72,44 +72,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Jenis",
-      "Tajam saat diperbesar",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Jenis", "Tajam saat diperbesar", "Cocok untuk"],
     "rows": [
       {
         "label": "SVG",
-        "cells": [
-          "Vektor, teks XML",
-          "Ya",
-          "Logo, ikon, diagram"
-        ]
+        "cells": ["Vektor, teks XML", "Ya", "Logo, ikon, diagram"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Piksel, tanpa kehilangan data",
-          "Tidak",
-          "Tangkapan layar, grafis transparan"
-        ]
+        "cells": ["Piksel, tanpa kehilangan data", "Tidak", "Tangkapan layar, grafis transparan"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Piksel, dengan kehilangan data",
-          "Tidak",
-          "Foto"
-        ]
+        "cells": ["Piksel, dengan kehilangan data", "Tidak", "Foto"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Halaman, vektor, dan piksel",
-          "Ya untuk konten vektor",
-          "Dokumen dan cetak"
-        ]
+        "cells": ["Halaman, vektor, dan piksel", "Ya untuk konten vektor", "Dokumen dan cetak"]
       }
     ]
   },
@@ -119,9 +98,5 @@
       "a": "Bisa. Unggah sebagai gambar. Saat presentasi diekspor ke PowerPoint, SVG disertai salinan PNG untuk program yang tidak dapat menggambar SVG."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/glad",
-    "formats/html"
-  ]
+  "related": ["formats/png", "formats/glad", "formats/html"]
 }

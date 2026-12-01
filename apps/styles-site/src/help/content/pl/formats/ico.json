@@ -49,44 +49,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Rozmiary w jednym pliku",
-      "Przezroczystość",
-      "Zastosowanie"
-    ],
+    "columns": ["Format", "Rozmiary w jednym pliku", "Przezroczystość", "Zastosowanie"],
     "rows": [
       {
         "label": "ICO",
-        "cells": [
-          "Kilka",
-          "Tak",
-          "Ikony Windows, favicon"
-        ]
+        "cells": ["Kilka", "Tak", "Ikony Windows, favicon"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Jedna",
-          "Tak",
-          "Favicon i ikony aplikacji w internecie"
-        ]
+        "cells": ["Jedna", "Tak", "Favicon i ikony aplikacji w internecie"]
       },
       {
         "label": "SVG",
-        "cells": [
-          "Dowolny, skaluje się",
-          "Tak",
-          "Ikony skalowane do dowolnego rozmiaru"
-        ]
+        "cells": ["Dowolny, skaluje się", "Tak", "Ikony skalowane do dowolnego rozmiaru"]
       }
     ]
   },
-  "related": [
-    "formats/png",
-    "formats/bmp",
-    "formats/svg"
-  ],
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
   "faq": [
     {
       "q": "Czy mogę edytować ikonę piksel po pikselu?",

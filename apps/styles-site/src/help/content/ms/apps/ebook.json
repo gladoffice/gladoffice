@@ -3,13 +3,7 @@
   "description": "Baca EPUB, MOBI, AZW3, FB2 dan CBZ dalam pelayar dengan penanda buku dan nota. Tukar EPUB kepada AZW3 untuk Kindle, PDF atau Word. Luar talian, tanpa akaun.",
   "h1": "Baca buku EPUB, MOBI dan Kindle dalam pelayar",
   "lead": "**Pembaca e-buku percuma.** Pembaca tenang dengan kandungan, penanda buku, serlahan dan nota. Ubah saiz fon, jarak baris dan warna halaman, dan tukar buku kepada AZW3 untuk Kindle, PDF untuk cetakan atau Word untuk suntingan.",
-  "fan": [
-    "mobi",
-    "azw3",
-    "epub",
-    "fb2",
-    "cbz"
-  ],
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
   "glance": [
     {
       "label": "Komik (CBZ)",
@@ -91,10 +85,5 @@
       "a": "Bab buku dipaparkan dalam kotak pasir yang tidak membenarkan skrip berjalan, dan pembaca tidak pernah memuatkan imej atau kandungan lain dari internet yang dirujuk buku. Pautan buku hanya dibuka apabila anda mengkliknya, dalam tab baharu."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/pdf",
-    "apps/text",
-    "apps/archive"
-  ]
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
 }

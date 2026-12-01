@@ -64,20 +64,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Wewnątrz",
-      "Wiersze na arkusz",
-      "Otwierany przez"
-    ],
+    "columns": ["Format", "Wewnątrz", "Wiersze na arkusz", "Otwierany przez"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "Binarny plik BIFF8",
-          "65 536",
-          "Każda wersja Excel, LibreOffice"
-        ]
+        "cells": ["Binarny plik BIFF8", "65 536", "Każda wersja Excel, LibreOffice"]
       },
       {
         "label": "XLSX",
@@ -89,17 +80,9 @@
       },
       {
         "label": "XLSB",
-        "cells": [
-          "ZIP z częściami binarnymi",
-          "1 048 576",
-          "Excel 2007 i nowszy"
-        ]
+        "cells": ["ZIP z częściami binarnymi", "1 048 576", "Excel 2007 i nowszy"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/ods"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

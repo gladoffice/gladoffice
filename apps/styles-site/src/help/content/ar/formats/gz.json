@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "الصيغة",
-      "المحتويات",
-      "الضغط"
-    ],
+    "columns": ["الصيغة", "المحتويات", "الضغط"],
     "rows": [
       {
         "label": "GZ",
-        "cells": [
-          "ملف واحد",
-          "Deflate"
-        ]
+        "cells": ["ملف واحد", "Deflate"]
       },
       {
         "label": "TAR.GZ / TGZ",
-        "cells": [
-          "TAR بملفات متعددة",
-          "Deflate على TAR كله"
-        ]
+        "cells": ["TAR بملفات متعددة", "Deflate على TAR كله"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "ملفات متعددة",
-          "Deflate، كل ملف مستقل"
-        ]
+        "cells": ["ملفات متعددة", "Deflate، كل ملف مستقل"]
       },
       {
         "label": "TAR.BZ2, TAR.XZ",
-        "cells": [
-          "TAR بملفات متعددة",
-          "bzip2 أو xz؛ لا يفتحه GladOffice"
-        ]
+        "cells": ["TAR بملفات متعددة", "bzip2 أو xz؛ لا يفتحه GladOffice"]
       }
     ]
   },
-  "related": [
-    "formats/tar",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
 }

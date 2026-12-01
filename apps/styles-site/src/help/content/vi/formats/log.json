@@ -64,9 +64,5 @@
       "a": "Nếu trường ngăn bằng phẩy hoặc tab, lưu bản sao `.csv` hay `.tsv`, mở trong [ứng dụng Bảng tính](apps/sheet), hoặc Mã và văn bản để xem trước dạng bảng."
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

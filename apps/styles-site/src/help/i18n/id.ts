@@ -14,15 +14,20 @@ export default {
   openApp: 'Buka {app}',
   openFormat: 'Buka berkas {format}',
   aboutGladOffice: 'Tentang GladOffice',
-  introLead: '{brand} adalah paket aplikasi perkantoran gratis dengan kode sumber terbuka yang berjalan di browser Anda.',
+  introLead:
+    '{brand} adalah paket aplikasi perkantoran gratis dengan kode sumber terbuka yang berjalan di browser Anda.',
   introDevice: 'Tidak ada yang keluar dari perangkat Anda',
-  introDeviceText: 'Hanya frontend, berupa berkas statis: seluruh aplikasi berjalan di perangkat Anda, sehingga tidak ada server yang pernah melihat dokumen Anda. Semuanya diproses secara lokal dan tidak diunggah.',
+  introDeviceText:
+    'Hanya frontend, berupa berkas statis: seluruh aplikasi berjalan di perangkat Anda, sehingga tidak ada server yang pernah melihat dokumen Anda. Semuanya diproses secara lokal dan tidak diunggah.',
   introAccount: 'Tanpa akun, tanpa pelacakan',
-  introAccountText: 'Buka dan langsung mulai. Tidak perlu mendaftar, dan tidak ada yang mencatat aktivitas Anda.',
+  introAccountText:
+    'Buka dan langsung mulai. Tidak perlu mendaftar, dan tidak ada yang mencatat aktivitas Anda.',
   introOffline: 'Berfungsi offline',
-  introOfflineText: '[Instal GladOffice](/#/install) melalui browser atau sebagai aplikasi desktop, lalu gunakan tanpa koneksi internet.',
+  introOfflineText:
+    '[Instal GladOffice](/#/install) melalui browser atau sebagai aplikasi desktop, lalu gunakan tanpa koneksi internet.',
   introAi: 'AI aktif hanya jika Anda menghubungkannya',
-  introAiText: 'AI tetap nonaktif hingga Anda menghubungkannya: tambahkan kunci dari penyedia AI Anda sendiri, atau izinkan agen yang memakai langganan AI Anda sendiri, seperti Claude Code atau Codex, bekerja di GladOffice melalui MCP atau baris perintah. GladOffice tidak memiliki server AI.',
+  introAiText:
+    'AI tetap nonaktif hingga Anda menghubungkannya: tambahkan kunci dari penyedia AI Anda sendiri, atau izinkan agen yang memakai langganan AI Anda sendiri, seperti Claude Code atau Codex, bekerja di GladOffice melalui MCP atau baris perintah. GladOffice tidak memiliki server AI.',
   introToggle: 'Tampilkan atau sembunyikan detail',
   atAGlance: 'Sekilas',
   facts: 'Fakta',
@@ -83,18 +88,22 @@ export default {
   filterNone: 'Tidak ada format yang cocok.',
   convertFrom: 'Dari {category}',
   mapHeading: 'Konversi antarformat',
-  mapHint: 'Pilih format untuk melihat pilihan hasil konversinya. Pilih format yang disorot untuk membuka halaman konversinya atau aplikasi yang melakukan konversi.',
-  mapChosen: '{format} dapat dikonversi ke {count} format: {list}. Tekan Escape untuk menghapus pilihan.',
+  mapHint:
+    'Pilih format untuk melihat pilihan hasil konversinya. Pilih format yang disorot untuk membuka halaman konversinya atau aplikasi yang melakukan konversi.',
+  mapChosen:
+    '{format} dapat dikonversi ke {count} format: {list}. Tekan Escape untuk menghapus pilihan.',
   mapCleared: 'Tidak ada format yang dipilih.',
   moreConversions: 'Semua {count} konversi',
   mapOpenApp: '{from} ke {to} di {app}',
-  mapOpenOnly: 'GladOffice dapat membuka format dengan batas putus-putus, tetapi tidak pernah menyimpan dalam format itu.',
+  mapOpenOnly:
+    'GladOffice dapat membuka format dengan batas putus-putus, tetapi tidak pernah menyimpan dalam format itu.',
   batchLink: 'Konversi banyak berkas sekaligus: Konversi massal',
   onThisPage: 'Di halaman ini',
   sameFile: 'Berkas yang sama juga dapat dikonversi menjadi:',
   technicalSpec: 'Technical specification',
   notFoundTitle: 'Halaman tidak ditemukan',
-  notFoundText: 'Tidak ada halaman di alamat ini. Tautannya mungkin sudah tidak berlaku atau salah ketik.',
+  notFoundText:
+    'Tidak ada halaman di alamat ini. Tautannya mungkin sudah tidak berlaku atau salah ketik.',
   notFoundHub: 'Go to GladOffice Help',
   notFoundApp: 'Buka GladOffice',
   cat_document: 'Dokumen',

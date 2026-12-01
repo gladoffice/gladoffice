@@ -74,36 +74,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Jenis fail",
-      "Dibuat untuk",
-      "Tataletak boleh disunting"
-    ],
+    "columns": ["Format", "Jenis fail", "Dibuat untuk", "Tataletak boleh disunting"],
     "rows": [
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP yang mengandungi XML",
-          "Word sejak 2007",
-          "Ya"
-        ]
+        "cells": ["ZIP yang mengandungi XML", "Word sejak 2007", "Ya"]
       },
       {
         "label": "DOC",
-        "cells": [
-          "Binari",
-          "Word 97 hingga 2003",
-          "Ya"
-        ]
+        "cells": ["Binari", "Word 97 hingga 2003", "Ya"]
       },
       {
         "label": "ODT",
-        "cells": [
-          "ZIP yang mengandungi XML",
-          "LibreOffice dan program ODF lain",
-          "Ya"
-        ]
+        "cells": ["ZIP yang mengandungi XML", "LibreOffice dan program ODF lain", "Ya"]
       },
       {
         "label": "RTF",
@@ -115,11 +98,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Halaman tetap",
-          "Membaca dan mencetak",
-          "Tidak"
-        ]
+        "cells": ["Halaman tetap", "Membaca dan mencetak", "Tidak"]
       }
     ]
   },
@@ -133,11 +112,5 @@
       "a": "Selalunya fon yang dinyatakan oleh dokumen tidak dipasang di komputer itu, lalu diganti dengan fon lain. Aplikasi Dokumen memberitahu anda fon dokumen yang tiada dan memaparkan pengganti dengan lebar yang sama untuk fon Office lazim."
     }
   ],
-  "related": [
-    "formats/doc",
-    "formats/odt",
-    "formats/docm",
-    "formats/pdf",
-    "formats/gladdoc"
-  ]
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
 }

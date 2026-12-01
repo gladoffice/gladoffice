@@ -3,13 +3,7 @@
   "description": "在画布上设计网站、落地页和手机App界面，再导出响应式HTML和CSS。免费，在浏览器中使用，无需上传或注册账号。",
   "h1": "设计网站或手机App，并导出为HTML",
   "lead": "在画布上排版页面，检查桌面、平板和手机宽度下的效果，再导出可部署到任何网站托管服务的HTML和CSS文件夹。",
-  "fan": [
-    "png",
-    "glad",
-    "html",
-    "css",
-    "pdf"
-  ],
+  "fan": ["png", "glad", "html", "css", "pdf"],
   "glance": [
     {
       "label": "画布",
@@ -104,9 +98,5 @@
       "a": "可以。导出内容是普通HTML和CSS。你可以在[代码与文本应用](apps/text)中打开`.html`文件。"
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/text",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/text", "apps/svg"]
 }

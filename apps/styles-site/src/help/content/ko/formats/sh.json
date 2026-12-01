@@ -51,9 +51,5 @@
       "text": "실행하지 않고 일반 텍스트로 열고 저장하며 줄바꿈을 변환합니다."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/txt",
-    "formats/ini"
-  ]
+  "related": ["formats/py", "formats/txt", "formats/ini"]
 }

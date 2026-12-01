@@ -8,44 +8,32 @@
     {
       "label": "Extension",
       "value": "`.zip`",
-      "src": [
-        "apps/web/src/file-kind.ts archive"
-      ]
+      "src": ["apps/web/src/file-kind.ts archive"]
     },
     {
       "label": "Media type",
       "value": "`application/zip`",
-      "src": [
-        "apps/web/src/file-kind.ts application/zip"
-      ]
+      "src": ["apps/web/src/file-kind.ts application/zip"]
     },
     {
       "label": "Made by",
       "value": "Phil Katz, PKWARE",
-      "src": [
-        "general: ZIP format history, PKWARE APPNOTE.TXT"
-      ]
+      "src": ["general: ZIP format history, PKWARE APPNOTE.TXT"]
     },
     {
       "label": "First released",
       "value": "1989",
-      "src": [
-        "general: ZIP format history, PKWARE"
-      ]
+      "src": ["general: ZIP format history, PKWARE"]
     },
     {
       "label": "Kind of file",
       "value": "An archive of separately compressed files with a directory at the end",
-      "src": [
-        "general: PKWARE APPNOTE.TXT, central directory"
-      ]
+      "src": ["general: PKWARE APPNOTE.TXT, central directory"]
     },
     {
       "label": "Standard",
       "value": "PKWARE's APPNOTE.TXT",
-      "src": [
-        "general: ZIP file format specification, PKWARE"
-      ]
+      "src": ["general: ZIP file format specification, PKWARE"]
     }
   ],
   "sections": [
@@ -55,9 +43,7 @@
         "A ZIP file stores each file on its own, usually compressed with Deflate, and ends with a central directory that lists every file with its name, sizes and date. A program can list a ZIP and take out one file without unpacking the rest.",
         "Compression in a ZIP is lossless: an extracted file is the same, byte for byte, as the file that went in."
       ],
-      "src": [
-        "general: PKWARE APPNOTE.TXT, local headers and central directory; Deflate, RFC 1951"
-      ]
+      "src": ["general: PKWARE APPNOTE.TXT, local headers and central directory; Deflate, RFC 1951"]
     },
     {
       "h2": "Formats that are ZIP files inside",
@@ -75,21 +61,15 @@
       "list": [
         {
           "text": "The central directory with names, sizes, packed sizes and dates, also in Zip64 archives, the extension for very large archives.",
-          "src": [
-            "packages/viewer-archive/src/zip.ts readZip"
-          ]
+          "src": ["packages/viewer-archive/src/zip.ts readZip"]
         },
         {
           "text": "Files stored without compression or packed with Deflate. Files packed with another method are listed but cannot be opened or extracted.",
-          "src": [
-            "packages/viewer-archive/src/zip.ts unpack"
-          ]
+          "src": ["packages/viewer-archive/src/zip.ts unpack"]
         },
         {
           "text": "Names marked as UTF-8. Other names are read as UTF-8 when they are valid, else as Latin-1.",
-          "src": [
-            "packages/viewer-archive/src/zip.ts text"
-          ]
+          "src": ["packages/viewer-archive/src/zip.ts text"]
         },
         {
           "text": "No encrypted ZIPs: an archive with one encrypted file, classic or WinZip AES, is refused.",
@@ -119,18 +99,11 @@
     {
       "app": "archive",
       "text": "Lists the files as a tree, opens each in its app, and extracts some or all of them into a folder or as a download.",
-      "src": [
-        "docs/spec/viewers.md › Archive"
-      ]
+      "src": ["docs/spec/viewers.md › Archive"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Compression",
-      "Holds",
-      "In GladOffice"
-    ],
+    "columns": ["Format", "Compression", "Holds", "In GladOffice"],
     "rows": [
       {
         "label": "ZIP",
@@ -150,27 +123,15 @@
       },
       {
         "label": "TAR",
-        "cells": [
-          "None",
-          "Many files with Unix permissions",
-          "Opens; saves as ZIP"
-        ]
+        "cells": ["None", "Many files with Unix permissions", "Opens; saves as ZIP"]
       },
       {
         "label": "GZ",
-        "cells": [
-          "Deflate, one stream",
-          "One file, often a TAR",
-          "Opens; saves as ZIP"
-        ]
+        "cells": ["Deflate, one stream", "One file, often a TAR", "Opens; saves as ZIP"]
       },
       {
         "label": "RAR",
-        "cells": [
-          "Its own method",
-          "Many files and folders",
-          "Not opened"
-        ]
+        "cells": ["Its own method", "Many files and folders", "Not opened"]
       }
     ],
     "src": [
@@ -191,10 +152,7 @@
     {
       "q": "Why does a DOCX or EPUB not open as an archive?",
       "a": "GladOffice picks the app by the extension. A `.docx` opens in the Document app and an `.epub` in the E-book app. To look inside such a file as an archive, rename a copy to end in `.zip`.",
-      "src": [
-        "docs/spec/viewers.md › Kinds",
-        "apps/web/src/file-kind.ts kindForFile"
-      ]
+      "src": ["docs/spec/viewers.md › Kinds", "apps/web/src/file-kind.ts kindForFile"]
     }
   ],
   "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]

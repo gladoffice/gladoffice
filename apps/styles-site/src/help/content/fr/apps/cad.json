@@ -3,12 +3,7 @@
   "description": "Consultez des dessins CAO DXF : zoomez, déplacez-vous, masquez des calques et enregistrez en SVG, PNG ou PDF vectoriel. Lecture seule, sans installation.",
   "h1": "Consultez des dessins DXF et enregistrez-les en SVG, PNG ou PDF",
   "lead": "Ouvrez un dessin `.dxf` issu d’un logiciel de CAO, zoomez, déplacez-vous, activez ou masquez des calques et enregistrez la vue en SVG, PNG ou PDF d’une page.",
-  "fan": [
-    "png",
-    "dxf",
-    "svg",
-    "pdf"
-  ],
+  "fan": ["png", "dxf", "svg", "pdf"],
   "glance": [
     {
       "label": "Lecture",
@@ -89,9 +84,5 @@
       "a": "Un fichier de plus de 64 Mo ou comptant plus de 2,000,000 entités après développement des blocs n’est pas affiché. Purgez les blocs inutilisés dans votre logiciel de CAO ou n’enregistrez qu’une partie du dessin."
     }
   ],
-  "related": [
-    "apps/svg",
-    "apps/paged",
-    "apps/pdf"
-  ]
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
 }

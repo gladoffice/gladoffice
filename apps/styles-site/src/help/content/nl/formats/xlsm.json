@@ -55,45 +55,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Macro's",
-      "Bestandstype"
-    ],
+    "columns": ["Formaat", "Macro's", "Bestandstype"],
     "rows": [
       {
         "label": "XLSM",
-        "cells": [
-          "Ja, in `xl/vbaProject.bin`",
-          "ZIP met XML-onderdelen"
-        ]
+        "cells": ["Ja, in `xl/vbaProject.bin`", "ZIP met XML-onderdelen"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Nooit",
-          "ZIP met XML-onderdelen"
-        ]
+        "cells": ["Nooit", "ZIP met XML-onderdelen"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "Kan ze bevatten",
-          "ZIP met binaire onderdelen"
-        ]
+        "cells": ["Kan ze bevatten", "ZIP met binaire onderdelen"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Kan ze bevatten",
-          "Binair bestand"
-        ]
+        "cells": ["Kan ze bevatten", "Binair bestand"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
 }

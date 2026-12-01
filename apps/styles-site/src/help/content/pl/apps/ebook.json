@@ -3,13 +3,7 @@
   "description": "Czytaj EPUB, MOBI, AZW3, FB2 i CBZ w przeglądarce z zakładkami i notatkami. Konwertuj EPUB do AZW3 dla Kindle, PDF lub Word. Offline, bez konta.",
   "h1": "Czytaj książki EPUB, MOBI i Kindle w przeglądarce",
   "lead": "**Darmowy czytnik e-booków.** Wygodny czytnik ze spisem treści, zakładkami, wyróżnieniami i notatkami. Zmieniaj rozmiar czcionki, odstępy między wierszami i kolor strony, konwertuj książki do AZW3 dla Kindle, PDF do druku lub Word do edycji.",
-  "fan": [
-    "mobi",
-    "azw3",
-    "epub",
-    "fb2",
-    "cbz"
-  ],
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
   "glance": [
     {
       "label": "Komiksy (CBZ)",
@@ -91,10 +85,5 @@
       "a": "Rozdziały są pokazywane w piaskownicy, w której skrypty nie działają, a czytnik nigdy nie pobiera obrazów ani innych treści internetowych wskazanych w książce. Linki otwierają się tylko po kliknięciu, na nowej karcie."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/pdf",
-    "apps/text",
-    "apps/archive"
-  ]
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
 }

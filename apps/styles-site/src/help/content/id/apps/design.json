@@ -3,13 +3,7 @@
   "description": "Desain postingan, selebaran, poster, CV, dan undangan dari templat di browser. Ekspor PNG, JPG, PDF, SVG, atau video. Tanpa unggah atau akun.",
   "h1": "Desain postingan, poster, dan selebaran di browser",
   "lead": "Mulai dari templat atau halaman kosong, tempatkan teks, gambar, bentuk, dan bagan, lalu ekspor gambar, PDF, SVG, atau video.",
-  "fan": [
-    "svg",
-    "png",
-    "glad",
-    "jpg",
-    "pdf"
-  ],
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
   "glance": [
     {
       "label": "Ukuran gambar",
@@ -111,11 +105,5 @@
       "a": "Bisa. Pilih **Semua** pada Halaman. PDF memuat semua halaman; PNG dan JPG berupa satu ZIP berisi gambar bernomor, dan SVG berupa ZIP berisi halaman."
     }
   ],
-  "related": [
-    "apps/site",
-    "apps/slides",
-    "apps/image",
-    "apps/svg",
-    "apps/movie"
-  ]
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
 }

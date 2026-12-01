@@ -63,52 +63,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "编解码器",
-      "擅长用途",
-      "播放平台"
-    ],
+    "columns": ["格式", "编解码器", "擅长用途", "播放平台"],
     "rows": [
       {
         "label": "OGG(Vorbis)",
-        "cells": [
-          "Vorbis",
-          "中等比特率音乐",
-          "大多数浏览器、许多游戏、Android"
-        ]
+        "cells": ["Vorbis", "中等比特率音乐", "大多数浏览器、许多游戏、Android"]
       },
       {
         "label": "OGG或OPUS(Opus)",
-        "cells": [
-          "Opus",
-          "低比特率语音和音乐",
-          "大多数当前浏览器和Android"
-        ]
+        "cells": ["Opus", "低比特率语音和音乐", "大多数当前浏览器和Android"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "兼容性",
-          "几乎所有平台"
-        ]
+        "cells": ["MP3", "兼容性", "几乎所有平台"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC",
-          "中等比特率音乐",
-          "Apple设备和大多数浏览器"
-        ]
+        "cells": ["AAC", "中等比特率音乐", "Apple设备和大多数浏览器"]
       }
     ]
   },
-  "related": [
-    "formats/opus",
-    "formats/mp3",
-    "formats/flac"
-  ],
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
   "faq": [
     {
       "q": "会保留标签吗？",

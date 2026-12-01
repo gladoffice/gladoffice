@@ -70,44 +70,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "常用视频编解码器",
-      "声音",
-      "适合用途"
-    ],
+    "columns": ["格式", "常用视频编解码器", "声音", "适合用途"],
     "rows": [
       {
         "label": "MP4",
-        "cells": [
-          "H.264、H.265、AV1",
-          "支持",
-          "分享几乎各处都能播放的视频"
-        ]
+        "cells": ["H.264、H.265、AV1", "支持", "分享几乎各处都能播放的视频"]
       },
       {
         "label": "WebM",
-        "cells": [
-          "VP8、VP9、AV1",
-          "支持",
-          "网页视频，免版税"
-        ]
+        "cells": ["VP8、VP9、AV1", "支持", "网页视频，免版税"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "H.264、H.265、ProRes",
-          "支持",
-          "Apple设备和视频编辑"
-        ]
+        "cells": ["H.264、H.265、ProRes", "支持", "Apple设备和视频编辑"]
       },
       {
         "label": "GIF",
-        "cells": [
-          "无（图像格式）",
-          "不支持",
-          "聊天和文档中的短小无声循环动画"
-        ]
+        "cells": ["无（图像格式）", "不支持", "聊天和文档中的短小无声循环动画"]
       }
     ]
   },
@@ -121,10 +100,5 @@
       "a": "不完全相同。MPEG-4是一系列视频、声音和文件标准，MP4是其中第14部分的文件格式。MP4可包含MPEG-4视频，但如今通常包含H.264，即MPEG-4第10部分。"
     }
   ],
-  "related": [
-    "formats/webm",
-    "formats/mov",
-    "formats/m4v",
-    "formats/gif"
-  ]
+  "related": ["formats/webm", "formats/mov", "formats/m4v", "formats/gif"]
 }

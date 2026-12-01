@@ -69,20 +69,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Videokodeky",
-      "Bez licenčních poplatků",
-      "Přehrává se v"
-    ],
+    "columns": ["Formát", "Videokodeky", "Bez licenčních poplatků", "Přehrává se v"],
     "rows": [
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Ano",
-          "Prohlížeče, mnoho přehrávačů médií"
-        ]
+        "cells": ["VP8, VP9, AV1", "Ano", "Prohlížeče, mnoho přehrávačů médií"]
       },
       {
         "label": "MP4",
@@ -94,17 +85,9 @@
       },
       {
         "label": "MKV",
-        "cells": [
-          "Libovolné",
-          "Závisí na kodeku",
-          "Počítačové přehrávače médií"
-        ]
+        "cells": ["Libovolné", "Závisí na kodeku", "Počítačové přehrávače médií"]
       }
     ]
   },
-  "related": [
-    "formats/mp4",
-    "formats/gif",
-    "formats/mov"
-  ]
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
 }

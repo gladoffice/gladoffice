@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Memuat",
-      "Teks atau biner",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Memuat", "Teks atau biner", "Cocok untuk"],
     "rows": [
       {
         "label": "MusicXML",
@@ -88,19 +83,11 @@
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Yang dimainkan dan waktunya",
-          "Biner",
-          "Pemutaran pada instrumen dan sequencer"
-        ]
+        "cells": ["Yang dimainkan dan waktunya", "Biner", "Pemutaran pada instrumen dan sequencer"]
       },
       {
         "label": "ABC",
-        "cells": [
-          "Melodi dalam huruf",
-          "Teks biasa",
-          "Lagu rakyat yang diketik manual"
-        ]
+        "cells": ["Melodi dalam huruf", "Teks biasa", "Lagu rakyat yang diketik manual"]
       }
     ]
   },
@@ -118,10 +105,5 @@
       "a": "Belum: dukungan `.mscz` segera hadir. Untuk sementara, ekspor MusicXML dari MuseScore dan buka hasilnya."
     }
   ],
-  "related": [
-    "formats/mxl",
-    "formats/mid",
-    "formats/abc",
-    "formats/gladmusic"
-  ]
+  "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
 }

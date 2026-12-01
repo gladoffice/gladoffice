@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Ton",
-      "Container",
-      "Tags und Cover"
-    ],
+    "columns": ["Format", "Ton", "Container", "Tags und Cover"],
     "rows": [
       {
         "label": "AAC",
-        "cells": [
-          "AAC",
-          "Keiner (ADTS-Frames)",
-          "Selten"
-        ]
+        "cells": ["AAC", "Keiner (ADTS-Frames)", "Selten"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC oder Apple Lossless",
-          "MP4",
-          "Ja"
-        ]
+        "cells": ["AAC oder Apple Lossless", "MP4", "Ja"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "Keiner (MP3-Frames)",
-          "Ja, ID3"
-        ]
+        "cells": ["MP3", "Keiner (MP3-Frames)", "Ja, ID3"]
       }
     ]
   },
@@ -106,9 +89,5 @@
       "a": "Nicht in GladOffice. Die App Audio dekodiert den Ton und kodiert ihn beim Speichern als M4A erneut mit 192 kbit/s, wodurch etwas Detail verloren geht."
     }
   ],
-  "related": [
-    "formats/m4a",
-    "formats/mp3",
-    "formats/opus"
-  ]
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
 }

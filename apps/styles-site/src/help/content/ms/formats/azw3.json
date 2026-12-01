@@ -63,32 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Salin melalui kabel ke Kindle",
-      "Boleh dibuka dalam GladOffice"
-    ],
+    "columns": ["Format", "Salin melalui kabel ke Kindle", "Boleh dibuka dalam GladOffice"],
     "rows": [
       {
         "label": "AZW3",
-        "cells": [
-          "Ya",
-          "Ya, tanpa DRM"
-        ]
+        "cells": ["Ya", "Ya, tanpa DRM"]
       },
       {
         "label": "MOBI",
-        "cells": [
-          "Ya",
-          "Ya, tanpa DRM"
-        ]
+        "cells": ["Ya", "Ya, tanpa DRM"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "Tidak",
-          "Ya, tanpa DRM"
-        ]
+        "cells": ["Tidak", "Ya, tanpa DRM"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "AZW3, juga dipanggil KF8, yang dibaca oleh peranti Kindle daripada fail yang disalin melalui kabel. GladOffice tidak menulis format MOBI lama atau KFX."
     }
   ],
-  "related": [
-    "formats/mobi",
-    "formats/epub",
-    "formats/fb2"
-  ]
+  "related": ["formats/mobi", "formats/epub", "formats/fb2"]
 }

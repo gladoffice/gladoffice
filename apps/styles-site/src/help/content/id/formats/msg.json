@@ -56,36 +56,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Standar",
-      "Dapat dibaca sebagai teks",
-      "Dibuka di"
-    ],
+    "columns": ["Format", "Standar", "Dapat dibaca sebagai teks", "Dibuka di"],
     "rows": [
       {
         "label": "MSG",
-        "cells": [
-          "Format Microsoft",
-          "Tidak, biner",
-          "Outlook, aplikasi Email GladOffice"
-        ]
+        "cells": ["Format Microsoft", "Tidak, biner", "Outlook, aplikasi Email GladOffice"]
       },
       {
         "label": "EML",
-        "cells": [
-          "Standar internet",
-          "Ya",
-          "Sebagian besar program email"
-        ]
+        "cells": ["Standar internet", "Ya", "Sebagian besar program email"]
       },
       {
         "label": "PST",
-        "cells": [
-          "Format Microsoft",
-          "Tidak, biner",
-          "Outlook (seluruh kotak email)"
-        ]
+        "cells": ["Format Microsoft", "Tidak, biner", "Outlook (seluruh kotak email)"]
       }
     ]
   },
@@ -103,9 +86,5 @@
       "a": "Aplikasi Email mengubahnya menjadi lampiran `.eml` yang dapat dibuka di tab baru atau disimpan."
     }
   ],
-  "related": [
-    "formats/eml",
-    "formats/pdf",
-    "formats/html"
-  ]
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
 }

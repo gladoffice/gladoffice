@@ -53,36 +53,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Creato da",
-      "Codec comuni",
-      "Si riproduce meglio su"
-    ],
+    "columns": ["Formato", "Creato da", "Codec comuni", "Si riproduce meglio su"],
     "rows": [
       {
         "label": "MOV",
-        "cells": [
-          "Apple",
-          "H.264, H.265, ProRes",
-          "Dispositivi Apple e programmi di montaggio"
-        ]
+        "cells": ["Apple", "H.264, H.265, ProRes", "Dispositivi Apple e programmi di montaggio"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "ISO e IEC (MPEG)",
-          "H.264, H.265, AV1",
-          "Quasi ogni dispositivo, browser e app"
-        ]
+        "cells": ["ISO e IEC (MPEG)", "H.264, H.265, AV1", "Quasi ogni dispositivo, browser e app"]
       },
       {
         "label": "M4V",
-        "cells": [
-          "Apple",
-          "H.264, H.265",
-          "Apple TV, iTunes e dispositivi Apple"
-        ]
+        "cells": ["Apple", "H.264, H.265", "Apple TV, iTunes e dispositivi Apple"]
       }
     ]
   },
@@ -96,9 +79,5 @@
       "a": "Non di per sé. Le dimensioni dipendono da codec e impostazioni, non dal contenitore. Un MOV H.264 e un MP4 H.264 dello stesso video hanno dimensioni simili."
     }
   ],
-  "related": [
-    "formats/mp4",
-    "formats/m4v",
-    "formats/webm"
-  ]
+  "related": ["formats/mp4", "formats/m4v", "formats/webm"]
 }

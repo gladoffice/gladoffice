@@ -47,12 +47,7 @@
       "text": "Bingkai yang tidak berubah digabungkan menjadi satu bingkai lebih lama, menjadikan slaid pegun kecil."
     }
   ],
-  "related": [
-    "convert/pptx-to-mp4",
-    "convert/pptx-to-png",
-    "convert/pptx-to-html",
-    "formats/gif"
-  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
   "faq": [
     {
       "q": "Bagaimana mengekalkan saiz GIF kecil?",

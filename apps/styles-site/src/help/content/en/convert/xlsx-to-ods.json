@@ -7,18 +7,13 @@
   "why": {
     "h2": "Why convert XLSX to ODS",
     "text": "ODS is the OpenDocument spreadsheet format, an ISO standard and the default of LibreOffice Calc. Some governments, schools and public tenders require OpenDocument files, and people who use LibreOffice get the best result from its own format.",
-    "src": [
-      "general: OASIS OpenDocument Format, ISO/IEC 26300"
-    ]
+    "src": ["general: OASIS OpenDocument Format, ISO/IEC 26300"]
   },
   "steps": [
     {
       "title": "Open your workbook",
       "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.xlsx` file on the window.",
-      "src": [
-        "docs/spec/shell.md › New links",
-        "docs/spec/shell.md › Files › Opening"
-      ]
+      "src": ["docs/spec/shell.md › New links", "docs/spec/shell.md › Files › Opening"]
     },
     {
       "title": "Pick ODS in Save As",
@@ -47,23 +42,17 @@
     },
     {
       "text": "Cell formatting, translated by LibreOffice into its own format.",
-      "src": [
-        "docs/spec/architecture.md › File formats › The converter"
-      ]
+      "src": ["docs/spec/architecture.md › File formats › The converter"]
     },
     {
       "text": "The original `.xlsx`, which is left as it was.",
-      "src": [
-        "docs/spec/shell.md › Save as type"
-      ]
+      "src": ["docs/spec/shell.md › Save as type"]
     }
   ],
   "changes": [
     {
       "text": "Some formatting may change: the Save As dialog says so for every format the converter writes.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormatNoticeConverter"
-      ]
+      "src": ["apps/web/src/i18n/en.ts saveFormatNoticeConverter"]
     },
     {
       "text": "Excel features LibreOffice does not have, such as some newer functions, may not survive.",
@@ -73,9 +62,7 @@
     },
     {
       "text": "The converter does not yet list what it could not carry over.",
-      "src": [
-        "docs/spec/architecture.md › File formats › The converter"
-      ]
+      "src": ["docs/spec/architecture.md › File formats › The converter"]
     }
   ],
   "sections": [

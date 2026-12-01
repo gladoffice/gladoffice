@@ -75,11 +75,7 @@
     "rows": [
       {
         "label": "WAV",
-        "cells": [
-          "Geen",
-          "Ongeveer 10 MB",
-          "Opnemen en bewerken"
-        ]
+        "cells": ["Geen", "Ongeveer 10 MB", "Opnemen en bewerken"]
       },
       {
         "label": "FLAC",
@@ -91,19 +87,11 @@
       },
       {
         "label": "MP3",
-        "cells": [
-          "Met verlies",
-          "Ongeveer 1.4 MB bij 192 kbit/s",
-          "Delen en overal afspelen"
-        ]
+        "cells": ["Met verlies", "Ongeveer 1.4 MB bij 192 kbit/s", "Delen en overal afspelen"]
       }
     ]
   },
-  "related": [
-    "formats/flac",
-    "formats/mp3",
-    "formats/ogg"
-  ],
+  "related": ["formats/flac", "formats/mp3", "formats/ogg"],
   "faq": [
     {
       "q": "Moet ik 16-bits of 24-bits WAV kiezen?",

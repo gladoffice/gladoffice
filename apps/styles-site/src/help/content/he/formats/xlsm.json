@@ -55,45 +55,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "מאקרו",
-      "סוג הקובץ"
-    ],
+    "columns": ["פורמט", "מאקרו", "סוג הקובץ"],
     "rows": [
       {
         "label": "XLSM",
-        "cells": [
-          "כן, ב-`xl/vbaProject.bin`",
-          "ZIP של חלקי XML"
-        ]
+        "cells": ["כן, ב-`xl/vbaProject.bin`", "ZIP של חלקי XML"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "לעולם לא",
-          "ZIP של חלקי XML"
-        ]
+        "cells": ["לעולם לא", "ZIP של חלקי XML"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "יכול להכיל אותם",
-          "ZIP של חלקים בינאריים"
-        ]
+        "cells": ["יכול להכיל אותם", "ZIP של חלקים בינאריים"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "יכול להכיל אותם",
-          "קובץ בינארי"
-        ]
+        "cells": ["יכול להכיל אותם", "קובץ בינארי"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsb",
-    "formats/xls"
-  ]
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
 }

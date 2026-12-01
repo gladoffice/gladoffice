@@ -63,45 +63,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Содержит",
-      "Сжатие"
-    ],
+    "columns": ["Формат", "Содержит", "Сжатие"],
     "rows": [
       {
         "label": "GZ",
-        "cells": [
-          "Один файл",
-          "Deflate"
-        ]
+        "cells": ["Один файл", "Deflate"]
       },
       {
         "label": "TAR.GZ / TGZ",
-        "cells": [
-          "TAR с множеством файлов",
-          "Deflate для всего TAR"
-        ]
+        "cells": ["TAR с множеством файлов", "Deflate для всего TAR"]
       },
       {
         "label": "ZIP",
-        "cells": [
-          "Много файлов",
-          "Deflate отдельно для каждого файла"
-        ]
+        "cells": ["Много файлов", "Deflate отдельно для каждого файла"]
       },
       {
         "label": "TAR.BZ2, TAR.XZ",
-        "cells": [
-          "TAR с множеством файлов",
-          "bzip2 или xz; GladOffice не открывает"
-        ]
+        "cells": ["TAR с множеством файлов", "bzip2 или xz; GladOffice не открывает"]
       }
     ]
   },
-  "related": [
-    "formats/tar",
-    "formats/zip",
-    "formats/7z"
-  ]
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
 }

@@ -3,12 +3,7 @@
   "description": "Bekijk ZIP-, 7z-, TAR-, GZ- en TGZ-archieven in je browser, open bestanden in hun app, pak mappen uit en sla op als ZIP. Gratis, zonder upload of account.",
   "h1": "Open en pak ZIP-, 7z-, TAR- en GZ-archieven uit in je browser",
   "lead": "Bekijk elk bestand in een archief, open het met een dubbelklik in zijn app, pak enkele of alle bestanden uit en maak van een 7z of TAR een ZIP.",
-  "fan": [
-    "tar",
-    "7z",
-    "zip",
-    "gz"
-  ],
+  "fan": ["tar", "7z", "zip", "gz"],
   "glance": [
     {
       "label": "Pakt uit",
@@ -106,9 +101,5 @@
       "a": "Nee. De app Archief is een viewer en wijzigt het archief nooit. Je kunt bestanden uitpakken en het hele archief opslaan als ZIP."
     }
   ],
-  "related": [
-    "apps/ebook",
-    "apps/doc",
-    "apps/image"
-  ]
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
 }

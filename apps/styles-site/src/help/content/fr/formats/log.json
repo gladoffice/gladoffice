@@ -64,9 +64,5 @@
       "a": "Si les champs sont séparés par virgules ou tabulations, enregistrez une copie en `.csv` ou `.tsv` et ouvrez-la dans [l’application Feuille de calcul](apps/sheet), ou dans Code et texte, qui affiche un aperçu tabulaire."
     }
   ],
-  "related": [
-    "formats/txt",
-    "formats/csv",
-    "formats/tsv"
-  ]
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
 }

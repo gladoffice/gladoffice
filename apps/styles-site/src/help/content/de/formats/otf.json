@@ -48,36 +48,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Konturkurven",
-      "Komprimiert",
-      "Nutzung"
-    ],
+    "columns": ["Format", "Konturkurven", "Komprimiert", "Nutzung"],
     "rows": [
       {
         "label": "OTF (CFF)",
-        "cells": [
-          "Kubisch",
-          "Nein",
-          "Installation auf dem Computer, Druck und Design"
-        ]
+        "cells": ["Kubisch", "Nein", "Installation auf dem Computer, Druck und Design"]
       },
       {
         "label": "TTF",
-        "cells": [
-          "Quadratisch",
-          "Nein",
-          "Installation auf dem Computer"
-        ]
+        "cells": ["Quadratisch", "Nein", "Installation auf dem Computer"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Beides möglich",
-          "Ja, Brotli",
-          "Websites"
-        ]
+        "cells": ["Beides möglich", "Ja, Brotli", "Websites"]
       }
     ]
   },
@@ -91,9 +74,5 @@
       "a": "Keines ist für jeden Zweck besser. Beide enthalten dieselbe Art von Schriftdaten; sie unterscheiden sich in der Darstellung der Konturen. Verwenden Sie die Datei des Schriftherstellers und im Web WOFF2."
     }
   ],
-  "related": [
-    "formats/ttf",
-    "formats/woff2",
-    "formats/woff"
-  ]
+  "related": ["formats/ttf", "formats/woff2", "formats/woff"]
 }

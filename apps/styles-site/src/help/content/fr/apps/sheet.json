@@ -3,13 +3,7 @@
   "description": "Ouvrez, modifiez et enregistrez XLSX, XLS, ODS et CSV. Formules, graphiques, tableaux croisés dynamiques et PDF. Sans téléversement ni compte, hors ligne.",
   "h1": "Modifiez les feuilles Excel, ODS et CSV dans votre navigateur",
   "lead": "Utilisez formules, graphiques, tableaux et tableaux croisés dynamiques, puis réenregistrez dans le même fichier ou exportez en PDF, CSV ou TSV.",
-  "fan": [
-    "csv",
-    "xls",
-    "xlsx",
-    "ods",
-    "tsv"
-  ],
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
   "glance": [
     {
       "label": "Anciens formats",
@@ -129,10 +123,5 @@
       "a": "Oui. Un `.csv` ou `.tsv` s’ouvre par défaut dans Feuille de calcul. Choisissez Fichier › Ouvrir avec, puis [Code et texte](apps/text) pour modifier le texte brut."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/slides",
-    "apps/pdf",
-    "apps/text"
-  ]
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
 }

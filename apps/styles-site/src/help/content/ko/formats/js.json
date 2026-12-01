@@ -65,10 +65,5 @@
       "a": "아니요. 서식 지정기, 린터나 자동 완성은 없으며 구문 강조와 괄호 대응만 제공합니다."
     }
   ],
-  "related": [
-    "formats/ts",
-    "formats/json",
-    "formats/html",
-    "formats/css"
-  ]
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
 }

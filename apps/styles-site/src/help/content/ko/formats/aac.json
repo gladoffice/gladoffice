@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "소리",
-      "컨테이너",
-      "태그와 표지"
-    ],
+    "columns": ["형식", "소리", "컨테이너", "태그와 표지"],
     "rows": [
       {
         "label": "AAC",
-        "cells": [
-          "AAC",
-          "없음(ADTS 프레임)",
-          "드묾"
-        ]
+        "cells": ["AAC", "없음(ADTS 프레임)", "드묾"]
       },
       {
         "label": "M4A",
-        "cells": [
-          "AAC 또는 Apple Lossless",
-          "MP4",
-          "지원"
-        ]
+        "cells": ["AAC 또는 Apple Lossless", "MP4", "지원"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "MP3",
-          "없음(MP3 프레임)",
-          "ID3로 지원"
-        ]
+        "cells": ["MP3", "없음(MP3 프레임)", "ID3로 지원"]
       }
     ]
   },
@@ -106,9 +89,5 @@
       "a": "GladOffice에서는 불가능합니다. 오디오 앱은 소리를 디코딩하고 M4A로 저장할 때 192 kbit/s로 다시 인코딩하므로 세부 정보가 조금 손실됩니다."
     }
   ],
-  "related": [
-    "formats/m4a",
-    "formats/mp3",
-    "formats/opus"
-  ]
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
 }

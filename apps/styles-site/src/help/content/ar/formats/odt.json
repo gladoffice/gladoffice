@@ -66,42 +66,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "التنسيق",
-      "المعيار",
-      "افتراضي في",
-      "الفتح في GladOffice"
-    ],
+    "columns": ["التنسيق", "المعيار", "افتراضي في", "الفتح في GladOffice"],
     "rows": [
       {
         "label": "ODT",
-        "cells": [
-          "ISO/IEC 26300",
-          "LibreOffice Writer",
-          "عبر المحوّل"
-        ]
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "عبر المحوّل"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ISO/IEC 29500",
-          "Microsoft Word",
-          "مباشرةً"
-        ]
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "مباشرةً"]
       },
       {
         "label": "RTF",
-        "cells": [
-          "مواصفة Microsoft",
-          "WordPad, TextEdit",
-          "عبر المحوّل"
-        ]
+        "cells": ["مواصفة Microsoft", "WordPad, TextEdit", "عبر المحوّل"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/ods",
-    "formats/odp"
-  ]
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
 }

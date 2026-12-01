@@ -3,13 +3,7 @@
   "description": "ブラウザーで楽譜を作成・再生。MusicXML、MIDI、ABCを開き、コードや伴奏を追加してMP3、WAV、FLAC、PDF楽譜に出力できます。",
   "h1": "ブラウザーで楽譜を作成・再生・変換",
   "lead": "五線譜に音符を書き、コード記号や伴奏バンドを加え、その場で聴けます。MusicXML、MIDI、ABCを開き、音声や印刷用楽譜に出力できます。",
-  "fan": [
-    "musicxml",
-    "abc",
-    "mid",
-    "mp3",
-    "pdf"
-  ],
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "自分のファイル",
@@ -118,9 +112,5 @@
       "a": "はい。新しい曲は8小節のコードと、すでに演奏するパッド、アルペジオ、ベース、ドラムのバンドから始まるため、メロディーだけを書けます。"
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/movie",
-    "apps/text"
-  ]
+  "related": ["apps/audio", "apps/movie", "apps/text"]
 }

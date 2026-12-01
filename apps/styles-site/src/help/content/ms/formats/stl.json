@@ -45,20 +45,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kandungan",
-      "Unit",
-      "Kegunaan biasa"
-    ],
+    "columns": ["Format", "Kandungan", "Unit", "Kegunaan biasa"],
     "rows": [
       {
         "label": "STL",
-        "cells": [
-          "Segi tiga sahaja",
-          "Tiada",
-          "Percetakan 3D"
-        ]
+        "cells": ["Segi tiga sahaja", "Tiada", "Percetakan 3D"]
       },
       {
         "label": "OBJ",
@@ -70,19 +61,11 @@
       },
       {
         "label": "GLB",
-        "cells": [
-          "Jejaring, bahan, tekstur, animasi",
-          "Meter",
-          "Web, AR dan permainan"
-        ]
+        "cells": ["Jejaring, bahan, tekstur, animasi", "Meter", "Web, AR dan permainan"]
       },
       {
         "label": "3MF",
-        "cells": [
-          "Jejaring, warna, bahan, tetapan cetak",
-          "Ditetapkan dalam fail",
-          "Percetakan 3D"
-        ]
+        "cells": ["Jejaring, warna, bahan, tetapan cetak", "Ditetapkan dalam fail", "Percetakan 3D"]
       }
     ]
   },
@@ -96,9 +79,5 @@
       "a": "Nombor STL biasanya dalam milimeter, manakala glTF membacanya sebagai meter. Aplikasi tidak menskalakan semula, jadi bahagian 100 mm menjadi 100 m. Skalakan sebanyak 0.001 dalam program lain."
     }
   ],
-  "related": [
-    "formats/obj",
-    "formats/glb",
-    "formats/gltf"
-  ]
+  "related": ["formats/obj", "formats/glb", "formats/gltf"]
 }

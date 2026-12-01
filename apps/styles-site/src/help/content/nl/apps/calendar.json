@@ -3,13 +3,7 @@
   "description": "Bekijk .ics-kalenders als lijst of maand en .vcf-contacten met details in je browser. Exporteer afspraken of contacten naar CSV of Excel. Zonder account.",
   "h1": "Bekijk ICS-kalenders en VCF-contacten en exporteer ze naar een spreadsheet",
   "lead": "Open een kalenderbestand om afspraken op datum of in een maandoverzicht te zien, of een contactenbestand om elke kaart te bekijken. Sla beide op als CSV of XLSX, één rij per afspraak of contact.",
-  "fan": [
-    "vcf",
-    "csv",
-    "ics",
-    "xlsx",
-    "eml"
-  ],
+  "fan": ["vcf", "csv", "ics", "xlsx", "eml"],
   "glance": [
     {
       "label": "Bewerkt afspraken of contacten",
@@ -110,9 +104,5 @@
       "a": "Een waarde die begint met `=`, `@` of een plus- of minteken gevolgd door een letter kan als formule worden uitgevoerd in een spreadsheet. Daarom wordt deze als tekst met een apostrof ervoor geschreven. Gewone telefoonnummers zoals `+1 555 0100` worden ongewijzigd geschreven."
     }
   ],
-  "related": [
-    "apps/sheet",
-    "apps/email",
-    "apps/text"
-  ]
+  "related": ["apps/sheet", "apps/email", "apps/text"]
 }

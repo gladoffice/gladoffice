@@ -14,15 +14,20 @@ export default {
   openApp: 'Buka {app}',
   openFormat: 'Buka fail {format}',
   aboutGladOffice: 'Perihal GladOffice',
-  introLead: '{brand} ialah suite pejabat percuma dan sumber terbuka yang berjalan dalam pelayar anda.',
+  introLead:
+    '{brand} ialah suite pejabat percuma dan sumber terbuka yang berjalan dalam pelayar anda.',
   introDevice: 'Semuanya kekal pada peranti anda',
-  introDeviceText: 'Aplikasi ini berjalan sepenuhnya pada peranti anda menggunakan fail statik sahaja, jadi tiada pelayan yang dapat melihat dokumen anda. Semuanya kekal setempat dan tidak dimuat naik.',
+  introDeviceText:
+    'Aplikasi ini berjalan sepenuhnya pada peranti anda menggunakan fail statik sahaja, jadi tiada pelayan yang dapat melihat dokumen anda. Semuanya kekal setempat dan tidak dimuat naik.',
   introAccount: 'Tiada akaun, tiada penjejakan',
-  introAccountText: 'Buka dan terus gunakan. Tidak perlu mendaftar, dan aktiviti anda tidak dijejaki.',
+  introAccountText:
+    'Buka dan terus gunakan. Tidak perlu mendaftar, dan aktiviti anda tidak dijejaki.',
   introOffline: 'Berfungsi di luar talian',
-  introOfflineText: '[Pasang](/#/install) melalui pelayar anda atau sebagai aplikasi desktop, kemudian gunakan tanpa sambungan internet.',
+  introOfflineText:
+    '[Pasang](/#/install) melalui pelayar anda atau sebagai aplikasi desktop, kemudian gunakan tanpa sambungan internet.',
   introAi: 'AI hanya apabila anda menyambungkannya',
-  introAiText: 'AI kekal dimatikan sehingga anda menyambungkannya: tambah kunci penyedia AI anda sendiri, atau benarkan ejen yang menggunakan langganan AI anda sendiri, seperti Claude Code atau Codex, bekerja dalam GladOffice melalui MCP atau baris perintah. GladOffice tidak mempunyai pelayan AI.',
+  introAiText:
+    'AI kekal dimatikan sehingga anda menyambungkannya: tambah kunci penyedia AI anda sendiri, atau benarkan ejen yang menggunakan langganan AI anda sendiri, seperti Claude Code atau Codex, bekerja dalam GladOffice melalui MCP atau baris perintah. GladOffice tidak mempunyai pelayan AI.',
   introToggle: 'Tunjukkan atau sembunyikan butiran',
   atAGlance: 'Sekilas pandang',
   facts: 'Fakta',
@@ -83,12 +88,15 @@ export default {
   filterNone: 'Tiada format yang sepadan.',
   convertFrom: 'Daripada {category}',
   mapHeading: 'Penukaran antara format',
-  mapHint: 'Pilih format untuk melihat format yang boleh dihasilkan daripadanya. Format yang diserlahkan membuka halaman penukarannya atau aplikasi yang menukarnya.',
-  mapChosen: '{format} boleh ditukar kepada {count} format: {list}. Tekan Escape untuk mengosongkan pilihan.',
+  mapHint:
+    'Pilih format untuk melihat format yang boleh dihasilkan daripadanya. Format yang diserlahkan membuka halaman penukarannya atau aplikasi yang menukarnya.',
+  mapChosen:
+    '{format} boleh ditukar kepada {count} format: {list}. Tekan Escape untuk mengosongkan pilihan.',
   mapCleared: 'Tiada format dipilih.',
   moreConversions: 'Semua {count} penukaran',
   mapOpenApp: '{from} kepada {to} dalam {app}',
-  mapOpenOnly: 'Format dengan sempadan putus-putus boleh dibuka dalam GladOffice, tetapi GladOffice tidak pernah menulis fail dalam format itu.',
+  mapOpenOnly:
+    'Format dengan sempadan putus-putus boleh dibuka dalam GladOffice, tetapi GladOffice tidak pernah menulis fail dalam format itu.',
   batchLink: 'Tukar banyak fail serentak: Tukar kelompok',
   onThisPage: 'Pada halaman ini',
   sameFile: 'Fail yang sama juga boleh ditukar kepada:',

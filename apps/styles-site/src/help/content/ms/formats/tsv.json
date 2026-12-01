@@ -63,36 +63,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pembatas",
-      "Petikan diperlukan",
-      "Sumber biasa"
-    ],
+    "columns": ["Format", "Pembatas", "Petikan diperlukan", "Sumber biasa"],
     "rows": [
       {
         "label": "TSV",
-        "cells": [
-          "Tab",
-          "Jarang",
-          "Sel yang disalin, eksport pangkalan data"
-        ]
+        "cells": ["Tab", "Jarang", "Sel yang disalin, eksport pangkalan data"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Koma atau koma bernoktah",
-          "Sering",
-          "Eksport daripada hampir semua program"
-        ]
+        "cells": ["Koma atau koma bernoktah", "Sering", "Eksport daripada hampir semua program"]
       }
     ]
   },
-  "related": [
-    "formats/csv",
-    "formats/xlsx",
-    "formats/txt"
-  ],
+  "related": ["formats/csv", "formats/xlsx", "formats/txt"],
   "faq": [
     {
       "q": "Fail TSV saya bersambungan .txt. Bolehkah saya membukanya sebagai jadual?",

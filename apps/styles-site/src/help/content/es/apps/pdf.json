@@ -3,13 +3,7 @@
   "description": "Edita texto PDF, rellena y firma formularios, une, divide, comprime, reconoce texto escaneado y convierte a Word, Excel o PowerPoint. En tu navegador.",
   "h1": "Edita, firma y convierte PDF sin subirlos",
   "lead": "**Editor PDF gratis.** Cambia texto, rellena y firma formularios, añade comentarios, une y divide archivos, reconoce texto escaneado y convierte a Word, Excel o PowerPoint.",
-  "fan": [
-    "docx",
-    "xlsx",
-    "pdf",
-    "pptx",
-    "jpg"
-  ],
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
   "glance": [
     {
       "label": "Crea PDF a partir de",
@@ -144,11 +138,5 @@
       "a": "No. **Firmar** coloca una imagen de tu firma. Para crear una firma digital que permita al lector comprobar si el documento ha cambiado, ve a Proteger › **Firmar** y usa un ID digital."
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/slides",
-    "apps/image",
-    "apps/ebook"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
 }

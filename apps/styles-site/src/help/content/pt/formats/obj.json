@@ -65,44 +65,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Tipo",
-      "Cores e texturas",
-      "Uso típico"
-    ],
+    "columns": ["Formato", "Tipo", "Cores e texturas", "Uso típico"],
     "rows": [
       {
         "label": "OBJ",
-        "cells": [
-          "Texto",
-          "Em um `.mtl` separado",
-          "Transferir modelos entre programas 3D"
-        ]
+        "cells": ["Texto", "Em um `.mtl` separado", "Transferir modelos entre programas 3D"]
       },
       {
         "label": "STL",
-        "cells": [
-          "Texto ou binário",
-          "Não",
-          "Impressão 3D"
-        ]
+        "cells": ["Texto ou binário", "Não", "Impressão 3D"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "Binário",
-          "Dentro do arquivo",
-          "Web, RA e jogos"
-        ]
+        "cells": ["Binário", "Dentro do arquivo", "Web, RA e jogos"]
       }
     ]
   },
-  "related": [
-    "formats/stl",
-    "formats/glb",
-    "formats/gltf"
-  ],
+  "related": ["formats/stl", "formats/glb", "formats/gltf"],
   "faq": [
     {
       "q": "Quais unidades OBJ usa?",

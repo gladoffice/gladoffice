@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Kompresja",
-      "Szyfrowanie",
-      "W GladOffice"
-    ],
+    "columns": ["Format", "Kompresja", "Szyfrowanie", "W GladOffice"],
     "rows": [
       {
         "label": "7z",
@@ -94,11 +89,7 @@
       },
       {
         "label": "RAR",
-        "cells": [
-          "Własna metoda",
-          "AES",
-          "Nie otwiera"
-        ]
+        "cells": ["Własna metoda", "AES", "Nie otwiera"]
       }
     ]
   },
@@ -112,9 +103,5 @@
       "a": "W ciągłym 7z plik jest spakowany z innymi w bloku, a dostęp do niego wymaga rozpakowania całego bloku. Inne pliki z tego bloku otwierają się potem od razu, ponieważ blok zostaje zachowany."
     }
   ],
-  "related": [
-    "formats/zip",
-    "formats/tar",
-    "formats/gz"
-  ]
+  "related": ["formats/zip", "formats/tar", "formats/gz"]
 }

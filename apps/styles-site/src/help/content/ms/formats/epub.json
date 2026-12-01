@@ -58,12 +58,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Teks",
-      "Dibaca pada",
-      "Sesuai untuk"
-    ],
+    "columns": ["Format", "Teks", "Dibaca pada", "Sesuai untuk"],
     "rows": [
       {
         "label": "EPUB",
@@ -75,27 +70,15 @@
       },
       {
         "label": "AZW3",
-        "cells": [
-          "Mengalir semula",
-          "Peranti dan aplikasi Kindle",
-          "Kindle melalui kabel"
-        ]
+        "cells": ["Mengalir semula", "Peranti dan aplikasi Kindle", "Kindle melalui kabel"]
       },
       {
         "label": "MOBI",
-        "cells": [
-          "Mengalir semula",
-          "Kindle lama",
-          "Koleksi Kindle lama"
-        ]
+        "cells": ["Mengalir semula", "Kindle lama", "Koleksi Kindle lama"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Halaman tetap",
-          "Semua aplikasi",
-          "Cetakan, borang, tataletak tepat"
-        ]
+        "cells": ["Halaman tetap", "Semua aplikasi", "Cetakan, borang, tataletak tepat"]
       }
     ]
   },
@@ -117,11 +100,5 @@
       "a": "Sebab paling lazim ialah DRM: buku yang dibeli dari kedai biasanya dikunci kepada aplikasi kedai itu, dan GladOffice tidak membukanya. Jika tidak, fail mungkin rosak atau tidak lengkap; cuba muat turun semula."
     }
   ],
-  "related": [
-    "formats/azw3",
-    "formats/mobi",
-    "formats/fb2",
-    "formats/cbz",
-    "formats/pdf"
-  ]
+  "related": ["formats/azw3", "formats/mobi", "formats/fb2", "formats/cbz", "formats/pdf"]
 }

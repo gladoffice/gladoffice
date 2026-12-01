@@ -3,13 +3,7 @@
   "description": "Desain situs, halaman arahan, dan layar aplikasi ponsel di kanvas, lalu ekspor HTML dan CSS responsif. Gratis di browser, tanpa unggah atau akun.",
   "h1": "Desain situs atau aplikasi dan ekspor sebagai HTML",
   "lead": "Tata halaman di kanvas, periksa pada lebar desktop, tablet, dan ponsel, lalu ekspor folder HTML dan CSS yang dapat Anda pasang di hosting web apa pun.",
-  "fan": [
-    "png",
-    "glad",
-    "html",
-    "css",
-    "pdf"
-  ],
+  "fan": ["png", "glad", "html", "css", "pdf"],
   "glance": [
     {
       "label": "Kanvas",
@@ -104,9 +98,5 @@
       "a": "Bisa. Hasil ekspor berupa HTML dan CSS biasa. Anda dapat membuka `.html` di [aplikasi Kode & Teks](apps/text)."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/text",
-    "apps/svg"
-  ]
+  "related": ["apps/design", "apps/text", "apps/svg"]
 }

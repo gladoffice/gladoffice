@@ -3,12 +3,7 @@
   "description": "Xem ZIP, 7z, TAR, GZ và TGZ trong trình duyệt, mở tệp trong ứng dụng tương ứng, giải nén thư mục và lưu thành ZIP. Miễn phí, không tải lên, không tài khoản.",
   "h1": "Mở và giải nén ZIP, 7z, TAR và GZ trong trình duyệt",
   "lead": "Xem mọi tệp trong tệp lưu trữ, nhấp đúp để mở bằng ứng dụng tương ứng, giải nén vài tệp hoặc tất cả, rồi chuyển 7z hay TAR thành ZIP.",
-  "fan": [
-    "tar",
-    "7z",
-    "zip",
-    "gz"
-  ],
+  "fan": ["tar", "7z", "zip", "gz"],
   "glance": [
     {
       "label": "Giải nén",
@@ -106,9 +101,5 @@
       "a": "Không. Ứng dụng Tệp nén là trình xem: không bao giờ thay đổi tệp lưu trữ. Bạn có thể giải nén tệp và lưu toàn bộ tệp lưu trữ thành ZIP."
     }
   ],
-  "related": [
-    "apps/ebook",
-    "apps/doc",
-    "apps/image"
-  ]
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
 }

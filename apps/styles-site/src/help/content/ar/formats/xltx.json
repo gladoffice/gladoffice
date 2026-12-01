@@ -45,39 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "التنسيق",
-      "يفتح كـ",
-      "وحدات الماكرو"
-    ],
+    "columns": ["التنسيق", "يفتح كـ", "وحدات الماكرو"],
     "rows": [
       {
         "label": "XLTX",
-        "cells": [
-          "مصنف جديد",
-          "لا"
-        ]
+        "cells": ["مصنف جديد", "لا"]
       },
       {
         "label": "XLTM",
-        "cells": [
-          "مصنف جديد ممكّن بماكرو",
-          "نعم"
-        ]
+        "cells": ["مصنف جديد ممكّن بماكرو", "نعم"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "الملف نفسه",
-          "لا"
-        ]
+        "cells": ["الملف نفسه", "لا"]
       }
     ]
   },
-  "related": [
-    "formats/xlsx",
-    "formats/xlsm",
-    "formats/dotx",
-    "formats/potx"
-  ]
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
 }

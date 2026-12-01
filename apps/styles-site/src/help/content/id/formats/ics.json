@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Memuat",
-      "Standar"
-    ],
+    "columns": ["Format", "Memuat", "Standar"],
     "rows": [
       {
         "label": "ICS",
-        "cells": [
-          "Acara, tugas, zona waktu",
-          "RFC 5545"
-        ]
+        "cells": ["Acara, tugas, zona waktu", "RFC 5545"]
       },
       {
         "label": "VCF",
-        "cells": [
-          "Kontak",
-          "RFC 6350 (vCard 4.0)"
-        ]
+        "cells": ["Kontak", "RFC 6350 (vCard 4.0)"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Tabel apa pun, tanpa bidang tetap",
-          "RFC 4180 (informatif)"
-        ]
+        "cells": ["Tabel apa pun, tanpa bidang tetap", "RFC 4180 (informatif)"]
       }
     ]
   },
@@ -102,9 +89,5 @@
       "a": "Aturan harian, mingguan, bulanan, dan tahunan dengan interval, jumlah, atau tanggal akhir, pilihan hari dalam minggu, tanggal dalam bulan, dan bulan. Aturan per jam atau per menit hanya menampilkan waktu pertama."
     }
   ],
-  "related": [
-    "formats/vcf",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/vcf", "formats/csv", "formats/xlsx"]
 }

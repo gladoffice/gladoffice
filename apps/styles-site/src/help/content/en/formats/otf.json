@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.otf`",
-      "src": [
-        "apps/web/src/file-kind.ts font"
-      ]
+      "src": ["apps/web/src/file-kind.ts font"]
     },
     {
       "label": "Media type",
@@ -23,9 +21,7 @@
     {
       "label": "Made by",
       "value": "Microsoft and Adobe",
-      "src": [
-        "general: OpenType specification history, Microsoft Typography"
-      ]
+      "src": ["general: OpenType specification history, Microsoft Typography"]
     },
     {
       "label": "Kind of file",
@@ -38,9 +34,7 @@
     {
       "label": "Standard",
       "value": "ISO/IEC 14496-22 (Open Font Format)",
-      "src": [
-        "general: ISO/IEC 14496-22"
-      ]
+      "src": ["general: ISO/IEC 14496-22"]
     }
   ],
   "sections": [
@@ -50,82 +44,51 @@
         "OpenType extends TrueType. It keeps the same table structure and adds PostScript outlines and tables for advanced typography: ligatures, small capitals, old-style figures, alternate letters and support for complex scripts.",
         "The `.otf` extension usually means CFF outlines, made from cubic curves like those in PostScript fonts. A file that starts with the tag `OTTO` has CFF outlines; an OpenType font with TrueType outlines often ends in `.ttf` instead."
       ],
-      "src": [
-        "general: OpenType specification, font file header and CFF table"
-      ]
+      "src": ["general: OpenType specification, font file header and CFF table"]
     },
     {
       "h2": "Where OTF is used",
       "paragraphs": [
         "Type foundries and design programs often deliver fonts as OTF, and many open-source font families ship both OTF and TTF files. Browsers can load OTF, but for a website a compressed WOFF2 is the better choice: see [OTF to WOFF2](convert/otf-to-woff2)."
       ],
-      "src": [
-        "general: font distribution practice; CSS Fonts Module"
-      ]
+      "src": ["general: font distribution practice; CSS Fonts Module"]
     }
   ],
   "apps": [
     {
       "app": "font",
       "text": "Shows the font's names, licence, glyphs and variable axes, and saves it as WOFF2 or again as OTF. It does not convert CFF outlines to TrueType.",
-      "src": [
-        "docs/spec/viewers.md › Font",
-        "packages/viewer-font/src/viewer.svelte.ts converters"
-      ]
+      "src": ["docs/spec/viewers.md › Font", "packages/viewer-font/src/viewer.svelte.ts converters"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Outline curves",
-      "Compressed",
-      "Use"
-    ],
+    "columns": ["Format", "Outline curves", "Compressed", "Use"],
     "rows": [
       {
         "label": "OTF (CFF)",
-        "cells": [
-          "Cubic",
-          "No",
-          "Installing on a computer, print and design work"
-        ]
+        "cells": ["Cubic", "No", "Installing on a computer, print and design work"]
       },
       {
         "label": "TTF",
-        "cells": [
-          "Quadratic",
-          "No",
-          "Installing on a computer"
-        ]
+        "cells": ["Quadratic", "No", "Installing on a computer"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Either",
-          "Yes, Brotli",
-          "Websites"
-        ]
+        "cells": ["Either", "Yes, Brotli", "Websites"]
       }
     ],
-    "src": [
-      "general: OpenType specification; W3C WOFF 2.0 Recommendation"
-    ]
+    "src": ["general: OpenType specification; W3C WOFF 2.0 Recommendation"]
   },
   "faq": [
     {
       "q": "How do I see which OpenType features a font has?",
       "a": "The Font app does not list OpenType features such as ligatures or small capitals. It shows the names, licence, glyph count, scripts, variable axes and every mapped character.",
-      "src": [
-        "packages/viewer-font/src/sfnt.ts readFont",
-        "docs/spec/viewers.md › Font"
-      ]
+      "src": ["packages/viewer-font/src/sfnt.ts readFont", "docs/spec/viewers.md › Font"]
     },
     {
       "q": "Is OTF better than TTF?",
       "a": "Neither is better for every use. Both hold the same kind of font data; they differ in how the outlines are drawn. Use whichever file the font's maker provides, and WOFF2 on the web.",
-      "src": [
-        "general: OpenType specification, glyf and CFF tables"
-      ]
+      "src": ["general: OpenType specification, glyf and CFF tables"]
     }
   ],
   "related": ["formats/ttf", "formats/woff2", "formats/woff"]

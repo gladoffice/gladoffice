@@ -3,12 +3,7 @@
   "description": "ดูโมเดล GLB, glTF, OBJ และ STL ในเบราว์เซอร์ หมุนดู โครงลวด ขนาด และจำนวนสามเหลี่ยม แปลงระหว่าง GLB, OBJ และ STL ฟรี ไม่อัปโหลดอะไร",
   "h1": "ดูและแปลงโมเดล 3D ในเบราว์เซอร์",
   "lead": "เปิดไฟล์ GLB, glTF, OBJ หรือ STL หมุนดู ตรวจขนาดและสามเหลี่ยม แล้วบันทึกเป็น GLB, OBJ หรือ STL",
-  "fan": [
-    "obj",
-    "gltf",
-    "glb",
-    "stl"
-  ],
+  "fan": ["obj", "gltf", "glb", "stl"],
   "glance": [
     {
       "label": "ไฟล์ glTF",
@@ -107,9 +102,5 @@
       "a": "ไม่ได้ แอปโมเดล 3D ใช้ดูและแปลง เมนูไฟล์มีเปิด… และบันทึกเป็น… แต่ไม่มีบันทึก"
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/image",
-    "apps/design"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

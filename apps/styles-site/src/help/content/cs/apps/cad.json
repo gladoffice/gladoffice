@@ -3,12 +3,7 @@
   "description": "Prohlížejte výkresy DXF v prohlížeči: přibližujte, posouvejte a skrývejte vrstvy, pak uložte SVG, PNG nebo vektorové PDF. Jen pro čtení, bez instalace.",
   "h1": "Prohlížejte výkresy DXF a ukládejte je jako SVG, PNG nebo PDF",
   "lead": "Otevřete výkres `.dxf` z programu CAD, přibližujte a posouvejte jej, zapínejte a vypínejte vrstvy a uložte zobrazený obsah jako SVG, PNG nebo jednostránkové PDF.",
-  "fan": [
-    "png",
-    "dxf",
-    "svg",
-    "pdf"
-  ],
+  "fan": ["png", "dxf", "svg", "pdf"],
   "glance": [
     {
       "label": "Čte",
@@ -89,9 +84,5 @@
       "a": "Soubor přes 64 MB nebo s více než 2 000 000 entitami po rozvinutí bloků se nevykreslí. V programu CAD vyčistěte nepoužívané bloky nebo uložte jen část výkresu."
     }
   ],
-  "related": [
-    "apps/svg",
-    "apps/paged",
-    "apps/pdf"
-  ]
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
 }

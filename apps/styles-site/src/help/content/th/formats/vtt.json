@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "ส่วนหัว",
-      "ตำแหน่งและการจัดสไตล์",
-      "ใช้โดย"
-    ],
+    "columns": ["รูปแบบ", "ส่วนหัว", "ตำแหน่งและการจัดสไตล์", "ใช้โดย"],
     "rows": [
       {
         "label": "WebVTT",
@@ -87,11 +82,7 @@
       }
     ]
   },
-  "related": [
-    "formats/srt",
-    "formats/webm",
-    "formats/mp4"
-  ],
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
   "faq": [
     {
       "q": "ดูวิดีโอพร้อมคำบรรยายเหล่านี้ใน GladOffice ได้ไหม",

@@ -45,42 +45,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "内容",
-      "サイズ",
-      "GladOfficeでの対応"
-    ],
+    "columns": ["形式", "内容", "サイズ", "GladOfficeでの対応"],
     "rows": [
       {
         "label": "MXL",
-        "cells": [
-          "ZIPアーカイブ内のMusicXML",
-          "小さい",
-          "開けます"
-        ]
+        "cells": ["ZIPアーカイブ内のMusicXML", "小さい", "開けます"]
       },
       {
         "label": "MusicXML",
-        "cells": [
-          "通常のXMLテキスト",
-          "大きい",
-          "開くことも書き出すこともできます"
-        ]
+        "cells": ["通常のXMLテキスト", "大きい", "開くことも書き出すこともできます"]
       },
       {
         "label": "MSCZ",
-        "cells": [
-          "MuseScore独自のZIP形式",
-          "小さい",
-          "近日対応予定"
-        ]
+        "cells": ["MuseScore独自のZIP形式", "小さい", "近日対応予定"]
       }
     ]
   },
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/zip"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
 }

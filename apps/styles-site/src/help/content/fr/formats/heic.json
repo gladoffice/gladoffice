@@ -73,36 +73,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Codec",
-      "Taille pour la même photo",
-      "S’ouvre dans"
-    ],
+    "columns": ["Format", "Codec", "Taille pour la même photo", "S’ouvre dans"],
     "rows": [
       {
         "label": "HEIC",
-        "cells": [
-          "HEVC",
-          "Environ la moitié du JPG",
-          "Appareils Apple, Safari, certains systèmes"
-        ]
+        "cells": ["HEVC", "Environ la moitié du JPG", "Appareils Apple, Safari, certains systèmes"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "JPEG",
-          "Référence",
-          "Partout"
-        ]
+        "cells": ["JPEG", "Référence", "Partout"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "AV1",
-          "Environ la moitié du JPG ou moins",
-          "Navigateurs actuels"
-        ]
+        "cells": ["AV1", "Environ la moitié du JPG ou moins", "Navigateurs actuels"]
       }
     ]
   },
@@ -116,9 +99,5 @@
       "a": "Oui, une fois GladOffice installé comme application web : il enregistre les extensions `.heic` et `.heif` pour vous permettre de les ouvrir avec lui."
     }
   ],
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/png"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/png"]
 }

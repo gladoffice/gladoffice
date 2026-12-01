@@ -70,44 +70,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Typowe kodeki wideo",
-      "Dźwięk",
-      "Zastosowanie"
-    ],
+    "columns": ["Format", "Typowe kodeki wideo", "Dźwięk", "Zastosowanie"],
     "rows": [
       {
         "label": "MP4",
-        "cells": [
-          "H.264, H.265, AV1",
-          "Tak",
-          "Udostępnianie wideo działającego niemal wszędzie"
-        ]
+        "cells": ["H.264, H.265, AV1", "Tak", "Udostępnianie wideo działającego niemal wszędzie"]
       },
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Tak",
-          "Wideo na stronach, bez opłat licencyjnych"
-        ]
+        "cells": ["VP8, VP9, AV1", "Tak", "Wideo na stronach, bez opłat licencyjnych"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "H.264, H.265, ProRes",
-          "Tak",
-          "Urządzenia Apple i montaż wideo"
-        ]
+        "cells": ["H.264, H.265, ProRes", "Tak", "Urządzenia Apple i montaż wideo"]
       },
       {
         "label": "GIF",
-        "cells": [
-          "Brak (format obrazu)",
-          "Nie",
-          "Krótkie nieme pętle w czatach i dokumentach"
-        ]
+        "cells": ["Brak (format obrazu)", "Nie", "Krótkie nieme pętle w czatach i dokumentach"]
       }
     ]
   },
@@ -121,10 +100,5 @@
       "a": "Niezupełnie. MPEG-4 to rodzina standardów obrazu, dźwięku i plików. MP4 to jej format pliku, część 14. MP4 może zawierać wideo MPEG-4, ale dziś zwykle zawiera H.264, czyli MPEG-4 część 10."
     }
   ],
-  "related": [
-    "formats/webm",
-    "formats/mov",
-    "formats/m4v",
-    "formats/gif"
-  ]
+  "related": ["formats/webm", "formats/mov", "formats/m4v", "formats/gif"]
 }

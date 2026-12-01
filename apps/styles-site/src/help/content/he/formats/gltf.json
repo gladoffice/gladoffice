@@ -59,40 +59,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "צורה",
-      "קבצים",
-      "נפתח ביישום מודל תלת-ממדי"
-    ],
+    "columns": ["צורה", "קבצים", "נפתח ביישום מודל תלת-ממדי"],
     "rows": [
       {
         "label": "glTF, מוטבע",
-        "cells": [
-          "קובץ `.gltf` אחד, נתונים כ-base64",
-          "כן"
-        ]
+        "cells": ["קובץ `.gltf` אחד, נתונים כ-base64", "כן"]
       },
       {
         "label": "glTF, נפרד",
-        "cells": [
-          "`.gltf`, ‏`.bin` ותמונות",
-          "לא"
-        ]
+        "cells": ["`.gltf`, ‏`.bin` ותמונות", "לא"]
       },
       {
         "label": "GLB",
-        "cells": [
-          "קובץ `.glb` בינארי אחד",
-          "כן"
-        ]
+        "cells": ["קובץ `.glb` בינארי אחד", "כן"]
       }
     ]
   },
-  "related": [
-    "formats/glb",
-    "formats/obj",
-    "formats/stl"
-  ],
+  "related": ["formats/glb", "formats/obj", "formats/stl"],
   "faq": [
     {
       "q": "למה קובץ ה-.gltf שלי אינו נפתח?",

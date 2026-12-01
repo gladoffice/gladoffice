@@ -3,13 +3,7 @@
   "description": "브라우저에서 악보를 작성하고 연주하세요. MusicXML, MIDI, ABC를 열고 코드와 반주를 추가한 뒤 MP3, WAV, FLAC 또는 PDF 악보로 내보낼 수 있습니다.",
   "h1": "브라우저에서 악보 작성, 연주와 변환",
   "lead": "오선에 음표를 쓰고 코드 기호와 반주를 추가해 결과를 바로 들어 보세요. MusicXML, MIDI, ABC 파일을 열고 오디오 또는 인쇄용 악보로 내보낼 수 있습니다.",
-  "fan": [
-    "musicxml",
-    "abc",
-    "mid",
-    "mp3",
-    "pdf"
-  ],
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
       "label": "자신의 파일",
@@ -118,9 +112,5 @@
       "a": "네. 새 곡에는 코드가 있는 8마디와 이미 연주되는 패드, 아르페지오, 베이스, 드럼 반주가 준비되어 있으므로 멜로디만 작성하면 됩니다."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/movie",
-    "apps/text"
-  ]
+  "related": ["apps/audio", "apps/movie", "apps/text"]
 }

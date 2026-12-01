@@ -3,13 +3,7 @@
   "description": "Scrivi e modifica documenti Word nel browser. Apri DOCX, DOC, ODT e RTF, registra revisioni ed esporta PDF, HTML o EPUB. Senza upload né account.",
   "h1": "Scrivi e modifica documenti Word nel browser",
   "lead": "Apri file DOCX, DOC, ODT e RTF, modificali con commenti e revisioni ed esporta PDF, pagine web ed e-book.",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "Vecchi formati",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

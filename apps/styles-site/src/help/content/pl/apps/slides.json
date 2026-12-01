@@ -3,13 +3,7 @@
   "description": "Otwieraj, edytuj i prezentuj PPTX, PPT, ODP i Keynote w przeglądarce. Notatki, widok prezentera, animacje, eksport PDF i wideo. Bez wysyłania.",
   "h1": "Twórz, edytuj i prezentuj slajdy w przeglądarce",
   "lead": "Otwieraj PowerPoint, OpenDocument i Keynote, edytuj, prezentuj z notatkami, eksportuj PDF, obrazy, wideo lub stronę internetową.",
-  "fan": [
-    "key",
-    "ppt",
-    "pptx",
-    "odp",
-    "pdf"
-  ],
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
   "glance": [
     {
       "label": "Zapisz jako",
@@ -122,9 +116,5 @@
       "a": "W przeglądarkach Chrome i Edge przytrzymaj Esc, aby opuścić tryb pełnoekranowy i kontynuować pokaz w oknie. Krótkie naciśnięcie Esc kończy pokaz, chyba że właśnie wpisujesz liczbę w polu. Wtedy opuszczasz tylko to pole. W przeglądarkach Firefox i Safari klawisz Esc zawsze wyłącza tryb pełnoekranowy. Kończy również pokaz, chyba że aktywne było pole liczbowe."
     }
   ],
-  "related": [
-    "apps/design",
-    "apps/pdf",
-    "apps/doc"
-  ]
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
 }

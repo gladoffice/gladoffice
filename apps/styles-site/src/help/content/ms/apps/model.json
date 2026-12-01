@@ -3,12 +3,7 @@
   "description": "Lihat model GLB, glTF, OBJ dan STL dalam pelayar: orbit, rangka dawai, saiz dan bilangan segi tiga. Tukar antara GLB, OBJ dan STL. Percuma, tanpa muat naik.",
   "h1": "Lihat dan tukar model 3D dalam pelayar",
   "lead": "Buka fail GLB, glTF, OBJ atau STL, putarkannya, semak saiz dan segi tiganya, kemudian simpan sebagai GLB, OBJ atau STL.",
-  "fan": [
-    "obj",
-    "gltf",
-    "glb",
-    "stl"
-  ],
+  "fan": ["obj", "gltf", "glb", "stl"],
   "glance": [
     {
       "label": "Fail glTF",
@@ -107,9 +102,5 @@
       "a": "Tidak. Aplikasi Model 3D memapar dan menukar. Menu Failnya mempunyai Buka dan Simpan Sebagai, tanpa Simpan."
     }
   ],
-  "related": [
-    "apps/video",
-    "apps/image",
-    "apps/design"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

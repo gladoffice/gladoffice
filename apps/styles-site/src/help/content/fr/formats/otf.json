@@ -48,36 +48,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Courbes des contours",
-      "Compressé",
-      "Usage"
-    ],
+    "columns": ["Format", "Courbes des contours", "Compressé", "Usage"],
     "rows": [
       {
         "label": "OTF (CFF)",
-        "cells": [
-          "Cubiques",
-          "Non",
-          "Installation sur ordinateur, impression et design"
-        ]
+        "cells": ["Cubiques", "Non", "Installation sur ordinateur, impression et design"]
       },
       {
         "label": "TTF",
-        "cells": [
-          "Quadratiques",
-          "Non",
-          "Installation sur ordinateur"
-        ]
+        "cells": ["Quadratiques", "Non", "Installation sur ordinateur"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Les deux",
-          "Oui, Brotli",
-          "Sites web"
-        ]
+        "cells": ["Les deux", "Oui, Brotli", "Sites web"]
       }
     ]
   },
@@ -91,9 +74,5 @@
       "a": "Aucun n’est meilleur pour tous les usages. Les deux contiennent les mêmes types de données ; ils diffèrent par le tracé des contours. Utilisez le fichier fourni par le créateur de la police, et WOFF2 sur le web."
     }
   ],
-  "related": [
-    "formats/ttf",
-    "formats/woff2",
-    "formats/woff"
-  ]
+  "related": ["formats/ttf", "formats/woff2", "formats/woff"]
 }

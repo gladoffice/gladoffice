@@ -47,40 +47,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Dibuka di PowerPoint",
-      "Isi"
-    ],
+    "columns": ["Format", "Dibuka di PowerPoint", "Isi"],
     "rows": [
       {
         "label": "PPSX",
-        "cells": [
-          "Sebagai peragaan slide",
-          "Bagian XML dalam ZIP"
-        ]
+        "cells": ["Sebagai peragaan slide", "Bagian XML dalam ZIP"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Dalam editor",
-          "Bagian XML dalam ZIP"
-        ]
+        "cells": ["Dalam editor", "Bagian XML dalam ZIP"]
       },
       {
         "label": "PPS",
-        "cells": [
-          "Sebagai peragaan slide",
-          "Biner, PowerPoint 97 hingga 2003"
-        ]
+        "cells": ["Sebagai peragaan slide", "Biner, PowerPoint 97 hingga 2003"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/pptm",
-    "formats/potx"
-  ],
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
   "faq": [
     {
       "q": "Bisakah saya mengganti ekstensi .ppsx menjadi .pptx?",

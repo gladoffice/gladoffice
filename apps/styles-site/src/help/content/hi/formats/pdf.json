@@ -84,12 +84,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "फ़ॉर्मैट",
-      "लेआउट",
-      "संपादन",
-      "सबसे उपयुक्त"
-    ],
+    "columns": ["फ़ॉर्मैट", "लेआउट", "संपादन", "सबसे उपयुक्त"],
     "rows": [
       {
         "label": "PDF",
@@ -131,11 +126,5 @@
       "a": "नहीं। खींचकर बनाया हस्ताक्षर पृष्ठ पर एक चित्र है। डिजिटल हस्ताक्षर प्रमाणपत्र से बनता है और बताता है कि हस्ताक्षर के बाद फ़ाइल बदली या नहीं। PDF ऐप दोनों बनाता है।"
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/epub",
-    "formats/xlsx",
-    "formats/pptx",
-    "formats/jpg"
-  ]
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
 }

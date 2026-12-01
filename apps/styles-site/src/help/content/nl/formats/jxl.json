@@ -75,33 +75,17 @@
     "rows": [
       {
         "label": "JPEG XL",
-        "cells": [
-          "Kleiner dan JPG",
-          "Ja",
-          "Safari, Chrome, Firefox en enkele fotoprogramma’s"
-        ]
+        "cells": ["Kleiner dan JPG", "Ja", "Safari, Chrome, Firefox en enkele fotoprogramma’s"]
       },
       {
         "label": "AVIF",
-        "cells": [
-          "Ongeveer de helft van een JPG",
-          "Ja",
-          "Actuele browsers"
-        ]
+        "cells": ["Ongeveer de helft van een JPG", "Ja", "Actuele browsers"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Referentie",
-          "Nee",
-          "Alles"
-        ]
+        "cells": ["Referentie", "Nee", "Alles"]
       }
     ]
   },
-  "related": [
-    "formats/jpg",
-    "formats/avif",
-    "formats/webp"
-  ]
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
 }

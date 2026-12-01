@@ -70,36 +70,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Übliche Videocodecs",
-      "Ton",
-      "Geeignet für"
-    ],
+    "columns": ["Format", "Übliche Videocodecs", "Ton", "Geeignet für"],
     "rows": [
       {
         "label": "MP4",
-        "cells": [
-          "H.264, H.265, AV1",
-          "Ja",
-          "Video teilen, das fast überall spielt"
-        ]
+        "cells": ["H.264, H.265, AV1", "Ja", "Video teilen, das fast überall spielt"]
       },
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Ja",
-          "Lizenzgebührenfreies Video auf Webseiten"
-        ]
+        "cells": ["VP8, VP9, AV1", "Ja", "Lizenzgebührenfreies Video auf Webseiten"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "H.264, H.265, ProRes",
-          "Ja",
-          "Apple-Geräte und Videoschnitt"
-        ]
+        "cells": ["H.264, H.265, ProRes", "Ja", "Apple-Geräte und Videoschnitt"]
       },
       {
         "label": "GIF",
@@ -121,10 +104,5 @@
       "a": "Nicht ganz. MPEG-4 ist eine Familie von Standards für Video, Ton und Dateien. MP4 ist ihr Dateiformat, Teil 14. Eine MP4 kann MPEG-4-Video enthalten, heute aber meist H.264, also MPEG-4 Teil 10."
     }
   ],
-  "related": [
-    "formats/webm",
-    "formats/mov",
-    "formats/m4v",
-    "formats/gif"
-  ]
+  "related": ["formats/webm", "formats/mov", "formats/m4v", "formats/gif"]
 }

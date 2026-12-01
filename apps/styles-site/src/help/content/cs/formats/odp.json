@@ -61,40 +61,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Standard",
-      "Výchozí v"
-    ],
+    "columns": ["Formát", "Standard", "Výchozí v"],
     "rows": [
       {
         "label": "ODP",
-        "cells": [
-          "OASIS, ISO/IEC 26300",
-          "LibreOffice Impress"
-        ]
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "ECMA-376, ISO/IEC 29500",
-          "PowerPoint"
-        ]
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
       },
       {
         "label": "KEY",
-        "cells": [
-          "Žádný, vlastní formát Apple",
-          "Keynote"
-        ]
+        "cells": ["Žádný, vlastní formát Apple", "Keynote"]
       }
     ]
   },
-  "related": [
-    "formats/pptx",
-    "formats/ppt",
-    "formats/key"
-  ],
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
   "faq": [
     {
       "q": "Zachová ODP vše při úpravách v GladOffice?",

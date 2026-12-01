@@ -58,10 +58,5 @@
       "a": "Podívejte se na velikost a obsah. TypeScript je malý text se slovy jako `import`, `function` či `interface`; video bývá velké a v textovém editoru vypadá jako náhodné bajty."
     }
   ],
-  "related": [
-    "formats/js",
-    "formats/json",
-    "formats/html",
-    "formats/mp4"
-  ]
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
 }

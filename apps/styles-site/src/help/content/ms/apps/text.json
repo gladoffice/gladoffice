@@ -3,13 +3,7 @@
   "description": "Edit Markdown, HTML, JSON, YAML, Python dan teks lain dalam pelayar. Pratonton langsung, eksport Word/EPUB, semua pengekodan. Tanpa muat naik atau akaun.",
   "h1": "Edit teks, Markdown dan kod dalam pelayar",
   "lead": "Buka sebarang fail teks, lihat Markdown dan HTML dipaparkan di sebelah sumber, dan eksport Markdown kepada Word atau EPUB.",
-  "fan": [
-    "html",
-    "txt",
-    "md",
-    "json",
-    "py"
-  ],
+  "fan": ["html", "txt", "md", "json", "py"],
   "glance": [
     {
       "label": "Menyerlahkan",
@@ -113,10 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/doc",
-    "apps/sheet",
-    "apps/notebook",
-    "apps/site"
-  ]
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
 }

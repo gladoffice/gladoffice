@@ -67,36 +67,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Stránky",
-      "Komprese",
-      "Otevírá se v prohlížečích"
-    ],
+    "columns": ["Formát", "Stránky", "Komprese", "Otevírá se v prohlížečích"],
     "rows": [
       {
         "label": "TIFF",
-        "cells": [
-          "Jedna či více",
-          "Žádná, bezeztrátová nebo JPEG",
-          "Jen Safari"
-        ]
+        "cells": ["Jedna či více", "Žádná, bezeztrátová nebo JPEG", "Jen Safari"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "Jedna",
-          "Bezeztrátová",
-          "Všechny"
-        ]
+        "cells": ["Jedna", "Bezeztrátová", "Všechny"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Více",
-          "Liší se",
-          "Všechny, v prohlížeči PDF"
-        ]
+        "cells": ["Více", "Liší se", "Všechny, v prohlížeči PDF"]
       }
     ]
   },
@@ -114,9 +97,5 @@
       "a": "Ano. Když je GladOffice nainstalovaný jako webová aplikace, soubory `.tif` a `.tiff` v něm lze otevírat ze systémového správce souborů."
     }
   ],
-  "related": [
-    "formats/png",
-    "formats/jpg",
-    "formats/pdf"
-  ]
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
 }

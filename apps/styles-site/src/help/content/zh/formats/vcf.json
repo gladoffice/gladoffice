@@ -59,32 +59,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "字段",
-      "打开工具"
-    ],
+    "columns": ["格式", "字段", "打开工具"],
     "rows": [
       {
         "label": "VCF",
-        "cells": [
-          "带类型的固定联系人字段",
-          "手机、邮件和联系人程序"
-        ]
+        "cells": ["带类型的固定联系人字段", "手机、邮件和联系人程序"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "列因导出程序而异",
-          "电子表格、联系人导入工具"
-        ]
+        "cells": ["列因导出程序而异", "电子表格、联系人导入工具"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "任意列",
-          "电子表格程序"
-        ]
+        "cells": ["任意列", "电子表格程序"]
       }
     ]
   },
@@ -98,9 +85,5 @@
       "a": "日历和联系人应用会按卡片指定的字符集解码vCard 2.1的quoted-printable文本，因此重音字符通常可正确显示。未指定字符集时按UTF-8读取。"
     }
   ],
-  "related": [
-    "formats/ics",
-    "formats/csv",
-    "formats/xlsx"
-  ]
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
 }

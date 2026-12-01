@@ -63,12 +63,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Compressione",
-      "Tag",
-      "Ideale per"
-    ],
+    "columns": ["Formato", "Compressione", "Tag", "Ideale per"],
     "rows": [
       {
         "label": "FLAC",
@@ -80,27 +75,15 @@
       },
       {
         "label": "WAV",
-        "cells": [
-          "Nessuna",
-          "Supporto limitato",
-          "Registrazione e modifica"
-        ]
+        "cells": ["Nessuna", "Supporto limitato", "Registrazione e modifica"]
       },
       {
         "label": "MP3",
-        "cells": [
-          "Con perdita",
-          "ID3",
-          "Riproduzione ovunque"
-        ]
+        "cells": ["Con perdita", "ID3", "Riproduzione ovunque"]
       },
       {
         "label": "Apple Lossless (M4A)",
-        "cells": [
-          "Senza perdita",
-          "Tag MP4",
-          "Musica senza perdita su dispositivi Apple"
-        ]
+        "cells": ["Senza perdita", "Tag MP4", "Musica senza perdita su dispositivi Apple"]
       }
     ]
   },
@@ -114,9 +97,5 @@
       "a": "Non dopo una modifica. Il FLAC scritto dall'app Audio contiene solo il blocco `STREAMINFO`. Salvare senza modifiche riscrive il file originale."
     }
   ],
-  "related": [
-    "formats/wav",
-    "formats/mp3",
-    "formats/ogg"
-  ]
+  "related": ["formats/wav", "formats/mp3", "formats/ogg"]
 }

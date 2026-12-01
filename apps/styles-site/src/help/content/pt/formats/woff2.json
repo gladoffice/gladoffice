@@ -56,40 +56,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Compressão",
-      "Para"
-    ],
+    "columns": ["Formato", "Compressão", "Para"],
     "rows": [
       {
         "label": "WOFF2",
-        "cells": [
-          "Brotli e transformações de contornos",
-          "Sites atuais"
-        ]
+        "cells": ["Brotli e transformações de contornos", "Sites atuais"]
       },
       {
         "label": "WOFF",
-        "cells": [
-          "zlib, por tabela",
-          "Sites antigos, alternativa de compatibilidade"
-        ]
+        "cells": ["zlib, por tabela", "Sites antigos, alternativa de compatibilidade"]
       },
       {
         "label": "TTF ou OTF",
-        "cells": [
-          "Nenhuma",
-          "Instalação no computador"
-        ]
+        "cells": ["Nenhuma", "Instalação no computador"]
       }
     ]
   },
-  "related": [
-    "formats/woff",
-    "formats/ttf",
-    "formats/otf"
-  ],
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
   "faq": [
     {
       "q": "A fonte obtida do WOFF2 é igual à original?",

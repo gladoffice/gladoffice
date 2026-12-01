@@ -67,9 +67,5 @@
       "a": "Semak ejaan menggunakan penyemak ejaan pelayar anda, yang tidak mengenali LaTeX, jadi ia mungkin menandakan nama arahan. Ia dimatikan sehingga anda menghidupkannya."
     }
   ],
-  "related": [
-    "formats/md",
-    "formats/pdf",
-    "formats/txt"
-  ]
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
 }

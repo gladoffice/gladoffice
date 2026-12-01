@@ -43,41 +43,29 @@
     },
     {
       "text": "Transparency, stored in the BMP's alpha channel.",
-      "src": [
-        "packages/image-editor/src/formats/bmp.ts encodeBmp (BGRA, alpha mask)"
-      ]
+      "src": ["packages/image-editor/src/formats/bmp.ts encodeBmp (BGRA, alpha mask)"]
     },
     {
       "text": "Your edits, with all visible layers flattened into one image.",
-      "src": [
-        "packages/image-editor/src/codec.ts encodeLayers (flattened)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encodeLayers (flattened)"]
     }
   ],
   "changes": [
     {
       "text": "The BMP is uncompressed, 4 bytes a pixel, so it is much larger than the PNG: a 1920 × 1080 image is about 8 MB.",
-      "src": [
-        "packages/image-editor/src/formats/bmp.ts encodeBmp (HEADER + width × height × 4)"
-      ]
+      "src": ["packages/image-editor/src/formats/bmp.ts encodeBmp (HEADER + width × height × 4)"]
     },
     {
       "text": "The Image app writes one kind of BMP: 32-bit with a version 4 header. It does not write 24-bit, 8-bit or compressed BMP.",
-      "src": [
-        "packages/image-editor/src/formats/bmp.ts encodeBmp BITMAPV4HEADER"
-      ]
+      "src": ["packages/image-editor/src/formats/bmp.ts encodeBmp BITMAPV4HEADER"]
     },
     {
       "text": "A 16-bit PNG is written with 8 bits per channel.",
-      "src": [
-        "packages/image-editor/src/codec.ts decode (getImageData)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts decode (getImageData)"]
     },
     {
       "text": "Text stored in the PNG (title, author, software) is not copied.",
-      "src": [
-        "packages/image-editor/src/formats/bmp.ts encodeBmp (pixels only)"
-      ]
+      "src": ["packages/image-editor/src/formats/bmp.ts encodeBmp (pixels only)"]
     }
   ],
   "sections": [

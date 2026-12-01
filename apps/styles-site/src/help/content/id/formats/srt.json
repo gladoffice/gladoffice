@@ -69,12 +69,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Format waktu",
-      "Gaya",
-      "Digunakan oleh"
-    ],
+    "columns": ["Format", "Format waktu", "Gaya", "Digunakan oleh"],
     "rows": [
       {
         "label": "SRT",
@@ -104,9 +99,5 @@
       "a": "Tidak, tidak ada perintah untuk menggeser atau meregangkan waktu. Anda dapat mengubah waktu satu per satu atau melalui Cari dan Ganti."
     }
   ],
-  "related": [
-    "formats/vtt",
-    "formats/mp4",
-    "formats/txt"
-  ]
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
 }

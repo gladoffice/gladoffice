@@ -84,12 +84,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Компоновка",
-      "Редактирование",
-      "Применение"
-    ],
+    "columns": ["Формат", "Компоновка", "Редактирование", "Применение"],
     "rows": [
       {
         "label": "PDF",
@@ -131,11 +126,5 @@
       "a": "Нет. Нарисованная — изображение на странице. Цифровая создаётся сертификатом и показывает, менялся ли файл после подписания. PDF создаёт оба вида."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/epub",
-    "formats/xlsx",
-    "formats/pptx",
-    "formats/jpg"
-  ]
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
 }

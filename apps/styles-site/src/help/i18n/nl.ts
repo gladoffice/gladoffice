@@ -16,13 +16,17 @@ export default {
   aboutGladOffice: 'Over GladOffice',
   introLead: '{brand} is een gratis kantoorpakket met open broncode dat in je browser draait.',
   introDevice: 'Niets verlaat je apparaat',
-  introDeviceText: 'De app bestaat alleen uit statische bestanden en draait volledig op je apparaat, dus geen enkele server krijgt je documenten te zien. Alles blijft lokaal en wordt niet geüpload.',
+  introDeviceText:
+    'De app bestaat alleen uit statische bestanden en draait volledig op je apparaat, dus geen enkele server krijgt je documenten te zien. Alles blijft lokaal en wordt niet geüpload.',
   introAccount: 'Geen account, geen tracking',
-  introAccountText: 'Open de app en ga aan de slag. Je hoeft je niet te registreren en niets houdt bij wat je doet.',
+  introAccountText:
+    'Open de app en ga aan de slag. Je hoeft je niet te registreren en niets houdt bij wat je doet.',
   introOffline: 'Werkt offline',
-  introOfflineText: '[Installeer de app](/#/install) vanuit je browser of als desktopapp en gebruik deze daarna zonder verbinding.',
+  introOfflineText:
+    '[Installeer de app](/#/install) vanuit je browser of als desktopapp en gebruik deze daarna zonder verbinding.',
   introAi: 'AI pas als je die koppelt',
-  introAiText: 'AI blijft uit totdat je die koppelt: voeg de API-sleutel van je eigen provider toe of laat een agent, zoals Claude Code of Codex, met je eigen AI-abonnement via MCP of de opdrachtregel in GladOffice werken. GladOffice heeft geen AI-server.',
+  introAiText:
+    'AI blijft uit totdat je die koppelt: voeg de API-sleutel van je eigen provider toe of laat een agent, zoals Claude Code of Codex, met je eigen AI-abonnement via MCP of de opdrachtregel in GladOffice werken. GladOffice heeft geen AI-server.',
   introToggle: 'Details tonen of verbergen',
   atAGlance: 'In één oogopslag',
   facts: 'Feiten',
@@ -83,12 +87,15 @@ export default {
   filterNone: 'Geen overeenkomend formaat.',
   convertFrom: 'Van {category}',
   mapHeading: 'Wat je naar welk formaat kunt omzetten',
-  mapHint: 'Kies een formaat om te zien naar welke formaten je het kunt omzetten. Een gemarkeerd formaat opent de conversiepagina of de app die de conversie uitvoert.',
-  mapChosen: '{format} kan worden omgezet naar {count} formaten: {list}. Druk op Esc om de selectie te wissen.',
+  mapHint:
+    'Kies een formaat om te zien naar welke formaten je het kunt omzetten. Een gemarkeerd formaat opent de conversiepagina of de app die de conversie uitvoert.',
+  mapChosen:
+    '{format} kan worden omgezet naar {count} formaten: {list}. Druk op Esc om de selectie te wissen.',
   mapCleared: 'Geen formaat gekozen.',
   moreConversions: 'Alle {count} conversies',
   mapOpenApp: '{from} naar {to} in {app}',
-  mapOpenOnly: 'Een formaat met een gestreepte rand kun je in GladOffice openen, maar niet opslaan.',
+  mapOpenOnly:
+    'Een formaat met een gestreepte rand kun je in GladOffice openen, maar niet opslaan.',
   batchLink: 'Veel bestanden tegelijk omzetten: Bulkconversie',
   onThisPage: 'Op deze pagina',
   sameFile: 'Hetzelfde bestand kun je ook omzetten naar:',

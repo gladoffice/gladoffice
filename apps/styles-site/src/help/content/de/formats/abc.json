@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Geschrieben von",
-      "Enthält",
-      "Geeignet für"
-    ],
+    "columns": ["Format", "Geschrieben von", "Enthält", "Geeignet für"],
     "rows": [
       {
         "label": "ABC",
@@ -87,11 +82,7 @@
       },
       {
         "label": "MIDI",
-        "cells": [
-          "Instrumenten und Sequenzern",
-          "Noten wie gespielt",
-          "Wiedergabe"
-        ]
+        "cells": ["Instrumenten und Sequenzern", "Noten wie gespielt", "Wiedergabe"]
       }
     ]
   },
@@ -105,9 +96,5 @@
       "a": "Es zeigt sie über dem Notensystem an, aber sie erklingen nicht von allein. Fügen Sie im Tab **Spuren** eine Begleitspur hinzu, etwa eine Fläche oder eine Basslinie; sie spielt anhand dieser Akkorde."
     }
   ],
-  "related": [
-    "formats/musicxml",
-    "formats/mid",
-    "formats/txt"
-  ]
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
 }

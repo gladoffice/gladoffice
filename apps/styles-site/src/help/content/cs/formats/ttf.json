@@ -68,44 +68,23 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Obrysy",
-      "Komprimovaný",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Obrysy", "Komprimovaný", "Vhodné pro"],
     "rows": [
       {
         "label": "TTF",
-        "cells": [
-          "TrueType (kvadratické křivky)",
-          "Ne",
-          "Instalace na počítač"
-        ]
+        "cells": ["TrueType (kvadratické křivky)", "Ne", "Instalace na počítač"]
       },
       {
         "label": "OTF",
-        "cells": [
-          "CFF (kubické křivky) nebo TrueType",
-          "Ne",
-          "Instalace na počítač, tisk"
-        ]
+        "cells": ["CFF (kubické křivky) nebo TrueType", "Ne", "Instalace na počítač, tisk"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Obojí, uvnitř webového obalu",
-          "Ano, Brotli",
-          "Weby"
-        ]
+        "cells": ["Obojí, uvnitř webového obalu", "Ano, Brotli", "Weby"]
       }
     ]
   },
-  "related": [
-    "formats/otf",
-    "formats/woff2",
-    "formats/woff"
-  ],
+  "related": ["formats/otf", "formats/woff2", "formats/woff"],
   "faq": [
     {
       "q": "Proč se můj soubor TTF neotevře?",

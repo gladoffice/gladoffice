@@ -65,12 +65,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Menyimpan kod",
-      "Menyimpan output",
-      "Sesuai untuk"
-    ],
+    "columns": ["Format", "Menyimpan kod", "Menyimpan output", "Sesuai untuk"],
     "rows": [
       {
         "label": "IPYNB",
@@ -82,11 +77,7 @@
       },
       {
         "label": "PY",
-        "cells": [
-          "Ya, satu skrip",
-          "Tidak",
-          "Menjalankan kod dan kawalan versi"
-        ]
+        "cells": ["Ya, satu skrip", "Tidak", "Menjalankan kod dan kawalan versi"]
       },
       {
         "label": "HTML",
@@ -98,11 +89,7 @@
       },
       {
         "label": "PDF",
-        "cells": [
-          "Sebagai teks",
-          "Teks dan imej",
-          "Cetakan dan laporan tetap"
-        ]
+        "cells": ["Sebagai teks", "Teks dan imej", "Cetakan dan laporan tetap"]
       }
     ]
   },
@@ -120,9 +107,5 @@
       "a": "Ya. Fail dalam nbformat 3, format buku nota IPython lama, dinaik taraf semasa dibaca."
     }
   ],
-  "related": [
-    "formats/py",
-    "formats/json",
-    "formats/md"
-  ]
+  "related": ["formats/py", "formats/json", "formats/md"]
 }

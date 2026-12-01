@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert DOC to DOCX",
     "text": "DOC is the binary format Word used until Office 2007. DOCX replaced it: it is an open standard, more programs read it fully, and it holds the features newer versions of Word add. Some websites and forms accept only DOCX.",
-    "src": [
-      "general: Office Open XML history, ECMA-376 and ISO/IEC 29500"
-    ]
+    "src": ["general: Office Open XML history, ECMA-376 and ISO/IEC 29500"]
   },
   "steps": [
     {
@@ -48,15 +46,11 @@
     },
     {
       "text": "Whatever you edited after opening the file.",
-      "src": [
-        "apps/docs/src/web/save-as.ts encodeDocsAs"
-      ]
+      "src": ["apps/docs/src/web/save-as.ts encodeDocsAs"]
     },
     {
       "text": "The original `.doc` file, which is not changed.",
-      "src": [
-        "docs/spec/docs-format-entry.md"
-      ]
+      "src": ["docs/spec/docs-format-entry.md"]
     },
     {
       "text": "A valid Word package: the save ends with a repair step for Office compatibility.",
@@ -69,16 +63,11 @@
   "changes": [
     {
       "text": "Some layout details can differ from Word, because the DOC is read by LibreOffice and then laid out by the Document app.",
-      "src": [
-        "docs/spec/architecture.md › The converter",
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
+      "src": ["docs/spec/architecture.md › The converter", "docs/spec/docs-pdf-export.md › Pages"]
     },
     {
       "text": "The converter does not yet list what did not carry over, so check the document before you send it.",
-      "src": [
-        "docs/spec/architecture.md › The converter"
-      ]
+      "src": ["docs/spec/architecture.md › The converter"]
     },
     {
       "text": "Macros are not carried over, since a DOCX cannot hold them. Save as Word Macro-Enabled Document (.docm) if you need a file type that can.",
@@ -89,9 +78,7 @@
     },
     {
       "text": "Undo history ends at the Save As, because the tab reopens on the new file.",
-      "src": [
-        "docs/spec/docs-format-entry.md"
-      ]
+      "src": ["docs/spec/docs-format-entry.md"]
     }
   ],
   "sections": [

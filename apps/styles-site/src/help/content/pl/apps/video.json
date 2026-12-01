@@ -3,13 +3,7 @@
   "description": "Odtwarzaj MP4, WebM, MOV i M4V. Wytnij fragment, zapisz klatkę PNG, konwertuj do WebM, MP4 lub animowanego GIF. Za darmo, bez wysyłania i konta.",
   "h1": "Odtwarzaj, wycinaj i konwertuj wideo w przeglądarce",
   "lead": "Otwórz wideo, przeglądaj klatka po klatce, zaznacz potrzebny fragment i zapisz jako WebM, MP4 lub animowany GIF.",
-  "fan": [
-    "mov",
-    "webm",
-    "mp4",
-    "gif",
-    "m4v"
-  ],
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
   "glance": [
     {
       "label": "Nowy dokument",
@@ -97,9 +91,5 @@
       "a": "Nie w tej aplikacji. Odtwarza i konwertuje plik, nigdy go nie zmieniając: menu Plik ma Otwórz, Otwórz w edytorze i Zapisz jako, ale nie Zapisz. Aby tworzyć wideo z tekstem, muzyką i przejściami, użyj [Wideo](apps/movie), które buduje nowy film ze scen i może zawierać Twój klip."
     }
   ],
-  "related": [
-    "apps/audio",
-    "apps/image",
-    "apps/movie"
-  ]
+  "related": ["apps/audio", "apps/image", "apps/movie"]
 }

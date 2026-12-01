@@ -3,13 +3,7 @@
   "description": "Schrijf en bewerk Word-documenten in je browser. Open DOCX, DOC, ODT en RTF, houd wijzigingen bij en exporteer PDF, HTML of EPUB. Zonder upload of account.",
   "h1": "Schrijf en bewerk Word-documenten in je browser",
   "lead": "Open DOCX-, DOC-, ODT- en RTF-bestanden, bewerk ze met opmerkingen en bijgehouden wijzigingen en exporteer PDF, webpagina's en e-books.",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "Oude formaten",
@@ -113,11 +107,5 @@
       ]
     }
   ],
-  "related": [
-    "apps/pdf",
-    "apps/text",
-    "apps/ebook",
-    "apps/sheet",
-    "apps/slides"
-  ]
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
 }

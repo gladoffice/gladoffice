@@ -62,12 +62,7 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Loại tệp",
-      "Định dạng nội dung",
-      "Ảnh"
-    ],
+    "columns": ["Định dạng", "Loại tệp", "Định dạng nội dung", "Ảnh"],
     "rows": [
       {
         "label": "RTF",
@@ -79,25 +74,13 @@
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ZIP chứa XML",
-          "Mọi định dạng của Word",
-          "Dạng tệp nén"
-        ]
+        "cells": ["ZIP chứa XML", "Mọi định dạng của Word", "Dạng tệp nén"]
       },
       {
         "label": "TXT",
-        "cells": [
-          "Văn bản thuần",
-          "Không có",
-          "Không có"
-        ]
+        "cells": ["Văn bản thuần", "Không có", "Không có"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/doc",
-    "formats/txt"
-  ]
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
 }

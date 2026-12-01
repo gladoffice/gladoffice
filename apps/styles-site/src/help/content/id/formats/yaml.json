@@ -65,53 +65,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Komentar",
-      "Struktur",
-      "Penggunaan umum"
-    ],
+    "columns": ["Format", "Komentar", "Struktur", "Penggunaan umum"],
     "rows": [
       {
         "label": "YAML",
-        "cells": [
-          "Ya",
-          "Indentasi",
-          "Pipeline CI, Kubernetes, Ansible"
-        ]
+        "cells": ["Ya", "Indentasi", "Pipeline CI, Kubernetes, Ansible"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "Tidak",
-          "Tanda kurung dan kutip",
-          "API web, data aplikasi"
-        ]
+        "cells": ["Tidak", "Tanda kurung dan kutip", "API web, data aplikasi"]
       },
       {
         "label": "TOML",
-        "cells": [
-          "Ya",
-          "Bagian dalam tanda kurung siku",
-          "Pengaturan proyek seperti `Cargo.toml`"
-        ]
+        "cells": ["Ya", "Bagian dalam tanda kurung siku", "Pengaturan proyek seperti `Cargo.toml`"]
       },
       {
         "label": "INI",
-        "cells": [
-          "Ya",
-          "Bagian dan baris key = value",
-          "Pengaturan Windows lama dan aplikasi"
-        ]
+        "cells": ["Ya", "Bagian dan baris key = value", "Pengaturan Windows lama dan aplikasi"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/toml",
-    "formats/xml",
-    "formats/ini"
-  ],
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
   "faq": [
     {
       "q": "Apakah Kode & Teks memeriksa YAML saat saya mengetik?",

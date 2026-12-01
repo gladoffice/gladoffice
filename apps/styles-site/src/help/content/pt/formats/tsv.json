@@ -63,20 +63,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Delimitador",
-      "Precisa de aspas",
-      "Origem comum"
-    ],
+    "columns": ["Formato", "Delimitador", "Precisa de aspas", "Origem comum"],
     "rows": [
       {
         "label": "TSV",
-        "cells": [
-          "Tabulação",
-          "Raramente",
-          "Células copiadas, exportações de banco"
-        ]
+        "cells": ["Tabulação", "Raramente", "Células copiadas, exportações de banco"]
       },
       {
         "label": "CSV",
@@ -88,11 +79,7 @@
       }
     ]
   },
-  "related": [
-    "formats/csv",
-    "formats/xlsx",
-    "formats/txt"
-  ],
+  "related": ["formats/csv", "formats/xlsx", "formats/txt"],
   "faq": [
     {
       "q": "Meu TSV tem extensão .txt. Posso abrir como tabela?",

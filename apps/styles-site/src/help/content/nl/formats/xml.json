@@ -59,54 +59,27 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Attributen",
-      "Commentaar",
-      "Gangbaar gebruik"
-    ],
+    "columns": ["Formaat", "Attributen", "Commentaar", "Gangbaar gebruik"],
     "rows": [
       {
         "label": "XML",
-        "cells": [
-          "Ja",
-          "Ja",
-          "Documenten, feeds, bedrijfsgegevens"
-        ]
+        "cells": ["Ja", "Ja", "Documenten, feeds, bedrijfsgegevens"]
       },
       {
         "label": "JSON",
-        "cells": [
-          "Nee",
-          "Nee",
-          "Web-API's en appgegevens"
-        ]
+        "cells": ["Nee", "Nee", "Web-API's en appgegevens"]
       },
       {
         "label": "YAML",
-        "cells": [
-          "Nee",
-          "Ja",
-          "Configuratiebestanden"
-        ]
+        "cells": ["Nee", "Ja", "Configuratiebestanden"]
       },
       {
         "label": "HTML",
-        "cells": [
-          "Ja",
-          "Ja",
-          "Webpagina's, met een vaste verzameling tags"
-        ]
+        "cells": ["Ja", "Ja", "Webpagina's, met een vaste verzameling tags"]
       }
     ]
   },
-  "related": [
-    "formats/json",
-    "formats/yaml",
-    "formats/html",
-    "formats/svg",
-    "formats/musicxml"
-  ],
+  "related": ["formats/json", "formats/yaml", "formats/html", "formats/svg", "formats/musicxml"],
   "faq": [
     {
       "q": "Kan ik hier een SVG- of MusicXML-bestand openen?",

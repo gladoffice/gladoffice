@@ -73,60 +73,29 @@
     }
   ],
   "compare": {
-    "columns": [
-      "פורמט",
-      "מיועד ל-",
-      "נפתח ב-PowerPoint כ-",
-      "סוג הקובץ"
-    ],
+    "columns": ["פורמט", "מיועד ל-", "נפתח ב-PowerPoint כ-", "סוג הקובץ"],
     "rows": [
       {
         "label": "PPTX",
-        "cells": [
-          "עריכה ושיתוף מצגות",
-          "מצגת",
-          "ZIP של XML"
-        ]
+        "cells": ["עריכה ושיתוף מצגות", "מצגת", "ZIP של XML"]
       },
       {
         "label": "PPTM",
-        "cells": [
-          "מצגות עם מאקרו",
-          "מצגת עם מאקרו",
-          "ZIP של XML ופרויקט VBA"
-        ]
+        "cells": ["מצגות עם מאקרו", "מצגת עם מאקרו", "ZIP של XML ופרויקט VBA"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "הפצת הצגת שקופיות",
-          "הצגת שקופיות שמתחילה מיד",
-          "ZIP של XML"
-        ]
+        "cells": ["הפצת הצגת שקופיות", "הצגת שקופיות שמתחילה מיד", "ZIP של XML"]
       },
       {
         "label": "POTX",
-        "cells": [
-          "התחלת מצגות חדשות",
-          "מצגת חדשה ללא שם",
-          "ZIP של XML"
-        ]
+        "cells": ["התחלת מצגות חדשות", "מצגת חדשה ללא שם", "ZIP של XML"]
       },
       {
         "label": "PPT",
-        "cells": [
-          "PowerPoint 97 עד 2003",
-          "מצגת במצב תאימות",
-          "קובץ מורכב בינארי"
-        ]
+        "cells": ["PowerPoint 97 עד 2003", "מצגת במצב תאימות", "קובץ מורכב בינארי"]
       }
     ]
   },
-  "related": [
-    "formats/ppt",
-    "formats/pptm",
-    "formats/ppsx",
-    "formats/potx",
-    "formats/odp"
-  ]
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
 }

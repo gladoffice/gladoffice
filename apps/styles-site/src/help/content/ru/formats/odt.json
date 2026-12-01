@@ -66,42 +66,21 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Стандарт",
-      "По умолчанию в",
-      "Открывается в GladOffice"
-    ],
+    "columns": ["Формат", "Стандарт", "По умолчанию в", "Открывается в GladOffice"],
     "rows": [
       {
         "label": "ODT",
-        "cells": [
-          "ISO/IEC 26300",
-          "LibreOffice Writer",
-          "Через преобразователь"
-        ]
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "Через преобразователь"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "ISO/IEC 29500",
-          "Microsoft Word",
-          "Напрямую"
-        ]
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "Напрямую"]
       },
       {
         "label": "RTF",
-        "cells": [
-          "Спецификация Microsoft",
-          "WordPad, TextEdit",
-          "Через преобразователь"
-        ]
+        "cells": ["Спецификация Microsoft", "WordPad, TextEdit", "Через преобразователь"]
       }
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/ods",
-    "formats/odp"
-  ]
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
 }
