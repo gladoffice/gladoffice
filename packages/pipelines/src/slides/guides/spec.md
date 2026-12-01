@@ -1,6 +1,15 @@
 <!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. -->
 
+<!-- cli -->
+
 # Deck spec for `gladoffice create --type pptx --spec`
+
+<!-- /cli -->
+<!-- mcp -->
+
+# Deck spec for `create_pptx {"spec":{"pages":[…]},"out":"deck.pptx"}`
+
+<!-- /mcp -->
 
 The designed-deck path (`gladoffice guide slides design`) keeps one page per file:
 
@@ -11,7 +20,9 @@ deck/pages/02.json   { "title": "Where the margin went", "type": "content", "lay
 
 `title`, `type` and `layout` echo the page's outline entry; the builder ignores them, the checks compare them. `gladoffice slides check deck/pages/01.json` builds and audits one file, then checks it against `outline.json` and `style.md` (looked up beside the file and one folder up, or `--outline <file>`): file `NN.json` is outline entry `pages[N-1]`; an echoed field that disagrees or placeholder copy exits 1, a missing title or a planned photo without an image is a warning, and colors the style sheet does not name are listed in `detail.style.offPalette`. `gladoffice create --type pptx --spec deck/pages [--outline deck/outline.json] --out deck.pptx` takes every `*.json` in the folder in name order (`01`, `02`, … `10`), one slide each, runs the same checks on every file and refuses to build when the page count differs from the outline or a page disagrees with its entry. `gladoffice slides replace deck.pptx --slide n --spec deck/pages/NN.json` rebuilds slide n from its file after checking it against entry n.
 
-`--spec` also accepts one file holding the whole deck, `{ "pages": [ {...}, {...} ] }`, a bare array of pages, or a single page object. Up to 60 pages. Every page becomes one 16:9 slide; the canvas is **1280 × 720 px**, origin top-left, all `x` `y` `w` `h` integers in px (1 px = 9525 EMU in the built deck, the unit `slides read` and `slides apply` use; `"80px"` strings work there too). Elements paint in array order (first = bottom). Colors are `#RRGGBB` or `#RRGGBBAA` (`AA` alpha, `00` transparent).
+<!-- cli -->`--spec` also accepts one file holding the whole deck, `{ "pages": [ {...}, {...} ] }`, a bare array of pages, or a single page object.<!-- /cli --><!-- mcp -->MCP `spec` is an object containing `pages`. To read ordered page files from a directory, use `spec_dir`. Examples: `create_pptx {"spec":{"pages":[…]},"out":"deck.pptx"}` and `create_pptx {"spec_dir":"deck/pages","out":"deck.pptx"}`.<!-- /mcp -->
+
+Up to 60 pages. Every page becomes one 16:9 slide; the canvas is **1280 × 720 px**, origin top-left, all `x` `y` `w` `h` integers in px (1 px = 9525 EMU in the built deck, the unit `slides read` and `slides apply` use; `"80px"` strings work there too). Elements paint in array order (first = bottom). Colors are `#RRGGBB` or `#RRGGBBAA` (`AA` alpha, `00` transparent).
 
 ## Outline
 

@@ -327,7 +327,10 @@ describe('guides and hints per surface', () => {
         '`gladoffice create --type pptx --spec deck/pages --outline deck/outline.json`',
         tools,
       ),
-    ).toBe('`create_pptx {"spec":[…],"outline_file":"deck/outline.json"}`')
+    ).toBe('`create_pptx {"spec_dir":"deck/pages","outline_file":"deck/outline.json"}`')
+    expect(
+      mcpWording('`gladoffice create --type pptx --spec deck.json --out deck.pptx`', tools),
+    ).toBe('`create_pptx {"spec":{"pages":[…]},"out":"deck.pptx"}`')
     expect(commandToCall('gladoffice guide slides spec', tools)).toMatchObject({
       tool: 'guide',
       args: { domain: 'slides', topic: 'spec' },
