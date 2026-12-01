@@ -1,0 +1,14 @@
+{
+  "869691e28981532a": "mengisi, menetapkan semula dan menukar medan borang kepada kandungan halaman yang tetap",
+  "a3566d35a11f2c00": "memutar, memadam dan menyusun semula halaman (pages)",
+  "5cd8b237e88a0914": "menyisipkan halaman daripada PDF lain (gabung), mengekstrak halaman dan memisahkannya kepada beberapa fail",
+  "09936067cbf5d741": "Isi satu medan borang (form) sedia ada yang boleh disunting menggunakan nombor halaman bermula dari 1, indeks anotasi fieldIndex bermula dari 0 dan nama tepatnya. Skrip serta pengesahan borang biasa dijalankan; dokumen tidak pernah ditandatangani.",
+  "b6b0992ea95cc688": "Kosongkan semua medan borang (form) seperti arahan Tetapkan semula borang: teks dikosongkan dan tanda dalam kotak pilihan dibuang.",
+  "0a017d1afb5af8ce": "Ratakan borang seperti arahan Ratakan: medan dan semua anotasi lain menjadi kandungan tetap halaman yang tidak boleh disunting lagi.",
+  "2dc9ea01eae5ab6c": "Putar halaman (pages) yang dinyatakan (penomboran bermula dari 1) dalam suku pusingan mengikut arah jam. Bilangan pusingan tidak boleh sifar; nilai negatif memutar lawan arah jam.",
+  "2f66f82c4bbe98a4": "Padamkan halaman (pages) yang dinyatakan, dengan penomboran bermula dari 1. Sekurang-kurangnya satu halaman dikekalkan.",
+  "793430243e0dbb04": "Susun semula semua halaman dengan menyenaraikan setiap nombor halaman sekali dalam urutan baharu. Penomboran bermula dari 1.",
+  "86d743d912db4a9a": "Sisipkan halaman (pages) daripada fail PDF lain ke dalam PDF ini, seperti arahan Sisipkan halaman (pages) daripada fail (file). after = 0 menyisipkan sebelum halaman 1. Jika after sama dengan bilangan halaman, halaman ditambah di hujung (penggabungan). pages memilih halaman (pages) daripada PDF lain mengikut nombor bermula dari 1 dan mengikut urutan yang diberikan. Jika tidak dinyatakan, semua halaman (pages) disisipkan.",
+  "5abc3540689e4052": "Salin halaman (pages) dalam urutan yang diberikan ke dalam satu PDF baharu bernama <name>-pages.pdf di direktori yang sama dengan fail keluaran. PDF asal tidak berubah; untuk memindahkan halaman (pages), padamkannya daripada dokumen asal dalam operasi berasingan.",
+  "e3b17e326b024a3c": "Bahagikan PDF kepada fail baharu (maksimum 20) bernama <name>-<first>-<last>.pdf di direktori yang sama dengan fail keluaran, sama ada setiap (every) N halaman atau mengikut julat (ranges) yang dinyatakan dengan penomboran bermula dari 1. PDF asal tidak berubah."
+}

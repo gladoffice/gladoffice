@@ -3,9 +3,9 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'Bantuan GladOffice',
   crumbHome: 'GladOffice',
-  crumbHelp: 'Help',
+  crumbHelp: 'Bantuan',
   crumbApps: 'Aplikasi',
   crumbFormats: 'Format',
   crumbConvert: 'Konversi',
@@ -100,11 +100,11 @@ export default {
   batchLink: 'Konversi banyak berkas sekaligus: Konversi massal',
   onThisPage: 'Di halaman ini',
   sameFile: 'Berkas yang sama juga dapat dikonversi menjadi:',
-  technicalSpec: 'Technical specification',
+  technicalSpec: 'Spesifikasi teknis',
   notFoundTitle: 'Halaman tidak ditemukan',
   notFoundText:
     'Tidak ada halaman di alamat ini. Tautannya mungkin sudah tidak berlaku atau salah ketik.',
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: 'Buka Bantuan GladOffice',
   notFoundApp: 'Buka GladOffice',
   cat_document: 'Dokumen',
   cat_spreadsheet: 'Spreadsheet',

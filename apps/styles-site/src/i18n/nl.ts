@@ -210,7 +210,7 @@ export default {
   navPrivacy: 'Privacy',
   navStyles: 'Stijlen',
   navHelp: 'Help',
-  navDocs: 'Docs',
+  navDocs: 'Documentatie',
   language: 'Taal',
   themeToLight: 'Naar het lichte thema schakelen',
   themeToDark: 'Naar het donkere thema schakelen',

@@ -478,7 +478,7 @@ export default {
   footerAbout: 'O aplikacji',
   footerLicenses: 'Licencje',
   footerStyles: 'Style',
-  footerHelp: 'Help',
+  footerHelp: 'Pomoc',
   opensInNewTab: 'otwiera się w nowej karcie',
   installTitle: 'Zainstaluj GladOffice',
   installIntro:

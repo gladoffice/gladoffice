@@ -465,7 +465,7 @@ export default {
   footerAbout: 'אודות',
   footerLicenses: 'רישיונות',
   footerStyles: 'סגנונות',
-  footerHelp: 'Help',
+  footerHelp: 'עזרה',
   opensInNewTab: 'נפתח בכרטיסייה חדשה',
   installTitle: 'התקנת GladOffice',
   installIntro:

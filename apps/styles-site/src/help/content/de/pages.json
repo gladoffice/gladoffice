@@ -1,6 +1,6 @@
 {
   "hub": {
-    "title": "GladOffice-Wissen: Apps, Dateiformate, Konvertierung | GladOffice",
+    "title": "GladOffice-Hilfe: Apps, Dateiformate und Konvertierungen | GladOffice",
     "description": "Was jede GladOffice-App kann, was gängige Dateiformate sind und wie Sie sie öffnen und im Browser ineinander umwandeln. Ohne Upload.",
     "h1": "Apps, Dateiformate und Konvertierungen",
     "lead": "Was jede GladOffice-App kann, welche Dateien sie öffnet und speichert, was ein Dateiformat ist und wie Sie ein Format in ein anderes umwandeln.",
@@ -48,7 +48,7 @@
             "text": "Unter Einstellungen › **Sicherung** speichert **Einstellungen exportieren** Ihre Auswahl, das Startseitenlayout, das Erscheinungsbild, die Sprache und die Einstellungen jedes Editors in einer Datei. Mit **Einstellungen importieren…** stellen Sie sie hier oder auf einem anderen Gerät wieder her. Schlüssel für KI-Anbieter werden nie exportiert. Im Browser kann der Export auch die dort gespeicherten Dokumente enthalten."
           },
           {
-            "text": "**Informationen** in der oberen Leiste verlinkt auf die Seiten „Stile“, „Wissen“, „Lizenzen“, „Datenschutz“ und „Über GladOffice“. Jede öffnet sich in einem neuen Tab, damit Ihre Dateien geöffnet bleiben."
+            "text": "Über **Informationen** in der oberen Leiste erreichen Sie die Seiten „Stile“, „Hilfe“, „Lizenzen“, „Datenschutz“ und „Über“. Jede Seite öffnet sich in einem neuen Tab, sodass Ihre Dateien geöffnet bleiben."
           },
           {
             "text": "**Download und Speicher** vergleicht die Desktop-App mit der vollständigen und der kompakten Installation der Web-App. Dort sehen Sie, wie viel Platz die Offline-Dateien von GladOffice benötigen, und können **Offline-Downloads löschen**. In der Desktop-App öffnet die Schaltfläche **Updates und Speicher**."

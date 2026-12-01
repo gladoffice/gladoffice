@@ -475,7 +475,7 @@ export default {
   footerAbout: 'Giới thiệu',
   footerLicenses: 'Giấy phép',
   footerStyles: 'Phong cách',
-  footerHelp: 'Help',
+  footerHelp: 'Trợ giúp',
   opensInNewTab: 'mở trong thẻ mới',
   installTitle: 'Cài đặt GladOffice',
   installIntro:

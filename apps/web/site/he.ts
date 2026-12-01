@@ -8,8 +8,8 @@ export default {
   navPrivacy: 'פרטיות',
   navLicenses: 'רישיונות',
   navStyles: 'סגנונות',
-  navHelp: 'Help',
-  navDocs: 'Docs',
+  navHelp: 'עזרה',
+  navDocs: 'תיעוד למפתחים',
   opensInNewTab: 'נפתח בכרטיסייה חדשה',
 
   // Not found (404.html)
@@ -61,7 +61,7 @@ export default {
   templatesText: 'התבניות של GladOffice נוצרות בידי התורמים לפרויקט בעזרת AI.',
   websiteTextHeading: 'טקסטים באתרים והנחיות',
   websiteText:
-    'The text that appears only on GladOffice’s websites, the style descriptions on the Styles site and the articles on the Help site, is licensed under {ccBySa}. Text that also ships in the app or the command-line tool, such as the AI guides and the in-app help, is under the Apache License 2.0 with the code.',
+    'הטקסטים שמופיעים רק באתרי GladOffice, כלומר תיאורי הסגנונות באתר הסגנונות והמאמרים באתר העזרה, מופצים ברישיון {ccBySa}. טקסטים שנכללים גם ביישום או בכלי שורת הפקודה, כמו המדריכים לבינה מלאכותית והעזרה בתוך היישום, מופצים עם הקוד ברישיון Apache 2.0.',
   promptsText: 'ההנחיות הזמינות להעתקה באתר הסגנונות וביישום מוקדשות לנחלת הכלל לפי {cc0}.',
   promptsCheck:
     'לפני השימוש במה שה־AI מפיק מהנחיה, יש לבדוק את התוצאה ולוודא שאינה מפרה זכויות של אחרים.',

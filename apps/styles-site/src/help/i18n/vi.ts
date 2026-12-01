@@ -3,9 +3,9 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'Trợ giúp GladOffice',
   crumbHome: 'GladOffice',
-  crumbHelp: 'Help',
+  crumbHelp: 'Trợ giúp',
   crumbApps: 'Ứng dụng',
   crumbFormats: 'Định dạng',
   crumbConvert: 'Chuyển đổi',
@@ -97,10 +97,10 @@ export default {
   batchLink: 'Chuyển đổi nhiều tệp cùng lúc: Chuyển đổi hàng loạt',
   onThisPage: 'Trên trang này',
   sameFile: 'Tệp này cũng có thể chuyển sang:',
-  technicalSpec: 'Technical specification',
+  technicalSpec: 'Đặc tả kỹ thuật',
   notFoundTitle: 'Không tìm thấy trang',
   notFoundText: 'Không có nội dung ở địa chỉ này. Liên kết có thể đã cũ hoặc bị gõ sai.',
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: 'Đến trang Trợ giúp GladOffice',
   notFoundApp: 'Mở GladOffice',
   cat_document: 'Tài liệu',
   cat_spreadsheet: 'Bảng tính',

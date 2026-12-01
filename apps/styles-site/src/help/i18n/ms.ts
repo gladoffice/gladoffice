@@ -3,9 +3,9 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'Bantuan GladOffice',
   crumbHome: 'GladOffice',
-  crumbHelp: 'Help',
+  crumbHelp: 'Bantuan',
   crumbApps: 'Aplikasi',
   crumbFormats: 'Format',
   crumbConvert: 'Penukaran',
@@ -100,10 +100,10 @@ export default {
   batchLink: 'Tukar banyak fail serentak: Tukar kelompok',
   onThisPage: 'Pada halaman ini',
   sameFile: 'Fail yang sama juga boleh ditukar kepada:',
-  technicalSpec: 'Technical specification',
+  technicalSpec: 'Spesifikasi teknikal',
   notFoundTitle: 'Halaman tidak ditemukan',
   notFoundText: 'Tiada apa-apa di alamat ini. Pautan mungkin sudah lapuk atau tersalah taip.',
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: 'Pergi ke Bantuan GladOffice',
   notFoundApp: 'Buka GladOffice',
   cat_document: 'Dokumen',
   cat_spreadsheet: 'Hamparan',

@@ -1,6 +1,6 @@
 {
   "hub": {
-    "title": "GladOffice Help: aplikace, formáty a převody | GladOffice",
+    "title": "Nápověda GladOffice: aplikace, formáty souborů a převody | GladOffice",
     "description": "Co umí aplikace GladOffice, co znamenají běžné formáty souborů, jak je otevřít a jak je převádět přímo v prohlížeči bez nahrávání.",
     "h1": "Aplikace, formáty souborů a převody",
     "lead": "Co dělají jednotlivé aplikace GladOffice, které soubory otevírají a ukládají, co je formát souboru a jak jeden formát převést na jiný.",
@@ -48,7 +48,7 @@
             "text": "V části Nastavení › **Zálohovat** najdete **Exportovat nastavení**, který uloží volby, rozložení domovské stránky, motiv, jazyk a předvolby jednotlivých editorů do souboru. Volba **Importovat nastavení…** je obnoví na tomto nebo jiném zařízení. Klíče poskytovatelů AI se nikdy neexportují. V prohlížeči může export obsahovat i dokumenty uložené v tomto prohlížeči."
           },
           {
-            "text": "**Informace** na horní liště odkazují na stránky Styly, Znalostní báze, Licence, Soukromí a O aplikaci. Každá se otevře na nové kartě, takže vaše soubory zůstanou otevřené."
+            "text": "Nabídka **Informace** na horní liště odkazuje na stránky Styly, Nápověda, Licence, Soukromí a O aplikaci. Každá se otevře na nové kartě, takže vaše soubory zůstanou otevřené."
           },
           {
             "text": "**Stahování a úložiště** porovnává aplikaci pro počítač s plnou a odlehčenou instalací webové aplikace. Ukazuje, kolik místa zabírají offline soubory GladOffice; možnost **Smazat offline soubory** je odstraní. V aplikaci pro počítač tlačítko otevře **Aktualizace a úložiště**."

@@ -1,0 +1,15 @@
+{
+  "7b604664af903420": "# Wijzigingsgeschiedenis van de formaten",
+  "a8323ce4172c165d": "De toevoegingen in elke versie van de eigen bestandsformaten van GladOffice, van nieuw naar oud. Een nieuwe subversie voegt alleen dingen toe die een eerdere lezer met dezelfde hoofdversie mag overslaan. Een nieuwe hoofdversie duidt op een formaat dat een oudere lezer weigert ([README.md](README.md), ‘Versies en uitbreidingen’). Bij elk item staat de versie als `<schema>.<minor>`: de getallen uit `schema` en `minor` in het bestand. Het nieuwste item voor elk formaat is de versie die GladOffice leest en schrijft.",
+  "43a847047b9d36ff": "## .glad",
+  "04750ea67e96faba": "### 6.0",
+  "731439469dfed13a": "De eerste uitgebrachte versie (Alpha): het pakket, de mapvorm, pagina’s, elementen, animatie en tijd, media en het object `extensions`, zoals beschreven in [glad.md](glad.md). Eerdere schema’s zijn nooit uitgebracht en geen enkele lezer converteert ze.",
+  "a3a6c693b149ccc3": "## .gladdoc",
+  "3d23aed13bbfc164": "### 1.0",
+  "07d7c8cd9cd39a54": "De eerste uitgebrachte versie (Alpha): `document.json`, de `.gdt`-tekst, ID’s en symbolen, naamruimten en de beschreven normalisaties, zoals toegelicht in [gladdoc.md](gladdoc.md).",
+  "2b457c0ed5f3b71f": "## .gladsheet",
+  "0b8846d83150c3a3": "De eerste uitgebrachte versie (Alpha): `workbook.json`, de `.gst`-werkbladbestanden, stijlen, gedefinieerde namen, indelingsmarkeringen en de beschreven normalisaties, zoals toegelicht in [gladsheet.md](gladsheet.md).",
+  "33787e416f2edc18": "## .gladmusic",
+  "8fae139a731ec176": "### 2.0",
+  "dd3bf7bd45bce657": "De eerste uitgebrachte versie (Alpha): de omhulling, sporen, secties en maten, en de tekenreeksen voor maten, gebeurtenissen en patronen, zoals beschreven in [gladmusic.md](gladmusic.md). Schema 1, de voorlopige versie van vóór 2.0, is nooit uitgebracht en wordt door GladOffice niet gelezen."
+}

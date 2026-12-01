@@ -1,6 +1,6 @@
 {
   "hub": {
-    "title": "Panduan aplikasi, format, dan konversi berkas | GladOffice",
+    "title": "Bantuan GladOffice: aplikasi, format berkas, dan konversi | GladOffice",
     "description": "Kenali aplikasi GladOffice dan format berkas, cara membukanya, serta cara mengonversi format langsung di browser tanpa mengunggah berkas.",
     "h1": "Aplikasi, format berkas, dan konversi",
     "lead": "Kenali fungsi setiap aplikasi GladOffice, berkas yang dapat dibuka dan disimpan, arti tiap format, serta cara mengonversi satu format ke format lain.",
@@ -48,7 +48,7 @@
             "text": "Di Pengaturan › **Cadangkan**, gunakan **Ekspor pengaturan** untuk menyimpan pilihan Anda, tata letak Beranda, tema, bahasa, dan preferensi setiap editor ke berkas. **Impor pengaturan…** memulihkannya di perangkat ini atau perangkat lain. Kunci penyedia AI tidak pernah diekspor. Di browser, hasil ekspor juga bisa memuat dokumen yang tersimpan di browser tersebut."
           },
           {
-            "text": "**Informasi** di bilah atas menautkan ke halaman Gaya, Basis Pengetahuan, Lisensi, Privasi, dan Tentang. Masing-masing terbuka di tab baru, sehingga berkas Anda tetap terbuka."
+            "text": "Menu **Informasi** di bilah atas menyediakan tautan ke halaman Gaya, Bantuan, Lisensi, Privasi, dan Tentang. Setiap halaman dibuka di tab baru sehingga berkas Anda tetap terbuka."
           },
           {
             "text": "**Unduhan & penyimpanan** membandingkan aplikasi desktop dengan dua pilihan pemasangan aplikasi web: lengkap dan ringan. Bagian ini menunjukkan ruang yang dipakai berkas offline GladOffice, yang dapat dihapus dengan **Hapus unduhan untuk penggunaan offline**. Di aplikasi desktop, tombol ini membuka **Pembaruan & penyimpanan**."

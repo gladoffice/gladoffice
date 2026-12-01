@@ -1,0 +1,9 @@
+{
+  "90fde96dbac52417": "Nahradí text textového pole, tvaru nebo tabulky či změní jeho styl: přepíše celý text (setText), upraví písmo textového úseku (setFont), změní formátování odstavce (setParagraphFormat) nebo vysází matematickou rovnici (insertEquation).",
+  "275e450f87f8b845": "Změní jeden stávající prvek (element): výplň, tah, polohu a velikost, ořez, krytí, pořadí překrytí, seskupení, geometrii tvaru, vlastnosti oblasti textu, efekty, hypertextové odkazy nebo odstranění.",
+  "5142acccb59b8430": "Vytvoří prvky na snímku: textová pole, přednastavené tvary a čáry (addElement), spojnice přichycené ke tvarům, tabulky, nativní grafy a schémata ve stylu SmartArt.",
+  "74af571dc1b9a971": "Upraví existující tabulku (text buněk, slučování, strukturu řádků a sloupců, výšky řádků, šířky sloupců, ukotvení buněk, přednastavené styly a ohraničení) a data i styl nativního grafu (setChart).",
+  "1d718ecf2b9eccf8": "Operace s celou stránkou: odstranění, duplikování, vložení prázdné stránky nebo stránky podle rozložení, přesun, pozadí, skrytí, přechod, automatický posun, animace, poznámky přednášejícího a komentáře.",
+  "fe20282b9a18a4a3": "Operace s celou prezentací bez konkrétního cíle: velikost stránky, hledání a nahrazování, záhlaví a zápatí, motiv a oddíly.",
+  "3ad29c2528ccfd85": "Informace o souboru (Soubor › Vlastnosti dokumentu): uvedená pole se nastaví, prázdný řetězec (string) příslušné pole odstraní a ostatní zůstanou beze změny. Příkaz `read` vrátí informace v detail.info."
+}

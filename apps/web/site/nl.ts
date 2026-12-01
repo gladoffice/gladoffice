@@ -9,7 +9,7 @@ export default {
   navLicenses: 'Licenties',
   navStyles: 'Stijlen',
   navHelp: 'Help',
-  navDocs: 'Docs',
+  navDocs: 'Documentatie',
   opensInNewTab: 'opent in een nieuw tabblad',
 
   // Not found (404.html)
@@ -63,7 +63,7 @@ export default {
   templatesText: 'De sjablonen van GladOffice worden door de bijdragers gemaakt met hulp van AI.',
   websiteTextHeading: 'Websiteteksten en prompts',
   websiteText:
-    'The text that appears only on GladOffice’s websites, the style descriptions on the Styles site and the articles on the Help site, is licensed under {ccBySa}. Text that also ships in the app or the command-line tool, such as the AI guides and the in-app help, is under the Apache License 2.0 with the code.',
+    'Teksten die alleen op de websites van GladOffice staan, namelijk de stijlbeschrijvingen op de site Stijlen en de artikelen op de helpsite, vallen onder {ccBySa}. Teksten die ook bij de app of het opdrachtregelprogramma worden geleverd, zoals de AI-handleidingen en de ingebouwde help, vallen net als de code onder de Apache-licentie 2.0.',
   promptsText:
     'De prompts die je op de stijlensite en in de app kunt kopiëren, zijn onder {cc0} in het publieke domein gebracht.',
   promptsCheck:

@@ -468,7 +468,7 @@ export default {
   footerAbout: 'حول',
   footerLicenses: 'التراخيص',
   footerStyles: 'الأنماط',
-  footerHelp: 'Help',
+  footerHelp: 'المساعدة',
   opensInNewTab: 'يفتح في علامة تبويب جديدة',
   installTitle: 'تثبيت GladOffice',
   installIntro:

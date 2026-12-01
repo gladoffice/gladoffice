@@ -482,7 +482,7 @@ export default {
   footerAbout: 'Sobre',
   footerLicenses: 'Licenças',
   footerStyles: 'Estilos',
-  footerHelp: 'Help',
+  footerHelp: 'Ajuda',
   opensInNewTab: 'abre em uma nova aba',
   installTitle: 'Instalar GladOffice',
   installIntro:

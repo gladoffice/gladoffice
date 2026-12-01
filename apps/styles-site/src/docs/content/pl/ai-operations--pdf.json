@@ -1,0 +1,14 @@
+{
+  "869691e28981532a": "wypełnianie i resetowanie pól formularza oraz zamiana pól w statyczną treść strony",
+  "a3566d35a11f2c00": "obracanie, usuwanie i zmiana kolejności stron (pages)",
+  "5cd8b237e88a0914": "wstawianie stron z innego pliku PDF (scalanie), wyodrębnianie stron i dzielenie na pliki",
+  "09936067cbf5d741": "Wypełnia jedno istniejące, edytowalne pole formularza (form). Wymaga numeru strony liczonego od 1, indeksu adnotacji (fieldIndex) liczonego od 0 i dokładnej nazwy pola. Używa standardowych skryptów i sprawdzania poprawności formularza. Nigdy nie podpisuje dokumentu.",
+  "b6b0992ea95cc688": "Czyści wszystkie pola formularza (form): opróżnia pola tekstowe i usuwa zaznaczenia pól wyboru, tak jak polecenie „Resetuj formularz”.",
+  "0a017d1afb5af8ce": "Spłaszcza formularz, tak jak polecenie „Spłaszcz”: pola i wszystkie pozostałe adnotacje stają się stałą treścią strony i nie można już ich edytować.",
+  "2dc9ea01eae5ab6c": "Obraca wskazane strony (pages, numeracja od 1) o niezerową liczbę ćwierćobrotów w prawo. Wartości ujemne oznaczają obrót w lewo.",
+  "2f66f82c4bbe98a4": "Usuwa wskazane strony (pages, numeracja od 1), pozostawiając w dokumencie co najmniej jedną stronę.",
+  "793430243e0dbb04": "Zmienia kolejność wszystkich stron według pełnej permutacji ich numerów liczonych od 1.",
+  "86d743d912db4a9a": "Wstawia strony (pages) z innego pliku PDF do bieżącego pliku PDF, jak polecenie „Wstaw strony (pages) z pliku (file)”. after = 0 wstawia przed stroną 1, a after równe liczbie stron dołącza je na końcu (scalenie). pages wybiera strony (pages, numeracja od 1) z drugiego pliku PDF w podanej kolejności; po pominięciu wstawiane są wszystkie strony (pages).",
+  "5abc3540689e4052": "Kopiuje wymienione strony (pages) w podanej kolejności do jednego nowego pliku PDF, zapisanego jako <name>-pages.pdf obok pliku wyjściowego. Sam plik PDF pozostaje bez zmian; jeśli mają zostać przeniesione, strony (pages) trzeba usunąć oddzielnie.",
+  "e3b17e326b024a3c": "Dzieli PDF na nowe pliki (maksymalnie 20) zapisywane jako <name>-<first>-<last>.pdf obok pliku wyjściowego: po każdych N stronach (every) lub według jawnie podanych zakresów (ranges, numeracja od 1). Sam plik PDF pozostaje bez zmian."
+}

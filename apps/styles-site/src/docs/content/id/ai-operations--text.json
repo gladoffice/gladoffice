@@ -1,0 +1,7 @@
+{
+  "4a605fe8926a847e": "Rentang baris, teks yang sama persis, dan tambalan unified diff",
+  "07e5faea85ea5c6c": "Ganti baris pada rentang from..to (kedua ujung termasuk) dengan teks.",
+  "4d5cf4211e5bae1d": "Sisipkan baris-baris baru sebelum baris tertentu.",
+  "cf2d2d2078e0c553": "Ganti teks yang cocok persis. Tanpa all, teks harus muncul tepat satu kali.",
+  "0ef3ef062b4148c8": "Terapkan selisih terpadu (diff); setiap bongkah perubahan harus cocok dengan teks saat ini."
+}

@@ -1,0 +1,14 @@
+{
+  "869691e28981532a": "Formularfelder ausfüllen, zurücksetzen und in den Seiteninhalt übernehmen.",
+  "a3566d35a11f2c00": "Seiten (pages) drehen, löschen und umordnen.",
+  "5cd8b237e88a0914": "Seiten aus einer anderen PDF-Datei einfügen (zusammenführen), Seiten extrahieren und in Dateien aufteilen.",
+  "09936067cbf5d741": "Füllt ein vorhandenes bearbeitbares Formularfeld (form) anhand von Seitennummer (ab 1), Anmerkungsindex fieldIndex (ab 0) und exaktem Namen aus. Führt die üblichen Formularskripte und Prüfungen aus, signiert aber niemals ein Dokument.",
+  "b6b0992ea95cc688": "Setzt wie „Formular zurücksetzen“ alle Formularfelder (form) zurück: Textfelder werden geleert, Häkchen entfernt.",
+  "0a017d1afb5af8ce": "Reduziert das Formular wie der entsprechende Menübefehl: Felder und alle anderen Anmerkungen werden zu festem Seiteninhalt und lassen sich nicht mehr bearbeiten.",
+  "2dc9ea01eae5ab6c": "Dreht ausdrücklich angegebene, ab 1 nummerierte Seiten (pages) um Vierteldrehungen im Uhrzeigersinn. Der Wert darf nicht null sein; negative Werte drehen gegen den Uhrzeigersinn.",
+  "2f66f82c4bbe98a4": "Löscht ausdrücklich angegebene, ab 1 nummerierte Seiten (pages). Mindestens eine Seite bleibt im Dokument.",
+  "793430243e0dbb04": "Ordnet alle Seiten durch eine vollständige Permutation ihrer bei 1 beginnenden Seitennummern neu an.",
+  "86d743d912db4a9a": "Fügt Seiten (pages) aus einer anderen PDF-Datei in dieses PDF ein, wie beim Befehl zum Einfügen von Seiten (pages) aus einer Datei (file). after = 0 fügt vor Seite 1 ein. Entspricht after der Seitenanzahl, werden die Seiten am Ende angehängt. pages wählt die ab 1 nummerierten Seiten (pages) der anderen PDF-Datei in der angegebenen Reihenfolge aus. Ohne diese Angabe werden sämtliche Seiten (pages) eingefügt.",
+  "5abc3540689e4052": "Kopiert die angegebenen Seiten (pages) in dieser Reihenfolge in eine neue PDF-Datei namens <name>-pages.pdf neben der Ausgabedatei. Das ursprüngliche PDF bleibt unverändert. Zum Verschieben müssen die Seiten (pages) eigens aus dem Original gelöscht werden.",
+  "e3b17e326b024a3c": "Teilt das PDF in neue Dateien (höchstens 20) namens <name>-<first>-<last>.pdf neben der Ausgabedatei auf: entweder nach jeweils (every) N Seiten oder nach ausdrücklich angegebenen, ab 1 nummerierten Seitenbereichen (ranges). Das ursprüngliche PDF bleibt unverändert."
+}

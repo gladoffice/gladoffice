@@ -1,6 +1,6 @@
 {
   "hub": {
-    "title": "GladOffice Help : applis, formats, conversions | GladOffice",
+    "title": "Aide de GladOffice : applications, formats de fichiers et conversions | GladOffice",
     "description": "Découvrez les applications GladOffice, les formats de fichiers courants, leur ouverture et leur conversion dans votre navigateur, sans téléversement.",
     "h1": "Applications, formats de fichiers et conversions",
     "lead": "Ce que fait chaque application GladOffice, les fichiers qu’elle ouvre et enregistre, ce qu’est un format et comment passer de l’un à l’autre.",
@@ -48,7 +48,7 @@
             "text": "Dans Paramètres › **Sauvegarder**, choisissez **Exporter les paramètres** pour enregistrer dans un fichier vos réglages, la disposition de l’accueil, le thème, la langue et les préférences de chaque éditeur. **Importer les paramètres…** les restaure ici ou sur un autre appareil. Les clés de fournisseurs d’IA ne sont jamais exportées. Dans le navigateur, l’export peut aussi inclure les documents qui y sont stockés."
           },
           {
-            "text": "**Informations**, dans la barre supérieure, donne accès aux pages Styles, Base de connaissances, Licences, Confidentialité et À propos. Chaque page s’ouvre dans un nouvel onglet, sans fermer vos fichiers."
+            "text": "Le menu **Informations** de la barre supérieure donne accès aux pages Styles, Aide, Licences, Confidentialité et À propos. Chacune s’ouvre dans un nouvel onglet ; vos fichiers restent ouverts."
           },
           {
             "text": "**Téléchargement et stockage** compare l’application de bureau aux installations complète et légère de l’application web, indique la place occupée par les fichiers hors ligne de GladOffice et propose **Effacer les téléchargements hors ligne**. Dans l’application de bureau, ce bouton ouvre **Mises à jour et stockage**."

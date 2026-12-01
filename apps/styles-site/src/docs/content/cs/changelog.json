@@ -1,0 +1,15 @@
+{
+  "7b604664af903420": "# Přehled změn formátů",
+  "a8323ce4172c165d": "Co přinesly jednotlivé verze vlastních formátů GladOffice, od nejnovějších po nejstarší. Vedlejší verze přidává pouze to, co starší čtecí program stejné hlavní verze může vynechat. Nová hlavní verze znamená formát, který starší čtecí program odmítne ([README.md](README.md), Verze a rozšíření). Každá položka uvádí verzi v podobě `<schema>.<minor>`, tedy čísla uložená v polích `schema` a `minor` souboru. Nejnovější položka každého formátu odpovídá verzi, kterou GladOffice čte a zapisuje.",
+  "43a847047b9d36ff": "## .glad",
+  "04750ea67e96faba": "### 6.0",
+  "731439469dfed13a": "První vydaná verze (Alpha): balíček, složková podoba, stránky, prvky, animace a čas, média a objekt `extensions`, jak je popisuje [glad.md](glad.md). Dřívější schémata nikdy nevyšla a žádný čtecí program je nepřevádí.",
+  "a3a6c693b149ccc3": "## .gladdoc",
+  "3d23aed13bbfc164": "### 1.0",
+  "07d7c8cd9cd39a54": "První vydaná verze (Alpha): `document.json`, text `.gdt`, identifikátory a symboly, jmenné prostory a popsané normalizace podle [gladdoc.md](gladdoc.md).",
+  "2b457c0ed5f3b71f": "## .gladsheet",
+  "0b8846d83150c3a3": "První vydaná verze (Alpha): `workbook.json`, soubory listů `.gst`, styly, definované názvy, značky rozložení a popsané normalizace podle [gladsheet.md](gladsheet.md).",
+  "33787e416f2edc18": "## .gladmusic",
+  "8fae139a731ec176": "### 2.0",
+  "dd3bf7bd45bce657": "První vydaná verze (Alpha): vnější struktura, stopy, části a takty i řetězce taktů, událostí a vzorů podle [gladmusic.md](gladmusic.md). Schéma 1, předběžná podoba před verzí 2.0, nikdy nevyšlo a GladOffice je nečte."
+}

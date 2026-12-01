@@ -8,8 +8,8 @@ export default {
   navPrivacy: 'Privasi',
   navLicenses: 'Lisensi',
   navStyles: 'Gaya',
-  navHelp: 'Help',
-  navDocs: 'Docs',
+  navHelp: 'Bantuan',
+  navDocs: 'Dokumentasi pengembang',
   opensInNewTab: 'terbuka di tab baru',
 
   // Not found (404.html)
@@ -65,7 +65,7 @@ export default {
   templatesText: 'Template GladOffice dibuat oleh para kontributornya dengan bantuan AI.',
   websiteTextHeading: 'Teks situs web dan prompt',
   websiteText:
-    'The text that appears only on GladOffice’s websites, the style descriptions on the Styles site and the articles on the Help site, is licensed under {ccBySa}. Text that also ships in the app or the command-line tool, such as the AI guides and the in-app help, is under the Apache License 2.0 with the code.',
+    'Teks yang hanya dimuat di situs web GladOffice, yaitu deskripsi gaya di situs Gaya dan artikel di situs Bantuan, menggunakan lisensi {ccBySa}. Teks yang juga disertakan dalam aplikasi atau alat baris perintah, seperti panduan AI dan bantuan dalam aplikasi, menggunakan Lisensi Apache 2.0, sama dengan kodenya.',
   promptsText:
     'Prompt yang dapat Anda salin dari situs Gaya dan aplikasi didedikasikan ke domain publik berdasarkan {cc0}.',
   promptsCheck:

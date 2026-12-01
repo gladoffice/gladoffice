@@ -3,9 +3,9 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'GladOffice सहायता',
   crumbHome: 'GladOffice',
-  crumbHelp: 'Help',
+  crumbHelp: 'सहायता',
   crumbApps: 'ऐप',
   crumbFormats: 'फ़ॉर्मैट',
   crumbConvert: 'रूपांतरण',
@@ -99,10 +99,10 @@ export default {
   batchLink: 'एक साथ कई फ़ाइलें बदलें: बैच रूपांतरण',
   onThisPage: 'इस पृष्ठ पर',
   sameFile: 'इसी फ़ाइल को इनमें भी बदल सकते हैं:',
-  technicalSpec: 'Technical specification',
+  technicalSpec: 'तकनीकी विनिर्देश',
   notFoundTitle: 'पृष्ठ नहीं मिला',
   notFoundText: 'इस पते पर कुछ नहीं है। लिंक पुराना हो सकता है या लिखने में गलती हुई हो सकती है।',
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: 'GladOffice सहायता पर जाएँ',
   notFoundApp: 'GladOffice खोलें',
   cat_document: 'दस्तावेज़',
   cat_spreadsheet: 'स्प्रेडशीट',

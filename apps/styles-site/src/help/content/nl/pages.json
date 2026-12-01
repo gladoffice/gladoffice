@@ -1,6 +1,6 @@
 {
   "hub": {
-    "title": "GladOffice Help: apps, formaten en conversies | GladOffice",
+    "title": "GladOffice-help: apps, bestandsindelingen en conversies | GladOffice",
     "description": "Wat elke GladOffice-app doet, wat elk gangbaar bestandsformaat is en hoe je het opent, en hoe je formaten omzet in je browser, zonder upload.",
     "h1": "Apps, bestandsformaten en conversies",
     "lead": "Wat elke GladOffice-app doet, welke bestanden deze opent en bewaart, wat een bestandsformaat is en hoe je het ene formaat naar het andere omzet.",
@@ -48,7 +48,7 @@
             "text": "Bij Instellingen › **Back-up** slaat **Instellingen exporteren** je keuzes, de indeling van Start, je thema, taal en voorkeuren per editor op in een bestand. Met **Instellingen importeren…** zet je die hier of op een ander apparaat terug. Sleutels van AI-aanbieders worden nooit geëxporteerd. In een browser kan het exportbestand ook de documenten bevatten die in die browser zijn opgeslagen."
           },
           {
-            "text": "**Informatie** in de bovenbalk verwijst naar Stijlen, Kennis, Licenties, Privacy en Over. Elke pagina opent in een nieuw tabblad, zodat je bestanden open blijven."
+            "text": "Via **Informatie** in de bovenste balk ga je naar de pagina’s Stijlen, Help, Licenties, Privacy en Over. Elke pagina opent in een nieuw tabblad, zodat je bestanden open blijven."
           },
           {
             "text": "**Downloads en opslag** vergelijkt de desktopapp met de volledige en lichte installatie van de webapp en toont hoeveel ruimte de offlinebestanden van GladOffice innemen. Kies **Offlinedownloads wissen** om die bestanden te verwijderen. In de desktopapp opent de knop **Updates en opslag**."

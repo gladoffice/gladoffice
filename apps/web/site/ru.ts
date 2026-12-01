@@ -8,8 +8,8 @@ export default {
   navPrivacy: 'Конфиденциальность',
   navLicenses: 'Лицензии',
   navStyles: 'Стили',
-  navHelp: 'Help',
-  navDocs: 'Docs',
+  navHelp: 'Справка',
+  navDocs: 'Документация',
   opensInNewTab: 'откроется в новой вкладке',
 
   // Not found (404.html)
@@ -64,7 +64,7 @@ export default {
   templatesText: 'Шаблоны GladOffice созданы участниками проекта с помощью ИИ.',
   websiteTextHeading: 'Тексты сайтов и промпты',
   websiteText:
-    'The text that appears only on GladOffice’s websites, the style descriptions on the Styles site and the articles on the Help site, is licensed under {ccBySa}. Text that also ships in the app or the command-line tool, such as the AI guides and the in-app help, is under the Apache License 2.0 with the code.',
+    'Тексты, доступные только на сайтах GladOffice, а именно описания стилей на сайте «Стили» и статьи на сайте «Справка», распространяются по лицензии {ccBySa}. Тексты, которые также входят в состав приложения или утилиты командной строки, в том числе руководства для ИИ и встроенная справка, распространяются вместе с кодом по лицензии Apache 2.0.',
   promptsText:
     'Промпты, которые можно скопировать на сайте стилей и в приложении, переданы в общественное достояние на условиях {cc0}.',
   promptsCheck:
