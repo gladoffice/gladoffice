@@ -29,8 +29,18 @@ Part of [editors.md](../editors.md).
   `ppt/commentAuthors.xml`) import and export; saving onto the original adds new comments
   and deletes removed ones, and leaves the others as they are. A comment's position
   (`p:pos`, 1/576 inch) maps to page px both ways.
+- **Threads** (2026-12-01, for the agent's comment ops: agent-editors.md, Comments,
+  generated pictures, paragraphs and table sizes). A reply is a comment with `parent`, the
+  id of its thread's first comment, at that comment's place; a thread's first comment may
+  be `resolved` (true only). The pane shows the replies under their thread, indented, and a
+  resolved thread dimmed and marked Done; a reply has no badge of its own; Delete on a
+  thread's first comment deletes its replies. The pane itself adds no reply or resolve
+  control. PowerPoint's classic comments have no threads: a reply saves as a comment at its
+  thread's place, and `resolved` is not written to the file.
 - **Acceptance:** `comments round-trip through PowerPoint`, `a comment is posted and
-deleted in the pane` (E2E), `a comment's time follows the app language, live`.
+deleted in the pane` (E2E), `a comment's time follows the app language, live`,
+  `the pane shows replies under their thread and a resolved thread as done`,
+  `deleting a thread's first comment deletes its replies`.
 
 ### Find and Replace (Slides P3)
 
@@ -375,7 +385,7 @@ its length at its end, as a light beam or a rainbow band thins out (an arc with
   set it too (agent-editors.md, Fields). An arc's `startAngle`/`endAngle` have no field:
   the shape controls show no adjust numbers, and the arc's handles change them. Acceptance
   (`components/toolbar/ShapeControls.test.ts`): `Fade at end sets strokeFade and 0
-  removes it`.
+removes it`.
 - **PowerPoint:** a line has no fade along its length; the stroke is written solid (lossy).
 - **Acceptance:** `an arc's stroke fades out over its last part`, `the SVG export masks a
 faded stroke`, `the compositor fades a stroke as the canvas does`.

@@ -967,6 +967,10 @@ export interface PageComment {
   /** where its badge sits, page px */
   x: number
   y: number
+  /** a reply: the id of its thread's first comment (it sits at that comment's place) */
+  parent?: string
+  /** a thread's first comment: the thread is resolved */
+  resolved?: true
 }
 
 /** a section of a deck (PowerPoint's Sections) */

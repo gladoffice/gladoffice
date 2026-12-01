@@ -768,6 +768,119 @@
       "note": "the CASES row setTableStyle of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
     },
     {
+      "id": "op.addComment",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/comment-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › the comment ops add, reply, resolve and delete comments, and undo run restores them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.replyComment",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/comment-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › the comment ops add, reply, resolve and delete comments, and undo run restores them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.resolveComment",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/comment-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › the comment ops add, reply, resolve and delete comments, and undo run restores them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.deleteComment",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/comment-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › the comment ops add, reply, resolve and delete comments, and undo run restores them",
+        "packages/artboard/src/components/panels/CommentsPanel.test.ts › deleting a thread's first comment deletes its replies"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addQrCode",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/picture-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › addQrCode adds a re-encodable QR picture and setQrCode encodes it again"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setQrCode",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/picture-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › addQrCode adds a re-encodable QR picture and setQrCode encodes it again"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addEquation",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/picture-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › the app draws an equation before the batch, one undo step",
+        "packages/artboard/src/agent/more-ops.test.ts › an equation whose LaTeX does not parse is refused"
+      ],
+      "status": "covered",
+      "note": "jsdom draws nothing: drawEquation is a stand-in there; the drawing itself is the Equation dialog's"
+    },
+    {
+      "id": "op.setEquation",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/picture-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › the app draws an equation before the batch, one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.removeBackground",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/picture-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › removeBackground puts the image editor's cut-out into the picture, one undo step",
+        "packages/artboard/src/agent/more-ops.test.ts › equations and the cut-out are refused where nothing prepared them"
+      ],
+      "status": "covered",
+      "note": "the image editor capability is a stand-in; the cut-out model is the image editor's removeBackground"
+    },
+    {
+      "id": "op.formatParagraphs",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/paragraph-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › formatParagraphs changes the paragraphs given and keeps the text"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setTableLayout",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/table-size-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › setTableLayout sets column widths and row heights and the box follows"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setTableBorders",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/table-size-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/more-ops.test.ts › setTableBorders sets the outer and inner borders of a range"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setText",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/design-ops.ts",

@@ -33,6 +33,7 @@ import { validStretch } from '../utils/crop'
 import { NUMBER_STYLES } from '../text/list'
 import { cleanVariation, isFontStretch } from '../text/axes'
 import { readableLink } from '../utils/links'
+import { sanitizeComments } from '../utils/comments'
 import { sanitizeFilters } from '../utils/image-filters'
 import { keepGrain } from '../textures/grain'
 import { keepWebsite } from './glad-semantics'
@@ -1032,23 +1033,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       delete p.advanceAfter
     if (p.backgroundImage !== undefined && !validBackgroundImage(p.backgroundImage))
       delete p.backgroundImage
-    if (p.comments !== undefined) {
-      const ok = (c: Record<string, unknown>) =>
-        !!c &&
-        typeof c.id === 'string' &&
-        typeof c.author === 'string' &&
-        typeof c.text === 'string' &&
-        typeof c.at === 'string' &&
-        isFiniteNumber(c.x) &&
-        isFiniteNumber(c.y) &&
-        Math.abs(c.x) <= 50000 &&
-        Math.abs(c.y) <= 50000
-      if (!Array.isArray(p.comments)) delete p.comments
-      else {
-        p.comments = (p.comments as Record<string, unknown>[]).filter(ok)
-        if (!(p.comments as unknown[]).length) delete p.comments
-      }
-    }
+    sanitizeComments(p)
     if (p.transitionSound !== undefined && !keptSound(p.transitionSound)) delete p.transitionSound
     const tr = p.transition as Record<string, unknown> | undefined
     if (tr !== undefined && !(tr && isCatalogName(tr.effect) && isFiniteNumber(tr.duration)))

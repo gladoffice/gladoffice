@@ -10487,6 +10487,12 @@
                 "type": "number",
                 "minimum": -50000,
                 "maximum": 50000
+              },
+              "parent": {
+                "type": "string"
+              },
+              "resolved": {
+                "const": true
               }
             }
           },

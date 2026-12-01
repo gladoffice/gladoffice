@@ -142,6 +142,12 @@ export interface ImageEditorModule {
     newTab?: boolean
     unsaved?: boolean
   } | null>
+  /**
+   * the one-click cut-out without a dialog (the AI's removeBackground): the picture with its
+   * background transparent as a PNG, and the share now transparent; null when the model
+   * finds no background
+   */
+  removePictureBackground(src: string | Blob): Promise<{ blob: Blob; transparent: number } | null>
 }
 
 /** Each capability's loader: a literal `import()` in the host, so bundlers keep it lazy. */

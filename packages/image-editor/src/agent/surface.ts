@@ -30,7 +30,7 @@ import { bounds } from '../adjust/maths'
 import type { PictureDoc } from '../doc'
 import { en, type Key } from '../i18n'
 import { lateTexts } from '../late/strings.svelte'
-import { fitInto, type Pixels } from '../pixels'
+import { subject } from './cut-out'
 import type { Step } from '../history'
 import type { TextSpec } from '../text/commit'
 import type { ToolContext } from '../tools/context'
@@ -58,9 +58,6 @@ export interface PictureAgentHost {
   /** the shell's reader of the files the user attached (`insertPicture {name: "attachment:<index>"}`) */
   readAttachment?: AgentHostPort['readAttachment']
 }
-
-/** the longest side the cut-out model is given, as Select subject does */
-const MODEL_SIDE = 2048
 
 const PICTURE_SYSTEM_PROMPT = [
   'You edit one picture open in the GladOffice image editor: layers (pixels, groups, adjustment layers) with masks and blend modes, a selection, and an undo history.',
@@ -133,28 +130,6 @@ function pictureTools(): AgentToolCapability[] {
 }
 
 const library = () => import('@gladoffice/templates/picture-library').then((m) => m.pictureLibrary)
-
-/** the subject of `picture` as a mask of its size, by the cut-out model (at most MODEL_SIDE px) */
-async function subject(picture: Pixels): Promise<Uint8Array> {
-  const { width, height } = picture
-  const k = Math.min(1, MODEL_SIDE / Math.max(width, height))
-  const small =
-    k < 1
-      ? fitInto(picture, Math.max(1, Math.round(width * k)), Math.max(1, Math.round(height * k)))
-      : picture
-  const { findSubject } = await import('@gladoffice/cutout/subject')
-  const found = await findSubject(small)
-  if (small === picture) return Uint8Array.from(found)
-  // the mask back at the picture's size
-  const grey: Pixels = {
-    width: small.width,
-    height: small.height,
-    data: new Uint8ClampedArray(small.width * small.height * 4),
-  }
-  for (let q = 0; q < found.length; q++) grey.data[q * 4 + 3] = found[q]!
-  const full = fitInto(grey, width, height)
-  return Uint8Array.from({ length: width * height }, (_, q) => full.data[q * 4 + 3]!)
-}
 
 /** the preview's PNG for a model that reads pictures (read.ts, previewOf) */
 async function preview(doc: PictureDoc): Promise<{ base64: string; mime: string; text: string }> {

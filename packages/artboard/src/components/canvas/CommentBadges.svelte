@@ -9,7 +9,8 @@
    * Comments (docs/spec/editors.md): a badge where each comment sits, on the editing
    * canvas only. A click opens the comments pane.
    */
-  const comments = $derived(editor.page?.comments ?? [])
+  // a reply sits at its thread's place: no badge of its own
+  const comments = $derived((editor.page?.comments ?? []).filter((c) => !c.parent))
 </script>
 
 {#each comments as c (c.id)}

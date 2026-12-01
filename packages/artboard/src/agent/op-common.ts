@@ -70,10 +70,28 @@ const textRun = z
     strike: z.boolean().optional(),
     color: color.optional(),
     letterSpacing: z.number().min(-0.5).max(0.8).optional().describe('em'),
+    baseline: z.enum(['none', 'super', 'sub']).optional().describe('superscript or subscript'),
   })
   .strict()
+/** a paragraph's own properties (absent: the box's), as the paragraph controls set them */
+export const paragraphFields = {
+  align: z.enum(['left', 'center', 'right', 'justify']),
+  spaceBefore: z.number().min(0).max(2000).describe('px'),
+  spaceAfter: z.number().min(0).max(2000).describe('px'),
+  level: z.number().int().min(0).max(8).describe('list indent level, 0-8'),
+}
 export const paragraphs = z
-  .array(z.object({ runs: z.array(textRun) }).strict())
+  .array(
+    z
+      .object({
+        runs: z.array(textRun),
+        align: paragraphFields.align.optional(),
+        spaceBefore: paragraphFields.spaceBefore.optional(),
+        spaceAfter: paragraphFields.spaceAfter.optional(),
+        level: paragraphFields.level.optional(),
+      })
+      .strict(),
+  )
   .min(1)
   .describe(
     'paragraphs of runs; styles override the text box base style and paragraphs join with \\n',
@@ -162,6 +180,13 @@ export interface ResolvedSpeech {
 }
 
 /** what a host gives a batch beyond the document: audio it read, by `piece:<id>` or `file:<path>` */
+/** an equation drawn by the app (picture-host.ts): a PNG data URL and its size, CSS px */
+export interface DrawnEquation {
+  src: string
+  width: number
+  height: number
+}
+
 export interface OpContext {
   audio?: ReadonlyMap<string, ResolvedAudio>
   /** speech made for the batch's `tts` ops, by `speechKey` (video-speech.ts) */
@@ -176,6 +201,11 @@ export interface OpContext {
    * record warning, instead of being refused (a stepped keyframe ease, kf-step-ease.ts)
    */
   bestEffort?: boolean
+  /** in the app: each `addEquation`/`setEquation` formula drawn, by its LaTeX (picture-host.ts) */
+  equations?: ReadonlyMap<string, DrawnEquation>
+  /** in the app: each `removeBackground` picture's cut-out by element id, null when the model
+   * found no background (picture-host.ts) */
+  cutouts?: ReadonlyMap<string, { src: string; transparent: number } | null>
 }
 
 interface Located {

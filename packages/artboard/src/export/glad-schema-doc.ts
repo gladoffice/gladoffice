@@ -365,14 +365,19 @@ export const PAGE_VALUES: Record<string, Schema> = {
     ['move'],
   ),
   comments: list(
-    obj({ id: str, author: str, text: str, at: str, x: at(50000), y: at(50000) }, [
-      'id',
-      'author',
-      'text',
-      'at',
-      'x',
-      'y',
-    ]),
+    obj(
+      {
+        id: str,
+        author: str,
+        text: str,
+        at: str,
+        x: at(50000),
+        y: at(50000),
+        parent: str,
+        resolved: yes,
+      },
+      ['id', 'author', 'text', 'at', 'x', 'y'],
+    ),
     { minItems: 1 },
   ),
   grain,

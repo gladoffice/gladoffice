@@ -65,6 +65,7 @@ import { ANIMATION_NOTES, KEYFRAMES_TOPIC, SLIDE_OP_SCHEMAS, applySlideOp } from
 import { designOpExtras } from './design-examples'
 import { MODEL3D_OP_SCHEMAS, applyModel3dOp } from './model3d-ops'
 import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
+import * as more from './more-ops'
 import {
   createEmbed,
   embedSize,
@@ -125,6 +126,7 @@ export interface PageSummary {
   animationSteps?: { id: string; index: number; effect: string; on: 'click' | 'auto' }[]
   fields: string[]
   elements: ElementSummary[]
+  comments?: Record<string, unknown>[]
 }
 
 interface DesignSummary {
@@ -171,6 +173,7 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
       ...animationSteps(p),
       fields: pf,
       elements: p.elements.map(summarize),
+      ...more.commentsOf(p),
     }
   })
   const sections = sectionRanges(doc)
@@ -366,6 +369,7 @@ const OP_SCHEMAS = {
   ...TABLE_OP_SCHEMAS,
   ...interactive.INTERACTIVE_OP_SCHEMAS,
   ...SLIDE_OP_SCHEMAS,
+  ...more.MORE_OP_SCHEMAS,
 } as const
 
 type DesignOpName = keyof typeof OP_SCHEMAS
@@ -422,6 +426,7 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
       'setTableStyle',
       'addChart',
       'setChartData',
+      ...more.MORE_TABLE_OPS,
     ],
   },
   {
@@ -461,6 +466,7 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
     ],
   },
   { name: 'content', summary: 'template placeholders', ops: ['fillFields'] },
+  ...more.MORE_GROUPS,
 ]
 
 /**
@@ -565,6 +571,8 @@ export function designGuideTopics(): GuideTopic[] {
     pages: (['deck', 'site', 'app'] as const).map(
       (kind) => `${kind} page roles: ${PAGE_ROLES_BY_KIND[kind].join(', ')}.`,
     ),
+    tables: more.TABLE_SIZE_NOTES,
+    ...more.MORE_NOTES,
     ...notes,
   }
   const topics = [...opGroupTopics(designOpCatalogBody(), own), KEYFRAMES_TOPIC]
@@ -822,6 +830,8 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       if (op.op in ARRANGE_OP_SCHEMAS) return applyArrangeOp(doc, op as never) as DesignOpRecord
       if (op.op in MODEL3D_OP_SCHEMAS) return applyModel3dOp(doc, op as never) as DesignOpRecord
       if (op.op in TABLE_OP_SCHEMAS) return applyTableOp(doc, op as never) as DesignOpRecord
+      if (op.op in more.MORE_OP_SCHEMAS)
+        return more.applyMoreOp(doc, op as never, context) as DesignOpRecord
       if (op.op in interactive.INTERACTIVE_OP_SCHEMAS)
         return interactive.applyInteractiveOp(doc, op as never, newElementOf) as DesignOpRecord
       return applySlideOp(doc, op as never, context) as DesignOpRecord

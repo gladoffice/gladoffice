@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { Trash2 } from 'lucide'
+  import { Check, Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
+  import { commentThreads } from '../../utils/comments'
   import { locale, t } from '../../i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
@@ -17,7 +18,8 @@
   $effect(() => onUserNameChange((name) => (author = name)))
   let text = $state('')
   let box = $state<HTMLTextAreaElement>()
-  const comments = $derived(editor.page?.comments ?? [])
+  // threads: a reply sits under its thread (Comments › Threads)
+  const threads = $derived(commentThreads(editor.page?.comments ?? []))
 
   // New Comment from a menu focuses the box
   $effect(() => {
@@ -43,15 +45,18 @@
 </script>
 
 <div class="comments-panel" data-comments-panel>
-  {#if !comments.length}
+  {#if !threads.length}
     <p class="muted">{t('No comments on this slide.')}</p>
   {/if}
   <ol class="list">
-    {#each comments as c (c.id)}
-      <li class="comment" data-comment>
+    {#each threads as { root: c, replies } (c.id)}
+      <li class="comment" class:resolved={c.resolved} data-comment data-resolved={c.resolved}>
         <div class="comment-head">
           <span class="author">{c.author}</span>
           <span class="muted">{when(c.at)}</span>
+          {#if c.resolved}
+            <span class="done"><Icon icon={Check} size={12} />{t('Done')}</span>
+          {/if}
           <button
             type="button"
             class="delete"
@@ -64,6 +69,15 @@
           </button>
         </div>
         <p class="comment-text">{c.text}</p>
+        {#each replies as r (r.id)}
+          <div class="reply" data-comment-reply>
+            <div class="comment-head">
+              <span class="author">{r.author}</span>
+              <span class="muted">{when(r.at)}</span>
+            </div>
+            <p class="reply-text">{r.text}</p>
+          </div>
+        {/each}
       </li>
     {/each}
   </ol>
@@ -159,10 +173,31 @@
     }
   }
 
-  .comment-text {
+  .comment-text,
+  .reply-text {
     margin-top: 0.25rem;
     white-space: pre-wrap;
     color: var(--color-ink-700);
+  }
+
+  .resolved {
+    opacity: 0.6;
+  }
+
+  .done {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    color: var(--color-ink-500);
+  }
+
+  .reply {
+    margin-top: 0.5rem;
+    margin-inline-start: 0.75rem;
+    border-inline-start-style: solid;
+    border-inline-start-width: 2px;
+    border-color: var(--color-ink-100);
+    padding-inline-start: 0.5rem;
   }
 
   .compose {

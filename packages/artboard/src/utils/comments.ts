@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: Apache-2.0
+import { isFiniteNumber } from '../export/glad-strict'
+import type { Page, PageComment } from '../types'
+
+/**
+ * Comment threads (docs/spec/editors/design-formatting.md, Comments › Threads): a reply names
+ * its thread's first comment as `parent`. Shared by the pane, the store and the agent's
+ * comment ops, so a thread is deleted the same way everywhere.
+ */
+
+/** a page's threads in order: each first comment with its replies */
+export function commentThreads(
+  comments: readonly PageComment[],
+): { root: PageComment; replies: PageComment[] }[] {
+  const ids = new Set(comments.map((c) => c.id))
+  // a reply whose thread is gone shows as a thread of its own
+  const roots = comments.filter((c) => !c.parent || !ids.has(c.parent))
+  return roots.map((root) => ({
+    root,
+    replies: comments.filter((c) => c !== root && c.parent === root.id),
+  }))
+}
+
+/** the first comment of `comment`'s thread */
+export function threadRoot(comments: readonly PageComment[], comment: PageComment): PageComment {
+  return (comment.parent && comments.find((c) => c.id === comment.parent)) || comment
+}
+
+/** A page's comments as the `.glad` reader keeps them (mutates `p`, a page's raw JSON). */
+export function sanitizeComments(p: Record<string, unknown>): void {
+  if (p.comments === undefined) return
+  if (!Array.isArray(p.comments)) return void delete p.comments
+  const ok = (c: Record<string, unknown>) =>
+    !!c &&
+    typeof c.id === 'string' &&
+    typeof c.author === 'string' &&
+    typeof c.text === 'string' &&
+    typeof c.at === 'string' &&
+    isFiniteNumber(c.x) &&
+    isFiniteNumber(c.y) &&
+    Math.abs(c.x) <= 50000 &&
+    Math.abs(c.y) <= 50000
+  const kept = (p.comments as Record<string, unknown>[]).filter(ok)
+  // a reply names its thread; a resolved thread is true only
+  for (const c of kept) {
+    if (c.parent !== undefined && typeof c.parent !== 'string') delete c.parent
+    if (c.resolved !== undefined && c.resolved !== true) delete c.resolved
+  }
+  if (kept.length) p.comments = kept
+  else delete p.comments
+}
+
+/** Deletes a comment from `page`, a thread's first comment with its replies (mutates `page`). */
+export function deleteComment(page: Page, id: string): void {
+  const rest = (page.comments ?? []).filter((c) => c.id !== id && c.parent !== id)
+  if (rest.length) page.comments = rest
+  else delete page.comments
+}

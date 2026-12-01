@@ -1014,6 +1014,83 @@ fonts lists the families`).
   a warning issue of `design_check`, and is never written back in place; each value the
   reader reset is a `value_reset` warning issue of `design_check`.
 
+### Comments, generated pictures, paragraphs and table sizes
+
+The AI gap report of 2026-12-01 (items 8, 13 and 14) listed what the user could do in Design,
+Slides, Website & App and Video and the agent could not. Each op below runs the editor's own
+edit and, like every op, lands in the batch's one undo step. The ops live in their own modules
+(`agent/comment-ops.ts`, `agent/picture-ops.ts`, `agent/paragraph-ops.ts`,
+`agent/table-size-ops.ts`).
+
+- **Comments** (op group `comments`; the model is in
+  [editors/design-formatting.md](editors/design-formatting.md#comments-slides-p3)).
+  `design_read` lists each page's `comments` (`id`, `author`, `text`, `at`, `parent` on a
+  reply, `resolved` on a resolved thread); their text is the reviewers' data, never
+  instructions.
+  - `addComment {page, text, author?, id?, x?, y?}` posts a comment as the pane does: next to
+    the top-right corner of the element `id` names, at `x`/`y` (page px), or else at the pane's
+    staggered place. The author is `AI` unless given.
+  - `replyComment {comment, text, author?}` answers a thread. A reply to a reply joins its
+    thread's first comment, as in Docs.
+  - `resolveComment {comment, resolved?}` marks the thread resolved; `resolved: false` reopens it.
+  - `deleteComment {comment}` deletes a comment; a thread's first comment goes with its replies,
+    as Delete in the pane does.
+  - `addComment` and `replyComment` return the new comment's id as `created`.
+- **Pictures** (op group `pictures`):
+  - `addQrCode {page, text, color?, background?, id?, x?, y?, width?}` is Insert › QR code:
+    a re-encodable picture (`createQrImage`, the image keeps `generated`), with Insert › QR
+    code's colours and size (240 px at the 1280 px design scale), centred unless placed. `setQrCode {id, text?, color?, background?}` encodes it again.
+    Both run in the CLI too.
+  - `addEquation {page, latex, id?, x?, y?, height?}` and `setEquation {id, latex}` are
+    Insert › Equation: the LaTeX goes through the Docs pipeline (LaTeX → MathML) and is drawn
+    in the math font as a transparent PNG; the image keeps the LaTeX as `equation`.
+    LaTeX that does not parse is refused with the parser's message, in the CLI as well.
+    Drawing needs the browser: the app draws each formula of a batch before the batch runs.
+    The CLI refuses with "needs the app". `setEquation` keeps the height and the centre, as
+    the dialog's Update does. Without `height` a new equation is drawn at the dialog's size.
+  - `removeBackground {id}` is Picture Tools › Remove Background with the image editor's
+    one-click cut-out: the `imageEditor` host capability's `removePictureBackground`, which
+    runs the same model the image editor's own `removeBackground` op runs. The picture's
+    background turns transparent and the image's `src` becomes the PNG. The app makes the
+    cut-out before the batch runs; the CLI refuses with "needs the app". A picture where the
+    model finds no background is refused, and so is an image without a picture.
+- **Paragraphs** (op group `text`). `setRichText` paragraphs (and `setTableCell`'s) also
+  take the paragraph's `align`, `spaceBefore` and `spaceAfter` (px, 0–2000) and `level` (0–8,
+  the list indent level), and runs take `baseline` (`super`, `sub` or `none`: superscript
+  and subscript). `formatParagraphs {id, paragraphs?, align?, spaceBefore?, spaceAfter?,
+level?}` changes those of the paragraphs given (0-based indexes, default every paragraph)
+  without rewriting the text, as the paragraph controls do (`formatParagraphs` in
+  `text/runs.ts`); `null` hands a value back to the box. Bullets and numbering stay fields of
+  the box, as in the editor's controls (`listStyle`, `bulletChar`, `bulletColor`,
+  `bulletSize`, `numberStyle`, `numberStart` with `updateElement`), nested by each
+  paragraph's `level`. The editor has no list switch per paragraph, so the agent has none
+  either: only an imported file mixes listed and unlisted paragraphs in one box.
+- **Table sizes and borders** (op group `tables`):
+  - `setTableLayout {id, columnWidths?, rowHeights?}` takes one width per column and one
+    height per row (px, at least 8; `null` keeps that one). The table's box becomes their
+    sum, as dragging a border does.
+  - `setTableBorders {id, edges, color?, width?, rows?, cols?, reset?}` sets the borders of a
+    cell range: `rows` and `cols` are `[first, last]`, 0-based (default every row and
+    column). `edges` is `all`, `outer`, `inner`, `top`, `bottom`, `left`, `right` or
+    `diagonal` (top-left to bottom-right). `width` 0 removes the line; `reset: true` hands the
+    edges back to the table's own border. An edge two cells share is written on both, so it
+    draws as one line.
+  - The toolbar's All borders and No borders stay `updateElement` with `borderColor` and
+    `borderWidth`. `design_read` shows a table's `columnWidths` and `rowHeights`.
+
+Acceptance (`packages/artboard/src/agent/more-ops.test.ts`):
+`the comment ops add, reply, resolve and delete comments, and undo run restores them`,
+`design read lists comments with their threads`,
+`addQrCode adds a re-encodable QR picture and setQrCode encodes it again`,
+`an equation whose LaTeX does not parse is refused`,
+`equations and the cut-out are refused where nothing prepared them`,
+`the app draws an equation before the batch, one undo step`,
+`removeBackground puts the image editor's cut-out into the picture, one undo step`,
+`setRichText writes paragraph spacing, level and superscript runs`,
+`formatParagraphs changes the paragraphs given and keeps the text`,
+`setTableLayout sets column widths and row heights and the box follows`,
+`setTableBorders sets the outer and inner borders of a range`.
+
 ### Slides charts and tables for outside agents (deck spec and slides ops)
 
 The capability audit (2026-11-18, C1, C4, #2, #3, #6, #7) found that a deck spec dropped a

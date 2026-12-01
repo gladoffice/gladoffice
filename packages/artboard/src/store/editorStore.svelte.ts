@@ -24,6 +24,7 @@ import { setParagraphs } from '../text/runs'
 import { createDocument, createPage, cloneElement, UNTITLED_DESIGN } from '../utils/factory'
 import { applyLayout, layoutElements, layoutsOf, resetPage } from '../layouts/layouts'
 import { uid } from '../utils/id'
+import { deleteComment } from '../utils/comments'
 import { clamp } from '../utils/geometry'
 import type { SnapLine } from '../utils/snapping'
 import { clonePageWithNewIds, resizeDocument, resizePageContent } from '../utils/resize'
@@ -1068,13 +1069,9 @@ class EditorStore {
       ]
     })
   }
+  /** a thread's first comment goes with its replies */
   deleteComment(id: string) {
-    this.#mutate((d) => {
-      const page = d.pages[this.pageIndex]!
-      const rest = (page.comments ?? []).filter((c) => c.id !== id)
-      if (rest.length) page.comments = rest
-      else delete page.comments
-    })
+    this.#mutate((d) => deleteComment(d.pages[this.pageIndex]!, id))
   }
 
   // ───────────────────────── sections

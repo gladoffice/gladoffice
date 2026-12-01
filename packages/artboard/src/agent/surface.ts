@@ -60,6 +60,7 @@ import { buildDesign, restyle } from './generate'
 import { measureText } from './measure-text'
 import { fitScriptFonts } from './script-fonts'
 import { imageTarget, locate, type OpContext, type ResolvedAudio } from './op-common'
+import { needsPictures } from './picture-ops'
 import { designCheck } from './design-check'
 import { attachedSound, giveLengths, inlineAttachments } from './attachments'
 import { sampleTextOf, wordsOf } from './sample-text'
@@ -1029,6 +1030,14 @@ export function createArtboardAgentSurface(
             ])
             const flyThroughPresets = await prepareFlyThroughPresets(ops, readAsset)
             if (flyThroughPresets) context = { ...context, flyThroughPresets }
+          }
+          // equations drawn and cut-outs made before the batch (picture-host.ts)
+          if (needsPictures(input.ops as unknown[])) {
+            const { pictureContext } = await import('./picture-host')
+            const read = await pictureContext(input.ops as unknown[], store.documentNow)
+            if ('failure' in read)
+              return rejected({ applied: false, failure: read.failure }, 'Design edit rejected')
+            context = { ...context, ...read }
           }
           let outcome: ReturnType<typeof applyDesignOpsInPlace> = { records: [] }
           let sectioned: Sectioned[] = []
