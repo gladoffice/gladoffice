@@ -7,6 +7,10 @@ saved, and the user can list the versions of the open document, preview one, res
 where an editor already compares documents, compare one with the current document. Nothing
 leaves the device; there is no new dependency and no new diff engine.
 
+In the desktop app a document in a **git folder** keeps its versions in the folder's git
+history instead, and this dialog lists those, with their messages, notes and what each
+changed ([git-folder.md](git-folder.md), Version history in a git folder).
+
 ## Where it lives
 
 One place, the shell: `apps/web/src/versions/` (the store and the actions) and

@@ -39,6 +39,11 @@ getrandom = "0.3"
 tauri-plugin-single-instance = "2"
 tauri-plugin-window-state = "2"
 tauri-plugin-updater = { version = "2", default-features = false, features = ["rustls-tls", "system-proxy"] }
+# Git folders (docs/spec/git-folder.md; owner decision, 2026-12-01): pure Rust, nothing for the
+# user to install. Only the object database, references and the index: no network or
+# transport features (remote sync is Beta). 0.90 is the newest release that builds on the
+# crate's rust-version (0.91 needs 1.95).
+gix = { version = "=0.90.0", default-features = false, features = ["sha1", "index"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

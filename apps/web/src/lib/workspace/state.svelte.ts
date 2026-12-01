@@ -211,6 +211,8 @@ export class Tab {
   compareExtensions?: string[]
   /** the file id a record of this tab succeeded for: its saves need not read what they replace */
   versionKept?: string
+  /** its file is in a git folder: saves are versions there (docs/spec/git-folder.md) */
+  inGitFolder = false
   /**
    * The copy the first save of a file replaced, read before that save wrote it, held until a
    * record of that file succeeds, so a failed first record can be retried with it
@@ -431,6 +433,11 @@ export function startWorkspace(): void {
     const tab = activeTab()
     const format = (event as CustomEvent<{ format?: string } | null>).detail?.format
     if (tab) void saveTab(tab, true, format ? { preselect: format } : {})
+  })
+  // File › Save with note… in an editor in this page (docs/spec/git-folder.md)
+  window.addEventListener('gladoffice-save-with-note-request', () => {
+    const tab = activeTab()
+    if (tab) void saveTab(tab, false, { askNote: true })
   })
   // File › Version history… in an editor in this page (docs/spec/version-history.md)
   window.addEventListener('gladoffice-version-history-request', () => {

@@ -1,0 +1,316 @@
+// SPDX-License-Identifier: Apache-2.0
+//! Git folders (docs/spec/git-folder.md): the folders the user turned history on for, the
+//! small interface the app needs from git (`GitStore`) and the commands. The git library is
+//! behind the trait, in `git_gix.rs`; nothing here knows which one it is.
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
+use serde::Serialize;
+use tauri::ipc::Response;
+use tauri::State;
+
+use crate::{granted_paths, write_atomically, Grants};
+
+/// One version of a document: a commit that changed its path.
+#[derive(Serialize, Debug, Clone, PartialEq)]
+pub struct Version {
+    pub id: String,
+    /// milliseconds since 1970, as the page's dates
+    pub time: i64,
+    pub message: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+}
+
+/// What a version changed against the version before it, by entry name below the document
+/// (`""` for a single-file document).
+#[derive(Serialize, Debug, Default, PartialEq)]
+pub struct Comparison {
+    pub added: Vec<String>,
+    pub changed: Vec<String>,
+    pub removed: Vec<String>,
+}
+
+/// A document's files by their `/` name below it; one file named `""` for a single file.
+pub type Files = Vec<(String, Vec<u8>)>;
+
+/// What the app asks of git, for one document path (a file, or a package folder). Each call
+/// finds the repository from the path.
+pub trait GitStore: Send + Sync {
+    /// The working folder of the repository that holds `folder`; one is made (with
+    /// `.gitattributes`, committed alone) when there is none.
+    fn open_or_init(&self, folder: &Path) -> Result<PathBuf, String>;
+    /// The document's entries that differ from its last version.
+    fn changes(&self, document: &Path) -> Result<Vec<String>, String>;
+    /// Commit the document's path alone, and git's index for it; None when nothing changed.
+    fn commit(&self, document: &Path, message: &str) -> Result<Option<String>, String>;
+    /// The versions that changed the document, newest first, at most `limit`.
+    fn log(&self, document: &Path, limit: usize) -> Result<Vec<Version>, String>;
+    /// The document's files at a version.
+    fn read(&self, document: &Path, version: &str) -> Result<Files, String>;
+    /// What a version changed against the version before it.
+    fn compare(&self, document: &Path, version: &str) -> Result<Comparison, String>;
+    /// A version's note; an empty one removes it.
+    fn set_note(&self, document: &Path, version: &str, note: &str) -> Result<(), String>;
+}
+
+/// The mobile app has no git folders (docs/spec/git-folder.md: the desktop app only).
+#[cfg_attr(not(mobile), allow(dead_code))]
+pub struct Unavailable;
+
+#[cfg_attr(not(mobile), allow(dead_code))]
+const UNAVAILABLE: &str = "History folders are in the desktop app only.";
+
+impl GitStore for Unavailable {
+    fn open_or_init(&self, _: &Path) -> Result<PathBuf, String> {
+        Err(UNAVAILABLE.into())
+    }
+    fn changes(&self, _: &Path) -> Result<Vec<String>, String> {
+        Err(UNAVAILABLE.into())
+    }
+    fn commit(&self, _: &Path, _: &str) -> Result<Option<String>, String> {
+        Err(UNAVAILABLE.into())
+    }
+    fn log(&self, _: &Path, _: usize) -> Result<Vec<Version>, String> {
+        Err(UNAVAILABLE.into())
+    }
+    fn read(&self, _: &Path, _: &str) -> Result<Files, String> {
+        Err(UNAVAILABLE.into())
+    }
+    fn compare(&self, _: &Path, _: &str) -> Result<Comparison, String> {
+        Err(UNAVAILABLE.into())
+    }
+    fn set_note(&self, _: &Path, _: &str, _: &str) -> Result<(), String> {
+        Err(UNAVAILABLE.into())
+    }
+}
+
+/// The versions the dialog lists at most (docs/spec/git-folder.md, Version history).
+pub const LOG_LIMIT: usize = 200;
+
+/// The folders turned on, kept in the app's config folder.
+pub struct GitFolders {
+    folders: Mutex<Vec<String>>,
+    file: Option<PathBuf>,
+    store: Box<dyn GitStore>,
+}
+
+impl GitFolders {
+    pub fn new(file: Option<PathBuf>, store: Box<dyn GitStore>) -> Self {
+        let folders = file
+            .as_ref()
+            .and_then(|file| std::fs::read(file).ok())
+            .and_then(|bytes| serde_json::from_slice::<Vec<String>>(&bytes).ok())
+            .unwrap_or_default();
+        Self { folders: Mutex::new(folders), file, store }
+    }
+
+    pub fn folders(&self) -> Vec<String> {
+        self.folders.lock().unwrap().clone()
+    }
+
+    /// The folder turned on that holds `path`, if any.
+    pub fn folder_of(&self, path: &str) -> Option<String> {
+        self.folders
+            .lock()
+            .unwrap()
+            .iter()
+            .find(|folder| granted_paths::inside(path, &[PathBuf::from(folder.as_str())]))
+            .cloned()
+    }
+
+    /// Turn on `folder` for `document`, which must be in it; the repository's working folder.
+    pub fn enable(&self, folder: &str, document: &str) -> Result<String, String> {
+        if !granted_paths::inside(document, &[PathBuf::from(folder)]) {
+            return Err("The folder does not hold the document.".into());
+        }
+        let root = self.store.open_or_init(Path::new(folder))?;
+        let mut folders = self.folders.lock().unwrap();
+        if !folders.iter().any(|known| known == folder) {
+            folders.push(folder.to_owned());
+            if let Some(file) = &self.file {
+                let bytes = serde_json::to_vec(&*folders).map_err(|error| error.to_string())?;
+                let _ = file.parent().map(std::fs::create_dir_all);
+                write_atomically(file, &bytes)?;
+            }
+        }
+        Ok(root.to_string_lossy().into_owned())
+    }
+
+    /// The document's path when it is in a folder turned on.
+    fn document(&self, path: &str) -> Result<PathBuf, String> {
+        self.folder_of(path)
+            .map(|_| PathBuf::from(path))
+            .ok_or_else(|| "The document is not in a folder with history.".into())
+    }
+
+    pub fn store(&self) -> &dyn GitStore {
+        self.store.as_ref()
+    }
+
+    /// Clear all data: no folder is turned on any more; the repositories stay.
+    pub fn forget(&self) {
+        self.folders.lock().unwrap().clear();
+        if let Some(file) = &self.file {
+            let _ = std::fs::remove_file(file);
+        }
+    }
+}
+
+/// A document the user opened or saved with the app: a granted file or a path in a granted folder.
+fn granted(grants: &Grants, path: &str) -> Result<(), String> {
+    grants.check(path).or_else(|_| grants.check_folder(path))
+}
+
+/// The files framed for the page: per file a `u32` name length, the name, a `u32` size and
+/// the bytes, little-endian (docs/spec/git-folder.md, Code).
+pub fn frame(files: &Files) -> Vec<u8> {
+    let mut out = Vec::with_capacity(files.iter().map(|(name, bytes)| 8 + name.len() + bytes.len()).sum());
+    for (name, bytes) in files {
+        out.extend_from_slice(&(name.len() as u32).to_le_bytes());
+        out.extend_from_slice(name.as_bytes());
+        out.extend_from_slice(&(bytes.len() as u32).to_le_bytes());
+        out.extend_from_slice(bytes);
+    }
+    out
+}
+
+#[tauri::command]
+pub fn git_folders(git: State<'_, GitFolders>) -> Vec<String> {
+    git.folders()
+}
+
+/// Turn history on for `folder`, picked with the folder dialog, which must hold `document`.
+#[tauri::command]
+pub fn git_folder_enable(
+    grants: State<'_, Grants>,
+    git: State<'_, GitFolders>,
+    folder: String,
+    document: String,
+) -> Result<String, String> {
+    grants.check_folder(&folder)?;
+    granted(&grants, &document)?;
+    git.enable(&folder, &document)
+}
+
+/// The folder turned on that holds `path`, or None.
+#[tauri::command]
+pub fn git_folder_of(git: State<'_, GitFolders>, path: String) -> Option<String> {
+    git.folder_of(&path)
+}
+
+#[tauri::command]
+pub fn git_changes(grants: State<'_, Grants>, git: State<'_, GitFolders>, path: String) -> Result<Vec<String>, String> {
+    granted(&grants, &path)?;
+    git.store().changes(&git.document(&path)?)
+}
+
+#[tauri::command]
+pub fn git_commit(
+    grants: State<'_, Grants>,
+    git: State<'_, GitFolders>,
+    path: String,
+    message: String,
+) -> Result<Option<String>, String> {
+    granted(&grants, &path)?;
+    git.store().commit(&git.document(&path)?, &message)
+}
+
+#[tauri::command]
+pub fn git_log(grants: State<'_, Grants>, git: State<'_, GitFolders>, path: String) -> Result<Vec<Version>, String> {
+    granted(&grants, &path)?;
+    git.store().log(&git.document(&path)?, LOG_LIMIT)
+}
+
+#[tauri::command]
+pub fn git_read(
+    grants: State<'_, Grants>,
+    git: State<'_, GitFolders>,
+    path: String,
+    version: String,
+) -> Result<Response, String> {
+    granted(&grants, &path)?;
+    Ok(Response::new(frame(&git.store().read(&git.document(&path)?, &version)?)))
+}
+
+#[tauri::command]
+pub fn git_compare(
+    grants: State<'_, Grants>,
+    git: State<'_, GitFolders>,
+    path: String,
+    version: String,
+) -> Result<Comparison, String> {
+    granted(&grants, &path)?;
+    git.store().compare(&git.document(&path)?, &version)
+}
+
+#[tauri::command]
+pub fn git_set_note(
+    grants: State<'_, Grants>,
+    git: State<'_, GitFolders>,
+    path: String,
+    version: String,
+    note: String,
+) -> Result<(), String> {
+    granted(&grants, &path)?;
+    git.store().set_note(&git.document(&path)?, &version, note.trim())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct NoGit;
+    impl GitStore for NoGit {
+        fn open_or_init(&self, folder: &Path) -> Result<PathBuf, String> {
+            Ok(folder.to_path_buf())
+        }
+        fn changes(&self, _: &Path) -> Result<Vec<String>, String> {
+            Ok(vec![])
+        }
+        fn commit(&self, _: &Path, _: &str) -> Result<Option<String>, String> {
+            Ok(None)
+        }
+        fn log(&self, _: &Path, _: usize) -> Result<Vec<Version>, String> {
+            Ok(vec![])
+        }
+        fn read(&self, _: &Path, _: &str) -> Result<Files, String> {
+            Ok(vec![])
+        }
+        fn compare(&self, _: &Path, _: &str) -> Result<Comparison, String> {
+            Ok(Comparison::default())
+        }
+        fn set_note(&self, _: &Path, _: &str, _: &str) -> Result<(), String> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn paths_outside_a_folder_turned_on_are_refused() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-git-folders-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("project")).unwrap();
+        let list = dir.join("config").join("git-folders.json");
+        let folders = GitFolders::new(Some(list.clone()), Box::new(NoGit));
+        let project = dir.join("project");
+        let document = project.join("report.gladdoc");
+        let elsewhere = dir.join("other.gladdoc");
+        let (project, document, elsewhere) =
+            (project.to_str().unwrap(), document.to_str().unwrap(), elsewhere.to_str().unwrap());
+        assert!(folders.enable(project, elsewhere).is_err(), "the folder must hold the document");
+        assert!(folders.document(document).is_err());
+        folders.enable(project, document).unwrap();
+        assert_eq!(folders.folder_of(document).as_deref(), Some(project));
+        assert!(folders.document(elsewhere).is_err());
+        // remembered across restarts, and forgotten by Clear all data
+        assert_eq!(GitFolders::new(Some(list.clone()), Box::new(NoGit)).folders(), vec![project.to_owned()]);
+        folders.forget();
+        assert!(GitFolders::new(Some(list), Box::new(NoGit)).folders().is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn files_are_framed_with_their_names_and_sizes() {
+        let framed = frame(&vec![("a".into(), vec![1, 2]), ("".into(), vec![])]);
+        assert_eq!(framed, vec![1, 0, 0, 0, b'a', 2, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0]);
+    }
+}

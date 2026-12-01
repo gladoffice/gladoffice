@@ -298,6 +298,41 @@ it('File lists Version history after Rename, except in a viewer', () => {
   expect(rows(false).list).not.toContain('file-menu.versions')
 })
 
+it('File lists Save with note after Save As only for a document in a git folder', () => {
+  // docs/spec/git-folder.md, Save with note
+  Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })
+  const rows = (saveWithNote?: string) => {
+    globalThis.gladofficeFileMenu = {
+      app: true,
+      fromTemplate: false,
+      openWith: [],
+      ...(saveWithNote ? { saveWithNote } : {}),
+    }
+    const target = document.body.appendChild(document.createElement('div'))
+    const menu = mount(FileMenu, {
+      target,
+      props: { lang: 'en', viewer: false, onOpen() {}, onSave() {}, onSaveAs() {} },
+    })
+    flushSync()
+    const found = [...target.querySelectorAll<HTMLElement>('[data-command]')]
+    const list = found.map((row) => row.dataset.command)
+    let asked = 0
+    const count = () => asked++
+    window.addEventListener('gladoffice-save-with-note-request', count)
+    found.find((row) => row.dataset.command === 'file-menu.save-with-note')?.click()
+    window.removeEventListener('gladoffice-save-with-note-request', count)
+    unmount(menu)
+    target.remove()
+    globalThis.gladofficeFileMenu = undefined
+    return { list, asked }
+  }
+  const inFolder = rows('Save with note…')
+  const at = inFolder.list.indexOf('file-menu.saveAs')
+  expect(inFolder.list[at + 1]).toBe('file-menu.save-with-note')
+  expect(inFolder.asked).toBe(1)
+  expect(rows().list).not.toContain('file-menu.save-with-note')
+})
+
 it('File lists Inspect document after Version history when the shell offers it', () => {
   // docs/spec/office-hidden-data.md, Editors
   Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })

@@ -10,11 +10,11 @@ import { type VersionEntry, versionStore } from './store'
 const extensionOf = (name: string) => /\.([^./\\]+)$/.exec(name)?.[1]?.toLowerCase() ?? ''
 
 /** a version the tab's file can take: the same format as the file now */
-export const canRestore = (tab: Tab, entry: VersionEntry): boolean =>
+export const canRestore = (tab: Tab, entry: Pick<VersionEntry, 'name'>): boolean =>
   !!tab.file && extensionOf(entry.name) === extensionOf(tab.file.name)
 
 /** the tab's editor compares a file of this version's format */
-export const canCompare = (tab: Tab, entry: VersionEntry): boolean =>
+export const canCompare = (tab: Tab, entry: Pick<VersionEntry, 'name'>): boolean =>
   !!tab.compareExtensions?.includes(extensionOf(entry.name))
 
 async function read(entry: VersionEntry): Promise<OfficeFile> {
@@ -28,8 +28,12 @@ async function read(entry: VersionEntry): Promise<OfficeFile> {
  * Duplicate opens a copy: no recent file, and its first save asks where.
  */
 export async function previewVersion(tab: Tab, entry: VersionEntry, time: string): Promise<Tab> {
-  const file = await read(entry)
-  const title = copyTitle(entry.name, true, (name) => t('versionCopyName', { name, time }))
+  return previewFile(tab, await read(entry), time)
+}
+
+/** Preview of a version's file however it was read (a git folder's: git-folder.md). */
+export function previewFile(tab: Tab, file: OfficeFile, time: string): Tab {
+  const title = copyTitle(file.name, true, (name) => t('versionCopyName', { name, time }))
   const copy = createTab(tab.kind, { ...file, id: crypto.randomUUID(), name: title })
   copy.title = title
   copy.named = true
@@ -54,4 +58,9 @@ export async function restoreVersion(tab: Tab, entry: VersionEntry): Promise<Tab
 export async function compareVersion(tab: Tab, entry: VersionEntry): Promise<void> {
   if (!canCompare(tab, entry)) return
   tab.send({ type: 'compare', file: await read(entry) })
+}
+
+/** Compare with current for a version's file however it was read (git-folder.md). */
+export function compareFile(tab: Tab, file: OfficeFile): void {
+  if (canCompare(tab, file)) tab.send({ type: 'compare', file })
 }

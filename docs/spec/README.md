@@ -16,6 +16,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [map.md](map.md)                               | Where to change X: common changes and the files each one touches                                                  |
 | [shell.md](shell.md)                           | Home, tabs, files, theme, language, command palette, agent dock                                                   |
 | [version-history.md](version-history.md)       | Local version history: a version per save, retention, the dialog, Preview, Restore, Compare                       |
+| [git-folder.md](git-folder.md)                 | Git folders (desktop): a folder's history in git, unpacked documents, generated messages, notes, AI commits       |
 | [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance (index; parts in `editors/`)                                     |
 | [gladdoc.md](gladdoc.md)                       | `.gladdoc`: the git-friendly Docs format, its codec package, Docs Save As, folder form, CLI and MCP               |
 | [gladsheet.md](gladsheet.md)                   | `.gladsheet`: the git-friendly Sheets format, its codec, the merge check, Save As, CLI and MCP                    |

@@ -735,6 +735,17 @@ export default {
   versionKeepFailed:
     'Er kon geen versie van ‘{name}’ in de versiegeschiedenis worden bewaard: {error}',
   versionMissing: 'Deze versie is niet meer op dit apparaat opgeslagen.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Keep history in a folder…',
+  gitFolderPickHolder: 'Pick the folder that holds {name}, or a folder above it.',
+  gitFolderLarge:
+    '{name} has a large file ({size}). Its history keeps a full copy of each change, so the folder grows by that much each time.',
+  saveWithNoteMenu: 'Save with note…',
+  saveWithNote: 'Save with note',
+  saveNote: 'Note',
+  versionEditNote: 'Edit note…',
+  versionNote: 'Note',
+  settingsAskNote: 'Ask for a note when saving',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Lettertypen insluiten',
   fontEmbedList: 'In te sluiten lettertypen',

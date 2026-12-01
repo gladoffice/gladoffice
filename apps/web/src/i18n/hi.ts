@@ -715,6 +715,17 @@ export default {
   versionsLoadFailed: 'वर्शन इतिहास लोड नहीं हो सका: {error}',
   versionKeepFailed: '“{name}” का एक वर्शन इतिहास में नहीं रखा जा सका: {error}',
   versionMissing: 'यह वर्शन अब इस डिवाइस पर मौजूद नहीं है।',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Keep history in a folder…',
+  gitFolderPickHolder: 'Pick the folder that holds {name}, or a folder above it.',
+  gitFolderLarge:
+    '{name} has a large file ({size}). Its history keeps a full copy of each change, so the folder grows by that much each time.',
+  saveWithNoteMenu: 'Save with note…',
+  saveWithNote: 'Save with note',
+  saveNote: 'Note',
+  versionEditNote: 'Edit note…',
+  versionNote: 'Note',
+  settingsAskNote: 'Ask for a note when saving',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'फ़ॉन्ट एम्बेड करें',
   fontEmbedList: 'एम्बेड करने के लिए फ़ॉन्ट',

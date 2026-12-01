@@ -87,6 +87,9 @@ function receive(tab: Tab, data: EditorToShell): void {
     void prefetchEditor(tab.kind)
     if (tab.renamed) tab.send({ type: 'rename', name: stemOf(tab.title, tab.named) })
     tab.send({ type: 'file-menu', ...fileMenuState(tab) })
+    // a file in a git folder offers Save with note… (docs/spec/git-folder.md)
+    if (platform.gitFolder && tab.file)
+      void import('../../git-folder/shell').then((git) => git.planGitSave(tab))
     // the file is edited in another window (shell.md, Same file in several windows)
     if (tab.openElsewhere) tab.send({ type: 'read-only', readOnly: true })
     if (workspace.active === tab.id) tab.send({ type: 'focus' })
@@ -211,6 +214,8 @@ function receive(tab: Tab, data: EditorToShell): void {
       void fileMenuNew(tab, data.command === 'new-from-template')
     else if (data.command === 'save' || data.command === 'save-as')
       void saveTab(tab, data.command === 'save-as', data.format ? { preselect: data.format } : {})
+    // File › Save with note… in a git folder (docs/spec/git-folder.md)
+    else if (data.command === 'save-with-note') void saveTab(tab, false, { askNote: true })
     else if (data.command === 'open') void openFiles()
     else if (data.command === 'open-folder') void openFolder()
     else if (data.command === 'palette') ui.paletteOpen = true
@@ -267,7 +272,15 @@ function attachAgent(tab: Tab): WorkspaceAgentMount {
     send: (message) => tab.send(message),
     alive: () => !tab.closed && !tab.closing && tab.agentSessionId === sessionId,
     changed: (session) => {
-      if (tab.agentSessionId === sessionId) tab.agentSession = session
+      if (tab.agentSessionId !== sessionId) return
+      tab.agentSession = session
+      // each AI edit is its own version in a git folder (docs/spec/git-folder.md, AI edits)
+      if (platform.gitFolder)
+        void import('../../git-folder/shell').then((git) =>
+          git.watchTabAiEdits(tab, session, (edited, message) =>
+            saveTab(edited, false, { agent: true, message }),
+          ),
+        )
     },
     launch: (request) => {
       if (workspace.active !== tab.id) return dropAgentLaunch(tab, request)

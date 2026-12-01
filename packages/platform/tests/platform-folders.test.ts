@@ -181,4 +181,49 @@ describe('package folders in the platform', () => {
     }).files.save(opened!, { saveAs: true })
     expect(asFile.form).toBeUndefined()
   })
+
+  it('a ZIP package unpacked in place becomes a folder with the same entries', async () => {
+    // docs/spec/git-folder.md, Saving in a git folder
+    const written: Uint8Array[] = []
+    const file = {
+      kind: 'file' as const,
+      name: 'Report.gladdoc',
+      async getFile() {
+        return new File([], 'Report.gladdoc')
+      },
+      async createWritable() {
+        return {
+          async write(bytes: Uint8Array) {
+            written.push(bytes)
+          },
+          async close() {},
+        }
+      },
+    }
+    const folder = fsaHandle('Report.gladdoc')
+    const unpacked: Uint8Array[] = []
+    const platform = createPlatform({
+      storage: new MemoryStorage(),
+      pickers: () => ({ showSaveFilePicker: async () => file }),
+      unpackInPlace: async (handle, bytes) => {
+        expect(handle).toBe(file)
+        unpacked.push(bytes)
+        return folder
+      },
+    })
+    const bytes = zip({ mimetype: DOC, 'body.gdt': 'one\n' })
+    const first = await platform.files.save(
+      { id: 'doc', name: 'Report.gladdoc', bytes, mimeType: DOC, lastModified: 1 },
+      { saveAs: true },
+    )
+    expect(first.form).toBeUndefined()
+    const saved = await platform.files.save({ ...first, bytes }, { unpack: true })
+    expect(unpacked).toEqual([bytes])
+    expect(saved.form).toBe('folder')
+    expect(await readPackageFolder(fsaDirectory(folder))).toEqual(unpackPackage(bytes))
+    // later saves write the folder; unpack asks nothing more of a folder
+    await platform.files.save({ ...saved, bytes }, { unpack: true })
+    expect(unpacked).toHaveLength(1)
+    expect(written).toHaveLength(1)
+  })
 })

@@ -722,6 +722,17 @@ export default {
   versionsLoadFailed: 'Riwayat versi tidak dapat dimuat: {error}',
   versionKeepFailed: 'Tidak dapat menyimpan satu versi “{name}” dalam riwayat: {error}',
   versionMissing: 'Versi ini tidak lagi tersimpan di perangkat ini.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Keep history in a folder…',
+  gitFolderPickHolder: 'Pick the folder that holds {name}, or a folder above it.',
+  gitFolderLarge:
+    '{name} has a large file ({size}). Its history keeps a full copy of each change, so the folder grows by that much each time.',
+  saveWithNoteMenu: 'Save with note…',
+  saveWithNote: 'Save with note',
+  saveNote: 'Note',
+  versionEditNote: 'Edit note…',
+  versionNote: 'Note',
+  settingsAskNote: 'Ask for a note when saving',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Sematkan font',
   fontEmbedList: 'Font yang akan disematkan',

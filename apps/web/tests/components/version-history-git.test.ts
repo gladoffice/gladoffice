@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Version history in a git folder (docs/spec/git-folder.md, Version history in a git folder).
+import { afterEach, expect, it, vi } from 'vitest'
+import { flushSync, mount, unmount } from 'svelte'
+import type { GitVersion } from '@gladoffice/platform'
+
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true
+}
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false
+  this.dispatchEvent(new Event('close'))
+}
+
+const f = vi.hoisted(() => ({
+  tabs: [] as { id: string; kind: string; title: string; file?: { id: string; name: string } }[],
+  path: '/work/Report.gladdoc' as string | undefined,
+  versions: [] as GitVersion[],
+  summary: vi.fn(async () => 'text, comments'),
+  restore: vi.fn(async () => {}),
+  note: vi.fn(async () => true),
+  enable: vi.fn(async () => true),
+}))
+vi.mock('@gladoffice/platform', () => ({
+  platform: {
+    gitFolder: {},
+    files: { path: (id: string) => (id === 'report' ? '/work/Report.gladdoc' : undefined) },
+  },
+}))
+vi.mock('../../src/i18n/runtime.svelte', () => ({
+  t: (key: string) => key,
+  currentLang: () => 'en',
+}))
+vi.mock('../../src/lib/notices.svelte', () => ({ notify: vi.fn() }))
+vi.mock('../../src/lib/workspace/state.svelte', () => ({
+  findTab: (id: string) => f.tabs.find((tab) => tab.id === id),
+}))
+vi.mock('../../src/versions/store', () => ({
+  versionStore: () => ({ list: async () => [] }),
+}))
+vi.mock('../../src/versions/actions', () => ({
+  canRestore: () => true,
+  canCompare: () => false,
+  previewVersion: vi.fn(),
+  previewFile: vi.fn(),
+  restoreVersion: vi.fn(),
+  compareVersion: vi.fn(),
+  compareFile: vi.fn(),
+}))
+vi.mock('../../src/git-folder/shell', () => ({
+  gitHistoryPath: async () => f.path,
+  gitVersions: async () => f.versions,
+  gitVersionSummary: f.summary,
+  restoreGitVersion: f.restore,
+  editGitNote: f.note,
+  enableGitFolder: f.enable,
+}))
+
+const { ui } = await import('../../src/lib/ui.svelte')
+const { default: VersionHistoryDialog } =
+  await import('../../src/components/VersionHistoryDialog.svelte')
+
+let component: ReturnType<typeof mount> | undefined
+afterEach(async () => {
+  ui.versionHistory = undefined
+  flushSync()
+  if (component) await unmount(component)
+  component = undefined
+  document.body.replaceChildren()
+  vi.clearAllMocks()
+})
+
+async function open(): Promise<HTMLDialogElement> {
+  f.tabs = [
+    { id: 't1', kind: 'docs', title: 'Report', file: { id: 'report', name: 'Report.gladdoc' } },
+  ]
+  component = mount(VersionHistoryDialog, { target: document.body })
+  ui.versionHistory = 't1'
+  flushSync()
+  const dialog = document.querySelector<HTMLDialogElement>('#version-history-dialog')!
+  await vi.waitFor(() => {
+    flushSync()
+    expect(dialog.querySelector('.version-list, .version-none')).not.toBeNull()
+  })
+  return dialog
+}
+const button = (dialog: HTMLElement, command: string) =>
+  dialog.querySelector<HTMLButtonElement>(`[data-command="dialog.version-history.${command}"]`)
+
+it('in a git folder the dialog lists the versions with their messages, notes and what changed', async () => {
+  f.path = '/work/Report.gladdoc'
+  f.versions = [
+    { id: 'b2', time: 2_000, message: 'Sent to Anna', note: 'final' },
+    { id: 'a1', time: 1_000, message: 'Save: Report.gladdoc (text)' },
+  ]
+  const dialog = await open()
+  const rows = [...dialog.querySelectorAll('.version-row')].map((row) => row.textContent)
+  expect(rows[0]).toContain('Sent to Anna')
+  expect(rows[0]).toContain('final')
+  expect(rows[1]).toContain('Save: Report.gladdoc (text)')
+  await vi.waitFor(() => {
+    flushSync()
+    expect(dialog.querySelector('.version-row')!.textContent).toContain('text, comments')
+  })
+  expect(f.summary).toHaveBeenCalledWith('/work/Report.gladdoc', 'Report.gladdoc', f.versions[0])
+  // a note is edited in place; turning on is not offered again
+  expect(button(dialog, 'git-folder')).toBeNull()
+  button(dialog, 'note')!.click()
+  await vi.waitFor(() => expect(f.note).toHaveBeenCalledWith('/work/Report.gladdoc', f.versions[0]))
+  // Restore commits at once
+  button(dialog, 'restore')!.click()
+  await vi.waitFor(() => expect(f.restore).toHaveBeenCalled())
+})
+
+it('a file on disk outside a git folder offers Keep history in a folder', async () => {
+  f.path = undefined
+  const dialog = await open()
+  expect(dialog.querySelector('.version-none')).not.toBeNull()
+  expect(button(dialog, 'note')).toBeNull()
+  button(dialog, 'git-folder')!.click()
+  await vi.waitFor(() => expect(f.enable).toHaveBeenCalled())
+})

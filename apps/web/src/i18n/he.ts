@@ -698,6 +698,17 @@ export default {
   versionsLoadFailed: 'לא ניתן לטעון את היסטוריית הגרסאות: {error}',
   versionKeepFailed: 'לא ניתן לשמור גרסה של “{name}” בהיסטוריית הגרסאות: {error}',
   versionMissing: 'הגרסה הזאת כבר לא שמורה במכשיר הזה.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Keep history in a folder…',
+  gitFolderPickHolder: 'Pick the folder that holds {name}, or a folder above it.',
+  gitFolderLarge:
+    '{name} has a large file ({size}). Its history keeps a full copy of each change, so the folder grows by that much each time.',
+  saveWithNoteMenu: 'Save with note…',
+  saveWithNote: 'Save with note',
+  saveNote: 'Note',
+  versionEditNote: 'Edit note…',
+  versionNote: 'Note',
+  settingsAskNote: 'Ask for a note when saving',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'הטבעת גופנים',
   fontEmbedList: 'גופנים להטבעה',

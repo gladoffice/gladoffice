@@ -437,6 +437,12 @@ export interface SaveOptions {
    */
   folder?: boolean
   /**
+   * A plain Save of a package (a ZIP with a stored `mimetype`) whose file is a ZIP: the file
+   * is replaced by its folder form of the same name, where the platform can
+   * (`PlatformOptions.unpackInPlace`, the desktop app; docs/spec/git-folder.md, Saving).
+   */
+  unpack?: boolean
+  /**
    * The chosen format's extensions: the picker offers only these, and a picked name
    * with another extension is rejected before anything is written.
    */
@@ -529,9 +535,54 @@ export interface Platform {
    * native file dialogs and no bridge endpoint. Absent in a browser.
    */
   app?: PlatformApp
+  /** Git folders, in the desktop app only (docs/spec/git-folder.md). */
+  gitFolder?: GitFolderHost
 }
 
 export type PlatformApp = 'desktop' | 'mobile'
+
+/** A version of a document in a git folder: a commit that changed its path. */
+export interface GitVersion {
+  id: string
+  /** milliseconds since 1970 */
+  time: number
+  /** the message's first line */
+  message: string
+  note?: string
+}
+
+/** What a version changed against the one before it, by entry name (`''`: a single file). */
+export interface GitComparison {
+  added: string[]
+  changed: string[]
+  removed: string[]
+}
+
+/**
+ * The desktop app's git folders (docs/spec/git-folder.md, Code): every call names a document
+ * by its path, which must be in a folder turned on.
+ */
+export interface GitFolderHost {
+  /** the folders turned on */
+  folders(): Promise<string[]>
+  /** the folder dialog; the folder picked (and granted), or null */
+  pickFolder(): Promise<string | null>
+  /** turn on `folder`, which holds `document`; the repository's working folder */
+  enable(folder: string, document: string): Promise<string>
+  /** the folder turned on that holds `path`, or null */
+  folderOf(path: string): Promise<string | null>
+  /** the document's entries that differ from its last version */
+  changes(path: string): Promise<string[]>
+  /** commit the document's path; the version's id, or null when nothing changed */
+  commit(path: string, message: string): Promise<string | null>
+  /** its versions, newest first */
+  log(path: string): Promise<GitVersion[]>
+  /** its files at a version, by entry name (`''` for a single file) */
+  read(path: string, version: string): Promise<Map<string, Uint8Array>>
+  compare(path: string, version: string): Promise<GitComparison>
+  /** an empty note removes it */
+  setNote(path: string, version: string, note: string): Promise<void>
+}
 
 /** ACP's stdio MCP server entry, as an agent host gives it (docs/spec/ai-acp.md). */
 export interface AgentHostMcp {

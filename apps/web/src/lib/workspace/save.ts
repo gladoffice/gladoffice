@@ -318,7 +318,16 @@ export function currentTabFormat(tab: Tab): SaveFormat | undefined {
 export async function saveTab(
   tab: Tab,
   saveAs = false,
-  options: { format?: string; preselect?: string; signal?: AbortSignal; agent?: boolean } = {},
+  options: {
+    format?: string
+    preselect?: string
+    signal?: AbortSignal
+    agent?: boolean
+    /** Save with note…: ask for the version's note (docs/spec/git-folder.md) */
+    askNote?: boolean
+    /** the version's whole message in a git folder (an AI edit's) */
+    message?: string
+  } = {},
 ): Promise<boolean> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning) return false
   // the file is edited in another window: Edit here first (shell.md, Same file in several windows)
@@ -360,6 +369,16 @@ export async function saveTab(
             ? askSaveFormat(tab.title, tab.saveFormats!, preselected, tab.kind, fontsChoice)
             : askSaveFormat(tab.title, tab.saveFormats!, preselected, tab.kind))
         : undefined
+    // a plain Save in a git folder is a version there, maybe with a note (git-folder.md)
+    const git =
+      !saveAs && !format && !viewer && tab.file && platform.gitFolder
+        ? await import('../../git-folder/shell')
+        : undefined
+    const plan = await git?.planGitSave(tab)
+    const asksNote =
+      options.askNote || (!options.agent && options.message === undefined && git?.askNoteOnSave())
+    const note = plan && asksNote ? await git!.askSaveNote() : undefined
+    if (plan && asksNote && note === undefined) return false
     // waits for a recovery capture in flight
     await tab.recovery.pause()
     choosing(false)
@@ -402,6 +421,8 @@ export async function saveTab(
         ...(target ? { extensions: target.extensions } : {}),
         // a package written as a folder (docs/spec/gladdoc.md, Folder form)
         ...(target?.folder ? { folder: true } : {}),
+        // its ZIP file becomes its folder in a git folder (docs/spec/git-folder.md)
+        ...(plan?.unpack && !changedFormat ? { unpack: true } : {}),
         onPick: () => choosing(true),
         onWrite: () => choosing(false),
       },
@@ -446,7 +467,13 @@ export async function saveTab(
     )
     notify(savedNotice(result, saved.name))
     for (const notice of notices) notify(notice)
-    keepVersion(tab, saved, replaced)
+    // in a git folder the version is a commit, not a copy on this device (git-folder.md)
+    if (git && plan && !changedFormat)
+      void git.commitTabSave(plan, saved, {
+        ...(options.message !== undefined ? { message: options.message } : {}),
+        ...(note ? { note } : {}),
+      })
+    else keepVersion(tab, saved, replaced)
     scheduleSession()
     void refreshRecent()
     return true

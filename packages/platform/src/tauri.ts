@@ -21,6 +21,7 @@ import type {
 } from './types'
 import type { PlatformOptions } from './platform'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
+import { tauriGitFolder } from './tauri-git'
 
 interface TauriInternals {
   invoke<T>(
@@ -456,7 +457,26 @@ export function tauriPlatformOptions(): PlatformOptions {
     keychain: tauriKeychain,
     fetch: desktopFetch,
     app: 'desktop',
+    gitFolder: tauriGitFolder(invoke),
+    unpackInPlace,
   }
+}
+
+/**
+ * A package's ZIP file replaced by its folder form (docs/spec/git-folder.md, Saving): the
+ * folder is written beside it under a dot-name, then the app swaps the two in one step.
+ */
+async function unpackInPlace(
+  handle: BrowserFileHandle,
+  bytes: Uint8Array,
+): Promise<DirectoryHandleLike> {
+  const path = (handle as PathHandle).path
+  const beside = path.replace(/([^\\/]+)$/, '.$1.gladoffice-unpack')
+  await invoke<void>('make_dir', { path: beside })
+  const { writeFolderHandle } = await import('./package-folder')
+  await writeFolderHandle(await pathDirectoryHandle(beside), bytes)
+  await invoke<void>('replace_with_folder', { from: beside, to: path })
+  return pathDirectoryHandle(path)
 }
 
 /**

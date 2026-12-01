@@ -13,6 +13,7 @@ import {
 import type {
   BrowserFileHandle,
   BrowserPickers,
+  GitFolderHost,
   OfficeFile,
   PlatformApp,
   PlatformKeychain,
@@ -54,6 +55,13 @@ export interface PlatformOptions {
    * a browser picker that failed to open (docs/spec/shell.md, Saving).
    */
   abortIsClose?: boolean
+  /** The desktop app's git folders (`Platform.gitFolder`; docs/spec/git-folder.md). */
+  gitFolder?: GitFolderHost
+  /**
+   * Replace a package's ZIP file with its folder form holding `bytes`, under the same name
+   * (`SaveOptions.unpack`; the desktop app): the folder's handle.
+   */
+  unpackInPlace?: (handle: BrowserFileHandle, bytes: Uint8Array) => Promise<DirectoryHandleLike>
 }
 
 /** The external write completed, but local recovery/recents could not be committed. */
@@ -404,6 +412,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       if (!handles.has(input.id))
         handle = (await storage.get<StoredHandle>('handles', input.id))?.handle
       if (!handle && picker) handle = await pick()
+      // a package's ZIP file in a git folder becomes its folder (docs/spec/git-folder.md)
+      if (saveOptions.unpack && handle && !isDirectoryHandle(handle) && options.unpackInPlace) {
+        handle = await options.unpackInPlace(handle, input.bytes)
+      }
     }
     // the target must carry the format's extension, in every editor (a folder is named by
     // the user or after the file)
@@ -622,5 +634,6 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     ...(options.keychain ? { keychain: options.keychain } : {}),
     ...(options.fetch ? { network: { fetch: options.fetch } } : {}),
     ...(options.app ? { app: options.app } : {}),
+    ...(options.gitFolder ? { gitFolder: options.gitFolder } : {}),
   }
 }

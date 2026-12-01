@@ -13,7 +13,14 @@ export const dialogs = $state<{
   close?: { name: string; kind?: string; answer(value: CloseAnswer): void }
   libraryUse?: { name: string; document: string; answer(value: LibraryUseAnswer): void }
   saveReady?: { name: string; kind?: string; start(): void; cancel(): void }
-  confirm?: { title: string; message: string; confirm: string; answer(value: boolean): void }
+  confirm?: {
+    title: string
+    message: string
+    confirm: string
+    /** one text field, for `askText` (a version's note: docs/spec/git-folder.md) */
+    field?: { label: string; value: string }
+    answer(value: boolean): void
+  }
   bridge?: { name: string; answer(allowed: boolean): void }
   saveFormat?: {
     name: string
@@ -60,6 +67,34 @@ export function askConfirm(text: {
       resolve(value)
     }
     dialogs.confirm = { ...text, answer }
+  })
+}
+
+/**
+ * A short text in the same dialog as `askConfirm`, with one field: the text, or undefined
+ * when the user cancels (Save with note…, Edit note…: docs/spec/git-folder.md).
+ */
+export async function askText(text: {
+  title: string
+  label: string
+  value?: string
+  confirm: string
+}): Promise<string | undefined> {
+  dialogs.confirm?.answer(false)
+  return new Promise((resolve) => {
+    function answer(value: boolean): void {
+      // the field is edited through the state's proxy: read it there, before it goes
+      const typed = dialogs.confirm?.field?.value ?? ''
+      if (dialogs.confirm?.answer === answer) dialogs.confirm = undefined
+      resolve(value ? typed : undefined)
+    }
+    dialogs.confirm = {
+      title: text.title,
+      message: '',
+      confirm: text.confirm,
+      field: { label: text.label, value: text.value ?? '' },
+      answer,
+    }
   })
 }
 

@@ -730,6 +730,17 @@ export default {
   versionsLoadFailed: 'Não foi possível carregar o histórico de versões: {error}',
   versionKeepFailed: 'Não foi possível manter uma versão de “{name}” no histórico: {error}',
   versionMissing: 'Esta versão não está mais armazenada neste dispositivo.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Keep history in a folder…',
+  gitFolderPickHolder: 'Pick the folder that holds {name}, or a folder above it.',
+  gitFolderLarge:
+    '{name} has a large file ({size}). Its history keeps a full copy of each change, so the folder grows by that much each time.',
+  saveWithNoteMenu: 'Save with note…',
+  saveWithNote: 'Save with note',
+  saveNote: 'Note',
+  versionEditNote: 'Edit note…',
+  versionNote: 'Note',
+  settingsAskNote: 'Ask for a note when saving',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Incorporar fontes',
   fontEmbedList: 'Fontes a incorporar',

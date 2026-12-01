@@ -15,19 +15,22 @@ import {
 import { homeKey, ui } from '../lib/ui.svelte'
 import { homeLayoutKey } from '../home-layout'
 import { MIDDLE_CLICK_KEY } from '../middle-click'
+import { ASK_NOTE_KEY } from '../git-folder/prefs'
 
-type SettingName = 'middleClickInBrowser' | 'homeHeading' | 'homeDescriptions'
+type SettingName = 'middleClickInBrowser' | 'homeHeading' | 'homeDescriptions' | 'askNoteOnSave'
 
 /** each choice's key, the value stored while it is not the default, and its default */
 const stored: Record<SettingName, [key: string, value: string, byDefault: boolean]> = {
   middleClickInBrowser: [MIDDLE_CLICK_KEY, 'browser', false],
   homeHeading: [homeKey('heading'), 'hidden', true],
   homeDescriptions: [homeKey('descriptions'), 'hidden', true],
+  // git folders (docs/spec/git-folder.md, Save with note)
+  askNoteOnSave: [ASK_NOTE_KEY, 'on', false],
 }
 
 /** Changes a choice for now and, where storage allows, for later visits. */
 export function setSetting(name: SettingName, on: boolean): void {
-  if (name !== 'middleClickInBrowser') ui[name] = on
+  if (name === 'homeHeading' || name === 'homeDescriptions') ui[name] = on
   const [key, value, byDefault] = stored[name]
   if (on === byDefault) removeLocalPref(key)
   else writeLocalPref(key, value)

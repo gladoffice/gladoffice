@@ -681,6 +681,17 @@ export default {
   versionsLoadFailed: '无法加载版本历史记录：{error}',
   versionKeepFailed: '无法保留“{name}”的历史版本：{error}',
   versionMissing: '此版本已不再保存在此设备上。',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Keep history in a folder…',
+  gitFolderPickHolder: 'Pick the folder that holds {name}, or a folder above it.',
+  gitFolderLarge:
+    '{name} has a large file ({size}). Its history keeps a full copy of each change, so the folder grows by that much each time.',
+  saveWithNoteMenu: 'Save with note…',
+  saveWithNote: 'Save with note',
+  saveNote: 'Note',
+  versionEditNote: 'Edit note…',
+  versionNote: 'Note',
+  settingsAskNote: 'Ask for a note when saving',
   createCardName: '{name}，{description}：{action}',
   fontEmbedToggle: '嵌入字体',
   fontEmbedList: '要嵌入的字体',

@@ -197,7 +197,18 @@
       <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}
       ></button>
     </div>
-    <p id="confirm-message">{dialogs.confirm?.message ?? ''}</p>
+    {#if dialogs.confirm?.field}
+      <!-- askText: one short text (a version's note; docs/spec/git-folder.md) -->
+      <label class="confirm-field" id="confirm-message"
+        >{dialogs.confirm.field.label}<input
+          type="text"
+          maxlength="200"
+          bind:value={dialogs.confirm.field.value}
+        /></label
+      >
+    {:else}
+      <p id="confirm-message">{dialogs.confirm?.message ?? ''}</p>
+    {/if}
     <div class="gladoffice-dialog-actions">
       <button value="cancel">{t('cancel')}</button>
       <button value="confirm" class="gladoffice-dialog-primary"
@@ -335,6 +346,13 @@
 </dialog>
 
 <style>
+  .confirm-field {
+    display: grid;
+    gap: 4px;
+    margin: var(--space-4) 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
   .save-format-fonts {
     margin-top: var(--space-4);
   }

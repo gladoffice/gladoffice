@@ -9,7 +9,8 @@ everything a document needs to open, edit, convert and save works offline once t
 installed. Related specs: [desktop-file-access.md](desktop-file-access.md),
 [desktop-network.md](desktop-network.md), [desktop-atomic-save.md](desktop-atomic-save.md),
 [desktop-verification.md](desktop-verification.md), [desktop-ci.md](desktop-ci.md),
-[desktop-native-notices.md](desktop-native-notices.md), the shared crate with the mobile
+[desktop-native-notices.md](desktop-native-notices.md), git folders (a folder's history in
+git, Alpha) in [git-folder.md](git-folder.md), the shared crate with the mobile
 app in [mobile.md](mobile.md), and the connector sidecar in
 [agent-connector.md](agent-connector.md#desktop-app).
 
@@ -113,6 +114,10 @@ All of this already exists and is unchanged by the Alpha work:
 - **Open and save** through the native dialogs, saving in place with atomic writes, and
   only on paths the user granted ([desktop-file-access.md](desktop-file-access.md),
   [desktop-atomic-save.md](desktop-atomic-save.md)).
+- **Git folders** (Alpha, owner decision, 2026-12-01; [git-folder.md](git-folder.md)): a
+  folder the user turns history on for is one git repository (gitoxide, in the app); saves
+  there are versions, documents are kept unpacked, and Version history reads the folder's
+  history. macOS shows the document folders as single documents (`src-tauri/Info.plist`).
 - **One instance.** A second launch hands its files to the running window
   (`tauri-plugin-single-instance`) and exits. So the same-file lock (shell.md, Same file in
   several windows) is always granted here: a file already open switches to its tab.

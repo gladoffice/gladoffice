@@ -2,8 +2,11 @@
 <script lang="ts">
   // Version history (docs/spec/version-history.md, The dialog): the open document's versions,
   // newest first, with Preview, Compare with current where the editor compares, and Restore.
+  // In a git folder the versions are the folder's history, with their messages, notes and
+  // what each changed (docs/spec/git-folder.md, Version history in a git folder).
   // Loaded the first time it opens, with the store (one chunk, `version-history`).
   import { htmlLang } from '@gladoffice/i18n'
+  import { type GitVersion, type OfficeFile, platform } from '@gladoffice/platform'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { formatBytes } from '../file-kind'
   import { messageForError } from '../lib/error-message'
@@ -14,35 +17,88 @@
   import {
     canCompare,
     canRestore,
+    compareFile,
     compareVersion,
+    previewFile,
     previewVersion,
     restoreVersion,
   } from '../versions/actions'
 
+  /** a row: a version kept on this device, or a version of a git folder */
+  type Row =
+    | { id: string; time: number; local: VersionEntry }
+    | { id: string; time: number; git: GitVersion }
+
   let dialog = $state<HTMLDialogElement>()
-  let entries = $state.raw<VersionEntry[]>()
+  let rows = $state.raw<Row[]>()
   let selected = $state<string>()
+  /** the document's path in its git folder, when it is in one */
+  let gitPath = $state<string>()
+  /** what the selected git version changed, once read */
+  let summary = $state<{ id: string; text: string }>()
   const tab = $derived(ui.versionHistory ? findTab(ui.versionHistory) : undefined)
-  const chosen = $derived(entries?.find((entry) => entry.id === selected))
+  const chosen = $derived(rows?.find((row) => row.id === selected))
   const lang = $derived(htmlLang(currentLang()))
   const when = $derived(new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }))
+  /** the desktop app offers to keep a file's history in a folder (git-folder.md, Turning it on) */
+  const canTurnOn = $derived(
+    !!platform.gitFolder && !gitPath && !!tab?.file && !!platform.files.path?.(tab.file.id),
+  )
+  const gitShell = () => import('../git-folder/shell')
+
+  const localRows = (entries: VersionEntry[]): Row[] =>
+    entries.map((entry) => ({ id: entry.id, time: entry.savedAt, local: entry }))
+  const localVersions = (open: Tab) =>
+    open.file?.id ? versionStore().list(open.file.id) : Promise.resolve([])
+
+  /** a git folder's versions; the local ones when the document is in none */
+  async function gitRows(open: Tab): Promise<Row[]> {
+    const git = await gitShell()
+    const path = await git.gitHistoryPath(open)
+    if (ui.versionHistory !== open.id) return []
+    gitPath = path
+    if (!path) return localRows(await localVersions(open))
+    return (await git.gitVersions(path)).map((version) => ({
+      id: version.id,
+      time: version.time,
+      git: version,
+    }))
+  }
+
+  function show(open: Tab, list: Row[]): void {
+    if (ui.versionHistory !== open.id) return
+    rows = list
+    selected = list[0]?.id
+  }
+
+  function reload(open: Tab): void {
+    rows = undefined
+    ;(platform.gitFolder
+      ? gitRows(open).then((list) => show(open, list))
+      : localVersions(open).then((list) => show(open, localRows(list)))
+    ).catch((error: unknown) => failed(error))
+  }
 
   $effect(() => {
     const open = tab
     if (!open || !dialog) return
     if (!dialog.open) dialog.showModal()
-    entries = undefined
-    const fileId = open.file?.id
-    ;(fileId ? versionStore().list(fileId) : Promise.resolve([]))
-      .then((list) => {
-        if (ui.versionHistory !== open.id) return
-        entries = list
-        selected = list[0]?.id
-      })
-      .catch((error: unknown) => failed(error))
+    gitPath = undefined
+    reload(open)
   })
   $effect(() => {
     if (!tab && dialog?.open) dialog.close()
+  })
+  // what the selected git version changed (git-folder.md, Version history)
+  $effect(() => {
+    const row = chosen
+    const path = gitPath
+    const name = tab?.file?.name
+    if (!row || !('git' in row) || !path || !name || summary?.id === row.id) return
+    void gitShell()
+      .then((git) => git.gitVersionSummary(path, name, row.git))
+      .then((text) => (summary = { id: row.id, text }))
+      .catch(() => (summary = { id: row.id, text: '' }))
   })
 
   function close(): void {
@@ -53,12 +109,52 @@
     notify(() => t('versionsLoadFailed', { error: messageForError(error) }), true)
   }
   /** each action closes the dialog first */
-  function act(run: (tab: Tab, entry: VersionEntry) => Promise<unknown>): void {
+  function act(run: (tab: Tab, row: Row) => Promise<unknown>): void {
     const open = tab
-    const entry = chosen
-    if (!open || !entry) return
+    const row = chosen
+    if (!open || !row) return
     close()
-    run(open, entry).catch(failed)
+    run(open, row).catch(failed)
+  }
+
+  /** a git version as a file of the tab's name */
+  async function gitFile(open: Tab, git: GitVersion): Promise<OfficeFile> {
+    const bytes = await (await gitShell()).readGitVersion(gitPath!, git)
+    return { ...open.file!, bytes, lastModified: git.time }
+  }
+
+  const preview = (open: Tab, row: Row) =>
+    'git' in row
+      ? gitFile(open, row.git).then((file) => previewFile(open, file, when.format(row.time)))
+      : previewVersion(open, row.local, when.format(row.time))
+  const compare = (open: Tab, row: Row) =>
+    'git' in row
+      ? gitFile(open, row.git).then((file) => compareFile(open, file))
+      : compareVersion(open, row.local)
+  const restore = async (open: Tab, row: Row) =>
+    'git' in row
+      ? (await gitShell()).restoreGitVersion(open, gitPath!, row.git, when.format(row.time))
+      : restoreVersion(open, row.local)
+  const nameOf = (row: Row) => ('git' in row ? (tab?.file?.name ?? '') : row.local.name)
+
+  async function editNote(): Promise<void> {
+    const open = tab
+    const row = chosen
+    if (!open || !row || !('git' in row) || !gitPath) return
+    try {
+      if (await (await gitShell()).editGitNote(gitPath, row.git)) reload(open)
+    } catch (error) {
+      failed(error)
+    }
+  }
+
+  function turnOn(): void {
+    const open = tab
+    if (!open) return
+    close()
+    void gitShell()
+      .then((git) => git.enableGitFolder(open))
+      .catch(failed)
   }
 </script>
 
@@ -79,41 +175,67 @@
       onclick={() => dialog?.close()}
     ></button>
   </div>
-  {#if tab && entries?.length}
+  {#if tab && rows?.length}
     <div class="version-list" role="radiogroup" aria-label={tab.title}>
-      {#each entries as entry (entry.id)}
+      {#each rows as row (row.id)}
         <label class="version-row">
-          <input type="radio" name="version" value={entry.id} bind:group={selected} />
-          <span>{when.format(entry.savedAt)}</span>
-          <span class="version-size">{formatBytes(entry.size, lang)}</span>
+          <input type="radio" name="version" value={row.id} bind:group={selected} />
+          <span class="version-text">
+            <span>{when.format(row.time)}</span>
+            {#if 'git' in row}
+              <span class="version-message">{row.git.message}</span>
+              {#if row.git.note}<span class="version-note">{row.git.note}</span>{/if}
+              {#if selected === row.id && summary?.id === row.id && summary.text}
+                <span class="version-note">{summary.text}</span>
+              {/if}
+            {/if}
+          </span>
+          {#if 'local' in row}
+            <span class="version-size">{formatBytes(row.local.size, lang)}</span>
+          {/if}
         </label>
       {/each}
     </div>
     <div class="gladoffice-dialog-actions">
+      {#if canTurnOn}
+        <button type="button" data-command="dialog.version-history.git-folder" onclick={turnOn}
+          >{t('gitFolderEnable')}</button
+        >
+      {/if}
+      {#if chosen && 'git' in chosen}
+        <button type="button" data-command="dialog.version-history.note" onclick={editNote}
+          >{t('versionEditNote')}</button
+        >
+      {/if}
       <button
         type="button"
         data-command="dialog.version-history.preview"
-        onclick={() =>
-          act((open, entry) => previewVersion(open, entry, when.format(entry.savedAt)))}
-        >{t('versionPreview')}</button
+        onclick={() => act(preview)}>{t('versionPreview')}</button
       >
-      {#if chosen && canCompare(tab, chosen)}
+      {#if chosen && canCompare(tab, { name: nameOf(chosen) })}
         <button
           type="button"
           data-command="dialog.version-history.compare"
-          onclick={() => act(compareVersion)}>{t('versionCompare')}</button
+          onclick={() => act(compare)}>{t('versionCompare')}</button
         >
       {/if}
       <button
         type="button"
         class="gladoffice-dialog-primary"
         data-command="dialog.version-history.restore"
-        disabled={!chosen || !canRestore(tab, chosen)}
-        onclick={() => act(restoreVersion)}>{t('versionRestore')}</button
+        disabled={!chosen || !canRestore(tab, { name: nameOf(chosen) })}
+        onclick={() => act(restore)}>{t('versionRestore')}</button
       >
     </div>
-  {:else if entries}
+  {:else if rows}
     <p class="version-none">{t('versionsNone')}</p>
+    {#if canTurnOn}
+      <div class="gladoffice-dialog-actions">
+        <button type="button" data-command="dialog.version-history.git-folder" onclick={turnOn}
+          >{t('gitFolderEnable')}</button
+        >
+      </div>
+    {/if}
   {/if}
 </dialog>
 
@@ -140,8 +262,22 @@
   .version-row:has(input:checked) {
     background: var(--bg-selected);
   }
+  .version-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .version-message,
+  .version-note {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .version-note,
+  .version-size {
+    color: var(--text-secondary);
+  }
   .version-size {
     margin-inline-start: auto;
-    color: var(--text-secondary);
   }
 </style>
