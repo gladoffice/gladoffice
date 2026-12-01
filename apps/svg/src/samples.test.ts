@@ -706,6 +706,26 @@ describe('the library in the SVG assets source', () => {
     expect(assets[2]).toMatchObject({ category: 'objects', style: 'mono-line', rig: 'parts' })
   })
 
+  const packedIndex = join(ROOT, 'apps/svg/library/index.json')
+  it.skipIf(!existsSync(packedIndex))(
+    'search finds the forest trail snow lip by cross-country',
+    async () => {
+      const lib = folder()
+      const bundle = 'bundles/nature--flat-cut.json'
+      const { fetcher } = server({
+        [`${lib}index.json`]: readJson(packedIndex),
+        [`${lib}${bundle}`]: readJson(join(dirname(packedIndex), bundle)),
+      })
+      const assets = await loadSvgAssets('en', [], base, lib, fetcher)
+      const trail = searchSvgAssets(assets, 'cross-country').find(
+        (asset) => asset.id === 'nature-winter-forest-layer-front-flat-cut',
+      )
+      expect(trail).toMatchObject({ tags: expect.arrayContaining(['cross-country']) })
+      const { bytes } = await fetchSvgAsset(trail!, fetcher)
+      expect(new TextDecoder().decode(bytes)).toContain('"cross-country"')
+    },
+  )
+
   it('a library asset names the pack its bundle came from', async () => {
     // svg-asset-library.md, 13 Provenance: the build's map from bundle to pack (packs.json)
     const lib = folder()

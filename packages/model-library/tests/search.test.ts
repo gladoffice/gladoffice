@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { provideSearchLexicon, queryPositions } from '@gladoffice/platform/search-lexicon'
 import {
+  loadCatalogue,
   search,
   searchCatalogueForAgent,
   searchForAgent,
@@ -126,6 +127,21 @@ describe('search', () => {
     ])
     // an empty query lists everything in catalogue order
     expect(ids(search(catalogue, { query: '  ' }))).toEqual(ids(catalogue.models))
+  })
+
+  it('corrected English tags find the corresponding Poly Haven models', async () => {
+    const models = await loadCatalogue('en')
+    const expected: [query: string, matches: string[]][] = [
+      ['cellar', ['polyhaven-wine-barrel-01']],
+      ['old-fashioned', ['polyhaven-lantern-01']],
+      ['pot plant', ['polyhaven-shrub-sorrel-01']],
+      ['fruit bowl', ['polyhaven-food-apple-01', 'polyhaven-food-lime-01']],
+    ]
+    for (const [query, matches] of expected) {
+      expect(ids(search(models, { query, source: 'polyhaven' })), query).toEqual(
+        expect.arrayContaining(matches),
+      )
+    }
   })
 })
 
