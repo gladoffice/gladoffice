@@ -458,7 +458,7 @@ export default {
   footerAbout: '关于',
   footerLicenses: '许可证',
   footerStyles: '风格',
-  footerKnowledge: '知识库',
+  footerHelp: 'Help',
   opensInNewTab: '在新标签页中打开',
   installTitle: '安装GladOffice',
   installIntro: '安装GladOffice后，即可从程序坞、开始菜单或主屏幕打开，在独立窗口中使用。',

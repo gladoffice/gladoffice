@@ -9,8 +9,10 @@ export const en = {
   navLicenses: 'Licenses',
   /** the style site (gladoffice.com/styles): a page per visual style */
   navStyles: 'Styles',
-  /** the Knowledge site (gladoffice.com/knowledge): apps, file formats and conversions */
-  navKnowledge: 'Knowledge',
+  /** the Help site (gladoffice.com/help): apps, file formats and conversions */
+  navHelp: 'Help',
+  /** the developer docs (gladoffice.com/docs): file formats, the CLI, MCP and AI operations */
+  navDocs: 'Docs',
   opensInNewTab: 'opens in a new tab',
 
   // Not found (404.html)
@@ -33,7 +35,7 @@ export const en = {
   versionHeading: 'Version',
   version: 'Version {version}',
   licensesPointer: 'Source code, licences and permissions: {licenses}.',
-  /** the licence line in the Styles and Knowledge sites' footer; each {…} is a licence's link */
+  /** the licence line in the Styles, Help and Docs sites' footer; each {…} is a licence's link */
   footerLicence: 'Text {text} · Pictures {pictures} · Code {code}',
   connectorPointer:
     'AI tools on your computer, such as Claude Code or Codex, can work in GladOffice through the {connector}.',
@@ -64,7 +66,7 @@ export const en = {
   templatesText: 'GladOffice’s templates are made by its contributors with the help of AI.',
   websiteTextHeading: 'Website text and prompts',
   websiteText:
-    'The text that appears only on GladOffice’s websites, the style descriptions on the Styles site and the articles on the Knowledge site, is licensed under {ccBySa}. Text that also ships in the app or the command-line tool, such as the AI guides and the in-app help, is under the Apache License 2.0 with the code.',
+    'The text that appears only on GladOffice’s websites, the style descriptions on the Styles site and the articles on the Help site, is licensed under {ccBySa}. Text that also ships in the app or the command-line tool, such as the AI guides and the in-app help, is under the Apache License 2.0 with the code.',
   promptsText:
     'The prompts that the Styles site and the app give you to copy are dedicated to the public domain under {cc0}.',
   promptsCheck:

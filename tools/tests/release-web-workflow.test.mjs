@@ -148,7 +148,7 @@ const targets = (step) => ({
   sites: /^\s*sites="([^"]+)"$/m.exec(step)?.[1].split(' '),
   configs: /^\s*configs="([^"]+)"$/m.exec(step)?.[1].split(' '),
 })
-const DEPLOY_STEP = 'Deploy the asset sites, then the three Workers'
+const DEPLOY_STEP = 'Deploy the asset sites, then the four Workers'
 
 test('the deploy job runs only for a v tag on main, in the production environment, one at a time', () => {
   // a tag whose commit is not in main's history fails before anyone is asked to approve
@@ -179,7 +179,7 @@ test('the deploy job verifies the attestation and every file before it uploads a
   assert.match(checkout, /persist-credentials: false/)
   assert.match(
     checkout,
-    /sparse-checkout: \|\s+\/package\.json\s+\/tools\/release-manifest\.mjs\s+\/wrangler\.toml\s+\/wrangler\.styles\.toml\s+\/wrangler\.knowledge\.toml\s+sparse-checkout-cone-mode: false/,
+    /sparse-checkout: \|\s+\/package\.json\s+\/tools\/release-manifest\.mjs\s+\/wrangler\.toml\s+\/wrangler\.styles\.toml\s+\/wrangler\.help\.toml\s+\/wrangler\.docs\.toml\s+sparse-checkout-cone-mode: false/,
   )
   // no install, no cache, no build: Node and Bun, the pinned wrangler, the manifest tool
   assert.doesNotMatch(deploy, /bun install|bun run|npm |npx|web-setup|actions\/cache|build:/)
@@ -230,7 +230,7 @@ test("the Cloudflare secrets reach only the deploy step, and the targets follow 
   const runbook = read('docs/deploy-cloudflare.md')
   const order = runbook.slice(
     runbook.indexOf('must exist first:'),
-    runbook.indexOf('For each one:'),
+    runbook.indexOf('Create the Pages projects'),
   )
   const subdomains = [...order.matchAll(/`([a-z0-9]+)`/g)].map((match) => match[1])
   assert.equal(subdomains.length, 9)
@@ -243,12 +243,17 @@ test("the Cloudflare secrets reach only the deploy step, and the targets follow 
     sites,
     subdomains.map((subdomain) => `${folderOf(subdomain)}:gladoffice-${subdomain}`),
   )
-  // step 8: the style site's Worker, the Knowledge site's, then the app's, as `bun run deploy`
+  // step 8: the style site's Worker, the Help site's, the docs', then the app's, as `bun run deploy`
   assert.match(
     runbook.replace(/\s+/g, ' '),
-    /deploys `wrangler\.styles\.toml`, `wrangler\.knowledge\.toml` and `wrangler\.toml`, in that order/,
+    /deploys `wrangler\.styles\.toml`, `wrangler\.help\.toml`, `wrangler\.docs\.toml` and `wrangler\.toml`, in that order/,
   )
-  assert.deepEqual(configs, ['wrangler.styles.toml', 'wrangler.knowledge.toml', 'wrangler.toml'])
+  assert.deepEqual(configs, [
+    'wrangler.styles.toml',
+    'wrangler.help.toml',
+    'wrangler.docs.toml',
+    'wrangler.toml',
+  ])
   // a Pages upload of a tag has no branch: it must say `main`, or it is only a preview
   assert.match(step, /pages deploy "\$\{site%%:\*\}" --project-name "\$\{site#\*:\}" --branch main/)
   // the owner creates the projects (step 6, 1) under these names, and the setup lists them

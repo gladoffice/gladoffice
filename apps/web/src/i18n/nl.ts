@@ -487,7 +487,7 @@ export default {
   footerAbout: 'Over',
   footerLicenses: 'Licenties',
   footerStyles: 'Stijlen',
-  footerKnowledge: 'Kennisbank',
+  footerHelp: 'Help',
   opensInNewTab: 'opent in een nieuw tabblad',
   installTitle: 'GladOffice installeren',
   installIntro:

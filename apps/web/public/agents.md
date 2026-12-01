@@ -28,7 +28,7 @@ A `.glad` file is a ZIP archive (any zip library writes one):
 
 A folder that holds these same entries as files (`mimetype`, `kind`, `document.json`,
 `pages/…`, `media/…`) is a `.glad` too: GladOffice opens and saves it as a folder, the form
-to keep in git (https://gladoffice.com/formats/glad).
+to keep in git (https://gladoffice.com/docs/file-formats/glad).
 
 The exact rules GladOffice applies are published as a JSON Schema (2020-12), generated
 from the app's own file reader: https://gladoffice.com/schema/glad.json (this version,

@@ -8,7 +8,8 @@ export default {
   navPrivacy: '개인정보 보호',
   navLicenses: '라이선스',
   navStyles: '스타일',
-  navKnowledge: '가이드',
+  navHelp: 'Help',
+  navDocs: 'Docs',
   opensInNewTab: '새 탭에서 열립니다',
 
   // Not found (404.html)
@@ -62,7 +63,7 @@ export default {
   templatesText: 'GladOffice 템플릿은 기여자들이 AI의 도움을 받아 만듭니다.',
   websiteTextHeading: '웹사이트 텍스트와 프롬프트',
   websiteText:
-    '스타일 사이트의 스타일 설명이나 가이드 사이트의 글처럼 GladOffice 웹사이트에만 게시되는 텍스트에는 {ccBySa} 라이선스가 적용됩니다. AI 가이드와 앱 내 도움말처럼 앱이나 명령줄 도구에도 포함되는 텍스트에는 코드와 마찬가지로 Apache License 2.0이 적용됩니다.',
+    'The text that appears only on GladOffice’s websites, the style descriptions on the Styles site and the articles on the Help site, is licensed under {ccBySa}. Text that also ships in the app or the command-line tool, such as the AI guides and the in-app help, is under the Apache License 2.0 with the code.',
   promptsText:
     '스타일 사이트와 앱에서 복사할 수 있도록 제공하는 프롬프트는 {cc0}에 따라 퍼블릭 도메인으로 기증됩니다.',
   promptsCheck:

@@ -74,6 +74,7 @@ packages/artboard/src/lightfield/runtime.gen.js
 packages/artboard/src/data/ooxml-shapes.ts
 packages/artboard/src/data/ooxml-warps.ts
 
-# The Knowledge site: generated icon data (scripts/make-icon-data.mjs) and its output.
-apps/styles-site/src/knowledge/lib/format-icon-data.ts
-dist-knowledge/
+# The Help site: generated icon data (scripts/make-icon-data.mjs) and its output; the docs' output.
+apps/styles-site/src/help/lib/format-icon-data.ts
+dist-help/
+dist-docs/

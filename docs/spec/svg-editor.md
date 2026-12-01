@@ -4,10 +4,10 @@
 
 **Name** (owner decision, 2026-11-14): the editor is called **SVG Vector** in the
 interface, "the SVG Vector editor" wherever an editor is named (Home, the New menu, Open
-with, the command palette, the right-click menus of SVG pictures, the CLI, MCP and skill descriptions, the Knowledge page). Other languages keep
+with, the command palette, the right-click menus of SVG pictures, the CLI, MCP and skill descriptions, the Help page). Other languages keep
 "SVG" and translate "Vector" (i18n.md, Glossary). The file format stays **SVG** wherever a
 format is meant. The URL and every internal name stay `svg`: the kind id, the new link
-`#/new/svg` (aliases `vector`, `drawing`), the Knowledge page `/apps/svg`, the package, the
+`#/new/svg` (aliases `vector`, `drawing`), the Help page `/help/apps/svg`, the package, the
 feature switch and the CLI and MCP tool names.
 
 Owner decisions, 2026-10-17 (first version), 2026-11-11 (Beta line) and 2026-11-12 (this

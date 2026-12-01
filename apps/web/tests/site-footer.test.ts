@@ -8,7 +8,7 @@ import { GITHUB_REPO, siteFooterLinks, type SiteFooterProps } from '../src/site-
 
 const labels = {
   styles: 'Styles',
-  knowledge: 'Knowledge',
+  help: 'Help',
   about: 'About',
   privacy: 'Privacy',
   licenses: 'Licenses',
@@ -21,7 +21,7 @@ const footer = (props: SiteFooterProps) =>
   JSDOM.fragment(render(components.SiteFooter, { props }).body).querySelector('footer')!
 
 describe('site footer', () => {
-  it('the site footer lists the logo, Styles, Knowledge, Licenses, Privacy, About and GitHub in that order', () => {
+  it('the site footer lists the logo, Styles, Help, Licenses, Privacy, About and GitHub in that order', () => {
     const links = siteFooterLinks({
       labels,
       link: (target) => ({ href: `/${target}`, fileHref: `${target}.html` }),
@@ -29,7 +29,7 @@ describe('site footer', () => {
     })
     expect(links.map((link) => link.id)).toEqual([
       'styles',
-      'knowledge',
+      'help',
       'licenses',
       'privacy',
       'about',
@@ -37,7 +37,7 @@ describe('site footer', () => {
     ])
     expect(links.map((link) => link.label)).toEqual([
       'Styles',
-      'Knowledge',
+      'Help',
       'Licenses',
       'Privacy',
       'About',
@@ -56,7 +56,7 @@ describe('site footer', () => {
     expect(anchors[0]!.querySelector('.gladoffice-logo-word')).not.toBeNull()
     expect(anchors.slice(1).map((a) => a.textContent)).toEqual([
       'Styles',
-      'Knowledge',
+      'Help',
       'Licenses',
       'Privacy',
       'About',
@@ -64,7 +64,7 @@ describe('site footer', () => {
     ])
     expect(anchors.filter((a) => a.getAttribute('aria-current') === 'page')).toEqual([anchors[5]])
     expect(anchors[1]!.dataset.fileHref).toBe('styles.html')
-    expect(anchors[2]!.dataset.fileHref).toBe('knowledge.html')
+    expect(anchors[2]!.dataset.fileHref).toBe('help.html')
     // only GitHub leaves the site, safely and described
     const hint = el.querySelector('.site-footer-hint')!
     expect(hint.textContent).toBe('opens in a new tab')

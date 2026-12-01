@@ -30,7 +30,8 @@
     "dist-styles/**",
     "dist-styles-thumb/**",
     "dist-styles-preview/**",
-    "dist-knowledge/**",
+    "dist-help/**",
+    "dist-docs/**",
     "**/test-results/**",
     "**/playwright-report/**",
     "scripts/drivers/**",
@@ -301,7 +302,7 @@
       }
     },
     {
-      "files": ["apps/styles-site/src/knowledge/lib/convert-map.client.js"],
+      "files": ["apps/styles-site/src/help/lib/convert-map.client.js"],
       "globals": {
         "mountConvertMap": "readonly"
       }

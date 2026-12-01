@@ -113,30 +113,36 @@ export const OPTIONAL_UI_SOURCES = [
   'packages/viewer-model/src/locales/zh.ts',
   'apps/audio/src/locales/zh.ts',
   'apps/audio/src/sound-library/locales/zh.ts',
-  'apps/styles-site/src/knowledge/i18n/zh.ts',
+  'apps/styles-site/src/help/i18n/zh.ts',
+  'apps/styles-site/src/docs/i18n/zh.ts',
 ]
 
 export const README = ['docs/i18n/README.zh-CN.md', 'docs/i18n/README.zh-TW.md']
 
 /**
- * The Knowledge site's Simplified Chinese pages (knowledge-site.md, Languages): every JSON file
- * under it gets a git-ignored twin under `${KNOWLEDGE_ZH}-TW/`
+ * The Help site's Simplified Chinese pages (help-site.md, Languages) and the developer docs'
+ * (docs-site.md, Languages): every JSON file under each gets a git-ignored twin under
+ * `<folder>-TW/`
  */
-export const KNOWLEDGE_ZH = 'apps/styles-site/src/knowledge/content/zh'
+export const HELP_ZH = 'apps/styles-site/src/help/content/zh'
+export const DOCS_ZH = 'apps/styles-site/src/docs/content/zh'
+const SITE_PAGES_ZH = [HELP_ZH, DOCS_ZH]
 
-/** Limits an override to the Knowledge pages and the Knowledge site's own words */
-const KNOWLEDGE = {
+/** Limits an override to the Help and docs pages and those sites' own words */
+const SITE_PAGES = {
   test: (path) =>
-    path.startsWith(`${KNOWLEDGE_ZH}/`) || path === 'apps/styles-site/src/knowledge/i18n/zh.ts',
+    SITE_PAGES_ZH.some((folder) => path.startsWith(`${folder}/`)) ||
+    path === 'apps/styles-site/src/help/i18n/zh.ts' ||
+    path === 'apps/styles-site/src/docs/i18n/zh.ts',
 }
 
 /**
- * Limits an override to the interface dictionaries and the Knowledge pages, which name the
+ * Limits an override to the interface dictionaries and the Help and docs pages, which name the
  * app's menus and buttons: never template text, names or search terms
  */
 const UI = {
   test: (path) =>
-    SOURCES.includes(path) || OPTIONAL_UI_SOURCES.includes(path) || KNOWLEDGE.test(path),
+    SOURCES.includes(path) || OPTIONAL_UI_SOURCES.includes(path) || SITE_PAGES.test(path),
 }
 
 /** the globe's city and place names (fly-through.md, City stops, Places on the globe) */
@@ -551,8 +557,8 @@ export const OVERRIDES = [
   // use and a combination, never Apply or Group. These come last, so they win (see above).
   ['应用', '應用', /packages\/templates\//],
   ['组合', '組合', /packages\/templates\//],
-  // The Knowledge pages say app far more often than Apply; OpenCC's word reads as both.
-  ['应用', '應用', KNOWLEDGE],
+  // The Help and docs pages say app far more often than Apply; OpenCC's word reads as both.
+  ['应用', '應用', SITE_PAGES],
 ]
 
 let converter
@@ -694,17 +700,16 @@ export function generated() {
       source.endsWith('.json') ? convertJson(text, source) : convertModule(text, source),
     ]
   })
-  const knowledge = join(ROOT, KNOWLEDGE_ZH)
-  if (existsSync(knowledge))
-    for (const rel of readdirSync(knowledge, { recursive: true }).map(String).sort()) {
+  for (const folder of SITE_PAGES_ZH) {
+    const pages = join(ROOT, folder)
+    if (!existsSync(pages)) continue
+    for (const rel of readdirSync(pages, { recursive: true }).map(String).sort()) {
       if (!rel.endsWith('.json')) continue
-      const source = `${KNOWLEDGE_ZH}/${rel.split('\\').join('/')}`
+      const source = `${folder}/${rel.split('\\').join('/')}`
       const text = readFileSync(join(ROOT, source), 'utf8')
-      out.push([
-        source.replace(`${KNOWLEDGE_ZH}/`, `${KNOWLEDGE_ZH}-TW/`),
-        convertJson(text, source),
-      ])
+      out.push([source.replace(`${folder}/`, `${folder}-TW/`), convertJson(text, source)])
     }
+  }
   const [from, to] = README
   const name = from.split('/').pop()
   out.push([to, convertMarkdown(readFileSync(join(ROOT, from), 'utf8'), name)])

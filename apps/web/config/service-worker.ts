@@ -52,8 +52,8 @@ const FONTS = ${JSON.stringify(fonts)}.map(site => new URL(site, SCOPE).href);
 // the converter (convert/) and this release's modules in it; the OCR language files
 // (pdf/tessdata/) and this release's folder of them
 const CONVERT = new URL('convert/', SCOPE).href;
-// its files: the module list and the module folders (<module>.<hash>/); the Knowledge site's
-// conversion pages beside them (/convert/<a>-to-<b>, its own Worker) are the network's
+// its files: the module list and the module folders (<module>.<hash>/); nothing else lives
+// under /convert/ (the Help site's conversion pages are /help/conversions/…, SITE_SECTION)
 const CONVERTER_FILE = /^(?:manifest\\.json$|[\\w-]+\\.\\w+\\/)/;
 const CONVERTER = ${JSON.stringify(onUse.converter)}.map(folder => new URL(folder, SCOPE).href);
 const OCR = new URL('pdf/tessdata/', SCOPE).href;
@@ -63,8 +63,10 @@ const OCR_FOLDER = ${JSON.stringify(onUse.ocr)} && new URL(${JSON.stringify(onUs
 const HEAVY = ${JSON.stringify(onUse.heavy ?? [])}.map(h => ({ root: new URL(h.path + '/', SCOPE).href, folder: h.folder && new URL(h.folder, SCOPE).href, cache: 'gladoffice-' + h.path }));
 const SHELL = ${JSON.stringify(shellFiles)}.map(path => new URL(path, SCOPE).href);
 const ALLOWED = new Set(${JSON.stringify(assets)}.map(path => new URL(path, SCOPE).href));
-// the style site deployed beside the app (docs/spec/styles-site.md): always the network's
-const STYLE_SITE = new URL('styles/', SCOPE).href;
+// the style site, the Help site and the developer docs deployed beside the app, each with the
+// language first (/styles/…, /de/styles/…; docs/spec/architecture.md, Hosting): always the
+// network's
+const SITE_SECTION = /^(?:[a-z]{2}(?:-[A-Z]{2})?\\/)?(?:styles|help|docs)(?:\\/|$)/;
 // the build's content-hashed or versioned folders: a file there never changes
 const BUILT = ['assets/', 'pdfjs/'].map(folder => new URL(folder, SCOPE).href);
 // The mobile app registers sw.js?sites (docs/spec/mobile.md, Offline): it serves its own
@@ -230,7 +232,7 @@ self.addEventListener('fetch', event => {
   // Request URLs keep the fragment, so a reload of the hash-routed shell
   // (e.g. /#/home) must still match the scope and cached asset URLs.
   url.hash = '';
-  if (url.origin + url.pathname === STYLE_SITE.slice(0, -1) || url.href.startsWith(STYLE_SITE)) return;
+  if (url.href.startsWith(SCOPE.href) && SITE_SECTION.test(url.href.slice(SCOPE.href.length).split('?')[0])) return;
   // a video card's clip goes to the network: browsers fetch video in ranges, which a cache
   // cannot hold (docs/spec/architecture.md, Templates, Motion previews)
   if (request.method === 'GET' && !url.search && !url.pathname.endsWith('.mp4') && (TEMPLATES && url.href.startsWith(TEMPLATES) || PICTURES.some(site => url.href.startsWith(site)))) {

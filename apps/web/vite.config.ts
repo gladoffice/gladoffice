@@ -76,7 +76,7 @@ export default defineConfig(({ command }) => ({
   plugins: [
     // the template pictures and hosted fonts come from release packs: fail before bundling
     packedFiles(repoRoot, sparse),
-    // the style and Knowledge sites from dist-styles/ and dist-knowledge/ on the paths a deploy
+    // the style, Help and docs sites from dist-styles/, dist-help/ and dist-docs/ on the paths a deploy
     // routes to their Workers (docs/spec/styles-site.md, Local review)
     localSites(repoRoot),
     translationsPlugin(),

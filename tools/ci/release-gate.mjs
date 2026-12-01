@@ -91,7 +91,7 @@ export function isProduct(path, config = CONFIG) {
   )
 }
 
-/** whether a product file belongs to the style or Knowledge site alone */
+/** whether a product file belongs to the style, Help or docs site alone */
 export function isSiteFile(path, config = CONFIG) {
   return config.sitesPaths.some((prefix) =>
     prefix.endsWith('/') ? path.startsWith(prefix) : path === prefix,

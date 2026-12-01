@@ -2,7 +2,7 @@
 /**
  * Today's style at build time (docs/spec/styles-site.md, Today's style, Delivery): the inline
  * head script and the files under /styles/t/, from the site data. Pure: the style site's pages
- * (lib/data.ts) and the Knowledge site's data script (scripts/knowledge-data.ts) build the same
+ * (lib/data.ts) and the Help site's data script (scripts/help-data.ts) build the same
  * head from the same data, so both name the same theme sheets.
  */
 import { createHash } from 'node:crypto'

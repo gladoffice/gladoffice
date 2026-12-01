@@ -14,7 +14,7 @@ that sees your documents, no account and no analytics.
 
 - Use it: **<https://gladoffice.com>** (also installable as an app, below)
 - Style library: <https://gladoffice.com/styles> · Guides to the apps and formats:
-  <https://gladoffice.com/knowledge>
+  <https://gladoffice.com/help> · For developers and AI agents: <https://gladoffice.com/docs>
 - Status: **Alpha** (`1.0.0-alpha.1`). Expect rough edges; keep copies of important
   files. See [Release status](#release-status).
 
@@ -240,7 +240,7 @@ Before changing anything, read:
 - **Content.** Templates are MIT ([packages/templates/LICENSE](packages/templates/LICENSE)).
   Pictures are CC0-1.0. Music library scores are CC0-1.0; the synthesizer, instrument
   parameters and sound-effect recipes are Apache-2.0 with the code. The text that appears
-  only on our websites (style descriptions, Knowledge articles) is CC BY-SA 4.0; prompts to
+  only on our websites (style descriptions, Help articles) is CC BY-SA 4.0; prompts to
   copy are CC0-1.0. Outside material comes only from CC0,
   public-domain or no-restriction sources ([docs/spec/assets-sources.md](docs/spec/assets-sources.md));
   never CC-BY or CC-BY-SA. Fonts keep their own licences (mostly SIL OFL 1.1). Changes to

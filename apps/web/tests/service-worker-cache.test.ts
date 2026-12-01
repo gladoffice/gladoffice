@@ -209,16 +209,23 @@ describe('service worker across a release', () => {
     }
   })
 
-  it('leaves the style site to the network', async () => {
+  it('leaves the style site, the Help site and the docs to the network', async () => {
     // even a style-site file the build listed (it never should) is not answered
     const next = worker('v2', ['styles/index.html', 'styles/_astro/site.css'], new Map())
     await next.install()
     for (const path of [
+      'styles',
       'styles/',
       'styles/index.html',
-      'styles/zh/woodcut',
+      'zh/styles/woodcut',
       'styles/_astro/site.css',
       'styles/?era=1920s',
+      'help',
+      'help/apps/pdf',
+      'de/help/formats/docx',
+      'docs',
+      'docs/cli',
+      'zh-TW/docs/mcp',
     ]) {
       expect(await next.navigate(path), path).toBeUndefined()
       expect(await next.respond(path), path).toBeUndefined()
@@ -583,13 +590,13 @@ describe('service worker across a release', () => {
       await expect(next.get(`${writer}soffice.js`)).rejects.toThrow('Failed to fetch')
     })
 
-    it("leaves the Knowledge site's conversion pages beside the converter to the network", async () => {
+    it("leaves the Help site's conversion pages and paths beside the converter to the network", async () => {
       const stores = new Map<string, MemoryCache>()
       const next = release('v2', stores)
       await next.activate()
       // the bare /convert is the app's Batch convert page now (shell.md, Batch convert page)
       for (const path of [
-        'conversions',
+        'help/conversions',
         'convert/docx-to-pdf',
         'convert/7z-to-zip',
         'de/convert/a-to-b',

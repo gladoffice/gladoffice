@@ -227,9 +227,10 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
   plain content type. A `vbaProject` part is never written into an `.xlsx`. The removal is
   one helper for Docs, Sheets and the CLI: `dropMacros` in `@gladoffice/ooxml-repair`
   (with `hasMacros`).
-- **Home and Knowledge.** The Sheets card's lists and the format bubbles come from the
-  registry and show `.gladsheet`; Knowledge has `formats/gladsheet` (structure of
-  `formats/gladdoc.json`), linked from XLSX and GLADDOC.
+- **Home and Help.** The Sheets card's lists and the format bubbles come from the
+  registry and show `.gladsheet`; Help has `formats/gladsheet` (structure of
+  `formats/gladdoc.json`), linked from XLSX and GLADDOC, with its "Technical specification"
+  link to `/docs/file-formats/gladsheet` (docs-site.md).
 
 ## CLI and MCP
 

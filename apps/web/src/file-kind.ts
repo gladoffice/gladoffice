@@ -60,7 +60,7 @@ export const NEW_DECK: DesignBlank = { width: 1920, height: 1080, kind: 'deck' }
  * Home's create cards, in the spec's order. A category is an editor, or an editor
  * opened on a particular blank: Website & App is the design editor on a website canvas.
  * Each has three lists, the one source of what an editor opens, saves and exports
- * (docs/spec/shell.md, Format bubbles): Home's bubbles and the Knowledge site read them.
+ * (docs/spec/shell.md, Format bubbles): Home's bubbles and the Help site read them.
  */
 export interface HomeCategory {
   /** `movie` is Video, the design editor on a video: `video` is the Video viewer's kind */

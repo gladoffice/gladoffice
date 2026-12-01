@@ -118,7 +118,8 @@ packages/templates/.render/
 /apps/sheets/src/renderer/i18n/app/zh-TW.ts
 /apps/sheets/src/renderer/i18n/dialogs/zh-TW.ts
 /apps/styles-site/src/i18n/zh-TW.ts
-/apps/styles-site/src/knowledge/i18n/zh-TW.ts
+/apps/styles-site/src/help/i18n/zh-TW.ts
+/apps/styles-site/src/docs/i18n/zh-TW.ts
 /apps/web/site/zh-TW.ts
 /apps/web/src/i18n/zh-TW.ts
 /packages/ai-web/src/agent-attachments-locales/zh-TW.ts
@@ -161,7 +162,8 @@ packages/templates/.render/
 /apps/styles-site/src/guides/motion/zh-TW.json
 /packages/model-library/translations/zh-TW.json
 /apps/svg/samples/translations/zh-TW.json
-/apps/styles-site/src/knowledge/content/zh-TW/
+/apps/styles-site/src/help/content/zh-TW/
+/apps/styles-site/src/docs/content/zh-TW/
 # Template translation shards, zh-TW included (scripts/build-translations.mjs)
 packages/templates/generated/
 
@@ -177,7 +179,8 @@ packages/stylepick/review/
 /dist-style-bundles/
 /dist-styles-thumb/
 /dist-styles-preview/
-/dist-knowledge/
+/dist-help/
+/dist-docs/
 
 # The real-file test corpus: fetched by `bun run corpus:fetch`, never committed (fixtures/corpus/README.md).
 # This covers docx/, xlsx/, other/ and word-pdf/ (Word's own PDFs of corpus files, only from a local copy).

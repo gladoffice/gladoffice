@@ -947,7 +947,7 @@ it("Home's footer is the site footer with every link in a new tab", async () => 
   expect(logo!.hasAttribute('target')).toBe(false)
   expect(links.map((link) => link.textContent)).toEqual([
     'Styles',
-    'Knowledge',
+    'Help',
     'Licenses',
     'Privacy',
     'About',
@@ -955,7 +955,7 @@ it("Home's footer is the site footer with every link in a new tab", async () => 
   ])
   expect(links.map((link) => link.getAttribute('href'))).toEqual([
     'styles/',
-    'knowledge',
+    'help',
     'licenses',
     'privacy',
     'about',

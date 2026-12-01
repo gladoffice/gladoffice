@@ -1825,7 +1825,7 @@
       "surface": "settings",
       "defined": "apps/web/src/components/InfoMenu.svelte",
       "tests": [
-        "apps/web/tests/components/info-menu.test.ts › the Information menu lists Styles, Knowledge, Licenses, Privacy and About in the interface language",
+        "apps/web/tests/components/info-menu.test.ts › the Information menu lists Styles, Help, Licenses, Privacy and About in the interface language",
         "apps/web/tests/components/info-menu.test.ts › the Information menu is a menu button: arrow keys move, Escape closes and returns the focus",
         "e2e/web/site-pages.spec.ts › the Information menu opens on hover, by keyboard and by tap and links the pages in the interface language"
       ],

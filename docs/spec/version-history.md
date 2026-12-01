@@ -193,9 +193,9 @@ End to end (`e2e/web/version-history.spec.ts`, Chromium, in the batch E2E run):
 - and the File menu row in `e2e/web/file-menu-actions.spec.ts` (every editor's entry opens the
   dialog).
 
-## Knowledge site
+## Help site
 
-The Knowledge hub (`apps/styles-site/src/knowledge/content/en/pages.json`, "Working across the
+The Help hub (`apps/styles-site/src/help/content/en/pages.json`, "Working across the
 apps", after Commands) says what Version history… keeps and does, and the Document and PDF app
 pages name Compare with current in their compare cards (2026-11-22, English; the translations
-follow the Knowledge site's process, knowledge-site.md, Languages).
+follow the Help site's process, help-site.md, Languages).

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Batch convert's "Which formats are supported?" map (docs/spec/conversions.md, 10.8): the
-// Knowledge site's conversion map, shared, tied to the converter.
+// Help site's conversion map, shared, tied to the converter.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'

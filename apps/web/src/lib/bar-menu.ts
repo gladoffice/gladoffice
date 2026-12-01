@@ -4,7 +4,7 @@
  * holds every icon of the bar. Its rows act directly, or open a submenu (Information,
  * Language) on hover, tap or keyboard. It wires the markup TopBar.svelte renders, in the app
  * and, through the static pages' script, on the static pages, the style site and the
- * Knowledge site; framework-free for that reason.
+ * Help site and the developer docs; framework-free for that reason.
  */
 import { HoverMenu } from './hover-menu'
 

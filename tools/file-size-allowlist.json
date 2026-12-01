@@ -11,7 +11,7 @@
   "apps/pdf/src/engine/text/commands/partialEdit.ts": 1737,
   "apps/sheets/src/renderer/print-html.ts": 1118,
   "apps/sheets/src/renderer/styles.css": 4590,
-  "apps/styles-site/src/knowledge/styles/knowledge.css": 1548,
+  "apps/styles-site/src/help/styles/help.css": 1548,
   "apps/styles-site/src/styles/site.css": 3519,
   "apps/svg/src/styles/global.css": 3888,
   "packages/agent-core/tests/loop.test.ts": 2246,

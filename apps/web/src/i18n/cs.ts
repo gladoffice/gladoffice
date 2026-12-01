@@ -482,7 +482,7 @@ export default {
   footerAbout: 'O aplikaci',
   footerLicenses: 'Licence',
   footerStyles: 'Styly',
-  footerKnowledge: 'Znalostní báze',
+  footerHelp: 'Help',
   opensInNewTab: 'otevře se na nové kartě',
   installTitle: 'Nainstalovat GladOffice',
   installIntro:

@@ -123,7 +123,7 @@ test("the bar's icons are in the Menu on a phone and in the bar on a wide screen
   await expect(bar.locator('#about-button, #info-button, .site-nav-tool')).toHaveCount(0)
 
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/styles/zh/gouache-flat')
+  await page.goto('/zh/styles/gouache-flat')
   for (const icon of [...icons, '.site-navigation-button'])
     await expect(bar.locator(icon), icon).toBeHidden()
   // the style page's own tools stay in the bar
@@ -132,14 +132,14 @@ test("the bar's icons are in the Menu on a phone and in the bar on a wide screen
   const list = bar.locator('#bar-menu-list')
   await expect(list).toBeVisible()
   // the site links first, Styles current, then the bar's icons
-  await expect(list.locator('a.bar-menu-page')).toHaveCount(6)
+  await expect(list.locator('a.bar-menu-page')).toHaveCount(7)
   await expect(list.locator('a.bar-menu-page[aria-current="page"]')).toHaveAttribute(
     'href',
-    '/styles/zh/',
+    '/zh/styles/',
   )
   const theme = list.locator('[data-theme-item]')
   const github = list.locator('[data-github]')
-  await expect(list.locator('[data-bar-item]:visible')).toHaveCount(10)
+  await expect(list.locator('[data-bar-item]:visible')).toHaveCount(11)
   await expect(list.locator('[data-bar-item]:visible').last()).toHaveAttribute('data-github', '')
   await expect(list.locator('a[data-bar-item][href="/#/install"]')).toBeVisible()
   for (const item of [theme, github]) {

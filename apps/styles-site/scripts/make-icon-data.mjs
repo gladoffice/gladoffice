@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Writes src/knowledge/lib/format-icon-data.ts (docs/spec/knowledge-site.md, Icons): the
+ * Writes src/help/lib/format-icon-data.ts (docs/spec/help-site.md, Icons): the
  * Lucide glyphs (ISC) the format icons, app tiles and pages draw, and the label letters
  * (Barlow Semi Condensed Bold, OFL, from the font site's files in packages/fonts/hosted) as
  * plain path data, so format-icon.ts needs no dependency and its SVG no font. The glyphs are
@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = join(SITE, '..', '..')
-const OUT = join(SITE, 'src', 'knowledge', 'lib', 'format-icon-data.ts')
+const OUT = join(SITE, 'src', 'help', 'lib', 'format-icon-data.ts')
 const require = createRequire(join(REPO, 'package.json'))
 
 /** the icon module's glyphs: categories, app tiles and page furniture */
@@ -38,7 +38,7 @@ const BASE = [
 
 /** every `glyph` the content of any language names, with the files that name it */
 function contentGlyphs() {
-  const dir = join(SITE, 'src', 'knowledge', 'content')
+  const dir = join(SITE, 'src', 'help', 'content')
   const found = new Map()
   const walk = (d) => {
     if (!existsSync(d)) return
@@ -147,7 +147,7 @@ export const LETTERS: Record<string, [number, string]> = ${JSON.stringify(letter
 if (process.argv.includes('--check')) {
   const now = existsSync(OUT) ? readFileSync(OUT, 'utf8') : ''
   if (now !== out) {
-    console.error('src/knowledge/lib/format-icon-data.ts is out of date: run scripts/make-icon-data.mjs')
+    console.error('src/help/lib/format-icon-data.ts is out of date: run scripts/make-icon-data.mjs')
     process.exit(1)
   }
 } else if (!existsSync(OUT) || readFileSync(OUT, 'utf8') !== out) writeFileSync(OUT, out)

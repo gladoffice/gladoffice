@@ -8,7 +8,8 @@ export default {
   navPrivacy: 'Privacidade',
   navLicenses: 'Licenças',
   navStyles: 'Estilos',
-  navKnowledge: 'Guias',
+  navHelp: 'Help',
+  navDocs: 'Docs',
   opensInNewTab: 'abre em uma nova aba',
 
   // Not found (404.html)
@@ -64,7 +65,7 @@ export default {
   templatesText: 'Os modelos do GladOffice são feitos por seus colaboradores com a ajuda de IA.',
   websiteTextHeading: 'Textos dos sites e prompts',
   websiteText:
-    'Os textos que aparecem apenas nos sites do GladOffice (as descrições de estilos no site de estilos e os artigos no site de guias) são licenciados sob a {ccBySa}. Os textos distribuídos também com o aplicativo ou a ferramenta de linha de comando, como os guias de IA e a ajuda integrada ao aplicativo, são licenciados junto com o código sob a Apache License 2.0.',
+    'The text that appears only on GladOffice’s websites, the style descriptions on the Styles site and the articles on the Help site, is licensed under {ccBySa}. Text that also ships in the app or the command-line tool, such as the AI guides and the in-app help, is under the Apache License 2.0 with the code.',
   promptsText:
     'Os prompts que você pode copiar no site de estilos e no aplicativo são dedicados ao domínio público sob a {cc0}.',
   promptsCheck:

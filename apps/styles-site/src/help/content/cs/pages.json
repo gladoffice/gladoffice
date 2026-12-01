@@ -1,0 +1,171 @@
+{
+  "hub": {
+    "title": "GladOffice Help: aplikace, formáty a převody | GladOffice",
+    "description": "Co umí aplikace GladOffice, co znamenají běžné formáty souborů, jak je otevřít a jak je převádět přímo v prohlížeči bez nahrávání.",
+    "h1": "Aplikace, formáty souborů a převody",
+    "lead": "Co dělají jednotlivé aplikace GladOffice, které soubory otevírají a ukládají, co je formát souboru a jak jeden formát převést na jiný.",
+    "sections": [
+      {
+        "h2": "Práce napříč aplikacemi",
+        "list": [
+          {
+            "text": "Otevřete soubor pomocí Ctrl+O (na Macu ⌘O) nebo ho přetáhněte kamkoli do okna. Podle přípony se otevře ve správné aplikaci na samostatné kartě. Pokud skryjete nadpis domovské stránky, totéž udělá tlačítko **+** za kartami."
+          },
+          {
+            "text": "Ctrl+K (⌘K) otevře nabídku **Příkazy**: nový dokument libovolného typu, dávkový převod, otevření, uložení, přepnutí karty, změna motivu a jazyka. V Dokumentu a Tabulce vloží Ctrl+K odkaz, v Návrhu otevře příkazy tohoto editoru."
+          },
+          {
+            "text": "V nabídce Soubor každého editoru najdete položku **Historie verzí…**. Při každém uložení zůstane v tomto prohlížeči nebo v desktopové aplikaci kopie dokumentu. Uchovává se posledních 20 uložení každého dokumentu, celkem nejvýše 200 MiB. Vyberte verzi a stisknutím tlačítka **Náhled** ji otevřete na nové kartě vedle dokumentu. Tlačítkem **Obnovit** ji znovu otevřete na aktuální kartě, zatím bez uložení. Nic se tedy nezmění, dokud ji neuložíte. V aplikacích [Dokument](apps/doc) a [PDF](apps/pdf) ukáže příkaz **Porovnat s aktuální verzí**, co se od daného uložení změnilo."
+          },
+          {
+            "text": "Editory se seznamem zkratek (Dokument, Tabulka, Prezentace, PDF, Návrh, Web a aplikace, Video, Obrázek, Vektorový editor SVG a Hudba a noty) mají na spodní liště hned před ovládáním měřítka tlačítko **Klávesové zkratky**. Je-li k dispozici zkratka pro otevření seznamu, uvidíte ji v popisku: `?`, v aplikaci Dokument pak Ctrl+/ (⌘/)."
+          },
+          {
+            "text": "Zkratky pro změnu měřítka jsou v PDF a editorech s plátnem stejné (Prezentace, Návrh, Web a aplikace, Video, Obrázek, Vektorový editor SVG a Hudba a noty): Ctrl+= přiblíží, Ctrl+− oddálí, Ctrl+0 přizpůsobí celou stránku či plátno oknu, Ctrl+Alt+0 je přizpůsobí šířce okna a Ctrl+Alt+1 zobrazí 100 %. Měřítko změní i Ctrl+kolečko nebo sevření či roztažení prstů na touchpadu. Na Macu použijte místo Ctrl klávesu ⌘."
+          },
+          {
+            "text": "V editorech pro návrhy, weby a aplikace, prezentace, video, obrázky a vektorovou grafiku SVG se nad plátnem objeví posuvníky, když stránku nevidíte celou. Přetažením jezdce posunete pohled. Kliknutím vedle něj se posunete zhruba o jednu obrazovku."
+          },
+          {
+            "text": "Poslední karta na domovské stránce, **Dávkový převod**, převede najednou více souborů do jednoho společného formátu nebo do různých formátů podle typu."
+          },
+          {
+            "text": "Na domovské stránce najdete pod **Další prohlížeče** deset prohlížečů a **Hex**, který bez ohledu na typ souboru zobrazuje jeho bajty (**Otevřít soubor hexadecimálně**)."
+          },
+          {
+            "text": "Na začátku knihovny šablon najdete šablony, které nejspíš využije nejvíce lidí. Šablona pro určitou příležitost se posouvá výš, když se blíží její datum. U nejvýznamnějších příležitostí, jako jsou Vánoce, čínský nový rok, Black Friday nebo svátek díválí, začíná posun šest týdnů předem. U většiny ostatních se šablony začnou posouvat dva týdny předem, u mezinárodních a osvětových dnů týden předem. Šablona pro příležitost slavenou jen v některých oblastech se v ostatních posune méně. Rozhoduje jazyk prohlížeče. Pořadí se určuje přímo v prohlížeči, nic se neodesílá."
+          },
+          {
+            "text": "Bez hledaného výrazu zobrazí knihovny obrázků, prvků SVG a zvukových efektů vše, jednu kategorii za druhou. V každé kategorii jsou nejdřív položky použité v největším počtu šablon, po nich ty nejnovější. Při vyhledávání mají přednost nejvýstižnější výsledky."
+          },
+          {
+            "text": "Každou kartu i sekci domovské stránky můžete skrýt nebo přesunout. Skryté položky najdete v nabídce **Skryté**. Nastavení › **Obnovit výchozí rozložení domovské stránky** vrátí rozložení do stavu při první návštěvě."
+          },
+          {
+            "text": "**Nastavení** otevřete ozubeným kolečkem na horní liště. Změny se projeví ihned. **Vaše jméno** se používá u anotací v PDF a u komentářů v Návrhu a Prezentaci. V části **Animace** můžete použít nastavení systému, vše povolit, omezit nebo vypnout. Určíte také, zda se zobrazí nadpis domovské stránky a popisy karet a zda v prohlížeči prostřední tlačítko otevře odkaz na nové kartě."
+          },
+          {
+            "text": "V části Nastavení › **Zálohovat** najdete **Exportovat nastavení**, který uloží volby, rozložení domovské stránky, motiv, jazyk a předvolby jednotlivých editorů do souboru. Volba **Importovat nastavení…** je obnoví na tomto nebo jiném zařízení. Klíče poskytovatelů AI se nikdy neexportují. V prohlížeči může export obsahovat i dokumenty uložené v tomto prohlížeči."
+          },
+          {
+            "text": "**Informace** na horní liště odkazují na stránky Styly, Znalostní báze, Licence, Soukromí a O aplikaci. Každá se otevře na nové kartě, takže vaše soubory zůstanou otevřené."
+          },
+          {
+            "text": "**Stahování a úložiště** porovnává aplikaci pro počítač s plnou a odlehčenou instalací webové aplikace. Ukazuje, kolik místa zabírají offline soubory GladOffice; možnost **Smazat offline soubory** je odstraní. V aplikaci pro počítač tlačítko otevře **Aktualizace a úložiště**."
+          },
+          {
+            "text": "Na obrazovce široké 650 px nebo méně se tlačítka horní lišty skryjí pod jediné tlačítko **Nabídka**."
+          }
+        ]
+      },
+      {
+        "h2": "Ovládání pomocí klávesnice",
+        "list": [
+          {
+            "text": "Prvním prvkem, na který na stránce přejdete klávesou Tab, je odkaz **Přejít přímo do editoru** (na úvodní stránce **Přejít přímo na obsah**). Odkaz je vidět jen tehdy, když je na něm fokus. Jeho aktivací přeskočíte horní lištu a přejdete na tlačítko **Soubor** v otevřeném editoru."
+          },
+          {
+            "text": "Klávesou F6 přesunete fokus odkudkoli v otevřeném editoru na jeho kartu na horní liště a z horní lišty zpět na tlačítko **Soubor** v editoru. Pokud si prohlížeč vyhrazuje F6 pro sebe, stiskněte Ctrl+F6. Tuto zkratku využijete tam, kde má Tab jinou funkci: v dokumentu vloží tabulátor, v tabulce přejde na další buňku a v editoru kódu zvětší odsazení."
+          },
+          {
+            "text": "Klávesami Tab a Shift+Tab projdete všechny ovládací prvky v pořadí čtení: horní lištu, řádek s nabídkou Soubor a panel nástrojů nebo pás karet editoru, jeho panely, dokument a stavový řádek. Z tlačítka **Soubor** vás Shift+Tab vrátí na horní lištu. Tlačítka, která se zobrazí po najetí ukazatelem, například Duplikovat, Skrýt a Odstranit u miniatury snímku, se zobrazí i tehdy, když některé z nich získá fokus. Na horní liště klávesou Delete zavřete kartu, na které je fokus."
+          },
+          {
+            "text": "Escape zavře otevřenou nabídku, překryvný panel nebo dialogové okno, vždy nejdříve to nejhlouběji vnořené. Fokus se vrátí na prvek, kterým jste je otevřeli."
+          },
+          {
+            "text": "Karty pásu karet v aplikacích [Dokument](apps/doc) a [PDF](apps/pdf), karty inspektoru v aplikaci [Vektorová grafika SVG](apps/svg) a karty panelů v aplikaci [Hudba a noty](apps/music) tvoří v každé skupině jedinou zastávku pro Tab. Šipkami Left a Right přecházíte mezi kartami (v jazycích psaných zprava doleva obráceně). Home a End přejdou na první a poslední kartu, Enter nebo Space vybranou kartu otevře."
+          },
+          {
+            "text": "Z klávesnice můžete ovládat i řádky, na které obvykle klikáte: název vrstvy ve Vektorové grafice SVG a název záložky nebo komentář v aplikaci PDF. Klávesou Enter nebo Space položku vyberete (záložka vás přenese na příslušnou stránku). Pomocí F2 ji přejmenujete nebo upravíte stejně jako dvojitým kliknutím."
+          }
+        ]
+      },
+      {
+        "h2": "AI s vlastním programovacím agentem",
+        "paragraphs": [
+          "V části **Nastavení AI** propojí poskytovatel **Místní agent (ACP)** panel AI s programovacím agentem, kterého máte nainstalovaného na počítači a ke kterému jste přihlášeni. Používá se tak předplatné agenta namísto klíče API. GladOffice spustí agenta až po stisknutí tlačítka Odeslat. Agent upravuje otevřený dokument prostřednictvím serveru MCP sady GladOffice. Každou úpravu můžete vrátit zpět a případné žádosti agenta o oprávnění se zobrazí v panelu."
+        ],
+        "list": [
+          {
+            "text": "Místní agenti jsou vypnutí, dokud je nepovolíte v nastavení, které webová stránka nemůže změnit. Na webu otevřete nastavení rozšíření GladOffice v prohlížeči (v nastavení AI najdete tlačítko **Otevřít nastavení rozšíření**) a zapněte volbu **Povolit GladOffice používat místní agenty AI**. V desktopové aplikaci najdete stejný přepínač v nastavení AI pod položkou **Místní agenti v tomto počítači**. Potom zaškrtněte agenty, které smí GladOffice spouštět."
+          },
+          {
+            "text": "Po zapnutí se zobrazí upozornění, které potvrdíte tlačítkem **Rozumím**. Webu gladoffice.com musíte důvěřovat, protože jeho kód může spustit zaškrtnuté agenty a odpovídat na jejich žádosti o oprávnění. Podmínky poskytovatele agenta musí umožňovat použití vašeho předplatného v aplikaci třetí strany. Někteří poskytovatelé to nepovolují. Předplatné Claude zde nelze použít."
+          },
+          {
+            "text": "V seznamu jsou Codex (prostřednictvím adaptéru ACP `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode a Kimi Code. Do pole **Vlastní agent** můžete zadat příkaz pro spuštění libovolného jiného agenta, který podporuje ACP. Pokud se agenta nepodaří najít, zobrazí se v nastavení AI příkaz k instalaci a příkaz k přihlášení, každý s tlačítkem **Kopírovat**."
+          },
+          {
+            "text": "Na webu potřebuje místní agent rozšíření GladOffice pro prohlížeč a konektor. Desktopové aplikaci stačí konektor. Příkaz k jeho nastavení najdete v nastavení AI: `npx gladoffice setup`. Mobilní aplikace místní agenty nepodporuje."
+          },
+          {
+            "text": "Příkazy Zkontrolovat pravopis a Přeložit snímek na panelu nástrojů snímku se obracejí přímo na poskytovatele. Pokud je poskytovatelem místní agent, jsou proto skryté."
+          }
+        ]
+      },
+      {
+        "h2": "Zkopírujte pokyn do vlastního nástroje AI",
+        "paragraphs": [
+          "Některá předplatná AI nedovolují, aby nástroj ovládala jiná aplikace. Pokyn do něj ale můžete vložit sami. V části **Nastavení AI** vyberte jako poskytovatele **Kopírovat pokyn pro vlastní nástroj AI (připojený ke GladOffice přes MCP)**. GladOffice pak neodesílá žádné požadavky AI ani nespouští agenta. Každá akce AI včetně tlačítka Odeslat na panelu AI zkopíruje pokyn, který vložíte do svého nástroje AI. Ten čte a upravuje otevřený dokument přes server MCP v GladOffice."
+        ],
+        "list": [
+          {
+            "text": "V pokynu je uvedena otevřená karta a případně i váš výběr. Nástroj AI se z něj dozví, které nástroje GladOffice má použít. Na konci je váš požadavek. Pokyn nikdy neobsahuje text dokumentu. Ten si nástroj AI načte sám. Každý jeho zásah se projeví jako úprava v otevřené kartě a můžete ho vrátit příkazem Zpět."
+          },
+          {
+            "text": "Pokyn se zobrazí v okně. Můžete ho upravit a tlačítkem **Zkopírovat znovu** ho ještě jednou zkopírovat. Okno se po 5 sekundách samo zavře, pokud na něj nenajedete ukazatelem nebo do něj nezačnete psát. Pokud se kopírování nezdaří, okno to oznámí a zůstane otevřené."
+          },
+          {
+            "text": "Váš nástroj AI potřebuje konektor GladOffice nastavený příkazem `npx gladoffice setup`. Karta GladOffice musí zůstat otevřená. Pokud se k ní nástroj nedostane, pokyn ho vybídne, aby vám vysvětlil, jak se připojit. U tohoto poskytovatele jsou stejně jako u místního agenta skryté příkazy Zkontrolovat pravopis, Přeložit snímek a Vygenerovat sémantický kód. Mobilní aplikace tohoto poskytovatele nenabízí."
+          }
+        ]
+      },
+      {
+        "h2": "Vestavěné modely AI",
+        "paragraphs": [
+          "Některé nástroje spouštějí model AI přímo ve vašem zařízení. Prohlížeč při prvním použití nástroje jednou stáhne příslušný model z webu GladOffice; potom funguje offline. Aplikace pro počítač má modely vestavěné. Nepotřebují poskytovatele AI a nesouvisí s asistentem AI."
+        ],
+        "list": [
+          {
+            "text": "**Odstranit pozadí** vyřízne hlavní objekt z obrázku v [aplikaci Obrázek](apps/image) i z obrázků v Dokumentu, Tabulce, Prezentaci, Návrhu a PDF."
+          },
+          {
+            "text": "Volba **AI** u Výplně podle obsahu a Bodového retušovacího štětce v [aplikaci Obrázek](apps/image) odstraní objekt nebo vadu."
+          },
+          {
+            "text": "Rozpoznávání textu (OCR) vyhledá text ve skenu. Použijte **Rozpoznat text** v [aplikaci PDF](apps/pdf) nebo **Rozpoznat text (OCR)** v [aplikaci Obrázek](apps/image)."
+          },
+          {
+            "text": "Syntéza řeči převádí čínský nebo anglický text na mluvené slovo. Použijte **Vložit řeč…** v [aplikaci Zvuk](apps/audio) nebo **Vytvořit komentář z textu…** na stopě Hlas v aplikaci [Video](apps/movie)."
+          }
+        ]
+      },
+      {
+        "h2": "Jak tyto stránky vznikají",
+        "paragraphs": [
+          "Každá stránka popisuje, co GladOffice umí dnes. Plánované funkce jsou označené **připravuje se**. Informace o tom, která aplikace otevírá který soubor, pocházejí přímo z aplikace, takže stránky odpovídají tomu, co aplikace umí.",
+          "Jak GladOffice zachází s vašimi soubory, si můžete přečíst na [stránce ochrany soukromí](/privacy)."
+        ]
+      }
+    ]
+  },
+  "apps": {
+    "title": "Aplikace GladOffice: dokumenty, PDF, obrázky a hudba | GladOffice",
+    "description": "Všechny aplikace GladOffice: dvanáct editorů dokumentů, snímků, PDF, návrhů, kreseb, videa, kódu, hudby, obrázků a zvuku a deset prohlížečů. V prohlížeči.",
+    "h1": "Aplikace",
+    "lead": "Dvanáct editorů a deset prohlížečů, vše v prohlížeči. Otevřete stránku a zjistěte, co aplikace dělá, které soubory otevírá a ukládá a co převádí."
+  },
+  "formats": {
+    "title": "Formáty souborů: co jsou zač a jak je otevřít | GladOffice",
+    "description": "Dokumenty, tabulky, prezentace, obrázky, zvuk, video, e-knihy, archivy a další: co jednotlivé formáty obsahují a která aplikace GladOffice je otevře.",
+    "h1": "Formáty souborů",
+    "lead": "Co jednotlivé formáty souborů obsahují a která aplikace GladOffice je otevře v prohlížeči."
+  },
+  "convert": {
+    "title": "Převádějte soubory zdarma v prohlížeči bez nahrávání | GladOffice",
+    "description": "Převádějte dokumenty, PDF, obrázky, zvuk a e-knihy mezi formáty na vlastním zařízení. Každá stránka uvádí postup, co se zachová a co se změní.",
+    "h1": "Převody",
+    "lead": "Každá stránka převodu uvádí postup v aplikaci, co se zachová a co se změní."
+  }
+}

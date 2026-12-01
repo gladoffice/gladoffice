@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-# The app (docs/spec/architecture.md, Build and hosting): one of the three static-assets Workers
-# on gladoffice.com, with no Worker script. It takes every path that the style site's and the
-# Knowledge site's more specific routes (wrangler.styles.toml, wrangler.knowledge.toml) leave.
+# The app (docs/spec/architecture.md, Build and hosting): one of the four static-assets Workers
+# on gladoffice.com, with no Worker script. It takes every path that the style site's, the Help
+# site's and the developer docs' more specific routes (wrangler.styles.toml, wrangler.help.toml,
+# wrangler.docs.toml) leave.
 # At the repository root because `bun run build:web` writes dist/ here (apps/web/vite.config.ts).
 name = "gladoffice"
 compatibility_date = "2026-11-01"

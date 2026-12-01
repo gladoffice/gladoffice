@@ -11,8 +11,11 @@ export const PAGE_SIZE = 48
 /** a path under the site's base: `site('f/x.css')` */
 export const site = (path = '') => `${SITE_BASE}${path.replace(/^\//, '')}`
 
-/** a language's home: English at the base, others under their code */
-export const langRoot = (lang: string) => site(lang === 'en' ? '' : `${lang}/`)
+/**
+ * A language's home: English at the base, others with their code first, `/de/styles/` (URLs;
+ * owner, 2026-12-01). The shared files (`site(…)`) stay under the base.
+ */
+export const langRoot = (lang: string) => (lang === 'en' ? site() : `/${lang}${SITE_BASE}`)
 
 /** a page's path: Home, or a style */
 export const pagePath = (lang: string, style?: string) =>

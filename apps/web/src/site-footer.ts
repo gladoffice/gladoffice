@@ -10,25 +10,24 @@ import { appSitePath } from './site-links'
 export const GITHUB_REPO = 'https://github.com/gladoffice/gladoffice'
 
 /** the footer's own site pages */
-export type FooterTarget = 'styles' | 'knowledge' | 'about' | 'privacy' | 'licenses'
+export type FooterTarget = 'styles' | 'help' | 'about' | 'privacy' | 'licenses'
 /**
  * The order of the app's Information menu, the static pages' site links and the site footer
  * (docs/spec/shell.md, Header and Site footer; owner decisions, 2026-11-20).
  */
 export const INFO_ORDER: readonly FooterTarget[] = [
   'styles',
-  'knowledge',
+  'help',
   'licenses',
   'privacy',
   'about',
 ]
 
-type SiteLabelKey =
-  'footerStyles' | 'footerKnowledge' | 'footerAbout' | 'privacyLink' | 'footerLicenses'
+type SiteLabelKey = 'footerStyles' | 'footerHelp' | 'footerAbout' | 'privacyLink' | 'footerLicenses'
 /** the app's labels of the site's pages, the footer's and the Information menu's */
 export const appSiteLabels = (t: (key: SiteLabelKey) => string): Record<FooterTarget, string> => ({
   styles: t('footerStyles'),
-  knowledge: t('footerKnowledge'),
+  help: t('footerHelp'),
   about: t('footerAbout'),
   privacy: t('privacyLink'),
   licenses: t('footerLicenses'),
@@ -65,7 +64,7 @@ interface LicenceLink {
 }
 
 /**
- * The licence line of the Styles and Knowledge sites (docs/spec/shell.md, Site footer):
+ * The licence line of the Styles, Help and Docs sites (docs/spec/shell.md, Site footer):
  * `text` with `{name}` placeholders, each filled by the link of that name.
  */
 export interface LicenceLine {
@@ -85,7 +84,7 @@ export interface SiteFooterProps {
   /** the logo with its wordmark, a link to the main site's home */
   home: { label: string; href: string; fileHref?: string; current?: boolean }
   links: FooterLink[]
-  /** the Styles and Knowledge sites' licence line, under the links */
+  /** the Styles, Help and Docs sites' licence line, under the links */
   licence?: LicenceLine
   /** "opens in a new tab", for the links that do */
   newTabHint: string
@@ -93,7 +92,7 @@ export interface SiteFooterProps {
   onHome?: (event: MouseEvent) => void
 }
 
-/** The footer's links: Styles, Knowledge, Licenses, Privacy, About, then GitHub in a new tab. */
+/** The footer's links: Styles, Help, Licenses, Privacy, About, then GitHub in a new tab. */
 export function siteFooterLinks(options: {
   labels: Record<FooterTarget, string>
   link: (target: FooterTarget) => { href: string; fileHref?: string }

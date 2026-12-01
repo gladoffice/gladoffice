@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The format categories (docs/spec/conversions.md, 10.8; knowledge-site.md, Icons and
+ * The format categories (docs/spec/conversions.md, 10.8; help-site.md, Icons and
  * Conversion diagrams): which category each file format is in, in which order the categories
  * come, the other spellings of a format, and a conversion map's boxes. Pure data, shared by
- * the Knowledge site's icons and maps and the Batch convert page's map.
+ * the Help site's icons and maps and the Batch convert page's map.
  */
 
 /**
  * Each category's formats, in category order. A list's order is also the icons' shade order
- * (the Knowledge site's `formatColor`): the first keeps the category colour, so a new format
+ * (the Help site's `formatColor`): the first keeps the category colour, so a new format
  * goes at the end of its list.
  */
 export const CATEGORY_FORMATS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(

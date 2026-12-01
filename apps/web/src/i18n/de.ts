@@ -489,7 +489,7 @@ export default {
   footerAbout: 'Über',
   footerLicenses: 'Lizenzen',
   footerStyles: 'Stile',
-  footerKnowledge: 'Wissen',
+  footerHelp: 'Help',
   opensInNewTab: 'öffnet sich in einem neuen Tab',
   installTitle: 'GladOffice installieren',
   installIntro:

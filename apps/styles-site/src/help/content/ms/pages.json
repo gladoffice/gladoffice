@@ -1,0 +1,171 @@
+{
+  "hub": {
+    "title": "GladOffice Help: aplikasi, format dan penukaran | GladOffice",
+    "description": "Fungsi setiap aplikasi GladOffice, maksud format fail biasa dan cara membukanya, serta cara menukar antara format dalam pelayar tanpa muat naik.",
+    "h1": "Aplikasi, format fail dan penukaran",
+    "lead": "Fungsi setiap aplikasi GladOffice, fail yang dibuka dan disimpan, maksud format fail, dan cara menukar satu format kepada format lain.",
+    "sections": [
+      {
+        "h2": "Bekerja merentas aplikasi",
+        "list": [
+          {
+            "text": "Buka fail dengan Ctrl+O (⌘O pada Mac) atau lepaskannya di mana-mana dalam tetingkap. Fail dibuka dalam tab tersendiri dalam aplikasi yang sesuai dengan sambungannya. Jika tajuk Laman Utama disembunyikan, butang **+** selepas tab melakukan perkara yang sama."
+          },
+          {
+            "text": "Ctrl+K (⌘K) membuka **Arahan** untuk mencipta dokumen baharu daripada setiap jenis, menukar format secara kelompok, membuka dan menyimpan fail, serta menukar tab, tema dan bahasa. Dalam aplikasi Dokumen dan Hamparan, Ctrl+K menyisipkan pautan; dalam Reka bentuk, ia membuka arahan reka bentuk."
+          },
+          {
+            "text": "Menu Fail dalam setiap editor mempunyai pilihan **Sejarah versi…**. Setiap kali anda menyimpan dokumen, satu salinan disimpan dalam pelayar ini atau dalam aplikasi desktop. Sebanyak 20 versi terkini disimpan bagi setiap dokumen, dengan had keseluruhan 200 MiB untuk semua dokumen. Pilih satu versi dan tekan **Pratonton** untuk membukanya dalam tab baharu di sebelah dokumen. Anda juga boleh menekan **Pulihkan** untuk membuka semula tab semasa dengan versi itu. Versi yang dipulihkan belum disimpan, jadi dokumen tidak berubah sehingga anda menyimpannya. Dalam aplikasi [Dokumen](apps/doc) dan [PDF](apps/pdf), **Bandingkan dengan versi semasa** menunjukkan perubahan sejak versi itu disimpan."
+          },
+          {
+            "text": "Editor dengan senarai pintasan (Dokumen, Hamparan, Persembahan, PDF, Reka bentuk, Laman Web & Apl, Video, Imej, SVG Vektor dan Muzik & Skor) mempunyai butang **Pintasan papan kekunci** pada bar bawah, betul-betul sebelum kawalan zum. Jika ada kekunci untuk membuka senarai, petua alat menunjukkan kekunci itu: `?` atau Ctrl+/ (⌘/) dalam aplikasi Dokumen."
+          },
+          {
+            "text": "Kekunci zum adalah sama dalam aplikasi PDF dan editor berkanvas (Persembahan, Reka bentuk, Laman Web & Apl, Video, Imej, SVG Vektor, Muzik & Skor): Ctrl+= zum masuk, Ctrl+− zum keluar, Ctrl+0 memuatkan seluruh halaman atau kanvas, Ctrl+Alt+0 memuatkan lebarnya dan Ctrl+Alt+1 memaparkan saiz 100 %. Anda juga boleh mengezum dengan Ctrl dan roda tetikus atau isyarat cubit pada pad sentuh. Pada Mac, gunakan ⌘ sebagai ganti Ctrl."
+          },
+          {
+            "text": "Dalam Reka Bentuk, Laman Web & Aplikasi, Persembahan, Video, Imej dan Vektor SVG, bar tatal muncul pada kanvas apabila halaman tidak kelihatan sepenuhnya. Seret pemegang bar untuk mengalih paparan, atau klik di sebelah pemegang untuk bergerak sejauh kira-kira satu skrin."
+          },
+          {
+            "text": "**Tukar format secara kelompok**, kad terakhir pada Laman Utama, menukar banyak fail serentak. Gunakan satu format untuk semua fail atau pilih format mengikut jenis fail."
+          },
+          {
+            "text": "**Pemapar lain** pada Laman Utama menyenaraikan sepuluh pemapar dan **Heks**, yang menunjukkan sebarang fail sebagai bait tanpa mengira jenisnya (**Buka fail sebagai heks**)."
+          },
+          {
+            "text": "Pustaka templat mendahulukan templat yang mungkin diperlukan oleh kebanyakan orang. Templat untuk sesuatu perayaan atau acara naik kedudukan apabila harinya semakin hampir: mulai enam minggu sebelum perayaan utama seperti Krismas, Tahun Baharu Cina, Black Friday atau Deepavali; dua minggu sebelum kebanyakan acara lain; dan seminggu sebelum hari antarabangsa atau hari kesedaran. Jika acara itu hanya disambut di wilayah tertentu, templatnya tidak naik sebanyak itu di tempat lain. Wilayah dianggarkan berdasarkan bahasa pelayar anda. Susunan dikira dalam pelayar; tiada data dihantar."
+          },
+          {
+            "text": "Tanpa kata carian, pustaka imej, pustaka aset SVG dan pustaka kesan bunyi memaparkan semua item mengikut kategori, satu demi satu. Dalam setiap kategori, item yang digunakan oleh paling banyak templat disenaraikan dahulu, diikuti item terbaharu. Apabila anda membuat carian, hasil yang paling sepadan dipaparkan dahulu."
+          },
+          {
+            "text": "Setiap kad dan bahagian pada Laman Utama boleh disembunyikan atau dialihkan. Item yang disembunyikan kekal dalam menu **Tersembunyi**. Tetapan › **Pulihkan susun atur lalai Laman Utama** mengembalikan susun atur lawatan pertama."
+          },
+          {
+            "text": "**Tetapan**, iaitu butang gear pada bar atas, menyediakan pilihan yang digunakan serta-merta: **Nama anda**, yang digunakan pada anotasi PDF dan ulasan dalam Reka bentuk serta Persembahan; **Gerakan** (ikut sistem, penuh, dikurangkan atau tiada); pilihan untuk memaparkan tajuk dan huraian kad pada Laman Utama; dan, dalam pelayar, pilihan untuk membuka pautan dalam tab pelayar baharu dengan klik tengah."
+          },
+          {
+            "text": "Tetapan › **Sandarkan** menyediakan **Eksport tetapan**, yang menyimpan pilihan, susun atur Laman Utama, tema, bahasa dan keutamaan setiap editor ke dalam fail. **Import tetapan…** mengembalikannya di sini atau pada peranti lain. Kunci penyedia AI tidak pernah dieksport. Dalam pelayar, fail eksport juga boleh merangkumi dokumen yang disimpan dalam pelayar tersebut."
+          },
+          {
+            "text": "**Maklumat** pada bar atas menyediakan pautan ke halaman Gaya, Pengetahuan, Lesen, Privasi dan Perihal. Setiap halaman dibuka dalam tab baharu supaya fail yang sedang anda gunakan kekal terbuka."
+          },
+          {
+            "text": "**Muat turun & storan** membandingkan aplikasi desktop dengan pemasangan versi penuh dan ringan aplikasi web. Ia menunjukkan ruang yang digunakan oleh fail GladOffice di luar talian dan menawarkan **Kosongkan muat turun luar talian**. Dalam aplikasi desktop, butang ini membuka **Kemas kini & storan**."
+          },
+          {
+            "text": "Pada skrin selebar 650 px atau kurang, butang pada bar atas digabungkan dalam satu butang **Menu**."
+          }
+        ]
+      },
+      {
+        "h2": "Menggunakan papan kekunci",
+        "list": [
+          {
+            "text": "Apabila anda mula-mula menekan Tab pada sesuatu halaman, fokus beralih ke pautan **Terus ke editor** (di Laman Utama, **Terus ke kandungan**). Pautan ini hanya kelihatan apabila mendapat fokus. Apabila diaktifkan, pautan ini melangkau bar atas dan mengalihkan fokus ke butang **Fail** dalam editor yang terbuka."
+          },
+          {
+            "text": "F6 mengalihkan fokus dari mana-mana bahagian editor yang terbuka ke tabnya pada bar atas, dan dari bar atas kembali ke butang **Fail** dalam editor. Jika pelayar menggunakan F6 untuk fungsinya sendiri, tekan Ctrl+F6. Gunakan pintasan ini apabila Tab mempunyai fungsi lain: memasukkan aksara tab pada halaman dokumen, beralih ke sel seterusnya dalam hamparan atau menginden dalam editor kod."
+          },
+          {
+            "text": "Tab dan Shift+Tab membawa anda ke setiap kawalan mengikut urutan bacaan: bar atas, baris Fail dan bar alat atau reben editor, panel, dokumen dan bar status. Tekan Shift+Tab pada butang **Fail** untuk kembali ke bar atas. Butang yang muncul apabila anda menghalakan penuding pada sesuatu, seperti butang untuk menduplikasi, menyembunyikan atau memadamkan slaid pada imej kecilnya, turut muncul apabila salah satu daripadanya mendapat fokus. Pada bar atas, Delete menutup tab yang mendapat fokus."
+          },
+          {
+            "text": "Escape menutup menu, panel timbul atau dialog yang terbuka, bermula dengan yang paling dalam, kemudian mengembalikan fokus ke kawalan yang membukanya."
+          },
+          {
+            "text": "Kumpulan tab pada reben dalam aplikasi [Dokumen](apps/doc) dan [PDF](apps/pdf), tab pemeriksa dalam [Vektor SVG](apps/svg) dan tab panel dalam [Muzik dan Skor](apps/music) masing-masing menjadi satu hentian Tab. Gunakan kekunci anak panah kiri (Left) dan kanan (Right) untuk beralih antara tab (arahnya diterbalikkan bagi bahasa yang ditulis dari kanan ke kiri), Home dan End untuk ke tab pertama dan terakhir, serta Enter atau Space untuk membuka tab."
+          },
+          {
+            "text": "Baris yang biasanya anda klik juga boleh dikendalikan dengan papan kekunci, misalnya nama lapisan dalam Vektor SVG serta tajuk penanda buku atau komen dalam aplikasi PDF. Tekan Enter atau Space untuk memilihnya (penanda buku membawa anda ke halamannya). Tekan F2 untuk menamakan semula atau menyuntingnya, sama seperti mengklik dua kali."
+          }
+        ]
+      },
+      {
+        "h2": "Menggunakan AI dengan ejen pengekodan sendiri",
+        "paragraphs": [
+          "Dalam **Tetapan AI**, penyedia **Ejen setempat (ACP)** membolehkan panel AI menggunakan ejen pengekodan yang anda pasang pada komputer anda. Anda perlu log masuk ke ejen itu. Penggunaan ini diliputi oleh langganan ejen tersebut tanpa memerlukan kunci API. GladOffice hanya memulakan ejen apabila anda menekan Hantar. Ejen menyunting dokumen yang terbuka melalui pelayan MCP GladOffice. Anda boleh membatalkan setiap suntingan dan semua permintaan kebenaran dipaparkan dalam panel."
+        ],
+        "list": [
+          {
+            "text": "Ejen setempat dimatikan sehingga anda menghidupkannya dalam tetapan yang tidak boleh diubah oleh halaman web. Pada web, buka tetapan sambungan pelayar GladOffice (Tetapan AI mempunyai butang **Buka tetapan sambungan**), kemudian hidupkan **Benarkan GladOffice menggunakan ejen AI setempat**. Dalam aplikasi desktop, suis yang sama berada dalam Tetapan AI, di bawah **Ejen setempat pada komputer ini**. Kemudian tandakan ejen yang boleh dimulakan oleh GladOffice."
+          },
+          {
+            "text": "Apabila anda menghidupkan ejen, notis dipaparkan untuk anda sahkan dengan menekan **Saya faham**. Anda perlu mempercayai gladoffice.com kerana kod pada laman itu boleh memulakan ejen yang anda tandakan dan menjawab permintaan kebenarannya. Syarat penyedia ejen mesti membenarkan aplikasi pihak ketiga menggunakan langganan anda. Sesetengah penyedia tidak membenarkannya dan langganan Claude tidak boleh digunakan di sini."
+          },
+          {
+            "text": "Senarai ini merangkumi Codex (melalui penyesuai ACP-nya, `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode dan Kimi Code. Untuk menggunakan ejen lain yang menyokong ACP, masukkan baris perintahnya dalam **Ejen tersuai**. Jika ejen tidak ditemui, Tetapan AI memaparkan perintah untuk memasangnya dan perintah untuk log masuk, masing-masing dengan butang **Salin**."
+          },
+          {
+            "text": "Pada web, ejen setempat memerlukan sambungan pelayar GladOffice dan penyambung. Aplikasi desktop memerlukan penyambung. Tetapan AI memaparkan perintah persediaan, iaitu `npx gladoffice setup`. Aplikasi mudah alih tidak mempunyai ejen setempat."
+          },
+          {
+            "text": "Semak ejaan dan Terjemahkan slaid pada bar alat slaid menghantar permintaan terus kepada penyedia. Oleh itu, kedua-dua perintah disembunyikan semasa ejen setempat digunakan sebagai penyedia."
+          }
+        ]
+      },
+      {
+        "h2": "Salin prom ke alat AI anda sendiri",
+        "paragraphs": [
+          "Sesetengah langganan AI tidak membenarkan aplikasi lain mengawalnya, tetapi anda masih boleh menampal sendiri prom ke alat AI berkenaan. Dalam **Tetapan AI**, pilih penyedia **Salin prom untuk alat AI saya sendiri (disambungkan ke GladOffice melalui MCP)**. GladOffice tidak menghantar permintaan AI atau memulakan ejen. Setiap tindakan AI, termasuk Hantar pada panel AI, hanya menyalin prom untuk anda tampal ke alat AI anda. Alat itu membaca dan menyunting dokumen yang terbuka melalui pelayan MCP GladOffice."
+        ],
+        "list": [
+          {
+            "text": "Prom menyebut nama tab yang terbuka dan bahagian yang dipilih, jika ada. Prom juga menyatakan alat GladOffice yang perlu digunakan dan diakhiri dengan permintaan anda. Prom tidak pernah mengandungi teks dokumen; alat AI membacanya sendiri. Setiap perubahan yang dibuatnya ialah suntingan dalam tab yang terbuka dan boleh dibatalkan dengan Buat asal."
+          },
+          {
+            "text": "Satu tetingkap memaparkan prom. Anda boleh mengubahnya dan menyalinnya sekali lagi dengan **Salin semula**. Tetingkap ditutup secara automatik selepas 5 saat, kecuali jika anda meletakkan penuding di atasnya atau menaip di dalamnya. Jika penyalinan gagal, tetingkap memaklumkan kegagalan itu dan kekal terbuka."
+          },
+          {
+            "text": "Alat AI anda memerlukan penyambung GladOffice, yang disediakan dengan `npx gladoffice setup`. Tab GladOffice mesti dibiarkan terbuka. Jika alat itu tidak dapat mencapai tab tersebut, prom memintanya memberitahu anda cara menyambung. Perintah Semak ejaan, Terjemahkan slaid dan Jana kod semantik disembunyikan dengan penyedia ini, seperti apabila menggunakan ejen setempat. Pilihan penyedia ini tidak tersedia dalam aplikasi mudah alih."
+          }
+        ]
+      },
+      {
+        "h2": "Model AI terbina dalam",
+        "paragraphs": [
+          "Beberapa alat menjalankan model AI pada peranti anda. Dalam pelayar, setiap model dimuat turun sekali daripada laman GladOffice sendiri ketika alatnya mula digunakan dan kemudian berfungsi di luar talian. Model itu sudah terbina dalam aplikasi desktop. Alat ini tidak memerlukan penyedia AI dan berasingan daripada pembantu AI."
+        ],
+        "list": [
+          {
+            "text": "**Alih keluar latar belakang** memisahkan subjek daripada gambar dalam [aplikasi Imej](apps/image) dan pada gambar dalam aplikasi Dokumen, Hamparan, Persembahan, Reka bentuk dan PDF."
+          },
+          {
+            "text": "Pilihan **AI** pada Isian sedar kandungan dan Berus penyembuh bintik dalam [aplikasi Imej](apps/image) membuang objek atau cela."
+          },
+          {
+            "text": "Pengecaman aksara optik (OCR) mencari teks dalam imbasan: **Kenal pasti teks** dalam [aplikasi PDF](apps/pdf) dan **Kenal pasti teks (OCR)** dalam [aplikasi Imej](apps/image)."
+          },
+          {
+            "text": "Teks ke pertuturan menukarkan teks anda kepada suara dalam bahasa Cina dan Inggeris. Pilih **Sisipkan pertuturan…** dalam [aplikasi Audio](apps/audio) atau **Jana narasi daripada teks…** pada trek Suara dalam [Video](apps/movie)."
+          }
+        ]
+      },
+      {
+        "h2": "Cara halaman ini ditulis",
+        "paragraphs": [
+          "Setiap halaman menerangkan keupayaan GladOffice hari ini. Ciri dirancang ditandakan **akan datang**. Maklumat aplikasi yang membuka setiap fail datang daripada aplikasi itu sendiri, jadi halaman dan aplikasi selaras.",
+          "Baca cara GladOffice mengendalikan fail anda pada [halaman privasi](/privacy)."
+        ]
+      }
+    ]
+  },
+  "apps": {
+    "title": "Aplikasi GladOffice: dokumen, PDF, imej, muzik dll. | GladOffice",
+    "description": "Semua aplikasi GladOffice: 12 editor dokumen, slaid, PDF, reka bentuk, lukisan, video, kod, muzik, imej dan bunyi, serta 10 pemapar. Dalam pelayar.",
+    "h1": "Aplikasi",
+    "lead": "Dua belas editor dan sepuluh pemapar, semuanya dalam pelayar. Buka halaman untuk melihat fungsi aplikasi, fail yang dibuka dan disimpan serta penukarannya."
+  },
+  "formats": {
+    "title": "Format fail: maksud dan cara membukanya | GladOffice",
+    "description": "Dokumen, hamparan, persembahan, imej, bunyi, video, e-buku, arkib dan banyak lagi: maksud setiap format fail dan aplikasi GladOffice yang membukanya.",
+    "h1": "Format fail",
+    "lead": "Maksud setiap format fail, kandungannya dan aplikasi GladOffice yang membukanya dalam pelayar."
+  },
+  "convert": {
+    "title": "Tukar fail percuma dalam pelayar tanpa muat naik | GladOffice",
+    "description": "Tukar dokumen, PDF, imej, bunyi dan e-buku antara format pada peranti sendiri. Setiap halaman mempunyai langkah, perkara yang dikekalkan dan perubahan.",
+    "h1": "Penukaran",
+    "lead": "Setiap halaman penukaran mempunyai langkah dalam aplikasi, perkara yang dikekalkan dan perubahan."
+  }
+}

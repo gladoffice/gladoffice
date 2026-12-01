@@ -1,0 +1,344 @@
+{
+  "hub": {
+    "title": "GladOffice Help: apps, file formats and conversions | GladOffice",
+    "description": "What each GladOffice app does, what every common file format is and how to open it, and how to convert between formats in your browser, with no upload.",
+    "h1": "Apps, file formats and conversions",
+    "lead": "What each GladOffice app does, which files it opens and saves, what a file format is, and how to convert one format into another.",
+    "sections": [
+      {
+        "h2": "Working across the apps",
+        "list": [
+          {
+            "text": "Open a file with Ctrl+O (⌘O on a Mac) or by dropping it anywhere on the window; it goes to the app for its extension, in a tab of its own. When you hide the Home heading, a **+** button after the tabs does the same.",
+            "src": [
+              "docs/spec/shell.md › Header (Open), Files (Opening)",
+              "apps/web/src/i18n/en.ts openOrDropFile",
+              "apps/web/src/file-kind.ts kindForFile",
+              "apps/web/tests/components/header-open.test.ts hiding the Home heading shows the top bar's Open button, which opens the file picker"
+            ]
+          },
+          {
+            "text": "Ctrl+K (⌘K) opens **Commands**: a new document of each kind, Batch convert, open, save, switch tab, theme and language. In the Document and Spreadsheet apps Ctrl+K inserts a link, and in Design it opens Design's own commands.",
+            "src": [
+              "docs/spec/shell.md › Command palette",
+              "apps/web/src/i18n/en.ts commandPalette",
+              "apps/web/tests/components/command-palette.test.ts the command palette builds commands when opened and runs the chosen command"
+            ]
+          },
+          {
+            "text": "Every editor's File menu has **Version history…**. Each save keeps a copy of the document in this browser or in the desktop app: the last 20 saves of each document, and 200 MiB for all of them together. Choose a version and press **Preview** to open it in a new tab beside the document, or **Restore** to reopen the tab on it, unsaved, so nothing changes until you save. In the [Document](apps/doc) and [PDF](apps/pdf) apps, **Compare with current** shows what changed since that save.",
+            "src": [
+              "docs/spec/version-history.md › What is kept, Storage and retention, The File menu row, The dialog",
+              "apps/web/src/i18n/en.ts versionHistoryMenu, versionPreview, versionRestore, versionCompare",
+              "apps/web/tests/version-store.test.ts a file keeps its last 20 versions, the oldest pruned first",
+              "e2e/web/version-history.spec.ts two saves list two versions; Restore brings back the first, unsaved; Preview opens a copy"
+            ]
+          },
+          {
+            "text": "The editors with a shortcuts list (Document, Spreadsheet, Presentation, PDF, Design, Website & App, Video, Image, SVG Vector and Music & Scores) have a **Keyboard shortcuts** button in the bottom bar, just before the zoom controls. Its tooltip names the key that opens the list where there is one: `?`, or Ctrl+/ (⌘/) in the Document app.",
+            "src": [
+              "docs/spec/editors.md › Keyboard shortcuts button",
+              "packages/ui/src/svelte/ShortcutsButton.svelte",
+              "packages/ui/tests/shortcuts.test.ts the shortcuts button names the list and its key"
+            ]
+          },
+          {
+            "text": "Zoom keys are the same in the PDF app and the canvas editors (Presentation, Design, Website & App, Video, Image, SVG Vector, Music & Scores): Ctrl+= zooms in, Ctrl+− zooms out, Ctrl+0 fits the whole page or canvas, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 shows 100 %. Ctrl+wheel, or a pinch on a trackpad, zooms too. On a Mac, use ⌘ for Ctrl.",
+            "src": [
+              "docs/spec/editors.md › Zoom keys",
+              "packages/ui/src/zoom-keys.ts zoomKey",
+              "apps/pdf/src/app/hooks/keyboardShortcuts.ts (fit-page, fit-width, 100 %)",
+              "packages/ui/tests/zoom-keys.test.ts zoom keys: Ctrl+=, Ctrl+−, Ctrl+0, Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code"
+            ]
+          },
+          {
+            "text": "In Design, Website & App, Presentation, Video, Image and SVG Vector, scrollbars over the canvas show while the page is not wholly in view. Drag one to pan, or click beside its thumb to move about one view.",
+            "src": [
+              "docs/spec/editors.md › Canvas scrollbars",
+              "packages/ui/src/svelte/CanvasScrollbars.svelte",
+              "packages/ui/src/canvas-scroll.ts"
+            ]
+          },
+          {
+            "text": "**Batch convert**, the last card on Home, converts many files at once, to one format for all or to a format per type.",
+            "src": [
+              "docs/spec/shell.md › Batch convert page",
+              "docs/spec/conversions.md › 10",
+              "apps/web/src/i18n/en.ts label_convert, convertOneForAll, convertPerType"
+            ]
+          },
+          {
+            "text": "**Other viewers** on Home lists the ten viewers and **Hex**, which shows any file as bytes, whatever its type (**Open a file as hex**).",
+            "src": [
+              "docs/spec/viewers.md › Shell (Other viewers page)",
+              "apps/web/src/i18n/en.ts label_viewers, label_hex, viewersOpenAsHex",
+              "apps/web/tests/workspace-viewers.test.ts choosing Hex asks for any file and opens it as hex whatever its type"
+            ]
+          },
+          {
+            "text": "The Template library starts with the templates most people are likely to want, and a template made for an occasion moves up as its day comes near: from six weeks before for the biggest holidays, such as Christmas, Chinese New Year, Black Friday or Diwali, from two weeks before for most other days, and from one week before for international and awareness days. An occasion kept only in some regions moves up less elsewhere, judged by your browser's language. The order is worked out in your browser; nothing is sent.",
+            "src": [
+              "docs/spec/template-semantics.md › Importance and the library's order (Effective score, Occasion boost, Tiers, Region)",
+              "packages/templates/src/importance.ts OCCASION_TIERS, occasionBoost, rankTemplates",
+              "packages/templates/src/importance.test.ts the library orders by importance plus boost, ties newest first then by file name",
+              "packages/templates/src/importance.test.ts a regional occasion outside its region gets half the boost"
+            ]
+          },
+          {
+            "text": "With no search words, the image library, the SVG asset library and the sound effects library list everything one category after another, and within a category the items that the most templates use come first, then the newest. A search lists the best matches first.",
+            "src": [
+              "docs/spec/libraries.md › 8. Browse order",
+              "packages/templates/src/picture-library.test.ts browse without a query lists the subject groups in rail order, most used first, typical then newest on ties",
+              "apps/svg/src/library-order.test.ts the SVG browse order is the category rail, then most used, rigged characters, newest batch and id"
+            ]
+          },
+          {
+            "text": "Each card and section of Home can be hidden or moved. Hidden ones wait in the **Hidden** menu, and Settings › **Restore default Home layout** brings back the layout of a first visit.",
+            "src": [
+              "docs/spec/shell.md › Home (Home choices), Settings",
+              "apps/web/src/i18n/en.ts hiddenHomeItemsCount, hideHomeItem",
+              "apps/web/src/settings/locales/en.ts settingsRestoreLayout",
+              "apps/web/tests/components/settings-dialog.test.ts Restore default Home layout resets the layout and Undo brings it back"
+            ]
+          },
+          {
+            "text": "**Settings**, the gear in the top bar, holds choices that apply at once: **Your name**, the one name put on your PDF annotations and your Design and Presentation comments; **Motion** (follow the system, full, reduced or none); whether Home shows its heading and the card descriptions; and, in a browser, whether a middle click opens links in a new browser tab.",
+            "src": [
+              "docs/spec/shell.md › Settings",
+              "apps/web/src/settings/locales/en.ts",
+              "apps/web/tests/components/settings-dialog.test.ts the Settings dialog lists Links and Home and applies each change at once",
+              "docs/spec/shell.md › Settings (You, Motion)",
+              "apps/web/src/settings/locales/en.ts settingsName settingsMotion"
+            ]
+          },
+          {
+            "text": "Settings › **Back up** has **Export settings**, which saves your choices, Home layout, theme, language and each editor's preferences to a file, and **Import settings…**, which brings them back here or on another device. AI provider keys are never exported. In a browser, the export can also hold the documents stored in that browser.",
+            "src": [
+              "docs/spec/shell.md › Settings (Back up)",
+              "apps/web/src/settings/locales/en.ts settingsBackup settingsExport settingsImport settingsExportKeys settingsExportDocuments",
+              "apps/web/tests/settings-transfer.test.ts settings export and import round trip by category"
+            ]
+          },
+          {
+            "text": "**Information** in the top bar links to the Styles, Help, Licenses, Privacy and About pages, each in a new tab, so your open files stay.",
+            "src": ["docs/spec/shell.md › Header (Information)", "apps/web/src/i18n/en.ts info"]
+          },
+          {
+            "text": "**Download & storage** compares the desktop app with the web app's full and light installs, and shows how much space GladOffice's offline files take, with **Clear offline downloads**. In the desktop app the button opens **Updates & storage**.",
+            "src": [
+              "docs/spec/shell.md › Install (The comparison table, Storage)",
+              "apps/web/src/i18n/en.ts downloadStorage, installClearOffline, appUpdatesStorage"
+            ]
+          },
+          {
+            "text": "On a screen 650 px wide or narrower, the top bar's buttons fold into one **Menu** button.",
+            "src": [
+              "docs/spec/shell.md › Header (Narrow bar)",
+              "apps/web/src/i18n/en.ts menu",
+              "apps/web/tests/components/bar-menu.test.ts at 650 px and narrower every icon of the bar gives way to the one Menu"
+            ]
+          }
+        ]
+      },
+      {
+        "h2": "Using the keyboard",
+        "list": [
+          {
+            "text": "The first Tab stop on a page is **Skip to editor** (on Home, **Skip to content**). It shows only while it has the focus and moves the focus past the top bar to the open editor's **File** button.",
+            "src": [
+              "docs/spec/accessibility.md › Keyboard (Skip link)",
+              "apps/web/src/i18n/en.ts skipToEditor, skipToContent",
+              "apps/web/tests/skip-link.test.ts focuses the File button inside the open editor's frame"
+            ]
+          },
+          {
+            "text": "F6 moves the focus from anywhere in the open editor to its tab in the top bar, and from the top bar back to the editor's **File** button. Where the browser keeps F6 for itself, press Ctrl+F6. Use it where Tab has its own job: it types a tab on a Document page, moves to the next cell in a spreadsheet and indents in the code editor.",
+            "src": [
+              "docs/spec/accessibility.md › Keyboard (No trap)",
+              "apps/web/src/skip-link.ts regionKeydown, focusTopBar",
+              "apps/web/tests/skip-link.test.ts F6 in the editor goes to the open tab, F6 in the top bar goes to the editor"
+            ]
+          },
+          {
+            "text": "Tab and Shift+Tab reach every control in reading order: the top bar, the editor's File row and toolbar or ribbon, its panels, the document and the status bar. Shift+Tab from the **File** button goes back to the top bar. Buttons that appear when you point at something, such as a slide thumbnail's Duplicate, Hide and Delete, also appear when one of them has the focus. In the top bar, Delete closes the focused tab.",
+            "src": [
+              "docs/spec/accessibility.md › Keyboard (Reachable, Hidden until hover is shown on focus, No trap), Names, roles and states",
+              "e2e/web/a11y-keyboard.spec.ts the tab close icon is not a nested control and Delete closes the tab"
+            ]
+          },
+          {
+            "text": "Escape closes the open menu, popover or dialog, the innermost first, and puts the focus back on the control that opened it.",
+            "src": [
+              "docs/spec/accessibility.md › Keyboard (Escape)",
+              "e2e/web/a11y-keyboard.spec.ts Escape closes the File menu and the focus returns to File"
+            ]
+          },
+          {
+            "text": "The ribbon tabs of the [Document](apps/doc) and [PDF](apps/pdf) apps, the inspector tabs of [SVG Vector](apps/svg) and the panel tabs of [Music & Scores](apps/music) are one Tab stop. The Left and Right arrows move between the tabs (mirrored in right-to-left languages), Home and End go to the first and last, and Enter or Space opens one.",
+            "src": [
+              "docs/spec/accessibility.md › Keyboard (Composite widgets)",
+              "packages/ui/src/tab-keys.ts tabListKeydown",
+              "packages/ui/tests/tab-keys.test.ts Home and End go to the ends; right-to-left mirrors the arrows"
+            ]
+          },
+          {
+            "text": "Rows you would click work from the keyboard too: a layer's name in SVG Vector, and a bookmark's title or a comment in the PDF app. Enter or Space selects it (a bookmark goes to its page), and F2 renames or edits it, as a double click does.",
+            "src": [
+              "docs/spec/accessibility.md › Keyboard (Reachable)",
+              "apps/svg/src/components/LayersPanel/LayersPanel.test.ts a layer's name is a button that selects it, says it is selected, and F2 renames it",
+              "apps/pdf/tests/app/cov-pages-bookmarks.test.ts PDF Bookmarks from the keyboard",
+              "apps/pdf/tests/app/svelte-side-panels.test.ts PDF comments from the keyboard"
+            ]
+          }
+        ]
+      },
+      {
+        "h2": "AI on your own coding agent",
+        "paragraphs": [
+          "In **AI settings**, the provider **Local agent (ACP)** runs the AI panel on a coding agent you installed and logged in to on your computer, so that agent's own subscription pays instead of an API key. GladOffice starts the agent only when you press Send. The agent edits the open document through GladOffice's MCP server, each edit can be undone, and any permission it asks for is asked in the panel."
+        ],
+        "list": [
+          {
+            "text": "Local agents are off until you turn them on, in a place a web page cannot change. On the web, open the GladOffice browser extension's settings (AI settings has an **Open extension settings** button) and turn on **Let GladOffice use local AI agents**. In the desktop app the same switch is in AI settings, under **Local agents on this computer**. Then tick the agents GladOffice may start.",
+            "src": [
+              "docs/spec/ai-acp.md › Hard rules, Turning local agents on, Settings",
+              "packages/ai-web/src/locales/en.ts localAgent, acpOpenSettings, acpSwitch, acpLocalTitle",
+              "apps/extension/tests/options.test.ts options page turns agents on only after I understand and saves the ticked agents"
+            ]
+          },
+          {
+            "text": "Turning them on shows a notice that you confirm with **I understand**. You must trust gladoffice.com, because code on that site can start the agents you tick and answer their permission requests. The agent provider's terms must allow your subscription to be used by a third-party app; some do not, and Claude subscriptions cannot be used here.",
+            "src": [
+              "docs/spec/ai-acp.md › Turning local agents on (The notice)",
+              "packages/ai-web/src/locales/en.ts acpNoticeTrust, acpNoticeTerms, acpUnderstand"
+            ]
+          },
+          {
+            "text": "The list has Codex (through its ACP adapter, `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode and Kimi Code. **Custom agent** takes the command line of any other agent that speaks ACP. When an agent is not found, AI settings shows the command that installs it and the one that logs in, each with **Copy**.",
+            "src": [
+              "docs/spec/ai-acp.md › Agents, Settings (Status)",
+              "packages/ai-web/src/acp-agents.ts",
+              "packages/ai-web/src/locales/en.ts acpCustomAgent, acpNotFound, acpLogin, copyCommand"
+            ]
+          },
+          {
+            "text": "On the web, a local agent needs the GladOffice browser extension and connector; the desktop app needs the connector. AI settings shows the command that sets it up, `npx gladoffice setup`. The mobile app has no local agents.",
+            "src": [
+              "docs/spec/ai-acp.md › Settings, Turning local agents on (Mobile)",
+              "packages/ai-web/src/locales/en.ts acpNeedsExtension, acpNeedsConnector"
+            ]
+          },
+          {
+            "text": "Check spelling and Translate slide on the slide toolbar ask a provider directly, so they are hidden while a local agent is the provider.",
+            "src": [
+              "docs/spec/ai-acp.md › The session (Features that call a provider directly)",
+              "apps/web/tests/ai-gate.test.ts a local agent hides the controls that call a provider directly"
+            ]
+          }
+        ]
+      },
+      {
+        "h2": "Copy the prompt to your own AI tool",
+        "paragraphs": [
+          "Some AI subscriptions may not be driven by another app, but you can still paste a prompt into them yourself. In **AI settings**, choose the provider **Copy the prompt to my own AI tool (connected to GladOffice through MCP)**. GladOffice then sends no AI request and starts no agent: every AI action, Send in the AI panel included, copies a prompt for you to paste into your AI tool, which reads and edits the open document through GladOffice's MCP server."
+        ],
+        "list": [
+          {
+            "text": "The prompt names the open tab and, when you have selected something, the selection, says which GladOffice tools to use, and ends with your request. It never holds the document's text, which your AI tool reads for itself. Each change it makes is an edit in the open tab that Undo takes back.",
+            "src": [
+              "docs/spec/ai-copy-prompt.md › Decisions 2, 3",
+              "packages/ai-web/tests/copy-prompt.test.ts the prompt names the tab id, kind and title and how to use the live tools",
+              "packages/ai-web/tests/copy-prompt.test.ts the prompt carries the selection id and never the document or the selection text"
+            ]
+          },
+          {
+            "text": "A window shows the prompt, which you can change and copy again with **Copy again**. It closes itself after 5 seconds unless you point at it or type in it. If the copy fails, the window says so and stays open.",
+            "src": [
+              "docs/spec/ai-copy-prompt.md › Decisions 2",
+              "packages/ai-web/src/agent-panel-strings.ts copyPromptAgain, copyPromptCountdown",
+              "packages/ai-web/tests/copy-prompt-dialog.test.ts the dialog shows the prompt and counts down, and pointer or key stop it",
+              "packages/ai-web/tests/copy-prompt-dialog.test.ts a failed copy says so and never counts down"
+            ]
+          },
+          {
+            "text": "Your AI tool needs the GladOffice connector, set up with `npx gladoffice setup`, and the GladOffice tab must stay open; when the tool cannot reach the tab, the prompt asks it to tell you how to connect. Check spelling, Translate slide and Generate semantic code are hidden with this provider, as with a local agent. The mobile app does not offer it.",
+            "src": [
+              "docs/spec/ai-copy-prompt.md › Decisions 1, 3, 4",
+              "packages/ai-web/tests/copy-prompt.test.ts the prompt says how to connect when the live connection is missing",
+              "apps/web/tests/ai-gate.test.ts a local agent hides the controls that call a provider directly"
+            ]
+          }
+        ]
+      },
+      {
+        "h2": "Built-in AI models",
+        "paragraphs": [
+          "A few tools run an AI model on your device. In a browser, each model downloads once from GladOffice's own site, the first time you use its tool, and works offline after that; the desktop app has them built in. They need no AI provider and are separate from the AI assistant."
+        ],
+        "list": [
+          {
+            "text": "**Remove background** cuts the subject out of a picture in the [Image app](apps/image), and on a picture in the Document, Spreadsheet, Presentation, Design and PDF apps.",
+            "src": [
+              "docs/spec/editors/design-slide-tools.md › Remove Background (one dialog for every editor)",
+              "docs/spec/architecture.md › Heavy files on use (cutout, U²-Net small)",
+              "packages/image-editor/src/locales/en.ts removeBackground"
+            ]
+          },
+          {
+            "text": "The **AI** option of Content-aware fill and the Spot healing brush in the [Image app](apps/image) removes an object or a blemish.",
+            "src": [
+              "docs/spec/image-editor.md › Content-aware fill, AI mode (MI-GAN 512)",
+              "packages/image-editor/src/late/locales/en.ts aiFill"
+            ]
+          },
+          {
+            "text": "Text recognition (OCR) finds the text in a scan: **Recognize text** in the [PDF app](apps/pdf) and **Recognize text (OCR)** in the [Image app](apps/image).",
+            "src": [
+              "docs/spec/architecture.md › packages/ocr (shared by the PDF and image editors)",
+              "apps/pdf/src/locales/en.json ocr",
+              "packages/image-editor/src/late/locales/en.ts ocrMenu"
+            ]
+          },
+          {
+            "text": "Text to speech in Chinese and English makes a voice from your text: **Insert speech…** in the [Audio app](apps/audio) and **Generate narration from text…** on the Voice lane of [Video](apps/movie).",
+            "src": [
+              "docs/spec/tts.md › 1. Decisions, 7. Video editor: Voice lane",
+              "apps/audio/src/locales/en.ts insertSpeech",
+              "packages/artboard/src/i18n/en.ts Generate narration from text…"
+            ]
+          }
+        ],
+        "src": [
+          "docs/spec/architecture.md › Heavy files on use (the worker stores each file the first time a page uses it; cutout, ort, tts, pdf/tessdata)",
+          "docs/spec/shell.md › Agent dock (Gate: hidden until a provider is configured)"
+        ]
+      },
+      {
+        "h2": "How these pages are written",
+        "paragraphs": [
+          "Each page says what GladOffice does today. Planned features are marked **coming**. Which app opens which file comes from the app itself, so these pages and the app agree.",
+          "You can read how GladOffice handles your files on the [privacy page](/privacy)."
+        ],
+        "src": ["docs/spec/help-site.md › Rules", "apps/web/site/en.ts privacy page"]
+      }
+    ]
+  },
+  "apps": {
+    "title": "GladOffice apps: documents, PDFs, images, music and more | GladOffice",
+    "description": "Every GladOffice app: twelve editors for documents, slides, PDFs, designs, drawings, videos, code, music, images and sound, and ten viewers. In your browser.",
+    "h1": "Apps",
+    "lead": "Twelve editors and ten viewers, all in your browser. Open a page to see what an app does, which files it opens and saves, and what it converts."
+  },
+  "formats": {
+    "title": "File formats: what they are and how to open them | GladOffice",
+    "description": "Documents, spreadsheets, presentations, images, sound, video, e-books, archives and more: what each file format is and which GladOffice app opens it.",
+    "h1": "File formats",
+    "lead": "What each file format is, what is inside it, and which GladOffice app opens it in your browser."
+  },
+  "convert": {
+    "title": "Convert files free in your browser, with no upload | GladOffice",
+    "description": "Convert documents, PDFs, images, sound and e-books between formats on your own device. Each page has the steps, what is kept and what changes.",
+    "h1": "Conversions",
+    "lead": "Every conversion page has the steps in the app, what is kept and what changes."
+  }
+}

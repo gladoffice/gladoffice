@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The static-assets Workers that serve gladoffice.com (docs/spec/architecture.md, Build and
- * hosting): the app, the style site and the Knowledge site, each a Worker of its own on path
- * routes of the one domain, configured by a wrangler file at the repository root. The deploy
- * guard (tools/check-deploy.mjs), the build check and the app's local servers read the routes
- * here, so a path goes to the same folder everywhere. Only `node:` imports: plain Node runs it.
+ * hosting): the app, the style site, the Help site and the developer docs, each a Worker of its
+ * own on path routes of the one domain, configured by a wrangler file at the repository root.
+ * The deploy guard (tools/check-deploy.mjs), the build check and the app's local servers read
+ * the routes here, so a path goes to the same folder everywhere. Only `node:` imports: plain
+ * Node runs it.
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+/** a section of the site that its own Worker serves */
+export type SiteSection = 'styles' | 'help' | 'docs'
+
 interface SiteWorker {
   /** what the scripts and messages call it */
-  site: 'app' | 'styles' | 'knowledge'
+  site: 'app' | SiteSection
   /** its wrangler file at the repository root */
   config: string
   /** the folder its assets are, relative to the repository root (`dist`, …) */
@@ -20,12 +24,29 @@ interface SiteWorker {
   routes: string[]
 }
 
-/** The three Workers, the app's (the catch-all) first. */
+/** The four Workers, the app's (the catch-all) first. */
 const SITE_WORKER_FILES = [
   ['app', 'wrangler.toml'],
   ['styles', 'wrangler.styles.toml'],
-  ['knowledge', 'wrangler.knowledge.toml'],
+  ['help', 'wrangler.help.toml'],
+  ['docs', 'wrangler.docs.toml'],
 ] as const
+
+/**
+ * The routes a section's wrangler file holds (owner, 2026-12-01: the language first, English
+ * without one): its root sitemaps, then `/<section>` and `/<section>/*` in English and under
+ * each other language's code, in `langs`' order (`en` first).
+ */
+export function sectionRoutes(section: SiteSection, langs: readonly string[]): string[] {
+  const host = 'gladoffice.com'
+  return [
+    `${host}/sitemap-${section}-*`,
+    ...langs.flatMap((lang) => {
+      const root = `${host}${lang === 'en' ? '' : `/${lang}`}/${section}`
+      return [root, `${root}/*`]
+    }),
+  ]
+}
 
 /** The assets directory and the route patterns of a wrangler file's `text`. */
 function parseWorkerConfig(text: string): { directory: string; routes: string[] } {

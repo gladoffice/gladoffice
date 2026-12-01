@@ -484,7 +484,7 @@ export default {
   footerAbout: '概要',
   footerLicenses: 'ライセンス',
   footerStyles: 'スタイル',
-  footerKnowledge: 'ナレッジ',
+  footerHelp: 'Help',
   opensInNewTab: '新しいタブで開きます',
   installTitle: 'GladOfficeをインストール',
   installIntro:
