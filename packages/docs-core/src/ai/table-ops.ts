@@ -17,7 +17,9 @@ import {
 } from '@tiptap/pm/tables'
 import type { CellBorder, CellBorders, StyleInfo, TableLook } from '@gladoffice/docx-engine'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
+import { cellContentWithText } from './inherit-formatting'
 import { runCellCommand } from './table-cells'
+export { describeTable, type TableSummary } from './table-cells'
 import { setTableAutoFit } from '../editor/table-properties'
 import { distributeSelectedColumns } from '../editor/table-sizing'
 import {
@@ -838,6 +840,37 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
       apply: runSplitCell,
     },
     {
+      name: 'setTableCell',
+      signature:
+        '{ op: "setTableCell", target, row: n(0-based), col: n(0-based), text: string }  // Replace the text in one native table cell. `row` and `col` are zero-based, and refer to the table after earlier ops in the batch. Other cells keep their content and formatting.',
+      keys: ['row', 'col', 'text'],
+      target: 'required',
+      validate(op, where) {
+        return (
+          h.validateShape(op, this, where) ??
+          checkRange(op, where, 'cell') ??
+          (typeof op.text === 'string' ? null : `${where}: text must be a string`)
+        )
+      },
+      apply(op, env) {
+        const hit = tableTarget(op, env)
+        if (!hit) return noMatch(op.op)
+        const { map, pos, node: table } = hit
+        const { top, left } = rectOf(op as unknown as CellRange, map, op.op)
+        const offset = map.map[top * map.width + left]!
+        const cell = table.nodeAt(offset)!
+        if (cell.attrs.gridGap)
+          throw new Error(
+            `row ${top}, column ${left} is a display-only grid slot. Choose a Word table cell.`,
+          )
+        const content = cellContentWithText(cell, op.text as string)
+        if (!content) return tableResult(op.op, 0)
+        env.tr.replaceWith(pos + 2 + offset, pos + offset + cell.nodeSize, content)
+        h.markChanged(env.tr, pos, env.ctx)
+        return tableResult(op.op, 1)
+      },
+    },
+    {
       name: 'setTableCellFormat',
       signature:
         '{ op: "setTableCellFormat", target, range?: { row, col, rowEnd?, colEnd?: n(0-based) }, fill?: "#RRGGBB"|null, vAlign?: "top"|"center"|"bottom"|null, width?: twips(>0)|"2.5cm"|"1in"|"72pt"|"96px", borders?: { all?, top?, left?, bottom?, right?: { style?: "single"|"dashed"|"double"|"none", width?: pt(0-96), color?: "#RRGGBB" }|null }|null, textDirection?: "lrTb"|"tbRl"|"btLr"|null, margins?: { top, right, bottom, left: twips(≥0)|"0.2cm" }|null }  // cells in the range (omitted = whole table); width sets the grid columns the range covers; borders: null = no borders on the cell, a side null = that side off; margins in twips or lengths, null = table default',
@@ -1043,37 +1076,4 @@ function mergeBorders(
     else if (all !== undefined) out[side] = toBorder(side, all)
   }
   return out
-}
-
-export interface TableSummary {
-  rows: number
-  cols: number
-  merged?: Array<{ row: number; col: number; rowSpan: number; colSpan: number }>
-  styleId?: string
-}
-
-/** dimensions and merged cells, for agents that address grid coordinates */
-export function describeTable(table: PmNode): TableSummary {
-  const map = TableMap.get(table)
-  const merged: NonNullable<TableSummary['merged']> = []
-  const seen = new Set<number>()
-  for (let i = 0; i < map.map.length; i++) {
-    const pos = map.map[i]!
-    if (seen.has(pos)) continue
-    seen.add(pos)
-    const cell = table.nodeAt(pos)!
-    const colSpan = Number(cell.attrs.colspan) || 1
-    const rowSpan = Number(cell.attrs.rowspan) || 1
-    if (colSpan > 1 || rowSpan > 1) {
-      const rect = map.findCell(pos)
-      merged.push({ row: rect.top, col: rect.left, rowSpan, colSpan })
-    }
-  }
-  const styleId = table.attrs.tblStyleId as string | null
-  return {
-    rows: map.height,
-    cols: map.width,
-    ...(merged.length ? { merged } : {}),
-    ...(styleId ? { styleId } : {}),
-  }
 }

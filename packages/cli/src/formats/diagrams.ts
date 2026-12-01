@@ -198,6 +198,15 @@ export class DiagramBrowser {
     return result?.result?.value
   }
 
+  /** Local Font Access in the disposable browser used by the explicit font guide. */
+  async allowLocalFonts(): Promise<void> {
+    const reply = await this.send('Browser.grantPermissions', {
+      origin: new URL(SECURE_PAGE).origin,
+      permissions: ['localFonts'],
+    })
+    if (reply.error) throw new Error(reply.error.message)
+  }
+
   private async open(): Promise<void> {
     const target = await this.send('Target.createTarget', { url: 'about:blank' })
     if (target.error) throw new Error(target.error.message)

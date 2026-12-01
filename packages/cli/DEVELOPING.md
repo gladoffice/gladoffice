@@ -12,6 +12,7 @@ specified in `docs/spec/ai.md` (Outside agents: CLI and MCP), `docs/spec/agent-c
 
 ```bash
 bun install
+bun run assets:fetch --group fonts  # font metadata for style generation and optional PDF font files
 bun run build:wasm                 # the spreadsheet engine (Rust → WASM), once
 node packages/cli/bin/gladoffice info file.docx   # builds dist/ on first run and when sources change
 bun run --filter gladoffice build     # or build explicitly

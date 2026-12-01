@@ -313,20 +313,23 @@ function elementName(element: Element, fallback: string): string {
   return element.getAttribute('data-name')?.trim() || element.getAttribute('id')?.trim() || fallback
 }
 
-function nodeId(element: Element, context: ImportContext): string | undefined {
+function nodeId(element: Element, context: ImportContext): string {
   const sourceId = element.getAttribute('id')?.trim()
-  if (!sourceId) return undefined
-  if (!context.usedIds.has(sourceId)) {
+  if (sourceId && !context.usedIds.has(sourceId)) {
     context.usedIds.add(sourceId)
     return sourceId
   }
-  pushWarning(
-    context.warnings,
-    `Duplicate SVG id “${sourceId}” was replaced.`,
-    'io.svg.duplicateId',
-    { id: sourceId },
-  )
-  return undefined
+  if (sourceId)
+    pushWarning(
+      context.warnings,
+      `Duplicate SVG id “${sourceId}” was replaced.`,
+      'io.svg.duplicateId',
+      { id: sourceId },
+    )
+  let id: string
+  do id = `import-${++context.nextLayerId}`
+  while (context.documentIds.has(id))
+  return id
 }
 
 function register(node: SceneNode, context: ImportContext): string {
@@ -806,7 +809,7 @@ function collectStyleSheets(root: Element): { rules: CssRule[]; unsupported: str
 function collectDocumentIds(root: Element): Set<string> {
   const ids = new Set<string>()
   for (const element of Array.from(root.getElementsByTagName('*'))) {
-    const id = element.getAttribute('id')
+    const id = element.getAttribute('id')?.trim()
     if (id) ids.add(id)
   }
   return ids
@@ -845,6 +848,7 @@ export function importSvg(
     usedGradients: new Set(),
     definitions: [],
     documentIds: collectDocumentIds(root),
+    nextLayerId: 0,
     cssRules: stylesheet.rules,
     preservation,
     viewport: { width: size.width, height: size.height },

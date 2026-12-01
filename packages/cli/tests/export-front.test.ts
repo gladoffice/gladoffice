@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The export front door and the audio and music routes of convert (docs/spec/conversions.md,
 // Export front door).
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { PNG } from 'pngjs'
 import { readWav, writeWav } from '@gladoffice/audio-core/wav'
 import { defaultRegistry } from '../src/cli'
 import { EXPORT_AREAS } from '../src/exports/routes'
@@ -13,7 +14,7 @@ import { findBrowser } from '../src/formats/diagrams'
 import type { ExportArea } from '../src/exports/types'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
-import { run, tempDir } from './helpers'
+import { BUSINESS_DECK, run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
@@ -63,6 +64,50 @@ const formatsOf = (detail: { formats: { format: string; command: string }[] }) =
   Object.fromEntries(detail.formats.map((f) => [f.format, f.command]))
 
 describe('export front door', () => {
+  it.skipIf(!findBrowser())(
+    'discloses raster slide PDFs and exact single-page PNG output',
+    async () => {
+      const list = await cli(['export', BUSINESS_DECK], dir)
+      expect(list.code, list.stdout).toBe(0)
+      expect(
+        list.json().detail.formats.find((format: { format: string }) => format.format === 'pdf')
+          .note,
+      ).toContain('Slide text cannot be selected, copied or searched in the result.')
+      const pdf = join(dir, 'slides.pdf')
+      const converted = await cli(
+        ['convert', BUSINESS_DECK, '--to', 'pdf', '--scale', '1', '--out', pdf],
+        dir,
+      )
+      expect(converted.code, converted.stdout).toBe(0)
+      const read = await cli(['pdf', 'read', pdf, '--full'], dir)
+      expect(read.code, read.stdout).toBe(0)
+      const pages = read.json().detail.pages_read as { text: string }[]
+      expect(pages).toHaveLength(5)
+      expect(converted.json().detail.text_layer).toBe(
+        pages.some((page) => page.text.trim().length > 0),
+      )
+
+      const guide = await cli(['guide', 'export'], dir)
+      expect(guide.json().summary).toContain('writes exactly one 1080×1080 PNG at that path')
+      const made = await cli(
+        ['design', 'create', '--blank', '1080x1080', '--out', 'square.glad'],
+        dir,
+      )
+      expect(made.code, made.stdout).toBe(0)
+      const folder = tempDir()
+      const out = join(folder, 'poster.png')
+      const png = await cli(
+        ['convert', 'square.glad', '--to', 'png', '--scale', '1', '--out', out],
+        dir,
+      )
+      expect(png.code, png.stdout).toBe(0)
+      expect(png.json().output_path).toBe(out)
+      expect(readdirSync(folder)).toEqual(['poster.png'])
+      expect(PNG.sync.read(readFileSync(out))).toMatchObject({ width: 1080, height: 1080 })
+    },
+    120_000,
+  )
+
   it("export lists a file's formats with the command that makes each", async () => {
     const wav = tone(dir, 'list.wav')
     const r = await cli(['export', wav], dir)

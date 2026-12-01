@@ -31,6 +31,11 @@
 ### Added
 
 - `gladoffice guide search "<words>"` and the MCP `guide.query` option search op and group names, fields, notes, examples and long guides across domains. The first ten matches include a guide call to read next. Queries can use translated terms from the shared lexicon. The guide also documents the PDF editor's `pdf_watermark_add` op.
+- Docs `setTableCell` edits the text of one native Word table cell by zero-based row and column.
+- PDF CLI and MCP apply add `pdf_pages_add_numbers` and `pdf_pages_add_watermark`, using the editor's modification permissions and Unicode fonts. Each batch can decorate up to 1,000 pages across its operations. A single extract returns its actual file in `output_path`.
+- `design create --kind website` and MCP `design_create` accept `website` as an alias for `site`. Design checks and `guide design fonts` report local font availability, and the Design guide identifies installations that lack the template catalogue.
+- PowerPoint-to-PDF conversion reports `detail.text_layer`. Audio apply reports the requested and measured range peak immediately after each normalization, with its operation index.
+- Plain SVG reads keep layer IDs stable. Guides show compact signatures, the MCP deck spec shape, Docs section-break indexing, Sheets tie breakers, website export and layout, PNG sizing, and the connected Image workflow for cutout.
 - Image ops (docs/spec/image-editor.md, AI → Strokes and outlines): `brush`, `eraser` and `smudge` strokes along points, `selectLasso`, `selectPolygon` and `quickSelect` from points, and `contentAwareFill` of the selection (with `expand`), so `selectSubject` then `contentAwareFill` removes an object.
 - `newer_format` (exit 2): a file made with a newer GladOffice, a newer major of its format, from any reader (`.glad`, `.gladdoc`, `.gladsheet`, `.gladmusic`, the SVG model, the 3D scene); `detail` is `{ format, file_schema, app_schema }`. Such a file was `invalid_file` or `conversion_failed` before (docs/format/README.md, Versions and extensions).
 - `design check` warns `unknown_field` for a key inside a field that the format does not define (kept as written) and `unknown_entry` for a file in the package that is not part of it (a save leaves it out); `gladdoc check` and `gladsheet check` warn `unknown-entry` (docs/format/glad.md, gladdoc.md, gladsheet.md).

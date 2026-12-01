@@ -366,6 +366,19 @@ async function check(
     })),
   ]
   const result = checkResult(path, drafts, DESIGN_CHECKS, CRITIC_NOTE)
+  const { designFontAvailability } = await import('../formats/design-render')
+  const availability = await designFontAvailability(
+    ctx.env,
+    only === undefined ? doc : { ...doc, pages: [doc.pages[only]!] },
+  )
+  result.detail = { ...result.detail, fonts: availability.report }
+  result.summary += '\nFont names were checked against the design catalogue.'
+  for (const { family, fallback } of availability.report.missing)
+    result.summary += ` This machine cannot render ${family}; export will use ${fallback}.`
+  if (availability.report.missing.length)
+    result.summary += ' Use `guide design fonts` to list locally renderable families.'
+  if (!availability.checked)
+    result.summary += ' A local Chrome, Chromium or Edge is needed to check installed fonts.'
   if (motion.measures) result.detail = { ...result.detail, motion: motion.measures }
   const fonts = scriptFontHint(drafts.map((d) => d.message))
   if (fonts) result.detail = { ...result.detail, script_fonts: fonts }
@@ -429,7 +442,8 @@ const CRITIC_NOTE =
 
 async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
   const template = flagString(args, 'template')
-  const kind = flagString(args, 'kind')
+  const namedKind = flagString(args, 'kind')
+  const kind = namedKind === 'website' ? 'site' : namedKind
   // a new video without a size is 16:9 (docs/spec/video.md, 1)
   const blank =
     kind === 'video' && template === undefined

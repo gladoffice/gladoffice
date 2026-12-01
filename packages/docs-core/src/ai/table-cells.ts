@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import type { Node as PmNode } from '@tiptap/pm/model'
 import { EditorState, type Command } from '@tiptap/pm/state'
 import { CellSelection, TableMap, type Rect } from '@tiptap/pm/tables'
 import type { RunEnv } from './ops'
@@ -30,4 +31,37 @@ export function runCellCommand(
     applied = true
   })
   return applied
+}
+
+export interface TableSummary {
+  rows: number
+  cols: number
+  merged?: Array<{ row: number; col: number; rowSpan: number; colSpan: number }>
+  styleId?: string
+}
+
+/** dimensions and merged cells, for agents that address grid coordinates */
+export function describeTable(table: PmNode): TableSummary {
+  const map = TableMap.get(table)
+  const merged: NonNullable<TableSummary['merged']> = []
+  const seen = new Set<number>()
+  for (let i = 0; i < map.map.length; i++) {
+    const pos = map.map[i]!
+    if (seen.has(pos)) continue
+    seen.add(pos)
+    const cell = table.nodeAt(pos)!
+    const colSpan = Number(cell.attrs.colspan) || 1
+    const rowSpan = Number(cell.attrs.rowspan) || 1
+    if (colSpan > 1 || rowSpan > 1) {
+      const rect = map.findCell(pos)
+      merged.push({ row: rect.top, col: rect.left, rowSpan, colSpan })
+    }
+  }
+  const styleId = table.attrs.tblStyleId as string | null
+  return {
+    rows: map.height,
+    cols: map.width,
+    ...(merged.length ? { merged } : {}),
+    ...(styleId ? { styleId } : {}),
+  }
 }

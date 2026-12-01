@@ -60,6 +60,30 @@ async function call(name: string, args: Record<string, unknown>) {
 }
 
 describe('audio command', () => {
+  it('audio_apply reports the measured normalization peak separately from mix loudness', async () => {
+    const file = voice(dir, 'peak.wav')
+    const out = join(dir, 'peak.flac')
+    const result = await call('audio_apply', {
+      file,
+      out,
+      bits: 24,
+      ops: [
+        { op: 'normalize', peakDb: -1 },
+        { op: 'normalize', peakDb: -3 },
+        { op: 'gain', db: -6 },
+      ],
+    })
+    expect(result.isError, result.text).toBe(false)
+    const { summary, detail } = result.json()
+    expect(summary).toContain('After op 1 (normalize), the affected range peaked at −3.0 dBFS')
+    expect(summary).toContain('−16 LUFS')
+    expect(detail.normalization).toEqual([
+      { index: 0, requested_peak_dbfs: -1, measured_peak_dbfs: -1 },
+      { index: 1, requested_peak_dbfs: -3, measured_peak_dbfs: -3 },
+    ])
+    expect(peak(readFlac(readFileSync(out)).channels)).toBeCloseTo(10 ** (-9 / 20), 5)
+  })
+
   it('audio_read describes a WAV', async () => {
     const path = voice(dir)
     const r = await cli(['audio', 'read', path], dir)

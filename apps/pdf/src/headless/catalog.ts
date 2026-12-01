@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The PDF ops a file takes without the editor (docs/spec/pdf-agent.md, Command line and
- * MCP): the in-app tools of the same name, with their own schemas (app/ai/*-tools,
- * form-fill.ts, page-operation-catalog.ts). Only `pdf_pages_insert_file` changes a field:
+ * MCP): the in-app tools and decoration commands. `pdf_pages_insert_file` changes a field:
  * it takes a PDF `file` path where the app takes a Send attachment, and extract and split
  * write files where the app opens tabs.
  */
@@ -13,7 +12,7 @@ import {
   PDF_FIELDS_RESET_TOOL,
   PDF_FIELDS_SET_TOOL,
 } from '../app/ai/form-fill';
-import { PDF_PAGE_TOOL_CATALOG } from '../app/ai/page-operation-catalog';
+import { MAX_PAGE_ARGUMENTS, PDF_PAGE_TOOL_CATALOG } from '../app/ai/page-operation-catalog';
 import { PDF_WATERMARK_TOOL } from '../app/ai/op-schema';
 import {
   MAX_OUTPUTS,
@@ -32,9 +31,19 @@ export interface PdfHeadlessOp {
 
 const GROUP_SUMMARY: Record<PdfOpGroup, string> = {
   forms: 'fill, reset and flatten form fields',
-  pages: 'rotate, delete and reorder pages',
+  pages: 'rotate, delete, reorder, number and watermark pages',
   'page-files': 'insert pages of another PDF (merge), extract pages and split into files',
 };
+
+export const ADD_NUMBERS = 'pdf_pages_add_numbers';
+export const ADD_WATERMARK = 'pdf_pages_add_watermark';
+const pages = {
+  type: 'array',
+  minItems: 1,
+  maxItems: MAX_PAGE_ARGUMENTS,
+  items: { type: 'integer', minimum: 1, description: 'One-based page numbers.' },
+};
+const fontSizePt = { type: 'number', minimum: 4, maximum: 144 };
 
 const pageTool = (name: string): AgentToolDef => {
   const definition = PDF_PAGE_TOOL_CATALOG.find((entry) => entry.name === name)!;
@@ -116,6 +125,67 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
       examples: ['{"op":"pdf_pages_reorder","order":[3,1,2,4,5,6,7,8]}'],
     },
     {
+      tool: {
+        name: ADD_NUMBERS,
+        description:
+          'Omit `pages` to number every page. The first selected page gets `start`, which defaults to 1. Position is relative to each page as it is viewed.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            pages,
+            start: {
+              type: 'integer',
+              minimum: 0,
+              maximum: 1000000,
+              description: 'Number on the first selected page.',
+            },
+            position: { type: 'string', enum: ['bottom-center', 'bottom-left', 'bottom-right'] },
+            fontSizePt,
+            marginPt: { type: 'number', minimum: 0, maximum: 720 },
+          },
+          additionalProperties: false,
+        },
+      },
+      group: 'pages',
+      examples: ['{"op":"pdf_pages_add_numbers","start":1,"position":"bottom-center"}'],
+    },
+    {
+      tool: {
+        name: ADD_WATERMARK,
+        description:
+          'Omit `pages` to stamp all pages. The watermark stays within each visible page. If the text cannot be rendered, the op reports the unsupported characters.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            pages,
+            text: {
+              type: 'string',
+              minLength: 1,
+              maxLength: 4096,
+              description: 'Watermark text without control characters.',
+            },
+            opacity: { type: 'number', minimum: 0, maximum: 1, description: 'Opacity fraction.' },
+            rotation: {
+              type: 'number',
+              minimum: -360,
+              maximum: 360,
+              description: 'Degrees counter-clockwise.',
+            },
+            fontSizePt,
+            color: {
+              type: 'string',
+              pattern: '^#[0-9a-fA-F]{6}$',
+              description: 'A #RRGGBB colour.',
+            },
+          },
+          required: ['text'],
+          additionalProperties: false,
+        },
+      },
+      group: 'pages',
+      examples: ['{"op":"pdf_pages_add_watermark","text":"内部资料","opacity":0.25,"rotation":45}'],
+    },
+    {
       tool: insertFileTool(),
       group: 'page-files',
       examples: [
@@ -126,7 +196,7 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
     {
       tool: written(
         PDF_PAGES_EXTRACT_TOOL,
-        'Copy the listed pages, in the given order, into one new PDF written as <name>-pages.pdf next to the output. The PDF itself is unchanged; delete pages separately when asked to move them.',
+        'Copy the listed pages, in the given order. For extract-only batches, `--out out/last.pdf` supplies the directory and stem. The actual file is `out/last-pages.pdf`; read its path from `detail.outputs[0].path`.',
       ),
       group: 'page-files',
       examples: ['{"op":"pdf_pages_extract","pages":[1,3]}'],

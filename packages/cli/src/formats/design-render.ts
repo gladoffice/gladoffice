@@ -12,7 +12,14 @@ import { basename, dirname, extname, join } from 'node:path'
 import { assertAllowed, extension, readInput, writeChecked, type PathContext } from '../fs'
 import { designPageScript, hostedFontsDir, siteRuntime, subsetWasmPath } from '../resources'
 import { CliError, EXIT, unavailable, BROWSER_INSTALL_HINT } from '../result'
-import { codePoints, FONT_FALLBACK, hostedFaceRules, type FontReport } from './design-fonts'
+import {
+  codePoints,
+  designFontFamilies,
+  FONT_FALLBACK,
+  hostedFaceRules,
+  localHostedFamilies,
+  type FontReport,
+} from './design-fonts'
 import { readDesignFile } from './design'
 import { frameAt, frameTimes } from './design-video'
 import { isVideo } from '@gladoffice/artboard/video/model'
@@ -204,39 +211,81 @@ export async function openBrowser(
   })
   try {
     await browser.evaluate(`globalThis.gladofficeDoc = ${JSON.stringify(doc)}; 0`)
-    return { browser, fonts: await useFonts(browser, doc, ctx.env) }
+    return {
+      browser,
+      fonts: await useFonts(browser, designFontFamilies(doc), designFaceRules(doc, ctx.env)),
+    }
   } catch (err) {
     await browser.close()
     throw err
   }
 }
 
-/** Declare the GladOffice fonts the document needs from their files; probe the others. */
-async function useFonts(
-  browser: DiagramBrowser,
-  doc: Awaited<ReturnType<typeof openDesign>>,
-  env: NodeJS.ProcessEnv,
-): Promise<{ report: FontReport; css: string }> {
-  const families = (await browser.evaluate(
-    'gladofficeFontFamilies(globalThis.gladofficeDoc)',
-  )) as string[]
+function designFaceRules(doc: Awaited<ReturnType<typeof openDesign>>, env: NodeJS.ProcessEnv) {
   const dir = hostedFontsDir(env)
-  const { css, declared } = dir
-    ? hostedFaceRules(dir, families, codePoints(JSON.stringify([doc.pages, doc.captions])))
-    : { css: '', declared: [] as string[] }
+  return dir
+    ? hostedFaceRules(
+        dir,
+        designFontFamilies(doc),
+        codePoints(JSON.stringify([doc.pages, doc.captions])),
+      )
+    : { css: '', declared: [] }
+}
+
+/** Which families the export renderer can draw, also used without rendering in design check. */
+async function useFonts(
+  browser: DiagramBrowser | undefined,
+  families: string[],
+  { css, declared }: { css: string; declared: string[] },
+): Promise<{ report: FontReport; css: string }> {
   const rest = families.filter((f) => !declared.includes(f))
-  const installed = (await browser.evaluate(
-    `gladofficeUseFonts(${JSON.stringify(css)}, ${JSON.stringify(rest)})`,
-  )) as string[]
+  const installed = browser
+    ? ((await browser.evaluate(
+        `gladofficeUseFonts(${JSON.stringify(css)}, ${JSON.stringify(rest)})`,
+      )) as string[])
+    : []
   return {
     css,
     report: {
       gladoffice: declared,
       machine: installed,
-      missing: rest
+      missing: (browser ? rest : [])
         .filter((f) => !installed.includes(f))
         .map((family) => ({ family, fallback: FONT_FALLBACK })),
     },
+  }
+}
+
+/** With a document, check the exact families it draws with. The guide lists local faces. */
+export async function designFontAvailability(
+  env: NodeJS.ProcessEnv,
+  doc?: Awaited<ReturnType<typeof openDesign>>,
+): Promise<{ report: FontReport; checked: boolean }> {
+  const families = doc ? designFontFamilies(doc) : []
+  const faces = doc
+    ? designFaceRules(doc, env)
+    : { css: '', declared: localHostedFamilies(hostedFontsDir(env)) }
+  if (doc && families.every((family) => faces.declared.includes(family)))
+    return { report: (await useFonts(undefined, families, faces)).report, checked: true }
+  const executable = findBrowser(env)
+  const browser = executable
+    ? await DiagramBrowser.launch(executable, designPageScript, { secure: !doc }).catch(
+        () => undefined,
+      )
+    : undefined
+  try {
+    if (browser && !doc) {
+      await browser.allowLocalFonts()
+      const machine = (await browser.limit(
+        browser.evaluate('gladofficeDeviceFontFamilies()'),
+      )) as string[]
+      return { report: { gladoffice: faces.declared, machine, missing: [] }, checked: true }
+    }
+    return { report: (await useFonts(browser, families, faces)).report, checked: !!browser }
+  } catch {
+    return { report: (await useFonts(undefined, families, faces)).report, checked: false }
+  } finally {
+    await browser?.close()
   }
 }
 

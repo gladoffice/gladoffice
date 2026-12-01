@@ -1056,7 +1056,8 @@ an attached picture decodes adds nothing`) or group; update geometry and text; r
   `guide {domain: "svg", topic}`; the same as `gladoffice svg read|apply|create` and
   `gladoffice guide svg [group]`. They read and write the editor's own file format (the
   project in `<metadata>`, the artwork playable in any browser), importing plain SVG
-  files as the editor does (the CLI's DOM). `svg_read` returns `describeSvg` (path data
+  files as the editor does (the CLI's DOM). Repeated reads of an unchanged plain SVG
+  return the same layer IDs for use in `svg_apply`. `svg_read` returns `describeSvg` (path data
   in full for the `ids` asked); a rejected op names its index, reason and usage and
   leaves the file's bytes alone. `info` describes an `.svg` (size, layers, bones,
   tracks, and whether the editor's model was in it); `render` and `convert` take no
@@ -1066,6 +1067,7 @@ an attached picture decodes adds nothing`) or group; update geometry and text; r
   `svg_apply adds, styles, aligns and animates shapes in one undo step`,
   `the change list names each step in the interface language, never by tool name`,
   `a rejected op names its index and usage and changes nothing`,
+  `svg_apply styles a plain SVG using a layer ID from svg_read`,
   `svg_apply rigs a two-bone leg with IK and keys it`,
   `transform of a keyed property is rejected, naming setKeys`,
   `addIk warns about the rotation keys its chain ignores`,

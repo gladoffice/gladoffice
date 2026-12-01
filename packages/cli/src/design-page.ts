@@ -12,12 +12,7 @@ import { mountRenderedPage } from '@gladoffice/artboard/export/rasterize'
 import { registerArtboardCapabilities } from '@gladoffice/artboard/capabilities'
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { pageHeight } from '@gladoffice/artboard/utils/pages'
-import {
-  documentFallbacks,
-  documentFamilies,
-  isGenericFamily,
-} from '@gladoffice/artboard/fonts/loader'
-import { probeDeviceFonts } from '@gladoffice/fonts/device'
+import { loadDeviceFamilies, probeDeviceFonts } from '@gladoffice/fonts/device'
 import { buildTimeline, pageContext } from '@gladoffice/artboard/animation/timeline'
 import { artboardPlayer, type Player } from '@gladoffice/artboard/animation/player'
 import { livePieces } from '@gladoffice/artboard/animation/pieces'
@@ -29,7 +24,6 @@ import { toBase64 } from '@gladoffice/platform/base64'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { captionAt, captionStyle } from '@gladoffice/artboard/video/captions'
 import { captionPage } from '@gladoffice/artboard/export/video/captions'
-import { captionFontPage } from '@gladoffice/artboard/export/hyperframes/captions'
 import { clipSettings, elementShown, isVideo } from '@gladoffice/artboard/video/model'
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import { clipReader } from '@gladoffice/artboard/export/video/run'
@@ -122,17 +116,6 @@ async function renderPage(
   host.style.cssText = `position:absolute;left:0;top:0;width:${width}px;height:${height}px;overflow:hidden`
   shown = { dispose, apps: [], host }
   return { width, height }
-}
-
-/**
- * The families the document's text draws with, and the script fallbacks it needs; a
- * video's caption font with them.
- */
-function fontFamilies(doc: ArtboardDocument): string[] {
-  const caption = captionFontPage(doc)
-  const texts = caption ? { pages: [...doc.pages, caption] } : doc
-  const all = new Set([...documentFamilies(texts), ...documentFallbacks(texts)])
-  return [...all].filter((f) => f && !isGenericFamily(f)).sort((a, b) => a.localeCompare(b))
 }
 
 /** Declare the CLI's @font-face rules; the `probe` families this machine has installed. */
@@ -493,6 +476,6 @@ Object.assign(globalThis, {
   gladofficeRenderFrame: renderFrame,
   gladofficeRenderMoment: renderMoment,
   gladofficeComposition: composition,
-  gladofficeFontFamilies: fontFamilies,
   gladofficeUseFonts: useFonts,
+  gladofficeDeviceFontFamilies: loadDeviceFamilies,
 })

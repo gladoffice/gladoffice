@@ -33,7 +33,7 @@ const round = (x: number, digits = 3) => {
   const k = 10 ** digits
   return Math.round(x * k) / k
 }
-const dbOf = (x: number) => (x > 0 ? round(20 * Math.log10(x), 1) : null)
+export const dbOf = (x: number) => (x > 0 ? round(20 * Math.log10(x), 1) : null)
 const lufsOf = (channels: Channels, rate: number) => {
   const value = loudness(channels, rate)
   return Number.isFinite(value) ? round(value, 1) : null
@@ -317,9 +317,11 @@ export interface AudioCheckOptions {
  * The mix as it saves: clipped samples, loudness against the target, leading and trailing
  * silence; per track, a DC offset.
  */
+export const DEFAULT_LOUDNESS_TARGET = -16
+
 export function checkAudio(doc: AudioDoc, options: AudioCheckOptions = {}): AudioIssue[] {
   const rate = doc.sampleRate
-  const target = options.target ?? -16
+  const target = options.target ?? DEFAULT_LOUDNESS_TARGET
   const issues: AudioIssue[] = []
   const out = mix(doc)
   const length = out[0]?.length ?? 0

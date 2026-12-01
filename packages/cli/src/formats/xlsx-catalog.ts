@@ -129,7 +129,7 @@ const NOTES: Record<string, string> = {
   addImage: 'path is a local file (absolute or relative) or an https URL',
   addShape: 'shapeType "textbox" for a text box',
   sortRange:
-    "thenBy [{column, order}] orders rows that tie on byColumn, key by key (the Sort dialog's Then by); hasHeader keeps the first row in place; formulas that stay in their own row (a row total =SUM(B2:D2)) move with their rows, one that refers to another row of the block is refused",
+    'The first key (byColumn and order) is primary. Later keys in thenBy break ties. Exact ties keep their original order. Entire rows in the selected range move together. hasHeader keeps the first row in place; formulas that stay in their own row (a row total =SUM(B2:D2)) move with their rows, one that refers to another row of the block is refused',
   removeDuplicates: 'keeps each first row (columns: which decide); kept rows move up as values',
   textToColumns:
     'splits one column at the delimiter into the cells to its right (overwritten); numeric fields become numbers',
@@ -146,6 +146,9 @@ const NOTES: Record<string, string> = {
  * a dry run on a book made from a table (tests/guide-completeness.test.ts).
  */
 const EXAMPLES: Record<string, readonly string[]> = {
+  sortRange: [
+    '{"op":"sortRange","range":"A1:C7","hasHeader":true,"byColumn":"B","order":"asc","thenBy":[{"column":"C","order":"desc"}]}',
+  ],
   setFormula: ['{"op":"setFormula","address":"D2","formula":"=B2*C2"}'],
   setRange: ['{"op":"setRange","start":"A5","values":[["Fig",4,1.2]]}'],
   formatRange: [

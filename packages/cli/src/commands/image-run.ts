@@ -163,8 +163,10 @@ async function apply(
     )
   const target = wanted ?? (format as Exclude<typeof format, 'avif'>)
   const flags = saveFlags(args, target)
-  const [{ applyImageOps, imageOps, needText, inProcessFill }, { imageOpCatalog }] =
-    await Promise.all([import('@gladoffice/image-editor/agent'), import('../formats/image')])
+  const [
+    { applyImageOps, imageOps, needText, inProcessFill },
+    { imageOpCatalog, CUTOUT_GUIDANCE },
+  ] = await Promise.all([import('@gladoffice/image-editor/agent'), import('../formats/image')])
   // the ops the app runs but the command line cannot (the frames ops: no animation is opened
   // here): `unavailable` with what they need and where they run (agent-connector.md, Results and errors)
   const modelOps = new Set(
@@ -197,7 +199,10 @@ async function apply(
                 index,
                 op: names[index]!,
                 code: 'unavailable',
-                message: `${names[index]}: ${refusedOps.get(names[index]!)}`,
+                message:
+                  names[index] === 'removeBackground'
+                    ? CUTOUT_GUIDANCE
+                    : `${names[index]}: ${refusedOps.get(names[index]!)}`,
                 needs: modelOps.has(names[index]!) ? 'model' : 'app',
                 run_in: 'live_tab_execute',
               },
@@ -210,7 +215,12 @@ async function apply(
           })
           return 'failure' in r ? { failure: r.failure } : { ok: r }
         },
-        (f) => (f.code === 'unavailable' ? APP_ONLY : suggestion(f)),
+        (f) =>
+          f.code === 'unavailable'
+            ? f.op === 'removeBackground'
+              ? CUTOUT_GUIDANCE
+              : APP_ONLY
+            : suggestion(f),
       )
   const saved = savedAs(target, flags, await qualityStart())
   const detail = {

@@ -217,7 +217,7 @@ gets only names it can call (2026-10-28, MCP test pass: the MCP guides named
 - **MCP wording** (`packages/cli/src/mcp/wording.ts`): every result (summary, hints such
   as `hint` and `suggestion`, errors) and guide the server returns has each backticked
   `gladoffice …` command turned into its tool call, found from the tool table
-  (`slides_check {"file":"deck/outline.json"}`; inline ops and specs as `[…]`), and the
+  (`slides_check {"file":"deck/outline.json"}`; inline ops as `[…]` and deck specs as `{"pages":[…]}`), and the
   Docs assistant's `get_document_context` named `docs_read`. Document content (text,
   cells, runs, HTML, Markdown) is never rewritten. A command tool's error names its
   parameters, not the command's flags (`--force` → `` `force` ``), and the file the server
@@ -266,6 +266,39 @@ exist there`, `hints in apply results and check findings name only tools and ops
 exist there`.
 
 ## Guide completeness
+
+The Docs block op `setTableCell {target, row, col, text}` replaces the text in one
+native table cell. `row` and `col` are zero-based, and refer to the table after
+earlier ops in the batch. The edit keeps nested tables, anchored boxes and the cell's
+text formatting. A display-only grid slot has no Word cell and rejects the edit.
+Acceptance (`packages/cli/tests/mcp-workflows-docs.test.ts`):
+`fills a newly inserted native Word table cell through docs_apply` and
+`keeps nested content when replacing a cell caption and rejects a display-only slot`.
+
+The Docs `setPageSetup` guide shows how to put one paragraph in a section of its own.
+A continuous break occupies a block index. Acceptance
+(`packages/cli/tests/guide-features.test.ts`): `shows the updated paragraph index in the Docs columns recipe`.
+
+The root guide advertises the CLI's `--index` and MCP's `index: true`, which
+list operation signatures without the full reference. The Slides MCP spec guide
+shows the inline `{pages: […]}` object and `spec_dir` for ordered page files.
+The Design guide reports missing template catalogues as `needs: "library:templates"`
+and lists hosted families with a local font file under `design fonts`. An unpacked design folder opens regardless of its suffix. Design checks report
+the renderer's font availability alongside catalogue validity. The website
+creation example uses the canonical `site` kind (`website` is an alias) and
+exports a single HTML file. The arrange guide explains fixed-artboard scaling
+and shows phone stacking when the auto layout ops are available. The Image
+picture guide and cutout errors point to `live_status` and the connected Image
+tab. The Sheets sort example uses the primary key and `thenBy` tie breakers.
+
+Acceptance (`packages/cli/tests/guide-features.test.ts`):
+`shows the compact index and the installed design capabilities`,
+`shows how to create and export a website`,
+`shows how to use a connected Image tab for cutout`,
+`shows how to break Sheets sort ties with thenBy`.
+Design file acceptance (`packages/cli/tests/design.test.ts`):
+`design check reports export font availability for default text` and
+`creates a website using the website alias and routes HTML edits to text tools`.
 
 Every op catalogue the CLI and MCP guide serves (slides, docs, sheets, design, text, music,
 3d, svg, audio, image, pdf) documents what an agent needs to write a valid op without

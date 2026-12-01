@@ -794,7 +794,8 @@
           "deck",
           "site",
           "app",
-          "video"
+          "video",
+          "website"
         ],
         "type": "string"
       },
@@ -10281,6 +10282,15 @@
         },
         "group": "block"
       },
+      "setTableCell": {
+        "fields": {
+          "col": {},
+          "row": {},
+          "target": {},
+          "text": {}
+        },
+        "group": "block"
+      },
       "setTableCellFormat": {
         "fields": {
           "borders": {},
@@ -16898,6 +16908,80 @@
           }
         },
         "group": "forms"
+      },
+      "pdf_pages_add_numbers": {
+        "fields": {
+          "fontSizePt": {
+            "maximum": 144,
+            "minimum": 4,
+            "type": "number"
+          },
+          "marginPt": {
+            "maximum": 720,
+            "minimum": 0,
+            "type": "number"
+          },
+          "pages": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
+          },
+          "position": {
+            "enum": [
+              "bottom-center",
+              "bottom-left",
+              "bottom-right"
+            ],
+            "type": "string"
+          },
+          "start": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "group": "pages"
+      },
+      "pdf_pages_add_watermark": {
+        "fields": {
+          "color": {
+            "type": "string"
+          },
+          "fontSizePt": {
+            "maximum": 144,
+            "minimum": 4,
+            "type": "number"
+          },
+          "opacity": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number",
+            "unit": "fraction"
+          },
+          "pages": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
+          },
+          "rotation": {
+            "maximum": 360,
+            "minimum": -360,
+            "type": "number"
+          },
+          "text": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "pages"
       },
       "pdf_pages_delete": {
         "fields": {
@@ -25911,7 +25995,8 @@
             "deck",
             "site",
             "app",
-            "video"
+            "video",
+            "website"
           ],
           "type": "string"
         },

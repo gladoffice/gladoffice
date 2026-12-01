@@ -6,7 +6,7 @@ import {
   createTextObjects,
   generateContent,
   insertObject,
-  objectsBounds,
+  objectsFitPage,
   type TextStyle,
 } from './objects';
 import { ensureFontsForText } from '../fonts/fallback';
@@ -79,14 +79,7 @@ export async function addBatesNumbers(doc: PdfDocument, options: BatesOptions): 
     const y =
       vertical === 'top' ? info.height - options.margin - options.style.size : options.margin;
     const objects = createTextObjects(doc, labels[i]!, options.style, { x, y, anchor });
-    const b = objectsBounds(doc, objects);
-    if (
-      !objects.length ||
-      b.left < 0 ||
-      b.right > info.width ||
-      b.bottom < 0 ||
-      b.top > info.height
-    ) {
+    if (!objectsFitPage(doc, objects, info)) {
       for (const obj of objects) doc.m.FPDFPageObj_Destroy(obj);
       throw new Error('Bates label does not fit on the page');
     }

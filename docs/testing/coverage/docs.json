@@ -6650,6 +6650,15 @@
       "note": "Block op: headless (docs_apply block group) and in-app (apply_ops); one shared runner (executeOps)."
     },
     {
+      "id": "ai.setTableCell",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/table-ops.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-docs.test.ts › fills a newly inserted native Word table cell through docs_apply"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "ai.setTableCellFormat",
       "surface": "ai-op",
       "defined": "packages/docs-core/src/ai/table-ops.ts:859",

@@ -16,7 +16,6 @@
 // the package's only runtime dependency.
 import { build } from 'esbuild'
 import {
-  copyFileSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -100,11 +99,15 @@ const noZhTw = {
   },
 }
 
-// Vite's `?url` asset imports: the CLI reads those files from disk (src/resources.ts)
+// Vite asset and worker URLs: the Node CLI reads assets from disk. Its browser page
+// bundles the website runtimes separately (design-page.mjs).
 const assetUrl = {
   name: 'asset-url',
   setup(b) {
-    b.onResolve({ filter: /\?url$/ }, (args) => ({ path: args.path, namespace: 'asset-url' }))
+    b.onResolve({ filter: /\?(?:worker&)?url$/ }, (args) => ({
+      path: args.path,
+      namespace: 'asset-url',
+    }))
     b.onLoad({ filter: /.*/, namespace: 'asset-url' }, () => ({
       contents: 'export default ""',
       loader: 'js',
@@ -164,8 +167,19 @@ const eagerGlobs = {
 const bravura = (file) =>
   createRequire(join(repo, 'apps/music/package.json')).resolve(`@vexflow-fonts/bravura/${file}`)
 
+const hostedFonts = join(repo, 'packages/fonts/hosted')
+
+function requireFontInput(file) {
+  if (!existsSync(file))
+    throw new Error(
+      `Missing ${file}. Run \`bun run assets:fetch --group fonts\` at the repository root.`,
+    )
+}
+
 /** Files copied next to the bundle: [source, path under dist/]. */
-function assets() {
+export function assets(hosted = hostedFonts) {
+  requireFontInput(join(hosted, 'manifest.json'))
+  const cjk = join(hosted, 'notosanssc')
   const require = createRequire(join(here, 'package.json'))
   const ttsRequire = createRequire(join(repo, 'packages/tts/package.json'))
   return [
@@ -205,6 +219,14 @@ function assets() {
     // its licence
     [join(repo, 'node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm'), 'harfbuzz-subset.wasm'],
     [join(repo, 'node_modules/harfbuzzjs/LICENSE'), 'harfbuzz-subset-LICENSE.txt'],
+    // The PDF editor's own Unicode decoration fonts, used offline.
+    ...['NotoSans-Regular.ttf', 'RareHan.ttf.gz', 'NotoSans-OFL.txt', 'Hanazono-LICENSE.txt'].map(
+      (name) => [join(repo, 'apps/pdf/assets/fonts', name), `pdf-fonts/${name}`],
+    ),
+    ...(existsSync(cjk) ? readdirSync(cjk) : []).map((name) => [
+      join(cjk, name),
+      `pdf-fonts/notosanssc/${name}`,
+    ]),
     // the metric-compatible faces the Word and Excel PDF pages ship in office-files/: Carlito
     // GO and Liberation under SIL OFL 1.1 (this text), Caladea under Apache-2.0 (LICENSE-APACHE)
     [join(repo, 'apps/docs/src/renderer/fonts/LICENSE-OFL.txt'), 'office-fonts-LICENSE.txt'],
@@ -309,6 +331,11 @@ function styleData() {
   const hash = () =>
     /DATA_HASH = '(\w+)'/.exec(readFileSync(join(stylepick, 'src/engine/data-hash.ts'), 'utf8'))[1]
   if (!existsSync(join(stylepick, 'dist/static', hash(), 'prompt', 'en'))) {
+    // The style prompts need each named family's face metadata to list its downloads.
+    const prompts = JSON.parse(readFileSync(join(stylepick, 'data/google-fonts.json'), 'utf8'))
+    const { families } = JSON.parse(readFileSync(join(hostedFonts, 'manifest.json'), 'utf8'))
+    for (const name of Object.keys(prompts))
+      requireFontInput(join(hostedFonts, families[name].slug, 'faces.json'))
     const made = spawnSync('bun', ['tools/engine/build-static.ts'], {
       cwd: stylepick,
       stdio: ['ignore', 'ignore', 'inherit'],
@@ -319,7 +346,8 @@ function styleData() {
 }
 
 async function bundle() {
-  const missing = assets().filter(([from]) => !existsSync(from))
+  const inputs = assets()
+  const missing = inputs.filter(([from]) => !existsSync(from))
   if (missing.length) {
     throw new Error(
       `missing build inputs:\n${missing.map(([from]) => `  ${from}`).join('\n')}\n` +
@@ -351,7 +379,7 @@ async function bundle() {
   rmSync(join(dist, 'lexicon'), { recursive: true, force: true })
   for (const [from, to] of assets()) {
     mkdirSync(dirname(join(dist, to)), { recursive: true })
-    copyFileSync(from, join(dist, to))
+    cpSync(from, join(dist, to))
   }
   writeFileSync(join(dist, 'design-catalog.json'), JSON.stringify(designCatalog()))
   rmSync(join(dist, 'stylepick'), { recursive: true, force: true })

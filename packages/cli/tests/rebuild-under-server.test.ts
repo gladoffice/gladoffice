@@ -1,14 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // A rebuild under a running MCP server (docs/spec/agent-connector.md, Startup): the modules the
 // entry loads with import() have fixed file names, and the previous build's chunks stay.
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { esbuildOptions, lazyEntries, staleChunks } from '../build.mjs'
+import { tempDir } from './helpers'
+import { assets, esbuildOptions, lazyEntries, staleChunks } from '../build.mjs'
 
 const src = resolve(__dirname, '..', 'src')
 
 describe('a rebuild under a running server', () => {
+  it('a clean CLI build identifies missing font inputs and accepts an absent optional CJK directory', () => {
+    const hosted = tempDir()
+    expect(() => assets(hosted)).toThrow('bun run assets:fetch')
+    writeFileSync(join(hosted, 'manifest.json'), '{"families":{}}')
+    const paths = assets(hosted).map(([, to]: string[]) => to)
+    expect(paths).toContain('pdf-fonts/NotoSans-Regular.ttf')
+    expect(paths.some((to: string) => to.startsWith('pdf-fonts/notosanssc/'))).toBe(false)
+  })
+
   it('every module the entry loads lazily is an entry with a fixed name', () => {
     const entries = lazyEntries() as Record<string, string>
     const commands = join(src, 'commands')

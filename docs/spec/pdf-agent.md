@@ -367,15 +367,21 @@ document's scripts.
 
 **Apply.** `pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force]
 [--password <pw>]` (MCP `pdf_apply`) runs a batch of ops in order on one open document.
-The names and fields are the in-app tools', so an agent writes the same op in the app and
-on a file:
+The page and form ops take the in-app tools' fields, with the file input for insert.
+Numbering and watermarking use file-specific inputs and run the same decoration functions
+as the editor's tools:
 
 | Group        | Ops                                                             | Notes                                                                                                                                                                                                                          |
 | ------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `forms`      | `pdf_fields_set`, `pdf_fields_reset`, `pdf_fields_flatten`      | `pdf_fields_set {page, fieldIndex, name, value}`: text for text fields and dropdowns, `true`/`false` for a checkbox or a radio button (a radio group: `true` on the widget of the choice), text or a list of labels for a list |
 | `pages`      | `pdf_pages_rotate`, `pdf_pages_delete`, `pdf_pages_reorder`     | `pages` and `order` are one-based; delete keeps at least one page; reorder is a full permutation                                                                                                                               |
+| `pages`      | `pdf_pages_add_numbers`, `pdf_pages_add_watermark`              | Omit `pages` to decorate every page. Positions are relative to the visible page. Both ops use the editor's decoration engine and Unicode fallback fonts.                                                                       |
 | `page-files` | `pdf_pages_insert_file`, `pdf_pages_extract`, `pdf_pages_split` | insert takes `file` (a PDF path) where the app takes an attachment; extract and split write new files instead of opening tabs                                                                                                  |
 
+- Decorations require owner access or modification permission. One batch may decorate up to
+  1,000 pages in total, counting each selected page once per operation, including implicit
+  selections. Watermark text must be free of control characters. Each page number must fit
+  inside its visible page at the requested size and margin.
 - **Strict.** Any rejected op writes nothing: exit 1, `detail.failures[0]` with the op's
   `index`, `op`, `code`, `message` (`code`: `op_rejected`, `out_of_range` for a page outside the
   document, `target_not_found` for a field that is not at that page, index and name,
@@ -386,7 +392,8 @@ on a file:
   `<name>-pages.pdf` and split `<name>-<first>-<last>.pdf` per part (at most 20 parts),
   next to the output (`<name>` is the output's stem), from the document as the earlier
   ops left it; an existing file is refused (`output_exists`) unless `--force`.
-  `detail.outputs` lists them with their pages. `--dry-run` runs every op in memory and
+  `detail.outputs` lists them with their pages. An extract-only batch with one output also
+  returns its actual path as `output_path`. `--dry-run` runs every op in memory and
   writes nothing.
 - **Encrypted** sources take `--password`; edits keep the encryption, and a signed
   source is saved incrementally, as in the app. Reorder refuses an encrypted source, as
@@ -406,6 +413,10 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
 - `pdf apply --dry-run validates the whole batch and writes nothing`
 - `pdf apply reports every rejected op at once and applies around them with --mode best-effort`
 - `pdf_apply over MCP edits a PDF with the same ops`
+- `pdf apply numbers rotated pages in their visible footer`
+- `pdf_apply adds a Unicode text watermark to all pages`
+- `pdf apply returns the actual path of a single extracted PDF`
+- `pdf apply points a single unknown op to the PDF guide`
 - `the headless PDF ops have the in-app tools' names and fields`
 
 ## Acceptance

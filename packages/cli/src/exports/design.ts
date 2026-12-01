@@ -20,6 +20,7 @@ import { missingFontWarning, type FontReport } from '../formats/design-fonts'
 import { designToHyperFrames, openDesign, openPresentation } from '../formats/design-render'
 import { headlessExport } from '../formats/headless-export'
 import type { ExportCall, Produced } from './types'
+import { PICTURE_ONLY_SLIDES } from './design-routes'
 
 /** the Export dialog's Quality and JPEG quality (`@gladoffice/platform/export-settings`, images); jpg takes the shared `--quality` */
 const SCALES = [1, 2, 3]
@@ -54,11 +55,12 @@ export async function produce(call: ExportCall): Promise<Produced> {
 }
 
 /** the dialog's PDF */
-async function pdf({ input, args, ctx }: ExportCall): Promise<Produced> {
+async function pdf({ input, from, args, ctx }: ExportCall): Promise<Produced> {
   const { bytes, made, fonts } = await headlessExport<{
     bytes: number
     pages: number
     missingFonts: string[]
+    textLayer: boolean
   }>(
     input,
     ctx,
@@ -75,7 +77,18 @@ async function pdf({ input, args, ctx }: ExportCall): Promise<Produced> {
     })
   return {
     bytes,
-    detail: { format: 'pdf', pages: made.pages, fonts, text_in_picture: made.missingFonts },
+    detail: {
+      format: 'pdf',
+      pages: made.pages,
+      fonts,
+      text_in_picture: made.missingFonts,
+      ...(from === 'pptx'
+        ? {
+            text_layer: made.textLayer,
+            ...(!made.textLayer ? { note: PICTURE_ONLY_SLIDES } : {}),
+          }
+        : {}),
+    },
   }
 }
 

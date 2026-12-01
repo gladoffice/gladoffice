@@ -27,7 +27,7 @@ import {
 import { CliError, EXIT, unavailable, type CommandResult } from '../result'
 import { didYouMean } from '../suggest'
 import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
-import { stylepickDataDir } from '../resources'
+import { stylepickDataDir, templatesDir } from '../resources'
 import { GUIDE_DOMAINS, STYLE_PROMPT_CHOICES } from './guide'
 import { createGuideSearch } from './guide-search'
 import { viewersGuide } from './viewers'
@@ -58,10 +58,10 @@ const LONG_GUIDES: Partial<
     keyframes: async () =>
       (await import('@gladoffice/artboard/agent/keyframes-guide')).keyframesGuide(),
     check: async () =>
-      (await import('@gladoffice/artboard/agent/critic')).CRITIC_GUIDE.replace(
+      `${(await import('@gladoffice/artboard/agent/critic')).CRITIC_GUIDE.replace(
         /overlay: true/,
         '--overlay <dir> (MCP overlay)',
-      ),
+      )}\nFont names are checked against the design catalogue. Use \`guide design fonts\` to list locally renderable families.`,
   },
   '3d': {
     recipe: () => sceneRecipeGuide('recipe'),
@@ -132,10 +132,40 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
       },
     )
   }
+  if (domain === 'design' && topic === 'fonts') {
+    const { designFontAvailability } = await import('../formats/design-render')
+    const { report, checked } = await designFontAvailability(ctx.env)
+    return {
+      summary: [
+        'Locally renderable families:',
+        `GladOffice font files: ${report.gladoffice.join(', ') || 'none'}`,
+        `Installed on this machine: ${checked ? report.machine.join(', ') || 'none found outside the local catalogue' : 'needs local Chrome, Chromium or Edge'}`,
+      ].join('\n'),
+      detail: { fonts: { gladoffice: report.gladoffice, machine: report.machine } },
+    }
+  }
   const guides = LONG_GUIDES[domain]
   if (topic && guides && Object.hasOwn(guides, topic)) return { summary: await guides[topic]!() }
   const { catalog, text } = await load(domain, topic, flagBool(args, 'index'))
-  if (!topic) return { summary: text(), ...(json ? { detail: { ...catalog } } : {}) }
+  if (!topic) {
+    const missingTemplates = domain === 'design' && templatesDir() === null
+    const capability = missingTemplates
+      ? '<!-- cli -->Template catalogue unavailable in this installation. `design search` needs the offline template library. With a local template file, use `design create --template <file.json>`.<!-- /cli --><!-- mcp -->Template catalogue unavailable in this installation. `design_templates` needs the offline template library. With a local template file, use `design_create {"template":"file.json","out":"design.glad"}`.<!-- /mcp -->'
+      : domain === 'design'
+        ? 'Template catalogue available in this installation.'
+        : ''
+    return {
+      summary: capability ? `${capability}\n\n${text()}` : text(),
+      ...(json || missingTemplates
+        ? {
+            detail: {
+              ...(json ? catalog : {}),
+              ...(missingTemplates ? { needs: 'library:templates' } : {}),
+            },
+          }
+        : {}),
+    }
+  }
   const group = catalog.groups.find((g) => g.name === topic)
   if (group) {
     const entries = catalog.ops.filter((e) => e.group === topic)
@@ -182,11 +212,12 @@ async function guideIndex(json: boolean, env: NodeJS.ProcessEnv): Promise<Comman
     api.featuresLine(features),
     "Guides: `gladoffice guide <domain>` lists a domain's groups and ops; `gladoffice guide <domain> <group>` prints the group's fields and examples; `gladoffice guide <domain> <op>` one op.",
     'Search across guides with <!-- cli -->`gladoffice guide search "<words>"`<!-- /cli --><!-- mcp -->`guide` with `query`<!-- /mcp -->.',
+    'For a compact list of signatures, run `gladoffice guide <domain> --index` or call `guide` with `index: true`. Read a group or op topic for fields and examples.',
   ]
   const groups: Record<string, string[]> = {}
   for (const d of GUIDE_DOMAINS) {
     groups[d] = (await load(d, undefined, false)).catalog.groups.map((g) => g.name)
-    const extra = Object.keys(LONG_GUIDES[d] ?? {})
+    const extra = [...Object.keys(LONG_GUIDES[d] ?? {}), ...(d === 'design' ? ['fonts'] : [])]
     lines.push(
       `  ${d}: ${groups[d]!.join(', ')}${extra.length ? `; also ${extra.join(', ')}` : ''}`,
     )
@@ -225,7 +256,7 @@ async function load(
   topic: string | undefined,
   index: boolean,
 ): Promise<Loaded> {
-  if (index && domain !== 'slides') {
+  if (index) {
     const { catalog } = await load(domain, topic, false)
     return { catalog, text: (group) => opIndex(catalog, group) }
   }
@@ -253,14 +284,6 @@ async function load(
   return {
     catalog,
     text: (group) => {
-      // the ops this surface can call (the app's own index leaves out the file ops and setChart)
-      if (index)
-        return catalog.groups
-          .map(
-            (g) =>
-              `## ${g.name}\n${g.ops.map((op) => `${op} ${catalog.ops.find((e) => e.op === op)!.signature}`).join('\n')}`,
-          )
-          .join('\n')
       if (group) return withFileOps(docs.opGuide(group)!)
       return [
         'Op groups (`gladoffice guide slides <group>` prints one; `gladoffice guide slides <op>` prints one op):',
@@ -345,15 +368,15 @@ function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): s
   return lines.join('\n')
 }
 
-/** `--index`: every op of each group (or of one group) on one line with what it does. */
+/** `--index`: every op of each group (or of one group) on one line with its signature. */
 function opIndex(catalog: OpCatalog, group?: string): string {
   const lines: string[] = []
   for (const g of catalog.groups) {
     if (group && g.name !== group) continue
-    lines.push(`${g.name}${g.summary ? ` (${g.summary})` : ''}:`)
+    lines.push(catalog.domain === 'slides' ? `## ${g.name}` : `${g.name}:`)
     for (const op of g.ops) {
-      const note = catalog.ops.find((e) => e.op === op)?.note
-      lines.push(`  ${op}${note ? ` — ${note}` : ''}`)
+      const signature = catalog.ops.find((e) => e.op === op)!.signature
+      lines.push(`  ${op} ${signature.replace(/\s*\n\s*/g, ' ')}`)
     }
   }
   return lines.join('\n')
@@ -367,11 +390,11 @@ function opText(entry: OpEntry): string {
   const { schema } = entry
   const lines = opLines(schema ? { ...entry, signature: signatureFromSchema(schema) } : entry)
   if (entry.doc) lines.push('', entry.doc)
-  else if (schema) {
+  if (schema) {
     for (const [key, field] of Object.entries(schema.properties ?? {}))
       if (key !== 'op' && field.description) lines.push(`      ${key}: ${field.description}`)
   }
-  if (entry.examples?.length && !entry.doc)
+  if (entry.examples?.length && (schema || !entry.doc))
     lines.push('', 'Examples:', ...entry.examples.map((x) => `  ${x}`))
   return lines.join('\n')
 }

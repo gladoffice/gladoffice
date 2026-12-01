@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { TOOLS } from '../src/mcp/tools'
@@ -7,6 +7,7 @@ import { loadTypedSchemas } from '../src/mcp/op-schemas'
 import { createShape, createText } from '@gladoffice/artboard/utils/factory'
 import { createMedia } from '@gladoffice/artboard/media/media'
 import { readGladFile, run, tempDir, writeGladFile } from './helpers'
+import { findBrowser } from '../src/formats/diagrams'
 
 async function blank(dir: string, size = '1080x1080'): Promise<string> {
   const file = join(dir, 'poster.glad')
@@ -60,6 +61,82 @@ async function styledDesign() {
 }
 
 describe('design rich text', () => {
+  it.skipIf(!findBrowser())(
+    'design check reports export font availability for default text',
+    async () => {
+      const { file } = await styledDesign()
+      const fonts = tempDir()
+      writeFileSync(join(fonts, 'manifest.json'), '{"families":{}}')
+      const check = await run(['design', 'check', file, '--json'], {
+        env: { ...process.env, GLADOFFICE_FONTS_DIR: fonts },
+      })
+      expect(check.code, check.stdout).toBe(0)
+      const { summary, detail } = check.json()
+      expect(summary).toContain('Font names were checked against the design catalogue.')
+      expect([
+        ...detail.fonts.machine,
+        ...detail.fonts.missing.map((entry: { family: string }) => entry.family),
+      ]).toContain('Inter')
+    },
+  )
+
+  it('the font guide lists a hosted family only when a referenced file exists', async () => {
+    const fonts = tempDir()
+    writeFileSync(
+      join(fonts, 'manifest.json'),
+      JSON.stringify({ families: { 'Local Sans': { slug: 'inter' } } }),
+    )
+    mkdirSync(join(fonts, 'inter'))
+    writeFileSync(
+      join(fonts, 'inter', 'faces.json'),
+      JSON.stringify({ ranges: [], faces: [{ file: 'latin.woff2', weight: [400, 400] }] }),
+    )
+    const guide = async () =>
+      (
+        await run(['guide', 'design', 'fonts', '--json'], {
+          env: { ...process.env, GLADOFFICE_FONTS_DIR: fonts },
+        })
+      ).json().detail.fonts.gladoffice
+    expect(await guide()).toEqual([])
+    copyFileSync(
+      join(
+        __dirname,
+        '../../../apps/docs/src/renderer/fonts/GladOfficePoppins-Regular-subset.woff2',
+      ),
+      join(fonts, 'inter', 'latin.woff2'),
+    )
+    expect(await guide()).toEqual(['Local Sans'])
+  })
+
+  it('creates a website using the website alias and routes HTML edits to text tools', async () => {
+    const dir = tempDir()
+    const site = join(dir, 'site.glad')
+    const made = await run([
+      'design',
+      'create',
+      '--kind',
+      'website',
+      '--blank',
+      '960x640',
+      '--out',
+      site,
+    ])
+    expect(made.code, made.stderr).toBe(0)
+    expect((await readGladFile(site)).kind).toBe('site')
+    const html = join(dir, 'site.html')
+    const folder = join(dir, 'unpacked.html')
+    const unpacked = await run(['design', 'unpack', site, folder])
+    expect(unpacked.code, unpacked.stderr).toBe(0)
+    expect((await read(folder)).pages).toEqual((await read(site)).pages)
+    writeFileSync(html, '<h1>Repair Café</h1>')
+    const rejected = await run(['design', 'read', html, '--json'])
+    expect(rejected.json()).toMatchObject({
+      code: 'invalid_file',
+      suggestion:
+        'For an exact edit to a plain HTML file, use `text_read` and `text_apply`. Design tools open `.glad` projects.',
+    })
+  })
+
   it('design read exposes canonical styled paragraphs', async () => {
     const { file, paragraphs } = await styledDesign()
     expect((await read(file)).pages[0].elements[0]).toMatchObject({
