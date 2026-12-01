@@ -11,7 +11,7 @@ const extensionOf = (name: string) => /\.([^./\\]+)$/.exec(name)?.[1]?.toLowerCa
 
 /** a version the tab's file can take: the same format as the file now */
 export const canRestore = (tab: Tab, entry: VersionEntry): boolean =>
-  !!tab.file && extensionOf(entry.name) === extensionOf(tab.file.name)
+  tab.file?.id === entry.fileId && extensionOf(entry.name) === extensionOf(tab.file.name)
 
 /** the tab's editor compares a file of this version's format */
 export const canCompare = (tab: Tab, entry: VersionEntry): boolean =>
@@ -45,9 +45,16 @@ export async function previewVersion(tab: Tab, entry: VersionEntry, time: string
  * as closing does), keeps its file, name and pending Save As, and is unsaved until the user
  * saves.
  */
-export async function restoreVersion(tab: Tab, entry: VersionEntry): Promise<Tab | undefined> {
-  if (!tab.file || !canRestore(tab, entry)) return
-  return reopenUnsaved(tab, await read(entry))
+export async function restoreVersion(
+  tab: Tab,
+  entry: VersionEntry,
+  signal?: AbortSignal,
+): Promise<Tab | undefined> {
+  const canClose = () => !signal?.aborted && !tab.closed && canRestore(tab, entry)
+  if (!canClose()) return
+  const file = await read(entry)
+  if (!canClose()) return
+  return reopenUnsaved(tab, file, { canClose })
 }
 
 /** Compare with current: the editor's own compare, given the version (Docs, PDF). */

@@ -36,6 +36,7 @@ export const DESIGN_OP_EXAMPLES: Partial<Record<string, string[]>> = {
   addComment: ['{"op":"addComment","page":0,"text":"Check this date","id":"title"}'],
   addQrCode: ['{"op":"addQrCode","page":0,"text":"https://example.com","x":1040,"y":480}'],
   formatParagraphs: ['{"op":"formatParagraphs","id":"body","spaceAfter":12}'],
+  bulkCreate: ['{"op":"bulkCreate","page":0,"rows":[{"Name":"Ada"},{"Name":"Lin"}]}'],
   // fly-through
   setFlyThrough: ['{"op":"setFlyThrough","kind":"road","theme":"neon"}'],
   // video

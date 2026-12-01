@@ -21,7 +21,8 @@ import type {
 import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
 import { elementAabb } from '../utils/geometry'
 import { createTable } from '../utils/table'
-import { designOpCatalogBody } from './design-ops'
+import { applyDesignOps, designOpCatalogBody } from './design-ops'
+import { showOrder } from '../utils/pages'
 import { fakeDesignService } from '../restyle/test-engine'
 import { createArtboardAgentSurface } from './surface'
 import { checkDesign } from './validate'
@@ -121,8 +122,8 @@ function open(doc: ArtboardDocument) {
 }
 
 /** run one design_apply through the surface; returns its parsed output */
-async function apply(runId: string, ops: unknown[]) {
-  const { agent, value } = open(deck())
+async function apply(runId: string, ops: unknown[], source = deck()) {
+  const { agent, value } = open(source)
   const before = serializeDoc(editor.doc)
   value(await agent.beginRun({ runId, attachmentIds: [] }))
   const result = value(
@@ -773,6 +774,153 @@ const CASES: [string, unknown[], () => void][] = [
 
 describe('design ops through the artboard agent surface', () => {
   beforeEach(() => editor.loadDoc(createDocument({ width: 100, height: 100 })))
+
+  it('bulkCreate returns the filled page ids in row order and one undo restores the template', async () => {
+    const source = deck()
+    source.pages[1]!.elements = [createText({ text: 'Badge for {{Name}} ({{src}})' })]
+    const { output, before, undo } = await apply(
+      'badges',
+      [
+        {
+          op: 'bulkCreate',
+          page: 'p1',
+          rows: [
+            { name: 'Ada', src: 'attachment:0' },
+            { Name: 'Lin', src: 'lab' },
+          ],
+        },
+      ],
+      source,
+    )
+    const copies = doc().pages.slice(1, 3)
+    expect(output).toMatchObject({ applied: true, records: [{ ids: copies.map((p) => p.id) }] })
+    expect(copies.map((p) => (p.elements[0] as TextElement).text)).toEqual([
+      'Badge for Ada (attachment:0)',
+      'Badge for Lin (lab)',
+    ])
+    expect(new Set(doc().pages.map((p) => p.id)).size).toBe(4)
+    expect(doc().pages.at(-1)?.id).toBe('p2')
+    expect(copies.map((p) => p.id)).not.toContain('p1')
+    expect(editor.past).toHaveLength(1)
+    expect(await undo()).toBe('undone')
+    expect(serializeDoc(editor.doc)).toBe(before)
+  })
+
+  it('bulkCreate requires its own batch when a slide moves before replacement', async () => {
+    const source = deck()
+    source.pages[1]!.elements = [createText({ text: '{{Name}}' })]
+    const { agent, value } = open(source)
+    const runId = 'badges'
+    value(await agent.beginRun({ runId, attachmentIds: [] }))
+    const call = async (id: string, ops: unknown[]) =>
+      JSON.parse(
+        value(await agent.execute({ runId, call: { id, name: 'design_apply', input: { ops } } }))
+          .output,
+      )
+    expect(await call('add', [{ op: 'addPage', after: 2 }])).toMatchObject({ applied: true })
+    const before = serializeDoc(editor.doc)
+    const bulk = { op: 'bulkCreate', page: 'p1', rows: [{ Name: 'Ada' }] }
+    expect(
+      value(
+        await agent.assess!({
+          runId,
+          call: { id: 'assess', name: 'design_apply', input: { ops: [bulk] } },
+        }),
+      ),
+    ).toEqual({ kind: 'delete-slides', count: 1 })
+    const result = await call('fill', [
+      { op: 'moveSlide', page: 'p1', to: 3 },
+      { ...bulk, page: 3 },
+    ])
+    expect(result).toMatchObject({
+      applied: false,
+      failure: { error: expect.stringMatching(/alone|own batch/) },
+    })
+    expect(serializeDoc(editor.doc)).toBe(before)
+    value(await agent.endRun({ runId }))
+  })
+
+  it('bulkCreate budgets copied media and repeated field values across rows', () => {
+    const source = deck()
+    const page = source.pages[1]!
+    const rows = Array(32).fill({ Name: '林'.repeat(1024) })
+    const styled = '{{Name}}'.repeat(90)
+    for (const elements of [
+      [
+        createText({ text: '{{Name}}' }),
+        createImage({ src: 'data:image/png;base64,' + 'A'.repeat(512 * 1024) }),
+      ],
+      [createText({ text: '{{name}}'.repeat(180) })],
+      [
+        createText({
+          text: styled + '!',
+          paragraphs: [{ runs: [{ text: styled, italic: true }, { text: '!' }] }],
+        }),
+      ],
+    ]) {
+      page.elements = elements
+      const result = applyDesignOps(source, [{ op: 'bulkCreate', page: 1, rows }])
+      expect('failure' in result ? result.failure.error : 'created pages').toMatch(/16 MiB/)
+      expect(source.pages[1]!.id).toBe('p1')
+    }
+  })
+
+  it('bulkCreate keeps the generated slides in their section and custom show', async () => {
+    const source = deck()
+    source.pages[2]!.elements = [createText({ text: '{{Name}}' })]
+    source.customShows = [{ id: 'show', name: 'Badges', pages: ['p2', 'p1'] }]
+    const { output, before, undo } = await apply(
+      'section',
+      [{ op: 'bulkCreate', page: 2, rows: [{ Name: 'Ada' }, { Name: 'Lin' }] }],
+      source,
+    )
+    expect(output.applied).toBe(true)
+    expect(sectionRanges(doc()).find((r) => r.section.id === 's2')?.pages).toEqual([2, 3])
+    expect(showOrder(doc(), 'show')).toEqual([2, 3, 1])
+    expect(await undo()).toBe('undone')
+    expect(serializeDoc(editor.doc)).toBe(before)
+  })
+
+  it('bulkCreate keeps visible video scenes within the playback limit', () => {
+    const source = deck()
+    source.kind = 'video'
+    const template = source.pages[0]!
+    template.elements = [createText({ text: '{{Name}}' })]
+    template.advanceAfter = 600_000
+    source.pages[1]!.advanceAfter = 600_000
+    source.pages[2]!.hidden = true
+    const fill = (count: number) =>
+      applyDesignOps(source, [
+        { op: 'bulkCreate', page: 0, rows: Array(count).fill({ Name: 'Ada' }) },
+      ])
+    expect(fill(2)).toHaveProperty('doc.pages.length', 4)
+    expect(fill(3)).toMatchObject({ failure: { error: expect.stringMatching(/30 minutes/) } })
+    template.hidden = true
+    expect(fill(3)).toHaveProperty('doc.pages.length', 5)
+  })
+
+  it('bulkCreate refuses invalid rows before creating any pages', async () => {
+    const source = deck()
+    source.pages[1]!.elements = [createText({ text: '{{Name}}' })]
+    for (const [rows, message] of [
+      [[], /rows/],
+      [Array(101).fill({ Name: 'A' }), /100/],
+      [[{ Name: 42 }], /string/],
+      [[{ Name: 'a'.repeat(2049) }], /2048/],
+      [[{ ['a'.repeat(129)]: 'A' }], /key|128/i],
+      [[Object.fromEntries(Array.from({ length: 33 }, (_, i) => [String(i), 'A']))], /32/],
+      [[{ Name: 'A' }, { Missing: 'B' }], /match/i],
+    ] as const) {
+      const { before, output } = await apply(
+        'bad rows',
+        [{ op: 'bulkCreate', page: 1, rows }],
+        source,
+      )
+      expect((output.failure as { error: string }).error).toMatch(message)
+      expect(serializeDoc(editor.doc)).toBe(before)
+      expect(editor.past).toHaveLength(0)
+    }
+  })
 
   it('the fixture deck is valid', () => {
     expect(checkDesign(deck()).errors).toEqual([])

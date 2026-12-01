@@ -36,11 +36,7 @@
   const create = () => {
     if (!rows.length || !matched.length) return
     const pages = bulkPages(editor.page, rows)
-    editor.insertPages(
-      pages,
-      editor.pageIndex,
-      keepOriginal ? {} : { replaceIndex: editor.pageIndex },
-    )
+    editor.insertPages(pages, editor.pageIndex, !keepOriginal)
     toast(t('{count} pages created', { count: pages.length }), {
       action: { label: t('Undo'), onClick: () => editor.undo() },
     })

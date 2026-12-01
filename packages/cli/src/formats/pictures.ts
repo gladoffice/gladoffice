@@ -281,5 +281,9 @@ export function inlinePictureSources(
     }
     return out
   }
-  return ops.map((op, i) => visit(op, i, String((op as { op?: unknown } | null)?.op ?? '')))
+  return ops.map((op, i) => {
+    const name = String((op as { op?: unknown } | null)?.op ?? '')
+    // A bulk-create row's src column is literal text.
+    return name === 'bulkCreate' ? op : visit(op, i, name)
+  })
 }

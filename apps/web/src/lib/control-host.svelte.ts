@@ -14,7 +14,7 @@ import {
   type WorkspaceControlHost,
 } from '../control'
 import { newDocumentTitle } from '../doc-name'
-import { homeCategories } from '../file-kind'
+import { homeCategories, isViewer } from '../file-kind'
 import { hiddenCategory, shownLibrary } from '../template-counts'
 import { routeFile } from '../route-file'
 import { libraryPieceFile } from './music-library.svelte'
@@ -234,6 +234,36 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
           },
         ]
       })
+    },
+    async versionHistory(tabId, versionId, signal) {
+      const tab = tabOf(tabId)
+      if (isViewer(tab.kind))
+        throw new ControlError('unsupported', 'Version history is available in document editors.')
+      const [{ versionStore }, { canRestore, restoreVersion }] = await Promise.all([
+        import('../versions/store'),
+        import('../versions/actions'),
+      ])
+      const entries = tab.file ? await versionStore().list(tab.file.id) : []
+      if (versionId === undefined)
+        return {
+          versions: entries.map((entry) => ({
+            id: entry.id,
+            name: entry.name,
+            savedAt: entry.savedAt,
+            size: entry.size,
+            canRestore: canRestore(tab, entry),
+          })),
+        }
+      const entry = entries.find((candidate) => candidate.id === versionId)
+      if (!entry || tab.file?.id !== entry.fileId)
+        throw new ControlError(
+          'stale',
+          "List this document's versions and choose a current version id.",
+        )
+      if (!canRestore(tab, entry))
+        throw new ControlError('invalid', "Choose a version in the document's current format.")
+      const next = await restoreVersion(tab, entry, signal)
+      return next ? { restored: true, tabId: next.id } : { restored: false }
     },
     async save(tabId, { saveAs, format, signal }) {
       const tab = tabOf(tabId)

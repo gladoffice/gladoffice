@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
 import type { CanvasElement, Page } from '../types'
+import { forEachElement } from './pages'
 import { clonePageWithNewIds } from './resize'
 import { replaceText } from '../text/runs'
 
@@ -53,21 +54,27 @@ export function parseCsv(text: string): string[][] {
   return rows.map((r) => r.map((c) => c.trim())).filter((r) => r.some((c) => c !== ''))
 }
 
-function texts(els: CanvasElement[], out: string[] = []): string[] {
-  for (const el of els) {
-    if (el.type === 'text') out.push(el.text)
-    else if (el.type === 'group') texts(el.children, out)
+/** Occurrences per field, including the second copy of styled text in its runs. */
+export function pageFieldCounts(page: Page, ignoreCase = false): Map<string, number> {
+  const counts = new Map<string, number>()
+  const countText = (text: string) => {
+    for (const match of text.matchAll(FIELD)) {
+      const field = ignoreCase ? match[1].toLowerCase() : match[1]
+      counts.set(field, (counts.get(field) ?? 0) + 1)
+    }
   }
-  return out
+  forEachElement(page, (el) => {
+    if (el.type !== 'text') return
+    countText(el.text)
+    for (const paragraph of el.paragraphs ?? [])
+      for (const run of paragraph.runs) countText(run.text)
+  })
+  return counts
 }
 
 /** Field names referenced by {{…}} placeholders on a page, in reading order. */
 export function pageFields(page: Page): string[] {
-  const seen = new Set<string>()
-  for (const t of texts(page.elements)) {
-    for (const m of t.matchAll(FIELD)) seen.add(m[1])
-  }
-  return [...seen]
+  return [...pageFieldCounts(page).keys()]
 }
 
 /** Fill {{Field}} placeholders; unknown fields are left untouched. */

@@ -1793,6 +1793,16 @@
         "packages/artboard/src/fly-through/canvas/arrange.test.ts"
       ],
       "status": "covered"
+    },
+    {
+      "id": "op.bulkCreate",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/bulk-create.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › bulkCreate returns the filled page ids in row order and one undo restores the template",
+        "packages/cli/tests/design.test.ts › bulkCreate saves one filled page per row in the .glad file"
+      ],
+      "status": "covered"
     }
   ]
 }

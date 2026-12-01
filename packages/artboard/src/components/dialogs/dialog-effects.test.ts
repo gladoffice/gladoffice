@@ -107,6 +107,9 @@ it('switching back to Resize this design from copies resizes in place again', as
 
 it("Bulk create's toast Undo takes the created pages back and restores the original", async () => {
   const doc = createDocument({ width: 800, height: 600 })
+  doc.kind = 'deck'
+  doc.sections = [{ id: 's', name: 'Guests', start: doc.pages[0]!.id }]
+  doc.customShows = [{ id: 'show', name: 'Guest list', pages: [doc.pages[0]!.id] }]
   doc.pages[0]!.elements = [createText({ id: 't', text: 'Hello {{Name}}' })]
   editor.loadDoc(doc)
   render(BulkCreateDialog)
@@ -118,6 +121,8 @@ it("Bulk create's toast Undo takes the created pages back and restores the origi
   flushSync()
   const texts = () => editor.doc.pages.map((p) => (p.elements[0] as TextElement).text)
   expect(texts()).toEqual(['Hello Ada', 'Hello Grace'])
+  expect(editor.doc.sections?.[0]?.start).toBe(editor.doc.pages[0]!.id)
+  expect(editor.doc.customShows?.[0]?.pages).toEqual(editor.doc.pages.map((p) => p.id))
   expect(lastToast()?.text).toBe('2 pages created')
   // the toast's Undo (OverlayHost runs a toast's action on its button)
   expect(lastToast()?.action?.label).toBe('Undo')

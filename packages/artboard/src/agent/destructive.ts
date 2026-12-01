@@ -41,7 +41,7 @@ function removedPages(doc: ArtboardDocument, ops: Op[]): Set<number> {
   const at = (ref: unknown) =>
     typeof ref === 'number' ? ref : doc.pages.findIndex((page) => page.id === ref)
   for (const op of ops) {
-    if (op.op === 'removePage') {
+    if (op.op === 'removePage' || op.op === 'bulkCreate') {
       const index = at(op.page)
       if (index >= 0 && index < doc.pages.length) removed.add(index)
     } else if (op.op === 'removeSection' && op.withSlides === true) {
