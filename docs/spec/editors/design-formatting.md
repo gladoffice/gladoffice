@@ -534,7 +534,8 @@ The renderers for the fields of template-semantics.md › Visual styles: `stroke
 - **Cache:** the geometry is cached per element (key: id, path, kind, parameters, width,
   dash, compound, and for the realistic kinds the rotation and flips; the last 2000), so
   the canvas, the rail and the exports compute it once. A page of 200 drawn lines stays
-  interactive. For a 1000 px curve at 6 px, each realistic kind has a point budget
+  interactive; a realistic kind draws a 1000 px line at 6 px in a few milliseconds (the
+  fastest of five runs in CPU time stays under 40 ms), and each kind has a point budget
   based on how much geometry its material draws.
 - **PowerPoint:** a drawn line exports as a freeform (`a:custGeom`, one `a:path` per piece)
   filled with the stroke colour (alpha for crayon and opacity), no outline, editable in
@@ -574,5 +575,6 @@ layer overlap`, `the level of detail follows the width`, `light stays at the top
 of the page whatever the rotation and flips`, `closed outlines fit whole repeats`,
   `realistic kinds ignore dashes and compounds`, `tones are mixed from the stroke colour`,
   `a drawing over budget drops layers in order before simplifying`, `a realistic kind
-keeps a 1000 px curve within its point budget`, `a realistic drawn line exports as a group of
+generates a 1000 px line within budget`, `a realistic kind keeps a 1000 px curve within its
+point budget`, `a realistic drawn line exports as a group of
 one freeform per layer`, `a line kind picked in the outline popover draws in layers`.

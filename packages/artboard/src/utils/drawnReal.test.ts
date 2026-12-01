@@ -379,6 +379,26 @@ describe('realistic drawn kinds', () => {
     }
   })
 
+  it('a realistic kind generates a 1000 px line within budget', () => {
+    const times: Record<string, number> = {}
+    for (const kind of kinds) {
+      const runs: number[] = []
+      // one warm-up run, then the fastest of five: a busy machine, the JIT and the GC only
+      // ever add time, so the fastest run is the work itself
+      for (let i = 0; i < 6; i++) {
+        clearDrawnCache()
+        // CPU time of this test process (one file per forked process), not wall time
+        const start = process.cpuUsage()
+        drawnGeometry({ id: `perf-${i}`, kind, width: 6, d: 'M0 50C300 -50 700 150 1000 50' })
+        const cpu = process.cpuUsage(start)
+        if (i) runs.push((cpu.user + cpu.system) / 1000)
+      }
+      times[kind] = Math.round(Math.min(...runs) * 100) / 100
+    }
+    // a few milliseconds here; ten times that guards against a slower algorithm
+    for (const [kind, ms] of Object.entries(times)) expect(ms, kind).toBeLessThan(40)
+  })
+
   it('realistic kinds are cached with their rotation and flips', () => {
     clearDrawnCache()
     const stroke = { id: 'c', kind: 'jute' as const, width: 4, d: PATHS.line! }
