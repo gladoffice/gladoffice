@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { brotliDecompressSync } from 'node:zlib'
 
 /**
  * Two layouts. The published package: the chunks in `dist/` (entry `dist/gladoffice.mjs`)
@@ -139,13 +140,17 @@ export function templatesDir(): string | null {
   return firstExisting([root ? join(root, 'packages', 'templates', 'templates') : null])
 }
 
-/** The template search lexicon, copied beside a packaged CLI or read from the workspace. */
-export function searchLexiconDir(): string {
-  const bundled = join(scriptDir(), 'lexicon')
-  const root = workspaceRoot()
-  return (
-    firstExisting([bundled, root ? join(root, 'packages', 'templates', 'src') : null]) ?? bundled
-  )
+/** The distilled search lexicon, generated on demand when running the checkout's sources. */
+export async function readGuideLexicon(matcher: () => Promise<(term: string) => boolean>) {
+  type Generator = typeof import('../guide-lexicon.mjs')
+  const bundled = join(scriptDir(), 'guide-lexicon.json.br')
+  if (!workspaceRoot() || existsSync(bundled))
+    return JSON.parse(brotliDecompressSync(readFileSync(bundled)).toString('utf8')) as Awaited<
+      ReturnType<Generator['buildGuideLexicon']>
+    >
+  const builder = pathToFileURL(join(packageRoot(), 'guide-lexicon.mjs')).href
+  const { buildGuideLexicon } = (await import(/* @vite-ignore */ builder)) as Generator
+  return buildGuideLexicon(await matcher())
 }
 
 /** The checkout's image library (docs/spec/ai.md, Outside agents, Library pictures). */

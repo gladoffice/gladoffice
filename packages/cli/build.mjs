@@ -4,7 +4,7 @@
 // entry dist/gladoffice.mjs holds what starts without an engine (the argument parser, the
 // command list, bridge-host, live, mcp install, skill and the MCP server up to tools/list),
 // every other command loads its engine chunks on first use (docs/spec/agent-connector.md#startup).
-// It writes the MCP tools' typed op schemas (dist/mcp-schemas.json), the chunk inputs
+// It writes the MCP tools' typed op schemas, the guide search lexicon, the chunk inputs
 // (dist/build-meta.json, for tests/startup.test.ts) and copies the runtime assets beside it: the PDFium and
 // spreadsheet WASM binaries, onnxruntime-web's speech runtime, the Draco decoder, the music
 // MP3 encoder and synthesizer data, the agent skills, the design catalog, the page script
@@ -29,6 +29,7 @@ import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { brotliCompressSync, constants as zlib } from 'node:zlib'
 import { loadCatalog } from '@gladoffice/templates/validate-core'
 import { bundleDiagramPage } from './diagram-page.mjs'
 import { bundleDesignPage, bundleSiteRuntime } from './design-page.mjs'
@@ -167,7 +168,6 @@ const bravura = (file) =>
 function assets() {
   const require = createRequire(join(here, 'package.json'))
   const ttsRequire = createRequire(join(repo, 'packages/tts/package.json'))
-  const templates = join(repo, 'packages/templates/src')
   return [
     [require.resolve('@embedpdf/pdfium/pdfium.wasm'), 'pdfium.wasm'],
     ...['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm'].map((name) => [
@@ -211,10 +211,6 @@ function assets() {
     [join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'],
     // the template library's licence (MIT): the bundle carries its validator and catalogue
     [join(repo, 'packages/templates/LICENSE'), 'LICENSE-MIT'],
-    [join(templates, 'lexicon-shards.json'), 'lexicon/lexicon-shards.json'],
-    ...readdirSync(join(templates, 'search'))
-      .filter((name) => name.startsWith('lexicon.'))
-      .map((name) => [join(templates, 'search', name), `lexicon/search/${name}`]),
     [join(repo, 'NOTICE'), 'NOTICE'],
   ]
 }
@@ -344,7 +340,15 @@ async function bundle() {
   for (const name of staleChunks(readdirSync(dist), written, previous))
     rmSync(join(dist, name), { force: true })
   writeFileSync(join(dist, 'build-meta.json'), JSON.stringify(metafile))
-  writeFileSync(join(dist, 'mcp-schemas.json'), JSON.stringify(typedSchemas()))
+  const { schemas, lexicon } = guideData()
+  writeFileSync(join(dist, 'mcp-schemas.json'), JSON.stringify(schemas))
+  writeFileSync(
+    join(dist, 'guide-lexicon.json.br'),
+    brotliCompressSync(JSON.stringify(lexicon), {
+      params: { [zlib.BROTLI_PARAM_QUALITY]: 6 },
+    }),
+  )
+  rmSync(join(dist, 'lexicon'), { recursive: true, force: true })
   for (const [from, to] of assets()) {
     mkdirSync(dirname(join(dist, to)), { recursive: true })
     copyFileSync(from, join(dist, to))
@@ -432,18 +436,27 @@ export function staleChunks(files, written, previous) {
   )
 }
 
-/** The MCP tools' typed op schemas, computed by the built entry (src/mcp/op-schemas.ts). */
-function typedSchemas() {
+/** The guide artifacts computed from the built catalogues and topics. */
+function guideData() {
+  const entry = pathToFileURL(CLI_BUNDLE).href
+  const guide = pathToFileURL(join(dist, 'lazy-commands-guide-run.mjs')).href
+  const generator = new URL('./guide-lexicon.mjs', import.meta.url).href
   const r = spawnSync(
     process.execPath,
     [
+      '--experimental-strip-types',
       '--input-type=module',
       '-e',
-      `const m = await import(${JSON.stringify(pathToFileURL(CLI_BUNDLE).href)}); process.stdout.write(JSON.stringify(await m.computeTypedSchemas()))`,
+      `const { computeTypedSchemas } = await import(${JSON.stringify(entry)});
+       const { guideTermMatcher } = await import(${JSON.stringify(guide)});
+       const { buildGuideLexicon } = await import(${JSON.stringify(generator)});
+       const schemas = await computeTypedSchemas();
+       const lexicon = await buildGuideLexicon(await guideTermMatcher());
+       process.stdout.write(JSON.stringify({ schemas, lexicon }));`,
     ],
     { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   )
-  if (r.status !== 0) throw new Error(`computing the MCP schemas failed:\n${r.stderr}`)
+  if (r.status !== 0) throw new Error(`computing the guide data failed:\n${r.stderr}`)
   return JSON.parse(r.stdout)
 }
 

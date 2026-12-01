@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { lexiconExpander, type Lexicon } from '@gladoffice/artboard/search/expand'
-import { foldDiacritics, lexiconBucket } from '@gladoffice/artboard/search/lexicon-shards.mjs'
+import { queryExpansion } from '@gladoffice/artboard/search/expand'
+import { foldDiacritics } from '@gladoffice/artboard/search/lexicon-shards.mjs'
 import { shortDescription } from '@gladoffice/platform/op-catalog'
 import type { JsonSchema, OpCatalog } from '../op-catalog'
-import { searchLexiconDir } from '../resources'
+import { readGuideLexicon } from '../resources'
 import type { CommandResult } from '../result'
 
 interface GuideTopic {
@@ -25,9 +23,14 @@ interface Match {
 
 interface Indexed {
   match: Match
-  name: Set<string>
-  group: Set<string>
-  body: Set<string>
+  name: IndexedText
+  group: IndexedText
+  body: IndexedText
+}
+
+interface IndexedText {
+  terms: Set<string>
+  phrases: string
 }
 
 function words(text: string): string[] {
@@ -35,15 +38,21 @@ function words(text: string): string[] {
 }
 
 /** Keep identifiers whole as well as splitting them at camelCase and punctuation. */
-function indexWords(text: string): Set<string> {
-  return new Set([...words(text), ...words(text.replace(/([a-z0-9])([A-Z])/g, '$1 $2'))])
+function indexText(text: string): IndexedText {
+  const original = words(text)
+  const split = words(text.replace(/([a-z0-9])([A-Z])/g, '$1 $2'))
+  return {
+    terms: new Set([...original, ...split]),
+    phrases: ` ${original.join(' ')} | ${split.join(' ')} `,
+  }
 }
 
-function descriptions(schema: JsonSchema): string[] {
+function schemaText(schema: JsonSchema): string[] {
   return [
+    ...Object.keys(schema.properties ?? {}),
     ...(typeof schema.description === 'string' ? [schema.description] : []),
     ...Object.values(schema).flatMap((value) =>
-      value && typeof value === 'object' ? descriptions(value as JsonSchema) : [],
+      value && typeof value === 'object' ? schemaText(value as JsonSchema) : [],
     ),
   ]
 }
@@ -73,16 +82,17 @@ function indexGuide(catalogs: OpCatalog[], topics: GuideTopic[]): Indexed[] {
           summary: shortDescription(note) ?? shortDescription(entry.signature) ?? op,
           guide: `guide(${JSON.stringify(domain)}, ${JSON.stringify(op)})`,
         },
-        name: indexWords([op, ...(entry.aliases ?? [])].join(' ')),
-        group: indexWords(group),
-        body: indexWords(
+        name: indexText([op, ...(entry.aliases ?? [])].join(' ')),
+        group: indexText(group),
+        body: indexText(
           [
             domain,
             entry.signature,
             entry.note,
             entry.reason,
             entry.doc,
-            ...(entry.schema ? descriptions(entry.schema) : []),
+            ...(entry.keys ?? []),
+            ...(entry.schema ? schemaText(entry.schema) : []),
             ...(entry.examples ?? []),
           ].join(' '),
         ),
@@ -106,30 +116,33 @@ function indexGuide(catalogs: OpCatalog[], topics: GuideTopic[]): Indexed[] {
           .map((part) => JSON.stringify(part))
           .join(', ')})`,
       },
-      name: indexWords(topic || domain),
-      group: new Set<string>(),
-      body: indexWords(`${domain} ${text}`),
+      name: indexText(topic || domain),
+      group: indexText(''),
+      body: indexText(`${domain} ${text}`),
     })),
   )
 }
 
-function expandLexicon() {
-  const dir = searchLexiconDir()
-  const counts = JSON.parse(readFileSync(join(dir, 'lexicon-shards.json'), 'utf8')) as Record<
-    string,
-    number
-  >
-  return lexiconExpander(counts, async (lang, bucket) => {
-    const table = JSON.parse(
-      readFileSync(join(dir, 'search', `lexicon.${lang}.${bucket}.json`), 'utf8'),
-    ) as Lexicon
-    // The template lexicon omits this PDF command. Use the existing editor label as a term.
-    const { pdfWatermarkLabel } = await import('@gladoffice/pdf/headless')
-    const label = await pdfWatermarkLabel(lang)
-    if (label && lexiconBucket(label, counts[lang]!) === bucket)
-      table.watermark = [...(table.watermark ?? []), label]
-    return table
-  })
+function termMatcher(entries: Indexed[]): (term: string) => boolean {
+  const byWord = new Map<string, Set<string>>()
+  for (const { name, group, body } of entries) {
+    for (const { terms, phrases } of [name, group, body]) {
+      for (const word of terms) {
+        if (!byWord.has(word)) byWord.set(word, new Set())
+        byWord.get(word)!.add(phrases)
+      }
+    }
+  }
+  return (term) => {
+    const parts = words(term)
+    const [first] = parts
+    const candidates = first && byWord.get(first)
+    if (!candidates) return false
+    if (parts.length === 1) return true
+    const phrase = ` ${parts.join(' ')} `
+    for (const text of candidates) if (text.includes(phrase)) return true
+    return false
+  }
 }
 
 function prefixOf(word: string, terms: Set<string>): boolean {
@@ -138,25 +151,36 @@ function prefixOf(word: string, terms: Set<string>): boolean {
 }
 
 function wordScore(word: string, { name, group, body }: Indexed): number {
-  if (name.has(word)) return 8
-  if (prefixOf(word, name)) return 6
-  if (group.has(word)) return 4
-  if (prefixOf(word, group)) return 3
-  return prefixOf(word, body) ? 1 : 0
+  if (name.terms.has(word)) return 8
+  if (prefixOf(word, name.terms)) return 6
+  if (group.terms.has(word)) return 4
+  if (prefixOf(word, group.terms)) return 3
+  return prefixOf(word, body.terms) ? 1 : 0
 }
 
 export function createGuideSearch(load: () => Promise<[OpCatalog[], GuideTopic[]]>) {
   let index: Promise<Indexed[]> | undefined
-  let expand: ReturnType<typeof expandLexicon> | undefined
+  const loadIndex = () =>
+    (index ??= load().then(([catalogs, topics]) => indexGuide(catalogs, topics)))
+  const guideTermMatcher = async () => termMatcher(await loadIndex())
+  const loadExpansion = async () => {
+    const { terms, aliases } = await readGuideLexicon(guideTermMatcher)
+    return { expansion: queryExpansion(terms), english: new Map(Object.entries(aliases)) }
+  }
+  let expand: ReturnType<typeof loadExpansion> | undefined
 
-  return async (query: string): Promise<CommandResult> => {
+  async function search(query: string): Promise<CommandResult> {
     const text = query.replace(/[^\p{L}\p{M}\p{N}\s'’-]+/gu, ' ')
     const matches: Match[] = []
     if (words(text).length) {
-      expand ??= expandLexicon()
-      index ??= load().then(([catalogs, topics]) => indexGuide(catalogs, topics))
-      const [entries, slots] = await Promise.all([index, expand(text, 'en')])
-      const alternatives = slots.map(({ alts }) => alts.map(words).filter((terms) => terms.length))
+      expand ??= loadExpansion()
+      const [entries, { expansion, english }] = await Promise.all([loadIndex(), expand])
+      const alternatives = expansion.slots(text).map(({ alts }) =>
+        alts
+          .flatMap((term) => [term, ...(english.get(term) ?? [])])
+          .map(words)
+          .filter((terms) => terms.length),
+      )
       const ranked = entries.flatMap((entry) => {
         let score = 0
         for (const slot of alternatives) {
@@ -189,4 +213,5 @@ export function createGuideSearch(load: () => Promise<[OpCatalog[], GuideTopic[]
       .join('\n')
     return { summary, detail: { matches } }
   }
+  return { guideTermMatcher, search }
 }

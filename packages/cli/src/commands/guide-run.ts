@@ -71,7 +71,7 @@ const LONG_GUIDES: Partial<
   export: { '': async () => (await import('./export-run')).exportGuide() },
 }
 
-const search = createGuideSearch(() =>
+const { search, guideTermMatcher } = createGuideSearch(() =>
   Promise.all([
     Promise.all(GUIDE_DOMAINS.map(loadCatalog)),
     Promise.all(
@@ -85,6 +85,7 @@ const search = createGuideSearch(() =>
     ),
   ]),
 )
+export { guideTermMatcher }
 
 /**
  * Every op reference is generated from the definition the executor validates against (the pptx-ops
