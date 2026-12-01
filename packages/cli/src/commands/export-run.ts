@@ -10,6 +10,7 @@ import { FEATURE_3D, FEATURE_BETA_FORMATS } from '@gladoffice/platform/features'
 import { categoryShown, formatShown } from '../beta-formats'
 import { flagString, type ParsedArgs } from '../args'
 import { DEDICATED, dedicatedFor, type DedicatedCommand } from '../exports/dedicated'
+import { SINGLE_PNG_NOTE, SLIDES_PDF_NOTE } from '../exports/design-routes'
 import { EXPORT_AREAS } from '../exports/routes'
 import { extension, resolveInput } from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
@@ -32,6 +33,11 @@ interface ExportFormat {
 
 const quoted = (path: string) => (/\s/.test(path) ? `"${path}"` : path)
 
+function conversionNote(from: string, to: string): string | undefined {
+  if (from === 'pptx' && to === 'pdf') return SLIDES_PDF_NOTE
+  if (from === 'glad' && to === 'png') return SINGLE_PNG_NOTE
+}
+
 function outName(d: DedicatedCommand, stem: string, to: string): string {
   return d.folder ? `${stem}-pages` : `${stem}.${d.ext?.[to] ?? to}`
 }
@@ -41,12 +47,14 @@ function exportFormats(from: string, shown: string): ExportFormat[] {
   const stem = basename(shown, extname(shown))
   const formats: ExportFormat[] = (allRoutes()[from] ?? []).map((to) => {
     const also = dedicatedFor(from, to).map((d) => d.command)
+    const note = conversionNote(from, to)
     return {
       format: to,
       command: 'convert',
       tool: 'convert',
       run: `gladoffice convert ${quoted(shown)} --to ${to}`,
       ...(also.length ? { also } : {}),
+      ...(note ? { note } : {}),
     }
   })
   for (const d of DEDICATED.filter((d) => d.sources.includes(from)))
@@ -165,7 +173,12 @@ export function exportGuide(withBeta = FEATURE_BETA_FORMATS, with3d = FEATURE_3D
   const rows: string[] = []
   for (const from of [...sources].sort()) {
     const tos = routes[from] ?? []
-    if (tos.length) rows.push(`| ${from} | ${tos.join(', ')} | \`gladoffice convert\` |`)
+    const regular = tos.filter((to) => !conversionNote(from, to))
+    if (regular.length) rows.push(`| ${from} | ${regular.join(', ')} | \`gladoffice convert\` |`)
+    for (const to of tos) {
+      const note = conversionNote(from, to)
+      if (note) rows.push(`| ${from} | ${to} | \`gladoffice convert\`. ${note} |`)
+    }
     for (const d of DEDICATED.filter((d) => d.sources.includes(from))) {
       const only = d.targets.filter((to) => !tos.includes(to))
       if (only.length)

@@ -25,12 +25,14 @@ const keep = async (blob: Blob) => keepExport(new Uint8Array(await blob.arrayBuf
 async function exportPdfFile(doc: ArtboardDocument, o: { scale: number }) {
   begin()
   let missing: string[] = []
+  let textLayer = false
   const blob = await exportPdf(doc, {
     scale: o.scale,
     onProgress: exportProgress,
     onMissingFonts: (families) => (missing = families),
+    onTextLayer: (selectable) => (textLayer = selectable),
   })
-  return { bytes: await keep(blob), pages: doc.pages.length, missingFonts: missing }
+  return { bytes: await keep(blob), pages: doc.pages.length, missingFonts: missing, textLayer }
 }
 
 /** Every page as a PNG or JPEG, in the dialog's ZIP (`pagesZip`). */

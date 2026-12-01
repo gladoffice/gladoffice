@@ -2,7 +2,7 @@
 // The export front door and the audio and music routes of convert (docs/spec/conversions.md,
 // Export front door).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -63,6 +63,17 @@ const formatsOf = (detail: { formats: { format: string; command: string }[] }) =
   Object.fromEntries(detail.formats.map((f) => [f.format, f.command]))
 
 describe('export front door', () => {
+  it('discloses raster slide PDFs and exact single-page PNG output', async () => {
+    const deck = resolve(import.meta.dirname, '../../../fixtures/blank/blank.pptx')
+    const list = await cli(['export', deck], dir)
+    expect(list.code, list.stdout).toBe(0)
+    expect(
+      list.json().detail.formats.find((format: { format: string }) => format.format === 'pdf').note,
+    ).toContain('Slide text cannot be selected, copied or searched in the result.')
+    const guide = await cli(['guide', 'export'], dir)
+    expect(guide.json().summary).toContain('writes exactly one 1080×1080 PNG at that path')
+  })
+
   it("export lists a file's formats with the command that makes each", async () => {
     const wav = tone(dir, 'list.wav')
     const r = await cli(['export', wav], dir)

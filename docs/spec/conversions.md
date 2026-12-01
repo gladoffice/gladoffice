@@ -1435,6 +1435,13 @@ existing size budget.
 
 ### Export front door (agent Alpha pack, 2026-11-18)
 
+The PowerPoint-to-PDF route reports whether the output has selectable text.
+`detail.text_layer: false` identifies picture-only exports, and
+`detail.text_in_picture` lists the fonts whose unavailable font data kept
+their text in the picture. The PNG guide records the exact size and output name
+for a single 1080 × 1080 page at scale 1. Acceptance
+(`packages/cli/tests/export-front.test.ts`): `discloses raster slide PDFs and exact single-page PNG output`.
+
 One place where an agent asks "what can this file become, and how": `gladoffice export
 <file> [--to <format>] [--out <path>]` and the MCP tool `export`. Everything it says is built
 from tables, never from a second list: the in-process routes (`ROUTES`), every area's headless
