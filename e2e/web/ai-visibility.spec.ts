@@ -3,6 +3,8 @@
 // editor; configuring one shows them at once, in open editors too.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, type IslandKind, homeCardName } from './helpers'
+import { configureProvider } from './agent-helpers'
+import { closeAiDock, openAiSettings } from './bar-menu-helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -34,16 +36,9 @@ async function visibleAiLabels(frame: FrameLocator): Promise<string[]> {
   })
 }
 
-async function configureFakeProvider(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'AI settings', exact: true }).click()
-  const panel = page.locator('#ai-panel')
-  await panel.locator('#provider').selectOption('anthropic')
-  await panel.locator('#model').fill('test-model')
-  // Memory only and never sent: configuring makes no network request.
-  await panel.locator('#key').fill('fake-gladoffice-test-key')
-  await panel.getByRole('button', { name: 'Use these settings' }).click()
-  await page.getByRole('button', { name: 'Close AI settings' }).click()
-}
+// Memory only and never sent: configuring makes no network request.
+const configureFakeProvider = configureProvider
+const aiButton = (page: Page) => page.locator('#ai-button')
 
 const editors: { kind: IslandKind; open: (page: Page) => Promise<unknown>; dock?: true }[] = [
   { kind: 'docs', open: (page) => newDocument(page, 'New Doc') },
@@ -61,12 +56,24 @@ for (const item of editors) {
     const frame = await editor(page, item.kind)
     await page.waitForTimeout(1000)
     expect(await visibleAiLabels(frame)).toEqual([])
-    await expect(page.locator('#agent-dock-button')).toBeHidden()
+    // Docs' and Sheets' Home tabs have no AI control (the AI button opens the panel): their
+    // contextual AI is on the Review tab, hidden there too until a provider is configured
+    if (!item.dock) {
+      await frame.getByText('Review', { exact: true }).first().click()
+      await page.waitForTimeout(500)
+      expect(await visibleAiLabels(frame)).toEqual([])
+    }
+    // the one AI button is always there; no other AI control is
+    await expect(aiButton(page)).toBeVisible()
+    await expect(page.locator('#agent-dock-button')).toHaveCount(0)
     await configureFakeProvider(page)
-    if (item.dock) await expect(page.locator('#agent-dock-button')).toBeVisible()
+    if (item.dock) await expect(aiButton(page)).toBeVisible()
     await expect
       .poll(() => visibleAiLabels(frame).then((labels) => labels.length))
       .toBeGreaterThan(0)
+    // each of them carries the one AI mark
+    if (!item.dock)
+      await expect(frame.locator('.gladoffice-ai .gladoffice-ai-mark').first()).toBeVisible()
   })
 }
 
@@ -74,11 +81,49 @@ test('sheets at phone width shows no AI group until a provider is configured', a
   await page.setViewportSize({ width: 390, height: 844 })
   await newDocument(page, 'New Sheet')
   const frame = await editor(page, 'sheets')
-  // the ribbon folds at this width: the AI assistant group is a "group ▾" button
+  // the ribbon folds at this width; Home has no AI group any more
   await expect(frame.locator('.ribbon-group.folded').first()).toBeAttached()
   await page.waitForTimeout(1000)
   expect(await visibleAiLabels(frame)).toEqual([])
-  await expect(frame.locator('.ribbon-group-fold', { hasText: 'AI assistant' })).toBeHidden()
+  await expect(frame.locator('.ribbon-group-fold', { hasText: 'AI assistant' })).toHaveCount(0)
+})
+
+test('one AI button: settings before a provider, the assistant under collapsed settings after', async ({
+  page,
+}) => {
+  // Home: the AI button opens the dock as the AI settings, expanded; no modal
+  await expect(aiButton(page)).toHaveAttribute('aria-pressed', 'false')
+  await aiButton(page).click()
+  const dock = page.locator('#agent-dock')
+  await expect(dock).toBeVisible()
+  await expect(aiButton(page)).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('#ai-panel #provider')).toBeVisible()
+  await expect(page.locator('dialog#ai-dialog')).toHaveCount(0)
+  await closeAiDock(page)
+  // a document without a provider: still the settings, no composer
+  await page.locator('.create-card.docs').click()
+  await editor(page, 'docs')
+  await aiButton(page).click()
+  await expect(page.locator('#ai-panel #provider')).toBeVisible()
+  await expect(dock.getByRole('textbox', { name: 'Your message' })).toHaveCount(0)
+  await closeAiDock(page)
+  await configureFakeProvider(page)
+  // with a provider: the assistant, the settings collapsed to one line at its top
+  await aiButton(page).click()
+  await expect(dock.getByRole('textbox', { name: 'Your message' })).toBeVisible()
+  const details = page.locator('#ai-panel #settings-details')
+  await expect(details).not.toHaveAttribute('open')
+  await expect(page.locator('#ai-panel #summary-status')).toHaveText(
+    'Anthropic · test-model · key for this session only',
+  )
+  await expect(page.locator('#ai-panel #provider')).toBeHidden()
+  // the Docs chips carry the whole-document actions
+  const chips = dock.getByRole('group', { name: 'Suggested prompts' })
+  await expect(chips.getByRole('button')).toHaveText(['AI Summarize', 'AI Polish', 'AI Format'])
+  // the summary expands the whole form in the panel
+  await details.locator('summary').click()
+  await expect(page.locator('#ai-panel #provider')).toBeVisible()
+  await expect(page.locator('#ai-panel #instructions')).toBeVisible()
 })
 
 test('docs: AI hides again once the key is forgotten, also in newly opened editors', async ({
@@ -87,10 +132,13 @@ test('docs: AI hides again once the key is forgotten, also in newly opened edito
   await configureFakeProvider(page)
   await page.locator('.create-card.docs').click()
   const frame = await editor(page, 'docs')
-  await expect(frame.locator('.ai-entry').first()).toBeVisible()
-  await page.getByRole('button', { name: 'AI settings', exact: true }).click()
+  await frame.getByText('Review', { exact: true }).first().click()
+  await expect(frame.locator('.gladoffice-ai').first()).toBeVisible()
+  // the AI mark on the Review tab's AI controls
+  await expect(frame.locator('.gladoffice-ai .gladoffice-ai-mark').first()).toBeVisible()
+  await openAiSettings(page)
   await page.locator('#ai-panel').getByRole('button', { name: 'Forget key' }).click()
-  await page.getByRole('button', { name: 'Close AI settings' }).click()
+  await closeAiDock(page)
   await expect.poll(() => visibleAiLabels(frame)).toEqual([])
 })
 

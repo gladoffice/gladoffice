@@ -24,7 +24,7 @@ async function startWrite(page: Page, provider: Awaited<ReturnType<typeof stream
   await configureProvider(page)
   await page.locator('.create-card.docs').click()
   const frame = await editor(page, 'docs')
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   await composer(page).fill('Write a short report about tide pools.')
   await composer(page).press('Enter')
   await expect.poll(() => provider.requests().then((all) => all.length)).toBe(1)

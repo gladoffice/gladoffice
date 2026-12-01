@@ -101,8 +101,7 @@ export async function source(chrome: SheetsChrome, header: () => HTMLElement | u
   const names: [Record<string, string>, Record<string, string>] = [{}, {}]
   const aiOff = () => header()?.ownerDocument.documentElement.dataset.gladofficeAi === 'off'
   // the tabs are switched to, not commands; AI controls only with a provider
-  const skip = () =>
-    ['[data-command^="tab."]', ...(aiOff() ? ['.ai-entry', '.gladoffice-ai *'] : [])].join(', ')
+  const skip = () => ['[data-command^="tab."]', ...(aiOff() ? ['.gladoffice-ai *'] : [])].join(', ')
 
   /** every tab shown now, drawn off screen (in English too, for the English names) */
   async function ribbon(): Promise<SearchCommand[]> {

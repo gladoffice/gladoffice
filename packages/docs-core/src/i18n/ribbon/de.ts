@@ -838,8 +838,6 @@ export const de = {
   ribbonWholePage: 'Eine Seite',
   ribbonWholePageTip: 'So zoomen, dass die ganze Seite in das Fenster passt',
   ribbonGroupZoom: 'Zoom',
-  ribbonAiPanel: 'KI-Bereich',
-  ribbonAiPanelTip: 'KI-Bereich ein-/ausblenden',
   ribbonDarkMode: 'Dunkler Modus',
   ribbonDarkModeTip: 'Bearbeitungsbereich in dunklen Farben anzeigen, ohne das Dokument zu ändern',
   ribbonGroupShow: 'Anzeigen',

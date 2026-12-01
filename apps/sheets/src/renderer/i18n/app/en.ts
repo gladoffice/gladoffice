@@ -740,7 +740,6 @@ export const en = {
   appFormatPaneDetail: 'Axis, gap width, explosion',
   appGroupChartActions: 'Chart actions',
   appRemoveFromSheet: 'Remove from sheet',
-  appGroupAiAssistant: 'AI assistant',
   appGroupTables: 'Tables',
   appFromSelection: 'From selection',
   appEditPivotTable: 'Edit PivotTable',

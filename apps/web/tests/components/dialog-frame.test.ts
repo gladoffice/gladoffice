@@ -112,12 +112,8 @@ it('shell: the save dialog names the file, Save file runs the save and closing i
   expect(dialogs.saveReady).toBeUndefined()
 })
 
-it('shell: AI settings, Install, App updates and the palette use the shared dialog frame', () => {
-  for (const file of [
-    'components/AiDialog.svelte',
-    'components/InstallDialog.svelte',
-    'components/AppUpdatesDialog.svelte',
-  ]) {
+it('shell: Install, App updates and the palette use the shared dialog frame', () => {
+  for (const file of ['components/InstallDialog.svelte', 'components/AppUpdatesDialog.svelte']) {
     const source = src(file)
     expect(source, file).toMatch(/<dialog[^>]*class="[^"]*\bgladoffice-dialog\b/)
     expect(source, file).toMatch(/class="gladoffice-dialog-header"/)
@@ -149,5 +145,4 @@ it('shell: the shell dialog CSS carries no rule that fights the frame', () => {
   expect(panels).not.toMatch(/(^|\s)\.dialog-actions\b/m)
   expect(panels).not.toContain('.ai-dialog-heading')
   expect(panels).not.toMatch(/\.install-dialog h2 \{/)
-  expect(rules(panels, '.ai-dialog')).not.toMatch(/padding:/)
 })

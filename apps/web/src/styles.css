@@ -226,10 +226,6 @@ input {
   color: var(--text-secondary);
   cursor: default;
 }
-.ai-status {
-  padding: 0 20px;
-  color: var(--text-secondary);
-}
 .quiet-button {
   display: inline-flex;
   align-items: center;

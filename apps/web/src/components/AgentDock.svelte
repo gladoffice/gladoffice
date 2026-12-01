@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- The shared agent panel beside the active editor (docs/spec/shell.md, Agent dock).
-     Loaded lazily once a provider is configured; stays mounted afterwards so every
-     tab keeps its conversation and Undo run after Forget. -->
+<!-- The AI button's panel beside the active editor (docs/spec/shell.md, Agent dock): the AI
+     settings, expanded until a provider is configured and collapsed to one line after, over
+     the shared agent panel. Loaded lazily once a provider is configured or the AI button
+     opens it; stays mounted afterwards so every tab keeps its conversation and Undo run
+     after Forget. -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { onDestroy, untrack } from 'svelte'
@@ -31,8 +33,7 @@
   import { workspace, ai, activeTab } from '../lib/workspace.svelte'
   import { agentDock, closeAgentDock } from '../lib/agent-dock.svelte'
   import { askConfirm } from '../lib/dialogs.svelte'
-
-  let { onAiSettings }: { onAiSettings(): void } = $props()
+  import AiSettings from './AiSettings.svelte'
 
   // Trusted bundled registries per editor kind, in the shell language.
   const presetLoaders: Record<
@@ -130,7 +131,11 @@
         snapshot.session.runs.length > 0 ||
         snapshot.session.status !== 'idle'),
   )
-  const shown = $derived(agentDock.open && !!tab && (ai.available || history))
+  // The assistant shows on a tab with an agent session while a provider is configured, and
+  // after Forget while its transcript or Undo run is there; else the dock is its settings.
+  const panelShown = $derived(!!tab && !!model && (ai.available || history))
+  // the settings stay expanded on Home (no editor to assist) and until a provider is set
+  const settingsExpanded = $derived(!ai.available || !tab)
   // New chat: a conversation, a run or captured selections exist and no run is stopping.
   const canNewChat = $derived(
     !!snapshot &&
@@ -155,19 +160,18 @@
       clearing = false
     }
   }
-  $effect(() => {
-    if (agentDock.open && !ai.available && !history) untrack(closeAgentDock)
-  })
-
   // A freshly mounted panel must not treat an earlier request as its own. A
   // request made before the panel exists (the dock or the session still loading)
-  // is kept only while focus stays where the user left it.
+  // is kept only while focus stays where the user left it. Without the assistant the
+  // request focuses the settings' first field.
   let panelFocus = $state(0)
+  let settingsFocus = $state(0)
   let seenRequest = 0
   let pending: Element | null | undefined
   $effect(() => {
     const request = agentDock.focusRequest
-    const ready = !!model && agentDock.open
+    const waiting = !!tab && ai.available && !model
+    const ready = agentDock.open && !waiting
     if (request !== seenRequest) {
       seenRequest = request
       pending = document.activeElement
@@ -176,8 +180,17 @@
     if (!ready || pending === undefined) return
     const owner = pending
     pending = undefined
-    if (document.activeElement === owner) panelFocus += 1
+    if (document.activeElement !== owner) return
+    if (panelShown) panelFocus += 1
+    else settingsFocus += 1
   })
+  /** Escape closes the settings-only dock (the assistant handles its own) and gives the focus back. */
+  function keydown(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || panelShown || event.defaultPrevented) return
+    event.preventDefault()
+    closeAgentDock()
+    document.getElementById('ai-button')?.focus()
+  }
   $effect(() => {
     if (!model) panelFocus = 0
   })
@@ -281,8 +294,23 @@
 </script>
 
 <!-- The panel inside is the labelled landmark; the dock is only its frame. -->
-<div class="agent-dock" id="agent-dock" hidden={!shown}>
-  {#if model}
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="agent-dock" id="agent-dock" hidden={!agentDock.open} onkeydown={keydown}>
+  {#if !panelShown}
+    <div class="agent-dock-head">
+      <h2>{t('agentDock')}</h2>
+      <button
+        class="icon-button"
+        aria-label={t('agentDockClose')}
+        title={t('agentDockClose')}
+        onclick={closeAgentDock}>{@html trustedHtml(icon('close'))}</button
+      >
+    </div>
+  {/if}
+  {#if agentDock.open}
+    <AiSettings expanded={settingsExpanded} focusRequest={settingsFocus} />
+  {/if}
+  {#if panelShown && model}
     <div class="agent-dock-panel">
       <AgentPanel
         {model}
@@ -301,16 +329,10 @@
         }}
       />
     </div>
-  {:else if tab}
-    <div class="agent-dock-note">
-      <p role="status">{tab.mounted ? t('agentDockUnsupported') : t('openingWorkspace')}</p>
-      <button
-        class="icon-button"
-        aria-label={t('agentDockClose')}
-        title={t('agentDockClose')}
-        onclick={closeAgentDock}>{@html trustedHtml(icon('close'))}</button
-      >
-    </div>
+  {:else if tab && ai.available}
+    <p class="agent-dock-note" role="status">
+      {tab.mounted ? t('agentDockUnsupported') : t('openingWorkspace')}
+    </p>
   {/if}
   {#if Picker && pickerService && model && pickerTab === tab?.id}
     <Picker
@@ -324,17 +346,16 @@
       onClose={() => (pickerTab = undefined)}
     />
   {/if}
-  <div class="agent-dock-footer">
-    {#if model}
+  {#if panelShown}
+    <div class="agent-dock-footer">
       <button
         class="agent-dock-new-chat"
         disabled={!canNewChat || clearing}
         aria-busy={clearing}
         onclick={() => void newChat()}>{t('agentNewChat')}</button
       >
-    {/if}
-    <button class="agent-dock-settings" onclick={onAiSettings}>{t('aiSettings')}</button>
-  </div>
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -356,28 +377,44 @@
     min-block-size: 0;
     overflow: hidden;
   }
-  .agent-dock-note {
+  .agent-dock-head {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    border-block-end: 1px solid var(--border);
+  }
+  .agent-dock-head h2 {
+    margin: 0;
+    font-size: var(--text-md, 15px);
+    font-weight: 600;
+  }
+  /* the settings scroll: above the assistant in at most half the dock, alone in all of it */
+  .agent-dock > :global(.agent-dock-settings) {
+    flex: 0 0 auto;
+    max-block-size: 50%;
+    overflow: auto;
+  }
+  .agent-dock > :global(.agent-dock-settings:last-child) {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    max-block-size: none;
+  }
+  .agent-dock-note {
+    margin: 0;
     flex: 1 1 auto;
     padding: var(--space-4);
     color: var(--text-secondary);
-  }
-  .agent-dock-note p {
-    margin: 0;
   }
   .agent-dock-footer {
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    justify-content: flex-end;
     padding: var(--space-1) var(--space-4) var(--space-2);
     border-block-start: 1px solid var(--border);
   }
   .agent-dock-new-chat {
-    margin-inline-end: auto;
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     padding: var(--space-1) var(--space-3);
@@ -387,17 +424,6 @@
   }
   .agent-dock-new-chat:hover:enabled {
     background: var(--hover);
-  }
-  .agent-dock-settings {
-    border: 0;
-    padding: var(--space-1) 0;
-    background: transparent;
-    color: var(--text-secondary);
-    font-size: var(--text-sm);
-    text-decoration: underline;
-  }
-  .agent-dock-settings:hover {
-    color: var(--text);
   }
   @media (max-width: 650px) {
     .agent-dock {

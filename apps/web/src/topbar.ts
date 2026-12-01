@@ -11,8 +11,9 @@ const keys = [
   'themeIsDark',
   'switchToDark',
   'switchToLight',
-  'aiSettings',
-  'aiSettingsTip',
+  'agentDock',
+  'agentDockOpen',
+  'agentDockClose',
   'info',
   'downloadStorage',
   'settings',
@@ -63,7 +64,10 @@ export interface TopBarProps {
   tools?: Snippet
   homeHref: string
   homeFileHref?: string
+  /** the AI button's address (#/ai-settings), in the app only */
   aiHref?: string
+  /** whether the agent dock the AI button toggles is open */
+  aiOpen?: boolean
   /** the Install dialog's address for Download & storage; none hides the button */
   installHref?: string
   installFileHref?: string
@@ -75,6 +79,7 @@ export interface TopBarProps {
   onHome?: (event: MouseEvent) => void
   onLanguage?: (lang: Lang) => Promise<unknown>
   onTheme?: (event: MouseEvent & { currentTarget: HTMLButtonElement }) => void
+  /** a plain click on the AI button: open or close the agent dock */
   onAiSettings?: (event: MouseEvent) => void
   /** a plain click on Download & storage, in the app */
   onInstall?: (event: MouseEvent) => void
@@ -83,10 +88,7 @@ export interface TopBarProps {
   /** the app's Open button right after the tabs, while Home's heading is hidden */
   afterTabs?: Snippet
   tabs?: Snippet
-  /** the app's own rows in the narrow bar's Menu (the AI assistant's toggle) */
-  menuItems?: Snippet
   status?: Snippet
-  agent?: Snippet
   /** the bar's empty parts drag the desktop app's window (docs/spec/desktop.md, Window frame) */
   dragRegion?: boolean
   /** the desktop window's own buttons, after everything else */

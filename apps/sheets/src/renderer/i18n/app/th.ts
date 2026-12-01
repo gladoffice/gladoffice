@@ -721,7 +721,6 @@ export const th = {
   appFormatPaneDetail: 'แกน ความกว้างช่องว่าง การแยกชิ้น',
   appGroupChartActions: 'การดำเนินการกับแผนภูมิ',
   appRemoveFromSheet: 'เอาออกจากแผ่นงาน',
-  appGroupAiAssistant: 'ผู้ช่วย AI',
   appGroupTables: 'ตาราง',
   appFromSelection: 'จากส่วนที่เลือก',
   appEditPivotTable: 'แก้ไข PivotTable',

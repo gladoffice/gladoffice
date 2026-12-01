@@ -129,5 +129,4 @@ export default {
   'ribbon.chart-format-pane': 'formatuj wykres, okienko formatowania wykresu, opcje wykresu',
   'ribbon.menu:appAddChartElement':
     'dodaj element wykresu, tytuł wykresu, legenda, tytuł osi, etykiety danych',
-  'ribbon.ai:toggle': 'asystent AI, czat AI, otwórz asystenta, chatbot',
 }

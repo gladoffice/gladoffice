@@ -3,12 +3,10 @@
 import type { zh } from './zh'
 
 export const ms = {
-  aiOpenAssistant: 'Buka pembantu AI',
   aiSummarizeBtn: 'Ringkasan AI',
   aiSummarizePrompt: 'Ringkaskan kandungan utama dan perkara penting dokumen ini',
   aiPolishBtn: 'Gilap AI',
   aiPolishPrompt: 'Gilap keseluruhan dokumen supaya penulisan lebih jelas dan lancar',
-  aiPolishSelectionPrompt: 'Gilap kandungan yang dipilih supaya penulisan lebih jelas dan lancar',
   aiAskBtn: 'Tanya AI',
   aiAskTitle: 'Tanya AI tentang pilihan',
   aiAskEditTitle: 'Edit arahan dalam baris gilir ini',

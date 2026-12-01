@@ -23,7 +23,7 @@
   import EditorPanel from './components/EditorPanel.svelte'
   import Notices from './components/Notices.svelte'
   import Dialogs from './components/Dialogs.svelte'
-  import AiDialog from './components/AiDialog.svelte'
+  import { agentDock as dockState, closeAgentDock } from './lib/agent-dock.svelte'
   import DropOverlay from './components/DropOverlay.svelte'
   import CommandPalette from './components/CommandPalette.svelte'
   import { followDialogRoute, homePageRoute, ui } from './lib/ui.svelte'
@@ -40,11 +40,15 @@
   import type { Component } from 'svelte'
   import { lazyOnOpen } from './lib/lazy-on-open.svelte'
 
-  // The dock and the AI client load only once a provider is configured, and stay.
+  // The dock and the AI client load once a provider is configured or the AI button opens
+  // the dock (its AI settings), and stay.
   const agentDock = lazyOnOpen(
-    () => ai.available,
+    () => ai.available || dockState.open,
     () => import('./components/AgentDock.svelte'),
-    (error) => notify(() => t('agentDockLoadFailed', { error: messageForError(error) }), true),
+    (error) => {
+      closeAgentDock()
+      notify(() => t('agentDockLoadFailed', { error: messageForError(error) }), true)
+    },
   )
 
   // The install guide loads the first time it is asked for (docs/spec/shell.md, Install);
@@ -238,7 +242,7 @@
     skipToMain()
   }}>{t(workspace.active === 'home' ? 'skipToContent' : 'skipToEditor')}</a
 >
-<Header onAiSettings={() => (ui.aiOpen = true)} />
+<Header />
 <!-- After the header: on phones the notices are a strip above the editor (panels.css) -->
 <Notices />
 <div class="workspace-body">
@@ -251,18 +255,17 @@
       <EditorPanel {tab} />
     {/each}
   </main>
-  {#if agentDock.component}<agentDock.component onAiSettings={() => (ui.aiOpen = true)} />{/if}
+  {#if agentDock.component}<agentDock.component />{/if}
 </div>
 <DropOverlay />
 <Dialogs />
-<AiDialog bind:open={ui.aiOpen} />
 {#if installDialog.component}<installDialog.component />{/if}
 {#if settingsDialog.component}<settingsDialog.component />{/if}
 {#if musicLibraryHost.component && musicLibrary.open}<musicLibraryHost.component />{/if}
 {#if libraryDialog.component && libraries.view}<libraryDialog.component />{/if}
 {#if versionHistory.component}<versionHistory.component />{/if}
 {#if inspectDocument.component}<inspectDocument.component />{/if}
-<CommandPalette bind:open={ui.paletteOpen} onAiSettings={() => (ui.aiOpen = true)} />
+<CommandPalette bind:open={ui.paletteOpen} />
 
 <style>
   .workspace-body {

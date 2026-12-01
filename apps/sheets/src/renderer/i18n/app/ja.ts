@@ -793,7 +793,6 @@ export const ja = {
   appGroupChartActions: 'グラフの操作',
   appRemoveFromSheet: 'シートから削除',
   // AI Tab
-  appGroupAiAssistant: 'AIアシスタント',
   // Insert tab
   appGroupTables: 'テーブル',
   appFromSelection: '現在の選択範囲から',

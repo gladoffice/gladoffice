@@ -21,7 +21,7 @@ export const en = {
   ocrFailed: 'The text could not be recognized. Check the connection and try again.',
   ocrCopied: 'Copied',
   ocrAddLayers: 'Add as text layers',
-  aiFill: 'AI',
+  smartFill: 'Smart',
   aiFillHint:
     'Remove an object or blemish with an AI model. The first use downloads it (about 14 MB).',
   // the same tooltip in the desktop app, which carries the model: nothing to download

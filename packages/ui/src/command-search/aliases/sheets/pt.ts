@@ -121,5 +121,4 @@ export default {
   'ribbon.chart-format-pane': 'formatar gráfico, painel de formatação, opções do gráfico',
   'ribbon.menu:appAddChartElement':
     'adicionar elemento de gráfico, título do gráfico, legenda, título de eixo, rótulos de dados',
-  'ribbon.ai:toggle': 'assistente de IA, conversar com IA, chat de IA',
 }

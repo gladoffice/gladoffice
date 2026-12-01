@@ -341,7 +341,6 @@ export const ko = {
     '"{text}"의 더 나은 동의어나 유사 표현을 3-5개 나열하고 차이를 간단히 설명해 주세요. 문서는 수정하지 마세요.',
   appTranslateSelectionPrompt:
     '현재 선택된 텍스트를 {lang}(으)로 번역하여 원문을 번역문으로 바꿔 주세요. 서식은 유지해 주세요: "{text}"',
-  appAiBadgeTip: 'AI를 사용합니다',
   appTranslate: '번역',
   appTranslateTo: '{lang}(으)로 번역',
   appLangEnglish: '영어',

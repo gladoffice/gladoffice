@@ -97,8 +97,6 @@ export interface ChromeSnapshot {
   readonly statusMessage: string
   readonly selectionFormat: SelectionFormat | null
   readonly formatPainterActive: boolean
-  /// The workbook has cell content (the one-click AI actions need some).
-  readonly sheetHasContent: boolean
   readonly zoomPercent: number
   readonly statusBarFuncs: readonly StatusBarFunc[]
   readonly canSave: boolean
@@ -136,7 +134,6 @@ export const EMPTY_SNAPSHOT: ChromeSnapshot = {
   statusMessage: '',
   selectionFormat: null,
   formatPainterActive: false,
-  sheetHasContent: false,
   zoomPercent: 100,
   statusBarFuncs: [],
   canSave: false,
@@ -184,8 +181,6 @@ export interface ChromeActions {
   isCellEditing(): boolean
   /// A Ctrl/⌘ chord pressed on the chrome, handed to the grid: true when Univer ran it.
   routeShortcut(event: KeyboardEvent): boolean
-  /// Open the shell agent dock with the current selection.
-  toggleAi(): void
   /// Open the shell agent dock and send this trusted preset (agent-panel-sheets-presets).
   runAiPreset(presetId: string): void
   sortColumns(): { label: string; colIndex: number }[]

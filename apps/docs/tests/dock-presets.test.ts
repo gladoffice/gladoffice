@@ -157,25 +157,6 @@ it.each([
   },
 )
 
-it('Docs ribbon, review and context menu AI actions launch trusted presets: Polish edits only the frozen selection and undoes', async () => {
-  const f = await fixture([
-    response([{ name: 'replace_selection', input: { html: '<p>polished words</p>' } }]),
-  ])
-  f.controller.editor.commands.setTextSelection({ from: 10, to: 24 })
-  f.controller.ribbonActions.onAiPreset('docs.polish-selection')
-  expect(f.launches.at(-1)?.selectionId).toEqual(expect.any(String))
-  // The live selection moves before the run starts; the capture stays frozen.
-  f.controller.editor.commands.setTextSelection(f.controller.editor.state.doc.content.size - 2)
-  const reply = await f.dispatch()
-  expect(reply).toMatchObject({ ok: true, value: { kind: 'sent' } })
-  expect(f.userText()).toContain(JSON.stringify(t('aiPolishSelectionPrompt')).slice(1, -1))
-  expect(f.userText()).toContain('selected words')
-  expect(texts(f)).toEqual(['Original polished words remain.', 'Another paragraph stays intact.'])
-  if (!reply.ok || reply.value.kind !== 'sent') throw new Error('not sent')
-  expect(await f.session.undo(reply.value.run.runId)).toEqual({ ok: true, value: 'undone' })
-  expect(texts(f)).toEqual(['Original selected words remain.', 'Another paragraph stays intact.'])
-})
-
 it('Docs ribbon, review and context menu AI actions launch trusted presets: Tidy formats without rewriting and undoes', async () => {
   const f = await fixture([
     response([
@@ -237,16 +218,6 @@ it('Docs ribbon, review and context menu AI actions launch trusted presets: Tran
   expect(f.userText()).toContain(JSON.stringify(prompt).slice(1, -1))
   expect(f.userText()).toContain('Original selected words remain.')
   expect(f.userText()).toContain('Another paragraph stays intact.')
-})
-
-it('the Docs Home AI Panel button opens the dock composer without sending anything', async () => {
-  const f = await fixture([])
-  f.controller.ribbonActions.onToggleAi()
-  expect(f.launches.at(-1)).toMatchObject({ intent: 'compose', sessionId: 'dock-session' })
-  expect(await f.dispatch()).toMatchObject({ ok: true, value: { kind: 'composed' } })
-  expect(f.opens).toHaveBeenCalled()
-  expect(f.fetch).not.toHaveBeenCalled()
-  expect(texts(f)).toEqual(['Original selected words remain.', 'Another paragraph stays intact.'])
 })
 
 it('Docs ribbon, review and context menu AI actions launch trusted presets: Translate selection replaces only the frozen selection and undoes', async () => {

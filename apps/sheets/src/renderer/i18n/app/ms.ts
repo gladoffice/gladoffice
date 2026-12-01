@@ -759,7 +759,6 @@ export const ms = {
   appFormatPaneDetail: 'Paksi, lebar sela, pemisahan',
   appGroupChartActions: 'Tindakan carta',
   appRemoveFromSheet: 'Alih keluar daripada helaian',
-  appGroupAiAssistant: 'Pembantu AI',
   appGroupTables: 'Jadual',
   appFromSelection: 'Daripada pilihan',
   appEditPivotTable: 'Edit Jadual Pangsi',

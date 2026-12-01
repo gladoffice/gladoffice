@@ -50,7 +50,6 @@
   import { ribbonTabs } from './ribbon-tabs'
   import { docsDialogs } from './docs-dialogs'
   import Icon from './RibbonIcon.svelte'
-  import ViewIcon from './ViewIcon.svelte'
   import { ribbonDrawers } from './ribbon-drawer'
   import Self from './Ribbon.svelte'
   import './ribbon.css'
@@ -613,17 +612,6 @@
       if (pictureSession === session) pictureSession = null
     }
   }
-  function ai(kind: 'open' | 'summarize' | 'polish' | 'tidy') {
-    if (!active || !props.aiAvailable || disposed) return
-    if (kind === 'open') {
-      props.onToggleAi()
-      return
-    }
-    if (!loaded || fs.docEmpty || (kind !== 'summarize' && !canEdit)) return
-    props.onAiPreset(
-      kind === 'polish' && !target.state.selection.empty ? 'docs.polish-selection' : `docs.${kind}`,
-    )
-  }
   onMount(() => {
     if (props.drawOnly) return
     // command search draws a tab not shown as this ribbon draws it (ribbon-drawer.ts)
@@ -757,38 +745,6 @@
   >
     <div bind:this={content} class="docs-ribbon-content">
       {#if tab === 'home'}
-        {#if props.aiAvailable}
-          <div class="ribbon-group gladoffice-ai">
-            <div class="ribbon-group-items">
-              <button
-                class="rb-big ai-entry"
-                disabled={!active}
-                data-command="home.ai-open"
-                aria-label={t('ribbonAiPanel')}
-                data-tip={t('aiOpenAssistant')}
-                onclick={() => ai('open')}
-                ><span class="rb-big-icon"><ViewIcon kind="AiPanel" /></span><span
-                  >{t('ribbonAiPanel')}</span
-                ></button
-              >
-              {#each [['summarize', 'aiSummarizeBtn'], ['polish', 'aiPolishBtn'], ['tidy', 'aiTidyBtn']] as [kind, key]}
-                <button
-                  class="rb-big ai-entry"
-                  disabled={!loaded || fs.docEmpty || (kind !== 'summarize' && !canEdit)}
-                  data-command={`home.ai-${kind}`}
-                  aria-label={t(key as StringKey)}
-                  data-tip={t(key as StringKey)}
-                  onclick={() => ai(kind as 'summarize' | 'polish' | 'tidy')}
-                  ><span class="rb-big-icon"><ViewIcon kind="AiPanel" /></span><span
-                    >{t(key as StringKey)}</span
-                  ></button
-                >
-              {/each}
-            </div>
-            <div class="ribbon-group-label">{t('ribbonAiPanel')}</div>
-          </div>
-          <div class="ribbon-sep"></div>
-        {/if}
         <div class="ribbon-group">
           <Clipboard
             editor={target}
@@ -911,7 +867,7 @@
           {setDropdown}
         />
       {:else if tab === 'view' && View}
-        <View {...props} hasDoc={loaded} aiAvailable={active && props.aiAvailable} />
+        <View {...props} hasDoc={loaded} />
       {:else if tab === 'headerFooter' && props.hfEditing && HeaderFooterTools}
         <HeaderFooterTools
           lang={props.lang}

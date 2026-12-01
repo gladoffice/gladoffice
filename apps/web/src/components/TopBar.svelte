@@ -27,6 +27,7 @@
     homeHref,
     homeFileHref,
     aiHref,
+    aiOpen = false,
     installHref,
     installFileHref,
     settingsHref,
@@ -40,9 +41,7 @@
     onSettings,
     afterTabs,
     tabs,
-    menuItems,
     status,
-    agent,
     dragRegion = false,
     windowControls,
     strip = $bindable(),
@@ -148,16 +147,19 @@
       title={effectiveTheme === 'dark' ? labels.switchToLight : labels.switchToDark}
       onclick={onTheme}>{@html trustedHtml(icon('sun'))}{@html trustedHtml(icon('moon'))}</button
     >
-    {@render agent?.()}
     {#if !staticPage}
+      <!-- the one AI button: it opens and closes the agent dock, which shows the AI
+           settings while no provider is configured (shell.md, Header, Agent dock) -->
       <a
         class="icon-button"
         id="ai-button"
         role="button"
         onkeydown={pressOnSpace}
         href={aiHref}
-        aria-label={labels.aiSettings}
-        title={labels.aiSettingsTip}
+        aria-label={labels.agentDock}
+        aria-pressed={aiOpen}
+        aria-controls={aiOpen ? 'agent-dock' : undefined}
+        title={aiOpen ? labels.agentDockClose : labels.agentDockOpen}
         onclick={(event) => plainClick(event) && onAiSettings?.(event)}
         >{@html trustedHtml(icon('ai'))}</a
       >
@@ -211,6 +213,7 @@
       {siteLinks}
       {info}
       aiHref={staticPage ? undefined : aiHref}
+      {aiOpen}
       {installHref}
       {installFileHref}
       {onLanguage}
@@ -219,7 +222,6 @@
       {onInstall}
       {settingsHref}
       {onSettings}
-      items={menuItems}
     />
   </div>
   {@render windowControls?.()}

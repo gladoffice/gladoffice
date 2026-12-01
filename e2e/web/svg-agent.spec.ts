@@ -42,10 +42,10 @@ test('the dock is available in an SVG tab once AI is configured', async ({ page 
   ])
   await page.locator('.create-card.svg').click()
   const svg = await editor(page, 'svg')
-  // no AI control anywhere until a provider is configured
-  await expect(page.locator('#agent-dock-button')).toBeHidden()
+  // no AI control but the shell's AI button until a provider is configured
+  await expect(page.locator('#agent-dock')).toHaveCount(0)
   await configureProvider(page)
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   await expect(dock(page)).toBeVisible()
   await expect(dock(page)).not.toContainText('not available in this editor')
   await composer(page).fill('Draw a sun that rises.')

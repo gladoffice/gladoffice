@@ -57,9 +57,7 @@
   --docs-on-accent: #fff;
   --docs-on-accent-dim: rgb(255 255 255 / 75%);
   --docs-comment-accent: #e8a33d;
-  --docs-badge-gradient: linear-gradient(135deg, #6a5cff 0%, #2b88f8 55%, #29c3a6 120%);
   --docs-shadow-badge: 0 2px 6px rgb(74 92 255 / 25%);
-  --docs-shadow-badge-strong: 0 2px 6px rgb(74 92 255 / 35%);
   /* table move handle floats over the always-white page: fixed colors */
   --docs-table-handle-bg: #ffffff;
   --docs-table-handle-hover: #f0f0f0;
@@ -534,27 +532,6 @@ body {
   bottom: -3px;
   width: auto;
   border: 1px solid var(--docs-swatch-outline);
-}
-
-/* AI badge marking AI-backed entry points (ribbon buttons and context-menu items), same look as slides */
-.copilot-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
-  color: var(--docs-on-accent);
-  background: var(--docs-badge-gradient);
-  box-shadow: var(--docs-shadow-badge-strong);
-}
-
-.copilot-badge-menu {
-  width: 16px;
-  height: 16px;
-  border-radius: 5px;
-  margin-right: 6px;
-  flex-shrink: 0;
 }
 
 .rb-big:hover:not(:disabled) .rb-big-icon {

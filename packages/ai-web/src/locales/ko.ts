@@ -3,6 +3,8 @@ import type { AiPanelStrings } from './en'
 
 export default {
   settingsSummary: 'AI 제공업체와 로컬 키 설정',
+  statusKeyRemembered: 'key remembered',
+  statusKeySession: 'key for this session only',
   byokTitle: '내 키 사용하기',
   byokNote:
     'GladOffice에는 AI 서버, 계정, 크레딧이 없습니다. 보내기와 연결 테스트를 누를 때만 선택한 제공업체에 연결되며, 제공업체가 사용 요금을 부과할 수 있습니다.',

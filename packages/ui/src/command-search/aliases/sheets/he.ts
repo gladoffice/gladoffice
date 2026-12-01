@@ -110,5 +110,4 @@ export default {
     'החלפת שורות ועמודות בתרשים, החלפת סדרות וקטגוריות, החלפת צירי נתונים',
   'ribbon.chart-format-pane': 'עיצוב תרשים, אפשרויות תרשים, חלונית עיצוב תרשים',
   'ribbon.menu:appAddChartElement': 'כותרת תרשים, מקרא, כותרת ציר, תוויות נתונים',
-  'ribbon.ai:toggle': "עוזר AI, צ'אט AI, copilot",
 }

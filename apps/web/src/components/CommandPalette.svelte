@@ -6,14 +6,14 @@
   import { t } from '../i18n/runtime.svelte'
   import { changeLanguage } from '../lib/language-switch'
   import { theme, toggleTheme } from '../lib/theme.svelte'
-  import { workspace, activeTab, activate, openFiles, saveTab, ai } from '../lib/workspace.svelte'
+  import { workspace, activeTab, activate, openFiles, saveTab } from '../lib/workspace.svelte'
   import { createNew } from '../lib/new-link.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import { openHomePage } from '../lib/ui.svelte'
   import { homePageCards } from '../shell-registry'
   import { appUpdatesEntry, install, installEntry, openInstall } from '../lib/install.svelte'
 
-  let { open = $bindable(false), onAiSettings }: { open: boolean; onAiSettings(): void } = $props()
+  let { open = $bindable(false) }: { open: boolean } = $props()
 
   interface Command {
     id: string
@@ -62,7 +62,12 @@
         label: t(theme.effective === 'dark' ? 'switchToLight' : 'switchToDark'),
         run: () => toggleTheme(),
       },
-      { id: 'ai', label: t('aiSettings'), run: onAiSettings },
+      // the AI button's one entry: the dock, with the AI settings until a provider is set
+      {
+        id: 'ai',
+        label: t(agentDock.open ? 'agentDockClose' : 'agentDockOpen'),
+        run: toggleAgentDock,
+      },
       ...(installEntry()
         ? [
             {
@@ -74,15 +79,6 @@
         : appUpdatesEntry()
           ? [{ id: 'app-updates', label: t('appUpdatesStorage'), run: openInstall }]
           : []),
-      ...(tab && (ai.available || agentDock.open)
-        ? [
-            {
-              id: 'agent-dock',
-              label: t(agentDock.open ? 'agentDockClose' : 'agentDockOpen'),
-              run: toggleAgentDock,
-            },
-          ]
-        : []),
       ...LANGS.map((code) => ({
         id: `lang-${code}`,
         label: t('languageNamed', { name: nativeLanguageNames[code] }),

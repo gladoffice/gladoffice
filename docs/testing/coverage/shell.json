@@ -1151,11 +1151,12 @@
     },
     {
       "id": "palette.ai",
-      "label": "AI settings",
+      "label": "Open / close AI assistant (the AI button's one entry)",
       "surface": "palette",
       "defined": "apps/web/src/components/CommandPalette.svelte",
       "tests": [
-        "apps/web/tests/components/command-palette-run.test.ts › palette AI settings opens the AI settings"
+        "apps/web/tests/components/command-palette-run.test.ts › the palette has one AI entry: it opens and closes the agent dock, with or without a provider",
+        "e2e/web/agent-dock.spec.ts › the command palette opens the agent dock"
       ],
       "status": "covered"
     },
@@ -1176,16 +1177,6 @@
       "defined": "apps/web/src/components/CommandPalette.svelte",
       "tests": [
         "apps/web/tests/components/command-palette-run.test.ts › and Updates and storage where the app updates itself"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "palette.agent-dock",
-      "label": "Open / close the agent dock",
-      "surface": "palette",
-      "defined": "apps/web/src/components/CommandPalette.svelte",
-      "tests": [
-        "e2e/web/agent-dock.spec.ts › the command palette opens the agent dock"
       ],
       "status": "covered"
     },
@@ -1810,12 +1801,14 @@
     },
     {
       "id": "topbar.ai-button",
-      "label": "AI settings",
+      "label": "AI (the one AI button: the agent dock, its AI settings until a provider is set)",
       "surface": "settings",
       "defined": "apps/web/src/components/TopBar.svelte",
       "tests": [
         "e2e/web/shell.spec.ts › settings stay local and AI settings require explicit intent",
-        "apps/web/tests/components/top-bar.test.ts › the top bar brand, AI settings and Download are links that handle only a plain click"
+        "apps/web/tests/components/top-bar.test.ts › one AI button, always shown in the app, toggles the agent dock and says whether it is open",
+        "apps/web/tests/components/top-bar.test.ts › the top bar brand, AI button and Download are links that handle only a plain click",
+        "e2e/web/ai-visibility.spec.ts › one AI button: settings before a provider, the assistant under collapsed settings after"
       ],
       "status": "covered"
     },
@@ -1935,7 +1928,7 @@
       "surface": "settings",
       "defined": "apps/web/src/components/TopBar.svelte",
       "tests": [
-        "apps/web/tests/components/top-bar.test.ts › the top bar brand, AI settings and Download are links that handle only a plain click",
+        "apps/web/tests/components/top-bar.test.ts › the top bar brand, AI button and Download are links that handle only a plain click",
         "e2e/web/shell.spec.ts › drag and drop, recent reopen, persistent tabs, and dirty close cancel"
       ],
       "status": "covered",
@@ -2078,11 +2071,12 @@
     },
     {
       "id": "agent-dock.toggle",
-      "label": "Agent dock button",
+      "label": "Agent dock (the AI button, its Menu row)",
       "surface": "agent-dock",
       "defined": "apps/web/src/components/Header.svelte",
       "tests": [
-        "e2e/web/agent-dock.spec.ts › no agent dock or toggle exists until a provider is configured",
+        "e2e/web/agent-dock.spec.ts › no agent dock loads until a provider is configured or the AI button opens it",
+        "apps/web/tests/components/bar-menu.test.ts › the Menu lists every icon of the bar as a row with its icon and label",
         "e2e/web/agent-dock.spec.ts › the agent dock runs a mocked Docs edit and undoes the whole run"
       ],
       "status": "covered",
@@ -2114,11 +2108,14 @@
     },
     {
       "id": "agent-dock.settings",
-      "label": "AI settings (dock footer)",
+      "label": "AI settings in the dock (expanded without a provider, collapsed to one line with one)",
       "surface": "agent-dock",
-      "defined": "apps/web/src/components/AgentDock.svelte",
+      "defined": "apps/web/src/components/AiSettings.svelte",
       "tests": [
-        "apps/web/tests/components/agent-dock.test.ts › the dock footer AI settings button opens the AI settings"
+        "apps/web/tests/components/agent-dock.test.ts › without a provider the dock is the AI settings, expanded, on a tab and on Home",
+        "apps/web/tests/components/agent-dock.test.ts › with a provider the dock is the assistant under its collapsed AI settings; on Home the settings expand",
+        "packages/ai-web/tests/panel-summary.test.ts › the collapsed AI settings say provider, model and whether the key is remembered",
+        "e2e/web/ai-visibility.spec.ts › one AI button: settings before a provider, the assistant under collapsed settings after"
       ],
       "status": "covered",
       "manual": true
@@ -3023,7 +3020,7 @@
       "surface": "address",
       "defined": "apps/web/src/lib/ui.svelte.ts",
       "tests": [
-        "apps/web/tests/components/dialog-routes.test.ts › #/ai-settings opens AI settings",
+        "apps/web/tests/components/dialog-routes.test.ts › #/ai-settings opens the agent dock with its AI settings expanded",
         "apps/web/tests/components/dialog-routes.test.ts › #/settings opens Settings",
         "apps/web/tests/components/dialog-routes.test.ts › another address is not a dialog route and opens nothing"
       ],

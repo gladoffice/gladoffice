@@ -3,13 +3,10 @@
 import type { zh } from './zh'
 
 export const de = {
-  aiOpenAssistant: 'KI-Assistenten öffnen',
   aiSummarizeBtn: 'KI-Zusammenfassung',
   aiSummarizePrompt: 'Fasse den Hauptinhalt und die Kernpunkte dieses Dokuments zusammen',
   aiPolishBtn: 'KI-Feinschliff',
   aiPolishPrompt: 'Überarbeite das gesamte Dokument, damit der Text klarer und flüssiger wird',
-  aiPolishSelectionPrompt:
-    'Überarbeite den ausgewählten Inhalt, damit der Text klarer und flüssiger wird',
   aiAskBtn: 'KI fragen',
   aiAskTitle: 'KI zur Auswahl fragen',
   aiAskEditTitle: 'Diese Anweisung bearbeiten',

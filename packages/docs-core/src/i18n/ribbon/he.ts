@@ -821,8 +821,6 @@ export const he = {
   ribbonWholePage: 'עמוד אחד',
   ribbonWholePageTip: 'שנה את גודל התצוגה כך שהעמוד כולו ייכנס בחלון',
   ribbonGroupZoom: 'זום',
-  ribbonAiPanel: 'חלונית AI',
-  ribbonAiPanelTip: 'הצג/הסתר את חלונית ה-AI',
   ribbonDarkMode: 'מצב כהה',
   ribbonDarkModeTip: 'הצג את אזור העריכה בצבעים כהים מבלי לשנות את המסמך',
   ribbonGroupShow: 'הצגה',

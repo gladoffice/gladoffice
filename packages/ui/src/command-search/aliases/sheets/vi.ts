@@ -119,5 +119,4 @@ export default {
   'ribbon.chart-format-pane': 'định dạng biểu đồ, bảng định dạng biểu đồ, tùy chọn biểu đồ',
   'ribbon.menu:appAddChartElement':
     'thêm thành phần biểu đồ, tiêu đề biểu đồ, chú giải, tiêu đề trục, nhãn dữ liệu',
-  'ribbon.ai:toggle': 'trợ lý AI, chat AI, mở trò chuyện AI, trợ lý viết',
 }

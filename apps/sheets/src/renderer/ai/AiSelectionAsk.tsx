@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { AI_MARK_PATH, AI_MARK_STYLE, aiMarkTip } from '@gladoffice/ui/ai-mark'
 import { useI18n } from '../i18n/locale'
 import {
   selectionAskPosition,
@@ -18,10 +19,17 @@ const GAP = 8
 const EDGE = 8
 const EST_HEIGHT = 166
 const MAX_INSTRUCTION = 2000
+/** the AI mark's inline look (packages/ui ai-mark.ts) as React takes it */
+const markStyle = Object.fromEntries(
+  AI_MARK_STYLE.split(';').map((rule) => {
+    const [name, value] = rule.split(':')
+    return [name!.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()), value]
+  }),
+) as React.CSSProperties
 
 /** Grid-selection Ask AI trigger and its send-now popover. */
 export function AiSelectionAsk({ anchor, range, onSend, onDismiss }: Props): React.JSX.Element {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [triggerPlacement, setTriggerPlacement] = useState<{
@@ -69,13 +77,13 @@ export function AiSelectionAsk({ anchor, range, onSend, onDismiss }: Props): Rea
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => setOpen(true)}
       >
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden>
-          <path
-            d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7L12 3zM19 15l.85 2.3L22 18.15l-2.15.85L19 21.3l-.85-2.3-2.15-.85 2.15-.85L19 15z"
-            fill="currentColor"
-          />
-        </svg>
         {askLabel}
+        {/* the one AI mark (docs/spec/ai.md, AI mark), as packages/ui's AiMark.svelte draws it */}
+        <span className="gladoffice-ai-mark" style={markStyle} aria-hidden title={aiMarkTip(lang)}>
+          <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" focusable="false">
+            <path d={AI_MARK_PATH} />
+          </svg>
+        </span>
       </button>
     )
   }

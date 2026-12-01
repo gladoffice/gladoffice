@@ -108,5 +108,4 @@ export default {
   'ribbon.chart-switch-row-col': '切换图表行列，交换系列和类别，转置图表数据',
   'ribbon.chart-format-pane': '图表格式，图表选项，图表设置面板',
   'ribbon.menu:appAddChartElement': '添加图表元素，图表标题，图例，坐标轴标题，数据标签',
-  'ribbon.ai:toggle': 'AI助手，AI聊天，Copilot',
 }

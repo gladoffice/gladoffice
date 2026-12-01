@@ -342,7 +342,6 @@ export const ja = {
     '「{text}」のより良い類義語や言い換え表現を3〜5個挙げ、違いを簡潔に説明してください。ドキュメントは変更しないでください。',
   appTranslateSelectionPrompt:
     '現在選択中のテキストを{lang}に翻訳し、訳文で原文を置き換えてください。書式は変えないでください：「{text}」',
-  appAiBadgeTip: 'AIを使用します',
   appTranslate: '翻訳',
   appTranslateTo: '{lang}に翻訳',
   appLangEnglish: '英語',

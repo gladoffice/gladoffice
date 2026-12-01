@@ -6,6 +6,7 @@
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import EditableMenuSelect from '@gladoffice/ui/svelte/EditableMenuSelect.svelte'
   import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
+  import AiMark from '@gladoffice/ui/svelte/AiMark.svelte'
   import { categoryOptionForPattern, numberFormatCategories } from '../renderer/number-format'
   import type { MenuOption } from '@gladoffice/ui/svelte/menu'
   import type { Command, Label, RibbonItem } from './commands'
@@ -113,7 +114,9 @@
         <span class="tool-icon-row"
           ><Glyph symbol={item.glyph} />{@html trustedHtml(ICONS.caret)}</span
         >
-        <span><strong>{text(item.label)}</strong></span>
+        <span
+          ><strong>{text(item.label)}</strong>{#if item.ai}<AiMark lang={c.lang} />{/if}</span
+        >
         <MenuSelect
           cover
           command={dataCommand(item)}
@@ -202,24 +205,6 @@
         </button>
       {/each}
     </div>
-  {:else if item.kind === 'ai-button'}
-    <button
-      class="ribbon-tool as-button large ai-entry"
-      disabled={item.run !== 'toggle' && !c.s.sheetHasContent}
-      aria-label={text(item.label)}
-      data-tip={text(item.tip)}
-      data-command={dataCommand(item)}
-      onclick={() =>
-        item.run === 'toggle' ? chrome.actions.toggleAi() : chrome.actions.runAiPreset(item.run)}
-    >
-      <span class="tool-icon-row">
-        {#if item.run === 'toggle'}{@html trustedHtml(item.icon)}{:else}<span
-            class="ai-feature-icon"
-            aria-hidden="true">{@html trustedHtml(item.icon)}</span
-          >{/if}
-      </span>
-      <span><strong>{text(item.label)}</strong></span>
-    </button>
   {:else if item.widget === 'font-family'}
     <FontFamilyBox label={c.t('appFontFamilyTip')} value={echoFamily} command={dataCommand(item)} />
   {:else if item.widget === 'font-size'}

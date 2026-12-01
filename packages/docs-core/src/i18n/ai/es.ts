@@ -3,13 +3,10 @@
 import type { zh } from './zh'
 
 export const es = {
-  aiOpenAssistant: 'Abrir el asistente de IA',
   aiSummarizeBtn: 'Resumen IA',
   aiSummarizePrompt: 'Resume el contenido principal y los puntos clave de este documento',
   aiPolishBtn: 'Mejorar con IA',
   aiPolishPrompt: 'Pule todo el documento para que la redacción sea más clara y fluida',
-  aiPolishSelectionPrompt:
-    'Pule el contenido seleccionado para que la redacción sea más clara y fluida',
   aiAskBtn: 'Preguntar a la IA',
   aiAskTitle: 'Preguntar a la IA sobre la selección',
   aiAskEditTitle: 'Editar esta instrucción en cola',

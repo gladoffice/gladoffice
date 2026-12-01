@@ -828,8 +828,6 @@ export const ar = {
   ribbonWholePage: 'صفحة واحدة',
   ribbonWholePageTip: 'تكبير/تصغير بحيث تتسع الصفحة بأكملها في النافذة',
   ribbonGroupZoom: 'تكبير/تصغير',
-  ribbonAiPanel: 'لوحة الذكاء الاصطناعي',
-  ribbonAiPanelTip: 'إظهار/إخفاء لوحة الذكاء الاصطناعي',
   ribbonDarkMode: 'الوضع الداكن',
   ribbonDarkModeTip: 'عرض منطقة التحرير بألوان داكنة دون تغيير محتوى المستند',
   ribbonGroupShow: 'إظهار',

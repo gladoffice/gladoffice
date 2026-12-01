@@ -3,7 +3,6 @@
 import type { zh } from './zh'
 
 export const ko = {
-  aiOpenAssistant: 'AI 도우미 열기',
   aiAskBtn: 'AI에게 묻기',
   aiCheckBtn: 'AI 검사',
   aiCheckPrompt:

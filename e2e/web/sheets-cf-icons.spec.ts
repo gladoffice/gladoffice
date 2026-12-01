@@ -87,7 +87,7 @@ test('an icon set from the dock shows in the rules panel and survives Save As', 
     }),
     textReply('Done.'),
   ])
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   const composer = page.locator('#agent-dock').getByRole('textbox', { name: 'Your message' })
   await composer.fill('Mark the values with traffic lights.')
   await composer.press('Enter')

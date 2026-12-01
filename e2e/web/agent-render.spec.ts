@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type Page, type Route } from '@playwright/test'
+import { closeAiDock, openAiSettings } from './bar-menu-helpers'
 import {
   dropFile,
   editor,
@@ -58,20 +59,20 @@ async function mockRender(
 }
 
 async function configureProvider(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'AI settings', exact: true }).click()
+  await openAiSettings(page)
   const panel = page.locator('#ai-panel')
   await panel.locator('#provider').selectOption('anthropic')
   await panel.locator('#model').fill('test-model')
   await panel.locator('#key').fill('fake-gladoffice-test-key')
   await panel.getByRole('button', { name: 'Use these settings' }).click()
-  await page.getByRole('button', { name: 'Close AI settings' }).click()
+  await closeAiDock(page)
 }
 
 const dock = (page: Page) => page.locator('#agent-dock')
 
 /** Sends, waits for the answer and returns the render result's text and images. */
 async function render(page: Page, requests: string[]) {
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   const composer = dock(page).getByRole('textbox', { name: 'Your message' })
   await composer.fill('Look at it.')
   await composer.press('Enter')

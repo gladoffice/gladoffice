@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { AgentPanelLaunchPreset } from '@gladoffice/ai-web/agent-panel-launch';
+  import AiMark from '@gladoffice/ui/svelte/AiMark.svelte';
   let {
     mode,
     lang,
@@ -69,7 +70,7 @@
     type="button"
     onkeydown={keydown}
     onpointerdown={prepare}
-    onclick={(event) => activate(event)}>{ask}</button
+    onclick={(event) => activate(event)}>{ask}<AiMark {lang} /></button
   >
   <details bind:this={menu}>
     <summary
@@ -86,7 +87,8 @@
           disabled={((preset.id === 'pdf.rewrite' || preset.id === 'pdf.redact') && !canModify) ||
             (preset.id === 'pdf.fill-form' && !canFillForms)}
           onpointerdown={prepare}
-          onclick={(event) => activate(event, preset.id)}>{preset.label}</button
+          onclick={(event) => activate(event, preset.id)}
+          >{preset.label}<AiMark {lang} /></button
         >
       {/each}
     </div>

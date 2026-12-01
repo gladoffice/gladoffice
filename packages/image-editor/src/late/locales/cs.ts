@@ -22,7 +22,7 @@ export default {
   ocrFailed: 'Text se nepodařilo rozpoznat. Zkontrolujte připojení a zkuste to znovu.',
   ocrCopied: 'Zkopírováno',
   ocrAddLayers: 'Přidat jako textové vrstvy',
-  aiFill: 'AI',
+  smartFill: 'Smart',
   aiFillHint:
     'Pomocí modelu AI odstraňte z obrázku nežádoucí objekt nebo vadu. Při prvním použití se model stáhne (asi 14 MB).',
   aiFillHintInApp: 'Pomocí modelu AI odstraňte z obrázku nežádoucí objekt nebo vadu.',

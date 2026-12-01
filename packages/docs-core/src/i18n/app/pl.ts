@@ -328,7 +328,6 @@ export const pl = {
     'Jakie są lepsze synonimy lub bliskie wyrażenia dla „{text}”? Wymień 3–5 z krótkim objaśnieniem różnic; nie modyfikuj dokumentu.',
   appTranslateSelectionPrompt:
     'Przetłumacz aktualnie zaznaczony fragment na {lang}, zastąp oryginał tłumaczeniem, zachowując formatowanie: „{text}”',
-  appAiBadgeTip: 'Używa AI',
   appTranslate: 'Przetłumacz',
   appTranslateTo: 'Przetłumacz na {lang}',
   appLangEnglish: 'angielski',

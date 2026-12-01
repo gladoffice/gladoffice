@@ -9,7 +9,7 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { openAiSettings } from './bar-menu-helpers'
+import { closeAiDock, openAiSettings } from './bar-menu-helpers'
 import { useExtension } from './extension-helpers'
 import { editor, homeCardName, repoRoot } from './helpers'
 
@@ -80,8 +80,8 @@ async function docsOnLocalAgent(page: Page, baseURL: string) {
   await expect(panel.locator('#acp-agent')).toHaveValue('custom')
   await expect(panel.locator('#acp-status')).toContainText(`Found: ${process.execPath}`)
   await panel.getByRole('button', { name: 'Use these settings' }).click()
-  await page.getByRole('button', { name: 'Close AI settings' }).click()
-  await page.locator('#agent-dock-button').click()
+  await closeAiDock(page)
+  await page.locator('#ai-button').click()
   const dock = page.locator('#agent-dock')
   return {
     docs,

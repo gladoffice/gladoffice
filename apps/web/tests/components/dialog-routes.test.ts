@@ -1,33 +1,35 @@
 // SPDX-License-Identifier: Apache-2.0
-// The addresses of the shell's AI settings and Settings dialogs (docs/spec/shell.md, Header,
-// Settings › Address): #/ai-settings and #/settings open them over Home, one at a time; any
-// other address, #/about of the former About dialog included, is not theirs. Settings keeps
-// its address as the Install dialog does: opened from the gear it has a history entry of its
-// own, and closing it returns to the address it was opened over.
+// The addresses of the shell's AI settings and Settings (docs/spec/shell.md, Header, Agent
+// dock, Settings › Address): #/ai-settings opens the agent dock with its AI settings expanded
+// and #/settings the Settings dialog, over Home; any other address, #/about of the former
+// About dialog included, is not theirs. Settings keeps its address as the Install dialog does:
+// opened from the gear it has a history entry of its own, and closing it returns to the
+// address it was opened over.
 import { beforeEach, expect, it, vi } from 'vitest'
 import { followDialogRoute, openSettings, settingsClosed, ui } from '../../src/lib/ui.svelte'
+import { agentDock } from '../../src/lib/agent-dock.svelte'
 
 beforeEach(() => {
   history.replaceState(null, '', '#/doc-1')
-  ui.aiOpen = false
+  agentDock.open = false
   ui.settingsOpen = false
   vi.restoreAllMocks()
 })
 
-it('#/ai-settings opens AI settings', () => {
+it('#/ai-settings opens the agent dock with its AI settings expanded', () => {
   expect(followDialogRoute('ai-settings')).toBe(true)
-  expect([ui.aiOpen, ui.settingsOpen]).toEqual([true, false])
+  expect([agentDock.open, ui.settingsOpen]).toEqual([true, false])
 })
 
 it('#/settings opens Settings', () => {
   expect(followDialogRoute('settings')).toBe(true)
-  expect([ui.aiOpen, ui.settingsOpen]).toEqual([false, true])
+  expect([agentDock.open, ui.settingsOpen]).toEqual([false, true])
 })
 
 it('another address is not a dialog route and opens nothing', () => {
   for (const route of ['home', 'convert', 'about', 'about-us', 'settings-x', ''])
     expect(followDialogRoute(route)).toBe(false)
-  expect([ui.aiOpen, ui.settingsOpen]).toEqual([false, false])
+  expect([agentDock.open, ui.settingsOpen]).toEqual([false, false])
 })
 
 it('settings opens at #/settings and closing returns to the previous route', () => {

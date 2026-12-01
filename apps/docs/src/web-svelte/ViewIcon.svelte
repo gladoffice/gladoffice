@@ -65,14 +65,6 @@
       d="M 4.68 8 h 6.64 M 6.17 6.51 4.68 8 l 1.49 1.49 M 9.83 6.51 11.32 8 l -1.49 1.49"
       stroke-width="1"
     />
-  {:else if kind === 'AiPanel'}
-    <rect x="3" y="3.76" width="10.01" height="8.47" rx="0.62" />
-    <path d="M 9.39 3.76 v 8.47" />
-    <path
-      d="M 10.31 6.61 l 0.39 1 1 0.39 -1 0.39 -0.38 1 -0.38 -1 -1 -0.38 1 -0.38 z"
-      fill="currentColor"
-      stroke="none"
-    />
   {:else if kind === 'Moon'}
     <path d="M 12.52 9.57 A 5.05 5.05 0 0 1 6.43 3.48 a 5.05 5.05 0 1 0 6.09 6.09 z" />
   {:else if kind === 'Ruler'}

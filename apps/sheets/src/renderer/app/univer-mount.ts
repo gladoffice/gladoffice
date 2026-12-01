@@ -181,7 +181,6 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     closeSaveRef,
     visualContext,
     selectionDragRef,
-    recomputeSheetContent,
   } = deps
   // Univer paints the grid on canvas, so it can't follow the CSS tokens —
   // mirror the canvas state into its official darkMode flag: an explicit
@@ -862,18 +861,6 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
       }
     },
   )
-  // Track "any cell has content" for the ribbon's AI action buttons.
-  // Mutations fire in bursts (paste, AI plans), so recompute on a short
-  // trailing debounce; the scan itself early-exits on the first value.
-  let contentTimer: ReturnType<typeof setTimeout> | null = null
-  const contentDisposable = runtime.univerAPI.addEvent(
-    runtime.univerAPI.Event.CommandExecuted,
-    (event) => {
-      if (!event.id.includes('mutation')) return
-      if (contentTimer) clearTimeout(contentTimer)
-      contentTimer = setTimeout(recomputeSheetContent, 200)
-    },
-  )
   return () => {
     unsubscribeCloseSave()
     offThemeChanged?.()
@@ -945,8 +932,6 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     selectionDisposable.dispose()
     formatEchoDisposable.dispose()
     clickDisposable.dispose()
-    if (contentTimer) clearTimeout(contentTimer)
-    contentDisposable.dispose()
     disposePictureTransfer()
     disposeWheelZoom()
     gridHost?.removeEventListener('pointerdown', onSelectionPointerDown, true)

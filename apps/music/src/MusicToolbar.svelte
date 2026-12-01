@@ -4,6 +4,7 @@
   import FileMenu, { type FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
+  import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
   import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   import type { Params } from '@gladoffice/i18n'
   import { BPM_RANGE } from '@gladoffice/music-core'
@@ -111,6 +112,9 @@
    */
   /** the File row, whose editor the command search reads */
   let row = $state<HTMLElement>()
+  // the one AI mark (docs/spec/ai.md, AI mark), loaded with the AI button, which shows only
+  // once a provider is configured: not in Music's first open
+  const aiMark = lazyPart(() => import('@gladoffice/ui/svelte/AiMark.svelte'))
 
   const fileItems: FileMenuItem[] = $derived([
     {
@@ -546,7 +550,8 @@
             stroke="none"
           />
         </svg>
-        <span class="music-tool-label">{t('ai')}</span>
+        <span class="music-tool-label">{t('ai')}</span
+        >{#if aiMark.need(() => {})}<aiMark.component {lang} />{/if}
       </button>
     </span>
   {/if}

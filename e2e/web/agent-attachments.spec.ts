@@ -4,6 +4,7 @@
 import { resolve } from 'node:path'
 import { expect, test, type Page, type Route } from '@playwright/test'
 import { editor, fallbackFileApis, repoRoot } from './helpers'
+import { closeAiDock, openAiSettings } from './bar-menu-helpers'
 
 // Provider requests must reach the route mock instead of the service worker.
 test.use({ serviceWorkers: 'block' })
@@ -42,14 +43,14 @@ async function mockProvider(page: Page, replies: Reply[]) {
 }
 
 async function configureProvider(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'AI settings', exact: true }).click()
+  await openAiSettings(page)
   const panel = page.locator('#ai-panel')
   await panel.locator('#provider').selectOption('anthropic')
   await panel.locator('#model').fill('test-model')
   // Memory only; every provider request below is answered by the mock.
   await panel.locator('#key').fill('fake-gladoffice-test-key')
   await panel.getByRole('button', { name: 'Use these settings' }).click()
-  await page.getByRole('button', { name: 'Close AI settings' }).click()
+  await closeAiDock(page)
 }
 
 const dock = (page: Page) => page.locator('#agent-dock')
@@ -77,7 +78,7 @@ async function attachAndSend(page: Page, paths: string[]): Promise<void> {
   await configureProvider(page)
   await page.locator('.create-card.docs').click()
   await editor(page, 'docs')
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   await expect(dock(page)).toBeVisible()
   const chooser = page.waitForEvent('filechooser')
   await dock(page).getByRole('button', { name: 'Attach files' }).click()
@@ -149,7 +150,7 @@ test('a picture reaches the provider as an image, with its recognized text only 
   await configureProvider(page)
   await page.locator('.create-card.docs').click()
   await editor(page, 'docs')
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   await expect(dock(page)).toBeVisible()
   const attach = async () => {
     const chooser = page.waitForEvent('filechooser')

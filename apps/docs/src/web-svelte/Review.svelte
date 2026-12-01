@@ -8,6 +8,7 @@
   import { AI_REWRITE_ACK_KEY, type ReviewProps } from './review-props'
   import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
   import Icon from './ReviewIcon.svelte'
+  import AiMark from '@gladoffice/ui/svelte/AiMark.svelte'
   let props: ReviewProps = $props()
   const t: TFunc = (key, values) => translate(props.lang, key, values)
   const loaded = $derived(props.hasDoc && !props.editor.isDestroyed)
@@ -132,7 +133,7 @@
               /></svg
             ></span
           ></span
-        ><span>{t('ribbonEditorBtn')}</span>
+        ><span>{t('ribbonEditorBtn')}<AiMark lang={props.lang} /></span>
       </button>
     {/if}
     {@render action(
@@ -182,7 +183,7 @@
                 /></svg
               ></span
             ><Icon kind="Caret" size={10} /></span
-          ><span>{t('ribbonTranslate')}</span>
+          ><span>{t('ribbonTranslate')}<AiMark lang={props.lang} /></span>
         </button>
         {#if props.dropdown === 'translate'}
           <div data-rb-panel="" class="layout-menu">
@@ -298,7 +299,7 @@
               /></svg
             ></span
           ></span
-        ><span>{t('ribbonAiComments')}</span>
+        ><span>{t('ribbonAiComments')}<AiMark lang={props.lang} /></span>
       </button>
     {/if}
   </div>
@@ -414,7 +415,7 @@
               /><path d="M19.5 4.5l-7 7-2 .5.5-2 7-7z" /></svg
             ></span
           ></span
-        ><span>{t('ribbonAiRevisions')}</span>
+        ><span>{t('ribbonAiRevisions')}<AiMark lang={props.lang} /></span>
       </button>
     {/if}
   </div>

@@ -3,7 +3,6 @@
 import type { zh } from './zh'
 
 export const ja = {
-  aiOpenAssistant: 'AIアシスタントを開く',
   aiAskBtn: 'AIに質問',
   aiCheckBtn: 'AIチェック',
   aiCheckPrompt:

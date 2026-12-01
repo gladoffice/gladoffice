@@ -334,7 +334,6 @@ export const de = {
     'Welche besseren Synonyme oder ähnliche Ausdrücke gibt es für „{text}“? Nenne 3–5 mit kurzer Erläuterung der Unterschiede; das Dokument nicht ändern.',
   appTranslateSelectionPrompt:
     'Übersetze den aktuell markierten Text in {lang}, ersetze das Original durch die Übersetzung und behalte die Formatierung bei: „{text}“',
-  appAiBadgeTip: 'Verwendet KI',
   appTranslate: 'Übersetzen',
   appTranslateTo: 'In {lang} übersetzen',
   appLangEnglish: 'Englisch',

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Every command of the shell command palette runs the shell action it names
 // (docs/spec/shell.md, Command palette): open, save, save as, Home, switch tab, theme,
-// AI settings, install or updates, language, and the keyboard choice of a command.
+// the AI button's entry, install or updates, language, and the keyboard choice of a command.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { fireEvent, within } from '@testing-library/dom'
 import { flushSync, mount, unmount } from 'svelte'
@@ -40,13 +40,13 @@ vi.mock('../../src/lib/install.svelte', () => ({
 }))
 
 import PaletteHarness from './PaletteHarness.svelte'
-import { FakeTab, workspace, theme } from './fake-shell.svelte'
+import { FakeTab, ai, workspace, theme } from './fake-shell.svelte'
+import { agentDock } from '../../src/lib/agent-dock.svelte'
 import { activate, openFiles, saveTab } from '../../src/lib/workspace.svelte'
 import { toggleTheme } from '../../src/lib/theme.svelte'
 import { homeCategories } from '../../src/file-kind'
 
 let component: ReturnType<typeof mount> | undefined
-const onAiSettings = vi.fn()
 let report: FakeTab
 let budget: FakeTab
 
@@ -94,7 +94,7 @@ afterEach(async () => {
 
 /** Open the palette and click the command with this id; the palette closes. */
 function run(id: string): void {
-  component ??= mount(PaletteHarness, { target: document.body, props: { onAiSettings } })
+  component ??= mount(PaletteHarness, { target: document.body })
   flushSync()
   fireEvent.click(within(document.body).getByRole('button', { name: 'Open commands' }))
   flushSync()
@@ -126,7 +126,7 @@ it('palette Save and Save As save the active tab, Save As asking where', () => {
 
 it('palette offers no Save without a tab in front', () => {
   workspace.active = 'home'
-  component = mount(PaletteHarness, { target: document.body, props: { onAiSettings } })
+  component = mount(PaletteHarness, { target: document.body })
   flushSync()
   fireEvent.click(within(document.body).getByRole('button', { name: 'Open commands' }))
   flushSync()
@@ -143,7 +143,7 @@ it('palette Home and Switch to a tab bring that page to the front', () => {
 })
 
 it('palette theme names the other theme and switches to it', () => {
-  component = mount(PaletteHarness, { target: document.body, props: { onAiSettings } })
+  component = mount(PaletteHarness, { target: document.body })
   flushSync()
   fireEvent.click(within(document.body).getByRole('button', { name: 'Open commands' }))
   flushSync()
@@ -157,9 +157,22 @@ it('palette theme names the other theme and switches to it', () => {
   expect(document.getElementById('command-theme')!.textContent).toContain('light')
 })
 
-it('palette AI settings opens the AI settings', () => {
-  run('ai')
-  expect(onAiSettings).toHaveBeenCalledTimes(1)
+it('the palette has one AI entry: it opens and closes the agent dock, with or without a provider', () => {
+  for (const available of [false, true]) {
+    ai.available = available
+    agentDock.open = false
+    run('ai')
+    expect(agentDock.open).toBe(true)
+    run('ai')
+    expect(agentDock.open).toBe(false)
+  }
+  ai.available = true
+  // the AI button's entry is the only AI one
+  fireEvent.click(within(document.body).getByRole('button', { name: 'Open commands' }))
+  flushSync()
+  const ids = [...document.querySelectorAll('[role="option"]')].map((option) => option.id)
+  expect(ids.filter((id) => /ai|agent/.test(id))).toEqual(['command-ai'])
+  expect(document.getElementById('command-ai')!.textContent).toContain('Open AI assistant')
 })
 
 it('palette Install opens the install guide, and Updates and storage where the app updates itself', () => {
@@ -183,7 +196,7 @@ it('palette Language switches the interface language', () => {
 })
 
 it('palette arrow keys move the choice and Enter runs the chosen command', () => {
-  component = mount(PaletteHarness, { target: document.body, props: { onAiSettings } })
+  component = mount(PaletteHarness, { target: document.body })
   flushSync()
   const view = within(document.body)
   fireEvent.click(view.getByRole('button', { name: 'Open commands' }))

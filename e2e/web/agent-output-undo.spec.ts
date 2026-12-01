@@ -86,7 +86,7 @@ async function runAndOpenOutput(page: Page) {
   await editor(page, 'sheets')
   // the source workbook's frame: the output tab mounts a second Sheets frame after it
   const source = page.frameLocator('iframe[data-editor-kind="sheets"]').first()
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   const composer = dock(page).getByRole('textbox', { name: 'Your message' })
   await composer.fill('Fill A1 and export the sheet as CSV.')
   await composer.press('Enter')

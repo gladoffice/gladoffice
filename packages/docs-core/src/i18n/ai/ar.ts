@@ -3,12 +3,10 @@
 import type { zh } from './zh'
 
 export const ar = {
-  aiOpenAssistant: 'فتح مساعد الذكاء الاصطناعي',
   aiSummarizeBtn: 'تلخيص بالذكاء الاصطناعي',
   aiSummarizePrompt: 'لخّص المحتوى الرئيسي والنقاط الأساسية لهذا المستند',
   aiPolishBtn: 'تحسين بالذكاء الاصطناعي',
   aiPolishPrompt: 'حسّن المستند بأكمله لجعل الكتابة أوضح وأكثر سلاسة',
-  aiPolishSelectionPrompt: 'حسّن المحتوى المحدد لجعل الكتابة أوضح وأكثر سلاسة',
   aiAskBtn: 'اسأل الذكاء الاصطناعي',
   aiAskTitle: 'اسأل الذكاء الاصطناعي عن التحديد',
   aiAskEditTitle: 'تعديل هذه التعليمات في قائمة الانتظار',

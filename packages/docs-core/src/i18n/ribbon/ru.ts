@@ -835,8 +835,6 @@ export const ru = {
   ribbonWholePage: 'Одна страница',
   ribbonWholePageTip: 'Масштабировать так, чтобы страница целиком помещалась в окне',
   ribbonGroupZoom: 'Масштаб',
-  ribbonAiPanel: 'Панель ИИ',
-  ribbonAiPanelTip: 'Показать/скрыть панель ИИ',
   ribbonDarkMode: 'Тёмный режим',
   ribbonDarkModeTip: 'Показать область редактирования в тёмных тонах, не изменяя документ',
   ribbonGroupShow: 'Отображение',

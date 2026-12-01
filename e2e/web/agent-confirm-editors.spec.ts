@@ -13,7 +13,7 @@ const dock = (page: Page) => page.locator('#agent-dock')
 
 /** Send one request whose scripted destructive call must wait; Deny it. */
 async function denied(page: Page, requests: string[]) {
-  await page.locator('#agent-dock-button').click()
+  await page.locator('#ai-button').click()
   const composer = dock(page).getByRole('textbox', { name: 'Your message' })
   await composer.fill('Delete it all.')
   await composer.press('Enter')

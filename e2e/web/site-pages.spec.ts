@@ -123,7 +123,7 @@ test('rendered app links stay safe across Home, the Information menu, AI setting
   await checkExternalAnchors(page)
   await page.keyboard.press('Escape')
   await page.locator('#ai-button').click()
-  await expect(page.locator('#ai-dialog #provider')).toBeVisible()
+  await expect(page.locator('#agent-dock #provider')).toBeVisible()
   for (const provider of ['anthropic', 'openai', 'gemini', 'custom']) {
     await page.locator('#provider').selectOption(provider)
     await checkExternalAnchors(page)

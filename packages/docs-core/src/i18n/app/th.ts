@@ -321,7 +321,6 @@ export const th = {
     'มีคำพ้องความหมายหรือสำนวนใกล้เคียงที่ดีกว่าสำหรับ "{text}" ไหม โปรดแสดง 3-5 คำพร้อมอธิบายความแตกต่างโดยย่อ และอย่าแก้ไขเอกสาร',
   appTranslateSelectionPrompt:
     'แปลข้อความที่เลือกอยู่เป็น{lang} แทนที่ต้นฉบับด้วยคำแปลโดยคงรูปแบบเดิม: "{text}"',
-  appAiBadgeTip: 'ใช้ AI',
   appTranslate: 'แปล',
   appTranslateTo: 'แปลเป็น{lang}',
   appLangEnglish: 'ภาษาอังกฤษ',

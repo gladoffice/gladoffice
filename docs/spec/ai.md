@@ -120,7 +120,7 @@ results`.
     default applies (`DeepSeek thinking follows the editor unless the configuration says
 always`, `the dock tells the transport its editor's domain`).
 
-  - **Test connection** (a button in the settings dialog; the dialog's only request, sent
+  - **Test connection** (a button in the settings; their only request, sent
     only on that click): one cheap request with the form's values, not saved: `GET
 /models/<model>` for Anthropic, OpenAI and Gemini, `GET <base>/models` for custom
     endpoints (a custom endpoint without `/models` gets one completion of at most 16
@@ -173,10 +173,38 @@ shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
     highlight class `ai-changed`, and the gate (`apps/web/src/ai-gate.css`) leaves it
     visible (`a Docs block an outside client wrote shows at once with no AI provider
 set`).
-  - The settings dialog (`panel.ts`) holds only the provider, model, key, Thinking,
+  - The settings (`panel.ts`) hold only the provider, model, key, Thinking,
     Remember, Forget and Test connection, and, once a provider is configured, the
-    Instructions (below). It has no chat and sends a request only when Test connection is
+    Instructions (below). They have no chat and send a request only when Test connection is
     clicked; conversations run in the agent panel.
+  - **Where they show** (owner decision, 2026-11-30; shell.md, Header and Agent dock): there
+    is no settings modal. The shell's one AI button opens the agent dock; until a provider is
+    configured, and on Home, the dock is these settings, expanded. Once one is configured
+    they sit at the top of the dock over the assistant, collapsed to their summary: "AI
+    provider and local key settings" and one status line, provider · model · whether the
+    key is remembered ("key remembered") or kept for this session only ("key for this session
+    only"); a local agent shows its agent and Copy prompt only its name. Clicking the summary
+    expands the whole form in the dock (`mountAiPanel` option `open`; its handle's `setOpen`,
+    `open` and `focus`). Acceptance (`packages/ai-web/tests/panel-summary.test.ts`): `the
+collapsed AI settings say provider, model and whether the key is remembered`, `a remembered
+key says so`.
+  - **The AI mark** (owner decision, 2026-11-30). Every control that sends content to the
+    user's AI provider shows one small star after its label: the AI button's star (lucide
+    Astroid) filled, in `--color-brand-secondary`, with the tooltip "Uses your AI provider"
+    (`@gladoffice/ui`: `svelte/AiMark.svelte`; `ai-mark` for React; its look is inline, so it
+    adds no CSS to any editor's first open). It
+    is `aria-hidden` and leaves the control's name alone; its class, `gladoffice-ai-mark`, is
+    no `ai-*` class, so the AI gate hides it only with its control. It is on Ask AI on a
+    selection (Docs, Sheets, PDF), the right-click Synonyms and Translate (replacing Docs'
+    "Uses AI" badge), Review › Editor (F7), Translate, AI Resolve Comments and AI Revision
+    Summary, Sheets' Review › Translate, the PDF Ask AI and its presets, Slides' AI review,
+    Annotate for AI, Generate semantic code and Music's AI button. On-device features never
+    show it: background removal, select subject, OCR, local speech, trace and the image
+    editor's Smart fill (MI-GAN; the checkbox called "AI" until this decision,
+    image-editor.md). The tooltip is English until the next translation package.
+    Acceptance (`apps/web/tests/ai-mark.test.ts`): `every control that sends content to the AI
+provider shows the one AI mark`, `no on-device feature shows the AI mark`, `the AI mark is the
+AI button's star, filled, with the tooltip Uses your AI provider`.
   - Its status messages are in the panel's language: a known configuration problem
     names the problem, any other failure says the settings could not be saved, never
     with host exception text. Test: `an unexpected settings failure is shown in the

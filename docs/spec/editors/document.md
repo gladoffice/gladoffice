@@ -294,6 +294,19 @@ top-and-bottom card over the body keeps its page Y and the text flows around it`
   Right-click uses the document menu; Shift+right-click keeps the browser
   spelling menu. AI controls remain hidden without a configured provider; the shared
   agent panel is phase 9b.
+- **AI (owner decision, 2026-11-30).** Neither Home nor View has an AI control: the AI
+  panel opens from the shell's AI button (shell.md, Header), and its suggested-prompt chips
+  carry AI Summarize, AI Polish and AI Format, with the prompts the Home buttons sent
+  (`docs.summarize`, `docs.polish`, `docs.tidy`; the whole document; shell.md, Agent dock).
+  The Home "AI Panel" group, View's AI Panel toggle and the selection-only Polish preset are
+  gone. Contextual AI stays where it is: Ask AI on a selection, the right-click Synonyms and
+  Translate, Review › Editor (F7), Translate, AI Resolve Comments and AI Revision Summary,
+  each with the AI mark (ai.md, AI mark), which replaced the context menu's "Uses AI" badge.
+  Acceptance (`apps/docs/tests/svelte-ribbon.test.ts`): `hides AI without a provider and
+cancels stale actions after removal in every tab`; (`apps/docs/tests/context-menu.test.ts`)
+  `marks AI-backed items (Synonyms/Translate) with the one AI mark`;
+  (`apps/web/tests/components/agent-dock.test.ts`) `the docs dock chips are the
+whole-document actions and send the prompts the ribbon sent`.
 - **Status and preferences.** Keep page/word statistics, view and zoom controls,
   selection feedback and remembered preferences. Language and theme changes update
   the open editor without reload, selection loss or content changes. Reuse all 21

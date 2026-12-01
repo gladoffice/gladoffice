@@ -51,7 +51,6 @@ export async function loadDocsAgentPresets(
   return Object.freeze([
     preset('docs.summarize', t('aiSummarizeBtn'), t('aiSummarizePrompt')),
     preset('docs.polish', t('aiPolishBtn'), t('aiPolishPrompt')),
-    preset('docs.polish-selection', t('aiPolishBtn'), t('aiPolishSelectionPrompt'), true),
     preset('docs.tidy', t('aiTidyBtn'), t('aiTidyPrompt')),
     preset('docs.proofread', t('ribbonEditorBtn'), t('ribbonEditorPrompt')),
     preset(

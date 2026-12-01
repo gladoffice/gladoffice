@@ -3,6 +3,8 @@ import type { AiPanelStrings } from './en'
 
 export default {
   settingsSummary: 'Pembekal AI dan tetapan kunci setempat',
+  statusKeyRemembered: 'key remembered',
+  statusKeySession: 'key for this session only',
   byokTitle: 'Gunakan kunci anda sendiri',
   byokNote:
     'GladOffice tidak mempunyai pelayan AI, akaun atau kredit. Hanya Hantar dan Uji sambungan yang menghubungi pembekal pilihan anda, dan pembekal itu mungkin mengenakan bayaran untuk penggunaannya.',

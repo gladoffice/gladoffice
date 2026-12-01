@@ -834,8 +834,6 @@ export const id = {
   ribbonWholePage: 'Satu Halaman',
   ribbonWholePageTip: 'Zoom agar seluruh halaman muat di jendela',
   ribbonGroupZoom: 'Zoom',
-  ribbonAiPanel: 'Panel AI',
-  ribbonAiPanelTip: 'Tampilkan/sembunyikan panel AI',
   ribbonDarkMode: 'Mode Gelap',
   ribbonDarkModeTip: 'Tampilkan area pengeditan dengan warna gelap tanpa mengubah dokumen',
   ribbonGroupShow: 'Tampilkan',

@@ -43,33 +43,21 @@
   let folded = $state(0)
   /** large buttons show icons only (their names stay in the tooltip and for screen readers) */
   let compact = $state(false)
-  /** the AI buttons too: only when the ribbon does not fit even with every other group folded */
-  let compactAi = $state(false)
   let openGroup = $state<number | null>(null)
   let groupPop = $state<HTMLDivElement | null>(null)
   let popAt = $state({ left: 0, top: 0 })
   let fitting = 0
-  // Shrinks in Excel's order: labels under large buttons first (the AI buttons keep
-  // theirs), then whole groups from the right, then the AI labels.
+  // Shrinks in Excel's order: labels under large buttons first, then whole groups from the
+  // right.
   async function fit(): Promise<void> {
     const run = ++fitting
     const overflows = () => ribbon.scrollWidth > ribbon.clientWidth + 1
     folded = 0
     compact = false
-    compactAi = false
     await tick()
     if (run !== fitting || !overflows()) return
     compact = true
     await tick()
-    // the first group folds last, after the AI labels (Home starts with the AI group)
-    while (run === fitting && folded < groups.length - 1 && overflows()) {
-      folded++
-      await tick()
-    }
-    if (run === fitting && overflows()) {
-      compactAi = true
-      await tick()
-    }
     while (run === fitting && folded < groups.length && overflows()) {
       folded++
       await tick()
@@ -291,7 +279,6 @@
     <div
       class="ribbon"
       class:compact
-      class:compact-ai={compactAi}
       data-ribbon-body=""
       role="tabpanel"
       aria-label={t(current.label)}
@@ -309,9 +296,7 @@
               <button
                 type="button"
                 class="ribbon-tool ribbon-group-fold"
-                class:gladoffice-ai={group.items.every(
-                  (item) => item.kind === 'ai-button' || item.ai,
-                )}
+                class:gladoffice-ai={group.items.every((item) => item.ai)}
                 aria-haspopup="true"
                 aria-expanded={openGroup === index}
                 onclick={(event) => toggleGroup(index, event.currentTarget)}

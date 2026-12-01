@@ -835,8 +835,6 @@ export const ms = {
   ribbonWholePage: 'Satu Halaman',
   ribbonWholePageTip: 'Zum supaya keseluruhan halaman muat dalam tetingkap',
   ribbonGroupZoom: 'Zum',
-  ribbonAiPanel: 'Panel AI',
-  ribbonAiPanelTip: 'Tunjukkan/sembunyikan panel AI',
   ribbonDarkMode: 'Mod Gelap',
   ribbonDarkModeTip: 'Paparkan kawasan pengeditan dalam warna gelap tanpa mengubah dokumen',
   ribbonGroupShow: 'Tunjuk',

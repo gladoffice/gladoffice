@@ -843,8 +843,6 @@ export const fr = {
   ribbonWholePage: 'Une page',
   ribbonWholePageTip: 'Zoomer pour que la page entière tienne dans la fenêtre',
   ribbonGroupZoom: 'Zoom',
-  ribbonAiPanel: 'Volet IA',
-  ribbonAiPanelTip: 'Afficher/masquer le volet IA',
   ribbonDarkMode: 'Mode sombre',
   ribbonDarkModeTip: "Afficher la zone d'édition en couleurs sombres sans modifier le document",
   ribbonGroupShow: 'Afficher',

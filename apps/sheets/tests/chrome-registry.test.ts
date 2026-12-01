@@ -102,10 +102,8 @@ describe('the ribbon renders every tab from the command registry', () => {
 
   it('marks every AI control so it stays hidden until a provider is configured', () => {
     mounted = mountChromePart(Chrome, {})
-    const aiGroup = document.querySelector('[aria-label="AI assistant"]')!
-    const buttons = [...aiGroup.querySelectorAll('button')]
-    expect(buttons.length).toBe(3)
-    for (const button of buttons) expect(button.classList.contains('ai-entry')).toBe(true)
+    // Home has no AI group (the shell's AI button opens the panel)
+    expect(document.querySelector('[aria-label="AI assistant"], .ai-entry')).toBeNull()
     click(tabButtons().find((button) => button.textContent === 'Review')!)
     expect(document.querySelector('[data-ribbon-body] .gladoffice-ai')).not.toBeNull()
   })

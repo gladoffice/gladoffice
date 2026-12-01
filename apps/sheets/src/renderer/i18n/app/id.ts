@@ -759,7 +759,6 @@ export const id = {
   appFormatPaneDetail: 'Sumbu, lebar celah, pemisahan',
   appGroupChartActions: 'Tindakan bagan',
   appRemoveFromSheet: 'Hapus dari lembar',
-  appGroupAiAssistant: 'Asisten AI',
   appGroupTables: 'Tabel',
   appFromSelection: 'Dari pilihan',
   appEditPivotTable: 'Edit PivotTable',

@@ -830,8 +830,6 @@ export const en = {
   ribbonWholePage: 'One Page',
   ribbonWholePageTip: 'Zoom so the whole page fits in the window',
   ribbonGroupZoom: 'Zoom',
-  ribbonAiPanel: 'AI Panel',
-  ribbonAiPanelTip: 'Show/hide the AI panel',
   ribbonDarkMode: 'Dark Mode',
   ribbonDarkModeTip: 'Show the editing area in dark colors without changing the document',
   ribbonGroupShow: 'Show',

@@ -141,8 +141,6 @@ export interface RibbonProps extends ReviewControlsProps {
   onSave: () => void
   onSaveAs: () => void
   documentCommands?: DocsCommandRegistry
-  /** Opens the shell's AI assistant dock with the current selection. */
-  onToggleAi: () => void
   section: SectionSettings | null
   onSection: (next: SectionSettings) => void
   /** Multi-section documents: index of the cursor's section (0-based); null for single-section */
