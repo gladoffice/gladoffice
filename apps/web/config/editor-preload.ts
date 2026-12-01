@@ -226,7 +226,7 @@ export function editorPreload(
       // what an open editor loads on first use, fetched first by the idle preload
       onUse: onUseAssets,
       sizes: Object.fromEntries(
-        [...new Set(Object.values(editorAssets).flat())].map((file) => {
+        [...new Set(Object.values(openingAssets).flat())].map((file) => {
           const entry = bundle[file]!
           const content = entry.type === 'chunk' ? entry.code : entry.source
           return [

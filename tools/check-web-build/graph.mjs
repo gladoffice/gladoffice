@@ -208,21 +208,25 @@ export function checkModuleGraph(report) {
 }
 
 /**
- * editor-preload.json (architecture.md, Build and hosting): every file exists, its recorded
- * size is the file's (the shell's download progress counts against it), and an editor's
+ * editor-preload.json (architecture.md, Build and hosting): every file exists, the opening
+ * sizes match the files (the shell's download progress counts against them), and an editor's
  * opening files are among its prefetched ones, and so are its likely and on-use files
  * (shell.md, No editor before the first open), which its opening does not download, nor a
  * worker it starts only on use (`workersOnUse`). `sizeOf` gives a file's size, or undefined.
  */
 export function preloadErrors(preload, sizeOf, workersOnUse = WORKERS_ON_USE) {
   const errors = []
+  const openingFiles = new Set(Object.values(preload.opening ?? {}).flat())
   for (const [kind, files] of Object.entries(preload.editors))
     for (const file of files) {
       const size = sizeOf(file)
       if (size === undefined) errors.push(`Preload for ${kind} names missing ${file}`)
-      else if (preload.sizes?.[file] !== size)
+      else if (openingFiles.has(file) && preload.sizes?.[file] !== size)
         errors.push(`${file} is ${size} bytes, recorded as ${preload.sizes?.[file]}`)
     }
+  for (const file of Object.keys(preload.sizes ?? {}))
+    if (!openingFiles.has(file))
+      errors.push(`Size recorded for ${file}, which no opening downloads`)
   for (const [kind, files] of Object.entries(preload.opening ?? {}))
     for (const file of files)
       if (!preload.editors[kind]?.includes(file))

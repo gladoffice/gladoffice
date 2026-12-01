@@ -718,11 +718,10 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   the first-open files plus the lazy parts a first offline use needs).
   `editor-preload.json` also lists the files an editor's opening waits for
   (`opening`: its prefetch list without the parts Sheets imports on first use and the
-  likely parts, such as the font subsetter Docs loads on its first PDF export) and each listed
-  file's size as the browser decodes it (`sizes`), from which
-  the shell shows its download progress (docs/spec/shell.md, Opening).
-  `tools/check-web-build.mjs` checks every recorded size against the file on disk:
-  `the preload list records each editor file's size`.
+  likely parts, such as the font subsetter Docs loads on its first PDF export). Its
+  `sizes` map covers the opening files, in decoded bytes, for the shell's download
+  progress (docs/spec/shell.md, Opening). `tools/check-web-build.mjs` checks that all
+  listed files exist and that `the preload list records exactly the opening files' sizes`.
 - **The build configuration.** `apps/web/vite.config.ts` only composes: the plugin list
   (its order is part of the build), the aliases, the defines, the worker plugins and the
   Rollup options. What a build is, read once from the environment, is
