@@ -113,7 +113,10 @@ describe('the engine adapter', () => {
     // a recorded colour option: its two sets
     const colour = resolveStyle('swiss').items.colour
     const { doc: styled } = await engine.applyItems(doc(), { colour })
-    const values = optionValues('colour', colour) as { light: { text: string }; dark: { text: string } }
+    const values = optionValues('colour', colour) as {
+      light: { text: string }
+      dark: { text: string }
+    }
     const scheme = await engine.scheme!({ ...styled, colorScheme: undefined })
     expect(scheme.light.text).toBe(values.light.text.toLowerCase())
     expect(scheme.dark.text).toBe(values.dark.text.toLowerCase())
@@ -123,10 +126,20 @@ describe('the engine adapter', () => {
 
 describe('start blank in a style (editors.md, Start blank in a style)', () => {
   it("a blank in a style reads the style's bucket and its options, and an unknown style is an error naming it", async () => {
-    const { staticFiles } = await import('../../../packages/stylepick/tools/engine/build-static')
-    const files = staticFiles()
+    // the build's own style buckets and option files (tools/engine/build-static.ts), made for the
+    // paths the adapter asks for; the whole static set and its hash are checked in stylepick's
+    // engine-static test, and building all of it here took over a minute
+    const { optionFile, styleBuckets } =
+      await import('../../../packages/stylepick/tools/engine/build-static')
+    const buckets = styleBuckets()
     const read: ReadData = async (path) => {
-      const file = files.get(path)
+      const [hash, kind, item, name] = path.replace(/\.json$/, '').split('/')
+      const id = name?.replace(/~/g, ':') ?? ''
+      let file: string | undefined
+      if (hash === DATA_HASH && kind === 'option') {
+        if (optionValues(item as 'colour', id) !== undefined)
+          file = optionFile(item as 'colour', id)
+      } else if (hash === DATA_HASH) file = buckets.get(path.slice(path.indexOf('/') + 1))
       if (!file) throw new Error(`${path}: HTTP 404`)
       return JSON.parse(file)
     }

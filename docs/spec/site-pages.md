@@ -99,7 +99,9 @@ The dev middleware loads the current site renderer and dictionaries through Vite
 module loader for each site-page request. Editing `config/site-pages.ts` or a dictionary
 under `site/` must show the new content on About, Privacy and Licences, including after
 Vite restarts its configuration. Unrelated app and asset requests do not render pages.
-Acceptance: `site pages show current strings and renderer after source edits`.
+The top bar and footer compile in-process without opening a listening socket.
+Acceptance tests are `site pages show current strings and renderer after source edits` and
+`the site page components compile without opening a listening socket`.
 
 ## Not found (404)
 

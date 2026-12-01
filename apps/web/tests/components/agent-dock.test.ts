@@ -357,22 +357,22 @@ it('the dock Style button opens the style picker for the tab, and a pick becomes
   agentDock.open = true
   render()
   fireEvent.click(within(dock()).getByRole('button', { name: 'Style' }))
-  await vi.waitFor(() =>
-    expect(document.querySelector('[data-fake-picker="design"]')).not.toBeNull(),
-  )
-  fireEvent.click(within(document.body).getByRole('button', { name: 'Pick Risograph' }))
+  await vi.dynamicImportSettled()
+  flushSync()
+  const picker = document.querySelector<HTMLElement>('[data-fake-picker="design"]')!
+  expect(picker).not.toBeNull()
+  fireEvent.click(within(picker).getByRole('button', { name: 'Pick Risograph' }))
   flushSync()
   expect(document.querySelector('[data-fake-picker]')).toBeNull()
   expect(within(dock()).getByRole('button', { name: 'Style: Risograph' })).toBeTruthy()
   expect(within(dock()).getByRole('button', { name: 'Clear the style Risograph' })).toBeTruthy()
   fireEvent.input(composer(), { target: { value: 'Design a poster' } })
+  flushSync()
   fireEvent.keyDown(composer(), { key: 'Enter' })
-  await vi.waitFor(() =>
-    expect(fake.session.send).toHaveBeenCalledWith(
-      expect.objectContaining({
-        text: 'Design a poster',
-        style: { id: 'risograph', name: 'Risograph' },
-      }),
-    ),
+  expect(fake.session.send).toHaveBeenCalledWith(
+    expect.objectContaining({
+      text: 'Design a poster',
+      style: { id: 'risograph', name: 'Risograph' },
+    }),
   )
 })

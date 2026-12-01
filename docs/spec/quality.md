@@ -1442,7 +1442,8 @@ posts to the worker`, `readGlad on the page only posts to the worker`, `a .glad 
   `a .glad worker that fails during warm-up is replaced on the next read`
   (`packages/artboard/src/export/glad-off-thread.test.ts`).
 - `the PowerPoint import in a worker gives the page's deck`, `the PowerPoint import on the
-page only posts to the worker`, `without a worker the import runs on the page, with progress and cancel`, `warmPptxImport
+page only posts to the worker` (a small real deck, whose source bytes stay intact on
+  the page), `without a worker the import runs on the page, with progress and cancel`, `warmPptxImport
 starts the worker the next import uses` (`packages/pptx-artboard/tests/import-off-thread.test.ts`).
 - `a warmed timed worker loads before its first call`, `a failed warm-up lets the first call
 start its own worker`, `a worker that loaded before the timed worker took it runs calls at once`

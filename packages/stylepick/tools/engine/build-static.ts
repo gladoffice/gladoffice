@@ -39,6 +39,27 @@ export function dataHash(files: Map<string, string>): string {
   return h.digest('hex').slice(0, 12)
 }
 
+/** One option's file content, as `option/<item>/<id>.json` holds it. */
+export const optionFile = (item: (typeof ITEMS)[number], id: string): string =>
+  JSON.stringify({ id, values: optionValues(item, id) })
+
+/** Each style's own option of every item, for Start blank (5.8.13), in 64 buckets, by path below the hash. */
+export function styleBuckets(): Map<string, string> {
+  const buckets = new Map<string, Record<string, Record<string, string>>>()
+  for (const { id } of readJson<{ id: string }[]>('data/styles.json')) {
+    const defaults = defaultsOf(id)
+    if (!defaults) continue
+    const path = stylePath(id).slice(stylePath(id).indexOf('/') + 1)
+    const items = Object.fromEntries(ITEMS.map((item) => [item, defaults[item][0]!]))
+    buckets.set(path, { ...(buckets.get(path) ?? {}), [id]: items })
+  }
+  return new Map(
+    [...buckets]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([path, styles]) => [path, JSON.stringify(styles)]),
+  )
+}
+
 /** Every static file, keyed by `<hash>/…`. */
 export function staticFiles(): Map<string, string> {
   const plain = new Map<string, string>()
@@ -46,25 +67,9 @@ export function staticFiles(): Map<string, string> {
     const ids = (loadItem<unknown>(item, ROOT) ?? []).map((o) => o.id)
     if (item === 'colour')
       ids.push(...readJson<{ id: string }[]>('data/items/style-colours.json').map((o) => o.id))
-    for (const id of ids)
-      plain.set(
-        `option/${item}/${fileName(id)}.json`,
-        JSON.stringify({ id, values: optionValues(item, id) }),
-      )
+    for (const id of ids) plain.set(`option/${item}/${fileName(id)}.json`, optionFile(item, id))
   }
-  // each style's own option of every item, for Start blank (5.8.13), in 64 buckets
-  {
-    const buckets = new Map<string, Record<string, Record<string, string>>>()
-    for (const { id } of readJson<{ id: string }[]>('data/styles.json')) {
-      const defaults = defaultsOf(id)
-      if (!defaults) continue
-      const path = stylePath(id).slice(stylePath(id).indexOf('/') + 1)
-      const items = Object.fromEntries(ITEMS.map((item) => [item, defaults[item][0]!]))
-      buckets.set(path, { ...(buckets.get(path) ?? {}), [id]: items })
-    }
-    for (const [path, styles] of [...buckets].sort(([a], [b]) => a.localeCompare(b)))
-      plain.set(path, JSON.stringify(styles))
-  }
+  for (const [path, content] of styleBuckets()) plain.set(path, content)
   // the picker's files, one browse and one search file per interface language (7.1), and
   // the style names alone for a template preview's Style row (style id → name)
   for (const lang of LANGS) {
