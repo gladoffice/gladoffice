@@ -30,10 +30,10 @@ import { PdfAgentFailure } from './page-executor';
 const coordinate = { type: 'number', minimum: -14400, maximum: 14400 };
 
 /** Run `edit` in an isolated editing session of the current bytes and commit its output. */
-function editContent(
+export function editContent(
   label: string,
   context: PdfOpContext,
-  edit: (session: EditSession) => void,
+  edit: (session: EditSession) => void | Promise<void>,
 ): Promise<boolean> {
   const { password } = documentStore.getState();
   return runBytesOp(
@@ -42,7 +42,8 @@ function editContent(
       const session = await openForEditing(bytes, password);
       try {
         context.guard.assertCurrent();
-        edit(session);
+        await edit(session);
+        context.guard.assertCurrent();
         const output = await serialize(session.doc);
         context.guard.assertCurrent();
         return output;
@@ -113,7 +114,7 @@ export const PDF_CONTENT_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_image_insert',
-      'Add a picture the user attached to this Send (png, jpg or webp) to the page content inside rect, kept to its proportions, as Insert image in edit mode does.',
+      'Add an attached picture to the page content. A picture the user attached to this Send (png, jpg or webp) goes inside rect, kept to its proportions, as Insert image in edit mode does.',
       { attachment: schema.attachment, page: schema.page, rect: schema.rect },
     ),
     needs: ['modify'],
@@ -153,7 +154,7 @@ export const PDF_CONTENT_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_image_replace',
-      'Replace the pixels of one existing page image (imageIndex from pdf_images_list) with a picture the user attached to this Send, keeping its place and size, as Replace image in edit mode does.',
+      'Replace a page image with an attached picture. The image (imageIndex from pdf_images_list) gets the pixels of a picture the user attached to this Send, keeping its place and size, as Replace image in edit mode does.',
       {
         attachment: schema.attachment,
         page: schema.page,

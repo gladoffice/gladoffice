@@ -71,7 +71,7 @@ import {
 import { PDF_OP_TOPICS, PDF_OPS } from './op-catalog';
 import { checkOpInput, pdfOpContext, type PdfOpDefinition } from './ops';
 import { PDF_RENDER, renderPdfPages } from './render-executor';
-import { pageList, pdfToolSummary, redactionTargets } from './summaries';
+import { pageList, pdfToolSummary, redactionAreas, redactionTargets } from './summaries';
 
 /** A captured text selection and the document state it was read from. */
 export interface PdfAgentSelection {
@@ -175,6 +175,11 @@ const DESTRUCTIVE: Partial<
     return { kind: 'redact', count, name };
   },
   pdf_redact_selection: () => ({ kind: 'redact' }),
+  pdf_redact_area: (input) => {
+    const [name, count] = redactionAreas(input);
+    return { kind: 'redact', count, name };
+  },
+  pdf_redactions_apply: () => ({ kind: 'redact' }),
   pdf_fields_flatten: () => ({ kind: 'flatten-form' }),
   pdf_compress: () => ({ kind: 'compress' }),
 };
@@ -184,6 +189,10 @@ const opEntry = (op: PdfOpDefinition) =>
 /** Document tools guided with the operations of a topic (they share its fields and rules). */
 const MORE_TOPIC_TOOLS: Record<string, string[]> = {
   markup: ['pdf_notes_add', 'pdf_notes_reply'],
+  pages: PDF_PAGE_TOOL_CATALOG.filter((tool) => tool.name !== 'pdf_pages_list').map(
+    (tool) => tool.name,
+  ),
+  redaction: ['pdf_redact_text'],
   forms: ['pdf_fields_set'],
   content: ['pdf_image_opacity', 'pdf_image_cutout', 'pdf_image_crop'],
   decoration: ['pdf_watermark_add', 'pdf_header_footer_add'],

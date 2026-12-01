@@ -5,6 +5,8 @@ import { PDF_DECORATION_OPS } from './decoration-executor';
 import { PDF_FILE_OPS } from './file-executor';
 import { PDF_FORM_FIELD_OPS } from './form-field-executor';
 import { PDF_MARKUP_OPS } from './markup-executor';
+import { PDF_OBJECT_OPS } from './object-executor';
+import { PDF_REDACTION_OPS } from './redaction-executor';
 import { PDF_PAGE_FILE_OPS } from './page-file-executor';
 import { PDF_SIGNATURE_OPS } from './signature-executor';
 import type { PdfOpDefinition } from './ops';
@@ -21,8 +23,18 @@ export const PDF_OP_TOPICS: readonly {
 }[] = [
   {
     name: 'markup',
-    summary: 'text markup, shapes, text boxes, stamps, notes, removing annotations',
+    summary: 'text markup, shapes, text boxes, stamps, notes, links; change or remove annotations',
     ops: PDF_MARKUP_OPS,
+  },
+  {
+    name: 'objects',
+    summary: 'page text and images: list, delete, move, resize, turn, arrange, restyle',
+    ops: PDF_OBJECT_OPS,
+  },
+  {
+    name: 'redaction',
+    summary: 'redact text or areas, apply the user’s marks',
+    ops: PDF_REDACTION_OPS,
   },
   {
     name: 'forms',
@@ -31,13 +43,18 @@ export const PDF_OP_TOPICS: readonly {
   },
   { name: 'signature', summary: 'place an attached signature picture', ops: PDF_SIGNATURE_OPS },
   {
+    name: 'pages',
+    summary: 'rotate, delete, insert, duplicate, reorder, reverse, resize, N-up, grid split',
+    ops: [],
+  },
+  {
     name: 'page-files',
     summary: 'insert pages from an attached PDF, extract, split, crop',
     ops: PDF_PAGE_FILE_OPS,
   },
   {
     name: 'content',
-    summary: 'add text and pictures to the page content, change page images',
+    summary: 'add page text and pictures, change page images',
     ops: PDF_CONTENT_OPS,
   },
   {

@@ -961,4 +961,13 @@ export default {
   'aiSteps.ocr': 'Đã nhận dạng văn bản',
   'aiSteps.render': 'Đã hiển thị {pages}',
   'aiSteps.renderAll': 'Đã hiển thị các trang',
+  'aiSteps.annotationUpdate': 'Changed an annotation',
+  'aiSteps.linkAdd': 'Added a link',
+  'aiSteps.objectsList': 'Read the page objects',
+  'aiSteps.objectsDelete': 'Deleted page objects',
+  'aiSteps.objectTransform': 'Moved or turned an object',
+  'aiSteps.objectsArrange': 'Arranged page objects',
+  'aiSteps.textStyle': 'Restyled text',
+  'aiSteps.redactArea': 'Redacted areas',
+  'aiSteps.redactionsApply': 'Applied the redaction marks',
 } satisfies Record<keyof typeof en, string>;

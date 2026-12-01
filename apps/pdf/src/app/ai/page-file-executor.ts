@@ -123,7 +123,7 @@ export const PDF_PAGE_FILE_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_pages_crop',
-      'Crop the listed pages by margins in points, measured on each page as displayed, like the Crop pages command; reset: true restores the full pages instead.',
+      'Crop the listed pages by margins. Margins are in points, measured on each page as displayed, like the Crop pages command; reset: true restores the full pages instead.',
       {
         pages: schema.pages(1000),
         top: margin,

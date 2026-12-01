@@ -154,7 +154,7 @@ export const PDF_FORM_FIELD_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_field_update',
-      'Change an existing form field found by page, fieldIndex and current name: rename it, set its tooltip, choices, flags, rectangle, font size or length limit. Values are filled with pdf_fields_set.',
+      'Change an existing form field. Find it by page, fieldIndex and current name: rename it, set its tooltip, choices, flags, rectangle, font size or length limit. Values are filled with pdf_fields_set.',
       {
         page: schema.page,
         fieldIndex,

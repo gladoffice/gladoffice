@@ -63,7 +63,7 @@ export const PDF_DECORATION_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_bates_add',
-      'Stamp sequential Bates numbers (prefix + zero-padded number + suffix) on the listed pages in order, like Bates numbering. Defaults: start 1, 6 digits, bottom-right, margin 24, size 10.',
+      'Stamp sequential Bates numbers on the listed pages, like Bates numbering. Prefix + zero-padded number + suffix, in page order. Defaults: start 1, 6 digits, bottom-right, margin 24, size 10.',
       {
         pages: schema.pages(1000),
         start: { type: 'integer', minimum: 0 },
@@ -113,7 +113,7 @@ export const PDF_DECORATION_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_background_add',
-      'Put a background colour and/or a picture the user attached to this Send beneath the content of the listed pages, like Background. fit keeps the picture proportions, fill stretches it to the page.',
+      'Put a background beneath the content of the listed pages, like Background. A colour and/or a picture the user attached to this Send. fit keeps the picture proportions, fill stretches it to the page.',
       {
         pages: schema.pages(1000),
         color: schema.color,
