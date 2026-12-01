@@ -27,7 +27,7 @@ import {
 import { CliError, EXIT, unavailable, type CommandResult } from '../result'
 import { didYouMean } from '../suggest'
 import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
-import { stylepickDataDir } from '../resources'
+import { stylepickDataDir, templatesDir } from '../resources'
 import { GUIDE_DOMAINS, STYLE_PROMPT_CHOICES } from './guide'
 import { viewersGuide } from './viewers'
 import { createBriefs } from '@gladoffice/stylepick/picker/brief'
@@ -135,7 +135,25 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
     return { summary: SLIDES_GUIDES[topic].content }
   }
   const { catalog, text } = await load(domain, topic, flagBool(args, 'index'))
-  if (!topic) return { summary: text(), ...(json ? { detail: { ...catalog } } : {}) }
+  if (!topic) {
+    const missingTemplates = domain === 'design' && templatesDir() === null
+    const capability = missingTemplates
+      ? '<!-- cli -->Template catalogue unavailable in this installation. `design search` needs the offline template library. With a local template file, use `design create --template <file.json>`.<!-- /cli --><!-- mcp -->Template catalogue unavailable in this installation. `design_templates` needs the offline template library. With a local template file, use `design_create {"template":"file.json","out":"design.glad"}`.<!-- /mcp -->'
+      : domain === 'design'
+        ? 'Template catalogue available in this installation.'
+        : ''
+    return {
+      summary: capability ? `${capability}\n\n${text()}` : text(),
+      ...(json || missingTemplates
+        ? {
+            detail: {
+              ...(json ? catalog : {}),
+              ...(missingTemplates ? { needs: 'library:templates' } : {}),
+            },
+          }
+        : {}),
+    }
+  }
   const group = catalog.groups.find((g) => g.name === topic)
   if (group) {
     const entries = catalog.ops.filter((e) => e.group === topic)
