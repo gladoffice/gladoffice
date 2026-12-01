@@ -434,8 +434,8 @@ within its limits`, `a phone-width window has no window button`.
     - Unit (`apps/web/tests/static-headers.test.ts`): `the present frame runs only its
 own bootstrap and blob scripts and loads nothing`.
     - E2E (`e2e/web/web-present.spec.ts`): `presenting a website shows its exported HTML
-full screen and Esc leaves`, `presenting an app shows its clickable prototype
-phone-sized`, `a presented website switches light and dark and resizes in a window`.
+full screen and Esc leaves` (it also switches light and dark and resizes in a window),
+      `presenting an app shows its clickable prototype phone-sized`.
 - **Acceptance:**
   - `web design exports a zip with index.html and assets`
   - `semantic export opens the generated code in Code & Text (mocked provider)`
@@ -931,8 +931,8 @@ footer of a generated page links to the list page when List pages is on`;
 is an Open Graph article with its publication day`; E2E
   `e2e/web/site-standard-pages.spec.ts` (Chromium): `standard pages are off by default and
 turning them on shows Auto-generated pages`, `convert to ordinary page makes a generated page
-editable`, `a template's own article page wins over the generated one`, `the export holds only
-the standard pages that are on`.
+editable`, `the export holds only the standard pages that are on` (it opens with Article
+  on, so a template's own article page wins over the generated one).
 
 ## Semantic HTML export
 

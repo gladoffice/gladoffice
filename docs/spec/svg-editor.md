@@ -842,9 +842,9 @@ their colour, at least 80 % (the first version kept 38 %).
 - `Cut out shapes share their edges and leave no gap`
 - `Ignore background by colour clears the corner colour from the trace`
 - `Cancel stops the worker within a second` (E2E)
-- `Trace image makes no network request` (E2E)
-- `the trace chunk loads only when the dialog opens and stays within its size budget`
-  (E2E and `tools/check-web-build.mjs`)
+- `Trace image turns the picture into one group per colour, as one undo step` (E2E): it
+  makes no network request, and the trace chunk loads only when the dialog opens and stays
+  within its size budget (also `tools/check-web-build.mjs`)
 - `a 4000 px picture is scaled to the quality limit and the dialog says so` (E2E)
 - `the logo's star is one polygon of ten straight sides, above the disc`
 - `a graphic's thin line takes its own ink, not a nearer third colour`
