@@ -1,0 +1,478 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The strokes and outlines of image_apply (docs/spec/image-editor.md, AI → Strokes and
+// outlines): brush, eraser and smudge along points, lasso, polygonal lasso and quick
+// selection from points, and content-aware fill of the selection, each run by the tool's
+// own code.
+import { fireEvent, waitFor } from '@testing-library/svelte'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { applyImageOps, imageOpCatalogBody, inProcessFill, type ApplyEnv } from '../src/agent'
+import { PictureDoc } from '../src/doc'
+import { paint } from '../src/packs/paint'
+import { blank, type Pixels } from '../src/pixels'
+import { bounds, combine, lassoMask, type SelectMode } from '../src/selection'
+import type { ToolContext, ToolPointer } from '../src/tools/context'
+import { polygonLasso } from '../src/tools/polygon-lasso'
+import { quickSelect } from '../src/tools/quick-select'
+import { opGroupTopics, readGuide } from '@gladoffice/platform/op-catalog'
+import { at, boxMask, found, mountEditor, solid, stubBrowser } from './harness'
+
+const ok = async (doc: PictureDoc, ops: unknown[], env: ApplyEnv = { fill: inProcessFill }) => {
+  const result = await applyImageOps(doc, ops, env)
+  if ('failure' in result) throw new Error(JSON.stringify(result.failure))
+  return result
+}
+const same = (a: Uint8ClampedArray | Uint8Array, b: Uint8ClampedArray | Uint8Array) =>
+  expect(Buffer.from(a).equals(Buffer.from(b))).toBe(true)
+const selected = (doc: PictureDoc, x: number, y: number) => doc.selection?.[y * doc.width + x] ?? 0
+
+/** 80 × 30, every pixel its own colour: the editor fits it at 100 %, its top-left corner at (160, 135) */
+function ramp(w = 80, h = 30): Pixels {
+  const px = blank(w, h)
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) px.data.set([3 * x, 8 * y, 100, 255], (y * w + x) * 4)
+  return px
+}
+
+/** 40 × 30: a slightly noisy red left half (x < 20), a blue right half */
+function twoHalves(): Pixels {
+  const px = blank(40, 30)
+  for (let y = 0; y < 30; y++)
+    for (let x = 0; x < 40; x++) {
+      const n = ((x * 7 + y * 13) % 5) * 4
+      px.data.set(x < 20 ? [200 + n, 30 + n, 30, 255] : [30, 40, 200 + n, 255], (y * 40 + x) * 4)
+    }
+  return px
+}
+
+const PATH: [number, number][] = [
+  [10, 15],
+  [24, 10],
+  [40, 18],
+  [60, 14],
+]
+
+describe('paint strokes', () => {
+  beforeEach(stubBrowser)
+  afterEach(() => vi.restoreAllMocks())
+
+  /** the tool's stroke along PATH on the editor's canvas, with no smoothing */
+  async function byHand(choose: ($: (s: string) => HTMLElement | null) => Promise<void>) {
+    const { doc, $, unmount } = mountEditor({ doc: new PictureDoc(80, 30, ramp()), packs: [paint] })
+    await choose($)
+    const smoothing = await found<HTMLInputElement>($, '[data-pe-smoothing]', 5000)
+    await fireEvent.input(smoothing, { target: { value: '0' } })
+    const canvas = $('[data-pe-canvas]')!
+    const event = ([x, y]: [number, number], buttons = 1) => ({
+      clientX: 160 + x,
+      clientY: 135 + y,
+      button: 0,
+      buttons,
+      pointerId: 1,
+    })
+    await fireEvent.pointerDown(canvas, event(PATH[0]!))
+    for (const p of PATH.slice(1)) await fireEvent.pointerMove(canvas, event(p))
+    await fireEvent.pointerUp(canvas, event(PATH.at(-1)!, 0))
+    expect(doc.history.steps).toHaveLength(1)
+    // the next tool's keys go to the next editor only
+    unmount()
+    return doc.layers[0]!.pixels.data
+  }
+  const key = (k: string, group: string) => async ($: (s: string) => HTMLElement | null) => {
+    await fireEvent.keyDown(document.body, { key: k, bubbles: true })
+    await waitFor(
+      () => expect($(`[data-pe-group="${group}"]`)!.getAttribute('aria-pressed')).toBe('true'),
+      { timeout: 10_000 },
+    )
+  }
+
+  it('brush, eraser and smudge paint the same pixels as the tools for the same stroke', async () => {
+    const smudge = async ($: (s: string) => HTMLElement | null) => {
+      await fireEvent.contextMenu($('[data-pe-group="blur"]')!)
+      await vi.waitFor(() => expect($('[data-pe-flyout-tool="smudge"]')).not.toBeNull(), {
+        timeout: 10_000,
+      })
+      await fireEvent.click($('[data-pe-flyout-tool="smudge"]')!)
+    }
+    for (const [op, choose] of [
+      // the brush is the tool the editor starts with
+      [
+        'brush',
+        async ($: (s: string) => HTMLElement | null) =>
+          expect($('[data-pe-group="brush"]')!.getAttribute('aria-pressed')).toBe('true'),
+      ],
+      ['eraser', key('e', 'eraser')],
+      ['smudge', smudge],
+    ] as const) {
+      const tool = await byHand(choose)
+      const agent = new PictureDoc(80, 30, ramp())
+      await ok(agent, [{ op, points: PATH }])
+      same(agent.layers[0]!.pixels.data, tool)
+      expect(
+        agent.layers[0]!.pixels.data.some((v, i) => v !== ramp().data[i]),
+        op,
+      ).toBe(true)
+      expect(agent.history.steps.at(-1)!.label, op).toBe(op)
+      agent.undo()
+      same(agent.layers[0]!.pixels.data, ramp().data)
+    }
+  }, 30_000)
+
+  it('brush paints its colour and opacity inside the selection only', async () => {
+    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
+    doc.selection = boxMask(40, 30, [0, 0, 20, 30])
+    await ok(doc, [
+      {
+        op: 'brush',
+        points: [
+          [5, 15],
+          [35, 15],
+        ],
+        color: '#ff0000',
+        size: 6,
+        hardness: 100,
+        opacity: 50,
+      },
+    ])
+    const p = doc.layers[0]!.pixels
+    // half red over white inside the selection, untouched outside it and off the path
+    expect(at(p, 10, 15)).toEqual([255, 128, 128, 255])
+    expect(at(p, 30, 15)).toEqual([255, 255, 255, 255])
+    expect(at(p, 10, 25)).toEqual([255, 255, 255, 255])
+    // the foreground colour by default
+    const fg = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
+    await ok(fg, [{ op: 'brush', points: [[20, 15]], size: 4, hardness: 100 }], {
+      colors: { foreground: '#0000ff', background: '#ffffff' },
+    })
+    expect(at(fg.layers[0]!.pixels, 20, 15)).toEqual([0, 0, 255, 255])
+  })
+
+  it('eraser makes the path transparent and undo brings it back', async () => {
+    const doc = new PictureDoc(40, 30, solid(40, 30, [10, 200, 30, 255]))
+    const result = await ok(doc, [
+      {
+        op: 'eraser',
+        points: [
+          [5, 10],
+          [35, 10],
+        ],
+        size: 6,
+        hardness: 100,
+      },
+    ])
+    const p = doc.layers[0]!.pixels
+    expect(at(p, 20, 10)[3]).toBe(0)
+    expect(at(p, 20, 20)).toEqual([10, 200, 30, 255])
+    expect(result.summary[0]).toMatch(/^eraser on #0, box /)
+    expect(doc.history.steps.at(-1)).toMatchObject({ prefix: 'AI', label: 'eraser' })
+    doc.undo()
+    expect(at(p, 20, 10)).toEqual([10, 200, 30, 255])
+    // a soft half-opacity eraser leaves half the alpha on the path
+    await ok(doc, [{ op: 'eraser', points: [[20, 10]], size: 6, hardness: 100, opacity: 50 }])
+    expect(at(p, 20, 10)[3]).toBe(128)
+  })
+
+  it('smudge drags the colour under the first point along the path', async () => {
+    const doc = new PictureDoc(40, 30, twoHalves())
+    await ok(doc, [
+      {
+        op: 'smudge',
+        points: [
+          [10, 15],
+          [30, 15],
+        ],
+        size: 8,
+        strength: 90,
+      },
+    ])
+    // the blue half took red where the stroke passed, not away from it
+    expect(at(doc.layers[0]!.pixels, 24, 15)[0]).toBeGreaterThan(100)
+    expect(at(doc.layers[0]!.pixels, 30, 5)).toEqual(at(twoHalves(), 30, 5))
+  })
+})
+
+/** the least a selection tool needs of the editor */
+function context(doc: PictureDoc, size = 4): ToolContext {
+  return {
+    doc,
+    view: { zoom: 1, x: 0, y: 0 },
+    colors: { foreground: '#000000', background: '#ffffff' },
+    brush: { size, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
+    busy: false,
+    select: (m: Uint8Array, mode: SelectMode) => {
+      const next = combine(doc.selection, m, mode)
+      doc.selection = bounds(next, doc.width, doc.height) ? next : null
+    },
+    setSelection: (m: Uint8Array | null) => (doc.selection = m),
+    draw() {},
+    recomposite() {},
+    snapshot: () => doc.flatten(),
+  } as unknown as ToolContext
+}
+const p = (x: number, y: number, extra: Partial<ToolPointer> = {}): ToolPointer => ({
+  x,
+  y,
+  sx: x,
+  sy: y,
+  pressure: 1,
+  pointerType: 'mouse',
+  button: 0,
+  buttons: 1,
+  shift: false,
+  alt: false,
+  mod: false,
+  clicks: 1,
+  points: [{ x, y, pressure: 1 }],
+  ...extra,
+})
+
+describe('path selections', () => {
+  const TRIANGLE: [number, number][] = [
+    [4, 4],
+    [36, 6],
+    [18, 26],
+  ]
+
+  it('lasso and polygonal lasso select the outline as the tools do, with add and subtract', async () => {
+    // the Polygonal lasso by hand: three clicks and a double-click
+    const tool = new PictureDoc(40, 30, twoHalves())
+    const handler = polygonLasso(context(tool))
+    for (const [x, y] of TRIANGLE) handler.down(p(x, y))
+    handler.down(p(...TRIANGLE[2]!, { clicks: 2 }))
+    for (const op of ['selectPolygon', 'selectLasso']) {
+      const doc = new PictureDoc(40, 30, twoHalves())
+      await ok(doc, [{ op, points: TRIANGLE }])
+      same(doc.selection!, tool.selection!)
+      same(doc.selection!, lassoMask(40, 30, TRIANGLE))
+      expect(selected(doc, 18, 12)).toBe(255)
+      expect(selected(doc, 2, 25)).toBe(0)
+    }
+    // add a box at the bottom left, then take the triangle's tip away
+    const doc = new PictureDoc(40, 30, twoHalves())
+    await ok(doc, [
+      { op: 'selectLasso', points: TRIANGLE },
+      {
+        op: 'selectPolygon',
+        points: [
+          [0, 20],
+          [8, 20],
+          [8, 30],
+          [0, 30],
+        ],
+        mode: 'add',
+      },
+      {
+        op: 'selectLasso',
+        points: [
+          [10, 18],
+          [30, 18],
+          [20, 30],
+        ],
+        mode: 'subtract',
+      },
+    ])
+    expect(selected(doc, 3, 25)).toBe(255)
+    expect(selected(doc, 18, 12)).toBe(255)
+    expect(selected(doc, 18, 23)).toBe(0)
+    // no pixel changed
+    same(doc.layers[0]!.pixels.data, twoHalves().data)
+  })
+
+  it('quick selection grows from the seed points as the tool does and stops at the edge', async () => {
+    const tool = new PictureDoc(40, 30, twoHalves())
+    const handler = quickSelect(context(tool, 6))
+    handler.down(p(5, 15))
+    vi.stubGlobal('requestAnimationFrame', () => 1)
+    vi.stubGlobal('cancelAnimationFrame', () => {})
+    handler.move(p(12, 18))
+    handler.up(p(12, 18))
+    vi.unstubAllGlobals()
+    const doc = new PictureDoc(40, 30, twoHalves())
+    const result = await ok(doc, [
+      {
+        op: 'quickSelect',
+        points: [
+          [5, 15],
+          [12, 18],
+        ],
+        size: 6,
+      },
+    ])
+    same(doc.selection!, tool.selection!)
+    // the whole red half, none of the blue
+    let red = 0
+    let blue = 0
+    for (let y = 0; y < 30; y++)
+      for (let x = 0; x < 40; x++) {
+        if (!selected(doc, x, y)) continue
+        if (x < 20) red++
+        else blue++
+      }
+    expect([red, blue]).toEqual([20 * 30, 0])
+    expect(result.summary[0]).toMatch(/quick selection/)
+    // add the blue half from one seed point
+    await ok(doc, [{ op: 'quickSelect', points: [[30, 10]], mode: 'add' }])
+    expect(bounds(doc.selection!, 40, 30)).toEqual([0, 0, 40, 30])
+    // sampleAll reads the visible picture under an empty layer
+    const layered = new PictureDoc(40, 30, twoHalves())
+    await ok(layered, [
+      { op: 'addLayer' },
+      { op: 'quickSelect', points: [[30, 10]], sampleAll: true },
+    ])
+    expect(selected(layered, 35, 20)).toBe(255)
+    expect(selected(layered, 5, 20)).toBe(0)
+  })
+
+  it('a selection op alone is one undo step named after its tool', async () => {
+    for (const [op, label] of [
+      ['selectLasso', 'lasso'],
+      ['selectPolygon', 'lassoPolygon'],
+      ['quickSelect', 'quickSelect'],
+    ]) {
+      const doc = new PictureDoc(40, 30, twoHalves())
+      // a selection the user made with a tool (its own step)
+      doc.selection = boxMask(40, 30, [30, 0, 40, 5])
+      doc.selectionStep('selectRect')
+      const before = doc.selection
+      const result = await ok(doc, [{ op, points: TRIANGLE }])
+      expect(result.changed, op).toBe(true)
+      expect(doc.history.steps, op).toHaveLength(2)
+      expect(doc.history.steps[1], op).toMatchObject({ prefix: 'AI', label })
+      expect(selected(doc, 18, 12), op).toBe(255)
+      doc.undo()
+      expect(doc.selection, op).toBe(before)
+      doc.redo()
+      expect(selected(doc, 18, 12), op).toBe(255)
+    }
+  })
+})
+
+describe('content-aware fill', () => {
+  /** an even green field with a dark square object at (14..22, 10..18) */
+  function field(): Pixels {
+    const px = solid(40, 30, [120, 160, 90, 255])
+    for (let y = 10; y < 18; y++)
+      for (let x = 14; x < 22; x++) px.data.set([20, 20, 20, 255], (y * 40 + x) * 4)
+    return px
+  }
+
+  it('content-aware fill fills the selection from the rest of the picture', async () => {
+    const doc = new PictureDoc(40, 30, field())
+    doc.selection = boxMask(40, 30, [12, 8, 24, 20])
+    const result = await ok(doc, [{ op: 'contentAwareFill' }])
+    expect(at(doc.layers[0]!.pixels, 18, 14)).toEqual([120, 160, 90, 255])
+    expect(doc.history.steps.at(-1)).toMatchObject({ prefix: 'AI', label: 'contentAwareFill' })
+    expect(result.summary[0]).toMatch(/^contentAwareFill on #0, box /)
+    // the selection stays; undo brings the object back
+    expect(selected(doc, 18, 14)).toBe(255)
+    doc.undo()
+    expect(at(doc.layers[0]!.pixels, 18, 14)).toEqual([20, 20, 20, 255])
+  })
+
+  it('content-aware fill with expand leaves no halo of a soft selection', async () => {
+    // a selection that covers the object's middle fully and its rim only faintly
+    const soft = new Uint8Array(40 * 30)
+    for (let y = 10; y < 18; y++)
+      for (let x = 14; x < 22; x++)
+        soft[y * 40 + x] = x > 14 && x < 21 && y > 10 && y < 17 ? 255 : 40
+    const plain = new PictureDoc(40, 30, field())
+    plain.selection = soft
+    await ok(plain, [{ op: 'contentAwareFill' }])
+    // without expand the rim keeps most of the dark object
+    expect(at(plain.layers[0]!.pixels, 14, 14)[1]).toBeLessThan(80)
+    const grown = new PictureDoc(40, 30, field())
+    grown.selection = soft
+    await ok(grown, [{ op: 'contentAwareFill', expand: 2 }])
+    for (let y = 8; y < 20; y++)
+      for (let x = 12; x < 24; x++)
+        expect(at(grown.layers[0]!.pixels, x, y), `${x}, ${y}`).toEqual([120, 160, 90, 255])
+  })
+
+  it('content-aware fill after select subject removes the object', async () => {
+    const doc = new PictureDoc(40, 30, field())
+    // the stub cut-out model finds the dark square, with a soft edge
+    const subject = async (pic: Pixels) => {
+      const mask = new Uint8Array(pic.width * pic.height)
+      for (let q = 0; q < mask.length; q++) if (pic.data[q * 4 + 1]! < 100) mask[q] = 255
+      return mask
+    }
+    await ok(
+      doc,
+      [{ op: 'selectSubject' }, { op: 'contentAwareFill', expand: 2 }, { op: 'selectNone' }],
+      { subject, fill: inProcessFill },
+    )
+    const p = doc.layers[0]!.pixels
+    for (let q = 0; q < 40 * 30; q++) expect(p.data[q * 4 + 1], `pixel ${q}`).toBe(160)
+    expect(doc.history.steps).toHaveLength(1)
+    expect(doc.history.steps[0]).toMatchObject({ prefix: 'AI', label: 'selectSubject' })
+  })
+})
+
+describe('rejections and the guide', () => {
+  it('the new ops reject a path or outline outside the picture, a fill without a selection and a layer without pixels', async () => {
+    const doc = new PictureDoc(40, 30, twoHalves())
+    for (const op of ['brush', 'eraser', 'smudge', 'quickSelect'])
+      expect(await applyImageOps(doc, [{ op, points: [[200, 200]] }]), op).toMatchObject({
+        failure: { index: 0, reason: 'out_of_range' },
+      })
+    for (const op of ['selectLasso', 'selectPolygon'])
+      expect(
+        await applyImageOps(doc, [
+          {
+            op,
+            points: [
+              [100, 100],
+              [140, 100],
+              [120, 140],
+            ],
+          },
+        ]),
+        op,
+      ).toMatchObject({ failure: { reason: 'out_of_range' } })
+    expect(
+      await applyImageOps(doc, [
+        {
+          op: 'selectPolygon',
+          points: [
+            [1, 1],
+            [5, 5],
+          ],
+        },
+      ]),
+    ).toMatchObject({ failure: { error: expect.stringMatching(/points: at least 3/) } })
+    const none = await applyImageOps(doc, [{ op: 'contentAwareFill' }], { fill: inProcessFill })
+    expect(none).toMatchObject({
+      failure: { error: expect.stringMatching(/no selection.*selectSubject/) },
+    })
+    expect(
+      await applyImageOps(doc, [{ op: 'brush', points: [[5, 5]], color: 'red' }]),
+    ).toMatchObject({ failure: { error: expect.stringMatching(/color/) } })
+    await ok(doc, [{ op: 'brightnessContrast', brightness: 20, asLayer: true }])
+    for (const op of ['brush', 'eraser', 'smudge'])
+      expect(await applyImageOps(doc, [{ op, points: [[10, 10]] }]), op).toMatchObject({
+        failure: { error: expect.stringMatching(/has no pixels/) },
+      })
+    doc.selection = boxMask(40, 30, [0, 0, 5, 5])
+    expect(
+      await applyImageOps(doc, [{ op: 'contentAwareFill' }], { fill: inProcessFill }),
+    ).toMatchObject({ failure: { error: expect.stringMatching(/has no pixels/) } })
+    same(doc.layers[0]!.pixels.data, twoHalves().data)
+  })
+
+  it('the guide lists the new ops in their groups with the remove-an-object recipe', () => {
+    const body = imageOpCatalogBody()
+    const group = (name: string) => body.groups.find((g) => g.name === name)!.ops
+    expect(group('paint')).toEqual(expect.arrayContaining(['brush', 'eraser', 'smudge']))
+    expect(group('select')).toEqual(
+      expect.arrayContaining(['selectLasso', 'selectPolygon', 'quickSelect']),
+    )
+    expect(group('retouch')).toContain('contentAwareFill')
+    const topics = opGroupTopics(body)
+    const paintGuide = readGuide(topics, { topic: 'paint' }).output
+    expect(paintGuide).toMatch(/brush: .*\n {2}fields .*"points"/)
+    expect(readGuide(topics, { topic: 'select' }).output).toMatch(/quickSelect: /)
+    expect(readGuide(topics, { topic: 'retouch' }).output).toMatch(
+      /contentAwareFill: .*selectSubject.*contentAwareFill/,
+    )
+  })
+})

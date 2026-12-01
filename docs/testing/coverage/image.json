@@ -194,6 +194,15 @@
       "min": 5
     },
     {
+      "id": "stroke-ops",
+      "files": [
+        "packages/image-editor/src/agent/strokes.ts"
+      ],
+      "pattern": "op: '(\\w+)'",
+      "prefix": "op.",
+      "min": 7
+    },
+    {
       "id": "adjust-ops",
       "files": [
         "packages/image-editor/src/adjust/*.adjustment.ts"
@@ -3695,6 +3704,87 @@
       "tests": [
         "packages/image-editor/tests/agent-retouch.test.ts › the retouch ops paint the same pixels as the tools for the same stroke",
         "packages/image-editor/tests/agent-retouch.test.ts › dodge, burn, blur brush and sharpen brush change only the pixels under the path"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.brush",
+      "label": "brush",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/strokes.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-strokes.test.ts › brush, eraser and smudge paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-strokes.test.ts › brush paints its colour and opacity inside the selection only",
+        "packages/cli/tests/image.test.ts › image apply paints, lassos and content-aware fills a PNG on disk"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.eraser",
+      "label": "eraser",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/strokes.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-strokes.test.ts › brush, eraser and smudge paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-strokes.test.ts › eraser makes the path transparent and undo brings it back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.smudge",
+      "label": "smudge",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/strokes.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-strokes.test.ts › brush, eraser and smudge paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-strokes.test.ts › smudge drags the colour under the first point along the path"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.selectLasso",
+      "label": "selectLasso",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/strokes.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-strokes.test.ts › lasso and polygonal lasso select the outline as the tools do, with add and subtract",
+        "packages/image-editor/tests/agent-strokes.test.ts › a selection op alone is one undo step named after its tool",
+        "packages/cli/tests/image.test.ts › image apply paints, lassos and content-aware fills a PNG on disk"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.selectPolygon",
+      "label": "selectPolygon",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/strokes.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-strokes.test.ts › lasso and polygonal lasso select the outline as the tools do, with add and subtract",
+        "packages/image-editor/tests/agent-strokes.test.ts › a selection op alone is one undo step named after its tool"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.quickSelect",
+      "label": "quickSelect",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/strokes.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-strokes.test.ts › quick selection grows from the seed points as the tool does and stops at the edge",
+        "packages/image-editor/tests/agent-strokes.test.ts › a selection op alone is one undo step named after its tool"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.contentAwareFill",
+      "label": "contentAwareFill",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/strokes.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-strokes.test.ts › content-aware fill fills the selection from the rest of the picture",
+        "packages/image-editor/tests/agent-strokes.test.ts › content-aware fill with expand leaves no halo of a soft selection",
+        "packages/image-editor/tests/agent-strokes.test.ts › content-aware fill after select subject removes the object",
+        "packages/cli/tests/image.test.ts › image apply paints, lassos and content-aware fills a PNG on disk"
       ],
       "status": "covered"
     },

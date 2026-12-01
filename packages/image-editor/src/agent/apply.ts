@@ -76,6 +76,7 @@ import {
   type OpDef,
 } from './catalog'
 import { retouchOp } from './retouch'
+import { STROKE_OP_NAMES, strokeOp } from './strokes'
 import { layerStyleOp } from './layer-style'
 import type { Fill } from '../patch'
 
@@ -291,6 +292,14 @@ async function run(
 ): Promise<string> {
   const name = (key: Key) => env.name?.(key) ?? en[key]
   const at = () => `#${doc.active}`
+  if (STROKE_OP_NAMES.has(def.op))
+    return strokeOp(doc, def, raw, {
+      pick: () => pick(doc, def, raw),
+      needPixels: () => needPixels(doc, def),
+      rgb: (color) => rgbOf(env, color),
+      fail: (message, reason) => fail(message, def, reason),
+      ...(env.fill ? { fill: env.fill } : {}),
+    })
   switch (def.group) {
     case 'adjust': {
       const adjust = adjustmentDef(def.op)!

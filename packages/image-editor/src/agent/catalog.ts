@@ -22,6 +22,7 @@ import {
   type OpEntry,
 } from '@gladoffice/platform/op-catalog'
 import { RETOUCH_OPS } from './retouch'
+import { STROKE_OPS } from './strokes'
 import { LAYER_STYLE_OP } from './layer-style'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
@@ -73,12 +74,13 @@ const GROUP_SUMMARY: Record<Group, string> = {
   filter: 'the Filter menu: blur, sharpen, noise, pixelate',
   size: 'crop, image size, canvas size, flip, rotate',
   select:
-    'the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description',
+    'the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description, lasso and polygon from points, quick selection from seed points',
   layer:
     'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active, layer style; move and transform its pixels',
-  paint: "fill, gradient, shape, text; they paint the layer's pixels, never its mask",
+  paint:
+    "fill, gradient, shape, text; brush, eraser and smudge strokes along points; they paint the layer's pixels, never its mask",
   retouch:
-    'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes',
+    'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes; content-aware fill of the selection (remove an object)',
   picture: 'remove background, insert a library picture',
   frames:
     'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
@@ -774,6 +776,7 @@ export function imageOps(): OpDef[] {
     ...OTHER,
     LAYER_STYLE_OP,
     ...RETOUCH_OPS,
+    ...STROKE_OPS,
   ].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
   return ops
 }
