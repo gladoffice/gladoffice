@@ -606,8 +606,7 @@
       "surface": "home",
       "defined": "apps/web/src/components/TemplateShelf.svelte",
       "tests": [
-        "e2e/web/shell.spec.ts › the Home template search opens the gallery with its results",
-        "e2e/web/home-layout.spec.ts › Home template search submits from its inset button and Enter"
+        "e2e/web/shell.spec.ts › the Home template search opens the gallery with its results"
       ],
       "status": "covered",
       "manual": true

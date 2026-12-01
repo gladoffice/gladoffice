@@ -181,31 +181,6 @@ test('Home keeps file picking and whole-page drops without the old drop box', as
   )
 })
 
-test('Home template search submits from its inset button and Enter', async ({ page }) => {
-  const input = page.locator('#template-search')
-  await input.fill('resume')
-  const search = page
-    .locator('.template-search')
-    .getByRole('button', { name: 'Search templates', exact: true })
-  await expect(search).toHaveCSS('cursor', 'pointer')
-  const bounds = await input.locator('../..').boundingBox()
-  const button = await search.boundingBox()
-  expect(button!.x).toBeGreaterThan(bounds!.x)
-  expect(button!.x + button!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width)
-  await input.focus()
-  await page.keyboard.press('Tab')
-  await expect(search).toBeFocused()
-  await search.click()
-  const gallery = page.locator('#template-gallery')
-  await expect(gallery).toBeVisible()
-  await expect(gallery.getByPlaceholder('Search by name, tag or style')).toHaveValue('resume')
-  await gallery.getByRole('button', { name: 'Close', exact: true }).click()
-  await input.fill('poster')
-  await input.press('Enter')
-  await expect(gallery).toBeVisible()
-  await expect(gallery.getByPlaceholder('Search by name, tag or style')).toHaveValue('poster')
-})
-
 test('Home card hover keeps a stable bottom edge and respects reduced motion', async ({ page }) => {
   const slot = page.locator('.create-slot').first()
   const card = slot.locator('.create-surface')

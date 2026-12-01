@@ -499,12 +499,29 @@ test('Home count buttons open their libraries and return with Back', async ({ pa
 
 test('the Home template search opens the gallery with its results', async ({ page }) => {
   await page.goto('/')
-  const search = page.locator('#template-search')
+  const input = page.locator('#template-search')
   const gallery = page.locator('#template-gallery')
+  await input.fill('resume')
+  const button = page
+    .locator('.template-search')
+    .getByRole('button', { name: 'Search templates', exact: true })
+  await expect(button).toHaveCSS('cursor', 'pointer')
+  const bounds = await input.locator('../..').boundingBox()
+  const inset = await button.boundingBox()
+  expect(inset!.x).toBeGreaterThan(bounds!.x)
+  expect(inset!.x + inset!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width)
+  await input.focus()
+  await page.keyboard.press('Tab')
+  await expect(button).toBeFocused()
+  await button.click()
+  await expect(gallery).toBeVisible()
+  await expect(gallery.getByPlaceholder('Search by name, tag or style')).toHaveValue('resume')
+  await gallery.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(gallery).toBeHidden()
   // words in other languages find templates too (the multilingual search data)
   for (const words of ['poster', '海报']) {
-    await search.fill(words)
-    await search.press('Enter')
+    await input.fill(words)
+    await input.press('Enter')
     await expect(gallery).toBeVisible()
     await expect(gallery.getByPlaceholder('Search by name, tag or style')).toHaveValue(words)
     // the multilingual search data is large: the first search waits for it
