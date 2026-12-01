@@ -23,6 +23,7 @@ export {
   chordNote,
   describeDuration,
   musicOpCatalogBody,
+  scoreImportFile,
   nudgePitch,
   parseDuration,
   usageOf,

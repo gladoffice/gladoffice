@@ -116,6 +116,18 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   one undo step and Undo run reverts it. Only the file's tokens are read.
 - `setParagraphFormat.dropCap {type: drop|margin, lines?}|null`: Insert › Drop Cap.
 
+The References tools use the ribbon commands on the staged document. `update_toc`
+refreshes the first existing table of contents with the current headings and page
+numbers. `list_sources` pages through the citation menu's tags and titles.
+`add_source` returns the new source tag. `insert_citation` takes that tag and
+`insert_bibliography` inserts the current source list at the captured selection.
+Each References edit is one editor undo step. Undo run restores the whole run.
+
+Acceptance in `apps/docs/tests/shared-agent-stores.test.ts`:
+
+- `refreshes the existing table of contents in place and undoes the refresh`
+- `adds a source, cites it and saves the bibliography in the document`
+
 Captions and cross-references are already covered by `insertField` (SEQ, REF) and
 `insertBookmark`. Not offered yet: numbering restart and Set Numbering Value (their
 pending definitions live in editor storage the staged preparation cannot carry to the

@@ -202,6 +202,17 @@ export function insertReferencesIndex(editor: Editor, t: TFunc, lang: Lang) {
     )
     .run()
 }
+export function addReferenceSource(
+  store: {
+    sources: SourceInfo[]
+    setSources(next: SourceInfo[]): void
+    setSourcesDirty(value: boolean): void
+  },
+  source: SourceInfo,
+) {
+  store.setSources([...store.sources, source])
+  store.setSourcesDirty(true)
+}
 export function createReferenceSource(
   sources: SourceInfo[],
   values: Omit<SourceInfo, 'tag'>,

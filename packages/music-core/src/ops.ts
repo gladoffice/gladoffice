@@ -10,6 +10,7 @@ import {
   OpError,
   type OpFailure,
 } from '@gladoffice/platform/op-catalog'
+import type { ImportResult } from './interchange/report'
 import { clone, type MusicDoc } from './model'
 import type { MusicOp } from './ops/schemas'
 import { musicOpCatalogBody, parseOp } from './ops/catalog'
@@ -20,12 +21,12 @@ import { applyEditOp } from './ops/apply-edits'
 import { setBarNotes } from './ops/apply-bar-notes'
 export { MUSIC_OP_NAMES } from './ops/schemas'
 export type { MusicOpName, MusicOp } from './ops/schemas'
-export { musicOpCatalogBody, usageOf } from './ops/catalog'
+export { musicOpCatalogBody, scoreImportFile, usageOf } from './ops/catalog'
 export { parseDuration, describeDuration, nudgePitch, chordNote } from './ops/helpers'
 
 // ── applying ──────────────────────────────────────────────────────────
 
-function applyOne(doc: MusicDoc, op: MusicOp): string {
+function applyOne(doc: MusicDoc, op: Exclude<MusicOp, { op: 'importScore' }>): string {
   switch (op.op) {
     case 'setBarNotes':
       return setBarNotes(doc, op)
@@ -79,7 +80,11 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
 export type MusicOpsResult = { doc: MusicDoc; summary: string[] } | { failure: OpFailure }
 
 /** Runs a batch on a copy of `doc`. Atomic: the first rejected op returns its index. */
-export function applyMusicOps(doc: MusicDoc, ops: unknown[]): MusicOpsResult {
+export function applyMusicOps(
+  doc: MusicDoc,
+  ops: unknown[],
+  imported?: ImportResult,
+): MusicOpsResult {
   // another casing or an alias is read as the canonical op (docs/spec/agent-editors.md, Op aliases)
   const rawOps = normalizeOps(opAliasIndex(musicOpCatalogBody().ops), ops)
   const copy = clone(doc)
@@ -87,8 +92,19 @@ export function applyMusicOps(doc: MusicDoc, ops: unknown[]): MusicOpsResult {
   for (let index = 0; index < rawOps.length; index++) {
     const name = String((rawOps[index] as { op?: unknown } | null)?.op ?? '?')
     try {
+      const op = parseOp(rawOps[index])
+      if (op.op === 'importScore') {
+        if (ops.length !== 1 || !imported)
+          throw new OpError('Send importScore alone with a score file.', 'op_rejected')
+        return {
+          doc: imported.doc,
+          summary: [
+            `Imported ${imported.doc.tracks.length} track(s), ${imported.report.length} import note(s).`,
+          ],
+        }
+      }
       const sigs = barSigs(copy)
-      summary.push(applyOne(copy, parseOp(rawOps[index])))
+      summary.push(applyOne(copy, op))
       refillChanged(copy, sigs)
     } catch (err) {
       if (!(err instanceof OpError)) throw err

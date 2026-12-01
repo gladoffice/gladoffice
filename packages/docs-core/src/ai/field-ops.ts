@@ -640,7 +640,7 @@ export function fieldOpDefs(h: FieldOpHelpers): OpDef[] {
   const updateFields: OpDef = {
     name: 'updateFields',
     signature:
-      '{ op: "updateFields", scope?: "all"|"SEQ"|"REF"|"DATE" }  // recompute the inline fields the editor can: SEQ numbering in document order, REF results from their bookmarks, DATE/TIME to now; with scope "all" every other field (PAGE, NUMPAGES, AUTHOR...) is marked dirty so Word recomputes it on open. Table-of-contents blocks are untouched (insertToc rebuilds one)',
+      '{ op: "updateFields", scope?: "all"|"SEQ"|"REF"|"DATE" }  // recompute the inline fields the editor can: SEQ numbering in document order, REF results from their bookmarks, DATE/TIME to now; with scope "all" every other field (PAGE, NUMPAGES, AUTHOR...) is marked dirty so Word recomputes it on open. For an existing table of contents use the editor tool update_toc',
     keys: ['scope'],
     target: 'none',
     validate(op, where) {

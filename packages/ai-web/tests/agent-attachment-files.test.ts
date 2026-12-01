@@ -29,6 +29,20 @@ it('a run capture hands an executing tool the exact bytes of an accepted attachm
   expect(await capture.file(csv!.id, accept)).toMatchObject({ ok: false })
 })
 
+it('hands attached score files to the music importer', async () => {
+  const registry = createAgentAttachmentRegistry('session')
+  const extensions = ['musicxml', 'mxl', 'mid', 'midi', 'abc', 'xml']
+  const bytes = Uint8Array.of(42)
+  const files = registry.register(extensions.map((ext) => new File([bytes], 'score.' + ext)))
+  const capture = registry.capture(
+    'session',
+    files.map((f) => f.id),
+  )
+  for (const f of files)
+    expect(await capture.file(f.id, extensions)).toEqual({ ok: true, name: f.name, bytes })
+  capture.dispose()
+})
+
 it('a sound or video file registers and reaches an editor tool as exact bytes', async () => {
   const registry = createAgentAttachmentRegistry('session')
   const bytes = Uint8Array.from([0x49, 0x44, 0x33, 4, 0, 0, 0, 0])

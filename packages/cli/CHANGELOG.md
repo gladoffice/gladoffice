@@ -30,6 +30,8 @@
 
 ### Added
 
+- The Docs agent can refresh a table of contents, add and cite sources, and insert a bibliography. Music agents can replace a score with a MusicXML, MXL, MIDI or ABC file using `importScore`, from an attachment in the editor or a local path in the CLI.
+
 - Fly-through ops (docs/spec/fly-through.md): `setFlyThrough` takes the `fixed` kind and `backdrop`, `setFlyThroughItem` a fixed camera object's `state` at a stop; `design export --to pptx` warns `fly_through_not_in_pptx` when PowerPoint leaves out the fly-through's moves.
 - Video music now ducks under voice by default. `duck: false` turns ducking off. `duck: null`, which previously turned it off, restores the default.
 - `design apply` and MCP `design_apply` set element and page roles, section kinds on groups and image alt text. `setPage` edits a page's role and website post metadata, and `design read` and `design_read` show these fields.

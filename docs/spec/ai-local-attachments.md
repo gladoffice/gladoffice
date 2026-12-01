@@ -28,6 +28,9 @@ unsupported, except csv and tsv reported as an Excel MIME type (as Windows
 browsers do), which stay text. The bytes must then match the type (zip, OLE2, `%PDF-` or image
 signatures); a mismatch fails at read time.
 
+Score files (MusicXML, MXL, MIDI and ABC) can be attached for the Music editor's
+`importScore` op. The importer receives the original bytes.
+
 Bounds are fixed: 2 MiB per text file, 16 MiB per document or image file, 16 MiB
 and 32 files per registry, at most one active capture, and 24,000 UTF-16
 characters per read. The retention budget also

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { closeHistory, undoDepth } from '@tiptap/pm/history'
@@ -26,7 +28,7 @@ const value = <T>(reply: Reply<T>): T => {
   if (!reply.ok) throw new Error(reply.message)
   return reply.value
 }
-async function fixture() {
+async function fixture(source?: string) {
   // an AI run never saves or exports the document
   const save = vi.fn()
   const api = testHost({
@@ -55,14 +57,24 @@ async function fixture() {
   controller.editor.setOptions({
     editorProps: { ...controller.editor.options.editorProps, handleScrollToSelection: () => true },
   })
-  controller.editor.commands.setContent({
-    type: 'doc',
-    content: ['Alpha source.', 'Beta source.', 'Manual area.'].map((text, docxIndex) => ({
-      type: 'docParagraph',
-      attrs: { docxIndex },
-      content: [{ type: 'text', text }],
-    })),
-  })
+  if (source) {
+    const docxBytes = new Uint8Array(
+      readFileSync(join(import.meta.dirname, '../../../fixtures/docs', source)),
+    )
+    await controller.initializeDocument({
+      file: { id: source, name: source },
+      docxBytes,
+      parsed: await parseDocx(docxBytes),
+    })
+  } else
+    controller.editor.commands.setContent({
+      type: 'doc',
+      content: ['Alpha source.', 'Beta source.', 'Manual area.'].map((text, docxIndex) => ({
+        type: 'docParagraph',
+        attrs: { docxIndex },
+        content: [{ type: 'text', text }],
+      })),
+    })
   flushSync()
   const stores = controller.agentStores
   const adapter = createDocsAgentSurface({
@@ -90,6 +102,70 @@ async function fixture() {
   const serialize = () => controller.serializeDocument()
   return { controller, stores, adapter, save, call, undo, serialize }
 }
+
+it('refreshes the existing table of contents in place and undoes the refresh', async () => {
+  const f = await fixture('01-styles-headings.docx')
+  const editor = f.controller.editor
+  const before = editor.getJSON()
+  const toc = () =>
+    editor
+      .getJSON()
+      .content!.flatMap((node) =>
+        node.attrs?.fieldDisplay?.kind === 'tocLine' ? [node.attrs.fieldDisplay.left] : [],
+      )
+  expect(toc()).not.toContain('Lessons from Leeds')
+  expect((await f.call('update_toc', {})).mutated).toBe(true)
+  expect(toc()).toContain('Lessons from Leeds')
+  expect(toc().filter((title) => title === 'Executive summary')).toHaveLength(1)
+  const saved = await parseDocx((await f.serialize()).bytes)
+  expect(saved.internal.documentXml.match(/<w:instrText[^>]*>\s*TOC\b/g)).toHaveLength(1)
+  expect(editor.commands.undo()).toBe(true)
+  expect(editor.getJSON()).toEqual(before)
+})
+
+it('adds a source, cites it and saves the bibliography in the document', async () => {
+  const f = await fixture()
+  const previousDepth = undoDepth(f.controller.editor.state)
+  const added = await f.call('add_source', {
+    type: 'Book',
+    title: 'Notes',
+    author: 'Lee',
+    year: '2026',
+  })
+  expect(added.output).toContain('Lee2026')
+  expect((await f.call('list_sources', {})).output).toContain('Lee2026')
+  await f.call('insert_citation', { tag: 'Lee2026' })
+  await f.call('insert_bibliography', {})
+  expect(undoDepth(f.controller.editor.state)).toBe(previousDepth + 3)
+  const saved = await parseDocx((await f.serialize()).bytes)
+  expect(saved.sources).toContainEqual(expect.objectContaining({ tag: 'Lee2026', title: 'Notes' }))
+  expect(saved.internal.documentXml).toContain('(Lee, 2026)')
+  expect(saved.internal.documentXml).toContain('Lee. (2026). Notes.')
+  expect(await f.undo()).toBe('undone')
+  expect(f.controller.sources).toHaveLength(0)
+  expect(f.controller.editor.state.doc.textContent).not.toContain('Lee')
+})
+
+it('refuses missing references and oversized source fields without an undo step', async () => {
+  const f = await fixture()
+  for (const [name, input] of [
+    ['update_toc', {}],
+    ['insert_citation', { tag: 'missing' }],
+    ['insert_bibliography', {}],
+    ['add_source', { title: 'x'.repeat(2049) }],
+    ['add_source', { title: 'bad\uFFFF' }],
+    ['add_source', { title: 'Notes', type: 'Unknown' }],
+    ['list_sources', { offset: -1 }],
+  ] as const) {
+    const result = value(
+      await f.adapter.surface.execute({ runId: 'run', call: { id: name, name, input } }),
+    )
+    expect(result.isError).toBe(true)
+    expect(result.output.trim()).not.toBe('')
+  }
+  expect(f.controller.sources).toHaveLength(0)
+  expect(await f.undo()).toBe('gone')
+})
 
 it('the Docs manifest stays within its byte budget', async () => {
   // every optional tool offered: the largest Docs catalog (docs/spec/agent-editors.md)

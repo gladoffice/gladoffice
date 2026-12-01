@@ -61,6 +61,7 @@ import type { DocsAgentStorePort } from './store-access'
 import { GUIDE_TOOL } from '@gladoffice/platform/op-catalog'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { DOCS_RENDER, renderDocs, type DocsPagePreview } from './render'
+import { REFERENCE_TOOLS, executeReferenceTool, type ReferenceStores } from './reference-tools'
 import { advertiseDocsTools, readDocsGuide } from './guide'
 import {
   DocsStoreStep,
@@ -71,6 +72,7 @@ import {
 } from './document-stores'
 
 export interface DocsAgentReads {
+  references?: ReferenceStores
   comments?: AiCommentsAccess
   headerFooter?: AiHeaderFooterAccess
   pageSetup?: AiPageSetupAccess
@@ -85,6 +87,7 @@ export interface DocsAgentOptions {
   getNumIds(): NumIds
   getTrack?(): AiTrack | undefined
   getReads?(): DocsAgentReads
+  headingPages?(): number[] | null
   stores?: DocsAgentStorePort
   /** Trusted resolver, called only for an ID explicitly attached to this run. */
   resolveAttachment?(id: string, signal: AbortSignal, runId: string): Promise<{ dataUrl: string }>
@@ -115,8 +118,10 @@ interface RunEdits {
   source: number
   scope: SelectionScope
   ranges?: Array<{ from: number; to: number }>
-  /** History events the run made; one unless a manual edit came between its edits. */
+  /** Uninterrupted groups of run edits. A manual edit starts a new group. */
   events: number
+  /** Reference commands each occupy one editor undo step. */
+  separateUndo?: boolean
   doc?: ProseMirrorNode
   depth?: number
   /**
@@ -145,6 +150,7 @@ const READS = new Set([
   'read_comments',
   'read_notes',
   'list_styles',
+  'list_sources',
 ])
 /** Deleting this many blocks in one call is confirmed. */
 const LARGE_BLOCKS = 10
@@ -442,7 +448,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         WRITES.has(tool.name) ||
         (!!options.stores && STORE_WRITES.has(tool.name))
       )
-    })
+    }).concat(options.stores && available.references ? REFERENCE_TOOLS : [])
   }
   /** Convert the content and open it as a new unsaved tab; this document is unchanged. */
   async function createDocument(
@@ -540,8 +546,11 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         },
         run.progress,
       )
+    const reference = REFERENCE_TOOLS.find((tool) => tool.name === call.name)
     if (READS.has(call.name)) {
       const available = reads()
+      if (reference && available.references)
+        return executeReferenceTool(editor, reference, call.input, available.references)
       const execution = await executeTool(
         editor,
         call,
@@ -616,29 +625,42 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       markDocSeen(stage)
       const prepared = options.stores?.prepare(stage)
       const access = prepared?.accesses ?? options.getReads?.() ?? {}
+      const track = options.getTrack?.()
+      if (reference && track)
+        Object.assign(stage.storage.trackChanges, { enabled: true, author: track.author })
+      if (call.name === 'update_toc')
+        stage.storage.listNumbering.styles = editor.storage.listNumbering.styles
       const execution = await whileActive(
         Promise.resolve(
-          executeTool(
-            stage,
-            call,
-            options.getNumIds(),
-            options.getTrack?.(),
-            run.signal,
-            { scope: edits.scope, doc: stage.state.doc },
-            access.comments,
-            access.headerFooter,
-            call.name === 'write_document'
-              ? options.getWriter?.({
-                  runId: run.id,
-                  attachmentIds: run.attachmentIds,
-                  input: structuredClone(call.input),
-                  progress: run.progress,
-                })
-              : undefined,
-            access.pageSetup,
-            access.extras,
-            access.notes,
-          ),
+          reference && access.references
+            ? executeReferenceTool(
+                stage,
+                reference,
+                call.input,
+                access.references,
+                options.headingPages,
+              )
+            : executeTool(
+                stage,
+                call,
+                options.getNumIds(),
+                track,
+                run.signal,
+                { scope: edits.scope, doc: stage.state.doc },
+                access.comments,
+                access.headerFooter,
+                call.name === 'write_document'
+                  ? options.getWriter?.({
+                      runId: run.id,
+                      attachmentIds: run.attachmentIds,
+                      input: structuredClone(call.input),
+                      progress: run.progress,
+                    })
+                  : undefined,
+                access.pageSetup,
+                access.extras,
+                access.notes,
+              ),
         ),
         run.signal,
       )
@@ -694,15 +716,15 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
           )
       }
       if (externalChanged) tr.step(new DocsStoreStep(storePatch!))
-      // One undo group per run: later edits join the run's history event while the
-      // document and history are still where its previous edit left them.
+      // Reference commands get individual undo steps. Undo run covers every contiguous step.
       const joins = edits.events > 0 && latest(edits)
-      if (joins) tr.setMeta('appendedTransaction', tr)
+      if (joins && !reference && !edits.separateUndo) tr.setMeta('appendedTransaction', tr)
       else {
         closeHistory(tr)
-        edits.events++
+        if (!joins) edits.events++
         edits.startDepth ??= undoDepth(editor.state)
       }
+      edits.separateUndo = !!reference
       // The run's scope grows over text this edit inserts at its edges.
       ownEdit = true
       try {
@@ -710,6 +732,9 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       } finally {
         ownEdit = false
       }
+      // Like the ribbon, consecutive insertions continue at the command's final caret.
+      if (call.name === 'insert_citation' || call.name === 'insert_bibliography')
+        edits.scope = getSelectionScope(stage)
       edits.doc = editor.state.doc
       edits.seen = blockTexts(editor.state.doc)
       edits.depth = undoDepth(editor.state)

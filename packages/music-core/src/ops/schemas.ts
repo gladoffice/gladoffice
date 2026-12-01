@@ -64,6 +64,19 @@ const timeSig = z.tuple([
 const finite = z.number().refine(Number.isFinite, 'must be a finite number')
 
 export const OP_SCHEMAS = {
+  importScore: z
+    .strictObject({
+      op: z.literal('importScore'),
+      file: z
+        .string()
+        .trim()
+        .min(1)
+        .max(1024)
+        .describe('run attachment in the editor or local score path in the CLI'),
+    })
+    .describe(
+      'Replace the score with one MusicXML, MXL, MIDI or ABC file (16 MiB maximum). Send this op alone.',
+    ),
   setBarNotes: z
     .strictObject({
       op: z.literal('setBarNotes'),

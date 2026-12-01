@@ -8,12 +8,15 @@ import {
   applyMusicOps,
   checkScore,
   musicOpCatalogBody,
+  scoreImportFile,
   scoreText,
   suggestChords,
   type VoiceNo,
+  type ImportResult,
 } from '@gladoffice/music-core'
 import type {
   AgentToolCapability,
+  AgentHostPort,
   DestructiveNotice,
   ToolExecution,
   UndoStatus,
@@ -23,7 +26,10 @@ import {
   createAgentSurface,
   SAVE_THROUGH_WORKSPACE,
   type HostedAgentSurface,
+  type AgentSurfaceRun,
 } from '@gladoffice/platform/agent-surface'
+import { readRunAttachment } from '@gladoffice/platform/agent-attachment'
+import { SCORE_IMPORT_EXTENSIONS } from '../formats'
 import { guideTool, opGroupTopics, opNamesArray, readGuide } from '@gladoffice/platform/op-catalog'
 import type { MusicDoc } from '@gladoffice/music-core'
 import type { Address, MusicController } from '../controller.svelte'
@@ -87,6 +93,7 @@ export function deletedBars(
   input: Record<string, unknown>,
 ): DestructiveNotice | null {
   if (!Array.isArray(input.ops)) return null
+  if (scoreImportFile(input.ops)) return { kind: 'replace-document' }
   const result = applyMusicOps(doc, input.ops)
   // a batch the score refuses anyway (the only section, a bad op) is not asked about
   if ('failure' in result) return null
@@ -109,6 +116,7 @@ export const MUSIC_SYSTEM_PROMPT = [
   'Use addTuplet/removeTuplet to group notes, insertGrace for a note before the beat, deleteVoice to remove an extra voice, setExpression for marks (dynamics pppp to ffff and accents such as sf or fp, hairpins and text crescendos, slurs, tremolo, ornaments, pizz./arco, 8va, expression words, rehearsal marks) and setBar for meter, key, tempo (also mid-bar tempoAt) and repeats. Op fields and defaults come from guide.',
   'Tracks are added, copied, moved, deleted and frozen (an auto track into editable notes) with the tracks group; moveNotes moves selected notes by steps, semitones or in time; setLyrics writes a phrase of lyrics; paste, deleteNotes and clearBars are the clipboard; the sound group sets instruments, the mix (level, pan, reverb, mute, solo; per section with setSectionMix), accompaniment patterns per track, section or bar, and the master.',
   'music_check lists what is still wrong (overfull bars, notes out of range, unknown chords); music_harmonize suggests chords from the melody with alternatives without changing anything, and the harmonize or setChord ops apply them.',
+  'To replace the score with one attached MusicXML, MXL, MIDI or ABC file, send importScore alone with file "attachment:0" (the first attachment) or "attachment:<id>".',
   'To find ready-made music, use music_library_search, and music_library_open to open a copy in a new tab.',
   'Write at most 4 bars per music_apply call, then continue with the next call. The tempo of the whole song is setGlobal bpm; setBar tempo only for a change mid-song the user asked for.',
   'The mix (setTrackMix) applies to the whole song, in every section; for one section only (mute the drums in the intro, a louder pad in the chorus) use setSectionMix.',
@@ -251,12 +259,13 @@ export function createMusicAgentSurface(
   controller: MusicController,
   /** the interface strings, for step summaries in the dock (English by default) */
   strings: () => MusicStrings = () => en,
+  readAttachment?: AgentHostPort['readAttachment'],
 ): HostedAgentSurface<Address[]> {
   /** the history steps of each run */
   const runs = new Map<string, number[]>()
   const topics = opGroupTopics(musicOpCatalogBody())
 
-  function apply(ops: unknown, runId: string): ToolExecution {
+  async function apply(ops: unknown, run: AgentSurfaceRun<Address[]>): Promise<ToolExecution> {
     const rejected = translate(strings(), 'aiEditRejected')
     if (!Array.isArray(ops) || !ops.length)
       return {
@@ -265,16 +274,37 @@ export function createMusicAgentSurface(
         summary: rejected,
       }
     const before = controller.doc
-    const result = controller.apply(ops)
+    const file = scoreImportFile(ops)
+    let imported: ImportResult | undefined
+    if (file && !controller.readOnly && !controller.lockedElsewhere) {
+      const revision = controller.revision
+      try {
+        const source = await readRunAttachment(readAttachment, run, file, SCORE_IMPORT_EXTENSIONS)
+        run.signal.throwIfAborted()
+        const { checkAgentScore, importInWorker } = await import('../import-score')
+        checkAgentScore(source.name, source.bytes.byteLength)
+        imported = await importInWorker(source, run.signal)
+        run.signal.throwIfAborted()
+        if (controller.revision !== revision)
+          throw new Error('The score changed during import. Read it again before importing.')
+      } catch (error) {
+        return {
+          isError: true,
+          output: error instanceof Error ? error.message : String(error),
+          summary: rejected,
+        }
+      }
+    }
+    const result = controller.apply(ops, undefined, imported)
     if ('failure' in result)
       return {
         output: JSON.stringify({ applied: false, failure: result.failure }),
         isError: true,
         summary: rejected,
       }
-    runs.set(runId, [...(runs.get(runId) ?? []), result.step])
+    runs.set(run.id, [...(runs.get(run.id) ?? []), result.step])
     // bars left to write keep the run budget in its composing mode (ai.md, Run budget)
-    const emptyBars = barsToWrite(before, controller.doc)
+    const emptyBars = imported ? 0 : barsToWrite(before, controller.doc)
     return {
       mutated: true,
       output: JSON.stringify({
@@ -283,7 +313,9 @@ export function createMusicAgentSurface(
         issues: checkScore(controller.doc).length,
         ...(emptyBars ? { emptyBars } : {}),
       }),
-      summary: editSummary(before, controller.doc, strings()),
+      summary: imported
+        ? translate(strings(), 'aiChangedScore')
+        : editSummary(before, controller.doc, strings()),
     }
   }
 
@@ -353,7 +385,7 @@ export function createMusicAgentSurface(
       if (call.name === 'music_harmonize') return harmonize(call.input)
       if (call.name === 'guide')
         return { ...readGuide(topics, call.input), summary: 'Read the guide' }
-      if (call.name === 'music_apply') return apply(call.input.ops, run.id)
+      if (call.name === 'music_apply') return apply(call.input.ops, run)
       throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)
     },
     undoRun(runId): UndoStatus {

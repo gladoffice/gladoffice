@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { LIBRARY_SORTS, type LibrarySort } from '@gladoffice/music-library/sort'
+import { statSync } from 'node:fs'
 import { basename, extname } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
@@ -24,10 +25,12 @@ import {
   importAbc,
   secondsAt,
   scoreText,
+  scoreImportFile,
   serialize,
   suggestChords,
   type MusicDoc,
   type VoiceNo,
+  type ImportResult,
 } from '@gladoffice/music-core'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion, type OpFailure } from '../op-errors'
@@ -176,8 +179,27 @@ async function apply(
   const batch = await runApplyBatch(
     args,
     ops,
-    (some) => {
-      const r = applyMusicOps(doc, some)
+    async (some) => {
+      const file = scoreImportFile(some)
+      let imported: ImportResult | undefined
+      if (file) {
+        try {
+          const input = resolveInput(file, ctx)
+          const { checkAgentScore, importScore } = await import('@gladoffice/music/import-score')
+          checkAgentScore(input, statSync(input).size)
+          imported = await importScore({ name: basename(input), bytes: readInput(input) })
+        } catch (error) {
+          return {
+            failure: {
+              op: 'importScore',
+              index: 0,
+              reason: 'op_rejected',
+              error: error instanceof Error ? error.message : String(error),
+            },
+          }
+        }
+      }
+      const r = applyMusicOps(doc, some, imported)
       return 'failure' in r ? { failure: r.failure } : { ok: r }
     },
     suggest,

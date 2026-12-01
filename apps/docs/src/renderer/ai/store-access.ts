@@ -167,6 +167,7 @@ function accesses(
     return xml
   }
   return {
+    references: file,
     comments: {
       list: () => file.comments,
       add: (range, text, meta) =>

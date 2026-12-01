@@ -10,6 +10,7 @@ import type {
 } from '@gladoffice/platform'
 import { parseMusicFile } from '@gladoffice/music-core'
 import { mountEditor } from '../src/index'
+import abc from '../../../e2e/fixtures/conversion-matrix/matrix.abc?raw'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 
 const sampleBytes = new TextEncoder().encode(sample)
@@ -23,9 +24,13 @@ const file = (): OfficeFile => ({
 
 afterEach(() => document.body.replaceChildren())
 
-async function open(sessionId: string | null = 'music-mount-1') {
+async function open(
+  sessionId: string | null = 'music-mount-1',
+  agentHost?: EditorContext['agentHost'],
+) {
   const context: EditorContext = {
     file: file(),
+    agentHost,
     lang: 'en',
     platform: {} as EditorContext['platform'],
     ...(sessionId ? { agentSessionId: sessionId } : {}),
@@ -145,6 +150,90 @@ describe('music agent surface', () => {
     expect(firstNote(after)).toBe(78)
     expect(after.sections[1]!.bars[0]!.chords).toEqual([{ beat: 1, symbol: 'D' }])
     handle.dispose()
+  })
+
+  it('imports an attached score and restores the previous score with Undo', async () => {
+    const readAttachment = vi.fn(async () => ({
+      ok: true as const,
+      value: { name: 'song.abc', bytes: new TextEncoder().encode(abc) },
+    }))
+    const { handle, agent, value, score } = await open('score-import', {
+      readAttachment,
+      requestAgent: vi.fn(),
+    })
+    try {
+      const before = await score()
+      value(await agent.beginRun({ runId: 'import', attachmentIds: ['picked'] }))
+      const call = (file: string) =>
+        agent.execute({
+          runId: 'import',
+          call: {
+            id: file,
+            name: 'music_apply',
+            input: { ops: [{ op: 'importScore', file }] },
+          },
+        })
+      expect(
+        value(
+          await agent.assess!({
+            runId: 'import',
+            call: {
+              id: 'preview',
+              name: 'music_apply',
+              input: { ops: [{ op: 'import_score', file: 'attachment:0' }] },
+            },
+          }),
+        ),
+      ).toEqual({ kind: 'replace-document' })
+      const bad = await call('attachment:1')
+      expect(bad.ok && !bad.value.isError).toBe(false)
+      expect(readAttachment).not.toHaveBeenCalled()
+      const imported = value(await call('attachment:0'))
+      expect(imported.mutated, imported.output).toBe(true)
+      expect(imported.output).toContain('import note(s)')
+      expect((await score()).meta.title).toBe('Matrix Tune')
+      value(await agent.endRun({ runId: 'import' }))
+      expect(await handle.undo!()).toBe(true)
+      expect(await score()).toEqual(before)
+    } finally {
+      handle.dispose()
+    }
+  })
+
+  it('keeps an intervening edit when a score attachment finishes importing', async () => {
+    const readAttachment = vi.fn(async () => {
+      await handle.undo!()
+      return {
+        ok: true as const,
+        value: { name: 'song.abc', bytes: new TextEncoder().encode(abc) },
+      }
+    })
+    const { handle, agent, value, score, run } = await open('score-import', {
+      readAttachment,
+      requestAgent: vi.fn(),
+    })
+    try {
+      const before = await score()
+      await run('first', [
+        { name: 'music_apply', input: { ops: [{ op: 'setMeta', title: 'Edited' }] } },
+      ])
+      value(await agent.beginRun({ runId: 'import', attachmentIds: ['picked'] }))
+      const result = value(
+        await agent.execute({
+          runId: 'import',
+          call: {
+            id: 'apply',
+            name: 'music_apply',
+            input: { ops: [{ op: 'importScore', file: 'attachment:picked' }] },
+          },
+        }),
+      )
+      expect(result.isError).toBe(true)
+      expect(result.output).toContain('changed during import')
+      expect(await score()).toEqual(before)
+    } finally {
+      handle.dispose()
+    }
   })
 
   it('music_apply lists the bars still to write after the written notes', async () => {

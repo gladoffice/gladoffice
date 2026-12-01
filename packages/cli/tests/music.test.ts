@@ -154,6 +154,31 @@ describe('music command', () => {
     expect(missing.json().code).toBe('target_not_found')
   })
 
+  it('imports a given score file through music apply', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    writeFileSync(join(dir, 'tune.abc'), TWINKLE_ABC)
+    const ops = writeOps(dir, [{ op: 'importScore', file: 'tune.abc' }])
+    const result = await cli(['music', 'apply', path, '--ops', ops], dir)
+    expect(result.code, result.stdout).toBe(0)
+    expect(parseMusicFile(readFileSync(path)).meta.title).toBe('Twinkle')
+    for (const [fixture, title] of [
+      ['e2e/fixtures/conversion-matrix/matrix.mid', 'matrix'],
+      ['packages/music-core/tests/fixtures/musicxml/events.musicxml', 'Feature study'],
+    ] as const) {
+      writeOps(dir, [{ op: 'importScore', file: join(import.meta.dirname, '../../..', fixture) }])
+      const imported = await cli(['music', 'apply', path, '--ops', ops], dir)
+      expect(imported.code, imported.stdout).toBe(0)
+      expect(parseMusicFile(readFileSync(path)).meta.title).toBe(title)
+    }
+    const before = readFileSync(path)
+    writeFileSync(join(dir, 'bad.mid'), 'invalid')
+    writeOps(dir, [{ op: 'importScore', file: 'bad.mid' }])
+    const invalid = await cli(['music', 'apply', path, '--ops', ops], dir)
+    expect(invalid.code).not.toBe(0)
+    expect(readFileSync(path)).toEqual(before)
+  })
+
   it('music apply runs every op group in one atomic batch', async () => {
     const dir = tempDir()
     const path = await song(dir)

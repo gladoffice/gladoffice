@@ -10,6 +10,7 @@ import {
   sectionContexts,
   type VoiceNo,
   type Issue,
+  type ImportResult,
   type MusicDoc,
   type NoteEvent,
 } from '@gladoffice/music-core'
@@ -88,7 +89,11 @@ export class MusicController {
    * Apply a batch as one history step: the step id, or the failure. `accept` may refuse
    * the result before it is kept (`{ refused: true }`, nothing changes).
    */
-  apply(ops: unknown[]): Applied | { failure: OpFailure }
+  apply(
+    ops: unknown[],
+    accept?: undefined,
+    imported?: ImportResult,
+  ): Applied | { failure: OpFailure }
   apply(
     ops: unknown[],
     accept?: (before: MusicDoc, after: MusicDoc) => boolean,
@@ -96,6 +101,7 @@ export class MusicController {
   apply(
     ops: unknown[],
     accept?: (before: MusicDoc, after: MusicDoc) => boolean,
+    imported?: ImportResult,
   ): Applied | { failure: OpFailure } | { refused: true } {
     if (this.readOnly || this.lockedElsewhere)
       return {
@@ -106,7 +112,7 @@ export class MusicController {
           reason: 'op_rejected',
         },
       }
-    const result = applyMusicOps(this.doc, ops)
+    const result = applyMusicOps(this.doc, ops, imported)
     if ('failure' in result) return result
     if (accept && !accept(this.doc, result.doc)) return { refused: true }
     const step: Step = { id: this.nextStep++, before: this.doc, after: result.doc }
