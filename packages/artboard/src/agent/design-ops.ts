@@ -37,6 +37,7 @@ import { PAGE_ROLES_BY_KIND } from '../roles'
 import { pictureSummary, summarize, type ElementSummary } from './element-summary'
 import * as interactive from './interactive-ops'
 import { FORM_OP_SCHEMAS, applyFormOp } from './form-ops'
+import { LAYOUT_GUIDE, LAYOUT_OP_SCHEMAS, applyLayoutOp } from './layout-ops'
 import {
   designElementFields,
   issueMessage,
@@ -125,6 +126,9 @@ export interface PageSummary {
   /** the play order: step n of reorderAnimation is entry n (id and index of its effect) */
   animationSteps?: { id: string; index: number; effect: string; on: 'click' | 'auto' }[]
   fields: string[]
+  /** a website's or app's page laid out by auto layout, and its tablet and phone overrides */
+  autoLayout?: Page['autoLayout']
+  responsive?: Page['responsive']
   elements: ElementSummary[]
 }
 
@@ -171,6 +175,8 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
       ...(p.advanceAfter !== undefined ? { advanceAfter: p.advanceAfter } : {}),
       ...animationSteps(p),
       fields: pf,
+      ...(p.autoLayout ? { autoLayout: p.autoLayout } : {}),
+      ...(p.responsive ? { responsive: p.responsive } : {}),
       elements: p.elements.map(summarize),
     }
   })
@@ -367,6 +373,7 @@ const OP_SCHEMAS = {
   ...TABLE_OP_SCHEMAS,
   ...interactive.INTERACTIVE_OP_SCHEMAS,
   ...FORM_OP_SCHEMAS,
+  ...LAYOUT_OP_SCHEMAS,
   ...SLIDE_OP_SCHEMAS,
 } as const
 
@@ -409,6 +416,11 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
       'distributeElements',
       'arrange',
     ],
+  },
+  {
+    name: 'layout',
+    summary: 'auto layout and breakpoints (websites, apps)',
+    ops: ['setAutoLayout', 'setSizing', 'setConstraints', 'setBreakpoint', 'makePageResponsive'],
   },
   {
     name: 'format',
@@ -566,6 +578,7 @@ export function designGuideTopics(): GuideTopic[] {
   const own = {
     elements: designElementFields(),
     animation: ANIMATION_NOTES,
+    layout: LAYOUT_GUIDE,
     pages: (['deck', 'site', 'app'] as const).map(
       (kind) => `${kind} page roles: ${PAGE_ROLES_BY_KIND[kind].join(', ')}.`,
     ),
@@ -829,6 +842,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       if (op.op in interactive.INTERACTIVE_OP_SCHEMAS)
         return interactive.applyInteractiveOp(doc, op as never, newElementOf) as DesignOpRecord
       if (op.op in FORM_OP_SCHEMAS) return applyFormOp(doc, op as never) as DesignOpRecord
+      if (op.op in LAYOUT_OP_SCHEMAS) return applyLayoutOp(doc, op as never) as DesignOpRecord
       return applySlideOp(doc, op as never, context) as DesignOpRecord
   }
 }

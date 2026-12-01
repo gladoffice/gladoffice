@@ -149,7 +149,7 @@ export const FORM_OP_SCHEMAS = {
 type Ops = { [K in keyof typeof FORM_OP_SCHEMAS]: z.infer<(typeof FORM_OP_SCHEMAS)[K]> }
 
 /** the guide lines after the element ops (`guide design elements`) */
-export const FORM_GUIDE = `  form (websites and apps; addFormControl, setFormControl): ${FORM_CONTROLS.map((c) => `${c}: ${fieldsOf(c).join(', ')}`).join('; ')}. Radios with one name are one group; a select's value is one of its options; a number input's name is a word its results' formulas use. Put a form's fields in its section with parent (a layout frame keeps them in its flow), each with a visible label; a button's label is its caption. design read shows a control as form (a number input as input).`
+export const FORM_GUIDE = `  form (websites and apps; addFormControl, setFormControl): ${FORM_CONTROLS.map((c) => `${c}: ${fieldsOf(c).join(', ')}`).join('; ')}. Radios with one name are one group; a select's value is one of its options; a number input's name is a word its results' formulas use. Put a form's fields in its section with parent (a layout frame keeps them in its flow), each with a visible label; a button's label is its caption. design read shows a control as form (a number input also as input, its step, min and max). On a laid-out page a control added without parent takes its place in the page's flow by index.`
 
 /** refuses a document whose Elements has no form controls */
 function checkKind(doc: ArtboardDocument): void {
@@ -230,6 +230,9 @@ export function applyFormOp(doc: ArtboardDocument, op: Ops[keyof Ops]): OpRecord
         group = hit.el
       }
       const set = settingsFor(control, fields, '')
+      // a new number input starts at 0, or at its nearest bound when 0 is outside them
+      if (control === 'number' && set.value === undefined)
+        set.value = Math.min(set.max ?? Infinity, Math.max(set.min ?? -Infinity, 0))
       // the element Elements inserts: the panel's label; a number input named input1, … at 0
       const el = createFormControl(control, {
         label: PANEL_LABELS[control],
@@ -246,8 +249,9 @@ export function applyFormOp(doc: ArtboardDocument, op: Ops[keyof Ops]): OpRecord
       write(doc, el, set)
       const list: CanvasElement[] = group ? group.children : page.elements
       list.splice(index === undefined ? list.length : Math.min(index, list.length), 0, el)
-      // a layout frame lays it out in its flow: the stored design follows at once
-      if (group) relayIn(doc, page)
+      // a layout frame or a laid-out page places it in its flow (index): the stored design
+      // follows at once, in the CLI as in the app
+      if (group?.autoLayout || page.autoLayout) relayIn(doc, page)
       return { op: op.op, page: page.id, created: el.id }
     }
     case 'setFormControl': {

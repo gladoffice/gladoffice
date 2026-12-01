@@ -4,6 +4,9 @@ import { isNumberInput, isResult } from '../calc/model'
 import { isSlot, slotSummary } from '../media/slot'
 import { soundSummary } from '../sound/sounds'
 import type {
+  AutoLayout,
+  LayoutChild,
+  Responsive,
   BackgroundImage,
   CanvasElement,
   ElementAnimation,
@@ -66,7 +69,7 @@ export interface ElementSummary {
   speed?: number
   /** a number input (docs/spec/ai.md, Interactive elements): its name, label and value */
   input?: { name: string; label: string; value: string; step: number; min?: number; max?: number }
-  /** any other form control (website-app.md, Form controls): its kind and settings */
+  /** a form control (website-app.md, Form controls): its kind and settings (a number input also input) */
   form?: {
     control: FormControlElement['control']
     label: string
@@ -78,6 +81,10 @@ export interface ElementSummary {
   }
   /** a calculated result's formula and format; its `text` is the value over the defaults */
   calc?: TextCalc
+  /** websites and apps (auto-layout.md): a group's auto layout, a child's sizing, the breakpoints */
+  autoLayout?: AutoLayout
+  layout?: LayoutChild
+  responsive?: Responsive
   children?: ElementSummary[]
 }
 
@@ -116,6 +123,9 @@ export function summarize(el: CanvasElement): ElementSummary {
     ...(el.locked ? { locked: true } : {}),
     ...(el.hidden ? { hidden: true } : {}),
     ...(el.link ? { link: el.link } : {}),
+    ...(el.type === 'group' && el.autoLayout ? { autoLayout: el.autoLayout } : {}),
+    ...(el.layout ? { layout: el.layout } : {}),
+    ...(el.responsive ? { responsive: el.responsive } : {}),
     // a sound shows as its id, an imported one by its name (never its bytes)
     ...(effectsOf(el).length
       ? {
@@ -139,9 +149,20 @@ export function summarize(el: CanvasElement): ElementSummary {
       out.color = el.color
       if (isResult(el)) out.calc = el.calc
       break
-    case 'form':
+    case 'form': {
+      const { control, label, fieldName: name, value, placeholder, checked, options } = el
+      out.form = {
+        control,
+        label,
+        name,
+        ...(control !== 'button' ? { value } : {}),
+        ...(placeholder ? { placeholder } : {}),
+        ...(control === 'checkbox' || control === 'radio' ? { checked } : {}),
+        ...(control === 'select' ? { options } : {}),
+      }
+      // a number input's calculator settings, as formulas read them
       if (isNumberInput(el)) {
-        const { fieldName: name, label, value, step, min, max } = el
+        const { step, min, max } = el
         out.input = {
           name,
           label,
@@ -150,19 +171,9 @@ export function summarize(el: CanvasElement): ElementSummary {
           ...(min !== undefined ? { min } : {}),
           ...(max !== undefined ? { max } : {}),
         }
-      } else {
-        const { control, label, fieldName: name, value, placeholder, checked, options } = el
-        out.form = {
-          control,
-          label,
-          name,
-          ...(control !== 'button' ? { value } : {}),
-          ...(placeholder ? { placeholder } : {}),
-          ...(control === 'checkbox' || control === 'radio' ? { checked } : {}),
-          ...(control === 'select' ? { options } : {}),
-        }
       }
       break
+    }
     case 'shape':
       out.shape = el.shapeId
       out.fill = el.fill

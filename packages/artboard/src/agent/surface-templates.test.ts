@@ -566,7 +566,9 @@ describe('artboard agent template tools', () => {
     // 39,336 with the not-found page role (a converted Page not found, website-app.md).
     // 39,759 with the clean-room design guide (2026-11-28), back to 39,264 by dropping prompt and
     // tool wording the tool texts already say (2026-11-29); the budget is unchanged.
-    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_336)
+    // 39,562 with the form control and layout ops listed in design_apply (owner decision,
+    // 2026-11-30: website forms, auto layout and breakpoints for the agent).
+    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_562)
   })
 })
 

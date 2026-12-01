@@ -7,7 +7,7 @@ import type { Reply } from '@gladoffice/platform'
 import type { ArtboardDocument, CanvasElement, FormControlElement, GroupElement } from '../types'
 import { FORM_CONTROLS } from '../types-form'
 import { createDocument, createFormControl, createText } from '../utils/factory'
-import { serializeDoc } from '../export/gladoffice-file'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { buildHtmlFiles } from '../export/html/bundle'
 import { editor } from '../store/editorStore.svelte'
 import { applyDesignOps, describeDesign } from './design-ops'
@@ -217,6 +217,51 @@ describe('form control ops', () => {
     const mail = form(doc, 'mail')
     expect([mail.x, mail.y]).toEqual([40, 40 + 40 + 16])
     expect(form(doc, 'name').y).toBe(mail.y + mail.height + 16)
+  })
+
+  it("addFormControl takes its place in a laid-out page's flow and the saved design follows", () => {
+    const doc = site()
+    doc.pages[0]!.autoLayout = {
+      direction: 'column',
+      gap: 0,
+      padding: { t: 0, r: 0, b: 0, l: 0 },
+      align: 'start',
+      justify: 'start',
+    }
+    // as the CLI runs it: no editor relays the page out afterwards
+    const { doc: out } = run(doc, [
+      { op: 'addFormControl', page: 0, control: 'text', id: 'q', index: 0, label: 'Search' },
+    ])
+    const back = parseGladOfficeFile(serializeDoc(out))
+    const page = back.pages[0]!
+    expect(page.elements.map((e) => e.id)).toEqual(['q', 'sec'])
+    const q = form(back, 'q')
+    expect([q.x, q.y]).toEqual([0, 0])
+    expect(find(back, 'sec')!.y).toBe(q.height)
+    expect(page.height).toBe(q.height + 400)
+  })
+
+  it('design read shows a number input as form too, with its calculator settings (it starts at its nearest bound)', () => {
+    const { doc } = run(site(), [
+      {
+        op: 'addFormControl',
+        page: 0,
+        control: 'number',
+        id: 'n',
+        name: 'qty',
+        placeholder: 'How many?',
+        min: 1,
+      },
+    ])
+    const read = describeDesign(doc).pages[0]!.elements.find((e) => e.id === 'n')!
+    expect(read.form).toEqual({
+      control: 'number',
+      label: 'Number input',
+      name: 'qty',
+      value: '1',
+      placeholder: 'How many?',
+    })
+    expect(read.input).toEqual({ name: 'qty', label: 'Number input', value: '1', step: 1, min: 1 })
   })
 
   it('setFormControl changes settings and style, one undo step', async () => {

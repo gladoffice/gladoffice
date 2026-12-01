@@ -857,7 +857,10 @@ keeps the flow order`).
     input is named `input1`, `input2`, … and starts at 0; a select starts with options 1, 2, 3).
     `parent` puts it inside a group, at `index` of its children (default: last); in a layout
     frame it joins the flow there, so a form field sits in its section's column instead of
-    over it. `setFormControl {id, set}` changes the same fields of an existing control.
+    over it; without `parent` on a page laid out by auto layout it joins the page's flow at
+    `index`. Either way the stored design is relaid at once, so the CLI saves it as the app
+    does. A new number input starts at 0, or at its nearest bound when 0 is outside `min` and
+    `max`. `setFormControl {id, set}` changes the same fields of an existing control.
     Each field is checked as the form toolbar checks it, and a field the control does not
     have is refused with the fields it has: `placeholder` only on text, email, number and
     textarea; `checked` on checkbox and radio; `step` (> 0), `min` and `max` (null removes
@@ -867,11 +870,70 @@ keeps the flow order`).
     is a formula word, unique (as `setInteractive`), a radio's `name` is shared by its group.
     Every export draws an op's control as it draws one inserted by hand (the same element),
     and `design_read` shows each control's kind, label, name, value and settings as `form`
+    (a number input also as `input`, with its step, min and max)
     (`agent/form-ops.test.ts`: "addFormControl adds every control a website offers, as
     Elements does", "addFormControl puts a control into a layout frame's flow",
+    "addFormControl takes its place in a laid-out page's flow and the saved design follows",
+    "design read shows a number input as form too, with its calculator settings (it starts
+    at its nearest bound)",
     "setFormControl changes settings and style, one undo step", "form ops refuse fields a
     control does not have, with its fields", "form ops are offered on websites and apps
     only", "controls added by ops export as native labelled controls, as inserted ones do").
+  - **Auto layout, sizing, constraints and breakpoints** (owner decision, 2026-11-30;
+    auto-layout.md; editors/website-app.md, Auto layout and breakpoints), websites and apps
+    only, each the Layout popover's own write (`components/responsive/ops.ts`), so a
+    website `write_design` laid out stays adjustable. `at` is `desktop` (default: the stored
+    design; an app's base phone screen), `tablet` or `phone` (an app has no `phone`: its
+    tablet applies from 600 px). At `desktop` an op writes the element's own fields; at a
+    breakpoint it writes that breakpoint's override, keeping only what differs from what it
+    inherits (`setOverride`). After each op the page's stored geometry is relaid at the
+    document's width (auto-layout.md, Principles 1), in the app, the bridge and the CLI alike.
+    - `setAutoLayout {id, at?, on?}` with `direction`, `gap`, `lineGap`, `padding`, `wrap`,
+      `align` and `justify`: a group's auto layout. `on: true` turns it on as the switch
+      does (the converter, nothing moves), `on: false` removes it as Remove auto layout does
+      (every child stays where it is drawn); both only at `desktop`. `padding` is one number
+      or `{t, r, b, l}` (`l` is the start side: the right on a right-to-left page); `wrap`
+      only on a row; gaps and padding 0–2000 px.
+    - `setSizing {id, at?}` with `width`, `height`, `grow`, `minWidth`, `maxWidth`,
+      `minHeight` and `margin`: a child laid out by its parent's auto layout: `width`
+      fixed, fill or hug, `height` also ratio (hug only for text and groups, ratio not for
+      text, as Sizing offers), `grow` the fill share, min and max px (null removes one; min
+      ≤ max), `margin` `{t, r, b, l}` px outside it (null removes it). A child its parent
+      does not lay out is refused, naming `setConstraints`.
+    - `setConstraints {id, at?, absolute?, h?, v?, pin?}`: `absolute` is Ignore auto layout
+      (only in an auto layout); `h` and `v` the constraints of an element placed absolutely
+      (the other axis keeps its value); `pin` is Fixed when scrolling (`top`, `bottom`,
+      `stay`, null for off).
+    - `setBreakpoint {id, at, reset?}` (`at` tablet or phone) with `hidden`, `index`, `x`,
+      `y`, `width`, `height`, `fontSize`, `align`, `lineHeight`, `collapse`, `accordion`,
+      `swipe`, `ratio` and `stickyCta`: Hide on tablet or phone; `index` its place among
+      the siblings laid out there (Move earlier and later); `x`, `y` for an element placed
+      absolutely there and `width`, `height` for a fixed or absolute one; a text's
+      `fontSize` (1–999), `align` (left, center, right) and `lineHeight` (0.5–4); the
+      mobile patterns: `collapse` (Collapse into a menu, a laid-out group), `accordion` (a
+      column), `swipe` (a row), `ratio` (a picture's crop ratio, 0.25–4, null for its own)
+      and, at phone, `stickyCta` (an element with a link as the page's sticky call to
+      action, false to remove it); `reset` true removes the element's whole override there
+      (Reset to desktop or to tablet), a list of field paths (`fontSize`, `layout.width`,
+      `autoLayout.gap`, …) only those, before the other fields are written.
+    - `makePageResponsive {page}`: Make page responsive on a website page without auto
+      layout (the converter); a page it cannot lay out within 2 px of its design is refused
+      and stays as it is.
+
+    `design_read` shows each element's `autoLayout`, `layout` and `responsive` and each
+    page's, as stored. Tests check the document and the resolved layout at 1440, 768 and 390
+    (`agent/layout-ops.test.ts`: "setAutoLayout writes direction, gap, padding, wrap and
+    alignment at each width", "setAutoLayout turns auto layout on and off as the switch
+    does", "setSizing makes a child fill, hug or keep its size with grow, min and max",
+    "setConstraints takes a child out of the flow and pins it", "setBreakpoint hides,
+    reorders and resizes at tablet and phone", "setBreakpoint writes the mobile patterns
+    where they apply", "setBreakpoint reset removes a whole override or some fields",
+    "makePageResponsive converts a website page", "layout ops refuse what the Layout
+    popover does not offer, with the reason", "layout ops relay out the stored design in the
+    CLI as in the app", "each layout op is one undo step"). The prompt of a website or an
+    app says to adjust a laid-out page with these ops, not with `move`, `resize` or
+    `fixPositions`, which work against the layout (guide layout).
+
   - `importDesignMd {markdown}`: a project's DESIGN.md as the design (colour, fonts and
     corners, as the Design panel's Import DESIGN.md…; stylepick.md 8.1); in the app it is
     alone in its batch, one undo step.
