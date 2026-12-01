@@ -49,7 +49,7 @@
     "status": "pending",
     "scoreIssues": [
       {
-        "severity": "error",
+        "severity": "warning",
         "code": "param-range",
         "message": "tempo 550 is outside 20-300",
         "value": 550,
@@ -60,7 +60,7 @@
         "scope": "tempo"
       },
       {
-        "severity": "error",
+        "severity": "warning",
         "code": "param-range",
         "message": "tempo 450 is outside 20-300",
         "value": 450,

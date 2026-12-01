@@ -87,7 +87,8 @@ describe('music editor interaction fixes', () => {
     try {
       const { host, controller, update, button } = await open(score(), player)
       const broken = score()
-      broken.global.bpm = 0
+      // a tempo out of range plays clamped; only one that is not a number cannot play
+      broken.global.bpm = Number.NaN
       player.render(broken, 0)
       button(en.play).click()
       await vi.waitFor(() =>

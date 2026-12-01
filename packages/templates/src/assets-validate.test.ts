@@ -37,7 +37,7 @@ const tpl = (src: string) => ({
   uses: [],
   name: 'Asset Test',
   category: 'poster',
-  author: 'Opus 5.5 xhigh',
+  author: 'Claude Opus 5.5 xhigh',
   tags: ['a', 'b', 'c'],
   width: 1000,
   height: 1000,
@@ -46,7 +46,13 @@ const tpl = (src: string) => ({
     zh: { name: '测试', tags: ['一', '二', '三'] },
     fr: { name: 'Test', tags: ['a', 'b', 'c'] },
   },
-  pages: [{ id: 'p1', background: '#ffffff', elements: [img(src), { ...img('data:image/png;base64,AA'), id: 'i2' }] }],
+  pages: [
+    {
+      id: 'p1',
+      background: '#ffffff',
+      elements: [img(src), { ...img('data:image/png;base64,AA'), id: 'i2' }],
+    },
+  ],
 })
 
 describe('image src rules', () => {
@@ -68,14 +74,16 @@ describe('image src rules', () => {
     expect(validateDocument(doc, cat).errors.join()).not.toMatch(/empty picture frame/)
   })
   // docs/spec/video.md, 11, Slots: the one exception, in a video template
-  it('a video template may leave a named slot for the user\'s material', () => {
+  it("a video template may leave a named slot for the user's material", () => {
     const t = tpl('')
     Object.assign(t.pages[0]!.elements[0]!, { slot: 'video', name: 'Product clip' })
     const video = { ...t, id: 'video-asset-test', category: 'video', width: 1920, height: 1080 }
     const errs = validateTemplate(video, 'video-asset-test.json', cat).join()
     expect(errs).not.toMatch(/empty picture frame|slot/)
     delete (t.pages[0]!.elements[0] as { name?: string }).name
-    expect(validateTemplate(video, 'video-asset-test.json', cat).join()).toMatch(/slot needs a name/)
+    expect(validateTemplate(video, 'video-asset-test.json', cat).join()).toMatch(
+      /slot needs a name/,
+    )
   })
   it('a slot outside a video template fails validation', () => {
     const t = tpl('')
@@ -95,8 +103,12 @@ describe('image src rules', () => {
     const video = { ...t, id: 'video-asset-test', category: 'video', width: 1920, height: 1080 }
     expect(validateTemplate(video, 'video-asset-test.json', cat).join()).not.toMatch(/slot/)
     delete (t.pages[0]!.elements[0] as { name?: string }).name
-    expect(validateTemplate(video, 'video-asset-test.json', cat).join()).toMatch(/slot needs a name/)
-    expect(validateTemplate(t, 'poster-asset-test.json', cat).join()).toMatch(/slot .*video template/)
+    expect(validateTemplate(video, 'video-asset-test.json', cat).join()).toMatch(
+      /slot needs a name/,
+    )
+    expect(validateTemplate(t, 'poster-asset-test.json', cat).join()).toMatch(
+      /slot .*video template/,
+    )
   })
   it('rejects remote and relative URLs', () => {
     expect(
@@ -140,24 +152,32 @@ describe('embedded pictures (IMAGES.md, Embedded pictures)', () => {
     expect(errs(withPage({ backgroundImage: { src: big, mode: 'stretch' } }))).toMatch(
       /background: embedded picture/,
     )
-    expect(errs(withPage({}, [shape({ src: big, mode: 'tile', tile: { width: 8, height: 8 } })]))).toMatch(
-      /"s1" fill: embedded picture/,
-    )
+    expect(
+      errs(withPage({}, [shape({ src: big, mode: 'tile', tile: { width: 8, height: 8 } })])),
+    ).toMatch(/"s1" fill: embedded picture/)
   })
   it('allows a small inline icon or tile', () => {
     const icon = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>')}`
     expect(errs(tpl(icon))).toBe('')
     expect(
-      errs(withPage({ backgroundImage: { src: 'data:image/png;base64,AA', mode: 'tile', tile: { width: 8, height: 8 } } })),
+      errs(
+        withPage({
+          backgroundImage: {
+            src: 'data:image/png;base64,AA',
+            mode: 'tile',
+            tile: { width: 8, height: 8 },
+          },
+        }),
+      ),
     ).toBe('')
   })
   it('a background or fill picture may be a shipped picture, checked like an image', () => {
     const [name] = Object.keys(cat.ASSETS.manifest)
     expect(errs(withPage({ backgroundImage: { src: `asset:${name}`, mode: 'stretch' } }))).toBe('')
     expect(errs(withPage({}, [shape({ src: `asset:${name}`, mode: 'stretch' })]))).toBe('')
-    expect(errs(withPage({ backgroundImage: { src: 'asset:gone.webp', mode: 'stretch' } }))).toMatch(
-      /background: asset "gone.webp": missing file/,
-    )
+    expect(
+      errs(withPage({ backgroundImage: { src: 'asset:gone.webp', mode: 'stretch' } })),
+    ).toMatch(/background: asset "gone.webp": missing file/)
   })
 })
 
@@ -298,7 +318,9 @@ describe('pages, links and animations', () => {
       ),
     ).toMatch(/animation/)
     expect(errs(site([], { height: 50 }))).toMatch(/height/)
-    expect(errs(site([], { transition: { effect: 'no-such-transition', duration: 500 } }))).toMatch(/transition/)
+    expect(errs(site([], { transition: { effect: 'no-such-transition', duration: 500 } }))).toMatch(
+      /transition/,
+    )
   })
 })
 

@@ -67,7 +67,7 @@
         "bar": 21
       },
       {
-        "severity": "error",
+        "severity": "warning",
         "code": "param-range",
         "message": "tempo 18 is outside 20-300",
         "value": 18,
@@ -78,7 +78,7 @@
         "scope": "tempo"
       },
       {
-        "severity": "error",
+        "severity": "warning",
         "code": "param-range",
         "message": "tempo 15 is outside 20-300",
         "value": 15,

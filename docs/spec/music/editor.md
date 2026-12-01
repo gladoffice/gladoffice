@@ -151,10 +151,14 @@ selected bars as cut does, without copying`.
   (`apps/music/tests/editor.test.ts`), `an empty score exports no silent audio`
   (`apps/music/tests/import-export.test.ts`). Playback renders in a
   module Worker (same origin, `worker-src 'self'`) and plays through
-  `AudioBufferSourceNode`s (Progressive playback below). After an edit the next render
+  `AudioBufferSourceNode`s (Progressive playback below). Without a Worker the page renders
+  itself, and loads the synthesizer (`@gladoffice/music-core/engine`) on that first render,
+  off the editor's first open (quality.md, First-open time). After an edit the next render
   replaces the audio; playing continues from the same place, in the loop too. Render and Worker failures stop playback, clear the busy state, reject pending
-  sample requests and WAV exports, and show a message explaining how to retry; out-of-range
-  numeric settings block synthesis while the score stays open for correction.
+  sample requests and WAV exports, and show a message explaining how to retry; a numeric
+  setting out of range plays clamped to its range (format-ops.md, File format), and only a
+  setting that is not a finite number blocks synthesis while the score stays open for
+  correction.
   Play/Pause, Stop and Loop show no visible text, at any width (owner, 2026-11-20):
   everyone knows these three icons. Each is the toolbar's square icon button
   (`.gladoffice-tool-button`, 28 px; 44 px on a touch screen) with its state in its
