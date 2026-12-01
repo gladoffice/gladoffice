@@ -361,7 +361,8 @@ interface GuidePage extends Meta {
   sections?: (Section & { steps?: { title: string; text: T; src: string[] }[] })[]
   /** the page's own questions (Questions); a guide has sections, questions or both */
   faq?: Faq[]
-  /** 2–6 page ids of any kind */
+  /** 2–6 other guides (`guides/ai`): the "Guides" list at the end; apps and formats are
+   *  linked from the text */
   related: string[]
 }
 
@@ -709,8 +710,8 @@ repeats an app, format or conversion page and links to them instead.
   to its page); "On this page" when the page has four or more sections and questions together;
   the sections (heading in the left rail; numbered steps as on a conversion page, then the
   paragraphs and the list); the questions; the generated list of the per-app keyboard pages
-  on the Keyboard shortcuts guide; "Related"; the end call to the app. JSON-LD: `TechArticle`,
-  and `FAQPage` when the page has questions.
+  on the Keyboard shortcuts guide ("Shortcuts by app"); "Guides", the page's `related`; the
+  end call to the app. JSON-LD: `TechArticle`, and `FAQPage` when the page has questions.
 - **On the hub and in the menu.** The hub's ways in get a fourth card, **Guides**
   (`wayGuides`, `wayGuidesText`), to the hub's "Guides" list (`#guides`): a card per guide,
   its glyph, h1 and the first sentence of its description, in the order above. The Help menu
@@ -720,7 +721,7 @@ repeats an app, format or conversion page and links to them instead.
   PDF, Design, Website & App, Video, Image, SVG, Music & Scores; editors.md, Keyboard
   shortcuts button) the page lists the rows of the app's own list, by group, each with its
   keys for Windows and Linux and for Mac. The data step reads them from each editor's
-  `shortcut-list` module (`@gladoffice/<package>/shortcut-list`, `shortcutList(lang)`), which
+  `shortcut-list` module (`shortcutList(lang)`; editors.md, Keyboard shortcuts button), which
   builds the list from the same tables, dictionaries and key formatter the app's dialog uses,
   and writes `shortcuts` into `.cache/help.json`. It runs that step twice, as a Mac and as
   another system (`scripts/help-shortcuts.ts`, a preload that sets `navigator.platform`), so
@@ -750,6 +751,7 @@ Acceptance (`apps/styles-site/tests/help-guides.test.ts`):
 - `a shortcuts page names its rows in the page's language, from the app's dictionary`
 - `the Document shortcuts page marks the AI commands as needing AI set up`
 - `the untranslated listing names every English Help page without a translation`
+  (`tools/tests/i18n-untranslated.test.mjs`)
 
 ## Languages
 

@@ -1,0 +1,154 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// A guide, `/help/<id>` (docs/spec/help-site.md, Guide pages): hero, the GladOffice intro, its
+// apps' Opens and Saves rows, its sections (numbered steps, paragraphs, a list), its questions,
+// on the Keyboard shortcuts guide the apps' keyboard pages, the other guides, the end call.
+import EndCall from '../../../components/EndCall.astro'
+import Faq from '../../../components/Faq.astro'
+import GladLine from '../../../components/GladLine.astro'
+import Related from '../../../components/Related.astro'
+import HelpPage from '../../../layouts/HelpPage.astro'
+import { LANGS, languagesOf, pageIn, pagesOf, type HelpLang, type PageEntry } from '../../../lib/content'
+import type { AppSlug } from '../../../lib/apps'
+import { appTileUse, glyphUse } from '../../../lib/format-icon'
+import { article, faqPage } from '../../../lib/jsonld'
+import { appLink, faqItems, relatedCard, shortChips } from '../../../lib/parts'
+import { SHORTCUT_APPS } from '../../../lib/shortcuts'
+import { APPS, CONTENT, absolute, html, langParam, pathOf } from '../../../lib/site'
+import { plainText } from '../../../lib/text'
+import { neutralTheme } from '../../../lib/theme'
+import { helpStrings } from '../../../i18n/strings'
+
+export function getStaticPaths() {
+  return pagesOf(CONTENT, 'guides').flatMap((page) =>
+    LANGS.map((lang) => ({ params: { lang: langParam(lang), guide: page.key }, props: { lang, page } })),
+  )
+}
+interface Props {
+  lang: HelpLang
+  page: PageEntry<'guides'>
+}
+const { lang, page } = Astro.props
+const { data, translated } = pageIn(page, lang)
+/** the apps' names in the page's language, English on a fallback page (Languages) */
+const names = translated ? lang : 'en'
+const s = helpStrings(lang)
+const from = page.id
+const url = (id: string) => absolute(pathOf(id, lang))
+const sections = data.sections ?? []
+const faq = faqItems(data.faq, lang, from)
+/** each app's Opens and Saves rows, its Home card's lists (Never disagrees with the app) */
+const apps = (data.apps ?? []).map((slug) => {
+  const lists = APPS.formatsOf(slug as AppSlug)
+  return { slug, opens: shortChips(lists.opens, [], lang), saves: shortChips(lists.saves, [], lang) }
+})
+// "On this page" for a long guide (Guide pages)
+const toc = [
+  ...sections.map((sec, i) => [`s${i}-h`, sec.h2]),
+  ...(faq.length ? [['faq-h', s.questions]] : []),
+]
+const keyboardPages = page.key === 'shortcuts' ? SHORTCUT_APPS.map((app) => relatedCard(`shortcuts/${app}`, lang, from, names)) : []
+---
+
+<HelpPage
+  lang={lang}
+  id={page.id}
+  title={data.title}
+  description={data.description}
+  languages={languagesOf(page)}
+  crumbs={[
+    { name: s.crumbHelp, url: url('help') },
+    { name: data.h1, url: url(page.id) },
+  ]}
+  jsonLd={[
+    article({ headline: data.h1, url: url(page.id), description: data.description, lang }),
+    ...(faq.length ? [faqPage(url(page.id), faq.map((f) => ({ q: f.q, a: plainText(f.plain) })))] : []),
+  ]}
+  bodyClass="t-guide"
+  bodyStyle={neutralTheme()}
+>
+  <div class="hero hero-hub">
+    <div class="hero-text">
+      <h1>{data.h1}</h1>
+      <p class="lead" set:html={html(data.lead, lang, from)} />
+    </div>
+  </div>
+  <GladLine lang={lang} />
+  {
+    toc.length >= 4 && (
+      <nav class="toc" aria-labelledby="toc-h">
+        <h2 id="toc-h">{s.onThisPage}</h2>
+        <ul>{toc.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ul>
+      </nav>
+    )
+  }
+
+  {
+    apps.length > 0 && (
+      <section aria-labelledby="apps-h" class="sec sec-split">
+        <div class="sec-h">
+          <h2 id="apps-h">{s.atAGlance}</h2>
+        </div>
+        <div class="sec-b">
+          <table class="tbl stack">
+            <thead>
+              <tr>
+                <th scope="col">{s.appColumn}</th>
+                <th scope="col">{s.glanceOpens}</th>
+                <th scope="col">{s.glanceSaves}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {apps.map((row) => (
+                <tr>
+                  <th scope="row" class="app" set:html={appTileUse({ kind: row.slug, size: 28 }) + appLink(row.slug as AppSlug, lang, from, names)} />
+                  <td set:html={row.opens} />
+                  <td set:html={row.saves} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    sections.map((section, i) => (
+      <section aria-labelledby={`s${i}-h`} class="sec sec-split">
+        <div class="sec-h">
+          <h2 id={`s${i}-h`}>{section.h2}</h2>
+        </div>
+        <div class="sec-b">
+          {section.steps && (
+            <ol class="steps">
+              {section.steps.map((st) => (
+                <li>
+                  <div>
+                    <h3>{st.title}</h3>
+                    <p set:html={html(st.text, lang, from)} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+          {(section.paragraphs ?? []).map((p) => (
+            <p set:html={html(p, lang, from)} />
+          ))}
+          {section.list && (
+            <ul class="facts">
+              {section.list.map((f) => (
+                <li class={f.coming ? 'coming' : undefined} set:html={html(f.text, lang, from)} />
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    ))
+  }
+
+  {faq.length > 0 && <Faq heading={s.questions} items={faq} />}
+  <Related heading={s.shortcutsByApp} id="kb-h" cards={keyboardPages} />
+  <Related heading={s.wayGuides} cards={data.related.map((id) => relatedCard(id, lang, from, names))} />
+  <EndCall art={glyphUse(data.glyph, 64)} heading={s.endApp} text={s.endAppText} button={{ href: '/', label: s.notFoundApp }} />
+</HelpPage>

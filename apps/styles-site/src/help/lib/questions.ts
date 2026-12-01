@@ -4,7 +4,7 @@
 // promises, none that duplicates a conversion page, none that repeats the page itself. There
 // is no count: as many as are genuinely the page's own, or none.
 import { canonical } from './format-icon'
-import type { AppPage, ConvertPage, Faq, FormatPage, Issue, PageKind } from './schema'
+import type { AppPage, ConvertPage, Faq, FormatPage, GuidePage, Issue, PageKind } from './schema'
 import { linkTargets } from './text'
 
 /** suite-wide promises (Questions, rule 2): stated under the hero, never asked */
@@ -18,6 +18,7 @@ const REPEATS: Record<PageKind, [RegExp, string][]> = {
   ],
   formats: [[/^what (?:is|are) (?:an? )?\.?[a-z0-9]+(?: files?)?\?$/i, 'the lead']],
   convert: [[/^how (?:do|can) (?:i|you) (?:convert|turn|change|save)\b/i, 'the steps']],
+  guides: [],
 }
 
 /** a format named in a question by a word other than its extension */
@@ -72,7 +73,7 @@ interface QuestionPage {
   id: string
   kind: PageKind
   key: string
-  en: AppPage | FormatPage | ConvertPage
+  en: AppPage | FormatPage | ConvertPage | GuidePage
 }
 
 /** The question findings of the English pages; `faq` is checked by the schema first. */

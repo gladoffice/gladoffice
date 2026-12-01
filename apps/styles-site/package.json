@@ -13,6 +13,12 @@
   },
   "dependencies": {
     "@gladoffice/artboard": "*",
+    "@gladoffice/docs": "*",
+    "@gladoffice/image-editor": "*",
+    "@gladoffice/music": "*",
+    "@gladoffice/pdf": "*",
+    "@gladoffice/sheets": "*",
+    "@gladoffice/svg": "*",
     "@gladoffice/fonts": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",

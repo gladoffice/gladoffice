@@ -1,0 +1,104 @@
+{
+  "title": "Keyboard shortcuts in every GladOffice app | GladOffice",
+  "description": "The keyboard shortcuts of each GladOffice app for Windows, Linux and Mac, and the keys that move between the top bar, the panels and the document.",
+  "h1": "Keyboard shortcuts",
+  "lead": "Each app's own keys are on its page, taken from the list the app shows. The keys on this page work the same in every app.",
+  "glyph": "keyboard",
+  "sections": [
+    {
+      "h2": "Using the keyboard",
+      "list": [
+        {
+          "text": "The first Tab stop on a page is **Skip to editor** (on Home, **Skip to content**). It shows only while it has the focus and moves the focus past the top bar to the open editor's **File** button.",
+          "src": [
+            "docs/spec/accessibility.md › Keyboard (Skip link)",
+            "apps/web/src/i18n/en.ts skipToEditor, skipToContent",
+            "apps/web/tests/skip-link.test.ts focuses the File button inside the open editor's frame"
+          ]
+        },
+        {
+          "text": "F6 moves the focus from anywhere in the open editor to its tab in the top bar, and from the top bar back to the editor's **File** button. Where the browser keeps F6 for itself, press Ctrl+F6. Use it where Tab has its own job: it types a tab on a Document page, moves to the next cell in a spreadsheet and indents in the code editor.",
+          "src": [
+            "docs/spec/accessibility.md › Keyboard (No trap)",
+            "apps/web/src/skip-link.ts regionKeydown, focusTopBar",
+            "apps/web/tests/skip-link.test.ts F6 in the editor goes to the open tab, F6 in the top bar goes to the editor"
+          ]
+        },
+        {
+          "text": "Tab and Shift+Tab reach every control in reading order: the top bar, the editor's File row and toolbar or ribbon, its panels, the document and the status bar. Shift+Tab from the **File** button goes back to the top bar. Buttons that appear when you point at something, such as a slide thumbnail's Duplicate, Hide and Delete, also appear when one of them has the focus. In the top bar, Delete closes the focused tab.",
+          "src": [
+            "docs/spec/accessibility.md › Keyboard (Reachable, Hidden until hover is shown on focus, No trap), Names, roles and states",
+            "e2e/web/a11y-keyboard.spec.ts the tab close icon is not a nested control and Delete closes the tab"
+          ]
+        },
+        {
+          "text": "Escape closes the open menu, popover or dialog, the innermost first, and puts the focus back on the control that opened it.",
+          "src": [
+            "docs/spec/accessibility.md › Keyboard (Escape)",
+            "e2e/web/a11y-keyboard.spec.ts Escape closes the File menu and the focus returns to File"
+          ]
+        },
+        {
+          "text": "The ribbon tabs of the [Document](apps/doc) and [PDF](apps/pdf) apps, the inspector tabs of [SVG Vector](apps/svg) and the panel tabs of [Music & Scores](apps/music) are one Tab stop. The Left and Right arrows move between the tabs (mirrored in right-to-left languages), Home and End go to the first and last, and Enter or Space opens one.",
+          "src": [
+            "docs/spec/accessibility.md › Keyboard (Composite widgets)",
+            "packages/ui/src/tab-keys.ts tabListKeydown",
+            "packages/ui/tests/tab-keys.test.ts Home and End go to the ends; right-to-left mirrors the arrows"
+          ]
+        },
+        {
+          "text": "Rows you would click work from the keyboard too: a layer's name in SVG Vector, and a bookmark's title or a comment in the PDF app. Enter or Space selects it (a bookmark goes to its page), and F2 renames or edits it, as a double click does.",
+          "src": [
+            "docs/spec/accessibility.md › Keyboard (Reachable)",
+            "apps/svg/src/components/LayersPanel/LayersPanel.test.ts a layer's name is a button that selects it, says it is selected, and F2 renames it",
+            "apps/pdf/tests/app/cov-pages-bookmarks.test.ts PDF Bookmarks from the keyboard",
+            "apps/pdf/tests/app/svelte-side-panels.test.ts PDF comments from the keyboard"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Keys every app shares",
+      "list": [
+        {
+          "text": "The editors with a shortcuts list (Document, Spreadsheet, Presentation, PDF, Design, Website & App, Video, Image, SVG Vector and Music & Scores) have a **Keyboard shortcuts** button in the bottom bar, just before the zoom controls. Its tooltip names the key that opens the list where there is one: `?`, or Ctrl+/ (⌘/) in the Document app.",
+          "src": [
+            "docs/spec/editors.md › Keyboard shortcuts button",
+            "packages/ui/src/svelte/ShortcutsButton.svelte",
+            "packages/ui/tests/shortcuts.test.ts the shortcuts button names the list and its key"
+          ]
+        },
+        {
+          "text": "Zoom keys are the same in the PDF app and the canvas editors (Presentation, Design, Website & App, Video, Image, SVG Vector, Music & Scores): Ctrl+= zooms in, Ctrl+− zooms out, Ctrl+0 fits the whole page or canvas, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 shows 100 %. Ctrl+wheel, or a pinch on a trackpad, zooms too. On a Mac, use ⌘ for Ctrl.",
+          "src": [
+            "docs/spec/editors.md › Zoom keys",
+            "packages/ui/src/zoom-keys.ts zoomKey",
+            "apps/pdf/src/app/hooks/keyboardShortcuts.ts (fit-page, fit-width, 100 %)",
+            "packages/ui/tests/zoom-keys.test.ts zoom keys: Ctrl+=, Ctrl+−, Ctrl+0, Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code"
+          ]
+        },
+        {
+          "text": "In a browser tab, Ctrl+N, Ctrl+W, Ctrl+T and Ctrl+Page Down or Page Up belong to the browser, so no app lists them. The Spreadsheet app switches sheets with Alt+Page Down and Alt+Page Up there. In the desktop app, Ctrl+N starts a new document and Ctrl+Page Down and Page Up switch sheets.",
+          "src": [
+            "docs/spec/shell.md › Keys a browser keeps",
+            "e2e/web/sheets-focus.spec.ts Sheets Alt+PgDn and Alt+PgUp switch sheets in a browser tab"
+          ]
+        },
+        {
+          "text": "Each app's page below shows its keys for Windows and Linux beside the keys for a Mac, where ⌘ takes the place of Ctrl and ⌥ of Alt.",
+          "src": [
+            "packages/i18n/src/index.ts platformShortcuts",
+            "packages/artboard/src/components/dialogs/shortcuts-note.test.ts the footer keeps the Mac symbols ⌘ and ⌥ off a Mac"
+          ]
+        },
+        {
+          "text": "Code & Text and Audio have no shortcuts list of their own.",
+          "src": [
+            "docs/spec/editors.md › Keyboard shortcuts button (Editors with no shortcuts list)"
+          ]
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/troubleshooting"]
+}

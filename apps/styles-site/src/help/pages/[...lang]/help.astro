@@ -7,7 +7,8 @@ import Related from '../../components/Related.astro'
 import Sections from '../../components/Sections.astro'
 import HelpPage from '../../layouts/HelpPage.astro'
 import { LANGS, indexIn, indexLanguages, type HelpLang } from '../../lib/content'
-import { appTileUse, formatIconUse } from '../../lib/format-icon'
+import { appTileUse, formatIconUse, glyphUse } from '../../lib/format-icon'
+import { GUIDE_ORDER } from '../../lib/shortcuts'
 import { collectionPage } from '../../lib/jsonld'
 import { pair, relatedCard } from '../../lib/parts'
 import { CONTENT, MODEL, SITE_URL, absolute, html, langParam, pathOf } from '../../lib/site'
@@ -21,11 +22,15 @@ const s = helpStrings(lang)
 const { data: index, translated } = indexIn(CONTENT, lang)
 const meta = index.hub
 const url = (id: string) => absolute(pathOf(id, lang))
-const ways = [
+/** the guides that exist, in their order (Guide pages) */
+const GUIDES = GUIDE_ORDER.map((id) => `guides/${id}`).filter((id) => CONTENT.byId.has(id))
+const ways: { id: string; hash?: string; title: string; line: string; icon: string }[] = [
   { id: 'apps', title: s.wayApps, line: fill(s.wayAppsText, { count: MODEL.appPages.length }), icon: appTileUse({ kind: 'doc', size: 44 }) },
   { id: 'formats', title: s.wayFormats, line: fill(s.wayFormatsText, { count: MODEL.formats.length }), icon: formatIconUse({ ext: 'pdf', size: 44 }) },
   { id: 'convert', title: s.wayConvert, line: fill(s.wayConvertText, { count: MODEL.conversions.length }), icon: pair('docx', 'pdf', 32) },
-].map((w) => `<li><a href="${pathOf(w.id, lang)}">${w.icon}<b>${escapeMarkup(w.title)}</b><span>${escapeMarkup(w.line)}</span></a></li>`)
+  // the guides, listed on this page (Guide pages)
+  { id: 'help', hash: '#guides', title: s.wayGuides, line: fill(s.wayGuidesText, { count: GUIDES.length }), icon: glyphUse('rocket', 32) },
+].map((w) => `<li><a href="${pathOf(w.id, lang)}${w.hash ?? ''}">${w.icon}<b>${escapeMarkup(w.title)}</b><span>${escapeMarkup(w.line)}</span></a></li>`)
 /** the most common pages of each kind that exist (the hub's choice, by how often people search) */
 const COMMON = [
   'apps/doc', 'apps/sheet', 'apps/slides', 'apps/pdf', 'apps/image', 'apps/ebook',
@@ -72,5 +77,6 @@ const COMMON = [
   </div>
   <GladLine lang={lang} />
   <Related heading={s.common} id="common-h" cards={COMMON.map((id) => relatedCard(id, lang, 'help', translated ? lang : 'en'))} />
+  <Related heading={s.wayGuides} id="guides" cards={GUIDES.map((id) => relatedCard(id, lang, 'help', translated ? lang : 'en'))} />
   <Sections sections={meta.sections} lang={lang} from="help" prefix="hub" />
 </HelpPage>

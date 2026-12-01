@@ -75,7 +75,7 @@ describe('help content', () => {
     )
   })
 
-  it('no sentence is said twice on a page or on two app or format pages', () => {
+  it('no sentence is said twice on a page or on two app, format or guide pages', () => {
     expect(
       repeatedSentences([
         [

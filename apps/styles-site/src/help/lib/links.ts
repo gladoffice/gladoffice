@@ -12,14 +12,30 @@ import { join } from 'node:path'
 export const INDEX_IDS = ['help', 'apps', 'formats', 'convert'] as const
 
 /**
+ * Names a guide can never take, since a guide lives right under the section (Guide pages):
+ * the index and kind names. `shortcuts` is the keyboard guide, above its apps' pages.
+ */
+export const NOT_GUIDE_IDS = [
+  'help',
+  'apps',
+  'formats',
+  'convert',
+  'conversions',
+  'guides',
+] as const
+
+/**
  * The address segment of a page id under the section: conversion ids keep their `convert/`
  * prefix (and their content folder), but the pages live under `conversions`, since `/convert`
- * is the app's (URLs; owner, 2026-11-16); the hub is the section itself
+ * is the app's (URLs; owner, 2026-11-16); a guide lives right under the section (`guides/ai`
+ * is `/help/ai`, Guide pages); the hub is the section itself
  */
 const segmentOf = (id: string) =>
   id === 'help'
     ? ''
-    : `/${id === 'convert' || id.startsWith('convert/') ? `conversions${id.slice(7)}` : id}`
+    : id.startsWith('guides/')
+      ? `/${id.slice(7)}`
+      : `/${id === 'convert' || id.startsWith('convert/') ? `conversions${id.slice(7)}` : id}`
 
 /** a language's section root: `/help`, `/de/help` */
 export const helpRoot = (lang: string) => `${lang === 'en' ? '' : `/${lang}`}/help`

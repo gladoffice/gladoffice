@@ -127,6 +127,26 @@ export default {
   // a GladOffice format's page links its specification on the developer docs (docs-site.md)
   technicalSpec: 'Technical specification',
 
+  // the guides (Guide pages): the hub's fourth way in, its list and the Help menu's item
+  wayGuides: 'Guides',
+  wayGuidesText: '{count} guides: getting started, AI, privacy, Office files and more',
+  // each app's keyboard page (Guide pages); {app} is the app's name, {keys} the desktop app's
+  // keys
+  crumbShortcuts: 'Keyboard shortcuts',
+  shortcutsTitle: '{app} keyboard shortcuts for Windows, Linux and Mac | GladOffice',
+  shortcutsDescription:
+    'Every keyboard shortcut of GladOffice {app}, group by group, with the keys for Windows and Linux and for Mac, as the app lists them.',
+  shortcutsH1: '{app} keyboard shortcuts',
+  shortcutsLead: 'The keys {app} lists in its own Keyboard shortcuts list, by group.',
+  shortcutsOpenButton:
+    'In {app}, the **Keyboard shortcuts** button in the bottom bar shows this list.',
+  shortcutsColAction: 'Action',
+  shortcutsColWin: 'Windows and Linux',
+  shortcutsColMac: 'Mac',
+  shortcutsInApp: 'In the desktop app: {keys}',
+  shortcutsNeedsAi: 'needs AI set up',
+  shortcutsByApp: 'Shortcuts by app',
+
   // the not-found page (404.html, Build and hosting › Not found)
   notFoundTitle: 'Page not found',
   notFoundText: 'There is nothing at this address. The link may be out of date or mistyped.',

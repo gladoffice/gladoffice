@@ -1,0 +1,108 @@
+{
+  "title": "Word, Excel and PowerPoint files in GladOffice | GladOffice",
+  "description": "Open and save DOCX, XLSX and PPTX files in GladOffice: which app opens each, how missing fonts are drawn and embedded, and what happens to macros and older formats.",
+  "h1": "Word, Excel and PowerPoint files",
+  "lead": "The [Document](apps/doc), [Spreadsheet](apps/sheet) and [Presentation](apps/slides) apps open and save Office files as they are. This page covers what the three share: fonts, macros and older formats.",
+  "glyph": "file-text",
+  "apps": ["doc", "sheet", "slides"],
+  "sections": [
+    {
+      "h2": "Fonts that are not on your device",
+      "list": [
+        {
+          "text": "When a file names a font that is drawn here with another face, a strip above the document says so, and **Details** lists each font with the one drawing it, marked same widths or a different look. No strip shows when every such font has a stand-in of the same widths, because the layout does not change.",
+          "src": [
+            "docs/spec/fonts.md › Font substitution notice",
+            "apps/web/src/i18n/en.ts (Some fonts in this document aren’t available here and are shown with similar fonts.)",
+            "e2e/web/font-notice.spec.ts a Calibri-only file shows no font notice, a missing font shows the notice with its details"
+          ]
+        },
+        {
+          "text": "Closing the strip hides it for that file until its fonts change. The file keeps every font name as written, so another program uses the real font where it is installed.",
+          "src": [
+            "docs/spec/fonts.md › Font substitution notice (Once per file, The file is never changed)",
+            "e2e/web/font-notice.spec.ts a dismissed notice does not come back when the file reopens, saving keeps the font names as written"
+          ]
+        },
+        {
+          "text": "Font lists show the common fonts of your device without asking. In Chrome and Edge, the font list's **Show all fonts on this device** asks once for access to every installed font.",
+          "src": [
+            "docs/spec/fonts.md › Two groups (On this device)",
+            "packages/fonts/src/FontPicker.svelte Show all fonts on this device"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Embedding fonts when you save",
+      "list": [
+        {
+          "text": "In the Document and Presentation apps, **Save As** has an **Embed fonts** switch, off by default, and **File › Document properties…** has the same choice under **Fonts**. The choice is stored in the file, and every later Save follows it without asking.",
+          "src": [
+            "docs/spec/font-embedding.md › 1. The setting belongs to the document, 2. Where the choice appears",
+            "apps/web/src/i18n/en.ts fontEmbedToggle",
+            "apps/web/tests/workspace-save-fonts.test.ts"
+          ]
+        },
+        {
+          "text": "The list names every font the document uses. GladOffice fonts and fonts the file already carries are ticked. Fonts from your device are never ticked by default and carry a `*`: embedding one is your decision, and you need the right to do it.",
+          "src": [
+            "docs/spec/font-embedding.md › 3. The list",
+            "packages/fonts/src/embed-strings.ts FONT_EMBED_STRINGS"
+          ]
+        },
+        {
+          "text": "Calibri, Cambria and the other Office fonts that GladOffice draws with a stand-in are not embedded. Their names stay in the file.",
+          "src": [
+            "docs/spec/font-embedding.md › 3. The list (metric-only: Drawn with a compatible font; not embedded)"
+          ]
+        },
+        {
+          "text": "**How much of each font** offers **Whole font**, **Used slices** and **Used characters**. Used characters, the default, makes the smallest file.",
+          "src": [
+            "docs/spec/font-embedding.md › 3. The list (How much of each font)",
+            "packages/fonts/src/embed-strings.ts"
+          ]
+        },
+        {
+          "text": "Firefox and Safari cannot read installed fonts, so fonts from your device can be embedded only in Chrome, Edge or the desktop app.",
+          "src": [
+            "docs/spec/font-embedding.md › 3. The list (no-browser-access)",
+            "packages/fonts/src/embed-strings.ts (This browser can't read installed fonts; use Chrome, Edge or the desktop app)"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Macros",
+      "list": [
+        {
+          "text": "Macros in `.docm`, `.xlsm` and `.pptm` files never run. Save, and Save As in the same macro-enabled type, keep them unchanged.",
+          "src": ["docs/spec/conversions.md › 11. Macro-enabled Office files"]
+        },
+        {
+          "text": "Saving in any other type, PDF included, leaves them out. The type list says **Macros are not saved in this format.** before anything is written.",
+          "src": [
+            "docs/spec/conversions.md › 11 (A type without macros drops them and says so)",
+            "apps/web/src/i18n/en.ts saveFormatNoticeMacros",
+            "apps/web/tests/components/save-format-labels.test.ts a type that also drops the macros shows the macros caution after its own"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Older Office and OpenDocument files",
+      "list": [
+        {
+          "text": "`.doc`, `.xls`, `.ppt`, `.rtf` and the OpenDocument formats open and save through the document converter, which runs on your device. The full web app and the desktop app include it; with the light web app or in a browser tab it downloads the first time you need it.",
+          "src": [
+            "docs/spec/shell.md › Install (the comparison table: Open and save old formats)",
+            "docs/spec/desktop.md › What the app carries",
+            "apps/web/site/en.ts converterText"
+          ]
+        }
+      ]
+    }
+  ],
+  "related": ["guides/troubleshooting", "guides/getting-started", "guides/shortcuts"]
+}

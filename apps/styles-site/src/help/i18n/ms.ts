@@ -124,4 +124,21 @@ export default {
   cat_mail: 'E-mel',
   cat_calendar: 'Kalendar dan kenalan',
   cat_other: 'Lain-lain',
+  // English until translated (Dot; docs/spec/help-site.md, Guide pages)
+  wayGuides: 'Guides',
+  wayGuidesText: '{count} guides: getting started, AI, privacy, Office files and more',
+  crumbShortcuts: 'Keyboard shortcuts',
+  shortcutsTitle: '{app} keyboard shortcuts for Windows, Linux and Mac | GladOffice',
+  shortcutsDescription:
+    'Every keyboard shortcut of GladOffice {app}, group by group, with the keys for Windows and Linux and for Mac, as the app lists them.',
+  shortcutsH1: '{app} keyboard shortcuts',
+  shortcutsLead: 'The keys {app} lists in its own Keyboard shortcuts list, by group.',
+  shortcutsOpenButton:
+    'In {app}, the **Keyboard shortcuts** button in the bottom bar shows this list.',
+  shortcutsColAction: 'Action',
+  shortcutsColWin: 'Windows and Linux',
+  shortcutsColMac: 'Mac',
+  shortcutsInApp: 'In the desktop app: {keys}',
+  shortcutsNeedsAi: 'needs AI set up',
+  shortcutsByApp: 'Shortcuts by app',
 } satisfies Record<keyof typeof en, string>

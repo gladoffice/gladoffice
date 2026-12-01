@@ -1,0 +1,149 @@
+{
+  "title": "What GladOffice sends and keeps on your device | GladOffice",
+  "description": "Every request GladOffice makes and when it happens, what it keeps in your browser or the desktop app, and which button removes each part.",
+  "h1": "What GladOffice sends and keeps",
+  "lead": "Which requests GladOffice makes and when, what it keeps on your device, and how to remove each part. The [privacy page](/privacy) is the policy itself.",
+  "glyph": "shield-check",
+  "sections": [
+    {
+      "h2": "Requests GladOffice makes",
+      "list": [
+        {
+          "text": "Its own files: the apps from gladoffice.com, and fonts, templates, library pictures and music from GladOffice's own sites under gladoffice.com, each the first time it is used.",
+          "src": [
+            "AGENTS.md › No third-party requests at runtime",
+            "docs/spec/architecture.md › Connections narrowed at startup (our own sites the build names: the font, template, picture and music sites)"
+          ]
+        },
+        {
+          "text": "The document converter, text recognition data, the background removal and object removal models and the speech voices, from GladOffice's own site the first time you use them, unless the full web app or the desktop app already holds them.",
+          "src": [
+            "docs/spec/architecture.md › Heavy files on use",
+            "docs/spec/shell.md › Install (Sizes come from the build)",
+            "docs/spec/desktop.md › What the app carries"
+          ]
+        },
+        {
+          "text": "Your AI provider, only as [Setting up AI](guides/ai) describes.",
+          "src": ["docs/spec/ai.md › In-app agent (BYOK)"]
+        },
+        {
+          "text": "Embedded content you added yourself in Design, Website & App or Presentation, such as a video or a map, loads from its own site only after you press **Preview**. A website you export loads it as usual.",
+          "src": [
+            "AGENTS.md › No third-party requests at runtime (owner decision, 2026-11-03)",
+            "apps/web/site/en.ts externalText"
+          ]
+        },
+        {
+          "text": "Pictures that a document links from other sites are not loaded: a placeholder or a link shows in their place.",
+          "src": ["apps/web/site/en.ts externalText", "docs/spec/architecture.md › Outside content"]
+        },
+        {
+          "text": "Signing a PDF with a timestamp sends a fingerprint of the signature to the timestamp server you name, and nothing else.",
+          "src": [
+            "apps/web/site/en.ts externalText",
+            "docs/spec/architecture.md › Connections narrowed at startup (RFC 3161 timestamp servers)"
+          ]
+        },
+        {
+          "text": "The desktop app looks for a new version on GitHub about once a day, sending only its version number. **Updates & storage** can turn the check off.",
+          "src": [
+            "docs/spec/desktop.md › Updates (When), Updates and storage (Updates: Don't check)",
+            "docs/spec/desktop-network.md › The update check",
+            "apps/web/site/en.ts desktopText (sending no identifier beyond its version number)"
+          ]
+        },
+        {
+          "text": "After an error, **Report on GitHub** opens a filled-in issue page in a new tab and copies the same text. It holds the app version, the browser, the language and the error, never document content, file names or keys, and nothing is sent until you submit it there.",
+          "src": ["docs/spec/quality.md › Bug reports", "apps/web/src/i18n/en.ts copyErrorDetails"]
+        },
+        {
+          "text": "With a local agent or the copied prompt, your agent or AI tool talks to its own provider under its own terms; GladOffice does not see that traffic.",
+          "src": [
+            "apps/web/site/en.ts extensionText (What such a tool sends on to its AI provider is up to that tool)",
+            "docs/spec/ai-acp.md",
+            "docs/spec/ai-copy-prompt.md"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "What is kept on your device",
+      "paragraphs": [
+        "In a browser, all of this is in the site's storage in your browser profile, and nothing is synced to other devices. The desktop app keeps it in its own data folders, and a remembered AI key in the system keychain."
+      ],
+      "src": [
+        "apps/web/site/en.ts noneCookies",
+        "docs/spec/desktop.md › Updates and storage (app_storage)",
+        "docs/spec/ai.md › Desktop"
+      ],
+      "list": [
+        {
+          "text": "A copy of each file you open, so that it opens again from **Recent files** on Home.",
+          "src": [
+            "packages/platform/src/platform.ts openFiles, importHandles (the files store keeps the file with its bytes)",
+            "docs/spec/shell.md › Home (Recent files: Clear history empties the list and the copies this browser keeps of those files)"
+          ]
+        },
+        {
+          "text": "Recovery copies of unsaved changes, until you save or discard them, and the saved versions that **Version history** keeps.",
+          "src": [
+            "docs/spec/shell.md › Files (Recovery)",
+            "docs/spec/version-history.md › Storage and retention"
+          ]
+        },
+        {
+          "text": "Your settings, the Home layout, theme, language and each app's preferences, and your AI key only if you chose to remember it.",
+          "src": [
+            "docs/spec/shell.md › Settings, Stored settings keys",
+            "packages/ai-web/src/locales/en.ts rememberNote"
+          ]
+        },
+        {
+          "text": "Downloaded app files, fonts, templates, pictures and models, so they work without a connection.",
+          "src": ["docs/spec/shell.md › Install (Storage: the gladoffice-* caches)"]
+        }
+      ]
+    },
+    {
+      "h2": "Removing it",
+      "list": [
+        {
+          "text": "On Home, the remove button beside a recent file forgets that file, and **Clear history** forgets all of them except starred files and files an open tab shows. The files themselves are not touched.",
+          "src": [
+            "docs/spec/shell.md › Home (Recent files: Clear history, Remove from list, Star)",
+            "apps/web/src/i18n/en.ts clearHistory, removeRecent",
+            "apps/web/tests/workspace-recovery.test.ts Clear history keeps the files open tabs show, Clear history keeps starred files"
+          ]
+        },
+        {
+          "text": "**Download & storage** shows how much space GladOffice uses, split into the app, templates and fonts, and tool files. **Clear offline downloads** removes what was downloaded for use without a connection; it comes back when next used, and your documents, settings and AI keys stay.",
+          "src": [
+            "docs/spec/shell.md › Install (Storage)",
+            "apps/web/src/i18n/en.ts installClearOffline",
+            "apps/web/tests/offline-files.test.ts clearing offline downloads deletes every cache but the shell's and nothing else"
+          ]
+        },
+        {
+          "text": "**Clear all data…** also removes settings, Recent files, AI keys and the recovery copies of unsaved documents, after you confirm. While a tab has unsaved changes it refuses until you save or close it. Files saved on your computer are not affected.",
+          "src": [
+            "docs/spec/shell.md › Install (Storage: Clear all data…)",
+            "apps/web/src/i18n/en.ts installClearAll",
+            "e2e/web/install-guide.spec.ts clearing all data removes the recovery copy after the confirmation"
+          ]
+        },
+        {
+          "text": "In the desktop app the same buttons are under **Updates & storage**, where **Clear all data…** also turns local agents off and deletes the AI key from the keychain.",
+          "src": ["docs/spec/desktop.md › Updates and storage (Storage)"]
+        },
+        {
+          "text": "A private window keeps nothing once it closes.",
+          "src": [
+            "docs/spec/quality.md › Recovery copies (Limits: A private window keeps them until it closes)"
+          ]
+        }
+      ]
+    }
+  ],
+  "related": ["guides/ai", "guides/getting-started", "guides/troubleshooting"]
+}

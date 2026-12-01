@@ -13,6 +13,7 @@ import { pageIn, type HelpLang, type PageEntry } from './content'
 import { CONTENT } from './content-files'
 import { makeLinks, pathOf } from './links'
 import { makeModel } from './model'
+import { SHORTCUT_PAGE_IDS, type KeyGroup, type ShortcutApp } from './shortcuts'
 import { chromeScriptPath } from './chrome-files.mjs'
 import { firstSentence, renderText } from './text'
 
@@ -28,6 +29,8 @@ const cache = JSON.parse(readFileSync(join(process.cwd(), '.cache', 'help.json')
   }
   fonts: string
   og: { width: number; height: number; alt: string }
+  /** each app's Keyboard shortcuts list by language (Guide pages) */
+  shortcuts: Record<ShortcutApp, Record<string, KeyGroup[]>>
   today?: string
 }
 
@@ -48,7 +51,9 @@ const FONT_SITES = env(
 export { CONTENT }
 export const APPS = makeApps(cache.app)
 export const MODEL = makeModel(CONTENT, APPS)
-const LINKS = makeLinks((id) => CONTENT.byId.has(id))
+/** each app's keyboard page's rows, by app and language (Guide pages) */
+export const SHORTCUTS = cache.shortcuts
+const LINKS = makeLinks((id) => CONTENT.byId.has(id) || SHORTCUT_PAGE_IDS.has(id))
 /**
  * The main site's server-rendered markers (`<!--[-->`, `<!--]-->`, `<!---->`, `<!--1moxikz-->`):
  * the Help pages never hydrate the chrome, so its copies drop them (Build and hosting,

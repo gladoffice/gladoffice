@@ -1,0 +1,25 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* An app's keyboard page (docs/spec/help-site.md, Guide pages): each key in a cap, a tag for an
+   AI command, a note for the desktop app's keys. Loaded with help.css by the layout, so the site
+   keeps one stylesheet. */
+.tbl.keys td {
+  color: var(--ink);
+}
+.tbl.keys kbd {
+  display: inline-block;
+  font: inherit;
+  font-size: 14px;
+  padding: 1px 6px;
+  margin: 0 2px 4px 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--field);
+  white-space: nowrap;
+}
+.tbl.keys .tag,
+.tbl.keys .note {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
