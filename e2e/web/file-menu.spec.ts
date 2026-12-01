@@ -59,17 +59,6 @@ for (const [platform, open, saveAs] of [
   })
 }
 
-test('File > Open asks for a file from inside an editor', async ({ page }) => {
-  await fallbackFileApis(page)
-  await page.goto('/')
-  await page.locator('.create-card.code').click()
-  const frame = await editor(page, 'code')
-  const chooser = page.waitForEvent('filechooser')
-  await frame.locator('.gladoffice-file-menu-trigger').click()
-  await frame.getByRole('menuitem', { name: /^Open…/ }).click()
-  expect(await chooser).toBeTruthy()
-})
-
 for (const width of [1280, 768, 390])
   for (const theme of ['light', 'dark'])
     for (const direction of ['ltr', 'rtl'])

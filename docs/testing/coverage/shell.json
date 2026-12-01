@@ -1549,7 +1549,6 @@
       "surface": "file",
       "defined": "packages/ui/src/FileMenu.svelte",
       "tests": [
-        "e2e/web/file-menu.spec.ts › File > Open asks for a file from inside an editor",
         "e2e/web/file-menu-actions.spec.ts › every File entry of"
       ],
       "status": "covered"
@@ -1677,7 +1676,7 @@
       "surface": "editor-command",
       "defined": "apps/web/src/protocol.ts",
       "tests": [
-        "e2e/web/file-menu.spec.ts › File > Open asks for a file from inside an editor"
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
       ],
       "status": "covered"
     },
