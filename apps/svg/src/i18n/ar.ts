@@ -689,6 +689,9 @@ export default {
   'agent.unchanged': 'لم يتغير شيء في الرسم',
   'agent.read': 'تمت قراءة الرسم',
   'agent.readGuide': 'تمت قراءة الدليل',
+  'agent.traced': 'تم تتبّع الصورة (عدد الأشكال: {count})',
+  'agent.foundAssets': 'موارد SVG التي عُثر عليها: {count}',
+  'agent.insertedAsset': 'تم إدراج مورد SVG',
   'io.lottie.effectsIgnored':
     'لا تدعم مجموعة ميزات Lottie المستخدمة هنا التمويه أو الظل الساقط، لذا حُذفا من الملف المُصدَّر.',
   'props.effects': 'التأثيرات',

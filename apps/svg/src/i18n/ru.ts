@@ -711,6 +711,9 @@ export default {
   'agent.unchanged': 'В рисунке ничего не изменилось',
   'agent.read': 'Рисунок прочитан',
   'agent.readGuide': 'Руководство прочитано',
+  'agent.traced': 'Изображение трассировано (фигур: {count})',
+  'agent.foundAssets': 'Найдено ресурсов SVG: {count}',
+  'agent.insertedAsset': 'Ресурс SVG вставлен',
   'io.lottie.effectsIgnored':
     'При экспорте в Lottie размытие и тень пропущены: эта функция экспорта их не поддерживает.',
   'props.effects': 'Эффекты',

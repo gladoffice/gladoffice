@@ -713,6 +713,9 @@ export default {
   'agent.unchanged': 'V kresbě se nic nezměnilo',
   'agent.read': 'Kresba přečtena',
   'agent.readGuide': 'Příručka přečtena',
+  'agent.traced': 'Obrázek vektorizován (počet tvarů: {count})',
+  'agent.foundAssets': 'Počet nalezených SVG grafik: {count}',
+  'agent.insertedAsset': 'SVG grafika vložena',
   'io.lottie.effectsIgnored':
     'Podporovaná část formátu Lottie neumí rozostření ani vržený stín. Tyto efekty byly vynechány.',
   'props.effects': 'Efekty',

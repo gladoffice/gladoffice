@@ -727,6 +727,9 @@ export default {
   'agent.unchanged': 'Rien n’a changé dans le dessin',
   'agent.read': 'Dessin lu',
   'agent.readGuide': 'Guide lu',
+  'agent.traced': 'Image vectorisée (formes : {count})',
+  'agent.foundAssets': 'Ressources SVG trouvées ({count})',
+  'agent.insertedAsset': 'Ressource SVG insérée',
   'io.lottie.effectsIgnored':
     'Le flou et l’ombre portée ont été omis : le sous-ensemble Lottie utilisé ne les prend pas en charge.',
   'props.effects': 'Effets',

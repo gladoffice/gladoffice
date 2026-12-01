@@ -35,8 +35,15 @@ describe('svg agent surface', () => {
     // the editor prompt sends saving and exporting to the workspace tools
     expect(manifest.systemPrompt).toContain(SAVE_THROUGH_WORKSPACE)
     expect(manifest.systemPrompt).not.toContain('Never save, export')
-    expect(manifest.tools.map((tool) => tool.name)).toEqual(['svg_read', 'svg_apply', 'guide'])
-    expect(manifest.readTools).toEqual(['svg_read', 'guide'])
+    expect(manifest.tools.map((tool) => tool.name)).toEqual([
+      'svg_read',
+      'svg_apply',
+      'guide',
+      'svg_trace',
+      'svg_asset_search',
+      'svg_asset_insert',
+    ])
+    expect(manifest.readTools).toEqual(['svg_read', 'guide', 'svg_asset_search'])
 
     await begin('r1')
     const result = await call('r1', 'svg_apply', {
