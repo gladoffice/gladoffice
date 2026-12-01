@@ -37,6 +37,10 @@ pub use launch_files::{openable_files, openable_paths, LaunchQueue};
 
 mod granted_paths;
 mod package_folders;
+// git folders (docs/spec/git-folder.md): the interface, and gitoxide behind it on the desktop
+mod git_folder;
+#[cfg(desktop)]
+mod git_gix;
 pub use granted_paths::GrantedPaths;
 
 #[cfg(desktop)]
@@ -651,6 +655,16 @@ pub fn run() {
             package_folders::list_dir,
             package_folders::make_dir,
             package_folders::remove_path,
+            git_folder::git_folders,
+            git_folder::git_folder_enable,
+            git_folder::git_folder_disable,
+            git_folder::git_folder_of,
+            git_folder::git_changes,
+            git_folder::git_commit,
+            git_folder::git_log,
+            git_folder::git_read,
+            git_folder::git_compare,
+            git_folder::git_set_note,
             read_file,
             write_file,
             pick_save_document,
@@ -685,6 +699,13 @@ pub fn run() {
             app.state::<Grants>().protect(own.into_iter().flatten().collect());
             let file = app.path().app_data_dir().ok().map(|dir| dir.join("granted-paths.json"));
             app.state::<Grants>().load(file);
+            // the folders with history (docs/spec/git-folder.md, Turning it on)
+            let list = app.path().app_config_dir().ok().map(|dir| dir.join("git-folders.json"));
+            #[cfg(desktop)]
+            let store: Box<dyn git_folder::GitStore> = Box::new(git_gix::Gix);
+            #[cfg(mobile)]
+            let store: Box<dyn git_folder::GitStore> = Box::new(git_folder::Unavailable);
+            app.manage(git_folder::GitFolders::new(list, store));
             let cwd = std::env::current_dir().unwrap_or_default();
             let files = openable_paths(std::env::args(), &cwd);
             app.state::<Grants>().grant(&files);

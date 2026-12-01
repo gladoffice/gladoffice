@@ -733,6 +733,20 @@ export const en = {
   versionsLoadFailed: 'Version history could not load: {error}',
   versionKeepFailed: 'Could not keep a version of {name}: {error}',
   versionMissing: 'This version is no longer stored on this device.',
+  // Git folders (docs/spec/git-folder.md), the desktop app
+  gitFolderEnable: 'Keep history in a folder…',
+  gitFolderPickHolder: 'Pick the folder that holds {name}, or a folder above it.',
+  gitFolderLarge:
+    '{name} has a large file ({size}). Its history keeps a full copy of each change, so the folder grows by that much each time.',
+  saveWithNoteMenu: 'Save with note…',
+  saveWithNote: 'Save with note',
+  saveNote: 'Note',
+  versionEditNote: 'Edit note…',
+  versionNote: 'Note',
+  settingsAskNote: 'Ask for a note when saving',
+  gitFolderDisable: 'Stop keeping history',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   // Inspect document (docs/spec/office-hidden-data.md, Editors)
   inspectDocumentMenu: 'Inspect document…',
   inspectDocument: 'Inspect document',

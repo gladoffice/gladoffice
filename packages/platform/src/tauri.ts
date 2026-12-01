@@ -21,6 +21,7 @@ import type {
 } from './types'
 import type { PlatformOptions } from './platform'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
+import { tauriGitFolder } from './tauri-git'
 
 interface TauriInternals {
   invoke<T>(
@@ -456,6 +457,7 @@ export function tauriPlatformOptions(): PlatformOptions {
     keychain: tauriKeychain,
     fetch: desktopFetch,
     app: 'desktop',
+    gitFolder: tauriGitFolder(invoke),
   }
 }
 

@@ -813,6 +813,29 @@ describe('workspace control', () => {
     })
   })
 
+  it("a bridge caller's tab_execute tells the shell of an outside edit; the dock's does not", async () => {
+    // docs/spec/git-folder.md, AI edits
+    const { host } = setup()
+    const outsideEdit = vi.fn()
+    const withHook = { ...host, outsideEdit }
+    const bridge = createWorkspaceControl(withHook, { caller: 'bridge' })
+    expect(
+      await bridge.call('tab_execute', { tabId: 'b', tool: 'append', input: {} }),
+    ).toMatchObject({ ok: true })
+    expect(outsideEdit).toHaveBeenCalledWith('b', 'append')
+    // a call that changed nothing (a read) is no edit
+    const surface = await withHook.surface('b')
+    vi.mocked(surface!.execute).mockResolvedValueOnce({
+      ok: true,
+      value: { output: 'read', summary: 'Read' },
+    })
+    await bridge.call('tab_execute', { tabId: 'b', tool: 'design_read', input: {} })
+    expect(outsideEdit).toHaveBeenCalledTimes(1)
+    const dock = createWorkspaceControl(withHook, { caller: 'dock', tabId: 'b' })
+    await dock.call('tab_execute', { tabId: 'b', tool: 'append', input: {} })
+    expect(outsideEdit).toHaveBeenCalledTimes(1)
+  })
+
   it('a bridge caller gets compact JPEG pictures unless it asks for full ones', async () => {
     const { host, surfaces } = setup()
     const picture = { base64: 'YmlnIHBuZw==', mime: 'image/png' as const }

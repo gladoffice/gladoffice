@@ -6,6 +6,10 @@ Owner decision, 2026-11-22: Alpha. Every save of a document keeps a local copy o
 saved, and the user can list the versions of the open document, preview one, restore one and,
 where an editor already compares documents, compare one with the current document. The shell keeps version bytes on this device.
 
+In the desktop app a document in a **git folder** keeps its versions in the folder's git
+history instead, and this dialog lists those, with their messages, notes and what each
+changed ([git-folder.md](git-folder.md), Version history in a git folder).
+
 ## Where it lives
 
 One place, the shell: `apps/web/src/versions/` (the store and the actions) and

@@ -705,6 +705,20 @@ export default {
   versionsLoadFailed: '버전 기록을 불러올 수 없습니다: {error}',
   versionKeepFailed: '“{name}”의 버전을 기록에 보관할 수 없습니다: {error}',
   versionMissing: '이 버전은 더 이상 이 기기에 저장되어 있지 않습니다.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Keep history in a folder…',
+  gitFolderPickHolder: 'Pick the folder that holds {name}, or a folder above it.',
+  gitFolderLarge:
+    '{name} has a large file ({size}). Its history keeps a full copy of each change, so the folder grows by that much each time.',
+  saveWithNoteMenu: 'Save with note…',
+  saveWithNote: 'Save with note',
+  saveNote: 'Note',
+  versionEditNote: 'Edit note…',
+  versionNote: 'Note',
+  settingsAskNote: 'Ask for a note when saving',
+  gitFolderDisable: 'Stop keeping history',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: '글꼴 포함',
   fontEmbedList: '포함할 글꼴',

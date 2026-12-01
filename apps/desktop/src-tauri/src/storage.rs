@@ -136,6 +136,10 @@ mod run {
             updates.forget();
         }
         app.state::<crate::Grants>().forget();
+        // the folders with history are forgotten; their repositories stay (git-folder.md)
+        if let Some(git) = app.try_state::<crate::git_folder::GitFolders>() {
+            git.forget();
+        }
         webview.clear_all_browsing_data().map_err(|error| error.to_string())
     }
 }

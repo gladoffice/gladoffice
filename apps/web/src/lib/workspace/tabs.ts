@@ -256,6 +256,8 @@ export function fileMenuState(
       : [],
     // a viewer never saves its file: no versions (docs/spec/version-history.md)
     ...(isViewer(tab.kind) ? {} : { versionHistory: t('versionHistoryMenu') }),
+    // a document in a git folder (docs/spec/git-folder.md, Save with note)
+    ...(tab.inGitFolder && !isViewer(tab.kind) ? { saveWithNote: t('saveWithNoteMenu') } : {}),
     // a package folder: the desktop app only, never a browser (shell.md, New and Open with)
     ...(platform.app === 'desktop' ? { openFolder: t('openFolderMenu') } : {}),
     // the types Save As lists, as the command search's "Save as <type>" entries

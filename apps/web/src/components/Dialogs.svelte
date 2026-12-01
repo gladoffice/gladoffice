@@ -197,7 +197,30 @@
       <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}
       ></button>
     </div>
-    <p id="confirm-message">{dialogs.confirm?.message ?? ''}</p>
+    {#if dialogs.confirm?.field}
+      <!-- askText: one short text (a version's note; docs/spec/git-folder.md) -->
+      <label class="confirm-field" id="confirm-message"
+        >{dialogs.confirm.field.label}<input
+          type="text"
+          maxlength="200"
+          bind:value={
+            // the dialog may close (and its field go) before the input is torn down
+            () => dialogs.confirm?.field?.value ?? '',
+            (value) => {
+              if (dialogs.confirm?.field) dialogs.confirm.field.value = value
+            }
+          }
+          onkeydown={(event) => {
+            // Enter is the dialog's primary action, never the header's close (git-folder.md)
+            if (event.key !== 'Enter' || event.isComposing) return
+            event.preventDefault()
+            confirmDialog?.close('confirm')
+          }}
+        /></label
+      >
+    {:else}
+      <p id="confirm-message">{dialogs.confirm?.message ?? ''}</p>
+    {/if}
     <div class="gladoffice-dialog-actions">
       <button value="cancel">{t('cancel')}</button>
       <button value="confirm" class="gladoffice-dialog-primary"
@@ -335,6 +358,13 @@
 </dialog>
 
 <style>
+  .confirm-field {
+    display: grid;
+    gap: 4px;
+    margin: var(--space-4) 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
   .save-format-fonts {
     margin-top: var(--space-4);
   }

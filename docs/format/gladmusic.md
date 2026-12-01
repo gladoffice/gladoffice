@@ -427,6 +427,9 @@ Keep the file's line ends as GladOffice writes them (LF) and let git diff it as 
 The title is in `meta.title`; nothing is taken from the file name, so renaming or moving a
 file changes none of its bytes.
 
+In the desktop app's git folders a `.gladmusic` stays a single file and each save is a
+version ([docs/spec/git-folder.md](../spec/git-folder.md)).
+
 ## Versions and extensions
 
 `schema` is the major version and the optional `minor` the minor one; this version is 2.0

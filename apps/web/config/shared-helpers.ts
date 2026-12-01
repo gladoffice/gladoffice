@@ -164,6 +164,15 @@ export const versionHistory =
   /\/apps\/web\/src\/(?:versions\/(?:store|actions)\.ts|components\/VersionHistoryDialog\.svelte)(?:\?|$)/
 
 /**
+ * Git folders (docs/spec/git-folder.md), the desktop app only: ONE lazy chunk, `git-folder`,
+ * loaded only where `platform.gitFolder` exists (a save, a mount, an AI session, Version
+ * history). Apart from `version-history`, so a browser's first save never loads it or the
+ * package-folder code it uses.
+ */
+export const gitFolder =
+  /\/apps\/web\/src\/git-folder\/(?:shell|commit|messages|ai-commits)\.ts(?:\?|$)/
+
+/**
  * Same file in several windows (docs/spec/shell.md): the lock code and its read-only strip as
  * ONE lazy chunk, `file-lock`, loaded with the session's first file once the tab has opened;
  * in no first open and not in the shell's initial JavaScript (`fileLockErrors` in

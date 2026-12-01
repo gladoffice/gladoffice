@@ -176,6 +176,13 @@ export interface WorkspaceControlHost {
   surface(tabId: string, signal?: AbortSignal): Promise<AgentSurface | undefined>
   /** The tab's own dock conversation is running. */
   conversing(tabId: string): boolean
+  /**
+   * An outside agent (a bridge caller) ran `tool` in the tab: in a git folder its edits
+   * become their own version (docs/spec/git-folder.md, AI edits).
+   */
+  outsideEdit?(tabId: string, tool: string): void
+  /** That outside agent's run on the tab ended: its pending edits are a version now. */
+  outsideEditEnd?(tabId: string): void
 }
 /**
  * Who calls. `dock`: the in-app dock of one tab; a destructive call runs only after
@@ -317,6 +324,8 @@ export function createWorkspaceControl(
     if (!run) return false
     held.delete(tabId)
     await run.surface.endRun({ runId: run.runId }).catch(() => undefined)
+    // an outside agent's run ended: its edits become their version now (git-folder.md)
+    if (bridge) host.outsideEditEnd?.(tabId)
     return true
   }
   const started = async (tabId: string, signal?: AbortSignal) => {
@@ -683,6 +692,8 @@ export function createWorkspaceControl(
       if (!reply.ok && (reply.code === 'disposed' || reply.code === 'timeout'))
         held.delete(target.id)
       const result = unwrap(reply)
+      // only a call that changed the document is an outside edit (git-folder.md, AI edits)
+      if (bridge && result.mutated) host.outsideEdit?.(target.id, call.name)
       // an outside harness passes pictures on to a model with a result size limit
       if (bridge && input.pictures !== 'full' && result.images?.length)
         return { ...result, images: await Promise.all(result.images.map(compact)) }

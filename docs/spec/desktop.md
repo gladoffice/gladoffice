@@ -9,7 +9,8 @@ everything a document needs to open, edit, convert and save works offline once t
 installed. Related specs: [desktop-file-access.md](desktop-file-access.md),
 [desktop-network.md](desktop-network.md), [desktop-atomic-save.md](desktop-atomic-save.md),
 [desktop-verification.md](desktop-verification.md), [desktop-ci.md](desktop-ci.md),
-[desktop-native-notices.md](desktop-native-notices.md), the shared crate with the mobile
+[desktop-native-notices.md](desktop-native-notices.md), git folders (a folder's history in
+git, Alpha) in [git-folder.md](git-folder.md), the shared crate with the mobile
 app in [mobile.md](mobile.md), and the connector sidecar in
 [agent-connector.md](agent-connector.md#desktop-app).
 
@@ -113,6 +114,10 @@ All of this already exists and is unchanged by the Alpha work:
 - **Open and save** through the native dialogs, saving in place with atomic writes, and
   only on paths the user granted ([desktop-file-access.md](desktop-file-access.md),
   [desktop-atomic-save.md](desktop-atomic-save.md)).
+- **Git folders** (Alpha, owner decision, 2026-12-01; [git-folder.md](git-folder.md)): a
+  folder the user turns history on for is one git repository (gitoxide, in the app); saves
+  there are versions (a package folder's as its files), and Version history reads the
+  folder's history; Alpha never replaces a file for it. macOS shows the document folders as single documents (`src-tauri/Info.plist`).
 - **One instance.** A second launch hands its files to the running window
   (`tauri-plugin-single-instance`) and exits. So the same-file lock (shell.md, Same file in
   several windows) is always granted here: a file already open switches to its tab.
@@ -501,6 +506,10 @@ Measured on Linux, 2026-11-10 (`next` at `ebb9f55367` plus this work):
 | AppImage (also carries WebKitGTK and its libraries)         | 280 MiB             |
 | NSIS installer                                              | 198 MiB             |
 | Converter package release asset (`convert-20261113.tar.gz`) | 109 MB              |
+
+Git folders' `gix` (2026-12-01, [git-folder.md](git-folder.md)) adds about 1.6 MB to the app
+binary: a release build of the same profile (`opt-level = "s"`, LTO, stripped) with the git
+layer's calls is 1,914,560 B against 296,688 B without, on Linux.
 
 Without the converter, OCR and Remove Background the packages would be about 170 MB
 smaller; downloading them on first launch was rejected (What the app carries).

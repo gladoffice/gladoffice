@@ -456,6 +456,7 @@
         "@gladoffice/docs-core": "*",
         "@gladoffice/ebook": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladsheet": "*",
         "@gladoffice/html2docx": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/image-editor": "*",

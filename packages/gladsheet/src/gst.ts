@@ -6,45 +6,14 @@ import { colLetters, colNumber } from './a1'
 import { GladsheetError, type GladsheetIssue } from './errors'
 import { ID, freshId } from './ids'
 import { isRow, type Cell, type Row, type RowItem, type Section, type Sheet } from './model'
+import { kvEmit, kvParse } from './kv'
 
 export const REL_BASE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
 /** runs of empty rows up to this long get row blocks of their own; longer runs are `gap <n>` */
 export const SMALL_GAP = 32
 
-// ---- key=value lists ----
-const KV = /([^\s="{}]+)=("(?:[^"\\]|\\.)*"|[^\s"{}]*)/y
-
-export function kvEmit(d: Record<string, string>): string {
-  return Object.entries(d)
-    .map(([k, v]) => `${k}=${v === '' || /[\s"{}\\]/.test(v) ? JSON.stringify(v) : v}`)
-    .join(' ')
-}
-
-/** Parse `k=v k="v w"`; undefined when the text is not such a list. */
-export function kvParse(s: string): Record<string, string> | undefined {
-  const d: Record<string, string> = {}
-  let i = 0
-  while (i < s.length) {
-    KV.lastIndex = i
-    const m = KV.exec(s)
-    if (!m) return undefined
-    let v = m[2]!
-    if (v.startsWith('"')) {
-      try {
-        v = JSON.parse(v) as string
-      } catch {
-        return undefined
-      }
-    }
-    d[m[1]!] = v
-    i = KV.lastIndex
-    if (i < s.length) {
-      if (s[i] !== ' ') return undefined
-      i++
-    }
-  }
-  return d
-}
+// ---- key=value lists (kv.ts, which sniff.ts shares) ----
+export { kvEmit, kvParse }
 
 // ---- values ----
 export const NUMBER = /^-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/
