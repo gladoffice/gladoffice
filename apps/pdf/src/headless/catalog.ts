@@ -14,6 +14,7 @@ import {
   PDF_FIELDS_SET_TOOL,
 } from '../app/ai/form-fill';
 import { PDF_PAGE_TOOL_CATALOG } from '../app/ai/page-operation-catalog';
+import { PDF_WATERMARK_TOOL } from '../app/ai/op-schema';
 import {
   MAX_OUTPUTS,
   PDF_PAGES_EXTRACT_TOOL,
@@ -172,6 +173,9 @@ export function pdfOpCatalogBody(): OpCatalogBody {
   };
   return body;
 }
+
+/** An editor-only op the outside guide documents. */
+export { PDF_WATERMARK_TOOL };
 
 /** One op's usage line, as a rejection gives it. */
 export function pdfOpUsage(op: PdfHeadlessOp): string {

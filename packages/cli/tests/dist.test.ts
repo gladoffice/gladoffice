@@ -5,8 +5,11 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { brotliDecompressSync } from 'node:zlib'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { readWav } from '@gladoffice/audio-core/wav'
+import { buildGuideLexicon } from '../guide-lexicon.mjs'
 import { tempDir } from './helpers'
 
 const here = resolve(__dirname, '..')
@@ -25,6 +28,28 @@ describe('the built package', () => {
     // bin/gladoffice builds dist/ in a checkout when it is missing or stale
     const built = spawnSync(process.execPath, [bin, '--version'], { encoding: 'utf8' })
     expect(built.status, built.stderr).toBe(0)
+  })
+
+  it('searches the shipped guide and lexicon in Chinese', () => {
+    const result = cli(['guide', 'search', '水印'], tempDir())
+    expect(result.json.detail.matches).toContainEqual(
+      expect.objectContaining({ domain: 'pdf', op: 'pdf_watermark_add' }),
+    )
+  })
+
+  it('ships a current guide lexicon under 1 MiB without the template shards', async () => {
+    const table = readFileSync(join(dist, 'guide-lexicon.json.br'))
+    expect(table.length).toBeLessThan(1024 * 1024)
+    expect(existsSync(join(dist, 'lexicon'))).toBe(false)
+    const guide = pathToFileURL(join(dist, 'lazy-commands-guide-run.mjs')).href
+    const { guideTermMatcher } = (await import(
+      /* @vite-ignore */ guide
+    )) as typeof import('../src/commands/guide-run')
+    const current = JSON.stringify(await buildGuideLexicon(await guideTermMatcher()))
+    expect(
+      brotliDecompressSync(table).toString('utf8') === current,
+      'rebuild the CLI to refresh its guide lexicon',
+    ).toBe(true)
   })
 
   it('loads no CommonJS-only chunk with import(), whose named exports would be missing', () => {
@@ -53,7 +78,7 @@ describe('the built package', () => {
       expect(readFileSync(join(dist, page), 'utf8'), page).not.toMatch(/opencc|createSourceFile/)
   })
 
-  it('the bundle ships both skills', () => {
+  it('npm packs both skills and the guide lexicon without shards', () => {
     const repo = resolve(here, '../..')
     const files = [
       'gladoffice/SKILL.md',
@@ -78,6 +103,8 @@ describe('the built package', () => {
     const out = JSON.parse(pack.stdout) as Packed[] | Record<string, Packed>
     const packed = (Array.isArray(out) ? out : Object.values(out))[0]!.files.map((f) => f.path)
     for (const file of files) expect(packed).toContain(`dist/skills/${file}`)
+    expect(packed).toContain('dist/guide-lexicon.json.br')
+    expect(packed.filter((file) => file.startsWith('dist/lexicon/'))).toEqual([])
   }, 120_000)
 
   it('the bundle carries the website runtimes its HTML export writes, as scripts', () => {

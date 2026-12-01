@@ -305,9 +305,34 @@ fraction)` (the range from the schema's bounds or the description's "a to b", th
   `--json`). The Music and Sheets guides resolve former op names to their canonical
   entries. Every domain's guide shares one field-notation line and one examples renderer
   (`FIELD_NOTATION`, `groupExamples` in `packages/cli/src/op-catalog.ts`).
+- **Search.** `gladoffice guide search "<words>"` and MCP `guide` with `query`
+  search the installed domains in one call. Each case-insensitive query word must
+  match a word prefix. The CLI build derives one Brotli-compressed offline table from the
+  shared template lexicon. It keeps all languages for a concept when its English name or
+  an English synonym occurs as a word or phrase in the index, and includes the PDF editor's
+  translated watermark labels.
+  Op and group names rank above descriptions, fields, notes and examples.
+  A group description leads to the group guide.
+  The first ten results give the domain, group, op, one-line summary and
+  `guide(domain, topic)` call. Group matches have no op. Standalone guides and long
+  topics have no op or group.
+  `--json` exposes the list as `detail.matches`. An empty list points back to `guide()`.
+  The index comes from the same catalogues and topics as the browsing guide.
 
 Acceptance includes `music and sheets guides return canonical entries for the former op names`
 (`packages/cli/tests/guide.test.ts`).
+
+Search acceptance (`packages/cli/tests/guide-search.test.ts`):
+`finds the PDF watermark op in English and Chinese and opens its guide`,
+`finds both Sheets AutoFit ops first`,
+`ranks name and group prefixes before guide text and returns at most ten matches`,
+`finds fields, examples and long topics`,
+`returns an empty result with a hint to run guide without arguments`.
+MCP acceptance (`packages/cli/tests/mcp.test.ts`):
+`searches with guide query and opens the returned topic`.
+Packaged acceptance (`packages/cli/tests/dist.test.ts`):
+`ships a current guide lexicon under 1 MiB without the template shards`,
+`searches the shipped guide and lexicon in Chinese`.
 
 Acceptance (`packages/cli/tests/guide-completeness.test.ts`):
 `every numeric op field documents its unit and range` (the failure lists every offender

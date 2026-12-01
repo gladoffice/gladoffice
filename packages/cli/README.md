@@ -32,6 +32,8 @@ item with its status. `skill install` and `mcp install` (below) do one part each
 Every edit is the same loop: **read** (ids and indexes) → **apply** a batch
 of ops → **check** → **re-read**. `gladoffice guide <domain>` prints the op
 reference, generated from the same schemas `apply` validates against.
+Search across domains with `gladoffice guide search "<words>"` or the MCP `guide`
+tool's `query` parameter, then follow a match's guide call.
 
 ```
 gladoffice info report.docx
@@ -59,6 +61,8 @@ gladoffice export deck.pdf --to png                         # makes it: convert,
 gladoffice guide export                                     # every route (source → targets → command) and the batch categories
 
 gladoffice guide slides                                     # op groups; `guide slides setText` for one op
+gladoffice guide search "水印" --json                        # ranked matches from the op and topic guides
+gladoffice guide --query "autofit"                          # search using the query flag
 gladoffice guide style ukiyo-e --lang fr                   # a visual style's brief: tone of copy, layout tendency, what to avoid
 gladoffice guide style de-stijl --prompt --kind poster     # the style's full prompt, as the in-app AI gets it from style_prompt
 gladoffice slides read deck.pptx [--slide 0] [--full] [--layouts] --units in --json   # ids, geometry, text, effective styles
