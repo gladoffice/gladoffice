@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 export const corpusDirs: string[]
+export const OFFICE_CORPUS: string
+export function mainCheckoutParent(): string
 export function corpusFiles(pattern: RegExp, dirs?: string[]): string[]
 export function noteProgress(file: string): void
 export class CorpusTimeout extends Error {}

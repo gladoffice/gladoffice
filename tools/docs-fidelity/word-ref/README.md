@@ -151,9 +151,10 @@ printer "Microsoft Print to PDF" (Windows Features, if Settings does not list it
 ## Import the results
 
 ```bash
-# the first set, to the master corpus copy next to the main checkout (worktrees link to it)
-node tools/docs-fidelity/word-ref/make-kit.mjs import <kit folder or its out/> --dest ../tmp/office-corpus/word-pdf
-bun run corpus:fetch --from ../tmp/office-corpus --no-download      # in a worktree: hard links
+# from the main checkout, import the first set into the master corpus copy
+node tools/docs-fidelity/word-ref/make-kit.mjs import <kit folder or its out/> --dest ../fixtures-local/office-corpus/word-pdf
+# from a worktree, hard-link from the master corpus copy
+bun run corpus:fetch --from /path/to/fixtures-local/office-corpus --no-download
 # or straight into this checkout
 node tools/docs-fidelity/word-ref/make-kit.mjs import <kit folder or its out/>
 ```
@@ -167,8 +168,9 @@ it import nothing and exit 1 (run the converter again, it resumes; or `--allow-m
 exists is not overwritten without `--force`.
 
 `fixtures/corpus/word-pdf/` is git-ignored like the rest of the corpus. Keep **two copies** of every
-set: the master copy under `../tmp/office-corpus/word-pdf/` and the kit folder, with its `out\`, on the
-Windows disk. Both are the only source: re-making a set needs a Windows machine with Word.
+set: the master copy under `../fixtures-local/office-corpus/word-pdf/` and the kit folder, with
+its `out\`, on the Windows disk. Both are the only source: re-making a set needs a Windows machine
+with Word.
 
 ### The first batch
 

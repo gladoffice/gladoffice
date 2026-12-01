@@ -11,11 +11,24 @@
  */
 import { appendFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { mkdtempSync, rmSync } from 'node:fs'
-import { delimiter, join } from 'node:path'
+import { delimiter, dirname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
 
 export const corpusDirs = (process.env.CORPUS_DIRS ?? '').split(delimiter).filter(Boolean)
+
+const ROOT = resolve(import.meta.dirname, '../..')
+export const OFFICE_CORPUS = 'fixtures-local/office-corpus'
+
+/** Base for local folders shared by the main checkout and its worktrees. */
+export function mainCheckoutParent() {
+  const common = spawnSync(
+    'git',
+    ['-C', ROOT, 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+    { encoding: 'utf8' },
+  )
+  return dirname(common.status === 0 ? dirname(common.stdout.trim()) : ROOT)
+}
 
 /**
  * Files under `dirs` whose name matches `pattern`, sorted, capped at CORPUS_LIMIT. Symlinks are

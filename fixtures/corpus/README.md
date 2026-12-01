@@ -57,8 +57,8 @@ converter's `log.tsv` and the machine's `env.txt` and font lists. The PDFs are *
 corpus files**, so they carry the same licence caveats (test data on a developer's machine only,
 never committed, packed or shipped), and they are **not re-fetchable**: making them again needs
 Windows and Word (`tools/docs-fidelity/word-ref/README.md`: build a kit, run it, import it). Keep
-the master copy next to the other corpus copy (`../tmp/office-corpus/word-pdf/`) and the kit
-folder, with its `out\`, on the Windows disk.
+the master copy in `../fixtures-local/office-corpus/word-pdf/` beside the main checkout and the
+kit folder, with its `out\`, on the Windows disk.
 
 `bun run corpus:fetch --from <dir>` hard-links `<dir>/word-pdf/` too when it exists (the whole
 folder; `--kind word-pdf` takes only that). Nothing else brings it. A set's files are never edited

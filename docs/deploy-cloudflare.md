@@ -60,7 +60,7 @@ The desktop release assets and the secrets below need the repository.
   GitHub Environment `production`, never into the repository's secrets (the next section).
 - Set the desktop secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` and
   `APT_GPG_PRIVATE_KEY` (docs/spec/desktop.md, Owner steps for updates). Back up
-  `../tmp/desktop-updates/keys/` offline first.
+  `../keep/desktop-updates/keys/` offline first.
 
 ### The `production` environment (deploy from GitHub Actions)
 

@@ -15,5 +15,7 @@ The opt-in corpus sweeps over real files (`docs/spec/architecture.md` › Corpus
   or over `fixtures/corpus` when `CORPUS_DIRS` is not set (a `word-pdf/` folder is never walked).
   The plain `vitest` runs of the
   apps stay opt-in: without `CORPUS_DIRS` their corpus tests are skipped.
+- `office-manifest.ts`: reads the manifest for the `.gladdoc` and `.gladsheet` sweeps from
+  their directory argument or from `../fixtures-local/office-corpus` beside the main checkout.
 
 Tests: `node --test tools/tests/corpus-fetch.test.mjs tools/tests/corpus-roundtrip.test.mjs`.

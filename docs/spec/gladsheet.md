@@ -291,9 +291,10 @@ temporary repository, skipped without `git`):
 and writes a formula pointing into the sheet in the same save; a review issue must name the
 cell, `Summary!D9`),
 `a one-cell edit through the engine changes one line and no ids`.
-The Excel corpus sweep is a tool, `packages/gladsheet/tools/excel-corpus.ts` (`tmp/office-corpus`,
-`confidence=high` xlsx, read-only; a table per feature flag); a fix it leads to gets a small
-synthetic test.
+The Excel corpus sweep is a tool, `packages/gladsheet/tools/excel-corpus.ts` (read-only
+`confidence=high` xlsx, a table per feature flag); a fix it leads to gets a small synthetic test.
+`sweeps the default corpus beside the main checkout` (`tests/corpus-cli.test.ts`) uses
+`../fixtures-local/office-corpus` when no directory is passed.
 Format page: `docs/format/gladsheet.md`'s examples open with the real reader and its tables
 match the code.
 

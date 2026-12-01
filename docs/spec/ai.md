@@ -1792,8 +1792,8 @@ file by its bytes when its extension says another kind`). The package limits are
     the op does. Measured 2026-11-24: in the 32 repository fixtures it names 12 lines, all
     set as headings by hand (section labels, enlarged titles, an official document's
     masthead and title); in the first 400 files of the external Word corpus
-    (`tmp/office-corpus/`) 14 lines in 8 files, one of them a bold sentence without a full
-    stop.
+    (`../fixtures-local/office-corpus/`) 14 lines in 8 files, one of them a bold sentence without
+    a full stop.
 - **The header row** of a sheet, for the two checks below: its first row with two filled
   cells (title rows above it are skipped), or its first filled row when no row has two.
 - **`sheet check` `mixed_types`** (warning). A numeric column with stray text: under a
