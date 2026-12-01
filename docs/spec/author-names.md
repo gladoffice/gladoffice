@@ -15,20 +15,20 @@ a Claude model is named there (owner decision, 2026-11-30).
 - A work made by two models names both, joined by `+`, each in its own full form:
   `Claude Fable 5.2 high + Claude Opus 5.5 high`, `Claude Opus 5.5 medium + GPT 6.1 Sol high`.
 - The effort is the one the model actually ran at, taken from evidence (the session records,
-  a delivery's report), never guessed. Where it is not known, the item stays as it was and
-  is listed by name in `tools/author-effort-unknown.json` until the owner decides; nothing
-  else may skip the rule.
+  a delivery's report). An author with no recorded effort means medium (owner, 2026-12-01:
+  our Claude models ran at medium unless an effort was set), so `Opus 5.5` is written
+  `Claude Opus 5.5 medium`. No item may skip the rule.
 - Other makers keep their own forms (`GPT 6.2 Astra xhigh`, `Kimi K3 max`, a composer's name).
   A person named Claude (`Claude Debussy`) is not a model: only a name with a family word, or
   `Claude` alone, is checked.
 
 ## Where it is enforced
 
-- `tools/author-names.mjs` holds the rule (`claudeNameProblem`) and reads the allow-list.
+- `tools/author-names.mjs` holds the rule (`claudeNameProblem`).
 - `bun run check:author-names` (`tools/check-author-names.mjs`) reads every template, the
   picture manifest, the music library's pieces and catalogues, the SVG library index and
   bundles (when fetched), the SVG samples and the 3D scenes, and fails on a Claude name that
-  breaks the form and is not on the allow-list.
+  breaks the form.
 - The template validator (`packages/templates/scripts/validate-core.mjs`, `authorProblem`),
   the music library import (`authorName`) and the SVG asset import refuse such a name when
   they write it; the sound effects and instruments are checked by music-core's tests.
@@ -53,8 +53,7 @@ author filter.
 
 - `tools/tests/check-author-names.test.mjs`: `a Claude name needs the family, the version
 and the effort`, `a two-model name is checked part by part`, `other makers and people
-named Claude pass`, `an unknown item passes only when the allow-list names it with its
-current author`, `every library in the repository passes`.
+named Claude pass`, `every library in the repository passes`.
 - `packages/artboard/src/gallery/models.test.ts`: `a model is its author without the
 effort`, `lists each model once with the count summed over its efforts`, `the effort
 button lists the full authors`, `a chosen model keeps every effort of it`, `turning the
@@ -65,6 +64,6 @@ effort`.
 - `packages/music-library/tests/import.test.ts`: `the import refuses a Claude name without
 its effort`.
 - `packages/music-core/tests/sfx.test.ts`: `every Claude author of a sound or an instrument
-is in full or on the allow-list`.
+is in full`.
 - `tools/svg-assets/tests/import.test.mjs`: `the import refuses a Claude author without
 its effort`.
