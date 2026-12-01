@@ -2,7 +2,7 @@
 import { basename, dirname, extname, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
-import { describeAudio } from '@gladoffice/audio-core/inspect'
+import { DEFAULT_LOUDNESS_TARGET, describeAudio } from '@gladoffice/audio-core/inspect'
 import { applyAudioOps } from '@gladoffice/audio-core/ops'
 import {
   AUDIO_CHECKS,
@@ -208,7 +208,21 @@ async function apply(
     ...(quiet ? { counts } : { records: result.summary }),
     seconds: Math.round((doc.length / doc.sampleRate) * 1000) / 1000,
     check,
+    ...(result.normalization
+      ? {
+          normalization: result.normalization.map(({ requested, measured }) => ({
+            requested_peak_dbfs: requested,
+            measured_peak_dbfs: measured,
+          })),
+        }
+      : {}),
   }
+  const peak = result.normalization?.at(-1)
+  const db = (value: number, precision: number) => value.toFixed(precision).replace('-', '−')
+  const peakSummary =
+    peak && peak.measured === Math.round(peak.requested * 10) / 10
+      ? ` Requested peak ${db(peak.requested, 1)} dBFS achieved. The separate loudness check compares the mix with its default ${db(DEFAULT_LOUDNESS_TARGET, 0)} LUFS target.`
+      : ''
   if (flagBool(args, 'dry-run'))
     return done({
       summary: `dry run: ${applied} op(s) applied, nothing written`,
@@ -239,7 +253,7 @@ async function apply(
     )
   await writeChecked(output, await encodeMix(doc, target, bitsFlag(args) ?? bits))
   return done({
-    summary: `applied ${applied} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}`,
+    summary: `applied ${applied} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}${peakSummary ? `.${peakSummary}` : ''}`,
     outputPath: output,
     detail: { ...detail, hint: 'run `gladoffice audio read` to confirm' },
     ...(warnings.length ? { warnings } : {}),

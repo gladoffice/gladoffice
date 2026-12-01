@@ -588,6 +588,11 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   when most of it is clicky. The sections cover the track from 0 to its end with no gaps. The op guide's
   `gain`, `silence`, `delete`, `loudnessMatch` and `noiseReduction` notes and the read's
   tool description point at them.
+  After normalization, the apply result reports the requested and measured peak of
+  the affected audio in dBFS. The default mix loudness check is a separate −16 LUFS
+  target. Acceptance (`packages/cli/tests/audio.test.ts`):
+  `audio_apply reports the measured normalization peak separately from mix loudness`.
+
 - **CLI and MCP**: `audio_read`, `audio_apply`, `audio_check` and `audio_render` (WAV,
   FLAC, MP3), and `guide("audio", <group>)`. WAV and FLAC open in Node. Every other sound
   file (MP3, M4A/AAC, Ogg Vorbis, Opus, the sound of an MP4 or WebM) is decoded by the
