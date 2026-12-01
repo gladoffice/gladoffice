@@ -49,10 +49,10 @@ const px = (max: number) => z.number().min(0).max(max).describe('px')
 const insets = (min: number) =>
   z
     .object({
-      t: z.number().min(min).max(2000),
-      r: z.number().min(min).max(2000),
-      b: z.number().min(min).max(2000),
-      l: z.number().min(min).max(2000),
+      t: z.number().min(min).max(2000).describe('px'),
+      r: z.number().min(min).max(2000).describe('px'),
+      b: z.number().min(min).max(2000).describe('px'),
+      l: z.number().min(min).max(2000).describe('px'),
     })
     .strict()
     .describe('px; l is the start side (the right on a right-to-left page)')
@@ -114,7 +114,7 @@ export const LAYOUT_OP_SCHEMAS = {
         .max(10_000)
         .nullable()
         .optional()
-        .describe('fill share; null removes it'),
+        .describe('fill share, a ratio among the growing siblings; null removes it'),
       minWidth: nullablePx.optional(),
       maxWidth: nullablePx.optional(),
       minHeight: nullablePx.optional(),
@@ -150,9 +150,14 @@ export const LAYOUT_OP_SCHEMAS = {
         .optional()
         .describe('true: the whole override; or field paths (fontSize, layout.width, …); first'),
       hidden: z.boolean().optional(),
-      index: z.number().int().min(0).optional().describe('its place among the laid-out siblings'),
-      x: z.number().optional().describe('px, in its parent; out of the flow only'),
-      y: z.number().optional().describe('px, in its parent; out of the flow only'),
+      index: z
+        .number()
+        .int()
+        .min(0)
+        .optional()
+        .describe('0-based index: its place among the laid-out siblings'),
+      x: z.number().optional().describe('px, any value, in its parent; out of the flow only'),
+      y: z.number().optional().describe('px, any value, in its parent; out of the flow only'),
       width: z.number().positive().max(20_000).optional().describe('px; fixed sizing only'),
       height: z.number().positive().max(20_000).optional().describe('px; fixed sizing only'),
       fontSize: z.number().min(1).max(999).optional().describe('px; text'),

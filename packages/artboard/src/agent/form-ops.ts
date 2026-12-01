@@ -66,12 +66,20 @@ const FIELDS = {
     ),
   value: z
     .union([z.string().max(10_000), z.number()])
-    .describe("the initial value (a number input's a number, a select's one of its options)"),
+    .describe(
+      "the initial value: a number input's any number in its own units, a select's one of its options",
+    ),
   placeholder: z.string().max(200),
   checked: z.boolean().describe('checkbox and radio'),
   step: z.number().positive().describe("a number input's own units"),
-  min: z.number().nullable().describe('null removes it'),
-  max: z.number().nullable().describe('null removes it'),
+  min: z
+    .number()
+    .nullable()
+    .describe("a number input's lowest value, any number in its own units; null removes it"),
+  max: z
+    .number()
+    .nullable()
+    .describe("a number input's highest value, any number in its own units; null removes it"),
   options: z
     .array(z.string().trim().min(1).max(200))
     .min(1)
@@ -123,7 +131,7 @@ export const FORM_OP_SCHEMAS = {
         .optional()
         .describe("a group to put it in (a layout frame: in its flow); x/y are then the group's"),
       index: stackIndex.describe(
-        "its place among the page's or the parent's children (default: last)",
+        "0-based index: its place among the page's or the parent's children (default: last)",
       ),
       id: z.string().optional().describe('name the new element yourself (unique)'),
       ...boxFields,

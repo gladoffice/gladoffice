@@ -11,19 +11,19 @@ import { TABLE_ROW_OP_RUNS } from './table-row-ops'
 export const MORE_OP_RUNS = { ...LIST_OP_RUNS, ...TAB_OP_RUNS, ...TABLE_ROW_OP_RUNS }
 
 const LEVEL_SIGNATURE =
-  'format?: "decimal"|"upperRoman"|"lowerLetter"|"bullet"|… (a number style of the define dialogs), text?: "%1." (level text; %1…%9 = level counters; a bullet\'s symbol), start?: n(≥0), indentLeft?, hanging?: twips|"0.5in"'
+  'format?: "decimal"|"upperRoman"|"lowerLetter"|"bullet"|… (the number style of the list level: any of the define dialogs\'), text?: "%1." (any level text; %1…%9 = level counters; a bullet\'s symbol), start?: n(count ≥0), indentLeft?, hanging?: twips(any)|"0.5in"'
 
 export const MORE_OP_SIGNATURES: Record<string, string> = {
   setListLevel:
     '{ op: "setListLevel", target, level: n(0-8; 0 = top level, as docs read shows) }  // Change List Level: list items of the target move to that level; other blocks are left alone',
   defineList: `{ op: "defineList", target, levels: [{ ${LEVEL_SIGNATURE} }] (1-9, level 0 first) }  // Define New Multilevel List / Number Format: a new list definition; the target paragraphs become its items (list items keep their level, paragraphs start at 0, headings are skipped); levels not given continue the last one's format one indent step deeper`,
-  editListLevel: `{ op: "editListLevel", target, level?: n(0-8), ${LEVEL_SIGNATURE} }  // Adjust List Indents / Define on an existing list: rewrites one level (default: the first targeted item's) of the first targeted list item's definition; every list sharing that definition changes, as in Word`,
+  editListLevel: `{ op: "editListLevel", target, level?: n(level 0-8), ${LEVEL_SIGNATURE} }  // Adjust List Indents / Define on an existing list: rewrites one level (default: the first targeted item's) of the first targeted list item's definition; every list sharing that definition changes, as in Word`,
   setNumberingValue:
-    '{ op: "setNumberingValue", target, mode: "restart"|"continue", value?: n(≥0) }  // at the first targeted list item: restart = a new list from there starting at value (default 1); continue = join the list before it, a value then skips the count to it; later items of the same list follow',
+    '{ op: "setNumberingValue", target, mode: "restart"|"continue", value?: n(count ≥0) }  // at the first targeted list item: restart = a new list from there starting at value (default 1); continue = join the list before it, a value then skips the count to it; later items of the same list follow',
   setTabStops:
     '{ op: "setTabStops", target, set?: [{ position, alignment?: "left"|"center"|"right"|"decimal"|"bar", leader?: "none"|"dot"|"hyphen"|"underscore"|"heavy"|"middleDot" }], remove?: [position], clearAll?: true }  // Format › Tabs: positions are twips or "3cm" from the text column\'s left edge; set adds a stop or changes the one at that position (absent fields kept); remove takes stops away; clearAll removes them all; runs clearAll, remove, set in that order',
   setTableRowHeight:
-    '{ op: "setTableRowHeight", target, height: twips|"1cm"|null, rule?: "atLeast"|"exact", rows?: { from, to: n(0-based) } }  // Table Properties › Row › Specify height on all rows or rows from-to; null = automatic height; rule atLeast (default) grows with the text, exact clips it',
+    '{ op: "setTableRowHeight", target, height: twips(any)|"1cm"|null, rule?: "atLeast"|"exact", rows?: { from, to: n(0-based) } }  // Table Properties › Row › Specify height on all rows or rows from-to; null = automatic height; rule atLeast (default) grows with the text, exact clips it',
 }
 
 /** the ops guide's recipes, after the setList one */

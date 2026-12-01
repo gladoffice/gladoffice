@@ -37,6 +37,8 @@ export const DESIGN_OP_EXAMPLES: Partial<Record<string, string[]>> = {
   addQrCode: ['{"op":"addQrCode","page":0,"text":"https://example.com","x":1040,"y":480}'],
   formatParagraphs: ['{"op":"formatParagraphs","id":"body","spaceAfter":12}'],
   bulkCreate: ['{"op":"bulkCreate","page":0,"rows":[{"Name":"Ada"},{"Name":"Lin"}]}'],
+  // layout (websites and apps)
+  setConstraints: ['{"op":"setConstraints","id":"title","h":"left-right","v":"top"}'],
   // fly-through
   setFlyThrough: ['{"op":"setFlyThrough","kind":"road","theme":"neon"}'],
   // video

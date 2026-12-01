@@ -295,7 +295,42 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
       ['design', 'create', '--blank', '1920x1080', '--kind', 'deck', '--out', 'deck.glad'],
       dir,
     )
-    return { command: 'design', file: 'd.glad', groupFiles: { flyThrough: 'deck.glad' } }
+    // the layout ops are a website's or an app's: their examples run on a blank website
+    await ok(
+      cli,
+      ['design', 'create', '--blank', '1440x900', '--kind', 'site', '--out', 'site.glad'],
+      dir,
+    )
+    await ok(
+      cli,
+      [
+        'design',
+        'apply',
+        'site.glad',
+        '--ops',
+        ops(dir, [
+          {
+            op: 'addElement',
+            page: 0,
+            element: {
+              type: 'text',
+              id: 'title',
+              text: 'Title',
+              x: 80,
+              y: 60,
+              width: 600,
+              height: 80,
+            },
+          },
+        ]),
+      ],
+      dir,
+    )
+    return {
+      command: 'design',
+      file: 'd.glad',
+      groupFiles: { flyThrough: 'deck.glad', layout: 'site.glad' },
+    }
   },
 
   async text(dir) {
