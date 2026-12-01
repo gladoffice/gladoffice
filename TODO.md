@@ -28,6 +28,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] Back up `../keep/` and `../fixtures-local/` to the owner's external drive (2026-12-01)
 - [ ] Fix the flaky tests before the final run (2026-12-01) — PowerPoint import, dev server, agent dock Style, MIDI export and drawn-line geometry are fixed on `fix/flaky-tests`. The image-editor teardown fix is on `fix/image-editor-teardown`.
 - [ ] Desktop file associations (format audit A7) in the desktop build (2026-12-01) — spec: docs/spec/desktop.md
+- [ ] Before the final E2E: re-measure first-open and common-action loads (check-web-build plus the actions table) and keep asset totals within their limits; fix only real regressions, no proactive regrouping (owner, 2026-12-01).
 
 **C. Content in progress**
 
@@ -843,7 +844,6 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
-- [ ] First-open budget headroom for the image editor and the music editor (2026-12-01): move code to a later tier before touching a budget — spec: docs/spec/architecture.md (Build and hosting, Chunk grouping rules)
 - [ ] Developer docs, items 9–16 (owner decision, 2026-12-01; spec: docs/spec/docs-site.md; the same rules as items 1–8: generated from the repository's sources, translated by delivery): the extension bridge; exported sites and the stage runtime; the published npm packages; asset licences and fetching; the architecture overview; contributing; security; licences and credits (a link to `/licenses`).
 - [ ] Exported fly-through runtimes embed only the theme the deck uses (2026-11-28, from batch39 build 9: ST1 grew strip 14.0 → 15.6 KiB and road, space and space-3d by about 2 KiB, because space/paint.ts imports roadTheme): fill the runtime's theme registry from the deck JSON instead of importing STRIP_THEMES/ROAD_THEMES; saves about 2.5-3 KiB in strip and 1.3-1.5 KiB in road and space. Move to Alpha only if a runtime reaches 80 % of its budget (strip 19.2 KiB, road and space 32 KiB); ST2 adds 3 strip themes (about 0.4 KiB)
 - [ ] Fixed camera: drag handles for scene objects on the canvas (owner, 2026-11-28: Beta; Alpha edits them by numbers in the Stage mode panel; spec docs/spec/fly-through.md, 13)
