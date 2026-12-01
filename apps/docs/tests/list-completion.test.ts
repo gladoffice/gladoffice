@@ -24,23 +24,25 @@ import { blocksToPmDoc, pmDocToSavePlan } from '@gladoffice/docs-core/editor/con
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { EMPTY_PENDING_NUMBERING, type PendingNumbering } from '../src/renderer/doc-state'
 import {
-  addPictureBullet,
   allocateListNumId,
   changeListLevel,
   createCustomListDef,
-  currentListValue,
-  editListLevel,
   pruneUnreferencedNumbering,
-  setNumberingValue,
   type NumberingContext,
 } from '../src/renderer/numbering-actions'
 import {
-  MULTILEVEL_LIBRARY,
+  addPictureBullet,
+  currentListValue,
+  editListLevel,
+  setNumberingValue,
+} from '../src/renderer/numbering-dialog-actions'
+import {
   bulletPresetLevels,
   documentListPresets,
   numberPresetLevels,
   previewLevelText,
 } from '../src/renderer/list-presets'
+import { MULTILEVEL_LIBRARY } from '../src/renderer/multilevel-library'
 
 const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='

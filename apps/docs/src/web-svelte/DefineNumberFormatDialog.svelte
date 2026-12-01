@@ -5,7 +5,8 @@
   import type { CustomNumberingLevel } from '@gladoffice/docx-engine'
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
-  import { LIST_NUM_FMTS, numFmtSample, numberPresetLevels } from '../renderer/list-presets'
+  import { LIST_NUM_FMTS } from '@gladoffice/docs-core/editor/list-formats'
+  import { numFmtSample, numberPresetLevels } from '../renderer/list-presets'
   import {
     JC_OPTIONS,
     markerExtras,

@@ -22,6 +22,8 @@ export const docsDialogs = {
   defineMultilevel: lazyPart(() => import('./DefineMultilevelDialog.svelte')),
   setNumberingValue: lazyPart(() => import('./SetNumberingValueDialog.svelte')),
   adjustListIndents: lazyPart(() => import('./AdjustListIndentsDialog.svelte')),
+  // not a dialog: the list dialogs' numbering actions, which load with them
+  listActions: lazyPart(() => import('../renderer/numbering-dialog-actions')),
   prompt: lazyPart(() => import('./PromptModal.svelte')),
   pagePreview: lazyPart(() => import('./PagePreview.svelte')),
   print: lazyPart(() => import('./Print.svelte')),

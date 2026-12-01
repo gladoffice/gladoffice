@@ -101,7 +101,11 @@ function validateTarget(target: unknown, where: string): string | null {
   return null
 }
 
-export function validateShape(op: Op, def: OpDef, where: string): string | null {
+export function validateShape(
+  op: Op,
+  def: Pick<OpDef, 'target' | 'keys'>,
+  where: string,
+): string | null {
   if (def.target === 'none' && op.target !== undefined) {
     return `${where}: does not take a target`
   }

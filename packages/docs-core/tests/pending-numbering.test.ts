@@ -4,11 +4,8 @@
 // writes the same pending state the ribbon and dialogs write.
 import { expect, it } from 'vitest'
 import type { NumberingDef } from '@gladoffice/docx-engine'
-import {
-  EMPTY_PENDING_NUMBERING,
-  pendingNumberingDefs,
-  type PendingNumbering,
-} from '../src/editor/pending-numbering'
+import { EMPTY_PENDING_NUMBERING, type PendingNumbering } from '../src/editor/pending-numbering'
+import { pendingNumberingDefs } from '../src/editor/numbering-overlay'
 import { pendingListAccess } from '../src/ai/list-ops'
 
 const parsedDef: NumberingDef = {

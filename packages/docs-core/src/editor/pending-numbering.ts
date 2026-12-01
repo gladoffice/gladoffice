@@ -4,17 +4,12 @@
  * List numbering made in the editor before a save (docs/spec/docs-shared-agent.md, List
  * numbering): the pending state the save writes (`SaveOptions.numbering`) and the rules every
  * writer shares, the ribbon and dialogs (apps/docs numbering-actions), the agent and the command
- * line. The marker overlay is a function of the file's definitions and this state, so whatever
- * installs the state (an AI edit, Undo, a dialog) shows the same markers.
+ * line. The marker overlay derived from it and a level rewrite load on use
+ * (numbering-overlay.ts).
  */
 import type { Transaction } from '@tiptap/pm/state'
 import type { Node as PmNode } from '@tiptap/pm/model'
-import {
-  customLevelFromNumberingLevel,
-  numberingLevelFromCustom,
-  type CustomNumberingLevel,
-  type NumberingDef,
-} from '@gladoffice/docx-engine'
+import type { CustomNumberingLevel, NumberingDef } from '@gladoffice/docx-engine'
 
 /** Pending numbering definitions to append (saved via SaveOptions.numbering) */
 export interface PendingNumbering {
@@ -54,42 +49,16 @@ export function pendingNumberingDirty(p: PendingNumbering): boolean {
   )
 }
 
-/** Number styles offered by the define dialogs (Word's list, CJK formats included) */
-export const LIST_NUM_FMTS = [
-  'decimal',
-  'decimalZero',
-  'upperRoman',
-  'lowerRoman',
-  'upperLetter',
-  'lowerLetter',
-  'ordinal',
-  'cardinalText',
-  'ordinalText',
-  'decimalEnclosedCircle',
-  'decimalEnclosedParen',
-  'decimalFullWidth',
-  'chineseCounting',
-  'chineseCountingThousand',
-  'chineseLegalSimplified',
-  'ideographTraditional',
-  'ideographZodiac',
-  'ideographLegalTraditional',
-  'ideographEnclosedCircle',
-  'japaneseCounting',
-  'aiueoFullWidth',
-  'irohaFullWidth',
-  'koreanDigital',
-  'ganada',
-  'chosung',
-  'russianLower',
-  'russianUpper',
-  'lowerGreek',
-  'upperGreek',
-  'none',
-] as const
-
-/** the abstractNum id the overlay gives a definition the save has not written yet */
-export const pendingAbstractId = (numId: string): string => `pending-${numId}`
+/**
+ * Where a pending numbering state lives, as the agent reaches it (`AiDocExtras.lists`): the
+ * controller's store (or its draft while a call prepares), the command line's copy. The list
+ * ops build their access from it when their code loads (ai/list-ops.ts).
+ */
+export interface PendingNumberingPort {
+  parsed(): ReadonlyMap<string, NumberingDef> | undefined
+  get(): PendingNumbering
+  set(next: PendingNumbering): void
+}
 
 /** A new list without its own levels: the blank template's five levels of its kind */
 export function defaultListLevels(kind: 'bullet' | 'ordered'): CustomNumberingLevel[] {
@@ -100,14 +69,6 @@ export function defaultListLevels(kind: 'bullet' | 'ordered'): CustomNumberingLe
     hanging: 360,
   }))
 }
-
-/** A level a definition does not have yet: decimal, one indent step deeper */
-export const fallbackLevel = (ilvl: number): CustomNumberingLevel => ({
-  numFmt: 'decimal',
-  lvlText: `%${ilvl + 1}.`,
-  indentLeft: 720 * (ilvl + 1),
-  hanging: 360,
-})
 
 /**
  * The next free numId: above the blank template's 1 and 2, the file's ids, the pending ones
@@ -143,77 +104,6 @@ export function picBulletSrc(
     for (const level of Object.values(def.levels))
       if (level.picBulletId === id && level.picBulletSrc) return level.picBulletSrc
   return undefined
-}
-
-/**
- * The definitions the editor numbers with: the file's, then the pending new definitions,
- * restarts (a new w:num over the same abstractNum) and level edits (every w:num over that
- * abstractNum changes, as in Word). The file's map is never changed.
- */
-export function pendingNumberingDefs(
-  parsed: ReadonlyMap<string, NumberingDef>,
-  pending: PendingNumbering,
-): Map<string, NumberingDef> {
-  const defs = new Map(parsed)
-  const level = (l: CustomNumberingLevel) =>
-    numberingLevelFromCustom(l, picBulletSrc(parsed, pending, l.picBulletId))
-  for (const d of pending.newDefs) {
-    const levels = d.levels ?? defaultListLevels(d.kind)
-    defs.set(d.numId, {
-      numId: d.numId,
-      abstractNumId: pendingAbstractId(d.numId),
-      levels: Object.fromEntries(levels.map((l, i) => [i, level(l)])),
-      startOverrides: {},
-    })
-  }
-  for (const r of pending.restartNums) {
-    const source = [...defs.values()].find((d) => d.abstractNumId === r.abstractNumId)
-    if (source) defs.set(r.numId, { ...source, numId: r.numId, startOverrides: r.startOverrides })
-  }
-  for (const edit of pending.levelEdits)
-    for (const [id, def] of defs)
-      if (def.abstractNumId === edit.abstractNumId)
-        defs.set(id, { ...def, levels: { ...def.levels, [edit.ilvl]: level(edit.level) } })
-  return defs
-}
-
-/**
- * One level of `def` rewritten (Adjust List Indents, Define on an existing list). Word edits
- * the abstractNum in place, so every list sharing it changes: a pending definition gets the
- * level in its own levels, a parsed one a level edit for the save.
- */
-export function withLevelEdit(
-  pending: PendingNumbering,
-  def: NumberingDef,
-  ilvl: number,
-  level: CustomNumberingLevel,
-): PendingNumbering {
-  const abstractNumId = def.abstractNumId
-  if (abstractNumId.startsWith('pending-')) {
-    const pendingNumId = abstractNumId.slice('pending-'.length)
-    return {
-      ...pending,
-      newDefs: pending.newDefs.map((d) => {
-        if (d.numId !== pendingNumId) return d
-        const levels = d.levels
-          ? [...d.levels]
-          : Object.keys(def.levels)
-              .map(Number)
-              .sort((a, b) => a - b)
-              .map((i) => customLevelFromNumberingLevel(def.levels[i]))
-        while (levels.length <= ilvl) levels.push(fallbackLevel(levels.length))
-        levels[ilvl] = level
-        return { ...d, levels }
-      }),
-    }
-  }
-  return {
-    ...pending,
-    levelEdits: [
-      ...pending.levelEdits.filter((e) => !(e.abstractNumId === abstractNumId && e.ilvl === ilvl)),
-      { abstractNumId, ilvl, level },
-    ],
-  }
 }
 
 interface PmJsonNode {

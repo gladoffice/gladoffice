@@ -63,6 +63,7 @@ import { toBase64 } from '@gladoffice/platform/base64'
 import { DOCS_RENDER, renderDocs, type DocsPagePreview } from './render'
 import { REFERENCE_TOOLS, executeReferenceTool, type ReferenceStores } from './reference-tools'
 import { advertiseDocsTools, readDocsGuide } from './guide'
+import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
 import {
   DocsStoreStep,
   equalStoreValue,
@@ -520,12 +521,15 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     if (call.name === CREATE_TOOL.name) {
       return createDocument(call.input, gate)
     }
-    if (call.name === GUIDE_TOOL)
+    if (call.name === GUIDE_TOOL) {
+      // the list, tab-stop and row-height ops' signatures and recipes load on use
+      await loadMoreOps()
       return {
         ...readDocsGuide(offered(reads()), call.input),
         summary: t('aiSumReadGuide'),
         mutated: false,
       }
+    }
     if (call.name === DOCS_RENDER.tool.name && options.pagePreview)
       return renderDocs(
         editor,

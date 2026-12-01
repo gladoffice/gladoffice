@@ -16,8 +16,8 @@ import DefineNumberFormatDialog from '../src/web-svelte/DefineNumberFormatDialog
 import DefineMultilevelDialog from '../src/web-svelte/DefineMultilevelDialog.svelte'
 import SetNumberingValueDialog from '../src/web-svelte/SetNumberingValueDialog.svelte'
 import AdjustListIndentsDialog from '../src/web-svelte/AdjustListIndentsDialog.svelte'
+import { LIST_NUM_FMTS } from '@gladoffice/docs-core/editor/list-formats'
 import {
-  LIST_NUM_FMTS,
   recentListPresets,
   rememberListPreset,
   documentListPresets,

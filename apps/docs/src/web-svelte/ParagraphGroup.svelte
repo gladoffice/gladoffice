@@ -16,7 +16,6 @@
   import {
     BULLET_LIBRARY,
     NUMBER_LIBRARY,
-    MULTILEVEL_LIBRARY,
     bulletPresetLevels,
     numberPresetLevels,
     previewLevelText,
@@ -248,6 +247,14 @@
     },
   ]
   const numbers = NUMBER_LIBRARY.map((n) => numberPresetLevels(n.numFmt, n.pattern))
+  // Word's multilevel library loads with its gallery, not with Docs' first open
+  let multilevel = $state.raw<CustomNumberingLevel[][]>([])
+  $effect(() => {
+    if (props.dropdown === 'multiLib' && multilevel.length === 0)
+      void import('../renderer/multilevel-library').then((m) => {
+        multilevel = m.MULTILEVEL_LIBRARY
+      })
+  })
 </script>
 
 {#snippet command(
@@ -380,7 +387,7 @@
               {:else if gallery.kind === 'numbers'}
                 {#each numbers as levels}{@render preset(levels, 'numbers')}{/each}
               {:else}
-                {#each MULTILEVEL_LIBRARY as levels}{@render preset(levels, 'multi')}{/each}
+                {#each multilevel as levels}{@render preset(levels, 'multi')}{/each}
               {/if}
               {@render section(
                 gallery.document,

@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The list, tab-stop and row-height ops' signatures, guide recipes, checks and changes, loaded
+ * on use as one module (`docs-text`; more-op-catalog.ts lists their names and keys from first
+ * open; docs/spec/docs-shared-agent.md, List numbering).
+ */
+import { LIST_OP_RUNS } from './list-ops'
+import { TAB_OP_RUNS } from './tab-ops'
+import { TABLE_ROW_OP_RUNS } from './table-row-ops'
+
+export const MORE_OP_RUNS = { ...LIST_OP_RUNS, ...TAB_OP_RUNS, ...TABLE_ROW_OP_RUNS }
+
+const LEVEL_SIGNATURE =
+  'format?: "decimal"|"upperRoman"|"lowerLetter"|"bullet"|… (a number style of the define dialogs), text?: "%1." (level text; %1…%9 = level counters; a bullet\'s symbol), start?: n(≥0), indentLeft?, hanging?: twips|"0.5in"'
+
+export const MORE_OP_SIGNATURES: Record<string, string> = {
+  setListLevel:
+    '{ op: "setListLevel", target, level: n(0-8; 0 = top level, as docs read shows) }  // Change List Level: list items of the target move to that level; other blocks are left alone',
+  defineList: `{ op: "defineList", target, levels: [{ ${LEVEL_SIGNATURE} }] (1-9, level 0 first) }  // Define New Multilevel List / Number Format: a new list definition; the target paragraphs become its items (list items keep their level, paragraphs start at 0, headings are skipped); levels not given continue the last one's format one indent step deeper`,
+  editListLevel: `{ op: "editListLevel", target, level?: n(0-8), ${LEVEL_SIGNATURE} }  // Adjust List Indents / Define on an existing list: rewrites one level (default: the first targeted item's) of the first targeted list item's definition; every list sharing that definition changes, as in Word`,
+  setNumberingValue:
+    '{ op: "setNumberingValue", target, mode: "restart"|"continue", value?: n(≥0) }  // at the first targeted list item: restart = a new list from there starting at value (default 1); continue = join the list before it, a value then skips the count to it; later items of the same list follow',
+  setTabStops:
+    '{ op: "setTabStops", target, set?: [{ position, alignment?: "left"|"center"|"right"|"decimal"|"bar", leader?: "none"|"dot"|"hyphen"|"underscore"|"heavy"|"middleDot" }], remove?: [position], clearAll?: true }  // Format › Tabs: positions are twips or "3cm" from the text column\'s left edge; set adds a stop or changes the one at that position (absent fields kept); remove takes stops away; clearAll removes them all; runs clearAll, remove, set in that order',
+  setTableRowHeight:
+    '{ op: "setTableRowHeight", target, height: twips|"1cm"|null, rule?: "atLeast"|"exact", rows?: { from, to: n(0-based) } }  // Table Properties › Row › Specify height on all rows or rows from-to; null = automatic height; rule atLeast (default) grows with the text, exact clips it',
+}
+
+/** the ops guide's recipes, after the setList one */
+export const MORE_OP_RECIPES = [
+  '- "Number blocks 4 to 6 as I. / A. / 1. with 5 and 6 under 4" → ops: [{"op":"defineList","target":{"blockIndexes":[4,5,6]},"levels":[{"format":"upperRoman"},{"format":"upperLetter"},{"format":"decimal"}]},{"op":"setListLevel","target":{"blockIndexes":[5,6]},"level":1}] — levels are 0-based (0 = top level); setListLevel alone changes the level of existing items',
+  '- "Start this list at 5" → setNumberingValue {"mode":"restart","value":5} on its first item; "continue the numbering of the list above" → {"mode":"continue"}; a different number style, level text or indent for a level of an existing list → editListLevel (every list sharing that definition changes)',
+  '- "A right tab with dot leaders at 15 cm" (contents lines, forms) → ops: [{"op":"setTabStops","target":{"blockIndexes":[8]},"set":[{"position":"15cm","alignment":"right","leader":"dot"}]}]',
+  '- "Make the header row of the table 1 cm tall" → ops: [{"op":"setTableRowHeight","target":{"nodeType":"table","blockIndexes":[3]},"rows":{"from":0,"to":0},"height":"1cm"}]',
+]

@@ -1,0 +1,87 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The list, tab-stop and row-height ops in the op catalog (docs/spec/docs-shared-agent.md,
+ * List numbering, Laziness and budget): their names and keys from Docs' first open, for the
+ * op list and the field checks. Their signatures, guide recipes, checks and changes
+ * (`./more-ops`: list-ops, tab-ops, table-row-ops) load on use: `executeTool` calls
+ * `loadMoreOps` before an `apply_ops` call that holds one, as for the 3D ops
+ * (model3d-op-catalog.ts), and the guide loads them before it answers.
+ */
+import type { Op, OpDef } from './ops'
+
+/** what the catalog lists of an op before its code loads */
+type MoreOpInfo = Pick<OpDef, 'name' | 'keys' | 'target'>
+
+/** an op's checks and changes; `this` in validate is its catalog entry */
+export interface MoreOpRun {
+  validate(this: MoreOpInfo, op: Op, where: string): string | null
+  apply: OpDef['apply']
+}
+
+const LEVEL_KEYS = ['format', 'text', 'start', 'indentLeft', 'hanging']
+
+export const MORE_OP_INFO = {
+  setListLevel: {
+    name: 'setListLevel',
+    keys: ['level'],
+    target: 'required',
+  },
+  defineList: {
+    name: 'defineList',
+    keys: ['levels'],
+    target: 'required',
+  },
+  editListLevel: {
+    name: 'editListLevel',
+    keys: ['level', ...LEVEL_KEYS],
+    target: 'required',
+  },
+  setNumberingValue: {
+    name: 'setNumberingValue',
+    keys: ['mode', 'value'],
+    target: 'required',
+  },
+  setTabStops: {
+    name: 'setTabStops',
+    keys: ['set', 'remove', 'clearAll'],
+    target: 'required',
+  },
+  setTableRowHeight: {
+    name: 'setTableRowHeight',
+    keys: ['height', 'rule', 'rows'],
+    target: 'required',
+  },
+} satisfies Record<string, MoreOpInfo>
+
+let loaded: typeof import('./more-ops') | null = null
+
+/** `ops` hold one of these ops whose code has not loaded yet */
+export const needsMoreOps = (ops: unknown): boolean =>
+  !loaded &&
+  Array.isArray(ops) &&
+  ops.some((op) => !!op && typeof op === 'object' && Object.hasOwn(MORE_OP_INFO, (op as Op).op))
+
+export async function loadMoreOps(): Promise<void> {
+  loaded ??= await import('./more-ops')
+}
+
+/** the ops guide's recipes for these ops; none until their code has loaded */
+export const moreOpRecipes = (): readonly string[] => loaded?.MORE_OP_RECIPES ?? []
+
+/** The ops as the catalog registers them: until loaded, one is refused. */
+export function moreOpDefs(): OpDef[] {
+  return Object.values(MORE_OP_INFO).map((info: MoreOpInfo) => ({
+    ...info,
+    get signature() {
+      return loaded?.MORE_OP_SIGNATURES[info.name] ?? `{ op: "${info.name}", … }`
+    },
+    validate: (op, where) =>
+      loaded
+        ? loaded.MORE_OP_RUNS[info.name]!.validate.call(info, op, where)
+        : `${where}: its code has not loaded`,
+    apply(op, env) {
+      if (!loaded) throw new Error(`${info.name}: its code has not loaded`)
+      return loaded.MORE_OP_RUNS[info.name]!.apply(op, env)
+    },
+  }))
+}

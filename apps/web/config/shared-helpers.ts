@@ -222,14 +222,19 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * opening loads; the Markdown reader and writer and the HTML import
  * (`renderer/markdown-files.ts`, `renderer/html-import.ts`), which Save As Markdown, an HTML
  * `w:altChunk` part and the AI's create_document load on use; the HTML export writer
- * (`renderer/html-export.ts`); and the inline save's chart patcher. ONE chunk,
- * `docs-text`, fetched while idle (shell-registry.ts,
- * `likelyAfterOpen`), so they stay out of Docs' first open without waiting for pdf-lib
- * (owner, 2026-11-28; docs/spec/docs-word-fidelity.md, Budgets). They were in `docs-print`
- * from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
+ * (`renderer/html-export.ts`); the inline save's chart patcher; and the code of the AI's list,
+ * tab-stop and row-height ops with the list marker overlay they share with the list dialogs
+ * (`ai/more-ops.ts` and what it imports, `editor/numbering-overlay.ts`, the number styles
+ * `editor/list-formats.ts` the define dialogs share, Word's multilevel list library
+ * `renderer/multilevel-library.ts` of the Multilevel List gallery, the list dialogs' numbering
+ * actions `renderer/numbering-dialog-actions.ts`; docs/spec/
+ * docs-shared-agent.md, List numbering). ONE chunk, `docs-text`, fetched while idle
+ * (shell-registry.ts, `likelyAfterOpen`), so they stay out of Docs' first open without
+ * waiting for pdf-lib (owner, 2026-11-28; docs/spec/docs-word-fidelity.md, Budgets). They were
+ * in `docs-print` from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:html-export|markdown-files|html-import)|packages\/docs-core\/src\/(?:chart-part-patches|editor\/protected-render\/chart-(?:svg|axes|plots)))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:html-export|markdown-files|html-import|multilevel-library|numbering-dialog-actions)|packages\/docs-core\/src\/(?:chart-part-patches|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats)|ai\/(?:more-ops|list-ops|tab-ops|table-row-ops)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,

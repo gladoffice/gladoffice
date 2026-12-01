@@ -6,12 +6,9 @@
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { styleLabel } from '../renderer/style-gallery'
-  import {
-    LIST_NUM_FMTS,
-    MULTILEVEL_LIBRARY,
-    numFmtSample,
-    previewLevelText,
-  } from '../renderer/list-presets'
+  import { LIST_NUM_FMTS } from '@gladoffice/docs-core/editor/list-formats'
+  import { numFmtSample, previewLevelText } from '../renderer/list-presets'
+  import { MULTILEVEL_LIBRARY } from '../renderer/multilevel-library'
   import {
     JC_OPTIONS,
     SUFF_OPTIONS,

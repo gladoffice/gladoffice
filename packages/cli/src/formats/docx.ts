@@ -69,7 +69,6 @@ export async function docsModules() {
     noteOps,
     tableOps,
     blockIds,
-    listOps,
   ] = await Promise.all([
     import('@tiptap/core'),
     import('@gladoffice/docs-core/editor/extensions'),
@@ -87,12 +86,13 @@ export async function docsModules() {
     import('@gladoffice/docs-core/ai/note-ops'),
     import('@gladoffice/docs-core/ai/table-ops'),
     import('@gladoffice/docs-core/ai/block-ids'),
-    import('@gladoffice/docs-core/ai/list-ops'),
   ])
   // <formula> and $LaTeX$ build equations with the LaTeX parser, which loads on its own
   await (
     await import('@gladoffice/docs-core/editor/equation')
   ).latexParserReady
+  // the list, tab-stop and row-height ops' signatures and code, which the app loads on use
+  await (await import('@gladoffice/docs-core/ai/more-op-catalog')).loadMoreOps()
   locale.setModuleLang('en')
   return {
     Editor,
@@ -110,7 +110,6 @@ export async function docsModules() {
     noteOps,
     tableOps,
     blockIds,
-    listOps,
   }
 }
 

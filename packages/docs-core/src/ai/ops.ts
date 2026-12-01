@@ -7,9 +7,8 @@ import { isTrackedDeleted } from './doc-utils'
 import { styleOpDefs, type AiStyleAccess } from './style-ops'
 import { fieldOpDefs } from './field-ops'
 import { tableOpDefs } from './table-ops'
-import { LIST_OP_DEFS, type AiListAccess } from './list-ops'
-import { TAB_OP_DEFS } from './tab-ops'
-import { TABLE_ROW_OP_DEFS } from './table-row-ops'
+import { moreOpDefs } from './more-op-catalog'
+import type { PendingNumberingPort } from '../editor/pending-numbering'
 import { MAKES_3D, model3dOpDefs } from './model3d-op-catalog'
 import { FEATURE_3D } from '@gladoffice/platform/features'
 import { normalizeOps, opAliasIndex } from '@gladoffice/platform/op-catalog'
@@ -149,7 +148,7 @@ export interface OpContext {
   /** style catalog for applyStyle (ids, heading levels, pending define_style entries) */
   styles?: AiStyleAccess
   /** pending list numbering for defineList / editListLevel / setNumberingValue */
-  lists?: AiListAccess
+  lists?: PendingNumberingPort
   /** text column width (px) of the section holding a top-level block, for table AutoFit / Distribute */
   contentWidthPx?: (blockIndex: number) => number | null
   /** the opened file's w14:paraId by docxIndex, for { id } targets (docs/spec/agent-editors.md, Docs block ids) */
@@ -544,8 +543,9 @@ for (const def of tableOpDefs({
   register(def)
 }
 
-// list levels and definitions, tab stops, row height (docs/spec/docs-shared-agent.md)
-for (const def of [...LIST_OP_DEFS, ...TAB_OP_DEFS, ...TABLE_ROW_OP_DEFS]) register(def)
+// list levels and definitions, tab stops, row height: listed now, their code on use
+// (docs/spec/docs-shared-agent.md, List numbering)
+for (const def of moreOpDefs()) register(def)
 
 // ---- UI-only ops (same executor, same target resolution, never offered to the model) ----
 

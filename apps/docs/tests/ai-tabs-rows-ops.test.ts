@@ -110,7 +110,9 @@ describe('tab stops', () => {
 })
 
 it('the ops guide shows the list, tab-stop and row-height recipes', async () => {
-  const { OPS_GUIDE } = await import('@gladoffice/docs-core/ai/protocol')
+  // they load on use, and the guide tool loads them before it answers
+  const f = fixture([paragraph('Body')])
+  const OPS_GUIDE = (await f.call('guide', { topic: 'ops' })).output
   for (const op of [
     'setListLevel',
     'defineList',

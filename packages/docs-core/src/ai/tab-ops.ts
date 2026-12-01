@@ -1,15 +1,37 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { TabStop } from '@gladoffice/docx-engine'
-import type { Op, OpDef, OpResult, RunEnv } from './ops'
+import type { Op, OpResult, RunEnv } from './ops'
+import type { MoreOpRun } from './more-op-catalog'
 import { validateShape } from './ops/validate'
 import { changedAttrs, matchTarget, paragraphsIn, scopedRange, targetOf } from './ops/targets'
 import { parseTwips } from './lengths'
-import { directTabStops, tabStopsOf } from '../editor/tab-stop-list'
+import { directTabStops } from '../editor/tab-stop-list'
 
 /**
  * Tab stops for apply_ops (docs/spec/docs-shared-agent.md, Editor commands as tools): the
  * Tabs dialog's Set, Clear and Clear All on the paragraph `tabStops` attr the ruler writes.
+ * Loaded on use, like the list ops.
  */
+
+/**
+ * A paragraph's tab stops as its `tabStops` attr holds them (JSON): direct stops, `clear`
+ * entries and display-only stops (`inherited` from the style chain, `rel` from a w:ptab).
+ * Anything unreadable is no stop at all, so a broken attr cannot make unbounded geometry.
+ */
+function tabStopsOf(attr: unknown): TabStop[] {
+  if (typeof attr !== 'string') return []
+  try {
+    const parsed: unknown = JSON.parse(attr)
+    return Array.isArray(parsed)
+      ? parsed.filter(
+          (stop): stop is TabStop =>
+            !!stop && typeof stop === 'object' && Number.isFinite((stop as TabStop).pos),
+        )
+      : []
+  } catch {
+    return []
+  }
+}
 
 const ALIGNMENTS = ['left', 'center', 'right', 'decimal', 'bar'] as const
 const LEADERS = ['none', 'dot', 'hyphen', 'underscore', 'heavy', 'middleDot'] as const
@@ -123,16 +145,12 @@ function runSetTabStops(op: Op, env: RunEnv): OpResult {
   return { op: op.op, matched: matched.length, changed, skippedProtected }
 }
 
-export const TAB_OP_DEFS: OpDef[] = [
-  {
-    name: 'setTabStops',
-    signature:
-      '{ op: "setTabStops", target, set?: [{ position, alignment?: "left"|"center"|"right"|"decimal"|"bar", leader?: "none"|"dot"|"hyphen"|"underscore"|"heavy"|"middleDot" }], remove?: [position], clearAll?: true }  // Format › Tabs: positions are twips or "3cm" from the text column\'s left edge; set adds a stop or changes the one at that position (absent fields kept); remove takes stops away; clearAll removes them all; runs clearAll, remove, set in that order',
-    keys: ['set', 'remove', 'clearAll'],
-    target: 'required',
+/** checks and changes of setTabStops (its catalog entry: more-op-catalog.ts) */
+export const TAB_OP_RUNS: Record<string, MoreOpRun> = {
+  setTabStops: {
     validate(op, where) {
       return validateShape(op, this, where) ?? validate(op, where)
     },
     apply: runSetTabStops,
   },
-]
+}

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // List definitions through the shared agent on the real controller (docs/spec/docs-shared-agent.md,
 // List numbering): the pending numbering travels in the run's store step, the live editor
-// numbers the items at once, and Undo run takes definitions and markers back.
-import { expect, it } from 'vitest'
+// numbers the items at once, and Undo run takes definitions and markers back. The overlay
+// loads on use, so the markers are awaited.
+import { expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { JSONContent } from '@tiptap/core'
 import { parseDocx } from '@gladoffice/docx-engine'
@@ -19,12 +20,15 @@ const para = (text: string): JSONContent => ({
   content: [{ type: 'text', text }],
 })
 type Fixture = Awaited<ReturnType<typeof fixture>>
-const markers = (f: Fixture) => {
-  flushSync()
-  return [...f.controller.editor.view.dom.querySelectorAll('[data-marker]')].map((el) =>
-    el.getAttribute('data-marker'),
-  )
-}
+/** the list markers the live editor shows come to `expected` */
+const shows = (f: Fixture, expected: string[]) =>
+  vi.waitFor(() => {
+    flushSync()
+    const markers = [...f.controller.editor.view.dom.querySelectorAll('[data-marker]')].map((el) =>
+      el.getAttribute('data-marker'),
+    )
+    expect(markers).toEqual(expected)
+  })
 /** the controller's pending numbering, as its store port reads it */
 const pending = (f: Fixture) => f.stores.capture().pendingNumbering
 const numIds = (f: Fixture) => {
@@ -41,7 +45,7 @@ it('defineList makes a multilevel list the live editor numbers at once, and Undo
     item('Two'),
     para('Plain'),
   ])
-  expect(markers(f)).toEqual(['1.', '1.', '2.'])
+  await shows(f, ['1.', '1.', '2.'])
   const body = f.controller.editor.getJSON()
   await f.call('apply_ops', {
     ops: [
@@ -53,7 +57,7 @@ it('defineList makes a multilevel list the live editor numbers at once, and Undo
     ],
   })
   // list items keep their level; the paragraph joins at the top level
-  expect(markers(f)).toEqual(['I.', '(a)', 'II.', 'III.'])
+  await shows(f, ['I.', '(a)', 'II.', 'III.'])
   const [made] = pending(f).newDefs
   expect(made).toMatchObject({ kind: 'ordered' })
   expect(made.levels).toHaveLength(9)
@@ -68,7 +72,7 @@ it('defineList makes a multilevel list the live editor numbers at once, and Undo
   expect(await f.undo()).toBe('undone')
   expect(f.controller.editor.getJSON()).toEqual(body)
   expect(pending(f)).toEqual(EMPTY_PENDING_NUMBERING)
-  expect(markers(f)).toEqual(['1.', '1.', '2.'])
+  await shows(f, ['1.', '1.', '2.'])
   expect(f.save).not.toHaveBeenCalled()
 })
 
@@ -86,31 +90,31 @@ it('editListLevel rewrites a level of the list definition and the markers follow
       { op: 'editListLevel', target: { blockIndexes: [0] }, level: 1, start: 3 },
     ],
   })
-  expect(markers(f)).toEqual(['A)', 'B)', '3.'])
+  await shows(f, ['A)', 'B)', '3.'])
   const edits = pending(f).levelEdits
   expect(edits.map((e) => e.ilvl)).toEqual([0, 1])
   expect(edits[0].level).toMatchObject({ numFmt: 'upperLetter', lvlText: '%1)', indentLeft: 1440 })
   expect(await f.undo()).toBe('undone')
-  expect(markers(f)).toEqual(['1.', '2.', '1.'])
+  await shows(f, ['1.', '2.', '1.'])
   expect(pending(f).levelEdits).toEqual([])
 })
 
 it('setNumberingValue restarts, continues and sets the value like the numbering dialog', async () => {
   const f = await fixture([item('One'), item('Two'), para('Break'), item('Three'), item('Four')])
-  expect(markers(f)).toEqual(['1.', '2.', '3.', '4.'])
+  await shows(f, ['1.', '2.', '3.', '4.'])
   const at = (mode: string, extra: Record<string, unknown> = {}) =>
     f.call('apply_ops', {
       ops: [{ op: 'setNumberingValue', target: { blockIndexes: [3] }, mode, ...extra }],
     })
   await at('restart')
-  expect(markers(f)).toEqual(['1.', '2.', '1.', '2.'])
+  await shows(f, ['1.', '2.', '1.', '2.'])
   await at('continue')
-  expect(markers(f)).toEqual(['1.', '2.', '3.', '4.'])
+  await shows(f, ['1.', '2.', '3.', '4.'])
   expect(numIds(f)).toEqual(['2', '2', null, '2', '2'])
   await at('restart', { value: 5 })
-  expect(markers(f)).toEqual(['1.', '2.', '5.', '6.'])
+  await shows(f, ['1.', '2.', '5.', '6.'])
   await at('continue', { value: 10 })
-  expect(markers(f)).toEqual(['1.', '2.', '10.', '11.'])
+  await shows(f, ['1.', '2.', '10.', '11.'])
   const first = value(
     await f.adapter.surface.execute({
       runId: 'run',
@@ -126,6 +130,6 @@ it('setNumberingValue restarts, continues and sets the value like the numbering 
   expect(first.isError).toBe(true)
   expect(first.output).toContain('no earlier list')
   expect(await f.undo()).toBe('undone')
-  expect(markers(f)).toEqual(['1.', '2.', '3.', '4.'])
+  await shows(f, ['1.', '2.', '3.', '4.'])
   expect(pending(f)).toEqual(EMPTY_PENDING_NUMBERING)
 })
