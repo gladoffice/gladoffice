@@ -609,6 +609,14 @@ library record`.
 
 ## 13. Cut-outs
 
+Dot's PX-C01 pilot supplies native-alpha PNGs for the picture library (section 11a).
+Review the whole subject on light and dark backgrounds and its edges at native size.
+At least 8 % of the pixels must have alpha below 16, with fully transparent padding on
+every side as specified in the brief. Reject baked checkerboards, white or black mattes
+and clipped subjects. Encode accepted PNGs with the cut-out WebP encoder, retaining the
+canvas and alpha. Their manifest records use `method: native`, the delivered `alphaNote`
+and the brief's tags. The library builder measures the alpha and sets the cut-out flag.
+
 **Owner rules (2026-10-25).** Never cut an object out of a complex or scenic ground (a sea,
 a cloth, a wooden board, a desk scene, background props): the model drops content or leaves
 holes. A picture meant to stand free on the page is _generated_ on a transparent ground, or,

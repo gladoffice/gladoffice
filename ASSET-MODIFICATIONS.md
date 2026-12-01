@@ -429,6 +429,12 @@ looked at against its own rejection reason (a calm text area that now continues 
 clearly different from the kept pictures, a correct anatomy, object or subject): all 79 are in the
 library.
 
+Dot generated the 31 native-alpha pictures in PX-C01 (2026-12-01) for GladOffice
+with OpenAI's built-in image generator and dedicated them to CC0-1.0. All 8 photos
+and 23 illustrations passed the light- and dark-background review. The PNGs were
+encoded as WebP on picture site 2, keeping their canvas dimensions and alpha.
+`assets/manifest.json` records each exact prompt, generator, alpha note and brief tags.
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
