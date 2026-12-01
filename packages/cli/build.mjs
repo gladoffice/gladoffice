@@ -16,7 +16,6 @@
 // the package's only runtime dependency.
 import { build } from 'esbuild'
 import {
-  copyFileSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -354,7 +353,7 @@ async function bundle() {
   writeFileSync(join(dist, 'mcp-schemas.json'), JSON.stringify(typedSchemas()))
   for (const [from, to] of assets()) {
     mkdirSync(dirname(join(dist, to)), { recursive: true })
-    copyFileSync(from, join(dist, to))
+    cpSync(from, join(dist, to))
   }
   writeFileSync(join(dist, 'design-catalog.json'), JSON.stringify(designCatalog()))
   rmSync(join(dist, 'stylepick'), { recursive: true, force: true })
