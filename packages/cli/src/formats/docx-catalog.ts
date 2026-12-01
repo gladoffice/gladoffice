@@ -78,7 +78,7 @@ const CONTENT_NOTES: Record<ContentTool, string> = {
   set_header_footer:
     'plain text, \\n between lines, {PAGE} / {NUMPAGES} become page-number fields, "" clears; view first/even switches the different-first-page / odd-even setting on; `gladoffice docs read --header-footer` shows the current text',
   set_page_setup:
-    'paper (A3/A4/A5/B5/Letter/Legal/Tabloid) or width/height, orientation, margins {top,right,bottom,left,header,footer,gutter}, columns {count,spacing}, titlePg, pageNumberStart/pageNumberFormat; lengths as "2.54cm" / "1in" / "72pt" or twips; section or blockIndex picks one section, neither = all; `gladoffice docs read --sections` lists them',
+    'paper (A3/A4/A5/B5/Letter/Legal/Tabloid) or width/height, orientation, margins {top,right,bottom,left,header,footer,gutter}, columns {count,spacing}, titlePg, pageNumberStart/pageNumberFormat; lengths as "2.54cm" / "1in" / "72pt" or twips; section or blockIndex picks one section, neither = all; `gladoffice docs read --sections` lists them. A break occupies a block index.',
   insert_section_break:
     'the blocks after afterBlockIndex become a new section (a copy of the current setup, then change it with setPageSetup section: N); type nextPage (default) / continuous / evenPage / oddPage',
   add_comment:
@@ -204,6 +204,11 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
       signature: signatureFromSchema(schema, []),
       note: CONTENT_NOTES[op],
       schema,
+      ...(op === 'set_page_setup'
+        ? {
+            doc: 'To put original block 1 alone in two columns, insert a continuous break after block 0. The break becomes block 1 and moves the original paragraph to block 2. Insert the second continuous break after block 2, then use `setPageSetup {blockIndex: 2, columns: {count: 2}}`. Re-read with `docs read --sections` and confirm column counts 1, 2, 1.',
+          }
+        : {}),
       ...(EXAMPLES[op] ? { examples: EXAMPLES[op] } : {}),
       ...(fieldAliases ? { fieldAliases } : {}),
     }

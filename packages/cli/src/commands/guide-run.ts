@@ -350,11 +350,11 @@ function opText(entry: OpEntry): string {
   const { schema } = entry
   const lines = opLines(schema ? { ...entry, signature: signatureFromSchema(schema) } : entry)
   if (entry.doc) lines.push('', entry.doc)
-  else if (schema) {
+  if (schema) {
     for (const [key, field] of Object.entries(schema.properties ?? {}))
       if (key !== 'op' && field.description) lines.push(`      ${key}: ${field.description}`)
   }
-  if (entry.examples?.length && !entry.doc)
+  if (entry.examples?.length && (schema || !entry.doc))
     lines.push('', 'Examples:', ...entry.examples.map((x) => `  ${x}`))
   return lines.join('\n')
 }
