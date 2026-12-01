@@ -69,6 +69,20 @@ export const techArticle = (o: {
   },
 })
 
+/** a guide or an app's keyboard page (Guide pages): an article without a format */
+export const article = (o: {
+  headline: string
+  url: string
+  description: string
+  lang: string
+}) => ({
+  '@type': 'TechArticle',
+  headline: o.headline,
+  url: o.url,
+  description: o.description,
+  inLanguage: o.lang,
+})
+
 export const howTo = (o: {
   name: string
   url: string

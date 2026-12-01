@@ -107,7 +107,7 @@ export const CONNECTOR_COMMANDS = {
   remove: 'npx gladoffice setup --remove',
 } as const
 /** the day the privacy text last changed; update it with the text, never per build */
-export const PRIVACY_UPDATED = '2026-11-20'
+export const PRIVACY_UPDATED = '2026-12-01'
 export const CONTACT = 'contact@gladoffice.com'
 export const GITHUB = GITHUB_REPO
 export const CLOUDFLARE_PRIVACY = 'https://www.cloudflare.com/privacypolicy/'

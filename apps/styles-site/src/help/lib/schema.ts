@@ -78,6 +78,29 @@ export interface ConvertPage extends Meta {
   related: string[]
 }
 
+/** a numbered step of a guide's section */
+interface GuideStep {
+  title: string
+  text: T
+  src: string[]
+}
+export interface GuideSection extends Section {
+  /** numbered steps, before the paragraphs and the list */
+  steps?: GuideStep[]
+}
+/** a guide (Guide pages): something that works across the apps */
+export interface GuidePage extends Meta {
+  /** a Lucide glyph for the guide's card on the hub */
+  glyph: string
+  /** app slugs whose generated Opens and Saves rows the page shows */
+  apps?: string[]
+  sections?: GuideSection[]
+  /** the page's own questions (Questions); a guide has sections, questions or both */
+  faq?: Faq[]
+  /** 2–6 guide page ids: the "Guides" list at the end */
+  related: string[]
+}
+
 /** pages.json */
 export interface IndexPages {
   hub: Meta & { sections: Section[] }
@@ -86,8 +109,8 @@ export interface IndexPages {
   convert: Meta
 }
 
-export type PageKind = 'apps' | 'formats' | 'convert'
-export type PageData = AppPage | FormatPage | ConvertPage
+export type PageKind = 'apps' | 'formats' | 'convert' | 'guides'
+export type PageData = AppPage | FormatPage | ConvertPage | GuidePage
 
 /**
  * The free sections an app page may have, in their order (Page templates › App page
@@ -213,8 +236,14 @@ function validator(ctx: Ctx) {
     },
   )
   const pageId: Check = (v, path) => {
-    if (typeof v !== 'string' || !/^(?:help|apps|formats|convert)(?:\/[a-z0-9-]+)?$/.test(v))
-      fail(path, 'must be a page id such as apps/pdf, formats/epub or convert/heic-to-jpg')
+    if (
+      typeof v !== 'string' ||
+      !/^(?:help|apps|formats|convert|(?:guides|shortcuts)(?=\/))(?:\/[a-z0-9-]+)?$/.test(v)
+    )
+      fail(
+        path,
+        'must be a page id such as apps/pdf, formats/epub, convert/heic-to-jpg or guides/ai',
+      )
   }
   /** a related list: 3–6 pages of one kind (Page templates › Related) */
   const relatedOf =
@@ -331,6 +360,48 @@ function validator(ctx: Ctx) {
       'faq?': faq,
       related: list(pageId),
     }),
+    // a guide (Guide pages): sections with optional steps, questions, or both
+    guides: obj(
+      {
+        ...meta,
+        glyph: (v, path) => {
+          if (typeof v !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v))
+            fail(path, 'must be a Lucide icon name in kebab-case')
+        },
+        'apps?': list(slug, 1),
+        'sections?': list(
+          obj(
+            {
+              h2: plain,
+              'steps?': list(obj({ title: plain, text, src }), 1),
+              'paragraphs?': list(text, 1),
+              'list?': list(fact, 1),
+              'src?': src,
+            },
+            (o, path) => {
+              if (!o.steps && !o.paragraphs && !o.list)
+                fail(path, 'needs steps, paragraphs or a list')
+              if (ctx.english && o.paragraphs && !o.list && !o.src)
+                fail(`${path}.src`, 'is missing: every English fact names a source')
+            },
+          ),
+          1,
+        ),
+        'faq?': faq,
+        // the other guides; apps and formats are linked from the text (Guide pages)
+        related: (v, path) => {
+          list((x, at) => {
+            if (typeof x !== 'string' || !/^guides\/[a-z0-9-]+$/.test(x))
+              fail(at, 'must be a guide page id such as guides/ai')
+          }, 2)(v, path)
+          if (Array.isArray(v) && v.length > 6) fail(path, 'has at most 6 page ids')
+        },
+      },
+      (o, path) => {
+        if (!o.sections && !o.faq)
+          fail(path || 'sections', 'a guide needs sections, questions or both')
+      },
+    ),
     index: obj({
       hub: obj({ ...meta, sections: list(section) }),
       apps: obj(meta),
@@ -414,7 +485,7 @@ const sentencesOf = (text: string) =>
 
 /**
  * Sentences said twice (Writing rules, No repeats): one of 30 characters or more twice in a
- * page's text, one of 40 or more on two app or format pages, and one of 40 or more outside
+ * page's text, one of 40 or more on two app, format or guide pages or the hub, and one of 40 or more outside
  * the steps on CONVERSION_REPEATS conversion pages (their steps share the app's menu words by
  * design). Each finding names the page(s) and the sentence.
  */
@@ -428,9 +499,10 @@ export function repeatedSentences(pages: readonly [id: string, data: unknown][])
       for (const sentence of sentencesOf(text)) {
         if (sentence.length >= 30) seen.set(sentence, [...(seen.get(sentence) ?? []), path])
         // a facts box's values are data two formats may share ("glTF 2.0")
+        // app, format and guide pages and the hub (pages.json): each fact in one place
         if (
           sentence.length >= 40 &&
-          /^(?:apps|formats)\//.test(id) &&
+          (/^(?:apps|formats|guides)\//.test(id) || id === 'pages.json') &&
           !/^facts\[\d+\]\.value$/.test(path)
         )
           across.set(sentence, (across.get(sentence) ?? new Set()).add(id))

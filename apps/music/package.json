@@ -11,6 +11,7 @@
     "./starter": "./src/starter.ts",
     "./score-export": "./src/score-export.ts",
     "./strings": "./src/strings.ts",
+    "./shortcut-list": "./src/shortcut-list.ts",
     "./agent/surface": "./src/agent/surface.ts"
   },
   "scripts": {

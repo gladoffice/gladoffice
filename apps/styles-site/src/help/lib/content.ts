@@ -9,11 +9,13 @@ import {
   type AppPage,
   type ConvertPage,
   type FormatPage,
+  type GuidePage,
   type IndexPages,
   type Issue,
   type PageData,
   type PageKind,
 } from './schema'
+import { NOT_GUIDE_IDS } from './links'
 import { questionIssues } from './questions'
 import { SITE_LANGS, type SiteLang } from '../../lib/types'
 
@@ -21,12 +23,18 @@ export type HelpLang = SiteLang
 export const LANGS = SITE_LANGS
 
 export interface PageEntry<K extends PageKind = PageKind> {
-  /** `apps/pdf`, `formats/epub`, `convert/heic-to-jpg` */
+  /** `apps/pdf`, `formats/epub`, `convert/heic-to-jpg`, `guides/ai` */
   id: `${K}/${string}`
   kind: K
-  /** the last part of the id: an app slug, a format id or `<from>-to-<to>` */
+  /** the last part of the id: an app slug, a format id, `<from>-to-<to>` or a guide id */
   key: string
-  en: K extends 'apps' ? AppPage : K extends 'formats' ? FormatPage : ConvertPage
+  en: K extends 'apps'
+    ? AppPage
+    : K extends 'formats'
+      ? FormatPage
+      : K extends 'convert'
+        ? ConvertPage
+        : GuidePage
   /** the languages but English that have their own file */
   translated: HelpLang[]
   /** a translation's data, by language */
@@ -45,7 +53,7 @@ export interface Content {
   notes: Issue[]
 }
 
-const KINDS: readonly PageKind[] = ['apps', 'formats', 'convert']
+const KINDS: readonly PageKind[] = ['apps', 'formats', 'convert', 'guides']
 
 /**
  * The content from its files: keys `<lang>/<kind>/<key>.json` and `<lang>/pages.json`
@@ -82,11 +90,15 @@ export function makeContent(files: Record<string, unknown>): Content {
       issues.push({
         file,
         field: '',
-        reason: 'is not content/<lang>/{apps,formats,convert}/<id>.json or pages.json',
+        reason: 'is not content/<lang>/{apps,formats,convert,guides}/<id>.json or pages.json',
       })
       continue
     }
     const key = m[1]!
+    if (kind === 'guides' && (NOT_GUIDE_IDS as readonly string[]).includes(key)) {
+      issues.push({ file, field: '', reason: `"${key}" is an index or kind name, not a guide id` })
+      continue
+    }
     if (kind === 'convert' && !/^[a-z0-9]+-to-[a-z0-9]+$/.test(key)) {
       issues.push({ file, field: '', reason: 'a conversion id is <from>-to-<to>' })
       continue

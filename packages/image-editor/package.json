@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./shell": "./src/shell.svelte.ts",
+    "./shortcut-list": "./src/shortcut-list.ts",
     "./codec": "./src/convert.ts",
     "./batch": "./src/batch/batch.ts",
     "./agent/lazy": "./src/agent/lazy.ts",

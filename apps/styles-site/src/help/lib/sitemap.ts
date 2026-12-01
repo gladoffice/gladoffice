@@ -5,6 +5,7 @@ import { escapeMarkup } from '@gladoffice/platform/escape'
 import { LANGS, indexLanguages, languagesOf, type Content, type HelpLang } from './content'
 import { ALIASES } from './format-icon'
 import { INDEX_IDS, pathOf } from './links'
+import { SHORTCUT_PAGE_IDS } from './shortcuts'
 
 /** every page id with the languages it is translated into, English first */
 function translatedPages(content: Content): [string, HelpLang[]][] {
@@ -12,6 +13,8 @@ function translatedPages(content: Content): [string, HelpLang[]][] {
   return [
     ...INDEX_IDS.map((id): [string, HelpLang[]] => [id, index]),
     ...content.pages.map((p): [string, HelpLang[]] => [p.id, languagesOf(p)]),
+    // each app's keyboard page: its rows are the editor's own, in every language (Guide pages)
+    ...[...SHORTCUT_PAGE_IDS].map((id): [string, HelpLang[]] => [id, [...LANGS]]),
   ]
 }
 

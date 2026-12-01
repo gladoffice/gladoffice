@@ -1,0 +1,290 @@
+{
+  "title": "Setting up AI: providers, keys and what is sent | GladOffice",
+  "description": "Connect GladOffice to Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter or a compatible service with your own key: what is sent, when, and how to turn it off.",
+  "h1": "Setting up AI",
+  "lead": "AI in GladOffice runs on what you choose: a provider with your own API key, a coding agent on your computer, or your own AI tool through a copied prompt. Until you choose one, the apps show no AI controls.",
+  "glyph": "sparkles",
+  "sections": [
+    {
+      "h2": "Add your API key",
+      "steps": [
+        {
+          "title": "Open AI settings",
+          "text": "Press **AI settings** in the top bar, or choose it in **Commands**.",
+          "src": [
+            "docs/spec/shell.md › Header (AI settings), Command palette",
+            "apps/web/src/i18n/en.ts aiSettings, aiSettingsTip"
+          ]
+        },
+        {
+          "title": "Choose a provider",
+          "text": "Under **Provider**, pick Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter or **Custom OpenAI-compatible**. Then enter a **Model ID** from that provider and your **API key**.",
+          "src": [
+            "packages/ai-web/src/panel.ts CHOICES, NAMES",
+            "packages/ai-web/src/locales/en.ts provider, customProvider, modelId, apiKey",
+            "docs/spec/ai.md › In-app agent (BYOK), Settings"
+          ]
+        },
+        {
+          "title": "Test the connection",
+          "text": "**Test connection** sends one small request and says in plain words whether the key works, whether the model is available and whether it can read images.",
+          "src": [
+            "docs/spec/ai.md › In-app agent (BYOK), Test connection",
+            "packages/ai-web/src/locales/en.ts testConnection, testOk, testPictures, testModelMissing"
+          ]
+        },
+        {
+          "title": "Decide whether to keep the key",
+          "text": "With **Remember my key in this browser** off, the key lasts until the page closes or reloads. With it on, the key is stored unencrypted in this browser profile until you forget it, where other scripts on the site and browser extensions could read it, so use a key you can revoke. The desktop app keeps a remembered key in the system keychain instead.",
+          "src": [
+            "packages/ai-web/src/locales/en.ts remember, rememberNote, help_openai, rememberDesktop, rememberNoteDesktop",
+            "docs/spec/ai.md › In-app agent (BYOK) (the key stays in memory unless the user ticks remember), Desktop (Keys in the system keychain)"
+          ]
+        },
+        {
+          "title": "Start using it",
+          "text": "Press **Use these settings**. While an app is open, the top bar then has an AI assistant button that opens the AI panel beside the document.",
+          "src": [
+            "packages/ai-web/src/locales/en.ts useSettings",
+            "docs/spec/shell.md › Header (the AI assistant toggle, shown only while a provider is configured and an editor tab is active), Agent dock"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Provider notes",
+      "list": [
+        {
+          "text": "DeepSeek and OpenRouter fill in their own address. With OpenRouter, **Test connection** lists the model IDs it offers. With DeepSeek, `deepseek-flash` can read images and `deepseek-v4-pro` reads text only.",
+          "src": [
+            "docs/spec/ai.md › Settings (DeepSeek and OpenRouter are presets of the custom endpoint)",
+            "packages/ai-web/src/locales/en.ts help_deepseek, help_openrouter"
+          ]
+        },
+        {
+          "text": "DeepSeek has a **Thinking** choice. **Auto (by editor)** lets the model think in documents, spreadsheets, PDF and code, where it makes fewer mistakes, and answers faster in designs, presentations and music.",
+          "src": [
+            "docs/spec/ai.md › Settings (Thinking)",
+            "packages/ai-web/src/locales/en.ts thinkingMode, thinkingAuto, thinkingModeNote"
+          ]
+        },
+        {
+          "text": "For **Custom OpenAI-compatible**, enter the service's base URL, which usually ends at `/v1`. Plain `http://` works only for `localhost`. In a browser the service must accept requests from web pages; **Test connection** tells you if it does not. The desktop app sends the requests itself, so that limit does not apply there.",
+          "src": [
+            "packages/ai-web/src/locales/en.ts help_custom, help_customDesktop, error_https",
+            "docs/spec/ai.md › Desktop (Requests sent by the app: neither CORS nor the webview's CSP applies)"
+          ]
+        },
+        {
+          "text": "In a browser, GladOffice connects only to the AI services it knows. For another service, add its host under **Other hosts the app may connect to**, one per line, then reload the page.",
+          "src": [
+            "docs/spec/architecture.md › Connections narrowed at startup (the hosts the user added)",
+            "packages/ai-web/src/locales/en.ts hostsLabel, hostsNote, hostNotAllowed"
+          ]
+        },
+        {
+          "text": "Once a provider is set, **Instructions** holds standing instructions for one app at a time, such as number formats or brand rules. They are kept on your device and sent with every request from that app.",
+          "src": [
+            "docs/spec/ai.md › Settings (once a provider is configured, the Instructions)",
+            "packages/ai-web/src/locales/en.ts instructionsTitle, instructionsNote"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "What is sent, and when",
+      "paragraphs": [
+        "Only **Send** in the AI panel and **Test connection** contact your provider, straight from your device. Opening the panel, switching tabs or changing the language sends nothing. The provider may charge for each request."
+      ],
+      "src": [
+        "packages/ai-web/src/locales/en.ts byokNote",
+        "docs/spec/shell.md › Agent dock (Opening: opening, closing, switching tabs and changing language or theme never send a provider request)"
+      ],
+      "list": [
+        {
+          "text": "A request carries what you typed, a summary of the open document and your selection, the files you attached, and that app's **Instructions**. While it works, the AI reads more of the document through the app's own tools, and what it reads goes to the provider too.",
+          "src": [
+            "docs/spec/ai.md › In-app agent (BYOK), Agent panel (the editor's catalog as tools; the document's structured summary and the current selection as context)",
+            "docs/spec/ai-local-attachments.md",
+            "packages/ai-web/src/locales/en.ts instructionsNote"
+          ]
+        },
+        {
+          "text": "A model that reads images may get pictures of pages and attached images. For a model set as text only, the request says how many pictures were left out instead.",
+          "src": [
+            "docs/spec/ai.md › Settings (Pictures: a model that cannot read pictures gets a line instead of them)"
+          ]
+        },
+        {
+          "text": "Your key goes only to the provider's own address, in the request's headers, never in the address itself.",
+          "src": [
+            "docs/spec/ai.md › Keys stay in the shell (checks that the request goes to the configured provider's origin and puts the key into its headers)",
+            "packages/ai-web/src/locales/en.ts help_anthropic, help_gemini"
+          ]
+        },
+        {
+          "text": "Each change the AI makes is an ordinary edit that Undo takes back, and **Undo run** takes back a whole run while it is the latest change. Before deleting or overwriting a lot, the panel asks first, with **Allow once** and **Deny**.",
+          "src": [
+            "docs/spec/ai.md › Edits, Confirming destructive actions",
+            "AGENTS.md › UI rules (AI edits go through the same undoable operations)"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Turning AI off",
+      "list": [
+        {
+          "text": "In AI settings, **Forget key** clears the key, also from storage. With no provider left, the AI controls disappear; an AI panel that was open stays until you close it, so its history and **Undo run** remain.",
+          "src": [
+            "packages/ai-web/src/locales/en.ts forgetKey, forgotten",
+            "docs/spec/shell.md › Agent dock (Gate: if the provider is removed (Forget) while the dock is open …)"
+          ]
+        },
+        {
+          "text": "If a stored key could not be removed, the dialog says so; clearing this site's data in your browser's settings removes it. In the desktop app, remove the GladOffice entry in your keychain app.",
+          "src": [
+            "packages/ai-web/src/locales/en.ts forgetPartial, forgetFailed, forgetPartialDesktop"
+          ]
+        },
+        {
+          "text": "Local agents are turned off with the same switch that turned them on.",
+          "src": [
+            "docs/spec/ai-acp.md › Turning local agents on",
+            "packages/ai-web/src/locales/en.ts acpSwitch, acpNoticeTurnOff"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "AI on your own coding agent",
+      "paragraphs": [
+        "In **AI settings**, the provider **Local agent (ACP)** runs the AI panel on a coding agent you installed and logged in to on your computer, so that agent's own subscription pays instead of an API key. GladOffice starts the agent only when you press Send. The agent edits the open document through GladOffice's MCP server, each edit can be undone, and any permission it asks for is asked in the panel."
+      ],
+      "src": [
+        "docs/spec/ai-acp.md › Hard rules, The session",
+        "packages/ai-web/src/locales/en.ts localAgent, help_acp"
+      ],
+      "list": [
+        {
+          "text": "Local agents are off until you turn them on, in a place a web page cannot change. On the web, open the GladOffice browser extension's settings (AI settings has an **Open extension settings** button) and turn on **Let GladOffice use local AI agents**. In the desktop app the same switch is in AI settings, under **Local agents on this computer**. Then tick the agents GladOffice may start.",
+          "src": [
+            "docs/spec/ai-acp.md › Hard rules, Turning local agents on, Settings",
+            "packages/ai-web/src/locales/en.ts localAgent, acpOpenSettings, acpSwitch, acpLocalTitle",
+            "apps/extension/tests/options.test.ts options page turns agents on only after I understand and saves the ticked agents"
+          ]
+        },
+        {
+          "text": "Turning them on shows a notice that you confirm with **I understand**. You must trust gladoffice.com, because code on that site can start the agents you tick and answer their permission requests. The agent provider's terms must allow your subscription to be used by a third-party app; some do not, and Claude subscriptions cannot be used here.",
+          "src": [
+            "docs/spec/ai-acp.md › Turning local agents on (The notice)",
+            "packages/ai-web/src/locales/en.ts acpNoticeTrust, acpNoticeTerms, acpUnderstand"
+          ]
+        },
+        {
+          "text": "The list has Codex (through its ACP adapter, `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode and Kimi Code. **Custom agent** takes the command line of any other agent that speaks ACP. When an agent is not found, AI settings shows the command that installs it and the one that logs in, each with **Copy**.",
+          "src": [
+            "docs/spec/ai-acp.md › Agents, Settings (Status)",
+            "packages/ai-web/src/acp-agents.ts",
+            "packages/ai-web/src/locales/en.ts acpCustomAgent, acpNotFound, acpLogin, copyCommand"
+          ]
+        },
+        {
+          "text": "On the web, a local agent needs the GladOffice browser extension and connector; the desktop app needs the connector. AI settings shows the command that sets it up, `npx gladoffice setup`. The mobile app has no local agents.",
+          "src": [
+            "docs/spec/ai-acp.md › Settings, Turning local agents on (Mobile)",
+            "packages/ai-web/src/locales/en.ts acpNeedsExtension, acpNeedsConnector"
+          ]
+        },
+        {
+          "text": "Check spelling and Translate slide on the slide toolbar ask a provider directly, so they are hidden while a local agent is the provider.",
+          "src": [
+            "docs/spec/ai-acp.md › The session (Features that call a provider directly)",
+            "apps/web/tests/ai-gate.test.ts a local agent hides the controls that call a provider directly"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Copy the prompt to your own AI tool",
+      "paragraphs": [
+        "Some AI subscriptions may not be driven by another app, but you can still paste a prompt into them yourself. In **AI settings**, choose the provider **Copy the prompt to my own AI tool (connected to GladOffice through MCP)**. GladOffice then sends no AI request and starts no agent: every AI action, Send in the AI panel included, copies a prompt for you to paste into your AI tool, which reads and edits the open document through GladOffice's MCP server."
+      ],
+      "src": [
+        "docs/spec/ai-copy-prompt.md › Decisions 1, 2",
+        "packages/ai-web/src/locales/en.ts copyPromptProvider, help_prompt"
+      ],
+      "list": [
+        {
+          "text": "The prompt names the open tab and, when you have selected something, the selection, says which GladOffice tools to use, and ends with your request. It never holds the document's text, which your AI tool reads for itself. Each change it makes is an edit in the open tab that Undo takes back.",
+          "src": [
+            "docs/spec/ai-copy-prompt.md › Decisions 2, 3",
+            "packages/ai-web/tests/copy-prompt.test.ts the prompt names the tab id, kind and title and how to use the live tools",
+            "packages/ai-web/tests/copy-prompt.test.ts the prompt carries the selection id and never the document or the selection text"
+          ]
+        },
+        {
+          "text": "A window shows the prompt, which you can change and copy again with **Copy again**. It closes itself after 5 seconds unless you point at it or type in it. If the copy fails, the window says so and stays open.",
+          "src": [
+            "docs/spec/ai-copy-prompt.md › Decisions 2",
+            "packages/ai-web/src/agent-panel-strings.ts copyPromptAgain, copyPromptCountdown",
+            "packages/ai-web/tests/copy-prompt-dialog.test.ts the dialog shows the prompt and counts down, and pointer or key stop it",
+            "packages/ai-web/tests/copy-prompt-dialog.test.ts a failed copy says so and never counts down"
+          ]
+        },
+        {
+          "text": "Your AI tool needs the GladOffice connector, set up with `npx gladoffice setup`, and the GladOffice tab must stay open; when the tool cannot reach the tab, the prompt asks it to tell you how to connect. Check spelling, Translate slide and Generate semantic code are hidden with this provider, as with a local agent. The mobile app does not offer it.",
+          "src": [
+            "docs/spec/ai-copy-prompt.md › Decisions 1, 3, 4",
+            "packages/ai-web/tests/copy-prompt.test.ts the prompt says how to connect when the live connection is missing",
+            "apps/web/tests/ai-gate.test.ts a local agent hides the controls that call a provider directly"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Built-in AI models",
+      "paragraphs": [
+        "A few tools run an AI model on your device. In a browser, each model downloads once from GladOffice's own site, the first time you use its tool, and works offline after that; the desktop app has them built in. They need no AI provider and are separate from the AI assistant."
+      ],
+      "list": [
+        {
+          "text": "**Remove background** cuts the subject out of a picture in the [Image app](apps/image), and on a picture in the Document, Spreadsheet, Presentation, Design and PDF apps.",
+          "src": [
+            "docs/spec/editors/design-slide-tools.md › Remove Background (one dialog for every editor)",
+            "docs/spec/architecture.md › Heavy files on use (cutout, U²-Net small)",
+            "packages/image-editor/src/locales/en.ts removeBackground"
+          ]
+        },
+        {
+          "text": "The **AI** option of Content-aware fill and the Spot healing brush in the [Image app](apps/image) removes an object or a blemish.",
+          "src": [
+            "docs/spec/image-editor.md › Content-aware fill, AI mode (MI-GAN 512)",
+            "packages/image-editor/src/late/locales/en.ts aiFill"
+          ]
+        },
+        {
+          "text": "Text recognition (OCR) finds the text in a scan: **Recognize text** in the [PDF app](apps/pdf) and **Recognize text (OCR)** in the [Image app](apps/image).",
+          "src": [
+            "docs/spec/architecture.md › packages/ocr (shared by the PDF and image editors)",
+            "apps/pdf/src/locales/en.json ocr",
+            "packages/image-editor/src/late/locales/en.ts ocrMenu"
+          ]
+        },
+        {
+          "text": "Text to speech in Chinese and English makes a voice from your text: **Insert speech…** in the [Audio app](apps/audio) and **Generate narration from text…** on the Voice lane of [Video](apps/movie).",
+          "src": [
+            "docs/spec/tts.md › 1. Decisions, 7. Video editor: Voice lane",
+            "apps/audio/src/locales/en.ts insertSpeech",
+            "packages/artboard/src/i18n/en.ts Generate narration from text…"
+          ]
+        }
+      ],
+      "src": [
+        "docs/spec/architecture.md › Heavy files on use (the worker stores each file the first time a page uses it; cutout, ort, tts, pdf/tessdata)",
+        "docs/spec/shell.md › Agent dock (Gate: hidden until a provider is configured)"
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/getting-started", "guides/troubleshooting"]
+}

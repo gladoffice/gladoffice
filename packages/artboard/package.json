@@ -12,6 +12,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./mount": "./src/mount.ts",
+    "./shortcut-list": "./src/shortcut-list.ts",
     "./island": "./src/island.ts",
     "./model": "./src/model.ts",
     "./capabilities": "./src/host/capabilities.ts",

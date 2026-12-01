@@ -220,8 +220,9 @@ describe('help site', () => {
     expect(related('formats/epub', ['formats/mobi', 'formats/azw3', 'apps/ebook']).length).toBe(1)
     expect(related('formats/epub', ['formats/mobi', 'formats/azw3', 'mobi']).length).toBe(1)
     // and every page follows it
+    // (a guide's related are guides: its own validator, Guide pages)
     for (const page of CONTENT.pages)
-      if (page.kind !== 'convert')
+      if (page.kind === 'apps' || page.kind === 'formats')
         for (const id of (page.en as { related: string[] }).related)
           expect(id, page.id).toMatch(page.kind === 'apps' ? /^apps\// : /^formats\//)
   })
@@ -487,7 +488,11 @@ describe('help site', () => {
       ),
     })
     expect(content.issues).toEqual([])
-    expect(sitemapLanguages(content)).toEqual(['en', 'fr'])
+    // every language: each app's keyboard page is translated in all of them (Guide pages)
+    expect(sitemapLanguages(content)).toEqual([...SITE_LANGS])
+    const de = helpSitemap('de', 'https://gladoffice.com/', content)
+    expect(de).toContain('<loc>https://gladoffice.com/de/help/shortcuts/doc</loc>')
+    expect(de).not.toContain('<loc>https://gladoffice.com/de/help/formats/epub</loc>')
     const fr = helpSitemap('fr', 'https://gladoffice.com/', content)
     expect(fr).toContain('<loc>https://gladoffice.com/fr/help/formats/epub</loc>')
     expect(fr).not.toContain('<loc>https://gladoffice.com/fr/help/conversions/heic-to-jpg</loc>')

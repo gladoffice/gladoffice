@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
-import { leftInEnglish, placeholders, scan } from '../i18n-untranslated.mjs'
+import { leftInEnglish, placeholders, scan, untranslatedHelpPages } from '../i18n-untranslated.mjs'
 
 test('a |context key counts as left in English when its value is the words before the |', () => {
   // the artboard's natural keys: the English value is the key itself, `|context` included
@@ -38,4 +41,32 @@ test('placeholders reads {name} and i18next {{name}}', () => {
 
 test('every dictionary has every English key with the same placeholders', () => {
   assert.deepEqual(scan().problems, [])
+})
+
+test('the untranslated listing names every English Help page without a translation', () => {
+  const root = mkdtempSync(join(tmpdir(), 'help-pages-'))
+  const content = join(root, 'apps/styles-site/src/help/content')
+  for (const file of [
+    'en/pages.json',
+    'en/guides/ai.json',
+    'en/apps/doc.json',
+    'de/pages.json',
+    'de/apps/doc.json',
+  ]) {
+    mkdirSync(dirname(join(content, file)), { recursive: true })
+    writeFileSync(join(content, file), '{}')
+  }
+  const pages = untranslatedHelpPages(root)
+  const de = pages.filter((p) => p.lang === 'de')
+  // the guide German lacks, never the index pages or a page it has
+  assert.deepEqual(de, [
+    {
+      lang: 'de',
+      file: 'apps/styles-site/src/help/content/de/guides/ai.json',
+      en: 'apps/styles-site/src/help/content/en/guides/ai.json',
+    },
+  ])
+  // a language with no files lacks both pages
+  assert.equal(pages.filter((p) => p.lang === 'fr').length, 2)
+  rmSync(root, { recursive: true, force: true })
 })

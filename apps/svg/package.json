@@ -23,6 +23,7 @@
     "./io/text-outlines": "./src/io/text-outlines.ts",
     "./agent/describe": "./src/agent/describe.ts",
     "./i18n": "./src/i18n/index.ts",
+    "./shortcut-list": "./src/shortcut-list.ts",
     "./model/factories": "./src/model/factories.ts",
     "./io/svg-file": "./src/io/svg-file.ts",
     "./io/svg-optimize": "./src/io/svg-optimize.ts",

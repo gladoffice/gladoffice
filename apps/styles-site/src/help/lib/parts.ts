@@ -3,7 +3,7 @@
 // format chips, icon pairs, cards and the questions. They return HTML text; every text
 // in them is escaped or rendered by lib/text.ts.
 import type { AppSlug } from './apps'
-import { conversionFormats, type HelpLang, type PageEntry } from './content'
+import { conversionFormats, pageIn, type HelpLang, type PageEntry } from './content'
 import { appTileUse, formatIconUse, glyphUse } from './format-icon'
 import type { Faq } from './schema'
 import { APPS, CONTENT, appHref, hrefOf, html, lineOf, pathOf } from './site'
@@ -15,9 +15,7 @@ export const upper = (ext: string) => ext.toUpperCase()
 
 /** a format page's address when it exists; chips never fail on a missing page */
 const formatHref = (ext: string, lang: HelpLang) =>
-  CONTENT.byId.has(`formats/${ext}`)
-    ? `${lang === 'en' ? '' : `/${lang}`}/formats/${ext}`
-    : undefined
+  CONTENT.byId.has(`formats/${ext}`) ? pathOf(`formats/${ext}`, lang) : undefined
 
 /**
  * extensions as chips: a blank page in the format's colour and `.ext`, linked to its page; left
@@ -167,7 +165,17 @@ export function relatedCard(
           : kind === 'convert'
             ? s.allConversions
             : s.crumbHelp
-  else if (kind === 'apps') {
+  else if (kind === 'guides' && page) {
+    // a guide: its glyph and its h1 in the language (Guide pages)
+    const data = pageIn(page as PageEntry<'guides'>, lang).data
+    icon = glyphUse(data.glyph, 32)
+    title = data.h1
+  } else if (kind === 'shortcuts') {
+    // an app's keyboard page: the app's tile and its heading
+    icon = appTileUse({ kind: key, size: 44 })
+    title = fill(s.shortcutsH1, { app: APPS.nameOf(key as AppSlug, names) })
+    return `<li><a href="${href}">${icon}<b>${escapeMarkup(title)}</b></a></li>`
+  } else if (kind === 'apps') {
     icon = appTileUse({ kind: key, size: 44 })
     title = APPS.nameOf(key as AppSlug, names)
     titleHtml = appNameHtml(key as AppSlug, names)
