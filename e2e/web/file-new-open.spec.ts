@@ -1,36 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// File › New and Open with (docs/spec/shell.md, Shared editor File menu › New and Open
-// with): a new document of the tab's kind, and the editor chosen for a format two open.
+// File › Open with chooses the editor for formats that two editors open.
 import { expect, test } from '@playwright/test'
-import { dropFile, editor, fallbackFileApis, fileMenuItem } from './helpers'
+import { dropFile, editor, fallbackFileApis } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
-})
-
-const NEW = /^New(?! from)/
-
-test('File New opens a new document in Docs and Code & Text', async ({ page }) => {
-  await page.locator('.create-card.docs').click()
-  const docs = await editor(page, 'docs')
-  // a browser keeps Ctrl+N: the item lists no key (Keys a browser keeps)
-  await docs.locator('.gladoffice-file-menu-trigger').click()
-  await expect(docs.getByRole('menuitem', { name: NEW })).not.toContainText(/Ctrl|⌘/)
-  await expect(docs.getByRole('menuitem', { name: /^New from template/ })).toHaveCount(0)
-  await docs.getByRole('menuitem', { name: NEW }).click()
-  await expect(page.locator('.tab')).toHaveCount(2)
-  await editor(page, 'docs')
-  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Untitled')
-
-  await page.getByRole('button', { name: 'GladOffice home' }).click()
-  await page.locator('.create-card.code').click()
-  await editor(page, 'code')
-  await expect(page.locator('.tab')).toHaveCount(3)
-  await fileMenuItem(page, NEW)
-  await expect(page.locator('.tab')).toHaveCount(4)
-  await editor(page, 'code')
-  await expect(page.locator('.editor-page[data-editor-kind="code"]')).toHaveCount(2)
 })
 
 test('Open with opens a recent CSV in Code & Text and remembers it', async ({ page }) => {

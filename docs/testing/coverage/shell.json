@@ -1503,7 +1503,6 @@
       "defined": "packages/ui/src/FileMenu.svelte",
       "tests": [
         "e2e/web/file-menu-actions.spec.ts › every File entry of",
-        "e2e/web/file-new-open.spec.ts › File New opens a new document in Docs and Code & Text",
         "apps/web/tests/workspace-file-menu.test.ts › File New opens a blank document of the tab"
       ],
       "status": "covered"
