@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
 import { cleanVariation, STRETCH_MAX, STRETCH_MIN } from '../text/axes'
 import type { ArtboardDocument, BackgroundImage, CanvasElement, Page } from '../types'
+import { relaidOut } from '../store/relaid-out'
 
 /**
  * What the design op modules share (design-ops.ts, arrange-ops.ts, slide-ops.ts): the
@@ -354,6 +355,18 @@ export function topLevelPage(doc: ArtboardDocument, ids: string[]): Page {
       )
   }
   return page
+}
+
+/**
+ * The page's stored geometry set to its layout at the document's width, in place (a copy or a
+ * draft): an op that changes a laid-out page keeps the desktop design its layout's, in the CLI
+ * as in the app, whose store relays out again (auto-layout.md, Principles 1).
+ */
+export function relayIn(doc: ArtboardDocument, page: Page): void {
+  const index = doc.pages.indexOf(page)
+  if (index < 0) return
+  const laid = relaidOut(doc, index)
+  if (laid !== doc) doc.pages[index] = laid.pages[index]!
 }
 
 /** a picture op input as a stored picture: its own data URL or an image element's */

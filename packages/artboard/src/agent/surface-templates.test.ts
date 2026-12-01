@@ -566,8 +566,9 @@ describe('artboard agent template tools', () => {
     // 39,336 with the not-found page role (a converted Page not found, website-app.md).
     // 39,759 with the clean-room design guide (2026-11-28), back to 39,264 by dropping prompt and
     // tool wording the tool texts already say (2026-11-29); the budget is unchanged.
-    // 39,800 with the comment, picture, paragraph and table-size ops (AI gap items 8, 13, 14;
-    // 2026-12-01): their 14 names and 3 topics, the summaries kept to a few words.
+    // 39,800 with the comment, picture, paragraph and table-size ops (AI gap items 8, 13, 14)
+    // and the form control and layout ops (owner decision, 2026-11-30), 2026-12-01: the one
+    // ceiling (coordinator); op detail beyond it moves into guide topics.
     expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_800)
   })
 })

@@ -139,6 +139,77 @@
       "status": "covered"
     },
     {
+      "id": "op.addFormControl",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/form-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/form-ops.test.ts › addFormControl adds every control a website offers, as Elements does",
+        "packages/artboard/src/agent/form-ops.test.ts › addFormControl puts a control into a layout frame's flow",
+        "packages/artboard/src/agent/form-ops.test.ts › addFormControl takes its place in a laid-out page's flow and the saved design follows",
+        "packages/artboard/src/agent/form-ops.test.ts › form ops are offered on websites and apps only"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setAutoLayout",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/layout-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/layout-ops.test.ts › setAutoLayout writes direction, gap, padding, wrap and alignment at each width",
+        "packages/artboard/src/agent/layout-ops.test.ts › setAutoLayout turns auto layout on and off as the switch does",
+        "packages/artboard/src/agent/layout-ops.test.ts › each layout op is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setSizing",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/layout-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/layout-ops.test.ts › setSizing makes a child fill, hug or keep its size with grow, min and max"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setConstraints",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/layout-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/layout-ops.test.ts › setConstraints takes a child out of the flow and pins it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setBreakpoint",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/layout-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/layout-ops.test.ts › setBreakpoint hides, reorders and resizes at tablet and phone",
+        "packages/artboard/src/agent/layout-ops.test.ts › setBreakpoint writes the mobile patterns where they apply",
+        "packages/artboard/src/agent/layout-ops.test.ts › setBreakpoint reset removes a whole override or some fields"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.makePageResponsive",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/layout-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/layout-ops.test.ts › makePageResponsive converts a website page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setFormControl",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/form-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/form-ops.test.ts › setFormControl changes settings and style, one undo step",
+        "packages/artboard/src/agent/form-ops.test.ts › form ops refuse fields a control does not have, with its fields"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.addPage",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/design-ops.ts",

@@ -13,6 +13,7 @@ import { MAX_GROUP_DEPTH } from '../utils/group-depth'
 import { MASKS, RADIUS_HINT } from '../utils/mask'
 import { COMPOSITE_GUIDE, COMPOSITE_KEYS, COMPOSITE_SETTABLE } from './composite-fields'
 import { INTERACTIVE_GUIDE } from './interactive-ops'
+import { FORM_GUIDE } from './form-ops'
 import { color, fill, fontStretch, fontVariation, paragraphs, styleValue } from './op-common'
 import * as strokes from './stroke-fields'
 
@@ -238,7 +239,13 @@ function foreignFields(type: CanvasElement['type'], set: object): string | null 
   if (type === 'group') own.delete('blend') // a group's parts would blend with each other
   const bad = Object.keys(set).filter((k) => !own.has(k))
   if (!bad.length) return null
-  return `a ${type} element takes no ${bad.join(', ')} (its fields: ${[...own].join(', ')})${bad.includes('radius') ? `; ${RADIUS_HINT}` : ''}`
+  const hint =
+    type === 'form'
+      ? "; a form control's settings and look: setFormControl"
+      : bad.includes('radius')
+        ? `; ${RADIUS_HINT}`
+        : ''
+  return `a ${type} element takes no ${bad.join(', ')} (its fields: ${[...own].join(', ')})${hint}`
 }
 
 function sectionError(section: unknown, role: ElementRole | undefined): string | undefined {
@@ -417,6 +424,7 @@ export const designElementFields = (): string[] => [
   '  Effects, animations, links, picture fills, table cells and chart data have ops of their own.',
   `  model3d: the fields of any element; its model comes with addModel3d, its camera with setModel3dCamera, and setModel3dInteractive makes it turn in the exported website (off: its picture only).`,
   INTERACTIVE_GUIDE,
+  FORM_GUIDE,
 ]
 
 const FACTORY = {

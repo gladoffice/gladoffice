@@ -224,7 +224,7 @@ const DECK_PROMPT =
   'This document is a presentation: pages are slides; placeholder boxes take text with setText. On a 1920 px wide slide titles are 56-80 px and body text 28-40 px (scale with the width), never under 24 px.'
 
 const SITE_PROMPT =
-  'A new page of a website or app is reached from its navigation: link it from the nav (and the footer nav when there is one) with setLink in the same batch that adds the page.'
+  'A new page of a website or app is reached from its navigation: link it from the nav (and the footer nav when there is one) with setLink in the same batch that adds the page. Its pages are laid out by auto layout: change spacing, sizing, order and what tablet and phone show with the layout ops (setAutoLayout, setSizing, setConstraints, setBreakpoint; guide layout), not move, resize or fixPositions; put form fields in their section with addFormControl and parent.'
 
 /** Up to 8 style ids whose id, names or keywords hold a word of `query`. */
 async function matchingStyles(service: StylePickerService, query: string): Promise<string[]> {

@@ -3410,6 +3410,146 @@
         },
         "group": "flyThrough"
       },
+      "addFormControl": {
+        "fields": {
+          "checked": {
+            "type": "boolean"
+          },
+          "color": {
+            "type": "string"
+          },
+          "control": {
+            "enum": [
+              "text",
+              "email",
+              "number",
+              "textarea",
+              "checkbox",
+              "radio",
+              "select",
+              "button"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "fill": {
+            "type": "string"
+          },
+          "fontFamily": {
+            "type": "string"
+          },
+          "fontSize": {
+            "maximum": 600,
+            "minimum": 6,
+            "type": "number",
+            "unit": "px"
+          },
+          "fontWeight": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "height": {
+            "type": "number",
+            "unit": "px"
+          },
+          "id": {
+            "type": "string"
+          },
+          "index": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          },
+          "max": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "min": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "parent": {
+            "type": "string"
+          },
+          "placeholder": {
+            "type": "string"
+          },
+          "radius": {
+            "maximum": 500,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
+          "step": {
+            "type": "number"
+          },
+          "stroke": {
+            "type": "string"
+          },
+          "strokeWidth": {
+            "maximum": 50,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "width": {
+            "type": "number",
+            "unit": "px"
+          },
+          "x": {
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "elements"
+      },
       "addLightField": {
         "fields": {
           "field": {
@@ -4912,6 +5052,25 @@
         },
         "group": "video"
       },
+      "makePageResponsive": {
+        "fields": {
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          }
+        },
+        "group": "layout"
+      },
       "makeRamp": {
         "fields": {
           "color": {
@@ -5568,6 +5727,105 @@
         },
         "group": "video"
       },
+      "setAutoLayout": {
+        "fields": {
+          "align": {
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "stretch"
+            ],
+            "type": "string"
+          },
+          "at": {
+            "enum": [
+              "desktop",
+              "tablet",
+              "phone"
+            ],
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "row",
+              "column"
+            ],
+            "type": "string"
+          },
+          "gap": {
+            "maximum": 2000,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "justify": {
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "space-between"
+            ],
+            "type": "string"
+          },
+          "lineGap": {
+            "maximum": 2000,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
+          "on": {
+            "type": "boolean"
+          },
+          "padding": {
+            "anyOf": [
+              {
+                "maximum": 2000,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "properties": {
+                  "b": {
+                    "maximum": 2000,
+                    "minimum": 0,
+                    "required": true,
+                    "type": "number"
+                  },
+                  "l": {
+                    "maximum": 2000,
+                    "minimum": 0,
+                    "required": true,
+                    "type": "number"
+                  },
+                  "r": {
+                    "maximum": 2000,
+                    "minimum": 0,
+                    "required": true,
+                    "type": "number"
+                  },
+                  "t": {
+                    "maximum": 2000,
+                    "minimum": 0,
+                    "required": true,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            ],
+            "unit": "px"
+          },
+          "wrap": {
+            "type": "boolean"
+          }
+        },
+        "group": "layout"
+      },
       "setBackground": {
         "fields": {
           "all": {
@@ -5668,6 +5926,107 @@
           }
         },
         "group": "pages"
+      },
+      "setBreakpoint": {
+        "fields": {
+          "accordion": {
+            "type": "boolean"
+          },
+          "align": {
+            "enum": [
+              "left",
+              "center",
+              "right"
+            ],
+            "type": "string"
+          },
+          "at": {
+            "enum": [
+              "tablet",
+              "phone"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "collapse": {
+            "type": "boolean"
+          },
+          "fontSize": {
+            "maximum": 999,
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
+          },
+          "height": {
+            "maximum": 20000,
+            "type": "number",
+            "unit": "px"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "index": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "lineHeight": {
+            "maximum": 4,
+            "minimum": 0.5,
+            "type": "number"
+          },
+          "ratio": {
+            "anyOf": [
+              {
+                "maximum": 4,
+                "minimum": 0.25,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reset": {
+            "anyOf": [
+              {
+                "const": true,
+                "type": "boolean"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ]
+          },
+          "stickyCta": {
+            "type": "boolean"
+          },
+          "swipe": {
+            "type": "boolean"
+          },
+          "width": {
+            "maximum": 20000,
+            "type": "number",
+            "unit": "px"
+          },
+          "x": {
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "layout"
       },
       "setCaption": {
         "fields": {
@@ -5975,6 +6334,61 @@
           }
         },
         "group": "tables"
+      },
+      "setConstraints": {
+        "fields": {
+          "absolute": {
+            "type": "boolean"
+          },
+          "at": {
+            "enum": [
+              "desktop",
+              "tablet",
+              "phone"
+            ],
+            "type": "string"
+          },
+          "h": {
+            "enum": [
+              "left",
+              "right",
+              "left-right",
+              "center",
+              "scale"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "pin": {
+            "anyOf": [
+              {
+                "enum": [
+                  "top",
+                  "bottom",
+                  "stay"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "v": {
+            "enum": [
+              "top",
+              "bottom",
+              "top-bottom",
+              "center",
+              "scale"
+            ],
+            "type": "string"
+          }
+        },
+        "group": "layout"
       },
       "setDocumentInfo": {
         "fields": {
@@ -7220,6 +7634,19 @@
           }
         },
         "group": "flyThrough"
+      },
+      "setFormControl": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "set": {
+            "required": true,
+            "type": "object"
+          }
+        },
+        "group": "elements"
       },
       "setGrain": {
         "fields": {
@@ -8532,6 +8959,127 @@
           }
         },
         "group": "document"
+      },
+      "setSizing": {
+        "fields": {
+          "at": {
+            "enum": [
+              "desktop",
+              "tablet",
+              "phone"
+            ],
+            "type": "string"
+          },
+          "grow": {
+            "anyOf": [
+              {
+                "maximum": 10000,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "height": {
+            "enum": [
+              "fixed",
+              "fill",
+              "hug",
+              "ratio"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "margin": {
+            "anyOf": [
+              {
+                "properties": {
+                  "b": {
+                    "maximum": 2000,
+                    "minimum": -2000,
+                    "required": true,
+                    "type": "number"
+                  },
+                  "l": {
+                    "maximum": 2000,
+                    "minimum": -2000,
+                    "required": true,
+                    "type": "number"
+                  },
+                  "r": {
+                    "maximum": 2000,
+                    "minimum": -2000,
+                    "required": true,
+                    "type": "number"
+                  },
+                  "t": {
+                    "maximum": 2000,
+                    "minimum": -2000,
+                    "required": true,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "px"
+          },
+          "maxWidth": {
+            "anyOf": [
+              {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "px"
+          },
+          "minHeight": {
+            "anyOf": [
+              {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "px"
+          },
+          "minWidth": {
+            "anyOf": [
+              {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "px"
+          },
+          "width": {
+            "enum": [
+              "fixed",
+              "fill",
+              "hug"
+            ],
+            "type": "string"
+          }
+        },
+        "group": "layout"
       },
       "setSlideLayout": {
         "fields": {
