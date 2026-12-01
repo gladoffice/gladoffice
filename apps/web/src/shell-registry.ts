@@ -880,10 +880,7 @@ export const kindBuild = {
   image: {
     source: '/packages/image-editor/src/shell.svelte.ts',
     mount: 'page',
-    // 862 (was 860, 2026-12-01): the image editor's own files are unchanged; every first open
-    // also loads editor-preload.json, which lists the one AI mark's chunk (ai.md, AI mark) in the
-    // openings of the editors that show it, and the image editor stood exactly at 860
-    firstOpenMs: 862,
+    firstOpenMs: 860,
     likelyAfterOpen: [
       {
         module: /\/packages\/image-editor\/src\/codec\.ts$/,
