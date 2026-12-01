@@ -84,6 +84,7 @@ bun run lint                    # Oxlint for TS and JS, then ESLint for every .s
 bun run format:check            # Prettier on the files your change touches
 bun run check:dead-code         # knip: unused files, exports and dependencies (knip.ts)
 bun run test:affected           # the unit tests, typechecks, checks and E2E specs your change needs (vs next; -- --run runs them)
+bun run test:affected -- --run --cached  # reuse complete local unit passes for unchanged inputs (--no-cache forces a run)
 bun run test:all
 ```
 
