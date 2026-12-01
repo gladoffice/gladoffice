@@ -128,6 +128,7 @@ export async function readDesignFile(
   file = path,
   notes?: GladReadNotes,
 ): Promise<ArtboardDocument> {
+  if (isGladFolder(path)) return parseDesign(await readFolderEntries(path, file), file, notes)
   if (/\.html?$/i.test(path)) {
     throw new CliError(EXIT.file, `${file} is not a valid .glad design.`, undefined, {
       reason: 'invalid_file',
@@ -135,9 +136,7 @@ export async function readDesignFile(
         'For an exact edit to a plain HTML file, use `text_read` and `text_apply`. Design tools open `.glad` projects.',
     })
   }
-  return isGladFolder(path)
-    ? parseDesign(await readFolderEntries(path, file), file, notes)
-    : parseDesign(readInput(path), file, notes)
+  return parseDesign(readInput(path), file, notes)
 }
 
 export { newNotes, type GladReadNotes }

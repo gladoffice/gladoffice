@@ -16746,6 +16746,7 @@
               "minimum": 1,
               "type": "integer"
             },
+            "maxItems": 1000,
             "minItems": 1,
             "type": "array"
           },
@@ -16786,6 +16787,7 @@
               "minimum": 1,
               "type": "integer"
             },
+            "maxItems": 1000,
             "minItems": 1,
             "type": "array"
           },

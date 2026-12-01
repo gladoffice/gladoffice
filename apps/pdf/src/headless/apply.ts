@@ -10,7 +10,7 @@ import { saveDocument } from '../app/document/saveDocument';
 import { fieldFillProblem } from '../app/ai/form-fill';
 import { parseHexColor } from '@gladoffice/ui/color';
 import { schemaProblem } from '../app/ai/op-schema';
-import { preparePdfPageOperation } from '../app/ai/page-operation-catalog';
+import { MAX_PAGE_ARGUMENTS, preparePdfPageOperation } from '../app/ai/page-operation-catalog';
 import { MAX_OUTPUTS } from '../app/ai/page-file-tools';
 import { isPdfError } from '../engine/errors';
 import { PdfDocument } from '../engine/pdfium/document';
@@ -19,6 +19,7 @@ import {
   addWatermark,
   type PageNumberPosition,
 } from '../engine/pdfium/decorations';
+import { canModifyDocument } from '../engine/pdfium/security';
 import { FallbackFontError } from '../engine/fonts/fallback';
 import {
   allFields,
@@ -100,12 +101,21 @@ interface State {
   doc: PdfDocument;
   /** whether any op changed the PDF */
   edited: boolean;
+  decorationPagesLeft: number;
 }
 
-function decorationPages(input: Record<string, unknown>, doc: PdfDocument): number[] {
-  return input.pages
-    ? indexes([...new Set(input.pages as number[])], doc.pageCount)
-    : Array.from({ length: doc.pageCount }, (_, index) => index);
+function decorationPages(input: Record<string, unknown>, state: State): number[] {
+  const { doc } = state;
+  if (!canModifyDocument(doc))
+    throw new Rejected('The owner password is required to modify this PDF');
+  const pages = input.pages ? [...new Set(input.pages as number[])] : undefined;
+  const count = pages?.length ?? doc.pageCount;
+  if (count > state.decorationPagesLeft)
+    throw new Rejected(
+      `Decorate at most ${MAX_PAGE_ARGUMENTS} pages per batch, counting each operation. Select fewer pages.`,
+    );
+  state.decorationPagesLeft -= count;
+  return pages ? indexes(pages, doc.pageCount) : Array.from({ length: count }, (_, i) => i);
 }
 
 type Executor = (
@@ -117,7 +127,7 @@ type Executor = (
 
 const EXECUTORS: Partial<Record<string, Executor>> = {
   async [ADD_NUMBERS](input, state) {
-    const pages = decorationPages(input, state.doc);
+    const pages = decorationPages(input, state);
     await addPageNumbers(state.doc, {
       pages,
       start: (input.start as number | undefined) ?? 1,
@@ -134,7 +144,7 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     return `numbered ${plural(pages.length, 'page')}`;
   },
   async [ADD_WATERMARK](input, state) {
-    const pages = decorationPages(input, state.doc);
+    const pages = decorationPages(input, state);
     try {
       await addWatermark(state.doc, {
         kind: 'text',
@@ -325,6 +335,7 @@ export async function applyPdfOps(
   const state: State = {
     doc: await PdfDocument.open(bytes, env.password),
     edited: false,
+    decorationPagesLeft: MAX_PAGE_ARGUMENTS,
   };
   const records: string[] = [];
   const out = {

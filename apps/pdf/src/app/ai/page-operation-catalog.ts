@@ -58,7 +58,7 @@ interface PdfPageToolDefinition {
   permission: 'modify' | 'copy';
 }
 
-const MAX_PAGE_ARGUMENTS = 1000;
+export const MAX_PAGE_ARGUMENTS = 1000;
 const pages: Schema = {
   type: 'array',
   items: { type: 'integer', minimum: 1, description: '1-based page number' },

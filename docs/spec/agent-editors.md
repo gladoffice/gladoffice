@@ -246,9 +246,11 @@ exist there`.
 
 The Docs block op `setTableCell {target, row, col, text}` replaces the text in one
 native table cell. `row` and `col` are zero-based, and refer to the table after
-earlier ops in the batch. Other cells keep their content and formatting.
+earlier ops in the batch. The edit keeps nested tables, anchored boxes and the cell's
+text formatting. A display-only grid slot has no Word cell and rejects the edit.
 Acceptance (`packages/cli/tests/mcp-workflows-docs.test.ts`):
-`fills a newly inserted native Word table cell through docs_apply`.
+`fills a newly inserted native Word table cell through docs_apply` and
+`keeps nested content when replacing a cell caption and rejects a display-only slot`.
 
 The Docs `setPageSetup` guide shows how to put one paragraph in a section of its own.
 A continuous break occupies a block index. Acceptance
@@ -258,7 +260,7 @@ The root guide advertises the CLI's `--index` and MCP's `index: true`, which
 list operation signatures without the full reference. The Slides MCP spec guide
 shows the inline `{pages: […]}` object and `spec_dir` for ordered page files.
 The Design guide reports missing template catalogues as `needs: "library:templates"`
-and lists locally renderable fonts under `design fonts`. Design checks report
+and lists hosted families with a local font file under `design fonts`. An unpacked design folder opens regardless of its suffix. Design checks report
 the renderer's font availability alongside catalogue validity. The website
 creation example uses the canonical `site` kind (`website` is an alias) and
 exports a single HTML file. The arrange guide explains fixed-artboard scaling

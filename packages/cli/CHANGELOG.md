@@ -31,9 +31,9 @@
 ### Added
 
 - Docs `setTableCell` edits the text of one native Word table cell by zero-based row and column.
-- PDF CLI and MCP apply add `pdf_pages_add_numbers` and `pdf_pages_add_watermark`, using the editor's PDF decorations and Unicode fonts. A single extract returns its actual file in `output_path`.
+- PDF CLI and MCP apply add `pdf_pages_add_numbers` and `pdf_pages_add_watermark`, using the editor's modification permissions and Unicode fonts. Each batch can decorate up to 1,000 pages across its operations. A single extract returns its actual file in `output_path`.
 - `design create --kind website` and MCP `design_create` accept `website` as an alias for `site`. Design checks and `guide design fonts` report local font availability, and the Design guide identifies installations that lack the template catalogue.
-- PowerPoint-to-PDF conversion reports `detail.text_layer`. Audio apply reports requested and measured normalization peaks separately from the loudness check.
+- PowerPoint-to-PDF conversion reports `detail.text_layer`. Audio apply reports the requested and measured range peak immediately after each normalization, with its operation index.
 - Plain SVG reads keep layer IDs stable. Guides show compact signatures, the MCP deck spec shape, Docs section-break indexing, Sheets tie breakers, website export and layout, PNG sizing, and the connected Image workflow for cutout.
 - Image ops (docs/spec/image-editor.md, AI → Strokes and outlines): `brush`, `eraser` and `smudge` strokes along points, `selectLasso`, `selectPolygon` and `quickSelect` from points, and `contentAwareFill` of the selection (with `expand`), so `selectSubject` then `contentAwareFill` removes an object.
 - `newer_format` (exit 2): a file made with a newer GladOffice, a newer major of its format, from any reader (`.glad`, `.gladdoc`, `.gladsheet`, `.gladmusic`, the SVG model, the 3D scene); `detail` is `{ format, file_schema, app_schema }`. Such a file was `invalid_file` or `conversion_failed` before (docs/format/README.md, Versions and extensions).

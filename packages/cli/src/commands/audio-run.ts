@@ -198,31 +198,33 @@ async function apply(
     ...(issues.length ? { first: issues.slice(0, 5).map((i) => `${i.path}: ${i.message}`) } : {}),
   }
   const counts: Record<string, number> = {}
+  const normalizeIndexes: number[] = []
   for (const op of ran) {
     const name = String((op as { op?: unknown }).op)
     counts[name] = (counts[name] ?? 0) + 1
+    if (name === 'normalize') normalizeIndexes.push(ops.indexOf(op))
   }
+  const normalization = result.normalization?.map(({ requested, measured }, i) => ({
+    index: normalizeIndexes[i]!,
+    requested_peak_dbfs: requested,
+    measured_peak_dbfs: measured,
+  }))
   const detail = {
     ops: ops.length,
     ...aliasedDetail(aliased),
     ...(quiet ? { counts } : { records: result.summary }),
     seconds: Math.round((doc.length / doc.sampleRate) * 1000) / 1000,
     check,
-    ...(result.normalization
-      ? {
-          normalization: result.normalization.map(({ requested, measured }) => ({
-            requested_peak_dbfs: requested,
-            measured_peak_dbfs: measured,
-          })),
-        }
-      : {}),
+    ...(normalization ? { normalization } : {}),
   }
-  const peak = result.normalization?.at(-1)
   const db = (value: number, precision: number) => value.toFixed(precision).replace('-', '−')
-  const peakSummary =
-    peak && peak.measured === Math.round(peak.requested * 10) / 10
-      ? ` Requested peak ${db(peak.requested, 1)} dBFS achieved. The separate loudness check compares the mix with its default ${db(DEFAULT_LOUDNESS_TARGET, 0)} LUFS target.`
-      : ''
+  const peakSummary = normalization
+    ?.map(({ index, measured_peak_dbfs }) => {
+      const peak =
+        measured_peak_dbfs === null ? 'was silent' : `peaked at ${db(measured_peak_dbfs, 1)} dBFS`
+      return `After op ${index} (normalize), the affected range ${peak}.`
+    })
+    .join(' ')
   if (flagBool(args, 'dry-run'))
     return done({
       summary: `dry run: ${applied} op(s) applied, nothing written`,
@@ -253,7 +255,7 @@ async function apply(
     )
   await writeChecked(output, await encodeMix(doc, target, bitsFlag(args) ?? bits))
   return done({
-    summary: `applied ${applied} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}${peakSummary ? `.${peakSummary}` : ''}`,
+    summary: `applied ${applied} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}${peakSummary ? `. ${peakSummary} The separate loudness check compares the mix with its default ${db(DEFAULT_LOUDNESS_TARGET, 0)} LUFS target.` : ''}`,
     outputPath: output,
     detail: { ...detail, hint: 'run `gladoffice audio read` to confirm' },
     ...(warnings.length ? { warnings } : {}),

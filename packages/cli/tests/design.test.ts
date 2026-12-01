@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { TOOLS } from '../src/mcp/tools'
@@ -80,6 +80,34 @@ describe('design rich text', () => {
     },
   )
 
+  it('the font guide lists a hosted family only when a referenced file exists', async () => {
+    const fonts = tempDir()
+    writeFileSync(
+      join(fonts, 'manifest.json'),
+      JSON.stringify({ families: { 'Local Sans': { slug: 'inter' } } }),
+    )
+    mkdirSync(join(fonts, 'inter'))
+    writeFileSync(
+      join(fonts, 'inter', 'faces.json'),
+      JSON.stringify({ ranges: [], faces: [{ file: 'latin.woff2', weight: [400, 400] }] }),
+    )
+    const guide = async () =>
+      (
+        await run(['guide', 'design', 'fonts', '--json'], {
+          env: { ...process.env, GLADOFFICE_FONTS_DIR: fonts },
+        })
+      ).json().detail.fonts.gladoffice
+    expect(await guide()).toEqual([])
+    copyFileSync(
+      join(
+        __dirname,
+        '../../../apps/docs/src/renderer/fonts/GladOfficePoppins-Regular-subset.woff2',
+      ),
+      join(fonts, 'inter', 'latin.woff2'),
+    )
+    expect(await guide()).toEqual(['Local Sans'])
+  })
+
   it('creates a website using the website alias and routes HTML edits to text tools', async () => {
     const dir = tempDir()
     const site = join(dir, 'site.glad')
@@ -96,6 +124,10 @@ describe('design rich text', () => {
     expect(made.code, made.stderr).toBe(0)
     expect((await readGladFile(site)).kind).toBe('site')
     const html = join(dir, 'site.html')
+    const folder = join(dir, 'unpacked.html')
+    const unpacked = await run(['design', 'unpack', site, folder])
+    expect(unpacked.code, unpacked.stderr).toBe(0)
+    expect((await read(folder)).pages).toEqual((await read(site)).pages)
     writeFileSync(html, '<h1>Repair Café</h1>')
     const rejected = await run(['design', 'read', html, '--json'])
     expect(rejected.json()).toMatchObject({

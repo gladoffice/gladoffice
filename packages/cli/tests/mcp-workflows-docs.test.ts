@@ -5,8 +5,9 @@
  * docs_apply (edits, then tracked changes) → docs_check → convert to Markdown, HTML
  * and PDF → read back. Fixed inputs; assertions on the read-back content only.
  */
-import { copyFileSync, readFileSync } from 'node:fs'
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -120,6 +121,43 @@ describe('mcp workflow: Docs', () => {
       ops: [{ op: 'findReplace', target, find: 'Zone pilote', replace: 'Zone test' }],
     })
     expect((await blocks(file))[original.index]?.text).toBe(`${original.text}\nZone test |  | `)
+  })
+
+  it('keeps nested content when replacing a cell caption and rejects a display-only slot', async () => {
+    const file = join(dir, 'caption.docx')
+    await ok('create_docx', { markdown: 'Seed', out: file })
+    const parts = unzipSync(readFileSync(file))
+    const xml = strFromU8(parts['word/document.xml']!)
+    const caption =
+      '<w:hyperlink w:anchor="mark"><w:r><w:rPr><w:b/></w:rPr><w:t>Caption</w:t></w:r></w:hyperlink>'
+    const equation =
+      '<m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:r><m:t>x+y</m:t></m:r></m:oMath>'
+    const nested =
+      '<w:tbl><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid><w:tr><w:tc><w:p><w:r><w:t>Nested</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
+    const table =
+      '<w:tbl><w:tblGrid><w:gridCol w:w="1000"/><w:gridCol w:w="2000"/></w:tblGrid>' +
+      '<w:tr><w:trPr><w:gridBefore w:val="1"/></w:trPr>' +
+      `<w:tc><w:p>${equation}${caption}</w:p>${nested}<w:p/></w:tc></w:tr></w:tbl>`
+    parts['word/document.xml'] = strToU8(xml.replace('<w:body>', '<w:body>' + table))
+    writeFileSync(file, zipSync(parts))
+    const op = {
+      op: 'setTableCell',
+      target: { blockIndexes: [0] },
+      row: 0,
+      col: 1,
+      text: 'New caption',
+    }
+    await ok('docs_apply', { file, ops: [op] })
+    const saved = readFileSync(file)
+    const savedXml = strFromU8(unzipSync(saved)['word/document.xml']!)
+    expect.soft(savedXml).toContain('Nested')
+    expect.soft(savedXml).toContain('x+y')
+    expect.soft(savedXml).toMatch(/<w:b\b[^>]*\/>[^<]*<\/w:rPr>\s*<w:t[^>]*>New caption/)
+    expect.soft(savedXml).not.toContain('<w:hyperlink')
+    const gap = await call('docs_apply', { file, ops: [{ ...op, col: 0 }] })
+    expect(gap.isError, gap.text).toBe(true)
+    expect(gap.text).toMatch(/row 0.*col(?:umn)? 0/)
+    expect(readFileSync(file)).toEqual(saved)
   })
 
   it('creates, reads, edits, tracks, checks and converts a report', async () => {

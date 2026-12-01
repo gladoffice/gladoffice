@@ -589,7 +589,7 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   `gain`, `silence`, `delete`, `loudnessMatch` and `noiseReduction` notes and the read's
   tool description point at them.
   After normalization, the apply result reports the requested and measured peak of
-  the affected audio in dBFS. The default mix loudness check is a separate −16 LUFS
+  the affected range in dBFS immediately after each normalization, with its zero-based op index when several normalizations run. The default mix loudness check is a separate −16 LUFS
   target. Acceptance (`packages/cli/tests/audio.test.ts`):
   `audio_apply reports the measured normalization peak separately from mix loudness`.
 

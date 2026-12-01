@@ -166,8 +166,19 @@ const eagerGlobs = {
 const bravura = (file) =>
   createRequire(join(repo, 'apps/music/package.json')).resolve(`@vexflow-fonts/bravura/${file}`)
 
+const hostedFonts = join(repo, 'packages/fonts/hosted')
+
+function requireFontInput(file) {
+  if (!existsSync(file))
+    throw new Error(
+      `Missing ${file}. Run \`bun run assets:fetch --group fonts\` at the repository root.`,
+    )
+}
+
 /** Files copied next to the bundle: [source, path under dist/]. */
-function assets() {
+export function assets(hosted = hostedFonts) {
+  requireFontInput(join(hosted, 'manifest.json'))
+  const cjk = join(hosted, 'notosanssc')
   const require = createRequire(join(here, 'package.json'))
   const ttsRequire = createRequire(join(repo, 'packages/tts/package.json'))
   return [
@@ -211,8 +222,8 @@ function assets() {
     ...['NotoSans-Regular.ttf', 'RareHan.ttf.gz', 'NotoSans-OFL.txt', 'Hanazono-LICENSE.txt'].map(
       (name) => [join(repo, 'apps/pdf/assets/fonts', name), `pdf-fonts/${name}`],
     ),
-    ...readdirSync(join(repo, 'packages/fonts/hosted/notosanssc')).map((name) => [
-      join(repo, 'packages/fonts/hosted/notosanssc', name),
+    ...(existsSync(cjk) ? readdirSync(cjk) : []).map((name) => [
+      join(cjk, name),
       `pdf-fonts/notosanssc/${name}`,
     ]),
     // the metric-compatible faces the Word and Excel PDF pages ship in office-files/: Carlito
@@ -319,6 +330,11 @@ function styleData() {
   const hash = () =>
     /DATA_HASH = '(\w+)'/.exec(readFileSync(join(stylepick, 'src/engine/data-hash.ts'), 'utf8'))[1]
   if (!existsSync(join(stylepick, 'dist/static', hash(), 'prompt', 'en'))) {
+    // The style prompts need each named family's face metadata to list its downloads.
+    const prompts = JSON.parse(readFileSync(join(stylepick, 'data/google-fonts.json'), 'utf8'))
+    const { families } = JSON.parse(readFileSync(join(hostedFonts, 'manifest.json'), 'utf8'))
+    for (const name of Object.keys(prompts))
+      requireFontInput(join(hostedFonts, families[name].slug, 'faces.json'))
     const made = spawnSync('bun', ['tools/engine/build-static.ts'], {
       cwd: stylepick,
       stdio: ['ignore', 'ignore', 'inherit'],
@@ -329,7 +345,8 @@ function styleData() {
 }
 
 async function bundle() {
-  const missing = assets().filter(([from]) => !existsSync(from))
+  const inputs = assets()
+  const missing = inputs.filter(([from]) => !existsSync(from))
   if (missing.length) {
     throw new Error(
       `missing build inputs:\n${missing.map(([from]) => `  ${from}`).join('\n')}\n` +
@@ -351,7 +368,7 @@ async function bundle() {
     rmSync(join(dist, name), { force: true })
   writeFileSync(join(dist, 'build-meta.json'), JSON.stringify(metafile))
   writeFileSync(join(dist, 'mcp-schemas.json'), JSON.stringify(typedSchemas()))
-  for (const [from, to] of assets()) {
+  for (const [from, to] of inputs) {
     mkdirSync(dirname(join(dist, to)), { recursive: true })
     cpSync(from, join(dist, to))
   }

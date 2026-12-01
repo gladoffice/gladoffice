@@ -12,7 +12,7 @@ import {
   PDF_FIELDS_RESET_TOOL,
   PDF_FIELDS_SET_TOOL,
 } from '../app/ai/form-fill';
-import { PDF_PAGE_TOOL_CATALOG } from '../app/ai/page-operation-catalog';
+import { MAX_PAGE_ARGUMENTS, PDF_PAGE_TOOL_CATALOG } from '../app/ai/page-operation-catalog';
 import {
   MAX_OUTPUTS,
   PDF_PAGES_EXTRACT_TOOL,
@@ -39,6 +39,7 @@ export const ADD_WATERMARK = 'pdf_pages_add_watermark';
 const pages = {
   type: 'array',
   minItems: 1,
+  maxItems: MAX_PAGE_ARGUMENTS,
   items: { type: 'integer', minimum: 1, description: 'One-based page numbers.' },
 };
 const fontSizePt = { type: 'number', minimum: 4, maximum: 144 };
@@ -156,7 +157,12 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
           type: 'object',
           properties: {
             pages,
-            text: { type: 'string', minLength: 1, maxLength: 4096 },
+            text: {
+              type: 'string',
+              minLength: 1,
+              maxLength: 4096,
+              description: 'Watermark text without control characters.',
+            },
             opacity: { type: 'number', minimum: 0, maximum: 1, description: 'Opacity fraction.' },
             rotation: {
               type: 'number',

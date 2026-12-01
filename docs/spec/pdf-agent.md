@@ -378,6 +378,10 @@ as the editor's tools:
 | `pages`      | `pdf_pages_add_numbers`, `pdf_pages_add_watermark`              | Omit `pages` to decorate every page. Positions are relative to the visible page. Both ops use the editor's decoration engine and Unicode fallback fonts.                                                                       |
 | `page-files` | `pdf_pages_insert_file`, `pdf_pages_extract`, `pdf_pages_split` | insert takes `file` (a PDF path) where the app takes an attachment; extract and split write new files instead of opening tabs                                                                                                  |
 
+- Decorations require owner access or modification permission. One batch may decorate up to
+  1,000 pages in total, counting each selected page once per operation, including implicit
+  selections. Watermark text must be free of control characters. Each page number must fit
+  inside its visible page at the requested size and margin.
 - **Strict.** Any rejected op writes nothing: exit 1, `detail.failures[0]` with the op's
   `index`, `op`, `code`, `message` (`code`: `op_rejected`, `out_of_range` for a page outside the
   document, `target_not_found` for a field that is not at that page, index and name,

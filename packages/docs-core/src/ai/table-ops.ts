@@ -17,6 +17,7 @@ import {
 } from '@tiptap/pm/tables'
 import type { CellBorder, CellBorders, StyleInfo, TableLook } from '@gladoffice/docx-engine'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
+import { cellContentWithText } from './inherit-formatting'
 import { runCellCommand } from './table-cells'
 export { describeTable, type TableSummary } from './table-cells'
 import { setTableAutoFit } from '../editor/table-properties'
@@ -858,14 +859,13 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
         const { top, left } = rectOf(op as unknown as CellRange, map, op.op)
         const offset = map.map[top * map.width + left]!
         const cell = table.nodeAt(offset)!
-        const schema = table.type.schema
-        const first = cell.firstChild
-        const paragraph = schema.nodes.docParagraph!.create(
-          first?.type === schema.nodes.docParagraph ? first?.attrs : null,
-          op.text ? schema.text(op.text as string, first?.firstChild?.marks) : null,
-        )
-        if (cell.childCount === 1 && first?.eq(paragraph)) return tableResult(op.op, 0)
-        env.tr.replaceWith(pos + 2 + offset, pos + offset + cell.nodeSize, paragraph)
+        if (cell.attrs.gridGap)
+          throw new Error(
+            `row ${top}, column ${left} is a display-only grid slot. Choose a Word table cell.`,
+          )
+        const content = cellContentWithText(cell, op.text as string)
+        if (!content) return tableResult(op.op, 0)
+        env.tr.replaceWith(pos + 2 + offset, pos + offset + cell.nodeSize, content)
         h.markChanged(env.tr, pos, env.ctx)
         return tableResult(op.op, 1)
       },
