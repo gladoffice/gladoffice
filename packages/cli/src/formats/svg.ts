@@ -177,7 +177,6 @@ export function svgGuideText(group?: string): string {
     ].join('\n')
   const g = catalog.groups.find((x) => x.name === group)!
   const lines = [
-    ...SVG_GUIDE_INTRO,
     NOTATION,
     '',
     `${group[0]!.toUpperCase()}${group.slice(1)} (${g.summary}):`,

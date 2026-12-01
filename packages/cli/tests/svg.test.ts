@@ -296,6 +296,7 @@ describe('svg command', () => {
     for (const group of ['Shapes', 'Style', 'Arrange', 'Path', 'Animate', 'Bones', 'Document'])
       expect(all.stdout).toContain(`${group} (`)
     expect(all.stdout).toContain('addRect {')
+    expect(all.stdout).toContain('Repeated reads of an unchanged plain SVG return the same IDs.')
     expect(all.stdout).toContain('`gladoffice guide svg <group>`')
     // a group in the compact form: a signature per op, its note, how-to lines, examples
     const bones = await run(['guide', 'svg', 'bones'], { cwd: dir, env })

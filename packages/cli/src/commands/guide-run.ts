@@ -358,7 +358,7 @@ function opIndex(catalog: OpCatalog, group?: string): string {
   const lines: string[] = []
   for (const g of catalog.groups) {
     if (group && g.name !== group) continue
-    lines.push(`${g.name}:`)
+    lines.push(catalog.domain === 'slides' ? `## ${g.name}` : `${g.name}:`)
     for (const op of g.ops) {
       const signature = catalog.ops.find((e) => e.op === op)!.signature
       lines.push(`  ${op} ${signature.replace(/\s*\n\s*/g, ' ')}`)

@@ -69,9 +69,9 @@ const DOMAINS: GuideDomain[] = [
 /** A gladoffice command named in prose (a URI such as gladoffice://guide/… is not one). */
 const COMMAND =
   /\bgladoffice(?: --?[a-z]+)* (?:docs|sheet|slides|design|text|music|model3d|svg|audio|guide|create|convert|render|merge|info|pdf|live|mcp|skill|setup|help|bridge-host)\b/
-/** A word shaped like a tool name: it must be an MCP tool, an op or a mirrored live tool. */
+/** A tool-shaped word outside a field path such as detail.text_in_picture. */
 const TOOLISH =
-  /\b(?:docs|sheets?|slides|design|text|music|model3d|svg|audio|deck|create|pdf|live|template|style|apply|write|read|get|generate|regenerate|execute|insert|replace|web)_[a-z_]+\b/g
+  /(?<!\.)\b(?:docs|sheets?|slides|design|text|music|model3d|svg|audio|deck|create|pdf|live|template|style|apply|write|read|get|generate|regenerate|execute|insert|replace|web)_[a-z_]+\b/g
 
 interface Vocabulary {
   tools: Set<string>
