@@ -50,7 +50,7 @@
     {
       "id": "shortcuts",
       "files": [
-        "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte"
+        "apps/svg/src/components/ShortcutsModal/groups.ts"
       ],
       "pattern": "\\['(?:shortcuts\\.keys|bones)\\.(\\w+)', '",
       "prefix": "shortcut.",
