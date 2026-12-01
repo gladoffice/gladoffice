@@ -99,6 +99,29 @@ describe('mcp workflow: Docs', () => {
     return found!.index
   }
 
+  it('fills a newly inserted native Word table cell through docs_apply', async () => {
+    const file = join(dir, 'table.docx')
+    await ok('create_docx', { markdown: REPORT_MD, out: file })
+    const original = (await blocks(file)).find((block) => block.type === 'table')!
+    const target = { blockIndexes: [original.index] }
+    await ok('docs_apply', {
+      file,
+      ops: [
+        { op: 'insertTableRow', target, row: 2 },
+        { op: 'setTableCell', target, row: 3, col: 0, text: 'Zone pilote' },
+      ],
+    })
+    expect((await blocks(file))[original.index]).toMatchObject({
+      type: 'table',
+      text: `${original.text}\nZone pilote |  | `,
+    })
+    await ok('docs_apply', {
+      file,
+      ops: [{ op: 'findReplace', target, find: 'Zone pilote', replace: 'Zone test' }],
+    })
+    expect((await blocks(file))[original.index]?.text).toBe(`${original.text}\nZone test |  | `)
+  })
+
   it('creates, reads, edits, tracks, checks and converts a report', async () => {
     const report = join(dir, 'report.docx')
     await ok('create_docx', { markdown: REPORT_MD, out: report })

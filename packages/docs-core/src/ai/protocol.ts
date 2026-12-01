@@ -99,7 +99,7 @@ export const OPS_GUIDE = [
   'Discipline:',
   '- Read the "document block list" before issuing ops; anything like "paragraph N / a certain section" must be addressed with block indexes from the list — never guess;',
   '- Only give the fields the user explicitly asked to change;',
-  '- Protected blocks such as images cannot be modified with style ops (they are skipped); to change table content, use read_blocks to get the <table> and rewrite it wholesale with replace_blocks (the table keeps its column widths, borders, shading and cell formatting; cells whose text you leave unchanged keep their content untouched).',
+  '- Protected blocks such as images cannot be modified with style ops (they are skipped). For text in one table cell, use setTableCell with a table target and zero-based row and col. To rewrite a whole table, use read_blocks and replace_blocks (the table keeps its cell formatting and the content of unchanged cells).',
   '',
   'Known error cases (must avoid):',
   'BC-1 Giving fields the user did not ask for, wiping existing formatting by mistake;',

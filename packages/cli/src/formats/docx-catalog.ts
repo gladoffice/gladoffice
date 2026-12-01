@@ -107,6 +107,9 @@ const EXAMPLES: Record<string, string[]> = {
   ],
   setFont: ['{"op":"setFont","target":{"nodeType":"heading"},"color":"#1F4E79","fontSize":20}'],
   insertTableRow: ['{"op":"insertTableRow","target":{"nodeType":"table"},"row":0,"count":2}'],
+  setTableCell: [
+    '{"op":"setTableCell","target":{"nodeType":"table"},"row":0,"col":0,"text":"Zone pilote"}',
+  ],
   insert_content: [
     '{"op":"insertContent","html":"<p>A closing paragraph.</p>","afterBlockIndex":0}',
   ],
