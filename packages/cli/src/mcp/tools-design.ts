@@ -66,7 +66,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
       'template',
       'blank',
       'name',
-      { key: 'kind', choices: [...KINDS] },
+      { key: 'kind', choices: [...KINDS, 'website'] },
       {
         key: 'design_md',
         option: 'design-md',

@@ -61,6 +61,50 @@ async function styledDesign() {
 
 describe('design rich text', () => {
   it('design read exposes canonical styled paragraphs', async () => {
+  it.skipIf(!findBrowser())(
+    'design check reports export font availability for default text',
+    async () => {
+      const { file } = await styledDesign()
+      const fonts = tempDir()
+      writeFileSync(join(fonts, 'manifest.json'), '{"families":{}}')
+      const check = await run(['design', 'check', file, '--json'], {
+        env: { ...process.env, GLADOFFICE_FONTS_DIR: fonts },
+      })
+      expect(check.code, check.stdout).toBe(0)
+      const { summary, detail } = check.json()
+      expect(summary).toContain('Font names were checked against the design catalogue.')
+      expect([
+        ...detail.fonts.machine,
+        ...detail.fonts.missing.map((entry: { family: string }) => entry.family),
+      ]).toContain('Inter')
+    },
+  )
+
+  it('creates a website using the website alias and routes HTML edits to text tools', async () => {
+    const dir = tempDir()
+    const site = join(dir, 'site.glad')
+    const made = await run([
+      'design',
+      'create',
+      '--kind',
+      'website',
+      '--blank',
+      '960x640',
+      '--out',
+      site,
+    ])
+    expect(made.code, made.stderr).toBe(0)
+    expect((await readGladFile(site)).kind).toBe('site')
+    const html = join(dir, 'site.html')
+    writeFileSync(html, '<h1>Repair Café</h1>')
+    const rejected = await run(['design', 'read', html, '--json'])
+    expect(rejected.json()).toMatchObject({
+      code: 'invalid_file',
+      suggestion:
+        'For an exact edit to a plain HTML file, use `text_read` and `text_apply`. Design tools open `.glad` projects.',
+    })
+  })
+
     const { file, paragraphs } = await styledDesign()
     expect((await read(file)).pages[0].elements[0]).toMatchObject({
       text: 'Hello {{Name}}!',

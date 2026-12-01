@@ -429,7 +429,8 @@ const CRITIC_NOTE =
 
 async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
   const template = flagString(args, 'template')
-  const kind = flagString(args, 'kind')
+  const namedKind = flagString(args, 'kind')
+  const kind = namedKind === 'website' ? 'site' : namedKind
   // a new video without a size is 16:9 (docs/spec/video.md, 1)
   const blank =
     kind === 'video' && template === undefined

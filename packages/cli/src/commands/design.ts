@@ -108,7 +108,7 @@ export const designCommand: CommandDef = {
     {
       name: 'kind',
       value: 'kind',
-      description: `create --blank/search: ${KINDS.join(', ')} (decides export and presenting; default design)`,
+      description: `create --blank/search: ${KINDS.join(', ')} (decides export and presenting; default design). For create, website is an alias for site.`,
     },
   ],
   run: (args, ctx) => import('./design-run').then((m) => m.run(args, ctx)),
