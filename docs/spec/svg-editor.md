@@ -971,9 +971,12 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   - `shapes`: add a rectangle, ellipse, line, polygon, path, text, image (data URL; in
     the app also a picture the user attached to the message, `addImage {href:
 "attachment:<index>"}`, owner-approved 2026-11-30: a PNG, JPEG or WebP checked by its
-    bytes and decoded, embedded as its data URL, never SVG markup; workspace-agent-host.md,
-    Run attachments; `addImage embeds an attached picture as its data URL`, `addImage
-refuses an attachment that is not a picture`) or group; update geometry and text; remove, duplicate, rename, hide, lock, reorder,
+    bytes and decoded, embedded as its data URL, never SVG markup; resolved after the ops
+    are read under their accepted spellings, and nothing is added after a Stop while it
+    decodes; workspace-agent-host.md, Run attachments; `addImage embeds an attached
+picture as its data URL`, `addImage refuses an attachment that is not a picture`,
+    `addImage takes an attachment under any accepted spelling of the op`, `a Stop while
+an attached picture decodes adds nothing`) or group; update geometry and text; remove, duplicate, rename, hide, lock, reorder,
     group, ungroup, move into a group;
   - `style`: fill (none, solid, linear or radial gradient), stroke (paint, width, cap, join,
     dash),

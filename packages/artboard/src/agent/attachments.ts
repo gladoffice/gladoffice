@@ -3,8 +3,9 @@
  * The user's own files in a `design_apply` batch (docs/spec/agent-editors.md, The user's
  * files): every `src` that is `attachment:<index>` is read through the shell before the
  * batch runs and put in as the CLI puts in a local file (`inlinePictureSources`): a
- * picture checked by its bytes and decoded, a video read for its length, a sound as an
- * audio element (in a video, sound goes on a lane: `attachedSound` for addAudioClip).
+ * picture checked by its bytes and decoded, a video or a sound read from its container
+ * (an audio element; in a video, sound goes on a lane: `attachedSound` for addAudioClip,
+ * and design-ops refuses an audio element there).
  */
 import type { AgentHostPort } from '@gladoffice/platform'
 import {
@@ -16,7 +17,6 @@ import {
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import type { OpFailure } from '@gladoffice/platform/op-catalog'
-import { audioLength } from '../media/import'
 import { MEDIA_TYPES } from '../media/media'
 import { probeMedia } from '../media/probe'
 import type { ArtboardDocument } from '../types'
@@ -43,31 +43,35 @@ interface Source {
   duration?: number
 }
 
-const length = (duration: number | undefined) => (duration ? { duration } : {})
+/**
+ * A sound or video file as a source with its length, read from its container by the
+ * export's own reader (media/probe.ts): a sound must hold a sound track of known length, a
+ * video a picture track; anything else is refused, never added as a silent or blank clip.
+ */
+async function mediaSource(
+  file: { name: string; bytes: Uint8Array },
+  type: { kind: 'video' | 'audio'; mime: string },
+): Promise<Source> {
+  const src = bytesToDataUrl(file.bytes, type.mime)
+  const probe = await probeMedia(src)
+  const readable =
+    type.kind === 'audio' ? probe?.audio && probe.duration : probe?.width && probe.height
+  if (!probe || !readable)
+    throw new AgentSurfaceError(
+      'invalid',
+      `${JSON.stringify(file.name)} is not a ${type.kind === 'audio' ? 'sound' : 'video'} file this reads`,
+    )
+  return { src, ...(probe.duration ? { duration: probe.duration } : {}) }
+}
 
-/** the file `reference` names as a `src` of a document of `video` kind */
-async function sourceOf(files: AttachedFiles, reference: string, video: boolean): Promise<Source> {
+/** the file `reference` names as a `src` */
+async function sourceOf(files: AttachedFiles, reference: string): Promise<Source> {
   const file = await readRunAttachment(files.read, files.run, reference, [
     ...PICTURE_ATTACHMENTS,
     ...MEDIA,
   ])
   const type = MEDIA_TYPES[extension(file.name)]
-  if (!type) return { src: (await attachmentPicture(file)).src }
-  if (type.kind === 'audio' && video)
-    throw new AgentSurfaceError(
-      'invalid',
-      `${reference} is a sound: in a video, sound goes on a lane with addAudioClip {"file": "${reference}"}`,
-    )
-  const src = bytesToDataUrl(file.bytes, type.mime)
-  if (type.kind === 'audio') return { src, ...length(await audioLength(src)) }
-  // the container read as Insert › Video's export reader reads it; a file it cannot read is no video
-  const probe = await probeMedia(src)
-  if (!probe)
-    throw new AgentSurfaceError(
-      'invalid',
-      `${JSON.stringify(file.name)} is not a video file this reads`,
-    )
-  return { src, ...length(probe.duration) }
+  return type ? mediaSource(file, type) : { src: (await attachmentPicture(file)).src }
 }
 
 /**
@@ -77,7 +81,6 @@ async function sourceOf(files: AttachedFiles, reference: string, video: boolean)
 export async function inlineAttachments(
   ops: readonly unknown[],
   files: AttachedFiles,
-  video: boolean,
 ): Promise<{ ops: unknown[]; lengths: Map<string, number> } | { failure: OpFailure } | 'stopped'> {
   const read = new Map<string, Source>()
   const lengths = new Map<string, number>()
@@ -97,7 +100,7 @@ export async function inlineAttachments(
       const reference = v as string
       let source = read.get(reference)
       if (!source) {
-        source = await sourceOf(files, reference, video)
+        source = await sourceOf(files, reference)
         read.set(reference, source)
       }
       if (source.duration) lengths.set(source.src, source.duration)
@@ -144,10 +147,6 @@ export async function attachedSound(
   reference: string,
 ): Promise<ResolvedAudio> {
   const file = await readRunAttachment(files.read, files.run, reference, SOUNDS)
-  const src = bytesToDataUrl(file.bytes, MEDIA_TYPES[extension(file.name)]!.mime)
-  return {
-    src,
-    name: file.name.replace(/\.[^.]+$/, '').slice(0, 200) || 'Audio',
-    ...length(await audioLength(src)),
-  }
+  const source = await mediaSource(file, MEDIA_TYPES[extension(file.name)]!)
+  return { ...source, name: file.name.replace(/\.[^.]+$/, '').slice(0, 200) || 'Audio' }
 }

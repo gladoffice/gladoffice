@@ -8,11 +8,12 @@ import { createPictureAgentSurface } from '../src/agent/surface'
 import { solid } from './harness'
 
 // the editor's codec needs a browser: the decoded picture is a 10 × 10 green square
-const decoded = vi.hoisted(() => ({ types: [] as string[] }))
+const decoded = vi.hoisted(() => ({ types: [] as string[], during: null as (() => void) | null }))
 vi.mock('../src/codec', async (load) => ({
   ...(await load<typeof import('../src/codec')>()),
   decode: async (blob: Blob) => {
     decoded.types.push(blob.type)
+    decoded.during?.()
     const { solid: square } = await import('./harness')
     return { pixels: square(10, 10, [0, 255, 0, 255]), type: blob.type }
   },
@@ -36,10 +37,13 @@ function open() {
     selectionChanged: () => {},
     finishPending: () => {},
     undo: () => doc.undo(),
-    readAttachment: async (request) => {
-      reads.push(request)
-      const file = FILES[request.attachmentId]!
-      return { ok: true, value: { name: file.name, bytes: file.bytes.slice() } }
+    agentHost: {
+      requestAgent: () => {},
+      readAttachment: async (request) => {
+        reads.push(request)
+        const file = FILES[request.attachmentId]!
+        return { ok: true, value: { name: file.name, bytes: file.bytes.slice() } }
+      },
     },
   })
   const apply = async (ops: unknown[]) => {
@@ -56,6 +60,7 @@ function open() {
 beforeEach(() => {
   reads.length = 0
   decoded.types.length = 0
+  decoded.during = null
   vi.stubGlobal('createImageBitmap', async () => ({ width: 1, height: 1, close() {} }))
 })
 afterEach(() => vi.unstubAllGlobals())
@@ -90,5 +95,23 @@ describe('the Image tab and attached pictures', () => {
     expect(doc.layers).toHaveLength(1)
     expect(doc.history.size).toBe(0)
     expect(decoded.types).toEqual([])
+  })
+
+  it('a Stop while an attached picture decodes adds nothing', async () => {
+    const { doc, surface } = open()
+    expect((await surface.beginRun({ runId: 'r', attachmentIds: ['a'] })).ok).toBe(true)
+    decoded.during = () => surface.abortRun()
+    const reply = await surface.execute({
+      runId: 'r',
+      call: {
+        id: 'c',
+        name: 'image_apply',
+        input: { ops: [{ op: 'invertColors' }, { op: 'insertPicture', name: 'attachment:0' }] },
+      },
+    })
+    expect(reply.ok && !reply.value.isError).toBe(false)
+    // the batch rolled back: neither the new layer nor the op before it stays
+    expect(doc.layers).toHaveLength(1)
+    expect(doc.history.size).toBe(0)
   })
 })

@@ -871,7 +871,9 @@
         "packages/artboard/src/agent/attachments.test.ts › an attached sound becomes an audio element in a deck",
         "packages/artboard/src/agent/attachments.test.ts › a video refuses an attached sound in src and names addAudioClip",
         "packages/artboard/src/agent/attachments.test.ts › an attachment the run does not have refuses the batch",
-        "packages/artboard/src/agent/attachments.test.ts › a file that is no picture refuses the batch"
+        "packages/artboard/src/agent/attachments.test.ts › a file that is no picture refuses the batch",
+        "packages/artboard/src/agent/attachments.test.ts › a video refuses an embedded sound in src as it refuses an attached one",
+        "packages/artboard/src/agent/attachments.test.ts › a sound or video the container reader cannot use refuses the batch"
       ],
       "status": "covered"
     },

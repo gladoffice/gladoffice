@@ -12,7 +12,7 @@ const lengthOf = (media: HTMLMediaElement) =>
     : undefined
 
 /** an audio file's length, ms (docs/spec/video.md, 11: a clip's source length) */
-export function audioLength(src: string): Promise<number | undefined> {
+function audioLength(src: string): Promise<number | undefined> {
   return new Promise((resolve) => {
     const audio = document.createElement('audio')
     audio.preload = 'metadata'

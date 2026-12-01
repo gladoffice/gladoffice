@@ -29,7 +29,7 @@ import type { Project } from '../model/types'
 import { AgentBatchCommand } from '../store/agent-commands'
 import type { Editor } from '../store/editor.svelte'
 import { describeSvg, UnknownIdError } from './describe'
-import { applySvgOps, svgChanges, svgGuide, svgOpCatalogBody } from './svg-ops'
+import { applySvgOps, canonicalSvgOps, svgChanges, svgGuide, svgOpCatalogBody } from './svg-ops'
 
 /** What a run captures: the selected layers, or one bone. */
 interface SvgSelection {
@@ -230,9 +230,17 @@ export function createSvgAgentSurface(
         isError: true,
         summary: said('agent.rejected'),
       }
-    const ops = await withAttachments(given, run)
+    // the attachments are resolved on the canonical ops, so any spelling of addImage takes one
+    const ops = await withAttachments(canonicalSvgOps(given), run)
     if (typeof ops === 'string')
       return { output: ops, isError: true, summary: said('agent.rejected') }
+    // a Stop while a picture was read or decoded: nothing joins the drawing
+    if (run.signal.aborted)
+      return {
+        output: JSON.stringify({ applied: false, error: 'the run was stopped: nothing changed' }),
+        isError: true,
+        summary: said('agent.unchanged'),
+      }
     // a boolean op waits for its clipper: the user may edit meanwhile, so try on what is there
     let base = editor.document.project
     let result = await applySvgOps(base, ops)

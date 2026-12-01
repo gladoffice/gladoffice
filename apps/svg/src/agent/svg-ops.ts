@@ -62,7 +62,7 @@ function usage(name: SvgOpName): string {
  * Another casing or an alias read as the canonical op, and null for a fill or stroke as
  * "none", as the other editors clear them (docs/spec/agent-editors.md, Op aliases).
  */
-const canonical = (ops: unknown[]) =>
+export const canonicalSvgOps = (ops: unknown[]) =>
   normalizeOps(opAliasIndex(svgOpCatalogBody().ops), ops).map(noneForNull)
 
 function noneForNull(raw: unknown): unknown {
@@ -85,7 +85,7 @@ const needsClipper = (ops: unknown[]) =>
  * Async only because a boolean op loads its clipper on first use.
  */
 export async function applySvgOps(project: Project, given: unknown[]): Promise<SvgOpsResult> {
-  const ops = canonical(given)
+  const ops = canonicalSvgOps(given)
   let clip: Clipper | undefined
   if (needsClipper(ops)) clip = await loadClipper()
   return applySvgOpsWith(project, ops, clip)
@@ -93,7 +93,7 @@ export async function applySvgOps(project: Project, given: unknown[]): Promise<S
 
 /** The same, synchronous, with the clipper already loaded (or no boolean op in the batch). */
 export function applySvgOpsWith(project: Project, given: unknown[], clip?: Clipper): SvgOpsResult {
-  const ops = canonical(given)
+  const ops = canonicalSvgOps(given)
   let next = project
   const records: SvgOpRecord[] = []
   for (let index = 0; index < ops.length; index++) {

@@ -617,6 +617,21 @@ function parseOp(raw: unknown, index: number): Op {
   return parsed.data as Op
 }
 
+/**
+ * A video's sound goes on its audio lanes, as Insert › Audio puts it there
+ * (agent-editors.md, The user's files): a `data:audio/…` src that makes an audio element
+ * in a video is refused, naming addAudioClip.
+ */
+function keepSoundOnLanes(doc: ArtboardDocument, el: CanvasElement): void {
+  if (doc.kind !== 'video') return
+  const sound = (e: CanvasElement): boolean =>
+    (e.type === 'media' && e.kind === 'audio') || (e.type === 'group' && e.children.some(sound))
+  if (sound(el))
+    throw new OpError(
+      'in a video, sound goes on a lane: use addAudioClip (in the app, file "attachment:<index>"), not an element src',
+    )
+}
+
 function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRecord {
   const group = loaded.find((g) => op.op in g.schemas)
   if (group) {
@@ -637,6 +652,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
         return raw
       })
       if (typeof el === 'string') throw new OpError(`element: ${el}`)
+      keepSoundOnLanes(doc, el)
       const at =
         op.index === undefined ? page.elements.length : Math.min(op.index, page.elements.length)
       page.elements.splice(at, 0, el)
@@ -670,6 +686,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
     case 'updateElement': {
       const { el } = element(doc, op.id, editsOnlyUnknownBox(op.set))
       updateElementFields(el, op.set)
+      keepSoundOnLanes(doc, el)
       return { op: op.op, id: el.id }
     }
     case 'removeElement': {

@@ -12,24 +12,28 @@ import { createDocument, createImage } from '../utils/factory'
 import { createArtboardAgentSurface } from './surface'
 import { registerVideoOps } from './video-ops'
 
-vi.mock('../media/import', async (load) => ({
-  ...(await load<typeof import('../media/import')>()),
-  // jsdom plays no audio: the length the browser would read
-  audioLength: async () => 3000,
-}))
-
 const PNG = fromBase64(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
 )
-const MP4 = new Uint8Array(
-  readFileSync(join(__dirname, '../../../../e2e/fixtures/conversion-matrix/viewers/clip.mp4')),
-)
-const MP3 = Uint8Array.from([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 0])
+const fixture = (name: string) =>
+  new Uint8Array(
+    readFileSync(join(__dirname, '../../../../e2e/fixtures/conversion-matrix/viewers', name)),
+  )
+const MP4 = fixture('clip.mp4')
+/** a playable MP3 (the conversion matrix's tone) */
+const MP3 = fixture('tone.mp3')
 const FILES: Record<string, AgentAttachmentFile> = {
   'id-logo': { name: 'logo.png', bytes: PNG },
   'id-clip': { name: 'clip.mp4', bytes: MP4 },
   'id-song': { name: 'Song.mp3', bytes: MP3 },
   'id-fake': { name: 'fake.png', bytes: new TextEncoder().encode('<svg/>') },
+  // an ID3 header and no audio frames: not a sound anyone can play
+  'id-broken': {
+    name: 'broken.mp3',
+    bytes: Uint8Array.from([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 0]),
+  },
+  // sound only, named as a video: no picture to show
+  'id-soundonly': { name: 'voice.mp4', bytes: MP3 },
 }
 const IDS = Object.keys(FILES)
 const ref = (id: string) => `attachment:${IDS.indexOf(id)}`
@@ -124,8 +128,9 @@ describe("the user's attached files in design_apply", () => {
       type: 'media',
       kind: 'audio',
       mimeType: 'audio/mpeg',
-      duration: 3000,
+      duration: expect.any(Number),
     })
+    expect((element('photo') as MediaElement).duration).toBeGreaterThan(0)
     expect(element('photo')).not.toHaveProperty('cropX')
   })
 
@@ -139,12 +144,46 @@ describe("the user's attached files in design_apply", () => {
     expect(editor.doc).toBe(before)
   })
 
+  it('a video refuses an embedded sound in src as it refuses an attached one', async () => {
+    const apply = await open(design('video'))
+    const before = editor.doc
+    const src = `data:audio/mpeg;base64,${Buffer.from(MP3).toString('base64')}`
+    for (const op of [
+      { op: 'updateElement', id: 'photo', set: { src } },
+      { op: 'addElement', page: 0, element: { type: 'image', src, width: 100, height: 100 } },
+    ]) {
+      const done = await apply([op])
+      expect(done.isError).toBe(true)
+      expect(done.out.failure.error).toContain('addAudioClip')
+    }
+    expect(editor.doc).toBe(before)
+  })
+
+  it('a sound or video the container reader cannot use refuses the batch', async () => {
+    const apply = await open(design('deck'))
+    const before = editor.doc
+    const broken = await apply([
+      { op: 'updateElement', id: 'photo', set: { src: ref('id-broken') } },
+    ])
+    expect(broken.out.failure.error).toContain('"broken.mp3" is not a sound file this reads')
+    const soundOnly = await apply([
+      { op: 'updateElement', id: 'photo', set: { src: ref('id-soundonly') } },
+    ])
+    expect(soundOnly.out.failure.error).toContain('"voice.mp4" is not a video file this reads')
+    expect(editor.doc).toBe(before)
+    const video = await open(design('video'))
+    const clip = await video([{ op: 'addAudioClip', file: ref('id-broken') }])
+    expect(clip.isError).toBe(true)
+    expect(clip.output).toContain('is not a sound file this reads')
+    expect(editor.doc.audio ?? []).toEqual([])
+  })
+
   it('addAudioClip puts an attached sound on a lane', async () => {
     const apply = await open(design('video'))
     const done = await apply([{ op: 'addAudioClip', file: ref('id-song'), id: 'v1' }])
     expect(done.isError, done.output).toBeFalsy()
     expect(editor.doc.audio).toEqual([
-      expect.objectContaining({ id: 'v1', track: 'voice', name: 'Song', duration: 3000 }),
+      expect.objectContaining({ id: 'v1', track: 'voice', name: 'Song', src: expect.any(String) }),
     ])
     expect(editor.doc.audio![0]!.src.startsWith('data:audio/mpeg;base64,')).toBe(true)
     expect(reads[0]!.accept).not.toContain('png')
