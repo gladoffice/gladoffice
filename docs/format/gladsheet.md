@@ -466,8 +466,8 @@ added.
 
 ## Keeping a workbook in git
 
-The desktop app can keep a folder's history in git by itself: there a `.gladsheet` is always
-saved as its folder and each save is a version ([docs/spec/git-folder.md](../spec/git-folder.md)).
+The desktop app can keep a folder's history in git by itself: there each save of a `.gladsheet`
+is a version, its folder form kept as its files ([docs/spec/git-folder.md](../spec/git-folder.md)).
 
 Save the workbook as a `.gladsheet` folder (Sheets: Save as, "GladOffice Spreadsheet Folder";
 the command line: `gladoffice convert book.xlsx book.gladsheet --folder`) inside a repository

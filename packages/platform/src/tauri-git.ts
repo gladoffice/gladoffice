@@ -63,16 +63,15 @@ export function tauriGitFolder(invoke: Invoke): GitFolderHost {
     enable: (folder, document) => invoke<string>('git_folder_enable', { folder, document }),
     disable: (path) => invoke<string | null>('git_folder_disable', { path }),
     folderOf: (path) => invoke<string | null>('git_folder_of', { path }),
-    changes: (path) => invoke<string[]>('git_changes', { path }),
-    // the bytes a save produced go as the raw body; none: the native side reads the disk
+    // the bytes a save produced go as the raw body, the path and message as headers
+    changes: (path, files) =>
+      invoke<string[]>('git_changes', frameFiles(files), { path: encodeURIComponent(path) }),
+    // no files: the native side reads the disk (turning on)
     commit: (path, message, files) =>
       invoke<string | null>('git_commit', files ? frameFiles(files) : new Uint8Array(), {
         path: encodeURIComponent(path),
         message: encodeURIComponent(message),
       }),
-    digest: (path) => invoke<string>('git_digest', { path }),
-    restore: (path, version, before, after) =>
-      invoke<string | null>('git_restore', { path, version, before, after }),
     log: (path) => invoke<GitVersion[]>('git_log', { path }),
     read: async (path, version, entries) =>
       unframeFiles(

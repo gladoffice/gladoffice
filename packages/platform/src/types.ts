@@ -437,19 +437,6 @@ export interface SaveOptions {
    */
   folder?: boolean
   /**
-   * A plain Save of a package (a ZIP with a stored `mimetype`) whose file is a ZIP: the file
-   * is replaced by its folder form of the same name, where the platform can
-   * (`PlatformOptions.unpackInPlace`, the desktop app; docs/spec/git-folder.md, Saving), only
-   * while it still holds exactly the bytes the app has seen (`expected`, the digest the git
-   * layer gave of the disk when the app last read or wrote it).
-   */
-  unpack?: { expected: string }
-  /**
-   * The target is known (its path, in the desktop app) and nothing is written yet: the save
-   * waits for this first (a git folder's previous version of that path; git-folder.md).
-   */
-  beforeWrite?(path: string | undefined): Promise<void>
-  /**
    * The chosen format's extensions: the picker offers only these, and a picked name
    * with another extension is rejected before anything is written.
    */
@@ -470,6 +457,11 @@ export interface SaveResult {
   persistedLocally: boolean
   /** The save picker failed to open, so the file was downloaded (docs/spec/shell.md, Saving). */
   pickerFailed?: true
+  /**
+   * A package folder's entries as the folder holds them after the save, kept CRLF line ends
+   * included: what a git folder commits (docs/spec/git-folder.md).
+   */
+  entries?: Map<string, Uint8Array>
 }
 /** How an export went: `picker-failed` is a download after the save picker failed to open. */
 export type ExportMethod = SaveResult['method'] | 'picker-failed'
@@ -497,10 +489,10 @@ export interface Platform {
     export(file: OfficeFile): Promise<ExportMethod>
     get(id: string): Promise<OfficeFile | undefined>
     /**
-     * Keep `file` as the stored copy of its id, writing nothing to disk: what the disk holds
-     * after something else wrote it there (a git folder's Restore; docs/spec/git-folder.md).
+     * A tab restored from the last session takes its file's stored handle back, so `path`
+     * knows it (a git folder's history; docs/spec/git-folder.md).
      */
-    remember?(file: OfficeFile): Promise<void>
+    recall?(id: string): Promise<void>
     recent(): Promise<OfficeFile[]>
     /** Drop files from the recent list, with the copies and handles kept for them. */
     forget(ids: string[]): Promise<void>
@@ -585,25 +577,18 @@ export interface GitFolderHost {
   disable(path: string): Promise<string | null>
   /** the folder turned on that holds `path`, or null */
   folderOf(path: string): Promise<string | null>
-  /** the document's entries that differ from its last version */
-  changes(path: string): Promise<string[]>
+  /** the entries of a save's files (by entry name, `''` for a single file) that differ from
+   * the last version */
+  changes(path: string, files: ReadonlyMap<string, Uint8Array>): Promise<string[]>
   /**
-   * commit the document's path: the bytes a save produced (`files`, by entry name, `''` for a
-   * single file), else what is on disk; the version's id, or null when nothing changed
+   * commit the document's path: the bytes a save produced (`files`), else what is on disk
+   * (turning on); the version's id, or null when that is what the last version holds
    */
   commit(
     path: string,
     message: string,
     files?: ReadonlyMap<string, Uint8Array>,
   ): Promise<string | null>
-  /** what the document on disk holds, as one id: the baseline automatic writes check */
-  digest(path: string): Promise<string>
-  /**
-   * restore a version over the document: what is on disk is committed first (`before`) and
-   * kept in a backup, replaced only while it is still exactly that, and the result committed
-   * (`after`); a warning when the version is on disk but its commit failed
-   */
-  restore(path: string, version: string, before: string, after: string): Promise<string | null>
   /** its versions, newest first */
   log(path: string): Promise<GitVersion[]>
   /**

@@ -463,8 +463,8 @@ minor added.
 
 ## Git
 
-The desktop app can keep a folder's history in git by itself: there a `.gladdoc` is always
-saved as its folder and each save is a version ([docs/spec/git-folder.md](../spec/git-folder.md)).
+The desktop app can keep a folder's history in git by itself: there each save of a `.gladdoc`
+is a version, its folder form kept as its files ([docs/spec/git-folder.md](../spec/git-folder.md)).
 
 A `.gladdoc` folder merges with plain git, without a merge driver. Two edits in different
 paragraphs, in different sentences of one paragraph that are not next to each other, in

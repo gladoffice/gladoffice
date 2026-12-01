@@ -370,21 +370,14 @@ export async function saveTab(
             : askSaveFormat(tab.title, tab.saveFormats!, preselected, tab.kind))
         : undefined
     // a save in a git folder is a version there, maybe with a note (git-folder.md); a plain
-    // Save plans it now (its write waits for the previous version, its ZIP file becomes its
-    // folder only when the user agrees), any save commits where it went
+    // Save plans it now, any save commits where it went
     const git = !viewer && platform.gitFolder ? await import('../../git-folder/shell') : undefined
     const plan = !saveAs && !format && tab.file ? await git?.planGitSave(tab) : undefined
     // an AI edit's version is made only in a git folder: never an AI save outside one
     if (options.message !== undefined && !plan) return false
-    // an automatic write replaces only what the tab last read or wrote: another program's
-    // newer copy on disk is never written over unasked (git-folder.md, Automatic writes)
-    if (plan && options.message !== undefined && !(await git!.diskUnchanged(tab, plan.path))) {
-      notify(() => t('gitChangedMeanwhile', { name: tab.title }), true)
-      return false
-    }
-    if (plan?.unpack) plan.unpack = await git!.confirmUnpack(tab, !!options.agent)
-    // what the tab has seen on disk: the conversion replaces exactly that or nothing
-    const seen = plan?.unpack ? await git!.seenDigest(tab) : undefined
+    // a version Restore reopened replaces the file on disk only when the user agrees
+    const restored = plan ? await git!.askRestoredSave(tab) : undefined
+    if (restored === false) return false
     const asksNote =
       options.askNote || (!options.agent && options.message === undefined && git?.askNoteOnSave())
     const note = plan && asksNote ? await git!.askSaveNote() : undefined
@@ -412,7 +405,11 @@ export async function saveTab(
     const keeps = changedFormat && KEEPS_DOCUMENT.has(tab.kind)
     // a tab seeded with a file it never saved (a library piece, a template, a duplicate)
     // has nothing to keep yet
-    const copy = viewer || target?.export || (keeps && tab.file && !tab.saveAsFirst)
+    // in a git folder, Save As to a package's other form (its ZIP file, its folder) is a
+    // copy that makes no version (docs/spec/git-folder.md, Opening)
+    const otherForm =
+      tab.inGitFolder && changedFormat && !!target.folder !== (tab.file?.form === 'folder')
+    const copy = viewer || target?.export || otherForm || (keeps && tab.file && !tab.saveAsFirst)
     // a copy is stored under its own id, never over the tab's file (docs/spec/shell.md)
     const written = copy ? { ...file, id: crypto.randomUUID() } : file
     const saved = await saveWithUserGesture(
@@ -431,10 +428,6 @@ export async function saveTab(
         ...(target ? { extensions: target.extensions } : {}),
         // a package written as a folder (docs/spec/gladdoc.md, Folder form)
         ...(target?.folder ? { folder: true } : {}),
-        // its ZIP file becomes its folder in a git folder (docs/spec/git-folder.md)
-        ...(seen !== undefined && !changedFormat ? { unpack: { expected: seen } } : {}),
-        // the write waits for the versions queued for wherever it goes
-        ...(git ? { beforeWrite: git.beforeWrite } : {}),
         onPick: () => choosing(true),
         onWrite: () => choosing(false),
       },
@@ -485,10 +478,12 @@ export async function saveTab(
     // an outside agent's pending edits are in this version now
     git?.savedOutsideEdits(tab)
     if (git && landed) {
-      // what the tab wrote is its new baseline
-      void git.recordDisk(tab, landed.path)
+      // the bytes this save produced: a folder's entries as its writer left them
+      const entries = result?.entries
+      const message = options.message ?? restored
       void git.commitTabSave(landed, saved, {
-        ...(options.message !== undefined ? { message: options.message } : {}),
+        ...(entries ? { entries } : {}),
+        ...(message !== undefined ? { message } : {}),
         ...(note ? { note } : {}),
       })
     } else keepVersion(tab, saved, replaced)

@@ -736,15 +736,8 @@ export default {
   versionNote: 'Note',
   settingsAskNote: 'Ask for a note when saving',
   gitFolderDisable: 'Stop keeping history',
-  gitFolderUnpack: 'Save as folder',
-  gitFolderUnpackConfirm:
-    'In this folder with history, {name} is kept as a folder of the same name, so each change shows. Saving replaces the file {name} with that folder.',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? What is on disk now is kept as a version first.',
-  gitChangedMeanwhile:
-    '{name} changed meanwhile, so nothing was replaced. Look at it, then try again.',
-  gitRestoreOtherForm:
-    'This version was kept in the other form (a single file or a folder). Open it with Preview and save it from there.',
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   createCardName: '{name}、{description}：{action}',
   fontEmbedToggle: 'フォントを埋め込む',
   fontEmbedList: '埋め込むフォント',

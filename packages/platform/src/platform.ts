@@ -57,16 +57,6 @@ export interface PlatformOptions {
   abortIsClose?: boolean
   /** The desktop app's git folders (`Platform.gitFolder`; docs/spec/git-folder.md). */
   gitFolder?: GitFolderHost
-  /**
-   * Replace a package's ZIP file with its folder form holding `bytes`, under the same name,
-   * only while the file is exactly what the app has seen (`expected`, its git blob id)
-   * (`SaveOptions.unpack`; the desktop app): the folder's handle.
-   */
-  unpackInPlace?: (
-    handle: BrowserFileHandle,
-    bytes: Uint8Array,
-    expected: string,
-  ) => Promise<DirectoryHandleLike>
 }
 
 /** The external write completed, but local recovery/recents could not be committed. */
@@ -340,13 +330,12 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   async function writeTarget(
     handle: BrowserFileHandle | DirectoryHandleLike,
     bytes: Uint8Array,
-  ): Promise<void> {
+  ): Promise<Map<string, Uint8Array> | undefined> {
     await ensureWritable(handle)
-    // a package folder: only the entries that changed are written
-    if (isDirectoryHandle(handle)) {
-      await (await import('./package-folder')).writeFolderHandle(handle, bytes)
-      return
-    }
+    // a package folder: only the entries that changed are written; its entries as it holds
+    // them now come back
+    if (isDirectoryHandle(handle))
+      return (await import('./package-folder')).writeFolderHandle(handle, bytes)
     const writer = await handle.createWritable()
     try {
       await writer.write(new Uint8Array(bytes))
@@ -422,22 +411,6 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     // the user or after the file)
     if (handle && !isDirectoryHandle(handle))
       checkExtension(handle.name, requiredExtensions(input, saveOptions.extensions), 'Save file')
-    // the target is known, nothing is written yet (a git folder's previous version first)
-    const target = (handle as { path?: unknown } | undefined)?.path
-    await saveOptions.beforeWrite?.(typeof target === 'string' ? target : undefined)
-    // a package's ZIP file in a git folder becomes its folder, written there by the swap
-    // itself, only while the file holds what the app has seen (docs/spec/git-folder.md)
-    let written = false
-    if (
-      !saveOptions.saveAs &&
-      saveOptions.unpack &&
-      handle &&
-      !isDirectoryHandle(handle) &&
-      options.unpackInPlace
-    ) {
-      handle = await options.unpackInPlace(handle, input.bytes, saveOptions.unpack.expected)
-      written = true
-    }
     // a file written into a folder is marked so; a file written as a file is not
     const { form: _form, ...plain } = input
     const file: OfficeFile = {
@@ -447,9 +420,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       ...(handle && isDirectoryHandle(handle) ? { form: 'folder' as const } : {}),
     }
     let method: SaveResult['method']
+    let entries: Map<string, Uint8Array> | undefined
     saveOptions.onWrite?.()
     if (handle) {
-      if (!written) await writeTarget(handle, file.bytes)
+      entries = await writeTarget(handle, file.bytes)
       handles.set(file.id, handle)
       method = 'file-system'
     } else {
@@ -463,6 +437,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       method,
       persistedLocally: false,
       ...(pickerFailed ? { pickerFailed: true as const } : {}),
+      ...(entries ? { entries } : {}),
     }
     saveResults.set(file.id, result)
     const mutations: StorageMutation[] = [
@@ -547,6 +522,12 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
           }
           return importHandles([picked])
         }),
+      async recall(id) {
+        // a tab restored from the last session: its file's handle, so `path` knows it again
+        if (handles.has(id)) return
+        const stored = await storage.get<StoredHandle>('handles', id)
+        if (stored) handles.set(id, stored.handle)
+      },
       path(id) {
         // desktop handles hold the path their native picker or launch file gave
         const path = (handles.get(id) as { path?: unknown } | null | undefined)?.path
@@ -570,17 +551,6 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         visible('Read file', async () => {
           const entry = await storage.get<StoredFile>('files', id)
           return entry ? copyOfficeFile(entry.file) : undefined
-        }),
-      remember: (file) =>
-        visible('Save browser copy', async () => {
-          const copy = copyOfficeFile(file)
-          await storage.write([
-            {
-              store: 'files',
-              key: copy.id,
-              value: { id: copy.id, file: copy, accessedAt: now() } satisfies StoredFile,
-            },
-          ])
         }),
       recent: () =>
         visible('Read recent files', async () => {

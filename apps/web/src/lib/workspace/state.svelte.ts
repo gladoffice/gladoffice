@@ -531,6 +531,8 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       const recovery = await platform.autosave.get(saved.fileId)
       const file = recovery ?? original
       if (!file) continue
+      // its handle again, so its path (a git folder's history) is known before a save
+      await platform.files.recall?.(saved.fileId).catch(() => undefined)
       // a document that was never saved is unsaved work only if the session says so
       const dirty = saved.dirty || (!!original && hasRecoveryChanges(original, recovery))
       const tab = createTab(saved.kind, file, { ...saved, dirty }, false)

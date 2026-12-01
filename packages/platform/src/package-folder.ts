@@ -130,14 +130,16 @@ export function keepLineEnds(
 /**
  * Write the entries into the folder: only those whose bytes differ from what is there; then
  * remove the files (and the folders left empty) that are not entries, never a dot-file or
- * dot-folder. Returns the paths written and removed.
+ * dot-folder. Returns the paths written and removed, and every entry as the folder holds it
+ * now (its kept line ends included: what a git folder commits).
  */
 export async function writePackageFolder(
   dir: PackageDirectory,
   files: PackageFiles,
-): Promise<{ written: string[]; removed: string[] }> {
+): Promise<{ written: string[]; removed: string[]; entries: PackageFiles }> {
   const written: string[] = []
   const removed: string[] = []
+  const entries: PackageFiles = new Map()
   const keep = new Set<string>()
   for (const path of files.keys()) {
     const parts = path.split('/')
@@ -156,8 +158,10 @@ export async function writePackageFolder(
         await folder.remove(name)
         present.delete(name)
       }
-      const out =
-        present.get(name) === 'file' ? keepLineEnds(name, await folder.read(name), bytes) : bytes
+      const old = present.get(name) === 'file' ? await folder.read(name) : undefined
+      const out = old ? keepLineEnds(name, old, bytes) : bytes
+      // what the folder holds now, its kept line ends included
+      entries.set(path, out ?? old!)
       if (!out) continue
       await folder.write(name, out)
       written.push(path)
@@ -199,7 +203,7 @@ export async function writePackageFolder(
     return empty && ![...present.keys()].some(isDotName)
   }
   await walk(dir, '')
-  return { written, removed }
+  return { written, removed, entries }
 }
 
 /** entries a package keeps first, in this order and stored: `mimetype`, and the `.glad`
@@ -308,8 +312,8 @@ export async function readFolderHandle(
 export async function writeFolderHandle(
   handle: DirectoryHandleLike,
   bytes: Uint8Array,
-): Promise<void> {
-  await writePackageFolder(fsaDirectory(handle), unpackPackage(bytes))
+): Promise<PackageFiles> {
+  return (await writePackageFolder(fsaDirectory(handle), unpackPackage(bytes))).entries
 }
 
 /** Where a folder Save As of `name` writes, in the folder the user picked (`prepareSaveFolder`). */

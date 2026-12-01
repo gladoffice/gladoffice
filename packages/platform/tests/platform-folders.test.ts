@@ -182,62 +182,26 @@ describe('package folders in the platform', () => {
     expect(asFile.form).toBeUndefined()
   })
 
-  it('a ZIP package unpacked in place becomes a folder with the same entries', async () => {
-    // docs/spec/git-folder.md, Saving in a git folder
-    const written: Uint8Array[] = []
-    const file = {
-      kind: 'file' as const,
-      name: 'Report.gladdoc',
-      async getFile() {
-        return new File([], 'Report.gladdoc')
-      },
-      async createWritable() {
-        return {
-          async write(bytes: Uint8Array) {
-            written.push(bytes)
-          },
-          async close() {},
-        }
-      },
-    }
-    const folder = fsaHandle('Report.gladdoc')
-    const unpacked: { bytes: Uint8Array; expected: string }[] = []
-    const platform = createPlatform({
-      storage: new MemoryStorage(),
-      pickers: () => ({ showSaveFilePicker: async () => file }),
-      // the desktop app's swap writes the folder itself (tauri.ts)
-      unpackInPlace: async (handle, bytes, expected) => {
-        expect(handle).toBe(file)
-        unpacked.push({ bytes, expected })
-        await writePackageFolder(fsaDirectory(folder), unpackPackage(bytes))
-        return folder
-      },
+  it("a folder save gives back the folder's entries as written, kept CRLF line ends included", async () => {
+    // docs/spec/git-folder.md: what a git folder commits
+    // a desktop handle carries its path
+    const handle = Object.assign(fsaHandle('Report.gladdoc'), { path: '/w/Report.gladdoc' })
+    await fsaDirectory(handle).write('mimetype', strToU8(DOC))
+    await fsaDirectory(handle).write('body.gdt', strToU8('one\r\n'))
+    const storage = new MemoryStorage()
+    const platform = createPlatform({ storage })
+    const [opened] = await platform.files.openHandles([handle])
+    const saved = await platform.files.save({
+      ...opened!,
+      bytes: zip({ mimetype: DOC, 'body.gdt': 'two\n' }),
     })
-    const bytes = zip({ mimetype: DOC, 'body.gdt': 'one\n' })
-    const first = await platform.files.save(
-      { id: 'doc', name: 'Report.gladdoc', bytes, mimeType: DOC, lastModified: 1 },
-      { saveAs: true },
-    )
-    expect(first.form).toBeUndefined()
-    const order: string[] = []
-    const next = zip({ mimetype: DOC, 'body.gdt': 'two\n' })
-    const saved = await platform.files.save(
-      { ...first, bytes: next },
-      {
-        unpack: { expected: 'seen' },
-        beforeWrite: async () => void order.push('before write'),
-        onWrite: () => order.push('write'),
-      },
-    )
-    // what the app has seen goes with the swap; nothing is written after it
-    expect(unpacked).toEqual([{ bytes: next, expected: 'seen' }])
-    expect(order).toEqual(['before write', 'write'])
-    expect(written).toHaveLength(1)
-    expect(saved.form).toBe('folder')
-    expect(await readPackageFolder(fsaDirectory(folder))).toEqual(unpackPackage(next))
-    // later saves write the folder; unpack asks nothing more of a folder
-    await platform.files.save({ ...saved, bytes }, { unpack: { expected: 'seen' } })
-    expect(unpacked).toHaveLength(1)
-    expect(await readPackageFolder(fsaDirectory(folder))).toEqual(unpackPackage(bytes))
+    const entries = platform.files.lastSaveResult(saved.id)!.entries!
+    expect(strFromU8(entries.get('body.gdt')!)).toBe('two\r\n')
+    expect(entries.get('body.gdt')).toEqual(await fsaDirectory(handle).read('body.gdt'))
+    // a later session (a restored tab) recalls the file's handle
+    const later = createPlatform({ storage })
+    expect(later.files.path?.(opened!.id)).toBeUndefined()
+    await later.files.recall!(opened!.id)
+    expect(later.files.path?.(opened!.id)).toBe('/w/Report.gladdoc')
   })
 })

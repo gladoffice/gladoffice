@@ -131,15 +131,10 @@
     'git' in row
       ? gitFile(open, row.git).then((file) => compareFile(open, file))
       : compareVersion(open, row.local)
-  const restore = async (open: Tab, row: Row) => {
-    if (!('git' in row)) return restoreVersion(open, row.local)
-    // a refused restore says why in its own words (nothing was replaced), not as a load error
-    const path = gitPath!
-    const git = await gitShell()
-    return git
-      .restoreGitVersion(open, path, row.git, when.format(row.time))
-      .catch((error: unknown) => notify(() => messageForError(error), true))
-  }
+  const restore = async (open: Tab, row: Row) =>
+    'git' in row
+      ? (await gitShell()).restoreGitVersion(open, gitPath!, row.git, when.format(row.time))
+      : restoreVersion(open, row.local)
   const nameOf = (row: Row) => ('git' in row ? (tab?.file?.name ?? '') : row.local.name)
 
   async function editNote(): Promise<void> {

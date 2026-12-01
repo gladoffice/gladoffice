@@ -87,10 +87,9 @@ function receive(tab: Tab, data: EditorToShell): void {
     void prefetchEditor(tab.kind)
     if (tab.renamed) tab.send({ type: 'rename', name: stemOf(tab.title, tab.named) })
     tab.send({ type: 'file-menu', ...fileMenuState(tab) })
-    // a file in a git folder offers Save with note… and takes the disk's baseline
-    // (docs/spec/git-folder.md, Automatic writes)
+    // a file in a git folder offers Save with note… (docs/spec/git-folder.md)
     if (platform.gitFolder && tab.file)
-      void import('../../git-folder/shell').then((git) => git.noteOpened(tab))
+      void import('../../git-folder/shell').then((git) => git.planGitSave(tab))
     // the file is edited in another window (shell.md, Same file in several windows)
     if (tab.openElsewhere) tab.send({ type: 'read-only', readOnly: true })
     if (workspace.active === tab.id) tab.send({ type: 'focus' })

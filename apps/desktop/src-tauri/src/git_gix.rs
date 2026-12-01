@@ -4,9 +4,9 @@
 //! attributes give the document's paths a filter or a working-tree encoding is refused.
 //! A commit holds only the document's path: its tree is HEAD's with that document's entries
 //! changed one by one (dot-files and dot-folders, which the package code never writes, stay),
-//! git's index takes the same entries under its lock and is written before HEAD moves.
-//! Every replacement of what is on disk (Restore) checks first that the disk still holds the
-//! bytes it read, and never writes over a path another writer has taken meanwhile.
+//! git's index takes the same entries under its lock, which is held until HEAD has moved.
+//! Nothing here writes, moves or removes a file of the user's (Alpha scope, owner decision
+//! 2026-12-01): history is only read and added to.
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
@@ -15,7 +15,6 @@ use gix::objs::tree::EntryKind;
 use gix::ObjectId;
 
 use crate::git_folder::{Comparison, Files, GitStore, Version};
-use crate::package_folders::{put_back, sibling};
 
 /// Who commits when git's configuration names nobody.
 const FALLBACK_NAME: &str = "GladOffice";
@@ -26,8 +25,10 @@ const WALK_LIMIT: usize = 20_000;
 const MAX_ENTRIES: usize = 20_000;
 const MAX_BYTES: u64 = 2 * 1024 * 1024 * 1024;
 const MAX_DEPTH: usize = 64;
-/// The words of the errors the shell recognises.
-pub const CHANGED: &str = "changed on disk since GladOffice read it";
+/// Attribute files are read up to this size, and one tree object; a larger one is refused.
+const MAX_ATTRIBUTES: u64 = 1024 * 1024;
+const MAX_TREE: u64 = 4 * 1024 * 1024;
+const TOO_LARGE: &str = "The document is too large to keep its history.";
 pub const FILTERS: &str =
     "This folder's git settings convert these files with a filter or an encoding, so GladOffice does not keep their history.";
 
@@ -92,21 +93,9 @@ fn blob_id(repo: &gix::Repository, bytes: &[u8]) -> Result<ObjectId, String> {
     gix::objs::compute_hash(repo.object_hash(), gix::objs::Kind::Blob, bytes).map_err(err)
 }
 
-/// What a document holds, as one id (docs/spec/git-folder.md, Code): a single file's blob id;
-/// a folder's, the blob id of its lines `<name>\t<blob id>\n` in name order: the baseline the
-/// shell checks automatic writes and the conversion against (`git_digest`).
-fn digest(repo: &gix::Repository, rel: &str, blobs: &BTreeMap<String, Blob>) -> Result<String, String> {
-    if blobs.len() == 1 {
-        if let Some((id, _)) = blobs.get(rel) {
-            return Ok(id.to_string());
-        }
-    }
-    let lines: String = blobs.iter().map(|(path, (id, _))| format!("{}\t{id}\n", below(rel, path))).collect();
-    Ok(blob_id(repo, lines.as_bytes())?.to_string())
-}
-
 /// The visible files of `document` (as repository paths under `rel`), with whether each is
-/// executable on disk; refused past the limits.
+/// executable on disk; refused past the limits, every entry (folders too) and level counted
+/// as it is listed.
 fn working_files(document: &Path, rel: &str) -> Result<Vec<(String, PathBuf, bool)>, String> {
     fn executable(meta: &std::fs::Metadata) -> bool {
         #[cfg(unix)]
@@ -124,8 +113,8 @@ fn working_files(document: &Path, rel: &str) -> Result<Vec<(String, PathBuf, boo
     let mut total = 0u64;
     let mut add = |path: String, file: PathBuf, meta: std::fs::Metadata| -> Result<(), String> {
         total += meta.len();
-        if files.len() >= MAX_ENTRIES || total > MAX_BYTES {
-            return Err("The document is too large to keep its history.".into());
+        if total > MAX_BYTES {
+            return Err(TOO_LARGE.into());
         }
         files.push((path, file, executable(&meta)));
         Ok(())
@@ -135,10 +124,15 @@ fn working_files(document: &Path, rel: &str) -> Result<Vec<(String, PathBuf, boo
         Err(_) => return Ok(files),
     };
     if meta.is_dir() {
-        let mut stack = vec![(document.to_path_buf(), rel.to_owned())];
-        while let Some((dir, prefix)) = stack.pop() {
+        let mut entries = 0usize;
+        let mut stack = vec![(document.to_path_buf(), rel.to_owned(), 0usize)];
+        while let Some((dir, prefix, depth)) = stack.pop() {
             for entry in std::fs::read_dir(&dir).map_err(err)? {
                 let entry = entry.map_err(err)?;
+                entries += 1;
+                if entries > MAX_ENTRIES {
+                    return Err(TOO_LARGE.into());
+                }
                 let name = entry.file_name().to_string_lossy().into_owned();
                 if name.starts_with('.') {
                     continue;
@@ -146,7 +140,10 @@ fn working_files(document: &Path, rel: &str) -> Result<Vec<(String, PathBuf, boo
                 let kind = entry.file_type().map_err(err)?;
                 let path = format!("{prefix}/{name}");
                 if kind.is_dir() {
-                    stack.push((entry.path(), path));
+                    if depth >= MAX_DEPTH {
+                        return Err(TOO_LARGE.into());
+                    }
+                    stack.push((entry.path(), path, depth + 1));
                 } else if kind.is_file() {
                     add(path, entry.path(), entry.metadata().map_err(err)?)?;
                 }
@@ -158,21 +155,20 @@ fn working_files(document: &Path, rel: &str) -> Result<Vec<(String, PathBuf, boo
     Ok(files)
 }
 
-/// Where a commit's bytes come from: the disk, or the bytes a save produced (`Given`, by name
-/// below the document, `""` for a single file), with the modes of a version to keep (`modes`,
-/// a restore's) over the tracked ones.
-#[derive(Clone, Copy)]
-pub struct Source<'a> {
-    pub given: Option<&'a Files>,
-    pub modes: Option<&'a BTreeMap<String, Blob>>,
+/// A file's bytes, read no further than `limit`: refused past it.
+fn read_bounded(file: &Path, limit: u64) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+    let mut bytes = Vec::new();
+    std::fs::File::open(file).map_err(err)?.take(limit + 1).read_to_end(&mut bytes).map_err(err)?;
+    if bytes.len() as u64 > limit {
+        return Err(TOO_LARGE.into());
+    }
+    Ok(bytes)
 }
 
-impl Source<'_> {
-    const DISK: Source<'static> = Source { given: None, modes: None };
-}
-
-/// The document's files as blobs, raw bytes (no conversion, no filter), one file in memory at
-/// a time. A file keeps the mode `source.modes` gives, else its tracked mode (the index's,
+/// The document's files as blobs, raw bytes (no conversion, no filter): the bytes a save
+/// produced (`given`, by name below the document, `""` for a single file), or the disk's (one
+/// file in memory at a time, within the limits). A file keeps its tracked mode (the index's,
 /// else HEAD's); a new one takes the executable bit from disk. `write` stores the blobs
 /// `before` does not have.
 fn scan(
@@ -182,7 +178,7 @@ fn scan(
     before: &BTreeMap<String, Blob>,
     index: &gix::index::State,
     write: bool,
-    source: Source<'_>,
+    given: Option<&Files>,
 ) -> Result<BTreeMap<String, Blob>, String> {
     let mut after = BTreeMap::new();
     let mut add = |path: String, bytes: &[u8], executable: bool| -> Result<(), String> {
@@ -194,10 +190,7 @@ fn scan(
                 EntryKind::Blob
             }
         });
-        let kind = source
-            .modes
-            .and_then(|modes| modes.get(&path).map(|blob| blob.1))
-            .or(tracked)
+        let kind = tracked
             .or_else(|| before.get(&path).map(|blob| blob.1))
             .unwrap_or(if executable { EntryKind::BlobExecutable } else { EntryKind::Blob });
         if write && before.get(&path).map(|blob| blob.0) != Some(id) {
@@ -206,8 +199,11 @@ fn scan(
         after.insert(path, (id, kind));
         Ok(())
     };
-    match source.given {
+    match given {
         Some(files) => {
+            if files.len() > MAX_ENTRIES {
+                return Err(TOO_LARGE.into());
+            }
             for (name, bytes) in files.iter().filter(|(name, _)| !hidden_name(name)) {
                 let path = if name.is_empty() { rel.to_owned() } else { format!("{rel}/{name}") };
                 add(path, bytes, false)?;
@@ -215,36 +211,43 @@ fn scan(
         }
         None => {
             for (path, file, executable) in working_files(document, rel)? {
-                add(path, &std::fs::read(&file).map_err(err)?, executable)?;
+                add(path, &read_bounded(&file, MAX_BYTES)?, executable)?;
             }
         }
     }
     Ok(after)
 }
 
-/// Every blob below `tree` by its path after `prefix`, refused past the entry limit or a deep
-/// nesting while it is read, not after.
+/// Every blob below `tree` by its path after `prefix`, refused past the entry limit (folders
+/// counted too) or a deep nesting while it is read, not after.
 fn flatten(repo: &gix::Repository, tree: ObjectId, prefix: &str, out: &mut BTreeMap<String, Blob>) -> Result<(), String> {
-    fn walk(repo: &gix::Repository, tree: ObjectId, prefix: &str, depth: usize, out: &mut BTreeMap<String, Blob>) -> Result<(), String> {
+    let too_large = || "This version is too large to open.".to_string();
+    let mut seen = 0usize;
+    let mut stack = vec![(tree, prefix.to_owned(), 0usize)];
+    while let Some((tree, prefix, depth)) = stack.pop() {
         if depth > MAX_DEPTH {
-            return Err("This version is too deep to open.".into());
+            return Err(too_large());
+        }
+        // a tree object's size bounds its entries before it is decoded
+        if repo.find_header(tree).map_err(err)?.size() > MAX_TREE {
+            return Err(too_large());
         }
         let tree = repo.find_tree(tree).map_err(err)?;
         for entry in tree.decode().map_err(err)?.entries {
+            seen += 1;
+            if seen > MAX_ENTRIES {
+                return Err(too_large());
+            }
             let name = entry.filename.to_str_lossy();
             let path = if prefix.is_empty() { name.into_owned() } else { format!("{prefix}/{name}") };
             if entry.mode.is_tree() {
-                walk(repo, entry.oid.to_owned(), &path, depth + 1, out)?;
+                stack.push((entry.oid.to_owned(), path, depth + 1));
             } else if entry.mode.is_blob() {
-                if out.len() >= MAX_ENTRIES {
-                    return Err("This version is too large to open.".into());
-                }
                 out.insert(path, (entry.oid.to_owned(), entry.mode.kind()));
             }
         }
-        Ok(())
     }
-    walk(repo, tree, prefix, 0, out)
+    Ok(())
 }
 
 /// The document's blobs at a commit (none when the commit does not have its path).
@@ -284,13 +287,18 @@ fn now() -> String {
     format!("{secs} +0000")
 }
 
+/// The configured committer, or GladOffice's: for the commit and its reflog alike.
+fn committer<'a>(repo: &'a gix::Repository, time: &'a str) -> gix::actor::SignatureRef<'a> {
+    let fallback = gix::actor::SignatureRef { name: FALLBACK_NAME.into(), email: "".into(), time };
+    repo.committer().and_then(Result::ok).unwrap_or(fallback)
+}
+
 /// A commit object of `tree`, written but on no reference yet, with the configured identity
 /// or GladOffice's.
 fn commit_object(repo: &gix::Repository, message: &str, tree: ObjectId, parent: Option<ObjectId>) -> Result<ObjectId, String> {
     let time = now();
-    let fallback = gix::actor::SignatureRef { name: FALLBACK_NAME.into(), email: "".into(), time: &time };
-    let author = repo.author().and_then(Result::ok).unwrap_or(fallback);
-    let committer = repo.committer().and_then(Result::ok).unwrap_or(fallback);
+    let committer = committer(repo, &time);
+    let author = repo.author().and_then(Result::ok).unwrap_or(committer);
     let commit = gix::objs::Commit {
         message: message.into(),
         tree,
@@ -313,8 +321,13 @@ fn move_reference(repo: &gix::Repository, reference: &str, id: ObjectId, parent:
     };
     let name: gix::refs::FullName = reference.try_into().map_err(err)?;
     let summary = message.lines().next().unwrap_or_default();
-    repo.edit_reference(RefEdit::update(name, id, expected, format!("commit: {summary}")).with_deref(true))
-        .map_err(err)?;
+    let time = now();
+    // the reflog needs a committer too: the same fallback when git's configuration has none
+    repo.edit_references_as(
+        [RefEdit::update(name, id, expected, format!("commit: {summary}")).with_deref(true)],
+        Some(committer(repo, &time)),
+    )
+    .map_err(err)?;
     Ok(())
 }
 
@@ -347,43 +360,44 @@ fn locked_index(repo: &gix::Repository) -> Result<(gix::lock::File, gix::index::
 
 /// The attribute files that can apply to the document: `$GIT_DIR/info/attributes` and every
 /// `.gitattributes` from the repository's root down to the document and inside it.
-fn attribute_files(repo: &gix::Repository, document: &Path, rel: &str) -> Vec<PathBuf> {
+fn attribute_files(repo: &gix::Repository, document: &Path, rel: &str) -> Result<Vec<PathBuf>, String> {
     let mut files = vec![repo.git_dir().join("info").join("attributes")];
-    let Some(root) = repo.workdir() else { return files };
+    let Some(root) = repo.workdir() else { return Ok(files) };
     files.push(root.join(".gitattributes"));
     let mut dir = root.to_path_buf();
     for part in rel.split('/') {
         dir = dir.join(part);
         files.push(dir.join(".gitattributes"));
     }
-    // a package's own sub-folders, within the limits
-    if document.is_dir() {
-        let mut stack = vec![(document.to_path_buf(), 0)];
-        while let Some((dir, depth)) = stack.pop() {
-            let Ok(entries) = std::fs::read_dir(&dir) else { continue };
-            for entry in entries.flatten() {
-                let name = entry.file_name().to_string_lossy().into_owned();
-                if !name.starts_with('.') && depth < MAX_DEPTH && entry.file_type().is_ok_and(|kind| kind.is_dir()) {
-                    files.push(entry.path().join(".gitattributes"));
-                    stack.push((entry.path(), depth + 1));
-                }
-            }
+    // a package's own folders: every folder above a file the commit walks, within its limits
+    let mut folders = BTreeSet::new();
+    for (path, _, _) in working_files(document, rel)? {
+        let mut dir = Path::new(&path).parent();
+        while let Some(folder) = dir.filter(|folder| folder.starts_with(rel) && *folder != Path::new(rel)) {
+            folders.insert(folder.to_path_buf());
+            dir = folder.parent();
         }
     }
-    files
+    files.extend(folders.into_iter().map(|folder| root.join(folder).join(".gitattributes")));
+    Ok(files)
 }
 
 /// Refused when any attribute file that can apply to the document mentions `filter` or
 /// `working-tree-encoding` at all (docs/spec/git-folder.md, Raw bytes, no programs): such
-/// files cannot be kept as their raw bytes. No pattern is matched: git's own attribute
-/// parser comes only with the feature that runs filters, so the check stays on the safe side.
+/// files cannot be kept as their raw bytes. No pattern is matched (git's own attribute parser
+/// comes only with the feature that runs filters), and the files are scanned as bytes, so a
+/// line in any encoding counts; a file that exists but cannot be read is an error.
 fn no_filters(repo: &gix::Repository, document: &Path, rel: &str) -> Result<(), String> {
-    for file in attribute_files(repo, document, rel) {
-        let Ok(text) = std::fs::read_to_string(&file) else { continue };
-        let mentions = text
+    for file in attribute_files(repo, document, rel)? {
+        let bytes = match read_bounded(&file, MAX_ATTRIBUTES) {
+            Ok(bytes) => bytes,
+            Err(_) if !file.exists() => continue,
+            Err(error) => return Err(format!("Cannot read {}: {error}", file.display())),
+        };
+        let mentions = bytes
             .lines()
-            .filter(|line| !line.trim_start().starts_with('#'))
-            .any(|line| line.contains("filter") || line.contains("working-tree-encoding"));
+            .filter(|line| !line.trim_start().starts_with(b"#"))
+            .any(|line| line.contains_str("filter") || line.contains_str("working-tree-encoding"));
         if mentions {
             return Err(FILTERS.into());
         }
@@ -391,23 +405,18 @@ fn no_filters(repo: &gix::Repository, document: &Path, rel: &str) -> Result<(), 
     Ok(())
 }
 
-/// Commit the document's path as its raw bytes, from the disk or from the bytes a save
-/// produced (`source`). The commit's id (None when nothing changed) and the blobs committed.
-fn commit_path(
-    repo: &gix::Repository,
-    document: &Path,
-    rel: &str,
-    message: &str,
-    source: Source<'_>,
-) -> Result<(Option<String>, BTreeMap<String, Blob>), String> {
+/// Commit the document's path as its raw bytes: the bytes a save produced (`given`), or the
+/// disk's. The commit's id, or None when that snapshot is what HEAD already holds.
+fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str, given: Option<&Files>) -> Result<Option<String>, String> {
     no_filters(repo, document, rel)?;
-    // the index lock first: no other writer of the index between our read and our write
+    // the index lock first, held until HEAD has moved: no other writer of the index between
+    // our read and our write, and nothing to put back when HEAD cannot move
     let (mut lock, mut index) = locked_index(repo)?;
     let parent = head(repo);
     let before = visible(rel, at_commit(repo, parent, rel)?);
-    let after = scan(repo, document, rel, &before, &index, true, source)?;
+    let after = scan(repo, document, rel, &before, &index, true, given)?;
     if after == before {
-        return Ok((None, after));
+        return Ok(None);
     }
     let removed: Vec<&String> = before.keys().filter(|path| !after.contains_key(*path)).collect();
     let changed: Vec<(&String, &Blob)> = after.iter().filter(|(path, blob)| before.get(*path) != Some(blob)).collect();
@@ -442,23 +451,18 @@ fn commit_path(
     }
     index.sort_entries();
     index.remove_tree();
-    // the index is written first, then HEAD moves; if HEAD cannot move, the index the user had
-    // is put back, so no staged change of theirs is lost to a version that was never made
-    let previous = std::fs::read(repo.index_path()).ok();
+    // the new index is written into its lock file; HEAD moves; only then is the lock file
+    // published. If HEAD cannot move, the lock is dropped and the index is as it was.
     index.write_to(&mut lock, Default::default()).map_err(err)?;
-    lock.commit().map_err(|error| error.error.to_string())?;
-    if let Err(error) = move_reference(repo, "HEAD", id, parent, message) {
-        match previous {
-            Some(bytes) => {
-                let _ = crate::write_atomically(&repo.index_path(), &bytes);
-            }
-            None => {
-                let _ = std::fs::remove_file(repo.index_path());
-            }
-        }
-        return Err(error);
-    }
-    Ok((Some(id.to_string()), after))
+    move_reference(repo, "HEAD", id, parent, message)?;
+    lock.commit().map_err(|error| {
+        format!(
+            "The version was made, but git's index of the history folder could not be updated ({}); \
+             git status may show the document as changed until its next save.",
+            error.error
+        )
+    })?;
+    Ok(Some(id.to_string()))
 }
 
 /// A commit's note, from `refs/notes/commits` (flat or fanned out names); none when absent.
@@ -523,157 +527,6 @@ fn frame(repo: &gix::Repository, blobs: &[(String, ObjectId)]) -> Result<Vec<u8>
     Ok(out)
 }
 
-/// Write a version's blobs as a new file or folder at `staged` (made new, never one that exists).
-fn write_version(repo: &gix::Repository, rel: &str, version: &BTreeMap<String, Blob>, staged: &Path) -> Result<(), String> {
-    use std::io::Write;
-    fn mode(file: &Path, kind: EntryKind) -> Result<(), String> {
-        #[cfg(unix)]
-        if kind == EntryKind::BlobExecutable {
-            use std::os::unix::fs::PermissionsExt;
-            std::fs::set_permissions(file, std::fs::Permissions::from_mode(0o755)).map_err(err)?;
-        }
-        let _ = (file, kind);
-        Ok(())
-    }
-    let create = |file: &Path, blob: ObjectId, kind: EntryKind| -> Result<(), String> {
-        let data = repo.find_blob(blob).map_err(err)?;
-        let mut out = std::fs::OpenOptions::new().write(true).create_new(true).open(file).map_err(err)?;
-        out.write_all(&data.data).and_then(|()| out.sync_all()).map_err(err)?;
-        mode(file, kind)
-    };
-    if let Some((blob, kind)) = version.get(rel) {
-        return create(staged, *blob, *kind);
-    }
-    // every name checked before anything is made: none leaves the staging folder
-    let files: Vec<(PathBuf, &Blob)> =
-        version.iter().map(|(path, blob)| Ok((safe_path(&below(rel, path))?, blob))).collect::<Result<_, String>>()?;
-    std::fs::create_dir(staged).map_err(err)?;
-    for (name, (blob, kind)) in files {
-        let file = staged.join(name);
-        if let Some(parent) = file.parent() {
-            std::fs::create_dir_all(parent).map_err(err)?;
-        }
-        create(&file, *blob, *kind)?;
-    }
-    Ok(())
-}
-
-/// A version's entry name as a relative path that stays inside its folder on every system:
-/// each part non-empty, not `.` or `..`, with no `\`, `:` or other character Windows reads as
-/// a separator, a drive or a device, and not a Windows device name.
-fn safe_path(name: &str) -> Result<PathBuf, String> {
-    let unsafe_name = || format!("This version has an entry named \"{name}\" that cannot be written safely here.");
-    let mut path = PathBuf::new();
-    for part in name.split('/') {
-        let stem = part.split('.').next().unwrap_or_default().to_ascii_uppercase();
-        let device = matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
-            || ((stem.starts_with("COM") || stem.starts_with("LPT"))
-                && stem.len() == 4
-                && stem.as_bytes()[3].is_ascii_digit());
-        if part.is_empty()
-            || part == "."
-            || part == ".."
-            || part.ends_with(['.', ' '])
-            || part.chars().any(|c| c.is_control() || "\\:<>\"|?*".contains(c))
-            || device
-        {
-            return Err(unsafe_name());
-        }
-        path.push(part);
-    }
-    Ok(path)
-}
-
-/// The first entry of the document that is neither a plain file nor a folder (a link, a
-/// device…), the document itself included: none can be kept in a version or a backup move.
-fn irregular(document: &Path) -> Result<Option<String>, String> {
-    let meta = match std::fs::symlink_metadata(document) {
-        Ok(meta) => meta,
-        Err(_) => return Ok(None),
-    };
-    if !meta.is_dir() {
-        return Ok((!meta.is_file()).then(|| document.display().to_string()));
-    }
-    let mut stack = vec![(document.to_path_buf(), 0)];
-    while let Some((dir, depth)) = stack.pop() {
-        for entry in std::fs::read_dir(&dir).map_err(err)? {
-            let entry = entry.map_err(err)?;
-            let kind = entry.file_type().map_err(err)?;
-            if kind.is_dir() && depth < MAX_DEPTH {
-                stack.push((entry.path(), depth + 1));
-            } else if !kind.is_file() {
-                return Ok(Some(entry.file_name().to_string_lossy().into_owned()));
-            }
-        }
-    }
-    Ok(None)
-}
-
-/// Whether a folder holds a dot-file or dot-folder at any depth.
-fn has_hidden(dir: &Path) -> Result<bool, String> {
-    let mut stack = vec![dir.to_path_buf()];
-    while let Some(dir) = stack.pop() {
-        for entry in std::fs::read_dir(&dir).map_err(err)? {
-            let entry = entry.map_err(err)?;
-            if entry.file_name().to_string_lossy().starts_with('.') {
-                return Ok(true);
-            }
-            if entry.file_type().map_err(err)?.is_dir() {
-                stack.push(entry.path());
-            }
-        }
-    }
-    Ok(false)
-}
-
-/// Every dot-file and dot-folder in `from` (at any depth) moved to the same place in `to`.
-fn move_hidden(from: &Path, to: &Path) -> Result<(), String> {
-    let mut stack = vec![PathBuf::new()];
-    while let Some(sub) = stack.pop() {
-        for entry in std::fs::read_dir(from.join(&sub)).map_err(err)? {
-            let entry = entry.map_err(err)?;
-            let name = entry.file_name();
-            let inner = sub.join(&name);
-            if name.to_string_lossy().starts_with('.') {
-                std::fs::create_dir_all(to.join(&sub)).map_err(err)?;
-                std::fs::rename(entry.path(), to.join(&inner)).map_err(err)?;
-            } else if entry.file_type().map_err(err)?.is_dir() {
-                stack.push(inner);
-            }
-        }
-    }
-    Ok(())
-}
-
-/// The blob id of a file on disk (the `digest` of a single-file document), for the
-/// compare-and-swap of a conversion (package_folders.rs).
-pub fn file_digest(path: &Path) -> Result<String, String> {
-    use std::io::Read;
-    // streamed in pieces: a huge file put there by another program never fills memory
-    let mut file = std::fs::File::open(path).map_err(err)?;
-    let size = file.metadata().map_err(err)?.len();
-    let mut hasher = gix::hash::hasher(gix::hash::Kind::Sha1);
-    hasher.update(format!("blob {size}\0").as_bytes());
-    let mut piece = vec![0u8; 1 << 16];
-    let mut read = 0u64;
-    loop {
-        let count = file.read(&mut piece).map_err(err)?;
-        if count == 0 {
-            break;
-        }
-        read += count as u64;
-        hasher.update(&piece[..count]);
-    }
-    if read != size {
-        return Err(format!("{} {CHANGED}.", path.display()));
-    }
-    Ok(hasher.try_finalize().map_err(err)?.to_string())
-}
-
-fn remove(path: &Path) {
-    let _ = if path.is_dir() { std::fs::remove_dir_all(path) } else { std::fs::remove_file(path) };
-}
-
 impl GitStore for Gix {
     fn open_or_init(&self, folder: &Path) -> Result<PathBuf, String> {
         if let Ok(repo) = gix::discover(folder) {
@@ -684,7 +537,7 @@ impl GitStore for Gix {
         if !attributes.exists() {
             std::fs::write(&attributes, GITATTRIBUTES).map_err(err)?;
         }
-        commit_path(&repo, &attributes, ".gitattributes", "Start history", Source::DISK)?;
+        commit_path(&repo, &attributes, ".gitattributes", "Start history", None)?;
         Ok(folder.to_path_buf())
     }
 
@@ -693,17 +546,11 @@ impl GitStore for Gix {
         no_filters(&repo, document, &rel)
     }
 
-    fn digest(&self, document: &Path) -> Result<String, String> {
-        let (repo, rel) = open(document)?;
-        let index = repo.index_or_empty().map_err(err)?;
-        digest(&repo, &rel, &scan(&repo, document, &rel, &BTreeMap::new(), &index, false, Source::DISK)?)
-    }
-
-    fn changes(&self, document: &Path) -> Result<Vec<String>, String> {
+    fn changes(&self, document: &Path, given: &Files) -> Result<Vec<String>, String> {
         let (repo, rel) = open(document)?;
         let before = visible(&rel, at_commit(&repo, head(&repo), &rel)?);
         let index = repo.index_or_empty().map_err(err)?;
-        let after = scan(&repo, document, &rel, &before, &index, false, Source::DISK)?;
+        let after = scan(&repo, document, &rel, &before, &index, false, Some(given))?;
         let mut changed: Vec<String> =
             after.iter().filter(|(path, blob)| before.get(*path) != Some(blob)).map(|(path, _)| below(&rel, path)).collect();
         changed.extend(before.keys().filter(|path| !after.contains_key(*path)).map(|path| below(&rel, path)));
@@ -713,7 +560,7 @@ impl GitStore for Gix {
 
     fn commit(&self, document: &Path, message: &str, given: Option<&Files>) -> Result<Option<String>, String> {
         let (repo, rel) = open(document)?;
-        Ok(commit_path(&repo, document, &rel, message, Source { given, modes: None })?.0)
+        commit_path(&repo, document, &rel, message, given)
     }
 
     fn log(&self, document: &Path, limit: usize) -> Result<Vec<Version>, String> {
@@ -777,98 +624,6 @@ impl GitStore for Gix {
         }
         comparison.removed = before.keys().filter(|path| !after.contains_key(*path)).map(|path| below(&rel, path)).collect();
         Ok(comparison)
-    }
-
-    fn restore(&self, document: &Path, version: &str, before: &str, after: &str) -> Result<Option<String>, String> {
-        let (repo, rel) = open(document)?;
-        let id = parse_id(&repo, version)?;
-        let target = visible(&rel, at_commit(&repo, Some(id), &rel)?);
-        let blobs: Vec<(String, ObjectId)> = target.iter().map(|(path, (blob, _))| (path.clone(), *blob)).collect();
-        within_limits(&repo, &blobs)?;
-        // a folder's own dot-files have nowhere to go in a single file: never dropped
-        if document.is_dir() && target.contains_key(&rel) && has_hidden(document)? {
-            return Err(format!(
-                "{rel} holds files of its own (names starting with a dot); move them out of it before restoring this version."
-            ));
-        }
-        // a link or another special entry cannot be kept in a version or moved with the folder
-        if let Some(entry) = irregular(document)? {
-            return Err(format!(
-                "{rel} holds {entry}, which is not a plain file or folder, so it cannot be kept; move it out of it before restoring."
-            ));
-        }
-        // 1. what is on disk now becomes a version, as its raw bytes, and is what we replace
-        let (_, seen) = commit_path(&repo, document, &rel, before, Source::DISK)?;
-        let seen = digest(&repo, &rel, &seen)?;
-        // 2. the version, written new beside the document
-        let staged = sibling(document, "restore")?;
-        if let Err(error) = write_version(&repo, &rel, &target, &staged) {
-            remove(&staged);
-            return Err(error);
-        }
-        // 3. the document set aside into its backup (kept, never deleted); it must still be
-        // what step 1 kept
-        let aside = if std::fs::symlink_metadata(document).is_ok() {
-            let aside = match crate::package_folders::backup_path(document) {
-                Ok(aside) => aside,
-                Err(error) => {
-                    remove(&staged);
-                    return Err(error);
-                }
-            };
-            if let Err(error) = std::fs::rename(document, &aside) {
-                remove(&staged);
-                return Err(err(error));
-            }
-            let index = repo.index_or_empty().map_err(err)?;
-            let now = scan(&repo, &aside, &rel, &BTreeMap::new(), &index, false, Source::DISK)
-                .and_then(|blobs| digest(&repo, &rel, &blobs));
-            if now.as_deref() != Ok(seen.as_str()) {
-                remove(&staged);
-                return Err(match put_back(&aside, document) {
-                    Ok(()) => format!("{} {CHANGED}; nothing was replaced.", rel),
-                    Err(kept) => kept,
-                });
-            }
-            Some(aside)
-        } else {
-            // nothing on disk: only when step 1 saw nothing either
-            if seen != digest(&repo, &rel, &BTreeMap::new())? {
-                remove(&staged);
-                return Err(format!("{} {CHANGED}; nothing was replaced.", rel));
-            }
-            None
-        };
-        // 4. a folder's dot-files go with it; then the version takes the document's place
-        let promoted = (|| {
-            if let Some(aside) = &aside {
-                if aside.is_dir() && staged.is_dir() {
-                    move_hidden(aside, &staged)?;
-                }
-            }
-            crate::package_folders::take_place(&staged, document)
-        })();
-        if let Err(error) = promoted {
-            if let Some(aside) = &aside {
-                if aside.is_dir() && staged.is_dir() {
-                    let _ = move_hidden(&staged, aside);
-                }
-                remove(&staged);
-                if let Err(kept) = put_back(aside, document) {
-                    return Err(format!("{error} {kept}"));
-                }
-            } else {
-                remove(&staged);
-            }
-            return Err(error);
-        }
-        // what was set aside stays in its backup (a program writing through a handle it opened
-        // before wrote there). 5. The restore is a version of its own, with the version's
-        // modes; the version is on disk now, so a failure here is reported, not undone
-        let modes = Source { given: None, modes: Some(&target) };
-        Ok(commit_path(&repo, document, &rel, after, modes)
-            .err()
-            .map(|error| format!("The version was restored, but no version of the restore was made: {error}")))
     }
 
     fn set_note(&self, document: &Path, version: &str, note: &str) -> Result<(), String> {

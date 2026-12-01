@@ -25,16 +25,14 @@ function host(changes: string[], folder: string | null = '/work'): GitFolderHost
     folderOf: vi.fn(async (path: string) => (folder && path.startsWith(folder) ? folder : null)),
     changes: vi.fn(async () => changes),
     commit: vi.fn(async () => 'c0ffee'),
-    digest: vi.fn(async () => 'd1'),
     log: vi.fn(async () => []),
     read: vi.fn(async () => new Map()),
     compare: vi.fn(async () => ({ added: [], changed: [], removed: [] })),
     setNote: vi.fn(async () => {}),
-    restore: vi.fn(async () => null),
   }
 }
 
-it('a save in a git folder commits with the generated message and keeps no local version', async () => {
+it("commitSaved sends the save's files with the generated, noted or given message", async () => {
   const deck = packPackage(
     new Map([
       ['mimetype', bytes('application/vnd.gladoffice.design+zip')],
@@ -43,22 +41,9 @@ it('a save in a git folder commits with the generated message and keeps no local
     ]),
   )
   const git = host(['pages/b.json'])
-  // a ZIP file in a git folder becomes its folder; a folder stays one
-  expect(await gitSavePlan(git, '/work/deck.glad', { name: 'deck.glad' })).toEqual({
-    path: '/work/deck.glad',
-    unpack: true,
-  })
-  expect(await gitSavePlan(git, '/work/deck.glad', { name: 'deck.glad', form: 'folder' })).toEqual({
-    path: '/work/deck.glad',
-    unpack: false,
-  })
-  expect(await gitSavePlan(git, '/work/song.gladmusic', { name: 'song.gladmusic' })).toEqual({
-    path: '/work/song.gladmusic',
-    unpack: false,
-  })
   const saved = { name: 'deck.glad', bytes: deck, form: 'folder' as const }
   expect(await commitSaved(git, '/work/deck.glad', saved)).toBe('c0ffee')
-  // the version holds the package's entries as the save produced them
+  // a folder without the writer's entries: its ZIP's entries; changes counted from them
   expect(git.commit).toHaveBeenCalledWith(
     '/work/deck.glad',
     'Save: deck.glad (page 2)',
@@ -67,6 +52,11 @@ it('a save in a git folder commits with the generated message and keeps no local
   const given = vi.mocked(git.commit).mock.calls[0]![2]!
   expect([...given.keys()].sort()).toEqual(['document.json', 'mimetype', 'pages/b.json'])
   expect(given.get('pages/b.json')).toEqual(bytes('{}'))
+  expect(git.changes).toHaveBeenCalledWith('/work/deck.glad', given)
+  // the writer's entries, when there are some, are what is sent
+  const entries = new Map([['pages/b.json', bytes('{}\r\n')]])
+  await commitSaved(git, '/work/deck.glad', saved, { entries })
+  expect(git.commit).toHaveBeenLastCalledWith('/work/deck.glad', expect.any(String), entries)
   // a note leads, an AI edit's message replaces the generated one
   await commitSaved(git, '/work/deck.glad', saved, { note: 'v2' })
   expect(git.commit).toHaveBeenLastCalledWith(
@@ -81,16 +71,23 @@ it('a save in a git folder commits with the generated message and keeps no local
     expect.any(Map),
   )
   // a single file is the entry ''
-  await commitSaved(host(['']), '/work/a.svg', { name: 'a.svg', bytes: bytes('<svg/>') })
+  const svg = host([''])
+  await commitSaved(svg, '/work/a.svg', { name: 'a.svg', bytes: bytes('<svg/>') })
+  expect(svg.commit).toHaveBeenCalledWith(
+    '/work/a.svg',
+    'Save: a.svg',
+    new Map([['', bytes('<svg/>')]]),
+  )
   // nothing changed: no version
   const same = host([])
   expect(await commitSaved(same, '/work/deck.glad', saved)).toBeNull()
   expect(same.commit).not.toHaveBeenCalled()
 })
 
-it('a save outside a git folder keeps a local version as before', async () => {
-  expect(await gitSavePlan(host([], null), '/elsewhere/a.svg', { name: 'a.svg' })).toBeUndefined()
-  expect(await gitSavePlan(host([]), undefined, { name: 'a.svg' })).toBeUndefined()
+it('gitSavePlan finds a path only inside a folder turned on', async () => {
+  expect(await gitSavePlan(host([]), '/work/a.svg')).toEqual({ path: '/work/a.svg' })
+  expect(await gitSavePlan(host([], null), '/elsewhere/a.svg')).toBeUndefined()
+  expect(await gitSavePlan(host([]), undefined)).toBeUndefined()
 })
 
 it('a large changed file is reported once', async () => {
@@ -104,7 +101,7 @@ it('a large changed file is reported once', async () => {
   expect(git.commit).toHaveBeenCalledTimes(2)
 })
 
-it('an AI run that changed the document is committed with its instruction', () => {
+it('a finished AI run that changed the document hands over its instruction', () => {
   const snapshot = (
     status: AgentSessionSnapshot['status'],
     runs: AgentSessionSnapshot['runs'],
@@ -135,7 +132,7 @@ it('an AI run that changed the document is committed with its instruction', () =
   expect(seen).toEqual(['Make the title bigger'])
 })
 
-it("an outside agent's calls on a document become one version once they rest", () => {
+it("an outside agent's calls on a document fire once when they rest", () => {
   vi.useFakeTimers()
   try {
     const edited = vi.fn()
@@ -159,7 +156,7 @@ it("an outside agent's calls on a document become one version once they rest", (
   }
 })
 
-it('a busy outside agent still gets a version within the longest wait, naming a few tools', () => {
+it('a busy outside agent still fires within the longest wait, naming a few tools', () => {
   vi.useFakeTimers()
   try {
     const edited = vi.fn()

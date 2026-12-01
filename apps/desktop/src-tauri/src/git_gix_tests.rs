@@ -25,6 +25,28 @@ fn project(name: &str) -> (PathBuf, PathBuf) {
     (dir, document)
 }
 
+/// The document's files as a save hands them over: what is on disk, for these tests.
+fn saved(document: &Path) -> Files {
+    if document.is_file() {
+        return vec![(String::new(), std::fs::read(document).unwrap())];
+    }
+    let mut files = Files::new();
+    let mut stack = vec![PathBuf::new()];
+    while let Some(sub) = stack.pop() {
+        for entry in std::fs::read_dir(document.join(&sub)).unwrap() {
+            let entry = entry.unwrap();
+            let name = sub.join(entry.file_name());
+            if entry.file_type().unwrap().is_dir() {
+                stack.push(name);
+            } else {
+                let name = name.components().map(|part| part.as_os_str().to_string_lossy()).collect::<Vec<_>>().join("/");
+                files.push((name, std::fs::read(entry.path()).unwrap()));
+            }
+        }
+    }
+    files
+}
+
 fn unframe(mut bytes: &[u8]) -> Vec<(String, Vec<u8>)> {
     let mut files = Vec::new();
     let take = |length: usize, bytes: &mut &[u8]| {
@@ -77,6 +99,21 @@ fn turning_on_makes_a_repository_with_gitattributes_or_uses_the_one_around_it() 
 }
 
 #[test]
+fn with_no_git_identity_a_first_commit_is_made_as_gladoffice() {
+    // a clean machine: no git configuration and no identity in the environment
+    let dir = temp("identity");
+    gix::init(&dir).unwrap();
+    let repo = gix::open_opts(&dir, gix::open::Options::isolated()).unwrap();
+    let file = dir.join("a.svg");
+    write(&file, "<svg/>");
+    let id = commit_path(&repo, &file, "a.svg", "Start history", None).unwrap().unwrap();
+    let commit = repo.find_commit(ObjectId::from_hex(id.as_bytes()).unwrap()).unwrap();
+    assert_eq!(commit.committer().unwrap().name, FALLBACK_NAME);
+    assert_eq!(head(&repo).map(|id| id.to_string()), Some(id), "HEAD moved, with its reflog");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
 fn a_commit_holds_only_the_documents_path_and_updates_the_index() {
     let (dir, document) = project("commit");
     write(&dir.join("notes.txt"), "not ours\n");
@@ -88,13 +125,13 @@ fn a_commit_holds_only_the_documents_path_and_updates_the_index() {
 }
 
 #[test]
-fn an_unchanged_document_makes_no_commit() {
+fn an_unchanged_save_makes_no_commit() {
     let (dir, document) = project("unchanged");
-    assert!(Gix.commit(&document, "Save", None).unwrap().is_some());
-    assert_eq!(Gix.changes(&document).unwrap(), Vec::<String>::new());
-    assert!(Gix.commit(&document, "Save", None).unwrap().is_none());
+    assert!(Gix.commit(&document, "Save", Some(&saved(&document))).unwrap().is_some());
+    assert_eq!(Gix.changes(&document, &saved(&document)).unwrap(), Vec::<String>::new());
+    assert!(Gix.commit(&document, "Save", Some(&saved(&document))).unwrap().is_none());
     write(&document.join("text/document.gdt"), "second\n");
-    assert_eq!(Gix.changes(&document).unwrap(), ["text/document.gdt"]);
+    assert_eq!(Gix.changes(&document, &saved(&document)).unwrap(), ["text/document.gdt"]);
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
@@ -207,7 +244,7 @@ fn a_staged_file_that_becomes_a_folder_leaves_a_valid_index() {
     index.sort_entries();
     index.write_to(&mut lock, Default::default()).unwrap();
     lock.commit().unwrap();
-    // the app converts it
+    // the user (or another program) made it a folder
     std::fs::remove_file(&document).unwrap();
     write(&document.join("document.json"), "{}\n");
     Gix.commit(&document, "folder", None).unwrap().unwrap();
@@ -227,9 +264,9 @@ fn tracked_dot_files_in_a_package_are_kept_by_its_saves() {
     let tree = editor.write().unwrap().detach();
     commit_tree(&repo, "HEAD", "by hand", tree, head(&repo)).unwrap();
     write(&document.join("text/document.gdt"), "second\n");
-    let id = Gix.commit(&document, "Save", None).unwrap().unwrap();
+    let id = Gix.commit(&document, "Save", Some(&saved(&document))).unwrap().unwrap();
     assert!(tree_paths(&dir, &id).contains(&"report.gladdoc/.gitattributes".to_string()));
-    assert_eq!(Gix.changes(&document).unwrap(), Vec::<String>::new());
+    assert_eq!(Gix.changes(&document, &saved(&document)).unwrap(), Vec::<String>::new());
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
@@ -244,9 +281,9 @@ fn files_are_committed_as_their_raw_bytes_and_tracked_modes_stay() {
     std::fs::write(&config, text).unwrap();
     let notes = dir.join("notes.md");
     write(&notes, "one\r\ntwo\r\n");
-    let id = Gix.commit(&notes, "Save", None).unwrap().unwrap();
+    let id = Gix.commit(&notes, "Save", Some(&saved(&notes))).unwrap().unwrap();
     assert_eq!(read(&notes, &id)[0].1, b"one\r\ntwo\r\n".to_vec());
-    assert_eq!(Gix.changes(&notes).unwrap(), Vec::<String>::new(), "unchanged right after the save");
+    assert_eq!(Gix.changes(&notes, &saved(&notes)).unwrap(), Vec::<String>::new(), "unchanged right after the save");
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -261,10 +298,9 @@ fn files_are_committed_as_their_raw_bytes_and_tracked_modes_stay() {
         };
         assert_eq!(mode(&id), EntryKind::BlobExecutable, "a new file takes the bit from disk");
         // tracked: its mode stays, whatever the disk says (core.fileMode=false, Windows)
-        std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o644)).unwrap();
         write(&script, "echo hi\n");
         std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o644)).unwrap();
-        let id = Gix.commit(&script, "Save", None).unwrap().unwrap();
+        let id = Gix.commit(&script, "Save", Some(&saved(&script))).unwrap().unwrap();
         assert_eq!(mode(&id), EntryKind::BlobExecutable);
     }
     std::fs::remove_dir_all(&dir).unwrap();
@@ -328,9 +364,12 @@ fn a_repository_that_filters_the_documents_files_is_refused_and_runs_nothing() {
     write(&dir.join(".gitattributes"), "*.psd filter=mark\n");
     assert_eq!(Gix.usable(&document).unwrap_err(), FILTERS);
     write(&document.join("text/document.gdt"), "second\n");
-    assert_eq!(Gix.commit(&document, "Save", None).unwrap_err(), FILTERS);
+    assert_eq!(Gix.commit(&document, "Save", Some(&saved(&document))).unwrap_err(), FILTERS);
     // a quoted pattern too
     write(&dir.join(".gitattributes"), "\"my report.gladdoc/**\" working-tree-encoding=UTF-16\n");
+    assert_eq!(Gix.usable(&document).unwrap_err(), FILTERS);
+    // after a line that is not UTF-8 (a Latin-1 comment), as git reads it
+    std::fs::write(dir.join(".gitattributes"), b"# caf\xe9\n*.gdt working-tree-encoding=UTF-16LE\n").unwrap();
     assert_eq!(Gix.usable(&document).unwrap_err(), FILTERS);
     // and so does an encoding in a package's own attributes
     write(&dir.join(".gitattributes"), "");
@@ -342,24 +381,27 @@ fn a_repository_that_filters_the_documents_files_is_refused_and_runs_nothing() {
 
 #[test]
 fn a_commit_holds_the_bytes_the_save_produced() {
-    // the save wrote B; another program wrote C before the commit read the disk
+    // the save wrote B; another program wrote C before the commit
     let (dir, _) = project("given");
     let svg = dir.join("a.svg");
     write(&svg, "<svg>C</svg>");
     let given: Files = vec![(String::new(), b"<svg>B</svg>".to_vec())];
+    assert_eq!(Gix.changes(&svg, &given).unwrap(), [""]);
     let id = Gix.commit(&svg, "AI: agent (save)", Some(&given)).unwrap().unwrap();
     assert_eq!(read(&svg, &id), vec![(String::new(), b"<svg>B</svg>".to_vec())]);
+    // the no-op decision is the save's bytes against HEAD, whatever the disk holds now
+    assert!(Gix.commit(&svg, "again", Some(&given)).unwrap().is_none());
     // a folder's entries likewise, dot-names left out
     let document = dir.join("deck.glad");
     write(&document.join("document.json"), "{\"on\": \"disk\"}\n");
-    let given: Files = vec![("document.json".into(), b"{}\n".to_vec()), (".x".into(), b"x".to_vec())];
+    let given: Files = vec![("document.json".into(), b"{}\r\n".to_vec()), (".x".into(), b"x".to_vec())];
     let id = Gix.commit(&document, "Save", Some(&given)).unwrap().unwrap();
-    assert_eq!(read(&document, &id), vec![("document.json".to_string(), b"{}\n".to_vec())]);
+    assert_eq!(read(&document, &id), vec![("document.json".to_string(), b"{}\r\n".to_vec())]);
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
 #[test]
-fn a_failed_head_update_puts_back_the_index_the_user_had() {
+fn a_failed_head_update_leaves_the_index_untouched_and_unlocked() {
     let (dir, document) = project("ref");
     Gix.commit(&document, "one", None).unwrap();
     let index = std::fs::read(dir.join(".git/index")).unwrap();
@@ -369,151 +411,21 @@ fn a_failed_head_update_puts_back_the_index_the_user_had() {
     std::fs::write(dir.join(".git").join(format!("{branch}.lock")), "").unwrap();
     write(&document.join("text/document.gdt"), "second\n");
     assert!(Gix.commit(&document, "two", None).is_err());
+    // the index was never published: no rollback, and no lock left behind
     assert_eq!(std::fs::read(dir.join(".git/index")).unwrap(), index, "the index is as it was");
+    assert!(!dir.join(".git/index.lock").exists());
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
 #[test]
-fn restore_keeps_what_is_on_disk_then_writes_the_version_and_keeps_dot_files() {
-    let (dir, document) = project("restore");
-    let first = Gix.commit(&document, "Save: one", None).unwrap().unwrap();
-    write(&document.join("text/document.gdt"), "second\n");
-    write(&document.join("media/a.png"), "png");
-    Gix.commit(&document, "Save: two", None).unwrap();
-    // another app changed the document and nothing kept that yet; a dot-file of the user's
-    write(&document.join("text/document.gdt"), "third, only on disk\n");
-    write(&document.join(".notes"), "mine\n");
-    write(&document.join("media/.DS_Store"), "x");
-    Gix.restore(&document, &first, "Save: report.gladdoc", "Restore to then version").unwrap();
-    // on disk: the version, and the dot-files where they were
-    assert_eq!(std::fs::read_to_string(document.join("text/document.gdt")).unwrap(), "first\n");
-    assert!(!document.join("media/a.png").exists());
-    assert_eq!(std::fs::read_to_string(document.join(".notes")).unwrap(), "mine\n");
-    assert_eq!(std::fs::read_to_string(document.join("media/.DS_Store")).unwrap(), "x");
-    // in history: what was on disk, then the restore
-    let log = Gix.log(&document, 10).unwrap();
-    assert_eq!(
-        log.iter().map(|version| version.message.as_str()).collect::<Vec<_>>(),
-        ["Restore to then version", "Save: report.gladdoc", "Save: two", "Save: one"]
-    );
-    let kept = unframe(&Gix.read(&document, &log[1].id, Some(&["text/document.gdt".into()])).unwrap());
-    assert_eq!(kept[0].1, b"third, only on disk\n".to_vec(), "the bytes only the disk had are a version");
-    assert_eq!(Gix.changes(&document).unwrap(), Vec::<String>::new());
-    // what was replaced is kept in its backup, never deleted
-    let backups: Vec<PathBuf> =
-        std::fs::read_dir(dir.join(".gladoffice-backup")).unwrap().map(|entry| entry.unwrap().path().join("report.gladdoc")).collect();
-    assert_eq!(backups.len(), 1);
-    assert_eq!(std::fs::read_to_string(backups[0].join("text/document.gdt")).unwrap(), "third, only on disk\n");
-    std::fs::remove_dir_all(&dir).unwrap();
-}
-
-#[test]
-fn restore_refuses_a_folder_holding_a_link_or_an_unsafe_name() {
-    let (dir, document) = project("restore-link");
-    let first = Gix.commit(&document, "one", None).unwrap().unwrap();
-    #[cfg(unix)]
-    {
-        std::os::unix::fs::symlink("/etc/hostname", document.join("media-source")).unwrap();
-        let error = Gix.restore(&document, &first, "Save", "Restore").unwrap_err();
-        assert!(error.contains("media-source"), "{error}");
-        assert!(std::fs::symlink_metadata(document.join("media-source")).is_ok(), "the link stays");
-        std::fs::remove_file(document.join("media-source")).unwrap();
+fn a_document_past_the_folder_limits_is_refused_while_it_is_walked() {
+    let (dir, document) = project("deep");
+    let mut deep = document.join("a");
+    for _ in 0..MAX_DEPTH + 1 {
+        deep = deep.join("a");
     }
-    // entry names that would leave the folder on some system are never written
-    for name in ["a\\b", "c:d", "..", "CON.txt", "x.", "a|b"] {
-        assert!(safe_path(name).is_err(), "{name}");
-    }
-    assert_eq!(safe_path("text/document.gdt").unwrap(), PathBuf::from("text").join("document.gdt"));
-    std::fs::remove_dir_all(&dir).unwrap();
-}
-
-#[test]
-fn restore_of_a_mode_only_version_is_a_version() {
-    let dir = temp("restore-mode");
-    Gix.open_or_init(&dir).unwrap();
-    let script = dir.join("run.sh");
-    write(&script, "echo\n");
-    let plain = Gix.commit(&script, "plain", None).unwrap().unwrap();
-    let repo = gix::open(&dir).unwrap();
-    let blob = blob_id(&repo, b"echo\n").unwrap();
-    let mut editor = repo.edit_tree(repo.head_tree_id().unwrap().detach()).unwrap();
-    editor.upsert("run.sh", EntryKind::BlobExecutable, blob).unwrap();
-    let tree = editor.write().unwrap().detach();
-    commit_tree(&repo, "HEAD", "chmod", tree, head(&repo)).unwrap();
-    // the index follows HEAD, as a commit in git would leave it
-    let (mut lock, mut index) = locked_index(&repo).unwrap();
-    index.remove_entries(|_, path, _| path.to_str_lossy() == "run.sh");
-    index.dangerously_push_entry(Default::default(), blob, gix::index::entry::Flags::empty(), gix::index::entry::Mode::FILE_EXECUTABLE, "run.sh".as_bytes().as_bstr());
-    index.sort_entries();
-    index.write_to(&mut lock, Default::default()).unwrap();
-    lock.commit().unwrap();
-    assert_eq!(Gix.restore(&script, &plain, "Save", "Restore").unwrap(), None);
-    assert_eq!(messages(&script), ["Restore", "chmod", "plain"]);
-    std::fs::remove_dir_all(&dir).unwrap();
-}
-
-#[test]
-fn restore_of_a_single_file_and_of_a_file_that_became_a_folder() {
-    let dir = temp("restore-file");
-    Gix.open_or_init(&dir).unwrap();
-    let document = dir.join("deck.glad");
-    write(&document, "zip one");
-    let zip = Gix.commit(&document, "file", None).unwrap().unwrap();
-    std::fs::remove_file(&document).unwrap();
-    write(&document.join("document.json"), "{}\n");
-    write(&document.join(".gitattributes"), "* -text\n");
-    Gix.commit(&document, "folder", None).unwrap();
-    // back to the ZIP file: never while the folder holds a dot-file of the user's
-    let error = Gix.restore(&document, &zip, "Save: deck.glad", "Restore").unwrap_err();
-    assert!(error.contains("dot"), "{error}");
-    assert!(document.join(".gitattributes").is_file() && document.join("document.json").is_file());
-    std::fs::remove_file(document.join(".gitattributes")).unwrap();
-    Gix.restore(&document, &zip, "Save: deck.glad", "Restore").unwrap();
-    assert_eq!(std::fs::read(&document).unwrap(), b"zip one");
-    let svg = dir.join("a.svg");
-    write(&svg, "<svg>1</svg>");
-    let one = Gix.commit(&svg, "one", None).unwrap().unwrap();
-    write(&svg, "<svg>2</svg>");
-    Gix.commit(&svg, "two", None).unwrap();
-    Gix.restore(&svg, &one, "Save: a.svg", "Restore").unwrap();
-    assert_eq!(std::fs::read(&svg).unwrap(), b"<svg>1</svg>");
-    std::fs::remove_dir_all(&dir).unwrap();
-}
-
-#[test]
-fn a_path_taken_while_the_document_is_aside_is_never_written_over() {
-    let dir = temp("taken");
-    let document = dir.join("a.svg");
-    let aside = crate::package_folders::backup_path(&document).unwrap();
-    write(&aside, "A");
-    // another writer put B where the document was
-    write(&document, "B");
-    let error = put_back(&aside, &document).unwrap_err();
-    assert_eq!(std::fs::read(&document).unwrap(), b"B");
-    assert!(error.contains(&aside.display().to_string()), "{error}");
-    assert_eq!(std::fs::read(&aside).unwrap(), b"A");
-    // a folder likewise
-    let staged = dir.join(".a.svg.gladoffice-restore-1");
-    std::fs::create_dir_all(&staged).unwrap();
-    assert!(crate::package_folders::take_place(&staged, &document).is_err());
-    assert_eq!(std::fs::read(&document).unwrap(), b"B");
-    std::fs::remove_dir_all(&dir).unwrap();
-}
-
-#[test]
-fn the_digest_is_gits_blob_id() {
-    // `printf hello | git hash-object --stdin`, and the lines "a\t<id of A>\nb\t<id of B>\n"
-    let dir = temp("digest");
-    gix::init(&dir).unwrap();
-    let repo = gix::open(&dir).unwrap();
-    let file = dir.join("hello");
-    write(&file, "hello");
-    assert_eq!(file_digest(&file).unwrap(), "b6fc4c620b67d95f953a5c1c1230aaab5db5a1b0");
-    let blobs: BTreeMap<String, Blob> = [("doc/b", "B"), ("doc/a", "A")]
-        .into_iter()
-        .map(|(path, text)| (path.to_string(), (blob_id(&repo, text.as_bytes()).unwrap(), EntryKind::Blob)))
-        .collect();
-    assert_eq!(digest(&repo, "doc", &blobs).unwrap(), "f36623b644ecfe6ffaedeb208006666e844de857");
+    std::fs::create_dir_all(&deep).unwrap();
+    assert!(Gix.commit(&document, "Save", None).unwrap_err().contains("too large"));
     std::fs::remove_dir_all(&dir).unwrap();
 }
 

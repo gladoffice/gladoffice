@@ -106,8 +106,8 @@ a folder.
 
 ## Keeping a design in git
 
-The desktop app can keep a folder's history in git by itself: there a `.glad` is always saved
-as its folder and each save is a version ([docs/spec/git-folder.md](../spec/git-folder.md)).
+The desktop app can keep a folder's history in git by itself: there each save of a `.glad` is
+a version, its folder form kept as its files ([docs/spec/git-folder.md](../spec/git-folder.md)).
 By hand:
 
 1. Turn the design into a folder: save it as a folder in GladOffice, or run

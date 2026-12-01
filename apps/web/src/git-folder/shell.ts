@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Git folders in the shell (docs/spec/git-folder.md): the desktop app's only. Loaded when
-// `platform.gitFolder` exists, by a save, a mount, an AI session or Version history.
+// `platform.gitFolder` exists, by a save, a mount, an AI session or Version history. Nothing
+// here writes, moves or removes the user's files: history is read, and each save adds to it.
 import { type GitVersion, type OfficeFile, platform } from '@gladoffice/platform'
 import { packPackage } from '@gladoffice/platform/package-folder'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
@@ -9,9 +10,9 @@ import { currentLang, t } from '../i18n/runtime.svelte'
 import { formatBytes } from '../file-kind'
 import { messageForError } from '../lib/error-message'
 import { notify } from '../lib/notices.svelte'
-import { askClose, askConfirm, askText } from '../lib/dialogs.svelte'
+import { askConfirm, askText } from '../lib/dialogs.svelte'
 import type { Tab } from '../lib/workspace/state.svelte'
-import { fileMenuState, reopenTab } from '../lib/workspace/tabs'
+import { fileMenuState, reopenUnsaved } from '../lib/workspace/tabs'
 import { type GitSave, commitSaved, gitSavePlan } from './commit'
 import {
   aiMessage,
@@ -30,8 +31,6 @@ const host = () => platform.gitFolder
 /** the tab's file on disk: its handle's path, else the path an outside agent saved it to */
 const pathOf = (tab: Tab) =>
   (tab.file ? platform.files.path?.(tab.file.id) : undefined) ?? tab.agentPath
-/** the save module imports this one lazily; this one imports it back on use */
-const saveModule = () => import('../lib/workspace/save')
 
 /** The tab is in a git folder, or no longer: its File menu offers Save with note… then. */
 function mark(tab: Tab, inside: boolean): void {
@@ -41,8 +40,8 @@ function mark(tab: Tab, inside: boolean): void {
 }
 
 /**
- * Each document's version work in order (docs/spec/git-folder.md, Saving): a commit reads
- * what is on disk, so the next save's write waits for the commit before it.
+ * Each document's versions are made one after another (docs/spec/git-folder.md, Saving): a
+ * version's changes are counted against the one before it.
  */
 const queues = new Map<string, Promise<unknown>>()
 function queued<T>(path: string, run: () => Promise<T>): Promise<T> {
@@ -54,90 +53,14 @@ function queued<T>(path: string, run: () => Promise<T>): Promise<T> {
   })
   return next
 }
-/** settles once every version operation queued for `path` has */
-const settled = (path: string) => queues.get(path) ?? Promise.resolve()
 
-/**
- * A save's write waits for the versions queued for its destination, whatever the
- * destination turns out to be (a Save As's picked path too): `SaveOptions.beforeWrite`.
- */
-export const beforeWrite = async (path: string | undefined): Promise<void> => {
-  if (path) await settled(path)
-}
-
-/**
- * What the tab last read from or wrote to its document on disk, as the git layer's digest
- * (docs/spec/git-folder.md, Automatic writes): taken when the tab opens in a git folder and
- * after each of its own writes there, never from a recovery capture. The baseline of the
- * conversion's compare-and-swap and of every automatic write.
- */
-const seen = new WeakMap<Tab, Promise<string | undefined>>()
-
-/**
- * Take the baseline now: right after the tab read or wrote its document. Not awaited by a
- * save (a large package takes a moment to hash); whoever checks it waits for it.
- */
-export function recordDisk(tab: Tab, path: string): Promise<string | undefined> {
-  const digest =
-    host()
-      ?.digest(path)
-      .catch(() => undefined) ?? Promise.resolve(undefined)
-  seen.set(tab, digest)
-  return digest
-}
-
-/** The tab opened in a git folder: its File menu row and its baseline. */
-export async function noteOpened(tab: Tab): Promise<void> {
-  const plan = await planGitSave(tab)
-  if (plan) await recordDisk(tab, plan.path)
-}
-
-/** The baseline of a conversion; none (never recorded) means no conversion. */
-export const seenDigest = async (tab: Tab): Promise<string | undefined> => seen.get(tab)
-
-/**
- * An automatic write (an AI edit's save) goes ahead only while the disk still holds what the
- * tab last read or wrote: a newer copy another program wrote is never overwritten unasked.
- */
-export async function diskUnchanged(tab: Tab, path: string): Promise<boolean> {
-  const baseline = await seen.get(tab)
-  if (baseline === undefined) return false
-  const now = await host()
-    ?.digest(path)
-    .catch(() => undefined)
-  return now === baseline
-}
-
-/**
- * Where the tab's next save goes in a git folder, if it is in one (and its mark); it settles
- * only once the version of the tab's previous save is made, so the write comes after it.
- */
+/** Where the tab's next save goes in a git folder, if it is in one (and its mark). */
 export async function planGitSave(tab: Tab): Promise<GitSave | undefined> {
   const git = host()
   if (!git || !tab.file) return undefined
-  const plan = await gitSavePlan(git, pathOf(tab), tab.file).catch(() => undefined)
+  const plan = await gitSavePlan(git, pathOf(tab)).catch(() => undefined)
   mark(tab, !!plan)
-  if (plan) await settled(plan.path)
   return plan
-}
-
-/** tabs whose user kept their ZIP file this session */
-const keptAsFile = new WeakSet<Tab>()
-
-/**
- * The first save of a ZIP package in a git folder replaces the file with its folder: only
- * when the user agrees (an AI's save never converts). False keeps the file as it is.
- */
-export async function confirmUnpack(tab: Tab, agent: boolean): Promise<boolean> {
-  if (agent || keptAsFile.has(tab)) return false
-  const name = tab.file?.name ?? tab.title
-  const agreed = await askConfirm({
-    title: t('gitFolderUnpack'),
-    message: t('gitFolderUnpackConfirm', { name }),
-    confirm: t('gitFolderUnpack'),
-  })
-  if (!agreed) keptAsFile.add(tab)
-  return agreed
 }
 
 /** Save with note…, or every save with Settings › Ask for a note: the note, or undefined. */
@@ -148,7 +71,7 @@ export const askSaveNote = (value = ''): Promise<string | undefined> =>
 export function commitTabSave(
   plan: GitSave,
   saved: OfficeFile,
-  options: { message?: string; note?: string } = {},
+  options: { entries?: ReadonlyMap<string, Uint8Array>; message?: string; note?: string } = {},
 ): Promise<string | null | undefined> {
   const git = host()
   if (!git) return Promise.resolve(undefined)
@@ -228,16 +151,14 @@ export const endOutsideEdits = (tab: Tab): void => outside.end(tab)
 
 /**
  * An outside agent saved the tab itself (the CLI's `live save`: it wrote `path` and marked the
- * tab saved): a git folder there keeps that save as its `AI:` version.
+ * tab saved): a git folder there keeps the bytes the agent wrote as its `AI:` version.
  */
 export async function commitOutsideSave(tab: Tab, path: string, file: OfficeFile): Promise<void> {
   const git = host()
   if (!git) return
-  const plan = await gitSavePlan(git, path, file).catch(() => undefined)
+  const plan = await gitSavePlan(git, path).catch(() => undefined)
   if (!plan) return
   outside.cancel(tab)
-  void recordDisk(tab, plan.path)
-  // the bytes the agent wrote, never a later re-read: another writer's get no `AI:` label
   await commitTabSave(plan, file, { message: outsideAiMessage(agentName(), ['save']) })
 }
 
@@ -296,13 +217,13 @@ export async function editGitNote(path: string, version: GitVersion): Promise<bo
   return true
 }
 
+/** tabs Restore reopened on a version, with that version's time */
+const restored = new WeakMap<Tab, string>()
+
 /**
- * Restore in a git folder (docs/spec/git-folder.md, Version history): unsaved changes are
- * saved or discarded first, as closing asks; the user confirms that the document on disk is
- * replaced. At the moment of the write the tab must be as it was then (no edit since, by the
- * user or an agent), or nothing is replaced. The native side keeps what is on disk as a
- * version, replaces it only while it is still exactly that, and commits the restore; only
- * after that does the tab reopen on the version.
+ * Restore in a git folder (Alpha; docs/spec/git-folder.md, Version history): nothing on disk
+ * changes. The tab reopens on the version, unsaved, as a local Restore does (asking about
+ * unsaved changes first); its next Save asks before it writes, and is the next version.
  */
 export async function restoreGitVersion(
   tab: Tab,
@@ -310,46 +231,28 @@ export async function restoreGitVersion(
   version: GitVersion,
   time: string,
 ): Promise<Tab | undefined> {
-  const git = host()
-  const own = tab.file
-  if (!git || !own) return undefined
-  let discarded = false
-  if (tab.dirty) {
-    const answer = await askClose(tab.title, tab.kind)
-    if (answer === 'cancel') return undefined
-    if (answer === 'save' && !(await (await saveModule()).saveTab(tab))) return undefined
-    discarded = answer === 'discard'
-  }
-  const generation = tab.generation
+  if (!tab.file) return undefined
+  const bytes = await readGitVersion(path, version)
+  const next = await reopenUnsaved(tab, { ...tab.file, bytes, lastModified: version.time })
+  if (next) restored.set(next, time)
+  return next
+}
+
+/**
+ * Before a plain Save of a tab Restore reopened: the user confirms that the version replaces
+ * the document on disk. False when declined; else the version's message, if it is a restore.
+ */
+export async function askRestoredSave(tab: Tab): Promise<string | undefined | false> {
+  const time = restored.get(tab)
+  if (time === undefined) return undefined
   const agreed = await askConfirm({
     title: t('versionRestore'),
     message: t('gitRestoreConfirm', { name: tab.title, time }),
-    confirm: t('versionRestore'),
+    confirm: t('save'),
   })
-  if (!agreed) return undefined
-  const files = await host()!.read(path, version.id)
-  const single = files.get('')
-  // a version kept in the other form (before or after the first folder save): Preview it
-  if (!single !== (own.form === 'folder')) throw new Error(t('gitRestoreOtherForm'))
-  const bytes = single ?? packPackage(files)
-  const unchanged = () => !tab.closed && tab.generation === generation && (discarded || !tab.dirty)
-  const warning = await queued(path, async () => {
-    // the final moment: an edit since the user confirmed stops the restore
-    if (!unchanged()) throw new Error(t('gitChangedMeanwhile', { name: tab.title }))
-    return git.restore(path, version.id, saveMessage([{ name: own.name }]), restoreMessage(time))
-  })
-  // the version is on disk now (what it replaced is in history and in its backup): the
-  // stored copy and the tab follow it, and a failed commit of the restore is said, not hidden
-  if (warning) notify(() => warning, true)
-  const restored = { ...own, bytes, lastModified: Date.now() }
-  await platform.files.remember?.(restored).catch(() => undefined)
-  // an edit that arrived during the write is not in the version: closing asks about it
-  const next = await reopenTab(tab, tab.kind, restored, false, unchanged())
-  if (next) {
-    next.inGitFolder = true
-    void recordDisk(next, path)
-  }
-  return next
+  if (!agreed) return false
+  restored.delete(tab)
+  return restoreMessage(time)
 }
 
 /**
@@ -383,6 +286,5 @@ export async function enableGitFolder(tab: Tab): Promise<boolean> {
   } catch (error) {
     notify(() => t('versionKeepFailed', { name: tab.title, error: messageForError(error) }), true)
   }
-  void recordDisk(tab, path)
   return true
 }

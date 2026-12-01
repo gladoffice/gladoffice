@@ -43,12 +43,10 @@ pub trait GitStore: Send + Sync {
     /// Refused when the repository's attributes give the document a filter or an encoding:
     /// the app commits raw bytes and runs no program.
     fn usable(&self, document: &Path) -> Result<(), String>;
-    /// What the document on disk holds, as one id (`digest`).
-    fn digest(&self, document: &Path) -> Result<String, String>;
-    /// The document's entries that differ from its last version.
-    fn changes(&self, document: &Path) -> Result<Vec<String>, String>;
+    /// The entries of the bytes a save produced that differ from the last version (no disk read).
+    fn changes(&self, document: &Path, given: &Files) -> Result<Vec<String>, String>;
     /// Commit the document's path alone, and git's index for it: the bytes a save produced
-    /// (`given`), or what is on disk; None when nothing changed.
+    /// (`given`), or what is on disk (turning on); None when nothing changed against HEAD.
     fn commit(&self, document: &Path, message: &str, given: Option<&Files>) -> Result<Option<String>, String>;
     /// The versions that changed the document, newest first, at most `limit`.
     fn log(&self, document: &Path, limit: usize) -> Result<Vec<Version>, String>;
@@ -58,10 +56,6 @@ pub trait GitStore: Send + Sync {
     fn read(&self, document: &Path, version: &str, entries: Option<&[String]>) -> Result<Vec<u8>, String>;
     /// What a version changed against the version before it.
     fn compare(&self, document: &Path, version: &str) -> Result<Comparison, String>;
-    /// Restore a version: what is on disk becomes a version (`before`) and goes to a backup,
-    /// the version replaces it only while the disk still holds exactly that, and is committed
-    /// (`after`). Some(warning) when the version is on disk but its commit failed.
-    fn restore(&self, document: &Path, version: &str, before: &str, after: &str) -> Result<Option<String>, String>;
     /// A version's note; an empty one removes it.
     fn set_note(&self, document: &Path, version: &str, note: &str) -> Result<(), String>;
 }
@@ -80,10 +74,7 @@ impl GitStore for Unavailable {
     fn usable(&self, _: &Path) -> Result<(), String> {
         Err(UNAVAILABLE.into())
     }
-    fn digest(&self, _: &Path) -> Result<String, String> {
-        Err(UNAVAILABLE.into())
-    }
-    fn changes(&self, _: &Path) -> Result<Vec<String>, String> {
+    fn changes(&self, _: &Path, _: &Files) -> Result<Vec<String>, String> {
         Err(UNAVAILABLE.into())
     }
     fn commit(&self, _: &Path, _: &str, _: Option<&Files>) -> Result<Option<String>, String> {
@@ -96,9 +87,6 @@ impl GitStore for Unavailable {
         Err(UNAVAILABLE.into())
     }
     fn compare(&self, _: &Path, _: &str) -> Result<Comparison, String> {
-        Err(UNAVAILABLE.into())
-    }
-    fn restore(&self, _: &Path, _: &str, _: &str, _: &str) -> Result<Option<String>, String> {
         Err(UNAVAILABLE.into())
     }
     fn set_note(&self, _: &Path, _: &str, _: &str) -> Result<(), String> {
@@ -237,12 +225,6 @@ pub fn git_folder_of(git: State<'_, GitFolders>, path: String) -> Option<String>
     git.folder_of(&path)
 }
 
-#[tauri::command]
-pub fn git_changes(grants: State<'_, Grants>, git: State<'_, GitFolders>, path: String) -> Result<Vec<String>, String> {
-    granted(&grants, &path)?;
-    git.store().changes(&git.document(&path)?)
-}
-
 /// The files a save produced, framed as `git_read` frames them (`u32` name length, name,
 /// `u32` size, bytes, little-endian).
 fn unframe(mut bytes: &[u8]) -> Result<Files, String> {
@@ -267,30 +249,45 @@ fn unframe(mut bytes: &[u8]) -> Result<Files, String> {
     Ok(files)
 }
 
+/// A request header, percent-encoded by the page.
+fn header(request: &tauri::ipc::Request<'_>, name: &str) -> Result<String, String> {
+    let value = request.headers().get(name).and_then(|value| value.to_str().ok()).ok_or("The request is incomplete.")?;
+    crate::percent_decode(value)
+}
+
+/// A save's files, the request's framed body; None when the body is empty.
+fn files_of(request: &tauri::ipc::Request<'_>) -> Result<Option<Files>, String> {
+    let body = crate::body_bytes(request.body()).unwrap_or_default();
+    if body.is_empty() {
+        Ok(None)
+    } else {
+        unframe(&body).map(Some)
+    }
+}
+
+/// What a save's files (the body) change against the last version; the path is a header.
+#[tauri::command]
+pub fn git_changes(
+    grants: State<'_, Grants>,
+    git: State<'_, GitFolders>,
+    request: tauri::ipc::Request<'_>,
+) -> Result<Vec<String>, String> {
+    let path = header(&request, "path")?;
+    granted(&grants, &path)?;
+    git.store().changes(&git.document(&path)?, &files_of(&request)?.unwrap_or_default())
+}
+
 /// Commit the document: the bytes its save produced (the body, framed), or what is on disk
-/// (an empty body); the path and message are percent-encoded headers.
+/// (an empty body: turning on); the path and message are percent-encoded headers.
 #[tauri::command]
 pub fn git_commit(
     grants: State<'_, Grants>,
     git: State<'_, GitFolders>,
     request: tauri::ipc::Request<'_>,
 ) -> Result<Option<String>, String> {
-    let header = |name: &str| -> Result<String, String> {
-        let value = request.headers().get(name).and_then(|value| value.to_str().ok()).ok_or("The commit request is incomplete.")?;
-        crate::percent_decode(value)
-    };
-    let (path, message) = (header("path")?, header("message")?);
+    let (path, message) = (header(&request, "path")?, header(&request, "message")?);
     granted(&grants, &path)?;
-    let body = crate::body_bytes(request.body()).unwrap_or_default();
-    let given = if body.is_empty() { None } else { Some(unframe(&body)?) };
-    git.store().commit(&git.document(&path)?, &message, given.as_ref())
-}
-
-/// What the document on disk holds, as one id: the baseline automatic writes check against.
-#[tauri::command]
-pub fn git_digest(grants: State<'_, Grants>, git: State<'_, GitFolders>, path: String) -> Result<String, String> {
-    granted(&grants, &path)?;
-    git.store().digest(&git.document(&path)?)
+    git.store().commit(&git.document(&path)?, &message, files_of(&request)?.as_ref())
 }
 
 #[tauri::command]
@@ -309,21 +306,6 @@ pub fn git_read(
 ) -> Result<Response, String> {
     granted(&grants, &path)?;
     Ok(Response::new(git.store().read(&git.document(&path)?, &version, entries.as_deref())?))
-}
-
-/// Restore a version over the document (docs/spec/git-folder.md, Version history): what is on
-/// disk is kept as a version first and replaced only while it is still exactly that.
-#[tauri::command]
-pub fn git_restore(
-    grants: State<'_, Grants>,
-    git: State<'_, GitFolders>,
-    path: String,
-    version: String,
-    before: String,
-    after: String,
-) -> Result<Option<String>, String> {
-    grants.check_folder(&path)?;
-    git.store().restore(&git.document(&path)?, &version, &before, &after)
 }
 
 #[tauri::command]
@@ -361,10 +343,7 @@ mod tests {
         fn usable(&self, _: &Path) -> Result<(), String> {
             Ok(())
         }
-        fn digest(&self, _: &Path) -> Result<String, String> {
-            Ok(String::new())
-        }
-        fn changes(&self, _: &Path) -> Result<Vec<String>, String> {
+        fn changes(&self, _: &Path, _: &Files) -> Result<Vec<String>, String> {
             Ok(vec![])
         }
         fn commit(&self, _: &Path, _: &str, _: Option<&Files>) -> Result<Option<String>, String> {
@@ -378,9 +357,6 @@ mod tests {
         }
         fn compare(&self, _: &Path, _: &str) -> Result<Comparison, String> {
             Ok(Comparison::default())
-        }
-        fn restore(&self, _: &Path, _: &str, _: &str, _: &str) -> Result<Option<String>, String> {
-            Ok(None)
         }
         fn set_note(&self, _: &Path, _: &str, _: &str) -> Result<(), String> {
             Ok(())

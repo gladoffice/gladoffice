@@ -40,6 +40,7 @@ it('a version comes back as its files, a single file under the empty name', asyn
   // the bytes a save produced go framed as the body, the path and message as headers
   await git.commit('/w/é.svg', 'Save: é.svg', new Map([['', new TextEncoder().encode('a')]]))
   await git.commit('/w/a.svg', 'Start')
+  await git.changes('/w/a.svg', new Map([['', new TextEncoder().encode('a')]]))
   await git.setNote('/w/a.svg', 'c0ffee', 'Sent')
   expect((await git.read('/w/a.svg', 'c0ffee')).get('')).toEqual(new TextEncoder().encode('a'))
   expect(calls).toEqual([
@@ -49,6 +50,7 @@ it('a version comes back as its files, a single file under the empty name', asyn
       { path: '%2Fw%2F%C3%A9.svg', message: 'Save%3A%20%C3%A9.svg' },
     ],
     ['git_commit', new Uint8Array(), { path: '%2Fw%2Fa.svg', message: 'Start' }],
+    ['git_changes', new Uint8Array(frame([['', 'a']])), { path: '%2Fw%2Fa.svg' }],
     ['git_set_note', { path: '/w/a.svg', version: 'c0ffee', note: 'Sent' }],
     ['git_read', { path: '/w/a.svg', version: 'c0ffee', entries: null }],
   ])

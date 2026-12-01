@@ -8,57 +8,59 @@ import { commitSummary, saveMessage, summaryEntries, withNote } from './messages
 /** A changed file over this size is reported once (docs/spec/git-folder.md, Large media). */
 export const LARGE_FILE = 50 * 1024 * 1024
 
-/** the formats a git folder keeps unpacked */
-const PACKAGE = /\.(?:glad|gladdoc|gladsheet)$/i
-
-/** A save of `file` at `path` in a git folder: whether its ZIP file becomes its folder. */
+/** A save of a tab's file in a git folder: the document's path there. */
 export interface GitSave {
   path: string
-  unpack: boolean
 }
 
 /** Where a save of the tab's file goes when it is in a git folder; undefined outside one. */
 export async function gitSavePlan(
   host: GitFolderHost,
   path: string | undefined,
-  file: Pick<OfficeFile, 'name' | 'form'>,
 ): Promise<GitSave | undefined> {
   if (!path || !(await host.folderOf(path))) return undefined
-  return { path, unpack: PACKAGE.test(file.name) && file.form !== 'folder' }
+  return { path }
 }
 
 /**
- * The files a save produced, as the version holds them: a package written as a folder by its
- * entries, anything else (a single file, a package still in its ZIP form) as the entry `''`.
+ * The files a save produced, as the version holds them: a package folder's entries as the
+ * folder writer left them (`entries`, kept line ends included), else its ZIP's entries; any
+ * other file (a single file, a package in its ZIP form) as the entry `''`.
  */
-function filesOf(saved: Pick<OfficeFile, 'bytes' | 'form'>): Map<string, Uint8Array> {
+function filesOf(
+  saved: Pick<OfficeFile, 'bytes' | 'form'>,
+  entries?: ReadonlyMap<string, Uint8Array>,
+): ReadonlyMap<string, Uint8Array> {
   if (saved.form !== 'folder') return new Map([['', saved.bytes]])
-  const entries = unzipSync(saved.bytes, { filter: (file) => !file.name.endsWith('/') })
-  return new Map(Object.entries(entries))
+  if (entries) return entries
+  const unzipped = unzipSync(saved.bytes, { filter: (file) => !file.name.endsWith('/') })
+  return new Map(Object.entries(unzipped))
 }
 
 /** the files reported this session, by path and entry */
 const reported = new Set<string>()
 
 /**
- * Commit the bytes the save produced (never a later re-read of the disk, which another
- * program may have written meanwhile): the generated message (or `message`, an AI edit's or a
- * restore's), led by `note`. The version's id, or null when the save changed nothing.
+ * Commit the bytes the save produced, never a re-read of the disk: what changed and whether
+ * anything did are that snapshot against the last version. The generated message (or
+ * `message`, an AI edit's), led by `note`. The version's id, or null when nothing changed.
  */
 export async function commitSaved(
   host: GitFolderHost,
   path: string,
   saved: Pick<OfficeFile, 'name' | 'bytes' | 'form'>,
   options: {
+    /** a package folder's entries as the save left them (`SaveResult.entries`) */
+    entries?: ReadonlyMap<string, Uint8Array>
     message?: string
     note?: string
     /** a changed file over `LARGE_FILE`, once per file and session */
     large?(name: string, size: number): void
   } = {},
 ): Promise<string | null> {
-  const changes = await host.changes(path)
+  const entries = filesOf(saved, options.entries)
+  const changes = await host.changes(path, entries)
   if (!changes.length) return null
-  const entries = filesOf(saved)
   for (const entry of changes) {
     const size = entries.get(entry)?.byteLength ?? 0
     const key = `${path}\n${entry}`

@@ -116,8 +116,8 @@ All of this already exists and is unchanged by the Alpha work:
   [desktop-atomic-save.md](desktop-atomic-save.md)).
 - **Git folders** (Alpha, owner decision, 2026-12-01; [git-folder.md](git-folder.md)): a
   folder the user turns history on for is one git repository (gitoxide, in the app); saves
-  there are versions, documents are kept unpacked, and Version history reads the folder's
-  history. macOS shows the document folders as single documents (`src-tauri/Info.plist`).
+  there are versions (a package folder's as its files), and Version history reads the
+  folder's history; Alpha never replaces a file for it. macOS shows the document folders as single documents (`src-tauri/Info.plist`).
 - **One instance.** A second launch hands its files to the running window
   (`tauri-plugin-single-instance`) and exits. So the same-file lock (shell.md, Same file in
   several windows) is always granted here: a file already open switches to its tab.
