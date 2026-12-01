@@ -1,0 +1,14 @@
+{
+  "869691e28981532a": "Isi, setel ulang, dan ubah bidang formulir menjadi konten statis",
+  "a3566d35a11f2c00": "Putar, hapus, dan urutkan ulang halaman (pages)",
+  "5cd8b237e88a0914": "Sisipkan halaman dari PDF lain (gabung), ekstrak halaman dan pecah menjadi beberapa berkas",
+  "09936067cbf5d741": "Isi satu bidang formulir (form) yang sudah ada dan dapat disunting dengan nomor halaman mulai satu, indeks anotasi fieldIndex mulai nol, dan nama persisnya. Menggunakan skrip dan validasi formulir biasa; tidak pernah menandatangani dokumen.",
+  "b6b0992ea95cc688": "Kosongkan semua bidang formulir (form): teks menjadi kosong dan kotak centang tidak dicentang, seperti perintah Atur ulang formulir.",
+  "0a017d1afb5af8ce": "Ratakan formulir seperti perintah Ratakan: bidang dan semua anotasi lain menjadi konten halaman tetap dan tidak dapat disunting lagi.",
+  "2dc9ea01eae5ab6c": "Putar halaman (pages) yang disebutkan secara eksplisit, bernomor mulai satu, sebanyak kelipatan seperempat putaran selain nol. Nilai positif searah jarum jam, negatif berlawanan arah.",
+  "2f66f82c4bbe98a4": "Hapus halaman (pages) yang ditentukan dengan nomor mulai satu, sambil menyisakan setidaknya satu halaman di dokumen.",
+  "793430243e0dbb04": "Susun ulang seluruh halaman menggunakan permutasi lengkap nomor halaman yang dimulai dari satu.",
+  "86d743d912db4a9a": "Sisipkan halaman (pages) berkas PDF lain ke dalam PDF ini, seperti perintah Sisipkan halaman (pages) dari berkas (file). after = 0 menyisipkan sebelum halaman 1; after sama dengan jumlah halaman berarti tambahkan di akhir (gabung). pages memilih halaman (pages) pada PDF sumber, bernomor mulai satu, dalam urutan yang diberikan. Jika tidak diberikan, semua halaman (pages) dipakai.",
+  "5abc3540689e4052": "Salin halaman yang tercantum (pages) sesuai urutan ke satu PDF baru bernama <name>-pages.pdf di sebelah berkas keluaran. PDF asli tidak berubah; hapus halaman (pages) secara terpisah jika yang diminta adalah pemindahan.",
+  "e3b17e326b024a3c": "Pecah PDF menjadi berkas baru (maksimal 20), bernama <name>-<first>-<last>.pdf di sebelah keluaran: setiap (every) N halaman atau menurut rentang halaman (ranges) eksplisit bernomor mulai satu. PDF asli tidak berubah."
+}

@@ -1,0 +1,15 @@
+{
+  "7b604664af903420": "# Versionsgeschichte der Formate",
+  "a8323ce4172c165d": "Was jede Version der Dateiformate von GladOffice hinzugefügt hat, von neu nach alt. Eine neue Nebenversion fügt nur Dinge hinzu, die eine ältere Leseroutine derselben Hauptversion auslassen kann. Eine neue Hauptversion bezeichnet ein Format, das eine ältere Leseroutine ablehnt ([README.md](README.md), „Versionen und Erweiterungen“). Jeder Eintrag gibt die Version als `<schema>.<minor>` an; das sind die Zahlen in den Feldern `schema` und `minor` der Datei. Der neueste Eintrag jedes Formats entspricht der Version, die GladOffice liest und schreibt.",
+  "43a847047b9d36ff": "## .glad",
+  "04750ea67e96faba": "### 6.0",
+  "731439469dfed13a": "Erste veröffentlichte Version (Alpha): Paket, Ordnerform, Seiten, Elemente, Animation und Zeit, Medien und das Objekt `extensions`, beschrieben in [glad.md](glad.md). Frühere Schemata wurden nie veröffentlicht und werden von keiner Leseroutine konvertiert.",
+  "a3a6c693b149ccc3": "## .gladdoc",
+  "3d23aed13bbfc164": "### 1.0",
+  "07d7c8cd9cd39a54": "Erste veröffentlichte Version (Alpha): `document.json`, der `.gdt`-Text, IDs und Symbole, Namensräume und die angegebenen Normalisierungen, beschrieben in [gladdoc.md](gladdoc.md).",
+  "2b457c0ed5f3b71f": "## .gladsheet",
+  "0b8846d83150c3a3": "Erste veröffentlichte Version (Alpha): `workbook.json`, die `.gst`-Arbeitsblattdateien, Stile, Namen, Layoutmarken und die angegebenen Normalisierungen, beschrieben in [gladsheet.md](gladsheet.md).",
+  "33787e416f2edc18": "## .gladmusic",
+  "8fae139a731ec176": "### 2.0",
+  "dd3bf7bd45bce657": "Erste veröffentlichte Version (Alpha): Grundstruktur, Spuren, Abschnitte und Takte sowie die Zeichenketten für Takte, Ereignisse und Muster, beschrieben in [gladmusic.md](gladmusic.md). Schema 1, die Vorschau vor 2.0, wurde nie veröffentlicht und wird von GladOffice nicht gelesen."
+}

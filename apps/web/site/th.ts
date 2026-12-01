@@ -8,8 +8,8 @@ export default {
   navPrivacy: 'ความเป็นส่วนตัว',
   navLicenses: 'สัญญาอนุญาต',
   navStyles: 'สไตล์',
-  navHelp: 'Help',
-  navDocs: 'Docs',
+  navHelp: 'ความช่วยเหลือ',
+  navDocs: 'เอกสารสำหรับนักพัฒนา',
   opensInNewTab: 'เปิดในแท็บใหม่',
 
   // Not found (404.html)
@@ -63,7 +63,7 @@ export default {
   templatesText: 'เทมเพลตของ GladOffice สร้างโดยผู้มีส่วนร่วมในโครงการโดยมี AI ช่วย',
   websiteTextHeading: 'ข้อความบนเว็บไซต์และพรอมต์',
   websiteText:
-    'The text that appears only on GladOffice’s websites, the style descriptions on the Styles site and the articles on the Help site, is licensed under {ccBySa}. Text that also ships in the app or the command-line tool, such as the AI guides and the in-app help, is under the Apache License 2.0 with the code.',
+    'ข้อความที่ปรากฏเฉพาะบนเว็บไซต์ของ GladOffice ได้แก่ คำอธิบายสไตล์บนเว็บไซต์สไตล์และบทความบนเว็บไซต์ความช่วยเหลือ อยู่ภายใต้สัญญาอนุญาต {ccBySa} ส่วนข้อความที่เผยแพร่ในแอปหรือเครื่องมือบรรทัดคำสั่งด้วย เช่น คู่มือ AI และความช่วยเหลือในแอป อยู่ภายใต้สัญญาอนุญาต Apache 2.0 เช่นเดียวกับโค้ด',
   promptsText:
     'พรอมต์ที่ไซต์สไตล์และแอปเตรียมไว้ให้คุณคัดลอกได้รับการอุทิศให้เป็นสาธารณสมบัติภายใต้ {cc0}',
   promptsCheck:

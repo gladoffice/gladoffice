@@ -482,7 +482,7 @@ export default {
   footerAbout: 'О программе',
   footerLicenses: 'Лицензии',
   footerStyles: 'Стили',
-  footerHelp: 'Help',
+  footerHelp: 'Справка',
   opensInNewTab: 'откроется в новой вкладке',
   installTitle: 'Установить GladOffice',
   installIntro:

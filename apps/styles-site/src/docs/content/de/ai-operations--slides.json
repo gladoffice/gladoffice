@@ -1,0 +1,9 @@
+{
+  "90fde96dbac52417": "Text eines Textfelds, einer Form oder Tabelle ersetzen oder neu formatieren: gesamten Text neu schreiben (setText), Schrift eines Textsegments ändern (setFont), Absatzformat ändern (setParagraphFormat), mathematische Formel setzen (insertEquation).",
+  "275e450f87f8b845": "Ein vorhandenes Element (element) ändern: Füllung, Kontur, Position und Größe, Zuschnitt, Deckkraft, Stapelreihenfolge, Gruppierung, Formgeometrie, Textkörpereigenschaften, Effekte, Hyperlinks und Löschen.",
+  "5142acccb59b8430": "Neue Elemente auf einer Folie erstellen: Textfelder, vorgegebene Formen und Linien (addElement), an Formen angeheftete Verbinder, Tabellen, native Diagramme und Schaubilder im SmartArt-Stil.",
+  "74af571dc1b9a971": "Ein vorhandenes Tabellenelement bearbeiten (Zelltexte, Zellverbindungen, Zeilen- und Spaltenstruktur, Zeilenhöhen, Spaltenbreiten, Zellanker, Stilvorgaben, Rahmen) sowie Daten und Stil eines nativen Diagramms ändern (setChart).",
+  "1d718ecf2b9eccf8": "Operationen für ganze Seiten: löschen, duplizieren, leere Seite oder Seite nach Layout einfügen, verschieben, Hintergrund, ausblenden, Übergang, automatischer Folienwechsel, Animationen, Sprechernotizen und Kommentare.",
+  "fe20282b9a18a4a3": "Präsentationsweite Operationen ohne Zielangabe: Seitengröße, Suchen und Ersetzen, Kopf- und Fußzeile, Design und Abschnitte.",
+  "3ad29c2528ccfd85": "Dateiinformationen (Datei › Dokumenteigenschaften): Angegebene Felder werden gesetzt, eine leere Zeichenkette (string) entfernt ein Feld und die übrigen bleiben unverändert. `read` gibt die Informationen als detail.info zurück."
+}

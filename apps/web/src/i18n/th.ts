@@ -474,7 +474,7 @@ export default {
   footerAbout: 'เกี่ยวกับ',
   footerLicenses: 'สัญญาอนุญาต',
   footerStyles: 'สไตล์',
-  footerHelp: 'Help',
+  footerHelp: 'ความช่วยเหลือ',
   opensInNewTab: 'เปิดในแท็บใหม่',
   installTitle: 'ติดตั้ง GladOffice',
   installIntro: 'ติดตั้ง GladOffice เพื่อเปิดจาก Dock เมนูเริ่ม หรือหน้าจอโฮมในหน้าต่างแยก',

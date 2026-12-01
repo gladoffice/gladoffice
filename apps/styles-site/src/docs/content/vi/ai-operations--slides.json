@@ -1,0 +1,9 @@
+{
+  "90fde96dbac52417": "Thay hoặc định kiểu lại văn bản trong hộp văn bản, hình dạng hoặc bảng: viết lại toàn bộ nội dung (setText), chỉnh phông theo đoạn ký tự cùng định dạng (setFont), chỉnh định dạng đoạn văn (setParagraphFormat), trình bày công thức toán (insertEquation).",
+  "275e450f87f8b845": "Thay đổi một phần tử (element) đã có: màu tô, nét viền, vị trí và kích thước, cắt xén, độ mờ đục, thứ tự xếp chồng, nhóm, hình học của hình dạng, thuộc tính thân văn bản, hiệu ứng, siêu liên kết và xóa.",
+  "5142acccb59b8430": "Tạo phần tử mới trên trang chiếu: hộp văn bản, hình dạng và đường kẻ có sẵn (addElement), đường nối gắn với hình dạng, bảng, biểu đồ gốc và sơ đồ kiểu SmartArt.",
+  "74af571dc1b9a971": "Sửa phần tử bảng đã có (văn bản ô, gộp ô, cấu trúc hàng/cột, chiều cao hàng, chiều rộng cột, neo ô, kiểu có sẵn và đường viền), cùng dữ liệu và kiểu của biểu đồ gốc (setChart).",
+  "1d718ecf2b9eccf8": "Thao tác trên toàn trang: xóa, nhân đôi, chèn trang trống hoặc theo bố cục, di chuyển, nền, ẩn, chuyển trang, tự chuyển trang, hoạt ảnh, ghi chú diễn giả và nhận xét.",
+  "fe20282b9a18a4a3": "Thao tác cho toàn bộ bản trình chiếu, không có đích cụ thể: kích thước trang, tìm và thay thế, đầu trang/chân trang, chủ đề và các phần.",
+  "3ad29c2528ccfd85": "Thông tin tệp (Tệp › Thuộc tính tài liệu): đặt các trường đã cung cấp, chuỗi (string) rỗng sẽ xóa giá trị, các trường khác giữ nguyên. `read` trả về thông tin này trong detail.info."
+}

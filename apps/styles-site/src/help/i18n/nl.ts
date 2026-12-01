@@ -3,7 +3,7 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'GladOffice-help',
   crumbHome: 'GladOffice',
   crumbHelp: 'Help',
   crumbApps: 'Apps',
@@ -99,10 +99,10 @@ export default {
   batchLink: 'Veel bestanden tegelijk omzetten: Bulkconversie',
   onThisPage: 'Op deze pagina',
   sameFile: 'Hetzelfde bestand kun je ook omzetten naar:',
-  technicalSpec: 'Technical specification',
+  technicalSpec: 'Technische specificatie',
   notFoundTitle: 'Pagina niet gevonden',
   notFoundText: 'Op dit adres staat niets. De link is mogelijk verouderd of verkeerd getypt.',
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: 'Naar de GladOffice-help',
   notFoundApp: 'GladOffice openen',
   cat_document: 'Documenten',
   cat_spreadsheet: 'Spreadsheets',

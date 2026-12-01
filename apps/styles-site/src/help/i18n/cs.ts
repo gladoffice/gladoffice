@@ -3,9 +3,9 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'Nápověda GladOffice',
   crumbHome: 'GladOffice',
-  crumbHelp: 'Help',
+  crumbHelp: 'Nápověda',
   crumbApps: 'Aplikace',
   crumbFormats: 'Formáty',
   crumbConvert: 'Převody',
@@ -99,10 +99,10 @@ export default {
   batchLink: 'Převeďte více souborů najednou: Hromadný převod',
   onThisPage: 'Na této stránce',
   sameFile: 'Stejný soubor lze také převést na:',
-  technicalSpec: 'Technical specification',
+  technicalSpec: 'Technická specifikace',
   notFoundTitle: 'Stránka nenalezena',
   notFoundText: 'Na této adrese nic není. Odkaz může být zastaralý nebo chybně zadaný.',
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: 'Přejít na nápovědu GladOffice',
   notFoundApp: 'Otevřít GladOffice',
   cat_document: 'Dokumenty',
   cat_spreadsheet: 'Tabulky',

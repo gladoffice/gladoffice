@@ -1,6 +1,6 @@
 {
   "hub": {
-    "title": "GladOffice Help: aplikacje, formaty i konwersje | GladOffice",
+    "title": "Pomoc GladOffice: aplikacje, formaty plików i konwersje | GladOffice",
     "description": "Co robi każda aplikacja GladOffice, czym są popularne formaty, jak je otwierać i konwertować w przeglądarce bez wysyłania plików.",
     "h1": "Aplikacje, formaty plików i konwersje",
     "lead": "Co robi każda aplikacja GladOffice, jakie pliki otwiera i zapisuje, czym jest dany format i jak przekonwertować jeden format na inny.",
@@ -48,7 +48,7 @@
             "text": "W opcji Ustawienia › **Kopia zapasowa** polecenie **Eksportuj ustawienia** zapisuje w pliku Twoje wybory, układ strony głównej, motyw, język i preferencje poszczególnych edytorów. **Importuj ustawienia…** przywraca je tutaj lub na innym urządzeniu. Klucze dostawców AI nie są eksportowane. W przeglądarce eksport może również zawierać przechowywane w niej dokumenty."
           },
           {
-            "text": "**Informacje** na górnym pasku prowadzą do stron Style, Baza wiedzy, Licencje, Prywatność i O programie. Każda otwiera się w nowej karcie, więc pliki pozostają otwarte."
+            "text": "W menu **Informacje** na górnym pasku znajdziesz odsyłacze do stron „Style”, „Pomoc”, „Licencje”, „Prywatność” i „O aplikacji”. Każda otwiera się w nowej karcie, więc pliki pozostają otwarte."
           },
           {
             "text": "**Pobieranie i pamięć** porównuje aplikację komputerową z pełną i lekką instalacją aplikacji internetowej. Pokazuje też, ile miejsca zajmują pliki offline GladOffice, i umożliwia ich usunięcie przez **Usuń pobrane pliki do pracy offline**. W aplikacji komputerowej ten przycisk otwiera **Aktualizacje i pamięć**."

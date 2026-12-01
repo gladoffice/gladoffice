@@ -3,9 +3,9 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'GladOffice 도움말',
   crumbHome: 'GladOffice',
-  crumbHelp: 'Help',
+  crumbHelp: '도움말',
   crumbApps: '앱',
   crumbFormats: '파일 형식',
   crumbConvert: '변환',
@@ -97,10 +97,10 @@ export default {
   batchLink: '여러 파일을 한 번에 변환: 일괄 변환',
   onThisPage: '이 페이지의 내용',
   sameFile: '같은 파일을 다음 형식으로도 변환할 수 있습니다:',
-  technicalSpec: 'Technical specification',
+  technicalSpec: '기술 명세',
   notFoundTitle: '페이지를 찾을 수 없습니다',
   notFoundText: '이 주소에는 아무것도 없습니다. 링크가 오래되었거나 잘못 입력되었을 수 있습니다.',
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: 'GladOffice 도움말로 이동',
   notFoundApp: 'GladOffice 열기',
   cat_document: '문서',
   cat_spreadsheet: '스프레드시트',

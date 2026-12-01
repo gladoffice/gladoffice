@@ -483,7 +483,7 @@ export default {
   footerAbout: 'Tentang',
   footerLicenses: 'Lisensi',
   footerStyles: 'Gaya',
-  footerHelp: 'Help',
+  footerHelp: 'Bantuan',
   opensInNewTab: 'terbuka di tab baru',
   installTitle: 'Instal GladOffice',
   installIntro:

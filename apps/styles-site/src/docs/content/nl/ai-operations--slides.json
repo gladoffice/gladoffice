@@ -1,0 +1,9 @@
+{
+  "90fde96dbac52417": "Vervangt de tekst van een tekstvak, vorm of tabel of past de opmaak aan: de hele tekst herschrijven (setText), het lettertype van een tekstsegment wijzigen (setFont), de alineaopmaak aanpassen (setParagraphFormat) of een wiskundige vergelijking zetten (insertEquation).",
+  "275e450f87f8b845": "Wijzigt een bestaand element (element): vulling, lijn, positie en grootte, bijsnijden, dekking, stapelvolgorde, groepering, vormgeometrie, eigenschappen van de hoofdtekst, effecten, hyperlinks en verwijderen.",
+  "5142acccb59b8430": "Maakt elementen op een dia: tekstvakken, standaardvormen en lijnen (addElement), verbindingslijnen die aan vormen vastzitten, tabellen, ingebouwde grafieken en diagrammen in SmartArt-stijl.",
+  "74af571dc1b9a971": "Bewerkt een bestaande tabel (celtekst, samengevoegde cellen, rij- en kolomstructuur, rijhoogten, kolombreedten, celankers, stijlvoorinstellingen en randen) en de gegevens en stijl van een ingebouwde grafiek (setChart).",
+  "1d718ecf2b9eccf8": "Bewerkingen voor een hele pagina: verwijderen, dupliceren, een lege pagina of een pagina op basis van een indeling invoegen, verplaatsen, achtergrond, verbergen, overgang, automatisch doorgaan, animaties, sprekersnotities en opmerkingen.",
+  "fe20282b9a18a4a3": "Bewerkingen voor de hele presentatie zonder specifiek doel: paginagrootte, zoeken en vervangen, kop- en voettekst, thema en secties.",
+  "3ad29c2528ccfd85": "Bestandsinformatie (Bestand › Documenteigenschappen): opgegeven velden worden ingesteld, een lege tekenreeks (string) wist het betreffende veld en de andere velden blijven ongewijzigd. `read` geeft de informatie terug in detail.info."
+}

@@ -3,9 +3,9 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'GladOffice帮助',
   crumbHome: 'GladOffice',
-  crumbHelp: 'Help',
+  crumbHelp: '帮助',
   crumbApps: '应用',
   crumbFormats: '文件格式',
   crumbConvert: '转换',
@@ -95,10 +95,10 @@ export default {
   batchLink: '一次转换多个文件：批量转换',
   onThisPage: '本页内容',
   sameFile: '同一文件还可转换为：',
-  technicalSpec: 'Technical specification',
+  technicalSpec: '技术规范',
   notFoundTitle: '找不到页面',
   notFoundText: '此地址下没有内容。链接可能已过期，或者输入有误。',
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: '前往GladOffice帮助',
   notFoundApp: '打开GladOffice',
   cat_document: '文档',
   cat_spreadsheet: '电子表格',

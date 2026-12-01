@@ -3,9 +3,9 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'ความช่วยเหลือของ GladOffice',
   crumbHome: 'GladOffice',
-  crumbHelp: 'Help',
+  crumbHelp: 'ความช่วยเหลือ',
   crumbApps: 'แอป',
   crumbFormats: 'รูปแบบไฟล์',
   crumbConvert: 'การแปลง',
@@ -96,10 +96,10 @@ export default {
   batchLink: 'แปลงหลายไฟล์พร้อมกัน: แปลงเป็นชุด',
   onThisPage: 'ในหน้านี้',
   sameFile: 'ไฟล์เดียวกันยังแปลงเป็นรูปแบบเหล่านี้ได้:',
-  technicalSpec: 'Technical specification',
+  technicalSpec: 'ข้อกำหนดทางเทคนิค',
   notFoundTitle: 'ไม่พบหน้า',
   notFoundText: 'ไม่พบหน้าเว็บตามที่อยู่นี้ ลิงก์อาจเก่าหรือพิมพ์ผิด',
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: 'ไปที่ความช่วยเหลือของ GladOffice',
   notFoundApp: 'เปิด GladOffice',
   cat_document: 'เอกสาร',
   cat_spreadsheet: 'สเปรดชีต',

@@ -3,9 +3,9 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'העזרה של GladOffice',
   crumbHome: 'GladOffice',
-  crumbHelp: 'Help',
+  crumbHelp: 'עזרה',
   crumbApps: 'יישומים',
   crumbFormats: 'פורמטים',
   crumbConvert: 'המרות',
@@ -96,10 +96,10 @@ export default {
   batchLink: 'המר קבצים רבים בבת אחת: המרה בכמות',
   onThisPage: 'בדף זה',
   sameFile: 'את אותו קובץ אפשר להמיר גם לפורמטים האלה:',
-  technicalSpec: 'Technical specification',
+  technicalSpec: 'מפרט טכני',
   notFoundTitle: 'הדף לא נמצא',
   notFoundText: 'אין דבר בכתובת הזו. ייתכן שהקישור אינו עדכני או שהכתובת הוקלדה לא נכון.',
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: 'מעבר לעזרה של GladOffice',
   notFoundApp: 'פתיחת GladOffice',
   cat_document: 'מסמכים',
   cat_spreadsheet: 'גיליונות אלקטרוניים',

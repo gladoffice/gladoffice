@@ -3,9 +3,9 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'Справка GladOffice',
   crumbHome: 'GladOffice',
-  crumbHelp: 'Help',
+  crumbHelp: 'Справка',
   crumbApps: 'Приложения',
   crumbFormats: 'Форматы',
   crumbConvert: 'Преобразования',
@@ -100,10 +100,10 @@ export default {
   batchLink: 'Преобразуйте много файлов сразу: Пакетное преобразование',
   onThisPage: 'На этой странице',
   sameFile: 'Этот же файл можно преобразовать и в другие форматы:',
-  technicalSpec: 'Technical specification',
+  technicalSpec: 'Техническая спецификация',
   notFoundTitle: 'Страница не найдена',
   notFoundText: 'По этому адресу ничего нет. Возможно, ссылка устарела или в адресе есть опечатка.',
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: 'Перейти к справке GladOffice',
   notFoundApp: 'Открыть GladOffice',
   cat_document: 'Документы',
   cat_spreadsheet: 'Таблицы',

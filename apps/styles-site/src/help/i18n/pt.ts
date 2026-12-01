@@ -3,9 +3,9 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'Ajuda do GladOffice',
   crumbHome: 'GladOffice',
-  crumbHelp: 'Help',
+  crumbHelp: 'Ajuda',
   crumbApps: 'Aplicativos',
   crumbFormats: 'Formatos',
   crumbConvert: 'Conversões',
@@ -99,11 +99,11 @@ export default {
   batchLink: 'Converta muitos arquivos de uma só vez: Conversão em lote',
   onThisPage: 'Nesta página',
   sameFile: 'O mesmo arquivo também pode ser convertido para:',
-  technicalSpec: 'Technical specification',
+  technicalSpec: 'Especificação técnica',
   notFoundTitle: 'Página não encontrada',
   notFoundText:
     'Não há nada neste endereço. O link pode estar desatualizado ou ter sido digitado incorretamente.',
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: 'Ir para a Ajuda do GladOffice',
   notFoundApp: 'Abrir GladOffice',
   cat_document: 'Documentos',
   cat_spreadsheet: 'Planilhas',

@@ -3,9 +3,9 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'GladOfficeヘルプ',
   crumbHome: 'GladOffice',
-  crumbHelp: 'Help',
+  crumbHelp: 'ヘルプ',
   crumbApps: 'アプリ',
   crumbFormats: 'ファイル形式',
   crumbConvert: '変換',
@@ -96,11 +96,11 @@ export default {
   batchLink: '複数のファイルをまとめて変換：一括変換',
   onThisPage: 'このページの内容',
   sameFile: '同じファイルは次の形式にも変換できます：',
-  technicalSpec: 'Technical specification',
+  technicalSpec: '技術仕様',
   notFoundTitle: 'ページが見つかりません',
   notFoundText:
     'このアドレスにページはありません。リンクが古いか、入力に誤りがある可能性があります。',
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: 'GladOfficeヘルプへ',
   notFoundApp: 'GladOfficeを開く',
   cat_document: '文書',
   cat_spreadsheet: 'スプレッドシート',
