@@ -1958,8 +1958,8 @@ and moves the rest`, `restoring grows the item out of the hidden pill`, `Home ch
 once without View Transitions or with reduced motion`.
 - **Template search.** The Home search field has a faint bottom border. A magnifier
   button inside its inline-end edge submits the same search as Enter; it is keyboard
-  reachable and has a pointer cursor. Acceptance (`e2e/web/home-layout.spec.ts`):
-  `Home template search submits from its inset button and Enter`.
+  reachable and has a pointer cursor. Acceptance (`e2e/web/shell.spec.ts`):
+  `the Home template search opens the gallery with its results`.
   The Recent files field shares this border and inset magnifier placement, but its
   magnifier is a plain icon: typing filters the files immediately. Acceptance:
   `Home recent search filters as typed with a plain inset magnifier`
@@ -3925,9 +3925,10 @@ Acceptance:
 - `File New opens a blank document of the tab's kind; Open with reopens and remembers`,
   `Home's Open with opens a recent file in the chosen editor and remembers it`
   (`apps/web/tests/workspace-file-menu.test.ts`)
-- `File New opens a new document in Docs and Code & Text`,
-  `Open with opens a recent CSV in Code & Text and remembers it` and
+- `Open with opens a recent CSV in Code & Text and remembers it` and
   `File Open with switches a Markdown tab to Docs` (`e2e/web/file-new-open.spec.ts`)
+- File › New in Docs and Code & Text: `every File entry of docs does what its spec says` and
+  `every File entry of code does what its spec says` (`e2e/web/file-menu-actions.spec.ts`)
 
 ### The File row
 

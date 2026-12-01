@@ -615,8 +615,7 @@
       "surface": "home",
       "defined": "apps/web/src/components/TemplateShelf.svelte",
       "tests": [
-        "e2e/web/shell.spec.ts › the Home template search opens the gallery with its results",
-        "e2e/web/home-layout.spec.ts › Home template search submits from its inset button and Enter"
+        "e2e/web/shell.spec.ts › the Home template search opens the gallery with its results"
       ],
       "status": "covered",
       "manual": true
@@ -1503,7 +1502,6 @@
       "defined": "packages/ui/src/FileMenu.svelte",
       "tests": [
         "e2e/web/file-menu-actions.spec.ts › every File entry of",
-        "e2e/web/file-new-open.spec.ts › File New opens a new document in Docs and Code & Text",
         "apps/web/tests/workspace-file-menu.test.ts › File New opens a blank document of the tab"
       ],
       "status": "covered"
@@ -1550,7 +1548,6 @@
       "surface": "file",
       "defined": "packages/ui/src/FileMenu.svelte",
       "tests": [
-        "e2e/web/file-menu.spec.ts › File > Open asks for a file from inside an editor",
         "e2e/web/file-menu-actions.spec.ts › every File entry of"
       ],
       "status": "covered"
@@ -1678,7 +1675,7 @@
       "surface": "editor-command",
       "defined": "apps/web/src/protocol.ts",
       "tests": [
-        "e2e/web/file-menu.spec.ts › File > Open asks for a file from inside an editor"
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
       ],
       "status": "covered"
     },

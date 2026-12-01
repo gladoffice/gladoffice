@@ -499,11 +499,14 @@ End to end (`e2e/web/command-search-<editor>.spec.ts`, one file per editor; the 
 four modes in `command-search-artboard.spec.ts`; run in the final run): `<editor>: search, Enter and the target is
 highlighted` for each editor: open with the button and with the key,
 type a query, press Enter, the target is visible, focused and carries the highlight, and
-nothing ran (the document is unchanged). Spotlight and narrow screens
+nothing ran (the document is unchanged). The artboard's four modes check this in
+`<editor>: search highlights the target, Run duplicates a page and Undo restores it`, which
+then runs Duplicate page and takes it back in the same visit. Spotlight and narrow screens
 (`e2e/web/command-search-spotlight.spec.ts`):
 
 - `the popover looks the same in Docs and Design` (padding, border, field and row metrics)
-- `a File menu row is spotlit inside its open menu`
+- `Docs search spotlights Save As and opens the selected format` (a File menu row spotlit
+  inside its open menu; Enter and Shift+Enter on the Save as types)
 - `<editor>: a closed side panel's control is found, its panel opens and it is spotlit` (Design)
 - `phone: <editor>: a folded command is opened, scrolled into view and spotlit` at 390 × 844
   and `tablet: …` at 820 × 1180 (Docs ribbon, Design side panel and top bar)

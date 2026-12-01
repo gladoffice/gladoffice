@@ -540,7 +540,6 @@
       "id": "element-row.move",
       "status": "covered",
       "tests": [
-        "e2e/web/video-timeline.spec.ts › one drag is one undo step",
         "e2e/web/video-timeline.spec.ts › the time shows beside the pointer while a bar is dragged"
       ],
       "label": "Time bar drag",

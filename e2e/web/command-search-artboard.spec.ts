@@ -82,15 +82,29 @@ async function find(page: Page, root: EditorRoot, [query, id]: [string, string])
   await expectPulse(target)
 }
 
+/** the result row of `query`'s first result */
+async function search(root: EditorRoot, query: string) {
+  await root.locator('[data-command="quick.search"]').click()
+  await root
+    .locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
+    .fill(query)
+  const row = root.locator('.gladoffice-command-search [role="option"]').first()
+  await expect(row).toBeVisible()
+  return row
+}
+
 for (const item of cases)
-  test(`${item.name}: search, Enter and the target is highlighted`, async ({ page }) => {
+  test(`${item.name}: search highlights the target, Run duplicates a page and Undo restores it`, async ({
+    page,
+  }) => {
     test.skip(item.card === 'movie' && !featureVideo, 'Video is off in this build')
     test.slow()
     await page.setViewportSize({ width: 1440, height: 900 })
     await fallbackFileApis(page)
     const root = await open(page, item)
     const undo = root.locator('.gladoffice-quick-access [data-command="quick.undo"]')
-    const pages = await root.locator('[data-command="panel.status.Pages"]').innerText()
+    const pages = root.locator('[data-command="panel.status.Pages"]')
+    const before = await pages.innerText()
 
     // with the button
     await root.locator('[data-command="quick.search"]').click()
@@ -109,38 +123,17 @@ for (const item of cases)
 
     // nothing ran: nothing to undo, and the pages are as they were
     await expect(undo).toBeDisabled()
-    expect(await root.locator('[data-command="panel.status.Pages"]').innerText()).toBe(pages)
-  })
-
-/** the result row of `query`'s first result */
-async function search(root: EditorRoot, query: string) {
-  await root.locator('[data-command="quick.search"]').click()
-  await root
-    .locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
-    .fill(query)
-  const row = root.locator('.gladoffice-command-search [role="option"]').first()
-  await expect(row).toBeVisible()
-  return row
-}
-
-for (const item of cases)
-  test(`${item.name}: Run runs a command and Undo takes it back; a value picker has no Run`, async ({
-    page,
-  }) => {
-    test.skip(item.card === 'movie' && !featureVideo, 'Video is off in this build')
-    test.slow()
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await fallbackFileApis(page)
-    const root = await open(page, item)
-    const pages = root.locator('[data-command="panel.status.Pages"]')
-    const before = await pages.innerText()
+    await expect(pages).toHaveText(before)
+    await page.keyboard.press('Escape')
+    const closePanel = root.locator('[data-command="panel.content.Close panel"]')
+    if (await closePanel.isVisible()) await closePanel.click()
 
     // Run on Duplicate page (Duplicate scene in a video) adds a page; Undo removes it
     const row = await search(root, item.card === 'movie' ? 'Duplicate scene' : 'Duplicate page')
     await row.locator('.gladoffice-command-search-run').click()
     await expect(root.locator('.gladoffice-command-search')).toHaveCount(0)
     await expect(pages).not.toHaveText(before)
-    await root.locator('.gladoffice-quick-access [data-command="quick.undo"]').click()
+    await undo.click()
     await expect(pages).toHaveText(before)
 
     // the page background colour is chosen in place: no Run

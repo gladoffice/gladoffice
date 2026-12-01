@@ -921,7 +921,8 @@ their order`, `a bar snaps to the playhead, to edges and to 100 ms`, `rows list 
 elements front first with their effects' times`, `dragging a time bar's edge trims the
 element` (E2E), `dragging a scene's edge sets its length` (E2E), `the playhead shows the
 frame the export draws` (E2E), `Play plays the scenes with their sound and stops at the
-end` (E2E), `one drag is one undo step` (E2E), `the timeline is not loaded in a design`
+end` (E2E), `the time shows beside the pointer while a bar is dragged` (E2E, which also
+checks that one drag is one undo step), `the timeline is not loaded in a design`
 (E2E).
 Audio rows (`video/clips.test.ts`, `components/video/audio/AddClipMenu.test.ts`, E2E
 `e2e/web/video-audio.spec.ts`): `an upload or a recording is a clip at the playhead as long
