@@ -87,10 +87,10 @@ export function paragraphsText(paragraphs: TextParagraph[]): string {
 
 /** the font families a text element draws with */
 export function textFamilies(el: TextElement): string[] {
-  const out = new Set([el.fontFamily])
-  for (const p of el.paragraphs ?? []) {
-    if (p.marker?.fontFamily) out.add(p.marker.fontFamily)
-    for (const r of p.runs) if (r.fontFamily) out.add(r.fontFamily)
+  const out = new Set<string>()
+  for (const p of textParagraphs(el)) {
+    if (p.marker) out.add(p.marker.fontFamily ?? el.fontFamily)
+    for (const r of p.runs) out.add(r.fontFamily ?? el.fontFamily)
   }
   return [...out]
 }

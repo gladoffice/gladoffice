@@ -7,11 +7,35 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fontFaceRule } from '@gladoffice/fonts/face-rule'
-import type { HostedFaces, HostedFamily } from '@gladoffice/fonts/hosted'
+import { HOSTED, type HostedFaces, type HostedFamily } from '@gladoffice/fonts/hosted'
+import {
+  documentFallbacks,
+  documentFamilies,
+  isGenericFamily,
+} from '@gladoffice/artboard/fonts/loader'
+import { captionFontPage } from '@gladoffice/artboard/export/hyperframes/captions'
+import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import type { Warning } from '../result'
 
 /** The family a missing one is drawn in (`fontStack`'s last resort). */
 export const FONT_FALLBACK = 'sans-serif'
+
+export function designFontFamilies(doc: ArtboardDocument): string[] {
+  const caption = captionFontPage(doc)
+  const texts = caption ? { pages: [...doc.pages, caption] } : doc
+  const families = new Set([...documentFamilies(texts), ...documentFallbacks(texts)])
+  return [...families].filter((f) => f && !isGenericFamily(f)).sort((a, b) => a.localeCompare(b))
+}
+
+/** Families whose files are present in the local copy of the GladOffice catalogue. */
+export function localHostedFamilies(dir: string | null): string[] {
+  return dir
+    ? Object.entries(HOSTED)
+        .filter(([, info]) => existsSync(join(dir, info.slug, 'faces.json')))
+        .map(([family]) => family)
+        .sort((a, b) => a.localeCompare(b))
+    : []
+}
 
 /** The code points one `unicode-range` value covers, as [lo, hi] pairs. */
 export function parseRanges(value: string): [number, number][] {

@@ -7,6 +7,7 @@ import { loadTypedSchemas } from '../src/mcp/op-schemas'
 import { createShape, createText } from '@gladoffice/artboard/utils/factory'
 import { createMedia } from '@gladoffice/artboard/media/media'
 import { readGladFile, run, tempDir, writeGladFile } from './helpers'
+import { findBrowser } from '../src/formats/diagrams'
 
 async function blank(dir: string, size = '1080x1080'): Promise<string> {
   const file = join(dir, 'poster.glad')
@@ -60,7 +61,6 @@ async function styledDesign() {
 }
 
 describe('design rich text', () => {
-  it('design read exposes canonical styled paragraphs', async () => {
   it.skipIf(!findBrowser())(
     'design check reports export font availability for default text',
     async () => {
@@ -105,6 +105,7 @@ describe('design rich text', () => {
     })
   })
 
+  it('design read exposes canonical styled paragraphs', async () => {
     const { file, paragraphs } = await styledDesign()
     expect((await read(file)).pages[0].elements[0]).toMatchObject({
       text: 'Hello {{Name}}!',

@@ -27,7 +27,7 @@ export const STYLE_PROMPT_CHOICES = [...STYLE_PROMPT_KINDS, 'designmd', 'video']
 
 export const guideCommand: CommandDef = {
   name: 'guide',
-  summary: `Print the op reference and design guides an agent needs before writing ops or specs; \`guide\` alone lists every domain with its groups; \`guide style <style-id>\` prints a visual style's brief or AI prompt. Topics beyond the groups: slides design|spec, design design|video-motion|fly-through-recipes|check${FEATURE_3D ? ', 3d recipe|gallery' : ''}.`,
+  summary: `Print the op reference and design guides an agent needs before writing ops or specs; \`guide\` alone lists every domain with its groups; \`guide style <style-id>\` prints a visual style's brief or AI prompt. Topics beyond the groups: slides design|spec, design design|video-motion|fly-through-recipes|check|fonts${FEATURE_3D ? ', 3d recipe|gallery' : ''}.`,
   usage: `guide [<${[...GUIDE_DOMAINS, 'viewers', 'export'].join('|')}> [<group>|<op>|<topic>]] [--index] [--fingerprint] | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]`,
   options: [
     {

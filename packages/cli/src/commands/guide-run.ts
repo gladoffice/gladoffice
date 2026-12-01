@@ -39,7 +39,7 @@ import { DOC_INFO_OP, docInfoEntry } from '../formats/doc-info'
 /** topics beyond the op groups, per domain */
 const EXTRA_TOPICS: Partial<Record<GuideDomain, string[]>> = {
   slides: ['design', 'spec'],
-  design: ['design', 'video-motion', 'fly-through-recipes', 'check'],
+  design: ['design', 'video-motion', 'fly-through-recipes', 'check', 'fonts'],
   '3d': ['recipe', 'gallery'],
 }
 
@@ -111,7 +111,21 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   }
   if (domain === 'design' && topic === 'check') {
     const { CRITIC_GUIDE } = await import('@gladoffice/artboard/agent/critic')
-    return { summary: CRITIC_GUIDE.replace(/overlay: true/, '--overlay <dir> (MCP overlay)') }
+    return {
+      summary: `${CRITIC_GUIDE.replace(/overlay: true/, '--overlay <dir> (MCP overlay)')}\nFont names are checked against the design catalogue. Use \`guide design fonts\` to list locally renderable families.`,
+    }
+  }
+  if (domain === 'design' && topic === 'fonts') {
+    const { designFontAvailability } = await import('../formats/design-render')
+    const { report, checked } = await designFontAvailability(ctx.env)
+    return {
+      summary: [
+        'Locally renderable families:',
+        `GladOffice font files: ${report.gladoffice.join(', ') || 'none'}`,
+        `Installed on this machine: ${checked ? report.machine.join(', ') || 'none found outside the local catalogue' : 'needs local Chrome, Chromium or Edge'}`,
+      ].join('\n'),
+      detail: { fonts: { gladoffice: report.gladoffice, machine: report.machine } },
+    }
   }
   if (domain === '3d' && (topic === 'recipe' || topic === 'gallery')) {
     return { summary: await sceneRecipeGuide(topic) }
