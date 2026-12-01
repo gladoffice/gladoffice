@@ -279,9 +279,9 @@ the edits go through the CLI's real Docs engine save path:
 (13 scenarios and 2 genuine conflicts in a temporary repository, the real codec, skipped
 without `git`), `a one-word edit through the Docs engine changes one line and no ids`.
 The Word corpus sweep is a tool, `packages/gladdoc/tools/word-corpus.ts`: `the Word corpus
-round-trips` (the external corpus at `tmp/office-corpus/`, its `MANIFEST.tsv`; nothing when it
-is absent; a table per feature flag; too slow for the unit run, so a fix it leads to gets a
-small synthetic test in `tests/regressions.test.ts`).
+round-trips` (the external corpus at `../fixtures-local/office-corpus/` beside the main checkout,
+its `MANIFEST.tsv`; nothing when it is absent; a table per feature flag; too slow for the unit
+run, so a fix it leads to gets a small synthetic test in `tests/regressions.test.ts`).
 
 Namespaces (`packages/gladdoc/tests/regressions.test.ts`, with the format review's hand-written
 file): `a root that declares only w gets r, and the hyperlink its relationship`, `every prefix

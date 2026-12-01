@@ -52,7 +52,8 @@ synchronous.
   the declared normalisations, the Docs engine's model).
 - `tools/word-corpus.ts`: the Word corpus sweep,
   `bun packages/gladdoc/tools/word-corpus.ts [corpus dir] [--all] [--limit N] [--out file]`
-  (default `../tmp/office-corpus`; per feature flag of its `MANIFEST.tsv`).
+  (default `../fixtures-local/office-corpus` beside the main checkout; per feature flag of its
+  `MANIFEST.tsv`).
 
 ## Test
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { mainCheckoutParent, OFFICE_CORPUS } from './corpus.mjs'
 
 export function readCorpusManifest(kind: 'docx' | 'xlsx', args = process.argv.slice(2)) {
   const flag = (name: string) => {
@@ -9,7 +10,7 @@ export function readCorpusManifest(kind: 'docx' | 'xlsx', args = process.argv.sl
   }
   const dir =
     args.find((a) => !a.startsWith('--') && existsSync(a)) ??
-    join(import.meta.dirname, '../../../tmp/office-corpus')
+    join(mainCheckoutParent(), OFFICE_CORPUS)
   const manifest = join(dir, 'MANIFEST.tsv')
   if (!existsSync(manifest)) {
     console.log(`no corpus at ${dir}`)

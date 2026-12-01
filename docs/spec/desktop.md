@@ -573,7 +573,7 @@ leaves the app running, so the next launch hands its file to that orphan (one in
 ## Owner steps for updates (keys and secrets)
 
 The keys were made on the build machine on 2026-11-10 and are not in git:
-`../tmp/desktop-updates/keys/` next to the checkout. **Back up the whole
+`../keep/desktop-updates/keys/` next to the checkout. **Back up the whole
 folder offline (two copies) before the first release**: a lost updater key means no
 installed copy can ever update itself again; a lost apt key means every apt user must
 fetch a new key by hand.

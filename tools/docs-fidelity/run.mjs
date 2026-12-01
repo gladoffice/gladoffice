@@ -27,7 +27,7 @@ import { parseRunOptions } from './options.mjs'
 import { readWordReference, wordReferenceDir } from './word-ref.mjs'
 import { captureDocument, openInEditor, waitSettled } from './ours.mjs'
 import { readResults, writeReport } from './report.mjs'
-import { runFolder, TMP } from './paths.mjs'
+import { DEFAULT_MANIFEST, runFolder, TMP } from './paths.mjs'
 import { docxRows, fileId as idOf, parseManifest, stratifiedSample } from './select.mjs'
 import { fileScores, readPngGray, scorePage, textScores } from './score.mjs'
 
@@ -37,7 +37,7 @@ const ROOT = resolve(HERE, '../..')
 const HELP = `usage: node tools/docs-fidelity/run.mjs [options] [file.docx ...]
 
 selection (default: every high-confidence .docx of the manifest)
-  --manifest FILE     corpus manifest (default ${join(TMP, 'office-corpus/MANIFEST.tsv')})
+  --manifest FILE     corpus manifest (default ${DEFAULT_MANIFEST})
   --dir DIR           walk DIR for .docx instead of reading the manifest (CORPUS_DIRS also works)
   --confidence C      high (default), medium or any
   --flag NAME         only files with this flag (repeat for all of several)

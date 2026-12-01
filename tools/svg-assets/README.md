@@ -49,7 +49,7 @@ own package unpacked fresh as `pkg/` (the steps before the import are in the han
 5. Pack the library (it is git-ignored) into a new tag, never over an existing tar:
 
    ```bash
-   GLADOFFICE_PACKS_OUT=../tmp/assets-packs/release node tools/packs/packs.mjs pack --tag assets-<yyyymmdd><letters>
+   GLADOFFICE_PACKS_OUT=../keep/assets-packs/release node tools/packs/packs.mjs pack --tag assets-<yyyymmdd><letters>
    ```
 
    Then commit `packs.json`, `apps/svg/library-provenance.json` and `ASSET-MODIFICATIONS.md`.

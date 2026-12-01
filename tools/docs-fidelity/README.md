@@ -148,8 +148,10 @@ Word's own substitute there, so compare such files with care.
 Needs a running build of the web app (the production preview at `http://127.0.0.1:4179/`
 by default; the harness never builds or starts a server), `soffice`, `pdftoppm`, `pdftotext`,
 `pdfinfo`, `pdffonts`, `fc-match` and `ffmpeg` (the side-by-side pictures only) on `PATH`, and the
-corpus (`../tmp/office-corpus` next to the main checkout, with its `MANIFEST.tsv`; `--manifest`
-points at another one, e.g. `fixtures/corpus/MANIFEST.tsv` of a worktree).
+corpus (`../fixtures-local/office-corpus` next to the main checkout, with its `MANIFEST.tsv`).
+`--manifest` can point at another one, e.g. `fixtures/corpus/MANIFEST.tsv` of a worktree.
+Setting `FIDELITY_TMP` or `DOCS_FIDELITY_TMP` also sets the default manifest to
+`office-corpus/MANIFEST.tsv` under that directory.
 
 ```bash
 export TMPDIR=~/.cache/gladoffice-e2e-tmp      # the harness sets this itself when unset
