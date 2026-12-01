@@ -25,7 +25,7 @@ import { checkJointAudit } from './joint-audit.mjs'
 import { checkProportions } from './proportions.mjs'
 import { RIGS, boneTree } from './rig.mjs'
 import { checkPixel, isPixel } from './pixel.mjs'
-import { SET_STYLES } from './styles.mjs'
+import { checkStrokeWidths, SET_STYLES } from './styles.mjs'
 
 export { RIGS }
 
@@ -117,7 +117,13 @@ const ALLOWED = {
   g: ['id', 'data-gladoffice-bone', 'data-gladoffice-swatch', ...PAINT],
 }
 for (const [name, geometry] of Object.entries(GEOMETRY))
-  ALLOWED[name] = ['id', 'data-gladoffice-swatch', ...geometry, ...PAINT]
+  ALLOWED[name] = [
+    'id',
+    'data-gladoffice-swatch',
+    'data-gladoffice-stroke-object',
+    ...geometry,
+    ...PAINT,
+  ]
 const NUMERIC = new Set([
   'd',
   'points',
@@ -305,7 +311,7 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
   // In a part position: each bone group's matrix (null when the group does not move).
   const boneMatrices = new Map()
   const overall = emptyBox()
-  const strokeWidths = new Set()
+  const strokes = []
   const fillSwatches = new Set()
   const strokeSwatches = new Set()
   let gradientCount = 0
@@ -478,7 +484,6 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
       )
     const stroked = stroke !== undefined && stroke !== 'none'
     const width = Number(paint('stroke-width') ?? 1)
-    if (stroked) strokeWidths.add(width)
     if (stroked && fill !== undefined && fill !== 'none' && el.name !== 'line') filledAndStroked++
     let bone = null
     // In a part position the bone group's matrix puts the shape where it is measured (section 9).
@@ -490,6 +495,13 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
         break
       }
     }
+    const object = at('data-gladoffice-stroke-object')
+    if (
+      object !== undefined &&
+      (!KEBAB.test(object) || !stroked || (el.name !== 'line' && fill !== 'none'))
+    )
+      error('stroke-width', 'name the physical object only on an unfilled, stroked shape', el.line)
+    if (stroked) strokes.push({ width, matrix, object, line: el.line })
     let box
     try {
       box = matrix ? transformedBox(el, matrix) : shapeBox(el)
@@ -532,6 +544,7 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
 
   // Style rules (4).
   if (style) {
+    checkStrokeWidths(style, strokes, Math.max(W, H), mayBeBlank, error, warn)
     if (gradientCount && style !== 'shaded-game' && !SET_STYLES[style]?.gradients)
       error('style', `gradients are for shaded-game only, not ${style}`)
     // Set styles with base flat-cut follow flat-cut's outline rules (lib/styles.mjs).
@@ -541,17 +554,8 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
           'style',
           `${style} has no outlines around filled shapes (${filledAndStroked} shapes have both)`,
         )
-      if (strokeWidths.size > 3)
-        error(
-          'style',
-          `${style} uses at most three stroke widths (${[...strokeWidths].join(', ')})`,
-        )
     }
     if (style === 'mono-line') {
-      if (strokeWidths.size > 1)
-        error('style', `mono-line uses one stroke width (${[...strokeWidths].join(', ')})`)
-      if (strokeWidths.size === 0 && !mayBeBlank)
-        error('style', 'mono-line draws with lines, but nothing is stroked')
       const lineSwatches = [...strokeSwatches].filter((s) => s !== 'outline')
       if (lineSwatches.length)
         error(
@@ -568,19 +572,8 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
           `mono-line has at most two fill swatches besides outline (${fills.join(', ')})`,
         )
     }
-    if (style === 'rounded-cartoon') {
-      if (!swatchColours.has('outline')) error('style', 'rounded-cartoon needs an outline swatch')
-      if (strokeWidths.size > 3)
-        error(
-          'style',
-          `rounded-cartoon uses at most three stroke widths (${[...strokeWidths].join(', ')})`,
-        )
-      if (strokeWidths.size && Math.max(...strokeWidths) < 12)
-        warn(
-          'style',
-          `the thickest outline is ${Math.max(...strokeWidths)}; rounded-cartoon silhouettes are 14-18`,
-        )
-    }
+    if (style === 'rounded-cartoon' && !swatchColours.has('outline'))
+      error('style', 'rounded-cartoon needs an outline swatch')
     if (style === 'shaded-game' && gradientCount === 0)
       warn('style', 'shaded-game usually shades with linear gradients; none found')
   }
