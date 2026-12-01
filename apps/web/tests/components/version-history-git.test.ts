@@ -124,6 +124,15 @@ it('Stop keeping history turns the folder off and keeps its versions', async () 
   expect(ui.versionHistory).toBeUndefined()
 })
 
+it('a history folder with no version yet still offers Stop keeping history', async () => {
+  f.path = '/work/Report.gladdoc'
+  f.versions = []
+  const dialog = await open()
+  expect(dialog.querySelector('.version-none')).not.toBeNull()
+  button(dialog, 'git-folder-stop')!.click()
+  await vi.waitFor(() => expect(f.disable).toHaveBeenCalled())
+})
+
 it('a file on disk outside a git folder offers Keep history in a folder', async () => {
   f.path = undefined
   const dialog = await open()

@@ -41,6 +41,6 @@ it('a version comes back as its files, a single file under the empty name', asyn
   expect(calls).toEqual([
     ['git_commit', { path: '/w/a.svg', message: 'Save: a.svg' }],
     ['git_set_note', { path: '/w/a.svg', version: 'c0ffee', note: 'Sent' }],
-    ['git_read', { path: '/w/a.svg', version: 'c0ffee' }],
+    ['git_read', { path: '/w/a.svg', version: 'c0ffee', entries: null }],
   ])
 })

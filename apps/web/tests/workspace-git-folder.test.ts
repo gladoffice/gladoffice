@@ -1,0 +1,258 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Git folders through the shell's real save, restore and stop (docs/spec/git-folder.md).
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type {
+  EditorCapture,
+  EditorContext,
+  EditorHandle,
+  EditorKind,
+  GitFolderHost,
+  OfficeFile,
+} from '@gladoffice/platform'
+
+const f = vi.hoisted(() => {
+  const folders = new Set<string>(['/work'])
+  return {
+    folders,
+    files: {
+      save: vi.fn(async (file: unknown, _options?: unknown) => file),
+      export: vi.fn(),
+      recent: vi.fn(async () => []),
+      lastSaveResult: vi.fn(),
+      get: vi.fn(async (): Promise<unknown> => undefined),
+      forget: vi.fn(async () => {}),
+      rename: vi.fn(async (): Promise<string> => 'none'),
+      path: vi.fn((id: string): string | undefined => `/work/${id}`),
+    },
+    git: {
+      folders: vi.fn(async () => [...folders]),
+      pickFolder: vi.fn(async () => null),
+      enable: vi.fn(async () => '/work'),
+      disable: vi.fn(async (path: string) => {
+        for (const folder of folders) if (path.startsWith(folder)) folders.delete(folder)
+        return '/work'
+      }),
+      folderOf: vi.fn(
+        async (path: string) => [...folders].find((folder) => path.startsWith(folder)) ?? null,
+      ),
+      changes: vi.fn(async (_path: string) => ['']),
+      commit: vi.fn(async (_path: string, _message: string): Promise<string | null> => 'c1'),
+      log: vi.fn(async () => [{ id: 'c1', time: 1, message: 'Save: report' }]),
+      read: vi.fn(async () => new Map([['', new Uint8Array([7])]])),
+      compare: vi.fn(async () => ({ added: [], changed: [''], removed: [] })),
+      setNote: vi.fn(async () => {}),
+    },
+    store: {
+      record: vi.fn(async (_saved: unknown, _replaced?: Promise<unknown>) => {}),
+      forget: vi.fn(async () => {}),
+      read: vi.fn(),
+      list: vi.fn(async () => []),
+    },
+    askClose: vi.fn(async () => 'discard'),
+    askConfirm: vi.fn(async () => true),
+    notify: vi.fn(),
+    ui: {} as { versionHistory?: string },
+  }
+})
+vi.mock('@gladoffice/platform', async (original) => ({
+  ...(await original<object>()),
+  platform: {
+    app: 'desktop',
+    settings: {
+      get: vi.fn(async (_key: string, fallback: unknown) => fallback),
+      set: vi.fn(async () => {}),
+    },
+    autosave: {
+      put: vi.fn(async () => {}),
+      remove: vi.fn(async () => {}),
+      get: vi.fn(),
+      list: vi.fn(async () => []),
+    },
+    files: f.files,
+    gitFolder: f.git as unknown as GitFolderHost,
+  },
+}))
+vi.mock('../src/versions/store', () => ({ versionStore: () => f.store }))
+vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
+vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
+vi.mock('../src/lib/dialogs.svelte', () => ({
+  askClose: f.askClose,
+  askConfirm: f.askConfirm,
+  askText: vi.fn(async () => undefined),
+  askGesture: vi.fn(),
+  askSaveGesture: vi.fn(),
+  askSaveFormat: vi.fn(),
+  askBridgeApproval: vi.fn(),
+}))
+vi.mock('../src/lib/ui.svelte', () => ({ ui: f.ui }))
+vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
+vi.mock('../src/prefetch', () => ({
+  prefetchEditor: vi.fn(),
+  downloadEditor: vi.fn(async () => {}),
+}))
+
+let workspace: typeof import('../src/lib/workspace.svelte')
+let shell: typeof import('../src/git-folder/shell')
+const source: OfficeFile = {
+  id: 'report',
+  name: 'Report.svg',
+  bytes: new Uint8Array([1]),
+  mimeType: 'image/svg+xml',
+  lastModified: 1,
+}
+async function mounted(kind: EditorKind = 'svg', file: OfficeFile = source) {
+  const tab = workspace.createTab(kind, file)
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_container: HTMLElement, _context: EditorContext) =>
+      ({
+        save: vi.fn(async (): Promise<EditorCapture> => ({ ...file, bytes: new Uint8Array([2]) })),
+        dispose: vi.fn(),
+      }) as unknown as EditorHandle,
+  }))
+  expect(tab.mounted).toBe(true)
+  return tab
+}
+const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
+
+beforeEach(async () => {
+  vi.resetModules()
+  vi.clearAllMocks()
+  f.folders.clear()
+  f.folders.add('/work')
+  f.files.path.mockImplementation((id: string) => `/work/${id}`)
+  f.files.save.mockImplementation(async (file: unknown) => file)
+  f.git.commit.mockImplementation(async () => 'c1')
+  vi.stubGlobal(
+    '$state',
+    Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
+  )
+  workspace = await import('../src/lib/workspace.svelte')
+  shell = await import('../src/git-folder/shell')
+})
+afterEach(async () => {
+  for (const tab of [...workspace.workspace.tabs]) {
+    tab.dirty = false
+    await workspace.closeTab(tab)
+  }
+  vi.unstubAllGlobals()
+})
+
+it('a save in a git folder commits with the generated message and keeps no local version', async () => {
+  const tab = await mounted()
+  expect(await workspace.saveTab(tab)).toBe(true)
+  await settle()
+  expect(f.git.commit).toHaveBeenCalledWith('/work/report', 'Save: Report.svg')
+  expect(f.store.record).not.toHaveBeenCalled()
+  expect(tab.inGitFolder).toBe(true)
+})
+
+it('a save outside a git folder keeps a local version as before', async () => {
+  f.folders.clear()
+  const tab = await mounted()
+  expect(await workspace.saveTab(tab)).toBe(true)
+  await settle()
+  expect(f.store.record).toHaveBeenCalledOnce()
+  expect(f.git.commit).not.toHaveBeenCalled()
+})
+
+it("Save As commits in the destination's history folder", async () => {
+  // the tab's file is outside; Save As writes it into a folder with history
+  f.files.path.mockImplementation((id: string) => (id === 'report' ? '/elsewhere/a' : undefined))
+  const tab = await mounted()
+  f.files.save.mockImplementationOnce(async (file: unknown) => {
+    f.files.path.mockImplementation(() => '/work/Copy.svg')
+    return { ...(file as OfficeFile), name: 'Copy.svg' }
+  })
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  await settle()
+  expect(f.git.commit).toHaveBeenCalledWith('/work/Copy.svg', 'Save: Copy.svg')
+  expect(f.store.record).not.toHaveBeenCalled()
+})
+
+it("a save's write waits for the version of the save before it", async () => {
+  const tab = await mounted()
+  let release!: () => void
+  f.git.commit.mockImplementationOnce(
+    () => new Promise((resolve) => (release = () => resolve('c1'))),
+  )
+  expect(await workspace.saveTab(tab)).toBe(true)
+  await settle()
+  expect(f.files.save).toHaveBeenCalledTimes(1)
+  tab.dirty = true
+  const second = workspace.saveTab(tab)
+  await settle()
+  // the first version is still being made: the second write has not happened
+  expect(f.files.save).toHaveBeenCalledTimes(1)
+  release()
+  expect(await second).toBe(true)
+  expect(f.files.save).toHaveBeenCalledTimes(2)
+})
+
+it('a ZIP package becomes its folder only when the user agrees; an AI save never converts it', async () => {
+  const deck: OfficeFile = { ...source, id: 'deck', name: 'Deck.glad', mimeType: 'x' }
+  const tab = await mounted('slides', deck)
+  f.askConfirm.mockResolvedValueOnce(false)
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.files.save.mock.calls[0]![1]).not.toHaveProperty('unpack')
+  // declined once, not asked again this session
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.askConfirm).toHaveBeenCalledTimes(1)
+
+  const other = await mounted('slides', { ...deck, id: 'deck2', name: 'Deck2.glad' })
+  expect(await workspace.saveTab(other, false, { agent: true })).toBe(true)
+  expect(f.askConfirm).toHaveBeenCalledTimes(1)
+  expect(f.files.save.mock.calls.at(-1)![1]).not.toHaveProperty('unpack')
+  expect(await workspace.saveTab(other)).toBe(true)
+  expect(f.askConfirm).toHaveBeenCalledTimes(2)
+  expect(f.files.save.mock.calls.at(-1)![1]).toMatchObject({ unpack: true })
+})
+
+it('Restore asks first, keeps what is on disk as a version, and reopens only after the write', async () => {
+  const tab = await mounted()
+  const version = { id: 'c0', time: 5, message: 'Save: Report.svg' }
+  // declined: nothing is read, written or committed
+  f.askConfirm.mockResolvedValueOnce(false)
+  expect(await shell.restoreGitVersion(tab, '/work/report', version, 'then')).toBeUndefined()
+  expect(f.files.save).not.toHaveBeenCalled()
+  expect(f.git.commit).not.toHaveBeenCalled()
+
+  // what is on disk changed outside the app: it becomes a version before the write
+  const order: string[] = []
+  f.git.commit.mockImplementation(async (_path: string, message: string) => {
+    order.push(`commit ${message}`)
+    return 'c2'
+  })
+  f.files.save.mockImplementationOnce(async (file: unknown) => {
+    order.push('write')
+    return file
+  })
+  const next = await shell.restoreGitVersion(tab, '/work/report', version, 'then')
+  expect(order).toEqual(['commit Save: Report.svg', 'write', 'commit Restore to then version'])
+  expect(next).not.toBe(tab)
+  expect(next!.file!.bytes).toEqual(new Uint8Array([7]))
+
+  // a failed write leaves the tab open on what it had
+  f.files.save.mockRejectedValueOnce(new Error('disk full'))
+  await expect(shell.restoreGitVersion(next!, '/work/report', version, 'then')).rejects.toThrow(
+    'disk full',
+  )
+  expect(workspace.workspace.tabs).toContain(next)
+})
+
+it('Stop keeping history: later saves keep local versions and the history stays', async () => {
+  const tab = await mounted()
+  expect(await workspace.saveTab(tab)).toBe(true)
+  await settle()
+  await shell.disableGitFolder(tab)
+  expect(f.git.disable).toHaveBeenCalledWith('/work/report')
+  expect(tab.inGitFolder).toBe(false)
+  f.git.commit.mockClear()
+  tab.dirty = true
+  expect(await workspace.saveTab(tab)).toBe(true)
+  await settle()
+  expect(f.git.commit).not.toHaveBeenCalled()
+  expect(f.store.record).toHaveBeenCalledOnce()
+  // nothing removed the folder's history: its versions are still listed
+  expect(await f.git.log()).toHaveLength(1)
+})

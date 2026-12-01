@@ -44,8 +44,10 @@ export function tauriGitFolder(invoke: Invoke): GitFolderHost {
     changes: (path) => invoke<string[]>('git_changes', { path }),
     commit: (path, message) => invoke<string | null>('git_commit', { path, message }),
     log: (path) => invoke<GitVersion[]>('git_log', { path }),
-    read: async (path, version) =>
-      unframeFiles(await invoke<ArrayBuffer>('git_read', { path, version })),
+    read: async (path, version, entries) =>
+      unframeFiles(
+        await invoke<ArrayBuffer>('git_read', { path, version, entries: entries ?? null }),
+      ),
     compare: (path, version) => invoke<GitComparison>('git_compare', { path, version }),
     setNote: (path, version, note) => invoke<void>('git_set_note', { path, version, note }),
   }

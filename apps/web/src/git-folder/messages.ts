@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The messages of git folders' versions (docs/spec/git-folder.md, Messages): generated, never
 // asked for, one line, the same words whatever the interface language.
+import { gstSheetName } from '@gladoffice/gladsheet/sniff'
 
 /** A document's entries by name, as its package (or `''` for a single file) holds them. */
 export type Entries = ReadonlyMap<string, Uint8Array>
@@ -49,22 +50,14 @@ function gladDetail(changed: string[], entries: Entries): string {
   return parts.join(', ')
 }
 
-/** a `.gst` file's sheet name (`#sheet name=…`, a JSON string when quoted) */
-function sheetName(bytes: Uint8Array | undefined): string | undefined {
-  const value = /^#sheet\b.*?\bname=("(?:[^"\\]|\\.)*"|\S+)/m.exec(text(bytes))?.[1]
-  if (value === undefined) return undefined
-  try {
-    return value.startsWith('"') ? (JSON.parse(value) as string) : value
-  } catch {
-    return value
-  }
-}
-
-/** `.gladsheet`: the sheets by name. */
-function gladsheetDetail(changed: string[], entries: Entries): string {
+/** `.gladsheet`: the sheets by name, a removed one by its name in the version before. */
+function gladsheetDetail(changed: string[], entries: Entries, previous: Entries): string {
   const names = changed
     .filter((entry) => /^sheets\/[^/]+\.gst$/.test(entry))
-    .map((entry) => sheetName(entries.get(entry)) ?? 'removed')
+    .map(
+      (entry) =>
+        gstSheetName(text(entries.get(entry))) ?? gstSheetName(text(previous.get(entry))) ?? entry,
+    )
   return names.length ? plural('sheet', 'sheets', [...new Set(names)]) : ''
 }
 
@@ -88,20 +81,41 @@ function gladdocDetail(changed: string[]): string {
 
 /**
  * What a save changed, in a few words: the pages, sheets or areas of a package from the
- * entries it changed (`changed`) and the document's entries now (`entries`); '' for a
- * single-file format or when nothing is known.
+ * entries it changed (`changed`), the document's entries now (`entries`) and, for what it
+ * removed, those of the version before (`previous`); '' for a single-file format or when
+ * nothing is known. Only the entries `summaryEntries` names are needed.
  */
-export function commitSummary(name: string, changed: readonly string[], entries: Entries): string {
+export function commitSummary(
+  name: string,
+  changed: readonly string[],
+  entries: Entries,
+  previous: Entries = new Map(),
+): string {
   const names = [...changed]
   switch (extension(name)) {
     case 'glad':
       return gladDetail(names, entries)
     case 'gladsheet':
-      return gladsheetDetail(names, entries)
+      return gladsheetDetail(names, entries, previous)
     case 'gladdoc':
       return gladdocDetail(names)
     default:
       return ''
+  }
+}
+
+/**
+ * The entries `commitSummary` reads, for reading no more of a version than it needs:
+ * `document.json` of a `.glad`, the changed sheet files of a `.gladsheet`, none otherwise.
+ */
+export function summaryEntries(name: string, changed: readonly string[]): string[] {
+  switch (extension(name)) {
+    case 'glad':
+      return ['document.json']
+    case 'gladsheet':
+      return changed.filter((entry) => /^sheets\/[^/]+\.gst$/.test(entry))
+    default:
+      return []
   }
 }
 

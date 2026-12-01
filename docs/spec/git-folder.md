@@ -27,8 +27,10 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   folder…** (`data-command="dialog.version-history.git-folder"`). It is the opt-in control and
   the only new place where the feature starts.
 - **What it asks.** The app's folder dialog (`pick_folder`, which grants the folder). The
-  folder must hold the document (itself or below it); any other folder is refused with
-  "Pick the folder that holds {name}, or a folder above it."
+  folder must hold the document (itself or below it); any other folder, and the document
+  folder itself or a folder in it (a package is never its own history), is refused before
+  anything is made, with "Pick the folder that holds {name}, or a folder above it." The
+  repository is always found from the document's folder, never from inside a package.
 - **One repository.** When the folder is inside a git repository already (`.git` in it or
   in a folder above it, as git finds it), that repository is used and nothing in it is
   changed by turning on. Otherwise the folder becomes a new repository: `.git` in it, and a
@@ -41,7 +43,8 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   first version.
 
 - **Stop keeping history** (owner decision, 2026-12-01): in the same dialog, for a document
-  in a git folder (`data-command="dialog.version-history.git-folder-stop"`). The app forgets
+  in a git folder, also when it has no version yet (its first one failed)
+  (`data-command="dialog.version-history.git-folder-stop"`). The app forgets
   the folder that holds the document (`git_folder_disable`): saves there no longer commit and
   keep local versions again, as anywhere else. The repository and its history stay as they
   are; turning on again picks them up. Clear all data (desktop.md, Updates and storage)
@@ -54,22 +57,41 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   ZIP form's entries, byte for byte (gladdoc.md, Folder form; the shared
   `writePackageFolder`). `.svg`, `.gladmusic` and every other format stay single files.
 - **The first save of a ZIP-form package** in a git folder replaces the file with the folder
-  of the same name: the platform writes the folder beside it under a dot-name
-  (`.report.gladdoc.gladoffice-unpack`, never read as a document), then the app removes the
-  file and renames the folder in one native step (`replace_with_folder`). The tab's file is
-  then the folder (`form: 'folder'`), as after a folder Save As. The ZIP file's last bytes
-  stay in the history when it was committed before.
+  of the same name, **only when the user agrees** (review fix, 2026-12-01): a plain Save asks
+  first (title and button **Save as folder**, "In this folder with history, {name} is kept as
+  a folder of the same name, so each change shows. Saving replaces the file {name} with that
+  folder."). Declined, the save writes the file as it is (a single-file version) and the tab
+  is not asked again this session; an AI's save never converts. Each document converts on its
+  own save, never a whole folder at once (owner answer 5). The replacement never loses the
+  file: the platform writes the folder into a new staging folder beside it
+  (`stage_folder`: `.report.gladdoc.gladoffice-unpack-<unique>`, made new, never read as a
+  document); then `replace_with_folder` renames the file aside
+  (`.report.gladdoc.gladoffice-original-<unique>`), renames the folder into its place, puts
+  the file back if that fails, and removes it only once the folder is in place; a failed
+  write removes the staging folder and leaves the file. The tab's file is then the folder
+  (`form: 'folder'`), as after a folder Save As.
 - **Each save is a commit**, made after the save has written the files, as a version is kept
-  today (version-history.md, What is kept): a save never waits for it, and a failure says so
-  in a notice ("Could not keep a version of {name}: {error}"). The commit holds **only the
-  document's own path** (its file, or its folder's files), never other changes in the
-  repository; git's index is updated for those paths, so `git status` shows them clean. A
-  save that changes no byte of the document makes no commit.
+  today (version-history.md, What is kept), and a failure says so in a notice ("Could not
+  keep a version of {name}: {error}"). **In order:** a save's write waits until the version
+  of the save before it on the same document is made (`planGitSave` settles after it), so a
+  commit always reads what its own save wrote. The commit holds **only the document's own
+  path** (its file, or its folder's files), never other changes in the repository. Its
+  entries change one by one: dot-files and dot-folders in a package (which the package code
+  never writes) stay as committed. Each file goes in **git's form**, its clean conversion
+  (`core.autocrlf`, the `.gitattributes` text, eol and filter settings), with its mode (an
+  executable stays executable), so `git status` shows it clean. Git's index takes the same
+  entries under git's index lock, read, changed and written in one go; its cached trees are
+  dropped; an index that cannot be read is an error, never replaced, and nothing is
+  committed. A save that changes no byte of the document makes no commit.
+- **Limits.** A document over the package limits (20,000 entries, 2 GiB) is refused for
+  history; one file's bytes are in memory at a time when it is committed.
 - **The author** is git's `user.name` and `user.email` when the repository's or the user's
   git configuration has them; otherwise `GladOffice` with an empty e-mail address.
 - **Not in the local store.** A document in a git folder keeps no IndexedDB version: its
   history is the repository's.
-- **Save As** out of a git folder, Export and copies make no commit, as they keep no version.
+- **Save As** commits where the save went: into a folder with history it is a version there
+  (the destination decides, checked after the write), out of one it keeps a local version.
+  Export and copies make no commit, as they keep no version.
 
 ### Messages
 
@@ -88,8 +110,9 @@ What changed, from the entries the save changed (`commitSummary`):
 - `.glad`: the pages by number in the document's order, `page 3` or `pages 2, 5`, from
   `pages/<name>.json` and the order in `document.json`; a page removed counts as
   `pages removed`; only `document.json` changed is `document`.
-- `.gladsheet`: the sheets by name, `sheet Budget` or `sheets Budget, Q2`, from
-  `sheets/<sid>.gst` and the names in `workbook.json`.
+- `.gladsheet`: the sheets by name, `sheet Budget` or `sheets Budget, Q2`, each from the
+  `#sheet` line of its `sheets/<sid>.gst` (`gstSheetName`, `@gladoffice/gladsheet/sniff`, the
+  codec's own `key=value` reader); a removed sheet by its name in the version before.
 - `.gladdoc`: the areas, in this order: `text` (`text/document.gdt`), `headers and footers`
   (another `text/` part), `comments`, `notes`, `styles`, `lists`, `pictures` (`media/`),
   `settings` (anything else).
@@ -109,7 +132,7 @@ Owner decision, 2026-12-01 (approved as extra UI):
 - **Settings › Ask for a note when saving** (`gladoffice.gitFolder.askNote`), off by default,
   shown in the desktop app once a folder has been turned on. On, every Save of a document
   in a git folder (not autosave, not an AI edit) asks as Save with note… does; Cancel there
-  cancels the save.
+  cancels the save. In the note's field Enter saves; the × and Cancel cancel.
 
 ## AI edits
 
@@ -121,12 +144,18 @@ Undo run of the panel is an edit like any other and is committed at the next sav
 
 **An outside agent's edit** (the bridge, MCP; owner decision, 2026-12-01) is committed at
 once as its own version, never folded into the next save: each `tab_execute` of a bridge
-caller tells the shell (`WorkspaceControlHost.outsideEdit`); once that agent's calls on the
-document have rested for 1.5 s (`OUTSIDE_EDIT_REST_MS`, so one burst of calls is one
-version), a tab in a git folder with changes saves with `AI: <agent> (<tools>)`, the agent
-being the connected clients' names (`outside agent` when unknown) and the tools it called
-(`outsideAiMessage`). An agent that saves the document itself in that time makes that save
-the version.
+caller that changed the document (`ToolExecution.mutated`; a read changes nothing and saves
+nothing) tells the shell (`WorkspaceControlHost.outsideEdit`). Once that agent's calls on
+the document have rested for 1.5 s (`OUTSIDE_EDIT_REST_MS`, so one burst of calls is one
+version), or at the latest 10 s after the first (`OUTSIDE_EDIT_MAX_MS`), or at once when its
+run on the tab ends (`outsideEditEnd`), a tab still in a git folder with changes saves with
+`AI: <agent> (<tools>)`, the agent being the connected clients' names (`outside agent` when
+unknown) and at most eight distinct tools it called (`outsideAiMessage`). An agent that
+saves the document itself in that time makes that save the version; an agent that writes
+the file itself and marks the tab saved (the CLI's `live save`, `document_mark_saved` with a
+path) has that file committed as its `AI: <agent> (save)` version when the path is in a
+folder with history (the native side keeps its grant rules). Edits the user made in the tab
+between an agent's calls are saved with that version.
 
 ## Version history in a git folder
 
@@ -137,14 +166,24 @@ The dialog of version-history.md, with its versions read from git:
   the generated message) in place of the size. A version's **note** (below) shows under it.
 - **What changed** (the "summary of what changed" of the owner's decision): the selected
   version's row shows one more line, the summary of what that version changed against the
-  version before it, worded as the messages are (`commitSummary`).
+  version before it, worded as the messages are (`commitSummary`), reading only the entries
+  those words need (`summaryEntries`: a `.glad`'s `document.json`, a `.gladsheet`'s changed
+  sheet files, of the version and, for what it removed, of the one before, `<id>^`), never
+  the whole document. The list reads the notes of the versions it shows only.
 - **Preview** opens the version's bytes in a new tab, as today; a package version is the
-  folder's entries at that commit packed into the ZIP form (`packPackage`).
+  folder's entries at that commit packed into the ZIP form (`packPackage`). A version over
+  the package limits is refused before anything of it is loaded (sizes from the object
+  headers).
 - **Compare with current**, where the editor compares (Docs, PDF), hands it those bytes.
-- **Restore** writes the version as the document now and commits it at once with
-  `Restore to <date time> version`; the tab reopens on it, saved. The versions after it stay
-  in the list, so a restore is undone by restoring the version before it. A tab with unsaved
-  changes first asks Save, Discard or Cancel, as today.
+- **Restore** (review fix, 2026-12-01: the user's only copy is never overwritten unasked): a
+  tab with unsaved changes first asks Save, Discard or Cancel, as closing does; then the user
+  confirms ("Replace {name} on disk with the version of {time}? What is on disk now is kept
+  as a version first.", button **Restore**). What is on disk now becomes a version first
+  (`Save: <name>`) unless a version holds it already (another app may have changed it); if
+  that fails nothing is written. Then the version is written and committed with
+  `Restore to <date time> version`, and only once that write succeeded does the tab reopen on
+  it, saved; a failed write leaves the tab as it was. The versions after it stay in the
+  list, so a restore is undone by restoring the version before it.
 - **Edit note…** (owner decision, 2026-12-01; approved extra UI): adds, changes or removes a
   short note on the selected version, in the same dialog frame as Save with note. Notes are
   **git notes** (`refs/notes/commits`): they survive, travel with the repository and change
@@ -180,11 +219,14 @@ that much each time." once per file and session. The save and the commit go ahea
   owner decision, 2026-12-01). The pinned version and its features are in `Cargo.toml`:
   no network or transport feature.
 - **Commands** (every one confined to a folder turned on, inside a granted folder):
-  `git_folder_enable(folder, document)`, `git_folder_disable(path)`, `git_folder_of(path)`, `git_changes(path)`,
-  `git_commit(path, message)`, `git_log(path)`, `git_read(path, version)` (the files, framed
-  as `u32` name length, name, `u32` size, bytes, little-endian), `git_compare(path, version)`,
-  `git_set_note(path, version, note)`, `git_folders()`; and `replace_with_folder(from, to)`
-  in `package_folders.rs`.
+  `git_folder_enable(folder, document)`, `git_folder_disable(path)`, `git_folder_of(path)`,
+  `git_changes(path)`, `git_commit(path, message)`, `git_log(path)`,
+  `git_read(path, version, entries?)` (a version is an id, `HEAD` or `<id>^`; the files,
+  framed as `u32` name length, name, `u32` size, bytes, little-endian),
+  `git_compare(path, version)`, `git_set_note(path, version, note)`, `git_folders()`; and
+  `stage_folder(path)` and `replace_with_folder(from, to)` in `package_folders.rs`. `gix`
+  has the `attributes` feature for git's clean conversion (about 1.6 MB with the rest;
+  desktop.md, Sizes, measured before it).
 - **Platform**: `Platform.gitFolder` (`GitFolderHost`, `packages/platform/src/types.ts`), the
   desktop app's only, in `tauri-git.ts`; `SaveOptions.unpack` asks a save of a ZIP-form
   package to replace its file with the folder (`unpackInPlace`).
@@ -203,8 +245,32 @@ that much each time." once per file and session. The save and the commit go ahea
 English in every dictionary for now (owner decision, 2026-12-01; the translations follow
 through the usual process, `tools/i18n-untranslated.mjs` lists them): `gitFolderEnable`,
 `gitFolderPickHolder`, `gitFolderLarge`, `saveWithNoteMenu`, `saveWithNote`, `saveNote`,
-`versionEditNote`, `versionNote`, `settingsAskNote`, `gitFolderDisable`. The messages themselves are always
-English, as git's own are.
+`versionEditNote`, `versionNote`, `settingsAskNote`, `gitFolderDisable`, `gitFolderUnpack`,
+`gitFolderUnpackConfirm`, `gitRestoreConfirm`. The messages themselves are always English,
+as git's own are.
+
+## Review (Codex, 2026-12-01, on 6ddd133346)
+
+All sixteen findings were checked; fixed as above unless noted:
+
+- P1 1 (conversion could delete the only copy) and P1 2 (Restore overwrote the disk file
+  unasked): fixed, Saving in a git folder and Version history in a git folder.
+- P2 3 (save and commit race), 6 (Save As), 7 (index read error), 8 (dot-files), 9 (clean
+  conversion and modes), 11 (unbounded agent bursts), 12 (a package as its own history
+  folder): fixed.
+- P2 4 (read-only agent calls saved the user's edits): fixed with `ToolExecution.mutated` and a
+  recheck of folder and changes when the save fires. **Not taken:** tying the save to the
+  mutation's revision. The editor reports its change counter after the tool's reply, so a
+  revision taken at the reply is not the mutation's, and the check would drop real AI edits;
+  the user's own edits between an agent's calls are saved with that version (AI edits).
+- P2 5 (CLI save skipped history): fixed in `markSaved`: a path in a folder with history is
+  committed; the native grant rules stay as they are, so no new destination is allowed.
+- P2 10 (large loads): fixed natively (entries read on demand, limits from object headers,
+  notes per listed version, one file at a time when committing). **Not taken:** streaming
+  the shell's side of a save. The saved bytes are the editor's capture, already in memory;
+  unpacking them once more for entry sizes and the summary stays within the package limits.
+- P3 13–16: fixed (Stop in the empty state, Enter in the note field, removed sheet names and
+  the shared `#sheet` reader, and tests that run the real save, restore and stop flows).
 
 ## Owner answers (2026-12-01)
 
@@ -231,6 +297,21 @@ Native (`cargo test`, `git_folder.rs`, `git_gix.rs`):
 - `paths_outside_a_folder_turned_on_are_refused`
 - `stopping_forgets_the_folder_and_keeps_its_history`
 - `replace_with_folder_swaps_the_file_for_the_folder`
+- `a_failed_replace_leaves_the_file_where_it_was`
+- `tracked_dot_files_in_a_package_are_kept_by_its_saves`
+- `files_are_committed_in_gits_form_and_mode`
+- `an_index_that_cannot_be_read_is_never_replaced`
+- `the_document_is_never_its_own_history_folder`
+
+Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
+
+- `a save in a git folder commits with the generated message and keeps no local version`
+- `a save outside a git folder keeps a local version as before`
+- `Save As commits in the destination's history folder`
+- `a save's write waits for the version of the save before it`
+- `a ZIP package becomes its folder only when the user agrees; an AI save never converts it`
+- `Restore asks first, keeps what is on disk as a version, and reopens only after the write`
+- `Stop keeping history: later saves keep local versions and the history stays`
 
 Shell (`apps/web/tests/git-folder-messages.test.ts`):
 
@@ -245,6 +326,15 @@ Shell (`apps/web/tests/git-folder-commit.test.ts`):
 - `a large changed file is reported once`
 - `an AI run that changed the document is committed with its instruction`
 - `an outside agent's calls on a document become one version once they rest`
+- `a busy outside agent still gets a version within the longest wait, naming a few tools`
+
+Dialogs (`apps/web/tests/components/dialog-frame.test.ts`):
+
+- `Enter in a note's field saves the note; the header's close and Cancel cancel it`
+
+Gladsheet (`packages/gladsheet/tests/sniff.test.ts`):
+
+- `a sheet name is read from the #sheet line as the codec writes it`
 
 Control (`apps/web/tests/control.test.ts`):
 
@@ -254,6 +344,7 @@ Dialog (`apps/web/tests/components/version-history-git.test.ts`):
 
 - `in a git folder the dialog lists the versions with their messages, notes and what changed`
 - `Stop keeping history turns the folder off and keeps its versions`
+- `a history folder with no version yet still offers Stop keeping history`
 - `a file on disk outside a git folder offers Keep history in a folder`
 
 File menu (`packages/ui/tests/file-menu.test.ts`):

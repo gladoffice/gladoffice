@@ -9,11 +9,18 @@ import { currentLang, t } from '../i18n/runtime.svelte'
 import { formatBytes } from '../file-kind'
 import { messageForError } from '../lib/error-message'
 import { notify } from '../lib/notices.svelte'
-import { askText } from '../lib/dialogs.svelte'
+import { askClose, askConfirm, askText } from '../lib/dialogs.svelte'
 import type { Tab } from '../lib/workspace/state.svelte'
 import { fileMenuState, reopenTab } from '../lib/workspace/tabs'
 import { type GitSave, commitSaved, gitSavePlan } from './commit'
-import { aiMessage, commitSummary, outsideAiMessage, restoreMessage } from './messages'
+import {
+  aiMessage,
+  commitSummary,
+  outsideAiMessage,
+  restoreMessage,
+  saveMessage,
+  summaryEntries,
+} from './messages'
 import { outsideEdits, watchAiEdits } from './ai-commits'
 import { pageBridge } from '../lib/page-bridge.svelte'
 
@@ -21,6 +28,8 @@ export { askNoteOnSave } from './prefs'
 
 const host = () => platform.gitFolder
 const pathOf = (tab: Tab) => (tab.file ? platform.files.path?.(tab.file.id) : undefined)
+/** the save module imports this one lazily; this one imports it back on use */
+const saveModule = () => import('../lib/workspace/save')
 
 /** The tab is in a git folder, or no longer: its File menu offers Save with note… then. */
 function mark(tab: Tab, inside: boolean): void {
@@ -29,13 +38,53 @@ function mark(tab: Tab, inside: boolean): void {
   if (tab.mounted) tab.send({ type: 'file-menu', ...fileMenuState(tab) })
 }
 
-/** Where the tab's next save goes in a git folder, if it is in one (and its mark). */
+/**
+ * Each document's version work in order (docs/spec/git-folder.md, Saving): a commit reads
+ * what is on disk, so the next save's write waits for the commit before it.
+ */
+const queues = new Map<string, Promise<unknown>>()
+function queued<T>(path: string, run: () => Promise<T>): Promise<T> {
+  const next = (queues.get(path) ?? Promise.resolve()).catch(() => undefined).then(run)
+  const settled = next.catch(() => undefined)
+  queues.set(path, settled)
+  void settled.then(() => {
+    if (queues.get(path) === settled) queues.delete(path)
+  })
+  return next
+}
+/** settles once every version operation queued for `path` has */
+const settled = (path: string) => queues.get(path) ?? Promise.resolve()
+
+/**
+ * Where the tab's next save goes in a git folder, if it is in one (and its mark); it settles
+ * only once the version of the tab's previous save is made, so the write comes after it.
+ */
 export async function planGitSave(tab: Tab): Promise<GitSave | undefined> {
   const git = host()
   if (!git || !tab.file) return undefined
   const plan = await gitSavePlan(git, pathOf(tab), tab.file).catch(() => undefined)
   mark(tab, !!plan)
+  if (plan) await settled(plan.path)
   return plan
+}
+
+/** tabs whose user kept their ZIP file this session */
+const keptAsFile = new WeakSet<Tab>()
+
+/**
+ * The first save of a ZIP package in a git folder replaces the file with its folder: only
+ * when the user agrees (an AI's save never converts). False keeps the file as it is.
+ */
+export async function confirmUnpack(tab: Tab, agent: boolean): Promise<boolean> {
+  if (agent || keptAsFile.has(tab)) return false
+  const name = tab.file?.name ?? tab.title
+  const agreed = await askConfirm({
+    title: t('gitFolderUnpack'),
+    message: t('gitFolderUnpackConfirm', { name }),
+    confirm: t('gitFolderUnpack'),
+  })
+  if (!agreed) keptAsFile.add(tab)
+  return agreed
 }
 
 /** Save with note…, or every save with Settings › Ask for a note: the note, or undefined. */
@@ -51,13 +100,18 @@ export function commitTabSave(
   const git = host()
   if (!git) return Promise.resolve(undefined)
   const lang = htmlLang(currentLang())
-  return commitSaved(git, plan.path, saved, {
-    ...options,
-    large: (name, size) =>
-      notify(() => t('gitFolderLarge', { name, size: formatBytes(size, lang) }), false, undefined, {
-        stay: true,
-      }),
-  }).catch((error: unknown) => {
+  return queued(plan.path, () =>
+    commitSaved(git, plan.path, saved, {
+      ...options,
+      large: (name, size) =>
+        notify(
+          () => t('gitFolderLarge', { name, size: formatBytes(size, lang) }),
+          false,
+          undefined,
+          { stay: true },
+        ),
+    }),
+  ).catch((error: unknown) => {
     notify(() => t('versionKeepFailed', { name: saved.name, error: messageForError(error) }), true)
     return undefined
   })
@@ -86,14 +140,16 @@ export function watchTabAiEdits(
 }
 
 let outsideSave: ((tab: Tab, message: string) => unknown) | undefined
+const agentName = () => pageBridge.clients.join(', ')
 const outside = outsideEdits<Tab>((tab, tools) => {
+  // checked again when it fires: the tab may have left its folder or been saved meanwhile
   if (tab.inGitFolder && tab.dirty && !tab.closed)
-    void outsideSave?.(tab, outsideAiMessage(pageBridge.clients.join(', '), tools))
+    void outsideSave?.(tab, outsideAiMessage(agentName(), tools))
 })
 
 /**
- * An outside agent (the bridge, MCP) called `tool` on the tab: once its calls rest, a tab in
- * a git folder with changes saves as its own `AI:` version (docs/spec/git-folder.md, AI edits).
+ * An outside agent (the bridge, MCP) changed the tab with `tool`: once its calls rest, a tab
+ * in a git folder with changes saves as its own `AI:` version (docs/spec/git-folder.md).
  */
 export function noteOutsideEdit(
   tab: Tab,
@@ -101,7 +157,23 @@ export function noteOutsideEdit(
   save: (tab: Tab, message: string) => unknown,
 ): void {
   outsideSave = save
-  outside(tab, tool)
+  outside.note(tab, tool)
+}
+
+/** The outside agent's run on the tab ended: its pending edits become their version now. */
+export const endOutsideEdits = (tab: Tab): void => outside.end(tab)
+
+/**
+ * An outside agent saved the tab itself (the CLI's `live save`: it wrote `path` and marked the
+ * tab saved): a git folder there keeps that save as its `AI:` version.
+ */
+export async function commitOutsideSave(tab: Tab, path: string, file: OfficeFile): Promise<void> {
+  const git = host()
+  if (!git) return
+  const plan = await gitSavePlan(git, path, file).catch(() => undefined)
+  if (!plan) return
+  outside.end(tab)
+  await commitTabSave(plan, file, { message: outsideAiMessage(agentName(), ['save']) })
 }
 
 /** Stop keeping history (docs/spec/git-folder.md): saves no longer commit; the history stays. */
@@ -125,7 +197,10 @@ export async function readGitVersion(path: string, version: GitVersion): Promise
   return files.get('') ?? packPackage(files)
 }
 
-/** What a version changed against the one before it, worded as the messages are. */
+/**
+ * What a version changed against the one before it, worded as the messages are: reading
+ * only the entries the words need, of the version and (for what it removed) of its parent.
+ */
 export async function gitVersionSummary(
   path: string,
   name: string,
@@ -133,8 +208,14 @@ export async function gitVersionSummary(
 ): Promise<string> {
   const git = host()!
   const { added, changed, removed } = await git.compare(path, version.id)
-  const entries = await git.read(path, version.id)
-  return commitSummary(name, [...added, ...changed, ...removed], entries)
+  const all = [...added, ...changed, ...removed]
+  const wanted = summaryEntries(name, all)
+  const gone = wanted.filter((entry) => removed.includes(entry))
+  const [entries, previous] = await Promise.all([
+    wanted.length ? git.read(path, version.id, wanted) : new Map<string, Uint8Array>(),
+    gone.length ? git.read(path, `${version.id}^`, gone) : new Map<string, Uint8Array>(),
+  ])
+  return commitSummary(name, all, entries, previous)
 }
 
 /** Edit note… on a version: asks, then stores it; true when it changed. */
@@ -151,8 +232,11 @@ export async function editGitNote(path: string, version: GitVersion): Promise<bo
 }
 
 /**
- * Restore in a git folder: the tab reopens on the version (asking about unsaved changes
- * first), which is written and committed at once as `Restore to <time> version`.
+ * Restore in a git folder (docs/spec/git-folder.md, Version history): unsaved changes are
+ * saved or discarded first, as closing asks; the user confirms that the document on disk is
+ * replaced; what is on disk now becomes a version unless one holds it already (another app
+ * may have changed it); then the version is written and committed, and only after that write
+ * succeeded does the tab reopen on it. Any failure before the write leaves disk and tab alone.
  */
 export async function restoreGitVersion(
   tab: Tab,
@@ -160,15 +244,30 @@ export async function restoreGitVersion(
   version: GitVersion,
   time: string,
 ): Promise<Tab | undefined> {
+  const git = host()
   const own = tab.file
-  if (!own) return undefined
+  if (!git || !own) return undefined
+  if (tab.dirty) {
+    const answer = await askClose(tab.title, tab.kind)
+    if (answer === 'cancel') return undefined
+    if (answer === 'save' && !(await (await saveModule()).saveTab(tab))) return undefined
+  }
+  const agreed = await askConfirm({
+    title: t('versionRestore'),
+    message: t('gitRestoreConfirm', { name: tab.title, time }),
+    confirm: t('versionRestore'),
+  })
+  if (!agreed) return undefined
   const bytes = await readGitVersion(path, version)
-  const next = await reopenTab(tab, tab.kind, { ...own, bytes, lastModified: version.time })
-  if (!next || next === tab) return next
-  const saved = await platform.files.save({ ...own, bytes })
-  next.file = saved
-  next.inGitFolder = true
+  // what is on disk now is kept first; if that fails nothing is written
+  await queued(path, async () => {
+    if ((await git.changes(path)).length) await git.commit(path, saveMessage([{ name: own.name }]))
+  })
+  const saved = await queued(path, () => platform.files.save({ ...own, bytes }))
   await commitTabSave({ path, unpack: false }, saved, { message: restoreMessage(time) })
+  // the tab's changes were saved or discarded above: it closes without asking again
+  const next = await reopenTab(tab, tab.kind, saved, false, true)
+  if (next) next.inGitFolder = true
   return next
 }
 
@@ -189,7 +288,5 @@ export async function enableGitFolder(tab: Tab): Promise<boolean> {
     return false
   }
   mark(tab, true)
-  // the save module imports this one lazily; this one imports it back on use
-  const { saveTab } = await import('../lib/workspace/save')
-  return saveTab(tab)
+  return (await saveModule()).saveTab(tab)
 }

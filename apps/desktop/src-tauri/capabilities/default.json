@@ -25,6 +25,7 @@
     "allow-list-dir",
     "allow-make-dir",
     "allow-remove-path",
+    "allow-stage-folder",
     "allow-replace-with-folder",
     "allow-git-folders",
     "allow-git-folder-enable",

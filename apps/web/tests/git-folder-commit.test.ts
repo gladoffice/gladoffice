@@ -7,6 +7,7 @@ import { packPackage } from '@gladoffice/platform/package-folder'
 import type { AgentSessionSnapshot } from '@gladoffice/ai-web/agent-session'
 import { LARGE_FILE, commitSaved, gitSavePlan } from '../src/git-folder/commit'
 import {
+  OUTSIDE_EDIT_MAX_MS,
   OUTSIDE_EDIT_REST_MS,
   finishedAiEdit,
   outsideEdits,
@@ -124,16 +125,38 @@ it("an outside agent's calls on a document become one version once they rest", (
   vi.useFakeTimers()
   try {
     const edited = vi.fn()
-    const note = outsideEdits<string>(edited, OUTSIDE_EDIT_REST_MS)
-    note('deck', 'design_apply')
+    const edits = outsideEdits<string>(edited, OUTSIDE_EDIT_REST_MS)
+    edits.note('deck', 'design_apply')
     vi.advanceTimersByTime(OUTSIDE_EDIT_REST_MS - 1)
-    note('deck', 'design_apply')
-    note('report', 'docs_apply')
+    edits.note('deck', 'design_apply')
+    edits.note('report', 'docs_apply')
     expect(edited).not.toHaveBeenCalled()
     vi.advanceTimersByTime(OUTSIDE_EDIT_REST_MS)
-    expect(edited).toHaveBeenCalledWith('deck', ['design_apply', 'design_apply'])
+    // distinct tools, once each
+    expect(edited).toHaveBeenCalledWith('deck', ['design_apply'])
     expect(edited).toHaveBeenCalledWith('report', ['docs_apply'])
     expect(edited).toHaveBeenCalledTimes(2)
+    // the end of the agent's run makes the version at once
+    edits.note('deck', 'design_set')
+    edits.end('deck')
+    expect(edited).toHaveBeenLastCalledWith('deck', ['design_set'])
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('a busy outside agent still gets a version within the longest wait, naming a few tools', () => {
+  vi.useFakeTimers()
+  try {
+    const edited = vi.fn()
+    const edits = outsideEdits<string>(edited, OUTSIDE_EDIT_REST_MS, OUTSIDE_EDIT_MAX_MS)
+    // a call every second never rests
+    for (let at = 0; at < OUTSIDE_EDIT_MAX_MS; at += 1000) {
+      edits.note('deck', `tool${at / 1000}`)
+      vi.advanceTimersByTime(1000)
+    }
+    expect(edited).toHaveBeenCalledOnce()
+    expect(edited.mock.calls[0]![1]).toHaveLength(8)
   } finally {
     vi.useRealTimers()
   }

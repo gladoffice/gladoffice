@@ -43,7 +43,9 @@ tauri-plugin-updater = { version = "2", default-features = false, features = ["r
 # user to install. Only the object database, references and the index: no network or
 # transport features (remote sync is Beta). 0.90 is the newest release that builds on the
 # crate's rust-version (0.91 needs 1.95).
-gix = { version = "=0.90.0", default-features = false, features = ["sha1", "index"] }
+# `attributes` brings git's clean conversion (core.autocrlf, .gitattributes text and eol,
+# configured filters), so a file is committed in the form git itself would commit.
+gix = { version = "=0.90.0", default-features = false, features = ["sha1", "index", "attributes"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

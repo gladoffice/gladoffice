@@ -3,7 +3,7 @@
 // what the save changed, its message, and the large-file notice. No shell state here.
 import type { GitFolderHost, OfficeFile } from '@gladoffice/platform'
 import { unpackPackage } from '@gladoffice/platform/package-folder'
-import { commitSummary, saveMessage, withNote } from './messages'
+import { commitSummary, saveMessage, summaryEntries, withNote } from './messages'
 
 /** A changed file over this size is reported once (docs/spec/git-folder.md, Large media). */
 export const LARGE_FILE = 50 * 1024 * 1024
@@ -56,8 +56,15 @@ export async function commitSaved(
     reported.add(key)
     options.large?.(entry ? `${saved.name}/${entry}` : saved.name, size)
   }
-  const message =
-    options.message ??
-    saveMessage([{ name: saved.name, detail: commitSummary(saved.name, changes, entries) }])
+  let message = options.message
+  if (message === undefined) {
+    // what the save removed is named from the last version, reading only those entries
+    const gone = summaryEntries(saved.name, changes).filter((entry) => !entries.has(entry))
+    const previous = gone.length
+      ? await host.read(path, 'HEAD', gone).catch(() => new Map<string, Uint8Array>())
+      : new Map<string, Uint8Array>()
+    const detail = commitSummary(saved.name, changes, entries, previous)
+    message = saveMessage([{ name: saved.name, detail }])
+  }
   return host.commit(path, options.note ? withNote(options.note, message) : message)
 }

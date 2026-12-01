@@ -47,7 +47,9 @@ pub trait GitStore: Send + Sync {
     /// The versions that changed the document, newest first, at most `limit`.
     fn log(&self, document: &Path, limit: usize) -> Result<Vec<Version>, String>;
     /// The document's files at a version.
-    fn read(&self, document: &Path, version: &str) -> Result<Files, String>;
+    /// The document's files at a version (`HEAD`: the last one), or only `entries`; refused
+    /// past the package limits before anything is loaded.
+    fn read(&self, document: &Path, version: &str, entries: Option<&[String]>) -> Result<Files, String>;
     /// What a version changed against the version before it.
     fn compare(&self, document: &Path, version: &str) -> Result<Comparison, String>;
     /// A version's note; an empty one removes it.
@@ -74,7 +76,7 @@ impl GitStore for Unavailable {
     fn log(&self, _: &Path, _: usize) -> Result<Vec<Version>, String> {
         Err(UNAVAILABLE.into())
     }
-    fn read(&self, _: &Path, _: &str) -> Result<Files, String> {
+    fn read(&self, _: &Path, _: &str, _: Option<&[String]>) -> Result<Files, String> {
         Err(UNAVAILABLE.into())
     }
     fn compare(&self, _: &Path, _: &str) -> Result<Comparison, String> {
@@ -121,7 +123,11 @@ impl GitFolders {
 
     /// Turn on `folder` for `document`, which must be in it; the repository's working folder.
     pub fn enable(&self, folder: &str, document: &str) -> Result<String, String> {
-        if !granted_paths::inside(document, &[PathBuf::from(folder)]) {
+        // the folder holds the document, and is never the document folder itself (or in it),
+        // which cannot be its own history: refused before anything is made
+        if !granted_paths::inside(document, &[PathBuf::from(folder)])
+            || granted_paths::inside(folder, &[PathBuf::from(document)])
+        {
             return Err("The folder does not hold the document.".into());
         }
         let root = self.store.open_or_init(Path::new(folder))?;
@@ -252,9 +258,11 @@ pub fn git_read(
     git: State<'_, GitFolders>,
     path: String,
     version: String,
+    entries: Option<Vec<String>>,
 ) -> Result<Response, String> {
     granted(&grants, &path)?;
-    Ok(Response::new(frame(&git.store().read(&git.document(&path)?, &version)?)))
+    let files = git.store().read(&git.document(&path)?, &version, entries.as_deref())?;
+    Ok(Response::new(frame(&files)))
 }
 
 #[tauri::command]
@@ -298,7 +306,7 @@ mod tests {
         fn log(&self, _: &Path, _: usize) -> Result<Vec<Version>, String> {
             Ok(vec![])
         }
-        fn read(&self, _: &Path, _: &str) -> Result<Files, String> {
+        fn read(&self, _: &Path, _: &str, _: Option<&[String]>) -> Result<Files, String> {
             Ok(vec![])
         }
         fn compare(&self, _: &Path, _: &str) -> Result<Comparison, String> {
@@ -321,6 +329,10 @@ mod tests {
         let (project, document, elsewhere) =
             (project.to_str().unwrap(), document.to_str().unwrap(), elsewhere.to_str().unwrap());
         assert!(folders.enable(project, elsewhere).is_err(), "the folder must hold the document");
+        // the document folder itself, or a folder in it, is never its own history folder
+        assert!(folders.enable(document, document).is_err());
+        assert!(folders.enable(&format!("{document}/text"), document).is_err());
+        assert!(folders.folders().is_empty());
         assert!(folders.document(document).is_err());
         folders.enable(project, document).unwrap();
         assert_eq!(folders.folder_of(document).as_deref(), Some(project));

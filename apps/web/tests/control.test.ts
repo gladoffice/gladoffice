@@ -822,6 +822,14 @@ describe('workspace control', () => {
       await bridge.call('tab_execute', { tabId: 'b', tool: 'append', input: {} }),
     ).toMatchObject({ ok: true })
     expect(outsideEdit).toHaveBeenCalledWith('b', 'append')
+    // a call that changed nothing (a read) is no edit
+    const surface = await withHook.surface('b')
+    vi.mocked(surface!.execute).mockResolvedValueOnce({
+      ok: true,
+      value: { output: 'read', summary: 'Read' },
+    })
+    await bridge.call('tab_execute', { tabId: 'b', tool: 'design_read', input: {} })
+    expect(outsideEdit).toHaveBeenCalledTimes(1)
     const dock = createWorkspaceControl(withHook, { caller: 'dock', tabId: 'b' })
     await dock.call('tab_execute', { tabId: 'b', tool: 'append', input: {} })
     expect(outsideEdit).toHaveBeenCalledTimes(1)

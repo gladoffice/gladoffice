@@ -464,18 +464,24 @@ export function tauriPlatformOptions(): PlatformOptions {
 
 /**
  * A package's ZIP file replaced by its folder form (docs/spec/git-folder.md, Saving): the
- * folder is written beside it under a dot-name, then the app swaps the two in one step.
+ * folder is written into a new staging folder beside it, then the app sets the file aside,
+ * moves the folder in and only then removes the file; a failure leaves the file in place
+ * and removes the staging folder.
  */
 async function unpackInPlace(
   handle: BrowserFileHandle,
   bytes: Uint8Array,
 ): Promise<DirectoryHandleLike> {
   const path = (handle as PathHandle).path
-  const beside = path.replace(/([^\\/]+)$/, '.$1.gladoffice-unpack')
-  await invoke<void>('make_dir', { path: beside })
-  const { writeFolderHandle } = await import('./package-folder')
-  await writeFolderHandle(await pathDirectoryHandle(beside), bytes)
-  await invoke<void>('replace_with_folder', { from: beside, to: path })
+  const staged = await invoke<string>('stage_folder', { path })
+  try {
+    const { writeFolderHandle } = await import('./package-folder')
+    await writeFolderHandle(await pathDirectoryHandle(staged), bytes)
+    await invoke<void>('replace_with_folder', { from: staged, to: path })
+  } catch (error) {
+    await invoke<void>('remove_path', { path: staged }).catch(() => undefined)
+    throw error
+  }
   return pathDirectoryHandle(path)
 }
 

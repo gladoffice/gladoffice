@@ -579,8 +579,11 @@ export interface GitFolderHost {
   commit(path: string, message: string): Promise<string | null>
   /** its versions, newest first */
   log(path: string): Promise<GitVersion[]>
-  /** its files at a version, by entry name (`''` for a single file) */
-  read(path: string, version: string): Promise<Map<string, Uint8Array>>
+  /**
+   * its files at a version (`HEAD`: the last one), by entry name (`''` for a single file), or
+   * only `entries`; refused past the package limits before anything is loaded
+   */
+  read(path: string, version: string, entries?: string[]): Promise<Map<string, Uint8Array>>
   compare(path: string, version: string): Promise<GitComparison>
   /** an empty note removes it */
   setNote(path: string, version: string, note: string): Promise<void>

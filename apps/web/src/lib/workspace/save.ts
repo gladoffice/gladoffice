@@ -369,12 +369,12 @@ export async function saveTab(
             ? askSaveFormat(tab.title, tab.saveFormats!, preselected, tab.kind, fontsChoice)
             : askSaveFormat(tab.title, tab.saveFormats!, preselected, tab.kind))
         : undefined
-    // a plain Save in a git folder is a version there, maybe with a note (git-folder.md)
-    const git =
-      !saveAs && !format && !viewer && tab.file && platform.gitFolder
-        ? await import('../../git-folder/shell')
-        : undefined
-    const plan = await git?.planGitSave(tab)
+    // a save in a git folder is a version there, maybe with a note (git-folder.md); a plain
+    // Save plans it now (its write waits for the previous version, its ZIP file becomes its
+    // folder only when the user agrees), any save commits where it went
+    const git = !viewer && platform.gitFolder ? await import('../../git-folder/shell') : undefined
+    const plan = !saveAs && !format && tab.file ? await git?.planGitSave(tab) : undefined
+    if (plan?.unpack) plan.unpack = await git!.confirmUnpack(tab, !!options.agent)
     const asksNote =
       options.askNote || (!options.agent && options.message === undefined && git?.askNoteOnSave())
     const note = plan && asksNote ? await git!.askSaveNote() : undefined
@@ -467,9 +467,11 @@ export async function saveTab(
     )
     notify(savedNotice(result, saved.name))
     for (const notice of notices) notify(notice)
-    // in a git folder the version is a commit, not a copy on this device (git-folder.md)
-    if (git && plan && !changedFormat)
-      void git.commitTabSave(plan, saved, {
+    // in a git folder the version is a commit, not a copy on this device (git-folder.md):
+    // the folder of where the save went, a Save As's destination included
+    const landed = git ? await git.planGitSave(tab) : undefined
+    if (git && landed)
+      void git.commitTabSave(landed, saved, {
         ...(options.message !== undefined ? { message: options.message } : {}),
         ...(note ? { note } : {}),
       })

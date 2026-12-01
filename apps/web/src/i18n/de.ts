@@ -751,6 +751,11 @@ export default {
   versionNote: 'Note',
   settingsAskNote: 'Ask for a note when saving',
   gitFolderDisable: 'Stop keeping history',
+  gitFolderUnpack: 'Save as folder',
+  gitFolderUnpackConfirm:
+    'In this folder with history, {name} is kept as a folder of the same name, so each change shows. Saving replaces the file {name} with that folder.',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? What is on disk now is kept as a version first.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Schriftarten einbetten',
   fontEmbedList: 'Einzubettende Schriftarten',

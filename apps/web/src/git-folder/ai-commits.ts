@@ -27,26 +27,45 @@ export function finishedAiEdit(before: Runs, after: Runs): string | undefined {
 
 /** An outside agent's calls on one document count as one edit once they rest this long. */
 export const OUTSIDE_EDIT_REST_MS = 1500
+/** …or at the latest this long after the first of them, however busy the agent is. */
+export const OUTSIDE_EDIT_MAX_MS = 10_000
+/** The distinct tools a message names at most. */
+const OUTSIDE_TOOLS = 8
 
 /**
- * An outside agent's edits (the bridge, MCP; docs/spec/git-folder.md, AI edits): its calls
- * on a document are gathered until they rest, then `edited` gets the tools it called, so
- * each burst of calls is one version right after it.
+ * An outside agent's edits (the bridge, MCP; docs/spec/git-folder.md, AI edits): its
+ * mutating calls on a document are gathered until they rest (or the longest wait passes, or
+ * `end` says the agent's run ended), then `edited` gets the distinct tools it called, so each
+ * burst of calls is one version right after it.
  */
 export function outsideEdits<K>(
   edited: (key: K, tools: string[]) => void,
   rest = OUTSIDE_EDIT_REST_MS,
-): (key: K, tool: string) => void {
-  const pending = new Map<K, { tools: string[]; timer: ReturnType<typeof setTimeout> }>()
-  return (key, tool) => {
+  longest = OUTSIDE_EDIT_MAX_MS,
+  now: () => number = Date.now,
+): { note(key: K, tool: string): void; end(key: K): void } {
+  const pending = new Map<
+    K,
+    { tools: Set<string>; first: number; timer: ReturnType<typeof setTimeout> }
+  >()
+  const end = (key: K) => {
     const entry = pending.get(key)
-    if (entry) clearTimeout(entry.timer)
-    const tools = [...(entry?.tools ?? []), tool]
-    const timer = setTimeout(() => {
-      pending.delete(key)
-      edited(key, tools)
-    }, rest)
-    pending.set(key, { tools, timer })
+    if (!entry) return
+    clearTimeout(entry.timer)
+    pending.delete(key)
+    edited(key, [...entry.tools])
+  }
+  return {
+    note(key, tool) {
+      const entry = pending.get(key)
+      if (entry) clearTimeout(entry.timer)
+      const tools = entry?.tools ?? new Set<string>()
+      if (tools.size < OUTSIDE_TOOLS) tools.add(tool)
+      const first = entry?.first ?? now()
+      const wait = Math.max(0, Math.min(rest, first + longest - now()))
+      pending.set(key, { tools, first, timer: setTimeout(() => end(key), wait) })
+    },
+    end,
   }
 }
 

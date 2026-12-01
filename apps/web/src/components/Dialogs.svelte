@@ -204,6 +204,12 @@
           type="text"
           maxlength="200"
           bind:value={dialogs.confirm.field.value}
+          onkeydown={(event) => {
+            // Enter is the dialog's primary action, never the header's close (git-folder.md)
+            if (event.key !== 'Enter' || event.isComposing) return
+            event.preventDefault()
+            confirmDialog?.close('confirm')
+          }}
         /></label
       >
     {:else}

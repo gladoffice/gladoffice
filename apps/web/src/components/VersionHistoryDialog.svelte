@@ -244,11 +244,18 @@
     </div>
   {:else if rows}
     <p class="version-none">{t('versionsNone')}</p>
-    {#if canTurnOn}
+    {#if canTurnOn || gitPath}
       <div class="gladoffice-dialog-actions">
-        <button type="button" data-command="dialog.version-history.git-folder" onclick={turnOn}
-          >{t('gitFolderEnable')}</button
-        >
+        {#if canTurnOn}
+          <button type="button" data-command="dialog.version-history.git-folder" onclick={turnOn}
+            >{t('gitFolderEnable')}</button
+          >
+        {:else}
+          <!-- a folder with history but no version yet (its first one failed) can stop too -->
+          <button type="button" data-command="dialog.version-history.git-folder-stop" onclick={stop}
+            >{t('gitFolderDisable')}</button
+          >
+        {/if}
       </div>
     {/if}
   {/if}

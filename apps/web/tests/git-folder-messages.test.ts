@@ -7,6 +7,7 @@ import {
   outsideAiMessage,
   restoreMessage,
   saveMessage,
+  summaryEntries,
   withNote,
 } from '../src/git-folder/messages'
 
@@ -38,6 +39,21 @@ it('a save names the document and the pages, sheets or areas it changed', () => 
   expect(commitSummary('book.gladsheet', ['sheets/k3f9qa.gst', 'styles/a.txt'], book)).toBe(
     'sheet Budget',
   )
+  // removed sheets are named from the version before, each by its own name
+  const before = entries({
+    'sheets/q1aaaa.gst': '#gst 1\n#sheet name=Q1 order=500\n',
+    'sheets/q2aaaa.gst': '#gst 1\n#sheet name=Q2 order=600\n',
+  })
+  const removedAndEdited = ['sheets/q1aaaa.gst', 'sheets/q2aaaa.gst', 'sheets/k3f9qa.gst']
+  expect(commitSummary('book.gladsheet', removedAndEdited, book, before)).toBe(
+    'sheets Q1, Q2, Budget',
+  )
+  // only the entries the words need are read
+  expect(summaryEntries('book.gladsheet', ['styles/a.txt', 'sheets/q1aaaa.gst'])).toEqual([
+    'sheets/q1aaaa.gst',
+  ])
+  expect(summaryEntries('deck.glad', ['pages/a.json', 'media/x.png'])).toEqual(['document.json'])
+  expect(summaryEntries('report.gladdoc', ['text/document.gdt'])).toEqual([])
 
   expect(
     commitSummary(
