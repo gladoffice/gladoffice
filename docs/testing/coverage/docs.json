@@ -444,9 +444,7 @@
         "packages/docs-core/src/ai/table-ops.ts",
         "packages/docs-core/src/ai/field-ops.ts",
         "packages/docs-core/src/ai/model3d-op-catalog.ts",
-        "packages/docs-core/src/ai/list-ops.ts",
-        "packages/docs-core/src/ai/tab-ops.ts",
-        "packages/docs-core/src/ai/table-row-ops.ts"
+        "packages/docs-core/src/ai/more-op-catalog.ts"
       ],
       "pattern": "name: '([a-z]+[A-Z]\\w*)',(?:(?!hidden: true)[\\s\\S])*?(?:validate|\\n\\s*\\},)",
       "prefix": "ai.",
@@ -6658,7 +6656,7 @@
     {
       "id": "ai.setTableRowHeight",
       "surface": "ai-op",
-      "defined": "packages/docs-core/src/ai/table-row-ops.ts:59",
+      "defined": "packages/docs-core/src/ai/more-op-catalog.ts:50",
       "tests": [
         "apps/docs/tests/ai-tabs-rows-ops.test.ts › setTableRowHeight sets and clears row heights like Table Properties, and Undo run restores",
         "packages/cli/tests/docx-list-ops.test.ts › docs apply writes tab stops and row heights"
@@ -6669,7 +6667,7 @@
     {
       "id": "ai.setTabStops",
       "surface": "ai-op",
-      "defined": "packages/docs-core/src/ai/tab-ops.ts:128",
+      "defined": "packages/docs-core/src/ai/more-op-catalog.ts:45",
       "tests": [
         "apps/docs/tests/ai-tabs-rows-ops.test.ts › setTabStops sets, changes and removes tab stops like the Tabs dialog, and Undo run restores",
         "apps/docs/tests/ai-tabs-rows-ops.test.ts › setTabStops writes a removed style stop as a clear and names the stops when nothing is at a position",
@@ -6681,7 +6679,7 @@
     {
       "id": "ai.setListLevel",
       "surface": "ai-op",
-      "defined": "packages/docs-core/src/ai/list-ops.ts:260",
+      "defined": "packages/docs-core/src/ai/more-op-catalog.ts:25",
       "tests": [
         "apps/docs/tests/ai-tabs-rows-ops.test.ts › setListLevel moves list items to a level like Change List Level, and Undo run restores"
       ],
@@ -6691,7 +6689,7 @@
     {
       "id": "ai.defineList",
       "surface": "ai-op",
-      "defined": "packages/docs-core/src/ai/list-ops.ts:273",
+      "defined": "packages/docs-core/src/ai/more-op-catalog.ts:30",
       "tests": [
         "apps/docs/tests/shared-agent-lists.test.ts › defineList makes a multilevel list the live editor numbers at once, and Undo run removes it",
         "packages/cli/tests/docx-list-ops.test.ts › docs apply writes defineList, setNumberingValue and editListLevel into numbering.xml"
@@ -6702,7 +6700,7 @@
     {
       "id": "ai.editListLevel",
       "surface": "ai-op",
-      "defined": "packages/docs-core/src/ai/list-ops.ts:302",
+      "defined": "packages/docs-core/src/ai/more-op-catalog.ts:35",
       "tests": [
         "apps/docs/tests/shared-agent-lists.test.ts › editListLevel rewrites a level of the list definition and the markers follow",
         "packages/cli/tests/docx-list-ops.test.ts › docs apply writes defineList, setNumberingValue and editListLevel into numbering.xml"
@@ -6713,7 +6711,7 @@
     {
       "id": "ai.setNumberingValue",
       "surface": "ai-op",
-      "defined": "packages/docs-core/src/ai/list-ops.ts:318",
+      "defined": "packages/docs-core/src/ai/more-op-catalog.ts:40",
       "tests": [
         "apps/docs/tests/shared-agent-lists.test.ts › setNumberingValue restarts, continues and sets the value like the numbering dialog",
         "apps/docs/tests/ai-tabs-rows-ops.test.ts › list definitions are not offered without the store access",

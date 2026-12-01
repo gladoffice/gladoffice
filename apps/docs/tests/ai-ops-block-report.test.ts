@@ -163,7 +163,7 @@ describe('nodeType docParagraph', () => {
   })
 
   it('the ops guide steers all body text to nodeType docParagraph', async () => {
-    const { OPS_GUIDE } = await import('@gladoffice/docs-core/ai/protocol')
+    const OPS_GUIDE = (await import('@gladoffice/docs-core/ai/protocol')).opsGuide()
     expect(OPS_GUIDE).toContain('"Set all body text to Georgia 11 pt"')
     expect(OPS_GUIDE).toContain('{"nodeType":"docParagraph"}')
     expect(OPS_GUIDE).toMatch(/a heading is not a docParagraph/)

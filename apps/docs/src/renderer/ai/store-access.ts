@@ -15,7 +15,6 @@ import { applyResolvedPageSetup, describeSection } from '@gladoffice/docs-core/a
 import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
 import { protectedNoteMarkBlock } from '@gladoffice/docs-core/ai/note-ops'
 import { type AiStyleInfo } from '@gladoffice/docs-core/ai/style-ops'
-import { pendingListAccess } from '@gladoffice/docs-core/ai/list-ops'
 import { paraIdLookup, type ParaIdLookup } from '@gladoffice/docs-core/ai/block-ids'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import { THEME_COLOR_PRESETS, THEME_FONT_PRESETS, THEME_PRESETS } from '../design-ribbon-model'
@@ -264,11 +263,11 @@ function accesses(
       // apply_ops { id } targets: the opened file's paragraph ids (agent-editors.md, Docs block ids)
       paraIdOf: (docxIndex) => paraIdsOf(file.doc?.parsed.blocks)(docxIndex),
       // pending list numbering, carried by the run's store step (docs-shared-agent.md, List numbering)
-      lists: pendingListAccess({
+      lists: {
         parsed: () => file.doc?.parsed.numbering,
         get: () => file.pendingNumbering,
         set: (next) => file.setPendingNumbering(next),
-      }),
+      },
       // A mode of the editor, not a document store: it switches at once, outside the
       // run's undo group, like Review › Track Changes (docs/spec/docs-shared-agent.md).
       ...(getTrackMode

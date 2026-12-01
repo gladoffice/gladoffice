@@ -11,7 +11,7 @@ import { parseDocx } from '@gladoffice/docx-engine'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import Docs from '../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
-import { MULTILEVEL_LIBRARY } from '../src/renderer/list-presets'
+import { MULTILEVEL_LIBRARY } from '../src/renderer/multilevel-library'
 import { stepFontSize } from '../src/renderer/font-sizes'
 import { testHost } from './helpers/docs-host'
 
@@ -182,7 +182,13 @@ it('a2 Increase Font Size steps 11 -> 12 -> 14 pt through the ribbon button, and
 it('a2 Multilevel list gallery turns the paragraph into a list whose saved definition is the preset', async () => {
   const { target, editor, button, click, save } = await docs('Multilevel item')
   await click(target.querySelector<HTMLButtonElement>('[data-paragraph-menu="multiLib"]')!)
-  await click(button('home.multiLib'))
+  // the multilevel library loads with its gallery
+  const first = await vi.waitFor(() => {
+    const found = button('home.multiLib')
+    expect(found).not.toBeNull()
+    return found
+  })
+  await click(first)
   const item = editor.state.doc.firstChild!
   expect(item.type.name).toBe('docListItem')
   expect(item.attrs).toMatchObject({ kind: 'ordered', ilvl: 0 })

@@ -4,7 +4,8 @@ import {
   type CustomNumberingLevel,
   type NumberingDef,
 } from '@gladoffice/docx-engine'
-import type { Op, OpDef, OpResult, RunEnv } from './ops'
+import type { Op, OpResult, RunEnv } from './ops'
+import type { MoreOpRun } from './more-op-catalog'
 import { validateShape } from './ops/validate'
 import {
   changedAttrs,
@@ -16,25 +17,25 @@ import {
   type TopBlock,
 } from './ops/targets'
 import { parseTwips } from './lengths'
+import { LIST_NUM_FMTS } from '../editor/list-formats'
 import {
-  LIST_NUM_FMTS,
-  fallbackLevel,
   nextNumId,
-  pendingNumberingDefs,
   previousListNumId,
   rewriteNumIdForward,
-  withLevelEdit,
-  type PendingNumbering,
+  type PendingNumberingPort,
 } from '../editor/pending-numbering'
+import { fallbackLevel, pendingNumberingDefs, withLevelEdit } from '../editor/numbering-overlay'
 
 /**
  * List levels and list definitions for apply_ops (docs/spec/docs-shared-agent.md, List
  * numbering): Change List Level, Define New Multilevel List / Number Format, Adjust List
- * Indents and Set Numbering Value. Levels are 0-based, as `docs read` shows them.
+ * Indents and Set Numbering Value. Levels are 0-based, as `docs read` shows them. Their
+ * names and signatures are in the catalog from first open (more-op-catalog.ts); this code
+ * loads on use.
  */
 
-/** The pending numbering of the open document, as the agent reaches it (AiDocExtras.lists) */
-export interface AiListAccess {
+/** The pending numbering of the open document, as the list ops use it */
+interface AiListAccess {
   /** the definition a numId numbers with now: the file's or one made since it opened */
   def(numId: string): NumberingDef | undefined
   /** a new list definition from these levels; its numId */
@@ -43,13 +44,6 @@ export interface AiListAccess {
   restart(numId: string, ilvl: number, value: number): string | null
   /** one level of the definition behind numId rewritten: every list sharing it changes */
   editLevel(numId: string, ilvl: number, patch: Partial<CustomNumberingLevel>): boolean
-}
-
-/** Where a pending numbering state lives: the controller's store (or its draft), the CLI's copy */
-export interface PendingNumberingPort {
-  parsed(): ReadonlyMap<string, NumberingDef> | undefined
-  get(): PendingNumbering
-  set(next: PendingNumbering): void
 }
 
 export function pendingListAccess(port: PendingNumberingPort): AiListAccess {
@@ -161,14 +155,24 @@ function definedLevels(specs: Array<Record<string, unknown>>): CustomNumberingLe
 const unavailable = (op: Op): Error =>
   new Error(`${op.op}: list definitions are not available here`)
 
+/** the pending numbering the op writes; an op that needs one fails without it */
+function listsOf(op: Op, env: RunEnv): AiListAccess {
+  if (!env.ctx.lists) throw unavailable(op)
+  return pendingListAccess(env.ctx.lists)
+}
+
 /** the first top-level list item the target matches */
-function firstListItem(op: Op, env: RunEnv): TopBlock & { numId: string; ilvl: number } {
+function firstListItem(
+  op: Op,
+  env: RunEnv,
+  lists: AiListAccess,
+): TopBlock & { numId: string; ilvl: number } {
   const hit = matchTarget(env.tr.doc, targetOf(op), env.sel).find(
     (b) => b.node.type.name === 'docListItem',
   )
   if (!hit) throw new Error(`${op.op}: the target holds no list item`)
   const numId = hit.node.attrs.numId as string | null
-  if (numId == null || !env.ctx.lists?.def(String(numId)))
+  if (numId == null || !lists.def(String(numId)))
     throw new Error(`${op.op}: the list at block ${hit.index} has no numbering definition`)
   return { ...hit, numId: String(numId), ilvl: Number(hit.node.attrs.ilvl) || 0 }
 }
@@ -197,14 +201,14 @@ function runSetListLevel(op: Op, env: RunEnv): OpResult {
 
 function runDefineList(op: Op, env: RunEnv): OpResult {
   const { tr, schema, ctx, sel } = env
-  if (!ctx.lists) throw unavailable(op)
+  const lists = listsOf(op, env)
   const matched = matchTarget(tr.doc, targetOf(op), sel)
   const protectedCount = matched.filter((b) => b.node.type.name === 'docProtected').length
   // headings keep their role, as setList leaves them
   const blocks = matched.filter((b) => ['docParagraph', 'docListItem'].includes(b.node.type.name))
   if (blocks.length === 0) return result(op, matched.length, 0, protectedCount)
   const levels = definedLevels(op.levels as Array<Record<string, unknown>>)
-  const numId = ctx.lists.create(levels)
+  const numId = lists.create(levels)
   const kind = levels[0].numFmt === 'bullet' ? 'bullet' : 'ordered'
   for (const b of blocks) {
     const item = b.node.type.name === 'docListItem'
@@ -223,19 +227,18 @@ function runDefineList(op: Op, env: RunEnv): OpResult {
 }
 
 function runEditListLevel(op: Op, env: RunEnv): OpResult {
-  if (!env.ctx.lists) throw unavailable(op)
-  const item = firstListItem(op, env)
+  const lists = listsOf(op, env)
+  const item = firstListItem(op, env, lists)
   const ilvl = op.level === undefined ? item.ilvl : Number(op.level)
-  env.ctx.lists.editLevel(item.numId, ilvl, levelPatch(op))
+  lists.editLevel(item.numId, ilvl, levelPatch(op))
   markChanged(env.tr, item.pos, env.ctx)
   return result(op, 1, 1)
 }
 
 function runSetNumberingValue(op: Op, env: RunEnv): OpResult {
   const { tr, ctx } = env
-  const lists = ctx.lists
-  if (!lists) throw unavailable(op)
-  const item = firstListItem(op, env)
+  const lists = listsOf(op, env)
+  const item = firstListItem(op, env, lists)
   let source = item.numId
   if (op.mode === 'continue') {
     const previous = previousListNumId(tr.doc, item.index, item.numId)
@@ -252,16 +255,9 @@ function runSetNumberingValue(op: Op, env: RunEnv): OpResult {
   return result(op, 1, 1)
 }
 
-const LEVEL_SIGNATURE =
-  'format?: "decimal"|"upperRoman"|"lowerLetter"|"bullet"|… (a number style of the define dialogs), text?: "%1." (level text; %1…%9 = level counters; a bullet\'s symbol), start?: n(≥0), indentLeft?, hanging?: twips|"0.5in"'
-
-export const LIST_OP_DEFS: OpDef[] = [
-  {
-    name: 'setListLevel',
-    signature:
-      '{ op: "setListLevel", target, level: n(0-8; 0 = top level, as docs read shows) }  // Change List Level: list items of the target move to that level; other blocks are left alone',
-    keys: ['level'],
-    target: 'required',
+/** checks and changes of the list ops, by name (their catalog entries: more-op-catalog.ts) */
+export const LIST_OP_RUNS: Record<string, MoreOpRun> = {
+  setListLevel: {
     validate(op, where) {
       const shape = validateShape(op, this, where)
       if (shape) return shape
@@ -269,11 +265,7 @@ export const LIST_OP_DEFS: OpDef[] = [
     },
     apply: runSetListLevel,
   },
-  {
-    name: 'defineList',
-    signature: `{ op: "defineList", target, levels: [{ ${LEVEL_SIGNATURE} }] (1-9, level 0 first) }  // Define New Multilevel List / Number Format: a new list definition; the target paragraphs become its items (list items keep their level, paragraphs start at 0, headings are skipped); levels not given continue the last one's format one indent step deeper`,
-    keys: ['levels'],
-    target: 'required',
+  defineList: {
     validate(op, where) {
       const shape = validateShape(op, this, where)
       if (shape) return shape
@@ -298,11 +290,7 @@ export const LIST_OP_DEFS: OpDef[] = [
     },
     apply: runDefineList,
   },
-  {
-    name: 'editListLevel',
-    signature: `{ op: "editListLevel", target, level?: n(0-8), ${LEVEL_SIGNATURE} }  // Adjust List Indents / Define on an existing list: rewrites one level (default: the first targeted item's) of the first targeted list item's definition; every list sharing that definition changes, as in Word`,
-    keys: ['level', ...LEVEL_KEYS],
-    target: 'required',
+  editListLevel: {
     validate(op, where) {
       const shape = validateShape(op, this, where)
       if (shape) return shape
@@ -314,12 +302,7 @@ export const LIST_OP_DEFS: OpDef[] = [
     },
     apply: runEditListLevel,
   },
-  {
-    name: 'setNumberingValue',
-    signature:
-      '{ op: "setNumberingValue", target, mode: "restart"|"continue", value?: n(≥0) }  // at the first targeted list item: restart = a new list from there starting at value (default 1); continue = join the list before it, a value then skips the count to it; later items of the same list follow',
-    keys: ['mode', 'value'],
-    target: 'required',
+  setNumberingValue: {
     validate(op, where) {
       const shape = validateShape(op, this, where)
       if (shape) return shape
@@ -334,4 +317,4 @@ export const LIST_OP_DEFS: OpDef[] = [
     },
     apply: runSetNumberingValue,
   },
-]
+}

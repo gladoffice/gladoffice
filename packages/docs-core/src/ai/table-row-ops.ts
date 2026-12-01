@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { Op, OpDef, OpResult, RunEnv } from './ops'
+import type { Op, OpResult, RunEnv } from './ops'
+import type { MoreOpRun } from './more-op-catalog'
 import { checkHex, normalizeHex, validateShape } from './ops/validate'
 import { markChanged, matchTarget } from './ops/targets'
 import { parseTableLength, resolveTable, type TableOpHelpers } from './table-ops'
@@ -10,7 +11,8 @@ const helpers: TableOpHelpers = { validateShape, matchTarget, markChanged, norma
 
 /**
  * Row height for apply_ops (docs/spec/docs-shared-agent.md, Editor commands as tools): Table
- * Properties › Row › Specify height, the same `setRowProps` patch the dialog writes.
+ * Properties › Row › Specify height, the same `setRowProps` patch the dialog writes. Loaded on
+ * use, like the list ops.
  */
 
 const RULES = ['atLeast', 'exact'] as const
@@ -54,16 +56,12 @@ function runSetTableRowHeight(op: Op, env: RunEnv): OpResult {
   return { op: op.op, matched: 1, changed: changed ? 1 : 0, skippedProtected: 0 }
 }
 
-export const TABLE_ROW_OP_DEFS: OpDef[] = [
-  {
-    name: 'setTableRowHeight',
-    signature:
-      '{ op: "setTableRowHeight", target, height: twips|"1cm"|null, rule?: "atLeast"|"exact", rows?: { from, to: n(0-based) } }  // Table Properties › Row › Specify height on all rows or rows from-to; null = automatic height; rule atLeast (default) grows with the text, exact clips it',
-    keys: ['height', 'rule', 'rows'],
-    target: 'required',
+/** checks and changes of setTableRowHeight (its catalog entry: more-op-catalog.ts) */
+export const TABLE_ROW_OP_RUNS: Record<string, MoreOpRun> = {
+  setTableRowHeight: {
     validate(op, where) {
       return validateShape(op, this, where) ?? validate(op, where)
     },
     apply: runSetTableRowHeight,
   },
-]
+}

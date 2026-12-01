@@ -167,18 +167,35 @@ reached the live editor's overlay; that is why list definitions were not offered
 The rules now live in one module, `docs-core/editor/pending-numbering.ts`, shared by the
 ribbon and dialogs (`numbering-actions.ts`), the agent and the command line: the pending
 state, the next free list id, a level rewrite, the forward renumbering of a restart, the
-pruning of unused definitions and `pendingNumberingDefs`, the overlay as a function of
-the file's definitions and the pending state. The pending state is already one of the
-external stores, so an AI edit carries it to the live editor in its store step and Undo
-run takes it back. The controller derives the overlay from it whenever it changes (an AI
-edit, Undo, Redo or a dialog) and repaints the markers; the overlay is never a second
-source of truth. In the detached editor the draft's `numberingDirty` follows its pending
-state, as the controller's does.
+pruning of unused definitions. The overlay is a function of the file's definitions and
+the pending state (`pendingNumberingDefs`, `editor/numbering-overlay.ts`). The pending
+state is already one of the external stores, so an AI edit carries it to the live editor
+in its store step and Undo run takes it back. The controller derives the overlay from it
+whenever it changes (an AI edit, Undo, Redo or a dialog) and repaints the markers; the
+overlay is never a second source of truth. In the detached editor the draft's
+`numberingDirty` follows its pending state, as the controller's does.
 
-The agent reaches the pending state through `AiDocExtras.lists` (`pendingListAccess`):
-the in-app adapter over the controller's store (a draft copy while a call prepares), the
-command line over its own copy, which also holds the new list ids `setList` and inserted
-lists take; its save writes the definitions some list item uses. The ops guide has a
+The agent reaches the pending state through `AiDocExtras.lists`, a `PendingNumberingPort`
+(read the file's definitions, read and write the pending state): the in-app adapter over
+the controller's store (a draft copy while a call prepares), the command line over its own
+copy, which also holds the new list ids `setList` and inserted lists take; its save writes
+the definitions some list item uses.
+
+Laziness and budget (2026-12-01, follow-up): none of this is in Docs' first open beyond
+the names. `ai/more-op-catalog.ts` lists the six ops' names and keys (the op list and the
+field checks read them at once). Their signatures, guide recipes, checks and changes
+(`ai/more-ops.ts`: list-ops, tab-ops, table-row-ops) load when an `apply_ops` call holds
+one of them, as the 3D ops do, and before the guide tool answers; the ops guide is built
+on each read (`opsGuide()`), and the command line loads them with its other modules. The
+overlay module loads when the pending numbering is not empty, or the editor shows
+something other than the file's own definitions; the define dialogs' number styles
+(`editor/list-formats.ts`) and the list dialogs' numbering actions (Set Numbering Value,
+Adjust List Indents, a picture bullet: `renderer/numbering-dialog-actions.ts`, with the
+level rewrite `withLevelEdit` they share with the agent) load with the dialogs, and Word's
+multilevel list library
+(`renderer/multilevel-library.ts`) with the Multilevel List gallery or the Define New
+Multilevel List dialog (`a2 Multilevel list gallery turns the paragraph into a list whose
+saved definition is the preset`). All sit in the `docs-text` chunk, fetched while idle. The ops guide has a
 recipe for each (`the ops guide shows the list, tab-stop and row-height recipes`). Without
 that access (a mount with no stores) `defineList`,
 `editListLevel` and `setNumberingValue` fail with "list definitions are not available

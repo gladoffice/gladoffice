@@ -10,6 +10,7 @@ import { TRACK_IGNORE } from '../editor/revisions'
 import { countWords } from '../word-count'
 import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
 import { opSignatures } from './ops'
+import { moreOpRecipes } from './more-op-catalog'
 import { DESIGN_MD_OP_SIGNATURE } from './design-tool'
 import { HTML_RULES } from './doc-writer-request'
 export { serializeRangeToHtml } from './protocol/serialize'
@@ -53,9 +54,11 @@ export const PREVIEW_TIGHT_CHARS = 20
  * Guide for the apply_ops tool: format, structure and batch operations travel
  * as a flat op list executed atomically by ops.ts. The signature lines come
  * from the op registry, so the guide cannot drift from the implementation.
- * The model reads it on demand (`guide ops`), not in the system prompt.
+ * The model reads it on demand (`guide ops`), not in the system prompt. Built on each read:
+ * the list, tab-stop and row-height ops add their signatures and recipes once their code has
+ * loaded (`loadMoreOps`, which the guide awaits; more-op-catalog.ts).
  */
-export const OPS_GUIDE = [
+const opsGuideLines = (): string[] => [
   'apply_ops runs a list of ops as ONE atomic transaction: every op is validated first and any invalid op rejects the whole batch (the error quotes the op\'s usage line). Each op is a flat object { op, target?, ...fields }. Fields are patches: a present field is set, null clears it, an absent field is left untouched — never repeat properties the user did not ask to change. Colors are "#RRGGBB", font sizes are points, lengths are twips (1 pt = 20 twips). Pass dryRun: true to validate and see the plan without changing the document.',
   '',
   'Target (all conditions are ANDed; provide at least one):',
@@ -82,10 +85,7 @@ export const OPS_GUIDE = [
   '- "Demote the \'Risk Notice\' level-2 heading to level 3" → ops: [{"op":"setHeadingLevel","target":{"nodeType":"docHeading","headingLevel":2,"containsText":"Risk Notice"},"level":3}]',
   '- "Delete blocks 3 to 5" → ops: [{"op":"deleteBlocks","target":{"blockIndexes":[3,4,5]}}]',
   '- "Turn blocks 2 to 4 into a numbered list" → ops: [{"op":"setList","target":{"blockIndexes":[2,3,4]},"kind":"number"}]',
-  '- "Number blocks 4 to 6 as I. / A. / 1. with 5 and 6 under 4" → ops: [{"op":"defineList","target":{"blockIndexes":[4,5,6]},"levels":[{"format":"upperRoman"},{"format":"upperLetter"},{"format":"decimal"}]},{"op":"setListLevel","target":{"blockIndexes":[5,6]},"level":1}] — levels are 0-based (0 = top level); setListLevel alone changes the level of existing items',
-  '- "Start this list at 5" → setNumberingValue {"mode":"restart","value":5} on its first item; "continue the numbering of the list above" → {"mode":"continue"}; a different number style, level text or indent for a level of an existing list → editListLevel (every list sharing that definition changes)',
-  '- "A right tab with dot leaders at 15 cm" (contents lines, forms) → ops: [{"op":"setTabStops","target":{"blockIndexes":[8]},"set":[{"position":"15cm","alignment":"right","leader":"dot"}]}]',
-  '- "Make the header row of the table 1 cm tall" → ops: [{"op":"setTableRowHeight","target":{"nodeType":"table","blockIndexes":[3]},"rows":{"from":0,"to":0},"height":"1cm"}]',
+  ...moreOpRecipes(),
   '- "Center all images" → ops: [{"op":"setImageProperties","target":{"nodeType":"image"},"align":"center"}]',
   '- "In block 5, change 8% to 9%" → ops: [{"op":"findReplace","find":"8%","replace":"9%","target":{"blockIndexes":[5]}}]',
   '- "Bold every TODO:" → ops: [{"op":"setMatchedFont","text":"TODO:","bold":true}]',
@@ -106,7 +106,9 @@ export const OPS_GUIDE = [
   'BC-2 A "whole document" formatting operation only changed docParagraph and missed docHeading/docListItem;',
   'BC-3 Addressing by word/character position (no such addressing exists); use block indexes, text containment or the selection instead;',
   'BC-4 Using findReplace sentence by sentence for rewrites such as translation/abbreviation; use replace_blocks (or replace_selection for a selected span) instead;',
-].join('\n')
+]
+
+export const opsGuide = (): string => opsGuideLines().join('\n')
 
 export { HTML_RULES }
 

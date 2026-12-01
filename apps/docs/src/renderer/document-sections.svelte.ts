@@ -20,8 +20,8 @@ import {
   changeListLevel as changeListLevelImpl,
   currentListTarget as currentListTargetImpl,
   installListNumIdFill,
-  refreshNumberingOverlay,
 } from './numbering-actions'
+import { pendingNumberingDirty } from './doc-state'
 import type { ListDialogKind } from './list-dialog-model'
 import {
   recentListPresets,
@@ -254,10 +254,19 @@ export function createDocumentSections(
   })
 
   // the markers follow the pending numbering however it changed: an AI edit's store step,
-  // Undo, Redo or a dialog (docs/spec/docs-shared-agent.md, List numbering)
+  // Undo, Redo or a dialog (docs/spec/docs-shared-agent.md, List numbering). A document that
+  // shows its own definitions with nothing pending needs nothing: the overlay loads on use.
   $effect(() => {
     void [st.doc, st.pendingNumbering, editor]
-    untrack(() => refreshNumberingOverlay(editor, st.doc?.parsed.numbering, st.pendingNumbering))
+    untrack(() => {
+      const parsed = st.doc?.parsed.numbering
+      const shown = (editor.storage.listNumbering as { defs?: unknown } | undefined)?.defs
+      if (!parsed || (!pendingNumberingDirty(st.pendingNumbering) && shown === parsed)) return
+      void import('@gladoffice/docs-core/editor/numbering-overlay').then(
+        ({ refreshNumberingOverlay }) =>
+          refreshNumberingOverlay(editor, st.doc?.parsed.numbering, st.pendingNumbering),
+      )
+    })
   })
 
   const documentLists = $derived.by(() => {
