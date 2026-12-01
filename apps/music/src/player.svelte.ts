@@ -12,11 +12,11 @@ import {
   checkScore,
   clickSamples,
   metronomeClicks,
-  MusicRenderer,
   SAMPLE_RATE,
   type Click,
   type MusicDoc,
 } from '@gladoffice/music-core'
+import type { MusicRenderer } from '@gladoffice/music-core/engine'
 import { clicksIn, type MetronomeSettings } from './metronome'
 import { wrapPosition } from './loop'
 import type { RenderReply, WorkerRequest } from './render-worker'
@@ -163,7 +163,7 @@ export class Player {
       // Svelte state proxies cannot be cloned; the score is plain data
       const plain = $state.snapshot(doc) as MusicDoc
       this.plain = plain
-      // an instrument parameter out of range plays clamped; other settings block synthesis
+      // a setting out of range plays clamped; only one that is not a number cannot play
       const invalid = checkScore(plain).find(
         (issue) => issue.code === 'param-range' && issue.severity === 'error',
       )
@@ -171,24 +171,39 @@ export class Player {
         this.fail(new Error(invalid.message), { key: 'renderInvalidSettings' })
         return
       }
-      try {
-        if (this.worker)
+      if (this.worker)
+        try {
           this.post({ id, doc: plain, from: this.loop ? this.loop.start : this.position() })
-        else {
-          this.fallback ??= new MusicRenderer()
-          const result = this.fallback.update(plain)
-          this.receive({
-            id,
-            ...result,
-            ms: result.stats.ms,
-            rendered: result.stats.rendered,
-            full: result.stats.full,
-          })
+        } catch (error) {
+          this.fail(error instanceof Error ? error : new Error(String(error)))
         }
-      } catch (error) {
-        this.fail(error instanceof Error ? error : new Error(String(error)))
-      }
+      else void this.renderHere(id, plain)
     }, delay)
+  }
+
+  /**
+   * Without a Worker the page renders itself; the synthesizer loads on this first use, off
+   * the editor's first open (docs/spec/quality.md, First-open time).
+   */
+  private async renderHere(id: number, doc: MusicDoc): Promise<void> {
+    try {
+      if (!this.fallback) {
+        const { MusicRenderer } = await import('@gladoffice/music-core/engine')
+        this.fallback ??= new MusicRenderer()
+      }
+      if (this.disposed || id !== this.requested) return
+      const result = this.fallback.update(doc)
+      this.receive({
+        id,
+        ...result,
+        ms: result.stats.ms,
+        rendered: result.stats.rendered,
+        full: result.stats.full,
+      })
+    } catch (error) {
+      if (id === this.requested)
+        this.fail(error instanceof Error ? error : new Error(String(error)))
+    }
   }
 
   /**
