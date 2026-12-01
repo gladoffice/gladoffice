@@ -201,12 +201,12 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'save-as-first') {
     // a newer GladOffice's file opens read-only: never saved over, as an import report;
     // a tab reopened after a Save As holds the copy the user just picked
-    if (tab.file && !tab.reopenedOnSave) tab.saveAsFirst = true
+    if (tab.file && !tab.reopenedOnSave) keepNewerFile(tab)
   } else if (data.type === 'newer-format') {
     // a newer major opened read-only, what this version reads of it (an SVG's drawing, a 3D
     // scene's geometry): the strip says so, and the file is never saved over
     tab.newerFormat = data.newer
-    if (tab.file && !tab.reopenedOnSave) tab.saveAsFirst = true
+    if (tab.file && !tab.reopenedOnSave) keepNewerFile(tab)
   } else if (data.type === 'font-report') {
     tab.fontReport = data.fonts
   } else if (data.type === 'open-library') {
@@ -228,6 +228,17 @@ function receive(tab: Tab, data: EditorToShell): void {
     else if (data.command === 'version-history') openVersionHistory(tab)
     else if (data.command === 'inspect-document') openInspectDocument(tab)
   }
+}
+
+/**
+ * A newer GladOffice's file is never saved over: the tab's first Save asks where. A linked
+ * tab (an SVG picture or a 3D model of a design) also drops its link, so no Save writes what
+ * this version read of it back into the host over the newer file (shell.md, A file of a
+ * newer version; Linked tabs).
+ */
+function keepNewerFile(tab: Tab): void {
+  tab.saveAsFirst = true
+  tab.link = undefined
 }
 
 /**

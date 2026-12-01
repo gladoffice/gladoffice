@@ -3,6 +3,7 @@ import { basename, extname } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import {
   applySvgOps,
+  assertNotOverNewerDrawing,
   describeSvgObject,
   drawingFile,
   drawingSummary,
@@ -196,6 +197,7 @@ async function apply(
     fresh: out !== undefined,
   })
   svgPath(output, 'a drawing is saved as .svg')
+  assertNotOverNewerDrawing(drawing, path, output)
   await writeChecked(output, await drawingFile(project))
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${created.length ? `; created ${created.join(', ')}` : ''}`,

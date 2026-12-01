@@ -18,6 +18,7 @@ import { translate } from '@gladoffice/svg/i18n'
 import { createBlankProject } from '@gladoffice/svg/model/factories'
 import type { Project } from '@gladoffice/svg/model/types'
 import { ensureDom } from '../dom'
+import { realizedPath } from '../fs'
 import {
   groupExamples,
   FIELD_NOTATION,
@@ -41,6 +42,34 @@ export interface OpenedDrawing {
   fromMetadata: boolean
   /** the importer's notes, in English */
   warnings: string[]
+  /**
+   * a model of a newer minor (read with what this version does not know ignored, or not read
+   * at all and opened from its markup): never written back over the file (`assertNotOverNewerDrawing`)
+   */
+  newer?: { schema: number; minor: number }
+}
+
+/**
+ * A drawing of a newer minor is never written over its own file: what this version did not
+ * read of its model would be lost (docs/spec/svg-editor.md, Model version). `--out` to
+ * another path writes this version's drawing.
+ */
+export function assertNotOverNewerDrawing(
+  drawing: OpenedDrawing,
+  input: string,
+  output: string,
+): void {
+  if (!drawing.newer || realizedPath(output) !== realizedPath(input)) return
+  const { schema, minor } = drawing.newer
+  throw new CliError(
+    EXIT.usage,
+    `${basename(input)} was made by a newer GladOffice (model ${schema}.${minor}): it is read-only here; this version does not write over it`,
+    undefined,
+    {
+      reason: 'unsupported',
+      suggestion: 'write the result to another path (--out); the file itself stays as it is',
+    },
+  )
 }
 
 const decoder = new TextDecoder('utf-8', { fatal: true })
@@ -79,6 +108,7 @@ export async function openDrawing(bytes: Uint8Array, path: string): Promise<Open
   return {
     project: opened.project,
     fromMetadata: opened.fromMetadata,
+    ...(opened.newer ? { newer: opened.newer } : {}),
     warnings: [
       ...opened.warnings,
       // the model wins over differing markup (svg-editor.md, When the markup and the model disagree)

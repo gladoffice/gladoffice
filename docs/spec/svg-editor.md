@@ -125,7 +125,9 @@ Alpha ships it on, with no Preview label. With it off:
   an editable plain SVG. At minor 0 the reader warns about unknown fields and ignores them:
   the one exception to the strict rule of the formats (docs/format/README.md), since a model
   refused there would open as its plain markup. The command line refuses a drawing of a
-  higher major (`newer_format`).
+  higher major (`newer_format`), and never writes one of a newer minor over itself (`svg
+apply` without `--out` is `unsupported`; acceptance: `svg apply never writes over a drawing
+of a newer version; another path gets the result`, `packages/cli/tests/svg.test.ts`).
   Acceptance (`io/svg-file.test.ts`, `mount.test.ts`, `io/svg-roundtrip-corpus.test.ts`):
   `writes format and schema first in the model JSON`,
   `a newer major opens its drawing alone, read-only with the newer-file notice`,

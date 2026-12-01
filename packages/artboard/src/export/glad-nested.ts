@@ -14,6 +14,8 @@ type Json = Record<string, unknown>
 const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v)
 
 const COMMON = new Set(COMMON_ELEMENT_FIELDS)
+/** at most this many keys are named, the rest counted: a list the caller can spread safely */
+const MAX_NAMED = 1000
 let keys: Map<string, Set<string>> | undefined
 const keysAt = (table: string) =>
   (keys ??= new Map(Object.entries(NESTED_FIELDS).map(([p, k]) => [p, new Set(k.split(' '))]))).get(
@@ -28,6 +30,8 @@ const keysAt = (table: string) =>
  */
 export function unknownNestedKeys(doc: Json): string[] {
   const found: string[] = []
+  let more = 0
+  const note = (place: string) => (found.length < MAX_NAMED ? found.push(place) : more++)
   const visit = (value: unknown, table: string, place: string, depth = 0): void => {
     if (depth > 16) return
     if (Array.isArray(value)) {
@@ -37,7 +41,7 @@ export function unknownNestedKeys(doc: Json): string[] {
     const known = isObject(value) && keysAt(table)
     if (!known) return
     for (const [key, inner] of Object.entries(value as Json))
-      if (!known.has(key)) found.push(`${place}.${key}`)
+      if (!known.has(key)) note(`${place}.${key}`)
       else visit(inner, `${table}.${key}`, `${place}.${key}`, depth + 1)
   }
   const fields = (holder: Json, owner: (key: string) => string, place: string, skip: string[]) => {
@@ -63,5 +67,6 @@ export function unknownNestedKeys(doc: Json): string[] {
   if (Array.isArray(doc.pages)) doc.pages.forEach((p, n) => page(p, `pages[${n}]`))
   if (Array.isArray(doc.masters))
     doc.masters.forEach((m, n) => isObject(m) && page(m.page, `masters[${n}].page`))
+  if (more) found.push(`(and ${more} more keys inside fields the format does not define)`)
   return found
 }

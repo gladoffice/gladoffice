@@ -69,6 +69,18 @@ describe('.glad unknown keys inside a field', () => {
     expect(notes.extra).toEqual([])
   })
 
+  it('a file with very many unknown keys still opens: the first thousand are named, the rest counted', () => {
+    const raw = JSON.parse(serializeDoc(video()))
+    const animation = raw.pages[0].elements[0].animation
+    for (let n = 0; n < 150_000; n++) animation[`k${n}`] = 1
+    const notes = newNotes()
+    expect(() => parseGladModel(raw, { notes })).not.toThrow()
+    expect(notes.unknown).toHaveLength(1001)
+    expect(notes.unknown!.at(-1)).toBe(
+      '(and 149000 more keys inside fields the format does not define)',
+    )
+  })
+
   it('maps, extensions and elements of an unknown type are not looked into', () => {
     const doc = video() as unknown as Record<string, any>
     doc.extensions = { 'com.example': { anything: 1 } }

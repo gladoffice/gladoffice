@@ -327,7 +327,8 @@ export async function saveTab(
     return false
   }
   // a linked tab's Save writes back into its host (docs/spec/shell.md, Linked tabs)
-  if (tab.link && !saveAs) return (await linkedTabs()).saveLinked(tab)
+  // (never a newer GladOffice's file, which asks where first: editor.ts, keepNewerFile)
+  if (tab.link && !saveAs && !tab.saveAsFirst) return (await linkedTabs()).saveLinked(tab)
   // a viewer's Save is Save As: it only converts (docs/spec/viewers.md, The viewer frame)
   const viewer = isViewer(tab.kind)
   if (viewer) saveAs = true

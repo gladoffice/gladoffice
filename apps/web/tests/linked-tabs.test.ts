@@ -177,6 +177,30 @@ it("a linked tab's Save calls back into its host and leaves the tab clean", asyn
   expect(tab.link).toBeDefined()
 })
 
+it('a linked newer GladOffice file is never saved back into its host: Save asks where', async () => {
+  for (const report of ['newer-format', 'save-as-first'] as const) {
+    const save = vi.fn(async () => 'saved' as const)
+    const { host, tab, edit, editor } = await linked(save)
+    // an SVG or 3D file of a newer version opened what this version reads of it, read-only
+    if (report === 'newer-format')
+      editor.context.onNewerFormat!({ format: 'glad-svg', fileSchema: 2, appSchema: 1 })
+    else editor.context.onSaveAsFirst!()
+    expect(tab.link).toBeUndefined()
+    edit([6])
+    f.files.save.mockClear()
+    expect(await workspace.saveTab(tab)).toBe(true)
+    expect(save).not.toHaveBeenCalled()
+    expect(f.files.save).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ saveAs: true }),
+    )
+    for (const other of [tab, host]) {
+      other.dirty = false
+      await workspace.closeTab(other)
+    }
+  }
+})
+
 it('closing the host turns the linked tab into an ordinary unsaved tab', async () => {
   const save = vi.fn(async () => 'saved' as const)
   const { host, tab } = await linked(save)

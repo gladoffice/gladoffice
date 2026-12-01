@@ -83,7 +83,9 @@
   {#if tab.kind === 'slides' || tab.kind === 'design'}
     <ImportStrip {tab} />
   {/if}
-  {#if tab.newerFormat && !tab.failure}
+  <!-- a newer file opened read-only: a newer major (SVG, 3D), or a newer minor an editor
+       reports with no strip of its own (SVG, 3D; Slides and Design say it in theirs) -->
+  {#if !tab.failure && (tab.newerFormat || (tab.importSummary?.newer && tab.kind !== 'slides' && tab.kind !== 'design'))}
     {#await import('./NewerFileNotice.svelte') then notice}
       <notice.default name={tab.title} opened />
     {/await}

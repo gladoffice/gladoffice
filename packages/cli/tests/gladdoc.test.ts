@@ -246,6 +246,19 @@ describe('gladoffice and .gladdoc', () => {
         detail: { format: 'gladdoc', file_schema: 2, app_schema: 1 },
       })
     }
+    // a batch convert skips it with the same code, and converts the others
+    const plain = join(dir, 'plain.gladdoc')
+    expect((await run(['convert', DOCX, plain])).code).toBe(0)
+    const out = join(dir, 'out')
+    mkdirSync(out)
+    const batch = await run(['convert', plain, folder, '--to', 'docx', '--out', out, '--json'])
+    expect(batch.json().detail.converted).toHaveLength(1)
+    expect(batch.json().detail.skipped).toEqual([
+      expect.objectContaining({
+        code: 'newer_format',
+        message: expect.stringContaining('file schema 2; this version reads 1'),
+      }),
+    ])
   })
 
   it('gladdoc check names a conflict marker', async () => {

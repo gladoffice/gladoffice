@@ -2690,7 +2690,14 @@ the shell` (`apps/web/tests/editor-runtime-save-as-first.test.ts`).
     read of it: the markup, the plain geometry): the editor calls
     `EditorContext.onNewerFormat(newer)` (a frame sends `{ type: 'newer-format', newer }`);
     the shell makes the first Save a Save As, as for save-as-first, and shows a strip above
-    the editor with the newer-minor sentence (`importNewer`, `importNewerLabel`).
+    the editor with the newer-minor sentence (`importNewer`, `importNewerLabel`). The same
+    strip shows for a newer minor that an editor reports through `onImportReport` without a
+    strip of its own (the SVG editor, 3D; Slides and Design say it in their import strip).
+    A linked tab (shell.md, Linked tabs) that opens such a file, or any file it must not save
+    over, drops its link: its Save never writes what this version read back into the host.
+    The command line refuses to write a drawing of a newer minor over itself (`svg apply`
+    without `--out`, `unsupported`), and a batch convert skips a newer file with
+    `newer_format`.
   - Both have **Get the latest GladOffice** (`newerFileGet`): an `<a href="#/install">` that
     opens the Download & storage dialog (the desktop app's Updates & storage, whose Check for
     updates runs its updater; desktop.md, Updates). A host with neither dialog shows no link.
@@ -2699,7 +2706,10 @@ get the latest version`, `a newer file opened read-only shows the strip and its 
 asks where`, `a failure the editor wrapped is still a newer file`
     (`apps/web/tests/newer-format.test.ts`), `a newer file's panel says so in the user's
 language and links to get the latest version`, `a newer file opened read-only shows the strip
-with the same link` (`apps/web/tests/components/newer-file-notice.test.ts`), `an editor frame
+with the same link` (`apps/web/tests/components/newer-file-notice.test.ts`), `an SVG or 3D file
+of a newer minor shows the newer-file strip` (`apps/web/tests/components/editor-panel-newer.test.ts`),
+    `a linked newer GladOffice file is never saved back into its host: Save asks where`
+    (`apps/web/tests/linked-tabs.test.ts`), `an editor frame
 sends save-as-first to the shell` (with the newer file as data;
     `apps/web/tests/editor-runtime-save-as-first.test.ts`); each reader's own test that a
     higher major is the `newer_format` error.
