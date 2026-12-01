@@ -2,7 +2,7 @@
 
 # Version-bound native license supplements
 
-The locked Linux Cargo graph currently selects seven published crates whose crate
+The locked Linux Cargo graph currently selects eight published crates whose crate
 archives omit a full conventional license file. `provenance.json` binds each
 supplement to its exact crate version, published Git revision, declared license
 expression and original text SHA-256. The generator verifies all four before using
@@ -13,6 +13,11 @@ received; do not insert a GladOffice Apache-2.0 header into third-party license 
   revision, fetched from the official Dropbox repository.
 - defmt-parser 1.0.0: upstream repository-root MIT and Apache texts at the published
   revision, fetched from the official knurling-rs repository.
+- defmt 0.3.101 (in the graph through faster-hex, which gitoxide uses; git folders,
+  2026-12-01) and defmt 1.1.1: the same repository-root MIT and Apache texts, byte for
+  byte (same SHA-256) at both published revisions, so they share defmt-parser's files.
+  0.3.101's archive has none; once a crate name has a supplement every version of it
+  needs one, so 1.1.1 is listed too.
 - dlopen2 0.8.2 and dlopen2_derive 0.4.3: shared upstream repository-root MIT text
   at their identical published revision, retaining all three copyright holders.
 - libappindicator-sys 0.9.0: MIT and Apache texts copied from the cached
