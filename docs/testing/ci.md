@@ -382,6 +382,7 @@ Workers never build; builds and E2E go through the shared locks with `--workers=
 # before every commit
 bun run test:affected            # prints the checks and the E2E specs the change needs
 bun run test:affected -- --run   # runs the unit checks
+bun run test:affected -- --run --cached  # share ../tmp/test-green-cache.json beside the main checkout (GLADOFFICE_TEST_CACHE overrides the path, --no-cache forces a run)
 
 # the push tier's checks and unit tests (ci.yml)
 bun run format:check             # the files changed since the merge base with next, and the working tree's

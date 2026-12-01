@@ -9,6 +9,7 @@
  *   bun run test:affected                 changes against `next` (committed and uncommitted)
  *   bun run test:affected -- --base main  another base
  *   bun run test:affected -- --run        run the unit checks one after another; stop at the first failure
+ *   bun run test:affected -- --run --cached  reuse complete workspace test passes (--no-cache forces a run)
  *   bun run test:affected -- --json       the plan as JSON
  *
  * E2E is printed, never run (it needs a preview on 4174; AGENTS.md › Commands). The E2E
@@ -22,6 +23,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { runCachedSuite } from './test-green-cache.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -269,13 +271,14 @@ function toolTestFiles() {
   return git(['ls-files', 'tools/*.test.mjs', 'tools/**/*.test.mjs'])
 }
 
-function main(argv) {
+async function main(argv) {
   const baseAt = argv.indexOf('--base')
   const base = baseAt >= 0 ? argv[baseAt + 1] : 'next'
   const changed = changedFiles(base)
+  const workspaces = readWorkspaces()
   const plan = planChecks({
     changed,
-    workspaces: readWorkspaces(),
+    workspaces,
     e2eImports: readE2eImports(),
     toolTests: toolTestFiles(),
     base,
@@ -301,16 +304,28 @@ function main(argv) {
     )
   }
   if (!argv.includes('--run')) return 0
+  // Only a plain full run may read or populate the cache. Extra flags (including
+  // --no-cache, --bail and --max-failures) keep the ordinary execution path.
+  const cached =
+    argv.includes('--cached') &&
+    argv.every(
+      (arg, i) =>
+        ['--', '--run', '--cached', '--base'].includes(arg) || (i === baseAt + 1 && baseAt >= 0),
+    )
+  const suites = new Map(workspaces.map((w) => [`bun run --filter ${w.name} test`, w]))
   for (const c of plan.commands) {
     console.log(`\n$ ${c}`)
-    const r = spawnSync(c, { cwd: ROOT, stdio: 'inherit', shell: true })
-    if (r.status !== 0) {
+    const suite = cached && suites.get(c)
+    const status =
+      (suite ? await runCachedSuite(ROOT, suite, workspaces) : null) ??
+      spawnSync(c, { cwd: ROOT, stdio: 'inherit', shell: true }).status
+    if (status !== 0) {
       console.error(`\nFailed: ${c}`)
-      return r.status ?? 1
+      return status ?? 1
     }
   }
   return 0
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1])
-  process.exit(main(process.argv.slice(2)))
+  process.exit(await main(process.argv.slice(2)))
