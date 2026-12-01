@@ -53,10 +53,10 @@ async function open(page: Page, doc: ArtboardDocument) {
   return editor(page, 'design')
 }
 
-/** drag a handle, held at `at` (a fraction of its width), by `dx` px in a few moves, as a hand does */
-async function dragBy(page: Page, handle: Locator, dx: number, at = 0.5) {
+/** drag a handle by `dx` px in a few moves */
+async function dragBy(page: Page, handle: Locator, dx: number) {
   const box = (await handle.boundingBox())!
-  const x = box.x + box.width * at
+  const x = box.x + box.width / 2
   const y = box.y + box.height / 2
   await page.mouse.move(x, y)
   await page.mouse.down()
@@ -70,7 +70,9 @@ test.describe('video timeline', () => {
     const timeline = frame.locator('[data-video-timeline]')
     const bar = timeline.locator('[data-time-bar="timed"]')
     const box = (await bar.boundingBox())!
-    const x = box.x + box.width / 2
+    const label = await bar.getAttribute('aria-label')
+    // Move the bar beyond the fade segment and before its trim handle.
+    const x = box.x + box.width * 0.8
     const y = box.y + box.height / 2
     await page.mouse.move(x, y)
     await page.mouse.down()
@@ -79,6 +81,9 @@ test.describe('video timeline', () => {
     await expect(frame.locator('[data-drag-time]')).toHaveText(/^0:0\d\.\d$/)
     await page.mouse.up()
     await expect(frame.locator('[data-drag-time]')).toHaveCount(0)
+    await expect(bar).not.toHaveAttribute('aria-label', label!)
+    await page.keyboard.press('ControlOrMeta+z')
+    await expect(bar).toHaveAttribute('aria-label', label!)
   })
 
   test('dragging a time bar edge trims the element', async ({ page }) => {
@@ -213,18 +218,6 @@ test.describe('video timeline', () => {
     await expect(full).toBeVisible()
     await expect(clock).toHaveText('0:03.0 / 0:03.0', { timeout: 8000 })
     await expect(full).toBeVisible()
-  })
-
-  test('one drag is one undo step', async ({ page }) => {
-    const frame = await open(page, video())
-    const timeline = frame.locator('[data-video-timeline]')
-    const bar = timeline.locator('[data-time-bar="timed"]')
-    const label = await bar.getAttribute('aria-label')
-    // held past its fade's segment (0.5 s to 0.9 s of a bar to 1.2 s), short of its end edge
-    await dragBy(page, bar, 60, 0.8)
-    await expect(bar).not.toHaveAttribute('aria-label', label!)
-    await page.keyboard.press('ControlOrMeta+z')
-    await expect(bar).toHaveAttribute('aria-label', label!)
   })
 
   test('a video with library music shows a beat grid and bars snap to beats', async ({ page }) => {
