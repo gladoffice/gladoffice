@@ -465,19 +465,22 @@ export function tauriPlatformOptions(): PlatformOptions {
 /**
  * A package's ZIP file replaced by its folder form (docs/spec/git-folder.md, Saving): the
  * folder is written into a new staging folder beside it, then the app sets the file aside,
- * moves the folder in and only then removes the file; a failure leaves the file in place
- * and removes the staging folder.
+ * checks it is still `expected` (what the app has seen), moves the folder in and only then
+ * removes the file; a changed file or a failure puts it back (never over a path taken
+ * meanwhile) and removes the staging folder.
  */
 async function unpackInPlace(
   handle: BrowserFileHandle,
   bytes: Uint8Array,
+  expected: string,
 ): Promise<DirectoryHandleLike> {
   const path = (handle as PathHandle).path
   const staged = await invoke<string>('stage_folder', { path })
   try {
     const { writeFolderHandle } = await import('./package-folder')
     await writeFolderHandle(await pathDirectoryHandle(staged), bytes)
-    await invoke<void>('replace_with_folder', { from: staged, to: path })
+    // a compare-and-swap: the file must still be the bytes the app has seen
+    await invoke<void>('replace_with_folder', { from: staged, to: path, expected })
   } catch (error) {
     await invoke<void>('remove_path', { path: staged }).catch(() => undefined)
     throw error

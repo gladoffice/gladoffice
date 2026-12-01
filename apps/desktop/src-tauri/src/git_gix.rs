@@ -1,29 +1,34 @@
 // SPDX-License-Identifier: Apache-2.0
-//! `GitStore` on gitoxide (docs/spec/git-folder.md, Code): pure Rust, no network.
+//! `GitStore` on gitoxide (docs/spec/git-folder.md, Code): pure Rust, no network, and no
+//! program ever run: files are committed as their raw bytes, and a repository whose
+//! attributes give the document's paths a filter or a working-tree encoding is refused.
 //! A commit holds only the document's path: its tree is HEAD's with that document's entries
-//! changed one by one (entries the package code never writes, dot-files and dot-folders, stay
-//! as they are), each file in git's form (its clean conversion: `core.autocrlf`,
-//! `.gitattributes`) and mode, and git's index takes the same entries under its lock, so other
-//! changes in the repository stay as they are.
+//! changed one by one (dot-files and dot-folders, which the package code never writes, stay),
+//! git's index takes the same entries under its lock and is written before HEAD moves.
+//! Every replacement of what is on disk (Restore) checks first that the disk still holds the
+//! bytes it read, and never writes over a path another writer has taken meanwhile.
 use std::collections::{BTreeMap, BTreeSet};
-use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use gix::bstr::ByteSlice;
 use gix::objs::tree::EntryKind;
 use gix::ObjectId;
 
-use crate::git_folder::{Comparison, Files, GitStore, Version};
+use crate::git_folder::{Comparison, GitStore, Version};
+use crate::package_folders::{put_back, sibling};
 
 /// Who commits when git's configuration names nobody.
 const FALLBACK_NAME: &str = "GladOffice";
 const NOTES: &str = "refs/notes/commits";
 /// How many commits the log reads at most to find a document's versions.
 const WALK_LIMIT: usize = 20_000;
-/// The limits a package is read within (docs/spec/quality.md, Malformed files): a version
-/// larger than this is refused before it is loaded.
+/// The limits a package is read within (docs/spec/quality.md, Malformed files).
 const MAX_ENTRIES: usize = 20_000;
 const MAX_BYTES: u64 = 2 * 1024 * 1024 * 1024;
+/// The words of the errors the shell recognises.
+pub const CHANGED: &str = "changed on disk since GladOffice read it";
+pub const FILTERS: &str =
+    "This folder's git settings convert these files with a filter or an encoding, so GladOffice does not keep their history.";
 
 /// The `.gitattributes` of a new repository: the lines of the format pages (docs/format).
 pub const GITATTRIBUTES: &str = "\
@@ -77,13 +82,30 @@ fn below(rel: &str, path: &str) -> String {
     path.strip_prefix(rel).map(|rest| rest.trim_start_matches('/').to_owned()).unwrap_or_default()
 }
 
-/// An entry the package code never reads or writes: a dot-file or anything in a dot-folder.
-fn hidden(rel: &str, path: &str) -> bool {
-    below(rel, path).split('/').any(|part| part.starts_with('.'))
+/// A name the package code never reads or writes: a dot-file or anything in a dot-folder.
+fn hidden_name(name: &str) -> bool {
+    name.split('/').any(|part| part.starts_with('.'))
 }
 
-/// The document's files on disk: repository path, file and whether it is executable;
-/// dot-files and dot-folders skipped as the package code skips them. Refused past the limits.
+fn blob_id(repo: &gix::Repository, bytes: &[u8]) -> Result<ObjectId, String> {
+    gix::objs::compute_hash(repo.object_hash(), gix::objs::Kind::Blob, bytes).map_err(err)
+}
+
+/// What a document holds, as one id (docs/spec/git-folder.md, Code): a single file's blob id;
+/// a folder's, the blob id of its lines `<name>\t<blob id>\n` in name order. The shell computes
+/// the same (`documentDigest`) for the bytes it has seen.
+fn digest(repo: &gix::Repository, rel: &str, blobs: &BTreeMap<String, Blob>) -> Result<String, String> {
+    if blobs.len() == 1 {
+        if let Some((id, _)) = blobs.get(rel) {
+            return Ok(id.to_string());
+        }
+    }
+    let lines: String = blobs.iter().map(|(path, (id, _))| format!("{}\t{id}\n", below(rel, path))).collect();
+    Ok(blob_id(repo, lines.as_bytes())?.to_string())
+}
+
+/// The visible files of `document` (as repository paths under `rel`), with whether each is
+/// executable on disk; refused past the limits.
 fn working_files(document: &Path, rel: &str) -> Result<Vec<(String, PathBuf, bool)>, String> {
     fn executable(meta: &std::fs::Metadata) -> bool {
         #[cfg(unix)]
@@ -107,7 +129,11 @@ fn working_files(document: &Path, rel: &str) -> Result<Vec<(String, PathBuf, boo
         files.push((path, file, executable(&meta)));
         Ok(())
     };
-    if document.is_dir() {
+    let meta = match std::fs::symlink_metadata(document) {
+        Ok(meta) => meta,
+        Err(_) => return Ok(files),
+    };
+    if meta.is_dir() {
         let mut stack = vec![(document.to_path_buf(), rel.to_owned())];
         while let Some((dir, prefix)) = stack.pop() {
             for entry in std::fs::read_dir(&dir).map_err(err)? {
@@ -125,41 +151,39 @@ fn working_files(document: &Path, rel: &str) -> Result<Vec<(String, PathBuf, boo
                 }
             }
         }
-    } else if document.is_file() {
-        add(rel.to_owned(), document.to_path_buf(), std::fs::metadata(document).map_err(err)?)?;
+    } else if meta.is_file() {
+        add(rel.to_owned(), document.to_path_buf(), meta)?;
     }
     Ok(files)
 }
 
-/// Git's form of the files (`convert_to_git`), hashed one at a time; `write` stores the blobs
-/// whose ids `before` does not have. Only one file's bytes are in memory at once.
+/// The document's files as blobs, raw bytes (no conversion, no filter), one file in memory at
+/// a time. A tracked file keeps its mode (the index's, else HEAD's), a new one takes the
+/// executable bit from disk. `write` stores the blobs `before` does not have.
 fn scan(
     repo: &gix::Repository,
     document: &Path,
     rel: &str,
     before: &BTreeMap<String, Blob>,
+    index: &gix::index::State,
     write: bool,
 ) -> Result<BTreeMap<String, Blob>, String> {
-    let files = working_files(document, rel)?;
-    let (mut pipeline, index) = repo.filter_pipeline(None).map_err(err)?;
     let mut after = BTreeMap::new();
-    for (path, file, executable) in files {
-        let mut bytes = Vec::new();
-        {
-            let source = std::fs::File::open(&file).map_err(err)?;
-            let outcome = pipeline.convert_to_git(source, Path::new(&path), &index).map_err(err)?;
-            match outcome {
-                gix::filter::plumbing::pipeline::convert::ToGitOutcome::Unchanged(mut read) => {
-                    read.read_to_end(&mut bytes).map_err(err)?;
-                }
-                gix::filter::plumbing::pipeline::convert::ToGitOutcome::Process(mut read) => {
-                    read.read_to_end(&mut bytes).map_err(err)?;
-                }
-                gix::filter::plumbing::pipeline::convert::ToGitOutcome::Buffer(buffer) => bytes.extend_from_slice(buffer),
+    for (path, file, executable) in working_files(document, rel)? {
+        let bytes = std::fs::read(&file).map_err(err)?;
+        let id = blob_id(repo, &bytes)?;
+        let tracked = index.entry_by_path(path.as_bytes().as_bstr()).map(|entry| {
+            if entry.mode == gix::index::entry::Mode::FILE_EXECUTABLE {
+                EntryKind::BlobExecutable
+            } else {
+                EntryKind::Blob
             }
-        }
-        let id = gix::objs::compute_hash(repo.object_hash(), gix::objs::Kind::Blob, &bytes).map_err(err)?;
-        let kind = if executable { EntryKind::BlobExecutable } else { EntryKind::Blob };
+        });
+        let kind = tracked.or_else(|| before.get(&path).map(|blob| blob.1)).unwrap_or(if executable {
+            EntryKind::BlobExecutable
+        } else {
+            EntryKind::Blob
+        });
         if write && before.get(&path).map(|blob| blob.0) != Some(id) {
             repo.write_blob(&bytes).map_err(err)?;
         }
@@ -172,8 +196,8 @@ fn scan(
 fn flatten(repo: &gix::Repository, tree: ObjectId, prefix: &str, out: &mut BTreeMap<String, Blob>) -> Result<(), String> {
     let tree = repo.find_tree(tree).map_err(err)?;
     for entry in tree.decode().map_err(err)?.entries {
-        let path =
-            if prefix.is_empty() { entry.filename.to_str_lossy().into_owned() } else { format!("{prefix}/{}", entry.filename.to_str_lossy()) };
+        let name = entry.filename.to_str_lossy();
+        let path = if prefix.is_empty() { name.into_owned() } else { format!("{prefix}/{name}") };
         if entry.mode.is_tree() {
             flatten(repo, entry.oid.to_owned(), &path, out)?;
         } else if entry.mode.is_blob() {
@@ -199,13 +223,13 @@ fn at_commit(repo: &gix::Repository, commit: Option<ObjectId>, rel: &str) -> Res
 
 /// The document's entries the package code writes (not dot-files or dot-folders).
 fn visible(rel: &str, blobs: BTreeMap<String, Blob>) -> BTreeMap<String, Blob> {
-    blobs.into_iter().filter(|(path, _)| !hidden(rel, path)).collect()
+    blobs.into_iter().filter(|(path, _)| !hidden_name(&below(rel, path))).collect()
 }
 
-/// The id of the document's path at a commit, a tree or a blob, for the log.
-fn path_id(repo: &gix::Repository, commit: ObjectId, rel: &str) -> Result<Option<ObjectId>, String> {
+/// The id and mode of the document's path at a commit, for the log: a mode change is a version.
+fn path_id(repo: &gix::Repository, commit: ObjectId, rel: &str) -> Result<Option<(ObjectId, EntryKind)>, String> {
     let tree = repo.find_commit(commit).map_err(err)?.tree().map_err(err)?;
-    Ok(tree.lookup_entry_by_path(rel).map_err(err)?.map(|entry| entry.object_id()))
+    Ok(tree.lookup_entry_by_path(rel).map_err(err)?.map(|entry| (entry.object_id(), entry.mode().kind())))
 }
 
 fn head(repo: &gix::Repository) -> Option<ObjectId> {
@@ -220,19 +244,49 @@ fn now() -> String {
     format!("{secs} +0000")
 }
 
-/// Commit `tree` on `reference` with the configured identity, or GladOffice's.
-fn commit_tree(repo: &gix::Repository, reference: &str, message: &str, tree: ObjectId, parent: Option<ObjectId>) -> Result<ObjectId, String> {
+/// A commit object of `tree`, written but on no reference yet, with the configured identity
+/// or GladOffice's.
+fn commit_object(repo: &gix::Repository, message: &str, tree: ObjectId, parent: Option<ObjectId>) -> Result<ObjectId, String> {
     let time = now();
     let fallback = gix::actor::SignatureRef { name: FALLBACK_NAME.into(), email: "".into(), time: &time };
     let author = repo.author().and_then(Result::ok).unwrap_or(fallback);
     let committer = repo.committer().and_then(Result::ok).unwrap_or(fallback);
-    repo.commit_as(committer, author, reference, message, tree, parent)
-        .map(|id| id.detach())
-        .map_err(err)
+    let commit = gix::objs::Commit {
+        message: message.into(),
+        tree,
+        author: author.into(),
+        committer: committer.into(),
+        encoding: None,
+        parents: parent.into_iter().collect(),
+        extra_headers: Default::default(),
+    };
+    Ok(repo.write_object(&commit).map_err(err)?.detach())
 }
 
-/// Git's index, read under its lock: an index that is missing starts empty; one that cannot
-/// be read is an error, never replaced.
+/// Move `reference` (through HEAD's symbolic link) from `parent` to `id`; refused when it has
+/// moved meanwhile.
+fn move_reference(repo: &gix::Repository, reference: &str, id: ObjectId, parent: Option<ObjectId>, message: &str) -> Result<(), String> {
+    use gix::refs::transaction::{PreviousValue, RefEdit};
+    let expected = match parent {
+        Some(parent) => PreviousValue::MustExistAndMatch(gix::refs::Target::Object(parent)),
+        None => PreviousValue::MustNotExist,
+    };
+    let name: gix::refs::FullName = reference.try_into().map_err(err)?;
+    let summary = message.lines().next().unwrap_or_default();
+    repo.edit_reference(RefEdit::update(name, id, expected, format!("commit: {summary}")).with_deref(true))
+        .map_err(err)?;
+    Ok(())
+}
+
+/// Commit `tree` on a reference other than HEAD (the notes).
+fn commit_tree(repo: &gix::Repository, reference: &str, message: &str, tree: ObjectId, parent: Option<ObjectId>) -> Result<ObjectId, String> {
+    let id = commit_object(repo, message, tree, parent)?;
+    move_reference(repo, reference, id, parent, message)?;
+    Ok(id)
+}
+
+/// Git's index, read under its lock: a missing index starts empty; one that cannot be read is
+/// an error, never replaced.
 fn locked_index(repo: &gix::Repository) -> Result<(gix::lock::File, gix::index::File), String> {
     let path = repo.index_path();
     let lock = gix::lock::File::acquire_to_update_resource(
@@ -251,15 +305,98 @@ fn locked_index(repo: &gix::Repository) -> Result<(gix::lock::File, gix::index::
     Ok((lock, index))
 }
 
-fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str) -> Result<Option<String>, String> {
+/// The attribute files that apply to the document: `$GIT_DIR/info/attributes` and every
+/// `.gitattributes` from the repository's root down to the document and inside it, each with
+/// the folder its patterns are relative to.
+fn attribute_files(repo: &gix::Repository, document: &Path, rel: &str) -> Vec<(String, PathBuf)> {
+    let mut files = vec![(String::new(), repo.git_dir().join("info").join("attributes"))];
+    let Some(root) = repo.workdir() else { return files };
+    files.push((String::new(), root.join(".gitattributes")));
+    let mut base = String::new();
+    let mut dir = root.to_path_buf();
+    for part in rel.split('/') {
+        base = if base.is_empty() { part.to_owned() } else { format!("{base}/{part}") };
+        dir = dir.join(part);
+        files.push((base.clone(), dir.join(".gitattributes")));
+    }
+    // a package's own sub-folders
+    if document.is_dir() {
+        let mut stack = vec![(document.to_path_buf(), rel.to_owned())];
+        while let Some((dir, prefix)) = stack.pop() {
+            let Ok(entries) = std::fs::read_dir(&dir) else { continue };
+            for entry in entries.flatten() {
+                let name = entry.file_name().to_string_lossy().into_owned();
+                if !name.starts_with('.') && entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                    let path = format!("{prefix}/{name}");
+                    files.push((path.clone(), entry.path().join(".gitattributes")));
+                    stack.push((entry.path(), path));
+                }
+            }
+        }
+    }
+    files
+}
+
+/// Refused when an attribute that makes git run a program or re-encode (`filter`,
+/// `working-tree-encoding`) applies to one of `paths`, or a macro could carry one: such files
+/// cannot be kept as their raw bytes.
+fn no_filters(repo: &gix::Repository, document: &Path, rel: &str, paths: &[String]) -> Result<(), String> {
+    use gix::glob::{pattern::Case, wildmatch::Mode, Pattern};
+    let converts = |token: &str| token.starts_with("filter=") || token.starts_with("working-tree-encoding=");
+    for (base, file) in attribute_files(repo, document, rel) {
+        let Ok(text) = std::fs::read_to_string(&file) else { continue };
+        for line in text.lines() {
+            let line = line.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let mut tokens = line.split_whitespace();
+            let Some(pattern) = tokens.next() else { continue };
+            let attributes: Vec<&str> = tokens.collect();
+            if !attributes.iter().any(|token| converts(token)) {
+                continue;
+            }
+            // a macro that carries a filter could be used anywhere
+            if pattern.starts_with("[attr]") {
+                return Err(FILTERS.into());
+            }
+            let Some(glob) = Pattern::from_bytes(pattern.as_bytes()) else { continue };
+            for path in paths {
+                let inside = if base.is_empty() { Some(path.as_str()) } else { path.strip_prefix(&format!("{base}/")) };
+                let Some(inside) = inside else { continue };
+                let name = inside.rfind('/').map(|at| at + 1);
+                if glob.matches_repo_relative_path(inside.as_bytes().as_bstr(), name, Some(false), Case::Sensitive, Mode::NO_MATCH_SLASH_LITERAL) {
+                    return Err(FILTERS.into());
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Commit the document's path as its raw bytes; `expected` (a `digest`) refuses a commit of
+/// anything other than what the caller has seen. The commit's id (None when nothing changed)
+/// and the document's blobs now.
+fn commit_path(
+    repo: &gix::Repository,
+    document: &Path,
+    rel: &str,
+    message: &str,
+    expected: Option<&str>,
+) -> Result<(Option<String>, BTreeMap<String, Blob>), String> {
     // the index lock first: no other writer of the index between our read and our write
     let (mut lock, mut index) = locked_index(repo)?;
     let parent = head(repo);
-    let all = at_commit(repo, parent, rel)?;
-    let before = visible(rel, all);
-    let after = scan(repo, document, rel, &before, true)?;
+    let before = visible(rel, at_commit(repo, parent, rel)?);
+    let after = scan(repo, document, rel, &before, &index, true)?;
+    no_filters(repo, document, rel, &after.keys().cloned().collect::<Vec<_>>())?;
+    if let Some(expected) = expected {
+        if digest(repo, rel, &after)? != expected {
+            return Err(format!("{} {CHANGED}; no version was made of it.", rel));
+        }
+    }
     if after == before {
-        return Ok(None);
+        return Ok((None, after));
     }
     let removed: Vec<&String> = before.keys().filter(|path| !after.contains_key(*path)).collect();
     let changed: Vec<(&String, &Blob)> = after.iter().filter(|(path, blob)| before.get(*path) != Some(blob)).collect();
@@ -275,24 +412,30 @@ fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str
         editor.upsert(path.as_str(), *kind, *id).map_err(err)?;
     }
     let tree = editor.write().map_err(err)?.detach();
-    // the same entries in the index; its cached trees no longer match, so they go
-    let gone: BTreeSet<&[u8]> =
-        removed.iter().map(|path| path.as_bytes()).chain(changed.iter().map(|(path, _)| path.as_bytes())).collect();
-    index.remove_entries(|_, path, _| gone.contains(&path.as_bytes()));
-    for (path, (id, kind)) in &changed {
+    let id = commit_object(repo, message, tree, parent)?;
+    // the index: the document's visible entries are exactly the committed ones (an entry
+    // staged but never committed, such as the ZIP file a folder replaces, goes too); its
+    // cached trees no longer match, so they go
+    let folder = format!("{rel}/");
+    index.remove_entries(|_, path, _| {
+        let path = path.to_str_lossy();
+        (path == rel || path.starts_with(&folder)) && !hidden_name(&below(rel, &path))
+    });
+    for (path, (blob, kind)) in &after {
         let mode = if *kind == EntryKind::BlobExecutable {
             gix::index::entry::Mode::FILE_EXECUTABLE
         } else {
             gix::index::entry::Mode::FILE
         };
-        index.dangerously_push_entry(Default::default(), *id, gix::index::entry::Flags::empty(), mode, path.as_bytes().as_bstr());
+        index.dangerously_push_entry(Default::default(), *blob, gix::index::entry::Flags::empty(), mode, path.as_bytes().as_bstr());
     }
     index.sort_entries();
     index.remove_tree();
-    let id = commit_tree(repo, "HEAD", message, tree, parent)?;
+    // the index is written first, then HEAD moves: a failure leaves HEAD where it was
     index.write_to(&mut lock, Default::default()).map_err(err)?;
     lock.commit().map_err(|error| error.error.to_string())?;
-    Ok(Some(id.to_string()))
+    move_reference(repo, "HEAD", id, parent, message)?;
+    Ok((Some(id.to_string()), after))
 }
 
 /// A commit's note, from `refs/notes/commits` (flat or fanned out names); none when absent.
@@ -327,6 +470,115 @@ fn parse_id(repo: &gix::Repository, version: &str) -> Result<ObjectId, String> {
     Ok(id)
 }
 
+/// The blobs of a version, checked against the limits by their object headers before any
+/// is loaded.
+fn within_limits(repo: &gix::Repository, blobs: &[(String, ObjectId)]) -> Result<(), String> {
+    if blobs.len() > MAX_ENTRIES {
+        return Err("This version is too large to open.".into());
+    }
+    let mut total = 0u64;
+    for (_, blob) in blobs {
+        total += repo.find_header(*blob).map_err(err)?.size();
+        if total > MAX_BYTES {
+            return Err("This version is too large to open.".into());
+        }
+    }
+    Ok(())
+}
+
+/// The files framed for the page (docs/spec/git-folder.md, Code): per file a `u32` name
+/// length, the name, a `u32` size and the bytes, little-endian; one blob loaded at a time.
+fn frame(repo: &gix::Repository, blobs: &[(String, ObjectId)]) -> Result<Vec<u8>, String> {
+    let mut out = Vec::new();
+    for (name, blob) in blobs {
+        let blob = repo.find_blob(*blob).map_err(err)?;
+        out.extend_from_slice(&(name.len() as u32).to_le_bytes());
+        out.extend_from_slice(name.as_bytes());
+        out.extend_from_slice(&(blob.data.len() as u32).to_le_bytes());
+        out.extend_from_slice(&blob.data);
+    }
+    Ok(out)
+}
+
+/// Write a version's blobs as a new file or folder at `staged` (made new, never one that exists).
+fn write_version(repo: &gix::Repository, rel: &str, version: &BTreeMap<String, Blob>, staged: &Path) -> Result<(), String> {
+    use std::io::Write;
+    fn mode(file: &Path, kind: EntryKind) -> Result<(), String> {
+        #[cfg(unix)]
+        if kind == EntryKind::BlobExecutable {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(file, std::fs::Permissions::from_mode(0o755)).map_err(err)?;
+        }
+        let _ = (file, kind);
+        Ok(())
+    }
+    let create = |file: &Path, blob: ObjectId, kind: EntryKind| -> Result<(), String> {
+        let data = repo.find_blob(blob).map_err(err)?;
+        let mut out = std::fs::OpenOptions::new().write(true).create_new(true).open(file).map_err(err)?;
+        out.write_all(&data.data).and_then(|()| out.sync_all()).map_err(err)?;
+        mode(file, kind)
+    };
+    if let Some((blob, kind)) = version.get(rel) {
+        return create(staged, *blob, *kind);
+    }
+    std::fs::create_dir(staged).map_err(err)?;
+    for (path, (blob, kind)) in version {
+        let file = staged.join(below(rel, path));
+        if let Some(parent) = file.parent() {
+            std::fs::create_dir_all(parent).map_err(err)?;
+        }
+        create(&file, *blob, *kind)?;
+    }
+    Ok(())
+}
+
+/// Whether a folder holds a dot-file or dot-folder at any depth.
+fn has_hidden(dir: &Path) -> Result<bool, String> {
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(dir) = stack.pop() {
+        for entry in std::fs::read_dir(&dir).map_err(err)? {
+            let entry = entry.map_err(err)?;
+            if entry.file_name().to_string_lossy().starts_with('.') {
+                return Ok(true);
+            }
+            if entry.file_type().map_err(err)?.is_dir() {
+                stack.push(entry.path());
+            }
+        }
+    }
+    Ok(false)
+}
+
+/// Every dot-file and dot-folder in `from` (at any depth) moved to the same place in `to`.
+fn move_hidden(from: &Path, to: &Path) -> Result<(), String> {
+    let mut stack = vec![PathBuf::new()];
+    while let Some(sub) = stack.pop() {
+        for entry in std::fs::read_dir(from.join(&sub)).map_err(err)? {
+            let entry = entry.map_err(err)?;
+            let name = entry.file_name();
+            let inner = sub.join(&name);
+            if name.to_string_lossy().starts_with('.') {
+                std::fs::create_dir_all(to.join(&sub)).map_err(err)?;
+                std::fs::rename(entry.path(), to.join(&inner)).map_err(err)?;
+            } else if entry.file_type().map_err(err)?.is_dir() {
+                stack.push(inner);
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The blob id of a file on disk (the `digest` of a single-file document), for the
+/// compare-and-swap of a conversion (package_folders.rs).
+pub fn file_digest(path: &Path) -> Result<String, String> {
+    let bytes = std::fs::read(path).map_err(err)?;
+    Ok(gix::objs::compute_hash(gix::hash::Kind::Sha1, gix::objs::Kind::Blob, &bytes).map_err(err)?.to_string())
+}
+
+fn remove(path: &Path) {
+    let _ = if path.is_dir() { std::fs::remove_dir_all(path) } else { std::fs::remove_file(path) };
+}
+
 impl GitStore for Gix {
     fn open_or_init(&self, folder: &Path) -> Result<PathBuf, String> {
         if let Ok(repo) = gix::discover(folder) {
@@ -337,14 +589,24 @@ impl GitStore for Gix {
         if !attributes.exists() {
             std::fs::write(&attributes, GITATTRIBUTES).map_err(err)?;
         }
-        commit_path(&repo, &attributes, ".gitattributes", "Start history")?;
+        commit_path(&repo, &attributes, ".gitattributes", "Start history", None)?;
         Ok(folder.to_path_buf())
+    }
+
+    fn usable(&self, document: &Path) -> Result<(), String> {
+        let (repo, rel) = open(document)?;
+        let mut paths: Vec<String> = working_files(document, &rel)?.into_iter().map(|(path, _, _)| path).collect();
+        // a document not written yet, or one that becomes a folder
+        paths.push(rel.clone());
+        paths.push(format!("{rel}/document.json"));
+        no_filters(&repo, document, &rel, &paths)
     }
 
     fn changes(&self, document: &Path) -> Result<Vec<String>, String> {
         let (repo, rel) = open(document)?;
         let before = visible(&rel, at_commit(&repo, head(&repo), &rel)?);
-        let after = scan(&repo, document, &rel, &before, false)?;
+        let index = repo.index_or_empty().map_err(err)?;
+        let after = scan(&repo, document, &rel, &before, &index, false)?;
         let mut changed: Vec<String> =
             after.iter().filter(|(path, blob)| before.get(*path) != Some(blob)).map(|(path, _)| below(&rel, path)).collect();
         changed.extend(before.keys().filter(|path| !after.contains_key(*path)).map(|path| below(&rel, path)));
@@ -352,9 +614,9 @@ impl GitStore for Gix {
         Ok(changed)
     }
 
-    fn commit(&self, document: &Path, message: &str) -> Result<Option<String>, String> {
+    fn commit(&self, document: &Path, message: &str, expected: Option<&str>) -> Result<Option<String>, String> {
         let (repo, rel) = open(document)?;
-        commit_path(&repo, document, &rel, message)
+        Ok(commit_path(&repo, document, &rel, message, expected)?.0)
     }
 
     fn log(&self, document: &Path, limit: usize) -> Result<Vec<Version>, String> {
@@ -389,27 +651,17 @@ impl GitStore for Gix {
         Ok(versions)
     }
 
-    fn read(&self, document: &Path, version: &str, entries: Option<&[String]>) -> Result<Files, String> {
+    fn read(&self, document: &Path, version: &str, entries: Option<&[String]>) -> Result<Vec<u8>, String> {
         let (repo, rel) = open(document)?;
         let id = parse_id(&repo, version)?;
         let wanted: Option<BTreeSet<&str>> = entries.map(|names| names.iter().map(String::as_str).collect());
-        let blobs: Vec<(String, ObjectId)> = at_commit(&repo, Some(id), &rel)?
+        let blobs: Vec<(String, ObjectId)> = visible(&rel, at_commit(&repo, Some(id), &rel)?)
             .into_iter()
             .map(|(path, (blob, _))| (below(&rel, &path), blob))
-            .filter(|(name, _)| !hidden_name(name) && wanted.as_ref().is_none_or(|wanted| wanted.contains(name.as_str())))
+            .filter(|(name, _)| wanted.as_ref().is_none_or(|wanted| wanted.contains(name.as_str())))
             .collect();
-        // the limits before anything is loaded: sizes from the object headers
-        if blobs.len() > MAX_ENTRIES {
-            return Err("This version is too large to open.".into());
-        }
-        let mut total = 0u64;
-        for (_, blob) in &blobs {
-            total += repo.find_header(*blob).map_err(err)?.size();
-            if total > MAX_BYTES {
-                return Err("This version is too large to open.".into());
-            }
-        }
-        blobs.into_iter().map(|(name, blob)| Ok((name, repo.find_blob(blob).map_err(err)?.data.clone()))).collect()
+        within_limits(&repo, &blobs)?;
+        frame(&repo, &blobs)
     }
 
     fn compare(&self, document: &Path, version: &str) -> Result<Comparison, String> {
@@ -428,6 +680,84 @@ impl GitStore for Gix {
         }
         comparison.removed = before.keys().filter(|path| !after.contains_key(*path)).map(|path| below(&rel, path)).collect();
         Ok(comparison)
+    }
+
+    fn restore(&self, document: &Path, version: &str, before: &str, after: &str) -> Result<(), String> {
+        let (repo, rel) = open(document)?;
+        let id = parse_id(&repo, version)?;
+        let target = visible(&rel, at_commit(&repo, Some(id), &rel)?);
+        let blobs: Vec<(String, ObjectId)> = target.iter().map(|(path, (blob, _))| (path.clone(), *blob)).collect();
+        within_limits(&repo, &blobs)?;
+        // a folder's own dot-files have nowhere to go in a single file: never dropped
+        if document.is_dir() && target.contains_key(&rel) && has_hidden(document)? {
+            return Err(format!(
+                "{rel} holds files of its own (names starting with a dot); move them out of it before restoring this version."
+            ));
+        }
+        // 1. what is on disk now becomes a version, as its raw bytes, and is what we replace
+        let (_, seen) = commit_path(&repo, document, &rel, before, None)?;
+        let seen = digest(&repo, &rel, &seen)?;
+        // 2. the version, written new beside the document
+        let staged = sibling(document, "restore")?;
+        if let Err(error) = write_version(&repo, &rel, &target, &staged) {
+            remove(&staged);
+            return Err(error);
+        }
+        // 3. the document set aside; it must still be what step 1 kept
+        let aside = if std::fs::symlink_metadata(document).is_ok() {
+            let aside = sibling(document, "original")?;
+            if let Err(error) = std::fs::rename(document, &aside) {
+                remove(&staged);
+                return Err(err(error));
+            }
+            let index = repo.index_or_empty().map_err(err)?;
+            let now = scan(&repo, &aside, &rel, &BTreeMap::new(), &index, false).and_then(|blobs| digest(&repo, &rel, &blobs));
+            if now.as_deref() != Ok(seen.as_str()) {
+                remove(&staged);
+                return Err(match put_back(&aside, document) {
+                    Ok(()) => format!("{} {CHANGED}; nothing was replaced.", rel),
+                    Err(kept) => kept,
+                });
+            }
+            Some(aside)
+        } else {
+            // nothing on disk: only when step 1 saw nothing either
+            if seen != digest(&repo, &rel, &BTreeMap::new())? {
+                remove(&staged);
+                return Err(format!("{} {CHANGED}; nothing was replaced.", rel));
+            }
+            None
+        };
+        // 4. a folder's dot-files go with it; then the version takes the document's place
+        let promoted = (|| {
+            if let Some(aside) = &aside {
+                if aside.is_dir() && staged.is_dir() {
+                    move_hidden(aside, &staged)?;
+                }
+            }
+            crate::package_folders::take_place(&staged, document)
+        })();
+        if let Err(error) = promoted {
+            if let Some(aside) = &aside {
+                if aside.is_dir() && staged.is_dir() {
+                    let _ = move_hidden(&staged, aside);
+                }
+                remove(&staged);
+                if let Err(kept) = put_back(aside, document) {
+                    return Err(format!("{error} {kept}"));
+                }
+            } else {
+                remove(&staged);
+            }
+            return Err(error);
+        }
+        // what was set aside is in history (step 1): it can go
+        if let Some(aside) = aside {
+            remove(&aside);
+        }
+        // 5. the restore is a version of its own
+        commit_path(&repo, document, &rel, after, None)?;
+        Ok(())
     }
 
     fn set_note(&self, document: &Path, version: &str, note: &str) -> Result<(), String> {
@@ -455,242 +785,6 @@ impl GitStore for Gix {
     }
 }
 
-/// A name below the document that the package code never reads (a dot-file or dot-folder).
-fn hidden_name(name: &str) -> bool {
-    name.split('/').any(|part| part.starts_with('.'))
-}
-
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn temp(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("gladoffice-git-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        dir
-    }
-
-    fn write(path: &Path, text: &str) {
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(path, text).unwrap();
-    }
-
-    /// A project with a package folder, made a history folder.
-    fn project(name: &str) -> (PathBuf, PathBuf) {
-        let dir = temp(name);
-        let document = dir.join("report.gladdoc");
-        write(&document.join("mimetype"), "application/vnd.gladoffice.document+zip");
-        write(&document.join("text/document.gdt"), "first\n");
-        Gix.open_or_init(&dir).unwrap();
-        (dir, document)
-    }
-
-    fn tree_paths(dir: &Path, id: &str) -> Vec<String> {
-        let repo = gix::open(dir).unwrap();
-        let tree = repo.find_commit(ObjectId::from_hex(id.as_bytes()).unwrap()).unwrap().tree_id().unwrap().detach();
-        let mut out = BTreeMap::new();
-        flatten(&repo, tree, "", &mut out).unwrap();
-        out.into_keys().collect()
-    }
-
-    #[test]
-    fn turning_on_makes_a_repository_with_gitattributes_or_uses_the_one_around_it() {
-        let (dir, _) = project("init");
-        assert_eq!(std::fs::read_to_string(dir.join(".gitattributes")).unwrap(), GITATTRIBUTES);
-        let log = Gix.log(&dir.join(".gitattributes"), 10).unwrap();
-        assert_eq!(log.iter().map(|version| version.message.as_str()).collect::<Vec<_>>(), ["Start history"]);
-        // a folder inside it uses that repository, and nothing is added
-        let inner = dir.join("inner");
-        std::fs::create_dir_all(&inner).unwrap();
-        assert_eq!(std::fs::canonicalize(Gix.open_or_init(&inner).unwrap()).unwrap(), std::fs::canonicalize(&dir).unwrap());
-        assert!(!inner.join(".git").exists() && !inner.join(".gitattributes").exists());
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn a_commit_holds_only_the_documents_path_and_updates_the_index() {
-        let (dir, document) = project("commit");
-        write(&dir.join("notes.txt"), "not ours\n");
-        let id = Gix.commit(&document, "Save: report.gladdoc").unwrap().unwrap();
-        assert_eq!(tree_paths(&dir, &id), [".gitattributes", "report.gladdoc/mimetype", "report.gladdoc/text/document.gdt"]);
-        let repo = gix::open(&dir).unwrap();
-        let index = repo.open_index().unwrap();
-        let paths: Vec<String> = index.entries().iter().map(|entry| entry.path(&index).to_string()).collect();
-        assert_eq!(paths, [".gitattributes", "report.gladdoc/mimetype", "report.gladdoc/text/document.gdt"]);
-        assert!(index.tree().is_none(), "no stale cached trees");
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn an_unchanged_document_makes_no_commit() {
-        let (dir, document) = project("unchanged");
-        assert!(Gix.commit(&document, "Save").unwrap().is_some());
-        assert_eq!(Gix.changes(&document).unwrap(), Vec::<String>::new());
-        assert!(Gix.commit(&document, "Save").unwrap().is_none());
-        write(&document.join("text/document.gdt"), "second\n");
-        assert_eq!(Gix.changes(&document).unwrap(), ["text/document.gdt"]);
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn the_log_lists_the_versions_that_changed_the_document_newest_first() {
-        let (dir, document) = project("log");
-        Gix.commit(&document, "Save: one").unwrap();
-        write(&dir.join("other.svg"), "<svg/>");
-        Gix.commit(&dir.join("other.svg"), "Save: other.svg").unwrap();
-        write(&document.join("text/document.gdt"), "second\n");
-        Gix.commit(&document, "Note\n\nSave: two").unwrap();
-        let log = Gix.log(&document, 10).unwrap();
-        assert_eq!(log.iter().map(|version| version.message.as_str()).collect::<Vec<_>>(), ["Note", "Save: one"]);
-        assert!(log[0].time >= log[1].time && log[0].time > 0);
-        assert_eq!(Gix.log(&document, 1).unwrap().len(), 1);
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn reading_a_version_gives_the_folders_files_at_that_version() {
-        let (dir, document) = project("read");
-        let first = Gix.commit(&document, "one").unwrap().unwrap();
-        write(&document.join("text/document.gdt"), "second\n");
-        Gix.commit(&document, "two").unwrap();
-        let files = Gix.read(&document, &first, None).unwrap();
-        assert_eq!(
-            files,
-            vec![
-                ("mimetype".to_string(), b"application/vnd.gladoffice.document+zip".to_vec()),
-                ("text/document.gdt".to_string(), b"first\n".to_vec()),
-            ]
-        );
-        // only the entries asked for, the last version by HEAD, and the one before by ^
-        let wanted = ["text/document.gdt".to_string()];
-        assert_eq!(Gix.read(&document, "HEAD", Some(&wanted)).unwrap(), vec![(wanted[0].clone(), b"second\n".to_vec())]);
-        assert_eq!(Gix.read(&document, "HEAD^", Some(&wanted)).unwrap()[0].1, b"first\n".to_vec());
-        // a single file is one entry named ""
-        let svg = dir.join("a.svg");
-        write(&svg, "<svg/>");
-        let id = Gix.commit(&svg, "svg").unwrap().unwrap();
-        assert_eq!(Gix.read(&svg, &id, None).unwrap(), vec![(String::new(), b"<svg/>".to_vec())]);
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn compare_lists_the_entries_a_version_added_changed_and_removed() {
-        let (dir, document) = project("compare");
-        write(&document.join("media/a.png"), "png");
-        Gix.commit(&document, "one").unwrap();
-        write(&document.join("text/document.gdt"), "second\n");
-        write(&document.join("comments/c1.gdt"), "comment\n");
-        std::fs::remove_file(document.join("media/a.png")).unwrap();
-        let id = Gix.commit(&document, "two").unwrap().unwrap();
-        assert_eq!(
-            Gix.compare(&document, &id).unwrap(),
-            Comparison {
-                added: vec!["comments/c1.gdt".into()],
-                changed: vec!["text/document.gdt".into()],
-                removed: vec!["media/a.png".into()],
-            }
-        );
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn notes_are_git_notes_set_changed_and_removed() {
-        let (dir, document) = project("notes");
-        let id = Gix.commit(&document, "one").unwrap().unwrap();
-        Gix.set_note(&document, &id, "Sent to Anna").unwrap();
-        assert_eq!(Gix.log(&document, 10).unwrap()[0].note.as_deref(), Some("Sent to Anna"));
-        Gix.set_note(&document, &id, "Final").unwrap();
-        assert_eq!(Gix.log(&document, 10).unwrap()[0].note.as_deref(), Some("Final"));
-        let repo = gix::open(&dir).unwrap();
-        assert!(repo.try_find_reference(NOTES).unwrap().is_some(), "kept as git notes");
-        Gix.set_note(&document, &id, "").unwrap();
-        assert_eq!(Gix.log(&document, 10).unwrap()[0].note, None);
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn a_document_that_turns_from_file_to_folder_is_committed_as_a_folder() {
-        let dir = temp("form");
-        Gix.open_or_init(&dir).unwrap();
-        let document = dir.join("deck.glad");
-        write(&document, "zip bytes");
-        Gix.commit(&document, "file").unwrap().unwrap();
-        std::fs::remove_file(&document).unwrap();
-        write(&document.join("document.json"), "{}\n");
-        let id = Gix.commit(&document, "folder").unwrap().unwrap();
-        assert_eq!(Gix.read(&document, &id, None).unwrap(), vec![("document.json".to_string(), b"{}\n".to_vec())]);
-        assert_eq!(Gix.log(&document, 10).unwrap().len(), 2);
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn tracked_dot_files_in_a_package_are_kept_by_its_saves() {
-        let (dir, document) = project("dots");
-        write(&document.join(".gitattributes"), "* -text\n");
-        // committed by the user, outside the app
-        let repo = gix::open(&dir).unwrap();
-        let blob = repo.write_blob(b"* -text\n").unwrap().detach();
-        let mut editor = repo.edit_tree(repo.head_tree_id().unwrap().detach()).unwrap();
-        editor.upsert("report.gladdoc/.gitattributes", EntryKind::Blob, blob).unwrap();
-        let tree = editor.write().unwrap().detach();
-        commit_tree(&repo, "HEAD", "by hand", tree, head(&repo)).unwrap();
-        write(&document.join("text/document.gdt"), "second\n");
-        let id = Gix.commit(&document, "Save").unwrap().unwrap();
-        assert!(tree_paths(&dir, &id).contains(&"report.gladdoc/.gitattributes".to_string()));
-        assert_eq!(Gix.changes(&document).unwrap(), Vec::<String>::new());
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn files_are_committed_in_gits_form_and_mode() {
-        let dir = temp("clean");
-        gix::init(&dir).unwrap();
-        // an existing repository that turns CRLF into LF on commit
-        let config = dir.join(".git/config");
-        let mut text = std::fs::read_to_string(&config).unwrap();
-        text.push_str("[core]\n\tautocrlf = true\n");
-        std::fs::write(&config, text).unwrap();
-        let notes = dir.join("notes.md");
-        write(&notes, "one\r\ntwo\r\n");
-        let id = Gix.commit(&notes, "Save").unwrap().unwrap();
-        assert_eq!(Gix.read(&notes, &id, None).unwrap()[0].1, b"one\ntwo\n".to_vec());
-        assert_eq!(Gix.changes(&notes).unwrap(), Vec::<String>::new(), "clean right after the save");
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            let script = dir.join("run.sh");
-            write(&script, "echo\n");
-            std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
-            let id = Gix.commit(&script, "Save").unwrap().unwrap();
-            let repo = gix::open(&dir).unwrap();
-            let tree = repo.find_commit(ObjectId::from_hex(id.as_bytes()).unwrap()).unwrap().tree().unwrap();
-            assert_eq!(tree.lookup_entry_by_path("run.sh").unwrap().unwrap().mode().kind(), EntryKind::BlobExecutable);
-        }
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn an_index_that_cannot_be_read_is_never_replaced() {
-        let (dir, document) = project("index");
-        let index = dir.join(".git/index");
-        std::fs::write(&index, b"not an index").unwrap();
-        write(&document.join("text/document.gdt"), "second\n");
-        let head_before = head(&gix::open(&dir).unwrap());
-        assert!(Gix.commit(&document, "Save").is_err());
-        assert_eq!(std::fs::read(&index).unwrap(), b"not an index");
-        assert_eq!(head(&gix::open(&dir).unwrap()), head_before, "no commit either");
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn the_document_is_never_its_own_history_folder() {
-        let dir = temp("own");
-        let document = dir.join("report.gladdoc");
-        write(&document.join("mimetype"), "x");
-        // a repository inside the package is not the document's history
-        gix::init(&document).unwrap();
-        assert!(Gix.commit(&document, "Save").is_err());
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-}
+#[path = "git_gix_tests.rs"]
+mod tests;

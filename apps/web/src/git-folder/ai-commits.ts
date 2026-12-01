@@ -43,19 +43,24 @@ export function outsideEdits<K>(
   rest = OUTSIDE_EDIT_REST_MS,
   longest = OUTSIDE_EDIT_MAX_MS,
   now: () => number = Date.now,
-): { note(key: K, tool: string): void; end(key: K): void } {
+): { note(key: K, tool: string): void; end(key: K): void; cancel(key: K): void } {
   const pending = new Map<
     K,
     { tools: Set<string>; first: number; timer: ReturnType<typeof setTimeout> }
   >()
-  const end = (key: K) => {
+  const take = (key: K) => {
     const entry = pending.get(key)
-    if (!entry) return
-    clearTimeout(entry.timer)
+    if (entry) clearTimeout(entry.timer)
     pending.delete(key)
-    edited(key, [...entry.tools])
+    return entry
+  }
+  const end = (key: K) => {
+    const entry = take(key)
+    if (entry) edited(key, [...entry.tools])
   }
   return {
+    /** a save covered the pending edits: they make no version of their own */
+    cancel: (key) => void take(key),
     note(key, tool) {
       const entry = pending.get(key)
       if (entry) clearTimeout(entry.timer)

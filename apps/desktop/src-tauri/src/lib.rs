@@ -666,6 +666,7 @@ pub fn run() {
             git_folder::git_log,
             git_folder::git_read,
             git_folder::git_compare,
+            git_folder::git_restore,
             git_folder::git_set_note,
             read_file,
             write_file,

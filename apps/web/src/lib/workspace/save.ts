@@ -374,7 +374,11 @@ export async function saveTab(
     // folder only when the user agrees), any save commits where it went
     const git = !viewer && platform.gitFolder ? await import('../../git-folder/shell') : undefined
     const plan = !saveAs && !format && tab.file ? await git?.planGitSave(tab) : undefined
+    // an AI edit's version is made only in a git folder: never an AI save outside one
+    if (options.message !== undefined && !plan) return false
     if (plan?.unpack) plan.unpack = await git!.confirmUnpack(tab, !!options.agent)
+    // the bytes the tab has seen on disk: the conversion replaces exactly those or nothing
+    const seen = plan?.unpack ? await git!.seenDigest(tab) : undefined
     const asksNote =
       options.askNote || (!options.agent && options.message === undefined && git?.askNoteOnSave())
     const note = plan && asksNote ? await git!.askSaveNote() : undefined
@@ -422,7 +426,9 @@ export async function saveTab(
         // a package written as a folder (docs/spec/gladdoc.md, Folder form)
         ...(target?.folder ? { folder: true } : {}),
         // its ZIP file becomes its folder in a git folder (docs/spec/git-folder.md)
-        ...(plan?.unpack && !changedFormat ? { unpack: true } : {}),
+        ...(seen !== undefined && !changedFormat ? { unpack: { expected: seen } } : {}),
+        // the write waits for the versions queued for wherever it goes
+        ...(git ? { beforeWrite: git.beforeWrite } : {}),
         onPick: () => choosing(true),
         onWrite: () => choosing(false),
       },
@@ -470,6 +476,8 @@ export async function saveTab(
     // in a git folder the version is a commit, not a copy on this device (git-folder.md):
     // the folder of where the save went, a Save As's destination included
     const landed = git ? await git.planGitSave(tab) : undefined
+    // an outside agent's pending edits are in this version now
+    git?.savedOutsideEdits(tab)
     if (git && landed)
       void git.commitTabSave(landed, saved, {
         ...(options.message !== undefined ? { message: options.message } : {}),

@@ -439,9 +439,15 @@ export interface SaveOptions {
   /**
    * A plain Save of a package (a ZIP with a stored `mimetype`) whose file is a ZIP: the file
    * is replaced by its folder form of the same name, where the platform can
-   * (`PlatformOptions.unpackInPlace`, the desktop app; docs/spec/git-folder.md, Saving).
+   * (`PlatformOptions.unpackInPlace`, the desktop app; docs/spec/git-folder.md, Saving), only
+   * while it still holds exactly the bytes the app has seen (`expected`, their git blob id).
    */
-  unpack?: boolean
+  unpack?: { expected: string }
+  /**
+   * The target is known (its path, in the desktop app) and nothing is written yet: the save
+   * waits for this first (a git folder's previous version of that path; git-folder.md).
+   */
+  beforeWrite?(path: string | undefined): Promise<void>
   /**
    * The chosen format's extensions: the picker offers only these, and a picked name
    * with another extension is rejected before anything is written.
@@ -575,8 +581,16 @@ export interface GitFolderHost {
   folderOf(path: string): Promise<string | null>
   /** the document's entries that differ from its last version */
   changes(path: string): Promise<string[]>
-  /** commit the document's path; the version's id, or null when nothing changed */
-  commit(path: string, message: string): Promise<string | null>
+  /**
+   * commit the document's path as its raw bytes; the version's id, or null when nothing
+   * changed; `expected` (`documentDigest` of what the caller has seen) refuses anything else
+   */
+  commit(path: string, message: string, expected?: string): Promise<string | null>
+  /**
+   * restore a version over the document: what is on disk is committed first (`before`), then
+   * replaced only while it is still exactly that, and the result committed (`after`)
+   */
+  restore(path: string, version: string, before: string, after: string): Promise<void>
   /** its versions, newest first */
   log(path: string): Promise<GitVersion[]>
   /**

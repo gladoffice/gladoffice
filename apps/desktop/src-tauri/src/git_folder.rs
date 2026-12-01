@@ -31,27 +31,31 @@ pub struct Comparison {
     pub removed: Vec<String>,
 }
 
-/// A document's files by their `/` name below it; one file named `""` for a single file.
-pub type Files = Vec<(String, Vec<u8>)>;
-
 /// What the app asks of git, for one document path (a file, or a package folder). Each call
 /// finds the repository from the path.
 pub trait GitStore: Send + Sync {
     /// The working folder of the repository that holds `folder`; one is made (with
     /// `.gitattributes`, committed alone) when there is none.
     fn open_or_init(&self, folder: &Path) -> Result<PathBuf, String>;
+    /// Refused when the repository's attributes give the document a filter or an encoding:
+    /// the app commits raw bytes and runs no program.
+    fn usable(&self, document: &Path) -> Result<(), String>;
     /// The document's entries that differ from its last version.
     fn changes(&self, document: &Path) -> Result<Vec<String>, String>;
-    /// Commit the document's path alone, and git's index for it; None when nothing changed.
-    fn commit(&self, document: &Path, message: &str) -> Result<Option<String>, String>;
+    /// Commit the document's path alone, as its raw bytes, and git's index for it; None when
+    /// nothing changed. `expected` (the digest of what the caller has seen) refuses anything else.
+    fn commit(&self, document: &Path, message: &str, expected: Option<&str>) -> Result<Option<String>, String>;
     /// The versions that changed the document, newest first, at most `limit`.
     fn log(&self, document: &Path, limit: usize) -> Result<Vec<Version>, String>;
-    /// The document's files at a version.
-    /// The document's files at a version (`HEAD`: the last one), or only `entries`; refused
-    /// past the package limits before anything is loaded.
-    fn read(&self, document: &Path, version: &str, entries: Option<&[String]>) -> Result<Files, String>;
+    /// The document's files at a version (`HEAD`: the last one, `<id>^`: the one before), or
+    /// only `entries`, framed (`u32` name length, name, `u32` size, bytes, little-endian);
+    /// refused past the package limits before anything is loaded.
+    fn read(&self, document: &Path, version: &str, entries: Option<&[String]>) -> Result<Vec<u8>, String>;
     /// What a version changed against the version before it.
     fn compare(&self, document: &Path, version: &str) -> Result<Comparison, String>;
+    /// Restore a version: what is on disk becomes a version (`before`), the version replaces
+    /// it only while the disk still holds exactly that, and is committed (`after`).
+    fn restore(&self, document: &Path, version: &str, before: &str, after: &str) -> Result<(), String>;
     /// A version's note; an empty one removes it.
     fn set_note(&self, document: &Path, version: &str, note: &str) -> Result<(), String>;
 }
@@ -67,19 +71,25 @@ impl GitStore for Unavailable {
     fn open_or_init(&self, _: &Path) -> Result<PathBuf, String> {
         Err(UNAVAILABLE.into())
     }
+    fn usable(&self, _: &Path) -> Result<(), String> {
+        Err(UNAVAILABLE.into())
+    }
     fn changes(&self, _: &Path) -> Result<Vec<String>, String> {
         Err(UNAVAILABLE.into())
     }
-    fn commit(&self, _: &Path, _: &str) -> Result<Option<String>, String> {
+    fn commit(&self, _: &Path, _: &str, _: Option<&str>) -> Result<Option<String>, String> {
         Err(UNAVAILABLE.into())
     }
     fn log(&self, _: &Path, _: usize) -> Result<Vec<Version>, String> {
         Err(UNAVAILABLE.into())
     }
-    fn read(&self, _: &Path, _: &str, _: Option<&[String]>) -> Result<Files, String> {
+    fn read(&self, _: &Path, _: &str, _: Option<&[String]>) -> Result<Vec<u8>, String> {
         Err(UNAVAILABLE.into())
     }
     fn compare(&self, _: &Path, _: &str) -> Result<Comparison, String> {
+        Err(UNAVAILABLE.into())
+    }
+    fn restore(&self, _: &Path, _: &str, _: &str, _: &str) -> Result<(), String> {
         Err(UNAVAILABLE.into())
     }
     fn set_note(&self, _: &Path, _: &str, _: &str) -> Result<(), String> {
@@ -131,6 +141,8 @@ impl GitFolders {
             return Err("The folder does not hold the document.".into());
         }
         let root = self.store.open_or_init(Path::new(folder))?;
+        // a repository that would run a filter or re-encode the document is refused here
+        self.store.usable(Path::new(document))?;
         let mut folders = self.folders.lock().unwrap();
         if !folders.iter().any(|known| known == folder) {
             folders.push(folder.to_owned());
@@ -181,19 +193,6 @@ fn granted(grants: &Grants, path: &str) -> Result<(), String> {
     grants.check(path).or_else(|_| grants.check_folder(path))
 }
 
-/// The files framed for the page: per file a `u32` name length, the name, a `u32` size and
-/// the bytes, little-endian (docs/spec/git-folder.md, Code).
-pub fn frame(files: &Files) -> Vec<u8> {
-    let mut out = Vec::with_capacity(files.iter().map(|(name, bytes)| 8 + name.len() + bytes.len()).sum());
-    for (name, bytes) in files {
-        out.extend_from_slice(&(name.len() as u32).to_le_bytes());
-        out.extend_from_slice(name.as_bytes());
-        out.extend_from_slice(&(bytes.len() as u32).to_le_bytes());
-        out.extend_from_slice(bytes);
-    }
-    out
-}
-
 #[tauri::command]
 pub fn git_folders(git: State<'_, GitFolders>) -> Vec<String> {
     git.folders()
@@ -241,9 +240,10 @@ pub fn git_commit(
     git: State<'_, GitFolders>,
     path: String,
     message: String,
+    expected: Option<String>,
 ) -> Result<Option<String>, String> {
     granted(&grants, &path)?;
-    git.store().commit(&git.document(&path)?, &message)
+    git.store().commit(&git.document(&path)?, &message, expected.as_deref())
 }
 
 #[tauri::command]
@@ -261,8 +261,23 @@ pub fn git_read(
     entries: Option<Vec<String>>,
 ) -> Result<Response, String> {
     granted(&grants, &path)?;
-    let files = git.store().read(&git.document(&path)?, &version, entries.as_deref())?;
-    Ok(Response::new(frame(&files)))
+    Ok(Response::new(git.store().read(&git.document(&path)?, &version, entries.as_deref())?))
+}
+
+/// Restore a version over the document (docs/spec/git-folder.md, Version history): what is on
+/// disk is kept as a version first and replaced only while it is still exactly that.
+#[tauri::command]
+pub fn git_restore(
+    grants: State<'_, Grants>,
+    git: State<'_, GitFolders>,
+    path: String,
+    version: String,
+    before: String,
+    after: String,
+) -> Result<(), String> {
+    granted(&grants, &path)?;
+    grants.check_folder(&path)?;
+    git.store().restore(&git.document(&path)?, &version, &before, &after)
 }
 
 #[tauri::command]
@@ -297,20 +312,26 @@ mod tests {
         fn open_or_init(&self, folder: &Path) -> Result<PathBuf, String> {
             Ok(folder.to_path_buf())
         }
+        fn usable(&self, _: &Path) -> Result<(), String> {
+            Ok(())
+        }
         fn changes(&self, _: &Path) -> Result<Vec<String>, String> {
             Ok(vec![])
         }
-        fn commit(&self, _: &Path, _: &str) -> Result<Option<String>, String> {
+        fn commit(&self, _: &Path, _: &str, _: Option<&str>) -> Result<Option<String>, String> {
             Ok(None)
         }
         fn log(&self, _: &Path, _: usize) -> Result<Vec<Version>, String> {
             Ok(vec![])
         }
-        fn read(&self, _: &Path, _: &str, _: Option<&[String]>) -> Result<Files, String> {
+        fn read(&self, _: &Path, _: &str, _: Option<&[String]>) -> Result<Vec<u8>, String> {
             Ok(vec![])
         }
         fn compare(&self, _: &Path, _: &str) -> Result<Comparison, String> {
             Ok(Comparison::default())
+        }
+        fn restore(&self, _: &Path, _: &str, _: &str, _: &str) -> Result<(), String> {
+            Ok(())
         }
         fn set_note(&self, _: &Path, _: &str, _: &str) -> Result<(), String> {
             Ok(())
@@ -362,11 +383,5 @@ mod tests {
         assert_eq!(folders.disable(document).unwrap(), None);
         assert!(GitFolders::new(Some(list), Box::new(NoGit)).folders().is_empty());
         std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn files_are_framed_with_their_names_and_sizes() {
-        let framed = frame(&vec![("a".into(), vec![1, 2]), ("".into(), vec![])]);
-        assert_eq!(framed, vec![1, 0, 0, 0, b'a', 2, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0]);
     }
 }

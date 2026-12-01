@@ -27,7 +27,9 @@ import { pageBridge } from '../lib/page-bridge.svelte'
 export { askNoteOnSave } from './prefs'
 
 const host = () => platform.gitFolder
-const pathOf = (tab: Tab) => (tab.file ? platform.files.path?.(tab.file.id) : undefined)
+/** the tab's file on disk: its handle's path, else the path an outside agent saved it to */
+const pathOf = (tab: Tab) =>
+  (tab.file ? platform.files.path?.(tab.file.id) : undefined) ?? tab.agentPath
 /** the save module imports this one lazily; this one imports it back on use */
 const saveModule = () => import('../lib/workspace/save')
 
@@ -54,6 +56,18 @@ function queued<T>(path: string, run: () => Promise<T>): Promise<T> {
 }
 /** settles once every version operation queued for `path` has */
 const settled = (path: string) => queues.get(path) ?? Promise.resolve()
+
+/**
+ * A save's write waits for the versions queued for its destination, whatever the
+ * destination turns out to be (a Save As's picked path too): `SaveOptions.beforeWrite`.
+ */
+export const beforeWrite = async (path: string | undefined): Promise<void> => {
+  if (path) await settled(path)
+}
+
+/** The git blob id of the bytes the tab has seen on disk: a conversion's compare-and-swap. */
+export const seenDigest = async (tab: Tab): Promise<string> =>
+  (await import('@gladoffice/platform/git-digest')).gitBlobId(tab.file?.bytes ?? new Uint8Array())
 
 /**
  * Where the tab's next save goes in a git folder, if it is in one (and its mark); it settles
@@ -95,7 +109,7 @@ export const askSaveNote = (value = ''): Promise<string | undefined> =>
 export function commitTabSave(
   plan: GitSave,
   saved: OfficeFile,
-  options: { message?: string; note?: string } = {},
+  options: { message?: string; note?: string; expected?: string } = {},
 ): Promise<string | null | undefined> {
   const git = host()
   if (!git) return Promise.resolve(undefined)
@@ -142,10 +156,20 @@ export function watchTabAiEdits(
 let outsideSave: ((tab: Tab, message: string) => unknown) | undefined
 const agentName = () => pageBridge.clients.join(', ')
 const outside = outsideEdits<Tab>((tab, tools) => {
-  // checked again when it fires: the tab may have left its folder or been saved meanwhile
-  if (tab.inGitFolder && tab.dirty && !tab.closed)
-    void outsideSave?.(tab, outsideAiMessage(agentName(), tools))
+  if (!tab.dirty || tab.closed) return
+  // checked afresh when it fires: the folder may have stopped keeping history meanwhile
+  void planGitSave(tab).then((plan) => {
+    if (plan && tab.dirty && !tab.closed)
+      void outsideSave?.(tab, outsideAiMessage(agentName(), tools))
+  })
 })
+
+/**
+ * A save of the tab completed: the outside agent's edits pending for it are in that version,
+ * so they make no `AI:` version of their own later (an edit the user makes after that save
+ * is the user's).
+ */
+export const savedOutsideEdits = (tab: Tab): void => outside.cancel(tab)
 
 /**
  * An outside agent (the bridge, MCP) changed the tab with `tool`: once its calls rest, a tab
@@ -172,8 +196,13 @@ export async function commitOutsideSave(tab: Tab, path: string, file: OfficeFile
   if (!git) return
   const plan = await gitSavePlan(git, path, file).catch(() => undefined)
   if (!plan) return
-  outside.end(tab)
-  await commitTabSave(plan, file, { message: outsideAiMessage(agentName(), ['save']) })
+  outside.cancel(tab)
+  // only the bytes the agent wrote: another writer's since then get no `AI:` label
+  const { gitBlobId } = await import('@gladoffice/platform/git-digest')
+  await commitTabSave(plan, file, {
+    message: outsideAiMessage(agentName(), ['save']),
+    expected: await gitBlobId(file.bytes),
+  })
 }
 
 /** Stop keeping history (docs/spec/git-folder.md): saves no longer commit; the history stays. */
@@ -234,9 +263,10 @@ export async function editGitNote(path: string, version: GitVersion): Promise<bo
 /**
  * Restore in a git folder (docs/spec/git-folder.md, Version history): unsaved changes are
  * saved or discarded first, as closing asks; the user confirms that the document on disk is
- * replaced; what is on disk now becomes a version unless one holds it already (another app
- * may have changed it); then the version is written and committed, and only after that write
- * succeeded does the tab reopen on it. Any failure before the write leaves disk and tab alone.
+ * replaced. At the moment of the write the tab must be as it was then (no edit since, by the
+ * user or an agent), or nothing is replaced. The native side keeps what is on disk as a
+ * version, replaces it only while it is still exactly that, and commits the restore; only
+ * after that does the tab reopen on the version.
  */
 export async function restoreGitVersion(
   tab: Tab,
@@ -247,26 +277,39 @@ export async function restoreGitVersion(
   const git = host()
   const own = tab.file
   if (!git || !own) return undefined
+  let discarded = false
   if (tab.dirty) {
     const answer = await askClose(tab.title, tab.kind)
     if (answer === 'cancel') return undefined
     if (answer === 'save' && !(await (await saveModule()).saveTab(tab))) return undefined
+    discarded = answer === 'discard'
   }
+  const generation = tab.generation
   const agreed = await askConfirm({
     title: t('versionRestore'),
     message: t('gitRestoreConfirm', { name: tab.title, time }),
     confirm: t('versionRestore'),
   })
   if (!agreed) return undefined
-  const bytes = await readGitVersion(path, version)
-  // what is on disk now is kept first; if that fails nothing is written
+  const files = await host()!.read(path, version.id)
+  const single = files.get('')
+  // a version kept in the other form (before or after the first folder save): Preview it
+  if (!single !== (own.form === 'folder')) throw new Error(t('gitRestoreOtherForm'))
+  const bytes = single ?? packPackage(files)
+  const unchanged = () => !tab.closed && tab.generation === generation && (discarded || !tab.dirty)
   await queued(path, async () => {
-    if ((await git.changes(path)).length) await git.commit(path, saveMessage([{ name: own.name }]))
+    // the final moment: an edit since the user confirmed stops the restore
+    if (!unchanged()) throw new Error(t('gitChangedMeanwhile', { name: tab.title }))
+    await git.restore(path, version.id, saveMessage([{ name: own.name }]), restoreMessage(time))
   })
-  const saved = await queued(path, () => platform.files.save({ ...own, bytes }))
-  await commitTabSave({ path, unpack: false }, saved, { message: restoreMessage(time) })
-  // the tab's changes were saved or discarded above: it closes without asking again
-  const next = await reopenTab(tab, tab.kind, saved, false, true)
+  // an edit that arrived during the write is not in the version: closing asks about it
+  const next = await reopenTab(
+    tab,
+    tab.kind,
+    { ...own, bytes, lastModified: Date.now() },
+    false,
+    unchanged(),
+  )
   if (next) next.inGitFolder = true
   return next
 }

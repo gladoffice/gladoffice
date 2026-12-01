@@ -39,7 +39,7 @@ it('a version comes back as its files, a single file under the empty name', asyn
   await git.setNote('/w/a.svg', 'c0ffee', 'Sent')
   expect((await git.read('/w/a.svg', 'c0ffee')).get('')).toEqual(new TextEncoder().encode('a'))
   expect(calls).toEqual([
-    ['git_commit', { path: '/w/a.svg', message: 'Save: a.svg' }],
+    ['git_commit', { path: '/w/a.svg', message: 'Save: a.svg', expected: null }],
     ['git_set_note', { path: '/w/a.svg', version: 'c0ffee', note: 'Sent' }],
     ['git_read', { path: '/w/a.svg', version: 'c0ffee', entries: null }],
   ])

@@ -201,13 +201,15 @@ describe('package folders in the platform', () => {
       },
     }
     const folder = fsaHandle('Report.gladdoc')
-    const unpacked: Uint8Array[] = []
+    const unpacked: { bytes: Uint8Array; expected: string }[] = []
     const platform = createPlatform({
       storage: new MemoryStorage(),
       pickers: () => ({ showSaveFilePicker: async () => file }),
-      unpackInPlace: async (handle, bytes) => {
+      // the desktop app's swap writes the folder itself (tauri.ts)
+      unpackInPlace: async (handle, bytes, expected) => {
         expect(handle).toBe(file)
-        unpacked.push(bytes)
+        unpacked.push({ bytes, expected })
+        await writePackageFolder(fsaDirectory(folder), unpackPackage(bytes))
         return folder
       },
     })
@@ -217,13 +219,25 @@ describe('package folders in the platform', () => {
       { saveAs: true },
     )
     expect(first.form).toBeUndefined()
-    const saved = await platform.files.save({ ...first, bytes }, { unpack: true })
-    expect(unpacked).toEqual([bytes])
-    expect(saved.form).toBe('folder')
-    expect(await readPackageFolder(fsaDirectory(folder))).toEqual(unpackPackage(bytes))
-    // later saves write the folder; unpack asks nothing more of a folder
-    await platform.files.save({ ...saved, bytes }, { unpack: true })
-    expect(unpacked).toHaveLength(1)
+    const order: string[] = []
+    const next = zip({ mimetype: DOC, 'body.gdt': 'two\n' })
+    const saved = await platform.files.save(
+      { ...first, bytes: next },
+      {
+        unpack: { expected: 'seen' },
+        beforeWrite: async () => void order.push('before write'),
+        onWrite: () => order.push('write'),
+      },
+    )
+    // what the app has seen goes with the swap; nothing is written after it
+    expect(unpacked).toEqual([{ bytes: next, expected: 'seen' }])
+    expect(order).toEqual(['before write', 'write'])
     expect(written).toHaveLength(1)
+    expect(saved.form).toBe('folder')
+    expect(await readPackageFolder(fsaDirectory(folder))).toEqual(unpackPackage(next))
+    // later saves write the folder; unpack asks nothing more of a folder
+    await platform.files.save({ ...saved, bytes }, { unpack: { expected: 'seen' } })
+    expect(unpacked).toHaveLength(1)
+    expect(await readPackageFolder(fsaDirectory(folder))).toEqual(unpackPackage(bytes))
   })
 })

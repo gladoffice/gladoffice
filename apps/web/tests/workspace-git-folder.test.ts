@@ -42,6 +42,9 @@ const f = vi.hoisted(() => {
       read: vi.fn(async () => new Map([['', new Uint8Array([7])]])),
       compare: vi.fn(async () => ({ added: [], changed: [''], removed: [] })),
       setNote: vi.fn(async () => {}),
+      restore: vi.fn(
+        async (_path: string, _version: string, _before: string, _after: string) => {},
+      ),
     },
     store: {
       record: vi.fn(async (_saved: unknown, _replaced?: Promise<unknown>) => {}),
@@ -205,39 +208,85 @@ it('a ZIP package becomes its folder only when the user agrees; an AI save never
   expect(f.files.save.mock.calls.at(-1)![1]).not.toHaveProperty('unpack')
   expect(await workspace.saveTab(other)).toBe(true)
   expect(f.askConfirm).toHaveBeenCalledTimes(2)
-  expect(f.files.save.mock.calls.at(-1)![1]).toMatchObject({ unpack: true })
+  // the swap replaces exactly the bytes the tab last wrote there (their git blob id), or nothing
+  const { gitBlobId } = await import('@gladoffice/platform/git-digest')
+  expect(f.files.save.mock.calls.at(-1)![1]).toMatchObject({
+    unpack: { expected: await gitBlobId(new Uint8Array([2])) },
+  })
 })
 
-it('Restore asks first, keeps what is on disk as a version, and reopens only after the write', async () => {
+it('Restore asks first, and replaces nothing when the tab changed after the prompt', async () => {
   const tab = await mounted()
   const version = { id: 'c0', time: 5, message: 'Save: Report.svg' }
   // declined: nothing is read, written or committed
   f.askConfirm.mockResolvedValueOnce(false)
   expect(await shell.restoreGitVersion(tab, '/work/report', version, 'then')).toBeUndefined()
-  expect(f.files.save).not.toHaveBeenCalled()
-  expect(f.git.commit).not.toHaveBeenCalled()
+  expect(f.git.restore).not.toHaveBeenCalled()
 
-  // what is on disk changed outside the app: it becomes a version before the write
-  const order: string[] = []
-  f.git.commit.mockImplementation(async (_path: string, message: string) => {
-    order.push(`commit ${message}`)
-    return 'c2'
+  // an edit while the version loads: the restore stops before the write
+  f.git.read.mockImplementationOnce(async () => {
+    tab.generation++
+    tab.dirty = true
+    return new Map([['', new Uint8Array([7])]])
   })
-  f.files.save.mockImplementationOnce(async (file: unknown) => {
-    order.push('write')
-    return file
-  })
+  await expect(shell.restoreGitVersion(tab, '/work/report', version, 'then')).rejects.toThrow(
+    'gitChangedMeanwhile',
+  )
+  expect(f.git.restore).not.toHaveBeenCalled()
+  expect(workspace.workspace.tabs).toContain(tab)
+  tab.dirty = false
+
+  // the native side keeps what is on disk, writes and commits; then the tab reopens
   const next = await shell.restoreGitVersion(tab, '/work/report', version, 'then')
-  expect(order).toEqual(['commit Save: Report.svg', 'write', 'commit Restore to then version'])
+  expect(f.git.restore).toHaveBeenCalledWith(
+    '/work/report',
+    'c0',
+    'Save: Report.svg',
+    'Restore to then version',
+  )
   expect(next).not.toBe(tab)
   expect(next!.file!.bytes).toEqual(new Uint8Array([7]))
 
-  // a failed write leaves the tab open on what it had
-  f.files.save.mockRejectedValueOnce(new Error('disk full'))
+  // a refused swap (the disk changed) leaves the tab open on what it had
+  f.git.restore.mockRejectedValueOnce(new Error('changed on disk since GladOffice read it'))
   await expect(shell.restoreGitVersion(next!, '/work/report', version, 'then')).rejects.toThrow(
-    'disk full',
+    'changed on disk',
   )
   expect(workspace.workspace.tabs).toContain(next)
+})
+
+it("an outside agent's edits are a version only while the folder keeps history and no save covered them", async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  try {
+    const tab = await mounted()
+    const save = vi.fn(async () => true)
+    // a save covers the pending edits: no `AI:` version for them later
+    tab.dirty = true
+    shell.noteOutsideEdit(tab, 'design_apply', save)
+    shell.savedOutsideEdits(tab)
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(save).not.toHaveBeenCalled()
+    // the folder stopped keeping history before the edits rested: no save at all
+    shell.noteOutsideEdit(tab, 'design_apply', save)
+    f.folders.clear()
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(save).not.toHaveBeenCalled()
+    // in a folder with history, with changes: its own version
+    f.folders.add('/work')
+    shell.noteOutsideEdit(tab, 'design_apply', save)
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(save).toHaveBeenCalledWith(tab, 'AI: outside agent (design_apply)')
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('an AI save outside a git folder writes nothing', async () => {
+  f.folders.clear()
+  const tab = await mounted()
+  tab.dirty = true
+  expect(await workspace.saveTab(tab, false, { agent: true, message: 'AI: x' })).toBe(false)
+  expect(f.files.save).not.toHaveBeenCalled()
 })
 
 it('Stop keeping history: later saves keep local versions and the history stays', async () => {

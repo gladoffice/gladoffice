@@ -42,7 +42,10 @@ export function tauriGitFolder(invoke: Invoke): GitFolderHost {
     disable: (path) => invoke<string | null>('git_folder_disable', { path }),
     folderOf: (path) => invoke<string | null>('git_folder_of', { path }),
     changes: (path) => invoke<string[]>('git_changes', { path }),
-    commit: (path, message) => invoke<string | null>('git_commit', { path, message }),
+    commit: (path, message, expected) =>
+      invoke<string | null>('git_commit', { path, message, expected: expected ?? null }),
+    restore: (path, version, before, after) =>
+      invoke<void>('git_restore', { path, version, before, after }),
     log: (path) => invoke<GitVersion[]>('git_log', { path }),
     read: async (path, version, entries) =>
       unframeFiles(

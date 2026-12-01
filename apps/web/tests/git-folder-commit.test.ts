@@ -29,6 +29,7 @@ function host(changes: string[], folder: string | null = '/work'): GitFolderHost
     read: vi.fn(async () => new Map()),
     compare: vi.fn(async () => ({ added: [], changed: [], removed: [] })),
     setNote: vi.fn(async () => {}),
+    restore: vi.fn(async () => {}),
   }
 }
 

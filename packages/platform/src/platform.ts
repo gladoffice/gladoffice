@@ -58,10 +58,15 @@ export interface PlatformOptions {
   /** The desktop app's git folders (`Platform.gitFolder`; docs/spec/git-folder.md). */
   gitFolder?: GitFolderHost
   /**
-   * Replace a package's ZIP file with its folder form holding `bytes`, under the same name
+   * Replace a package's ZIP file with its folder form holding `bytes`, under the same name,
+   * only while the file is exactly what the app has seen (`expected`, its git blob id)
    * (`SaveOptions.unpack`; the desktop app): the folder's handle.
    */
-  unpackInPlace?: (handle: BrowserFileHandle, bytes: Uint8Array) => Promise<DirectoryHandleLike>
+  unpackInPlace?: (
+    handle: BrowserFileHandle,
+    bytes: Uint8Array,
+    expected: string,
+  ) => Promise<DirectoryHandleLike>
 }
 
 /** The external write completed, but local recovery/recents could not be committed. */
@@ -412,15 +417,27 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       if (!handles.has(input.id))
         handle = (await storage.get<StoredHandle>('handles', input.id))?.handle
       if (!handle && picker) handle = await pick()
-      // a package's ZIP file in a git folder becomes its folder (docs/spec/git-folder.md)
-      if (saveOptions.unpack && handle && !isDirectoryHandle(handle) && options.unpackInPlace) {
-        handle = await options.unpackInPlace(handle, input.bytes)
-      }
     }
     // the target must carry the format's extension, in every editor (a folder is named by
     // the user or after the file)
     if (handle && !isDirectoryHandle(handle))
       checkExtension(handle.name, requiredExtensions(input, saveOptions.extensions), 'Save file')
+    // the target is known, nothing is written yet (a git folder's previous version first)
+    const target = (handle as { path?: unknown } | undefined)?.path
+    await saveOptions.beforeWrite?.(typeof target === 'string' ? target : undefined)
+    // a package's ZIP file in a git folder becomes its folder, written there by the swap
+    // itself, only while the file holds what the app has seen (docs/spec/git-folder.md)
+    let written = false
+    if (
+      !saveOptions.saveAs &&
+      saveOptions.unpack &&
+      handle &&
+      !isDirectoryHandle(handle) &&
+      options.unpackInPlace
+    ) {
+      handle = await options.unpackInPlace(handle, input.bytes, saveOptions.unpack.expected)
+      written = true
+    }
     // a file written into a folder is marked so; a file written as a file is not
     const { form: _form, ...plain } = input
     const file: OfficeFile = {
@@ -432,7 +449,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     let method: SaveResult['method']
     saveOptions.onWrite?.()
     if (handle) {
-      await writeTarget(handle, file.bytes)
+      if (!written) await writeTarget(handle, file.bytes)
       handles.set(file.id, handle)
       method = 'file-system'
     } else {

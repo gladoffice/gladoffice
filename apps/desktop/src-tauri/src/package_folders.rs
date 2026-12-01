@@ -84,9 +84,10 @@ pub fn remove_path(grants: State<'_, Grants>, path: String) -> Result<(), String
     .map_err(|error| format!("Cannot remove {path}: {error}"))
 }
 
-/// A sibling of `path` no one else uses: `.<name>.gladoffice-<kind>-<unique>`, never read as
-/// a document (a dot-name).
-fn sibling(path: &Path, kind: &str) -> Result<PathBuf, String> {
+/// A sibling of `path` no one else uses: `.<name>.gladoffice-<kind>-<unique>`, never read as a
+/// document (a dot-name); the `original` a replacement sets aside is visible instead
+/// (`<name>.gladoffice-original-<unique>`), so that after a crash the user can find it.
+pub fn sibling(path: &Path, kind: &str) -> Result<PathBuf, String> {
     use std::sync::atomic::{AtomicU64, Ordering};
     static COUNTER: AtomicU64 = AtomicU64::new(0);
     let name = path.file_name().ok_or("The document has no name.")?.to_string_lossy();
@@ -95,7 +96,37 @@ fn sibling(path: &Path, kind: &str) -> Result<PathBuf, String> {
         .map(|time| time.as_nanos())
         .unwrap_or_default();
     let unique = format!("{}-{nanos}-{}", std::process::id(), COUNTER.fetch_add(1, Ordering::Relaxed));
-    Ok(path.with_file_name(format!(".{name}.gladoffice-{kind}-{unique}")))
+    let dot = if kind == "original" { "" } else { "." };
+    Ok(path.with_file_name(format!("{dot}{name}.gladoffice-{kind}-{unique}")))
+}
+
+/// `from` moved to `to` only while nothing is there: a file is linked (which fails when `to`
+/// exists) and then unlinked; a folder is renamed once `to` is found free. Never over a path
+/// another writer has taken meanwhile.
+pub fn take_place(from: &Path, to: &Path) -> Result<(), String> {
+    let taken = || format!("{} is in use by another program.", to.display());
+    if std::fs::symlink_metadata(from).map(|meta| meta.is_dir()).unwrap_or(false) {
+        if std::fs::symlink_metadata(to).is_ok() {
+            return Err(taken());
+        }
+        return std::fs::rename(from, to).map_err(|error| format!("Cannot write {}: {error}", to.display()));
+    }
+    match std::fs::hard_link(from, to) {
+        Ok(()) => {
+            let _ = std::fs::remove_file(from);
+            Ok(())
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => Err(taken()),
+        // a file system without links (FAT): a rename once `to` is found free
+        Err(_) if std::fs::symlink_metadata(to).is_ok() => Err(taken()),
+        Err(_) => std::fs::rename(from, to).map_err(|error| format!("Cannot write {}: {error}", to.display())),
+    }
+}
+
+/// Put what was set aside back in its place, never over a path taken meanwhile; when it cannot
+/// go back, the error says where it is kept.
+pub fn put_back(aside: &Path, to: &Path) -> Result<(), String> {
+    take_place(aside, to).map_err(|error| format!("{error} The document is kept as {}.", aside.display()))
 }
 
 /// The staging folder of a package's first folder save (docs/spec/git-folder.md, The first
@@ -112,86 +143,156 @@ fn stage(path: &Path) -> Result<PathBuf, String> {
     Ok(staged)
 }
 
-/// A package file replaced by the folder staged beside it: the file is first renamed aside,
-/// then the folder takes its name; if that fails the file is put back. The file is removed
-/// only once the folder is in place. Both paths are in one granted folder.
+/// A package file replaced by the folder staged beside it, as a compare-and-swap
+/// (docs/spec/git-folder.md, The first save of a ZIP-form package): the file is set aside,
+/// checked to be exactly the bytes the app read (`expected`, their blob id), and only then
+/// does the folder take its place; a changed file, or a failure, puts the file back (never
+/// over a path taken meanwhile). Both paths are in one granted folder.
 #[tauri::command]
-pub fn replace_with_folder(grants: State<'_, Grants>, from: String, to: String) -> Result<(), String> {
+pub fn replace_with_folder(
+    grants: State<'_, Grants>,
+    from: String,
+    to: String,
+    expected: Option<String>,
+) -> Result<(), String> {
     grants.check_folder(&from)?;
     grants.check_folder(&to)?;
-    replace(Path::new(&from), Path::new(&to))
+    #[cfg(desktop)]
+    let digest = crate::git_gix::file_digest;
+    #[cfg(mobile)]
+    let digest = |_: &Path| -> Result<String, String> { Err("The mobile app keeps no folder history.".into()) };
+    replace(Path::new(&from), Path::new(&to), expected.as_deref(), digest)
 }
 
-fn replace(from: &Path, to: &Path) -> Result<(), String> {
+fn replace(
+    from: &Path,
+    to: &Path,
+    expected: Option<&str>,
+    digest: impl Fn(&Path) -> Result<String, String>,
+) -> Result<(), String> {
     let name = to.file_name().ok_or("The document has no name.")?.to_string_lossy();
     let staged = from.file_name().map(|staged| staged.to_string_lossy().into_owned()).unwrap_or_default();
     // only a staging folder made by `stage_folder` for this file, beside it
     if from.parent() != to.parent() || !staged.starts_with(&format!(".{name}.gladoffice-unpack-")) || !from.is_dir() {
         return Err(format!("Cannot replace {}: the new folder is missing.", to.display()));
     }
-    if to.is_dir() {
+    let changed = || format!("{name} changed on disk since GladOffice read it; it was not replaced.");
+    let Ok(meta) = std::fs::symlink_metadata(to) else {
+        // nothing there: only when nothing was expected either
+        return if expected.is_some() { Err(changed()) } else { take_place(from, to) };
+    };
+    if meta.is_dir() {
         return Err(format!("{} is a folder already.", to.display()));
     }
-    let aside = if to.exists() {
-        let aside = sibling(to, "original")?;
-        std::fs::rename(to, &aside).map_err(|error| format!("Cannot replace {}: {error}", to.display()))?;
-        Some(aside)
-    } else {
-        None
-    };
-    if let Err(error) = std::fs::rename(from, to) {
-        if let Some(aside) = &aside {
-            let _ = std::fs::rename(aside, to);
-        }
-        return Err(format!("Cannot replace {}: {error}", to.display()));
+    // never bytes the app has not seen
+    let Some(expected) = expected else { return Err(changed()) };
+    let aside = sibling(to, "original")?;
+    std::fs::rename(to, &aside).map_err(|error| format!("Cannot replace {}: {error}", to.display()))?;
+    if digest(&aside).ok().as_deref() != Some(expected) {
+        return Err(match put_back(&aside, to) {
+            Ok(()) => changed(),
+            Err(kept) => format!("{} {kept}", changed()),
+        });
     }
-    // the folder holds the same entries: the file aside is no longer the only copy
-    if let Some(aside) = aside {
-        let _ = std::fs::remove_file(aside);
+    if let Err(error) = take_place(from, to) {
+        return Err(match put_back(&aside, to) {
+            Ok(()) => error,
+            Err(kept) => format!("{error} {kept}"),
+        });
     }
+    // the file held exactly what the app read, which the user's save replaces, as any save
+    // replaces what it writes over: it can go
+    let _ = std::fs::remove_file(aside);
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
-    #[test]
-    fn replace_with_folder_swaps_the_file_for_the_folder() {
-        let dir = std::env::temp_dir().join(format!("gladoffice-replace-{}", std::process::id()));
+    use std::path::{Path, PathBuf};
+
+    fn temp(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("gladoffice-replace-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    /// the test's digest: the bytes themselves
+    fn bytes(path: &Path) -> Result<String, String> {
+        std::fs::read_to_string(path).map_err(|error| error.to_string())
+    }
+
+    fn names(dir: &Path) -> Vec<String> {
+        let mut names: Vec<String> =
+            std::fs::read_dir(dir).unwrap().map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned()).collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn replace_with_folder_swaps_the_file_for_the_folder() {
+        let dir = temp("swap");
         let file = dir.join("deck.glad");
         let folder = super::stage(&file).unwrap();
         // a staging folder is always new
-        assert_ne!(super::stage(&file).unwrap(), folder);
+        let other = super::stage(&file).unwrap();
+        assert_ne!(other, folder);
+        std::fs::remove_dir(&other).unwrap();
         std::fs::write(folder.join("mimetype"), "application/vnd.gladoffice.design+zip").unwrap();
-        std::fs::write(&file, "zip").unwrap();
-        super::replace(&folder, &file).unwrap();
+        std::fs::write(&file, "zip A").unwrap();
+        super::replace(&folder, &file, Some("zip A"), bytes).unwrap();
         assert!(file.is_dir() && !folder.exists());
         assert!(file.join("mimetype").is_file());
+        assert_eq!(names(&dir), ["deck.glad"], "nothing left aside");
         // never over a folder, and never without the new folder
-        assert!(super::replace(&folder, &file).is_err());
+        assert!(super::replace(&folder, &file, Some("zip A"), bytes).is_err());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
-    fn a_failed_replace_leaves_the_file_where_it_was() {
-        let dir = std::env::temp_dir().join(format!("gladoffice-replace-fail-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
+    fn a_file_changed_since_it_was_read_is_never_replaced() {
+        let dir = temp("changed");
         let file = dir.join("deck.glad");
-        std::fs::write(&file, "zip").unwrap();
-        // a folder that is not this file's staging folder, or one that is gone, is refused
-        let other = dir.join("elsewhere");
-        std::fs::create_dir_all(&other).unwrap();
-        assert!(super::replace(&other, &file).is_err());
+        // another app wrote B after the app read A
+        std::fs::write(&file, "zip B").unwrap();
+        let folder = super::stage(&file).unwrap();
+        std::fs::write(folder.join("mimetype"), "x").unwrap();
+        let error = super::replace(&folder, &file, Some("zip A"), bytes).unwrap_err();
+        assert!(error.contains("changed on disk"), "{error}");
+        assert_eq!(std::fs::read(&file).unwrap(), b"zip B", "B is where it was");
+        // and bytes the app never read are never replaced
+        assert!(super::replace(&folder, &file, None, bytes).is_err());
+        assert_eq!(std::fs::read(&file).unwrap(), b"zip B");
+        assert!(names(&dir).iter().all(|name| !name.contains("original")), "{:?}", names(&dir));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_failed_replace_puts_the_file_back_and_never_over_a_new_one() {
+        let dir = temp("rollback");
+        let file = dir.join("deck.glad");
+        std::fs::write(&file, "zip A").unwrap();
+        // the staging folder is gone when the folder should take its place: A goes back
         let staged = super::stage(&file).unwrap();
-        std::fs::remove_dir(&staged).unwrap();
-        assert!(super::replace(&staged, &file).is_err());
-        assert_eq!(std::fs::read(&file).unwrap(), b"zip");
-        // nothing was left aside
-        let names: Vec<String> =
-            std::fs::read_dir(&dir).unwrap().map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned()).collect();
-        assert!(names.iter().all(|name| !name.contains("original")), "{names:?}");
+        let digest_then_remove = |path: &Path| {
+            std::fs::remove_dir(&staged).ok();
+            bytes(path)
+        };
+        assert!(super::replace(&staged, &file, Some("zip A"), digest_then_remove).is_err());
+        assert_eq!(std::fs::read(&file).unwrap(), b"zip A");
+        // a writer takes the path while the file is aside: C stays, A is kept and named
+        let staged = super::stage(&file).unwrap();
+        let taken = |path: &Path| {
+            std::fs::write(&file, "zip C").unwrap();
+            std::fs::remove_dir(&staged).ok();
+            bytes(path)
+        };
+        let error = super::replace(&staged, &file, Some("zip A"), taken).unwrap_err();
+        assert_eq!(std::fs::read(&file).unwrap(), b"zip C", "never written over");
+        let kept: Vec<String> = names(&dir).into_iter().filter(|name| name.contains("gladoffice-original")).collect();
+        assert_eq!(kept.len(), 1, "{error}");
+        assert!(error.contains(&kept[0]), "the error names where A is: {error}");
+        assert_eq!(std::fs::read(dir.join(&kept[0])).unwrap(), b"zip A");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

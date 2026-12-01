@@ -21,6 +21,7 @@ pub const COMMANDS: &[&str] = &[
     "git_log",
     "git_read",
     "git_compare",
+    "git_restore",
     "git_set_note",
     "read_file",
     "write_file",
