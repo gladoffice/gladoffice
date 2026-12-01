@@ -815,7 +815,9 @@ Google Drive folders. Unclear, so out until the owner decides otherwise.
     (`thumbs/<id>.webp`). A pack: `id`, `name`, `source`, `url`, `licence: "CC0-1.0"`,
     `licenceFile` (`licences/<pack>.txt`, the pack's own licence text as downloaded),
     `downloaded` (date). Ids are `<source>-<pack short name>-<model name in kebab case>`
-    and never change, so translated names can be keyed by them.
+    and never change, so translated names can be keyed by them. The Poly Haven importer
+    corrects source spellings in English tags, keeping compounds such as "old-fashioned"
+    and "fruit bowl" as single tags.
   - Categories, in display order: `furniture`, `office`, `electronics`, `kitchen`,
     `food`, `buildings`, `street`, `nature`, `vehicles`, `space`, `people`, `animals`,
     `props`, `shapes`.
@@ -981,7 +983,8 @@ URL and an existing pack in SOURCES.md`, `search finds models by name, tag and c
 (`apps/scene3d/tests/library.test.ts`) `a library model is added on the ground as one
 undo step`, `the library browser stays out of the editor's first open`;
 (`packages/model-library/tests/search.test.ts`) `an agent search answers id, name,
-category, size and triangles, best first, within the limit`; (`packages/model-library/tests/`)
+category, size and triangles, best first, within the limit`,
+`corrected English tags find the corresponding Poly Haven models`; (`packages/model-library/tests/`)
 `a localised catalogue falls back to English where a name is missing`, `search finds a
 model by its localised name and by its English name`, `the translation files hold only
 catalogue ids and tags`, `a stale translation is exported again`, `every catalogue id and

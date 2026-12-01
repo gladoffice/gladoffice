@@ -1438,6 +1438,8 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   it; an asset in a bundle the index does not know has `batch: null`.
   Acceptance (`samples.test.ts`): `loads the library index with format and schema` and
   `keeps the samples available when the library index has a newer major`.
+  The forest trail snow lip carries the tag "cross-country" in its SVG metadata and index.
+  Acceptance (`samples.test.ts`): `search finds the forest trail snow lip by cross-country`.
   Acceptance (`apps/web/tests/template-site.test.ts`):
   `writes the svg library beside the svg samples with a schema 1 index`.
 - **The import tool** `node tools/svg-assets/import.mjs --approved <file> --from <folder>…
