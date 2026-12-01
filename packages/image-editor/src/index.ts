@@ -66,3 +66,14 @@ export async function openImageEditor(
 }
 
 export type { SaveType }
+
+/**
+ * The one-click cut-out without the editor (another editor's AI: docs/spec/agent-editors.md,
+ * Comments, generated pictures, paragraphs and table sizes): the picture with its background
+ * transparent as a PNG, or null when the model finds none. Loaded on use.
+ */
+export async function removePictureBackground(
+  src: string | Blob,
+): Promise<{ blob: Blob; transparent: number } | null> {
+  return (await import('./agent/cut-out')).removePictureBackground(src)
+}

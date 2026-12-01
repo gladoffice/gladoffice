@@ -56,7 +56,17 @@ export interface ElementSummary {
   softEdge?: number
   reflection?: unknown
   pictureFill?: string
-  table?: { rows: number; cols: number; style?: string; cells: string[][] }
+  table?: {
+    rows: number
+    cols: number
+    style?: string
+    columnWidths: number[]
+    rowHeights: number[]
+    cells: string[][]
+  }
+  /** an equation's LaTeX, a QR code's text */
+  equation?: string
+  qr?: string
   chart?: unknown
   /** a 3D model's orbit camera */
   camera?: unknown
@@ -159,6 +169,9 @@ export function summarize(el: CanvasElement): ElementSummary {
         ([key, value]) => value !== NEUTRAL_FILTERS[key as keyof typeof NEUTRAL_FILTERS],
       )
       if (filters.length) out.filters = Object.fromEntries(filters)
+      // what setEquation and setQrCode change (picture-ops.ts)
+      if (el.equation !== undefined) out.equation = el.equation
+      if (el.generated?.kind === 'qr') out.qr = el.generated.text
       break
     }
     case 'model3d':
@@ -184,6 +197,8 @@ export function summarize(el: CanvasElement): ElementSummary {
         rows: el.rows.length,
         cols: el.columns.length,
         ...(el.look ? { style: el.look.style } : {}),
+        columnWidths: el.columns.map(round),
+        rowHeights: el.rows.map((r) => round(r.height)),
         cells,
       }
       break

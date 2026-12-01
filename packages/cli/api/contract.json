@@ -3084,6 +3084,47 @@
         },
         "group": "tables"
       },
+      "addComment": {
+        "fields": {
+          "author": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "text": {
+            "required": true,
+            "type": "string"
+          },
+          "x": {
+            "maximum": 50000,
+            "minimum": -50000,
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "maximum": 50000,
+            "minimum": -50000,
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "comments"
+      },
       "addElement": {
         "fields": {
           "element": {
@@ -3191,6 +3232,46 @@
           }
         },
         "group": "elements"
+      },
+      "addEquation": {
+        "fields": {
+          "height": {
+            "maximum": 20000,
+            "minimum": 8,
+            "type": "number",
+            "unit": "px"
+          },
+          "id": {
+            "type": "string"
+          },
+          "latex": {
+            "required": true,
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "x": {
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "pictures"
       },
       "addFlyThroughItem": {
         "fields": {
@@ -4028,6 +4109,52 @@
         },
         "group": "pages"
       },
+      "addQrCode": {
+        "fields": {
+          "background": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "text": {
+            "required": true,
+            "type": "string"
+          },
+          "width": {
+            "maximum": 20000,
+            "minimum": 16,
+            "type": "number",
+            "unit": "px"
+          },
+          "x": {
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "pictures"
+      },
       "addResult": {
         "fields": {
           "decimals": {
@@ -4523,6 +4650,15 @@
         },
         "group": "video"
       },
+      "deleteComment": {
+        "fields": {
+          "comment": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "comments"
+      },
       "distributeElements": {
         "fields": {
           "axis": {
@@ -4604,6 +4740,76 @@
           }
         },
         "group": "arrange"
+      },
+      "formatParagraphs": {
+        "fields": {
+          "align": {
+            "anyOf": [
+              {
+                "enum": [
+                  "left",
+                  "center",
+                  "right",
+                  "justify"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "maximum": 8,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paragraphs": {
+            "items": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "spaceAfter": {
+            "anyOf": [
+              {
+                "maximum": 2000,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spaceBefore": {
+            "anyOf": [
+              {
+                "maximum": 2000,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "group": "text"
       },
       "groupElements": {
         "fields": {
@@ -4779,6 +4985,15 @@
         },
         "group": "video"
       },
+      "removeBackground": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "pictures"
+      },
       "removeCaption": {
         "fields": {
           "id": {
@@ -4935,6 +5150,22 @@
         },
         "group": "arrange"
       },
+      "replyComment": {
+        "fields": {
+          "author": {
+            "type": "string"
+          },
+          "comment": {
+            "required": true,
+            "type": "string"
+          },
+          "text": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "comments"
+      },
       "resize": {
         "fields": {
           "height": {
@@ -4973,6 +5204,18 @@
           }
         },
         "group": "pages"
+      },
+      "resolveComment": {
+        "fields": {
+          "comment": {
+            "required": true,
+            "type": "string"
+          },
+          "resolved": {
+            "type": "boolean"
+          }
+        },
+        "group": "comments"
       },
       "retimeAnimation": {
         "fields": {
@@ -5873,6 +6116,19 @@
           }
         },
         "group": "video"
+      },
+      "setEquation": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "latex": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "pictures"
       },
       "setFill": {
         "fields": {
@@ -7962,6 +8218,24 @@
         },
         "group": "pages"
       },
+      "setQrCode": {
+        "fields": {
+          "background": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "group": "pictures"
+      },
       "setRichText": {
         "fields": {
           "id": {
@@ -7971,9 +8245,31 @@
           "paragraphs": {
             "items": {
               "properties": {
+                "align": {
+                  "enum": [
+                    "left",
+                    "center",
+                    "right",
+                    "justify"
+                  ],
+                  "type": "string"
+                },
+                "level": {
+                  "maximum": 8,
+                  "minimum": 0,
+                  "type": "integer"
+                },
                 "runs": {
                   "items": {
                     "properties": {
+                      "baseline": {
+                        "enum": [
+                          "none",
+                          "super",
+                          "sub"
+                        ],
+                        "type": "string"
+                      },
                       "color": {
                         "type": "string"
                       },
@@ -8018,6 +8314,16 @@
                   },
                   "required": true,
                   "type": "array"
+                },
+                "spaceAfter": {
+                  "maximum": 2000,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "spaceBefore": {
+                  "maximum": 2000,
+                  "minimum": 0,
+                  "type": "number"
                 }
               },
               "type": "object"
@@ -8217,6 +8523,53 @@
         },
         "group": "pages"
       },
+      "setTableBorders": {
+        "fields": {
+          "color": {
+            "type": "string"
+          },
+          "cols": {
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array",
+            "unit": "0-based"
+          },
+          "edges": {
+            "enum": [
+              "all",
+              "outer",
+              "inner",
+              "top",
+              "bottom",
+              "left",
+              "right",
+              "diagonal"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "reset": {
+            "type": "boolean"
+          },
+          "rows": {
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array",
+            "unit": "0-based"
+          },
+          "width": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "tables"
+      },
       "setTableCell": {
         "fields": {
           "col": {
@@ -8243,9 +8596,31 @@
           "paragraphs": {
             "items": {
               "properties": {
+                "align": {
+                  "enum": [
+                    "left",
+                    "center",
+                    "right",
+                    "justify"
+                  ],
+                  "type": "string"
+                },
+                "level": {
+                  "maximum": 8,
+                  "minimum": 0,
+                  "type": "integer"
+                },
                 "runs": {
                   "items": {
                     "properties": {
+                      "baseline": {
+                        "enum": [
+                          "none",
+                          "super",
+                          "sub"
+                        ],
+                        "type": "string"
+                      },
                       "color": {
                         "type": "string"
                       },
@@ -8290,6 +8665,16 @@
                   },
                   "required": true,
                   "type": "array"
+                },
+                "spaceAfter": {
+                  "maximum": 2000,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "spaceBefore": {
+                  "maximum": 2000,
+                  "minimum": 0,
+                  "type": "number"
                 }
               },
               "type": "object"
@@ -8306,6 +8691,47 @@
           },
           "text": {
             "type": "string"
+          }
+        },
+        "group": "tables"
+      },
+      "setTableLayout": {
+        "fields": {
+          "columnWidths": {
+            "items": {
+              "anyOf": [
+                {
+                  "maximum": 20000,
+                  "minimum": 8,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "rowHeights": {
+            "items": {
+              "anyOf": [
+                {
+                  "maximum": 20000,
+                  "minimum": 8,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "minItems": 1,
+            "type": "array"
           }
         },
         "group": "tables"

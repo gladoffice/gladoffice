@@ -31,6 +31,7 @@ import {
   toggleMask,
 } from '../layers/model'
 import { blank, fitInto, type BlendMode, type Pixels } from '../pixels'
+import { cutAlpha, masksAway } from './cut-out'
 import {
   combine,
   ellipseMask,
@@ -139,7 +140,9 @@ const rotateDegrees = (raw: Raw) =>
  */
 function rotateLabel(raw: Raw, env: ApplyEnv): Key {
   const turns: Record<number, Key> = { 90: 'rotateRight', [-90]: 'rotateLeft', 180: 'rotate180' }
-  return turns[normal(rotateDegrees(raw))] ?? ((env.late?.('rotateAngle') ?? late.rotateAngle) as Key)
+  return (
+    turns[normal(rotateDegrees(raw))] ?? ((env.late?.('rotateAngle') ?? late.rotateAngle) as Key)
+  )
 }
 
 /** the history step's name of an op */
@@ -614,7 +617,8 @@ async function other(
         transformPixels(layer.pixels, null, box, quad)
         if (def.op !== 'move' && !shapeMoves.text?.(doc, e, box, quad)) withShape(e, layer)
         doc.commit(e)
-      } else doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)
+      } else
+        doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)
       const selected = !!doc.selection
       if (selected) doc.selection = moved && bounds(moved, doc.width, doc.height) ? moved : null
       const where = selected ? 'the selection' : `layer #${doc.active}`
@@ -812,25 +816,13 @@ async function other(
       needPixels(doc, def)
       const layer = doc.layer
       const mask = await env.subject!(layer.pixels)
-      const { data } = layer.pixels
-      let lowered = false
-      for (let q = 0; q < mask.length && !lowered; q++) lowered = mask[q]! < data[q * 4 + 3]!
-      if (!lowered)
+      if (!masksAway(layer.pixels, mask))
         throw fail(
           `the cut-out model found no background to remove in #${doc.active}: nothing changed`,
           def,
         )
       let clear = 0
-      doc.edit(
-        'removeBackground',
-        (p) => {
-          for (let q = 0; q < mask.length; q++) {
-            p.data[q * 4 + 3] = Math.min(p.data[q * 4 + 3]!, mask[q]!)
-            if (!p.data[q * 4 + 3]) clear++
-          }
-        },
-        layer,
-      )
+      doc.edit('removeBackground', (p) => void (clear = cutAlpha(p, mask)), layer)
       return `background removed from #${doc.active}: ${Math.round((clear / mask.length) * 100)}% of it transparent`
     }
     case 'insertPicture': {

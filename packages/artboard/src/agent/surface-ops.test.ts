@@ -393,6 +393,20 @@ const CASES: [string, unknown[], () => void][] = [
       }),
   ],
   [
+    'setTableLayout',
+    [{ op: 'setTableLayout', id: 'tbl', columnWidths: [300, null], rowHeights: [40, 80] }],
+    () => expect(el<TableElement>('tbl')).toMatchObject({ columns: [300, 200], height: 120 }),
+  ],
+  [
+    'setTableBorders',
+    [{ op: 'setTableBorders', id: 'tbl', edges: 'outer', color: '#ff0000', width: 2 }],
+    () =>
+      expect(el<TableElement>('tbl').rows[0]!.cells[0]!.borders?.top).toEqual({
+        color: '#ff0000',
+        width: 2,
+      }),
+  ],
+  [
     'addChart',
     [
       {

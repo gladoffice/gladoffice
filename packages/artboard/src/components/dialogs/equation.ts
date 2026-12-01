@@ -2,7 +2,8 @@
 // Insert › Equation (docs/spec/editors.md, Equations): LaTeX through the Docs pipeline
 // (LaTeX → OMML → MathML), drawn by the browser and kept as a transparent picture.
 import { latexToMathML } from '@gladoffice/math-latex/parse'
-import { MATH_STACK, mathPictureCss } from '@gladoffice/fonts'
+import { MATH_STACK, mathPictureCss, useMathFont } from '@gladoffice/fonts'
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { canvasAtTwice } from '../../utils/canvasAtTwice'
 
 /** PowerPoint's common formulas */
@@ -50,6 +51,33 @@ export function equationSvg(markup: string, width: number, height: number, fontC
     `<div xmlns="http://www.w3.org/1999/xhtml" style="${style}">${namespaced}</div>` +
     '</foreignObject></svg>'
   )
+}
+
+/**
+ * A formula drawn as the dialog draws it, without the dialog (the agent's addEquation,
+ * agent/picture-host.ts): measured in a hidden copy of the preview, then rasterized.
+ * Throws when the LaTeX does not parse.
+ */
+export async function drawEquation(
+  latex: string,
+): Promise<{ src: string; width: number; height: number }> {
+  const out = mathml(latex)
+  if (!out || !('mathml' in out)) throw out?.error ?? new Error('Nothing to draw')
+  await useMathFont()
+  const probe = document.createElement('span')
+  probe.style.cssText = `position:fixed;left:-99999px;top:0;visibility:hidden;display:inline-block;font-family:${MATH_FONT};font-size:${MATH_PX}px`
+  // our own MathML from the LaTeX parser, as the dialog's preview shows it
+  probe.innerHTML = trustedHtml(out.mathml)
+  document.body.append(probe)
+  try {
+    await document.fonts?.ready
+    const rect = probe.getBoundingClientRect()
+    const width = Math.max(1, Math.ceil(rect.width)) + MATH_PAD * 2
+    const height = Math.max(1, Math.ceil(rect.height)) + MATH_PAD * 2
+    return { src: await rasterizeMathml(out.mathml, width, height), width, height }
+  } finally {
+    probe.remove()
+  }
 }
 
 /**
