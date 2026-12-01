@@ -235,7 +235,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         ]
       })
     },
-    async versionHistory(tabId, versionId) {
+    async versionHistory(tabId, versionId, signal) {
       const tab = tabOf(tabId)
       if (isViewer(tab.kind))
         throw new ControlError('unsupported', 'Version history is available in document editors.')
@@ -255,14 +255,14 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
           })),
         }
       const entry = entries.find((candidate) => candidate.id === versionId)
-      if (!entry)
+      if (!entry || tab.file?.id !== entry.fileId)
         throw new ControlError(
           'stale',
           "List this document's versions and choose a current version id.",
         )
       if (!canRestore(tab, entry))
         throw new ControlError('invalid', "Choose a version in the document's current format.")
-      const next = await restoreVersion(tabOf(tabId), entry)
+      const next = await restoreVersion(tab, entry, signal)
       return next ? { restored: true, tabId: next.id } : { restored: false }
     },
     async save(tabId, { saveAs, format, signal }) {

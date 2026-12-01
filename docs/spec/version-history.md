@@ -118,7 +118,9 @@ history**, the × in the header.
 The workspace agent tool `document_version_history` lists the open file's versions with
 their id, name, save time, size and whether Restore is available. Given a listed version
 id, it runs the dialog's Restore action. The dock asks before replacing the document.
-Restoring the dock's own tab ends its conversation when the tab reopens.
+Restoring a background tab keeps the requesting conversation active. Restoring the dock's
+own tab ends its conversation when the tab reopens. Stop cancels a pending restore. The
+shell restores only while the target tab is still open on the same file and format.
 
 ## Code and budgets
 
@@ -167,6 +169,8 @@ Shell (`apps/web/tests/workspace-versions.test.ts`):
 - `an editor's compare formats reach the tab once mounted, and compare hands it the version`
 - `Preview opens the version in a new tab beside, unsaved and with no file behind it`
 - `the workspace agent lists this file's versions and restores the chosen version after confirmation`
+- `restoring a background tab keeps the requesting conversation active`
+- `a pending restore leaves the workspace alone after Stop, close or a file change`
 - `Restore reopens the tab on the version, unsaved, in its place`
 - `after a rename that saves anew, Restore keeps the name and the next save asks where`
 - `Restore is disabled for a version in another format` (also in the dialog's tests)

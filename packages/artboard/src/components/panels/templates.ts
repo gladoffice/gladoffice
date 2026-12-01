@@ -67,11 +67,7 @@ function applyTemplate(template: Template, mode: ApplyMode) {
     editor.fit()
   } else {
     // template pages with fresh ids (links follow), re-laid-out for the open design's size
-    editor.insertPages(
-      copyPages(template, editor.doc),
-      editor.pageIndex,
-      mode === 'page' ? { replaceIndex: editor.pageIndex } : {},
-    )
+    editor.insertPages(copyPages(template, editor.doc), editor.pageIndex, mode === 'page')
   }
 }
 

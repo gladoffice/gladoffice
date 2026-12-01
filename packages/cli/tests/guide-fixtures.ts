@@ -277,7 +277,7 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
             element: {
               type: 'text',
               id: 'body',
-              text: 'Body text',
+              text: 'Body text for {{Name}}',
               x: 420,
               y: 200,
               width: 400,

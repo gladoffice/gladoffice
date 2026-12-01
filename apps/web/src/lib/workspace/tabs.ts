@@ -46,15 +46,15 @@ import { refreshRecent } from './recent'
 import { saveBeforeClose } from '../../recovery'
 import { ui } from '../ui.svelte'
 
+type CloseOptions = { discard?: boolean; carried?: boolean; canClose?: () => boolean }
+
 let closing = false
 /**
  * Close a tab; `discard` drops unsaved changes without asking (an AI told to discard them);
  * `carried`: they go on in the tab that reopens in its place, so closing asks nothing of them.
+ * Return the closed tab's foreground status, or undefined if it stayed open.
  */
-export async function closeTab(
-  tab: Tab,
-  options: { discard?: boolean; carried?: boolean } = {},
-): Promise<void> {
+export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<boolean | undefined> {
   if (tab.closed || tab.closing || tab.saveRunning || closing) return
   // a long action that closing would stop asks first (shell.md, Long actions)
   if (tab.busy && !options.discard) {
@@ -79,22 +79,21 @@ export async function closeTab(
       .finally(() => (closing = false))
     if (!close || tab.closed) return
   }
+  if (options.canClose?.() === false) return
   if (tab.dirty && !options.carried) {
     closing = true
     const answer = options.discard
       ? 'discard'
       : await askClose(tab.title, tab.kind).finally(() => (closing = false))
     closing = false
-    if (
-      answer === 'cancel' ||
-      (answer === 'save' &&
-        !(await saveBeforeClose(
-          () => saveTab(tab),
-          () => tab.dirty,
-        )))
-    )
-      return
-    if (answer === 'discard') {
+    if (answer === 'cancel' || options.canClose?.() === false) return
+    if (answer === 'save') {
+      const saved = await saveBeforeClose(
+        () => saveTab(tab),
+        () => tab.dirty,
+      )
+      if (!saved || options.canClose?.() === false) return
+    } else {
       tab.closing = true
       try {
         // only this tab's copy: another window may hold newer work on the same file
@@ -122,7 +121,9 @@ export async function closeTab(
   }
   tab.closing = true
   await tab.agentMount?.dispose()
+  const wasActive = workspace.active === tab.id
   removeTab(tab)
+  return wasActive
 }
 
 /** Teardown is best effort after the tab-list commit; it cannot undo removal. */
@@ -168,18 +169,20 @@ export async function reopenTab(
   kind: EditorKind,
   from?: OfficeFile,
   saved = false,
-  carried = false,
+  options: CloseOptions = {},
 ): Promise<Tab | undefined> {
   const file = from ?? tab.file
   if (!file) return
   const index = workspace.tabs.indexOf(tab)
-  await closeTab(tab, { carried })
-  if (findTab(tab.id)) return
+  const wasActive = await closeTab(tab, options)
+  if (wasActive === undefined) return
   // after Discard the tab's file is its last recovery capture; the stored file wins
   const current = tab.file ?? file
   const next = createTab(
     kind,
     from ?? (await platform.files.get(current.id).catch(() => undefined)) ?? current,
+    undefined,
+    wasActive,
   )
   next.reopenedOnSave = saved
   workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
@@ -196,7 +199,7 @@ export async function reopenTab(
 export async function reopenUnsaved(
   tab: Tab,
   file: OfficeFile,
-  carried = false,
+  options: CloseOptions = {},
 ): Promise<Tab | undefined> {
   const own = tab.file
   if (!own) return
@@ -205,7 +208,7 @@ export async function reopenUnsaved(
     tab.kind,
     { ...file, id: own.id, name: own.name },
     false,
-    carried,
+    options,
   )
   if (next && next !== tab) {
     next.dirty = true

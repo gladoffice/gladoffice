@@ -31,7 +31,7 @@ import { stackAdded } from './stack'
 import { copiedSlides, copySlides, type CopiedSlides } from './slideClipboard'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
-import { findContainer, findElement, forEachElement, pageHeight } from '../utils/pages'
+import { findContainer, findElement, forEachElement, pageHeight, replacePage } from '../utils/pages'
 import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
 import { shapeGeometry } from '../data/shapes'
 import { withMasters } from '../masters/derive'
@@ -845,14 +845,13 @@ class EditorStore {
   }
 
   /** insert pages (already sized for the document) after `afterIndex` */
-  insertPages(pages: Page[], afterIndex: number, opts: { replaceIndex?: number } = {}) {
+  insertPages(pages: Page[], afterIndex: number, replace = false) {
     if (!pages.length || this.masterView) return
-    const at = afterIndex + 1
     this.#mutate((d) => {
-      d.pages.splice(at, 0, ...pages)
-      if (opts.replaceIndex !== undefined) d.pages.splice(opts.replaceIndex, 1)
+      if (replace) replacePage(d, afterIndex, pages)
+      else d.pages.splice(afterIndex + 1, 0, ...pages)
     })
-    this.pageIndex = opts.replaceIndex !== undefined && opts.replaceIndex < at ? at - 1 : at
+    this.pageIndex = replace ? afterIndex : afterIndex + 1
     this.select([])
   }
 

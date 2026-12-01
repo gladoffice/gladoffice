@@ -133,6 +133,7 @@ export interface WorkspaceControlHost {
   versionHistory(
     tabId: string,
     versionId?: string,
+    signal?: AbortSignal,
   ): Promise<
     | {
         versions: { id: string; name: string; savedAt: number; size: number; canRestore: boolean }[]
@@ -527,7 +528,7 @@ export function createWorkspaceControl(
         await guard('document_version_history', input, target, confirm)
         if (signal?.aborted) throw new ControlError('stale', 'The request was canceled.')
       }
-      return host.versionHistory(target.id, input.versionId as string | undefined)
+      return host.versionHistory(target.id, input.versionId as string | undefined, signal)
     },
     async document_save(input, signal, _onProgress, confirm) {
       const target = tab(input.tabId)

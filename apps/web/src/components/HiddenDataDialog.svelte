@@ -85,7 +85,7 @@
     const file = await captureTab(open)
     const bytes = await removeHiddenData(file.bytes, kind, categories)
     if (bytes === file.bytes) return
-    if (await reopenUnsaved(open, { ...file, bytes, lastModified: Date.now() }, true))
+    if (await reopenUnsaved(open, { ...file, bytes, lastModified: Date.now() }, { carried: true }))
       notify(() => t('hiddenDataRemoved'))
   }
 </script>

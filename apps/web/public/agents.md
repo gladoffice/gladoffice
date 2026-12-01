@@ -62,12 +62,13 @@ To fill a template page, call `design_apply` with an op such as
 `{"op":"bulkCreate","page":0,"rows":[{"Name":"Ada"},{"Name":"Lin"}]}`.
 A text box containing `{{Name}}` becomes “Ada” on the first new page and “Lin” on the
 second. The new pages replace the template. Use the returned `ids` for later edits.
-Send up to 100 rows per op.
+Send `bulkCreate` alone with up to 100 rows. The copied template data and filled text
+share a 16 MiB budget. In a video, the visible scenes must fit within 30 minutes.
 
 Call `document_version_history` (MCP `live_document_version_history`) to list an open
 document's saved versions. To restore one, call it again with its `versionId` and the
-same tab. Restore reopens the document as unsaved. Restoring the conversation's own tab
-ends the conversation.
+same tab. Restore reopens the document as unsaved and keeps a background tab in the
+background. Restoring the conversation's own tab ends the conversation.
 
 ### Pages
 
