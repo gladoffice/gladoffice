@@ -4,9 +4,44 @@
 
 Updated 2026-11-24 (after the batch37 integration and an audit of every Alpha item against git). Status: the Alpha scope is merged on the integration branch `motion/batch37` (623 commits ahead of `next`, which is its ancestor; the merge to `next` and `main` waits for the batch build and E2E); beta is retired (SVG and Video on; 3D off by its switch). Left before the launch: the batch build and E2E (Chromium first, then Firefox and WebKit), the branches still in progress (the git-friendly formats `.gladdoc`, `.gladsheet` and the `.glad` folder form, main-thread responsiveness, the first-open budget fix, the Word and Sheets fidelity fixes, document checks, hidden-data removal), the owner's checks (the click-through, the Knowledge and README English reviews, the figure and video reviews) and the owner's push and deploy steps (GitHub repository, Cloudflare).
 
-Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public launch), Beta (`1.0.0-beta.N`) and Stable (`1.0.0`); see `docs/spec/architecture.md` → Releases and version numbers. Under each, the `###` groups are always, in this order: Not started, In progress, Waiting on the owner, Waiting on Codex quota, Waiting on Claude quota, Done. One line per item: `- [ ] text (date)`, optionally followed on the same line by `— spec: …`, `report: …`, `branch: …`, `commit: …`; details go into specs, reports and commits, not here. Owner decisions to take start with "Decide:". This file is the source of `.status/status.js` (`tools/todo-status.mjs`, run by the git hooks). Rules: [`AGENTS.md`](AGENTS.md); background: [`docs/HANDOVER.md`](docs/HANDOVER.md); owner decisions: [`docs/spec/README.md`](docs/spec/README.md). The detailed ledger before 2026-10-25: `git show archive/ledger-20261025:TODO.md` (older: `archive/ledger-20261011`).
+The Alpha release checklist comes first (an ordered index of what is left, not a release). Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public launch), Beta (`1.0.0-beta.N`) and Stable (`1.0.0`); see `docs/spec/architecture.md` → Releases and version numbers. Under each, the `###` groups are always, in this order: Not started, In progress, Waiting on the owner, Waiting on Codex quota, Waiting on Claude quota, Done. One line per item: `- [ ] text (date)`, optionally followed on the same line by `— spec: …`, `report: …`, `branch: …`, `commit: …`; details go into specs, reports and commits, not here. Owner decisions to take start with "Decide:". This file is the source of `.status/status.js` (`tools/todo-status.mjs`, run by the git hooks). Rules: [`AGENTS.md`](AGENTS.md); background: [`docs/HANDOVER.md`](docs/HANDOVER.md); owner decisions: [`docs/spec/README.md`](docs/spec/README.md). The detailed ledger before 2026-10-25: `git show archive/ledger-20261025:TODO.md` (older: `archive/ledger-20261011`).
 
 **No push, no deploy.**
+
+## Alpha release checklist
+
+Everything left before the Alpha launch, in order (owner-approved 2026-12-01). One line per step with where its detail lives. A line is ticked when the whole step is done; the detailed lines it names stay in the Alpha section below and are not repeated here.
+
+**A. Owner checks and decisions**
+
+- [ ] Click through every editor by hand, then fix the findings before the final all-browser run (2026-12-01) — detail: ../tmp/manual-b39/CHECKLIST-zh.md; older script in the line "Owner click-through before launch"
+- [ ] Open the font-embedding fixtures in Word and PowerPoint on Windows (2026-12-01) — spec: docs/spec/font-embedding.md (Verification in Office); the package is in ../archive/
+- [ ] Review the Word fidelity comparison page (2026-12-01) — detail: ../tmp/docs-fidelity/review; spec: docs/spec/docs-word-fidelity.md
+- [ ] Listen to the audio review samples, real versus synth (2026-12-01)
+- [ ] The owner writes README.md (2026-12-01) — detail: ../tmp/readme-outline/OUTLINE.md; the line "README: rewrite last"
+- [ ] Decide: the intro films of branch tmpl/new-films-1123 (2026-12-01) — the owner's verdict
+- [ ] Decide: which AI settings improvements to make, after the owner reviews the AI panel (2026-12-01)
+
+**B. Engineering before release**
+
+- [ ] Fast-forward `next` and `main` to the integration tip after every build switch (2026-12-01) — spec: AGENTS.md, Who does what
+- [ ] Back up `../keep/` and `../fixtures-local/` to the owner's external drive (2026-12-01)
+- [ ] Fix the flaky tests before the final run: image-editor teardown, agent-dock Style, MIDI export, artboard drawnReal speed (2026-12-01)
+- [ ] Desktop file associations (format audit A7) in the desktop build (2026-12-01) — spec: docs/spec/desktop.md
+
+**C. Content in progress**
+
+- [ ] Finish the /help guide pages 1–7 and the /docs developer section 1–8; every translation goes to Dot packages (2026-12-01)
+- [ ] Dot packages: the SW1 site patch, the next UI translation package and LX2 (picture tags) (2026-12-01)
+
+**D. Push and release day**
+
+- [ ] Rewrite history in one pass before the first push: authors, internal names scrubbed, own code from MIT to Apache-2.0 (history included), the old SVG editor history grafted in (bundles in ../archive/), optionally the old template JSON history squashed (2026-12-01) — detail: the lines "First push" and "Push day, before the first push" below; docs/RELEASE.md
+- [ ] Upload the local-only packs and the release directory of ../keep/assets-packs/, then deploy the template, picture and font sites (2026-12-01) — spec: docs/deploy-cloudflare.md; the line "Push day (local history cutover done 2026-11-15" below
+- [ ] Repack the desktop converter tarball and re-pin `apps/desktop/converter.json` (2026-12-01) — spec: docs/spec/desktop.md (Release workflow)
+- [ ] First real CI run, macOS and Windows included (2026-12-01) — spec: docs/testing/ci.md; the lines "First GitHub CI run" and "After the first push: check the first CI runs" below
+- [ ] Final all-browser E2E, then the full release suites started by hand (2026-12-01) — spec: docs/RELEASE.md, docs/testing/ci.md
+- [ ] Build the desktop packages (Linux and Windows; macOS only if ready, owner's call), then release (2026-12-01) — spec: docs/RELEASE.md, docs/spec/desktop.md
 
 ## Alpha release
 
@@ -799,6 +834,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] First-open budget headroom for the image editor and the music editor (2026-12-01): move code to a later tier before touching a budget — spec: docs/spec/architecture.md (Build and hosting, Chunk grouping rules)
 - [ ] Exported fly-through runtimes embed only the theme the deck uses (2026-11-28, from batch39 build 9: ST1 grew strip 14.0 → 15.6 KiB and road, space and space-3d by about 2 KiB, because space/paint.ts imports roadTheme): fill the runtime's theme registry from the deck JSON instead of importing STRIP_THEMES/ROAD_THEMES; saves about 2.5-3 KiB in strip and 1.3-1.5 KiB in road and space. Move to Alpha only if a runtime reaches 80 % of its budget (strip 19.2 KiB, road and space 32 KiB); ST2 adds 3 strip themes (about 0.4 KiB)
 - [ ] Fixed camera: drag handles for scene objects on the canvas (owner, 2026-11-28: Beta; Alpha edits them by numbers in the Stage mode panel; spec docs/spec/fly-through.md, 13)
 - [ ] Text in pictures → real text with a matching font (owner, 2026-11-27: Beta): font identification = find the closest font among the fonts we serve (font sites) for recognized text — precomputed per-font shape descriptors (x-height, stroke contrast, serif, width, slant, terminal shapes; CJK separately) for a fast shortlist, then render-and-compare the recognized words in the shortlist; optionally a small own-trained embedding model if the classical match is not good enough (no third-party weights with NC/CC-BY). Uses: SVG editor Trace image → option to turn recognized text into real text (or its outlines) in the matched font at the measured size/position/colour; image editor → Recognize text (exists) gains 'Identify font' and 'Replace with editable text'. Reuse @gladoffice/ocr (tesseract.js, already in the PDF editor's OCR, the image editor's Recognize text and AI attachment OCR).
