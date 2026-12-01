@@ -423,6 +423,12 @@ forearms with different sleeves, a smart-speaker design that copies a known one,
 dress and a biblical-style scene, a wedding that does not read as one, one corner sparkle). Of the 4 pictures
 PXR1 left out twice, 3 came back in PX7-R and are in the library; the erhu was abandoned.
 
+The 79 PX7 pictures left out came back redrawn in Dot's package PX7RW (2026-11-30; same ids, `pack:
+PX7RW`, local pack `img-20261130px7i-01.tar`), checked against the delivery's SHA-256 list and each
+looked at against its own rejection reason (a calm text area that now continues the scene, a face
+clearly different from the kept pictures, a correct anatomy, object or subject): all 79 are in the
+library.
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
