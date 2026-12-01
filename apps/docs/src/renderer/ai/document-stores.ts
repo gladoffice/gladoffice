@@ -3,6 +3,7 @@ import type { Editor } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Step, StepMap, StepResult, type Mappable } from '@tiptap/pm/transform'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import { pendingNumberingDirty } from '@gladoffice/docs-core/editor/pending-numbering'
 import type { FileActionContext } from '../file-actions'
 
 /** Existing controller fields only. This is inverse material, not another document model. */
@@ -61,6 +62,8 @@ const DIRTY_GROUPS = {
   removePersonalInfoDirty: ['removePersonalInfo'],
 } as const
 const DIRTY_KEYS = Object.keys(DIRTY_GROUPS) as Array<keyof typeof DIRTY_GROUPS>
+/** dirty flags the controller derives from their store: installing that store sets them */
+const DERIVED = new Set<DocsStoreKey>(['numberingDirty'])
 export type DocsStoreKey = (typeof VALUE_KEYS)[number] | keyof typeof DIRTY_GROUPS
 export type DocsStoreSnapshot = Pick<FileActionContext, DocsStoreKey>
 interface DocsStorePatch {
@@ -133,10 +136,7 @@ function rebaseStore(
 }
 
 /** Only writes are compared, so untouched later manual stores survive selective undo. */
-function applyDocsStorePatch(
-  current: DocsStoreSnapshot,
-  patch: DocsStorePatch,
-): DocsStoreSnapshot {
+function applyDocsStorePatch(current: DocsStoreSnapshot, patch: DocsStorePatch): DocsStoreSnapshot {
   const next = structuredClone(current)
   for (const key of VALUE_KEYS) {
     if (equalStoreValue(patch.before[key], patch.after[key])) continue
@@ -216,13 +216,14 @@ export function installDocsStoreHistory(editor: Editor, authority: DocsStoreAuth
 
 /** Routes only changed values through the controller's existing setters. */
 export function installDocsStores(context: FileActionContext, next: DocsStoreSnapshot): void {
-  for (const key of [...VALUE_KEYS, ...DIRTY_KEYS]) {
+  const keys = [...VALUE_KEYS, ...DIRTY_KEYS].filter((key) => !DERIVED.has(key))
+  for (const key of keys) {
     if (equalStoreValue(context[key], next[key])) continue
     const setter = `set${key[0].toUpperCase()}${key.slice(1)}` as keyof FileActionContext
     if (typeof context[setter] !== 'function')
       throw new Error(`Missing Docs store setter: ${setter}`)
   }
-  for (const key of [...VALUE_KEYS, ...DIRTY_KEYS]) {
+  for (const key of keys) {
     if (equalStoreValue(context[key], next[key])) continue
     const setter = `set${key[0].toUpperCase()}${key.slice(1)}` as keyof FileActionContext
     const write = context[setter] as ((value: unknown) => void) | undefined
@@ -246,6 +247,9 @@ export function draftDocsContext(context: FileActionContext, editor: Editor) {
     ;(out as unknown as Record<string, unknown>)[setter] = (value: unknown) => {
       ;(draft as Record<string, unknown>)[key] =
         typeof value === 'function' ? value(draft[key]) : value
+      // the controller derives it from the pending numbering; the draft follows suit
+      if (key === 'pendingNumbering')
+        draft.numberingDirty = pendingNumberingDirty(draft.pendingNumbering)
     }
   }
   return { context: out, snapshot: () => structuredClone(draft) }

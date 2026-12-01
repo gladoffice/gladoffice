@@ -20,6 +20,7 @@ import {
   changeListLevel as changeListLevelImpl,
   currentListTarget as currentListTargetImpl,
   installListNumIdFill,
+  refreshNumberingOverlay,
 } from './numbering-actions'
 import type { ListDialogKind } from './list-dialog-model'
 import {
@@ -250,6 +251,13 @@ export function createDocumentSections(
       numbers: recentListPresets('numbers'),
       multi: recentListPresets('multi'),
     }))()
+  })
+
+  // the markers follow the pending numbering however it changed: an AI edit's store step,
+  // Undo, Redo or a dialog (docs/spec/docs-shared-agent.md, List numbering)
+  $effect(() => {
+    void [st.doc, st.pendingNumbering, editor]
+    untrack(() => refreshNumberingOverlay(editor, st.doc?.parsed.numbering, st.pendingNumbering))
   })
 
   const documentLists = $derived.by(() => {

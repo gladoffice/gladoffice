@@ -548,6 +548,14 @@ export function docExtras(doc: OpenDocument): DocExtras {
       },
     },
     paraIdOf: doc.mods.blockIds.paraIdLookup(doc.parsed.blocks),
+    // the save writes what is used (docs/spec/docs-shared-agent.md, List numbering)
+    lists: doc.mods.listOps.pendingListAccess({
+      parsed: () => doc.parsed.numbering,
+      get: () => doc.side.numbering,
+      set: (next) => {
+        doc.side.numbering = next
+      },
+    }),
   }
 }
 

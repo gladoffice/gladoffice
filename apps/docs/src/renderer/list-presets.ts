@@ -152,39 +152,8 @@ export const MULTILEVEL_LIBRARY: CustomNumberingLevel[][] = [
   }),
 ]
 
-/** Number styles offered by the define dialogs (Word's list, CJK formats included) */
-export const LIST_NUM_FMTS = [
-  'decimal',
-  'decimalZero',
-  'upperRoman',
-  'lowerRoman',
-  'upperLetter',
-  'lowerLetter',
-  'ordinal',
-  'cardinalText',
-  'ordinalText',
-  'decimalEnclosedCircle',
-  'decimalEnclosedParen',
-  'decimalFullWidth',
-  'chineseCounting',
-  'chineseCountingThousand',
-  'chineseLegalSimplified',
-  'ideographTraditional',
-  'ideographZodiac',
-  'ideographLegalTraditional',
-  'ideographEnclosedCircle',
-  'japaneseCounting',
-  'aiueoFullWidth',
-  'irohaFullWidth',
-  'koreanDigital',
-  'ganada',
-  'chosung',
-  'russianLower',
-  'russianUpper',
-  'lowerGreek',
-  'upperGreek',
-  'none',
-] as const
+/** Number styles offered by the define dialogs; the agent's defineList takes the same */
+export { LIST_NUM_FMTS } from '@gladoffice/docs-core/editor/pending-numbering'
 
 /** "1, 2, 3, ..." style sample of a number format */
 export function numFmtSample(numFmt: string): string {

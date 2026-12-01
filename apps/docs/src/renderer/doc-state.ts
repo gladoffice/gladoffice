@@ -31,43 +31,12 @@ export interface DocState {
   isBlank?: boolean
 }
 
-/** Pending numbering definitions to append (saved via SaveOptions.numbering) */
-export interface PendingNumbering {
-  newDefs: Array<{
-    numId: string
-    kind: 'bullet' | 'ordered'
-    levels?: import('@gladoffice/docx-engine').CustomNumberingLevel[]
-  }>
-  restartNums: Array<{
-    numId: string
-    abstractNumId: string
-    startOverrides: Record<number, number>
-  }>
-  /** one w:lvl of an existing abstractNum rewritten (Adjust List Indents on a parsed list) */
-  levelEdits: Array<{
-    abstractNumId: string
-    ilvl: number
-    level: import('@gladoffice/docx-engine').CustomNumberingLevel
-  }>
-  /** picture bullets (w:numPicBullet) referenced by pending levels */
-  picBullets: Array<{ id: number; base64: string; mime: 'image/png' | 'image/jpeg' | 'image/gif' }>
-}
-
-export const EMPTY_PENDING_NUMBERING: PendingNumbering = {
-  newDefs: [],
-  restartNums: [],
-  levelEdits: [],
-  picBullets: [],
-}
-
-export function pendingNumberingDirty(p: PendingNumbering): boolean {
-  return (
-    p.newDefs.length > 0 ||
-    p.restartNums.length > 0 ||
-    p.levelEdits.length > 0 ||
-    p.picBullets.length > 0
-  )
-}
+/** Pending numbering definitions to append (docs-core editor/pending-numbering.ts) */
+export {
+  EMPTY_PENDING_NUMBERING,
+  pendingNumberingDirty,
+  type PendingNumbering,
+} from '@gladoffice/docs-core/editor/pending-numbering'
 
 export function hfFromPart(part: HfPartInfo | null | undefined): HeaderFooter | null {
   // image-only parts (logo headers/footers) are not empty — the canvas path
