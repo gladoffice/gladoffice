@@ -799,7 +799,7 @@ test('font files in a chunk fail the build check', () => {
   assert.deepEqual(checkModuleGraph(build), [])
 })
 
-test("the preload list records each editor file's size", () => {
+test("the preload list records exactly the opening files' sizes", () => {
   const disk = { 'assets/a.js': 10, 'assets/b.wasm': 20 }
   const sizeOf = (file) => disk[file]
   const preload = (sizes, opening = { sheets: ['assets/a.js'] }) => ({
@@ -807,14 +807,18 @@ test("the preload list records each editor file's size", () => {
     opening,
     sizes,
   })
-  assert.deepEqual(preloadErrors(preload({ 'assets/a.js': 10, 'assets/b.wasm': 20 }), sizeOf), [])
+  assert.deepEqual(preloadErrors(preload({ 'assets/a.js': 10 }), sizeOf), [])
   assert.match(
-    preloadErrors(preload({ 'assets/a.js': 10, 'assets/b.wasm': 19 }), sizeOf).join(),
-    /assets\/b\.wasm is 20 bytes, recorded as 19/,
+    preloadErrors(preload({ 'assets/a.js': 9 }), sizeOf).join(),
+    /assets\/a\.js is 10 bytes, recorded as 9/,
   )
   assert.match(
-    preloadErrors(preload({ 'assets/a.js': 10 }), sizeOf).join(),
-    /assets\/b\.wasm is 20 bytes, recorded as undefined/,
+    preloadErrors(preload({}), sizeOf).join(),
+    /assets\/a\.js is 10 bytes, recorded as undefined/,
+  )
+  assert.match(
+    preloadErrors(preload({ 'assets/a.js': 10, 'assets/b.wasm': 20 }), sizeOf).join(),
+    /Size recorded for assets\/b\.wasm, which no opening downloads/,
   )
   // a missing file, and an opening file the prefetch does not list
   assert.match(
@@ -832,7 +836,7 @@ test("an editor's likely files are prefetched for offline use and not part of it
     editors: { docs: ['assets/a.js', 'assets/b.js'] },
     opening: { docs: ['assets/a.js'] },
     likely: { docs: likely },
-    sizes: { 'assets/a.js': 1, 'assets/b.js': 1 },
+    sizes: { 'assets/a.js': 1 },
   })
   assert.deepEqual(preloadErrors(preload(['assets/b.js']), sizeOf), [])
   assert.match(
@@ -847,7 +851,7 @@ test("an editor's on-use files are prefetched for offline use and not part of it
     editors: { docs: ['assets/a.js', 'assets/b.js'] },
     opening: { docs: ['assets/a.js'] },
     onUse: { docs: onUse },
-    sizes: { 'assets/a.js': 1, 'assets/b.js': 1 },
+    sizes: { 'assets/a.js': 1 },
   })
   assert.deepEqual(preloadErrors(preload(['assets/b.js']), sizeOf), [])
   assert.match(
@@ -863,7 +867,7 @@ test('a worker an editor starts on use is not part of its opening', () => {
     editors: { slides: ['assets/a.js', worker] },
     opening: { slides: opening },
     onUse: { slides: onUse },
-    sizes: { 'assets/a.js': 1, [worker]: 1 },
+    sizes: Object.fromEntries(opening.map((file) => [file, 1])),
   })
   const rules = { slides: [{ worker: /\/pptxSave\.worker-[^/]+\.js$/, why: 'saves' }] }
   assert.deepEqual(preloadErrors(preload(['assets/a.js'], [worker]), sizeOf, rules), [])
