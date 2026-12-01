@@ -99,11 +99,15 @@ const noZhTw = {
   },
 }
 
-// Vite's `?url` asset imports: the CLI reads those files from disk (src/resources.ts)
+// Vite asset and worker URLs: the Node CLI reads assets from disk. Its browser page
+// bundles the website runtimes separately (design-page.mjs).
 const assetUrl = {
   name: 'asset-url',
   setup(b) {
-    b.onResolve({ filter: /\?url$/ }, (args) => ({ path: args.path, namespace: 'asset-url' }))
+    b.onResolve({ filter: /\?(?:worker&)?url$/ }, (args) => ({
+      path: args.path,
+      namespace: 'asset-url',
+    }))
     b.onLoad({ filter: /.*/, namespace: 'asset-url' }, () => ({
       contents: 'export default ""',
       loader: 'js',

@@ -62,6 +62,9 @@ installation has is in `features` ([API version and features](#api-version-and-f
   AI). The template, picture and music libraries are not carried; the tools that need one
   are left out of the tool list where it is missing, so the tool list depends on what is
   installed (`tools/list` is authoritative).
+  The package includes the PDF editor's fallback fonts for offline decorations.
+  The Node bundle treats browser worker URLs as asset references. The CLI's browser
+  page bundles the website runtimes it writes on HTML export.
 - **One copy is enough.** When the desktop app is installed, its setup registers the
   sidecar as the native host as well, so the browser extension uses the desktop app's
   connector; the standalone connector is not needed beside it.

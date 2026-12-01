@@ -8,9 +8,6 @@
  * the faces it already embeds and its stored setting. The status logic and the faces come
  * from `@gladoffice/fonts/embed`; the writers are the formats' own (WRITERS below).
  */
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import JSZip from 'jszip'
 import { parseFontTable, readEmbeddedFonts } from '@gladoffice/docx-engine'
 import { fromBase64 } from '@gladoffice/platform/base64'
@@ -25,50 +22,14 @@ import {
   type StoredFace,
 } from '@gladoffice/platform/font-embed'
 import type { CommandContext } from '../registry'
-import { hostedFontsDir, pdfFallbackFontsDir, subsetWasmPath } from '../resources'
+import { configureLocalFontFiles } from '../resources'
 import { CliError, EXIT } from '../result'
-
-let localFiles = false
-/**
- * The font core, reading the GladOffice fonts and the subsetter from disk: it fetches
- * `hosted/<slug>/<file>` and `harfbuzz-subset.wasm` by URL, and Node's fetch has no
- * `file:` URLs (in a bundle those URLs do not even point at the files). Other URLs go to
- * Node's own fetch.
- */
-export function configureLocalFontFiles(): void {
-  if (!localFiles) {
-    localFiles = true
-    const fetchUrl = globalThis.fetch
-    globalThis.fetch = async (input, init) => {
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
-      if (!url.startsWith('file:')) return fetchUrl(input, init)
-      const path = fileURLToPath(url)
-      const hosted = /[/\\]hosted[/\\]([^/\\]+)[/\\]([^/\\]+)$/.exec(path)
-      const dir = hostedFontsDir()
-      const local = path.endsWith('harfbuzz-subset.wasm')
-        ? subsetWasmPath()
-        : hosted && dir
-          ? join(dir, hosted[1]!, hosted[2]!)
-          : path
-      try {
-        return new Response(await readFile(local ?? path))
-      } catch {
-        if (hosted?.[1] === 'notosanssc') {
-          const bytes = await readFile(join(pdfFallbackFontsDir(), 'notosanssc', hosted[2]!)).catch(
-            () => null,
-          )
-          if (bytes) return new Response(bytes)
-        }
-        return new Response(null, { status: 404 })
-      }
-    }
-  }
-}
 
 async function fontCore() {
   configureLocalFontFiles()
   return import('@gladoffice/fonts/embed')
 }
+
 /** the formats that carry embedded fonts; a .gladdoc is embedded through its docx */
 type FontTarget = 'docx' | 'pptx' | 'glad'
 

@@ -20,7 +20,7 @@ import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops
 import { previewChars } from '../preview'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
-import { pdfFallbackFontsDir } from '../resources'
+import { configureLocalFontFiles, pdfFallbackFontsDir } from '../resources'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -142,16 +142,13 @@ async function apply(
     !fontsConfigured &&
     ops.some((op) => (op as { op?: unknown } | null)?.op === 'pdf_pages_add_watermark')
   ) {
-    const { configureLocalFontFiles } = await import('../formats/font-embed')
-    if (!fontsConfigured) {
-      configureLocalFontFiles()
-      const fonts = pdfFallbackFontsDir()
-      configureFallbackFonts(
-        { url: pathToFileURL(join(fonts, 'NotoSans-Regular.ttf')).href },
-        { url: pathToFileURL(join(fonts, 'RareHan.ttf.gz')).href },
-      )
-      fontsConfigured = true
-    }
+    configureLocalFontFiles()
+    const fonts = pdfFallbackFontsDir()
+    configureFallbackFonts(
+      { url: pathToFileURL(join(fonts, 'NotoSans-Regular.ttf')).href },
+      { url: pathToFileURL(join(fonts, 'RareHan.ttf.gz')).href },
+    )
+    fontsConfigured = true
   }
   const bytes = readInput(path)
   const env = {
