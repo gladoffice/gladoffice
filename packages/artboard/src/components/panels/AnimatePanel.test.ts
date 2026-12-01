@@ -394,7 +394,7 @@ it('the preview button plays the chosen sound and picking plays nothing', async 
   // who made it: the recipe's author
   const credit = () =>
     document.querySelector('[data-sound-picker] [data-sound-credit]')?.textContent
-  expect(credit()).toBe('By Claude Opus 5.5')
+  expect(credit()).toBe('By Claude Opus 5.5 medium')
   menu.value = 'applause'
   await fireEvent.change(menu)
   expect(credit()).toBe('By GPT 6.1 Sol xhigh')
