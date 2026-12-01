@@ -24,7 +24,8 @@ export interface SortKeyOffset {
 interface SortKeyFields {
   readonly byColumn: string
   readonly order: 'asc' | 'desc'
-  readonly thenBy?: readonly { readonly column: string; readonly order: 'asc' | 'desc' }[] | undefined
+  readonly thenBy?:
+    readonly { readonly column: string; readonly order: 'asc' | 'desc' }[] | undefined
 }
 
 /** The op's keys, first to last. */
