@@ -179,7 +179,10 @@ async function apply(
       }
       return r.ok ? { ok: r } : { failure: r.failure }
     },
-    (f) => opSuggestion(f, 'pdf'),
+    (f) =>
+      ops.length === 1 && f.code === 'unknown_op'
+        ? 'No supported op with this name. See `guide pdf` for valid operations.'
+        : opSuggestion(f, 'pdf'),
   )
   const dry = flagBool(args, 'dry-run')
   const target = out === undefined ? path : absolutePath(out, ctx)
@@ -210,11 +213,11 @@ async function apply(
   for (const [i, part] of parts.entries()) await writeChecked(written[i]!, part.bytes)
   if (main) await writeChecked(main, result.bytes!)
   const made = parts.length ? ` and ${plural(parts.length, 'file')} beside it` : ''
+  const outputPath =
+    main ?? (written.length === 1 && parts[0]?.suffix === '-pages' ? written[0] : undefined)
   return done({
     summary: main
       ? `applied ${applied} op(s) to ${basename(main)} (${plural(result.pageCount, 'page')})${made}`
-  const outputPath =
-    main ?? (written.length === 1 && parts[0]?.suffix === '-pages' ? written[0] : undefined)
       : `${plural(parts.length, 'file')} written; ${basename(path)} unchanged`,
     ...(outputPath ? { outputPath } : {}),
     detail: { ...detail, hint: 'run `gladoffice pdf read` to confirm' },
@@ -247,4 +250,3 @@ function parseSpan(spec: string, count: number, usage: string): [number, number]
   }
   return [start, end]
 }
-

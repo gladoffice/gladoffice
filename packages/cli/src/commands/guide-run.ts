@@ -199,6 +199,7 @@ async function guideIndex(json: boolean, env: NodeJS.ProcessEnv): Promise<Comman
   const lines = [
     api.featuresLine(features),
     "Guides: `gladoffice guide <domain>` lists a domain's groups and ops; `gladoffice guide <domain> <group>` prints the group's fields and examples; `gladoffice guide <domain> <op>` one op.",
+    'For a compact list of signatures, run `gladoffice guide <domain> --index` or call `guide` with `index: true`. Read a group or op topic for fields and examples.',
   ]
   const groups: Record<string, string[]> = {}
   for (const d of GUIDE_DOMAINS) {
@@ -240,7 +241,7 @@ async function load(
   topic: string | undefined,
   index: boolean,
 ): Promise<Loaded> {
-  if (index && domain !== 'slides') {
+  if (index) {
     const { catalog } = await load(domain, topic, false)
     return { catalog, text: (group) => opIndex(catalog, group) }
   }
@@ -268,14 +269,6 @@ async function load(
   return {
     catalog,
     text: (group) => {
-      // the ops this surface can call (the app's own index leaves out the file ops and setChart)
-      if (index)
-        return catalog.groups
-          .map(
-            (g) =>
-              `## ${g.name}\n${g.ops.map((op) => `${op} ${catalog.ops.find((e) => e.op === op)!.signature}`).join('\n')}`,
-          )
-          .join('\n')
       if (group) return withFileOps(docs.opGuide(group)!)
       return [
         'Op groups (`gladoffice guide slides <group>` prints one; `gladoffice guide slides <op>` prints one op):',
@@ -360,15 +353,15 @@ function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): s
   return lines.join('\n')
 }
 
-/** `--index`: every op of each group (or of one group) on one line with what it does. */
+/** `--index`: every op of each group (or of one group) on one line with its signature. */
 function opIndex(catalog: OpCatalog, group?: string): string {
   const lines: string[] = []
   for (const g of catalog.groups) {
     if (group && g.name !== group) continue
-    lines.push(`${g.name}${g.summary ? ` (${g.summary})` : ''}:`)
+    lines.push(`${g.name}:`)
     for (const op of g.ops) {
-      const note = catalog.ops.find((e) => e.op === op)?.note
-      lines.push(`  ${op}${note ? ` — ${note}` : ''}`)
+      const signature = catalog.ops.find((e) => e.op === op)!.signature
+      lines.push(`  ${op} ${signature.replace(/\s*\n\s*/g, ' ')}`)
     }
   }
   return lines.join('\n')
