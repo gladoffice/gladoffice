@@ -186,6 +186,7 @@ export interface ImportContext {
   /** Definition elements to preserve, in source order. */
   definitions: Element[]
   documentIds: Set<string>
+  nextLayerId: number
   cssRules: CssRule[]
   preservation: PreservationContext
   viewport: { width: number; height: number }

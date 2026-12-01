@@ -10,7 +10,7 @@ import { opGroupTopics, type GuideTopic, type OpCatalogBody } from '@gladoffice/
 export const SVG_GUIDE_INTRO = [
   'SVG ops: a JSON array; every entry has "op". The batch is atomic: one rejected op changes nothing.',
   'Coordinates are artboard px, x to the right and y down; angles are degrees, clockwise; times are ms; colours #rrggbb or #rrggbbaa.',
-  'Layers and bones are named by id (from svg_read); names are for people. A new layer or bone takes the id you give, else a free one the result lists.',
+  'Use the layer IDs from `svg_read` in `svg_apply`. Repeated reads of an unchanged plain SVG return the same IDs. A new layer or bone takes the id you give, else a free one the result lists.',
 ]
 
 const HOW_TO: Record<string, string[]> = {

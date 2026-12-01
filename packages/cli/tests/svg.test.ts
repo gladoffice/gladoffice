@@ -389,6 +389,26 @@ describe('svg over MCP', () => {
     return r.json()
   }
 
+  it('svg_apply styles a plain SVG using a layer ID from svg_read', async () => {
+    const file = join(dir, 'plain.svg')
+    const out = join(dir, 'styled.svg')
+    writeFileSync(
+      file,
+      '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60"><rect width="20" height="20"/><circle id="import-1" cx="40" cy="30" r="10" fill="#ffff00"/></svg>',
+    )
+    const before = (await ok('svg_read', { file })).detail.layers
+    expect((await ok('svg_read', { file })).detail.layers).toEqual(before)
+    expect(before[1].id).toBe('import-1')
+    await ok('svg_apply', {
+      file,
+      out,
+      ops: [{ op: 'setStyle', ids: [before[0].id], fill: '#ff0000' }],
+    })
+    const after = opened(out).project
+    expect(after.nodes[before[0].id]?.fill).toMatchObject({ color: '#ff0000' })
+    expect((await ok('svg_read', { file: out })).detail.layers[1]).toEqual(before[1])
+  })
+
   it('svg_apply rigs a two-bone leg with IK and keys it', async () => {
     expect(client.getInstructions()).toContain('svg_read → guide("svg", <group>) → svg_apply')
     const file = join(dir, 'leg.svg')
