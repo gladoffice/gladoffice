@@ -2216,7 +2216,13 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     full colour, also while the user has the mask as the paint target (owner decision,
     2026-11-17); text adds a layer; the guide says so on each of them and on the group;
   - **picture:** remove background; insert a library picture as a layer (a name from the
-    existing `picture_search`). Remove background reports the layer's transparent share
+    existing `picture_search`), or in the app a picture the user attached to the message
+    (`insertPicture {name: "attachment:<index>"}`, owner-approved 2026-11-30): a PNG, JPEG
+    or WebP checked by its bytes, decoded by the editor's own codec and added as a new
+    pixel layer named after the file, scaled down to fit and centred, as a library picture
+    is (workspace-agent-host.md, Run attachments; `insertPicture adds an attached picture
+as a layer`, `insertPicture refuses an attachment that is not a picture`). Remove
+    background reports the layer's transparent share
     afterwards; when the cut-out model leaves every pixel as it was, the op is rejected with
     that reason instead of reporting a change;
   - **frames:** make an animation, a frame's delay, the frames' order, add and delete a

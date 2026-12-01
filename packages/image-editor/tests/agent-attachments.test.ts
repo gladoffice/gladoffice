@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: Apache-2.0
+// A picture the user attached, as a new layer (docs/spec/image-editor.md, AI: picture).
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { AgentAttachmentRequest } from '@gladoffice/platform'
+import { fromBase64 } from '@gladoffice/platform/base64'
+import { PictureDoc } from '../src/doc'
+import { createPictureAgentSurface } from '../src/agent/surface'
+import { solid } from './harness'
+
+// the editor's codec needs a browser: the decoded picture is a 10 × 10 green square
+const decoded = vi.hoisted(() => ({ types: [] as string[] }))
+vi.mock('../src/codec', async (load) => ({
+  ...(await load<typeof import('../src/codec')>()),
+  decode: async (blob: Blob) => {
+    decoded.types.push(blob.type)
+    const { solid: square } = await import('./harness')
+    return { pixels: square(10, 10, [0, 255, 0, 255]), type: blob.type }
+  },
+}))
+
+const PNG = fromBase64(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+)
+const FILES: Record<string, { name: string; bytes: Uint8Array }> = {
+  a: { name: 'Logo.png', bytes: PNG },
+  b: { name: 'notes.png', bytes: new TextEncoder().encode('<svg/>') },
+}
+const reads: AgentAttachmentRequest[] = []
+
+function open() {
+  const doc = new PictureDoc(40, 30, solid(40, 30, [0, 0, 255, 255]))
+  const surface = createPictureAgentSurface({
+    doc: () => doc,
+    colors: () => ({ foreground: '#000000', background: '#ffffff' }),
+    readsPictures: () => false,
+    selectionChanged: () => {},
+    finishPending: () => {},
+    undo: () => doc.undo(),
+    readAttachment: async (request) => {
+      reads.push(request)
+      const file = FILES[request.attachmentId]!
+      return { ok: true, value: { name: file.name, bytes: file.bytes.slice() } }
+    },
+  })
+  const apply = async (ops: unknown[]) => {
+    const reply = await surface.execute({
+      runId: 'r',
+      call: { id: 'c', name: 'image_apply', input: { ops } },
+    })
+    if (!reply.ok) throw new Error(reply.message)
+    return reply.value
+  }
+  return { doc, surface, apply }
+}
+
+beforeEach(() => {
+  reads.length = 0
+  decoded.types.length = 0
+  vi.stubGlobal('createImageBitmap', async () => ({ width: 1, height: 1, close() {} }))
+})
+afterEach(() => vi.unstubAllGlobals())
+
+describe('the Image tab and attached pictures', () => {
+  it('insertPicture adds an attached picture as a layer', async () => {
+    const { doc, surface, apply } = open()
+    expect((await surface.beginRun({ runId: 'r', attachmentIds: ['a', 'b'] })).ok).toBe(true)
+    const done = await apply([{ op: 'insertPicture', name: 'attachment:0' }])
+    expect(done.isError, done.output).toBeFalsy()
+    expect(doc.layers).toHaveLength(2)
+    expect(doc.layers[1]!.name).toBe('Logo')
+    expect(JSON.parse(done.output).summary).toEqual(['picture "Logo" added as #1'])
+    expect(reads[0]).toMatchObject({
+      runId: 'r',
+      attachmentId: 'a',
+      accept: ['png', 'jpg', 'jpeg', 'webp'],
+    })
+    // the codec decodes the bytes as the type they are
+    expect(decoded.types).toEqual(['image/png'])
+    expect(doc.history.size).toBe(1)
+  })
+
+  it('insertPicture refuses an attachment that is not a picture', async () => {
+    const { doc, surface, apply } = open()
+    expect((await surface.beginRun({ runId: 'r', attachmentIds: ['a', 'b'] })).ok).toBe(true)
+    const fake = await apply([{ op: 'insertPicture', name: 'attachment:1' }])
+    expect(fake.isError).toBe(true)
+    expect(fake.output).toContain('is not a PNG, JPEG or WebP picture')
+    const missing = await apply([{ op: 'insertPicture', name: 'attachment:7' }])
+    expect(missing.output).toContain('not a file attached to this message')
+    expect(doc.layers).toHaveLength(1)
+    expect(doc.history.size).toBe(0)
+    expect(decoded.types).toEqual([])
+  })
+})

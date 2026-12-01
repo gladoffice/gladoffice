@@ -2692,7 +2692,9 @@
       "surface": "ai-op",
       "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
       "tests": [
-        "apps/svg/src/agent/svg-ops.test.ts › shapes: adds every kind, updates, duplicates, orders, groups and removes layers"
+        "apps/svg/src/agent/svg-ops.test.ts › shapes: adds every kind, updates, duplicates, orders, groups and removes layers",
+        "apps/svg/src/agent/surface.test.ts › addImage embeds an attached picture as its data URL",
+        "apps/svg/src/agent/surface.test.ts › addImage refuses an attachment that is not a picture"
       ],
       "status": "covered"
     },

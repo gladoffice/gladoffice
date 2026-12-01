@@ -73,18 +73,31 @@ export function becomeVideo(frame: ImageElement, video: VideoSource): MediaEleme
   return media
 }
 
-/** the video type of a `data:video/…` URL, else null */
-const videoMime = (src: string): string | null =>
-  /^data:(video\/[a-z0-9.+-]+)[;,]/i.exec(src)?.[1]?.toLowerCase() ?? null
+/**
+ * The frame turned into an audio element in place, as Insert › Audio makes one: its id,
+ * box, effects, time and layout stay (docs/spec/agent-editors.md, The user's files).
+ */
+function becomeAudio(frame: ImageElement, src: string, mimeType: string): MediaElement {
+  const el = frame as unknown as Record<string, unknown>
+  for (const key of PICTURE_ONLY) delete el[key]
+  Object.assign(el, { type: 'media', kind: 'audio', src, mimeType })
+  return el as unknown as MediaElement
+}
+
+/** the video or audio type of a `data:video/…` or `data:audio/…` URL, else null */
+const mediaMime = (src: string): string | null =>
+  /^data:((?:video|audio)\/[a-z0-9.+-]+)[;,]/i.exec(src)?.[1]?.toLowerCase() ?? null
 
 /**
  * An image's new source as `updateElement` writes it (docs/spec/agent-editors.md): it is no
- * longer the library picture it showed, nor a slot; a video makes it a video element.
+ * longer the library picture it showed, nor a slot; a video makes it a video element, a
+ * sound an audio element.
  */
 export function newImageSource(el: ImageElement): void {
   delete el.picture
   delete el.pictureOrigin
   delete el.slot
-  const mime = videoMime(el.src)
-  if (mime) becomeVideo(el, { src: el.src, mimeType: mime })
+  const mime = mediaMime(el.src)
+  if (mime?.startsWith('audio/')) becomeAudio(el, el.src, mime)
+  else if (mime) becomeVideo(el, { src: el.src, mimeType: mime })
 }

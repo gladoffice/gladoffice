@@ -83,7 +83,9 @@ export const paragraphs = z
 const pictureSrc = z
   .string()
   .regex(/^data:image\/(png|jpeg|webp|gif|svg\+xml|bmp);/i)
-  .describe('an embedded picture: a data:image/… URL')
+  .describe(
+    'an embedded picture: a data:image/… URL; in the app also "attachment:<index>", a picture the user attached',
+  )
 
 /** a picture fill (a shape) or background picture (a page) */
 export const picture = z

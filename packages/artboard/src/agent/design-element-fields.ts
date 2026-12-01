@@ -103,8 +103,12 @@ const SETTABLE = {
   alt: z.string().max(250).describe('text alternative'),
   src: z
     .string()
-    .regex(/^(data:(image\/(png|jpeg|webp|gif|svg\+xml|bmp)|video\/(mp4|webm|quicktime));.*)?$/is)
-    .describe('an embedded data:image URL, "" for a placeholder, or a data:video URL (a video)'),
+    .regex(
+      /^(data:(image\/(png|jpeg|webp|gif|svg\+xml|bmp)|video\/(mp4|webm|quicktime)|audio\/(mpeg|mp4|wav|ogg));.*)?$/is,
+    )
+    .describe(
+      'an embedded data:image URL, "" for a placeholder, a data:video URL (a video) or a data:audio URL (an audio element); in the app also "attachment:<index>", a file the user attached',
+    ),
   radius: z.union([z.number().min(0), z.literal('circle')]),
   mask: z
     .string()

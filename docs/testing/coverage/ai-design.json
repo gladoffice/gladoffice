@@ -48,10 +48,11 @@
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/video-ops.ts",
       "tests": [
-        "packages/artboard/src/agent/video-ops.test.ts › the video ops change the document through undoable operations"
+        "packages/artboard/src/agent/video-ops.test.ts › the video ops change the document through undoable operations",
+        "packages/artboard/src/agent/attachments.test.ts › addAudioClip puts an attached sound on a lane"
       ],
       "status": "covered",
-      "note": "registered only for a video document (registerVideoOps)"
+      "note": "registered only for a video document (registerVideoOps); in the app file takes an attached sound (attachment:<index>)"
     },
     {
       "id": "op.cursorPath",
@@ -103,7 +104,8 @@
       "defined": "packages/artboard/src/agent/design-ops.ts",
       "tests": [
         "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result",
-        "packages/artboard/src/agent/surface-ops.test.ts › addElement takes the caller's id and later ops of the batch use it"
+        "packages/artboard/src/agent/surface-ops.test.ts › addElement takes the caller's id and later ops of the batch use it",
+        "packages/artboard/src/agent/attachments.test.ts › an attached video becomes a video element with its length"
       ],
       "status": "covered"
     },
@@ -864,7 +866,12 @@
       "tests": [
         "packages/artboard/src/agent/composite-ops.test.ts › updateElement sets clipShape and blend, null removes them",
         "packages/artboard/src/agent/surface-ops.test.ts › the AI sets font width and variable axes within the file ranges",
-        "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result"
+        "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result",
+        "packages/artboard/src/agent/attachments.test.ts › an attached picture fills an image element and a page background",
+        "packages/artboard/src/agent/attachments.test.ts › an attached sound becomes an audio element in a deck",
+        "packages/artboard/src/agent/attachments.test.ts › a video refuses an attached sound in src and names addAudioClip",
+        "packages/artboard/src/agent/attachments.test.ts › an attachment the run does not have refuses the batch",
+        "packages/artboard/src/agent/attachments.test.ts › a file that is no picture refuses the batch"
       ],
       "status": "covered"
     },

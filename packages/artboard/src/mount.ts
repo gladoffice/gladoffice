@@ -651,7 +651,13 @@ export async function mountEditor(
 
   // the shared agent surface, for a shell-minted mount session (docs/spec/agent-editors.md)
   const agent = context.agentSessionId
-    ? createLazyArtboardAgentSurface(context.templates ? { templates: context.templates } : {})
+    ? createLazyArtboardAgentSurface({
+        ...(context.templates ? { templates: context.templates } : {}),
+        // the files the user attached to a message (agent-editors.md, The user's files)
+        ...(context.agentHost?.readAttachment
+          ? { readAttachment: context.agentHost.readAttachment.bind(context.agentHost) }
+          : {}),
+      })
     : undefined
   let disposed = false
   const dispose = () => {

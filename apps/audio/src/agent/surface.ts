@@ -40,6 +40,7 @@ import {
   type AgentSurfaceRun,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface'
+import { readRunAttachment } from '@gladoffice/platform/agent-attachment'
 import { guideTool, opGroupTopics, opNamesArray, readGuide } from '@gladoffice/platform/op-catalog'
 import type { AudioController } from '../controller.svelte'
 import { decodeAudio } from '../decode'
@@ -173,7 +174,6 @@ function deletedSeconds(
     : null
 }
 
-const ATTACHMENT = /^attachment:(\d{1,3})$/
 const SOUND_TYPES = ['wav', 'mp3', 'flac', 'ogg', 'opus', 'm4a', 'aac', 'mp4', 'webm']
 
 /** A file of the run's attachments, decoded at the document's rate and channel count. */
@@ -183,18 +183,8 @@ async function loadAttachment(
   readAttachment: AgentHostPort['readAttachment'],
   file: string,
 ): Promise<Channels> {
-  const index = Number(ATTACHMENT.exec(file)?.[1])
-  const attachmentId = Number.isInteger(index) ? run.attachmentIds[index] : undefined
-  if (!attachmentId || !readAttachment)
-    throw new Error(
-      `"${file}" is not a file attached to this message: use "attachment:<index>", 0-based`,
-    )
-  const reply = await readAttachment({ runId: run.id, attachmentId, accept: SOUND_TYPES })
-  if (!reply.ok)
-    throw new Error(
-      reply.code === 'unsupported' ? `${file} is not a sound file` : `${file}: ${reply.message}`,
-    )
-  const decoded = await decodeAudio(reply.value.bytes).catch(() => {
+  const { bytes } = await readRunAttachment(readAttachment, run, file, SOUND_TYPES)
+  const decoded = await decodeAudio(bytes).catch(() => {
     throw new Error(`${file} could not be decoded`)
   })
   return remap(

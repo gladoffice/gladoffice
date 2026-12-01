@@ -20,6 +20,7 @@ import {
   createAgentSurface,
   type AgentSurfaceRun,
 } from '@gladoffice/platform/agent-surface'
+import { runAttachmentId } from '@gladoffice/platform/agent-attachment'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import { LAYOUT_ONLY_META } from '@gladoffice/docs-core/editor/toc-refresh'
@@ -578,17 +579,9 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
           ? 'image'
           : null
     if (imageField) {
-      const reference = call.input[imageField]
-      const named =
-        typeof reference === 'string' && reference.startsWith('attachment:')
-          ? reference.slice(11)
-          : null
       // the attachment list shows an index too: attachment:0 names the first one
-      const attachmentId =
-        named && !run.attachmentIds.includes(named) && /^\d{1,3}$/.test(named)
-          ? (run.attachmentIds[Number(named)] ?? named)
-          : named
-      if (!attachmentId || !run.attachmentIds.includes(attachmentId))
+      const attachmentId = runAttachmentId(run.attachmentIds, call.input[imageField])
+      if (!attachmentId)
         throw new AgentSurfaceError('forbidden', 'Only explicitly attached images can be inserted.')
       if (!options.resolveAttachment)
         throw new AgentSurfaceError('unsupported', 'An attachment resolver is unavailable.')
