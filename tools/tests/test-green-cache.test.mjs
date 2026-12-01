@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import {
+import fs, {
   copyFileSync,
   existsSync,
   mkdirSync,
@@ -11,6 +11,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
+import { syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
@@ -35,11 +36,11 @@ function checkout(t, suite = passing, dir = 'packages/sample', config) {
     JSON.stringify({
       name: 'root',
       private: true,
-      workspaces: ['packages/*'],
+      workspaces: ['apps/*', 'packages/*'],
       scripts: { 'test:affected': 'node tools/test-affected.mjs' },
     }),
   )
-  write('.gitignore', 'node_modules\n')
+  write('.gitignore', 'node_modules\n.DS_Store\n')
   write('bun.lock', 'lock')
   for (const [folder, name, deps] of [
     [dir, 'sample', { middle: '*' }],
@@ -57,13 +58,15 @@ function checkout(t, suite = passing, dir = 'packages/sample', config) {
     )
   }
   write(`${dir}/suite.test.mjs`, suite)
+  write('packages/leaf/suite.test.mjs', passing)
   if (config) write(`${dir}/vitest.config.mjs`, config)
   write(`${dir}/input.txt`, 'before')
   write('packages/leaf/input.txt', 'before')
   write('packages/other/input.txt', 'before')
-  for (const folder of ['apps', 'e2e/web', 'tools'])
-    mkdirSync(join(root, folder), { recursive: true })
-  for (const file of ['test-affected.mjs', 'test-green-cache.mjs']) {
+  write('apps/.gitkeep', '')
+  write('e2e/web/.gitkeep', '')
+  mkdirSync(join(root, 'tools/corpus'), { recursive: true })
+  for (const file of ['test-affected.mjs', 'test-green-cache.mjs', 'corpus/corpus.mjs']) {
     copyFileSync(join(source, 'tools', file), join(root, 'tools', file))
   }
   symlinkSync(join(source, 'node_modules'), join(root, 'node_modules'), 'junction')
@@ -81,9 +84,12 @@ function checkout(t, suite = passing, dir = 'packages/sample', config) {
     '-qm',
     'base',
   )
-  write(`${dir}/input.txt`, 'after')
+  write('packages/middle/input.txt', 'after')
   const cache = join(temp, 'store', 'greens.json')
+  const env = { ...process.env, GLADOFFICE_TEST_CACHE: cache }
   return {
+    root,
+    env,
     write,
     git,
     cache,
@@ -95,23 +101,122 @@ function checkout(t, suite = passing, dir = 'packages/sample', config) {
         workspaces,
       )
     },
-    run: (...flags) => {
-      const result = spawnSync(
-        'bun',
-        ['run', 'test:affected', '--', '--base', 'HEAD', '--run', '--cached', ...flags],
-        {
-          cwd: root,
-          encoding: 'utf8',
-          env: { ...process.env, GLADOFFICE_TEST_CACHE: cache },
-        },
-      )
-      return {
-        status: result.status,
-        output: stripVTControlCharacters(result.stdout + result.stderr),
-      }
-    },
+    run: (...flags) => runAffected(root, env, ...flags),
   }
 }
+
+function runAffected(cwd, env, ...flags) {
+  const result = spawnSync(
+    'bun',
+    ['run', 'test:affected', '--', '--base', 'HEAD', '--run', '--cached', ...flags],
+    { cwd, env, encoding: 'utf8' },
+  )
+  return { status: result.status, output: stripVTControlCharacters(result.stdout + result.stderr) }
+}
+
+test('an ignored locale entry reaches the extension suite', (t) => {
+  const repo = checkout(
+    t,
+    `
+    import { readdirSync, readFileSync } from 'node:fs'
+    import { expect, it } from 'vitest'
+    it('loads the locale messages', () => {
+      for (const name of readdirSync('_locales'))
+        expect(JSON.parse(readFileSync('_locales/' + name + '/messages.json'))).toEqual({})
+    })
+  `,
+    'apps/extension',
+  )
+  repo.write('apps/extension/_locales/en/messages.json', '{}')
+  const first = repo.run()
+  assert.equal(first.status, 0, first.output)
+  repo.write('apps/extension/_locales/.DS_Store', 'ignored')
+  const second = repo.run()
+  assert.notEqual(second.status, 0, second.output)
+  assert.match(second.output, /\.DS_Store/)
+})
+
+test('changing the test environment reruns the suite', (t) => {
+  const repo = checkout(
+    t,
+    `
+    import { readFileSync } from 'node:fs'
+    import { tmpdir } from 'node:os'
+    import { join } from 'node:path'
+    import { expect, it } from 'vitest'
+    it('reads the configured fixture', () => {
+      expect(readFileSync(join(tmpdir(), 'setting'), 'utf8')).toBe(process.env.GLADOFFICE_AI_FILL)
+    })
+  `,
+  )
+  for (const dir of ['first', 'second']) {
+    repo.write(dir + '/setting', 'on')
+    repo.env.TMPDIR = repo.env.TMP = repo.env.TEMP = join(repo.root, dir)
+    repo.env.GLADOFFICE_AI_FILL = 'on'
+    const result = repo.run()
+    assert.equal(result.status, 0, result.output)
+    assert.match(result.output, /Test Files\s+1 passed/)
+  }
+  repo.env.GLADOFFICE_AI_FILL = 'off'
+  const changed = repo.run()
+  assert.notEqual(changed.status, 0, changed.output)
+  assert.match(changed.output, /expected 'on' to be 'off'/i)
+})
+
+test('a large local file is hashed in chunks and matches its staged content', (t) => {
+  const repo = checkout(t)
+  const file = 'packages/sample/recording.raw'
+  const before = repo.key()
+  repo.write(file, Buffer.alloc(4 * 1024 * 1024 + 1, 0x7f))
+  const reads = t.mock.method(fs, 'readFileSync')
+  syncBuiltinESMExports()
+  t.after(() => {
+    reads.mock.restore()
+    syncBuiltinESMExports()
+  })
+  const local = repo.key()
+  assert.notEqual(local, before)
+  assert.ok(!reads.mock.calls.some((call) => call.arguments[0] === join(repo.root, file)))
+  repo.git('add', file)
+  assert.equal(repo.key(), local)
+})
+
+test('an invalid or unreadable cache warns once and runs the checks', (t) => {
+  const repo = checkout(t)
+  repo.write('packages/leaf/package.json', '{"name":"leaf","scripts":{"test":"vitest run"}}')
+  mkdirSync(dirname(repo.cache))
+  for (const contents of ['', 'null', '[]', '{"packages/sample":{"key":1}}', undefined]) {
+    if (contents === undefined) {
+      rmSync(repo.cache)
+      mkdirSync(repo.cache)
+    } else writeFileSync(repo.cache, contents)
+    const result = repo.run()
+    assert.equal(result.status, 0, result.output)
+    assert.equal(result.output.match(/Test Files\s+1 passed/g)?.length, 2, result.output)
+    assert.equal(
+      result.output.split('\n').filter((line) => line.includes(repo.cache)).length,
+      1,
+      result.output,
+    )
+    if (contents !== undefined) assert.equal(readFileSync(repo.cache, 'utf8'), contents)
+  }
+})
+
+test("a linked worktree reuses the main checkout's default cache", (t) => {
+  const repo = checkout(t)
+  delete repo.env.GLADOFFICE_TEST_CACHE
+  const linked = join(dirname(repo.root), 'worktrees', 'linked')
+  repo.git('worktree', 'add', '-q', '--detach', linked, 'HEAD')
+  symlinkSync(join(source, 'node_modules'), join(linked, 'node_modules'), 'junction')
+  writeFileSync(join(linked, 'packages/middle/input.txt'), 'after')
+  const first = repo.run()
+  assert.equal(first.status, 0, first.output)
+  const cache = join(dirname(repo.root), 'tmp/test-green-cache.json')
+  const record = JSON.parse(readFileSync(cache, 'utf8'))['packages/sample']
+  const hit = runAffected(linked, repo.env)
+  assert.equal(hit.status, 0, hit.output)
+  assert.ok(hit.output.includes(`skipped (green at ${record.time})`), hit.output)
+})
 
 test('a transitive dependency edit changes the key', (t) => {
   const repo = checkout(t)
@@ -161,6 +266,17 @@ test('a packed font manifest invalidates a consumer even when Git ignores it', (
   assert.notEqual(repo.key(), before)
 })
 
+test('Vitest picks up an ignored test after a cached pass', (t) => {
+  const repo = checkout(t)
+  repo.write('packages/sample/.gitignore', '_scratch-*\n')
+  const first = repo.run()
+  assert.equal(first.status, 0, first.output)
+  repo.write('packages/sample/tests/_scratch-local.test.ts', passing.replace('toBe(4)', 'toBe(5)'))
+  const changed = repo.run()
+  assert.notEqual(changed.status, 0, changed.output)
+  assert.match(changed.output, /expected 4 to be 5/i)
+})
+
 test('a failed suite leaves no green record', (t) => {
   const repo = checkout(t, passing.replace('toBe(4)', 'toBe(5)'))
   const result = repo.run()
@@ -207,6 +323,8 @@ test('partial, retried and external-input suites never record a green', (t) => {
     [passing, 'packages/sample', ['--bail', '1']],
     [passing, 'packages/sample', ['--max-failures=1']],
     [passing, 'packages/trace-wasm', []],
+    [passing, 'packages/bridge-protocol', []],
+    [passing, 'packages/pptx-ops', []],
   ]) {
     const repo = checkout(t, suite, dir, config)
     const result = repo.run(...flags)

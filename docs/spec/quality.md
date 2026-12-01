@@ -18,7 +18,12 @@
   that suite every time. Acceptance in
   `tools/tests/test-green-cache.test.mjs` includes `a transitive dependency edit changes the key`,
   `an unrelated workspace edit preserves the key`, `a failed suite leaves no green record`
-  and `--no-cache runs a suite with a matching green record`.
+  and `--no-cache runs a suite with a matching green record`. Review cases include
+  `an ignored locale entry reaches the extension suite`,
+  `changing the test environment reruns the suite`,
+  `a large local file is hashed in chunks and matches its staged content`,
+  `an invalid or unreadable cache warns once and runs the checks` and
+  `a linked worktree reuses the main checkout's default cache`.
 - **Shared-package gates.** Root test and typecheck commands include extracted
   shared packages, including `@gladoffice/markdown-docx`; moving code out of an app
   must not remove its checks from the workspace validation path.
