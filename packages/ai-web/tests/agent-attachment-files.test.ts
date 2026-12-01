@@ -29,6 +29,36 @@ it('a run capture hands an executing tool the exact bytes of an accepted attachm
   expect(await capture.file(csv!.id, accept)).toMatchObject({ ok: false })
 })
 
+it('returns the exact bytes of each supported score extension', async () => {
+  const registry = createAgentAttachmentRegistry('session')
+  const extensions = ['musicxml', 'mxl', 'mid', 'midi', 'abc', 'xml']
+  const bytes = Uint8Array.of(42)
+  const files = registry.register(extensions.map((ext) => new File([bytes], 'score.' + ext)))
+  const capture = registry.capture(
+    'session',
+    files.map((f) => f.id),
+  )
+  for (const f of files)
+    expect(await capture.file(f.id, extensions)).toEqual({ ok: true, name: f.name, bytes })
+  capture.dispose()
+})
+
+it('reads large score attachments as exact bytes while keeping text extraction bounded', async () => {
+  for (const ext of ['abc', 'musicxml', 'xml']) {
+    const registry = createAgentAttachmentRegistry('session')
+    const bytes = new Uint8Array(3 * 1024 * 1024).fill(32)
+    const [file] = registry.register([new File([bytes], 'score.' + ext)])
+    const capture = registry.capture('session', [file!.id])
+    const result = await capture.file(file!.id, [ext])
+    expect(result.ok && result.bytes.length).toBe(bytes.length)
+    expect(await capture.read(file!.id, 0)).toMatchObject({
+      ok: false,
+      error: expect.stringContaining('2 MiB'),
+    })
+    capture.dispose()
+  }
+})
+
 it('a sound or video file registers and reaches an editor tool as exact bytes', async () => {
   const registry = createAgentAttachmentRegistry('session')
   const bytes = Uint8Array.from([0x49, 0x44, 0x33, 4, 0, 0, 0, 0])

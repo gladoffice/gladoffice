@@ -48,7 +48,7 @@ export const musicCommand: CommandDef = {
       name: 'out',
       value: 'path',
       description:
-        'apply, conform --apply: write here instead of in place; create/open: the new .gladmusic (required); render: the audio or score file (required)',
+        'apply, conform --apply: write here instead of in place (importScore needs --out or --force); create/open: the new .gladmusic (required); render: the audio or score file (required)',
     },
     { name: 'force', description: 'overwrite the output file' },
     { name: 'title', value: 'text', description: 'create: the song title (default Untitled)' },

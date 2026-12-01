@@ -202,6 +202,17 @@ export function insertReferencesIndex(editor: Editor, t: TFunc, lang: Lang) {
     )
     .run()
 }
+export function addReferenceSource(
+  store: {
+    sources: SourceInfo[]
+    setSources(next: SourceInfo[]): void
+    setSourcesDirty(value: boolean): void
+  },
+  source: SourceInfo,
+) {
+  store.setSources([...store.sources, source])
+  store.setSourcesDirty(true)
+}
 export function createReferenceSource(
   sources: SourceInfo[],
   values: Omit<SourceInfo, 'tag'>,
@@ -210,7 +221,7 @@ export function createReferenceSource(
   if (!title) return null
   const author = values.author.trim()
   const year = values.year.trim()
-  const base = (author || title).replace(/[\s,，、]+/g, '').slice(0, 8) || 'Src'
+  const base = [...(author || title).replace(/[\s,，、]+/g, '')].slice(0, 8).join('') || 'Src'
   let tag = `${base}${year}`
   let n = 1
   while (sources.some((source) => source.tag === tag)) tag = `${base}${year}_${++n}`

@@ -6,6 +6,7 @@
 import { MUSIC_EXTENSION, MUSIC_MIME } from '@gladoffice/music-core'
 import type { SaveFormat } from '@gladoffice/platform'
 
+export const SCORE_IMPORT_EXTENSIONS = ['musicxml', 'xml', 'mxl', 'mid', 'midi', 'abc']
 export const SAVE_FORMATS: SaveFormat[] = [
   { id: MUSIC_EXTENSION, extensions: [MUSIC_EXTENSION], mimeType: MUSIC_MIME },
 ]

@@ -100,7 +100,7 @@ function assemble(
   const tracks: Track[] = voices.map((v, vi) => {
     let id = v.id.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || `voice${vi + 1}`
     if (v.id === 'default') id = 'melody'
-    while (used.has(id)) id = `${id.slice(0, 36)}-${vi + 1}`
+    for (let n = vi + 1; used.has(id); n++) id = `${id.slice(0, 36)}-${n}`
     used.add(id)
     const name = (
       v.name ?? (v.id === 'default' ? 'Melody' : voices.length === 1 ? v.id : `Voice ${v.id}`)
@@ -143,7 +143,7 @@ function assemble(
             .toLowerCase()
             .replace(/[^a-z0-9_-]/g, '')
             .slice(0, 40) || `part${si}`
-    while (sectionIds.has(id)) id = `${id.slice(0, 36)}-${si}`
+    for (let n = si; sectionIds.has(id); n++) id = `${id.slice(0, 36)}-${n}`
     sectionIds.add(id)
     indexOf.set(si, sections.length)
     sections.push({

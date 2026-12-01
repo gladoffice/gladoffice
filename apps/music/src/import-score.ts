@@ -6,6 +6,15 @@
  */
 import { importAbc, importMidi, importMusicXml, type ImportResult } from '@gladoffice/music-core'
 import { runWorkerTask, untilAborted } from '@gladoffice/platform/worker-task'
+import { SCORE_IMPORT_EXTENSIONS } from './formats'
+
+/** Bounds for a score supplied to an agent, before reading or converting its bytes. */
+export function checkAgentScore(name: string, size: number): void {
+  if (!SCORE_IMPORT_EXTENSIONS.some((ext) => name.toLowerCase().endsWith('.' + ext)))
+    throw new Error('Choose a MusicXML, MXL, MIDI or ABC score file.')
+  if (!size || size > 16 * 1024 * 1024)
+    throw new Error('Choose a non-empty score file of at most 16 MiB.')
+}
 
 /** the Worker's answer: the result, or the converter's refusal with its name and limit */
 export type ImportAnswer =

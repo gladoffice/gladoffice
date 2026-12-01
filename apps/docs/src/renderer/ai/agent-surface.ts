@@ -61,6 +61,7 @@ import type { DocsAgentStorePort } from './store-access'
 import { GUIDE_TOOL } from '@gladoffice/platform/op-catalog'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { DOCS_RENDER, renderDocs, type DocsPagePreview } from './render'
+import { REFERENCE_TOOLS, executeReferenceTool, type ReferenceStores } from './reference-tools'
 import { advertiseDocsTools, readDocsGuide } from './guide'
 import {
   DocsStoreStep,
@@ -71,6 +72,7 @@ import {
 } from './document-stores'
 
 export interface DocsAgentReads {
+  references?: ReferenceStores
   comments?: AiCommentsAccess
   headerFooter?: AiHeaderFooterAccess
   pageSetup?: AiPageSetupAccess
@@ -85,6 +87,7 @@ export interface DocsAgentOptions {
   getNumIds(): NumIds
   getTrack?(): AiTrack | undefined
   getReads?(): DocsAgentReads
+  headingPages?(): number[] | null
   stores?: DocsAgentStorePort
   /** Trusted resolver, called only for an ID explicitly attached to this run. */
   resolveAttachment?(id: string, signal: AbortSignal, runId: string): Promise<{ dataUrl: string }>
@@ -115,16 +118,12 @@ interface RunEdits {
   source: number
   scope: SelectionScope
   ranges?: Array<{ from: number; to: number }>
-  /** History events the run made; one unless a manual edit came between its edits. */
+  /** Uninterrupted groups of run edits. A manual edit starts a new group. */
   events: number
+  /** History events to undo, including groups split by a ribbon refresh. */
+  undoSteps: number
   doc?: ProseMirrorNode
   depth?: number
-  /**
-   * History depth before the run's first edit. A step-less closeHistory from elsewhere
-   * (a ribbon refresh) can split the run into several history events without any
-   * other change between them; Undo run undoes down to this depth.
-   */
-  startDepth?: number
   stores?: DocsStoreSnapshot
   /** The blocks as the model last saw them (`blockTexts`): its context, a read or its own edit. */
   seen?: string
@@ -145,6 +144,7 @@ const READS = new Set([
   'read_comments',
   'read_notes',
   'list_styles',
+  'list_sources',
 ])
 /** Deleting this many blocks in one call is confirmed. */
 const LARGE_BLOCKS = 10
@@ -442,7 +442,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         WRITES.has(tool.name) ||
         (!!options.stores && STORE_WRITES.has(tool.name))
       )
-    })
+    }).concat(options.stores && available.references ? REFERENCE_TOOLS : [])
   }
   /** Convert the content and open it as a new unsaved tab; this document is unchanged. */
   async function createDocument(
@@ -505,6 +505,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         scope: { ...start.scope },
         ...(start.ranges ? { ranges: start.ranges.map((range) => ({ ...range })) } : {}),
         events: 0,
+        undoSteps: 0,
         ...(contextSeen === undefined ? {} : { seen: contextSeen }),
       }
       runs.set(run.id, edits)
@@ -540,8 +541,11 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         },
         run.progress,
       )
+    const reference = REFERENCE_TOOLS.find((tool) => tool.name === call.name)
     if (READS.has(call.name)) {
       const available = reads()
+      if (reference && available.references)
+        return executeReferenceTool(editor, reference, call.input, available.references)
       const execution = await executeTool(
         editor,
         call,
@@ -609,36 +613,50 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     })
     try {
       const steps: Step[] = []
-      stage.commands.setTextSelection({ from: edits.scope.from ?? 1, to: edits.scope.to ?? 1 })
+      const { from = 1, to = 1 } = edits.scope
+      stage.commands.setTextSelection(reference ? to : { from, to })
       stage.on('transaction', ({ transaction, appendedTransactions = [] }) => {
         for (const tr of [transaction, ...appendedTransactions]) steps.push(...tr.steps)
       })
       markDocSeen(stage)
       const prepared = options.stores?.prepare(stage)
       const access = prepared?.accesses ?? options.getReads?.() ?? {}
+      const track = options.getTrack?.()
+      if (reference && track)
+        Object.assign(stage.storage.trackChanges, { enabled: true, author: track.author })
+      if (call.name === 'update_toc')
+        stage.storage.listNumbering.styles = editor.storage.listNumbering.styles
       const execution = await whileActive(
         Promise.resolve(
-          executeTool(
-            stage,
-            call,
-            options.getNumIds(),
-            options.getTrack?.(),
-            run.signal,
-            { scope: edits.scope, doc: stage.state.doc },
-            access.comments,
-            access.headerFooter,
-            call.name === 'write_document'
-              ? options.getWriter?.({
-                  runId: run.id,
-                  attachmentIds: run.attachmentIds,
-                  input: structuredClone(call.input),
-                  progress: run.progress,
-                })
-              : undefined,
-            access.pageSetup,
-            access.extras,
-            access.notes,
-          ),
+          reference && access.references
+            ? executeReferenceTool(
+                stage,
+                reference,
+                call.input,
+                access.references,
+                options.headingPages,
+              )
+            : executeTool(
+                stage,
+                call,
+                options.getNumIds(),
+                track,
+                run.signal,
+                { scope: edits.scope, doc: stage.state.doc },
+                access.comments,
+                access.headerFooter,
+                call.name === 'write_document'
+                  ? options.getWriter?.({
+                      runId: run.id,
+                      attachmentIds: run.attachmentIds,
+                      input: structuredClone(call.input),
+                      progress: run.progress,
+                    })
+                  : undefined,
+                access.pageSetup,
+                access.extras,
+                access.notes,
+              ),
         ),
         run.signal,
       )
@@ -694,14 +712,11 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
           )
       }
       if (externalChanged) tr.step(new DocsStoreStep(storePatch!))
-      // One undo group per run: later edits join the run's history event while the
-      // document and history are still where its previous edit left them.
       const joins = edits.events > 0 && latest(edits)
       if (joins) tr.setMeta('appendedTransaction', tr)
       else {
         closeHistory(tr)
         edits.events++
-        edits.startDepth ??= undoDepth(editor.state)
       }
       // The run's scope grows over text this edit inserts at its edges.
       ownEdit = true
@@ -710,9 +725,15 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       } finally {
         ownEdit = false
       }
+      // Like the ribbon, consecutive insertions continue at the command's final caret.
+      if (call.name === 'insert_citation' || call.name === 'insert_bibliography')
+        edits.scope = getSelectionScope(stage)
       edits.doc = editor.state.doc
       edits.seen = blockTexts(editor.state.doc)
-      edits.depth = undoDepth(editor.state)
+      const depth = undoDepth(editor.state)
+      // A new event can lower the depth when ProseMirror prunes older events.
+      if (!joins || depth !== edits.depth) edits.undoSteps++
+      edits.depth = depth
       if (options.stores) edits.stores = options.stores.capture()
       return { ...execution, mutated: true }
     } finally {
@@ -779,12 +800,10 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       if (!edits?.doc) return 'gone'
       if (edits.events !== 1 || !latest(edits)) return 'not-latest'
       if (!editable()) throw new AgentSurfaceError('forbidden', 'The document is read-only.')
-      // every history event since the run's first edit is the run's own (latest)
-      const start = edits.startDepth ?? undoDepth(editor.state) - 1
-      for (let depth = undoDepth(editor.state); depth > start;) {
-        // an undo that leaves the depth where it was (an edit that redoes itself) ends
-        // the walk instead of spinning forever
-        if (!editor.commands.undo() || undoDepth(editor.state) >= depth) break
+      let depth = undoDepth(editor.state)
+      if (edits.undoSteps > depth) return 'not-latest'
+      for (let i = 0; i < edits.undoSteps; i++) {
+        if (!editor.commands.undo() || undoDepth(editor.state) >= depth) return 'not-latest'
         depth = undoDepth(editor.state)
       }
       runs.delete(runId)

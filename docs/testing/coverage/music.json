@@ -131,6 +131,16 @@
   ],
   "commands": [
     {
+      "id": "op.importScore",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "apps/music/tests/surface.test.ts › imports an attached score and restores the previous score with Undo",
+        "packages/cli/tests/music.test.ts › imports a given score file through music apply"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setBarNotes",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",

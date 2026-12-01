@@ -1200,6 +1200,18 @@ Created with `createAgentSurface` only when `context.agentSessionId` is present,
   the event text back (format-ops.md, Op catalog).
   The prompt describes 32/64, double dots, voices and the new op groups; the catalog
   remains the single source for op fields.
+- `importScore` in the song group replaces the open score with one MusicXML, MXL,
+  MIDI or ABC file of up to 16 MiB through File › Import's converter. Send it alone with
+  `file: "attachment:0"` (or its run attachment ID). The dock confirms replacement.
+  Undo restores the previous score. An invalid file or an edit during import leaves
+  the current score intact. MusicXML staff counts must be positive integers. Conversion
+  checks the score limits of 64 tracks and 4,096 measures before expanding them.
+  The CLI takes a local score path in the same field. Mixed import batches are refused
+  even in best-effort mode. For an import, MCP requires a new output file. The CLI
+  accepts a new output file or an explicit `--force` to replace the saved score.
+  Acceptance: `imports an attached score and restores the previous score with Undo`
+  (apps/music/tests/surface.test.ts).
+
 - `music_apply {ops}`: one batch of `applyMusicOps`, one undo step. Every op of the
   catalog: notes, expression marks, lyrics, clipboard (`paste`, `deleteNotes`,
   `clearBars`), harmony, structure, tracks (add, delete, copy, move, freeze), sound

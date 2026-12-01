@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The ABC reader's constants and text helpers (abc-read.ts): tunes, comments, lengths, endings.
+import { MAX_FORM } from '../file'
 import type { ReportFn, VoiceBar } from './abc-read-types'
 
 export const TICKS = 192
@@ -128,6 +129,11 @@ export function expandOrder(text: string, report: ReportFn): string[] {
       const count = /^\d+/.exec(s.slice(i))
       const times = count ? Number(count[0]) : 1
       if (count) i += count[0].length
+      if (!unit.length) continue
+      if (out.length + times * unit.length > MAX_FORM)
+        throw new Error(
+          `ABC play order exceeds ${MAX_FORM} entries; split the tune before importing.`,
+        )
       for (let k = 0; k < times; k++) out.push(...unit)
     }
     return out

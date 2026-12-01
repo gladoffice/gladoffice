@@ -30,6 +30,10 @@ const TOOL_TOPICS: Record<string, { summary: string; tools: string[] }> = {
       'insert_break',
     ],
   },
+  references: {
+    summary: 'update_toc, list_sources, add_source, insert_citation, insert_bibliography',
+    tools: ['update_toc', 'list_sources', 'add_source', 'insert_citation', 'insert_bibliography'],
+  },
   styles: { summary: 'define_style', tools: ['define_style'] },
   objects: {
     summary:

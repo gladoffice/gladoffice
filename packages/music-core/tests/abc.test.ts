@@ -78,6 +78,13 @@ describe('music ABC clefs (owner decision #5)', () => {
 })
 
 describe('music ABC import', () => {
+  it('bounds the expanded ABC play order and skips an invalid meter', () => {
+    const body = 'P:A\nC |'
+    expect(() => importAbc(tune(body, 'P:(AA)129\nK:C'))).toThrow(/256.*split/i)
+    expect(importAbc(tune(body, 'P:A256\nK:C')).doc.form).toHaveLength(256)
+    expect(whats(importAbc(tune('C |', 'M:4/0\nK:C')).report)).toContain('meter M:4/0')
+  })
+
   it('music ABC refuses more than 200,000 notes before notating them', () => {
     // 202,000 notes in 2,000 bars (400 KB): about 1.2 KB of memory each once notated
     const tune = `X:1\nT:t\nL:1/32\nK:C\n${`${'C'.repeat(101)} | `.repeat(2000)}\n`

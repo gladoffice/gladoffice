@@ -319,7 +319,8 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
       ],
       dir,
     )
-    return { command: 'music', file: 'song.gladmusic' }
+    writeFileSync(join(dir, 'tune.abc'), 'X:1\nT:Tune\nM:4/4\nL:1/4\nK:C\nC D E F |\n')
+    return { command: 'music', file: 'song.gladmusic', ids: { 'attachment:0': 'tune.abc' } }
   },
 
   async '3d'(dir, cli) {

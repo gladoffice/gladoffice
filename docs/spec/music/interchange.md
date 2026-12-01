@@ -615,6 +615,8 @@ track name, measure the voice's 1-based bar in written order).
 
 **Import** (`importAbc`):
 
+- The reader bounds the expanded play order at 256 entries and skips invalid meters.
+  Voice and part IDs stay unique when their source names shorten to the same ID.
 - **Tunes.** A file holds tunes that start at `X:` and end at an empty line; the lines
   before the first `X:` (the file header) apply to every tune. The first tune is
   imported, or the one whose `X:` number is `tune` (an unknown number is an error);

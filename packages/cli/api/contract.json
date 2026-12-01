@@ -13329,6 +13329,18 @@
         },
         "group": "harmony"
       },
+      "importScore": {
+        "aliases": [
+          "import_score"
+        ],
+        "fields": {
+          "file": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "song"
+      },
       "insertGrace": {
         "aliases": [
           "insert_grace"

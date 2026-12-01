@@ -117,6 +117,7 @@ export interface RunIo {
 }
 
 export interface RunOptions {
+  mcp?: boolean
   cwd?: string
   env?: NodeJS.ProcessEnv
   registry?: CommandRegistry
@@ -217,6 +218,7 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
   tool = commandPath(def, args.positionals[0])
   const warnings: Warning[] = []
   const ctx: CommandContext = {
+    mcp: opts.mcp,
     cwd: opts.cwd ?? process.cwd(),
     env: opts.env ?? process.env,
     log: (m) => io.stderr(m),

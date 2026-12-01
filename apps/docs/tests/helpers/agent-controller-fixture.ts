@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterEach, beforeEach, expect, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { JSONContent } from '@tiptap/core'
 import type { Reply } from '@gladoffice/platform'
+import { parseDocx } from '@gladoffice/docx-engine'
 import { runtimeRoot } from '../document-runtime-harness.svelte'
 import { createDocumentController } from '../../src/renderer/document-controller.svelte'
 import { currentDocGeneration } from '../../src/renderer/file-actions'
@@ -36,7 +39,8 @@ const PARAGRAPHS: JSONContent[] = ['Alpha source.', 'Beta source.', 'Manual area
   }),
 )
 
-export async function fixture(content: JSONContent[] = PARAGRAPHS) {
+/** `input`: the paragraphs to start from, or a docx of fixtures/docs to open */
+export async function fixture(input: JSONContent[] | string = PARAGRAPHS) {
   // an AI run never saves or exports the document
   const save = vi.fn()
   const api = testHost({
@@ -65,7 +69,16 @@ export async function fixture(content: JSONContent[] = PARAGRAPHS) {
   controller.editor.setOptions({
     editorProps: { ...controller.editor.options.editorProps, handleScrollToSelection: () => true },
   })
-  controller.editor.commands.setContent({ type: 'doc', content })
+  if (typeof input === 'string') {
+    const docxBytes = new Uint8Array(
+      readFileSync(join(import.meta.dirname, '../../../../fixtures/docs', input)),
+    )
+    await controller.initializeDocument({
+      file: { id: input, name: input },
+      docxBytes,
+      parsed: await parseDocx(docxBytes),
+    })
+  } else controller.editor.commands.setContent({ type: 'doc', content: input })
   flushSync()
   const stores = controller.agentStores
   const adapter = createDocsAgentSurface({
