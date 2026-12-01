@@ -556,8 +556,21 @@ export const OP_SCHEMAS = {
       op: z.literal('setMeta'),
       title: z.string().max(200).optional(),
       composer: z.string().max(200).optional(),
+      lyricLines: z
+        .record(
+          z.string(),
+          z.strictObject({
+            lang: z.string().max(15).optional().describe('a short BCP-47 tag: "zh", "en", "pt-BR"'),
+            translationOf: z.number().int().min(1).max(8).optional(),
+          }),
+        )
+        .nullable()
+        .optional()
+        .describe(
+          'the lyric lines (verses "1" to "8"): each one\'s language and the line it translates, {"1":{"lang":"zh"},"2":{"lang":"en","translationOf":1}}; null removes them',
+        ),
     })
-    .describe('Title and composer'),
+    .describe('Title, composer and the lyric lines’ languages'),
   addTrack: z
     .strictObject({
       op: z.literal('addTrack'),

@@ -147,6 +147,29 @@
         }
       }
     },
+    "lyricLines": {
+      "type": "object",
+      "description": "the lyric lines (verses 1 to 8): each one's language and the line it translates (docs/format/gladmusic.md, Lyric lines)",
+      "propertyNames": {
+        "pattern": "^[1-8]$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [],
+        "additionalProperties": false,
+        "properties": {
+          "lang": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|\\d{3}))?$"
+          },
+          "translationOf": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          }
+        }
+      }
+    },
     "seed": {
       "type": "integer",
       "minimum": 0,
@@ -453,33 +476,44 @@
     }
   },
   "if": {
-    "properties": {
-      "tracks": {
-        "type": "array",
-        "contains": {
-          "type": "object",
-          "properties": {
-            "instrument": {
+    "anyOf": [
+      {
+        "properties": {
+          "tracks": {
+            "type": "array",
+            "contains": {
               "type": "object",
-              "anyOf": [
-                {
-                  "properties": {
-                    "voice": true
-                  },
-                  "required": ["voice"]
-                },
-                {
-                  "properties": {
-                    "engine": true
-                  },
-                  "required": ["engine"]
+              "properties": {
+                "instrument": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "voice": true
+                      },
+                      "required": ["voice"]
+                    },
+                    {
+                      "properties": {
+                        "engine": true
+                      },
+                      "required": ["engine"]
+                    }
+                  ]
                 }
-              ]
+              }
             }
           }
-        }
+        },
+        "required": ["tracks"]
+      },
+      {
+        "properties": {
+          "lyricLines": true
+        },
+        "required": ["lyricLines"]
       }
-    }
+    ]
   },
   "then": {
     "required": ["minor"],

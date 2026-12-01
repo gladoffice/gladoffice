@@ -8,6 +8,7 @@
 import { MAX_BARS, MAX_FORM, MAX_SECTIONS, MAX_TRACKS } from './file'
 import { BAR_KEY } from './file-text'
 import { FILE_SCHEMA, VOICE_MINOR } from './file-version'
+import { LYRIC_LANG } from './lyric-lines'
 import { PRESET_NAMES, TRACK_CLEFS } from './model'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 
@@ -150,6 +151,19 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
             minItems: 2,
           },
         }),
+        lyricLines: {
+          type: 'object',
+          description:
+            "the lyric lines (verses 1 to 8): each one's language and the line it translates (docs/format/gladmusic.md, Lyric lines)",
+          propertyNames: { pattern: '^[1-8]$' },
+          additionalProperties: object(
+            {
+              lang: { type: 'string', pattern: LYRIC_LANG.source },
+              translationOf: { type: 'integer', minimum: 1, maximum: 8 },
+            },
+            [],
+          ),
+        },
         seed: { type: 'integer', minimum: 0, maximum: 0xffffffff },
         form: { type: 'array', minItems: 1, maxItems: MAX_FORM, items: id },
         tracks: { type: 'array', minItems: 1, maxItems: MAX_TRACKS, items: track },
@@ -168,25 +182,31 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
       },
       ['format', 'schema', 'meta', 'global', 'seed', 'form', 'tracks', 'master', 'sections'],
     ),
-    // a kept instrument sound is version 2.1: such a file says "minor": 1 or more
+    // a kept instrument sound and lyricLines are version 2.1: such a file says "minor": 1 or more
     if: {
-      properties: {
-        tracks: {
-          type: 'array',
-          contains: {
-            type: 'object',
-            properties: {
-              instrument: {
+      anyOf: [
+        {
+          properties: {
+            tracks: {
+              type: 'array',
+              contains: {
                 type: 'object',
-                anyOf: [
-                  { properties: { voice: true }, required: ['voice'] },
-                  { properties: { engine: true }, required: ['engine'] },
-                ],
+                properties: {
+                  instrument: {
+                    type: 'object',
+                    anyOf: [
+                      { properties: { voice: true }, required: ['voice'] },
+                      { properties: { engine: true }, required: ['engine'] },
+                    ],
+                  },
+                },
               },
             },
           },
+          required: ['tracks'],
         },
-      },
+        { properties: { lyricLines: true }, required: ['lyricLines'] },
+      ],
     },
     then: {
       required: ['minor'],

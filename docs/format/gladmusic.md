@@ -80,10 +80,11 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | ---------- | ----- |
 | `format`   | always `"gladmusic"` |
 | `schema`   | the major version, `2` |
-| `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice writes `1` when a track keeps its sound (`instrument.voice`), and none otherwise |
+| `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice writes `1` when a track keeps its sound (`instrument.voice`) or the song has `lyricLines`, and none otherwise |
 | `synth`    | the synth version the file was made for, a whole number 1 or more; GladOffice writes `1` (absent: 1). A later GladOffice whose instruments sound different raises it and keeps a file of an older `synth` sounding as it did, or says that it plays it differently; a file of a higher `synth` than the reader has plays with the reader's own synth, which may sound different, and is written back with its number |
 | `meta`     | `title` (string; the file's own, never taken from the file name), optional `composer`, optional `source` (where a library piece was transcribed from: `url`, `edition?`, `license` `"CC0"` or `"public-domain"`, `deviations` (a list), `others?`, `record?`) |
 | `global`   | `bpm` (number), `key` (`"D major"`, `"B minor"`), `timeSig` (`[upper, lower]`, upper 1 to 16, lower 2, 4 or 8) |
+| `lyricLines` | optional (2.1): the lyric lines' languages and translations (Lyric lines, below) |
 | `seed`     | an integer 0 to 4294967295; every random value of a render derives from it, so a file sounds the same everywhere |
 | `form`     | section ids in play order (1 to 256 entries); a section may repeat |
 | `tracks`   | 1 to 64 tracks (below) |
@@ -301,6 +302,23 @@ drums steps=0.9,0,0.4,0 pitch=42
 ```
 
 A pattern must fit its track's role.
+
+## Lyric lines
+
+A song may say which language each lyric line (verse 1 to 8: `lyric=`, `lyric2=` …) is in,
+and which line another one translates (version 2.1; owner decision, 2026-12-01):
+
+```jsonc
+"lyricLines": {"1": {"lang": "zh"}, "2": {"lang": "en", "translationOf": 1}}
+```
+
+The keys are lines `"1"` to `"8"`. `lang` is a short BCP-47 tag (a language of two or three
+letters, then an optional four-letter script and an optional region: `zh`, `en`, `pt-BR`,
+`zh-Hant`); `translationOf` names another line listed here, never the line itself, and
+translations do not go round in a circle. Both are optional. Without `lyricLines` the lines
+carry no language, as in 2.0. A file with `lyricLines` says `"minor": 1` or more. A MusicXML
+export writes each line's language as `xml:lang` on its lyric text; a translation stays a
+numbered lyric line.
 
 ## Kept instrument sounds
 
@@ -520,8 +538,9 @@ file changes none of its bytes.
 
 `schema` is the major version and the optional `minor` the minor one; this version is 2.1.
 Version 2.1 added a track's kept sound (`instrument.engine` and `instrument.voice`: Kept
-instrument sounds); a 2.0 reader opens such a file read-only and plays the presets.
-GladOffice writes the lowest version that holds the song: `"minor": 1` when a track keeps
+instrument sounds) and `lyricLines` (Lyric lines); a 2.0 reader opens such a file read-only
+and plays the presets. GladOffice writes the lowest version that holds the song:
+`"minor": 1` when the song has `lyricLines` or a track keeps
 its sound, and no `minor` (2.0) otherwise. Following the rule of [README.md](README.md)
 (Versions and extensions):
 
@@ -587,7 +606,9 @@ file (`sections[0].bars[3].melody`) and the token. It refuses:
   id, a node no later node reads (but the last), more than 8 nodes' samples needed at once
   (a node's samples are needed from it to its last reader), more than 32 nodes or 64
   parameters, more than 64 KiB of JSON (`tracks[0].instrument.voice.nodes[1].cutoff: 30000 is outside 1-24000`),
-  and a kept voice in a file without `"minor": 1` or more.
+  and a kept voice in a file without `"minor": 1` or more;
+- `lyricLines` that break the rules of Lyric lines (`lyricLines.2.translationOf: line 3 is not
+  in lyricLines`), or in a file without `"minor": 1` or more.
 
 Values that are well-formed but questionable open: a bar that is not full, a note out of
 an instrument's range, an unknown chord symbol, a parameter out of range. The score check

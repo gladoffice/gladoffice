@@ -7,7 +7,8 @@ export const FILE_SCHEMA = 2
 /** The minor version this app reads in full; a file's absent `minor` is 0. */
 export const FILE_MINOR = 1
 /**
- * The minor version that added kept instrument sounds (`instrument.engine`, `.voice`): the
- * writer writes it only for a song that keeps them, so other files stay 2.0.
+ * The minor version that added kept instrument sounds (`instrument.engine`, `.voice`) and
+ * `lyricLines`: the writer writes it only for a song that has one of them, so other files
+ * stay 2.0.
  */
 export const VOICE_MINOR = 1

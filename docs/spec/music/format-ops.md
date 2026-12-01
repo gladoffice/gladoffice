@@ -149,6 +149,19 @@ notes`, `setTrackInstrument stays strict for new writes`;
   (`apps/music/tests/names.test.ts`): `the issue list explains an unknown preset and an
 unused parameter`.
 
+- **Lyric lines** (owner decision, 2026-12-01; docs/format/gladmusic.md, Lyric lines). The
+  song's optional `lyricLines` (`MusicDoc.lyricLines`, written after `global`) says each
+  lyric line's language (`lang`, a short BCP-47 tag) and the line it translates
+  (`translationOf`). `lyricLinesProblem` (`lyric-lines.ts`) checks it in the reader and in
+  `setMeta {lyricLines}` alike: lines 1 to 8, known fields, the tag's form, a translation
+  of another listed line, no circle; a bad one refuses the file with its path
+  (`lyricLines.1.translationOf: a line is no translation of itself`). It is 2.1: written
+  with `"minor": 1`, refused below it (and by the JSON Schema). Absent, nothing changes. The
+  MusicXML export writes each line's language as `xml:lang` on its lyric's `<text>`; a
+  translation stays a numbered lyric line. No UI yet. Tests
+  (`packages/music-core/tests/lyric-lines.test.ts`): `a song without lyricLines reads and
+writes as before`, `lyricLines round-trips unchanged and makes the file 2.1`, `bad
+lyricLines refuse the file with their path`, `MusicXML gives each lyric line its language`.
 - **Kept instrument sounds** (owner decision, 2026-11-30; music.md, Instrument sounds as
   data). A track's `instrument` may hold `engine` (the voice engine version, a whole number
   1 to 1000) and `voice` (the full voice description); both or neither. The model keeps
@@ -435,6 +448,9 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | sound      | `setTrackInstrument`, `setTrackMix`, `setSectionMix`, `setTrackPattern`, `setMaster`                                                                                     |
 | song       | `setGlobal` (bpm, key, time signature), `setMeta`, `transposePiece`                                                                                                      |
 
+- `setMeta {lyricLines}` (owner decision, 2026-12-01): sets the song's lyric lines'
+  languages and translations (File format › Lyric lines), checked as the reader checks
+  them; `null` removes them.
 - `setMaster {keepSounds}` (owner decision, 2026-11-30; music.md, Instrument sounds as
   data): `true` gives every track whose preset this version has, and that keeps no voice
   yet, its preset's resolved voice and `engine`; `false` removes every track's kept voice.

@@ -54,7 +54,7 @@ describe('instrument sounds as data', () => {
     expect(graphs.sort()).toEqual(Object.keys(CORE_VOICES).sort())
     // the format page's example is the pluck preset's own voice
     const page = readFileSync(new URL('../../../docs/format/gladmusic.md', import.meta.url), 'utf8')
-    const example = JSON.parse(/```jsonc\n([\s\S]*?)```/.exec(page)![1]!)
+    const example = JSON.parse(/```jsonc\n(\{\n {2}"preset"[\s\S]*?)```/.exec(page)![1]!)
     expect(example.voice).toEqual(JSON.parse(JSON.stringify(CORE_VOICES.pluck)))
   })
 

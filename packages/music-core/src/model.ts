@@ -9,6 +9,7 @@ import { CORE_VOICES } from './synth/core-voices'
 import { VOICES } from './synth/instruments/index'
 import type { Voice } from './synth/instruments/voice'
 import type { VoiceData } from './synth/voice-data'
+import type { LyricLines } from './lyric-lines'
 
 export const MUSIC_MIME = 'application/vnd.gladoffice.music+json'
 export const MUSIC_EXTENSION = 'gladmusic'
@@ -374,6 +375,8 @@ export interface MusicDoc {
   synth?: number // the synth version it was made for (absent: 1; docs/format/gladmusic.md)
   meta: { title: string; composer?: string; source?: ScoreSource }
   global: Global
+  /** 2.1: the lyric lines' languages and translations (lyric-lines.ts); absent, none */
+  lyricLines?: LyricLines
   seed: number
   sections: Section[]
   form: string[]

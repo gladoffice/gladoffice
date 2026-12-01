@@ -15303,6 +15303,16 @@
           "composer": {
             "type": "string"
           },
+          "lyricLines": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "title": {
             "type": "string"
           }

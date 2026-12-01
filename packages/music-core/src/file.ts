@@ -5,6 +5,7 @@
  */
 import { z } from 'zod'
 import type { VoiceData } from './synth/voice-data'
+import { lyricLinesProblem, type LyricLines } from './lyric-lines'
 import { BAR_KEY, MusicFileError, readMusicFileText, writeMusicText } from './file-text'
 import { FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
 import { sectionMixFields } from './section-mix'
@@ -319,6 +320,8 @@ const musicDocSchema = z.strictObject({
     timeSig: timeSigSchema,
   }),
   seed: z.number().int().min(0).max(0xffffffff),
+  // 2.1: checked by lyricLinesProblem below (lyric-lines.ts)
+  lyricLines: (z.record(z.string(), z.unknown()) as unknown as z.ZodType<LyricLines>).optional(),
   sections: z.array(sectionSchema).min(1).max(MAX_SECTIONS),
   form: z.array(z.string()).min(1).max(MAX_FORM),
   tracks: z.array(trackSchema).min(1).max(MAX_TRACKS),
@@ -412,6 +415,15 @@ export function readMusicFile(input: Uint8Array | string): {
     if (parsed.success) {
       const doc = parsed.data as MusicDoc
       validateReferences(doc)
+      if (doc.lyricLines !== undefined) {
+        const problem = lyricLinesProblem(doc.lyricLines)
+        if (problem) throw new MusicFileError(problem.message, `lyricLines${problem.at}`)
+        if (minor < VOICE_MINOR)
+          throw new MusicFileError(
+            `lyricLines needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
+            'lyricLines',
+          )
+      }
       if (keepsVoices(doc)) {
         // kept sounds are 2.1: a 2.0 file with them is not one a 2.0 reader would open
         if (minor < VOICE_MINOR)

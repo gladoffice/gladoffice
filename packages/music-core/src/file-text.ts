@@ -728,7 +728,7 @@ function envelope(doc: MusicDoc): Record<string, unknown> {
     format: 'gladmusic',
     schema: FILE_SCHEMA,
     // the lowest version that holds the song: 2.1 for kept sounds, else 2.0 (format-ops.md, Versions)
-    ...(doc.tracks.some((t) => t.instrument.voice) ? { minor: VOICE_MINOR } : {}),
+    ...(doc.lyricLines || doc.tracks.some((t) => t.instrument.voice) ? { minor: VOICE_MINOR } : {}),
     synth: doc.synth ?? SYNTH_VERSION,
     meta: metaValue(doc.meta),
     global: {
@@ -736,6 +736,24 @@ function envelope(doc: MusicDoc): Record<string, unknown> {
       key: doc.global.key,
       timeSig: [doc.global.timeSig[0], doc.global.timeSig[1]],
     },
+    ...(doc.lyricLines
+      ? {
+          lyricLines: Object.fromEntries(
+            Object.keys(doc.lyricLines)
+              .sort()
+              .map((n) => {
+                const { lang, translationOf } = doc.lyricLines![n]!
+                return [
+                  n,
+                  {
+                    ...(lang !== undefined ? { lang } : {}),
+                    ...(translationOf !== undefined ? { translationOf } : {}),
+                  },
+                ]
+              }),
+          ),
+        }
+      : {}),
     seed: doc.seed,
     form: [...doc.form],
     tracks: doc.tracks.map(trackValue),

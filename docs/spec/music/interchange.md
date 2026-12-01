@@ -443,7 +443,8 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   above 8 are reported and dropped. Lyrics of chord members go to the chord's event
   when it has none for that verse. Export writes each syllable back as
   `<lyric number="…">` with `<syllabic>`, `<text>` and `<extend/>` on the chord's first
-  note, after its notations.
+  note, after its notations; the `<text>` carries `xml:lang` when the song's `lyricLines`
+  names that line's language (format-ops.md, File format › Lyric lines).
 - Dropped fingering, glissando and other ornaments
   produce one report per source part, measure and feature kind. Reports retain
   numeric source measure labels including zero; nonnumeric labels appear in text.

@@ -460,8 +460,11 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
               ]
               if (own.length) content += tag('notations', own.join(''))
               if (!pi)
-                for (const l of e.lyric ?? [])
-                  content += `<lyric number="${l.verse ?? 1}"><syllabic>${l.syllabic ?? 'single'}</syllabic><text>${x(l.text)}</text>${l.extend ? '<extend/>' : ''}</lyric>`
+                for (const l of e.lyric ?? []) {
+                  // the line's language, where the score names one (format-ops.md, Lyric lines)
+                  const lang = doc.lyricLines?.[String(l.verse ?? 1)]?.lang
+                  content += `<lyric number="${l.verse ?? 1}"><syllabic>${l.syllabic ?? 'single'}</syllabic><text${lang ? ` xml:lang="${lang}"` : ''}>${x(l.text)}</text>${l.extend ? '<extend/>' : ''}</lyric>`
+                }
               content += '</note>'
             }
           })
