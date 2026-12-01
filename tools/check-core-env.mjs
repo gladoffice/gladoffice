@@ -82,6 +82,8 @@ const CORE_ENTRIES = {
 const ALLOWED_SUBPATHS = new Set([
   // @gladoffice/platform's helpers that need no browser (its root is the browser boundary)
   '@gladoffice/platform/op-catalog',
+  // the search-in-any-language contract (libraries.md, 9): types and a setter, no globals
+  '@gladoffice/platform/search-lexicon',
   '@gladoffice/platform/agent-surface',
   '@gladoffice/platform/base64',
   '@gladoffice/platform/zip-parts',

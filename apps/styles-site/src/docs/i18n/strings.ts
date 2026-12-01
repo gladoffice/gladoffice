@@ -3,7 +3,6 @@
 // dictionary a language beside this file, `<lang>.ts` (`zh-TW.ts` is generated from `zh.ts`),
 // whose default export `satisfies Record<keyof typeof en, string>`. A language without a
 // dictionary is not published (lib/translations.ts), so English never stands in for it.
-import { format } from '@gladoffice/i18n'
 import en from './en'
 
 export type DocsKey = keyof typeof en

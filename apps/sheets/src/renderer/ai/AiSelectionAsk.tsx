@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AI_MARK_PATH, AI_MARK_STYLE, aiMarkTip } from '@gladoffice/ui/ai-mark'
 import { useI18n } from '../i18n/locale'
