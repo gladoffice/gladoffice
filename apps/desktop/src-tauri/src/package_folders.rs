@@ -85,8 +85,7 @@ pub fn remove_path(grants: State<'_, Grants>, path: String) -> Result<(), String
 }
 
 /// A sibling of `path` no one else uses: `.<name>.gladoffice-<kind>-<unique>`, never read as a
-/// document (a dot-name); the `original` a replacement sets aside is visible instead
-/// (`<name>.gladoffice-original-<unique>`), so that after a crash the user can find it.
+/// document (a dot-name).
 pub fn sibling(path: &Path, kind: &str) -> Result<PathBuf, String> {
     use std::sync::atomic::{AtomicU64, Ordering};
     static COUNTER: AtomicU64 = AtomicU64::new(0);
@@ -96,8 +95,7 @@ pub fn sibling(path: &Path, kind: &str) -> Result<PathBuf, String> {
         .map(|time| time.as_nanos())
         .unwrap_or_default();
     let unique = format!("{}-{nanos}-{}", std::process::id(), COUNTER.fetch_add(1, Ordering::Relaxed));
-    let dot = if kind == "original" { "" } else { "." };
-    Ok(path.with_file_name(format!("{dot}{name}.gladoffice-{kind}-{unique}")))
+    Ok(path.with_file_name(format!(".{name}.gladoffice-{kind}-{unique}")))
 }
 
 /// `from` moved to `to` only while nothing is there: a file is linked (which fails when `to`
@@ -111,16 +109,34 @@ pub fn take_place(from: &Path, to: &Path) -> Result<(), String> {
         }
         return std::fs::rename(from, to).map_err(|error| format!("Cannot write {}: {error}", to.display()));
     }
+    // a link fails when `to` exists; a file system without links (FAT) gets no check-then-
+    // rename either: it fails, and what was set aside stays in its backup
     match std::fs::hard_link(from, to) {
         Ok(()) => {
             let _ = std::fs::remove_file(from);
             Ok(())
         }
         Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => Err(taken()),
-        // a file system without links (FAT): a rename once `to` is found free
-        Err(_) if std::fs::symlink_metadata(to).is_ok() => Err(taken()),
-        Err(_) => std::fs::rename(from, to).map_err(|error| format!("Cannot write {}: {error}", to.display())),
+        Err(error) => Err(format!("Cannot write {}: {error}", to.display())),
     }
+}
+
+/// Where a copy the app sets aside is kept, never deleted by the app
+/// (docs/spec/git-folder.md, Backups): `.gladoffice-backup/<time>-<unique>/<name>` in the
+/// document's folder, made new.
+pub fn backup_path(path: &Path) -> Result<PathBuf, String> {
+    let name = path.file_name().ok_or("The document has no name.")?;
+    let dir = path.parent().ok_or("The document has no folder.")?.join(".gladoffice-backup");
+    let stamp = sibling(path, "b")?;
+    let unique = stamp.file_name().unwrap_or_default().to_string_lossy();
+    let unique = unique.rsplit("gladoffice-b-").next().unwrap_or_default();
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|time| time.as_secs())
+        .unwrap_or_default();
+    let folder = dir.join(format!("{secs}-{unique}"));
+    std::fs::create_dir_all(&folder).map_err(|error| format!("Cannot keep a backup of {}: {error}", path.display()))?;
+    Ok(folder.join(name))
 }
 
 /// Put what was set aside back in its place, never over a path taken meanwhile; when it cannot
@@ -186,7 +202,7 @@ fn replace(
     }
     // never bytes the app has not seen
     let Some(expected) = expected else { return Err(changed()) };
-    let aside = sibling(to, "original")?;
+    let aside = backup_path(to)?;
     std::fs::rename(to, &aside).map_err(|error| format!("Cannot replace {}: {error}", to.display()))?;
     if digest(&aside).ok().as_deref() != Some(expected) {
         return Err(match put_back(&aside, to) {
@@ -200,9 +216,8 @@ fn replace(
             Err(kept) => format!("{error} {kept}"),
         });
     }
-    // the file held exactly what the app read, which the user's save replaces, as any save
-    // replaces what it writes over: it can go
-    let _ = std::fs::remove_file(aside);
+    // never deleted: a program writing through a handle it opened before the swap wrote into
+    // the backup, which stays (docs/spec/git-folder.md, Backups)
     Ok(())
 }
 
@@ -229,6 +244,17 @@ mod tests {
         names
     }
 
+    /// the files kept in `.gladoffice-backup`, as `<path>` and contents
+    fn backups(dir: &Path) -> Vec<(PathBuf, Vec<u8>)> {
+        let Ok(folders) = std::fs::read_dir(dir.join(".gladoffice-backup")) else { return vec![] };
+        folders
+            .flat_map(|folder| std::fs::read_dir(folder.unwrap().path()).unwrap())
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| path.is_file())
+            .map(|path| (path.clone(), std::fs::read(&path).unwrap()))
+            .collect()
+    }
+
     #[test]
     fn replace_with_folder_swaps_the_file_for_the_folder() {
         let dir = temp("swap");
@@ -243,7 +269,11 @@ mod tests {
         super::replace(&folder, &file, Some("zip A"), bytes).unwrap();
         assert!(file.is_dir() && !folder.exists());
         assert!(file.join("mimetype").is_file());
-        assert_eq!(names(&dir), ["deck.glad"], "nothing left aside");
+        assert_eq!(names(&dir), [".gladoffice-backup", "deck.glad"]);
+        // the file replaced is kept, never deleted
+        let kept = backups(&dir);
+        assert_eq!(kept.len(), 1);
+        assert_eq!(kept[0].1, b"zip A");
         // never over a folder, and never without the new folder
         assert!(super::replace(&folder, &file, Some("zip A"), bytes).is_err());
         std::fs::remove_dir_all(&dir).unwrap();
@@ -263,7 +293,7 @@ mod tests {
         // and bytes the app never read are never replaced
         assert!(super::replace(&folder, &file, None, bytes).is_err());
         assert_eq!(std::fs::read(&file).unwrap(), b"zip B");
-        assert!(names(&dir).iter().all(|name| !name.contains("original")), "{:?}", names(&dir));
+        assert!(backups(&dir).is_empty(), "B went back: no copy left beside it");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -289,10 +319,10 @@ mod tests {
         };
         let error = super::replace(&staged, &file, Some("zip A"), taken).unwrap_err();
         assert_eq!(std::fs::read(&file).unwrap(), b"zip C", "never written over");
-        let kept: Vec<String> = names(&dir).into_iter().filter(|name| name.contains("gladoffice-original")).collect();
+        let kept = backups(&dir);
         assert_eq!(kept.len(), 1, "{error}");
-        assert!(error.contains(&kept[0]), "the error names where A is: {error}");
-        assert_eq!(std::fs::read(dir.join(&kept[0])).unwrap(), b"zip A");
+        assert!(error.contains(&kept[0].0.display().to_string()), "the error names where A is: {error}");
+        assert_eq!(kept[0].1, b"zip A");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

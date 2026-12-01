@@ -65,9 +65,48 @@ export const beforeWrite = async (path: string | undefined): Promise<void> => {
   if (path) await settled(path)
 }
 
-/** The git blob id of the bytes the tab has seen on disk: a conversion's compare-and-swap. */
-export const seenDigest = async (tab: Tab): Promise<string> =>
-  (await import('@gladoffice/platform/git-digest')).gitBlobId(tab.file?.bytes ?? new Uint8Array())
+/**
+ * What the tab last read from or wrote to its document on disk, as the git layer's digest
+ * (docs/spec/git-folder.md, Automatic writes): taken when the tab opens in a git folder and
+ * after each of its own writes there, never from a recovery capture. The baseline of the
+ * conversion's compare-and-swap and of every automatic write.
+ */
+const seen = new WeakMap<Tab, Promise<string | undefined>>()
+
+/**
+ * Take the baseline now: right after the tab read or wrote its document. Not awaited by a
+ * save (a large package takes a moment to hash); whoever checks it waits for it.
+ */
+export function recordDisk(tab: Tab, path: string): Promise<string | undefined> {
+  const digest =
+    host()
+      ?.digest(path)
+      .catch(() => undefined) ?? Promise.resolve(undefined)
+  seen.set(tab, digest)
+  return digest
+}
+
+/** The tab opened in a git folder: its File menu row and its baseline. */
+export async function noteOpened(tab: Tab): Promise<void> {
+  const plan = await planGitSave(tab)
+  if (plan) await recordDisk(tab, plan.path)
+}
+
+/** The baseline of a conversion; none (never recorded) means no conversion. */
+export const seenDigest = async (tab: Tab): Promise<string | undefined> => seen.get(tab)
+
+/**
+ * An automatic write (an AI edit's save) goes ahead only while the disk still holds what the
+ * tab last read or wrote: a newer copy another program wrote is never overwritten unasked.
+ */
+export async function diskUnchanged(tab: Tab, path: string): Promise<boolean> {
+  const baseline = await seen.get(tab)
+  if (baseline === undefined) return false
+  const now = await host()
+    ?.digest(path)
+    .catch(() => undefined)
+  return now === baseline
+}
 
 /**
  * Where the tab's next save goes in a git folder, if it is in one (and its mark); it settles
@@ -109,7 +148,7 @@ export const askSaveNote = (value = ''): Promise<string | undefined> =>
 export function commitTabSave(
   plan: GitSave,
   saved: OfficeFile,
-  options: { message?: string; note?: string; expected?: string } = {},
+  options: { message?: string; note?: string } = {},
 ): Promise<string | null | undefined> {
   const git = host()
   if (!git) return Promise.resolve(undefined)
@@ -197,12 +236,9 @@ export async function commitOutsideSave(tab: Tab, path: string, file: OfficeFile
   const plan = await gitSavePlan(git, path, file).catch(() => undefined)
   if (!plan) return
   outside.cancel(tab)
-  // only the bytes the agent wrote: another writer's since then get no `AI:` label
-  const { gitBlobId } = await import('@gladoffice/platform/git-digest')
-  await commitTabSave(plan, file, {
-    message: outsideAiMessage(agentName(), ['save']),
-    expected: await gitBlobId(file.bytes),
-  })
+  void recordDisk(tab, plan.path)
+  // the bytes the agent wrote, never a later re-read: another writer's get no `AI:` label
+  await commitTabSave(plan, file, { message: outsideAiMessage(agentName(), ['save']) })
 }
 
 /** Stop keeping history (docs/spec/git-folder.md): saves no longer commit; the history stays. */
@@ -297,26 +333,30 @@ export async function restoreGitVersion(
   if (!single !== (own.form === 'folder')) throw new Error(t('gitRestoreOtherForm'))
   const bytes = single ?? packPackage(files)
   const unchanged = () => !tab.closed && tab.generation === generation && (discarded || !tab.dirty)
-  await queued(path, async () => {
+  const warning = await queued(path, async () => {
     // the final moment: an edit since the user confirmed stops the restore
     if (!unchanged()) throw new Error(t('gitChangedMeanwhile', { name: tab.title }))
-    await git.restore(path, version.id, saveMessage([{ name: own.name }]), restoreMessage(time))
+    return git.restore(path, version.id, saveMessage([{ name: own.name }]), restoreMessage(time))
   })
+  // the version is on disk now (what it replaced is in history and in its backup): the
+  // stored copy and the tab follow it, and a failed commit of the restore is said, not hidden
+  if (warning) notify(() => warning, true)
+  const restored = { ...own, bytes, lastModified: Date.now() }
+  await platform.files.remember?.(restored).catch(() => undefined)
   // an edit that arrived during the write is not in the version: closing asks about it
-  const next = await reopenTab(
-    tab,
-    tab.kind,
-    { ...own, bytes, lastModified: Date.now() },
-    false,
-    unchanged(),
-  )
-  if (next) next.inGitFolder = true
+  const next = await reopenTab(tab, tab.kind, restored, false, unchanged())
+  if (next) {
+    next.inGitFolder = true
+    void recordDisk(next, path)
+  }
   return next
 }
 
 /**
  * Keep history in a folder…: the folder dialog, then the folder turned on when it holds the
- * document; the tab is saved at once, so its first version is listed. False when cancelled.
+ * document. Its first version is the document on disk as it is: turning history on writes
+ * nothing (unsaved changes stay in the tab, for the user's own next save). False when
+ * cancelled or refused, with the reason shown.
  */
 export async function enableGitFolder(tab: Tab): Promise<boolean> {
   const git = host()
@@ -326,10 +366,23 @@ export async function enableGitFolder(tab: Tab): Promise<boolean> {
   if (!folder) return false
   try {
     await git.enable(folder, path)
-  } catch {
-    notify(() => t('gitFolderPickHolder', { name: tab.title }), true)
+  } catch (error) {
+    const reason = messageForError(error)
+    // the native side says why (filters, the document itself…); a folder that does not
+    // hold the document is worded for the tab
+    notify(
+      () =>
+        reason.includes('does not hold') ? t('gitFolderPickHolder', { name: tab.title }) : reason,
+      true,
+    )
     return false
   }
   mark(tab, true)
-  return (await saveModule()).saveTab(tab)
+  try {
+    await queued(path, () => git.commit(path, saveMessage([{ name: tab.file?.name ?? tab.title }])))
+  } catch (error) {
+    notify(() => t('versionKeepFailed', { name: tab.title, error: messageForError(error) }), true)
+  }
+  void recordDisk(tab, path)
+  return true
 }

@@ -440,7 +440,8 @@ export interface SaveOptions {
    * A plain Save of a package (a ZIP with a stored `mimetype`) whose file is a ZIP: the file
    * is replaced by its folder form of the same name, where the platform can
    * (`PlatformOptions.unpackInPlace`, the desktop app; docs/spec/git-folder.md, Saving), only
-   * while it still holds exactly the bytes the app has seen (`expected`, their git blob id).
+   * while it still holds exactly the bytes the app has seen (`expected`, the digest the git
+   * layer gave of the disk when the app last read or wrote it).
    */
   unpack?: { expected: string }
   /**
@@ -495,6 +496,11 @@ export interface Platform {
      */
     export(file: OfficeFile): Promise<ExportMethod>
     get(id: string): Promise<OfficeFile | undefined>
+    /**
+     * Keep `file` as the stored copy of its id, writing nothing to disk: what the disk holds
+     * after something else wrote it there (a git folder's Restore; docs/spec/git-folder.md).
+     */
+    remember?(file: OfficeFile): Promise<void>
     recent(): Promise<OfficeFile[]>
     /** Drop files from the recent list, with the copies and handles kept for them. */
     forget(ids: string[]): Promise<void>
@@ -582,15 +588,22 @@ export interface GitFolderHost {
   /** the document's entries that differ from its last version */
   changes(path: string): Promise<string[]>
   /**
-   * commit the document's path as its raw bytes; the version's id, or null when nothing
-   * changed; `expected` (`documentDigest` of what the caller has seen) refuses anything else
+   * commit the document's path: the bytes a save produced (`files`, by entry name, `''` for a
+   * single file), else what is on disk; the version's id, or null when nothing changed
    */
-  commit(path: string, message: string, expected?: string): Promise<string | null>
+  commit(
+    path: string,
+    message: string,
+    files?: ReadonlyMap<string, Uint8Array>,
+  ): Promise<string | null>
+  /** what the document on disk holds, as one id: the baseline automatic writes check */
+  digest(path: string): Promise<string>
   /**
-   * restore a version over the document: what is on disk is committed first (`before`), then
-   * replaced only while it is still exactly that, and the result committed (`after`)
+   * restore a version over the document: what is on disk is committed first (`before`) and
+   * kept in a backup, replaced only while it is still exactly that, and the result committed
+   * (`after`); a warning when the version is on disk but its commit failed
    */
-  restore(path: string, version: string, before: string, after: string): Promise<void>
+  restore(path: string, version: string, before: string, after: string): Promise<string | null>
   /** its versions, newest first */
   log(path: string): Promise<GitVersion[]>
   /**

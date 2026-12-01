@@ -37,6 +37,7 @@
     "allow-git-read",
     "allow-git-compare",
     "allow-git-restore",
+    "allow-git-digest",
     "allow-git-set-note",
     "allow-read-file",
     "allow-write-file",

@@ -39,8 +39,11 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
 - **Remembered.** The app keeps the folders turned on in `git-folders.json` in its config
   folder. A document is in a git folder when its path is in one of them; its repository is
   the one git finds from the document.
-- **Then** the document is saved at once (the first save below), so the dialog lists its
-  first version.
+- **Then** the document on disk is committed **as it is** (third review, 2026-12-01): turning
+  on writes nothing to the document, so the first version is exactly what the disk holds and
+  unsaved changes stay in the tab for the user's own next save. A refusal (filters, the
+  document itself…) shows the native reason; only a folder that does not hold the document is
+  worded "Pick the folder that holds {name}, or a folder above it."
 
 - **Stop keeping history** (owner decision, 2026-12-01): in the same dialog, for a document
   in a git folder, also when it has no version yet (its first one failed)
@@ -66,34 +69,51 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   save, never a whole folder at once (owner answer 5). **A compare-and-swap** (second review,
   2026-12-01): the platform writes the folder into a new staging folder beside the file
   (`stage_folder`: `.report.gladdoc.gladoffice-unpack-<unique>`, made new, never read as a
-  document); `replace_with_folder` then renames the file aside
-  (`report.gladdoc.gladoffice-original-<unique>`, a visible name, so a crash leaves it where
-  the user finds it) and checks that it is exactly the bytes the tab last read or wrote
-  (`expected`, their git blob id, `seenDigest`). Another app's newer file is put back and the
-  save fails with "{name} changed on disk since GladOffice read it; it was not replaced."; so
-  does a file the app has never read. Only a file that matches is replaced: the folder takes
-  its place and the file set aside is removed, as any save replaces what it writes over.
-  Putting back and taking the place never write over a path another writer took meanwhile
+  document); `replace_with_folder` then moves the file into its backup (below) and checks
+  that it is exactly what the tab last read or wrote (`expected`, the baseline, Automatic
+  writes). Another app's newer file is put back and the save fails with "{name} changed on
+  disk since GladOffice read it; it was not replaced."; so does a file the app has never
+  read. Only a file that matches is replaced: the folder takes its place and the file stays
+  in its backup. Putting back and taking the place never write over a path another writer took meanwhile
   (a file is linked, which fails when the path exists; a folder is renamed only onto a free
   path); when the file cannot go back, the error names where it is kept. A failed staging
   write removes the staging folder and leaves the file; nothing is written after the swap.
   The tab's file is then the folder (`form: 'folder'`), as after a folder Save As.
+- **Backups: the user's bytes are never deleted** (third review, 2026-12-01). Whatever a
+  conversion or a Restore moves aside goes to one visible place next to the document,
+  `.gladoffice-backup/<seconds>-<unique>/<name>`, and stays there: the app never deletes a
+  backup (the user does, when they want the space). A program that held the old file open
+  wrote into the backup, never into nothing. Because the old bytes are kept, a failure after
+  the replacement is reported as it is (the document on disk is the new one) and never
+  undone by deleting anything.
+- **Automatic writes** (third review, 2026-12-01). The tab's **baseline** is the native
+  digest of the document on disk (`git_digest`: a file's git blob id; a folder's, the blob id
+  of its `<name>\t<blob id>\n` lines in name order, dot-names left out) taken when the tab
+  opens in a git folder and after each of its own writes there; a recovery copy never sets
+  it. An AI edit's save (an automatic write) goes ahead only while the disk still has that
+  digest; otherwise nothing is written and it says "{name} changed meanwhile, so nothing was
+  replaced. Look at it, then try again." The user's own Save writes as before. The
+  conversion's `expected` is the same baseline.
 - **Each save is a commit**, made after the save has written the files, as a version is kept
   today (version-history.md, What is kept), and a failure says so in a notice ("Could not
   keep a version of {name}: {error}"). **In order:** every save's write waits until the
   versions queued for its destination are made (`SaveOptions.beforeWrite`, called once the
-  target is known, a Save As's picked path included), so a commit always reads what its own
-  save wrote. The commit holds **only the document's own path** (its file, or its folder's
+  target is known, a Save As's picked path included). **The commit holds the bytes the save
+  produced** (third review, 2026-12-01), sent with the commit (`git_commit`'s body: a single
+  file as the entry `''`, a folder's entries by name), never a re-read of the disk, which
+  another program may have written meanwhile; turning on, Restore and its recovery commit,
+  which have no save in hand, commit the disk. The commit holds **only the document's own path** (its file, or its folder's
   files), never other changes in the repository. Its entries change one by one: dot-files
   and dot-folders in a package (which the package code never writes) stay as committed.
 - **Raw bytes, no programs** (second review, 2026-12-01). Each file is committed as its raw
   bytes: no clean conversion, no `core.autocrlf`, and no filter, so no program a repository
   configures ever runs (gix is built without its `attributes` feature) and the version is
-  byte for byte what was on disk. A repository whose attributes give one of the document's
-  paths a `filter=` or a `working-tree-encoding=` (in `$GIT_DIR/info/attributes` or any
-  `.gitattributes` from the root down to the document and inside it, matched with git's
-  patterns; a macro that sets either counts everywhere) cannot be kept that way: turning on
-  is refused, and so is a commit, with "This folder's git settings convert these files with a
+  byte for byte what was on disk. A repository whose attribute files
+  (`$GIT_DIR/info/attributes` and every `.gitattributes` from the root down to the document
+  and inside it) mention `filter` or `working-tree-encoding` on any line that is not a
+  comment cannot be kept that way, whatever paths the line names (third review, 2026-12-01:
+  no pattern matching of our own, and gix's matcher needs the feature that runs filters):
+  turning on is refused, and so is a commit, with "This folder's git settings convert these files with a
   filter or an encoding, so GladOffice does not keep their history." Line ends: a repository
   that turns CRLF into LF on commit (`core.autocrlf`, `eol`) sees the app's commits as they
   are on disk. **Modes:** a tracked file keeps its mode (the index's, else the last
@@ -102,11 +122,14 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
 - **The index, then HEAD.** Git's index is read under its lock, the document's visible
   entries in it made exactly the committed ones (an entry staged but never committed, such
   as the ZIP file a folder replaces, goes too), its cached trees dropped, and it is written
-  and published **before** HEAD moves, so a failure leaves HEAD where it was (the next save
-  commits again). An index that cannot be read is an error, never replaced, and nothing is
-  committed. A save that changes no byte of the document makes no commit.
-- **Limits.** A document over the package limits (20,000 entries, 2 GiB) is refused for
-  history; one file's bytes are in memory at a time when it is committed.
+  and published **before** HEAD moves; when HEAD then cannot move, the index the user had is
+  written back, so a failure leaves both where they were (the next save commits again). An
+  index that cannot be read is an error, never replaced, and nothing is committed. A save
+  that changes no byte of the document makes no commit.
+- **Limits.** A document over the package limits (20,000 entries, 2 GiB, 64 folder levels)
+  is refused for history, counted while the folder is walked, not after; one file's bytes are
+  in memory at a time when it is committed from disk, and a digest reads a file in 64 KiB
+  pieces.
 - **The author** is git's `user.name` and `user.email` when the repository's or the user's
   git configuration has them; otherwise `GladOffice` with an empty e-mail address.
 - **Not in the local store.** A document in a git folder keeps no IndexedDB version: its
@@ -210,19 +233,27 @@ The dialog of version-history.md, with its versions read from git:
   loads) stops it with "{name} changed meanwhile, so nothing was replaced. Look at it, then
   try again." A version kept in the other form (a single file before the first folder save,
   or the folder after it) is not restored: "This version was kept in the other form (a single
-  file or a folder). Open it with Preview and save it from there." The rest is **one native
+  file or a folder). Open it with Preview and save it from there." A document that holds a
+  link or any other entry that is neither a plain file nor a folder is not restored either
+  (third review, 2026-12-01): the native error names the entry and asks to move it out, since
+  neither a version nor the backup can keep it. The rest is **one native
   step** (`git_restore`): what is on disk is committed as its raw bytes (`Save: <name>`) when
-  no version holds it; the version is written new beside the document; the document is set
-  aside and checked to be exactly what that commit read, or put back and the restore refused
-  ("…changed on disk since GladOffice read it; nothing was replaced."); a folder's dot-files
-  and dot-folders move into the new folder (a folder that holds any is never restored to a
-  single-file version: they would have nowhere to go); the version takes the document's place
-  (never over a path taken meanwhile; on failure everything goes back, or the error names
-  where the document is kept); what was set aside, now in history, is removed; and the
-  restore is committed (`Restore to <date time> version`). Only then does the tab reopen on
-  the version, saved; an edit that arrived during that step is not in the version, so closing
-  asks about it as usual. The versions after it stay in the list, so a restore is undone by
-  restoring the version before it.
+  no version holds it; the version is written new beside the document (every entry name is
+  checked first: no empty, `.` or `..` part, no `\ : < > " | ? *` or control character, no
+  part ending in a dot or a space, no Windows device name such as `CON` or `LPT1`); the
+  document is moved into its backup (Saving in a git folder, Backups) and checked to be
+  exactly what that commit read, or put back and the restore refused ("…changed on disk since
+  GladOffice read it; nothing was replaced."); a folder's dot-files and dot-folders move into
+  the new folder (a folder that holds any is never restored to a single-file version: they
+  would have nowhere to go); the version takes the document's place (never over a path taken
+  meanwhile; on failure everything goes back, or the error names where the document is kept);
+  the backup stays; and the restore is committed (`Restore to <date time> version`) with the
+  version's own file modes. The version is on disk from that point, so a failed final commit
+  is reported as a warning (the restore applied, no version of it made), never undone. Only
+  then does the tab reopen on the version, saved, its stored copy and baseline updated; an
+  edit that arrived during that step is not in the version, so closing asks about it as usual.
+  The versions after it stay in the list, so a restore is undone by restoring the version
+  before it.
 - **Edit note…** (owner decision, 2026-12-01; approved extra UI): adds, changes or removes a
   short note on the selected version, in the same dialog frame as Save with note. Notes are
   **git notes** (`refs/notes/commits`): they survive, travel with the repository and change
@@ -260,22 +291,26 @@ that much each time." once per file and session. The save and the commit go ahea
   pinned version and its features are in `Cargo.toml`: `sha1` and `index` only, no network,
   transport or `attributes` feature (desktop.md, Sizes). Its integration tests
   (`git_gix_tests.rs`) run on real repositories in temporary folders with real files.
-- **A document's digest** (one id for what it holds; the native `digest` and the shell's
-  `documentDigest`, `@gladoffice/platform/git-digest`): a single file's git blob id; a
-  folder's, the git blob id of its lines `<name>\t<blob id>\n` in UTF-8 byte order.
+- **A document's digest** (one id for what it holds; native only, `git_digest`): a single
+  file's git blob id; a folder's, the git blob id of its lines `<name>\t<blob id>\n` in UTF-8
+  byte order.
 - **Commands** (every one confined to a folder turned on, inside a granted folder):
   `git_folder_enable(folder, document)`, `git_folder_disable(path)`, `git_folder_of(path)`,
-  `git_changes(path)`, `git_commit(path, message, expected?)`, `git_log(path)`,
+  `git_changes(path)`, `git_digest(path)`, `git_commit` (path and message as percent-encoded
+  headers, the save's files framed as `git_read` frames them as the raw body, an empty body
+  for the disk), `git_log(path)`,
   `git_read(path, version, entries?)` (a version is an id, `HEAD` or `<id>^`; the files,
   framed as `u32` name length, name, `u32` size, bytes, little-endian),
-  `git_compare(path, version)`, `git_restore(path, version, before, after)`,
+  `git_compare(path, version)`, `git_restore(path, version, before, after)` (a warning when
+  the version is on disk but its commit failed),
   `git_set_note(path, version, note)`, `git_folders()`; and `stage_folder(path)` and
   `replace_with_folder(from, to, expected)` in `package_folders.rs` (with `take_place` and
   `put_back`, which never write over a path taken meanwhile).
 - **Platform**: `Platform.gitFolder` (`GitFolderHost`, `packages/platform/src/types.ts`), the
   desktop app's only, in `tauri-git.ts`; `SaveOptions.unpack` (`{ expected }`) asks a plain
   save of a ZIP-form package to replace its file with the folder (`unpackInPlace`, a
-  compare-and-swap); `SaveOptions.beforeWrite` is awaited once the target is known.
+  compare-and-swap); `SaveOptions.beforeWrite` is awaited once the target is known;
+  `files.remember` stores a file the disk already holds (after a Restore) without writing it.
 - **Shell**: `apps/web/src/git-folder/`: `messages.ts` (the messages and `commitSummary`, no
   platform), `commit.ts` (what a save commits, the large-file notice), `ai-commits.ts` (the AI
   hook), `shell.ts` (the glue: the save plan and its commit, the AI watch, the dialog's
@@ -350,6 +385,29 @@ Fixed by making it simpler rather than adding to it (coordinator's direction):
   after another and a commit of what the caller has seen only, filters refused without a
   program running, a staged file that becomes a folder, the index never replaced.
 
+## Third review (Codex, 2026-12-01, on 52723d2d8b)
+
+Fixed by making it simpler, on one rule: **never delete the user's bytes** (coordinator's
+direction).
+
+- **Backups** (P1 conversion and Restore removed what they set aside): everything set aside
+  goes to `.gladoffice-backup/<seconds>-<unique>/` next to the document and is never deleted;
+  a failure after a replacement is reported with what is on disk (Restore's warning), not
+  undone.
+- **Turning on writes nothing** (P1 turning on overwrote a newer disk copy): the disk is
+  committed as it is; automatic writes check the disk's digest against the tab's baseline
+  and refuse with "{name} changed meanwhile…".
+- **Restore refuses what the backup cannot hold** (P1 links and special entries).
+- **P2s:** every entry name checked for Windows before anything is written; digests read in
+  pieces; entry and depth limits counted during the walk; the baseline is the native digest
+  at open and after the tab's own writes, never a recovery copy; the stored copy follows a
+  Restore; Restore commits with the version's modes; a failed HEAD update writes back the
+  index the user had; attribute files that mention `filter` or `working-tree-encoding` at
+  all are refused (gix's attribute matcher needs the feature that runs filters); a commit
+  holds the bytes the save produced, not a re-read of the disk.
+- **P3:** the order test checks the exact log; the shell's digest code
+  (`@gladoffice/platform/git-digest`) is gone, the native one is the only one.
+
 ## Owner answers (2026-12-01)
 
 1. Turning off: **Stop keeping history** in the Version history dialog (above).
@@ -383,12 +441,16 @@ Native, on real repositories in temporary folders (`cargo test`; `git_folder.rs`
 - `an_index_that_cannot_be_read_is_never_replaced`
 - `the_document_is_never_its_own_history_folder`
 - `a_repository_that_filters_the_documents_files_is_refused_and_runs_nothing`
-- `a_commit_of_what_the_caller_has_seen_only`
+- `a_commit_holds_the_bytes_the_save_produced`
+- `a_saves_framed_files_are_read_back_or_refused_when_cut_short`
+- `a_failed_head_update_puts_back_the_index_the_user_had`
 - `restore_keeps_what_is_on_disk_then_writes_the_version_and_keeps_dot_files`
 - `restore_of_a_single_file_and_of_a_file_that_became_a_folder`
+- `restore_refuses_a_folder_holding_a_link_or_an_unsafe_name`
+- `restore_of_a_mode_only_version_is_a_version`
 - `a_path_taken_while_the_document_is_aside_is_never_written_over`
 - `saves_one_after_another_each_commit_their_own_bytes`
-- `the_digests_are_the_shells`
+- `the_digest_is_gits_blob_id`
 - `replace_with_folder_swaps_the_file_for_the_folder`
 - `a_file_changed_since_it_was_read_is_never_replaced`
 - `a_failed_replace_puts_the_file_back_and_never_over_a_new_one`
@@ -396,6 +458,8 @@ Native, on real repositories in temporary folders (`cargo test`; `git_folder.rs`
 Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 
 - `a save in a git folder commits with the generated message and keeps no local version`
+- `an AI save writes only while the disk holds what the tab last read or wrote`
+- `turning history on commits the document on disk as it is and writes nothing`
 - `a save outside a git folder keeps a local version as before`
 - `Save As commits in the destination's history folder`
 - `a save's write waits for the version of the save before it`
@@ -443,12 +507,10 @@ File menu (`packages/ui/tests/file-menu.test.ts`):
 
 - `File lists Save with note after Save As only for a document in a git folder`
 
-Platform (`packages/platform/tests/platform-folders.test.ts`, `tauri-git.test.ts`,
-`git-digest.test.ts`):
+Platform (`packages/platform/tests/platform-folders.test.ts`, `tauri-git.test.ts`):
 
 - `a ZIP package unpacked in place becomes a folder with the same entries`
 - `a version comes back as its files, a single file under the empty name`
-- `a document's digest is git's blob id of a file, or of a folder's name and id lines`
 
 Desktop config (`node --test apps/desktop/scripts/document-folders.test.mjs`):
 

@@ -571,6 +571,17 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
           const entry = await storage.get<StoredFile>('files', id)
           return entry ? copyOfficeFile(entry.file) : undefined
         }),
+      remember: (file) =>
+        visible('Save browser copy', async () => {
+          const copy = copyOfficeFile(file)
+          await storage.write([
+            {
+              store: 'files',
+              key: copy.id,
+              value: { id: copy.id, file: copy, accessedAt: now() } satisfies StoredFile,
+            },
+          ])
+        }),
       recent: () =>
         visible('Read recent files', async () => {
           const entries = await storage.all<StoredFile>('files')

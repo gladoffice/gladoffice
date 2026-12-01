@@ -203,7 +203,13 @@
         >{dialogs.confirm.field.label}<input
           type="text"
           maxlength="200"
-          bind:value={dialogs.confirm.field.value}
+          bind:value={
+            // the dialog may close (and its field go) before the input is torn down
+            () => dialogs.confirm?.field?.value ?? '',
+            (value) => {
+              if (dialogs.confirm?.field) dialogs.confirm.field.value = value
+            }
+          }
           onkeydown={(event) => {
             // Enter is the dialog's primary action, never the header's close (git-folder.md)
             if (event.key !== 'Enter' || event.isComposing) return

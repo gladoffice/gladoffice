@@ -25,11 +25,12 @@ function host(changes: string[], folder: string | null = '/work'): GitFolderHost
     folderOf: vi.fn(async (path: string) => (folder && path.startsWith(folder) ? folder : null)),
     changes: vi.fn(async () => changes),
     commit: vi.fn(async () => 'c0ffee'),
+    digest: vi.fn(async () => 'd1'),
     log: vi.fn(async () => []),
     read: vi.fn(async () => new Map()),
     compare: vi.fn(async () => ({ added: [], changed: [], removed: [] })),
     setNote: vi.fn(async () => {}),
-    restore: vi.fn(async () => {}),
+    restore: vi.fn(async () => null),
   }
 }
 
@@ -55,23 +56,35 @@ it('a save in a git folder commits with the generated message and keeps no local
     path: '/work/song.gladmusic',
     unpack: false,
   })
-  expect(await commitSaved(git, '/work/deck.glad', { name: 'deck.glad', bytes: deck })).toBe(
-    'c0ffee',
-  )
-  expect(git.commit).toHaveBeenCalledWith('/work/deck.glad', 'Save: deck.glad (page 2)')
-  // a note leads, an AI edit's message replaces the generated one
-  await commitSaved(git, '/work/deck.glad', { name: 'deck.glad', bytes: deck }, { note: 'v2' })
-  expect(git.commit).toHaveBeenLastCalledWith('/work/deck.glad', 'v2\n\nSave: deck.glad (page 2)')
-  await commitSaved(
-    git,
+  const saved = { name: 'deck.glad', bytes: deck, form: 'folder' as const }
+  expect(await commitSaved(git, '/work/deck.glad', saved)).toBe('c0ffee')
+  // the version holds the package's entries as the save produced them
+  expect(git.commit).toHaveBeenCalledWith(
     '/work/deck.glad',
-    { name: 'deck.glad', bytes: deck },
-    { message: 'AI: Make it blue' },
+    'Save: deck.glad (page 2)',
+    expect.any(Map),
   )
-  expect(git.commit).toHaveBeenLastCalledWith('/work/deck.glad', 'AI: Make it blue')
+  const given = vi.mocked(git.commit).mock.calls[0]![2]!
+  expect([...given.keys()].sort()).toEqual(['document.json', 'mimetype', 'pages/b.json'])
+  expect(given.get('pages/b.json')).toEqual(bytes('{}'))
+  // a note leads, an AI edit's message replaces the generated one
+  await commitSaved(git, '/work/deck.glad', saved, { note: 'v2' })
+  expect(git.commit).toHaveBeenLastCalledWith(
+    '/work/deck.glad',
+    'v2\n\nSave: deck.glad (page 2)',
+    expect.any(Map),
+  )
+  await commitSaved(git, '/work/deck.glad', saved, { message: 'AI: Make it blue' })
+  expect(git.commit).toHaveBeenLastCalledWith(
+    '/work/deck.glad',
+    'AI: Make it blue',
+    expect.any(Map),
+  )
+  // a single file is the entry ''
+  await commitSaved(host(['']), '/work/a.svg', { name: 'a.svg', bytes: bytes('<svg/>') })
   // nothing changed: no version
   const same = host([])
-  expect(await commitSaved(same, '/work/deck.glad', { name: 'deck.glad', bytes: deck })).toBeNull()
+  expect(await commitSaved(same, '/work/deck.glad', saved)).toBeNull()
   expect(same.commit).not.toHaveBeenCalled()
 })
 

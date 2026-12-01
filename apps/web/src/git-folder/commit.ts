@@ -28,54 +28,39 @@ export async function gitSavePlan(
 }
 
 /**
- * A package's entry sizes from its ZIP directory, and only the entries `wanted` inflated: no
- * second copy of the whole document (an 800 MiB video stays where it is).
+ * The files a save produced, as the version holds them: a package written as a folder by its
+ * entries, anything else (a single file, a package still in its ZIP form) as the entry `''`.
  */
-function entriesOf(
-  bytes: Uint8Array,
-  wanted: ReadonlySet<string>,
-): { sizes: Map<string, number>; entries: Map<string, Uint8Array> } {
-  const sizes = new Map<string, number>()
-  const inflated = unzipSync(bytes, {
-    filter: (file) => {
-      sizes.set(file.name, file.originalSize)
-      return wanted.has(file.name)
-    },
-  })
-  return { sizes, entries: new Map(Object.entries(inflated)) }
+function filesOf(saved: Pick<OfficeFile, 'bytes' | 'form'>): Map<string, Uint8Array> {
+  if (saved.form !== 'folder') return new Map([['', saved.bytes]])
+  const entries = unzipSync(saved.bytes, { filter: (file) => !file.name.endsWith('/') })
+  return new Map(Object.entries(entries))
 }
 
 /** the files reported this session, by path and entry */
 const reported = new Set<string>()
 
 /**
- * Commit what the save wrote: the generated message (or `message`, an AI edit's or a
- * restore's), led by `note`; `expected` (`documentDigest` of what the caller has seen) refuses
- * a commit of anything else. The version's id, or null when the save changed nothing.
+ * Commit the bytes the save produced (never a later re-read of the disk, which another
+ * program may have written meanwhile): the generated message (or `message`, an AI edit's or a
+ * restore's), led by `note`. The version's id, or null when the save changed nothing.
  */
 export async function commitSaved(
   host: GitFolderHost,
   path: string,
-  saved: Pick<OfficeFile, 'name' | 'bytes'>,
+  saved: Pick<OfficeFile, 'name' | 'bytes' | 'form'>,
   options: {
     message?: string
     note?: string
-    expected?: string
     /** a changed file over `LARGE_FILE`, once per file and session */
     large?(name: string, size: number): void
   } = {},
 ): Promise<string | null> {
   const changes = await host.changes(path)
   if (!changes.length) return null
-  // a single file (or a package still in its ZIP form) is the entry ''
-  const { sizes, entries } = changes.includes('')
-    ? {
-        sizes: new Map([['', saved.bytes.byteLength]]),
-        entries: new Map([['', saved.bytes]]),
-      }
-    : entriesOf(saved.bytes, new Set(summaryEntries(saved.name, changes)))
+  const entries = filesOf(saved)
   for (const entry of changes) {
-    const size = sizes.get(entry) ?? 0
+    const size = entries.get(entry)?.byteLength ?? 0
     const key = `${path}\n${entry}`
     if (size <= LARGE_FILE || reported.has(key)) continue
     reported.add(key)
@@ -84,15 +69,12 @@ export async function commitSaved(
   let message = options.message
   if (message === undefined) {
     // what the save removed is named from the last version, reading only those entries
-    const gone = summaryEntries(saved.name, changes).filter((entry) => !sizes.has(entry))
+    const gone = summaryEntries(saved.name, changes).filter((entry) => !entries.has(entry))
     const previous = gone.length
       ? await host.read(path, 'HEAD', gone).catch(() => new Map<string, Uint8Array>())
       : new Map<string, Uint8Array>()
     const detail = commitSummary(saved.name, changes, entries, previous)
     message = saveMessage([{ name: saved.name, detail }])
   }
-  const text = options.note ? withNote(options.note, message) : message
-  return options.expected === undefined
-    ? host.commit(path, text)
-    : host.commit(path, text, options.expected)
+  return host.commit(path, options.note ? withNote(options.note, message) : message, entries)
 }

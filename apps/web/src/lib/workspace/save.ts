@@ -376,8 +376,14 @@ export async function saveTab(
     const plan = !saveAs && !format && tab.file ? await git?.planGitSave(tab) : undefined
     // an AI edit's version is made only in a git folder: never an AI save outside one
     if (options.message !== undefined && !plan) return false
+    // an automatic write replaces only what the tab last read or wrote: another program's
+    // newer copy on disk is never written over unasked (git-folder.md, Automatic writes)
+    if (plan && options.message !== undefined && !(await git!.diskUnchanged(tab, plan.path))) {
+      notify(() => t('gitChangedMeanwhile', { name: tab.title }), true)
+      return false
+    }
     if (plan?.unpack) plan.unpack = await git!.confirmUnpack(tab, !!options.agent)
-    // the bytes the tab has seen on disk: the conversion replaces exactly those or nothing
+    // what the tab has seen on disk: the conversion replaces exactly that or nothing
     const seen = plan?.unpack ? await git!.seenDigest(tab) : undefined
     const asksNote =
       options.askNote || (!options.agent && options.message === undefined && git?.askNoteOnSave())
@@ -478,12 +484,14 @@ export async function saveTab(
     const landed = git ? await git.planGitSave(tab) : undefined
     // an outside agent's pending edits are in this version now
     git?.savedOutsideEdits(tab)
-    if (git && landed)
+    if (git && landed) {
+      // what the tab wrote is its new baseline
+      void git.recordDisk(tab, landed.path)
       void git.commitTabSave(landed, saved, {
         ...(options.message !== undefined ? { message: options.message } : {}),
         ...(note ? { note } : {}),
       })
-    else keepVersion(tab, saved, replaced)
+    } else keepVersion(tab, saved, replaced)
     scheduleSession()
     void refreshRecent()
     return true

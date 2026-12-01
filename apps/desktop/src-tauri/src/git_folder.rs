@@ -31,6 +31,9 @@ pub struct Comparison {
     pub removed: Vec<String>,
 }
 
+/// A document's files by their `/` name below it; one file named `""` for a single file.
+pub type Files = Vec<(String, Vec<u8>)>;
+
 /// What the app asks of git, for one document path (a file, or a package folder). Each call
 /// finds the repository from the path.
 pub trait GitStore: Send + Sync {
@@ -40,11 +43,13 @@ pub trait GitStore: Send + Sync {
     /// Refused when the repository's attributes give the document a filter or an encoding:
     /// the app commits raw bytes and runs no program.
     fn usable(&self, document: &Path) -> Result<(), String>;
+    /// What the document on disk holds, as one id (`digest`).
+    fn digest(&self, document: &Path) -> Result<String, String>;
     /// The document's entries that differ from its last version.
     fn changes(&self, document: &Path) -> Result<Vec<String>, String>;
-    /// Commit the document's path alone, as its raw bytes, and git's index for it; None when
-    /// nothing changed. `expected` (the digest of what the caller has seen) refuses anything else.
-    fn commit(&self, document: &Path, message: &str, expected: Option<&str>) -> Result<Option<String>, String>;
+    /// Commit the document's path alone, and git's index for it: the bytes a save produced
+    /// (`given`), or what is on disk; None when nothing changed.
+    fn commit(&self, document: &Path, message: &str, given: Option<&Files>) -> Result<Option<String>, String>;
     /// The versions that changed the document, newest first, at most `limit`.
     fn log(&self, document: &Path, limit: usize) -> Result<Vec<Version>, String>;
     /// The document's files at a version (`HEAD`: the last one, `<id>^`: the one before), or
@@ -53,9 +58,10 @@ pub trait GitStore: Send + Sync {
     fn read(&self, document: &Path, version: &str, entries: Option<&[String]>) -> Result<Vec<u8>, String>;
     /// What a version changed against the version before it.
     fn compare(&self, document: &Path, version: &str) -> Result<Comparison, String>;
-    /// Restore a version: what is on disk becomes a version (`before`), the version replaces
-    /// it only while the disk still holds exactly that, and is committed (`after`).
-    fn restore(&self, document: &Path, version: &str, before: &str, after: &str) -> Result<(), String>;
+    /// Restore a version: what is on disk becomes a version (`before`) and goes to a backup,
+    /// the version replaces it only while the disk still holds exactly that, and is committed
+    /// (`after`). Some(warning) when the version is on disk but its commit failed.
+    fn restore(&self, document: &Path, version: &str, before: &str, after: &str) -> Result<Option<String>, String>;
     /// A version's note; an empty one removes it.
     fn set_note(&self, document: &Path, version: &str, note: &str) -> Result<(), String>;
 }
@@ -74,10 +80,13 @@ impl GitStore for Unavailable {
     fn usable(&self, _: &Path) -> Result<(), String> {
         Err(UNAVAILABLE.into())
     }
+    fn digest(&self, _: &Path) -> Result<String, String> {
+        Err(UNAVAILABLE.into())
+    }
     fn changes(&self, _: &Path) -> Result<Vec<String>, String> {
         Err(UNAVAILABLE.into())
     }
-    fn commit(&self, _: &Path, _: &str, _: Option<&str>) -> Result<Option<String>, String> {
+    fn commit(&self, _: &Path, _: &str, _: Option<&Files>) -> Result<Option<String>, String> {
         Err(UNAVAILABLE.into())
     }
     fn log(&self, _: &Path, _: usize) -> Result<Vec<Version>, String> {
@@ -89,7 +98,7 @@ impl GitStore for Unavailable {
     fn compare(&self, _: &Path, _: &str) -> Result<Comparison, String> {
         Err(UNAVAILABLE.into())
     }
-    fn restore(&self, _: &Path, _: &str, _: &str, _: &str) -> Result<(), String> {
+    fn restore(&self, _: &Path, _: &str, _: &str, _: &str) -> Result<Option<String>, String> {
         Err(UNAVAILABLE.into())
     }
     fn set_note(&self, _: &Path, _: &str, _: &str) -> Result<(), String> {
@@ -234,16 +243,54 @@ pub fn git_changes(grants: State<'_, Grants>, git: State<'_, GitFolders>, path: 
     git.store().changes(&git.document(&path)?)
 }
 
+/// The files a save produced, framed as `git_read` frames them (`u32` name length, name,
+/// `u32` size, bytes, little-endian).
+fn unframe(mut bytes: &[u8]) -> Result<Files, String> {
+    fn take<'a>(bytes: &mut &'a [u8], length: usize) -> Result<&'a [u8], String> {
+        if bytes.len() < length {
+            return Err("The save's files came cut short.".into());
+        }
+        let (head, rest) = bytes.split_at(length);
+        *bytes = rest;
+        Ok(head)
+    }
+    fn size(bytes: &mut &[u8]) -> Result<usize, String> {
+        Ok(u32::from_le_bytes(take(bytes, 4)?.try_into().map_err(|_| "cut short")?) as usize)
+    }
+    let mut files = Files::new();
+    while !bytes.is_empty() {
+        let length = size(&mut bytes)?;
+        let name = String::from_utf8(take(&mut bytes, length)?.to_vec()).map_err(|e| e.to_string())?;
+        let length = size(&mut bytes)?;
+        files.push((name, take(&mut bytes, length)?.to_vec()));
+    }
+    Ok(files)
+}
+
+/// Commit the document: the bytes its save produced (the body, framed), or what is on disk
+/// (an empty body); the path and message are percent-encoded headers.
 #[tauri::command]
 pub fn git_commit(
     grants: State<'_, Grants>,
     git: State<'_, GitFolders>,
-    path: String,
-    message: String,
-    expected: Option<String>,
+    request: tauri::ipc::Request<'_>,
 ) -> Result<Option<String>, String> {
+    let header = |name: &str| -> Result<String, String> {
+        let value = request.headers().get(name).and_then(|value| value.to_str().ok()).ok_or("The commit request is incomplete.")?;
+        crate::percent_decode(value)
+    };
+    let (path, message) = (header("path")?, header("message")?);
     granted(&grants, &path)?;
-    git.store().commit(&git.document(&path)?, &message, expected.as_deref())
+    let body = crate::body_bytes(request.body()).unwrap_or_default();
+    let given = if body.is_empty() { None } else { Some(unframe(&body)?) };
+    git.store().commit(&git.document(&path)?, &message, given.as_ref())
+}
+
+/// What the document on disk holds, as one id: the baseline automatic writes check against.
+#[tauri::command]
+pub fn git_digest(grants: State<'_, Grants>, git: State<'_, GitFolders>, path: String) -> Result<String, String> {
+    granted(&grants, &path)?;
+    git.store().digest(&git.document(&path)?)
 }
 
 #[tauri::command]
@@ -274,8 +321,7 @@ pub fn git_restore(
     version: String,
     before: String,
     after: String,
-) -> Result<(), String> {
-    granted(&grants, &path)?;
+) -> Result<Option<String>, String> {
     grants.check_folder(&path)?;
     git.store().restore(&git.document(&path)?, &version, &before, &after)
 }
@@ -315,10 +361,13 @@ mod tests {
         fn usable(&self, _: &Path) -> Result<(), String> {
             Ok(())
         }
+        fn digest(&self, _: &Path) -> Result<String, String> {
+            Ok(String::new())
+        }
         fn changes(&self, _: &Path) -> Result<Vec<String>, String> {
             Ok(vec![])
         }
-        fn commit(&self, _: &Path, _: &str, _: Option<&str>) -> Result<Option<String>, String> {
+        fn commit(&self, _: &Path, _: &str, _: Option<&Files>) -> Result<Option<String>, String> {
             Ok(None)
         }
         fn log(&self, _: &Path, _: usize) -> Result<Vec<Version>, String> {
@@ -330,12 +379,26 @@ mod tests {
         fn compare(&self, _: &Path, _: &str) -> Result<Comparison, String> {
             Ok(Comparison::default())
         }
-        fn restore(&self, _: &Path, _: &str, _: &str, _: &str) -> Result<(), String> {
-            Ok(())
+        fn restore(&self, _: &Path, _: &str, _: &str, _: &str) -> Result<Option<String>, String> {
+            Ok(None)
         }
         fn set_note(&self, _: &Path, _: &str, _: &str) -> Result<(), String> {
             Ok(())
         }
+    }
+
+    #[test]
+    fn a_saves_framed_files_are_read_back_or_refused_when_cut_short() {
+        let mut body = Vec::new();
+        for (name, bytes) in [("", b"<svg/>".as_slice()), ("a/b", b"x".as_slice())] {
+            body.extend((name.len() as u32).to_le_bytes());
+            body.extend(name.as_bytes());
+            body.extend((bytes.len() as u32).to_le_bytes());
+            body.extend(bytes);
+        }
+        assert_eq!(unframe(&body).unwrap(), vec![(String::new(), b"<svg/>".to_vec()), ("a/b".into(), b"x".to_vec())]);
+        assert!(unframe(&body[..body.len() - 1]).is_err());
+        assert!(unframe(&body[..2]).is_err());
     }
 
     #[test]

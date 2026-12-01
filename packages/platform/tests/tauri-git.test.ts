@@ -30,16 +30,25 @@ it('a version comes back as its files, a single file under the empty name', asyn
   expect([...unframeFiles(frame([['', '<svg/>']])).keys()]).toEqual([''])
   expect(() => unframeFiles(new Uint8Array([5, 0, 0, 0, 97]))).toThrow()
 
-  const calls: [string, unknown][] = []
-  const git = tauriGitFolder(async <T>(command: string, args?: unknown) => {
-    calls.push([command, args])
-    return (command === 'git_read' ? frame([['', 'a']]) : null) as T
-  })
-  await git.commit('/w/a.svg', 'Save: a.svg')
+  const calls: unknown[][] = []
+  const git = tauriGitFolder(
+    async <T>(command: string, args?: unknown, headers?: Record<string, string>) => {
+      calls.push(headers ? [command, args, headers] : [command, args])
+      return (command === 'git_read' ? frame([['', 'a']]) : null) as T
+    },
+  )
+  // the bytes a save produced go framed as the body, the path and message as headers
+  await git.commit('/w/é.svg', 'Save: é.svg', new Map([['', new TextEncoder().encode('a')]]))
+  await git.commit('/w/a.svg', 'Start')
   await git.setNote('/w/a.svg', 'c0ffee', 'Sent')
   expect((await git.read('/w/a.svg', 'c0ffee')).get('')).toEqual(new TextEncoder().encode('a'))
   expect(calls).toEqual([
-    ['git_commit', { path: '/w/a.svg', message: 'Save: a.svg', expected: null }],
+    [
+      'git_commit',
+      new Uint8Array(frame([['', 'a']])),
+      { path: '%2Fw%2F%C3%A9.svg', message: 'Save%3A%20%C3%A9.svg' },
+    ],
+    ['git_commit', new Uint8Array(), { path: '%2Fw%2Fa.svg', message: 'Start' }],
     ['git_set_note', { path: '/w/a.svg', version: 'c0ffee', note: 'Sent' }],
     ['git_read', { path: '/w/a.svg', version: 'c0ffee', entries: null }],
   ])

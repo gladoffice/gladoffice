@@ -5,7 +5,29 @@
  */
 import type { GitComparison, GitFolderHost, GitVersion } from './types'
 
-type Invoke = <T>(command: string, args?: unknown) => Promise<T>
+type Invoke = <T>(command: string, args?: unknown, headers?: Record<string, string>) => Promise<T>
+
+/** Files framed as `unframeFiles` reads them, for a raw request body. */
+export function frameFiles(files: ReadonlyMap<string, Uint8Array>): Uint8Array {
+  const encoder = new TextEncoder()
+  const parts: Uint8Array[] = []
+  const u32 = (value: number) => {
+    const part = new Uint8Array(4)
+    new DataView(part.buffer).setUint32(0, value, true)
+    return part
+  }
+  for (const [name, bytes] of files) {
+    const encoded = encoder.encode(name)
+    parts.push(u32(encoded.byteLength), encoded, u32(bytes.byteLength), bytes)
+  }
+  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.byteLength, 0))
+  let at = 0
+  for (const part of parts) {
+    out.set(part, at)
+    at += part.byteLength
+  }
+  return out
+}
 
 /**
  * The files `git_read` frames: per file a `u32` name length, the UTF-8 name, a `u32` size and
@@ -42,10 +64,15 @@ export function tauriGitFolder(invoke: Invoke): GitFolderHost {
     disable: (path) => invoke<string | null>('git_folder_disable', { path }),
     folderOf: (path) => invoke<string | null>('git_folder_of', { path }),
     changes: (path) => invoke<string[]>('git_changes', { path }),
-    commit: (path, message, expected) =>
-      invoke<string | null>('git_commit', { path, message, expected: expected ?? null }),
+    // the bytes a save produced go as the raw body; none: the native side reads the disk
+    commit: (path, message, files) =>
+      invoke<string | null>('git_commit', files ? frameFiles(files) : new Uint8Array(), {
+        path: encodeURIComponent(path),
+        message: encodeURIComponent(message),
+      }),
+    digest: (path) => invoke<string>('git_digest', { path }),
     restore: (path, version, before, after) =>
-      invoke<void>('git_restore', { path, version, before, after }),
+      invoke<string | null>('git_restore', { path, version, before, after }),
     log: (path) => invoke<GitVersion[]>('git_log', { path }),
     read: async (path, version, entries) =>
       unframeFiles(
