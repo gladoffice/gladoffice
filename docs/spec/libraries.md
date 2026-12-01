@@ -331,8 +331,25 @@ Searching). Fonts and icons are not in it yet.
   one): SVG assets 1,402 of 2,680 tags (52 %; 99 % of the assets have one), sound effects
   130 of 292 (45 %; 86 % of the sounds), 3D models 320 of 538 (59 %; every model), 3D
   scenes 57 of 70 (81 %; every scene), music (moods, uses, instruments and tags) 103 of 177
-  (58 %; every piece). Nothing is translated for this; new concepts for the rest go to the
-  lexicon (a package of concepts for Dot) later.
+  (58 %; every piece). Nothing is translated for this; the concepts for the rest went to the
+  lexicon as a package for Dot (LX1, below).
+- **Library tags are concepts** (Dot LX1, 2026-11-30): the English tags of the SVG assets, sound
+  effects, 3D models and scenes and the music library that were no concept went to Dot as a
+  package of concepts (1 to 3 terms in each of the 25 languages). A tag that every language has terms
+  for is listed in `lexicon/sources/library-concepts.json` (written by the import; the folder keeps
+  it apart from the language tables, which are every `.json` file of `lexicon/`) and is a concept
+  as long as it is listed there: `scripts/lexicon-concepts.mjs` reads the file (`libraryTags()`) beside
+  the template tags, the intents, the hubs and the typical pictures' tags, so regenerating
+  `lexicon/concepts.json` never drops one, and the shard build (`catalog-files.mjs`) keeps each
+  even when no template or picture keyword names it (the other concepts stay only when their words
+  occur there). An alias of an existing concept (a number, a
+  synonym or a variant: `balls` for `ball`, `automobile` for `car`) adds its terms to the concept's line,
+  becomes an English term of the concept in `lexicon/en.json` and is a concept line of its own with
+  the same terms, so an item tagged only with the alias is reached from every language. With the
+  import the same measure reads: SVG assets 2,657 of 2,680 tags (99 %; every asset), sound effects 288 of
+  292 (99 %; every sound), 3D models 533 of 538 (99 %; every model), 3D scenes 70 of 70, music 157 of 177
+  (89 %; every piece; the measure also counts the music library's camelCase instrument ids, which the search
+  reads by their English labels instead).
 
 ## Acceptance (test names)
 
@@ -363,7 +380,10 @@ lexicon loads only for a query with words`, `a search before the shell provides 
 gets its positions once it does`; (`packages/templates/src/lexicon.test.ts`) `the
 lexicon expands a Chinese word to its English concepts whatever the interface language`,
 `the words the libraries' tests stand in for expand to the concepts those tests use` (the
-music, sound and 3D packages, which do not reach templates, test with those words' concepts).
+music, sound and 3D packages, which do not reach templates, test with those words' concepts),
+`every library tag the lexicon lists is a concept with terms in every language`, `the
+generated shards keep every library tag, whatever the catalogue says`, `the first term of a
+library tag in two languages expands to the tag`.
 
 Sounds (`packages/music-core/src/sfx/library.test.ts`): `every sound has one known category
 and tags`, `search matches names, categories and tags and ranks names first`, `with a French
