@@ -114,7 +114,7 @@ export const PDF_CONTENT_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_image_insert',
-      'Add a picture the user attached to this Send (png, jpg or webp) to the page content inside rect, kept to its proportions, as Insert image in edit mode does.',
+      'Add an attached picture to the page content. A picture the user attached to this Send (png, jpg or webp) goes inside rect, kept to its proportions, as Insert image in edit mode does.',
       { attachment: schema.attachment, page: schema.page, rect: schema.rect },
     ),
     needs: ['modify'],
@@ -154,7 +154,7 @@ export const PDF_CONTENT_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_image_replace',
-      'Replace the pixels of one existing page image (imageIndex from pdf_images_list) with a picture the user attached to this Send, keeping its place and size, as Replace image in edit mode does.',
+      'Replace a page image with an attached picture. The image (imageIndex from pdf_images_list) gets the pixels of a picture the user attached to this Send, keeping its place and size, as Replace image in edit mode does.',
       {
         attachment: schema.attachment,
         page: schema.page,

@@ -21,7 +21,7 @@ export const PDF_SIGNATURE_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_signature_place',
-      "Place a picture of a handwritten signature that the user attached to this Send (png, jpg or webp): either inside rect on a page (kept to the picture's proportions), or as the appearance of an empty signature field given by fieldIndex and name from pdf_fields_list. This is a visual signature only; it does not digitally sign the PDF.",
+      "Place an attached signature picture on a page. The picture of a handwritten signature the user attached to this Send (png, jpg or webp) goes either inside rect on a page (kept to the picture's proportions), or as the appearance of an empty signature field given by fieldIndex and name from pdf_fields_list. This is a visual signature only; it does not digitally sign the PDF.",
       {
         attachment: schema.attachment,
         page: schema.page,

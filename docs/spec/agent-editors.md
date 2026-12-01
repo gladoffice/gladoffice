@@ -101,7 +101,8 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   `object`); the topic holds its full description and schema. Docs: `ops` (the
   apply_ops reference that was in the system prompt: targets, every op signature,
   recipes and known mistakes), `page`, `styles`, `objects` and `review`; PDF: `markup`,
-  `forms`, `signature`, `page-files`, `content`, `decoration` and `file`. Topics list
+  `objects`, `redaction`, `forms`, `signature`, `pages` (the page tools but
+  `pdf_pages_list`), `page-files`, `content`, `decoration` and `file`. Topics list
   only the tools the tab offers now.
 - **Prompts.** Each editor's system prompt tells the model to read the topic before the
   first op or tool of it.
@@ -131,6 +132,7 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   | MCP tool list, ops without names (2026-11-19)   | 80.9 KB  | 74.2 KB | 79 KiB     |
   | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
+  | PDF with object, link and area tools (12-01)    |          | 26.0 KB | 26,000     |
   | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 15,250     |
   | the same, styled, with a brief                  | —        | 14.9 KB | 15,500     |
   | Design, with the design rules and guide (11-08) |          | 40.7 KB | 41,000     |

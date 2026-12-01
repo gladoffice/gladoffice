@@ -23,19 +23,17 @@ export const PDF_OP_TOPICS: readonly {
 }[] = [
   {
     name: 'markup',
-    summary:
-      'text markup, shapes, text boxes, stamps, notes, links, changing and removing annotations',
+    summary: 'text markup, shapes, text boxes, stamps, notes, links; change or remove annotations',
     ops: PDF_MARKUP_OPS,
   },
   {
     name: 'objects',
-    summary:
-      'list, delete, move, resize, rotate, flip, layer and align page text and images; restyle text',
+    summary: 'page text and images: list, delete, move, resize, turn, arrange, restyle',
     ops: PDF_OBJECT_OPS,
   },
   {
     name: 'redaction',
-    summary: 'redact areas, apply the user’s redaction marks',
+    summary: 'redact text or areas, apply the user’s marks',
     ops: PDF_REDACTION_OPS,
   },
   {
@@ -45,13 +43,18 @@ export const PDF_OP_TOPICS: readonly {
   },
   { name: 'signature', summary: 'place an attached signature picture', ops: PDF_SIGNATURE_OPS },
   {
+    name: 'pages',
+    summary: 'rotate, delete, insert, duplicate, reorder, reverse, resize, N-up, grid split',
+    ops: [],
+  },
+  {
     name: 'page-files',
     summary: 'insert pages from an attached PDF, extract, split, crop',
     ops: PDF_PAGE_FILE_OPS,
   },
   {
     name: 'content',
-    summary: 'add text and pictures to the page content, change page images',
+    summary: 'add page text and pictures, change page images',
     ops: PDF_CONTENT_OPS,
   },
   {

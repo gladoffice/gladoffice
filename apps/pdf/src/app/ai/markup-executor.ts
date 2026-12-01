@@ -197,7 +197,7 @@ export const PDF_MARKUP_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_shape_add',
-      'Draw a rectangle or ellipse (rect) or a line or arrow (start to end) as a review annotation on a page, in native PDF points.',
+      'Draw a rectangle, ellipse, line or arrow annotation on a page. A rectangle or ellipse takes rect, a line or arrow start and end, in native PDF points.',
       {
         page: schema.page,
         shape: { type: 'string', enum: ['rectangle', 'ellipse', 'line', 'arrow'] },
@@ -328,7 +328,7 @@ export const PDF_MARKUP_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_annotation_update',
-      'Change one named, unlocked annotation. As its properties panel does: stroke color (not notes or stamps), fill or clearFill (rectangles, ellipses, polygons, lines, text boxes), width in points (rectangles, ellipses, lines, polygons, polylines, ink, text boxes), opacity in percent, fontSize (text boxes). Names come from pdf_notes_list.',
+      'Change an annotation. One named, unlocked annotation, as its properties panel does: stroke color (not notes or stamps), fill or clearFill (rectangles, ellipses, polygons, lines, text boxes), width in points (rectangles, ellipses, lines, polygons, polylines, ink, text boxes), opacity in percent, fontSize (text boxes). Names come from pdf_notes_list.',
       {
         page: schema.page,
         name: schema.text(512),
