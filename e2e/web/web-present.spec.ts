@@ -117,10 +117,10 @@ test('presenting a website shows its exported HTML full screen and Esc leaves', 
   expect(startFile).toMatch(/^[a-z0-9-]+\.html$/)
   expect(startFile).not.toBe('index.html')
   // full screen: the frame fills the window
-  const box = (await shown.boundingBox())!
+  const initial = (await shown.boundingBox())!
   const viewport = await windowOf(page, present)
-  expect(box.width).toBeGreaterThanOrEqual(viewport.width - 1)
-  expect(box.height).toBeGreaterThanOrEqual(viewport.height - 1)
+  expect(initial.width).toBeGreaterThanOrEqual(viewport.width - 1)
+  expect(initial.height).toBeGreaterThanOrEqual(viewport.height - 1)
   // the page's own fonts are there
   await expect
     .poll(() => site.locator('body').evaluate(() => document.fonts.size))
@@ -155,29 +155,6 @@ test('presenting a website shows its exported HTML full screen and Esc leaves', 
   await expect(site.locator('.artboard-frame')).toBeVisible()
   expect(await site.locator('body').evaluate(() => scrollY)).toBe(0)
 
-  // the frame loaded nothing: its page, fonts and pictures came with it
-  expect(requests).toEqual([])
-  expect(errors.filter((e) => /Content Security Policy|Refused/i.test(e))).toEqual([])
-
-  await page.keyboard.press('Escape')
-  await expect(present).toHaveCount(0)
-  // back in the editor, on the page last shown (the link's page), as PowerPoint does
-  const chosen = frame.locator('[data-page-thumb][data-chosen="true"]')
-  await expect(chosen).toHaveCount(1)
-  expect(await chosen.getAttribute('data-page-index')).not.toBe('1')
-})
-
-test('a presented website switches light and dark and resizes in a window', async ({
-  page,
-}, testInfo) => {
-  const frame = await fromTemplate(page, 'Kyoto Incense House')
-  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
-  const present = frame.locator('[data-web-present="site"]')
-  await expect(present).toBeVisible()
-  const shown = frame.locator('[data-web-present-frame]')
-  const site = frame.frameLocator('[data-web-present-frame]')
-  await expect(site.locator('.artboard-frame')).toBeVisible()
-
   // the controls, bottom right: theme, full screen or window, exit
   const row = frame.locator('[data-web-present-controls] button')
   await expect(row).toHaveCount(3)
@@ -187,7 +164,6 @@ test('a presented website switches light and dark and resizes in a window', asyn
     ),
   )
   expect(order).toEqual(['theme', 'mode', 'exit'])
-  const viewport = await windowOf(page, present)
   const exitBox = (await frame.locator('[data-web-present-exit]').boundingBox())!
   expect(exitBox.x + exitBox.width).toBeGreaterThan(viewport.width - 64)
   expect(exitBox.y + exitBox.height).toBeGreaterThan(viewport.height - 64)
@@ -254,8 +230,17 @@ test('a presented website switches light and dark and resizes in a window', asyn
   await expect(sizeLabel).toHaveCount(0)
   const full = await box()
   expect(full.width).toBeGreaterThanOrEqual(viewport.width - 1)
+
+  // the frame loaded nothing: its page, fonts and pictures came with it
+  expect(requests).toEqual([])
+  expect(errors.filter((e) => /Content Security Policy|Refused/i.test(e))).toEqual([])
+
   await page.keyboard.press('Escape')
   await expect(present).toHaveCount(0)
+  // back in the editor, on the page last shown (the link's page), as PowerPoint does
+  const chosen = frame.locator('[data-page-thumb][data-chosen="true"]')
+  await expect(chosen).toHaveCount(1)
+  expect(await chosen.getAttribute('data-page-index')).not.toBe('1')
 })
 
 /**
