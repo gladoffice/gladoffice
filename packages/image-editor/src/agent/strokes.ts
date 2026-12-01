@@ -16,8 +16,8 @@ import { QuickGrow } from '../tools/select2/grow'
 import { strokeRuns } from './path'
 import type { OpError } from '@gladoffice/platform/op-catalog'
 import type { Field, OpDef } from './catalog'
+import { POINT } from './fields'
 
-const POINT: Field = { type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2 }
 const points = (min: number, max: number, description: string): Field => ({
   type: 'array',
   items: POINT,
@@ -146,7 +146,9 @@ export const STROKE_OPS: OpDef[] = [
       },
       layer: LAYER,
     },
-    examples: ['[{"op":"selectSubject"},{"op":"contentAwareFill","expand":4},{"op":"selectNone"}]'],
+    examples: [
+      '[{"op":"selectLasso","points":[[8,8],[21,8],[21,21],[8,21]]},{"op":"contentAwareFill","expand":4},{"op":"selectNone"}]',
+    ],
   },
 ]
 export const STROKE_OP_NAMES: ReadonlySet<string> = new Set(STROKE_OPS.map((d) => d.op))

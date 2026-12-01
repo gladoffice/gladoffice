@@ -31,6 +31,7 @@
 ### Added
 
 - Image ops (docs/spec/image-editor.md, AI → Strokes and outlines): `brush`, `eraser` and `smudge` strokes along points, `selectLasso`, `selectPolygon` and `quickSelect` from points, and `contentAwareFill` of the selection (with `expand`), so `selectSubject` then `contentAwareFill` removes an object.
+- Image ops (docs/spec/image-editor.md, AI → Layer extras and shape layers): `layerViaCopy`, `deleteSelected`, `shapeLayer` (editable rectangle, rounded rectangle, ellipse, polygon, star, line and arrow shape layers, kept as vector shapes in a PSD), and an adjustment op with `layer` set to an adjustment layer of the same adjustment changes its values. `editText` is listed and refused with `unavailable`: it needs the app's text drawing.
 - Fly-through ops (docs/spec/fly-through.md): `setFlyThrough` takes the `fixed` kind and `backdrop`, `setFlyThroughItem` a fixed camera object's `state` at a stop; `design export --to pptx` warns `fly_through_not_in_pptx` when PowerPoint leaves out the fly-through's moves.
 - Video music now ducks under voice by default. `duck: false` turns ducking off. `duck: null`, which previously turned it off, restores the default.
 - `design apply` and MCP `design_apply` set element and page roles, section kinds on groups and image alt text. `setPage` edits a page's role and website post metadata, and `design read` and `design_read` show these fields.

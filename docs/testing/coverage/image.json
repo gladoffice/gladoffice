@@ -203,6 +203,15 @@
       "min": 7
     },
     {
+      "id": "layer-extra-ops",
+      "files": [
+        "packages/image-editor/src/agent/layer-extras.ts"
+      ],
+      "pattern": "op: '(\\w+)'",
+      "prefix": "op.",
+      "min": 4
+    },
+    {
       "id": "adjust-ops",
       "files": [
         "packages/image-editor/src/adjust/*.adjustment.ts"
@@ -2945,7 +2954,9 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
-        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer",
+        "packages/image-editor/tests/agent-layer-extras.test.ts › an adjustment op on an adjustment layer of the same kind changes its values",
+        "packages/cli/tests/image.test.ts › image apply updates the settings of an adjustment layer reopened from PSD"
       ],
       "status": "covered"
     },
@@ -3787,6 +3798,53 @@
         "packages/image-editor/tests/agent-strokes.test.ts › the editor takes no input while a batch runs, so no manual edit joins the AI step",
         "packages/image-editor/tests/agent-strokes.test.ts › content-aware fill after select subject removes the object",
         "packages/cli/tests/image.test.ts › image apply paints, lassos and content-aware fills a PNG on disk"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.layerViaCopy",
+      "label": "layerViaCopy",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-extras.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-layer-extras.test.ts › layer via copy copies the selected pixels to a new layer above",
+        "packages/cli/tests/image.test.ts › image apply copies a layer, deletes a selection and adds a star shape layer to a PSD"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.deleteSelected",
+      "label": "deleteSelected",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-extras.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-layer-extras.test.ts › delete selected clears the selection and is rejected without one",
+        "packages/cli/tests/image.test.ts › image apply copies a layer, deletes a selection and adds a star shape layer to a PSD"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.editText",
+      "label": "editText",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-extras.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-layer-extras.test.ts › edit text redraws a text layer with the new text and style",
+        "packages/image-editor/tests/agent-layer-extras.test.ts › edit text keeps unedited run styles when changing the font",
+        "packages/image-editor/tests/agent-layer-extras.test.ts › edit text is rejected on a layer that is not text",
+        "packages/cli/tests/image.test.ts › image apply directs editText to a live Image tab"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.shapeLayer",
+      "label": "shapeLayer",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-extras.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-layer-extras.test.ts › shape layer makes editable shape layers of every kind, drawn as the shape tools draw them",
+        "packages/image-editor/tests/agent-layer-extras.test.ts › shape layer rejects a missing box or ends and an empty shape",
+        "packages/cli/tests/image.test.ts › image apply copies a layer, deletes a selection and adds a star shape layer to a PSD"
       ],
       "status": "covered"
     },

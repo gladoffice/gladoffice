@@ -8,6 +8,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { PNG } from 'pngjs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { encodePsd, decodePsd } from '@gladoffice/image-editor/formats/psd'
+import { fromPsd } from '@gladoffice/image-editor/layers/psd'
 import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
@@ -339,6 +340,78 @@ describe('image command', () => {
       ['Top', 255],
       ['Vignette', 0],
     ])
+  })
+
+  it('image apply copies a layer, deletes a selection and adds a star shape layer to a PSD', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'selectRect', x: 0, y: 0, width: 10, height: 10 },
+        { op: 'layerViaCopy' },
+        { op: 'deleteSelected', layer: 0 },
+        { op: 'selectNone' },
+        { op: 'activeLayer', layer: 1 },
+        { op: 'shapeLayer', shape: 'star', x: 20, y: 5, width: 20, height: 20, fill: '#ffff00' },
+      ]),
+    )
+    const r = await cli(['image', 'apply', path, '--ops', ops, '--out', 'extras.psd'], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const back = decodePsd(new Uint8Array(readFileSync(join(dir, 'extras.psd'))))
+    const alpha = (i: number, x: number, y: number) =>
+      back.layers[i]!.pixels.data[(y * 40 + x) * 4 + 3]
+    expect(back.layers.map((l) => l.name)).toEqual(['Background', 'Layer 2', 'Star 1'])
+    // the cut corner: gone from the background, kept on the copy
+    expect(alpha(0, 5, 5)).toBe(0)
+    expect(alpha(0, 15, 15)).toBe(255)
+    expect(alpha(1, 5, 5)).toBe(255)
+    expect(alpha(1, 15, 15)).toBe(0)
+    // the star's middle is yellow, its corner of the box empty
+    expect([
+      ...back.layers[2]!.pixels.data.subarray((15 * 40 + 30) * 4, (15 * 40 + 30) * 4 + 4),
+    ]).toEqual([255, 255, 0, 255])
+    expect(alpha(2, 21, 6)).toBe(0)
+    expect(back.layers[2]!.shape).toMatchObject({
+      geometry: { kind: 'path', paths: [{ closed: true }] },
+      fill: '#ffff00',
+    })
+  })
+
+  it('image apply updates the settings of an adjustment layer reopened from PSD', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const ops = join(dir, 'adjust.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'brightnessContrast', contrast: 12, asLayer: true }]))
+    const created = await cli(['image', 'apply', path, '--ops', ops, '--out', 'adjust.psd'], dir)
+    expect(created.code, created.stdout + created.stderr).toBe(0)
+
+    writeFileSync(ops, JSON.stringify([{ op: 'brightnessContrast', layer: 1, brightness: 25 }]))
+    const changed = await cli(['image', 'apply', 'adjust.psd', '--ops', ops], dir)
+    expect(changed.code, changed.stdout + changed.stderr).toBe(0)
+    const back = fromPsd(decodePsd(new Uint8Array(readFileSync(join(dir, 'adjust.psd')))).layers)
+    expect(back).toHaveLength(2)
+    expect(back[1]!.adjustment).toMatchObject({
+      id: 'brightnessContrast',
+      values: { brightness: 25, contrast: 12 },
+    })
+  })
+
+  it('image apply directs editText to a live Image tab', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const ops = join(dir, 'text.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'editText', text: 'Hello' }]))
+    const result = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(result.code).toBe(4)
+    const error = JSON.parse(result.stdout || result.stderr)
+    expect(error.detail.failures[0]).toMatchObject({
+      op: 'editText',
+      code: 'unavailable',
+      needs: 'app',
+      run_in: 'live_tab_execute',
+    })
   })
 
   it('a rejected op names its index and usage, and the file is not written', async () => {

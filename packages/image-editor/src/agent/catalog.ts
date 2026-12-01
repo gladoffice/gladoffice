@@ -23,7 +23,9 @@ import {
 } from '@gladoffice/platform/op-catalog'
 import { RETOUCH_OPS } from './retouch'
 import { STROKE_OPS } from './strokes'
+import { LAYER_EXTRA_OPS } from './layer-extras'
 import { LAYER_STYLE_OP } from './layer-style'
+import { COORD, int, LAYER, num, POINT, req } from './fields'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
 type FieldType =
@@ -70,15 +72,15 @@ export interface OpDef {
 }
 
 const GROUP_SUMMARY: Record<Group, string> = {
-  adjust: 'every adjustment of the Image menu, on the active layer or as an adjustment layer',
+  adjust: 'apply an adjustment to pixels, add an adjustment layer, or edit its settings',
   filter: 'the Filter menu: blur, sharpen, noise, pixelate',
   size: 'crop, image size, canvas size, flip, rotate',
   select:
     'the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description, lasso and polygon from points, quick selection from seed points',
   layer:
-    'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active, layer style; move and transform its pixels',
+    'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active, layer style; move and transform its pixels; layer via copy, delete selected',
   paint:
-    "fill, gradient, shape, text; brush, eraser and smudge strokes along points; they paint the layer's pixels, never its mask",
+    "fill, gradient, shape, text; brush, eraser and smudge strokes along points; they paint the layer's pixels, never its mask. editText changes a text layer; shapeLayer adds an editable shape layer",
   retouch:
     'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes; content-aware fill of the selection (remove an object)',
   picture: 'remove background, insert a library picture',
@@ -88,20 +90,6 @@ const GROUP_SUMMARY: Record<Group, string> = {
 
 // ── fields ──────────────────────────────────────────────────────────
 
-const num = (min?: number, max?: number, description?: string, integer = false): Field => ({
-  type: 'number',
-  ...(min !== undefined ? { min } : {}),
-  ...(max !== undefined ? { max } : {}),
-  ...(integer ? { integer } : {}),
-  ...(description ? { description } : {}),
-})
-const int = (min?: number, max?: number, description?: string) => num(min, max, description, true)
-const req = (field: Field): Field => ({ ...field, required: true })
-const LAYER = int(
-  0,
-  undefined,
-  'layer index from image_read (0 is the bottom); default the active layer',
-)
 const MODE: Field = {
   type: 'enum',
   values: ['replace', 'add', 'subtract'],
@@ -112,15 +100,6 @@ const BOX = {
   y: req(num(undefined, undefined, 'top, picture px, any (clipped to the picture)')),
   width: req(num(1, undefined, 'px')),
   height: req(num(1, undefined, 'px')),
-}
-/** a picture coordinate; `where` says its range */
-const COORD = (where = 'any'): Field => num(undefined, undefined, `picture px, ${where}`)
-const POINT: Field = {
-  type: 'array',
-  items: COORD(),
-  minItems: 2,
-  maxItems: 2,
-  description: '[x, y] in picture pixels',
 }
 const FRAME = int(1, undefined, 'frame number from image_read (1 plays first)')
 const FRAMES: Field = {
@@ -314,7 +293,7 @@ function adjustOp(def: AdjustmentDef): OpDef {
     op: def.id,
     group: 'adjust',
     name: def.name,
-    note: `${Object.keys(fields).length ? 'values left out keep their defaults; ' : ''}on the active layer inside the selection, or asLayer: an adjustment layer above it`,
+    note: 'adjusts pixels inside the selection; asLayer adds an adjustment layer. Target a layer with this adjustment to update its settings, keeping any omitted values',
     fields: {
       ...fields,
       asLayer: {
@@ -663,7 +642,7 @@ const OTHER: OpDef[] = [
     op: 'shape',
     group: 'paint',
     name: 'shapes',
-    note: "a filled rectangle or ellipse painted on the layer's pixels, never the layer's mask",
+    note: "a filled rectangle or ellipse painted on the layer's pixels, never the layer's mask; shapeLayer makes an editable shape of any kind instead",
     fields: {
       shape: req({ type: 'enum', values: ['rectangle', 'ellipse'] }),
       ...BOX,
@@ -777,6 +756,7 @@ export function imageOps(): OpDef[] {
     LAYER_STYLE_OP,
     ...RETOUCH_OPS,
     ...STROKE_OPS,
+    ...LAYER_EXTRA_OPS,
   ].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
   return ops
 }

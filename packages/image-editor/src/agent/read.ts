@@ -27,7 +27,11 @@ function layerLine(doc: PictureDoc, layer: Layer, i: number): string {
   const parts = [`#${i}${i === doc.active ? ' *' : ''} ${JSON.stringify(layer.name)}`]
   if (layer.kind === 'group') parts.push(`group (${layer.blend ?? 'passThrough'})`)
   else if (layer.kind === 'adjustment')
-    parts.push(`adjustment ${layer.adjustment?.id} ${JSON.stringify(layer.adjustment?.values ?? {})}`)
+    parts.push(
+      `adjustment ${layer.adjustment?.id} ${JSON.stringify(layer.adjustment?.values ?? {})}`,
+    )
+  else if (layer.text) parts.push('text')
+  else if (layer.shape) parts.push(`shape ${layer.shape.geometry.kind}`)
   else parts.push('pixels')
   if (layer.kind !== 'group' && layer.blend && layer.blend !== 'normal') parts.push(layer.blend)
   if (!layer.visible) parts.push('hidden')
@@ -62,7 +66,10 @@ function framesText(doc: PictureDoc): string {
     const hidden = f.visible ? '' : ', skipped (hidden)'
     return `  ${i + 1} #${doc.layers.indexOf(f)} ${JSON.stringify(f.name)}, ${delayOf(f)} ms${hidden}`
   })
-  return [`animation (Frames group #${doc.layers.indexOf(group)}), ${plays}; frames in play order (number, layer, delay):`, ...lines].join('\n')
+  return [
+    `animation (Frames group #${doc.layers.indexOf(group)}), ${plays}; frames in play order (number, layer, delay):`,
+    ...lines,
+  ].join('\n')
 }
 
 function selectionText(doc: PictureDoc): string {
@@ -76,7 +83,10 @@ function selectionText(doc: PictureDoc): string {
 
 function historyText(doc: PictureDoc, name: (key: Key) => string): string {
   const { steps, position } = doc.history
-  const names = [name('stepOpen'), ...steps.map((s) => (s.prefix ? `${s.prefix}: ` : '') + name(s.label))]
+  const names = [
+    name('stepOpen'),
+    ...steps.map((s) => (s.prefix ? `${s.prefix}: ` : '') + name(s.label)),
+  ]
   const shown = names.map((n, i) => (i === position ? `[${n}]` : n))
   const from = Math.max(0, shown.length - 20)
   return `history (${position} of ${steps.length} steps done, [current]): ${from ? '… ' : ''}${shown.slice(from).join(', ')}`
@@ -105,7 +115,10 @@ function colours(p: Pixels, mask: Uint8Array | null): string {
   }
   if (!seen) return 'nothing'
   const hex = (key: number) =>
-    '#' + [key >> 8, (key >> 4) & 15, key & 15].map((v) => (v * 17).toString(16).padStart(2, '0')).join('')
+    '#' +
+    [key >> 8, (key >> 4) & 15, key & 15]
+      .map((v) => (v * 17).toString(16).padStart(2, '0'))
+      .join('')
   const top = [...counts]
     .sort((a, b) => b[1] - a[1])
     .slice(0, 6)
@@ -115,7 +128,9 @@ function colours(p: Pixels, mask: Uint8Array | null): string {
 }
 
 const alphaText = (clear: number, partial: number, seen: number) =>
-  clear || partial ? `transparent ${pct(clear / seen)}, semi-transparent ${pct(partial / seen)}` : 'opaque'
+  clear || partial
+    ? `transparent ${pct(clear / seen)}, semi-transparent ${pct(partial / seen)}`
+    : 'opaque'
 
 /** the transparent and semi-transparent shares of a picture, as words */
 function alphaShare(p: Pixels): string {
@@ -147,8 +162,19 @@ const CHECKER = [255, 204]
 export function previewOf(doc: PictureDoc): { pixels: Pixels; scale: number; text: string } {
   const flat = doc.flatten()
   const k = Math.min(1, PREVIEW_SIDE / Math.max(doc.width, doc.height))
-  const shown = k < 1 ? fitInto(flat, Math.max(1, Math.round(doc.width * k)), Math.max(1, Math.round(doc.height * k))) : flat
-  const out: Pixels = { width: shown.width, height: shown.height, data: new Uint8ClampedArray(shown.data.length) }
+  const shown =
+    k < 1
+      ? fitInto(
+          flat,
+          Math.max(1, Math.round(doc.width * k)),
+          Math.max(1, Math.round(doc.height * k)),
+        )
+      : flat
+  const out: Pixels = {
+    width: shown.width,
+    height: shown.height,
+    data: new Uint8ClampedArray(shown.data.length),
+  }
   for (let y = 0; y < shown.height; y++)
     for (let x = 0; x < shown.width; x++) {
       const i = (y * shown.width + x) * 4
@@ -157,7 +183,10 @@ export function previewOf(doc: PictureDoc): { pixels: Pixels; scale: number; tex
       for (let c = 0; c < 3; c++) out.data[i + c] = shown.data[i + c]! * a + back * (1 - a)
       out.data[i + 3] = 255
     }
-  const scaled = k < 1 ? `, at ${Math.round(k * 1000) / 10}% (multiply its coordinates by ${Math.round((1 / k) * 1000) / 1000} for picture pixels)` : ''
+  const scaled =
+    k < 1
+      ? `, at ${Math.round(k * 1000) / 10}% (multiply its coordinates by ${Math.round((1 / k) * 1000) / 1000} for picture pixels)`
+      : ''
   const alpha = alphaShare(flat)
   const behind = alpha === 'opaque' ? '' : ' (transparency shown as a light grey checkerboard)'
   return { pixels: out, scale: k, text: `the picture, flattened${scaled}; ${alpha}${behind}` }
@@ -171,7 +200,11 @@ function pixelsText(doc: PictureDoc): string {
 }
 
 /** the picture as text: everything but the pixels, or one section */
-export function readImage(doc: PictureDoc, section?: ReadSection, options: ReadOptions = {}): string {
+export function readImage(
+  doc: PictureDoc,
+  section?: ReadSection,
+  options: ReadOptions = {},
+): string {
   const name = options.name ?? ((key: Key) => en[key])
   const head = `picture ${doc.width} × ${doc.height} px, ${doc.layers.length} layer(s)`
   const frames = framesText(doc)
@@ -179,8 +212,16 @@ export function readImage(doc: PictureDoc, section?: ReadSection, options: ReadO
   if (section === 'selection') return selectionText(doc)
   if (section === 'history') return historyText(doc, name)
   if (section === 'pixels') return `${head}\n${pixelsText(doc)}`
-  const lines = [head, layersText(doc), ...(frames ? [frames] : []), selectionText(doc), historyText(doc, name)]
+  const lines = [
+    head,
+    layersText(doc),
+    ...(frames ? [frames] : []),
+    selectionText(doc),
+    historyText(doc, name),
+  ]
   if (options.colors)
-    lines.push(`colours: foreground ${options.colors.foreground}, background ${options.colors.background}`)
+    lines.push(
+      `colours: foreground ${options.colors.foreground}, background ${options.colors.background}`,
+    )
   return lines.join('\n')
 }

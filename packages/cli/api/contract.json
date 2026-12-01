@@ -10382,6 +10382,15 @@
         },
         "group": "layer"
       },
+      "deleteSelected": {
+        "fields": {
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "group": "layer"
+      },
       "desaturate": {
         "fields": {
           "asLayer": {
@@ -10422,6 +10431,42 @@
           }
         },
         "group": "layer"
+      },
+      "editText": {
+        "fields": {
+          "bold": {
+            "type": "boolean"
+          },
+          "color": {
+            "type": "string"
+          },
+          "font": {
+            "type": "string"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "size": {
+            "maximum": 1000,
+            "minimum": 4,
+            "type": "number",
+            "unit": "px"
+          },
+          "text": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "paint",
+        "needs": "app"
       },
       "emboss": {
         "fields": {
@@ -11066,6 +11111,15 @@
               }
             },
             "type": "object"
+          }
+        },
+        "group": "layer"
+      },
+      "layerViaCopy": {
+        "fields": {
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "group": "layer"
@@ -11907,6 +11961,91 @@
           },
           "y": {
             "required": true,
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "paint"
+      },
+      "shapeLayer": {
+        "fields": {
+          "fill": {
+            "type": "string"
+          },
+          "from": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "height": {
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
+          },
+          "lineWidth": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
+          },
+          "points": {
+            "maximum": 12,
+            "minimum": 3,
+            "type": "integer"
+          },
+          "radius": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
+          "shape": {
+            "enum": [
+              "rectangle",
+              "roundedRectangle",
+              "ellipse",
+              "polygon",
+              "star",
+              "line",
+              "arrow"
+            ],
+            "required": true
+          },
+          "sides": {
+            "maximum": 12,
+            "minimum": 3,
+            "type": "integer"
+          },
+          "stroke": {
+            "type": "string"
+          },
+          "strokeWidth": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
+          },
+          "to": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "width": {
+            "minimum": 1,
+            "type": "number",
+            "unit": "px"
+          },
+          "x": {
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
             "type": "number",
             "unit": "px"
           }
