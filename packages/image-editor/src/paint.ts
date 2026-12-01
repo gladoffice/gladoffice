@@ -105,7 +105,14 @@ export class Stroke {
     private edit: TileEdit,
     private o: PaintOptions,
   ) {
-    this.coverage = new Uint8Array(o.mode === 'brush' || o.mode === 'eraser' ? target.width * target.height : 0)
+    this.coverage = new Uint8Array(
+      o.mode === 'brush' || o.mode === 'eraser' ? target.width * target.height : 0,
+    )
+  }
+
+  /** lifts the pen: the next point starts a new run of dabs (no line from the last one), the coverage kept */
+  lift(): void {
+    this.last = null
   }
 
   /** continues the stroke to (x, y) with a pressure */
@@ -156,7 +163,16 @@ export class Stroke {
       const h = side / 2 - 0.5
       under = new Float32Array(side * side * 4)
       for (let j = 0; j < side; j++)
-        for (let i = 0; i < side; i++) bilinear(data, width, height, cx - h + i - 0.5, cy - h + j - 0.5, under, (j * side + i) * 4)
+        for (let i = 0; i < side; i++)
+          bilinear(
+            data,
+            width,
+            height,
+            cx - h + i - 0.5,
+            cy - h + j - 0.5,
+            under,
+            (j * side + i) * 4,
+          )
       if (!this.carry) {
         // the first dab picks up the colour under it (or, finger painting, the foreground colour)
         this.carry = under
@@ -216,7 +232,8 @@ export class Stroke {
         const d = Math.hypot(i - h, j - h) / r
         if (d >= 1) continue
         const k = s * (d <= hard ? 1 : (1 - d) / (1 - hard))
-        for (let c = (j * side + i) * 4, e = c + 4; c < e; c++) carry[c] = carry[c]! + (under[c]! - carry[c]!) * (1 - k)
+        for (let c = (j * side + i) * 4, e = c + 4; c < e; c++)
+          carry[c] = carry[c]! + (under[c]! - carry[c]!) * (1 - k)
       }
   }
 
@@ -225,7 +242,15 @@ export class Stroke {
 }
 
 /** the colour at (x, y) of a `width` × `height` RGBA buffer, bilinear and clamped to its edges, into `out` at `at` */
-function bilinear(src: ArrayLike<number>, width: number, height: number, x: number, y: number, out: Float32Array, at: number): void {
+function bilinear(
+  src: ArrayLike<number>,
+  width: number,
+  height: number,
+  x: number,
+  y: number,
+  out: Float32Array,
+  at: number,
+): void {
   x = Math.min(width - 1, Math.max(0, x))
   y = Math.min(height - 1, Math.max(0, y))
   const x0 = Math.floor(x)

@@ -48,6 +48,12 @@ export class QuickGrow {
     this.last = { x, y }
   }
 
+  /** lifts the brush and puts it down at (x, y): a dab there, no line from the last point */
+  jump(x: number, y: number): void {
+    this.last = { x, y }
+    this.dab(x, y)
+  }
+
   /** paints a dab at (cx, cy): its pixels join, their colours join the statistics, the selection grows from them */
   private dab(cx: number, cy: number): void {
     const { width, height, data } = this.src

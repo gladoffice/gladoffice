@@ -2237,6 +2237,13 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
   pixels (never its mask, as the paint ops) and needs a pixel layer. Fields:
   - `points` (required): the stroke's path, a list of `[x, y]` in picture pixels, 1 to 2000
     points in order; one point is one dab. A path wholly outside the picture is rejected.
+    The path is cut to the picture grown by the brush's radius before its dabs are laid
+    (`src/agent/path.ts`; Codex review, 2026-12-01: one far point made the dabs unbounded),
+    which paints nothing less: where it leaves the grown picture and comes back the pen
+    lifts, and a segment crossing the picture with both ends outside paints across it. The
+    path inside may be at most 100 × (width + height) px long; a longer one is rejected
+    with `out_of_range`, its length and the limit (split it into several ops). The same
+    holds for the paint strokes and quick selection below.
   - `size`: the dab's diameter in picture pixels, 1–300, default 16 (the brush's);
     `hardness`: the share of the radius at full strength, 0–100 %, default 70 (spot healing
     has none: its marks are hard, as the tool's are); `layer` as for the other ops.
@@ -2274,7 +2281,11 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
   Content-aware fill) inside the batch's one undo step; a selection op records its step
   even when the batch changes no pixel, so a batch of them alone is one undo step ("AI:
   Lasso") that brings back the selection before it. Nothing of them needs a browser or a
-  model: they run in the CLI and over MCP as in the app.
+  model: they run in the CLI and over MCP as in the app. While any batch runs the editor is
+  busy (the long actions' state: no pointer or key input; `PictureAgentHost.busy`), since
+  the batch's step stays open while it awaits a fill or a model and a manual edit then would
+  join it and go with the AI's undo (Codex review, 2026-12-01). `expand` is a row pass and a
+  column pass of sliding counts, linear in the picture whatever the radius.
   - **Paint strokes** (group `paint`): `points` and `layer` as for the retouch ops (1–2000
     `[x, y]` picture pixels in order, one point one dab; a path wholly outside the picture
     is rejected with `out_of_range`; a layer without pixels is rejected), `size` 1–300 px
@@ -2433,7 +2444,11 @@ undo step named after its tool`, `content-aware fill fills the selection from th
 the picture`, `content-aware fill with expand leaves no halo of a soft selection`,
   `content-aware fill after select subject removes the object`, `the new ops reject a path
 or outline outside the picture, a fill without a selection and a layer without pixels`,
-  `the guide lists the new ops in their groups with the remove-an-object recipe`; CLI:
+  `the guide lists the new ops in their groups with the remove-an-object recipe`, `a distant
+path point is cut to the picture, so the stroke stays bounded and paints the same`, `a path
+too long inside the picture is rejected with its length and the limit`, `expand grows the
+hole by a square of the radius, linear in the picture`, `the editor takes no input while a
+batch runs, so no manual edit joins the AI step`; CLI:
   `image apply paints, lassos and content-aware fills a PNG on disk`
 - `the agent surface stays out of the image editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
 - `the assistant offers the image tools only for an Image tab and only with a provider` (`apps/web/tests`)

@@ -3713,6 +3713,8 @@
       "tests": [
         "packages/image-editor/tests/agent-strokes.test.ts › brush, eraser and smudge paint the same pixels as the tools for the same stroke",
         "packages/image-editor/tests/agent-strokes.test.ts › brush paints its colour and opacity inside the selection only",
+        "packages/image-editor/tests/agent-strokes.test.ts › a distant path point is cut to the picture, so the stroke stays bounded and paints the same",
+        "packages/image-editor/tests/agent-strokes.test.ts › a path too long inside the picture is rejected with its length and the limit",
         "packages/cli/tests/image.test.ts › image apply paints, lassos and content-aware fills a PNG on disk"
       ],
       "status": "covered"
@@ -3781,6 +3783,8 @@
       "tests": [
         "packages/image-editor/tests/agent-strokes.test.ts › content-aware fill fills the selection from the rest of the picture",
         "packages/image-editor/tests/agent-strokes.test.ts › content-aware fill with expand leaves no halo of a soft selection",
+        "packages/image-editor/tests/agent-strokes.test.ts › expand grows the hole by a square of the radius, linear in the picture",
+        "packages/image-editor/tests/agent-strokes.test.ts › the editor takes no input while a batch runs, so no manual edit joins the AI step",
         "packages/image-editor/tests/agent-strokes.test.ts › content-aware fill after select subject removes the object",
         "packages/cli/tests/image.test.ts › image apply paints, lassos and content-aware fills a PNG on disk"
       ],

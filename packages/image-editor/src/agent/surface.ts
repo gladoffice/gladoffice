@@ -39,6 +39,11 @@ export interface PictureAgentHost {
   finishPending(): void
   /** the editor's own undo (its pending tool state dropped first) */
   undo(): void
+  /**
+   * the editor takes no input while on (its long-action busy state): a batch's history step
+   * stays open while it awaits a fill or a model, and a manual edit then would join it
+   */
+  busy?(on: boolean): void
   /** a dictionary string in the interface language (English without it) */
   name?(key: Key): string
   /** the interface language (an `@gladoffice/i18n` code; English without it): late step names */
@@ -82,7 +87,12 @@ function pictureTools(): AgentToolCapability[] {
           'Edit the picture with a batch of ops (adjust, filter, size, select, layer, paint, picture). Atomic; one undoable step. Fields: guide {topic}.',
         inputSchema: {
           type: 'object',
-          properties: { ops: { ...opNamesArray(catalog), description: 'JSON array of image ops, each with "op"' } },
+          properties: {
+            ops: {
+              ...opNamesArray(catalog),
+              description: 'JSON array of image ops, each with "op"',
+            },
+          },
           required: ['ops'],
         },
       },
@@ -119,12 +129,19 @@ const library = () => import('@gladoffice/templates/picture-library').then((m) =
 async function subject(picture: Pixels): Promise<Uint8Array> {
   const { width, height } = picture
   const k = Math.min(1, MODEL_SIDE / Math.max(width, height))
-  const small = k < 1 ? fitInto(picture, Math.max(1, Math.round(width * k)), Math.max(1, Math.round(height * k))) : picture
+  const small =
+    k < 1
+      ? fitInto(picture, Math.max(1, Math.round(width * k)), Math.max(1, Math.round(height * k)))
+      : picture
   const { findSubject } = await import('@gladoffice/cutout/subject')
   const found = await findSubject(small)
   if (small === picture) return Uint8Array.from(found)
   // the mask back at the picture's size
-  const grey: Pixels = { width: small.width, height: small.height, data: new Uint8ClampedArray(small.width * small.height * 4) }
+  const grey: Pixels = {
+    width: small.width,
+    height: small.height,
+    data: new Uint8ClampedArray(small.width * small.height * 4),
+  }
   for (let q = 0; q < found.length; q++) grey.data[q * 4 + 3] = found[q]!
   const full = fitInto(grey, width, height)
   return Uint8Array.from({ length: width * height }, (_, q) => full.data[q * 4 + 3]!)
@@ -138,7 +155,9 @@ async function preview(doc: PictureDoc): Promise<{ base64: string; mime: string;
   return { base64: toBase64(bytes), mime: 'image/png', text: shown.text }
 }
 
-export function createPictureAgentSurface(host: PictureAgentHost): HostedAgentSurface<[number, number, number, number]> {
+export function createPictureAgentSurface(
+  host: PictureAgentHost,
+): HostedAgentSurface<[number, number, number, number]> {
   /** the history steps of each run */
   const runs = new Map<string, Step[]>()
   const topics = opGroupTopics(imageOpCatalogBody())
@@ -153,7 +172,10 @@ export function createPictureAgentSurface(host: PictureAgentHost): HostedAgentSu
       (await import('../text/commit')).commitText({ doc } as ToolContext, spec),
     library: async (wanted) => {
       const lib = await library()
-      const [found] = await lib.search!(wanted, { n: 1, kinds: ['picture', 'texture', 'pattern', 'graphic', 'decoration', 'logo'] })
+      const [found] = await lib.search!(wanted, {
+        n: 1,
+        kinds: ['picture', 'texture', 'pattern', 'graphic', 'decoration', 'logo'],
+      })
       if (!found || found.name !== wanted) return null
       const { decode } = await import('../codec')
       const { pixels } = await decode(lib.url(wanted))
@@ -167,16 +189,32 @@ export function createPictureAgentSurface(host: PictureAgentHost): HostedAgentSu
     host.finishPending()
     const doc = host.doc()
     const selection = doc.selection
-    const result = await applyImageOps(doc, ops, { ...env(), late })
+    // no manual edit while the batch runs: it would join the batch's open step (and its undo)
+    host.busy?.(true)
+    let result: Awaited<ReturnType<typeof applyImageOps>>
+    try {
+      result = await applyImageOps(doc, ops, { ...env(), late })
+    } finally {
+      host.busy?.(false)
+    }
     if (doc.selection !== selection) host.selectionChanged()
     if ('failure' in result)
-      return { output: JSON.stringify({ applied: false, failure: result.failure }), isError: true, summary: 'Rejected' }
+      return {
+        output: JSON.stringify({ applied: false, failure: result.failure }),
+        isError: true,
+        summary: 'Rejected',
+      }
     const step = doc.history.steps[doc.history.position - 1]
     if (result.changed && step) runs.set(runId, [...(runs.get(runId) ?? []), step])
     return {
       mutated: result.changed,
-      output: JSON.stringify({ applied: true, summary: result.summary, ...(result.warnings ? { warnings: result.warnings } : {}) }),
-      summary: step && result.changed ? `${step.prefix}: ${name(step.label)}` : 'Changed the selection',
+      output: JSON.stringify({
+        applied: true,
+        summary: result.summary,
+        ...(result.warnings ? { warnings: result.warnings } : {}),
+      }),
+      summary:
+        step && result.changed ? `${step.prefix}: ${name(step.label)}` : 'Changed the selection',
     }
   }
 
@@ -194,7 +232,11 @@ export function createPictureAgentSurface(host: PictureAgentHost): HostedAgentSu
     const section = typeof input.section === 'string' ? input.section : undefined
     if (section === 'preview') {
       if (!host.readsPictures())
-        return { output: 'the model does not read pictures: use section "pixels"', isError: true, summary: 'Read failed' }
+        return {
+          output: 'the model does not read pictures: use section "pixels"',
+          isError: true,
+          summary: 'Read failed',
+        }
       const shown = await preview(doc)
       return {
         output: shown.text,
@@ -203,7 +245,11 @@ export function createPictureAgentSurface(host: PictureAgentHost): HostedAgentSu
       }
     }
     if (section !== undefined && !(READ_SECTIONS as readonly string[]).includes(section))
-      return { output: `unknown section "${section}": ${READ_SECTIONS.join(', ')}, preview`, isError: true, summary: 'Read failed' }
+      return {
+        output: `unknown section "${section}": ${READ_SECTIONS.join(', ')}, preview`,
+        isError: true,
+        summary: 'Read failed',
+      }
     return {
       output: readImage(doc, section as ReadSection | undefined, { name, colors: host.colors() }),
       summary: 'Read the picture',
@@ -224,7 +270,8 @@ export function createPictureAgentSurface(host: PictureAgentHost): HostedAgentSu
       if (call.name === 'image_read') return read(call.input)
       if (call.name === 'image_apply') return apply(call.input.ops, run.id)
       if (call.name === 'picture_search') return search(call.input)
-      if (call.name === 'guide') return { ...readGuide(topics, call.input), summary: 'Read the guide' }
+      if (call.name === 'guide')
+        return { ...readGuide(topics, call.input), summary: 'Read the guide' }
       throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)
     },
     undoRun(runId): UndoStatus {
@@ -233,7 +280,8 @@ export function createPictureAgentSurface(host: PictureAgentHost): HostedAgentSu
       const { history } = host.doc()
       const done = history.steps.slice(0, history.position)
       const latest = done.slice(-steps.length)
-      if (latest.length !== steps.length || latest.some((step, i) => step !== steps[i])) return 'not-latest'
+      if (latest.length !== steps.length || latest.some((step, i) => step !== steps[i]))
+        return 'not-latest'
       for (let i = 0; i < steps.length; i++) host.undo()
       runs.delete(runId)
       return 'undone'
