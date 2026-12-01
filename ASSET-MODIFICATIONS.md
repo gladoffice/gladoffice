@@ -459,6 +459,11 @@ traced or copied from a third party. The assets are imported unchanged, byte for
 (`bundles/<category>--<style>.json`); the import adds no change to a drawing. Licence CC0-1.0
 (owner, 2026-11-17), declared in the library's `index.json` and its translation files.
 
+Dot (GPT-6.2 Astra xhigh) drew the SVG-G series for GladOffice under CC0-1.0.
+The G01 through G08 imports added 211 drawings. The SVG-GR1 delivery replaced
+15 of those and added 81 previously rejected drawings with revised line weights.
+The library includes 292 drawings from the G series and preserves the accepted SVGs byte for byte.
+
 The set styles (`humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape`; owner, 2026-11-21) are
 drawings from four CC0 1.0 illustration sets, re-cut and rigged for GladOffice by Dot (GPT-6.2
 Astra xhigh): Humaaans and Open Peeps by Pablo Stanley (https://www.humaaans.com/,
