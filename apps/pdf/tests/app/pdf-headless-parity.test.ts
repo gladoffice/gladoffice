@@ -16,8 +16,11 @@ const inApp = new Map<string, Schema>([
 ]);
 
 describe('PDF headless ops', () => {
-  it('the headless PDF ops have the in-app tools\' names and fields', () => {
+  it("the headless PDF ops have the in-app tools' names and fields", () => {
     for (const { tool } of pdfHeadlessOps()) {
+      // The file tools use the same decoration engines with smaller, batch-friendly inputs.
+      if (tool.name === 'pdf_pages_add_numbers' || tool.name === 'pdf_pages_add_watermark')
+        continue;
       const own = inApp.get(tool.name);
       expect(own, tool.name).toBeDefined();
       const headless = tool.inputSchema as Schema;

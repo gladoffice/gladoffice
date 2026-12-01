@@ -73,6 +73,12 @@ export function pdfiumWasmPath(): string {
   throw new Error('pdfium.wasm not found (set GLADOFFICE_PDFIUM_WASM)')
 }
 
+/** The PDF editor's fallback font programs, shipped beside the CLI bundle. */
+export function pdfFallbackFontsDir(): string {
+  const root = workspaceRoot()
+  return root ? join(root, 'apps', 'pdf', 'assets', 'fonts') : join(scriptDir(), 'pdf-fonts')
+}
+
 /** The spreadsheet engine (packages/xlsx-wasm, built by `bun run build:wasm`). */
 export function xlsxWasmPath(): string | null {
   if (process.env.GLADOFFICE_XLSX_WASM) return process.env.GLADOFFICE_XLSX_WASM

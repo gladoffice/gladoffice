@@ -25,7 +25,7 @@ import {
   type StoredFace,
 } from '@gladoffice/platform/font-embed'
 import type { CommandContext } from '../registry'
-import { hostedFontsDir, subsetWasmPath } from '../resources'
+import { hostedFontsDir, pdfFallbackFontsDir, subsetWasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
 
 let localFiles = false
@@ -35,7 +35,7 @@ let localFiles = false
  * `file:` URLs (in a bundle those URLs do not even point at the files). Other URLs go to
  * Node's own fetch.
  */
-async function fontCore() {
+export function configureLocalFontFiles(): void {
   if (!localFiles) {
     localFiles = true
     const fetchUrl = globalThis.fetch
@@ -53,13 +53,22 @@ async function fontCore() {
       try {
         return new Response(await readFile(local ?? path))
       } catch {
+        if (hosted?.[1] === 'notosanssc') {
+          const bytes = await readFile(join(pdfFallbackFontsDir(), 'notosanssc', hosted[2]!)).catch(
+            () => null,
+          )
+          if (bytes) return new Response(bytes)
+        }
         return new Response(null, { status: 404 })
       }
     }
   }
-  return import('@gladoffice/fonts/embed')
 }
 
+async function fontCore() {
+  configureLocalFontFiles()
+  return import('@gladoffice/fonts/embed')
+}
 /** the formats that carry embedded fonts; a .gladdoc is embedded through its docx */
 type FontTarget = 'docx' | 'pptx' | 'glad'
 

@@ -4609,6 +4609,24 @@
       "status": "covered"
     },
     {
+      "id": "headless.pdf_pages_add_numbers",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "packages/cli/tests/pdf-apply.test.ts › pdf apply numbers rotated pages in their visible footer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_pages_add_watermark",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "packages/cli/tests/pdf-apply.test.ts › pdf_apply adds a Unicode text watermark to all pages"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "headless.pdf_pages_insert_file",
       "surface": "cli-op",
       "defined": "apps/pdf/src/headless/catalog.ts",

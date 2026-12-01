@@ -7,3 +7,4 @@
 export { applyPdfOps, type PdfApplyEnv, type PdfApplyResult, type PdfOutputFile } from './apply';
 export { pdfHeadlessOps, pdfOpCatalogBody } from './catalog';
 export { readPdfFields, type PdfFieldEntry } from './read';
+export { configureFallbackFonts } from '../engine/fonts/fallback';

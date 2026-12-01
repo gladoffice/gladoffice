@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { basename, dirname, join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { flagBool, flagString } from '../args'
 import { loadPdfium, pdfLoadCliError, pdfText } from '../formats/pdf'
@@ -19,6 +20,7 @@ import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops
 import { previewChars } from '../preview'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
+import { pdfFallbackFontsDir } from '../resources'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -36,6 +38,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
 }
 
 type Args = Parameters<CommandDef['run']>[0]
+let fontsConfigured = false
 
 function pdfPath(file: string | undefined, ctx: CommandContext): string {
   const path = resolveInput(file, ctx)
@@ -134,7 +137,22 @@ async function apply(
     })
   // the engine's PDFium is configured before the editor's code opens a document
   await loadPdfium()
-  const { applyPdfOps } = await import('@gladoffice/pdf/headless')
+  const { applyPdfOps, configureFallbackFonts } = await import('@gladoffice/pdf/headless')
+  if (
+    !fontsConfigured &&
+    ops.some((op) => (op as { op?: unknown } | null)?.op === 'pdf_pages_add_watermark')
+  ) {
+    const { configureLocalFontFiles } = await import('../formats/font-embed')
+    if (!fontsConfigured) {
+      configureLocalFontFiles()
+      const fonts = pdfFallbackFontsDir()
+      configureFallbackFonts(
+        { url: pathToFileURL(join(fonts, 'NotoSans-Regular.ttf')).href },
+        { url: pathToFileURL(join(fonts, 'RareHan.ttf.gz')).href },
+      )
+      fontsConfigured = true
+    }
+  }
   const bytes = readInput(path)
   const env = {
     ...(password !== undefined ? { password } : {}),

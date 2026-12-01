@@ -8,11 +8,18 @@
 import { didYouMean, unknownFieldOf, type OpFailure } from '@gladoffice/platform/op-catalog';
 import { saveDocument } from '../app/document/saveDocument';
 import { fieldFillProblem } from '../app/ai/form-fill';
+import { parseHexColor } from '@gladoffice/ui/color';
 import { schemaProblem } from '../app/ai/op-schema';
 import { preparePdfPageOperation } from '../app/ai/page-operation-catalog';
 import { MAX_OUTPUTS } from '../app/ai/page-file-tools';
 import { isPdfError } from '../engine/errors';
 import { PdfDocument } from '../engine/pdfium/document';
+import {
+  addPageNumbers,
+  addWatermark,
+  type PageNumberPosition,
+} from '../engine/pdfium/decorations';
+import { FallbackFontError } from '../engine/fonts/fallback';
 import {
   allFields,
   flattenForms,
@@ -28,7 +35,13 @@ import {
   rotatePages,
 } from '../engine/pdfium/pages';
 import { reorderPages } from '../engine/pdfdoc/reorder';
-import { pdfHeadlessOps, pdfOpUsage, type PdfHeadlessOp } from './catalog';
+import {
+  ADD_NUMBERS,
+  ADD_WATERMARK,
+  pdfHeadlessOps,
+  pdfOpUsage,
+  type PdfHeadlessOp,
+} from './catalog';
 
 export interface PdfApplyEnv {
   password?: string;
@@ -89,6 +102,12 @@ interface State {
   edited: boolean;
 }
 
+function decorationPages(input: Record<string, unknown>, doc: PdfDocument): number[] {
+  return input.pages
+    ? indexes([...new Set(input.pages as number[])], doc.pageCount)
+    : Array.from({ length: doc.pageCount }, (_, index) => index);
+}
+
 type Executor = (
   input: Record<string, unknown>,
   state: State,
@@ -96,7 +115,47 @@ type Executor = (
   out: { outputs: PdfOutputFile[]; warnings: { code: string; message: string }[]; index: number },
 ) => Promise<string>;
 
-const EXECUTORS: Record<string, Executor> = {
+const EXECUTORS: Partial<Record<string, Executor>> = {
+  async [ADD_NUMBERS](input, state) {
+    const pages = decorationPages(input, state.doc);
+    await addPageNumbers(state.doc, {
+      pages,
+      start: (input.start as number | undefined) ?? 1,
+      position: (input.position as PageNumberPosition | undefined) ?? 'bottom-center',
+      format: '{page}',
+      margin: (input.marginPt as number | undefined) ?? 30,
+      style: {
+        font: 'Helvetica',
+        size: (input.fontSizePt as number | undefined) ?? 10,
+        color: { r: 0, g: 0, b: 0, a: 255 },
+      },
+    });
+    state.edited = true;
+    return `numbered ${plural(pages.length, 'page')}`;
+  },
+  async [ADD_WATERMARK](input, state) {
+    const pages = decorationPages(input, state.doc);
+    try {
+      await addWatermark(state.doc, {
+        kind: 'text',
+        position: 'center',
+        pages,
+        text: input.text as string,
+        opacity: (input.opacity as number | undefined) ?? 0.25,
+        rotation: (input.rotation as number | undefined) ?? 45,
+        style: {
+          font: 'Helvetica',
+          size: (input.fontSizePt as number | undefined) ?? 48,
+          color: { ...parseHexColor((input.color as string | undefined) ?? '#808080')!, a: 255 },
+        },
+      });
+    } catch (error) {
+      if (!(error instanceof FallbackFontError)) throw error;
+      throw new Rejected(`The watermark could not render these characters: ${error.characters}.`);
+    }
+    state.edited = true;
+    return `watermarked ${plural(pages.length, 'page')}`;
+  },
   async pdf_fields_set(input, state) {
     const { doc } = state;
     const [index] = indexes([input.page as number], doc.pageCount);
@@ -297,18 +356,16 @@ export async function applyPdfOps(
       }
       const { op: _op, ...input } = raw as Record<string, unknown>;
       try {
-        const isPageTool = def.group === 'pages';
-        const problem = isPageTool
-          ? null
-          : schemaProblem(input, def.tool.inputSchema as Record<string, unknown>);
+        const execute = EXECUTORS[op];
+        const problem = execute
+          ? schemaProblem(input, def.tool.inputSchema as Record<string, unknown>)
+          : null;
         if (problem) {
           const unknown = unknownFieldOf(problem);
           throw new Rejected(problem, unknown ? 'unknown_field' : 'op_rejected', unknown ?? {});
         }
         records.push(
-          isPageTool
-            ? await pageOp(op, input, state, env)
-            : await EXECUTORS[op]!(input, state, env, out),
+          execute ? await execute(input, state, env, out) : await pageOp(op, input, state, env),
         );
       } catch (err) {
         return { ok: false, failure: failure(index, op, err, def) };

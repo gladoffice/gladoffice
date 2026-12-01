@@ -204,6 +204,14 @@ function assets() {
     // its licence
     [join(repo, 'node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm'), 'harfbuzz-subset.wasm'],
     [join(repo, 'node_modules/harfbuzzjs/LICENSE'), 'harfbuzz-subset-LICENSE.txt'],
+    // The PDF editor's own Unicode decoration fonts, used offline.
+    ...['NotoSans-Regular.ttf', 'RareHan.ttf.gz', 'NotoSans-OFL.txt', 'Hanazono-LICENSE.txt'].map(
+      (name) => [join(repo, 'apps/pdf/assets/fonts', name), `pdf-fonts/${name}`],
+    ),
+    ...readdirSync(join(repo, 'packages/fonts/hosted/notosanssc')).map((name) => [
+      join(repo, 'packages/fonts/hosted/notosanssc', name),
+      `pdf-fonts/notosanssc/${name}`,
+    ]),
     // the metric-compatible faces the Word and Excel PDF pages ship in office-files/: Carlito
     // GO and Liberation under SIL OFL 1.1 (this text), Caladea under Apache-2.0 (LICENSE-APACHE)
     [join(repo, 'apps/docs/src/renderer/fonts/LICENSE-OFL.txt'), 'office-fonts-LICENSE.txt'],
