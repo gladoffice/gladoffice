@@ -194,7 +194,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Done
 
-- [x] Docs agent References commands and Music agent score import (2026-12-01, feat/ai-gaps2-a). Specs in docs/spec/docs-shared-agent.md and docs/spec/music/editor.md.
+- [x] Docs agent References commands and Music agent score import (2026-12-01, feat/ai-gaps2-a). Reference insertion preserves the selection and joins Undo run. Score import checks conversion limits and requires a new MCP output. Specs in docs/spec/docs-shared-agent.md and docs/spec/music/editor.md.
 
 - [x] Video: a template's library music streams into the preview (first sound about a second after its data files load instead of after the whole render, MP3 encode and decode) and the preview stage says "Background music loading… 40%" while the music under the playhead is still rendering (2026-11-30, docs/spec/video.md 1, The music streams into the preview, Background music loading notice; fix/video-bgm-stream). The new interface key `Background music loading… {percent}%` is translated in all 19 dictionaries (Dot TR31, imported 2026-11-30).
 - [x] Same file in several windows (owner decision, 2026-11-30; branch `feat/same-file-lock` from `fix/b39-integration`; spec: docs/spec/shell.md, Same file in several windows): a Web Lock per file id; a second window shows the file read-only with a strip and Edit here (`steal`), the other becomes read-only; saves refused there; Docs uses Read mode, Music refuses edits, the other editors only get the shell's block (no read-only mode yet); lazy `file-lock` chunk. The four new UI strings are translated in all 19 dictionaries (Dot TR31, imported 2026-11-30). E2E in `e2e/web/multi-tab.spec.ts`, not run yet (final round).

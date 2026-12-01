@@ -120,16 +120,10 @@ interface RunEdits {
   ranges?: Array<{ from: number; to: number }>
   /** Uninterrupted groups of run edits. A manual edit starts a new group. */
   events: number
-  /** Reference commands each occupy one editor undo step. */
-  separateUndo?: boolean
+  /** History events to undo, including groups split by a ribbon refresh. */
+  undoSteps: number
   doc?: ProseMirrorNode
   depth?: number
-  /**
-   * History depth before the run's first edit. A step-less closeHistory from elsewhere
-   * (a ribbon refresh) can split the run into several history events without any
-   * other change between them; Undo run undoes down to this depth.
-   */
-  startDepth?: number
   stores?: DocsStoreSnapshot
   /** The blocks as the model last saw them (`blockTexts`): its context, a read or its own edit. */
   seen?: string
@@ -511,6 +505,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         scope: { ...start.scope },
         ...(start.ranges ? { ranges: start.ranges.map((range) => ({ ...range })) } : {}),
         events: 0,
+        undoSteps: 0,
         ...(contextSeen === undefined ? {} : { seen: contextSeen }),
       }
       runs.set(run.id, edits)
@@ -618,7 +613,8 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     })
     try {
       const steps: Step[] = []
-      stage.commands.setTextSelection({ from: edits.scope.from ?? 1, to: edits.scope.to ?? 1 })
+      const { from = 1, to = 1 } = edits.scope
+      stage.commands.setTextSelection(reference ? to : { from, to })
       stage.on('transaction', ({ transaction, appendedTransactions = [] }) => {
         for (const tr of [transaction, ...appendedTransactions]) steps.push(...tr.steps)
       })
@@ -716,15 +712,12 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
           )
       }
       if (externalChanged) tr.step(new DocsStoreStep(storePatch!))
-      // Reference commands get individual undo steps. Undo run covers every contiguous step.
       const joins = edits.events > 0 && latest(edits)
-      if (joins && !reference && !edits.separateUndo) tr.setMeta('appendedTransaction', tr)
+      if (joins) tr.setMeta('appendedTransaction', tr)
       else {
         closeHistory(tr)
-        if (!joins) edits.events++
-        edits.startDepth ??= undoDepth(editor.state)
+        edits.events++
       }
-      edits.separateUndo = !!reference
       // The run's scope grows over text this edit inserts at its edges.
       ownEdit = true
       try {
@@ -737,7 +730,10 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         edits.scope = getSelectionScope(stage)
       edits.doc = editor.state.doc
       edits.seen = blockTexts(editor.state.doc)
-      edits.depth = undoDepth(editor.state)
+      const depth = undoDepth(editor.state)
+      // A new event can lower the depth when ProseMirror prunes older events.
+      if (!joins || depth !== edits.depth) edits.undoSteps++
+      edits.depth = depth
       if (options.stores) edits.stores = options.stores.capture()
       return { ...execution, mutated: true }
     } finally {
@@ -804,12 +800,10 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       if (!edits?.doc) return 'gone'
       if (edits.events !== 1 || !latest(edits)) return 'not-latest'
       if (!editable()) throw new AgentSurfaceError('forbidden', 'The document is read-only.')
-      // every history event since the run's first edit is the run's own (latest)
-      const start = edits.startDepth ?? undoDepth(editor.state) - 1
-      for (let depth = undoDepth(editor.state); depth > start;) {
-        // an undo that leaves the depth where it was (an edit that redoes itself) ends
-        // the walk instead of spinning forever
-        if (!editor.commands.undo() || undoDepth(editor.state) >= depth) break
+      let depth = undoDepth(editor.state)
+      if (edits.undoSteps > depth) return 'not-latest'
+      for (let i = 0; i < edits.undoSteps; i++) {
+        if (!editor.commands.undo() || undoDepth(editor.state) >= depth) return 'not-latest'
         depth = undoDepth(editor.state)
       }
       runs.delete(runId)

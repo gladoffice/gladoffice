@@ -8,6 +8,7 @@ import type {
   Reply,
   ToolExecution,
 } from '@gladoffice/platform'
+import { createAgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachments'
 import { parseMusicFile } from '@gladoffice/music-core'
 import { mountEditor } from '../src/index'
 import abc from '../../../e2e/fixtures/conversion-matrix/matrix.abc?raw'
@@ -153,17 +154,26 @@ describe('music agent surface', () => {
   })
 
   it('imports an attached score and restores the previous score with Undo', async () => {
-    const readAttachment = vi.fn(async () => ({
-      ok: true as const,
-      value: { name: 'song.abc', bytes: new TextEncoder().encode(abc) },
-    }))
+    const registry = createAgentAttachmentRegistry('score-import')
+    const [picked] = registry.register([
+      new File(['%', ' '.repeat(2 * 1024 * 1024), '\n', abc], 'song.abc'),
+    ])
+    const capture = registry.capture('score-import', [picked!.id])
+    const readAttachment = vi.fn<
+      NonNullable<NonNullable<EditorContext['agentHost']>['readAttachment']>
+    >(async ({ attachmentId, accept }) => {
+      const file = await capture.file(attachmentId, accept)
+      return file.ok
+        ? { ok: true, value: file }
+        : { ok: false, code: 'invalid', message: file.error }
+    })
     const { handle, agent, value, score } = await open('score-import', {
       readAttachment,
       requestAgent: vi.fn(),
     })
     try {
       const before = await score()
-      value(await agent.beginRun({ runId: 'import', attachmentIds: ['picked'] }))
+      value(await agent.beginRun({ runId: 'import', attachmentIds: [picked!.id] }))
       const call = (file: string) =>
         agent.execute({
           runId: 'import',
@@ -196,6 +206,7 @@ describe('music agent surface', () => {
       expect(await handle.undo!()).toBe(true)
       expect(await score()).toEqual(before)
     } finally {
+      capture.dispose()
       handle.dispose()
     }
   })

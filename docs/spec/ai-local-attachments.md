@@ -29,7 +29,8 @@ browsers do), which stay text. The bytes must then match the type (zip, OLE2, `%
 signatures); a mismatch fails at read time.
 
 Score files (MusicXML, MXL, MIDI and ABC) can be attached for the Music editor's
-`importScore` op. The importer receives the original bytes.
+`importScore` op. The importer receives the original bytes up to 16 MiB. Text extraction
+from ABC and MusicXML (including .xml) accepts up to 2 MiB.
 
 Bounds are fixed: 2 MiB per text file, 16 MiB per document or image file, 16 MiB
 and 32 files per registry, at most one active capture, and 24,000 UTF-16

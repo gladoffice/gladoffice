@@ -121,12 +121,17 @@ refreshes the first existing table of contents with the current headings and pag
 numbers. `list_sources` pages through the citation menu's tags and titles.
 `add_source` returns the new source tag. `insert_citation` takes that tag and
 `insert_bibliography` inserts the current source list at the captured selection.
-Each References edit is one editor undo step. Undo run restores the whole run.
+Both insertions follow the end of the captured selection and preserve its text.
+References edits join the current run. Undo run and one Redo cover its sources and body
+even when the editor prunes older history. Source tags retain whole Unicode characters.
 
 Acceptance in `apps/docs/tests/shared-agent-stores.test.ts`:
 
 - `refreshes the existing table of contents in place and undoes the refresh`
 - `adds a source, cites it and saves the bibliography in the document`
+- `reference insertions preserve the captured selection`
+- `Undo run and one Redo restore references across history pruning`
+- `a generated source tag can be cited after reopening the document`
 
 Captions and cross-references are already covered by `insertField` (SEQ, REF) and
 `insertBookmark`. Not offered yet: numbering restart and Set Numbering Value (their
@@ -255,8 +260,8 @@ An edit the editor makes in reaction to the run's edit joins the run's event: li
 items made where the document had no list get their list (numId) from the
 controller's fill, which appends to the edit that made them. A separate event would
 be undone alone and filled again at once, so neither Undo run nor the editor's Undo
-could get past it. Undo run walks back to the depth before the run's first edit and
-stops at an undo that does not lower the depth, so it never spins.
+could get past it. Undo run counts the run's history events as they are created, including when a
+ribbon refresh closes a group. Pruning older history leaves that count intact.
 
 Layout-only field updates are not later edits. After a repagination the editor
 rewrites the page numbers of the contents lines (`applyTocPageDisplays`) outside the

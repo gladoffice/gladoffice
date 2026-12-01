@@ -159,7 +159,16 @@ describe('music command', () => {
     const path = await song(dir)
     writeFileSync(join(dir, 'tune.abc'), TWINKLE_ABC)
     const ops = writeOps(dir, [{ op: 'importScore', file: 'tune.abc' }])
-    const result = await cli(['music', 'apply', path, '--ops', ops], dir)
+    const args = ['music', 'apply', path, '--ops', ops]
+    const original = readFileSync(path)
+    expect((await cli(args, dir)).code).not.toBe(0)
+    expect(readFileSync(path)).toEqual(original)
+    expect((await cli([...args, '--dry-run'], dir)).code).toBe(0)
+    const out = join(dir, 'copy.gladmusic')
+    expect((await cli([...args, '--out', out], dir)).code).toBe(0)
+    expect(readFileSync(path)).toEqual(original)
+    expect(parseMusicFile(readFileSync(out)).meta.title).toBe('Twinkle')
+    const result = await cli(['music', 'apply', path, '--ops', ops, '--force'], dir)
     expect(result.code, result.stdout).toBe(0)
     expect(parseMusicFile(readFileSync(path)).meta.title).toBe('Twinkle')
     for (const [fixture, title] of [
@@ -167,15 +176,33 @@ describe('music command', () => {
       ['packages/music-core/tests/fixtures/musicxml/events.musicxml', 'Feature study'],
     ] as const) {
       writeOps(dir, [{ op: 'importScore', file: join(import.meta.dirname, '../../..', fixture) }])
-      const imported = await cli(['music', 'apply', path, '--ops', ops], dir)
+      const imported = await cli(['music', 'apply', path, '--ops', ops, '--force'], dir)
       expect(imported.code, imported.stdout).toBe(0)
       expect(parseMusicFile(readFileSync(path)).meta.title).toBe(title)
     }
     const before = readFileSync(path)
     writeFileSync(join(dir, 'bad.mid'), 'invalid')
     writeOps(dir, [{ op: 'importScore', file: 'bad.mid' }])
-    const invalid = await cli(['music', 'apply', path, '--ops', ops], dir)
+    const invalid = await cli(['music', 'apply', path, '--ops', ops, '--force'], dir)
     expect(invalid.code).not.toBe(0)
+    expect(readFileSync(path)).toEqual(before)
+  })
+
+  it('rejects mixed import batches before best-effort retries or score reads', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    const before = readFileSync(path)
+    writeFileSync(join(dir, 'tune.abc'), TWINKLE_ABC)
+    const ops = writeOps(dir, [
+      { op: 'setMeta', title: 9 },
+      { op: 'import_score', file: 'tune.abc' },
+    ])
+    const args = ['--ops', ops, '--mode', 'best-effort', '--force']
+    for (const file of [path, 'missing.gladmusic']) {
+      const result = await cli(['music', 'apply', file, ...args], dir)
+      expect(result.code).not.toBe(0)
+      expect(result.json().message).toContain('alone')
+    }
     expect(readFileSync(path)).toEqual(before)
   })
 

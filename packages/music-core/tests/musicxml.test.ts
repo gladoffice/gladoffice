@@ -17,7 +17,7 @@ import { importMusicXml as importWithMix, exportMusicXml } from '../src/intercha
 import { children, child, number, value } from '../src/interchange/musicxml-xml'
 import { musicXmlText, readXml } from '../src/interchange/musicxml-xml'
 import { checkScore } from '../src/check'
-import { parseMusicFile } from '../src/file'
+import { MAX_BARS, MAX_TRACKS, parseMusicFile } from '../src/file'
 import {
   eventPitches,
   newScore,
@@ -54,6 +54,26 @@ const full = (doc: MusicDoc) =>
   expect(checkScore(doc).filter((i) => i.code.startsWith('bar-'))).toEqual([])
 
 describe('MusicXML', () => {
+  it('refuses invalid staff counts before expanding a score', async () => {
+    for (const count of ['1.5', '0', 'NaN', String(MAX_TRACKS + 1)])
+      await expect(
+        importMusicXml(
+          score(`<measure><attributes><staves>${count}</staves></attributes></measure>`),
+        ),
+      ).rejects.toThrow(/staves/)
+  })
+
+  it('bounds the combined tracks and measures before converting their contents', async () => {
+    const measure = `<measure><attributes><staves>${MAX_TRACKS}</staves></attributes></measure>`
+    const twoParts = score(measure)
+      .replace('</part-list>', '<score-part id="P2"/></part-list>')
+      .replace('</score-partwise>', '<part id="P2"><measure/></part></score-partwise>')
+    await expect(importMusicXml(twoParts)).rejects.toThrow(/64 tracks/)
+    await expect(importMusicXml(score('<measure/>'.repeat(MAX_BARS + 1)))).rejects.toThrow(
+      /4096 measures/,
+    )
+  })
+
   it("MusicXML writes and reads each track's clef", async () => {
     // a written clef: every part's first measure carries it, set or chosen
     const doc = newScore('Clefs')

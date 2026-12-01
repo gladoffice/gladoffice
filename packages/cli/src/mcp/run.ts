@@ -64,6 +64,7 @@ function allowScratch(env: NodeJS.ProcessEnv, scratchDir: string): NodeJS.Proces
 export async function runJson(argv: string[], ctx: McpContext): Promise<Outcome> {
   const out: string[] = []
   await runCli([...argv, '--json'], {
+    mcp: true,
     cwd: ctx.cwd,
     env: ctx.env,
     io: { stdout: (t) => out.push(t), stderr: (t) => ctx.log(t) },

@@ -18,7 +18,7 @@ import {
   type Track,
   type VoiceNo,
 } from '../model'
-import { parseMusicFile, serialize } from '../file'
+import { MAX_BARS, MAX_TRACKS, parseMusicFile, serialize } from '../file'
 import { applyImportMix } from './import-mix'
 import { trackClef } from '../tracks'
 import type { ImportOptions, ImportResult, InterchangeNote } from './report'
@@ -148,6 +148,15 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       })
     }
   const definitions = children(child(root, 'part-list'), 'score-part')
+  const tooManyTracks = () =>
+    new Error(`MusicXML exceeds ${MAX_TRACKS} tracks; split the score before importing.`)
+  if (definitions.length > MAX_TRACKS) throw tooManyTracks()
+  const checkMeasures = (measures: Xml[]) => {
+    if (measures.length > MAX_BARS)
+      throw new Error(`MusicXML exceeds ${MAX_BARS} measures; split the score before importing.`)
+    return measures
+  }
+  const timewise = checkMeasures(children(root, 'measure'))
   const ids = definitions.map((p) => p.attrs.id)
   if (ids.some((id) => !id) || new Set(ids).size !== ids.length)
     throw new Error('MusicXML: part IDs must be present and unique')
@@ -155,18 +164,21 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   const sourcePartIds =
     root.name === 'score-partwise'
       ? children(root, 'part')
-      : children(root, 'measure').flatMap((m) => children(m, 'part'))
+      : timewise.flatMap((m) => children(m, 'part'))
   if (sourcePartIds.some((p) => !ids.includes(p.attrs.id)))
     throw new Error('MusicXML: part is missing from part-list')
+  let trackCount = 0
   const parts: SourcePart[] = definitions.map((definition) => {
     const id = definition.attrs.id!
     const measures =
       root.name === 'score-partwise'
-        ? children(
-            children(root, 'part').find((p) => p.attrs.id === id),
-            'measure',
+        ? checkMeasures(
+            children(
+              children(root, 'part').find((p) => p.attrs.id === id),
+              'measure',
+            ),
           )
-        : children(root, 'measure').map((m) => ({
+        : timewise.map((m) => ({
             ...m,
             children: children(m, 'part').find((p) => p.attrs.id === id)?.children ?? [],
           }))
@@ -175,8 +187,12 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     const used = new Map<string, Set<string>>()
     for (const m of measures) {
       for (const staff of descendants(m, 'staff')) staves.add(value(staff))
-      for (const count of descendants(m, 'staves'))
-        for (let s = 1; s <= Number(value(count)); s++) staves.add(String(s))
+      for (const count of descendants(m, 'staves')) {
+        const n = Number(value(count))
+        if (!Number.isInteger(n) || n < 1 || n > MAX_TRACKS)
+          throw new Error(`MusicXML: staves must be a whole number from 1 to ${MAX_TRACKS}.`)
+        for (let s = 1; s <= n; s++) staves.add(String(s))
+      }
       for (const n of descendants(m, 'note')) {
         if (!child(n, 'pitch') && !child(n, 'unpitched')) continue
         const staff = value(n, 'staff') || '1'
@@ -191,10 +207,10 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         const list = [...(used.get(staff) ?? [])]
         const unpitched = list.filter((l) => l !== staff)
         // a staff with only unpitched notes needs no pitched lane
-        return [
-          staff,
-          unpitched.length && !list.includes(staff) ? unpitched : [staff, ...unpitched],
-        ]
+        const lanes = unpitched.length && !list.includes(staff) ? unpitched : [staff, ...unpitched]
+        trackCount += lanes.length
+        if (trackCount > MAX_TRACKS) throw tooManyTracks()
+        return [staff, lanes] as const
       }),
     )
     return {

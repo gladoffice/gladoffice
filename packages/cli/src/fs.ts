@@ -230,8 +230,8 @@ interface OutputOptions {
   fallback?: string
   /** the user passed --force: overwrite an existing output, write a GUI-open file */
   force?: boolean
-  /** refuse an existing output (create/convert) unless forced */
-  fresh?: boolean
+  /** Refuse an existing output unless forced. 'required' always needs a new path. */
+  fresh?: boolean | 'required'
 }
 
 /**
@@ -250,6 +250,10 @@ export function resolveOutput(
   const abs = spec ? absolutePath(spec, ctx) : opts.fallback
   if (!abs) throw new CliError(EXIT.usage, 'missing --out <path>', undefined, MISSING)
   assertAllowed(abs, ctx.env, 'write')
+  if (opts.fresh === 'required' && existsSync(abs))
+    throw new CliError(EXIT.file, `output exists: ${abs}; choose a new --out path`, undefined, {
+      reason: 'output_exists',
+    })
   if (opts.fresh && !opts.force && existsSync(abs)) {
     throw new CliError(EXIT.file, `output exists: ${abs} (use --force to overwrite)`, undefined, {
       reason: 'output_exists',

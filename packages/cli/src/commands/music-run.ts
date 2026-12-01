@@ -34,7 +34,7 @@ import {
 } from '@gladoffice/music-core'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion, type OpFailure } from '../op-errors'
-import { runApplyBatch } from '../batch'
+import { rejectedBatch, runApplyBatch } from '../batch'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
@@ -171,20 +171,34 @@ async function apply(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'music')
   const suggest = (f: OpFailure) => opSuggestion(f, 'music')
+  const index = ops.findIndex((op) => (op as { op?: unknown } | null)?.op === 'importScore')
+  if (index >= 0 && ops.length !== 1)
+    throw rejectedBatch(
+      [
+        {
+          index,
+          op: 'importScore',
+          code: 'op_rejected',
+          message: 'Send importScore alone with a score file.',
+        },
+      ],
+      ops.length,
+      suggest,
+    )
+  const importFile = scoreImportFile(ops)
+  const { path, doc } = load(file, ctx)
   const film = await import('./music-film')
   const batch = await runApplyBatch(
     args,
     ops,
     async (some) => {
-      const file = scoreImportFile(some)
       let imported: ImportResult | undefined
-      if (file) {
+      if (importFile) {
         try {
-          const input = resolveInput(file, ctx)
+          const input = resolveInput(importFile, ctx)
           const { checkAgentScore, importScore } = await import('@gladoffice/music/import-score')
           checkAgentScore(input, statSync(input).size)
           imported = await importScore({ name: basename(input), bytes: readInput(input) })
@@ -232,10 +246,12 @@ async function apply(
   if (flagBool(args, 'dry-run'))
     return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail })
   const out = flagString(args, 'out')
+  const force = flagBool(args, 'force')
+  const newFile = importFile && ctx.mcp
   const output = resolveOutput(out, ctx, {
-    fallback: path,
-    force: flagBool(args, 'force'),
-    fresh: out !== undefined,
+    fallback: importFile && (!force || newFile) ? undefined : path,
+    force,
+    fresh: newFile ? 'required' : out !== undefined,
   })
   refuseNewerInPlace(doc, path, output)
   await writeChecked(output, serialize(result.doc))
