@@ -868,10 +868,7 @@ export const kindBuild = {
   music: {
     source: '/apps/music/src/index.ts',
     mount: 'page',
-    // 2390 until 2026-11-30: reading a .gladmusic now carries the newer-file error every format
-    // throws (`format-version` chunk, about 0.4 KB Brotli; docs/format/README.md, Versions and
-    // extensions), which Music needs as it opens; nothing of it could move to a later tier
-    firstOpenMs: 2392,
+    firstOpenMs: 2390,
     likelyAfterOpen: [
       {
         module: /\/apps\/music\/src\/score-export\.ts$/,
