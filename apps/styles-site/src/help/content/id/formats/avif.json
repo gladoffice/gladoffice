@@ -1,0 +1,87 @@
+{
+  "title": "Berkas AVIF: cara membuka dan mengonversinya | GladOffice",
+  "description": "AVIF adalah format gambar modern berbasis AV1, lebih kecil dari JPG dan WebP. Kenali dukungan browser, lalu edit atau konversi AVIF gratis di perangkat Anda.",
+  "h1": "AVIF",
+  "name": "AV1 Image File Format",
+  "lead": "AVIF menyimpan gambar dengan codec video AV1. Ukuran berkas sering jauh lebih kecil daripada JPG pada kualitas yang sama, serta mendukung transparansi dan HDR.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.avif`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`image/avif`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Alliance for Open Media"
+    },
+    {
+      "label": "Rilis pertama",
+      "value": "2019"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Gambar terkompresi AV1 dalam wadah HEIF"
+    },
+    {
+      "label": "Standar",
+      "value": "AV1 Image File Format (AVIF), AOMedia"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas AVIF",
+      "paragraphs": [
+        "AVIF memakai wadah yang sama dengan HEIC, tetapi codec AV1 bebas royalti, bukan HEVC. AVIF dapat menyimpan 8, 10, atau 12 bit per kanal, gamut warna lebar, HDR, kanal alfa, dan rangkaian gambar.",
+        "Versi terbaru Chrome, Edge, Firefox, dan Safari menampilkan AVIF. Banyak program lama dan formulir unggahan belum menerimanya, sehingga biasanya perlu dikonversi ke JPG atau PNG."
+      ]
+    },
+    {
+      "h2": "Cara aplikasi Gambar menangani AVIF",
+      "paragraphs": [
+        "Aplikasi Gambar membuka AVIF dengan decoder browser, sehingga dapat membukanya jika browser Anda mendukung AVIF. Aplikasi bekerja pada 8 bit per kanal: HDR dan warna di luar sRGB standar tidak dipertahankan; AVIF animasi dibuka pada bingkai pertama.",
+        "Penyimpanan AVIF berfungsi di semua browser: encoder berupa modul WebAssembly dari situs GladOffice, dimuat saat pertama menyimpan dan dijalankan di latar belakang. Simpan Sebagai AVIF meminta kualitas dari 1 hingga 100, mulai dari 60, dan menampilkan ukuran hasil berkas. Pengodean gambar besar memerlukan beberapa detik."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Membuka AVIF jika browser dapat mendekodenya dan menyimpan AVIF di semua browser pada kualitas pilihan Anda. Menyimpan AVIF sebagai PNG, JPEG, WebP, TIFF, PSD, GIF, TGA, BMP, atau ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Codec", "Bebas royalti", "Dibuka di"],
+    "rows": [
+      {
+        "label": "AVIF",
+        "cells": ["AV1", "Ya", "Browser terkini"]
+      },
+      {
+        "label": "HEIC",
+        "cells": ["HEVC", "Tidak", "Perangkat Apple, Safari"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["VP8 atau tanpa kehilangan data", "Ya", "Browser terkini"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["JPEG", "Ya", "Semua perangkat dan aplikasi"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mengapa gambar AVIF tidak dapat kubuka?",
+      "a": "Browser lama, seperti Safari sebelum versi 16, tidak memiliki decoder AVIF. Perbarui browser atau gunakan Chrome, Edge, atau Firefox terkini."
+    },
+    {
+      "q": "Apakah AVIF lebih baik daripada WebP?",
+      "a": "AVIF biasanya menghasilkan berkas lebih kecil pada kualitas sama, tetapi pengodeannya lebih lambat dan lebih sedikit program yang membukanya. WebP diterima lebih luas."
+    }
+  ],
+  "related": ["formats/webp", "formats/heic", "formats/jpg"]
+}

@@ -1,0 +1,91 @@
+{
+  "title": "Tệp JPEG XL (JXL) là gì và mở được ở đâu? | GladOffice",
+  "description": "JPEG XL là định dạng ảnh mới, nhỏ hơn JPG và có thể đóng gói lại JPG mà không mất dữ liệu. Xem trình duyệt nào mở được và cách lưu JXL thành JPG hoặc PNG.",
+  "h1": "JPEG XL",
+  "name": "Ảnh JPEG XL",
+  "lead": "JPEG XL là định dạng ảnh do ủy ban JPEG phát triển để thay thế JPG. Với cùng chất lượng ảnh, tệp sẽ nhỏ hơn. Các phiên bản hiện tại của Safari, Chrome và Firefox đều hiển thị được ảnh JPEG XL, nhưng nhiều chương trình khác vẫn chưa làm được.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.jxl`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`image/jxl`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Ủy ban JPEG (ISO/IEC JTC 1/SC 29/WG 1), dựa trên PIK của Google và FUIF của Cloudinary"
+    },
+    {
+      "label": "Năm trở thành tiêu chuẩn",
+      "value": "2022"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Ảnh raster nén có mất hoặc không mất dữ liệu, hỗ trợ kênh alpha, ảnh động và HDR"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "ISO/IEC 18181"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp JPEG XL là gì?",
+      "paragraphs": [
+        "JPEG XL có thể nén mất dữ liệu cho ảnh chụp hoặc nén không mất dữ liệu cho ảnh chụp màn hình và tranh. Định dạng này hỗ trợ độ trong suốt, ảnh động, dải màu rộng và độ sâu bit cao. Nó cũng có thể đóng gói lại một tệp JPG sẵn có để giảm khoảng một phần năm dung lượng, rồi khôi phục đúng tệp JPG ban đầu.",
+        "Tệp bắt đầu bằng hai byte riêng của định dạng hoặc, nếu có siêu dữ liệu, bằng phần đầu của một khối ISO có ghi JXL. Trên máy tính, Safari hiển thị được JPEG XL từ phiên bản 17, Chrome từ phiên bản 155 và Firefox từ phiên bản 158; nhiều chương trình khác vẫn chưa mở được."
+      ]
+    },
+    {
+      "h2": "Ứng dụng Hình ảnh làm gì với JPEG XL?",
+      "list": [
+        {
+          "text": "Nếu trình duyệt giải mã được JPEG XL, ứng dụng dùng chính bộ giải mã đó để mở ảnh. Trên máy tính, bạn có thể dùng Safari 17, Chrome 155, Firefox 158 hoặc các phiên bản mới hơn của những trình duyệt này."
+        },
+        {
+          "text": "Nếu trình duyệt không hỗ trợ định dạng này, tệp không mở được và ứng dụng thông báo: “Trình duyệt này không thể mở hình ảnh JPEG XL. Hãy mở hình ảnh bằng phiên bản gần đây của Safari, Chrome hoặc Firefox.”"
+        },
+        {
+          "text": "GladOffice không kèm bộ giải mã JPEG XL riêng nên ứng dụng vẫn gọn nhẹ."
+        },
+        {
+          "text": "Ứng dụng không ghi tệp JPEG XL. Lệnh Lưu tạo một tệp PNG bên cạnh tệp gốc. Tệp › Lưu dưới dạng cho phép chọn JPEG, AVIF và các định dạng ảnh khác, nhưng không có WebP vì Safari không ghi được định dạng đó."
+        },
+        {
+          "text": "Với JPEG XL động, ứng dụng chỉ mở khung hình đầu tiên ở độ sâu 8 bit mỗi kênh."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Mở JPEG XL trong các phiên bản hiện tại của Safari, Chrome và Firefox rồi lưu thành JPEG, PNG, AVIF hoặc một định dạng ảnh khác mà các chương trình của bạn đọc được."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Định dạng",
+      "Dung lượng với cùng một ảnh",
+      "Tùy chọn nén không mất dữ liệu",
+      "Mở trong"
+    ],
+    "rows": [
+      {
+        "label": "JPEG XL",
+        "cells": ["Nhỏ hơn JPG", "Có", "Safari, Chrome, Firefox và một số phần mềm xử lý ảnh"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["Khoảng một nửa dung lượng của JPG", "Có", "Trình duyệt hiện đại"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Mốc so sánh", "Không", "Mọi nơi"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
+}

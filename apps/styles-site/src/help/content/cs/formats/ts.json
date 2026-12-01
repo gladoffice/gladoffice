@@ -1,0 +1,62 @@
+{
+  "title": "Soubor TS: kód TypeScript či video a jak je rozlišit | GladOffice",
+  "description": "Soubor .ts bývá zdroj TypeScriptu, ale může být i video v transportním proudu MPEG. Zjistěte, který máte, a otevřete TypeScript v prohlížeči.",
+  "h1": "TS",
+  "name": "TypeScript",
+  "lead": "TypeScript je JavaScript s typy. Soubor `.ts` je jeho zdrojový kód v textu a kompilátor ho převádí na JavaScript.",
+  "facts": [
+    {
+      "label": "Přípony",
+      "value": "`.ts`, `.tsx`"
+    },
+    {
+      "label": "Autor",
+      "value": "Microsoft, první vydání v roce 2012"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Zdrojový kód v prostém textu"
+    },
+    {
+      "label": "Stejná přípona",
+      "value": "Video v transportním proudu MPEG (`.ts`), binární soubor"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor TS",
+      "paragraphs": [
+        "TypeScript přidává do JavaScriptu typové anotace, rozhraní a výčty. Nástroje jako `tsc` typy kontrolují a odstraňují, takže výsledek běží všude, kde běží JavaScript. Soubory `.tsx` obsahují TypeScript se značkami JSX používanými v komponentách React.",
+        "Stejná přípona se používá pro video v transportním proudu MPEG, formát televizního vysílání a mnoha rekordérů i stažených streamů. Videosoubor `.ts` je binární, často o stovkách megabajtů, zatímco soubor TypeScript je krátký čitelný text."
+      ]
+    },
+    {
+      "h2": "Co dělá Kód a text s TypeScriptem",
+      "list": [
+        {
+          "text": "Zobrazuje kód se zvýrazněním TypeScriptu; soubory `.tsx` mají i zvýraznění JSX. Kód se nekompiluje ani nespouští."
+        },
+        {
+          "text": "Odmítá soubor `.ts`, který není textový, například video v transportním proudu, se zprávou, že nejde o textový soubor."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Otevírá a ukládá zdroj TypeScriptu se zvýrazněním. Videosoubory `.ts` odmítá."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč se moje video .ts neotevře?",
+      "a": "GladOffice považuje `.ts` za TypeScript. Video v transportním proudu je binární, takže Kód a text oznámí, že nejde o textový soubor. Aplikace [Video](apps/video) video `.ts` neotevírá; nejprve ho převeďte na MP4 pomocí videonástroje."
+    },
+    {
+      "q": "Jak poznám, zda je soubor .ts kód, nebo video?",
+      "a": "Podívejte se na velikost a obsah. TypeScript je malý text se slovy jako `import`, `function` či `interface`; video bývá velké a v textovém editoru vypadá jako náhodné bajty."
+    }
+  ],
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
+}

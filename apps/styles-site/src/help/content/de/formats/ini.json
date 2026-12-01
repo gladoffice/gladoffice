@@ -1,0 +1,65 @@
+{
+  "title": "INI-Datei: Einstellungen verstehen und bearbeiten | GladOffice",
+  "description": ".ini speichert Programmeinstellungen als Abschnitte und key=value-Zeilen. Im Browser sicher in UTF-8, UTF-16 oder älteren Windows-Codierungen bearbeiten.",
+  "h1": "INI",
+  "name": "Initialisierungsdatei",
+  "lead": "Eine INI-Datei speichert Einstellungen als reinen Text: Abschnitte in eckigen Klammern, gefolgt von `name=value`-Zeilen. Windows-Programme und viele Spiele verwenden sie.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.ini`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Microsoft für frühe Windows-Versionen"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Einstellungen als reiner Text"
+    },
+    {
+      "label": "Standard",
+      "value": "Keiner; jedes Programm liest sie auf eigene Weise"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine INI-Datei ist",
+      "paragraphs": [
+        "Ein Abschnitt beginnt mit einer Zeile wie `[Display]`. Die folgenden Zeilen setzen Werte wie `width=1920`. Kommentare beginnen meist mit `;` oder `#`. Es gibt keinen formalen Standard, daher behandeln Programme Anführungszeichen, Leerzeichen und wiederholte Schlüssel unterschiedlich.",
+        "Windows-Programme, Spiele, `php.ini`, `desktop.ini` und viele Linux-Werkzeuge speichern Einstellungen in dieser Form. Windows-Programme schreiben INI-Dateien oft als UTF-16 mit Byte-Reihenfolgemarkierung oder in der älteren Systemkodierung."
+      ]
+    },
+    {
+      "h2": "Was Code & Text mit einer INI-Datei macht",
+      "list": [
+        {
+          "text": "Öffnet sie als reinen Text ohne Syntaxfarben, damit Sie einen Wert ändern und speichern können."
+        },
+        {
+          "text": "Liest UTF-8, UTF-16 mit oder ohne Byte-Reihenfolgemarkierung und ältere Codierungen wie Windows-1252 oder GBK."
+        },
+        {
+          "text": "Behält Windows-CRLF-Zeilenenden und speichert eine unveränderte Datei Byte für Byte."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Öffnet und speichert sie als reinen Text mit erhaltener Codierung und Zeilenenden."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Ändert Speichern die Codierung meiner INI-Datei?",
+      "a": "Eine UTF-16- oder UTF-8-Datei mit Byte-Reihenfolgemarkierung behält ihre Codierung. Eine Datei in älterer Codierung wird als UTF-8 gespeichert, sofern Sie nicht unter Mit Codierung speichern ihre Codierung wählen. Das ist für ältere Programme wichtig, die nur diese Codierung lesen."
+    },
+    {
+      "q": "Kann ich eine INI-Datei in JSON oder YAML umwandeln?",
+      "a": "Nein. INI hat keinen einheitlichen Standard, daher bietet Code & Text keine Umwandlung dafür. TOML, ein strengeres, ähnlich aussehendes Format, lässt sich in JSON, YAML und XML umwandeln."
+    }
+  ],
+  "related": ["formats/toml", "formats/yaml", "formats/txt"]
+}

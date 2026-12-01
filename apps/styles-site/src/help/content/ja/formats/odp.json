@@ -1,0 +1,87 @@
+{
+  "title": "ODPファイルとは？開き方と変換方法 | GladOffice",
+  "description": "ODPはLibreOffice ImpressのOpenDocumentプレゼンテーション形式です。ブラウザーで無料で開いて編集し、ODPのまま保存するか、PPTXやPDFに変換できます。",
+  "h1": "ODP",
+  "name": "OpenDocumentプレゼンテーション",
+  "lead": "ODPはスライド資料用のオープンな標準形式です。LibreOffice Impressは既定でこの形式を使います。",
+  "facts": [
+    {
+      "label": "拡張子",
+      "value": "`.odp`"
+    },
+    {
+      "label": "メディアタイプ",
+      "value": "`application/vnd.oasis.opendocument.presentation`"
+    },
+    {
+      "label": "開発元",
+      "value": "OASIS"
+    },
+    {
+      "label": "ファイルの種類",
+      "value": "XMLファイルを格納するZIPパッケージ"
+    },
+    {
+      "label": "標準規格",
+      "value": "OASIS OpenDocument、ISO/IEC 26300"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "ODPファイルとは",
+      "paragraphs": [
+        "ODPはOpenDocument Formatのプレゼンテーション形式です。OASISの標準規格で、ISO/IEC 26300としても標準化されています。LibreOffice Impressの既定形式で、PowerPointやKeynoteでも開けます。オープンな標準形式であるため、OpenDocumentファイルを求める公的機関もあります。"
+      ]
+    },
+    {
+      "h2": "ファイルの中身",
+      "list": [
+        {
+          "text": "先頭に非圧縮で格納する`mimetype`が、プレゼンテーションの種類を示します。"
+        },
+        {
+          "text": "`content.xml`にスライド、`styles.xml`にマスターページとスタイルを格納します。"
+        },
+        {
+          "text": "`meta.xml`にタイトルと作成者、`Pictures/`に画像を格納します。"
+        }
+      ]
+    },
+    {
+      "h2": "GladOfficeでのODPの開き方",
+      "paragraphs": [
+        "[プレゼンテーションアプリ](apps/slides)は、ブラウザー向けにビルドしたLibreOfficeであるOffice変換機能を通してODPを開きます。変換機能はGladOffice自身のサイトから配信され、初めて必要になったときに約35MBを一度ダウンロードします。使用中の機器でODPを書き出せる場合は、資料をODPのまま扱い、「保存」で再び`.odp`を書き出します。対応していない場合は新しい`.pptx`のコピーとして開き、元のファイルは変更しません。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Office変換機能を通してスライド資料を開いて編集し、ODPとして保存できます。「ファイル › 名前を付けて保存…」でPPTXやPPTにも保存できます。"
+    }
+  ],
+  "compare": {
+    "columns": ["形式", "標準規格", "既定で使うソフト"],
+    "rows": [
+      {
+        "label": "ODP",
+        "cells": ["OASIS、ISO/IEC 26300", "LibreOffice Impress"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["ECMA-376、ISO/IEC 29500", "PowerPoint"]
+      },
+      {
+        "label": "KEY",
+        "cells": ["なし。Apple独自形式", "Keynote"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
+  "faq": [
+    {
+      "q": "GladOfficeでODPを編集すると、すべての内容が保持されますか？",
+      "a": "必ずしも保持されません。変換機能が編集時にPowerPoint XMLに変換し、保存時に元の形式へ戻しますが、引き継がれなかった内容はまだ報告しません。大切な資料は元のファイルを残してください。"
+    }
+  ]
+}

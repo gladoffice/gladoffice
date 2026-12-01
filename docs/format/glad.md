@@ -25,7 +25,7 @@ a file of a newer minor version opens read-only ([README.md](README.md), Status)
 
 The specification the code follows is
 [docs/spec/editors/design.md](../spec/editors/design.md) (The .glad file). For people,
-the Knowledge page [gladoffice.com/formats/glad](https://gladoffice.com/formats/glad)
+the Help page [gladoffice.com/help/formats/glad](https://gladoffice.com/help/formats/glad)
 explains the format; for an AI agent that writes a file for someone to open,
 [gladoffice.com/agents.md](https://gladoffice.com/agents.md) is a shorter guide with an
 example of each kind. This page is the reference for someone who writes a reader or a

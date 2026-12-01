@@ -1,0 +1,58 @@
+{
+  "title": "Archivo DOTX: abre y edita plantillas Word en línea | GladOffice",
+  "description": "DOTX es una plantilla Word con estilos, configuración de página y texto inicial para nuevos documentos. Ábrela, edítala y guárdala como DOTX en tu navegador.",
+  "h1": "DOTX",
+  "name": "Plantilla Word",
+  "lead": "Un DOTX es una plantilla Word. Contiene estilos, configuración de página, encabezados y texto inicial para crear documentos.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.dotx` (`.dotm` para una plantilla con macros)"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.template`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Microsoft, normalizado por Ecma e ISO"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "ZIP de partes XML, igual que DOCX pero con tipo de contenido de plantilla"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es una plantilla",
+      "paragraphs": [
+        "En Word, abrir un DOTX crea un documento nuevo a partir de él y deja intacta la plantilla. Las empresas usan plantillas para membretes, informes y formularios, para que todos los documentos empiecen con los mismos estilos y logotipo.",
+        "Por dentro, DOTX es un paquete DOCX. Solo el tipo de contenido principal de `[Content_Types].xml` lo marca como plantilla; por eso cambiar el nombre de un DOCX a `.dotx` no crea una plantilla válida."
+      ]
+    },
+    {
+      "h2": "Cómo trata GladOffice las plantillas",
+      "list": [
+        {
+          "text": "Documento abre el propio DOTX para que puedas editar la plantilla. Guardar lo vuelve a escribir como DOTX."
+        },
+        {
+          "text": "Para crear un documento a partir de él, elige Archivo › Guardar como… y Documento de Word (.docx). La copia recibe un tipo de contenido de documento."
+        },
+        {
+          "text": "Cualquier documento se puede guardar como plantilla con Archivo › Guardar como… › Plantilla Word (.dotx)."
+        },
+        {
+          "text": "Un DOTM conserva sus macros al guardar y nunca las ejecuta."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Abre y edita plantillas DOTX y DOTM, las guarda como plantillas y crea documentos DOCX a partir de ellas."
+    }
+  ],
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
+}

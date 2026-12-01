@@ -1,0 +1,102 @@
+{
+  "title": "Design de sites e apps grátis, com exportação HTML | GladOffice",
+  "description": "Crie sites, landing pages e telas de apps móveis em uma tela de design e exporte HTML e CSS responsivos. Grátis, no navegador, sem envio nem conta.",
+  "h1": "Crie um site ou app e exporte como HTML",
+  "lead": "Organize páginas em uma tela de design, confira em larguras de computador, tablet e celular e exporte uma pasta de HTML e CSS para qualquer hospedagem web.",
+  "fan": ["png", "glad", "html", "css", "pdf"],
+  "glance": [
+    {
+      "label": "Tela de design",
+      "text": "Um novo site começa com 1440 × 1024 px; telas de app vêm em tamanhos de celular e tablet"
+    },
+    {
+      "label": "Modelos",
+      "text": "Modelos prontos de sites e telas de apps móveis; o cartão Site e aplicativo no Início mostra quantos há"
+    },
+    {
+      "label": "Recursos compartilhados com o Design",
+      "text": "As mesmas ferramentas de texto, imagem, efeitos, filtros e bibliotecas do aplicativo [Design](apps/design), incluindo Remover fundo e Editar imagem"
+    },
+    {
+      "label": "Ajuste",
+      "text": "**Ajustar à área visível** (Ctrl+Alt+2, ⌘⌥2 no Mac) mostra uma tela da prévia; **Ajustar à largura e à altura** (Ctrl+0) mostra a página inteira, por mais longa que seja"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Prévia em todas as larguras",
+      "text": "Na barra superior, alterne entre Ajustar à tela, Computador, Notebook, Tablet e Celular sem perder o nível de zoom. Também é possível digitar a largura e a altura nos campos. Arraste a alça da borda direita da página para ajustar a largura de 320 a 1920 px. Uma alça curta à esquerda da moldura, na parte inferior da tela, define a altura de 320 a 2400 px. A parte da página abaixo da primeira tela fica escurecida."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Layout automático e pontos de quebra",
+      "text": "Grupos com layout automático se reorganizam como na web. Se você mudar um elemento na largura de tablet ou celular, a alteração vale só para essa largura: oculte-o, mova-o para antes ou depois ou transforme uma linha em **Linha deslizante** ou **Acordeão**."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Torne a página responsiva",
+      "text": "Um comando transforma uma página fixa em layout automático. Se não for possível convertê-la sem deslocar seu design, ela permanece como está e uma mensagem informa isso."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Menus que se recolhem em celulares",
+      "text": "**Recolher em um menu** transforma uma linha de links em botão de menu nas larguras pequenas, e **Fixo ao rolar** mantém um cabeçalho ou rodapé no lugar."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Controles de formulário",
+      "text": "Adicione campos de texto, e-mail e número, áreas de texto, caixas de seleção, botões de opção, listas de seleção e botões. Eles são exportados como elementos HTML reais com rótulos, que enviam o formulário ao endereço definido nas configurações do site. Um **Resultado calculado** mostra o resultado de uma fórmula com os campos numéricos e se atualiza enquanto o visitante digita."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Configurações do site",
+      "text": "Em Arquivo › Configurações do site…, defina o **Título do site**, o endereço, a descrição, a **Imagem de compartilhamento** para prévias de links, o **Favicon** e o idioma. Esses dados são exportados em cada página para que resultados de busca e links compartilhados exibam o site corretamente. **Enviar formulários para** define o destino do envio por POST ou GET."
+    },
+    {
+      "glyph": "sun-moon",
+      "title": "Cores claras e escuras",
+      "text": "Um site ou app exportado segue a preferência de tema claro ou escuro do visitante e tem um pequeno controle para alternar."
+    },
+    {
+      "glyph": "presentation",
+      "title": "Apresente o site como ele vai funcionar",
+      "text": "Apresentar mostra as páginas exportadas em tela cheia: elas rolam, reproduzem efeitos e seguem links entre páginas. Um app é apresentado como protótipo clicável."
+    },
+    {
+      "glyph": "file-code",
+      "title": "HTML e CSS limpos",
+      "text": "Páginas responsivas são exportadas com flexbox e consultas de mídia. Botões viram links ou elementos `<button>`, e formas simples viram CSS em vez de imagens."
+    },
+    {
+      "glyph": "globe",
+      "title": "Vídeos, mapas e posts incorporados",
+      "text": "Cole um código de incorporação de vídeo, mapa ou post. Ele só carrega do site de origem quando você pressiona Visualização e no site exportado."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salvar e exportar",
+      "paragraphs": [
+        "A pasta do site é um ZIP com `index.html`, as outras páginas, CSS e JavaScript compartilhados, tokens de design e as fontes e imagens usadas nas páginas. Os links entre arquivos são relativos, então o site funciona depois de extraído. Um README descreve as páginas para um desenvolvedor ou agente de IA.",
+        "O HTML único contém todos os estilos, scripts, fontes e imagens em um arquivo. Cada página vira uma seção, e os links entre páginas viram links internos.",
+        "Uma página exportada é dimensionada por CSS desde a primeira renderização, para que nunca salte quando um script roda. Páginas com layout automático se reorganizam; as demais são escaladas para a janela. Marque **Layout exato** para exportar cada página pixel por pixel."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Os formulários enviam dados para algum lugar?",
+      "a": "Somente ao destino escolhido. Em Arquivo › Configurações do site…, **Enviar formulários para** aceita um endereço da web ou `mailto:` e um método, POST ou GET. Os formulários exportados enviam os dados a esse destino. Sem endereço, não enviam nada. O GladOffice não opera um serviço de formulários, e o editor nunca envia formulários por conta própria."
+    },
+    {
+      "q": "Posso criar telas de apps móveis?",
+      "a": "Sim. Comece com um modelo de app móvel. O seletor de largura oferece Celular pequeno, Celular, Celular grande e Tablet."
+    },
+    {
+      "q": "Posso editar o HTML depois de exportar?",
+      "a": "Sim. A exportação é HTML e CSS comuns. Você pode abrir arquivos `.html` no [app Código e texto](apps/text)."
+    }
+  ],
+  "related": ["apps/design", "apps/text", "apps/svg"]
+}

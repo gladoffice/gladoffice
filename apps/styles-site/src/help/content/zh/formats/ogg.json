@@ -1,0 +1,93 @@
+{
+  "title": "OGG文件：格式介绍、打开与转换方法 | GladOffice",
+  "description": "OGG是保存Vorbis或Opus音频的开放容器。了解内部结构，在浏览器中免费编辑，并转换为MP3或WAV。",
+  "h1": "OGG",
+  "name": "Ogg音频（Vorbis或Opus）",
+  "lead": "Ogg是Xiph.Org Foundation的自由开放容器。`.ogg`音频通常包含Vorbis压缩的声音，较新的文件也常使用Opus。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.ogg`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`audio/ogg`"
+    },
+    {
+      "label": "开发者",
+      "value": "Xiph.Org Foundation"
+    },
+    {
+      "label": "标准",
+      "value": "RFC 3533（容器）"
+    },
+    {
+      "label": "内部音频",
+      "value": "Vorbis或Opus，均为有损；有时为FLAC"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是OGG文件",
+      "paragraphs": [
+        "Ogg将压缩声音封装为页，每页带校验和，让播放器可从任意位置开始，并发现损坏部分。容器不规定声音如何压缩，这由内部编解码器决定。",
+        "多年来，`.ogg`主要保存Vorbis，它是MP3的开放替代方案，常用于游戏和自由软件。较新的文件常包含低比特率音质更好的Opus。两者均无需许可费用。"
+      ]
+    },
+    {
+      "h2": "文件内部有什么",
+      "list": [
+        {
+          "text": "以`OggS`开头的Ogg页，每页包含序号、位置和校验和。"
+        },
+        {
+          "text": "首先是头部数据包：Vorbis包含识别、注释和设置头；Opus包含`OpusHead`和`OpusTags`。"
+        },
+        {
+          "text": "注释头中以Vorbis注释形式保存的标签，例如`TITLE`和`ARTIST`。"
+        }
+      ]
+    },
+    {
+      "h2": "GladOffice如何处理OGG",
+      "paragraphs": [
+        "在浏览器能够解码的前提下，音频应用可打开Ogg Vorbis和Ogg Opus。写入时只使用Ogg Opus，立体声，48 kHz；“另存为”可选择比特率（64至256 kbit/s，默认为160）。编码器起始处的样本会被标记，播放器会跳过它们。对Ogg Vorbis文件点“保存”会打开“另存为”并选中Ogg Opus，不会未经你选择就以其他编码覆盖原文件。",
+        "因此，编辑Ogg Vorbis并保存后，会以原`.ogg`名称写回Ogg Opus。编码使用浏览器的WebCodecs编码器，如果浏览器无法编码Opus，保存则生成同名WAV。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "打开Ogg Vorbis和Ogg Opus，浏览器可编码时保存Ogg Opus，也可保存为MP3、WAV、FLAC或M4A。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "编解码器", "擅长用途", "播放平台"],
+    "rows": [
+      {
+        "label": "OGG(Vorbis)",
+        "cells": ["Vorbis", "中等比特率音乐", "大多数浏览器、许多游戏、Android"]
+      },
+      {
+        "label": "OGG或OPUS(Opus)",
+        "cells": ["Opus", "低比特率语音和音乐", "大多数当前浏览器和Android"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["MP3", "兼容性", "几乎所有平台"]
+      },
+      {
+        "label": "M4A",
+        "cells": ["AAC", "中等比特率音乐", "Apple设备和大多数浏览器"]
+      }
+    ]
+  },
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
+  "faq": [
+    {
+      "q": "会保留标签吗？",
+      "a": "编辑后不会。音频应用写入的Ogg Opus仅在标签中标明编码器GladOffice。未修改就保存的文件会原样写回。"
+    }
+  ]
+}

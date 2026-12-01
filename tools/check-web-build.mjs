@@ -341,7 +341,7 @@ async function main() {
       !report.fontSite && 'fonts/',
     ].filter(Boolean)
   )
-  // each Worker's folder on its own: the app's, and the style and Knowledge sites built beside it
+  // each Worker's folder on its own: the app's, and the style, Help and docs sites built beside it
   const workers = readSiteWorkers(root)
   const counts = /** @type {Record<string, number>} */ ({})
   for (const host of workers) {
@@ -349,7 +349,7 @@ async function main() {
     const folder = host.site === 'app' ? dist : resolve(dist, '..', name)
     if (host.site !== 'app' && !existsSync(resolve(folder, '_headers'))) continue
     const files = host.site === 'app' ? distFiles : siteFiles(folder)
-    const own = { app: ownSites, styles: styleSiteOwnFolders, knowledge: [] }[host.site]
+    const own = { app: ownSites, styles: styleSiteOwnFolders, help: [], docs: [] }[host.site]
     const headers = readFileSync(resolve(folder, '_headers'), 'utf8')
     errors.push(
       ...workerSiteErrors(name, files, headers, own, (paths) =>

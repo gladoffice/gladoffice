@@ -1,0 +1,69 @@
+{
+  "title": "Tệp BMP là gì, cách mở và chuyển đổi | GladOffice",
+  "description": "BMP là định dạng bitmap Windows, thường không nén và có kích thước lớn. Tìm hiểu bên trong, mở, sửa, lưu, chuyển BMP miễn phí trong trình duyệt.",
+  "h1": "BMP",
+  "name": "Windows Bitmap",
+  "lead": "BMP là định dạng bitmap đơn giản của Windows. Thường lưu từng pixel không nén nên tệp lớn nhưng dễ đọc.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.bmp`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`image/bmp`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Ảnh raster, thường không nén"
+    },
+    {
+      "label": "Còn gọi là",
+      "value": "DIB (bitmap độc lập thiết bị)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp BMP là gì",
+      "paragraphs": [
+        "BMP bắt đầu bằng phần đầu tệp ngắn và phần đầu thông tin nêu kích thước, số bit mỗi pixel, tiếp theo là các hàng pixel, thường từ dưới lên. Pixel có thể dùng 1, 4 hoặc 8 bit với bảng màu, hoặc 16, 24, 32 bit màu trực tiếp. Có nén theo độ dài chuỗi đơn giản nhưng ít dùng.",
+        "Vì không nén, BMP 1920 × 1080 px ở 24 bit khoảng 6 MB, trong khi cùng ảnh ở PNG thường nhỏ hơn nhiều. Một số chương trình Windows cũ, máy quét và máy móc vẫn tạo BMP."
+      ]
+    },
+    {
+      "h2": "Ứng dụng Hình ảnh làm gì với BMP",
+      "paragraphs": [
+        "Ứng dụng Hình ảnh mở BMP bằng bộ giải mã của trình duyệt, có trong mọi trình duyệt hiện đại; bạn sửa như ảnh khác. Lưu ghi lại BMP; Tệp › Lưu dưới dạng… có **Hình ảnh BMP (.bmp)** cho mọi ảnh: xem [PNG sang BMP](convert/png-to-bmp) và [JPG sang BMP](convert/jpg-to-bmp).",
+        "BMP do ứng dụng Hình ảnh ghi là 32-bit có kênh alpha, không nén, nên giữ độ trong suốt và mọi pixel nhưng lớn. Lưu dưới dạng PNG để giữ cùng pixel trong tệp nhỏ hơn nhiều."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Mở và sửa BMP, lưu thành BMP 32-bit hoặc PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA hay ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Nén", "Độ trong suốt", "Kích thước thường gặp"],
+    "rows": [
+      {
+        "label": "BMP",
+        "cells": ["Thường không có", "Chỉ ở biến thể 32-bit", "Lớn nhất"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Không mất dữ liệu", "Có", "Nhỏ hơn nhiều"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Mất dữ liệu", "Không", "Nhỏ nhất cho ảnh chụp"]
+      }
+    ]
+  },
+  "related": ["formats/png", "formats/ico", "formats/jpg"]
+}

@@ -1,0 +1,97 @@
+{
+  "title": "TAR file: what it is and how to open or extract it | GladOffice",
+  "description": "TAR is the Unix archive format: files and folders in one file, not compressed. Open a TAR in your browser, extract it or save it as a ZIP. Free.",
+  "h1": "TAR",
+  "name": "Tape archive",
+  "lead": "A TAR file puts many files and folders, with their dates and Unix permissions, one after another in a single file. It does not compress them; that is the job of gzip, which makes a `.tar.gz`.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.tar`",
+      "src": ["apps/web/src/file-kind.ts archive"]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/x-tar`",
+      "src": ["apps/web/src/file-kind.ts application/x-tar"]
+    },
+    {
+      "label": "Made by",
+      "value": "Unix (Version 7), later standardized in POSIX",
+      "src": ["general: tar history, Version 7 Unix; POSIX.1 ustar and pax formats"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "An uncompressed archive of 512-byte blocks",
+      "src": ["general: POSIX.1 ustar format"]
+    },
+    {
+      "label": "Variants",
+      "value": "ustar, GNU tar, pax",
+      "src": ["general: GNU tar manual, archive formats"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a TAR file is",
+      "paragraphs": [
+        "TAR began as the Unix tape archiver. Each file gets a 512-byte header with its name, size, date, owner and permissions, followed by its content. There is no directory at the end, so a reader goes through the archive from the start.",
+        "Because TAR itself does not compress, it is nearly always paired with a compressor: gzip gives `.tar.gz` or `.tgz`, bzip2 `.tar.bz2`, xz `.tar.xz`. Source code and Linux software are often shared this way."
+      ],
+      "src": ["general: POSIX.1 ustar format; GNU tar manual"]
+    },
+    {
+      "h2": "What GladOffice reads in a TAR",
+      "list": [
+        {
+          "text": "ustar headers, GNU long names, and pax records for long paths, large sizes and dates.",
+          "src": ["packages/viewer-archive/src/tar.ts readTar", "docs/spec/viewers.md › Archive"]
+        },
+        {
+          "text": "Files and folders. Symbolic links, hard links and devices are left out.",
+          "src": ["packages/viewer-archive/src/tar.ts readTar"]
+        },
+        {
+          "text": "`.tar`, `.tar.gz` and `.tgz`. A `.tar.bz2` or `.tar.xz` does not open.",
+          "src": [
+            "apps/web/src/file-kind.ts archive, binaryExtensions",
+            "packages/viewer-archive/tests/archive.test.ts a tar and a tar.gz list their entries"
+          ]
+        },
+        {
+          "text": "Owners and permissions are not shown, and they are not kept when you extract or save as ZIP.",
+          "src": [
+            "packages/viewer-archive/src/tar.ts readTar",
+            "packages/viewer-archive/src/extract.ts zipOf"
+          ]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Lists the files as a tree, opens each in its app, extracts them on Windows, macOS or Linux, and saves the archive as a ZIP.",
+      "src": ["docs/spec/viewers.md › Archive", "packages/viewer-archive/src/extract.ts saveAsZip"]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Compressed", "Keeps Unix permissions", "Typical use"],
+    "rows": [
+      {
+        "label": "TAR",
+        "cells": ["No", "Yes", "Bundling files before compressing"]
+      },
+      {
+        "label": "TAR.GZ",
+        "cells": ["Yes, gzip", "Yes", "Source code and Linux software"]
+      },
+      {
+        "label": "ZIP",
+        "cells": ["Yes, each file", "Not usually", "Sharing files on any system"]
+      }
+    ],
+    "src": ["general: tar, gzip and ZIP format documentation"]
+  },
+  "related": ["formats/gz", "formats/zip", "formats/7z"]
+}

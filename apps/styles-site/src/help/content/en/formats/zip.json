@@ -1,0 +1,159 @@
+{
+  "title": "ZIP file: what it is and how to open or extract it | GladOffice",
+  "description": "ZIP is the most common archive format. Learn what is inside a ZIP, then open it in your browser, open its files and extract them. Free, no upload.",
+  "h1": "ZIP",
+  "name": "ZIP archive",
+  "lead": "A ZIP file holds many files and folders in one, each compressed on its own. Word documents, EPUB books and comic books are ZIP files under another name.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.zip`",
+      "src": ["apps/web/src/file-kind.ts archive"]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/zip`",
+      "src": ["apps/web/src/file-kind.ts application/zip"]
+    },
+    {
+      "label": "Made by",
+      "value": "Phil Katz, PKWARE",
+      "src": ["general: ZIP format history, PKWARE APPNOTE.TXT"]
+    },
+    {
+      "label": "First released",
+      "value": "1989",
+      "src": ["general: ZIP format history, PKWARE"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "An archive of separately compressed files with a directory at the end",
+      "src": ["general: PKWARE APPNOTE.TXT, central directory"]
+    },
+    {
+      "label": "Standard",
+      "value": "PKWARE's APPNOTE.TXT",
+      "src": ["general: ZIP file format specification, PKWARE"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a ZIP file is",
+      "paragraphs": [
+        "A ZIP file stores each file on its own, usually compressed with Deflate, and ends with a central directory that lists every file with its name, sizes and date. A program can list a ZIP and take out one file without unpacking the rest.",
+        "Compression in a ZIP is lossless: an extracted file is the same, byte for byte, as the file that went in."
+      ],
+      "src": ["general: PKWARE APPNOTE.TXT, local headers and central directory; Deflate, RFC 1951"]
+    },
+    {
+      "h2": "Formats that are ZIP files inside",
+      "paragraphs": [
+        "Many file formats are ZIP archives with a fixed set of files: Word, Excel and PowerPoint files (`.docx`, `.xlsx`, `.pptx`), OpenDocument files, EPUB books and CBZ comics. GladOffice chooses the app by the extension, so a `.docx` opens in the [Document app](apps/doc), an `.epub` or `.cbz` in the [E-book app](apps/ebook), and only a `.zip` in the [Archive app](apps/archive)."
+      ],
+      "src": [
+        "general: OOXML (ISO/IEC 29500), ODF and EPUB OCF use ZIP containers",
+        "docs/spec/viewers.md › Kinds",
+        "apps/web/tests/file-kind.test.ts an OOXML, EPUB or CBZ file is never routed to the archive viewer"
+      ]
+    },
+    {
+      "h2": "What GladOffice reads in a ZIP",
+      "list": [
+        {
+          "text": "The central directory with names, sizes, packed sizes and dates, also in Zip64 archives, the extension for very large archives.",
+          "src": ["packages/viewer-archive/src/zip.ts readZip"]
+        },
+        {
+          "text": "Files stored without compression or packed with Deflate. Files packed with another method are listed but cannot be opened or extracted.",
+          "src": ["packages/viewer-archive/src/zip.ts unpack"]
+        },
+        {
+          "text": "Names marked as UTF-8. Other names are read as UTF-8 when they are valid, else as Latin-1.",
+          "src": ["packages/viewer-archive/src/zip.ts text"]
+        },
+        {
+          "text": "No encrypted ZIPs: an archive with one encrypted file, classic or WinZip AES, is refused.",
+          "src": [
+            "packages/viewer-archive/src/zip.ts readZip",
+            "packages/viewer-archive/tests/archive.test.ts an encrypted archive is refused"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "ZIP bombs and how GladOffice guards against them",
+      "paragraphs": [
+        "A ZIP bomb is a small archive that unpacks to a huge amount of data. In the Archive app, a file that would unpack to more than 500 MB, or would take the total past 2 GB, is listed but never unpacked, and each file unpacks into a buffer of the size the archive states for it.",
+        "Word and PowerPoint files are ZIPs too. The Document and Presentation apps check them before reading: at most 10,000 parts, 512 MB per part and 1.5 GB in total, and a part that unpacks to more than it claims is stopped one byte past its claim."
+      ],
+      "src": [
+        "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT, applyLimits",
+        "packages/viewer-archive/src/zip.ts unpack",
+        "packages/zip-gate/src/index.ts DEFAULT_ZIP_LIMITS, assertZipInflatesWithinLimits",
+        "packages/docx-engine/src/zip-load.ts",
+        "packages/pptx-engine/src/zip.ts PPTX_ZIP_LIMITS"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Lists the files as a tree, opens each in its app, and extracts some or all of them into a folder or as a download.",
+      "src": ["docs/spec/viewers.md › Archive"]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Compression", "Holds", "In GladOffice"],
+    "rows": [
+      {
+        "label": "ZIP",
+        "cells": [
+          "Each file on its own, usually Deflate",
+          "Many files and folders",
+          "Opens in the Archive app"
+        ]
+      },
+      {
+        "label": "7z",
+        "cells": [
+          "Files packed together in blocks, usually LZMA2",
+          "Many files and folders",
+          "Opens; saves as ZIP"
+        ]
+      },
+      {
+        "label": "TAR",
+        "cells": ["None", "Many files with Unix permissions", "Opens; saves as ZIP"]
+      },
+      {
+        "label": "GZ",
+        "cells": ["Deflate, one stream", "One file, often a TAR", "Opens; saves as ZIP"]
+      },
+      {
+        "label": "RAR",
+        "cells": ["Its own method", "Many files and folders", "Not opened"]
+      }
+    ],
+    "src": [
+      "general: ZIP, 7z, tar, gzip and RAR format documentation",
+      "docs/spec/viewers.md › Archive",
+      "packages/viewer-archive/src/archive.ts readArchive"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Can GladOffice make a ZIP of my files?",
+      "a": "Not from files you choose. It writes a ZIP when you save another archive as ZIP and when you download several extracted files at once.",
+      "src": [
+        "packages/viewer-archive/src/extract.ts saveAsZip, zipOf",
+        "docs/spec/viewers.md › Archive"
+      ]
+    },
+    {
+      "q": "Why does a DOCX or EPUB not open as an archive?",
+      "a": "GladOffice picks the app by the extension. A `.docx` opens in the Document app and an `.epub` in the E-book app. To look inside such a file as an archive, rename a copy to end in `.zip`.",
+      "src": ["docs/spec/viewers.md › Kinds", "apps/web/src/file-kind.ts kindForFile"]
+    }
+  ],
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
+}

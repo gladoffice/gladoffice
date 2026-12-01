@@ -1,0 +1,94 @@
+{
+  "title": "Convert EPUB to Word (DOCX) free, no upload | GladOffice",
+  "description": "Convert an EPUB e-book to an editable Word document in your browser. Each chapter becomes a Heading 1 with its text, lists, tables and images. Free.",
+  "h1": "Convert EPUB to Word",
+  "lead": "Turn an EPUB into a DOCX you can edit, or open it straight in the Document app. Each chapter becomes a Heading 1 followed by its text and images.",
+  "app": "ebook",
+  "why": {
+    "h2": "Why convert EPUB to Word",
+    "text": "An e-book is made for reading, not editing. As a Word document you can correct the text, quote from it, reformat it or reuse it in your own work, in any word processor.",
+    "src": ["general: EPUB as a reading format; DOCX, ISO/IEC 29500"]
+  },
+  "steps": [
+    {
+      "title": "Choose your EPUB",
+      "text": "Press **Open E-book** on this page, then pick the `.epub` file, or drop it on the GladOffice window.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "docs/spec/viewers.md › Shell",
+        "apps/web/src/file-kind.ts ebook"
+      ]
+    },
+    {
+      "title": "Save as Word, or edit it now",
+      "text": "Choose File › Save As and pick **Word Document (.docx)**. To edit at once instead, press **Edit as a document**: the book opens as a new document in the [Document app](apps/doc).",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_docx",
+        "packages/ebook/src/locales/en.ts editAsDocument",
+        "docs/spec/viewers.md › E-book"
+      ]
+    },
+    {
+      "title": "Choose where to save",
+      "text": "Save the DOCX.",
+      "src": ["docs/spec/viewers.md › The viewer frame"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Each chapter as a Heading 1, its title taken from the table of contents or its first heading.",
+      "src": [
+        "packages/ebook/src/convert/docx.ts bookHtml",
+        "packages/ebook/src/convert/model.ts toModel titles",
+        "packages/ebook/tests/convert.test.ts a book becomes a DOCX with its chapters as headings"
+      ]
+    },
+    {
+      "text": "Headings, paragraphs, lists and tables inside the chapters.",
+      "src": [
+        "packages/ebook/src/convert/docx.ts",
+        "docs/spec/viewers.md › E-book › Save As › DOCX"
+      ]
+    },
+    {
+      "text": "JPEG, PNG and GIF images; WebP and AVIF images are turned into PNG so Word can show them.",
+      "src": ["packages/ebook/src/convert/docx.ts inlineImage"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The book's fonts, colours, spacing and layout are not kept. The text goes through Markdown on its way to Word, so it takes the document's default styles.",
+      "src": [
+        "packages/ebook/src/convert/docx.ts toDocx",
+        "docs/spec/viewers.md › E-book › Save As › DOCX"
+      ]
+    },
+    {
+      "text": "A second Heading 1 inside a chapter becomes a Heading 2, so each chapter is one Heading 1.",
+      "src": ["packages/ebook/src/convert/docx.ts bookHtml"]
+    },
+    {
+      "text": "SVG images are left out, and other images Word cannot take are replaced by their alternative text.",
+      "src": ["packages/ebook/src/convert/docx.ts bookHtml"]
+    },
+    {
+      "text": "The cover appears only if a chapter shows it, and there is no table of contents page.",
+      "src": ["packages/ebook/src/convert/docx.ts bookHtml"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does it convert EPUB books with DRM?",
+      "a": "No. Protected books are refused when you open them, with the message \"This book is protected (DRM) and cannot be opened\".",
+      "src": ["packages/ebook/src/drm.ts refusal", "packages/ebook/src/locales/en.ts protectedBook"]
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/epub-to-azw3",
+    "convert/md-to-docx",
+    "convert/pdf-to-docx",
+    "formats/epub",
+    "formats/docx"
+  ]
+}

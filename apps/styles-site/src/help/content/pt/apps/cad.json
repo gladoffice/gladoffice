@@ -1,0 +1,88 @@
+{
+  "title": "Visualizador DXF: salve em SVG, PNG ou PDF | GladOffice",
+  "description": "Veja desenhos CAD DXF no navegador: amplie, mova e oculte camadas, depois salve como SVG, PNG ou PDF vetorial. Somente leitura, sem instalar nada.",
+  "h1": "Veja desenhos DXF e salve-os como SVG, PNG ou PDF",
+  "lead": "Abra um desenho `.dxf` de um programa CAD, amplie e mova a visualização, ative ou desative camadas e salve o que vê como SVG, PNG ou PDF de uma página.",
+  "fan": ["png", "dxf", "svg", "pdf"],
+  "glance": [
+    {
+      "label": "Lê",
+      "text": "DXF ASCII e binário, de R12 a 2018"
+    },
+    {
+      "label": "Novo documento",
+      "text": "Nenhum. O app Desenho CAD abre um arquivo; seu link pede que você escolha um"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "move",
+      "title": "Zoom e movimentação",
+      "text": "A roda do mouse e o gesto de pinça ampliam em torno do ponteiro, arrastar move a visualização e **Ajustar** ou a tecla `0` mostra o desenho inteiro novamente."
+    },
+    {
+      "glyph": "layers",
+      "title": "Ative ou desative camadas",
+      "text": "**Camadas** lista cada camada com uma caixa de seleção. Camadas congeladas ou desativadas no arquivo começam desmarcadas."
+    },
+    {
+      "glyph": "sun-moon",
+      "title": "Fundo escuro ou claro",
+      "text": "O desenho abre sobre um fundo escuro, como nos programas CAD, e um botão muda para branco. A cor 7 e as cores próximas à do fundo são desenhadas na tonalidade oposta para continuarem visíveis."
+    },
+    {
+      "glyph": "palette",
+      "title": "As cores do próprio desenho",
+      "text": "As cores vêm de cada entidade, de sua camada ou de seu bloco, do índice de cores do AutoCAD ou de cor verdadeira."
+    },
+    {
+      "glyph": "drafting-compass",
+      "title": "Linhas, curvas, texto e blocos",
+      "text": "São desenhadas linhas, polilinhas, arcos, círculos, elipses, splines, preenchimentos e hachuras, texto, cotas, linhas de chamada e blocos aninhados."
+    },
+    {
+      "glyph": "languages",
+      "title": "Texto em páginas de código antigas",
+      "text": "O texto salvo em uma página de código antiga, identificada no cabeçalho do arquivo, é lido nessa página de código em vez de virar caracteres estranhos."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Salve como SVG, PNG ou PDF",
+      "text": "Salvar Como grava as camadas visíveis, sobre o fundo escolhido, com as cores reais das linhas. O PDF tem uma página vetorial de tamanho A3. O PNG tem 4096 px no lado maior."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Só o espaço de modelo; layouts do espaço de papel não são mostrados."
+        },
+        {
+          "text": "Sólidos 3D, malhas, imagens, janelas de visualização e objetos proxy são ignorados."
+        },
+        {
+          "text": "Todas as linhas são desenhadas com espessura mínima; espessuras e padrões de tipo de linha não são representados."
+        },
+        {
+          "text": "Sem medição, seleção ou edição."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso abrir um arquivo DWG?",
+      "a": "Não. DWG é um formato fechado, então arquivos `.dwg` não são abertos. Primeiro salve o desenho como DXF no seu programa CAD."
+    },
+    {
+      "q": "Por que parte do texto não aparece no meu PDF?",
+      "a": "O PDF grava o texto em Helvetica, que só abrange caracteres da Europa Ocidental. Os demais textos são omitidos do PDF, e um aviso informa isso. Salve como SVG ou PNG para mantê-los."
+    },
+    {
+      "q": "Por que o app informa que meu desenho é grande demais para ser exibido?",
+      "a": "Um arquivo com mais de 64 MB, ou com mais de 2,000,000 entidades após expandir seus blocos, não é desenhado. Elimine os blocos não utilizados no seu programa CAD ou salve apenas parte do desenho."
+    }
+  ],
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
+}

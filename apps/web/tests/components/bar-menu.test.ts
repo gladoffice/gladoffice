@@ -154,7 +154,7 @@ it('the Menu opens on hover and its submenu on hovering its row', () => {
   expect(submenu.hidden).toBe(false)
   expect([...submenu.querySelectorAll('a')].map((link) => link.textContent)).toEqual([
     'Styles',
-    'Knowledge',
+    'Help',
     'Licenses',
     'Privacy',
     'About',

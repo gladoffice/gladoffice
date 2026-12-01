@@ -1,0 +1,78 @@
+{
+  "title": "OTF-bestand: OpenType-lettertypen bekijken | GladOffice",
+  "description": "OTF is het OpenType-lettertypeformaat van Adobe en Microsoft, meestal met PostScript-contouren (CFF). Bekijk OTF gratis in je browser en zet het om naar WOFF2.",
+  "h1": "OTF",
+  "name": "OpenType-lettertype",
+  "lead": "Een OTF-bestand is een OpenType-lettertype, meestal met CFF-contouren in PostScript-stijl. Je kunt het op elk gangbaar besturingssysteem installeren; het is geschikt voor drukwerk en ontwerp.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.otf`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`font/otf`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "Microsoft en Adobe"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Een sfnt-lettertype waarvan de contouren meestal in een `CFF `- of `CFF2`-tabel staan (kubische krommen)"
+    },
+    {
+      "label": "Standaard",
+      "value": "ISO/IEC 14496-22 (Open Font Format)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een OTF-bestand?",
+      "paragraphs": [
+        "OpenType breidt TrueType uit. Het behoudt dezelfde tabelstructuur en voegt PostScript-contouren en tabellen voor geavanceerde typografie toe: ligaturen, kleinkapitalen, uithangende cijfers, alternatieve letters en ondersteuning voor complexe schriften.",
+        "De extensie `.otf` duidt meestal op CFF-contouren, opgebouwd uit kubische krommen zoals in PostScript-lettertypen. Een bestand dat begint met de tag `OTTO` heeft CFF-contouren; een OpenType-lettertype met TrueType-contouren eindigt vaak op `.ttf`."
+      ]
+    },
+    {
+      "h2": "Waar OTF wordt gebruikt",
+      "paragraphs": [
+        "Lettertype-uitgevers en ontwerpprogramma's leveren lettertypen vaak als OTF, en veel opensource-lettertypefamilies bieden zowel OTF- als TTF-bestanden. Browsers kunnen OTF laden, maar voor een website is gecomprimeerde WOFF2 een betere keuze: zie [OTF naar WOFF2](convert/otf-to-woff2)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Toont namen, licentie, glyphs en variabele assen van het lettertype en slaat het op als WOFF2 of opnieuw als OTF. Zet CFF-contouren niet om naar TrueType."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Contourkrommen", "Gecomprimeerd", "Gebruik"],
+    "rows": [
+      {
+        "label": "OTF (CFF)",
+        "cells": ["Kubisch", "Nee", "Installatie op een computer, drukwerk en ontwerp"]
+      },
+      {
+        "label": "TTF",
+        "cells": ["Kwadratisch", "Nee", "Installatie op een computer"]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["Beide", "Ja, Brotli", "Websites"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Hoe zie ik welke OpenType-functies een lettertype heeft?",
+      "a": "De app Lettertype toont geen OpenType-functies zoals ligaturen of kleinkapitalen. Je ziet de namen, licentie, het aantal glyphs, schriften, variabele assen en elk toegewezen teken."
+    },
+    {
+      "q": "Is OTF beter dan TTF?",
+      "a": "Geen van beide is voor elk gebruik beter. Ze bevatten hetzelfde soort lettertypegegevens; het verschil is hoe de contouren worden getekend. Gebruik het bestand dat de maker levert en WOFF2 op het web."
+    }
+  ],
+  "related": ["formats/ttf", "formats/woff2", "formats/woff"]
+}

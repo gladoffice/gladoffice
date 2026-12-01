@@ -1,0 +1,119 @@
+{
+  "title": "JSON-bestand: wat het is, openen en omzetten | GladOffice",
+  "description": "JSON is het gegevensformaat van het web. Open .json met markering, zet om naar YAML, TOML, XML of CSV of open een lijst records als spreadsheet.",
+  "h1": "JSON",
+  "name": "JavaScript Object Notation",
+  "lead": "JSON bewaart gegevens als tekst: objecten met benoemde waarden, lijsten, tekenreeksen, getallen, true, false en null. Programma's en webdiensten gebruiken het om gegevens uit te wisselen.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.json`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/json`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "Douglas Crockford, vanuit de objectsyntaxis van JavaScript"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "UTF-8-tekst"
+    },
+    {
+      "label": "Standaard",
+      "value": "RFC 8259 en ECMA-404"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een JSON-bestand is",
+      "paragraphs": [
+        "Een JSON-bestand bevat één waarde, meestal een object tussen accolades of een lijst tussen vierkante haken. Namen en tekenreeksen staan tussen dubbele aanhalingstekens. JSON heeft geen opmerkingen of afsluitende komma's, dus een bestand daarmee wordt niet door strikte lezers ontleed.",
+        "Web-API's antwoorden in JSON en veel programma's bewaren hun instellingen erin: `package.json` in JavaScript-projecten, editorinstellingen en exports uit apps en databases."
+      ]
+    },
+    {
+      "h2": "Wat Code en tekst met JSON doet",
+      "list": [
+        {
+          "text": "Markeert sleutels, tekenreeksen, getallen en haken en koppelt haken terwijl je door het bestand gaat."
+        },
+        {
+          "text": "Bestand › Opslaan als… zet het bestand om naar YAML, TOML, XML of CSV. De JSON wordt eerst gelezen; als die niet kan worden ontleed, wordt niets geschreven en toont de statusregel de parsermelding."
+        },
+        {
+          "text": "CSV heeft een lijst records nodig: een array van objecten of arrays, of een object waarvan de enige lijst zo'n lijst is. De kop bevat elke sleutel in de volgorde waarin die voor het eerst voorkomt en geneste waarden worden geschreven als JSON-tekst."
+        },
+        {
+          "text": "TOML heeft een object bovenaan nodig en `null`-waarden worden weggelaten omdat TOML die niet heeft. In XML worden `@name`-sleutels attributen en wordt `#text` de tekst van het element."
+        }
+      ]
+    },
+    {
+      "h2": "JSON openen als spreadsheet",
+      "paragraphs": [
+        "Kies Bestand › Openen met › Spreadsheet om een JSON-lijst met records als werkblad te zien. Een array van objecten, een array van arrays of een object met een lijst `rows` wordt één werkblad met een koprij. Opslaan schrijft opnieuw JSON. Andere JSON opent daar niet en toont \"Deze JSON is geen tabel\"; die opent wel in Code en tekst."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Opent het standaard, met markering."
+    },
+    {
+      "app": "sheet",
+      "text": "Toont een lijst records als werkblad en slaat die terug op als JSON."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Opmerkingen", "Leesbaarheid", "Gangbaar gebruik"],
+    "rows": [
+      {
+        "label": "JSON",
+        "cells": [
+          "Nee",
+          "Haken en aanhalingstekens",
+          "Web-API's, gegevensuitwisseling, instellingen"
+        ]
+      },
+      {
+        "label": "YAML",
+        "cells": [
+          "Ja",
+          "Inspringing, weinig aanhalingstekens",
+          "Configuratie, CI-pijplijnen, Kubernetes"
+        ]
+      },
+      {
+        "label": "TOML",
+        "cells": [
+          "Ja",
+          "Secties en regels key = value",
+          "Configuratiebestanden zoals `pyproject.toml`"
+        ]
+      },
+      {
+        "label": "XML",
+        "cells": ["Ja", "Tags met attributen", "Documenten, feeds, oudere gegevensuitwisseling"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Nee", "Eén rij per regel", "Tabellen met records"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kan Code en tekst JSON opmaken of valideren?",
+      "a": "Er is geen opmaakknop. Opslaan als een ander formaat leest de JSON eerst en toont bij ongeldige JSON de parsermelding met de regel, zonder iets te schrijven."
+    },
+    {
+      "q": "Waarom wordt mijn JSON-bestand niet omgezet?",
+      "a": "Het kan een opmerking, afsluitende komma of enkele aanhalingstekens bevatten, die JSON niet toestaat. Voor CSV moeten de gegevens een lijst records zijn; voor TOML een object op het hoogste niveau."
+    }
+  ],
+  "related": ["formats/yaml", "formats/toml", "formats/xml", "formats/csv", "formats/ipynb"]
+}

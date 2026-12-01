@@ -1,0 +1,111 @@
+{
+  "title": "Word-Dokumente kostenlos im Browser bearbeiten | GladOffice",
+  "description": "Word-Dokumente im Browser schreiben und bearbeiten. DOCX, DOC, ODT und RTF öffnen, Änderungen verfolgen, PDF, HTML, EPUB exportieren. Ohne Upload oder Konto.",
+  "h1": "Word-Dokumente im Browser schreiben und bearbeiten",
+  "lead": "Öffnen Sie DOCX-, DOC-, ODT- und RTF-Dateien, bearbeiten Sie sie mit Kommentaren und Änderungsverfolgung und exportieren Sie PDF, Webseiten und E-Books.",
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
+  "glance": [
+    {
+      "label": "Alte Formate",
+      "text": "`doc`, `odt` und `rtf` laufen über den etwa 35 MB großen Dokumentkonverter. Er wird beim ersten Öffnen oder Speichern einer solchen Datei heruntergeladen und für die Offline-Nutzung aufbewahrt"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "Word-Dateien öffnen und speichern",
+      "text": "DOCX, DOCM, DOTX und DOTM lassen sich im eigenen Format öffnen und speichern. Unbearbeitete Dateiteile bleiben unverändert. Jeder Speichervorgang endet mit einer Reparatur für die Office-Kompatibilität. Makros in DOCM oder DOTM bleiben beim Speichern erhalten, werden aber nie ausgeführt. „Speichern unter“ warnt, bevor sie beim Wechsel zu DOCX verloren gehen."
+    },
+    {
+      "glyph": "history",
+      "title": "Altes Word, OpenDocument und RTF",
+      "text": "DOC-, ODT- und RTF-Dateien werden in ihrem eigenen Format geöffnet und zurückgespeichert. Datei › Speichern unter… wandelt zwischen ihnen und DOCX um. DOC, ODT und RTF werden nur aufgeführt, wenn der Konverter in Ihrem Browser laufen kann."
+    },
+    {
+      "glyph": "download",
+      "title": "PDF, Bilder, Webseiten und E-Books exportieren",
+      "text": "Datei › PDF exportieren erstellt ein PDF mit auswählbarem Text und einem Lesezeichen je Überschrift. „Seiten als Bilder exportieren…“ schreibt pro Seite ein PNG. Mit Datei › Exportieren erstellen Sie eine HTML-Seite, einen Website-Ordner oder ein EPUB-Buch."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Kommentare, Änderungsverfolgung und Vergleichen",
+      "text": "Schreiben und beantworten Sie Kommentare. Zeichnen Sie Bearbeitungen mit der Änderungsverfolgung auf und nehmen Sie sie einzeln oder gesammelt an oder lehnen Sie sie ab. Mit „Vergleichen“ sehen Sie Absatz für Absatz die Unterschiede zu einem anderen Dokument. Für den Vergleich mit einem früheren Speicherstand desselben Dokuments wählen Sie diesen unter Datei › Versionsverlauf… aus und klicken auf **Mit aktueller Version vergleichen**."
+    },
+    {
+      "glyph": "book-open",
+      "title": "Referenzen",
+      "text": "Fügen Sie ein Inhaltsverzeichnis aus Ihren Überschriften, Fußnoten, Endnoten, Beschriftungen, Quellenangaben mit Literaturverzeichnis und ein Stichwortverzeichnis ein."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Seitenlayout und Gestaltung",
+      "text": "Abschnitte können unterschiedliche Papierformate, Seitenränder und Seitenausrichtungen haben. Spalten, Umbrüche, Kopf- und Fußzeilen mit Seitenzahlen, Seitenfarbe, Rahmen und Wasserzeichen erscheinen wie im Ausdruck. Unter **Entwurf** ändern Sie Design, Farben und Schriften des Dokuments. **DESIGN.md importieren…** übernimmt sie aus einer Designdatei."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabellen, Bilder, Formen und Formeln",
+      "text": "Unter **Einfügen** ergänzen Sie Tabellen, Bilder, Diagramme, Formen, WordArt, Textfelder, Initialen, Deckblätter, Symbole, Links, Lesezeichen und Querverweise sowie Zeichnungen und Symbole aus der Bibliothek **SVG-Grafiken**. Formeln geben Sie in LaTeX ein. Sie werden in Cambria Math dargestellt, falls die Schrift installiert ist, andernfalls in STIX Two Math, einer von GladOffice bereitgestellten Mathematikschrift."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Hintergründe entfernen und Bilder bearbeiten",
+      "text": "Wählen Sie ein Bild und dann Bildformat › **Hintergrund entfernen**. **Mit einem Klick entfernen** erkennt das Motiv mit U²-Net, einem kleinen KI-Modell auf Ihrem Gerät, und macht den Rest transparent. **Nach Farbe** entfernt eine angeklickte Farbe. Das Modell (etwa 5 MB) wird einmal von der GladOffice-Website geladen und funktioniert danach offline. **Bild bearbeiten** öffnet das Bild in der [Bild-App](apps/image) über der Seite."
+    },
+    {
+      "glyph": "highlighter",
+      "title": "Zeichnen und lesen",
+      "text": "Unter **Zeichnen** finden Sie Stift, Textmarker und Radierer für Freihandzeichnungen. Unter **Ansicht** wechseln Sie zwischen Drucklayout, Weblayout, Gliederung, Lesemodus und Seitenvorschau. Sie können den Navigationsbereich, ein Lineal, Gitternetzlinien oder ein geteiltes Fenster einblenden."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Kennwörter und Bearbeitungsschutz",
+      "text": "DOCX-, DOCM-, DOTX- und DOTM-Dateien, die mit Word ab 2007 oder mit LibreOffice verschlüsselt wurden, werden nach Eingabe des Kennworts im Browser entschlüsselt. Beim Speichern bleibt das Kennwort erhalten. Andere Verschlüsselungsverfahren werden abgelehnt. Unter Überprüfen › Dokument schützen beschränken Sie die Bearbeitung auf nachverfolgte Änderungen, Kommentare, das Ausfüllen von Formularen oder stellen Sie das Dokument auf „Schreibgeschützt“. Sie können ein Änderungskennwort festlegen und Autor sowie Organisation aus der Datei entfernen."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Verborgene Daten prüfen und entfernen",
+      "text": "**Datei › Dokument prüfen…** zeigt, was die Datei neben dem Text enthält: Angaben zum Autor und weitere Eigenschaften, Kommentare, nachverfolgte Änderungen, ausgeblendeten Text, Dokumentvariablen, benutzerdefiniertes XML, Standortdaten in Fotos und Verknüpfungen zu anderen Dateien. Wählen Sie vor der Freigabe aus, was entfernt werden soll, und klicken Sie auf Entfernen. Nachverfolgte Änderungen werden angenommen, nicht verworfen."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Markdown, HTML und Text als Dokumente",
+      "text": "Öffnen Sie eine Markdown-, HTML- oder Klartextdatei mit Datei › Öffnen mit › Dokument, um sie wie ein Word-Dokument zu bearbeiten. Speichern schreibt die Datei in ihrem eigenen Format zurück. Eine HTML-Seite wird als schlichtes, semantisches HTML zurückgeschrieben."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "KI-Assistent",
+      "text": "Sobald Sie den Schlüssel Ihres KI-Anbieters hinterlegen, erscheint der Assistent. Er schreibt, übersetzt, erledigt Kommentare und fasst Überarbeitungen zusammen. Seine Änderungen lassen sich wie Ihre eigenen rückgängig machen. Auch ein von Ihnen gestarteter Agent wie Claude Code oder Codex kann das geöffnete Dokument über MCP oder die Befehlszeile bearbeiten. „Hintergrund entfernen“ braucht beides nicht: Das Modell gehört zur App."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Word-Dateien öffnen",
+      "paragraphs": [
+        "Die App Dokument berechnet das Seitenlayout selbst in Ihrem Browser. Seitenumbrüche können an anderen Stellen liegen als in Word, meist wenn eine im Dokument genannte Schrift auf Ihrem Gerät fehlt.",
+        "Fehlende Office-Schriften wie Calibri oder Cambria werden durch breitenkompatible Schriften ersetzt. Die Schriftliste zeigt sowohl die auf jedem Computer gleich aussehenden GladOffice-Schriften als auch die Schriften auf Ihrem Gerät."
+      ]
+    },
+    {
+      "h2": "Speichern und exportieren",
+      "paragraphs": [
+        "Datei › PDF exportieren und Drucken schreiben die Seiten genau wie in der Seitenvorschau. Ein Dokument mit 38 Seiten wird auf einem sonst nicht ausgelasteten Computer in etwa fünf Sekunden als PDF exportiert.",
+        "Die PDF-Lesezeichen folgen den Überschriften der Ebenen 1 bis 6 und sind entsprechend verschachtelt. Beim Öffnen sind sie eingeblendet. Überschriften in Tabellen, Textfeldern, Kopf- und Fußzeilen erhalten keine Lesezeichen. Für die Stapelkonvertierung deaktivieren Sie sie unter Einstellungen › **Lesezeichen aus Überschriften**.",
+        "Ein SVG-Bild wird wie in Word gespeichert: als Zeichnung mit einer PNG-Kopie für ältere Programme. Animierte SVG-Bilder erscheinen als Standbild.",
+        "Nur Word-Formate behalten das Kennwort. Speichern Sie eine geschützte Datei in einem anderen Format, wird sie ohne Kennwort geschrieben. Die App weist darauf hin."
+      ]
+    },
+    {
+      "h2": "Zusammenspiel mit anderen Apps",
+      "paragraphs": [
+        "Klicken Sie ein Bild rechts an und wählen Sie **Bild in neuem Tab bearbeiten**, um es in einem eigenen Tab der [Bild-App](apps/image) zu bearbeiten. Beim Speichern wird das Bild im Dokument aktualisiert. Bei SVG-Bildern öffnet **Im SVG-Vektorgrafik-Editor bearbeiten** die Zeichnung auf dieselbe Weise in der [SVG-App](apps/svg)."
+      ]
+    },
+    {
+      "h2": "Grenzen",
+      "paragraphs": [
+        "Ein sehr großes Dokument öffnet sich im Lesemodus. Drücken Sie Esc zum Bearbeiten. In großen Dokumenten wird die Rechtschreibung während der Eingabe erst geprüft, wenn Sie dies unter Überprüfen › Rechtschreibung einschalten."
+      ]
+    }
+  ],
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
+}

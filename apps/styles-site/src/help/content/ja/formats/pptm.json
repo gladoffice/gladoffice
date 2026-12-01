@@ -1,0 +1,77 @@
+{
+  "title": "PPTMファイルとは？マクロ有効PowerPointの開き方 | GladOffice",
+  "description": "PPTMはVBAマクロを格納できるPowerPointプレゼンテーションです。中身を知り、ブラウザーで無料で開いて編集し、形式を保って保存できます。",
+  "h1": "PPTM",
+  "name": "PowerPointマクロ有効プレゼンテーション",
+  "lead": "PPTMはVBAマクロも格納できるPPTXです。PowerPointは、資料にコードが含まれることがわかるように別の拡張子を使います。",
+  "facts": [
+    {
+      "label": "拡張子",
+      "value": "`.pptm`"
+    },
+    {
+      "label": "メディアタイプ",
+      "value": "`application/vnd.ms-powerpoint.presentation.macroEnabled.12`"
+    },
+    {
+      "label": "開発元",
+      "value": "Microsoft"
+    },
+    {
+      "label": "初版公開",
+      "value": "PowerPoint 2007と同時の2007年"
+    },
+    {
+      "label": "ファイルの種類",
+      "value": "XMLパーツとVBAプロジェクトパーツを格納するZIPパッケージ"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PPTMファイルとは",
+      "paragraphs": [
+        "PowerPoint 2007以降、マクロを含む資料はPPTMで保存する必要があり、通常の[PPTX](formats/pptx)には格納できません。スライド、マスター、メディアの保存方法はどちらも同じです。マクロは追加のパーツ`ppt/vbaProject.bin`に格納します。"
+      ]
+    },
+    {
+      "h2": "GladOfficeでのPPTMの扱い",
+      "paragraphs": [
+        "[プレゼンテーションアプリ](apps/slides)はPPTXと同様にPPTMを開きますが、マクロは決して実行しません。タブには`.pptm`の名前が残り、「保存」でも「名前を付けて保存」でもマクロ有効形式が維持されるため、プレゼンテーションの名前だけが`.pptx`に変わることはありません。`.pptx`をはじめ、PPTM以外の形式を選ぶとマクロは除外され、保存前に「この形式ではマクロは保存されません。」と表示されます。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "資料を開いて編集、発表し、マクロを含むPPTMとして保存できます。PDF、画像、動画、HTMLに書き出せます。"
+    }
+  ],
+  "compare": {
+    "columns": ["形式", "マクロの格納", "開いたときの形式"],
+    "rows": [
+      {
+        "label": "PPTM",
+        "cells": ["可能", "プレゼンテーション"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["不可", "プレゼンテーション"]
+      },
+      {
+        "label": "PPSX",
+        "cells": ["不可", "スライドショー"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "GladOfficeはPPTM内のマクロを実行しますか？",
+      "a": "いいえ。GladOfficeにはVBAエンジンがありません。マクロはファイルに残るため、PowerPointで再び開けば引き続き使えます。"
+    },
+    {
+      "q": "PPTMファイルは危険ですか？",
+      "a": "マクロはプログラムなので、PowerPointで開くPPTMは信頼できる相手からのものに限り、確認が表示されてもマクロは無効のままにしてください。GladOfficeで閲覧してもマクロは実行されません。"
+    }
+  ],
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
+}

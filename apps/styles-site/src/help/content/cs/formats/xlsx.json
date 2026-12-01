@@ -1,0 +1,100 @@
+{
+  "title": "Soubor XLSX: co to je, otevření a převod | GladOffice",
+  "description": "XLSX je formát sešitů Excel od Excel 2007. Zjistěte, co obsahuje, otevřete a upravte ho zdarma v prohlížeči a převeďte na PDF, CSV nebo ODS.",
+  "h1": "XLSX",
+  "name": "Sešit Office Open XML",
+  "lead": "XLSX je standardní formát Microsoft Excel. Jeden soubor obsahuje listy buněk, vzorce, formátování, grafy a tabulky.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.xlsx`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`"
+    },
+    {
+      "label": "Autor",
+      "value": "Microsoft, standardizovaný Ecma a ISO"
+    },
+    {
+      "label": "První vydání",
+      "value": "2007, s Excel 2007"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Archiv ZIP s částmi XML"
+    },
+    {
+      "label": "Velikost listu",
+      "value": "1 048 576 řádků × 16 384 sloupců"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor XLSX",
+      "paragraphs": [
+        "XLSX nahradil binární formát XLS s příchodem Excel 2007. Patří do Office Open XML, otevřeného standardu zveřejněného jako ECMA-376 a ISO/IEC 29500, takže ho umí číst a zapisovat mnoho programů kromě Excelu.",
+        "Soubor XLSX nemůže obsahovat makra. Sešit s makry se místo něj ukládá jako [XLSM](formats/xlsm)."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`, který vypisuje typ každé části."
+        },
+        {
+          "text": "`xl/workbook.xml`, seznam listů a definovaných názvů."
+        },
+        {
+          "text": "`xl/worksheets/sheet1.xml` a další, jedna část na list s jeho buňkami a vzorci."
+        },
+        {
+          "text": "`xl/sharedStrings.xml`, text buněk uložený jednou a sdílený."
+        },
+        {
+          "text": "`xl/styles.xml` pro formáty čísel, písma, výplně a ohraničení a další části pro grafy, obrázky, tabulky a kontingenční tabulky."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Otevírá, upravuje a ukládá sešit jako `.xlsx`. Soubor › Uložit jako… zapíše aktivní list jako CSV, TSV nebo JSON, případně celý sešit jako `.xls` či `.ods` přes převodník dokumentů. Soubor › Exportovat do PDF… uloží PDF z aktivního listu a Exportovat HTML… webovou stránku se všemi listy. Při slučování v aplikaci PDF se XLSX (i XLSM, XLS, ODS či CSV) převede na stejné stránky jako při exportu aktivního listu do PDF z aplikace Tabulka."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Uvnitř", "Makra", "Vhodné pro"],
+    "rows": [
+      {
+        "label": "XLSX",
+        "cells": ["ZIP s částmi XML", "Ne", "Sešity ke sdílení a úpravám"]
+      },
+      {
+        "label": "XLSM",
+        "cells": ["ZIP s částmi XML", "Ano", "Sešity s makry VBA"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["Binární soubor", "Ano", "Excel 97 až 2003"]
+      },
+      {
+        "label": "ODS",
+        "cells": ["ZIP s částmi XML", "Ano", "Uživatelé LibreOffice a OpenDocument"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Prostý text", "Ne", "Přenos dat mezi programy"]
+      }
+    ]
+  },
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
+  "faq": [
+    {
+      "q": "Proč se můj soubor XLSX otevírá jako archiv ZIP?",
+      "a": "Některé systémy ho při ztrátě či změně přípony zobrazují jako ZIP, kterým ve skutečnosti je. Přejmenujte ho tak, aby končil na `.xlsx`, a otevřete ho znovu."
+    }
+  ]
+}

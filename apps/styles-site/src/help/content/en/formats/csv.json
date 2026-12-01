@@ -1,0 +1,154 @@
+{
+  "title": "CSV file: what it is and how to open or convert it | GladOffice",
+  "description": "CSV is plain text with one record per line and commas between fields. Open large CSV files free in your browser, edit them and save as CSV, XLSX or PDF.",
+  "h1": "CSV",
+  "name": "Comma-separated values",
+  "lead": "CSV is the simplest table format: plain text, one row per line, fields separated by commas. Almost every program can read and write it.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.csv`",
+      "src": ["apps/web/src/file-kind.ts editors sheets"]
+    },
+    {
+      "label": "Media type",
+      "value": "`text/csv`",
+      "src": [
+        "apps/web/src/file-kind.ts mime map",
+        "general: RFC 4180, IANA media type registration"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 4180 (2005) describes the common form",
+      "src": ["general: RFC 4180, Common Format and MIME Type for CSV Files"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Plain text",
+      "src": ["general: RFC 4180"]
+    },
+    {
+      "label": "Holds",
+      "value": "One table of values, no formatting or formulas",
+      "src": ["general: RFC 4180", "docs/spec/editors.md › Spreadsheet › CSV and TSV Save"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a CSV file is",
+      "paragraphs": [
+        "Each line of a CSV file is a row, and commas separate the fields. A field that contains a comma, a quote or a line break is put in double quotes, and a quote inside it is written twice.",
+        "There is no single CSV standard. RFC 4180 describes the common form, but programs differ in the delimiter (a semicolon in many European versions of Excel), the character set and the line endings."
+      ],
+      "src": [
+        "general: RFC 4180",
+        "general: Excel list separator and regional settings, Microsoft documentation"
+      ]
+    },
+    {
+      "h2": "How GladOffice reads a CSV",
+      "list": [
+        {
+          "text": "The delimiter is found for you: comma, semicolon or tab. A first line `sep=;`, which Excel writes, names it directly.",
+          "src": [
+            "packages/xlsx-gateway/src/gateway/csv-import.ts DELIMITERS SEP_DECLARATION",
+            "docs/spec/editors.md › Spreadsheet › Large CSVs"
+          ]
+        },
+        {
+          "text": "The character set is detected from the first megabyte: a byte-order mark, UTF-8 or UTF-16, then GB18030, Shift_JIS, Big5, EUC-KR or Windows-1252.",
+          "src": [
+            "packages/platform/src/text.ts LegacyEncodingName",
+            "docs/spec/editors.md › Spreadsheet › Large CSVs"
+          ]
+        },
+        {
+          "text": "Plain numbers become numbers. Leading zeros (`007`), a `+` sign and integers longer than 15 digits stay text, so codes, phone numbers and IDs survive. Dates stay text.",
+          "src": [
+            "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value",
+            "packages/xlsx-gateway/src/gateway/csv-import.ts isNumericCell"
+          ]
+        },
+        {
+          "text": "Up to 1,048,576 rows and 16,384 columns open, as in Excel. When a file is longer, the app opens the first rows and says so.",
+          "src": [
+            "docs/spec/editors.md › Spreadsheet › Large CSVs",
+            "e2e/web/sheets-formats.spec.ts a CSV longer than a sheet opens its first 1,048,576 rows and says so"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "How GladOffice saves a CSV",
+      "paragraphs": [
+        "Save writes the file back as CSV: the displayed values of the active sheet, in UTF-8 with a byte-order mark and Windows line endings, which Excel reads correctly. If the workbook has more than plain values (formulas, formatting, more sheets), the app first asks whether to keep CSV or save as `.xlsx`.",
+        "Data › From Text/CSV imports a CSV into the current selection of another workbook, up to 50,000 cells."
+      ],
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › CSV and TSV Save",
+        "apps/sheets/src/renderer/csv-export.ts csvFromDisplayRows",
+        "apps/sheets/src/renderer/i18n/app/en.ts appDelimitedSaveBody appFromTextCsvTitle appCsvTooLarge"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Opens a CSV as a sheet, saves it back as CSV, saves it as `.xlsx`, JSON, `.xls` or `.ods`, and exports a PDF, TSV or web page. File › Open with › Code & Text shows the raw text.",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices delimited",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
+        "apps/sheets/src/chrome/Chrome.svelte extraItems",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats (JSON)",
+        "apps/sheets/src/chrome/Chrome.svelte appMenuExportHtml",
+        "docs/spec/conversions.md › 6. Sheets: JSON and HTML"
+      ]
+    },
+    {
+      "app": "text",
+      "text": "Through File › Open with › Code & Text: edits the raw text beside a table preview of the first 2,000 rows (semicolon CSV too), reads legacy encodings such as Windows-1252 or Shift-JIS, and converts it to JSON, YAML or XML with File › Save As…. See [CSV to JSON](convert/csv-to-json).",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices delimited",
+        "docs/spec/editors.md › Code & Text › Preview",
+        "apps/code/src/preview.ts parseDelimited TABLE_PREVIEW_ROWS",
+        "apps/code/src/save-formats.ts targets",
+        "docs/spec/conversions.md §1"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Delimiter", "Formatting and formulas", "Tables per file"],
+    "rows": [
+      {
+        "label": "CSV",
+        "cells": ["Comma (sometimes semicolon)", "No", "One"]
+      },
+      {
+        "label": "TSV",
+        "cells": ["Tab", "No", "One"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["None, a ZIP of XML", "Yes", "Many"]
+      }
+    ],
+    "src": ["general: RFC 4180; IANA text/tab-separated-values; ECMA-376"]
+  },
+  "faq": [
+    {
+      "q": "Why do my accented letters look wrong when I open a CSV?",
+      "a": "The file was written in one character set and read in another. GladOffice checks the first megabyte and picks the best match; when legacy character sets score the same, it prefers the one of your interface language, such as Shift_JIS for Japanese.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Large CSVs",
+        "packages/xlsx-gateway/src/gateway/csv-import.ts"
+      ]
+    },
+    {
+      "q": "How do I open a CSV that is too big for my spreadsheet program?",
+      "a": "The Spreadsheet app opens up to 1,048,576 rows per sheet. As a guide, a 45 MB CSV with a million rows showed its first cells after 6 to 8 seconds in Chrome.",
+      "src": ["docs/spec/editors.md › Spreadsheet › Large CSVs"]
+    }
+  ],
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
+}

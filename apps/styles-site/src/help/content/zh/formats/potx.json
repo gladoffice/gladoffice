@@ -1,0 +1,74 @@
+{
+  "title": "POTX文件：免费打开和使用PowerPoint模板 | GladOffice",
+  "description": "POTX是包含母版、版式和主题的PowerPoint模板。在浏览器中免费打开，以它创建新演示文稿，并保存为PPTX。",
+  "h1": "POTX",
+  "name": "PowerPoint Open XML模板",
+  "lead": "POTX是PowerPoint模板。打开时会基于其外观创建新演示文稿，模板本身保持不变。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.potx`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/vnd.openxmlformats-officedocument.presentationml.template`"
+    },
+    {
+      "label": "开发者",
+      "value": "Microsoft，标准化于ECMA-376"
+    },
+    {
+      "label": "文件类型",
+      "value": "与PPTX类似的XML部件ZIP包"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是POTX文件",
+      "paragraphs": [
+        "POTX包含幻灯片母版、版式和主题，通常还有示例幻灯片。企业用它让各份演示文稿使用相同字体、颜色和标志。内容与[PPTX](formats/pptx)相同，仅主部件的内容类型表明它是模板。"
+      ]
+    },
+    {
+      "h2": "GladOffice如何打开POTX",
+      "paragraphs": [
+        "Office将模板打开为新文档，GladOffice也一样。[演示文稿应用](apps/slides)将主部件内容类型改为演示文稿，并以新名称打开为新的未命名`.pptx`。不会写入模板文件。",
+        "GladOffice不保存`.potx`。要在GladOffice中留用一份演示文稿的外观，可选择文件 › 另存为模板，将其加入我的模板。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "根据模板创建新演示文稿，再保存为PPTX。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "打开后得到", "GladOffice可保存"],
+    "rows": [
+      {
+        "label": "POTX",
+        "cells": ["使用模板风格的新演示文稿", "不能，仅可打开"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["演示文稿本身", "可以"]
+      },
+      {
+        "label": "我的模板",
+        "cells": ["应用内模板", "可以，保存在浏览器中"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "可以编辑模板本身吗？",
+      "a": "不能保存为`.potx`：GladOffice可打开这种模板，但不写入该格式。你可以用状态栏的“幻灯片母版”按钮修改新演示文稿的母版，并保存为PPTX。"
+    },
+    {
+      "q": "会保留母版和版式吗？",
+      "a": "会。演示文稿保存基于模板原有的包，未更改的母版、版式和主题保留原XML。"
+    }
+  ],
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
+}

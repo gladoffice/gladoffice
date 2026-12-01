@@ -1,0 +1,79 @@
+{
+  "title": "File XLSM: cos'è e come aprirlo in sicurezza | GladOffice",
+  "description": "XLSM è una cartella Excel con macro VBA. Apri e modifica .xlsm gratis nel browser; le macro vengono conservate al salvataggio e mai eseguite.",
+  "h1": "XLSM",
+  "name": "Cartella di lavoro Excel con attivazione macro",
+  "lead": "XLSM è una cartella Excel con macro VBA. A parte le macro è lo stesso formato di XLSX.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.xlsm`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`application/vnd.ms-excel.sheet.macroEnabled.12`"
+    },
+    {
+      "label": "Creato da",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Prima versione",
+      "value": "2007, con Excel 2007"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Archivio ZIP di parti XML più un progetto macro binario"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file XLSM",
+      "paragraphs": [
+        "Excel 2007 ha separato le cartelle in due tipi. Un [XLSX](formats/xlsx) non contiene mai macro, quindi è sicuro da aprire. Un XLSM contiene un progetto VBA, nella parte binaria `xl/vbaProject.bin`, accanto ai normali fogli e stili.",
+        "Poiché le macro possono eseguire codice sul computer, Excel apre XLSM con macro disattivate finché non le autorizzi e molti sistemi di posta li bloccano."
+      ]
+    },
+    {
+      "h2": "Come GladOffice gestisce XLSM",
+      "paragraphs": [
+        "L'app Foglio di calcolo apre `.xlsm` e lo salva in `.xlsm`. Il progetto macro resta esattamente com'è, così le macro funzionano riaprendo il file in Excel. GladOffice non le esegue mai.",
+        "File › Salva con nome… elenca prima `.xlsm`, poi `.xlsx`, che esclude le macro. Seguono CSV, TSV e JSON, che conservano solo i valori del foglio attivo, e infine `.xls` e `.ods`, disponibili tramite il convertitore di documenti. Solo `.xlsm` e `.gladsheet` conservano le macro. Per gli altri tipi, prima del salvataggio la finestra Salva con nome avvisa: «Le macro non vengono salvate in questo formato.»"
+      ]
+    },
+    {
+      "h2": "Modelli XLTM",
+      "paragraphs": [
+        "Un `.xltm` è un modello con macro. Si apre come nuova cartella `.xlsm` e il primo Salva chiede dove collocarla."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Apre, modifica e salva `.xlsm` con macro conservate e mai eseguite. Esporta il foglio attivo in PDF, CSV o TSV e la cartella come pagina web."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Macro", "Tipo di file"],
+    "rows": [
+      {
+        "label": "XLSM",
+        "cells": ["Sì, in `xl/vbaProject.bin`", "ZIP di parti XML"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Mai", "ZIP di parti XML"]
+      },
+      {
+        "label": "XLSB",
+        "cells": ["Può contenerle", "ZIP di parti binarie"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["Può contenerle", "File binario"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
+}

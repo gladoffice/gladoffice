@@ -1,0 +1,58 @@
+{
+  "title": "Arquivo DOTX: modelo Word, abra e edite online | GladOffice",
+  "description": "DOTX é um modelo Word: estilos, configuração de página e texto inicial para novos documentos. Abra e edite modelos no navegador e salve novamente como DOTX.",
+  "h1": "DOTX",
+  "name": "Modelo Word",
+  "lead": "Um DOTX é um modelo Word. Contém estilos, configuração de página, cabeçalhos e texto inicial para novos documentos.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.dotx` (`.dotm` para um modelo com macros)"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.template`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Microsoft, padronizado pela Ecma e pela ISO"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Pacote ZIP de partes XML, igual ao DOCX, com tipo de conteúdo de modelo"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um modelo",
+      "paragraphs": [
+        "No Word, abrir um DOTX inicia um novo documento a partir dele, e o modelo permanece intacto. Empresas usam modelos para papéis timbrados, relatórios e formulários, para que todos os documentos comecem com os mesmos estilos e logotipo.",
+        "Internamente, DOTX é um pacote DOCX. Só o tipo de conteúdo principal em `[Content_Types].xml` o identifica como modelo, por isso renomear um DOCX para `.dotx` não cria um modelo funcional."
+      ]
+    },
+    {
+      "h2": "Como o GladOffice trata modelos",
+      "list": [
+        {
+          "text": "O app Documento abre o DOTX como o próprio modelo, para que você possa editá-lo. Salvar o grava novamente como DOTX."
+        },
+        {
+          "text": "Para iniciar um documento a partir dele, escolha Arquivo › Salvar Como… e selecione Documento Word (.docx). A cópia recebe um tipo de conteúdo de documento."
+        },
+        {
+          "text": "Qualquer documento pode ser salvo como modelo por Arquivo › Salvar Como… › Modelo Word (.dotx)."
+        },
+        {
+          "text": "Um DOTM mantém suas macros ao salvar, e elas nunca são executadas."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Abre e edita modelos DOTX e DOTM, salva novamente como modelos e cria novos documentos DOCX a partir deles."
+    }
+  ],
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
+}

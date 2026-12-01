@@ -1,0 +1,101 @@
+{
+  "title": "TIFF-bestand: openen en omzetten | GladOffice",
+  "description": "TIFF is een flexibel afbeeldingsformaat voor scanners, drukwerk en archieven. Open, bewerk of converteer TIFF gratis in elke browser, zonder upload.",
+  "h1": "TIFF",
+  "name": "Tagged Image File Format",
+  "lead": "TIFF is een afbeeldingsformaat voor scanners, printers, uitgevers en archieven. Eén bestand kan meerdere pagina's bevatten en elk detail bewaren.",
+  "facts": [
+    {
+      "label": "Extensies",
+      "value": "`.tif`, `.tiff`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`image/tiff`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "Aldus, nu Adobe"
+    },
+    {
+      "label": "Eerste uitgave",
+      "value": "1986"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Rasterafbeeldingen beschreven door tags, ongecomprimeerd of gecomprimeerd"
+    },
+    {
+      "label": "Standaard",
+      "value": "TIFF 6.0 (1992); TIFF/EP en TIFF/IT bouwen erop voort"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een TIFF-bestand?",
+      "paragraphs": [
+        "Een TIFF is een lijst tags die een of meer afbeeldingen beschrijven: afmetingen, kleurmodel, bitdiepte en compressie. Door die flexibiliteit werd het een gangbaar formaat voor scanners, faxen, drukwerk en fotoarchieven en de basis voor RAW-cameraformaten zoals DNG.",
+        "De meeste webbrowsers tonen geen TIFF, dus een TIFF van een scanner of drukkerij moet vaak worden omgezet voordat je het kunt delen."
+      ]
+    },
+    {
+      "h2": "Wat zit erin?",
+      "list": [
+        {
+          "text": "Een of meer pagina's (image file directories), elk met eigen afmetingen en instellingen."
+        },
+        {
+          "text": "Zwart-wit, grijswaarden, palet, RGB- of CMYK-kleur, met 1 tot 32 bits per kanaal."
+        },
+        {
+          "text": "Geen compressie, of LZW-, Deflate-, PackBits-, CCITT-fax- of JPEG-compressie."
+        }
+      ]
+    },
+    {
+      "h2": "Wat de app Afbeelding met TIFF doet",
+      "paragraphs": [
+        "De app Afbeelding leest TIFF met een eigen lezer die bij het eerste openen vanaf de website van GladOffice wordt geladen. Daardoor opent TIFF in elke browser, gecomprimeerd of niet. Een bestand met meerdere pagina's opent als de grootste pagina; de andere worden niet geopend. De editor werkt met 8 bits per kanaal.",
+        "Opslaan als TIFF schrijft één RGBA-afbeelding met transparantie, ongecomprimeerd tenzij je bij **Compressie** in Opslaan als LZW of Deflate kiest. Zonder compressie blijft elke pixel behouden, maar worden de bestanden groot. Een afbeelding van 4000 × 3000 px is ongeveer 48 MB. LZW en Deflate zijn ook verliesvrij en veel kleiner."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opent in elke browser de grootste pagina van een TIFF en slaat TIFF ongecomprimeerd op of met LZW of Deflate. Slaat een TIFF op als PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP of ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Pagina's", "Compressie", "Opent in browsers"],
+    "rows": [
+      {
+        "label": "TIFF",
+        "cells": ["Een of meer", "Geen of verliesloos, of JPEG", "Alleen Safari"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Eén", "Verliesloos", "Alle"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Veel", "Verschilt", "Alle, in de PDF-viewer"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Is TIF hetzelfde als TIFF?",
+      "a": "Ja. `.tif` en `.tiff` zijn twee schrijfwijzen van hetzelfde formaat; de app Afbeelding opent beide. Een afbeelding die vanuit een ander formaat als TIFF wordt opgeslagen krijgt `.tif`."
+    },
+    {
+      "q": "Behoudt de app Afbeelding 16-bits of CMYK-TIFF's?",
+      "a": "Nee. De app werkt in RGB met 8 bits per kanaal, dus een 16-bits of CMYK-TIFF wordt bij het openen omgezet en opgeslagen als 8-bits RGB."
+    },
+    {
+      "q": "Kan ik TIFF-bestanden rechtstreeks vanaf mijn computer openen?",
+      "a": "Ja. Als GladOffice als webapp is geïnstalleerd, kun je `.tif`- en `.tiff`-bestanden ermee openen vanuit het bestandsbeheer van je systeem."
+    }
+  ],
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
+}

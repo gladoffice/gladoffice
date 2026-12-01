@@ -1,0 +1,87 @@
+{
+  "title": "Tệp TOML: định dạng, cách mở và chuyển đổi | GladOffice",
+  "description": "TOML là định dạng cấu hình gồm các mục và dòng key = value. Mở .toml trong trình duyệt, đổi sang JSON, YAML hoặc XML. Miễn phí, không tải lên.",
+  "h1": "TOML",
+  "name": "Ngôn ngữ tối giản, rõ ràng của Tom",
+  "lead": "TOML là định dạng cấu hình trông giống INI nhưng có kiểu dữ liệu xác định: chuỗi, số, ngày, danh sách và bảng.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.toml`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Tom Preston-Werner, 2013"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Văn bản UTF-8"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "TOML v1.0.0"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp TOML là gì",
+      "paragraphs": [
+        "Tệp TOML là danh sách dòng `key = value` được nhóm dưới tiêu đề mục trong ngoặc vuông, như `[server]`. Chuỗi có dấu nháy, ngày giờ có kiểu riêng và `#` bắt đầu chú thích. TOML không có giá trị null.",
+        "Dự án Rust được mô tả trong `Cargo.toml`, dự án Python trong `pyproject.toml`; Hugo và các công cụ khác lưu thiết lập bằng TOML. Một số tệp Markdown bắt đầu bằng siêu dữ liệu TOML giữa các dòng `+++`."
+      ]
+    },
+    {
+      "h2": "Mã và văn bản xử lý TOML như thế nào",
+      "list": [
+        {
+          "text": "Mở và sửa tệp dưới dạng văn bản thuần, không tô màu cú pháp."
+        },
+        {
+          "text": "Tệp › Lưu dưới dạng… chuyển sang JSON, YAML hoặc XML. Bộ phân tích TOML chỉ được tải khi chuyển đổi; tệp không phân tích được sẽ không được ghi và thanh trạng thái hiển thị thông báo."
+        },
+        {
+          "text": "Có thể lưu tệp JSON và YAML thành TOML khi cấp cao nhất chứa một đối tượng. Giá trị null bị bỏ vì TOML không lưu được."
+        },
+        {
+          "text": "Trong tệp Markdown, siêu dữ liệu TOML giữa các dòng `+++` không xuất hiện trong bản xem trước."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Mở và lưu dưới dạng văn bản thuần."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Kiểu dữ liệu", "Lồng nhau", "Công dụng phổ biến"],
+    "rows": [
+      {
+        "label": "TOML",
+        "cells": [
+          "Chuỗi, số, ngày, danh sách, bảng",
+          "Các mục như `[a.b]`",
+          "`Cargo.toml`, `pyproject.toml`"
+        ]
+      },
+      {
+        "label": "INI",
+        "cells": [
+          "Chỉ văn bản; chương trình tự quyết định",
+          "Một cấp mục",
+          "Thiết lập ứng dụng cũ và Windows"
+        ]
+      },
+      {
+        "label": "YAML",
+        "cells": ["Chuỗi, số, danh sách, ánh xạ, null", "Thụt lề", "Quy trình CI, Kubernetes"]
+      },
+      {
+        "label": "JSON",
+        "cells": ["Chuỗi, số, danh sách, đối tượng, null", "Ngoặc", "API web, `package.json`"]
+      }
+    ]
+  },
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
+}

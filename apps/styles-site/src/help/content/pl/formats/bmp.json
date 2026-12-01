@@ -1,0 +1,69 @@
+{
+  "title": "Plik BMP: czym jest, otwieranie i konwersja | GladOffice",
+  "description": "BMP to format bitmap Windows, zwykle nieskompresowany i duży. Poznaj zawartość, otwieraj, edytuj, zapisuj i konwertuj BMP bezpłatnie w przeglądarce.",
+  "h1": "BMP",
+  "name": "Bitmapa Windows",
+  "lead": "BMP to prosty format bitmap Windows. Zwykle zapisuje każdy piksel bez kompresji, więc pliki są duże, ale łatwe do odczytu.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.bmp`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`image/bmp`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Obraz rastrowy, zwykle nieskompresowany"
+    },
+    {
+      "label": "Inna nazwa",
+      "value": "DIB (bitmapa niezależna od urządzenia)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik BMP",
+      "paragraphs": [
+        "BMP zaczyna się od krótkiego nagłówka pliku i nagłówka informacyjnego z rozmiarem oraz liczbą bitów na piksel, po których następują wiersze pikseli, zwykle od dołu do góry. Piksele mogą używać 1, 4 lub 8 bitów z paletą kolorów albo 16, 24 lub 32 bitów koloru bezpośredniego. Istnieje prosta kompresja długości serii, ale rzadko się jej używa.",
+        "Ponieważ nic nie jest skompresowane, BMP 1920 × 1080 px przy 24 bitach zajmuje około 6 MB, podczas gdy ten sam obraz jako PNG jest zwykle znacznie mniejszy. BMP nadal tworzą niektóre starsze programy Windows, skanery i maszyny."
+      ]
+    },
+    {
+      "h2": "Co aplikacja Obraz robi z BMP",
+      "paragraphs": [
+        "Aplikacja Obraz otwiera BMP dekoderem przeglądarki, który ma każda aktualna przeglądarka, i pozwala edytować go jak każdy obraz. Zapisz ponownie zapisuje BMP, a Plik › Zapisz jako… oferuje **Obraz BMP (.bmp)** dla dowolnego obrazu: zobacz [PNG na BMP](convert/png-to-bmp) i [JPG na BMP](convert/jpg-to-bmp).",
+        "BMP zapisywany przez aplikację Obraz jest 32-bitowy, z kanałem alfa i bez kompresji, więc zachowuje przezroczystość i każdy piksel, ale jest duży. Zapisz jako PNG, aby uzyskać te same piksele w znacznie mniejszym pliku."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Otwiera i edytuje BMP, zapisuje jako 32-bitowy BMP oraz jako PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA lub ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kompresja", "Przezroczystość", "Typowy rozmiar"],
+    "rows": [
+      {
+        "label": "BMP",
+        "cells": ["Zwykle brak", "Tylko w wariantach 32-bitowych", "Największy"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Bezstratna", "Tak", "Znacznie mniejszy"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Stratna", "Nie", "Najmniejszy dla zdjęć"]
+      }
+    ]
+  },
+  "related": ["formats/png", "formats/ico", "formats/jpg"]
+}

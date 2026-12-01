@@ -1,0 +1,90 @@
+{
+  "title": "相机RAW（DNG、CR2、NEF、ARW）：免费打开预览图 | GladOffice",
+  "description": "DNG、CR2、CR3、NEF、ARW等相机RAW文件保存传感器数据和JPEG预览图。你可以在浏览器中打开预览图，并将其保存为JPG或PNG。",
+  "h1": "相机RAW与DNG",
+  "name": "相机RAW图像（Digital Negative及各相机厂商的格式）",
+  "lead": "相机RAW文件保存的是传感器采集到、尚未被相机处理成照片的数据。DNG是Adobe推出的开放格式；Canon、Nikon、Sony、Olympus、Panasonic和Fujifilm则各有自己的格式。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.dng`、`.cr2`、`.cr3`、`.nef`、`.arw`、`.orf`、`.rw2`、`.raf`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "DNG使用`image/x-adobe-dng`；其他格式没有通用的媒体类型"
+    },
+    {
+      "label": "开发者",
+      "value": "Adobe（DNG）；Canon（CR2、CR3）、Nikon（NEF）、Sony（ARW）、Olympus（ORF）、Panasonic（RW2）、Fujifilm（RAF）"
+    },
+    {
+      "label": "DNG推出年份",
+      "value": "2004"
+    },
+    {
+      "label": "文件类型",
+      "value": "传感器数据、相机设置，以及一张或多张内嵌的JPEG预览图"
+    },
+    {
+      "label": "标准",
+      "value": "DNG采用基于TIFF的Adobe Digital Negative规范；各相机厂商未公开其专用格式的规范"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "相机RAW文件里有什么",
+      "paragraphs": [
+        "RAW文件为传感器的每个像素保存一个数值，尚未经过色彩插值（去马赛克）、白平衡、锐化或色调曲线调整。Lightroom、darktable或RawTherapee等RAW处理软件会在之后完成这些步骤，因此仍可无损调整曝光和色彩。",
+        "大多数RAW文件的结构类似TIFF，标签按目录组织。CR3像MP4一样使用ISO数据框，RAF则有自己的文件头。几乎所有这类文件还内嵌一张相机生成的原尺寸或大尺寸JPEG图，用于相机屏幕显示和快速预览。"
+      ]
+    },
+    {
+      "h2": "图像应用能打开什么",
+      "list": [
+        {
+          "text": "应用会在文件的TIFF目录和厂商备注、ISO数据框（CR3）或文件头（RAF）中找到最大的JPEG预览图，按文件记录的方向转正后打开。"
+        },
+        {
+          "text": "打开后会提示：“这是相机的预览图，不是完整的RAW数据。”"
+        },
+        {
+          "text": "应用不解码传感器数据本身，因此无法调整RAW白平衡或恢复曝光。现有RAW解码器采用LGPL许可证，本项目未随附这些解码器。"
+        },
+        {
+          "text": "没有预览图的文件无法打开，应用会提示：“此相机RAW文件中没有可打开的预览图。”"
+        },
+        {
+          "text": "应用不写入RAW格式。点“保存”会在原文件旁生成PNG文件；“文件 › 另存为”还提供JPEG等图像格式。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "在任意浏览器中打开DNG、CR2、CR3、NEF、ARW、ORF、RW2或RAF内嵌的预览图，然后裁剪、修图，再保存为JPEG、PNG或其他图像格式。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "包含内容", "后期可调整的内容", "可打开的平台"],
+    "rows": [
+      {
+        "label": "相机RAW",
+        "cells": [
+          "传感器数据和JPEG预览图",
+          "曝光、白平衡、色彩",
+          "RAW处理软件；许多看图软件可打开预览图"
+        ]
+      },
+      {
+        "label": "DNG",
+        "cells": ["同样的数据，文件结构已公开", "曝光、白平衡、色彩", "大多数RAW处理软件"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["已处理好的照片", "无损调整的余地很小", "几乎所有平台"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/tiff", "formats/heic"]
+}

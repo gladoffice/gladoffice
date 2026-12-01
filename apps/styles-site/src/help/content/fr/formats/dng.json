@@ -1,0 +1,94 @@
+{
+  "title": "RAW (DNG, CR2, NEF, ARW) : voir l’aperçu sans frais | GladOffice",
+  "description": "DNG, CR2, CR3, NEF, ARW et autres RAW : données du capteur et aperçu JPEG. Ouvrez cet aperçu dans votre navigateur et enregistrez-le en JPG ou PNG.",
+  "h1": "Fichiers RAW d’appareil photo et DNG",
+  "name": "Image RAW d’appareil photo (Digital Negative et formats des fabricants)",
+  "lead": "Un fichier RAW conserve ce que le capteur a enregistré avant que l’appareil n’en fasse une photo. Le DNG est le format ouvert d’Adobe ; Canon, Nikon, Sony, Olympus, Panasonic et Fujifilm ont chacun leur propre format.",
+  "facts": [
+    {
+      "label": "Extensions",
+      "value": "`.dng`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.orf`, `.rw2`, `.raf`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`image/x-adobe-dng` pour le DNG ; aucun type couramment utilisé pour les autres formats"
+    },
+    {
+      "label": "Créé par",
+      "value": "Adobe pour le DNG ; Canon (CR2, CR3), Nikon (NEF), Sony (ARW), Olympus (ORF), Panasonic (RW2), Fujifilm (RAF)"
+    },
+    {
+      "label": "Année de création du DNG",
+      "value": "2004"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Données du capteur, réglages de l’appareil et un ou plusieurs aperçus JPEG intégrés"
+    },
+    {
+      "label": "Norme",
+      "value": "DNG : Adobe Digital Negative Specification, fondée sur TIFF ; les fabricants ne publient pas les spécifications de leurs propres formats"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Que contient un fichier RAW d’appareil photo ?",
+      "paragraphs": [
+        "Un fichier RAW contient une valeur par pixel du capteur, avant le dématriçage, la balance des blancs, l’accentuation de la netteté et l’application de la courbe de tonalité. Un logiciel de développement RAW comme Lightroom, darktable ou RawTherapee effectue ces opérations plus tard. On peut donc encore modifier l’exposition et les couleurs sans perte.",
+        "La plupart des fichiers RAW sont structurés comme un TIFF, avec des répertoires de balises. Le CR3 utilise des blocs ISO, comme le MP4, et le RAF a son propre en-tête. Presque tous ces fichiers contiennent aussi un JPEG de grande taille ou en pleine résolution, créé par l’appareil pour son écran et pour la consultation rapide."
+      ]
+    },
+    {
+      "h2": "Ce que l’application Image peut ouvrir",
+      "list": [
+        {
+          "text": "L’application ouvre le plus grand aperçu JPEG intégré et le remet à l’endroit selon l’orientation indiquée. Elle le trouve dans les répertoires TIFF et les notes du fabricant, dans les blocs ISO (CR3) ou dans l’en-tête (RAF)."
+        },
+        {
+          "text": "À l’ouverture, elle indique : « Il s’agit de l’aperçu créé par l’appareil photo, et non des données RAW complètes. »"
+        },
+        {
+          "text": "Les données du capteur ne sont pas décodées : il n’est donc pas possible de régler la balance des blancs ni de récupérer l’exposition. Les décodeurs RAW existants sont sous licence LGPL et le projet ne les distribue pas."
+        },
+        {
+          "text": "Un fichier sans aperçu ne s’ouvre pas. L’application indique : « Ce fichier RAW d’appareil photo ne contient pas d’aperçu à ouvrir. »"
+        },
+        {
+          "text": "L’application n’écrit pas de RAW. Enregistrer crée un PNG à côté de l’original. Fichier › Enregistrer sous propose le JPEG et les autres formats d’image."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Ouvre l’aperçu intégré d’un DNG, CR2, CR3, NEF, ARW, ORF, RW2 ou RAF dans tout navigateur. Vous pouvez le recadrer, le retoucher et l’enregistrer en JPEG, en PNG ou dans un autre format d’image."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Contenu", "Réglages possibles après la prise de vue", "S’ouvre dans"],
+    "rows": [
+      {
+        "label": "RAW d’appareil photo",
+        "cells": [
+          "Données du capteur et aperçu JPEG",
+          "Exposition, balance des blancs, couleurs",
+          "Logiciels de développement RAW ; aperçu dans de nombreuses visionneuses"
+        ]
+      },
+      {
+        "label": "DNG",
+        "cells": [
+          "Même contenu, dans un format dont la structure est publiée",
+          "Exposition, balance des blancs, couleurs",
+          "La plupart des logiciels de développement RAW"
+        ]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Photo finale", "Peu de modifications sans perte", "Partout"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/tiff", "formats/heic"]
+}

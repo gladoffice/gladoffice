@@ -1,0 +1,87 @@
+{
+  "title": "Soubor ODP: co to je, otevření a převod | GladOffice",
+  "description": "ODP je prezentační formát OpenDocument z LibreOffice Impress. Otevřete a upravte ODP zdarma v prohlížeči, zachovejte ho jako ODP nebo převeďte na PPTX či PDF.",
+  "h1": "ODP",
+  "name": "Prezentace OpenDocument",
+  "lead": "ODP je otevřený standardní formát prezentací. LibreOffice Impress ho ukládá ve výchozím nastavení.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.odp`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.oasis.opendocument.presentation`"
+    },
+    {
+      "label": "Autor",
+      "value": "OASIS"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Balíček ZIP se soubory XML"
+    },
+    {
+      "label": "Standard",
+      "value": "OASIS OpenDocument, ISO/IEC 26300"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor ODP",
+      "paragraphs": [
+        "ODP je prezentační část OpenDocument Format, standardu OASIS, který je zároveň ISO/IEC 26300. LibreOffice Impress ho používá ve výchozím nastavení a PowerPoint i Keynote ho umějí otevřít. Některé veřejné instituce požadují soubory OpenDocument, protože formát je otevřeným standardem."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "`mimetype`, uložený jako první a nekomprimovaný, určující typ prezentace."
+        },
+        {
+          "text": "`content.xml` se snímky a `styles.xml` s předlohami stránek a styly."
+        },
+        {
+          "text": "`meta.xml` s názvem a autorem a `Pictures/` s obrázky."
+        }
+      ]
+    },
+    {
+      "h2": "Jak GladOffice otevírá ODP",
+      "paragraphs": [
+        "Aplikace [Prezentace](apps/slides) otevírá ODP přes kancelářský převodník, LibreOffice sestavený pro prohlížeč a poskytovaný z vlastního webu GladOffice. Stáhne se jednou, asi 35 MB, když ho poprvé potřebujete. Pokud převodník na vašem zařízení umí zapsat ODP, prezentace zůstává ODP a Uložit znovu zapíše `.odp`. Jinak se otevře jako nová kopie `.pptx` a originál zůstane nedotčený."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Otevírá a upravuje prezentaci přes kancelářský převodník a ukládá ji jako ODP nebo jako PPTX či PPT přes Soubor › Uložit jako…."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Standard", "Výchozí v"],
+    "rows": [
+      {
+        "label": "ODP",
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
+      },
+      {
+        "label": "KEY",
+        "cells": ["Žádný, vlastní formát Apple", "Keynote"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
+  "faq": [
+    {
+      "q": "Zachová ODP vše při úpravách v GladOffice?",
+      "a": "Ne vždy. Převodník ho pro úpravy převede na XML PowerPointu a při uložení zpět a zatím nehlásí, co se nepřeneslo. Pokud je prezentace důležitá, uchovejte originál."
+    }
+  ]
+}

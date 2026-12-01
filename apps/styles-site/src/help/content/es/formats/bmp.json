@@ -1,0 +1,69 @@
+{
+  "title": "Archivo BMP: qué es y cómo abrirlo o convertirlo | GladOffice",
+  "description": "BMP es el mapa de bits de Windows, normalmente grande y sin comprimir. Descubre su contenido y abre, edita, guarda y convierte BMP gratis en tu navegador.",
+  "h1": "BMP",
+  "name": "Mapa de bits de Windows",
+  "lead": "BMP es el formato de mapa de bits sencillo de Windows. Suele guardar cada píxel sin compresión, por lo que los archivos son grandes pero fáciles de leer.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.bmp`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`image/bmp`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Imagen de mapa de bits, normalmente sin comprimir"
+    },
+    {
+      "label": "También llamado",
+      "value": "DIB (mapa de bits independiente del dispositivo)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo BMP",
+      "paragraphs": [
+        "Un BMP empieza con una cabecera de archivo corta y otra de información que indican tamaño y bits por píxel; después vienen las filas de píxeles, normalmente de abajo arriba. Los píxeles pueden usar 1, 4 u 8 bits con tabla de colores, o 16, 24 o 32 bits de color directo. Existe compresión simple por longitud de secuencias, pero se usa poco.",
+        "Al no comprimirse, un BMP de 1920 × 1080 px a 24 bits ocupa unos 6 MB, mientras que la misma imagen en PNG suele ser mucho menor. Algunos programas antiguos de Windows, escáneres y máquinas siguen creando BMP."
+      ]
+    },
+    {
+      "h2": "Qué hace Imagen con BMP",
+      "paragraphs": [
+        "Imagen abre BMP con el descodificador del navegador, disponible en todos los navegadores actuales, y puedes editarlo como cualquier imagen. Guardar vuelve a escribir un BMP y Archivo › Guardar como… ofrece **Imagen BMP (.bmp)** para cualquier imagen: consulta [PNG a BMP](convert/png-to-bmp) y [JPG a BMP](convert/jpg-to-bmp).",
+        "El BMP que escribe Imagen es de 32 bits, con canal alfa y sin comprimir: conserva la transparencia y cada píxel, pero es grande. Guarda como PNG para obtener los mismos píxeles en un archivo mucho menor."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Abre y edita BMP, lo guarda como BMP de 32 bits y como PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA o ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Compresión", "Transparencia", "Tamaño habitual"],
+    "rows": [
+      {
+        "label": "BMP",
+        "cells": ["Normalmente ninguna", "Solo en variantes de 32 bits", "El mayor"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Sin pérdidas", "Sí", "Mucho menor"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Con pérdidas", "No", "El menor para fotos"]
+      }
+    ]
+  },
+  "related": ["formats/png", "formats/ico", "formats/jpg"]
+}

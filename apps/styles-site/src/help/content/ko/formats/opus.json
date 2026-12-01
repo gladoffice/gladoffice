@@ -1,0 +1,87 @@
+{
+  "title": "OPUS 파일: 형식 안내와 열기 및 변환 방법 | GladOffice",
+  "description": "Opus는 음성 앱과 웹에서 사용하는 음성·음악용 개방형 오디오 코덱입니다. .opus 내부를 알아보고 무료로 MP3나 WAV로 변환하세요.",
+  "h1": "OPUS",
+  "name": "Ogg 컨테이너의 Opus 오디오",
+  "lead": "Opus는 낮은 비트 전송률에서도 음질이 좋은 개방형 무로열티 코덱입니다. `.opus`는 Opus 소리를 담은 Ogg 파일로 음성 메시지와 팟캐스트에서 자주 사용합니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.opus`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`audio/ogg` 또는 `audio/opus`"
+    },
+    {
+      "label": "개발자",
+      "value": "Xiph.Org의 CELT와 Skype의 SILK를 바탕으로 IETF가 개발"
+    },
+    {
+      "label": "표준",
+      "value": "RFC 6716(코덱), RFC 7845(Ogg의 Opus)"
+    },
+    {
+      "label": "파일 종류",
+      "value": "항상 48 kHz로 디코딩되는 손실 압축 오디오"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Opus 파일이란",
+      "paragraphs": [
+        "Opus는 음성 코더와 음악 코더를 결합하고 둘 사이를 전환합니다. 인터넷 통화, 음성 메시지와 웹 오디오에 쓰이며 매우 낮은 비트 전송률의 음성부터 원음과 구분하기 어려운 음악까지 잘 처리합니다.",
+        "파일에서는 Ogg 컨테이너에 저장됩니다. 확장자가 `.opus`든 `.ogg`든 소리는 같습니다."
+      ]
+    },
+    {
+      "h2": "파일에 들어 있는 내용",
+      "list": [
+        {
+          "text": "채널 수, 원래 샘플 레이트와 플레이어가 버리는 초기 샘플인 사전 건너뛰기를 담은 `OpusHead` 패킷."
+        },
+        {
+          "text": "인코더 이름과 `TITLE`, `ARTIST` 같은 태그가 있는 `OpusTags` 패킷."
+        },
+        {
+          "text": "48 kHz 기준 위치를 사용하는 Ogg 페이지에 담긴 각각 2.5~60 ms의 Opus 패킷."
+        }
+      ]
+    },
+    {
+      "h2": "GladOffice의 Opus 처리 방식",
+      "paragraphs": [
+        "오디오 앱은 브라우저가 디코딩할 수 있는 `.opus` 파일을 엽니다. 브라우저에 Opus 인코더가 있으면 편집한 파일을 기존 `.opus` 이름의 Ogg Opus로 저장합니다. 48 kHz 스테레오, 20 ms 프레임이며 다른 이름으로 저장에서 비트 전송률을 바꾸지 않으면 160 kbit/s입니다. 처음에 건너뛸 샘플 수는 인코더 정보로 설정합니다. 인코더가 없으면 같은 이름의 WAV를 만듭니다.",
+        "파일 › 다른 이름으로 저장…에서는 **Ogg Opus 오디오 (.ogg)**로 표시됩니다. 새 파일에는 더 많은 플레이어가 인식하는 `.ogg` 확장자를 사용합니다."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "브라우저가 디코딩할 수 있으면 Opus를 열고 인코딩할 수 있으면 Ogg Opus로 저장하거나 MP3, WAV, FLAC, M4A로 저장합니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "코덱", "일반적인 용도"],
+    "rows": [
+      {
+        "label": "OPUS",
+        "cells": ["Ogg의 Opus", "음성 메시지, 팟캐스트, 웹 오디오"]
+      },
+      {
+        "label": "OGG",
+        "cells": ["Ogg의 Vorbis 또는 Opus", "게임, 자유 소프트웨어, 이전 개방형 오디오"]
+      },
+      {
+        "label": "M4A",
+        "cells": ["MP4의 AAC", "Apple 기기와 휴대폰의 음악"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["MP3", "어디서나 재생되어야 하는 음악과 음성"]
+      }
+    ]
+  },
+  "related": ["formats/ogg", "formats/mp3", "formats/aac"]
+}

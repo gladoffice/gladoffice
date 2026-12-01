@@ -1,0 +1,96 @@
+{
+  "title": "Arquivo TGA: o que é uma imagem Targa e como abri-la | GladOffice",
+  "description": "TGA (Targa) é um formato raster antigo ainda usado em texturas de jogos e quadros de vídeo. Abra, edite e salve TGA grátis no navegador ou converta para PNG.",
+  "h1": "TGA",
+  "name": "Imagem Truevision TGA (Targa)",
+  "lead": "TGA é um formato simples de imagem raster dos anos 1980. Jogos, programas de 3D e ferramentas de vídeo ainda o usam para gravar texturas e quadros renderizados porque é fácil de ler e preserva o canal alfa.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.tga`"
+    },
+    {
+      "label": "Tipos de mídia",
+      "value": "`image/x-tga`, `image/x-targa` (não registrados)"
+    },
+    {
+      "label": "Criado por",
+      "value": "Truevision, para suas placas de vídeo Targa"
+    },
+    {
+      "label": "Lançamento",
+      "value": "1984; versão 2.0 em 1989"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Imagem raster sem compressão ou com codificação por comprimento de sequência, com canal alfa opcional"
+    },
+    {
+      "label": "Padrão",
+      "value": "Truevision TGA File Format Specification 2.0 (publicada pelo fabricante)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo TGA",
+      "paragraphs": [
+        "Um arquivo TGA começa com um cabeçalho curto, seguido dos pixels linha por linha, sem compressão ou com codificação por comprimento de sequência. Nesse tipo de codificação, uma sequência de pixels iguais é armazenada uma só vez, com o número de repetições. Os pixels podem representar cores reais com ou sem canal alfa, tons de cinza ou índices de uma paleta de cores.",
+        "As linhas podem ser ordenadas de baixo para cima ou de cima para baixo; o cabeçalho indica a ordem. A versão 2.0 acrescentou um rodapé para dados extras, como uma miniatura e o nome do autor."
+      ]
+    },
+    {
+      "h2": "O que o app Imagem lê e grava",
+      "list": [
+        {
+          "text": "O app abre arquivos TGA em cores reais de 15, 16, 24 e 32 bits, em tons de cinza de 8 bits, em tons de cinza com alfa (16 bits no total) e em cores indexadas de 8 bits. Aceita as duas ordens de linhas, tanto sem compressão quanto com codificação por comprimento de sequência."
+        },
+        {
+          "text": "O app reconhece o TGA pelos primeiros bytes do arquivo, não pelo nome."
+        },
+        {
+          "text": "Salvar mantém o arquivo em TGA. Salvar como oferece TGA para qualquer imagem. O arquivo é gravado com codificação por comprimento de sequência em 32 bits, ou em 24 bits quando não há transparência na imagem."
+        },
+        {
+          "text": "O TGA comporta uma única camada. Ao salvar uma imagem com várias camadas, elas são combinadas em uma só. Se o lado maior da imagem passar de 4096 px, ela é aberta em tamanho reduzido."
+        },
+        {
+          "text": "O app não lê os dados extras que um arquivo da versão 2.0 pode conter, como o nome do autor e uma miniatura, nem os inclui ao salvar."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Abre texturas e quadros em TGA em qualquer navegador e permite editá-los com camadas e ferramentas. Você pode salvar em TGA ou criar uma cópia em PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, BMP ou ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Compressão", "Canal alfa", "Uso típico"],
+    "rows": [
+      {
+        "label": "TGA",
+        "cells": [
+          "Nenhuma ou por comprimento de sequência",
+          "Sim",
+          "Texturas de jogos, quadros renderizados"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Sem perdas (Deflate)", "Sim", "Web e capturas de tela"]
+      },
+      {
+        "label": "BMP",
+        "cells": ["Geralmente nenhuma", "Raramente", "Programas do Windows"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Posso converter TGA pela linha de comando?",
+      "a": "Sim. O comando `gladoffice convert texture.tga texture.png` grava um PNG no seu computador. O mesmo comando converte PNG, JPG, WebP, GIF, PSD, TIFF ou BMP em TGA."
+    }
+  ],
+  "related": ["formats/png", "formats/bmp", "formats/psd"]
+}

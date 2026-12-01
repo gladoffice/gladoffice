@@ -1,0 +1,89 @@
+{
+  "title": "Convert Outlook MSG to PDF free, without Outlook | GladOffice",
+  "description": "Save an Outlook MSG message as a PDF without Outlook installed: subject, headers, attachment names and text, on A4 pages. Free, no upload, no account.",
+  "h1": "Convert MSG to PDF",
+  "lead": "Make a PDF of an Outlook message on a computer without Outlook. GladOffice reads the `.msg` file and writes the PDF.",
+  "app": "email",
+  "why": {
+    "h2": "Why convert MSG to PDF",
+    "text": "An MSG file opens only in Outlook and a few other programs. A PDF of the message opens on any device and is easy to attach to a report or a case file.",
+    "src": ["general: Microsoft [MS-OXMSG]; PDF use in records"]
+  },
+  "steps": [
+    {
+      "title": "Open your MSG",
+      "text": "Press **Open Email** on this page, then choose the `.msg` file you dragged out of Outlook or received as an attachment.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "apps/web/src/new-links.ts viewerKinds",
+        "apps/web/src/file-kind.ts email",
+        "packages/viewer-email/src/msg.ts parseMsg"
+      ]
+    },
+    {
+      "title": "Check the body",
+      "text": "Make sure the message text shows. A message stored only as compressed RTF has no text to put in the PDF.",
+      "src": ["docs/spec/viewers.md › Email"]
+    },
+    {
+      "title": "Save as PDF",
+      "text": "Choose File › Save As, pick **PDF Document (.pdf)** and choose where to save.",
+      "src": ["apps/web/src/i18n/en.ts saveFormat_pdf", "docs/spec/viewers.md › Email"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The subject, the sender and the To and Cc recipients with their names and addresses.",
+      "src": [
+        "packages/viewer-email/src/msg.ts address",
+        "packages/viewer-email/src/email-pdf.ts messageBlocks"
+      ]
+    },
+    {
+      "text": "The time the message was sent, written in your language.",
+      "src": [
+        "packages/viewer-email/src/msg.ts filetime",
+        "packages/viewer-email/src/viewer.svelte.ts formatDate"
+      ]
+    },
+    {
+      "text": "The names of the attachments, including emails attached to the message.",
+      "src": [
+        "packages/viewer-email/src/email-pdf.ts messageBlocks",
+        "packages/viewer-email/src/msg.ts embedded"
+      ]
+    },
+    {
+      "text": "The plain-text body Outlook stores, or the text of the HTML body when there is no plain one, as searchable text.",
+      "src": ["packages/viewer-email/src/email-pdf.ts", "packages/viewer-email/src/text-pdf.ts"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Only the text is written: Outlook's formatting, images and signature logos are not in the PDF.",
+      "src": ["docs/spec/viewers.md › Email", "packages/viewer-email/src/email-pdf.ts"]
+    },
+    {
+      "text": "Attachments are listed by name but not embedded. Save them with the **Save** button beside each one.",
+      "src": [
+        "packages/viewer-email/src/email-pdf.ts messageBlocks",
+        "packages/viewer-email/src/EmailView.svelte"
+      ]
+    },
+    {
+      "text": "Bcc recipients are not shown.",
+      "src": ["packages/viewer-email/src/msg.ts recipient kinds"]
+    },
+    {
+      "text": "The pages are A4.",
+      "src": ["packages/viewer-email/src/text-pdf.ts PAGE"]
+    }
+  ],
+  "related": [
+    "convert/msg-to-eml",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/pdf",
+    "apps/email"
+  ]
+}

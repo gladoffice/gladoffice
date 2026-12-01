@@ -1,0 +1,87 @@
+{
+  "title": "GZ- en TGZ-bestanden: wat ze zijn en hoe je ze opent | GladOffice",
+  "description": "Een .gz is één bestand gecomprimeerd met gzip; een .tar.gz of .tgz is een heel TAR-archief. Open beide in je browser, pak uit of sla op als ZIP. Gratis.",
+  "h1": "GZ",
+  "name": "Met gzip gecomprimeerd bestand",
+  "lead": "gzip comprimeert één bestand. Een `.gz` kan één log- of gegevensbestand bevatten, of als `.tar.gz` en `.tgz` een TAR-archief met veel bestanden en mappen.",
+  "facts": [
+    {
+      "label": "Extensies",
+      "value": "`.gz`, `.tgz` (ook `.tar.gz`)"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/gzip`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "Jean-loup Gailly en Mark Adler, voor het GNU-project"
+    },
+    {
+      "label": "Eerste uitgave",
+      "value": "1992"
+    },
+    {
+      "label": "Standaard",
+      "value": "RFC 1952"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Eén met Deflate gecomprimeerde stroom met een korte header"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een GZ-bestand is",
+      "paragraphs": [
+        "gzip comprimeert één stroom bytes met Deflate, de methode die ZIP ook gebruikt. De header kan de oorspronkelijke bestandsnaam en datum bewaren. Omdat het één bestand bevat, bundelen Unix-tools bestanden eerst met TAR en comprimeren daarna de TAR, wat `.tar.gz` geeft, vaak afgekort tot `.tgz`.",
+        "Je komt `.gz` tegen bij softwaredownloads, serverlogs (`access.log.gz`), gegevensexports en back-ups."
+      ]
+    },
+    {
+      "h2": "Hoe GladOffice een GZ opent",
+      "list": [
+        {
+          "text": "Het pakt het bestand uit met de eigen gzip-decoder van de browser."
+        },
+        {
+          "text": "Als de uitgepakte gegevens een TAR zijn, wordt het archief met alle bestanden en mappen getoond, ongeacht de bestandsnaam."
+        },
+        {
+          "text": "Elke andere `.gz` wordt getoond als het ene bestand dat die bevat, met de naam uit de header of de bestandsnaam zonder `.gz`. Open het van daaruit, bijvoorbeeld een logbestand in [Code en tekst](apps/text)."
+        },
+        {
+          "text": "Een `.tar.gz` of `.tgz` die uitgepakt groter is dan 500 MB, wordt geweigerd. Een afzonderlijk bestand groter dan 500 MB staat wel in de lijst, maar wordt niet uitgepakt."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Pakt uit, toont de bestanden van een `.tar.gz`, opent en extraheert ze en slaat de inhoud op als ZIP."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Bevat", "Compressie"],
+    "rows": [
+      {
+        "label": "GZ",
+        "cells": ["Eén bestand", "Deflate"]
+      },
+      {
+        "label": "TAR.GZ / TGZ",
+        "cells": ["Een TAR met veel bestanden", "Deflate over de hele TAR"]
+      },
+      {
+        "label": "ZIP",
+        "cells": ["Veel bestanden", "Deflate, elk bestand afzonderlijk"]
+      },
+      {
+        "label": "TAR.BZ2, TAR.XZ",
+        "cells": ["Een TAR met veel bestanden", "bzip2 of xz; niet geopend door GladOffice"]
+      }
+    ]
+  },
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
+}

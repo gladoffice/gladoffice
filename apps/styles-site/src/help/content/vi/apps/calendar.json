@@ -1,0 +1,108 @@
+{
+  "title": "Xem lịch ICS và danh bạ VCF miễn phí | GladOffice",
+  "description": "Xem lịch .ics dạng danh sách hoặc tháng và chi tiết liên hệ .vcf trong trình duyệt. Xuất sự kiện hoặc danh bạ sang CSV hay Excel. Không cần tài khoản.",
+  "h1": "Xem lịch ICS và danh bạ VCF, rồi xuất sang bảng tính",
+  "lead": "Mở tệp lịch để xem sự kiện theo ngày hoặc tháng, hay tệp danh bạ để xem từng thẻ. Lưu dưới dạng CSV hoặc XLSX, mỗi sự kiện hoặc liên hệ một hàng.",
+  "fan": ["vcf", "csv", "ics", "xlsx", "eml"],
+  "glance": [
+    {
+      "label": "Sửa sự kiện hoặc liên hệ",
+      "text": "Không. Ứng dụng Lịch và liên hệ là trình xem."
+    },
+    {
+      "label": "Hiển thị từ lịch",
+      "text": "Sự kiện (`VEVENT`). Không hiển thị việc cần làm và mục nhật ký."
+    },
+    {
+      "label": "Đọc danh bạ ở",
+      "text": "vCard 2.1, 3.0 và 4.0"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "list",
+      "title": "Sự kiện theo ngày",
+      "text": "Chế độ Danh sách hiển thị từng sự kiện dưới ngày của nó, cùng giờ hoặc Cả ngày và quy tắc lặp được diễn đạt bằng lời."
+    },
+    {
+      "glyph": "calendar-days",
+      "title": "Chế độ xem tháng",
+      "text": "Chế độ Tháng hiển thị từng tháng với các nút Tháng trước và Tháng sau. Bắt đầu ở tháng hiện tại, hoặc tháng của sự kiện đầu tiên nếu lịch không có hoạt động lúc này."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Sự kiện lặp",
+      "text": "Quy tắc hằng ngày, hằng tuần, hằng tháng và hằng năm được viết rõ, như \"Mỗi 2 tuần vào Thứ Hai\", và hiển thị vào từng ngày tương ứng trong chế độ tháng. Các ngày bỏ qua hoặc dời lịch đều được áp dụng."
+    },
+    {
+      "glyph": "globe",
+      "title": "Múi giờ",
+      "text": "Giờ sự kiện được đọc theo múi giờ gốc và hiển thị theo múi giờ của bạn, nên cuộc họp đặt ở Tokyo sẽ hiện đúng giờ tại Berlin."
+    },
+    {
+      "glyph": "mouse-pointer-click",
+      "title": "Chi tiết sự kiện",
+      "text": "Nhấp vào sự kiện để xem thời gian bắt đầu và kết thúc, địa điểm, người tổ chức, quy tắc lặp và mô tả."
+    },
+    {
+      "glyph": "contact",
+      "title": "Danh bạ có chi tiết",
+      "text": "Tệp danh bạ mở thành danh sách tên. Chọn một người để xem chức danh, tổ chức, số điện thoại và email kèm loại, địa chỉ, ngày sinh, ghi chú và trang web."
+    },
+    {
+      "glyph": "image",
+      "title": "Ảnh liên hệ",
+      "text": "Ảnh lưu trong thẻ được hiển thị. Ảnh mà thẻ chỉ liên kết đến ở trang khác sẽ không được tải về."
+    },
+    {
+      "glyph": "file-spreadsheet",
+      "title": "Xuất sang CSV",
+      "text": "Tệp › Lưu dưới dạng… ghi CSV UTF-8 với hàng tiêu đề bằng ngôn ngữ của bạn và một hàng cho mỗi sự kiện hoặc liên hệ, sẵn dùng trong mọi chương trình bảng tính."
+    },
+    {
+      "glyph": "table",
+      "title": "Xuất sang Excel",
+      "text": "Tệp › Lưu dưới dạng… › Sổ làm việc Excel (.xlsx) ghi cùng các hàng đó vào một trang tính với tiêu đề in đậm."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Lưu và xuất",
+      "paragraphs": [
+        "Sự kiện có các cột Tiêu đề, Bắt đầu, Kết thúc, Cả ngày, Địa điểm, Mô tả và Lặp lại. Liên hệ có Tên, Tổ chức, Chức danh, Số điện thoại, Email, Địa chỉ, Sinh nhật và Ghi chú; nhiều số điện thoại hoặc email dùng chung một ô, ngăn bằng dấu chấm phẩy."
+      ]
+    },
+    {
+      "h2": "Giới hạn",
+      "list": [
+        {
+          "text": "Quy tắc lặp mỗi giờ hoặc mỗi phút không được triển khai hay mô tả: sự kiện như vậy chỉ hiện lần đầu tiên."
+        },
+        {
+          "text": "Không hiển thị người tham dự và lời nhắc. Người tổ chức hiện trong chi tiết nhưng không được xuất."
+        },
+        {
+          "text": "Nếu lịch nêu múi giờ trình duyệt không biết, ứng dụng dùng độ lệch chuẩn của múi giờ trong tệp, không áp dụng giờ mùa hè."
+        },
+        {
+          "text": "Không xuất ảnh liên hệ, loại số điện thoại và email, hay trang web."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Thời gian được xuất theo múi giờ nào?",
+      "a": "Theo múi giờ thiết bị, viết dạng `YYYY-MM-DD HH:mm`. Sự kiện cả ngày được ghi dưới dạng ngày, lấy ngày cuối cùng của sự kiện làm ngày kết thúc."
+    },
+    {
+      "q": "Sự kiện lặp được xuất thế nào?",
+      "a": "Thành một hàng. Cột Lặp lại chứa quy tắc bằng lời, chẳng hạn \"Mỗi tuần vào Thứ Hai, 10 lần\". Các ngày riêng lẻ không được liệt kê từng ngày."
+    },
+    {
+      "q": "Vì sao số điện thoại bắt đầu bằng dấu nháy đơn trong CSV?",
+      "a": "Giá trị bắt đầu bằng `=`, `@` hoặc dấu cộng hay trừ rồi đến chữ cái có thể chạy như công thức trong bảng tính, nên được ghi thành văn bản với dấu nháy đơn ở đầu. Số điện thoại thông thường như `+1 555 0100` được ghi nguyên dạng."
+    }
+  ],
+  "related": ["apps/sheet", "apps/email", "apps/text"]
+}

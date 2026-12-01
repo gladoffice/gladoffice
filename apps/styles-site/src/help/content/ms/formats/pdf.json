@@ -1,0 +1,130 @@
+{
+  "title": "Fail PDF: maksud, cara menyunting dan menukarnya | GladOffice",
+  "description": "PDF mengekalkan tataletak halaman di mana-mana. Ketahui isinya, sunting, isi dan tandatangani PDF percuma dalam pelayar, serta tukar kepada Word atau Excel.",
+  "h1": "PDF",
+  "name": "Portable Document Format",
+  "lead": "PDF mengandungi halaman siap yang kelihatan sama pada setiap skrin dan pencetak. Anda boleh membaca, menyunting, mengisi, menandatangani dan menukar PDF dalam aplikasi PDF.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.pdf`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/pdf`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Adobe, kini diselenggara sebagai standard ISO"
+    },
+    {
+      "label": "Keluaran pertama",
+      "value": "1993"
+    },
+    {
+      "label": "Standard",
+      "value": "ISO 32000 (PDF 2.0 ialah ISO 32000-2); PDF/A ialah ISO 19005"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Halaman bertataletak tetap dengan fon, imej dan lukisannya"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail PDF?",
+      "paragraphs": [
+        "PDF menerangkan halaman yang telah siap. Setiap aksara, garisan dan imej mempunyai tempat tetap pada halamannya, dan fon biasanya dibenamkan dalam fail. Sebab itulah PDF kelihatan sama pada telefon, komputer dan pencetak, serta menjadi format biasa untuk borang, kontrak, invois dan apa-apa yang dihantar untuk dicetak.",
+        "PDF menyimpan kedudukan setiap glif, bukan perenggan, lajur atau jadual. Untuk menghasilkan fail Word atau Excel yang boleh disunting, program perlu membina semula struktur itu daripada kedudukan pada halaman. Aplikasi PDF melakukannya dalam pelayar anda; lihat [PDF kepada Word](convert/pdf-to-docx).",
+        "**PDF/A** ialah bentuk PDF yang lebih ketat untuk pengarkiban jangka panjang. Ia digunakan apabila fail mesti kekal boleh dibaca selama bertahun-tahun. Setiap fon wajib dibenamkan, dan penyulitan, skrip serta kandungan yang dimuatkan dari luar fail dilarang. Aplikasi PDF membuka fail PDF/A seperti PDF lain, tetapi tidak menukar fail kepada PDF/A atau menyemak pematuhannya terhadap standard itu."
+      ]
+    },
+    {
+      "h2": "Kandungan PDF dan cara aplikasi PDF mengendalikannya",
+      "list": [
+        {
+          "text": "**Halaman dengan teks, imej dan lukisan.** Dalam tab Edit, anda mengubah teks sedia ada di tempatnya dan fon terbenam dikekalkan jika mempunyai huruf yang anda taip. Anda juga boleh mengalih, mengganti, memangkas dan memutar imej."
+        },
+        {
+          "text": "**Anotasi.** Serlahan, komen, lukisan bebas, bentuk dan cop terletak di atas halaman. Tab Semak menambahkannya."
+        },
+        {
+          "text": "**Penanda buku, pautan dan lampiran.** Halaman › Navigasi menyunting ketiga-tiganya. Pautan hanya dibuka dalam tab baharu jika menuju ke alamat `http`, `https` atau `mailto`."
+        },
+        {
+          "text": "**Medan borang.** Tab Borang mengisi dan mencipta medan. Lihat bahagian borang di bawah."
+        },
+        {
+          "text": "**Penyulitan.** PDF yang dilindungi kata laluan memintanya apabila dibuka dan mengekalkannya apabila disimpan. Lindungi › Kata laluan menambah penyulitan AES-256 dengan kebenaran, dan Buang keselamatan membuangnya."
+        },
+        {
+          "text": "**Metadata.** Tajuk, pengarang dan sifat dokumen lain. Lindungi › Buang metadata mengosongkannya sebelum anda berkongsi fail."
+        }
+      ]
+    },
+    {
+      "h2": "PDF teks dan PDF imbasan",
+      "paragraphs": [
+        "PDF yang dibuat daripada dokumen mengandungi teks sebenar: anda boleh mencari, menyalin dan menukarnya. PDF imbasan hanya mengandungi imej halaman, jadi tiada teks untuk dicari atau disalin. Apabila tiada halaman awal (sehingga lima) mempunyai teks dan sekurang-kurangnya satu mempunyai imej, aplikasi PDF menunjukkan bar yang menyatakan PDF kelihatan seperti imbasan dan menawarkan **Kenal pasti teks**.",
+        "Tukar › Kenal pasti teks membaca imej halaman dan meletakkan lapisan teks halimunan yang boleh dicari, dalam salah satu daripada 21 bahasa antara muka. Fail setiap bahasa dimuat turun daripada laman GladOffice pada penggunaan pertama dan disimpan untuk kegunaan luar talian. Dialog menggunakan bahasa terakhir yang dipilih di sini atau dalam apl Imej. Tukar › Ke Word dan Ke PowerPoint mengecam halaman imbasan secara automatik, dalam bahasa antara muka dan bahasa Inggeris. Ke Excel tidak berbuat demikian, jadi jalankan Kenal pasti teks dahulu."
+      ]
+    },
+    {
+      "h2": "Borang dan tandatangan",
+      "paragraphs": [
+        "Kebanyakan borang PDF menggunakan medan **AcroForm**: medan teks, kotak semak, butang radio, senarai dan medan tandatangan. Aplikasi PDF mengisinya, mencipta medan baharu, mengimport dan mengeksport data borang, menetapkan semula serta meratakannya menjadi kandungan halaman biasa. Skrip pengiraan dan pengesahan borang hanya berjalan selepas anda menghidupkan Borang › Jalankan skrip, dalam kotak pasir terasing. Sesetengah borang lama menggunakan **XFA**; aplikasi memberi amaran kerana ia hanya menyokong medan AcroForm dan penyimpanan mungkin menghilangkan data XFA.",
+        "**Tandatangan visual** ialah imej tandatangan anda yang diletakkan pada halaman: dilukis, ditaip atau daripada imej, melalui Laman Utama › Tandatangan. **Tandatangan digital** ialah meterai kriptografi yang dibuat dengan sijil (Lindungi › Tandatangan atau Perakui). Ia menunjukkan sama ada fail berubah selepas ditandatangani, dan Lindungi › Sahkan menyemaknya. Anda boleh membuat ID digital ditandatangani sendiri dan menyimpannya sebagai fail `.p12` melalui Lindungi › ID digital baharu."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "pdf",
+      "text": "Membaca, menyunting, mengulas, mengisi, menandatangani dan membuang kandungan sensitif daripada PDF; mengecam teks imbasan; serta menukar PDF kepada Word, Excel, PowerPoint, imej dan teks biasa. Laman Utama › Gabung fail menghasilkan PDF baharu daripada PDF lain, imej, fail Word, Excel dan PowerPoint, halaman web dan Markdown."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Tataletak", "Penyuntingan", "Paling sesuai untuk"],
+    "rows": [
+      {
+        "label": "PDF",
+        "cells": [
+          "Halaman tetap",
+          "Boleh, tetapi direka untuk dibaca",
+          "Berkongsi dan mencetak halaman siap"
+        ]
+      },
+      {
+        "label": "PDF/A",
+        "cells": [
+          "Halaman tetap, semuanya di dalam fail",
+          "Perubahan boleh menjejaskan pematuhan",
+          "Arkib yang mesti boleh dibuka beberapa dekad lagi"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Teks mengalir semula apabila disunting",
+          "Direka untuk disunting",
+          "Dokumen yang masih anda tulis"
+        ]
+      },
+      {
+        "label": "EPUB",
+        "cells": [
+          "Teks mengalir semula mengikut skrin",
+          "Direka untuk dibaca",
+          "Buku pada telefon dan pembaca e-buku"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Adakah tandatangan yang saya lukis sama dengan tandatangan digital?",
+      "a": "Tidak. Tandatangan dilukis ialah imej pada halaman. Tandatangan digital dibuat dengan sijil dan menunjukkan sama ada fail berubah selepas ditandatangani. Aplikasi PDF menghasilkan kedua-duanya."
+    }
+  ],
+  "related": ["formats/docx", "formats/epub", "formats/xlsx", "formats/pptx", "formats/jpg"]
+}

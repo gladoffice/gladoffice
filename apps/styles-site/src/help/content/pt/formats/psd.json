@@ -1,0 +1,118 @@
+{
+  "title": "Arquivo PSD: o que é e como abrir grátis | GladOffice",
+  "description": "PSD é o formato Photoshop com camadas. Abra e edite camadas, máscaras e mesclagem grátis no navegador, salve novamente como PSD ou converta em PNG.",
+  "h1": "PSD",
+  "name": "Documento Photoshop",
+  "lead": "PSD é o arquivo em que o Adobe Photoshop salva trabalhos. Mantém cada camada, máscara e ajuste para editar a imagem novamente depois.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.psd`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`image/vnd.adobe.photoshop`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Adobe"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Imagem raster em camadas com uma cópia achatada"
+    },
+    {
+      "label": "Tamanho máximo",
+      "value": "30,000 × 30,000 px; imagens maiores usam PSB"
+    },
+    {
+      "label": "Padrão",
+      "value": "Adobe Photoshop File Formats Specification (publicada pela Adobe, não é um padrão aberto)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo PSD",
+      "paragraphs": [
+        "PSD contém a imagem em camadas: pixels, texto, formas, grupos, máscaras, camadas de ajuste e efeitos como sombras. Também armazena uma cópia achatada da imagem inteira, que programas sem suporte a camadas podem exibir.",
+        "Designers enviam PSD quando o destinatário precisa alterar as partes. Se você só precisa ver a imagem ou colocá-la em uma página, converta em PNG ou JPG."
+      ]
+    },
+    {
+      "h2": "O que o app Imagem mantém",
+      "list": [
+        {
+          "text": "Cada camada de pixels, na posição original, com nome, visibilidade e opacidade."
+        },
+        {
+          "text": "Grupos, aninhados e recolhidos como estavam, com seu modo de mesclagem."
+        },
+        {
+          "text": "Máscaras de camada, ativadas ou desativadas, e os 16 modos de mesclagem mais Passagem."
+        },
+        {
+          "text": "As camadas de ajuste de brilho/contraste, matiz/saturação, curvas, níveis, equilíbrio de cores, preto e branco, filtro de fotos, misturador de canais, cor seletiva, limiar, mapa de degradê e inversão continuam editáveis."
+        },
+        {
+          "text": "As camadas de texto continuam editáveis. Cada trecho mantém fonte, tamanho, negrito, itálico, sublinhado e cor. A escala, a rotação ou o espelhamento do texto também são preservadas."
+        },
+        {
+          "text": "As camadas de forma vetoriais com preenchimento ou traçado de cor sólida continuam sendo formas cujo estilo você pode alterar. Retângulos, retângulos arredondados e elipses dinâmicos mantêm seu tipo."
+        },
+        {
+          "text": "Quatro efeitos de camada: sombra projetada, traçado, brilho externo e sobreposição de cor."
+        },
+        {
+          "text": "O bloqueio de cada camada e a indicação de qual camada estava selecionada."
+        },
+        {
+          "text": "A imagem achatada, gravada em cada PSD salvo pelo app Imagem, para programas que só leem essa parte."
+        }
+      ]
+    },
+    {
+      "h2": "O que muda",
+      "list": [
+        {
+          "text": "As camadas de forma preenchidas com um degradê ou um padrão e os objetos inteligentes são abertos como pixels."
+        },
+        {
+          "text": "Outros efeitos de camada, como sombra interna, chanfro, acetinado ou sobreposição de degradê, não são exibidos e se perdem ao salvar o arquivo."
+        },
+        {
+          "text": "Outras camadas de ajuste, como vibratilidade e exposição, ficam de fora quando o arquivo é aberto."
+        },
+        {
+          "text": "Arquivos de 16 e 32 bits abrem em 8 bits por canal, e imagens com mais de 4096 px no lado maior são reduzidas."
+        },
+        {
+          "text": "Arquivos `.psb` (Large Document Format) não estão entre os formatos abertos pelo app Imagem."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Abre um PSD em qualquer navegador com camadas, grupos, máscaras e modos de mesclagem. O texto e as formas continuam editáveis. Ao salvar em PSD, todos esses elementos são mantidos. Também salva um PSD como PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP ou ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Camadas", "Sem perdas", "Abre em"],
+    "rows": [
+      {
+        "label": "PSD",
+        "cells": ["Sim", "Sim", "Photoshop e editores com suporte a camadas"]
+      },
+      {
+        "label": "TIFF",
+        "cells": ["Só com extensões Photoshop", "Sim", "Maioria dos programas de imagem"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Não", "Sim", "Todos os programas"]
+      }
+    ]
+  },
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
+}

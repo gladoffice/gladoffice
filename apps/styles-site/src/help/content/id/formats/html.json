@@ -1,0 +1,122 @@
+{
+  "title": "Berkas HTML: pengertian dan cara membuka aman | GladOffice",
+  "description": ".html adalah halaman web dalam teks. Edit sumber dengan pratinjau aman tanpa skrip, ubah halaman menjadi dokumen Word, atau cetak sebagai PDF.",
+  "h1": "HTML",
+  "name": "HyperText Markup Language",
+  "lead": "HTML adalah format teks halaman web. Tag seperti `<h1>`, `<p>`, dan `<table>` menandai bagian halaman, lalu browser menggambarnya.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.html`, `.htm`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`text/html`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Tim Berners-Lee di CERN; kini dipelihara WHATWG"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Teks biasa dengan tag"
+    },
+    {
+      "label": "Standar",
+      "value": "HTML Living Standard (WHATWG)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas HTML",
+      "paragraphs": [
+        "HTML adalah teks. Tag menandai judul, paragraf, daftar, tabel, tautan, dan gambar. Gaya berasal dari CSS di dalam berkas atau `.css` terpisah, sedangkan perilaku berasal dari JavaScript. Gambar biasanya berupa berkas terpisah yang dirujuk halaman dengan alamat.",
+        "Halaman web tersimpan, buletin email, laporan hasil ekspor, dan halaman buku EPUB berupa HTML. Satu `.html` sering bergantung pada berkas di sampingnya atau situs lain, sehingga dapat terlihat berbeda saat dibuka sendiri."
+      ]
+    },
+    {
+      "h2": "Cara Kode & Teks menangani HTML",
+      "list": [
+        {
+          "text": "Mewarnai tag, atribut, serta CSS dan JavaScript dalam halaman, dan menampilkan hasil render di samping sumber saat Anda mengetik."
+        },
+        {
+          "text": "Tidak pernah menjalankan skrip halaman. Skrip, bingkai, formulir, penyegaran `meta`, serta gambar, gaya, atau font dari situs lain dihapus sebelum pratinjau digambar; pemberitahuan menyebut jika ada yang dihilangkan."
+        },
+        {
+          "text": "Tautan dalam pratinjau tidak terbuka. Tautan ke tempat dalam halaman yang sama (`#…`) tetap menggulir."
+        },
+        {
+          "text": "File › Ekspor sebagai Word… mengonversi tata letak halaman menjadi `.docx`: judul, paragraf, daftar, dan tabel menjadi konten Word, sedangkan hal yang tidak didukung Word, seperti gradasi, menjadi gambar."
+        },
+        {
+          "text": "File › Cetak… mencetak tampilan halaman, dan dialog cetak browser dapat menyimpannya sebagai PDF."
+        }
+      ]
+    },
+    {
+      "h2": "Penggunaan HTML lain di GladOffice",
+      "paragraphs": [
+        "[Aplikasi Dokumen](apps/doc) membuka HTML melalui File › Buka dengan › Dokumen. Struktur halaman (judul, paragraf, daftar, tabel, dan gambar tertanam) dipertahankan, sedangkan gaya dan skrip dihilangkan; penyimpanan menulis halaman HTML sederhana. [Aplikasi PDF](apps/pdf) menambahkan HTML ke PDF, ditata menjadi halaman tanpa menjalankan skrip. Aplikasi [Situs Web & Aplikasi](apps/site) mengekspor desain Anda sebagai situs HTML."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka secara bawaan: sumber berwarna, pratinjau tanpa skrip atau pemuatan konten luar, ekspor Word, dan pencetakan."
+    },
+    {
+      "app": "doc",
+      "text": "Melalui File › Buka dengan › Dokumen: mengubah struktur halaman menjadi dokumen yang dapat diedit dan menyimpannya sebagai HTML sederhana."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Yang dimuat", "Tata letak", "Cocok untuk"],
+    "rows": [
+      {
+        "label": "HTML",
+        "cells": [
+          "Tag, teks, tautan ke gaya dan gambar",
+          "Mengalir ulang mengikuti jendela",
+          "Halaman web"
+        ]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "Teks dengan penanda sederhana",
+          "Ditentukan perendernya",
+          "Catatan dan dokumentasi"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": [
+          "Halaman tetap dengan font dan gambar di dalamnya",
+          "Tetap",
+          "Mencetak dan berbagi versi final"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Paket ZIP berisi XML dan gambar",
+          "Halaman diatur pengolah kata",
+          "Dokumen untuk diedit dan ditinjau"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mengapa gambar hilang dari pratinjau?",
+      "a": "Gambar dari situs lain atau berkas di samping halaman tidak dimuat; pratinjau menampilkan teks alternatifnya. Gambar yang tersimpan dalam berkas sebagai alamat `data:` ditampilkan."
+    },
+    {
+      "q": "Apa perbedaan .html dan .htm?",
+      "a": "Tidak ada. `.htm` berasal dari sistem yang hanya mengizinkan ekstensi tiga huruf. GladOffice membuka keduanya dengan cara yang sama."
+    }
+  ],
+  "related": ["formats/css", "formats/js", "formats/md", "formats/xml"]
+}

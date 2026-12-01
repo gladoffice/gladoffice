@@ -1,0 +1,95 @@
+{
+  "title": "Berkas YAML: pengertian, cara buka dan konversi | GladOffice",
+  "description": "YAML adalah format konfigurasi berbasis indentasi. Buka .yaml dan .yml dengan sorotan, lalu ubah menjadi JSON, TOML, XML, atau CSV di browser.",
+  "h1": "YAML",
+  "name": "YAML Ain't Markup Language",
+  "lead": "YAML menulis data sebagai baris `key: value` berindentasi dan daftar `- item`. Orang memakainya untuk konfigurasi karena mudah dibaca dan mengizinkan komentar.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.yaml`, `.yml`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/yaml`"
+    },
+    {
+      "label": "Dibuat oleh",
+      "value": "Clark Evans, Ingy döt Net, dan Oren Ben-Kiki, pertama diusulkan pada 2001"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Teks biasa, disusun dengan indentasi"
+    },
+    {
+      "label": "Standar",
+      "value": "YAML 1.2"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas YAML",
+      "paragraphs": [
+        "Indentasi dengan spasi menunjukkan hubungan antarbagian; tab tidak boleh dipakai untuk indentasi. String sering tidak memerlukan tanda kutip, `#` memulai komentar, dan `---` memisahkan beberapa dokumen dalam satu berkas. Setiap berkas JSON juga merupakan YAML 1.2 yang valid.",
+        "Pipeline CI (GitHub Actions, GitLab CI), Docker Compose, Kubernetes, Ansible, dan banyak pembuat situs statis membaca YAML. Metadata awal di bagian atas berkas Markdown biasanya juga berupa YAML."
+      ]
+    },
+    {
+      "h2": "Yang dilakukan Kode & Teks dengan YAML",
+      "list": [
+        {
+          "text": "Menyorot kunci, nilai, komentar, dan penanda dokumen."
+        },
+        {
+          "text": "File › Simpan Sebagai… mengubah berkas menjadi JSON, TOML, XML, atau CSV. Pengurai YAML baru dimuat saat Anda mengonversi, dan berkas yang tidak bisa diurai tidak ditulis; baris status menampilkan pesan beserta barisnya."
+        },
+        {
+          "text": "Berkas `.yml` tetap memakai `.yml` saat disimpan sebagai YAML; berkas hasil konversi memakai UTF-8 dengan akhir baris LF."
+        },
+        {
+          "text": "Dalam berkas Markdown, metadata awal YAML di antara baris `---` tidak ditampilkan dalam pratinjau."
+        }
+      ]
+    },
+    {
+      "h2": "Yang dipertahankan saat konversi",
+      "paragraphs": [
+        "Datanya dipertahankan: kunci, daftar, string, angka, true, false, dan null. Komentar dan tata letak asli tidak dipertahankan, karena berkas dibaca menjadi data lalu ditulis ulang. CSV memerlukan daftar rekaman, dan TOML tidak memiliki null, sehingga nilai null dihilangkan di sana."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka dan menyimpannya dengan sorotan."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Komentar", "Struktur", "Penggunaan umum"],
+    "rows": [
+      {
+        "label": "YAML",
+        "cells": ["Ya", "Indentasi", "Pipeline CI, Kubernetes, Ansible"]
+      },
+      {
+        "label": "JSON",
+        "cells": ["Tidak", "Tanda kurung dan kutip", "API web, data aplikasi"]
+      },
+      {
+        "label": "TOML",
+        "cells": ["Ya", "Bagian dalam tanda kurung siku", "Pengaturan proyek seperti `Cargo.toml`"]
+      },
+      {
+        "label": "INI",
+        "cells": ["Ya", "Bagian dan baris key = value", "Pengaturan Windows lama dan aplikasi"]
+      }
+    ]
+  },
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
+  "faq": [
+    {
+      "q": "Apakah Kode & Teks memeriksa YAML saat saya mengetik?",
+      "a": "Tidak. Aplikasi menyorot sintaks tetapi tidak memvalidasinya; berkas hanya diurai ketika Anda menyimpannya dalam format lain."
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "title": "GLAD-bestand: het ontwerpformaat van GladOffice | GladOffice",
+  "description": "Een .glad-bestand bevat een GladOffice-ontwerp, presentatie, site of app. Bekijk de inhoud, open het gratis in je browser en exporteer PNG, PDF, PPTX of HTML.",
+  "h1": "GLAD",
+  "name": "GladOffice-ontwerpdocument",
+  "lead": "GLAD is het bestandsformaat van de GladOffice-apps Ontwerp, Presentatie, Website en app en Video. Eén `.glad`-bestand bevat een compleet ontwerp, een presentatie, een website, een reeks appschermen of een video.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.glad`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/vnd.gladoffice.design+zip`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Een ZIP-archief of een map met het document en elke afzonderlijke pagina in JSON, samen met de bijbehorende afbeeldingen, audio en video"
+    },
+    {
+      "label": "Versie",
+      "value": "Schema 6"
+    },
+    {
+      "label": "Specificatie",
+      "value": "Een JSON-schema op [gladoffice.com/schema/glad.json](/schema/glad.json) en een openbare, voorlopige beschrijving van het bestandsformaat: [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een GLAD-bestand?",
+      "paragraphs": [
+        "Een `.glad`-bestand is het verliesvrije formaat van de GladOffice-apps met een canvas. Alles wat je in de editor kunt maken blijft behouden: elke pagina, elk element en elke tekststijl, animatie, overgang, sprekersnotitie en instelling. PowerPoint, PNG en HTML zijn exportformaten; in het `.glad`-bestand werk je verder.",
+        "Het veld `kind` geeft het soort document aan en bepaalt in welke app het opent: `deck` opent in de [app Presentatie](apps/slides). De typen `design`, `site` en `app` openen in de [app Ontwerp](apps/design), waar websites en appschermen onder [Website en app](apps/site) vallen."
+      ]
+    },
+    {
+      "h2": "Wat zit erin?",
+      "list": [
+        {
+          "text": "In `document.json` staan `schema` (6), `name`, `width`, `height`, `kind` en `pages`, dat de volgorde van de pagina’s vastlegt."
+        },
+        {
+          "text": "De map `pages` bevat voor elke pagina een bestand met de achtergrond, het formaat en de elementen van die pagina: tekst, afbeeldingen, vormen, lijnen, groepen, tabellen, grafieken, video, audio, ingesloten inhoud en formulierbesturingselementen."
+        },
+        {
+          "text": "Afbeeldingen, video en audio staan elk maar één keer in de map `media` in het bestand en nooit als link naar een andere site. Lettertypen worden met hun familienaam aangeduid en niet ingesloten."
+        }
+      ]
+    },
+    {
+      "h2": "Veilig te openen",
+      "paragraphs": [
+        "GladOffice vertrouwt geen enkel `.glad`-bestand zomaar. Bij het lezen controleert het kleuren, getallen, lettertypenamen en afbeeldingsbronnen. Een speciaal geprepareerd bestand kan zo geen opmaakcode invoegen of iets van een andere site laden. Komt een waarde niet door de controle, dan wordt de standaardwaarde gebruikt."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "design",
+      "text": "Opent ontwerpen en exporteert ze als PNG, JPG, PDF, SVG, HTML of video, of als bewegende GIF, APNG of WebP."
+    },
+    {
+      "app": "slides",
+      "text": "Opent een `.glad`-presentatie en exporteert deze als PowerPoint, PDF, afbeeldingen, video of HTML."
+    },
+    {
+      "app": "site",
+      "text": "Opent websites en appschermen en exporteert ze in een map met de websitebestanden of als één HTML-bestand."
+    },
+    {
+      "app": "movie",
+      "text": "Opent een `.glad`-video met de bijbehorende scènes, tijdlijn, geluid en ondertitels en exporteert deze als MP4, WebM, bewegende GIF of HTML."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Behoudt alles", "Te openen met", "Vooral geschikt voor"],
+    "rows": [
+      {
+        "label": "GLAD",
+        "cells": ["Ja", "GladOffice", "Je werkbestand"]
+      },
+      {
+        "label": "PPTX",
+        "cells": [
+          "Het grootste deel van de presentatie",
+          "PowerPoint en de meeste presentatie-apps",
+          "Een presentatie delen om deze te laten bewerken"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": [
+          "De vormgeving, niet de bewerkbaarheid",
+          "Elke PDF-lezer",
+          "Versturen en afdrukken"
+        ]
+      },
+      {
+        "label": "SVG",
+        "cells": [
+          "De vormgeving, als vectoren",
+          "Browsers en vectorbewerkers",
+          "Eén pagina als tekening"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kan AI een .glad-bestand schrijven?",
+      "a": "Ja. GladOffice publiceert het JSON-schema en een handleiding voor AI-tools op [gladoffice.com/agents.md](/agents.md). Elk bestand dat aan het schema voldoet, kan worden geopend."
+    },
+    {
+      "q": "Kan ik een .glad-bestand openen als ZIP-bestand?",
+      "a": "Ja. Met elk ZIP-programma kun je het bestand `document.json` en de mappen `pages` en `media` in het archief bekijken. GladOffice slaat een ontwerp niet op met een andere extensie: door een bestand een andere naam te geven verander je het formaat niet."
+    },
+    {
+      "q": "Kan ik een .glad-ontwerp bijhouden in git?",
+      "a": "Ja. Sla het ontwerp op als map of voer `gladoffice design unpack` uit. De map bevat dezelfde bestanden als het ZIP-archief. Elke pagina heeft een eigen bestand en dat geldt ook voor elke afbeelding. In de JSON-bestanden staat elk veld op een aparte regel. Zo laat Git zien wat er is veranderd. Als je een pagina verplaatst, verandert er maar één regel. Wijzigingen op verschillende pagina’s kun je samenvoegen. In [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md) lees je hoe dat werkt."
+    }
+  ],
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
+}

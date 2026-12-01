@@ -1,0 +1,92 @@
+{
+  "title": "TGA: Was ist ein Targa-Bild und wie öffnet man es? | GladOffice",
+  "description": "TGA (Targa) ist ein älteres Rasterformat für Spieltexturen und Videobilder. TGA kostenlos im Browser öffnen, bearbeiten und speichern oder in PNG umwandeln.",
+  "h1": "TGA",
+  "name": "Truevision-TGA-Bild (Targa)",
+  "lead": "TGA ist ein einfaches Rasterbildformat aus den 1980er-Jahren. Spiele, 3D-Programme und Videowerkzeuge speichern Texturen und gerenderte Einzelbilder noch immer in diesem Format, weil es einfach zu lesen ist und einen Alphakanal behält.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.tga`"
+    },
+    {
+      "label": "Medientypen",
+      "value": "`image/x-tga`, `image/x-targa` (nicht registriert)"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Truevision für seine Targa-Grafikkarten"
+    },
+    {
+      "label": "Verfügbar seit",
+      "value": "1984; Version 2.0 erschien 1989"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Rasterbild, unkomprimiert oder mit Lauflängenkodierung, mit optionalem Alphakanal"
+    },
+    {
+      "label": "Standard",
+      "value": "Truevision TGA File Format Specification 2.0 (vom Hersteller veröffentlicht)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine TGA-Datei ist",
+      "paragraphs": [
+        "Nach einem kurzen Dateikopf folgen in einer TGA-Datei die Pixel, Zeile für Zeile. Sie werden unverändert oder mit Lauflängenkodierung gespeichert. Bei dieser Kodierung wird eine Folge gleicher Pixel nur einmal mit ihrer Anzahl abgelegt. Die Pixel können als Echtfarben mit oder ohne Alphakanal, als Graustufen oder als Indizes einer Farbpalette vorliegen.",
+        "Die Zeilen können von unten nach oben oder von oben nach unten angeordnet sein. Die Richtung steht im Dateikopf. Seit Version 2.0 kann der Dateiabschluss weitere Daten wie ein Vorschaubild und den Namen des Autors enthalten."
+      ]
+    },
+    {
+      "h2": "Was die App Bild liest und schreibt",
+      "list": [
+        {
+          "text": "Die App öffnet TGA-Dateien in Echtfarbe (15, 16, 24 oder 32 Bit), in Graustufen (8 Bit oder 16 Bit mit Alphakanal) und mit indizierten Farben (8 Bit). Das gilt für beide Zeilenrichtungen, sowohl bei unkomprimierten Dateien als auch bei Dateien mit Lauflängenkodierung."
+        },
+        {
+          "text": "Die App erkennt TGA-Dateien an ihren ersten Bytes, nicht am Dateinamen."
+        },
+        {
+          "text": "Mit Speichern bleibt eine geöffnete TGA-Datei im TGA-Format. Speichern unter bietet TGA für jedes Bild an. Die Datei wird mit Lauflängenkodierung und 32 Bit geschrieben; enthält das Bild keine transparenten Stellen, sind es 24 Bit."
+        },
+        {
+          "text": "TGA unterstützt nur eine Ebene. Beim Speichern eines Bildes mit mehreren Ebenen werden diese deshalb auf eine Ebene reduziert. Ist die längere Bildseite größer als 4096 px, wird das Bild beim Öffnen verkleinert."
+        },
+        {
+          "text": "Zusatzdaten aus Version 2.0 wie der Name des Autors oder ein Vorschaubild werden nicht eingelesen. Auch die gespeicherte Datei enthält solche Daten nicht."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Öffnet TGA-Texturen und -Einzelbilder in jedem Browser. Sie können sie mit Ebenen und Werkzeugen bearbeiten und als TGA speichern oder eine Kopie als PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, BMP oder ICO anlegen."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Komprimierung", "Alphakanal", "Typische Nutzung"],
+    "rows": [
+      {
+        "label": "TGA",
+        "cells": ["Keine oder Lauflängenkodierung", "Ja", "Spieltexturen, gerenderte Einzelbilder"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Verlustfrei (Deflate)", "Ja", "Web und Screenshots"]
+      },
+      {
+        "label": "BMP",
+        "cells": ["Meist keine", "Selten", "Windows-Programme"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kann ich TGA über die Befehlszeile konvertieren?",
+      "a": "Ja. `gladoffice convert texture.tga texture.png` erstellt eine PNG-Datei auf Ihrem Computer. Mit demselben Befehl können Sie PNG, JPG, WebP, GIF, PSD, TIFF oder BMP in TGA umwandeln."
+    }
+  ],
+  "related": ["formats/png", "formats/bmp", "formats/psd"]
+}

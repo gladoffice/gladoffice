@@ -1,0 +1,66 @@
+{
+  "title": "Ubah ODP ke PDF gratis tanpa LibreOffice | GladOffice",
+  "description": "Ubah presentasi OpenDocument ODP ke PDF di browser tanpa menginstal LibreOffice. Gratis, tanpa unggahan atau akun. Satu halaman PDF per slide.",
+  "h1": "Ubah ODP ke PDF",
+  "lead": "Buat PDF dari presentasi LibreOffice Impress tanpa menginstal apa pun.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa mengubah ODP ke PDF",
+    "text": "ODP adalah format OpenDocument yang disimpan LibreOffice Impress secara bawaan. Orang tanpa Impress mungkin tidak bisa membukanya, dan sebagian program membukanya dengan perubahan tata letak. PDF menampilkan slide dengan cara sama untuk semua orang."
+  },
+  "steps": [
+    {
+      "title": "Buka ODP",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.odp`. Konverter dokumen mengubahnya menjadi presentasi yang dapat ditampilkan editor. Pada penggunaan pertama, konverter berukuran sekitar 35 MB diunduh."
+    },
+    {
+      "title": "Ekspor sebagai PDF",
+      "text": "Pilih File › Ekspor desain, pilih **PDF**, atur Kualitas jika mau, lalu tekan **Ekspor**."
+    },
+    {
+      "title": "Simpan PDF",
+      "text": "Pilih lokasi penyimpanannya."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Slide sesuai hasil baca impor LibreOffice: konverternya adalah LibreOffice yang dibangun untuk browser."
+    },
+    {
+      "text": "Satu halaman PDF per slide pada ukuran presentasi, termasuk 4:3 dan ukuran khusus."
+    },
+    {
+      "text": "Teks yang bisa dipilih dalam font yang bisa ditanam PDF, serta tautan yang diatur pada elemen slide."
+    }
+  ],
+  "changes": [
+    {
+      "text": "ODP melewati format PowerPoint dalam prosesnya, dan konverter belum mencantumkan hal yang tidak terbawa."
+    },
+    {
+      "text": "Font yang tidak dimiliki aplikasi digambar dengan font serupa dan disebutkan dalam detail impor."
+    },
+    {
+      "text": "Animasi, transisi, dan catatan pembicara tidak ada dalam PDF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jika Anda memiliki LibreOffice",
+      "paragraphs": [
+        "LibreOffice Impress mengekspor PDF sendiri melalui File › Ekspor sebagai PDF, dan paling baik membaca formatnya sendiri. GladOffice berguna ketika Anda tidak bisa menginstal perangkat lunak, atau di komputer yang hanya memiliki browser."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengedit ODP sebelum mengekspor?",
+      "a": "Ya. Berkas terbuka di editor, dan ketika konverter bisa menulis ODP di perangkat Anda, Simpan mempertahankannya sebagai `.odp`."
+    },
+    {
+      "q": "Mengapa pembukaan gagal dengan pesan tentang konverter?",
+      "a": "Membuka `.odp` memerlukan konverter perkantoran. Jika tidak bisa berjalan di browser atau situs ini, aplikasi memberi tahu dan tidak ada yang terbuka."
+    }
+  ],
+  "related": ["convert/odp-to-pptx", "convert/pptx-to-pdf", "convert/ppt-to-pdf", "formats/odp"]
+}

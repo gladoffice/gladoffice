@@ -1,0 +1,115 @@
+{
+  "title": "Fichier JSON : le comprendre et le convertir | GladOffice",
+  "description": "JSON est le format de données du web. Ouvrez un .json coloré, convertissez-le en YAML, TOML, XML ou CSV, ou ouvrez une liste d’enregistrements dans le tableur.",
+  "h1": "JSON",
+  "name": "JavaScript Object Notation",
+  "lead": "JSON stocke les données en texte : objets à valeurs nommées, listes, chaînes, nombres, vrai, faux et nul. Les programmes et services web l’utilisent pour échanger des données.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.json`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`application/json`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Douglas Crockford, d’après la syntaxe d’objet JavaScript"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Texte UTF-8"
+    },
+    {
+      "label": "Norme",
+      "value": "RFC 8259 et ECMA-404"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier JSON ?",
+      "paragraphs": [
+        "Un JSON contient une valeur, généralement un objet entre accolades ou une liste entre crochets. Les noms et chaînes sont entre guillemets doubles. JSON n’a ni commentaires ni virgules finales : les lecteurs stricts refusent donc un fichier qui en contient.",
+        "Les API web répondent en JSON, et de nombreux programmes y gardent leurs paramètres : `package.json` des projets JavaScript, réglages d’éditeurs et exports d’applications et de bases de données."
+      ]
+    },
+    {
+      "h2": "Ce que Code et texte fait avec JSON",
+      "list": [
+        {
+          "text": "Colore clés, chaînes, nombres et crochets, et associe les crochets pendant vos déplacements dans le fichier."
+        },
+        {
+          "text": "Fichier › Enregistrer sous… convertit en YAML, TOML, XML ou CSV. Le JSON est d’abord lu ; si l’analyse échoue, rien n’est écrit et la ligne d’état affiche le message de l’analyseur."
+        },
+        {
+          "text": "CSV exige une liste d’enregistrements : tableau d’objets ou de tableaux, ou objet dont l’unique liste est de ce type. L’en-tête comprend toutes les clés dans l’ordre de première apparition, et les valeurs imbriquées sont écrites comme texte JSON."
+        },
+        {
+          "text": "TOML exige un objet à la racine, et les valeurs `null` sont omises car il n’en a pas. En XML, les clés `@name` deviennent des attributs et `#text` devient le texte de l’élément."
+        }
+      ]
+    },
+    {
+      "h2": "Ouvrir JSON comme feuille de calcul",
+      "paragraphs": [
+        "Choisissez Fichier › Ouvrir avec › Feuille de calcul pour afficher une liste JSON d’enregistrements comme feuille. Un tableau d’objets, un tableau de tableaux ou un objet avec une liste `rows` devient une feuille avec ligne d’en-tête. Enregistrer réécrit du JSON. Les autres JSON ne s’y ouvrent pas et affichent « Ce JSON n’est pas un tableau » ; ils s’ouvrent toujours dans Code et texte."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "L’ouvre par défaut, avec coloration."
+    },
+    {
+      "app": "sheet",
+      "text": "Affiche une liste d’enregistrements comme feuille et la réenregistre en JSON."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Commentaires", "Lisibilité", "Usage courant"],
+    "rows": [
+      {
+        "label": "JSON",
+        "cells": ["Non", "Crochets et guillemets", "API web, échanges de données, paramètres"]
+      },
+      {
+        "label": "YAML",
+        "cells": [
+          "Oui",
+          "Indentation, peu de guillemets",
+          "Configuration, pipelines CI, Kubernetes"
+        ]
+      },
+      {
+        "label": "TOML",
+        "cells": [
+          "Oui",
+          "Sections et lignes clé = valeur",
+          "Fichiers de configuration comme `pyproject.toml`"
+        ]
+      },
+      {
+        "label": "XML",
+        "cells": ["Oui", "Balises avec attributs", "Documents, flux, anciens échanges de données"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Non", "Une rangée par ligne", "Tableaux d’enregistrements"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Code et texte peut-il formater ou valider JSON ?",
+      "a": "Il n’y a pas de bouton de formatage. Enregistrer sous dans un autre format lit d’abord le JSON : s’il est invalide, le message de l’analyseur avec sa ligne s’affiche et rien n’est écrit."
+    },
+    {
+      "q": "Pourquoi mon JSON ne se convertit-il pas ?",
+      "a": "Il peut contenir un commentaire, une virgule finale ou des guillemets simples, interdits en JSON. Pour CSV, les données doivent être une liste d’enregistrements ; pour TOML, un objet à la racine."
+    }
+  ],
+  "related": ["formats/yaml", "formats/toml", "formats/xml", "formats/csv", "formats/ipynb"]
+}

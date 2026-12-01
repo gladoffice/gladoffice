@@ -1,0 +1,107 @@
+{
+  "title": "Plik IPYNB: czym jest, otwieranie i konwersja | GladOffice",
+  "description": "IPYNB to notatnik Jupyter: kod, tekst i zapisane wyniki w jednym JSON. Otwieraj w przeglądarce i konwertuj na HTML, PDF lub skrypt Python.",
+  "h1": "IPYNB",
+  "name": "Notatnik Jupyter",
+  "lead": "`.ipynb` to notatnik Jupyter. Zawiera kod, tekst Markdown i wyniki wykonania kodu, wszystko w jednym pliku JSON.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.ipynb`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/x-ipynb+json`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Project Jupyter, który wyrósł z IPython"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Tekstowy plik JSON"
+    },
+    {
+      "label": "Aktualna wersja",
+      "value": "nbformat 4"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik IPYNB",
+      "paragraphs": [
+        "Notatnik łączy objaśnienia i kod. Piszesz tekst w komórkach Markdown, kod w komórkach kodu i uruchamiasz go komórka po komórce. Wyniki pojawiają się pod każdą komórką i są zapisywane z nią w pliku.",
+        "Nazwa pochodzi od IPython Notebook, projektu, który stał się Jupyter. Notatniki są popularne w analizie danych, badaniach i nauczaniu; wiele używa Python, choć istnieją jądra Jupyter dla R, Julia i innych języków."
+      ]
+    },
+    {
+      "h2": "Co jest w środku",
+      "list": [
+        {
+          "text": "`metadata`: jądro i język, dla których napisano notatnik, np. Python 3."
+        },
+        {
+          "text": "`cells`: lista komórek Markdown, kodu i surowych, każda z tekstem źródłowym."
+        },
+        {
+          "text": "Dla każdej komórki kodu licznik wykonań i wyniki: wydrukowany tekst, błędy ze śladem wywołań i rezultaty w jednej lub kilku postaciach, np. zwykły tekst, HTML, PNG lub SVG."
+        },
+        {
+          "text": "Obrazy, np. wykresy, są zapisywane w JSON jako tekst base64. Dlatego notatnik z wieloma wykresami może zajmować kilka megabajtów."
+        }
+      ]
+    },
+    {
+      "h2": "Ograniczenia formatu",
+      "paragraphs": [
+        "Notatnik zapisuje wyniki ostatniego uruchomienia, a nie wyniki na żywo. Otwierająca go osoba widzi zapisane wyniki, nawet jeśli kod lub dane odtąd się zmieniły. Ponieważ wyniki i struktura JSON są częścią pliku, zmiany trudno czytać w kontroli wersji. Wiele osób zapisuje w tym celu kopię `.py`."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "notebook",
+      "text": "Pokazuje komórki z wyrenderowanym Markdown, podświetlonym kodem i zapisanymi wynikami, nigdy niczego nie uruchamiając. Zapisuje notatnik jako HTML, PDF lub skrypt Python."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Zawiera kod", "Zawiera wyniki", "Zastosowanie"],
+    "rows": [
+      {
+        "label": "IPYNB",
+        "cells": ["Tak, w komórkach", "Tak, zapisane z plikiem", "Analiza udostępniana z wynikami"]
+      },
+      {
+        "label": "PY",
+        "cells": ["Tak, jeden skrypt", "Nie", "Uruchamianie kodu i kontrola wersji"]
+      },
+      {
+        "label": "HTML",
+        "cells": [
+          "Jako tekst",
+          "Tak, jako strona",
+          "Udostępnianie wyników osobom nieużywającym Jupyter"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Jako tekst", "Tekst i obrazy", "Drukowanie i raporty o stałym układzie"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Czy mogę otworzyć IPYNB w edytorze tekstu?",
+      "a": "Tak, to zwykły JSON, ale trudno go tak czytać: tekst jest podzielony na wiersze wewnątrz list, a obrazy są długimi ciągami base64. Przeglądarka notatników pokazuje go we właściwej postaci."
+    },
+    {
+      "q": "Czy otwieranie IPYNB jest bezpieczne?",
+      "a": "Otwarcie w aplikacji Notatnik niczego nie uruchamia: kod i wyniki JavaScript nigdy nie są wykonywane, a wyniki HTML są pokazywane w odizolowanej ramce bez skryptów. Uruchamianie niezaufanego notatnika w Jupyter to inna sprawa, ponieważ jego kod działa na twoim komputerze."
+    },
+    {
+      "q": "Czy GladOffice otwiera stare notatniki?",
+      "a": "Tak. Pliki nbformat 3, formatu starszych notatników IPython, są aktualizowane podczas odczytu."
+    }
+  ],
+  "related": ["formats/py", "formats/json", "formats/md"]
+}

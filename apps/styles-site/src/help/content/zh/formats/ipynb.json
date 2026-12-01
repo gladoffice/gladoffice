@@ -1,0 +1,103 @@
+{
+  "title": "IPYNB文件：格式介绍、打开与转换方法 | GladOffice",
+  "description": "IPYNB是Jupyter笔记本，在一个JSON文件中保存代码、文本和输出。在浏览器中打开，并转换为HTML、PDF或Python脚本。",
+  "h1": "IPYNB",
+  "name": "Jupyter Notebook",
+  "lead": "`.ipynb`是Jupyter笔记本，将代码、Markdown文本及代码产生的结果保存在同一个JSON文件中。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.ipynb`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/x-ipynb+json`"
+    },
+    {
+      "label": "开发者",
+      "value": "由IPython发展而来的Project Jupyter"
+    },
+    {
+      "label": "文件类型",
+      "value": "JSON文本文件"
+    },
+    {
+      "label": "当前版本",
+      "value": "nbformat 4"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是IPYNB文件",
+      "paragraphs": [
+        "笔记本将说明和代码混合在一起。在Markdown单元格中写文本，在代码单元格中写代码，再逐个运行代码单元格。结果显示在各单元格下方，并随单元格一起保存在文件中。",
+        "名称来自IPython Notebook，后来发展为Jupyter。笔记本常用于数据分析、研究和教学，很多运行Python，但Jupyter也有R、Julia和其他语言的内核。"
+      ]
+    },
+    {
+      "h2": "文件内部有什么",
+      "list": [
+        {
+          "text": "`metadata`：笔记本使用的内核和语言，例如Python 3。"
+        },
+        {
+          "text": "`cells`：Markdown、代码和原始单元格列表，各自包含源文本。"
+        },
+        {
+          "text": "每个代码单元格的执行计数和输出：打印的文本、带回溯的错误，以及纯文本、HTML、PNG或SVG等一种或多种形式的结果。"
+        },
+        {
+          "text": "图表等图像作为base64文本存储在JSON中，因此包含许多绘图的笔记本可能达到数兆字节。"
+        }
+      ]
+    },
+    {
+      "h2": "格式的限制",
+      "paragraphs": [
+        "笔记本存储上次运行的输出，而非实时结果。即使代码或数据随后发生变化，打开者看到的仍是保存时的输出。输出和JSON结构都是文件的一部分，因此版本控制中的变更不易阅读。许多人会为此保存一个`.py`副本。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "notebook",
+      "text": "显示带渲染Markdown、高亮代码和已保存输出的单元格，从不执行内容。可将笔记本另存为HTML、PDF或Python脚本。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "保存代码", "保存输出", "适合用途"],
+    "rows": [
+      {
+        "label": "IPYNB",
+        "cells": ["支持，存于单元格", "支持，随文件保存", "分享分析及其结果"]
+      },
+      {
+        "label": "PY",
+        "cells": ["支持，一个脚本", "不支持", "运行代码和版本控制"]
+      },
+      {
+        "label": "HTML",
+        "cells": ["以文本形式", "支持，作为页面", "向不使用Jupyter的人分享结果"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["以文本形式", "文本和图像", "打印和固定版式报告"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "可以在文本编辑器中打开IPYNB吗？",
+      "a": "可以，它是普通JSON，但这样不易阅读：文本按行拆分到列表中，图像则是很长的base64字符串。笔记本查看器可按预期外观显示。"
+    },
+    {
+      "q": "IPYNB文件可以安全打开吗？",
+      "a": "在笔记本应用中打开不会运行任何内容：代码和JavaScript输出从不执行，HTML输出显示在没有脚本的封闭框架中。在Jupyter中运行不可信笔记本则不同，因为代码会在你的电脑上执行。"
+    },
+    {
+      "q": "GladOffice可以打开旧笔记本吗？",
+      "a": "可以。较旧IPython笔记本使用的nbformat 3文件会在读取时升级。"
+    }
+  ],
+  "related": ["formats/py", "formats/json", "formats/md"]
+}

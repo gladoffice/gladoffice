@@ -33,9 +33,9 @@ its guard; the map itself is `docs/testing/coverage/<area>.json`.
 One JSON file per area: a kind (`docs`, `sheets`, `pdf`, …), a shared editor (`artboard` for
 Design, Slides, Website & App and Video), or a shared surface (`shell`).
 
-The style site and the Knowledge site (`apps/styles-site`) are not in the map (owner decision,
-2026-11-30): they are static content sites, not the app, and their own tests
-(`apps/styles-site/tests`: build, links, SEO, i18n and the Knowledge content) cover them.
+The style site, the Help site and the developer docs (`apps/styles-site`) are not in the map
+(owner decision, 2026-11-30): they are static content sites, not the app, and their own tests
+(`apps/styles-site/tests`: build, links, SEO, i18n, the Help content and the docs) cover them.
 
 ```json
 {

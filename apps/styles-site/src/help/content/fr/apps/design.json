@@ -1,0 +1,109 @@
+{
+  "title": "Création gratuite d’affiches et de publications | GladOffice",
+  "description": "Créez publications, flyers, affiches, CV et invitations avec des modèles. Exportez en PNG, JPG, PDF, SVG ou vidéo. Sans téléversement ni compte.",
+  "h1": "Créez publications, affiches et flyers dans votre navigateur",
+  "lead": "Partez d’un modèle ou d’une page vierge, placez textes, images, formes et graphiques, puis exportez en image, PDF, SVG ou vidéo.",
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
+  "glance": [
+    {
+      "label": "Taille des images",
+      "text": "1x, 2x ou 3x la taille de la page ; le PNG peut avoir un fond transparent"
+    },
+    {
+      "label": "Modèles",
+      "text": "Des modèles prêts à l’emploi pour publications, stories, flyers, affiches, CV, logos, invitations, cartes et autres ; la carte Design de l’accueil indique leur nombre"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layout-template",
+      "title": "Des modèles dans chaque langue",
+      "text": "Recherchez les modèles par sujet, occasion ou style dans les 21 langues de l’interface. Un modèle appliqué à une création conserve vos propres textes et images."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Redimensionnez librement",
+      "text": "Un nouveau design s’ouvre au format A4 portrait. Tant que la page est vide, vous pouvez aussi choisir A4 paysage, Carré ou **Plus**. Fichier › Redimensionner le design change le format d’une page, par exemple pour transformer un prospectus A4 en publication carrée. Chaque format n’apparaît qu’une fois dans la liste, qui commence par les formats de papier et propose un sélecteur Portrait / Paysage. Les règles indiquent les dimensions réelles en pouces : une page A4 mesure 8,27 pouces de large."
+    },
+    {
+      "glyph": "table",
+      "title": "Création en série depuis un tableau",
+      "text": "Saisissez des champs comme `{{Name}}` dans la page, collez ou chargez un CSV et obtenez une page remplie par ligne, jusqu’à 500 lignes. Utile pour les badges, certificats et cartes."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Supprimez le fond d’une image",
+      "text": "**Supprimer l’arrière-plan**, dans la barre d’outils ou le menu contextuel d’une image, propose deux méthodes. **Supprimer en un clic** repère le sujet avec un petit modèle intégré (U²-Net) et rend le reste transparent. **Par couleur** efface la couleur sur laquelle vous cliquez, avec une tolérance réglable. La première suppression en un clic télécharge environ 5 Mo depuis le site de GladOffice : le modèle et son moteur d’exécution. Elle fonctionne ensuite hors ligne."
+    },
+    {
+      "glyph": "images",
+      "title": "Bibliothèque d’images, icônes et codes QR",
+      "text": "Dans le panneau Éléments, sous Bibliothèques, la **Bibliothèque d’images** et la **Bibliothèque de ressources vectorielles SVG** permettent d’insérer des images et des dessins modifiables. Vous pouvez aussi rechercher des icônes et créer un code QR pour un lien ou un texte. La commande **Remplacer** d’une image propose des images de la bibliothèque."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Graphiques et tableaux",
+      "text": "Insérez des graphiques et tableaux, et modifiez les valeurs d’un graphique avec **Modifier les données**."
+    },
+    {
+      "glyph": "film",
+      "title": "Animation et vidéo",
+      "text": "Animez les éléments, puis exportez la création en vidéo MP4 ou WebM en 720p, en 1080p ou à la taille de la page. Vous pouvez aussi l’exporter en GIF animé, APNG ou WebP animé jusqu’en 720p."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Dessinez et modifiez des formes",
+      "text": "Dessinez au stylo ou au surligneur, puis modifiez les remplissages, contours, dégradés et textures."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Effets, filtres et grain",
+      "text": "Ajoutez aux formes et aux images une ombre, une lueur, des contours adoucis, un reflet ou un contour. Le texte accepte aussi une lueur. Les **Filtres** règlent la luminosité, le contraste, la saturation, le flou et les couleurs de l’image. **Texture** ajoute du **Grain de film** ou une **Trame** à l’image ou à l’arrière-plan de la page."
+    },
+    {
+      "glyph": "layers",
+      "title": "Calques et groupes",
+      "text": "Le panneau Calques liste tous les éléments. Groupez, dissociez et sélectionnez à l’intérieur des groupes."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Exportation SVG modifiable",
+      "text": "L’exportation SVG écrit les formes comme des tracés et le texte comme du vrai texte."
+    },
+    {
+      "glyph": "type",
+      "title": "Des polices sur chaque ordinateur",
+      "text": "La liste propose les polices GladOffice, servies depuis notre propre site, et celles de votre appareil. Les modèles n’utilisent que les polices GladOffice pour un rendu identique sur tous les ordinateurs."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Enregistrement et exportation",
+      "paragraphs": [
+        "Chaque page devient une page PDF dimensionnée à 96 pixels par pouce, afin qu’une création au format A4 ou Lettre US donne une page aux dimensions réelles du format A4 ou Lettre US. Le texte reste sélectionnable dans sa police si celle-ci peut être incorporée ; sinon, il fait partie de l’image de la page et un avis nomme la police. Les liens restent cliquables.",
+        "Les exportations HTML et SVG incorporent les fichiers de police nécessaires."
+      ]
+    },
+    {
+      "h2": "Avec les autres applications",
+      "paragraphs": [
+        "Faites un clic droit sur une image et choisissez **Modifier l’image**. L’éditeur [Image](apps/image) s’ouvre par-dessus la création, avec ses calques, ses retouches, son remplissage par IA et sa reconnaissance de texte. **Appliquer** réintègre le résultat. **Modifier l’image dans un nouvel onglet** ouvre un onglet Image où Enregistrer met à jour la création. Pour un dessin SVG, **Modifier dans l’éditeur SVG vectoriel** ouvre [SVG vectoriel](apps/svg). Pour un son, **Modifier dans l’éditeur Audio** ouvre [Audio](apps/audio)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je utiliser les modèles à des fins commerciales ?",
+      "a": "Oui. Les œuvres créées avec les modèles, images et icônes GladOffice ne nécessitent aucune attribution, y compris pour un usage commercial."
+    },
+    {
+      "q": "Puis-je copier une création sous forme d’image ?",
+      "a": "Oui. La boîte de dialogue Exporter propose **Copier cette page en image** pour PNG et JPG, afin de coller la page dans une autre application."
+    },
+    {
+      "q": "Puis-je exporter toutes les pages à la fois ?",
+      "a": "Oui. Choisissez **Tout** sous Pages. Un PDF contient toutes les pages ; PNG et JPG produisent un ZIP d’images numérotées, et SVG un ZIP de pages."
+    }
+  ],
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
+}

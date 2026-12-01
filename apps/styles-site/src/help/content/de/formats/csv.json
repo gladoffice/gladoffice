@@ -1,0 +1,100 @@
+{
+  "title": "CSV-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
+  "description": "CSV ist Text mit einem Datensatz je Zeile und Kommas zwischen Feldern. Große CSVs gratis im Browser öffnen und bearbeiten; als CSV, XLSX oder PDF speichern.",
+  "h1": "CSV",
+  "name": "Kommagetrennte Werte",
+  "lead": "CSV ist das einfachste Tabellenformat: reiner Text, eine Zeile pro Datensatz, Felder durch Kommas getrennt. Fast jedes Programm kann es lesen und schreiben.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.csv`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`text/csv`"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 4180 (2005) beschreibt die übliche Form"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Reiner Text"
+    },
+    {
+      "label": "Enthält",
+      "value": "Eine Wertetabelle, keine Formatierung oder Formeln"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine CSV-Datei ist",
+      "paragraphs": [
+        "Jede Zeile einer CSV-Datei ist eine Tabellenzeile, und Kommas trennen die Felder. Ein Feld mit Komma, Anführungszeichen oder Zeilenumbruch wird in doppelte Anführungszeichen gesetzt; ein enthaltenes Anführungszeichen wird verdoppelt.",
+        "Es gibt keinen einheitlichen CSV-Standard. RFC 4180 beschreibt die übliche Form, doch Programme unterscheiden sich beim Trennzeichen (in vielen europäischen Excel-Versionen ein Semikolon), Zeichensatz und bei Zeilenenden."
+      ]
+    },
+    {
+      "h2": "Wie GladOffice eine CSV liest",
+      "list": [
+        {
+          "text": "Das Trennzeichen wird automatisch erkannt: Komma, Semikolon oder Tabulator. Eine erste Zeile `sep=;`, wie Excel sie schreibt, legt es direkt fest."
+        },
+        {
+          "text": "Der Zeichensatz wird anhand des ersten Megabytes erkannt: eine Byte-Reihenfolgemarkierung, UTF-8 oder UTF-16, dann GB18030, Shift_JIS, Big5, EUC-KR oder Windows-1252."
+        },
+        {
+          "text": "Einfache Zahlen werden zu Zahlen. Führende Nullen (`007`), ein `+`-Zeichen und Ganzzahlen mit mehr als 15 Ziffern bleiben Text, damit Codes, Telefonnummern und IDs erhalten bleiben. Datumswerte bleiben Text."
+        },
+        {
+          "text": "Bis zu 1.048.576 Zeilen und 16.384 Spalten werden wie in Excel geöffnet. Ist eine Datei länger, öffnet die App die ersten Zeilen und weist darauf hin."
+        }
+      ]
+    },
+    {
+      "h2": "Wie GladOffice eine CSV speichert",
+      "paragraphs": [
+        "Speichern schreibt die Datei wieder als CSV: die angezeigten Werte des aktiven Blatts in UTF-8 mit Byte-Reihenfolgemarkierung und Windows-Zeilenenden, die Excel korrekt liest. Enthält die Arbeitsmappe mehr als reine Werte (Formeln, Formatierung, weitere Blätter), fragt die App zuerst, ob Sie CSV behalten oder als `.xlsx` speichern möchten.",
+        "Daten › Aus Text/CSV importiert eine CSV in die aktuelle Auswahl einer anderen Arbeitsmappe, bis zu 50.000 Zellen."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Öffnet CSV als Tabellenblatt, speichert wieder als CSV oder als `.xlsx`, JSON, `.xls` oder `.ods` und exportiert PDF, TSV oder eine Webseite. Datei › Öffnen mit › Code & Text zeigt den Rohtext."
+    },
+    {
+      "app": "text",
+      "text": "Über Datei › Öffnen mit › Code & Text: Bearbeitet den Rohtext neben einer Tabellenvorschau der ersten 2.000 Zeilen (auch Semikolon-CSV), liest ältere Codierungen wie Windows-1252 oder Shift-JIS und wandelt mit Datei › Speichern unter… in JSON, YAML oder XML um. Siehe [CSV in JSON](convert/csv-to-json)."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Trennzeichen", "Formatierung und Formeln", "Tabellen pro Datei"],
+    "rows": [
+      {
+        "label": "CSV",
+        "cells": ["Komma (manchmal Semikolon)", "Nein", "Eine"]
+      },
+      {
+        "label": "TSV",
+        "cells": ["Tabulator", "Nein", "Eine"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Keines, eine ZIP mit XML", "Ja", "Viele"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Warum sehen Buchstaben mit Akzenten beim Öffnen einer CSV falsch aus?",
+      "a": "Die Datei wurde mit einem Zeichensatz geschrieben und mit einem anderen gelesen. GladOffice prüft das erste Megabyte und wählt den besten Treffer. Schneiden ältere Zeichensätze gleich ab, bevorzugt es den zur Oberflächensprache passenden, etwa Shift_JIS für Japanisch."
+    },
+    {
+      "q": "Wie öffne ich eine CSV, die für mein Tabellenprogramm zu groß ist?",
+      "a": "Die App Tabelle öffnet bis zu 1.048.576 Zeilen pro Blatt. Als Richtwert: Eine 45-MB-CSV mit einer Million Zeilen zeigte in Chrome ihre ersten Zellen nach 6 bis 8 Sekunden."
+    }
+  ],
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
+}

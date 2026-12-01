@@ -12,7 +12,7 @@
  *      GLADOFFICE_STYLES_THUMBS_URL is set), the share pictures beside the previews, and the
  *      _headers files.
  * dist-styles/ is laid out like the main site's dist/ and deploys as a static-assets Worker of
- * its own on gladoffice.com/styles (wrangler.styles.toml). `--local-assets` (local review and tests only, never a deploy): the
+ * its own on gladoffice.com/styles and /<lang>/styles (wrangler.styles.toml). `--local-assets` (local review and tests only, never a deploy): the
  * pictures and fonts come from the repository through links in dist-styles/styles/_img and
  * _font, on the site's own origin.
  */
@@ -26,6 +26,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  renameSync,
   rmSync,
   statSync,
   symlinkSync,
@@ -52,9 +53,14 @@ if (args.includes('--local-assets')) {
   process.env.GLADOFFICE_IMAGES_URL = '/styles/_img/'
   process.env.GLADOFFICE_FONTS_URL = '/styles/_font/'
 }
-/** laid out like the main site's dist/: the pages in styles/, the sitemaps and _headers */
+/**
+ * laid out like the main site's dist/: the English pages and the shared files in styles/,
+ * another language's pages in <lang>/styles/, the sitemaps and _headers at the root
+ */
 const ROOT = join(REPO, 'dist-styles')
 const OUT = join(ROOT, 'styles')
+/** a language's folder (`de`, `zh-TW`), as Astro writes it under styles/ */
+const LANG_FOLDER = /^[a-z]{2}(?:-[A-Z]{2})?$/
 const THUMB_OUT = join(REPO, 'dist-styles-thumb')
 const PREVIEW_OUT = join(REPO, PREVIEW_SITE_DIR)
 const env = (name, fallback) => process.env[name]?.trim() || fallback
@@ -103,6 +109,13 @@ const shares = await shareCards(JSON.parse(readFileSync(join(CACHE, 'site-data.j
 if (!args.includes('--no-render')) await renderShares(shares)
 rmSync(ROOT, { recursive: true, force: true })
 run('npx', ['astro', 'build', '--silent'], { cwd: SITE_ROOT, env: childEnv })
+// the language goes first (URLs; owner, 2026-12-01): Astro writes a language's pages under the
+// site's base, styles/de/, and they are served at de/styles/; the shared files stay in styles/
+for (const name of readdirSync(OUT))
+  if (LANG_FOLDER.test(name) && statSync(join(OUT, name)).isDirectory()) {
+    mkdirSync(join(ROOT, name), { recursive: true })
+    renameSync(join(OUT, name), join(ROOT, name, 'styles'))
+  }
 run('bun', [join(SITE_ROOT, 'scripts', 'sitemaps.ts')], { cwd: SITE_ROOT })
 
 const data = JSON.parse(readFileSync(join(CACHE, 'site-data.json'), 'utf8'))
@@ -216,10 +229,10 @@ const walk = (dir) => {
     else htmlFiles.push(path)
   }
 }
-walk(OUT)
+walk(ROOT)
 const hashes = new Set()
 for (const file of htmlFiles) {
-  if (!file.endsWith('.html') || relative(OUT, file).startsWith('preview/')) continue
+  if (!file.endsWith('.html') || relative(ROOT, file).startsWith('styles/preview/')) continue
   const html = readFileSync(file, 'utf8')
   // inline scripts but data (JSON-LD), which the browser never runs
   for (const match of html.matchAll(

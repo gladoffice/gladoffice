@@ -1,0 +1,101 @@
+{
+  "title": "Soubor TIFF: co to je, otevření a převod | GladOffice",
+  "description": "TIFF je pružný obrázkový formát skenerů, tisku a archivů. Zjistěte, co obsahuje, a otevřete, upravte či převeďte TIFF zdarma v každém prohlížeči bez nahrávání.",
+  "h1": "TIFF",
+  "name": "Tagged Image File Format",
+  "lead": "TIFF je obrázkový formát používaný skenery, tiskárnami, vydavateli a archivy. Jeden soubor může obsahovat několik stránek a zachovat každý detail.",
+  "facts": [
+    {
+      "label": "Přípony",
+      "value": "`.tif`, `.tiff`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`image/tiff`"
+    },
+    {
+      "label": "Autor",
+      "value": "Aldus, nyní Adobe"
+    },
+    {
+      "label": "První vydání",
+      "value": "1986"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Rastrové obrázky popsané tagy, nekomprimované nebo komprimované"
+    },
+    {
+      "label": "Standard",
+      "value": "TIFF 6.0 (1992); TIFF/EP a TIFF/IT na něm stavějí"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor TIFF",
+      "paragraphs": [
+        "TIFF je seznam tagů popisujících jeden či více obrázků: rozměry, barevný model, bitovou hloubku a kompresi. Díky pružnosti se stal běžným formátem skenerů, faxu, tisku a fotoarchivů i základem formátů fotoaparátů RAW, například DNG.",
+        "Většina webových prohlížečů TIFF nezobrazuje, takže TIFF ze skeneru či tiskárny bývá před sdílením nutné převést."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "Jedna či více stránek (adresářů obrazových souborů), každá s vlastními rozměry a nastavením."
+        },
+        {
+          "text": "Dvoubarevné zobrazení, stupně šedi, paleta, RGB nebo CMYK s 1 až 32 bity na kanál."
+        },
+        {
+          "text": "Bez komprese nebo komprese LZW, Deflate, PackBits, CCITT fax či JPEG."
+        }
+      ]
+    },
+    {
+      "h2": "Co dělá aplikace Obrázek s TIFF",
+      "paragraphs": [
+        "Aplikace Obrázek čte TIFF vlastní čtečkou načtenou z webu GladOffice při prvním otevření, takže TIFF se otevře v každém prohlížeči, komprimovaný i nekomprimovaný. Soubor s více stránkami se otevře jako největší stránka; ostatní se neotevřou. Editor pracuje s 8 bity na kanál.",
+        "Při uložení jako TIFF se zapíše jeden obrázek RGBA s průhledností, bez komprese, pokud v dialogu Uložit jako v části **Komprese** nezvolíte LZW nebo Deflate. Bez komprese se zachová každý pixel, ale soubory jsou velké: obrázek 4000 × 3000 px má asi 48 MB. LZW i Deflate jsou také bezztrátové a výrazně menší."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Otevře největší stránku TIFF ve všech prohlížečích a uloží TIFF bez komprese nebo s LZW či Deflate. Uloží TIFF jako PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP nebo ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Stránky", "Komprese", "Otevírá se v prohlížečích"],
+    "rows": [
+      {
+        "label": "TIFF",
+        "cells": ["Jedna či více", "Žádná, bezeztrátová nebo JPEG", "Jen Safari"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Jedna", "Bezeztrátová", "Všechny"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Více", "Liší se", "Všechny, v prohlížeči PDF"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Je TIF totéž co TIFF?",
+      "a": "Ano. `.tif` a `.tiff` jsou dvě přípony stejného formátu a aplikace Obrázek otevírá obě. Obrázek uložený jako TIFF z jiného formátu dostane `.tif`."
+    },
+    {
+      "q": "Zachovává aplikace Obrázek 16bitové TIFF či TIFF v CMYK?",
+      "a": "Ne. Pracuje v RGB s 8 bity na kanál, takže 16bitový TIFF nebo TIFF v CMYK při otevření převede a uloží jako 8bitový RGB."
+    },
+    {
+      "q": "Mohu otevírat soubory TIFF přímo z počítače?",
+      "a": "Ano. Když je GladOffice nainstalovaný jako webová aplikace, soubory `.tif` a `.tiff` v něm lze otevírat ze systémového správce souborů."
+    }
+  ],
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
+}

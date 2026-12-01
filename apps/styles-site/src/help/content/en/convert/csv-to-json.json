@@ -1,0 +1,116 @@
+{
+  "title": "Convert CSV to JSON free, in your browser, no upload | GladOffice",
+  "description": "Turn a CSV table into a JSON list of records keyed by the header row. Numbers typed, leading zeros kept. Free, on your device, no upload and no account.",
+  "h1": "Convert CSV to JSON",
+  "lead": "Turn a CSV file into a JSON array with one object per row, keyed by the header row.",
+  "app": "sheet",
+  "why": {
+    "h2": "Why convert CSV to JSON",
+    "text": "Web applications, APIs and JavaScript code read JSON directly, while CSV needs a parser and has no types: every cell is text. As JSON, each row becomes an object with named fields, and numbers are numbers.",
+    "src": ["general: RFC 4180 (CSV) and RFC 8259 (JSON)"]
+  },
+  "steps": [
+    {
+      "title": "Open your CSV",
+      "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.csv` file on the window. A CSV file opens in the Spreadsheet app, and the delimiter and the character set are detected for you.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts editorChoices delimited",
+        "packages/ui/src/strings-file-menu.ts open",
+        "docs/spec/editors.md › Spreadsheet › Large CSVs"
+      ]
+    },
+    {
+      "title": "Save as JSON",
+      "text": "Choose File › Save As… and pick **JSON (.json)** in the **Save as type** list.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
+        "apps/web/src/i18n/en.ts saveFormatLabel saveFormat_json"
+      ]
+    },
+    {
+      "title": "Pick where to save",
+      "text": "The JSON is written as a new file; the tab stays on your CSV.",
+      "src": [
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats (json, csv, tsv are export: a copy)",
+        "docs/spec/shell.md › Save as type (A lossy Save As writes a copy)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "One object per row, with the header row as the keys, in column order.",
+      "src": [
+        "apps/sheets/src/shared/json-table.ts sheetRecordsJson",
+        "apps/sheets/tests/json-table.test.ts the active sheet saves as an array of typed objects"
+      ]
+    },
+    {
+      "text": "Numbers as JSON numbers.",
+      "src": ["apps/sheets/src/shared/json-table.ts sheetRecordsJson"]
+    },
+    {
+      "text": "Codes with leading zeros such as `007`, and whole numbers longer than 15 digits, as text, so they are not changed.",
+      "src": [
+        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value",
+        "apps/sheets/src/shared/json-table.ts sheetRecordsJson"
+      ]
+    },
+    {
+      "text": "Commas, quotes and line breaks inside quoted fields.",
+      "src": ["apps/sheets/native/xlsx-engine/src/csv_import.rs parse_rows"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Empty cells are left out of their object, so rows can have different keys. A blank row becomes an empty object `{}`.",
+      "src": [
+        "apps/sheets/src/shared/json-table.ts sheetRecordsJson",
+        "apps/sheets/tests/json-table.test.ts the active sheet saves as an array of typed objects"
+      ]
+    },
+    {
+      "text": "A blank heading is named after its column letter (`C`), and a repeated heading is numbered (`Name 2`).",
+      "src": ["apps/sheets/src/shared/json-table.ts sheetRecordsJson"]
+    },
+    {
+      "text": "The JSON is indented by two spaces and written as UTF-8 without a byte-order mark.",
+      "src": [
+        "apps/sheets/src/shared/json-table.ts sheetRecordsJson",
+        "apps/sheets/src/web/bridge.ts save (JSON is UTF-8 without a byte-order mark)"
+      ]
+    },
+    {
+      "text": "A sheet whose JSON would pass 64 million characters is not saved, and the app says the sheet is too large.",
+      "src": [
+        "apps/sheets/src/renderer/table-export.ts activeSheetJsonRequest MAX_CSV_EXPORT_CHARS",
+        "apps/sheets/src/renderer/i18n/app/en.ts appJsonExportTooLarge"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "The other way: Code & Text",
+      "paragraphs": [
+        "You can also convert the text itself. Choose File › Open with › Code & Text, then File › Save As… and **JSON (.json)**. Code & Text also offers YAML and XML.",
+        "The result differs in small ways. Code & Text writes an empty cell as `null` instead of leaving it out, and reads `true` and `false` as JSON booleans. It needs commas as the delimiter, and it reads every number-like cell as a number, so a long ID of 16 digits or more loses its last digits. Codes with leading zeros stay text in both apps."
+      ],
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices delimited",
+        "packages/ui/src/strings-file-menu.ts openWith",
+        "apps/code/src/save-formats.ts targets",
+        "apps/code/src/convert/csv.ts csvToValue typedCell",
+        "apps/code/tests/convert.test.ts a list of records becomes CSV with the union of keys, and CSV becomes typed records",
+        "general: IEEE 754 double precision, Number.MAX_SAFE_INTEGER, ECMAScript specification"
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-json",
+    "formats/csv",
+    "formats/json"
+  ]
+}

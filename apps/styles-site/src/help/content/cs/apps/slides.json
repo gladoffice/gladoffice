@@ -1,0 +1,120 @@
+{
+  "title": "Upravujte PowerPoint zdarma v prohlížeči, i offline | GladOffice",
+  "description": "Otevírejte, upravujte a promítejte PPTX, PPT, ODP a Keynote v prohlížeči. Poznámky, zobrazení předvádějícího, animace, export PDF a videa. Bez nahrávání.",
+  "h1": "Vytvářejte, upravujte a promítejte snímky v prohlížeči",
+  "lead": "Otevřete PowerPoint, OpenDocument a Keynote, upravujte je, prezentujte s poznámkami a exportujte PDF, obrázky, video nebo webovou stránku.",
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
+  "glance": [
+    {
+      "label": "Uložit jako",
+      "text": "Soubor PowerPoint si zachová typ (`.pptx`, `.pptm` či `.ppsx`); `.ppt` a `.odp` nabízí kancelářský konvertor"
+    },
+    {
+      "label": "Starší formáty",
+      "text": "`.ppt`, `.odp` a `.key` se otevírají přes kancelářský konvertor, přibližně 35 MB, který se stáhne při prvním použití"
+    },
+    {
+      "label": "Šablony",
+      "text": "Hotové šablony prezentací v panelu Šablony; karta Prezentace na úvodní stránce ukazuje jejich počet"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-check",
+      "title": "Ukládá zpět do původního souboru",
+      "text": "Při uložení `.pptx` zůstávají nezměněné snímky a objekty přesně bajt po bajtu. Předlohy, rozložení, motiv, grafy, SmartArt, média a vložené objekty přežijí otevření i opětovné uložení."
+    },
+    {
+      "glyph": "panel-left",
+      "title": "Pás snímků a poznámky řečníka",
+      "text": "Očíslované miniatury jsou vlevo; tažením měňte pořadí, duplikujte nebo mažte snímky. Panel pod snímkem obsahuje poznámky řečníka, které se ukládají s prezentací."
+    },
+    {
+      "glyph": "presentation",
+      "title": "Zobrazení předvádějícího",
+      "text": "Prezentovat ukazuje aktuální a další snímek, poznámky, číslo snímku a uplynulý čas, zatímco publikum vidí snímky v druhém okně."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Pero, laser a prázdná obrazovka",
+      "text": "Při promítání kreslete na snímek perem, ukazujte laserovým ukazovátkem nebo zatemněte či vyběl obrazovku klávesou B nebo W. Můžete také nacvičovat časování a vytvářet vlastní prezentace snímků."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animace, přechody a Morfování",
+      "text": "Přidejte animace vstupu, zvýraznění, odchodu a dráhy pohybu, přechody stránek a Morfování, který přesouvá odpovídající objekty z jednoho snímku na další."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabulky, grafy, SmartArt a rovnice",
+      "text": "Vkládejte tabulky a grafy, diagramy SmartArt jako Základní proces a Organizační diagram a rovnice psané v LaTeX."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Předloha snímků a rozložení",
+      "text": "Tlačítko **Předloha snímků** na stavovém řádku místo snímků otevře předlohu a její rozložení. Po zavření se změny projeví ve snímcích. Uložit jako šablonu zachová vzhled prezentace v části Moje šablony."
+    },
+    {
+      "glyph": "film",
+      "title": "Video a animovaný GIF",
+      "text": "Exportujte prezentaci jako MP4 nebo WebM. Animace a přechody se přehrají stejně jako při promítání a zvuková stopa obsahuje zvuky prezentace, hudbu na pozadí i zvuk klipů. Animovaný GIF, APNG nebo WebP zachová pohyb bez zvuku."
+    },
+    {
+      "glyph": "file-text",
+      "title": "Podklady a obrázky snímků",
+      "text": "Exportujte **Podklady pro posluchače (Word)** a získáte `.docx` s obrázkem každého snímku vedle poznámek lektora. PNG či JPG všech snímků se stáhnou jako ZIP očíslovaných obrázků. Viz [PowerPoint na podklady Word](convert/pptx-to-docx)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Tiskněte podklady a stránky poznámek",
+      "text": "Tiskněte celé snímky, stránky poznámek, osnovu nebo podklady s 1, 2, 3, 4, 6 či 9 snímky na list."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Obrázky, komentáře a hledání a nahrazování",
+      "text": "Přidávejte komentáře ke snímkům, hledejte a nahrazujte text v celé prezentaci. Panel obrázku má příkaz **Odstranit pozadí**, jehož volba Odstranit jedním kliknutím rozpozná motiv pomocí U²-Net, modelu AI běžícího na vašem zařízení (asi 5 MB se jednou stáhne z webu GladOffice). **Upravit obrázek** otevře [editor obrázků](apps/image) nad snímkem."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Kontrola a odstranění skrytých dat",
+      "text": "**Soubor › Zkontrolovat dokument…** ukáže, co soubor aplikace PowerPoint obsahuje kromě snímků: údaje o autorovi a další vlastnosti, komentáře, skryté snímky, poznámky přednášejícího, vlastní XML a údaje o poloze ve fotografiích. Před odesláním prezentace zaškrtněte položky k odstranění a klikněte na Odebrat. Skrytý snímek se odstraní jen tehdy, když ho zaškrtnete."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Odkazované obrázky zůstávají nenačtené",
+      "text": "Otevření prezentace nenačítá nic z jiného webu, ani obrázky či videa, na které pouze odkazuje."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Otevírání souborů PowerPoint",
+      "paragraphs": [
+        "`.pptx` se otevře přímo v editoru. Pokud po importu něco vypadá trochu jinak, pruh nad snímky to oznámí a **Podrobnosti** vypíší změny podle snímků. Uvedou i písma, pro která aplikace nemá odpovídající řez. Calibri, Cambria, Arial, Times New Roman a Courier New se vykreslují v náhradních písmech se stejnými rozměry.",
+        "Objekty, které editor zatím neumí upravit, například některé grafy, SmartArt bez uložené kresby a vložené objekty, se zobrazí jako uložený obrázek a při ukládání se zachovají bajt po bajtu."
+      ]
+    },
+    {
+      "h2": "Ukládání a export",
+      "paragraphs": [
+        "Nová prezentace se ukládá jako `.glad`, formát GladOffice zachovávající vše, co editor umí. Prezentace otevřená z PowerPoint se ukládá jako PowerPoint. Druhý formát můžete vždy exportovat: PowerPoint přes Soubor › Exportovat návrh nebo **Soubor projektu** pro `.glad`.",
+        "Některé věci existují jen v `.glad`: například jiné tloušťky písma než běžná a tučná a animace psacího stroje, která se v PowerPoint změní na setření. Export oznámí, kolik prvků se nepodařilo zapsat.",
+        "Export do MP4 používá zvuk AAC, pokud ho prohlížeč umí kódovat, jinak Opus."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vyžaduje zobrazení předvádějícího dvě obrazovky?",
+      "a": "Ne, ale je pro ně navržené. Pohled publika se otevře ve vlastním okně, které přetáhnete na projektor a klávesou F přepnete na celou obrazovku."
+    },
+    {
+      "q": "Mohou diváci do snímku zadávat čísla?",
+      "a": "Ano. Na panelu Prvky můžete ve skupině **Interaktivní** přidat **Číselné pole** a **Vypočítaný výsledek**. Ve vzorci pro výsledek používejte názvy vstupních polí, například `price * qty`. V režimu Prezentovat se při zadání čísla do pole ihned přepočítají všechny výsledky, a to i na dalších snímcích a v zobrazení předvádějícího. V obrázcích, PDF a PowerPointu se zobrazí výsledky pro výchozí hodnoty; při exportu do HTML zůstanou výpočty interaktivní."
+    },
+    {
+      "q": "Jak opustit režim celé obrazovky bez ukončení prezentace?",
+      "a": "V prohlížečích Chrome a Edge podržte klávesu Esc: režim celé obrazovky se ukončí a prezentace bude pokračovat v okně. Krátkým stisknutím Esc prezentaci ukončíte, ale pokud právě zadáváte číslo, pouze opustíte číselné pole. Ve Firefoxu a Safari se stisknutím Esc vždy vypne režim celé obrazovky. Prezentace přitom skončí jen tehdy, když není aktivní číselné pole."
+    }
+  ],
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
+}

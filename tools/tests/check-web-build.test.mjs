@@ -1252,23 +1252,26 @@ test("each Worker's folder is held to 99,000 files on its own, never combined", 
   // today's sizes (2026-11-13): together over 100,000, each well within its own Worker
   const app = files('assets/', 72_408)
   const styles = files('styles/', 48_766)
-  const knowledge = files('apps/', 6_220)
+  // the Help site and the docs (2026-12-01)
+  const help = files('help/', 6_498)
+  const docs = files('docs/', 38)
   assert.deepEqual(workerSiteErrors('dist', app, headers), [])
   assert.deepEqual(workerSiteErrors('dist-styles', styles, headers), [])
-  assert.deepEqual(workerSiteErrors('dist-knowledge', knowledge, headers), [])
+  assert.deepEqual(workerSiteErrors('dist-help', help, headers), [])
+  assert.deepEqual(workerSiteErrors('dist-docs', docs, headers), [])
   assert.match(
     workerSiteErrors('dist-styles', [...styles, ...files('styles/x', 50_235)], headers).join(),
     /^dist-styles has 99,001 files, over 99,000/,
   )
   assert.match(
-    workerSiteErrors('dist-knowledge', files('apps/', 99_001), headers).join(),
-    /^dist-knowledge has 99,001 files/,
+    workerSiteErrors('dist-help', files('help/', 99_001), headers).join(),
+    /^dist-help has 99,001 files/,
   )
   // each folder's own header file within the host's limits
   const many = Array.from({ length: 101 }, (_, n) => `/r${n}\n  X-A: b\n`).join('')
   assert.match(
-    workerSiteErrors('dist-knowledge', knowledge, many).join(),
-    /dist-knowledge\/_headers has 101 rules, over 100/,
+    workerSiteErrors('dist-help', help, many).join(),
+    /dist-help\/_headers has 101 rules, over 100/,
   )
   // a file at an address another Worker answers
   assert.match(

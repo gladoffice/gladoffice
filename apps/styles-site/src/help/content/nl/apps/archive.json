@@ -1,0 +1,105 @@
+{
+  "title": "ZIP, 7z, TAR en GZ online openen, zonder upload | GladOffice",
+  "description": "Bekijk ZIP-, 7z-, TAR-, GZ- en TGZ-archieven in je browser, open bestanden in hun app, pak mappen uit en sla op als ZIP. Gratis, zonder upload of account.",
+  "h1": "Open en pak ZIP-, 7z-, TAR- en GZ-archieven uit in je browser",
+  "lead": "Bekijk elk bestand in een archief, open het met een dubbelklik in zijn app, pak enkele of alle bestanden uit en maak van een 7z of TAR een ZIP.",
+  "fan": ["tar", "7z", "zip", "gz"],
+  "glance": [
+    {
+      "label": "Pakt uit",
+      "text": "Gekozen bestanden of het hele archief, naar een gekozen map of als download"
+    },
+    {
+      "label": "Pakt maximaal uit",
+      "text": "500 MB per bestand en 2 GB in totaal"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "folder-tree",
+      "title": "Bekijk de inhoud",
+      "text": "Bestanden verschijnen als boomstructuur met naam, grootte, ingepakte grootte en datum. Je kunt mappen inklappen, op een kolomkop klikken om erop te sorteren en met het vak **Filteren** een bestand op naam zoeken."
+    },
+    {
+      "glyph": "external-link",
+      "title": "Open een bestand in zijn app",
+      "text": "Dubbelklik op een bestand of druk op Enter; het opent als niet-opgeslagen kopie in een nieuw tabblad in de app voor dat type. Een bestand dat geen GladOffice-app opent biedt alleen Uitpakken."
+    },
+    {
+      "glyph": "download",
+      "title": "Uitpakken naar een map",
+      "text": "Kies de bestanden en druk op **Uitpakken**, of druk op **Alles uitpakken**. Als de browser naar een map kan schrijven, kies je die map en worden de bestanden daarin met hun oorspronkelijke mappaden opgeslagen. Bestanden die niet kunnen worden uitgepakt, worden overgeslagen. Hun namen staan in de statusregel."
+    },
+    {
+      "glyph": "file-down",
+      "title": "Downloaden in elke browser",
+      "text": "Naar een map schrijven vereist Chrome of Edge op een computer. In Firefox en Safari wordt één bestand afzonderlijk gedownload en worden meerdere bestanden samen gedownload als één ZIP met de naam van het archief, met behoud van de mappaden."
+    },
+    {
+      "glyph": "archive",
+      "title": "ZIP, 7z, TAR en GZ",
+      "text": "ZIP (ook Zip64), TAR (ustar, lange GNU-namen, pax), GZ en TGZ, en 7z gecomprimeerd met LZMA, LZMA2, Deflate of Copy, met het x86 BCJ- of Delta-filter."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Opslaan als ZIP",
+      "text": "Bestand › Opslaan als › ZIP-archief (.zip) slaat een 7z-, TAR- of GZ-archief op als ZIP met dezelfde bestanden en mappen. Een bestand dat niet kan worden uitgepakt, wordt weggelaten. Na het opslaan zie je in een melding om welk bestand het gaat. Een ZIP wordt ongewijzigd opgeslagen."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Bescherming tegen ZIP-bommen",
+      "text": "Een bestand dat bij uitpakken de limiet overschrijdt en elk bestand dat het totaal daarboven brengt wordt vermeld als **Te groot om uit te pakken** en nooit uitgepakt; de andere blijven te openen en uit te pakken. Bestanden worden uitgepakt naar een buffer van hun opgegeven grootte, dus een onjuiste grootte kan die niet laten groeien."
+    },
+    {
+      "glyph": "folder-check",
+      "title": "Bestanden blijven binnen je map",
+      "text": "Paden worden opgeschoond voordat iets wordt geschreven: geen absolute paden, stationsletters of `..`, zodat een archief geen bestand buiten de gekozen map kan plaatsen."
+    },
+    {
+      "glyph": "list",
+      "title": "Grote archieven blijven snel",
+      "text": "Alleen de zichtbare rijen worden getekend, zodat een archief met vele duizenden bestanden zonder vertraging scrolt."
+    },
+    {
+      "glyph": "keyboard",
+      "title": "Werkt met het toetsenbord",
+      "text": "Pijltoetsen bewegen door de lijst en klappen mappen in of uit, Page Up, Page Down, Home en End springen, Spatiebalk voegt een bestand toe aan de selectie en Enter opent het."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "RAR-archieven. De app meldt \"RAR-archieven worden niet ondersteund.\" Stripboeken in RAR (`.cbr`) worden ook niet geopend."
+        },
+        {
+          "text": "Versleutelde archieven: een ZIP met een versleuteld bestand (klassieke ZIP-versleuteling of WinZip AES) en een 7z met AES, ongeacht of de bestandsnamen verborgen zijn. Er verschijnt geen wachtwoordvraag; de app meldt \"Dit archief is versleuteld en kan niet worden geopend.\""
+        },
+        {
+          "text": "`.bz2`- en `.xz`-bestanden, dus `.tar.bz2` en `.tar.xz` openen niet."
+        },
+        {
+          "text": "Sommige bestanden in archieven die wel openen: een 7z met PPMd, BZip2 of BCJ2 en een ZIP-bestand met iets anders dan Deflate of geen compressie. Ze worden vermeld, maar openen geeft \"Dit item is gecomprimeerd op een manier die GladOffice niet kan uitpakken.\""
+        },
+        {
+          "text": "Een `.tar.gz` of `.tgz` die uitgepakt groter is dan 500 MB, wordt geweigerd met de melding ‘Dit archief is te groot om te openen’. De volledige TAR moet namelijk in het geheugen blijven terwijl de inhoud wordt weergegeven."
+        },
+        {
+          "text": "In een solide 7z-archief worden bestanden samen in blokken gecomprimeerd. Om één bestand te bereiken, wordt het hele blok uitgepakt. Als een blok uitgepakt groter is dan 500 MB, kan geen enkel bestand in dat blok worden uitgepakt."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom tonen sommige bestandsnamen vreemde tekens?",
+      "a": "Een ZIP die namen niet als UTF-8 markeert wordt als UTF-8 gelezen als de bytes dat toelaten, anders als Latin-1. Namen in een andere codetabel, bijvoorbeeld van oudere Chinese of Russische Windows-tools, kunnen daardoor verkeerde tekens tonen."
+    },
+    {
+      "q": "Kan ik bestanden aan een archief toevoegen of eruit verwijderen?",
+      "a": "Nee. De app Archief is een viewer en wijzigt het archief nooit. Je kunt bestanden uitpakken en het hele archief opslaan als ZIP."
+    }
+  ],
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
+}

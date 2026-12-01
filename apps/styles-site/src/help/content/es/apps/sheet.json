@@ -1,0 +1,127 @@
+{
+  "title": "Editor de hojas Excel y CSV gratis y sin conexión | GladOffice",
+  "description": "Abre, edita y guarda XLSX, XLS, ODS y CSV en tu navegador. Fórmulas, gráficos, tablas dinámicas y exportación PDF. Sin subir archivos ni cuenta; sin conexión.",
+  "h1": "Edita hojas Excel, ODS y CSV en tu navegador",
+  "lead": "Trabaja con fórmulas, gráficos, tablas y tablas dinámicas; guarda en el mismo archivo o exporta PDF, CSV o TSV.",
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
+  "glance": [
+    {
+      "label": "Formatos antiguos",
+      "text": "`.xls` y `.ods` se abren y guardan mediante el conversor de documentos, de unos 35 MB, descargado en el primer uso o con la instalación completa sin conexión."
+    },
+    {
+      "label": "Tamaño de hoja",
+      "text": "Hasta 1,048,576 filas y 16,384 columnas por hoja, como en Excel. Un archivo de libro puede ocupar hasta 128 MiB."
+    },
+    {
+      "label": "Primera descarga",
+      "text": "Unos 13 MB la primera vez que abres una hoja de cálculo. Después se abre desde la caché del navegador."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "sigma",
+      "title": "Fórmulas que se recalculan",
+      "text": "Escribe fórmulas como en Excel, incluidas matrices dinámicas como FILTER, SORT y UNIQUE. La pestaña Fórmulas incluye Insertar función, Autosuma, Administrador de nombres, Rastrear precedentes, Rastrear dependientes y Ventana de inspección."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Gráficos y minigráficos",
+      "text": "Inserta gráficos de columnas, barras, líneas, áreas, circulares, de dispersión, radiales, de anillos o combinados, o usa Gráficos recomendados para la selección. En Diseño de gráfico puedes cambiar el tipo, la disposición y los colores. En el **Panel de formato** puedes configurar la leyenda, las etiquetas de datos, las líneas de cuadrícula y los valores mínimo y máximo del eje de valores. Los minigráficos muestran líneas, columnas o ganancias y pérdidas dentro de una celda."
+    },
+    {
+      "glyph": "table",
+      "title": "Tablas y tablas dinámicas",
+      "text": "Da formato de tabla Excel a un rango, crea una tabla o gráfico dinámico a partir de la selección y fíltralo con segmentaciones y escalas de tiempo."
+    },
+    {
+      "glyph": "paintbrush",
+      "title": "Formato como en Excel",
+      "text": "Formatos de número, estilos de celda, bordes, rellenos, celdas combinadas, Copiar formato y Formato condicional con barras de datos, escalas de color y conjuntos de iconos. Formato de celdas tiene las mismas pestañas que Excel: Número, Alineación, Fuente, Borde, Relleno y Protección."
+    },
+    {
+      "glyph": "funnel",
+      "title": "Ordena, filtra y limpia datos",
+      "text": "La pestaña Datos incluye Ordenar, Orden personalizado, Filtro, Quitar duplicados, Texto en columnas, Relleno rápido, Validación de datos, Consolidar, Subtotal, Agrupar y Buscar objetivo. **Desde texto/CSV** importa un archivo de texto y **Combinar libros** añade a este libro las hojas de otros archivos de Excel."
+    },
+    {
+      "glyph": "file-spreadsheet",
+      "title": "Archivos CSV grandes",
+      "text": "Un CSV se abre con tantas filas como admita una hoja. El juego de caracteres y el delimitador se detectan automáticamente, y los códigos con ceros iniciales se conservan como texto."
+    },
+    {
+      "glyph": "braces",
+      "title": "JSON y HTML",
+      "text": "Puedes abrir una lista de registros `.json` como hoja de cálculo desde Archivo › Abrir con. Guardar la vuelve a escribir como JSON. Guardar como exporta la hoja activa a JSON, CSV o TSV; Exportar HTML… crea una página web con una tabla por hoja. Consulta [XLSX a JSON](convert/xlsx-to-json) y [XLSX a HTML](convert/xlsx-to-html)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Imprime y exporta PDF",
+      "text": "Define área de impresión, títulos de impresión, márgenes, tamaño de papel y Ajustar área de impresión en Diseño de página. El PDF tiene texto real y seleccionable con las fuentes de la hoja."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Protege hojas y libros",
+      "text": "Proteger hoja, Proteger libro y Permitir editar rangos están en Revisar, junto con notas y comentarios."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Inspeccionar y quitar datos ocultos",
+      "text": "**Archivo › Inspeccionar documento…** muestra qué contiene el libro además de las celdas visibles: el autor y otras propiedades, comentarios, hojas ocultas, celdas en filas y columnas ocultas, vínculos a otros libros, XML personalizado y datos de ubicación de las fotos. Antes de enviar el libro, marca lo que quieras quitar y pulsa Quitar. Una hoja oculta solo se elimina si la marcas."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Imágenes y eliminación del fondo",
+      "text": "Inserta imágenes, iconos, casillas, cuadros de texto, enlaces, ecuaciones y símbolos. Haz clic derecho en una imagen y elige **Quitar fondo**: **Quitar con un clic** detecta el sujeto con U²-Net, un modelo de IA que se ejecuta en tu dispositivo; **Por color** borra el color que elijas. El modelo se descarga una sola vez del sitio de GladOffice (unos 5 MB) y se conserva para usarlo sin conexión. **Editar imagen** abre la imagen en la [aplicación Imagen](apps/image)."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asistente de IA",
+      "text": "Cuando añades la clave de tu proveedor de IA, en Inicio aparecen Comprobar con IA y Analizar con IA, y en Revisar aparece Traducir. El asistente, o un agente que conectes mediante MCP o la línea de comandos, también puede ajustar el intervalo de un eje de gráfico, mover una serie a un eje secundario o añadir una línea de tendencia lineal."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Imágenes de otros sitios",
+      "text": "Una fórmula `IMAGE()` que apunta a otro sitio web muestra un marcador de posición. Un libro nunca hace que la aplicación cargue contenido de otro sitio."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Guardar y exportar",
+      "paragraphs": [
+        "Al guardar un `.xlsx`, tus cambios se escriben en el archivo original. Las partes que la aplicación no modifica, como gráficos que no puede editar, se conservan. El guardado termina con una comprobación de compatibilidad que corrige lo que Excel rechazaría o repararía.",
+        "Un `.xls` u `.ods` conserva su formato: Guardar lo escribe como `.xls` u `.ods`. Un `.csv` o `.tsv` también se guarda en su formato. Si el libro tiene algo más que valores, la aplicación pregunta primero si conservar el formato de texto o guardar como `.xlsx`.",
+        "Un libro `.xlsm` se guarda como `.xlsm` con sus macros intactas. GladOffice nunca las ejecuta."
+      ]
+    },
+    {
+      "h2": "Límites",
+      "list": [
+        {
+          "text": "Un `.xlsb` se abre como copia `.xlsx` nueva solo con valores, fórmulas y formatos de fecha. No se traslada el resto del formato."
+        },
+        {
+          "text": "Si no se puede ejecutar el conversor de documentos, un archivo `.xls` u `.ods` se abre como una copia nueva en `.xlsx` con sus valores y formatos de fecha. Un `.ods` conserva sus fórmulas; la mayoría de las fórmulas de un `.xls` se importan como valores."
+        },
+        {
+          "text": "Imprimir y Exportar PDF procesan hasta 50,000 celdas a la vez; define un Área de impresión para hojas mayores."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Seguirán funcionando mis fórmulas en Excel después de guardar?",
+      "a": "Sí. Las fórmulas se almacenan como las escribe Excel, y las de matrices dinámicas se marcan para que Excel las desborde."
+    },
+    {
+      "q": "¿Puedo exportar todas las hojas a un PDF?",
+      "a": "Exporta cada hoja y une los archivos con Combinar en la [aplicación PDF](apps/pdf)."
+    },
+    {
+      "q": "¿Puedo ver un CSV como texto sin formato?",
+      "a": "Sí. Un `.csv` o `.tsv` se abre en Hoja de cálculo de forma predeterminada. Elige Archivo › Abrir con y selecciona [Código y texto](apps/text) para editar el texto original."
+    }
+  ],
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
+}

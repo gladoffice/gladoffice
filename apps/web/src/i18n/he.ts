@@ -469,7 +469,7 @@ export default {
   footerAbout: 'אודות',
   footerLicenses: 'רישיונות',
   footerStyles: 'סגנונות',
-  footerKnowledge: 'ידע',
+  footerHelp: 'Help',
   opensInNewTab: 'נפתח בכרטיסייה חדשה',
   installTitle: 'התקנת GladOffice',
   installIntro:

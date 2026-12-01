@@ -36,10 +36,10 @@ Many subpath exports (see `package.json`); the ones that matter:
 - `./zoom-keys`: the zoom keys of Music, the image editor and SVG (`zoomKey`, `editorZoomKey`;
   docs/spec/editors.md, Zoom keys); `ZoomGroup` re-exports them, so they load with the group.
 - `./convert-map-core`: `mountConvertMap`, the conversion map's choosing (plain JavaScript, no
-  imports), shared by the Knowledge site's maps and Batch convert's formats map
+  imports), shared by the Help site's maps and Batch convert's formats map
   (docs/spec/conversions.md, 10.8).
 - `./convert-map-route`: `routeToBoxes`, Batch convert's arrows, one per target box routed
-  through the gutters (the core's `route` option; the Knowledge site never loads it).
+  through the gutters (the core's `route` option; the Help site never loads it).
 - `.` (the root barrel): React components for Sheets. Svelte code never imports the root.
 
 ## Layout

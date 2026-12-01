@@ -38,12 +38,13 @@ export const MANIFEST_NAME = 'gladoffice-web-manifest.txt'
 /**
  * The deployed folders and the address that serves each (docs/deploy-cloudflare.md, steps 5, 6
  * and 8; the table is compared with the runbook and the Workers' wrangler files by
- * tools/tests/release-manifest.test.mjs). The three Workers answer on one address.
+ * tools/tests/release-manifest.test.mjs). The four Workers answer on one address.
  */
 export const SITES = Object.freeze({
   dist: 'https://gladoffice.com/',
   'dist-styles': 'https://gladoffice.com/',
-  'dist-knowledge': 'https://gladoffice.com/',
+  'dist-help': 'https://gladoffice.com/',
+  'dist-docs': 'https://gladoffice.com/',
   'dist-tmpl': 'https://tmpl0.gladoffice.com/',
   'dist-img': 'https://img0.gladoffice.com/',
   'dist-img1': 'https://img1.gladoffice.com/',

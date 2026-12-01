@@ -1,0 +1,83 @@
+{
+  "title": "Abre correos EML y MSG gratis en tu navegador | GladOffice",
+  "description": "Lee correos .eml y mensajes Outlook .msg sin programa de correo. Abre adjuntos y guarda PDF o EML. Sin subir archivos; imágenes remotas bloqueadas.",
+  "h1": "Lee archivos EML y MSG de Outlook sin programa de correo",
+  "lead": "Abre un correo guardado o un mensaje de Outlook para leer sus cabeceras y contenido y abrir sus adjuntos. Guárdalo como PDF o convierte un `.msg` de Outlook en un `.eml` que lea cualquier programa de correo.",
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
+  "glance": [
+    {
+      "label": "Edita o envía correo",
+      "text": "No. La aplicación Correo electrónico es un visor."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "mail",
+      "title": "Cabeceras y contenido",
+      "text": "El mensaje muestra asunto, De, Para, Cc y fecha en tu idioma, seguidos del contenido."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Correo electrónico HTML mostrado con seguridad",
+      "text": "Se eliminan los scripts del contenido HTML y se muestra en un marco aislado que no ejecuta scripts. El contenido de texto sin formato se muestra como texto."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Sin imágenes remotas",
+      "text": "Se omiten las imágenes, estilos y marcos que el mensaje intentaría descargar de internet, de modo que abrirlo no informa al remitente de que lo has leído. Las imágenes incluidas en el mensaje sí se muestran."
+    },
+    {
+      "glyph": "external-link",
+      "title": "Enlaces solo al pulsarlos",
+      "text": "Los enlaces web y de correo del contenido solo se abren al pulsarlos, en una pestaña nueva del navegador."
+    },
+    {
+      "glyph": "paperclip",
+      "title": "Archivos adjuntos",
+      "text": "Los adjuntos se muestran con su tamaño. **Abrir** envía un adjunto que GladOffice pueda leer a su aplicación en una pestaña nueva; **Guardar** almacena cualquier adjunto como archivo."
+    },
+    {
+      "glyph": "inbox",
+      "title": "Archivos MSG de Outlook",
+      "text": "Los archivos `.msg` de Outlook se abren con cabeceras, contenido y adjuntos. Un mensaje adjunto a otro se convierte en un adjunto `.eml`."
+    },
+    {
+      "glyph": "languages",
+      "title": "Cualquier juego de caracteres",
+      "text": "Se descodifican las cabeceras codificadas, el contenido quoted-printable y base64 y el juego de caracteres del mensaje, para que los acentos y las escrituras no latinas se lean correctamente."
+    },
+    {
+      "glyph": "file-text",
+      "title": "Guarda como PDF",
+      "text": "Archivo › Guardar como… › Documento PDF (.pdf) escribe un PDF A4 con el asunto, las cabeceras, los nombres de adjuntos y el texto del mensaje."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Convierte MSG a EML",
+      "text": "Archivo › Guardar como… › Mensaje de correo electrónico (.eml) escribe un mensaje de Outlook como archivo `.eml` estándar con sus adjuntos."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Límites",
+      "list": [
+        {
+          "text": "No se muestran los destinatarios Cco."
+        },
+        {
+          "text": "Un mensaje de Outlook cuyo contenido solo está guardado como RTF comprimido no muestra texto. La mayoría de los mensajes también incluyen texto sin formato, que sí se muestra."
+        },
+        {
+          "text": "El PDF contiene el texto del mensaje, no una imagen de su diseño HTML: no incluye los colores, columnas ni imágenes del contenido."
+        }
+      ]
+    }
+  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
+  "faq": [
+    {
+      "q": "¿Abre un buzón completo (.mbox o .pst)?",
+      "a": "No. La aplicación Correo electrónico abre un mensaje por archivo: `.eml` y `.msg`."
+    }
+  ]
+}

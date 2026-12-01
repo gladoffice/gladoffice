@@ -1,0 +1,96 @@
+{
+  "title": "Tệp ký âm ABC là gì và cách mở | GladOffice",
+  "description": "Ký âm ABC ghi giai điệu bằng chữ văn bản thuần. Tìm hiểu .abc, phát và sửa trong trình duyệt, chuyển sang bản nhạc PDF, MIDI hoặc MusicXML.",
+  "h1": "ABC",
+  "name": "Ký âm ABC",
+  "lead": "ABC ghi nhạc bằng văn bản thuần: chữ cho nốt, số cho trường độ và vạch nhịp chia ô nhịp. Bạn có thể gõ giai điệu trong mọi trình soạn văn bản và chia sẻ qua email.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.abc`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`text/vnd.abc`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Chris Walshaw; tiêu chuẩn hiện tại là ABC 2.1"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Văn bản thuần, một hoặc nhiều giai điệu"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp ABC là gì",
+      "paragraphs": [
+        "ABC bắt đầu như cách ghi dân ca và giai điệu truyền thống bằng văn bản thuần; các bộ sưu tập lớn nhạc Ireland, Scotland và Anh được chia sẻ theo cách này. Một giai điệu đủ ngắn để đọc và sửa thủ công.",
+        "Một tệp có thể chứa nhiều giai điệu. Mỗi giai điệu bắt đầu bằng dòng `X:` và kết thúc ở dòng trống."
+      ]
+    },
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "Phần đầu có `X:` (số giai điệu), `T:` (tiêu đề), `C:` (nhà soạn nhạc), `M:` (nhịp), `L:` (trường độ mặc định), `Q:` (nhịp độ) và `K:` (điệu tính), kết thúc phần đầu."
+        },
+        {
+          "text": "Các nốt: `C` là Đô giữa, chữ thường cao hơn một quãng tám, `,` và `'` chuyển quãng tám, `^` và `_` là thăng và giáng; số sau nốt nhân trường độ của nó."
+        },
+        {
+          "text": "Vạch nhịp và dấu nhắc lại (`|`, `|:`, `:|`, `[1`, `[2`), hợp âm trong ngoặc `[CEG]`, ký hiệu hợp âm trong dấu nháy `\"Am\"`, lời trên dòng `w:`."
+        },
+        {
+          "text": "Nhiều bè với dòng `V:`, nhạc cụ với `%%MIDI program`."
+        }
+      ]
+    },
+    {
+      "h2": "Những gì ABC không chứa được",
+      "paragraphs": [
+        "ABC không có lực nhấn nốt, tremolo hoặc đường quãng tám; danh sách cường độ ngắn. Khi GladOffice xuất ABC, những mục này bị mất và được liệt kê trong báo cáo chuyển đổi, cùng âm sắc nhạc cụ và bản phối.",
+        "GladOffice giữ điệu tính dạng trưởng hoặc thứ. Giai điệu ở điệu thức như Rê dorian hoặc Sol mixolydian mở theo giọng trưởng hoặc thứ có cùng hóa biểu, nên nốt vẫn đúng nhưng tên giọng thay đổi."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Đọc giai điệu đầu tiên thành bản nhạc có thể phát và sửa, xuất ABC, MusicXML, MIDI, âm thanh hoặc bản nhạc PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Người ghi", "Chứa", "Phù hợp nhất cho"],
+    "rows": [
+      {
+        "label": "ABC",
+        "cells": ["Người dùng, bằng tay", "Giai điệu, hợp âm và lời", "Dân ca và chia sẻ nhanh"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": [
+          "Chương trình ký âm",
+          "Toàn bộ bản nhạc viết",
+          "Chuyển bản nhạc giữa các chương trình"
+        ]
+      },
+      {
+        "label": "MIDI",
+        "cells": ["Nhạc cụ và bộ phối nhạc", "Nốt như khi trình diễn", "Phát nhạc"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "ABC có nhiều giai điệu. Giai điệu nào mở?",
+      "a": "Giai điệu đầu tiên. Để mở giai điệu khác, sao chép nó vào tệp riêng rồi mở tệp đó."
+    },
+    {
+      "q": "GladOffice có phát ký hiệu hợp âm trong giai điệu ABC không?",
+      "a": "Ứng dụng hiển thị chúng phía trên khuông nhưng chúng không tự phát âm. Thêm rãnh đệm trong tab **Rãnh**, như âm nền hoặc bè trầm, rãnh sẽ phát theo các hợp âm đó."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
+}

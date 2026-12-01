@@ -1,0 +1,111 @@
+{
+  "title": "Darmowy edytor tekstu, kodu i Markdown online | GladOffice",
+  "description": "Edytuj Markdown, HTML, JSON, YAML, Python i inne pliki tekstowe. Podgląd na żywo, eksport Word i EPUB, dowolne kodowanie. Bez wysyłania i konta.",
+  "h1": "Edytuj tekst, Markdown i kod w przeglądarce",
+  "lead": "Otwórz dowolny plik tekstowy, oglądaj Markdown i HTML obok źródła, eksportuj Markdown do Word lub EPUB.",
+  "fan": ["html", "txt", "md", "json", "py"],
+  "glance": [
+    {
+      "label": "Wyróżnia",
+      "text": "28 języków, od Markdown, HTML, JSON i Python po C, Go, Rust, SQL i LaTeX. Pliki `Dockerfile` i `Makefile` są rozpoznawane po nazwach"
+    },
+    {
+      "label": "Otwiera także",
+      "text": "Dowolny inny plik, którego bajty są tekstem, niezależnie od nazwy"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "code",
+      "title": "Wyróżnianie składni",
+      "text": "Składnia jest dobierana według nazwy pliku, a dla nazw nieokreślających języka można ją zmienić na pasku narzędzi. Każdy język wczytuje się dopiero po otwarciu pliku w tym języku."
+    },
+    {
+      "glyph": "eye",
+      "title": "Podgląd Markdown i HTML",
+      "text": "Pliki Markdown, HTML i SVG pokazują obok kodu podgląd, który aktualizuje się podczas pisania. Przycisk **Podgląd** pozwala go wyłączyć. SVG otwiera się najpierw w [aplikacji SVG](apps/svg). Tutaj kod źródłowy zobaczysz przez Plik › Otwórz za pomocą › Kod i tekst."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Bezpieczne podglądy",
+      "text": "Skrypty w podglądzie HTML lub Markdown nie działają, a nic z innych witryn nie jest pobierane; notatka wylicza pominiętą zawartość. Eksport do Word i drukowanie stosują tę samą zasadę."
+    },
+    {
+      "glyph": "sigma",
+      "title": "Wzory i diagramy w Markdown",
+      "text": "Wzory `$…$` i `$$…$$` są renderowane przez KaTeX. Bloki ` ```mermaid ` tworzą diagramy, a ` ```wavedrom ` diagramy czasowe; blok z błędną składnią pokazuje błąd."
+    },
+    {
+      "glyph": "table",
+      "title": "CSV i TSV jako tabela",
+      "text": "Otwórz tutaj CSV lub TSV zamiast w Arkuszu kalkulacyjnym, aby edytować surowy tekst z podglądem tabeli: pierwsze 2,000 wierszy, pierwszy wiersz jako nagłówek, pola w cudzysłowach i CSV ze średnikiem."
+    },
+    {
+      "glyph": "file-down",
+      "title": "Markdown i HTML do Word, Markdown do EPUB",
+      "text": "Plik › Eksportuj jako Word… zamienia Markdown lub HTML w `.docx` z edytowalnymi równaniami i diagramami jako obrazami. Plik › Eksportuj jako EPUB… tworzy e-book z tego samego pliku."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Konwersja danych i napisów",
+      "text": "Plik › Zapisz jako… konwertuje JSON, YAML, TOML i XML między sobą (XML tylko do JSON lub YAML), zapisuje CSV z JSON lub YAML, odczytuje CSV i TSV do JSON, YAML lub XML oraz zamienia napisy SRT na WebVTT i odwrotnie. Plik z błędną składnią nie jest zapisywany, a wiersz stanu wyjaśnia powód. Zobacz [CSV na JSON](convert/csv-to-json) i [XML na YAML](convert/xml-to-yaml)."
+    },
+    {
+      "glyph": "languages",
+      "title": "Kodowania i zakończenia wierszy",
+      "text": "Pliki GBK, Big5, Shift-JIS, EUC-KR i Windows-1252 otwierają się czytelnie. Pasek stanu pokazuje kodowanie i LF lub CRLF; oba są polami wyboru: otwórz ponownie w innym kodowaniu, zapisz w wybranym lub skonwertuj zakończenia wierszy."
+    },
+    {
+      "glyph": "replace",
+      "title": "Znajdowanie i zamienianie",
+      "text": "Znajdź i zamień z rozróżnianiem wielkości liter, całymi wyrazami i wyrażeniami regularnymi oraz Przejdź do wiersza. Zawijaj wiersze i Sprawdzaj pisownię to przełączniki na pasku narzędzi."
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Konspekt pliku Markdown",
+      "text": "Menu **Konspekt** pokazuje nagłówki pliku Markdown i pozwala przejść do wybranego nagłówka. Jeśli pierwszy wiersz nowego pliku jest nagłówkiem, plik przyjmuje jego nazwę i staje się plikiem Markdown."
+    },
+    {
+      "glyph": "printer",
+      "title": "Drukowanie i zapis jako PDF",
+      "text": "Plik › Drukuj… drukuje podgląd Markdown, HTML i SVG, a dla innych plików sam tekst. W oknie drukowania przeglądarki możesz wybrać zapis jako PDF."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Niezmienione pliki pozostają identyczne bajtowo",
+      "text": "Nieedytowany plik jest zapisywany dokładnie tak, jak otwarty, ze znacznikiem kolejności bajtów i zakończeniami wierszy."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI czyta i edytuje plik",
+      "text": "Po dodaniu klucza własnego dostawcy AI asystent może odczytywać i edytować otwarty plik. To samo może robić agent podłączony przez MCP lub wiersz poleceń. Ich zmiany można cofać jak zwykłe edycje."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Współpraca z innymi aplikacjami",
+      "paragraphs": [
+        "Markdown i HTML otwierają się początkowo tutaj. Plik › Otwórz w edytorze › Dokument otwiera ten sam plik w [aplikacji Dokument](apps/doc), gdzie Markdown jest edytowany jako formatowany dokument i zapisywany jako Markdown. CSV i TSV otwierają się początkowo w [Arkuszu kalkulacyjnym](apps/sheet), a Otwórz w edytorze › Kod i tekst pokazuje ich tekst. GladOffice pamięta wybór dla każdego formatu.",
+        "Zwykły tekst, JSON, kod i pozostałe formaty tekstowe otwierają się tylko tutaj."
+      ]
+    },
+    {
+      "h2": "Ograniczenia",
+      "list": [
+        {
+          "text": "Markdown dłuższy niż około 16.8 miliona znaków otwiera się i jest edytowalny, ale bez podglądu."
+        },
+        {
+          "text": "Pliki nietekstowe, np. obrazy lub pliki Office, nigdy się tu nie otwierają."
+        },
+        {
+          "text": "`.sh`, `.ini`, `.toml`, `.log`, `.srt` i `.vtt` otwierają się jako zwykły tekst bez kolorowania składni."
+        },
+        {
+          "text": "Nie ma formatowania kodu, lintowania ani uruchamiania kodu."
+        }
+      ]
+    }
+  ],
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
+}

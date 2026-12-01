@@ -1,0 +1,94 @@
+{
+  "title": "File MOBI: cos'è e come aprirlo o convertirlo | GladOffice",
+  "description": "MOBI è il vecchio formato e-book Kindle di Mobipocket. Leggilo nel browser e convertilo in EPUB, AZW3, PDF o Word. Gratis, senza upload.",
+  "h1": "MOBI",
+  "name": "E-book Mobipocket",
+  "lead": "MOBI è il formato e-book di Mobipocket, acquistato da Amazon e usato per i primi Kindle. Molti libri gratuiti e vecchi libri Kindle sono ancora MOBI.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.mobi`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`application/x-mobipocket-ebook`"
+    },
+    {
+      "label": "Creato da",
+      "value": "Mobipocket, acquistata da Amazon nel 2005"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Database Palm di record di testo HTML compressi e immagini"
+    },
+    {
+      "label": "Successore",
+      "value": "AZW3 (KF8), poi KFX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file MOBI",
+      "paragraphs": [
+        "Un MOBI è un database Palm: un record di intestazione con titolo e dettagli, poi il testo HTML del libro in piccoli record compressi e le immagini. Il suo HTML è vecchio e semplice, quindi le opzioni di layout sono poche rispetto a EPUB o AZW3.",
+        "Amazon ha basato Kindle su MOBI. I libri Kindle successivi usano AZW3 (KF8) e molti MOBI creati da strumenti contengono sia una parte MOBI vecchia sia una KF8."
+      ]
+    },
+    {
+      "h2": "Cosa fa GladOffice con MOBI",
+      "list": [
+        {
+          "text": "Legge vecchi MOBI e MOBI che contengono anche una parte KF8, leggendo quest'ultima al loro posto."
+        },
+        {
+          "text": "Rifiuta libri con DRM: un MOBI il cui tipo di crittografia non è 0 mostra \"Questo libro è protetto (DRM) e non può essere aperto\"."
+        },
+        {
+          "text": "Salva il libro in EPUB, AZW3, PDF o DOCX tramite File › Salva con nome. Non scrive MOBI."
+        }
+      ]
+    },
+    {
+      "h2": "MOBI e Kindle oggi",
+      "paragraphs": [
+        "I Kindle aprono ancora MOBI copiati via cavo. Per un Kindle, [converti MOBI in AZW3](convert/mobi-to-azw3), che conserva più layout; per altri lettori, [converti MOBI in EPUB](convert/mobi-to-epub)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "Lo legge con sommario, segnalibri, evidenziazioni e note e lo salva in EPUB, AZW3, PDF o DOCX."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Creato da", "Si legge su", "Layout"],
+    "rows": [
+      {
+        "label": "MOBI",
+        "cells": ["Mobipocket, poi Amazon", "Kindle, via cavo", "HTML semplice"]
+      },
+      {
+        "label": "AZW3",
+        "cells": ["Amazon", "Kindle, via cavo", "Sottoinsieme di HTML5 e CSS"]
+      },
+      {
+        "label": "EPUB",
+        "cells": [
+          "IDPF, ora W3C",
+          "Quasi tutti i lettori, escluso Kindle via cavo",
+          "HTML e CSS, a ridisposizione"
+        ]
+      },
+      {
+        "label": "KFX",
+        "cells": [
+          "Amazon",
+          "Kindle, dal negozio Kindle",
+          "Proprietario Amazon; non aperto da GladOffice"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
+}

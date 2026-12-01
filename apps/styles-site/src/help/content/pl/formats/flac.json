@@ -1,0 +1,101 @@
+{
+  "title": "Plik FLAC: czym jest, otwieranie i konwersja | GladOffice",
+  "description": "FLAC kompresuje dźwięk bez utraty danych. Poznaj zawartość FLAC, edytuj go bezpłatnie w przeglądarce i konwertuj na MP3, WAV lub M4A.",
+  "h1": "FLAC",
+  "name": "Free Lossless Audio Codec",
+  "lead": "FLAC zmniejsza pliki audio bez zmiany choćby jednej próbki. Dekodowanie FLAC daje dokładnie ten sam dźwięk, który wprowadzono.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.flac`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`audio/flac`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Josh Coalson, obecnie utrzymywany przez Xiph.Org Foundation"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 9639 (IETF)"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Bezstratnie skompresowany dźwięk, do 8 kanałów"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik FLAC",
+      "paragraphs": [
+        "FLAC przewiduje każdą próbkę na podstawie poprzednich i zapisuje tylko niewielką różnicę. Muzyka zwykle zmniejsza się do około połowy rozmiaru WAV; dokładny wynik zależy od dźwięku.",
+        "Ponieważ nic nie ginie, FLAC służy do przechowywania kolekcji muzycznych, kopii CD i nagrań wzorcowych ze studia. Jest wolny od patentów i działa w większości odtwarzaczy muzycznych i aktualnych przeglądarek."
+      ]
+    },
+    {
+      "h2": "Co jest w środku",
+      "list": [
+        {
+          "text": "Cztery bajty `fLaC`, potem bloki metadanych. Pierwszy `STREAMINFO` podaje częstotliwość próbkowania, kanały, głębię bitową, długość i sumę MD5 dźwięku."
+        },
+        {
+          "text": "Często blok `VORBIS_COMMENT` z tytułem, wykonawcą i albumem oraz blok `PICTURE` z okładką."
+        },
+        {
+          "text": "Ramki audio, każda z własną sumą kontrolną umożliwiającą wykrycie uszkodzeń."
+        }
+      ]
+    },
+    {
+      "h2": "Co GladOffice zapisuje jako FLAC",
+      "paragraphs": [
+        "Aplikacja Audio ma własny koder FLAC z predyktorami stałymi i LPC oraz kodowaniem Rice'a. Zachowuje każdy kanał, do ośmiu, i częstotliwość próbkowania pliku oraz zapisuje 16 lub 24 bity. Dekodowanie odtwarza każdą próbkę.",
+        "Polecenie Zapisz zachowuje głębię bitową otwartego pliku, 16 lub 24 bity, odczytaną z nagłówka. Zapisz jako pokazuje **Dźwięk FLAC, 16 bitów** oraz **Dźwięk FLAC, 24 bity**, z głębią pliku na początku listy. Jedyny blok metadanych to `STREAMINFO` z sumą MD5. Nie ma tagów ani obrazu okładki."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Otwiera FLAC w zakresie dekodowanym przez przeglądarkę i zapisuje FLAC własnym bezstratnym koderem albo WAV, MP3, M4A lub Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kompresja", "Tagi", "Zastosowanie"],
+    "rows": [
+      {
+        "label": "FLAC",
+        "cells": [
+          "Bezstratna",
+          "Komentarze Vorbis i okładka",
+          "Zachowanie dokładnej kopii w mniejszym rozmiarze"
+        ]
+      },
+      {
+        "label": "WAV",
+        "cells": ["Brak", "Niewielka obsługa", "Nagrywanie i edycja"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["Stratna", "ID3", "Odtwarzanie wszędzie"]
+      },
+      {
+        "label": "Apple Lossless (M4A)",
+        "cells": ["Bezstratna", "Tagi MP4", "Bezstratna muzyka na urządzeniach Apple"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Czy 24-bitowy FLAC pozostaje 24-bitowy w GladOffice?",
+      "a": "Tak. Aplikacja Audio odczytuje głębię z nagłówka FLAC-a, ponieważ dekoder przeglądarki jej nie podaje. Zapisz zachowuje 24 bity. 16-bitowy FLAC pozostaje 16-bitowy, chyba że w Zapisz jako wybierzesz **Dźwięk FLAC, 24 bity**."
+    },
+    {
+      "q": "Czy tagi i okładka są zachowywane?",
+      "a": "Nie po edycji. FLAC zapisywany przez aplikację Audio ma tylko blok `STREAMINFO`. Zapis bez zmian zapisuje z powrotem oryginalny plik."
+    }
+  ],
+  "related": ["formats/wav", "formats/mp3", "formats/ogg"]
+}

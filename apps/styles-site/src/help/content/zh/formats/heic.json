@@ -1,0 +1,103 @@
+{
+  "title": "HEIC文件：格式介绍及不同设备上的打开方法 | GladOffice",
+  "description": "HEIC是iPhone使用的照片格式。了解许多电脑无法打开的原因、支持的浏览器，以及如何在设备上将HEIC转换为JPG或PNG。",
+  "h1": "HEIC",
+  "name": "使用HEVC的高效图像文件格式（HEIF）",
+  "lead": "HEIC是iPhone和iPad保存照片的格式。相近质量下，文件大小约为JPG的一半，但许多电脑和网站无法打开。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.heic`、`.heif`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`image/heic`、`image/heif`"
+    },
+    {
+      "label": "制定者",
+      "value": "MPEG(ISO/IEC JTC 1/SC 29)，Apple将其设为iPhone默认格式"
+    },
+    {
+      "label": "iPhone开始支持的版本",
+      "value": "iOS 11，2017年"
+    },
+    {
+      "label": "文件类型",
+      "value": "ISO基础媒体容器中使用HEVC压缩的图像"
+    },
+    {
+      "label": "标准",
+      "value": "ISO/IEC 23008-12"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是HEIC文件",
+      "paragraphs": [
+        "HEIF是图像容器，HEIC则是图像使用H.265视频编解码器HEVC压缩的HEIF。iPhone照片通常存储为拼成完整图像的网格分块，另有缩略图、EXIF数据，有时还包含深度图或其他额外图像。",
+        "HEVC受到专利保护，因此并非所有系统都自带解码器。Apple设备可直接打开HEIC。Windows需要相应扩展，大多数Linux系统和Firefox则没有解码器。"
+      ]
+    },
+    {
+      "h2": "哪些浏览器可以打开HEIC",
+      "paragraphs": [
+        "Safari可自行打开HEIC。在Windows和macOS上的Chrome及Edge中，图片应用使用自己的读取器解析HEIC容器，再将分块交给使用系统HEVC支持的浏览器视频解码器。Firefox和大多数Linux浏览器无法打开，图片应用会提示：“请在Safari，或Windows或macOS上的Chrome或Edge中打开图片。”",
+        "GladOffice不提供自有HEVC解码器。现有可用解码器采用LGPL许可证，项目不包含这类代码。"
+      ]
+    },
+    {
+      "h2": "图片应用如何处理HEIC",
+      "list": [
+        {
+          "text": "以完整尺寸打开主图像，长边最高4096 px，拼接分块并应用照片的旋转、镜像和裁剪。"
+        },
+        {
+          "text": "不写入HEIC。保存会在原文件旁写入PNG，文件 › 另存为提供JPEG和其他格式。"
+        },
+        {
+          "text": "日期、相机和位置等EXIF数据不会写入新文件。"
+        },
+        {
+          "text": "不会打开Live Photo动态部分、深度图或文件中的其他图像。"
+        },
+        {
+          "text": "图像以每通道8位编辑，因此不保留HDR和广色域。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "在Safari，以及Windows或macOS上的Chrome或Edge中打开HEIC，另存为PNG、JPEG、WebP、AVIF、TIFF、PSD、GIF、TGA、BMP或ICO。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "编解码器", "同一照片的大小", "可打开的平台"],
+    "rows": [
+      {
+        "label": "HEIC",
+        "cells": ["HEVC", "约为JPG的一半", "Apple设备、Safari、部分系统"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["JPEG", "比较基准", "几乎所有平台"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["AV1", "约为JPG的一半或更小", "当前浏览器"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "如何让iPhone不再拍摄HEIC照片？",
+      "a": "在iPhone中打开设置 › 相机 › 格式，选择兼容性最佳。之后拍摄的照片会保存为JPG。"
+    },
+    {
+      "q": "可以从文件管理器打开HEIC吗？",
+      "a": "可以。将GladOffice安装为网页应用后，它会注册`.heic`和`.heif`，让你使用它打开这些文件。"
+    }
+  ],
+  "related": ["formats/jpg", "formats/avif", "formats/png"]
+}

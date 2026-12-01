@@ -1,0 +1,87 @@
+{
+  "title": "GZ와 TGZ 파일: 형식 안내와 여는 방법 | GladOffice",
+  "description": ".gz는 gzip으로 압축한 파일 하나이며 .tar.gz나 .tgz는 전체 TAR 압축 파일입니다. 브라우저에서 무료로 열고 압축을 풀거나 ZIP으로 저장하세요.",
+  "h1": "GZ",
+  "name": "gzip 압축 파일",
+  "lead": "gzip은 파일 하나를 압축합니다. `.gz`에는 로그나 데이터 파일 하나가 들어갈 수도 있고 `.tar.gz`와 `.tgz`처럼 여러 파일과 폴더를 담은 TAR가 들어갈 수도 있습니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.gz`, `.tgz`(`.tar.gz`도 사용)"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`application/gzip`"
+    },
+    {
+      "label": "개발자",
+      "value": "GNU 프로젝트용으로 Jean-loup Gailly와 Mark Adler가 개발"
+    },
+    {
+      "label": "최초 출시",
+      "value": "1992"
+    },
+    {
+      "label": "표준",
+      "value": "RFC 1952"
+    },
+    {
+      "label": "파일 종류",
+      "value": "짧은 헤더가 있는 Deflate 압축 스트림 하나"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GZ 파일이란",
+      "paragraphs": [
+        "gzip은 ZIP도 사용하는 Deflate 방식으로 바이트 스트림 하나를 압축합니다. 헤더에는 원래 파일 이름과 날짜를 저장할 수 있습니다. 파일 하나만 담으므로 Unix 도구는 먼저 TAR로 파일을 묶고 TAR를 압축합니다. 그 결과가 흔히 `.tgz`로 줄여 쓰는 `.tar.gz`입니다.",
+        "`.gz`는 소프트웨어 다운로드, 서버 로그(`access.log.gz`), 데이터 내보내기와 백업에서 볼 수 있습니다."
+      ]
+    },
+    {
+      "h2": "GladOffice의 GZ 열기 방식",
+      "list": [
+        {
+          "text": "브라우저 자체 gzip 디코더로 압축을 풉니다."
+        },
+        {
+          "text": "압축을 푼 데이터가 TAR이면 파일 이름과 관계없이 안의 모든 파일과 폴더를 목록에 표시합니다."
+        },
+        {
+          "text": "그 외 `.gz`는 안에 든 파일 하나를 표시하며 헤더에 저장된 이름 또는 `.gz`를 뺀 파일 이름을 사용합니다. 목록에서 해당 파일을 열 수 있습니다. 예를 들어 로그 파일은 [코드 및 텍스트](apps/text)에서 엽니다."
+        },
+        {
+          "text": "`.tar.gz` 또는 `.tgz`의 압축 해제 크기가 500 MB를 넘으면 너무 커서 열 수 없습니다. 개별 파일이 500 MB를 넘으면 목록에는 표시되지만 압축은 풀리지 않습니다."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "압축을 풀고 `.tar.gz` 내부 파일을 목록에 표시하며 열거나 추출하고 내용을 ZIP으로 저장합니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "담는 내용", "압축"],
+    "rows": [
+      {
+        "label": "GZ",
+        "cells": ["파일 하나", "Deflate"]
+      },
+      {
+        "label": "TAR.GZ / TGZ",
+        "cells": ["여러 파일을 담은 TAR", "TAR 전체에 Deflate 적용"]
+      },
+      {
+        "label": "ZIP",
+        "cells": ["여러 파일", "파일별로 Deflate 적용"]
+      },
+      {
+        "label": "TAR.BZ2, TAR.XZ",
+        "cells": ["여러 파일을 담은 TAR", "bzip2 또는 xz, GladOffice에서 열 수 없음"]
+      }
+    ]
+  },
+  "related": ["formats/tar", "formats/zip", "formats/7z"]
+}

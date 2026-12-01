@@ -1,0 +1,79 @@
+{
+  "title": "Soubor TAR: co je zač a jak ho otevřít či rozbalit | GladOffice",
+  "description": "TAR je unixový formát archivů: soubory a složky v jednom souboru bez komprese. Otevřete TAR v prohlížeči, rozbalte ho nebo uložte jako ZIP. Zdarma.",
+  "h1": "TAR",
+  "name": "Páskový archiv",
+  "lead": "Soubor TAR řadí mnoho souborů a složek s daty a unixovými oprávněními za sebe do jednoho souboru. Nekomprimuje je; to dělá gzip, který vytvoří `.tar.gz`.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.tar`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/x-tar`"
+    },
+    {
+      "label": "Autor",
+      "value": "Unix (Version 7), později standardizovaný v POSIX"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Nekomprimovaný archiv bloků o 512 bajtech"
+    },
+    {
+      "label": "Varianty",
+      "value": "ustar, GNU tar, pax"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor TAR",
+      "paragraphs": [
+        "TAR začal jako unixový archivátor na pásky. Každý soubor dostane 512bajtovou hlavičku s názvem, velikostí, datem, vlastníkem a oprávněními, následovanou obsahem. Na konci není adresář, takže čtečka prochází archiv od začátku.",
+        "Protože TAR sám nekomprimuje, téměř vždy se kombinuje s kompresorem: gzip vytváří `.tar.gz` či `.tgz`, bzip2 `.tar.bz2`, xz `.tar.xz`. Často se tak sdílí zdrojový kód a software pro Linux."
+      ]
+    },
+    {
+      "h2": "Co GladOffice čte v TAR",
+      "list": [
+        {
+          "text": "Hlavičky ustar, dlouhé názvy GNU a záznamy pax pro dlouhé cesty, velké velikosti a data."
+        },
+        {
+          "text": "Soubory a složky. Symbolické odkazy, pevné odkazy a zařízení se vynechávají."
+        },
+        {
+          "text": "`.tar`, `.tar.gz` a `.tgz`. Soubor `.tar.bz2` či `.tar.xz` se neotevře."
+        },
+        {
+          "text": "Vlastníci a oprávnění se nezobrazují a při rozbalení či uložení jako ZIP se nezachovávají."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Vypisuje soubory jako strom, otevírá každý v jeho aplikaci, rozbaluje je na Windows, macOS či Linuxu a ukládá archiv jako ZIP."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Komprimovaný", "Zachovává unixová oprávnění", "Typické použití"],
+    "rows": [
+      {
+        "label": "TAR",
+        "cells": ["Ne", "Ano", "Spojení souborů před kompresí"]
+      },
+      {
+        "label": "TAR.GZ",
+        "cells": ["Ano, gzip", "Ano", "Zdrojový kód a software pro Linux"]
+      },
+      {
+        "label": "ZIP",
+        "cells": ["Ano, každý soubor", "Obvykle ne", "Sdílení souborů na libovolném systému"]
+      }
+    ]
+  },
+  "related": ["formats/gz", "formats/zip", "formats/7z"]
+}

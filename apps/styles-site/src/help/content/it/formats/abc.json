@@ -1,0 +1,100 @@
+{
+  "title": "File di notazione ABC: cos'è e come aprirlo | GladOffice",
+  "description": "ABC scrive melodie con lettere di testo semplice. Scopri come funziona un .abc, suonalo e modificalo nel browser, convertilo in PDF, MIDI o MusicXML.",
+  "h1": "ABC",
+  "name": "Notazione musicale ABC",
+  "lead": "ABC scrive musica come testo semplice: lettere per le note, numeri per le durate e stanghette per le battute. Puoi digitare una melodia in qualsiasi editor di testo e condividerla per email.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.abc`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`text/vnd.abc`"
+    },
+    {
+      "label": "Creato da",
+      "value": "Chris Walshaw; lo standard attuale è ABC 2.1"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Testo semplice, uno o più brani"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file ABC",
+      "paragraphs": [
+        "ABC nacque per trascrivere melodie popolari e tradizionali in testo semplice e ampie raccolte di melodie irlandesi, scozzesi e inglesi vengono condivise così. Un brano è abbastanza breve da leggere e correggere a mano.",
+        "Un file può contenere molti brani. Ciascuno inizia con una riga `X:` e termina con una riga vuota."
+      ]
+    },
+    {
+      "h2": "Cosa contiene",
+      "list": [
+        {
+          "text": "Un'intestazione con `X:` (numero del brano), `T:` (titolo), `C:` (compositore), `M:` (metro), `L:` (durata predefinita della nota), `Q:` (tempo) e `K:` (tonalità), che chiude l'intestazione."
+        },
+        {
+          "text": "Le note: `C` è il do centrale, le lettere minuscole sono un'ottava sopra, `,` e `'` spostano le ottave, `^` e `_` sono diesis e bemolle e un numero dopo una nota ne moltiplica la durata."
+        },
+        {
+          "text": "Stanghette e ritornelli (`|`, `|:`, `:|`, `[1`, `[2`), accordi tra parentesi `[CEG]`, sigle di accordi tra virgolette `\"Am\"` e testo cantato sulle righe `w:`."
+        },
+        {
+          "text": "Più voci con righe `V:` e strumenti con `%%MIDI program`."
+        }
+      ]
+    },
+    {
+      "h2": "Cosa non può contenere ABC",
+      "paragraphs": [
+        "ABC non ha velocity delle note, tremolo o linee d'ottava e il suo elenco di dinamiche è breve. Quando GladOffice esporta ABC, questi elementi si perdono e sono elencati nel rapporto di conversione insieme a suoni degli strumenti e mix.",
+        "GladOffice conserva le tonalità come maggiori o minori. Un brano in un modo come re dorico o sol misolidio si apre nella tonalità maggiore o minore con la stessa armatura, così le note restano corrette ma cambia il nome della tonalità."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Legge il primo brano del file come spartito riproducibile e modificabile ed esporta ABC, MusicXML, MIDI, audio o spartiti PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Scritto da", "Contiene", "Ideale per"],
+    "rows": [
+      {
+        "label": "ABC",
+        "cells": [
+          "Persone, a mano",
+          "Melodie, accordi e testo cantato",
+          "Melodie popolari e condivisione rapida"
+        ]
+      },
+      {
+        "label": "MusicXML",
+        "cells": [
+          "Programmi di notazione",
+          "Lo spartito scritto completo",
+          "Spostare spartiti tra programmi"
+        ]
+      },
+      {
+        "label": "MIDI",
+        "cells": ["Strumenti e sequencer", "Note come eseguite", "Riproduzione"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Il mio ABC ha molti brani. Quale si apre?",
+      "a": "Si apre il primo. Per aprirne un altro, copialo in un file a parte e apri quello."
+    },
+    {
+      "q": "GladOffice suona le sigle degli accordi in un brano ABC?",
+      "a": "Le mostra sopra il pentagramma, ma non suonano da sole. Aggiungi una traccia di accompagnamento nella scheda **Tracce**, come Pad o Linea di basso, e suonerà in base agli accordi."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
+}

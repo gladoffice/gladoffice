@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The guard before every deploy of gladoffice.com's three static-assets Workers (`bun run
+ * The guard before every deploy of gladoffice.com's four static-assets Workers (`bun run
  * deploy`, `bun run deploy:<site>`; docs/deploy-cloudflare.md, step 8): refuses
  *   - the app's `dist/` without its build record, one marked sparse (docs/spec/architecture.md,
  *     Sparse worktrees) and one that fails `check-web-build`;
- *   - a style site's `dist-styles/` or a Knowledge site's `dist-knowledge/` that is missing,
- *     built for local review only (`--local-assets`), or (the style site) still holding its
- *     thumbnails or previews;
+ *   - a style site's `dist-styles/`, a Help site's `dist-help/` or the developer docs'
+ *     `dist-docs/` that is missing, (the style and Help sites) built for local review only
+ *     (`--local-assets`), or (the style site) still holding its thumbnails or previews;
  *   - any folder over its Worker's 99,000 files or the `_headers` limits, or holding a file at
  *     an address another Worker's route answers (apps/web/config/site-workers.ts).
- *   node tools/check-deploy.mjs [app] [styles] [knowledge]   (all three when none is named)
+ *   node tools/check-deploy.mjs [app] [styles] [help] [docs]   (all four when none is named)
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
@@ -56,20 +56,29 @@ export function styleSiteRefusal(dir) {
   return null
 }
 
-/** Why the Knowledge site's `dir` (`dist-knowledge/`) must not be deployed, or null. */
-export function knowledgeSiteRefusal(dir) {
-  if (!existsSync(join(dir, 'knowledge.html')) || !existsSync(join(dir, '_headers')))
-    return `${dir} has no Knowledge site: build it with bun run build:site first`
-  if (existsSync(join(dir, '_knowledge', '_font')))
-    return 'dist-knowledge/ was built with --local-assets, for local review only: build it again'
+/** Why the Help site's `dir` (`dist-help/`) must not be deployed, or null. */
+export function helpSiteRefusal(dir) {
+  if (!existsSync(join(dir, 'help.html')) || !existsSync(join(dir, '_headers')))
+    return `${dir} has no Help site: build it with bun run build:site first`
+  if (existsSync(join(dir, 'help', '_assets', '_font')))
+    return 'dist-help/ was built with --local-assets, for local review only: build it again'
   return null
 }
+
+/** Why the developer docs' `dir` (`dist-docs/`) must not be deployed, or null. */
+export function docsSiteRefusal(dir) {
+  if (!existsSync(join(dir, 'docs.html')) || !existsSync(join(dir, '_headers')))
+    return `${dir} has no developer docs: build them with bun run build:site first`
+  return null
+}
+
+const SECTION_REFUSALS = { styles: styleSiteRefusal, help: helpSiteRefusal, docs: docsSiteRefusal }
 
 /** Why the folder of `worker` (one of `workers`, in `root`) must not be deployed, or null. */
 export function workerRefusal(worker, workers, root = ROOT, check = checkWebBuild) {
   const dir = resolve(root, worker.directory)
   if (worker.site === 'app') return deployRefusal(dir, check)
-  const refusal = (worker.site === 'styles' ? styleSiteRefusal : knowledgeSiteRefusal)(dir)
+  const refusal = SECTION_REFUSALS[worker.site](dir)
   if (refusal) return refusal
   const errors = workerSiteErrors(
     worker.directory,
@@ -86,7 +95,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const named = process.argv.slice(2)
   for (const name of named)
     if (!workers.some((worker) => worker.site === name))
-      throw new Error(`unknown site ${name}: app, styles or knowledge`)
+      throw new Error(`unknown site ${name}: app, styles, help or docs`)
   for (const worker of workers.filter((w) => !named.length || named.includes(w.site))) {
     const refusal = workerRefusal(worker, workers)
     if (refusal) {

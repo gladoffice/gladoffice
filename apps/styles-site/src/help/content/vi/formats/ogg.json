@@ -1,0 +1,97 @@
+{
+  "title": "Tệp OGG là gì, cách mở và chuyển đổi | GladOffice",
+  "description": "OGG là vỏ âm thanh mở chứa Vorbis hoặc Opus. Tìm hiểu bên trong, sửa miễn phí trong trình duyệt, chuyển sang MP3 hoặc WAV.",
+  "h1": "OGG",
+  "name": "Âm thanh Ogg (Vorbis hoặc Opus)",
+  "lead": "Ogg là vỏ chứa mở, miễn phí của Xiph.Org Foundation. `.ogg` thường chứa âm thanh nén Vorbis hoặc Opus trong tệp mới hơn.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.ogg`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`audio/ogg`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Xiph.Org Foundation"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "RFC 3533 (vỏ chứa)"
+    },
+    {
+      "label": "Âm thanh bên trong",
+      "value": "Vorbis hoặc Opus, đều mất dữ liệu; đôi khi FLAC"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp OGG là gì",
+      "paragraphs": [
+        "Ogg bọc âm thanh nén trong các trang có tổng kiểm để trình phát bắt đầu từ đâu cũng được và tìm phần hỏng. Vỏ chứa không quy định cách nén âm thanh: codec bên trong quyết định.",
+        "Nhiều năm, `.ogg` chứa Vorbis, lựa chọn mở thay MP3 trong game và phần mềm tự do. Tệp mới thường chứa Opus, nghe tốt hơn ở tốc độ bit thấp. Cả hai không có phí giấy phép."
+      ]
+    },
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "Trang Ogg bắt đầu bằng `OggS`, mỗi trang có số thứ tự, vị trí, tổng kiểm."
+        },
+        {
+          "text": "Gói đầu trước: Vorbis có phần đầu nhận diện, chú thích, thiết lập; Opus có `OpusHead` và `OpusTags`."
+        },
+        {
+          "text": "Thẻ dạng chú thích Vorbis, như `TITLE` và `ARTIST`, trong phần đầu chú thích."
+        }
+      ]
+    },
+    {
+      "h2": "GladOffice làm gì với OGG",
+      "paragraphs": [
+        "Ứng dụng Âm thanh mở Ogg Vorbis và Ogg Opus nếu trình duyệt giải mã được. Ứng dụng chỉ ghi Ogg Opus, stereo ở 48 kHz, với tốc độ bit bạn chọn trong Lưu dưới dạng (64 đến 256 kbit/s, mặc định 160). Các mẫu đầu của bộ mã hóa được đánh dấu để trình phát bỏ qua. Nếu bấm Lưu trên tệp Ogg Vorbis, hộp thoại Lưu dưới dạng mở với Ogg Opus được chọn sẵn; bản gốc không bị ghi đè bằng kiểu mã hóa khác nếu bạn không chọn.",
+        "Vì vậy sửa Ogg Vorbis rồi nhấn Lưu sẽ ghi lại Ogg Opus dưới cùng tên `.ogg`. Ogg Opus dùng bộ mã hóa WebCodecs trình duyệt; nếu không mã hóa Opus được, Lưu tạo WAV cùng tên thay thế."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Mở Ogg Vorbis, Ogg Opus, lưu Ogg Opus nếu trình duyệt mã hóa được hoặc MP3, WAV, FLAC, M4A."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Codec", "Thế mạnh", "Phát trên"],
+    "rows": [
+      {
+        "label": "OGG (Vorbis)",
+        "cells": ["Vorbis", "Nhạc ở tốc độ bit vừa", "Hầu hết trình duyệt, nhiều game, Android"]
+      },
+      {
+        "label": "OGG hoặc OPUS (Opus)",
+        "cells": [
+          "Opus",
+          "Lời nói, nhạc ở tốc độ bit thấp",
+          "Đa số trình duyệt hiện đại và Android"
+        ]
+      },
+      {
+        "label": "MP3",
+        "cells": ["MP3", "Tương thích", "Hầu hết mọi thứ"]
+      },
+      {
+        "label": "M4A",
+        "cells": ["AAC", "Nhạc ở tốc độ bit vừa", "Thiết bị Apple, hầu hết trình duyệt"]
+      }
+    ]
+  },
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
+  "faq": [
+    {
+      "q": "Có giữ thẻ không?",
+      "a": "Không sau khi sửa. Ogg Opus ứng dụng ghi chỉ nêu tên bộ mã hóa GladOffice trong thẻ. Tệp lưu không thay đổi được ghi lại nguyên trạng."
+    }
+  ]
+}

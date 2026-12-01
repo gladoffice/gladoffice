@@ -1,0 +1,94 @@
+{
+  "title": "RAW (DNG, CR2, NEF, ARW): vista previa gratuita | GladOffice",
+  "description": "DNG, CR2, CR3, NEF, ARW y otros RAW guardan datos del sensor y una vista previa JPEG. Ábrela en tu navegador y guárdala como JPG o PNG.",
+  "h1": "Archivos RAW de cámara y DNG",
+  "name": "Imagen RAW de cámara (Digital Negative y formatos de los fabricantes)",
+  "lead": "Un archivo RAW conserva lo que registró el sensor antes de que la cámara lo convirtiera en una foto. DNG es el formato abierto de Adobe. Canon, Nikon, Sony, Olympus, Panasonic y Fujifilm tienen cada uno su propio formato.",
+  "facts": [
+    {
+      "label": "Extensiones",
+      "value": "`.dng`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.orf`, `.rw2`, `.raf`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`image/x-adobe-dng` para DNG; los demás formatos no tienen un tipo de medio de uso común"
+    },
+    {
+      "label": "Creado por",
+      "value": "Adobe para DNG; Canon (CR2, CR3), Nikon (NEF), Sony (ARW), Olympus (ORF), Panasonic (RW2), Fujifilm (RAF)"
+    },
+    {
+      "label": "Año de aparición de DNG",
+      "value": "2004"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Datos del sensor, ajustes de la cámara y una o varias vistas previas JPEG incrustadas"
+    },
+    {
+      "label": "Estándar",
+      "value": "DNG: Adobe Digital Negative Specification, basada en TIFF; los fabricantes no publican las especificaciones de sus propios formatos"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué contiene un archivo RAW de cámara",
+      "paragraphs": [
+        "Un archivo RAW contiene un valor por píxel del sensor, antes de la interpolación del mosaico, el ajuste del balance de blancos, el realce de la nitidez y la aplicación de la curva tonal. Un programa de revelado RAW como Lightroom, darktable o RawTherapee se encarga de estos pasos más adelante. Así aún puedes modificar la exposición y el color sin pérdida de calidad.",
+        "La mayoría de los archivos RAW tienen una estructura similar a la de un TIFF, con directorios de etiquetas. El formato CR3 usa cajas ISO, como el MP4, y RAF tiene una cabecera propia. Casi todos contienen también un JPEG grande o a resolución completa, creado por la cámara para su pantalla y para ver la foto rápidamente."
+      ]
+    },
+    {
+      "h2": "Qué abre la aplicación Imagen",
+      "list": [
+        {
+          "text": "Abre la vista previa JPEG de mayor tamaño. La busca en los directorios TIFF y en las notas del fabricante, en las cajas ISO (CR3) o en la cabecera (RAF), y la gira según la orientación indicada en el archivo."
+        },
+        {
+          "text": "Al abrirla, indica: «Esta es la vista previa de la cámara, no los datos RAW completos»."
+        },
+        {
+          "text": "La aplicación no decodifica los datos del sensor. Por eso no permite ajustar el balance de blancos ni recuperar detalles de exposición. Los decodificadores RAW disponibles tienen licencia LGPL y no se distribuyen con el proyecto."
+        },
+        {
+          "text": "Si el archivo no contiene una vista previa, no se abre y la aplicación muestra el mensaje: «Este archivo RAW de cámara no contiene ninguna vista previa que se pueda abrir»."
+        },
+        {
+          "text": "La aplicación no guarda en formato RAW. Guardar crea un PNG en la misma carpeta que el original. Archivo › Guardar como ofrece JPEG y otros formatos de imagen."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Abre en cualquier navegador la vista previa incrustada de un archivo DNG, CR2, CR3, NEF, ARW, ORF, RW2 o RAF. Puedes recortarla, retocarla y guardarla como JPEG, PNG o en otro formato de imagen."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Contiene", "Ajustes posteriores", "Se abre en"],
+    "rows": [
+      {
+        "label": "RAW de cámara",
+        "cells": [
+          "Datos del sensor y una vista previa JPEG",
+          "Exposición, balance de blancos y color",
+          "Programas de revelado RAW; vistas previas en muchos visores"
+        ]
+      },
+      {
+        "label": "DNG",
+        "cells": [
+          "Lo mismo, en un formato cuya estructura es pública",
+          "Exposición, balance de blancos y color",
+          "La mayoría de los programas de revelado RAW"
+        ]
+      },
+      {
+        "label": "JPG",
+        "cells": ["La foto terminada", "Pocos ajustes sin pérdida de calidad", "En todas partes"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/tiff", "formats/heic"]
+}

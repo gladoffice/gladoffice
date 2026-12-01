@@ -1,0 +1,62 @@
+{
+  "title": "Tukar PPT kepada PDF percuma dalam pelayar | GladOffice",
+  "description": "Tukar PPT PowerPoint 97-2003 kepada PDF dalam pelayar. Tanpa muat naik, akaun atau PowerPoint. Satu halaman setiap slaid dengan teks boleh dipilih.",
+  "h1": "Tukar PPT kepada PDF",
+  "lead": "Buat PDF daripada persembahan PowerPoint 97-2003 lama. GladOffice membaca PPT dengan penukar terbina dalamnya.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa tukar PPT kepada PDF",
+    "text": "PPT ialah format binari PowerPoint 97 hingga 2003. Banyak aplikasi baharu, telefon dan pemapar dalam talian tidak lagi membukanya dengan baik, manakala PDF dibuka di mana-mana dan mengekalkan rupa slaid."
+  },
+  "steps": [
+    {
+      "title": "Buka PPT",
+      "text": "Tekan **Buka Persembahan** pada halaman ini, pilih Fail › Buka… dan pilih fail `.ppt`. Penukar dokumen dimuat turun pada penggunaan pertama (kira-kira 35 MB); kemajuan dipaparkan bersama butang Batal."
+    },
+    {
+      "title": "Semak slaid",
+      "text": "Jika sesuatu kelihatan berbeza selepas import, jalur di atas slaid memaklumkannya, dan **Butiran** menyenaraikan perubahan."
+    },
+    {
+      "title": "Eksport sebagai PDF",
+      "text": "Pilih Fail › Eksport reka bentuk, pilih **PDF** dan tekan **Eksport**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Semua yang dibaca oleh penukar daripada PPT. Ia menggunakan pengimport PowerPoint LibreOffice sendiri, dibina untuk pelayar."
+    },
+    {
+      "text": "Satu halaman PDF setiap slaid, pada saiz slaid persembahan."
+    },
+    {
+      "text": "Teks boleh dipilih dalam fon yang boleh dibenamkan oleh PDF, serta pautan boleh diklik."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Penukar belum melaporkan apa yang tidak dapat dibawa daripada PPT, jadi semak slaid sebelum mengeksport."
+    },
+    {
+      "text": "Fon yang tiada padanan dalam aplikasi dilukis dengan fon serupa; butiran import menamakannya."
+    },
+    {
+      "text": "Animasi, peralihan dan nota pembentang bukan sebahagian daripada PDF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apabila penukar tidak tersedia",
+      "paragraphs": [
+        "Membuka PPT memerlukan penukar pejabat. Jika ia tidak dapat dijalankan, aplikasi menyatakan \"Membuka fail .ppt dan .odp memerlukan penukar pejabat, yang tidak tersedia di sini.\" Setelah dimuat turun, penukar kekal dalam cache pelayar dan turut berfungsi di luar talian."
+      ]
+    }
+  ],
+  "related": ["convert/pptx-to-pdf", "convert/ppt-to-pptx", "convert/odp-to-pdf", "formats/ppt"],
+  "faq": [
+    {
+      "q": "Bolehkah saya menukar beberapa fail PPT menjadi satu PDF?",
+      "a": "Ya. Dalam [aplikasi PDF](apps/pdf), pilih Laman Utama › Cipta › Gabung fail dan tambah persembahan; PPT ialah salah satu jenis yang diterima."
+    }
+  ]
+}

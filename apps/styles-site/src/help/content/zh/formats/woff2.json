@@ -1,0 +1,82 @@
+{
+  "title": "WOFF2文件：压缩网页字体介绍与打开方法 | GladOffice",
+  "description": "WOFF2是浏览器加载最快的网页字体格式，以Brotli压缩TrueType或OpenType字体。在浏览器中免费打开WOFF2，并转换为TTF。",
+  "h1": "WOFF2",
+  "name": "网页开放字体格式2.0",
+  "lead": "WOFF2文件是为网页使用Brotli压缩的TrueType或OpenType字体，也是如今大多数网站提供的字体格式。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.woff2`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`font/woff2`"
+    },
+    {
+      "label": "创建者",
+      "value": "W3C网页字体工作组，基于Google的工作"
+    },
+    {
+      "label": "文件类型",
+      "value": "在单个Brotli数据流中存储sfnt字体各表，可选用轮廓表变换"
+    },
+    {
+      "label": "标准",
+      "value": "W3C推荐标准（2018）"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是WOFF2文件",
+      "paragraphs": [
+        "WOFF2存储与TTF或OTF相同的字体，但比WOFF压缩得更紧凑。所有表放在一个Brotli数据流中，`glyf`和`loca`轮廓表通常先改写为紧凑形式再压缩。浏览器逆向执行这两个步骤，还原可用字体。",
+        "所有当前浏览器都能读取WOFF2。操作系统不能直接安装，因此要在桌面程序中使用WOFF2字体，需将其转换回TTF或OTF。"
+      ]
+    },
+    {
+      "h2": "GladOffice如何读写WOFF2",
+      "list": [
+        {
+          "text": "读取时使用GladOffice自己的WOFF2解码器，重建经过变换的`glyf`和`loca`表。首次打开WOFF2时加载解码器。"
+        },
+        {
+          "text": "使用可选`hmtx`变换或包含字体集合的WOFF2无法打开。"
+        },
+        {
+          "text": "写入时使用GladOffice自己的WOFF2写入器和Brotli压缩器，仅在另存为WOFF2时加载。所有表均不作变换直接存储，因此生成的文件有效，但比Google编码器生成的文件更大。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "解码WOFF2，显示字体名称、许可协议、字形和可变轴，并保存为可在桌面使用的TTF或OTF。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "压缩方式", "用途"],
+    "rows": [
+      {
+        "label": "WOFF2",
+        "cells": ["Brotli和轮廓变换", "现代网站"]
+      },
+      {
+        "label": "WOFF",
+        "cells": ["各表分别用zlib压缩", "旧网站、备用格式"]
+      },
+      {
+        "label": "TTF或OTF",
+        "cells": ["无", "安装到电脑"]
+      }
+    ]
+  },
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
+  "faq": [
+    {
+      "q": "从WOFF2得到的字体与原字体相同吗？",
+      "a": "字形和表相同。如果轮廓经过变换，重建的`glyf`和`loca`表可能与原文件的字节不同，但渲染出的形状相同。"
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "title": "Editor PDF gratis, offline e senza upload | GladOffice",
+  "description": "Modifica testo PDF, compila e firma moduli, unisci, dividi, comprimi, riconosci testo scansionato e converti in Word, Excel o PowerPoint. Nel browser.",
+  "h1": "Modifica, firma e converti PDF senza caricarli",
+  "lead": "**Editor PDF gratuito.** Cambia testo, compila e firma moduli, aggiungi commenti, unisci e dividi file, riconosci testo scansionato e converti in Word, Excel o PowerPoint.",
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
+  "glance": [
+    {
+      "label": "Crea PDF da",
+      "text": "File Word (`docx`, `docm`, `doc`, `odt`, `rtf`), Excel (`xlsx`, `xlsm`, `xls`, `ods`, `csv`) e PowerPoint (`pptx`, `pptm`, `ppsx`, `ppt`, `odp`), immagini (`jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`), `html` e `md`"
+    },
+    {
+      "label": "Riconoscimento del testo",
+      "text": "21 lingue riconosciute sul tuo dispositivo; da 0,4 a 3 MB di dati scaricati una sola volta per lingua"
+    },
+    {
+      "label": "Elaborazione in batch",
+      "text": "Fino a 100 PDF, per 256 MB complessivi, in una sola operazione"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Modifica testo e immagini",
+      "text": "Nella scheda **Modifica**, fai clic sul testo per cambiarlo direttamente. Il font del PDF viene mantenuto se include le lettere necessarie. Cambia carattere, dimensione, colore, allineamento e maiuscole o minuscole. Aggiungi testo, inserisci, sostituisci, ruota o capovolgi immagini. Puoi allineare, distribuire, bloccare e impilare gli oggetti. Per un’immagine selezionata trovi anche **Ritaglia immagine** e **Opacità immagine**."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Commenta, confronta e misura",
+      "text": "Nella scheda **Revisione** puoi evidenziare, sottolineare, barrare o sottolineare con una linea ondulata, inserire commenti ancorati con risposte, caselle di testo, richiami e forme, usare penna e gomma e applicare timbri come Approvato o Riservato, oppure crearne uno da un’immagine. **Confronta documenti** mostra quali pagine differiscono tra due PDF. File › Cronologia versioni… › **Confronta con la versione corrente** avvia il confronto con una versione precedente dello stesso PDF. Con **Misura** puoi misurare distanze, perimetri e aree su una scala che calibri tu."
+    },
+    {
+      "glyph": "signature",
+      "title": "Compila e firma",
+      "text": "Scrivi nei campi del modulo o in qualsiasi punto di una pagina che non ne contiene. **Campo precedente** e **Campo successivo** ti fanno scorrere il modulo. **Segno di spunta** e **Croce** imprimono il simbolo corrispondente sulla pagina. **Completa compilazione** indica i campi obbligatori ancora vuoti. **Firma** inserisce una firma disegnata, digitata o ricavata da un’immagine."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Crea moduli",
+      "text": "Aggiungi campi di testo, caselle di controllo, pulsanti di opzione, caselle combinate, caselle di riepilogo, pulsanti e campi firma. Importa o esporta i dati oppure appiattisci il modulo compilato per renderlo non più modificabile. Gli script di calcolo e convalida del modulo si eseguono soltanto se attivi **Esegui script**, in un ambiente isolato con limiti di tempo e memoria."
+    },
+    {
+      "glyph": "combine",
+      "title": "Combina file e inserisci pagine",
+      "text": "**Combina file** crea un nuovo PDF da PDF, immagini, documenti Office, HTML e Markdown. Trascinali nell’ordine desiderato e imposta un intervallo di pagine per ciascun file. **Inserisci** aggiunge gli stessi tipi di file o pagine vuote al PDF aperto, nel punto che scegli."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Organizza e decora le pagine",
+      "text": "Elimina, estrai, sostituisci, ruota, ritaglia o inverti l’ordine delle pagine. Dividi un PDF in più file, adatta le pagine a un formato carta, stampane più di una per foglio (N-up) o dividi ogni pagina a griglia. Aggiungi intestazioni, piè di pagina, numeri di pagina, numerazione Bates, filigrane o sfondi e, in seguito, selezionali e rimuovili."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Riconosci testo scansionato (OCR)",
+      "text": "Converti › **Riconosci testo** legge le pagine acquisite con il motore Tesseract in esecuzione sul tuo dispositivo. Aggiunge un livello invisibile di testo per consentirti di cercare e copiare le parole. Scegli una delle 21 lingue: i dati di ciascuna si scaricano dal sito di GladOffice la prima volta che la usi, poi funzionano offline. La lingua scelta viene memorizzata e usata anche da Riconosci testo nell’[app Immagine](apps/image)."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Rimuovi lo sfondo delle immagini",
+      "text": "Seleziona un’immagine nella scheda Modifica e scegli **Rimuovi sfondo**. **Rimozione con un clic** trova il soggetto con U²-Net, un piccolo modello AI che funziona sul tuo dispositivo, e lascia trasparente il resto. **Per colore** rimuove il colore su cui fai clic. Il modello e il suo ambiente di esecuzione si scaricano una volta dal sito di GladOffice, per circa 5 MB (7 MB se l’elaborazione avviene sulla scheda grafica), poi funzionano offline."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Proteggi, oscura e firma digitalmente",
+      "text": "Imposta o rimuovi una password, rimuovi definitivamente testo o aree sensibili ed elimina i metadati nascosti prima di condividere il file. Firma o certifica con un ID digitale da un file `.p12` o creane uno nuovo. Puoi anche convalidare le firme già presenti."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Compressione ed elaborazione in batch",
+      "text": "**Comprimi** riduce la risoluzione delle immagini a 300, 150 o 96 dpi e può rimuovere i metadati o appiattire i moduli. **In batch** ruota, appiattisce o comprime più PDF in una volta oppure aggiunge filigrane o numeri Bates. Restituisce uno ZIP con un rapporto; gli originali restano invariati."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Segnalibri e lettura",
+      "text": "Modifica segnalibri, collegamenti e allegati. Se il PDF non ha segnalibri, viene creato un elenco di **Titoli** ricavato dalle dimensioni del testo: fai clic per navigare senza modificare il file. Cerca in tutto il PDF, leggi due pagine affiancate o attiva la visualizzazione notturna."
+    },
+    {
+      "glyph": "image-down",
+      "title": "Converti ed estrai",
+      "text": "La scheda **Converti** salva il PDF in Word, Excel, PowerPoint, come immagini o come testo semplice. **Estrai immagini** salva ogni immagine, tranne icone minuscole e duplicati. **Estrai testo** copia o salva tutto il testo. Con lo strumento Seleziona, fai clic destro su un’immagine per copiarla o salvarla separatamente."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apertura dei PDF",
+      "paragraphs": [
+        "Per aprire un PDF protetto, digita la password. Il file la mantiene quando lo salvi. Se nessuna delle prime cinque pagine contiene testo, ma ci sono immagini, compare una barra che indica che il PDF sembra acquisito da scansione e propone **Riconosci testo**.",
+        "La prima volta che modifichi testo cinese, giapponese o coreano, viene scaricato un font adatto dal sito dei font di GladOffice. Se il download non riesce, viene mantenuto il testo originale."
+      ]
+    },
+    {
+      "h2": "Salvataggio ed esportazione",
+      "paragraphs": [
+        "**In Word** e **In PowerPoint** eseguono prima il riconoscimento del testo su una copia temporanea di ogni pagina senza testo, nella lingua dell’interfaccia e in inglese, a 300 dpi. Nel nuovo file il testo riconosciuto sostituisce le immagini della pagina; il PDF originale non cambia. **In Excel** mantiene le pagine acquisite così come sono.",
+        "La conversione non può leggere i caratteri installati sul dispositivo. Il nuovo file indica quindi i caratteri comuni di Windows e Mac e le righe possono andare a capo in punti diversi."
+      ]
+    },
+    {
+      "h2": "Uso con altre app",
+      "paragraphs": [
+        "**Combina file** e **Inserisci** convertono in pagine i file Word, Excel e PowerPoint usando in background le rispettive app di GladOffice. Il risultato coincide con quello di Esporta PDF nella relativa app.",
+        "Durante la modifica, fai clic destro su un’immagine e scegli **Modifica immagine** per lavorarci nell’[app Immagine](apps/image), sopra la pagina. **Applica** la reinserisce in un solo passaggio annullabile. **Modifica immagine in una nuova scheda** la apre in una scheda dedicata di Immagine. Salvando lì, aggiorni l’immagine nel PDF."
+      ]
+    },
+    {
+      "h2": "Limiti",
+      "list": [
+        {
+          "text": "I moduli XFA non sono supportati. L’app ti avvisa quando ne apre uno e prima di salvare se c’è il rischio di perdere i dati del modulo."
+        },
+        {
+          "text": "La qualità del testo riconosciuto dipende dalla scansione e dalla lingua scelta. Il riconoscimento non ripristina i caratteri o il layout originali e omette le parole lette con scarsa affidabilità."
+        },
+        {
+          "text": "I timbri integrati sono impressi sulla pagina in inglese, indipendentemente dalla lingua dell’interfaccia, perché il carattere PDF standard che usano include solo lettere latine."
+        },
+        {
+          "text": "Non puoi convertire in PDF un file HTML di oltre 5 MB."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Può modificare un PDF scansionato?",
+      "a": "Una scansione è un’immagine della pagina, quindi all’inizio non contiene testo da modificare. Usa **Riconosci testo** per aggiungere un livello in cui puoi cercare e copiare testo. Per ottenere testo modificabile, converti la scansione in Word o PowerPoint: la conversione riconosce le parole automaticamente."
+    },
+    {
+      "q": "Quali lingue legge il riconoscimento del testo?",
+      "a": "Le 21 lingue dell’interfaccia, tra cui inglese, cinese (semplificato e tradizionale), giapponese, coreano, arabo, ebraico, hindi, thailandese e russo. Riconosci testo legge una lingua alla volta. Se la scansione è in una lingua diversa da quella dell’interfaccia, esegui Riconosci testo in quella lingua prima di convertirla in Word o PowerPoint."
+    },
+    {
+      "q": "L'oscuramento è sicuro?",
+      "a": "Sì. L'oscuramento rimuove dal file il testo e le immagini sotto il riquadro nero, non si limita a coprirli. Puoi verificarlo cercando le parole rimosse nel PDF salvato."
+    },
+    {
+      "q": "La firma inserita con Firma è una firma digitale?",
+      "a": "No. **Firma** inserisce un’immagine della tua firma. Per una firma digitale che consenta a chi legge di verificare eventuali modifiche, scegli Proteggi › **Firma** e usa un ID digitale."
+    }
+  ],
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
+}

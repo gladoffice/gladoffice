@@ -1,0 +1,122 @@
+{
+  "title": "File ZIP: cos'è e come aprirlo o estrarlo | GladOffice",
+  "description": "ZIP è l'archivio più comune. Scopri cosa contiene, poi aprilo nel browser, apri i suoi file ed estraili. Gratis, senza upload.",
+  "h1": "ZIP",
+  "name": "Archivio ZIP",
+  "lead": "Un ZIP contiene molti file e cartelle in uno, ciascuno compresso separatamente. Documenti Word, libri EPUB e fumetti sono ZIP con un altro nome.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.zip`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`application/zip`"
+    },
+    {
+      "label": "Creato da",
+      "value": "Phil Katz, PKWARE"
+    },
+    {
+      "label": "Prima versione",
+      "value": "1989"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Archivio di file compressi separatamente con un indice finale"
+    },
+    {
+      "label": "Standard",
+      "value": "APPNOTE.TXT di PKWARE"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file ZIP",
+      "paragraphs": [
+        "Un ZIP memorizza ogni file separatamente, di solito compresso con Deflate, e termina con un indice centrale che elenca nomi, dimensioni e date. Un programma può elencare lo ZIP ed estrarre un file senza decomprimere gli altri.",
+        "La compressione ZIP è senza perdita: un file estratto è identico byte per byte a quello inserito."
+      ]
+    },
+    {
+      "h2": "Formati che internamente sono ZIP",
+      "paragraphs": [
+        "Molti formati sono archivi ZIP con un insieme fisso di file: Word, Excel e PowerPoint (`.docx`, `.xlsx`, `.pptx`), OpenDocument, libri EPUB e fumetti CBZ. GladOffice sceglie l'app dall'estensione: `.docx` si apre nell'[app Documento](apps/doc), `.epub` o `.cbz` nell'[app E-book](apps/ebook) e solo `.zip` nell'[app Archivio](apps/archive)."
+      ]
+    },
+    {
+      "h2": "Cosa legge GladOffice in uno ZIP",
+      "list": [
+        {
+          "text": "Indice centrale con nomi, dimensioni, dimensioni compresse e date, anche in Zip64, estensione per archivi molto grandi."
+        },
+        {
+          "text": "File senza compressione o compressi Deflate. Altri metodi vengono elencati ma non si possono aprire o estrarre."
+        },
+        {
+          "text": "Nomi contrassegnati UTF-8. Gli altri sono letti come UTF-8 se validi, altrimenti Latin-1."
+        },
+        {
+          "text": "Niente ZIP crittografati: un archivio con un file crittografato, con metodo classico o WinZip AES, viene rifiutato."
+        }
+      ]
+    },
+    {
+      "h2": "Bombe ZIP e protezioni di GladOffice",
+      "paragraphs": [
+        "Una bomba ZIP è un piccolo archivio che si espande in enormi quantità di dati. Nell'app Archivio, un file che supererebbe 500 MB o porterebbe il totale oltre 2 GB è elencato ma mai estratto; ogni file si decomprime in un buffer delle dimensioni dichiarate dall'archivio.",
+        "Anche Word e PowerPoint sono ZIP. Le app Documento e Presentazione li controllano prima della lettura: al massimo 10,000 parti, 512 MB per parte e 1.5 GB totali; una parte che si espande oltre il dichiarato viene fermata un byte oltre il limite."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Elenca i file ad albero, apre ciascuno nella sua app ed estrae alcuni o tutti in una cartella o come download."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Compressione", "Contiene", "In GladOffice"],
+    "rows": [
+      {
+        "label": "ZIP",
+        "cells": [
+          "Ogni file separatamente, di solito Deflate",
+          "Molti file e cartelle",
+          "Si apre nell'app Archivio"
+        ]
+      },
+      {
+        "label": "7z",
+        "cells": [
+          "File insieme in blocchi, di solito LZMA2",
+          "Molti file e cartelle",
+          "Apre; salva in ZIP"
+        ]
+      },
+      {
+        "label": "TAR",
+        "cells": ["Nessuna", "Molti file con permessi Unix", "Apre; salva in ZIP"]
+      },
+      {
+        "label": "GZ",
+        "cells": ["Deflate, un flusso", "Un file, spesso TAR", "Apre; salva in ZIP"]
+      },
+      {
+        "label": "RAR",
+        "cells": ["Metodo proprio", "Molti file e cartelle", "Non aperto"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "GladOffice può creare uno ZIP dei miei file?",
+      "a": "Non da file a scelta. Scrive ZIP quando salvi un altro archivio in ZIP e quando scarichi più file estratti insieme."
+    },
+    {
+      "q": "Perché DOCX o EPUB non si aprono come archivio?",
+      "a": "GladOffice sceglie l'app dall'estensione. Un `.docx` si apre in Documento e un `.epub` in E-book. Per esplorarne l'archivio, rinomina una copia con estensione `.zip`."
+    }
+  ],
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
+}

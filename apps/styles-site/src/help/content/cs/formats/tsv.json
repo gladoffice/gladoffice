@@ -1,0 +1,85 @@
+{
+  "title": "Soubor TSV: co to je, otevření a převod | GladOffice",
+  "description": "TSV je textová tabulka s tabulátory mezi poli. Otevřete a upravte TSV zdarma v prohlížeči, uložte ho jako TSV nebo převeďte na CSV či XLSX.",
+  "h1": "TSV",
+  "name": "Hodnoty oddělené tabulátory",
+  "lead": "Soubor TSV je tabulka v prostém textu: jeden řádek tabulky na řádku textu s tabulátorem mezi poli. Získáte ho kopírováním buněk z tabulky.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.tsv`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`text/tab-separated-values`"
+    },
+    {
+      "label": "Standard",
+      "value": "Registrovaný u IANA; jiná formální specifikace není"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Prostý text"
+    },
+    {
+      "label": "Obsahuje",
+      "value": "Jedna tabulka hodnot, bez formátování a vzorců"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor TSV",
+      "paragraphs": [
+        "TSV funguje jako [CSV](formats/csv), ale pole odděluje tabulátor. Text tabulátory obsahuje zřídka, takže většina souborů TSV nepotřebuje uvozovky a čárky v číslech či adresách nepůsobí potíže.",
+        "Tabulkové programy při kopírování buněk vkládají do schránky text oddělený tabulátory a mnoho databází i datových nástrojů exportuje TSV. Některé programy ho zapisují s příponou `.txt` či `.tab`."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice čte a zapisuje TSV",
+      "list": [
+        {
+          "text": "Soubor `.tsv` se vždy otevírá s tabulátorem jako oddělovačem. Znaková sada se zjišťuje stejně jako u CSV."
+        },
+        {
+          "text": "Uložit zapíše soubor zpět jako TSV: zobrazené hodnoty aktivního listu v UTF-8 se značkou pořadí bajtů."
+        },
+        {
+          "text": "Pole obsahující tabulátor, zalomení řádku či uvozovku se uzavře do dvojitých uvozovek jako v CSV."
+        },
+        {
+          "text": "Pokud sešit obsahuje víc než prosté hodnoty, aplikace se před uložením zeptá, zda zachovat TSV, nebo uložit jako `.xlsx`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Otevírá TSV jako list a ukládá jej zpět jako TSV. Soubor › Uložit jako… zapíše i `.xlsx`, CSV, JSON nebo přes převodník dokumentů `.xls` a `.ods`. Lze exportovat jako PDF nebo webovou stránku. Soubor › Otevřít v aplikaci › Kód a text zobrazí nezpracovaný text."
+    },
+    {
+      "app": "text",
+      "text": "Přes Soubor › Otevřít v editoru editoru › Kód a text: upravuje surový text vedle tabulkového náhledu prvních 2 000 řádků, čte starší kódování jako Windows-1252 či Shift-JIS a převádí na JSON, YAML či XML přes Soubor › Uložit jako…."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Oddělovač", "Potřeba uvozovek", "Běžný zdroj"],
+    "rows": [
+      {
+        "label": "TSV",
+        "cells": ["Tabulátor", "Zřídka", "Kopírované buňky, exporty databází"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Čárka nebo středník", "Často", "Exporty téměř z každého programu"]
+      }
+    ]
+  },
+  "related": ["formats/csv", "formats/xlsx", "formats/txt"],
+  "faq": [
+    {
+      "q": "Můj soubor TSV má příponu .txt. Mohu ho otevřít jako tabulku?",
+      "a": "Přejmenujte ho tak, aby končil na `.tsv`, a otevřete znovu. Soubor `.txt` se v aplikaci [Kód a text](apps/text) otevře jako prostý text."
+    }
+  ]
+}

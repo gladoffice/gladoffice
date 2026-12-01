@@ -1,0 +1,85 @@
+{
+  "title": "Archivo glTF: qué es y cómo abrir un modelo .gltf | GladOffice",
+  "description": "glTF es el formato 3D abierto para la web escrito en JSON. Conoce los archivos .gltf y .bin, cuáles abre tu navegador y cómo guardarlos como GLB.",
+  "h1": "glTF",
+  "name": "Formato de transmisión GL",
+  "lead": "glTF es el formato abierto para modelos 3D que muestran aplicaciones y páginas web. Un `.gltf` es la forma JSON; sus datos suelen estar en archivos adyacentes.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.gltf`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`model/gltf+json`"
+    },
+    {
+      "label": "Creado por",
+      "value": "The Khronos Group"
+    },
+    {
+      "label": "Estándar",
+      "value": "glTF 2.0, también publicado como ISO/IEC 12113"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Texto JSON, con datos binarios e imágenes dentro o al lado"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo glTF",
+      "paragraphs": [
+        "Un `.gltf` es una descripción JSON de una escena: nodos, mallas, materiales, cámaras, pieles y animaciones. Los datos pesados, búferes de vértices y texturas, se indican mediante URI. Pueden ser un `.bin` e imágenes separados, o estar incrustados en el JSON como URI `data:` base64.",
+        "Un modelo exportado como «glTF separado» consta por tanto de varios archivos que deben ir juntos. La forma binaria, [GLB](formats/glb), contiene todo en un archivo."
+      ]
+    },
+    {
+      "h2": "Qué archivos glTF abre GladOffice",
+      "list": [
+        {
+          "text": "Un `.gltf` con los datos incrustados se abre con sus materiales y texturas."
+        },
+        {
+          "text": "Un `.gltf` cuyos búferes estén en un `.bin` no se abre. La aplicación enumera los archivos necesarios: «Este modelo necesita archivos que no están dentro de él»."
+        },
+        {
+          "text": "Un `.gltf` con geometría incrustada e imágenes externas se abre sin esas imágenes y las enumera bajo el modelo como no cargadas."
+        },
+        {
+          "text": "La aplicación nunca descarga archivos indicados por un modelo, ni siquiera de la web."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Abre un `.gltf` autónomo, lo muestra en 3D y lo guarda como GLB, OBJ o STL."
+    }
+  ],
+  "compare": {
+    "columns": ["Variante", "Archivos", "Se abre en Modelo 3D"],
+    "rows": [
+      {
+        "label": "glTF incrustado",
+        "cells": ["Un `.gltf`, datos en base64", "Sí"]
+      },
+      {
+        "label": "glTF separado",
+        "cells": ["`.gltf`, `.bin` e imágenes", "No"]
+      },
+      {
+        "label": "GLB",
+        "cells": ["Un `.glb` binario", "Sí"]
+      }
+    ]
+  },
+  "related": ["formats/glb", "formats/obj", "formats/stl"],
+  "faq": [
+    {
+      "q": "¿Por qué no se abre mi .gltf?",
+      "a": "Su geometría está en un `.bin` adyacente y la aplicación solo abre un archivo a la vez. El mensaje indica los archivos que faltan. Exporta el modelo como GLB o glTF incrustado en el programa que lo creó."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "title": "Plik WOFF: czym jest, otwieranie i konwersja | GladOffice",
+  "description": "WOFF to pierwszy format czcionek internetowych: TrueType lub OpenType z tabelami skompresowanymi zlib. Otwórz WOFF za darmo i konwertuj na TTF lub WOFF2.",
+  "h1": "WOFF",
+  "name": "Web Open Font Format 1.0",
+  "lead": "Plik WOFF to czcionka TrueType lub OpenType spakowana dla internetu, z każdą tabelą skompresowaną zlib. Witryny ładują ją przez `@font-face`; komputery jej nie instalują.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.woff`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`font/woff`"
+    },
+    {
+      "label": "Twórca",
+      "value": "W3C Web Fonts Working Group"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Opakowanie czcionki sfnt: nagłówek, katalog tabel i każda tabela skompresowana zlib"
+    },
+    {
+      "label": "Standard",
+      "value": "Rekomendacja W3C (2012)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik WOFF",
+      "paragraphs": [
+        "WOFF opakowuje te same tabele co TTF lub OTF. Każda jest kompresowana osobno, więc przeglądarka może szybko rozpakować czcionkę. Sama czcionka się nie zmienia: rozpakowanie WOFF przywraca zawartą w nim czcionkę TrueType lub OpenType.",
+        "WOFF może też zawierać blok metadanych XML i blok danych prywatnych dostawcy czcionki. Przeglądarki pomijają oba podczas rysowania tekstu."
+      ]
+    },
+    {
+      "h2": "WOFF dzisiaj",
+      "paragraphs": [
+        "WOFF2 zastąpił WOFF w większości witryn, ponieważ kompresja Brotli daje mniejsze pliki, a każda współczesna przeglądarka odczytuje WOFF2. Witryny nadal podające WOFF zwykle zachowują go jako rozwiązanie awaryjne dla starszych przeglądarek. Aby zaktualizować witrynę, zobacz [WOFF na WOFF2](convert/woff-to-woff2)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Rozpakowuje WOFF wbudowanym zlib przeglądarki, pokazuje nazwy, licencję i glify czcionki oraz zapisuje jako TTF, OTF lub WOFF2."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kompresja", "Instalacja na komputerze", "Odczyt w przeglądarkach"],
+    "rows": [
+      {
+        "label": "WOFF",
+        "cells": ["zlib, osobno dla każdej tabeli", "Nie", "Wszystkie współczesne przeglądarki"]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["Brotli, cała czcionka", "Nie", "Wszystkie współczesne przeglądarki"]
+      },
+      {
+        "label": "TTF lub OTF",
+        "cells": ["Brak", "Tak", "Tak"]
+      }
+    ]
+  },
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
+  "faq": [
+    {
+      "q": "Co dzieje się z blokiem metadanych WOFF?",
+      "a": "Nie jest zachowywany. Aplikacja Czcionka odczytuje tylko tabele czcionki, więc zapisany TTF, OTF lub WOFF2 nie zawiera metadanych WOFF ani danych prywatnych."
+    }
+  ]
+}

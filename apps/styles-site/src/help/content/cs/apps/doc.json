@@ -1,0 +1,111 @@
+{
+  "title": "Editor dokumentů Word zdarma, bez nahrávání | GladOffice",
+  "description": "Pište a upravujte dokumenty Word v prohlížeči. Otevřete DOCX, DOC, ODT a RTF, sledujte změny a exportujte PDF, HTML či EPUB. Bez nahrávání a účtu.",
+  "h1": "Pište a upravujte dokumenty Word v prohlížeči",
+  "lead": "Otevírejte DOCX, DOC, ODT a RTF, upravujte je s komentáři a sledováním změn a exportujte PDF, webové stránky a e-knihy.",
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
+  "glance": [
+    {
+      "label": "Starší formáty",
+      "text": "`doc`, `odt` a `rtf` procházejí konvertorem dokumentů, přibližně 35 MB, který se stáhne při prvním otevření či uložení takového souboru a uchová pro práci offline"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "Otevírejte a ukládejte soubory Word",
+      "text": "DOCX, DOCM, DOTX a DOTM se otevírají i ukládají v původním formátu. Neupravené části souboru se zapíšou beze změn a každé uložení končí opravou souboru kvůli kompatibilitě s Office. Makra v DOCM nebo DOTM se zachovávají a nikdy se nespouštějí. Uložit jako vás upozorní, než se při uložení do DOCX zahodí."
+    },
+    {
+      "glyph": "history",
+      "title": "Starší Word, OpenDocument a RTF",
+      "text": "Soubory DOC, ODT a RTF se otevírají a ukládají zpět ve vlastním formátu. Soubor › Uložit jako… převádí mezi nimi a DOCX; DOC, ODT a RTF nabízí jen tehdy, když může konvertor v prohlížeči běžet."
+    },
+    {
+      "glyph": "download",
+      "title": "Exportujte PDF, obrázky, webové stránky a e-knihy",
+      "text": "Soubor › Exportovat do PDF vytvoří PDF s textem, který lze označit, a se záložkou pro každý nadpis. Exportovat stránky jako obrázky… zapisuje jeden PNG na stránku. Soubor › Exportovat vytváří stránku HTML, složku webu nebo knihu EPUB."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Komentáře, sledování změn a porovnání",
+      "text": "Přidávejte komentáře a odpovídejte na ně. Zapněte sledování změn a úpravy pak přijímejte nebo odmítejte jednotlivě či všechny najednou. Funkce Porovnat zobrazí rozdíly oproti jinému dokumentu odstavec po odstavci. Chcete-li porovnat dokument s jeho dříve uloženou verzí, vyberte ji v nabídce Soubor › Historie verzí… a stiskněte **Porovnat s aktuální verzí**."
+    },
+    {
+      "glyph": "book-open",
+      "title": "Reference",
+      "text": "Vložte obsah z nadpisů, poznámky pod čarou, vysvětlivky, titulky, citace se seznamem literatury a rejstřík."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Rozložení stránky a návrh",
+      "text": "Části dokumentu mohou mít vlastní formát papíru, okraje a orientaci. Sloupce, konce oddílů a stránek, záhlaví a zápatí s čísly stránek, barva stránky, ohraničení a vodoznaky vypadají jako při tisku. Karta **Návrh** mění motiv, barvy a písma dokumentu. **Importovat DESIGN.md…** je načte ze souboru návrhu."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabulky, obrázky, tvary a rovnice",
+      "text": "Karta **Vložení** přidává tabulky, obrázky, grafy, tvary, WordArt, textová pole, iniciály, titulní strany, symboly, odkazy, záložky a křížové odkazy i kresby a ikony z knihovny **Grafika SVG**. Rovnice se zadávají v LaTeX a zobrazují se písmem Cambria Math, pokud ho zařízení má. Jinak se použije matematické písmo STIX Two Math poskytované přímo GladOffice."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Odstranění pozadí a úpravy obrázků",
+      "text": "Vyberte obrázek a zvolte Formát obrázku › **Odstranit pozadí**. **Odstranit jedním kliknutím** najde motiv malým modelem U²-Net běžícím na vašem zařízení a zbytek zprůhlední. **Podle barvy** odstraní barvu, na kterou kliknete. Model (asi 5 MB) se jednou stáhne z webu GladOffice a potom funguje offline. **Upravit obrázek** otevře [editor obrázků](apps/image) nad stránkou."
+    },
+    {
+      "glyph": "highlighter",
+      "title": "Kreslení a čtení",
+      "text": "Na kartě **Kreslení** jsou pero, zvýrazňovač a guma pro kreslení na stránce. Na kartě **Zobrazení** lze přepínat rozložení při tisku, webové rozložení, osnovu, režim čtení a náhled stránky. Lze také zobrazit navigační podokno, pravítko a mřížku nebo rozdělit okno."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Hesla a omezení úprav",
+      "text": "Soubory DOCX, DOCM, DOTX a DOTM zašifrované v aplikaci Word 2007 či novější nebo v LibreOffice se po zadání hesla dešifrují v prohlížeči a při uložení si heslo zachovají. Jiné způsoby šifrování nejsou podporovány. Revize › Zamknout dokument umožňuje povolit pouze sledované změny, komentáře, vyplňování formulářů nebo čtení, umožňuje nastavit heslo pro úpravy a odebrat autora a organizaci ze souboru."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Kontrola a odstranění skrytých dat",
+      "text": "**Soubor › Zkontrolovat dokument…** ukáže, co soubor obsahuje kromě samotného textu: údaje o autorovi a další vlastnosti, komentáře, sledované změny, skrytý text, proměnné dokumentu, vlastní XML, údaje o poloze ve fotografiích a odkazy na jiné soubory. Před sdílením dokumentu zaškrtněte položky k odstranění a klikněte na Odebrat. Sledované změny se přijmou, takže upravený text v dokumentu zůstane."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Markdown, HTML a text jako dokumenty",
+      "text": "Otevřete Markdown, HTML nebo prostý text přes Soubor › Otevřít v editoru › Dokument a upravujte jej jako dokument Word. Uložit zapíše soubor zpět ve vlastním formátu; stránka HTML se vrátí jako jednoduché sémantické HTML."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Asistent AI",
+      "text": "Po přidání klíče vašeho poskytovatele AI se zobrazí asistent, který píše, překládá, označuje komentáře za vyřešené a shrnuje revize. Jeho úpravy lze vrátit stejně jako vaše. Agent, kterého spustíte, například Claude Code nebo Codex, také může pracovat s otevřeným dokumentem přes MCP nebo příkazový řádek. Odstranění pozadí je nepotřebuje: model je součástí aplikace."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Otevírání souborů Word",
+      "paragraphs": [
+        "Aplikace Dokument sama rozvrhuje stránky v prohlížeči. Konce stránek mohou být jinde než ve Word, nejčastěji když na zařízení chybí písmo uvedené v dokumentu.",
+        "Chybějící písma Office, například Calibri nebo Cambria, nahrazují písma se stejnou šířkou znaků. V seznamu jsou písma GladOffice, která vypadají stejně na všech počítačích, i písma nainstalovaná na vašem zařízení."
+      ]
+    },
+    {
+      "h2": "Ukládání a export",
+      "paragraphs": [
+        "Soubor › Exportovat PDF a Tisk zapisují stránky přesně podle náhledu. Dokument s 38 stránkami se na nezatíženém počítači exportuje do PDF asi za pět sekund.",
+        "Záložky PDF odpovídají nadpisům úrovní 1 až 6 a jsou podle úrovní vnořené. Při otevření PDF se zobrazují. Nadpisy v tabulkách, textových polích, záhlaví ani zápatí záložku nemají. Při hromadném převodu je vypnete přes Nastavení › **Záložky z nadpisů**.",
+        "Obrázek SVG se ukládá stejně jako ve Wordu: kresba a kopie PNG pro starší programy. Animovaný SVG se zobrazí jako statický obrázek.",
+        "Heslo zachovávají pouze formáty Wordu. Při uložení chráněného souboru do jiného formátu se heslo nepřenese a aplikace vás na to upozorní."
+      ]
+    },
+    {
+      "h2": "Spolupráce s dalšími aplikacemi",
+      "paragraphs": [
+        "Klikněte pravým tlačítkem na obrázek a zvolte **Upravit obrázek na nové kartě**. Otevře se vlastní karta [editoru obrázků](apps/image). Uložení vrátí nový obrázek do dokumentu. U obrázku SVG příkaz **Upravit v editoru vektorové grafiky SVG** stejným způsobem otevře kresbu v [editoru SVG](apps/svg)."
+      ]
+    },
+    {
+      "h2": "Omezení",
+      "paragraphs": [
+        "Velmi rozsáhlý dokument se otevře v Režimu čtení; stisknutím Esc jej začnete upravovat. Ve velkých dokumentech se při psaní nekontroluje pravopis, dokud kontrolu nezapnete v Revize › Pravopis."
+      ]
+    }
+  ],
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
+}

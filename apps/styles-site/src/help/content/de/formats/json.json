@@ -1,0 +1,119 @@
+{
+  "title": "JSON-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
+  "description": "JSON ist das Datenformat des Webs. .json mit Hervorhebung öffnen, in YAML, TOML, XML oder CSV umwandeln oder Datensatzlisten als Tabellenblatt öffnen.",
+  "h1": "JSON",
+  "name": "JavaScript Object Notation",
+  "lead": "JSON speichert Daten als Text: Objekte mit benannten Werten, Listen, Zeichenfolgen, Zahlen, true, false und null. Programme und Webdienste nutzen es zum Datenaustausch.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.json`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/json`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Douglas Crockford, aus der JavaScript-Objektsyntax"
+    },
+    {
+      "label": "Dateiart",
+      "value": "UTF-8-Text"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 8259 und ECMA-404"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine JSON-Datei ist",
+      "paragraphs": [
+        "Eine JSON-Datei enthält einen Wert, meist ein Objekt in geschweiften oder eine Liste in eckigen Klammern. Namen und Zeichenfolgen stehen in doppelten Anführungszeichen. JSON kennt weder Kommentare noch abschließende Kommas; eine Datei damit lässt sich von strengen Lesern nicht parsen.",
+        "Web-APIs antworten in JSON, und viele Programme speichern ihre Einstellungen darin: `package.json` in JavaScript-Projekten, Editoreinstellungen und Exporte aus Apps und Datenbanken."
+      ]
+    },
+    {
+      "h2": "Was Code & Text mit JSON macht",
+      "list": [
+        {
+          "text": "Hebt Schlüssel, Zeichenfolgen, Zahlen und Klammern hervor und ordnet Klammern beim Navigieren durch die Datei zu."
+        },
+        {
+          "text": "Datei › Speichern unter… wandelt die Datei in YAML, TOML, XML oder CSV um. Zuerst wird die JSON gelesen. Ist sie nicht parsebar, wird nichts geschrieben, und die Statuszeile zeigt die Parsermeldung."
+        },
+        {
+          "text": "CSV benötigt eine Datensatzliste: ein Array aus Objekten oder Arrays oder ein Objekt, dessen einzige Liste eine solche ist. Die Kopfzeile enthält jeden Schlüssel in der Reihenfolge seines ersten Auftretens; verschachtelte Werte werden als JSON-Text geschrieben."
+        },
+        {
+          "text": "TOML benötigt ein Objekt auf oberster Ebene; `null`-Werte entfallen, da TOML keine kennt. In XML werden `@name`-Schlüssel zu Attributen und `#text` zum Elementtext."
+        }
+      ]
+    },
+    {
+      "h2": "JSON als Tabellenblatt öffnen",
+      "paragraphs": [
+        "Wählen Sie Datei › Öffnen mit › Tabelle, um eine JSON-Datensatzliste als Blatt anzuzeigen. Ein Array aus Objekten, ein Array aus Arrays oder ein Objekt mit einer `rows`-Liste wird zu einem Blatt mit Kopfzeile. Speichern schreibt wieder JSON. Andere JSON öffnet sich dort nicht und zeigt „Dieses JSON ist keine Tabelle.“; in Code & Text öffnet sie sich weiterhin."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Öffnet standardmäßig mit Hervorhebung."
+    },
+    {
+      "app": "sheet",
+      "text": "Zeigt eine Datensatzliste als Tabellenblatt und speichert sie wieder als JSON."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kommentare", "Lesbarkeit", "Übliche Verwendung"],
+    "rows": [
+      {
+        "label": "JSON",
+        "cells": [
+          "Nein",
+          "Klammern und Anführungszeichen",
+          "Web-APIs, Datenaustausch, Einstellungen"
+        ]
+      },
+      {
+        "label": "YAML",
+        "cells": [
+          "Ja",
+          "Einrückung, wenige Anführungszeichen",
+          "Konfiguration, CI-Pipelines, Kubernetes"
+        ]
+      },
+      {
+        "label": "TOML",
+        "cells": [
+          "Ja",
+          "Abschnitte und Schlüssel = Wert-Zeilen",
+          "Konfigurationsdateien wie `pyproject.toml`"
+        ]
+      },
+      {
+        "label": "XML",
+        "cells": ["Ja", "Tags mit Attributen", "Dokumente, Feeds, älterer Datenaustausch"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Nein", "Ein Datensatz pro Zeile", "Datensatztabellen"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kann Code & Text JSON formatieren oder validieren?",
+      "a": "Es gibt keine Formatierungsschaltfläche. Speichern unter… in einem anderen Format liest die JSON zuerst und zeigt bei ungültigem Inhalt die Parsermeldung mit Zeile an, ohne etwas zu schreiben."
+    },
+    {
+      "q": "Warum lässt sich meine JSON-Datei nicht umwandeln?",
+      "a": "Sie kann einen Kommentar, ein abschließendes Komma oder einfache Anführungszeichen enthalten, die JSON nicht erlaubt. Für CSV müssen die Daten eine Datensatzliste sein, für TOML ein Objekt auf oberster Ebene."
+    }
+  ],
+  "related": ["formats/yaml", "formats/toml", "formats/xml", "formats/csv", "formats/ipynb"]
+}

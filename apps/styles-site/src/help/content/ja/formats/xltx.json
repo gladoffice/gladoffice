@@ -1,0 +1,65 @@
+{
+  "title": "XLTXテンプレートとは？開き方と使い方 | GladOffice",
+  "description": "XLTXは新しいブックのひな型となるExcelテンプレートです。.xltxをブラウザーで無料で開くと新しいXLSXブックになり、入力して保存できます。",
+  "h1": "XLTX",
+  "name": "Excelテンプレート",
+  "lead": "XLTXはコピーして使うためのブックです。予算、請求書、勤務時間表などのレイアウト、数式、スタイルが用意されています。開くと新しいブックを作成します。",
+  "facts": [
+    {
+      "label": "拡張子",
+      "value": "`.xltx`"
+    },
+    {
+      "label": "メディアタイプ",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.template`"
+    },
+    {
+      "label": "開発元",
+      "value": "Microsoft。Office Open XMLの一部"
+    },
+    {
+      "label": "ファイルの種類",
+      "value": "XLSXと同じXMLパーツのZIPを、テンプレートとして指定"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "XLTXファイルとは",
+      "paragraphs": [
+        "XLTXはメインパーツをテンプレートとして指定した[XLSX](formats/xlsx)ブックです。Excelで開くと、それを基にした新しい無題のブックになり、テンプレート自体は変わりません。",
+        "マクロ付きテンプレートは、代わりに`.xltm`拡張子を使います。"
+      ]
+    },
+    {
+      "h2": "GladOfficeでのテンプレートの開き方",
+      "paragraphs": [
+        "スプレッドシートアプリもExcelと同じように動作します。`budget.xltx`を開くと、同じシート、数式、スタイルを持つ新しい`budget.xlsx`ブックになります。最初の「保存」で保存先を確認するため、テンプレートは上書きしません。",
+        "`.xltm`テンプレートも同様に、マクロを保った新しい`.xlsm`ブックとして開きます。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "`.xltx`を、テンプレートを基にした新しい`.xlsx`ブックとして開きます。テンプレートは保存しません。"
+    }
+  ],
+  "compare": {
+    "columns": ["形式", "開いたときの内容", "マクロ"],
+    "rows": [
+      {
+        "label": "XLTX",
+        "cells": ["新しいブック", "なし"]
+      },
+      {
+        "label": "XLTM",
+        "cells": ["新しいマクロ有効ブック", "あり"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["元のファイル自体", "なし"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
+}

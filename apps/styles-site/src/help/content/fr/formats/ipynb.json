@@ -1,0 +1,107 @@
+{
+  "title": "Fichier IPYNB : le comprendre et le convertir | GladOffice",
+  "description": "Un IPYNB est un carnet Jupyter : code, texte et résultats dans un JSON. Ouvrez-le dans le navigateur et convertissez-le en HTML, PDF ou script Python.",
+  "h1": "IPYNB",
+  "name": "Jupyter Notebook",
+  "lead": "Un `.ipynb` est un carnet Jupyter. Il contient code, texte Markdown et résultats du code dans un seul fichier JSON.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.ipynb`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`application/x-ipynb+json`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Project Jupyter, issu d’IPython"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Un fichier texte JSON"
+    },
+    {
+      "label": "Version actuelle",
+      "value": "nbformat 4"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier IPYNB ?",
+      "paragraphs": [
+        "Un carnet mêle explications et code. Vous écrivez du texte dans des cellules Markdown, du code dans des cellules de code et exécutez celui-ci cellule par cellule. Les résultats apparaissent sous chaque cellule et sont enregistrés avec elle dans le fichier.",
+        "Le nom vient d’IPython Notebook, le projet devenu Jupyter. Les carnets sont courants en analyse de données, recherche et enseignement, et beaucoup exécutent Python, même s’il existe des noyaux Jupyter pour R, Julia et d’autres langages."
+      ]
+    },
+    {
+      "h2": "Ce qu’il contient",
+      "list": [
+        {
+          "text": "`metadata` : noyau et langage pour lesquels le carnet a été écrit, par exemple Python 3."
+        },
+        {
+          "text": "`cells` : liste de cellules Markdown, de code et brutes, chacune avec son texte source."
+        },
+        {
+          "text": "Pour chaque cellule de code, son compteur d’exécution et ses sorties : texte affiché, erreurs avec traces d’exécution et résultats sous une ou plusieurs formes comme texte brut, HTML, PNG ou SVG."
+        },
+        {
+          "text": "Les images, comme les graphiques, sont stockées dans le JSON comme texte base64. Un carnet avec de nombreux graphiques peut donc peser plusieurs mégaoctets."
+        }
+      ]
+    },
+    {
+      "h2": "Limites du format",
+      "paragraphs": [
+        "Un carnet stocke les sorties de la dernière exécution, pas des résultats en direct. Qui l’ouvre voit les sorties enregistrées, même si le code ou les données ont changé depuis. Comme les sorties et la structure JSON font partie du fichier, les changements sont difficiles à lire dans le contrôle de versions. Beaucoup enregistrent une copie `.py` pour cela."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "notebook",
+      "text": "Affiche les cellules avec Markdown rendu, code coloré et sorties enregistrées, sans jamais rien exécuter. Enregistre le carnet en HTML, PDF ou script Python."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Contient du code", "Contient les sorties", "Idéal pour"],
+    "rows": [
+      {
+        "label": "IPYNB",
+        "cells": [
+          "Oui, en cellules",
+          "Oui, enregistrées dans le fichier",
+          "Partager une analyse avec ses résultats"
+        ]
+      },
+      {
+        "label": "PY",
+        "cells": ["Oui, un script", "Non", "Exécution de code et contrôle de versions"]
+      },
+      {
+        "label": "HTML",
+        "cells": ["Comme texte", "Oui, comme page", "Partager les résultats sans Jupyter"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Comme texte", "Texte et images", "Impression et rapports fixes"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Puis-je ouvrir un IPYNB dans un éditeur de texte ?",
+      "a": "Oui, c’est du JSON brut, mais difficile à lire ainsi : le texte est réparti en lignes dans des listes, et les images sont de longues chaînes base64. Un visualiseur de carnets l’affiche comme prévu."
+    },
+    {
+      "q": "Est-il sûr d’ouvrir un IPYNB ?",
+      "a": "L’ouvrir dans l’application Carnet n’exécute rien : ni code, ni sorties JavaScript, et les sorties HTML sont affichées dans un cadre isolé sans scripts. Exécuter un carnet non fiable dans Jupyter est différent, car son code s’exécute sur votre ordinateur."
+    },
+    {
+      "q": "GladOffice ouvre-t-il les anciens carnets ?",
+      "a": "Oui. Les fichiers nbformat 3, le format des anciens carnets IPython, sont mis à niveau à la lecture."
+    }
+  ],
+  "related": ["formats/py", "formats/json", "formats/md"]
+}

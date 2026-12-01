@@ -1,0 +1,91 @@
+{
+  "title": "Convert PNG to BMP free, in your browser, no upload | GladOffice",
+  "description": "Convert PNG images to 32-bit BMP bitmaps on your own device, for programs and devices that ask for BMP. Lossless, transparency kept. Free, no account.",
+  "h1": "Convert PNG to BMP",
+  "lead": "Make a BMP from a PNG when an older program, a machine or a device wants a Windows bitmap. The Image app writes it without loss.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert PNG to BMP",
+    "text": "Some older Windows programs and small devices with their own screens read BMP but not PNG, because a BMP needs no decompression. Converting keeps every pixel.",
+    "src": [
+      "general: BMP as the plain Windows bitmap, read without decompression, Microsoft bitmap documentation"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the PNG",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.png` file.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
+        "packages/ui/src/strings-file-menu.ts open"
+      ]
+    },
+    {
+      "title": "Save as BMP",
+      "text": "Choose File › Save As…, pick **BMP Image (.bmp)** under **Save as type**, and choose where to save it.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_bmp",
+        "packages/image-editor/src/shell.svelte.ts FORMATS (bmp)",
+        "e2e/web/image-convert.spec.ts a picture saves as ICO and BMP"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every pixel exactly: the BMP is uncompressed and lossless.",
+      "src": [
+        "packages/image-editor/src/formats/bmp.ts encodeBmp",
+        "packages/image-editor/tests/formats2.test.ts BMP is 32-bit BGRA and reads back",
+        "docs/spec/image-editor.md › Full image editor › Formats (BMP out)"
+      ]
+    },
+    {
+      "text": "Transparency, stored in the BMP's alpha channel.",
+      "src": ["packages/image-editor/src/formats/bmp.ts encodeBmp (BGRA, alpha mask)"]
+    },
+    {
+      "text": "Your edits, with all visible layers flattened into one image.",
+      "src": ["packages/image-editor/src/codec.ts encodeLayers (flattened)"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The BMP is uncompressed, 4 bytes a pixel, so it is much larger than the PNG: a 1920 × 1080 image is about 8 MB.",
+      "src": ["packages/image-editor/src/formats/bmp.ts encodeBmp (HEADER + width × height × 4)"]
+    },
+    {
+      "text": "The Image app writes one kind of BMP: 32-bit with a version 4 header. It does not write 24-bit, 8-bit or compressed BMP.",
+      "src": ["packages/image-editor/src/formats/bmp.ts encodeBmp BITMAPV4HEADER"]
+    },
+    {
+      "text": "A 16-bit PNG is written with 8 bits per channel.",
+      "src": ["packages/image-editor/src/codec.ts decode (getImageData)"]
+    },
+    {
+      "text": "Text stored in the PNG (title, author, software) is not copied.",
+      "src": ["packages/image-editor/src/formats/bmp.ts encodeBmp (pixels only)"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "When a program shows the transparent areas wrongly",
+      "paragraphs": [
+        "Not every program reads the alpha channel of a 32-bit BMP. One that ignores it shows the transparent areas in another colour, often black. If that happens, give the image a solid background before you save: for example a new layer filled with a colour and moved below the image."
+      ],
+      "src": [
+        "packages/image-editor/src/formats/bmp.ts encodeBmp",
+        "packages/image-editor/src/locales/en.ts newLayer moveDown fillForeground",
+        "general: alpha in 32-bit BMP is read by some programs only, Microsoft bitmap documentation"
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/jpg-to-bmp",
+    "convert/png-to-ico",
+    "formats/png",
+    "formats/bmp"
+  ]
+}

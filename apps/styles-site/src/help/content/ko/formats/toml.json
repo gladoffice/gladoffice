@@ -1,0 +1,83 @@
+{
+  "title": "TOML 파일: 형식 안내와 열기 및 변환 방법 | GladOffice",
+  "description": "TOML은 섹션과 key = value 줄의 설정 형식입니다. 브라우저에서 .toml 파일을 무료로 열고 JSON, YAML 또는 XML로 변환하세요. 업로드하지 않습니다.",
+  "h1": "TOML",
+  "name": "Tom's Obvious, Minimal Language",
+  "lead": "TOML은 INI와 비슷해 보이지만 문자열, 숫자, 날짜, 목록과 테이블의 정확한 유형이 있는 설정 형식입니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.toml`"
+    },
+    {
+      "label": "개발자",
+      "value": "Tom Preston-Werner, 2013년"
+    },
+    {
+      "label": "파일 종류",
+      "value": "UTF-8 텍스트"
+    },
+    {
+      "label": "표준",
+      "value": "TOML v1.0.0"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "TOML 파일이란",
+      "paragraphs": [
+        "TOML은 `[server]`처럼 대괄호의 섹션 헤더 아래에 묶인 `key = value` 줄의 목록입니다. 문자열은 따옴표로 감싸고 날짜와 시간은 독립된 유형이며 `#`로 주석을 시작합니다. null 값은 없습니다.",
+        "Rust 프로젝트는 `Cargo.toml`, Python 프로젝트는 `pyproject.toml`로 정보를 기록하며 Hugo와 다른 도구도 설정에 TOML을 씁니다. 일부 Markdown은 `+++` 줄 사이의 TOML 머리말로 시작합니다."
+      ]
+    },
+    {
+      "h2": "코드 및 텍스트의 TOML 처리 방식",
+      "list": [
+        {
+          "text": "구문 색상 없이 일반 텍스트로 열고 편집합니다."
+        },
+        {
+          "text": "파일 › 다른 이름으로 저장…은 JSON, YAML 또는 XML로 변환합니다. TOML 파서는 변환할 때만 불러오며 파싱하지 못하면 기록하지 않고 상태 줄에 메시지를 표시합니다."
+        },
+        {
+          "text": "JSON과 YAML은 최상위에 객체가 있으면 TOML로 저장할 수 있습니다. TOML이 저장하지 못하는 null 값은 제외합니다."
+        },
+        {
+          "text": "Markdown의 `+++` 줄 사이 TOML 머리말은 미리 보기에서 제외됩니다."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "일반 텍스트로 열고 저장합니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "유형", "중첩", "일반적인 용도"],
+    "rows": [
+      {
+        "label": "TOML",
+        "cells": [
+          "문자열, 숫자, 날짜, 목록, 테이블",
+          "`[a.b]` 같은 섹션",
+          "`Cargo.toml`, `pyproject.toml`"
+        ]
+      },
+      {
+        "label": "INI",
+        "cells": ["텍스트만, 프로그램이 해석", "한 수준의 섹션", "이전 앱과 Windows 설정"]
+      },
+      {
+        "label": "YAML",
+        "cells": ["문자열, 숫자, 목록, 맵, null", "들여쓰기", "CI 파이프라인, Kubernetes"]
+      },
+      {
+        "label": "JSON",
+        "cells": ["문자열, 숫자, 목록, 객체, null", "괄호", "웹 API, `package.json`"]
+      }
+    ]
+  },
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
+}

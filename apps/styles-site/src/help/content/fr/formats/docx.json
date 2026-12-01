@@ -1,0 +1,116 @@
+{
+  "title": "Fichier DOCX : le comprendre et le convertir | GladOffice",
+  "description": "DOCX est le format Word depuis Office 2007. Découvrez son contenu, ouvrez-le et modifiez-le gratuitement dans le navigateur ; convertissez en PDF, ODT ou EPUB.",
+  "h1": "DOCX",
+  "name": "Document Word (Office Open XML)",
+  "lead": "DOCX est le format des documents Microsoft Word. C’est un paquet ZIP de parties XML que la plupart des traitements de texte savent lire et écrire.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.docx`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.document`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Microsoft, normalisé par Ecma et l’ISO"
+    },
+    {
+      "label": "Première version",
+      "value": "2007, avec Microsoft Office 2007"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Une archive ZIP de parties XML, d’images et d’autres médias"
+    },
+    {
+      "label": "Norme",
+      "value": "ECMA-376, ISO/IEC 29500"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier DOCX ?",
+      "paragraphs": [
+        "DOCX a remplacé le format binaire [DOC](formats/doc) comme format par défaut de Word dans Office 2007. Le texte, ses styles et la mise en page sont stockés en XML : d’autres programmes peuvent donc lire et écrire ce format sans Word.",
+        "Le même format de paquet a des variantes : [DOCM](formats/docm) contient des macros, [DOTX](formats/dotx) est un modèle et DOTM un modèle avec macros. Seul le type de contenu principal dans le paquet les distingue."
+      ]
+    },
+    {
+      "h2": "Ce qu’il contient",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`, qui indique le type de chaque partie."
+        },
+        {
+          "text": "`word/document.xml`, le corps du texte, les tableaux et la position de chaque image."
+        },
+        {
+          "text": "`word/styles.xml`, `word/numbering.xml` et `word/settings.xml` pour les styles, la numérotation des listes et les paramètres."
+        },
+        {
+          "text": "Les en-têtes, pieds de page, notes de bas de page et commentaires dans leurs propres parties."
+        },
+        {
+          "text": "`word/media/` avec les images, et `docProps/` avec le titre, l’auteur et les dates."
+        }
+      ]
+    },
+    {
+      "h2": "Comment GladOffice traite DOCX",
+      "paragraphs": [
+        "L’application Document lit et écrit DOCX dans votre navigateur. À l’enregistrement, les parties non modifiées sont réécrites telles quelles, et chaque enregistrement se termine par une réparation qui maintient la validité du fichier pour Office.",
+        "Un DOCX protégé par un mot de passe à l’ouverture est déchiffré dans le navigateur une fois le mot de passe saisi et le conserve à l’enregistrement. L’enregistrer en DOC, ODT, RTF, Markdown, texte ou page web crée une copie sans mot de passe. L’application vous en avertit.",
+        "Dans l’application PDF, Accueil › Combiner des fichiers et Pages › Insérer acceptent aussi les DOCX, DOCM, DOC, ODT et RTF. L’application Document effectue leur mise en page en arrière-plan ; les pages obtenues sont identiques à celles de son exportation PDF."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Ouvre, modifie et réenregistre les DOCX avec leurs commentaires, leurs révisions suivies et leur mise en page. Fichier › Exporter en PDF crée un PDF dont les signets reprennent vos titres. Exporter les pages en images et Fichier › Exporter (HTML, EPUB) produisent les autres copies. Enregistrer sous permet de choisir DOC, ODT, RTF, un modèle ou Markdown."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Type de fichier", "Conçu pour", "Mise en page modifiable"],
+    "rows": [
+      {
+        "label": "DOCX",
+        "cells": ["ZIP de XML", "Word depuis 2007", "Oui"]
+      },
+      {
+        "label": "DOC",
+        "cells": ["Binaire", "Word 97 à 2003", "Oui"]
+      },
+      {
+        "label": "ODT",
+        "cells": ["ZIP de XML", "LibreOffice et autres programmes ODF", "Oui"]
+      },
+      {
+        "label": "RTF",
+        "cells": [
+          "Texte brut avec mots de contrôle",
+          "Échanges entre traitements de texte",
+          "Oui, moins de fonctions"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Pages fixes", "Lecture et impression", "Non"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Un DOCX peut-il contenir des macros ?",
+      "a": "Non. Word enregistre un document avec macros en DOCM et n’exécute pas les macros d’un fichier portant l’extension DOCX. GladOffice n’exécute jamais les macros d’aucun fichier Word, et enregistrer un DOCM en DOCX les supprime."
+    },
+    {
+      "q": "Pourquoi mon DOCX a-t-il un autre aspect sur un autre ordinateur ?",
+      "a": "Le plus souvent, une police nommée par le document n’y est pas installée et une autre la remplace. L’application Document indique les polices manquantes et affiche des remplaçantes de même largeur pour les polices Office courantes."
+    }
+  ],
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
+}

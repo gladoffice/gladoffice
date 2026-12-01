@@ -1,0 +1,89 @@
+{
+  "title": "Fichier XML : le comprendre et le convertir | GladOffice",
+  "description": "XML stocke données et documents dans des balises imbriquées. Ouvrez un .xml avec coloration et convertissez-le en JSON ou YAML. Gratuit, sans envoi ni compte.",
+  "h1": "XML",
+  "name": "Extensible Markup Language",
+  "lead": "XML balise les données avec des balises que vous nommez, comme `<book>` ou `<price>`. Les éléments s’imbriquent et peuvent porter des attributs.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.xml`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`application/xml`"
+    },
+    {
+      "label": "Créé par",
+      "value": "W3C, XML 1.0 publié en 1998"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Texte brut avec balises"
+    },
+    {
+      "label": "Norme",
+      "value": "XML 1.0 (W3C)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier XML ?",
+      "paragraphs": [
+        "Un XML a un élément racine contenant tous les autres. Chaque élément possède une balise ouvrante et fermante, ou se ferme comme `<item/>`. Les attributs ajoutent des valeurs nommées aux balises, et la première ligne déclare souvent version et encodage.",
+        "XML sert aux flux RSS et Atom, plans de site, configurations, échanges de données métier et à l’intérieur de nombreux formats de document. Un `.docx`, `.xlsx` ou `.epub` est un ZIP de XML ; les images SVG et partitions MusicXML sont aussi du XML."
+      ]
+    },
+    {
+      "h2": "Ce que Code et texte fait avec XML",
+      "list": [
+        {
+          "text": "Colore balises, attributs et commentaires, et ferme les crochets pendant la saisie."
+        },
+        {
+          "text": "Fichier › Enregistrer sous… convertit en JSON ou YAML. Chaque élément devient un objet, les attributs des clés `@name`, le texte `#text` et les éléments répétés une liste. Un élément ne contenant que du texte devient une chaîne."
+        },
+        {
+          "text": "Commentaires et instructions de traitement ne sont pas gardés à la conversion. Un fichier mal formé n’est pas converti, et la ligne d’état en indique la raison."
+        },
+        {
+          "text": "Les JSON, YAML, TOML, CSV et TSV peuvent être enregistrés en XML. Une valeur avec une seule clé à la racine devient l’élément racine ; tout autre contenu est enveloppé dans `<root>`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "L’ouvre et l’enregistre avec coloration."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Attributs", "Commentaires", "Usage courant"],
+    "rows": [
+      {
+        "label": "XML",
+        "cells": ["Oui", "Oui", "Documents, flux, données d’entreprise"]
+      },
+      {
+        "label": "JSON",
+        "cells": ["Non", "Non", "API web et données d’application"]
+      },
+      {
+        "label": "YAML",
+        "cells": ["Non", "Oui", "Fichiers de configuration"]
+      },
+      {
+        "label": "HTML",
+        "cells": ["Oui", "Oui", "Pages web, avec un ensemble fixe de balises"]
+      }
+    ]
+  },
+  "related": ["formats/json", "formats/yaml", "formats/html", "formats/svg", "formats/musicxml"],
+  "faq": [
+    {
+      "q": "Puis-je ouvrir ici un SVG ou MusicXML ?",
+      "a": "Un dessin `.svg` s’ouvre dans l’[application SVG vectoriel](apps/svg) ; Fichier › Ouvrir avec › Code et texte affiche sa source XML à côté de l’aperçu. Une partition `.musicxml` s’ouvre dans l’[application Musique et partitions](apps/music)."
+    }
+  ]
+}

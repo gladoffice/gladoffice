@@ -1,0 +1,100 @@
+{
+  "title": "Arquivo XLSX: o que é e como abrir ou converter | GladOffice",
+  "description": "XLSX é o formato Excel desde 2007. Veja seu conteúdo, abra e edite grátis no navegador e converta em PDF, CSV ou ODS.",
+  "h1": "XLSX",
+  "name": "Pasta de trabalho Office Open XML",
+  "lead": "XLSX é o formato padrão do Microsoft Excel. Um arquivo contém planilhas de células, fórmulas, formatação, gráficos e tabelas.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.xlsx`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Microsoft, padronizado pela Ecma e ISO"
+    },
+    {
+      "label": "Primeiro lançamento",
+      "value": "2007, com Excel 2007"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Pacote ZIP de partes XML"
+    },
+    {
+      "label": "Tamanho da planilha",
+      "value": "1,048,576 linhas por 16,384 colunas"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo XLSX",
+      "paragraphs": [
+        "XLSX substituiu o formato binário XLS no lançamento do Excel 2007. Faz parte do Office Open XML, padrão aberto publicado como ECMA-376 e ISO/IEC 29500, então muitos programas além do Excel conseguem ler e gravar.",
+        "XLSX não contém macros. Uma pasta de trabalho com macros é salva como [XLSM](formats/xlsm)."
+      ]
+    },
+    {
+      "h2": "O que há dentro",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`, que lista o tipo de cada parte."
+        },
+        {
+          "text": "`xl/workbook.xml`, a lista de planilhas e nomes definidos."
+        },
+        {
+          "text": "`xl/worksheets/sheet1.xml` e assim por diante, uma parte por planilha com células e fórmulas."
+        },
+        {
+          "text": "`xl/sharedStrings.xml`, o texto das células, armazenado uma vez e compartilhado."
+        },
+        {
+          "text": "`xl/styles.xml` para formatos numéricos, fontes, preenchimentos e bordas e outras partes para gráficos, imagens, tabelas e tabelas dinâmicas."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Abre, edita e salva a pasta de trabalho como `.xlsx`. Arquivo › Salvar como… grava a planilha ativa como CSV, TSV ou JSON, ou a pasta de trabalho inteira como `.xls` ou `.ods` pelo conversor de documentos. Arquivo › Exportar PDF… gera um PDF da planilha ativa, e Exportar HTML… gera uma página da web com todas as planilhas. Ao combinar arquivos no aplicativo PDF, um XLSX (ou XLSM, XLS, ODS ou CSV) gera as mesmas páginas que a exportação PDF da planilha ativa."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Conteúdo", "Macros", "Melhor para"],
+    "rows": [
+      {
+        "label": "XLSX",
+        "cells": ["ZIP de partes XML", "Não", "Pastas de trabalho para compartilhar e editar"]
+      },
+      {
+        "label": "XLSM",
+        "cells": ["ZIP de partes XML", "Sim", "Pastas de trabalho com macros VBA"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["Arquivo binário", "Sim", "Excel 97 a 2003"]
+      },
+      {
+        "label": "ODS",
+        "cells": ["ZIP de partes XML", "Sim", "Usuários de LibreOffice e OpenDocument"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Texto simples", "Não", "Transferir dados entre programas"]
+      }
+    ]
+  },
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
+  "faq": [
+    {
+      "q": "Por que meu XLSX abre como ZIP?",
+      "a": "Alguns sistemas mostram como ZIP, o pacote que realmente é, quando a extensão se perde ou muda. Renomeie para terminar em `.xlsx` e abra novamente."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "title": "JS文件：JavaScript介绍与打开方法 | GladOffice",
+  "description": ".js文件保存JavaScript源代码。在浏览器中以语法高亮阅读和编辑，不运行代码。也支持.mjs、.cjs和.jsx，无需上传。",
+  "h1": "JS",
+  "name": "JavaScript",
+  "lead": "JavaScript是网页的编程语言，通过Node.js等运行时也可用于服务器和工具。`.js`文件以文本保存其源代码。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.js`、`.mjs`、`.cjs`、`.jsx`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`text/javascript`"
+    },
+    {
+      "label": "创建者",
+      "value": "Netscape的Brendan Eich，1995年"
+    },
+    {
+      "label": "文件类型",
+      "value": "纯文本源代码"
+    },
+    {
+      "label": "标准",
+      "value": "ECMAScript(ECMA-262)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是JS文件",
+      "paragraphs": [
+        "`.js`是脚本。网页加载时由浏览器运行，也可通过Node.js、Deno或Bun在电脑上运行。在Node.js中，`.mjs`标记ES模块，`.cjs`标记CommonJS模块。`.jsx`包含带有类似HTML的JSX标签的JavaScript，常用于React组件。",
+        "脚本可以执行运行它的程序允许的任何操作，因此收到`.js`文件后应在编辑器中打开，不要双击。在Windows上，双击可能会通过Windows Script Host运行它。"
+      ]
+    },
+    {
+      "h2": "代码与文本如何处理JavaScript",
+      "list": [
+        {
+          "text": "以文本形式显示代码并提供JavaScript高亮，`.jsx`还提供JSX高亮。从不运行代码。"
+        },
+        {
+          "text": "匹配和补齐括号，用Tab键缩进，并提供支持正则表达式的查找替换和转到行。"
+        },
+        {
+          "text": "拼写检查默认关闭，因此代码下方不会出现拼写错误标记。开启后，浏览器会标出拼写错误的单词。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "以JavaScript高亮打开和保存，不运行代码。"
+    }
+  ],
+  "faq": [
+    {
+      "q": ".js、.mjs和.cjs有什么区别？",
+      "a": "三者都是JavaScript。在Node.js中，`.mjs`始终作为ES模块加载，`.cjs`始终作为CommonJS模块加载，`.js`则遵循最近的`package.json`。代码与文本对它们使用相同的高亮方式。"
+    },
+    {
+      "q": "代码与文本可以格式化或检查代码吗？",
+      "a": "不可以。没有格式化器、代码检查器或自动补全，仅提供语法高亮和括号匹配。"
+    }
+  ],
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
+}

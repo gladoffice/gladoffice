@@ -1,0 +1,88 @@
+{
+  "title": "VTT-bestand: WebVTT-ondertitels bewerken | GladOffice",
+  "description": "Een .vtt-bestand bevat WebVTT-ondertitels voor webvideo. Bewerk tekst en tijden in je browser en zet VTT om naar SRT voor spelers en editors. Zonder upload.",
+  "h1": "VTT",
+  "name": "WebVTT (Web Video Text Tracks)",
+  "lead": "WebVTT is het ondertitelformaat van HTML-video. Een `.vtt`-bestand begint met `WEBVTT` en bevat ondertitels met tijden en tekst.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.vtt`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`text/vtt`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "WHATWG, nu een W3C-specificatie"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Ondertitels als UTF-8-tekst"
+    },
+    {
+      "label": "Standaard",
+      "value": "WebVTT (W3C)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een VTT-bestand?",
+      "paragraphs": [
+        "Het bestand begint met de regel `WEBVTT`. Elke ondertitel heeft een optionele identificatie, tijden zoals `00:01:02.500 --> 00:01:05.000` met een punt voor de milliseconden, optionele instellingen voor positie en uitlijning en de tekst. `NOTE`-blokken bevatten commentaar en `STYLE`-blokken CSS.",
+        "Browsers tonen WebVTT via het HTML-element `<track>`; videoplatforms en streamingdiensten gebruiken het voor ondertiteling. Veel desktopspelers en video-editors verwachten in plaats daarvan SRT."
+      ]
+    },
+    {
+      "h2": "Wat Code en tekst met WebVTT doet",
+      "list": [
+        {
+          "text": "Opent het bestand als platte tekst om tekst en tijden te corrigeren, met Zoeken en vervangen en reguliere expressies."
+        },
+        {
+          "text": "Bestand › Opslaan als… › SubRip-ondertitels (.srt) zet het bestand om. Ondertitels worden genummerd, tijden krijgen een `,` voor de milliseconden en tonen altijd uren; `&amp;`, `&lt;`, `&gt;` en `&nbsp;` worden tekens."
+        },
+        {
+          "text": "Bij omzetting naar SRT verdwijnen de header, ondertitelidentificaties, ondertitelinstellingen en `NOTE`-, `STYLE`- en `REGION`-blokken. `<i>`, `<b>` en `<u>` blijven behouden; spreker- en klassetags worden verwijderd."
+        }
+      ]
+    },
+    {
+      "h2": "WebVTT in de video-editor",
+      "paragraphs": [
+        "Een `.vtt`-bestand kan als ondertiteling dienen voor video's die je maakt in de [Video-editor](apps/movie). Sleep het bestand naar de video of kies Ondertiteling importeren… in het menu van de rij Ondertiteling. Segmentinstellingen en opmaak worden niet overgenomen. Met Ondertiteling exporteren (.vtt) in dat menu sla je de ondertiteling weer op als WebVTT. HyperFrames-export voegt een bestand `captions.vtt` toe aan de ZIP."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Opent en bewaart het als tekst en zet het om naar SRT via Bestand › Opslaan als…."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Header", "Positie en opmaak", "Gebruikt door"],
+    "rows": [
+      {
+        "label": "WebVTT",
+        "cells": [
+          "`WEBVTT`-regel",
+          "Ondertitelinstellingen, klassen, CSS",
+          "HTML-video in browsers, streaming"
+        ]
+      },
+      {
+        "label": "SRT",
+        "cells": ["Geen", "Basistags in veel spelers", "Videospelers, editors, ondertitelsites"]
+      }
+    ]
+  },
+  "related": ["formats/srt", "formats/webm", "formats/mp4"],
+  "faq": [
+    {
+      "q": "Kan ik de video met deze ondertitels bekijken in GladOffice?",
+      "a": "Niet in de [Video-app](apps/video): die speelt een videobestand af zonder ondertiteling te laden. Ondertiteling die je in de video-editor importeert, wordt over de door jou gemaakte video weergegeven."
+    }
+  ]
+}

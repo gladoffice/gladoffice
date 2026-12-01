@@ -1,0 +1,79 @@
+{
+  "title": "Fichier XLSM : le comprendre et l’ouvrir sans risque | GladOffice",
+  "description": "XLSM est un classeur Excel avec macros VBA. Ouvrez et modifiez les .xlsm gratuitement ; les macros sont gardées à l’enregistrement et jamais exécutées.",
+  "h1": "XLSM",
+  "name": "Classeur Excel prenant en charge les macros",
+  "lead": "XLSM est un classeur Excel contenant des macros VBA. Hormis les macros, son format est identique à XLSX.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.xlsm`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`application/vnd.ms-excel.sheet.macroEnabled.12`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Première version",
+      "value": "2007, avec Excel 2007"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Une archive ZIP de parties XML et d’un projet binaire de macros"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier XLSM ?",
+      "paragraphs": [
+        "Excel 2007 a séparé les classeurs en deux types. Un [XLSX](formats/xlsx) ne contient jamais de macros, ce qui rend son ouverture sûre. Un XLSM contient un projet VBA stocké dans la partie binaire `xl/vbaProject.bin`, à côté des feuilles et styles habituels.",
+        "Les macros pouvant exécuter du code sur votre ordinateur, Excel les laisse désactivées à l’ouverture d’un XLSM tant que vous ne les autorisez pas, et de nombreux systèmes de messagerie bloquent ces fichiers."
+      ]
+    },
+    {
+      "h2": "Comment GladOffice traite XLSM",
+      "paragraphs": [
+        "L’application Feuille de calcul ouvre un `.xlsm` et l’enregistre en `.xlsm`. Le projet de macros est gardé exactement tel quel pour fonctionner de nouveau à l’ouverture dans Excel. GladOffice ne l’exécute jamais.",
+        "Fichier › Enregistrer sous… propose d’abord `.xlsm`, puis `.xlsx` sans les macros, puis CSV, TSV et JSON, qui ne gardent que les valeurs de la feuille active, et enfin `.xls` et `.ods` via le convertisseur de documents. Seuls `.xlsm` et `.gladsheet` conservent les macros. Pour tout autre type, la boîte de dialogue Enregistrer sous vous avertit avant l’enregistrement : « Les macros ne sont pas enregistrées dans ce format. »"
+      ]
+    },
+    {
+      "h2": "Modèles XLTM",
+      "paragraphs": [
+        "Un `.xltm` est un modèle avec macros. Il s’ouvre comme nouveau classeur `.xlsm`, et le premier Enregistrer demande où le placer."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Ouvre, modifie et enregistre `.xlsm` avec macros gardées et jamais exécutées. Exporte la feuille active en PDF, CSV ou TSV, et le classeur en page web."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Macros", "Type de fichier"],
+    "rows": [
+      {
+        "label": "XLSM",
+        "cells": ["Oui, dans `xl/vbaProject.bin`", "ZIP de parties XML"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Jamais", "ZIP de parties XML"]
+      },
+      {
+        "label": "XLSB",
+        "cells": ["Peut en contenir", "ZIP de parties binaires"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["Peut en contenir", "Fichier binaire"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
+}

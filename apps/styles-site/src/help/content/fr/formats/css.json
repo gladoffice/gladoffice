@@ -1,0 +1,76 @@
+{
+  "title": "Fichier CSS : comprendre et modifier les styles | GladOffice",
+  "description": "Un .css définit les couleurs, polices et dispositions des pages web. Ouvrez-le et modifiez-le avec coloration syntaxique dans le navigateur, sans envoi.",
+  "h1": "CSS",
+  "name": "Feuilles de style en cascade",
+  "lead": "CSS décrit l’aspect d’une page web : couleurs, polices, espacements et disposition. Un `.css` contient les règles chargées par une ou plusieurs pages HTML.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.css`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`text/css`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Håkon Wium Lie et Bert Bos ; une norme du W3C"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Règles en texte brut"
+    },
+    {
+      "label": "Norme",
+      "value": "Modules CSS du groupe de travail CSS du W3C"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier CSS ?",
+      "paragraphs": [
+        "Une feuille de style est une liste de règles. Chaque règle a un sélecteur qui cible des éléments, comme `h1` ou `.button`, et des déclarations entre accolades, comme `color: navy;`. Si plusieurs règles s’appliquent à un élément, la cascade détermine celle qui l’emporte.",
+        "Les sites gardent leur apparence dans des `.css` pour la partager entre toutes leurs pages. Les thèmes de blogs et créateurs de sites, styles de livres numériques et styles utilisateur des navigateurs sont aussi du CSS."
+      ]
+    },
+    {
+      "h2": "Ce que Code et texte fait avec CSS",
+      "list": [
+        {
+          "text": "Colore les sélecteurs, propriétés, valeurs et commentaires, et ferme les crochets et guillemets pendant la saisie."
+        },
+        {
+          "text": "Rechercher et remplacer avec expressions régulières, Atteindre la ligne et position du curseur en ligne et colonne dans la barre d’état."
+        },
+        {
+          "text": "Un `.css` n’a pas d’aperçu propre. Le CSS dans un HTML est affiché dans l’aperçu de cette page, sans polices ni images d’autres sites."
+        },
+        {
+          "text": "Lit UTF-8 et UTF-16 ainsi que les anciens encodages, et garde les fins de ligne LF ou CRLF du fichier."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "L’ouvre et l’enregistre avec coloration CSS, recherche et remplacement, et numéros de ligne."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je voir le rendu des styles ?",
+      "a": "Placez le CSS dans un élément `<style>` d’un HTML, ou ouvrez la page HTML qui l’utilise : Code et texte affiche le HTML avec ses styles intégrés dans l’aperçu. Un `.css` séparé désigné par un `<link>` n’est pas chargé."
+    },
+    {
+      "q": "Pourquoi les polices et images de fond de mon CSS sont-elles absentes de l’aperçu ?",
+      "a": "L’aperçu ne charge rien d’autres fichiers ou sites : les valeurs `url()` et règles `@import` désignant un autre fichier sont donc supprimées. Les valeurs intégrées sous forme d’adresses `data:` fonctionnent encore."
+    },
+    {
+      "q": "Code et texte détecte-t-il les erreurs CSS ?",
+      "a": "Non. Il colore la syntaxe et associe les crochets, mais n’a ni analyseur de qualité du code ni outil de formatage."
+    }
+  ],
+  "related": ["formats/html", "formats/js", "formats/ts"]
+}

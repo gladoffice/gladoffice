@@ -1,0 +1,105 @@
+{
+  "title": "Pemapar buku nota Jupyter: buka IPYNB dalam pelayar | GladOffice",
+  "description": "Baca buku nota Jupyter dengan output, carta dan jadual tanpa Python atau pelayan. Simpan HTML, PDF atau skrip Python. Percuma, luar talian, tanpa muat naik.",
+  "h1": "Baca buku nota Jupyter tanpa memasang Jupyter",
+  "lead": "Buka fail `.ipynb` dan lihat Markdown, kod terserlah dan output tersimpan, termasuk carta dan jadual. Simpan sebagai halaman web, PDF atau skrip Python.",
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
+  "glance": [
+    {
+      "label": "Menjalankan kod",
+      "text": "Tidak. Pemapar menunjukkan output yang disimpan dalam fail."
+    },
+    {
+      "label": "Versi buku nota",
+      "text": "nbformat 4 dan fail nbformat 3, yang dinaik taraf apabila dibaca."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "list-ordered",
+      "title": "Sel mengikut urutan, dengan kiraannya",
+      "text": "Setiap sel dipaparkan mengikut urutan buku nota. Sel kod mengekalkan label `In [n]:` dan `Out[n]:`, supaya anda dapat melihat urutan ia dijalankan."
+    },
+    {
+      "glyph": "file-text",
+      "title": "Sel Markdown terpapar",
+      "text": "Sel Markdown dipaparkan sebagai teks berformat dengan tajuk, senarai, jadual dan pautan. Imej yang dilampirkan pada sel dipaparkan di tempatnya."
+    },
+    {
+      "glyph": "code",
+      "title": "Kod terserlah",
+      "text": "Kod Python, JavaScript dan TypeScript diwarnakan dengan penghurai yang sama seperti aplikasi Kod & Teks. Kod bahasa lain dipaparkan sebagai teks biasa."
+    },
+    {
+      "glyph": "images",
+      "title": "Carta dan imej",
+      "text": "Output PNG, JPEG, GIF dan SVG, seperti plot, dipaparkan sebagai imej. Output SVG ditunjukkan sebagai imej, jadi skrip di dalamnya tidak pernah berjalan."
+    },
+    {
+      "glyph": "table",
+      "title": "Output HTML dan jadual",
+      "text": "Output HTML, seperti jadual data, dibersihkan dan dipaparkan dalam bingkai tertutup yang tidak menjalankan skrip atau memuatkan apa-apa dari laman lain."
+    },
+    {
+      "glyph": "bug",
+      "title": "Ralat berwarna",
+      "text": "Jejak tindanan dan output log berwarna mengekalkan warna terminal dan teks tebalnya. Aliran ralat ditandakan."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Tiada apa dijalankan",
+      "text": "Output JavaScript dan widget tidak pernah dijalankan. Jika turut disimpan dalam bentuk teks biasa, teks itu dipaparkan sebagai ganti."
+    },
+    {
+      "glyph": "globe",
+      "title": "Simpan sebagai satu halaman web",
+      "text": "Fail › Simpan Sebagai… › Halaman Web menulis satu fail HTML dengan imej di dalamnya. Ia tidak memuatkan apa-apa dari luar dan tidak menjalankan skrip."
+    },
+    {
+      "glyph": "file-down",
+      "title": "Simpan sebagai PDF",
+      "text": "Sel ditulis sebagai teks pada halaman A4, dengan imej output PNG dan JPEG."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Simpan sebagai skrip Python",
+      "text": "Sel kod digabungkan menjadi satu fail `.py` dengan penanda sel `# %%`. Sel Markdown menjadi komen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Membuka fail buku nota",
+      "paragraphs": [
+        "Lepaskan fail `.ipynb` pada tetingkap GladOffice atau pilih Fail › Buka…. Fail terus masuk ke aplikasi Buku nota. Anda juga boleh memilih **Pemapar lain** pada halaman utama, kemudian **Buku nota**."
+      ]
+    },
+    {
+      "h2": "Had",
+      "list": [
+        {
+          "text": "Tiada kernel. Untuk menjalankan buku nota, anda memerlukan Jupyter, VS Code atau program buku nota lain."
+        },
+        {
+          "text": "Ia tidak mengedit buku nota. Menu Fail mempunyai Buka dan Simpan Sebagai, tanpa Simpan."
+        },
+        {
+          "text": "Formula dalam LaTeX dipaparkan sebagai sumbernya, dalam sel Markdown dan output `text/latex`."
+        },
+        {
+          "text": "Imej yang dipautkan sel Markdown dari web tidak dimuatkan. Pautan dibuka dalam tab baharu apabila anda mengkliknya."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa sesetengah output tiada?",
+      "a": "Jika buku nota disimpan tanpa output, tiada output untuk dipaparkan."
+    },
+    {
+      "q": "Adakah ia membuka buku nota yang dibuat dengan R atau Julia?",
+      "a": "Ya. Sebarang buku nota dalam format standard dibuka dengan Markdown dan outputnya."
+    }
+  ],
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
+}

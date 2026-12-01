@@ -1,0 +1,128 @@
+{
+  "title": "Fail GLAD: mengenali format reka bentuk GladOffice | GladOffice",
+  "description": "Fail .glad memuatkan reka bentuk, persembahan, laman web atau apl GladOffice. Lihat isinya, buka percuma dalam pelayar dan eksport ke PNG, PDF, PPTX atau HTML.",
+  "h1": "GLAD",
+  "name": "Dokumen reka bentuk GladOffice",
+  "lead": "GLAD ialah format fail bagi aplikasi Reka bentuk, Persembahan, Laman Web & Apl dan Video dalam GladOffice. Satu fail `.glad` memuatkan keseluruhan reka bentuk, set slaid, laman web, set skrin aplikasi atau video.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.glad`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.gladoffice.design+zip`"
+    },
+    {
+      "label": "Dihasilkan oleh",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Pakej ZIP atau folder yang menyimpan dokumen dan setiap halaman dalam bentuk JSON, berserta imej, audio dan videonya"
+    },
+    {
+      "label": "Versi",
+      "value": "Skema 6"
+    },
+    {
+      "label": "Spesifikasi",
+      "value": "JSON Schema di [gladoffice.com/schema/glad.json](/schema/glad.json) dan keterangan format yang tersedia untuk umum dalam versi pratonton: [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail GLAD?",
+      "paragraphs": [
+        "Fail `.glad` ialah format tanpa kehilangan data bagi aplikasi kanvas GladOffice. Fail ini menyimpan segala yang boleh anda hasilkan dalam penyunting: setiap halaman, elemen, gaya teks, animasi, peralihan, nota pembentang dan tetapan. PowerPoint, PNG dan HTML ialah hasil eksport; fail `.glad` ialah fail yang anda terus sunting.",
+        "Nilai `kind` menyatakan jenis dokumen dan menentukan aplikasi yang membukanya. Dokumen `deck` dibuka dalam [aplikasi Persembahan](apps/slides), manakala `design`, `site` dan `app` dibuka dalam [aplikasi Reka bentuk](apps/design). Dalam aplikasi tersebut, laman web dan skrin aplikasi berada di bawah [Laman Web & Apl](apps/site)."
+      ]
+    },
+    {
+      "h2": "Kandungan fail",
+      "list": [
+        {
+          "text": "`document.json` mengandungi `schema` (6), `name`, `width`, `height`, `kind` dan `pages` yang menentukan susunan halaman."
+        },
+        {
+          "text": "Folder `pages` mengandungi satu fail bagi setiap halaman. Setiap fail menyimpan latar belakang, saiz dan elemen halaman tersebut: teks, imej, bentuk, garisan, kumpulan, jadual, carta, video dan audio, kandungan terbenam serta kawalan borang."
+        },
+        {
+          "text": "Imej, video dan audio disimpan dalam folder `media` di dalam fail. Setiap item disimpan sekali sahaja dan tidak pernah disimpan sebagai pautan ke laman lain. Fon dirujuk mengikut nama keluarga fon, tetapi tidak dibenamkan dalam fail."
+        }
+      ]
+    },
+    {
+      "h2": "Selamat dibuka",
+      "paragraphs": [
+        "GladOffice tidak menganggap sebarang fail `.glad` boleh dipercayai begitu sahaja. Semasa membaca fail, aplikasi menyemak warna, nombor, nama fon dan sumber imej supaya fail yang direka untuk tujuan jahat tidak dapat menyisipkan kod penanda atau memuatkan apa-apa daripada laman lain. Nilai yang gagal semakan digantikan dengan nilai lalainya."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "design",
+      "text": "Membuka reka bentuk dan mengeksportnya ke PNG, JPG, PDF, SVG, HTML, video atau animasi dalam format GIF, APNG atau WebP."
+    },
+    {
+      "app": "slides",
+      "text": "Membuka persembahan `.glad` dan mengeksportnya sebagai PowerPoint, PDF, imej, video atau HTML."
+    },
+    {
+      "app": "site",
+      "text": "Membuka laman web dan skrin aplikasi serta mengeksportnya sebagai folder laman web atau satu fail HTML."
+    },
+    {
+      "app": "movie",
+      "text": "Membuka video `.glad` berserta babak, garis masa, bunyi dan kapsyennya, kemudian mengeksportnya ke MP4, WebM, GIF beranimasi atau HTML."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Mengekalkan semuanya", "Boleh dibuka dengan", "Paling sesuai untuk"],
+    "rows": [
+      {
+        "label": "GLAD",
+        "cells": ["Ya", "GladOffice", "Fail kerja anda"]
+      },
+      {
+        "label": "PPTX",
+        "cells": [
+          "Sebahagian besar kandungan set slaid",
+          "PowerPoint dan kebanyakan aplikasi slaid",
+          "Berkongsi set slaid untuk disunting"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": [
+          "Mengekalkan rupa, bukan keupayaan menyunting",
+          "Mana-mana pembaca PDF",
+          "Penghantaran dan percetakan"
+        ]
+      },
+      {
+        "label": "SVG",
+        "cells": [
+          "Rupa dalam bentuk vektor",
+          "Pelayar dan penyunting vektor",
+          "Menyimpan satu halaman sebagai lukisan"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bolehkah AI menulis fail .glad?",
+      "a": "Ya. GladOffice menerbitkan JSON Schema dan panduan untuk alat AI di [gladoffice.com/agents.md](/agents.md). Fail yang memenuhi syarat skema boleh dibuka."
+    },
+    {
+      "q": "Bolehkah saya membuka fail .glad sebagai ZIP?",
+      "a": "Ya. Anda boleh melihat `document.json` serta folder `pages` dan `media` di dalamnya dengan sebarang alat ZIP. Namun, GladOffice tidak akan menyimpan reka bentuk dengan sambungan lain kerana menukar nama fail tidak menukar formatnya."
+    },
+    {
+      "q": "Bolehkah saya menyimpan reka bentuk .glad dalam git?",
+      "a": "Ya. Simpan reka bentuk sebagai folder atau jalankan `gladoffice design unpack`. Kandungan folder sama dengan kandungan ZIP: setiap halaman dan setiap gambar disimpan dalam fail tersendiri, dengan satu medan pada setiap baris. Git menunjukkan perkara yang berubah: mengalihkan satu halaman hanya mengubah satu baris dan suntingan pada halaman yang berlainan boleh digabungkan. Caranya diterangkan dalam [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
+    }
+  ],
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
+}

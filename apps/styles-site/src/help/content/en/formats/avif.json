@@ -1,0 +1,123 @@
+{
+  "title": "AVIF file: what it is and how to open or convert it | GladOffice",
+  "description": "AVIF is a modern image format based on AV1, smaller than JPG and WebP. Learn which browsers open it, and edit or convert AVIF free on your device.",
+  "h1": "AVIF",
+  "name": "AV1 Image File Format",
+  "lead": "AVIF stores images with the AV1 video codec. It often makes files much smaller than JPG at the same quality, and supports transparency and HDR.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.avif`",
+      "src": ["apps/web/src/file-kind.ts picture"]
+    },
+    {
+      "label": "Media type",
+      "value": "`image/avif`",
+      "src": ["general: AV1 Image File Format specification, AOMedia; IANA media types"]
+    },
+    {
+      "label": "Made by",
+      "value": "The Alliance for Open Media",
+      "src": ["general: AV1 Image File Format specification, AOMedia"]
+    },
+    {
+      "label": "First released",
+      "value": "2019",
+      "src": ["general: AVIF specification v1.0.0, AOMedia, 2019"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "AV1-compressed image in a HEIF container",
+      "src": ["general: AVIF specification, based on ISO/IEC 23008-12 (HEIF)"]
+    },
+    {
+      "label": "Standard",
+      "value": "AV1 Image File Format (AVIF), AOMedia",
+      "src": ["general: AV1 Image File Format specification, AOMedia"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What an AVIF file is",
+      "paragraphs": [
+        "AVIF uses the same container as HEIC, but with the royalty-free AV1 codec instead of HEVC. It can store 8, 10 or 12 bits a channel, wide colour, HDR, an alpha channel and image sequences.",
+        "Current versions of Chrome, Edge, Firefox and Safari display AVIF. Many older programs and upload forms do not accept it yet, which is the usual reason to convert it to JPG or PNG."
+      ],
+      "src": [
+        "general: AVIF specification, bit depths, alpha and sequences, AOMedia",
+        "general: AVIF browser support, MDN image format guide"
+      ]
+    },
+    {
+      "h2": "What the Image app does with AVIF",
+      "paragraphs": [
+        "The Image app opens AVIF with the browser's own decoder, so it opens where your browser can show AVIF. It works at 8 bits a channel: HDR and colour beyond standard sRGB are not kept, and an animated AVIF opens as its first frame.",
+        "Saving as AVIF works in every browser: the encoder is a WebAssembly module from GladOffice's own site, loaded the first time you save and run in the background. Save As AVIF asks for a quality from 1 to 100, starting at 60, and shows the file size it makes. Encoding a large image takes a few seconds."
+      ],
+      "src": [
+        "packages/image-editor/src/codec.ts decode createImageBitmap",
+        "packages/image-editor/src/pixels.ts Pixels",
+        "packages/image-editor/src/formats/avif-encode.ts avifBytes",
+        "packages/image-editor/src/formats/formats.worker.ts",
+        "docs/spec/image-editor.md › Formats AVIF out",
+        "docs/spec/image-editor.md › Full image editor › Formats Quality",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/formats/Quality.svelte"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opens AVIF where the browser decodes it and saves AVIF in every browser at the quality you choose. Saves an AVIF as PNG, JPEG, WebP, TIFF, PSD, GIF, TGA, BMP or ICO.",
+      "src": [
+        "apps/web/src/file-kind.ts picture",
+        "packages/image-editor/src/shell.svelte.ts FORMATS",
+        "packages/image-editor/src/formats/avif-encode.ts",
+        "packages/image-editor/src/codec.ts QUALITY_START"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Codec", "Royalty-free", "Opens in"],
+    "rows": [
+      {
+        "label": "AVIF",
+        "cells": ["AV1", "Yes", "Current browsers"]
+      },
+      {
+        "label": "HEIC",
+        "cells": ["HEVC", "No", "Apple devices, Safari"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["VP8 or lossless", "Yes", "Current browsers"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["JPEG", "Yes", "Everything"]
+      }
+    ],
+    "src": [
+      "general: AVIF, HEIF, WebP and JPEG codecs and licensing, format specifications",
+      "general: browser image format support, MDN image format guide"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Why can I not open an AVIF image?",
+      "a": "Older browsers, such as Safari before version 16, have no AVIF decoder. Update the browser or use a current Chrome, Edge or Firefox.",
+      "src": [
+        "packages/image-editor/src/codec.ts decode",
+        "packages/image-editor/src/locales/en.ts cannotOpen",
+        "general: AVIF support in Safari 16, MDN browser compatibility data"
+      ]
+    },
+    {
+      "q": "Is AVIF better than WebP?",
+      "a": "AVIF usually makes smaller files at the same quality, but it is slower to encode and fewer programs open it. WebP is accepted in more places.",
+      "src": ["general: AVIF and WebP compression and encoding speed, published codec comparisons"]
+    }
+  ],
+  "related": ["formats/webp", "formats/heic", "formats/jpg"]
+}

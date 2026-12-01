@@ -1,0 +1,79 @@
+{
+  "title": "Archivo TAR: qué es y cómo abrirlo o extraerlo | GladOffice",
+  "description": "TAR es el paquete Unix: archivos y carpetas reunidos sin compresión. Ábrelo en tu navegador, extrae su contenido o guárdalo como ZIP. Gratis.",
+  "h1": "TAR",
+  "name": "Archivo de cinta",
+  "lead": "TAR coloca archivos y carpetas, con fechas y permisos Unix, uno tras otro en un solo archivo. No los comprime; gzip hace eso y crea un `.tar.gz`.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.tar`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/x-tar`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Unix (versión 7), después normalizado en POSIX"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Paquete sin comprimir de bloques de 512 bytes"
+    },
+    {
+      "label": "Variantes",
+      "value": "ustar, GNU tar, pax"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo TAR",
+      "paragraphs": [
+        "TAR nació como archivador de cintas Unix. Cada archivo tiene cabecera de 512 bytes con nombre, tamaño, fecha, propietario y permisos, seguida del contenido. No hay directorio final, así que el lector recorre el paquete desde el principio.",
+        "Como TAR no comprime, casi siempre se combina con un compresor: gzip crea `.tar.gz` o `.tgz`; bzip2, `.tar.bz2`; xz, `.tar.xz`. Así suele compartirse código fuente y software Linux."
+      ]
+    },
+    {
+      "h2": "Qué lee GladOffice en un TAR",
+      "list": [
+        {
+          "text": "Cabeceras ustar, nombres largos GNU y registros pax para rutas largas, tamaños grandes y fechas."
+        },
+        {
+          "text": "Archivos y carpetas. Se omiten enlaces simbólicos, enlaces duros y dispositivos."
+        },
+        {
+          "text": "`.tar`, `.tar.gz` y `.tgz`. `.tar.bz2` y `.tar.xz` no se abren."
+        },
+        {
+          "text": "No se muestran propietarios ni permisos ni se conservan al extraer o guardar como ZIP."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Enumera archivos como árbol, abre cada uno en su aplicación, los extrae en Windows, macOS o Linux y guarda el paquete como ZIP."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Comprimido", "Conserva permisos Unix", "Uso habitual"],
+    "rows": [
+      {
+        "label": "TAR",
+        "cells": ["No", "Sí", "Agrupar archivos antes de comprimir"]
+      },
+      {
+        "label": "TAR.GZ",
+        "cells": ["Sí, gzip", "Sí", "Código fuente y software Linux"]
+      },
+      {
+        "label": "ZIP",
+        "cells": ["Sí, cada archivo", "Normalmente no", "Compartir archivos en cualquier sistema"]
+      }
+    ]
+  },
+  "related": ["formats/gz", "formats/zip", "formats/7z"]
+}

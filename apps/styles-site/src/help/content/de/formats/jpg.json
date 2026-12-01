@@ -1,0 +1,120 @@
+{
+  "title": "JPG-Datei (JPEG): Bedeutung und Umwandeln | GladOffice",
+  "description": "JPG ist das Standardformat für Fotos. Wie die verlustbehaftete Komprimierung arbeitet und was fehlt: JPG im Browser bearbeiten oder konvertieren.",
+  "h1": "JPG",
+  "name": "JPEG-Bild",
+  "lead": "JPG, auch JPEG geschrieben, ist das häufigste Fotoformat. Es verkleinert Dateien, indem es Details weglassen, die das Auge kaum wahrnimmt.",
+  "facts": [
+    {
+      "label": "Erweiterungen",
+      "value": "`.jpg`, `.jpeg`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`image/jpeg`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Joint Photographic Experts Group"
+    },
+    {
+      "label": "Erstveröffentlichung",
+      "value": "1992"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Verlustbehaftetes Rasterbild ohne Transparenz"
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 10918-1, ITU-T T.81"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine JPG-Datei ist",
+      "paragraphs": [
+        "JPEG teilt ein Bild in kleine Blöcke und speichert deren Farben kompakt. Je niedriger die Qualität, desto weniger feine Details bleiben. Fotos mit weichen Verläufen lassen sich sehr gut komprimieren. Scharfe Kanten und Text zeigen unscharfe Säume, sogenannte Artefakte.",
+        "Jedes Öffnen, Ändern und erneute Speichern einer JPG verliert weitere Details. Behalten Sie ein Original und speichern Sie Ihre Arbeitskopie als PNG oder PSD, wenn Sie sie oft bearbeiten."
+      ]
+    },
+    {
+      "h2": "Was enthalten ist",
+      "list": [
+        {
+          "text": "Farbe mit 8 Bit pro Kanal, meist als Helligkeit plus zwei Farbkanäle mit niedrigerer Auflösung gespeichert."
+        },
+        {
+          "text": "Keine Transparenz und keine Ebenen."
+        },
+        {
+          "text": "Kameradaten in EXIF: Datum, Kamera, Belichtung, Ausrichtung und oft GPS-Standort."
+        },
+        {
+          "text": "Optional ein eingebettetes Farbprofil."
+        }
+      ]
+    },
+    {
+      "h2": "Was die App Bild mit JPG macht",
+      "paragraphs": [
+        "Die App Bild öffnet JPG mit dem eigenen Decoder des Browsers. Datei › Speichern unter… als JPEG fragt nach einer Qualität von 1 bis 100 und zeigt die resultierende Dateigröße; der Startwert ist 90. Einfaches Speichern einer JPG behält die zuletzt gewählte Qualität bei oder verwendet 92, wenn Sie keine gewählt haben. JPEG unterstützt keine Transparenz, daher werden transparente Bereiche auf Weiß gespeichert.",
+        "Beim Speichern eines geänderten Bildes werden nur die Pixel geschrieben: EXIF-Daten wie Datum, Kamera und Standort werden entfernt. Haben Sie das Bild nicht geändert, behält Speichern die Originaldatei."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Öffnet und bearbeitet JPG mit Ebenen und speichert mit wählbarer Qualität. Speichert JPG als PNG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP oder ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Komprimierung", "Transparenz", "Öffnet in"],
+    "rows": [
+      {
+        "label": "JPG",
+        "cells": ["Verlustbehaftet", "Nein", "Jedem Browser und Programm"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Verlustfrei", "Ja", "Jedem Browser und Programm"]
+      },
+      {
+        "label": "WebP",
+        "cells": [
+          "Verlustbehaftet oder verlustfrei",
+          "Ja",
+          "Aktuellen Browsern, den meisten Programmen"
+        ]
+      },
+      {
+        "label": "AVIF",
+        "cells": [
+          "Verlustbehaftet oder verlustfrei",
+          "Ja",
+          "Aktuellen Browsern, weniger Programmen"
+        ]
+      },
+      {
+        "label": "HEIC",
+        "cells": ["Verlustbehaftet", "Ja", "Apple-Geräten, manchen anderen Systemen"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Ist JPG dasselbe wie JPEG?",
+      "a": "Ja. `.jpg` und `.jpeg` sind zwei Schreibweisen desselben Formats. Ältere Windows-Versionen erlaubten nur drei Buchstaben, deshalb wurde `.jpg` üblich."
+    },
+    {
+      "q": "Wie entferne ich den Standort aus einem Foto?",
+      "a": "Öffnen Sie die JPG in der App Bild, ändern Sie etwas und speichern Sie. Die gespeicherte Datei enthält nur Pixel, ohne EXIF-Daten wie GPS-Standort."
+    },
+    {
+      "q": "Wie verkleinere ich eine JPG?",
+      "a": "Speichern Sie es erneut als JPEG mit geringerer Qualität. Die **JPEG-Optionen** zeigen beim Verschieben des Reglers die Dateigröße an. Unter Bild › Bildgröße… können Sie die Pixelmaße verkleinern."
+    }
+  ],
+  "related": ["formats/png", "formats/webp", "formats/heic"]
+}

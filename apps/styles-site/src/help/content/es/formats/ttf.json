@@ -1,0 +1,94 @@
+{
+  "title": "Archivo TTF: qué es TrueType y cómo abrirlo | GladOffice",
+  "description": "TTF es la fuente TrueType de Windows, macOS y Linux. Conoce su contenido, prueba todos los glifos gratis en tu navegador y convierte TTF a WOFF2.",
+  "h1": "TTF",
+  "name": "Fuente TrueType",
+  "lead": "Un TTF es una fuente de escritorio con contornos TrueType. Los sistemas operativos habituales la instalan y los navegadores también la dibujan.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.ttf`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`font/ttf`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Apple, después también desarrollado por Microsoft"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Fuente sfnt: directorio de tablas, con contornos de glifos de curvas cuadráticas"
+    },
+    {
+      "label": "Estándar",
+      "value": "Parte de OpenType e ISO/IEC 14496-22 (Open Font Format)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo TTF",
+      "paragraphs": [
+        "TrueType es el formato de contornos que Apple creó y distribuyó en Mac a principios de los años 1990 y Microsoft adoptó para Windows. TTF guarda las letras como curvas para que el texto siga nítido a cualquier tamaño.",
+        "La mayoría de las fuentes instaladas en Windows y muchas gratuitas son TTF. También funcionan en macOS, Linux, Android e iOS."
+      ]
+    },
+    {
+      "h2": "Qué contiene",
+      "list": [
+        {
+          "text": "`glyf` y `loca`: contorno de cada glifo y su inicio."
+        },
+        {
+          "text": "`cmap`: correspondencia de caracteres con glifos."
+        },
+        {
+          "text": "`name`: familia, estilo, versión, diseñador y textos de licencia."
+        },
+        {
+          "text": "`head`, `hhea`, `hmtx`, `maxp`, `OS/2`, `post`: tamaños, espaciado y número de glifos."
+        },
+        {
+          "text": "Tablas opcionales como `GSUB` y `GPOS` para ligaduras y kerning, y `fvar` y `gvar` en fuentes variables."
+        }
+      ]
+    },
+    {
+      "h2": "TTF en la web",
+      "paragraphs": [
+        "Los navegadores cargan TTF con `@font-face`, pero no está comprimido. Para una web, conviértelo a WOFF2, que leen todos los navegadores actuales y ocupa mucho menos. Consulta [TTF a WOFF2](convert/ttf-to-woff2)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Muestra nombres, licencia, glifos y ejes variables, dibuja una muestra en siete tamaños y guarda WOFF2."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Contornos", "Comprimido", "Ideal para"],
+    "rows": [
+      {
+        "label": "TTF",
+        "cells": ["TrueType (curvas cuadráticas)", "No", "Instalar en un ordenador"]
+      },
+      {
+        "label": "OTF",
+        "cells": ["CFF (curvas cúbicas) o TrueType", "No", "Instalar e imprimir"]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["Cualquiera, en un contenedor web", "Sí, Brotli", "Sitios web"]
+      }
+    ]
+  },
+  "related": ["formats/otf", "formats/woff2", "formats/woff"],
+  "faq": [
+    {
+      "q": "¿Por qué no se abre mi TTF?",
+      "a": "O bien está dañada y la aplicación indica «La fuente está dañada y no se puede leer», o bien no es una fuente: «Este archivo no es una fuente que GladOffice pueda leer». Una colección de fuentes con extensión `.ttf` sí se abre y muestra la primera fuente que contiene."
+    }
+  ]
+}

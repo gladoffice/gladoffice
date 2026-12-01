@@ -1,0 +1,119 @@
+{
+  "title": "AAC file: what it is and how to open or convert it | GladOffice",
+  "description": "An .aac file is a raw stream of Advanced Audio Coding sound. Learn what is inside, open it free in your browser, and convert AAC to MP3, WAV or M4A.",
+  "h1": "AAC",
+  "name": "Advanced Audio Coding",
+  "lead": "AAC is the lossy codec of M4A files, streaming services and many phones. A file ending in `.aac` holds the sound alone, without the MP4 container around it.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.aac`",
+      "src": ["apps/web/src/file-kind.ts editors.audio"]
+    },
+    {
+      "label": "Media type",
+      "value": "`audio/aac`",
+      "src": [
+        "general: IANA media type registry, audio/aac",
+        "apps/web/src/file-kind.ts mimeKinds audio/aac"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "MPEG, with Fraunhofer IIS, Dolby, Sony, Nokia and AT&T among the developers",
+      "src": ["general: AAC history, ISO/IEC 13818-7"]
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 13818-7 and ISO/IEC 14496-3",
+      "src": ["general: MPEG-2 and MPEG-4 Audio, ISO/IEC"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Lossy compressed audio, usually as ADTS frames",
+      "src": ["general: ADTS, ISO/IEC 13818-7 and 14496-3"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What an AAC file is",
+      "paragraphs": [
+        "AAC was designed to follow MP3 and gives better sound at the same bit rate. Most AAC sound is stored inside an M4A or MP4 file. A bare `.aac` file is the stream on its own: a series of ADTS frames, each with a short header.",
+        "Bare AAC files come from some recorders, radio streams and tools that extract sound from video. They play in most players, but they have little room for a title or cover image."
+      ],
+      "src": ["general: ISO/IEC 13818-7 and ISO/IEC 14496-3 ADTS"]
+    },
+    {
+      "h2": "What is inside",
+      "list": [
+        {
+          "text": "ADTS frames, each starting with a sync word and giving the profile, sample rate and channels.",
+          "src": ["general: ADTS header, ISO/IEC 13818-7"]
+        },
+        {
+          "text": "Usually the AAC-LC profile; HE-AAC adds tools for low bit rates.",
+          "src": ["general: AAC profiles, ISO/IEC 14496-3"]
+        },
+        {
+          "text": "Sometimes an ID3 tag at the start, as in MP3.",
+          "src": ["general: ID3 tags in ADTS streams"]
+        }
+      ]
+    },
+    {
+      "h2": "What GladOffice does with AAC",
+      "paragraphs": [
+        "The Audio app opens `.aac` files as far as your browser decodes them, but it does not write bare `.aac` files. When you save an edited AAC file, it becomes a WAV of the same name, and the original stays as it was.",
+        "To keep AAC sound, choose File › Save As and **M4A Audio, AAC**. That writes AAC-LC at 192 kbit/s inside an M4A file, in browsers that have an AAC encoder. Firefox has none."
+      ],
+      "src": [
+        "apps/web/src/file-kind.ts editors.audio openOnly aac",
+        "apps/audio/src/mount.svelte.ts converted",
+        "apps/web/src/i18n/en.ts saveFormat_m4a",
+        "apps/audio/src/formats.ts aacConfig, AAC_BITRATE",
+        "docs/spec/music.md › M4A (AAC)"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Opens a bare AAC stream as far as your browser decodes it, and saves it as M4A (AAC), MP3, WAV, FLAC or Ogg Opus.",
+      "src": [
+        "docs/spec/audio.md › Formats",
+        "apps/web/src/file-kind.ts editors.audio openOnly aac"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Sound", "Container", "Tags and cover"],
+    "rows": [
+      {
+        "label": "AAC",
+        "cells": ["AAC", "None (ADTS frames)", "Rarely"]
+      },
+      {
+        "label": "M4A",
+        "cells": ["AAC or Apple Lossless", "MP4", "Yes"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["MP3", "None (MP3 frames)", "Yes, ID3"]
+      }
+    ],
+    "src": ["general: ISO/IEC 13818-7, ISO/IEC 14496-14, ID3"]
+  },
+  "faq": [
+    {
+      "q": "Is AAC better than MP3?",
+      "a": "At the same bit rate AAC usually sounds better, especially at 128 kbit/s and below. MP3 plays on more old devices.",
+      "src": ["general: AAC and MP3 listening tests, codec comparisons"]
+    },
+    {
+      "q": "Can I convert AAC to M4A without encoding it again?",
+      "a": "Not in GladOffice. The Audio app decodes the sound and encodes it again at 192 kbit/s when it saves M4A, which loses a little detail.",
+      "src": ["apps/audio/src/mount.svelte.ts save", "apps/audio/src/encode/m4a.ts encodeM4a"]
+    }
+  ],
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
+}

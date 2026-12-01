@@ -1,0 +1,85 @@
+{
+  "title": "Soubor glTF: co je zač a jak otevřít model .gltf | GladOffice",
+  "description": "glTF je otevřený 3D formát pro web zapsaný v JSON. Zjistěte, co jsou soubory .gltf a .bin, které otevřete v prohlížeči a jak je uložit jako GLB.",
+  "h1": "glTF",
+  "name": "GL Transmission Format",
+  "lead": "glTF je otevřený formát 3D modelů zobrazovaných aplikacemi a webovými stránkami. Soubor `.gltf` je podoba v JSON; jeho data často leží v souborech vedle něj.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.gltf`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`model/gltf+json`"
+    },
+    {
+      "label": "Autor",
+      "value": "The Khronos Group"
+    },
+    {
+      "label": "Standard",
+      "value": "glTF 2.0, zveřejněný také jako ISO/IEC 12113"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Text JSON s binárními daty a obrázky uvnitř nebo vedle něj"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor glTF",
+      "paragraphs": [
+        "Soubor `.gltf` je popis scény v JSON: uzlů, sítí, materiálů, kamer, kosterních deformací a animací. Objemná data, tedy buffery vrcholů a textury, jsou určena pomocí URI. Mohou být v samostatném souboru `.bin` a oddělených obrázcích nebo vložena do JSON jako URI `data:` s base64.",
+        "Model exportovaný jako „glTF Separate“ proto tvoří několik souborů, které patří k sobě. Binární podoba [GLB](formats/glb) obsahuje vše v jednom souboru."
+      ]
+    },
+    {
+      "h2": "Které soubory glTF se otevřou v GladOffice",
+      "list": [
+        {
+          "text": "Soubor `.gltf` s vloženými daty se otevře i s materiály a texturami."
+        },
+        {
+          "text": "Soubor `.gltf`, jehož buffery jsou v souboru `.bin`, se neotevře. Aplikace vypíše potřebné soubory: „Tento model potřebuje soubory, které nejsou jeho součástí“."
+        },
+        {
+          "text": "Soubor `.gltf` s vloženou geometrií, ale externími obrázky se otevře bez nich a pod modelem je vypíše jako nenačtené."
+        },
+        {
+          "text": "Aplikace nikdy nestahuje soubor uvedený v modelu, ani soubor z webu."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Otevírá soběstačný `.gltf`, zobrazuje ho ve 3D a ukládá jako GLB, OBJ nebo STL."
+    }
+  ],
+  "compare": {
+    "columns": ["Podoba", "Soubory", "Otevře se v aplikaci 3D model"],
+    "rows": [
+      {
+        "label": "glTF, vložený",
+        "cells": ["Jeden `.gltf`, data jako base64", "Ano"]
+      },
+      {
+        "label": "glTF, oddělený",
+        "cells": ["`.gltf`, `.bin` a obrázky", "Ne"]
+      },
+      {
+        "label": "GLB",
+        "cells": ["Jeden binární `.glb`", "Ano"]
+      }
+    ]
+  },
+  "related": ["formats/glb", "formats/obj", "formats/stl"],
+  "faq": [
+    {
+      "q": "Proč se můj soubor .gltf neotevře?",
+      "a": "Jeho geometrie je v souboru `.bin` vedle něj a aplikace otevírá vždy jen jeden soubor. Zpráva vypíše chybějící soubory. V programu, který model vytvořil, ho exportujte jako GLB nebo glTF Embedded."
+    }
+  ]
+}

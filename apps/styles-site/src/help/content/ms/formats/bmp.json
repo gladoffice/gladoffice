@@ -1,0 +1,69 @@
+{
+  "title": "Fail BMP: cara membuka atau menukarnya | GladOffice",
+  "description": "BMP ialah format bitmap Windows, biasanya tidak dimampatkan dan besar. Ketahui kandungannya, serta buka, sunting, simpan dan tukar BMP percuma dalam pelayar.",
+  "h1": "BMP",
+  "name": "Windows Bitmap",
+  "lead": "BMP ialah format bitmap ringkas Windows. Ia biasanya menyimpan setiap piksel tanpa pemampatan, jadi failnya besar tetapi mudah dibaca.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.bmp`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`image/bmp`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Imej raster, biasanya tidak dimampatkan"
+    },
+    {
+      "label": "Juga dipanggil",
+      "value": "DIB (bitmap bebas peranti)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail BMP",
+      "paragraphs": [
+        "BMP bermula dengan pengepala fail pendek dan pengepala maklumat yang menyatakan saiz serta bilangan bit setiap piksel, diikuti baris piksel, biasanya dari bawah ke atas. Piksel boleh menggunakan 1, 4 atau 8 bit dengan jadual warna, atau 16, 24 atau 32 bit warna langsung. Pemampatan panjang larian ringkas wujud tetapi jarang digunakan.",
+        "Oleh sebab tiada pemampatan, BMP 1920 × 1080 px pada 24 bit bersaiz kira-kira 6 MB, sedangkan imej sama dalam PNG biasanya jauh lebih kecil. BMP masih dihasilkan oleh sesetengah program Windows lama, pengimbas dan mesin."
+      ]
+    },
+    {
+      "h2": "Cara aplikasi Imej mengendalikan BMP",
+      "paragraphs": [
+        "Aplikasi Imej membuka BMP dengan penyahkod pelayar sendiri, yang ada dalam setiap pelayar semasa, dan anda boleh menyuntingnya seperti imej lain. Simpan menulis BMP semula, dan Fail › Simpan Sebagai… menawarkan **Imej BMP (.bmp)** untuk sebarang imej: lihat [PNG kepada BMP](convert/png-to-bmp) dan [JPG kepada BMP](convert/jpg-to-bmp).",
+        "BMP yang ditulis oleh aplikasi Imej ialah 32 bit dengan saluran alfa dan tanpa pemampatan, jadi ia mengekalkan ketelusan dan setiap piksel tetapi bersaiz besar. Simpan sebagai PNG untuk piksel yang sama dalam fail yang jauh lebih kecil."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Membuka dan menyunting BMP, menyimpannya sebagai BMP 32 bit, serta menyimpannya sebagai PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA atau ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pemampatan", "Ketelusan", "Saiz biasa"],
+    "rows": [
+      {
+        "label": "BMP",
+        "cells": ["Biasanya tiada", "Hanya dalam varian 32 bit", "Terbesar"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Tanpa kehilangan data", "Ya", "Jauh lebih kecil"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Dengan kehilangan data", "Tidak", "Terkecil untuk foto"]
+      }
+    ]
+  },
+  "related": ["formats/png", "formats/ico", "formats/jpg"]
+}

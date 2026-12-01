@@ -1,0 +1,102 @@
+{
+  "title": "Convert CBZ to PDF free, comics in your browser | GladOffice",
+  "description": "Convert CBZ comic books to PDF on your own device, one page per image, in name order. Free, no upload, no account. Steps, limits and answers.",
+  "h1": "Convert CBZ to PDF",
+  "lead": "Turn a CBZ comic into a PDF with one page per image, which opens in any PDF reader and prints.",
+  "app": "ebook",
+  "why": {
+    "h2": "Why convert CBZ to PDF",
+    "text": "Comic readers open CBZ, but most other programs and many tablets do not. A PDF opens in every browser and PDF reader and is easy to print or share.",
+    "src": ["general: comic book archive and PDF reader support"]
+  },
+  "steps": [
+    {
+      "title": "Choose your CBZ",
+      "text": "Press **Open E-book** on this page, then pick the `.cbz` file, or drop it on the GladOffice window. Page through it to check the order.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "apps/web/src/file-kind.ts ebook",
+        "docs/spec/viewers.md › E-book"
+      ]
+    },
+    {
+      "title": "Save as PDF",
+      "text": "Choose File › Save As and pick **PDF Document (.pdf)**.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_pdf"
+      ]
+    },
+    {
+      "title": "Choose where to save",
+      "text": "Save the PDF.",
+      "src": ["docs/spec/viewers.md › The viewer frame"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every page image, one per PDF page.",
+      "src": [
+        "docs/spec/viewers.md › E-book › Save As",
+        "packages/ebook/src/convert/pdf.ts toPdf fixedLayout"
+      ]
+    },
+    {
+      "text": "The page order, by file name with numbers counted as numbers (`2` before `10`).",
+      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js sort"]
+    },
+    {
+      "text": "The whole image: each one is scaled to fit the page and centred, never cropped.",
+      "src": ["packages/ebook/src/convert/pdf.ts PAGE_CSS .page.picture"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Every page is A5 portrait. Images of another shape, such as double-page spreads, get white space around them.",
+      "src": ["packages/ebook/src/convert/pdf.ts PAGE_PT, PAGE_CSS"]
+    },
+    {
+      "text": "Images are redrawn as JPEG at about 192 dpi for an A5 page (about 1118 × 1588 pixels), so very large scans lose detail and PNG pages lose their lossless quality.",
+      "src": [
+        "packages/pdf-text/src/picture.ts pagePicture scale 2, quality 0.92",
+        "packages/ebook/src/convert/pdf.ts PAGE_PX"
+      ]
+    },
+    {
+      "text": "There is no text layer: the PDF holds images only, so it is not searchable.",
+      "src": ["packages/ebook/src/convert/pdf.ts toPdf"]
+    },
+    {
+      "text": "The PDF's title is the file name; `ComicInfo.xml` is not read.",
+      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js metadata"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why are some pages missing?",
+      "a": "Only images with a lower-case extension (`.jpg`, `.png`, `.webp` and so on) are used, so a page named `PAGE01.JPG` is skipped. Rename such files inside the ZIP and try again.",
+      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js exts"]
+    },
+    {
+      "q": "Can I convert a CBR to PDF?",
+      "a": "No. CBR comics are RAR archives, and GladOffice does not read RAR.",
+      "src": ["docs/spec/viewers.md › Kinds"]
+    },
+    {
+      "q": "Can I choose the page size or image quality?",
+      "a": "No. Pages are always A5 and images are written as JPEG at quality 92.",
+      "src": [
+        "packages/ebook/src/convert/pdf.ts PAGE_PT",
+        "packages/pdf-text/src/picture.ts pagePicture"
+      ]
+    }
+  ],
+  "related": [
+    "convert/cbz-to-epub",
+    "convert/cbz-to-azw3",
+    "convert/jpg-to-pdf",
+    "formats/cbz",
+    "formats/pdf",
+    "apps/ebook"
+  ]
+}

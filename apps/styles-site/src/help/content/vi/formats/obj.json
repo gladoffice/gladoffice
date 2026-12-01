@@ -1,0 +1,91 @@
+{
+  "title": "Tệp OBJ là gì, cách xem và chuyển đổi | GladOffice",
+  "description": "OBJ là mô hình 3D văn bản thuần từ Wavefront, hầu hết chương trình 3D đọc được. Xem trong trình duyệt, chuyển sang STL hoặc GLB không tải lên.",
+  "h1": "OBJ",
+  "name": "Wavefront OBJ",
+  "lead": "OBJ là định dạng văn bản đơn giản cho hình 3D. Hầu hết chương trình 3D đọc và ghi được nên thường dùng chuyển mô hình giữa chương trình.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.obj`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`model/obj`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Wavefront Technologies"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Văn bản thuần: đỉnh, tọa độ kết cấu, pháp tuyến và mặt"
+    },
+    {
+      "label": "Vật liệu",
+      "value": "Trong `.mtl` riêng"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "Dòng `v`: vị trí đỉnh, đôi khi theo sau là màu đỏ, lục, lam."
+        },
+        {
+          "text": "Dòng `vt` và `vn`: tọa độ kết cấu và pháp tuyến."
+        },
+        {
+          "text": "Dòng `f`: các mặt, mỗi mặt là danh sách số đỉnh."
+        },
+        {
+          "text": "Dòng `o`, `g` đặt tên đối tượng, nhóm; `usemtl` đặt tên vật liệu, `mtllib` nêu `.mtl` định nghĩa nó."
+        }
+      ]
+    },
+    {
+      "h2": "OBJ trong GladOffice",
+      "paragraphs": [
+        "[Ứng dụng Mô hình 3D](apps/model) đọc hình học, tên đối tượng, màu đỉnh nếu có. Không đọc `.mtl` vì không bao giờ mở tệp ngoài tệp bạn chọn. Mô hình hiện với vật liệu đơn giản; `.mtl` được nêu dưới mô hình là chưa tải.",
+        "Tệp › Lưu dưới dạng… ghi OBJ, GLB hoặc STL. OBJ ứng dụng ghi không có `.mtl` nhưng giữ tên vật liệu."
+      ]
+    },
+    {
+      "h2": "Giới hạn định dạng",
+      "paragraphs": [
+        "OBJ không có đơn vị, hoạt ảnh, lớp da, đèn hoặc camera cảnh. Dạng văn bản làm tệp lớn hơn, đọc chậm hơn dạng nhị phân như GLB hay STL nhị phân."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Hiển thị hình 3D cùng kích thước, số tam giác, lưu OBJ, GLB hoặc STL."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Loại", "Màu và kết cấu", "Cách dùng thường gặp"],
+    "rows": [
+      {
+        "label": "OBJ",
+        "cells": ["Văn bản", "Trong `.mtl` riêng", "Chuyển mô hình giữa chương trình 3D"]
+      },
+      {
+        "label": "STL",
+        "cells": ["Văn bản hoặc nhị phân", "Không", "In 3D"]
+      },
+      {
+        "label": "GLB",
+        "cells": ["Nhị phân", "Trong tệp", "Web, AR và game"]
+      }
+    ]
+  },
+  "related": ["formats/stl", "formats/glb", "formats/gltf"],
+  "faq": [
+    {
+      "q": "OBJ dùng đơn vị gì?",
+      "a": "Không có. Các số mang ý nghĩa chương trình ghi chúng đặt, thường là mét hoặc xentimét. Ứng dụng Mô hình 3D hiển thị kích thước theo số trong tệp, không bao giờ đổi tỷ lệ."
+    }
+  ]
+}

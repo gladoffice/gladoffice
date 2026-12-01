@@ -1,0 +1,105 @@
+{
+  "title": "Tệp MusicXML là gì và cách mở | GladOffice",
+  "description": "MusicXML là định dạng trao đổi bản nhạc giữa chương trình ký âm. Tìm hiểu nội dung, mở miễn phí trong trình duyệt, chuyển sang MIDI, PDF hoặc MP3.",
+  "h1": "MusicXML",
+  "name": "MusicXML (Music Extensible Markup Language)",
+  "lead": "MusicXML là định dạng chương trình ký âm dùng trao đổi bản nhạc. Mô tả bản nhạc viết: nốt, khuông, giọng, nhịp, cường độ, lời và bố cục.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.musicxml`, đôi khi `.xml`; nén thành `.mxl`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/vnd.recordare.musicxml+xml`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Recordare; nay do W3C Music Notation Community Group phát triển"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Văn bản XML, mỗi nốt một phần tử"
+    },
+    {
+      "label": "GladOffice ghi",
+      "value": "MusicXML 4.0, partwise"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp MusicXML là gì",
+      "paragraphs": [
+        "MusicXML là bản nhạc viết bằng XML. Đa số chương trình ký âm như MuseScore, Finale, Sibelius, Dorico lưu và mở được, nên đây là cách thông thường chuyển bản nhạc giữa chương trình.",
+        "Lưu những gì nhạc công đọc: cao độ mỗi nốt dạng chữ kèm thăng giáng, trường độ viết, khuông, khóa, hóa biểu, số chỉ nhịp, cường độ, luyến, lời, ký hiệu hợp âm. Cũng có thể lưu bố trí trang, phông và vị trí."
+      ]
+    },
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "`score-partwise` liệt kê từng bè rồi các ô nhịp. `score-timewise` liệt kê từng ô nhịp rồi các bè. GladOffice đọc cả hai."
+        },
+        {
+          "text": "Giá trị `divisions` đặt mức chia nhỏ nốt đen; mỗi nốt có `duration` tính bằng đơn vị đó bên cạnh `type` viết."
+        },
+        {
+          "text": "Bè có thể nêu nhạc cụ và chương trình General MIDI để trình phát chọn âm sắc."
+        }
+      ]
+    },
+    {
+      "h2": "GladOffice đọc thế nào",
+      "paragraphs": [
+        "Ứng dụng Âm nhạc và bản nhạc đọc MusicXML 3.x và 4.0 không yêu cầu mạng, chuyển thành bản nhạc riêng. Giữ nốt, bè, nối, chùm nốt, nốt láy, nhắc lại, khung kết, cường độ, luyến, hoa mỹ, ký hiệu pedal và lời.",
+        "Bỏ bố trí trang, ngắt hệ khuông, hướng thân nốt, nhóm móc, phông, màu và khóa: ứng dụng tự dàn lại cho màn hình, PDF. Ngón bấm và glissando bị bỏ, liệt kê trong báo cáo chuyển đổi."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Mở bản nhạc để phát, sửa, xuất MusicXML, MIDI, ABC, âm thanh hoặc bản nhạc PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Chứa", "Văn bản hay nhị phân", "Phù hợp nhất cho"],
+    "rows": [
+      {
+        "label": "MusicXML",
+        "cells": [
+          "Bản nhạc viết kèm bố cục",
+          "Văn bản XML",
+          "Chuyển bản nhạc giữa chương trình ký âm"
+        ]
+      },
+      {
+        "label": "MXL",
+        "cells": ["Giống vậy, có nén", "Tệp lưu trữ ZIP", "Cùng bản nhạc, tệp nhỏ hơn"]
+      },
+      {
+        "label": "MIDI",
+        "cells": ["Phát gì, khi nào", "Nhị phân", "Phát trên nhạc cụ và bộ phối nhạc"]
+      },
+      {
+        "label": "ABC",
+        "cells": ["Giai điệu bằng chữ", "Văn bản thuần", "Dân ca gõ thủ công"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "MusicXML của tôi đuôi .xml. Mở thế nào?",
+      "a": "Từ Trang chủ, `.xml` thông thường mở trong Mã và văn bản. Trong Âm nhạc và bản nhạc, chọn Tệp › Nhập… rồi chọn tệp; chức năng nhập nhận `.xml`."
+    },
+    {
+      "q": "Bản nhạc có trông giống trong chương trình ký âm không?",
+      "a": "Nốt giống, trang thì không. GladOffice bỏ bố cục, ngắt hệ khuông, hướng thân nốt, khóa trong tệp rồi tự dàn. Nốt được ghi theo giọng, nên cách ghi đồng âm như Sol giáng trong giọng thăng hiển thị thành Fa thăng."
+    },
+    {
+      "q": "Tôi có thể mở tệp MuseScore không?",
+      "a": "Chưa: sắp có mở `.mscz`. Trước đó, xuất MusicXML từ MuseScore rồi mở tệp đó."
+    }
+  ],
+  "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
+}

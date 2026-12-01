@@ -1,0 +1,65 @@
+{
+  "title": "Šablona XLTX: co je zač a jak ji otevřít | GladOffice",
+  "description": "XLTX je šablona Excel, výchozí bod nových sešitů. Otevřete .xltx zdarma v prohlížeči a vznikne nový sešit XLSX, který vyplníte a uložíte.",
+  "h1": "XLTX",
+  "name": "Šablona Excel",
+  "lead": "Soubor XLTX je sešit určený ke kopírování: rozpočet, faktura či výkaz práce s připraveným rozložením, vzorci a styly. Otevření vytvoří nový sešit.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.xltx`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.template`"
+    },
+    {
+      "label": "Autor",
+      "value": "Microsoft, součást Office Open XML"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Stejný ZIP s částmi XML jako XLSX, označený jako šablona"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor XLTX",
+      "paragraphs": [
+        "Soubor XLTX je sešit [XLSX](formats/xlsx), jehož hlavní část je označena jako šablona. Když šablonu otevřete v Excelu, získáte nový nepojmenovaný sešit založený na ní a šablona zůstane beze změny.",
+        "Šablona s makry používá místo toho příponu `.xltm`."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice otevírá šablony",
+      "paragraphs": [
+        "Aplikace Tabulka dělá totéž co Excel. Otevření `budget.xltx` vytvoří nový sešit `budget.xlsx` se stejnými listy, vzorci a styly. První Uložit se zeptá, kam ho umístit, takže šablona se nikdy nepřepíše.",
+        "Šablona `.xltm` se stejným způsobem otevře jako nový sešit `.xlsm` se zachovanými makry."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Otevírá `.xltx` jako nový sešit `.xlsx` založený na šabloně. Šablony neukládá."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Otevírá se jako", "Makra"],
+    "rows": [
+      {
+        "label": "XLTX",
+        "cells": ["Nový sešit", "Ne"]
+      },
+      {
+        "label": "XLTM",
+        "cells": ["Nový sešit s podporou maker", "Ano"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Samotný soubor", "Ne"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
+}

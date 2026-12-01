@@ -88,7 +88,7 @@
     justify-content: center;
   }
 }
-/* the Styles and Knowledge sites' licence line: a row of its own under the links */
+/* the Styles, Help and Docs sites' licence line: a row of its own under the links */
 .site-footer-licence {
   flex-basis: 100%;
   margin: 0;

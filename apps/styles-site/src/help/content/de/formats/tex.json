@@ -1,0 +1,71 @@
+{
+  "title": "TEX-Datei: LaTeX-Dateien verstehen und öffnen | GladOffice",
+  "description": ".tex ist LaTeX-Quelltext für Artikel, Abschlussarbeiten und Formeln. Öffnen und bearbeiten Sie ihn mit LaTeX-Hervorhebung im Browser. Kostenlos, ohne Upload.",
+  "h1": "TEX",
+  "name": "LaTeX- oder TeX-Quelldatei",
+  "lead": "Eine `.tex`-Datei ist der Quelltext eines LaTeX-Dokuments: Text mit Befehlen wie `\\section{}` und Formeln zwischen Dollarzeichen. Ein TeX-Programm erzeugt daraus eine PDF.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.tex`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "TeX von Donald Knuth; darauf aufbauend LaTeX von Leslie Lamport"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Reiner Text mit Befehlen"
+    },
+    {
+      "label": "PDF-Erzeugung durch",
+      "value": "pdfLaTeX, XeLaTeX, LuaLaTeX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine TEX-Datei ist",
+      "paragraphs": [
+        "Ein LaTeX-Dokument beginnt mit `\\documentclass`, lädt Pakete mit `\\usepackage` und enthält seinen Text zwischen `\\begin{document}` und `\\end{document}`. Formeln stehen zwischen `$`-Zeichen oder in Umgebungen wie `equation`. Ein Projekt hat oft mehrere `.tex`-Dateien, eine `.bib`-Literaturdatenbank und Bilder.",
+        "Mathematiker, Physiker, Informatiker und viele Fachzeitschriften schreiben in LaTeX. Auch Vorlagen für Hochschulabschlussarbeiten liegen oft als `.tex` vor."
+      ]
+    },
+    {
+      "h2": "Was Code & Text mit LaTeX macht",
+      "list": [
+        {
+          "text": "Hebt Befehle, Umgebungen, Kommentare und Mathematik hervor. Die Hervorhebung lädt erst beim Öffnen einer LaTeX-Datei oder bei Auswahl von LaTeX im Syntaxmenü."
+        },
+        {
+          "text": "Bietet Suchen und Ersetzen mit regulären Ausdrücken, Zeilen umbrechen für lange Absätze und Rechtschreibung prüfen für Fließtext."
+        },
+        {
+          "text": "Kompiliert das Dokument nicht: Für `.tex` gibt es keine PDF-Vorschau."
+        }
+      ]
+    },
+    {
+      "h2": "Formeln ohne TeX-Installation",
+      "paragraphs": [
+        "Wenn Sie Formeln statt eines ganzen LaTeX-Dokuments benötigen, schreiben Sie sie in einer [Markdown-Datei](formats/md) zwischen `$…$` oder `$$…$$`. Code & Text rendert sie mit KaTeX in der Vorschau, und Datei › Als Word exportieren… macht daraus bearbeitbare Word-Gleichungen."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Öffnet und speichert mit LaTeX-Hervorhebung, Suche und Rechtschreibprüfung. Kompiliert nicht."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann GladOffice eine .tex-Datei in PDF umwandeln?",
+      "a": "Nein. Dazu brauchen Sie ein TeX-Programm wie pdfLaTeX. Datei › Drucken… in „Code & Text“ druckt den Quelltext, nicht das gesetzte Dokument."
+    },
+    {
+      "q": "Kann Rechtschreibung prüfen LaTeX-Befehle überspringen?",
+      "a": "Rechtschreibung prüfen verwendet die Rechtschreibprüfung Ihres Browsers, die LaTeX nicht kennt und daher Befehlsnamen markieren kann. Sie bleibt aus, bis Sie sie einschalten."
+    }
+  ],
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
+}

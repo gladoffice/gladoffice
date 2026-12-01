@@ -1,0 +1,67 @@
+{
+  "title": "PY-Datei: Python-Skripte verstehen und öffnen | GladOffice",
+  "description": ".py ist Python-Quellcode. Im Browser mit Hervorhebung ohne Ausführung lesen und bearbeiten oder aus Jupyter exportieren. Kostenlos, ohne Upload.",
+  "h1": "PY",
+  "name": "Python-Quelldatei",
+  "lead": "Eine `.py`-Datei ist ein in Python geschriebenes Programm oder Modul als reiner Text. Der Python-Interpreter führt sie aus; jeder Texteditor kann sie lesen.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.py`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Guido van Rossum; erstmals 1991 veröffentlicht"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Quellcode als UTF-8-Text"
+    },
+    {
+      "label": "Gepflegt von",
+      "value": "Python Software Foundation"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine PY-Datei ist",
+      "paragraphs": [
+        "Python gruppiert Anweisungen durch Einrückung, daher sind Leerzeichen am Zeilenanfang wichtig. Eine Datei kann ein mit `python file.py` ausgeführtes Skript oder ein von anderen Dateien importiertes Modul sein. Seit Python 3 sind Quelldateien UTF-8, sofern die ersten Zeilen keine andere Codierung deklarieren.",
+        "Python wird für Datenanalyse, maschinelles Lernen, Automatisierung, Webserver und Lehre verwendet. Ein erhaltenes Skript kann beim Ausführen Ihre Dateien lesen, ändern oder löschen. Lesen Sie es deshalb vor dem Ausführen."
+      ]
+    },
+    {
+      "h2": "Was Code & Text mit Python macht",
+      "list": [
+        {
+          "text": "Zeigt Code mit Python-Hervorhebung. Er wird nie ausgeführt."
+        },
+        {
+          "text": "Rückt mit der Tabulatortaste ein, übernimmt die Einrückung der vorigen Zeile, ordnet und schließt Klammern und bietet Suchen und Ersetzen mit regulären Ausdrücken sowie Gehe zu Zeile."
+        },
+        {
+          "text": "Eine neue Datei mit `# comment` als erster Zeile wird danach als Markdown-Datei benannt. Wählen Sie Datei › Speichern unter…, um ihr einen `.py`-Namen zu geben."
+        }
+      ]
+    },
+    {
+      "h2": "Python aus einem Jupyter-Notebook",
+      "paragraphs": [
+        "Die [App Notebook](apps/notebook) öffnet `.ipynb`-Notebooks und speichert sie über Datei › Speichern unter… als `.py`: Codezellen werden verbunden, Markdown-Zellen zu Kommentaren, und `# %%` markiert den Beginn jeder ursprünglichen Zelle."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Öffnet und speichert mit Python-Hervorhebung, ohne Ausführung."
+    }
+  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
+  "faq": [
+    {
+      "q": "Warum funktioniert mein Python-Code nach dem Bearbeiten nicht mehr?",
+      "a": "Python gruppiert Code durch Einrückung. Gemischte Tabulatoren und Leerzeichen oder eine geänderte Einrückung verändern die Bedeutung des Codes. Lassen Sie Zeilen umbrechen ausgeschaltet, um jede Zeile unverändert zu sehen."
+    }
+  ]
+}

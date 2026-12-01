@@ -1,0 +1,118 @@
+{
+  "title": "Fichier PSD : le comprendre et l’ouvrir gratuitement | GladOffice",
+  "description": "PSD est le format à calques de Photoshop. Ouvrez et modifiez calques, masques et modes de fusion gratuitement, réenregistrez en PSD ou convertissez en PNG.",
+  "h1": "PSD",
+  "name": "Document Photoshop",
+  "lead": "PSD est le format de travail d’Adobe Photoshop. Il garde tous les calques, masques et réglages pour permettre de modifier l’image plus tard.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.psd`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`image/vnd.adobe.photoshop`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Adobe"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Image matricielle à calques avec copie aplatie"
+    },
+    {
+      "label": "Taille maximale",
+      "value": "30,000 × 30,000 px ; les images plus grandes utilisent PSB"
+    },
+    {
+      "label": "Norme",
+      "value": "Spécification des formats Adobe Photoshop (publiée par Adobe, pas une norme ouverte)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier PSD ?",
+      "paragraphs": [
+        "Un PSD contient l’image en calques : pixels, texte, formes, groupes, masques, calques de réglage et effets comme les ombres. Il stocke aussi une copie aplatie de toute l’image, affichable par les programmes qui ne comprennent pas les calques.",
+        "Les graphistes envoient des PSD quand le destinataire doit modifier les éléments. Si vous voulez seulement voir l’image ou la placer sur une page, convertissez-la en PNG ou JPG."
+      ]
+    },
+    {
+      "h2": "Ce que l’application Image conserve",
+      "list": [
+        {
+          "text": "Chaque calque de pixels à sa position, avec nom, visibilité et opacité."
+        },
+        {
+          "text": "Les groupes, imbriqués et repliés comme à l’origine, avec leur mode de fusion."
+        },
+        {
+          "text": "Les masques de calque, activés ou désactivés, et les 16 modes de fusion plus Transpercer."
+        },
+        {
+          "text": "Les calques de réglage Luminosité/Contraste, Teinte/Saturation, Courbes, Niveaux, Balance des couleurs, Noir et blanc, Filtre photo, Mélangeur de couches, Correction sélective, Seuil, Courbe de transfert de dégradé et Négatif restent modifiables."
+        },
+        {
+          "text": "Les calques de texte restent modifiables. Chaque portion conserve sa police, sa taille, sa couleur et sa mise en forme (gras, italique, soulignement) ; le texte conserve sa mise à l’échelle, sa rotation ou son retournement."
+        },
+        {
+          "text": "Les calques de forme vectoriels dont le fond ou le contour est de couleur unie restent des formes dont vous pouvez modifier le style. Les rectangles, rectangles arrondis et ellipses dynamiques conservent leur type."
+        },
+        {
+          "text": "Quatre effets de calque : Ombre portée, Contour, Lueur externe et Incrustation couleur."
+        },
+        {
+          "text": "Le verrouillage de chaque calque et l’indication du calque qui était sélectionné."
+        },
+        {
+          "text": "L’image aplatie, écrite dans chaque PSD enregistré par l’application Image, pour les programmes qui ne lisent qu’elle."
+        }
+      ]
+    },
+    {
+      "h2": "Ce qui change",
+      "list": [
+        {
+          "text": "Les calques de forme remplis d’un dégradé ou d’un motif et les objets dynamiques s’ouvrent sous forme de pixels."
+        },
+        {
+          "text": "Les autres effets de calque, tels qu’Ombre interne, Biseautage, Satin ou Incrustation en dégradé, ne s’affichent pas et sont perdus à l’enregistrement."
+        },
+        {
+          "text": "Les autres calques de réglage, comme Vibrance ou Exposition, sont ignorés à l’ouverture."
+        },
+        {
+          "text": "Les fichiers de 16 et 32 bits s’ouvrent à 8 bits par canal, et une image de plus de 4096 px sur le côté le plus long est réduite."
+        },
+        {
+          "text": "Les `.psb` (Large Document Format) ne font pas partie des fichiers ouverts par l’application Image."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Ouvre un PSD dans n’importe quel navigateur avec ses calques, groupes, masques et modes de fusion. Le texte et les formes restent modifiables, y compris à l’enregistrement en PSD. Enregistre aussi le PSD en PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP ou ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Calques", "Sans perte", "S’ouvre dans"],
+    "rows": [
+      {
+        "label": "PSD",
+        "cells": ["Oui", "Oui", "Photoshop et éditeurs gérant les calques"]
+      },
+      {
+        "label": "TIFF",
+        "cells": ["Seulement avec extensions Photoshop", "Oui", "Plupart des logiciels d’image"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Non", "Oui", "Partout"]
+      }
+    ]
+  },
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
+}

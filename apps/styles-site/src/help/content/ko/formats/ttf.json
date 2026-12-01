@@ -1,0 +1,94 @@
+{
+  "title": "TTF 파일: TrueType 글꼴 안내와 여는 방법 | GladOffice",
+  "description": "TTF는 Windows, macOS와 Linux의 TrueType 글꼴 형식입니다. 내부를 알아보고 브라우저에서 모든 글리프를 무료로 미리 보며 WOFF2로 변환하세요.",
+  "h1": "TTF",
+  "name": "TrueType 글꼴",
+  "lead": "TTF는 TrueType 윤곽선의 데스크톱 글꼴입니다. 일반적인 모든 운영체제에 설치할 수 있으며 브라우저도 그릴 수 있습니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.ttf`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`font/ttf`"
+    },
+    {
+      "label": "개발자",
+      "value": "Apple, 이후 Microsoft도 개발 참여"
+    },
+    {
+      "label": "파일 종류",
+      "value": "2차 곡선으로 그린 글리프 윤곽선과 테이블 디렉터리의 sfnt 글꼴"
+    },
+    {
+      "label": "표준",
+      "value": "OpenType과 ISO/IEC 14496-22(Open Font Format)의 일부"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "TTF 파일이란",
+      "paragraphs": [
+        "TrueType은 Apple이 만들어 1990년대 초 Mac에 제공하고 Microsoft가 Windows에 채택한 윤곽선 글꼴 형식입니다. 문자 모양을 곡선으로 담아 모든 크기에서 선명합니다.",
+        "Windows에 설치된 글꼴 대부분과 다운로드하는 여러 무료 글꼴은 TTF입니다. macOS, Linux, Android와 iOS에서도 작동합니다."
+      ]
+    },
+    {
+      "h2": "파일에 들어 있는 내용",
+      "list": [
+        {
+          "text": "`glyf`와 `loca`: 각 글리프의 윤곽선과 시작 위치."
+        },
+        {
+          "text": "`cmap`: 문자와 글리프의 대응 관계."
+        },
+        {
+          "text": "`name`: 패밀리, 스타일, 버전, 디자이너와 라이선스 텍스트."
+        },
+        {
+          "text": "`head`, `hhea`, `hmtx`, `maxp`, `OS/2`, `post`: 크기, 간격과 글리프 수."
+        },
+        {
+          "text": "합자와 커닝용 `GSUB`, `GPOS` 및 가변 글꼴의 `fvar`, `gvar` 같은 선택적 테이블."
+        }
+      ]
+    },
+    {
+      "h2": "웹의 TTF",
+      "paragraphs": [
+        "브라우저는 `@font-face`로 TTF를 불러올 수 있지만 파일은 압축되지 않습니다. 웹사이트에는 모든 최신 브라우저가 읽고 훨씬 작은 WOFF2로 변환하세요. [TTF를 WOFF2로 변환](convert/ttf-to-woff2)을 참조하세요."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "글꼴 이름, 라이선스, 글리프와 가변 축을 표시하고 일곱 크기의 예제를 그리며 WOFF2로 저장합니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "윤곽선", "압축", "적합한 용도"],
+    "rows": [
+      {
+        "label": "TTF",
+        "cells": ["TrueType(2차 곡선)", "없음", "컴퓨터 설치"]
+      },
+      {
+        "label": "OTF",
+        "cells": ["CFF(3차 곡선) 또는 TrueType", "없음", "컴퓨터 설치, 인쇄"]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["웹 컨테이너 안에 둘 다 가능", "Brotli 압축", "웹사이트"]
+      }
+    ]
+  },
+  "related": ["formats/otf", "formats/woff2", "formats/woff"],
+  "faq": [
+    {
+      "q": "TTF 파일이 열리지 않는 이유는 무엇인가요?",
+      "a": "손상된 경우 “글꼴이 손상되어 읽을 수 없습니다.”라고 표시됩니다. 글꼴 파일이 아니면 “GladOffice가 읽을 수 있는 글꼴 파일이 아닙니다.”라고 표시됩니다. 이름이 `.ttf`인 글꼴 컬렉션은 열리며 첫 번째 글꼴을 보여줍니다."
+    }
+  ]
+}

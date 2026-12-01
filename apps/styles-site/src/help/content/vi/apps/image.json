@@ -1,0 +1,220 @@
+{
+  "title": "Chỉnh sửa ảnh miễn phí có lớp trong trình duyệt | GladOffice",
+  "description": "Sửa ảnh với lớp, vùng chọn, cọ, công cụ chỉnh sửa và đường cong. Mở PSD, HEIC, TIFF, AVIF. Miễn phí, không tải lên, không tài khoản, dùng ngoại tuyến.",
+  "h1": "Chỉnh sửa ảnh trong trình duyệt, có lớp",
+  "lead": "Mở ảnh, ảnh chụp màn hình hoặc tệp Photoshop, chỉnh sửa bằng lớp, vùng chọn, cọ và công cụ chỉnh sửa, rồi lưu thành PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP hoặc ICO.",
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
+  "glance": [
+    {
+      "label": "Lưu dưới dạng PNG",
+      "text": "`svg`, `heic`, `heif`, `jxl` và tệp RAW máy ảnh (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) mở được; Lưu ghi PNG bên cạnh tệp gốc."
+    },
+    {
+      "label": "Ảnh lớn nhất",
+      "text": "Cạnh dài 4096 px. Ảnh lớn hơn được thu nhỏ khi mở."
+    },
+    {
+      "label": "Ảnh mới",
+      "text": "Trên thẻ khởi tạo, hãy đặt chiều rộng và chiều cao (tối đa 4096 px, hoặc chọn một trong năm thiết lập sẵn), rồi chọn nền trắng hoặc trong suốt."
+    },
+    {
+      "label": "Thu phóng",
+      "text": "Từ 10% đến 3200%. Cuộn con lăn cùng Ctrl hoặc chụm ngón tay để thu phóng tại vị trí con trỏ. Ctrl+= và Ctrl+− điều chỉnh theo từng mức. Ctrl+0 hiển thị vừa toàn bộ ảnh, Ctrl+Alt+0 hiển thị vừa chiều rộng, còn Ctrl+Alt+1 hiển thị ở mức 100%."
+    },
+    {
+      "label": "Hoàn tác",
+      "text": "Bảng Lịch sử liệt kê tên của 100 bước gần nhất. Nhấp vào một bước để quay lại bước đó."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layers",
+      "title": "Lớp, mặt nạ và kiểu lớp",
+      "text": "Bạn có thể thêm, nhân bản, đổi thứ tự, ẩn, nhóm và gộp các lớp. Mỗi lớp có độ mờ đục riêng và dùng một trong 16 chế độ hòa trộn. Bạn có thể dùng mặt nạ và lớp điều chỉnh. **Kiểu lớp** thêm bóng đổ, nét viền, quầng sáng ngoài hoặc lớp phủ màu; các hiệu ứng này tự cập nhật khi bạn chỉnh sửa tiếp. Biểu tượng khóa cạnh biểu tượng con mắt của lớp ngăn mọi thay đổi đối với điểm ảnh và vị trí của lớp cho đến khi bạn mở khóa. Bạn vẫn có thể chọn, ẩn, đổi tên và đổi thứ tự lớp đã khóa trong danh sách. PSD giữ nguyên trạng thái khóa. Chế độ hòa trộn và độ mờ đục nằm phía trên danh sách lớp."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Vùng chọn",
+      "text": "Tạo vùng chọn bằng hình chữ nhật, elip, lasso, lasso đa giác, lasso từ tính, chọn theo màu, chọn nhanh hoặc Chọn › Chọn chủ thể. Dùng công cụ Bút để vẽ đường dẫn rồi chuyển thành vùng chọn, vùng tô hoặc nét viền. Giữ Shift để thêm vào vùng chọn, Alt để bớt đi. Vùng chọn cũng được lưu trong lịch sử: Hoàn tác và Làm lại khôi phục cả đường bao lẫn điểm ảnh. Mỗi vùng chọn mới là một bước có thể hoàn tác riêng."
+    },
+    {
+      "glyph": "brush",
+      "title": "Cọ và công cụ tô vẽ",
+      "text": "Các công cụ gồm cọ, tẩy, làm nhòe, thùng sơn, chuyển sắc, làm mờ, làm nét, làm sáng và làm tối. Lực nhấn bút làm thay đổi cỡ cọ. Khi dùng các công cụ cọ, con trỏ hiển thị đường viền cọ theo đúng cỡ cọ và mức thu phóng hiện tại. **Độ mượt** khiến nét vẽ đi sau con trỏ như được kéo bằng một sợi dây, nên dù tay run, nét vẫn mượt. Mức ban đầu là 10 %; ở mức 0 %, nét vẽ đi ngay theo con trỏ. Nét luôn bắt đầu ở chỗ bạn nhấn và kết thúc ở chỗ bạn thả."
+    },
+    {
+      "glyph": "shapes",
+      "title": "Lớp hình dạng",
+      "text": "Mỗi lần vẽ hình chữ nhật, hình chữ nhật bo góc, hình elip, đa giác, ngôi sao, đường thẳng hay mũi tên, bạn tạo một lớp hình dạng mới với màu tô và nét viền có độ rộng do bạn đặt. Khi chọn lớp hình dạng, bạn có thể dùng thanh tùy chọn để đổi màu tô, nét viền, bán kính góc, số cạnh hoặc số đỉnh bất cứ lúc nào. Khi bạn di chuyển, đổi tỷ lệ hay xoay hình, hình được vẽ lại từ đường bao nên vẫn sắc nét. Lệnh **Tạo hình dạng** của công cụ Bút chuyển đường dẫn thành lớp hình dạng. Công cụ vẽ sẽ hỏi trước khi vẽ lên lớp hình dạng hoặc văn bản vì sau khi chuyển thành điểm ảnh, bạn không thể chỉnh sửa lớp đó dưới dạng hình hoặc văn bản nữa. Lệnh **Lớp › Chuyển lớp thành điểm ảnh** thực hiện việc chuyển đổi ngay."
+    },
+    {
+      "glyph": "bandage",
+      "title": "Chỉnh sửa và xóa vật thể",
+      "text": "Có Cọ nhân bản, Cọ chữa lành, Cọ chữa lành điểm, Vá và Tô theo nội dung. Chọn một vùng để Tô theo nội dung tái tạo vùng đó dựa trên kết cấu xung quanh, ở độ phân giải đầy đủ."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Lấp đầy bằng AI để xóa vật thể và khuyết điểm",
+      "text": "Bật **AI** trong phần tùy chọn của Tô theo nội dung hoặc Cọ chữa lành điểm rồi chọn hoặc tô lên phần bạn muốn xóa. Mô hình tích hợp MI-GAN lấp vùng đó và nối tiếp các đường nét và đường biên chạy qua, còn cách lấp theo kết cấu có thể làm đứt các đường nét và đường biên này. Mô hình hợp với các vùng nhỏ và vừa. Khi lấp vùng trống lớn trên ảnh lớn, kết quả sẽ kém sắc nét hơn, nên hãy tắt **AI** trong trường hợp đó."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Xóa nền",
+      "text": "**Ảnh › Xóa nền…** mở một hộp thoại. **Xóa chỉ với một lần nhấp** dùng mô hình tích hợp U²-Net để nhận ra chủ thể và xóa phần còn lại. **Theo màu** xóa màu bạn nhấp vào mà không cần mô hình. Ảnh đã tách nền giữ nguyên độ phân giải của lớp. **Chọn › Chọn chủ thể** dùng cùng mô hình để tạo vùng chọn thay vì xóa nền."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Nhận dạng văn bản (OCR)",
+      "text": "**Ảnh › Nhận dạng văn bản (OCR)…** đọc văn bản trong vùng chọn hoặc trên toàn bộ ảnh bằng một trong 21 ngôn ngữ. Công cụ luôn đọc cả tiếng Anh. Sao chép kết quả chỉ bằng một lần nhấp hoặc chọn **Thêm dưới dạng lớp văn bản** để tạo một lớp văn bản chỉnh sửa được cho mỗi dòng, chồng lên bản gốc. Ứng dụng ghi nhớ ngôn ngữ đã chọn và dùng ngôn ngữ đó khi mở OCR trong ứng dụng PDF."
+    },
+    {
+      "glyph": "move",
+      "title": "Di chuyển và căn chỉnh lớp",
+      "text": "Với công cụ Di chuyển, nhấn để chọn lớp trên cùng có điểm ảnh nhìn thấy được dưới con trỏ, rồi kéo ngay để di chuyển lớp đó. Giữ Ctrl (⌘ trên máy Mac) để di chuyển lớp đang hoạt động thay vì chọn lớp khác. Nếu có vùng chọn, thao tác kéo sẽ di chuyển các điểm ảnh đã chọn. Đường viền mờ cho biết lớp nào sẽ được chọn nếu bạn nhấp. Nội dung lớp đang hoạt động có đường viền kèm tay nắm: kéo cạnh hoặc góc để đổi tỷ lệ, kéo ngay bên ngoài góc để xoay. Giữ Shift để kéo theo chiều ngang, chiều dọc hoặc góc 45°. Giữ Alt khi kéo (Option trên máy Mac) để di chuyển một bản sao; nhấp đúp vào chữ để chỉnh sửa. Sáu nút **Căn chỉnh** căn lớp theo vùng chọn, hoặc theo khung vẽ nếu không có vùng chọn."
+    },
+    {
+      "glyph": "clipboard-paste",
+      "title": "Dán, di chuyển khung nhìn và cuộn",
+      "text": "Ảnh vừa dán trở thành lớp đang hoạt động. Nếu ảnh nằm ngoài khung nhìn, khung nhìn sẽ dịch chuyển đến ảnh. Nội dung sao chép trong trình chỉnh sửa này được dán lại đúng chỗ cũ. **Chỉnh sửa › Dán tại vị trí ban đầu** (Ctrl+Shift+V) giữ nguyên tọa độ đó khi dán vào bất kỳ ảnh nào. Công cụ Bàn tay và Thu phóng nằm ở thanh dưới cùng, bên cạnh các nút thu phóng. Bạn vẫn có thể dùng H và Z để chọn hai công cụ này. Khi ảnh chưa nằm trọn trong khung nhìn, các thanh cuộn trên khung vẽ cho biết bạn đang xem phần nào và cho phép bạn dịch chuyển khung nhìn."
+    },
+    {
+      "glyph": "crop",
+      "title": "Cắt, xoay, đổi kích thước và biến dạng",
+      "text": "Cắt ảnh theo tỷ lệ khung hình tự do hoặc cố định và chỉnh thẳng tối đa 45°. **Ảnh › Xoay theo góc chỉ định…** xoay ảnh một góc bất kỳ và mở rộng khung vẽ cho vừa ảnh. Dùng Kích thước ảnh…, Kích thước khung vẽ… hoặc Chỉnh khung vẽ vừa nội dung để đổi kích thước. Với công cụ Di chuyển, **Biến đổi** (Ctrl+Alt+Shift+T) đổi tỷ lệ và xoay lớp quanh tâm phần nội dung của chính lớp đó. Giữ Shift để giữ nguyên tỷ lệ giữa chiều rộng và chiều cao, hoặc giữ Ctrl (⌘ trên máy Mac) rồi kéo một góc để làm méo lớp. **Biến dạng** uốn lớp theo lưới; Bộ lọc › Hóa lỏng dùng để đẩy, xoáy, làm co và làm phồng."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Điều chỉnh màu và bộ lọc",
+      "text": "Trong trình đơn Ảnh, bạn có thể xem trước trực tiếp các điều chỉnh: Độ sáng/Tương phản, Sắc độ/Độ bão hòa, Đường cong, Mức, Cân bằng màu, Đen trắng, Bộ lọc ảnh, Bộ trộn kênh, Màu chọn lọc, Nhiệt độ và sắc thái, HSL theo màu, Ngưỡng, Bản đồ chuyển sắc, Đảo màu và Khử bão hòa. Hầu hết cũng dùng được dưới dạng lớp điều chỉnh để bạn sửa lại sau. Trình đơn Bộ lọc có các bộ lọc làm mờ, Mặt nạ làm nét, Thông cao, Nhiễu, Trung vị, Điểm ảnh hóa, Dập nổi và Tìm cạnh. Trên thanh tùy chọn và trong các hộp thoại điều chỉnh, bộ lọc và Kiểu lớp, mỗi thanh trượt có số được thể hiện bằng một ô nhập số có ghi đơn vị. Bạn có thể nhập giá trị hoặc dùng thanh trượt xuất hiện bên dưới khi ô được chọn."
+    },
+    {
+      "glyph": "type",
+      "title": "Văn bản",
+      "text": "Nhấp để nhập chữ theo chiều ngang hoặc từ trên xuống, có thể thêm nét viền và bóng đổ. Chọn một số ký tự để đặt riêng phông chữ, cỡ chữ, kiểu đậm, nghiêng, gạch chân hoặc màu sắc. **Phông chữ** dùng cùng bộ chọn phông như trong Vectơ SVG: bạn có thể tìm trong tất cả phông của GladOffice và các phông trên thiết bị. Hộp văn bản vẫn mở khi bạn thay đổi các tùy chọn. Văn bản trở thành một lớp văn bản mà bạn có thể mở lại bằng công cụ Văn bản để chỉnh sửa, kể cả sau khi đổi tỷ lệ, xoay hoặc lật."
+    },
+    {
+      "glyph": "film",
+      "title": "GIF, APNG và WebP động",
+      "text": "Ảnh động mở thành một dải khung hình dưới khung vẽ; mỗi khung có thời lượng tính bằng ms. Phát ảnh động, bật **Xem chồng khung hình**, kéo các khung để đổi thứ tự, thêm, bỏ qua hoặc xóa khung và đặt chế độ lặp. Các lớp không gắn với khung hình riêng sẽ xuất hiện trong mọi khung. **Tạo ảnh động** chuyển các lớp thành các khung hình."
+    },
+    {
+      "glyph": "images",
+      "title": "Thư viện ảnh",
+      "text": "Chọn Tệp › Mới từ thư viện ảnh… để tìm ảnh trong thư viện GladOffice theo chủ đề, phong cách hoặc màu sắc, hoặc duyệt các nhóm chủ đề rồi mở ảnh đã chọn trong tab mới. Nút **Thư viện ảnh** và lệnh Ảnh › Chèn từ thư viện ảnh đều thêm ảnh thành một lớp mới."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mở tệp Photoshop",
+      "list": [
+        {
+          "text": "Khi mở tệp [PSD](formats/psd), bạn vẫn có các lớp, nhóm, mặt nạ, chế độ hòa trộn và lớp điều chỉnh. Lớp được chọn lúc lưu là lớp đang hoạt động."
+        },
+        {
+          "text": "Các lớp văn bản Photoshop mở ra dưới dạng văn bản có thể chỉnh sửa; từng đoạn giữ nguyên phông, cỡ chữ, kiểu đậm, nghiêng, gạch chân và màu sắc. Văn bản đã đổi tỷ lệ, xoay hoặc lật vẫn mở ở đúng vị trí và chỉnh sửa được."
+        },
+        {
+          "text": "Lớp hình dạng có phần tô đơn sắc hoặc nét viền đơn sắc vẫn mở dưới dạng lớp hình dạng. Hình chữ nhật, hình chữ nhật bo góc và hình elip giữ nguyên loại hình; các hình khác được nhập dưới dạng đường bao và hiển thị như cũ."
+        },
+        {
+          "text": "Bóng đổ, nét viền, phát sáng bên ngoài và phủ màu mở ra dưới dạng kiểu lớp. Các hiệu ứng khác như bóng trong, vát cạnh hoặc phủ chuyển sắc không hiển thị và sẽ mất khi bạn lưu."
+        }
+      ]
+    },
+    {
+      "h2": "Lưu và xuất",
+      "list": [
+        {
+          "text": "Lưu dưới dạng cho biết các tùy chọn của định dạng đã chọn và kích thước tệp dự kiến trước khi ghi tệp."
+        },
+        {
+          "text": "[PNG](formats/png) giữ độ trong suốt và không làm mất dữ liệu ở chế độ Đầy đủ màu. **Màu** cho phép giảm bảng màu từ 256 xuống 16 màu, với tùy chọn **Phối màu** (dithering). Ảnh động lưu dưới dạng PNG trở thành tệp APNG."
+        },
+        {
+          "text": "[JPEG](formats/jpg), [WebP](formats/webp) và [AVIF](formats/avif) có mức Chất lượng từ 1 đến 100, mặc định là 90, riêng AVIF là 60. JPEG được ghi trên nền trắng vì không hỗ trợ độ trong suốt. WebP còn có tùy chọn **Không mất dữ liệu**."
+        },
+        {
+          "text": "Trên mọi trình duyệt, GladOffice dùng bộ mã hóa riêng để ghi AVIF và để ghi WebP ở chế độ không mất dữ liệu. WebP có mất dữ liệu dùng bộ mã hóa của trình duyệt."
+        },
+        {
+          "text": "[PSD](formats/psd) lưu lại tất cả các thành phần này: văn bản dưới dạng lớp văn bản Photoshop, hình dạng dưới dạng lớp hình dạng vectơ, kèm một bản gộp lớp cho các chương trình khác. Bóng đổ của văn bản chỉ được lưu trong các điểm ảnh của văn bản, nên khi mở lại, bạn không còn tùy chọn chỉnh bóng đổ. Ngoài PSD và GIF, các định dạng đều gộp các lớp và lưu ảnh đúng như bạn thấy."
+        },
+        {
+          "text": "[GIF](formats/gif) giữ thời lượng từng khung và số lần lặp của ảnh động. Mỗi khung dùng từ 16 đến 256 màu, có thể bật phối màu (dithering). Ảnh có các lớp thông thường trở thành GIF lặp, mỗi lớp đang hiện là một khung. Tệp › Xuất các lớp thành hình ảnh… lưu mỗi lớp thành một PNG trong cùng một tệp ZIP."
+        },
+        {
+          "text": "[TIFF](formats/tiff) không được nén trừ khi bạn chọn LZW hoặc Deflate trong **Nén**."
+        },
+        {
+          "text": "[ICO](formats/ico) chứa ảnh ở 16, 32, 48 và 256 px, mỗi ảnh vừa một hình vuông. [BMP](formats/bmp) là 32-bit và không nén. TGA là 32-bit, hoặc 24-bit nếu không có độ trong suốt, mã hóa theo độ dài chuỗi."
+        }
+      ]
+    },
+    {
+      "h2": "Kết hợp với ứng dụng khác",
+      "list": [
+        {
+          "text": "Lệnh **Chỉnh sửa hình ảnh** trên ảnh trong Tài liệu, Bảng tính, Bản trình bày, Thiết kế, Trang web và ứng dụng, hoặc PDF sẽ mở cùng một trình chỉnh sửa. **Mở trong thẻ mới** chuyển việc chỉnh sửa sang thẻ Ảnh. Dùng lệnh Lưu ở đó để đưa ảnh đã sửa về chỗ cũ."
+        }
+      ]
+    },
+    {
+      "h2": "Hỗ trợ trình duyệt",
+      "list": [
+        {
+          "text": "HEIC mở trong Safari, và Chrome hoặc Edge trên Windows hay macOS. Firefox và hầu hết trình duyệt Linux không mở được."
+        },
+        {
+          "text": "Safari không có bộ mã hóa WebP, nên Lưu dưới dạng không liệt kê WebP. WebP đã chỉnh sửa sẽ được lưu thành PNG bên cạnh tệp gốc."
+        },
+        {
+          "text": "Chỉ những trình duyệt giải mã được JPEG XL mới mở được định dạng này. Hiện các phiên bản mới của Safari, Chrome và Firefox đều hỗ trợ định dạng này."
+        },
+        {
+          "text": "Lấp đầy bằng AI và Xóa chỉ với một lần nhấp chạy trên card đồ họa qua WebGPU nếu trình duyệt có hỗ trợ. Nếu không, chúng chạy qua WebAssembly, chậm hơn."
+        }
+      ]
+    },
+    {
+      "h2": "Giới hạn",
+      "list": [
+        {
+          "text": "Trình chỉnh sửa dùng 8 bit mỗi kênh màu. PNG, TIFF hoặc PSD 16-bit mở ở 8 bit."
+        },
+        {
+          "text": "Ảnh đã thay đổi chỉ lưu các pixel. Không ghi dữ liệu máy ảnh, vị trí và cấu hình màu. Ảnh chưa thay đổi được lưu như tệp gốc."
+        },
+        {
+          "text": "Khi mở AVIF động, chỉ khung đầu tiên hiển thị."
+        },
+        {
+          "text": "Tệp RAW máy ảnh mở bằng ảnh xem trước máy ảnh lưu bên trong, không phải toàn bộ dữ liệu RAW; trình chỉnh sửa có thông báo."
+        },
+        {
+          "text": "Nhận dạng văn bản đọc chữ in tốt nhất. Chữ mờ, nhỏ, viết tay hoặc khác ngôn ngữ đã chọn sẽ cho kết quả kém."
+        }
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Sắp có tính năng mở ảnh OpenEXR và Radiance HDR.",
+      "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "Lấp đầy bằng AI, Xóa nền và Nhận dạng văn bản tải những tệp nào, từ đâu?",
+      "a": "Mỗi công cụ tải tệp của mình một lần từ trang web của GladOffice khi dùng lần đầu, rồi lưu trên thiết bị để dùng không cần mạng. Xóa chỉ với một lần nhấp tải khoảng 5 MB (mô hình U²-Net 2,4 MB và môi trường chạy). Lấp đầy bằng AI tải khoảng 14 MB cho mô hình MI-GAN và cùng môi trường chạy. Nhận dạng văn bản tải bộ nhận dạng và tệp ngôn ngữ đã chọn, mỗi tệp khoảng 0,4 đến 3 MB. Thanh tiến trình cho biết quá trình tải."
+    },
+    {
+      "q": "Các công cụ AI có cần khóa của nhà cung cấp AI không?",
+      "a": "Không. Lấp đầy bằng AI, Xóa chỉ với một lần nhấp, Chọn chủ thể và Nhận dạng văn bản chạy các mô hình có sẵn trong GladOffice ngay trên thiết bị. Trợ lý AI là tính năng riêng. Trợ lý chỉ hoạt động khi bạn dùng khóa của nhà cung cấp hoặc kết nối một tác nhân; trước đó trợ lý sẽ không hiển thị."
+    },
+    {
+      "q": "Khi nào nên dùng lấp đầy bằng AI thay cho Tô theo nội dung?",
+      "a": "Bật **AI** khi vật thể cần xóa cắt ngang các đường nét hoặc đường biên, chẳng hạn một người đứng trước hàng rào. Hãy tắt tùy chọn này với vùng kết cấu lớn như cỏ hoặc sỏi và với những đốm nhỏ. Cách lấp theo kết cấu giữ độ phân giải đầy đủ ở những vùng đó, còn mô hình xử lý một hình vuông cạnh 512 px bao quanh vùng cần sửa."
+    }
+  ],
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
+}

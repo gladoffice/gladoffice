@@ -1,0 +1,112 @@
+{
+  "title": "JPG (JPEG)-bestand: wat het is en hoe je het omzet | GladOffice",
+  "description": "JPG is het standaardformaat voor foto's. Lees hoe de compressie met verlies werkt en wat het niet kan bevatten en bewerk of converteer JPG gratis in je browser.",
+  "h1": "JPG",
+  "name": "JPEG-afbeelding",
+  "lead": "JPG, ook geschreven als JPEG, is het meestgebruikte formaat voor foto's. Het maakt bestanden klein door details weg te laten die het oog nauwelijks ziet.",
+  "facts": [
+    {
+      "label": "Extensies",
+      "value": "`.jpg`, `.jpeg`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`image/jpeg`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "Joint Photographic Experts Group"
+    },
+    {
+      "label": "Eerste uitgave",
+      "value": "1992"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Rasterafbeelding met verlies, zonder transparantie"
+    },
+    {
+      "label": "Standaard",
+      "value": "ISO/IEC 10918-1, ITU-T T.81"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een JPG-bestand is",
+      "paragraphs": [
+        "JPEG verdeelt een afbeelding in kleine blokken en slaat de kleuren van elk blok compact op, met minder fijne details naarmate de kwaliteit daalt. Foto's met zachte verlopen comprimeren zeer goed. Scherpe randen en tekst vertonen wazige randjes, zogenaamde artefacten.",
+        "Elke keer dat een JPG wordt geopend, gewijzigd en opnieuw opgeslagen, gaat iets meer detail verloren. Bewaar een origineel en sla je werkkopie op als PNG of PSD als je die vaak bewerkt."
+      ]
+    },
+    {
+      "h2": "Wat erin zit",
+      "list": [
+        {
+          "text": "Kleur op 8 bits per kanaal, meestal opgeslagen als helderheid plus twee kleurkanalen op lagere resolutie."
+        },
+        {
+          "text": "Geen transparantie en geen lagen."
+        },
+        {
+          "text": "Cameragegevens in EXIF: datum, camera, belichting, oriëntatie en vaak de GPS-locatie."
+        },
+        {
+          "text": "Optioneel een ingesloten kleurprofiel."
+        }
+      ]
+    },
+    {
+      "h2": "Wat de Afbeelding-app met JPG doet",
+      "paragraphs": [
+        "De Afbeelding-app opent JPG met de eigen decoder van de browser. Bestand › Opslaan als… JPEG vraagt om een kwaliteit van 1 tot 100 en toont de resulterende bestandsgrootte; het begint op 90. Gewoon Opslaan van een JPG behoudt de laatst gekozen kwaliteit daarvoor, of 92 als je er geen hebt gekozen. JPEG heeft geen transparantie, dus transparante gebieden worden op wit opgeslagen.",
+        "Als je een gewijzigde afbeelding opslaat, worden alleen de pixels geschreven: EXIF-gegevens zoals datum, camera en locatie worden verwijderd. Als je de afbeelding niet hebt gewijzigd, behoudt Opslaan het oorspronkelijke bestand."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opent en bewerkt JPG met lagen en slaat op met de gekozen kwaliteit. Slaat een JPG op als PNG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP of ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Compressie", "Transparantie", "Opent in"],
+    "rows": [
+      {
+        "label": "JPG",
+        "cells": ["Met verlies", "Nee", "Elke browser en elk programma"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Verliesvrij", "Ja", "Elke browser en elk programma"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["Met of zonder verlies", "Ja", "Actuele browsers, de meeste programma's"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["Met of zonder verlies", "Ja", "Actuele browsers, minder programma's"]
+      },
+      {
+        "label": "HEIC",
+        "cells": ["Met verlies", "Ja", "Apple-apparaten, sommige andere systemen"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Is JPG hetzelfde als JPEG?",
+      "a": "Ja. `.jpg` en `.jpeg` zijn twee schrijfwijzen van hetzelfde formaat. Oudere Windows-versies stonden maar drie letters toe, dus `.jpg` werd gangbaar."
+    },
+    {
+      "q": "Hoe verwijder ik de locatie uit een foto?",
+      "a": "Open de JPG in de Afbeelding-app, breng een willekeurige wijziging aan en sla op. Het opgeslagen bestand bevat alleen de pixels, zonder EXIF-gegevens zoals de GPS-locatie."
+    },
+    {
+      "q": "Hoe maak ik een JPG kleiner?",
+      "a": "Sla het bestand opnieuw op als JPEG met een lagere kwaliteit. **JPEG-opties** toont de bestandsgrootte terwijl je de schuifregelaar verplaatst. Met Afbeelding › Afbeeldingsgrootte… verklein je de afmetingen in pixels."
+    }
+  ],
+  "related": ["formats/png", "formats/webp", "formats/heic"]
+}

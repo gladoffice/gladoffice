@@ -1,0 +1,113 @@
+{
+  "title": "Tvorba videí s časovou osou, hudbou a titulky | GladOffice",
+  "description": "Vytvářejte krátká videa ze scén v prohlížeči: animujte text a obrázky, přidejte hudbu, efekty, hlas a titulky a exportujte MP4, WebM či GIF.",
+  "h1": "Vytvářejte animovaná videa s časovou osou a zvukem",
+  "lead": "Sestavte video ze scén s textem, obrázky, tvary a klipy, načasujte je na časové ose, přidejte hudbu, zvukové efekty, vlastní hlas a titulky a exportujte MP4 nebo WebM.",
+  "fan": ["webm", "gif", "mp4", "glad", "srt"],
+  "glance": [
+    {
+      "label": "Nové video",
+      "text": "16:9 při rozlišení 1920 × 1080. Dokud je první scéna prázdná, můžete zvolit také 9:16 nebo 1:1; volbou **Další** otevřete nastavení velikosti s poměry 4:5, 4:3 a 21:9, vždy na výšku i na šířku"
+    },
+    {
+      "label": "Délka",
+      "text": "Každá scéna od 0,5 s do 10 minut, celé video nejvýše 30 minut"
+    },
+    {
+      "label": "Export videa",
+      "text": "MP4 či WebM v 720p, 1080p nebo původní velikosti videa při 30 či 60 snímcích za sekundu; také animovaný GIF, APNG nebo WebP"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "clapperboard",
+      "title": "Scény na časové ose",
+      "text": "Scény se přehrávají za sebou. Tažením okraje scény nastavte délku a tažením bloků měňte pořadí. Časový pruh každého prvku určuje, ve které části scény se prvek zobrazí; i ten nejkratší úsek má v exportovaném videu stejné načasování jako v náhledu."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animace a přechody",
+      "text": "Efekty vstupu, zvýraznění, odchodu a smyčky se zobrazují jako úseky v řádku prvku, kde tažením měníte časování. Scény mají přechody a Automaticky animovat načasuje celou scénu za vás."
+    },
+    {
+      "glyph": "step-forward",
+      "title": "Klíčové snímky",
+      "text": "**Přidat klíčový snímek** v řádku prvku nastaví jeho polohu, měřítko, otočení, krytí, rozostření, zešikmení a ořez v místě přehrávací hlavy. Každý klíčový snímek má vlastní křivku průběhu. Prvek se mezi snímky pohybuje."
+    },
+    {
+      "glyph": "music",
+      "title": "Hudba, zvukové efekty a hlas",
+      "text": "Tři zvukové stopy: Hudba z knihovny nebo vlastního souboru, vestavěné Zvukové efekty a Hlas nahraný mikrofonem, vložený ze souboru nebo vytvořený z textu. U každého klipu lze nastavit hlasitost, náběh a doznění, smyčku a rychlost. **Ztišit při řeči** sníží hlasitost hudebního klipu, když někdo mluví."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Komentář z textu",
+      "text": "Na stopě Hlas použijte **+** › **Vytvořit komentář z textu…**. Vestavěný model Kokoro přečte scénář zvolenou rychlostí jedním z 8 čínských nebo 4 anglických hlasů. Kliknutím na **Náhled** si poslechnete začátek. **Vytvořit** vloží komentář na místo přehrávací hlavy s titulky časovanými po jednotlivých slovech."
+    },
+    {
+      "glyph": "captions",
+      "title": "Titulky",
+      "text": "Přidejte titulky na vlastní stopu nebo importujte soubor `.srt` či `.vtt`. Export podporuje oba formáty. **Styl titulků…** nastavuje písmo, velikost a barvy. Volby **Vyslovená slova** a **Následující slova** určují zvýrazňování po slovech. Titulky se napevno vloží do exportovaného videa. **Soubor titulků (.srt)** vedle něj uloží i samostatný soubor `.srt`."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Videoklipy",
+      "text": "Video umístěné ve scéně se samo přehrává, dokud je vidět. Můžete ho zkrátit, klávesou S rozdělit v místě přehrávací hlavy, ztlumit a nastavit rychlost od 0,25× do 4×, hlasitost i náběh a doznění zvuku. Přidaný zvukový soubor se místo toho umístí na stopu Hudba."
+    },
+    {
+      "glyph": "play",
+      "title": "Náhled se zvukem",
+      "text": "Space přehraje video od přehrávací hlavy se zvukem a ukazuje stejné snímky jako export."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Šablony se zvukem",
+      "text": "Začněte šablonou videa na šířku, mobilního videa nebo příběhu. Hudba, zvukové efekty i titulky se přenesou s ní."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Kompozice HTML pro vývojáře",
+      "text": "Exportujte kompozici HyperFrames (HTML) nebo projekt Remotion připravený ke spuštění a pokračujte v práci na videu jako na kódu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ukládání a export",
+      "paragraphs": [
+        "Export smíchá všechny klipy, zvukové efekty a hudební stopy do jedné zvukové stopy. Kóduje ji prohlížeč: v MP4 jako AAC, pokud to umí, jinak jako Opus. Pokud neumí kódovat žádný zvuk, video se uloží bez něj a upozornění to oznámí. Animovaný GIF nikdy nemá zvuk."
+      ]
+    },
+    {
+      "h2": "Omezení",
+      "list": [
+        {
+          "text": "Libovolný počet zvukových klipů, každý o velikosti nejvýše 50 MB."
+        },
+        {
+          "text": "Tři pevné zvukové stopy; nelze je přidávat, přejmenovávat ani měnit jejich pořadí."
+        },
+        {
+          "text": "Rychlost klipu mění také výšku tónu; protažení času bez změny výšky není dostupné."
+        },
+        {
+          "text": "Klíčování podle barvy není k dispozici. Klíčové snímky mění polohu, měřítko, otočení, krytí, rozostření, zešikmení a ořez, nikoli jiné vlastnosti, například barvy."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Je to stejná aplikace, která přehrává moje soubory MP4?",
+      "a": "Ne. Tato aplikace vytváří nová videa a ukládá je jako projekty `.glad`. Chcete-li přehrát, vystřihnout či převést existující video, otevřete je v aplikaci [Video](apps/video), která přehrává soubory."
+    },
+    {
+      "q": "Mohu zde otevřít a upravit MP4?",
+      "a": "Ne jako samostatný soubor. Vložte MP4 do scény jako klip a tam jej ořezávejte, rozdělujte a zrychlujte. Export vytvoří nové video; váš MP4 se nezmění."
+    },
+    {
+      "q": "Co se stahuje při převodu textu na mluvený komentář a jaké jazyky jsou k dispozici?",
+      "a": "Funkce předčítá čínsky a anglicky. Anglické slovo v čínském scénáři vysloví anglicky. Při prvním použití dialog oznámí stažení asi 60 MB z webu GladOffice: hlasového modelu a dat výslovnosti. Soubory zůstanou v prohlížeči pro další použití. Každý další hlas přidá asi 0,5 MB. Nástroj běží na zařízení a nepotřebuje asistenta AI ani klíč poskytovatele."
+    }
+  ],
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
+}

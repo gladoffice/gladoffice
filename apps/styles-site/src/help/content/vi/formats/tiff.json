@@ -1,0 +1,101 @@
+{
+  "title": "Tệp TIFF: định dạng, cách mở và chuyển đổi | GladOffice",
+  "description": "TIFF là định dạng ảnh linh hoạt cho quét, in và lưu trữ. Tìm hiểu nội dung, mở, sửa hoặc đổi TIFF miễn phí trong mọi trình duyệt, không tải lên.",
+  "h1": "TIFF",
+  "name": "Định dạng tệp ảnh có thẻ",
+  "lead": "TIFF là định dạng ảnh dùng cho máy quét, máy in, xuất bản và lưu trữ. Một tệp có thể chứa nhiều trang và giữ mọi chi tiết.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.tif`, `.tiff`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`image/tiff`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Aldus, nay là Adobe"
+    },
+    {
+      "label": "Phát hành lần đầu",
+      "value": "1986"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Ảnh raster được mô tả bằng thẻ, không nén hoặc có nén"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "TIFF 6.0 (1992); TIFF/EP và TIFF/IT được xây dựng trên đó"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp TIFF là gì",
+      "paragraphs": [
+        "TIFF là danh sách thẻ mô tả một hoặc nhiều ảnh: kích thước, mô hình màu, độ sâu bit và cách nén. Tính linh hoạt khiến nó trở thành định dạng phổ biến cho máy quét, fax, in ấn và kho ảnh, đồng thời là nền tảng của định dạng RAW máy ảnh như DNG.",
+        "Hầu hết trình duyệt web không hiển thị TIFF, nên tệp TIFF do máy quét hoặc nhà in gửi thường cần chuyển đổi trước khi chia sẻ."
+      ]
+    },
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "Một hoặc nhiều trang (thư mục tệp ảnh), mỗi trang có kích thước và thiết lập riêng."
+        },
+        {
+          "text": "Màu hai mức, thang xám, bảng màu, RGB hoặc CMYK, từ 1 đến 32 bit mỗi kênh."
+        },
+        {
+          "text": "Không nén, hoặc nén LZW, Deflate, PackBits, CCITT fax hay JPEG."
+        }
+      ]
+    },
+    {
+      "h2": "Ứng dụng Hình ảnh xử lý TIFF như thế nào",
+      "paragraphs": [
+        "Ứng dụng Hình ảnh đọc TIFF bằng bộ đọc riêng, được tải từ trang GladOffice lần đầu mở tệp, nên TIFF mở được trong mọi trình duyệt dù có nén hay không. Tệp nhiều trang mở ở trang lớn nhất; các trang khác không được mở. Trình chỉnh sửa làm việc ở 8 bit mỗi kênh.",
+        "Lưu thành TIFF ghi ảnh RGBA có độ trong suốt, không nén trừ khi chọn LZW hoặc Deflate ở **Nén** trong Lưu dưới dạng. Không nén giữ từng điểm ảnh nhưng tệp lớn: ảnh 4000 × 3000 px khoảng 48 MB. LZW và Deflate cũng không mất dữ liệu và cho tệp nhỏ hơn nhiều."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Mở trang lớn nhất của TIFF trong mọi trình duyệt và lưu TIFF không nén hoặc nén bằng LZW hay Deflate. Cũng có thể lưu TIFF thành PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP hoặc ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Số trang", "Nén", "Mở trong trình duyệt"],
+    "rows": [
+      {
+        "label": "TIFF",
+        "cells": ["Một hoặc nhiều", "Không nén, không mất dữ liệu hoặc JPEG", "Chỉ Safari"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Một", "Không mất dữ liệu", "Tất cả"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Nhiều", "Tùy tệp", "Tất cả, trong trình xem PDF"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "TIF có giống TIFF không?",
+      "a": "Có. `.tif` và `.tiff` là hai cách viết của cùng định dạng; ứng dụng Hình ảnh mở được cả hai. Ảnh lưu thành TIFF từ định dạng khác nhận đuôi `.tif`."
+    },
+    {
+      "q": "Ứng dụng Hình ảnh có giữ TIFF 16-bit hoặc CMYK không?",
+      "a": "Không. Ứng dụng làm việc bằng RGB ở 8 bit mỗi kênh nên TIFF 16-bit hoặc CMYK được chuyển đổi khi mở và lưu thành RGB 8-bit."
+    },
+    {
+      "q": "Tôi có thể mở TIFF trực tiếp từ máy tính không?",
+      "a": "Có. Khi GladOffice được cài làm ứng dụng web, bạn có thể dùng nó để mở tệp `.tif` và `.tiff` từ trình quản lý tệp của hệ thống."
+    }
+  ],
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
+}

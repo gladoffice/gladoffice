@@ -1,0 +1,220 @@
+{
+  "title": "Bilder kostenlos mit Ebenen im Browser bearbeiten | GladOffice",
+  "description": "Bearbeiten Sie Fotos mit Ebenen, Auswahlen, Pinseln, Retusche und Kurven. Öffnet PSD, HEIC, TIFF und AVIF. Kostenlos, ohne Upload oder Konto, auch offline.",
+  "h1": "Fotos und Bilder mit Ebenen im Browser bearbeiten",
+  "lead": "Öffnen Sie ein Foto, einen Screenshot oder eine Photoshop-Datei, bearbeiten Sie sie mit Ebenen, Auswahlen, Pinseln und Retuschewerkzeugen und speichern Sie als PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP oder ICO.",
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
+  "glance": [
+    {
+      "label": "Wird als PNG gespeichert",
+      "text": "`svg`, `heic`, `heif`, `jxl` und Kamera-RAW-Dateien (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) werden geöffnet. Speichern schreibt ein PNG neben das Original."
+    },
+    {
+      "label": "Maximale Bildgröße",
+      "text": "4096 px an der längeren Seite. Größere Bilder werden beim Öffnen verkleinert."
+    },
+    {
+      "label": "Neues Bild",
+      "text": "Auf der Startkarte legen Sie Breite und Höhe (bis 4096 px oder eine von fünf Vorgaben) sowie einen weißen oder transparenten Hintergrund fest."
+    },
+    {
+      "label": "Zoom",
+      "text": "10 % bis 3200 %. Mit Strg und dem Mausrad oder mit zwei Fingern zoomen Sie an der Zeigerposition. Strg+= und Strg+− zoomen stufenweise. Strg+0 passt das Bild ein, Strg+Alt+0 passt es an die Breite an und Strg+Alt+1 zeigt es bei 100 %."
+    },
+    {
+      "label": "Rückgängig",
+      "text": "Das Protokoll listet die letzten 100 Schritte mit ihren Namen auf. Klicken Sie auf einen Schritt, um dorthin zurückzukehren."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layers",
+      "title": "Ebenen, Masken und Ebenenstile",
+      "text": "Sie können Ebenen hinzufügen, duplizieren, umsortieren, ausblenden, gruppieren und zusammenführen. Jede Ebene hat ihre eigene Deckkraft und einen von 16 Mischmodi. Ebenen unterstützen Masken und Einstellungsebenen. Mit **Ebenenstil** fügen Sie einen Schlagschatten, eine Kontur, einen Schein nach außen oder eine Farbüberlagerung hinzu. Der Effekt passt sich jeder weiteren Bearbeitung an. Das Schloss neben dem Augensymbol schützt die Pixel und die Position einer Ebene, bis Sie sie wieder entsperren. Eine gesperrte Ebene können Sie weiterhin auswählen, ausblenden, umbenennen und in der Liste verschieben. PSD behält die Sperre bei. Mischmodus und Deckkraft der Ebene finden Sie über der Liste."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Auswahlen",
+      "text": "Zur Auswahl stehen Rechteck, Ellipse, Lasso, Polygon-Lasso, magnetisches Lasso, Farbauswahl und Schnellauswahl sowie Auswahl › Motiv auswählen. Mit dem Zeichenstift zeichnen Sie einen Pfad, den Sie als Auswahl, Füllung oder Kontur verwenden können. Mit Shift erweitern Sie die Auswahl, mit Alt ziehen Sie Bereiche ab. Die Auswahl wird im Verlauf gespeichert: Rückgängig und Wiederholen stellen den Umriss zusammen mit den Pixeln wieder her. Jede neue Auswahl lässt sich einzeln rückgängig machen."
+    },
+    {
+      "glyph": "brush",
+      "title": "Pinsel und Malwerkzeuge",
+      "text": "Pinsel, Radiergummi, Wischfinger, Füllwerkzeug, Verlauf, Weichzeichner, Scharfzeichner, Abwedler und Nachbelichter. Der Stiftdruck bestimmt die Pinselgröße. Bei den Pinselwerkzeugen zeigt der Zeiger den Umriss des Pinsels in der eingestellten Größe und Zoomstufe. Mit **Glättung** folgt der Strich dem Zeiger wie an einer Schnur und bleibt auch bei unruhiger Hand gleichmäßig. Voreingestellt sind 10 %. Bei 0 % malen Sie direkt am Zeiger. Der Strich beginnt immer dort, wo Sie ansetzen, und endet dort, wo Sie loslassen."
+    },
+    {
+      "glyph": "shapes",
+      "title": "Formebenen",
+      "text": "Rechteck, abgerundetes Rechteck, Ellipse, Polygon, Stern, Linie und Pfeil erzeugen jeweils eine neue Formebene mit Füllung und einer Kontur in der eingestellten Breite. Wählen Sie eine Formebene aus, um Füllung, Kontur, Eckenradius oder die Anzahl der Seiten oder Spitzen jederzeit in der Optionsleiste zu ändern. Beim Verschieben, Skalieren oder Drehen wird die Form aus ihrem Pfad neu gezeichnet und bleibt scharf. Mit **Form erstellen** wandeln Sie einen Pfad des Zeichenstifts in eine Formebene um. Bevor ein Werkzeug auf einer Form- oder Textebene malt, fragt es nach: Nach dem Rastern lässt sich die Ebene nicht mehr als Form oder Text bearbeiten. **Ebene › Ebene rastern** rastert die Ebene sofort."
+    },
+    {
+      "glyph": "bandage",
+      "title": "Retuschieren und Objekte entfernen",
+      "text": "Kopierstempel, Reparaturpinsel, Bereichsreparaturpinsel, Ausbessern und Inhaltsbasiert füllen. Wählen Sie einen Bereich aus. „Inhaltsbasiert füllen“ stellt ihn anhand der umgebenden Struktur in voller Auflösung wieder her."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Objekte und Bildfehler mit KI-Füllung entfernen",
+      "text": "Aktivieren Sie **KI** in den Optionen von „Inhaltsbasiert füllen“ oder beim Bereichsreparaturpinsel. Wählen Sie dann aus, was verschwinden soll, oder übermalen Sie es. Das integrierte Modell MI-GAN füllt den Bereich neu und setzt hindurchlaufende Linien und Kanten fort, die bei strukturbasierter Füllung unterbrochen werden können. Es eignet sich für kleine und mittlere Bereiche. Große Fehlstellen in großen Fotos werden weicher aufgefüllt; lassen Sie **KI** dort ausgeschaltet."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Hintergrund entfernen",
+      "text": "**Bild › Hintergrund entfernen…** öffnet einen Dialog. **Mit einem Klick entfernen** erkennt das Motiv mit dem integrierten Modell U²-Net und entfernt den Rest. **Nach Farbe** entfernt die angeklickte Farbe ohne Modell. Die Ebene behält ihre volle Auflösung. **Auswahl › Motiv auswählen** erzeugt mit demselben Modell stattdessen eine Auswahl."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Text erkennen (OCR)",
+      "text": "**Bild › Text erkennen (OCR)…** liest den Text in der Auswahl oder im ganzen Bild in einer von 21 Sprachen. Englisch wird immer mit erkannt. Kopieren Sie das Ergebnis mit einem Klick oder wählen Sie **Als Textebenen hinzufügen**, um für jede Zeile eine bearbeitbare Textebene über dem Original anzulegen. Die gewählte Sprache wird gespeichert und auch für die Texterkennung in der PDF-App voreingestellt."
+    },
+    {
+      "glyph": "move",
+      "title": "Ebenen verschieben und ausrichten",
+      "text": "Wenn Sie mit dem Verschieben-Werkzeug klicken, wählen Sie die oberste Ebene mit einem sichtbaren Pixel unter dem Zeiger. Ziehen Sie, ohne loszulassen, um sie zu verschieben. Halten Sie Ctrl (⌘ auf dem Mac) gedrückt, um stattdessen die aktive Ebene zu verschieben. Besteht eine Auswahl, verschieben Sie beim Ziehen die ausgewählten Pixel. Eine dezente Kontur zeigt, welche Ebene ein Klick auswählen würde. Der Inhalt der aktiven Ebene ist von einem Rahmen mit Griffen umgeben. Ziehen Sie zum Skalieren an einer Seite oder Ecke, zum Drehen knapp außerhalb einer Ecke. Mit Shift ziehen Sie waagerecht, senkrecht oder im Winkel von 45°. Mit Alt (Option auf dem Mac) verschieben Sie beim Ziehen eine Kopie. Ein Doppelklick auf Text öffnet ihn zur Bearbeitung. Die sechs Schaltflächen unter **Ausrichten** richten die Ebene an der Auswahl aus, ohne Auswahl an der Arbeitsfläche."
+    },
+    {
+      "glyph": "clipboard-paste",
+      "title": "Einfügen, Ansicht verschieben und scrollen",
+      "text": "Ein eingefügtes Bild wird zur aktiven Ebene. Liegt es außerhalb des sichtbaren Bereichs, verschiebt sich die Ansicht, bis das Bild zu sehen ist. Was Sie in diesem Editor kopieren, wird wieder an derselben Position eingefügt. **Bearbeiten › An Originalposition einfügen** (Ctrl+Shift+V) behält diese Koordinaten in jedem Bild bei. Hand und Zoom finden Sie in der unteren Leiste neben der Zoomsteuerung; mit H und Z wählen Sie die Werkzeuge weiterhin aus. Ist das Bild nicht vollständig zu sehen, zeigen Bildlaufleisten auf der Arbeitsfläche Ihre Position an. Damit können Sie den Ausschnitt verschieben."
+    },
+    {
+      "glyph": "crop",
+      "title": "Zuschneiden, drehen, Größe ändern und verformen",
+      "text": "Schneiden Sie mit freiem oder festem Seitenverhältnis zu und richten Sie das Bild um bis zu 45° gerade. **Bild › Drehen mit Winkelangabe…** dreht das Bild um einen beliebigen Winkel und vergrößert die Arbeitsfläche passend. Mit Bildgröße…, Arbeitsflächengröße… und Arbeitsfläche an Inhalt anpassen legen Sie die Abmessungen fest. Beim Verschieben-Werkzeug skaliert und dreht **Transformieren** (Ctrl+Alt+Shift+T) die Ebene bezogen auf ihren eigenen Inhalt. Shift erhält die Proportionen. Ziehen Sie mit Ctrl (⌘ auf dem Mac) an einer Ecke, um die Ebene zu verzerren. Mit **Verformen** biegen Sie sie anhand eines Gitters. Filter › Verflüssigen kann Bereiche verschieben, verwirbeln, zusammenziehen und aufblähen."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Farbkorrekturen und Filter",
+      "text": "Das Menü Bild bietet Helligkeit/Kontrast, Farbton/Sättigung, Gradationskurven, Tonwertkorrektur, Farbbalance, Schwarzweiß, Fotofilter, Kanalmixer, selektive Farbkorrektur, Temperatur und Tönung, HSL nach Farbe, Schwellenwert, Verlaufsumsetzung, Farben umkehren und Sättigung verringern, jeweils mit Live-Vorschau. Die meisten Korrekturen lassen sich auch als Einstellungsebenen anwenden und später ändern. Im Menü Filter finden Sie Weichzeichner, Unscharf maskieren, Hochpass, Rauschen, Median, Verpixeln, Relief und Kanten finden. In der Optionsleiste und in den Dialogen für Korrekturen, Filter und Ebenenstile ist jeder Regler mit Zahlenwert zugleich ein Eingabefeld, in dem auch die Einheit steht. Geben Sie einen Wert ein oder nutzen Sie den Regler unter dem Feld. Er ist sichtbar, solange das Feld den Fokus hat."
+    },
+    {
+      "glyph": "type",
+      "title": "Text",
+      "text": "Klicken Sie, um waagerecht oder von oben nach unten zu schreiben, mit Kontur und Schatten. Markieren Sie einzelne Zeichen, um Schriftart, Größe, Fettdruck, Kursivschrift, Unterstreichung oder Farbe nur für diese Zeichen zu ändern. **Schriftart** öffnet dieselbe Schriftauswahl wie im SVG-Vektoreditor: Sie können alle Schriften von GladOffice und Ihrem Gerät durchsuchen. Das Textfeld bleibt offen, während Sie die Optionen ändern. Der Text wird zu einer Textebene, die Sie mit dem Textwerkzeug erneut bearbeiten können, auch nach dem Skalieren, Drehen oder Spiegeln."
+    },
+    {
+      "glyph": "film",
+      "title": "Animierte GIF, APNG und WebP",
+      "text": "Eine Animation öffnet sich als Leiste mit Einzelbildern unter der Arbeitsfläche, jeweils mit der Anzeigedauer in ms. Sie können die Animation abspielen, die **Zwiebelhaut** einschalten, Einzelbilder durch Ziehen umsortieren, hinzufügen, überspringen oder löschen und die Wiederholung einstellen. Ebenen außerhalb der Einzelbilder erscheinen in jedem Einzelbild. **Animation erstellen** wandelt Ihre Ebenen in Einzelbilder um."
+    },
+    {
+      "glyph": "images",
+      "title": "Bildbibliothek",
+      "text": "Unter Datei › Neu aus der Bildbibliothek… können Sie die GladOffice-Bildbibliothek nach Thema, Stil oder Farbe durchsuchen oder ihre Themengruppen durchsehen. Das gewählte Bild öffnet sich in einem neuen Tab. Mit der Schaltfläche **Bildbibliothek** oder dem Befehl Bild › Aus der Bildbibliothek einfügen legen Sie das Bild als neue Ebene an."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Photoshop-Dateien öffnen",
+      "list": [
+        {
+          "text": "Eine [PSD](formats/psd)-Datei öffnet sich mit ihren Ebenen, Gruppen, Masken, Füllmethoden und Einstellungsebenen. Die beim Speichern ausgewählte Ebene ist aktiv."
+        },
+        {
+          "text": "Photoshop-Textebenen öffnen sich als bearbeitbarer Text. Jeder Abschnitt behält seine Schriftart, Größe, Fett- und Kursivformatierung, Unterstreichung und Farbe. Auch skalierter, gedrehter oder gespiegelter Text erscheint an seiner bisherigen Position und bleibt bearbeitbar."
+        },
+        {
+          "text": "Formebenen mit einfarbiger Füllung oder Kontur öffnen sich als Formebenen. Rechtecke, abgerundete Rechtecke und Ellipsen behalten ihren Formtyp. Andere Formen werden als Pfade mit demselben Erscheinungsbild importiert."
+        },
+        {
+          "text": "Schlagschatten, Kontur, Schein nach außen und Farbüberlagerung werden als Ebenenstile geöffnet. Andere Effekte wie Schatten nach innen, abgeflachte Kanten oder Verlaufsüberlagerung werden nicht dargestellt und gehen beim Speichern verloren."
+        }
+      ]
+    },
+    {
+      "h2": "Speichern und exportieren",
+      "list": [
+        {
+          "text": "Unter „Speichern unter“ sehen Sie die Optionen des gewählten Formats und die resultierende Dateigröße, bevor Sie die Datei speichern."
+        },
+        {
+          "text": "[PNG](formats/png) erhält die Transparenz und ist bei voller Farbtiefe verlustfrei. Mit **Farben** können Sie die Palette von 256 auf bis zu 16 Farben verkleinern und auf Wunsch **Dithering** verwenden. Eine als PNG gespeicherte Animation wird zu einer APNG-Datei."
+        },
+        {
+          "text": "Für [JPEG](formats/jpg), [WebP](formats/webp) und [AVIF](formats/avif) können Sie eine Qualität von 1 bis 100 wählen. Die Voreinstellung ist 90, bei AVIF 60. JPEG wird mit weißem Hintergrund gespeichert, weil es keine Transparenz unterstützt. Für WebP gibt es außerdem die Option **Verlustfrei**."
+        },
+        {
+          "text": "Für AVIF und verlustfreies WebP verwendet GladOffice in jedem Browser eigene Encoder. Verlustbehaftetes WebP verwendet den Encoder des Browsers."
+        },
+        {
+          "text": "Beim Speichern als [PSD](formats/psd) bleiben all diese Elemente erhalten: Text als Photoshop-Textebenen, Formen als Vektorformebenen. Für andere Programme wird eine auf eine Ebene reduzierte Kopie mitgespeichert. Der Schatten eines Texts wird nur in den Pixeln gespeichert und lässt sich nach dem erneuten Öffnen nicht mehr einstellen. Alle anderen Formate außer GIF speichern das Bild so, wie Sie es sehen, mit zusammengeführten Ebenen."
+        },
+        {
+          "text": "[GIF](formats/gif) behält Anzeigedauer und Wiederholungsanzahl einer Animation bei. Jedes Einzelbild hat 16 bis 256 Farben, auf Wunsch mit Dithering. Aus einem Bild mit normalen Ebenen wird ein GIF mit Wiederholung und je einem Einzelbild pro sichtbarer Ebene. Datei › Ebenen als Bilder exportieren… speichert jede Ebene als PNG in einer ZIP-Datei."
+        },
+        {
+          "text": "[TIFF](formats/tiff) wird unkomprimiert gespeichert, sofern Sie unter **Komprimierung** nicht LZW oder Deflate wählen."
+        },
+        {
+          "text": "[ICO](formats/ico) enthält das Bild mit 16, 32, 48 und 256 px, jeweils in ein Quadrat eingepasst. [BMP](formats/bmp) ist unkomprimiert mit 32-Bit. TGA hat 32-Bit oder ohne Transparenz 24-Bit und nutzt Lauflängenkodierung."
+        }
+      ]
+    },
+    {
+      "h2": "Zusammenspiel mit anderen Apps",
+      "list": [
+        {
+          "text": "Mit **Bild bearbeiten** öffnen Sie für Bilder in den Apps Dokument, Tabelle, Präsentation, Design, Website & App und PDF denselben Editor. **In neuem Tab öffnen** setzt die Bearbeitung in einem Bild-Tab fort. Dort übernimmt „Speichern“ das bearbeitete Bild wieder am ursprünglichen Ort."
+        }
+      ]
+    },
+    {
+      "h2": "Browserunterstützung",
+      "list": [
+        {
+          "text": "HEIC öffnet sich in Safari sowie in Chrome oder Edge unter Windows oder macOS. Firefox und die meisten Linux-Browser können es nicht öffnen."
+        },
+        {
+          "text": "Safari hat keinen WebP-Encoder. Deshalb fehlt WebP dort unter „Speichern unter“, und ein bearbeitetes WebP wird als PNG neben der Originaldatei gespeichert."
+        },
+        {
+          "text": "JPEG XL lässt sich nur öffnen, wenn der Browser das Format decodieren kann. Das gilt heute für die aktuellen Versionen von Safari, Chrome und Firefox."
+        },
+        {
+          "text": "KI-Füllung und „Mit einem Klick entfernen“ nutzen auf der Grafikkarte WebGPU, sofern der Browser es unterstützt. Andernfalls laufen sie über WebAssembly, was langsamer ist."
+        }
+      ]
+    },
+    {
+      "h2": "Grenzen",
+      "list": [
+        {
+          "text": "Der Editor arbeitet mit 8 Bit je Farbkanal. Ein 16-Bit-PNG, -TIFF oder -PSD öffnet sich mit 8 Bit."
+        },
+        {
+          "text": "Ein geändertes Bild wird nur mit seinen Pixeln gespeichert. Kameradaten, Standort und Farbprofile werden nicht geschrieben. Ein unverändertes Bild wird wie die Originaldatei gespeichert."
+        },
+        {
+          "text": "Animierte AVIF-Dateien öffnen sich mit ihrem ersten Einzelbild."
+        },
+        {
+          "text": "Eine Kamera-RAW-Datei öffnet sich als das von der Kamera darin gespeicherte Vorschaubild, nicht mit den vollständigen RAW-Daten. Der Editor weist darauf hin."
+        },
+        {
+          "text": "Die Texterkennung funktioniert am besten mit gedrucktem Text. Unscharfer, kleiner oder handgeschriebener Text und Texte in einer anderen als der ausgewählten Sprache liefern schlechtere Ergebnisse."
+        }
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Das Öffnen von OpenEXR- und Radiance-HDR-Bildern ist in Vorbereitung.",
+      "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "Was laden KI-Füllung, „Hintergrund entfernen“ und „Text erkennen“ herunter, und woher stammen die Dateien?",
+      "a": "Jedes Werkzeug lädt seine Dateien beim ersten Einsatz einmal von der Website von GladOffice herunter und speichert sie auf Ihrem Gerät, damit es ohne Verbindung funktioniert. „Mit einem Klick entfernen“ lädt etwa 5 MB (das 2,4 MB große Modell U²-Net und seine Laufzeitumgebung), die KI-Füllung etwa 14 MB für das Modell MI-GAN und dieselbe Laufzeitumgebung. „Text erkennen“ lädt die Texterkennungssoftware und die Datei für die gewählte Sprache, jeweils etwa 0,4 bis 3 MB. Ein Fortschrittsbalken zeigt den Download an."
+    },
+    {
+      "q": "Brauchen die KI-Werkzeuge einen Schlüssel eines KI-Anbieters?",
+      "a": "Nein. KI-Füllung, „Mit einem Klick entfernen“, „Motiv auswählen“ und „Text erkennen“ führen in GladOffice integrierte Modelle auf Ihrem Gerät aus. Der KI-Assistent ist davon unabhängig: Er funktioniert nur mit Ihrem eigenen Anbieterschlüssel oder einem verbundenen Agenten und bleibt bis dahin ausgeblendet."
+    },
+    {
+      "q": "Wann sollte ich die KI-Füllung statt „Inhaltsbasiert füllen“ verwenden?",
+      "a": "Aktivieren Sie **KI**, wenn das zu entfernende Objekt Linien oder Kanten kreuzt, etwa eine Person vor einem Zaun. Lassen Sie die Option bei kleinen Flecken und bei großen strukturierten Flächen wie Gras oder Kies aus. Dort behält die strukturbasierte Füllung die volle Auflösung bei, während das Modell einen quadratischen Ausschnitt mit 512 px Seitenlänge um den Bereich verarbeitet."
+    }
+  ],
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
+}

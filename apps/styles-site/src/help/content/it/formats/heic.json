@@ -1,0 +1,103 @@
+{
+  "title": "File HEIC: cos'è e come aprirlo ovunque | GladOffice",
+  "description": "HEIC è il formato foto degli iPhone. Scopri perché molti computer non lo aprono, quali browser lo fanno e come convertirlo in JPG o PNG sul dispositivo.",
+  "h1": "HEIC",
+  "name": "High Efficiency Image File Format (HEIF) con HEVC",
+  "lead": "HEIC è il formato in cui iPhone e iPad salvano le foto. I file pesano circa metà di un JPG di qualità simile, ma molti computer e siti non li aprono.",
+  "facts": [
+    {
+      "label": "Estensioni",
+      "value": "`.heic`, `.heif`"
+    },
+    {
+      "label": "Tipi di media",
+      "value": "`image/heic`, `image/heif`"
+    },
+    {
+      "label": "Creato da",
+      "value": "MPEG (ISO/IEC JTC 1/SC 29); Apple l'ha reso predefinito su iPhone"
+    },
+    {
+      "label": "Su iPhone da",
+      "value": "iOS 11, 2017"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Immagini compresse HEVC in un contenitore ISO base media"
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 23008-12"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file HEIC",
+      "paragraphs": [
+        "HEIF è un contenitore di immagini e HEIC è un HEIF con immagini compresse in HEVC, il codec video H.265. Una foto iPhone è di solito una griglia di riquadri che compongono l'immagine completa, più miniatura, dati EXIF e talvolta mappa di profondità o altre immagini aggiuntive.",
+        "HEVC è coperto da brevetti, quindi non tutti i sistemi includono un decodificatore. I dispositivi Apple aprono HEIC ovunque. Windows richiede un'estensione e la maggior parte dei sistemi Linux e Firefox non ne hanno uno."
+      ]
+    },
+    {
+      "h2": "Quali browser aprono HEIC",
+      "paragraphs": [
+        "Safari apre HEIC direttamente. In Chrome ed Edge su Windows e macOS, l'app Immagine legge il contenitore HEIC con il proprio lettore e passa i riquadri al decodificatore video del browser, che usa il supporto HEVC del sistema. Firefox e la maggior parte dei browser Linux non aprono HEIC e l'app lo segnala: \"Apri l'immagine in Safari oppure in Chrome o Edge su Windows o macOS.\"",
+        "GladOffice non include un proprio decodificatore HEVC. Quelli disponibili sono sotto licenza LGPL, che il progetto non include."
+      ]
+    },
+    {
+      "h2": "Cosa fa l'app Immagine con HEIC",
+      "list": [
+        {
+          "text": "Apre l'immagine principale a grandezza piena, fino a 4096 px sul lato più lungo, con riquadri uniti e rotazione, riflessione e ritaglio della foto applicati."
+        },
+        {
+          "text": "Non scrive HEIC. Salva scrive un PNG accanto all'originale; File › Salva con nome offre JPEG e gli altri formati."
+        },
+        {
+          "text": "I dati EXIF come data, fotocamera e posizione non vengono scritti nel nuovo file."
+        },
+        {
+          "text": "Movimento Live Photo, mappe di profondità e altre immagini nel file non vengono aperti."
+        },
+        {
+          "text": "L'immagine viene modificata a 8 bit per canale, quindi HDR e ampia gamma cromatica non vengono mantenuti."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Apre HEIC in Safari e in Chrome o Edge su Windows o macOS e lo salva in PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP o ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Codec", "Dimensioni per la stessa foto", "Si apre in"],
+    "rows": [
+      {
+        "label": "HEIC",
+        "cells": ["HEVC", "Circa metà di JPG", "Dispositivi Apple, Safari, alcuni sistemi"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["JPEG", "Riferimento", "Ovunque"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["AV1", "Circa metà di JPG o meno", "Browser attuali"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Come impedisco all'iPhone di scattare foto HEIC?",
+      "a": "Su iPhone, apri Impostazioni › Fotocamera › Formati e scegli Più compatibile. Le nuove foto saranno salvate in JPG."
+    },
+    {
+      "q": "Posso aprire HEIC dal gestore file?",
+      "a": "Sì, dopo aver installato GladOffice come app web: registra `.heic` e `.heif` per aprirli con l'app."
+    }
+  ],
+  "related": ["formats/jpg", "formats/avif", "formats/png"]
+}

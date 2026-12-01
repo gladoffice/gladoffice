@@ -1,0 +1,120 @@
+{
+  "title": "Sửa PowerPoint miễn phí trong trình duyệt | GladOffice",
+  "description": "Mở, sửa, trình chiếu PPTX, PPT, ODP và Keynote trong trình duyệt. Ghi chú, Chế độ xem Người thuyết trình, hoạt ảnh, xuất PDF và video. Không tải lên.",
+  "h1": "Tạo, sửa và trình chiếu trong trình duyệt",
+  "lead": "Mở tệp PowerPoint, OpenDocument và Keynote, chỉnh sửa, trình chiếu kèm ghi chú và xuất PDF, ảnh, video hoặc trang web.",
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
+  "glance": [
+    {
+      "label": "Lưu dưới dạng",
+      "text": "Tệp PowerPoint giữ loại riêng (`.pptx`, `.pptm` hoặc `.ppsx`); `.ppt` và `.odp` có qua bộ chuyển đổi văn phòng"
+    },
+    {
+      "label": "Định dạng cũ",
+      "text": "`.ppt`, `.odp` và `.key` mở qua bộ chuyển đổi văn phòng khoảng 35 MB, tải khi bạn cần lần đầu"
+    },
+    {
+      "label": "Mẫu",
+      "text": "Mẫu bản trình bày có sẵn trong bảng Mẫu; thẻ Bản trình bày trên Trang chủ hiển thị số lượng"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-check",
+      "title": "Lưu lại vào tệp gốc",
+      "text": "Khi lưu `.pptx`, trang chiếu và đối tượng chưa đổi giữ nguyên từng byte. Trang chiếu cái, bố cục, chủ đề, biểu đồ, SmartArt, phương tiện và đối tượng nhúng được bảo toàn qua lần mở-lưu."
+    },
+    {
+      "glyph": "panel-left",
+      "title": "Dải trang chiếu và ghi chú diễn giả",
+      "text": "Ảnh thu nhỏ đánh số nằm bên trái; kéo để đổi thứ tự, nhân bản hoặc xóa trang chiếu. Ngăn ghi chú dưới trang chiếu chứa ghi chú diễn giả và được lưu cùng bản trình bày."
+    },
+    {
+      "glyph": "presentation",
+      "title": "Chế độ xem Người thuyết trình",
+      "text": "Trình chiếu hiển thị trang hiện tại và tiếp theo, ghi chú, số trang và thời gian đã qua; khán giả xem trang chiếu trong cửa sổ thứ hai."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Bút, laser và màn hình trống",
+      "text": "Khi trình chiếu, vẽ bằng bút, chỉ bằng con trỏ laser hoặc làm trống màn hình bằng B hay W. Bạn cũng có thể tập dượt thời gian trình chiếu và tạo trình chiếu tùy chỉnh."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Hoạt ảnh, chuyển tiếp và Biến hình",
+      "text": "Thêm hoạt ảnh xuất hiện, nhấn mạnh, biến mất, đường chuyển động, chuyển trang và Biến hình, giúp di chuyển đối tượng tương ứng từ trang này sang trang tiếp theo."
+    },
+    {
+      "glyph": "table",
+      "title": "Bảng, biểu đồ, SmartArt và phương trình",
+      "text": "Chèn bảng, biểu đồ, sơ đồ SmartArt như Quy trình cơ bản và Sơ đồ tổ chức, cùng phương trình gõ bằng LaTeX."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Trang chiếu cái và bố cục",
+      "text": "Nút **Trang chiếu cái** trên thanh trạng thái mở trang chiếu cái và các bố cục thay cho các trang chiếu. Khi đóng chế độ này, các trang chiếu áp dụng thay đổi. Lưu làm mẫu giữ giao diện của bản trình bày trong Mẫu của tôi."
+    },
+    {
+      "glyph": "film",
+      "title": "Video và GIF động",
+      "text": "Xuất bản trình bày thành video MP4 hoặc WebM để phát hiệu ứng động và chuyển cảnh như khi trình chiếu. Âm thanh, nhạc nền và âm thanh từ các đoạn được trộn vào rãnh âm thanh của video. Ảnh động GIF, APNG hoặc WebP giữ chuyển động nhưng không có âm thanh."
+    },
+    {
+      "glyph": "file-text",
+      "title": "Tài liệu phát tay và ảnh trang chiếu",
+      "text": "Xuất **Tài liệu phát tay (Word)** để có `.docx` với ảnh từng trang bên cạnh ghi chú diễn giả. PNG hoặc JPG của mọi trang nằm trong một ZIP gồm ảnh đánh số. Xem [PowerPoint sang tài liệu phát tay Word](convert/pptx-to-docx)."
+    },
+    {
+      "glyph": "printer",
+      "title": "In tài liệu phát tay và trang ghi chú",
+      "text": "In toàn trang chiếu, trang ghi chú, dàn ý hoặc tài liệu phát tay với 1, 2, 3, 4, 6 hoặc 9 trang chiếu mỗi tờ."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Ảnh, nhận xét và Tìm và thay thế",
+      "text": "Bạn có thể nhận xét trên trang chiếu và tìm hoặc thay văn bản trong cả bản trình bày. Thanh công cụ ảnh có **Xóa nền**, trong đó Xóa bằng một lần bấm dùng U²-Net để tìm chủ thể. Mô hình AI chạy trên thiết bị (khoảng 5 MB, chỉ tải một lần từ trang GladOffice). **Chỉnh sửa ảnh** mở [ứng dụng Ảnh](apps/image) trên trang chiếu."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Kiểm tra và xóa dữ liệu ẩn",
+      "text": "**Tệp › Kiểm tra tài liệu…** liệt kê những gì tệp PowerPoint chứa ngoài các trang chiếu: tên tác giả và các thuộc tính khác, chú thích, trang chiếu ẩn, ghi chú của diễn giả, XML tùy chỉnh và vị trí ghi trong ảnh. Chọn những mục cần bỏ rồi nhấn Xóa trước khi gửi bản trình bày. Trang chiếu ẩn chỉ bị xóa nếu bạn đánh dấu trang đó."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Ảnh liên kết không được tải",
+      "text": "Mở bản trình bày không tải gì từ trang khác, kể cả ảnh hoặc video chỉ được liên kết."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mở tệp PowerPoint",
+      "paragraphs": [
+        "`.pptx` mở thẳng vào trình chỉnh sửa. Nếu có gì hơi khác sau khi nhập, thanh phía trên trang chiếu báo rõ; **Chi tiết** liệt kê thay đổi theo từng trang. Phông ứng dụng không có cũng được nêu ở đó. Calibri, Cambria, Arial, Times New Roman và Courier New được vẽ bằng phông có cùng kích thước đo.",
+        "Đối tượng trình chỉnh sửa chưa sửa được, như một số biểu đồ, SmartArt không có hình vẽ lưu sẵn và đối tượng nhúng, hiển thị bằng ảnh đã lưu và giữ nguyên từng byte khi lưu."
+      ]
+    },
+    {
+      "h2": "Lưu và xuất",
+      "paragraphs": [
+        "Bản trình bày mới lưu thành `.glad`, định dạng GladOffice giữ mọi khả năng của trình chỉnh sửa. Bản mở từ PowerPoint lưu thành PowerPoint. Bạn luôn có thể xuất định dạng còn lại: PowerPoint từ Tệp › Xuất thiết kế, hoặc **Tệp dự án** cho `.glad`.",
+        "Một số thứ chỉ có trong `.glad`: chẳng hạn độ đậm phông ngoài thường và đậm, hay hoạt ảnh máy đánh chữ, sẽ thành hiệu ứng quét trong PowerPoint. Khi xuất, ứng dụng báo số thành phần không ghi được.",
+        "Video MP4 xuất ra dùng âm thanh AAC nếu trình duyệt mã hóa được, nếu không thì dùng Opus."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Chế độ xem Người thuyết trình cần hai màn hình không?",
+      "a": "Không, nhưng được thiết kế cho hai màn hình. Góc xem khán giả mở trong cửa sổ riêng; kéo sang máy chiếu rồi nhấn F ở đó để toàn màn hình."
+    },
+    {
+      "q": "Khán giả có thể nhập số vào trang chiếu không?",
+      "a": "Có. Trong bảng Phần tử, nhóm **Tương tác** cho phép thêm **Ô nhập số** và **Kết quả tính toán**; công thức tính dùng tên các ô nhập, chẳng hạn như `price * qty`. Ở chế độ Trình chiếu, khi bạn nhập số vào một ô, mọi kết quả đều cập nhật ngay, kể cả trên các trang chiếu sau và trong Chế độ xem Người thuyết trình. Khi xuất sang ảnh, PDF hoặc PowerPoint, kết quả hiển thị theo giá trị mặc định; khi xuất sang HTML, kết quả vẫn thay đổi theo số được nhập."
+    },
+    {
+      "q": "Làm cách nào để thoát toàn màn hình mà không kết thúc trình chiếu?",
+      "a": "Trong Chrome và Edge, nhấn giữ Esc để thoát toàn màn hình và tiếp tục trình chiếu trong cửa sổ. Nhấn nhanh Esc để kết thúc trình chiếu; nếu đang nhập số, thao tác này chỉ đưa bạn ra khỏi ô nhập. Trong Firefox và Safari, nhấn Esc luôn thoát toàn màn hình và cũng kết thúc trình chiếu, trừ khi con trỏ đang ở trong ô nhập số."
+    }
+  ],
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
+}

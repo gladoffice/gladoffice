@@ -1,0 +1,100 @@
+{
+  "title": "Berkas WAV: cara membuka dan mengonversinya | GladOffice",
+  "description": "WAV memuat audio tanpa kompresi untuk merekam dan mengedit. Kenali isinya, edit gratis di browser, lalu konversi ke MP3, FLAC, M4A, atau OGG.",
+  "h1": "WAV",
+  "name": "Waveform Audio File Format",
+  "lead": "WAV adalah audio sederhana tanpa kompresi. Setiap sampel disimpan apa adanya, sehingga tidak ada yang hilang dan ukuran berkas besar.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.wav`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`audio/wav`, juga `audio/x-wav` dan `audio/wave`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Microsoft dan IBM"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Wadah RIFF, biasanya berisi sampel PCM tanpa kompresi"
+    },
+    {
+      "label": "Ukuran",
+      "value": "Sekitar 10 MB per menit untuk stereo berkualitas CD"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas WAV",
+      "paragraphs": [
+        "WAV menyimpan suara sebagai daftar angka panjang, satu per sampel dan kanal. Suara kualitas CD memiliki 44,100 sampel per detik dalam dua kanal, masing-masing 16 bit. Rekaman studio sering memakai 24 bit dan 48 kHz atau lebih.",
+        "Karena tidak dikompresi, semua program dapat membacanya dan pengeditan tidak menghilangkan data. Karena itu perekam dan editor memakai WAV; WAV dikonversi ke MP3 atau FLAC sebelum dibagikan."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "Header `RIFF`, lalu blok `fmt ` berisi pengodean, kanal, laju sampel, dan bit per sampel."
+        },
+        {
+          "text": "Blok `data` berisi sampel, dengan kanal disisipkan berselang-seling."
+        },
+        {
+          "text": "Terkadang blok lain, seperti `LIST` dengan judul dan artis, atau titik penanda."
+        },
+        {
+          "text": "Ukuran berupa angka 32-bit, sehingga WAV standar dibatasi 4 GB."
+        }
+      ]
+    },
+    {
+      "h2": "WAV yang dibaca dan ditulis GladOffice",
+      "paragraphs": [
+        "Aplikasi Audio membaca WAV sendiri: PCM integer 8, 16, 24, dan 32-bit, floating point 32 dan 64-bit, serta header extensible. Pengodean lain seperti ADPCM atau µ-law dikirim ke decoder browser yang mungkin dapat membukanya atau tidak.",
+        "Aplikasi menulis PCM 16-bit atau 24-bit dengan semua kanal pada laju sampel asli berkas. WAV 24-bit, 32-bit, atau titik mengambang disimpan sebagai 24-bit. WAV 8-bit atau 16-bit disimpan sebagai 16-bit. Label dipertahankan sebagai titik isyarat beserta teks dan durasi rentangnya. Titik isyarat dalam WAV yang dibuka ditampilkan sebagai label. Data `LIST` lainnya, seperti judul, tidak ditulis."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Membuka dan menyimpan WAV; format ini dipakai untuk rekaman baru atau berkas yang tidak dapat ditulis kembali dalam format asal."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kompresi", "Ukuran stereo satu menit kualitas CD", "Cocok untuk"],
+    "rows": [
+      {
+        "label": "WAV",
+        "cells": ["Tidak ada", "Sekitar 10 MB", "Perekaman dan pengeditan"]
+      },
+      {
+        "label": "FLAC",
+        "cells": [
+          "Tanpa kehilangan data",
+          "Sering sekitar separuh WAV, bergantung pada suara",
+          "Mempertahankan salinan sempurna"
+        ]
+      },
+      {
+        "label": "MP3",
+        "cells": [
+          "Dengan kehilangan data",
+          "Sekitar 1.4 MB pada 192 kbit/s",
+          "Berbagi dan memutar di mana saja"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/flac", "formats/mp3", "formats/ogg"],
+  "faq": [
+    {
+      "q": "Sebaiknya memilih WAV 16-bit atau 24-bit?",
+      "a": "16-bit berkualitas CD dan diputar di mana saja. Pilih 24-bit untuk rekaman yang masih akan diproses atau jika sumbernya 24-bit. Simpan Sebagai menawarkan keduanya sebagai **Audio WAV, 16-bit** dan **Audio WAV, 24-bit**."
+    }
+  ]
+}

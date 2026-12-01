@@ -1,0 +1,91 @@
+{
+  "title": "Tệp CBZ là gì, cách đọc và chuyển đổi | GladOffice",
+  "description": "CBZ là truyện tranh: ZIP chứa ảnh các trang. Đọc CBZ từng trang trong trình duyệt, chuyển sang PDF, EPUB hoặc AZW3. Miễn phí, không tải lên.",
+  "h1": "CBZ",
+  "name": "Tệp lưu trữ ZIP truyện tranh",
+  "lead": "CBZ là truyện tranh hoặc manga: ZIP chứa ảnh các trang, đọc theo thứ tự tên tệp.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.cbz`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/vnd.comicbook+zip`"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "ZIP chứa JPEG, PNG hoặc ảnh khác, mỗi trang một ảnh"
+    },
+    {
+      "label": "Liên quan",
+      "value": "CBR (RAR), CB7 (7z), CBT (TAR)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp CBZ là gì",
+      "paragraphs": [
+        "CBZ là ZIP thông thường với phần mở rộng khác. Mỗi trang là một ảnh; trình đọc hiển thị theo thứ tự tên, nên thường đặt `001.jpg`, `002.jpg` và tiếp tục. Một số CBZ thêm `ComicInfo.xml` chứa bộ truyện, số tập và tác giả.",
+        "Các chữ khác chỉ loại tệp lưu trữ khác: CBR là RAR, CB7 là 7z, CBT là TAR."
+      ]
+    },
+    {
+      "h2": "GladOffice đọc CBZ thế nào",
+      "list": [
+        {
+          "text": "[Ứng dụng Sách điện tử](apps/ebook) hiển thị một ảnh mỗi trang, theo tên với số được tính như số, nên `page2` đứng trước `page10`."
+        },
+        {
+          "text": "Trang có thể là JPEG, PNG, GIF, BMP, WebP, SVG hoặc AVIF. Phần mở rộng được so khớp bằng chữ thường, nên ảnh tên `PAGE01.JPG` bị bỏ qua."
+        },
+        {
+          "text": "Trang đầu là bìa; tên tệp là tiêu đề. Không đọc `ComicInfo.xml`."
+        },
+        {
+          "text": "Không mở CBR."
+        }
+      ]
+    },
+    {
+      "h2": "Chuyển đổi truyện tranh",
+      "paragraphs": [
+        "Tệp › Lưu dưới dạng… chuyển CBZ thành PDF, EPUB bố cục cố định hoặc AZW3, mỗi loại một ảnh mỗi trang. Không có tùy chọn Word hay **Chỉnh sửa dưới dạng tài liệu** cho truyện tranh vì không có văn bản để sửa."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "Hiển thị truyện từng trang, lưu thành PDF, EPUB hoặc AZW3, một ảnh mỗi trang."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Tệp lưu trữ bên trong", "Mở trong GladOffice"],
+    "rows": [
+      {
+        "label": "CBZ",
+        "cells": ["ZIP", "Có"]
+      },
+      {
+        "label": "CBR",
+        "cells": ["RAR", "Không"]
+      },
+      {
+        "label": "CB7",
+        "cells": ["7z", "Không"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Không có, các trang trong một tài liệu", "Có, trong ứng dụng PDF"]
+      }
+    ]
+  },
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
+  "faq": [
+    {
+      "q": "Làm sao xem các tệp bên trong CBZ?",
+      "a": "`.cbz` luôn mở trong ứng dụng Sách điện tử. Để xem ảnh như các tệp, đổi đuôi một bản sao thành `.zip` rồi mở trong [ứng dụng Tệp nén](apps/archive)."
+    }
+  ]
+}

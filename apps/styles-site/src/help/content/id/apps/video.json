@@ -1,0 +1,95 @@
+{
+  "title": "Putar dan konversi video MP4, WebM, atau GIF | GladOffice",
+  "description": "Putar MP4, WebM, MOV, M4V di browser. Potong bagian, simpan bingkai PNG, dan konversi ke WebM, MP4, atau GIF animasi. Gratis, tanpa unggah atau akun.",
+  "h1": "Putar, potong, dan konversi video di browser",
+  "lead": "Buka video, telusuri bingkai demi bingkai, tandai bagian yang diperlukan, lalu simpan sebagai WebM, MP4, atau GIF animasi.",
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
+  "glance": [
+    {
+      "label": "Dokumen baru",
+      "text": "Tidak ada. Aplikasi Video membuka berkas; tautannya meminta Anda memilih berkas"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "play",
+      "title": "Putar dengan pemutar bawaan browser",
+      "text": "Putar dan jeda, cari posisi pada linimasa, ubah kecepatan dari 0.25× hingga 2×, atur volume atau bisukan, dan tonton dalam layar penuh."
+    },
+    {
+      "glyph": "step-forward",
+      "title": "Telusuri bingkai demi bingkai",
+      "text": "**Frame sebelumnya** dan **Frame berikutnya** berpindah satu bingkai. Durasi bingkai diukur saat video diputar jika browser melaporkannya; jika tidak, satu bingkai adalah 1/30 dtk."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Potong sebagian",
+      "text": "**Tetapkan awal** dan **Tetapkan akhir** menandai bagian pada waktu saat ini, yang ditampilkan di linimasa. Simpan Sebagai kemudian hanya menulis bagian itu. **Hapus bagian** mengembalikan seluruh video."
+    },
+    {
+      "glyph": "camera",
+      "title": "Simpan frame sebagai PNG",
+      "text": "**Simpan frame sebagai PNG** menyimpan bingkai di layar pada ukuran piksel penuh video. Nama berkas diakhiri waktu, misalnya `clip-12_40s.png`."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Edit bingkai di aplikasi Gambar",
+      "text": "Tombol kedua membuka bingkai di tab baru [aplikasi Gambar](apps/image), tempat Anda dapat memangkas, menambah teks, atau menyimpannya sebagai JPG."
+    },
+    {
+      "glyph": "film",
+      "title": "Konversi ke WebM atau MP4",
+      "text": "File › Simpan Sebagai… menulis video atau bagian yang ditandai sebagai WebM atau MP4."
+    },
+    {
+      "glyph": "images",
+      "title": "Buat GIF animasi",
+      "text": "Simpan Sebagai **GIF Animasi** mengubah bagian menjadi GIF berulang. Fitur ini berfungsi di setiap browser yang dapat memutar video tersebut."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Ambil suaranya",
+      "text": "File › Buka dengan › Audio membuka suara video di [aplikasi Audio](apps/audio), tempat Anda dapat mengedit dan menyimpannya sebagai MP3, WAV, atau FLAC."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyimpan dan mengekspor",
+      "list": [
+        {
+          "text": "WebM atau MP4 mempertahankan ukuran gambar video jika pengode browser mendukungnya. Jika tidak, video diperkecil agar muat dalam 1920 × 1080, dan pemberitahuan menjelaskannya setelah penyimpanan."
+        },
+        {
+          "text": "Dengan WebCodecs, gambar atau suara yang sudah menggunakan kodek format tujuan disalin tanpa dikodekan ulang jika bagian yang disimpan dimulai dari awal video."
+        },
+        {
+          "text": "Jika tidak, MP4 menggunakan video H.264 dan audio AAC, atau audio Opus jika browser tidak dapat mengodekan AAC. WebM menggunakan video VP9, atau VP8 jika VP9 tidak dapat dikodekan, dengan audio Opus atau Vorbis."
+        },
+        {
+          "text": "Jika browser tidak dapat mengodekan satu pun kodek audio yang didukung format baru, berkas disimpan tanpa suara dan pemberitahuan akan muncul."
+        },
+        {
+          "text": "Transparansi dalam WebM tidak dipertahankan."
+        },
+        {
+          "text": "GIF animasi mengambil satu bingkai setiap 1/15 detik, sehingga maksimal 15 bingkai per detik. Video lebih lebar dari 480 px diperkecil menjadi lebar 480 px; video lebih kecil mempertahankan ukurannya. Setiap bingkai memiliki palet sendiri hingga 256 warna; bingkai tanpa perubahan digabung menjadi satu bingkai berdurasi lebih panjang, dan GIF berulang terus. GIF tidak memiliki suara. Tidak ada batas durasi, jadi tandai bagian pendek agar berkas tetap kecil."
+        }
+      ]
+    },
+    {
+      "h2": "Dukungan browser",
+      "paragraphs": [
+        "Aplikasi Video memutar berkas dengan pemutar bawaan browser, sehingga dukungan kodek bergantung pada browser dan perangkat. Jika browser tidak dapat membuka berkas, aplikasi membacanya untuk menjelaskan alasan: “Video ini tidak dapat diputar di browser ini” jika browser tidak mendukung kodeknya, atau “Berkas ini tampaknya rusak atau bukan video” jika berkas tidak dapat dibaca.",
+        "Terkadang suara dapat diputar tetapi gambar tidak dapat didekodekan, seperti pada H.265 (HEVC) atau ProRes di banyak browser. Video tetap dibuka dengan pesan “Browser ini tidak dapat menampilkan gambar video ini, tetapi suaranya tetap diputar”, dan kedua tombol perpindahan bingkai dinonaktifkan.",
+        "WebM dan MP4 ditulis dengan salah satu dari dua cara. Jika browser memiliki WebCodecs, konversi berjalan secepat kemampuan perangkat. Jika tidak, browser merekam bagian saat salinan tersembunyi memutarnya, sehingga penyimpanan memakan waktu sepanjang durasi bagian. Format yang tidak dapat ditulis dengan kedua cara itu tidak muncul di Simpan Sebagai."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya menambahkan teks, musik, atau transisi ke video?",
+      "a": "Tidak di aplikasi ini. Aplikasi memutar dan mengonversi berkas tanpa mengubahnya: menu File memiliki Buka, Buka dengan, dan Simpan Sebagai, tanpa Simpan. Untuk membuat video dengan teks, musik, dan transisi, gunakan [Video](apps/movie), yang menyusun video baru dari adegan dan dapat memuat klip Anda."
+    }
+  ],
+  "related": ["apps/audio", "apps/image", "apps/movie"]
+}

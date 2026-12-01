@@ -1,0 +1,94 @@
+{
+  "title": "Tệp GLB là gì, cách xem và chuyển đổi | GladOffice",
+  "description": "GLB là dạng nhị phân một tệp của glTF, định dạng 3D cho web và AR. Xem trong trình duyệt, chuyển sang STL để in hoặc OBJ, không tải lên.",
+  "h1": "GLB",
+  "name": "glTF Binary",
+  "lead": "GLB đóng gói toàn mô hình 3D, gồm lưới, vật liệu và kết cấu, thành một tệp nhị phân. Trang web, trình xem AR và engine trò chơi tải được.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.glb`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`model/gltf-binary`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Khronos Group"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "glTF 2.0, cũng công bố thành ISO/IEC 12113"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Nhị phân: mô tả JSON rồi đến dữ liệu nhị phân"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp GLB là gì",
+      "paragraphs": [
+        "glTF mô tả cảnh 3D cho ứng dụng hiển thị: lưới, vật liệu với màu và độ nhám dựa trên vật lý, kết cấu, cây nút, lớp da và hoạt ảnh. GLB là vỏ nhị phân của glTF, nên mô tả, hình học và ảnh đi chung một tệp."
+      ]
+    },
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "Phần đầu 12 byte bắt đầu bằng chữ `glTF`."
+        },
+        {
+          "text": "Khối JSON: cảnh, nút, lưới, vật liệu và hoạt ảnh."
+        },
+        {
+          "text": "Khối nhị phân: vị trí đỉnh, pháp tuyến, tọa độ kết cấu và kết cấu dạng ảnh PNG hoặc JPEG."
+        },
+        {
+          "text": "Phần mở rộng tùy chọn, như nén lưới Draco hoặc meshopt và kết cấu KTX2."
+        }
+      ]
+    },
+    {
+      "h2": "GLB trong GladOffice",
+      "paragraphs": [
+        "[Ứng dụng Mô hình 3D](apps/model) mở GLB, cho phép xoay góc nhìn quanh mô hình, hiển thị khung dây, lưới căn và các trục, cùng kích thước và số tam giác, đỉnh. Ứng dụng cũng mở GLB nén bằng Draco hoặc meshopt, hay dùng họa tiết KTX2. Bộ giải mã chỉ tải khi có tệp cần dùng. Hoạt ảnh không được phát.",
+        "Tệp › Lưu dưới dạng… ghi lại GLB hoặc OBJ, STL. OBJ và STL chỉ giữ hình dạng, như các trang chuyển đổi giải thích."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Hiển thị 3D cùng kích thước, số tam giác, lưu thành GLB, OBJ hoặc STL."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Tệp", "Vật liệu và kết cấu", "Hoạt ảnh", "Cách dùng thường gặp"],
+    "rows": [
+      {
+        "label": "GLB",
+        "cells": ["Một tệp nhị phân", "Có, bên trong", "Có", "Web, AR, game"]
+      },
+      {
+        "label": "glTF",
+        "cells": ["JSON, thường kèm `.bin` và ảnh bên cạnh", "Có", "Có", "Web, AR, game"]
+      },
+      {
+        "label": "OBJ",
+        "cells": [
+          "Văn bản, kèm `.mtl` bên cạnh",
+          "Trong `.mtl`",
+          "Không",
+          "Trao đổi giữa chương trình 3D"
+        ]
+      },
+      {
+        "label": "STL",
+        "cells": ["Một tệp, văn bản hoặc nhị phân", "Không", "Không", "In 3D"]
+      }
+    ]
+  },
+  "related": ["formats/gltf", "formats/obj", "formats/stl"]
+}

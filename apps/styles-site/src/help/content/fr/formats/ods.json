@@ -1,0 +1,69 @@
+{
+  "title": "Fichier ODS : le comprendre et le convertir | GladOffice",
+  "description": "ODS est le format de tableur OpenDocument de LibreOffice Calc. Ouvrez et modifiez les .ods gratuitement, réenregistrez en ODS ou convertissez en XLSX.",
+  "h1": "ODS",
+  "name": "Feuille de calcul OpenDocument",
+  "lead": "ODS est le format standard ouvert des feuilles de calcul et celui par défaut de LibreOffice Calc. Les administrations et écoles le demandent souvent.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.ods`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`application/vnd.oasis.opendocument.spreadsheet`"
+    },
+    {
+      "label": "Créé par",
+      "value": "OASIS, normalisé comme ISO/IEC 26300"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Une archive ZIP de fichiers XML, avec `content.xml`"
+    },
+    {
+      "label": "Par défaut dans",
+      "value": "LibreOffice Calc"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier ODS ?",
+      "paragraphs": [
+        "ODS est le type feuille de calcul d’OpenDocument Format (ODF), une norme ouverte d’OASIS également publiée comme ISO/IEC 26300. Certains organismes publics exigent ODF pour les documents publiés ou reçus.",
+        "Un ODS est une archive ZIP. Sa première entrée, `mimetype`, indique le type ; `content.xml` contient feuilles et cellules, `styles.xml` les styles et `meta.xml` les détails du document."
+      ]
+    },
+    {
+      "h2": "Comment GladOffice ouvre ODS",
+      "paragraphs": [
+        "L’application Feuille de calcul ouvre `.ods` via le convertisseur de documents, le même LibreOffice qui crée ce format : styles, cellules fusionnées et largeurs de colonne sont donc conservés. Le classeur reste un `.ods` : Enregistrer le réécrit en `.ods`.",
+        "Sans le convertisseur, un lecteur plus simple intégré à l’application prend le relais et crée une copie `.xlsx`. Les formules OpenFormula sont transcrites dans la syntaxe d’Excel et continuent de fonctionner. Pour une formule sans équivalent Excel, par exemple une fonction propre à ODF ou une plage couvrant plusieurs feuilles, seule la valeur est conservée."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Ouvre et enregistre `.ods` via le convertisseur, l’enregistre en `.xlsx`, `.xls` ou JSON avec Fichier › Enregistrer sous…, et exporte la feuille active en PDF, CSV ou TSV."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Norme", "Par défaut dans"],
+    "rows": [
+      {
+        "label": "ODS",
+        "cells": ["OASIS ODF, ISO/IEC 26300", "LibreOffice Calc"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["ECMA-376, ISO/IEC 29500", "Microsoft Excel"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["RFC 4180 (informatif)", "Aucun programme ; format d’échange en texte brut"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/odt", "formats/odp", "formats/csv"]
+}

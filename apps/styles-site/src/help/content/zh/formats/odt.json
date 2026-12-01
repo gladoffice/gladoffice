@@ -1,0 +1,86 @@
+{
+  "title": "ODT文件：格式介绍、打开与转换方法 | GladOffice",
+  "description": "ODT是LibreOffice的OpenDocument文本格式。在浏览器中打开和编辑.odt，保存回ODT，或转换为DOCX或PDF。",
+  "h1": "ODT",
+  "name": "OpenDocument文本",
+  "lead": "ODT是文本文档的开放标准格式，也是LibreOffice Writer的默认格式，许多公共行政机构使用它。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.odt`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/vnd.oasis.opendocument.text`"
+    },
+    {
+      "label": "制定者",
+      "value": "OASIS，由ISO标准化"
+    },
+    {
+      "label": "文件类型",
+      "value": "XML文件ZIP压缩包，首个条目为未压缩的`mimetype`"
+    },
+    {
+      "label": "标准",
+      "value": "ISO/IEC 26300"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是ODT文件",
+      "paragraphs": [
+        "OpenDocument是一组开放办公格式：ODT用于文本，[ODS](formats/ods)用于电子表格，[ODP](formats/odp)用于演示文稿。格式由OASIS发布，并成为ISO标准，任何人都可无需许可实现它。",
+        "LibreOffice和Apache OpenOffice默认以ODT保存文本文档。Microsoft Word也能打开和保存，但跨程序时部分格式可能变化。"
+      ]
+    },
+    {
+      "h2": "文件内部有什么",
+      "list": [
+        {
+          "text": "首先存储且不压缩的`mimetype`，指定类型。"
+        },
+        {
+          "text": "`content.xml`保存文本、表格和框架。"
+        },
+        {
+          "text": "`styles.xml`保存样式和页面版式，`meta.xml`保存标题、作者和日期。"
+        },
+        {
+          "text": "文件清单`META-INF/manifest.xml`及`Pictures/`文件夹。"
+        }
+      ]
+    },
+    {
+      "h2": "GladOffice如何打开ODT",
+      "paragraphs": [
+        "文档应用以DOCX编辑文档。ODT经过在浏览器中运行的WebAssembly版LibreOffice文档转换器，打开时变为DOCX，保存时再变为ODT，因此保存保持`.odt`格式。",
+        "转换器约35 MB，首次打开或保存此类文件时从GladOffice自己的网站下载，再保留供离线使用。往返转换可能改变部分格式，目前尚不会列出未保留的内容。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "通过文档转换器打开和编辑ODT，保存为ODT、DOCX、DOC或RTF，并导出PDF。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "标准", "默认使用的程序", "GladOffice打开方式"],
+    "rows": [
+      {
+        "label": "ODT",
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "通过转换器"]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "直接打开"]
+      },
+      {
+        "label": "RTF",
+        "cells": ["Microsoft规范", "WordPad、TextEdit", "通过转换器"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
+}

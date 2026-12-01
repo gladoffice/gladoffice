@@ -1,0 +1,86 @@
+{
+  "title": "Arquivo RTF: abra e converta Rich Text Format grátis | GladOffice",
+  "description": "RTF guarda documentos formatados em texto simples e é lido por quase todos os processadores de texto. Abra, edite e salve .rtf no navegador ou converta em DOCX.",
+  "h1": "RTF",
+  "name": "Rich Text Format",
+  "lead": "RTF armazena um documento formatado como texto simples com palavras de controle. Quase todos os processadores de texto abrem, tornando-o o formato comum de troca por décadas.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.rtf`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`application/rtf` ou `text/rtf`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Texto simples: grupos entre chaves e palavras de controle com barra invertida, começando com `{\\rtf1`"
+    },
+    {
+      "label": "Última versão",
+      "value": "RTF 1.9.1, 2008"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo RTF",
+      "paragraphs": [
+        "RTF é texto legível cuja formatação é escrita como comandos: `\\b` ativa negrito, `\\par` encerra parágrafo e chaves agrupam o texto ao qual o comando se aplica. Fontes e cores são listadas em tabelas no início.",
+        "Por ser texto simples, RTF é fácil de gravar por programas. WordPad no Windows e TextEdit no macOS usam, e muitos programas exportam relatórios e cartas como RTF. A Microsoft não desenvolve mais o formato."
+      ]
+    },
+    {
+      "h2": "Limites de RTF",
+      "list": [
+        {
+          "text": "Recursos mais recentes do Word não têm equivalente em RTF, então são simplificados ou perdidos."
+        },
+        {
+          "text": "Imagens são gravadas como texto hexadecimal, então RTF com imagens fica muito maior que o mesmo DOCX."
+        },
+        {
+          "text": "RTF não contém macros."
+        }
+      ]
+    },
+    {
+      "h2": "Como o GladOffice abre RTF",
+      "paragraphs": [
+        "O app Documento abre RTF pelo conversor de documentos, LibreOffice compilado para WebAssembly, que roda no navegador. O arquivo vira DOCX para edição e RTF novamente ao salvar. O conversor, com cerca de 35 MB, é baixado na primeira vez e mantido para uso offline."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Abre RTF pelo conversor, edita, salva como RTF, DOCX, DOC ou ODT e exporta PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Tipo de arquivo", "Formatação", "Imagens"],
+    "rows": [
+      {
+        "label": "RTF",
+        "cells": [
+          "Texto simples com palavras de controle",
+          "Formatação comum, tabelas",
+          "Texto hexadecimal, grandes"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ZIP de XML", "Toda a do Word", "Como arquivos, comprimidas"]
+      },
+      {
+        "label": "TXT",
+        "cells": ["Texto simples", "Nenhuma", "Nenhuma"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
+}

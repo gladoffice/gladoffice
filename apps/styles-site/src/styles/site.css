@@ -113,7 +113,7 @@ code {
 }
 
 /* the header and footer (the main site's top bar and footer with the style site's section,
-   search and today's style) are in bar.css, which the Knowledge site shares */
+   search and today's style) are in bar.css, which the Help site and the docs share */
 
 /* --- home ---------------------------------------------------------------------------- */
 /* full width, the side gutters only (Browsing the styles, Layout) */

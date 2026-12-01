@@ -1,0 +1,89 @@
+{
+  "title": "Convert CBZ comics to AZW3 for Kindle, no upload | GladOffice",
+  "description": "Convert CBZ comics and manga to AZW3 in your browser and copy them to your Kindle by cable. One page per image, cover kept. Free, no upload.",
+  "h1": "Convert CBZ to AZW3 for Kindle",
+  "lead": "Turn a CBZ comic into an AZW3 file that a Kindle opens when you copy it over by cable. Each image becomes one page.",
+  "app": "ebook",
+  "why": {
+    "h2": "Why convert CBZ to AZW3",
+    "text": "Kindle devices do not open CBZ comics, and they do not read EPUB copied by cable either. AZW3 is a Kindle format they read from a file copied by cable.",
+    "src": [
+      "docs/spec/viewers.md › E-book › Save As › AZW3",
+      "general: Kindle supported file types"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Choose your CBZ",
+      "text": "Press **Open E-book** on this page, then pick the `.cbz` file, or drop it on the GladOffice window.",
+      "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/file-kind.ts ebook"]
+    },
+    {
+      "title": "Save as AZW3",
+      "text": "Choose File › Save As and pick **Kindle E-book (.azw3)**.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_azw3"
+      ]
+    },
+    {
+      "title": "Copy it to the Kindle",
+      "text": "Connect the Kindle to your computer by USB and copy the `.azw3` to it.",
+      "src": ["docs/spec/viewers.md › E-book › Save As › AZW3"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every page image, in file-name order, one per page.",
+      "src": [
+        "docs/spec/viewers.md › E-book › Save As",
+        "packages/ebook/src/vendor/foliate-js/comic-book.js sort"
+      ]
+    },
+    {
+      "text": "JPEG, PNG and GIF pages as they are.",
+      "src": ["packages/ebook/src/convert/azw3.ts KINDLE_PICTURES"]
+    },
+    {
+      "text": "The first page as the cover, marked as the cover in the headers.",
+      "src": [
+        "packages/ebook/src/vendor/foliate-js/comic-book.js getCover",
+        "packages/ebook/src/kf8-write.ts exthRecords"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP, AVIF and BMP pages are redrawn as PNG, which can make them larger than the originals. A page that cannot be redrawn is left out.",
+      "src": ["packages/ebook/src/convert/azw3.ts asPng"]
+    },
+    {
+      "text": "The AZW3 is not marked as a fixed-layout comic: it is written as a regular book with one image per page.",
+      "src": ["packages/ebook/src/kf8-write.ts writeKf8"]
+    },
+    {
+      "text": "The title is the CBZ's file name, and the contents list each page by its file name.",
+      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js metadata, toc"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why are some pages missing?",
+      "a": "Only images with a lower-case extension are used. A page named `PAGE01.JPG` is skipped.",
+      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js exts"]
+    },
+    {
+      "q": "Can I convert a CBR for my Kindle?",
+      "a": "No. CBR comics are RAR archives, which GladOffice does not read.",
+      "src": ["docs/spec/viewers.md › Kinds"]
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-epub",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-azw3",
+    "formats/cbz",
+    "formats/azw3"
+  ]
+}

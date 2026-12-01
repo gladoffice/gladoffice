@@ -1,0 +1,96 @@
+{
+  "title": "Convert MP3 to FLAC free, in your browser, no upload | GladOffice",
+  "description": "Convert MP3 to FLAC on your own device. Free, no upload, no account. What a FLAC made from an MP3 can and cannot do, and when it makes sense.",
+  "h1": "Convert MP3 to FLAC",
+  "lead": "Make a FLAC copy of an MP3 for a program or a library that takes only FLAC.",
+  "app": "audio",
+  "why": {
+    "h2": "Why convert MP3 to FLAC",
+    "text": "Some players, music servers and audio programs accept only lossless files, and FLAC stops any further loss if you will edit and save the sound many times. It does not make the MP3 sound better.",
+    "src": ["general: lossless working copies; lossy compression is not reversible"]
+  },
+  "steps": [
+    {
+      "title": "Open your MP3 file",
+      "text": "Press **Open Audio** on this page, then choose File › Open… and pick the `.mp3` file.",
+      "src": [
+        "docs/spec/shell.md › Home, Create (#/new/audio)",
+        "packages/ui/src/strings-file-menu.ts en.open",
+        "apps/audio/src/formats.ts ACCEPT",
+        "apps/audio/src/decode.ts decodeAudio",
+        "apps/audio/src/locales/en.ts cannotDecode"
+      ]
+    },
+    {
+      "title": "Save as FLAC",
+      "text": "Choose File › Save As, pick **FLAC Audio, 16-bit (.flac)** under Save as type, and save.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts en.saveAs",
+        "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_flac",
+        "apps/audio/src/mount.svelte.ts save name"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The MP3's sound exactly as it decodes, with no further loss.",
+      "src": [
+        "packages/audio-core/src/flac.ts encodeFlacFile",
+        "packages/music-core/src/flac.ts encodeFlac",
+        "packages/audio-core/tests/flac.test.ts a FLAC decodes to the same samples"
+      ]
+    },
+    {
+      "text": "The MP3's sample rate.",
+      "src": ["apps/audio/src/decode.ts sniffRate", "packages/audio-core/src/sniff.ts sniffRate"]
+    },
+    {
+      "text": "The MP3's channels: mono stays mono.",
+      "src": [
+        "packages/music-core/src/flac.ts encodeFlac channels",
+        "apps/audio/src/decode.ts decodeAudio"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The FLAC is 16-bit and several times larger than the MP3.",
+      "src": [
+        "apps/audio/src/decode.ts decodeAudio bits",
+        "apps/audio/src/mount.svelte.ts save bits",
+        "general: FLAC and MP3 file sizes"
+      ]
+    },
+    {
+      "text": "The detail the MP3 encoder left out does not come back.",
+      "src": ["general: lossy compression is not reversible"]
+    },
+    {
+      "text": "The ID3 tag and the cover are not copied; the FLAC has only its `STREAMINFO` block.",
+      "src": ["packages/music-core/src/flac.ts STREAMINFO is the only metadata block"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "When it makes sense",
+      "paragraphs": [
+        "Convert to FLAC when a program requires it, or as a working copy you will edit in several sessions: saving an MP3 again after each edit loses a little each time, saving a FLAC does not. For a smaller file or for sharing, keep the MP3."
+      ],
+      "src": ["general: generation loss in lossy codecs", "apps/audio/src/mount.svelte.ts save"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can a program tell that the FLAC came from an MP3?",
+      "a": "Often, yes. Spectrum views usually show the high frequencies the MP3 encoder cut off.",
+      "src": ["general: spectral analysis of transcoded audio"]
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/flac-to-mp3",
+    "convert/wav-to-flac",
+    "formats/mp3",
+    "formats/flac"
+  ]
+}

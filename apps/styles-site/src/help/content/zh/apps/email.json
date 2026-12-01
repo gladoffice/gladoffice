@@ -1,0 +1,83 @@
+{
+  "title": "在浏览器中免费打开EML和MSG邮件文件 | GladOffice",
+  "description": "无需邮件程序，即可阅读保存的电子邮件(.eml)和Outlook邮件(.msg)。打开附件，另存为PDF或EML。无需上传，阻止远程图片。",
+  "h1": "无需邮件程序，阅读EML和Outlook MSG文件",
+  "lead": "打开保存的电子邮件或Outlook邮件，阅读邮件头和正文，并打开附件。可另存为PDF，或将Outlook的`.msg`转换为任何邮件程序都能读取的`.eml`。",
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
+  "glance": [
+    {
+      "label": "编辑或发送邮件",
+      "text": "不支持。电子邮件应用是查看器。"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "mail",
+      "title": "邮件头和正文",
+      "text": "邮件先以你的语言显示主题、发件人、收件人、抄送和日期，再显示正文。"
+    },
+    {
+      "glyph": "shield-check",
+      "title": "安全显示HTML邮件",
+      "text": "HTML正文会移除脚本，并在不运行脚本的沙盒框架中显示。纯文本正文以文本显示。"
+    },
+    {
+      "glyph": "image-off",
+      "title": "不加载远程图片",
+      "text": "邮件原本要从互联网获取的图片、样式和框架会被省略，因此打开邮件不会让发件人知道你已阅读。随邮件内嵌发送的图片仍会显示。"
+    },
+    {
+      "glyph": "external-link",
+      "title": "点击后才打开链接",
+      "text": "正文中的网页和邮件链接，只有在你点击后才会在新的浏览器标签页中打开。"
+    },
+    {
+      "glyph": "paperclip",
+      "title": "附件",
+      "text": "附件列表会显示大小。**打开**可将GladOffice支持的附件交给对应应用，在新标签页中打开；**保存**可将任何附件存为文件。"
+    },
+    {
+      "glyph": "inbox",
+      "title": "Outlook MSG文件",
+      "text": "Outlook的`.msg`文件会显示邮件头、正文和附件。作为附件的邮件会转换为`.eml`附件。"
+    },
+    {
+      "glyph": "languages",
+      "title": "支持各种字符集",
+      "text": "应用会解码经过编码的邮件头、quoted-printable和base64正文，以及邮件所用的字符集，让重音字符和非拉丁文字正确显示。"
+    },
+    {
+      "glyph": "file-text",
+      "title": "另存为PDF",
+      "text": "文件 › 另存为 › PDF文档(.pdf)会生成A4 PDF，包含主题、邮件头、附件名称和邮件文本。"
+    },
+    {
+      "glyph": "file-output",
+      "title": "将MSG转换为EML",
+      "text": "文件 › 另存为 › 电子邮件(.eml)可将Outlook邮件及其附件写成标准`.eml`文件。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "限制",
+      "list": [
+        {
+          "text": "不显示密送收件人。"
+        },
+        {
+          "text": "如果Outlook邮件正文只以压缩RTF存储，就不会显示文本。大多数邮件还包含纯文本正文，这部分会显示。"
+        },
+        {
+          "text": "PDF保留邮件文本，而不是HTML版式的截图，因此不包含正文中的颜色、多栏版式和图片。"
+        }
+      ]
+    }
+  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
+  "faq": [
+    {
+      "q": "可以打开整个邮箱（.mbox或.pst）吗？",
+      "a": "不可以。电子邮件应用每次打开一个文件中的一封邮件，支持`.eml`和`.msg`。"
+    }
+  ]
+}

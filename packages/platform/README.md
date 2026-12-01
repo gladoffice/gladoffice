@@ -54,7 +54,7 @@ visit, never an error.
 
 `./conversions` reads the generated conversion table (docs/spec/conversions.md, 10.1).
 `./format-categories` says which category a file format is in, the categories' order, other
-spellings (`canonical`) and a conversion map's boxes (`mapGroups`); the Knowledge site and
+spellings (`canonical`) and a conversion map's boxes (`mapGroups`); the Help site and
 Batch convert's formats map share it (10.8).
 
 ## Package folders

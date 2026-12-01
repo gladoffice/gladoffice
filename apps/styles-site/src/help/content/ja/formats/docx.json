@@ -1,0 +1,112 @@
+{
+  "title": "DOCXファイルとは？開き方と変換方法 | GladOffice",
+  "description": "DOCXはOffice 2007以降のWord文書形式です。中身を知り、ブラウザーで無料で開いて編集し、PDF、ODT、EPUBに変換できます。",
+  "h1": "DOCX",
+  "name": "Word文書（Office Open XML）",
+  "lead": "DOCXはMicrosoft Word文書の形式です。XMLパーツのZIPパッケージで、大半のワープロソフトが読み書きできます。",
+  "facts": [
+    {
+      "label": "拡張子",
+      "value": "`.docx`"
+    },
+    {
+      "label": "メディアタイプ",
+      "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.document`"
+    },
+    {
+      "label": "開発元",
+      "value": "Microsoft。EcmaとISOが標準化"
+    },
+    {
+      "label": "初公開",
+      "value": "Microsoft Office 2007とともに2007年公開"
+    },
+    {
+      "label": "ファイルの種類",
+      "value": "XMLパーツ、画像、その他のメディアを含むZIP"
+    },
+    {
+      "label": "規格",
+      "value": "ECMA-376、ISO/IEC 29500"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "DOCXファイルとは",
+      "paragraphs": [
+        "Office 2007で、DOCXはバイナリ[DOC](formats/doc)に代わるWordの既定形式になりました。文字、スタイル、ページ設定をXMLで保存するため、Wordなしでも他のプログラムが読み書きできます。",
+        "同じパッケージには派生形式があり、[DOCM](formats/docm)はマクロ付き、[DOTX](formats/dotx)はテンプレート、DOTMはマクロ付きテンプレートです。違いは内部の主要コンテンツタイプだけです。"
+      ]
+    },
+    {
+      "h2": "ファイルの中身",
+      "list": [
+        {
+          "text": "各パーツの種類を示す`[Content_Types].xml`。"
+        },
+        {
+          "text": "本文、表、各画像の配置を持つ`word/document.xml`。"
+        },
+        {
+          "text": "スタイル、リスト番号、設定用の`word/styles.xml`、`word/numbering.xml`、`word/settings.xml`。"
+        },
+        {
+          "text": "ヘッダー、フッター、脚注、コメントはそれぞれ独立したパーツです。"
+        },
+        {
+          "text": "画像を含む`word/media/`と、タイトル、作成者、日付を含む`docProps/`。"
+        }
+      ]
+    },
+    {
+      "h2": "GladOfficeでのDOCXの扱い",
+      "paragraphs": [
+        "ドキュメントアプリはブラウザー内でDOCXを読み書きします。保存時は変更していないパーツをそのまま書き戻し、最後にOfficeで有効なファイルとなるよう修復処理を行います。",
+        "開くためのパスワードが設定されたDOCXは、パスワードを入力するとブラウザー内で復号され、保存時もパスワードを保持します。DOC、ODT、RTF、Markdown、テキスト、ウェブページで保存すると、パスワードなしのコピーが作成され、その旨が通知されます。",
+        "PDFアプリのホーム › ファイルを結合とページ › 挿入は、DOCX、DOCM、DOC、ODT、RTFにも対応します。各ファイルを文書アプリがバックグラウンドで組版し、そのアプリの「PDFを書き出す」と同じページを挿入します。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "DOCXのコメント、変更履歴、ページレイアウトを保って開き、編集し、書き戻せます。ファイル › PDFを書き出すは見出しに沿ったしおり付きPDFを作成します。「ページを画像として書き出す」とファイル › 書き出し（HTML、EPUB）で他形式のコピーも作れます。「名前を付けて保存」はDOC、ODT、RTF、テンプレート、Markdownに対応します。"
+    }
+  ],
+  "compare": {
+    "columns": ["形式", "ファイルの種類", "用途", "レイアウト編集"],
+    "rows": [
+      {
+        "label": "DOCX",
+        "cells": ["XMLをまとめたZIP", "2007以降のWord", "可能"]
+      },
+      {
+        "label": "DOC",
+        "cells": ["バイナリ", "Word 97〜2003", "可能"]
+      },
+      {
+        "label": "ODT",
+        "cells": ["XMLをまとめたZIP", "LibreOfficeなどのODF対応ソフト", "可能"]
+      },
+      {
+        "label": "RTF",
+        "cells": ["制御語付きプレーンテキスト", "ワープロソフト間の交換", "可能、機能は少なめ"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["固定ページ", "閲覧と印刷", "不可"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "DOCXにマクロは入れられますか？",
+      "a": "いいえ。Wordはマクロ付き文書をDOCMで保存し、DOCX拡張子のファイルからマクロを実行しません。GladOfficeはいずれのWordファイルのマクロも実行せず、DOCMをDOCXで保存すると削除します。"
+    },
+    {
+      "q": "別のパソコンでDOCXの見た目が変わるのはなぜですか？",
+      "a": "多くは文書が指定するフォントがそのパソコンにないため、別のフォントで置き換わることが原因です。ドキュメントアプリは不足するフォントを知らせ、一般的なOfficeフォントを同じ文字幅の代替書体で表示します。"
+    }
+  ],
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
+}

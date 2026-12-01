@@ -1,0 +1,113 @@
+{
+  "title": "MusicXML-bestand: wat het is en hoe je het opent | GladOffice",
+  "description": "MusicXML is het gedeelde bladmuziekformaat voor notatieprogramma's. Lees wat het bevat, open het gratis in je browser en zet om naar MIDI, PDF of MP3.",
+  "h1": "MusicXML",
+  "name": "MusicXML (Music Extensible Markup Language)",
+  "lead": "MusicXML is het formaat waarmee notatieprogramma's bladmuziek uitwisselen. Het beschrijft de genoteerde partituur: noten, notenbalken, toonsoort en maatsoort, dynamiek, liedteksten en opmaak.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.musicxml`, soms `.xml`; gecomprimeerd als `.mxl`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/vnd.recordare.musicxml+xml`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "Recordare; nu ontwikkeld door de W3C Music Notation Community Group"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "XML-tekst, één element per noot"
+    },
+    {
+      "label": "GladOffice schrijft",
+      "value": "MusicXML 4.0, partwise"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een MusicXML-bestand is",
+      "paragraphs": [
+        "Een MusicXML-bestand is een partituur geschreven als XML. De meeste notatieprogramma's, zoals MuseScore, Finale, Sibelius en Dorico, kunnen het opslaan en openen, dus het is de gebruikelijke manier om een partituur tussen programma's te verplaatsen.",
+        "Het slaat op wat een muzikant leest: de toonhoogte van elke noot als letter met kruisen of mollen, de genoteerde lengte, notenbalken, sleutels, toonsoorten en maatsoorten, dynamiek, legatobogen, liedteksten en akkoordsymbolen. Het kan ook paginaopmaak, lettertypen en posities opslaan."
+      ]
+    },
+    {
+      "h2": "Wat erin zit",
+      "list": [
+        {
+          "text": "Een `score-partwise`-bestand vermeldt elke partij en daarna de maten. Een `score-timewise`-bestand vermeldt elke maat en daarna de partijen. GladOffice leest beide."
+        },
+        {
+          "text": "Een waarde `divisions` bepaalt hoe fijn een kwartnoot is verdeeld en elke noot heeft een `duration` in die eenheden naast het genoteerde `type`."
+        },
+        {
+          "text": "Een partij kan het instrument en een General MIDI-programma aangeven, waarmee spelers een klank kiezen."
+        }
+      ]
+    },
+    {
+      "h2": "Hoe GladOffice het leest",
+      "paragraphs": [
+        "De Muziek en partituren-app leest MusicXML 3.x en 4.0 zonder netwerkverzoek en zet het om naar een eigen partituur. Noten, stemmen, overbindingen, antimetrische figuren, voorslagen, herhalingen en eindes, dynamiek, legatobogen, versieringen, pedaaltekens en liedteksten worden overgenomen.",
+        "Paginaopmaak, systeemeinden, stokrichtingen, waardestrepen, lettertypen, kleuren en sleutels worden weggelaten: de app maakt de partituur opnieuw op voor het scherm en de PDF. Vingerzetting en glissando worden weggelaten en in het conversierapport vermeld."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Opent de partituur om af te spelen en te bewerken en exporteert als MusicXML, MIDI, ABC, audio of PDF-partituur."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Bevat", "Tekst of binair", "Geschikt voor"],
+    "rows": [
+      {
+        "label": "MusicXML",
+        "cells": [
+          "De genoteerde partituur met opmaak",
+          "XML-tekst",
+          "Partituren tussen notatieprogramma's verplaatsen"
+        ]
+      },
+      {
+        "label": "MXL",
+        "cells": [
+          "Hetzelfde, gecomprimeerd",
+          "ZIP-archief",
+          "Kleinere bestanden van dezelfde partituur"
+        ]
+      },
+      {
+        "label": "MIDI",
+        "cells": ["Wat je speelt en wanneer", "Binair", "Afspelen op instrumenten en in sequencers"]
+      },
+      {
+        "label": "ABC",
+        "cells": [
+          "Melodieën in letters",
+          "Platte tekst",
+          "Volksmelodieën die met de hand worden getypt"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mijn MusicXML-bestand eindigt op .xml. Hoe open ik het?",
+      "a": "Vanaf de startpagina opent een gewoon `.xml`-bestand in de Code en tekst-app. Kies in de Muziek en partituren-app Bestand › Importeren… en selecteer het bestand; de import accepteert `.xml`."
+    },
+    {
+      "q": "Ziet de partituur er hetzelfde uit als in mijn notatieprogramma?",
+      "a": "De noten zijn hetzelfde, maar de pagina niet. GladOffice negeert de opmaak, systeemeinden, stokrichtingen en sleutels van het bestand en maakt de partituur zelf op. Noten worden gespeld op basis van de toonsoort, dus een enharmonische spelling zoals ges in een kruistoonsoort verschijnt als fis."
+    },
+    {
+      "q": "Kan ik een MuseScore-bestand openen?",
+      "a": "Nog niet: het openen van `.mscz`-bestanden komt binnenkort. Exporteer tot die tijd MusicXML uit MuseScore en open dat."
+    }
+  ],
+  "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
+}

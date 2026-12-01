@@ -1,0 +1,86 @@
+{
+  "title": "Arquivo ODT: o que é e como abrir ou converter | GladOffice",
+  "description": "ODT é o formato textual OpenDocument do LibreOffice. Abra e edite .odt no navegador, salve novamente como ODT ou converta em DOCX ou PDF.",
+  "h1": "ODT",
+  "name": "Texto OpenDocument",
+  "lead": "ODT é o formato padrão aberto de documentos de texto. É o padrão do LibreOffice Writer e usado por muitas administrações públicas.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.odt`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`application/vnd.oasis.opendocument.text`"
+    },
+    {
+      "label": "Criado por",
+      "value": "OASIS, padronizado pela ISO"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Pacote ZIP de arquivos XML, com entrada `mimetype` sem compressão em primeiro lugar"
+    },
+    {
+      "label": "Padrão",
+      "value": "ISO/IEC 26300"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo ODT",
+      "paragraphs": [
+        "OpenDocument é uma família de formatos abertos de escritório: ODT para texto, [ODS](formats/ods) para planilhas e [ODP](formats/odp) para apresentações. O formato é publicado pela OASIS e como padrão ISO, então qualquer pessoa pode implementá-lo sem licença.",
+        "LibreOffice e Apache OpenOffice salvam documentos de texto como ODT por padrão. Microsoft Word também abre e salva, embora algumas formatações possam mudar entre programas."
+      ]
+    },
+    {
+      "h2": "O que há dentro",
+      "list": [
+        {
+          "text": "`mimetype`, primeiro e sem compressão, indicando o tipo."
+        },
+        {
+          "text": "`content.xml` com texto, tabelas e quadros."
+        },
+        {
+          "text": "`styles.xml` com estilos e layouts de página e `meta.xml` com título, autor e datas."
+        },
+        {
+          "text": "`META-INF/manifest.xml`, a lista de arquivos, e uma pasta `Pictures/`."
+        }
+      ]
+    },
+    {
+      "h2": "Como o GladOffice abre ODT",
+      "paragraphs": [
+        "O app Documento edita documentos como DOCX. ODT passa pelo conversor de documentos, LibreOffice compilado para WebAssembly, que roda no navegador: vira DOCX ao abrir e ODT novamente ao salvar. Salvar mantém `.odt`.",
+        "O conversor tem cerca de 35 MB e é baixado do próprio site GladOffice na primeira abertura ou salvamento desse tipo de arquivo, sendo mantido para uso offline. Parte da formatação pode mudar na ida e volta, e o conversor ainda não lista o que não foi preservado."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Abre ODT pelo conversor, edita, salva como ODT, DOCX, DOC ou RTF e exporta PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Padrão", "Padrão em", "Abre no GladOffice"],
+    "rows": [
+      {
+        "label": "ODT",
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "Pelo conversor"]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "Diretamente"]
+      },
+      {
+        "label": "RTF",
+        "cells": ["Especificação Microsoft", "WordPad, TextEdit", "Pelo conversor"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
+}

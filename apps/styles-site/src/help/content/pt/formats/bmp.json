@@ -1,0 +1,69 @@
+{
+  "title": "Arquivo BMP: o que é e como abrir ou converter | GladOffice",
+  "description": "BMP é o formato bitmap do Windows, geralmente sem compressão e grande. Veja seu conteúdo e abra, edite, salve e converta BMP grátis no navegador.",
+  "h1": "BMP",
+  "name": "Bitmap do Windows",
+  "lead": "BMP é o formato bitmap simples do Windows. Geralmente armazena cada pixel sem compressão, então os arquivos são grandes, mas fáceis de ler.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.bmp`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`image/bmp`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Imagem raster, geralmente sem compressão"
+    },
+    {
+      "label": "Também chamado",
+      "value": "DIB (bitmap independente de dispositivo)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo BMP",
+      "paragraphs": [
+        "Um BMP começa com um cabeçalho de arquivo curto e um cabeçalho de informações que indicam tamanho e bits por pixel, seguidos pelas linhas de pixels, geralmente de baixo para cima. Os pixels podem usar 1, 4 ou 8 bits com tabela de cores ou 16, 24 ou 32 bits de cor direta. Existe compressão simples por comprimento de sequência, mas é pouco usada.",
+        "Como nada é comprimido, um BMP de 1920 × 1080 px em 24 bits tem cerca de 6 MB, enquanto a mesma imagem em PNG costuma ser muito menor. Alguns programas Windows antigos, scanners e máquinas ainda produzem BMP."
+      ]
+    },
+    {
+      "h2": "O que o app Imagem faz com BMP",
+      "paragraphs": [
+        "O app Imagem abre BMP com o decodificador do navegador, presente em todos os navegadores atuais, e você pode editá-lo como qualquer imagem. Salvar grava BMP novamente, e Arquivo › Salvar Como… oferece **Imagem BMP (.bmp)** para qualquer imagem: veja [PNG para BMP](convert/png-to-bmp) e [JPG para BMP](convert/jpg-to-bmp).",
+        "O BMP gravado pelo app Imagem é de 32 bits, com canal alfa e sem compressão, então mantém a transparência e cada pixel, mas é grande. Salve como PNG para ter os mesmos pixels em um arquivo muito menor."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Abre e edita BMP, salva como BMP de 32 bits e salva como PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA ou ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Compressão", "Transparência", "Tamanho típico"],
+    "rows": [
+      {
+        "label": "BMP",
+        "cells": ["Geralmente nenhuma", "Só nas variantes de 32 bits", "Maior"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Sem perdas", "Sim", "Muito menor"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Com perdas", "Não", "Menor para fotos"]
+      }
+    ]
+  },
+  "related": ["formats/png", "formats/ico", "formats/jpg"]
+}

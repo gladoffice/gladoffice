@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// The conversion map's choosing (docs/spec/conversions.md, 10.8; knowledge-site.md, Conversion
-// diagrams), shared by the Knowledge site's maps and the Batch convert page's map. Plain
-// JavaScript with no imports: the Knowledge site's map script is this file with its `export`s
+// The conversion map's choosing (docs/spec/conversions.md, 10.8; help-site.md, Conversion
+// diagrams), shared by the Help site's maps and the Batch convert page's map. Plain
+// JavaScript with no imports: the Help site's map script is this file with its `export`s
 // dropped followed by its own part, and the app imports it as a module.
 //
 // The map is a `.cmap` element holding an `svg.cmap-arrows` (with a `#cmap-head` marker) and

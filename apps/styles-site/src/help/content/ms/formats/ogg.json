@@ -1,0 +1,101 @@
+{
+  "title": "Fail OGG: maksud, cara membuka dan menukarnya | GladOffice",
+  "description": "OGG ialah bekas audio terbuka untuk Vorbis atau Opus. Ketahui kandungannya, sunting OGG percuma dalam pelayar dan tukar kepada MP3 atau WAV.",
+  "h1": "OGG",
+  "name": "Audio Ogg (Vorbis atau Opus)",
+  "lead": "Ogg ialah bekas terbuka percuma daripada Xiph.Org Foundation. Fail audio `.ogg` biasanya mengandungi bunyi yang dimampatkan dengan Vorbis atau, dalam fail lebih baharu, Opus.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.ogg`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`audio/ogg`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Xiph.Org Foundation"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 3533 (bekas)"
+    },
+    {
+      "label": "Audio di dalamnya",
+      "value": "Vorbis atau Opus, kedua-duanya dengan kehilangan data; kadangkala FLAC"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail OGG?",
+      "paragraphs": [
+        "Ogg membungkus audio termampat dalam halaman, setiap satunya dengan hasil tambah semak, supaya pemain boleh bermula di mana-mana dan mengesan bahagian rosak. Bekas tidak menentukan cara audio dimampatkan: itu bergantung pada kodek di dalamnya.",
+        "Selama bertahun-tahun, fail `.ogg` mengandungi Vorbis, alternatif terbuka kepada MP3 yang digunakan oleh permainan dan perisian bebas. Fail lebih baharu sering mengandungi Opus, yang memberikan bunyi lebih baik pada kadar bit rendah. Kedua-duanya tidak memerlukan bayaran lesen."
+      ]
+    },
+    {
+      "h2": "Kandungan fail",
+      "list": [
+        {
+          "text": "Halaman Ogg yang bermula dengan `OggS`, setiap satunya mempunyai nombor jujukan, kedudukan dan hasil tambah semak."
+        },
+        {
+          "text": "Paket pengepala dahulu: bagi Vorbis, pengepala pengenalan, komen dan persediaan; bagi Opus, `OpusHead` dan `OpusTags`."
+        },
+        {
+          "text": "Tag sebagai komen Vorbis, seperti `TITLE` dan `ARTIST`, dalam pengepala komen."
+        }
+      ]
+    },
+    {
+      "h2": "Cara GladOffice mengendalikan OGG",
+      "paragraphs": [
+        "Apl Audio membuka Ogg Vorbis dan Ogg Opus jika pelayar boleh menyahkodkannya. Apl hanya menulis Ogg Opus, stereo pada 48 kHz, dengan kadar bit dipilih dalam Simpan Sebagai (64 hingga 256 kbit/s, nilai awal 160). Sampel awal pengekod ditandai supaya pemain melangkaunya. Memilih Simpan pada fail Ogg Vorbis membuka Simpan Sebagai dengan Ogg Opus dipilih supaya fail asal tidak ditulis ganti dengan kodek yang lain tanpa pilihan anda.",
+        "Jadi apabila anda menyunting fail Ogg Vorbis dan menekan Simpan, ia ditulis semula sebagai Ogg Opus dengan nama `.ogg` yang sama. Ogg Opus ditulis menggunakan pengekod WebCodecs pelayar anda; jika pelayar tidak boleh mengekod Opus, Simpan menghasilkan WAV dengan nama yang sama."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Membuka Ogg Vorbis dan Ogg Opus, serta menyimpan Ogg Opus jika pelayar anda boleh mengekodnya, atau MP3, WAV, FLAC atau M4A."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kodek", "Kelebihan", "Dimainkan pada"],
+    "rows": [
+      {
+        "label": "OGG (Vorbis)",
+        "cells": [
+          "Vorbis",
+          "Muzik pada kadar bit sederhana",
+          "Kebanyakan pelayar, banyak permainan, Android"
+        ]
+      },
+      {
+        "label": "OGG atau OPUS (Opus)",
+        "cells": [
+          "Opus",
+          "Pertuturan dan muzik pada kadar bit rendah",
+          "Kebanyakan pelayar terkini dan Android"
+        ]
+      },
+      {
+        "label": "MP3",
+        "cells": ["MP3", "Keserasian", "Hampir semua peranti"]
+      },
+      {
+        "label": "M4A",
+        "cells": ["AAC", "Muzik pada kadar bit sederhana", "Peranti Apple dan kebanyakan pelayar"]
+      }
+    ]
+  },
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
+  "faq": [
+    {
+      "q": "Adakah tag dikekalkan?",
+      "a": "Tidak selepas penyuntingan. Fail Ogg Opus yang ditulis oleh aplikasi Audio hanya menamakan pengekod, GladOffice, dalam tagnya. Fail yang disimpan tanpa perubahan ditulis semula tanpa diubah."
+    }
+  ]
+}

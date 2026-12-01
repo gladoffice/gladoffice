@@ -477,7 +477,7 @@ export default {
   footerAbout: 'परिचय',
   footerLicenses: 'लाइसेंस',
   footerStyles: 'स्टाइल',
-  footerKnowledge: 'गाइड',
+  footerHelp: 'Help',
   opensInNewTab: 'नए टैब में खुलता है',
   installTitle: 'GladOffice इंस्टॉल करें',
   installIntro:

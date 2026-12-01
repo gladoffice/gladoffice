@@ -1,0 +1,82 @@
+{
+  "title": "WOFF2-bestand: gecomprimeerde weblettertypen openen | GladOffice",
+  "description": "WOFF2 is een snel ladend weblettertype: TrueType of OpenType gecomprimeerd met Brotli. Open WOFF2 gratis in je browser en zet het om naar TTF.",
+  "h1": "WOFF2",
+  "name": "Web Open Font Format 2.0",
+  "lead": "Een WOFF2-bestand is een TrueType- of OpenType-lettertype dat met Brotli voor het web is gecomprimeerd. De meeste websites leveren tegenwoordig dit formaat.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.woff2`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`font/woff2`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "W3C Web Fonts Working Group, voortbouwend op werk bij Google"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "De tabellen van een sfnt-lettertype in één Brotli-stroom, met optionele transformaties van de contourtabelgegevens"
+    },
+    {
+      "label": "Standaard",
+      "value": "W3C-aanbeveling (2018)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een WOFF2-bestand?",
+      "paragraphs": [
+        "WOFF2 bevat hetzelfde lettertype als een TTF of OTF, compacter verpakt dan WOFF. Alle tabellen gaan in één Brotli-stroom; de contourtabellen `glyf` en `loca` worden meestal vóór compressie in een compacte vorm herschreven. Een browser maakt beide stappen ongedaan en krijgt een werkend lettertype terug.",
+        "Elke huidige browser leest WOFF2. Besturingssystemen installeren het niet, dus om een WOFF2-lettertype in een desktopprogramma te gebruiken zet je het terug om naar TTF of OTF."
+      ]
+    },
+    {
+      "h2": "Hoe GladOffice WOFF2 leest en schrijft",
+      "list": [
+        {
+          "text": "Lezen gebruikt de eigen WOFF2-decoder van GladOffice, die de getransformeerde `glyf`- en `loca`-tabellen opnieuw opbouwt. Deze wordt geladen bij de eerste WOFF2 die je opent."
+        },
+        {
+          "text": "Een WOFF2 met de optionele `hmtx`-transformatie of een lettertypeverzameling kan niet worden geopend."
+        },
+        {
+          "text": "Schrijven gebruikt de eigen WOFF2-schrijver en Brotli-compressor van GladOffice, die alleen worden geladen bij Opslaan als WOFF2. Elke tabel wordt zonder transformatie opgeslagen, dus de bestanden zijn geldig maar groter dan die van Googles encoder."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Decodeert WOFF2, toont de namen, licentie, glyphs en variabele assen en slaat het lettertype op als TTF of OTF voor de desktop."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Compressie", "Voor"],
+    "rows": [
+      {
+        "label": "WOFF2",
+        "cells": ["Brotli en contourtransformaties", "Huidige websites"]
+      },
+      {
+        "label": "WOFF",
+        "cells": ["zlib, per tabel", "Oudere websites, terugvaloptie"]
+      },
+      {
+        "label": "TTF of OTF",
+        "cells": ["Geen", "Installatie op een computer"]
+      }
+    ]
+  },
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
+  "faq": [
+    {
+      "q": "Is het lettertype uit een WOFF2 hetzelfde als het origineel?",
+      "a": "Het heeft dezelfde glyphs en tabellen. Als de contouren waren getransformeerd, kunnen de herbouwde `glyf`- en `loca`-tabellen qua bytes afwijken van het oorspronkelijke bestand terwijl ze dezelfde vormen tekenen."
+    }
+  ]
+}

@@ -1,18 +1,61 @@
 # SPDX-License-Identifier: Apache-2.0
 # The style site (docs/spec/styles-site.md, Build and hosting): a static-assets Worker of its own,
-# no Worker script, on gladoffice.com/styles. `bun run build:styles-site` writes dist-styles/,
-# whose pages are already under styles/, so a path is looked up as it is requested.
+# no Worker script, on gladoffice.com/styles and, the language first, /<lang>/styles (owner,
+# 2026-12-01). `bun run build:styles-site` writes dist-styles/, whose pages are already under
+# styles/ and <lang>/styles/, so a path is looked up as it is requested.
+# tools/tests/wrangler-config.test.mjs checks that the routes are exactly these, every language
+# included (the same list as `sectionRoutes`, apps/web/config/site-workers.ts).
 name = "gladoffice-styles"
 compatibility_date = "2026-11-01"
 workers_dev = false
 routes = [
+  { pattern = "gladoffice.com/sitemap-styles-*", zone_name = "gladoffice.com" },
   { pattern = "gladoffice.com/styles", zone_name = "gladoffice.com" },
   { pattern = "gladoffice.com/styles/*", zone_name = "gladoffice.com" },
-  { pattern = "gladoffice.com/sitemap-styles-*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/fr/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/fr/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/zh/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/zh/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/zh-TW/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/zh-TW/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/de/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/de/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/es/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/es/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ja/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ja/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ko/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ko/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/pt/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/pt/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/it/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/it/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ru/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ru/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ar/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ar/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/hi/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/hi/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/id/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/id/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/vi/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/vi/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/th/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/th/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/nl/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/nl/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/pl/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/pl/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/cs/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/cs/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ms/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ms/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/he/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/he/styles/*", zone_name = "gladoffice.com" },
 ]
 
 [assets]
 directory = "./dist-styles"
-# a missing path under /styles/ answers with the nearest 404.html (dist-styles/styles/404.html,
-# dist-styles/styles/<lang>/404.html) and status 404
+# a missing path answers with the nearest 404.html (dist-styles/styles/404.html,
+# dist-styles/<lang>/styles/404.html) and status 404
 not_found_handling = "404-page"

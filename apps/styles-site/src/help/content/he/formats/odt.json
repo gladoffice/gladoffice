@@ -1,0 +1,86 @@
+{
+  "title": "קובץ ODT: מהו ואיך פותחים או ממירים אותו | GladOffice",
+  "description": "ODT הוא פורמט הטקסט OpenDocument של LibreOffice. פתח וערוך קובצי .odt בדפדפן, שמור בחזרה כ-ODT או המר ל-DOCX או ל-PDF.",
+  "h1": "ODT",
+  "name": "טקסט OpenDocument",
+  "lead": "ODT הוא פורמט תקן פתוח למסמכי טקסט. הוא פורמט ברירת המחדל של LibreOffice Writer ומשמש רשויות ציבוריות רבות.",
+  "facts": [
+    {
+      "label": "סיומת",
+      "value": "`.odt`"
+    },
+    {
+      "label": "סוג מדיה",
+      "value": "`application/vnd.oasis.opendocument.text`"
+    },
+    {
+      "label": "נוצר על ידי",
+      "value": "OASIS, תוקנן על ידי ISO"
+    },
+    {
+      "label": "סוג הקובץ",
+      "value": "ארכיון ZIP של קובצי XML, עם רשומת `mimetype` לא דחוסה ראשונה"
+    },
+    {
+      "label": "תקן",
+      "value": "ISO/IEC 26300"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "מהו קובץ ODT",
+      "paragraphs": [
+        "OpenDocument הוא משפחה של פורמטים משרדיים פתוחים: ODT לטקסט, [ODS](formats/ods) לגיליונות אלקטרוניים ו-[ODP](formats/odp) למצגות. הפורמט מפורסם על ידי OASIS וכתקן ISO, כך שכל אחד יכול לממש אותו ללא רישיון.",
+        "LibreOffice ו-Apache OpenOffice שומרים מסמכי טקסט כ-ODT כברירת מחדל. גם Microsoft Word יכול לפתוח ולשמור אותו, אך חלק מהעיצוב עשוי להשתנות בין תוכנות."
+      ]
+    },
+    {
+      "h2": "מה יש בפנים",
+      "list": [
+        {
+          "text": "`mimetype`, נשמר ראשון וללא דחיסה, ומציין את הסוג."
+        },
+        {
+          "text": "`content.xml` עם הטקסט, הטבלאות והמסגרות."
+        },
+        {
+          "text": "`styles.xml` עם הסגנונות ופריסות העמוד, ו-`meta.xml` עם הכותרת, המחבר והתאריכים."
+        },
+        {
+          "text": "`META-INF/manifest.xml`, רשימת הקבצים, ותיקיית `Pictures/`."
+        }
+      ]
+    },
+    {
+      "h2": "איך GladOffice פותח ODT",
+      "paragraphs": [
+        "היישום מסמך עורך מסמכים כ-DOCX. ‏ODT עובר בממיר המסמכים, LibreOffice שנבנה ל-WebAssembly ופועל בדפדפן: הוא הופך ל-DOCX בפתיחה ול-ODT שוב בשמירה. שמירה משמרת את פורמט ה-`.odt`.",
+        "גודל הממיר כ-35 מגהבייט והוא יורד מאתר GladOffice בפתיחה או בשמירה הראשונה של קובץ כזה, ואז נשמר לשימוש ללא אינטרנט. חלק מהעיצוב עשוי להשתנות בהמרה הלוך וחזור, והממיר עדיין אינו מפרט מה לא הועבר."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "פותח ODT דרך ממיר המסמכים, עורך אותו, שומר כ-ODT, DOCX, DOC או RTF ומייצא PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["פורמט", "תקן", "ברירת מחדל ב-", "נפתח ב-GladOffice"],
+    "rows": [
+      {
+        "label": "ODT",
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "דרך הממיר"]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "ישירות"]
+      },
+      {
+        "label": "RTF",
+        "cells": ["מפרט Microsoft", "WordPad, TextEdit", "דרך הממיר"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
+}

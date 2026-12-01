@@ -1,0 +1,98 @@
+{
+  "title": "Penampil font TTF, OTF, WOFF, dan WOFF2 gratis | GladOffice",
+  "description": "Lihat nama, lisensi, glif, dan sumbu variabel font TTF, OTF, WOFF, dan WOFF2 di browser. Konversi ke WOFF2 atau TTF. Tanpa unggah atau akun.",
+  "h1": "Lihat font dan konversi ke WOFF2 atau TTF",
+  "lead": "Buka font TrueType, OpenType, WOFF, atau WOFF2 untuk membaca nama dan lisensinya, mencobanya dalam tujuh ukuran, dan melihat semua karakternya. Simpan sebagai WOFF2 untuk web atau sebagai font desktop.",
+  "fan": ["woff", "otf", "ttf", "woff2", "css"],
+  "glance": [
+    {
+      "label": "Mengedit font",
+      "text": "Tidak. Aplikasi Font adalah penampil."
+    },
+    {
+      "label": "Koleksi font (`.ttc`, `.otc`)",
+      "text": "Font pertama dalam berkas dibuka dan dapat disimpan dengan Simpan Sebagai. Font lain di berkas itu tidak dapat dipilih."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "info",
+      "title": "Info font",
+      "text": "Tampilan Info menunjukkan keluarga, gaya, versi, desainer, jumlah glif, unit per em, dan aksara yang didukung font."
+    },
+    {
+      "glyph": "scale",
+      "title": "Teks lisensi",
+      "text": "Info menampilkan deskripsi lisensi dalam tabel nama font, agar Anda dapat memeriksa izin penggunaannya sebelum menaruhnya di situs web."
+    },
+    {
+      "glyph": "type",
+      "title": "Contoh dalam tujuh ukuran",
+      "text": "Tampilan Contoh menggambar satu baris yang dapat Anda edit pada 12, 18, 24, 36, 48, 72, dan 96 px, memakai font itu sendiri."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Sumbu variabel",
+      "text": "Untuk font variabel, Info mencantumkan setiap sumbu dengan rentang dan nilai bawaannya. Tampilan Contoh memiliki penggeser per sumbu, misalnya ketebalan atau lebar."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Semua karakter",
+      "text": "Tampilan Glif menunjukkan setiap karakter yang dipetakan font, dikelompokkan menurut blok Unicode. Arahkan penunjuk ke karakter untuk melihat titik kodenya."
+    },
+    {
+      "glyph": "copy",
+      "title": "Salin karakter",
+      "text": "Klik karakter dalam kisi untuk menyalinnya, misalnya simbol atau huruf yang tidak dapat Anda ketik."
+    },
+    {
+      "glyph": "gauge",
+      "title": "Font besar tetap responsif",
+      "text": "Hanya baris kisi yang terlihat yang digambar, sehingga font Mandarin atau Jepang dengan puluhan ribu karakter dapat digulir dengan lancar."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Simpan sebagai WOFF2",
+      "text": "File › Simpan Sebagai… › Font Web (.woff2) menulis font web terkompresi dengan penulis WOFF2 dan kompresor Brotli milik GladOffice."
+    },
+    {
+      "glyph": "download",
+      "title": "Simpan sebagai TTF atau OTF",
+      "text": "Font web WOFF atau WOFF2 dibuka kembali menjadi font desktop di dalamnya: TTF untuk kontur TrueType, OTF untuk kontur CFF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Batasan",
+      "list": [
+        {
+          "text": "Fitur OpenType font (seperti ligatur atau kapital kecil) dan pasangan kerning-nya tidak dicantumkan. Aplikasi hanya membaca tabel `name`, `head`, `maxp`, `cmap`, dan `fvar`."
+        },
+        {
+          "text": "Info menampilkan deskripsi lisensi, bukan alamat web lisensi yang mungkin juga tersimpan dalam font."
+        },
+        {
+          "text": "Berkas WOFF2 yang memakai transformasi `hmtx` opsional tidak dapat dibuka. Sebagian besar berkas WOFF2 tidak memakainya."
+        },
+        {
+          "text": "Anda tidak dapat mengubah glif, nama, atau metrik. Simpan Sebagai mengonversi berkas apa adanya."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya memasang font dengan GladOffice?",
+      "a": "Tidak. Aplikasi Font menampilkan dan mengonversi font, tetapi tidak memasangnya. Untuk memasang font, buka dengan alat font sistem operasi Anda."
+    },
+    {
+      "q": "Mengapa WOFF2 saya lebih besar daripada dari layanan font?",
+      "a": "Kompresor Brotli milik GladOffice tidak memakai pemodelan konteks atau kamus bawaan, dan penulis WOFF2 menyimpan tabel kontur tanpa transformasi glif WOFF2. Berkas valid dan dapat dibaca semua browser, tetapi kompresinya tidak sepadat berkas dari encoder Google."
+    },
+    {
+      "q": "Bisakah saya mengonversi OTF ke TTF?",
+      "a": "Tidak. Aplikasi Font tidak mengonversi kontur CFF menjadi kontur TrueType."
+    }
+  ],
+  "related": ["apps/design", "apps/site", "apps/text"]
+}

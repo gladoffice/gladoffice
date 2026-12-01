@@ -1,0 +1,105 @@
+{
+  "title": "Convert MIDI to MP3 free, in your browser, no upload | GladOffice",
+  "description": "Turn a .mid file into an MP3 you can play anywhere. GladOffice renders the notes with its own instruments on your device. Free, no upload, no account.",
+  "h1": "Convert MIDI to MP3",
+  "lead": "A MIDI file holds notes, not sound, so it needs instruments to play it. GladOffice plays the notes with its own synthesizer and saves the result as an MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Why convert MIDI to MP3",
+    "text": "Phones, music players and most websites cannot play a MIDI file, or play it with thin built-in sounds. An MP3 of the same song plays the same way on every device.",
+    "src": ["general: MIDI playback support in browsers and phones"]
+  },
+  "steps": [
+    {
+      "title": "Open your MIDI file",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.mid` or `.midi` file. The notes appear on staves, and a **Conversion report** lists anything that was moved or dropped.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts music",
+        "docs/spec/music.md › Editor wiring"
+      ]
+    },
+    {
+      "title": "Listen and adjust",
+      "text": "Press **Play**. In **Song settings** you can choose another instrument for a track and change its level, pan and reverb.",
+      "src": ["apps/music/src/strings.ts play", "docs/spec/music.md › Editor"]
+    },
+    {
+      "title": "Export the MP3",
+      "text": "Choose File › Export › MP3…. The whole song is rendered and saved under the file's name with `.mp3`.",
+      "src": ["apps/music/src/strings.ts exportMp3", "apps/music/src/mount.svelte.ts exportAs"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every pitch and each note's velocity, so loud and soft notes stay loud and soft.",
+      "src": ["docs/spec/music.md › MIDI"]
+    },
+    {
+      "text": "Tempo changes, time signatures and the sustain pedal, at their exact times.",
+      "src": ["docs/spec/music.md › MIDI"]
+    },
+    {
+      "text": "The first instrument of each track, mapped from its General MIDI program to one of the app's 85 voices. Piano programs play the grand piano voice.",
+      "src": [
+        "packages/music-core/src/interchange/gm.ts presetForProgram",
+        "docs/spec/music.md › MIDI"
+      ]
+    },
+    {
+      "text": "Kick, snare and hi-hat hits on the drum channel, with their velocities.",
+      "src": ["docs/spec/music.md › MIDI", "packages/music-core/src/interchange/midi.ts importMidi"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Note timing is placed on a 16th-note or 16th-triplet grid, so the loose timing of a live recording becomes exact.",
+      "src": ["docs/spec/music.md › MIDI"]
+    },
+    {
+      "text": "The sound is GladOffice's own synthesizer, not a General MIDI sound bank, so instruments sound different from other players.",
+      "src": ["docs/spec/music.md › Synthesizer", "docs/spec/music.md › Out of scope for phase 1"]
+    },
+    {
+      "text": "Program changes after a track's first note, pitch bend, aftertouch and controllers other than the sustain pedal are dropped.",
+      "src": ["docs/spec/music.md › MIDI"]
+    },
+    {
+      "text": "Drums other than kick, snare and hi-hat, such as toms and cymbals, are not imported, and drum hits sit on a 16th-note grid.",
+      "src": ["packages/music-core/src/interchange/midi.ts importMidi", "docs/spec/music.md › MIDI"]
+    },
+    {
+      "text": "Tracks are placed left and right like an ensemble on a stage, with some reverb. The MP3 is stereo at 192 kbit/s.",
+      "src": ["docs/spec/music.md › Default import mix", "docs/spec/music.md › Audio"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Where the sound comes from",
+      "paragraphs": [
+        "No audio is downloaded to play your file. Each instrument is a synthesizer voice: some are modelled by hand, and the grand piano and many acoustic instruments are rebuilt from compact models of analysed recordings. Those recordings are public domain or free of restrictions, such as the University of Iowa Musical Instrument Samples.",
+        "The same file renders the same audio every time, on any device."
+      ],
+      "src": [
+        "docs/spec/music.md › Realism",
+        "docs/spec/music.md › Instrument families",
+        "docs/spec/music.md › Score model"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is MP3 export available in every browser?",
+      "a": "It works in current Chrome, Edge, Firefox and Safari: the encoder is WebAssembly that ships with GladOffice.",
+      "src": ["docs/spec/music.md › Audio", "apps/music/src/audio-encode.ts audioExportFormats"]
+    }
+  ],
+  "related": [
+    "convert/mid-to-wav",
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-pdf",
+    "convert/wav-to-mp3",
+    "formats/mid",
+    "formats/mp3"
+  ]
+}

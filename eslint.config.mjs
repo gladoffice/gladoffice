@@ -41,8 +41,9 @@ export default [
       'dist-styles/**',
       'dist-styles-thumb/**',
       'dist-styles-preview/**',
-      // the Knowledge site's output (docs/spec/knowledge-site.md)
-      'dist-knowledge/**',
+      // the Help site's and the developer docs' output (docs/spec/help-site.md, docs-site.md)
+      'dist-help/**',
+      'dist-docs/**',
       '**/test-results/**',
       '**/playwright-report/**',
       'scripts/drivers/**',

@@ -1,0 +1,112 @@
+{
+  "title": "DOCX文件：格式介绍、打开与转换方法 | GladOffice",
+  "description": "DOCX是Office 2007起的Word文档格式。了解内部结构，在浏览器中免费打开和编辑，并转换为PDF、ODT或EPUB。",
+  "h1": "DOCX",
+  "name": "Word文档（Office Open XML）",
+  "lead": "DOCX是Microsoft Word文档的文件格式，由XML部件组成ZIP包，大多数文字处理软件都能读写。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.docx`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.document`"
+    },
+    {
+      "label": "开发者",
+      "value": "Microsoft，由Ecma和ISO标准化"
+    },
+    {
+      "label": "首次发布",
+      "value": "2007年，随Microsoft Office 2007推出"
+    },
+    {
+      "label": "文件类型",
+      "value": "由XML部件、图像和其他媒体组成的ZIP压缩包"
+    },
+    {
+      "label": "标准",
+      "value": "ECMA-376、ISO/IEC 29500"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是DOCX文件",
+      "paragraphs": [
+        "在Office 2007中，DOCX取代二进制[DOC](formats/doc)，成为Word的默认格式。文本、样式和页面设置以XML存储，因此其他程序无需Word也能读写该格式。",
+        "同一种打包格式有不同变体：[DOCM](formats/docm)包含宏，[DOTX](formats/dotx)是模板，DOTM则是带宏的模板。它们仅通过包内的主要内容类型区分。"
+      ]
+    },
+    {
+      "h2": "文件内部有什么",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`，标明各部件的类型。"
+        },
+        {
+          "text": "`word/document.xml`，包含正文、表格及每张图像的位置。"
+        },
+        {
+          "text": "`word/styles.xml`、`word/numbering.xml`和`word/settings.xml`，分别保存样式、列表编号和设置。"
+        },
+        {
+          "text": "页眉、页脚、脚注和批注分别作为独立部件。"
+        },
+        {
+          "text": "`word/media/`存放图像，`docProps/`存放标题、作者和日期。"
+        }
+      ]
+    },
+    {
+      "h2": "GladOffice如何处理DOCX",
+      "paragraphs": [
+        "文档应用在浏览器中读写DOCX。保存时，未更改的部件原样写回，每次保存最后都会执行修复步骤，以保持文件对Office有效。",
+        "打开受密码保护的DOCX时，只需输入打开密码，浏览器就会在本地解密；保存时会保留密码。另存为DOC、ODT、RTF、Markdown、文本或网页时，副本不含密码，应用会提示这一点。",
+        "PDF应用中的“开始 › 合并文件”和“页面 › 插入”也支持DOCX、DOCM、DOC、ODT和RTF。文档应用会在后台对每个文件排版，生成的页面与其“导出PDF”功能相同。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "可打开、编辑并存回DOCX，支持批注、修订和页面版式。“文件 › 导出PDF”可生成按标题建立书签的PDF；“将页面导出为图像”和“文件 › 导出”（HTML、EPUB）可生成其他格式的副本。“另存为”还可写为DOC、ODT、RTF、模板或Markdown。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "文件类型", "设计用途", "可编辑版式"],
+    "rows": [
+      {
+        "label": "DOCX",
+        "cells": ["XML组成的ZIP", "2007起的Word", "支持"]
+      },
+      {
+        "label": "DOC",
+        "cells": ["二进制", "Word 97至2003", "支持"]
+      },
+      {
+        "label": "ODT",
+        "cells": ["XML组成的ZIP", "LibreOffice和其他ODF程序", "支持"]
+      },
+      {
+        "label": "RTF",
+        "cells": ["带控制字的纯文本", "文字处理软件间的交换", "支持，但功能较少"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["固定页面", "阅读和打印", "不支持"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "DOCX文件可以包含宏吗？",
+      "a": "不可以。Word将含宏文档保存为DOCM，不会运行扩展名为DOCX的文件中的宏。GladOffice从不运行任何Word文件中的宏，将DOCM另存为DOCX会将宏移除。"
+    },
+    {
+      "q": "为什么DOCX在另一台电脑上看起来不同？",
+      "a": "最常见的原因是那台电脑没有安装文档指定的字体，而使用了另一种字体。文档应用会告知缺少哪些文档字体，并为常见Office字体使用字宽相同的替代字体。"
+    }
+  ],
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
+}

@@ -1,0 +1,62 @@
+{
+  "title": "PPT na PDF za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj stare PPT PowerPoint 97-2003 na PDF w przeglądarce. Bez wysyłania, konta i PowerPoint. Jedna strona na slajd z zaznaczalnym tekstem.",
+  "h1": "Konwersja PPT na PDF",
+  "lead": "Utwórz PDF ze starej prezentacji PowerPoint 97-2003. GladOffice odczytuje PPT za pomocą wbudowanego konwertera.",
+  "app": "slides",
+  "why": {
+    "h2": "Po co konwertować PPT na PDF",
+    "text": "PPT to binarny format PowerPoint od 97 do 2003. Wiele nowszych aplikacji, telefonów i przeglądarek internetowych nie otwiera go już dobrze, podczas gdy PDF otwiera się wszędzie i zachowuje wygląd slajdów."
+  },
+  "steps": [
+    {
+      "title": "Otwórz PPT",
+      "text": "Na tej stronie kliknij **Otwórz prezentację**, a następnie wybierz Plik › Otwórz… i wskaż `.ppt`. Przy pierwszym użyciu pobierze się konwerter biurowy (około 35 MB). Obok paska postępu pojawi się przycisk Anuluj."
+    },
+    {
+      "title": "Sprawdź slajdy",
+      "text": "Jeśli coś wygląda inaczej po imporcie, pasek nad slajdami o tym informuje, a **Szczegóły** wyliczają zmiany."
+    },
+    {
+      "title": "Eksportuj jako PDF",
+      "text": "Wybierz Plik › Eksportuj projekt, wskaż **PDF** i naciśnij **Eksportuj**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Wszystko, co konwerter odczytuje z PPT. To mechanizm importu PowerPoint z LibreOffice, przygotowany dla przeglądarki."
+    },
+    {
+      "text": "Jedna strona PDF na slajd, w rozmiarze slajdów prezentacji."
+    },
+    {
+      "text": "Zaznaczalny tekst w czcionkach, które PDF może osadzić, oraz aktywne łącza."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Konwerter nie informuje jeszcze, czego nie udało się przenieść z PPT, więc przed eksportem sprawdź slajdy."
+    },
+    {
+      "text": "Czcionki, dla których aplikacja nie ma kroju, są rysowane podobnym krojem; szczegóły importu podają ich nazwy."
+    },
+    {
+      "text": "Animacje, przejścia i notatki prelegenta nie są częścią PDF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Gdy konwerter jest niedostępny",
+      "paragraphs": [
+        "Otwarcie PPT wymaga konwertera biurowego. Jeśli nie może działać, aplikacja wyświetla „Otwieranie plików .ppt i .odp wymaga konwertera biurowego, który jest tutaj niedostępny”. Po pobraniu konwerter pozostaje w pamięci podręcznej przeglądarki i działa także offline."
+      ]
+    }
+  ],
+  "related": ["convert/pptx-to-pdf", "convert/ppt-to-pptx", "convert/odp-to-pdf", "formats/ppt"],
+  "faq": [
+    {
+      "q": "Czy mogę połączyć kilka plików PPT w jeden PDF?",
+      "a": "Tak. W [aplikacji PDF](apps/pdf) wybierz Narzędzia główne › Utwórz › Połącz pliki i dodaj prezentacje; PPT jest jednym z akceptowanych typów."
+    }
+  ]
+}

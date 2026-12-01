@@ -8,7 +8,8 @@ export default {
   navPrivacy: 'गोपनीयता',
   navLicenses: 'लाइसेंस',
   navStyles: 'स्टाइल',
-  navKnowledge: 'गाइड',
+  navHelp: 'Help',
+  navDocs: 'Docs',
   opensInNewTab: 'नए टैब में खुलता है',
 
   // Not found (404.html)
@@ -63,7 +64,7 @@ export default {
   templatesText: 'GladOffice के टेम्पलेट इसके योगदानकर्ताओं ने AI की मदद से बनाए हैं।',
   websiteTextHeading: 'वेबसाइट का टेक्स्ट और प्रॉम्प्ट',
   websiteText:
-    'सिर्फ़ GladOffice की वेबसाइटों पर प्रकाशित टेक्स्ट (स्टाइल साइट पर शैलियों के विवरण और गाइड साइट के लेख) पर {ccBySa} लाइसेंस लागू है। ऐप या कमांड-लाइन टूल में भी शामिल टेक्स्ट, जैसे AI की गाइड और ऐप में मिलने वाली मदद, कोड के साथ Apache License 2.0 के तहत है।',
+    'The text that appears only on GladOffice’s websites, the style descriptions on the Styles site and the articles on the Help site, is licensed under {ccBySa}. Text that also ships in the app or the command-line tool, such as the AI guides and the in-app help, is under the Apache License 2.0 with the code.',
   promptsText:
     'स्टाइल साइट और ऐप में कॉपी करने के लिए दिए गए प्रॉम्प्ट {cc0} के तहत सार्वजनिक डोमेन को समर्पित हैं।',
   promptsCheck:

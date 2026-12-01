@@ -1,0 +1,91 @@
+{
+  "title": "WebP-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
+  "description": "WebP ist Googles Webbildformat, kleiner als JPG und PNG, mit Transparenz. Erfahren Sie mehr und bearbeiten oder konvertieren Sie WebP im Browser.",
+  "h1": "WebP",
+  "name": "WebP-Bild",
+  "lead": "WebP ist ein Bildformat für Webseiten. Bei ähnlicher Qualität ist es meist kleiner als JPG oder PNG und kann Transparenz und Animation bewahren.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.webp`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`image/webp`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Google"
+    },
+    {
+      "label": "Erstveröffentlichung",
+      "value": "2010"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Verlustbehaftetes oder verlustfreies Rasterbild in einem RIFF-Container"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 9649"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine WebP-Datei ist",
+      "paragraphs": [
+        "WebP hat zwei Modi. Verlustbehaftetes WebP basiert auf dem Videocodec VP8 und ersetzt JPG für Fotos. Verlustfreies WebP ersetzt PNG für Grafiken. Beide können einen Alphakanal enthalten, und WebP kann wie GIF eine Animation speichern.",
+        "Viele Websites liefern Bilder für schnelleres Laden als WebP. Beim Speichern erhalten Sie eine `.webp`-Datei, die manche älteren Programme und Uploadformulare nicht akzeptieren."
+      ]
+    },
+    {
+      "h2": "Was enthalten ist",
+      "list": [
+        {
+          "text": "Ein RIFF-Header mit den vier Buchstaben `WEBP`."
+        },
+        {
+          "text": "Ein `VP8 `-Chunk für verlustbehaftete oder ein `VP8L`-Chunk für verlustfreie Daten, mit 8 Bit pro Kanal."
+        },
+        {
+          "text": "In der erweiterten Form (`VP8X`): Alpha, Animationsbilder, Farbprofil sowie EXIF- oder XMP-Metadaten."
+        }
+      ]
+    },
+    {
+      "h2": "Was die App Bild mit WebP macht",
+      "paragraphs": [
+        "Die Bild-App öffnet WebP mit dem Decoder des Browsers und speichert WebP mit Transparenz: verlustbehaftet in der gewählten Qualität (Vorgabe: 90) oder mit **Verlustfrei** pixelgenau. Ein animiertes WebP öffnet sich als Bildfolge mit Bilddauern und wird wieder als Animation gespeichert. Beim Speichern eines geänderten Bildes werden EXIF- und XMP-Metadaten sowie das Farbprofil nicht mitgeschrieben.",
+        "Verlustbehaftetes WebP wird mit dem Encoder des Browsers geschrieben, etwa in Chrome, Edge und Firefox. Die Ergebnisse können sich daher leicht unterscheiden. Verlustfreies WebP verwendet den Encoder von GladOffice. Safari kann kein WebP schreiben. Dort fehlt WebP unter „Speichern unter“; eine bearbeitete `.webp` wird als PNG neben dem Original gespeichert."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Öffnet und bearbeitet statisches oder animiertes WebP und speichert es verlustbehaftet oder verlustfrei mit Transparenz. Speichert WebP als PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP oder ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Komprimierung", "Transparenz", "Animation"],
+    "rows": [
+      {
+        "label": "WebP",
+        "cells": ["Verlustbehaftet oder verlustfrei", "Ja", "Ja"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Verlustbehaftet", "Nein", "Nein"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Verlustfrei", "Ja", "Nur als APNG"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["Verlustbehaftet oder verlustfrei", "Ja", "Ja"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/png", "formats/avif"]
+}

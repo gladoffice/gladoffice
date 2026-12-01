@@ -1,0 +1,129 @@
+{
+  "title": "DXF viewer in your browser: save as SVG, PNG or PDF | GladOffice",
+  "description": "View DXF CAD drawings in your browser: zoom, pan and hide layers, then save the drawing as SVG, PNG or a vector PDF. Read-only, with nothing to install.",
+  "h1": "View DXF drawings and save them as SVG, PNG or PDF",
+  "lead": "Open a `.dxf` drawing from a CAD program, zoom and pan around it, turn layers on and off, and save what you see as an SVG, a PNG or a one-page PDF.",
+  "fan": ["png", "dxf", "svg", "pdf"],
+  "glance": [
+    {
+      "label": "Reads",
+      "text": "ASCII and binary DXF, from R12 to 2018",
+      "src": ["docs/spec/viewers.md › CAD drawing (Reads)"]
+    },
+    {
+      "label": "New document",
+      "text": "None. The CAD drawing app opens a file; its link asks you for one",
+      "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/new-links.ts viewerKinds"]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "move",
+      "title": "Zoom and pan",
+      "text": "The wheel and a pinch zoom about the pointer, a drag pans, and **Fit** or the `0` key shows the whole drawing again.",
+      "src": [
+        "docs/spec/viewers.md › CAD drawing (View)",
+        "packages/viewer-cad/tests/view.test.ts the wheel zooms about the pointer"
+      ]
+    },
+    {
+      "glyph": "layers",
+      "title": "Layers on and off",
+      "text": "**Layers** lists every layer with a checkbox. Layers that are frozen or off in the file start unticked.",
+      "src": [
+        "docs/spec/viewers.md › CAD drawing (View)",
+        "packages/viewer-cad/src/locales/en.ts layers"
+      ]
+    },
+    {
+      "glyph": "sun-moon",
+      "title": "Dark or light background",
+      "text": "The drawing opens on a dark background, as CAD programs show it, and one button switches to white. Colour 7 and colours close to the background are drawn in the opposite shade, so they stay visible.",
+      "src": [
+        "docs/spec/viewers.md › CAD drawing (Colours)",
+        "packages/viewer-cad/src/locales/en.ts lightGround, darkGround"
+      ]
+    },
+    {
+      "glyph": "palette",
+      "title": "The drawing's own colours",
+      "text": "Colours come from each entity, its layer or its block, from the AutoCAD colour index or true colour.",
+      "src": [
+        "docs/spec/viewers.md › CAD drawing (Colours)",
+        "packages/viewer-cad/tests/render.test.ts colour comes from the entity, its layer or its block"
+      ]
+    },
+    {
+      "glyph": "drafting-compass",
+      "title": "Lines, curves, text and blocks",
+      "text": "Lines, polylines, arcs, circles, ellipses, splines, fills and hatches, text, dimensions, leaders and nested blocks are drawn.",
+      "src": ["docs/spec/viewers.md › CAD drawing (Reads)"]
+    },
+    {
+      "glyph": "languages",
+      "title": "Text in older code pages",
+      "text": "Text saved in an older code page, which the file names in its header, is read in that code page instead of turning into strange characters.",
+      "src": [
+        "docs/spec/viewers.md › CAD drawing (Reads)",
+        "packages/viewer-cad/tests/parse.test.ts text in a legacy code page is read"
+      ]
+    },
+    {
+      "glyph": "file-output",
+      "title": "Save as SVG, PNG or PDF",
+      "text": "Save As writes the layers you can see, on the background you chose, with the real line colours. The PDF is one A3-sized vector page. The PNG is 4096 px on the longer side.",
+      "src": [
+        "docs/spec/viewers.md › CAD drawing (Save As, As built)",
+        "packages/viewer-cad/tests/convert.test.ts"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Limits",
+      "list": [
+        {
+          "text": "Only model space; paper-space layouts are not shown.",
+          "src": ["docs/spec/viewers.md › CAD drawing (Reads)"]
+        },
+        {
+          "text": "3D solids, meshes, images, viewports and proxy objects are skipped.",
+          "src": ["docs/spec/viewers.md › CAD drawing (Reads)"]
+        },
+        {
+          "text": "All lines are drawn one hairline thick; line weights and line type patterns are not drawn.",
+          "src": ["docs/spec/viewers.md › CAD drawing (Reads, Colours)"]
+        },
+        {
+          "text": "No measuring, no selection and no editing.",
+          "src": ["docs/spec/viewers.md › CAD drawing (View)"]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I open a DWG file?",
+      "a": "No. DWG is a closed format, so a `.dwg` file is not opened. Save the drawing as DXF in your CAD program first.",
+      "src": ["docs/spec/viewers.md › CAD drawing", "general: DXF export in CAD programs"]
+    },
+    {
+      "q": "Why is some text missing from my PDF?",
+      "a": "The PDF writes text in Helvetica, which covers only Western European characters. Other text is left out of the PDF, and a notice says so. Save as SVG or PNG to keep it.",
+      "src": [
+        "docs/spec/viewers.md › CAD drawing (As built: Text Helvetica cannot write is left out)",
+        "packages/viewer-cad/src/locales/en.ts pdfTextLeftOut"
+      ]
+    },
+    {
+      "q": "Why does my drawing say it is too large to show?",
+      "a": "A file over 64 MB, or one with more than 2,000,000 entities once its blocks are expanded, is not drawn. Purge unused blocks in your CAD program, or save only part of the drawing.",
+      "src": [
+        "docs/spec/viewers.md › CAD drawing (Limits)",
+        "packages/viewer-cad/src/parse.ts LIMITS",
+        "general: purging blocks in CAD programs"
+      ]
+    }
+  ],
+  "related": ["apps/svg", "apps/paged", "apps/pdf"]
+}

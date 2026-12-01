@@ -1,0 +1,87 @@
+{
+  "title": "Archivo TOML: qué es y cómo abrirlo o convertirlo | GladOffice",
+  "description": "TOML configura mediante secciones y líneas clave = valor. Abre .toml en tu navegador y conviértelo a JSON, YAML o XML. Gratis, sin subir archivos.",
+  "h1": "TOML",
+  "name": "Lenguaje mínimo y claro de Tom",
+  "lead": "TOML es un formato de configuración parecido a INI pero con tipos precisos: cadenas, números, fechas, listas y tablas.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.toml`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Tom Preston-Werner, 2013"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Texto UTF-8"
+    },
+    {
+      "label": "Estándar",
+      "value": "TOML v1.0.0"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo TOML",
+      "paragraphs": [
+        "Un TOML es una lista de líneas `key = value` agrupadas bajo secciones entre corchetes, como `[server]`. Las cadenas llevan comillas, fechas y horas tienen tipo propio y `#` inicia comentarios. TOML no tiene valor nulo.",
+        "Rust describe proyectos en `Cargo.toml`, Python en `pyproject.toml`, y Hugo y otras herramientas guardan ajustes en TOML. Algunos Markdown empiezan con metadatos TOML entre líneas `+++`."
+      ]
+    },
+    {
+      "h2": "Qué hace Código y texto con TOML",
+      "list": [
+        {
+          "text": "Abre y edita como texto sin colores de sintaxis."
+        },
+        {
+          "text": "Archivo › Guardar como… convierte a JSON, YAML o XML. El analizador TOML solo se carga al convertir; si el archivo no se puede analizar, no se escribe y la barra de estado muestra el mensaje."
+        },
+        {
+          "text": "JSON y YAML se pueden guardar como TOML si tienen un objeto en el nivel superior. Los valores nulos se omiten porque TOML no los almacena."
+        },
+        {
+          "text": "En Markdown, los metadatos TOML entre líneas `+++` se omiten de la vista previa."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Lo abre y guarda como texto sin formato."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Tipos", "Anidación", "Uso habitual"],
+    "rows": [
+      {
+        "label": "TOML",
+        "cells": [
+          "Cadenas, números, fechas, listas, tablas",
+          "Secciones como `[a.b]`",
+          "`Cargo.toml`, `pyproject.toml`"
+        ]
+      },
+      {
+        "label": "INI",
+        "cells": [
+          "Solo texto; decide cada programa",
+          "Un nivel de secciones",
+          "Ajustes antiguos de aplicaciones y Windows"
+        ]
+      },
+      {
+        "label": "YAML",
+        "cells": ["Cadenas, números, listas, mapas, nulo", "Sangría", "Procesos de CI, Kubernetes"]
+      },
+      {
+        "label": "JSON",
+        "cells": ["Cadenas, números, listas, objetos, nulo", "Corchetes", "API web, `package.json`"]
+      }
+    ]
+  },
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
+}

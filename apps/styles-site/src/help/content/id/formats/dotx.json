@@ -1,0 +1,58 @@
+{
+  "title": "Berkas DOTX: buka dan edit templat Word online | GladOffice",
+  "description": "DOTX adalah templat Word: gaya, pengaturan halaman, dan teks awal untuk dokumen baru. Buka dan edit templat di browser, lalu simpan kembali sebagai DOTX.",
+  "h1": "DOTX",
+  "name": "Templat Word",
+  "lead": "DOTX adalah templat Word. Berkas ini memuat gaya, pengaturan halaman, header, dan teks awal yang digunakan untuk memulai dokumen baru.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.dotx` (`.dotm` untuk templat bermakro)"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.template`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Microsoft, distandarkan oleh Ecma dan ISO"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Arsip ZIP bagian XML, sama seperti DOCX tetapi dengan jenis konten templat"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu templat",
+      "paragraphs": [
+        "Di Word, membuka DOTX memulai dokumen baru berdasarkan templat, tanpa mengubah templatnya. Perusahaan memakai templat untuk kop surat, laporan, dan formulir agar setiap dokumen dimulai dengan gaya dan logo yang sama.",
+        "Di dalamnya, DOTX adalah paket DOCX. Hanya jenis konten utama pada `[Content_Types].xml` yang menandainya sebagai templat; karena itu mengganti ekstensi DOCX menjadi `.dotx` tidak menghasilkan templat yang berfungsi."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice menangani templat",
+      "list": [
+        {
+          "text": "Aplikasi Dokumen membuka DOTX sebagai templat itu sendiri agar Anda dapat mengeditnya. Simpan menulisnya kembali sebagai DOTX."
+        },
+        {
+          "text": "Untuk memulai dokumen darinya, pilih File › Simpan Sebagai… lalu Dokumen Word (.docx). Salinan mendapat jenis konten dokumen."
+        },
+        {
+          "text": "Dokumen apa pun dapat disimpan sebagai templat melalui File › Simpan Sebagai… › Templat Word (.dotx)."
+        },
+        {
+          "text": "DOTM mempertahankan makro saat disimpan, dan makronya tidak pernah dijalankan."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Membuka dan mengedit templat DOTX dan DOTM, menyimpannya kembali sebagai templat, serta menyimpan dokumen baru darinya sebagai DOCX."
+    }
+  ],
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
+}

@@ -1,0 +1,89 @@
+{
+  "title": "Tệp XML: định dạng, cách mở và chuyển đổi | GladOffice",
+  "description": "XML lưu dữ liệu và tài liệu bằng thẻ lồng nhau. Mở .xml với tô sáng trong trình duyệt, đổi sang JSON hoặc YAML. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "XML",
+  "name": "Ngôn ngữ đánh dấu mở rộng",
+  "lead": "XML đánh dấu dữ liệu bằng thẻ do bạn tự đặt tên như `<book>` hoặc `<price>`. Phần tử lồng trong nhau và có thể mang thuộc tính.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.xml`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/xml`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "W3C, XML 1.0 được công bố năm 1998"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Văn bản thuần có thẻ"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "XML 1.0 (W3C)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp XML là gì",
+      "paragraphs": [
+        "Tệp XML có một phần tử gốc chứa mọi phần tử khác. Mỗi phần tử có thẻ mở và đóng, hoặc tự đóng như `<item/>`. Thuộc tính thêm giá trị có tên vào thẻ; dòng đầu thường khai báo phiên bản và bảng mã.",
+        "XML được dùng cho nguồn tin (RSS và Atom), sơ đồ trang web, tệp cấu hình, trao đổi dữ liệu giữa hệ thống doanh nghiệp và cấu trúc bên trong nhiều định dạng tài liệu. Tệp `.docx`, `.xlsx` hoặc `.epub` là kho ZIP chứa tệp XML; ảnh SVG và bản nhạc MusicXML cũng là XML."
+      ]
+    },
+    {
+      "h2": "Mã và văn bản xử lý XML như thế nào",
+      "list": [
+        {
+          "text": "Tô sáng thẻ, thuộc tính, chú thích và đóng ngoặc khi gõ."
+        },
+        {
+          "text": "Tệp › Lưu dưới dạng… chuyển sang JSON hoặc YAML. Mỗi phần tử thành đối tượng, thuộc tính thành khóa `@name`, văn bản thành `#text`, phần tử lặp thành danh sách. Phần tử chỉ có văn bản thành chuỗi."
+        },
+        {
+          "text": "Chú thích và chỉ thị xử lý không được giữ khi chuyển đổi. Tệp sai cấu trúc không được chuyển đổi; thanh trạng thái giải thích lý do."
+        },
+        {
+          "text": "Có thể lưu tệp JSON, YAML, TOML, CSV và TSV thành XML. Giá trị có một khóa cấp cao nhất trở thành phần tử gốc; mọi trường hợp khác được bọc trong `<root>`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Mở và lưu với tô sáng."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Thuộc tính", "Chú thích", "Công dụng phổ biến"],
+    "rows": [
+      {
+        "label": "XML",
+        "cells": ["Có", "Có", "Tài liệu, nguồn tin, dữ liệu doanh nghiệp"]
+      },
+      {
+        "label": "JSON",
+        "cells": ["Không", "Không", "API web và dữ liệu ứng dụng"]
+      },
+      {
+        "label": "YAML",
+        "cells": ["Không", "Có", "Tệp cấu hình"]
+      },
+      {
+        "label": "HTML",
+        "cells": ["Có", "Có", "Trang web, với bộ thẻ cố định"]
+      }
+    ]
+  },
+  "related": ["formats/json", "formats/yaml", "formats/html", "formats/svg", "formats/musicxml"],
+  "faq": [
+    {
+      "q": "Tôi có thể mở SVG hoặc MusicXML ở đây không?",
+      "a": "Bản vẽ `.svg` mở trong [ứng dụng Đồ họa vectơ SVG](apps/svg). Tệp › Mở bằng › Mã và văn bản hiện mã nguồn XML cạnh bản xem trước. Bản nhạc `.musicxml` mở trong [ứng dụng Âm nhạc và bản nhạc](apps/music)."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "title": "Soubor POTX: otevřete a použijte šablonu PowerPoint | GladOffice",
+  "description": "POTX je šablona PowerPoint s předlohami, rozloženími a motivem. Otevřete POTX zdarma v prohlížeči a vytvořte z něj novou prezentaci ukládanou jako PPTX.",
+  "h1": "POTX",
+  "name": "Šablona PowerPoint Open XML",
+  "lead": "Soubor POTX je šablona PowerPoint. Otevřením začnete novou prezentaci s jejím vzhledem, takže samotná šablona zůstane beze změny.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.potx`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.openxmlformats-officedocument.presentationml.template`"
+    },
+    {
+      "label": "Autor",
+      "value": "Microsoft, standardizovaný v ECMA-376"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Balíček ZIP s částmi XML, podobně jako PPTX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor POTX",
+      "paragraphs": [
+        "POTX obsahuje předlohu snímků, její rozložení a motiv a často i ukázkové snímky. Firmy ho používají, aby každá prezentace měla stejná písma, barvy a logo. Obsah je stejný jako u [PPTX](formats/pptx); jen typ obsahu hlavní části určuje, že jde o šablonu."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice otevírá POTX",
+      "paragraphs": [
+        "Office otevírá šablonu jako nový dokument a GladOffice také. Aplikace [Prezentace](apps/slides) změní typ obsahu hlavní části na prezentaci a výsledek otevře jako nový nepojmenovaný `.pptx` s novým názvem. Do souboru šablony nikdy nezapisuje.",
+        "GladOffice neukládá soubory `.potx`. Chcete-li vzhled prezentace uchovat pro pozdější použití v GladOffice, použijte Soubor › Uložit jako… šablonu, který ji přidá do Moje šablony."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Vytvoří ze šablony novou prezentaci, kterou uložíte jako PPTX."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Otevřením získáte", "Ukládá GladOffice"],
+    "rows": [
+      {
+        "label": "POTX",
+        "cells": ["Novou prezentaci ve stylu šablony", "Ne, jen otevírá"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["Samotnou prezentaci", "Ano"]
+      },
+      {
+        "label": "Moje šablony",
+        "cells": ["Šablonu uvnitř aplikace", "Ano, v prohlížeči"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mohu upravit samotnou šablonu?",
+      "a": "Ne jako `.potx`: GladOffice šablony otevírá, ale nezapisuje. Předlohy nové prezentace můžete upravit tlačítkem Předloha snímků na stavovém řádku a uložit jako PPTX."
+    },
+    {
+      "q": "Zachovají se předlohy a rozložení?",
+      "a": "Ano. Prezentace se ukládá do původního balíčku šablony, takže nezměněné předlohy, rozložení a motiv si ponechají své XML."
+    }
+  ],
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
+}

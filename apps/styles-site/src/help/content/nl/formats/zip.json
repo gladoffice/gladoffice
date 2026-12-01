@@ -1,0 +1,122 @@
+{
+  "title": "ZIP-bestand: openen en uitpakken | GladOffice",
+  "description": "ZIP is het meest gebruikte archiefformaat. Ontdek de inhoud, open het in je browser, open de bestanden en pak ze uit. Gratis, zonder upload.",
+  "h1": "ZIP",
+  "name": "ZIP-archief",
+  "lead": "Een ZIP-bestand bevat meerdere bestanden en mappen in één bestand, elk afzonderlijk gecomprimeerd. Word-documenten, EPUB-boeken en stripboeken zijn ZIP-bestanden onder een andere naam.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.zip`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/zip`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "Phil Katz, PKWARE"
+    },
+    {
+      "label": "Eerste uitgave",
+      "value": "1989"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Een archief met afzonderlijk gecomprimeerde bestanden en een inhoudsopgave aan het einde"
+    },
+    {
+      "label": "Standaard",
+      "value": "APPNOTE.TXT van PKWARE"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een ZIP-bestand?",
+      "paragraphs": [
+        "Een ZIP-bestand bewaart elk bestand afzonderlijk, meestal gecomprimeerd met Deflate, en eindigt met een centrale inhoudsopgave die van elk bestand de naam, groottes en datum vermeldt. Een programma kan een ZIP doorzoeken en één bestand eruit halen zonder de rest uit te pakken.",
+        "Compressie in een ZIP is verliesloos: een uitgepakt bestand is byte voor byte gelijk aan het bestand dat erin ging."
+      ]
+    },
+    {
+      "h2": "Formaten die vanbinnen ZIP-bestanden zijn",
+      "paragraphs": [
+        "Veel bestandsformaten zijn ZIP-archieven met een vaste verzameling bestanden: Word-, Excel- en PowerPoint-bestanden (`.docx`, `.xlsx`, `.pptx`), OpenDocument-bestanden, EPUB-boeken en CBZ-strips. GladOffice kiest de app op basis van de extensie, dus een `.docx` opent in de [app Document](apps/doc), een `.epub` of `.cbz` in de [app E-book](apps/ebook) en alleen een `.zip` in de [app Archief](apps/archive)."
+      ]
+    },
+    {
+      "h2": "Wat GladOffice in een ZIP leest",
+      "list": [
+        {
+          "text": "De centrale inhoudsopgave met namen, groottes, ingepakte groottes en datums, ook in Zip64-archieven, de uitbreiding voor zeer grote archieven."
+        },
+        {
+          "text": "Bestanden zonder compressie of met Deflate. Bestanden met een andere compressiemethode worden vermeld maar kunnen niet worden geopend of uitgepakt."
+        },
+        {
+          "text": "Namen gemarkeerd als UTF-8. Andere namen worden als UTF-8 gelezen als ze geldig zijn, anders als Latin-1."
+        },
+        {
+          "text": "Geen versleutelde ZIP's: een archief met één versleuteld bestand, klassiek of WinZip AES, wordt geweigerd."
+        }
+      ]
+    },
+    {
+      "h2": "ZIP-bommen en hoe GladOffice ertegen beschermt",
+      "paragraphs": [
+        "Een ZIP-bom is een klein archief dat uitpakt tot een enorme hoeveelheid gegevens. In de app Archief wordt een bestand dat tot meer dan 500 MB zou uitpakken of het totaal boven 2 GB zou brengen wel vermeld maar nooit uitgepakt. Elk bestand wordt uitgepakt naar een buffer met de grootte die het archief ervoor vermeldt.",
+        "Word- en PowerPoint-bestanden zijn ook ZIP's. De apps Document en Presentatie controleren ze vóór het lezen: maximaal 10,000 onderdelen, 512 MB per onderdeel en 1.5 GB in totaal. Een onderdeel dat groter uitpakt dan vermeld wordt één byte voorbij die opgegeven grootte gestopt."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Toont bestanden als boomstructuur, opent elk bestand in zijn app en pakt enkele of alle bestanden uit naar een map of als download."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Compressie", "Bevat", "In GladOffice"],
+    "rows": [
+      {
+        "label": "ZIP",
+        "cells": [
+          "Elk bestand afzonderlijk, meestal Deflate",
+          "Meerdere bestanden en mappen",
+          "Opent in de app Archief"
+        ]
+      },
+      {
+        "label": "7z",
+        "cells": [
+          "Bestanden samen verpakt in blokken, meestal LZMA2",
+          "Meerdere bestanden en mappen",
+          "Opent; slaat op als ZIP"
+        ]
+      },
+      {
+        "label": "TAR",
+        "cells": ["Geen", "Meerdere bestanden met Unix-machtigingen", "Opent; slaat op als ZIP"]
+      },
+      {
+        "label": "GZ",
+        "cells": ["Deflate, één stroom", "Eén bestand, vaak een TAR", "Opent; slaat op als ZIP"]
+      },
+      {
+        "label": "RAR",
+        "cells": ["Eigen methode", "Meerdere bestanden en mappen", "Wordt niet geopend"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kan GladOffice een ZIP maken van mijn bestanden?",
+      "a": "Niet van bestanden die je kiest. Het schrijft een ZIP als je een ander archief als ZIP opslaat en als je meerdere uitgepakte bestanden tegelijk downloadt."
+    },
+    {
+      "q": "Waarom opent een DOCX of EPUB niet als archief?",
+      "a": "GladOffice kiest de app op basis van de extensie. Een `.docx` opent in de app Document en een `.epub` in de app E-book. Om zo'n bestand als archief te bekijken, geef je een kopie de extensie `.zip`."
+    }
+  ],
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
+}

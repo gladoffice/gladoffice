@@ -1,0 +1,69 @@
+{
+  "title": "File JS: cos'è JavaScript e come aprirlo | GladOffice",
+  "description": "Un .js contiene codice JavaScript. Leggilo e modificalo con evidenziazione nel browser senza eseguirlo. Anche .mjs, .cjs e .jsx. Senza upload.",
+  "h1": "JS",
+  "name": "JavaScript",
+  "lead": "JavaScript è il linguaggio delle pagine web e con Node.js e ambienti simili esegue anche server e strumenti. Un `.js` è il suo codice sorgente come testo.",
+  "facts": [
+    {
+      "label": "Estensioni",
+      "value": "`.js`, `.mjs`, `.cjs`, `.jsx`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`text/javascript`"
+    },
+    {
+      "label": "Creato da",
+      "value": "Brendan Eich a Netscape, 1995"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Codice sorgente in testo semplice"
+    },
+    {
+      "label": "Standard",
+      "value": "ECMAScript (ECMA-262)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file JS",
+      "paragraphs": [
+        "Un `.js` è uno script. Un browser lo esegue quando una pagina web lo carica e Node.js, Deno o Bun lo eseguono su computer. `.mjs` indica un modulo ES e `.cjs` un modulo CommonJS in Node.js. `.jsx` contiene JavaScript con tag JSX simili a HTML, usati dai componenti React.",
+        "Poiché uno script può fare tutto ciò che il programma esecutore consente, apri un `.js` ricevuto in un editor, non con un doppio clic. Su Windows un doppio clic può eseguirlo con Windows Script Host."
+      ]
+    },
+    {
+      "h2": "Cosa fa Codice e testo con JavaScript",
+      "list": [
+        {
+          "text": "Mostra il codice come testo con evidenziazione JavaScript; i `.jsx` ricevono anche evidenziazione JSX. Il codice non viene mai eseguito."
+        },
+        {
+          "text": "Abbina e chiude parentesi, rientra con Tab e offre Trova e sostituisci con espressioni regolari e Vai alla riga."
+        },
+        {
+          "text": "Controllo ortografico è disattivato all’inizio per non sottolineare il codice. Attivalo affinché il browser segnali gli errori di ortografia."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Lo apre e salva con evidenziazione JavaScript, senza eseguirlo."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Qual è la differenza tra .js, .mjs e .cjs?",
+      "a": "Tutti sono JavaScript. In Node.js, `.mjs` viene sempre caricato come modulo ES e `.cjs` come CommonJS, mentre `.js` segue il `package.json` più vicino. Codice e testo li evidenzia allo stesso modo."
+    },
+    {
+      "q": "Codice e testo può formattare o controllare il codice?",
+      "a": "No. Non ha formattatore, analisi statica o completamento automatico; evidenzia la sintassi e abbina le parentesi."
+    }
+  ],
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
+}

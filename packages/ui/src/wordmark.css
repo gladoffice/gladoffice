@@ -4,7 +4,7 @@
    kerning or ligatures, in the wordmark colour; fitted against the logo's outlines
    (tools/build-wordmark-font.py). The two fonts are tiny subsets of the hosted Outfit with
    only these glyphs (fonts/wordmark-*.woff2). The static pages (apps/web/config/site-pages.ts) inline them as data URLs; the
-   style and Knowledge sites' builds emit them as hashed files. */
+   style, Help and docs sites' builds emit them as hashed files. */
 @font-face {
   font-family: 'GladOffice Wordmark';
   font-weight: 700;

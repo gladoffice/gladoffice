@@ -1,0 +1,113 @@
+{
+  "title": "Archivo PPTX: qué es y cómo abrirlo o convertirlo | GladOffice",
+  "description": "PPTX es el formato de presentación PowerPoint. Conoce su contenido, ábrelo y edítalo gratis y convierte PPTX a PDF, vídeo, imágenes o HTML.",
+  "h1": "PPTX",
+  "name": "Presentación PowerPoint Open XML",
+  "lead": "PPTX es el formato de PowerPoint desde 2007. La mayoría de las presentaciones que recibes son PPTX.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.pptx`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/vnd.openxmlformats-officedocument.presentationml.presentation`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Microsoft, normalizado por Ecma e ISO/IEC"
+    },
+    {
+      "label": "Primera versión",
+      "value": "2007, con PowerPoint 2007"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Paquete ZIP de partes XML y archivos multimedia"
+    },
+    {
+      "label": "Estándar",
+      "value": "ECMA-376, ISO/IEC 29500"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo PPTX",
+      "paragraphs": [
+        "PPTX es una presentación Office Open XML. Sustituyó al binario [PPT](formats/ppt) con PowerPoint 2007. PowerPoint, Keynote, LibreOffice Impress y la mayoría de las herramientas de presentaciones web lo abren, por lo que es habitual para compartir presentaciones que otros editarán."
+      ]
+    },
+    {
+      "h2": "Qué contiene",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`, que indica qué es cada parte. Solo este archivo difiere entre presentación, proyección y plantilla."
+        },
+        {
+          "text": "`ppt/presentation.xml`, con tamaño y orden de diapositivas."
+        },
+        {
+          "text": "`ppt/slides/slide1.xml`, etc., una parte XML por diapositiva."
+        },
+        {
+          "text": "Patrones de diapositivas, diseños y un tema con colores y fuentes."
+        },
+        {
+          "text": "`ppt/media/` con imágenes, vídeos y sonidos, y notas del orador en partes propias."
+        }
+      ]
+    },
+    {
+      "h2": "Cómo trata GladOffice el PPTX",
+      "paragraphs": [
+        "[Presentación](apps/slides) abre PPTX para editar y guarda los cambios en el mismo paquete. Cada diapositiva y objeto sin cambiar conserva su XML exacto, incluidos patrones, diseños, gráficos, SmartArt, medios y objetos incrustados. Los objetos aún no editables muestran su imagen guardada y se conservan intactos.",
+        "Una presentación nueva mide 1920 × 1080 px, equivalente a la diapositiva PowerPoint 16:9 a 6350 EMU por píxel. Las fuentes no se incrustan.",
+        "También puedes añadir archivos PPTX, PPTM, PPSX, PPT y ODP a un PDF. En la aplicación PDF, Inicio › Combinar archivos y Páginas › Insertar envían cada archivo a la aplicación Presentación, que devuelve una página PDF por diapositiva con su propia función de exportación a PDF."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Abre, edita, presenta y guarda PPTX. Exporta PDF, PNG, JPG, vídeo, GIF animado, HTML, SVG y documentos de apoyo Word; Guardar como escribe `.ppt` u `.odp`."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Creado para", "Se abre en PowerPoint como", "Tipo de archivo"],
+    "rows": [
+      {
+        "label": "PPTX",
+        "cells": ["Editar y compartir presentaciones", "Una presentación", "ZIP de XML"]
+      },
+      {
+        "label": "PPTM",
+        "cells": [
+          "Presentaciones con macros",
+          "Una presentación con macros",
+          "ZIP de XML y proyecto VBA"
+        ]
+      },
+      {
+        "label": "PPSX",
+        "cells": [
+          "Distribuir una proyección",
+          "Una proyección que empieza al instante",
+          "ZIP de XML"
+        ]
+      },
+      {
+        "label": "POTX",
+        "cells": ["Crear presentaciones nuevas", "Una presentación nueva sin título", "ZIP de XML"]
+      },
+      {
+        "label": "PPT",
+        "cells": [
+          "PowerPoint 97 a 2003",
+          "Una presentación en modo de compatibilidad",
+          "Archivo compuesto binario"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
+}

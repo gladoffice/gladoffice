@@ -1,0 +1,106 @@
+{
+  "title": "Fichier SVG : comprendre, modifier ou convertir | GladOffice",
+  "description": "SVG est le format d’image vectorielle du web, écrit en XML. Dessinez et animez-le, modifiez son code avec aperçu ou transformez-le en PNG ou JPG.",
+  "h1": "SVG",
+  "name": "Scalable Vector Graphics",
+  "lead": "Un SVG décrit une image comme formes, tracés et texte en XML. Il reste net à toute taille et tous les navigateurs l’affichent.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.svg`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`image/svg+xml`"
+    },
+    {
+      "label": "Créé par",
+      "value": "W3C"
+    },
+    {
+      "label": "Première version",
+      "value": "2001, SVG 1.0"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Texte XML décrivant des formes vectorielles"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier SVG ?",
+      "paragraphs": [
+        "SVG dessine avec de la géométrie plutôt que des pixels : rectangles, cercles, tracés, dégradés et texte. Le fichier étant du texte, vous pouvez l’ouvrir dans un éditeur de code ; étant vectoriel, un logo ou une icône reste net sur tout écran et à l’impression. Les sites utilisent SVG pour logos, icônes et graphiques."
+      ]
+    },
+    {
+      "h2": "Quatre façons de travailler avec SVG dans GladOffice",
+      "list": [
+        {
+          "text": "L’application **SVG** ouvre les SVG par défaut et permet d’en modifier les formes, les tracés, le texte et les animations par images clés. Elle réenregistre le dessin en `.svg` standard et l’exporte en PNG, PDF, Lottie, vidéo ou GIF animé."
+        },
+        {
+          "text": "**Code et texte** modifie la source SVG avec un aperçu à côté. L’aperçu est assaini et s’exécute dans un environnement isolé sans scripts."
+        },
+        {
+          "text": "**Image** dessine le SVG à sa propre taille comme image à retoucher. Enregistrer écrit un PNG à côté, et Enregistrer sous propose PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP et ICO."
+        },
+        {
+          "text": "**Design**, **Présentation** et **Site web et application** exportent les pages en SVG, avec formes comme tracés, texte réel et polices nécessaires incorporées. Plusieurs pages s’exportent comme ZIP de SVG."
+        }
+      ]
+    },
+    {
+      "h2": "Choisir l’application",
+      "paragraphs": [
+        "Un SVG s’ouvre dans l’application choisie la dernière fois pour SVG, et la première fois dans l’éditeur SVG vectoriel. Fichier › Ouvrir avec le rouvre dans l’une des deux autres."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "svg",
+      "text": "Modifie formes, tracés et texte du dessin, les anime sur une chronologie et enregistre un `.svg` simple lu par les navigateurs."
+    },
+    {
+      "app": "text",
+      "text": "Modifie le XML du SVG avec coloration et aperçu assaini en direct, et imprime l’aperçu."
+    },
+    {
+      "app": "image",
+      "text": "Dessine le SVG comme image à retoucher."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Type", "Net à l’agrandissement", "Idéal pour"],
+    "rows": [
+      {
+        "label": "SVG",
+        "cells": ["Vectoriel, texte XML", "Oui", "Logos, icônes, diagrammes"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Pixels, sans perte", "Non", "Captures d’écran, graphismes transparents"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Pixels, avec perte", "Non", "Photos"]
+      },
+      {
+        "label": "PDF",
+        "cells": [
+          "Pages, vecteurs et pixels",
+          "Oui pour le contenu vectoriel",
+          "Documents et impression"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Puis-je placer un SVG dans une création ou diapositive ?",
+      "a": "Oui. Importez-le comme image. À l’export en PowerPoint, le SVG est accompagné d’une copie PNG pour les programmes qui ne savent pas dessiner SVG."
+    }
+  ],
+  "related": ["formats/png", "formats/glad", "formats/html"]
+}

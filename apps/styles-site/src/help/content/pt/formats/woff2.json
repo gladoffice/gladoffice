@@ -1,0 +1,82 @@
+{
+  "title": "Arquivo WOFF2: fonte web comprimida e como abrir | GladOffice",
+  "description": "WOFF2 é a fonte web de carregamento mais rápido: TrueType ou OpenType comprimida com Brotli. Abra WOFF2 grátis no navegador e converta em TTF.",
+  "h1": "WOFF2",
+  "name": "Web Open Font Format 2.0",
+  "lead": "WOFF2 é uma fonte TrueType ou OpenType comprimida com Brotli para a web. É o formato fornecido pela maioria dos sites hoje.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.woff2`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`font/woff2`"
+    },
+    {
+      "label": "Criado por",
+      "value": "W3C Web Fonts Working Group, a partir do trabalho do Google"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Tabelas de fonte sfnt em um fluxo Brotli, com transformações opcionais das tabelas de contornos"
+    },
+    {
+      "label": "Padrão",
+      "value": "Recomendação W3C (2018)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo WOFF2",
+      "paragraphs": [
+        "WOFF2 contém a mesma fonte de TTF ou OTF, mais compactada que WOFF. Todas as tabelas entram em um fluxo Brotli, e as tabelas de contornos `glyf` e `loca` geralmente são reescritas de forma compacta antes da compressão. O navegador desfaz ambas as etapas e recupera a fonte funcional.",
+        "Todos os navegadores atuais leem WOFF2. Sistemas operacionais não o instalam, então, para usar uma fonte WOFF2 em programa de desktop, converta de volta em TTF ou OTF."
+      ]
+    },
+    {
+      "h2": "Como o GladOffice lê e grava WOFF2",
+      "list": [
+        {
+          "text": "A leitura usa o decodificador WOFF2 próprio do GladOffice, que reconstrói as tabelas `glyf` e `loca` transformadas. Carrega com o primeiro WOFF2 aberto."
+        },
+        {
+          "text": "WOFF2 com transformação opcional `hmtx` ou coleção de fontes não pode abrir."
+        },
+        {
+          "text": "A gravação usa o gravador WOFF2 e compressor Brotli próprios do GladOffice, carregados apenas em Salvar Como WOFF2. Armazena todas as tabelas sem transformação, então os arquivos são válidos, mas maiores que os do codificador Google."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Decodifica WOFF2, mostra nomes, licença, glifos e eixos variáveis e salva como TTF ou OTF para desktop."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Compressão", "Para"],
+    "rows": [
+      {
+        "label": "WOFF2",
+        "cells": ["Brotli e transformações de contornos", "Sites atuais"]
+      },
+      {
+        "label": "WOFF",
+        "cells": ["zlib, por tabela", "Sites antigos, alternativa de compatibilidade"]
+      },
+      {
+        "label": "TTF ou OTF",
+        "cells": ["Nenhuma", "Instalação no computador"]
+      }
+    ]
+  },
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
+  "faq": [
+    {
+      "q": "A fonte obtida do WOFF2 é igual à original?",
+      "a": "Tem os mesmos glifos e tabelas. Se os contornos foram transformados, as tabelas `glyf` e `loca` reconstruídas podem ter bytes diferentes do original, mas desenham as mesmas formas."
+    }
+  ]
+}

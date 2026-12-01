@@ -40,14 +40,22 @@ export const STYLE_SITE_LANGS = [
   'he',
 ]
 
-/** the style site's home in `lang`, or in English when it has none, from the site root */
+/**
+ * The style site's home in `lang`, or in English when it has none, from the site root: the
+ * language first, `de/styles/` (docs/spec/styles-site.md, URLs; owner, 2026-12-01)
+ */
 export function stylesSitePath(lang: Lang): string {
-  return lang !== 'en' && STYLE_SITE_LANGS.includes(lang) ? `styles/${lang}/` : 'styles/'
+  return lang !== 'en' && STYLE_SITE_LANGS.includes(lang) ? `${lang}/styles/` : 'styles/'
 }
 
-/** the Knowledge site's hub in `lang` (docs/spec/knowledge-site.md, URLs), from the site root */
-export const knowledgeSitePath = (lang: Lang): string =>
-  `${lang === 'en' ? '' : `${lang}/`}knowledge`
+/**
+ * The Help site's hub in `lang` (docs/spec/help-site.md, URLs), from the site root: the
+ * language first, `de/help` (owner, 2026-12-01)
+ */
+export const helpSitePath = (lang: Lang): string => `${lang === 'en' ? '' : `${lang}/`}help`
+
+/** the developer docs' home (docs/spec/docs-site.md, URLs), English until a language is delivered */
+export const DOCS_SITE_PATH = 'docs'
 
 /** a style's page on the style site in `lang`, or in English, from the site root */
 export const styleSitePagePath = (style: string, lang: Lang): string =>
@@ -55,11 +63,11 @@ export const styleSitePagePath = (style: string, lang: Lang): string =>
 
 /**
  * A page of the site as the app links it (Home's footer, the Information menu): the style
- * site, the Knowledge site or a static page, in `lang` or else in English, from the site root.
+ * site, the Help site or a static page, in `lang` or else in English, from the site root.
  */
-export const appSitePath = (target: SitePage | 'styles' | 'knowledge', lang: Lang): string =>
+export const appSitePath = (target: SitePage | 'styles' | 'help', lang: Lang): string =>
   target === 'styles'
     ? stylesSitePath(lang)
-    : target === 'knowledge'
-      ? knowledgeSitePath(lang)
+    : target === 'help'
+      ? helpSitePath(lang)
       : sitePagePath(target, lang)

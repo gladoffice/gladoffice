@@ -1,0 +1,96 @@
+{
+  "title": "Plik WAV: czym jest, otwieranie i konwersja | GladOffice",
+  "description": "WAV zawiera nieskompresowane audio do nagrywania i edycji. Poznaj zawartość, edytuj WAV za darmo w przeglądarce i konwertuj na MP3, FLAC, M4A lub OGG.",
+  "h1": "WAV",
+  "name": "Waveform Audio File Format",
+  "lead": "WAV to prosty, nieskompresowany plik audio. Każda próbka jest zapisana bez zmian, więc nic nie ginie, a pliki są duże.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.wav`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`audio/wav`, także `audio/x-wav` i `audio/wave`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Microsoft i IBM"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Kontener RIFF, zwykle z nieskompresowanymi próbkami PCM"
+    },
+    {
+      "label": "Rozmiar",
+      "value": "Około 10 MB na minutę dźwięku stereo w jakości CD"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik WAV",
+      "paragraphs": [
+        "Plik WAV przechowuje dźwięk jako długą listę liczb, po jednej na próbkę i kanał. Dźwięk w jakości CD ma 44 100 próbek na sekundę w dwóch kanałach, po 16 bitów każda. Nagrania studyjne często używają 24 bitów i 48 kHz lub więcej.",
+        "Ponieważ nic nie jest skompresowane, każdy program może go odczytać, a edycja niczego nie traci. Dlatego rejestratory i edytory używają WAV, a przed udostępnieniem konwertuje się go na MP3 lub FLAC."
+      ]
+    },
+    {
+      "h2": "Co jest w środku",
+      "list": [
+        {
+          "text": "Nagłówek `RIFF`, potem blok `fmt ` podający kodowanie, kanały, częstotliwość próbkowania i liczbę bitów na próbkę."
+        },
+        {
+          "text": "Blok `data` z próbkami, z przeplatanymi kanałami."
+        },
+        {
+          "text": "Czasem inne bloki, np. `LIST` z tytułem i wykonawcą, lub punkty znaczników."
+        },
+        {
+          "text": "Rozmiary to liczby 32-bitowe, więc standardowy plik WAV ma limit 4 GB."
+        }
+      ]
+    },
+    {
+      "h2": "Jakie pliki WAV GladOffice odczytuje i zapisuje",
+      "paragraphs": [
+        "Aplikacja Audio samodzielnie odczytuje WAV: całkowitoliczbowy PCM 8-, 16-, 24- i 32-bitowy, zmiennoprzecinkowy 32- i 64-bitowy oraz nagłówek rozszerzalny. Inne kodowania, np. ADPCM lub µ-law, trafiają do dekodera przeglądarki, który może je otworzyć lub nie.",
+        "Zapisuje wszystkie kanały w 16- lub 24-bitowym PCM z częstotliwością próbkowania pliku. WAV 24-bitowy, 32-bitowy lub zmiennoprzecinkowy zapisuje się jako 24-bitowy, a 8- lub 16-bitowy jako 16-bitowy. Znaczniki pozostają punktami cue z tekstem i długością zakresu. Po otwarciu WAV-a punkty cue są pokazywane jako znaczniki. Inne dane `LIST`, np. tytuł, nie są zapisywane."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Otwiera i zapisuje WAV; w tym formacie zapisuje też nowe nagranie lub plik, którego nie może zapisać w oryginalnym formacie."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kompresja", "Rozmiar minuty stereo w jakości CD", "Zastosowanie"],
+    "rows": [
+      {
+        "label": "WAV",
+        "cells": ["Brak", "Około 10 MB", "Nagrywanie i edycja"]
+      },
+      {
+        "label": "FLAC",
+        "cells": [
+          "Bezstratna",
+          "Często około połowy WAV, zależnie od dźwięku",
+          "Zachowanie idealnej kopii"
+        ]
+      },
+      {
+        "label": "MP3",
+        "cells": ["Stratna", "Około 1,4 MB przy 192 kbit/s", "Udostępnianie i odtwarzanie wszędzie"]
+      }
+    ]
+  },
+  "related": ["formats/flac", "formats/mp3", "formats/ogg"],
+  "faq": [
+    {
+      "q": "Wybrać WAV 16-bitowy czy 24-bitowy?",
+      "a": "16 bitów daje jakość CD i odtwarza się wszędzie. Wybierz 24 bity dla nagrań, które będziesz jeszcze przetwarzać, lub gdy źródło było 24-bitowe. Zapisz jako oferuje oba jako **Dźwięk WAV, 16-bitowy** i **Dźwięk WAV, 24-bitowy**."
+    }
+  ]
+}

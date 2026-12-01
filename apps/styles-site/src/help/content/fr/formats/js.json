@@ -1,0 +1,69 @@
+{
+  "title": "Fichier JS : comprendre et ouvrir JavaScript | GladOffice",
+  "description": "Un .js contient du code JavaScript. Lisez-le et modifiez-le avec coloration sans l’exécuter dans le navigateur. Aussi .mjs, .cjs et .jsx. Sans envoi.",
+  "h1": "JS",
+  "name": "JavaScript",
+  "lead": "JavaScript est le langage des pages web ; avec Node.js et d’autres environnements, il exécute aussi serveurs et outils. Un `.js` est son code source sous forme de texte.",
+  "facts": [
+    {
+      "label": "Extensions",
+      "value": "`.js`, `.mjs`, `.cjs`, `.jsx`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`text/javascript`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Brendan Eich chez Netscape, 1995"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Code source en texte brut"
+    },
+    {
+      "label": "Norme",
+      "value": "ECMAScript (ECMA-262)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier JS ?",
+      "paragraphs": [
+        "Un `.js` est un script. Un navigateur l’exécute lorsqu’une page web le charge, et Node.js, Deno ou Bun l’exécutent sur un ordinateur. `.mjs` désigne un module ES, `.cjs` un module CommonJS dans Node.js. `.jsx` contient du JavaScript avec des balises JSX proches du HTML, utilisées par les composants React.",
+        "Un script peut faire tout ce que lui autorise le programme qui l’exécute : ouvrez donc un `.js` reçu dans un éditeur, pas par double-clic. Sous Windows, un double-clic peut l’exécuter avec Windows Script Host."
+      ]
+    },
+    {
+      "h2": "Ce que Code et texte fait avec JavaScript",
+      "list": [
+        {
+          "text": "Affiche le code comme texte avec coloration JavaScript ; les `.jsx` bénéficient aussi de la coloration JSX. Le code n’est jamais exécuté."
+        },
+        {
+          "text": "Associe et ferme les crochets, indente avec la touche Tab et propose Rechercher et remplacer avec expressions régulières et Atteindre la ligne."
+        },
+        {
+          "text": "La vérification de l’orthographe est désactivée par défaut pour éviter de souligner le code. Activez-la pour que le navigateur signale les mots mal orthographiés."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "L’ouvre et l’enregistre avec coloration JavaScript, sans l’exécuter."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Quelle différence entre .js, .mjs et .cjs ?",
+      "a": "Tous trois sont du JavaScript. Dans Node.js, `.mjs` est toujours chargé comme module ES et `.cjs` comme module CommonJS, tandis que `.js` suit le `package.json` le plus proche. Code et texte les colore de la même manière."
+    },
+    {
+      "q": "Code et texte peut-il formater ou vérifier mon code ?",
+      "a": "Non. Il n’a ni formateur, ni analyseur de qualité du code, ni autocomplétion ; il colore la syntaxe et associe les crochets."
+    }
+  ],
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
+}

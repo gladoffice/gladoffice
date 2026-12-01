@@ -1,0 +1,91 @@
+{
+  "title": "CBZ-Datei: Bedeutung, Lesen und Umwandeln | GladOffice",
+  "description": "CBZ ist ein Comic als ZIP mit Seitenbildern. CBZ-Comics Seite für Seite im Browser lesen und in PDF, EPUB oder AZW3 umwandeln. Kostenlos, ohne Upload.",
+  "h1": "CBZ",
+  "name": "Comic-ZIP-Archiv",
+  "lead": "Eine CBZ-Datei ist ein Comic oder Manga: ein ZIP-Archiv mit Seitenbildern, gelesen in der Reihenfolge ihrer Dateinamen.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.cbz`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/vnd.comicbook+zip`"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Eine ZIP mit JPEG-, PNG- oder anderen Bildern, eines pro Seite"
+    },
+    {
+      "label": "Verwandt",
+      "value": "CBR (RAR), CB7 (7z), CBT (TAR)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine CBZ-Datei ist",
+      "paragraphs": [
+        "Eine CBZ ist eine gewöhnliche ZIP-Datei mit anderer Erweiterung. Jede Seite ist ein Bild, und Leseprogramme zeigen sie nach Namen sortiert. Die Seiten heißen deshalb meist `001.jpg`, `002.jpg` und so weiter. Manche CBZ-Dateien enthalten zusätzlich eine `ComicInfo.xml` mit Serie, Nummer und Autoren.",
+        "Die anderen Buchstaben bezeichnen andere Archivtypen: CBR ist ein RAR-Archiv, CB7 ein 7z-Archiv und CBT ein TAR-Archiv."
+      ]
+    },
+    {
+      "h2": "Wie GladOffice eine CBZ liest",
+      "list": [
+        {
+          "text": "Die [App E-Book](apps/ebook) zeigt ein Bild pro Seite in Namensreihenfolge. Zahlen werden dabei als Zahlen gewertet, sodass `page2` vor `page10` kommt."
+        },
+        {
+          "text": "Seiten können JPEG, PNG, GIF, BMP, WebP, SVG oder AVIF sein. Erweiterungen werden in Kleinschreibung abgeglichen, daher wird ein Bild namens `PAGE01.JPG` übersprungen."
+        },
+        {
+          "text": "Die erste Seite ist das Cover, und der Dateiname ist der Titel. `ComicInfo.xml` wird nicht gelesen."
+        },
+        {
+          "text": "CBR wird nicht geöffnet."
+        }
+      ]
+    },
+    {
+      "h2": "Einen Comic umwandeln",
+      "paragraphs": [
+        "Datei › Speichern unter… wandelt eine CBZ in PDF, EPUB mit festem Layout oder AZW3 um, jeweils mit einem Bild pro Seite. Für Comics gibt es keine Word-Option und kein **Als Dokument bearbeiten**, da ein Comic keinen bearbeitbaren Text hat."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "Zeigt den Comic Seite für Seite und speichert ihn als PDF, EPUB oder AZW3 mit einem Bild pro Seite."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Enthaltenes Archiv", "Öffnet in GladOffice"],
+    "rows": [
+      {
+        "label": "CBZ",
+        "cells": ["ZIP", "Ja"]
+      },
+      {
+        "label": "CBR",
+        "cells": ["RAR", "Nein"]
+      },
+      {
+        "label": "CB7",
+        "cells": ["7z", "Nein"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Keines, Seiten in einem Dokument", "Ja, in der App PDF"]
+      }
+    ]
+  },
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
+  "faq": [
+    {
+      "q": "Wie sehe ich die Dateien in einer CBZ?",
+      "a": "Eine `.cbz` öffnet sich immer in der App E-Book. Um ihre Bilder als Dateien anzusehen, benennen Sie eine Kopie so um, dass sie auf `.zip` endet, und öffnen Sie sie in der [App Archiv](apps/archive)."
+    }
+  ]
+}

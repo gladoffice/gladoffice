@@ -1,0 +1,66 @@
+{
+  "title": "Đổi ODP sang PDF miễn phí, không cần LibreOffice | GladOffice",
+  "description": "Đổi bản trình bày OpenDocument ODP thành PDF trong trình duyệt, không cài LibreOffice. Miễn phí, không tải lên hay tài khoản. Mỗi trang chiếu một trang.",
+  "h1": "Đổi ODP sang PDF",
+  "lead": "Tạo PDF từ bản trình bày LibreOffice Impress mà không cài gì.",
+  "app": "slides",
+  "why": {
+    "h2": "Vì sao đổi ODP sang PDF",
+    "text": "ODP là OpenDocument mà LibreOffice Impress mặc định lưu. Người không có Impress có thể không mở được, một số chương trình làm đổi bố trí khi mở. PDF hiển thị trang chiếu như nhau cho mọi người."
+  },
+  "steps": [
+    {
+      "title": "Mở ODP",
+      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn `.odp`. Bộ chuyển đổi tài liệu tạo bản trình bày mà trình chỉnh sửa có thể hiển thị. Trong lần đầu sử dụng, bộ chuyển đổi được tải xuống, khoảng 35 MB."
+    },
+    {
+      "title": "Xuất thành PDF",
+      "text": "Chọn Tệp › Xuất thiết kế, chọn **PDF**, đặt Chất lượng nếu muốn rồi bấm **Xuất**."
+    },
+    {
+      "title": "Lưu PDF",
+      "text": "Chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Trang chiếu theo cách bộ nhập LibreOffice đọc: bộ chuyển đổi là LibreOffice cho trình duyệt."
+    },
+    {
+      "text": "Mỗi trang chiếu một trang PDF đúng cỡ bản trình bày, gồm 4:3 và cỡ tùy chỉnh."
+    },
+    {
+      "text": "Chữ chọn được với phông PDF nhúng được, liên kết đặt trên phần tử trang chiếu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "ODP đi qua định dạng PowerPoint trong quá trình, bộ chuyển đổi chưa liệt kê nội dung không được giữ."
+    },
+    {
+      "text": "Phông ứng dụng không có được vẽ bằng phông tương tự, nêu trong chi tiết nhập."
+    },
+    {
+      "text": "Hoạt ảnh, chuyển tiếp và ghi chú diễn giả không có trong PDF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Nếu có LibreOffice",
+      "paragraphs": [
+        "LibreOffice Impress tự xuất PDF bằng Tệp › Xuất thành PDF và đọc định dạng của mình tốt nhất. GladOffice hữu ích khi không cài được phần mềm hoặc máy chỉ có trình duyệt."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể sửa ODP trước khi xuất không?",
+      "a": "Có. Tệp mở trong trình chỉnh sửa; khi bộ chuyển đổi ghi được ODP trên thiết bị, Lưu giữ `.odp`."
+    },
+    {
+      "q": "Vì sao mở thất bại và báo về bộ chuyển đổi?",
+      "a": "Mở `.odp` cần bộ chuyển đổi văn phòng. Nếu không chạy được trong trình duyệt hoặc trang này, ứng dụng báo và không mở gì."
+    }
+  ],
+  "related": ["convert/odp-to-pptx", "convert/pptx-to-pdf", "convert/ppt-to-pdf", "formats/odp"]
+}

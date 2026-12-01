@@ -1,0 +1,118 @@
+{
+  "title": "Archivo PSD: qué es y cómo abrirlo gratis | GladOffice",
+  "description": "PSD es el formato con capas de Photoshop. Abre y edita capas, máscaras y modos de fusión gratis en tu navegador; guarda PSD o convierte a PNG.",
+  "h1": "PSD",
+  "name": "Documento Photoshop",
+  "lead": "PSD es el archivo de trabajo de Adobe Photoshop. Conserva capas, máscaras y ajustes para poder seguir editando después.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.psd`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`image/vnd.adobe.photoshop`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Adobe"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Imagen de mapa de bits con capas y una copia acoplada"
+    },
+    {
+      "label": "Tamaño máximo",
+      "value": "30,000 × 30,000 px; las imágenes mayores usan PSB"
+    },
+    {
+      "label": "Estándar",
+      "value": "Adobe Photoshop File Formats Specification (publicada por Adobe, no es un estándar abierto)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo PSD",
+      "paragraphs": [
+        "PSD contiene la imagen en capas: píxeles, texto, formas, grupos, máscaras, ajustes y efectos como sombras. También guarda una copia acoplada que pueden mostrar los programas que no entienden capas.",
+        "Los diseñadores envían PSD cuando el destinatario necesita modificar partes. Si solo quieres ver la imagen o colocarla en una página, conviértela a PNG o JPG."
+      ]
+    },
+    {
+      "h2": "Qué conserva Imagen",
+      "list": [
+        {
+          "text": "Cada capa de píxeles en su posición, con nombre, visibilidad y opacidad."
+        },
+        {
+          "text": "Grupos, anidados y contraídos como estaban, con su modo de fusión."
+        },
+        {
+          "text": "Máscaras activadas o desactivadas, los 16 modos de fusión y Traspasar."
+        },
+        {
+          "text": "Las capas de ajuste de brillo/contraste, tono/saturación, curvas, niveles, equilibrio de color, blanco y negro, filtro de fotografía, mezclador de canales, corrección selectiva, umbral, mapa de degradado e invertir siguen siendo editables."
+        },
+        {
+          "text": "Las capas de texto siguen siendo editables. Cada fragmento conserva la fuente, el tamaño, la negrita, la cursiva, el subrayado y el color. También se mantienen la escala, el giro o el volteo del texto."
+        },
+        {
+          "text": "Las capas de forma vectoriales con relleno o trazo de color uniforme se conservan como formas cuyo estilo puedes cambiar. Los rectángulos, los rectángulos redondeados y las elipses dinámicos conservan su tipo."
+        },
+        {
+          "text": "Cuatro efectos de capa: sombra paralela, trazo, resplandor exterior y superposición de colores."
+        },
+        {
+          "text": "El bloqueo de cada capa y la indicación de qué capa estaba seleccionada."
+        },
+        {
+          "text": "La imagen acoplada, escrita en cada PSD guardado, para programas que solo leen esa parte."
+        }
+      ]
+    },
+    {
+      "h2": "Qué cambia",
+      "list": [
+        {
+          "text": "Las capas de forma con relleno de degradado o de motivo y los objetos inteligentes se abren como píxeles."
+        },
+        {
+          "text": "Otros efectos de capa, como la sombra interior, el bisel, el satinado o la superposición de degradado, no se muestran y se pierden al guardar el archivo."
+        },
+        {
+          "text": "Otras capas de ajuste, como intensidad o exposición, se omiten al abrir el archivo."
+        },
+        {
+          "text": "Los archivos de 16 bits y 32 bits se abren a 8 bits por canal; una imagen de más de 4096 px en el lado mayor se reduce."
+        },
+        {
+          "text": "Imagen no abre archivos `.psb` (formato de documento grande)."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Abre un PSD en cualquier navegador con sus capas, grupos, máscaras y modos de fusión. El texto y las formas siguen siendo editables. Al guardar en PSD, se conservan todos estos elementos. También guarda un PSD como PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP o ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Capas", "Sin pérdidas", "Se abre en"],
+    "rows": [
+      {
+        "label": "PSD",
+        "cells": ["Sí", "Sí", "Photoshop y editores con capas"]
+      },
+      {
+        "label": "TIFF",
+        "cells": ["Solo con extensiones Photoshop", "Sí", "La mayoría de programas de imagen"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["No", "Sí", "En todas partes"]
+      }
+    ]
+  },
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
+}

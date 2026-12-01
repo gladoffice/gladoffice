@@ -504,7 +504,7 @@ export const en = {
   footerAbout: 'About',
   footerLicenses: 'Licenses',
   footerStyles: 'Styles',
-  footerKnowledge: 'Knowledge',
+  footerHelp: 'Help',
   opensInNewTab: 'opens in a new tab',
   installTitle: 'Install GladOffice',
   installIntro:

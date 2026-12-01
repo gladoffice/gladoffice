@@ -1,0 +1,83 @@
+{
+  "title": "ملف KEY: فتح ملفات Keynote في Windows أو Linux | GladOffice",
+  "description": "KEY تنسيق العروض التقديمية في Apple Keynote. افتح ملف Keynote مجانًا في متصفحك على أي كمبيوتر واحفظه كـPowerPoint PPTX أو صدّره إلى PDF.",
+  "h1": "KEY",
+  "name": "عرض Apple Keynote تقديمي",
+  "lead": "ملف KEY عرض تقديمي أُنشئ في Apple Keynote. خارج Mac أو iPhone، تستطيع برامج قليلة فتحه.",
+  "facts": [
+    {
+      "label": "الامتداد",
+      "value": "`.key`"
+    },
+    {
+      "label": "نوع الوسائط",
+      "value": "`application/vnd.apple.keynote`"
+    },
+    {
+      "label": "الجهة المطوّرة",
+      "value": "Apple"
+    },
+    {
+      "label": "نوع الملف",
+      "value": "حزمة من ملفات بيانات Apple الخاصة وصور المعاينة"
+    },
+    {
+      "label": "المعيار",
+      "value": "لا يوجد؛ لا تنشر Apple التنسيق"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "ما ملف KEY؟",
+      "paragraphs": [
+        "Keynote تطبيق Apple للعروض التقديمية في macOS وiOS وiPadOS، و`.key` هو التنسيق الذي يحفظه. لم تنشر Apple التنسيق، لذا تقرؤه البرامج الأخرى عبر أدوات استيراد مطوّرة بالهندسة العكسية. يستطيع Keynote نفسه تصدير العرض كـPowerPoint أو PDF، وهي الطريقة الأكثر وفاءً للأصل إذا كان لديك Mac."
+      ]
+    },
+    {
+      "h2": "كيف يفتح GladOffice ملفات KEY",
+      "paragraphs": [
+        "يفتح [تطبيق «عرض تقديمي»](apps/slides) ملف Keynote عبر محوّل ملفات المكتب، وهو LibreOffice مبني للمتصفح وتضم وحدة العروض التقديمية فيه مرشّح استيراد Keynote. يفتح العرض دائمًا كنسخة PowerPoint جديدة (`.pptx`)؛ ولا يتغير ملف `.key` مطلقًا.",
+        "يُنزّل المحوّل مرة واحدة، بحجم نحو 35 MB، عند أول فتح لملف من هذا النوع. إذا لم يتوفر في بيئتك، يخبرك التطبيق بذلك ولا يُفتح شيء."
+      ]
+    },
+    {
+      "h2": "القيود",
+      "list": [
+        {
+          "text": "لا يستطيع GladOffice حفظ ملفات `.key`. يحفظ العرض بصيغة PPTX أو PPT أو ODP."
+        },
+        {
+          "text": "لا يعرض المحوّل بعدُ قائمة بما لم يُنقل من Keynote، لذا قارن النتيجة بالأصل."
+        },
+        {
+          "text": "لا تُفتح بعدُ ملفات Pages وNumbers من Apple؛ سيأتي الدعم في إصدار Beta.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "يفتح عرض Keynote كنسخة PowerPoint جديدة يمكنك تحريرها وتقديمها وحفظها بصيغة PPTX، أو تصديرها بصيغة PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["التنسيق", "الجهة المطوّرة", "معيار منشور", "يحفظه GladOffice"],
+    "rows": [
+      {
+        "label": "KEY",
+        "cells": ["Apple", "لا", "لا، يفتح كـPPTX"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["Microsoft", "ECMA-376, ISO/IEC 29500", "نعم"]
+      },
+      {
+        "label": "ODP",
+        "cells": ["OASIS", "ISO/IEC 26300", "نعم، عبر المحوّل"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/odp", "formats/ppt"]
+}

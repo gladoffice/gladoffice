@@ -1,0 +1,79 @@
+{
+  "title": "Berkas PPT: cara membuka dan mengonversinya | GladOffice",
+  "description": "PPT adalah format biner lama PowerPoint 97-2003. Buka dan edit PPT gratis di browser, pertahankan sebagai PPT, atau konversi ke PPTX atau PDF.",
+  "h1": "PPT",
+  "name": "Presentasi PowerPoint 97-2003",
+  "lead": "PPT adalah format presentasi biner PowerPoint sebelum 2007. Presentasi lama dan beberapa arsip masih berupa PPT.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.ppt`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.ms-powerpoint`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Digunakan oleh",
+      "value": "PowerPoint 97 hingga PowerPoint 2003"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Berkas majemuk biner (penyimpanan OLE) berisi rekaman"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas PPT",
+      "paragraphs": [
+        "PPT menyimpan presentasi sebagai rekaman biner dalam berkas majemuk, semacam sistem berkas kecil tersendiri. Microsoft memublikasikan formatnya sebagai spesifikasi terbuka [MS-PPT]. PowerPoint 2007 dan lebih baru masih membuka dan menyimpannya, tetapi dalam mode kompatibilitas."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membuka PPT",
+      "paragraphs": [
+        "[Aplikasi Presentasi](apps/slides) membuka PPT melalui konverter dokumen kantor, versi LibreOffice untuk browser yang disajikan situs GladOffice. Konverter diunduh sekali, sekitar 35 MB, saat pertama membuka berkas tersebut; progres ditampilkan dengan tombol Batal.",
+        "Jika konverter juga dapat menulis PPT pada perangkat Anda, presentasi tetap PPT: tab bernama `.ppt` dan Simpan menulis `.ppt` kembali. Jika tidak, berkas dibuka sebagai salinan `.pptx` baru tanpa mengubah aslinya."
+      ]
+    },
+    {
+      "h2": "Batasan",
+      "list": [
+        {
+          "text": "Konverter memerlukan halaman dengan isolasi lintas asal. Jika tidak tersedia, aplikasi memberi tahu bahwa membuka `.ppt` memerlukan konverter dokumen kantor."
+        },
+        {
+          "text": "Konverter belum melaporkan bagian PPT yang tidak dipindahkan ke editor."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Membuka dan mengedit presentasi melalui konverter dokumen kantor, lalu menyimpan sebagai PPT, atau PPTX dan ODP melalui File › Simpan Sebagai…."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Tahun", "Jenis berkas", "Dibuka oleh"],
+    "rows": [
+      {
+        "label": "PPT",
+        "cells": ["Versi 1997 hingga 2003", "Rekaman biner", "PowerPoint, Impress, Keynote"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["2007 dan setelahnya", "ZIP berisi XML", "Hampir semua program slide"]
+      },
+      {
+        "label": "ODP",
+        "cells": ["OpenDocument", "ZIP berisi XML", "Impress, PowerPoint, Keynote"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
+}

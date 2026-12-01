@@ -1,0 +1,103 @@
+{
+  "title": "HEIC-bestand: wat het is en hoe je het overal opent | GladOffice",
+  "description": "HEIC is het fotoformaat van iPhones. Lees waarom veel computers het niet openen, welke browsers dat wel kunnen en hoe je HEIC naar JPG of PNG omzet.",
+  "h1": "HEIC",
+  "name": "High Efficiency Image File Format (HEIF) met HEVC",
+  "lead": "HEIC is het formaat waarin iPhones en iPads foto's opslaan. De bestanden zijn ongeveer half zo groot als JPG met vergelijkbare kwaliteit, maar veel computers en websites kunnen ze niet openen.",
+  "facts": [
+    {
+      "label": "Extensies",
+      "value": "`.heic`, `.heif`"
+    },
+    {
+      "label": "Mediatypen",
+      "value": "`image/heic`, `image/heif`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "MPEG (ISO/IEC JTC 1/SC 29); Apple maakte het de iPhone-standaard"
+    },
+    {
+      "label": "Op iPhone sinds",
+      "value": "iOS 11, 2017"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Met HEVC gecomprimeerde afbeeldingen in een ISO-basismediacontainer"
+    },
+    {
+      "label": "Standaard",
+      "value": "ISO/IEC 23008-12"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een HEIC-bestand is",
+      "paragraphs": [
+        "HEIF is een container voor afbeeldingen en HEIC is een HEIF waarvan de afbeeldingen zijn gecomprimeerd met HEVC, de codec van H.265-video. Een iPhone-foto wordt meestal opgeslagen als een raster van tegels die samen de volledige afbeelding vormen, plus een miniatuur, EXIF-gegevens en soms een dieptekaart of andere extra afbeeldingen.",
+        "HEVC valt onder patenten, dus niet elk systeem bevat een decoder. Apple-apparaten openen HEIC overal. Windows heeft er een uitbreiding voor nodig en de meeste Linux-systemen en Firefox hebben er geen."
+      ]
+    },
+    {
+      "h2": "Welke browsers HEIC kunnen openen",
+      "paragraphs": [
+        "Safari opent HEIC zelf. In Chrome en Edge op Windows en macOS leest de Afbeelding-app de HEIC-container met een eigen lezer en geeft de tegels door aan de videodecoder van de browser, die de HEVC-ondersteuning van het systeem gebruikt. Firefox en de meeste Linux-browsers kunnen HEIC niet openen en de Afbeelding-app meldt dat: \"Open de afbeelding in Safari of in Chrome of Edge op Windows of macOS.\"",
+        "GladOffice levert geen eigen HEVC-decoder mee. De beschikbare decoders vallen onder de LGPL-licentie, die het project niet opneemt."
+      ]
+    },
+    {
+      "h2": "Wat de Afbeelding-app met HEIC doet",
+      "list": [
+        {
+          "text": "Het opent de hoofdafbeelding op volledige grootte, tot 4096 px aan de lange zijde, met de tegels samengevoegd en de rotatie, spiegeling en uitsnede van de foto toegepast."
+        },
+        {
+          "text": "Het schrijft geen HEIC. Opslaan schrijft een PNG naast het origineel; Bestand › Opslaan als… biedt JPEG en andere formaten aan."
+        },
+        {
+          "text": "EXIF-gegevens zoals datum, camera en locatie worden niet naar het nieuwe bestand geschreven."
+        },
+        {
+          "text": "Live Photo-beweging, dieptekaarten en de andere afbeeldingen in het bestand worden niet geopend."
+        },
+        {
+          "text": "De afbeelding wordt bewerkt op 8 bits per kanaal, dus HDR en een groot kleurbereik blijven niet behouden."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opent HEIC in Safari en in Chrome of Edge op Windows of macOS en slaat op als PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP of ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Codec", "Grootte voor dezelfde foto", "Opent in"],
+    "rows": [
+      {
+        "label": "HEIC",
+        "cells": ["HEVC", "Ongeveer de helft van JPG", "Apple-apparaten, Safari, sommige systemen"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["JPEG", "Referentie", "Alles"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["AV1", "Ongeveer de helft van JPG of minder", "Actuele browsers"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Hoe voorkom ik dat mijn iPhone HEIC-foto's maakt?",
+      "a": "Open op de iPhone Instellingen › Camera › Structuren en kies Meest compatibel. Nieuwe foto's worden dan als JPG opgeslagen."
+    },
+    {
+      "q": "Kan ik HEIC-bestanden vanuit mijn bestandsbeheer openen?",
+      "a": "Ja, zodra GladOffice als webapp is geïnstalleerd: het registreert `.heic` en `.heif`, zodat je die ermee kunt openen."
+    }
+  ],
+  "related": ["formats/jpg", "formats/avif", "formats/png"]
+}

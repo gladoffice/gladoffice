@@ -1,0 +1,85 @@
+{
+  "title": "Archivo FB2: qué es y cómo abrirlo o convertirlo | GladOffice",
+  "description": "FB2 (FictionBook) es un formato de libro XML habitual en Rusia y Europa oriental. Lee FB2 en tu navegador y conviértelo a EPUB, AZW3, PDF o Word.",
+  "h1": "FB2",
+  "name": "FictionBook 2",
+  "lead": "FB2 es un formato de libro electrónico escrito en un XML, con las imágenes dentro. Es muy usado para libros rusos y de otros países de Europa oriental.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.fb2`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/x-fictionbook+xml`"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Un documento XML que describe la estructura del libro"
+    },
+    {
+      "label": "Imágenes",
+      "value": "Guardadas dentro como texto Base64"
+    },
+    {
+      "label": "Suele comprimirse como",
+      "value": "`.fb2.zip` o `.fbz`"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo FB2",
+      "paragraphs": [
+        "FictionBook describe qué es cada parte del libro, no cómo se ve: bloque de título con autor, género y anotación, secciones, títulos, párrafos, poemas, epígrafes, citas y notas. La aplicación de lectura elige fuentes y diseño.",
+        "Como todo el libro, imágenes incluidas, es un XML, es fácil crear y comprobar un FB2 con herramientas normales. Los archivos antiguos suelen usar una página de códigos cirílica como windows-1251 en vez de UTF-8."
+      ]
+    },
+    {
+      "h2": "Qué hace GladOffice con FB2",
+      "list": [
+        {
+          "text": "Lee el libro en [Libro electrónico](apps/ebook), también cuando el XML declara una codificación distinta de UTF-8."
+        },
+        {
+          "text": "Lo guarda como EPUB, AZW3, PDF o DOCX mediante Archivo › Guardar como…, con título, autores, idioma e imágenes almacenadas en el archivo."
+        },
+        {
+          "text": "Solo abre archivos `.fb2`. Extrae primero un `.fb2.zip` en [Archivo comprimido](apps/archive); cambia la extensión de un `.fbz` a `.zip` para abrirlo allí."
+        },
+        {
+          "text": "GladOffice no escribe FB2."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "Lee el libro con índice, marcadores, resaltados y notas y lo guarda como EPUB, AZW3, PDF o DOCX."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Interior", "Imágenes", "Estilo"],
+    "rows": [
+      {
+        "label": "FB2",
+        "cells": ["Un XML", "Base64 dentro del XML", "Lo decide la aplicación de lectura"]
+      },
+      {
+        "label": "EPUB",
+        "cells": ["ZIP de archivos XHTML", "Archivos separados", "CSS del propio libro"]
+      },
+      {
+        "label": "AZW3",
+        "cells": ["Base de datos Palm", "Registros separados", "CSS del propio libro"]
+      }
+    ]
+  },
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
+  "faq": [
+    {
+      "q": "¿Por qué el texto cirílico se ve mal en otros programas?",
+      "a": "Los FB2 antiguos usan una página de códigos cirílica como windows-1251 y la indican en la primera línea. Un programa que la ignore muestra letras incorrectas. GladOffice lee la codificación declarada y guarda el EPUB en UTF-8."
+    }
+  ]
+}

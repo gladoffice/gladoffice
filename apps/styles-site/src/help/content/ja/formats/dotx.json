@@ -1,0 +1,58 @@
+{
+  "title": "DOTXファイル：Wordテンプレートをオンラインで編集 | GladOffice",
+  "description": "DOTXは新規文書のスタイル、ページ設定、初期テキストを持つWordテンプレートです。ブラウザーで開いて編集し、DOTXで保存できます。",
+  "h1": "DOTX",
+  "name": "Wordテンプレート",
+  "lead": "DOTXはWordのテンプレートです。新規文書の出発点となるスタイル、ページ設定、ヘッダー、初期テキストを含みます。",
+  "facts": [
+    {
+      "label": "拡張子",
+      "value": "`.dotx`（マクロ付きテンプレートは`.dotm`）"
+    },
+    {
+      "label": "メディアタイプ",
+      "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.template`"
+    },
+    {
+      "label": "開発元",
+      "value": "Microsoft。EcmaとISOが標準化"
+    },
+    {
+      "label": "ファイルの種類",
+      "value": "テンプレートのコンテンツタイプを持つ、DOCXと同じXMLパーツのZIP"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "テンプレートとは",
+      "paragraphs": [
+        "WordでDOTXを開くと、テンプレートを変更せず新規文書が作られます。企業はレターヘッド、報告書、帳票のテンプレートを使い、すべての文書を同じスタイルとロゴで始められます。",
+        "内部はDOCXパッケージです。`[Content_Types].xml`の主要コンテンツタイプだけがテンプレートであることを示すため、DOCXの拡張子を`.dotx`に変えるだけでは正しいテンプレートになりません。"
+      ]
+    },
+    {
+      "h2": "GladOfficeによるテンプレートの扱い",
+      "list": [
+        {
+          "text": "ドキュメントアプリはDOTXをテンプレート自体として開くため、テンプレートを編集できます。保存はDOTXで書き戻します。"
+        },
+        {
+          "text": "そこから文書を作るには、ファイル › 名前を付けて保存…でWord文書(.docx)を選びます。コピーには文書のコンテンツタイプが付きます。"
+        },
+        {
+          "text": "どの文書も、ファイル › 名前を付けて保存… › Wordテンプレート(.dotx)でテンプレートにできます。"
+        },
+        {
+          "text": "DOTMは保存時にマクロを保持しますが、実行しません。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "DOTXとDOTMを開いて編集し、テンプレートとして保存するか、新しい文書としてDOCXに保存できます。"
+    }
+  ],
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
+}

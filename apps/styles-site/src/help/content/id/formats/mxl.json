@@ -1,0 +1,65 @@
+{
+  "title": "Berkas MXL: MusicXML terkompresi dan cara membuka | GladOffice",
+  "description": "MXL adalah partitur MusicXML dalam arsip ZIP. Buka MXL gratis di browser, putar, lalu simpan sebagai MusicXML biasa, MIDI, atau PDF.",
+  "h1": "MXL",
+  "name": "MusicXML terkompresi",
+  "lead": "MXL adalah MusicXML dalam arsip ZIP. Isinya sama dengan partitur `.musicxml`, tetapi ukuran berkasnya jauh lebih kecil.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.mxl`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.recordare.musicxml`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Recordare, sebagai bagian MusicXML; kini W3C Music Notation Community Group"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Arsip ZIP berisi partitur MusicXML dan `META-INF/container.xml` yang merujuknya"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas MXL",
+      "paragraphs": [
+        "MusicXML panjang: setiap not memerlukan beberapa baris XML, sehingga partitur orkestra lengkap dapat berukuran banyak megabyte. MXL mengemas XML itu dalam ZIP yang membuatnya beberapa kali lebih kecil. MuseScore dan banyak program notasi lain dapat mengekspor `.mxl`.",
+        "Di dalam arsip, `META-INF/container.xml` menyebut berkas partitur yang berupa MusicXML biasa. MXL juga dapat membawa berkas lain, seperti gambar, di samping partitur."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membukanya",
+      "paragraphs": [
+        "Aplikasi Musik & partitur memeriksa arsip sebelum mengekstrak, sehingga ZIP rusak atau terlalu besar ditolak alih-alih memenuhi memori. Aplikasi kemudian membaca partitur yang disebut `container.xml` dan mengonversinya persis seperti `.musicxml`.",
+        "Aplikasi tidak menulis `.mxl`. File › Ekspor › MusicXML… menulis `.musicxml` tanpa kompresi, yang juga dapat dibaca setiap program pendukung MXL."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Membuka partitur terkompresi untuk diputar dan diedit, lalu mengekspor MusicXML, MIDI, ABC, audio, atau partitur PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Isi", "Ukuran", "GladOffice"],
+    "rows": [
+      {
+        "label": "MXL",
+        "cells": ["MusicXML dalam arsip ZIP", "Kecil", "Membuka"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": ["Teks XML biasa", "Besar", "Membuka dan mengekspor"]
+      },
+      {
+        "label": "MSCZ",
+        "cells": ["Format ZIP milik MuseScore", "Kecil", "Segera hadir"]
+      }
+    ]
+  },
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
+}

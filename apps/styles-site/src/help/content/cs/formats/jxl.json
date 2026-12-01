@@ -1,0 +1,91 @@
+{
+  "title": "Soubor JPEG XL (JXL): co to je a kde ho otevřít | GladOffice",
+  "description": "JPEG XL je novější formát s menšími soubory než JPG a umí bezeztrátově přebalit JPG. Zjistěte, které prohlížeče ho otevřou a jak uložit JXL jako JPG nebo PNG.",
+  "h1": "JPEG XL",
+  "name": "Obrázek ve formátu JPEG XL",
+  "lead": "JPEG XL je obrazový formát výboru JPEG, který má nahradit JPG. Při stejné kvalitě vytváří menší soubory. Aktuální verze prohlížečů Safari, Chrome a Firefox takové obrázky zobrazí, ale mnoho jiných programů to zatím neumí.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.jxl`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`image/jxl`"
+    },
+    {
+      "label": "Autor",
+      "value": "Výbor JPEG (ISO/IEC JTC 1/SC 29/WG 1), na základě formátů PIK od Google a FUIF od Cloudinary"
+    },
+    {
+      "label": "Normou od roku",
+      "value": "2022"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Rastrový obrázek se ztrátovou či bezeztrátovou kompresí, s podporou alfa kanálu, animací a HDR"
+    },
+    {
+      "label": "Norma",
+      "value": "ISO/IEC 18181"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor JPEG XL",
+      "paragraphs": [
+        "JPEG XL umožňuje ztrátovou kompresi pro fotografie i bezeztrátovou pro snímky obrazovky a grafiku. Podporuje průhlednost, animace, široký barevný gamut a vysokou barevnou hloubku. Lze do něj také přebalit existující JPG a zmenšit ho asi o pětinu. Původní JPG lze poté obnovit do zcela shodné podoby.",
+        "Na začátku souboru jsou buď dva bajty typické pro tento formát, nebo v případě souboru s metadaty hlavička bloku ISO s označením JXL. Na počítačích zobrazuje obrázky JPEG XL Safari od verze 17, Chrome od verze 155 a Firefox od verze 158. Mnoho jiných programů je stále neumí otevřít."
+      ]
+    },
+    {
+      "h2": "Jak aplikace Obrázek pracuje s JPEG XL",
+      "list": [
+        {
+          "text": "Aplikace otevře obrázek JPEG XL pomocí dekodéru prohlížeče, pokud prohlížeč tento formát podporuje. Na počítačích to umí Safari od verze 17, Chrome od verze 155 a Firefox od verze 158."
+        },
+        {
+          "text": "V ostatních prohlížečích se soubor neotevře a aplikace oznámí: „Tento prohlížeč neumí otevřít obrázky JPEG XL. Otevřete obrázek v novější verzi prohlížeče Safari, Chrome nebo Firefox.“"
+        },
+        {
+          "text": "GladOffice neobsahuje vlastní dekodér JPEG XL, aby aplikace zůstala malá."
+        },
+        {
+          "text": "Aplikace JPEG XL nezapisuje. Příkaz Uložit vytvoří vedle originálu soubor PNG. Soubor › Uložit jako nabízí JPEG, AVIF a další obrazové formáty, nikoli však WebP, který Safari neumí zapsat."
+        },
+        {
+          "text": "U animovaného JPEG XL se otevře pouze první snímek, a to s hloubkou 8 bitů na kanál."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "V aktuálních verzích prohlížečů Safari, Chrome a Firefox otevře obrázek JPEG XL a uloží ho ve formátu JPEG, PNG, AVIF nebo v jiném obrazovém formátu, který vaše další programy dokážou přečíst."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formát",
+      "Velikost souboru pro stejnou fotografii",
+      "Bezeztrátová varianta",
+      "Otevře se v"
+    ],
+    "rows": [
+      {
+        "label": "JPEG XL",
+        "cells": ["Menší než JPG", "Ano", "Safari, Chrome, Firefox a některé grafické programy"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["Přibližně poloviční velikost oproti JPG", "Ano", "Současné prohlížeče"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Základ pro srovnání", "Ne", "Všude"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/avif", "formats/webp"]
+}

@@ -1,0 +1,71 @@
+{
+  "title": "Berkas TEX: LaTeX dan cara membukanya | GladOffice",
+  "description": ".tex adalah sumber LaTeX: teks dengan perintah untuk makalah, tesis, dan rumus. Buka dan edit dengan pewarnaan LaTeX di browser. Gratis, tanpa unggah.",
+  "h1": "TEX",
+  "name": "Berkas sumber LaTeX atau TeX",
+  "lead": "`.tex` adalah sumber dokumen LaTeX: teks bercampur perintah seperti `\\section{}` dan rumus di antara tanda dolar. Program TeX mengubahnya menjadi PDF.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.tex`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "TeX oleh Donald Knuth; LaTeX oleh Leslie Lamport di atasnya"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Teks biasa dengan perintah"
+    },
+    {
+      "label": "Dibuat menjadi PDF oleh",
+      "value": "pdfLaTeX, XeLaTeX, LuaLaTeX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas TEX",
+      "paragraphs": [
+        "Dokumen LaTeX dimulai dengan `\\documentclass`, memuat paket dengan `\\usepackage`, dan menaruh teks di antara `\\begin{document}` dan `\\end{document}`. Rumus berada di antara tanda `$` atau dalam lingkungan seperti `equation`. Proyek sering memiliki beberapa `.tex`, daftar pustaka `.bib`, dan gambar.",
+        "Matematikawan, fisikawan, ilmuwan komputer, dan banyak jurnal menulis dalam LaTeX; templat tesis universitas sering berupa `.tex`."
+      ]
+    },
+    {
+      "h2": "Cara Kode & Teks menangani LaTeX",
+      "list": [
+        {
+          "text": "Mewarnai perintah, lingkungan, komentar, dan matematika. Penyorot hanya dimuat saat LaTeX dibuka atau Anda memilih LaTeX pada menu sintaks."
+        },
+        {
+          "text": "Menawarkan Cari dan Ganti dengan ekspresi reguler, Bungkus baris untuk paragraf panjang, serta Periksa ejaan untuk prosa."
+        },
+        {
+          "text": "Tidak mengompilasi dokumen: tidak ada pratinjau PDF untuk `.tex`."
+        }
+      ]
+    },
+    {
+      "h2": "Rumus tanpa instalasi TeX",
+      "paragraphs": [
+        "Jika hanya memerlukan rumus, bukan seluruh dokumen LaTeX, tulis dalam [Markdown](formats/md) di antara `$…$` atau `$$…$$`. Kode & Teks merendernya dengan KaTeX di pratinjau; File › Ekspor sebagai Word… mengubahnya menjadi persamaan Word yang dapat diedit."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka dan menyimpan dengan pewarnaan LaTeX, pencarian, dan pemeriksaan ejaan. Tidak mengompilasi."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah GladOffice mengubah .tex menjadi PDF?",
+      "a": "Tidak. Anda memerlukan program TeX seperti pdfLaTeX. File › Cetak… di Kode & Teks mencetak teks sumber, bukan dokumen yang telah ditata."
+    },
+    {
+      "q": "Bisakah Periksa ejaan melewati perintah LaTeX?",
+      "a": "Periksa ejaan memakai pemeriksa browser yang tidak memahami LaTeX, sehingga mungkin menandai nama perintah. Fitur ini nonaktif sampai Anda mengaktifkannya."
+    }
+  ],
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
+}

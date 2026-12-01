@@ -1,0 +1,95 @@
+{
+  "title": "Odtwarzaj i konwertuj MP4, WebM i GIF online | GladOffice",
+  "description": "Odtwarzaj MP4, WebM, MOV i M4V. Wytnij fragment, zapisz klatkę PNG, konwertuj do WebM, MP4 lub animowanego GIF. Za darmo, bez wysyłania i konta.",
+  "h1": "Odtwarzaj, wycinaj i konwertuj wideo w przeglądarce",
+  "lead": "Otwórz wideo, przeglądaj klatka po klatce, zaznacz potrzebny fragment i zapisz jako WebM, MP4 lub animowany GIF.",
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
+  "glance": [
+    {
+      "label": "Nowy dokument",
+      "text": "Brak. Aplikacja Wideo otwiera plik; jej link prosi o wskazanie pliku"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "play",
+      "title": "Odtwarzanie odtwarzaczem przeglądarki",
+      "text": "Odtwarzaj i wstrzymuj, przewijaj na osi czasu, zmieniaj prędkość od 0.25× do 2×, głośność lub wyciszenie i oglądaj pełnoekranowo."
+    },
+    {
+      "glyph": "step-forward",
+      "title": "Przeglądanie klatka po klatce",
+      "text": "**Poprzednia klatka** i **Następna klatka** przesuwają o jedną klatkę. Jej czas jest mierzony podczas odtwarzania, jeśli przeglądarka go zgłasza; inaczej klatka to 1/30 s."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Wycinanie fragmentu",
+      "text": "**Ustaw początek** i **Ustaw koniec** zaznaczają fragment przy bieżącym czasie na osi. Zapisz jako zapisuje wtedy tylko ten fragment. **Wyczyść fragment** wraca do całego wideo."
+    },
+    {
+      "glyph": "camera",
+      "title": "Zapis klatki jako PNG",
+      "text": "**Zapisz klatkę jako PNG** zapisuje widoczną klatkę w pełnym rozmiarze pikselowym wideo. Nazwa pliku kończy się czasem, np. `clip-12_40s.png`."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Edycja klatki w aplikacji Obraz",
+      "text": "Drugi przycisk otwiera klatkę na nowej karcie [aplikacji Obraz](apps/image), gdzie możesz ją przyciąć, dodać tekst lub zapisać jako JPG."
+    },
+    {
+      "glyph": "film",
+      "title": "Konwersja do WebM lub MP4",
+      "text": "Plik › Zapisz jako… zapisuje całe wideo lub zaznaczony fragment jako WebM lub MP4."
+    },
+    {
+      "glyph": "images",
+      "title": "Tworzenie animowanego GIF",
+      "text": "Zapisz jako **Animowany GIF** zamienia fragment w zapętlony GIF. Działa w każdej przeglądarce odtwarzającej wideo."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Wyodrębnianie dźwięku",
+      "text": "Plik › Otwórz w edytorze › Audio otwiera dźwięk wideo w [aplikacji Audio](apps/audio), gdzie możesz go edytować i zapisać jako MP3, WAV lub FLAC."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zapisywanie i eksport",
+      "list": [
+        {
+          "text": "WebM lub MP4 zachowuje wymiary wideo, jeśli koder przeglądarki je obsługuje. Jeśli nie, film jest zmniejszany tak, by mieścił się w 1920 × 1080. Po zapisie pojawi się odpowiedni komunikat."
+        },
+        {
+          "text": "W WebCodecs obraz lub dźwięk zakodowany już kodekiem zgodnym z nowym formatem jest kopiowany bez ponownego kodowania, jeśli zapisany fragment zaczyna się na początku wideo."
+        },
+        {
+          "text": "W przeciwnym razie MP4 używa obrazu H.264 i dźwięku AAC lub Opus, jeśli przeglądarka nie koduje AAC. WebM używa obrazu VP9 lub VP8, jeśli VP9 nie jest kodowany, oraz dźwięku Opus lub Vorbis."
+        },
+        {
+          "text": "Jeśli przeglądarka nie może kodować dźwięku żadnym kodekiem obsługiwanym przez nowy format, plik zostanie zapisany bez dźwięku i pojawi się komunikat."
+        },
+        {
+          "text": "Przezroczystość WebM nie jest zachowywana."
+        },
+        {
+          "text": "Animowany GIF pobiera klatkę co 1/15 sekundy, więc ma najwyżej 15 klatek na sekundę. Wideo szersze niż 480 px jest zmniejszane do 480 px; mniejsze zachowuje rozmiar. Każda klatka ma własną paletę do 256 kolorów, niezmienne klatki są łączone w jedną dłuższą, a GIF zapętla się bez końca. GIF nie ma dźwięku. Nie ma limitu długości, więc zaznacz krótki fragment, aby plik był mały."
+        }
+      ]
+    },
+    {
+      "h2": "Obsługa w przeglądarkach",
+      "paragraphs": [
+        "Aplikacja Wideo używa odtwarzacza przeglądarki, więc obsługa kodeków zależy od przeglądarki i urządzenia. Gdy przeglądarka nie może otworzyć pliku, aplikacja sama go sprawdza. Brak kodeka zgłasza komunikatem „Tego wideo nie można odtworzyć w tej przeglądarce”, a nieczytelny plik komunikatem „Plik wygląda na uszkodzony lub nie jest plikiem wideo”.",
+        "Czasem dźwięk się odtwarza, lecz obrazu nie da się zdekodować, np. przy H.265 (HEVC) lub ProRes w wielu przeglądarkach. Wideo otwiera się wtedy z komunikatem „Ta przeglądarka nie może wyświetlić obrazu wideo. Dźwięk nadal jest odtwarzany”, a oba przyciski nawigacji po klatkach są nieaktywne.",
+        "WebM i MP4 są zapisywane jedną z dwóch metod. Z WebCodecs konwersja odbywa się tak szybko, jak pozwala urządzenie. W przeciwnym razie przeglądarka nagrywa fragment podczas odtwarzania ukrytej kopii, więc zapis trwa tyle co fragment. Format, którego nie można zapisać żadną metodą, nie pojawia się w Zapisz jako."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę dodać tekst, muzykę lub przejścia do wideo?",
+      "a": "Nie w tej aplikacji. Odtwarza i konwertuje plik, nigdy go nie zmieniając: menu Plik ma Otwórz, Otwórz w edytorze i Zapisz jako, ale nie Zapisz. Aby tworzyć wideo z tekstem, muzyką i przejściami, użyj [Wideo](apps/movie), które buduje nowy film ze scen i może zawierać Twój klip."
+    }
+  ],
+  "related": ["apps/audio", "apps/image", "apps/movie"]
+}

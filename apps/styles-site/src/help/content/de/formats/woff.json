@@ -1,0 +1,79 @@
+{
+  "title": "WOFF-Datei: öffnen und konvertieren | GladOffice",
+  "description": "WOFF ist das erste Webschriftformat: TrueType oder OpenType mit zlib-komprimierten Tabellen. WOFF gratis im Browser öffnen und in TTF oder WOFF2 umwandeln.",
+  "h1": "WOFF",
+  "name": "Web Open Font Format 1.0",
+  "lead": "Eine WOFF-Datei ist eine für das Web verpackte TrueType- oder OpenType-Schrift, deren Tabellen einzeln mit zlib komprimiert sind. Websites laden sie mit `@font-face`; Computer installieren sie nicht.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.woff`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`font/woff`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "W3C Web Fonts Working Group"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Eine Hülle um eine sfnt-Schrift: ein Header, ein Tabellenverzeichnis und einzeln mit zlib komprimierte Tabellen"
+    },
+    {
+      "label": "Standard",
+      "value": "W3C-Empfehlung (2012)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was ist eine WOFF-Datei?",
+      "paragraphs": [
+        "WOFF umschließt dieselben Tabellen wie eine TTF- oder OTF-Datei. Jede Tabelle wird einzeln komprimiert, damit ein Browser die Schrift schnell entpacken kann. Die Schrift selbst bleibt unverändert: Beim Entpacken einer WOFF-Datei erhalten Sie die enthaltene TrueType- oder OpenType-Schrift zurück.",
+        "WOFF kann außerdem einen XML-Metadatenblock und einen privaten Datenblock des Schriftanbieters enthalten. Browser ignorieren beide beim Darstellen von Text."
+      ]
+    },
+    {
+      "h2": "WOFF heute",
+      "paragraphs": [
+        "WOFF2 hat WOFF auf den meisten Websites abgelöst, weil die Brotli-Komprimierung kleinere Dateien erzeugt und jeder aktuelle Browser WOFF2 lesen kann. Websites, die noch WOFF anbieten, behalten es meist als Ausweichformat für alte Browser. Zum Aktualisieren einer Website siehe [WOFF in WOFF2](convert/woff-to-woff2)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Entpackt WOFF mit dem browserinternen zlib, zeigt die Namen, Lizenz und Glyphen der Schrift an und speichert sie als TTF, OTF oder WOFF2."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Komprimierung",
+      "Auf einem Computer installierbar",
+      "Von Browsern lesbar"
+    ],
+    "rows": [
+      {
+        "label": "WOFF",
+        "cells": ["zlib, je Tabelle", "Nein", "Alle aktuellen Browser"]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["Brotli, gesamte Schrift", "Nein", "Alle aktuellen Browser"]
+      },
+      {
+        "label": "TTF oder OTF",
+        "cells": ["Keine", "Ja", "Ja"]
+      }
+    ]
+  },
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
+  "faq": [
+    {
+      "q": "Was passiert mit dem WOFF-Metadatenblock?",
+      "a": "Er bleibt nicht erhalten. Die App Schriftart liest nur die Schrifttabellen. Die gespeicherte TTF-, OTF- oder WOFF2-Datei enthält daher keine WOFF-Metadaten oder privaten Daten."
+    }
+  ]
+}

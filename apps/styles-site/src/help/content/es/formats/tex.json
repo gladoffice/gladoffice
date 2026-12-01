@@ -1,0 +1,71 @@
+{
+  "title": "Archivo TEX: qué es LaTeX y cómo abrirlo | GladOffice",
+  "description": "Un .tex es código LaTeX: texto y comandos para artículos, tesis y fórmulas. Ábrelo y edítalo con resaltado LaTeX en tu navegador. Gratis, sin subirlo.",
+  "h1": "TEX",
+  "name": "Archivo fuente LaTeX o TeX",
+  "lead": "Un `.tex` es el código de un documento LaTeX: texto mezclado con comandos como `\\section{}` y fórmulas entre signos de dólar. Un programa TeX lo convierte en PDF.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.tex`"
+    },
+    {
+      "label": "Creado por",
+      "value": "TeX por Donald Knuth; LaTeX por Leslie Lamport sobre TeX"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Texto sin formato con comandos"
+    },
+    {
+      "label": "Convertido a PDF por",
+      "value": "pdfLaTeX, XeLaTeX, LuaLaTeX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo TEX",
+      "paragraphs": [
+        "Un documento LaTeX empieza con `\\documentclass`, carga paquetes con `\\usepackage` y contiene texto entre `\\begin{document}` y `\\end{document}`. Las fórmulas van entre `$` o en entornos como `equation`. Un proyecto suele tener varios `.tex`, bibliografía `.bib` e imágenes.",
+        "Matemáticos, físicos, informáticos y muchas revistas escriben en LaTeX; las plantillas de tesis suelen venir como `.tex`."
+      ]
+    },
+    {
+      "h2": "Qué hace Código y texto con LaTeX",
+      "list": [
+        {
+          "text": "Resalta comandos, entornos, comentarios y matemáticas. El resaltador solo se carga al abrir LaTeX o elegirlo en el menú de sintaxis."
+        },
+        {
+          "text": "Ofrece Buscar y reemplazar con expresiones regulares, Ajustar líneas para párrafos largos y Revisar ortografía para la prosa."
+        },
+        {
+          "text": "No compila el documento: no hay vista previa PDF de un `.tex`."
+        }
+      ]
+    },
+    {
+      "h2": "Fórmulas sin instalar TeX",
+      "paragraphs": [
+        "Si necesitas fórmulas, no un documento LaTeX completo, escríbelas en [Markdown](formats/md) entre `$…$` o `$$…$$`. Código y texto las renderiza con KaTeX en la vista previa; Archivo › Exportar como Word… las convierte en ecuaciones Word editables."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Lo abre y guarda con resaltado LaTeX, búsqueda y revisión ortográfica. No lo compila."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿GladOffice convierte .tex a PDF?",
+      "a": "No. Para eso hace falta un programa TeX como pdfLaTeX. Archivo › Imprimir… en Código y texto imprime el código fuente, no el documento compuesto."
+    },
+    {
+      "q": "¿Revisar ortografía puede omitir comandos LaTeX?",
+      "a": "Usa el corrector del navegador, que no conoce LaTeX y puede marcar nombres de comandos. Está desactivado hasta que lo actives."
+    }
+  ],
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
+}

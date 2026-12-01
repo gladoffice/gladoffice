@@ -1,0 +1,105 @@
+{
+  "title": "Abrir ZIP, 7z, TAR y GZ en línea, sin subirlos | GladOffice",
+  "description": "Explora ZIP, 7z, TAR, GZ y TGZ en tu navegador. Abre archivos, extrae carpetas y guarda como ZIP. Gratis, sin subir archivos ni crear cuenta.",
+  "h1": "Abre y extrae archivos ZIP, 7z, TAR y GZ en tu navegador",
+  "lead": "Consulta todos los archivos de un paquete, abre uno en su aplicación con un doble clic, extrae algunos o todos y convierte un 7z o TAR en ZIP.",
+  "fan": ["tar", "7z", "zip", "gz"],
+  "glance": [
+    {
+      "label": "Extrae",
+      "text": "Los archivos elegidos o todo el paquete, en una carpeta que elijas o como descarga"
+    },
+    {
+      "label": "Máximo al descomprimir",
+      "text": "500 MB por archivo y 2 GB en total"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "folder-tree",
+      "title": "Consulta el contenido",
+      "text": "Las entradas aparecen en un árbol con nombre, tamaño, tamaño comprimido y fecha. Las carpetas se contraen, pulsar una cabecera ordena por esa columna y el cuadro **Filtrar** busca archivos por nombre."
+    },
+    {
+      "glyph": "external-link",
+      "title": "Abre un archivo en su aplicación",
+      "text": "Haz doble clic en un archivo o pulsa Entrar para abrirlo en una pestaña nueva, en la aplicación correspondiente, como copia sin guardar. Si ninguna aplicación de GladOffice puede abrirlo, solo se ofrece Extraer."
+    },
+    {
+      "glyph": "download",
+      "title": "Extrae a una carpeta",
+      "text": "Selecciona los archivos y pulsa **Extraer**, o pulsa **Extraer todo**. Si el navegador puede escribir en una carpeta, elige una: los archivos se guardarán allí con su estructura de carpetas. Si no se puede extraer un archivo, se omite y su nombre aparece en la línea de estado."
+    },
+    {
+      "glyph": "file-down",
+      "title": "Descarga en cualquier navegador",
+      "text": "Para escribir en una carpeta necesitas Chrome o Edge en un ordenador. En Firefox y Safari, un archivo se descarga por separado; varios se descargan juntos en un ZIP con el nombre del paquete, conservando sus rutas de carpetas."
+    },
+    {
+      "glyph": "archive",
+      "title": "ZIP, 7z, TAR y GZ",
+      "text": "ZIP (también Zip64), TAR (ustar, nombres largos GNU, pax), GZ y TGZ, y 7z comprimido con LZMA, LZMA2, Deflate o Copy, con el filtro x86 BCJ o Delta."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Guarda como ZIP",
+      "text": "Archivo › Guardar como › Archivo comprimido ZIP (.zip) guarda un archivo 7z, TAR o GZ como ZIP con los mismos archivos y carpetas. Si no se puede extraer un archivo, se omite y un aviso indica su nombre tras guardar. Los ZIP se guardan sin cambios."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Protección frente a bombas ZIP",
+      "text": "Un archivo que superaría el límite al descomprimirse, o que haría superar el límite total, aparece como **Demasiado grande para descomprimir** y no se descomprime; los demás se siguen pudiendo abrir y extraer. Los archivos se descomprimen en un búfer del tamaño declarado, de modo que un tamaño falso no puede ampliarlo."
+    },
+    {
+      "glyph": "folder-check",
+      "title": "Los archivos no salen de tu carpeta",
+      "text": "Las rutas se limpian antes de escribir: sin rutas absolutas, letras de unidad ni `..`, por lo que un paquete no puede colocar archivos fuera de la carpeta elegida."
+    },
+    {
+      "glyph": "list",
+      "title": "Agilidad con paquetes grandes",
+      "text": "Solo se dibujan las filas visibles, por lo que un paquete con miles de archivos se desplaza sin demora."
+    },
+    {
+      "glyph": "keyboard",
+      "title": "Control con el teclado",
+      "text": "Las flechas recorren la lista y contraen carpetas; Re Pág, Av Pág, Inicio y Fin permiten saltar; Barra espaciadora añade un archivo a la selección y Entrar lo abre."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Límites",
+      "list": [
+        {
+          "text": "Archivos RAR. La aplicación indica «Los archivos RAR no son compatibles.» Tampoco se abren cómics en RAR (`.cbr`)."
+        },
+        {
+          "text": "Paquetes cifrados: un ZIP con un archivo cifrado (cifrado ZIP clásico o WinZip AES) y un 7z con AES, tanto si sus nombres de archivo están ocultos como si no. No se pide contraseña; la aplicación indica «Este archivo comprimido está cifrado y no se puede abrir.»"
+        },
+        {
+          "text": "Archivos `.bz2` y `.xz`; por tanto, `.tar.bz2` y `.tar.xz` no se abren."
+        },
+        {
+          "text": "Algunos archivos dentro de paquetes que sí se abren: un 7z comprimido con PPMd, BZip2 o BCJ2, y un archivo ZIP comprimido con un método distinto de Deflate o sin compresión. Esos archivos se muestran en la lista y, al abrir uno, aparece «Este elemento está comprimido de una forma que GladOffice no puede descomprimir.»"
+        },
+        {
+          "text": "Si un archivo `.tar.gz` o `.tgz` supera los 500 MB una vez descomprimido, se muestra el mensaje «Este archivo comprimido es demasiado grande para abrirlo», ya que todo el TAR debe mantenerse en memoria mientras se lista su contenido."
+        },
+        {
+          "text": "En un 7z sólido, los archivos se comprimen juntos en bloques. Para acceder a un archivo se descomprime todo su bloque. Si un bloque supera los 500 MB al descomprimirse, no se puede extraer ninguno de sus archivos."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Por qué algunos nombres de archivo muestran caracteres extraños?",
+      "a": "Un ZIP cuyos nombres no están marcados como UTF-8 se lee como UTF-8 si los bytes lo permiten, y como Latin-1 en caso contrario. Los nombres escritos con otra página de códigos, por ejemplo por herramientas antiguas de Windows en chino o ruso, pueden mostrar caracteres incorrectos."
+    },
+    {
+      "q": "¿Puedo añadir archivos a un paquete o eliminarlos de él?",
+      "a": "No. La aplicación Archivo comprimido es un visor: nunca modifica el paquete. Puedes extraer archivos y guardar todo el paquete como ZIP."
+    }
+  ],
+  "related": ["apps/ebook", "apps/doc", "apps/image"]
+}

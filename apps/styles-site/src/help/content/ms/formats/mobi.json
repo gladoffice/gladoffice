@@ -1,0 +1,94 @@
+{
+  "title": "Fail MOBI: cara membuka atau menukarnya | GladOffice",
+  "description": "MOBI ialah format e-buku Kindle lama daripada Mobipocket. Baca buku MOBI dalam pelayar dan tukar kepada EPUB, AZW3, PDF atau Word. Percuma, tanpa muat naik.",
+  "h1": "MOBI",
+  "name": "E-buku Mobipocket",
+  "lead": "MOBI ialah format e-buku Mobipocket, yang dibeli oleh Amazon dan digunakan untuk Kindle pertama. Banyak buku Kindle percuma dan lama masih berupa fail MOBI.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.mobi`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/x-mobipocket-ebook`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Mobipocket, dibeli oleh Amazon pada 2005"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Pangkalan data Palm bagi rekod teks HTML termampat dan imej"
+    },
+    {
+      "label": "Pengganti",
+      "value": "AZW3 (KF8), kemudian KFX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail MOBI",
+      "paragraphs": [
+        "Fail MOBI ialah pangkalan data Palm: rekod pengepala dengan tajuk dan butiran lain, kemudian teks HTML buku dalam rekod kecil termampat, diikuti imej. HTML-nya lama dan ringkas, jadi pilihan tataletak terhad berbanding EPUB atau AZW3.",
+        "Amazon mengasaskan Kindle pada MOBI. Buku Kindle kemudian menggunakan AZW3 (KF8), dan banyak fail MOBI yang dibuat oleh alat mengandungi kedua-dua bahagian MOBI lama dan bahagian KF8."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice mengendalikan MOBI",
+      "list": [
+        {
+          "text": "Membaca buku MOBI lama dan fail MOBI yang turut mengandungi bahagian KF8, lalu membaca bahagian itu sebagai gantinya."
+        },
+        {
+          "text": "Menolak buku dengan DRM: MOBI yang jenis penyulitannya bukan 0 memaparkan \"Buku ini dilindungi (DRM) dan tidak boleh dibuka\"."
+        },
+        {
+          "text": "Menyimpan buku sebagai EPUB, AZW3, PDF atau DOCX melalui Fail › Simpan Sebagai…. Ia tidak menulis MOBI."
+        }
+      ]
+    },
+    {
+      "h2": "MOBI dan Kindle hari ini",
+      "paragraphs": [
+        "Peranti Kindle masih membuka fail MOBI yang disalin melalui kabel. Untuk Kindle, [tukar MOBI kepada AZW3](convert/mobi-to-azw3), yang mengekalkan lebih banyak tataletak; untuk pembaca lain, [tukar MOBI kepada EPUB](convert/mobi-to-epub)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "Membacanya dengan isi kandungan, penanda buku, sorotan dan nota, serta menyimpannya sebagai EPUB, AZW3, PDF atau DOCX."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Dicipta oleh", "Dibaca pada", "Tataletak"],
+    "rows": [
+      {
+        "label": "MOBI",
+        "cells": ["Mobipocket, kemudian Amazon", "Kindle, melalui kabel", "HTML ringkas"]
+      },
+      {
+        "label": "AZW3",
+        "cells": ["Amazon", "Kindle, melalui kabel", "Subset HTML5 dan CSS"]
+      },
+      {
+        "label": "EPUB",
+        "cells": [
+          "IDPF, kini W3C",
+          "Kebanyakan pembaca kecuali Kindle melalui kabel",
+          "HTML dan CSS, mengalir semula"
+        ]
+      },
+      {
+        "label": "KFX",
+        "cells": [
+          "Amazon",
+          "Kindle, daripada kedai Kindle",
+          "Milik Amazon; tidak dibuka oleh GladOffice"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
+}

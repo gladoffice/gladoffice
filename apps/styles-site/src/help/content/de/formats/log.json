@@ -1,0 +1,68 @@
+{
+  "title": "LOG-Datei: Protokolle verstehen und durchsuchen | GladOffice",
+  "description": "Eine .log-Datei protokolliert Programmaktivitäten als Text, ein Ereignis pro Zeile. Im Browser öffnen, mit regulären Ausdrücken suchen und Inhalte kopieren.",
+  "h1": "LOG",
+  "name": "Protokolldatei",
+  "lead": "Eine Protokolldatei ist reiner Text, den ein Programm während der Ausführung schreibt: eine Zeile pro Ereignis, meist mit Uhrzeit, Stufe wie INFO oder ERROR und einer Meldung.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.log`"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Reiner Text, ein Ereignis pro Zeile"
+    },
+    {
+      "label": "Standard",
+      "value": "Keiner; jedes Programm wählt sein eigenes Layout"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine Protokolldatei ist",
+      "paragraphs": [
+        "Server, Installationsprogramme, Spiele und Hintergrunddienste schreiben Protokolle, damit sich Probleme später nachvollziehen lassen. Das Programm hängt laufend Zeilen an, sodass ein Protokoll groß werden kann. Supportteams fragen bei einer Problemmeldung oft nach einer Protokolldatei.",
+        "Protokolle können Benutzernamen, Dateipfade, Adressen oder andere personenbezogene Daten enthalten. Lesen Sie ein Protokoll vor dem Teilen und entfernen Sie, was privat bleiben soll."
+      ]
+    },
+    {
+      "h2": "Was Code & Text mit einem Protokoll macht",
+      "list": [
+        {
+          "text": "Öffnet es als reinen Text mit Zeilennummern. Suchen mit regulären Ausdrücken, Groß-/Kleinschreibung und ganzen Wörtern hilft, jede `ERROR`-Zeile zu finden."
+        },
+        {
+          "text": "Gehe zu Zeile springt zu einer in einer Fehlermeldung genannten Zeilennummer. Zeilen umbrechen zeigt lange Zeilen vollständig an."
+        },
+        {
+          "text": "Ein Protokoll mit komma- oder tabulatorgetrennten Feldern bleibt Text: Die Tabellenansicht gibt es nur für `.csv`- und `.tsv`-Dateien."
+        },
+        {
+          "text": "Mit Suchen und Ersetzen können Sie vor dem Teilen Namen oder Adressen ersetzen; Speichern unter… schreibt eine Kopie unter neuem Namen."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Öffnet und speichert als reinen Text, mit Suche, regulären Ausdrücken und Gehe zu Zeile."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wie finde ich alle Fehler in einem Protokoll?",
+      "a": "Öffnen Sie Suchen, geben Sie `ERROR` ein und aktivieren Sie Groß-/Kleinschreibung beachten, wenn das Protokoll die Stufen groß schreibt. Mit Regulärer Ausdruck findet ein Muster wie `ERROR|WARN` beide."
+    },
+    {
+      "q": "Aktualisiert sich das Protokoll, während das Programm schreibt?",
+      "a": "Nein. Code & Text zeigt den Stand beim Öffnen. Öffnen Sie die Datei erneut, um neue Zeilen zu sehen."
+    },
+    {
+      "q": "Kann ich ein Protokoll als Tabelle öffnen?",
+      "a": "Sind die Felder durch Kommas oder Tabulatoren getrennt, speichern Sie eine Kopie als `.csv` oder `.tsv` und öffnen Sie sie in der [App Tabelle](apps/sheet) oder in Code & Text mit seiner Tabellenvorschau."
+    }
+  ],
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
+}

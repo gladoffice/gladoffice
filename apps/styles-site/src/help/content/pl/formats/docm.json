@@ -1,0 +1,89 @@
+{
+  "title": "Plik DOCM: Word z makrami, bezpieczne otwieranie | GladOffice",
+  "description": "DOCM to dokument Word mogący zawierać makra VBA. Otwieraj i edytuj w przeglądarce bez uruchamiania makr; zachowaj je przy zapisie lub usuń.",
+  "h1": "DOCM",
+  "name": "Dokument Word z obsługą makr",
+  "lead": "DOCM to dokument Word mogący zawierać makra VBA, małe programy działające w Wordzie. Poza makrami jest to ten sam format co DOCX.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.docm`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/vnd.ms-word.document.macroEnabled.12`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Archiwum ZIP części XML, z makrami w `word/vbaProject.bin`"
+    },
+    {
+      "label": "Ta sama rodzina co",
+      "value": "[DOCX](formats/docx) i [DOTX](formats/dotx)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik DOCM",
+      "paragraphs": [
+        "Od Office 2007 Word rozróżnia dokumenty z makrami i bez. Plik z makrami otrzymuje rozszerzenie `.docm` i inny główny typ zawartości, więc przed otwarciem widać, że może uruchamiać kod w Wordzie.",
+        "Makra pisze się w VBA. Automatyzują zadania, np. wypełnianie pól, ale mogą też rozprzestrzeniać złośliwe oprogramowanie, dlatego Word blokuje makra z plików pobranych z internetu."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice obsługuje makra",
+      "list": [
+        {
+          "text": "Makra nigdy nie są uruchamiane. Aplikacja Dokument otwiera tylko tekst i układ dokumentu."
+        },
+        {
+          "text": "Makra są zachowywane jako dane. Zapis jako DOCM lub DOTM zapisuje je z powrotem bez zmian."
+        },
+        {
+          "text": "Zapis jako DOCX lub DOTX usuwa projekt makr i jego łącza. Okno Zapisz jako przed zapisem informuje „Makra nie są zapisywane w tym formacie”."
+        },
+        {
+          "text": "Nie można przeglądać ani edytować samego kodu VBA."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Otwiera i edytuje DOCM bez uruchamiania makr, zapisuje go z makrami lub zapisuje kopię bez nich jako DOCX."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Makra", "Szablon"],
+    "rows": [
+      {
+        "label": "DOCX",
+        "cells": ["Nie", "Nie"]
+      },
+      {
+        "label": "DOCM",
+        "cells": ["Tak", "Nie"]
+      },
+      {
+        "label": "DOTX",
+        "cells": ["Nie", "Tak"]
+      },
+      {
+        "label": "DOTM",
+        "cells": ["Tak", "Tak"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
+  "faq": [
+    {
+      "q": "Czy otwieranie DOCM w GladOffice jest bezpieczne?",
+      "a": "GladOffice nigdy nie uruchamia makr, więc otwarcie pliku nie uruchamia jego kodu. Makra jednak pozostają w pliku, więc zachowaj ostrożność, gdy później otworzysz go w Wordzie."
+    }
+  ]
+}

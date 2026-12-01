@@ -1,0 +1,91 @@
+{
+  "title": "Fichier CBZ : le comprendre, le lire ou le convertir | GladOffice",
+  "description": "Un CBZ est une bande dessinée : un ZIP d’images de pages. Lisez-le dans le navigateur et convertissez-le en PDF, EPUB ou AZW3. Gratuit, sans envoi.",
+  "h1": "CBZ",
+  "name": "Archive ZIP de bande dessinée",
+  "lead": "Un CBZ est une bande dessinée ou un manga : une archive ZIP d’images de pages, lues dans l’ordre de leurs noms de fichier.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.cbz`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`application/vnd.comicbook+zip`"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Un ZIP d’images JPEG, PNG ou autres, une par page"
+    },
+    {
+      "label": "Formats apparentés",
+      "value": "CBR (RAR), CB7 (7z), CBT (TAR)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier CBZ ?",
+      "paragraphs": [
+        "Un CBZ est un ZIP ordinaire avec une autre extension. Chaque page est une image, et les lecteurs les affichent dans l’ordre de leurs noms : elles sont donc généralement nommées `001.jpg`, `002.jpg`, etc. Certains CBZ ajoutent un `ComicInfo.xml` avec la série, le numéro et les auteurs.",
+        "Les autres lettres désignent d’autres types d’archive : CBR est une archive RAR, CB7 une archive 7z et CBT une archive TAR."
+      ]
+    },
+    {
+      "h2": "Comment GladOffice lit un CBZ",
+      "list": [
+        {
+          "text": "[L’application Livre numérique](apps/ebook) affiche une image par page, dans l’ordre des noms en interprétant les nombres comme nombres : `page2` précède donc `page10`."
+        },
+        {
+          "text": "Les pages peuvent être en JPEG, PNG, GIF, BMP, WebP, SVG ou AVIF. La recherche d’extensions se fait en minuscules : une image nommée `PAGE01.JPG` est donc ignorée."
+        },
+        {
+          "text": "La première page est la couverture, et le nom de fichier est le titre. `ComicInfo.xml` n’est pas lu."
+        },
+        {
+          "text": "Un CBR n’est pas ouvert."
+        }
+      ]
+    },
+    {
+      "h2": "Convertir une bande dessinée",
+      "paragraphs": [
+        "Fichier › Enregistrer sous… transforme un CBZ en PDF, EPUB à mise en page fixe ou AZW3, chacun avec une image par page. Il n’y a ni option Word ni **Modifier comme document** pour les bandes dessinées, car elles n’ont pas de texte à modifier."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "Affiche la bande dessinée page par page et l’enregistre en PDF, EPUB ou AZW3, une image par page."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Archive contenue", "S’ouvre dans GladOffice"],
+    "rows": [
+      {
+        "label": "CBZ",
+        "cells": ["ZIP", "Oui"]
+      },
+      {
+        "label": "CBR",
+        "cells": ["RAR", "Non"]
+      },
+      {
+        "label": "CB7",
+        "cells": ["7z", "Non"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Aucune, pages dans un document", "Oui, dans l’application PDF"]
+      }
+    ]
+  },
+  "related": ["formats/zip", "formats/epub", "formats/pdf"],
+  "faq": [
+    {
+      "q": "Comment voir les fichiers contenus dans un CBZ ?",
+      "a": "Un `.cbz` s’ouvre toujours dans l’application Livre numérique. Pour voir ses images comme fichiers, renommez une copie avec l’extension `.zip` et ouvrez-la dans [l’application Archive](apps/archive)."
+    }
+  ]
+}

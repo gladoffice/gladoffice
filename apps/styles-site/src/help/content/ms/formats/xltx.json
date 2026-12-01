@@ -1,0 +1,65 @@
+{
+  "title": "Fail templat XLTX: maksud dan cara membukanya | GladOffice",
+  "description": "XLTX ialah templat Excel untuk buku kerja baharu. Buka .xltx percuma dalam pelayar dan ia menjadi buku kerja XLSX baharu untuk diisi dan disimpan.",
+  "h1": "XLTX",
+  "name": "Templat Excel",
+  "lead": "Fail XLTX ialah buku kerja untuk disalin: belanjawan, invois atau lembaran masa dengan tataletak, formula dan gaya yang sedia digunakan. Membukanya memulakan buku kerja baharu.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.xltx`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.template`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Microsoft, sebahagian daripada Office Open XML"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "ZIP bahagian XML yang sama seperti XLSX, ditandakan sebagai templat"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail XLTX?",
+      "paragraphs": [
+        "Fail XLTX ialah buku kerja [XLSX](formats/xlsx) yang bahagian utamanya ditandakan sebagai templat. Apabila anda membuka templat dalam Excel, anda mendapat buku kerja baharu tanpa tajuk berasaskannya, dan templat asal kekal tidak berubah.",
+        "Templat dengan makro menggunakan sambungan `.xltm` sebaliknya."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membuka templat",
+      "paragraphs": [
+        "Aplikasi Hamparan berfungsi seperti Excel. Membuka `budget.xltx` memberikan buku kerja baharu bernama `budget.xlsx`, dengan helaian, formula dan gaya yang sama. Simpan pertama bertanya tempat menyimpannya, jadi templat tidak pernah ditulis ganti.",
+        "Templat `.xltm` dibuka dengan cara yang sama sebagai buku kerja `.xlsm` baharu, dengan makro dikekalkan."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Membuka `.xltx` sebagai buku kerja `.xlsx` baharu berasaskan templat. Ia tidak menyimpan templat."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Dibuka sebagai", "Makro"],
+    "rows": [
+      {
+        "label": "XLTX",
+        "cells": ["Buku kerja baharu", "Tidak"]
+      },
+      {
+        "label": "XLTM",
+        "cells": ["Buku kerja baharu berdaya makro", "Ya"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Fail itu sendiri", "Tidak"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
+}

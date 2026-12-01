@@ -1,0 +1,179 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// An app page, `/help/apps/<slug>` (docs/spec/help-site.md, Page templates › App).
+import BatchLink from '../../../../components/BatchLink.astro'
+import ConvertMap from '../../../../components/ConvertMap.astro'
+import EndCall from '../../../../components/EndCall.astro'
+import Faq from '../../../../components/Faq.astro'
+import GladLine from '../../../../components/GladLine.astro'
+import Related from '../../../../components/Related.astro'
+import Sections from '../../../../components/Sections.astro'
+import HelpPage from '../../../../layouts/HelpPage.astro'
+import type { AppSlug } from '../../../../lib/apps'
+import { LANGS, languagesOf, pageIn, type HelpLang, type PageEntry } from '../../../../lib/content'
+import { appTileUse, formatIconUse, glyphUse } from '../../../../lib/format-icon'
+import { faqPage, softwareApplication } from '../../../../lib/jsonld'
+import { conversionRow, faqItems, glanceValue, relatedCard, shortChips } from '../../../../lib/parts'
+import { APPS, MODEL, absolute, html, langParam, pathOf } from '../../../../lib/site'
+import { plainText } from '../../../../lib/text'
+import { appTheme } from '../../../../lib/theme'
+import { fill, helpStrings } from '../../../../i18n/strings'
+
+export function getStaticPaths() {
+  return MODEL.appPages.flatMap((page) =>
+    LANGS.map((lang) => ({ params: { lang: langParam(lang), slug: page.key }, props: { lang, page } })),
+  )
+}
+interface Props {
+  lang: HelpLang
+  page: PageEntry<'apps'>
+}
+const { lang, page } = Astro.props
+const { data, translated } = pageIn(page, lang)
+/** the apps' names in the page's language, English on a fallback page (Languages) */
+const names = translated ? lang : 'en'
+const s = helpStrings(lang)
+const slug = page.key as AppSlug
+const name = APPS.nameOf(slug, names)
+const from = page.id
+const url = (id: string) => absolute(pathOf(id, lang))
+const button = { href: APPS.newLink(slug), label: fill(s.openApp, { app: name }) }
+
+// At a glance: the generated Opens, Saves and Exports rows (a row without formats is left
+// out), then the page's own
+const lists = APPS.formatsOf(slug)
+const glance = [
+  ...(
+    [
+      [s.glanceOpens, lists.opens],
+      [s.glanceSaves, lists.saves],
+      [s.glanceExports, lists.exports],
+    ] as const
+  )
+    .filter(([, list]) => list.length)
+    .map(([label, list]) => ({ label, html: shortChips(list, data.fan, lang) })),
+  ...data.glance.map((row) => ({ label: row.label, html: glanceValue(row.text, lang, from) })),
+]
+const mid = (data.fan.length - 1) / 2
+const fan = data.fan
+  // a wider spread for a smaller hand, so three or four cards fill the same arc
+  .map((ext, i) => `<span style="--a:${(i - mid) * ({ 3: 20, 4: 16 }[data.fan.length] ?? 14)}deg;--i:${i}">${formatIconUse({ ext, size: 96 })}</span>`)
+  .join('')
+const conversions = MODEL.conversionsBy(slug)
+/** the conversions this app does (Conversion diagrams), drawn when there are any */
+const convMap = MODEL.conversionMap({ app: slug })
+const faq = faqItems(data.faq, lang, from)
+const category =
+  slug === 'image' || slug === 'audio' || slug === 'music' || slug === 'video' || slug === 'movie'
+    ? 'MultimediaApplication'
+    : slug === 'design' || slug === 'site' || slug === 'svg' || slug === 'model' || slug === 'font' || slug === 'cad'
+      ? 'DesignApplication'
+      : 'BusinessApplication'
+---
+
+<HelpPage
+  lang={lang}
+  id={page.id}
+  title={data.title}
+  description={data.description}
+  languages={languagesOf(page)}
+  crumbs={[
+    { name: s.crumbHelp, url: url('help') },
+    { name: s.crumbApps, url: url('apps') },
+    { name, url: url(page.id) },
+  ]}
+  jsonLd={[
+    softwareApplication({
+      name,
+      url: url(page.id),
+      description: data.description,
+      lang,
+      category,
+      features: data.features.map((f) => f.title),
+      appUrl: absolute(button.href),
+    }),
+    ...(faq.length ? [faqPage(url(page.id), faq.map((f) => ({ q: f.q, a: plainText(f.plain) })))] : []),
+  ]}
+  bodyClass="t-app"
+  bodyStyle={appTheme(slug)}
+>
+  <div class="hero">
+    <div class="hero-text">
+      <h1>{data.h1}</h1>
+      <p class="lead" set:html={html(data.lead, lang, from)} />
+      <p class="cta"><a class="btn" href={button.href}>{button.label}</a></p>
+      <!-- the picture sits under the text, so both columns end together (owner, 2026-11-13) -->
+      <div class="art art-app" aria-hidden="true">
+        <div class={`fan fan-${data.fan.length}`} set:html={fan + appTileUse({ kind: slug, size: 112 })} />
+      </div>
+    </div>
+    <div class="panel">
+      <aside class="glance" aria-labelledby="glance-h">
+        <h2 id="glance-h">{s.atAGlance}</h2>
+        <dl>
+          {
+            glance.map((row) => (
+              <>
+                <dt>{row.label}</dt>
+                <dd set:html={row.html} />
+              </>
+            ))
+          }
+        </dl>
+      </aside>
+    </div>
+  </div>
+  <GladLine lang={lang} />
+
+  <section aria-labelledby="do-h" class="sec">
+    <h2 id="do-h">{s.features}</h2>
+    <div class="grid3">
+      {
+        data.features.map((f) => (
+          <div class="feat">
+            <h3>
+              <Fragment set:html={glyphUse(f.glyph, 22)} />
+              {f.title}
+              {f.coming && <span class="tag">{s.comingTag}</span>}
+            </h3>
+            <p set:html={html(f.text, lang, from)} />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <Sections sections={data.sections ?? []} lang={lang} from={from} />
+
+  {
+    (convMap.length > 0 || (data.comingConversions ?? []).length > 0) && (
+      <section aria-labelledby="conv-h" class="sec">
+        <h2 id="conv-h">{s.conversions}</h2>
+        {convMap.length > 0 && (
+          <>
+            <ConvertMap lang={lang} names={names} groups={convMap} nested />
+            {/* the list, folded: in the HTML for every reader */}
+            {conversions.length > 0 && (
+              <details class="conv-more">
+                <summary>{fill(s.moreConversions, { count: conversions.length }, lang)}</summary>
+                <ul class="conv" set:html={conversions.map((c) => conversionRow(c, lang)).join('')} />
+              </details>
+            )}
+            <BatchLink lang={lang} />
+          </>
+        )}
+        {(data.comingConversions ?? []).length > 0 && (
+          <ul class="coming-list">
+            {(data.comingConversions ?? []).map((c) => (
+              <li set:html={html(c.text, lang, from)} />
+            ))}
+          </ul>
+        )}
+      </section>
+    )
+  }
+
+  {faq.length > 0 && <Faq heading={s.questions} items={faq} />}
+  <Related heading={s.relatedApps} cards={data.related.map((id) => relatedCard(id, lang, from, names))} />
+  <EndCall art={appTileUse({ kind: slug, size: 64 })} heading={s.endApp} text={s.endAppText} button={button} />
+</HelpPage>

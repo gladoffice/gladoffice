@@ -1,0 +1,86 @@
+{
+  "title": "RTF-Datei: Rich Text kostenlos öffnen und umwandeln | GladOffice",
+  "description": "RTF speichert formatierte Dokumente als Text, den fast jede Textverarbeitung liest. .rtf im Browser öffnen, bearbeiten und speichern oder in DOCX umwandeln.",
+  "h1": "RTF",
+  "name": "Rich Text Format",
+  "lead": "RTF speichert ein formatiertes Dokument als reinen Text mit Steuerwörtern. Fast jede Textverarbeitung kann es öffnen, weshalb es jahrzehntelang das gängige Austauschformat war.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.rtf`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/rtf` oder `text/rtf`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Reiner Text: Gruppen in geschweiften Klammern und mit Backslash beginnende Steuerwörter, beginnend mit `{\\rtf1`"
+    },
+    {
+      "label": "Letzte Version",
+      "value": "RTF 1.9.1, 2008"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine RTF-Datei ist",
+      "paragraphs": [
+        "RTF ist lesbarer Text, in dem Formatierung als Befehle steht: `\\b` aktiviert Fettdruck, `\\par` beendet einen Absatz, und geschweifte Klammern gruppieren den Text, auf den ein Befehl wirkt. Schriften und Farben stehen in Tabellen am Dateianfang.",
+        "Als reiner Text lässt sich RTF von Programmen leicht schreiben. WordPad unter Windows und TextEdit unter macOS verwenden es, und viele Programme exportieren Berichte und Briefe als RTF. Microsoft entwickelt das Format nicht mehr weiter."
+      ]
+    },
+    {
+      "h2": "Grenzen von RTF",
+      "list": [
+        {
+          "text": "Neuere Word-Funktionen haben keine RTF-Entsprechung und werden deshalb vereinfacht oder gehen verloren."
+        },
+        {
+          "text": "Bilder werden als Hexadezimaltext geschrieben. Eine RTF mit Bildern ist daher viel größer als dieselbe DOCX."
+        },
+        {
+          "text": "RTF kann keine Makros enthalten."
+        }
+      ]
+    },
+    {
+      "h2": "Wie GladOffice RTF öffnet",
+      "paragraphs": [
+        "Die App Dokument öffnet RTF über den im Browser laufenden Dokumentkonverter, LibreOffice für WebAssembly. Zum Bearbeiten wird die Datei DOCX, beim Speichern wieder RTF. Der etwa 35 MB große Konverter wird beim ersten Mal heruntergeladen und für die Offlinenutzung aufbewahrt."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Öffnet RTF über den Dokumentkonverter, bearbeitet es, speichert als RTF, DOCX, DOC oder ODT und exportiert PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Dateiart", "Formatierung", "Bilder"],
+    "rows": [
+      {
+        "label": "RTF",
+        "cells": [
+          "Reiner Text mit Steuerwörtern",
+          "Gängige Formatierung, Tabellen",
+          "Als Hextext, groß"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ZIP mit XML", "Alle Word-Formatierungen", "Als Dateien, komprimiert"]
+      },
+      {
+        "label": "TXT",
+        "cells": ["Reiner Text", "Keine", "Keine"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/doc", "formats/txt"]
+}

@@ -1,0 +1,96 @@
+{
+  "title": "Berkas notasi ABC dan cara membukanya | GladOffice",
+  "description": "Notasi ABC menulis melodi sebagai huruf teks biasa. Kenali cara kerja .abc, putar dan edit di browser, lalu konversi ke partitur PDF, MIDI, atau MusicXML.",
+  "h1": "ABC",
+  "name": "Notasi musik ABC",
+  "lead": "ABC menulis musik sebagai teks biasa: huruf untuk not, angka untuk durasi, dan garis birama untuk birama. Anda dapat mengetik melodi di editor teks apa pun dan membagikannya lewat email.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.abc`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`text/vnd.abc`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Chris Walshaw; standar saat ini adalah ABC 2.1"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Teks biasa, satu atau beberapa lagu"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas ABC",
+      "paragraphs": [
+        "ABC berawal sebagai cara menuliskan lagu rakyat dan tradisional dalam teks biasa; koleksi besar lagu Irlandia, Skotlandia, dan Inggris dibagikan dengan cara ini. Teks satu lagu cukup pendek untuk dibaca dan diperbaiki manual.",
+        "Satu berkas dapat memuat banyak lagu. Setiap lagu dimulai dengan baris `X:` dan berakhir pada baris kosong."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "Header dengan `X:` (nomor lagu), `T:` (judul), `C:` (komposer), `M:` (birama), `L:` (durasi not bawaan), `Q:` (tempo), dan `K:` (nada dasar), yang mengakhiri header."
+        },
+        {
+          "text": "Not: `C` adalah C tengah, huruf kecil satu oktaf lebih tinggi, `,` dan `'` memindahkan oktaf, `^` dan `_` berarti kres dan mol, dan angka setelah not mengalikan durasinya."
+        },
+        {
+          "text": "Garis birama dan pengulangan (`|`, `|:`, `:|`, `[1`, `[2`), akor dalam kurung `[CEG]`, simbol akor dalam kutip `\"Am\"`, serta lirik pada baris `w:`."
+        },
+        {
+          "text": "Beberapa suara dengan baris `V:`, dan instrumen dengan `%%MIDI program`."
+        }
+      ]
+    },
+    {
+      "h2": "Yang tidak dapat dimuat ABC",
+      "paragraphs": [
+        "ABC tidak memiliki velocity not, tremolo, atau garis oktaf, dan daftar dinamikanya pendek. Saat GladOffice mengekspor ABC, semuanya hilang dan dicatat dalam laporan konversi, bersama suara instrumen dan campurannya.",
+        "GladOffice menyimpan nada dasar sebagai mayor atau minor. Lagu dalam modus seperti D dorian atau G mixolydian dibuka dalam mayor atau minor dengan tanda mula yang sama, sehingga not tetap benar tetapi nama nada dasar berubah."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Membaca lagu pertama berkas sebagai partitur yang dapat diputar dan diedit, lalu mengekspor ABC, MusicXML, MIDI, audio, atau partitur PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Ditulis oleh", "Memuat", "Cocok untuk"],
+    "rows": [
+      {
+        "label": "ABC",
+        "cells": ["Orang, secara manual", "Lagu, akor, dan lirik", "Lagu rakyat dan berbagi cepat"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": [
+          "Program notasi",
+          "Partitur tertulis lengkap",
+          "Memindahkan partitur antarprogram"
+        ]
+      },
+      {
+        "label": "MIDI",
+        "cells": ["Instrumen dan sequencer", "Not sesuai permainan", "Pemutaran"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Berkas ABC saya punya banyak lagu. Yang mana dibuka?",
+      "a": "Lagu pertama dibuka. Untuk membuka lagu lain, salin ke berkas tersendiri, lalu buka berkas itu."
+    },
+    {
+      "q": "Apakah GladOffice memainkan simbol akor dalam lagu ABC?",
+      "a": "Simbol ditampilkan di atas paranada, tetapi tidak berbunyi sendiri. Tambahkan trek pengiring di tab **Trek**, seperti pad atau bas, dan trek akan mengikuti akor tersebut."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/mid", "formats/txt"]
+}

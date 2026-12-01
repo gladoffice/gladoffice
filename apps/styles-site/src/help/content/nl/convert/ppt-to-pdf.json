@@ -1,0 +1,62 @@
+{
+  "title": "PPT gratis naar PDF omzetten, zonder upload | GladOffice",
+  "description": "Zet oude PowerPoint 97-2003 PPT-bestanden in je browser om naar PDF. Zonder upload, account of PowerPoint. Eén pagina per dia met selecteerbare tekst.",
+  "h1": "PPT naar PDF omzetten",
+  "lead": "Maak een PDF van een oude PowerPoint 97-2003-presentatie. GladOffice leest de PPT met de ingebouwde converter.",
+  "app": "slides",
+  "why": {
+    "h2": "Waarom PPT naar PDF omzetten",
+    "text": "PPT is het binaire formaat van PowerPoint 97 tot 2003. Veel nieuwere apps, telefoons en online viewers openen het niet meer goed, terwijl een PDF overal opent en het uiterlijk van de dia's behoudt."
+  },
+  "steps": [
+    {
+      "title": "De PPT openen",
+      "text": "Druk op deze pagina op **Presentatie openen**, kies Bestand › Openen… en selecteer het `.ppt`-bestand. De eerste keer wordt de documentconverter gedownload (ongeveer 35 MB). Je ziet de voortgang met een knop Annuleren."
+    },
+    {
+      "title": "De dia's controleren",
+      "text": "Als iets er na de import anders uitziet, meldt een balk boven de dia's dat en vermeldt **Details** wat er is gewijzigd."
+    },
+    {
+      "title": "Exporteren als PDF",
+      "text": "Kies Bestand › Ontwerp exporteren, selecteer **PDF** en druk op **Exporteren**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Alles wat de converter uit de PPT leest. Dit is LibreOffice's eigen PowerPoint-import, gebouwd voor de browser."
+    },
+    {
+      "text": "Eén PDF-pagina per dia, op het diaformaat van de presentatie."
+    },
+    {
+      "text": "Selecteerbare tekst in lettertypen die de PDF kan insluiten, en klikbare links."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De converter meldt nog niet wat niet uit de PPT kon worden overgenomen, dus controleer de dia's voordat je exporteert."
+    },
+    {
+      "text": "Lettertypen waarvoor de app geen lettertypebestand heeft, worden met een vergelijkbaar lettertype getekend; de importdetails vermelden ze."
+    },
+    {
+      "text": "Animaties, overgangen en sprekersnotities maken geen deel uit van de PDF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Als de converter niet beschikbaar is",
+      "paragraphs": [
+        "Voor het openen van een PPT is de Office-converter nodig. Als die niet kan draaien, meldt de app \"Voor het openen van .ppt- en .odp-bestanden is de Office-converter nodig, die hier niet beschikbaar is.\" Na het downloaden blijft de converter in de browsercache en werkt die ook offline."
+      ]
+    }
+  ],
+  "related": ["convert/pptx-to-pdf", "convert/ppt-to-pptx", "convert/odp-to-pdf", "formats/ppt"],
+  "faq": [
+    {
+      "q": "Kan ik meerdere PPT-bestanden omzetten naar één PDF?",
+      "a": "Ja. Kies in de [PDF-app](apps/pdf) Start › Maken › Combineren en voeg de presentaties toe; PPT is een van de geaccepteerde typen."
+    }
+  ]
+}

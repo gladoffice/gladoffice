@@ -1,0 +1,67 @@
+{
+  "title": "Fichier PY : comprendre et ouvrir un script Python | GladOffice",
+  "description": "Un .py est du code Python. Lisez-le et modifiez-le avec coloration sans l’exécuter, ou créez-en un depuis un carnet Jupyter. Gratuit, sans envoi.",
+  "h1": "PY",
+  "name": "Fichier source Python",
+  "lead": "Un `.py` est un programme ou module écrit en Python, en texte brut. L’interpréteur Python l’exécute ; tout éditeur de texte peut le lire.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.py`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Guido van Rossum ; première version en 1991"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Code source en texte UTF-8"
+    },
+    {
+      "label": "Maintenu par",
+      "value": "La Python Software Foundation"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier PY ?",
+      "paragraphs": [
+        "Python regroupe les instructions par indentation : les espaces en début de ligne comptent. Un fichier peut être un script exécuté avec `python file.py` ou un module importé par d’autres fichiers. Depuis Python 3, les sources sont en UTF-8 sauf déclaration d’un autre encodage dans les premières lignes.",
+        "Python sert à l’analyse de données, l’apprentissage automatique, l’automatisation, aux serveurs web et à l’enseignement. Un script reçu peut lire, modifier ou supprimer vos fichiers à l’exécution : lisez-le avant de l’exécuter."
+      ]
+    },
+    {
+      "h2": "Ce que Code et texte fait avec Python",
+      "list": [
+        {
+          "text": "Affiche le code avec coloration Python. Il n’est jamais exécuté."
+        },
+        {
+          "text": "Indente avec Tab et garde l’indentation de la ligne précédente, associe et ferme les crochets, propose Rechercher et remplacer avec expressions régulières et Atteindre la ligne."
+        },
+        {
+          "text": "Un nouveau fichier dont la première ligne est un `# comment` reçoit ce nom comme fichier Markdown ; choisissez Fichier › Enregistrer sous… pour lui donner un nom en `.py`."
+        }
+      ]
+    },
+    {
+      "h2": "Python depuis un carnet Jupyter",
+      "paragraphs": [
+        "[L’application Carnet](apps/notebook) ouvre les carnets `.ipynb` et les enregistre en `.py` via Fichier › Enregistrer sous… : les cellules de code sont réunies, les cellules Markdown deviennent des commentaires et `# %%` marque le début de chaque cellule."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "L’ouvre et l’enregistre avec coloration Python, sans l’exécuter."
+    }
+  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
+  "faq": [
+    {
+      "q": "Pourquoi mon code Python ne fonctionne-t-il plus après modification ?",
+      "a": "Python regroupe le code par indentation. Mélanger tabulations et espaces, ou modifier l’indentation d’une ligne, change le sens du code. Désactivez Retour à la ligne pour voir chaque ligne telle quelle."
+    }
+  ]
+}

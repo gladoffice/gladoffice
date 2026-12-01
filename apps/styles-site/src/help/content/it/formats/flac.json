@@ -1,0 +1,101 @@
+{
+  "title": "File FLAC: cos'è e come aprirlo o convertirlo | GladOffice",
+  "description": "FLAC comprime l'audio senza perdere nulla. Scopri cosa contiene, modificalo gratis nel browser e convertilo in MP3, WAV o M4A.",
+  "h1": "FLAC",
+  "name": "Free Lossless Audio Codec",
+  "lead": "FLAC riduce i file audio senza cambiare un solo campione. Decodificandolo ottieni esattamente il suono inserito.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.flac`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`audio/flac`"
+    },
+    {
+      "label": "Creato da",
+      "value": "Josh Coalson, ora mantenuto dalla Xiph.Org Foundation"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 9639 (IETF)"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Audio compresso senza perdita, fino a 8 canali"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file FLAC",
+      "paragraphs": [
+        "FLAC prevede ogni campione dai precedenti e memorizza solo la piccola differenza. La musica di solito si riduce a circa metà delle dimensioni di un WAV; la quantità esatta dipende dal suono.",
+        "Poiché nulla va perso, FLAC serve per conservare raccolte musicali, copie di CD e master di studio. È libero da brevetti e si riproduce in quasi tutti i lettori musicali e browser attuali."
+      ]
+    },
+    {
+      "h2": "Cosa contiene",
+      "list": [
+        {
+          "text": "I quattro byte `fLaC`, poi blocchi di metadati. `STREAMINFO` viene per primo e indica frequenza di campionamento, canali, profondità in bit, durata e somma MD5 dell'audio."
+        },
+        {
+          "text": "Spesso un blocco `VORBIS_COMMENT` con titolo, artista e album e un blocco `PICTURE` con la copertina."
+        },
+        {
+          "text": "Frame audio, ciascuno con la propria somma di controllo per rilevare danni."
+        }
+      ]
+    },
+    {
+      "h2": "Cosa scrive GladOffice in FLAC",
+      "paragraphs": [
+        "L'app Audio ha un proprio codificatore FLAC, con predittori fissi e LPC e codifica Rice. Mantiene tutti i canali, fino a otto, e la frequenza di campionamento del file e scrive a 16 o 24 bit. Decodificando il file si recupera ogni campione.",
+        "Salva mantiene la profondità in bit del file aperto, 16 o 24 bit, letta dalla sua intestazione. Salva con nome propone **Audio FLAC, 16 bit** e **Audio FLAC, 24 bit**, con la profondità del file al primo posto. L’unico blocco di metadati è `STREAMINFO`, con la somma MD5; non si salvano tag né immagini di copertina."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Apre FLAC se il browser lo decodifica e salva FLAC con il proprio codificatore senza perdita, oppure WAV, MP3, M4A o Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Compressione", "Tag", "Ideale per"],
+    "rows": [
+      {
+        "label": "FLAC",
+        "cells": [
+          "Senza perdita",
+          "Commenti Vorbis e copertina",
+          "Conservare una copia perfetta più piccola"
+        ]
+      },
+      {
+        "label": "WAV",
+        "cells": ["Nessuna", "Supporto limitato", "Registrazione e modifica"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["Con perdita", "ID3", "Riproduzione ovunque"]
+      },
+      {
+        "label": "Apple Lossless (M4A)",
+        "cells": ["Senza perdita", "Tag MP4", "Musica senza perdita su dispositivi Apple"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Un FLAC a 24 bit resta a 24 bit in GladOffice?",
+      "a": "Sì. L’app Audio legge la profondità in bit dall’intestazione del FLAC, perché il decodificatore del browser non la comunica. Salva scrive di nuovo 24 bit. Un FLAC a 16 bit resta a 16 bit a meno che tu scelga **Audio FLAC, 24 bit** in Salva con nome."
+    },
+    {
+      "q": "Tag e copertina vengono conservati?",
+      "a": "Non dopo una modifica. Il FLAC scritto dall'app Audio contiene solo il blocco `STREAMINFO`. Salvare senza modifiche riscrive il file originale."
+    }
+  ],
+  "related": ["formats/wav", "formats/mp3", "formats/ogg"]
+}

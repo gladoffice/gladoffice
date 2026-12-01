@@ -1,0 +1,95 @@
+{
+  "title": "Tệp YAML: định dạng, cách mở và chuyển đổi | GladOffice",
+  "description": "YAML là định dạng cấu hình dựa trên thụt lề. Mở .yaml, .yml với tô sáng và đổi sang JSON, TOML, XML hoặc CSV trong trình duyệt.",
+  "h1": "YAML",
+  "name": "YAML không phải ngôn ngữ đánh dấu",
+  "lead": "YAML ghi dữ liệu thành dòng `key: value` thụt lề và danh sách `- item`. Nó được dùng cho cấu hình vì dễ đọc và cho phép chú thích.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.yaml`, `.yml`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/yaml`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Clark Evans, Ingy döt Net và Oren Ben-Kiki, đề xuất lần đầu năm 2001"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Văn bản thuần, cấu trúc bằng thụt lề"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "YAML 1.2"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp YAML là gì",
+      "paragraphs": [
+        "Thụt lề bằng dấu cách thể hiện phần nào thuộc phần nào; không được dùng tab để thụt lề. Chuỗi thường không cần dấu nháy, `#` bắt đầu chú thích và `---` ngăn nhiều tài liệu trong một tệp. Mọi tệp JSON cũng là YAML 1.2 hợp lệ.",
+        "Quy trình CI (GitHub Actions, GitLab CI), Docker Compose, Kubernetes, Ansible và nhiều trình tạo trang tĩnh đọc YAML. Siêu dữ liệu đầu tệp Markdown thường cũng là YAML."
+      ]
+    },
+    {
+      "h2": "Mã và văn bản xử lý YAML như thế nào",
+      "list": [
+        {
+          "text": "Tô sáng khóa, giá trị, chú thích và dấu đánh dấu tài liệu."
+        },
+        {
+          "text": "Tệp › Lưu dưới dạng… chuyển sang JSON, TOML, XML hoặc CSV. Bộ phân tích YAML chỉ được tải khi chuyển đổi; tệp không phân tích được sẽ không được ghi, thanh trạng thái hiển thị thông báo cùng dòng lỗi."
+        },
+        {
+          "text": "Tệp `.yml` giữ đuôi `.yml` khi lưu thành YAML; tệp được chuyển đổi dùng UTF-8 với dấu kết thúc dòng LF."
+        },
+        {
+          "text": "Trong tệp Markdown, siêu dữ liệu YAML giữa các dòng `---` không xuất hiện trong bản xem trước."
+        }
+      ]
+    },
+    {
+      "h2": "Những gì được giữ khi chuyển đổi",
+      "paragraphs": [
+        "Dữ liệu được giữ: khóa, danh sách, chuỗi, số, true, false và null. Chú thích và bố trí gốc không được giữ vì tệp được đọc thành dữ liệu rồi ghi lại. CSV cần danh sách bản ghi, còn TOML không có null nên giá trị null bị bỏ ở đó."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Mở và lưu với tô sáng."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Chú thích", "Cấu trúc", "Công dụng phổ biến"],
+    "rows": [
+      {
+        "label": "YAML",
+        "cells": ["Có", "Thụt lề", "Quy trình CI, Kubernetes, Ansible"]
+      },
+      {
+        "label": "JSON",
+        "cells": ["Không", "Ngoặc và dấu nháy", "API web, dữ liệu ứng dụng"]
+      },
+      {
+        "label": "TOML",
+        "cells": ["Có", "Các mục trong ngoặc vuông", "Thiết lập dự án như `Cargo.toml`"]
+      },
+      {
+        "label": "INI",
+        "cells": ["Có", "Các mục và dòng key = value", "Thiết lập Windows và ứng dụng cũ"]
+      }
+    ]
+  },
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
+  "faq": [
+    {
+      "q": "Mã và văn bản có kiểm tra YAML khi tôi gõ không?",
+      "a": "Không. Ứng dụng tô sáng cú pháp nhưng không xác thực; chỉ phân tích tệp khi bạn lưu sang định dạng khác."
+    }
+  ]
+}

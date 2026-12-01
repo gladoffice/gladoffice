@@ -1,0 +1,118 @@
+{
+  "title": "Arquivo HTML: o que é e como abrir com segurança | GladOffice",
+  "description": "Um .html é uma página da web em texto. Edite com prévia segura sem scripts, transforme a página em documento Word ou imprima como PDF.",
+  "h1": "HTML",
+  "name": "Linguagem de marcação de hipertexto",
+  "lead": "HTML é o formato textual das páginas da web. Tags como `<h1>`, `<p>` e `<table>` marcam as partes da página, e o navegador a desenha.",
+  "facts": [
+    {
+      "label": "Extensões",
+      "value": "`.html`, `.htm`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`text/html`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Tim Berners-Lee no CERN; atualmente mantido pelo WHATWG"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Texto simples com tags"
+    },
+    {
+      "label": "Padrão",
+      "value": "HTML Living Standard (WHATWG)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo HTML",
+      "paragraphs": [
+        "Um HTML é texto. As tags marcam títulos, parágrafos, listas, tabelas, links e imagens. Os estilos vêm do CSS, dentro do arquivo ou em um `.css` separado, e o comportamento vem do JavaScript. As imagens costumam ser arquivos separados referenciados por endereço.",
+        "Páginas da web salvas, newsletters por e-mail, relatórios exportados e páginas de livros EPUB são HTML. Um `.html` muitas vezes depende de arquivos ao lado ou de outros sites, então pode parecer diferente quando aberto sozinho."
+      ]
+    },
+    {
+      "h2": "O que Código e texto faz com HTML",
+      "list": [
+        {
+          "text": "Realça tags, atributos, CSS e JavaScript dentro da página e mostra a página renderizada ao lado do código-fonte enquanto você digita."
+        },
+        {
+          "text": "Nunca executa os scripts da página. Scripts, quadros, formulários, atualizações `meta` e todas as imagens, estilos ou fontes de outros sites são removidos antes de desenhar a prévia, e uma linha avisa quando algo foi omitido."
+        },
+        {
+          "text": "Links na prévia não abrem. Links para um lugar na mesma página (`#…`) ainda rolam até ele."
+        },
+        {
+          "text": "Arquivo › Exportar como Word… converte o layout da página em `.docx`: títulos, parágrafos, listas e tabelas viram conteúdo Word, e o que o Word não representa, como gradientes, vira imagem."
+        },
+        {
+          "text": "Arquivo › Imprimir… imprime a página renderizada. Na janela de impressão do navegador, você pode salvá-la como PDF."
+        }
+      ]
+    },
+    {
+      "h2": "Outras formas de usar HTML no GladOffice",
+      "paragraphs": [
+        "O [app Documento](apps/doc) abre HTML por Arquivo › Abrir com › Documento. Mantém a estrutura da página (títulos, parágrafos, listas, tabelas e imagens incorporadas) e omite estilos e scripts; salvar grava uma página HTML simples. O [app PDF](apps/pdf) adiciona HTML a um PDF, organizado em páginas sem executar scripts. O app [Site e aplicativo](apps/site) exporta seus designs como sites HTML."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Abre por padrão: código-fonte com realce, prévia que não executa scripts nem carrega conteúdo, exportação para Word e impressão."
+    },
+    {
+      "app": "doc",
+      "text": "Por Arquivo › Abrir com › Documento: transforma a estrutura da página em documento editável e salva como página HTML simples."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "O que contém", "Layout", "Melhor para"],
+    "rows": [
+      {
+        "label": "HTML",
+        "cells": [
+          "Tags, texto, links para estilos e imagens",
+          "Reorganiza-se conforme a janela",
+          "Páginas da web"
+        ]
+      },
+      {
+        "label": "Markdown",
+        "cells": ["Texto com marcação leve", "Definido pelo renderizador", "Notas e documentação"]
+      },
+      {
+        "label": "PDF",
+        "cells": [
+          "Páginas fixas com fontes e imagens internas",
+          "Fixo",
+          "Impressão e compartilhamento da versão final"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Pacote ZIP de XML e imagens",
+          "Páginas definidas pelo processador de texto",
+          "Documentos para editar e revisar"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Por que faltam imagens na prévia?",
+      "a": "Imagens de outro site ou de arquivos ao lado da página não são carregadas; a prévia mostra o texto alternativo. Imagens armazenadas no arquivo como endereços `data:` são exibidas."
+    },
+    {
+      "q": "Qual é a diferença entre .html e .htm?",
+      "a": "Nenhuma. `.htm` vem de sistemas que permitiam apenas extensões de três letras. O GladOffice abre ambos da mesma forma."
+    }
+  ],
+  "related": ["formats/css", "formats/js", "formats/md", "formats/xml"]
+}

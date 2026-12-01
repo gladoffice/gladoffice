@@ -1,0 +1,110 @@
+{
+  "title": "Archivo TXT: qué es y cómo abrir texto sin formato | GladOffice",
+  "description": "Un .txt contiene texto sin formato. Ábrelo en cualquier codificación, corrige caracteres, alterna LF y CRLF y guarda UTF-8 en tu navegador.",
+  "h1": "TXT",
+  "name": "Texto sin formato",
+  "lead": "Un archivo de texto contiene caracteres y saltos de línea, nada más: sin fuentes, imágenes ni diseño. Cualquier ordenador lo lee.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.txt`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`text/plain`"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Caracteres en una codificación como UTF-8"
+    },
+    {
+      "label": "Finales de línea",
+      "value": "LF en Linux y macOS, CRLF en Windows"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo de texto sin formato",
+      "paragraphs": [
+        "Es una secuencia de caracteres guardada con una codificación. Hoy la mayoría usa UTF-8, que incluye todos los idiomas. Archivos antiguos de Windows suelen usar codificaciones regionales: GBK para chino simplificado, Big5 para tradicional, Shift-JIS para japonés, EUC-KR para coreano o Windows-1252 para lenguas occidentales. Con la codificación incorrecta se ven caracteres erróneos.",
+        "Las líneas terminan con avance de línea (LF) en Linux y macOS y con retorno de carro y avance de línea (CRLF) en Windows. Algunos programas muestran un archivo con el otro tipo como una sola línea larga."
+      ]
+    },
+    {
+      "h2": "Qué hace Código y texto con un archivo de texto",
+      "list": [
+        {
+          "text": "Detecta la codificación: UTF-8, UTF-16 con o sin marca de orden de bytes, después GBK, Big5, Shift-JIS, EUC-KR o Windows-1252. Tu idioma de interfaz decide entre dos coincidencias iguales."
+        },
+        {
+          "text": "Muestra codificación y finales de línea en la barra de estado. Pulsa la codificación para reabrir con otra o elegir la de guardado; pulsa LF o CRLF para convertir todos los finales."
+        },
+        {
+          "text": "Guarda como UTF-8 los archivos leídos en codificaciones antiguas o UTF-16 sin marca, salvo que elijas la original en Guardar con codificación. Los UTF-8 y UTF-16 con marca conservan la suya; un archivo sin editar se guarda byte por byte."
+        },
+        {
+          "text": "Incluye Buscar y reemplazar, Ajustar líneas, Revisar ortografía (desactivado hasta que lo actives) y Archivo › Imprimir… para imprimir el texto."
+        },
+        {
+          "text": "Un documento de texto nuevo se llama `Untitled.txt`. Si su primera línea es un título Markdown, toma ese nombre y pasa a `.md`."
+        }
+      ]
+    },
+    {
+      "h2": "Crear texto desde otras aplicaciones",
+      "paragraphs": [
+        "[Documento](apps/doc) guarda cualquier documento como `.txt` con Archivo › Guardar como…; omite formato, imágenes y diseño y separa celdas con tabuladores. [PDF](apps/pdf) escribe el texto de un PDF en `.txt` desde Convertir."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Lo abre y guarda en cualquiera de ocho codificaciones, con finales LF o CRLF, búsqueda, revisión ortográfica e impresión."
+    },
+    {
+      "app": "doc",
+      "text": "Mediante Archivo › Abrir con › Documento: cada línea pasa a párrafo y Guardar vuelve a escribir texto con su codificación y finales. El formato no se guarda en `.txt`; Archivo › Guardar como… puede escribir `.docx`."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Formato de texto", "Se abre en", "Ideal para"],
+    "rows": [
+      {
+        "label": "TXT",
+        "cells": ["Ninguno", "Cualquier editor de texto", "Notas, registros, datos, código"]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "Marcas sencillas en el texto",
+          "Cualquier editor; muchas aplicaciones lo renderizan",
+          "Notas y documentación con títulos y listas"
+        ]
+      },
+      {
+        "label": "RTF",
+        "cells": [
+          "Fuentes, estilos, tablas",
+          "Procesadores de texto",
+          "Documentos sencillos con formato"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Diseño de página completo",
+          "Procesadores de texto",
+          "Documentos para editar, imprimir y compartir"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf"],
+  "faq": [
+    {
+      "q": "¿Puedo cambiar .txt a otra extensión?",
+      "a": "Sí. El texto puede guardarse con cualquier nombre, como `notes.md` o `data.csv`; Código y texto cambia su resaltado y vista previa al nuevo tipo."
+    }
+  ]
+}

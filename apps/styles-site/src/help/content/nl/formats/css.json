@@ -1,0 +1,76 @@
+{
+  "title": "CSS-bestand: wat een stylesheet is en bewerken | GladOffice",
+  "description": "Een .css-bestand is een stylesheet voor de kleuren, lettertypen en opmaak van webpagina's. Open en bewerk het met markering in je browser, gratis zonder upload.",
+  "h1": "CSS",
+  "name": "Cascading Style Sheets",
+  "lead": "CSS beschrijft hoe een webpagina eruitziet: kleuren, lettertypen, tussenruimtes en opmaak. Een `.css`-bestand bevat regels die door een of meer HTML-pagina's worden geladen.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.css`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`text/css`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "Håkon Wium Lie en Bert Bos; een W3C-standaard"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Regels in platte tekst"
+    },
+    {
+      "label": "Standaard",
+      "value": "CSS-modules van de W3C CSS Working Group"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een CSS-bestand is",
+      "paragraphs": [
+        "Een stylesheet is een lijst regels. Elke regel heeft een selector die elementen selecteert, zoals `h1` of `.button`, en declaraties tussen accolades, zoals `color: navy;`. Als meerdere regels voor één element gelden, bepaalt de cascade welke wint.",
+        "Websites bewaren hun uiterlijk in `.css`-bestanden zodat elke pagina het deelt. Thema's voor blogs en websitebouwers, e-bookstijlen en gebruikersstijlen voor browsers zijn ook CSS."
+      ]
+    },
+    {
+      "h2": "Wat Code en tekst met CSS doet",
+      "list": [
+        {
+          "text": "Markeert selectors, eigenschappen, waarden en opmerkingen en sluit haken en aanhalingstekens terwijl je typt."
+        },
+        {
+          "text": "Zoeken en vervangen met reguliere expressies, Ga naar regel en de regel en kolom van de cursor in de statusbalk."
+        },
+        {
+          "text": "Een `.css`-bestand heeft geen eigen voorbeeld. CSS in een HTML-bestand wordt getoond in het voorbeeld van die pagina, zonder lettertypen of afbeeldingen van andere sites."
+        },
+        {
+          "text": "Leest UTF-8 en UTF-16 en oudere coderingen en behoudt LF- of CRLF-regeleinden zoals het bestand die heeft."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Opent en slaat op met CSS-markering, zoeken en vervangen en regelnummers."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik zien hoe de stijlen eruitzien?",
+      "a": "Zet de CSS in een `<style>`-element van een HTML-bestand of open de HTML-pagina die die gebruikt: Code en tekst toont HTML met inline-stijlen in het voorbeeld. Een apart `.css`-bestand waarnaar een `<link>` verwijst, wordt niet geladen."
+    },
+    {
+      "q": "Waarom ontbreken de lettertypen en achtergrondafbeeldingen van mijn CSS in het voorbeeld?",
+      "a": "Het voorbeeld laadt niets uit andere bestanden of van andere sites, dus `url()`-waarden en `@import`-regels die een ander bestand benoemen worden verwijderd. Waarden die inline als `data:`-adressen zijn opgeslagen, werken wel."
+    },
+    {
+      "q": "Controleert Code en tekst mijn CSS op fouten?",
+      "a": "Nee. Het markeert de syntaxis en koppelt haken, maar heeft geen linter of formatter."
+    }
+  ],
+  "related": ["formats/html", "formats/js", "formats/ts"]
+}

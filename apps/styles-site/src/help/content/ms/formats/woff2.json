@@ -1,0 +1,82 @@
+{
+  "title": "Fail WOFF2: fon web termampat dan cara membukanya | GladOffice",
+  "description": "WOFF2 ialah fon web yang paling pantas dimuatkan: TrueType atau OpenType termampat Brotli. Buka WOFF2 percuma dalam pelayar dan tukar kepada TTF.",
+  "h1": "WOFF2",
+  "name": "Web Open Font Format 2.0",
+  "lead": "Fail WOFF2 ialah fon TrueType atau OpenType yang dimampatkan dengan Brotli untuk web. Inilah format yang disediakan oleh kebanyakan laman web hari ini.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.woff2`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`font/woff2`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "W3C Web Fonts Working Group, daripada kerja di Google"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Jadual fon sfnt dalam satu aliran Brotli, dengan transformasi pilihan pada jadual garis luar"
+    },
+    {
+      "label": "Standard",
+      "value": "Syor W3C (2018)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail WOFF2?",
+      "paragraphs": [
+        "WOFF2 mengandungi fon sama seperti TTF atau OTF, dipadatkan lebih rapat daripada WOFF. Semua jadual masuk ke satu aliran Brotli, dan jadual garis luar `glyf` serta `loca` biasanya ditulis semula dalam bentuk padat sebelum pemampatan. Pelayar membalikkan kedua-dua langkah untuk mendapatkan fon yang boleh digunakan.",
+        "Semua pelayar terkini membaca WOFF2. Sistem pengendalian tidak memasangnya, jadi untuk menggunakan fon WOFF2 dalam program desktop, tukarkannya kembali kepada TTF atau OTF."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membaca dan menulis WOFF2",
+      "list": [
+        {
+          "text": "Pembacaan menggunakan penyahkod WOFF2 GladOffice sendiri, yang membina semula jadual `glyf` dan `loca` yang ditransformasikan. Ia dimuatkan bersama WOFF2 pertama yang anda buka."
+        },
+        {
+          "text": "WOFF2 yang menggunakan transformasi pilihan `hmtx` atau mengandungi koleksi fon tidak boleh dibuka."
+        },
+        {
+          "text": "Penulisan menggunakan penulis WOFF2 dan pemampat Brotli GladOffice sendiri, yang hanya dimuatkan ketika Simpan Sebagai WOFF2. Ia menyimpan setiap jadual tanpa transformasi, jadi failnya sah tetapi lebih besar daripada hasil pengekod Google."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Menyahkod WOFF2, memaparkan nama, lesen, glif dan paksi boleh ubah fon, serta menyimpannya sebagai TTF atau OTF untuk desktop."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pemampatan", "Untuk"],
+    "rows": [
+      {
+        "label": "WOFF2",
+        "cells": ["Brotli dan transformasi garis luar", "Laman web masa kini"]
+      },
+      {
+        "label": "WOFF",
+        "cells": ["zlib, setiap jadual", "Laman web lama, pilihan sandaran"]
+      },
+      {
+        "label": "TTF atau OTF",
+        "cells": ["Tiada", "Pemasangan pada komputer"]
+      }
+    ]
+  },
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
+  "faq": [
+    {
+      "q": "Adakah fon daripada WOFF2 sama dengan yang asal?",
+      "a": "Glif dan jadualnya sama. Jika garis luar telah ditransformasikan, jadual `glyf` dan `loca` yang dibina semula mungkin berbeza dari segi bait berbanding fail asal, tetapi melukis bentuk yang sama."
+    }
+  ]
+}

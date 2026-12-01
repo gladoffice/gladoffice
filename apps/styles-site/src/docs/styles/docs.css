@@ -1,0 +1,284 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The developer docs (docs/spec/docs-site.md, Layout): plain technical docs in the site's
+   tokens, light and dark (the tokens switch with the theme). Contents on the left on a wide
+   screen, above the page on a narrow one; code and tables scroll inside themselves, never the
+   page. Raw colours only on custom-property lines (check:theme-colors). */
+@import '@gladoffice/ui/tokens.css';
+
+:root {
+  /* the style site's width and gutters, which the shared bar and footer read (styles/bar.css) */
+  --max: 1360px;
+  --gutter: clamp(16px, 4vw, 56px);
+  --t: var(--text);
+  --m: var(--text-secondary);
+  --hair: var(--border);
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--surface);
+}
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: 16px/1.6 var(--font-ui);
+  overflow-x: clip;
+}
+a,
+button,
+summary {
+  cursor: pointer;
+}
+.wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+.skip {
+  position: absolute;
+  inset-inline-start: 8px;
+  top: -64px;
+  background: var(--text);
+  color: var(--surface);
+  padding: 8px 16px;
+  border-radius: 8px;
+  z-index: 30;
+}
+.skip:focus {
+  top: 8px;
+}
+
+.docs-frame {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 48px;
+  padding-top: 32px;
+  padding-bottom: 64px;
+}
+.docs-nav {
+  position: sticky;
+  top: 72px;
+  align-self: start;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  font-size: 14px;
+}
+.docs-nav ul,
+.docs-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.docs-nav li a {
+  display: block;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.docs-nav li.d2 a {
+  padding-inline-start: 24px;
+}
+.docs-nav li a:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.docs-nav li a[aria-current='page'] {
+  background: var(--bg-selected);
+  color: var(--text);
+  font-weight: 600;
+}
+.docs-home {
+  display: block;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  margin-bottom: 8px;
+  padding: 4px 8px;
+}
+.docs-main {
+  min-width: 0;
+  max-width: 880px;
+}
+.docs-main a {
+  color: var(--color-border-brand);
+  text-underline-offset: 3px;
+}
+.docs-main :focus-visible,
+.docs-nav :focus-visible {
+  outline: 3px solid var(--color-border-brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.docs-main h1 {
+  font-size: clamp(30px, 4vw, 40px);
+  line-height: 1.15;
+  margin: 0 0 24px;
+  overflow-wrap: break-word;
+}
+.docs-main h2 {
+  font-size: 26px;
+  line-height: 1.25;
+  margin: 48px 0 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.docs-main h3 {
+  font-size: 20px;
+  margin: 32px 0 8px;
+}
+.docs-main h4 {
+  font-size: 16px;
+  margin: 24px 0 8px;
+}
+.docs-main h2,
+.docs-main h3,
+.docs-main h4 {
+  scroll-margin-top: 80px;
+  overflow-wrap: break-word;
+}
+.docs-main p,
+.docs-main ul,
+.docs-main ol,
+.docs-main dl {
+  margin: 0 0 16px;
+}
+.docs-main li + li {
+  margin-top: 4px;
+}
+.lead {
+  font-size: 18px;
+  color: var(--text-secondary);
+}
+.facts,
+.note {
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  background: var(--surface-subtle);
+  border-radius: 4px;
+  padding: 1px 4px;
+  overflow-wrap: anywhere;
+}
+pre {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  overflow-x: auto;
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+pre code {
+  background: none;
+  padding: 0;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+.tbl-wrap {
+  overflow-x: auto;
+  margin: 0 0 16px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+}
+th,
+td {
+  text-align: start;
+  vertical-align: top;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+th {
+  font-weight: 600;
+  background: var(--surface-subtle);
+}
+.defs dt {
+  margin-top: 8px;
+}
+.defs dd {
+  margin: 0 0 8px;
+  margin-inline-start: 24px;
+}
+.ref {
+  margin-top: 32px;
+}
+.doc-cards {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+.doc-cards a {
+  display: block;
+  height: 100%;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--text);
+}
+.doc-cards a:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-hover-subtle);
+}
+.doc-cards b {
+  display: block;
+  margin-bottom: 4px;
+}
+.doc-cards span {
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+.docs-toc {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 0 0 32px;
+  font-size: 15px;
+}
+.docs-toc h2 {
+  font-size: 15px;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+}
+.docs-toc li + li {
+  margin-top: 4px;
+}
+
+@media (max-width: 900px) {
+  .docs-frame {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .docs-nav {
+    position: static;
+    max-height: none;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+  }
+  .docs-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .docs-nav li.d2 {
+    display: none;
+  }
+  .docs-nav li.d2 a {
+    padding-inline-start: 8px;
+  }
+}

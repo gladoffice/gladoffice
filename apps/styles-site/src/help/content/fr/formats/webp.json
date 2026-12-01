@@ -1,0 +1,91 @@
+{
+  "title": "Fichier WebP : le comprendre et le convertir | GladOffice",
+  "description": "WebP est le format web de Google, plus petit que JPG et PNG, avec transparence. Découvrez son contenu et modifiez ou convertissez-le dans le navigateur.",
+  "h1": "WebP",
+  "name": "Image WebP",
+  "lead": "WebP est un format d’image conçu pour les pages web. Il est généralement plus petit que JPG ou PNG à qualité similaire et gère transparence et animation.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.webp`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`image/webp`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Google"
+    },
+    {
+      "label": "Première version",
+      "value": "2010"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Image matricielle avec ou sans perte dans un conteneur RIFF"
+    },
+    {
+      "label": "Norme",
+      "value": "RFC 9649"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier WebP ?",
+      "paragraphs": [
+        "WebP a deux modes. Avec perte, il se base sur le codec vidéo VP8 et remplace JPG pour les photos. Sans perte, il remplace PNG pour les graphismes. Les deux peuvent contenir un canal alpha, et un WebP peut contenir une animation comme GIF.",
+        "De nombreux sites fournissent leurs images en WebP pour accélérer le chargement. En enregistrant une telle image, vous obtenez un `.webp` refusé par certains anciens programmes et formulaires d’envoi."
+      ]
+    },
+    {
+      "h2": "Ce qu’il contient",
+      "list": [
+        {
+          "text": "Un en-tête RIFF avec les quatre lettres `WEBP`."
+        },
+        {
+          "text": "Un bloc `VP8 ` pour les données avec perte ou `VP8L` pour les données sans perte, à 8 bits par canal."
+        },
+        {
+          "text": "Dans la forme étendue (`VP8X`) : alpha, images d’animation, profil colorimétrique et métadonnées EXIF ou XMP."
+        }
+      ]
+    },
+    {
+      "h2": "Ce que l’application Image fait avec WebP",
+      "paragraphs": [
+        "L’application Image ouvre les WebP avec le décodeur du navigateur et les enregistre avec transparence, avec perte à la qualité choisie (90 par défaut) ou, si **Sans perte** est coché, en préservant chaque pixel. Un WebP animé s’ouvre avec ses images et leurs durées et se réenregistre comme animation. Après modification, l’enregistrement ne conserve ni les métadonnées EXIF et XMP ni le profil colorimétrique.",
+        "Le WebP avec perte utilise l’encodeur du navigateur, disponible dans Chrome, Edge et Firefox. Le résultat peut donc varier légèrement. Le WebP sans perte utilise l’encodeur de GladOffice. Safari ne peut pas écrire de WebP : Enregistrer sous n’y propose pas ce format et enregistre un `.webp` modifié en PNG à côté de l’original."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Ouvre et modifie les WebP fixes ou animés et les enregistre avec ou sans perte, en conservant la transparence. Permet aussi de les enregistrer en PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP ou ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Compression", "Transparence", "Animation"],
+    "rows": [
+      {
+        "label": "WebP",
+        "cells": ["Avec ou sans perte", "Oui", "Oui"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Avec perte", "Non", "Non"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Sans perte", "Oui", "Seulement en APNG"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["Avec ou sans perte", "Oui", "Oui"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/png", "formats/avif"]
+}

@@ -1,0 +1,106 @@
+{
+  "title": "SVG-bestand: bewerken en omzetten | GladOffice",
+  "description": "SVG is het vectorafbeeldingsformaat van het web, geschreven als XML-tekst. Teken en animeer het, bewerk de code met livevoorbeeld of maak er PNG of JPG van.",
+  "h1": "SVG",
+  "name": "Scalable Vector Graphics",
+  "lead": "Een SVG-bestand beschrijft een afbeelding als vormen, paden en tekst in XML. Het blijft op elke grootte scherp en elke browser kan het tonen.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.svg`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`image/svg+xml`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "W3C"
+    },
+    {
+      "label": "Eerste uitgave",
+      "value": "2001, SVG 1.0"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "XML-tekst die vectorvormen beschrijft"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een SVG-bestand?",
+      "paragraphs": [
+        "SVG tekent met geometrie in plaats van pixels: rechthoeken, cirkels, paden, verlopen en tekst. Omdat het bestand tekst is, kun je het in een code-editor openen. Omdat het vectoren bevat, blijft een logo of pictogram scherp op elk scherm en in drukwerk. Websites gebruiken SVG voor logo's, pictogrammen en grafieken."
+      ]
+    },
+    {
+      "h2": "Vier manieren waarop GladOffice met SVG werkt",
+      "list": [
+        {
+          "text": "De **SVG**-app opent standaard SVG en laat je die als tekening bewerken: vormen, paden, tekst en animatie met sleutelframes. De app slaat weer een gewone `.svg` op en exporteert PNG, PDF, Lottie, video en geanimeerde GIF."
+        },
+        {
+          "text": "**Code en tekst** bewerkt de broncode van een SVG met daarnaast een gesplitst voorbeeld. Het voorbeeld wordt opgeschoond en draait in een sandbox met scripts uitgeschakeld."
+        },
+        {
+          "text": "**Afbeelding** tekent de SVG op zijn eigen afmetingen als een afbeelding die je kunt retoucheren. Opslaan schrijft er een PNG naast; Opslaan als biedt PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP en ICO."
+        },
+        {
+          "text": "**Ontwerp**, **Presentatie** en **Website en app** exporteren pagina's als SVG, met vormen als paden, tekst als echte tekst en de benodigde lettertypen ingesloten. Meerdere pagina's worden geëxporteerd als een ZIP met SVG-bestanden."
+        }
+      ]
+    },
+    {
+      "h2": "Een app kiezen",
+      "paragraphs": [
+        "Een SVG opent in de app die je de vorige keer voor SVG-bestanden koos, en de eerste keer in de SVG-vectoreditor. Bestand › Openen met opent het opnieuw in een van de andere twee."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "svg",
+      "text": "Bewerkt vormen, paden en tekst van de tekening, animeert ze op een tijdlijn en slaat een gewone `.svg` op die browsers afspelen."
+    },
+    {
+      "app": "text",
+      "text": "Bewerkt de XML van de SVG met syntaxismarkering en een live opgeschoond voorbeeld en drukt het voorbeeld af."
+    },
+    {
+      "app": "image",
+      "text": "Tekent de SVG als afbeelding om te retoucheren."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Soort", "Scherp bij vergroten", "Geschikt voor"],
+    "rows": [
+      {
+        "label": "SVG",
+        "cells": ["Vectoren, XML-tekst", "Ja", "Logo's, pictogrammen, diagrammen"]
+      },
+      {
+        "label": "PNG",
+        "cells": [
+          "Pixels, verliesloos",
+          "Nee",
+          "Schermafbeeldingen, illustraties met transparantie"
+        ]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Pixels, met verlies", "Nee", "Foto's"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Pagina's, vectoren en pixels", "Ja, voor vectorinhoud", "Documenten en drukwerk"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kan ik een SVG in een ontwerp of dia plaatsen?",
+      "a": "Ja. Upload het als afbeelding. Bij export van de presentatie naar PowerPoint gaat de SVG mee met een PNG-kopie voor programma's die SVG niet kunnen tekenen."
+    }
+  ],
+  "related": ["formats/png", "formats/glad", "formats/html"]
+}

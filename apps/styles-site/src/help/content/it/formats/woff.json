@@ -1,0 +1,74 @@
+{
+  "title": "File WOFF: cos'è e come aprirlo o convertirlo | GladOffice",
+  "description": "WOFF è il primo formato font web: TrueType o OpenType con tabelle compresse zlib. Aprilo gratis nel browser e converti in TTF o WOFF2.",
+  "h1": "WOFF",
+  "name": "Web Open Font Format 1.0",
+  "lead": "Un WOFF è un font TrueType o OpenType impacchettato per il web, con ogni tabella compressa in zlib. I siti lo caricano con `@font-face`; i computer non lo installano.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.woff`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`font/woff`"
+    },
+    {
+      "label": "Creato da",
+      "value": "W3C Web Fonts Working Group"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Contenitore di un font sfnt: intestazione, indice delle tabelle e ogni tabella compressa in zlib"
+    },
+    {
+      "label": "Standard",
+      "value": "Raccomandazione W3C (2012)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file WOFF",
+      "paragraphs": [
+        "WOFF racchiude le stesse tabelle di TTF o OTF. Ogni tabella è compressa separatamente, così un browser può decomprimere il font rapidamente. Il font non cambia: decomprimendo WOFF recuperi il TrueType o OpenType interno.",
+        "Un WOFF può anche contenere un blocco di metadati XML e un blocco di dati privati del fornitore. I browser ignorano entrambi quando disegnano testo."
+      ]
+    },
+    {
+      "h2": "WOFF oggi",
+      "paragraphs": [
+        "WOFF2 ha sostituito WOFF nella maggior parte dei siti, perché Brotli crea file più piccoli e ogni browser attuale legge WOFF2. I siti che elencano ancora WOFF lo conservano di solito come alternativa per vecchi browser. Per aggiornare un sito, vedi [Da WOFF a WOFF2](convert/woff-to-woff2)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Decomprime WOFF con zlib del browser, mostra nomi, licenza e glifi e salva in TTF, OTF o WOFF2."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Compressione", "Installabile sul computer", "Letto dai browser"],
+    "rows": [
+      {
+        "label": "WOFF",
+        "cells": ["zlib, per tabella", "No", "Tutti i browser attuali"]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["Brotli, intero font", "No", "Tutti i browser attuali"]
+      },
+      {
+        "label": "TTF o OTF",
+        "cells": ["Nessuna", "Sì", "Sì"]
+      }
+    ]
+  },
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
+  "faq": [
+    {
+      "q": "Cosa succede al blocco metadati WOFF?",
+      "a": "Non viene conservato. L'app Carattere legge solo le tabelle del font, quindi TTF, OTF o WOFF2 salvati non contengono metadati WOFF né dati privati."
+    }
+  ]
+}

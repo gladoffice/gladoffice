@@ -1,0 +1,94 @@
+{
+  "title": "קובץ MOBI: מהו ואיך לפתוח או להמיר אותו | GladOffice",
+  "description": "MOBI הוא פורמט הספרים הישן של Kindle מבית Mobipocket. קרא ספרי MOBI בדפדפן והמר אותם ל-EPUB, ל-AZW3, ל-PDF או ל-Word. בחינם וללא העלאה.",
+  "h1": "MOBI",
+  "name": "ספר אלקטרוני Mobipocket",
+  "lead": "MOBI הוא פורמט הספרים האלקטרוניים של Mobipocket, ש-Amazon רכשה והשתמשה בו במכשירי Kindle הראשונים. ספרים חינמיים וספרי Kindle ישנים רבים עדיין הם קובצי MOBI.",
+  "facts": [
+    {
+      "label": "סיומת",
+      "value": "`.mobi`"
+    },
+    {
+      "label": "סוג מדיה",
+      "value": "`application/x-mobipocket-ebook`"
+    },
+    {
+      "label": "מפתח",
+      "value": "Mobipocket, נרכשה בידי Amazon ב-2005"
+    },
+    {
+      "label": "סוג קובץ",
+      "value": "מסד נתונים של Palm עם רשומות טקסט HTML דחוסות ותמונות"
+    },
+    {
+      "label": "ממשיך",
+      "value": "AZW3 ‏(KF8), ואחריו KFX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "מהו קובץ MOBI",
+      "paragraphs": [
+        "קובץ MOBI הוא מסד נתונים של Palm: רשומת כותרת עם שם הספר ופרטים אחרים, אחריה טקסט ה-HTML של הספר ברשומות דחוסות קטנות, ולבסוף התמונות. ה-HTML שלו ישן ופשוט, ולכן אפשרויות הפריסה מועטות בהשוואה ל-EPUB או ל-AZW3.",
+        "Amazon ביססה את Kindle על MOBI. ספרי Kindle מאוחרים יותר משתמשים ב-AZW3 ‏(KF8), וקובצי MOBI רבים שנוצרו בכלים מכילים גם חלק MOBI ישן וגם חלק KF8."
+      ]
+    },
+    {
+      "h2": "מה GladOffice עושה עם MOBI",
+      "list": [
+        {
+          "text": "קורא ספרי MOBI ישנים וקובצי MOBI שמכילים גם חלק KF8, שאותו הוא קורא במקום החלק הישן."
+        },
+        {
+          "text": "דוחה ספר עם DRM: ‏MOBI שסוג ההצפנה שלו אינו 0 מציג ״ספר זה מוגן (DRM) ואי אפשר לפתוח אותו״."
+        },
+        {
+          "text": "שומר את הספר כ-EPUB, כ-AZW3, כ-PDF או כ-DOCX דרך קובץ › שמירה בשם…. הוא אינו כותב MOBI."
+        }
+      ]
+    },
+    {
+      "h2": "MOBI ו-Kindle כיום",
+      "paragraphs": [
+        "מכשירי Kindle עדיין פותחים קובצי MOBI שהועתקו בכבל. עבור Kindle, [המר MOBI ל-AZW3](convert/mobi-to-azw3), ששומר יותר מהפריסה; לקוראים אחרים, [המר MOBI ל-EPUB](convert/mobi-to-epub)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "קורא אותו עם תוכן עניינים, סימניות, הדגשות והערות, ושומר אותו כ-EPUB, כ-AZW3, כ-PDF או כ-DOCX."
+    }
+  ],
+  "compare": {
+    "columns": ["פורמט", "מפתח", "קריאה ב", "פריסה"],
+    "rows": [
+      {
+        "label": "MOBI",
+        "cells": ["Mobipocket, ואחר כך Amazon", "מכשירי Kindle, באמצעות כבל", "HTML פשוט"]
+      },
+      {
+        "label": "AZW3",
+        "cells": ["Amazon", "מכשירי Kindle, באמצעות כבל", "תת-קבוצה של HTML5 ו-CSS"]
+      },
+      {
+        "label": "EPUB",
+        "cells": [
+          "IDPF, כיום W3C",
+          "רוב הקוראים, מלבד Kindle באמצעות כבל",
+          "HTML ו-CSS, בזרימה מחדש"
+        ]
+      },
+      {
+        "label": "KFX",
+        "cells": [
+          "Amazon",
+          "מכשירי Kindle, מחנות Kindle",
+          "פורמט של Amazon; אינו נפתח ב-GladOffice"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
+}

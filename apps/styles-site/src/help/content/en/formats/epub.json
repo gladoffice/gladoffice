@@ -1,0 +1,128 @@
+{
+  "title": "EPUB file: what it is and how to open or convert it | GladOffice",
+  "description": "EPUB is the open e-book format. Learn what is inside, open it free in your browser, and convert EPUB to AZW3 (Kindle), PDF or Word, or Word to EPUB.",
+  "h1": "EPUB",
+  "name": "Electronic Publication",
+  "lead": "**File format.** The open, standard format for e-books. An EPUB is a small website in a single file: chapters written in HTML, a stylesheet, images, and a list that says what to read in which order.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.epub`",
+      "src": ["apps/web/src/file-kind.ts editors.ebook"]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/epub+zip`",
+      "src": [
+        "general: EPUB Open Container Format, W3C EPUB 3 specification",
+        "apps/web/src/file-kind.ts fileKind"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "IDPF (2007, EPUB 2), now W3C (EPUB 3)",
+      "src": ["general: EPUB specification history, W3C"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A ZIP archive of XHTML, CSS and images",
+      "src": ["general: EPUB Open Container Format, W3C EPUB 3 specification"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What it is",
+      "paragraphs": [
+        "EPUB (short for electronic publication) is how most e-books are sold and shared outside Amazon's store. Apple Books, Kobo, Google Play Books, PocketBook, Tolino and most library apps use it.",
+        "Unlike a PDF, an EPUB has no fixed pages. The reader app lays out the text for the screen in front of it, so the same book reads well on a phone, a tablet and an e-ink reader, at whatever font size you like. Fixed-layout EPUBs also exist, for image books and comics."
+      ],
+      "src": ["general: EPUB 3 specification, W3C; the reading apps' own documentation"]
+    },
+    {
+      "h2": "A short history",
+      "paragraphs": [
+        "The International Digital Publishing Forum published EPUB 2 in 2007, replacing its older Open eBook format. EPUB 3 followed in 2011, based on HTML5; since the IDPF joined the W3C in 2017, the W3C maintains the standard."
+      ],
+      "src": ["general: EPUB specification history, W3C"]
+    },
+    {
+      "h2": "What is inside",
+      "paragraphs": [
+        "A `mimetype` entry, a `META-INF/container.xml` that points to the package file (`.opf`: title, author, language, the list of files and the reading order), a table of contents, and the chapters themselves.",
+        "GladOffice writes EPUB 3 files that also carry an EPUB 2 table of contents, with the cover, a contents page and one file per chapter."
+      ],
+      "src": ["general: EPUB Open Container Format, W3C", "docs/spec/viewers.md › Save As EPUB"]
+    },
+    {
+      "h2": "Making and editing EPUB",
+      "paragraphs": [
+        "The [Document app](apps/doc) exports any document as EPUB (**File › Export › EPUB**): chapters start at Heading 1, the first image before any text is the cover, and the contents come from Heading 1 and 2. [Code & Text](apps/text) exports a Markdown file as EPUB the same way.",
+        "To edit a book, open it in the E-book app and choose **Edit as a document**: it becomes a Word document in the Document app. An EPUB is a ZIP file, but GladOffice always opens it as a book, never in the Archive app."
+      ],
+      "src": [
+        "docs/spec/viewers.md › Docs and Markdown export to EPUB",
+        "apps/docs/src/renderer/file-actions.ts exportEpub",
+        "packages/ebook/src/locales/en.ts editAsDocument",
+        "docs/spec/viewers.md › Kinds .zip an EPUB never routed to the archive viewer"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "Reads EPUB 2 and 3 with contents, bookmarks, highlights and notes; saves as EPUB, AZW3, PDF or Word.",
+      "src": ["docs/spec/viewers.md › E-book"]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Text", "Read on", "Best for"],
+    "rows": [
+      {
+        "label": "EPUB",
+        "cells": [
+          "Reflows",
+          "Almost every e-reader and reading app; Kindle only through Send to Kindle",
+          "Books, long reading"
+        ]
+      },
+      {
+        "label": "AZW3",
+        "cells": ["Reflows", "Kindle devices and apps", "Kindle by cable"]
+      },
+      {
+        "label": "MOBI",
+        "cells": ["Reflows", "Older Kindles", "Old Kindle libraries"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Fixed pages", "Everything", "Printing, forms, exact layout"]
+      }
+    ],
+    "src": [
+      "general: e-book formats, the formats' specifications and Amazon's Kindle documentation"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Can a Kindle read EPUB?",
+      "a": "Not when the file is copied over a USB cable: Kindle devices read AZW3 and MOBI that way. Amazon's Send to Kindle service accepts EPUB and converts it on Amazon's servers.",
+      "src": ["docs/spec/viewers.md › E-book", "general: Send to Kindle, Amazon's help pages"]
+    },
+    {
+      "q": "Is an EPUB file just a ZIP?",
+      "a": "Yes. Rename `book.epub` to `book.zip` and you can see the chapters (XHTML files), stylesheets, images and the package file inside. The first entry must be an uncompressed file named `mimetype` containing `application/epub+zip`; that is how readers recognize the format.",
+      "src": ["general: EPUB Open Container Format, W3C"]
+    },
+    {
+      "q": "What is the difference between EPUB 2 and EPUB 3?",
+      "a": "EPUB 3 uses HTML5 and adds audio, video, better support for right-to-left and vertical scripts, accessibility metadata and fixed-layout pages. Almost every current reader handles both; a well-made EPUB 3 also carries an EPUB 2 table of contents for older devices, as GladOffice's does.",
+      "src": ["general: EPUB 3 specification, W3C", "docs/spec/viewers.md › Save As EPUB"]
+    },
+    {
+      "q": "Why does an EPUB not open?",
+      "a": "The most common reason is DRM: books bought from a store are usually locked to that store's apps, and GladOffice does not open them. Otherwise the file may be damaged or incomplete; try downloading it again.",
+      "src": ["docs/spec/viewers.md › E-book", "packages/ebook/src/locales/en.ts"]
+    }
+  ],
+  "related": ["formats/azw3", "formats/mobi", "formats/fb2", "formats/cbz", "formats/pdf"]
+}

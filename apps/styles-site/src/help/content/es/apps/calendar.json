@@ -1,0 +1,108 @@
+{
+  "title": "Visor de calendarios ICS y contactos VCF gratis | GladOffice",
+  "description": "Consulta calendarios .ics como lista o mes y contactos .vcf con sus datos en tu navegador. Exporta eventos o contactos a CSV o Excel. Sin cuenta.",
+  "h1": "Consulta calendarios ICS y contactos VCF y expórtalos a una hoja de cálculo",
+  "lead": "Abre un archivo de calendario para ver sus eventos por fecha o en una vista mensual, o uno de contactos para ver cada tarjeta. Guarda cualquiera como CSV o XLSX, con una fila por evento o contacto.",
+  "fan": ["vcf", "csv", "ics", "xlsx", "eml"],
+  "glance": [
+    {
+      "label": "Edita eventos o contactos",
+      "text": "No. La aplicación Calendario y contactos es un visor."
+    },
+    {
+      "label": "Muestra del calendario",
+      "text": "Eventos (`VEVENT`). No se muestran tareas ni entradas de diario."
+    },
+    {
+      "label": "Lee contactos en",
+      "text": "vCard 2.1, 3.0 y 4.0"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "list",
+      "title": "Eventos por fecha",
+      "text": "La vista Lista muestra cada evento bajo su día, con su hora o Todo el día y la regla de repetición en palabras."
+    },
+    {
+      "glyph": "calendar-days",
+      "title": "Vista mensual",
+      "text": "La vista Mes muestra un mes cada vez, con los botones Mes anterior y Mes siguiente. Empieza en el mes actual o en el del primer evento si el calendario no tiene actividad en este momento."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Eventos repetidos",
+      "text": "Las reglas diarias, semanales, mensuales y anuales se escriben en palabras, como «Cada 2 semanas, el lunes», y aparecen en cada día correspondiente de la vista mensual. Se respetan las fechas omitidas y trasladadas."
+    },
+    {
+      "glyph": "globe",
+      "title": "Zonas horarias",
+      "text": "Las horas se leen en la zona horaria de cada evento y se muestran en la tuya, de modo que una reunión fijada en Tokio aparece a la hora correcta en Berlín."
+    },
+    {
+      "glyph": "mouse-pointer-click",
+      "title": "Detalles del evento",
+      "text": "Pulsa un evento para ver su inicio y fin, ubicación, organizador, regla de repetición y descripción."
+    },
+    {
+      "glyph": "contact",
+      "title": "Contactos con detalles",
+      "text": "Un archivo de contactos se abre como lista de nombres. Elige uno para ver cargo, organización, teléfonos y correos con sus tipos, direcciones, cumpleaños, nota y sitios web."
+    },
+    {
+      "glyph": "image",
+      "title": "Fotos de contactos",
+      "text": "Se muestra la foto guardada dentro de la tarjeta. No se descarga una foto a la que la tarjeta solo enlaza en otro sitio."
+    },
+    {
+      "glyph": "file-spreadsheet",
+      "title": "Exporta a CSV",
+      "text": "Archivo › Guardar como… escribe un CSV UTF-8 con una fila de encabezados en tu idioma y una fila por evento o contacto, listo para cualquier programa de hojas de cálculo."
+    },
+    {
+      "glyph": "table",
+      "title": "Exporta a Excel",
+      "text": "Archivo › Guardar como… › Libro de Excel (.xlsx) escribe las mismas filas en una hoja con encabezados en negrita."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Guardar y exportar",
+      "paragraphs": [
+        "Los eventos tienen las columnas Título, Inicio, Fin, Todo el día, Ubicación, Descripción y Repetición. Los contactos tienen Nombre, Organización, Cargo, Teléfonos, Correos electrónicos, Direcciones, Cumpleaños y Nota; varios teléfonos o correos comparten una celda, separados por punto y coma."
+      ]
+    },
+    {
+      "h2": "Límites",
+      "list": [
+        {
+          "text": "Las reglas que se repiten cada hora o cada minuto no se expanden ni describen: esos eventos solo muestran su primera aparición."
+        },
+        {
+          "text": "No se muestran asistentes ni recordatorios. El organizador aparece en los detalles, pero no se exporta."
+        },
+        {
+          "text": "Si un calendario indica una zona horaria que el navegador no conoce, se usa su desplazamiento estándar del archivo, sin horario de verano."
+        },
+        {
+          "text": "No se exportan las fotos de contactos, los tipos de teléfono y correo ni los sitios web."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿En qué zona horaria se exportan las horas?",
+      "a": "En la zona horaria de tu dispositivo, con el formato `YYYY-MM-DD HH:mm`. Los eventos de día completo se escriben como fechas, usando como fin el último día que abarca el evento."
+    },
+    {
+      "q": "¿Cómo se exporta un evento repetido?",
+      "a": "Como una sola fila. La columna Repetición contiene la regla en palabras, por ejemplo «Cada semana, el lunes, 10 veces». No se enumeran las fechas una por una."
+    },
+    {
+      "q": "¿Por qué un teléfono empieza con apóstrofo en el CSV?",
+      "a": "Un valor que empieza por `=`, `@` o un signo más o menos seguido de una letra podría ejecutarse como fórmula en una hoja de cálculo, así que se escribe como texto con un apóstrofo inicial. Los teléfonos normales, como `+1 555 0100`, se escriben tal cual."
+    }
+  ],
+  "related": ["apps/sheet", "apps/email", "apps/text"]
+}

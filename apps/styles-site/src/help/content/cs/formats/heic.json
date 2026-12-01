@@ -1,0 +1,103 @@
+{
+  "title": "Soubor HEIC: co je zač a jak ho otevřít kdekoli | GladOffice",
+  "description": "HEIC je formát fotek z iPhonu. Zjistěte, proč ho mnoho počítačů neotevře, které prohlížeče to umí a jak HEIC převést na JPG či PNG ve vašem zařízení.",
+  "h1": "HEIC",
+  "name": "High Efficiency Image File Format (HEIF) s HEVC",
+  "lead": "HEIC je formát, ve kterém iPhony a iPady ukládají fotky. Soubory mají zhruba poloviční velikost oproti JPG podobné kvality, ale mnoho počítačů a webů je neumí otevřít.",
+  "facts": [
+    {
+      "label": "Přípony",
+      "value": "`.heic`, `.heif`"
+    },
+    {
+      "label": "Typy médií",
+      "value": "`image/heic`, `image/heif`"
+    },
+    {
+      "label": "Autor",
+      "value": "MPEG (ISO/IEC JTC 1/SC 29); Apple ho nastavil jako výchozí na iPhonu"
+    },
+    {
+      "label": "Na iPhonu od",
+      "value": "iOS 11, 2017"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Obrázky komprimované HEVC v kontejneru ISO base media"
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 23008-12"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor HEIC",
+      "paragraphs": [
+        "HEIF je kontejner pro obrázky a HEIC je HEIF s obrázky komprimovanými pomocí HEVC, kodeku videa H.265. Fotka z iPhonu bývá uložena jako mřížka dlaždic, které dohromady tvoří celý obrázek, spolu s miniaturou, daty EXIF a někdy mapou hloubky nebo dalšími obrázky.",
+        "HEVC je chráněn patenty, takže ne každý systém obsahuje dekodér. Zařízení Apple otevírají HEIC všude. Windows potřebuje rozšíření a většina linuxových systémů ani Firefox dekodér nemají."
+      ]
+    },
+    {
+      "h2": "Které prohlížeče otevřou HEIC",
+      "paragraphs": [
+        "Safari otevírá HEIC samo. V Chrome a Edge na Windows a macOS aplikace Obrázek přečte kontejner HEIC vlastní čtečkou a předá dlaždice video dekodéru prohlížeče, který využívá systémovou podporu HEVC. Firefox a většina prohlížečů na Linuxu HEIC otevřít neumějí a aplikace Obrázek to oznámí: „Otevřete obrázek v Safari nebo v Chrome či Edge na Windows nebo macOS.“",
+        "GladOffice nedodává vlastní dekodér HEVC. Dostupné dekodéry mají licenci LGPL, kterou projekt nezahrnuje."
+      ]
+    },
+    {
+      "h2": "Co dělá aplikace Obrázek s HEIC",
+      "list": [
+        {
+          "text": "Otevře hlavní obrázek v plné velikosti, nejvýše 4096 px na delší straně, spojí dlaždice a použije otočení, zrcadlení a ořez fotky."
+        },
+        {
+          "text": "HEIC nezapisuje. Uložit zapíše PNG vedle originálu; Soubor › Uložit jako… nabízí JPEG a ostatní formáty."
+        },
+        {
+          "text": "Data EXIF, například datum, fotoaparát a poloha, se do nového souboru nezapisují."
+        },
+        {
+          "text": "Pohyb Live Photo, mapy hloubky a ostatní obrázky v souboru se neotevírají."
+        },
+        {
+          "text": "Obrázek se upravuje v 8 bitech na kanál, takže HDR a široký barevný gamut se nezachovají."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Otevírá HEIC v Safari a v Chrome či Edge na Windows nebo macOS a ukládá ho jako PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP nebo ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Kodek", "Velikost stejné fotky", "Otevře se v"],
+    "rows": [
+      {
+        "label": "HEIC",
+        "cells": ["HEVC", "Asi polovina JPG", "Zařízení Apple, Safari, některé systémy"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["JPEG", "Základ pro srovnání", "Všude"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["AV1", "Asi polovina JPG nebo méně", "Současné prohlížeče"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Jak na iPhonu vypnu pořizování fotek HEIC?",
+      "a": "Na iPhonu otevřete Nastavení › Fotoaparát › Formáty a vyberte Nejkompatibilnější. Nové fotky se pak ukládají jako JPG."
+    },
+    {
+      "q": "Mohu soubory HEIC otevírat ze správce souborů?",
+      "a": "Ano, jakmile nainstalujete GladOffice jako webovou aplikaci: zaregistruje `.heic` a `.heif`, takže je s ním můžete otevírat."
+    }
+  ],
+  "related": ["formats/jpg", "formats/avif", "formats/png"]
+}

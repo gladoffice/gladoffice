@@ -1,0 +1,86 @@
+{
+  "title": "EML文件：保存的邮件是什么，以及如何打开 | GladOffice",
+  "description": "EML是以标准互联网邮件格式保存的一封纯文本邮件。在浏览器中免费打开EML、查看附件，并另存为PDF。",
+  "h1": "EML",
+  "name": "互联网电子邮件",
+  "lead": "EML文件按传输时的原样保存一封邮件：采用标准互联网邮件格式的邮件头、正文和附件。大多数邮件程序都能保存和打开。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.eml`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`message/rfc822`"
+    },
+    {
+      "label": "制定者",
+      "value": "IETF"
+    },
+    {
+      "label": "文件类型",
+      "value": "纯文本：邮件头各行、一个空行，再接正文；HTML和附件使用MIME部件"
+    },
+    {
+      "label": "标准",
+      "value": "RFC 5322及MIME（RFC 2045至2049）"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是EML文件",
+      "paragraphs": [
+        "通过互联网发送的每封邮件，都采用同一种共享文本格式。EML按该格式存储一封邮件：发件人、收件人、主题和日期行，之后是正文。",
+        "Thunderbird和Apple Mail可将邮件保存为EML，许多邮件服务也允许将单封邮件下载为`.eml`文件。"
+      ]
+    },
+    {
+      "h2": "文件内部有什么",
+      "list": [
+        {
+          "text": "From、To、Cc、Subject、Date和Message-ID等邮件头字段。超出普通ASCII的文字会以编码词表示。"
+        },
+        {
+          "text": "纯文本、HTML或同时包含两者的正文，通常使用quoted-printable或base64编码。"
+        },
+        {
+          "text": "附件和图像作为额外的MIME部件，以base64文本编码。正文中显示的图像通过其`cid:`内容ID在HTML中引用。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "email",
+      "text": "显示邮件头、不加载远程图片的正文及附件，并将邮件另存为PDF。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "制定者", "内部结构", "可打开的程序"],
+    "rows": [
+      {
+        "label": "EML",
+        "cells": ["IETF标准", "互联网邮件格式的纯文本", "大多数邮件程序"]
+      },
+      {
+        "label": "MSG",
+        "cells": ["Microsoft", "保存Outlook属性的二进制复合文件", "Outlook及少数其他程序"]
+      },
+      {
+        "label": "MBOX",
+        "cells": ["Unix邮件传统", "一个文本文件中保存多封邮件", "Thunderbird、邮件归档工具"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "可以在文本编辑器中打开EML吗？",
+      "a": "可以，它是纯文本，但HTML正文和附件会显示为难以阅读的编码块。电子邮件应用会将其解码。"
+    },
+    {
+      "q": "如何取出EML文件中的附件？",
+      "a": "在电子邮件应用中打开邮件。每个附件都有**保存**按钮；如果GladOffice可打开其格式，还会有**打开**按钮。"
+    }
+  ],
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
+}

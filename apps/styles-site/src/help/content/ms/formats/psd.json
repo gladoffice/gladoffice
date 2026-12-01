@@ -1,0 +1,118 @@
+{
+  "title": "Fail PSD: maksud dan cara membukanya percuma | GladOffice",
+  "description": "PSD ialah format berlapis Photoshop. Buka dan sunting lapisan, topeng dan mod adunan PSD percuma dalam pelayar, simpan semula ke PSD atau tukar ke PNG.",
+  "h1": "PSD",
+  "name": "Dokumen Photoshop",
+  "lead": "PSD ialah fail tempat Adobe Photoshop menyimpan hasil kerja. Ia mengekalkan setiap lapisan, topeng dan tetapan supaya imej boleh disunting semula kemudian.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.psd`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`image/vnd.adobe.photoshop`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Adobe"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Imej raster berlapis dengan salinan rata"
+    },
+    {
+      "label": "Saiz maksimum",
+      "value": "30,000 × 30,000 px; imej lebih besar menggunakan PSB"
+    },
+    {
+      "label": "Standard",
+      "value": "Adobe Photoshop File Formats Specification (diterbitkan oleh Adobe, bukan standard terbuka)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail PSD?",
+      "paragraphs": [
+        "PSD menyimpan imej sebagai lapisan: lapisan piksel, teks, bentuk, kumpulan, topeng, lapisan pelarasan dan kesan lapisan seperti bayang. Ia juga menyimpan salinan rata keseluruhan imej yang boleh dipaparkan oleh program yang tidak memahami lapisan.",
+        "Pereka menghantar fail PSD apabila penerima perlu mengubah bahagiannya. Jika anda hanya perlu melihat imej atau meletakkannya pada halaman, tukar kepada PNG atau JPG."
+      ]
+    },
+    {
+      "h2": "Perkara yang dikekalkan oleh aplikasi Imej",
+      "list": [
+        {
+          "text": "Setiap lapisan piksel pada kedudukannya, bersama nama, keterlihatan dan kelegapan."
+        },
+        {
+          "text": "Kumpulan, tersarang dan dilipat seperti asal, bersama mod adunannya."
+        },
+        {
+          "text": "Topeng lapisan, dihidupkan atau dimatikan, serta 16 mod adunan dan Lalu terus."
+        },
+        {
+          "text": "Anda masih boleh mengubah lapisan pelarasan Kecerahan/Kontras, Rona/Ketepuan, Lengkung, Aras, Imbangan warna, Hitam putih, Penapis foto, Pengadun saluran, Warna terpilih, Ambang, Peta kecerunan dan Songsangkan warna."
+        },
+        {
+          "text": "Lapisan teks dibuka sebagai teks yang boleh disunting. Setiap bahagian mengekalkan fon, saiz, gaya tebal, condong, garis bawah dan warnanya. Skala, putaran atau pembalikan teks turut dikekalkan."
+        },
+        {
+          "text": "Lapisan bentuk vektor dengan isian atau strok berwarna padu kekal sebagai bentuk yang boleh anda ubah gayanya. Segi empat tepat, segi empat tepat berbucu bulat atau elips yang masih boleh dilaras mengekalkan jenis bentuknya."
+        },
+        {
+          "text": "Empat kesan lapisan: bayang jatuh, strok, cahaya luar dan tindanan warna."
+        },
+        {
+          "text": "Status kunci setiap lapisan dan lapisan yang dipilih semasa fail disimpan."
+        },
+        {
+          "text": "Imej rata, ditulis dalam setiap PSD yang disimpan oleh aplikasi Imej, untuk program yang hanya membaca bahagian itu."
+        }
+      ]
+    },
+    {
+      "h2": "Perkara yang berubah",
+      "list": [
+        {
+          "text": "Lapisan bentuk berisi kecerunan atau corak serta objek pintar dibuka sebagai piksel."
+        },
+        {
+          "text": "Kesan lapisan lain seperti bayang dalam, serong, satin atau tindanan kecerunan tidak dipaparkan dan akan hilang apabila fail disimpan."
+        },
+        {
+          "text": "Lapisan pelarasan lain seperti Keceriaan warna atau Dedahan tidak disertakan apabila fail dibuka."
+        },
+        {
+          "text": "Fail 16 bit dan 32 bit dibuka pada 8 bit setiap saluran, dan imej dengan sisi panjang melebihi 4096 px dikecilkan."
+        },
+        {
+          "text": "Fail `.psb` (Large Document Format) tidak termasuk dalam fail yang boleh dibuka oleh aplikasi Imej."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Membuka PSD bersama lapisan, kumpulan, topeng dan mod adunannya dalam semua pelayar. Teks dan bentuk masih boleh disunting, dan semuanya boleh disimpan semula dalam PSD. PSD juga boleh disimpan sebagai PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP atau ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Lapisan", "Tanpa kehilangan data", "Dibuka dalam"],
+    "rows": [
+      {
+        "label": "PSD",
+        "cells": ["Ya", "Ya", "Photoshop dan editor yang menyokong lapisan"]
+      },
+      {
+        "label": "TIFF",
+        "cells": ["Hanya dengan peluasan Photoshop", "Ya", "Kebanyakan program imej"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Tidak", "Ya", "Semua program"]
+      }
+    ]
+  },
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
+}

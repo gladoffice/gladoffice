@@ -1,0 +1,65 @@
+{
+  "title": "Plantilla XLTX: qué es y cómo abrirla | GladOffice",
+  "description": "XLTX es una plantilla Excel para libros nuevos. Abre .xltx gratis en tu navegador y obtén un libro XLSX nuevo para rellenar y guardar.",
+  "h1": "XLTX",
+  "name": "Plantilla de Excel",
+  "lead": "Un XLTX es un libro para copiar: presupuesto, factura o parte de horas con diseño, fórmulas y estilos listos. Abrirlo crea un libro nuevo.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.xltx`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.template`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Microsoft, parte de Office Open XML"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "El mismo ZIP de XML que XLSX, marcado como plantilla"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo XLTX",
+      "paragraphs": [
+        "Un XLTX es un libro [XLSX](formats/xlsx) cuya parte principal está marcada como plantilla. Al abrirlo en Excel obtienes un libro nuevo sin título basado en ella, y la plantilla queda intacta.",
+        "Una plantilla con macros usa `.xltm`."
+      ]
+    },
+    {
+      "h2": "Cómo abre GladOffice las plantillas",
+      "paragraphs": [
+        "Hoja de cálculo hace lo mismo que Excel. Abrir `budget.xltx` crea `budget.xlsx` con las mismas hojas, fórmulas y estilos. El primer Guardar pregunta dónde colocarlo, así que nunca sobrescribe la plantilla.",
+        "Una plantilla `.xltm` también se abre como un libro `.xlsm` nuevo y conserva sus macros."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Abre `.xltx` como libro `.xlsx` nuevo basado en la plantilla. No guarda plantillas."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Se abre como", "Macros"],
+    "rows": [
+      {
+        "label": "XLTX",
+        "cells": ["Un libro nuevo", "No"]
+      },
+      {
+        "label": "XLTM",
+        "cells": ["Un libro nuevo habilitado para macros", "Sí"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["El propio archivo", "No"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
+}

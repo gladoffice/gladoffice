@@ -1,0 +1,98 @@
+{
+  "title": "File EML: cos'è un'email salvata e come aprirla | GladOffice",
+  "description": "Un EML è un'email salvata come testo nel formato standard dei messaggi internet. Aprilo gratis nel browser, visualizza gli allegati e salva in PDF.",
+  "h1": "EML",
+  "name": "Messaggio email internet",
+  "lead": "Un EML è una singola email salvata esattamente come è stata trasmessa: intestazioni, corpo e allegati nel formato standard dei messaggi internet. Quasi tutti i programmi di posta possono salvarlo e aprirlo.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.eml`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`message/rfc822`"
+    },
+    {
+      "label": "Creato da",
+      "value": "IETF"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Testo semplice: righe di intestazione, riga vuota, poi corpo, con parti MIME per HTML e allegati"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 5322 con MIME (da RFC 2045 a 2049)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file EML",
+      "paragraphs": [
+        "Ogni email inviata via internet è testo in un formato condiviso. Un EML memorizza un messaggio in quel formato: righe Da, A, Oggetto e Data, poi corpo.",
+        "Thunderbird e Apple Mail possono salvare un messaggio in EML e molti servizi di posta permettono di scaricarlo come file `.eml`."
+      ]
+    },
+    {
+      "h2": "Cosa contiene",
+      "list": [
+        {
+          "text": "Intestazioni come Da, A, Cc, Oggetto, Data e Message-ID. Le parole fuori dall'ASCII semplice vengono scritte come parole codificate."
+        },
+        {
+          "text": "Corpo in testo semplice, HTML o entrambi, spesso codificato in quoted-printable o base64."
+        },
+        {
+          "text": "Allegati e immagini come ulteriori parti MIME, codificati in testo base64. Un'immagine mostrata nel corpo è collegata dall'HTML tramite il suo ID contenuto `cid:`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "email",
+      "text": "Mostra intestazioni, corpo senza immagini remote e allegati e salva il messaggio in PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Creato da", "Contenuto", "Si apre in"],
+    "rows": [
+      {
+        "label": "EML",
+        "cells": [
+          "Standard IETF",
+          "Testo semplice nel formato dei messaggi internet",
+          "Quasi tutti i programmi di posta"
+        ]
+      },
+      {
+        "label": "MSG",
+        "cells": [
+          "Microsoft",
+          "File composto binario di proprietà Outlook",
+          "Outlook e pochi altri"
+        ]
+      },
+      {
+        "label": "MBOX",
+        "cells": [
+          "Tradizione della posta Unix",
+          "Molti messaggi in un file di testo",
+          "Thunderbird, archivi di posta"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Posso aprire un EML in un editor di testo?",
+      "a": "Sì, è testo semplice, ma i corpi HTML e gli allegati appaiono come blocchi codificati difficili da leggere. L'app Email li decodifica."
+    },
+    {
+      "q": "Come estraggo gli allegati da un EML?",
+      "a": "Apri il messaggio nell'app Email. Ogni allegato ha un pulsante **Salva** e un pulsante **Apri** quando GladOffice può aprirne il formato."
+    }
+  ],
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
+}

@@ -8,7 +8,8 @@ export default {
   navPrivacy: '隐私',
   navLicenses: '许可证',
   navStyles: '风格',
-  navKnowledge: '知识库',
+  navHelp: 'Help',
+  navDocs: 'Docs',
   opensInNewTab: '在新标签页中打开',
 
   // Not found (404.html)
@@ -59,7 +60,7 @@ export default {
   templatesText: 'GladOffice的模板由其贡献者借助AI制作。',
   websiteTextHeading: '网站文本与提示词',
   websiteText:
-    '仅在GladOffice网站上发布的文本，如风格站点的风格说明和知识库中的文章，采用{ccBySa}。AI指南、应用内帮助等也随应用或命令行工具分发的文本，与代码一样采用Apache License 2.0。',
+    'The text that appears only on GladOffice’s websites, the style descriptions on the Styles site and the articles on the Help site, is licensed under {ccBySa}. Text that also ships in the app or the command-line tool, such as the AI guides and the in-app help, is under the Apache License 2.0 with the code.',
   promptsText: '风格站点和应用中供你复制的提示词，依照{cc0}捐献至公共领域。',
   promptsCheck: '在使用AI根据提示词生成的内容前，请先检查生成结果，包括是否侵犯他人的权利。',
   picturesHeading: '图片',

@@ -193,9 +193,10 @@ starts on the folder type for a file opened from a folder`
   macros) drops them with the `macros` notice. The CLI converts it to `docm` with the macros
   and to `docx` and the docx targets without them (`detail.macros_removed`); a `.gladdoc`
   without macros is refused as `docm`.
-- **Home and Knowledge.** The Docs card's opens and saves lists and the format bubbles come
-  from the registry and show `.gladdoc`; Knowledge has `formats/gladdoc` (structure of
-  `formats/glad.json`).
+- **Home and Help.** The Docs card's opens and saves lists and the format bubbles come
+  from the registry and show `.gladdoc`; Help has `formats/gladdoc` (structure of
+  `formats/glad.json`), with its "Technical specification" link to
+  `/docs/file-formats/gladdoc` (docs-site.md).
 
 ## Package folders (`@gladoffice/platform/package-folder`)
 

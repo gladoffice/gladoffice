@@ -1,0 +1,69 @@
+{
+  "title": "BMP文件：格式介绍、打开与转换方法 | GladOffice",
+  "description": "BMP是Windows位图格式，通常不压缩且文件较大。了解内部结构，在浏览器中免费打开、编辑、保存和转换BMP。",
+  "h1": "BMP",
+  "name": "Windows位图",
+  "lead": "BMP是Windows的简单位图格式。它通常不压缩，直接存储每个像素，因此文件较大，但读取简单。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.bmp`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`image/bmp`"
+    },
+    {
+      "label": "开发者",
+      "value": "Microsoft"
+    },
+    {
+      "label": "文件类型",
+      "value": "光栅图像，通常不压缩"
+    },
+    {
+      "label": "也称",
+      "value": "DIB（设备无关位图）"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是BMP文件",
+      "paragraphs": [
+        "BMP以一个短文件头和信息头开始，给出尺寸和每像素位数，后面是像素行，通常自下而上排列。像素可配合颜色表使用1、4或8位，也可使用16、24或32位直接颜色。存在简单的行程长度压缩，但很少使用。",
+        "由于没有压缩，1920 × 1080 px的24位BMP约为6 MB，同一图像保存为PNG通常小得多。一些旧版Windows程序、扫描仪和设备仍会生成BMP。"
+      ]
+    },
+    {
+      "h2": "图片应用如何处理BMP",
+      "paragraphs": [
+        "图片应用使用当前所有浏览器都具备的内置解码器打开BMP，你可以像编辑其他图像一样编辑它。保存时仍写入BMP，文件 › 另存为为任何图像提供**BMP图片(.bmp)**选项，参见[PNG转BMP](convert/png-to-bmp)和[JPG转BMP](convert/jpg-to-bmp)。",
+        "图片应用写入的BMP是带Alpha通道的未压缩32位文件，保留透明度和每个像素，但文件较大。另存为PNG可用更小的文件保留相同像素。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "打开和编辑BMP，保存为32位BMP，也可另存为PNG、JPEG、WebP、AVIF、TIFF、PSD、GIF、TGA或ICO。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "压缩", "透明度", "典型大小"],
+    "rows": [
+      {
+        "label": "BMP",
+        "cells": ["通常没有", "仅32位变体支持", "最大"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["无损", "支持", "小得多"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["有损", "不支持", "照片通常最小"]
+      }
+    ]
+  },
+  "related": ["formats/png", "formats/ico", "formats/jpg"]
+}

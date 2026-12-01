@@ -1,0 +1,120 @@
+{
+  "title": "Edit PowerPoint gratis di browser, juga offline | GladOffice",
+  "description": "Buka, edit, dan presentasikan PPTX, PPT, ODP, Keynote di browser. Catatan pembicara, tampilan penyaji, animasi, ekspor PDF dan video. Tanpa unggah.",
+  "h1": "Buat, edit, dan presentasikan slide di browser",
+  "lead": "Buka PowerPoint, OpenDocument, dan Keynote, edit, presentasikan dengan catatan Anda, lalu ekspor PDF, gambar, video, atau halaman web.",
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
+  "glance": [
+    {
+      "label": "Simpan Sebagai",
+      "text": "PowerPoint mempertahankan jenisnya (`.pptx`, `.pptm`, atau `.ppsx`); `.ppt` dan `.odp` tersedia melalui konverter dokumen kantor"
+    },
+    {
+      "label": "Format lama",
+      "text": "`.ppt`, `.odp`, dan `.key` dibuka melalui konverter dokumen kantor, sekitar 35 MB, diunduh saat pertama diperlukan"
+    },
+    {
+      "label": "Templat",
+      "text": "Templat presentasi siap pakai di panel Template; kartu Presentasi di Beranda menampilkan jumlahnya"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-check",
+      "title": "Menyimpan kembali ke berkas asli",
+      "text": "Saat menyimpan `.pptx`, slide dan objek yang tidak diubah mempertahankan byte aslinya. Master, tata letak, tema, bagan, SmartArt, media, dan objek tertanam tetap utuh setelah dibuka dan disimpan."
+    },
+    {
+      "glyph": "panel-left",
+      "title": "Daftar slide dan catatan pembicara",
+      "text": "Gambar mini bernomor berada di kiri; seret untuk mengurutkan, menduplikasi, atau menghapus slide. Panel catatan di bawah slide memuat catatan pembicara Anda, yang ikut disimpan bersama presentasi."
+    },
+    {
+      "glyph": "presentation",
+      "title": "Tampilan Penyaji",
+      "text": "Presentasikan menampilkan slide saat ini dan berikutnya, catatan Anda, nomor slide, serta waktu berlalu, sementara audiens melihat slide di jendela kedua."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Pena, laser, dan layar kosong",
+      "text": "Saat presentasi, gambar di slide dengan pena, tunjuk dengan penunjuk laser, atau kosongkan layar dengan B atau W. Anda juga dapat melatih pengaturan waktu dan membuat peragaan slide kustom."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animasi, transisi, dan Morf",
+      "text": "Tambahkan animasi masuk, penekanan, keluar, serta jalur gerak, transisi halaman, dan Morf yang memindahkan objek cocok dari satu slide ke slide berikutnya."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabel, bagan, SmartArt, dan persamaan",
+      "text": "Sisipkan tabel dan bagan, diagram SmartArt seperti Proses Dasar dan Bagan Organisasi, serta persamaan yang diketik dalam LaTeX."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Master Slide dan tata letak",
+      "text": "Tombol **Master Slide** di bilah status membuka master beserta tata letaknya sebagai ganti slide. Setelah ditutup, slide mengikuti master. Simpan sebagai templat mempertahankan tampilan presentasi di Templat saya."
+    },
+    {
+      "glyph": "film",
+      "title": "Video dan GIF animasi",
+      "text": "Ekspor presentasi sebagai video MP4 atau WebM yang memutar animasi dan transisi seperti saat presentasi ditayangkan. Trek audionya mencakup suara, musik latar, dan klip dari presentasi. GIF, APNG, atau WebP animasi mempertahankan gerakan tanpa suara."
+    },
+    {
+      "glyph": "file-text",
+      "title": "Handout dan gambar slide",
+      "text": "Ekspor **Handout (Word)** untuk mendapatkan `.docx` dengan gambar tiap slide di samping catatan pembicaranya. PNG atau JPG semua slide berupa satu ZIP gambar bernomor. Lihat [PowerPoint ke handout Word](convert/pptx-to-docx)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Cetak handout dan halaman catatan",
+      "text": "Cetak slide penuh, halaman catatan, kerangka, atau handout dengan 1, 2, 3, 4, 6, atau 9 slide per lembar."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Gambar, komentar, serta Cari dan Ganti",
+      "text": "Tambahkan komentar pada slide dan cari atau ganti teks di seluruh presentasi. Bilah alat gambar memiliki **Hapus latar belakang**, dengan opsi Hapus sekali klik yang memisahkan subjek melalui U²-Net. Model AI ini berjalan di perangkat Anda (sekitar 5 MB, diunduh sekali dari situs GladOffice sendiri). **Edit gambar** membuka [aplikasi Gambar](apps/image) di atas slide."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Periksa dan hapus data tersembunyi",
+      "text": "**File › Periksa dokumen…** menampilkan isi berkas PowerPoint selain slide: penulis dan properti lainnya, komentar, slide tersembunyi, catatan pembicara, XML kustom, serta lokasi yang tersimpan dalam foto. Sebelum mengirim presentasi, pilih bagian yang ingin dihapus, lalu tekan Hapus. Slide tersembunyi hanya dihapus jika Anda mencentangnya."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Gambar tertaut tetap tidak dimuat",
+      "text": "Membuka presentasi tidak memuat apa pun dari situs lain, bahkan gambar atau video yang hanya ditautkan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Membuka berkas PowerPoint",
+      "paragraphs": [
+        "`.pptx` langsung dibuka di editor. Jika ada tampilan yang sedikit berbeda setelah impor, bilah di atas slide memberi tahu; **Detail** mencantumkan perubahan per slide. Font yang tidak tersedia juga disebutkan. Calibri, Cambria, Arial, Times New Roman, dan Courier New digambar dengan font bermetrik sama.",
+        "Objek yang belum dapat diedit, seperti beberapa bagan, SmartArt tanpa gambar tersimpan, dan objek tertanam, ditampilkan sebagai gambar tersimpannya dan dipertahankan byte demi byte saat disimpan."
+      ]
+    },
+    {
+      "h2": "Menyimpan dan mengekspor",
+      "paragraphs": [
+        "Presentasi baru disimpan sebagai `.glad`, format GladOffice yang mempertahankan semua kemampuan editor. Presentasi yang dibuka dari PowerPoint disimpan sebagai PowerPoint. Anda selalu dapat mengekspor format lainnya: PowerPoint melalui File › Ekspor desain, atau **File proyek** untuk `.glad`.",
+        "Beberapa hal hanya tersedia dalam `.glad`: misalnya ketebalan font selain reguler dan tebal, serta animasi mesin tik yang menjadi animasi sapuan di PowerPoint. Ekspor memberi tahu jumlah elemen yang tidak dapat ditulis.",
+        "Hasil ekspor MP4 menggunakan audio AAC jika browser dapat mengodekannya, dan Opus jika tidak."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah tampilan penyaji memerlukan dua layar?",
+      "a": "Tidak, tetapi memang dirancang untuk itu. Tampilan audiens dibuka di jendela tersendiri; seret ke proyektor, lalu tekan F di sana untuk layar penuh."
+    },
+    {
+      "q": "Bisakah audiens mengetik angka pada slide?",
+      "a": "Ya. Di grup **Interaktif** pada panel Elemen, Anda dapat menambahkan **Input angka** dan **Hasil perhitungan**. Rumusnya menggunakan nama kolom input, misalnya `price * qty`. Setelah Anda memilih Presentasikan, setiap angka yang dimasukkan langsung memperbarui semua hasil, termasuk pada slide berikutnya dan di Tampilan Penyaji. Gambar, PDF, dan PowerPoint menampilkan hasil berdasarkan nilai bawaan. Dalam ekspor HTML, hasil tetap berubah saat angka yang dimasukkan berubah."
+    },
+    {
+      "q": "Bagaimana cara keluar dari layar penuh tanpa mengakhiri peragaan slide?",
+      "a": "Di Chrome dan Edge, tekan dan tahan Escape untuk keluar dari layar penuh dan melanjutkan peragaan di jendela. Menekan Escape sebentar akan mengakhiri peragaan, kecuali jika Anda sedang mengetik di kolom angka. Dalam hal itu, Anda hanya keluar dari kolom tersebut. Di Firefox dan Safari, Escape selalu menutup layar penuh. Peragaan juga berakhir kecuali jika fokus berada pada kolom angka."
+    }
+  ],
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
+}

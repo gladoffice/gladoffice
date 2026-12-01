@@ -1,0 +1,58 @@
+{
+  "title": "DOTX文件：在线打开和编辑Word模板 | GladOffice",
+  "description": "DOTX是Word模板，包含新文档所需的样式、页面设置和初始文本。在浏览器中打开和编辑模板，并保存回DOTX。",
+  "h1": "DOTX",
+  "name": "Word模板",
+  "lead": "DOTX是Word模板文件，保存新文档起始时使用的样式、页面设置、页眉和初始文本。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.dotx`（带宏的模板为`.dotm`）"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.template`"
+    },
+    {
+      "label": "开发者",
+      "value": "Microsoft，由Ecma和ISO标准化"
+    },
+    {
+      "label": "文件类型",
+      "value": "由XML部件组成的ZIP压缩包，与DOCX相同，但使用模板内容类型"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是模板",
+      "paragraphs": [
+        "在Word中打开DOTX会基于它新建文档，模板自身保持不变。企业使用模板制作信头、报告和表单，让每份文档都以相同的样式和标志开始。",
+        "内部结构上，DOTX就是DOCX包。只有`[Content_Types].xml`中的主要内容类型将其标记为模板，因此仅把DOCX改名为`.dotx`并不能生成可用模板。"
+      ]
+    },
+    {
+      "h2": "GladOffice如何处理模板",
+      "list": [
+        {
+          "text": "文档应用将DOTX作为模板本身打开，以便编辑模板。保存时写回DOTX。"
+        },
+        {
+          "text": "要根据模板创建文档，选择文件 › 另存为…，再选择Word文档(.docx)。副本会使用文档内容类型。"
+        },
+        {
+          "text": "任何文档都可通过文件 › 另存为… › Word模板(.dotx)保存为模板。"
+        },
+        {
+          "text": "DOTM在保存时保留宏，但从不运行宏。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "打开和编辑DOTX及DOTM模板，保存回模板，并基于它们将新文档保存为DOCX。"
+    }
+  ],
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
+}

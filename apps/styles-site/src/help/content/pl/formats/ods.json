@@ -1,0 +1,69 @@
+{
+  "title": "Plik ODS: czym jest, otwieranie i konwersja | GladOffice",
+  "description": "ODS to format arkuszy OpenDocument LibreOffice Calc. Otwieraj i edytuj .ods bezpłatnie w przeglądarce, zapisuj jako ODS lub konwertuj na XLSX.",
+  "h1": "ODS",
+  "name": "Arkusz kalkulacyjny OpenDocument",
+  "lead": "ODS to otwarty standard arkuszy i domyślny format LibreOffice Calc. Często wymagają go urzędy i szkoły.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.ods`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/vnd.oasis.opendocument.spreadsheet`"
+    },
+    {
+      "label": "Twórca",
+      "value": "OASIS, standaryzowany jako ISO/IEC 26300"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Archiwum ZIP plików XML, z `content.xml`"
+    },
+    {
+      "label": "Domyślny w",
+      "value": "LibreOffice Calc"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik ODS",
+      "paragraphs": [
+        "ODS to arkuszowy typ OpenDocument Format (ODF), otwartego standardu OASIS będącego też ISO/IEC 26300. Niektóre instytucje publiczne wymagają ODF dla publikowanych lub otrzymywanych dokumentów.",
+        "ODS jest archiwum ZIP. Pierwszy wpis, `mimetype`, określa typ; `content.xml` zawiera arkusze i komórki, `styles.xml` style, a `meta.xml` szczegóły dokumentu."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice otwiera ODS",
+      "paragraphs": [
+        "Aplikacja Arkusz kalkulacyjny otwiera `.ods` przez konwerter dokumentów, ten sam LibreOffice, który tworzy format, więc style, scalone komórki i szerokości kolumn są przenoszone. Skoroszyt pozostaje `.ods`: Zapisz zapisuje go z powrotem jako `.ods`.",
+        "Bez konwertera wbudowany prostszy czytnik tworzy nową kopię `.xlsx`. Formuły OpenFormula są przekładane na składnię Excela i nadal działają. Formuły bez odpowiednika w Excelu, np. używające funkcji dostępnej tylko w ODF lub zakresu obejmującego różne arkusze, zachowują wyłącznie wartość."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Otwiera i zapisuje `.ods` przez konwerter dokumentów, zapisuje jako `.xlsx`, `.xls` lub JSON przez Plik › Zapisz jako… i eksportuje aktywny arkusz jako PDF, CSV lub TSV."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Standard", "Domyślny w"],
+    "rows": [
+      {
+        "label": "ODS",
+        "cells": ["OASIS ODF, ISO/IEC 26300", "LibreOffice Calc"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["ECMA-376, ISO/IEC 29500", "Microsoft Excel"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["RFC 4180 (informacyjny)", "Żaden program; tekstowy format wymiany"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/odt", "formats/odp", "formats/csv"]
+}

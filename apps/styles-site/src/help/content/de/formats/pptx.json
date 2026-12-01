@@ -1,0 +1,113 @@
+{
+  "title": "PPTX-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
+  "description": "PPTX ist das PowerPoint-Präsentationsformat. Mehr erfahren, gratis im Browser öffnen und bearbeiten und in PDF, Video, Bilder oder HTML umwandeln.",
+  "h1": "PPTX",
+  "name": "PowerPoint-Open-XML-Präsentation",
+  "lead": "PPTX ist seit 2007 das Präsentationsformat von PowerPoint. Die meisten Präsentationen, die Sie erhalten, sind PPTX-Dateien.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.pptx`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/vnd.openxmlformats-officedocument.presentationml.presentation`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Microsoft, standardisiert von Ecma und ISO/IEC"
+    },
+    {
+      "label": "Erstveröffentlichung",
+      "value": "2007, mit PowerPoint 2007"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Ein ZIP-Paket aus XML-Teilen und Mediendateien"
+    },
+    {
+      "label": "Standard",
+      "value": "ECMA-376, ISO/IEC 29500"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine PPTX-Datei ist",
+      "paragraphs": [
+        "Eine PPTX ist eine Präsentation im Format Office Open XML. Sie ersetzte mit PowerPoint 2007 das binäre Format [PPT](formats/ppt). PowerPoint, Keynote, LibreOffice Impress und die meisten Online-Präsentationswerkzeuge öffnen sie. Sie ist daher das übliche Format zum Teilen einer Präsentation, die andere bearbeiten sollen."
+      ]
+    },
+    {
+      "h2": "Was enthalten ist",
+      "list": [
+        {
+          "text": "`[Content_Types].xml` gibt den Typ jedes Teils an. Nur diese Datei unterscheidet sich zwischen Präsentation, Bildschirmpräsentation und Vorlage."
+        },
+        {
+          "text": "`ppt/presentation.xml` mit Foliengröße und Folienreihenfolge."
+        },
+        {
+          "text": "`ppt/slides/slide1.xml` und so weiter, ein XML-Teil pro Folie."
+        },
+        {
+          "text": "Folienmaster, Folienlayouts und ein Design mit Farben und Schriften der Präsentation."
+        },
+        {
+          "text": "`ppt/media/` mit Bildern, Videos und Klängen sowie Referentennotizen als eigene Teile."
+        }
+      ]
+    },
+    {
+      "h2": "Wie GladOffice PPTX behandelt",
+      "paragraphs": [
+        "Die [App Präsentation](apps/slides) öffnet PPTX zum Bearbeiten und speichert Ihre Änderungen in dasselbe Paket zurück. Jede unveränderte Folie und jedes unveränderte Objekt behält die exakte XML. Dadurch bleiben Master, Layouts, Diagramme, SmartArt, Medien und eingebettete Objekte erhalten. Noch nicht bearbeitbare Objekte erscheinen als ihr gespeichertes Bild und bleiben unverändert.",
+        "Eine neue Präsentation hat 1920 × 1080 px, entsprechend PowerPoints 16:9-Folie bei 6350 EMU pro Pixel. Schriften werden nicht in die Datei eingebettet.",
+        "Auch PPTX, PPTM, PPSX, PPT und ODP lassen sich in ein PDF übernehmen. In der PDF-App übergeben Start › Dateien zusammenführen und Seiten › Einfügen jede Präsentation an die Präsentations-App. Deren PDF-Export liefert eine Seite je Folie zurück."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Öffnet, bearbeitet und präsentiert die Präsentation und speichert wieder als PPTX. Exportiert PDF, PNG, JPG, Video, animiertes GIF, HTML, SVG und Handzettel als Word-Datei; Speichern unter… schreibt `.ppt` oder `.odp`."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Gedacht für", "Öffnet in PowerPoint als", "Dateiart"],
+    "rows": [
+      {
+        "label": "PPTX",
+        "cells": ["Präsentationen bearbeiten und teilen", "Präsentation", "ZIP mit XML"]
+      },
+      {
+        "label": "PPTM",
+        "cells": [
+          "Präsentationen mit Makros",
+          "Präsentation mit Makros",
+          "ZIP aus XML und einem VBA-Projekt"
+        ]
+      },
+      {
+        "label": "PPSX",
+        "cells": [
+          "Eine Vorführung weitergeben",
+          "Sofort startende Bildschirmpräsentation",
+          "ZIP mit XML"
+        ]
+      },
+      {
+        "label": "POTX",
+        "cells": ["Neue Präsentationen beginnen", "Neue unbenannte Präsentation", "ZIP mit XML"]
+      },
+      {
+        "label": "PPT",
+        "cells": [
+          "PowerPoint 97 bis 2003",
+          "Präsentation im Kompatibilitätsmodus",
+          "Binäre Verbunddatei"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp"]
+}

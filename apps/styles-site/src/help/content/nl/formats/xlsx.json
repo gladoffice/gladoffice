@@ -1,0 +1,100 @@
+{
+  "title": "XLSX-bestand: openen en omzetten | GladOffice",
+  "description": "XLSX is het Excel-werkmapformaat sinds Excel 2007. Ontdek de inhoud, open en bewerk het gratis in je browser en zet het om naar PDF, CSV of ODS.",
+  "h1": "XLSX",
+  "name": "Office Open XML-werkmap",
+  "lead": "XLSX is het standaardbestandsformaat van Microsoft Excel. Eén bestand bevat werkbladen met cellen, formules, opmaak, grafieken en tabellen.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.xlsx`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "Microsoft, gestandaardiseerd door Ecma en ISO"
+    },
+    {
+      "label": "Eerste uitgave",
+      "value": "2007, met Excel 2007"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Een ZIP-archief met XML-onderdelen"
+    },
+    {
+      "label": "Werkbladgrootte",
+      "value": "1,048,576 rijen bij 16,384 kolommen"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een XLSX-bestand?",
+      "paragraphs": [
+        "XLSX verving het binaire XLS-formaat toen Excel 2007 uitkwam. Het is onderdeel van Office Open XML, een open standaard gepubliceerd als ECMA-376 en ISO/IEC 29500, zodat veel programma's naast Excel het kunnen lezen en schrijven.",
+        "Een XLSX-bestand kan geen macro's bevatten. Een werkmap met macro's wordt in plaats daarvan opgeslagen als [XLSM](formats/xlsm)."
+      ]
+    },
+    {
+      "h2": "Wat zit erin?",
+      "list": [
+        {
+          "text": "`[Content_Types].xml`, dat het type van elk onderdeel vermeldt."
+        },
+        {
+          "text": "`xl/workbook.xml`, de lijst met werkbladen en gedefinieerde namen."
+        },
+        {
+          "text": "`xl/worksheets/sheet1.xml` enzovoort, één onderdeel per werkblad met de cellen en formules."
+        },
+        {
+          "text": "`xl/sharedStrings.xml`, de tekst van de cellen, eenmaal opgeslagen en gedeeld."
+        },
+        {
+          "text": "`xl/styles.xml` voor getalnotaties, lettertypen, opvullingen en randen, en verdere onderdelen voor grafieken, afbeeldingen, tabellen en draaitabellen."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Opent, bewerkt en bewaart de werkmap als `.xlsx`. Bestand › Opslaan als… schrijft het actieve werkblad als CSV, TSV of JSON, of de hele werkmap als `.xls` of `.ods` via de documentconverter. Bestand › PDF exporteren… maakt een PDF van het actieve werkblad en HTML exporteren… maakt een webpagina van alle werkbladen. Als je bestanden combineert in de PDF-app, wordt XLSX (of XLSM, XLS, ODS of CSV) omgezet in de pagina's die de PDF-export voor het actieve werkblad maakt."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Inhoud", "Macro's", "Geschikt voor"],
+    "rows": [
+      {
+        "label": "XLSX",
+        "cells": ["ZIP met XML-onderdelen", "Nee", "Werkmappen die je deelt en bewerkt"]
+      },
+      {
+        "label": "XLSM",
+        "cells": ["ZIP met XML-onderdelen", "Ja", "Werkmappen met VBA-macro's"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["Binair bestand", "Ja", "Excel 97 tot 2003"]
+      },
+      {
+        "label": "ODS",
+        "cells": ["ZIP met XML-onderdelen", "Ja", "Gebruikers van LibreOffice en OpenDocument"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Platte tekst", "Nee", "Gegevens tussen programma's uitwisselen"]
+      }
+    ]
+  },
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv", "formats/gladsheet"],
+  "faq": [
+    {
+      "q": "Waarom opent mijn XLSX-bestand als ZIP-archief?",
+      "a": "Sommige systemen tonen het als ZIP, het pakket dat het werkelijk is, als de extensie verloren of gewijzigd is. Hernoem het zodat het eindigt op `.xlsx` en open het opnieuw."
+    }
+  ]
+}

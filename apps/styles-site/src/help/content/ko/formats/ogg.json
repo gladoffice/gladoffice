@@ -1,0 +1,93 @@
+{
+  "title": "OGG 파일: 형식 안내와 열기 및 변환 방법 | GladOffice",
+  "description": "OGG는 Vorbis나 Opus 소리를 담는 개방형 오디오 컨테이너입니다. 내부를 알아보고 브라우저에서 무료로 편집하며 MP3나 WAV로 변환하세요.",
+  "h1": "OGG",
+  "name": "Ogg 오디오(Vorbis 또는 Opus)",
+  "lead": "Ogg는 Xiph.Org Foundation의 무료 개방형 컨테이너입니다. `.ogg`는 보통 Vorbis로 압축한 소리를 담으며 더 새로운 파일은 Opus를 담습니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.ogg`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`audio/ogg`"
+    },
+    {
+      "label": "개발자",
+      "value": "Xiph.Org Foundation"
+    },
+    {
+      "label": "표준",
+      "value": "RFC 3533(컨테이너)"
+    },
+    {
+      "label": "내부 소리",
+      "value": "손실 압축인 Vorbis 또는 Opus, 때로는 FLAC"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "OGG 파일이란",
+      "paragraphs": [
+        "Ogg는 각각 체크섬이 있는 페이지에 압축한 소리를 담아 플레이어가 어디서든 시작하고 손상된 부분을 찾을 수 있게 합니다. 소리의 압축 방식은 컨테이너가 아니라 내부 코덱이 결정합니다.",
+        "오랫동안 `.ogg`는 게임과 자유 소프트웨어에서 쓰는 MP3의 개방형 대안인 Vorbis를 담았습니다. 더 새로운 파일은 낮은 비트 전송률에서 음질이 좋은 Opus를 담는 경우가 많습니다. 둘 다 라이선스 비용이 없습니다."
+      ]
+    },
+    {
+      "h2": "파일에 들어 있는 내용",
+      "list": [
+        {
+          "text": "`OggS`로 시작하고 순번, 위치와 체크섬이 있는 Ogg 페이지."
+        },
+        {
+          "text": "앞부분의 헤더 패킷. Vorbis는 식별, 주석과 설정 헤더를, Opus는 `OpusHead`와 `OpusTags`를 사용합니다."
+        },
+        {
+          "text": "주석 헤더의 `TITLE`, `ARTIST` 같은 Vorbis 주석 형태의 태그."
+        }
+      ]
+    },
+    {
+      "h2": "GladOffice의 OGG 처리 방식",
+      "paragraphs": [
+        "오디오 앱은 브라우저가 디코딩할 수 있는 Ogg Vorbis와 Ogg Opus를 엽니다. 저장은 Ogg Opus만 지원하며 48 kHz 스테레오입니다. 다른 이름으로 저장에서 비트 전송률(64~256 kbit/s, 기본값 160)을 선택합니다. 인코더 시작 샘플은 플레이어가 건너뛰도록 표시합니다. Ogg Vorbis 파일에서 저장을 누르면 다른 이름으로 저장에 Ogg Opus가 선택됩니다. 직접 선택하지 않는 한 다른 코덱으로 원본을 덮어쓰지 않습니다.",
+        "따라서 Ogg Vorbis를 편집하고 저장하면 같은 `.ogg` 이름으로 Ogg Opus가 기록됩니다. 브라우저의 WebCodecs 인코더를 사용하며 Opus를 인코딩할 수 없으면 대신 같은 이름의 WAV를 만듭니다."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Ogg Vorbis와 Ogg Opus를 열고 브라우저가 인코딩할 수 있으면 Ogg Opus로 저장하거나 MP3, WAV, FLAC, M4A로 저장합니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "코덱", "강점", "재생 환경"],
+    "rows": [
+      {
+        "label": "OGG (Vorbis)",
+        "cells": ["Vorbis", "중간 비트 전송률의 음악", "대부분의 브라우저, 여러 게임, Android"]
+      },
+      {
+        "label": "OGG 또는 OPUS(Opus)",
+        "cells": ["Opus", "낮은 비트 전송률의 음성과 음악", "대부분의 최신 브라우저와 Android"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["MP3", "호환성", "거의 모든 환경"]
+      },
+      {
+        "label": "M4A",
+        "cells": ["AAC", "중간 비트 전송률의 음악", "Apple 기기와 대부분의 브라우저"]
+      }
+    ]
+  },
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
+  "faq": [
+    {
+      "q": "태그가 유지되나요?",
+      "a": "편집 후에는 유지되지 않습니다. 오디오 앱이 기록하는 Ogg Opus의 태그에는 인코더 이름인 GladOffice만 들어갑니다. 변경 없이 저장하면 파일을 그대로 기록합니다."
+    }
+  ]
+}

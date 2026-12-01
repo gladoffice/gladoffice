@@ -1,0 +1,99 @@
+{
+  "title": "PPT file: what it is and how to open or convert it | GladOffice",
+  "description": "PPT is the old binary PowerPoint 97-2003 format. Open and edit PPT files free in your browser, keep them as PPT, or convert them to PPTX or PDF.",
+  "h1": "PPT",
+  "name": "PowerPoint 97-2003 presentation",
+  "lead": "PPT is the binary presentation format PowerPoint used before 2007. Old decks and some archives are still PPT files.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.ppt`",
+      "src": ["apps/web/src/file-kind.ts editors.slides"]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.ms-powerpoint`",
+      "src": ["packages/artboard/src/mount.ts CONVERTED_TYPES", "general: IANA media type registry"]
+    },
+    {
+      "label": "Made by",
+      "value": "Microsoft",
+      "src": ["general: PowerPoint binary file format, Microsoft [MS-PPT] open specification"]
+    },
+    {
+      "label": "Used by",
+      "value": "PowerPoint 97 to PowerPoint 2003",
+      "src": ["general: PowerPoint 97-2003 file format, Microsoft documentation"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A binary compound file (OLE storage) of records",
+      "src": ["general: Microsoft [MS-PPT] and [MS-CFB] specifications"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a PPT file is",
+      "paragraphs": [
+        "A PPT file stores a presentation as binary records inside a compound file, a small file system of its own. Microsoft published the format as the [MS-PPT] open specification. PowerPoint 2007 and later still open and save it, but they show it in compatibility mode."
+      ],
+      "src": [
+        "general: Microsoft [MS-PPT] and [MS-CFB] specifications, PowerPoint compatibility mode"
+      ]
+    },
+    {
+      "h2": "How GladOffice opens PPT",
+      "paragraphs": [
+        "The [Presentation app](apps/slides) opens a PPT through the office converter, a build of LibreOffice for the browser served from GladOffice's own site. It downloads once, about 35 MB, the first time you open such a file, and shows its progress with a Cancel button.",
+        "When the converter can also write PPT on your device, the deck stays a PPT: the tab is named `.ppt` and Save writes a `.ppt` again. Otherwise it opens as a new `.pptx` copy and your original is left as it was."
+      ],
+      "src": [
+        "docs/spec/editors.md › Presentation › .ppt and .odp",
+        "docs/spec/architecture.md › The converter",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    },
+    {
+      "h2": "Limits",
+      "list": [
+        {
+          "text": "The converter needs a page that is cross-origin isolated. Where it is not available, the app says that opening `.ppt` files needs the office converter.",
+          "src": ["docs/spec/editors.md › Presentation › .ppt and .odp"]
+        },
+        {
+          "text": "The converter does not yet report what did not carry over from PPT to the editor.",
+          "src": ["docs/spec/architecture.md › The converter (no warnings)"]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Opens and edits the deck through the office converter and saves it as PPT, or as PPTX or ODP with File › Save As.",
+      "src": [
+        "docs/spec/editors.md › Presentation › .ppt and .odp",
+        "packages/artboard/src/mount.ts saveFormats"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Years", "Kind of file", "Opened by"],
+    "rows": [
+      {
+        "label": "PPT",
+        "cells": ["1997 to 2003 versions", "Binary records", "PowerPoint, Impress, Keynote"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["2007 and later", "ZIP of XML", "Almost every slide program"]
+      },
+      {
+        "label": "ODP",
+        "cells": ["OpenDocument", "ZIP of XML", "Impress, PowerPoint, Keynote"]
+      }
+    ],
+    "src": ["general: presentation file formats, Microsoft documentation and OASIS OpenDocument"]
+  },
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
+}

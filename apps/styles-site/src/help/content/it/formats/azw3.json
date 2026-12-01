@@ -1,0 +1,93 @@
+{
+  "title": "File AZW3: formato Kindle, come aprirlo o crearlo | GladOffice",
+  "description": "AZW3 (KF8) è il formato e-book copiabile su Kindle via cavo. Leggi AZW3 e AZW nel browser o crea AZW3 da EPUB. Gratis, senza upload.",
+  "h1": "AZW3",
+  "name": "E-book Kindle Format 8",
+  "lead": "AZW3 è il formato Kindle di Amazon, chiamato anche KF8. Un Kindle legge un AZW3 copiato via cavo, cosa che non fa con EPUB.",
+  "facts": [
+    {
+      "label": "Estensioni",
+      "value": "`.azw3`, anche `.azw`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`application/vnd.amazon.mobi8-ebook`"
+    },
+    {
+      "label": "Creato da",
+      "value": "Amazon"
+    },
+    {
+      "label": "Prima versione",
+      "value": "2011, con Kindle Fire"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Un database Palm come MOBI, contenente HTML e CSS"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file AZW3",
+      "paragraphs": [
+        "AZW3 conserva l'involucro di database Palm di MOBI ma contiene un libro più moderno: HTML e CSS divisi in capitoli, indici per il sommario e immagini come record separati. Offre così ai Kindle caratteri, tabelle e layout che MOBI non può contenere.",
+        "`.azw` è un nome più vecchio per i libri del negozio Kindle. Questi file contengono MOBI o KF8 e di solito DRM. I libri Kindle più recenti sono in KFX, un formato diverso."
+      ]
+    },
+    {
+      "h2": "Come GladOffice crea AZW3",
+      "paragraphs": [
+        "Salva con nome in AZW3 nell'[app E-book](apps/ebook) usa il generatore KF8 di GladOffice, caricato solo quando lo scegli. Scrive l'intestazione del database Palm; intestazioni MOBI ed EXTH con titolo, autori, editore, descrizione, data, lingua e copertina; testo in record compressi PalmDOC; indici di capitoli, frammenti e sommario; immagini e record di chiusura.",
+        "Le intestazioni contrassegnano il libro con il tipo documento `EBOK` e assegnano un ASIN ricavato dal suo identificatore."
+      ]
+    },
+    {
+      "h2": "Cosa cambia il generatore AZW3",
+      "list": [
+        {
+          "text": "Le immagini WebP, AVIF e BMP vengono ridisegnate come PNG. JPEG, PNG, GIF e SVG restano come sono."
+        },
+        {
+          "text": "I caratteri incorporati nel libro non vengono trasferiti."
+        },
+        {
+          "text": "Il libro conserva capitoli, sommario e copertina."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "Legge libri AZW3 e AZW senza DRM, li salva in EPUB, PDF o DOCX e crea AZW3 da EPUB, MOBI, FB2 e CBZ."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Copia via cavo su Kindle", "Si apre in GladOffice"],
+    "rows": [
+      {
+        "label": "AZW3",
+        "cells": ["Sì", "Sì, senza DRM"]
+      },
+      {
+        "label": "MOBI",
+        "cells": ["Sì", "Sì, senza DRM"]
+      },
+      {
+        "label": "EPUB",
+        "cells": ["No", "Sì, senza DRM"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Perché il mio libro del negozio Kindle non si apre?",
+      "a": "I libri acquistati contengono DRM o sono in KFX. GladOffice mostra \"Questo libro è protetto (DRM) e non può essere aperto\" o \"I libri KFX non sono supportati\" e non rimuove DRM."
+    },
+    {
+      "q": "Quale formato Kindle scrive GladOffice?",
+      "a": "AZW3, chiamato anche KF8, che i Kindle leggono da file copiati via cavo. GladOffice non scrive il vecchio MOBI né KFX."
+    }
+  ],
+  "related": ["formats/mobi", "formats/epub", "formats/fb2"]
+}

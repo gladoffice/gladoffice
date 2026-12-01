@@ -1,0 +1,79 @@
+{
+  "title": "Fail PPT: maksud, cara membuka dan menukarnya | GladOffice",
+  "description": "PPT ialah format binari lama PowerPoint 97-2003. Buka dan sunting PPT percuma dalam pelayar, kekalkan sebagai PPT atau tukar kepada PPTX atau PDF.",
+  "h1": "PPT",
+  "name": "Persembahan PowerPoint 97-2003",
+  "lead": "PPT ialah format persembahan binari yang digunakan oleh PowerPoint sebelum 2007. Persembahan lama dan sesetengah arkib masih berupa fail PPT.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.ppt`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.ms-powerpoint`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Digunakan oleh",
+      "value": "PowerPoint 97 hingga PowerPoint 2003"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Fail majmuk binari (storan OLE) yang mengandungi rekod"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail PPT?",
+      "paragraphs": [
+        "Fail PPT menyimpan persembahan sebagai rekod binari di dalam fail majmuk, iaitu sistem fail kecil tersendiri. Microsoft menerbitkan format ini sebagai spesifikasi terbuka [MS-PPT]. PowerPoint 2007 dan versi kemudian masih membuka dan menyimpannya, tetapi memaparkannya dalam mod keserasian."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membuka PPT",
+      "paragraphs": [
+        "[Aplikasi Persembahan](apps/slides) membuka PPT melalui penukar pejabat, iaitu binaan LibreOffice untuk pelayar yang disediakan dari laman GladOffice sendiri. Ia dimuat turun sekali, kira-kira 35 MB, apabila anda mula-mula membuka fail sedemikian, dan menunjukkan kemajuan dengan butang Batal.",
+        "Apabila penukar juga boleh menulis PPT pada peranti anda, persembahan kekal PPT: tab dinamakan `.ppt` dan Simpan menulis `.ppt` semula. Jika tidak, ia dibuka sebagai salinan `.pptx` baharu dan fail asal kekal tidak berubah."
+      ]
+    },
+    {
+      "h2": "Had",
+      "list": [
+        {
+          "text": "Penukar memerlukan halaman yang terasing rentas asal. Jika tidak tersedia, aplikasi menyatakan bahawa membuka fail `.ppt` memerlukan penukar pejabat."
+        },
+        {
+          "text": "Penukar belum melaporkan perkara yang tidak dipindahkan daripada PPT ke editor."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Membuka dan menyunting persembahan melalui penukar pejabat, serta menyimpannya sebagai PPT, atau sebagai PPTX atau ODP melalui Fail › Simpan Sebagai…."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Tahun", "Jenis fail", "Dibuka oleh"],
+    "rows": [
+      {
+        "label": "PPT",
+        "cells": ["Versi 1997 hingga 2003", "Rekod binari", "PowerPoint, Impress, Keynote"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["2007 dan kemudian", "ZIP yang mengandungi XML", "Hampir semua program slaid"]
+      },
+      {
+        "label": "ODP",
+        "cells": ["OpenDocument", "ZIP yang mengandungi XML", "Impress, PowerPoint, Keynote"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
+}

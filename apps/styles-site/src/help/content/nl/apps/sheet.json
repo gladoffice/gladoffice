@@ -1,0 +1,127 @@
+{
+  "title": "Gratis spreadsheeteditor voor Excel en CSV, offline | GladOffice",
+  "description": "Open, bewerk en bewaar XLSX, XLS, ODS en CSV in je browser. Formules, grafieken, draaitabellen en PDF-export. Zonder upload of account, werkt offline.",
+  "h1": "Bewerk Excel-, ODS- en CSV-spreadsheets in je browser",
+  "lead": "Werk met formules, grafieken, tabellen en draaitabellen en sla terug op in hetzelfde bestand of exporteer PDF, CSV of TSV.",
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
+  "glance": [
+    {
+      "label": "Oude formaten",
+      "text": "`.xls` en `.ods` openen en bewaren via de documentconverter, ongeveer 35 MB, gedownload bij het eerste gebruik of met de volledige offline-installatie."
+    },
+    {
+      "label": "Werkbladgrootte",
+      "text": "Tot 1,048,576 rijen en 16,384 kolommen per werkblad, zoals in Excel. Een werkmapbestand mag maximaal 128 MiB zijn."
+    },
+    {
+      "label": "Eerste download",
+      "text": "Ongeveer 13 MB wanneer je voor het eerst een spreadsheet opent. Daarna opent de app vanuit de browsercache."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "sigma",
+      "title": "Formules die herberekenen",
+      "text": "Typ formules zoals in Excel, inclusief dynamische matrices zoals FILTER, SORT en UNIQUE. Het tabblad Formules heeft Functie invoegen, AutoSom, Namen beheren, Broncellen aanwijzen, Doelcellen aanwijzen en Controlevenster."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Grafieken en sparklines",
+      "text": "Voeg kolom-, staaf-, lijn-, vlak-, cirkel-, spreidings-, radar-, ring- en combinatiegrafieken toe of kies Aanbevolen grafieken op basis van de selectie. Op Grafiekontwerp wijzig je type, indeling en kleuren. Via het **Opmaakvenster** stel je de legenda, gegevenslabels, rasterlijnen en het minimum en maximum van de waardeas in. Sparklines tekenen een kleine lijn-, kolom- of winst/verliesgrafiek in een cel."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabellen en draaitabellen",
+      "text": "Maak een bereik op als Excel-tabel, maak een draaitabel of draaigrafiek uit de selectie en filter die met slicers en tijdlijnen."
+    },
+    {
+      "glyph": "paintbrush",
+      "title": "Opmaak zoals in Excel",
+      "text": "Getalnotaties, celstijlen, randen, opvullingen, samengevoegde cellen, Opmaak kopiëren/plakken en Voorwaardelijke opmaak met gegevensbalken, kleurenschalen en pictogrammensets. Celeigenschappen heeft dezelfde tabbladen als Excel: Getal, Uitlijning, Lettertype, Rand, Opvulling en Bescherming."
+    },
+    {
+      "glyph": "funnel",
+      "title": "Gegevens sorteren, filteren en opschonen",
+      "text": "Het tabblad Gegevens biedt Sorteren, Aangepast sorteren, Filteren, Dubbele waarden verwijderen, Tekst naar kolommen, Snel aanvullen, Gegevensvalidatie, Consolideren, Subtotaal, Groeperen en Doelzoeken. Met **Uit tekst/CSV** importeer je een tekstbestand. **Werkmappen samenvoegen** voegt de werkbladen van andere Excel-bestanden aan deze werkmap toe."
+    },
+    {
+      "glyph": "file-spreadsheet",
+      "title": "Grote CSV-bestanden",
+      "text": "Een CSV opent met zoveel rijen als een werkblad kan bevatten. Tekenset en scheidingsteken worden automatisch herkend; codes met voorloopnullen blijven tekst."
+    },
+    {
+      "glyph": "braces",
+      "title": "JSON en HTML",
+      "text": "Een `.json`-lijst met records open je als werkblad via Bestand › Openen met. Opslaan schrijft het terug als JSON. Opslaan als schrijft het actieve werkblad als JSON, CSV of TSV. HTML exporteren… maakt één webpagina met een tabel per werkblad. Zie [XLSX naar JSON](convert/xlsx-to-json) en [XLSX naar HTML](convert/xlsx-to-html)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Afdrukken en PDF exporteren",
+      "text": "Stel afdrukbereik, afdruktitels, marges, papierformaat en Aanpassen aan pagina in op het tabblad Pagina-indeling. De PDF bevat echte, selecteerbare tekst in de lettertypen van het werkblad."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Werkbladen en werkmappen beveiligen",
+      "text": "Blad beveiligen, Werkmap beveiligen en Bewerken van bereiken toestaan staan op het tabblad Controleren, met notities en opmerkingen."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Verborgen gegevens controleren en verwijderen",
+      "text": "**Bestand › Document controleren…** laat zien wat de werkmap behalve de zichtbare cellen bevat: de auteur en andere eigenschappen, opmerkingen, verborgen werkbladen, cellen in verborgen rijen en kolommen, koppelingen naar andere werkmappen, aangepaste XML en locatiegegevens in foto’s. Vink aan wat je wilt verwijderen en klik op Verwijderen voordat je de werkmap verstuurt. Een verborgen werkblad wordt alleen verwijderd als je het aanvinkt."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Afbeeldingen invoegen en achtergronden verwijderen",
+      "text": "Voeg afbeeldingen, pictogrammen, selectievakjes, tekstvakken, links, vergelijkingen en symbolen in. Klik met rechts op een afbeelding en kies **Achtergrond verwijderen**. **In één klik verwijderen** vindt het onderwerp met U²-Net, een AI-model dat op je apparaat draait. Met **Op kleur** verwijder je een gekozen kleur. Het model wordt eenmaal gedownload van de eigen site van GladOffice (ongeveer 5 MB) en bewaard voor offlinegebruik. **Afbeelding bewerken** opent de afbeelding in de [app Afbeelding](apps/image)."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI-assistent",
+      "text": "Nadat je de sleutel van je eigen AI-aanbieder toevoegt, verschijnen AI-controle en AI-analyse op Start en Vertalen op Controleren. De assistent, of een agent die je via MCP of de opdrachtregel koppelt, kan ook het schaalinterval van een grafiekas instellen, een reeks naar een secundaire as verplaatsen of een lineaire trendlijn toevoegen."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Afbeeldingen van andere sites",
+      "text": "Een `IMAGE()`-formule die naar een andere website verwijst toont een tijdelijke aanduiding. Een werkmap laat de app nooit iets van een andere site laden."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Opslaan en exporteren",
+      "paragraphs": [
+        "Als je een `.xlsx` opslaat, worden je bewerkingen in het oorspronkelijke bestand geschreven. Onderdelen die de app niet wijzigt, zoals grafieken die niet bewerkbaar zijn, blijven ongewijzigd. Opslaan eindigt met een compatibiliteitscontrole die herstelt wat Excel zou weigeren of repareren.",
+        "Een `.xls`- of `.ods`-bestand behoudt zijn formaat: Opslaan schrijft terug als `.xls` of `.ods`. Een `.csv` of `.tsv` bewaart ook in het eigen formaat. Als de werkmap meer dan waarden bevat, vraagt de app eerst of je het tekstformaat wilt behouden of als `.xlsx` wilt opslaan.",
+        "Een `.xlsm`-werkmap wordt met ongewijzigde macro's opgeslagen als `.xlsm`. GladOffice voert ze nooit uit."
+      ]
+    },
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "Een `.xlsb`-bestand opent als nieuwe `.xlsx`-kopie met alleen waarden, formules en datumnotaties. Andere opmaak gaat niet mee."
+        },
+        {
+          "text": "Als de documentconverter niet kan draaien, opent een `.xls`- of `.ods`-bestand als een nieuwe `.xlsx`-kopie met de waarden en datumnotaties. Een `.ods` behoudt zijn formules. De meeste formules in een `.xls` worden vervangen door hun waarden."
+        },
+        {
+          "text": "Afdrukken en PDF exporteren verwerken maximaal 50,000 cellen tegelijk; stel voor grotere werkbladen een Afdrukbereik in."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Werken mijn formules na het opslaan nog in Excel?",
+      "a": "Ja. Formules worden opgeslagen zoals Excel ze schrijft en dynamische matrixformules worden gemarkeerd zodat Excel ze laat overlopen."
+    },
+    {
+      "q": "Kan ik alle werkbladen naar één PDF exporteren?",
+      "a": "Exporteer elk werkblad en voeg de bestanden daarna samen met Combineren in de [app PDF](apps/pdf)."
+    },
+    {
+      "q": "Kan ik een CSV-bestand als platte tekst bekijken?",
+      "a": "Ja. Een `.csv` of `.tsv` opent standaard in de app Spreadsheet. Kies Bestand › Openen met en selecteer [Code en tekst](apps/text) om de ruwe tekst te bewerken."
+    }
+  ],
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
+}

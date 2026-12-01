@@ -1,0 +1,62 @@
+{
+  "title": "TS-bestand: TypeScript-code of video herkennen | GladOffice",
+  "description": "Een .ts-bestand is meestal TypeScript-broncode, maar kan ook MPEG-transportstreamvideo zijn. Ontdek wat je hebt en open TypeScript in je browser.",
+  "h1": "TS",
+  "name": "TypeScript",
+  "lead": "TypeScript is JavaScript met typen. Een `.ts`-bestand is de broncode als tekst; een compiler maakt er JavaScript van.",
+  "facts": [
+    {
+      "label": "Extensies",
+      "value": "`.ts`, `.tsx`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "Microsoft, eerste uitgave in 2012"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Broncode als platte tekst"
+    },
+    {
+      "label": "Dezelfde extensie",
+      "value": "MPEG-transportstreamvideo (`.ts`), een binair bestand"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een TS-bestand?",
+      "paragraphs": [
+        "TypeScript voegt typeaanduidingen, interfaces en enums toe aan JavaScript. Tools zoals `tsc` controleren de typen en verwijderen ze, zodat het resultaat overal draait waar JavaScript werkt. `.tsx`-bestanden bevatten TypeScript met JSX-tags, zoals React-componenten gebruiken.",
+        "Dezelfde extensie wordt gebruikt voor MPEG-transportstreamvideo, het formaat van tv-uitzendingen en veel recorders en streamingdownloads. Een `.ts`-videobestand is binair en vaak honderden megabytes groot, terwijl een TypeScript-bestand korte leesbare tekst is."
+      ]
+    },
+    {
+      "h2": "Wat Code en tekst met TypeScript doet",
+      "list": [
+        {
+          "text": "Toont de code met TypeScript-syntaxismarkering; `.tsx`-bestanden krijgen ook JSX-markering. De code wordt niet gecompileerd of uitgevoerd."
+        },
+        {
+          "text": "Weigert een `.ts`-bestand dat geen tekst is, zoals een transportstreamvideo, met de melding dat het geen tekstbestand is."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Opent en bewaart TypeScript-broncode met syntaxismarkering. `.ts`-videobestanden worden geweigerd."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom opent mijn .ts-video niet?",
+      "a": "GladOffice behandelt `.ts` als TypeScript. Een transportstreamvideo is binair, dus Code en tekst meldt dat het geen tekstbestand is. De [app Video](apps/video) opent geen `.ts`-video; zet deze eerst met een videotool om naar MP4."
+    },
+    {
+      "q": "Hoe zie ik of een .ts-bestand code of video is?",
+      "a": "Bekijk de grootte en inhoud. TypeScript is kleine tekst met woorden zoals `import`, `function` of `interface`; een video is meestal groot en ziet er in een teksteditor uit als willekeurige bytes."
+    }
+  ],
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
+}

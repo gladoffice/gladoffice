@@ -1,0 +1,98 @@
+{
+  "title": "Export a GladOffice design to JPG, small and sharp | GladOffice",
+  "description": "Save a .glad design, flyer or social post as a JPG image at 1x, 2x or 3x its size. Smaller than PNG and accepted everywhere. Free, no upload.",
+  "h1": "Export a design as JPG",
+  "lead": "Save a `.glad` design as a JPG image, the smallest image file that every site and device accepts.",
+  "app": "design",
+  "why": {
+    "h2": "Why export a design as JPG",
+    "text": "Some sites and forms accept only JPG, and a JPG of a photo-heavy design is much smaller than a PNG. It suits flyers, posters and posts with photographs.",
+    "src": ["general: JPEG compression and support, ITU T.81"]
+  },
+  "steps": [
+    {
+      "title": "Open your design",
+      "text": "Press **Open Design** on this page, then choose File › Open and pick the file, then go to the page you want.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts editors.design",
+        "packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen"
+      ]
+    },
+    {
+      "title": "Choose JPG",
+      "text": "Press **Export** and pick **JPG**. Set Quality to 1x, 2x or 3x, and Pages to **Current page** or **All**.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS jpeg, Quality, Pages"
+      ]
+    },
+    {
+      "title": "Export",
+      "text": "Press **Export** and choose where to save. One page gives a `.jpg`; with Pages set to **All**, every page goes into one ZIP.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport zipPictures",
+        "packages/artboard/src/export/images.ts (numbers padded to two digits)",
+        "docs/spec/conversions.md › 7. Slides and Design (As built: <name>-png.zip)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The page's own background colour, gradient or image.",
+      "src": ["docs/spec/editors.md › Design › Exports (A JPG shows the page's own background)"]
+    },
+    {
+      "text": "The page's size times 1, 2 or 3.",
+      "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"]
+    },
+    {
+      "text": "Text in GladOffice fonts and device fonts, drawn into the image.",
+      "src": ["docs/spec/fonts.md › Exports (PNG/JPG)"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG is lossy: the image is written at quality 0.92, which is hard to tell from the original but not identical.",
+      "src": [
+        "packages/artboard/src/export/rasterize.ts quality default 0.92",
+        "general: JPEG lossy compression, ITU T.81"
+      ]
+    },
+    {
+      "text": "JPG has no transparency. Anything the page leaves see-through becomes white.",
+      "src": [
+        "packages/artboard/src/export/rasterize.ts encode (flattened onto white paper)",
+        "docs/spec/editors.md › Design › Exports"
+      ]
+    },
+    {
+      "text": "Animations show their finished state.",
+      "src": ["packages/artboard/src/export/rasterize.ts"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I set the JPG compression?",
+      "a": "Not yet. The quality is fixed at 0.92; the Quality buttons choose the image size.",
+      "src": [
+        "packages/artboard/src/export/rasterize.ts quality",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
+      ]
+    },
+    {
+      "q": "How do I make the file smaller?",
+      "a": "Choose Quality 1x, which writes the page at its own size. You can also make the design smaller with File › Resize design before you export.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality",
+        "packages/artboard/src/components/toolbar/TopBar.svelte 'Resize design'"
+      ]
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/png-to-jpg",
+    "formats/glad",
+    "formats/jpg"
+  ]
+}

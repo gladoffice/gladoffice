@@ -483,7 +483,7 @@ export default {
   footerAbout: 'Perihal',
   footerLicenses: 'Lesen',
   footerStyles: 'Gaya',
-  footerKnowledge: 'Panduan',
+  footerHelp: 'Help',
   opensInNewTab: 'dibuka dalam tab baharu',
   installTitle: 'Pasang GladOffice',
   installIntro:

@@ -1,0 +1,91 @@
+{
+  "title": "WebP-bestand: openen en omzetten | GladOffice",
+  "description": "WebP is Googles afbeeldingsformaat voor het web, kleiner dan JPG en PNG en met transparantie. Ontdek de inhoud en bewerk of converteer WebP in je browser.",
+  "h1": "WebP",
+  "name": "WebP-afbeelding",
+  "lead": "WebP is een afbeeldingsformaat voor webpagina's. Het is meestal kleiner dan JPG of PNG bij vergelijkbare kwaliteit en kan transparantie en animatie behouden.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.webp`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`image/webp`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "Google"
+    },
+    {
+      "label": "Eerste uitgave",
+      "value": "2010"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Rasterafbeelding met of zonder verlies in een RIFF-container"
+    },
+    {
+      "label": "Standaard",
+      "value": "RFC 9649"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een WebP-bestand?",
+      "paragraphs": [
+        "WebP heeft twee modi. WebP met verlies is gebaseerd op de VP8-videocodec en vervangt JPG voor foto's. Verliesloze WebP vervangt PNG voor illustraties. Beide kunnen een alfakanaal bevatten en een WebP kan animatie bevatten zoals een GIF.",
+        "Veel websites leveren afbeeldingen als WebP om sneller te laden. Als je zo'n afbeelding opslaat, krijg je een `.webp`-bestand dat sommige oudere programma's en uploadformulieren niet accepteren."
+      ]
+    },
+    {
+      "h2": "Wat zit erin?",
+      "list": [
+        {
+          "text": "Een RIFF-header met de vier letters `WEBP`."
+        },
+        {
+          "text": "Een `VP8 `-blok voor gegevens met verlies of een `VP8L`-blok voor verliesloze gegevens, met 8 bits per kanaal."
+        },
+        {
+          "text": "In de uitgebreide vorm (`VP8X`): alfa, animatieframes, een kleurprofiel en EXIF- of XMP-metagegevens."
+        }
+      ]
+    },
+    {
+      "h2": "Wat de app Afbeelding met WebP doet",
+      "paragraphs": [
+        "De app Afbeelding opent WebP met de decoder van de browser en slaat het op met transparantie. Je kiest voor compressie met verlies op de ingestelde kwaliteit (90 als beginwaarde), of vinkt **Verliesvrij** aan om alle pixels te behouden. Geanimeerde WebP opent als frames met hun vertragingen en wordt weer als animatie opgeslagen. Bij een gewijzigde afbeelding worden EXIF- en XMP-metagegevens en het kleurprofiel niet weggeschreven.",
+        "WebP met verlies wordt geschreven door de eigen encoder van de browser. Chrome, Edge en Firefox hebben elk een encoder, dus het resultaat kan iets verschillen. Verliesvrije WebP gebruikt de encoder van GladOffice. Safari kan geen WebP schrijven. Daar staat WebP niet bij Opslaan als en wordt een bewerkte `.webp` als PNG naast het origineel opgeslagen."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opent en bewerkt stilstaande en geanimeerde WebP en slaat op met transparantie, met of zonder verlies. Slaat WebP op als PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP of ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Compressie", "Transparantie", "Animatie"],
+    "rows": [
+      {
+        "label": "WebP",
+        "cells": ["Met of zonder verlies", "Ja", "Ja"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Met verlies", "Nee", "Nee"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Verliesloos", "Ja", "Alleen als APNG"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["Met of zonder verlies", "Ja", "Ja"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/png", "formats/avif"]
+}

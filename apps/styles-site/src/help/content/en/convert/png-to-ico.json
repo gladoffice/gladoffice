@@ -1,0 +1,131 @@
+{
+  "title": "Convert PNG to ICO free, favicon in your browser | GladOffice",
+  "description": "Make a Windows icon or favicon (ICO) from a PNG on your own device, with 16, 32, 48 and 256 px sizes and transparency. Free, no upload, no account.",
+  "h1": "Convert PNG to ICO",
+  "lead": "Turn a logo or an image into an `.ico` file for a website favicon or a Windows icon.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert PNG to ICO",
+    "text": "Windows uses ICO files for program, folder and shortcut icons, and many websites still serve a `favicon.ico`. One ICO holds the same icon at several sizes, so each place can show the size that fits.",
+    "src": [
+      "general: ICO icon resources in Windows and favicon.ico on websites, Microsoft icon documentation and MDN"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the PNG",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.png` file.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
+        "packages/ui/src/strings-file-menu.ts open"
+      ]
+    },
+    {
+      "title": "Make it square if you like",
+      "text": "An icon is square. Use the Crop tool with the **Aspect ratio** 1:1 to choose the part you want; otherwise the whole image is fitted into the square.",
+      "src": [
+        "packages/image-editor/src/tools/crop.svelte.ts ASPECTS",
+        "packages/image-editor/src/locales/en.ts crop aspect",
+        "packages/image-editor/src/codec.ts icoBytes"
+      ]
+    },
+    {
+      "title": "Save as ICO",
+      "text": "Choose File › Save As…, pick **Windows Icon (.ico)** under **Save as type**, and choose where to save it.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_ico",
+        "packages/image-editor/src/shell.svelte.ts FORMATS (ico)",
+        "e2e/web/image-convert.spec.ts a picture saves as ICO and BMP"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparency: each size inside the ICO is stored as a PNG with its alpha channel.",
+      "src": [
+        "packages/image-editor/src/codec.ts icoBytes ICO_SIZES",
+        "packages/image-editor/src/formats/ico.ts encodeIco",
+        "docs/spec/image-editor.md › Full image editor › Formats (ICO out)",
+        "packages/image-editor/src/codec.ts encode (image/png, no white fill)"
+      ]
+    },
+    {
+      "text": "Four sizes in one file: 16, 32, 48 and 256 px.",
+      "src": [
+        "packages/image-editor/src/codec.ts icoBytes ICO_SIZES",
+        "packages/image-editor/src/formats/ico.ts encodeIco",
+        "docs/spec/image-editor.md › Full image editor › Formats (ICO out)",
+        "packages/image-editor/tests/formats2.test.ts ICO holds PNG pictures at 16, 32, 48 and 256"
+      ]
+    },
+    {
+      "text": "The shape of the image: it is scaled to fit each square, never stretched.",
+      "src": ["packages/image-editor/src/codec.ts icoBytes (fitted into its square)"]
+    },
+    {
+      "text": "Your edits, with all visible layers flattened into the icon.",
+      "src": ["packages/image-editor/src/codec.ts encodeLayers (flattened)"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "An image that is not square gets transparent bands above and below, or left and right.",
+      "src": ["packages/image-editor/src/codec.ts icoBytes (centred on a blank square)"]
+    },
+    {
+      "text": "Each size is a high-quality resize of the image. Fine detail and thin text are lost at 16 px, so a simple logo works best.",
+      "src": [
+        "packages/image-editor/src/codec.ts icoBytes resizePixels",
+        "packages/image-editor/src/size/resize.ts resizePixels"
+      ]
+    },
+    {
+      "text": "An image smaller than 256 px is enlarged for the 256 px size and looks soft there.",
+      "src": ["packages/image-editor/src/codec.ts icoBytes (k = size / longer side)"]
+    },
+    {
+      "text": "The sizes are fixed: you cannot add 24, 64 or 128 px, or leave a size out.",
+      "src": ["packages/image-editor/src/codec.ts ICO_SIZES"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Using the ICO as a favicon",
+      "paragraphs": [
+        "Name the file `favicon.ico` and put it in the top folder of your website, or point to it from your pages with a link whose `rel` is `icon`. Current browsers also accept a PNG as a favicon, but many tools still look for `favicon.ico` first."
+      ],
+      "src": [
+        "general: favicon.ico at the site root and link rel=icon, MDN and the HTML Living Standard"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does the ICO work on older Windows versions?",
+      "a": "The images are stored as PNG inside the ICO, which Windows Vista and later read. Windows XP and older programs that read only bitmap icons may not show it.",
+      "src": [
+        "packages/image-editor/src/codec.ts icoBytes ICO_SIZES",
+        "packages/image-editor/src/formats/ico.ts encodeIco",
+        "docs/spec/image-editor.md › Full image editor › Formats (ICO out)",
+        "general: PNG-compressed icon images supported since Windows Vista, Microsoft icon documentation"
+      ]
+    },
+    {
+      "q": "Can I open the ICO again and change it?",
+      "a": "Yes. The Image app opens an ICO as one image, the size your browser picks. For changes, keep your PNG and make a new ICO from it, so you start from the larger image.",
+      "src": [
+        "packages/image-editor/src/codec.ts decode createImageBitmap",
+        "apps/web/src/file-kind.ts picture (ico)"
+      ]
+    }
+  ],
+  "related": [
+    "convert/ico-to-png",
+    "convert/png-to-bmp",
+    "convert/svg-to-png",
+    "formats/png",
+    "formats/ico"
+  ]
+}

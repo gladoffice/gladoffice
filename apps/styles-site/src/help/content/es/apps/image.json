@@ -1,0 +1,220 @@
+{
+  "title": "Editor de imágenes gratis con capas en tu navegador | GladOffice",
+  "description": "Edita fotos con capas, selecciones, pinceles, retoque y curvas. Abre PSD, HEIC, TIFF y AVIF. Gratis, sin subir archivos ni cuenta; funciona sin conexión.",
+  "h1": "Edita fotos e imágenes en tu navegador, con capas",
+  "lead": "Abre una foto, una captura o un archivo Photoshop, edítalo con capas, selecciones, pinceles y retoque, y guárdalo como PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP o ICO.",
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
+  "glance": [
+    {
+      "label": "Se guarda como PNG",
+      "text": "`svg`, `heic`, `heif`, `jxl` y los archivos RAW de cámara (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) se abren, y Guardar escribe un PNG junto al original."
+    },
+    {
+      "label": "Imagen más grande",
+      "text": "4096 px en el lado más largo. Las imágenes mayores se reducen al abrirlas."
+    },
+    {
+      "label": "Imagen nueva",
+      "text": "La tarjeta inicial permite indicar el ancho y el alto (hasta 4096 px o con uno de los cinco ajustes preestablecidos) y elegir un fondo blanco o transparente."
+    },
+    {
+      "label": "Zoom",
+      "text": "Del 10 % al 3200 %. Ctrl+rueda o un pellizco ajusta el zoom en el puntero; Ctrl+= y Ctrl+− cambian el zoom por pasos, Ctrl+0 ajusta la imagen, Ctrl+Alt+0 ajusta el ancho y Ctrl+Alt+1 muestra el 100 %."
+    },
+    {
+      "label": "Deshacer",
+      "text": "El panel Historial muestra los últimos 100 pasos con sus nombres. Haz clic en uno para volver a ese punto."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layers",
+      "title": "Capas, máscaras y estilos de capa",
+      "text": "Añade, duplica, reordena, oculta, agrupa y combina capas, cada una con su propia opacidad y uno de los 16 modos de fusión. Puedes usar máscaras y capas de ajuste. **Estilo de capa** añade una sombra paralela, un contorno, un resplandor exterior o una superposición de color. El efecto se adapta a los cambios posteriores. El candado junto al icono del ojo impide cambiar los píxeles y la posición de la capa hasta que la desbloquees. Aunque esté bloqueada, puedes seleccionarla, ocultarla, cambiarle el nombre y moverla dentro de la lista. El formato PSD conserva el bloqueo. El modo de fusión y la opacidad de la capa se ajustan encima de la lista."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Selecciones",
+      "text": "Para seleccionar, tienes el rectángulo, la elipse, el lazo, el lazo poligonal, el lazo magnético, la selección por color y la selección rápida, además de Selección › Seleccionar sujeto. La herramienta Pluma dibuja un trazado que puedes convertir en selección, relleno o trazo. Shift añade a la selección y Alt resta. La selección se guarda en el historial: Deshacer y Rehacer recuperan el contorno junto con los píxeles. Cada selección nueva se puede deshacer por separado."
+    },
+    {
+      "glyph": "brush",
+      "title": "Pinceles y herramientas de pintura",
+      "text": "Pincel, borrador, dedo, bote de pintura, degradado, desenfocar, enfocar, sobreexponer y subexponer. La presión del lápiz cambia el tamaño del pincel. Al usar las herramientas de pincel, el puntero muestra su contorno al tamaño y al nivel de zoom actuales. Con **Suavizado**, el trazo sigue al puntero como si los uniera un hilo: la línea queda firme aunque te tiemble la mano. El valor inicial es del 10 %; al 0 %, pintas justo donde está el puntero. El trazo siempre empieza donde presionas y termina donde sueltas."
+    },
+    {
+      "glyph": "shapes",
+      "title": "Capas de forma",
+      "text": "El rectángulo, el rectángulo redondeado, la elipse, el polígono, la estrella, la línea y la flecha crean cada uno una nueva capa de forma con relleno y un trazo del grosor que elijas. Selecciona la capa para cambiar en cualquier momento el relleno, el trazo, el radio de las esquinas o el número de lados o puntas en la barra de opciones. Al mover, escalar o girar la forma, se vuelve a dibujar a partir de su contorno y no pierde nitidez. Con la pluma, **Crear forma** convierte un trazado en una capa de forma. Si una herramienta necesita pintar en una capa de forma o de texto, pide confirmación: una vez rasterizada la capa, ya no podrás editarla como forma o texto. **Capa › Rasterizar capa** la rasteriza de inmediato."
+    },
+    {
+      "glyph": "bandage",
+      "title": "Retoca y elimina objetos",
+      "text": "Tampón de clonar, Pincel corrector, Pincel corrector puntual, Parche y Relleno según el contenido. Selecciona una zona y Relleno según el contenido la reconstruye con la textura que la rodea, a resolución completa."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Relleno con IA para objetos y manchas",
+      "text": "Activa **IA** en las opciones de Relleno según el contenido o del Pincel corrector puntual. Luego selecciona o pinta sobre lo que quieras borrar. Un modelo integrado (MI-GAN) rellena la zona respetando las líneas y los bordes que la cruzan, que el relleno de textura podría cortar. Funciona bien en zonas pequeñas y medianas. Si rellenas una zona amplia en una foto grande, queda menos nítida: deja **IA** desactivada en ese caso."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Quita el fondo",
+      "text": "**Imagen › Quitar fondo…** abre un cuadro de diálogo. **Quitar con un clic** usa un modelo integrado (U²-Net) para detectar el sujeto y borrar el resto. **Por color** borra el color que selecciones con un clic, sin usar un modelo. El recorte conserva toda la resolución de la capa. **Seleccionar › Seleccionar sujeto** usa el mismo modelo, pero hace una selección en lugar de borrar."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Reconocer texto (OCR)",
+      "text": "**Imagen › Reconocer texto (OCR)…** lee el texto de la selección o de toda la imagen en uno de los 21 idiomas, con el inglés siempre incluido. Copia el resultado con un clic o usa **Añadir como capas de texto** para tener una capa de texto editable por línea, sobre el original. Se recuerda el idioma elegido y la herramienta OCR de PDF también lo usa de inicio."
+    },
+    {
+      "glyph": "move",
+      "title": "Mover y alinear capas",
+      "text": "Con la herramienta Mover, al presionar seleccionas la capa más alta que tenga un píxel visible bajo el puntero. Arrastra sin soltar para moverla. Mantén pulsada Ctrl (⌘ en Mac) para mover la capa activa en su lugar. Si hay una selección, al arrastrar mueves los píxeles seleccionados. Un contorno tenue señala la capa que seleccionarías con un clic. El contenido de la capa activa tiene un marco con tiradores: arrastra un lado o una esquina para cambiar su escala, o arrastra justo por fuera de una esquina para girarlo. Con Shift, el movimiento es horizontal, vertical o en un ángulo de 45°. Con Alt (Option en Mac), arrastras una copia. Haz doble clic en un texto para editarlo. Los seis botones de **Alinear** alinean la capa con la selección o, si no hay ninguna, con el lienzo."
+    },
+    {
+      "glyph": "clipboard-paste",
+      "title": "Pegar, desplazar la vista y usar las barras de desplazamiento",
+      "text": "La imagen que pegas se convierte en la capa activa. Si queda fuera de la vista, esta se desplaza para mostrarla. Lo que copias en este editor se pega en su posición original; **Edición › Pegar en la posición original** (Ctrl+Shift+V) conserva esas coordenadas en cualquier imagen. Las herramientas Mano y Zoom están en la barra inferior, junto a los controles de zoom. Puedes seguir seleccionándolas con H y Z. Si no se ve toda la imagen, aparecen barras de desplazamiento sobre el lienzo que indican dónde estás y te permiten mover la vista."
+    },
+    {
+      "glyph": "crop",
+      "title": "Recortar, girar, cambiar de tamaño y deformar",
+      "text": "Recorta con una proporción libre o fija y endereza la imagen hasta 45°. **Imagen › Girar con un ángulo personalizado…** gira la imagen el ángulo que elijas y amplía el lienzo para que quepa. Tamaño de imagen…, Tamaño de lienzo… y Ajustar lienzo al contenido permiten definir las dimensiones. Con la herramienta Mover, **Transformar** (Ctrl+Alt+Shift+T) cambia la escala de una capa y la gira tomando como referencia su propio contenido. Shift conserva las proporciones. Mantén pulsada Ctrl (⌘ en Mac) y arrastra una esquina para distorsionarla. Con **Deformar** puedes doblar la capa mediante una cuadrícula. Filtro › Licuar permite empujar, formar remolinos, contraer e inflar partes de la imagen."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Ajustes de color y filtros",
+      "text": "El menú Imagen ofrece brillo/contraste, tono/saturación, curvas, niveles, equilibrio de color, blanco y negro, filtro de fotografía, mezclador de canales, corrección selectiva, temperatura y matiz, HSL por color, umbral, mapa de degradado, invertir colores y desaturar, con vista previa en tiempo real. La mayoría también funcionan como capas de ajuste que puedes modificar después. El menú Filtro incluye desenfoques, máscara de enfoque, paso alto, ruido, mediana, pixelado, relieve y detección de bordes. En la barra de opciones y en los cuadros de diálogo de ajustes, filtros y estilo de capa, cada control deslizante con un número es un campo numérico que incluye la unidad. Escribe un valor o usa el control que aparece debajo mientras el campo está activo."
+    },
+    {
+      "glyph": "type",
+      "title": "Texto",
+      "text": "Haz clic para escribir en horizontal o de arriba abajo, con trazo y sombra. Selecciona algunos caracteres para cambiarles la fuente, el tamaño o el color, o aplicarles negrita, cursiva o subrayado. **Fuente** abre el mismo selector que el editor de gráficos vectoriales SVG: puedes buscar entre todas las fuentes de GladOffice y las de tu dispositivo. El cuadro de texto sigue abierto mientras cambias las opciones. El texto se convierte en una capa de texto que puedes volver a editar con la herramienta Texto, incluso después de cambiar su escala, girarla o voltearla."
+    },
+    {
+      "glyph": "film",
+      "title": "GIF, APNG y WebP animados",
+      "text": "La animación se abre como una tira de fotogramas debajo del lienzo, cada uno con su duración en ms. Reprodúcela, activa **Papel cebolla**, arrastra los fotogramas para reordenarlos, añade, omite o elimina fotogramas y configura el bucle. Las capas que están fuera de los fotogramas se ven en todos ellos. **Crear animación** convierte tus capas en fotogramas."
+    },
+    {
+      "glyph": "images",
+      "title": "Biblioteca de imágenes",
+      "text": "Con Archivo › Nuevo a partir de la biblioteca de imágenes… puedes buscar en la biblioteca de imágenes de GladOffice por tema, estilo o color, o explorar los grupos temáticos y abrir la imagen que elijas en una pestaña nueva. Tanto el botón **Biblioteca de imágenes** como Imagen › Insertar desde la biblioteca de imágenes permiten añadir una imagen como capa nueva."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Abrir archivos de Photoshop",
+      "list": [
+        {
+          "text": "Un archivo [PSD](formats/psd) se abre con sus capas, grupos, máscaras, modos de fusión y capas de ajuste. La capa activa es la que estaba seleccionada al guardar el archivo."
+        },
+        {
+          "text": "Las capas de texto de Photoshop se abren como texto editable. Cada fragmento conserva la fuente, el tamaño, la negrita, la cursiva, el subrayado y el color. Aunque hayas cambiado la escala del texto, lo hayas girado o volteado, se abre en su posición y sigue siendo editable."
+        },
+        {
+          "text": "Las capas de forma con relleno o trazo de color uniforme se abren como capas de forma. Los rectángulos, los rectángulos redondeados y las elipses conservan su tipo. Las demás formas se importan como trazados con el mismo aspecto."
+        },
+        {
+          "text": "Los efectos de sombra paralela, trazo, resplandor exterior y superposición de colores se abren como estilos de capa. Otros efectos, como la sombra interior, el bisel o la superposición de degradado, no se muestran y se pierden al guardar."
+        }
+      ]
+    },
+    {
+      "h2": "Guardar y exportar",
+      "list": [
+        {
+          "text": "Guardar como muestra las opciones del formato elegido y el tamaño del archivo resultante antes de guardarlo."
+        },
+        {
+          "text": "[PNG](formats/png) conserva la transparencia y no pierde información con Color completo. **Colores** permite reducir la paleta de 256 a 16 colores, con **Tramado** opcional. Una animación guardada como PNG se convierte en APNG."
+        },
+        {
+          "text": "[JPEG](formats/jpg), [WebP](formats/webp) y [AVIF](formats/avif) admiten una Calidad de 1 a 100, con un valor inicial de 90, o de 60 en AVIF. JPEG se guarda sobre un fondo blanco porque no admite transparencia. WebP tiene además la opción **Sin pérdida**."
+        },
+        {
+          "text": "AVIF y WebP sin pérdida se guardan con los codificadores de GladOffice en todos los navegadores. WebP con pérdida usa el codificador del navegador."
+        },
+        {
+          "text": "El formato [PSD](formats/psd) vuelve a guardar todos estos elementos: el texto como capas de texto de Photoshop y las formas como capas de forma vectoriales. Incluye una copia acoplada para otros programas. La sombra de un texto se guarda solo en sus píxeles, por lo que al volver a abrirlo ya no puedes ajustarla. Los demás formatos, salvo GIF, guardan la imagen tal como la ves, con las capas acopladas."
+        },
+        {
+          "text": "[GIF](formats/gif) conserva la duración de los fotogramas y el número de repeticiones de una animación, con entre 16 y 256 colores por fotograma y tramado opcional. Una imagen con capas normales se convierte en un GIF en bucle, con un fotograma por capa visible. Archivo › Exportar capas como imágenes… guarda todas las capas en PNG dentro de un ZIP."
+        },
+        {
+          "text": "[TIFF](formats/tiff) se guarda sin comprimir, salvo que elijas LZW o Deflate en **Compresión**."
+        },
+        {
+          "text": "[ICO](formats/ico) contiene la imagen a 16, 32, 48 y 256 px, ajustada a un cuadrado en cada tamaño. [BMP](formats/bmp) es de 32 bits sin comprimir. TGA es de 32 bits, o de 24 bits sin transparencia, con codificación por longitud de secuencias."
+        }
+      ]
+    },
+    {
+      "h2": "Con otras aplicaciones",
+      "list": [
+        {
+          "text": "**Editar imagen** abre el mismo editor al seleccionar una imagen en las aplicaciones Documento, Hoja de cálculo, Presentación, Diseño, Sitio web y aplicación y PDF. **Abrir en una pestaña nueva** pasa la edición a una pestaña de Imagen, donde Guardar devuelve la imagen a su sitio."
+        }
+      ]
+    },
+    {
+      "h2": "Compatibilidad del navegador",
+      "list": [
+        {
+          "text": "HEIC se abre en Safari y en Chrome o Edge en Windows o macOS. Firefox y la mayoría de los navegadores de Linux no pueden abrirlo."
+        },
+        {
+          "text": "Safari no tiene codificador WebP, por lo que Guardar como no ofrece WebP en ese navegador. Si editas un WebP, se guarda como PNG junto al original."
+        },
+        {
+          "text": "JPEG XL solo se abre si el navegador puede descodificarlo, como ocurre hoy con las versiones actuales de Safari, Chrome y Firefox."
+        },
+        {
+          "text": "El Relleno con IA y Quitar con un clic usan la tarjeta gráfica mediante WebGPU si el navegador lo admite. En otros casos usan WebAssembly, que es más lento."
+        }
+      ]
+    },
+    {
+      "h2": "Límites",
+      "list": [
+        {
+          "text": "El editor trabaja con 8 bits por canal de color. Un PNG, TIFF o PSD de 16 bits se abre con 8 bits."
+        },
+        {
+          "text": "Una imagen modificada se guarda solo con sus píxeles. No se escriben datos de cámara, ubicación ni perfiles de color. Una imagen sin modificar se guarda como estaba el archivo original."
+        },
+        {
+          "text": "Un AVIF animado se abre en su primer fotograma."
+        },
+        {
+          "text": "Un RAW de cámara se abre como la imagen de vista previa que la cámara guardó en él, no como los datos RAW completos; el editor lo indica."
+        },
+        {
+          "text": "Reconocer texto funciona mejor con texto impreso. Si es borroso, pequeño, manuscrito o está en un idioma distinto del elegido, los resultados serán peores."
+        }
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Próximamente se podrán abrir imágenes OpenEXR y Radiance HDR.",
+      "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Qué descargan Relleno con IA, Quitar fondo y Reconocer texto, y desde dónde?",
+      "a": "Cada herramienta descarga sus propios archivos desde el sitio de GladOffice la primera vez que la usas. Los guarda en tu dispositivo para funcionar sin conexión. Quitar con un clic descarga unos 5 MB (el modelo U²-Net de 2.4 MB y su entorno de ejecución); Relleno con IA, unos 14 MB para el modelo MI-GAN y el mismo entorno; y Reconocer texto, su motor y el archivo del idioma elegido, de unos 0.4 a 3 MB cada uno. Una barra de progreso muestra la descarga."
+    },
+    {
+      "q": "¿Necesitan las herramientas de IA una clave de un proveedor de IA?",
+      "a": "No. Relleno con IA, Quitar con un clic, Seleccionar sujeto y Reconocer texto ejecutan modelos integrados en GladOffice en tu dispositivo. El asistente de IA es independiente: solo funciona con tu propia clave de proveedor o con un agente que conectes, y permanece oculto hasta entonces."
+    },
+    {
+      "q": "¿Cuándo conviene usar Relleno con IA en lugar de Relleno según el contenido?",
+      "a": "Activa **IA** cuando el objeto que quieras borrar cruce líneas o bordes, por ejemplo, una persona delante de una cerca. Déjala desactivada si vas a rellenar zonas amplias con textura, como pasto o grava, o manchas pequeñas: el relleno con textura conserva toda la resolución en esos casos, mientras que el modelo trabaja en un cuadrado de 512 px de lado alrededor de la zona."
+    }
+  ],
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
+}

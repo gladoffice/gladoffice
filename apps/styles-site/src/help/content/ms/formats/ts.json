@@ -1,0 +1,62 @@
+{
+  "title": "Fail TS: bezakan kod TypeScript daripada video | GladOffice",
+  "description": "Fail .ts biasanya kod TypeScript, tetapi boleh juga video aliran pengangkutan MPEG. Kenal pasti jenis fail anda dan buka TypeScript dalam pelayar.",
+  "h1": "TS",
+  "name": "TypeScript",
+  "lead": "TypeScript ialah JavaScript dengan jenis. Fail `.ts` ialah kod sumbernya sebagai teks, dan pengkompil menukarnya kepada JavaScript.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.ts`, `.tsx`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Microsoft, mula dikeluarkan pada 2012"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Kod sumber sebagai teks biasa"
+    },
+    {
+      "label": "Sambungan yang sama",
+      "value": "Video aliran pengangkutan MPEG (`.ts`), fail binari"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail TS?",
+      "paragraphs": [
+        "TypeScript menambah anotasi jenis, antara muka dan enum pada JavaScript. Alat seperti `tsc` menyemak jenis dan membuangnya supaya hasilnya boleh berjalan di mana-mana JavaScript berjalan. Fail `.tsx` mengandungi TypeScript dengan tag JSX, seperti yang digunakan oleh komponen React.",
+        "Sambungan yang sama digunakan untuk video aliran pengangkutan MPEG, format siaran TV serta banyak perakam dan muat turun penstriman. Fail video `.ts` ialah binari, sering beratus-ratus megabait, manakala fail TypeScript ialah teks pendek yang boleh dibaca."
+      ]
+    },
+    {
+      "h2": "Cara Kod & Teks mengendalikan TypeScript",
+      "list": [
+        {
+          "text": "Memaparkan kod dengan serlahan TypeScript; fail `.tsx` turut mendapat serlahan JSX. Kod tidak dikompil atau dijalankan."
+        },
+        {
+          "text": "Menolak fail `.ts` yang bukan teks, seperti video aliran pengangkutan, dengan mesej bahawa ia bukan fail teks."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka dan menyimpan sumber TypeScript dengan serlahan. Fail video `.ts` ditolak."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapakah video .ts saya tidak boleh dibuka?",
+      "a": "GladOffice menganggap `.ts` sebagai TypeScript. Video aliran pengangkutan ialah binari, jadi Kod & Teks menyatakan ia bukan fail teks. [Aplikasi Video](apps/video) tidak membuka video `.ts`; tukar kepada MP4 dengan alat video dahulu."
+    },
+    {
+      "q": "Bagaimanakah saya boleh membezakan fail .ts kod dan video?",
+      "a": "Lihat saiz dan kandungannya. TypeScript ialah teks kecil dengan perkataan seperti `import`, `function` atau `interface`; video biasanya besar dan kelihatan seperti bait rawak dalam editor teks."
+    }
+  ],
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
+}

@@ -1,0 +1,127 @@
+{
+  "title": "Sửa bảng tính Excel và CSV miễn phí, ngoại tuyến | GladOffice",
+  "description": "Mở, sửa, lưu XLSX, XLS, ODS và CSV trong trình duyệt. Công thức, biểu đồ, PivotTable và xuất PDF. Không tải lên, không tài khoản, dùng ngoại tuyến.",
+  "h1": "Sửa bảng tính Excel, ODS và CSV trong trình duyệt",
+  "lead": "Làm việc với công thức, biểu đồ, bảng và PivotTable, rồi lưu lại vào cùng tệp hoặc xuất PDF, CSV hay TSV.",
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
+  "glance": [
+    {
+      "label": "Định dạng cũ",
+      "text": "`.xls` và `.ods` mở và lưu qua bộ chuyển đổi tài liệu khoảng 35 MB, tải khi dùng lần đầu hoặc cùng bản cài ngoại tuyến đầy đủ."
+    },
+    {
+      "label": "Kích thước trang tính",
+      "text": "Tối đa 1,048,576 hàng và 16,384 cột mỗi trang tính, như Excel. Tệp sổ làm việc tối đa 128 MiB."
+    },
+    {
+      "label": "Lần tải đầu",
+      "text": "Khoảng 13 MB khi bạn mở bảng tính lần đầu. Sau đó mở từ bộ nhớ đệm của trình duyệt."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "sigma",
+      "title": "Công thức tính lại",
+      "text": "Gõ công thức như trong Excel, gồm mảng động như FILTER, SORT và UNIQUE. Tab Công thức có Chèn hàm, Tính tổng tự động, Trình quản lý tên, Dò ô tiền nhiệm, Dò ô phụ thuộc và Cửa sổ theo dõi."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Biểu đồ và biểu đồ thu nhỏ",
+      "text": "Chèn biểu đồ cột, thanh, đường, vùng, tròn, phân tán, ra đa, vành khuyên hoặc kết hợp, hoặc dùng Biểu đồ đề xuất cho vùng chọn. Thẻ Thiết kế biểu đồ đổi loại, bố cục và màu. **Ngăn định dạng** đặt chú giải, nhãn dữ liệu, đường lưới và giá trị tối thiểu, tối đa của trục giá trị. Biểu đồ thu nhỏ hiển thị đường, cột hoặc thắng/thua trong một ô."
+    },
+    {
+      "glyph": "table",
+      "title": "Bảng và PivotTable",
+      "text": "Định dạng phạm vi thành bảng Excel, tạo PivotTable hoặc PivotChart từ vùng chọn, rồi lọc bằng bộ cắt và dòng thời gian."
+    },
+    {
+      "glyph": "paintbrush",
+      "title": "Định dạng như Excel",
+      "text": "Định dạng số, kiểu ô, đường viền, màu tô, ô gộp, Sao chép định dạng và Định dạng có điều kiện với thanh dữ liệu, thang màu và bộ biểu tượng. Định dạng ô có các thẻ như trong Excel: Số, Căn chỉnh, Phông chữ, Đường viền, Tô màu và Bảo vệ."
+    },
+    {
+      "glyph": "funnel",
+      "title": "Sắp xếp, lọc và làm sạch dữ liệu",
+      "text": "Thẻ Dữ liệu có Sắp xếp, Sắp xếp tùy chỉnh, Lọc, Xóa mục trùng, Tách văn bản thành cột, Điền nhanh, Xác thực dữ liệu, Hợp nhất, Tổng phụ, Nhóm và Tìm giá trị mục tiêu. **Từ văn bản/CSV** nhập tệp văn bản và **Gộp sổ làm việc** thêm các trang tính từ tệp Excel khác vào sổ hiện tại."
+    },
+    {
+      "glyph": "file-spreadsheet",
+      "title": "Tệp CSV lớn",
+      "text": "CSV mở với số hàng tối đa trang tính chứa được. Bộ ký tự và dấu phân cách được tự nhận diện; mã có số 0 đầu giữ dưới dạng văn bản."
+    },
+    {
+      "glyph": "braces",
+      "title": "JSON và HTML",
+      "text": "Danh sách bản ghi `.json` mở thành trang tính qua Tệp › Mở bằng; Lưu ghi lại dưới dạng JSON. Lưu dưới dạng ghi trang tính hiện hành thành JSON, CSV hoặc TSV. Xuất HTML… tạo một trang web có một bảng cho mỗi trang tính. Xem [XLSX sang JSON](convert/xlsx-to-json) và [XLSX sang HTML](convert/xlsx-to-html)."
+    },
+    {
+      "glyph": "printer",
+      "title": "In và xuất PDF",
+      "text": "Đặt vùng in, tiêu đề in, lề, khổ giấy và Thu phóng cho vừa trên tab Bố cục trang. PDF có văn bản thật có thể chọn, dùng phông của trang tính."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Bảo vệ trang tính và sổ làm việc",
+      "text": "Bảo vệ trang tính, Bảo vệ sổ làm việc và Cho phép chỉnh sửa các vùng nằm trên tab Xem lại, cùng ghi chú và nhận xét."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Kiểm tra và xóa dữ liệu ẩn",
+      "text": "**Tệp › Kiểm tra tài liệu…** liệt kê những gì sổ tính chứa ngoài các ô đang hiển thị: tên tác giả và các thuộc tính khác, chú thích, trang tính ẩn, các ô trong hàng và cột ẩn, liên kết đến sổ tính khác, XML tùy chỉnh và vị trí ghi trong ảnh. Trước khi gửi sổ tính, hãy chọn những mục cần bỏ rồi nhấn Xóa. Trang tính ẩn chỉ bị xóa nếu bạn đánh dấu trang đó."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Ảnh và xóa nền",
+      "text": "Chèn ảnh, biểu tượng, ô đánh dấu, hộp văn bản, liên kết, phương trình và ký hiệu. Bấm chuột phải vào ảnh rồi chọn **Xóa nền**. **Xóa bằng một lần bấm** dùng mô hình AI U²-Net chạy trên thiết bị để nhận diện chủ thể. **Theo màu** xóa màu bạn chọn. Mô hình khoảng 5 MB, tải một lần từ trang GladOffice rồi dùng được ngoại tuyến. **Chỉnh sửa ảnh** mở ảnh trong [ứng dụng Ảnh](apps/image)."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Trợ lý AI",
+      "text": "Sau khi thêm khóa của nhà cung cấp AI, Kiểm tra bằng AI và Phân tích bằng AI xuất hiện trong thẻ Trang chủ, còn Dịch trong thẻ Xem lại. Trợ lý hoặc tác nhân bạn kết nối qua MCP hay dòng lệnh còn có thể đặt bước chia trục, chuyển chuỗi dữ liệu sang trục phụ hoặc thêm đường xu hướng tuyến tính."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Ảnh từ trang khác",
+      "text": "Công thức `IMAGE()` trỏ đến trang web khác hiển thị khung giữ chỗ. Sổ làm việc không bao giờ khiến ứng dụng tải gì từ trang khác."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Lưu và xuất",
+      "paragraphs": [
+        "Khi lưu `.xlsx`, chỉnh sửa được ghi vào tệp gốc. Phần ứng dụng không thay đổi, như biểu đồ không sửa được, giữ nguyên. Lưu kết thúc bằng kiểm tra tương thích, sửa những gì Excel sẽ từ chối hoặc sửa chữa.",
+        "Tệp `.xls` hoặc `.ods` giữ định dạng: Lưu ghi lại thành `.xls` hoặc `.ods`. `.csv` và `.tsv` cũng lưu đúng định dạng gốc. Nếu sổ làm việc có nhiều hơn các giá trị, ứng dụng hỏi trước có giữ định dạng văn bản hay lưu thành `.xlsx`.",
+        "Sổ làm việc `.xlsm` được lưu thành `.xlsm` và giữ nguyên macro. GladOffice không bao giờ chạy chúng."
+      ]
+    },
+    {
+      "h2": "Giới hạn",
+      "list": [
+        {
+          "text": "`.xlsb` mở thành bản sao `.xlsx` mới chỉ với giá trị, công thức và định dạng ngày. Định dạng khác không đi kèm."
+        },
+        {
+          "text": "Khi bộ chuyển đổi tài liệu không chạy được, tệp `.xls` hoặc `.ods` mở dưới dạng bản sao `.xlsx` mới, giữ các giá trị và định dạng ngày. `.ods` giữ công thức; hầu hết công thức `.xls` chỉ giữ kết quả."
+        },
+        {
+          "text": "In và Xuất PDF nhận tối đa 50,000 ô một lần; đặt Vùng in cho trang tính lớn hơn."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Công thức có còn hoạt động trong Excel sau khi lưu không?",
+      "a": "Có. Công thức được lưu theo cách Excel ghi; công thức mảng động được đánh dấu để Excel trải kết quả."
+    },
+    {
+      "q": "Tôi có thể xuất mọi trang tính thành một PDF không?",
+      "a": "Xuất từng trang tính rồi nối các tệp bằng Gộp tệp trong [ứng dụng PDF](apps/pdf)."
+    },
+    {
+      "q": "Tôi có thể xem CSV dưới dạng văn bản thuần không?",
+      "a": "Có. `.csv` hoặc `.tsv` mặc định mở trong ứng dụng Bảng tính. Chọn Tệp › Mở bằng rồi [Mã và văn bản](apps/text) để sửa văn bản thô."
+    }
+  ],
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
+}

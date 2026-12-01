@@ -1,0 +1,85 @@
+{
+  "title": "Soubor FB2: co to je, otevření a převod | GladOffice",
+  "description": "FB2 (FictionBook) je formát e-knih XML běžný v Rusku a východní Evropě. Čtěte FB2 v prohlížeči a převeďte ho na EPUB, AZW3, PDF či Word.",
+  "h1": "FB2",
+  "name": "FictionBook 2",
+  "lead": "FB2 je formát e-knih zapsaný jako jeden soubor XML s obrázky uloženými uvnitř. Je rozšířený u ruských a dalších východoevropských knih.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.fb2`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/x-fictionbook+xml`"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Jeden dokument XML popisující strukturu knihy"
+    },
+    {
+      "label": "Obrázky",
+      "value": "Uložené uvnitř souboru jako text Base64"
+    },
+    {
+      "label": "Často zabalené jako",
+      "value": "`.fb2.zip` nebo `.fbz`"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor FB2",
+      "paragraphs": [
+        "FictionBook popisuje, čím je každá část knihy, spíše než jak vypadá: titulní blok s autorem, žánrem a anotací, oddíly, nadpisy, odstavce, básně, motta, citace a poznámky. Čtecí aplikace volí písma a rozvržení.",
+        "Protože celá kniha včetně obrázků tvoří jeden soubor XML, FB2 se snadno vytváří a kontroluje běžnými nástroji. Starší soubory často používají kódovou stránku cyrilice, například windows-1251, místo UTF-8."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice pracuje s FB2",
+      "list": [
+        {
+          "text": "Čte knihu v [aplikaci E-kniha](apps/ebook), i když XML deklaruje jinou kódovou stránku než UTF-8."
+        },
+        {
+          "text": "Ukládá ji jako EPUB, AZW3, PDF či DOCX přes Soubor › Uložit jako… s názvem, autory, jazykem a obrázky uloženými v souboru."
+        },
+        {
+          "text": "Otevírá jen soubory `.fb2`. Nejprve rozbalte `.fb2.zip` v [aplikaci Archiv](apps/archive); `.fbz` přejmenujte na příponu `.zip`, aby se v ní otevřel."
+        },
+        {
+          "text": "GladOffice nezapisuje FB2."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "Čte knihu s obsahem, záložkami, zvýrazněními a poznámkami a ukládá ji jako EPUB, AZW3, PDF či DOCX."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Uvnitř", "Obrázky", "Stylování"],
+    "rows": [
+      {
+        "label": "FB2",
+        "cells": ["Jeden soubor XML", "Base64 uvnitř XML", "Ponecháno čtecí aplikaci"]
+      },
+      {
+        "label": "EPUB",
+        "cells": ["ZIP souborů XHTML", "Samostatné soubory", "Vlastní CSS knihy"]
+      },
+      {
+        "label": "AZW3",
+        "cells": ["Databáze Palm", "Samostatné záznamy", "Vlastní CSS knihy"]
+      }
+    ]
+  },
+  "related": ["formats/epub", "formats/mobi", "formats/azw3"],
+  "faq": [
+    {
+      "q": "Proč je text v cyrilici v jiných programech nečitelný?",
+      "a": "Starší FB2 používají kódovou stránku cyrilice, například windows-1251, a uvádějí ji na prvním řádku. Program, který ji ignoruje, zobrazí nesprávná písmena. GladOffice čte deklarovanou kódovou stránku a ukládá EPUB v UTF-8."
+    }
+  ]
+}

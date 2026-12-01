@@ -1,0 +1,94 @@
+{
+  "title": "Soubor TTF: co je písmo TrueType a jak ho otevřít | GladOffice",
+  "description": "TTF je formát písem TrueType pro Windows, macOS a Linux. Zjistěte, co obsahuje, prohlédněte každý glyf zdarma v prohlížeči a převeďte TTF na WOFF2.",
+  "h1": "TTF",
+  "name": "Písmo TrueType",
+  "lead": "Soubor TTF je počítačové písmo s obrysy TrueType. Nainstaluje ho každý běžný operační systém a vykreslí ho i prohlížeče.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.ttf`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`font/ttf`"
+    },
+    {
+      "label": "Autor",
+      "value": "Apple, později také vyvíjený Microsoftem"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Písmo sfnt: adresář tabulek s obrysy glyfů kreslenými kvadratickými křivkami"
+    },
+    {
+      "label": "Standard",
+      "value": "Součást OpenType a ISO/IEC 14496-22 (Open Font Format)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor TTF",
+      "paragraphs": [
+        "TrueType je formát obrysových písem, který Apple vytvořil a dodával na Macu od počátku 90. let a Microsoft převzal pro Windows. Soubor TTF obsahuje tvary písmen jako křivky, takže text zůstává ostrý v každé velikosti.",
+        "Většina písem nainstalovaných ve Windows a mnoho stažených bezplatných písem jsou soubory TTF. Fungují i na macOS, Linuxu, Androidu a iOS."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "`glyf` a `loca`: obrys každého glyfu a místo jeho začátku."
+        },
+        {
+          "text": "`cmap`: který znak odpovídá kterému glyfu."
+        },
+        {
+          "text": "`name`: rodina, styl, verze, návrhář a licenční texty."
+        },
+        {
+          "text": "`head`, `hhea`, `hmtx`, `maxp`, `OS/2`, `post`: velikosti, rozestupy a počet glyfů."
+        },
+        {
+          "text": "Volitelné tabulky jako `GSUB` a `GPOS` pro ligatury a kerning a `fvar` a `gvar` ve variabilním písmu."
+        }
+      ]
+    },
+    {
+      "h2": "TTF na webu",
+      "paragraphs": [
+        "Prohlížeče mohou načíst TTF pomocí `@font-face`, ale soubor není komprimovaný. Pro web ho převeďte na WOFF2, který čte každý současný prohlížeč a je mnohem menší. Viz [TTF na WOFF2](convert/ttf-to-woff2)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Zobrazuje názvy písma, licenci, glyfy a variabilní osy, vykresluje ukázku v sedmi velikostech a ukládá ho jako WOFF2."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Obrysy", "Komprimovaný", "Vhodné pro"],
+    "rows": [
+      {
+        "label": "TTF",
+        "cells": ["TrueType (kvadratické křivky)", "Ne", "Instalace na počítač"]
+      },
+      {
+        "label": "OTF",
+        "cells": ["CFF (kubické křivky) nebo TrueType", "Ne", "Instalace na počítač, tisk"]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["Obojí, uvnitř webového obalu", "Ano, Brotli", "Weby"]
+      }
+    ]
+  },
+  "related": ["formats/otf", "formats/woff2", "formats/woff"],
+  "faq": [
+    {
+      "q": "Proč se můj soubor TTF neotevře?",
+      "a": "Písmo je buď poškozené a aplikace oznámí „Písmo je poškozené a nelze ho načíst.“, nebo soubor vůbec není písmem: „Tento soubor není písmo, které GladOffice umí načíst.“ Kolekci písem nazvanou `.ttf` aplikace otevře a zobrazí první písmo, které obsahuje."
+    }
+  ]
+}

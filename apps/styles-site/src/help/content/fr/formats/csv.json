@@ -1,0 +1,100 @@
+{
+  "title": "Fichier CSV : le comprendre et le convertir | GladOffice",
+  "description": "CSV est du texte, une ligne par enregistrement et des virgules entre champs. Ouvrez et modifiez de gros CSV dans le navigateur, puis enregistrez en XLSX ou PDF.",
+  "h1": "CSV",
+  "name": "Valeurs séparées par des virgules",
+  "lead": "CSV est le format de tableau le plus simple : texte brut, une ligne par rangée, champs séparés par des virgules. Presque tous les programmes savent le lire et l’écrire.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.csv`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`text/csv`"
+    },
+    {
+      "label": "Norme",
+      "value": "RFC 4180 (2005) décrit la forme courante"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Texte brut"
+    },
+    {
+      "label": "Contenu",
+      "value": "Un tableau de valeurs, sans mise en forme ni formules"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier CSV ?",
+      "paragraphs": [
+        "Chaque ligne d’un CSV est une rangée, et les virgules séparent les champs. Un champ contenant une virgule, un guillemet ou un saut de ligne est placé entre guillemets doubles ; un guillemet à l’intérieur est doublé.",
+        "Il n’existe pas de norme CSV unique. RFC 4180 décrit la forme courante, mais les programmes diffèrent par le séparateur (un point-virgule dans de nombreuses versions européennes d’Excel), le jeu de caractères et les fins de ligne."
+      ]
+    },
+    {
+      "h2": "Comment GladOffice lit un CSV",
+      "list": [
+        {
+          "text": "Le séparateur est détecté automatiquement : virgule, point-virgule ou tabulation. Une première ligne `sep=;`, écrite par Excel, l’indique directement."
+        },
+        {
+          "text": "Le jeu de caractères est détecté dans le premier mégaoctet : marque d’ordre des octets, UTF-8 ou UTF-16, puis GB18030, Shift_JIS, Big5, EUC-KR ou Windows-1252."
+        },
+        {
+          "text": "Les nombres simples deviennent des nombres. Les zéros initiaux (`007`), un signe `+` et les entiers de plus de 15 chiffres restent du texte, pour préserver codes, téléphones et identifiants. Les dates restent du texte."
+        },
+        {
+          "text": "Jusqu’à 1,048,576 lignes et 16,384 colonnes s’ouvrent, comme dans Excel. Si le fichier est plus long, l’application ouvre les premières lignes et le signale."
+        }
+      ]
+    },
+    {
+      "h2": "Comment GladOffice enregistre un CSV",
+      "paragraphs": [
+        "Enregistrer réécrit le fichier en CSV : les valeurs affichées de la feuille active, en UTF-8 avec marque d’ordre des octets et fins de ligne Windows, correctement lues par Excel. Si le classeur contient plus que des valeurs simples (formules, mise en forme, autres feuilles), l’application demande d’abord s’il faut garder CSV ou enregistrer en `.xlsx`.",
+        "Données › À partir d’un fichier texte/CSV importe un CSV dans la sélection active d’un autre classeur, jusqu’à 50,000 cellules."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Ouvre un CSV comme feuille, le réenregistre en CSV, l’enregistre en `.xlsx`, JSON, `.xls` ou `.ods`, et exporte en PDF, TSV ou page web. Fichier › Ouvrir avec › Code et texte affiche le texte brut."
+    },
+    {
+      "app": "text",
+      "text": "Via Fichier › Ouvrir avec › Code et texte : modifie le texte brut à côté d’un aperçu tabulaire des 2,000 premières lignes (CSV à points-virgules compris), lit les anciens encodages comme Windows-1252 ou Shift-JIS et convertit en JSON, YAML ou XML avec Fichier › Enregistrer sous…. Voir [CSV en JSON](convert/csv-to-json)."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Séparateur", "Mise en forme et formules", "Tableaux par fichier"],
+    "rows": [
+      {
+        "label": "CSV",
+        "cells": ["Virgule (parfois point-virgule)", "Non", "Un"]
+      },
+      {
+        "label": "TSV",
+        "cells": ["Tabulation", "Non", "Un"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Aucun, un ZIP de XML", "Oui", "Plusieurs"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Pourquoi mes lettres accentuées sont-elles incorrectes à l’ouverture d’un CSV ?",
+      "a": "Le fichier a été écrit dans un jeu de caractères et lu dans un autre. GladOffice examine le premier mégaoctet et choisit la meilleure correspondance ; si d’anciens jeux obtiennent le même score, il privilégie celui de la langue de votre interface, comme Shift_JIS pour le japonais."
+    },
+    {
+      "q": "Comment ouvrir un CSV trop gros pour mon tableur ?",
+      "a": "L’application Feuille de calcul ouvre jusqu’à 1,048,576 lignes par feuille. À titre indicatif, un CSV de 45 Mo contenant un million de lignes affichait ses premières cellules après 6 à 8 secondes dans Chrome."
+    }
+  ],
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
+}

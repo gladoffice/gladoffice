@@ -1,0 +1,130 @@
+{
+  "title": "MIDI file (.mid): what it is and how to open it | GladOffice",
+  "description": "A MIDI file stores notes to play, not recorded sound. See what is inside a .mid file, view it as sheet music in your browser and convert it to MP3, WAV or PDF.",
+  "h1": "MID",
+  "name": "Standard MIDI File",
+  "lead": "A MIDI file is a list of musical events: which note starts, how hard, and when it stops. It holds no recorded sound, so it is small and any synthesizer can play it.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.mid`, also `.midi`",
+      "src": ["apps/web/src/file-kind.ts music aliases"]
+    },
+    {
+      "label": "Media type",
+      "value": "`audio/midi`",
+      "src": ["apps/web/src/file-kind.ts MIME table"]
+    },
+    {
+      "label": "Made by",
+      "value": "The MIDI Manufacturers Association, now The MIDI Association",
+      "src": ["general: Standard MIDI Files specification, The MIDI Association"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Binary: a header chunk and one or more track chunks of timed events",
+      "src": ["general: Standard MIDI Files specification"]
+    },
+    {
+      "label": "GladOffice reads",
+      "value": "Types 0 and 1 with beat-based timing",
+      "src": ["docs/spec/music.md › MIDI"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a MIDI file is",
+      "paragraphs": [
+        "MIDI is the language electronic instruments and computers use to talk about music. A Standard MIDI File saves those messages with their times, so a song can be played back on a keyboard, in a sequencer or by a software synthesizer.",
+        "Because it stores events instead of sound, a three-minute song is often only a few kilobytes. How it sounds depends on the instrument that plays it: the same file sounds different on two synthesizers."
+      ],
+      "src": ["general: MIDI 1.0 and Standard MIDI Files specifications, The MIDI Association"]
+    },
+    {
+      "h2": "What is inside",
+      "list": [
+        {
+          "text": "Note-on and note-off events with a key number from 0 to 127 and a velocity, on one of 16 channels. Channel 10 is for drums in General MIDI.",
+          "src": ["general: MIDI 1.0 specification and General MIDI 1"]
+        },
+        {
+          "text": "Program changes that choose an instrument, controllers such as the sustain pedal, and pitch bend.",
+          "src": ["general: MIDI 1.0 specification"]
+        },
+        {
+          "text": "Meta events for tempo, time signature, key signature and track names.",
+          "src": ["general: Standard MIDI Files specification"]
+        },
+        {
+          "text": "Type 0 puts everything in one track, type 1 has several tracks played together, and type 2 holds independent patterns.",
+          "src": ["general: Standard MIDI Files specification"]
+        }
+      ]
+    },
+    {
+      "h2": "What a MIDI file does not hold",
+      "paragraphs": [
+        "MIDI has no note spelling, so it cannot tell F sharp from G flat. It has no beams, slurs, clefs or note lengths as written, and often no key signature. A recorded performance is not on a grid either: notes start a little early or late.",
+        "To show MIDI as sheet music, a program has to guess these things. The Music & Scores app places notes on a 16th-note or 16th-triplet grid, spells them from the key and lists every note it moved in a conversion report."
+      ],
+      "src": [
+        "general: Standard MIDI Files specification",
+        "docs/spec/music.md › MIDI",
+        "packages/music-core/src/theory.ts spell"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Shows the MIDI file as a score you can play and edit, and exports it as MIDI, MusicXML, ABC, audio or a PDF score.",
+      "src": [
+        "apps/music/src/mount.svelte.ts importScore",
+        "apps/music/src/MusicEditor.svelte FileMenu extraItems"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Holds", "Size", "Sounds the same everywhere"],
+    "rows": [
+      {
+        "label": "MIDI",
+        "cells": ["Notes to play", "Very small", "No, it depends on the synthesizer"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": ["The written score", "Medium", "No, it depends on the player"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["Recorded sound, compressed", "Large", "Yes"]
+      },
+      {
+        "label": "WAV",
+        "cells": ["Recorded sound, uncompressed", "Very large", "Yes"]
+      }
+    ],
+    "src": ["general: MIDI, MusicXML, MP3 and WAV specifications"]
+  },
+  "faq": [
+    {
+      "q": "Why does my MIDI file sound different in GladOffice?",
+      "a": "A MIDI file names instruments by General MIDI number but carries no sound. GladOffice plays it with its own synthesizer and maps each program to one of its voices, so it will not match another player's sound bank.",
+      "src": [
+        "docs/spec/music.md › MIDI",
+        "packages/music-core/src/interchange/gm.ts presetForProgram"
+      ]
+    },
+    {
+      "q": "Is .midi different from .mid?",
+      "a": "No, it is the same format under another name. A score opened from a `.midi` file is exported back as `.midi`.",
+      "src": ["apps/web/src/file-kind.ts music aliases", "docs/spec/music.md › Editor wiring"]
+    },
+    {
+      "q": "Which MIDI files can GladOffice not open?",
+      "a": "Type 2 files and files timed in SMPTE frames are refused with a message. So are files with more than 200,000 notes, or more than 64 tracks; split those first.",
+      "src": ["docs/spec/music.md › MIDI"]
+    }
+  ],
+  "related": ["formats/musicxml", "formats/abc", "formats/mp3", "formats/wav"]
+}

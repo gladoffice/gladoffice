@@ -1,0 +1,82 @@
+{
+  "title": "Soubor WOFF2: komprimované webové písmo a otevření | GladOffice",
+  "description": "WOFF2 je webové písmo, které prohlížeče načítají nejrychleji: TrueType či OpenType komprimovaný Brotli. Otevřete WOFF2 zdarma v prohlížeči a převeďte na TTF.",
+  "h1": "WOFF2",
+  "name": "Web Open Font Format 2.0",
+  "lead": "Soubor WOFF2 je písmo TrueType nebo OpenType komprimované Brotli pro web. Dnes ho poskytuje většina webů.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.woff2`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`font/woff2`"
+    },
+    {
+      "label": "Autor",
+      "value": "W3C Web Fonts Working Group, z práce společnosti Google"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Tabulky písma sfnt v jednom proudu Brotli s volitelnými transformacemi tabulek obrysů"
+    },
+    {
+      "label": "Standard",
+      "value": "Doporučení W3C (2018)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor WOFF2",
+      "paragraphs": [
+        "WOFF2 obsahuje stejné písmo jako TTF či OTF, zabalené úsporněji než WOFF. Všechny tabulky jsou v jednom proudu Brotli a tabulky obrysů `glyf` a `loca` se před kompresí obvykle přepisují do úsporné podoby. Prohlížeč oba kroky obrátí a získá funkční písmo.",
+        "WOFF2 čte každý současný prohlížeč. Operační systémy ho neinstalují, takže pro použití písma WOFF2 v počítačovém programu ho převedete zpět na TTF či OTF."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice čte a zapisuje WOFF2",
+      "list": [
+        {
+          "text": "Čtení využívá vlastní dekodér WOFF2 v GladOffice, který obnoví transformované tabulky `glyf` a `loca`. Načte se s prvním otevřeným WOFF2."
+        },
+        {
+          "text": "WOFF2 s volitelnou transformací `hmtx` nebo s kolekcí písem nelze otevřít."
+        },
+        {
+          "text": "Zápis využívá vlastní zapisovač WOFF2 a kompresor Brotli v GladOffice, načítané až při Uložit jako WOFF2. Ukládá každou tabulku bez transformace, takže soubory jsou platné, ale větší než z kodéru společnosti Google."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Dekóduje WOFF2, zobrazuje názvy písma, licenci, glyfy a variabilní osy a ukládá ho jako TTF či OTF pro počítač."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Komprese", "Pro"],
+    "rows": [
+      {
+        "label": "WOFF2",
+        "cells": ["Brotli a transformace obrysů", "Dnešní weby"]
+      },
+      {
+        "label": "WOFF",
+        "cells": ["zlib, po tabulkách", "Starší weby, záložní možnost"]
+      },
+      {
+        "label": "TTF nebo OTF",
+        "cells": ["Žádné", "Instalace na počítač"]
+      }
+    ]
+  },
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
+  "faq": [
+    {
+      "q": "Je písmo získané z WOFF2 stejné jako originál?",
+      "a": "Má stejné glyfy a tabulky. Pokud byly obrysy transformovány, obnovené tabulky `glyf` a `loca` se mohou od původního souboru lišit v bajtech, ale kreslí stejné tvary."
+    }
+  ]
+}

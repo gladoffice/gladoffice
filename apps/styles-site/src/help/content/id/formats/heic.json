@@ -1,0 +1,103 @@
+{
+  "title": "Berkas HEIC: cara membuka foto di mana saja | GladOffice",
+  "description": "HEIC adalah format foto iPhone. Kenali alasan banyak komputer tidak membukanya, browser yang mendukung, dan cara mengonversi HEIC ke JPG atau PNG.",
+  "h1": "HEIC",
+  "name": "High Efficiency Image File Format (HEIF) dengan HEVC",
+  "lead": "HEIC adalah format penyimpanan foto iPhone dan iPad. Berkasnya sekitar separuh ukuran JPG dengan kualitas serupa, tetapi banyak komputer dan situs tidak dapat membukanya.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.heic`, `.heif`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`image/heic`, `image/heif`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "MPEG (ISO/IEC JTC 1/SC 29); Apple menjadikannya bawaan iPhone"
+    },
+    {
+      "label": "Di iPhone sejak",
+      "value": "iOS 11, 2017"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Gambar terkompresi HEVC dalam wadah media dasar ISO"
+    },
+    {
+      "label": "Standar",
+      "value": "ISO/IEC 23008-12"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas HEIC",
+      "paragraphs": [
+        "HEIF adalah wadah gambar, dan HEIC adalah HEIF dengan gambar terkompresi HEVC, codec video H.265. Foto iPhone biasanya disimpan sebagai kisi ubin yang membentuk gambar utuh, ditambah gambar mini, data EXIF, serta terkadang peta kedalaman atau gambar tambahan.",
+        "HEVC dilindungi paten, sehingga tidak semua sistem menyertakan decoder. Perangkat Apple membuka HEIC di seluruh sistem. Windows memerlukan ekstensi; sebagian besar sistem Linux dan Firefox tidak memilikinya."
+      ]
+    },
+    {
+      "h2": "Browser yang dapat membuka HEIC",
+      "paragraphs": [
+        "Safari membuka HEIC secara langsung. Di Chrome dan Edge pada Windows dan macOS, aplikasi Gambar membaca wadah HEIC dengan pembacanya sendiri, lalu mengirim ubin ke decoder video browser yang memakai dukungan HEVC sistem. Firefox dan sebagian besar browser Linux tidak dapat membukanya; aplikasi Gambar memberi tahu: \"Buka gambar di Safari, atau di Chrome atau Edge pada Windows atau macOS.\"",
+        "GladOffice tidak menyertakan decoder HEVC sendiri. Decoder yang tersedia berlisensi LGPL, yang tidak disertakan proyek ini."
+      ]
+    },
+    {
+      "h2": "Cara aplikasi Gambar menangani HEIC",
+      "list": [
+        {
+          "text": "Membuka gambar utama dalam ukuran penuh hingga 4096 px pada sisi terpanjang, dengan ubin digabung serta rotasi, pencerminan, dan pemangkasan foto diterapkan."
+        },
+        {
+          "text": "Tidak menulis HEIC. Simpan menulis PNG di samping berkas asli; File › Simpan Sebagai… menawarkan JPEG dan format lain."
+        },
+        {
+          "text": "Data EXIF seperti tanggal, kamera, dan lokasi tidak ditulis ke berkas baru."
+        },
+        {
+          "text": "Gerakan Live Photo, peta kedalaman, dan gambar lain dalam berkas tidak dibuka."
+        },
+        {
+          "text": "Gambar diedit pada 8 bit per kanal, sehingga HDR dan gamut warna lebar tidak dipertahankan."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Membuka HEIC di Safari, serta Chrome atau Edge pada Windows atau macOS, dan menyimpan sebagai PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP, atau ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Codec", "Ukuran untuk foto yang sama", "Dibuka di"],
+    "rows": [
+      {
+        "label": "HEIC",
+        "cells": ["HEVC", "Sekitar separuh JPG", "Perangkat Apple, Safari, beberapa sistem"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["JPEG", "Acuan", "Semua perangkat dan aplikasi"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["AV1", "Sekitar separuh JPG atau lebih kecil", "Browser terkini"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bagaimana agar iPhone tidak mengambil foto HEIC?",
+      "a": "Di iPhone, buka Pengaturan › Kamera › Format, lalu pilih Paling Kompatibel. Foto baru kemudian disimpan sebagai JPG."
+    },
+    {
+      "q": "Bisakah saya membuka HEIC dari pengelola berkas?",
+      "a": "Bisa, setelah GladOffice dipasang sebagai aplikasi web: aplikasi mendaftarkan `.heic` dan `.heif` agar Anda dapat membukanya dengan GladOffice."
+    }
+  ],
+  "related": ["formats/jpg", "formats/avif", "formats/png"]
+}

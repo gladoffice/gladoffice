@@ -1,0 +1,117 @@
+{
+  "title": "Arquivo MP3: o que é e como abrir ou converter | GladOffice",
+  "description": "MP3 é o formato de áudio com perdas mais reproduzido. Veja o conteúdo, edite MP3 grátis no navegador e converta em WAV, FLAC, M4A ou Ogg Opus.",
+  "h1": "MP3",
+  "name": "MPEG-1 Audio Layer III",
+  "lead": "MP3 é áudio comprimido que toca em quase todos os dispositivos. Economiza espaço omitindo sons menos percebidos, então parte do detalhe é perdida de vez.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.mp3`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`audio/mpeg`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Moving Image Experts Group (MPEG), com Fraunhofer IIS"
+    },
+    {
+      "label": "Padrão",
+      "value": "ISO/IEC 11172-3 e ISO/IEC 13818-3"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Áudio comprimido com perdas, fluxo de quadros curtos"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo MP3",
+      "paragraphs": [
+        "MP3 contém som comprimido com um modelo da audição humana. Sons baixos próximos a sons altos e frequências muito altas são armazenados com menos detalhes ou omitidos. A 128 a 192 kbit/s, MP3 tem cerca de um sétimo a um décimo primeiro do tamanho do mesmo som em áudio de CD, que precisa de 1,411 kbit/s.",
+        "A perda é permanente. Converter MP3 em WAV ou FLAC não recupera detalhes ausentes, e cada nova codificação MP3 perde um pouco mais."
+      ]
+    },
+    {
+      "h2": "O que há dentro",
+      "list": [
+        {
+          "text": "Série de quadros, cada um com um pequeno cabeçalho que informa taxa de bits, taxa de amostragem e modo de canais."
+        },
+        {
+          "text": "Frequentemente uma tag ID3 com título, artista, álbum e capa, no início do arquivo (ID3v2) ou no final (ID3v1)."
+        },
+        {
+          "text": "Às vezes, um quadro informativo no início com duração e atraso do codificador, para reprodução sem intervalos."
+        }
+      ]
+    },
+    {
+      "h2": "O que o GladOffice grava como MP3",
+      "paragraphs": [
+        "O aplicativo Áudio grava MP3 estéreo com a taxa de bits constante escolhida em Salvar como, de 96 a 320 kbit/s (inicialmente 192), a 32, 44,1 ou 48 kHz. Áudio com outra taxa de amostragem é convertido antes para 48 kHz. Um arquivo mono é salvo com o mesmo som nos dois canais.",
+        "O primeiro quadro registra atraso do codificador e preenchimento final, para que players que o leem aparem à duração exata. O app não grava tag ID3."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Abre MP3 como forma de onda para cortar, limpar e mixar e salva como MP3, WAV, FLAC, M4A ou Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Compressão", "Reproduz em", "Melhor para"],
+    "rows": [
+      {
+        "label": "MP3",
+        "cells": [
+          "Com perdas",
+          "Quase todos os players e dispositivos",
+          "Compartilhar música e fala que precisam tocar em qualquer lugar"
+        ]
+      },
+      {
+        "label": "M4A (AAC)",
+        "cells": [
+          "Com perdas",
+          "Dispositivos Apple, celulares e maioria dos navegadores",
+          "Arquivos menores que MP3 na mesma qualidade"
+        ]
+      },
+      {
+        "label": "Ogg Opus",
+        "cells": [
+          "Com perdas",
+          "Navegadores e Android; menos aparelhos automotivos e domésticos",
+          "Fala e música na web com taxas de bits baixas"
+        ]
+      },
+      {
+        "label": "FLAC",
+        "cells": [
+          "Sem perdas",
+          "Maioria dos players musicais; nem todo aparelho automotivo ou antigo",
+          "Cópia perfeita com cerca de metade do tamanho de WAV"
+        ]
+      },
+      {
+        "label": "WAV",
+        "cells": ["Nenhuma", "Todos os programas de áudio", "Edição e gravação"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Editar MP3 reduz a qualidade?",
+      "a": "Salvar MP3 editado o codifica novamente, perdendo mais detalhe. Se for editar muitas vezes, mantenha uma cópia WAV ou FLAC e gere MP3 por último. Salvar sem alterações regrava o original intacto."
+    },
+    {
+      "q": "MP3 ainda tem patentes?",
+      "a": "Não. O programa de licenciamento das patentes MP3 terminou em 2017, e qualquer pessoa pode escrever um codificador ou decodificador MP3."
+    }
+  ],
+  "related": ["formats/wav", "formats/m4a", "formats/flac"]
+}

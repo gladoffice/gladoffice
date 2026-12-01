@@ -1,0 +1,65 @@
+{
+  "title": "XLTX-sjabloonbestand: openen en gebruiken | GladOffice",
+  "description": "XLTX is een Excel-sjabloon voor nieuwe werkmappen. Open .xltx gratis in je browser; het wordt een nieuwe XLSX-werkmap om in te vullen en op te slaan.",
+  "h1": "XLTX",
+  "name": "Excel-sjabloon",
+  "lead": "Een XLTX-bestand is een werkmap om te kopiëren: een budget, factuur of urenstaat met indeling, formules en stijlen klaar voor gebruik. Openen begint een nieuwe werkmap.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.xltx`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.template`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "Microsoft, onderdeel van Office Open XML"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Dezelfde ZIP met XML-onderdelen als XLSX, gemarkeerd als sjabloon"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een XLTX-bestand?",
+      "paragraphs": [
+        "Een XLTX-bestand is een [XLSX](formats/xlsx)-werkmap waarvan het hoofdonderdeel als sjabloon is gemarkeerd. Als je een sjabloon in Excel opent, krijg je een nieuwe naamloze werkmap op basis daarvan; het sjabloon zelf blijft ongewijzigd.",
+        "Een sjabloon met macro's gebruikt de extensie `.xltm`."
+      ]
+    },
+    {
+      "h2": "Hoe GladOffice sjablonen opent",
+      "paragraphs": [
+        "De app Spreadsheet doet hetzelfde als Excel. Als je `budget.xltx` opent, krijg je een nieuwe werkmap met de naam `budget.xlsx`, met dezelfde werkbladen, formules en stijlen. De eerste keer Opslaan vraagt waar deze moet komen, zodat het sjabloon nooit wordt overschreven.",
+        "Een `.xltm`-sjabloon opent op dezelfde manier als nieuwe `.xlsm`-werkmap, met behoud van de macro's."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Opent een `.xltx` als nieuwe `.xlsx`-werkmap op basis van het sjabloon. Slaat geen sjablonen op."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Opent als", "Macro's"],
+    "rows": [
+      {
+        "label": "XLTX",
+        "cells": ["Een nieuwe werkmap", "Nee"]
+      },
+      {
+        "label": "XLTM",
+        "cells": ["Een nieuwe werkmap met macro's", "Ja"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Het bestand zelf", "Nee"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
+}

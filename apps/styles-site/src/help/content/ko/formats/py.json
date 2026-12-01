@@ -1,0 +1,67 @@
+{
+  "title": "PY 파일: Python 스크립트 안내와 여는 방법 | GladOffice",
+  "description": ".py는 Python 소스 코드입니다. 브라우저에서 실행 없이 구문 강조로 읽고 편집하거나 Jupyter 노트북에서 얻으세요. 무료이며 업로드하지 않습니다.",
+  "h1": "PY",
+  "name": "Python 소스 파일",
+  "lead": "`.py`는 Python으로 작성한 일반 텍스트 프로그램이나 모듈입니다. Python 인터프리터가 실행하며 모든 텍스트 편집기에서 읽을 수 있습니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.py`"
+    },
+    {
+      "label": "개발자",
+      "value": "Guido van Rossum, 1991년 최초 출시"
+    },
+    {
+      "label": "파일 종류",
+      "value": "UTF-8 텍스트 소스 코드"
+    },
+    {
+      "label": "유지 관리",
+      "value": "Python Software Foundation"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PY 파일이란",
+      "paragraphs": [
+        "Python은 들여쓰기로 구문을 묶으므로 줄 앞의 공백이 중요합니다. `python file.py`로 실행하는 스크립트나 다른 파일이 가져오는 모듈일 수 있습니다. Python 3부터 소스는 첫 줄들에 다른 인코딩을 선언하지 않으면 UTF-8입니다.",
+        "Python은 데이터 분석, 머신러닝, 자동화, 웹 서버와 교육에 사용됩니다. 받은 스크립트는 실행 시 파일을 읽고 변경하거나 삭제할 수 있으므로 먼저 읽어 보세요."
+      ]
+    },
+    {
+      "h2": "코드 및 텍스트의 Python 처리 방식",
+      "list": [
+        {
+          "text": "Python 구문 강조로 코드를 표시하며 실행하지 않습니다."
+        },
+        {
+          "text": "Tab 키 들여쓰기와 윗줄 들여쓰기 유지, 괄호 대응과 자동 닫기, 정규식 찾기 및 바꾸기와 줄로 이동을 제공합니다."
+        },
+        {
+          "text": "첫 줄이 `# comment`인 새 파일은 그 내용을 이름으로 하는 Markdown 파일이 됩니다. 파일 › 다른 이름으로 저장…에서 `.py` 이름을 지정하세요."
+        }
+      ]
+    },
+    {
+      "h2": "Jupyter 노트북에서 Python 얻기",
+      "paragraphs": [
+        "[노트북 앱](apps/notebook)은 `.ipynb`를 열고 파일 › 다른 이름으로 저장…으로 `.py`에 저장합니다. 코드 셀을 합치고 Markdown 셀을 주석으로 바꾸며 `# %%`로 각 셀의 시작을 표시합니다."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "실행하지 않고 Python 구문 강조와 함께 열고 저장합니다."
+    }
+  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
+  "faq": [
+    {
+      "q": "편집한 후 Python 코드가 작동하지 않는 이유는 무엇인가요?",
+      "a": "Python은 들여쓰기로 코드를 묶습니다. 탭과 공백을 섞거나 들여쓰기 폭을 바꾸면 코드의 의미가 달라집니다. 각 줄을 그대로 보려면 줄 바꿈을 끄세요."
+    }
+  ]
+}

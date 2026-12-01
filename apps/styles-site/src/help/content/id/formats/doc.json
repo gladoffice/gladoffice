@@ -1,0 +1,91 @@
+{
+  "title": "Berkas DOC: buka dokumen Word 97–2003 online | GladOffice",
+  "description": "DOC adalah format biner Word 97 hingga 2003. Buka, edit, dan simpan .doc di browser, atau konversi ke DOCX atau PDF. Gratis, tanpa unggah.",
+  "h1": "DOC",
+  "name": "Dokumen Word 97-2003",
+  "lead": "DOC adalah format biner yang digunakan Microsoft Word sebelum Office 2007. Dokumen lama, formulir, dan arsip masih memakai format ini.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.doc`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/msword`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Aliran biner dalam berkas majemuk OLE"
+    },
+    {
+      "label": "Spesifikasi",
+      "value": "Microsoft Open Specifications [MS-DOC]"
+    },
+    {
+      "label": "Digantikan oleh",
+      "value": "[DOCX](formats/docx), pada Office 2007"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas DOC",
+      "paragraphs": [
+        "DOC menyimpan teks dan pemformatannya sebagai rekaman biner, bukan teks terbaca atau XML. Rekaman berada dalam aliran di dalam berkas majemuk OLE, wadah yang juga digunakan berkas Excel dan PowerPoint lama.",
+        "Word 97 hingga Word 2003 menyimpan dokumen sebagai DOC secara bawaan. Word saat ini masih membuka dan menyimpannya dengan nama Dokumen Word 97-2003."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membuka DOC",
+      "paragraphs": [
+        "Aplikasi Dokumen mengedit berkas Word sebagai DOCX. DOC melewati konverter dokumen, LibreOffice yang dibangun untuk WebAssembly dan berjalan di browser Anda. Konverter mengubah DOC menjadi DOCX saat dibuka, lalu kembali menjadi DOC saat disimpan, sehingga Simpan mempertahankan format `.doc`.",
+        "Konverter berukuran sekitar 35 MB. Konverter diunduh dari situs GladOffice saat pertama membuka atau menyimpan berkas tersebut, dengan progres ditampilkan, lalu disimpan untuk penggunaan offline. Instalasi offline lengkap menyertakannya."
+      ]
+    },
+    {
+      "h2": "Batasan",
+      "list": [
+        {
+          "text": "Sebagian pemformatan dapat berubah saat konversi, dan konverter belum mencantumkan bagian yang tidak berhasil dipindahkan."
+        },
+        {
+          "text": "Makro dalam DOC tidak dijalankan."
+        },
+        {
+          "text": "Tanpa konverter, misalnya pada instalasi ringan yang offline sebelum penggunaan pertama, DOC tidak dapat dibuka."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Membuka DOC melalui konverter dokumen, mengeditnya, menyimpan sebagai DOC, DOCX, ODT, atau RTF, serta mengekspor PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Jenis berkas", "Dibuka di GladOffice", "Cocok untuk"],
+    "rows": [
+      {
+        "label": "DOC",
+        "cells": ["Biner", "Melalui konverter", "Dokumen lama dan versi Word lama"]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ZIP berisi XML", "Langsung", "Dokumen masa kini"]
+      },
+      {
+        "label": "RTF",
+        "cells": [
+          "Teks biasa dengan kata kontrol",
+          "Melalui konverter",
+          "Pertukaran sederhana antarprogram"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/rtf", "formats/odt"]
+}

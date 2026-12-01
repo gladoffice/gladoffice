@@ -1,0 +1,94 @@
+{
+  "title": "MOBI-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
+  "description": "MOBI ist das ältere Kindle-E-Book-Format von Mobipocket. Lesen Sie MOBI im Browser und wandeln Sie es in EPUB, AZW3, PDF oder Word um. Kostenlos, ohne Upload.",
+  "h1": "MOBI",
+  "name": "Mobipocket-E-Book",
+  "lead": "MOBI ist das E-Book-Format von Mobipocket, das Amazon kaufte und für die ersten Kindles verwendete. Viele kostenlose und ältere Kindle-Bücher sind weiterhin MOBI-Dateien.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.mobi`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/x-mobipocket-ebook`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Mobipocket, 2005 von Amazon gekauft"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Eine Palm-Datenbank aus komprimierten HTML-Textdatensätzen und Bildern"
+    },
+    {
+      "label": "Nachfolger",
+      "value": "AZW3 (KF8), danach KFX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine MOBI-Datei ist",
+      "paragraphs": [
+        "Eine MOBI-Datei ist eine Palm-Datenbank: ein Headerdatensatz mit Titel und weiteren Angaben, danach der HTML-Buchtext in kleinen komprimierten Datensätzen, dann die Bilder. Ihr HTML ist alt und einfach, sodass es im Vergleich zu EPUB oder AZW3 wenige Layoutmöglichkeiten gibt.",
+        "Amazon baute Kindle auf MOBI auf. Spätere Kindle-Bücher verwenden AZW3 (KF8), und viele von Werkzeugen erzeugte MOBI-Dateien enthalten sowohl einen alten MOBI- als auch einen KF8-Teil."
+      ]
+    },
+    {
+      "h2": "Was GladOffice mit MOBI macht",
+      "list": [
+        {
+          "text": "Liest alte MOBI-Bücher und MOBI-Dateien mit zusätzlichem KF8-Teil, den es dann stattdessen liest."
+        },
+        {
+          "text": "Lehnt DRM-geschützte Bücher ab: Eine MOBI mit einem Verschlüsselungstyp ungleich 0 zeigt „Dieses Buch ist geschützt (DRM) und kann nicht geöffnet werden“."
+        },
+        {
+          "text": "Speichert das Buch über Datei › Speichern unter… als EPUB, AZW3, PDF oder DOCX. MOBI wird nicht geschrieben."
+        }
+      ]
+    },
+    {
+      "h2": "MOBI und heutige Kindles",
+      "paragraphs": [
+        "Kindle-Geräte öffnen weiterhin per Kabel kopierte MOBI-Dateien. Für Kindle [wandeln Sie MOBI in AZW3 um](convert/mobi-to-azw3), um mehr Layout zu bewahren; für andere Lesegeräte [wandeln Sie MOBI in EPUB um](convert/mobi-to-epub)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "Liest mit Inhaltsverzeichnis, Lesezeichen, Hervorhebungen und Notizen und speichert als EPUB, AZW3, PDF oder DOCX."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Entwickelt von", "Lesbar auf", "Layout"],
+    "rows": [
+      {
+        "label": "MOBI",
+        "cells": ["Mobipocket, danach Amazon", "Kindles, per Kabel", "Einfaches HTML"]
+      },
+      {
+        "label": "AZW3",
+        "cells": ["Amazon", "Kindles, per Kabel", "Teilmenge von HTML5 und CSS"]
+      },
+      {
+        "label": "EPUB",
+        "cells": [
+          "IDPF, heute W3C",
+          "Den meisten Lesegeräten, außer Kindle per Kabel",
+          "HTML und CSS, anpassbar"
+        ]
+      },
+      {
+        "label": "KFX",
+        "cells": [
+          "Amazon",
+          "Kindles, aus dem Kindle-Shop",
+          "Amazon-eigen; von GladOffice nicht geöffnet"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
+}

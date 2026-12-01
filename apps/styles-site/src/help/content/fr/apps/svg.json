@@ -1,0 +1,132 @@
+{
+  "title": "Éditeur SVG vectoriel : dessin et animation | GladOffice",
+  "description": "Dessinez formes et tracés, animez par images clés, articulez des personnages avec des os, puis exportez en SVG, PNG, Lottie, MP4 ou GIF.",
+  "h1": "Dessinez et animez des graphiques SVG dans votre navigateur",
+  "lead": "Dessinez avec formes, tracés et texte, puis animez-les sur une chronologie. Le fichier enregistré est un `.svg` ordinaire, affichable et lisible par tous les navigateurs ; l’éditeur SVG vectoriel le rouvre avec ses images clés.",
+  "fan": ["png", "gif", "svg", "json", "mp4"],
+  "glance": [
+    {
+      "label": "Modes",
+      "text": "**Création** pour le dessin, **Animation** pour la chronologie"
+    },
+    {
+      "label": "Nouveau dessin",
+      "text": "Un plan de travail blanc de 800 × 600 ou une ressource à ouvrir via Fichier › Nouveau à partir d’une ressource…"
+    },
+    {
+      "label": "Zoom",
+      "text": "De 10 % à 800 %, avec les commandes de zoom en bas à droite de la zone de travail, Ctrl+molette ou un pincement des doigts. Ctrl+0 ajuste le plan de travail à la vue, Ctrl+Alt+0 l’ajuste en largeur et Ctrl+1 ou Ctrl+Alt+1 affiche la taille à 100 %. Des barres de défilement apparaissent si le plan de travail n’est pas entièrement visible."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-tool",
+      "title": "Formes, tracés et texte",
+      "text": "Tracez des rectangles, des ellipses, des lignes, des polygones et des tracés à la plume, ajoutez du texte et groupez les éléments. L’outil Nœuds transforme les points d’un tracé en points d’angle, lisses ou symétriques. Il permet aussi de scinder un tracé, d’en joindre les extrémités ou d’ouvrir un tracé fermé. Édition › Simplifier le tracé et Inverser le sens du tracé permettent de le retravailler."
+    },
+    {
+      "glyph": "squares-unite",
+      "title": "Combinez les formes",
+      "text": "Union, Soustraction, Intersection et Exclusion transforment au moins deux formes en un tracé, via le menu Édition ou les boutons à côté du groupe Alignement et répartition."
+    },
+    {
+      "glyph": "magnet",
+      "title": "Magnétisme et repères",
+      "text": "Pendant un déplacement ou redimensionnement, bords et centres s’alignent sur les autres formes et le plan de travail, avec des repères. Maintenez Ctrl (⌘ sur Mac) pour placer librement. Affichage › Alignement magnétique le désactive."
+    },
+    {
+      "glyph": "layers",
+      "title": "Effets, marqueurs et découpage",
+      "text": "Sous **Effets**, appliquez un mode de fusion, un flou ou une ombre portée à une forme. Choisissez une flèche, un triangle, un cercle, un carré ou une barre comme **Marqueur de début** et **Marqueur de fin** d’une ligne ou d’un tracé. Un remplissage peut utiliser un dégradé linéaire ou radial. Édition › Créer un masque d’écrêtage n’affiche une forme qu’à l’intérieur d’une autre."
+    },
+    {
+      "glyph": "clock",
+      "title": "Animation par images clés",
+      "text": "Dans Animation, une modification à la tête de lecture écrit une image clé. Position, rotation, échelle, opacité, couleurs de fond et de contour, épaisseur du trait, dessin des lignes et forme du tracé peuvent évoluer, chacun avec sa propre courbe d’accélération."
+    },
+    {
+      "glyph": "bone",
+      "title": "Os pour les personnages",
+      "text": "Créez un squelette avec **Os**, attachez les parties d’un personnage aux os et posez un bras ou une jambe en déplaçant sa cible de cinématique inverse."
+    },
+    {
+      "glyph": "library",
+      "title": "Bibliothèque de ressources",
+      "text": "Fichier › Nouveau à partir d’une ressource… ouvre une bibliothèque de plus de 2 000 dessins répartis en cinq styles (papier découpé à plat, trait simple, dessin animé arrondi, jeu vidéo ombré et pixel art) et huit catégories : personnages, animaux, objets, véhicules, bâtiments, nature, symboles et tuiles. Recherchez par mot, filtrez par style ou limitez la liste aux ressources **Animées ou dotées d’un squelette**. Le bouton **Ressources** insère le dessin choisi comme groupe de formes modifiables. Les personnages et les animaux possèdent déjà un squelette : dans le panneau Os, le menu **Mouvement** permet de les faire marcher, courir ou s’asseoir à partir de la tête de lecture. L’onglet **Nuancier** remplace une couleur partout où le dessin l’utilise."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Boucle ou lecture unique",
+      "text": "Le réglage **Boucle** détermine si l’animation du fichier enregistré se répète indéfiniment ou se joue une fois et s’arrête sur la dernière image."
+    },
+    {
+      "glyph": "file-json",
+      "title": "Importation et exportation Lottie",
+      "text": "Exportez au format JSON Lottie ou dans un fichier `.lottie` (dotLottie) pour les applications et les sites web. Fichier › Importer un Lottie… transforme une animation Lottie en formes et images clés modifiables : calques et précompositions, masques, caches par approche, réduction des tracés, répétitions, angles arrondis, fusion des tracés, dégradés et texte. Le message affiché à l’importation indique ce qui n’a pas pu être conservé. Pour comparer les deux versions, choisissez **Aperçu de l’animation originale** dans ce message : le fichier est lu comme dans un lecteur Lottie, expressions comprises."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Les scripts restent désactivés",
+      "text": "Un script à la racine d’un fichier SVG est conservé avec le dessin, mais ne s’exécute jamais dans l’éditeur. Un message le signale à l’enregistrement ou à l’exportation. **Affichage › Exécuter l’aperçu du script** lance le dessin avec son script dans une fenêtre distincte. Comme celle de l’aperçu de l’animation originale, cette fenêtre provient d’un site GladOffice séparé : elle n’a accès ni à la page de l’éditeur ni au réseau et ne charge que les images et les polices intégrées au fichier. Les gestionnaires d’événements et les scripts situés ailleurs dans le dessin sont supprimés à l’ouverture, et l’éditeur vous en avertit."
+    },
+    {
+      "glyph": "file-code",
+      "title": "SVG optimisé",
+      "text": "Dans le menu Exporter, **SVG optimisé** produit avec SVGO un fichier SVG standard plus léger pour le web. Le modèle de l’éditeur en est exclu et l’écriture des nombres et des tracés est abrégée, mais l’animation, le titre et la description sont conservés. Vous pouvez régler la précision, l’optimisation en plusieurs passes, la mise en forme du code et chacune des optimisations sous **Options avancées**. Vos choix sont mémorisés. À la réouverture, vous obtenez un SVG standard, sans chronologie ni os d’animation."
+    },
+    {
+      "glyph": "film",
+      "title": "Vidéo et GIF",
+      "text": "Une animation s’exporte en vidéo MP4 ou WebM, GIF animé ou ZIP d’images PNG, dessiné image par image depuis la chronologie affichée."
+    },
+    {
+      "glyph": "type",
+      "title": "Du texte transportable",
+      "text": "L’exportation SVG peut incorporer les polices nécessaires au texte ou le convertir en contours pour un rendu identique sur un appareil sans ces polices."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Placez des images",
+      "text": "Fichier › Placer une image…, une image déposée ou collée ajoute une image PNG, JPEG, WebP, GIF ou SVG. Elle est intégrée au dessin : le fichier reste unique."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Enregistrement et exportation",
+      "paragraphs": [
+        "Enregistrer écrit un `.svg` simple. L’animation utilise CSS : un navigateur, une page web ou un `<img>` la lit sans script. Le modèle propre à l’éditeur, avec images clés, accélérations, noms de calques et os, est stocké dans les métadonnées.",
+        "Si un autre programme ou une fusion dans git modifie le dessin au point qu’il ne corresponde plus au modèle de l’éditeur, l’éditeur SVG vectoriel ouvre le modèle pour conserver l’animation et vous en avertit. Dans ce message, **Ouvrir plutôt le balisage** permet de lire le dessin tel qu’il est maintenant. La commande Annuler permet de revenir en arrière.",
+        "Le fichier enregistré est structuré pour le suivi de versions : un élément par ligne et, dans le modèle, un champ par ligne, dans un ordre fixe. Un même dessin produit donc toujours les mêmes octets, et git fusionne sans conflit les modifications apportées à des formes différentes."
+      ]
+    },
+    {
+      "h2": "Avec les autres applications",
+      "paragraphs": [
+        "Un dessin SVG peut être placé comme image dans un document [Design](apps/design) ou [Vidéo](apps/movie), où son animation est lue. Cliquez dessus avec le bouton droit et choisissez **Modifier dans l’éditeur SVG vectoriel** pour le modifier dans un onglet distinct.",
+        "Dans Design, Présentation, Site web et application et Vidéo, la **Bibliothèque de ressources vectorielles SVG** du panneau Éléments donne accès aux mêmes ressources. Chaque ressource est insérée sous forme de groupes de formes modifiables, un par partie. La barre d’outils permet de changer leurs couleurs ensemble."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Un plan de travail par fichier ; plusieurs plans et l’exportation de la seule sélection sont prévus."
+        },
+        {
+          "text": "Les dégradés se règlent avec un champ d’angle ; des poignées sur le canevas sont prévues."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi mon SVG s’ouvre-t-il dans Code et texte ou Image ?",
+      "a": "Un `.svg` s’ouvre dans l’application choisie la dernière fois pour les SVG, ou dans l’éditeur SVG vectoriel la première fois. Fichier › Ouvrir avec bascule entre l’éditeur SVG vectoriel, [Code et texte](apps/text) pour la source et [Image](apps/image) pour les pixels."
+    },
+    {
+      "q": "Pourquoi Vidéo et GIF sont-ils grisés dans Exporter ?",
+      "a": "Ils nécessitent du mouvement. Sans images clés, le dessin indique « Ajoutez une animation pour exporter une vidéo ou un GIF. » Passez d’abord à Animation et modifiez un élément à un autre instant de la chronologie."
+    }
+  ],
+  "related": ["apps/design", "apps/movie", "apps/image"]
+}

@@ -1,0 +1,65 @@
+{
+  "title": "MXL文件：压缩MusicXML介绍与打开方法 | GladOffice",
+  "description": "MXL是打包在ZIP中的MusicXML乐谱。在浏览器中免费打开和播放，并保存为未压缩MusicXML、MIDI或PDF。",
+  "h1": "MXL",
+  "name": "压缩MusicXML",
+  "lead": "MXL是ZIP中的MusicXML，以小得多的文件保存与`.musicxml`相同的乐谱。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.mxl`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/vnd.recordare.musicxml`"
+    },
+    {
+      "label": "开发者",
+      "value": "Recordare，作为MusicXML的一部分，现由W3C音乐记谱社区组维护"
+    },
+    {
+      "label": "文件类型",
+      "value": "包含MusicXML乐谱及指向它的`META-INF/container.xml`的ZIP压缩包"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是MXL文件",
+      "paragraphs": [
+        "MusicXML较冗长，每个音符占多行XML，因此完整管弦乐总谱可能达到许多兆字节。MXL将XML放入ZIP，体积可缩小数倍。MuseScore和许多其他记谱程序都可导出`.mxl`。",
+        "压缩包中的`META-INF/container.xml`指定普通MusicXML乐谱文件。MXL也可在乐谱旁携带图像等其他文件。"
+      ]
+    },
+    {
+      "h2": "GladOffice如何打开",
+      "paragraphs": [
+        "音乐与乐谱应用在解压前检查压缩包，拒绝损坏或过大的ZIP，避免占满内存。随后读取`container.xml`指定的乐谱，按与`.musicxml`完全相同的方式转换。",
+        "应用不写入`.mxl`。文件 › 导出 › MusicXML…生成未压缩`.musicxml`，任何能读取MXL的程序也能读取它。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "打开压缩乐谱进行播放和编辑，并导出MusicXML、MIDI、ABC、音频或PDF乐谱。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "内容", "大小", "GladOffice支持情况"],
+    "rows": [
+      {
+        "label": "MXL",
+        "cells": ["ZIP中的MusicXML", "小", "可打开"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": ["普通XML文本", "大", "可打开和导出"]
+      },
+      {
+        "label": "MSCZ",
+        "cells": ["MuseScore自有ZIP格式", "小", "即将推出"]
+      }
+    ]
+  },
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
+}

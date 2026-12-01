@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // gladoffice.com's Cloudflare configuration (docs/spec/architecture.md, Build and hosting):
-// three Workers with static assets only, no Worker script, on path routes of the one domain.
+// four Workers with static assets only, no Worker script, on path routes of the one domain.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
   misroutedFiles,
   readSiteWorkers,
+  sectionRoutes,
   servedPath,
   workerFor,
 } from '../../apps/web/config/site-workers.ts'
@@ -19,6 +20,7 @@ const LANGS = [
     .match(/export const LANGS[^=]*= \[([^\]]*)\]/)[1]
     .matchAll(/'([^']+)'/g),
 ].map((match) => match[1])
+const SECTIONS = ['styles', 'help', 'docs']
 
 test('each wrangler file deploys its folder as static assets only, with our 404 pages', () => {
   assert.deepEqual(
@@ -26,7 +28,8 @@ test('each wrangler file deploys its folder as static assets only, with our 404 
     [
       ['wrangler.toml', 'dist'],
       ['wrangler.styles.toml', 'dist-styles'],
-      ['wrangler.knowledge.toml', 'dist-knowledge'],
+      ['wrangler.help.toml', 'dist-help'],
+      ['wrangler.docs.toml', 'dist-docs'],
     ],
   )
   const names = new Set()
@@ -79,19 +82,52 @@ test('each wrangler file deploys its folder as static assets only, with our 404 
   assert.equal(new Set(all).size, all.length)
 })
 
+test("each section's routes are its sitemaps, then the section in every language, the language first", () => {
+  // owner, 2026-12-01: `/styles`, `/de/styles`, `/help`, `/de/help`, `/docs`, `/de/docs`
+  for (const section of SECTIONS)
+    assert.deepEqual(site(section).routes, sectionRoutes(section, LANGS), section)
+  assert.deepEqual(sectionRoutes('help', ['en', 'de']), [
+    'gladoffice.com/sitemap-help-*',
+    'gladoffice.com/help',
+    'gladoffice.com/help/*',
+    'gladoffice.com/de/help',
+    'gladoffice.com/de/help/*',
+  ])
+})
+
 test('each path of gladoffice.com goes to the Worker whose folder holds it', () => {
   const at = (path) => workerFor(path, workers)?.site
-  // the app takes everything the others leave
-  for (const path of ['/', '/about', '/de/about', '/assets/x.js', '/new/doc', '/stylesheet.css'])
-    assert.equal(at(path), 'app', path)
+  // the app takes everything the others leave, its static pages in every language among them
   for (const path of [
-    '/styles',
-    '/styles/',
-    '/styles/woodcut',
-    '/styles/zh/',
-    '/sitemap-styles-zh.xml',
+    '/',
+    '/about',
+    '/de/about',
+    '/de/404',
+    '/assets/x.js',
+    '/new/doc',
+    '/stylesheet.css',
   ])
-    assert.equal(at(path), 'styles', path)
+    assert.equal(at(path), 'app', path)
+  for (const section of SECTIONS) {
+    for (const path of [
+      `/${section}`,
+      `/${section}/`,
+      `/${section}/x`,
+      `/sitemap-${section}-en.xml`,
+    ])
+      assert.equal(at(path), section, path)
+    for (const lang of LANGS.filter((l) => l !== 'en'))
+      for (const path of [`/${lang}/${section}`, `/${lang}/${section}/`, `/${lang}/${section}/a/b`])
+        assert.equal(at(path), section, path)
+  }
+  for (const path of [
+    '/help/apps/pdf',
+    '/help/_assets/a.css',
+    '/docs/_assets/a.js',
+    '/docs/samples/a.glad',
+  ])
+    assert.ok(at(path) !== 'app', path)
+  // the old root addresses of the Help pages are no longer claimed: the app answers them
   for (const path of [
     '/knowledge',
     '/apps',
@@ -99,24 +135,13 @@ test('each path of gladoffice.com goes to the Worker whose folder holds it', () 
     '/formats/docx',
     '/conversions',
     '/conversions/docx-to-pdf',
+    '/de/apps/pdf',
+    '/de/knowledge',
     '/_knowledge/theme.css',
-    '/sitemap-knowledge-en.xml',
   ])
-    assert.equal(at(path), 'knowledge', path)
-  // every language of the Knowledge site
-  for (const lang of LANGS.filter((l) => l !== 'en'))
-    for (const path of [
-      'knowledge',
-      'apps',
-      'apps/pdf',
-      'formats',
-      'formats/docx',
-      'conversions',
-      'conversions/a-to-b',
-    ])
-      assert.equal(at(`/${lang}/${path}`), 'knowledge', `/${lang}/${path}`)
-  // /convert is the app's: Batch convert and the converter's files (the Knowledge site's
-  // conversions are under /conversions, owner decision 2026-11-16)
+    assert.equal(at(path), 'app', path)
+  // /convert is the app's: Batch convert and the converter's files (the Help site's
+  // conversions are under /help/conversions)
   for (const path of [
     '/convert',
     '/de/convert',
@@ -127,15 +152,15 @@ test('each path of gladoffice.com goes to the Worker whose folder holds it', () 
     '/convert/calc.0a1b2c3d/wasm.0.abc.gz',
   ])
     assert.equal(at(path), 'app', path)
-  // a path that only starts like a Knowledge page is the app's
-  for (const path of ['/apps.html', '/knowledge/', '/formatsx', '/de/aboutapps'])
+  // a path that only starts like a section is the app's
+  for (const path of ['/helpful', '/stylesheet', '/docs.html', '/de/helpx', '/docsx'])
     assert.equal(at(path), 'app', path)
 })
 
 test('a 404 page is no misrouted file', () => {
   // a folder's 404.html is its Worker's not-found page, never an address of its own
   assert.deepEqual(
-    misroutedFiles(site('knowledge'), ['404.html', 'de/404.html', 'de/about.html'], workers),
+    misroutedFiles(site('help'), ['404.html', 'de/404.html', 'de/about.html'], workers),
     ['de/about.html'],
   )
   assert.deepEqual(misroutedFiles(site('styles'), ['404.html', 'x.html'], workers), ['x.html'])
@@ -143,44 +168,55 @@ test('a 404 page is no misrouted file', () => {
 
 test('a file another Worker would answer fails the deploy check', () => {
   assert.equal(servedPath('index.html'), '/')
-  assert.equal(servedPath('styles/zh/index.html'), '/styles/zh/')
-  assert.equal(servedPath('apps/pdf.html'), '/apps/pdf')
+  assert.equal(servedPath('zh/styles/index.html'), '/zh/styles/')
+  assert.equal(servedPath('help/apps/pdf.html'), '/help/apps/pdf')
   assert.equal(servedPath('_headers'), undefined)
   assert.deepEqual(
     misroutedFiles(
       site('app'),
-      ['index.html', 'about.html', 'convert/writer.1/runner.js', '_headers'],
+      ['index.html', 'about.html', 'de/about.html', 'convert/writer.1/runner.js', '_headers'],
       workers,
     ),
     [],
   )
   // the app may never grow a page on another site's path
-  assert.deepEqual(misroutedFiles(site('app'), ['apps/x.html', 'styles/y.html'], workers), [
-    'apps/x.html',
-    'styles/y.html',
-  ])
-  // a style or Knowledge file outside its routes could never be reached
   assert.deepEqual(
-    misroutedFiles(site('styles'), ['styles/a.html', 'sitemap-styles-en.xml', 'x.html'], workers),
-    ['x.html'],
+    misroutedFiles(site('app'), ['help/x.html', 'styles/y.html', 'de/docs.html'], workers),
+    ['help/x.html', 'styles/y.html', 'de/docs.html'],
+  )
+  // a style, Help or docs file outside its routes could never be reached
+  assert.deepEqual(
+    misroutedFiles(
+      site('styles'),
+      ['styles/a.html', 'de/styles/a.html', 'sitemap-styles-en.xml', 'x.html', 'styles-x.html'],
+      workers,
+    ),
+    ['x.html', 'styles-x.html'],
   )
   assert.deepEqual(
     misroutedFiles(
-      site('knowledge'),
+      site('help'),
       [
-        'knowledge.html',
-        'de/apps/pdf.html',
-        'conversions/a-to-b.html',
-        '_knowledge/a.css',
+        'help.html',
+        'de/help.html',
+        'de/help/apps/pdf.html',
+        'help/conversions/a-to-b.html',
+        'help/_assets/a.css',
+        'sitemap-help-de.xml',
         'de/about.html',
+        'apps/pdf.html',
         'convert/a-to-b.html',
       ],
       workers,
     ),
-    ['de/about.html', 'convert/a-to-b.html'],
+    ['de/about.html', 'apps/pdf.html', 'convert/a-to-b.html'],
   )
-  // and the app's converter and Batch convert never sit on the Knowledge site's paths
-  assert.deepEqual(misroutedFiles(site('app'), ['conversions/x.html', 'convert.html'], workers), [
-    'conversions/x.html',
-  ])
+  assert.deepEqual(
+    misroutedFiles(
+      site('docs'),
+      ['docs.html', 'docs/cli.html', 'sitemap-docs-en.xml', 'cli.html'],
+      workers,
+    ),
+    ['cli.html'],
+  )
 })

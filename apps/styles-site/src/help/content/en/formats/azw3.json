@@ -1,0 +1,128 @@
+{
+  "title": "AZW3 file: Kindle format, how to open or make one | GladOffice",
+  "description": "AZW3 (KF8) is the Kindle e-book format you can copy to a Kindle by cable. Read AZW3 and AZW in your browser, or make AZW3 from EPUB. Free, no upload.",
+  "h1": "AZW3",
+  "name": "Kindle Format 8 e-book",
+  "lead": "AZW3 is Amazon's Kindle format, also called KF8. A Kindle reads an AZW3 file you copy to it by cable, which it does not do with EPUB.",
+  "facts": [
+    {
+      "label": "Extensions",
+      "value": "`.azw3`, also `.azw`",
+      "src": ["apps/web/src/file-kind.ts ebook"]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.amazon.mobi8-ebook`",
+      "src": ["packages/ebook/src/convert/index.ts bookConverters azw3"]
+    },
+    {
+      "label": "Made by",
+      "value": "Amazon",
+      "src": ["general: Kindle Format 8, Amazon Kindle Publishing Guidelines"]
+    },
+    {
+      "label": "First released",
+      "value": "2011, with the Kindle Fire",
+      "src": ["general: Kindle Format 8 announcement, Amazon 2011"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A Palm database like MOBI, holding HTML and CSS",
+      "src": ["packages/ebook/src/kf8-write.ts", "general: KF8 format, MobileRead wiki"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What an AZW3 file is",
+      "paragraphs": [
+        "AZW3 keeps the Palm database shell of MOBI but holds a newer book inside: HTML and CSS split into chapters, indexes for the table of contents, and the images as separate records. That gives Kindles fonts, tables and layouts that MOBI cannot hold.",
+        "`.azw` is an older name for Kindle store books. Such files are MOBI or KF8 inside and usually carry DRM. Newer Kindle store books come as KFX, a different format."
+      ],
+      "src": [
+        "general: KF8 and AZW formats, MobileRead wiki; Amazon Kindle Publishing Guidelines",
+        "packages/ebook/src/kf8-write.ts"
+      ]
+    },
+    {
+      "h2": "How GladOffice makes AZW3",
+      "paragraphs": [
+        "Save As AZW3 in the [E-book app](apps/ebook) uses GladOffice's own KF8 writer, which loads only when you choose it. It writes the Palm database header; MOBI and EXTH headers with the title, authors, publisher, description, date, language and cover; the text in PalmDOC-compressed records; the chapter, fragment and contents indexes; the images; and the closing records.",
+        "The headers mark the book with the document type `EBOK` and give it an ASIN made from the book's own identifier."
+      ],
+      "src": [
+        "docs/spec/viewers.md › E-book › Save As › AZW3",
+        "packages/ebook/src/kf8-write.ts exthRecords"
+      ]
+    },
+    {
+      "h2": "What the AZW3 writer changes",
+      "list": [
+        {
+          "text": "WebP, AVIF and BMP images are redrawn as PNG. JPEG, PNG, GIF and SVG stay as they are.",
+          "src": ["packages/ebook/src/convert/azw3.ts KINDLE_PICTURES, asPng"]
+        },
+        {
+          "text": "Fonts embedded in the book are not carried over.",
+          "src": ["packages/ebook/src/kf8-write.ts writeKf8"]
+        },
+        {
+          "text": "The book keeps its chapters, its table of contents and its cover.",
+          "src": [
+            "packages/ebook/src/kf8-write.ts writeKf8",
+            "packages/ebook/tests/kf8-write.test.ts our AZW3 reads back with the same chapters, contents and cover"
+          ]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "Reads AZW3 and AZW books without DRM, saves them as EPUB, PDF or DOCX, and makes AZW3 from EPUB, MOBI, FB2 and CBZ.",
+      "src": ["docs/spec/viewers.md › E-book", "docs/spec/viewers.md › Kinds"]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Copy by cable to a Kindle", "Opens in GladOffice"],
+    "rows": [
+      {
+        "label": "AZW3",
+        "cells": ["Yes", "Yes, without DRM"]
+      },
+      {
+        "label": "MOBI",
+        "cells": ["Yes", "Yes, without DRM"]
+      },
+      {
+        "label": "EPUB",
+        "cells": ["No", "Yes, without DRM"]
+      }
+    ],
+    "src": [
+      "general: Kindle sideloading of MOBI and AZW3",
+      "docs/spec/viewers.md › E-book",
+      "docs/spec/viewers.md › Kinds",
+      "packages/ebook/src/drm.ts refusal"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Why does my Kindle store book not open?",
+      "a": "Store books carry DRM or come as KFX. GladOffice shows \"This book is protected (DRM) and cannot be opened\" or \"KFX books are not supported\" and does not remove DRM.",
+      "src": [
+        "packages/ebook/src/drm.ts refusal",
+        "packages/ebook/src/locales/en.ts protectedBook, kfxBook",
+        "packages/ebook/tests/drm.test.ts a KFX container is not opened"
+      ]
+    },
+    {
+      "q": "Which Kindle format does GladOffice write?",
+      "a": "AZW3, also called KF8, which Kindle devices read from a file copied by cable. GladOffice does not write the older MOBI format or KFX.",
+      "src": [
+        "packages/ebook/src/convert/index.ts bookConverters",
+        "docs/spec/viewers.md › E-book › Save As › AZW3"
+      ]
+    }
+  ],
+  "related": ["formats/mobi", "formats/epub", "formats/fb2"]
+}

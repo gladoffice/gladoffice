@@ -1,0 +1,128 @@
+{
+  "title": "Berkas Markdown (MD): pengertian dan cara membuka | GladOffice",
+  "description": ".md adalah Markdown: teks biasa dengan penanda format sederhana. Buka dengan pratinjau langsung, edit sebagai dokumen, atau ekspor Word, EPUB, dan PDF.",
+  "h1": "MD",
+  "name": "Markdown",
+  "lead": "Markdown adalah teks biasa dengan beberapa penanda judul, daftar, tautan, dan penekanan. Mudah dibaca sebagai teks dan dapat menjadi halaman berformat.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.md`, `.markdown`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`text/markdown`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "John Gruber, bersama Aaron Swartz, pada 2004"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Teks biasa dengan penanda format"
+    },
+    {
+      "label": "Dialek umum",
+      "value": "CommonMark dan GitHub Flavored Markdown"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas Markdown",
+      "paragraphs": [
+        "Markdown adalah teks biasa. Baris yang diawali `#` adalah judul, `*` atau `-` memulai butir daftar, `**word**` menjadi tebal, dan tautan berupa teks dalam kurung siku diikuti alamat dalam kurung bulat. Editor teks apa pun dapat membukanya; perender Markdown mengubahnya menjadi HTML.",
+        "README, situs dokumentasi, aplikasi catatan, generator situs statis, dan alat percakapan memakai Markdown. Banyak berkas diawali blok front matter di antara baris `---`, berisi judul dan pengaturan lain dalam YAML."
+      ]
+    },
+    {
+      "h2": "Cara Kode & Teks menangani Markdown",
+      "list": [
+        {
+          "text": "Mewarnai sintaks Markdown dan menampilkan halaman hasil render di sampingnya, diperbarui saat Anda mengetik. Tombol **Pratinjau** menonaktifkan pratinjau."
+        },
+        {
+          "text": "Merender tabel, daftar tugas, dan coretan seperti GitHub Flavored Markdown. Front matter YAML (`---`) atau TOML (`+++`) disembunyikan dari pratinjau."
+        },
+        {
+          "text": "Merender rumus `$…$` dan `$$…$$` dengan KaTeX. Harga seperti `$5 and 10$` tetap berupa teks."
+        },
+        {
+          "text": "Menggambar blok ` ```mermaid ` sebagai diagram dan ` ```wavedrom ` sebagai diagram waktu. Blok yang gagal diurai menampilkan kesalahan di atas sumbernya."
+        },
+        {
+          "text": "Menu **Kerangka** mencantumkan judul dan dapat melompat ke judul yang dipilih. Jika baris pertama berkas baru adalah judul, nama berkas mengikuti judul tersebut, seperti `<heading>.md`."
+        },
+        {
+          "text": "Mengekspor ke Word (File › Ekspor sebagai Word…) dan EPUB (File › Ekspor sebagai EPUB…). File › Cetak… (Ctrl+P) mencetak tampilan halaman, bukan kode sumbernya."
+        }
+      ]
+    },
+    {
+      "h2": "Yang dipertahankan ekspor Word",
+      "paragraphs": [
+        "Rumus blok dan sebaris menjadi persamaan Word yang dapat diedit. Diagram Mermaid dan WaveDrom menjadi gambar, dengan SVG dan PNG cadangan. Gambar dalam berkas sebagai alamat `data:` disematkan; gambar tertaut ke situs lain menjadi teks alternatif karena tidak ada unduhan. Kode rumus yang tidak dipahami konverter tetap sebagai sumber LaTeX."
+      ]
+    },
+    {
+      "h2": "Batasan",
+      "list": [
+        {
+          "text": "Berkas di atas sekitar 16.8 juta karakter, atau dengan susunan terlalu dalam, dapat dibuka dan diedit tetapi tidak menampilkan pratinjau."
+        },
+        {
+          "text": "HTML mentah dalam Markdown ditampilkan tanpa skrip, formulir, atau konten dari situs lain."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka berkas secara bawaan dengan penyorotan kode sumber, pratinjau langsung berisi rumus dan diagram, dan opsi ekspor ke Word dan EPUB."
+    },
+    {
+      "app": "doc",
+      "text": "Melalui File › Buka dengan › Dokumen, atau **Edit sebagai dokumen** di bilah di atas sumber, Anda dapat mengedit berkas sebagai dokumen berformat dan menyimpannya kembali sebagai Markdown. Halaman berformat itu juga dapat diekspor sebagai PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pengertian", "Diedit dengan", "Cocok untuk"],
+    "rows": [
+      {
+        "label": "Markdown",
+        "cells": [
+          "Teks dengan penanda sederhana",
+          "Editor teks apa pun",
+          "Catatan, README, dokumentasi"
+        ]
+      },
+      {
+        "label": "Teks biasa",
+        "cells": ["Teks tanpa pemformatan", "Editor teks apa pun", "Catatan pendek dan data"]
+      },
+      {
+        "label": "HTML",
+        "cells": [
+          "Teks dengan tag untuk halaman web",
+          "Editor teks apa pun",
+          "Halaman web dengan tata letak lengkap"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Paket ZIP berisi XML",
+          "Pengolah kata",
+          "Dokumen untuk dicetak, ditinjau, atau dibagikan sebagai Word"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/html", "formats/txt", "formats/docx", "formats/epub"],
+  "faq": [
+    {
+      "q": "Apakah .md dan .markdown sama?",
+      "a": "Ya. Keduanya Markdown dan dibuka dengan cara sama. `.md` adalah ekstensi yang lebih umum."
+    }
+  ]
+}

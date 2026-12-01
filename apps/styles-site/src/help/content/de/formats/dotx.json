@@ -1,0 +1,58 @@
+{
+  "title": "DOTX-Datei: Word-Vorlage öffnen und bearbeiten | GladOffice",
+  "description": "DOTX ist eine Word-Vorlage mit Formatvorlagen, Seiteneinrichtung und Ausgangstext. Vorlagen im Browser öffnen, bearbeiten und wieder als DOTX speichern.",
+  "h1": "DOTX",
+  "name": "Word-Vorlage",
+  "lead": "Eine DOTX-Datei ist eine Word-Vorlage. Sie enthält Formatvorlagen, Seiteneinrichtung, Kopfzeilen und Ausgangstext, mit denen neue Dokumente beginnen.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.dotx` (`.dotm` für eine Vorlage mit Makros)"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/vnd.openxmlformats-officedocument.wordprocessingml.template`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Microsoft, standardisiert von Ecma und ISO"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Ein ZIP-Archiv aus XML-Teilen, wie DOCX mit einem Vorlagen-Inhaltstyp"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine Vorlage ist",
+      "paragraphs": [
+        "In Word erstellt das Öffnen einer DOTX ein neues Dokument daraus; die Vorlage bleibt unverändert. Unternehmen verwenden Vorlagen für Briefköpfe, Berichte und Formulare, damit jedes Dokument mit denselben Stilen und demselben Logo beginnt.",
+        "Im Inneren ist eine DOTX ein DOCX-Paket. Nur der Hauptinhaltstyp in `[Content_Types].xml` kennzeichnet sie als Vorlage. Deshalb ergibt das Umbenennen einer DOCX in `.dotx` keine funktionierende Vorlage."
+      ]
+    },
+    {
+      "h2": "Wie GladOffice Vorlagen behandelt",
+      "list": [
+        {
+          "text": "Die App Dokument öffnet eine DOTX als Vorlage selbst, damit Sie die Vorlage bearbeiten können. Speichern schreibt sie wieder als DOTX."
+        },
+        {
+          "text": "Wählen Sie zum Erstellen eines Dokuments daraus Datei › Speichern unter… und Word-Dokument (.docx). Die Kopie erhält einen Dokument-Inhaltstyp."
+        },
+        {
+          "text": "Jedes Dokument lässt sich mit Datei › Speichern unter… › Word-Vorlage (.dotx) als Vorlage speichern."
+        },
+        {
+          "text": "Eine DOTM behält beim Speichern ihre Makros, die nie ausgeführt werden."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Öffnet und bearbeitet DOTX- und DOTM-Vorlagen, speichert sie wieder als Vorlagen und erstellt daraus neue DOCX-Dokumente."
+    }
+  ],
+  "related": ["formats/docx", "formats/docm", "formats/potx", "formats/xltx"]
+}

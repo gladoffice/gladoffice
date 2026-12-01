@@ -1,0 +1,101 @@
+{
+  "title": "File TIFF: cos'è e come aprirlo o convertirlo | GladOffice",
+  "description": "TIFF è il formato flessibile di scanner, stampa e archivi. Scopri cosa contiene e apri, modifica o converti TIFF gratis in ogni browser, senza upload.",
+  "h1": "TIFF",
+  "name": "Tagged Image File Format",
+  "lead": "TIFF è un formato immagine usato da scanner, stampanti, editori e archivi. Un file può contenere più pagine e conservare ogni dettaglio.",
+  "facts": [
+    {
+      "label": "Estensioni",
+      "value": "`.tif`, `.tiff`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`image/tiff`"
+    },
+    {
+      "label": "Creato da",
+      "value": "Aldus, ora Adobe"
+    },
+    {
+      "label": "Prima versione",
+      "value": "1986"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Immagini raster descritte da tag, compresse o non compresse"
+    },
+    {
+      "label": "Standard",
+      "value": "TIFF 6.0 (1992); TIFF/EP e TIFF/IT vi si basano"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file TIFF",
+      "paragraphs": [
+        "Un TIFF è un elenco di tag che descrivono una o più immagini: dimensioni, modello colore, profondità in bit e compressione. La flessibilità l'ha reso comune per scanner, fax, stampa e archivi fotografici e base di formati RAW come DNG.",
+        "Quasi tutti i browser non visualizzano TIFF, quindi un TIFF da scanner o tipografia richiede spesso conversione prima della condivisione."
+      ]
+    },
+    {
+      "h2": "Cosa contiene",
+      "list": [
+        {
+          "text": "Una o più pagine (indici dei file immagine), ciascuna con dimensioni e impostazioni proprie."
+        },
+        {
+          "text": "Colore bilevel, scala di grigi, tavolozza, RGB o CMYK, da 1 a 32 bit per canale."
+        },
+        {
+          "text": "Nessuna compressione oppure LZW, Deflate, PackBits, fax CCITT o JPEG."
+        }
+      ]
+    },
+    {
+      "h2": "Cosa fa l'app Immagine con TIFF",
+      "paragraphs": [
+        "L'app legge TIFF con il proprio lettore, caricato dal sito GladOffice alla prima apertura, quindi TIFF si apre in ogni browser, compresso o meno. Un multipagina si apre sulla pagina più grande; le altre non vengono aperte. L'editor lavora a 8 bit per canale.",
+        "Salvando come TIFF si scrive un’immagine RGBA con trasparenza, senza compressione a meno che tu scelga LZW o Deflate in **Compressione** in Salva con nome. Senza compressione si conserva ogni pixel, ma i file sono grandi: un’immagine di 4000 × 3000 px occupa circa 48 MB. Anche LZW e Deflate sono senza perdita e occupano molto meno spazio."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Apre la pagina più grande di un TIFF in ogni browser e salva TIFF non compresso o con LZW o Deflate. Salva TIFF come PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP o ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Pagine", "Compressione", "Si apre nei browser"],
+    "rows": [
+      {
+        "label": "TIFF",
+        "cells": ["Una o più", "Nessuna, senza perdita o JPEG", "Solo Safari"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Una", "Senza perdita", "Tutti"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Molte", "Variabile", "Tutti, nel visualizzatore PDF"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "TIF è uguale a TIFF?",
+      "a": "Sì. `.tif` e `.tiff` sono due nomi dello stesso formato e l'app Immagine apre entrambi. Un'immagine salvata in TIFF da un altro formato riceve `.tif`."
+    },
+    {
+      "q": "L'app Immagine conserva TIFF a 16 bit o CMYK?",
+      "a": "No. Lavora in RGB a 8 bit per canale, quindi un TIFF a 16 bit o CMYK viene convertito all'apertura e salvato in RGB a 8 bit."
+    },
+    {
+      "q": "Posso aprire TIFF direttamente dal computer?",
+      "a": "Sì. Installando GladOffice come app web, puoi aprire `.tif` e `.tiff` con l'app dal gestore file del sistema."
+    }
+  ],
+  "related": ["formats/png", "formats/jpg", "formats/pdf"]
+}

@@ -1,0 +1,75 @@
+{
+  "title": "M4V 파일: 형식 안내와 재생 및 변환 방법 | GladOffice",
+  "description": "M4V는 iTunes 동영상과 Apple 내보내기에 쓰이는 MP4 변형입니다. 브라우저에서 재생하고 MP4, WebM, GIF로 저장하세요. DRM 파일은 재생되지 않습니다.",
+  "h1": "M4V",
+  "name": "Apple MPEG-4 동영상",
+  "lead": "M4V는 Apple의 MP4 변형입니다. iTunes Store 동영상과 Apple 앱에서 내보낸 파일에 자주 사용됩니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.m4v`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`video/x-m4v`"
+    },
+    {
+      "label": "개발자",
+      "value": "Apple"
+    },
+    {
+      "label": "파일 종류",
+      "value": "때로는 Apple FairPlay 복사 방지가 적용된 MP4 컨테이너"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "M4V 파일이란",
+      "paragraphs": [
+        "M4V는 MP4와 같은 구조이며 보통 H.264 또는 H.265 영상과 AAC 소리를 담습니다. Apple은 iTunes Store에서 판매한 동영상과 일부 내보내기에 이 확장자를 사용하며 장이 포함되는 경우도 있습니다.",
+        "iTunes Store에서 구입한 영화와 TV 에피소드는 Apple FairPlay DRM으로 보호됩니다. 해당 파일은 인증된 기기의 Apple 앱에서만 재생됩니다."
+      ]
+    },
+    {
+      "h2": "GladOffice에서 M4V 사용",
+      "paragraphs": [
+        "[동영상 앱](apps/video)은 M4V를 MP4로 브라우저에 전달하므로 내부 코덱을 재생할 수 있으면 작동합니다. 보호된 M4V는 재생되지 않으며 “이 브라우저에서는 이 동영상을 재생할 수 없습니다”라고 표시됩니다.",
+        "처음부터 MP4로 저장하면 H.264 영상과 AAC 오디오는 그대로 복사하고 H.265 영상은 H.264로 다시 인코딩합니다."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "video",
+      "text": "보호되지 않은 M4V를 재생하고 구간을 잘라 MP4, WebM 또는 애니메이션 GIF로 저장합니다."
+    },
+    {
+      "app": "audio",
+      "text": "브라우저가 디코딩할 수 있으면 파일 › 다음으로 열기 › 오디오로 소리를 엽니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "구조", "복사 방지", "재생 환경"],
+    "rows": [
+      {
+        "label": "M4V",
+        "cells": ["MP4", "때로 있음(FairPlay)", "Apple 앱, 보호되지 않으면 다른 플레이어"]
+      },
+      {
+        "label": "MP4",
+        "cells": ["MP4", "파일에 포함되는 경우는 드묾", "거의 모든 기기, 브라우저와 앱"]
+      },
+      {
+        "label": "MOV",
+        "cells": ["QuickTime", "없음", "Apple 기기, 여러 플레이어와 브라우저"]
+      }
+    ]
+  },
+  "related": ["formats/mp4", "formats/mov", "formats/webm"],
+  "faq": [
+    {
+      "q": "M4V 이름을 MP4로 바꿔도 되나요?",
+      "a": "구조가 같으므로 가능한 경우가 많습니다. 동영상 앱에서 MP4로 저장하면 새 MP4 파일이 생깁니다. 어느 방법도 복사 방지는 제거하지 않습니다."
+    }
+  ]
+}

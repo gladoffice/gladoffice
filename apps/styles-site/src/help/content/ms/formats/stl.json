@@ -1,0 +1,83 @@
+{
+  "title": "Fail STL: maksud, cara melihat dan menukarnya | GladOffice",
+  "description": "STL ialah format cetakan 3D: jejaring segi tiga tanpa warna atau unit. Lihat STL dalam pelayar, semak saiz dan segi tiganya, tukar kepada GLB atau OBJ.",
+  "h1": "STL",
+  "name": "Stereolitografi",
+  "lead": "STL menerangkan permukaan objek sebagai jejaring segi tiga. Perisian penghiris untuk pencetak 3D dan kebanyakan program CAD membacanya.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.stl`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`model/stl`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "3D Systems, untuk pencetak stereolitografinya"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Teks (ASCII) atau binari: senarai segi tiga, setiap satunya dengan vektor normal"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kandungan fail",
+      "paragraphs": [
+        "Fail STL ialah senarai segi tiga. Setiap satunya mempunyai tiga titik bucu dan vektor normal yang menyatakan arah permukaan. STL binari bermula dengan pengepala 80 bait dan bilangan segi tiga; STL teks menuliskan data sama sebagai baris `facet` dan `vertex`.",
+        "STL tidak mempunyai unit, warna (kecuali beberapa varian binari), tekstur atau bahagian. Penghiris menganggap nombor sebagai milimeter melainkan anda menetapkan sebaliknya."
+      ]
+    },
+    {
+      "h2": "STL dalam GladOffice",
+      "paragraphs": [
+        "[Aplikasi Model 3D](apps/model) membuka fail STL binari dan teks. Ia memaparkan jejaring dalam kelabu neutral yang diterangi dari kedua-dua sisi, atau dalam warnanya jika STL binari membawanya, bersama lebar, tinggi, kedalaman, segi tiga dan bucu.",
+        "Fail › Simpan Sebagai… menulisnya sebagai STL, GLB atau OBJ. STL yang ditulis oleh aplikasi sentiasa binari. GLB yang dibuat daripada STL mendapat bahan kelabu biasa yang digunakan semasa dipaparkan."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Memaparkan jejaring dengan saiz, segi tiga dan bucunya, serta menyimpannya sebagai STL, GLB atau OBJ."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kandungan", "Unit", "Kegunaan biasa"],
+    "rows": [
+      {
+        "label": "STL",
+        "cells": ["Segi tiga sahaja", "Tiada", "Percetakan 3D"]
+      },
+      {
+        "label": "OBJ",
+        "cells": [
+          "Poligon, koordinat tekstur, vektor normal; bahan dalam `.mtl`",
+          "Tiada",
+          "Memindahkan model antara program"
+        ]
+      },
+      {
+        "label": "GLB",
+        "cells": ["Jejaring, bahan, tekstur, animasi", "Meter", "Web, AR dan permainan"]
+      },
+      {
+        "label": "3MF",
+        "cells": ["Jejaring, warna, bahan, tetapan cetak", "Ditetapkan dalam fail", "Percetakan 3D"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Adakah aplikasi membaiki STL yang rosak?",
+      "a": "Tidak. Ia memaparkan dan menukar jejaring seperti asal. Ia tidak menutup lubang atau membetulkan segi tiga terbalik."
+    },
+    {
+      "q": "Mengapakah STL saya menjadi amat besar apabila dibuka sebagai GLB di tempat lain?",
+      "a": "Nombor STL biasanya dalam milimeter, manakala glTF membacanya sebagai meter. Aplikasi tidak menskalakan semula, jadi bahagian 100 mm menjadi 100 m. Skalakan sebanyak 0.001 dalam program lain."
+    }
+  ],
+  "related": ["formats/obj", "formats/glb", "formats/gltf"]
+}

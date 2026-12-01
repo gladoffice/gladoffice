@@ -20,6 +20,7 @@
     "apps/styles-site/",
     "e2e/styles-site/",
     "wrangler.styles.toml",
-    "wrangler.knowledge.toml"
+    "wrangler.help.toml",
+    "wrangler.docs.toml"
   ]
 }

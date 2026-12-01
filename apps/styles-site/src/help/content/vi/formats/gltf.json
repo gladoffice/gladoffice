@@ -1,0 +1,85 @@
+{
+  "title": "Tệp glTF là gì và cách mở mô hình .gltf | GladOffice",
+  "description": "glTF là định dạng 3D mở cho web, viết bằng JSON. Tìm hiểu .gltf, .bin, tệp nào mở được trong trình duyệt và cách lưu thành GLB.",
+  "h1": "glTF",
+  "name": "GL Transmission Format",
+  "lead": "glTF là định dạng mở cho mô hình 3D mà ứng dụng và trang web hiển thị. `.gltf` là dạng JSON; dữ liệu thường nằm trong tệp bên cạnh.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.gltf`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`model/gltf+json`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Khronos Group"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "glTF 2.0, cũng công bố thành ISO/IEC 12113"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Văn bản JSON, dữ liệu nhị phân và ảnh ở trong hoặc bên cạnh"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp glTF là gì",
+      "paragraphs": [
+        "`.gltf` là mô tả JSON của cảnh: nút, lưới, vật liệu, camera, lớp da và hoạt ảnh. Dữ liệu lớn, bộ đệm đỉnh và kết cấu được chỉ định bằng URI. Có thể là `.bin` và ảnh riêng, hoặc nhúng trong JSON dưới dạng URI `data:` base64.",
+        "Vì vậy mô hình xuất kiểu \"glTF Separate\" gồm nhiều tệp đi cùng nhau. Dạng nhị phân [GLB](formats/glb) chứa mọi thứ trong một tệp."
+      ]
+    },
+    {
+      "h2": "glTF nào mở được trong GladOffice",
+      "list": [
+        {
+          "text": "`.gltf` nhúng dữ liệu mở được cùng vật liệu và kết cấu."
+        },
+        {
+          "text": "`.gltf` có bộ đệm nằm trong `.bin` không mở được. Ứng dụng nêu các tệp cần: \"Mô hình này cần các tệp không nằm bên trong nó\"."
+        },
+        {
+          "text": "`.gltf` có hình học nhúng nhưng ảnh ngoài mở không có ảnh; các ảnh được liệt kê dưới mô hình là chưa tải."
+        },
+        {
+          "text": "Ứng dụng không bao giờ tải tệp mô hình chỉ định, kể cả tệp trên web."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Mở `.gltf` tự chứa, hiển thị 3D và lưu thành GLB, OBJ hoặc STL."
+    }
+  ],
+  "compare": {
+    "columns": ["Dạng", "Tệp", "Mở trong ứng dụng Mô hình 3D"],
+    "rows": [
+      {
+        "label": "glTF, nhúng",
+        "cells": ["Một `.gltf`, dữ liệu dạng base64", "Có"]
+      },
+      {
+        "label": "glTF, riêng biệt",
+        "cells": ["`.gltf`, `.bin` và ảnh", "Không"]
+      },
+      {
+        "label": "GLB",
+        "cells": ["Một `.glb` nhị phân", "Có"]
+      }
+    ]
+  },
+  "related": ["formats/glb", "formats/obj", "formats/stl"],
+  "faq": [
+    {
+      "q": "Vì sao .gltf không mở được?",
+      "a": "Hình học nằm trong `.bin` bên cạnh, nhưng ứng dụng chỉ mở một tệp mỗi lần. Thông báo nêu tên tệp thiếu. Hãy xuất mô hình thành GLB hoặc glTF Embedded trong chương trình tạo nó."
+    }
+  ]
+}

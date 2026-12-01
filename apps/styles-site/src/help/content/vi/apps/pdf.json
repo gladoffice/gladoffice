@@ -1,0 +1,142 @@
+{
+  "title": "Chỉnh sửa PDF miễn phí, ngoại tuyến, không tải lên | GladOffice",
+  "description": "Sửa văn bản PDF, điền và ký biểu mẫu, gộp, tách, nén, nhận dạng bản quét và chuyển sang Word, Excel hoặc PowerPoint. Chạy trong trình duyệt.",
+  "h1": "Sửa, ký và chuyển đổi PDF mà không tải lên",
+  "lead": "**Trình chỉnh sửa PDF miễn phí.** Đổi văn bản, điền và ký biểu mẫu, thêm nhận xét, gộp và tách tệp, nhận dạng văn bản quét, chuyển sang Word, Excel hoặc PowerPoint.",
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
+  "glance": [
+    {
+      "label": "Tạo PDF từ",
+      "text": "Tệp Word (`docx`, `docm`, `doc`, `odt`, `rtf`), Excel (`xlsx`, `xlsm`, `xls`, `ods`, `csv`) và PowerPoint (`pptx`, `pptm`, `ppsx`, `ppt`, `odp`), ảnh (`jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`), `html` và `md`"
+    },
+    {
+      "label": "Nhận dạng văn bản",
+      "text": "Nhận dạng 21 ngôn ngữ trên thiết bị; mỗi ngôn ngữ tải dữ liệu một lần, từ 0,4 đến 3 MB"
+    },
+    {
+      "label": "Xử lý hàng loạt",
+      "text": "Tối đa 100 PDF, tổng cộng 256 MB, trong mỗi lượt"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Sửa văn bản và ảnh",
+      "text": "Trong thẻ **Chỉnh sửa**, bấm vào văn bản có sẵn để thay đổi ngay tại chỗ. Ứng dụng giữ phông của PDF nếu phông có các ký tự cần dùng. Đổi phông, cỡ, màu, căn chỉnh và chữ hoa hoặc thường; thêm văn bản, chèn, thay, xoay hoặc lật ảnh. Bạn có thể căn chỉnh, dàn đều, khóa và xếp chồng đối tượng. Khi chọn ảnh, bạn còn có **Cắt cúp ảnh** và **Độ mờ ảnh**."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Nhận xét, so sánh và đo",
+      "text": "Thẻ **Xem lại** có các công cụ tô sáng, gạch chân, gạch ngang, gạch chân lượn sóng, ghim bình luận và trả lời, thêm hộp văn bản, chú thích dạng khung và hình dạng. Bạn cũng có thể dùng bút, tẩy và các con dấu như Đã duyệt hoặc Mật, hay tự tạo con dấu từ ảnh. **So sánh tài liệu** cho biết những trang nào khác nhau giữa hai tệp PDF. Chọn Tệp › Lịch sử phiên bản… › **So sánh với phiên bản hiện tại** để dùng tính năng này với bản lưu trước của cùng một tệp PDF. **Đo lường** cho biết khoảng cách, chu vi và diện tích theo tỷ lệ bạn hiệu chỉnh."
+    },
+    {
+      "glyph": "signature",
+      "title": "Điền và ký",
+      "text": "Nhập vào trường biểu mẫu hoặc vào bất kỳ chỗ nào trên trang không có trường. **Trường trước** và **Trường tiếp theo** di chuyển qua biểu mẫu. **Dấu tích** và **Dấu chéo** đóng dấu tương ứng lên trang. **Hoàn tất điền** báo các trường bắt buộc còn trống. **Ký** đặt chữ ký bạn vẽ, nhập hoặc lấy từ ảnh."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Tạo biểu mẫu",
+      "text": "Thêm trường văn bản, ô đánh dấu, nút chọn một, hộp tổ hợp, hộp danh sách, nút bấm và trường chữ ký. Bạn có thể nhập hoặc xuất dữ liệu biểu mẫu, hoặc làm phẳng biểu mẫu đã điền để không thể sửa nữa. Mã lệnh tính toán và xác thực chỉ chạy khi bật **Chạy mã lệnh**, trong môi trường cách ly có giới hạn thời gian và bộ nhớ."
+    },
+    {
+      "glyph": "combine",
+      "title": "Gộp tệp và chèn trang",
+      "text": "**Gộp tệp** tạo PDF mới từ PDF, ảnh, tài liệu Office, HTML và Markdown. Kéo để sắp xếp thứ tự và chọn phạm vi trang cho từng tệp. **Chèn** thêm các loại tệp đó hoặc trang trắng vào vị trí bạn chọn trong PDF đang mở."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Sắp xếp và trang trí trang",
+      "text": "Xóa, trích xuất, thay thế, xoay, cắt cúp hoặc đảo thứ tự trang. Tách PDF thành nhiều tệp; chỉnh mọi trang theo một khổ giấy; in nhiều trang trên một tờ (N-up) hoặc cắt mỗi trang theo lưới. Thêm đầu trang, chân trang, số trang, số Bates, hình mờ hoặc nền; sau đó có thể chọn và xóa chúng."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Nhận dạng văn bản quét (OCR)",
+      "text": "Chuyển đổi › **Nhận dạng văn bản** dùng bộ nhận dạng Tesseract trên thiết bị để đọc trang quét và phủ một lớp văn bản vô hình để tìm kiếm và sao chép. Chọn một trong 21 ngôn ngữ. Dữ liệu của từng ngôn ngữ được tải từ trang GladOffice khi dùng lần đầu, rồi dùng được ngoại tuyến. [Ứng dụng Ảnh](apps/image) cũng nhớ và dùng ngôn ngữ này cho tính năng Nhận dạng văn bản."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Xóa nền ảnh",
+      "text": "Chọn ảnh trong thẻ Chỉnh sửa rồi chọn **Xóa nền**. **Xóa bằng một lần bấm** dùng U²-Net, mô hình AI nhỏ chạy trên thiết bị, để tìm chủ thể và làm trong suốt phần còn lại. **Theo màu** xóa màu bạn bấm. Mô hình và môi trường chạy được tải một lần từ trang GladOffice, khoảng 5 MB (7 MB nếu chạy trên card đồ họa), rồi dùng được ngoại tuyến."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Bảo vệ, xóa nội dung nhạy cảm và ký số",
+      "text": "Đặt hoặc gỡ mật khẩu, xóa vĩnh viễn văn bản hay vùng nhạy cảm và dọn siêu dữ liệu ẩn trước khi chia sẻ. Dùng chứng thư số từ tệp `.p12` hoặc tạo chứng thư mới để ký hoặc chứng nhận. Bạn cũng có thể xác thực chữ ký trong tệp."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Nén và xử lý hàng loạt",
+      "text": "**Nén** giảm độ phân giải ảnh xuống 300, 150 hoặc 96 dpi, có thể xóa siêu dữ liệu hoặc làm phẳng biểu mẫu. **Xử lý hàng loạt** có thể xoay, thêm hình mờ, đánh số Bates, làm phẳng hoặc nén nhiều PDF trong một lượt. Kết quả là ZIP kèm báo cáo; tệp gốc không đổi."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Dấu trang và đọc",
+      "text": "Chỉnh sửa dấu trang, liên kết và tệp đính kèm. Nếu PDF không có dấu trang, ứng dụng sẽ lập danh sách **Tiêu đề** dựa vào cỡ chữ. Bấm để chuyển đến tiêu đề mà không sửa tệp. Bạn có thể tìm trong cả tệp, đọc hai trang cạnh nhau hoặc bật hiển thị ban đêm."
+    },
+    {
+      "glyph": "image-down",
+      "title": "Chuyển đổi và trích xuất",
+      "text": "Thẻ **Chuyển đổi** lưu PDF thành Word, Excel, PowerPoint, ảnh hoặc văn bản thuần. **Trích xuất ảnh** lưu từng ảnh, bỏ qua biểu tượng quá nhỏ và ảnh trùng. **Trích xuất văn bản** sao chép hoặc lưu toàn bộ chữ. Với công cụ Chọn, bấm chuột phải vào ảnh để sao chép hoặc lưu riêng."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mở tệp PDF",
+      "paragraphs": [
+        "Nhập mật khẩu để mở PDF được bảo vệ. Mật khẩu được giữ lại khi bạn lưu. Nếu cả năm trang đầu không có chữ nhưng có ảnh, thanh thông báo cho biết PDF có vẻ là bản quét và đề xuất **Nhận dạng văn bản**.",
+        "Lần đầu chỉnh sửa chữ Trung, Nhật hoặc Hàn, ứng dụng tải phông tương ứng từ trang phông chữ của GladOffice. Nếu không tải được, văn bản gốc được giữ nguyên."
+      ]
+    },
+    {
+      "h2": "Lưu và xuất",
+      "paragraphs": [
+        "**Sang Word** và **Sang PowerPoint** nhận dạng văn bản trước trên bản sao tạm của các trang không có chữ, ở 300 dpi, theo ngôn ngữ giao diện và tiếng Anh. Trong tệp mới, văn bản nhận dạng sẽ thay cho hình ảnh trên trang đó; PDF gốc không đổi. **Sang Excel** giữ nguyên các trang quét.",
+        "Bộ chuyển đổi không đọc được phông đã cài trên thiết bị. Do đó tệp mới dùng tên các phông phổ biến trên Windows và Mac, nên dòng có thể ngắt ở vị trí khác."
+      ]
+    },
+    {
+      "h2": "Kết hợp với ứng dụng khác",
+      "paragraphs": [
+        "**Gộp tệp** và **Chèn** dùng các ứng dụng GladOffice tương ứng để chuyển tệp Word, Excel và PowerPoint thành trang ở chế độ nền. Kết quả giống như dùng lệnh Xuất PDF của từng ứng dụng.",
+        "Khi chỉnh sửa, bấm chuột phải vào ảnh rồi chọn **Chỉnh sửa ảnh** để làm việc trong [ứng dụng Ảnh](apps/image) trên trang. **Áp dụng** đặt lại ảnh vào PDF và có thể hoàn tác trong một bước. **Chỉnh sửa ảnh trong thẻ mới** mở ảnh trong thẻ Ảnh riêng; lưu ở đó sẽ cập nhật ảnh trong PDF."
+      ]
+    },
+    {
+      "h2": "Giới hạn",
+      "list": [
+        {
+          "text": "Không hỗ trợ biểu mẫu XFA. Ứng dụng cảnh báo khi mở và cảnh báo lại trước lần lưu có thể làm mất dữ liệu biểu mẫu."
+        },
+        {
+          "text": "Chất lượng nhận dạng phụ thuộc vào bản quét và ngôn ngữ đã chọn. Tính năng không khôi phục phông hay bố cục gốc và bỏ qua những từ nhận dạng được với độ tin cậy thấp."
+        },
+        {
+          "text": "Chữ trên các con dấu có sẵn luôn hiển thị bằng tiếng Anh, bất kể ngôn ngữ giao diện, vì phông PDF tiêu chuẩn dùng cho chúng chỉ có chữ Latinh."
+        },
+        {
+          "text": "Tệp HTML lớn hơn 5 MB không thể chuyển thành PDF."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Có chỉnh sửa PDF quét được không?",
+      "a": "Bản quét là ảnh chụp trang nên ban đầu không có văn bản để sửa. Chạy **Nhận dạng văn bản** để thêm lớp văn bản có thể tìm và sao chép. Nếu cần văn bản sửa được, chuyển bản quét sang Word hoặc PowerPoint; tính năng chuyển đổi sẽ tự nhận dạng chữ."
+    },
+    {
+      "q": "Nhận dạng văn bản đọc được những ngôn ngữ nào?",
+      "a": "21 ngôn ngữ giao diện, gồm tiếng Anh, Trung (giản thể và phồn thể), Nhật, Hàn, Ả Rập, Do Thái, Hindi, Thái và Nga. Nhận dạng văn bản đọc một ngôn ngữ mỗi lần. Nếu bản quét dùng ngôn ngữ khác giao diện, hãy nhận dạng theo ngôn ngữ của bản quét trước khi chuyển sang Word hoặc PowerPoint."
+    },
+    {
+      "q": "Che giấu nội dung có an toàn không?",
+      "a": "Có. Che giấu nội dung loại bỏ văn bản và ảnh dưới ô đen khỏi chính tệp, không chỉ che chúng. Bạn có thể kiểm tra bằng cách tìm các từ đã xóa trong PDF đã lưu."
+    },
+    {
+      "q": "Chữ ký từ lệnh Ký có phải chữ ký số không?",
+      "a": "Không. **Ký** đặt một ảnh chữ ký. Để dùng chữ ký số cho phép người đọc kiểm tra xem tài liệu có thay đổi không, chọn Bảo vệ › **Ký** và dùng chứng thư số."
+    }
+  ],
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
+}

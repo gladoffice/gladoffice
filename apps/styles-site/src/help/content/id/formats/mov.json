@@ -1,0 +1,87 @@
+{
+  "title": "Berkas MOV: cara memutar dan mengonversinya | GladOffice",
+  "description": "MOV adalah format video QuickTime Apple, dipakai iPhone dan rekaman layar Mac. Putar di browser, lalu konversi MOV ke MP4 atau GIF tanpa mengunggah.",
+  "h1": "MOV",
+  "name": "Video QuickTime",
+  "lead": "MOV adalah format video QuickTime Apple. iPhone merekam video dalam format ini, begitu juga perekam layar Mac.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.mov`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`video/quicktime`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Apple"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Wadah untuk video, audio, kode waktu, dan trek lain"
+    },
+    {
+      "label": "Format terkait",
+      "value": "MP4 dan M4V, yang dibangun pada struktur sama"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas MOV",
+      "paragraphs": [
+        "MOV memuat trek dalam kotak bersarang bernama atom, seperti MP4. Format berkas media dasar ISO, beserta MP4, didasarkan pada QuickTime, sehingga keduanya berkerabat dekat.",
+        "iPhone menyimpan video sebagai MOV dengan H.264, atau H.265 (HEVC) pada pengaturan kamera Efisiensi Tinggi. Kamera dan program pengeditan juga memakai MOV, terkadang dengan codec profesional seperti Apple ProRes."
+      ]
+    },
+    {
+      "h2": "MOV di GladOffice",
+      "paragraphs": [
+        "[Aplikasi Video](apps/video) membuka MOV dan memutarnya dengan pemutar bawaan browser Anda. Pemutaran bergantung pada kodek. MOV yang tidak dapat didekodekan browser menampilkan pesan “Video ini tidak dapat diputar di browser ini”. Jika hanya gambarnya yang bermasalah, seperti pada ProRes, audio tetap diputar dan aplikasi memberi tahu bahwa gambar tidak dapat ditampilkan.",
+        "Jika video dapat diputar, Anda dapat menyimpannya sebagai MP4, WebM, atau GIF animasi. Jika MP4 disimpan dari awal, gambar H.264 dan audio AAC disalin tanpa pengodean ulang. Gambar H.265 atau ProRes dikodekan ulang sebagai H.264."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "video",
+      "text": "Memutar jika browser mendekode codec-nya, memotong bagian, dan menyimpan sebagai MP4, WebM, atau GIF animasi."
+    },
+    {
+      "app": "audio",
+      "text": "Suara dibuka di aplikasi Audio melalui File › Buka dengan › Audio, jika browser dapat mendekodenya."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pembuat", "Codec umum", "Paling sesuai diputar di"],
+    "rows": [
+      {
+        "label": "MOV",
+        "cells": ["Apple", "H.264, H.265, ProRes", "Perangkat Apple dan program pengeditan"]
+      },
+      {
+        "label": "MP4",
+        "cells": [
+          "ISO dan IEC (MPEG)",
+          "H.264, H.265, AV1",
+          "Hampir semua perangkat, browser, dan aplikasi"
+        ]
+      },
+      {
+        "label": "M4V",
+        "cells": ["Apple", "H.264, H.265", "Apple TV, iTunes, dan perangkat Apple"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mengapa MOV saya tidak dapat diputar?",
+      "a": "Browser tidak mendekode codec MOV itu. H.265 (HEVC) dari iPhone hanya diputar jika browser dan perangkat mendukungnya; ProRes jarang dapat diputar di browser. Aplikasi Video tidak dapat mengonversi video yang tidak dapat diputar."
+    },
+    {
+      "q": "Apakah MOV lebih besar daripada MP4?",
+      "a": "Tidak dengan sendirinya. Ukuran bergantung pada codec dan pengaturannya, bukan wadah. MOV dan MP4 dengan H.264 untuk video yang sama berukuran kurang lebih sama."
+    }
+  ],
+  "related": ["formats/mp4", "formats/m4v", "formats/webm"]
+}

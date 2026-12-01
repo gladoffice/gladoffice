@@ -1,0 +1,77 @@
+{
+  "title": "Tệp PPTM: PowerPoint có macro, mở và sửa | GladOffice",
+  "description": "PPTM là bản trình bày PowerPoint có thể chứa macro VBA. Tìm hiểu cấu trúc, mở, sửa và lưu PPTM miễn phí trong trình duyệt mà vẫn giữ nguyên loại tệp.",
+  "h1": "PPTM",
+  "name": "Bản trình bày PowerPoint có macro",
+  "lead": "Tệp PPTM là tệp PPTX có thể chứa thêm macro VBA. PowerPoint dùng phần mở rộng riêng để bạn nhận biết bản trình bày có chứa mã.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.pptm`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/vnd.ms-powerpoint.presentation.macroEnabled.12`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Phát hành lần đầu",
+      "value": "2007, cùng PowerPoint 2007"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Gói ZIP chứa các phần XML và một phần dự án VBA"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp PPTM là gì",
+      "paragraphs": [
+        "Từ PowerPoint 2007, bản trình bày chứa macro phải được lưu dưới dạng PPTM; [PPTX](formats/pptx) thông thường không thể chứa macro. Hai định dạng lưu trang chiếu, trang chiếu cái và nội dung đa phương tiện theo cùng một cách. Macro nằm trong phần bổ sung `ppt/vbaProject.bin`."
+      ]
+    },
+    {
+      "h2": "Cách GladOffice xử lý PPTM",
+      "paragraphs": [
+        "[Ứng dụng Bản trình bày](apps/slides) mở PPTM như PPTX và không bao giờ chạy macro trong tệp. Tên tệp trên thẻ vẫn có đuôi `.pptm`. Cả Lưu và Lưu dưới dạng đều giữ loại tệp hỗ trợ macro nên bản trình bày không tự đổi đuôi thành `.pptx`. Nếu bạn lưu thành `.pptx` hay bất kỳ định dạng nào khác ngoài PPTM, macro sẽ bị bỏ. Trước khi lưu, hộp thoại thông báo: “Định dạng này không lưu macro.”"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Mở, chỉnh sửa, trình chiếu và lưu bản trình bày dưới dạng PPTM cùng macro. Xuất PDF, ảnh, video và HTML."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Chứa macro", "Mở dưới dạng"],
+    "rows": [
+      {
+        "label": "PPTM",
+        "cells": ["Có", "Bản trình bày"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["Không", "Bản trình bày"]
+      },
+      {
+        "label": "PPSX",
+        "cells": ["Không", "Trình chiếu"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "GladOffice có chạy macro trong PPTM không?",
+      "a": "Không. GladOffice không có bộ máy VBA. Macro vẫn nằm trong tệp nên vẫn hoạt động khi bạn mở lại bằng PowerPoint."
+    },
+    {
+      "q": "Tệp PPTM có nguy hiểm không?",
+      "a": "Macro là chương trình, vì vậy chỉ mở PPTM bằng PowerPoint khi nhận từ người bạn tin tưởng, và giữ macro ở trạng thái tắt khi PowerPoint hỏi. Xem tệp bằng GladOffice không chạy macro."
+    }
+  ],
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
+}

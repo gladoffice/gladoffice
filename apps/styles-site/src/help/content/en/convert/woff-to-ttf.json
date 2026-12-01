@@ -1,0 +1,91 @@
+{
+  "title": "Convert WOFF to TTF free, in your browser, no upload | GladOffice",
+  "description": "Unpack a WOFF web font into the TTF or OTF inside it, ready to install. Each table is inflated back to its original bytes. Free, no upload, no account.",
+  "h1": "Convert WOFF to TTF",
+  "lead": "Get the desktop font back out of a WOFF web font. The browser inflates each table and GladOffice rebuilds the font from them.",
+  "app": "font",
+  "why": {
+    "h2": "Why convert WOFF to TTF",
+    "text": "WOFF is a wrapper for the web: computers do not install it and design programs do not load it. Inside is an ordinary TrueType or OpenType font, with each table compressed by zlib.",
+    "src": ["general: W3C WOFF File Format 1.0; operating system font support"]
+  },
+  "steps": [
+    {
+      "title": "Open your WOFF",
+      "text": "Press **Open Font** on this page, then choose the `.woff` file. The browser's own zlib unpacks it, and the Info view shows the font's names and licence.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "apps/web/src/new-links.ts viewerKinds",
+        "packages/viewer-font/src/woff.ts DecompressionStream",
+        "packages/viewer-font/src/FontView.svelte"
+      ]
+    },
+    {
+      "title": "Save as TTF",
+      "text": "Choose File › Save As and pick **TrueType Font (.ttf)**, or **OpenType Font (.otf)** when that is the only choice, for a font with CFF outlines.",
+      "src": [
+        "packages/viewer-font/src/viewer.svelte.ts converters",
+        "apps/web/src/i18n/en.ts saveFormat_ttf saveFormat_otf"
+      ]
+    },
+    {
+      "title": "Save the file",
+      "text": "Choose where to save. The tab stays on the WOFF, and the original file is not changed.",
+      "src": ["docs/spec/viewers.md › The viewer frame"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every font table, inflated back to its original bytes.",
+      "src": [
+        "packages/viewer-font/src/woff.ts woffToSfnt",
+        "packages/viewer-font/tests/font.test.ts a WOFF unwraps to the same tables"
+      ]
+    },
+    {
+      "text": "The outline type: TrueType gives a TTF, CFF gives an OTF.",
+      "src": ["packages/viewer-font/src/viewer.svelte.ts info.cff"]
+    },
+    {
+      "text": "Glyphs, hinting, kerning, OpenType features, names and licence text.",
+      "src": [
+        "packages/viewer-font/src/woff.ts woffToSfnt",
+        "packages/viewer-font/tests/font.test.ts a WOFF unwraps to the same tables"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The WOFF metadata block and private data block are left out; they are not part of the font.",
+      "src": [
+        "packages/viewer-font/src/woff.ts woffToSfnt",
+        "general: W3C WOFF File Format 1.0, extended metadata and private data"
+      ]
+    },
+    {
+      "text": "The table checksums and the `head` checksum adjustment are written anew for the rebuilt file.",
+      "src": ["packages/viewer-font/src/sfnt.ts writeSfnt"]
+    },
+    {
+      "text": "The file is larger, because the tables are no longer compressed.",
+      "src": ["general: W3C WOFF File Format 1.0, zlib compression"]
+    }
+  ],
+  "related": [
+    "convert/woff2-to-ttf",
+    "convert/woff-to-woff2",
+    "formats/woff",
+    "formats/ttf",
+    "apps/font"
+  ],
+  "faq": [
+    {
+      "q": "Why does my WOFF not open?",
+      "a": "When a table does not inflate to the size the WOFF states, the app reports \"The font is damaged and cannot be read.\"",
+      "src": [
+        "packages/viewer-font/src/woff.ts inflate",
+        "packages/viewer-font/src/locales/en.ts corrupt"
+      ]
+    }
+  ]
+}

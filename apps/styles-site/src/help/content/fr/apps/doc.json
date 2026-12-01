@@ -1,0 +1,111 @@
+{
+  "title": "Éditeur Word gratuit dans votre navigateur | GladOffice",
+  "description": "Rédigez et modifiez des documents Word. Ouvrez DOCX, DOC, ODT et RTF, suivez les modifications et exportez en PDF, HTML ou EPUB. Sans téléversement ni compte.",
+  "h1": "Rédigez et modifiez des documents Word dans votre navigateur",
+  "lead": "Ouvrez des fichiers DOCX, DOC, ODT et RTF, modifiez-les avec des commentaires et le suivi des modifications, puis exportez en PDF, pages web ou livres numériques.",
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
+  "glance": [
+    {
+      "label": "Anciens formats",
+      "text": "`doc`, `odt` et `rtf` passent par le convertisseur de documents, d’environ 35 Mo, téléchargé à la première ouverture ou au premier enregistrement dans ces formats et conservé hors ligne"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "Ouvrez et enregistrez des fichiers Word",
+      "text": "Les DOCX, DOCM, DOTX et DOTM s’ouvrent et s’enregistrent dans leur format d’origine. Les parties non modifiées sont réécrites à l’identique. Chaque enregistrement se termine par une étape de réparation pour assurer la compatibilité avec Office. Les macros des DOCM et DOTM sont conservées et réenregistrées, jamais exécutées. Enregistrer sous vous avertit avant de les supprimer lors du passage au DOCX."
+    },
+    {
+      "glyph": "history",
+      "title": "Anciens Word, OpenDocument et RTF",
+      "text": "Les fichiers DOC, ODT et RTF s’ouvrent et se réenregistrent dans leur format. Fichier › Enregistrer sous… les convertit entre eux et en DOCX ; DOC, ODT et RTF n’apparaissent que si le convertisseur peut fonctionner dans votre navigateur."
+    },
+    {
+      "glyph": "download",
+      "title": "Exportez en PDF, images, pages web et livres numériques",
+      "text": "Fichier › Exporter en PDF crée un PDF avec du texte sélectionnable et un signet par titre. Exporter les pages en images… crée un PNG par page. Fichier › Exporter produit une page HTML, un dossier de site web ou un livre EPUB."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Commentaires, suivi des modifications et comparaison",
+      "text": "Ajoutez des commentaires et répondez-y. Activez le suivi des modifications, puis acceptez ou refusez les modifications une à une ou toutes à la fois. Comparer affiche les différences avec un autre document, paragraphe par paragraphe. Pour comparer ce document à une version antérieure, choisissez-la dans Fichier › Historique des versions… et appuyez sur **Comparer à la version actuelle**."
+    },
+    {
+      "glyph": "book-open",
+      "title": "Références",
+      "text": "Insérez une table des matières issue des titres, des notes de bas de page et de fin, des légendes, des citations avec bibliographie et un index."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Mise en page et création",
+      "text": "Chaque section peut avoir son format de papier, ses marges et son orientation. Les colonnes, sauts, en-têtes et pieds de page avec numéros de page, couleurs de page, bordures et filigranes s’affichent comme à l’impression. L’onglet **Création** permet de modifier le thème, les couleurs et les polices du document ; **Importer DESIGN.md…** les reprend d’un fichier de conception."
+    },
+    {
+      "glyph": "table",
+      "title": "Tableaux, images, formes et équations",
+      "text": "L’onglet **Insertion** permet d’ajouter tableaux, images, graphiques, formes, WordArt, zones de texte, lettrines, pages de garde, symboles, liens, signets et renvois, ainsi que des dessins ou icônes de la bibliothèque **Ressources SVG**. Les équations se saisissent en LaTeX et s’affichent en Cambria Math si la police est installée, sinon en STIX Two Math, une police mathématique fournie par GladOffice."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Supprimer les arrière-plans et modifier les images",
+      "text": "Sélectionnez une image et choisissez Format de l’image › **Supprimer l’arrière-plan**. **Supprimer en un clic** repère le sujet avec U²-Net, un petit modèle d’IA exécuté sur votre appareil, et rend le reste transparent. **Par couleur** supprime la couleur sur laquelle vous cliquez. Le modèle (environ 5 Mo) se télécharge une fois depuis le site de GladOffice et fonctionne ensuite hors ligne. **Modifier l’image** ouvre l’image dans l’[application Image](apps/image) par-dessus la page."
+    },
+    {
+      "glyph": "highlighter",
+      "title": "Dessin et lecture",
+      "text": "L’onglet **Dessin** propose un stylo, un surligneur et une gomme pour tracer et effacer sur la page. L’onglet **Affichage** permet de basculer entre Page, Web, Plan, Mode Lecture et Aperçu de la page, et d’afficher le volet de navigation, une règle, un quadrillage ou une fenêtre fractionnée."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Mots de passe et restrictions de modification",
+      "text": "Les DOCX, DOCM, DOTX et DOTM chiffrés par Word 2007 ou ultérieur ou par LibreOffice sont déchiffrés dans le navigateur après saisie du mot de passe, puis réenregistrés avec ce mot de passe. Les autres méthodes de chiffrement sont refusées. Révision › Protéger le document permet de limiter les modifications au suivi des modifications, aux commentaires, au remplissage de formulaires ou à la lecture seule, de définir un mot de passe pour la modification et d’effacer du fichier le nom de l’auteur et de l’organisation."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Inspecter et supprimer les données masquées",
+      "text": "**Fichier › Inspecter le document…** affiche ce que contient le fichier en plus du texte : le nom de l’auteur et d’autres propriétés, les commentaires, les modifications suivies, le texte masqué, les variables du document, le XML personnalisé, les données de localisation des photos et les liens vers d’autres fichiers. Avant de partager le document, cochez les éléments à retirer et cliquez sur Supprimer. Les modifications suivies sont acceptées, et non perdues."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Markdown, HTML et texte comme documents",
+      "text": "Ouvrez un fichier Markdown, HTML ou texte brut via Fichier › Ouvrir avec › Document pour le modifier comme un document Word. Enregistrer le réécrit dans son format ; une page HTML est réécrite en HTML simple et sémantique."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Assistant IA",
+      "text": "Une fois la clé de votre fournisseur d’IA ajoutée, l’assistant apparaît : il peut rédiger, traduire, résoudre des commentaires et résumer les révisions. Ses modifications s’annulent comme les vôtres. Un agent que vous exécutez, comme Claude Code ou Codex, peut aussi travailler sur le document ouvert via MCP ou la ligne de commande. Supprimer l’arrière-plan n’en a pas besoin : son modèle est intégré à l’application."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ouverture des fichiers Word",
+      "paragraphs": [
+        "L’application Document effectue elle-même la mise en page dans votre navigateur. Les sauts de page peuvent différer de Word, surtout si une police du document manque sur votre appareil.",
+        "Les polices Office manquantes, dont Calibri et Cambria, sont remplacées à l’affichage par des polices de même largeur. La liste propose les polices de GladOffice, au rendu identique sur tous les ordinateurs, ainsi que celles installées sur votre appareil."
+      ]
+    },
+    {
+      "h2": "Enregistrement et exportation",
+      "paragraphs": [
+        "Fichier › Exporter en PDF et Imprimer écrivent les pages exactement comme dans l’aperçu. Un document de 38 pages s’exporte en PDF en environ cinq secondes sur un ordinateur au repos.",
+        "Les titres de niveaux 1 à 6 deviennent des signets imbriqués par niveau et visibles à l’ouverture du PDF. Les titres des tableaux, zones de texte, en-têtes et pieds de page ne créent pas de signets. En conversion par lots, désactivez-les dans Paramètres › **Signets à partir des titres**.",
+        "Une image SVG est enregistrée comme dans Word : le dessin est accompagné d’une copie PNG pour les anciens logiciels. Un SVG animé s’affiche comme une image fixe.",
+        "Seuls les formats Word conservent le mot de passe. Si vous enregistrez un fichier protégé dans un autre format, sa copie ne sera pas protégée ; l’application vous en avertit."
+      ]
+    },
+    {
+      "h2": "Avec les autres applications",
+      "paragraphs": [
+        "Faites un clic droit sur une image et choisissez **Modifier l’image dans un nouvel onglet** pour travailler dans un onglet de l’[application Image](apps/image). L’enregistrement dans cet onglet remet l’image modifiée dans le document. Pour une image SVG, **Modifier dans l’éditeur SVG vectoriel** ouvre de même le dessin dans l’[application SVG](apps/svg)."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "paragraphs": [
+        "Un document très volumineux s’ouvre en Mode Lecture ; appuyez sur Échap pour le modifier. Dans les grands documents, l’orthographe n’est pas vérifiée pendant la saisie avant activation sous Révision › Orthographe."
+      ]
+    }
+  ],
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
+}

@@ -1,0 +1,100 @@
+{
+  "title": "GLB-bestand: wat het is, bekijken en omzetten | GladOffice",
+  "description": "GLB is de binaire vorm van glTF in één bestand, voor 3D op het web en AR. Bekijk GLB in je browser en zet om naar STL voor printen of naar OBJ, zonder upload.",
+  "h1": "GLB",
+  "name": "glTF Binary",
+  "lead": "GLB verpakt een heel 3D-model, met meshes, materialen en texturen, in één binair bestand. Webpagina's, AR-viewers en game-engines laden het.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.glb`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`model/gltf-binary`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "The Khronos Group"
+    },
+    {
+      "label": "Standaard",
+      "value": "glTF 2.0, ook gepubliceerd als ISO/IEC 12113"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Binair: een JSON-beschrijving gevolgd door de binaire gegevens"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een GLB-bestand is",
+      "paragraphs": [
+        "glTF beschrijft 3D-scènes voor apps die ze tonen: meshes, materialen met fysiek gebaseerde kleuren en ruwheid, texturen, een boom van knooppunten, skins en animaties. GLB is de binaire container van glTF, zodat de beschrijving, geometrie en afbeeldingen samen in één bestand worden verstuurd."
+      ]
+    },
+    {
+      "h2": "Wat erin zit",
+      "list": [
+        {
+          "text": "Een header van 12 bytes die begint met de letters `glTF`."
+        },
+        {
+          "text": "Een JSON-chunk: de scène, knooppunten, meshes, materialen en animaties."
+        },
+        {
+          "text": "Een binaire chunk: vertexposities, normalen, textuurcoördinaten en de texturen als PNG- of JPEG-afbeeldingen."
+        },
+        {
+          "text": "Optionele uitbreidingen, zoals Draco- of meshopt-meshcompressie en KTX2-texturen."
+        }
+      ]
+    },
+    {
+      "h2": "GLB in GladOffice",
+      "paragraphs": [
+        "De [app 3D-model](apps/model) opent GLB. Je kunt rond het model draaien, het draadmodel, raster en de assen tonen en de afmetingen en het aantal driehoeken en hoekpunten bekijken. Ook een GLB met Draco- of meshopt-compressie of met KTX2-texturen opent. De vereiste decoder wordt alleen voor zo'n bestand geladen. Animaties worden niet afgespeeld.",
+        "Bestand › Opslaan als… schrijft het opnieuw als GLB of als OBJ of STL. OBJ en STL behouden alleen de vormen, zoals de omzettingspagina's uitleggen."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Toont het in 3D met afmetingen en aantal driehoeken en slaat op als GLB, OBJ of STL."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formaat",
+      "Bestanden",
+      "Materialen en texturen",
+      "Animatie",
+      "Gebruikelijk gebruik"
+    ],
+    "rows": [
+      {
+        "label": "GLB",
+        "cells": ["Eén binair bestand", "Ja, erin", "Ja", "Web, AR, games"]
+      },
+      {
+        "label": "glTF",
+        "cells": ["JSON, vaak met `.bin` en afbeeldingen ernaast", "Ja", "Ja", "Web, AR, games"]
+      },
+      {
+        "label": "OBJ",
+        "cells": [
+          "Tekst, met een `.mtl`-bestand ernaast",
+          "In het `.mtl`-bestand",
+          "Nee",
+          "Uitwisseling tussen 3D-programma's"
+        ]
+      },
+      {
+        "label": "STL",
+        "cells": ["Eén bestand, tekst of binair", "Nee", "Nee", "3D-printen"]
+      }
+    ]
+  },
+  "related": ["formats/gltf", "formats/obj", "formats/stl"]
+}

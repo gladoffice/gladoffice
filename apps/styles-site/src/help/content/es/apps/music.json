@@ -1,0 +1,116 @@
+{
+  "title": "Editor de partituras gratis, sin subir archivos | GladOffice",
+  "description": "Escribe y reproduce partituras en tu navegador. Abre MusicXML, MIDI y ABC, añade acordes y acompañamiento y exporta MP3, WAV, FLAC o una partitura PDF.",
+  "h1": "Escribe, reproduce y convierte partituras en tu navegador",
+  "lead": "Escribe notas en un pentagrama, añade símbolos de acordes y una banda de acompañamiento y escucha el resultado al instante. Abre MusicXML, MIDI y ABC y exporta audio o una partitura imprimible.",
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
+  "glance": [
+    {
+      "label": "Tus propios archivos",
+      "text": "Las canciones se guardan como `.gladmusic`. Un MusicXML, MIDI o ABC abierto se convierte en una canción `.gladmusic` nueva con el mismo nombre, de modo que nunca se sobrescribe el original."
+    },
+    {
+      "label": "Biblioteca musical",
+      "text": "1502 piezas listas para abrir como copia: 1270 originales y 232 obras clásicas basadas en partituras de dominio público."
+    },
+    {
+      "label": "Zoom",
+      "text": "Del 50 % al 200 %. Al abrir una partitura está activado **Ajustar al ancho (hasta el 100 %)**. Ctrl y la rueda, Ctrl+= y Ctrl+− cambian el zoom. Ctrl+0 vuelve a ajustarlo y Ctrl+Alt+1 muestra el 100 %."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pencil-line",
+      "title": "Escribe notas en el pentagrama",
+      "text": "Haz clic en el pentagrama o pulsa una letra de la A a la G para escribir una nota. Elige su duración con las teclas del 1 al 7. Se admiten ligaduras de prolongación, tresillos, puntillos, acordes con una sola plica y una segunda voz. Al importar una partitura se muestran hasta ocho voces por pentagrama."
+    },
+    {
+      "glyph": "layers",
+      "title": "Acordes con banda de acompañamiento",
+      "text": "Escribe símbolos de acordes como Am7 o D/F# sobre los compases. Las pistas de colchón armónico, arpegio, bajo y batería tocan esos acordes en el estilo que elijas (pop, balada, rock, disco, bossa nova o vals). Puedes convertir cualquiera de ellas en notas para editarla."
+    },
+    {
+      "glyph": "lightbulb",
+      "title": "Sugiere acordes a partir de la melodía",
+      "text": "**Sugerir acordes** propone acordes para los compases seleccionados o toda la canción. Funciona mediante reglas, sin IA, y nada cambia hasta que pulsas **Aceptar**."
+    },
+    {
+      "glyph": "piano",
+      "title": "85 instrumentos en el navegador",
+      "text": "Cada pista elige un instrumento y permite cambiar sonido, nivel, panorámica y reverberación. El piano de cola y muchas voces acústicas se reconstruyen a partir de grabaciones analizadas; no se descargan archivos de audio para reproducirlas."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Repeticiones, casillas y saltos",
+      "text": "La partitura conserva tal como están escritos los signos de repetición, las casillas de primera y segunda vez, D.C., D.S., segno y coda. En la configuración de la pieza puedes añadir inicios y finales de repetición y casillas en cualquier compás. La reproducción sigue estas indicaciones y **Bucle** repite los compases seleccionados."
+    },
+    {
+      "glyph": "music-4",
+      "title": "Matices, ligaduras de expresión, letra y otros signos",
+      "text": "La pestaña **Signos** permite añadir ligaduras de expresión, matices, reguladores, acentos, trinos, grupetos, mordentes, trémolos, líneas de octava, pizz. y arco, indicaciones expresivas y marcas de ensayo. Pulsa L o **Letra** para escribir el texto bajo las notas, sílaba a sílaba."
+    },
+    {
+      "glyph": "arrow-up-down",
+      "title": "Transporta y cambia la tonalidad",
+      "text": "**Transportar** mueve toda la canción o la selección por cualquier intervalo de hasta una octava. Los ajustes de canción cambian tonalidad, compás y anacrusa, y añaden cambios de tonalidad, compás y tempo en un compás concreto."
+    },
+    {
+      "glyph": "metronome",
+      "title": "Reproducción, metrónomo y cuenta de entrada",
+      "text": "La barra espaciadora reproduce o pausa. Los botones Detener y Bucle están junto a Reproducir. El metrónomo marca cada pulso durante la reproducción y una cuenta de entrada de uno o dos compases suena antes de empezar."
+    },
+    {
+      "glyph": "keyboard",
+      "title": "Teclado de piano en pantalla",
+      "text": "Muestra un teclado bajo la partitura y pulsa una tecla para escribir esa nota. Mayús y clic añade la nota a un acorde."
+    },
+    {
+      "glyph": "library",
+      "title": "Biblioteca de piezas listas",
+      "text": "Ábrela desde Archivo › Biblioteca de música… o con el botón **Biblioteca**. Busca por nombre, estado de ánimo, uso, instrumento o país; en **Juegos** puedes filtrar por tipo de escena. Escucha una pieza y abre una copia para modificarla. Los archivos de partitura tienen licencia CC0 y son libres para cualquier uso."
+    },
+    {
+      "glyph": "printer",
+      "title": "Imprime la partitura",
+      "text": "**Partitura en PDF…** distribuye la música en páginas A4 o Carta con título, compositor y números de página. Tú eliges si se imprimen las pistas de acompañamiento."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "La IA lee y edita la partitura",
+      "text": "El asistente de IA es opcional. Permanece oculto hasta que añadas tu propio proveedor de IA o conectes un agente. Entonces podrá leer, escribir y revisar la partitura. Cada cambio de la IA se puede deshacer en un solo paso."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Abrir otros archivos de notación",
+      "paragraphs": [
+        "Cuando abres un archivo MusicXML, comprimido (`.mxl`) o no, un MIDI o un ABC, la aplicación lo convierte a su propio formato de partitura. El **Informe de conversión** detalla por parte y compás todo lo que no se pudo conservar con exactitud. Nunca se inventan ni se corrigen notas.",
+        "Un archivo `.xml` normal se abre desde Inicio en Código y texto. Para abrir un MusicXML guardado como `.xml`, usa Archivo › Importar… en Música y partituras."
+      ]
+    },
+    {
+      "h2": "Límites",
+      "paragraphs": [
+        "La aplicación no abre audio: MP3, WAV y los demás formatos de audio se abren en la [aplicación Audio](apps/audio). No convierte grabaciones en notas.",
+        "Las letras se conservan e imprimen, pero las voces no las cantan. Para un archivo MuseScore `.mscz`, exporta MusicXML desde MuseScore y abre ese archivo."
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Próximamente se podrán abrir archivos MuseScore `.mscz`.",
+      "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo abrir un MIDI y verlo como partitura?",
+      "a": "Sí. La aplicación lee archivos MIDI estándar de tipo 0 y 1 y escribe las notas en pentagramas. Las coloca en una cuadrícula de semicorcheas o tresillos, de modo que una interpretación grabada se ve más regular de lo que sonó."
+    },
+    {
+      "q": "¿Tiene acompañamiento como una pista de fondo?",
+      "a": "Sí. Una canción nueva empieza con ocho compases de acordes y una banda de colchón armónico, arpegio, bajo y batería ya sonando, para que solo escribas la melodía."
+    }
+  ],
+  "related": ["apps/audio", "apps/movie", "apps/text"]
+}

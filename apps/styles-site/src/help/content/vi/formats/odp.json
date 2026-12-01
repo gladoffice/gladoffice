@@ -1,0 +1,87 @@
+{
+  "title": "Tệp ODP là gì, cách mở và chuyển đổi | GladOffice",
+  "description": "ODP là bản trình bày OpenDocument của LibreOffice Impress. Mở, sửa miễn phí trong trình duyệt, giữ ODP hoặc chuyển sang PPTX, PDF.",
+  "h1": "ODP",
+  "name": "Bản trình bày OpenDocument",
+  "lead": "ODP là định dạng chuẩn mở cho bản trình bày. LibreOffice Impress mặc định lưu dạng này.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.odp`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/vnd.oasis.opendocument.presentation`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "OASIS"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Gói ZIP chứa tệp XML"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "OASIS OpenDocument, ISO/IEC 26300"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp ODP là gì",
+      "paragraphs": [
+        "ODP là phần trình bày của OpenDocument Format, chuẩn OASIS cũng là ISO/IEC 26300. LibreOffice Impress mặc định dùng; PowerPoint và Keynote mở được. Một số cơ quan công yêu cầu OpenDocument vì đó là chuẩn mở."
+      ]
+    },
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "`mimetype`, lưu đầu tiên không nén, nêu loại bản trình bày."
+        },
+        {
+          "text": "`content.xml` chứa trang chiếu, `styles.xml` chứa trang cái và kiểu."
+        },
+        {
+          "text": "`meta.xml` chứa tiêu đề, tác giả; `Pictures/` chứa ảnh."
+        }
+      ]
+    },
+    {
+      "h2": "GladOffice mở ODP thế nào",
+      "paragraphs": [
+        "[Ứng dụng Bản trình bày](apps/slides) mở ODP qua bộ chuyển đổi văn phòng LibreOffice cho trình duyệt, cung cấp từ trang GladOffice. Tải một lần khoảng 35 MB khi cần lần đầu. Nếu bộ chuyển đổi ghi ODP được trên thiết bị, bản trình bày vẫn là ODP, Lưu ghi lại `.odp`. Nếu không, mở thành bản sao `.pptx` mới, để nguyên bản gốc."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Mở, sửa qua bộ chuyển đổi văn phòng, lưu ODP hoặc PPTX, PPT qua Tệp › Lưu dưới dạng…."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Tiêu chuẩn", "Mặc định trong"],
+    "rows": [
+      {
+        "label": "ODP",
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
+      },
+      {
+        "label": "KEY",
+        "cells": ["Không có, riêng của Apple", "Keynote"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
+  "faq": [
+    {
+      "q": "ODP có giữ mọi thứ khi sửa trong GladOffice không?",
+      "a": "Không phải luôn vậy. Bộ chuyển đổi biến thành PowerPoint XML để sửa rồi chuyển lại khi lưu, chưa báo những gì không giữ được. Giữ bản gốc nếu bản trình bày quan trọng."
+    }
+  ]
+}

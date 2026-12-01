@@ -1,0 +1,74 @@
+{
+  "title": "POTX 파일: PowerPoint 템플릿 무료로 열고 사용하기 | GladOffice",
+  "description": "POTX는 마스터, 레이아웃과 테마를 담은 PowerPoint 템플릿입니다. 브라우저에서 무료로 열어 새 프레젠테이션을 시작하고 PPTX로 저장하세요.",
+  "h1": "POTX",
+  "name": "PowerPoint Open XML 템플릿",
+  "lead": "POTX는 PowerPoint 템플릿입니다. 열면 같은 모양의 새 프레젠테이션이 시작되므로 템플릿 자체는 변경되지 않습니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.potx`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`application/vnd.openxmlformats-officedocument.presentationml.template`"
+    },
+    {
+      "label": "개발자",
+      "value": "Microsoft, ECMA-376으로 표준화"
+    },
+    {
+      "label": "파일 종류",
+      "value": "PPTX와 같은 XML 부분의 ZIP 패키지"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "POTX 파일이란",
+      "paragraphs": [
+        "POTX에는 슬라이드 마스터, 레이아웃, 테마와 흔히 예제 슬라이드가 들어갑니다. 기업은 모든 프레젠테이션에 같은 글꼴, 색상과 로고를 적용하려고 사용합니다. 내용은 [PPTX](formats/pptx)와 같고 기본 부분의 콘텐츠 유형만 템플릿임을 표시합니다."
+      ]
+    },
+    {
+      "h2": "GladOffice의 POTX 열기 방식",
+      "paragraphs": [
+        "Office처럼 GladOffice도 템플릿을 새 문서로 엽니다. [프레젠테이션 앱](apps/slides)은 기본 부분의 콘텐츠 유형을 프레젠테이션으로 바꾸고 새 이름을 가진 제목 없는 `.pptx`로 엽니다. 템플릿 파일에는 기록하지 않습니다.",
+        "GladOffice는 `.potx`를 저장하지 않습니다. 앱 안에서 나중에 쓸 모양을 보관하려면 파일 › 템플릿으로 저장을 사용하세요. 내 템플릿에 추가됩니다."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "템플릿으로 새 프레젠테이션을 시작하고 PPTX로 저장합니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "열었을 때 결과", "GladOffice 저장 지원"],
+    "rows": [
+      {
+        "label": "POTX",
+        "cells": ["템플릿 스타일의 새 프레젠테이션", "없음, 열기만 지원"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["프레젠테이션 자체", "지원"]
+      },
+      {
+        "label": "내 템플릿",
+        "cells": ["앱 내부의 템플릿", "브라우저에 저장"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "템플릿 자체를 편집할 수 있나요?",
+      "a": "`.potx`로는 저장할 수 없습니다. GladOffice는 템플릿을 열지만 해당 형식으로 저장하지는 않습니다. 상태 표시줄의 슬라이드 마스터 버튼으로 새 프레젠테이션의 마스터를 수정해 PPTX로 저장할 수 있습니다."
+    },
+    {
+      "q": "마스터와 레이아웃이 유지되나요?",
+      "a": "네. 템플릿 자체 패키지에 프레젠테이션을 저장하므로 변경하지 않은 마스터, 레이아웃과 테마는 XML을 유지합니다."
+    }
+  ],
+  "related": ["formats/pptx", "formats/ppsx", "formats/pptm"]
+}

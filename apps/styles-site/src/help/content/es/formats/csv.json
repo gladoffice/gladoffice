@@ -1,0 +1,100 @@
+{
+  "title": "Archivo CSV: qué es y cómo abrirlo o convertirlo | GladOffice",
+  "description": "CSV es texto con un registro por línea y comas entre campos. Abre CSV grandes gratis en tu navegador, edítalos y guárdalos como CSV, XLSX o PDF.",
+  "h1": "CSV",
+  "name": "Valores separados por comas",
+  "lead": "CSV es el formato de tabla más sencillo: texto sin formato, una fila por línea y campos separados por comas. Casi cualquier programa puede leerlo y escribirlo.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.csv`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`text/csv`"
+    },
+    {
+      "label": "Estándar",
+      "value": "RFC 4180 (2005) describe la forma común"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Texto sin formato"
+    },
+    {
+      "label": "Contiene",
+      "value": "Una tabla de valores, sin formato ni fórmulas"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo CSV",
+      "paragraphs": [
+        "Cada línea de un CSV es una fila y las comas separan los campos. Un campo que contiene coma, comillas o salto de línea se encierra entre comillas dobles; una comilla interna se escribe dos veces.",
+        "No existe un único estándar CSV. RFC 4180 describe la forma común, pero los programas difieren en delimitador (punto y coma en muchas versiones europeas de Excel), juego de caracteres y finales de línea."
+      ]
+    },
+    {
+      "h2": "Cómo lee GladOffice un CSV",
+      "list": [
+        {
+          "text": "Se detecta el delimitador: coma, punto y coma o tabulador. Una primera línea `sep=;`, escrita por Excel, lo indica directamente."
+        },
+        {
+          "text": "El juego de caracteres se detecta en el primer megabyte: marca de orden de bytes, UTF-8 o UTF-16 y después GB18030, Shift_JIS, Big5, EUC-KR o Windows-1252."
+        },
+        {
+          "text": "Los números normales se convierten en números. Los ceros iniciales (`007`), el signo `+` y los enteros de más de 15 cifras se conservan como texto, para preservar códigos, teléfonos e identificadores. Las fechas siguen como texto."
+        },
+        {
+          "text": "Se abren hasta 1,048,576 filas y 16,384 columnas, como en Excel. Si el archivo es mayor, la aplicación abre las primeras filas y lo indica."
+        }
+      ]
+    },
+    {
+      "h2": "Cómo guarda GladOffice un CSV",
+      "paragraphs": [
+        "Guardar escribe el archivo como CSV: los valores mostrados de la hoja activa, en UTF-8 con marca de orden de bytes y finales de línea Windows, que Excel lee correctamente. Si el libro contiene algo más que valores (fórmulas, formato u otras hojas), pregunta primero si conservar CSV o guardar como `.xlsx`.",
+        "Datos › Desde texto/CSV importa un CSV en la selección actual de otro libro, hasta 50,000 celdas."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Abre CSV como hoja, lo guarda de nuevo como CSV, como `.xlsx`, JSON, `.xls` u `.ods` y exporta PDF, TSV o página web. Archivo › Abrir con › Código y texto muestra el texto original."
+    },
+    {
+      "app": "text",
+      "text": "Mediante Archivo › Abrir con › Código y texto: edita el texto junto a una vista de tabla de las primeras 2,000 filas (también CSV con punto y coma), lee codificaciones antiguas como Windows-1252 o Shift-JIS y convierte a JSON, YAML o XML con Archivo › Guardar como…. Consulta [CSV a JSON](convert/csv-to-json)."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Delimitador", "Formato y fórmulas", "Tablas por archivo"],
+    "rows": [
+      {
+        "label": "CSV",
+        "cells": ["Coma (a veces punto y coma)", "No", "Una"]
+      },
+      {
+        "label": "TSV",
+        "cells": ["Tabulador", "No", "Una"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Ninguno; ZIP de XML", "Sí", "Muchas"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "¿Por qué se ven mal las letras acentuadas al abrir un CSV?",
+      "a": "El archivo se escribió con un juego de caracteres y se leyó con otro. GladOffice comprueba el primer megabyte y elige la mejor coincidencia; si las codificaciones antiguas empatan, prefiere la de tu idioma de interfaz, como Shift_JIS para japonés."
+    },
+    {
+      "q": "¿Cómo abro un CSV demasiado grande para mi programa de hojas de cálculo?",
+      "a": "Hoja de cálculo abre hasta 1,048,576 filas por hoja. Como referencia, un CSV de 45 MB con un millón de filas mostró las primeras celdas tras 6 a 8 segundos en Chrome."
+    }
+  ],
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
+}

@@ -1,0 +1,111 @@
+{
+  "title": "Editor de texto y código gratis con vista Markdown | GladOffice",
+  "description": "Edita Markdown, HTML, JSON, YAML, Python y otros textos en tu navegador. Vista previa, exportación Word y EPUB, cualquier codificación. Sin subirlos ni cuenta.",
+  "h1": "Edita texto, Markdown y código en tu navegador",
+  "lead": "Abre cualquier archivo de texto, ve Markdown y HTML renderizados junto al código fuente y exporta Markdown a Word o EPUB.",
+  "fan": ["html", "txt", "md", "json", "py"],
+  "glance": [
+    {
+      "label": "Resalta",
+      "text": "28 lenguajes, desde Markdown, HTML, JSON y Python hasta C, Go, Rust, SQL y LaTeX; los archivos `Dockerfile` y `Makefile` se reconocen por su nombre"
+    },
+    {
+      "label": "También abre",
+      "text": "Cualquier otro archivo cuyos bytes sean texto, tenga el nombre que tenga"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "code",
+      "title": "Resaltado de sintaxis",
+      "text": "La sintaxis se elige por el nombre del archivo; un selector en la barra de herramientas permite cambiarla si el nombre no la indica. Cada lenguaje se carga solo al abrir un archivo de ese lenguaje."
+    },
+    {
+      "glyph": "eye",
+      "title": "Vista previa de Markdown y HTML",
+      "text": "Los archivos Markdown, HTML y SVG muestran junto al código fuente una vista previa que se actualiza mientras escribes. El botón **Vista previa** la desactiva. Los SVG se abren primero en la [aplicación SVG](apps/svg); Archivo › Abrir con › Código y texto permite ver aquí su código fuente."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Vistas previas seguras",
+      "text": "Los scripts de un HTML o Markdown en vista previa no se ejecutan y no se carga contenido de otros sitios; una nota indica lo omitido. Exportar como Word e imprimir siguen la misma regla."
+    },
+    {
+      "glyph": "sigma",
+      "title": "Fórmulas y diagramas en Markdown",
+      "text": "Las fórmulas `$…$` y `$$…$$` se renderizan con KaTeX. Los bloques ` ```mermaid ` se muestran como diagramas y los ` ```wavedrom ` como diagramas de tiempos; si un bloque no se puede analizar, muestra su error."
+    },
+    {
+      "glyph": "table",
+      "title": "CSV y TSV como tabla",
+      "text": "Abre un CSV o TSV aquí en vez de en Hoja de cálculo para editar el texto original con vista previa de tabla: las primeras 2,000 filas, la primera como encabezado, campos entre comillas y CSV con punto y coma."
+    },
+    {
+      "glyph": "file-down",
+      "title": "Markdown y HTML a Word, Markdown a EPUB",
+      "text": "Archivo › Exportar como Word… convierte Markdown o HTML en `.docx` con ecuaciones editables y diagramas como imágenes. Archivo › Exportar como EPUB… crea un libro electrónico a partir del mismo archivo."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Convierte datos y subtítulos",
+      "text": "Archivo › Guardar como… convierte JSON, YAML, TOML y XML entre sí (XML solo a JSON o YAML), escribe CSV desde JSON o YAML, lee CSV y TSV como JSON, YAML o XML y convierte subtítulos SRT a WebVTT y viceversa. Un archivo que no se puede analizar no se escribe y la barra de estado indica el motivo. Consulta [CSV a JSON](convert/csv-to-json) y [XML a YAML](convert/xml-to-yaml)."
+    },
+    {
+      "glyph": "languages",
+      "title": "Codificaciones y finales de línea",
+      "text": "Los archivos GBK, Big5, Shift-JIS, EUC-KR o Windows-1252 se abren legibles. La barra de estado muestra codificación y LF o CRLF, ambos como selectores: reabre con otra codificación, guarda con una o convierte los finales de línea."
+    },
+    {
+      "glyph": "replace",
+      "title": "Busca y reemplaza",
+      "text": "Buscar y reemplazar con distinción de mayúsculas, palabras completas y expresiones regulares, además de Ir a la línea. Ajustar líneas y Revisar ortografía se activan desde la barra de herramientas."
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Esquema de un archivo Markdown",
+      "text": "El menú **Esquema** enumera los títulos de un archivo Markdown y salta al que elijas. Si la primera línea de un archivo nuevo es un título, se usa como nombre y el archivo pasa a ser Markdown."
+    },
+    {
+      "glyph": "printer",
+      "title": "Imprime y guarda como PDF",
+      "text": "Archivo › Imprimir… imprime la vista previa de Markdown, HTML y SVG, o el propio texto en otros archivos. En el cuadro de impresión del navegador puedes elegir guardar como PDF."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Los archivos intactos se conservan byte por byte",
+      "text": "Un archivo que no has editado se guarda exactamente como se abrió, con su marca de orden de bytes y finales de línea."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "La IA lee y edita el archivo",
+      "text": "Si añades la clave de tu propio proveedor de IA, el asistente puede leer y editar el archivo abierto. Un agente que conectes mediante MCP o la línea de comandos puede hacer lo mismo. Sus cambios se pueden deshacer como cualquier otra edición."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Con otras aplicaciones",
+      "paragraphs": [
+        "Markdown y HTML se abren aquí inicialmente. Archivo › Abrir con › Documento abre el mismo archivo en la [aplicación Documento](apps/doc), donde Markdown se edita como documento con formato y se guarda como Markdown. CSV y TSV se abren primero en [Hoja de cálculo](apps/sheet); Abrir con › Código y texto muestra su texto. GladOffice recuerda tu elección para cada formato.",
+        "El texto sin formato, JSON, código y los demás formatos de texto solo se abren aquí."
+      ]
+    },
+    {
+      "h2": "Límites",
+      "list": [
+        {
+          "text": "Un Markdown de más de unos 16.8 millones de caracteres se abre y edita, pero no muestra vista previa."
+        },
+        {
+          "text": "Los archivos que no son texto, como imágenes o archivos Office, nunca se abren aquí."
+        },
+        {
+          "text": "`.sh`, `.ini`, `.toml`, `.log`, `.srt` y `.vtt` se abren como texto sin formato, sin colores de sintaxis."
+        },
+        {
+          "text": "No hay formateador de código, analizador estático ni forma de ejecutar código."
+        }
+      ]
+    }
+  ],
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
+}

@@ -1,0 +1,68 @@
+{
+  "title": "Tệp LOG là gì và cách tìm trong nhật ký | GladOffice",
+  "description": ".log ghi hoạt động chương trình bằng văn bản, mỗi dòng một sự kiện. Mở trong trình duyệt, tìm bằng biểu thức chính quy, sao chép phần cần dùng.",
+  "h1": "LOG",
+  "name": "Tệp nhật ký",
+  "lead": "Nhật ký là văn bản thuần chương trình ghi khi chạy: mỗi dòng một sự kiện, thường có thời gian, mức như INFO hoặc ERROR và thông điệp.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.log`"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Văn bản thuần, mỗi dòng một sự kiện"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "Không có; mỗi chương trình chọn bố cục riêng"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp nhật ký là gì",
+      "paragraphs": [
+        "Máy chủ, bộ cài, game và dịch vụ nền ghi nhật ký để truy tìm vấn đề sau này. Chương trình liên tục thêm dòng vào cuối nên nhật ký có thể lớn. Nhóm hỗ trợ thường yêu cầu tệp nhật ký khi bạn báo lỗi.",
+        "Nhật ký có thể chứa tên người dùng, đường dẫn tệp, địa chỉ hoặc dữ liệu cá nhân khác. Đọc trước khi chia sẻ, xóa phần cần giữ riêng tư."
+      ]
+    },
+    {
+      "h2": "Mã và văn bản làm gì với nhật ký",
+      "list": [
+        {
+          "text": "Mở thành văn bản thuần có số dòng. Tìm bằng biểu thức chính quy, phân biệt hoa thường, nguyên từ giúp lấy mọi dòng `ERROR`."
+        },
+        {
+          "text": "Đi đến dòng nhảy tới số dòng trong thông báo lỗi. Ngắt dòng hiển thị đầy đủ dòng dài."
+        },
+        {
+          "text": "Nhật ký có trường ngăn bằng phẩy hoặc tab vẫn là văn bản: chế độ bảng chỉ dành cho `.csv` và `.tsv`."
+        },
+        {
+          "text": "Tìm và thay thế cho phép thay tên hoặc địa chỉ trước khi chia sẻ; Lưu dưới dạng ghi bản sao tên mới."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Mở, lưu văn bản thuần, có tìm kiếm, biểu thức chính quy và Đi đến dòng."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Làm sao tìm mọi lỗi trong nhật ký?",
+      "a": "Mở Tìm, gõ `ERROR`, bật Phân biệt hoa thường nếu nhật ký ghi mức bằng chữ hoa. Khi bật Biểu thức chính quy, mẫu như `ERROR|WARN` tìm cả hai."
+    },
+    {
+      "q": "Nhật ký có cập nhật khi chương trình đang ghi không?",
+      "a": "Không. Mã và văn bản hiển thị tệp như lúc bạn mở. Mở lại để thấy dòng mới."
+    },
+    {
+      "q": "Tôi có thể mở nhật ký thành bảng không?",
+      "a": "Nếu trường ngăn bằng phẩy hoặc tab, lưu bản sao `.csv` hay `.tsv`, mở trong [ứng dụng Bảng tính](apps/sheet), hoặc Mã và văn bản để xem trước dạng bảng."
+    }
+  ],
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
+}

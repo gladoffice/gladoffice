@@ -1,0 +1,92 @@
+{
+  "title": "VCF-Datei: vCard verstehen, öffnen und umwandeln | GladOffice",
+  "description": "VCF enthält Kontakte im vCard-Format. VCF gratis im Browser öffnen, Namen, Telefonnummern, E-Mails und Fotos ansehen und CSV oder Excel exportieren.",
+  "h1": "VCF",
+  "name": "vCard",
+  "lead": "Eine VCF enthält Kontaktkarten im vCard-Format: Namen, Telefonnummern, E-Mail-Adressen, Anschriften und manchmal ein Foto. Telefone und Adressbücher teilen und sichern damit Kontakte.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.vcf`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`text/vcard` (ältere Dateien auch `text/x-vcard`)"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "versit Consortium, später IETF"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Reiner Text: `BEGIN:VCARD`- und `END:VCARD`-Blöcke aus `NAME:value`-Zeilen"
+    },
+    {
+      "label": "Versionen",
+      "value": "2.1, 3.0 (RFC 2426) und 4.0 (RFC 6350)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine VCF-Datei ist",
+      "paragraphs": [
+        "Wenn Sie einen Kontakt vom Telefon teilen oder ein Adressbuch aus Google Kontakte, Apple Kontakte oder Outlook exportieren, erhalten Sie meist VCF. Eine Datei kann eine einzelne Karte oder Tausende hintereinander enthalten.",
+        "Alte Telefone schreiben oft vCard 2.1 mit Quoted-Printable-Text in einem angegebenen Zeichensatz. Neuere Programme schreiben 3.0 oder 4.0 in UTF-8."
+      ]
+    },
+    {
+      "h2": "Was eine Karte enthält",
+      "list": [
+        {
+          "text": "`FN` und `N`: vollständiger Name und dessen Teile."
+        },
+        {
+          "text": "`TEL`, `EMAIL` und `ADR`, jeweils mit Typen wie privat, geschäftlich oder mobil."
+        },
+        {
+          "text": "`ORG`, `TITLE`, `BDAY`, `NOTE` und `URL`."
+        },
+        {
+          "text": "`PHOTO`: ein als Base64 in der Karte gespeichertes Bild oder ein Link zu einem externen Bild."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "calendar",
+      "text": "Zeigt Kontakte als Liste mit Detailbereich und gespeicherten Fotos und speichert als CSV oder XLSX, eine Zeile pro Kontakt."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Felder", "Öffnet in"],
+    "rows": [
+      {
+        "label": "VCF",
+        "cells": ["Feste Kontaktfelder mit Typen", "Telefonen, E-Mail- und Kontaktprogrammen"]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "Je nach Exportprogramm unterschiedliche Spalten",
+          "Tabellenkalkulationen, Kontaktimportern"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Beliebige Spalten", "Tabellenkalkulationen"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Werden Kontaktfotos angezeigt?",
+      "a": "Ja, wenn das Foto in der Karte gespeichert ist. Ein nur auf einer anderen Website verlinktes Foto wird nicht abgerufen. Fotos werden nicht in CSV oder XLSX geschrieben."
+    },
+    {
+      "q": "Warum sind Akzente in einer alten VCF falsch?",
+      "a": "Die App Kalender & Kontakte dekodiert Quoted-Printable-Text aus vCard 2.1 im angegebenen Zeichensatz, sodass Akzente meist korrekt erscheinen. Ohne Zeichensatzangabe liest sie UTF-8."
+    }
+  ],
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
+}

@@ -1,0 +1,94 @@
+{
+  "title": "File GLB: cos'è e come vederlo o convertirlo | GladOffice",
+  "description": "GLB è la forma binaria in un file di glTF, formato 3D per web e AR. Visualizzalo nel browser e convertilo in STL per la stampa o OBJ, senza upload.",
+  "h1": "GLB",
+  "name": "glTF binario",
+  "lead": "GLB racchiude un intero modello 3D, con mesh, materiali e texture, in un file binario. Lo caricano pagine web, visualizzatori AR e motori di gioco.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.glb`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`model/gltf-binary`"
+    },
+    {
+      "label": "Creato da",
+      "value": "The Khronos Group"
+    },
+    {
+      "label": "Standard",
+      "value": "glTF 2.0, pubblicato anche come ISO/IEC 12113"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Binario: descrizione JSON seguita dai dati binari"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file GLB",
+      "paragraphs": [
+        "glTF descrive scene 3D per le app che le mostrano: mesh, materiali con colori e rugosità fisicamente basati, texture, albero dei nodi, strutture di deformazione scheletrica e animazioni. GLB è il contenitore binario di glTF, così descrizione, geometria e immagini viaggiano in un solo file."
+      ]
+    },
+    {
+      "h2": "Cosa contiene",
+      "list": [
+        {
+          "text": "Un'intestazione di 12 byte che inizia con le lettere `glTF`."
+        },
+        {
+          "text": "Un blocco JSON: scena, nodi, mesh, materiali e animazioni."
+        },
+        {
+          "text": "Un blocco binario: posizioni dei vertici, normali, coordinate delle texture e texture come immagini PNG o JPEG."
+        },
+        {
+          "text": "Estensioni facoltative, come compressione mesh Draco o meshopt e texture KTX2."
+        }
+      ]
+    },
+    {
+      "h2": "GLB in GladOffice",
+      "paragraphs": [
+        "L’[app Modello 3D](apps/model) apre i GLB. Puoi ruotare la vista attorno al modello e vedere reticolo, griglia, assi, dimensioni e numero di triangoli e vertici. Si aprono anche i GLB compressi con Draco o meshopt o con texture KTX2. Il decodificatore viene caricato solo se il file ne ha bisogno. Le animazioni non vengono riprodotte.",
+        "File › Salva con nome lo riscrive in GLB o in OBJ o STL. OBJ e STL conservano solo le forme, come spiegato nelle pagine di conversione."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Lo mostra in 3D con dimensioni e numero di triangoli e lo salva in GLB, OBJ o STL."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "File", "Materiali e texture", "Animazione", "Uso tipico"],
+    "rows": [
+      {
+        "label": "GLB",
+        "cells": ["Un file binario", "Sì, all'interno", "Sì", "Web, AR, giochi"]
+      },
+      {
+        "label": "glTF",
+        "cells": ["JSON, spesso con `.bin` e immagini accanto", "Sì", "Sì", "Web, AR, giochi"]
+      },
+      {
+        "label": "OBJ",
+        "cells": [
+          "Testo, con un `.mtl` accanto",
+          "Nel file `.mtl`",
+          "No",
+          "Scambio tra programmi 3D"
+        ]
+      },
+      {
+        "label": "STL",
+        "cells": ["Un file, testo o binario", "No", "No", "Stampa 3D"]
+      }
+    ]
+  },
+  "related": ["formats/gltf", "formats/obj", "formats/stl"]
+}

@@ -1,0 +1,69 @@
+{
+  "title": "Plik JS: czym jest JavaScript i jak go otworzyć | GladOffice",
+  "description": ".js zawiera kod JavaScript. Czytaj i edytuj go z podświetlaniem w przeglądarce bez uruchamiania. Także .mjs, .cjs i .jsx. Bez wysyłania.",
+  "h1": "JS",
+  "name": "JavaScript",
+  "lead": "JavaScript to język programowania stron internetowych; dzięki Node.js i podobnym środowiskom obsługuje też serwery i narzędzia. Plik `.js` zawiera jego kod źródłowy jako tekst.",
+  "facts": [
+    {
+      "label": "Rozszerzenia",
+      "value": "`.js`, `.mjs`, `.cjs`, `.jsx`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`text/javascript`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Brendan Eich w Netscape, 1995"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Kod źródłowy jako zwykły tekst"
+    },
+    {
+      "label": "Standard",
+      "value": "ECMAScript (ECMA-262)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik JS",
+      "paragraphs": [
+        "`.js` jest skryptem. Przeglądarka uruchamia go po wczytaniu przez stronę, a Node.js, Deno lub Bun uruchamiają go na komputerze. `.mjs` oznacza moduł ES, a `.cjs` moduł CommonJS w Node.js. `.jsx` zawiera JavaScript ze znacznikami JSX podobnymi do HTML, używanymi przez komponenty React.",
+        "Ponieważ skrypt może zrobić wszystko, na co pozwala uruchamiający go program, otrzymany `.js` otwieraj w edytorze, a nie dwuklikiem. W Windows dwuklik może uruchomić go przez Windows Script Host."
+      ]
+    },
+    {
+      "h2": "Co Kod i tekst robi z JavaScript",
+      "list": [
+        {
+          "text": "Pokazuje kod jako tekst z podświetlaniem JavaScript; pliki `.jsx` mają też podświetlanie JSX. Kod nigdy nie jest uruchamiany."
+        },
+        {
+          "text": "Dopasowuje i domyka nawiasy, tworzy wcięcia klawiszem Tab i oferuje Znajdź i zamień z wyrażeniami regularnymi oraz Przejdź do wiersza."
+        },
+        {
+          "text": "Sprawdzanie pisowni jest domyślnie wyłączone, aby kod nie był podkreślany. Włącz je, jeśli chcesz, by przeglądarka oznaczała błędnie zapisane słowa."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Otwiera i zapisuje z podświetlaniem JavaScript, bez uruchamiania."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czym różnią się .js, .mjs i .cjs?",
+      "a": "Wszystkie trzy to JavaScript. W Node.js `.mjs` jest zawsze ładowany jako moduł ES, `.cjs` jako moduł CommonJS, a `.js` stosuje najbliższy `package.json`. Kod i tekst podświetla je tak samo."
+    },
+    {
+      "q": "Czy Kod i tekst może formatować lub sprawdzać mój kod?",
+      "a": "Nie. Nie ma formatera, lintera ani autouzupełniania; podświetla składnię i dopasowuje nawiasy."
+    }
+  ],
+  "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]
+}

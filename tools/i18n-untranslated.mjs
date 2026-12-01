@@ -173,8 +173,18 @@ export const SETS = [
     dir: 'packages/image-editor/src/late/locales',
   },
   { en: 'apps/music/src/late/locales/en.ts', dir: 'apps/music/src/late/locales' },
-  // the Knowledge site's own words (docs/spec/knowledge-site.md, Languages)
-  { en: 'apps/styles-site/src/knowledge/i18n/en.ts', dir: 'apps/styles-site/src/knowledge/i18n' },
+  // the Help site's own words (docs/spec/help-site.md, Languages)
+  { en: 'apps/styles-site/src/help/i18n/en.ts', dir: 'apps/styles-site/src/help/i18n' },
+  // the developer docs' own words (docs/spec/docs-site.md, Languages): no language has a file
+  // until its translation is delivered (`--apply` starts each from English)
+  {
+    en: 'apps/styles-site/src/docs/i18n/en.ts',
+    dir: 'apps/styles-site/src/docs/i18n',
+    newFile: {
+      head: "// SPDX-License-Identifier: Apache-2.0\nimport type en from './en'\n\nexport default ",
+      tail: ' satisfies Record<keyof typeof en, string>\n',
+    },
+  },
   // Beta viewers: no language has a file yet (`--apply` starts each from English)
   ...['viewer-paged', 'viewer-cad'].map((name) => ({
     en: `packages/${name}/src/locales/en.ts`,

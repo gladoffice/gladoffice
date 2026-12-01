@@ -1,0 +1,69 @@
+{
+  "title": "Soubor ODS: co to je, otevření a převod | GladOffice",
+  "description": "ODS je tabulkový formát OpenDocument z LibreOffice Calc. Otevřete a upravte .ods zdarma v prohlížeči, uložte ho zpět jako ODS nebo převeďte na XLSX.",
+  "h1": "ODS",
+  "name": "Tabulka OpenDocument",
+  "lead": "ODS je otevřený standardní formát tabulek a výchozí formát LibreOffice Calc. Často ho požadují úřady a školy.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.ods`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.oasis.opendocument.spreadsheet`"
+    },
+    {
+      "label": "Autor",
+      "value": "OASIS, standardizovaný jako ISO/IEC 26300"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Archiv ZIP se soubory XML včetně `content.xml`"
+    },
+    {
+      "label": "Výchozí v",
+      "value": "LibreOffice Calc"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor ODS",
+      "paragraphs": [
+        "ODS je tabulkový typ OpenDocument Format (ODF), otevřeného standardu OASIS, který je zároveň ISO/IEC 26300. Některé veřejné instituce vyžadují ODF pro dokumenty, které zveřejňují nebo přijímají.",
+        "Soubor ODS je archiv ZIP. Jeho první položka `mimetype` určuje typ; `content.xml` obsahuje listy a buňky, `styles.xml` styly a `meta.xml` údaje o dokumentu."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice otevírá ODS",
+      "paragraphs": [
+        "Aplikace Tabulka otevírá `.ods` přes převodník dokumentů, tentýž LibreOffice, který formát vytváří, takže se přenesou styly, sloučené buňky i šířky sloupců. Sešit zůstává `.ods`: Uložit ho zapíše zpět jako `.ods`.",
+        "Bez převodníku převezme práci jednodušší vestavěná čtečka a vytvoří novou kopii `.xlsx`. Vzorce OpenFormula se přepíšou do syntaxe Excelu a dále fungují. U vzorce bez obdoby v Excelu, například s funkcí specifickou pro ODF nebo s rozsahem přes několik listů, zůstane jen hodnota."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Otevírá a ukládá `.ods` přes převodník dokumentů, ukládá ho jako `.xlsx`, `.xls` či JSON přes Soubor › Uložit jako… a exportuje aktivní list jako PDF, CSV nebo TSV."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Standard", "Výchozí v"],
+    "rows": [
+      {
+        "label": "ODS",
+        "cells": ["OASIS ODF, ISO/IEC 26300", "LibreOffice Calc"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["ECMA-376, ISO/IEC 29500", "Microsoft Excel"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["RFC 4180 (informativní)", "Žádný program; výměnný formát v prostém textu"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/odt", "formats/odp", "formats/csv"]
+}

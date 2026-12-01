@@ -1,0 +1,91 @@
+{
+  "title": "Fail WebP: maksud, cara membuka dan menukarnya | GladOffice",
+  "description": "WebP ialah format imej web Google, lebih kecil daripada JPG dan PNG dengan ketelusan. Ketahui isinya dan sunting atau tukar WebP dalam pelayar.",
+  "h1": "WebP",
+  "name": "Imej WebP",
+  "lead": "WebP ialah format imej untuk halaman web. Ia biasanya lebih kecil daripada JPG atau PNG pada kualiti serupa dan boleh mengekalkan ketelusan serta animasi.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.webp`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`image/webp`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Google"
+    },
+    {
+      "label": "Keluaran pertama",
+      "value": "2010"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Imej raster dengan atau tanpa kehilangan data dalam bekas RIFF"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 9649"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail WebP?",
+      "paragraphs": [
+        "WebP mempunyai dua mod. WebP dengan kehilangan data berasaskan kodek video VP8 dan menggantikan JPG untuk foto. WebP tanpa kehilangan data menggantikan PNG untuk grafik. Kedua-duanya boleh membawa saluran alfa, dan WebP boleh mengandungi animasi seperti GIF.",
+        "Banyak laman web menyediakan imej sebagai WebP agar dimuatkan lebih cepat. Apabila menyimpan imej sedemikian, anda mendapat fail `.webp` yang tidak diterima oleh sesetengah program lama dan borang muat naik."
+      ]
+    },
+    {
+      "h2": "Kandungan fail",
+      "list": [
+        {
+          "text": "Pengepala RIFF dengan empat huruf `WEBP`."
+        },
+        {
+          "text": "Cebisan `VP8 ` untuk data dengan kehilangan atau cebisan `VP8L` untuk data tanpa kehilangan, pada 8 bit setiap saluran."
+        },
+        {
+          "text": "Dalam bentuk diperluas (`VP8X`): alfa, bingkai animasi, profil warna serta metadata EXIF atau XMP."
+        }
+      ]
+    },
+    {
+      "h2": "Cara aplikasi Imej mengendalikan WebP",
+      "paragraphs": [
+        "Apl Imej membuka WebP dengan penyahkod pelayar dan menyimpan WebP dengan kelutsinaran. Simpan dengan kehilangan pada kualiti pilihan anda (nilai awal 90) atau tandakan **Tanpa kehilangan** untuk mengekalkan setiap piksel. WebP beranimasi dibuka sebagai bingkai dengan masa tundanya dan disimpan semula sebagai animasi. Apabila imej yang diubah disimpan, metadata EXIF dan XMP serta profil warna tidak ditulis.",
+        "WebP dengan kehilangan ditulis menggunakan pengekod pelayar yang tersedia pada Chrome, Edge dan Firefox. Oleh itu, hasilnya mungkin sedikit berbeza antara pelayar. WebP tanpa kehilangan menggunakan pengekod GladOffice. Safari tidak boleh menulis WebP: Simpan Sebagai tidak menawarkan WebP di situ dan fail `.webp` yang disunting disimpan sebagai PNG di sebelah asal."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Membuka dan menyunting WebP pegun atau beranimasi serta menyimpannya dengan kelutsinaran, dengan atau tanpa kehilangan. Menyimpan WebP sebagai PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP atau ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pemampatan", "Ketelusan", "Animasi"],
+    "rows": [
+      {
+        "label": "WebP",
+        "cells": ["Dengan atau tanpa kehilangan data", "Ya", "Ya"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Dengan kehilangan data", "Tidak", "Tidak"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Tanpa kehilangan data", "Ya", "Hanya sebagai APNG"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["Dengan atau tanpa kehilangan data", "Ya", "Ya"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/png", "formats/avif"]
+}

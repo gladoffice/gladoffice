@@ -1,0 +1,116 @@
+{
+  "title": "Noten kostenlos schreiben und bearbeiten | GladOffice",
+  "description": "Noten im Browser schreiben und spielen. MusicXML, MIDI und ABC öffnen, Akkorde und Begleitung ergänzen, MP3, WAV, FLAC oder PDF-Partituren exportieren.",
+  "h1": "Noten im Browser schreiben, spielen und konvertieren",
+  "lead": "Schreiben Sie Noten auf ein Notensystem, ergänzen Sie Akkordsymbole und eine Begleitband und hören Sie das Ergebnis sofort. Öffnen Sie MusicXML-, MIDI- und ABC-Dateien und exportieren Sie Audio oder eine druckbare Partitur.",
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
+  "glance": [
+    {
+      "label": "Ihre eigenen Dateien",
+      "text": "Stücke werden als `.gladmusic` gespeichert. Eine geöffnete MusicXML-, MIDI- oder ABC-Datei wird zu einem neuen `.gladmusic`-Stück gleichen Namens. Das Original wird daher nie überschrieben."
+    },
+    {
+      "label": "Musikbibliothek",
+      "text": "1.502 fertige Stücke zum Öffnen als Kopie: 1.270 Originalkompositionen und 232 klassische Werke nach gemeinfreien Notenausgaben."
+    },
+    {
+      "label": "Zoom",
+      "text": "50 % bis 200 %. Beim Öffnen einer Partitur ist **Breite einpassen (bis 100 %)** aktiv. Strg+Mausrad, Strg+= und Strg+− ändern den Zoom. Strg+0 passt die Breite erneut ein, Strg+Alt+1 zeigt 100 %."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pencil-line",
+      "title": "Noten auf dem Notensystem schreiben",
+      "text": "Klicken Sie ins Notensystem oder tippen Sie A bis G, um eine Note zu setzen. Die Länge wählen Sie mit den Tasten 1 bis 7. Unterstützt werden Haltebögen, Triolen, Punktierungen, Akkorde an einem Hals und eine zweite Stimme. Importierte Partituren zeigen bis zu acht Stimmen pro System."
+    },
+    {
+      "glyph": "layers",
+      "title": "Akkorde mit Begleitband",
+      "text": "Geben Sie Akkordsymbole wie Am7 oder D/F# über den Takten ein. Flächensound, Arpeggio, Bass und Schlagzeug begleiten diese Akkorde im gewählten Stil (Pop, Ballade, Rock, Disco, Bossa nova oder Walzer). Jede Begleitspur lässt sich zur Bearbeitung in Noten umwandeln."
+    },
+    {
+      "glyph": "lightbulb",
+      "title": "Akkorde aus der Melodie vorschlagen",
+      "text": "**Akkorde vorschlagen** schlägt Akkorde für die ausgewählten Takte oder das ganze Stück vor. Es arbeitet regelbasiert ohne KI. Nichts ändert sich, bis Sie **Übernehmen** drücken."
+    },
+    {
+      "glyph": "piano",
+      "title": "85 Instrumente, im Browser gespielt",
+      "text": "Jede Spur wählt ein Instrument und kann Klang, Pegel, Panorama und Hall ändern. Der Konzertflügel und viele akustische Klänge werden aus analysierten Aufnahmen rekonstruiert. Zur Wiedergabe werden keine Audiodateien heruntergeladen."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Wiederholungen, Endungen und Sprünge",
+      "text": "Wiederholungszeichen, erste und zweite Klammer, D.C., D.S., Segno und Coda bleiben wie notiert erhalten. In den Stückeinstellungen können Sie an jedem Takt Wiederholungsanfänge und -enden sowie Klammern einfügen. Die Wiedergabe folgt diesen Zeichen. **Schleife** wiederholt die ausgewählten Takte."
+    },
+    {
+      "glyph": "music-4",
+      "title": "Dynamik, Bindebögen, Liedtext und weitere Zeichen",
+      "text": "Unter **Zeichen** fügen Sie Bindebögen, Dynamikangaben, Crescendo- und Decrescendo-Gabeln, Akzente, Triller, Doppelschläge, Mordente, Tremoli, Oktavierungslinien, pizz. und arco, Vortragsbezeichnungen und Probenzeichen ein. Drücken Sie L oder wählen Sie **Liedtext**, um den Text silbenweise unter die Noten zu schreiben."
+    },
+    {
+      "glyph": "arrow-up-down",
+      "title": "Transponieren und Tonart ändern",
+      "text": "**Transponieren** verschiebt das ganze Stück oder die Auswahl um ein beliebiges Intervall bis zu einer Oktave. Unter Song-Einstellungen ändern Sie Tonart, Taktart und Auftakt und fügen Tonart-, Taktart- und Tempowechsel an einem bestimmten Takt ein."
+    },
+    {
+      "glyph": "metronome",
+      "title": "Wiedergabe, Metronom und Einzählen",
+      "text": "Die Leertaste startet und pausiert die Wiedergabe. Neben „Wiedergabe“ finden Sie „Stopp“ und „Schleife“. Das Metronom markiert bei der Wiedergabe jeden Schlag mit einem Klick. Vor dem Start können Sie einen oder zwei Takte einzählen lassen."
+    },
+    {
+      "glyph": "keyboard",
+      "title": "Klaviatur auf dem Bildschirm",
+      "text": "Blenden Sie eine Klaviatur unter der Partitur ein und klicken Sie auf eine Taste, um ihre Note zu schreiben. Umschalt und Klicken fügt die Note einem Akkord hinzu."
+    },
+    {
+      "glyph": "library",
+      "title": "Eine Bibliothek fertiger Stücke",
+      "text": "Mit Datei › Musikbibliothek… oder **Bibliothek** öffnen Sie die Sammlung. Suchen Sie nach Name, Stimmung, Verwendung, Instrument oder Land. Unter **Spiele** filtern Sie nach Spielszene. Hören Sie ein Stück an und öffnen Sie eine Kopie zum Bearbeiten. Die Notendateien stehen unter CC0 und sind frei verwendbar."
+    },
+    {
+      "glyph": "printer",
+      "title": "Partitur drucken",
+      "text": "**PDF-Partitur…** setzt die Musik auf A4- oder Letter-Seiten mit Titel, Komponist und Seitenzahlen. Sie wählen, ob die Begleitspuren mitgedruckt werden."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "KI liest und bearbeitet die Partitur",
+      "text": "Der KI-Assistent ist optional. Er bleibt verborgen, bis Sie Ihren KI-Anbieter hinzufügen oder einen Agenten verbinden. Dann kann er die Partitur lesen, schreiben und prüfen. Jede KI-Änderung lässt sich in einem Schritt rückgängig machen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Andere Notationsdateien öffnen",
+      "paragraphs": [
+        "Beim Öffnen von MusicXML, auch komprimiert (`.mxl`), MIDI oder ABC wandelt die App die Datei in eine eigene Partitur um. Im **Konvertierungsbericht** steht nach Stimme und Takt gegliedert, was sich nicht genau übernehmen ließ. Noten werden weder erfunden noch korrigiert.",
+        "Eine gewöhnliche `.xml`-Datei öffnet sich von der Startseite aus in Code & Text. Um eine als `.xml` gespeicherte MusicXML-Datei zu öffnen, nutzen Sie Datei › Importieren… in der App Musik & Noten."
+      ]
+    },
+    {
+      "h2": "Grenzen",
+      "paragraphs": [
+        "Die App öffnet keine Audiodateien: MP3, WAV und andere Audioformate öffnen sich in der [App Audio](apps/audio). Sie wandelt Aufnahmen nicht in Noten um.",
+        "Liedtext bleibt erhalten und wird gedruckt, aber die Stimmen singen ihn nicht. Bei einer MuseScore-`.mscz`-Datei exportieren Sie MusicXML aus MuseScore und öffnen Sie dieses."
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Das Öffnen von MuseScore-`.mscz`-Dateien ist in Vorbereitung.",
+      "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich eine MIDI-Datei öffnen und als Noten sehen?",
+      "a": "Ja. Die App liest Standard-MIDI-Dateien vom Typ 0 und 1 und schreibt die Noten auf Notensysteme. Sie ordnet Noten auf einem Sechzehntel- oder Triolenraster an. Eine aufgenommene Darbietung sieht dadurch gleichmäßiger aus, als sie klang."
+    },
+    {
+      "q": "Gibt es eine Begleitung wie eine Begleitspur?",
+      "a": "Ja. Ein neues Stück beginnt mit acht Takten Akkorden und einer bereits spielenden Band aus Fläche, Arpeggio, Bass und Schlagzeug. Sie schreiben nur die Melodie."
+    }
+  ],
+  "related": ["apps/audio", "apps/movie", "apps/text"]
+}

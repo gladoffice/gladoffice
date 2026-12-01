@@ -1,0 +1,110 @@
+{
+  "title": "Convert IPYNB to PDF free, without Jupyter or LaTeX | GladOffice",
+  "description": "Save a Jupyter notebook as a PDF in your browser: text, code, printed output and PNG or JPEG charts on A4 pages. No LaTeX, no Python, no upload.",
+  "h1": "Convert IPYNB to PDF",
+  "lead": "Save a Jupyter notebook as a PDF for printing or sending. You do not need Jupyter, Python or LaTeX.",
+  "app": "notebook",
+  "why": {
+    "h2": "Why convert a notebook to PDF",
+    "text": "A PDF opens everywhere and prints the same way each time, which suits reports, homework and appendices. Jupyter's own PDF export usually needs a LaTeX installation, which many computers do not have.",
+    "src": ["general: Jupyter nbconvert PDF export uses LaTeX, nbconvert documentation"]
+  },
+  "steps": [
+    {
+      "title": "Choose your notebook",
+      "text": "Press **Open Notebook** on this page, then pick the `.ipynb` file, or drop it on the GladOffice window.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame \"#/new/<viewer> asks for a file\"",
+        "docs/spec/viewers.md › Shell \"Routing\""
+      ]
+    },
+    {
+      "title": "Save as PDF",
+      "text": "Choose File › Save As, then **PDF Document (.pdf)** in the Save as type list.",
+      "src": [
+        "packages/viewer-notebook/src/viewer.svelte.ts converters",
+        "apps/web/src/i18n/en.ts saveFormat_pdf"
+      ]
+    },
+    {
+      "title": "Pick where to save",
+      "text": "The PDF is named after the notebook, and the notebook's file name becomes the PDF's document title.",
+      "src": [
+        "packages/viewer-notebook/src/pdf.ts notebookPdf",
+        "packages/viewer-notebook/tests/notebook.test.ts Save As PDF writes the cells"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every cell in order. Code cells keep their `In [n]:` label.",
+      "src": ["packages/viewer-notebook/src/pdf.ts notebookBlocks"]
+    },
+    {
+      "text": "The text of Markdown cells.",
+      "src": ["packages/viewer-notebook/src/pdf.ts notebookBlocks markdownText"]
+    },
+    {
+      "text": "Code, printed output and error tracebacks in a monospaced font.",
+      "src": [
+        "packages/viewer-notebook/src/pdf.ts notebookBlocks",
+        "packages/viewer-email/src/text-pdf.ts FAMILY"
+      ]
+    },
+    {
+      "text": "PNG and JPEG output images, such as most Matplotlib charts.",
+      "src": [
+        "packages/viewer-notebook/src/pdf.ts notebookBlocks picture",
+        "general: Matplotlib's inline backend draws PNG by default, IPython documentation"
+      ]
+    },
+    {
+      "text": "Real, selectable text in Noto Sans and JetBrains Mono, with fallback fonts for other scripts.",
+      "src": ["packages/viewer-email/src/text-pdf.ts embedFaces"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Markdown cells become plain text: headings, bold, lists and tables lose their formatting.",
+      "src": [
+        "packages/viewer-notebook/src/pdf.ts notebookBlocks kind text",
+        "packages/viewer-notebook/src/render.ts markdownText"
+      ]
+    },
+    {
+      "text": "Code is not coloured.",
+      "src": ["packages/viewer-notebook/src/pdf.ts notebookBlocks kind mono"]
+    },
+    {
+      "text": "HTML outputs, such as data tables, become their text without the table grid.",
+      "src": ["packages/viewer-notebook/src/pdf.ts htmlText"]
+    },
+    {
+      "text": "SVG and GIF outputs and images in Markdown cells are left out.",
+      "src": ["packages/viewer-notebook/src/pdf.ts notebookBlocks"]
+    },
+    {
+      "text": "The pages are A4. There is no page size or margin choice.",
+      "src": ["packages/viewer-email/src/text-pdf.ts PAGE MARGIN"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "When the HTML route is better",
+      "paragraphs": [
+        "The PDF is a text layout of the notebook. If you need the formatted Markdown, coloured code and data tables, save the notebook as [HTML](convert/ipynb-to-html) instead. Then open the page in your browser and print it to PDF from there."
+      ],
+      "src": [
+        "packages/viewer-notebook/src/render.ts notebookPage",
+        "packages/viewer-notebook/src/pdf.ts"
+      ]
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/pdf",
+    "apps/notebook"
+  ]
+}

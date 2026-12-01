@@ -1,0 +1,65 @@
+{
+  "title": "Soubor MXL: komprimovaný MusicXML a jeho otevření | GladOffice",
+  "description": "MXL je partitura MusicXML zabalená v archivu ZIP. Otevřete MXL zdarma v prohlížeči, přehrajte ho a uložte jako prostý MusicXML, MIDI nebo PDF.",
+  "h1": "MXL",
+  "name": "Komprimovaný MusicXML",
+  "lead": "MXL je MusicXML v archivu ZIP. Obsahuje stejné noty jako soubor `.musicxml` v mnohem menším souboru.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.mxl`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.recordare.musicxml`"
+    },
+    {
+      "label": "Autor",
+      "value": "Recordare jako součást MusicXML; nyní W3C Music Notation Community Group"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Archiv ZIP s partiturou MusicXML a souborem `META-INF/container.xml`, který na ni odkazuje"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor MXL",
+      "paragraphs": [
+        "MusicXML je rozvláčný: každá nota zabere několik řádků XML, takže celá orchestrální partitura může mít mnoho megabajtů. MXL toto XML zabalí do archivu ZIP a několikanásobně ho zmenší. MuseScore a mnoho dalších notačních programů umí exportovat `.mxl`.",
+        "Uvnitř archivu `META-INF/container.xml` určuje soubor partitury, který je obyčejné MusicXML. Soubor MXL může vedle partitury obsahovat i další soubory, například obrázky."
+      ]
+    },
+    {
+      "h2": "Jak ho GladOffice otevírá",
+      "paragraphs": [
+        "Aplikace Hudba a noty před rozbalením archiv zkontroluje, takže poškozený nebo příliš velký ZIP odmítne, místo aby zaplnil paměť. Pak přečte partituru určenou v `container.xml` a převede ji stejně jako soubor `.musicxml`.",
+        "Aplikace nezapisuje `.mxl`. Soubor › Export › MusicXML… zapíše nekomprimovaný soubor `.musicxml`, který čte každý program čtoucí MXL."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Otevírá komprimovanou partituru k přehrávání a úpravám a exportuje ji jako MusicXML, MIDI, ABC, audio nebo partituru PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Obsah", "Velikost", "GladOffice"],
+    "rows": [
+      {
+        "label": "MXL",
+        "cells": ["MusicXML v archivu ZIP", "Malý", "Otevírá"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": ["Prostý text XML", "Velký", "Otevírá a exportuje"]
+      },
+      {
+        "label": "MSCZ",
+        "cells": ["Vlastní formát ZIP aplikace MuseScore", "Malý", "Připravuje se"]
+      }
+    ]
+  },
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
+}

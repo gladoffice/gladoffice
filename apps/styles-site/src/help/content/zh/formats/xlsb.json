@@ -1,0 +1,79 @@
+{
+  "title": "XLSB文件：Excel二进制工作簿介绍与打开方法 | GladOffice",
+  "description": "XLSB是Excel面向大型文件的高效二进制工作簿格式。在浏览器中免费打开.xlsb，生成保留值和公式的新XLSX副本。",
+  "h1": "XLSB",
+  "name": "Excel二进制工作簿",
+  "lead": "XLSB是Excel 2007及更高版本的工作簿格式，以二进制记录而非XML存储工作表。在Excel中打开和保存更快，尤其适合大型文件。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.xlsb`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/vnd.ms-excel.sheet.binary.macroEnabled.12`"
+    },
+    {
+      "label": "创建者",
+      "value": "Microsoft"
+    },
+    {
+      "label": "首次发布",
+      "value": "2007年，随Excel 2007发布"
+    },
+    {
+      "label": "文件类型",
+      "value": "由二进制部件组成的ZIP压缩包，包含`xl/workbook.bin`"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是XLSB文件",
+      "paragraphs": [
+        "XLSB使用与[XLSX](formats/xlsx)相同的ZIP包，但工作表、共享字符串和样式使用二进制记录（BIFF12）而非XML。文件通常更小，Excel读取更快，也可以包含宏。",
+        "支持读取XLSB的程序少于XLSX。仅在Excel中使用的大型工作簿可选XLSB；需要分享时请选XLSX。"
+      ]
+    },
+    {
+      "h2": "GladOffice如何打开XLSB",
+      "paragraphs": [
+        "表格应用读取`.xlsb`文件，并将它打开为新的`.xlsx`副本。导入所有工作表的名称、值、公式和日期格式，其他格式、图表和图像不会保留。原文件不变，首次保存时会询问新`.xlsx`的存放位置。",
+        "GladOffice无法保存为`.xlsb`格式。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "将`.xlsb`打开为新的`.xlsx`副本，保留值、公式和日期格式。不支持保存`.xlsb`。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "单元格存储方式", "读取工具"],
+    "rows": [
+      {
+        "label": "XLSB",
+        "cells": ["二进制记录", "Excel和部分其他程序"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["XML", "Excel和大多数电子表格程序"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["单个文件中的二进制记录", "Excel和大多数电子表格程序"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "为什么不像XLS一样通过文档转换器打开XLSB？",
+      "a": "GladOffice使用的LibreOffice版本没有XLSB过滤器，因此`.xlsb`始终通过较简单的读取器处理。"
+    },
+    {
+      "q": "XLSB文件中的宏会运行吗？",
+      "a": "不会。GladOffice从不运行宏，生成的`.xlsx`副本也不会保留宏。"
+    }
+  ],
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
+}

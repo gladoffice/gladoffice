@@ -1,0 +1,100 @@
+{
+  "title": "PNG-bestand: openen en omzetten | GladOffice",
+  "description": "PNG is een verliesloos afbeeldingsformaat met transparantie. Ontdek wat het behoudt, wanneer je het kiest in plaats van JPG en bewerk of converteer PNG gratis.",
+  "h1": "PNG",
+  "name": "Portable Network Graphics",
+  "lead": "PNG slaat een afbeelding op zonder detailverlies en kan transparante delen behouden. Het is geschikt voor schermafbeeldingen, logo's, diagrammen en alles met scherpe randen of tekst.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.png`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`image/png`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "De PNG Development Group, nu onderhouden bij W3C"
+    },
+    {
+      "label": "Eerste uitgave",
+      "value": "1996"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Verliesloze rasterafbeelding, gecomprimeerd met DEFLATE"
+    },
+    {
+      "label": "Standaard",
+      "value": "ISO/IEC 15948, W3C PNG-specificatie"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een PNG-bestand?",
+      "paragraphs": [
+        "PNG ontstond in de jaren 1990 als vrij alternatief voor GIF. Het comprimeert zonder verlies: elke opgeslagen pixel komt exact terug. Een PNG kan volledige kleur met een alfakanaal bevatten, zodat randen in de achtergrond kunnen vervagen.",
+        "Omdat niets wordt weggegooid, is een foto als PNG vaak meerdere keren groter dan dezelfde foto als JPG. Voor foto's zijn JPG, WebP of AVIF meestal een betere keuze."
+      ]
+    },
+    {
+      "h2": "Wat zit erin?",
+      "list": [
+        {
+          "text": "Een handtekening van 8 bytes, gevolgd door blokken: `IHDR` met de afmetingen en het kleurtype, `IDAT` met de gecomprimeerde pixels, `IEND` aan het einde."
+        },
+        {
+          "text": "Kleur als grijswaarden, palet (maximaal 256 kleuren) of volledig RGB, tot 16 bits per kanaal, met of zonder alfa."
+        },
+        {
+          "text": "Optionele blokken voor een kleurprofiel, gamma en tekst zoals de auteur of de software."
+        },
+        {
+          "text": "Animated PNG (APNG) voegt frames toe in extra blokken; programma's die deze niet kennen tonen de eerste afbeelding."
+        }
+      ]
+    },
+    {
+      "h2": "Wat de app Afbeelding met PNG doet",
+      "paragraphs": [
+        "De app Afbeelding opent PNG met de eigen decoder van de browser en slaat PNG verliesloos op, inclusief transparantie. Een nieuwe afbeelding wordt opgeslagen als PNG tenzij je een ander formaat kiest. Ook SVG, HEIC, JPEG XL en RAW-camerabestanden, die de app Afbeelding opent maar niet schrijft, worden als PNG opgeslagen.",
+        "De editor werkt met 8 bits per kanaal, dus een 16-bits PNG opent met 8 bits. Een geanimeerde PNG (APNG) opent als frames met hun vertragingen. Een animatie die je als PNG opslaat, wordt als APNG weggeschreven. Met Opslaan als kun je een stilstaande PNG verkleinen met een palet van 256 tot 16 kleuren. Bij het opslaan van een gewijzigde afbeelding worden tekstblokken en kleurprofielen niet weggeschreven."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opent en bewerkt PNG met lagen en slaat het verliesloos op, inclusief transparantie. Slaat een PNG op als JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP of ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Compressie", "Transparantie", "Geschikt voor"],
+    "rows": [
+      {
+        "label": "PNG",
+        "cells": ["Verliesloos", "Ja, geleidelijk", "Schermafbeeldingen, logo's, tekst, diagrammen"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Met verlies", "Nee", "Foto's"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["Met of zonder verlies", "Ja, geleidelijk", "Afbeeldingen op webpagina's"]
+      },
+      {
+        "label": "GIF",
+        "cells": ["Verliesloos, 256 kleuren", "Alleen aan of uit", "Kleine animaties"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/webp", "formats/gif"],
+  "faq": [
+    {
+      "q": "Kan ik een PNG-achtergrond transparant maken?",
+      "a": "Ja. Gebruik Afbeelding › Achtergrond verwijderen… of selecteer de achtergrond en druk op Delete. Sla daarna op als PNG."
+    }
+  ]
+}

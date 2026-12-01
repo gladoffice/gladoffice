@@ -1,0 +1,104 @@
+{
+  "title": "Tệp EPUB là gì, cách mở và chuyển đổi | GladOffice",
+  "description": "EPUB là định dạng sách điện tử mở. Tìm hiểu bên trong, mở miễn phí trong trình duyệt, chuyển EPUB sang AZW3 (Kindle), PDF, Word hoặc Word sang EPUB.",
+  "h1": "EPUB",
+  "name": "Electronic Publication",
+  "lead": "**Định dạng tệp.** Định dạng sách điện tử chuẩn, mở. EPUB là website nhỏ trong một tệp: chương viết bằng HTML, bảng định kiểu, ảnh và danh sách chỉ định thứ tự đọc.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.epub`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/epub+zip`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "IDPF (2007, EPUB 2), nay là W3C (EPUB 3)"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "ZIP chứa XHTML, CSS và ảnh"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Đây là gì",
+      "paragraphs": [
+        "EPUB (viết tắt của electronic publication, xuất bản điện tử) là cách bán và chia sẻ hầu hết sách điện tử ngoài cửa hàng Amazon. Apple Books, Kobo, Google Play Books, PocketBook, Tolino và đa số ứng dụng thư viện dùng nó.",
+        "Khác PDF, EPUB không có trang cố định. Ứng dụng đọc dàn văn bản theo màn hình, nên cùng cuốn sách đọc tốt trên điện thoại, máy tính bảng và máy đọc mực điện tử, ở mọi cỡ chữ bạn thích. Cũng có EPUB bố cục cố định cho sách ảnh và truyện tranh."
+      ]
+    },
+    {
+      "h2": "Lược sử",
+      "paragraphs": [
+        "International Digital Publishing Forum công bố EPUB 2 năm 2007, thay định dạng Open eBook cũ. EPUB 3 ra năm 2011, dựa trên HTML5; từ khi IDPF gia nhập W3C năm 2017, W3C duy trì tiêu chuẩn."
+      ]
+    },
+    {
+      "h2": "Bên trong có gì",
+      "paragraphs": [
+        "Mục `mimetype`, tệp `META-INF/container.xml` trỏ tới tệp gói (`.opf`: tiêu đề, tác giả, ngôn ngữ, danh sách tệp, thứ tự đọc), mục lục và chính các chương.",
+        "GladOffice ghi EPUB 3 kèm mục lục EPUB 2, có bìa, trang mục lục và một tệp mỗi chương."
+      ]
+    },
+    {
+      "h2": "Tạo và sửa EPUB",
+      "paragraphs": [
+        "[Ứng dụng Tài liệu](apps/doc) xuất mọi tài liệu thành EPUB (**Tệp › Xuất › EPUB**): chương bắt đầu ở Tiêu đề 1, ảnh đầu trước mọi văn bản là bìa, mục lục lấy từ Tiêu đề 1 và 2. [Mã và văn bản](apps/text) xuất Markdown thành EPUB cùng cách.",
+        "Để sửa sách, mở trong ứng dụng Sách điện tử rồi chọn **Chỉnh sửa dưới dạng tài liệu**: sách thành tài liệu Word trong ứng dụng Tài liệu. EPUB là ZIP nhưng GladOffice luôn mở như sách, không bao giờ trong ứng dụng Tệp nén."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "Đọc EPUB 2, 3 với mục lục, dấu trang, đánh dấu, ghi chú; lưu thành EPUB, AZW3, PDF hoặc Word."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Văn bản", "Đọc trên", "Phù hợp nhất cho"],
+    "rows": [
+      {
+        "label": "EPUB",
+        "cells": [
+          "Tự dàn lại",
+          "Hầu hết máy đọc và ứng dụng đọc; Kindle chỉ qua Send to Kindle",
+          "Sách, đọc dài"
+        ]
+      },
+      {
+        "label": "AZW3",
+        "cells": ["Tự dàn lại", "Thiết bị và ứng dụng Kindle", "Kindle qua cáp"]
+      },
+      {
+        "label": "MOBI",
+        "cells": ["Tự dàn lại", "Kindle cũ", "Thư viện Kindle cũ"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Trang cố định", "Mọi nơi", "In, biểu mẫu, bố cục chính xác"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kindle có đọc EPUB không?",
+      "a": "Không khi chép tệp bằng cáp USB: thiết bị Kindle đọc AZW3 và MOBI theo cách đó. Dịch vụ Send to Kindle của Amazon nhận EPUB và chuyển đổi trên máy chủ Amazon."
+    },
+    {
+      "q": "EPUB có phải chỉ là ZIP không?",
+      "a": "Có. Đổi `book.epub` thành `book.zip` để xem các chương (tệp XHTML), bảng định kiểu, ảnh và tệp gói bên trong. Mục đầu phải là tệp không nén tên `mimetype` chứa `application/epub+zip`; trình đọc nhận diện định dạng theo cách đó."
+    },
+    {
+      "q": "EPUB 2 và EPUB 3 khác nhau thế nào?",
+      "a": "EPUB 3 dùng HTML5, thêm âm thanh, video, hỗ trợ tốt hơn chữ từ phải sang trái và chữ dọc, siêu dữ liệu trợ năng, trang bố cục cố định. Hầu hết trình đọc hiện đại xử lý cả hai; EPUB 3 tốt còn có mục lục EPUB 2 cho thiết bị cũ, như tệp GladOffice tạo."
+    },
+    {
+      "q": "Vì sao EPUB không mở được?",
+      "a": "Lý do phổ biến nhất là DRM: sách mua thường khóa vào ứng dụng cửa hàng và GladOffice không mở được. Nếu không, tệp có thể hỏng hoặc chưa đầy đủ; thử tải lại."
+    }
+  ],
+  "related": ["formats/azw3", "formats/mobi", "formats/fb2", "formats/cbz", "formats/pdf"]
+}

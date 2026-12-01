@@ -1,0 +1,101 @@
+{
+  "title": "Berkas OGG: cara membuka dan mengonversinya | GladOffice",
+  "description": "OGG adalah wadah audio terbuka yang memuat suara Vorbis atau Opus. Kenali isinya, edit OGG gratis di browser, lalu konversi ke MP3 atau WAV.",
+  "h1": "OGG",
+  "name": "Audio Ogg (Vorbis atau Opus)",
+  "lead": "Ogg adalah wadah terbuka gratis dari Xiph.Org Foundation. Audio `.ogg` biasanya memuat suara terkompresi Vorbis, atau Opus pada berkas lebih baru.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.ogg`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`audio/ogg`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Xiph.Org Foundation"
+    },
+    {
+      "label": "Standar",
+      "value": "RFC 3533 (wadah)"
+    },
+    {
+      "label": "Suara di dalamnya",
+      "value": "Vorbis atau Opus, keduanya dengan kehilangan data; terkadang FLAC"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas OGG",
+      "paragraphs": [
+        "Ogg membungkus suara terkompresi dalam halaman, masing-masing dengan checksum, agar pemutar dapat memulai dari mana saja dan mendeteksi bagian rusak. Wadah tidak menentukan cara kompresi suara; itu ditentukan codec di dalamnya.",
+        "Selama bertahun-tahun, `.ogg` memuat Vorbis, alternatif MP3 terbuka yang dipakai game dan perangkat lunak bebas. Berkas lebih baru sering memuat Opus yang terdengar lebih baik pada laju bit rendah. Keduanya bebas biaya lisensi."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "Halaman Ogg diawali `OggS`, masing-masing dengan nomor urut, posisi, dan checksum."
+        },
+        {
+          "text": "Paket header di awal: untuk Vorbis, header identifikasi, komentar, dan pengaturan; untuk Opus, `OpusHead` dan `OpusTags`."
+        },
+        {
+          "text": "Tag berupa komentar Vorbis, seperti `TITLE` dan `ARTIST`, dalam header komentar."
+        }
+      ]
+    },
+    {
+      "h2": "Cara GladOffice menangani OGG",
+      "paragraphs": [
+        "Aplikasi Audio membuka Ogg Vorbis dan Ogg Opus sejauh browser mendukung dekodenya. Aplikasi hanya menulis Ogg Opus stereo pada 48 kHz, dengan laju bit yang dipilih di Simpan Sebagai (64 hingga 256 kbit/s, awalnya 160). Sampel awal dari pengode ditandai agar dilewati oleh pemutar. Simpan pada berkas Ogg Vorbis membuka Simpan Sebagai dengan Ogg Opus terpilih, sehingga berkas asli tidak ditimpa dengan kodek lain tanpa Anda memilihnya.",
+        "Jadi saat mengedit Ogg Vorbis lalu menekan Simpan, berkas ditulis kembali sebagai Ogg Opus dengan nama `.ogg` yang sama. Ogg Opus ditulis dengan encoder WebCodecs browser; jika browser tidak dapat mengenkode Opus, Simpan membuat WAV bernama sama."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Membuka Ogg Vorbis dan Ogg Opus, lalu menyimpan Ogg Opus jika browser mengenkodenya, atau MP3, WAV, FLAC, dan M4A."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Codec", "Unggul untuk", "Diputar di"],
+    "rows": [
+      {
+        "label": "OGG (Vorbis)",
+        "cells": [
+          "Vorbis",
+          "Musik pada laju bit sedang",
+          "Sebagian besar browser, banyak game, Android"
+        ]
+      },
+      {
+        "label": "OGG atau OPUS (Opus)",
+        "cells": [
+          "Opus",
+          "Ucapan dan musik pada laju bit rendah",
+          "Sebagian besar browser terkini dan Android"
+        ]
+      },
+      {
+        "label": "MP3",
+        "cells": ["MP3", "Kompatibilitas", "Hampir semuanya"]
+      },
+      {
+        "label": "M4A",
+        "cells": ["AAC", "Musik pada laju bit sedang", "Perangkat Apple dan sebagian besar browser"]
+      }
+    ]
+  },
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
+  "faq": [
+    {
+      "q": "Apakah tag dipertahankan?",
+      "a": "Tidak setelah pengeditan. Ogg Opus yang ditulis aplikasi Audio hanya menyebut encoder, GladOffice, dalam tag. Berkas yang disimpan tanpa perubahan ditulis kembali tanpa disentuh."
+    }
+  ]
+}

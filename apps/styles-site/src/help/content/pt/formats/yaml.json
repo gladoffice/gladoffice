@@ -1,0 +1,99 @@
+{
+  "title": "Arquivo YAML: o que é e como abrir ou converter | GladOffice",
+  "description": "YAML é um formato de configuração baseado em recuo. Abra .yaml e .yml com realce e converta em JSON, TOML, XML ou CSV no navegador.",
+  "h1": "YAML",
+  "name": "YAML Ain't Markup Language",
+  "lead": "YAML escreve dados como linhas recuadas de `key: value` e listas de `- item`. É usado em configuração por ser fácil de ler e permitir comentários.",
+  "facts": [
+    {
+      "label": "Extensões",
+      "value": "`.yaml`, `.yml`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`application/yaml`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Clark Evans, Ingy döt Net e Oren Ben-Kiki, proposto em 2001"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Texto simples estruturado por recuo"
+    },
+    {
+      "label": "Padrão",
+      "value": "YAML 1.2"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo YAML",
+      "paragraphs": [
+        "Recuos com espaços mostram o que pertence a quê; tabulações não são permitidas para recuar. Strings frequentemente dispensam aspas, `#` inicia comentário e `---` separa vários documentos no mesmo arquivo. Todo JSON também é YAML 1.2 válido.",
+        "Pipelines de CI (GitHub Actions, GitLab CI), Docker Compose, Kubernetes, Ansible e muitos geradores de sites estáticos leem YAML. Os metadados iniciais de Markdown geralmente também são YAML."
+      ]
+    },
+    {
+      "h2": "O que Código e texto faz com YAML",
+      "list": [
+        {
+          "text": "Realça chaves, valores, comentários e marcadores de documento."
+        },
+        {
+          "text": "Arquivo › Salvar Como… converte em JSON, TOML, XML ou CSV. O analisador YAML só carrega ao converter, e um arquivo que não pode ser analisado não é gravado; a linha de status mostra a mensagem com sua linha."
+        },
+        {
+          "text": "Um `.yml` mantém `.yml` ao salvar como YAML; arquivos convertidos são UTF-8 com finais LF."
+        },
+        {
+          "text": "Em Markdown, metadados YAML entre linhas `---` são omitidos da prévia."
+        }
+      ]
+    },
+    {
+      "h2": "O que a conversão mantém",
+      "paragraphs": [
+        "Os dados são mantidos: chaves, listas, strings, números, true, false e null. Comentários e layout original não, porque o arquivo é lido como dados e regravado. CSV precisa de lista de registros, e TOML não tem nulo, então valores nulos são omitidos nele."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Abre e salva com realce."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Comentários", "Estrutura", "Uso comum"],
+    "rows": [
+      {
+        "label": "YAML",
+        "cells": ["Sim", "Recuo", "Pipelines de CI, Kubernetes, Ansible"]
+      },
+      {
+        "label": "JSON",
+        "cells": ["Não", "Chaves, colchetes e aspas", "APIs web, dados de apps"]
+      },
+      {
+        "label": "TOML",
+        "cells": ["Sim", "Seções entre colchetes", "Configurações de projeto como `Cargo.toml`"]
+      },
+      {
+        "label": "INI",
+        "cells": [
+          "Sim",
+          "Seções e linhas chave = valor",
+          "Configurações antigas do Windows e de apps"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
+  "faq": [
+    {
+      "q": "Código e texto verifica YAML enquanto digito?",
+      "a": "Não. Realça a sintaxe, mas não valida; o arquivo só é analisado ao salvar em outro formato."
+    }
+  ]
+}

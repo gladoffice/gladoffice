@@ -1,0 +1,62 @@
+{
+  "title": "TS-Datei: TypeScript oder Video erkennen und öffnen | GladOffice",
+  "description": ".ts ist meist TypeScript-Quellcode, kann aber auch MPEG-Transportstromvideo sein. Erfahren, was Sie haben, und öffnen Sie TypeScript im Browser.",
+  "h1": "TS",
+  "name": "TypeScript",
+  "lead": "TypeScript ist JavaScript mit Typen. Eine `.ts`-Datei enthält den Quellcode als Text; ein Compiler wandelt ihn in JavaScript um.",
+  "facts": [
+    {
+      "label": "Erweiterungen",
+      "value": "`.ts`, `.tsx`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Microsoft, erstmals 2012 veröffentlicht"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Quellcode als reiner Text"
+    },
+    {
+      "label": "Gleiche Erweiterung",
+      "value": "MPEG-Transportstromvideo (`.ts`), eine Binärdatei"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine TS-Datei ist",
+      "paragraphs": [
+        "TypeScript ergänzt JavaScript um Typannotationen, Schnittstellen und Aufzählungstypen. Werkzeuge wie `tsc` prüfen die Typen und entfernen sie, damit das Ergebnis überall läuft, wo JavaScript läuft. `.tsx` enthält TypeScript mit JSX-Tags, wie React-Komponenten sie verwenden.",
+        "Dieselbe Erweiterung wird für MPEG-Transportstromvideo verwendet, das Format von TV-Ausstrahlungen sowie vielen Aufnahmegeräten und Streamingdownloads. Eine `.ts`-Videodatei ist binär und oft Hunderte Megabyte groß; eine TypeScript-Datei ist kurzer lesbarer Text."
+      ]
+    },
+    {
+      "h2": "Was Code & Text mit TypeScript macht",
+      "list": [
+        {
+          "text": "Zeigt Code mit TypeScript-Hervorhebung; `.tsx`-Dateien erhalten auch JSX-Hervorhebung. Der Code wird weder kompiliert noch ausgeführt."
+        },
+        {
+          "text": "Lehnt eine `.ts` ab, die kein Text ist, etwa Transportstromvideo, mit der Meldung ab, dass es keine Textdatei ist."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Öffnet und speichert TypeScript-Quelltext mit Hervorhebung. `.ts`-Videodateien werden abgelehnt."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Warum öffnet sich mein .ts-Video nicht?",
+      "a": "GladOffice behandelt `.ts` als TypeScript. Transportstromvideo ist binär, daher meldet Code & Text, dass es keine Textdatei ist. Die [App Video](apps/video) öffnet kein `.ts`-Video; wandeln Sie es zuerst mit einem Videowerkzeug in MP4 um."
+    },
+    {
+      "q": "Wie erkenne ich, ob eine .ts-Datei Code oder Video ist?",
+      "a": "Sehen Sie sich Größe und Inhalt an. TypeScript ist kleiner Text mit Wörtern wie `import`, `function` oder `interface`; Video ist meist groß und wirkt im Texteditor wie zufällige Bytes."
+    }
+  ],
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
+}

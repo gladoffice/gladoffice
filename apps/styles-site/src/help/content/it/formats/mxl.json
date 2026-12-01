@@ -1,0 +1,65 @@
+{
+  "title": "File MXL: MusicXML compresso e come aprirlo | GladOffice",
+  "description": "Un MXL è uno spartito MusicXML in un archivio ZIP. Aprilo gratis nel browser, suonalo e salvalo in MusicXML non compresso, MIDI o PDF.",
+  "h1": "MXL",
+  "name": "MusicXML compresso",
+  "lead": "MXL è MusicXML in un archivio ZIP. Contiene lo stesso spartito di un `.musicxml` in un file molto più piccolo.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.mxl`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`application/vnd.recordare.musicxml`"
+    },
+    {
+      "label": "Creato da",
+      "value": "Recordare, come parte di MusicXML; ora W3C Music Notation Community Group"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Archivio ZIP con spartito MusicXML e un `META-INF/container.xml` che vi rimanda"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file MXL",
+      "paragraphs": [
+        "MusicXML è prolisso: ogni nota occupa diverse righe XML, quindi uno spartito orchestrale completo può pesare molti megabyte. MXL comprime quell'XML in ZIP, riducendolo di varie volte. MuseScore e molti altri programmi di notazione esportano `.mxl`.",
+        "Dentro l'archivio, `META-INF/container.xml` indica il file dello spartito, normale MusicXML. Un MXL può anche contenere altri file, come immagini, accanto allo spartito."
+      ]
+    },
+    {
+      "h2": "Come GladOffice lo apre",
+      "paragraphs": [
+        "L'app Musica e spartiti controlla l'archivio prima di decomprimerlo, così uno ZIP danneggiato o troppo grande viene rifiutato anziché riempire la memoria. Legge poi lo spartito indicato da `container.xml` e lo converte esattamente come un `.musicxml`.",
+        "L'app non scrive `.mxl`. File › Esporta › MusicXML… scrive un `.musicxml` non compresso, letto da tutti i programmi che leggono MXL."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Apre lo spartito compresso per riprodurlo e modificarlo e lo esporta in MusicXML, MIDI, ABC, audio o spartito PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Contenuto", "Dimensioni", "GladOffice"],
+    "rows": [
+      {
+        "label": "MXL",
+        "cells": ["MusicXML in un archivio ZIP", "Piccole", "Apre"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": ["Testo XML semplice", "Grandi", "Apre ed esporta"]
+      },
+      {
+        "label": "MSCZ",
+        "cells": ["Formato ZIP proprio di MuseScore", "Piccole", "In arrivo"]
+      }
+    ]
+  },
+  "related": ["formats/musicxml", "formats/mid", "formats/zip"]
+}

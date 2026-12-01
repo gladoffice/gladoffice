@@ -1,0 +1,65 @@
+{
+  "title": "Converti XLSB in XLSX gratis, da Excel binario | GladOffice",
+  "description": "Trasforma una cartella Excel binaria (.xlsb) in .xlsx nel browser. Conserva valori, formule e date di ogni foglio. Gratis, senza caricamenti né account.",
+  "h1": "Converti XLSB in XLSX",
+  "lead": "Estrai i dati da una cartella di lavoro binaria Excel in un normale `.xlsx` leggibile da più programmi. La copia viene creata già all'apertura del file.",
+  "app": "sheet",
+  "why": {
+    "h2": "Perché convertire XLSB in XLSX",
+    "text": "XLSB è veloce in Excel, ma molti altri programmi, servizi online e strumenti per dati non lo leggono. XLSX è lo standard aperto accettato da quasi ogni programma di fogli di calcolo."
+  },
+  "steps": [
+    {
+      "title": "Apri il file XLSB",
+      "text": "Premi **Apri Foglio di calcolo** su questa pagina, poi scegli File › Apri… o trascina il file `.xlsb` nella finestra. Si apre come nuova cartella di lavoro con lo stesso nome e `.xlsx`."
+    },
+    {
+      "title": "Salva l'XLSX",
+      "text": "Premi Salva o scegli File › Salva. Il primo salvataggio chiede dove mettere il nuovo `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni foglio, con il suo nome."
+    },
+    {
+      "text": "Ogni valore: testo, numeri e vero o falso."
+    },
+    {
+      "text": "Le formule, che l'app ricalcola."
+    },
+    {
+      "text": "Le date, mostrate in un formato standard di data breve o data e ora."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Font, riempimenti, bordi, formati numerici diversi dalle date, larghezze delle colonne e celle unite non vengono trasferiti."
+    },
+    {
+      "text": "Grafici, immagini, tabelle e tabelle pivot non vengono trasferiti."
+    },
+    {
+      "text": "Le macro non vengono conservate e GladOffice non può salvare nel formato `.xlsb`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Perché si perde la formattazione",
+      "paragraphs": [
+        "Vecchi formati come `.xls` e `.ods` passano da LibreOffice, che conserva gli stili. La versione di LibreOffice in GladOffice non ha un filtro XLSB, quindi `.xlsb` viene letto da un lettore più semplice che prende solo i dati. Se ti serve la formattazione, salva il file come `.xlsx` in Excel."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Devo scaricare il convertitore di documenti per XLSB?",
+      "a": "No. Il lettore XLSB fa parte del motore dell'app Foglio di calcolo, quindi non si scarica altro."
+    },
+    {
+      "q": "Qual è la dimensione massima di un XLSB che posso aprire?",
+      "a": "Fino a 128 MiB."
+    }
+  ],
+  "related": ["convert/xls-to-xlsx", "convert/xlsx-to-csv", "formats/xlsb", "formats/xlsx"]
+}

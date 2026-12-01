@@ -1,0 +1,128 @@
+{
+  "title": "Archivo GLAD: el formato de diseño de GladOffice | GladOffice",
+  "description": "Un .glad es un diseño, presentación, sitio o app de GladOffice. Ábrelo gratis en el navegador, explora su contenido y expórtalo a PNG, PDF, PPTX o HTML.",
+  "h1": "GLAD",
+  "name": "Documento de diseño de GladOffice",
+  "lead": "GLAD es el formato de archivo de las aplicaciones Diseño, Presentación, Sitio web y aplicación y Vídeo de GladOffice. Un solo archivo `.glad` contiene un diseño, una presentación, un sitio web, un conjunto de pantallas de aplicación o un vídeo completo.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.glad`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/vnd.gladoffice.design+zip`"
+    },
+    {
+      "label": "Creado por",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Un paquete ZIP o una carpeta con el documento y cada página en formato JSON, además de las imágenes, el audio y el vídeo"
+    },
+    {
+      "label": "Versión",
+      "value": "Esquema 6"
+    },
+    {
+      "label": "Especificación",
+      "value": "Un esquema JSON en [gladoffice.com/schema/glad.json](/schema/glad.json) y una descripción pública del formato, en versión preliminar: [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo GLAD",
+      "paragraphs": [
+        "El archivo `.glad` es el formato sin pérdidas de las aplicaciones de GladOffice que usan un lienzo. Conserva todo lo que admite el editor: cada página, elemento, estilo de texto, animación, transición, nota del presentador y ajuste. PowerPoint, PNG y HTML son formatos de exportación; el archivo que sigues editando es el `.glad`.",
+        "El campo `kind` indica qué tipo de documento es y dónde se abre: `deck` se abre en [Presentación](apps/slides); `design`, `site` y `app` se abren en [Diseño](apps/design), donde los sitios web y las pantallas de aplicación corresponden a [Sitio web y aplicación](apps/site)."
+      ]
+    },
+    {
+      "h2": "Qué contiene",
+      "list": [
+        {
+          "text": "`document.json`: `schema` (6), `name`, `width`, `height`, `kind` y `pages`, que indica el orden de las páginas."
+        },
+        {
+          "text": "La carpeta `pages` contiene un archivo por página, con su fondo, tamaño y elementos: texto, imágenes, formas, líneas, grupos, tablas, gráficos, vídeo, audio, contenido incrustado y controles de formulario."
+        },
+        {
+          "text": "Las imágenes, el vídeo y el audio se guardan en la carpeta `media` del archivo. Cada elemento se guarda una sola vez y nunca como enlace a otro sitio web. Las fuentes se identifican por el nombre de su familia y no se incrustan."
+        }
+      ]
+    },
+    {
+      "h2": "Apertura segura",
+      "paragraphs": [
+        "GladOffice no da por seguro ningún archivo `.glad`. Al leerlo, comprueba los colores, los números, los nombres de las fuentes y el origen de las imágenes para impedir que un archivo manipulado inyecte código de marcado o cargue contenido de otro sitio. Si un valor no supera la comprobación, se usa el predeterminado."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "design",
+      "text": "Abre diseños y los exporta como PNG, JPG, PDF, SVG, HTML, vídeo o imagen animada (GIF, APNG o WebP)."
+    },
+    {
+      "app": "slides",
+      "text": "Abre una presentación `.glad` y la exporta como PowerPoint, PDF, imágenes, vídeo o HTML."
+    },
+    {
+      "app": "site",
+      "text": "Abre sitios web y pantallas de aplicación y los exporta como una carpeta de sitio web o como un único archivo HTML."
+    },
+    {
+      "app": "movie",
+      "text": "Abre un vídeo `.glad` con sus escenas, línea de tiempo, sonido y subtítulos, y lo exporta como MP4, WebM, GIF animado o HTML."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Conserva todo", "Se abre en", "Ideal para"],
+    "rows": [
+      {
+        "label": "GLAD",
+        "cells": ["Sí", "GladOffice", "Tu archivo de trabajo"]
+      },
+      {
+        "label": "PPTX",
+        "cells": [
+          "La mayor parte de la presentación",
+          "PowerPoint y la mayoría de las aplicaciones de presentaciones",
+          "Compartir una presentación para editarla"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": [
+          "El aspecto, pero no la posibilidad de editar",
+          "Cualquier lector de PDF",
+          "Enviar e imprimir"
+        ]
+      },
+      {
+        "label": "SVG",
+        "cells": [
+          "El aspecto, en formato vectorial",
+          "Navegadores y editores vectoriales",
+          "Una página como dibujo"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "¿Puede una IA escribir un archivo .glad?",
+      "a": "Sí. GladOffice publica el esquema JSON y una guía para herramientas de IA en [gladoffice.com/agents.md](/agents.md). Si el archivo cumple el esquema, se puede abrir."
+    },
+    {
+      "q": "¿Puedo abrir un archivo .glad como ZIP?",
+      "a": "Sí. Con cualquier herramienta para archivos ZIP puedes ver `document.json` y las carpetas `pages` y `media` que contiene. GladOffice no guarda diseños con otra extensión: cambiar el nombre de un archivo no lo convierte a otro formato."
+    },
+    {
+      "q": "¿Puedo guardar un diseño .glad en git?",
+      "a": "Sí. Guárdalo como carpeta o ejecuta `gladoffice design unpack`. La carpeta contiene los mismos archivos que el ZIP, con un archivo por página y otro por imagen y un campo por línea. Así, Git muestra qué ha cambiado: mover una página solo modifica una línea y los cambios en páginas distintas se pueden fusionar. En [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md) se explica cómo."
+    }
+  ],
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
+}

@@ -1,0 +1,220 @@
+{
+  "title": "Gratis afbeeldingseditor met lagen in je browser | GladOffice",
+  "description": "Bewerk foto's met lagen, selecties, penselen, retoucheertools en curven. Opent PSD, HEIC, TIFF en AVIF. Gratis, zonder upload of account, werkt offline.",
+  "h1": "Bewerk foto's en afbeeldingen met lagen in je browser",
+  "lead": "Open een foto, schermafbeelding of Photoshop-bestand, bewerk het met lagen, selecties, penselen en retoucheertools en sla het op als PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP of ICO.",
+  "fan": ["webp", "png", "jpg", "psd", "heic"],
+  "glance": [
+    {
+      "label": "Opgeslagen als PNG",
+      "text": "`svg`, `heic`, `heif`, `jxl` en RAW-camerabestanden (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) openen; Opslaan schrijft een PNG naast het origineel."
+    },
+    {
+      "label": "Grootste afbeelding",
+      "text": "4096 px aan de lange zijde. Een grotere afbeelding wordt bij openen verkleind."
+    },
+    {
+      "label": "Nieuwe afbeelding",
+      "text": "Op de startkaart stel je de breedte en hoogte in (tot 4096 px, of een van vijf voorinstellingen) en kies je een witte of transparante achtergrond."
+    },
+    {
+      "label": "Zoomen",
+      "text": "Van 10% tot 3200%. Met Ctrl+muiswiel of een knijpbeweging zoom je rond de aanwijzer. Met Ctrl+= en Ctrl+− zoom je in stappen. Ctrl+0 laat de hele afbeelding passen, Ctrl+Alt+0 past de breedte aan het venster aan en Ctrl+Alt+1 toont 100%."
+    },
+    {
+      "label": "Ongedaan maken",
+      "text": "Het paneel Geschiedenis toont de laatste 100 stappen bij naam. Klik op een stap om ernaar terug te gaan."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layers",
+      "title": "Lagen, maskers en laagstijlen",
+      "text": "Je kunt lagen toevoegen, dupliceren, anders rangschikken, verbergen, groeperen en samenvoegen. Elke laag heeft een eigen dekking en een van de 16 overvloeimodi. Je kunt maskers en aanpassingslagen gebruiken. Met **Laagstijl** voeg je een slagschaduw, lijn, gloed naar buiten of kleurbedekking toe die met elke volgende bewerking meeverandert. Met het slotje naast het oog vergrendel je de pixels en de positie van een laag totdat je die weer ontgrendelt. Je kunt een vergrendelde laag nog wel selecteren, verbergen, hernoemen en verplaatsen in de lijst. PSD behoudt de vergrendeling. De overvloeimodus en de dekking van de laag vind je boven de lijst."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Selecties",
+      "text": "Selecteer met een rechthoek, ellips, lasso, veelhoeklasso of magnetische lasso, op kleur, met Snelselectie of met Selecteren › Onderwerp selecteren. Met de Pen teken je een pad dat je kunt omzetten in een selectie, vulling of lijn. Met Shift voeg je iets toe aan de selectie, met Alt haal je er iets af. Ook selecties staan in de geschiedenis: Ongedaan maken en Opnieuw brengen de omtrek samen met de pixels terug. Een nieuwe selectie kun je als aparte stap ongedaan maken."
+    },
+    {
+      "glyph": "brush",
+      "title": "Penselen en schildergereedschap",
+      "text": "Penseel, gum, uitsmeren, verfemmer, verloop, vervagen, verscherpen, tegenhouden en doordrukken. De pendruk bepaalt de penseelgrootte. Bij de penseelgereedschappen toont de aanwijzer de omtrek van het penseel op de ingestelde grootte en het huidige zoomniveau. Met **Afvlakken** volgt de streek de aanwijzer als aan een touwtje. Zo krijg je ook met een trillende hand een vloeiende lijn. De beginwaarde is 10 %; bij 0 % schilder je precies waar de aanwijzer staat. De streek begint altijd waar je drukt en eindigt waar je loslaat."
+    },
+    {
+      "glyph": "shapes",
+      "title": "Vormlagen",
+      "text": "Met een rechthoek, afgeronde rechthoek, ellips, veelhoek, ster, lijn of pijl maak je telkens een nieuwe vormlaag, met een vulling en een lijn waarvan je de dikte bepaalt. Selecteer een vormlaag om in de optiebalk de vulling, lijn, hoekstraal of het aantal zijden of punten te wijzigen. Dat kan op elk moment. Bij verplaatsen, schalen of draaien tekent de editor de vorm opnieuw op basis van de omtrek. Zo blijft de vorm scherp. Met **Vorm maken** zet de pen een pad om in een vormlaag. Voordat een gereedschap op een vorm- of tekstlaag schildert, vraagt het om bevestiging: na het rasteren kun je de vorm of tekst niet meer als zodanig bewerken. Met **Laag › Laag rasteren** raster je de laag meteen."
+    },
+    {
+      "glyph": "bandage",
+      "title": "Retoucheren en objecten verwijderen",
+      "text": "Gebruik de Kloonstempel, Reparatiekwast, Spotreparatiekwast, Patch of Inhoudsbewust vullen. Selecteer een gebied om het met Inhoudsbewust vullen vanuit de omringende textuur te reconstrueren, met behoud van de volledige resolutie."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Vullen met AI voor objecten en oneffenheden",
+      "text": "Vink **AI** aan bij de opties voor Inhoudsbewust vullen of de Spotreparatiekwast. Selecteer het gebied dat je wilt verwijderen of schilder eroverheen. Een ingebouwd model (MI-GAN) vult het gebied op en volgt lijnen en randen die erdoorheen lopen. Bij vullen met textuur kunnen die onderbroken raken. Het werkt goed voor kleine en middelgrote gebieden. Een groot gat in een grote foto wordt na het vullen wat onscherper. Laat **AI** in dat geval uit."
+    },
+    {
+      "glyph": "scissors",
+      "title": "De achtergrond verwijderen",
+      "text": "**Afbeelding › Achtergrond verwijderen…** opent een venster. Kies **Met één klik verwijderen**. Het ingebouwde model (U²-Net) vindt het onderwerp en wist de rest. Met **Op kleur** wis je de kleur waarop je klikt, zonder model. De uitgesneden laag behoudt zijn volledige resolutie. **Selecteren › Onderwerp selecteren** gebruikt hetzelfde model om alleen een selectie te maken."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Tekst herkennen (OCR)",
+      "text": "**Afbeelding › Tekst herkennen (OCR)…** leest tekst in de selectie of in de hele afbeelding in een van 21 talen. Ook Engels wordt altijd herkend. Kopieer het resultaat met één klik, of kies **Toevoegen als tekstlagen** om voor elke regel een bewerkbare tekstlaag boven het origineel te krijgen. Je taalkeuze blijft bewaard en is ook de standaard voor OCR in de PDF-app."
+    },
+    {
+      "glyph": "move",
+      "title": "Lagen verplaatsen en uitlijnen",
+      "text": "Druk met het gereedschap Verplaatsen op het canvas om de bovenste laag met een zichtbare pixel onder de aanwijzer te selecteren. Sleep meteen door om die laag te verplaatsen. Houd Ctrl (⌘ op een Mac) ingedrukt om in plaats daarvan de actieve laag te verplaatsen. Is er een selectie, dan versleep je de geselecteerde pixels. Een lichte omtrek geeft aan welke laag je met een klik zou selecteren. Rond de inhoud van de actieve laag staat een kader met grepen: versleep een zijde of hoek om te schalen, of sleep net buiten een hoek om te draaien. Met Shift sleep je horizontaal, verticaal of onder 45°. Houd Alt ingedrukt tijdens het slepen (Option op een Mac) om een kopie te verplaatsen. Dubbelklik op tekst om deze te bewerken. Met de zes knoppen onder **Uitlijnen** lijn je de laag uit op de selectie, of op het canvas als er niets is geselecteerd."
+    },
+    {
+      "glyph": "clipboard-paste",
+      "title": "Plakken, de weergave verschuiven en scrollen",
+      "text": "Een geplakte afbeelding wordt de actieve laag. Ligt die buiten beeld, dan schuift de weergave ernaartoe. Wat je in deze editor kopieert, plak je terug op de oorspronkelijke plek. **Bewerken › Op dezelfde plek plakken** (Ctrl+Shift+V) behoudt die coördinaten in elke afbeelding. Handje en Zoomen staan in de onderste balk naast de zoomregelaars. Je kunt ze ook nog steeds kiezen met H en Z. Zolang de afbeelding niet helemaal in beeld is, zie je aan de schuifbalken op het canvas waar je bent en kun je er de weergave mee verschuiven."
+    },
+    {
+      "glyph": "crop",
+      "title": "Bijsnijden, draaien, vergroten of verkleinen en vervormen",
+      "text": "Snijd bij met een vrije of vaste beeldverhouding en zet de afbeelding tot 45° recht. **Afbeelding › Draaien met instelbare hoek…** draait de afbeelding onder elke gewenste hoek en vergroot het canvas zodat alles past. Met Afbeeldingsgrootte…, Canvasgrootte… en Canvas passend maken aan inhoud stel je de afmetingen in. Met het gereedschap Verplaatsen kun je via **Transformeren** (Ctrl+Alt+Shift+T) een laag schalen en draaien met de eigen laaginhoud als uitgangspunt. Shift behoudt de verhoudingen; versleep een hoek met Ctrl (⌘ op een Mac) om de laag te vervormen. Met **Vervormen** buig je de laag via een raster. Met Filter › Vloeibaar maken kun je delen verschuiven, verdraaien, samentrekken of opblazen."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Kleuraanpassingen en filters",
+      "text": "In het menu Afbeelding vind je Helderheid/contrast, Kleurtoon/verzadiging, Curven, Niveaus, Kleurbalans, Zwart-wit, Fotofilter, Kanaalmixer, Selectieve kleur, Temperatuur en tint, HSL per kleur, Drempelwaarde, Verloop toewijzen, Kleuren omkeren en Verzadiging verminderen. Je ziet meteen het resultaat. De meeste aanpassingen kun je ook als aanpassingslaag gebruiken en later wijzigen. In het menu Filter vind je vervagingsfilters, Onscherp masker, Hoogdoorlaat, Ruis, Mediaan, Pixeleren, Reliëf en Randen zoeken. Elke schuifregelaar met een getal in de optiebalk of in de vensters voor aanpassingen, filters en laagstijlen heeft een getalveld waarin ook de eenheid staat. Typ een waarde of gebruik de schuifregelaar die onder het veld verschijnt zolang het veld actief is."
+    },
+    {
+      "glyph": "type",
+      "title": "Tekst",
+      "text": "Klik om horizontaal of van boven naar beneden te typen, met een lijn en een schaduw. Selecteer een paar tekens om ze een eigen lettertype, grootte of kleur te geven of ze vet, cursief of onderstreept te maken. **Lettertype** opent dezelfde lettertypekiezer als in SVG-vector. Je kunt alle lettertypen van GladOffice en die op je apparaat doorzoeken. Het tekstvak blijft open terwijl je de opties wijzigt. De tekst krijgt een tekstlaag die je met het tekstgereedschap opnieuw kunt bewerken, ook nadat je de laag hebt geschaald, gedraaid of gespiegeld."
+    },
+    {
+      "glyph": "film",
+      "title": "Geanimeerde GIF, APNG en WebP",
+      "text": "Een animatie opent als een strook frames onder het canvas, elk met een eigen duur in ms. Speel de animatie af, schakel **Uienhuid** in, sleep om frames te herschikken, voeg frames toe, sla ze over of verwijder ze, en stel de herhaling in. Lagen buiten de frames zijn zichtbaar in elk frame. Met **Animatie maken** zet je lagen om in frames."
+    },
+    {
+      "glyph": "images",
+      "title": "Afbeeldingenbibliotheek",
+      "text": "Met Bestand › Nieuw op basis van de afbeeldingenbibliotheek… kun je in de afbeeldingenbibliotheek van GladOffice zoeken op onderwerp, stijl of kleur. Je kunt ook per onderwerp door de afbeeldingen bladeren. De gekozen afbeelding opent in een nieuw tabblad. Met de knop **Afbeeldingenbibliotheek** of met Afbeelding › Invoegen uit de afbeeldingenbibliotheek voeg je een afbeelding toe als nieuwe laag."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Photoshop-bestanden openen",
+      "list": [
+        {
+          "text": "Een [PSD](formats/psd) opent met alle lagen, groepen, maskers, overvloeimodi en aanpassingslagen. De laag die bij het opslaan was geselecteerd, is de actieve laag."
+        },
+        {
+          "text": "Tekstlagen uit Photoshop worden geopend als bewerkbare tekst. Elk tekstdeel behoudt het lettertype, de grootte, de kleur en opmaak zoals vet, cursief of onderstreept. Ook geschaalde, gedraaide of gespiegelde tekst opent op de oorspronkelijke plek en blijft bewerkbaar."
+        },
+        {
+          "text": "Vormlagen met een effen vulling of lijn openen als vormlagen. Rechthoeken, afgeronde rechthoeken en ellipsen behouden hun vormtype. Andere vormen worden geïmporteerd als contouren die er hetzelfde uitzien."
+        },
+        {
+          "text": "Slagschaduw, Lijn, Gloed buiten en Kleurbedekking worden als laagstijlen geopend. Andere effecten, zoals Schaduw binnen, Schuine kant of Verloopbedekking, worden niet weergegeven en gaan bij het opslaan verloren."
+        }
+      ]
+    },
+    {
+      "h2": "Opslaan en exporteren",
+      "list": [
+        {
+          "text": "Opslaan als toont de opties van de gekozen indeling en hoe groot het bestand wordt, voordat je het opslaat."
+        },
+        {
+          "text": "[PNG](formats/png) behoudt transparantie en verliest niets bij Volledige kleur. Met **Kleuren** beperk je het palet van 256 tot 16 kleuren, eventueel met **Dithering**. Een animatie die je als PNG opslaat, wordt APNG."
+        },
+        {
+          "text": "Voor [JPEG](formats/jpg), [WebP](formats/webp) en [AVIF](formats/avif) kies je een kwaliteit van 1 tot 100. De beginwaarde is 90, behalve bij AVIF: daar is die 60. JPEG wordt opgeslagen met een witte achtergrond, omdat dit formaat geen transparantie ondersteunt. WebP heeft ook de optie **Verliesloos**."
+        },
+        {
+          "text": "GladOffice gebruikt in elke browser eigen encoders voor AVIF en verliesloos WebP. Voor WebP met verlies gebruikt het de encoder van de browser."
+        },
+        {
+          "text": "In [PSD](formats/psd) worden al deze onderdelen weer opgeslagen: tekst als Photoshop-tekstlagen en vormen als vectorvormlagen, met een samengevoegde kopie voor andere programma’s. De schaduw van tekst wordt alleen in de pixels bewaard en is na heropenen niet meer als instelling beschikbaar. Alle andere indelingen behalve GIF slaan de afbeelding op zoals je die ziet, met samengevoegde lagen."
+        },
+        {
+          "text": "[GIF](formats/gif) bewaart de duur van elk frame en het aantal herhalingen van een animatie, met 16 tot 256 kleuren per frame en optionele dithering. Van een gewone afbeelding met lagen wordt een herhalende GIF gemaakt, met één frame per zichtbare laag. Bestand › Lagen exporteren als afbeeldingen… slaat alle lagen als afzonderlijke PNG's in één ZIP op."
+        },
+        {
+          "text": "[TIFF](formats/tiff) blijft ongecomprimeerd, tenzij je bij **Compressie** LZW of Deflate kiest."
+        },
+        {
+          "text": "[ICO](formats/ico) bevat de afbeelding op 16, 32, 48 en 256 px, telkens passend in een vierkant. [BMP](formats/bmp) is 32-bits en ongecomprimeerd. TGA is 32-bits, of 24-bits zonder transparantie, met run-length-codering."
+        }
+      ]
+    },
+    {
+      "h2": "Met andere apps werken",
+      "list": [
+        {
+          "text": "Met **Afbeelding bewerken** open je dezelfde editor in de apps Document, Spreadsheet, Presentatie, Ontwerp, Website en app en PDF. Met **Openen in een nieuw tabblad** zet je de bewerking voort in een tabblad van Afbeelding. Klik daar op Opslaan om de afbeelding in het oorspronkelijke bestand bij te werken."
+        }
+      ]
+    },
+    {
+      "h2": "Browserondersteuning",
+      "list": [
+        {
+          "text": "HEIC opent in Safari en in Chrome of Edge op Windows of macOS. Firefox en de meeste Linux-browsers kunnen het niet openen."
+        },
+        {
+          "text": "Safari heeft geen WebP-encoder. Daarom staat WebP daar niet in Opslaan als. Bewerk je een WebP in Safari, dan komt de bewerkte versie als PNG naast het origineel te staan."
+        },
+        {
+          "text": "Je kunt JPEG XL alleen openen als de browser het formaat kan decoderen. Dat kan nu in de huidige versies van Safari, Chrome en Firefox."
+        },
+        {
+          "text": "Vullen met AI en Met één klik verwijderen draaien via WebGPU op de grafische kaart als de browser dat ondersteunt. Anders gebruiken ze WebAssembly, wat trager is."
+        }
+      ]
+    },
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "De editor werkt met 8 bits per kleurkanaal. Een 16-bits PNG, TIFF of PSD opent als 8-bits."
+        },
+        {
+          "text": "Een gewijzigde afbeelding wordt alleen met pixels opgeslagen. Cameragegevens, locatie en kleurprofielen worden niet geschreven. Een ongewijzigde afbeelding wordt als het oorspronkelijke bestand opgeslagen."
+        },
+        {
+          "text": "Van een geanimeerde AVIF wordt alleen het eerste frame geopend."
+        },
+        {
+          "text": "Een RAW-camerabestand opent als de voorbeeldafbeelding die de camera erin heeft opgeslagen, niet als de volledige RAW-gegevens; de editor meldt dit."
+        },
+        {
+          "text": "Tekst herkennen werkt het best met gedrukte tekst. Onscherpe, kleine of handgeschreven tekst wordt minder goed herkend, net als tekst in een andere taal dan de gekozen taal."
+        }
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Ondersteuning voor het openen van OpenEXR- en Radiance HDR-afbeeldingen komt binnenkort.",
+      "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wat downloaden Vullen met AI, Achtergrond verwijderen en Tekst herkennen, en waarvandaan?",
+      "a": "Bij het eerste gebruik downloadt elke functie haar eigen bestanden één keer van de website van GladOffice. Ze blijven op je apparaat staan voor offline gebruik. Met één klik verwijderen haalt ongeveer 5 MB op (het U²-Net-model van 2,4 MB en de uitvoeromgeving). Vullen met AI haalt ongeveer 14 MB op voor het MI-GAN-model en dezelfde uitvoeromgeving. Tekst herkennen downloadt de herkenningssoftware en het bestand van je gekozen taal, elk ongeveer 0,4 tot 3 MB. Een voortgangsbalk toont de status."
+    },
+    {
+      "q": "Hebben de AI-gereedschappen een API-sleutel van een AI-aanbieder nodig?",
+      "a": "Nee. Vullen met AI, Met één klik verwijderen, Onderwerp selecteren en Tekst herkennen gebruiken op je apparaat modellen die in GladOffice zijn ingebouwd. De AI-assistent staat daar los van. Die werkt alleen met je eigen sleutel van een aanbieder of een agent die je koppelt. Tot die tijd blijft de assistent verborgen."
+    },
+    {
+      "q": "Wanneer gebruik ik Vullen met AI in plaats van Inhoudsbewust vullen?",
+      "a": "Gebruik **AI** als het te verwijderen object over lijnen of randen heen valt, zoals iemand die voor een hek staat. Laat AI uit bij grote gebieden met textuur, zoals gras of grind, en bij kleine vlekjes. Vullen met textuur behoudt daar de volledige resolutie; het model werkt op een vierkant van 512 px per zijde rond het gebied."
+    }
+  ],
+  "related": ["apps/design", "apps/pdf", "apps/svg"]
+}

@@ -1,0 +1,87 @@
+{
+  "title": "ODP-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
+  "description": "ODP ist das OpenDocument-Präsentationsformat von LibreOffice Impress. ODP gratis im Browser öffnen und bearbeiten, ODP behalten oder PPTX oder PDF exportieren.",
+  "h1": "ODP",
+  "name": "OpenDocument-Präsentation",
+  "lead": "ODP ist das offene Standardformat für Präsentationen. LibreOffice Impress speichert standardmäßig darin.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.odp`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/vnd.oasis.opendocument.presentation`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "OASIS"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Ein ZIP-Paket aus XML-Dateien"
+    },
+    {
+      "label": "Standard",
+      "value": "OASIS OpenDocument, ISO/IEC 26300"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine ODP-Datei ist",
+      "paragraphs": [
+        "ODP ist der Präsentationsteil des OpenDocument Format, eines OASIS-Standards, der auch ISO/IEC 26300 ist. LibreOffice Impress verwendet es standardmäßig; PowerPoint und Keynote können es öffnen. Manche Behörden verlangen OpenDocument-Dateien, weil das Format ein offener Standard ist."
+      ]
+    },
+    {
+      "h2": "Was enthalten ist",
+      "list": [
+        {
+          "text": "`mimetype`, zuerst und unkomprimiert gespeichert, benennt den Präsentationstyp."
+        },
+        {
+          "text": "`content.xml` mit den Folien und `styles.xml` mit Masterseiten und Formatvorlagen."
+        },
+        {
+          "text": "`meta.xml` mit Titel und Autor sowie `Pictures/` mit den Bildern."
+        }
+      ]
+    },
+    {
+      "h2": "Wie GladOffice ODP öffnet",
+      "paragraphs": [
+        "Die [App Präsentation](apps/slides) öffnet ODP über den Office-Konverter, LibreOffice für den Browser von GladOffices eigener Website. Er wird beim ersten Bedarf einmalig heruntergeladen, etwa 35 MB. Kann der Konverter auf Ihrem Gerät ODP schreiben, bleibt die Präsentation eine ODP, und Speichern schreibt wieder `.odp`. Andernfalls öffnet sie sich als neue `.pptx`-Kopie, und das Original bleibt unberührt."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Öffnet und bearbeitet die Präsentation über den Office-Konverter und speichert als ODP oder mit Datei › Speichern unter… als PPTX oder PPT."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Standard", "Standardformat in"],
+    "rows": [
+      {
+        "label": "ODP",
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
+      },
+      {
+        "label": "KEY",
+        "cells": ["Keiner, Apple-eigen", "Keynote"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
+  "faq": [
+    {
+      "q": "Bleibt beim Bearbeiten einer ODP in GladOffice alles erhalten?",
+      "a": "Nicht immer. Der Konverter wandelt sie zum Bearbeiten in PowerPoint-XML und beim Speichern zurück. Er meldet noch nicht, was nicht übernommen wurde. Behalten Sie bei wichtigen Präsentationen das Original."
+    }
+  ]
+}

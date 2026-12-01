@@ -1,0 +1,89 @@
+{
+  "title": "Tệp DOCM: tài liệu Word có macro, mở an toàn | GladOffice",
+  "description": "DOCM là tài liệu Word có thể chứa macro VBA. Mở và sửa trong trình duyệt không chạy macro, giữ macro khi lưu hoặc loại bỏ chúng.",
+  "h1": "DOCM",
+  "name": "Tài liệu Word hỗ trợ macro",
+  "lead": "DOCM là tài liệu Word có thể chứa macro VBA, chương trình nhỏ chạy trong Word. Ngoài macro, định dạng giống DOCX.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.docm`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/vnd.ms-word.document.macroEnabled.12`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "ZIP chứa các phần XML, macro nằm trong `word/vbaProject.bin`"
+    },
+    {
+      "label": "Cùng họ với",
+      "value": "[DOCX](formats/docx) và [DOTX](formats/dotx)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp DOCM là gì",
+      "paragraphs": [
+        "Từ Office 2007, Word tách tài liệu có macro khỏi tài liệu không macro. Tệp lưu với macro có đuôi `.docm` và loại nội dung chính khác, để bạn biết trước khi mở rằng nó có thể chạy mã trong Word.",
+        "Macro được viết bằng VBA. Chúng tự động hóa tác vụ như điền trường nhưng cũng có thể phát tán phần mềm độc hại, vì vậy Word chặn macro từ tệp tải trên internet."
+      ]
+    },
+    {
+      "h2": "GladOffice xử lý macro thế nào",
+      "list": [
+        {
+          "text": "Không bao giờ chạy macro. Ứng dụng Tài liệu chỉ mở văn bản và bố cục."
+        },
+        {
+          "text": "Macro được giữ như dữ liệu. Lưu dưới dạng DOCM hoặc DOTM ghi lại macro nguyên trạng."
+        },
+        {
+          "text": "Lưu dưới dạng DOCX hoặc DOTX xóa dự án macro cùng các liên kết. Hộp thoại Lưu dưới dạng báo \"Macro không được lưu trong định dạng này.\" trước khi lưu."
+        },
+        {
+          "text": "Bạn không thể xem hoặc sửa chính mã VBA."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Mở và sửa DOCM không chạy macro, lưu lại cùng macro hoặc lưu bản sao không macro dưới dạng DOCX."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Macro", "Mẫu"],
+    "rows": [
+      {
+        "label": "DOCX",
+        "cells": ["Không", "Không"]
+      },
+      {
+        "label": "DOCM",
+        "cells": ["Có", "Không"]
+      },
+      {
+        "label": "DOTX",
+        "cells": ["Không", "Có"]
+      },
+      {
+        "label": "DOTM",
+        "cells": ["Có", "Có"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
+  "faq": [
+    {
+      "q": "Mở DOCM trong GladOffice có an toàn không?",
+      "a": "GladOffice không bao giờ chạy macro nên mở tệp không chạy mã từ nó. Tuy nhiên macro vẫn trong tệp, vì vậy hãy cẩn thận nếu sau đó mở bằng Word."
+    }
+  ]
+}

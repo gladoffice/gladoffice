@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: Apache-2.0
+# The Help site (docs/spec/help-site.md, Build and hosting): a static-assets Worker of its own,
+# no Worker script, on gladoffice.com/help and, the language first, /<lang>/help (owner,
+# 2026-12-01). `bun run build:help-site` writes dist-help/ laid out like those paths; its
+# sitemaps sit at the root. tools/tests/wrangler-config.test.mjs checks that the routes are
+# exactly these, every language included (the same list as `sectionRoutes`,
+# apps/web/config/site-workers.ts).
+name = "gladoffice-help"
+compatibility_date = "2026-11-01"
+workers_dev = false
+routes = [
+  { pattern = "gladoffice.com/sitemap-help-*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/fr/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/fr/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/zh/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/zh/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/zh-TW/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/zh-TW/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/de/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/de/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/es/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/es/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ja/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ja/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ko/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ko/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/pt/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/pt/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/it/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/it/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ru/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ru/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ar/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ar/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/hi/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/hi/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/id/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/id/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/vi/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/vi/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/th/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/th/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/nl/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/nl/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/pl/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/pl/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/cs/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/cs/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ms/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/ms/help/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/he/help", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/he/help/*", zone_name = "gladoffice.com" },
+]
+
+[assets]
+directory = "./dist-help"
+# a missing path answers with the nearest 404.html (dist-help/404.html) and status 404
+not_found_handling = "404-page"

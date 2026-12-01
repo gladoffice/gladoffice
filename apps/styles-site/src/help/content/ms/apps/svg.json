@@ -1,0 +1,132 @@
+{
+  "title": "Editor Vektor SVG: lukis dan animasikan grafik | GladOffice",
+  "description": "Lukis bentuk dan laluan vektor, animasikan pada garis masa bingkai utama, pasang tulang pada watak, eksport SVG, PNG, Lottie, MP4 atau GIF dalam pelayar.",
+  "h1": "Lukis dan animasikan grafik SVG dalam pelayar",
+  "lead": "Lukis dengan bentuk, laluan dan teks, kemudian animasikan pada garis masa. Fail tersimpan ialah `.svg` biasa yang dipaparkan dan dimainkan setiap pelayar, dan editor Vektor SVG membukanya semula dengan bingkai utamanya.",
+  "fan": ["png", "gif", "svg", "json", "mp4"],
+  "glance": [
+    {
+      "label": "Mod",
+      "text": "**Reka Bentuk** untuk karya, **Animasi** untuk garis masa"
+    },
+    {
+      "label": "Lukisan baharu",
+      "text": "Papan seni putih bersaiz 800 × 600 atau aset daripada Fail › Baharu daripada aset…"
+    },
+    {
+      "label": "Zum",
+      "text": "Zum dari 10 % hingga 800 % melalui kawalan zum di penjuru kanan bawah kanvas, dengan Ctrl dan roda tetikus atau dengan gerak isyarat cubit. Ctrl+0 memuatkan seluruh papan seni dalam paparan, Ctrl+Alt+0 memuatkan lebarnya, dan Ctrl+1 atau Ctrl+Alt+1 memaparkan 100 %. Bar tatal muncul apabila papan seni tidak kelihatan sepenuhnya."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-tool",
+      "title": "Bentuk, laluan dan teks",
+      "text": "Lukis segi empat tepat, elips, garis, poligon dan laluan dengan pen, tambah teks dan kumpulkannya. Alat Nod menetapkan titik laluan sebagai bucu, licin atau simetri. Anda juga boleh memutuskan laluan, menyambungkan dua titik hujung atau membuka laluan tertutup. Sunting › Permudah Laluan dan Songsangkan Arah Laluan membantu mengemaskan laluan."
+    },
+    {
+      "glyph": "squares-unite",
+      "title": "Gabungkan bentuk",
+      "text": "Kesatuan, Tolak, Persilangan dan Kecualikan menukar dua atau lebih bentuk kepada satu laluan, melalui menu Edit atau butang di sebelah Jajar."
+    },
+    {
+      "glyph": "magnet",
+      "title": "Lekapan dan panduan",
+      "text": "Semasa anda memindah atau mengubah saiz, tepi dan pusat melekap pada bentuk lain dan papan seni dengan garis panduan. Tahan Ctrl (⌘ pada Mac) untuk meletakkan secara bebas. Paparan › Lekap mematikannya."
+    },
+    {
+      "glyph": "layers",
+      "title": "Kesan, penanda dan pemangkasan bentuk",
+      "text": "Dalam **Kesan**, anda boleh menambah mod adunan, kabur atau bayang jatuh pada bentuk. Mula atau akhir garis atau laluan boleh menggunakan anak panah, segi tiga, bulatan, segi empat sama atau sengkang melalui **Penanda mula** dan **Penanda akhir**. Isian boleh menggunakan kecerunan linear atau jejari. Sunting › Cipta Topeng Klip memaparkan satu bentuk hanya di dalam bentuk yang lain."
+    },
+    {
+      "glyph": "clock",
+      "title": "Animasi bingkai utama",
+      "text": "Dalam Animasi, perubahan pada kepala main menulis bingkai utama. Kedudukan, putaran, skala, kelegapan, warna isian dan strok, lebar strok, lukisan garisan dan bentuk laluan sendiri boleh bergerak, setiap satu dengan pelicinan gerakan sendiri."
+    },
+    {
+      "glyph": "bone",
+      "title": "Tulang untuk watak",
+      "text": "Bina rangka dengan alat **Tulang**, sambungkan bahagian watak pada tulangnya dan posisikan lengan atau kaki dengan menyeret sasaran IKnya."
+    },
+    {
+      "glyph": "library",
+      "title": "Pustaka aset",
+      "text": "Fail › Baharu daripada aset… membuka pustaka dengan lebih daripada 2,000 lukisan dalam lima gaya: potongan kertas rata, garis tunggal, kartun berbentuk bulat, grafik permainan berlorek dan seni piksel. Terdapat lapan kategori: manusia, haiwan, objek, kenderaan, bangunan, alam semula jadi, simbol dan jubin. Cari aset, tapis mengikut Gaya atau papar hanya aset **Beranimasi atau mempunyai rangka**. Butang **Aset** menyisipkannya ke dalam lukisan terbuka sebagai kumpulan bentuk yang boleh disunting. Manusia dan haiwan mempunyai rangka sedia guna, jadi menu **Gerakan** dalam panel Tulang boleh membuatnya berjalan, berlari atau duduk dari kedudukan penanda main balik. Tab **Sampel warna** menukar warna di semua tempat yang menggunakannya dalam lukisan."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Ulang atau main sekali",
+      "text": "Tetapan **Ulang** menentukan sama ada animasi fail tersimpan berulang selama-lamanya atau dimainkan sekali dan berhenti pada bingkai terakhir."
+    },
+    {
+      "glyph": "file-json",
+      "title": "Import dan eksport Lottie",
+      "text": "Eksport Lottie JSON atau fail `.lottie` (dotLottie) untuk aplikasi dan laman web. Fail › Import Lottie… menukar animasi Lottie kepada bentuk dan bingkai utama yang boleh disunting, termasuk lapisan dan prakomposisi, topeng, topeng trek, pemangkasan laluan, pengulang, bucu bulat, penggabungan laluan, kecerunan dan teks. Notis import menyenaraikan unsur yang tidak dapat dikekalkan. Dalam notis itu, **Pratonton animasi asal** memainkan fail seperti yang dipaparkan oleh pemain Lottie, termasuk ungkapannya, supaya anda boleh membandingkan hasilnya."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Skrip kekal dinyahaktifkan",
+      "text": "Skrip di bahagian atas fail SVG disimpan bersama lukisan tetapi tidak pernah dijalankan dalam penyunting. Notis tentang perkara ini dipaparkan semasa anda menyimpan atau mengeksport. **Paparan › Jalankan pratonton skrip** memainkan lukisan bersama skripnya dalam tetingkap tersendiri. Seperti Pratonton animasi asal, tetingkap ini datang daripada laman GladOffice yang berasingan. Tetingkap ini tidak dapat mencapai halaman penyunting atau rangkaian dan hanya memuatkan gambar serta fon daripada fail itu sendiri. Apabila lukisan dibuka, penyunting membuang pengendali peristiwa serta skrip di bahagian lain lukisan dan memaklumkan perkara itu kepada anda."
+    },
+    {
+      "glyph": "file-code",
+      "title": "SVG dioptimumkan",
+      "text": "Pilihan **SVG dioptimumkan** dalam menu Eksport menggunakan SVGO untuk menghasilkan SVG biasa yang lebih kecil untuk web. Model editor tidak disertakan, nombor dan laluan ditulis dengan lebih ringkas, manakala animasi, tajuk dan perihalan dikekalkan. Anda boleh mengubah tetapan ketepatan, pengoptimuman berulang, pemformatan kod supaya mudah dibaca dan setiap pengoptimuman di bawah **Lanjutan**. Pilihan anda disimpan. Apabila dibuka semula, fail itu ialah SVG biasa tanpa garis masa atau tulang animasi."
+    },
+    {
+      "glyph": "film",
+      "title": "Video dan GIF",
+      "text": "Animasi dieksport sebagai video MP4 atau WebM, GIF beranimasi atau ZIP bingkai PNG, dilukis bingkai demi bingkai daripada garis masa yang sama seperti yang anda lihat."
+    },
+    {
+      "glyph": "type",
+      "title": "Teks yang kekal rupanya",
+      "text": "Eksport SVG boleh membenamkan fon yang diperlukan teks atau menukar teks kepada garis luar supaya kelihatan sama pada peranti tanpa fon itu."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Letakkan gambar",
+      "text": "Fail › Letakkan imej…, gambar yang dilepaskan atau ditampal menambah gambar PNG, JPEG, WebP, GIF atau SVG. Ia disimpan dalam lukisan supaya kekal satu fail."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyimpan dan mengeksport",
+      "paragraphs": [
+        "Simpan menulis `.svg` biasa. Animasinya ialah CSS, jadi pelayar, halaman web atau `<img>` memainkannya tanpa skrip. Model milik editor, dengan bingkai utama, pelicinan gerakan, nama lapisan dan tulang, disertakan dalam metadata fail.",
+        "Jika program lain atau penggabungan dalam git mengubah lukisan sehingga tidak lagi sepadan dengan model editor, editor Vektor SVG membuka model itu untuk mengekalkan animasi. Notis akan memaklumkan bahawa yang dibuka ialah model tersebut. Pilih **Buka markup sebagai ganti** dalam notis itu jika anda mahu editor membaca lukisan yang telah diubah. Pilih Buat Asal untuk kembali.",
+        "Untuk memudahkan kawalan versi, setiap unsur disimpan pada baris berasingan. Dalam model, setiap medan juga ditulis pada baris berasingan. Susunannya tetap, jadi lukisan yang sama sentiasa menghasilkan jujukan bait yang sama dan git boleh menggabungkan suntingan pada bentuk yang berlainan tanpa konflik."
+      ]
+    },
+    {
+      "h2": "Dengan aplikasi lain",
+      "paragraphs": [
+        "Lukisan SVG boleh diletakkan dalam dokumen [Reka bentuk](apps/design) atau [Video](apps/movie) sebagai gambar, dan animasinya dimainkan di situ. Klik kanan dan pilih **Sunting dalam editor vektor SVG** untuk mengubahnya dalam tab sendiri.",
+        "Dalam Reka bentuk, Persembahan, Laman Web & Apl dan Video, **Pustaka aset vektor SVG** dalam panel Elemen menyisipkan aset yang sama. Aset disisipkan sebagai bentuk yang boleh disunting, dengan satu kumpulan bagi setiap bahagian. Warnanya boleh ditukar serentak daripada bar alat."
+      ]
+    },
+    {
+      "h2": "Had",
+      "list": [
+        {
+          "text": "Satu papan seni setiap fail; beberapa papan seni dan eksport pilihan sahaja dirancang."
+        },
+        {
+          "text": "Kecerunan ditetapkan dengan medan sudut; pemegang kecerunan pada kanvas dirancang."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa SVG saya terbuka dalam Kod & Teks atau Imej?",
+      "a": "`.svg` dibuka dalam aplikasi yang anda pilih kali terakhir untuk SVG, dan dalam editor Vektor SVG pada kali pertama. Fail › Buka dengan bertukar antara editor Vektor SVG, [Kod & Teks](apps/text) untuk sumber, dan [Imej](apps/image) untuk piksel."
+    },
+    {
+      "q": "Mengapa Video dan GIF dikelabukan dalam Eksport?",
+      "a": "Kedua-duanya memerlukan gerakan. Lukisan tanpa bingkai utama menyatakan \"Tambah animasi untuk mengeksport video atau GIF.\" Tukar kepada Animasi dan ubah sesuatu pada masa lain pada garis masa dahulu."
+    }
+  ],
+  "related": ["apps/design", "apps/movie", "apps/image"]
+}

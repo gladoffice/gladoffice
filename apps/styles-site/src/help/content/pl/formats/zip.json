@@ -1,0 +1,122 @@
+{
+  "title": "Plik ZIP: czym jest, otwieranie i wypakowywanie | GladOffice",
+  "description": "ZIP to najpopularniejszy format archiwów. Poznaj jego zawartość, otwórz w przeglądarce, otwieraj i wypakowuj pliki. Za darmo, bez wysyłania plików.",
+  "h1": "ZIP",
+  "name": "Archiwum ZIP",
+  "lead": "Plik ZIP zawiera wiele plików i folderów w jednym, każdy skompresowany osobno. Dokumenty Word, książki EPUB i komiksy to pliki ZIP pod inną nazwą.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.zip`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/zip`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Phil Katz, PKWARE"
+    },
+    {
+      "label": "Pierwsze wydanie",
+      "value": "1989"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Archiwum osobno skompresowanych plików z katalogiem na końcu"
+    },
+    {
+      "label": "Standard",
+      "value": "APPNOTE.TXT firmy PKWARE"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik ZIP",
+      "paragraphs": [
+        "Plik ZIP przechowuje każdy plik osobno, zwykle skompresowany Deflate, i kończy się katalogiem centralnym z nazwą, rozmiarami i datą każdego pliku. Program może wyświetlić zawartość ZIP i wyodrębnić jeden plik bez rozpakowywania pozostałych.",
+        "Kompresja w ZIP jest bezstratna: wypakowany plik jest identyczny bajt w bajt z plikiem dodanym do archiwum."
+      ]
+    },
+    {
+      "h2": "Formaty będące wewnętrznie plikami ZIP",
+      "paragraphs": [
+        "Wiele formatów plików to archiwa ZIP ze stałym zestawem plików: Word, Excel i PowerPoint (`.docx`, `.xlsx`, `.pptx`), OpenDocument, książki EPUB i komiksy CBZ. GladOffice wybiera aplikację według rozszerzenia, więc `.docx` otwiera się w [aplikacji Dokument](apps/doc), `.epub` lub `.cbz` w [aplikacji E-book](apps/ebook), a tylko `.zip` w [aplikacji Archiwum](apps/archive)."
+      ]
+    },
+    {
+      "h2": "Co GladOffice odczytuje w ZIP",
+      "list": [
+        {
+          "text": "Katalog centralny z nazwami, rozmiarami, rozmiarami po kompresji i datami, także w archiwach Zip64, rozszerzeniu dla bardzo dużych archiwów."
+        },
+        {
+          "text": "Pliki zapisane bez kompresji lub skompresowane Deflate. Pliki spakowane inną metodą są wyświetlane, ale nie można ich otworzyć ani wypakować."
+        },
+        {
+          "text": "Nazwy oznaczone jako UTF-8. Inne nazwy są odczytywane jako UTF-8, jeśli są poprawne, w przeciwnym razie jako Latin-1."
+        },
+        {
+          "text": "Brak obsługi szyfrowanych ZIP: archiwum z choć jednym zaszyfrowanym plikiem, metodą klasyczną lub WinZip AES, jest odrzucane."
+        }
+      ]
+    },
+    {
+      "h2": "Bomby ZIP i ochrona w GladOffice",
+      "paragraphs": [
+        "Bomba ZIP to małe archiwum rozpakowujące się do ogromnej ilości danych. W aplikacji Archiwum plik, który po wypakowaniu przekroczyłby 500 MB lub zwiększył sumę ponad 2 GB, jest wyświetlany, ale nigdy rozpakowywany. Każdy plik rozpakowuje się do bufora o rozmiarze zadeklarowanym w archiwum.",
+        "Pliki Word i PowerPoint też są ZIP-ami. Aplikacje Dokument i Prezentacja sprawdzają je przed odczytem: najwyżej 10 000 części, 512 MB na część i 1,5 GB łącznie, a część rozpakowująca się do większego rozmiaru niż deklarowany jest zatrzymywana jeden bajt ponad deklarację."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Wyświetla pliki jako drzewo, otwiera każdy w jego aplikacji i wypakowuje wybrane lub wszystkie do folderu albo do pobrania."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kompresja", "Zawiera", "W GladOffice"],
+    "rows": [
+      {
+        "label": "ZIP",
+        "cells": [
+          "Każdy plik osobno, zwykle Deflate",
+          "Wiele plików i folderów",
+          "Otwiera się w aplikacji Archiwum"
+        ]
+      },
+      {
+        "label": "7z",
+        "cells": [
+          "Pliki spakowane razem w blokach, zwykle LZMA2",
+          "Wiele plików i folderów",
+          "Otwiera; zapisuje jako ZIP"
+        ]
+      },
+      {
+        "label": "TAR",
+        "cells": ["Brak", "Wiele plików z uprawnieniami Unix", "Otwiera; zapisuje jako ZIP"]
+      },
+      {
+        "label": "GZ",
+        "cells": ["Deflate, jeden strumień", "Jeden plik, często TAR", "Otwiera; zapisuje jako ZIP"]
+      },
+      {
+        "label": "RAR",
+        "cells": ["Własna metoda", "Wiele plików i folderów", "Nie otwiera"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Czy GladOffice może utworzyć ZIP z moich plików?",
+      "a": "Nie z wybranych przez ciebie plików. Zapisuje ZIP przy zapisie innego archiwum jako ZIP oraz przy jednoczesnym pobieraniu kilku wypakowanych plików."
+    },
+    {
+      "q": "Dlaczego DOCX lub EPUB nie otwiera się jako archiwum?",
+      "a": "GladOffice wybiera aplikację według rozszerzenia. `.docx` otwiera się w aplikacji Dokument, a `.epub` w aplikacji E-book. Aby zajrzeć do takiego pliku jak do archiwum, zmień rozszerzenie kopii na `.zip`."
+    }
+  ],
+  "related": ["formats/7z", "formats/tar", "formats/gz", "formats/cbz", "formats/epub"]
+}

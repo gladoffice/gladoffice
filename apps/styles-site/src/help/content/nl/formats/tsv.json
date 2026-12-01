@@ -1,0 +1,85 @@
+{
+  "title": "TSV-bestand: openen en omzetten | GladOffice",
+  "description": "TSV is een teksttabel met tabs tussen velden. Open en bewerk TSV gratis in je browser, sla het op als TSV of zet het om naar CSV of XLSX.",
+  "h1": "TSV",
+  "name": "Door tabs gescheiden waarden",
+  "lead": "Een TSV-bestand is een tabel als platte tekst: één rij per regel, met een tab tussen de velden. Dit krijg je wanneer je cellen uit een spreadsheet kopieert.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.tsv`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`text/tab-separated-values`"
+    },
+    {
+      "label": "Standaard",
+      "value": "Geregistreerd bij IANA; verder geen formele specificatie"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Platte tekst"
+    },
+    {
+      "label": "Bevat",
+      "value": "Eén tabel met waarden, zonder opmaak of formules"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een TSV-bestand?",
+      "paragraphs": [
+        "TSV werkt als [CSV](formats/csv), maar een tab scheidt de velden. Tekst bevat zelden tabs, dus de meeste TSV-bestanden hebben geen aanhalingstekens nodig en komma's in getallen of adressen vormen geen probleem.",
+        "Spreadsheetprogramma's plaatsen door tabs gescheiden tekst op het klembord als je cellen kopieert; veel databases en datatools exporteren TSV. Sommige programma's schrijven het met de extensie `.txt` of `.tab`."
+      ]
+    },
+    {
+      "h2": "Hoe GladOffice TSV leest en schrijft",
+      "list": [
+        {
+          "text": "Een `.tsv`-bestand opent altijd met de tab als scheidingsteken. De tekenset wordt net als bij CSV herkend."
+        },
+        {
+          "text": "Opslaan schrijft het bestand terug als TSV: de weergegeven waarden van het actieve werkblad, in UTF-8 met een bytevolgordemarkering."
+        },
+        {
+          "text": "Een veld met een tab, regeleinde of aanhalingsteken komt tussen dubbele aanhalingstekens te staan, net als bij CSV."
+        },
+        {
+          "text": "Als de werkmap meer dan gewone waarden bevat, vraagt de app vóór het opslaan of je TSV wilt behouden of als `.xlsx` wilt opslaan."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Opent een TSV als werkblad en slaat het weer op als TSV. Bestand › Opslaan als… schrijft ook `.xlsx`, CSV en JSON, of `.xls` en `.ods` via de documentconverter. De app exporteert naar PDF of een webpagina. Bestand › Openen met › Code & tekst toont de ruwe tekst."
+    },
+    {
+      "app": "text",
+      "text": "Via Bestand › Openen met › Code en tekst: bewerkt de ruwe tekst naast een tabelvoorbeeld van de eerste 2,000 rijen, leest oudere coderingen zoals Windows-1252 of Shift-JIS en zet het om naar JSON, YAML of XML via Bestand › Opslaan als…."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Scheidingsteken", "Aanhalingstekens nodig", "Gebruikelijke bron"],
+    "rows": [
+      {
+        "label": "TSV",
+        "cells": ["Tab", "Zelden", "Gekopieerde cellen, database-exports"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Komma of puntkomma", "Vaak", "Exports uit vrijwel elk programma"]
+      }
+    ]
+  },
+  "related": ["formats/csv", "formats/xlsx", "formats/txt"],
+  "faq": [
+    {
+      "q": "Mijn TSV-bestand heeft de extensie .txt. Kan ik het als tabel openen?",
+      "a": "Hernoem het zodat het eindigt op `.tsv` en open het opnieuw. Een `.txt`-bestand opent in [Code en tekst](apps/text) als platte tekst."
+    }
+  ]
+}

@@ -276,7 +276,7 @@ never stall in Converting`.
   page's cross-origin isolation for LibreOffice's `SharedArrayBuffer`, and the page
   talks to it with `postMessage` to its own origin), and a module is about 22 files, so
   the three take about 70 of the app Worker's 99,000 files. `/convert` is the app's alone
-  (the Knowledge site's conversion pages are under `/conversions`, owner decision 2026-11-16;
+  (the Help site's conversion pages are under `/help/conversions`, owner decisions 2026-11-16 and 2026-12-01;
   Build and hosting, Hosting). A separate `convert0` site, as the
   fonts have, would need a cross-origin frame with its own isolation and buys nothing.
   - **Pieces of at most 20 MiB, gzip-packed, at build time.** `bun run build:web` with
@@ -544,45 +544,59 @@ passes the Office schema check` (after the Office compatibility repair).
 
 **Hosting (owner decisions, 2026-11-11 and 2026-11-13).**
 
-- **gladoffice.com** (the app, the style site and the Knowledge pages, the
-  apps/formats/conversions site) is three Cloudflare **Workers with static assets only** (no
-  Worker script) on path routes of the one domain, all in the one account on the Workers Paid
-  plan ($5 a month per account covers every Worker; requests to static assets are free and
-  unlimited). Owner decision, 2026-11-13: Cloudflare allows 100,000 files per Worker version,
-  and the folders held 72,408 (`dist/`), 48,766 (`dist-styles/`) and 6,220
-  (`dist-knowledge/`) files that day, too many for one Worker (the one-project plan of
-  2026-11-11 is replaced). Each Worker has its wrangler file at the repository root:
+- **gladoffice.com** (the app, the style site, the Help site and the developer docs) is four
+  Cloudflare **Workers with static assets only** (no Worker script) on path routes of the one
+  domain, all in the one account on the Workers Paid plan ($5 a month per account covers
+  every Worker; requests to static assets are free and unlimited). Owner decision,
+  2026-11-13: Cloudflare allows 100,000 files per Worker version, and the folders held 72,408
+  (`dist/`) and 48,766 (`dist-styles/`) files that day, too many for one Worker (the
+  one-project plan of 2026-11-11 is replaced). On 2026-12-01 `dist-help/` held 6,498 files and
+  `dist-docs/` 38. Each Worker has its wrangler file at the repository root:
 
-  | Worker                 | Wrangler file             | Folder            | Routes                                                                                                                                                                                                            |
-  | ---------------------- | ------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `gladoffice` (the app) | `wrangler.toml`           | `dist/`           | `gladoffice.com/*` (`/convert` and the converter's files under it among them)                                                                                                                                     |
-  | `gladoffice-styles`    | `wrangler.styles.toml`    | `dist-styles/`    | `gladoffice.com/styles`, `gladoffice.com/styles/*`, `gladoffice.com/sitemap-styles-*`                                                                                                                             |
-  | `gladoffice-knowledge` | `wrangler.knowledge.toml` | `dist-knowledge/` | `/knowledge`, `/apps`, `/apps/*`, `/formats`, `/formats/*`, `/conversions`, `/conversions/*` at the root and under each of the 20 other language codes (`/de/apps/*`, …), `/_knowledge/*`, `/sitemap-knowledge-*` |
+  | Worker                 | Wrangler file          | Folder         | Routes                                                                                           |
+  | ---------------------- | ---------------------- | -------------- | ------------------------------------------------------------------------------------------------ |
+  | `gladoffice` (the app) | `wrangler.toml`        | `dist/`        | `gladoffice.com/*` (`/convert` and the converter's files under it among them)                    |
+  | `gladoffice-styles`    | `wrangler.styles.toml` | `dist-styles/` | `/styles`, `/styles/*`, `/<lang>/styles`, `/<lang>/styles/*` (20 languages), `/sitemap-styles-*` |
+  | `gladoffice-help`      | `wrangler.help.toml`   | `dist-help/`   | `/help`, `/help/*`, `/<lang>/help`, `/<lang>/help/*` (20 languages), `/sitemap-help-*`           |
+  | `gladoffice-docs`      | `wrangler.docs.toml`   | `dist-docs/`   | `/docs`, `/docs/*`, `/<lang>/docs`, `/<lang>/docs/*` (20 languages), `/sitemap-docs-*`           |
+
+  **The language first** (owner decisions, 2026-12-01). Every multilingual section of the site
+  puts the language before the section: English has no segment (`/help`, `/help/apps/pdf`,
+  `/styles/ablaq-masonry`), another language its code (`/de/help`, `/zh-TW/help/formats/epub`,
+  `/de/styles/ablaq-masonry`); `/docs` likewise once a language is delivered. A section's own
+  files are under it (`/styles/_astro/`, `/help/_assets/`, `/docs/_assets/`), and its sitemaps
+  are the only files at the root. The routes of a section are generated, not written by hand:
+  `sectionRoutes(section, LANGS)` (`apps/web/config/site-workers.ts`) is the list each
+  wrangler file holds, which `tools/tests/wrangler-config.test.mjs` checks. They claim nothing
+  else: the earlier Help addresses at the root (`/knowledge`, `/apps`, `/formats`,
+  `/conversions` and their `/<lang>/…` forms, never published) fall to the app, as do
+  `/<lang>/about` and the app's other language pages, which no section's route matches.
 
   The most specific route wins (a pattern without `*` over any with one, then the longer
-  path), so the app's catch-all takes only what the other two leave, `/convert` and the
-  converter's files (Deploying the converter, above) among them. A route does not strip its path: each folder holds its files
-  at the paths they are requested at (`dist-styles/styles/…`, `dist-knowledge/de/apps/…`),
-  as they are built. `apps/web/config/site-workers.ts` reads the routes from the wrangler
-  files and picks the Worker of a path the same way, for the deploy check, the build check
-  and the local servers. The app's paths and the other sites' never collide: nothing in
-  `dist/` starts with `/styles`, `/knowledge`, `/apps`, `/formats`, `/conversions` or
-  `/_knowledge`, and nothing in `dist-knowledge/` under `/convert`. The app's service worker leaves both other sites alone (Service worker,
-  below). No `workers.dev` address (`workers_dev = false`), no `run_worker_first`, no
-  Workers Caching.
+  path), so the app's catch-all takes only what the other three leave, `/convert` and the
+  converter's files (Deploying the converter, above) among them. A route does not strip its
+  path: each folder holds its files at the paths they are requested at
+  (`dist-styles/de/styles/…`, `dist-help/de/help/apps/…`, `dist-docs/docs/cli.html`), as they
+  are built. `apps/web/config/site-workers.ts` reads the routes from the wrangler files and
+  picks the Worker of a path the same way, for the deploy check, the build check and the
+  local servers. The app's paths and the other sites' never collide: nothing in `dist/` lies
+  at `/styles`, `/help` or `/docs`, at the root or under a language code, and nothing in the
+  sections' folders under `/convert`. The app's service worker leaves the three other sites
+  alone (Service worker, below). No `workers.dev` address (`workers_dev = false`), no
+  `run_worker_first`, no Workers Caching.
 
   Each wrangler file holds only `name`, `compatibility_date`, `workers_dev`, `routes` and
   `[assets]`: its `directory` and `not_found_handling = "404-page"`, so a missing path gets
   the nearest `404.html` of its own folder (`dist/404.html`, `dist/<lang>/404.html`,
-  `dist-styles/styles/404.html`, `dist-styles/styles/<lang>/404.html`; the Knowledge site
-  has none yet and answers a plain 404) with status 404. Never `single-page-application`: the
+  `dist-styles/styles/404.html`, `dist-styles/<lang>/styles/404.html`, `dist-help/404.html`,
+  `dist-docs/404.html`) with status 404. Never `single-page-application`: the
   app routes by hash (`#/home`, `#/new/doc`), and a missing build file must stay a 404 (A
   release removes the previous release's lazy chunks, below). `html_handling` keeps its
   default (`auto-trailing-slash`), which serves the clean URLs as Pages did (`/about` from
-  `about.html`, `/styles/woodcut` from `styles/woodcut.html`, `/styles/zh/` from
-  `styles/zh/index.html`, `/apps/pdf` from `apps/pdf.html`). Each Worker reads the
+  `about.html`, `/styles/woodcut` from `styles/woodcut.html`, `/zh/styles/` from
+  `zh/styles/index.html`, `/help/apps/pdf` from `help/apps/pdf.html`). Each Worker reads the
   `_headers` and `_redirects` of its own folder only, the same format as Pages (`! Name`
-  detaches a header), so the style and Knowledge sites' header files carry the whole set
+  detaches a header), so the style, Help and docs sites' header files carry the whole set
   (styles-site.md, Header rules). The host allows at most 100 header rules and 2,000
   characters a line per file. `check-web-build` checks each Worker's folder on its own, never
   combined: at most 99,000 files, 25 MiB a file, the `_headers` limits, and no file at an
@@ -590,16 +604,17 @@ passes the Office schema check` (after the Office compatibility repair).
 Worker's folder is held to 99,000 files on its own, never combined`, `the main site's
 _headers stays within the static-assets limits`; `tools/tests/wrangler-config.test.mjs`:
   `each wrangler file deploys its folder as static assets only, with our 404 pages`, `each
-path of gladoffice.com goes to the Worker whose folder holds it`, `a file another Worker
-would answer fails the deploy check`). After launch the Workers metrics must show close
-  to zero Worker invocations.
+section's routes are its sitemaps, then the section in every language, the language first`,
+  `each path of gladoffice.com goes to the Worker whose folder holds it`, `a file another
+Worker would answer fails the deploy check`). After launch the Workers metrics must show
+  close to zero Worker invocations.
 
-- **Building the three folders.** `bun run build:site` runs `build:web` (`dist/`),
-  `build:styles-site` (`dist-styles/`), `build:knowledge-site` (`dist-knowledge/`) and
-  `node tools/sitemap-index.mjs`, which rewrites `dist/sitemap.xml` to list the app's
-  sitemap and the style and Knowledge sites' per-language sitemaps beside it; nothing is
-  copied between the folders (`tools/tests/sitemap-index.test.mjs`: `the sitemap index lists
-the sitemaps of the style and Knowledge folders`).
+- **Building the four folders.** `bun run build:site` runs `build:web` (`dist/`),
+  `build:styles-site` (`dist-styles/`), `build:help-site` (`dist-help/`), `build:docs-site`
+  (`dist-docs/`) and `node tools/sitemap-index.mjs`, which rewrites `dist/sitemap.xml` to list
+  the app's sitemap and the other sites' per-language sitemaps beside it; nothing is copied
+  between the folders (`tools/tests/sitemap-index.test.mjs`: `the sitemap index lists the
+sitemaps of the style, Help and docs folders`).
 - **The release build** (owner decisions, 2026-11-28) is made by `.github/workflows/release-web.yml`
   on GitHub's runners from the release tag, with the build command and addresses of
   docs/deploy-cloudflare.md step 5, and attested with GitHub artifact attestations; the
@@ -612,27 +627,28 @@ the sitemaps of the style and Knowledge folders`).
   against the manifest; wrangler 4.169.0 is pinned in the workflow and the deploy scripts.
 - **Deploying** is `bun run deploy` only (docs/deploy-cloudflare.md, step 8):
   `node tools/check-deploy.mjs`, then `bunx wrangler@4.169.0 deploy -c` the style site's, the
-  Knowledge site's and the app's wrangler file, in that order. `bun run deploy:app`,
-  `deploy:styles` and `deploy:knowledge` deploy one Worker, each after
+  Help site's, the docs' and the app's wrangler file, in that order. `bun run deploy:app`,
+  `deploy:styles`, `deploy:help` and `deploy:docs` deploy one Worker, each after
   `node tools/check-deploy.mjs <site>` for its own folder. The guard refuses the app's
   `dist/` without `gladoffice-build.json`, one marked sparse (Sparse worktrees, below) and
   one that fails `node tools/check-web-build.mjs`, which it runs on that `dist/`; a
-  `dist-styles/` or `dist-knowledge/` that is missing or built with `--local-assets`, a
-  `dist-styles/` that still holds `styles/thumb/` or `styles/preview/`; and any of the three
-  over its Worker's limits or holding a file at another Worker's address. wrangler is not a
+  `dist-styles/`, `dist-help/` or `dist-docs/` that is missing, a `dist-styles/` or
+  `dist-help/` built with `--local-assets`, a `dist-styles/` that still holds
+  `styles/thumb/` or `styles/preview/`; and any of the four over its Worker's limits or
+  holding a file at another Worker's address. wrangler is not a
   dependency of the repository; `wrangler deploy --dry-run` of each file reads its folder and
   routes without a login (checked 2026-11-13 with wrangler 4.147.0 and no network). Acceptance
   (`tools/tests/check-deploy.test.mjs`): `a sparse dist is never deployed`, `a dist without
 its build record is never deployed`, `a dist that fails the build check is never
 deployed`, `a style site without its thumbnail or preview site is refused`, `a style or
-Knowledge site built for local review is never deployed`, `a file at another Worker's
+Help site built for local review is never deployed`, `a file at another Worker's
 address is never deployed`, `the deploy script runs the check before wrangler`.
 - **Local review.** The app's own local servers, the dev server and `vite preview` (the
-  production preview on 4179 among them), answer every path a deploy routes to the style or
-  Knowledge Worker from `dist-styles/` or `dist-knowledge/` when that build is there, with its
-  own header rules and the host's page lookup (`apps/web/config/local-sites.ts`;
-  `apps/web/tests/local-sites.test.ts`: `the local servers answer the style and Knowledge
-paths from dist-styles and dist-knowledge`). Nothing is merged and nothing is refused: a
+  production preview on 4179 among them), answer every path a deploy routes to the style,
+  Help or docs Worker from `dist-styles/`, `dist-help/` or `dist-docs/` when that build is
+  there, with its own header rules and the host's page lookup
+  (`apps/web/config/local-sites.ts`; `apps/web/tests/local-sites.test.ts`: `the local servers
+answer the style, Help and docs paths from dist-styles, dist-help and dist-docs`). Nothing is merged and nothing is refused: a
   local `dist-styles/` with its thumbnails and previews, or built with `--local-assets`,
   serves there too.
   A rebuild never stops a local server: while a site's `_headers` is missing it has no
@@ -678,7 +694,7 @@ next site`). Owner decision, 2026-11-19 (hosting check: `img0` at 19,608 files, 
   ready for it (music-library.md, Served files).
 - **Later** (templates, models, videos or music with pages per language): another
   static-assets Worker in the same account on its own path routes, at no extra cost, as the
-  style and Knowledge sites have (2026-11-13). After launch, check in the Workers metrics that
+  style and Help sites and the docs have (2026-11-13, 2026-12-01). After launch, check in the Workers metrics that
   requests on the path routes stay free (no billed invocations).
 
 - **Sparse worktrees** (2026-11-12). A worktree without the template pictures
@@ -803,12 +819,12 @@ offline too`, `apps/web/tests/service-worker-cache.test.ts`). The only cross-ori
   site, below). A new worker keeps the previous release's caches, and a
   window still on that release gets its hashed `assets/` and `pdfjs/` files from them,
   offline too; nothing is stored for another release. It never precaches, stores or
-  answers anything under `/styles/`, the style site deployed beside the app (styles-site.md):
-  those pages always come from the network (`leaves the style site to the network`); nor the
-  Knowledge site's pages, none of which lies under a folder the worker handles (the conversion
-  pages are under `/conversions`); under `convert/` it keeps only the module list and the
-  module folders (`<module>.<hash>/`), so any other address there is the network's (`leaves the Knowledge site's
-conversion pages beside the converter to the network`)
+  answers anything of the sections deployed beside the app, `/styles`, `/help` and `/docs`,
+  at the root or under a language code (`SITE_SECTION`; styles-site.md, help-site.md,
+  docs-site.md): those pages always come from the network (`leaves the style site, the Help
+site and the docs to the network`); under `convert/` it keeps only the module list and the
+  module folders (`<module>.<hash>/`), so any other address there is the network's (`leaves
+the Help site's conversion pages and paths beside the converter to the network`)
   (`apps/web/config/service-worker.ts`;
   `apps/web/tests/service-worker-cache.test.ts`: `serves an older window its release's
 lazy chunks from the kept cache`, `never stores a chunk of another release, and leaves
@@ -953,7 +969,7 @@ page in place of a missing chunk, and stores nothing`). The production preview
 Present then works`, `with unsaved changes a gone chunk shows the reload notice and
 does not reload`, `a chunk that stays missing reloads once, then shows the notice`.
 - **Host limits** (Hosting, above): each static-assets Worker's folder (`dist`, `dist-styles`,
-  `dist-knowledge`) at most 99,000 files on its own (a Worker allows 100,000 a version);
+  `dist-help`, `dist-docs`) at most 99,000 files on its own (a Worker allows 100,000 a version);
   each template site, picture site, the font site and
   the style site's thumbnail and preview sites, each a Cloudflare Pages project (free plan),
   at most 20,000 files; every file at most 25 MiB.
@@ -1134,7 +1150,7 @@ page does not allow says to add it and reload`), Chromium `e2e/web/connect-meta.
       default DOMPurify instance of the Code & Text preview and of Mermaid) and
       `ProseMirrorClipboard` (prosemirror-view's clipboard parser, Docs) and `default`
       (step 4, below). No `'allow-duplicates'`. The enforced CSP does not carry the directive yet.
-      The present and embed frames (their own CSP) and the style and Knowledge sites (their
+      The present and embed frames (their own CSP) and the style, Help and docs sites (their
       own plan: the style site still writes today's stylesheet with `document.write`,
       styles-site.md) detach it with `! Content-Security-Policy-Report-Only`;
       `check-web-build` asks the merged `/styles/*` rule for that line. The desktop app
@@ -1239,7 +1255,7 @@ origin or blob: only, and no HTML or script` (`packages/platform/tests/trusted-t
       CSP (the test above changes visibly) and into the desktop app's CSP; the style site
       and the present and embed frames get their own plans.
 
-  `check-web-build` fails when `dist`, `dist-styles` or `dist-knowledge` (99,000 files each), `dist-tmpl`, `dist-img` (and each further
+  `check-web-build` fails when `dist`, `dist-styles`, `dist-help` or `dist-docs` (99,000 files each), `dist-tmpl`, `dist-img` (and each further
   `dist-img<N>`), `dist-font`, `dist-styles-thumb` or `dist-styles-preview` (20,000 each) exceeds its limit
   (`tools/tests/check-web-build.test.mjs`: `a site over the host's file limits fails the
 build check`). A build without the template, picture or font site keeps those files in
@@ -1351,7 +1367,7 @@ style`). Chromium (`e2e/web/font-css.spec.ts`, its own servers on
     not listed (`writeFontSites`, `apps/web/config/font-site.ts`). One entry, such as a
     build's own `fonts/` folder, serves every family. `fontFileUrl(slug, file)` picks the
     family's site, the service worker keeps every font site in its font cache, and the style
-    and Knowledge sites fill their `{FONTS}` placeholders per family (`withFontSites`); a style
+    and Help sites fill their `{FONTS}` placeholders per family (`withFontSites`); a style
     prompt names each family's stylesheet and downloads on its own site (`FONT_SITES`,
     `packages/stylepick/src/prompt/style-prompt.ts`). The desktop and mobile apps name both
     sites. The first `font1-` family is Fusion Pixel 12px (`font1-fusionpixel12px`, 2026-11-19;
@@ -1972,10 +1988,11 @@ type="application/ld+json">` is data the browser never runs, so the CSP's `scrip
   - **`sitemap.xml`**, generated at build time, is a sitemap index (owner decision,
     2026-10-31): `sitemap-app.xml`, the app and every About, Privacy, Licences & credits
     and connector page of every page language, each page with its `hreflang` alternates
-    and `x-default`; and, once the style and Knowledge sites are built beside the app
+    and `x-default`; and, once the style and Help sites and the docs are built beside the app
     (`tools/sitemap-index.mjs` rewrites the index from the sitemaps present), one
-    `sitemap-styles-<lang>.xml` per style-site language (styles-site.md, Search engines) and
-    the Knowledge site's `sitemap-knowledge-<lang>.xml` (knowledge-site.md, Search engines),
+    `sitemap-styles-<lang>.xml` per style-site language (styles-site.md, Search engines),
+    the Help site's `sitemap-help-<lang>.xml` (help-site.md, Search engines) and the docs'
+    `sitemap-docs-<lang>.xml` (docs-site.md),
     each served by its own Worker at the domain's root. Every file stays under 50,000
     URLs and 50 MB. `robots.txt` names only the index.
   - **`llms.txt`** also has a Styles section: the style site's home in each of its

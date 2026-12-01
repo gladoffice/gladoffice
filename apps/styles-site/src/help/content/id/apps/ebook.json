@@ -1,0 +1,89 @@
+{
+  "title": "Pembaca EPUB, MOBI, dan AZW3 online gratis | GladOffice",
+  "description": "Baca EPUB, MOBI, AZW3, FB2, dan CBZ di browser dengan penanda dan catatan. Konversi EPUB ke AZW3 untuk Kindle, PDF, atau Word. Offline, tanpa akun.",
+  "h1": "Baca buku EPUB, MOBI, dan Kindle di browser",
+  "lead": "**Pembaca buku elektronik gratis.** Pembaca yang nyaman dengan daftar isi, penanda, sorotan, dan catatan. Ubah ukuran font, spasi baris, dan warna halaman, lalu konversi buku ke AZW3 untuk Kindle, PDF untuk dicetak, atau Word untuk diedit.",
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
+  "glance": [
+    {
+      "label": "Komik (CBZ)",
+      "text": "Simpan sebagai EPUB, AZW3, atau PDF, bukan DOCX"
+    },
+    {
+      "label": "Tidak membuka",
+      "text": "Buku terlindungi DRM, KFX, CBR"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "book-open",
+      "title": "Balik halaman sesuai pilihan Anda",
+      "text": "Halaman terpisah atau satu guliran panjang. Balik dengan tombol, tombol panah, Page Up dan Page Down, atau usapan di ponsel atau tablet."
+    },
+    {
+      "glyph": "map-pin",
+      "title": "Ketahui posisi baca Anda",
+      "text": "Penggeser progres menunjukkan bab dan sejauh mana Anda membaca; seret untuk melompat. Buku dibuka kembali di posisi terakhir."
+    },
+    {
+      "glyph": "list",
+      "title": "Daftar isi",
+      "text": "Daftar isi buku di panel samping, dengan bab saat ini ditandai."
+    },
+    {
+      "glyph": "highlighter",
+      "title": "Penanda, sorotan, catatan",
+      "text": "Tandai halaman. Pilih teks untuk menyorot atau menambahkan catatan. Setiap catatan tercantum di panel samping dan membawa Anda kembali ke posisinya."
+    },
+    {
+      "glyph": "a-large-small",
+      "title": "Halaman yang nyaman",
+      "text": "Ukuran font, spasi baris, serta halaman Terang, Sepia, atau Malam. Pilihan Anda diingat untuk setiap buku."
+    },
+    {
+      "glyph": "images",
+      "title": "Komik",
+      "text": "Arsip komik CBZ dibuka dengan satu gambar per halaman."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyimpan dan mengekspor",
+      "list": [
+        {
+          "text": "**EPUB** disimpan sebagai EPUB 3 dengan daftar isi EPUB 2 agar pembaca lama juga menampilkan daftar bab. Ekspor ini menyertakan sampul dan satu berkas untuk setiap bab."
+        },
+        {
+          "text": "**AZW3** adalah format Kindle. Perangkat Kindle dapat membaca AZW3 yang disalin lewat kabel dan menampilkannya di bagian Buku, tetapi tidak dapat membaca EPUB yang disalin dengan cara itu."
+        },
+        {
+          "text": "**PDF** menata buku pada halaman A5 untuk dicetak. Aksara Tionghoa, Jepang, Korea, Arab, Thai, dan lainnya tetap berupa teks yang dapat dicari."
+        },
+        {
+          "text": "**DOCX** memakai gaya Judul 1 untuk awal setiap bab dan mempertahankan judul, paragraf, serta gambarnya."
+        }
+      ]
+    },
+    {
+      "h2": "Dengan aplikasi lain",
+      "paragraphs": [
+        "Satu tombol mengubah buku menjadi dokumen Word dan membukanya di [aplikasi Dokumen](apps/doc). Perbaiki salah ketik, tulis ulang bab, atau tambahkan sampul, lalu ekspor kembali sebagai EPUB."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa buku yang saya beli tidak dapat dibuka?",
+      "a": "Sebagian besar buku dari Kindle, Apple Books, Kobo, atau Google Play dilindungi DRM yang membatasi penggunaannya pada aplikasi toko tersebut. GladOffice tidak membuka atau menghapus DRM. Aplikasi memberi tahu bahwa buku dilindungi, bukan menampilkan halaman rusak. Buku tanpa DRM (dari banyak penerbit, Project Gutenberg, Standard Ebooks, atau berkas Anda sendiri) dibuka seperti biasa."
+    },
+    {
+      "q": "Di mana penanda dan catatan saya disimpan?",
+      "a": "Di penyimpanan browser pada perangkat ini, untuk maksimal 200 buku (yang terlama dihapus terlebih dahulu). Penanda dan catatan tidak berpindah ke perangkat atau browser lain. Menghapus data situs browser akan menghapusnya; berkas buku sendiri tidak pernah berubah."
+    },
+    {
+      "q": "Amankah membuka buku dari sumber tidak dikenal?",
+      "a": "Bab buku ditampilkan dalam lingkungan terisolasi yang tidak dapat menjalankan skrip, dan pembaca tidak pernah memuat gambar atau konten internet lain yang dirujuk buku. Tautan dalam buku hanya dibuka saat Anda mengekliknya, di tab baru."
+    }
+  ],
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
+}

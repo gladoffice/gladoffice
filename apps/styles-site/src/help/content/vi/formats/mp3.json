@@ -1,0 +1,117 @@
+{
+  "title": "Tệp MP3 là gì, cách mở và chuyển đổi | GladOffice",
+  "description": "MP3 là âm thanh mất dữ liệu được phát rộng rãi nhất. Tìm hiểu bên trong, sửa miễn phí trong trình duyệt, chuyển sang WAV, FLAC, M4A hoặc Ogg Opus.",
+  "h1": "MP3",
+  "name": "MPEG-1 Audio Layer III",
+  "lead": "MP3 là âm thanh nén phát được trên hầu hết thiết bị. Tiết kiệm dung lượng bằng cách bỏ âm khó nghe nhất, nên một số chi tiết mất vĩnh viễn.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.mp3`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`audio/mpeg`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Moving Image Experts Group (MPEG), cùng Fraunhofer IIS"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "ISO/IEC 11172-3 và ISO/IEC 13818-3"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Âm thanh nén mất dữ liệu, luồng các khung ngắn"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp MP3 là gì",
+      "paragraphs": [
+        "MP3 chứa âm thanh nén theo mô hình thính giác người. Âm nhỏ cạnh âm lớn và tần số rất cao được lưu ít chi tiết hoặc bỏ. Ở 128 đến 192 kbit/s, MP3 khoảng một phần bảy đến một phần mười một kích thước cùng âm ở dạng CD, cần 1,411 kbit/s.",
+        "Mất mát là vĩnh viễn. Chuyển MP3 sang WAV hay FLAC không khôi phục chi tiết thiếu; mỗi lần mã hóa MP3 mới mất thêm một chút."
+      ]
+    },
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "Chuỗi khung, mỗi khung có phần đầu nhỏ cho biết tốc độ bit, tần số lấy mẫu và chế độ kênh."
+        },
+        {
+          "text": "Thường có thẻ ID3 với tiêu đề, nghệ sĩ, album, ảnh bìa ở đầu (ID3v2) hoặc cuối tệp (ID3v1)."
+        },
+        {
+          "text": "Đôi khi có khung thông tin ở đầu nêu thời lượng và độ trễ bộ mã hóa để phát không khoảng ngắt."
+        }
+      ]
+    },
+    {
+      "h2": "GladOffice ghi gì thành MP3",
+      "paragraphs": [
+        "Ứng dụng Âm thanh ghi MP3 stereo ở tốc độ bit cố định bạn chọn trong Lưu dưới dạng, từ 96 đến 320 kbit/s (mặc định 192), ở 32, 44,1 hoặc 48 kHz. Âm thanh có tần số khác được lấy mẫu lại ở 48 kHz trước. Tệp mono được lưu với âm thanh giống nhau ở cả hai kênh.",
+        "Khung đầu ghi độ trễ bộ mã hóa và phần đệm cuối để trình phát đọc được sẽ cắt đúng thời lượng. Ứng dụng không ghi thẻ ID3."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Mở MP3 thành dạng sóng để cắt, làm sạch, trộn, lưu MP3, WAV, FLAC, M4A hoặc Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Nén", "Phát trên", "Phù hợp nhất cho"],
+    "rows": [
+      {
+        "label": "MP3",
+        "cells": [
+          "Mất dữ liệu",
+          "Hầu hết trình phát và thiết bị",
+          "Chia sẻ nhạc, lời nói cần phát mọi nơi"
+        ]
+      },
+      {
+        "label": "M4A (AAC)",
+        "cells": [
+          "Mất dữ liệu",
+          "Thiết bị Apple, điện thoại, hầu hết trình duyệt",
+          "Tệp nhỏ hơn MP3 cùng chất lượng"
+        ]
+      },
+      {
+        "label": "Ogg Opus",
+        "cells": [
+          "Mất dữ liệu",
+          "Trình duyệt, Android; ít đầu phát xe hơi và gia đình hơn",
+          "Lời nói và nhạc trên web ở tốc độ bit thấp"
+        ]
+      },
+      {
+        "label": "FLAC",
+        "cells": [
+          "Không mất dữ liệu",
+          "Đa số trình nghe nhạc; không phải mọi xe hơi hay thiết bị cũ",
+          "Giữ bản sao hoàn hảo khoảng nửa kích thước WAV"
+        ]
+      },
+      {
+        "label": "WAV",
+        "cells": ["Không có", "Mọi chương trình âm thanh", "Chỉnh sửa và ghi"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Sửa MP3 có giảm chất lượng không?",
+      "a": "Lưu MP3 đã sửa mã hóa lại, mất thêm chút chi tiết. Nếu sửa nhiều lần, giữ bản WAV hoặc FLAC và tạo MP3 cuối cùng. Lưu không thay đổi ghi lại nguyên tệp gốc."
+    },
+    {
+      "q": "MP3 còn bằng sáng chế không?",
+      "a": "Không. Chương trình cấp phép bằng sáng chế MP3 kết thúc năm 2017; bất kỳ ai cũng có thể viết bộ mã hóa hoặc giải mã MP3."
+    }
+  ],
+  "related": ["formats/wav", "formats/m4a", "formats/flac"]
+}

@@ -1,0 +1,86 @@
+{
+  "title": "ODT-bestand: wat het is en hoe je het opent of omzet | GladOffice",
+  "description": "ODT is het OpenDocument-tekstformaat van LibreOffice. Open en bewerk .odt in je browser, sla weer op als ODT of zet om naar DOCX of PDF.",
+  "h1": "ODT",
+  "name": "OpenDocument Text",
+  "lead": "ODT is het open standaardformaat voor tekstdocumenten. Het is het standaardformaat van LibreOffice Writer en wordt door veel overheidsorganisaties gebruikt.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.odt`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/vnd.oasis.opendocument.text`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "OASIS, gestandaardiseerd door ISO"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Een ZIP-archief met XML-bestanden, met eerst een ongecomprimeerde vermelding `mimetype`"
+    },
+    {
+      "label": "Standaard",
+      "value": "ISO/IEC 26300"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een ODT-bestand is",
+      "paragraphs": [
+        "OpenDocument is een familie open Office-formaten: ODT voor tekst, [ODS](formats/ods) voor spreadsheets en [ODP](formats/odp) voor presentaties. Het formaat wordt gepubliceerd door OASIS en als ISO-standaard, zodat iedereen het zonder licentie kan implementeren.",
+        "LibreOffice en Apache OpenOffice slaan tekstdocumenten standaard op als ODT. Microsoft Word kan het ook openen en opslaan, hoewel sommige opmaak tussen programma's kan veranderen."
+      ]
+    },
+    {
+      "h2": "Wat erin zit",
+      "list": [
+        {
+          "text": "`mimetype`, als eerste en ongecomprimeerd opgeslagen, dat het type aangeeft."
+        },
+        {
+          "text": "`content.xml` met de tekst, tabellen en kaders."
+        },
+        {
+          "text": "`styles.xml` met stijlen en pagina-indelingen en `meta.xml` met titel, auteur en datums."
+        },
+        {
+          "text": "`META-INF/manifest.xml`, de bestandslijst, en een map `Pictures/`."
+        }
+      ]
+    },
+    {
+      "h2": "Hoe GladOffice ODT opent",
+      "paragraphs": [
+        "De Document-app bewerkt documenten als DOCX. Een ODT gaat door de documentconverter, LibreOffice gebouwd voor WebAssembly, die in je browser draait: het wordt DOCX bij het openen en weer ODT bij het opslaan. Opslaan behoudt het `.odt`-formaat.",
+        "De converter is ongeveer 35 MB en wordt bij het eerste openen of opslaan van zo'n bestand vanaf de eigen site van GladOffice gedownload en daarna voor offlinegebruik bewaard. Sommige opmaak kan bij het heen en weer omzetten veranderen en de converter vermeldt nog niet wat niet is overgenomen."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Opent ODT via de documentconverter, bewerkt het, slaat op als ODT, DOCX, DOC of RTF en exporteert PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Standaard", "Standaard in", "Opent in GladOffice"],
+    "rows": [
+      {
+        "label": "ODT",
+        "cells": ["ISO/IEC 26300", "LibreOffice Writer", "Via de converter"]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["ISO/IEC 29500", "Microsoft Word", "Direct"]
+      },
+      {
+        "label": "RTF",
+        "cells": ["Microsoft-specificatie", "WordPad, TextEdit", "Via de converter"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/ods", "formats/odp"]
+}

@@ -1,0 +1,73 @@
+{
+  "title": "File PPSX: apri e modifica presentazioni PowerPoint | GladOffice",
+  "description": "PPSX avvia una presentazione PowerPoint all'apertura. Apri, presenta e modifica PPSX gratis nel browser o esporta in PPTX o PDF.",
+  "h1": "PPSX",
+  "name": "Presentazione PowerPoint Open XML a esecuzione automatica",
+  "lead": "Un PPSX è una presentazione PowerPoint salvata per avviarsi in modalità presentazione. Un doppio clic su un computer con PowerPoint la riproduce subito.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.ppsx`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`application/vnd.openxmlformats-officedocument.presentationml.slideshow`"
+    },
+    {
+      "label": "Creato da",
+      "value": "Microsoft, standardizzato in ECMA-376"
+    },
+    {
+      "label": "Prima versione",
+      "value": "2007, con PowerPoint 2007"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Pacchetto ZIP di parti XML, come PPTX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file PPSX",
+      "paragraphs": [
+        "Dentro, un PPSX è uguale a [PPTX](formats/pptx). Cambia solo il tipo di contenuto principale, che dice a PowerPoint di avviare la presentazione anziché l'editor. Serve a distribuire conferenze, cicli per chioschi o portfolio da riprodurre anziché modificare. Il precedente equivalente binario è PPS."
+      ]
+    },
+    {
+      "h2": "Come GladOffice gestisce PPSX",
+      "paragraphs": [
+        "L'[app Presentazione](apps/slides) apre PPSX per modificarlo, con diapositive, note e animazioni. Premi Presenta per riprodurlo. Al salvataggio resta PPSX: la scheda mantiene il nome `.ppsx` e Salva scrive il tipo a esecuzione automatica, così si avvia ancora come presentazione in PowerPoint."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Apre, modifica, presenta e salva in PPSX. Esporta PowerPoint (`.pptx`), PDF, immagini, video e HTML."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Si apre in PowerPoint", "Contenuto"],
+    "rows": [
+      {
+        "label": "PPSX",
+        "cells": ["In modalità presentazione", "Parti XML in uno ZIP"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["Nell'editor", "Parti XML in uno ZIP"]
+      },
+      {
+        "label": "PPS",
+        "cells": ["In modalità presentazione", "Binario, PowerPoint da 97 a 2003"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
+  "faq": [
+    {
+      "q": "Posso rinominare .ppsx in .pptx?",
+      "a": "In PowerPoint di solito funziona perché il contenuto è lo stesso. GladOffice non rinomina mai per convertire: un file salvato conserva sempre l'estensione del formato."
+    }
+  ]
+}

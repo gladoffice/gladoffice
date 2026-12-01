@@ -1,0 +1,89 @@
+{
+  "title": "WebM-Datei: Bedeutung, Abspielen und Umwandeln | GladOffice",
+  "description": "WebM ist das offene, lizenzgebührenfreie Webvideoformat. Spielen Sie es im Browser und wandeln Sie WebM ohne Upload in MP4 oder animiertes GIF um.",
+  "h1": "WebM",
+  "name": "WebM-Video",
+  "lead": "WebM ist ein offenes Videoformat fürs Web. Browser spielen es ohne Plug-ins, und Bildschirmrekorder im Browser speichern es häufig.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.webm`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`video/webm`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Google als WebM Project"
+    },
+    {
+      "label": "Basiert auf",
+      "value": "Matroska (MKV)"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Ein Container für VP8-, VP9- oder AV1-Video mit Vorbis- oder Opus-Ton"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine WebM-Datei ist",
+      "paragraphs": [
+        "WebM ist eine eingeschränkte Form des Matroska-Containers. Es erlaubt nur lizenzgebührenfreie Codecs: VP8, VP9 oder AV1 für Bild, Vorbis oder Opus für Ton. Jeder kann es ohne Lizenz schreiben und abspielen.",
+        "Webseiten verwenden WebM für Videos, und der eigene Browserrekorder (`MediaRecorder`) schreibt es. Im Browser erstellte Bildschirm- und Kameraaufnahmen sind daher oft WebM-Dateien."
+      ]
+    },
+    {
+      "h2": "WebM in GladOffice",
+      "list": [
+        {
+          "text": "Die [App Video](apps/video) spielt WebM mit dem eigenen Player Ihres Browsers. Eine Browseraufnahme hat im WebM-Header oft keine Dauer; die App ermittelt sie vor der Wiedergabe."
+        },
+        {
+          "text": "WebM wird mit VP9-Video gespeichert, bei fehlendem VP9-Encoder mit VP8. Der Ton wird als Opus oder Vorbis codiert."
+        },
+        {
+          "text": "Beim Speichern eines WebM als MP4 wird ein VP9-, VP8- oder AV1-Bild als H.264 neu codiert. Opus-Ton wird zu AAC, wenn Ihr Browser AAC codieren kann."
+        },
+        {
+          "text": "Transparenz in VP9- oder VP8-WebM bleibt beim Speichern nicht erhalten."
+        }
+      ]
+    },
+    {
+      "h2": "Grenzen von WebM",
+      "paragraphs": [
+        "Manche Programme außerhalb des Browsers, ältere Telefone und viele Schnitt-Apps öffnen WebM nicht. Dafür wird es in MP4 umgewandelt oder für kurze stumme Schleifen in GIF."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "video",
+      "text": "Spielt das Video, speichert ein Einzelbild als PNG und einen markierten Abschnitt als WebM, MP4 oder animiertes GIF."
+    },
+    {
+      "app": "audio",
+      "text": "Öffnet den Ton über Datei › Öffnen mit › Audio oder Audio importieren der App Audio zum Speichern als MP3, WAV, FLAC, M4A oder Ogg."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Videocodecs", "Lizenzgebührenfrei", "Spielt in"],
+    "rows": [
+      {
+        "label": "WebM",
+        "cells": ["VP8, VP9, AV1", "Ja", "Browsern, vielen Medienplayern"]
+      },
+      {
+        "label": "MP4",
+        "cells": ["H.264, H.265, AV1 und andere", "Codecabhängig", "Fast jedem Gerät und jeder App"]
+      },
+      {
+        "label": "MKV",
+        "cells": ["Beliebig", "Codecabhängig", "Desktop-Medienplayern"]
+      }
+    ]
+  },
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
+}

@@ -1,0 +1,95 @@
+{
+  "title": "Fichier TOML : le comprendre et le convertir | GladOffice",
+  "description": "TOML est un format de configuration en sections et lignes clé = valeur. Ouvrez les .toml et convertissez-les en JSON, YAML ou XML. Gratuit, sans envoi.",
+  "h1": "TOML",
+  "name": "Tom's Obvious, Minimal Language",
+  "lead": "TOML est un format de configuration ressemblant à INI mais aux types précis : chaînes, nombres, dates, listes et tables.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.toml`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Tom Preston-Werner, 2013"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Texte UTF-8"
+    },
+    {
+      "label": "Norme",
+      "value": "TOML v1.0.0"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier TOML ?",
+      "paragraphs": [
+        "Un TOML est une liste de lignes `key = value` regroupées sous des en-têtes de section entre crochets, comme `[server]`. Les chaînes sont entre guillemets, les dates et heures ont leur propre type, et `#` commence un commentaire. TOML n’a pas de valeur nulle.",
+        "Les projets Rust se décrivent dans `Cargo.toml`, les projets Python dans `pyproject.toml`, et Hugo et d’autres outils gardent leurs paramètres en TOML. Certains Markdown commencent par des métadonnées TOML entre lignes `+++`."
+      ]
+    },
+    {
+      "h2": "Ce que Code et texte fait avec TOML",
+      "list": [
+        {
+          "text": "Ouvre et modifie le fichier comme texte brut, sans coloration syntaxique."
+        },
+        {
+          "text": "Fichier › Enregistrer sous… le convertit en JSON, YAML ou XML. L’analyseur TOML ne se charge qu’à la conversion ; un fichier impossible à analyser n’est pas écrit, et la ligne d’état affiche le message."
+        },
+        {
+          "text": "Les JSON et YAML peuvent être enregistrés en TOML s’ils contiennent un objet à la racine. Les valeurs nulles sont omises car TOML ne peut pas les stocker."
+        },
+        {
+          "text": "Dans un Markdown, les métadonnées TOML entre lignes `+++` sont omises de l’aperçu."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "L’ouvre et l’enregistre comme texte brut."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Types", "Imbrication", "Usage courant"],
+    "rows": [
+      {
+        "label": "TOML",
+        "cells": [
+          "Chaînes, nombres, dates, listes, tables",
+          "Sections comme `[a.b]`",
+          "`Cargo.toml`, `pyproject.toml`"
+        ]
+      },
+      {
+        "label": "INI",
+        "cells": [
+          "Texte seul ; les programmes décident",
+          "Un niveau de sections",
+          "Paramètres d’anciennes applications et de Windows"
+        ]
+      },
+      {
+        "label": "YAML",
+        "cells": [
+          "Chaînes, nombres, listes, dictionnaires, nul",
+          "Indentation",
+          "Pipelines CI, Kubernetes"
+        ]
+      },
+      {
+        "label": "JSON",
+        "cells": [
+          "Chaînes, nombres, listes, objets, nul",
+          "Crochets et accolades",
+          "API web, `package.json`"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/json", "formats/yaml", "formats/ini", "formats/py"]
+}

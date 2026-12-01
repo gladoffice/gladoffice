@@ -1,0 +1,91 @@
+{
+  "title": "Soubor WebP: co je zač a jak ho otevřít či převést | GladOffice",
+  "description": "WebP je webový obrázkový formát společnosti Google, menší než JPG a PNG, s průhledností. Zjistěte, co obsahuje, a upravujte či převádějte WebP v prohlížeči.",
+  "h1": "WebP",
+  "name": "Obrázek WebP",
+  "lead": "WebP je obrázkový formát pro webové stránky. Při podobné kvalitě bývá menší než JPG či PNG a umí zachovat průhlednost i animaci.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.webp`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`image/webp`"
+    },
+    {
+      "label": "Autor",
+      "value": "Google"
+    },
+    {
+      "label": "První vydání",
+      "value": "2010"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Ztrátový či bezeztrátový rastrový obrázek v kontejneru RIFF"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 9649"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor WebP",
+      "paragraphs": [
+        "WebP má dva režimy. Ztrátový WebP vychází z videokodeku VP8 a nahrazuje JPG pro fotky. Bezeztrátový WebP nahrazuje PNG pro grafiku. Oba mohou obsahovat alfa kanál a WebP může obsahovat animaci jako GIF.",
+        "Mnoho webů poskytuje obrázky jako WebP pro rychlejší načítání. Při uložení takového obrázku získáte soubor `.webp`, který některé starší programy a formuláře pro nahrávání nepřijímají."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "Hlavička RIFF se čtyřmi písmeny `WEBP`."
+        },
+        {
+          "text": "Blok `VP8 ` pro ztrátová data nebo `VP8L` pro bezeztrátová data s 8 bity na kanál."
+        },
+        {
+          "text": "V rozšířené podobě (`VP8X`): alfa kanál, snímky animace, barevný profil a metadata EXIF či XMP."
+        }
+      ]
+    },
+    {
+      "h2": "Co dělá aplikace Obrázek s WebP",
+      "paragraphs": [
+        "Editor obrázků otevírá WebP vlastním dekodérem prohlížeče a ukládá WebP s průhledností ztrátově ve zvolené kvalitě (výchozí 90) nebo se zapnutou volbou **Bezztrátově** se zachováním všech pixelů. Animovaný WebP se otevře jako snímky s prodlevami a uloží se znovu jako animace. Při uložení změněného obrázku se nezapisují metadata EXIF a XMP ani barevný profil.",
+        "Ztrátový WebP zapisuje vlastní kodér prohlížeče, například v Chrome, Edge a Firefoxu. Výsledky se mohou mírně lišit. Bezztrátový WebP vytváří kodér GladOffice. Safari WebP nezapisuje: Uložit jako ho nenabídne a upravený `.webp` se uloží jako PNG vedle původního souboru."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Otevírá a upravuje statický i animovaný WebP a ukládá ho ztrátově nebo bezztrátově s průhledností. Ukládá WebP jako PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP nebo ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Komprese", "Průhlednost", "Animace"],
+    "rows": [
+      {
+        "label": "WebP",
+        "cells": ["Ztrátová nebo bezeztrátová", "Ano", "Ano"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Ztrátová", "Ne", "Ne"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Bezeztrátová", "Ano", "Jen jako APNG"]
+      },
+      {
+        "label": "AVIF",
+        "cells": ["Ztrátová nebo bezeztrátová", "Ano", "Ano"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/png", "formats/avif"]
+}

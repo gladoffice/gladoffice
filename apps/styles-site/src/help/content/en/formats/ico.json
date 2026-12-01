@@ -1,0 +1,102 @@
+{
+  "title": "ICO file: what it is and how to open or convert it | GladOffice",
+  "description": "ICO is the Windows icon format, also used for favicons. Learn how it holds several sizes, make one from any image, or convert ICO to PNG in your browser.",
+  "h1": "ICO",
+  "name": "Windows icon",
+  "lead": "An ICO file holds an icon at one or more sizes. Windows uses it for program and folder icons, and websites use it as the favicon shown in browser tabs.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.ico`",
+      "src": ["apps/web/src/file-kind.ts picture"]
+    },
+    {
+      "label": "Media type",
+      "value": "`image/vnd.microsoft.icon`, often sent as `image/x-icon`",
+      "src": [
+        "general: IANA media types, image/vnd.microsoft.icon",
+        "apps/web/src/file-kind.ts picture MIME types"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Microsoft",
+      "src": ["general: icon file format, Microsoft documentation"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A small directory of images, each stored as a bitmap or as PNG",
+      "src": ["general: ICONDIR and ICONDIRENTRY structures, Microsoft documentation"]
+    },
+    {
+      "label": "Largest size",
+      "value": "256 × 256 px for each image",
+      "src": ["general: icon file format, Microsoft documentation"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What an ICO file is",
+      "paragraphs": [
+        "An ICO starts with a directory that lists its images: each one's width, height and colour depth, and where its data is. Windows and browsers pick the size that fits best, such as 16 px for a browser tab or 256 px for a large desktop icon.",
+        "Older icons store each image as a bitmap with a separate one-bit mask. Since Windows Vista, an image can also be a complete PNG, which keeps smooth transparency and is used for the 256 px size."
+      ],
+      "src": [
+        "general: icon file format, ICONDIR, AND mask and PNG-compressed entries, Microsoft documentation"
+      ]
+    },
+    {
+      "h2": "What the Image app does with ICO",
+      "paragraphs": [
+        "The Image app opens an ICO with the browser's own decoder. An icon with several sizes opens as one image: the size your browser chooses. You can edit it, and File › Save As with **PNG Image (.png)** gives a PNG with its transparency.",
+        "Save As **Windows Icon (.ico)** writes an ICO from any image: four PNG images at 16, 32, 48 and 256 px, each the image resized to fit its square, with the rest left transparent. File › Save of an opened icon writes it the same way."
+      ],
+      "src": [
+        "apps/web/src/file-kind.ts picture",
+        "docs/spec/image-editor.md › Formats In",
+        "packages/image-editor/src/codec.ts decode createImageBitmap icoBytes ICO_SIZES",
+        "packages/image-editor/src/shell.svelte.ts SAVES typeFor",
+        "packages/image-editor/src/formats/ico.ts encodeIco",
+        "apps/web/src/i18n/en.ts saveFormat_ico saveFormat_png",
+        "packages/image-editor/tests/formats2.test.ts ICO holds PNG pictures at 16, 32, 48 and 256"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opens an ICO as one image, saves ICO files at 16, 32, 48 and 256 px from any image, and saves an icon as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA or BMP.",
+      "src": [
+        "apps/web/src/file-kind.ts picture",
+        "packages/image-editor/src/shell.svelte.ts FORMATS",
+        "packages/image-editor/src/codec.ts icoBytes ICO_SIZES"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Sizes in one file", "Transparency", "Used for"],
+    "rows": [
+      {
+        "label": "ICO",
+        "cells": ["Several", "Yes", "Windows icons, favicons"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["One", "Yes", "Favicons and app icons on the web"]
+      },
+      {
+        "label": "SVG",
+        "cells": ["Any, it scales", "Yes", "Icons that scale to any size"]
+      }
+    ],
+    "src": ["general: ICO, PNG and SVG icon use, MDN and Microsoft documentation"]
+  },
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
+  "faq": [
+    {
+      "q": "Can I edit an icon pixel by pixel?",
+      "a": "Yes. Zoom in up to 3200 %. Past 200 % the Image app draws each pixel as a sharp square, so you can see exactly what you paint.",
+      "src": ["docs/spec/image-editor.md › Document Zoom and pan"]
+    }
+  ]
+}

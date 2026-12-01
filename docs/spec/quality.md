@@ -581,14 +581,14 @@ jobs, triggers, timings, caches and the commands that run each tier locally;
     them), the render harness, the visual diff, the UI sweep, the complete Lighthouse
     release check (Home and every editor's first open, mobile and desktop, four categories
     at 95 or more, the median of three runs), the complete axe-core scan
-    (`bun run check:a11y`), the style and Knowledge sites with Lighthouse on their pages; on
+    (`bun run check:a11y`), the style and Help sites with Lighthouse on their pages; on
     macOS and Windows the build and the web unit tests; the desktop bundles. Before every
     formal release.
   - **lite** (`release-lite.yml`): Linux on three browsers with the load-sensitive specs,
     WebKit on macOS, Chromium on Windows, the site modes, the render harness, the visual
     diff, the sites, os-build and the desktop bundles; no UI sweep, app Lighthouse or
     axe-core scan. Enough for a patch or a tester build.
-  - **sites** (`release-sites.yml`): the style and Knowledge sites alone, their E2E on three
+  - **sites** (`release-sites.yml`): the style and Help sites and the docs alone, their E2E on three
     browsers and Lighthouse on their pages, after site-only changes.
 
   A failure opens one issue per level (label `release-suite-<level>`) or comments on it.

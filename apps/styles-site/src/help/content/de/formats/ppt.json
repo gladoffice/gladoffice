@@ -1,0 +1,79 @@
+{
+  "title": "PPT-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
+  "description": "PPT ist das alte binäre PowerPoint-97–2003-Format. Öffnen und bearbeiten Sie PPT gratis im Browser, behalten Sie PPT oder wandeln Sie in PPTX oder PDF um.",
+  "h1": "PPT",
+  "name": "PowerPoint-97–2003-Präsentation",
+  "lead": "PPT ist das binäre Präsentationsformat, das PowerPoint vor 2007 verwendete. Alte Präsentationen und manche Archive enthalten weiterhin PPT-Dateien.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.ppt`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/vnd.ms-powerpoint`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Verwendet von",
+      "value": "PowerPoint 97 bis PowerPoint 2003"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Eine binäre Verbunddatei (OLE-Speicher) aus Datensätzen"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine PPT-Datei ist",
+      "paragraphs": [
+        "Eine PPT speichert eine Präsentation als binäre Datensätze in einer Verbunddatei, einem eigenen kleinen Dateisystem. Microsoft veröffentlichte das Format als offene Spezifikation [MS-PPT]. PowerPoint 2007 und neuer öffnen und speichern es weiterhin, zeigen es aber im Kompatibilitätsmodus."
+      ]
+    },
+    {
+      "h2": "Wie GladOffice PPT öffnet",
+      "paragraphs": [
+        "Die [App Präsentation](apps/slides) öffnet PPT über den Office-Konverter, einen LibreOffice-Build für den Browser von GladOffices eigener Website. Er wird beim ersten Öffnen einer solchen Datei einmalig heruntergeladen, etwa 35 MB, mit Fortschrittsanzeige und Abbrechen.",
+        "Kann der Konverter auf Ihrem Gerät auch PPT schreiben, bleibt die Präsentation eine PPT: Der Tab heißt `.ppt`, und Speichern schreibt wieder `.ppt`. Andernfalls öffnet sie sich als neue `.pptx`-Kopie, und Ihr Original bleibt unverändert."
+      ]
+    },
+    {
+      "h2": "Einschränkungen",
+      "list": [
+        {
+          "text": "Der Konverter benötigt eine ursprungsübergreifend isolierte Seite. Wo er nicht verfügbar ist, meldet die App, dass zum Öffnen von `.ppt`-Dateien der Office-Konverter erforderlich ist."
+        },
+        {
+          "text": "Der Konverter meldet noch nicht, was aus PPT nicht in den Editor übernommen wurde."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Öffnet und bearbeitet die Präsentation über den Office-Konverter und speichert als PPT oder mit Datei › Speichern unter… als PPTX oder ODP."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Jahre", "Dateiart", "Geöffnet von"],
+    "rows": [
+      {
+        "label": "PPT",
+        "cells": ["Versionen 1997 bis 2003", "Binäre Datensätze", "PowerPoint, Impress, Keynote"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["2007 und neuer", "ZIP mit XML", "Fast jedem Präsentationsprogramm"]
+      },
+      {
+        "label": "ODP",
+        "cells": ["OpenDocument", "ZIP mit XML", "Impress, PowerPoint, Keynote"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
+}

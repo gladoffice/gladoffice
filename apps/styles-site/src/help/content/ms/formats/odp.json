@@ -1,0 +1,87 @@
+{
+  "title": "Fail ODP: maksud, cara membuka dan menukarnya | GladOffice",
+  "description": "ODP ialah format persembahan OpenDocument LibreOffice Impress. Buka dan sunting ODP percuma dalam pelayar, simpan sebagai ODP atau tukar kepada PPTX atau PDF.",
+  "h1": "ODP",
+  "name": "Persembahan OpenDocument",
+  "lead": "ODP ialah format standard terbuka untuk set slaid. LibreOffice Impress menyimpannya secara lalai.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.odp`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.oasis.opendocument.presentation`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "OASIS"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Pakej ZIP yang mengandungi fail XML"
+    },
+    {
+      "label": "Standard",
+      "value": "OASIS OpenDocument, ISO/IEC 26300"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail ODP?",
+      "paragraphs": [
+        "ODP ialah bahagian persembahan dalam OpenDocument Format, standard OASIS yang juga merupakan ISO/IEC 26300. LibreOffice Impress menggunakannya secara lalai, manakala PowerPoint dan Keynote boleh membukanya. Sesetengah badan awam meminta fail OpenDocument kerana format ini ialah standard terbuka."
+      ]
+    },
+    {
+      "h2": "Kandungan fail",
+      "list": [
+        {
+          "text": "`mimetype`, disimpan dahulu tanpa pemampatan, menyatakan jenis persembahan."
+        },
+        {
+          "text": "`content.xml` mengandungi slaid, manakala `styles.xml` mengandungi halaman induk dan gaya."
+        },
+        {
+          "text": "`meta.xml` mengandungi tajuk dan pengarang, manakala `Pictures/` mengandungi imej."
+        }
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membuka ODP",
+      "paragraphs": [
+        "[Aplikasi Persembahan](apps/slides) membuka ODP melalui penukar pejabat, iaitu LibreOffice yang dibina untuk pelayar dan disediakan dari laman GladOffice sendiri. Ia dimuat turun sekali, kira-kira 35 MB, apabila anda memerlukannya buat kali pertama. Jika penukar boleh menulis ODP pada peranti anda, persembahan kekal sebagai ODP dan Simpan menulis `.odp` semula. Jika tidak, ia dibuka sebagai salinan `.pptx` baharu dan fail asal tidak diubah."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Membuka dan menyunting persembahan melalui penukar pejabat, lalu menyimpannya sebagai ODP, atau sebagai PPTX atau PPT melalui Fail › Simpan Sebagai…."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Standard", "Lalai dalam"],
+    "rows": [
+      {
+        "label": "ODP",
+        "cells": ["OASIS, ISO/IEC 26300", "LibreOffice Impress"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["ECMA-376, ISO/IEC 29500", "PowerPoint"]
+      },
+      {
+        "label": "KEY",
+        "cells": ["Tiada, format milik Apple", "Keynote"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
+  "faq": [
+    {
+      "q": "Adakah semua kandungan ODP dikekalkan apabila saya menyuntingnya dalam GladOffice?",
+      "a": "Tidak semestinya. Penukar menukarnya kepada PowerPoint XML untuk penyuntingan dan menukarnya kembali apabila disimpan. Ia belum melaporkan perkara yang tidak dipindahkan. Simpan fail asal jika persembahan itu penting."
+    }
+  ]
+}

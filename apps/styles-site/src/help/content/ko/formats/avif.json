@@ -1,0 +1,87 @@
+{
+  "title": "AVIF 파일: 형식 안내와 열기 및 변환 방법 | GladOffice",
+  "description": "AVIF는 AV1 기반의 최신 이미지 형식으로 JPG와 WebP보다 작습니다. 지원 브라우저를 알아보고 자신의 기기에서 무료로 AVIF를 편집하거나 변환하세요.",
+  "h1": "AVIF",
+  "name": "AV1 Image File Format",
+  "lead": "AVIF는 AV1 동영상 코덱으로 이미지를 저장합니다. 같은 품질에서 JPG보다 훨씬 작은 파일을 만드는 경우가 많으며 투명도와 HDR을 지원합니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.avif`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`image/avif`"
+    },
+    {
+      "label": "개발자",
+      "value": "Alliance for Open Media"
+    },
+    {
+      "label": "최초 출시",
+      "value": "2019"
+    },
+    {
+      "label": "파일 종류",
+      "value": "HEIF 컨테이너에 담긴 AV1 압축 이미지"
+    },
+    {
+      "label": "표준",
+      "value": "AV1 Image File Format(AVIF), AOMedia"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "AVIF 파일이란",
+      "paragraphs": [
+        "AVIF는 HEIC와 같은 컨테이너를 사용하지만 HEVC 대신 로열티 없는 AV1 코덱을 사용합니다. 채널당 8, 10 또는 12비트, 넓은 색역, HDR, 알파 채널과 이미지 시퀀스를 저장할 수 있습니다.",
+        "최신 Chrome, Edge, Firefox와 Safari는 AVIF를 표시합니다. 오래된 프로그램과 업로드 양식 중에는 아직 지원하지 않는 것이 많으며, 이 때문에 주로 JPG나 PNG로 변환합니다."
+      ]
+    },
+    {
+      "h2": "이미지 앱의 AVIF 처리 방식",
+      "paragraphs": [
+        "이미지 앱은 브라우저 자체 디코더로 AVIF를 열므로 브라우저가 AVIF를 표시할 수 있어야 열립니다. 채널당 8비트로 작동하여 HDR과 표준 sRGB를 벗어난 색상은 유지되지 않으며 애니메이션 AVIF는 첫 프레임으로 열립니다.",
+        "AVIF 저장은 모든 브라우저에서 작동합니다. 인코더는 GladOffice 자체 사이트의 WebAssembly 모듈로, 처음 저장할 때 불러와 백그라운드에서 실행합니다. 다른 이름으로 저장에서 AVIF를 선택하면 초기값 60으로 1~100의 품질을 지정하고 결과 파일 크기를 볼 수 있습니다. 큰 이미지는 인코딩에 몇 초가 걸립니다."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "브라우저가 디코딩할 수 있으면 AVIF를 열며 모든 브라우저에서 선택한 품질의 AVIF로 저장합니다. AVIF를 PNG, JPEG, WebP, TIFF, PSD, GIF, TGA, BMP 또는 ICO로 저장할 수 있습니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "코덱", "로열티 없음", "열 수 있는 환경"],
+    "rows": [
+      {
+        "label": "AVIF",
+        "cells": ["AV1", "예", "최신 브라우저"]
+      },
+      {
+        "label": "HEIC",
+        "cells": ["HEVC", "아니요", "Apple 기기, Safari"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["VP8 또는 무손실", "예", "최신 브라우저"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["JPEG", "예", "모든 환경"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "AVIF 이미지가 열리지 않는 이유는 무엇인가요?",
+      "a": "Safari 16 이전 버전 같은 오래된 브라우저에는 AVIF 디코더가 없습니다. 브라우저를 업데이트하거나 최신 Chrome, Edge 또는 Firefox를 사용하세요."
+    },
+    {
+      "q": "AVIF가 WebP보다 좋은가요?",
+      "a": "AVIF는 같은 품질에서 보통 파일이 더 작지만 인코딩이 느리고 열 수 있는 프로그램이 적습니다. WebP는 더 많은 곳에서 지원됩니다."
+    }
+  ],
+  "related": ["formats/webp", "formats/heic", "formats/jpg"]
+}

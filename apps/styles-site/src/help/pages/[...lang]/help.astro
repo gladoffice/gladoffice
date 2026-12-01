@@ -1,0 +1,76 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// The hub, `/help` (docs/spec/help-site.md, Page templates › Index pages): a short
+// introduction, the three ways in with their counts, and the most common pages of each.
+import GladLine from '../../components/GladLine.astro'
+import Related from '../../components/Related.astro'
+import Sections from '../../components/Sections.astro'
+import HelpPage from '../../layouts/HelpPage.astro'
+import { LANGS, indexIn, indexLanguages, type HelpLang } from '../../lib/content'
+import { appTileUse, formatIconUse } from '../../lib/format-icon'
+import { collectionPage } from '../../lib/jsonld'
+import { pair, relatedCard } from '../../lib/parts'
+import { CONTENT, MODEL, SITE_URL, absolute, html, langParam, pathOf } from '../../lib/site'
+import { escapeMarkup } from '@gladoffice/platform/escape'
+import { neutralTheme } from '../../lib/theme'
+import { fill, helpStrings } from '../../i18n/strings'
+
+export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang: langParam(lang) }, props: { lang } }))
+const { lang } = Astro.props as { lang: HelpLang }
+const s = helpStrings(lang)
+const { data: index, translated } = indexIn(CONTENT, lang)
+const meta = index.hub
+const url = (id: string) => absolute(pathOf(id, lang))
+const ways = [
+  { id: 'apps', title: s.wayApps, line: fill(s.wayAppsText, { count: MODEL.appPages.length }), icon: appTileUse({ kind: 'doc', size: 44 }) },
+  { id: 'formats', title: s.wayFormats, line: fill(s.wayFormatsText, { count: MODEL.formats.length }), icon: formatIconUse({ ext: 'pdf', size: 44 }) },
+  { id: 'convert', title: s.wayConvert, line: fill(s.wayConvertText, { count: MODEL.conversions.length }), icon: pair('docx', 'pdf', 32) },
+].map((w) => `<li><a href="${pathOf(w.id, lang)}">${w.icon}<b>${escapeMarkup(w.title)}</b><span>${escapeMarkup(w.line)}</span></a></li>`)
+/** the most common pages of each kind that exist (the hub's choice, by how often people search) */
+const COMMON = [
+  'apps/doc', 'apps/sheet', 'apps/slides', 'apps/pdf', 'apps/image', 'apps/ebook',
+  'formats/docx', 'formats/xlsx', 'formats/pdf', 'formats/jpg', 'formats/epub', 'formats/heic',
+  'convert/docx-to-pdf', 'convert/pdf-to-docx', 'convert/heic-to-jpg', 'convert/jpg-to-pdf', 'convert/png-to-jpg', 'convert/xlsx-to-pdf',
+].filter((id) => CONTENT.byId.has(id))
+---
+
+<HelpPage
+  lang={lang}
+  id="help"
+  title={meta.title}
+  description={meta.description}
+  languages={indexLanguages(CONTENT)}
+  crumbs={[{ name: s.crumbHelp, url: url('help') }]}
+  jsonLd={[
+    collectionPage({
+      name: meta.h1,
+      url: url('help'),
+      description: meta.description,
+      lang,
+      site: SITE_URL,
+      items: [
+        { name: s.wayApps, url: url('apps') },
+        { name: s.wayFormats, url: url('formats') },
+        { name: s.wayConvert, url: url('convert') },
+      ],
+    }),
+  ]}
+  bodyClass="t-hub"
+  bodyStyle={neutralTheme()}
+  hub
+>
+  <div class="hero hero-hub hero-ways">
+    <div class="hero-text">
+      <h1>{meta.h1}</h1>
+      <p class="lead" set:html={html(meta.lead, lang, 'help')} />
+    </div>
+    {/* the three ways in beside the h1, the page's purpose in the first screen */}
+    <section aria-labelledby="ways-h" class="ways-in">
+      <h2 id="ways-h">{s.waysIn}</h2>
+      <ul class="rel ways" set:html={ways.join('')} />
+    </section>
+  </div>
+  <GladLine lang={lang} />
+  <Related heading={s.common} id="common-h" cards={COMMON.map((id) => relatedCard(id, lang, 'help', translated ? lang : 'en'))} />
+  <Sections sections={meta.sections} lang={lang} from="help" prefix="hub" />
+</HelpPage>

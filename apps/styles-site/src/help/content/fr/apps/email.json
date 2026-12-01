@@ -1,0 +1,83 @@
+{
+  "title": "Ouvrir gratuitement les e-mails EML et MSG | GladOffice",
+  "description": "Lisez les e-mails .eml et messages Outlook .msg sans logiciel de messagerie. Ouvrez les pièces jointes, enregistrez en PDF ou EML. Images distantes bloquées.",
+  "h1": "Lisez les fichiers EML et Outlook MSG sans logiciel de messagerie",
+  "lead": "Ouvrez un e-mail enregistré ou un message Outlook pour lire ses en-têtes et son contenu et ouvrir ses pièces jointes. Enregistrez-le en PDF ou convertissez un `.msg` Outlook en `.eml` lisible par tout logiciel de messagerie.",
+  "fan": ["docx", "msg", "eml", "pdf", "ics"],
+  "glance": [
+    {
+      "label": "Modification ou envoi d’e-mails",
+      "text": "Non. L’application E-mail est une visionneuse."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "mail",
+      "title": "En-têtes et contenu",
+      "text": "Le message affiche son objet, De, À, Cc et la date dans votre langue, puis son contenu."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Affichage sécurisé des e-mails HTML",
+      "text": "Les scripts du contenu HTML sont supprimés, puis celui-ci s’affiche dans un cadre isolé sans exécution de script. Un contenu en texte brut s’affiche comme tel."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Aucune image distante",
+      "text": "Les images, styles et cadres que le message chargerait sur Internet sont omis : l’ouverture ne signale donc pas à l’expéditeur que vous l’avez lu. Les images intégrées au message restent visibles."
+    },
+    {
+      "glyph": "external-link",
+      "title": "Liens ouverts au clic",
+      "text": "Les liens web et de messagerie du contenu ne s’ouvrent qu’à votre clic, dans un nouvel onglet du navigateur."
+    },
+    {
+      "glyph": "paperclip",
+      "title": "Pièces jointes",
+      "text": "Les pièces jointes sont listées avec leur taille. **Ouvrir** envoie une pièce jointe lisible par GladOffice dans son application, dans un nouvel onglet ; **Enregistrer** stocke toute pièce jointe sous forme de fichier."
+    },
+    {
+      "glyph": "inbox",
+      "title": "Fichiers Outlook MSG",
+      "text": "Les fichiers Outlook `.msg` s’ouvrent avec leurs en-têtes, contenu et pièces jointes. Un message joint devient une pièce jointe `.eml`."
+    },
+    {
+      "glyph": "languages",
+      "title": "Tous les jeux de caractères",
+      "text": "Les en-têtes encodés, les contenus quoted-printable et base64 et le jeu de caractères du message sont décodés pour afficher correctement accents et écritures non latines."
+    },
+    {
+      "glyph": "file-text",
+      "title": "Enregistrer en PDF",
+      "text": "Fichier › Enregistrer sous… › Document PDF (.pdf) écrit un PDF A4 avec l’objet, les en-têtes, les noms des pièces jointes et le texte du message."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Convertir MSG en EML",
+      "text": "Fichier › Enregistrer sous… › Message e-mail (.eml) écrit un message Outlook dans un fichier `.eml` standard avec ses pièces jointes."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Les destinataires Cci ne sont pas affichés."
+        },
+        {
+          "text": "Un message Outlook dont le contenu est uniquement en RTF compressé n’affiche aucun texte. La plupart comportent aussi un contenu en texte brut, qui est affiché."
+        },
+        {
+          "text": "Le PDF contient le texte du message, pas une image de sa mise en page HTML : couleurs, colonnes et images du contenu n’y figurent pas."
+        }
+      ]
+    }
+  ],
+  "related": ["apps/calendar", "apps/pdf", "apps/text"],
+  "faq": [
+    {
+      "q": "Peut-il ouvrir une boîte aux lettres entière (.mbox ou .pst) ?",
+      "a": "Non. L’application E-mail ouvre un seul message par fichier : `.eml` et `.msg`."
+    }
+  ]
+}

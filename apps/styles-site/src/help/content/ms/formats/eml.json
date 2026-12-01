@@ -1,0 +1,98 @@
+{
+  "title": "Fail EML: e-mel tersimpan dan cara membukanya | GladOffice",
+  "description": "Fail EML ialah satu e-mel teks biasa dalam format mesej internet standard. Buka EML percuma dalam pelayar, lihat lampiran dan simpan sebagai PDF.",
+  "h1": "EML",
+  "name": "Mesej e-mel internet",
+  "lead": "Fail EML ialah satu e-mel yang disimpan tepat seperti dihantar: pengepala, isi dan lampiran dalam format mesej internet standard. Kebanyakan program e-mel boleh menyimpan dan membukanya.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.eml`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`message/rfc822`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "IETF"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Teks biasa: baris pengepala, baris kosong, kemudian isi, dengan bahagian MIME untuk HTML dan lampiran"
+    },
+    {
+      "label": "Piawaian",
+      "value": "RFC 5322 dengan MIME (RFC 2045 hingga 2049)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail EML",
+      "paragraphs": [
+        "Setiap e-mel yang dihantar melalui internet ialah teks dalam satu format bersama. Fail EML menyimpan satu mesej dalam format itu: baris From, To, Subject dan Date, kemudian isi.",
+        "Thunderbird dan Apple Mail boleh menyimpan mesej sebagai EML, dan banyak perkhidmatan e-mel membolehkan anda memuat turun mesej sebagai fail `.eml`."
+      ]
+    },
+    {
+      "h2": "Kandungannya",
+      "list": [
+        {
+          "text": "Pengepala seperti From, To, Cc, Subject, Date dan Message-ID. Perkataan di luar ASCII biasa ditulis sebagai perkataan terenkod."
+        },
+        {
+          "text": "Isi dalam teks biasa, HTML atau kedua-duanya, sering dikodkan sebagai quoted-printable atau base64."
+        },
+        {
+          "text": "Lampiran dan imej sebagai bahagian MIME tambahan, dikodkan sebagai teks base64. Imej yang dipaparkan dalam isi dipautkan daripada HTML melalui ID kandungan `cid:`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "email",
+      "text": "Memaparkan pengepala, isi tanpa imej jauh dan lampiran, serta menyimpan mesej sebagai PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Dicipta oleh", "Kandungan", "Boleh dibuka dalam"],
+    "rows": [
+      {
+        "label": "EML",
+        "cells": [
+          "Piawaian IETF",
+          "Teks biasa dalam format mesej internet",
+          "Kebanyakan program e-mel"
+        ]
+      },
+      {
+        "label": "MSG",
+        "cells": [
+          "Microsoft",
+          "Fail majmuk binari sifat Outlook",
+          "Outlook dan beberapa program lain"
+        ]
+      },
+      {
+        "label": "MBOX",
+        "cells": [
+          "Tradisi e-mel Unix",
+          "Banyak mesej dalam satu fail teks",
+          "Thunderbird, arkib e-mel"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bolehkah saya membuka fail EML dalam penyunting teks?",
+      "a": "Ya, ia teks biasa, tetapi isi HTML dan lampiran muncul sebagai blok terenkod yang sukar dibaca. Aplikasi E-mel menyahkodnya."
+    },
+    {
+      "q": "Bagaimanakah saya mengeluarkan lampiran daripada fail EML?",
+      "a": "Buka mesej dalam aplikasi E-mel. Setiap lampiran mempunyai butang **Simpan**, serta butang **Buka** apabila GladOffice boleh membuka formatnya."
+    }
+  ],
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
+}

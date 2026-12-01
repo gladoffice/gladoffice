@@ -1,0 +1,82 @@
+{
+  "title": "Plik WOFF2: skompresowana czcionka internetowa | GladOffice",
+  "description": "WOFF2 to szybko ładowany format czcionek internetowych: TrueType lub OpenType z kompresją Brotli. Otwórz WOFF2 za darmo w przeglądarce i konwertuj na TTF.",
+  "h1": "WOFF2",
+  "name": "Web Open Font Format 2.0",
+  "lead": "Plik WOFF2 to czcionka TrueType lub OpenType skompresowana Brotli dla internetu. Dziś większość witryn udostępnia ten format.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.woff2`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`font/woff2`"
+    },
+    {
+      "label": "Twórca",
+      "value": "W3C Web Fonts Working Group, na podstawie prac Google"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Tabele czcionki sfnt w jednym strumieniu Brotli, z opcjonalnymi transformacjami tabel konturów"
+    },
+    {
+      "label": "Standard",
+      "value": "Rekomendacja W3C (2018)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik WOFF2",
+      "paragraphs": [
+        "WOFF2 zawiera tę samą czcionkę co TTF lub OTF, spakowaną ciaśniej niż WOFF. Wszystkie tabele trafiają do jednego strumienia Brotli, a tabele konturów `glyf` i `loca` są zwykle przed kompresją przepisywane do zwartej postaci. Przeglądarka odwraca oba kroki i odzyskuje działającą czcionkę.",
+        "Każda współczesna przeglądarka odczytuje WOFF2. Systemy operacyjne go nie instalują, więc aby użyć czcionki WOFF2 w programie komputerowym, konwertujesz ją z powrotem na TTF lub OTF."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice odczytuje i zapisuje WOFF2",
+      "list": [
+        {
+          "text": "Odczyt używa własnego dekodera WOFF2 GladOffice, który odbudowuje przekształcone tabele `glyf` i `loca`. Ładuje się przy pierwszym otwarciu WOFF2."
+        },
+        {
+          "text": "Nie można otworzyć WOFF2 z opcjonalną transformacją `hmtx` ani zawierającego kolekcję czcionek."
+        },
+        {
+          "text": "Zapis używa własnego modułu zapisu WOFF2 i kompresora Brotli GladOffice, ładowanych dopiero przy Zapisz jako WOFF2. Przechowuje każdą tabelę bez transformacji, więc pliki są poprawne, ale większe niż z kodera Google."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Dekoduje WOFF2, pokazuje nazwy, licencję, glify i osie zmienne czcionki oraz zapisuje jako TTF lub OTF do użytku na komputerze."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kompresja", "Zastosowanie"],
+    "rows": [
+      {
+        "label": "WOFF2",
+        "cells": ["Brotli i transformacje konturów", "Współczesne witryny"]
+      },
+      {
+        "label": "WOFF",
+        "cells": ["zlib, osobno dla każdej tabeli", "Starsze witryny, rozwiązanie awaryjne"]
+      },
+      {
+        "label": "TTF lub OTF",
+        "cells": ["Brak", "Instalacja na komputerze"]
+      }
+    ]
+  },
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
+  "faq": [
+    {
+      "q": "Czy czcionka uzyskana z WOFF2 jest taka sama jak oryginał?",
+      "a": "Ma te same glify i tabele. Gdy kontury zostały przekształcone, odbudowane tabele `glyf` i `loca` mogą różnić się bajtami od oryginalnego pliku, ale rysują te same kształty."
+    }
+  ]
+}

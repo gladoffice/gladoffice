@@ -1,0 +1,98 @@
+{
+  "title": "Plik EML: zapisany e-mail i jak go otworzyć | GladOffice",
+  "description": "EML to e-mail zapisany zwykłym tekstem w standardowym formacie wiadomości internetowej. Otwieraj bezpłatnie w przeglądarce, oglądaj załączniki, zapisz PDF.",
+  "h1": "EML",
+  "name": "Internetowa wiadomość e-mail",
+  "lead": "EML to pojedynczy e-mail zapisany dokładnie tak, jak został przesłany: nagłówki, treść i załączniki w standardowym formacie wiadomości internetowej. Większość programów pocztowych potrafi go zapisać i otworzyć.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.eml`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`message/rfc822`"
+    },
+    {
+      "label": "Twórca",
+      "value": "IETF"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Zwykły tekst: wiersze nagłówka, pusty wiersz, potem treść z częściami MIME dla HTML i załączników"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 5322 z MIME (RFC od 2045 do 2049)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik EML",
+      "paragraphs": [
+        "Każdy e-mail wysłany przez internet jest tekstem w jednym wspólnym formacie. EML przechowuje jedną wiadomość w tym formacie: wiersze From, To, Subject i Date, potem treść.",
+        "Thunderbird i Apple Mail zapisują wiadomości jako EML, a wiele usług pocztowych pozwala pobrać wiadomość jako plik `.eml`."
+      ]
+    },
+    {
+      "h2": "Co jest w środku",
+      "list": [
+        {
+          "text": "Nagłówki takie jak From, To, Cc, Subject, Date i Message-ID. Słowa spoza zwykłego ASCII są zapisywane jako słowa zakodowane."
+        },
+        {
+          "text": "Treść w zwykłym tekście, HTML lub obu, często kodowana jako quoted-printable lub base64."
+        },
+        {
+          "text": "Załączniki i obrazy jako kolejne części MIME, zakodowane tekstem base64. Obraz wyświetlany w treści jest wskazywany z HTML przez identyfikator zawartości `cid:`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "email",
+      "text": "Pokazuje nagłówki, treść bez zdalnych obrazów i załączniki oraz zapisuje wiadomość jako PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Twórca", "Wewnątrz", "Otwiera się w"],
+    "rows": [
+      {
+        "label": "EML",
+        "cells": [
+          "Standard IETF",
+          "Zwykły tekst w formacie wiadomości internetowej",
+          "Większość programów pocztowych"
+        ]
+      },
+      {
+        "label": "MSG",
+        "cells": [
+          "Microsoft",
+          "Binarny plik złożony właściwości Outlooka",
+          "Outlook i niewiele innych"
+        ]
+      },
+      {
+        "label": "MBOX",
+        "cells": [
+          "Tradycja poczty uniksowej",
+          "Wiele wiadomości w jednym pliku tekstowym",
+          "Thunderbird, archiwa poczty"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Czy mogę otworzyć EML w edytorze tekstu?",
+      "a": "Tak, to zwykły tekst, ale treści HTML i załączniki pojawiają się jako trudne do odczytu zakodowane bloki. Aplikacja E-mail je dekoduje."
+    },
+    {
+      "q": "Jak wydobyć załączniki z EML?",
+      "a": "Otwórz wiadomość w aplikacji E-mail. Każdy załącznik ma przycisk **Zapisz**, a jeśli GladOffice obsługuje jego format, także **Otwórz**."
+    }
+  ],
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
+}

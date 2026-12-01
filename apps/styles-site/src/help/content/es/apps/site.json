@@ -1,0 +1,102 @@
+{
+  "title": "Diseña webs y aplicaciones gratis y exporta HTML | GladOffice",
+  "description": "Diseña sitios web, páginas de destino y pantallas de móvil en un lienzo; exporta HTML y CSS adaptables. Gratis, en tu navegador, sin subir archivos ni cuenta.",
+  "h1": "Diseña un sitio web o una aplicación y exporta HTML",
+  "lead": "Distribuye páginas en un lienzo, revísalas con anchuras de ordenador, tableta y móvil y exporta una carpeta de HTML y CSS que puedes subir a cualquier alojamiento web.",
+  "fan": ["png", "glad", "html", "css", "pdf"],
+  "glance": [
+    {
+      "label": "Lienzo",
+      "text": "Un sitio web nuevo empieza en 1440 × 1024 px; las pantallas de aplicación tienen tamaños de móvil y tableta"
+    },
+    {
+      "label": "Plantillas",
+      "text": "Plantillas de sitios web y pantallas de aplicaciones móviles listas para usar; la tarjeta Sitio web y aplicación de Inicio indica cuántas hay"
+    },
+    {
+      "label": "En común con Diseño",
+      "text": "Las mismas herramientas de texto, imagen, efectos, filtros y bibliotecas que en la aplicación [Diseño](apps/design), incluidas Quitar fondo y Editar imagen"
+    },
+    {
+      "label": "Ajuste",
+      "text": "**Ajustar al área visible** (Ctrl+Alt+2, ⌘⌥2 en Mac) muestra una pantalla de la vista previa; **Ajustar al ancho y al alto** (Ctrl+0) muestra toda la página, por larga que sea"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Vista previa a cualquier anchura",
+      "text": "En la barra superior puedes alternar entre Ajustar a la pantalla, Escritorio, Portátil, Tableta y Teléfono sin perder el nivel de zoom. También puedes introducir el ancho y el alto en sus campos. Arrastra el tirador del borde derecho de la página para ajustar el ancho de 320 a 1920 px. Con el tirador corto situado a la izquierda del marco, al pie de la pantalla, ajustas el alto de 320 a 2400 px. La parte de la página que queda por debajo de la primera pantalla se ve atenuada."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Diseño automático y puntos de ruptura",
+      "text": "Los grupos con disposición automática se reorganizan como en una página web. Si modificas un elemento en el ancho de tableta o de teléfono, el cambio solo afecta a ese ancho: puedes ocultarlo, adelantarlo o retrasarlo, o convertir una fila en una **Fila deslizable** o un **Acordeón**."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Haz adaptable la página",
+      "text": "Un comando convierte una página fija en diseño automático. Si no puede convertirse sin desplazar su diseño, permanece igual y un mensaje lo indica."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Menús que se contraen en móviles",
+      "text": "**Contraer en un menú** convierte una fila de enlaces en un botón de menú a anchuras pequeñas, y **Fijo al desplazarse** mantiene un encabezado o pie en su sitio."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Controles de formulario",
+      "text": "Añade campos de texto, correo electrónico y número, áreas de texto, casillas, botones de opción, listas desplegables y botones. Se exportan como controles de formulario HTML reales con etiquetas, que envían los datos a la dirección indicada en la configuración del sitio. Un **Resultado calculado** muestra el valor de una fórmula que usa los campos numéricos y se actualiza mientras el visitante escribe."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Configuración del sitio web",
+      "text": "Archivo › Configuración del sitio web… define el **Título del sitio**, la dirección, una descripción, la **Imagen para compartir** en las vistas previas de enlaces, el **Favicon** y el idioma. La exportación incluye estos datos en cada página para que el sitio se muestre correctamente en los resultados de búsqueda y al compartir enlaces. **Enviar formularios a** define el destino y permite elegir POST o GET."
+    },
+    {
+      "glyph": "sun-moon",
+      "title": "Colores claros y oscuros",
+      "text": "Un sitio o aplicación exportado sigue la preferencia clara u oscura del visitante e incluye un pequeño interruptor."
+    },
+    {
+      "glyph": "presentation",
+      "title": "Presenta el sitio tal como funcionará",
+      "text": "Presentar muestra las páginas exportadas a pantalla completa: se desplazan, reproducen efectos y siguen enlaces entre páginas. Una aplicación se presenta como prototipo interactivo."
+    },
+    {
+      "glyph": "file-code",
+      "title": "HTML y CSS limpios",
+      "text": "Las páginas adaptables se exportan con flexbox y consultas de medios. Los botones se convierten en enlaces o elementos `<button>`, y las formas simples en CSS en lugar de imágenes."
+    },
+    {
+      "glyph": "globe",
+      "title": "Vídeos, mapas y publicaciones incrustados",
+      "text": "Pega un código de inserción de vídeo, mapa o publicación. Solo se carga desde su sitio al pulsar Vista previa y en el sitio exportado."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Guardar y exportar",
+      "paragraphs": [
+        "La carpeta del sitio es un ZIP con `index.html`, las demás páginas, CSS y JavaScript compartidos, tokens de diseño y las fuentes e imágenes usadas. Los enlaces entre archivos son relativos, así que el sitio funciona tras extraerlo. Un README describe las páginas para un desarrollador o agente de IA.",
+        "El archivo HTML único incluye todos los estilos, scripts, fuentes e imágenes. Cada página pasa a ser una sección y los enlaces entre páginas se convierten en enlaces dentro del archivo.",
+        "Una página exportada se dimensiona con CSS desde el primer renderizado, así que no salta al ejecutarse un script. Las páginas con diseño automático se redistribuyen; las demás se escalan a la ventana. Marca **Diseño exacto** para exportar cada página píxel por píxel."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Los formularios envían datos a algún lugar?",
+      "a": "Solo adonde tú indiques. En Archivo › Configuración del sitio web…, **Enviar formularios a** permite introducir una dirección web o una dirección `mailto:` y elegir el método POST o GET. Los formularios exportados envían los datos allí. Sin dirección no envían nada. GladOffice no ofrece ningún servicio de formularios y el editor nunca envía formularios por sí mismo."
+    },
+    {
+      "q": "¿Puedo diseñar pantallas de aplicaciones móviles?",
+      "a": "Sí. Empieza con una plantilla de aplicación móvil. El selector de anchura ofrece Teléfono pequeño, Teléfono, Teléfono grande y Tableta."
+    },
+    {
+      "q": "¿Puedo editar el HTML después de exportarlo?",
+      "a": "Sí. La exportación es HTML y CSS normales. Puedes abrir los `.html` en la [aplicación Código y texto](apps/text)."
+    }
+  ],
+  "related": ["apps/design", "apps/text", "apps/svg"]
+}

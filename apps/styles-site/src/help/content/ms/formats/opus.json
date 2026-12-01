@@ -1,0 +1,87 @@
+{
+  "title": "Fail OPUS: maksud, cara membuka dan menukarnya | GladOffice",
+  "description": "Opus ialah kodek audio terbuka untuk pertuturan dan muzik, digunakan oleh aplikasi suara dan web. Ketahui isi .opus dan tukar kepada MP3 atau WAV percuma.",
+  "h1": "OPUS",
+  "name": "Audio Opus dalam bekas Ogg",
+  "lead": "Opus ialah kodek terbuka tanpa royalti yang memberikan bunyi baik pada kadar bit rendah. Fail `.opus` ialah fail Ogg yang mengandungi audio Opus, seperti yang sering digunakan untuk mesej suara dan podcast.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.opus`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`audio/ogg`, juga `audio/opus`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "IETF, daripada CELT milik Xiph.Org dan SILK milik Skype"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 6716 (kodek), RFC 7845 (Opus dalam Ogg)"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Audio termampat dengan kehilangan data, sentiasa dinyahkod pada 48 kHz"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail Opus?",
+      "paragraphs": [
+        "Opus menggabungkan pengekod pertuturan dan pengekod muzik serta bertukar antara kedua-duanya. Ia digunakan untuk panggilan internet, mesej suara dan audio web, serta berfungsi baik daripada kadar bit amat rendah untuk pertuturan hingga muzik yang sukar dibezakan daripada asal.",
+        "Dalam fail, Opus disimpan dalam bekas Ogg. Fail boleh dinamakan `.opus` atau `.ogg`; audionya sama."
+      ]
+    },
+    {
+      "h2": "Kandungan fail",
+      "list": [
+        {
+          "text": "Paket `OpusHead` dengan bilangan saluran, kadar sampel asal dan langkau awal: sampel permulaan yang dibuang oleh pemain."
+        },
+        {
+          "text": "Paket `OpusTags` dengan nama pengekod dan tag seperti `TITLE` dan `ARTIST`."
+        },
+        {
+          "text": "Paket Opus sepanjang 2.5 hingga 60 ms setiap satu, dalam halaman Ogg dengan kedudukan pada 48 kHz."
+        }
+      ]
+    },
+    {
+      "h2": "Cara GladOffice mengendalikan Opus",
+      "paragraphs": [
+        "Apl Audio membuka fail `.opus` jika pelayar boleh menyahkodkannya. Jika pelayar mempunyai pengekod Opus, Simpan menulis fail yang disunting sebagai Ogg Opus dengan nama asal `.opus`: stereo, 48 kHz, bingkai 20 ms dan 160 kbit/s melainkan anda memilih kadar bit lain dalam Simpan Sebagai. Pengekod menetapkan bilangan sampel awal untuk dilangkau. Jika tiada pengekod Opus, Simpan menghasilkan WAV dengan nama yang sama.",
+        "Fail › Simpan Sebagai… menyenaraikan format ini sebagai **Audio Ogg Opus (.ogg)**. Fail baharu mendapat sambungan `.ogg`, yang dikenali oleh lebih banyak pemain."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Membuka fail Opus selagi pelayar anda boleh menyahkodnya, serta menyimpan Ogg Opus jika pelayar boleh mengekodnya, atau MP3, WAV, FLAC atau M4A."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kodek", "Kegunaan biasa"],
+    "rows": [
+      {
+        "label": "OPUS",
+        "cells": ["Opus dalam Ogg", "Mesej suara, podcast, audio web"]
+      },
+      {
+        "label": "OGG",
+        "cells": ["Vorbis atau Opus dalam Ogg", "Permainan, perisian bebas, audio terbuka lama"]
+      },
+      {
+        "label": "M4A",
+        "cells": ["AAC dalam MP4", "Muzik pada peranti Apple dan telefon"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["MP3", "Muzik dan pertuturan yang perlu dimainkan di mana-mana"]
+      }
+    ]
+  },
+  "related": ["formats/ogg", "formats/mp3", "formats/aac"]
+}

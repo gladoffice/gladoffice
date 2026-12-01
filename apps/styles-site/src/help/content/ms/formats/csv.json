@@ -1,0 +1,100 @@
+{
+  "title": "Fail CSV: cara membuka atau menukarnya | GladOffice",
+  "description": "CSV ialah teks biasa dengan satu rekod setiap baris dan koma antara medan. Buka CSV besar percuma dalam pelayar, sunting dan simpan sebagai CSV, XLSX atau PDF.",
+  "h1": "CSV",
+  "name": "Nilai dipisahkan koma",
+  "lead": "CSV ialah format jadual paling ringkas: teks biasa, satu baris data setiap baris teks, medan dipisahkan koma. Hampir semua program boleh membaca dan menulisnya.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.csv`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`text/csv`"
+    },
+    {
+      "label": "Piawaian",
+      "value": "RFC 4180 (2005) menerangkan bentuk lazim"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Teks biasa"
+    },
+    {
+      "label": "Kandungan",
+      "value": "Satu jadual nilai, tanpa pemformatan atau formula"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail CSV",
+      "paragraphs": [
+        "Setiap baris teks fail CSV ialah satu baris data, dan koma memisahkan medan. Medan yang mengandungi koma, tanda petik atau pemisah baris diletakkan dalam tanda petik berganda, dan tanda petik di dalamnya ditulis dua kali.",
+        "Tiada piawaian CSV tunggal. RFC 4180 menerangkan bentuk lazim, tetapi program berbeza dari segi pembatas (koma bertitik dalam banyak versi Excel Eropah), set aksara dan penghujung baris."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membaca CSV",
+      "list": [
+        {
+          "text": "Pembatas dikenal pasti untuk anda: koma, koma bertitik atau tab. Baris pertama `sep=;`, yang ditulis oleh Excel, menyatakannya secara langsung."
+        },
+        {
+          "text": "Set aksara dikesan daripada megabait pertama: tanda tertib bait, UTF-8 atau UTF-16, kemudian GB18030, Shift_JIS, Big5, EUC-KR atau Windows-1252."
+        },
+        {
+          "text": "Nombor biasa menjadi nombor. Sifar di hadapan (`007`), tanda `+` dan integer melebihi 15 digit kekal sebagai teks, jadi kod, nombor telefon dan ID terpelihara. Tarikh kekal sebagai teks."
+        },
+        {
+          "text": "Sehingga 1,048,576 baris dan 16,384 lajur boleh dibuka, seperti dalam Excel. Apabila fail lebih panjang, aplikasi membuka baris terawal dan memaklumkannya."
+        }
+      ]
+    },
+    {
+      "h2": "Cara GladOffice menyimpan CSV",
+      "paragraphs": [
+        "Simpan menulis semula fail sebagai CSV: nilai yang dipaparkan pada helaian aktif, dalam UTF-8 dengan tanda tertib bait dan penghujung baris Windows, yang dibaca dengan betul oleh Excel. Jika buku kerja mengandungi lebih daripada nilai biasa (formula, pemformatan, helaian tambahan), aplikasi terlebih dahulu bertanya sama ada hendak mengekalkan CSV atau menyimpan sebagai `.xlsx`.",
+        "Data › Daripada Teks/CSV mengimport CSV ke pilihan semasa buku kerja lain, sehingga 50,000 sel."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Membuka CSV sebagai helaian, menyimpannya semula sebagai CSV, menyimpannya sebagai `.xlsx`, JSON, `.xls` atau `.ods`, serta mengeksport PDF, TSV atau halaman web. Fail › Buka dengan › Kod & Teks menunjukkan teks mentah."
+    },
+    {
+      "app": "text",
+      "text": "Melalui Fail › Buka dengan › Kod & Teks: menyunting teks mentah di sebelah pratonton jadual 2,000 baris pertama (termasuk CSV koma bertitik), membaca pengekodan lama seperti Windows-1252 atau Shift-JIS, dan menukarnya kepada JSON, YAML atau XML dengan Fail › Simpan Sebagai…. Lihat [CSV kepada JSON](convert/csv-to-json)."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pembatas", "Pemformatan dan formula", "Jadual setiap fail"],
+    "rows": [
+      {
+        "label": "CSV",
+        "cells": ["Koma (kadangkala koma bertitik)", "Tidak", "Satu"]
+      },
+      {
+        "label": "TSV",
+        "cells": ["Tab", "Tidak", "Satu"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Tiada, ZIP yang mengandungi XML", "Ya", "Banyak"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mengapakah huruf beraksen saya kelihatan salah apabila saya membuka CSV?",
+      "a": "Fail itu ditulis dalam satu set aksara tetapi dibaca dalam set lain. GladOffice menyemak megabait pertama dan memilih padanan terbaik; apabila set aksara lama mendapat skor yang sama, ia mengutamakan set bagi bahasa antara muka anda, seperti Shift_JIS untuk bahasa Jepun."
+    },
+    {
+      "q": "Bagaimanakah saya membuka CSV yang terlalu besar untuk program hamparan saya?",
+      "a": "Aplikasi Hamparan membuka sehingga 1,048,576 baris setiap helaian. Sebagai panduan, CSV 45 MB dengan sejuta baris memaparkan sel pertamanya selepas 6 hingga 8 saat dalam Chrome."
+    }
+  ],
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
+}

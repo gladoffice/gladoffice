@@ -1,0 +1,87 @@
+{
+  "title": "ODP文件：格式介绍、打开与转换方法 | GladOffice",
+  "description": "ODP是LibreOffice Impress的OpenDocument演示文稿格式。在浏览器中免费打开和编辑，保留为ODP，或转换为PPTX或PDF。",
+  "h1": "ODP",
+  "name": "OpenDocument演示文稿",
+  "lead": "ODP是演示文稿的开放标准格式，也是LibreOffice Impress的默认保存格式。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.odp`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/vnd.oasis.opendocument.presentation`"
+    },
+    {
+      "label": "制定者",
+      "value": "OASIS"
+    },
+    {
+      "label": "文件类型",
+      "value": "XML文件组成的ZIP包"
+    },
+    {
+      "label": "标准",
+      "value": "OASIS OpenDocument、ISO/IEC 26300"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是ODP文件",
+      "paragraphs": [
+        "ODP是OpenDocument格式中的演示文稿部分，该OASIS标准同时也是ISO/IEC 26300。LibreOffice Impress默认使用它，PowerPoint和Keynote也能打开。一些公共机构要求OpenDocument文件，因为它是开放标准。"
+      ]
+    },
+    {
+      "h2": "文件内部有什么",
+      "list": [
+        {
+          "text": "首先存储且不压缩的`mimetype`，指定演示文稿类型。"
+        },
+        {
+          "text": "`content.xml`保存幻灯片，`styles.xml`保存母版页和样式。"
+        },
+        {
+          "text": "`meta.xml`保存标题和作者，`Pictures/`存放图像。"
+        }
+      ]
+    },
+    {
+      "h2": "GladOffice如何打开ODP",
+      "paragraphs": [
+        "[演示文稿应用](apps/slides)通过来自GladOffice自己网站的浏览器版LibreOffice办公文档转换器打开ODP。首次需要时下载约35 MB，只需一次。如果转换器能在你的设备上写入ODP，文件保持为ODP，保存会再次写入`.odp`。否则打开为新的`.pptx`副本，不改变原件。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "通过办公文档转换器打开和编辑演示文稿，保存为ODP，或通过文件 › 另存为保存为PPTX或PPT。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "标准", "默认使用的程序"],
+    "rows": [
+      {
+        "label": "ODP",
+        "cells": ["OASIS、ISO/IEC 26300", "LibreOffice Impress"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["ECMA-376、ISO/IEC 29500", "PowerPoint"]
+      },
+      {
+        "label": "KEY",
+        "cells": ["无，Apple自有格式", "Keynote"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/ppt", "formats/key"],
+  "faq": [
+    {
+      "q": "在GladOffice中编辑ODP会保留所有内容吗？",
+      "a": "不一定。转换器将其变为PowerPoint XML以供编辑，保存时再转回，目前尚不会报告未保留的内容。如果文件重要，请保留原件。"
+    }
+  ]
+}

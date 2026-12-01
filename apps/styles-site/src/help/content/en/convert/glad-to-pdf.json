@@ -1,0 +1,108 @@
+{
+  "title": "Export a GladOffice design to PDF, text selectable | GladOffice",
+  "description": "Save a .glad design, flyer, resume or poster as a PDF with selectable text and clickable links, one page per design page. Free, in your browser, no upload.",
+  "h1": "Export a design as PDF",
+  "lead": "Turn a `.glad` design into a PDF to print, email or upload, with every page in one file and real text you can select.",
+  "app": "design",
+  "why": {
+    "h2": "Why export a design as PDF",
+    "text": "Print shops, job sites and forms ask for PDF. It keeps several pages in one file, prints at the right size and lets the reader select and search the text.",
+    "src": ["general: PDF as a print and exchange format, ISO 32000"]
+  },
+  "steps": [
+    {
+      "title": "Open your design",
+      "text": "Press **Open Design** on this page, then choose File › Open and pick the file.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts editors.design",
+        "packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen"
+      ]
+    },
+    {
+      "title": "Choose PDF",
+      "text": "Press **Export** and pick **PDF**. A design with several pages exports **All** of them unless you pick **Current page**.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte pickFormat (PDFs are usually the whole document)"
+      ]
+    },
+    {
+      "title": "Export",
+      "text": "Set Quality, press **Export**, and choose where to save. Progress shows page by page.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality, 'Exporting page {n}/{total}…'"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Each page at its own size and height, at 96 pixels to the inch, so an A4 or US Letter design prints on its real paper size. A 1080 × 1080 post becomes an 11.25 inch square page.",
+      "src": [
+        "packages/artboard/src/export/pdf.ts pdfPageGeometry, packages/artboard/src/utils/pages.ts pxPerInch",
+        "docs/spec/editors/design.md › PDF and print page size (an A4 design exports at A4: 595.28 × 841.89 pt)"
+      ]
+    },
+    {
+      "text": "Text as real, selectable and searchable text in its own font, subset into the file.",
+      "src": ["packages/artboard/src/export/pdf.ts exportPdf"]
+    },
+    {
+      "text": "Links on elements stay clickable, for example on a resume's email address.",
+      "src": ["packages/artboard/src/export/pdf.ts linkBoxes"]
+    },
+    {
+      "text": "The page's background and every image and shape, as the canvas draws them.",
+      "src": [
+        "packages/artboard/src/export/rasterize.ts mountRenderedPage",
+        "docs/spec/editors.md › Design › Exports"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Each page carries an image of its design under the text; Quality 1x to 3x sets its resolution and the file size.",
+      "src": [
+        "packages/artboard/src/export/pdf.ts scale",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
+      ]
+    },
+    {
+      "text": "Text in a font the PDF cannot embed, or covered by a later element, stays in the image, and the notice names the font.",
+      "src": ["packages/artboard/src/export/pdf.ts exportPdf (covered text, onMissingFonts)"]
+    },
+    {
+      "text": "No crop marks or bleed are added, and colours stay RGB.",
+      "src": ["packages/artboard/src/export/pdf.ts exportPdf"]
+    },
+    {
+      "text": "Animations, videos and embedded players do not play in the PDF.",
+      "src": ["packages/artboard/src/export/rasterize.ts (clips never play)"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Printing at home",
+      "paragraphs": [
+        "File › Print… (Ctrl+P) prints the design with its own preview. You can print all pages, the current page or a range such as `1-3, 5`, in colour, grayscale or black and white."
+      ],
+      "src": ["docs/spec/editors.md › Print"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is the PDF ready for a print shop?",
+      "a": "It has the page at its exact size, but no bleed or crop marks and RGB colours. Ask your print shop whether that is enough, and choose Quality 3x.",
+      "src": [
+        "packages/artboard/src/export/pdf.ts",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
+      ]
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-svg",
+    "convert/pptx-to-pdf",
+    "formats/glad",
+    "formats/pdf"
+  ]
+}

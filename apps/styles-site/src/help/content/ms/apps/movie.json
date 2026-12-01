@@ -1,0 +1,113 @@
+{
+  "title": "Cipta video dengan garis masa, muzik dan kapsyen | GladOffice",
+  "description": "Cipta video pendek daripada adegan dalam pelayar: animasikan teks dan gambar, tambah muzik, kesan bunyi, suara dan kapsyen, eksport MP4, WebM atau GIF.",
+  "h1": "Cipta video beranimasi dengan garis masa dan bunyi",
+  "lead": "Bina video daripada adegan teks, gambar, bentuk dan klip, atur masanya pada garis masa, tambah muzik, kesan bunyi, suara anda dan kapsyen, dan eksport MP4 atau WebM.",
+  "fan": ["webm", "gif", "mp4", "glad", "srt"],
+  "glance": [
+    {
+      "label": "Video baharu",
+      "text": "16:9 pada 1920 × 1080. Selagi adegan pertama masih kosong, anda juga boleh memilih 9:16 atau 1:1. **Lagi** membuka pilihan ubah saiz untuk nisbah 4:5, 4:3 dan 21:9, setiap satunya dalam orientasi potret atau landskap"
+    },
+    {
+      "label": "Tempoh",
+      "text": "Setiap adegan 0.5 s hingga 10 minit, seluruh video paling lama 30 minit"
+    },
+    {
+      "label": "Eksport video",
+      "text": "MP4 atau WebM pada 720p, 1080p atau saiz asal video, 30 atau 60 bingkai sesaat; juga GIF, APNG atau WebP beranimasi"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "clapperboard",
+      "title": "Adegan pada garis masa",
+      "text": "Adegan dimainkan berturut-turut. Seret tepi adegan untuk menetapkan tempohnya dan seret blok untuk menyusun semula. Bar masa setiap unsur menentukan bila unsur itu muncul dan hilang dalam adegan. Walaupun tempohnya sangat singkat, unsur itu tetap dipaparkan pada selang masa yang sama dalam video yang dieksport seperti dalam pratonton."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animasi dan peralihan",
+      "text": "Kesan masuk, penegasan, keluar dan gelung muncul sebagai segmen pada baris setiap unsur, yang boleh diseret untuk mengubah masa. Adegan mendapat peralihan, dan Animasi automatik mengatur masa seluruh adegan untuk anda."
+    },
+    {
+      "glyph": "step-forward",
+      "title": "Bingkai utama",
+      "text": "**Tambah bingkai utama** pada baris elemen menetapkan kedudukan, skala, putaran, kelegapan, kekaburan, kecondongan dan pangkasan pada kedudukan penanda main balik. Setiap bingkai utama mempunyai lengkung peralihannya sendiri. Elemen berubah di antara bingkai utama."
+    },
+    {
+      "glyph": "music",
+      "title": "Muzik, kesan bunyi dan suara",
+      "text": "Tiga trek bunyi: Muzik daripada pustaka muzik atau fail sendiri, Kesan bunyi terbina dalam dan Suara yang dirakam dengan mikrofon, dimuat naik atau dijana daripada teks. Setiap klip mempunyai kelantangan, kesan pudar, gelung dan kelajuan. **Rendahkan muzik semasa pertuturan** merendahkan kelantangan klip muzik semasa seseorang bercakap."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Penceritaan daripada teks",
+      "text": "Pada trek Suara, pilih **+** › **Jana penceritaan daripada teks…** untuk membaca skrip anda menggunakan model pertuturan terbina dalam Kokoro. Pilih satu daripada 8 suara bahasa Cina atau 4 suara bahasa Inggeris dan tetapkan kelajuannya. Tekan **Pratonton** untuk mendengar bahagian awal, kemudian **Jana**. Penceritaan dimasukkan pada kedudukan penanda main balik dengan sari kata yang diselaraskan perkataan demi perkataan."
+    },
+    {
+      "glyph": "captions",
+      "title": "Kapsyen",
+      "text": "Tambah baris sari kata pada trek tersendiri atau import fail `.srt` atau `.vtt`. Anda boleh mengeksportnya dalam kedua-dua format. **Gaya sari kata…** menetapkan fon, saiz dan warna, dengan **Perkataan yang telah disebut** dan **Perkataan seterusnya** untuk menyerlahkan setiap perkataan mengikut giliran. Sari kata dibenamkan secara kekal pada video yang dieksport. **Fail sari kata (.srt)** turut menyimpan fail `.srt` bersebelahan."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Klip video",
+      "text": "Fail video dalam adegan dimainkan secara automatik sepanjang ia kelihatan. Pangkas klip, pisahkannya pada kedudukan penanda main balik dengan S, senyapkannya atau tetapkan kelajuan daripada 0.25× hingga 4×, kelantangan dan kesan pudar. Fail audio yang ditambah dimasukkan ke trek Muzik."
+    },
+    {
+      "glyph": "play",
+      "title": "Pratonton dengan bunyi",
+      "text": "Space memainkan video dari kepala main dengan bunyinya, memaparkan bingkai yang sama seperti eksport."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Templat dengan bunyi",
+      "text": "Mulakan dengan templat video landskap, mudah alih atau cerita. Muzik, kesan bunyi dan kapsyennya turut disertakan."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Komposisi HTML untuk pembangun",
+      "text": "Eksport komposisi HyperFrames (HTML) atau projek Remotion sedia dijalankan untuk terus mengerjakan video sebagai kod."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyimpan dan mengeksport",
+      "paragraphs": [
+        "Eksport mengadun setiap klip, bunyi kesan dan trek muzik menjadi satu trek audio. Pelayar anda mengekodkannya: AAC dalam MP4 jika boleh, atau Opus jika tidak. Jika pelayar tidak dapat mengekod sebarang audio, video disimpan tanpa bunyi dan notis menyatakannya. GIF beranimasi tidak pernah mempunyai bunyi."
+      ]
+    },
+    {
+      "h2": "Had",
+      "list": [
+        {
+          "text": "Bilangan klip bunyi tidak terhad, dengan had 50 MB bagi setiap klip."
+        },
+        {
+          "text": "Tiga lorong bunyi tetap; lorong tidak boleh ditambah, dinamakan semula atau disusun semula."
+        },
+        {
+          "text": "Kelajuan klip turut mengubah picnya; tiada regangan masa."
+        },
+        {
+          "text": "Tiada kekunci kroma. Bingkai utama mengubah kedudukan, skala, putaran, kelegapan, kekaburan, kecondongan dan pangkasan, bukan sifat lain seperti warna."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah ini aplikasi yang sama yang memainkan fail MP4 saya?",
+      "a": "Tidak. Aplikasi ini membuat video baharu dan menyimpannya sebagai projek `.glad`. Untuk memainkan, memotong atau menukar fail video sedia ada, buka dalam [Video](apps/video), yang memainkan fail."
+    },
+    {
+      "q": "Bolehkah saya membuka MP4 dan mengeditnya di sini?",
+      "a": "Bukan sebagai fail tersendiri. Letakkan MP4 pada adegan sebagai klip, kemudian pangkas, pisah dan lajukan di sana. Eksport ialah video baharu; MP4 anda tidak diubah."
+    },
+    {
+      "q": "Apakah yang dimuat turun oleh ciri penceritaan daripada teks, dan bahasa apakah yang dituturkannya?",
+      "a": "Ciri ini bertutur dalam bahasa Cina dan Inggeris. Perkataan Inggeris dalam skrip bahasa Cina disebut dalam bahasa Inggeris. Pada penggunaan pertama, dialog menunjukkan muat turun kira-kira 60 MB daripada laman GladOffice, iaitu model pertuturan dan data sebutan. Fail kekal dalam pelayar untuk kegunaan kemudian dan setiap suara tambahan menambah kira-kira 0.5 MB. Ciri ini berjalan pada peranti, jadi ia tidak memerlukan pembantu AI atau kunci penyedia."
+    }
+  ],
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
+}

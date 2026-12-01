@@ -1,0 +1,133 @@
+{
+  "title": "Audio kostenlos bearbeiten, offline und ohne Upload | GladOffice",
+  "description": "Audio im Browser schneiden, kürzen, aufnehmen, säubern und mischen. Marken und Sprache. MP3, WAV, M4A, FLAC, OGG öffnen; MP3, WAV, FLAC, M4A speichern.",
+  "h1": "Ton im Browser bearbeiten, aufnehmen und konvertieren",
+  "lead": "Schneiden und kürzen Sie Aufnahmen, entfernen Sie Rauschen, passen Sie die Lautheit an, mischen Sie Spuren und speichern Sie als MP3, WAV, FLAC, M4A oder Ogg Opus.",
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
+  "glance": [
+    {
+      "label": "Öffnet Videoton",
+      "text": "Den Ton einer `mp4`-, `webm`-, `mov`- oder `m4v`-Datei über Datei › Öffnen mit › Audio"
+    },
+    {
+      "label": "Neues Dokument",
+      "text": "Leeres Stereodokument mit 48 kHz, als WAV gespeichert"
+    },
+    {
+      "label": "Wird bei Bedarf geladen",
+      "text": "Die MP3-, FLAC-, M4A- und Ogg-Encoder werden erst beim Speichern im jeweiligen Format geladen"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scissors",
+      "title": "Ausschneiden, kopieren, einfügen, kürzen und anfügen",
+      "text": "Ziehen Sie auf einer Spur, um einen Zeitabschnitt auszuwählen. Für die Auswahl stehen Ausschneiden, Kopieren, Einfügen, Löschen, Kürzen (nur die Auswahl behalten), Am Cursor teilen und Stummschalten zur Verfügung. „Anfügen“ hängt eine weitere Audiodatei ans Spurende und passt bei Bedarf deren Abtastrate an die des Dokuments an."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Wellenform mit Zoom",
+      "text": "Jede Spur zeigt ihre Wellenform unter einem Zeitlineal. Neben den Wiedergabesteuerungen stehen die Gesamtlänge sowie Anfang, Ende und Dauer der Auswahl. Vergrößern oder verkleinern Sie die Ansicht, wählen Sie **Alles einpassen** oder drehen Sie bei gedrückter Strg-Taste das Mausrad. Sie können die Auswahl abspielen, pausieren oder in Schleife wiedergeben."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Menü „Effekte“",
+      "text": "Verstärkung, Normalisieren, Einblenden, Ausblenden, Überblenden, Fünfband-EQ, Kompressor, Limiter, Hall, Echo, Hoch- und Tiefpassfilter, Entknacksen, Stereo in Mono, Kanäle tauschen, Balance, Geschwindigkeit ändern, Lautstärkehüllkurve und Umkehren wirken auf die Auswahl oder die ganze Spur. Jeder Effekt bietet eine Vorschau und lässt sich in einem Schritt rückgängig machen."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Gesprochenen Text einfügen",
+      "text": "**Bearbeiten › Sprache einfügen…** erzeugt aus eingegebenem Text mit dem integrierten Sprachmodell Kokoro einen Sprachclip am Cursor. Wählen Sie eine von 12 Stimmen (8 chinesische, 4 englische, darunter eine britische) und ein Tempo von 0,5× bis 2×. Mit **Vorschau** hören Sie den ersten Satz, mit **Einfügen** übernehmen Sie den Clip. Englische Wörter in chinesischem Text werden englisch ausgesprochen."
+    },
+    {
+      "glyph": "volume-2",
+      "title": "Lautheit angleichen",
+      "text": "Bringen Sie eine Aufnahme auf eine Ziellautheit in LUFS von -36 bis -6, gemessen mit Gating nach ITU-R BS.1770. Der Standardzielwert ist -16 LUFS."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Rauschunterdrückung",
+      "text": "Wählen Sie einen Abschnitt mit ausschließlich Hintergrundrauschen, erstellen Sie daraus ein Rauschprofil und reduzieren Sie dieses Rauschen in der Aufnahme um 6 bis 48 dB."
+    },
+    {
+      "glyph": "timer",
+      "title": "Tempo, Tonhöhe und Stille",
+      "text": "„Tempo“ ändert die Geschwindigkeit von 50 bis 200 Prozent ohne Tonhöhenänderung. „Tonhöhe“ verschiebt sie um bis zu 12 Halbtöne nach oben oder unten. „Stille entfernen“ schneidet leise Passagen heraus, die länger als die eingestellte Dauer sind."
+    },
+    {
+      "glyph": "mic",
+      "title": "Vom Mikrofon aufnehmen",
+      "text": "Aufnehmen legt eine neue Spur am Cursor an und zeigt während der Aufnahme eine Pegelanzeige. Der Browser fragt erst nach dem Mikrofon, wenn Sie Aufnehmen drücken."
+    },
+    {
+      "glyph": "layers",
+      "title": "Spuren und Ducking",
+      "text": "Fügen Sie Spuren hinzu, importieren Sie Audio in eine Spur und stellen Sie Lautstärke, Stumm und Solo je Spur ein. Ducking senkt die anderen Spuren ab, während eine Sprachspur klingt, mit Einstellungen für Stärke, Attack und Release."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Marken",
+      "text": "**Bearbeiten › Marke hinzufügen** (Strg+B) markiert auf einem Streifen unter dem Zeitlineal die Cursorposition oder benennt die Auswahl als Bereich. Ziehen Sie eine Marke zum Verschieben; mit Enter oder F2 benennen Sie sie um. **Markierte Bereiche exportieren** speichert jeden Bereich als eigene WAV-Datei in einem gemeinsamen ZIP."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Integrierte Soundeffekte",
+      "text": "Unter **Soundeffekte** finden Sie 101 integrierte Klänge samt Dauer. Spielen Sie einen zur Probe ab oder wählen Sie ihn aus, um ihn als Clip am Cursor einzufügen. Das lässt sich in einem Schritt rückgängig machen. **Soundeffektbibliothek…** öffnet die durchsuchbare Bibliothek mit acht Kategorien."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Zwischen Formaten konvertieren",
+      "text": "Öffnen Sie eine Datei und wählen Sie Datei › Speichern unter, um sie als WAV, FLAC, MP3, M4A oder Ogg Opus zu speichern. „Speichern unter“ erstellt eine Kopie. Der Tab behält seine Datei und sein Format, damit das nächste Speichern Ihr verlustfreies Original nicht überschreibt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Speichern und exportieren",
+      "list": [
+        {
+          "text": "**WAV**: unkomprimiertes PCM mit 16 oder 24 Bit, allen Kanälen und der Abtastrate des Dokuments. Nur dieses Format erhält Marken als Cue-Punkte, die andere Audioeditoren lesen können."
+        },
+        {
+          "text": "**FLAC**: verlustfrei mit 16 oder 24 Bit. Beim Speichern bleibt die Bittiefe der geöffneten Datei erhalten; unter „Speichern unter“ steht sie an erster Stelle."
+        },
+        {
+          "text": "**MP3**: Stereo mit 32, 44,1 oder 48 kHz. Unter „Speichern unter“ wählen Sie eine Bitrate zwischen 96 und 320 kbit/s. Voreingestellt sind 192."
+        },
+        {
+          "text": "**M4A**: AAC-LC mit 192 kbit/s, Mono oder Stereo, bei 44.1 oder 48 kHz."
+        },
+        {
+          "text": "MP3 und M4A mit anderer Abtastrate werden auf 48 kHz umgerechnet."
+        },
+        {
+          "text": "**Ogg Opus**: Stereo mit 48 kHz. Unter „Speichern unter“ wählen Sie eine Bitrate zwischen 64 und 256 kbit/s. Voreingestellt sind 160."
+        },
+        {
+          "text": "Kein Format erhält Titel, Interpret, Album oder Coverbild: Die App schreibt nur den Ton. Eine Datei, die Sie ohne Änderungen öffnen und speichern, wird unverändert samt Tags zurückgeschrieben."
+        },
+        {
+          "text": "Gespeichert wird der hörbare Mix: Stummgeschaltete Spuren entfallen; ist Solo aktiv, entfallen alle Spuren ohne Solo. Die App nennt die Anzahl der ausgelassenen Spuren."
+        }
+      ]
+    },
+    {
+      "h2": "Browserunterstützung",
+      "paragraphs": [
+        "Die App Audio öffnet Dateien mit dem browserinternen Decoder. WAV liest sie dagegen selbst. Kann der Browser eine Datei nicht dekodieren, erscheint „Dieser Browser kann“ mit dem Dateinamen und „nicht dekodieren.“",
+        "M4A und Ogg Opus werden mit dem WebCodecs-Audioencoder des Browsers geschrieben. Kann er ein Format nicht schreiben, etwa M4A in Firefox oder in Chrome unter Linux, fehlt es unter „Speichern unter“. WAV, FLAC und MP3 bleiben verfügbar.",
+        "„Sprache einfügen“ nutzt WebAssembly und funktioniert daher in allen aktuellen Browsern. Beim ersten Mal werden das Sprachmodell (42 MB), die chinesischen und englischen Aussprachedaten und eine Stimme von der GladOffice-Website geladen. Der Dialog zeigt die Größe vorab. Weitere Stimmen (je etwa 0,5 MB) werden bei der ersten Auswahl geladen. Danach bleiben die Dateien im Browser und funktionieren offline."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Was passiert, wenn ich eine Datei speichere, die die App nicht zurückschreiben kann?",
+      "a": "Eine AAC-Datei oder ein vom Browser nicht codierbares Format wird als ungespeicherte WAV-Datei gleichen Namens geöffnet. Das Original bleibt unverändert. Bei Ogg Vorbis oder M4A mit ALAC, FLAC oder Opus öffnet sich stattdessen „Speichern unter“ mit Ogg Opus bzw. M4A. Ein Hinweis erklärt die Änderung."
+    },
+    {
+      "q": "Brauche ich für „Sprache einfügen“ einen Schlüssel für einen KI-Anbieter?",
+      "a": "Nein. Das Sprachmodell gehört zu GladOffice und läuft auf Ihrem Gerät. „Sprache einfügen“ versendet Ihren Text nie. Der separate KI-Assistent benötigt Ihren eigenen Anbieterschlüssel und bleibt verborgen, bis Sie ihn eingerichtet haben."
+    }
+  ],
+  "related": ["apps/music", "apps/video", "apps/movie"]
+}

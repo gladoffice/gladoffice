@@ -1,0 +1,79 @@
+{
+  "title": "Soubor XLSB: binární sešit Excel a jeho otevření | GladOffice",
+  "description": "XLSB je binární formát sešitů Excel pro velké a rychlé soubory. Otevřete .xlsb zdarma v prohlížeči jako novou kopii XLSX s hodnotami a vzorci.",
+  "h1": "XLSB",
+  "name": "Binární sešit Excel",
+  "lead": "XLSB je formát sešitů Excel 2007 a novějších, který ukládá listy jako binární záznamy místo XML. V Excelu se otevírá a ukládá rychleji, zejména u velkých souborů.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.xlsb`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.ms-excel.sheet.binary.macroEnabled.12`"
+    },
+    {
+      "label": "Autor",
+      "value": "Microsoft"
+    },
+    {
+      "label": "První vydání",
+      "value": "2007, s Excel 2007"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Archiv ZIP s binárními částmi včetně `xl/workbook.bin`"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor XLSB",
+      "paragraphs": [
+        "XLSB používá stejný balíček ZIP jako [XLSX](formats/xlsx), ale listy, sdílené řetězce a styly jsou binární záznamy (BIFF12) místo XML. Soubory bývají menší a Excel je čte rychleji. Může obsahovat makra.",
+        "XLSB čte méně programů než XLSX. Používejte ho pro velké sešity, které zůstávají v Excelu; pro sdílení použijte XLSX."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice otevírá XLSB",
+      "paragraphs": [
+        "Aplikace Tabulka přečte soubor `.xlsb` a otevře ho jako novou kopii `.xlsx`. Každý list se přenese s názvem, hodnotami, vzorci a formáty dat. Jiné formátování, grafy a obrázky se nepřenesou. Původní soubor zůstane beze změny a první Uložit se zeptá, kam umístit nový `.xlsx`.",
+        "GladOffice neumí ukládat ve formátu `.xlsb`."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Otevírá `.xlsb` jako novou kopii `.xlsx` s hodnotami, vzorci a formáty dat. `.xlsb` neukládá."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Buňky uložené jako", "Čtou"],
+    "rows": [
+      {
+        "label": "XLSB",
+        "cells": ["Binární záznamy", "Excel a některé další programy"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["XML", "Excel a většina tabulkových programů"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["Binární záznamy v jednom souboru", "Excel a většina tabulkových programů"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Proč se XLSB neotevírá přes převodník dokumentů jako XLS?",
+      "a": "Sestavení LibreOffice používané GladOffice nemá filtr XLSB, takže `.xlsb` vždy prochází jednodušší čtečkou."
+    },
+    {
+      "q": "Spouštějí se makra v souboru XLSB?",
+      "a": "Ne. GladOffice makra nikdy nespouští a kopie `.xlsx` je nezachovává."
+    }
+  ],
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
+}

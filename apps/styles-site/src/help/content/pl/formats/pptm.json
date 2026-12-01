@@ -1,0 +1,77 @@
+{
+  "title": "Plik PPTM: PowerPoint z makrami, otwieranie i edycja | GladOffice",
+  "description": "PPTM to prezentacja PowerPoint mogąca zawierać makra VBA. Poznaj zawartość; otwieraj, edytuj i zapisuj PPTM bezpłatnie w przeglądarce z zachowaniem typu.",
+  "h1": "PPTM",
+  "name": "Prezentacja PowerPoint z obsługą makr",
+  "lead": "PPTM to PPTX mogący także zawierać makra VBA. PowerPoint używa osobnego rozszerzenia, aby było widać, że prezentacja zawiera kod.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.pptm`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/vnd.ms-powerpoint.presentation.macroEnabled.12`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Pierwsze wydanie",
+      "value": "2007, wraz z PowerPoint 2007"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Pakiet ZIP części XML oraz część projektu VBA"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik PPTM",
+      "paragraphs": [
+        "Od PowerPoint 2007 prezentacja z makrami musi być zapisana jako PPTM, a zwykły [PPTX](formats/pptx) nie może ich zawierać. Slajdy, wzorce i multimedia są przechowywane tak samo. Makra znajdują się w dodatkowej części `ppt/vbaProject.bin`."
+      ]
+    },
+    {
+      "h2": "Jak GladOffice obsługuje PPTM",
+      "paragraphs": [
+        "[Aplikacja Prezentacja](apps/slides) otwiera plik PPTM tak jak PPTX i nigdy nie uruchamia jego makr. Na karcie pozostaje nazwa z rozszerzeniem `.pptm`. Polecenia Zapisz i Zapisz jako zachowują typ z obsługą makr, więc rozszerzenie prezentacji nie zmienia się samoczynnie na `.pptx`. Jeśli w oknie Zapisz jako wybierzesz `.pptx` lub inny typ niż PPTM, makra zostaną pominięte. Przed zapisem zobaczysz komunikat: „Makra nie są zapisywane w tym formacie.”"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Otwiera, edytuje i prezentuje slajdy oraz zapisuje jako PPTM z makrami. Eksportuje PDF, obrazy, wideo i HTML."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Zawiera makra", "Otwiera się jako"],
+    "rows": [
+      {
+        "label": "PPTM",
+        "cells": ["Tak", "Prezentacja"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["Nie", "Prezentacja"]
+      },
+      {
+        "label": "PPSX",
+        "cells": ["Nie", "Pokaz slajdów"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Czy GladOffice uruchamia makra w PPTM?",
+      "a": "Nie. GladOffice nie ma silnika VBA. Makra pozostają w pliku, więc nadal działają po ponownym otwarciu w PowerPoint."
+    },
+    {
+      "q": "Czy PPTM jest niebezpieczny?",
+      "a": "Makra są programami, więc otwieraj PPTM w PowerPoint tylko od zaufanych osób i pozostaw makra wyłączone, gdy PowerPoint zapyta. Podgląd w GladOffice nie uruchamia makr."
+    }
+  ],
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
+}

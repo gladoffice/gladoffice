@@ -1,0 +1,93 @@
+{
+  "title": "GIF-bestand: wat het is en hoe je het maakt of omzet | GladOffice",
+  "description": "GIF is het oude afbeeldingsformaat voor kleine animaties, beperkt tot 256 kleuren. Lees de beperkingen en maak of converteer GIF gratis in je browser.",
+  "h1": "GIF",
+  "name": "Graphics Interchange Format",
+  "lead": "GIF is een afbeeldingsformaat uit de jaren tachtig dat nog wordt gebruikt voor korte, herhalende animaties.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.gif`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`image/gif`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "CompuServe"
+    },
+    {
+      "label": "Eerste uitgave",
+      "value": "1987; de huidige versie, GIF89a, in 1989"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Verliesvrije paletafbeelding met LZW-compressie, één of meer frames"
+    },
+    {
+      "label": "Standaard",
+      "value": "GIF89a"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een GIF-bestand is",
+      "paragraphs": [
+        "Een GIF slaat elke pixel op als een nummer in een palet van maximaal 256 kleuren en comprimeert die nummers zonder verlies. Afbeeldingen met weinig vlakke kleuren blijven scherp en klein. Foto's verliezen kleuren en tonen kleurbanden of puntjes (dithering).",
+        "GIF89a voegde frames met een vertraging, een herhalingsaantal en één transparante paletkleur toe. Daardoor werd GIF het formaat voor korte animaties, hoewel videoformaten en geanimeerde WebP tegenwoordig veel kleinere bestanden maken."
+      ]
+    },
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "Maximaal 256 kleuren per frame."
+        },
+        {
+          "text": "Transparantie is per pixel aan of uit: geen zachte randen, dus een uitgeknipt object op een donkere pagina kan een lichte rand tonen."
+        },
+        {
+          "text": "Framevertragingen worden in honderdsten van een seconde geteld."
+        }
+      ]
+    },
+    {
+      "h2": "Wat de Afbeelding-app met GIF doet",
+      "paragraphs": [
+        "Een stilstaande GIF opent als één afbeelding. Een geanimeerde GIF opent als frames in een strook onder het canvas. Elk frame bevat de volledige afbeelding van dat moment, met een eigen vertraging. Het aantal herhalingen blijft behouden. Speel de animatie af, wijzig een vertraging, orden frames opnieuw, voeg ze toe of verwijder ze. Schakel eventueel Uienhuid in om de aangrenzende frames te zien. Bestand › Lagen exporteren als afbeeldingen… bewaart de frames als `frame-001.png`, `frame-002.png`, enzovoort, in één ZIP.",
+        "Opslaan als GIF vraagt om het aantal kleuren (256 tot 16 per frame) en dithering. Met **Oorspronkelijke timing gebruiken** behoudt een animatie de vertraging van elk frame. Zet de optie uit om met **Framevertraging** één vertraging voor alle frames in te stellen. GIF rondt vertragingen af op honderdsten van seconden. Ook een afbeelding met meerdere zichtbare lagen en zonder frames wordt als animatie opgeslagen, met één frame per laag, van onder naar boven. Elk frame wordt boven op de vorige getekend. Transparantie staat per pixel aan of uit."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opent een geanimeerde GIF als frames met hun vertraging, speelt ze af, laat je ze bewerken en slaat de GIF op met behoud van de timing en het aantal herhalingen."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Kleuren", "Transparantie", "Animatie"],
+    "rows": [
+      {
+        "label": "GIF",
+        "cells": ["Tot 256 per frame", "Aan of uit", "Ja"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Miljoenen", "Vloeiend", "Alleen als APNG"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["Miljoenen", "Vloeiend", "Ja"]
+      }
+    ]
+  },
+  "related": ["formats/png", "formats/webp", "formats/mp4"],
+  "faq": [
+    {
+      "q": "Kan ik de snelheid van de animatie wijzigen?",
+      "a": "Ja. Onder elk frame in de strook staat de vertraging in ms. **Vertraging instellen** geeft de geselecteerde frames in één keer dezelfde vertraging. De **Snelheid** van het voorbeeld (0,5×, 1× of 2×) verandert alleen hoe snel het voorbeeld afspeelt tijdens het bewerken. Het bestand behoudt de ingestelde vertragingen."
+    }
+  ]
+}

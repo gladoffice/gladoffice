@@ -1,0 +1,92 @@
+{
+  "title": "Arquivo VCF: o que é vCard e como abrir ou converter | GladOffice",
+  "description": "VCF contém contatos no formato vCard. Abra VCF grátis no navegador, veja nomes, telefones, e-mails e fotos e exporte para CSV ou Excel.",
+  "h1": "VCF",
+  "name": "vCard",
+  "lead": "VCF contém cartões de contato em vCard: nomes, telefones, e-mails, endereços e às vezes foto. Celulares e agendas usam para compartilhar e fazer backup de contatos.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.vcf`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`text/vcard` (arquivos antigos também `text/x-vcard`)"
+    },
+    {
+      "label": "Criado por",
+      "value": "Consórcio versit, depois IETF"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Texto simples: blocos `BEGIN:VCARD` e `END:VCARD` de linhas `NAME:value`"
+    },
+    {
+      "label": "Versões",
+      "value": "2.1, 3.0 (RFC 2426) e 4.0 (RFC 6350)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo VCF",
+      "paragraphs": [
+        "Ao compartilhar um contato do celular ou exportar uma agenda do Google Contacts, Apple Contacts ou Outlook, geralmente você obtém VCF. Um arquivo pode conter um cartão ou milhares, um após outro.",
+        "Celulares antigos costumam gravar vCard 2.1 com texto quoted-printable em um conjunto de caracteres indicado. Programas recentes gravam 3.0 ou 4.0 em UTF-8."
+      ]
+    },
+    {
+      "h2": "O que um cartão contém",
+      "list": [
+        {
+          "text": "`FN` e `N`: nome completo e suas partes."
+        },
+        {
+          "text": "`TEL`, `EMAIL` e `ADR`, cada um com tipos como residencial, comercial ou celular."
+        },
+        {
+          "text": "`ORG`, `TITLE`, `BDAY`, `NOTE` e `URL`."
+        },
+        {
+          "text": "`PHOTO`: imagem armazenada no cartão como base64 ou link para imagem externa."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "calendar",
+      "text": "Mostra contatos em lista com painel de detalhes e fotos armazenadas e salva como CSV ou XLSX, uma linha por contato."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Campos", "Abre em"],
+    "rows": [
+      {
+        "label": "VCF",
+        "cells": ["Campos fixos de contato com tipos", "Celulares, programas de e-mail e contatos"]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "Colunas variam conforme o programa exportador",
+          "Planilhas, importadores de contatos"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Quaisquer colunas", "Programas de planilha"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Fotos dos contatos são mostradas?",
+      "a": "Sim, quando armazenadas no cartão. Uma foto apenas vinculada a outro site não é buscada. Fotos não são gravadas no CSV ou XLSX."
+    },
+    {
+      "q": "Por que os acentos ficam errados em VCF antigo?",
+      "a": "O app Agenda e contatos decodifica texto quoted-printable vCard 2.1 no conjunto de caracteres indicado no cartão, então acentos geralmente ficam corretos. Sem conjunto indicado, lê UTF-8."
+    }
+  ],
+  "related": ["formats/ics", "formats/csv", "formats/xlsx"]
+}

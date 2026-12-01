@@ -1,0 +1,95 @@
+{
+  "title": "Plik YAML: czym jest, otwieranie i konwersja | GladOffice",
+  "description": "YAML to format konfiguracji oparty na wcięciach. Otwieraj .yaml i .yml z kolorowaniem oraz konwertuj na JSON, TOML, XML lub CSV w przeglądarce.",
+  "h1": "YAML",
+  "name": "YAML Ain't Markup Language",
+  "lead": "YAML zapisuje dane jako wcięte wiersze `key: value` i listy `- item`. Służy do konfiguracji, ponieważ jest czytelny i dopuszcza komentarze.",
+  "facts": [
+    {
+      "label": "Rozszerzenia",
+      "value": "`.yaml`, `.yml`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/yaml`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Clark Evans, Ingy döt Net i Oren Ben-Kiki, pierwsza propozycja w 2001"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Zwykły tekst o strukturze wyznaczanej wcięciami"
+    },
+    {
+      "label": "Standard",
+      "value": "YAML 1.2"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik YAML",
+      "paragraphs": [
+        "Wcięcia ze spacji pokazują, co do czego należy; tabulatory nie są dozwolone jako wcięcia. Tekst często nie wymaga cudzysłowów, `#` rozpoczyna komentarz, a `---` rozdziela kilka dokumentów w jednym pliku. Każdy plik JSON jest też poprawnym YAML 1.2.",
+        "Potoki CI (GitHub Actions, GitLab CI), Docker Compose, Kubernetes, Ansible i wiele generatorów stron statycznych odczytują YAML. Metadane na początku pliku Markdown zwykle też są w YAML."
+      ]
+    },
+    {
+      "h2": "Co aplikacja Kod i tekst robi z YAML",
+      "list": [
+        {
+          "text": "Koloruje klucze, wartości, komentarze i znaczniki dokumentów."
+        },
+        {
+          "text": "Plik › Zapisz jako… konwertuje plik na JSON, TOML, XML lub CSV. Parser YAML ładuje się dopiero przy konwersji, a plik, którego nie da się przeanalizować, nie jest zapisywany; wiersz stanu pokazuje komunikat z numerem wiersza."
+        },
+        {
+          "text": "Plik `.yml` zachowuje `.yml` przy zapisie jako YAML; pliki po konwersji używają UTF-8 z końcami wierszy LF."
+        },
+        {
+          "text": "W pliku Markdown metadane YAML między wierszami `---` są pomijane w podglądzie."
+        }
+      ]
+    },
+    {
+      "h2": "Co zachowuje konwersja",
+      "paragraphs": [
+        "Dane są zachowywane: klucze, listy, tekst, liczby, true, false i null. Komentarze i pierwotny układ nie, ponieważ plik jest odczytywany do danych i ponownie zapisywany. CSV wymaga listy rekordów, a TOML nie ma null, więc wartości null są w nim pomijane."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Otwiera i zapisuje z kolorowaniem składni."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Komentarze", "Struktura", "Typowe użycie"],
+    "rows": [
+      {
+        "label": "YAML",
+        "cells": ["Tak", "Wcięcia", "Potoki CI, Kubernetes, Ansible"]
+      },
+      {
+        "label": "JSON",
+        "cells": ["Nie", "Nawiasy i cudzysłowy", "Internetowe API, dane aplikacji"]
+      },
+      {
+        "label": "TOML",
+        "cells": ["Tak", "Sekcje w nawiasach kwadratowych", "Ustawienia projektu, np. `Cargo.toml`"]
+      },
+      {
+        "label": "INI",
+        "cells": ["Tak", "Sekcje i wiersze key = value", "Starsze ustawienia Windows i aplikacji"]
+      }
+    ]
+  },
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini"],
+  "faq": [
+    {
+      "q": "Czy Kod i tekst sprawdza YAML podczas pisania?",
+      "a": "Nie. Koloruje składnię, ale nie sprawdza jej poprawności; plik jest analizowany dopiero przy zapisie w innym formacie."
+    }
+  ]
+}

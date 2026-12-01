@@ -1,0 +1,120 @@
+{
+  "title": "Edytuj PowerPoint za darmo online i offline | GladOffice",
+  "description": "Otwieraj, edytuj i prezentuj PPTX, PPT, ODP i Keynote w przeglądarce. Notatki, widok prezentera, animacje, eksport PDF i wideo. Bez wysyłania.",
+  "h1": "Twórz, edytuj i prezentuj slajdy w przeglądarce",
+  "lead": "Otwieraj PowerPoint, OpenDocument i Keynote, edytuj, prezentuj z notatkami, eksportuj PDF, obrazy, wideo lub stronę internetową.",
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
+  "glance": [
+    {
+      "label": "Zapisz jako",
+      "text": "Plik PowerPoint zachowuje swój typ (`.pptx`, `.pptm` lub `.ppsx`); `.ppt` i `.odp` są dostępne przez konwerter biurowy"
+    },
+    {
+      "label": "Starsze formaty",
+      "text": "`.ppt`, `.odp` i `.key` otwierają się przez konwerter biurowy, około 35 MB, pobierany przy pierwszej potrzebie"
+    },
+    {
+      "label": "Szablony",
+      "text": "Gotowe szablony prezentacji w panelu Szablony; karta Prezentacja na stronie głównej pokazuje ich liczbę"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-check",
+      "title": "Zapisuje do oryginalnego pliku",
+      "text": "Przy zapisie `.pptx` niezmienione slajdy i obiekty zachowują dokładne bajty. Wzorce, układy, motyw, wykresy, SmartArt, multimedia i obiekty osadzone przetrwają otwarcie i ponowny zapis."
+    },
+    {
+      "glyph": "panel-left",
+      "title": "Panel slajdów i notatki prelegenta",
+      "text": "Numerowane miniatury są po lewej; przeciągaj je, aby zmieniać kolejność, powielać lub usuwać slajdy. Panel pod slajdem zawiera notatki prelegenta, zapisywane wraz z prezentacją."
+    },
+    {
+      "glyph": "presentation",
+      "title": "Widok prezentera",
+      "text": "Prezentuj pokazuje bieżący i następny slajd, notatki, numer slajdu i upływ czasu, a publiczność widzi slajdy w drugim oknie."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Pióro, laser i pusty ekran",
+      "text": "Podczas pokazu rysuj piórem po slajdzie, wskazuj wskaźnikiem laserowym lub wygaszaj ekran klawiszem B lub W. Możesz też ćwiczyć chronometraż i tworzyć pokazy niestandardowe."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animacje, przejścia i Przekształcanie",
+      "text": "Dodawaj animacje wejścia, wyróżnienia, wyjścia i ścieżki ruchu, przejścia stron oraz Przekształcanie, które przenosi pasujące obiekty z jednego slajdu na następny."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabele, wykresy, SmartArt i równania",
+      "text": "Wstawiaj tabele i wykresy, diagramy SmartArt, np. Proces podstawowy i Schemat organizacyjny, oraz równania wpisane w LaTeX."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Wzorzec slajdów i układy",
+      "text": "Przycisk **Wzorzec slajdów** na pasku stanu pokazuje wzorzec i jego układy zamiast slajdów. Po zamknięciu wzorca slajdy odzwierciedlają zmiany. Polecenie Zapisz jako szablon zachowuje wygląd prezentacji w sekcji Moje szablony."
+    },
+    {
+      "glyph": "film",
+      "title": "Wideo i animowany GIF",
+      "text": "Eksportuj prezentację do MP4 lub WebM. Animacje i przejścia odtwarzają się jak w pokazie slajdów, a ścieżka dźwiękowa zawiera dźwięki prezentacji, muzykę w tle i dźwięk klipów. Animowane GIF, APNG i WebP zachowują ruch, ale nie dźwięk."
+    },
+    {
+      "glyph": "file-text",
+      "title": "Materiały informacyjne i obrazy slajdów",
+      "text": "Eksportuj **Materiały dla uczestników (Word)**, aby otrzymać `.docx` z obrazem każdego slajdu obok jego notatek. PNG lub JPG wszystkich slajdów trafia do jednego ZIP z numerowanymi obrazami. Zobacz [PowerPoint na materiały Word](convert/pptx-to-docx)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Drukowanie materiałów i stron notatek",
+      "text": "Drukuj pełne slajdy, strony notatek, konspekt lub materiały z 1, 2, 3, 4, 6 lub 9 slajdami na arkusz."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Obrazy, komentarze oraz znajdowanie i zamienianie",
+      "text": "Dodawaj komentarze do slajdów oraz wyszukuj i zamieniaj tekst w prezentacji. Na pasku narzędzi obrazu polecenie **Usuń tło** zawiera opcję Usuń jednym kliknięciem, która wykrywa obiekt za pomocą U²-Net, modelu AI działającego na urządzeniu (około 5 MB pobieranych raz z witryny GladOffice). **Edytuj obraz** otwiera [aplikację Obraz](apps/image) nad slajdem."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Sprawdzanie i usuwanie ukrytych danych",
+      "text": "**Plik › Inspekcja dokumentu…** pokazuje, co oprócz slajdów zawiera plik programu PowerPoint: dane autora i inne właściwości, komentarze, ukryte slajdy, notatki prelegenta, niestandardowy kod XML i informacje o lokalizacji zapisane w zdjęciach. Przed wysłaniem prezentacji zaznacz elementy do usunięcia i kliknij Usuń. Ukryty slajd zostanie usunięty tylko wtedy, gdy go zaznaczysz."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Podlinkowane obrazy nie są wczytywane",
+      "text": "Otwarcie prezentacji niczego nie pobiera z innych witryn, nawet obrazów i filmów wskazanych tylko linkami."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Otwieranie plików PowerPoint",
+      "paragraphs": [
+        "`.pptx` otwiera się od razu w edytorze. Jeśli po imporcie coś wygląda nieco inaczej, pasek nad slajdami o tym informuje, a **Szczegóły** wyliczają zmiany według slajdów. Wymienione są też czcionki bez dostępnego kroju. Calibri, Cambria, Arial, Times New Roman i Courier New są rysowane krojami o tych samych wymiarach.",
+        "Obiekty jeszcze nieedytowalne, np. niektóre wykresy, SmartArt bez zapisanego rysunku i obiekty osadzone, są pokazywane jako zapisany obraz i zachowywane bajt w bajt przy zapisie."
+      ]
+    },
+    {
+      "h2": "Zapisywanie i eksport",
+      "paragraphs": [
+        "Nowa prezentacja zapisuje się jako `.glad`, format GladOffice zachowujący wszystko, co potrafi edytor. Prezentacja otwarta z PowerPoint zapisuje się jako PowerPoint. Zawsze możesz wyeksportować drugi format: PowerPoint przez Plik › Eksportuj projekt lub **Plik projektu** dla `.glad`.",
+        "Niektóre funkcje istnieją tylko w `.glad`, np. grubości czcionek inne niż zwykła i pogrubiona oraz animacja maszyny do pisania, która w PowerPoint staje się ścieraniem. Eksport informuje, ilu elementów nie mógł zapisać.",
+        "Eksport MP4 używa dźwięku AAC, jeśli przeglądarka potrafi go kodować, a w przeciwnym razie Opus."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy widok prezentera wymaga dwóch ekranów?",
+      "a": "Nie, ale jest dla nich przeznaczony. Widok publiczności otwiera się w osobnym oknie; przeciągnij je na projektor i naciśnij tam F, aby włączyć pełny ekran."
+    },
+    {
+      "q": "Czy widzowie mogą wpisywać liczby na slajdzie?",
+      "a": "Tak. W grupie **Interaktywne** na panelu Elementy możesz dodać **Pole liczbowe** i **Wynik obliczeń**. Formuła wyniku odwołuje się do nazw pól, na przykład `price * qty`. Gdy uruchomisz pokaz poleceniem Prezentuj, każda liczba wpisana w polu od razu aktualizuje wszystkie wyniki, także na kolejnych slajdach i w widoku prezentera. Obrazy, PDF i PowerPoint pokazują wyniki dla wartości domyślnych, a po eksporcie do HTML wyniki nadal reagują na zmiany danych."
+    },
+    {
+      "q": "Jak wyjść z trybu pełnoekranowego bez kończenia pokazu?",
+      "a": "W przeglądarkach Chrome i Edge przytrzymaj Esc, aby opuścić tryb pełnoekranowy i kontynuować pokaz w oknie. Krótkie naciśnięcie Esc kończy pokaz, chyba że właśnie wpisujesz liczbę w polu. Wtedy opuszczasz tylko to pole. W przeglądarkach Firefox i Safari klawisz Esc zawsze wyłącza tryb pełnoekranowy. Kończy również pokaz, chyba że aktywne było pole liczbowe."
+    }
+  ],
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
+}

@@ -1,0 +1,108 @@
+{
+  "title": "Export a GladOffice design to SVG, editable vectors | GladOffice",
+  "description": "Save a .glad design as SVG with shapes as paths, text as real text and its fonts embedded. Sharp at any size, editable in vector tools. Free, no upload.",
+  "h1": "Export a design as SVG",
+  "lead": "Save a design as an SVG that stays sharp at any size and opens in browsers and vector editors, with its text still text.",
+  "app": "design",
+  "why": {
+    "h2": "Why export a design as SVG",
+    "text": "SVG is the vector format of the web. A logo, an icon or a diagram in SVG scales without blur, can be styled by a website, and can be edited further in a vector editor.",
+    "src": ["general: SVG specification, W3C"]
+  },
+  "steps": [
+    {
+      "title": "Open your design",
+      "text": "Press **Open Design** on this page, then choose File › Open and pick the file, then go to the page you want.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts editors.design",
+        "packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen"
+      ]
+    },
+    {
+      "title": "Choose SVG",
+      "text": "Press **Export** and pick **SVG** (Editable vector). Set Pages to **Current page** or **All**.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS svg 'Editable vector'"
+      ]
+    },
+    {
+      "title": "Export",
+      "text": "Press **Export** and choose where to save. One page gives an `.svg`; several pages give a ZIP of SVG files.",
+      "src": [
+        "packages/artboard/src/export/svg.ts exportSvg",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport (`${name}-svg.zip`)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Shapes as real paths, with their fills, gradients, outlines and shadows.",
+      "src": [
+        "packages/artboard/src/export/svg.ts (shapes are real paths)",
+        "packages/artboard/src/export/svg.ts shadowLayers"
+      ]
+    },
+    {
+      "text": "Text as real SVG text, with the font files it needs embedded, so it looks the same on another computer.",
+      "src": [
+        "packages/artboard/src/export/svg.ts exportSvg (each SVG carries the font files its own text needs)",
+        "docs/spec/fonts.md › Exports (HTML and SVG)"
+      ]
+    },
+    {
+      "text": "Images, cropped as on the page, tables and charts.",
+      "src": ["packages/artboard/src/export/svg.ts elementSvg (image, table, chart)"]
+    },
+    {
+      "text": "Form controls, drawn with their labels and initial state.",
+      "src": [
+        "docs/spec/editors.md › Website & App design › Form controls (SVG draws a static representation)"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Video and audio elements are left out, and embedded players become a placeholder.",
+      "src": [
+        "packages/artboard/src/export/svg.ts elementSvg (no media branch; embedPlaceholderSvg)"
+      ]
+    },
+    {
+      "text": "Animations are not exported; the page is still.",
+      "src": ["packages/artboard/src/export/svg.ts"]
+    },
+    {
+      "text": "A font that cannot be embedded is named in the notice after the export, and other devices may show another font.",
+      "src": [
+        "packages/artboard/src/i18n/en.ts 'Exported. Not embedded, so other devices may show another font: {fonts}'"
+      ]
+    },
+    {
+      "text": "Pages in a ZIP are named by number and page name, for example `01-cover.svg`.",
+      "src": ["packages/artboard/src/export/svg.ts exportSvg (padStart, pageSlugs)"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why is my SVG file large?",
+      "a": "It carries the font files its text needs and its images, so it stands alone. A design with photos is better as PNG or JPG.",
+      "src": ["packages/artboard/src/export/svg.ts exportSvg (fonts embedded as data URLs)"]
+    },
+    {
+      "q": "Does the SVG keep my image filters and rounded corners?",
+      "a": "Yes. Image filters are written as numbers into the SVG, and images keep their corners and crop.",
+      "src": [
+        "docs/spec/editors.md › Design › Storage (The SVG export writes weights and filters as numbers)",
+        "packages/artboard/src/export/svg.ts imageSvg"
+      ]
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/glad-to-html",
+    "formats/svg",
+    "formats/glad"
+  ]
+}

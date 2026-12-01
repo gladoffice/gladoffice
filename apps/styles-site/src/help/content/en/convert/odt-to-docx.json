@@ -1,0 +1,90 @@
+{
+  "title": "Convert ODT to DOCX free, LibreOffice file to Word | GladOffice",
+  "description": "Convert an OpenDocument Text file from LibreOffice to a Word DOCX in your browser. No upload, no account, no LibreOffice install needed.",
+  "h1": "Convert ODT to DOCX",
+  "lead": "Turn a LibreOffice or OpenOffice document into a Word file. The conversion uses LibreOffice built for WebAssembly.",
+  "app": "doc",
+  "why": {
+    "h2": "Why convert ODT to DOCX",
+    "text": "ODT is the default format of LibreOffice Writer. Word opens ODT, but complex layouts can shift, and many offices, schools and upload forms ask for DOCX.",
+    "src": ["general: OpenDocument Format and its support in Microsoft Word"]
+  },
+  "steps": [
+    {
+      "title": "Open the .odt file",
+      "text": "Press **Open Document** on this page, then choose File › Open…, or drop the `.odt` file on the window. The document converter starts; the first time it downloads about 35 MB and shows its progress.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "docs/spec/shell.md › Dropping files anywhere opens them",
+        "docs/spec/docs-format-entry.md",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    },
+    {
+      "title": "Save as Word Document",
+      "text": "Choose File › Save As…. Under **Save as type**, pick Word Document (.docx), then choose where to save.",
+      "src": ["apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_docx"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The text, styles, tables, images, headers and footers as LibreOffice writes them to DOCX. The converter is the same LibreOffice that made most ODT files.",
+      "src": [
+        "docs/spec/architecture.md › The converter",
+        "general: LibreOffice Writer's DOCX export"
+      ]
+    },
+    {
+      "text": "Your edits made after opening.",
+      "src": ["apps/docs/src/web/save-as.ts encodeDocsAs"]
+    },
+    {
+      "text": "The original `.odt`, which is not changed.",
+      "src": ["docs/spec/docs-format-entry.md"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Features that only ODF has, such as some frame and field types, may be simplified, because Word's format has no exact match.",
+      "src": ["general: differences between OpenDocument and Office Open XML"]
+    },
+    {
+      "text": "The converter does not yet list what did not carry over.",
+      "src": ["docs/spec/architecture.md › The converter"]
+    },
+    {
+      "text": "Line and page breaks can move, because the Document app lays out the pages itself and may use other fonts than your computer.",
+      "src": [
+        "docs/spec/docs-pdf-export.md › Faces",
+        "docs/spec/fonts.md › Rendering and saving, per editor"
+      ]
+    },
+    {
+      "text": "LibreOffice Basic macros are not carried over.",
+      "src": ["general: Office Open XML DOCX cannot hold macros"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Keep editing in ODT if you like",
+      "paragraphs": [
+        "You do not have to convert to edit. The Document app saves an opened ODT back as ODT when you press Save, so you can work on a LibreOffice file and return it in its own format."
+      ],
+      "src": ["docs/spec/architecture.md › The converter", "docs/spec/docs-format-entry.md"]
+    }
+  ],
+  "related": [
+    "convert/docx-to-odt",
+    "convert/doc-to-docx",
+    "convert/odt-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ],
+  "faq": [
+    {
+      "q": "Will the DOCX open correctly in Word?",
+      "a": "Yes. The saved file is a regular Word package, and every save ends with a repair step for Office compatibility. Check complex layouts after converting.",
+      "src": ["docs/spec/architecture.md › Office compatibility on save"]
+    }
+  ]
+}

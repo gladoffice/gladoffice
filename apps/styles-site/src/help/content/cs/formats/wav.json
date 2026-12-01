@@ -1,0 +1,92 @@
+{
+  "title": "Soubor WAV: co to je, otevření a převod | GladOffice",
+  "description": "WAV obsahuje nekomprimovaný zvuk pro nahrávání a úpravy. Zjistěte, co obsahuje, upravte WAV zdarma v prohlížeči a převeďte na MP3, FLAC, M4A nebo OGG.",
+  "h1": "WAV",
+  "name": "Waveform Audio File Format",
+  "lead": "WAV je prostý nekomprimovaný zvukový soubor. Každý vzorek se ukládá tak, jak je, takže se nic neztrácí a soubory jsou velké.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.wav`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`audio/wav`, také `audio/x-wav` a `audio/wave`"
+    },
+    {
+      "label": "Autor",
+      "value": "Microsoft a IBM"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Kontejner RIFF, obvykle obsahující nekomprimované vzorky PCM"
+    },
+    {
+      "label": "Velikost",
+      "value": "Asi 10 MB za minutu stereozvuku v kvalitě CD"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor WAV",
+      "paragraphs": [
+        "Soubor WAV ukládá zvuk jako dlouhý seznam čísel, jedno pro každý vzorek a kanál. Zvuk v kvalitě CD má 44 100 vzorků za sekundu ve dvou kanálech, každý o 16 bitech. Studiové nahrávky často používají 24 bitů a 48 kHz či více.",
+        "Protože nic není komprimované, přečte ho každý program a úpravy nic neztrácejí. Proto záznamníky a editory používají WAV a před sdílením se WAV převádí na MP3 nebo FLAC."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "Hlavička `RIFF`, pak blok `fmt ` udávající kódování, kanály, vzorkovací frekvenci a bity na vzorek."
+        },
+        {
+          "text": "Blok `data` se vzorky a prokládanými kanály."
+        },
+        {
+          "text": "Někdy další bloky, například `LIST` s názvem a interpretem, nebo značky pozic."
+        },
+        {
+          "text": "Velikosti jsou 32bitová čísla, takže standardní soubor WAV končí na 4 GB."
+        }
+      ]
+    },
+    {
+      "h2": "Které soubory WAV GladOffice čte a zapisuje",
+      "paragraphs": [
+        "Aplikace Zvuk čte WAV sama: 8, 16, 24 a 32bitové celočíselné PCM, 32 a 64bitová čísla s plovoucí desetinnou čárkou a rozšiřitelnou hlavičku. Jiná kódování, například ADPCM či µ-law, předává dekodéru prohlížeče, který je může, ale nemusí otevřít.",
+        "Zapisuje 16bitové nebo 24bitové PCM se všemi kanály při původní vzorkovací frekvenci souboru. WAV s 24 či 32 bity nebo plovoucí desetinnou čárkou se uloží jako 24bitový, 8bitový nebo 16bitový jako 16bitový. Značky se uloží jako časové body (cue points) s textem a délkou úseku. Při otevření WAV se tyto body zobrazí jako značky. Jiná data `LIST`, například název, se nezapisují."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Otevírá a ukládá WAV, který je i formátem pro uložení nové nahrávky nebo souboru, jehož původní formát neumí zapsat."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Komprese", "Velikost jedné minuty sterea v kvalitě CD", "Vhodné pro"],
+    "rows": [
+      {
+        "label": "WAV",
+        "cells": ["Žádné", "Asi 10 MB", "Nahrávání a úpravy"]
+      },
+      {
+        "label": "FLAC",
+        "cells": ["Bezeztrátová", "Často asi polovina WAV, podle zvuku", "Uchování dokonalé kopie"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["Ztrátová", "Asi 1,4 MB při 192 kbit/s", "Sdílení a přehrávání všude"]
+      }
+    ]
+  },
+  "related": ["formats/flac", "formats/mp3", "formats/ogg"],
+  "faq": [
+    {
+      "q": "Mám zvolit 16bitový nebo 24bitový WAV?",
+      "a": "16bitový má kvalitu CD a přehraje se všude. 24bitový vyberte pro nahrávky, které budete dál zpracovávat, nebo pokud byl zdroj 24bitový. Uložit jako nabízí oba jako **Zvuk WAV, 16bitový** a **Zvuk WAV, 24 bitů**."
+    }
+  ]
+}

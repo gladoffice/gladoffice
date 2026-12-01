@@ -1,0 +1,106 @@
+{
+  "title": "XLSB file: Excel binary workbook, how to open it | GladOffice",
+  "description": "XLSB is Excel's binary workbook format for large, fast files. Open an .xlsb free in your browser as a new XLSX copy with its values and formulas.",
+  "h1": "XLSB",
+  "name": "Excel binary workbook",
+  "lead": "XLSB is a workbook format of Excel 2007 and later that stores sheets as binary records instead of XML. It opens and saves faster in Excel, especially for large files.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.xlsb`",
+      "src": ["apps/web/src/file-kind.ts editors sheets"]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.ms-excel.sheet.binary.macroEnabled.12`",
+      "src": ["general: Excel file formats, Microsoft documentation"]
+    },
+    {
+      "label": "Made by",
+      "value": "Microsoft",
+      "src": ["general: Microsoft Open Specifications [MS-XLSB]"]
+    },
+    {
+      "label": "First released",
+      "value": "2007, with Excel 2007",
+      "src": ["general: Excel file formats, Microsoft documentation"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A ZIP archive of binary parts, with `xl/workbook.bin`",
+      "src": [
+        "general: Microsoft Open Specifications [MS-XLSB]",
+        "apps/sheets/native/xlsx-engine/src/convert.rs open_by_content"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What an XLSB file is",
+      "paragraphs": [
+        "XLSB uses the same ZIP package as [XLSX](formats/xlsx), but the sheets, shared strings and styles are binary records (BIFF12) instead of XML. The files are often smaller and Excel reads them faster. It can hold macros.",
+        "Fewer programs read XLSB than XLSX. Use it for large workbooks that stay in Excel; use XLSX to share."
+      ],
+      "src": [
+        "general: Microsoft Open Specifications [MS-XLSB]",
+        "general: Excel file formats, Microsoft documentation"
+      ]
+    },
+    {
+      "h2": "How GladOffice opens XLSB",
+      "paragraphs": [
+        "The Spreadsheet app reads an `.xlsb` file and opens it as a new `.xlsx` copy. Every sheet comes along with its name, values, formulas and date formats. Other formatting, charts and images are not carried over. The original file is left as it is, and the first Save asks where to put the new `.xlsx`.",
+        "GladOffice cannot save in the `.xlsb` format."
+      ],
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "apps/sheets/native/xlsx-engine/src/convert.rs convert_workbook",
+        "apps/web/src/file-kind.ts editors sheets openOnly"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Opens `.xlsb` as a new `.xlsx` copy with values, formulas and date formats. It does not save `.xlsb`.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "apps/web/src/file-kind.ts editors sheets openOnly"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Cells stored as", "Read by"],
+    "rows": [
+      {
+        "label": "XLSB",
+        "cells": ["Binary records", "Excel and some other programs"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["XML", "Excel and most spreadsheet programs"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["Binary records in one file", "Excel and most spreadsheet programs"]
+      }
+    ],
+    "src": ["general: Excel file formats, Microsoft documentation"]
+  },
+  "faq": [
+    {
+      "q": "Why not open XLSB through the document converter, like XLS?",
+      "a": "The LibreOffice build that GladOffice uses has no XLSB filter, so `.xlsb` always goes through the simpler reader.",
+      "src": ["docs/spec/editors.md › Spreadsheet › Through the office converter"]
+    },
+    {
+      "q": "Do macros in an XLSB file run?",
+      "a": "No. GladOffice never runs macros, and the `.xlsx` copy does not keep them.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Formats and output",
+        "apps/sheets/native/xlsx-engine/src/convert.rs convert_workbook"
+      ]
+    }
+  ],
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
+}

@@ -1,0 +1,116 @@
+{
+  "title": "Gratis bladmuziek- en notatie-editor, zonder upload | GladOffice",
+  "description": "Schrijf en speel bladmuziek in je browser. Open MusicXML, MIDI en ABC, voeg akkoorden en begeleiding toe en exporteer MP3, WAV, FLAC of een PDF-partituur.",
+  "h1": "Schrijf, speel en converteer bladmuziek in je browser",
+  "lead": "Schrijf noten op een notenbalk, voeg akkoordsymbolen en een begeleidingsband toe en hoor het resultaat direct. Open MusicXML-, MIDI- en ABC-bestanden en exporteer audio of een afdrukbare partituur.",
+  "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
+  "glance": [
+    {
+      "label": "Je eigen bestanden",
+      "text": "Stukken worden opgeslagen als `.gladmusic`. Een geopend MusicXML-, MIDI- of ABC-bestand wordt een nieuw `.gladmusic`-stuk met dezelfde naam, zodat het origineel nooit wordt overschreven."
+    },
+    {
+      "label": "Muziekbibliotheek",
+      "text": "1502 kant-en-klare stukken die je als kopie kunt openen: 1270 originele stukken en 232 klassieke werken op basis van partituren in het publieke domein."
+    },
+    {
+      "label": "Zoom",
+      "text": "50% tot 200%. Bij het openen van een partituur staat **Aanpassen aan breedte (tot 100%)** aan. Zoom met Ctrl en het muiswiel, Ctrl+= of Ctrl+−. Ctrl+0 past opnieuw aan en Ctrl+Alt+1 toont 100%."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pencil-line",
+      "title": "Noten schrijven op de notenbalk",
+      "text": "Klik op de notenbalk of druk op A tot en met G om een noot in te voeren. Kies de nootduur met 1 tot en met 7. Je kunt verbindingsbogen, triolen, punten, akkoorden op één stok en een tweede stem gebruiken. Een geïmporteerde partituur toont maximaal acht stemmen per notenbalk."
+    },
+    {
+      "glyph": "layers",
+      "title": "Akkoorden met een begeleidingsband",
+      "text": "Typ akkoordsymbolen zoals Am7 of D/F# boven de maten. Sporen voor aangehouden akkoorden, arpeggio, baslijn en drums spelen op basis van die akkoorden in de gekozen stijl: pop, ballad, rock, disco, bossa nova of wals. Je kunt elk spoor in noten omzetten om het te bewerken."
+    },
+    {
+      "glyph": "lightbulb",
+      "title": "Akkoorden voorstellen vanuit de melodie",
+      "text": "**Akkoorden voorstellen** stelt akkoorden voor bij de geselecteerde maten of het hele stuk. Dit werkt op basis van regels, zonder AI; er verandert niets totdat je op **Accepteren** drukt."
+    },
+    {
+      "glyph": "piano",
+      "title": "85 instrumenten, gespeeld in de browser",
+      "text": "Kies per spoor een instrument en pas klank, niveau, pan en galm aan. De concertvleugel en veel akoestische klanken worden opgebouwd uit geanalyseerde opnamen; er worden geen audiobestanden gedownload om ze te spelen."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Herhalingen, volta’s en sprongen",
+      "text": "De partituur behoudt herhalingstekens, eerste en tweede slot, D.C., D.S., segno en coda zoals genoteerd. In de instellingen van het stuk voeg je aan elke maat een begin- of eindherhalingsteken of een slot toe. Afspelen volgt deze tekens. **Herhalen** speelt de geselecteerde maten steeds opnieuw af."
+    },
+    {
+      "glyph": "music-4",
+      "title": "Dynamiek, legatobogen, liedtekst en andere tekens",
+      "text": "Op het tabblad **Tekens** voeg je legatobogen, dynamiek, crescendo- en decrescendotekens, accenten, trillers, dubbelslagen, mordenten, tremolo, octaaflijnen, pizz. en arco, expressieaanduidingen en repetitiemarkeringen toe. Druk op L of op **Liedtekst** om de woorden per lettergreep onder de noten te typen."
+    },
+    {
+      "glyph": "arrow-up-down",
+      "title": "Transponeren en toonsoort wijzigen",
+      "text": "**Transponeren** verplaatst het hele stuk of de selectie met elk interval tot een octaaf. Nummerinstellingen wijzigen toonsoort, maatsoort en opmaat en voegen toonsoort-, maatsoort- en tempowijzigingen toe bij een opgegeven maat."
+    },
+    {
+      "glyph": "metronome",
+      "title": "Afspelen, metronoom en aftellen",
+      "text": "Met de spatiebalk speel je af of pauzeer je. De knoppen Stoppen en Herhalen staan naast Afspelen. Tijdens het afspelen tikt een metronoom op elke tel. Voor de start klinken één of twee maten als aftelmaat."
+    },
+    {
+      "glyph": "keyboard",
+      "title": "Pianotoetsenbord op het scherm",
+      "text": "Toon een pianotoetsenbord onder de partituur en klik op een toets om die noot te schrijven. Shift en klikken voegt de noot toe aan een akkoord."
+    },
+    {
+      "glyph": "library",
+      "title": "Een bibliotheek met kant-en-klare stukken",
+      "text": "Open via Bestand › Muziekbibliotheek… of de knop **Bibliotheek**. Zoek op naam, stemming, toepassing, instrument of land. Filter onder **Games** op het soort spelscène. Beluister een stuk en open een kopie om het te wijzigen. De partituurbestanden zijn CC0 en vrij voor elk gebruik."
+    },
+    {
+      "glyph": "printer",
+      "title": "De partituur afdrukken",
+      "text": "**PDF-partituur…** maakt de muziek op op A4- of Letter-pagina's met titel, componist en paginanummers. Je kiest of de begeleidingssporen worden afgedrukt."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI leest en bewerkt de partituur",
+      "text": "De AI-assistent is optioneel en blijft verborgen totdat je je eigen AI-aanbieder toevoegt of een agent koppelt. Daarna kan de assistent de partituur lezen, schrijven en controleren. Je kunt elke AI-wijziging in één stap ongedaan maken."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Andere notatiebestanden openen",
+      "paragraphs": [
+        "Als je een MusicXML-bestand (ook gecomprimeerd, `.mxl`), MIDI- of ABC-bestand opent, zet de app het om naar zijn eigen partituurindeling. Het **Conversierapport** vermeldt per partij en maat wat niet exact kon worden overgenomen. Er worden nooit noten verzonnen of gecorrigeerd.",
+        "Een gewoon `.xml`-bestand opent vanaf de startpagina in de app Code en tekst. Gebruik Bestand › Importeren… in Muziek en partituren om een MusicXML-bestand met de extensie `.xml` te openen."
+      ]
+    },
+    {
+      "h2": "Beperkingen",
+      "paragraphs": [
+        "De app opent geen audiobestanden: MP3, WAV en andere audioformaten openen in de [app Audio](apps/audio). De app zet opnamen niet om naar noten.",
+        "Liedteksten blijven behouden en worden afgedrukt, maar de stemmen zingen ze niet. Exporteer voor een MuseScore-`.mscz`-bestand MusicXML vanuit MuseScore en open dat."
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Ondersteuning voor het openen van MuseScore-`.mscz`-bestanden komt binnenkort.",
+      "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik een MIDI-bestand openen en als bladmuziek zien?",
+      "a": "Ja. De app leest standaard-MIDI-bestanden van type 0 en 1 en schrijft de noten op notenbalken. Ze worden op een raster van zestienden of triolen geplaatst, zodat een opgenomen uitvoering er netter uitziet dan deze klonk."
+    },
+    {
+      "q": "Heeft de app begeleiding zoals een backingtrack?",
+      "a": "Ja. Een nieuw stuk begint met acht maten akkoorden en een al spelende band met pad, arpeggio, bas en drums, zodat je alleen de melodie hoeft te schrijven."
+    }
+  ],
+  "related": ["apps/audio", "apps/movie", "apps/text"]
+}

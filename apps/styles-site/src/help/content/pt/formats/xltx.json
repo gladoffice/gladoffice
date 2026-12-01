@@ -1,0 +1,65 @@
+{
+  "title": "Arquivo XLTX: o que é um modelo e como abrir | GladOffice",
+  "description": "XLTX é um modelo Excel para iniciar pastas de trabalho. Abra .xltx grátis no navegador e obtenha uma nova pasta XLSX para preencher e salvar.",
+  "h1": "XLTX",
+  "name": "Modelo Excel",
+  "lead": "XLTX é uma pasta de trabalho feita para copiar: orçamento, fatura ou folha de ponto com layout, fórmulas e estilos prontos. Abrir inicia uma nova pasta de trabalho.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.xltx`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.template`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Microsoft, parte de Office Open XML"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "O mesmo ZIP de partes XML de XLSX, marcado como modelo"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo XLTX",
+      "paragraphs": [
+        "XLTX é uma pasta [XLSX](formats/xlsx) cuja parte principal está marcada como modelo. Ao abrir um modelo no Excel, você obtém uma nova pasta sem título baseada nele, e o próprio modelo permanece intacto.",
+        "Um modelo com macros usa a extensão `.xltm`."
+      ]
+    },
+    {
+      "h2": "Como o GladOffice abre modelos",
+      "paragraphs": [
+        "O app Planilha faz o mesmo que Excel. Abrir `budget.xltx` cria uma pasta chamada `budget.xlsx`, com as mesmas planilhas, fórmulas e estilos. O primeiro Salvar pergunta onde colocá-la, para que o modelo nunca seja sobrescrito.",
+        "Um modelo `.xltm` abre da mesma forma como uma nova pasta de trabalho `.xlsm`, preservando as macros."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Abre `.xltx` como nova pasta `.xlsx` baseada no modelo. Não salva modelos."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Abre como", "Macros"],
+    "rows": [
+      {
+        "label": "XLTX",
+        "cells": ["Nova pasta de trabalho", "Não"]
+      },
+      {
+        "label": "XLTM",
+        "cells": ["Nova pasta de trabalho habilitada para macros", "Sim"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["O próprio arquivo", "Não"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/xlsm", "formats/dotx", "formats/potx"]
+}

@@ -1,0 +1,135 @@
+{
+  "title": "GLADDOC file: the git-friendly GladOffice document format | GladOffice",
+  "description": "A .gladdoc file is a GladOffice document kept as text that git can compare and merge. Learn what is inside, open it free in your browser and save it as DOCX or PDF.",
+  "h1": "GLADDOC",
+  "name": "GladOffice document",
+  "lead": "GLADDOC is a format of the GladOffice Document app for documents you keep in git. It holds the same document as a Word file, written as text: one paragraph per line, so a change shows as a changed line and two people's edits merge.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.gladdoc`, a ZIP file or a folder with the same files",
+      "src": ["apps/web/src/shell-registry.ts kindRegistry.docs", "docs/spec/gladdoc.md"]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.gladoffice.document+zip`",
+      "src": [
+        "docs/spec/gladdoc.md (Media type)",
+        "packages/platform/src/zip-head.ts GLADDOC_MIMETYPE"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "GladOffice",
+      "src": ["docs/spec/gladdoc.md"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A ZIP package of text files: the document's text, its comments, notes, styles and lists, with its pictures",
+      "src": ["docs/spec/gladdoc.md › What it is", "packages/gladdoc/src/encode.ts docxToGladdoc"]
+    },
+    {
+      "label": "Version",
+      "value": "Schema 1, minor 0. A file made by a newer minor opens read-only",
+      "src": [
+        "packages/gladdoc/src/fields.ts GLADDOC_SCHEMA, GLADDOC_MINOR",
+        "docs/spec/gladdoc.md (One forward-compatibility rule)"
+      ]
+    },
+    {
+      "label": "Specification",
+      "value": "A public format description, in preview: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)",
+      "src": ["docs/format/gladdoc.md", "packages/gladdoc/tests/format-doc.test.ts"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a GLADDOC file is",
+      "paragraphs": [
+        "A `.gladdoc` file is a Word document written so that git can work with it. The [Document app](apps/doc) opens it, edits it as it edits a [DOCX](formats/docx) file, and saves it again as `.gladdoc`. Nothing is lost on the way: what Word stores and the text cannot say is kept as it is.",
+        "Each paragraph has a short id at the start of its line. A save keeps the ids of the paragraphs you did not change, so a one-word edit changes one line in git and nothing else."
+      ],
+      "src": [
+        "docs/spec/gladdoc.md › What it is",
+        "docs/spec/gladdoc.md › Docs editor (Save: ids carry)",
+        "apps/docs/src/web/gladdoc-format.ts"
+      ]
+    },
+    {
+      "h2": "What is inside",
+      "list": [
+        {
+          "text": "`mimetype` first, then `document.json` with `format` and `schema`.",
+          "src": ["docs/spec/gladdoc.md (Version, Conventions shared with .glad)"]
+        },
+        {
+          "text": "The body as text, one block per line and a long paragraph one sentence per line.",
+          "src": ["docs/spec/gladdoc.md › What it is"]
+        },
+        {
+          "text": "A file of its own for each comment, footnote, endnote, style and list, and each picture once in the `media` folder.",
+          "src": ["docs/spec/gladdoc.md › What it is"]
+        },
+        {
+          "text": "No save date, no editing time and no counters that change on every save, so saving the same document twice gives the same files.",
+          "src": ["docs/spec/gladdoc.md › What it is (no timestamps of the save)"]
+        }
+      ]
+    },
+    {
+      "h2": "Keeping it in git",
+      "paragraphs": [
+        "Save the document as **GladOffice Document (.gladdoc)** in Save As. To keep it as a folder that git tracks file by file, choose **GladOffice Document Folder (.gladdoc)** in Chrome, Edge or the desktop app; later saves write only the files that changed and never touch `.git`.",
+        "Plain git merges it. If two edits touch the same line, git marks a conflict in the text file as it does in code; fix the lines and the document opens again.",
+        "The folder's name is not stored inside it, so renaming it changes no file. A `.gitattributes` line keeps the text files with LF line ends on every machine, and a folder that Windows gave CRLF still opens."
+      ],
+      "src": [
+        "docs/spec/gladdoc.md › Docs editor (Save As, Folder form)",
+        "docs/spec/gladdoc.md (Plain git, no merge driver)",
+        "docs/spec/gladdoc.md (The name is not the file's; Line ends)",
+        "docs/format/gladdoc.md › Git (the .gitattributes line)"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Opens and saves `.gladdoc` files and folders, and saves them as DOCX, PDF and the other document formats.",
+      "src": ["apps/docs/src/web/save-as.ts docsSaveFormats", "docs/spec/gladdoc.md › Docs editor"]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Keeps everything", "Opens in", "Best for"],
+    "rows": [
+      {
+        "label": "GLADDOC",
+        "cells": ["Yes", "GladOffice", "A document kept in git"]
+      },
+      {
+        "label": "DOCX",
+        "cells": ["Yes", "Word and most document apps", "Sharing a document to edit"]
+      },
+      {
+        "label": "Markdown",
+        "cells": ["The text and headings, not the layout", "Any text editor", "Notes and READMEs"]
+      }
+    ],
+    "src": [
+      "docs/spec/gladdoc.md › What it is",
+      "docs/spec/docs-format-entry.md (txt, md and html are lossy)"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Can I open a .gladdoc file in Word?",
+      "a": "Not directly. Open it in GladOffice and save it as DOCX; the Word file has everything the `.gladdoc` file had.",
+      "src": ["docs/spec/gladdoc.md › What it is (a lossless projection of a Word package)"]
+    },
+    {
+      "q": "Do I need a special merge tool?",
+      "a": "No. Plain git merges `.gladdoc` files; there is no merge driver to install.",
+      "src": ["docs/spec/gladdoc.md (Plain git, no merge driver)"]
+    }
+  ],
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
+}

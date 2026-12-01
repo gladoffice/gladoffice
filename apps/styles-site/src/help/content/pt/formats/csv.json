@@ -1,0 +1,100 @@
+{
+  "title": "Arquivo CSV: o que é e como abrir ou converter | GladOffice",
+  "description": "CSV é texto simples com um registro por linha e vírgulas entre campos. Abra CSVs grandes grátis no navegador, edite e salve como CSV, XLSX ou PDF.",
+  "h1": "CSV",
+  "name": "Valores separados por vírgulas",
+  "lead": "CSV é o formato de tabela mais simples: texto simples, uma linha por registro e campos separados por vírgulas. Quase todos os programas conseguem ler e gravar.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.csv`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`text/csv`"
+    },
+    {
+      "label": "Padrão",
+      "value": "RFC 4180 (2005) descreve a forma comum"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Texto simples"
+    },
+    {
+      "label": "Contém",
+      "value": "Uma tabela de valores, sem formatação nem fórmulas"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo CSV",
+      "paragraphs": [
+        "Cada linha de um CSV é uma linha da tabela, e vírgulas separam os campos. Um campo com vírgula, aspas ou quebra de linha fica entre aspas duplas, e aspas dentro dele são duplicadas.",
+        "Não existe um único padrão CSV. RFC 4180 descreve a forma comum, mas os programas diferem no delimitador (ponto e vírgula em muitas versões europeias do Excel), no conjunto de caracteres e nos finais de linha."
+      ]
+    },
+    {
+      "h2": "Como o GladOffice lê um CSV",
+      "list": [
+        {
+          "text": "O delimitador é detectado automaticamente: vírgula, ponto e vírgula ou tabulação. Uma primeira linha `sep=;`, gravada pelo Excel, o indica diretamente."
+        },
+        {
+          "text": "O conjunto de caracteres é detectado no primeiro megabyte: marca de ordem de bytes, UTF-8 ou UTF-16, depois GB18030, Shift_JIS, Big5, EUC-KR ou Windows-1252."
+        },
+        {
+          "text": "Números comuns viram números. Zeros à esquerda (`007`), um sinal `+` e inteiros com mais de 15 dígitos permanecem como texto, preservando códigos, telefones e identificadores. Datas permanecem como texto."
+        },
+        {
+          "text": "Abre até 1,048,576 linhas e 16,384 colunas, como no Excel. Quando o arquivo é maior, o app abre as primeiras linhas e avisa."
+        }
+      ]
+    },
+    {
+      "h2": "Como o GladOffice salva um CSV",
+      "paragraphs": [
+        "Salvar grava novamente como CSV: os valores exibidos da planilha ativa, em UTF-8 com marca de ordem de bytes e finais de linha do Windows, que o Excel lê corretamente. Se a pasta de trabalho tiver mais que valores simples (fórmulas, formatação ou outras planilhas), o app pergunta antes se deve manter CSV ou salvar como `.xlsx`.",
+        "Dados › De Texto/CSV importa um CSV para a seleção atual de outra pasta de trabalho, até 50,000 células."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Abre CSV como planilha, salva novamente como CSV, salva como `.xlsx`, JSON, `.xls` ou `.ods` e exporta PDF, TSV ou página da web. Arquivo › Abrir com › Código e texto mostra o texto bruto."
+    },
+    {
+      "app": "text",
+      "text": "Por Arquivo › Abrir com › Código e texto: edita o texto bruto ao lado da prévia de tabela das primeiras 2,000 linhas (também CSV com ponto e vírgula), lê codificações antigas como Windows-1252 ou Shift-JIS e converte em JSON, YAML ou XML com Arquivo › Salvar Como…. Veja [CSV para JSON](convert/csv-to-json)."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Delimitador", "Formatação e fórmulas", "Tabelas por arquivo"],
+    "rows": [
+      {
+        "label": "CSV",
+        "cells": ["Vírgula (às vezes ponto e vírgula)", "Não", "Uma"]
+      },
+      {
+        "label": "TSV",
+        "cells": ["Tabulação", "Não", "Uma"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["Nenhum, um ZIP de XML", "Sim", "Várias"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Por que as letras acentuadas aparecem erradas quando abro um CSV?",
+      "a": "O arquivo foi gravado em um conjunto de caracteres e lido em outro. O GladOffice verifica o primeiro megabyte e escolhe a melhor correspondência; quando codificações antigas têm a mesma pontuação, prefere a do idioma da interface, como Shift_JIS para japonês."
+    },
+    {
+      "q": "Como abro um CSV grande demais para meu programa de planilhas?",
+      "a": "O app Planilha abre até 1,048,576 linhas por planilha. Como referência, um CSV de 45 MB com um milhão de linhas mostrou suas primeiras células após 6 a 8 segundos no Chrome."
+    }
+  ],
+  "related": ["formats/tsv", "formats/xlsx", "formats/json"]
+}

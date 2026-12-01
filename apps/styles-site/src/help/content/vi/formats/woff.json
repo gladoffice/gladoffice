@@ -1,0 +1,74 @@
+{
+  "title": "Tệp WOFF: định dạng, cách mở và chuyển đổi | GladOffice",
+  "description": "WOFF là định dạng phông web đầu tiên: phông TrueType hoặc OpenType có bảng nén zlib. Mở WOFF miễn phí trong trình duyệt, đổi sang TTF hoặc WOFF2.",
+  "h1": "WOFF",
+  "name": "Định dạng phông web mở 1.0",
+  "lead": "Tệp WOFF là phông TrueType hoặc OpenType đóng gói cho web, mỗi bảng nén bằng zlib. Trang web nạp bằng `@font-face`; máy tính không cài định dạng này.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.woff`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`font/woff`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Nhóm công tác Phông web W3C"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Vỏ chứa quanh phông sfnt: phần đầu, danh mục bảng và từng bảng nén bằng zlib"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "Khuyến nghị W3C (2012)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp WOFF là gì",
+      "paragraphs": [
+        "WOFF bọc các bảng giống như trong TTF hoặc OTF. Mỗi bảng được nén riêng để trình duyệt giải nén nhanh. Bản thân phông không đổi: giải nén WOFF trả lại phông TrueType hoặc OpenType bên trong.",
+        "WOFF còn có thể chứa khối siêu dữ liệu XML và khối dữ liệu riêng của nhà cung cấp phông. Trình duyệt bỏ qua cả hai khi vẽ văn bản."
+      ]
+    },
+    {
+      "h2": "WOFF hiện nay",
+      "paragraphs": [
+        "WOFF2 đã thay WOFF trên phần lớn trang web vì nén Brotli giúp tệp nhỏ hơn và mọi trình duyệt hiện nay đều đọc WOFF2. Trang vẫn liệt kê WOFF thường giữ nó làm phương án dự phòng cho trình duyệt cũ. Để cập nhật trang, xem [WOFF sang WOFF2](convert/woff-to-woff2)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Giải nén WOFF bằng zlib của trình duyệt, hiển thị tên, giấy phép, glyph và lưu thành TTF, OTF hoặc WOFF2."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Nén", "Cài trên máy tính", "Trình duyệt đọc được"],
+    "rows": [
+      {
+        "label": "WOFF",
+        "cells": ["zlib, từng bảng", "Không", "Mọi trình duyệt hiện nay"]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["Brotli, toàn bộ phông", "Không", "Mọi trình duyệt hiện nay"]
+      },
+      {
+        "label": "TTF hoặc OTF",
+        "cells": ["Không nén", "Có", "Có"]
+      }
+    ]
+  },
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
+  "faq": [
+    {
+      "q": "Khối siêu dữ liệu WOFF sẽ ra sao?",
+      "a": "Nó không được giữ. Ứng dụng Phông chữ chỉ đọc các bảng phông nên TTF, OTF hoặc WOFF2 được lưu không có siêu dữ liệu hay dữ liệu riêng của WOFF."
+    }
+  ]
+}

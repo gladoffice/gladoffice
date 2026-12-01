@@ -1,0 +1,77 @@
+{
+  "title": "File PPTM: apri e modifica PowerPoint con macro | GladOffice",
+  "description": "PPTM è una presentazione PowerPoint che può contenere macro VBA. Scopri cosa contiene e apri, modifica e salva PPTM gratis nel browser nel suo formato.",
+  "h1": "PPTM",
+  "name": "Presentazione PowerPoint con attivazione macro",
+  "lead": "Un PPTM è un PPTX che può anche contenere macro VBA. PowerPoint usa un'estensione distinta per rendere visibile che la presentazione contiene codice.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.pptm`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`application/vnd.ms-powerpoint.presentation.macroEnabled.12`"
+    },
+    {
+      "label": "Creato da",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Prima versione",
+      "value": "2007, con PowerPoint 2007"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Pacchetto ZIP di parti XML, più una parte progetto VBA"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file PPTM",
+      "paragraphs": [
+        "Da PowerPoint 2007, una presentazione con macro deve essere salvata in PPTM e un semplice [PPTX](formats/pptx) non può contenerle. Diapositive, schemi e contenuti multimediali sono memorizzati allo stesso modo. Le macro stanno in una parte extra, `ppt/vbaProject.bin`."
+      ]
+    },
+    {
+      "h2": "Come GladOffice gestisce PPTM",
+      "paragraphs": [
+        "L’[app Presentazione](apps/slides) apre un PPTM come un PPTX e non ne esegue mai le macro. La scheda mantiene il nome `.pptm` e i comandi Salva e Salva con nome conservano il tipo con macro: la presentazione non viene mai rinominata `.pptx`. Se invece scegli `.pptx` o un altro tipo senza macro in Salva con nome, le macro vengono escluse. Prima del salvataggio compare il messaggio: «Le macro non vengono salvate in questo formato.»"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Apre, modifica e presenta il file e lo salva in PPTM con le macro. Esporta PDF, immagini, video e HTML."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Contiene macro", "Si apre come"],
+    "rows": [
+      {
+        "label": "PPTM",
+        "cells": ["Sì", "Presentazione"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["No", "Presentazione"]
+      },
+      {
+        "label": "PPSX",
+        "cells": ["No", "Presentazione a esecuzione automatica"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "GladOffice esegue le macro di un PPTM?",
+      "a": "No. GladOffice non ha un motore VBA. Le macro restano nel file, quindi funzionano ancora riaprendolo in PowerPoint."
+    },
+    {
+      "q": "Un PPTM è pericoloso?",
+      "a": "Le macro sono programmi, quindi apri PPTM in PowerPoint solo da persone fidate e lascia disattivate le macro quando PowerPoint lo chiede. Visualizzarlo in GladOffice non esegue macro."
+    }
+  ],
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
+}

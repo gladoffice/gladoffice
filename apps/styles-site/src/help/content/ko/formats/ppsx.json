@@ -1,0 +1,73 @@
+{
+  "title": "PPSX 파일: PowerPoint 슬라이드 쇼 열기와 편집 | GladOffice",
+  "description": "PPSX는 열면 발표가 시작되는 PowerPoint 슬라이드 쇼입니다. 브라우저에서 무료로 열고 발표하고 편집하거나 PPTX, PDF로 내보내세요.",
+  "h1": "PPSX",
+  "name": "PowerPoint Open XML 슬라이드 쇼",
+  "lead": "PPSX는 슬라이드 쇼로 시작하도록 저장한 PowerPoint 프레젠테이션입니다. PowerPoint가 있는 컴퓨터에서 더블클릭하면 바로 재생됩니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.ppsx`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`application/vnd.openxmlformats-officedocument.presentationml.slideshow`"
+    },
+    {
+      "label": "개발자",
+      "value": "Microsoft, ECMA-376으로 표준화"
+    },
+    {
+      "label": "최초 출시",
+      "value": "2007년, PowerPoint 2007과 함께"
+    },
+    {
+      "label": "파일 종류",
+      "value": "PPTX와 같은 XML 부분의 ZIP 패키지"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PPSX 파일이란",
+      "paragraphs": [
+        "내부는 [PPTX](formats/pptx)와 같습니다. 기본 부분의 콘텐츠 유형만 달라 PowerPoint가 편집기 대신 슬라이드 쇼를 시작합니다. 편집보다는 재생할 발표, 키오스크 반복 화면이나 포트폴리오를 배포할 때 사용합니다. 이전 바이너리 형식은 PPS입니다."
+      ]
+    },
+    {
+      "h2": "GladOffice의 PPSX 처리 방식",
+      "paragraphs": [
+        "[프레젠테이션 앱](apps/slides)은 슬라이드, 노트와 애니메이션을 포함한 PPSX를 편집용으로 엽니다. 발표를 누르면 재생합니다. 저장해도 PPSX가 유지됩니다. 탭은 `.ppsx` 이름을 유지하고 저장은 슬라이드 쇼 유형을 기록하므로 PowerPoint에서 여전히 쇼로 시작합니다."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "슬라이드 쇼를 열고 편집하고 발표하며 PPSX로 저장합니다. PowerPoint(`.pptx`), PDF, 이미지, 동영상과 HTML로 내보냅니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "PowerPoint에서 열기", "내부 내용"],
+    "rows": [
+      {
+        "label": "PPSX",
+        "cells": ["슬라이드 쇼로", "ZIP 안의 XML 부분"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["편집기에서", "ZIP 안의 XML 부분"]
+      },
+      {
+        "label": "PPS",
+        "cells": ["슬라이드 쇼로", "바이너리, PowerPoint 97~2003"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/pptm", "formats/potx"],
+  "faq": [
+    {
+      "q": ".ppsx를 .pptx로 이름을 바꿔도 되나요?",
+      "a": "내용이 같아 PowerPoint에서는 보통 작동합니다. GladOffice는 이름 변경으로 변환하지 않습니다. 저장한 파일은 항상 해당 형식의 확장자를 유지합니다."
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "title": "Twórz filmy z osią czasu, muzyką i napisami | GladOffice",
+  "description": "Twórz krótkie filmy ze scen: animuj tekst i obrazy, dodawaj muzykę, efekty dźwiękowe, głos i napisy; eksportuj MP4, WebM lub GIF.",
+  "h1": "Twórz animowane filmy z osią czasu i dźwiękiem",
+  "lead": "Zbuduj film ze scen z tekstem, obrazami, kształtami i klipami, ustaw czas na osi, dodaj muzykę, efekty dźwiękowe, głos i napisy, wyeksportuj MP4 lub WebM.",
+  "fan": ["webm", "gif", "mp4", "glad", "srt"],
+  "glance": [
+    {
+      "label": "Nowy film",
+      "text": "16:9 w rozdzielczości 1920 × 1080. Gdy pierwsza scena jest pusta, dostępne są także proporcje 9:16 i 1:1. Opcja **Więcej** otwiera okno zmiany rozmiaru, w którym można wybrać 4:5, 4:3 lub 21:9, w każdym przypadku w pionie lub w poziomie"
+    },
+    {
+      "label": "Długość",
+      "text": "Każda scena od 0.5 s do 10 minut, cały film najwyżej 30 minut"
+    },
+    {
+      "label": "Eksport wideo",
+      "text": "MP4 lub WebM w 720p, 1080p lub w rozmiarze filmu, 30 lub 60 klatek na sekundę; także animowany GIF, APNG lub WebP"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "clapperboard",
+      "title": "Sceny na osi czasu",
+      "text": "Sceny odtwarzają się kolejno. Przeciągnij krawędź sceny, aby ustawić długość, i bloki, aby zmienić kolejność. Pasek czasu każdego elementu określa, w której części sceny element jest widoczny. W wyeksportowanym filmie element pojawia się w tym samym przedziale czasu co w podglądzie, nawet jeśli ten przedział jest bardzo krótki."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animacja i przejścia",
+      "text": "Efekty wejścia, wyróżnienia, wyjścia i pętli pojawiają się jako odcinki w wierszu elementu; przeciągaj je, aby zmienić czas. Sceny mają przejścia, a polecenie Animuj tę scenę automatycznie ustawia czas całej sceny."
+    },
+    {
+      "glyph": "step-forward",
+      "title": "Klatki kluczowe",
+      "text": "Polecenie **Dodaj klatkę kluczową** w wierszu elementu ustawia w bieżącej pozycji odtwarzania jego pozycję, skalę, obrót, krycie, rozmycie, pochylenie i przycięcie. Każda klatka kluczowa ma własną krzywą przejścia. Element zmienia się pomiędzy klatkami kluczowymi."
+    },
+    {
+      "glyph": "music",
+      "title": "Muzyka, efekty dźwiękowe i głos",
+      "text": "Trzy ścieżki dźwiękowe: Muzyka z biblioteki lub twojego pliku, wbudowane Efekty dźwiękowe i Głos z mikrofonu, przesłanego pliku lub syntezy mowy. Każdy klip ma ustawienia głośności, narastania i zanikania, pętli i prędkości. Opcja **Ścisz muzykę podczas mowy** zmniejsza głośność klipu muzycznego, gdy ktoś mówi."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Narracja z tekstu",
+      "text": "Na ścieżce Głos wybierz **+** › **Utwórz narrację z tekstu…**. Wbudowany model mowy Kokoro odczytuje scenariusz z wybraną prędkością jednym z 8 chińskich lub 4 angielskich głosów. Kliknij **Podgląd**, aby odsłuchać początek, i **Utwórz**. Narracja wraz z napisami zsynchronizowanymi słowo po słowie pojawi się w bieżącej pozycji odtwarzania."
+    },
+    {
+      "glyph": "captions",
+      "title": "Napisy",
+      "text": "Dodaj napisy w osobnym wierszu lub zaimportuj plik `.srt` lub `.vtt`. Oba formaty są też dostępne przy eksporcie. **Styl napisów…** ustawia czcionkę, rozmiar i kolory. Opcje **Wypowiedziane słowa** i **Nadchodzące słowa** pozwalają podświetlać napisy słowo po słowie. Napisy są trwale naniesione na eksportowane wideo. **Plik napisów (.srt)** zapisuje obok wideo także plik `.srt`."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Klipy wideo",
+      "text": "Plik wideo umieszczony w scenie odtwarza się automatycznie, gdy jest widoczny. Przytnij go, podziel klawiszem S w bieżącej pozycji odtwarzania, wycisz lub ustaw jego prędkość od 0,25× do 4×, głośność, narastanie i zanikanie dźwięku. Dodany plik dźwiękowy trafia na ścieżkę Muzyka."
+    },
+    {
+      "glyph": "play",
+      "title": "Podgląd z dźwiękiem",
+      "text": "Spacja odtwarza film od głowicy wraz z dźwiękiem, pokazując te same klatki co eksport."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Szablony z dźwiękiem",
+      "text": "Zacznij od szablonu filmu poziomego, mobilnego lub relacji. Dołączone są jego muzyka, efekty dźwiękowe i napisy."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Kompozycje HTML dla programistów",
+      "text": "Eksportuj kompozycję HyperFrames (HTML) lub gotowy do uruchomienia projekt Remotion, aby pracować dalej nad filmem w kodzie."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zapisywanie i eksport",
+      "paragraphs": [
+        "Eksport miksuje każdy klip, efekt dźwiękowy i ścieżkę muzyczną w jedną ścieżkę audio. Koduje ją przeglądarka: AAC w MP4, jeśli potrafi, inaczej Opus. Jeśli nie potrafi kodować żadnego audio, film zapisuje się bez dźwięku, o czym informuje powiadomienie. Animowany GIF nigdy nie ma dźwięku."
+      ]
+    },
+    {
+      "h2": "Ograniczenia",
+      "list": [
+        {
+          "text": "Dowolna liczba klipów dźwiękowych, każdy o rozmiarze do 50 MB."
+        },
+        {
+          "text": "Trzy stałe tory dźwięku; nie można dodawać torów, zmieniać ich nazw ani kolejności."
+        },
+        {
+          "text": "Prędkość klipu zmienia też wysokość dźwięku; nie ma rozciągania czasu bez zmiany wysokości."
+        },
+        {
+          "text": "Brak kluczowania kolorem. Klatki kluczowe zmieniają pozycję, skalę, obrót, krycie, rozmycie, pochylenie i przycięcie, ale nie inne właściwości, np. kolory."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy to ta sama aplikacja, która odtwarza moje pliki MP4?",
+      "a": "Nie. Ta aplikacja tworzy nowe filmy i zapisuje je jako projekty `.glad`. Aby odtwarzać, wycinać lub konwertować istniejące pliki wideo, otwórz je w [Wideo](apps/video), które odtwarza pliki."
+    },
+    {
+      "q": "Czy mogę tu otworzyć i edytować MP4?",
+      "a": "Nie jako samodzielny plik. Umieść MP4 w scenie jako klip, a tam go przycinaj, dziel i przyspieszaj. Eksport tworzy nowy film; MP4 pozostaje bez zmian."
+    },
+    {
+      "q": "Co pobiera funkcja narracji z tekstu i w jakich językach mówi?",
+      "a": "Odczytuje tekst po chińsku i angielsku, a angielskie słowa w chińskim scenariuszu wymawia po angielsku. Przy pierwszym użyciu okno pokazuje pobieranie około 60 MB z witryny GladOffice: modelu mowy i danych wymowy. Pliki pozostają w przeglądarce, a każdy dodatkowy głos zajmuje około 0,5 MB. Funkcja działa na urządzeniu, bez asystenta AI i klucza dostawcy."
+    }
+  ],
+  "related": ["apps/video", "apps/design", "apps/svg", "apps/audio"]
+}

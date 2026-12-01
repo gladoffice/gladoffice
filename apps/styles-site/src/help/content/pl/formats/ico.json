@@ -1,0 +1,75 @@
+{
+  "title": "Plik ICO: czym jest, otwieranie i konwersja | GladOffice",
+  "description": "ICO to format ikon Windows, używany też jako favicon. Poznaj wiele rozmiarów w pliku, twórz go z dowolnego obrazu lub zmień ICO na PNG w przeglądarce.",
+  "h1": "ICO",
+  "name": "Ikona Windows",
+  "lead": "ICO zawiera ikonę w jednym lub kilku rozmiarach. Windows używa go do ikon programów i folderów, a witryny jako favicon w kartach przeglądarki.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.ico`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`image/vnd.microsoft.icon`, często wysyłany jako `image/x-icon`"
+    },
+    {
+      "label": "Twórca",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Mały katalog obrazów, każdy zapisany jako bitmapa lub PNG"
+    },
+    {
+      "label": "Największy rozmiar",
+      "value": "256 × 256 px na obraz"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik ICO",
+      "paragraphs": [
+        "ICO zaczyna się katalogiem obrazów: szerokością, wysokością i głębią kolorów każdego oraz miejscem jego danych. Windows i przeglądarki wybierają najlepiej pasujący rozmiar, np. 16 px dla karty przeglądarki lub 256 px dla dużej ikony pulpitu.",
+        "Starsze ikony przechowują każdy obraz jako bitmapę z osobną jednobitową maską. Od Windows Vista obraz może być także pełnym PNG, który zachowuje płynną przezroczystość i jest używany dla rozmiaru 256 px."
+      ]
+    },
+    {
+      "h2": "Co aplikacja Obraz robi z ICO",
+      "paragraphs": [
+        "Aplikacja Obraz otwiera ICO dekoderem przeglądarki. Ikona z kilkoma rozmiarami otwiera się jako jeden obraz w rozmiarze wybranym przez przeglądarkę. Możesz go edytować, a Plik › Zapisz jako… z **Obraz PNG (.png)** daje PNG z przezroczystością.",
+        "Zapisz jako **Ikona systemu Windows (.ico)** tworzy ICO z dowolnego obrazu: cztery PNG w rozmiarach 16, 32, 48 i 256 px, każdy dopasowany do swojego kwadratu, z pozostałym obszarem przezroczystym. Plik › Zapisz dla otwartej ikony zapisuje ją tak samo."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Otwiera ICO jako jeden obraz, zapisuje ICO w rozmiarach 16, 32, 48 i 256 px z dowolnego obrazu oraz zapisuje ikonę jako PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA lub BMP."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Rozmiary w jednym pliku", "Przezroczystość", "Zastosowanie"],
+    "rows": [
+      {
+        "label": "ICO",
+        "cells": ["Kilka", "Tak", "Ikony Windows, favicon"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Jedna", "Tak", "Favicon i ikony aplikacji w internecie"]
+      },
+      {
+        "label": "SVG",
+        "cells": ["Dowolny, skaluje się", "Tak", "Ikony skalowane do dowolnego rozmiaru"]
+      }
+    ]
+  },
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
+  "faq": [
+    {
+      "q": "Czy mogę edytować ikonę piksel po pikselu?",
+      "a": "Tak. Powiększ do 3200 %. Powyżej 200 % aplikacja Obraz rysuje każdy piksel jako ostry kwadrat, więc dokładnie widzisz, co malujesz."
+    }
+  ]
+}

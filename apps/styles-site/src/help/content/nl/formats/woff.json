@@ -1,0 +1,74 @@
+{
+  "title": "WOFF-bestand: openen en omzetten | GladOffice",
+  "description": "WOFF is het eerste weblettertypeformaat: TrueType of OpenType met zlib-gecomprimeerde tabellen. Open WOFF gratis in je browser en zet het om naar TTF of WOFF2.",
+  "h1": "WOFF",
+  "name": "Web Open Font Format 1.0",
+  "lead": "Een WOFF-bestand is een TrueType- of OpenType-lettertype verpakt voor het web, met elke tabel gecomprimeerd met zlib. Websites laden het met `@font-face`; computers installeren het niet.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.woff`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`font/woff`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "W3C Web Fonts Working Group"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Een verpakking rond een sfnt-lettertype: een header, tabelindex en elke tabel gecomprimeerd met zlib"
+    },
+    {
+      "label": "Standaard",
+      "value": "W3C-aanbeveling (2012)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een WOFF-bestand?",
+      "paragraphs": [
+        "WOFF verpakt dezelfde tabellen als een TTF of OTF. Elke tabel wordt afzonderlijk gecomprimeerd, zodat een browser het lettertype snel kan uitpakken. Het lettertype zelf verandert niet: WOFF uitpakken levert het ingesloten TrueType- of OpenType-lettertype terug.",
+        "Een WOFF kan ook een XML-metagegevensblok en een privégegevensblok voor de lettertypeleverancier bevatten. Browsers negeren beide bij het tekenen van tekst."
+      ]
+    },
+    {
+      "h2": "WOFF tegenwoordig",
+      "paragraphs": [
+        "WOFF2 heeft WOFF op de meeste websites vervangen, omdat Brotli-compressie kleinere bestanden oplevert en elke huidige browser WOFF2 leest. Sites die nog WOFF aanbieden bewaren het meestal als terugvaloptie voor oude browsers. Zie [WOFF naar WOFF2](convert/woff-to-woff2) om een site bij te werken."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Pakt WOFF uit met de eigen zlib van de browser, toont de namen, licentie en glyphs en slaat het lettertype op als TTF, OTF of WOFF2."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Compressie", "Installeerbaar op een computer", "Gelezen door browsers"],
+    "rows": [
+      {
+        "label": "WOFF",
+        "cells": ["zlib, per tabel", "Nee", "Alle huidige browsers"]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["Brotli, volledig lettertype", "Nee", "Alle huidige browsers"]
+      },
+      {
+        "label": "TTF of OTF",
+        "cells": ["Geen", "Ja", "Ja"]
+      }
+    ]
+  },
+  "related": ["formats/woff2", "formats/ttf", "formats/otf"],
+  "faq": [
+    {
+      "q": "Wat gebeurt er met het WOFF-metagegevensblok?",
+      "a": "Dat blijft niet behouden. De app Lettertype leest alleen de lettertypetabellen, dus de opgeslagen TTF, OTF of WOFF2 bevat geen WOFF-metagegevens of privégegevens."
+    }
+  ]
+}

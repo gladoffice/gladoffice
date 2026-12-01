@@ -1,0 +1,132 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// All formats, `/help/formats` (docs/spec/help-site.md, Page templates › Index pages): by
+// category, each an icon and its name, with a filter by name, extension and category that the
+// page's inline script shows and runs (the whole list without script).
+import GladLine from '../../../components/GladLine.astro'
+import HelpPage from '../../../layouts/HelpPage.astro'
+import { LANGS, indexIn, indexLanguages, pageIn, type HelpLang } from '../../../lib/content'
+import { ALIASES, formatIconUse } from '../../../lib/format-icon'
+import { formatMatches, formatSearchText } from '../../../lib/format-filter.js'
+import { collectionPage } from '../../../lib/jsonld'
+import { CONTENT, MODEL, SITE_URL, absolute, html, langParam, pathOf } from '../../../lib/site'
+import { escapeMarkup } from '@gladoffice/platform/escape'
+import { neutralTheme } from '../../../lib/theme'
+import { helpStrings, type HelpKey } from '../../../i18n/strings'
+
+export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang: langParam(lang) }, props: { lang } }))
+const { lang } = Astro.props as { lang: HelpLang }
+const s = helpStrings(lang)
+const meta = indexIn(CONTENT, lang).data.formats
+const url = (id: string) => absolute(pathOf(id, lang))
+const groups = MODEL.formatsByCategory()
+const catName = (category: string) => s[`cat_${category}` as HelpKey] ?? category
+const total = MODEL.formats.length
+/** what the filter finds a format by */
+const searchText = (ext: string, name: string, category: string) =>
+  formatSearchText({
+    ext,
+    aliases: Object.keys(ALIASES).filter((a) => ALIASES[a] === ext),
+    name,
+    category: catName(category),
+  })
+// the filter's script: the same text on every page (one hash in the content security policy)
+const SCRIPT = `;(function (formatMatches) {
+  var form = document.querySelector('.ffilter')
+  var q = form.querySelector('input')
+  var cat = form.querySelector('select')
+  var count = form.querySelector('.ffilter-count')
+  var sections = document.querySelectorAll('section[data-cat]')
+  form.hidden = false
+  form.addEventListener('submit', function (e) { e.preventDefault() })
+  function run() {
+    var shown = 0
+    sections.forEach(function (sec) {
+      var inCat = !cat.value || sec.getAttribute('data-cat') === cat.value
+      var left = 0
+      sec.querySelectorAll('li[data-f]').forEach(function (li) {
+        var on = inCat && formatMatches(li.getAttribute('data-f'), q.value)
+        li.hidden = !on
+        if (on) left++
+      })
+      sec.hidden = !left
+      shown += left
+    })
+    count.textContent = shown
+      ? form.getAttribute('data-count').replace('{count}', shown).replace('{total}', form.getAttribute('data-total'))
+      : form.getAttribute('data-none')
+  }
+  q.addEventListener('input', run)
+  cat.addEventListener('change', run)
+})(${formatMatches.toString()})`
+---
+
+<HelpPage
+  lang={lang}
+  id="formats"
+  title={meta.title}
+  description={meta.description}
+  languages={indexLanguages(CONTENT)}
+  crumbs={[
+    { name: s.crumbHelp, url: url('help') },
+    { name: s.crumbFormats, url: url('formats') },
+  ]}
+  jsonLd={[
+    collectionPage({
+      name: meta.h1,
+      url: url('formats'),
+      description: meta.description,
+      lang,
+      site: SITE_URL,
+      items: MODEL.formats.map((p) => ({ name: p.key.toUpperCase(), url: url(p.id) })),
+    }),
+  ]}
+  bodyClass="t-index t-hub"
+  bodyStyle={neutralTheme()}
+>
+  <div class="hero hero-hub">
+    <div class="hero-text">
+      <h1>{meta.h1}</h1>
+      <p class="lead" set:html={html(meta.lead, lang, 'formats')} />
+    </div>
+  </div>
+  <GladLine lang={lang} />
+  <form
+    class="ffilter"
+    role="search"
+    hidden
+    data-count={s.filterCount}
+    data-total={String(total)}
+    data-none={s.filterNone}
+  >
+    <label>
+      <span>{s.filterFind}</span>
+      <input type="search" autocomplete="off" spellcheck="false" />
+    </label>
+    <label>
+      <span>{s.filterCategory}</span>
+      <select>
+        <option value="">{s.filterAll}</option>
+        {groups.map((g) => <option value={g.category}>{catName(g.category)}</option>)}
+      </select>
+    </label>
+    <p class="ffilter-count" aria-live="polite"></p>
+  </form>
+  {
+    groups.map((g) => (
+      <section aria-labelledby={`c-${g.category}`} class="sec" data-cat={g.category}>
+        <h2 id={`c-${g.category}`}>{catName(g.category)}</h2>
+        <ul
+          class="rel"
+          set:html={g.pages
+            .map((p) => {
+              const name = pageIn(p, lang).data.name
+              return `<li data-f="${escapeMarkup(searchText(p.key, name, g.category))}"><a href="${pathOf(p.id, lang)}">${formatIconUse({ ext: p.key, size: 44 })}<b>${p.key.toUpperCase()}</b><span>${escapeMarkup(name)}</span></a></li>`
+            })
+            .join('')}
+        />
+      </section>
+    ))
+  }
+  <script is:inline set:html={SCRIPT} />
+</HelpPage>

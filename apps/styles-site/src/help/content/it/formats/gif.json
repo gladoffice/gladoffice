@@ -1,0 +1,93 @@
+{
+  "title": "File GIF: cos'è e come crearlo o convertirlo | GladOffice",
+  "description": "GIF è il vecchio formato immagine per piccole animazioni, limitato a 256 colori. Scopri i limiti e crea o converti GIF gratis nel browser, senza upload.",
+  "h1": "GIF",
+  "name": "Graphics Interchange Format",
+  "lead": "GIF è un formato immagine degli anni 1980, ancora usato per brevi animazioni cicliche.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.gif`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`image/gif`"
+    },
+    {
+      "label": "Creato da",
+      "value": "CompuServe"
+    },
+    {
+      "label": "Prima versione",
+      "value": "1987; la versione attuale, GIF89a, nel 1989"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Immagine indicizzata senza perdita con compressione LZW, uno o più fotogrammi"
+    },
+    {
+      "label": "Standard",
+      "value": "GIF89a"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file GIF",
+      "paragraphs": [
+        "Una GIF memorizza ogni pixel come indice in una tavolozza fino a 256 colori e comprime questi numeri senza perdita. Le immagini con pochi colori uniformi restano nitide e piccole. Le foto perdono colori e mostrano bande o puntini (dithering).",
+        "GIF89a ha aggiunto fotogrammi con ritardo, numero di ripetizioni e un colore trasparente della tavolozza. Per questo GIF è diventato il formato delle brevi animazioni, anche se oggi formati video e WebP animato creano file molto più piccoli."
+      ]
+    },
+    {
+      "h2": "Limiti",
+      "list": [
+        {
+          "text": "Al massimo 256 colori per fotogramma."
+        },
+        {
+          "text": "Ogni pixel è trasparente o opaco: niente bordi sfumati, quindi un'immagine scontornata su una pagina scura può mostrare un alone chiaro."
+        },
+        {
+          "text": "I ritardi dei fotogrammi sono misurati in centesimi di secondo."
+        }
+      ]
+    },
+    {
+      "h2": "Cosa fa l'app Immagine con GIF",
+      "paragraphs": [
+        "Una GIF statica si apre come un’unica immagine. Una GIF animata si apre come una striscia di fotogrammi sotto l’area di lavoro: ognuno mostra l’immagine completa di quel momento e la propria durata. Viene mantenuto anche il numero di ripetizioni. Puoi riprodurre l’animazione, cambiare la durata, riordinare, aggiungere o eliminare i fotogrammi o attivare Buccia di cipolla per vedere quelli adiacenti. File › Esporta livelli come immagini… salva i fotogrammi come `frame-001.png`, `frame-002.png` e così via in un unico ZIP.",
+        "Salva con nome in GIF ti permette di scegliere da 256 a 16 colori per fotogramma e di attivare o meno il dithering. Con **Usa tempi originali** l’animazione conserva la durata di ciascun fotogramma. Disattiva l’opzione e imposta un’unica **Durata fotogramma** per tutti. GIF arrotonda le durate ai centesimi di secondo. Anche un’immagine con più livelli visibili e senza fotogrammi si salva come animazione: un fotogramma per livello dal basso verso l’alto, ciascuno disegnato sopra i precedenti. Ogni pixel è interamente trasparente oppure opaco."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Apre una GIF animata come sequenza di fotogrammi con le rispettive durate, consente di riprodurli e modificarli e salva la GIF mantenendo tempi e numero di ripetizioni."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Colori", "Trasparenza", "Animazione"],
+    "rows": [
+      {
+        "label": "GIF",
+        "cells": ["Fino a 256 per fotogramma", "Sì o no", "Sì"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Milioni", "Graduale", "Solo come APNG"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["Milioni", "Graduale", "Sì"]
+      }
+    ]
+  },
+  "related": ["formats/png", "formats/webp", "formats/mp4"],
+  "faq": [
+    {
+      "q": "Posso cambiare la velocità dell'animazione?",
+      "a": "Sì. La durata in ms compare sotto ogni fotogramma della striscia. **Imposta durata** assegna la stessa durata a tutti i fotogrammi selezionati. La **Velocità** dell’anteprima (0,5×, 1× o 2×) cambia solo la riproduzione durante la modifica. Il file conserva le durate impostate."
+    }
+  ]
+}

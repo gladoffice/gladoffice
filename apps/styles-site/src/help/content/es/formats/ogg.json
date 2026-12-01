@@ -1,0 +1,105 @@
+{
+  "title": "Archivo OGG: qué es y cómo abrirlo o convertirlo | GladOffice",
+  "description": "OGG es un contenedor abierto de audio Vorbis u Opus. Descubre su contenido, edítalo gratis en tu navegador y conviértelo a MP3 o WAV.",
+  "h1": "OGG",
+  "name": "Audio Ogg (Vorbis u Opus)",
+  "lead": "Ogg es un contenedor libre y abierto de Xiph.Org Foundation. Un audio `.ogg` suele contener Vorbis o, en archivos más recientes, Opus.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.ogg`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`audio/ogg`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Xiph.Org Foundation"
+    },
+    {
+      "label": "Estándar",
+      "value": "RFC 3533 (el contenedor)"
+    },
+    {
+      "label": "Sonido interior",
+      "value": "Vorbis u Opus, ambos con pérdidas; a veces FLAC"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo OGG",
+      "paragraphs": [
+        "Ogg envuelve sonido comprimido en páginas, cada una con suma de comprobación, para que el reproductor empiece en cualquier punto y detecte daños. El contenedor no determina cómo se comprime el sonido: eso depende del códec interior.",
+        "Durante años, `.ogg` contenía Vorbis, alternativa abierta a MP3 usada en juegos y software libre. Los archivos nuevos suelen contener Opus, que suena mejor a tasas de bits bajas. Ambos están libres de pagos de licencia."
+      ]
+    },
+    {
+      "h2": "Qué contiene",
+      "list": [
+        {
+          "text": "Páginas Ogg que empiezan por `OggS`, cada una con número de secuencia, posición y suma de comprobación."
+        },
+        {
+          "text": "Primero, paquetes de cabecera: para Vorbis, identificación, comentarios y configuración; para Opus, `OpusHead` y `OpusTags`."
+        },
+        {
+          "text": "Etiquetas como comentarios Vorbis, por ejemplo `TITLE` y `ARTIST`, en la cabecera de comentarios."
+        }
+      ]
+    },
+    {
+      "h2": "Qué hace GladOffice con OGG",
+      "paragraphs": [
+        "La aplicación Audio abre Ogg Vorbis y Ogg Opus si el navegador puede decodificarlos. Solo guarda Ogg Opus, en estéreo a 48 kHz, con la tasa de bits que elijas en Guardar como (de 64 a 256 kbit/s, 160 de inicio). Las muestras iniciales del codificador se marcan para que los reproductores las omitan. Al pulsar Guardar en un Ogg Vorbis, se abre Guardar como con Ogg Opus seleccionado. Así no se sobrescribe el original con otro códec sin que lo elijas.",
+        "Por eso, al editar Ogg Vorbis y pulsar Guardar, se escribe Ogg Opus con el mismo nombre `.ogg`. Se escribe con WebCodecs del navegador; si no puede codificar Opus, Guardar crea un WAV del mismo nombre."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Abre Ogg Vorbis y Ogg Opus; guarda Ogg Opus si el navegador lo codifica, o MP3, WAV, FLAC o M4A."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Códec", "Destaca en", "Se reproduce en"],
+    "rows": [
+      {
+        "label": "OGG (Vorbis)",
+        "cells": [
+          "Vorbis",
+          "Música a tasas de bits medias",
+          "Mayoría de navegadores, muchos juegos, Android"
+        ]
+      },
+      {
+        "label": "OGG u OPUS (Opus)",
+        "cells": [
+          "Opus",
+          "Voz y música a tasas de bits bajas",
+          "Mayoría de navegadores actuales y Android"
+        ]
+      },
+      {
+        "label": "MP3",
+        "cells": ["MP3", "Compatibilidad", "Casi todo"]
+      },
+      {
+        "label": "M4A",
+        "cells": [
+          "AAC",
+          "Música a tasas de bits medias",
+          "Dispositivos Apple y mayoría de navegadores"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/opus", "formats/mp3", "formats/flac"],
+  "faq": [
+    {
+      "q": "¿Se conservan las etiquetas?",
+      "a": "No después de editar. Las etiquetas del Ogg Opus que escribe Audio solo indican el codificador, GladOffice. Si guardas sin cambios, se escribe el archivo intacto."
+    }
+  ]
+}

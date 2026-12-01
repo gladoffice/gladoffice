@@ -17,25 +17,25 @@ describe('search engines', () => {
     const xml = styleSitemap('zh', 'https://gladoffice.com/', ids, undefined, subs, families)
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
     expect(locs.length).toBe(25 + 1 + 3 + 2 + 1200)
-    expect(locs).toContain('https://gladoffice.com/styles/zh/c/painting')
-    expect(locs).toContain('https://gladoffice.com/styles/zh/c/painting/page/2')
-    expect(locs).toContain('https://gladoffice.com/styles/zh/c/printmaking')
+    expect(locs).toContain('https://gladoffice.com/zh/styles/c/painting')
+    expect(locs).toContain('https://gladoffice.com/zh/styles/c/painting/page/2')
+    expect(locs).toContain('https://gladoffice.com/zh/styles/c/printmaking')
     expect(xml).toContain(
-      '<xhtml:link rel="alternate" hreflang="ja" href="https://gladoffice.com/styles/ja/c/painting"/>',
+      '<xhtml:link rel="alternate" hreflang="ja" href="https://gladoffice.com/ja/styles/c/painting"/>',
     )
-    expect(locs).toContain('https://gladoffice.com/styles/zh/c/painting/ink')
+    expect(locs).toContain('https://gladoffice.com/zh/styles/c/painting/ink')
     expect(xml).toContain(
       '<xhtml:link rel="alternate" hreflang="x-default" href="https://gladoffice.com/styles/c/painting/oil"/>',
     )
-    expect(locs).toContain('https://gladoffice.com/styles/zh/calendar')
-    expect(locs[0]).toBe('https://gladoffice.com/styles/zh/')
-    expect(locs[1]).toBe('https://gladoffice.com/styles/zh/page/2')
-    expect(locs).toContain('https://gladoffice.com/styles/zh/style-7')
+    expect(locs).toContain('https://gladoffice.com/zh/styles/calendar')
+    expect(locs[0]).toBe('https://gladoffice.com/zh/styles/')
+    expect(locs[1]).toBe('https://gladoffice.com/zh/styles/page/2')
+    expect(locs).toContain('https://gladoffice.com/zh/styles/style-7')
     expect(xml).toContain(
       '<xhtml:link rel="alternate" hreflang="x-default" href="https://gladoffice.com/styles/style-7"/>',
     )
     expect(xml).toContain(
-      '<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://gladoffice.com/styles/zh-TW/style-7"/>',
+      '<xhtml:link rel="alternate" hreflang="zh-Hant" href="https://gladoffice.com/zh-TW/styles/style-7"/>',
     )
     // ten times the catalogue still fits one file
     const big = styleSitemap('en', 'https://gladoffice.com/', [...ids, ...ids, ...ids, ...ids])

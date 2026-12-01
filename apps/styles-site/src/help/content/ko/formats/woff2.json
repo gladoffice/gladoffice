@@ -1,0 +1,82 @@
+{
+  "title": "WOFF2 파일: 압축 웹 글꼴 소개와 열기 방법 | GladOffice",
+  "description": "WOFF2는 브라우저가 가장 빠르게 불러오는 웹 글꼴 형식으로, TrueType 또는 OpenType 글꼴을 Brotli로 압축합니다. 브라우저에서 무료로 열고 TTF로 변환하세요.",
+  "h1": "WOFF2",
+  "name": "Web Open Font Format 2.0",
+  "lead": "WOFF2 파일은 웹용으로 Brotli 압축한 TrueType 또는 OpenType 글꼴입니다. 현재 대부분의 웹사이트에서 사용하는 형식입니다.",
+  "facts": [
+    {
+      "label": "확장명",
+      "value": "`.woff2`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`font/woff2`"
+    },
+    {
+      "label": "개발 주체",
+      "value": "Google의 작업을 바탕으로 한 W3C 웹 글꼴 작업 그룹"
+    },
+    {
+      "label": "파일 유형",
+      "value": "sfnt 글꼴의 테이블을 하나의 Brotli 스트림에 담으며, 윤곽선 테이블 변환은 선택 사항"
+    },
+    {
+      "label": "표준",
+      "value": "W3C 권고안(2018)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "WOFF2 파일이란",
+      "paragraphs": [
+        "WOFF2는 TTF나 OTF와 같은 글꼴을 담되 WOFF보다 더 작게 압축합니다. 모든 테이블을 하나의 Brotli 스트림에 넣고, 보통 `glyf` 및 `loca` 윤곽선 테이블을 압축 전에 간결한 형태로 다시 씁니다. 브라우저는 두 단계를 역으로 수행해 사용할 수 있는 글꼴을 복원합니다.",
+        "현재의 모든 브라우저는 WOFF2를 읽습니다. 운영체제에는 설치할 수 없으므로 데스크톱 프로그램에서 WOFF2 글꼴을 사용하려면 TTF나 OTF로 다시 변환해야 합니다."
+      ]
+    },
+    {
+      "h2": "GladOffice의 WOFF2 읽기와 쓰기",
+      "list": [
+        {
+          "text": "읽기에는 GladOffice 자체 WOFF2 디코더를 사용하며, 변환된 `glyf` 및 `loca` 테이블을 재구성합니다. 처음 WOFF2를 열 때 불러옵니다."
+        },
+        {
+          "text": "선택 사항인 `hmtx` 변환을 사용하거나 글꼴 컬렉션을 담은 WOFF2는 열 수 없습니다."
+        },
+        {
+          "text": "쓰기에는 GladOffice 자체 WOFF2 작성기와 Brotli 압축기를 사용하며, WOFF2로 다른 이름으로 저장할 때만 불러옵니다. 모든 테이블을 변환 없이 저장하므로 유효한 파일이지만 Google 인코더로 만든 파일보다 큽니다."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "WOFF2를 디코딩하고 글꼴 이름, 라이선스, 글리프, 가변 축을 표시하며 데스크톱용 TTF나 OTF로 저장합니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "압축", "용도"],
+    "rows": [
+      {
+        "label": "WOFF2",
+        "cells": ["Brotli와 윤곽선 변환", "현재의 웹사이트"]
+      },
+      {
+        "label": "WOFF",
+        "cells": ["테이블별 zlib", "구형 웹사이트, 대체 형식"]
+      },
+      {
+        "label": "TTF 또는 OTF",
+        "cells": ["없음", "컴퓨터에 설치"]
+      }
+    ]
+  },
+  "related": ["formats/woff", "formats/ttf", "formats/otf"],
+  "faq": [
+    {
+      "q": "WOFF2에서 얻은 글꼴은 원본과 같은가요?",
+      "a": "글리프와 테이블은 같습니다. 윤곽선이 변환된 경우 재구성한 `glyf` 및 `loca` 테이블은 원본 파일과 바이트가 다를 수 있지만 같은 모양을 그립니다."
+    }
+  ]
+}

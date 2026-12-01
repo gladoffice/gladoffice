@@ -1,0 +1,98 @@
+{
+  "title": "Fail TTF: maksud fon TrueType dan cara membukanya | GladOffice",
+  "description": "TTF ialah format fon TrueType pada Windows, macOS dan Linux. Ketahui isinya, pratonton setiap glif percuma dalam pelayar dan tukar TTF kepada WOFF2.",
+  "h1": "TTF",
+  "name": "Fon TrueType",
+  "lead": "Fail TTF ialah fon desktop dengan garis luar TrueType. Semua sistem pengendalian biasa boleh memasangnya, dan pelayar juga boleh melukisnya.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.ttf`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`font/ttf`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Apple, kemudian turut dibangunkan oleh Microsoft"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Fon sfnt: direktori jadual, dengan garis luar glif daripada lengkung kuadratik"
+    },
+    {
+      "label": "Standard",
+      "value": "Sebahagian daripada OpenType dan ISO/IEC 14496-22 (Open Font Format)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail TTF?",
+      "paragraphs": [
+        "TrueType ialah format fon garis luar yang dicipta dan dibekalkan oleh Apple pada Mac pada awal 1990-an, kemudian digunakan oleh Microsoft untuk Windows. Fail TTF menyimpan bentuk huruf sebagai lengkung supaya teks kekal tajam pada sebarang saiz.",
+        "Kebanyakan fon yang dipasang pada Windows dan banyak fon percuma yang anda muat turun ialah fail TTF. Ia juga berfungsi pada macOS, Linux, Android dan iOS."
+      ]
+    },
+    {
+      "h2": "Kandungan fail",
+      "list": [
+        {
+          "text": "`glyf` dan `loca`: garis luar setiap glif dan tempat ia bermula."
+        },
+        {
+          "text": "`cmap`: aksara yang dipetakan kepada setiap glif."
+        },
+        {
+          "text": "`name`: keluarga, gaya, versi, pereka dan teks lesen."
+        },
+        {
+          "text": "`head`, `hhea`, `hmtx`, `maxp`, `OS/2`, `post`: saiz, jarak dan bilangan glif."
+        },
+        {
+          "text": "Jadual pilihan seperti `GSUB` dan `GPOS` untuk ligatur dan pelarasan jarak pasangan aksara, serta `fvar` dan `gvar` dalam fon boleh ubah."
+        }
+      ]
+    },
+    {
+      "h2": "TTF di web",
+      "paragraphs": [
+        "Pelayar boleh memuatkan TTF dengan `@font-face`, tetapi fail tidak dimampatkan. Untuk laman web, tukar kepada WOFF2, yang dibaca oleh semua pelayar terkini dan jauh lebih kecil. Lihat [TTF kepada WOFF2](convert/ttf-to-woff2)."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "font",
+      "text": "Memaparkan nama, lesen, glif dan paksi boleh ubah fon, melukis contoh pada tujuh saiz, serta menyimpannya sebagai WOFF2."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Garis luar", "Dimampatkan", "Paling sesuai untuk"],
+    "rows": [
+      {
+        "label": "TTF",
+        "cells": ["TrueType (lengkung kuadratik)", "Tidak", "Pemasangan pada komputer"]
+      },
+      {
+        "label": "OTF",
+        "cells": [
+          "CFF (lengkung kubik) atau TrueType",
+          "Tidak",
+          "Pemasangan pada komputer, kerja cetak"
+        ]
+      },
+      {
+        "label": "WOFF2",
+        "cells": ["Kedua-dua jenis, dalam pembungkus web", "Ya, Brotli", "Laman web"]
+      }
+    ]
+  },
+  "related": ["formats/otf", "formats/woff2", "formats/woff"],
+  "faq": [
+    {
+      "q": "Mengapakah fail TTF saya tidak boleh dibuka?",
+      "a": "Sama ada fail rosak dan apl memaparkan «Fon ini rosak dan tidak dapat dibaca», atau fail itu bukan fon: «Fail ini bukan fon yang boleh dibaca oleh GladOffice». Koleksi fon dengan sambungan `.ttf` boleh dibuka dan menunjukkan fon pertama di dalamnya."
+    }
+  ]
+}

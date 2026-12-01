@@ -1,0 +1,105 @@
+{
+  "title": "Fail FLAC: cara membuka atau menukarnya | GladOffice",
+  "description": "FLAC memampatkan audio tanpa kehilangan apa-apa. Ketahui kandungan fail FLAC, sunting percuma dalam pelayar, dan tukar kepada MP3, WAV atau M4A.",
+  "h1": "FLAC",
+  "name": "Free Lossless Audio Codec",
+  "lead": "FLAC mengecilkan fail audio tanpa mengubah satu sampel pun. Menyahkod FLAC mengembalikan bunyi yang sama tepat seperti asal.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.flac`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`audio/flac`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Josh Coalson, kini diselenggara oleh Xiph.Org Foundation"
+    },
+    {
+      "label": "Piawaian",
+      "value": "RFC 9639 (IETF)"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Audio termampat tanpa kehilangan data, sehingga 8 saluran"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail FLAC",
+      "paragraphs": [
+        "FLAC meramal setiap sampel daripada sampel sebelumnya dan hanya menyimpan perbezaan kecil. Muzik biasanya mengecil kepada kira-kira separuh saiz WAV; jumlah tepat bergantung pada bunyi.",
+        "Oleh sebab tiada kehilangan, FLAC digunakan untuk menyimpan koleksi muzik, salinan CD dan rakaman induk studio. Ia bebas paten dan boleh dimainkan dalam kebanyakan pemain muzik serta pelayar semasa."
+      ]
+    },
+    {
+      "h2": "Kandungannya",
+      "list": [
+        {
+          "text": "Empat bait `fLaC`, kemudian blok metadata. `STREAMINFO` didahulukan dan menyatakan kadar sampel, saluran, kedalaman bit, tempoh dan jumlah semak MD5 bunyi."
+        },
+        {
+          "text": "Selalunya blok `VORBIS_COMMENT` dengan tajuk, artis dan album, serta blok `PICTURE` dengan kulit."
+        },
+        {
+          "text": "Bingkai audio, setiap satunya dengan jumlah semak sendiri, supaya kerosakan dapat dikesan."
+        }
+      ]
+    },
+    {
+      "h2": "FLAC yang ditulis oleh GladOffice",
+      "paragraphs": [
+        "Aplikasi Audio mempunyai pengekod FLAC sendiri, dengan peramal tetap dan LPC serta pengekodan Rice. Ia mengekalkan setiap saluran, sehingga lapan, dan kadar sampel fail, serta menulis 16 atau 24 bit. Menyahkod fail mengembalikan setiap sampel.",
+        "Simpan mengekalkan kedalaman bit fail yang dibuka, iaitu 16 atau 24 bit, yang dibaca daripada pengepala fail. Simpan Sebagai menyenaraikan **Audio FLAC, 16-bit** dan **Audio FLAC, 24-bit**, dengan kedalaman fail asal didahulukan. Satu-satunya blok metadata ialah `STREAMINFO` dengan jumlah semak MD5. Tiada tag atau imej kulit album disimpan."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Membuka FLAC setakat yang dapat dinyahkod oleh pelayar anda, dan menyimpan FLAC dengan pengekod tanpa kehilangan datanya sendiri, atau WAV, MP3, M4A atau Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pemampatan", "Tag", "Sesuai untuk"],
+    "rows": [
+      {
+        "label": "FLAC",
+        "cells": [
+          "Tanpa kehilangan data",
+          "Komen Vorbis dan kulit",
+          "Menyimpan salinan sempurna pada saiz lebih kecil"
+        ]
+      },
+      {
+        "label": "WAV",
+        "cells": ["Tiada", "Sokongan terhad", "Rakaman dan penyuntingan"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["Dengan kehilangan data", "ID3", "Main balik di mana-mana"]
+      },
+      {
+        "label": "Apple Lossless (M4A)",
+        "cells": [
+          "Tanpa kehilangan data",
+          "Tag MP4",
+          "Muzik tanpa kehilangan data pada peranti Apple"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Adakah FLAC 24 bit kekal 24 bit dalam GladOffice?",
+      "a": "Ya. Apl Audio membaca kedalaman bit daripada pengepala FLAC kerana penyahkod pelayar tidak menyatakannya. Simpan menulis semula 24 bit. FLAC 16 bit kekal 16 bit melainkan anda memilih **Audio FLAC, 24-bit** dalam Simpan Sebagai."
+    },
+    {
+      "q": "Adakah tag dan imej kulit dikekalkan?",
+      "a": "Tidak selepas suntingan. FLAC yang ditulis oleh aplikasi Audio hanya mempunyai blok `STREAMINFO`. Menyimpan tanpa perubahan menulis semula fail asal."
+    }
+  ],
+  "related": ["formats/wav", "formats/mp3", "formats/ogg"]
+}

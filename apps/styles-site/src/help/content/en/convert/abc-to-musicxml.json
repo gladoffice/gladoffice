@@ -1,0 +1,105 @@
+{
+  "title": "Convert ABC notation to MusicXML free, no upload | GladOffice",
+  "description": "Turn an ABC tune into MusicXML for MuseScore, Finale, Sibelius or Dorico. Notes, chord symbols, lyrics and repeats carry over. Runs in your browser.",
+  "h1": "Convert ABC to MusicXML",
+  "lead": "Move a tune from ABC notation into a notation program. GladOffice reads the ABC tune and writes a MusicXML 4.0 score, with a report of anything it could not carry over.",
+  "app": "music",
+  "why": {
+    "h2": "Why convert ABC to MusicXML",
+    "text": "Many folk tunes are shared as ABC text, but notation programs such as MuseScore, Finale, Sibelius and Dorico do not open ABC files. They all import MusicXML.",
+    "src": ["general: ABC notation and MusicXML support in notation programs"]
+  },
+  "steps": [
+    {
+      "title": "Open the ABC file",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.abc` file. The first tune in the file opens.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts music",
+        "docs/spec/music.md › Editor wiring"
+      ]
+    },
+    {
+      "title": "Read the report",
+      "text": "The **Conversion report** lists what was approximated or left out, by voice and bar.",
+      "src": ["docs/spec/music.md › Interchange", "docs/spec/music.md › Editor wiring"]
+    },
+    {
+      "title": "Export MusicXML",
+      "text": "Choose File › Export › MusicXML…. Open the `.musicxml` file in your notation program.",
+      "src": ["apps/music/src/strings.ts exportMusicXml"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The notes, chords in brackets, ties, slurs, triplets and other tuplets, and grace notes.",
+      "src": ["docs/spec/music.md › ABC", "docs/spec/music.md › MusicXML"]
+    },
+    {
+      "text": "Repeat signs, first and second endings, and segno, coda, D.C., D.S. and Fine.",
+      "src": ["docs/spec/music.md › ABC", "docs/spec/music.md › MusicXML"]
+    },
+    {
+      "text": "Chord symbols as MusicXML harmony, and lyrics from `w:` lines with their verses, hyphens and held syllables.",
+      "src": ["docs/spec/music.md › ABC", "docs/spec/music.md › MusicXML"]
+    },
+    {
+      "text": "Dynamics, hairpins, articulations, fermatas, trills, mordents and turns.",
+      "src": ["docs/spec/music.md › ABC", "docs/spec/music.md › MusicXML"]
+    },
+    {
+      "text": "The title, composer, tempo, meter and key, and changes inside the tune.",
+      "src": ["docs/spec/music.md › ABC", "docs/spec/music.md › MusicXML"]
+    },
+    {
+      "text": "Each `V:` voice as its own MusicXML part, with the instrument from `%%MIDI program`.",
+      "src": ["docs/spec/music.md › ABC", "docs/spec/music.md › MusicXML"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Only the first tune of a file with several tunes is converted.",
+      "src": ["docs/spec/music.md › Editor wiring"]
+    },
+    {
+      "text": "Parts from `P:` are written out in their play order, such as `AABB`, and the part labels are not kept.",
+      "src": [
+        "packages/music-core/src/interchange/musicxml-export.ts section/form",
+        "docs/spec/music.md › MusicXML"
+      ]
+    },
+    {
+      "text": "A mode such as D dorian is written with the key signature of the matching major or minor key. The notes stay the same.",
+      "src": ["docs/spec/music.md › ABC"]
+    },
+    {
+      "text": "Black-key notes are written as sharps in the MusicXML, so a B flat comes out as A sharp. Notation programs can respell them.",
+      "src": ["packages/music-core/src/interchange/musicxml-export.ts pitchXml"]
+    },
+    {
+      "text": "Chord symbols are placed on whole beats, and the symbol's text is kept as written.",
+      "src": [
+        "docs/spec/music.md › ABC",
+        "packages/music-core/src/interchange/musicxml-export.ts harmonyXml"
+      ]
+    },
+    {
+      "text": "Formatting directives, clef words, information fields such as `O:` and `R:`, fingering, rolls (`~`) and bowing marks are left out.",
+      "src": ["docs/spec/music.md › ABC"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "My file is a tunebook with many tunes. How do I convert them all?",
+      "a": "The app opens the first tune only. Put each tune in a file of its own and convert them one by one.",
+      "src": ["docs/spec/music.md › Editor wiring"]
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-abc",
+    "convert/abc-to-pdf",
+    "convert/abc-to-mid",
+    "formats/abc",
+    "formats/musicxml"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "title": "KEY 파일: Windows나 Linux에서 Keynote 열기 | GladOffice",
+  "description": "KEY는 Apple Keynote 프레젠테이션 형식입니다. 어떤 컴퓨터든 브라우저에서 무료로 열어 PowerPoint PPTX로 저장하거나 PDF로 내보내세요.",
+  "h1": "KEY",
+  "name": "Apple Keynote 프레젠테이션",
+  "lead": "KEY는 Apple Keynote로 만든 프레젠테이션입니다. Mac이나 iPhone 외에는 열 수 있는 프로그램이 적습니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.key`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`application/vnd.apple.keynote`"
+    },
+    {
+      "label": "개발자",
+      "value": "Apple"
+    },
+    {
+      "label": "파일 종류",
+      "value": "Apple 자체 데이터 파일과 미리 보기 이미지의 패키지"
+    },
+    {
+      "label": "표준",
+      "value": "없음, Apple이 형식을 공개하지 않음"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "KEY 파일이란",
+      "paragraphs": [
+        "Keynote는 macOS, iOS와 iPadOS용 Apple 프레젠테이션 앱이며 `.key`는 저장 형식입니다. Apple이 형식을 공개하지 않아 다른 프로그램은 역공학으로 만든 가져오기 도구를 사용합니다. Keynote 자체에서 PowerPoint나 PDF로 내보낼 수 있으며 Mac이 있다면 가장 충실하게 변환하는 방법입니다."
+      ]
+    },
+    {
+      "h2": "GladOffice의 KEY 열기 방식",
+      "paragraphs": [
+        "[프레젠테이션 앱](apps/slides)은 브라우저용 LibreOffice인 Office 변환기로 Keynote 파일을 엽니다. 변환기의 프레젠테이션 모듈에는 Keynote 가져오기 필터가 있습니다. 항상 새 PowerPoint 사본(`.pptx`)으로 열리며 `.key` 원본은 변경하지 않습니다.",
+        "변환기는 약 35 MB이며 해당 파일을 처음 열 때 한 번 다운로드합니다. 현재 환경에서 사용할 수 없다면 안내를 표시하며 파일을 열지 않습니다."
+      ]
+    },
+    {
+      "h2": "제한 사항",
+      "list": [
+        {
+          "text": "GladOffice는 `.key`를 저장하지 못합니다. 프레젠테이션은 PPTX, PPT 또는 ODP로 저장합니다."
+        },
+        {
+          "text": "변환기는 아직 Keynote에서 옮기지 못한 내용을 나열하지 않으므로 결과를 원본과 비교하세요."
+        },
+        {
+          "text": "Apple Pages와 Numbers 파일은 아직 열리지 않으며 Beta 릴리스에서 지원할 예정입니다.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Keynote 프레젠테이션을 편집하고 발표할 수 있는 새 PowerPoint 사본으로 열고 PPTX로 저장하거나 PDF로 내보냅니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "개발자", "공개 표준", "GladOffice 저장 지원"],
+    "rows": [
+      {
+        "label": "KEY",
+        "cells": ["Apple", "없음", "없음, PPTX로 열림"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["Microsoft", "ECMA-376, ISO/IEC 29500", "지원"]
+      },
+      {
+        "label": "ODP",
+        "cells": ["OASIS", "ISO/IEC 26300", "변환기를 통해 지원"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/odp", "formats/ppt"]
+}

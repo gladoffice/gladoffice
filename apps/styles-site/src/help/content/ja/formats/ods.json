@@ -1,0 +1,69 @@
+{
+  "title": "ODSファイルとは？開き方と変換方法 | GladOffice",
+  "description": "ODSはLibreOffice CalcのOpenDocumentスプレッドシート形式です。.odsをブラウザーで無料で開いて編集し、ODSのまま保存するかXLSXに変換できます。",
+  "h1": "ODS",
+  "name": "OpenDocumentスプレッドシート",
+  "lead": "ODSはスプレッドシート用のオープンな標準形式で、LibreOffice Calcの既定形式です。政府機関や学校から求められることもあります。",
+  "facts": [
+    {
+      "label": "拡張子",
+      "value": "`.ods`"
+    },
+    {
+      "label": "メディアタイプ",
+      "value": "`application/vnd.oasis.opendocument.spreadsheet`"
+    },
+    {
+      "label": "開発元",
+      "value": "OASIS。ISO/IEC 26300として標準化"
+    },
+    {
+      "label": "ファイルの種類",
+      "value": "`content.xml`などのXMLファイルを格納したZIPアーカイブ"
+    },
+    {
+      "label": "既定で使うソフト",
+      "value": "LibreOffice Calc"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "ODSファイルとは",
+      "paragraphs": [
+        "ODSはOpenDocument Format（ODF）のスプレッドシート形式です。OASISが定めるオープンな標準規格で、ISO/IEC 26300でもあります。公開・受領する文書にODFを必須とする公的機関もあります。",
+        "ODSファイルはZIPアーカイブです。先頭の項目`mimetype`が種類を示し、`content.xml`にシートとセル、`styles.xml`にスタイル、`meta.xml`に文書の詳細を格納します。"
+      ]
+    },
+    {
+      "h2": "GladOfficeでのODSの開き方",
+      "paragraphs": [
+        "スプレッドシートアプリは、文書変換機能を通して`.ods`を開きます。変換には元の形式を作成するLibreOffice自体を使うため、スタイル、結合セル、列幅を引き継ぎます。ブックは`.ods`のまま扱い、「保存」でも`.ods`として書き戻します。",
+        "変換ツールが使えない場合はアプリ内蔵の簡易リーダーが代わりに新しい`.xlsx`のコピーを作ります。OpenFormulaの数式はExcelの構文に変換され、引き続き動作します。ODF専用関数やシートをまたぐ範囲など、Excelで対応する表現のない数式は値だけを残します。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "文書変換機能で`.ods`を開いて保存し、「ファイル › 名前を付けて保存…」で`.xlsx`、`.xls`、JSONに保存できます。アクティブなシートをPDF、CSV、TSVに書き出せます。"
+    }
+  ],
+  "compare": {
+    "columns": ["形式", "標準規格", "既定で使うソフト"],
+    "rows": [
+      {
+        "label": "ODS",
+        "cells": ["OASIS ODF、ISO/IEC 26300", "LibreOffice Calc"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["ECMA-376、ISO/IEC 29500", "Microsoft Excel"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["RFC 4180（参考情報）", "特定のソフトなし。プレーンテキストの交換形式"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/odt", "formats/odp", "formats/csv"]
+}

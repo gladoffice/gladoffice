@@ -1,0 +1,93 @@
+{
+  "title": "Fichier WebM : comprendre, lire ou convertir | GladOffice",
+  "description": "WebM est le format vidéo ouvert sans redevances du web. Découvrez-le, lisez-le dans le navigateur et convertissez-le en MP4 ou GIF animé sans envoi.",
+  "h1": "WebM",
+  "name": "Vidéo WebM",
+  "lead": "WebM est un format vidéo ouvert conçu pour le web. Les navigateurs le lisent sans module externe, et leurs enregistreurs d’écran l’utilisent souvent.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.webm`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`video/webm`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Google, dans le cadre du WebM Project"
+    },
+    {
+      "label": "Basé sur",
+      "value": "Matroska (MKV)"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Un conteneur de vidéo VP8, VP9 ou AV1 avec son Vorbis ou Opus"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier WebM ?",
+      "paragraphs": [
+        "WebM est une forme restreinte du conteneur Matroska. Il n’autorise que des codecs sans redevances : VP8, VP9 ou AV1 pour l’image, Vorbis ou Opus pour le son. Chacun peut l’écrire et le lire sans licence.",
+        "Les pages web utilisent WebM pour la vidéo, et l’enregistreur du navigateur (`MediaRecorder`) l’écrit : les captures d’écran et de caméra faites dans le navigateur sont donc souvent des WebM."
+      ]
+    },
+    {
+      "h2": "WebM dans GladOffice",
+      "list": [
+        {
+          "text": "[L’application Vidéo](apps/video) lit un WebM avec le lecteur du navigateur. Un WebM enregistré dans le navigateur n’a souvent pas de durée dans son en-tête ; l’application la détermine avant lecture."
+        },
+        {
+          "text": "Enregistre le WebM avec une vidéo VP9, ou VP8 si le navigateur ne sait pas encoder en VP9, et un son Opus ou Vorbis."
+        },
+        {
+          "text": "À l’enregistrement en MP4, l’image VP9, VP8 ou AV1 du WebM est réencodée en H.264. Le son Opus devient de l’AAC si le navigateur permet l’encodage AAC."
+        },
+        {
+          "text": "La transparence d’un WebM VP9 ou VP8 n’est pas gardée à l’enregistrement."
+        }
+      ]
+    },
+    {
+      "h2": "Les limites de WebM",
+      "paragraphs": [
+        "Certains programmes hors navigateur, anciens téléphones et de nombreuses applications de montage n’ouvrent pas WebM. On le convertit alors en MP4, ou en GIF pour une courte boucle muette."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "video",
+      "text": "Le lit, enregistre une image en PNG et un passage délimité en WebM, MP4 ou GIF animé."
+    },
+    {
+      "app": "audio",
+      "text": "Ouvre son audio via Fichier › Ouvrir avec › Audio ou Importer l’audio dans l’application Audio, pour enregistrer en MP3, WAV, FLAC, M4A ou Ogg."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Codecs vidéo", "Sans redevances", "Se lit dans"],
+    "rows": [
+      {
+        "label": "WebM",
+        "cells": ["VP8, VP9, AV1", "Oui", "Navigateurs, nombreux lecteurs multimédias"]
+      },
+      {
+        "label": "MP4",
+        "cells": [
+          "H.264, H.265, AV1 et autres",
+          "Selon le codec",
+          "Presque tous les appareils et applications"
+        ]
+      },
+      {
+        "label": "MKV",
+        "cells": ["Tous", "Selon le codec", "Lecteurs multimédias de bureau"]
+      }
+    ]
+  },
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
+}

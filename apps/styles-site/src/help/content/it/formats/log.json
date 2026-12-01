@@ -1,0 +1,68 @@
+{
+  "title": "File LOG: cos'è e come cercare al suo interno | GladOffice",
+  "description": "Un .log registra in testo ciò che un programma ha fatto, un evento per riga. Aprilo nel browser, cerca con espressioni regolari e copia ciò che serve.",
+  "h1": "LOG",
+  "name": "File di log",
+  "lead": "Un log è testo semplice scritto da un programma durante l'esecuzione: una riga per evento, di solito con ora, livello come INFO o ERROR e messaggio.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.log`"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Testo semplice, un evento per riga"
+    },
+    {
+      "label": "Standard",
+      "value": "Nessuno; ogni programma sceglie il proprio layout"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file di log",
+      "paragraphs": [
+        "Server, installatori, giochi e servizi in background scrivono log per ricostruire i problemi in seguito. Il programma aggiunge righe in fondo, quindi un log può diventare grande. L'assistenza spesso chiede un log quando segnali un problema.",
+        "I log possono contenere nomi utente, percorsi di file, indirizzi o altri dati personali. Leggi un log prima di condividerlo e rimuovi ciò che deve restare privato."
+      ]
+    },
+    {
+      "h2": "Cosa fa Codice e testo con un log",
+      "list": [
+        {
+          "text": "Lo apre come testo semplice con numeri di riga. Trova con espressioni regolari, distinzione maiuscole/minuscole e parola intera aiuta a individuare ogni riga `ERROR`."
+        },
+        {
+          "text": "Vai alla riga passa al numero di riga indicato da un errore. A capo automatico mostra le righe lunghe per intero."
+        },
+        {
+          "text": "Un log con campi separati da virgole o tabulazioni resta testo: la vista tabella è solo per `.csv` e `.tsv`."
+        },
+        {
+          "text": "Trova e sostituisci permette di sostituire nomi o indirizzi prima di condividere il log; Salva con nome scrive una copia con un nuovo nome."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Lo apre e salva come testo semplice, con ricerca, espressioni regolari e Vai alla riga."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Come trovo tutti gli errori in un log?",
+      "a": "Apri Trova, digita `ERROR` e attiva Maiuscole/minuscole se il log scrive i livelli in maiuscolo. Con Espressione regolare attiva, un modello come `ERROR|WARN` trova entrambi."
+    },
+    {
+      "q": "Il log si aggiorna mentre il programma lo scrive?",
+      "a": "No. Codice e testo mostra il file com'era all'apertura. Riaprilo per vedere nuove righe."
+    },
+    {
+      "q": "Posso aprire un log come tabella?",
+      "a": "Se i campi sono separati da virgole o tabulazioni, salva una copia in `.csv` o `.tsv` e aprila nell'[app Foglio di calcolo](apps/sheet) o in Codice e testo, che mostra un'anteprima tabellare."
+    }
+  ],
+  "related": ["formats/txt", "formats/csv", "formats/tsv"]
+}

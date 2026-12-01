@@ -1,0 +1,67 @@
+{
+  "title": "Arquivo PY: o que é um script Python e como abrir | GladOffice",
+  "description": "Um .py é código Python. Leia e edite com realce no navegador sem executar ou obtenha um de um notebook Jupyter. Grátis, sem enviar arquivos.",
+  "h1": "PY",
+  "name": "Arquivo-fonte Python",
+  "lead": "Um `.py` é um programa ou módulo escrito em Python, como texto simples. O interpretador Python executa; qualquer editor de texto pode ler.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.py`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Guido van Rossum; primeiro lançamento em 1991"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Código-fonte como texto UTF-8"
+    },
+    {
+      "label": "Mantido por",
+      "value": "Python Software Foundation"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo PY",
+      "paragraphs": [
+        "Python usa recuo para agrupar instruções, então espaços no início da linha importam. O arquivo pode ser um script executado com `python file.py` ou um módulo importado por outros arquivos. Desde Python 3, arquivos-fonte usam UTF-8, salvo quando as primeiras linhas declaram outra codificação.",
+        "Python é usado em análise de dados, aprendizado de máquina, automação, servidores web e ensino. Um script recebido pode ler, alterar ou excluir seus arquivos ao executar, então leia antes de rodar."
+      ]
+    },
+    {
+      "h2": "O que Código e texto faz com Python",
+      "list": [
+        {
+          "text": "Mostra o código com realce Python. Nunca o executa."
+        },
+        {
+          "text": "Aplica recuo com Tab e mantém o da linha anterior, identifica e fecha pares de delimitadores e oferece Localizar e substituir com expressões regulares e Ir para a linha."
+        },
+        {
+          "text": "Um novo arquivo cuja primeira linha é `# comment` recebe esse nome como Markdown; escolha Arquivo › Salvar Como… para dar um nome `.py`."
+        }
+      ]
+    },
+    {
+      "h2": "Python a partir de um notebook Jupyter",
+      "paragraphs": [
+        "O [app Notebook](apps/notebook) abre `.ipynb` e salva como `.py` por Arquivo › Salvar Como…: células de código são reunidas, células Markdown viram comentários e `# %%` marca o início de cada célula."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Abre e salva com realce Python, sem executar."
+    }
+  ],
+  "related": ["formats/ipynb", "formats/toml", "formats/sh", "formats/js"],
+  "faq": [
+    {
+      "q": "Por que meu código Python deixa de funcionar depois de editar?",
+      "a": "Python agrupa código por recuo. Misturar tabulações e espaços ou alterar a profundidade do recuo muda o significado. Deixe Quebrar linhas desativado para ver cada linha como está."
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "title": "Arquivo M4V: o que é e como tocar ou converter | GladOffice",
+  "description": "M4V é a variante Apple do MP4, usada no iTunes e em exportações Apple. Reproduza M4V no navegador e salve como MP4, WebM ou GIF. Arquivos com DRM não tocam.",
+  "h1": "M4V",
+  "name": "Vídeo MPEG-4 da Apple",
+  "lead": "M4V é a versão Apple do formato MP4. Vídeos da iTunes Store e exportações de apps Apple costumam usar esse formato.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.m4v`"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`video/x-m4v`"
+    },
+    {
+      "label": "Criado por",
+      "value": "Apple"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Contêiner MP4, às vezes com proteção contra cópia FairPlay da Apple"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo M4V",
+      "paragraphs": [
+        "M4V tem a mesma estrutura de MP4, geralmente com vídeo H.264 ou H.265 e som AAC. A Apple usa a extensão em vídeos vendidos na iTunes Store e em algumas exportações, às vezes com capítulos.",
+        "Filmes e episódios comprados na iTunes Store são protegidos pelo DRM FairPlay da Apple. Esses arquivos só tocam em apps Apple em um dispositivo autorizado."
+      ]
+    },
+    {
+      "h2": "M4V no GladOffice",
+      "paragraphs": [
+        "O [app Vídeo](apps/video) entrega M4V ao navegador como MP4, então toca onde o navegador reproduz o codec interno. M4V protegido não toca: o app informa \"Este vídeo não pode ser reproduzido neste navegador\".",
+        "Se você salvar como MP4 desde o início, o vídeo H.264 e o áudio AAC serão copiados sem alterações. Vídeo H.265 será recodificado como H.264."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "video",
+      "text": "Reproduz M4V sem proteção, corta um trecho e salva como MP4, WebM ou GIF animado."
+    },
+    {
+      "app": "audio",
+      "text": "Abre o som por Arquivo › Abrir com › Áudio, quando o navegador o decodifica."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Estrutura", "Proteção contra cópia", "Reproduz em"],
+    "rows": [
+      {
+        "label": "M4V",
+        "cells": ["MP4", "Às vezes (FairPlay)", "Apps Apple; outros players quando sem proteção"]
+      },
+      {
+        "label": "MP4",
+        "cells": ["MP4", "Raramente no arquivo", "Quase todos os dispositivos, navegadores e apps"]
+      },
+      {
+        "label": "MOV",
+        "cells": ["QuickTime", "Não", "Dispositivos Apple, muitos players e navegadores"]
+      }
+    ]
+  },
+  "related": ["formats/mp4", "formats/mov", "formats/webm"],
+  "faq": [
+    {
+      "q": "Posso renomear M4V para MP4?",
+      "a": "Muitas vezes, sim, pois a estrutura é a mesma. Salvar como MP4 no aplicativo Vídeo grava um novo arquivo MP4. Nenhum dos métodos remove a proteção contra cópia."
+    }
+  ]
+}

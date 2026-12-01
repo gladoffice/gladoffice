@@ -1,0 +1,79 @@
+{
+  "title": "Tệp PPT là gì, cách mở và chuyển đổi | GladOffice",
+  "description": "PPT là PowerPoint 97-2003 nhị phân cũ. Mở, sửa miễn phí trong trình duyệt, giữ PPT hoặc chuyển sang PPTX, PDF.",
+  "h1": "PPT",
+  "name": "Bản trình bày PowerPoint 97-2003",
+  "lead": "PPT là định dạng trình bày nhị phân PowerPoint dùng trước 2007. Bản trình bày cũ và một số kho lưu trữ vẫn là PPT.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.ppt`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/vnd.ms-powerpoint`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Được dùng bởi",
+      "value": "PowerPoint 97 đến PowerPoint 2003"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Tệp ghép nhị phân (lưu trữ OLE) chứa bản ghi"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp PPT là gì",
+      "paragraphs": [
+        "PPT lưu bản trình bày thành bản ghi nhị phân trong tệp ghép, một hệ thống tệp nhỏ riêng. Microsoft công bố định dạng dưới đặc tả mở [MS-PPT]. PowerPoint 2007 trở lên vẫn mở, lưu được nhưng hiển thị ở chế độ tương thích."
+      ]
+    },
+    {
+      "h2": "GladOffice mở PPT thế nào",
+      "paragraphs": [
+        "[Ứng dụng Bản trình bày](apps/slides) mở PPT qua bộ chuyển đổi văn phòng LibreOffice cho trình duyệt, cung cấp từ trang GladOffice. Tải một lần khoảng 35 MB khi mở loại tệp này lần đầu, hiển thị tiến độ kèm nút Hủy.",
+        "Nếu bộ chuyển đổi cũng ghi PPT được trên thiết bị, bản trình bày vẫn là PPT: tab mang tên `.ppt`, Lưu ghi lại `.ppt`. Nếu không, mở thành bản sao `.pptx` mới, giữ nguyên bản gốc."
+      ]
+    },
+    {
+      "h2": "Giới hạn",
+      "list": [
+        {
+          "text": "Bộ chuyển đổi cần trang được cách ly nguồn chéo. Nếu không khả dụng, ứng dụng báo mở `.ppt` cần bộ chuyển đổi văn phòng."
+        },
+        {
+          "text": "Bộ chuyển đổi chưa báo những gì không giữ được từ PPT vào trình chỉnh sửa."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Mở, sửa qua bộ chuyển đổi văn phòng, lưu PPT hoặc PPTX, ODP qua Tệp › Lưu dưới dạng…."
+    }
+  ],
+  "compare": {
+    "columns": ["Định dạng", "Năm", "Loại tệp", "Mở bằng"],
+    "rows": [
+      {
+        "label": "PPT",
+        "cells": ["Phiên bản 1997 đến 2003", "Bản ghi nhị phân", "PowerPoint, Impress, Keynote"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["2007 trở lên", "ZIP chứa XML", "Hầu hết chương trình trình chiếu"]
+      },
+      {
+        "label": "ODP",
+        "cells": ["OpenDocument", "ZIP chứa XML", "Impress, PowerPoint, Keynote"]
+      }
+    ]
+  },
+  "related": ["formats/pptx", "formats/odp", "formats/key"]
+}

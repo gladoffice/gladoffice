@@ -1,0 +1,98 @@
+{
+  "title": "Soubor EML: co je uložený e-mail a jak ho otevřít | GladOffice",
+  "description": "EML je jeden e-mail uložený jako prostý text ve standardním internetovém formátu zpráv. Otevřete EML zdarma v prohlížeči, zobrazte přílohy a uložte jako PDF.",
+  "h1": "EML",
+  "name": "Internetová e-mailová zpráva",
+  "lead": "EML je jediný e-mail uložený přesně v podobě, ve které putoval: záhlaví, tělo a přílohy ve standardním internetovém formátu zpráv. Většina poštovních programů ho umí uložit a otevřít.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.eml`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`message/rfc822`"
+    },
+    {
+      "label": "Autor",
+      "value": "IETF"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Prostý text: řádky záhlaví, prázdný řádek a tělo s částmi MIME pro HTML a přílohy"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 5322 s MIME (RFC 2045 až 2049)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor EML",
+      "paragraphs": [
+        "Každý e-mail poslaný přes internet je text v jediném společném formátu. EML ukládá jednu zprávu v tomto formátu: řádky From, To, Subject a Date a potom tělo.",
+        "Thunderbird a Apple Mail umějí uložit zprávu jako EML a mnoho poštovních služeb dovoluje stáhnout zprávu jako soubor `.eml`."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "Záhlaví jako From, To, Cc, Subject, Date a Message-ID. Slova mimo prosté ASCII se zapisují jako kódovaná slova."
+        },
+        {
+          "text": "Tělo v prostém textu, HTML nebo obojím, často kódované jako quoted-printable či base64."
+        },
+        {
+          "text": "Přílohy a obrázky jako další části MIME, kódované textem base64. Obrázek zobrazený v těle je z HTML odkazovaný identifikátorem obsahu `cid:`."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "email",
+      "text": "Zobrazuje záhlaví, tělo bez vzdálených obrázků a přílohy a ukládá zprávu jako PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Autor", "Uvnitř", "Otevře se v"],
+    "rows": [
+      {
+        "label": "EML",
+        "cells": [
+          "Standard IETF",
+          "Prostý text v internetovém formátu zpráv",
+          "Většina poštovních programů"
+        ]
+      },
+      {
+        "label": "MSG",
+        "cells": [
+          "Microsoft",
+          "Binární složený soubor vlastností Outlooku",
+          "Outlook, několik dalších"
+        ]
+      },
+      {
+        "label": "MBOX",
+        "cells": [
+          "Tradice unixové pošty",
+          "Více zpráv v jednom textovém souboru",
+          "Thunderbird, poštovní archivy"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mohu EML otevřít v textovém editoru?",
+      "a": "Ano, je to prostý text, ale těla HTML a přílohy se zobrazí jako obtížně čitelné kódované bloky. Aplikace E-mail je dekóduje."
+    },
+    {
+      "q": "Jak z EML získám přílohy?",
+      "a": "Otevřete zprávu v aplikaci E-mail. Každá příloha má tlačítko **Uložit** a také **Otevřít**, pokud GladOffice umí otevřít její formát."
+    }
+  ],
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
+}

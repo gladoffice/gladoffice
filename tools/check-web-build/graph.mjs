@@ -108,7 +108,7 @@ const sheetsDeferred =
   /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|packages\/ui\/src\/shape-library\.ts$|apps\/sheets\/src\/renderer\/(?:shape-draw|plan-operations|plan-operations\/[\w-]+|op-executor|op-executor\/[\w-]+|print-html|print-visuals|table-export|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|tools\/[\w-]+|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
 
 /**
- * Each static-assets Worker's folder (`dist`, `dist-styles`, `dist-knowledge`): Cloudflare
+ * Each static-assets Worker's folder (`dist`, `dist-styles`, `dist-help`, `dist-docs`): Cloudflare
  * allows 100,000 files a version, checked against 99,000 per folder, never combined
  * (docs/spec/architecture.md, Build and hosting).
  */

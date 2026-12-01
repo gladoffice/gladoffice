@@ -41,7 +41,13 @@ import shellMs from '../src/i18n/ms'
 import shellHe from '../src/i18n/he'
 import { decorateExternalLinks, fileHref, headTags, link, linkCredits } from './site-page-html'
 import { escapeMarkup } from '../../../packages/platform/src/escape'
-import { knowledgeSitePath, sitePagePath, type SitePage } from '../src/site-links'
+import {
+  DOCS_SITE_PATH,
+  helpSitePath,
+  sitePagePath,
+  stylesSitePath,
+  type SitePage,
+} from '../src/site-links'
 import { GITHUB_REPO, INFO_ORDER, siteFooterLinks, type FooterTarget } from '../src/site-footer'
 import { INSTALL_ROUTE } from '../src/install'
 
@@ -70,8 +76,11 @@ const SHELL_DICTIONARIES: Partial<Record<Lang, typeof shellEn>> = {
 }
 const shellStrings = (lang: Lang) => ({ ...shellEn, ...SHELL_DICTIONARIES[lang] })
 
-/** the style site's home in a language (docs/spec/styles-site.md, URLs), from the site root */
-const stylesPath = (lang: Lang) => `styles/${lang === 'en' ? '' : `${lang}/`}`
+/**
+ * The style site's home in a language (docs/spec/styles-site.md, URLs), from the site root: the
+ * language first, `de/styles/` (owner, 2026-12-01)
+ */
+const stylesPath = (lang: Lang) => stylesSitePath(lang)
 /** the top bar's link labels */
 type NavLabels = Pick<
   SiteStrings,
@@ -79,7 +88,8 @@ type NavLabels = Pick<
   | 'navPrivacy'
   | 'navLicenses'
   | 'navStyles'
-  | 'navKnowledge'
+  | 'navHelp'
+  | 'navDocs'
   | 'openApp'
   | 'opensInNewTab'
 >
@@ -195,9 +205,9 @@ document.documentElement.dataset.theme = dark ? 'dark' : 'light'
 
 /** Inline the same reveal function Home imports, without loading an app runtime. */
 async function themeScript(withSitePreferences = false): Promise<string> {
-  // Styles and Knowledge share an origin with the app but can be a visitor's first page.
+  // Styles and Help share an origin with the app but can be a visitor's first page.
   const siteKeys = [...LEGACY_LOCAL_KEYS].filter(([, key]) =>
-    /^gladoffice\.(?:styles|knowledge)\./.test(key),
+    /^gladoffice\.(?:styles|help)\./.test(key),
   )
   const sitePreferences = withSitePreferences
     ? `for (const [before, after] of ${JSON.stringify(siteKeys)}) readMigratedChoice(after, before)`
@@ -232,9 +242,12 @@ export function siteLangs(dictionaries = SITE_DICTIONARIES): Lang[] {
 }
 export { decorateExternalLinks, headTags, hreflang, OG_IMAGE } from './site-page-html'
 
-/** the page a top bar sits on: a static page, the not-found page, the style site or the
- * Knowledge site */
-type BarPage = SitePage | '404' | 'styles' | 'knowledge'
+/** the page a top bar sits on: a static page, the not-found page, the style site, the Help
+ * site or the developer docs */
+type BarPage = SitePage | '404' | 'styles' | 'help' | 'docs'
+/** a page served from the site root at any depth, whose links start at `/` */
+const rootedPage = (page: BarPage) =>
+  page === '404' || page === 'styles' || page === 'help' || page === 'docs'
 
 interface BarOptions {
   page: BarPage
@@ -252,14 +265,14 @@ interface BarOptions {
 }
 
 /**
- * The shell's top bar for a page outside the app: the static pages' links (Styles, Knowledge,
+ * The shell's top bar for a page outside the app: the static pages' links (Styles, Help, Docs,
  * Licenses, Privacy, About, Open GladOffice) relative to the page, or from the site root where the
- * page may be served at any depth (404) or lives in another folder (the style site).
+ * page may be served at any depth (404) or lives in another folder (the style site, Help, Docs).
  */
 function topbar(component: Component<TopBarProps>, options: BarOptions): string {
   const { page, lang, langs, links } = options
   const root = lang === 'en' ? '' : '../'
-  const absolute = page === '404' || page === 'styles' || page === 'knowledge'
+  const absolute = rootedPage(page)
   const base = absolute ? '/' : root
   const home = absolute ? '/' : root || './'
   return render(component, {
@@ -275,7 +288,7 @@ function topbar(component: Component<TopBarProps>, options: BarOptions): string 
       installFileHref: `${root}index.html${INSTALL_ROUTE}`,
       // the Information menu's order (docs/spec/shell.md, Header; owner decision 2026-11-20)
       siteLinks: [
-        ...INFO_ORDER.map((target) => {
+        ...INFO_ORDER.flatMap((target) => {
           if (target === 'styles')
             return {
               label: links.navStyles,
@@ -283,14 +296,23 @@ function topbar(component: Component<TopBarProps>, options: BarOptions): string 
               fileHref: `${root}${stylesPath(lang)}index.html`,
               current: page === 'styles',
             }
-          // the Knowledge site, right after Styles (docs/spec/knowledge-site.md, Name)
-          if (target === 'knowledge')
-            return {
-              label: links.navKnowledge,
-              href: `${base}${knowledgeSitePath(lang)}`,
-              fileHref: `${root}${knowledgeSitePath(lang)}.html`,
-              current: page === 'knowledge',
-            }
+          // the Help site, right after Styles (docs/spec/help-site.md, Name), then the
+          // developer docs, English only (docs/spec/docs-site.md, Top bar; the bar alone)
+          if (target === 'help')
+            return [
+              {
+                label: links.navHelp,
+                href: `${base}${helpSitePath(lang)}`,
+                fileHref: `${root}${helpSitePath(lang)}.html`,
+                current: page === 'help',
+              },
+              {
+                label: links.navDocs,
+                href: `${base}${DOCS_SITE_PATH}`,
+                fileHref: `${root}${DOCS_SITE_PATH}.html`,
+                current: page === 'docs',
+              },
+            ]
           const path = sitePagePath(target, lang, langs)
           return {
             label:
@@ -331,10 +353,10 @@ function footer(
 ): string {
   const { page, lang, langs, links } = options
   const root = lang === 'en' ? '' : '../'
-  const absolute = page === '404' || page === 'styles' || page === 'knowledge'
+  const absolute = rootedPage(page)
   const base = absolute ? '/' : root
   const current: FooterTarget | undefined =
-    page === 'styles' || page === 'knowledge'
+    page === 'styles' || page === 'help'
       ? page
       : (NAV_PAGES as string[]).includes(page)
         ? (page as FooterTarget)
@@ -349,7 +371,7 @@ function footer(
       links: siteFooterLinks({
         labels: {
           styles: links.navStyles,
-          knowledge: links.navKnowledge,
+          help: links.navHelp,
           about: links.navAbout,
           privacy: links.navPrivacy,
           licenses: links.navLicenses,
@@ -360,10 +382,10 @@ function footer(
               href: `${base}${stylesPath(lang)}`,
               fileHref: `${root}${stylesPath(lang)}index.html`,
             }
-          if (target === 'knowledge')
+          if (target === 'help')
             return {
-              href: `${base}${knowledgeSitePath(lang)}`,
-              fileHref: `${root}${knowledgeSitePath(lang)}.html`,
+              href: `${base}${helpSitePath(lang)}`,
+              fileHref: `${root}${helpSitePath(lang)}.html`,
             }
           const path = sitePagePath(target, lang, langs)
           return { href: `${base}${path}`, fileHref: `${root}${path}.html` }
@@ -371,7 +393,7 @@ function footer(
         current,
       }),
       licence:
-        page === 'styles' || page === 'knowledge'
+        page === 'styles' || page === 'help' || page === 'docs'
           ? {
               // the licence names are never translated
               text: (SITE_DICTIONARIES[lang] ?? SITE_DICTIONARIES.en!).footerLicence,
@@ -808,37 +830,43 @@ export async function siteChrome(options: {
   }
 }
 
-/** The static pages' top bar and scripts, for the Knowledge site's pages. */
-interface KnowledgeChrome {
+/** The static pages' top bar and scripts, for the Help site's and the developer docs' pages. */
+interface SectionChrome {
   theme: string
   script: string
   /**
-   * per page language: the top bar of a Knowledge page ("/ Knowledge" linking to the hub,
-   * the Knowledge link current, no search), `hub` the same with the section current, both
-   * with `#gladoffice-lang-<code>` language links for the page to fill in; the new-tab hint; and the site footer
+   * per page language: the top bar of a section's page ("/ Help" linking to the section's
+   * home, the section's link current, no search), `hub` the same with the section current,
+   * both with `#gladoffice-lang-<code>` language links for the page to fill in; the new-tab
+   * hint; and the site footer
    */
   bars: Record<string, { topbar: string; hub: string; hint: string; footer: string }>
 }
 
-/** a page of the Knowledge link's dropdown */
-interface KnowledgeMenuItem {
+/** a page of a section link's dropdown */
+interface SectionMenuItem {
   label: string
   href: string
 }
 
 /**
- * The Knowledge pages' top bar with the Knowledge link's dropdown (docs/spec/knowledge-site.md,
- * Rules › Knowledge menu), the WAI disclosure-navigation pattern: the link stays a link, a
- * chevron button beside it controls the list of `menu`'s pages. Added to the rendered bar here,
- * at build time, so the app's own top bar (its first-load bundle) carries none of it.
+ * A section's top bar with its link's dropdown (docs/spec/help-site.md, Rules › Help menu), the
+ * WAI disclosure-navigation pattern: the link stays a link, a chevron button beside it controls
+ * the list of `menu`'s pages. Added to the rendered bar here, at build time, so the app's own
+ * top bar (its first-load bundle) carries none of it.
  */
-function withKnowledgeMenu(bar: string, hub: string, menu: readonly KnowledgeMenuItem[]): string {
+function withSectionMenu(
+  bar: string,
+  hub: string,
+  menu: readonly SectionMenuItem[],
+  section: string,
+): string {
   const nav = bar.indexOf('class="site-nav"')
   const link = new RegExp(`<a href="${hub}"[^>]*data-label="([^"]*)"[^>]*>[\\s\\S]*?</a>`, 'y')
   link.lastIndex = bar.indexOf(`<a href="${hub}"`, nav)
   const found = nav < 0 ? null : link.exec(bar)
-  if (!found) throw new Error(`the Knowledge bar has no link to ${hub}`)
-  const id = 'site-nav-menu-knowledge'
+  if (!found) throw new Error(`the ${section} bar has no link to ${hub}`)
+  const id = `site-nav-menu-${section}`
   const chevron =
     '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>'
   const items = menu
@@ -852,53 +880,55 @@ function withKnowledgeMenu(bar: string, hub: string, menu: readonly KnowledgeMen
 }
 
 /**
- * The main site's chrome for the Knowledge site (docs/spec/knowledge-site.md, Name): the
- * style site's chrome with the section "/ Knowledge" (the hub in the page's language), the
- * Knowledge link current and no search slot. `labels` gives the link labels of a language
- * without static pages.
+ * The main site's chrome for the Help site (docs/spec/help-site.md, Name) or the developer
+ * docs (docs/spec/docs-site.md, Top bar): the style site's chrome with the section "/ Help" or
+ * "/ Docs" (its home in the page's language), the section's link current and no search slot.
+ * `labels` gives the link labels of a language without static pages.
  */
-export async function knowledgeChrome(options: {
+export async function sectionChrome(options: {
+  section: 'help' | 'docs'
   version: string
   langs: readonly Lang[]
   labels: (lang: Lang) => NavLabels
-  /** the accessible name of the logo and "/ Knowledge" link, "GladOffice Knowledge" */
+  /** the accessible name of the logo and "/ Help" link, "GladOffice Help" */
   sectionName: (lang: Lang) => string
-  /** the Knowledge link's dropdown in a language: Apps, File formats, Conversions */
-  menu?: (lang: Lang) => KnowledgeMenuItem[]
-}): Promise<KnowledgeChrome> {
+  /** the section link's dropdown in a language: Apps, File formats, Conversions */
+  menu?: (lang: Lang) => SectionMenuItem[]
+}): Promise<SectionChrome> {
   const components = await loadShellComponents()
   const pageLangs = siteLangs()
-  const bars: KnowledgeChrome['bars'] = {}
+  const bars: SectionChrome['bars'] = {}
+  const page = options.section
   for (const lang of options.langs) {
     const links = SITE_DICTIONARIES[lang] ?? options.labels(lang)
+    const home = page === 'help' ? helpSitePath(lang) : DOCS_SITE_PATH
     const bar = (hub: boolean) =>
       topbar(components.TopBar, {
-        page: 'knowledge',
+        page,
         lang,
         langs: pageLangs,
         version: options.version,
         links,
         languages: options.langs.map((code) => ({ code, href: languagePlaceholder(code) })),
         section: {
-          label: links.navKnowledge,
+          label: page === 'help' ? links.navHelp : links.navDocs,
           name: options.sectionName(lang),
-          href: `/${knowledgeSitePath(lang)}`,
-          fileHref: `${lang === 'en' ? '' : '../'}${knowledgeSitePath(lang)}.html`,
+          href: `/${home}`,
+          fileHref: `${lang === 'en' ? '' : '../'}${home}.html`,
           current: hub,
         },
       })
     const menu = options.menu?.(lang)
-    const withMenu = (html: string) =>
-      menu ? withKnowledgeMenu(html, `/${knowledgeSitePath(lang)}`, menu) : html
+    const withMenu = (html: string) => (menu ? withSectionMenu(html, `/${home}`, menu, page) : html)
     bars[lang] = {
       topbar: withMenu(bar(false)),
       hub: withMenu(bar(true)),
       hint: `<span class="site-link-hint" id="site-external-link-hint">${escapeMarkup(links.opensInNewTab)}</span>`,
-      footer: footer(components.SiteFooter, { page: 'knowledge', lang, langs: pageLangs, links }),
+      footer: footer(components.SiteFooter, { page, lang, langs: pageLangs, links }),
     }
   }
-  // the Knowledge menu's few lines go only into the Knowledge pages' script, a file of its own
-  // there, so the static pages' inline script keeps the hash their CSP names
+  // the menu's few lines go only into the sections' script, a file of its own there, so the
+  // static pages' inline script keeps the hash their CSP names
   return { theme: await themeScript(true), script: await pageScript('site-menu.js'), bars }
 }
 

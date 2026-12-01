@@ -1,0 +1,107 @@
+{
+  "title": "7z-bestand: wat het is en openen zonder 7-Zip | GladOffice",
+  "description": "7z is het archiefformaat van 7-Zip met sterke LZMA2-compressie. Open een 7z in je browser, pak bestanden uit of sla op als ZIP. Gratis, zonder upload.",
+  "h1": "7z",
+  "name": "7-Zip-archief",
+  "lead": "Een 7z-bestand is een archief gemaakt met 7-Zip of een vergelijkbaar programma. Het is vaak compacter dan ZIP doordat het veel bestanden samen comprimeert.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.7z`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/x-7z-compressed`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "Igor Pavlov, voor 7-Zip"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Een archief waarvan de bestanden samen in blokken worden gecomprimeerd"
+    },
+    {
+      "label": "Compressie",
+      "value": "Meestal LZMA2; ook LZMA, PPMd, BZip2 en Deflate"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een 7z-bestand is",
+      "paragraphs": [
+        "7z is het eigen formaat van het gratis archiveringsprogramma 7-Zip. Standaard is het een solid-archief: veel bestanden worden samen als één blok gecomprimeerd, zodat vergelijkbare bestanden hun patronen delen en het archief kleiner wordt. Het nadeel is dat voor het lezen van één bestand het bijbehorende blok vanaf het begin moet worden uitgepakt.",
+        "Een 7z kan worden versleuteld met AES-256 en ook de bestandsnamen verbergen, zodat je zonder wachtwoord niet eens de inhoud kunt weergeven."
+      ]
+    },
+    {
+      "h2": "Wat GladOffice in een 7z leest",
+      "list": [
+        {
+          "text": "Gewone en ingepakte headers, bestandsnamen, groottes, mappen en datums."
+        },
+        {
+          "text": "Bestanden ingepakt met LZMA, LZMA2, Deflate of Copy, ook achter het x86 BCJ- of Delta-filter."
+        },
+        {
+          "text": "Bestanden ingepakt met PPMd, BZip2, BCJ2 of andere branchfilters worden vermeld, maar bij het openen verschijnt een melding dat de compressiemethode niet door GladOffice kan worden uitgepakt."
+        },
+        {
+          "text": "Versleutelde 7z-bestanden worden geweigerd, met of zonder verborgen namen."
+        },
+        {
+          "text": "Gesplitste archieven (`.7z.001`, `.7z.002`, ...) openen niet."
+        }
+      ]
+    },
+    {
+      "h2": "Hoe de 7z-lezer werkt",
+      "paragraphs": [
+        "GladOffice leest 7z met eigen TypeScript-code, geschreven naar de LZMA SDK in het publieke domein, zonder WebAssembly. De lezer wordt pas geladen wanneer je het eerste 7z-bestand opent.",
+        "Als een uitgepakt blok groter is dan 500 MB, kan geen enkel bestand eruit worden uitgepakt. Een afzonderlijk bestand groter dan 500 MB staat wel in de lijst, maar wordt niet uitgepakt."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "archive",
+      "text": "Toont de bestanden, opent elk in de bijbehorende app, pakt ze uit en slaat het hele archief op als ZIP."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Compressie", "Versleuteling", "In GladOffice"],
+    "rows": [
+      {
+        "label": "7z",
+        "cells": [
+          "Bestanden samen in blokken, meestal LZMA2",
+          "AES-256, namen kunnen verborgen zijn",
+          "Opent als het niet versleuteld is"
+        ]
+      },
+      {
+        "label": "ZIP",
+        "cells": [
+          "Elk bestand afzonderlijk, meestal Deflate",
+          "Klassieke ZIP-versleuteling of AES",
+          "Opent als het niet versleuteld is"
+        ]
+      },
+      {
+        "label": "RAR",
+        "cells": ["Eigen methode", "AES", "Wordt niet geopend"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Waarom meldt een bestand dat de compressiemethode niet door GladOffice kan worden uitgepakt?",
+      "a": "Het is ingepakt met een methode die de lezer niet heeft, zoals PPMd, BZip2 of BCJ2. De rest van het archief opent nog wel. 7-Zip kan het opnieuw inpakken met LZMA2, dat GladOffice leest."
+    },
+    {
+      "q": "Waarom duurt het openen van het eerste bestand langer?",
+      "a": "In een solid-7z is een bestand samen met andere bestanden in een blok ingepakt; het hele blok wordt uitgepakt om het te bereiken. Andere bestanden uit hetzelfde blok openen daarna meteen, omdat het blok wordt bewaard."
+    }
+  ],
+  "related": ["formats/zip", "formats/tar", "formats/gz"]
+}

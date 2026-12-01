@@ -1,0 +1,93 @@
+{
+  "title": "Soubor WebM: co je zač a jak ho přehrát či převést | GladOffice",
+  "description": "WebM je otevřený webový videoformát bez licenčních poplatků. Zjistěte, co obsahuje, přehrajte ho v prohlížeči a převeďte na MP4 či animovaný GIF bez nahrávání.",
+  "h1": "WebM",
+  "name": "Video WebM",
+  "lead": "WebM je otevřený videoformát vytvořený pro web. Prohlížeče ho přehrávají bez zásuvných modulů a prohlížečové záznamníky obrazovky ho často ukládají.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.webm`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`video/webm`"
+    },
+    {
+      "label": "Autor",
+      "value": "Google jako WebM Project"
+    },
+    {
+      "label": "Založený na",
+      "value": "Matroska (MKV)"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Kontejner pro video VP8, VP9 či AV1 se zvukem Vorbis nebo Opus"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor WebM",
+      "paragraphs": [
+        "WebM je omezená podoba kontejneru Matroska. Dovoluje jen kodeky bez licenčních poplatků: VP8, VP9 či AV1 pro obraz a Vorbis nebo Opus pro zvuk. Kdokoli ho může zapisovat a přehrávat bez licence.",
+        "Webové stránky používají WebM pro video a vlastní záznamník prohlížeče (`MediaRecorder`) ho zapisuje, takže záznamy obrazovky a kamery vytvořené v prohlížeči bývají soubory WebM."
+      ]
+    },
+    {
+      "h2": "WebM v GladOffice",
+      "list": [
+        {
+          "text": "Aplikace [Video](apps/video) přehrává WebM vlastním přehrávačem prohlížeče. WebM nahraný v prohlížeči často nemá v hlavičce délku; aplikace ji zjistí před přehráním."
+        },
+        {
+          "text": "Ukládá WebM s obrazem VP9, případně VP8, pokud prohlížeč neumí kódovat VP9, a zvukem Opus nebo Vorbis."
+        },
+        {
+          "text": "Při uložení jako MP4 se obraz WebM ve VP9, VP8 nebo AV1 znovu zakóduje jako H.264. Zvuk Opus se převede na AAC, pokud prohlížeč umí AAC kódovat."
+        },
+        {
+          "text": "Průhlednost ve WebM s VP9 či VP8 se při uložení nezachová."
+        }
+      ]
+    },
+    {
+      "h2": "Kde má WebM omezení",
+      "paragraphs": [
+        "Některé programy mimo prohlížeč, starší telefony a mnoho střihových aplikací WebM neotevírají. Pro ně ho lidé převádějí na MP4 nebo na GIF pro krátkou němou smyčku."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "video",
+      "text": "Přehrává ho, ukládá snímek jako PNG a označenou část jako WebM, MP4 nebo animovaný GIF."
+    },
+    {
+      "app": "audio",
+      "text": "Otevírá jeho zvuk přes Soubor › Otevřít v editoru › Zvuk nebo Importovat zvuk v aplikaci Zvuk k uložení jako MP3, WAV, FLAC, M4A nebo Ogg."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Videokodeky", "Bez licenčních poplatků", "Přehrává se v"],
+    "rows": [
+      {
+        "label": "WebM",
+        "cells": ["VP8, VP9, AV1", "Ano", "Prohlížeče, mnoho přehrávačů médií"]
+      },
+      {
+        "label": "MP4",
+        "cells": [
+          "H.264, H.265, AV1 a další",
+          "Závisí na kodeku",
+          "Téměř každé zařízení a aplikace"
+        ]
+      },
+      {
+        "label": "MKV",
+        "cells": ["Libovolné", "Závisí na kodeku", "Počítačové přehrávače médií"]
+      }
+    ]
+  },
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
+}

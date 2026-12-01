@@ -1,0 +1,98 @@
+{
+  "title": "EML-Datei: Gespeicherte E-Mail verstehen und öffnen | GladOffice",
+  "description": "EML enthält eine E-Mail als Text im Standardformat für Internetnachrichten. EML gratis im Browser öffnen, Anhänge ansehen und die E-Mail als PDF speichern.",
+  "h1": "EML",
+  "name": "Internet-E-Mail-Nachricht",
+  "lead": "Eine EML-Datei enthält eine einzelne E-Mail genau wie übertragen: Kopfzeilen, Nachrichtentext und Anhänge im Standardformat für Internetnachrichten. Die meisten E-Mail-Programme können sie speichern und öffnen.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.eml`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`message/rfc822`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "IETF"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Reiner Text: Kopfzeilen, eine Leerzeile, dann der Nachrichtentext mit MIME-Teilen für HTML und Anhänge"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 5322 mit MIME (RFC 2045 bis 2049)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine EML-Datei ist",
+      "paragraphs": [
+        "Jede über das Internet gesendete E-Mail ist Text in einem gemeinsamen Format. Eine EML-Datei speichert eine Nachricht in diesem Format: die Zeilen From, To, Subject und Date, danach den Nachrichtentext.",
+        "Thunderbird und Apple Mail können Nachrichten als EML speichern, und viele E-Mail-Dienste ermöglichen das Herunterladen einer Nachricht als `.eml`-Datei."
+      ]
+    },
+    {
+      "h2": "Was enthalten ist",
+      "list": [
+        {
+          "text": "Kopfzeilen wie From, To, Cc, Subject, Date und Message-ID. Wörter außerhalb von einfachem ASCII werden als kodierte Wörter geschrieben."
+        },
+        {
+          "text": "Ein Nachrichtentext als reiner Text, HTML oder beides, häufig als Quoted-Printable oder Base64 kodiert."
+        },
+        {
+          "text": "Anhänge und Bilder als weitere MIME-Teile, als Base64-Text kodiert. Ein im Nachrichtentext gezeigtes Bild wird im HTML über seine `cid:`-Inhaltskennung verknüpft."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "email",
+      "text": "Zeigt Kopfzeilen, Nachrichtentext ohne externe Bilder und Anhänge und speichert die Nachricht als PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Entwickelt von", "Inhalt", "Öffnet in"],
+    "rows": [
+      {
+        "label": "EML",
+        "cells": [
+          "IETF-Standard",
+          "Reiner Text im Format für Internetnachrichten",
+          "Den meisten E-Mail-Programmen"
+        ]
+      },
+      {
+        "label": "MSG",
+        "cells": [
+          "Microsoft",
+          "Binäre Verbunddatei mit Outlook-Eigenschaften",
+          "Outlook und wenigen anderen"
+        ]
+      },
+      {
+        "label": "MBOX",
+        "cells": [
+          "Unix-E-Mail-Tradition",
+          "Viele Nachrichten in einer Textdatei",
+          "Thunderbird, E-Mail-Archiven"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kann ich eine EML-Datei in einem Texteditor öffnen?",
+      "a": "Ja, sie ist reiner Text. HTML-Nachrichtentexte und Anhänge erscheinen jedoch als schwer lesbare kodierte Blöcke. Die App E-Mail dekodiert sie."
+    },
+    {
+      "q": "Wie bekomme ich die Anhänge aus einer EML-Datei?",
+      "a": "Öffnen Sie die Nachricht in der App E-Mail. Jeder Anhang hat eine Schaltfläche **Speichern** und, wenn GladOffice sein Format öffnen kann, eine Schaltfläche **Öffnen**."
+    }
+  ],
+  "related": ["formats/msg", "formats/pdf", "formats/html"]
+}

@@ -1,0 +1,96 @@
+{
+  "title": "Plik TGA: czym jest obraz Targa i jak go otworzyć | GladOffice",
+  "description": "TGA (Targa) to stary format rastrowy nadal używany do tekstur w grach i klatek wideo. Otwórz, edytuj i zapisz TGA za darmo w przeglądarce lub zmień go na PNG.",
+  "h1": "TGA",
+  "name": "Obraz Truevision TGA (Targa)",
+  "lead": "TGA to prosty format rastrowy pochodzący z dekady rozpoczętej w 1980 roku. Gry, programy 3D i narzędzia wideo nadal zapisują w nim tekstury i wyrenderowane klatki, ponieważ łatwo go odczytać i pozwala zachować kanał alfa.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.tga`"
+    },
+    {
+      "label": "Typy mediów",
+      "value": "`image/x-tga`, `image/x-targa` (niezarejestrowane)"
+    },
+    {
+      "label": "Twórca",
+      "value": "Truevision, na potrzeby swoich kart graficznych Targa"
+    },
+    {
+      "label": "Dostępny od",
+      "value": "1984; wersja 2.0 w 1989 roku"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Obraz rastrowy, nieskompresowany lub z kodowaniem długości serii (RLE), z opcjonalnym kanałem alfa"
+    },
+    {
+      "label": "Standard",
+      "value": "Truevision TGA File Format Specification 2.0 (specyfikacja opublikowana przez producenta)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co to jest plik TGA?",
+      "paragraphs": [
+        "Plik TGA składa się z krótkiego nagłówka i pikseli zapisanych wiersz po wierszu. Piksele są przechowywane bez zmian lub z kodowaniem długości serii: ciąg jednakowych pikseli zapisuje się raz wraz z liczbą powtórzeń. Piksele mogą zawierać pełny kolor z kanałem alfa lub bez niego, odcienie szarości albo indeksy kolorów w palecie.",
+        "Wiersze mogą biec od dołu do góry lub od góry do dołu, a ich kolejność określa nagłówek. Wersja 2.0 wprowadziła stopkę na dodatkowe dane, takie jak miniatura i nazwisko autora."
+      ]
+    },
+    {
+      "h2": "Co aplikacja Obraz odczytuje i zapisuje?",
+      "list": [
+        {
+          "text": "Otwiera pliki TGA z pełnym kolorem o głębi 15, 16, 24 i 32 bitów, 8-bitowe w skali szarości, 16-bitowe w skali szarości z kanałem alfa oraz 8-bitowe z kolorami indeksowanymi. Obsługuje obie kolejności wierszy, bez kompresji lub z kodowaniem długości serii."
+        },
+        {
+          "text": "O tym, że plik jest w formacie TGA, decydują jego pierwsze bajty, a nie nazwa."
+        },
+        {
+          "text": "Polecenie Zapisz zachowuje format TGA, a Zapisz jako pozwala wybrać TGA dla dowolnego obrazu. Plik jest zapisywany z kodowaniem długości serii. Jeśli obraz nie ma przezroczystych pikseli, na piksel przypadają 24 bity, w przeciwnym razie 32 bity."
+        },
+        {
+          "text": "TGA mieści tylko jedną warstwę, więc przy zapisie obraz wielowarstwowy jest spłaszczany. Obraz o dłuższym boku przekraczającym 4096 px otwiera się pomniejszony."
+        },
+        {
+          "text": "Dodatkowe dane, które może zawierać plik w wersji 2.0, takie jak nazwisko autora i miniatura, nie są odczytywane ani dołączane do zapisywanego pliku."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Otwiera tekstury i klatki TGA w każdej przeglądarce. Możesz je edytować za pomocą warstw i narzędzi, zapisać w TGA lub zapisać kopię jako PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, BMP albo ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kompresja", "Kanał alfa", "Typowe zastosowanie"],
+    "rows": [
+      {
+        "label": "TGA",
+        "cells": [
+          "Brak lub kodowanie długości serii",
+          "Tak",
+          "Tekstury w grach, wyrenderowane klatki"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Bezstratna (Deflate)", "Tak", "Strony internetowe i zrzuty ekranu"]
+      },
+      {
+        "label": "BMP",
+        "cells": ["Zwykle brak", "Rzadko", "Programy dla systemu Windows"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Czy mogę konwertować pliki TGA z wiersza poleceń?",
+      "a": "Tak. Polecenie `gladoffice convert texture.tga texture.png` zapisuje plik PNG na komputerze. Tym samym poleceniem można przekonwertować PNG, JPG, WebP, GIF, PSD, TIFF lub BMP na TGA."
+    }
+  ],
+  "related": ["formats/png", "formats/bmp", "formats/psd"]
+}

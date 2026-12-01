@@ -1,0 +1,89 @@
+{
+  "title": "DOCM文件：含宏的Word文档及安全打开方法 | GladOffice",
+  "description": "DOCM是可包含VBA宏的Word文档。在浏览器中打开和编辑而不运行宏，保存时可保留宏，也可移除宏。",
+  "h1": "DOCM",
+  "name": "启用宏的Word文档",
+  "lead": "DOCM是可能包含VBA宏的Word文档，宏是在Word内运行的小程序。除宏以外，它与DOCX格式相同。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.docm`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/vnd.ms-word.document.macroEnabled.12`"
+    },
+    {
+      "label": "开发者",
+      "value": "Microsoft"
+    },
+    {
+      "label": "文件类型",
+      "value": "由XML部件组成的ZIP压缩包，宏位于`word/vbaProject.bin`"
+    },
+    {
+      "label": "同系列格式",
+      "value": "[DOCX](formats/docx)和[DOTX](formats/dotx)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是DOCM文件",
+      "paragraphs": [
+        "从Office 2007开始，Word区分含宏和不含宏的文档。带宏保存的文件使用`.docm`扩展名及不同的主要内容类型，让你在打开前就能看出它可能在Word中运行代码。",
+        "宏使用VBA编写，可自动执行填写字段等任务，但也可能传播恶意软件，因此Word会阻止来自互联网下载文件的宏。"
+      ]
+    },
+    {
+      "h2": "GladOffice如何处理宏",
+      "list": [
+        {
+          "text": "从不运行宏。文档应用仅打开文档的文本和版式。"
+        },
+        {
+          "text": "宏作为数据保留。将文件保存为DOCM或DOTM时，会原样写回。"
+        },
+        {
+          "text": "另存为DOCX或DOTX会移除宏项目及其链接。保存前，另存为对话框会提示“此格式不保存宏。”"
+        },
+        {
+          "text": "无法查看或编辑VBA代码本身。"
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "打开和编辑DOCM而不运行宏，保留宏保存回原文件，或另存为不含宏的DOCX副本。"
+    }
+  ],
+  "compare": {
+    "columns": ["格式", "宏", "模板"],
+    "rows": [
+      {
+        "label": "DOCX",
+        "cells": ["不支持", "不是"]
+      },
+      {
+        "label": "DOCM",
+        "cells": ["支持", "不是"]
+      },
+      {
+        "label": "DOTX",
+        "cells": ["不支持", "是"]
+      },
+      {
+        "label": "DOTM",
+        "cells": ["支持", "是"]
+      }
+    ]
+  },
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
+  "faq": [
+    {
+      "q": "在GladOffice中打开DOCM安全吗？",
+      "a": "GladOffice从不运行宏，因此打开文件不会执行其中的代码。不过宏仍保留在文件中，之后用Word打开时仍需小心。"
+    }
+  ]
+}

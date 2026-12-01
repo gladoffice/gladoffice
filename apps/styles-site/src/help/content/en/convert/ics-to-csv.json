@@ -1,0 +1,116 @@
+{
+  "title": "Convert ICS to CSV free, one row per event | GladOffice",
+  "description": "Export the events of an ICS calendar to a CSV file: title, start, end, all day, location, description and repeat rule. Free, in your browser, no upload.",
+  "h1": "Convert ICS to CSV",
+  "lead": "Turn a calendar file into a table with one row per event, ready for a spreadsheet or a script.",
+  "app": "calendar",
+  "why": {
+    "h2": "Why convert ICS to CSV",
+    "text": "An ICS file is made for calendar programs, not for counting hours, listing a season's fixtures or printing a schedule. A CSV opens in any spreadsheet program and is easy to filter and sort.",
+    "src": ["general: RFC 5545 iCalendar; RFC 4180 CSV"]
+  },
+  "steps": [
+    {
+      "title": "Open your ICS",
+      "text": "Press **Open Calendar & Contacts** on this page, then choose the `.ics` file. Check the events in the List or Month view.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "apps/web/src/new-links.ts viewerKinds",
+        "docs/spec/viewers.md › Calendar and contacts",
+        "packages/viewer-calendar/src/locales/en.ts list month"
+      ]
+    },
+    {
+      "title": "Save as CSV",
+      "text": "Choose File › Save As, pick **CSV, Comma-Separated Values (.csv)** and choose where to save.",
+      "src": ["apps/web/src/i18n/en.ts saveFormat_csv", "docs/spec/viewers.md › The viewer frame"]
+    },
+    {
+      "title": "Open the CSV",
+      "text": "Open the file in the [Spreadsheet app](apps/sheet) or any spreadsheet program.",
+      "src": ["apps/web/src/file-kind.ts sheets csv"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "One row per event with the columns Title, Start, End, All day, Location, Description and Repeats, under a heading row in your interface language.",
+      "src": [
+        "packages/viewer-calendar/src/table.ts eventRows",
+        "packages/viewer-calendar/tests/calendar.test.ts events save as CSV with one row each"
+      ]
+    },
+    {
+      "text": "Start and end as `YYYY-MM-DD HH:mm` in your own time zone.",
+      "src": [
+        "packages/viewer-calendar/src/table.ts isoDateTime",
+        "docs/spec/viewers.md › Calendar and contacts"
+      ]
+    },
+    {
+      "text": "All-day events as dates, with the last day the event covers as the end.",
+      "src": [
+        "packages/viewer-calendar/src/table.ts lastDay",
+        "packages/viewer-calendar/tests/calendar.test.ts events save as CSV with one row each"
+      ]
+    },
+    {
+      "text": "The repeat rule in words, such as \"Every day, 5 times\".",
+      "src": [
+        "packages/viewer-calendar/src/rule-text.ts describeRule",
+        "packages/viewer-calendar/tests/calendar.test.ts events save as CSV with one row each"
+      ]
+    },
+    {
+      "text": "Commas, quotes and line breaks inside a description, quoted as RFC 4180 says, in UTF-8 with a byte-order mark so spreadsheet programs read accents correctly.",
+      "src": [
+        "packages/viewer-calendar/src/table.ts writeCsv",
+        "docs/spec/viewers.md › Calendar and contacts"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "A repeating event is one row: the single dates are not listed one by one.",
+      "src": [
+        "docs/spec/viewers.md › Calendar and contacts",
+        "packages/viewer-calendar/src/table.ts eventRows"
+      ]
+    },
+    {
+      "text": "A moved occurrence of a repeating event gets its own row.",
+      "src": ["packages/viewer-calendar/src/ics.ts RECURRENCE-ID readEvent"]
+    },
+    {
+      "text": "The organizer, attendees, reminders and the event's own time zone name are not exported.",
+      "src": ["packages/viewer-calendar/src/table.ts eventRows"]
+    },
+    {
+      "text": "To-dos and journal entries are skipped, and an hourly or minutely rule leaves Repeats empty.",
+      "src": ["packages/viewer-calendar/src/ics.ts parseIcs parseRule"]
+    },
+    {
+      "text": "A value that a spreadsheet would run as a formula is written as text with a leading apostrophe.",
+      "src": [
+        "packages/viewer-calendar/src/table.ts writeCsv",
+        "docs/spec/viewers.md › Calendar and contacts"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I import this CSV into Google Calendar or Outlook?",
+      "a": "The columns are not the import layout those programs ask for. To move events between calendar programs, import the ICS file itself, which they all read.",
+      "src": [
+        "packages/viewer-calendar/src/table.ts eventRows",
+        "general: calendar program import of ICS and CSV"
+      ]
+    }
+  ],
+  "related": [
+    "convert/ics-to-xlsx",
+    "convert/vcf-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/ics",
+    "formats/csv"
+  ]
+}

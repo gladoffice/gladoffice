@@ -1,0 +1,127 @@
+{
+  "title": "Editor hamparan Excel dan CSV percuma, luar talian | GladOffice",
+  "description": "Buka, edit dan simpan XLSX, XLS, ODS dan CSV dalam pelayar. Formula, carta, Jadual Pangsi dan eksport PDF. Tanpa muat naik atau akaun, boleh luar talian.",
+  "h1": "Edit hamparan Excel, ODS dan CSV dalam pelayar",
+  "lead": "Gunakan formula, carta, jadual dan Jadual Pangsi, kemudian simpan kembali ke fail yang sama atau eksport PDF, CSV atau TSV.",
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
+  "glance": [
+    {
+      "label": "Format lama",
+      "text": "`.xls` dan `.ods` dibuka dan disimpan melalui penukar dokumen, kira-kira 35 MB, dimuat turun pada penggunaan pertama atau bersama pemasangan luar talian penuh."
+    },
+    {
+      "label": "Saiz helaian",
+      "text": "Sehingga 1,048,576 baris dan 16,384 lajur setiap helaian, seperti Excel. Fail buku kerja boleh mencapai 128 MiB."
+    },
+    {
+      "label": "Muat turun pertama",
+      "text": "Kira-kira 13 MB kali pertama anda membuka hamparan. Selepas itu ia dibuka dari cache pelayar."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "sigma",
+      "title": "Formula yang dikira semula",
+      "text": "Taip formula seperti dalam Excel, termasuk tatasusunan dinamik seperti FILTER, SORT dan UNIQUE. Tab Formula mempunyai Sisipkan Fungsi, AutoJumlah, Pengurus Nama, Jejak Preseden, Jejak Tanggungan dan Tetingkap Pemerhati."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Carta dan garis kilau",
+      "text": "Sisipkan carta lajur, bar, garis, kawasan, pai, taburan, radar, donat atau kombo, atau pilih Carta Disyorkan berdasarkan pilihan. Tab Reka Bentuk Carta menukar jenis, tataletak dan warna. **Anak Tetingkap Format** menetapkan petunjuk, label data, garis grid dan nilai minimum serta maksimum paksi nilai. Carta mini memaparkan carta garis, lajur atau menang/kalah kecil dalam sel."
+    },
+    {
+      "glyph": "table",
+      "title": "Jadual dan Jadual Pangsi",
+      "text": "Format julat sebagai jadual Excel, bina Jadual Pangsi atau Carta Pangsi daripada pilihan, dan tapis dengan penghiris dan garis masa."
+    },
+    {
+      "glyph": "paintbrush",
+      "title": "Pemformatan seperti Excel",
+      "text": "Format nombor, gaya sel, sempadan, isian, sel digabungkan, Penyalin Format dan Pemformatan Bersyarat dengan bar data, skala warna serta set ikon. Format Sel mempunyai tab yang sama seperti Excel: Nombor, Penjajaran, Fon, Sempadan, Isian dan Perlindungan."
+    },
+    {
+      "glyph": "funnel",
+      "title": "Isih, tapis dan bersihkan data",
+      "text": "Tab Data menyediakan Isih, Isihan Tersuai, Penapis, Alih Keluar Pendua, Teks ke Lajur, Isian Kilat, Pengesahihan Data, Satukan, Subjumlah, Kumpulkan dan Cari Matlamat. **Daripada Teks/CSV** mengimport fail teks, manakala **Gabung buku kerja** menambah helaian daripada fail Excel lain kepada buku kerja ini."
+    },
+    {
+      "glyph": "file-spreadsheet",
+      "title": "Fail CSV besar",
+      "text": "CSV dibuka dengan sebanyak baris yang boleh dimuatkan helaian. Set aksara dan pembatas dikesan untuk anda, dan kod dengan sifar pendahulu kekal sebagai teks."
+    },
+    {
+      "glyph": "braces",
+      "title": "JSON dan HTML",
+      "text": "Senarai rekod `.json` dibuka sebagai helaian melalui Fail › Buka dengan. Simpan menulisnya semula sebagai JSON. Simpan Sebagai menulis helaian aktif sebagai JSON, CSV atau TSV. Eksport HTML… menghasilkan satu halaman web dengan satu jadual bagi setiap helaian. Lihat [XLSX ke JSON](convert/xlsx-to-json) dan [XLSX ke HTML](convert/xlsx-to-html)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Cetak dan eksport PDF",
+      "text": "Tetapkan kawasan cetakan, tajuk cetakan, jidar, saiz kertas dan Skala agar Muat pada tab Susun Atur Halaman. PDF mempunyai teks sebenar yang boleh dipilih dalam fon helaian."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Lindungi helaian dan buku kerja",
+      "text": "Lindungi Helaian, Lindungi Buku Kerja dan Benarkan Edit Julat berada pada tab Semakan, bersama nota dan komen."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Periksa dan buang data tersembunyi",
+      "text": "**Fail › Periksa dokumen…** menyenaraikan kandungan buku kerja selain sel yang kelihatan: nama pengarang dan sifat lain, komen, helaian tersembunyi, sel dalam baris dan lajur tersembunyi, pautan ke buku kerja lain, XML tersuai serta lokasi yang tersimpan dalam foto. Sebelum menghantar buku kerja, pilih perkara yang hendak dibuang dan tekan Alih keluar. Helaian tersembunyi hanya dipadamkan jika anda menandakannya."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Imej dan pengalihan keluar latar belakang",
+      "text": "Sisipkan imej, ikon, kotak semak, kotak teks, pautan, persamaan dan simbol. Klik kanan pada imej dan pilih **Alih keluar latar belakang**. **Alih keluar dengan sekali klik** menggunakan U²-Net, model AI yang berjalan pada peranti anda, untuk mengesan subjek. **Mengikut warna** membuang warna yang anda pilih. Model itu dimuat turun sekali daripada laman GladOffice, kira-kira 5 MB, dan disimpan untuk kegunaan luar talian. **Sunting imej** membuka imej dalam [apl Imej](apps/image)."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Pembantu AI",
+      "text": "Selepas anda menambah kunci penyedia AI sendiri, Semakan AI dan Analisis AI muncul pada tab Laman Utama, dan Terjemah pada tab Semakan. Pembantu atau ejen yang disambungkan melalui MCP atau baris perintah juga boleh melaras selang tanda pada paksi carta, mengalihkan siri ke paksi sekunder atau menambah garis arah aliran linear."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Gambar dari laman lain",
+      "text": "Formula `IMAGE()` yang merujuk laman web lain memaparkan ruang letak. Buku kerja tidak pernah menyebabkan aplikasi memuatkan apa-apa dari laman lain."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyimpan dan mengeksport",
+      "paragraphs": [
+        "Apabila anda menyimpan `.xlsx`, suntingan ditulis ke fail asal. Bahagian yang tidak diubah aplikasi, seperti carta yang tidak dapat diedit, kekal seperti asal. Simpanan diakhiri dengan semakan keserasian yang membetulkan perkara yang akan ditolak atau dibaiki Excel.",
+        "Fail `.xls` atau `.ods` mengekalkan formatnya: Simpan menulis semula sebagai `.xls` atau `.ods`. Fail `.csv` atau `.tsv` juga disimpan dalam format asal. Jika buku kerja mempunyai lebih daripada nilai, aplikasi bertanya dahulu sama ada mahu mengekalkan format teks atau menyimpan sebagai `.xlsx`.",
+        "Buku kerja `.xlsm` disimpan sebagai `.xlsm` dengan makronya dikekalkan. GladOffice tidak sekali-kali menjalankannya."
+      ]
+    },
+    {
+      "h2": "Had",
+      "list": [
+        {
+          "text": "Fail `.xlsb` dibuka sebagai salinan `.xlsx` baharu dengan nilai, formula dan format tarikh sahaja. Pemformatan lain tidak dipindahkan."
+        },
+        {
+          "text": "Jika penukar dokumen tidak dapat dijalankan, fail `.xls` atau `.ods` dibuka sebagai salinan `.xlsx` baharu dengan nilai dan format tarikhnya. Fail `.ods` mengekalkan formula; kebanyakan formula `.xls` dibawa masuk sebagai nilai sahaja."
+        },
+        {
+          "text": "Cetak dan Eksport PDF memproses sehingga 50,000 sel pada satu masa; tetapkan Kawasan Cetakan untuk helaian lebih besar."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah formula saya masih berfungsi dalam Excel selepas disimpan?",
+      "a": "Ya. Formula disimpan seperti cara Excel menulisnya, dan formula tatasusunan dinamik ditandakan supaya Excel melimpahkannya."
+    },
+    {
+      "q": "Bolehkah saya mengeksport setiap helaian kepada satu PDF?",
+      "a": "Eksport setiap helaian, kemudian gabungkan fail dengan Gabung fail dalam [aplikasi PDF](apps/pdf)."
+    },
+    {
+      "q": "Bolehkah saya melihat fail CSV sebagai teks biasa?",
+      "a": "Ya. Fail `.csv` atau `.tsv` dibuka dalam aplikasi Hamparan secara lalai. Pilih Fail › Buka dengan dan pilih [Kod & Teks](apps/text) untuk mengedit teks mentah."
+    }
+  ],
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
+}

@@ -1,0 +1,94 @@
+{
+  "title": "MOBI 파일: 형식 안내와 열기 및 변환 방법 | GladOffice",
+  "description": "MOBI는 Mobipocket에서 유래한 이전 Kindle 전자책 형식입니다. 브라우저에서 읽고 EPUB, AZW3, PDF 또는 Word로 변환하세요. 무료이며 업로드하지 않습니다.",
+  "h1": "MOBI",
+  "name": "Mobipocket 전자책",
+  "lead": "MOBI는 Amazon이 인수하여 초기 Kindle에 사용한 Mobipocket의 전자책 형식입니다. 많은 무료 책과 이전 Kindle 책이 여전히 MOBI 파일입니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.mobi`"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`application/x-mobipocket-ebook`"
+    },
+    {
+      "label": "개발자",
+      "value": "2005년 Amazon이 인수한 Mobipocket"
+    },
+    {
+      "label": "파일 종류",
+      "value": "압축된 HTML 텍스트 레코드와 이미지를 담은 Palm 데이터베이스"
+    },
+    {
+      "label": "후속 형식",
+      "value": "AZW3(KF8), 이후 KFX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "MOBI 파일이란",
+      "paragraphs": [
+        "MOBI는 Palm 데이터베이스입니다. 제목과 기타 정보를 담은 헤더 레코드 다음에 작게 압축한 책의 HTML 텍스트 레코드와 이미지가 옵니다. HTML이 오래되고 단순해 EPUB이나 AZW3보다 레이아웃 선택지가 적습니다.",
+        "Amazon은 MOBI를 기반으로 Kindle을 만들었습니다. 이후 Kindle 책은 AZW3(KF8)를 사용하며 도구로 만든 많은 MOBI에는 이전 MOBI 부분과 KF8 부분이 함께 들어갑니다."
+      ]
+    },
+    {
+      "h2": "GladOffice의 MOBI 처리 방식",
+      "list": [
+        {
+          "text": "이전 MOBI와 KF8 부분도 담은 MOBI를 읽으며 KF8이 있으면 그 부분을 대신 읽습니다."
+        },
+        {
+          "text": "DRM이 있는 책은 거부합니다. 암호화 유형이 0이 아닌 MOBI에는 “이 책은 DRM으로 보호되어 있어 열 수 없습니다”라고 표시됩니다."
+        },
+        {
+          "text": "파일 › 다른 이름으로 저장…으로 EPUB, AZW3, PDF 또는 DOCX로 저장합니다. MOBI는 기록하지 않습니다."
+        }
+      ]
+    },
+    {
+      "h2": "오늘날의 MOBI와 Kindle",
+      "paragraphs": [
+        "Kindle 기기는 케이블로 복사한 MOBI를 여전히 엽니다. Kindle용이라면 더 많은 레이아웃을 유지하는 [MOBI를 AZW3로 변환](convert/mobi-to-azw3)을, 다른 리더용이라면 [MOBI를 EPUB로 변환](convert/mobi-to-epub)을 사용하세요."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "목차, 북마크, 하이라이트와 메모를 지원하며 읽고 EPUB, AZW3, PDF 또는 DOCX로 저장합니다."
+    }
+  ],
+  "compare": {
+    "columns": ["형식", "개발자", "읽기 환경", "레이아웃"],
+    "rows": [
+      {
+        "label": "MOBI",
+        "cells": ["Mobipocket, 이후 Amazon", "케이블로 전송한 Kindle", "단순한 HTML"]
+      },
+      {
+        "label": "AZW3",
+        "cells": ["Amazon", "케이블로 전송한 Kindle", "HTML5와 CSS의 일부"]
+      },
+      {
+        "label": "EPUB",
+        "cells": [
+          "IDPF, 현재는 W3C",
+          "케이블로 전송하는 Kindle을 제외한 대부분의 리더",
+          "재배치되는 HTML과 CSS"
+        ]
+      },
+      {
+        "label": "KFX",
+        "cells": [
+          "Amazon",
+          "Kindle 스토어에서 받은 Kindle 책",
+          "Amazon 자체 형식, GladOffice에서 열 수 없음"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/azw3", "formats/epub", "formats/fb2"]
+}

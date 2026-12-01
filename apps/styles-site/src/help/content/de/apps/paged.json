@@ -1,0 +1,88 @@
+{
+  "title": "DjVu und XPS im Browser öffnen und als PDF speichern | GladOffice",
+  "description": "Lesen Sie DjVu-Scans und XPS-Dokumente seitenweise im Browser. Speichern Sie alle Seiten als PDF oder die aktuelle als PNG. Ohne Programminstallation.",
+  "h1": "DjVu- und XPS-Dokumente lesen und als PDF speichern",
+  "lead": "Öffnen Sie ein DjVu-Buch oder einen Scan oder ein aus Windows gedrucktes XPS-Dokument und scrollen Sie durch seine Seiten. Speichern Sie das ganze Dokument als PDF oder die aktuelle Seite als PNG.",
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
+  "glance": [
+    {
+      "label": "Öffnet nicht",
+      "text": "DjVu mit in separaten Dateien gespeicherten Seiten sowie geschütztes XPS"
+    },
+    {
+      "label": "Neues Dokument",
+      "text": "Keines. Die App DjVu & XPS öffnet eine Datei; ihr Link fordert Sie zur Dateiauswahl auf"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scroll-text",
+      "title": "Alle Seiten fortlaufend scrollen",
+      "text": "Alle Seiten stehen in einer vertikalen Bildlaufansicht. Eine Seite wird gezeichnet, sobald sie sich dem sichtbaren Bereich nähert. Weit entfernte Seiten geben ihren Speicher frei. So bleiben lange Bücher schnell."
+    },
+    {
+      "glyph": "list-ordered",
+      "title": "Zu einer Seite wechseln",
+      "text": "**Vorherige Seite** und **Nächste Seite**, ein Seitenzahlfeld mit Gesamtzahl sowie die Tasten Bild auf, Bild ab, Pos1 und Ende."
+    },
+    {
+      "glyph": "zoom-in",
+      "title": "Zoomen und An Breite anpassen",
+      "text": "Seiten öffnen sich mit **An Breite anpassen** und folgen der Tabbreite. Vergrößern und verkleinern Sie mit den Schaltflächen oder Strg/⌘ + und −."
+    },
+    {
+      "glyph": "book-copy",
+      "title": "DjVu-Bücher und -Scans",
+      "text": "Einseitige und gebündelte mehrseitige DjVu-Dateien öffnen sich in Farbe und Schwarzweiß, einschließlich alter IW44-Bilddateien."
+    },
+    {
+      "glyph": "file-text",
+      "title": "XPS mit eigenen Schriften",
+      "text": "XPS- und OpenXPS-Seiten werden mit den in der Datei gespeicherten Schriften und Bildern dargestellt. Nichts, worauf die Datei außerhalb ihrer selbst verweist, wird abgerufen."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Als PDF speichern",
+      "text": "Datei › Speichern unter… › PDF schreibt jede Seite als Bild: XPS mit 150 dpi, DjVu in seiner eigenen Auflösung bis zu 300 dpi. Fotos werden als JPEG gespeichert, zweifarbige Seiten wie Text und Strichzeichnungen als PNG."
+    },
+    {
+      "glyph": "image",
+      "title": "Eine Seite als PNG speichern",
+      "text": "Datei › Speichern unter… › PNG speichert die aktuelle Seite als Bild."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Grenzen",
+      "list": [
+        {
+          "text": "Keine Miniaturansichten, Suche, Textauswahl oder Drehung."
+        },
+        {
+          "text": "Die Gliederung einer DjVu-Datei (ihr Inhaltsverzeichnis) wird nicht angezeigt."
+        },
+        {
+          "text": "MMR-kodierte Schwarzweißebenen in DjVu werden nicht decodiert."
+        },
+        {
+          "text": "JPEG-XR-Bilder in XPS erscheinen als graue Kästen."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich den Text des gespeicherten PDFs auswählen oder durchsuchen?",
+      "a": "Nein. Die verborgene Textebene eines DjVu wird nicht in die Seitenbilder übernommen. Beim Speichern erscheint ein entsprechender Hinweis."
+    },
+    {
+      "q": "Warum meldet meine DjVu-Datei, dass ihre Seiten in anderen Dateien liegen?",
+      "a": "Einige DjVu-Bücher sind „indirekt“: Eine kleine Indexdatei verweist für jede Seite auf eine separate Datei. Die App öffnet nur DjVu-Dateien, die ihre Seiten selbst enthalten. Wenn Sie den ganzen Satz haben, bündeln Sie ihn zuerst mit einem DjVu-Werkzeug in einer Datei."
+    },
+    {
+      "q": "Funktionieren Links in XPS-Dokumenten?",
+      "a": "Ein Link zu einer Webadresse öffnet sich nach einem Klick in einem neuen Tab. Andere Linkarten werden ignoriert."
+    }
+  ],
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
+}

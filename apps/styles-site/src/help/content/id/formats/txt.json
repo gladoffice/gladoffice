@@ -1,0 +1,106 @@
+{
+  "title": "Berkas TXT: teks biasa dan cara membukanya | GladOffice",
+  "description": ".txt memuat teks biasa tanpa format. Buka berbagai pengodean, perbaiki karakter rusak, ubah LF dan CRLF, lalu simpan sebagai UTF-8 di browser.",
+  "h1": "TXT",
+  "name": "Teks biasa",
+  "lead": "Berkas teks biasa hanya memuat karakter dan baris baru: tanpa font, gambar, atau tata letak. Semua komputer dapat membacanya.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.txt`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`text/plain`"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Karakter dalam pengodean seperti UTF-8"
+    },
+    {
+      "label": "Akhir baris",
+      "value": "LF pada Linux dan macOS, CRLF pada Windows"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas teks biasa",
+      "paragraphs": [
+        "Berkas teks adalah rangkaian karakter dalam suatu pengodean. Kini kebanyakan teks memakai UTF-8 yang memuat semua bahasa. Berkas Windows lama sering memakai pengodean regional: GBK untuk Mandarin Sederhana, Big5 untuk Mandarin Tradisional, Shift-JIS untuk Jepang, EUC-KR untuk Korea, atau Windows-1252 untuk bahasa Barat. Jika dibuka dengan pengodean salah, karakter menjadi kacau.",
+        "Baris diakhiri line feed (LF) pada Linux dan macOS, serta carriage return dan line feed (CRLF) pada Windows. Beberapa program menampilkan berkas dengan jenis akhir baris lain sebagai satu baris panjang."
+      ]
+    },
+    {
+      "h2": "Cara Kode & Teks menangani teks",
+      "list": [
+        {
+          "text": "Mendeteksi pengodean: UTF-8, UTF-16 dengan atau tanpa penanda urutan byte, lalu GBK, Big5, Shift-JIS, EUC-KR, atau Windows-1252. Bahasa antarmuka Anda menentukan pilihan jika dua pengodean sama cocoknya."
+        },
+        {
+          "text": "Menampilkan pengodean dan akhir baris di bilah status. Klik pengodean untuk membuka ulang dengan pengodean lain atau memilih pengodean saat Simpan; klik LF atau CRLF untuk mengonversi semua akhir baris."
+        },
+        {
+          "text": "Berkas berpengodean lama, atau UTF-16 tanpa penanda urutan byte, disimpan sebagai UTF-8 kecuali Anda memilih pengodean asli pada Simpan dengan pengodean. UTF-8 dan UTF-16 dengan penanda urutan byte mempertahankannya; berkas yang tidak diedit disimpan kembali persis byte demi byte."
+        },
+        {
+          "text": "Menyediakan Cari dan Ganti, Bungkus baris, Periksa ejaan (nonaktif sampai diaktifkan), dan File › Cetak… untuk mencetak teks."
+        },
+        {
+          "text": "Dokumen teks baru bernama `Untitled.txt`. Jika baris pertamanya judul Markdown, berkas dinamai berdasarkan judul dan menjadi `.md`."
+        }
+      ]
+    },
+    {
+      "h2": "Membuat teks dari aplikasi lain",
+      "paragraphs": [
+        "[Aplikasi Dokumen](apps/doc) menyimpan dokumen apa pun sebagai `.txt` melalui File › Simpan Sebagai…; pemformatan, gambar, dan tata letak dibuang, dan sel tabel dipisahkan tab. [Aplikasi PDF](apps/pdf) menulis teks PDF ke `.txt` dari tab Konversi."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka dan menyimpan dalam delapan pengodean, dengan akhir baris LF atau CRLF, pencarian, pemeriksaan ejaan, serta pencetakan."
+    },
+    {
+      "app": "doc",
+      "text": "Melalui File › Buka dengan › Dokumen: setiap baris menjadi paragraf; Simpan menulis teks biasa kembali dalam pengodean dan akhir baris asli. Pemformatan tidak dapat disimpan dalam `.txt`; File › Simpan Sebagai… dapat menulis `.docx`."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pemformatan", "Dibuka di", "Cocok untuk"],
+    "rows": [
+      {
+        "label": "TXT",
+        "cells": ["Tidak ada", "Editor teks apa pun", "Catatan, log, data, kode"]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "Penanda sederhana dalam teks",
+          "Editor teks apa pun, dirender banyak aplikasi",
+          "Catatan dan dokumentasi dengan judul serta daftar"
+        ]
+      },
+      {
+        "label": "RTF",
+        "cells": ["Font, gaya, tabel", "Pengolah kata", "Dokumen berformat sederhana"]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Tata letak halaman lengkap",
+          "Pengolah kata",
+          "Dokumen untuk diedit, dicetak, dan dibagikan"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf"],
+  "faq": [
+    {
+      "q": "Bisakah saya mengganti .txt menjadi ekstensi lain?",
+      "a": "Bisa. Teks biasa dapat disimpan dengan nama apa pun, misalnya `notes.md` atau `data.csv`; Kode & Teks menyesuaikan pewarnaan sintaks dan pratinjau dengan jenis baru."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "title": "Đổi PowerPoint sang GIF động miễn phí | GladOffice",
+  "description": "Đổi trang chiếu PPTX thành GIF động lặp lại trong trình duyệt, có hoạt hình và chuyển tiếp. Chọn kích thước, tốc độ khung hình. Miễn phí, không tải lên.",
+  "h1": "Đổi PowerPoint sang GIF động",
+  "lead": "Tạo GIF lặp lại từ các trang chiếu, phát được ở mọi nơi hỗ trợ ảnh và giữ hoạt hình của trang chiếu.",
+  "app": "slides",
+  "why": {
+    "h2": "Vì sao nên tạo GIF từ trang chiếu",
+    "text": "GIF động tự phát trong email, trò chuyện, tài liệu và trang web không hỗ trợ video, đồng thời lặp lại mãi. Nó phù hợp với một chuỗi ngắn gồm vài trang chiếu."
+  },
+  "steps": [
+    {
+      "title": "Mở bộ trang chiếu",
+      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn bản trình bày. Muốn GIF ngắn, hãy chuyển tới một trang chiếu hoặc ẩn các trang không cần."
+    },
+    {
+      "title": "Chọn GIF động",
+      "text": "Chọn Tệp › Xuất thiết kế, rồi chọn **GIF động**. Giữ **Xuất dưới dạng** là GIF, đặt **Độ phân giải** thành 360p, 480p hoặc 720p và **Tốc độ khung hình** thành 10 hoặc 15 fps. Sau đó chọn **Số giây mỗi trang** và **Trang**."
+    },
+    {
+      "title": "Xuất",
+      "text": "Nhấn **Xuất** và chọn nơi lưu `.gif`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Hoạt hình và chuyển tiếp, phát như khi trình chiếu."
+    },
+    {
+      "text": "Hình dạng của trang chiếu với độ phân giải bạn chọn cho cạnh ngắn."
+    },
+    {
+      "text": "Vòng lặp vô tận, như cách GIF thường phát."
+    }
+  ],
+  "changes": [
+    {
+      "text": "GIF có tối đa 256 màu mỗi khung hình, nên ảnh chụp và dải chuyển màu có thể hiện vệt màu."
+    },
+    {
+      "text": "Không có âm thanh: GIF không chứa được âm thanh."
+    },
+    {
+      "text": "Tệp GIF nhanh chóng tăng dung lượng. Hộp thoại cảnh báo khi vượt khoảng 15 MB và gợi ý dùng video thay thế."
+    },
+    {
+      "text": "Các khung hình không thay đổi được gộp thành một khung dài hơn, giúp trang chiếu tĩnh có dung lượng nhỏ."
+    }
+  ],
+  "related": ["convert/pptx-to-mp4", "convert/pptx-to-png", "convert/pptx-to-html", "formats/gif"],
+  "faq": [
+    {
+      "q": "Làm sao giữ GIF có dung lượng nhỏ?",
+      "a": "Dùng 360p hoặc 480p và 10 fps, chỉ xuất những trang chiếu cần thiết và giảm số giây mỗi trang."
+    },
+    {
+      "q": "Chuyển đổi hàng loạt có dùng các cài đặt trong hộp thoại không?",
+      "a": "Trong **Cài đặt** › **GIF động**, giá trị mặc định cao hơn: rộng 720 px ở 15 fps, còn hộp thoại mặc định 480p ở 10 fps. Khi chuyển hàng loạt, kích thước là chiều rộng GIF chứ không phải cạnh ngắn của trang chiếu. Trang chiếu không đặt thời lượng riêng sẽ hiện 5 giây."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "APNG và WebP động",
+      "paragraphs": [
+        "Trong cùng hộp thoại, **Xuất dưới dạng** có hai định dạng ảnh động khác. **APNG** giữ đầy đủ màu và độ trong suốt nhưng tệp lớn hơn, với đuôi `.png`. **WebP** giữ đầy đủ màu với tệp nhỏ hơn. Tùy chọn chỉ có trên trình duyệt ghi được WebP, nên không có trên Safari. Cả hai phát lặp và không có âm thanh, giống GIF."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "title": "Fail TEX: maksud fail LaTeX dan cara membukanya | GladOffice",
+  "description": "Fail .tex ialah sumber LaTeX: teks dengan arahan untuk kertas, tesis dan formula. Buka, sunting dengan serlahan LaTeX dalam pelayar. Percuma, tanpa muat naik.",
+  "h1": "TEX",
+  "name": "Fail sumber LaTeX atau TeX",
+  "lead": "Fail `.tex` ialah sumber dokumen LaTeX: teks bercampur arahan seperti `\\section{}` dan formula di antara tanda dolar. Program TeX menukarnya kepada PDF.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.tex`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "TeX oleh Donald Knuth; LaTeX oleh Leslie Lamport berasaskannya"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Teks biasa dengan arahan"
+    },
+    {
+      "label": "Dibina menjadi PDF oleh",
+      "value": "pdfLaTeX, XeLaTeX, LuaLaTeX"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail TEX?",
+      "paragraphs": [
+        "Dokumen LaTeX bermula dengan `\\documentclass`, memuatkan pakej dengan `\\usepackage`, dan meletakkan teks di antara `\\begin{document}` dan `\\end{document}`. Formula diletakkan di antara tanda `$` atau dalam persekitaran seperti `equation`. Projek sering mempunyai beberapa fail `.tex`, bibliografi `.bib` dan imej.",
+        "Ahli matematik, fizik, sains komputer dan banyak jurnal menulis dalam LaTeX, dan templat tesis universiti sering disediakan sebagai fail `.tex`."
+      ]
+    },
+    {
+      "h2": "Cara Kod & Teks mengendalikan LaTeX",
+      "list": [
+        {
+          "text": "Menyerlahkan arahan, persekitaran, komen dan matematik. Penyerlah hanya dimuatkan apabila fail LaTeX dibuka atau anda memilih LaTeX dalam menu sintaks."
+        },
+        {
+          "text": "Menyediakan Cari dan Ganti dengan ungkapan nalar, Balut baris untuk perenggan panjang, dan Semak ejaan untuk prosa."
+        },
+        {
+          "text": "Tidak menyusun dokumen: tiada pratonton PDF bagi fail `.tex`."
+        }
+      ]
+    },
+    {
+      "h2": "Formula tanpa pemasangan TeX",
+      "paragraphs": [
+        "Jika anda memerlukan formula dan bukannya keseluruhan dokumen LaTeX, tulis dalam fail [Markdown](formats/md) di antara `$…$` atau `$$…$$`. Kod & Teks memaparkannya dengan KaTeX dalam pratonton, dan Fail › Eksport sebagai Word… menukarnya kepada persamaan Word yang boleh disunting."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka dan menyimpannya dengan serlahan LaTeX, carian dan semakan ejaan. Ia tidak menyusunnya."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah GladOffice menukar fail .tex kepada PDF?",
+      "a": "Tidak. Ini memerlukan program TeX seperti pdfLaTeX. Fail › Cetak… dalam Kod & Teks mencetak teks sumber, bukan dokumen yang telah diatur huruf."
+    },
+    {
+      "q": "Bolehkah Semak ejaan melangkau arahan LaTeX?",
+      "a": "Semak ejaan menggunakan penyemak ejaan pelayar anda, yang tidak mengenali LaTeX, jadi ia mungkin menandakan nama arahan. Ia dimatikan sehingga anda menghidupkannya."
+    }
+  ],
+  "related": ["formats/md", "formats/pdf", "formats/txt"]
+}

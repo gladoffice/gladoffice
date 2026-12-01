@@ -1,0 +1,111 @@
+{
+  "title": "Chỉnh sửa Word miễn phí trong trình duyệt | GladOffice",
+  "description": "Soạn và sửa tài liệu Word trong trình duyệt. Mở DOCX, DOC, ODT, RTF, theo dõi thay đổi và xuất PDF, HTML hoặc EPUB. Không tải lên, không tài khoản.",
+  "h1": "Soạn và sửa tài liệu Word trong trình duyệt",
+  "lead": "Mở tệp DOCX, DOC, ODT và RTF, chỉnh sửa với nhận xét và theo dõi thay đổi, rồi xuất PDF, trang web và sách điện tử.",
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
+  "glance": [
+    {
+      "label": "Định dạng cũ",
+      "text": "`doc`, `odt` và `rtf` đi qua bộ chuyển đổi tài liệu, khoảng 35 MB, được tải khi bạn mở hoặc lưu loại tệp này lần đầu và giữ lại để dùng ngoại tuyến"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "Mở và lưu tệp Word",
+      "text": "DOCX, DOCM, DOTX và DOTM được mở và lưu đúng định dạng gốc. Phần không chỉnh sửa được ghi lại nguyên trạng. Mỗi lần lưu kết thúc bằng bước sửa tệp để tương thích với Office. Macro trong DOCM hoặc DOTM được giữ và lưu lại, nhưng không bao giờ chạy. Lưu dưới dạng sẽ báo trước nếu lưu thành DOCX làm mất macro."
+    },
+    {
+      "glyph": "history",
+      "title": "Word cũ, OpenDocument và RTF",
+      "text": "Tệp DOC, ODT và RTF mở và lưu lại bằng định dạng riêng. Tệp › Lưu dưới dạng… chuyển đổi giữa chúng và DOCX; chỉ liệt kê DOC, ODT, RTF khi bộ chuyển đổi chạy được trong trình duyệt."
+    },
+    {
+      "glyph": "download",
+      "title": "Xuất PDF, ảnh, trang web và sách điện tử",
+      "text": "Tệp › Xuất PDF tạo PDF có văn bản chọn được và dấu trang cho từng tiêu đề. Xuất trang thành ảnh… tạo một PNG cho mỗi trang. Tệp › Xuất tạo trang HTML, thư mục trang web hoặc sách EPUB."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Nhận xét, theo dõi thay đổi và So sánh",
+      "text": "Bạn có thể bình luận, trả lời và ghi lại các chỉnh sửa bằng tính năng Theo dõi thay đổi, rồi chấp nhận hoặc từ chối từng thay đổi hay tất cả cùng lúc. Tính năng So sánh cho thấy sự khác biệt với một tài liệu khác theo từng đoạn văn hoặc với một bản lưu trước của chính tài liệu này. Để so sánh với bản lưu trước, hãy chọn bản đó trong Tệp › Lịch sử phiên bản… rồi nhấn **So sánh với phiên bản hiện tại**."
+    },
+    {
+      "glyph": "book-open",
+      "title": "Tham chiếu",
+      "text": "Chèn mục lục từ tiêu đề, chú thích cuối trang, chú thích cuối tài liệu, chú thích hình, trích dẫn kèm danh mục tài liệu tham khảo và bảng chỉ mục."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Bố cục và thiết kế trang",
+      "text": "Mỗi phần có thể có khổ giấy, lề và hướng giấy riêng. Cột, ngắt trang hoặc ngắt phần, đầu trang và chân trang có số trang, màu trang, viền và hình mờ đều hiển thị như khi in. Thẻ **Thiết kế** đổi chủ đề, màu và phông chữ của tài liệu. **Nhập DESIGN.md…** lấy các thiết lập đó từ tệp thiết kế."
+    },
+    {
+      "glyph": "table",
+      "title": "Bảng, ảnh, hình và phương trình",
+      "text": "Thẻ **Chèn** thêm bảng, ảnh, biểu đồ, hình, WordArt, hộp văn bản, chữ cái lớn đầu đoạn, trang bìa, ký hiệu, liên kết, dấu trang và tham chiếu chéo. Thư viện **Tài nguyên SVG** cung cấp bản vẽ và biểu tượng. Phương trình được nhập bằng LaTeX và hiển thị bằng Cambria Math nếu thiết bị có phông đó; nếu không, GladOffice dùng phông toán học STIX Two Math do chính GladOffice cung cấp."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Xóa nền và chỉnh sửa ảnh",
+      "text": "Chọn ảnh rồi chọn Định dạng ảnh › **Xóa nền**. **Xóa bằng một lần bấm** dùng U²-Net, mô hình AI nhỏ chạy trên thiết bị, để tìm chủ thể và làm trong suốt phần còn lại. **Theo màu** xóa màu bạn bấm. Mô hình khoảng 5 MB, chỉ tải một lần từ trang GladOffice rồi dùng được ngoại tuyến. **Chỉnh sửa ảnh** mở ảnh trong [ứng dụng Ảnh](apps/image) trên trang."
+    },
+    {
+      "glyph": "highlighter",
+      "title": "Vẽ và đọc",
+      "text": "Thẻ **Vẽ** có bút, bút tô sáng và tẩy để vẽ hoặc xóa nét trên trang. Thẻ **Xem** chuyển giữa Bố cục in, Bố cục web, Dàn ý, Chế độ đọc và Xem trước trang. Bạn có thể hiện ngăn điều hướng, thước, đường lưới hoặc chia cửa sổ."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Mật khẩu và hạn chế chỉnh sửa",
+      "text": "Tệp DOCX, DOCM, DOTX và DOTM được Word 2007 trở lên hoặc LibreOffice mã hóa sẽ được giải mã trong trình duyệt sau khi bạn nhập mật khẩu. Tệp giữ mật khẩu khi lưu. Các kiểu mã hóa khác không được hỗ trợ. Xem lại › Bảo vệ tài liệu có thể chỉ cho phép theo dõi thay đổi, nhận xét, điền biểu mẫu hoặc đọc; đặt mật khẩu chỉnh sửa; và xóa thông tin tác giả, tổ chức khỏi tệp."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Kiểm tra và xóa dữ liệu ẩn",
+      "text": "**Tệp › Kiểm tra tài liệu…** liệt kê những gì tệp chứa ngoài phần văn bản: tên tác giả và các thuộc tính khác, chú thích, các thay đổi đã được theo dõi, văn bản ẩn, biến tài liệu, XML tùy chỉnh, vị trí ghi trong ảnh và liên kết đến các tệp khác. Đánh dấu những mục cần bỏ rồi nhấn Xóa trước khi chia sẻ. Các thay đổi được theo dõi sẽ được chấp nhận chứ không bị hủy."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Markdown, HTML và văn bản dưới dạng tài liệu",
+      "text": "Mở tệp Markdown, HTML hoặc văn bản thuần qua Tệp › Mở bằng › Tài liệu để chỉnh sửa như tài liệu Word. Lưu ghi lại tệp theo định dạng gốc; trang HTML được ghi lại thành HTML thuần có ngữ nghĩa."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Trợ lý AI",
+      "text": "Sau khi thêm khóa của nhà cung cấp AI, trợ lý xuất hiện và có thể viết, dịch, xử lý nhận xét và tóm tắt bản sửa đổi. Bạn có thể hoàn tác các chỉnh sửa đó như của mình. Tác nhân do bạn chạy, như Claude Code hoặc Codex, cũng có thể làm việc với tài liệu đang mở qua MCP hoặc dòng lệnh. Xóa nền không cần trợ lý hay tác nhân: mô hình được tích hợp sẵn."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mở tệp Word",
+      "paragraphs": [
+        "Ứng dụng Tài liệu tự dàn trang trong trình duyệt. Ngắt trang có thể ở vị trí khác so với Word, thường nhất là khi thiết bị thiếu phông được tài liệu chỉ định.",
+        "Nếu thiếu Calibri, Cambria hoặc phông Office khác, ứng dụng hiển thị phông thay thế có cùng độ rộng. Danh sách cho thấy cả phông riêng của GladOffice, có cùng hình thức trên mọi máy, lẫn phông đã cài trên thiết bị."
+      ]
+    },
+    {
+      "h2": "Lưu và xuất",
+      "paragraphs": [
+        "Tệp › Xuất PDF và In ghi các trang đúng như bản xem trước. Tài liệu 38 trang xuất sang PDF trong khoảng năm giây trên máy tính đang rảnh.",
+        "PDF có dấu trang cho tiêu đề cấp 1 đến 6, lồng theo cấp và hiện khi mở. Tiêu đề trong bảng, hộp văn bản, đầu trang hoặc chân trang không tạo dấu trang. Khi chuyển đổi hàng loạt, bỏ chọn **Tạo dấu trang từ tiêu đề** trong Cài đặt nếu không muốn tạo dấu trang.",
+        "Ảnh SVG được lưu như trong Word: bản vẽ kèm một bản PNG cho chương trình cũ. SVG động chỉ hiển thị ảnh tĩnh.",
+        "Chỉ các định dạng Word giữ mật khẩu. Nếu lưu tệp được bảo vệ sang định dạng khác, bản lưu sẽ không có mật khẩu và ứng dụng sẽ báo cho bạn."
+      ]
+    },
+    {
+      "h2": "Kết hợp với ứng dụng khác",
+      "paragraphs": [
+        "Bấm chuột phải vào ảnh rồi chọn **Chỉnh sửa ảnh trong thẻ mới** để làm việc trong một thẻ riêng của [ứng dụng Ảnh](apps/image). Khi lưu ở đó, ảnh mới sẽ thay ảnh trong tài liệu. Ảnh SVG cũng có **Chỉnh sửa trong trình Đồ họa vectơ SVG**, mở bản vẽ trong [ứng dụng SVG](apps/svg) theo cách tương tự."
+      ]
+    },
+    {
+      "h2": "Giới hạn",
+      "paragraphs": [
+        "Tài liệu rất lớn mở trong Chế độ đọc; nhấn Esc để chỉnh sửa. Với tài liệu lớn, ứng dụng không kiểm tra chính tả khi gõ cho đến khi bạn bật trong Xem lại › Chính tả."
+      ]
+    }
+  ],
+  "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]
+}

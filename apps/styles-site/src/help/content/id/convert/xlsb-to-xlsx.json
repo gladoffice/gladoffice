@@ -1,0 +1,65 @@
+{
+  "title": "Konversi XLSB ke XLSX gratis, Excel biner ke XLSX | GladOffice",
+  "description": "Ubah buku kerja Excel biner (.xlsb) ke .xlsx di browser. Nilai, rumus, dan tanggal setiap lembar terbawa. Gratis, tanpa unggah atau akun.",
+  "h1": "Konversi XLSB ke XLSX",
+  "lead": "Keluarkan data dari buku kerja Excel biner ke `.xlsx` biasa yang dapat dibaca lebih banyak program. Membuka berkas sudah membuat salinannya.",
+  "app": "sheet",
+  "why": {
+    "h2": "Alasan mengonversi XLSB ke XLSX",
+    "text": "XLSB cepat di Excel, tetapi banyak program lain, layanan daring, dan alat data tidak dapat membacanya. XLSX adalah standar terbuka yang diterima hampir setiap program spreadsheet."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas XLSB",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih File › Buka… atau jatuhkan berkas `.xlsb` ke jendela. Berkas dibuka sebagai buku kerja baru dengan nama yang sama dan `.xlsx`."
+    },
+    {
+      "title": "Simpan XLSX",
+      "text": "Tekan Simpan atau pilih File › Simpan. Penyimpanan pertama menanyakan lokasi `.xlsx` baru."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap lembar, beserta namanya."
+    },
+    {
+      "text": "Setiap nilai: teks, angka, serta benar atau salah."
+    },
+    {
+      "text": "Rumus, yang dihitung ulang oleh aplikasi."
+    },
+    {
+      "text": "Tanggal, ditampilkan dalam format tanggal pendek atau tanggal-dan-waktu standar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Font, isian, batas, format angka selain tanggal, lebar kolom, dan sel gabungan tidak terbawa."
+    },
+    {
+      "text": "Bagan, gambar, tabel, dan Tabel Pivot tidak terbawa."
+    },
+    {
+      "text": "Makro tidak dipertahankan, dan GladOffice tidak dapat menyimpan dalam format `.xlsb`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mengapa pemformatan hilang",
+      "paragraphs": [
+        "Format lama seperti `.xls` dan `.ods` diproses melalui LibreOffice, yang mempertahankan gaya. Versi LibreOffice dalam GladOffice tidak memiliki filter XLSB, jadi `.xlsb` dibaca oleh pembaca yang lebih sederhana yang hanya mengambil data. Jika Anda memerlukan pemformatan, simpan berkas sebagai `.xlsx` di Excel."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah saya memerlukan unduhan konverter dokumen untuk XLSB?",
+      "a": "Tidak. Pembaca XLSB merupakan bagian dari mesin aplikasi Spreadsheet, jadi tidak ada unduhan tambahan."
+    },
+    {
+      "q": "Seberapa besar berkas XLSB yang dapat saya buka?",
+      "a": "Hingga 128 MiB."
+    }
+  ],
+  "related": ["convert/xls-to-xlsx", "convert/xlsx-to-csv", "formats/xlsb", "formats/xlsx"]
+}

@@ -1,0 +1,118 @@
+{
+  "title": "Convert MIDI to MusicXML free, in your browser | GladOffice",
+  "description": "Turn a MIDI file into MusicXML sheet music for MuseScore, Finale, Sibelius or Dorico. Notes are quantised and every change is reported. No upload.",
+  "h1": "Convert MIDI to MusicXML",
+  "lead": "Turn the notes of a MIDI file into a written score that notation programs can open. The conversion reports every note it had to move.",
+  "app": "music",
+  "why": {
+    "h2": "Why convert MIDI to MusicXML",
+    "text": "A MIDI file says which keys are pressed and when, but not how the music is written. Notation programs import MusicXML as a proper score, with note lengths, ties, voices and key signatures already worked out.",
+    "src": ["general: MIDI and MusicXML specifications"]
+  },
+  "steps": [
+    {
+      "title": "Open the MIDI file",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.mid` or `.midi` file. The notes appear on staves, one staff per track and channel.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "docs/spec/music.md › MIDI",
+        "docs/spec/music.md › Editor wiring"
+      ]
+    },
+    {
+      "title": "Read the report and tidy up",
+      "text": "The **Conversion report** lists notes moved to the grid and anything dropped, by track and measure. Fix notes on the staff, or set the key in **Song settings** if the file had none.",
+      "src": [
+        "docs/spec/music.md › Interchange",
+        "docs/spec/music.md › Song settings: key, time, pickup and tempo"
+      ]
+    },
+    {
+      "title": "Export MusicXML",
+      "text": "Choose File › Export › MusicXML…. Open the `.musicxml` file in your notation program.",
+      "src": ["apps/music/src/strings.ts exportMusicXml"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Every pitch. The importer never changes a pitch or adds a note.",
+      "src": ["docs/spec/music.md › MIDI"]
+    },
+    {
+      "text": "Tempo, time signature and key signature events, and pickups that the file marks clearly.",
+      "src": ["docs/spec/music.md › MIDI"]
+    },
+    {
+      "text": "Notes that start and end together become one chord; overlapping notes go into up to eight voices.",
+      "src": ["docs/spec/music.md › MIDI"]
+    },
+    {
+      "text": "The sustain pedal as Ped. and release marks, at their exact times.",
+      "src": ["docs/spec/music.md › MIDI", "docs/spec/music.md › Editor"]
+    },
+    {
+      "text": "Track names, and each note's velocity as its playback loudness in the MusicXML.",
+      "src": [
+        "docs/spec/music.md › MIDI",
+        "packages/music-core/src/interchange/musicxml-export.ts dynamics"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Each beat is quantised to 16th notes or to 16th-note triplets, whichever fits the notes better. Notes moved by more than a 32nd are flagged in the report.",
+      "src": ["docs/spec/music.md › MIDI"]
+    },
+    {
+      "text": "Note lengths are written as the largest written values, tied across beats and bar lines where needed.",
+      "src": ["docs/spec/music.md › MIDI"]
+    },
+    {
+      "text": "A file without a key signature is written in C major. The exported MusicXML names every black-key note as a sharp, for example A sharp for B flat.",
+      "src": [
+        "packages/music-core/src/interchange/midi.ts importMidi",
+        "packages/music-core/src/interchange/musicxml-export.ts pitchXml"
+      ]
+    },
+    {
+      "text": "Kick, snare and hi-hat from the drum channel are written out as notes; other drums are not brought in.",
+      "src": [
+        "packages/music-core/src/interchange/midi.ts importMidi",
+        "docs/spec/music.md › MusicXML"
+      ]
+    },
+    {
+      "text": "Clefs, beams and stem directions are left for the notation program to choose.",
+      "src": ["docs/spec/music.md › MusicXML"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quantising: what the app does with loose timing",
+      "paragraphs": [
+        "Notes played on a keyboard rarely land exactly on the beat. For each quarter-note beat the importer measures how far the notes are from a 16th-note grid and from a 16th-triplet grid and uses the one that fits better, with straight time on a tie. Then it moves every note start and end to that grid.",
+        "Nothing finer than a 16th or a 16th triplet comes out of a MIDI import. Fast runs such as 32nd notes are merged onto the grid, and a note that collapses to nothing gets one grid step; both are reported."
+      ],
+      "src": ["docs/spec/music.md › MIDI"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why does my left-hand part show several voices?",
+      "a": "Notes that overlap without starting and ending together cannot share a stem, so they go into separate voices. Legato playing often makes such overlaps.",
+      "src": ["docs/spec/music.md › MIDI"]
+    },
+    {
+      "q": "Do the instruments come across?",
+      "a": "Each track keeps its name and its first instrument, and the MusicXML part names that instrument. Later program changes are dropped.",
+      "src": ["docs/spec/music.md › MIDI", "docs/spec/music.md › MusicXML"]
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mid",
+    "convert/mid-to-pdf",
+    "convert/mid-to-abc",
+    "formats/mid",
+    "formats/musicxml"
+  ]
+}

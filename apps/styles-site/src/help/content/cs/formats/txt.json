@@ -1,0 +1,106 @@
+{
+  "title": "Soubor TXT: co je prostý text a jak ho otevřít | GladOffice",
+  "description": "Soubor .txt obsahuje prostý text bez formátování. Otevřete libovolné kódování, opravte chybné znaky, přepněte LF a CRLF a uložte ho jako UTF-8 v prohlížeči.",
+  "h1": "TXT",
+  "name": "Prostý text",
+  "lead": "Prostý textový soubor obsahuje znaky a zalomení řádků a nic jiného: žádná písma, obrázky ani rozložení. Přečte ho každý počítač.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.txt`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`text/plain`"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Znaky v kódování jako UTF-8"
+    },
+    {
+      "label": "Konce řádků",
+      "value": "LF na Linuxu a macOS, CRLF na Windows"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je prostý textový soubor",
+      "paragraphs": [
+        "Textový soubor je posloupnost znaků uložená v určitém kódování. Dnes je většina textu v UTF-8, které pojme každý jazyk. Starší soubory z Windows často používají regionální kódování: GBK pro zjednodušenou čínštinu, Big5 pro tradiční čínštinu, Shift-JIS pro japonštinu, EUC-KR pro korejštinu nebo Windows-1252 pro západní jazyky. Otevření v chybném kódování zobrazí nečitelné znaky.",
+        "Řádky na Linuxu a macOS končí znakem posunu řádku (LF), na Windows návratem vozíku a posunem řádku (CRLF). Některé programy zobrazí soubor s jiným typem konců řádků jako jeden dlouhý řádek."
+      ]
+    },
+    {
+      "h2": "Co dělá Kód a text s textovým souborem",
+      "list": [
+        {
+          "text": "Zjišťuje kódování: UTF-8, UTF-16 se značkou pořadí bajtů i bez ní, pak GBK, Big5, Shift-JIS, EUC-KR nebo Windows-1252. Mezi dvěma stejně vhodnými rozhodne jazyk rozhraní."
+        },
+        {
+          "text": "Zobrazuje kódování a konce řádků ve stavovém řádku. Kliknutím na kódování znovu otevřete soubor v jiném nebo vyberete kódování pro Uložit; kliknutím na LF či CRLF převedete všechny konce řádků."
+        },
+        {
+          "text": "Soubor načtený ve starším kódování či UTF-16 bez značky pořadí bajtů uloží jako UTF-8, pokud původní kódování nevyberete v Uložit s kódováním. Soubory UTF-8 a UTF-16 se značkou pořadí bajtů si kódování zachovají a neupravený soubor se uloží bajt po bajtu stejně."
+        },
+        {
+          "text": "Nabízí hledání a nahrazování, zalamování řádků, kontrolu pravopisu (zpočátku vypnutou) a Soubor › Tisk… pro tisk textu."
+        },
+        {
+          "text": "Nový textový dokument se jmenuje `Untitled.txt`. Pokud je jeho první řádek nadpis Markdownu, pojmenuje se podle nadpisu a stane se souborem `.md`."
+        }
+      ]
+    },
+    {
+      "h2": "Vytváření textových souborů z jiných aplikací",
+      "paragraphs": [
+        "Aplikace [Dokument](apps/doc) ukládá libovolný dokument jako `.txt` přes Soubor › Uložit jako…; formátování, obrázky a rozložení se odstraní a buňky tabulky oddělí tabulátory. Aplikace [PDF](apps/pdf) zapisuje text PDF do souboru `.txt` z karty Převést."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Otevírá a ukládá ho v kterémkoli z osmi kódování s konci řádků LF či CRLF, hledáním, kontrolou pravopisu a tiskem."
+    },
+    {
+      "app": "doc",
+      "text": "Přes Soubor › Otevřít v editoru editoru › Dokument: každý řádek se stane odstavcem a Uložit opět zapíše prostý text v kódování a s konci řádků souboru. Formátování nelze do `.txt` uložit; Soubor › Uložit jako… může místo toho zapsat `.docx`."
+    }
+  ],
+  "compare": {
+    "columns": ["Formát", "Formátování", "Otevře se v", "Vhodné pro"],
+    "rows": [
+      {
+        "label": "TXT",
+        "cells": ["Žádné", "Libovolný textový editor", "Poznámky, protokoly, data, kód"]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "Jednoduché značky v textu",
+          "Libovolný textový editor, vykresluje mnoho aplikací",
+          "Poznámky a dokumentace s nadpisy a seznamy"
+        ]
+      },
+      {
+        "label": "RTF",
+        "cells": ["Písma, styly, tabulky", "Textové procesory", "Jednoduché formátované dokumenty"]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Úplné rozložení stránky",
+          "Textové procesory",
+          "Dokumenty k úpravám, tisku a sdílení"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf"],
+  "faq": [
+    {
+      "q": "Mohu soubor .txt přejmenovat na jinou příponu?",
+      "a": "Ano. Prostý text lze uložit pod libovolným názvem, například `notes.md` či `data.csv`, a Kód a text přepne zvýraznění a náhled na nový typ."
+    }
+  ]
+}

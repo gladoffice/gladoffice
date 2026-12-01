@@ -1,0 +1,93 @@
+{
+  "title": "Berkas AAC: cara membuka dan mengonversinya | GladOffice",
+  "description": "Berkas .aac memuat aliran suara Advanced Audio Coding mentah. Kenali isinya, buka gratis di browser, dan konversi AAC ke MP3, WAV, atau M4A.",
+  "h1": "AAC",
+  "name": "Advanced Audio Coding",
+  "lead": "AAC adalah codec dengan kehilangan data untuk M4A, layanan streaming, dan banyak ponsel. Berkas berakhiran `.aac` hanya memuat suara, tanpa wadah MP4.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.aac`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`audio/aac`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "MPEG, dengan Fraunhofer IIS, Dolby, Sony, Nokia, dan AT&T di antara pengembangnya"
+    },
+    {
+      "label": "Standar",
+      "value": "ISO/IEC 13818-7 dan ISO/IEC 14496-3"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Audio terkompresi dengan kehilangan data, biasanya berupa bingkai ADTS"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas AAC",
+      "paragraphs": [
+        "AAC dirancang sebagai penerus MP3 dan menghasilkan suara lebih baik pada laju bit yang sama. Sebagian besar suara AAC disimpan dalam M4A atau MP4. Berkas `.aac` mentah memuat aliran suara saja: rangkaian bingkai ADTS, masing-masing dengan header pendek.",
+        "Berkas AAC mentah berasal dari beberapa perekam, siaran radio, dan alat pengambil suara dari video. Sebagian besar pemutar dapat memainkannya, tetapi ruang untuk judul atau gambar sampul terbatas."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "Bingkai ADTS, masing-masing diawali kata sinkronisasi dan mencantumkan profil, laju sampel, serta kanal."
+        },
+        {
+          "text": "Biasanya profil AAC-LC; HE-AAC menambahkan alat untuk laju bit rendah."
+        },
+        {
+          "text": "Terkadang ada tag ID3 di awal, seperti MP3."
+        }
+      ]
+    },
+    {
+      "h2": "Cara GladOffice menangani AAC",
+      "paragraphs": [
+        "Aplikasi Audio membuka `.aac` sejauh browser Anda dapat mendekodenya, tetapi tidak menulis `.aac` mentah. Saat menyimpan AAC yang diedit, hasilnya menjadi WAV bernama sama; berkas asli tetap utuh.",
+        "Untuk tetap memakai suara AAC, pilih File › Simpan Sebagai… dan **Audio M4A, AAC**. Pilihan ini menulis AAC-LC pada 192 kbit/s dalam berkas M4A, di browser yang memiliki encoder AAC. Firefox tidak memilikinya."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Membuka aliran AAC mentah jika browser Anda dapat mendekodenya, lalu menyimpannya sebagai M4A (AAC), MP3, WAV, FLAC, atau Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Suara", "Wadah", "Tag dan sampul"],
+    "rows": [
+      {
+        "label": "AAC",
+        "cells": ["AAC", "Tidak ada (bingkai ADTS)", "Jarang"]
+      },
+      {
+        "label": "M4A",
+        "cells": ["AAC atau Apple Lossless", "MP4", "Ya"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["MP3", "Tidak ada (bingkai MP3)", "Ya, ID3"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Apakah AAC lebih baik daripada MP3?",
+      "a": "Pada laju bit yang sama, AAC biasanya terdengar lebih baik, terutama pada 128 kbit/s ke bawah. MP3 dapat diputar di lebih banyak perangkat lama."
+    },
+    {
+      "q": "Bisakah saya mengonversi AAC ke M4A tanpa mengenkode ulang?",
+      "a": "Tidak di GladOffice. Aplikasi Audio mendekode suara lalu mengenkode ulang pada 192 kbit/s saat menyimpan M4A, sehingga sedikit detail hilang."
+    }
+  ],
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
+}

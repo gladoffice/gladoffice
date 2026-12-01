@@ -1,0 +1,111 @@
+{
+  "title": "Gratis tekst- en code-editor met Markdown-voorbeeld | GladOffice",
+  "description": "Bewerk Markdown, HTML, JSON, YAML, Python en andere tekst in je browser. Livevoorbeeld, Word- en EPUB-export, elke codering. Zonder upload of account.",
+  "h1": "Bewerk tekst, Markdown en code in je browser",
+  "lead": "Open elk tekstbestand, bekijk opgemaakte Markdown en HTML naast de broncode en exporteer Markdown naar Word of EPUB.",
+  "fan": ["html", "txt", "md", "json", "py"],
+  "glance": [
+    {
+      "label": "Markeert",
+      "text": "28 talen, van Markdown, HTML, JSON en Python tot C, Go, Rust, SQL en LaTeX; `Dockerfile` en `Makefile` worden aan hun naam herkend"
+    },
+    {
+      "label": "Opent ook",
+      "text": "Elk ander bestand waarvan de bytes tekst zijn, ongeacht de naam"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "code",
+      "title": "Syntaxismarkering",
+      "text": "De syntax wordt gekozen op basis van de bestandsnaam; een kiezer op de werkbalk wijzigt die voor bestanden waarvan de naam niets aangeeft. Elke taal wordt pas geladen wanneer een bestand in die taal opent."
+    },
+    {
+      "glyph": "eye",
+      "title": "Markdown- en HTML-voorbeeld",
+      "text": "Bij Markdown-, HTML- en SVG-bestanden staat naast de bron een gerenderd voorbeeld dat meeverandert terwijl je typt. Schakel het uit met **Voorbeeld**. Een SVG opent eerst in de [SVG-app](apps/svg). Met Bestand › Openen met › Code & tekst zie je hier de bron."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Veilige voorbeelden",
+      "text": "Scripts in een HTML- of Markdown-voorbeeld worden niet uitgevoerd en er wordt niets van andere sites geladen; een melding zegt wat is weggelaten. Exporteren als Word en afdrukken volgen dezelfde regel."
+    },
+    {
+      "glyph": "sigma",
+      "title": "Formules en diagrammen in Markdown",
+      "text": "Formules tussen `$…$` en `$$…$$` worden met KaTeX weergegeven. ` ```mermaid `-blokken verschijnen als diagrammen en ` ```wavedrom `-blokken als timingdiagrammen; een blok dat niet kan worden geparseerd toont de fout."
+    },
+    {
+      "glyph": "table",
+      "title": "CSV en TSV als tabel",
+      "text": "Open hier een CSV of TSV in plaats van in Spreadsheet om de ruwe tekst met een tabelvoorbeeld te bewerken: de eerste 2,000 rijen, de eerste rij als kop, velden tussen aanhalingstekens en CSV met puntkomma's."
+    },
+    {
+      "glyph": "file-down",
+      "title": "Markdown en HTML naar Word, Markdown naar EPUB",
+      "text": "Bestand › Exporteren als Word… maakt van Markdown of HTML een `.docx` met bewerkbare vergelijkingen en diagrammen als afbeeldingen. Bestand › Exporteren als EPUB… maakt een e-book van hetzelfde bestand."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Gegevens en ondertitels omzetten",
+      "text": "Bestand › Opslaan als… zet JSON, YAML, TOML en XML onderling om (XML alleen naar JSON of YAML), schrijft CSV vanuit JSON of YAML, leest CSV en TSV naar JSON, YAML of XML en zet SRT-ondertitels om naar WebVTT en terug. Een bestand dat niet kan worden geparseerd wordt niet geschreven; de statusregel geeft aan waarom. Zie [CSV naar JSON](convert/csv-to-json) en [XML naar YAML](convert/xml-to-yaml)."
+    },
+    {
+      "glyph": "languages",
+      "title": "Coderingen en regeleinden",
+      "text": "Bestanden in GBK, Big5, Shift-JIS, EUC-KR of Windows-1252 openen leesbaar. De statusbalk toont de codering en LF of CRLF; beide zijn keuzemenu's: heropen met een andere codering, sla in een codering op of zet de regeleinden om."
+    },
+    {
+      "glyph": "replace",
+      "title": "Zoeken en vervangen",
+      "text": "Zoeken en vervangen met Hoofdlettergevoelig, Heel woord en reguliere expressies, en Ga naar regel. Regelterugloop en Spelling controleren zijn schakelaars op de werkbalk."
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Overzicht van een Markdown-bestand",
+      "text": "Het menu **Overzicht** toont de koppen in een Markdown-bestand en springt naar de gekozen kop. Begint een nieuw bestand met een kop, dan krijgt het die naam en wordt het een Markdown-bestand."
+    },
+    {
+      "glyph": "printer",
+      "title": "Afdrukken en opslaan als PDF",
+      "text": "Bestand › Afdrukken… drukt het gerenderde voorbeeld van Markdown, HTML en SVG af. Bij andere bestanden drukt het de tekst zelf af. In het afdrukvenster van je browser kun je ook kiezen voor opslaan als PDF."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Ongewijzigde bestanden blijven byte voor byte gelijk",
+      "text": "Een onbewerkt bestand wordt exact opgeslagen zoals het is geopend, met zijn bytevolgordemarkering en regeleinden."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI leest en bewerkt het bestand",
+      "text": "Als je de sleutel van je eigen AI-aanbieder hebt toegevoegd, kan de assistent het geopende bestand lezen en bewerken. Een agent die je via MCP of de opdrachtregel koppelt, kan hetzelfde doen. Je kunt hun bewerkingen gewoon ongedaan maken."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Met andere apps",
+      "paragraphs": [
+        "Markdown en HTML openen eerst hier. Bestand › Openen met › Document opent hetzelfde bestand in de [app Document](apps/doc), waar Markdown als opgemaakt document wordt bewerkt en als Markdown terug wordt opgeslagen. CSV en TSV openen eerst in de [app Spreadsheet](apps/sheet); Openen met › Code en tekst toont hun tekst. GladOffice onthoudt je keuze per formaat.",
+        "Platte tekst, JSON, code en de andere tekstformaten openen alleen hier."
+      ]
+    },
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "Een Markdown-bestand langer dan ongeveer 16.8 miljoen tekens opent en is bewerkbaar, maar toont geen voorbeeld."
+        },
+        {
+          "text": "Bestanden die geen tekst zijn, zoals afbeeldingen of Office-bestanden, openen hier nooit."
+        },
+        {
+          "text": "`.sh`, `.ini`, `.toml`, `.log`, `.srt` en `.vtt` openen als platte tekst, zonder syntaxiskleuren."
+        },
+        {
+          "text": "Er is geen codeformatter, geen linter en geen mogelijkheid om code uit te voeren."
+        }
+      ]
+    }
+  ],
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
+}

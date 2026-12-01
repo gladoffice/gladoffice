@@ -1,0 +1,100 @@
+{
+  "title": "Fichier PNG : le comprendre et le convertir | GladOffice",
+  "description": "PNG est un format d’image sans perte avec transparence. Découvrez ce qu’il garde et quand le préférer à JPG, puis modifiez ou convertissez-le gratuitement.",
+  "h1": "PNG",
+  "name": "Portable Network Graphics",
+  "lead": "PNG stocke une image sans perdre de détail et peut garder les zones transparentes. Il convient aux captures d’écran, logos, diagrammes et contours nets ou textes.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.png`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`image/png`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Le PNG Development Group, désormais maintenu au W3C"
+    },
+    {
+      "label": "Première version",
+      "value": "1996"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Image matricielle sans perte, compressée avec DEFLATE"
+    },
+    {
+      "label": "Norme",
+      "value": "ISO/IEC 15948, spécification PNG du W3C"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier PNG ?",
+      "paragraphs": [
+        "PNG a été créé dans les années 1990 comme remplaçant libre de GIF. Il compresse sans perte : chaque pixel enregistré est restitué exactement. Un PNG peut contenir des couleurs complètes avec canal alpha, pour des contours se fondant dans le fond.",
+        "Comme rien n’est supprimé, une photo en PNG est souvent plusieurs fois plus grosse qu’en JPG. Pour les photos, JPG, WebP ou AVIF sont généralement plus adaptés."
+      ]
+    },
+    {
+      "h2": "Ce qu’il contient",
+      "list": [
+        {
+          "text": "Une signature de 8 octets, puis des blocs : `IHDR` avec dimensions et type de couleur, `IDAT` avec pixels compressés, `IEND` à la fin."
+        },
+        {
+          "text": "Les couleurs en niveaux de gris, palette (jusqu’à 256 couleurs) ou RVB complet, jusqu’à 16 bits par canal, avec ou sans alpha."
+        },
+        {
+          "text": "Des blocs facultatifs pour profil colorimétrique, gamma et texte comme auteur ou logiciel."
+        },
+        {
+          "text": "Le PNG animé (APNG) ajoute des images dans des blocs supplémentaires ; les programmes qui ne les connaissent pas affichent la première image."
+        }
+      ]
+    },
+    {
+      "h2": "Ce que l’application Image fait avec PNG",
+      "paragraphs": [
+        "L’application Image ouvre PNG avec le décodeur du navigateur et l’enregistre sans perte, transparence comprise. Une nouvelle image est enregistrée en PNG sauf choix d’un autre format ; SVG, HEIC, JPEG XL et RAW d’appareil photo, ouverts mais non écrits par l’application, sont aussi enregistrés en PNG.",
+        "L’éditeur travaille en 8 bits par canal : un PNG 16 bits s’ouvre donc en 8 bits. Un PNG animé (APNG) affiche ses images avec leurs durées et une animation enregistrée en PNG est écrite en APNG. Enregistrer sous peut aussi réduire un PNG fixe à une palette de 256 à 16 couleurs pour l’alléger. Les blocs de texte et les profils colorimétriques ne sont pas conservés à l’enregistrement d’une image modifiée."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Ouvre et modifie PNG avec calques, et l’enregistre sans perte avec transparence. Enregistre un PNG en JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP ou ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Compression", "Transparence", "Idéal pour"],
+    "rows": [
+      {
+        "label": "PNG",
+        "cells": ["Sans perte", "Oui, progressive", "Captures d’écran, logos, textes, diagrammes"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Avec perte", "Non", "Photos"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["Avec ou sans perte", "Oui, progressive", "Images des pages web"]
+      },
+      {
+        "label": "GIF",
+        "cells": ["Sans perte, 256 couleurs", "Tout ou rien seulement", "Petites animations"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/webp", "formats/gif"],
+  "faq": [
+    {
+      "q": "Puis-je rendre le fond d’un PNG transparent ?",
+      "a": "Oui. Utilisez Image › Supprimer l’arrière-plan… ou sélectionnez l’arrière-plan et appuyez sur Suppr, puis enregistrez en PNG."
+    }
+  ]
+}

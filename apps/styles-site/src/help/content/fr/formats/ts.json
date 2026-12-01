@@ -1,0 +1,62 @@
+{
+  "title": "Fichier TS : distinguer TypeScript d’une vidéo | GladOffice",
+  "description": "Un .ts est généralement du code TypeScript, mais peut aussi être une vidéo MPEG transport stream. Identifiez le vôtre et ouvrez TypeScript dans le navigateur.",
+  "h1": "TS",
+  "name": "TypeScript",
+  "lead": "TypeScript est du JavaScript avec des types. Un `.ts` est son code source en texte, transformé en JavaScript par un compilateur.",
+  "facts": [
+    {
+      "label": "Extensions",
+      "value": "`.ts`, `.tsx`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Microsoft, première version en 2012"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Code source en texte brut"
+    },
+    {
+      "label": "Même extension",
+      "value": "Vidéo MPEG transport stream (`.ts`), fichier binaire"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier TS ?",
+      "paragraphs": [
+        "TypeScript ajoute annotations de type, interfaces et énumérations à JavaScript. Des outils comme `tsc` vérifient les types et les retirent, pour que le résultat s’exécute partout où JavaScript le peut. Les `.tsx` contiennent du TypeScript avec balises JSX, utilisées par les composants React.",
+        "La même extension sert à la vidéo MPEG transport stream, format de diffusion télévisée et de nombreux enregistreurs et téléchargements de streaming. Un `.ts` vidéo est binaire, souvent de plusieurs centaines de mégaoctets, tandis qu’un TypeScript est un texte lisible court."
+      ]
+    },
+    {
+      "h2": "Ce que Code et texte fait avec TypeScript",
+      "list": [
+        {
+          "text": "Affiche le code avec coloration TypeScript ; les `.tsx` bénéficient aussi de la coloration JSX. Le code n’est ni compilé ni exécuté."
+        },
+        {
+          "text": "Refuse un `.ts` non textuel, comme une vidéo transport stream, en indiquant qu’il ne s’agit pas d’un fichier texte."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Ouvre et enregistre les sources TypeScript avec coloration. Les vidéos `.ts` sont refusées."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi ma vidéo .ts ne s’ouvre-t-elle pas ?",
+      "a": "GladOffice traite `.ts` comme TypeScript. Une vidéo transport stream est binaire : Code et texte indique donc que ce n’est pas un fichier texte. [L’application Vidéo](apps/video) n’ouvre pas les vidéos `.ts` ; convertissez-les d’abord en MP4 avec un outil vidéo."
+    },
+    {
+      "q": "Comment savoir si un .ts est du code ou une vidéo ?",
+      "a": "Regardez sa taille et son contenu. TypeScript est un petit texte avec des mots comme `import`, `function` ou `interface` ; une vidéo est généralement volumineuse et ressemble à des octets aléatoires dans un éditeur de texte."
+    }
+  ],
+  "related": ["formats/js", "formats/json", "formats/html", "formats/mp4"]
+}

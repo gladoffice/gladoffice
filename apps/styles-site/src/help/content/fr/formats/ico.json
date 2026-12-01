@@ -1,0 +1,75 @@
+{
+  "title": "Fichier ICO : le comprendre et le convertir | GladOffice",
+  "description": "ICO est le format d’icône Windows et de favicon. Découvrez ses tailles multiples, créez-en un depuis une image ou convertissez-le en PNG dans le navigateur.",
+  "h1": "ICO",
+  "name": "Icône Windows",
+  "lead": "Un ICO contient une icône à une ou plusieurs tailles. Windows l’utilise pour les icônes de programmes et dossiers ; les sites pour le favicon des onglets du navigateur.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.ico`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`image/vnd.microsoft.icon`, souvent envoyé comme `image/x-icon`"
+    },
+    {
+      "label": "Créé par",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Un petit répertoire d’images, chacune stockée comme bitmap ou PNG"
+    },
+    {
+      "label": "Taille maximale",
+      "value": "256 × 256 px par image"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier ICO ?",
+      "paragraphs": [
+        "Un ICO commence par un répertoire de ses images : largeur, hauteur, profondeur de couleur et position des données de chacune. Windows et les navigateurs choisissent la taille la plus adaptée, comme 16 px pour un onglet ou 256 px pour une grande icône de bureau.",
+        "Les anciennes icônes stockent chaque image comme bitmap avec un masque séparé d’un bit. Depuis Windows Vista, une image peut aussi être un PNG complet, qui garde une transparence progressive et sert à la taille 256 px."
+      ]
+    },
+    {
+      "h2": "Ce que l’application Image fait avec ICO",
+      "paragraphs": [
+        "L’application Image ouvre un ICO avec le décodeur du navigateur. Une icône à plusieurs tailles s’ouvre comme une image, à la taille choisie par le navigateur. Vous pouvez la modifier, et Fichier › Enregistrer sous… avec **Image PNG (.png)** donne un PNG avec sa transparence.",
+        "Enregistrer sous **Icône Windows (.ico)** écrit un ICO depuis toute image : quatre PNG de 16, 32, 48 et 256 px, chacun redimensionné pour tenir dans son carré, le reste restant transparent. Fichier › Enregistrer sur une icône ouverte l’écrit de la même manière."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Ouvre un ICO comme une image, crée des ICO de 16, 32, 48 et 256 px à partir de toute image, et enregistre une icône en PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA ou BMP."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Tailles dans un fichier", "Transparence", "Utilisé pour"],
+    "rows": [
+      {
+        "label": "ICO",
+        "cells": ["Plusieurs", "Oui", "Icônes Windows, favicons"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Une", "Oui", "Favicons et icônes d’application sur le web"]
+      },
+      {
+        "label": "SVG",
+        "cells": ["Toutes, il se redimensionne", "Oui", "Icônes adaptables à toute taille"]
+      }
+    ]
+  },
+  "related": ["formats/png", "formats/bmp", "formats/svg"],
+  "faq": [
+    {
+      "q": "Puis-je modifier une icône pixel par pixel ?",
+      "a": "Oui. Zoomez jusqu’à 3200 %. Au-delà de 200 %, l’application Image dessine chaque pixel comme carré net, pour voir exactement ce que vous peignez."
+    }
+  ]
+}

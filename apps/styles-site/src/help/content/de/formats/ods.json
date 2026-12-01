@@ -1,0 +1,69 @@
+{
+  "title": "ODS-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
+  "description": "ODS ist das OpenDocument-Tabellenformat von LibreOffice Calc. .ods gratis im Browser öffnen und bearbeiten, wieder als ODS speichern oder in XLSX umwandeln.",
+  "h1": "ODS",
+  "name": "OpenDocument-Tabelle",
+  "lead": "ODS ist das offene Standardformat für Tabellen und das Standardformat von LibreOffice Calc. Behörden und Schulen verlangen es häufig.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.ods`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/vnd.oasis.opendocument.spreadsheet`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "OASIS, standardisiert als ISO/IEC 26300"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Ein ZIP-Archiv aus XML-Dateien, mit `content.xml`"
+    },
+    {
+      "label": "Standardformat in",
+      "value": "LibreOffice Calc"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine ODS-Datei ist",
+      "paragraphs": [
+        "ODS ist der Tabellentyp des OpenDocument Format (ODF), eines offenen OASIS-Standards, der auch ISO/IEC 26300 ist. Manche Behörden verlangen ODF für veröffentlichte oder empfangene Dokumente.",
+        "Eine ODS-Datei ist ein ZIP-Archiv. Ihr erster Eintrag `mimetype` benennt den Typ; `content.xml` enthält Blätter und Zellen, `styles.xml` die Formatvorlagen und `meta.xml` die Dokumentangaben."
+      ]
+    },
+    {
+      "h2": "Wie GladOffice ODS öffnet",
+      "paragraphs": [
+        "Die App Tabelle öffnet `.ods` über den Dokumentkonverter, dasselbe LibreOffice, das das Format erzeugt. Dadurch werden Formatierungen, verbundene Zellen und Spaltenbreiten übernommen. Die Arbeitsmappe bleibt eine `.ods`: Speichern schreibt sie wieder als `.ods`.",
+        "Ohne den Konverter übernimmt ein einfacheres integriertes Leseverfahren und erstellt eine neue `.xlsx`-Kopie. OpenFormula-Formeln werden in Excel-Syntax übersetzt und funktionieren weiter. Bei Formeln ohne Excel-Entsprechung, etwa mit einer ODF-spezifischen Funktion oder einem blattübergreifenden Bereich, bleibt nur der Wert erhalten."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Öffnet und speichert `.ods` über den Dokumentkonverter, speichert mit Datei › Speichern unter… als `.xlsx`, `.xls` oder JSON und exportiert das aktive Blatt als PDF, CSV oder TSV."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Standard", "Standardformat in"],
+    "rows": [
+      {
+        "label": "ODS",
+        "cells": ["OASIS ODF, ISO/IEC 26300", "LibreOffice Calc"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["ECMA-376, ISO/IEC 29500", "Microsoft Excel"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["RFC 4180 (informativ)", "Keinem Programm; ein Austauschformat als reiner Text"]
+      }
+    ]
+  },
+  "related": ["formats/xlsx", "formats/odt", "formats/odp", "formats/csv"]
+}

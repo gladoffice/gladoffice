@@ -1,0 +1,107 @@
+{
+  "title": "IPYNB-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
+  "description": "IPYNB ist ein Jupyter-Notebook: Code, Text und gespeicherte Ausgaben in einer JSON-Datei. Im Browser öffnen und in HTML, PDF oder ein Python-Skript umwandeln.",
+  "h1": "IPYNB",
+  "name": "Jupyter Notebook",
+  "lead": "Eine `.ipynb`-Datei ist ein Jupyter-Notebook. Sie enthält Code, Markdown-Text und die vom Code erzeugten Ergebnisse in einer JSON-Datei.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.ipynb`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/x-ipynb+json`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Project Jupyter, entstanden aus IPython"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Eine JSON-Textdatei"
+    },
+    {
+      "label": "Aktuelle Version",
+      "value": "nbformat 4"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine IPYNB-Datei ist",
+      "paragraphs": [
+        "Ein Notebook verbindet Erklärung und Code. Sie schreiben Text in Markdown-Zellen, Code in Codezellen und führen den Code Zelle für Zelle aus. Die Ergebnisse erscheinen unter jeder Zelle und werden mit ihr in der Datei gespeichert.",
+        "Der Name stammt von IPython Notebook, dem Projekt, aus dem Jupyter entstand. Notebooks sind in Datenanalyse, Forschung und Lehre verbreitet. Viele führen Python aus, doch Jupyter-Kernel gibt es auch für R, Julia und andere Sprachen."
+      ]
+    },
+    {
+      "h2": "Was enthalten ist",
+      "list": [
+        {
+          "text": "`metadata`: Kernel und Sprache des Notebooks, etwa Python 3."
+        },
+        {
+          "text": "`cells`: eine Liste aus Markdown-, Code- und Rohtextzellen, jeweils mit Quelltext."
+        },
+        {
+          "text": "Für jede Codezelle ihr Ausführungszähler und ihre Ausgaben: gedruckter Text, Fehler mit Tracebacks sowie Ergebnisse in einer oder mehreren Formen wie reinem Text, HTML, PNG oder SVG."
+        },
+        {
+          "text": "Bilder wie Diagramme werden als Base64-Text im JSON gespeichert. Deshalb kann ein Notebook mit vielen Grafiken mehrere Megabyte groß sein."
+        }
+      ]
+    },
+    {
+      "h2": "Grenzen des Formats",
+      "paragraphs": [
+        "Ein Notebook speichert die Ausgaben des letzten Laufs, keine Live-Ergebnisse. Beim Öffnen sieht man die gespeicherten Ausgaben, auch wenn sich Code oder Daten seitdem geändert haben. Da Ausgaben und JSON-Struktur Teil der Datei sind, lassen sich Änderungen in der Versionsverwaltung schwer lesen. Viele speichern dafür eine `.py`-Kopie."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "notebook",
+      "text": "Zeigt Zellen mit gerendertem Markdown, hervorgehobenem Code und gespeicherten Ausgaben, ohne etwas auszuführen. Speichert das Notebook als HTML, PDF oder Python-Skript."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Enthält Code", "Enthält Ausgaben", "Geeignet für"],
+    "rows": [
+      {
+        "label": "IPYNB",
+        "cells": [
+          "Ja, in Zellen",
+          "Ja, mit der Datei gespeichert",
+          "Analysen samt Ergebnissen teilen"
+        ]
+      },
+      {
+        "label": "PY",
+        "cells": ["Ja, ein Skript", "Nein", "Code ausführen und Versionsverwaltung"]
+      },
+      {
+        "label": "HTML",
+        "cells": ["Als Text", "Ja, als Seite", "Ergebnisse mit Menschen ohne Jupyter teilen"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Als Text", "Text und Bilder", "Druck und feste Berichte"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kann ich eine IPYNB-Datei in einem Texteditor öffnen?",
+      "a": "Ja, sie ist reines JSON, aber so schwer lesbar: Der Text ist innerhalb von Listen in Zeilen aufgeteilt, und Bilder sind lange Base64-Zeichenfolgen. Ein Notebook-Betrachter zeigt sie im vorgesehenen Layout."
+    },
+    {
+      "q": "Ist das Öffnen einer IPYNB-Datei sicher?",
+      "a": "Das Öffnen in der App Notebook führt nichts aus: weder Code noch JavaScript-Ausgaben. HTML-Ausgaben erscheinen in einem abgeschotteten Frame ohne Skripte. Ein nicht vertrauenswürdiges Notebook in Jupyter auszuführen ist etwas anderes, da sein Code auf Ihrem Computer läuft."
+    },
+    {
+      "q": "Öffnet GladOffice alte Notebooks?",
+      "a": "Ja. Dateien in nbformat 3, dem Format älterer IPython-Notebooks, werden beim Lesen aktualisiert."
+    }
+  ],
+  "related": ["formats/py", "formats/json", "formats/md"]
+}

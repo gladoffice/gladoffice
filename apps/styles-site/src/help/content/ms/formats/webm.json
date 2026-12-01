@@ -1,0 +1,93 @@
+{
+  "title": "Fail WebM: maksud, cara memainkan dan menukarnya | GladOffice",
+  "description": "WebM ialah format video web terbuka tanpa royalti. Ketahui isinya, mainkan dalam pelayar, tukar WebM kepada MP4 atau GIF beranimasi tanpa muat naik.",
+  "h1": "WebM",
+  "name": "Video WebM",
+  "lead": "WebM ialah format video terbuka yang dibuat untuk web. Pelayar memainkannya tanpa pemalam, dan perakam skrin dalam pelayar sering menyimpannya.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.webm`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`video/webm`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Google, sebagai WebM Project"
+    },
+    {
+      "label": "Berasaskan",
+      "value": "Matroska (MKV)"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Bekas video VP8, VP9 atau AV1 dengan audio Vorbis atau Opus"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail WebM?",
+      "paragraphs": [
+        "WebM ialah bentuk terhad bekas Matroska. Ia hanya membenarkan kodek tanpa royalti: VP8, VP9 atau AV1 untuk imej, dan Vorbis atau Opus untuk audio. Sesiapa sahaja boleh menulis dan memainkannya tanpa lesen.",
+        "Halaman web menggunakan WebM untuk video, dan perakam pelayar sendiri (`MediaRecorder`) menulisnya, jadi rakaman skrin dan kamera dalam pelayar sering berupa fail WebM."
+      ]
+    },
+    {
+      "h2": "WebM dalam GladOffice",
+      "list": [
+        {
+          "text": "[Aplikasi Video](apps/video) memainkan WebM dengan pemain pelayar anda sendiri. WebM yang dirakam dalam pelayar sering tiada tempoh dalam pengepalanya; aplikasi menentukan tempoh sebelum anda memainkannya."
+        },
+        {
+          "text": "Apl menyimpan WebM dengan video VP9, atau VP8 jika pelayar tidak mengekod VP9, serta audio Opus atau Vorbis."
+        },
+        {
+          "text": "Apabila WebM disimpan sebagai MP4, imej VP9, VP8 atau AV1 dikodkan semula sebagai H.264. Audio Opus menjadi AAC jika pelayar boleh mengekod AAC."
+        },
+        {
+          "text": "Ketelusan dalam WebM VP9 atau VP8 tidak dikekalkan apabila disimpan."
+        }
+      ]
+    },
+    {
+      "h2": "Kekurangan WebM",
+      "paragraphs": [
+        "Sesetengah program di luar pelayar, telefon lama dan banyak aplikasi penyuntingan tidak membuka WebM. Pengguna menukarnya kepada MP4 untuk kegunaan itu, atau kepada GIF untuk gelung pendek tanpa suara."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "video",
+      "text": "Memainkannya, menyimpan bingkai sebagai PNG, serta menyimpan bahagian bertanda sebagai WebM, MP4 atau GIF beranimasi."
+    },
+    {
+      "app": "audio",
+      "text": "Membuka audionya melalui Fail › Buka dengan › Audio atau Import audio dalam aplikasi Audio, untuk disimpan sebagai MP3, WAV, FLAC, M4A atau Ogg."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Kodek video", "Tanpa royalti", "Dimainkan dalam"],
+    "rows": [
+      {
+        "label": "WebM",
+        "cells": ["VP8, VP9, AV1", "Ya", "Pelayar, banyak pemain media"]
+      },
+      {
+        "label": "MP4",
+        "cells": [
+          "H.264, H.265, AV1 dan lain-lain",
+          "Bergantung pada kodek",
+          "Hampir semua peranti dan aplikasi"
+        ]
+      },
+      {
+        "label": "MKV",
+        "cells": ["Sebarang kodek", "Bergantung pada kodek", "Pemain media desktop"]
+      }
+    ]
+  },
+  "related": ["formats/mp4", "formats/gif", "formats/mov"]
+}

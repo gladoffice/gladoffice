@@ -1,0 +1,88 @@
+{
+  "title": "Abra DjVu e XPS no navegador e salve como PDF | GladOffice",
+  "description": "Leia digitalizações DjVu e documentos XPS página por página no navegador e salve tudo como PDF ou a página atual como PNG. Sem instalar programas.",
+  "h1": "Leia documentos DjVu e XPS e salve como PDF",
+  "lead": "Abra um livro ou uma digitalização DjVu, ou um documento XPS impresso pelo Windows, e percorra as páginas em uma rolagem contínua. Salve o documento inteiro como PDF ou a página atual como PNG.",
+  "fan": ["djv", "djvu", "pdf", "xps", "oxps"],
+  "glance": [
+    {
+      "label": "Não abre",
+      "text": "DjVu com páginas em arquivos separados e XPS protegido"
+    },
+    {
+      "label": "Novo documento",
+      "text": "Nenhum. O app DjVu e XPS abre um arquivo; seu link pede que você escolha um"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scroll-text",
+      "title": "Páginas em uma rolagem contínua",
+      "text": "Todas as páginas ficam em uma rolagem vertical. Uma página é desenhada ao se aproximar da tela, e uma página distante libera sua memória, para que livros longos continuem rápidos."
+    },
+    {
+      "glyph": "list-ordered",
+      "title": "Vá para uma página",
+      "text": "**Página anterior** e **Próxima página**, um campo de número de página com a contagem e as teclas PageUp, PageDown, Home e End."
+    },
+    {
+      "glyph": "zoom-in",
+      "title": "Zoom e ajuste à largura",
+      "text": "As páginas abrem em **Ajustar à largura** e acompanham a largura da aba. Aumente ou diminua o zoom com os botões ou Ctrl/⌘ + e −."
+    },
+    {
+      "glyph": "book-copy",
+      "title": "Livros e digitalizações DjVu",
+      "text": "Abrem arquivos DjVu de uma página e de várias páginas reunidas, coloridos e em preto e branco, incluindo arquivos de imagem IW44 antigos."
+    },
+    {
+      "glyph": "file-text",
+      "title": "XPS com suas próprias fontes",
+      "text": "As páginas XPS e OpenXPS são desenhadas com as fontes e imagens armazenadas no arquivo. Nada que o arquivo indique fora dele é buscado."
+    },
+    {
+      "glyph": "file-output",
+      "title": "Salve como PDF",
+      "text": "Arquivo › Salvar Como… › PDF grava cada página como imagem: XPS a 150 dpi e DjVu na própria resolução, até 300 dpi. Fotos são armazenadas como JPEG e páginas de duas cores, como texto e desenhos de linhas, como PNG."
+    },
+    {
+      "glyph": "image",
+      "title": "Salve uma página como PNG",
+      "text": "Arquivo › Salvar Como… › PNG salva a página atual como imagem."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Sem miniaturas, pesquisa, seleção de texto ou rotação."
+        },
+        {
+          "text": "A estrutura de tópicos de um arquivo DjVu (seu sumário) não é mostrada."
+        },
+        {
+          "text": "Camadas DjVu em preto e branco codificadas com MMR não são decodificadas."
+        },
+        {
+          "text": "Imagens JPEG XR dentro de um XPS aparecem como caixas cinzas."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso selecionar ou pesquisar o texto do PDF salvo?",
+      "a": "Não. A camada de texto oculta do DjVu não é transferida para as imagens das páginas, e um aviso informa isso ao salvar."
+    },
+    {
+      "q": "Por que o app informa que as páginas do meu DjVu estão em outros arquivos?",
+      "a": "Alguns livros DjVu são \"indiretos\": um pequeno arquivo de índice aponta para um arquivo separado por página. O app só abre arquivos DjVu que contêm suas próprias páginas. Se você tem o conjunto completo, reúna-o em um arquivo com uma ferramenta DjVu primeiro."
+    },
+    {
+      "q": "Os links de um documento XPS funcionam?",
+      "a": "Um link para um endereço web abre em uma nova aba quando você clica nele. Outros tipos de link são ignorados."
+    }
+  ],
+  "related": ["apps/pdf", "apps/ebook", "apps/cad"]
+}

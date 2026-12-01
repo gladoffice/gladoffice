@@ -1,0 +1,108 @@
+{
+  "title": "Penampil kalender ICS dan kontak VCF gratis | GladOffice",
+  "description": "Lihat kalender .ics sebagai daftar atau bulan, serta detail kontak .vcf di browser. Ekspor acara atau kontak ke CSV atau Excel. Tanpa akun.",
+  "h1": "Lihat kalender ICS dan kontak VCF, lalu ekspor ke spreadsheet",
+  "lead": "Buka berkas kalender untuk melihat acara menurut tanggal atau dalam tampilan bulan, atau berkas kontak untuk melihat setiap kartu. Simpan sebagai CSV atau XLSX, satu baris per acara atau kontak.",
+  "fan": ["vcf", "csv", "ics", "xlsx", "eml"],
+  "glance": [
+    {
+      "label": "Mengedit acara atau kontak",
+      "text": "Tidak. Aplikasi Kalender & kontak adalah penampil."
+    },
+    {
+      "label": "Yang ditampilkan dari kalender",
+      "text": "Acara (`VEVENT`). Tugas dan entri jurnal tidak ditampilkan."
+    },
+    {
+      "label": "Membaca kontak dalam",
+      "text": "vCard 2.1, 3.0, dan 4.0"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "list",
+      "title": "Acara menurut tanggal",
+      "text": "Tampilan Daftar menampilkan setiap acara di bawah harinya, beserta waktu atau Sepanjang hari, dan aturan pengulangan dalam kata-kata."
+    },
+    {
+      "glyph": "calendar-days",
+      "title": "Tampilan bulan",
+      "text": "Tampilan Bulan menampilkan satu bulan dengan tombol Bulan sebelumnya dan Bulan berikutnya. Awalnya menampilkan bulan ini, atau bulan acara pertama jika kalender tidak mencakup saat ini."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Acara berulang",
+      "text": "Aturan harian, mingguan, bulanan, dan tahunan ditulis lengkap, misalnya \"Setiap 2 minggu pada Senin\", dan ditampilkan pada setiap tanggal yang sesuai di tampilan bulan. Tanggal yang dilewati dan dipindahkan tetap diperhitungkan."
+    },
+    {
+      "glyph": "globe",
+      "title": "Zona waktu",
+      "text": "Waktu acara dibaca dalam zona waktunya lalu ditampilkan dalam zona waktu Anda, sehingga rapat yang dijadwalkan di Tokyo ditampilkan pada jam yang tepat di Berlin."
+    },
+    {
+      "glyph": "mouse-pointer-click",
+      "title": "Detail acara",
+      "text": "Klik acara untuk melihat waktu mulai dan selesai, lokasi, penyelenggara, aturan pengulangan, dan deskripsinya."
+    },
+    {
+      "glyph": "contact",
+      "title": "Kontak beserta detailnya",
+      "text": "Berkas kontak dibuka sebagai daftar nama. Pilih nama untuk melihat jabatan, organisasi, nomor telepon dan email beserta jenisnya, alamat, ulang tahun, catatan, dan situs web."
+    },
+    {
+      "glyph": "image",
+      "title": "Foto kontak",
+      "text": "Foto yang tersimpan di dalam kartu ditampilkan. Foto yang hanya ditautkan kartu ke situs lain tidak diambil."
+    },
+    {
+      "glyph": "file-spreadsheet",
+      "title": "Ekspor ke CSV",
+      "text": "File › Simpan Sebagai… menulis CSV UTF-8 dengan baris judul dalam bahasa Anda dan satu baris per acara atau kontak, siap digunakan di program spreadsheet apa pun."
+    },
+    {
+      "glyph": "table",
+      "title": "Ekspor ke Excel",
+      "text": "File › Simpan Sebagai… › Buku Kerja Excel (.xlsx) menulis baris yang sama ke satu lembar dengan judul tebal."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyimpan dan mengekspor",
+      "paragraphs": [
+        "Acara memiliki kolom Judul, Mulai, Selesai, Sepanjang hari, Lokasi, Deskripsi, dan Berulang. Kontak memiliki Nama, Organisasi, Jabatan, Telepon, Email, Alamat, Ulang tahun, dan Catatan; beberapa telepon atau email ditempatkan dalam satu sel, dipisahkan titik koma."
+      ]
+    },
+    {
+      "h2": "Batasan",
+      "list": [
+        {
+          "text": "Aturan pengulangan per jam atau per menit tidak diperluas atau dijelaskan: acara seperti itu hanya menampilkan waktu pertamanya."
+        },
+        {
+          "text": "Peserta dan pengingat tidak ditampilkan. Penyelenggara ditampilkan dalam detail, tetapi tidak diekspor."
+        },
+        {
+          "text": "Jika kalender menyebut zona waktu yang tidak dikenali browser, selisih waktu standarnya dari berkas digunakan, tanpa waktu musim panas."
+        },
+        {
+          "text": "Foto kontak, jenis telepon dan email, serta situs web tidak diekspor."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Zona waktu apa yang digunakan saat mengekspor?",
+      "a": "Zona waktu perangkat Anda, ditulis sebagai `YYYY-MM-DD HH:mm`. Acara sepanjang hari ditulis sebagai tanggal, dengan hari terakhir yang tercakup sebagai akhir."
+    },
+    {
+      "q": "Bagaimana acara berulang diekspor?",
+      "a": "Sebagai satu baris. Kolom Berulang memuat aturan dalam kata-kata, misalnya \"Setiap minggu pada Senin, 10 kali\". Tanggal masing-masing tidak dicantumkan satu per satu."
+    },
+    {
+      "q": "Mengapa nomor telepon diawali apostrof dalam CSV?",
+      "a": "Nilai yang diawali `=`, `@`, atau tanda plus atau minus diikuti huruf dapat dijalankan sebagai rumus di spreadsheet, sehingga ditulis sebagai teks dengan apostrof di awal. Nomor telepon biasa seperti `+1 555 0100` ditulis apa adanya."
+    }
+  ],
+  "related": ["apps/sheet", "apps/email", "apps/text"]
+}

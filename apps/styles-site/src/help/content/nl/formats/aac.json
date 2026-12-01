@@ -1,0 +1,93 @@
+{
+  "title": "AAC-bestand: wat het is en hoe je het opent of omzet | GladOffice",
+  "description": "Een .aac-bestand is een ruwe stroom Advanced Audio Coding-geluid. Lees wat erin zit, open het gratis in je browser en zet AAC om naar MP3, WAV of M4A.",
+  "h1": "AAC",
+  "name": "Advanced Audio Coding",
+  "lead": "AAC is de codec met verlies van M4A-bestanden, streamingdiensten en veel telefoons. Een bestand dat eindigt op `.aac` bevat alleen het geluid, zonder MP4-container eromheen.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.aac`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`audio/aac`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "MPEG, met onder meer Fraunhofer IIS, Dolby, Sony, Nokia en AT&T als ontwikkelaars"
+    },
+    {
+      "label": "Standaard",
+      "value": "ISO/IEC 13818-7 en ISO/IEC 14496-3"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Audio gecomprimeerd met verlies, meestal als ADTS-frames"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een AAC-bestand is",
+      "paragraphs": [
+        "AAC is ontworpen als opvolger van MP3 en geeft beter geluid op dezelfde bitsnelheid. Het meeste AAC-geluid zit in een M4A- of MP4-bestand. Een los `.aac`-bestand is de stroom op zichzelf: een reeks ADTS-frames, elk met een korte header.",
+        "Losse AAC-bestanden komen uit sommige recorders, radiostreams en tools die geluid uit video halen. Ze spelen in de meeste spelers af, maar bieden weinig ruimte voor een titel of hoesafbeelding."
+      ]
+    },
+    {
+      "h2": "Wat erin zit",
+      "list": [
+        {
+          "text": "ADTS-frames, elk beginnend met een synchronisatiewoord en met het profiel, de samplefrequentie en kanalen."
+        },
+        {
+          "text": "Meestal het AAC-LC-profiel; HE-AAC voegt hulpmiddelen voor lage bitsnelheden toe."
+        },
+        {
+          "text": "Soms een ID3-tag aan het begin, net als bij MP3."
+        }
+      ]
+    },
+    {
+      "h2": "Wat GladOffice met AAC doet",
+      "paragraphs": [
+        "De Audio-app opent `.aac`-bestanden voor zover je browser ze decodeert, maar schrijft geen losse `.aac`-bestanden. Als je een bewerkt AAC-bestand opslaat, wordt het een WAV met dezelfde naam en blijft het origineel ongewijzigd.",
+        "Kies Bestand › Opslaan als… en **M4A-audio, AAC** om AAC-geluid te behouden. Dit schrijft AAC-LC op 192 kbit/s in een M4A-bestand in browsers met een AAC-encoder. Firefox heeft er geen."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Opent een losse AAC-stroom voor zover je browser die decodeert en slaat die op als M4A (AAC), MP3, WAV, FLAC of Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Geluid", "Container", "Tags en hoesafbeelding"],
+    "rows": [
+      {
+        "label": "AAC",
+        "cells": ["AAC", "Geen (ADTS-frames)", "Zelden"]
+      },
+      {
+        "label": "M4A",
+        "cells": ["AAC of Apple Lossless", "MP4", "Ja"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["MP3", "Geen (MP3-frames)", "Ja, ID3"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Is AAC beter dan MP3?",
+      "a": "Op dezelfde bitsnelheid klinkt AAC meestal beter, vooral bij 128 kbit/s en lager. MP3 speelt op meer oude apparaten af."
+    },
+    {
+      "q": "Kan ik AAC naar M4A omzetten zonder opnieuw te coderen?",
+      "a": "Niet in GladOffice. De Audio-app decodeert het geluid en codeert het opnieuw op 192 kbit/s bij het opslaan als M4A, waardoor wat detail verloren gaat."
+    }
+  ],
+  "related": ["formats/m4a", "formats/mp3", "formats/opus"]
+}

@@ -1,0 +1,87 @@
+{
+  "title": "Fichier OPUS : le comprendre et le convertir | GladOffice",
+  "description": "Opus est le codec audio ouvert de la parole et de la musique, utilisé sur le web. Découvrez le contenu d’un .opus et convertissez-le en MP3 ou WAV gratuitement.",
+  "h1": "OPUS",
+  "name": "Audio Opus dans un conteneur Ogg",
+  "lead": "Opus est un codec ouvert sans redevances offrant un bon son à faible débit. Un `.opus` est un Ogg contenant du son Opus, souvent utilisé pour les messages vocaux et podcasts.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.opus`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`audio/ogg`, aussi `audio/opus`"
+    },
+    {
+      "label": "Créé par",
+      "value": "L’IETF, à partir de CELT de Xiph.Org et SILK de Skype"
+    },
+    {
+      "label": "Norme",
+      "value": "RFC 6716 (codec), RFC 7845 (Opus dans Ogg)"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Audio compressé avec perte, toujours décodé à 48 kHz"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier Opus ?",
+      "paragraphs": [
+        "Opus combine un codeur de parole et un codeur de musique et passe de l’un à l’autre. Il sert aux appels Internet, messages vocaux et sons web, et fonctionne bien des très faibles débits de parole jusqu’à une musique sans différence audible.",
+        "Dans un fichier, Opus est stocké dans un conteneur Ogg. Le fichier peut se nommer `.opus` ou `.ogg` ; le son est identique."
+      ]
+    },
+    {
+      "h2": "Ce qu’il contient",
+      "list": [
+        {
+          "text": "Un paquet `OpusHead` avec nombre de canaux, fréquence d’origine et pré-saut : les échantillons de démarrage ignorés par le lecteur."
+        },
+        {
+          "text": "Un paquet `OpusTags` avec nom de l’encodeur et métadonnées comme `TITLE` et `ARTIST`."
+        },
+        {
+          "text": "Des paquets Opus de 2.5 à 60 ms, dans des pages Ogg avec positions à 48 kHz."
+        }
+      ]
+    },
+    {
+      "h2": "Ce que GladOffice fait avec Opus",
+      "paragraphs": [
+        "L’application Audio ouvre les fichiers `.opus` que le navigateur sait décoder. Si un encodeur Opus est disponible, Enregistrer réécrit le fichier modifié en Ogg Opus sous son nom en `.opus` : stéréo, 48 kHz, trames de 20 ms et débit de 160 kbit/s sauf autre choix dans Enregistrer sous. Le nombre d’échantillons initiaux à ignorer est fourni par l’encodeur. Sans encodeur Opus, Enregistrer crée un WAV du même nom.",
+        "Fichier › Enregistrer sous… liste le format comme **Audio Ogg Opus (.ogg)**. Un nouveau fichier reçoit l’extension `.ogg`, reconnue par davantage de lecteurs."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Ouvre les Opus si votre navigateur les décode, et enregistre Ogg Opus si le navigateur l’encode, ou MP3, WAV, FLAC ou M4A."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Codec", "Usage courant"],
+    "rows": [
+      {
+        "label": "OPUS",
+        "cells": ["Opus dans Ogg", "Messages vocaux, podcasts, audio web"]
+      },
+      {
+        "label": "OGG",
+        "cells": ["Vorbis ou Opus dans Ogg", "Jeux, logiciels libres, ancien audio ouvert"]
+      },
+      {
+        "label": "M4A",
+        "cells": ["AAC dans MP4", "Musique sur appareils Apple et téléphones"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["MP3", "Musique et parole devant se lire partout"]
+      }
+    ]
+  },
+  "related": ["formats/ogg", "formats/mp3", "formats/aac"]
+}

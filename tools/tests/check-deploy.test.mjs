@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The deploy guard (docs/deploy-cloudflare.md, step 8; docs/spec/architecture.md, Build and
-// hosting): `bun run deploy` deploys the three Workers' folders only after
+// hosting): `bun run deploy` deploys the four Workers' folders only after
 // tools/check-deploy.mjs accepts them.
 // Nothing here runs wrangler or the real build check.
 import assert from 'node:assert/strict'
@@ -11,7 +11,8 @@ import test from 'node:test'
 import { readSiteWorkers } from '../../apps/web/config/site-workers.ts'
 import {
   deployRefusal,
-  knowledgeSiteRefusal,
+  docsSiteRefusal,
+  helpSiteRefusal,
   styleSiteRefusal,
   workerRefusal,
 } from '../check-deploy.mjs'
@@ -83,8 +84,19 @@ function withSite(dir, files, run) {
   }
 }
 const HEADERS = '/*\n  X-Content-Type-Options: nosniff\n'
-const STYLES = { _headers: HEADERS, 'styles/index.html': 'x', 'sitemap-styles-en.xml': 'x' }
-const KNOWLEDGE = { _headers: HEADERS, 'knowledge.html': 'x', 'de/apps/pdf.html': 'x' }
+const STYLES = {
+  _headers: HEADERS,
+  'styles/index.html': 'x',
+  'de/styles/index.html': 'x',
+  'sitemap-styles-en.xml': 'x',
+}
+const HELP = { _headers: HEADERS, 'help.html': 'x', 'de/help/apps/pdf.html': 'x' }
+const DOCS = {
+  _headers: HEADERS,
+  'docs.html': 'x',
+  'docs/cli.html': 'x',
+  'sitemap-docs-en.xml': 'x',
+}
 
 test('a style site without its thumbnail or preview site is refused', () => {
   withSite('dist-styles', STYLES, (_, dir) => assert.equal(styleSiteRefusal(dir), null))
@@ -101,29 +113,44 @@ test('a style site without its thumbnail or preview site is refused', () => {
   )
 })
 
-test('a style or Knowledge site built for local review is never deployed', () => {
+test('a style or Help site built for local review is never deployed', () => {
   for (const name of ['_img', '_font'])
     withSite('dist-styles', { ...STYLES, [`styles/${name}/a`]: 'x' }, (_, dir) =>
       assert.match(styleSiteRefusal(dir), /--local-assets/),
     )
-  withSite('dist-knowledge', KNOWLEDGE, (_, dir) => assert.equal(knowledgeSiteRefusal(dir), null))
-  withSite('dist-knowledge', { ...KNOWLEDGE, '_knowledge/_font/a.woff2': 'x' }, (_, dir) =>
-    assert.match(knowledgeSiteRefusal(dir), /--local-assets/),
+  withSite('dist-help', HELP, (_, dir) => assert.equal(helpSiteRefusal(dir), null))
+  withSite('dist-help', { ...HELP, 'help/_assets/_font/a.woff2': 'x' }, (_, dir) =>
+    assert.match(helpSiteRefusal(dir), /--local-assets/),
   )
-  withSite('dist-knowledge', { _headers: HEADERS }, (_, dir) =>
-    assert.match(knowledgeSiteRefusal(dir), /build:site/),
+  withSite('dist-help', { _headers: HEADERS }, (_, dir) =>
+    assert.match(helpSiteRefusal(dir), /build:site/),
+  )
+  withSite('dist-docs', DOCS, (_, dir) => assert.equal(docsSiteRefusal(dir), null))
+  withSite('dist-docs', { _headers: HEADERS }, (_, dir) =>
+    assert.match(docsSiteRefusal(dir), /build:site/),
   )
 })
 
 test("a file at another Worker's address is never deployed", () => {
-  withSite('dist-knowledge', KNOWLEDGE, (root) =>
-    assert.equal(workerRefusal(worker('knowledge'), workers, root), null),
+  withSite('dist-help', HELP, (root) =>
+    assert.equal(workerRefusal(worker('help'), workers, root), null),
   )
-  withSite('dist-knowledge', { ...KNOWLEDGE, 'about.html': 'x' }, (root) =>
-    assert.match(workerRefusal(worker('knowledge'), workers, root), /another Worker's routes/),
+  // a page left at the Help site's old root addresses (owner, 2026-12-01) is the app's path
+  for (const stray of ['about.html', 'apps/pdf.html', 'de/apps/pdf.html', 'knowledge.html'])
+    withSite('dist-help', { ...HELP, [stray]: 'x' }, (root) =>
+      assert.match(workerRefusal(worker('help'), workers, root), /another Worker's routes/, stray),
+    )
+  withSite('dist-docs', DOCS, (root) =>
+    assert.equal(workerRefusal(worker('docs'), workers, root), null),
+  )
+  withSite('dist-docs', { ...DOCS, 'cli.html': 'x' }, (root) =>
+    assert.match(workerRefusal(worker('docs'), workers, root), /another Worker's routes/),
   )
   withSite('dist-styles', STYLES, (root) =>
     assert.equal(workerRefusal(worker('styles'), workers, root), null),
+  )
+  withSite('dist-styles', { ...STYLES, 'styles-old/x.html': 'x' }, (root) =>
+    assert.match(workerRefusal(worker('styles'), workers, root), /another Worker's routes/),
   )
   // the app's folder goes through deployRefusal and its build check
   withSite('dist', { 'gladoffice-build.json': '{"sparse":true}' }, (root) =>
@@ -137,7 +164,7 @@ test('the deploy script runs the release gate and the check before wrangler', ()
   )
   const steps = (script) => script.split('&&').map((step) => step.trim())
   // the app's deploys first look up the release-suite record (docs/RELEASE.md), then all
-  // three Workers after one check of all three folders
+  // four Workers after one check of all four folders
   const gate = 'node tools/ci/release-gate.mjs'
   const all = steps(scripts.deploy)
   assert.deepEqual(all.slice(0, 2), [gate, 'node tools/check-deploy.mjs'])

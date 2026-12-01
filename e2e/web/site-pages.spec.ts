@@ -237,14 +237,14 @@ test('the Information menu opens on hover, by keyboard and by tap and links the 
   // the pages in the interface language, the order of the static site links; the hrefs are
   // Home's footer's (shell.md, Header)
   expect(await infoLinks(page)).toEqual([
-    ['info-styles-link', 'styles/zh/'],
-    ['info-knowledge-link', 'zh/knowledge'],
+    ['info-styles-link', 'zh/styles/'],
+    ['info-help-link', 'zh/help'],
     ['info-licenses-link', 'zh/licenses'],
     ['info-privacy-link', 'zh/privacy'],
     ['info-about-link', 'zh/about'],
   ])
   const footer = page.locator('#home-panel')
-  for (const id of ['styles', 'knowledge', 'licenses', 'privacy', 'about'])
+  for (const id of ['styles', 'help', 'licenses', 'privacy', 'about'])
     expect(await page.locator(`#info-${id}-link`).getAttribute('href'), id).toBe(
       await footer.locator(`#footer-${id}-link`).getAttribute('href'),
     )
@@ -289,8 +289,8 @@ test('the Information menu opens on hover, by keyboard and by tap and links the 
   await page.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'fr'))
   await page.reload()
   expect(await infoLinks(page)).toEqual([
-    ['info-styles-link', 'styles/fr/'],
-    ['info-knowledge-link', 'fr/knowledge'],
+    ['info-styles-link', 'fr/styles/'],
+    ['info-help-link', 'fr/help'],
     ['info-licenses-link', 'fr/licenses'],
     ['info-privacy-link', 'fr/privacy'],
     ['info-about-link', 'fr/about'],
@@ -300,14 +300,14 @@ test('the Information menu opens on hover, by keyboard and by tap and links the 
   await page.reload()
   expect(await infoLinks(page)).toEqual([
     ['info-styles-link', 'styles/'],
-    ['info-knowledge-link', 'knowledge'],
+    ['info-help-link', 'help'],
     ['info-licenses-link', 'licenses'],
     ['info-privacy-link', 'privacy'],
     ['info-about-link', 'about'],
   ])
   await expect(page.locator('#info-list a')).toHaveText([
     'Styles',
-    'Knowledge',
+    'Help',
     'Licenses',
     'Privacy',
     'About',
@@ -336,13 +336,13 @@ test("the Home panel's footer links all four pages in the interface language", a
   await expect(home.locator('#footer-about-link')).toHaveAttribute('href', 'zh/about')
   await expect(home.locator('#footer-privacy-link')).toHaveAttribute('href', 'zh/privacy')
   await expect(home.locator('#footer-licenses-link')).toHaveAttribute('href', 'zh/licenses')
-  await expect(home.locator('#footer-styles-link')).toHaveAttribute('href', 'styles/zh/')
+  await expect(home.locator('#footer-styles-link')).toHaveAttribute('href', 'zh/styles/')
   await page.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'ko'))
   await page.reload()
   await expect(home.locator('#footer-about-link')).toHaveAttribute('href', 'ko/about')
   await expect(home.locator('#footer-privacy-link')).toHaveAttribute('href', 'ko/privacy')
   await expect(home.locator('#footer-licenses-link')).toHaveAttribute('href', 'ko/licenses')
-  await expect(home.locator('#footer-styles-link')).toHaveAttribute('href', 'styles/ko/')
+  await expect(home.locator('#footer-styles-link')).toHaveAttribute('href', 'ko/styles/')
   await page.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'pt'))
   await page.reload()
   // every interface language has pages of its own (site-pages.md: all 21 languages)
@@ -350,7 +350,7 @@ test("the Home panel's footer links all four pages in the interface language", a
   await expect(home.locator('#footer-privacy-link')).toHaveAttribute('href', 'pt/privacy')
   await expect(home.locator('#footer-licenses-link')).toHaveAttribute('href', 'pt/licenses')
   // the style site has Portuguese
-  await expect(home.locator('#footer-styles-link')).toHaveAttribute('href', 'styles/pt/')
+  await expect(home.locator('#footer-styles-link')).toHaveAttribute('href', 'pt/styles/')
   const opened = page.waitForEvent('popup')
   await home.locator('#footer-licenses-link').click()
   const credits = await opened
@@ -880,7 +880,7 @@ test('static top bar navigation works on desktop and folds into a keyboard and t
           // Enter focused the first row; the arrows move
           await expect(link('Styles')).toBeFocused()
           await page.keyboard.press('ArrowDown')
-          await expect(link('Knowledge')).toBeFocused()
+          await expect(link('Help')).toBeFocused()
           await page.keyboard.press('Escape')
           await expect(nav).toBeHidden()
           await expect(button).toBeFocused()
@@ -953,35 +953,36 @@ test('the narrow bar collapses every icon into the Menu, with submenus, in both 
     // the rows: the site links (the current page marked), Language, the theme switch,
     // Download & storage and GitHub
     const rows = list.locator('[data-bar-item]:visible')
-    await expect(rows).toHaveCount(10)
+    await expect(rows).toHaveCount(11)
     const pages = list.locator('a.bar-menu-page')
-    await expect(pages).toHaveCount(6)
+    await expect(pages).toHaveCount(7)
     if (!rtl)
       await expect(pages).toHaveText([
         'Styles',
-        'Knowledge',
+        'Help',
+        'Docs',
         'Licenses',
         'Privacy',
         'About',
         /^Open\s*Glad\s*Office$/,
       ])
-    await expect(pages.nth(rtl ? 3 : 4)).toHaveAttribute('aria-current', 'page')
-    await expect(rows.nth(6)).toHaveAttribute('aria-controls', 'bar-menu-language')
-    await expect(rows.nth(7)).toHaveAttribute('data-theme-item', '')
-    await expect(rows.nth(8)).toHaveAttribute('href', rtl ? '../#/install' : './#/install')
-    await expect(rows.nth(9)).toHaveAttribute('data-github', '')
-    await expect(rows.nth(9)).toHaveAttribute('target', '_blank')
-    await expect(rows.nth(9)).toHaveAttribute('rel', 'noopener noreferrer')
+    await expect(pages.nth(rtl ? 4 : 5)).toHaveAttribute('aria-current', 'page')
+    await expect(rows.nth(7)).toHaveAttribute('aria-controls', 'bar-menu-language')
+    await expect(rows.nth(8)).toHaveAttribute('data-theme-item', '')
+    await expect(rows.nth(9)).toHaveAttribute('href', rtl ? '../#/install' : './#/install')
+    await expect(rows.nth(10)).toHaveAttribute('data-github', '')
+    await expect(rows.nth(10)).toHaveAttribute('target', '_blank')
+    await expect(rows.nth(10)).toHaveAttribute('rel', 'noopener noreferrer')
     for (const row of await rows.all())
       expect(Math.round((await box(row)).height)).toBeGreaterThanOrEqual(44)
     // the list stays inside the window
     const menu = await box(list)
     expect(menu.x >= 0 && menu.x + menu.width <= 390).toBe(true)
     // the theme row switches the theme and closes the Menu
-    if (!rtl) await expect(rows.nth(7)).toHaveAccessibleName('Switch to dark theme')
+    if (!rtl) await expect(rows.nth(8)).toHaveAccessibleName('Switch to dark theme')
     const html = page.locator('html')
     const before = await html.getAttribute('data-theme')
-    await rows.nth(7).click()
+    await rows.nth(8).click()
     await expect(html).toHaveAttribute('data-theme', before === 'dark' ? 'light' : 'dark')
     await expect(list).toBeHidden()
     // the Language submenu: the page's languages, opening towards the middle of the window
@@ -1023,10 +1024,10 @@ test('the narrow bar collapses every icon into the Menu, with submenus, in both 
   await expect(list.locator('a[href="#/ai-settings"]')).toBeVisible()
   const info = await openBarSubmenu(page, 'info')
   const links = info.locator('a[data-sub-item]')
-  await expect(links).toHaveText(['Styles', 'Knowledge', 'Licenses', 'Privacy', 'About'])
+  await expect(links).toHaveText(['Styles', 'Help', 'Licenses', 'Privacy', 'About'])
   expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual([
     'styles/',
-    'knowledge',
+    'help',
     'licenses',
     'privacy',
     'about',
@@ -1070,7 +1071,7 @@ test('static navigation works without JavaScript on desktop and phones', async (
 // preview without a style-site build beside the app (dist-styles/, served on /styles/ by the
 // local servers) skips this: there the address is missing, or answered with the app's page.
 test('the style site wears the static top bar and shares the theme choice', async ({ page }) => {
-  const home = await page.request.get('/styles/zh/')
+  const home = await page.request.get('/zh/styles/')
   test.skip(!home.ok() || (await home.text()).includes('id="app"'), 'no style site beside the app')
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
@@ -1102,7 +1103,7 @@ test('the style site wears the static top bar and shares the theme choice', asyn
     })
   }
   const about = await bar('/zh/about')
-  const styles = await bar('/styles/zh/woodcut')
+  const styles = await bar('/zh/styles/woodcut')
   expect(styles.controls).toEqual(about.controls)
   // the same height and type; a style page's bar wears its style's colours
   // (docs/spec/styles-site.md, Top bar, The bar wears the style)
@@ -1110,17 +1111,17 @@ test('the style site wears the static top bar and shares the theme choice', asyn
   const shape = (bar: string[]) => [bar[0], bar[3]!.replaceAll('"', '')]
   expect(shape(styles.bar)).toEqual(shape(about.bar))
   // the same links, only the current one differs: About there, Styles here
-  // (Styles, Knowledge, Licenses, Privacy, About, Open GladOffice)
+  // (Styles, Help, Docs, Licenses, Privacy, About, Open GladOffice)
   expect(styles.links.map((l) => l[0])).toEqual(about.links.map((l) => l[0]))
   // a plain link has the same weight and underline on both, and so does the current one
   // (About there, Styles here); their colours are the style's
-  expect(styles.links[4]!.slice(2)).toEqual(about.links[0]!.slice(2))
-  expect(styles.links[0]!.slice(2)).toEqual(about.links[4]!.slice(2))
+  expect(styles.links[5]!.slice(2)).toEqual(about.links[0]!.slice(2))
+  expect(styles.links[0]!.slice(2)).toEqual(about.links[5]!.slice(2))
   // the theme choice is one for the origin
   await page.goto('/zh/about')
   await page.locator('#theme-button').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await page.goto('/styles/zh/woodcut')
+  await page.goto('/zh/styles/woodcut')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect(page.locator('#theme-button')).toHaveAccessibleName('主题：深色')
   await page.locator('#theme-button').click()
@@ -1128,7 +1129,7 @@ test('the style site wears the static top bar and shares the theme choice', asyn
   await page.goto('/zh/about')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   // the style page's Download button goes into the app, where Install opens over Home
-  await page.goto('/styles/zh/woodcut')
+  await page.goto('/zh/styles/woodcut')
   await expect(page.locator('#about-button, #about-dialog, #info-button')).toHaveCount(0)
   await expect(page.locator('#download-button')).toHaveAttribute('href', '/#/install')
   await page.locator('#download-button').click()
@@ -1172,8 +1173,8 @@ test('the site footer is the same on Home, About and a style page, and GitHub op
   const about = await read('/zh/about', 'body >')
   const expected = [
     ['/', null, about.links[0]![2]],
-    ['/styles/zh/', SITE_DICTIONARIES.zh!.navStyles, null],
-    ['/zh/knowledge', SITE_DICTIONARIES.zh!.navKnowledge, null],
+    ['/zh/styles/', SITE_DICTIONARIES.zh!.navStyles, null],
+    ['/zh/help', SITE_DICTIONARIES.zh!.navHelp, null],
     ['/zh/licenses', SITE_DICTIONARIES.zh!.navLicenses, null],
     ['/zh/privacy', SITE_DICTIONARIES.zh!.navPrivacy, null],
     ['/zh/about', SITE_DICTIONARIES.zh!.navAbout, null],
@@ -1187,9 +1188,9 @@ test('the site footer is the same on Home, About and a style page, and GitHub op
   }
   expect(home.current).toEqual([''])
   expect(about.current).toEqual(['footer-about-link'])
-  const styles = await page.request.get('/styles/zh/')
+  const styles = await page.request.get('/zh/styles/')
   if (styles.ok() && !(await styles.text()).includes('id="app"')) {
-    const style = await read('/styles/zh/woodcut', 'body >')
+    const style = await read('/zh/styles/woodcut', 'body >')
     expect(style.links.map(([path, text, label]) => [path, text || null, label])).toEqual(expected)
     expect(style.current).toEqual(['footer-styles-link'])
   }

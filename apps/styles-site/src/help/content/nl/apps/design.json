@@ -1,0 +1,109 @@
+{
+  "title": "Gratis ontwerpapp voor posters, posts en flyers | GladOffice",
+  "description": "Ontwerp posts, flyers, posters, cv's en uitnodigingen met sjablonen in je browser. Exporteer PNG, JPG, PDF, SVG of video. Zonder upload of account.",
+  "h1": "Ontwerp posts, posters en flyers in je browser",
+  "lead": "Begin met een sjabloon of lege pagina, plaats tekst, afbeeldingen, vormen en grafieken en exporteer een afbeelding, PDF, SVG of video.",
+  "fan": ["svg", "png", "glad", "jpg", "pdf"],
+  "glance": [
+    {
+      "label": "Afbeeldingsgrootte",
+      "text": "1x, 2x of 3x de paginagrootte; PNG kan een transparante achtergrond hebben"
+    },
+    {
+      "label": "Sjablonen",
+      "text": "Kant-en-klare sjablonen voor posts, stories, flyers, posters, cv's, logo's, uitnodigingen, kaarten en meer; de kaart Ontwerp op de startpagina toont hoeveel"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layout-template",
+      "title": "Sjablonen in elke taal",
+      "text": "Zoek sjablonen op onderwerp, gelegenheid of stijl in elk van de 21 interfacetalen. Als je een sjabloon op een ontwerp toepast, blijven je eigen tekst en afbeeldingen behouden."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Elk formaat instellen",
+      "text": "Een nieuw ontwerp opent in A4 staand. Zolang de pagina leeg is, kun je ook kiezen voor A4 liggend, Vierkant of **Meer**. Met Bestand › Ontwerpformaat wijzigen geef je de pagina een ander formaat, bijvoorbeeld om van een A4-flyer een vierkant bericht te maken. In de lijst staat elk formaat één keer, met de papierformaten bovenaan en een schakelaar voor Staand en Liggend. De linialen geven de werkelijke afmetingen in inches aan: een A4-pagina is 8,27 inch breed."
+    },
+    {
+      "glyph": "table",
+      "title": "In bulk maken vanuit een spreadsheet",
+      "text": "Typ velden zoals `{{Name}}` op de pagina, plak of laad een CSV en krijg één ingevulde pagina per rij, tot 500 rijen. Handig voor naambadges, certificaten en kaarten."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "De achtergrond van een afbeelding verwijderen",
+      "text": "**Achtergrond verwijderen** in de werkbalk of het rechtermuisknopmenu van een afbeelding opent een venster met twee opties. **In één klik verwijderen** vindt het onderwerp met een klein ingebouwd model (U²-Net) en maakt de rest transparant. Met **Op kleur** maak je de kleur waarop je klikt transparant, met een instelbare tolerantie. De eerste keer downloadt In één klik verwijderen ongeveer 5 MB aan model- en uitvoeringsbestanden van de eigen site van GladOffice. Daarna werkt het ook offline."
+    },
+    {
+      "glyph": "images",
+      "title": "Afbeeldingenbibliotheek, pictogrammen en QR-codes",
+      "text": "Onder Bibliotheken in het deelvenster Elementen voeg je via de **Afbeeldingenbibliotheek** en de **Bibliotheek met SVG-vectorillustraties** afbeeldingen en bewerkbare tekeningen in. Je kunt ook zoeken in pictogrammensets en een QR-code aanmaken voor een link of tekst. Met **Vervangen** bij een afbeelding krijg je suggesties uit de bibliotheek."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Grafieken en tabellen",
+      "text": "Voeg grafieken en tabellen in en wijzig de getallen van een grafiek met **Gegevens bewerken**."
+    },
+    {
+      "glyph": "film",
+      "title": "Animatie en video",
+      "text": "Animeer elementen en exporteer het ontwerp als MP4- of WebM-video op 720p, 1080p of het eigen paginaformaat. Je kunt ook exporteren als geanimeerde GIF, APNG of WebP tot 720p."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Vormen tekenen en bewerken",
+      "text": "Teken met een pen of markeerstift en wijzig opvullingen, omtrekken, verlopen en texturen."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Effecten, filters en korrel",
+      "text": "Geef vormen en afbeeldingen een schaduw, gloed, zachte randen, weerspiegeling of omtrek. Ook tekst kan gloeien. De **Filters** van een afbeelding wijzigen de helderheid, het contrast, de verzadiging, vervaging en kleur. **Textuur** voegt **Filmkorrel** of een **Halftoonpatroon** toe aan een afbeelding of de pagina-achtergrond."
+    },
+    {
+      "glyph": "layers",
+      "title": "Lagen en groepen",
+      "text": "Het paneel Lagen toont elk element. Groepeer, hef groepen op en selecteer binnen groepen."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Bewerkbare SVG-export",
+      "text": "SVG-export schrijft vormen als paden en tekst als echte tekst."
+    },
+    {
+      "glyph": "type",
+      "title": "Lettertypen op elke computer",
+      "text": "De lettertypelijst bevat de GladOffice-lettertypen, geleverd vanaf onze eigen website, en de lettertypen op je apparaat. Sjablonen gebruiken alleen GladOffice-lettertypen, zodat een ontwerp op elke computer hetzelfde oogt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Opslaan en exporteren",
+      "paragraphs": [
+        "Elke pagina wordt één PDF-pagina, geschaald op 96 pixels per inch, zodat een ontwerp in A4 of US Letter een pagina met de werkelijke afmetingen van A4 of Letter oplevert. Tekst is echte, selecteerbare tekst in het eigen lettertype als dit kan worden ingesloten; anders is het onderdeel van de pagina-afbeelding en noemt de melding het lettertype. Koppelingen blijven klikbaar.",
+        "HTML- en SVG-exports sluiten de benodigde lettertypebestanden in."
+      ]
+    },
+    {
+      "h2": "Met andere apps werken",
+      "paragraphs": [
+        "Klik met rechts op een afbeelding en kies **Afbeelding bewerken** om de [Afbeelding-editor](apps/image) over je ontwerp te openen, met lagen, retoucheergereedschap, AI-vulling en tekstherkenning. Met **Toepassen** zet je het resultaat terug in het ontwerp. **Afbeelding bewerken in een nieuw tabblad** opent een eigen tabblad van Afbeelding. Opslaan vanuit dat tabblad werkt het ontwerp bij. Voor een SVG-tekening opent **Bewerken in de SVG-vectoreditor** de [SVG-vectoreditor](apps/svg); voor geluid opent **Bewerken in de Audio-editor** de [Audio-editor](apps/audio)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mag ik de sjablonen voor commercieel werk gebruiken?",
+      "a": "Ja. Werk gemaakt met GladOffice-sjablonen, afbeeldingen en pictogrammen vereist geen bronvermelding, ook niet bij commercieel gebruik."
+    },
+    {
+      "q": "Kan ik een ontwerp als afbeelding kopiëren?",
+      "a": "Ja. Het dialoogvenster Exporteren heeft **Deze pagina als afbeelding kopiëren** voor PNG en JPG, zodat je de pagina in een andere app kunt plakken."
+    },
+    {
+      "q": "Kan ik alle pagina's tegelijk exporteren?",
+      "a": "Ja. Kies **Alle** onder Pagina's. Een PDF bevat alle pagina's; PNG en JPG worden geleverd als één ZIP met genummerde afbeeldingen en SVG als een ZIP met pagina's."
+    }
+  ],
+  "related": ["apps/site", "apps/slides", "apps/image", "apps/svg", "apps/movie"]
+}

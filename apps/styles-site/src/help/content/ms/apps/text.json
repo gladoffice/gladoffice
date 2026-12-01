@@ -1,0 +1,111 @@
+{
+  "title": "Editor teks dan kod percuma, pratonton Markdown | GladOffice",
+  "description": "Edit Markdown, HTML, JSON, YAML, Python dan teks lain dalam pelayar. Pratonton langsung, eksport Word/EPUB, semua pengekodan. Tanpa muat naik atau akaun.",
+  "h1": "Edit teks, Markdown dan kod dalam pelayar",
+  "lead": "Buka sebarang fail teks, lihat Markdown dan HTML dipaparkan di sebelah sumber, dan eksport Markdown kepada Word atau EPUB.",
+  "fan": ["html", "txt", "md", "json", "py"],
+  "glance": [
+    {
+      "label": "Menyerlahkan",
+      "text": "28 bahasa, daripada Markdown, HTML, JSON dan Python hingga C, Go, Rust, SQL dan LaTeX; `Dockerfile` dan `Makefile` dikenal pasti melalui namanya"
+    },
+    {
+      "label": "Turut membuka",
+      "text": "Sebarang fail lain yang baitnya ialah teks, tanpa mengira nama"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "code",
+      "title": "Penyerlahan sintaks",
+      "text": "Sintaks dipilih daripada nama fail, dan pemilih pada bar alat mengubahnya untuk fail yang namanya tidak menentukan sintaks. Setiap bahasa hanya dimuatkan apabila fail bahasa itu dibuka."
+    },
+    {
+      "glyph": "eye",
+      "title": "Pratonton Markdown dan HTML",
+      "text": "Fail Markdown, HTML dan SVG memaparkan pratonton terjana di sebelah sumber yang dikemas kini ketika anda menaip. Matikannya dengan butang **Pratonton**. SVG dibuka dalam [apl SVG](apps/svg) dahulu. Fail › Buka dengan › Kod & Teks menunjukkan sumbernya di sini."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Pratonton selamat",
+      "text": "Skrip dalam pratonton fail HTML atau Markdown tidak berjalan, dan tiada apa dimuatkan dari laman lain; nota menyatakan perkara yang ditinggalkan. Eksport sebagai Word dan cetakan mengikut peraturan yang sama."
+    },
+    {
+      "glyph": "sigma",
+      "title": "Formula dan rajah dalam Markdown",
+      "text": "Formula `$…$` dan `$$…$$` dipaparkan dengan KaTeX. Blok ` ```mermaid ` dipaparkan sebagai rajah dan blok ` ```wavedrom ` sebagai rajah pemasaan; blok yang tidak dapat dihuraikan memaparkan ralatnya."
+    },
+    {
+      "glyph": "table",
+      "title": "CSV dan TSV sebagai jadual",
+      "text": "Buka CSV atau TSV di sini, bukan dalam aplikasi Hamparan, untuk mengedit teks mentah dengan pratonton jadual: 2,000 baris pertama, baris pertama sebagai pengepala, medan berpetik dan CSV koma bertitik."
+    },
+    {
+      "glyph": "file-down",
+      "title": "Markdown dan HTML kepada Word, Markdown kepada EPUB",
+      "text": "Fail › Eksport sebagai Word… menukar Markdown atau HTML kepada `.docx` dengan persamaan boleh diedit dan rajah sebagai imej. Fail › Eksport sebagai EPUB… menghasilkan e-buku daripada fail yang sama."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Tukar data dan sari kata",
+      "text": "Fail › Simpan Sebagai… menukar antara JSON, YAML, TOML dan XML (XML kepada JSON atau YAML sahaja), menulis CSV daripada JSON atau YAML, membaca CSV dan TSV kepada JSON, YAML atau XML, dan menukar sari kata SRT kepada WebVTT dan sebaliknya. Fail yang tidak dapat dihuraikan tidak ditulis, dan baris status menyatakan sebabnya. Lihat [CSV kepada JSON](convert/csv-to-json) dan [XML kepada YAML](convert/xml-to-yaml)."
+    },
+    {
+      "glyph": "languages",
+      "title": "Pengekodan dan hujung baris",
+      "text": "Fail dalam GBK, Big5, Shift-JIS, EUC-KR atau Windows-1252 dibuka dengan teks boleh dibaca. Bar status menunjukkan pengekodan serta LF atau CRLF, kedua-duanya boleh dipilih: buka semula dengan pengekodan lain, simpan dalam pengekodan pilihan, atau tukar hujung baris."
+    },
+    {
+      "glyph": "replace",
+      "title": "Cari dan ganti",
+      "text": "Cari dan Ganti dengan Padankan huruf besar/kecil, Perkataan penuh dan Ungkapan nalar, serta Pergi ke baris. Balut baris dan Semak ejaan ialah suis pada bar alat."
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Rangka fail Markdown",
+      "text": "Menu **Rangka** menyenaraikan tajuk dalam fail Markdown dan melompat ke tajuk pilihan anda. Jika baris pertama fail baharu ialah tajuk, tajuk itu menjadi nama fail dan fail itu menjadi Markdown."
+    },
+    {
+      "glyph": "printer",
+      "title": "Cetak dan simpan sebagai PDF",
+      "text": "Fail › Cetak… mencetak pratonton terjana bagi Markdown, HTML dan SVG, atau teks bagi fail lain. Anda boleh memilih untuk menyimpan sebagai PDF dalam dialog cetak pelayar."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Fail tidak diubah kekal bait demi bait",
+      "text": "Fail yang tidak anda edit disimpan semula tepat seperti dibuka, dengan tanda tertib bait dan hujung barisnya."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI membaca dan mengedit fail",
+      "text": "Jika anda telah menambah kunci penyedia AI sendiri, pembantu boleh membaca dan menyunting fail terbuka. Ejen yang disambungkan melalui MCP atau baris perintah juga boleh berbuat demikian. Suntingan itu boleh dibuat asal seperti suntingan biasa."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Dengan aplikasi lain",
+      "paragraphs": [
+        "Fail Markdown dan HTML dibuka di sini dahulu. Fail › Buka dengan › Dokumen membuka fail yang sama dalam [aplikasi Dokumen](apps/doc), tempat Markdown diedit sebagai dokumen berformat dan disimpan kembali sebagai Markdown. CSV dan TSV dibuka dahulu dalam [aplikasi Hamparan](apps/sheet), dan Buka dengan › Kod & Teks menunjukkan teksnya. GladOffice mengingati pilihan anda bagi setiap format.",
+        "Fail teks biasa, JSON, kod dan format teks lain hanya dibuka di sini."
+      ]
+    },
+    {
+      "h2": "Had",
+      "list": [
+        {
+          "text": "Fail Markdown yang melebihi kira-kira 16.8 juta aksara boleh dibuka dan diedit, tetapi tiada pratonton."
+        },
+        {
+          "text": "Fail bukan teks, seperti imej atau fail Office, tidak pernah dibuka di sini."
+        },
+        {
+          "text": "`.sh`, `.ini`, `.toml`, `.log`, `.srt` dan `.vtt` dibuka sebagai teks biasa tanpa warna sintaks."
+        },
+        {
+          "text": "Tiada pemformat kod, linter atau cara menjalankan kod."
+        }
+      ]
+    }
+  ],
+  "related": ["apps/doc", "apps/sheet", "apps/notebook", "apps/site"]
+}

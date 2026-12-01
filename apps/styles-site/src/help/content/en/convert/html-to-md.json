@@ -1,0 +1,126 @@
+{
+  "title": "Convert HTML to Markdown free, nothing fetched | GladOffice",
+  "description": "Turn an HTML page into clean Markdown: headings, lists, links and tables kept, styles and scripts removed. Free, in your browser, nothing is fetched.",
+  "h1": "Convert HTML to Markdown",
+  "lead": "Turn a saved web page or an HTML export into Markdown for notes, documentation or a static site. Scripts never run and nothing the page names is fetched.",
+  "app": "doc",
+  "why": {
+    "h2": "Why convert HTML to Markdown",
+    "text": "HTML exports from web pages, wikis and content systems are full of markup. Markdown keeps the text and structure in a form you can read and edit by hand, and that documentation tools and static site generators take.",
+    "src": ["general: Markdown as plain-text markup, CommonMark specification"]
+  },
+  "steps": [
+    {
+      "title": "Open your HTML file",
+      "text": "Drop the `.html` file on the GladOffice window, or choose File › Open…. It opens in the Code & Text app, which shows the source.",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices html",
+        "docs/spec/editors.md › Code & Text \"Editor choice\""
+      ]
+    },
+    {
+      "title": "Open it in the Document app",
+      "text": "Choose File › Open with › Document. The page reopens as a document.",
+      "src": [
+        "docs/spec/shell.md › New and Open with",
+        "apps/web/src/i18n/en.ts label_docs",
+        "packages/ui/src/FileMenu.svelte openWith"
+      ]
+    },
+    {
+      "title": "Save as Markdown",
+      "text": "Choose File › Save As…, then **Markdown (.md)** in the Save as type list.",
+      "src": [
+        "apps/docs/src/web/save-as.ts docsSaveFormats",
+        "apps/web/src/i18n/en.ts saveFormat_md"
+      ]
+    },
+    {
+      "title": "Pick where to save",
+      "text": "The Markdown is written as a new file; the tab stays on your HTML.",
+      "src": [
+        "apps/docs/src/web/save-as.ts docsSaveFormats (txt, md and html are export: a copy)",
+        "docs/spec/shell.md › Save as type (A lossy Save As writes a copy)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Headings, paragraphs, bold, italic and inline code.",
+      "src": [
+        "apps/docs/src/renderer/html-import.ts importHtml htmlToMarkdown",
+        "packages/markdown-docx/src/editor.ts starter-kit"
+      ]
+    },
+    {
+      "text": "Lists, quotes, code blocks and tables.",
+      "src": ["packages/markdown-docx/src/editor.ts extension-table extension-list starter-kit"]
+    },
+    {
+      "text": "Links, with their addresses.",
+      "src": ["packages/markdown-docx/src/editor.ts starter-kit"]
+    },
+    {
+      "text": "Images stored inside the page as `data:` addresses.",
+      "src": ["apps/docs/src/renderer/html-import.ts importHtml \"embeds only data: pictures\""]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Styles are dropped: `<style>` elements, linked stylesheets, `style` and `class` attributes.",
+      "src": ["apps/docs/src/renderer/html-import.ts REMOVED html-styling-normalized"]
+    },
+    {
+      "text": "Scripts, frames, forms, buttons, video, audio, canvas and inline SVG are removed.",
+      "src": ["apps/docs/src/renderer/html-import.ts ACTIVE"]
+    },
+    {
+      "text": "An image linked by a path or a web address becomes its alt text. Nothing is downloaded.",
+      "src": [
+        "apps/docs/src/renderer/html-import.ts importHtml",
+        "docs/spec/docs-format-entry.md \"scripts and remote resources never execute or load\""
+      ]
+    },
+    {
+      "text": "Layout made with CSS, such as columns, cards and colours, becomes plain text in reading order.",
+      "src": [
+        "apps/docs/src/renderer/html-import.ts html-semantic-normalization",
+        "docs/spec/docs-format-entry.md \"Edited output is standalone semantic HTML, not a pixel-faithful page\""
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tables with merged cells",
+      "paragraphs": [
+        "Markdown tables have no merged cells. A page whose tables use `colspan` or `rowspan` does not open in the Document app, so it cannot be converted this way. Remove the merged cells in the Code & Text app first, or split such a table into simpler ones."
+      ],
+      "src": ["apps/docs/src/renderer/html-import.ts importHtml html-merged-table"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I convert a web page by its address?",
+      "a": "No. Save the page as an `.html` file in your browser first, then open that file.",
+      "src": [
+        "apps/docs/src/renderer/html-import.ts importHtml",
+        "AGENTS.md › No third-party requests at runtime"
+      ]
+    },
+    {
+      "q": "Why does my HTML file not open in the Document app?",
+      "a": "The most common reason is a table with merged cells, which Markdown cannot hold. A very large or very deeply nested page is also refused.",
+      "src": [
+        "apps/docs/src/renderer/html-import.ts importHtml FILE_TOO_LARGE FILE_TOO_COMPLEX html-merged-table"
+      ]
+    }
+  ],
+  "related": [
+    "convert/md-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/md",
+    "apps/doc",
+    "apps/text"
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "title": "Gratis website- en appontwerp, HTML exporteren | GladOffice",
+  "description": "Ontwerp websites, landingspagina's en mobiele appschermen op een canvas en exporteer responsieve HTML en CSS. Gratis in je browser, zonder upload of account.",
+  "h1": "Ontwerp een website of app en exporteer als HTML",
+  "lead": "Maak pagina's op een canvas, controleer ze op desktop-, tablet- en telefoonbreedtes en exporteer een map met HTML en CSS voor elke webhost.",
+  "fan": ["png", "glad", "html", "css", "pdf"],
+  "glance": [
+    {
+      "label": "Canvas",
+      "text": "Een nieuwe website begint op 1440 × 1024 px; appschermen hebben telefoon- en tabletformaten"
+    },
+    {
+      "label": "Sjablonen",
+      "text": "Kant-en-klare websitesjablonen en mobiele appschermen; de kaart Website en app op de startpagina toont hoeveel"
+    },
+    {
+      "label": "Ook in Ontwerp",
+      "text": "Dezelfde gereedschappen voor tekst, afbeeldingen, effecten, filters en bibliotheken als in de app [Ontwerp](apps/design), waaronder Achtergrond verwijderen en Afbeelding bewerken"
+    },
+    {
+      "label": "Passend maken",
+      "text": "**Aanpassen aan weergavegebied** (Ctrl+Alt+2, ⌘⌥2 op een Mac) toont één scherm van het voorbeeld; **Aanpassen aan breedte en hoogte** (Ctrl+0) toont de hele pagina, hoe lang die ook is"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Voorbeeld op elke breedte",
+      "text": "In de bovenbalk schakel je tussen Aanpassen aan scherm, Desktop, Laptop, Tablet en Telefoon zonder je zoominstelling te verliezen. Je kunt de breedte en hoogte er ook intypen. Met de greep aan de rechterrand van de pagina stel je de breedte in van 320 tot 1920 px. Met de korte greep links van het kader, onderaan het scherm, stel je de hoogte in van 320 tot 2400 px. Het deel van de pagina onder het eerste scherm wordt gedimd."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Automatische indeling en breekpunten",
+      "text": "Groepen met automatische indeling herschikken zich zoals op het web. Een wijziging bij tablet- of telefoonbreedte geldt alleen voor die schermbreedte. Je kunt een element daar verbergen, eerder of later zetten, of een rij veranderen in een **Veegbare rij** of **Accordeon**."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Pagina responsief maken",
+      "text": "Eén opdracht zet een vaste pagina om naar automatische indeling. Als de pagina niet kan worden omgezet zonder het ontwerp te verplaatsen, blijft deze ongewijzigd en verschijnt een melding."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Menu's die inklappen op telefoons",
+      "text": "**Inklappen tot een menu** verandert een rij koppelingen bij kleine breedtes in een menuknop; **Vast bij scrollen** houdt een kop- of voettekst op zijn plaats."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Formulierbesturingselementen",
+      "text": "Voeg velden voor tekst, e-mail en getallen toe, plus tekstgebieden, selectievakjes, keuzerondjes, keuzelijsten en knoppen. Ze worden geëxporteerd als echte HTML-formulierelementen met labels en versturen de gegevens naar het adres in Website-instellingen. Een **Berekend resultaat** toont de uitkomst van een formule op basis van de getalvelden en werkt die bij terwijl de bezoeker typt."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Website-instellingen",
+      "text": "Via Bestand › Website-instellingen… stel je de **Sitetitel**, het siteadres, een beschrijving, de **Deelafbeelding** voor linkvoorbeelden, het **Favicon** en de taal in. De export neemt die gegevens op in elke pagina, zodat je site goed wordt weergegeven in zoekresultaten en gedeelde links. Met **Formulieren versturen naar** kies je de bestemming en stel je POST of GET in."
+    },
+    {
+      "glyph": "sun-moon",
+      "title": "Lichte en donkere kleuren",
+      "text": "Een geëxporteerde website of app volgt de lichte of donkere instelling van de bezoeker en heeft een kleine schakelaar."
+    },
+    {
+      "glyph": "presentation",
+      "title": "Presenteer de site zoals deze zal werken",
+      "text": "Presenteren toont de geëxporteerde pagina's op volledig scherm: ze scrollen, spelen effecten af en volgen koppelingen tussen pagina's. Een app wordt als klikbaar prototype gepresenteerd."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Nette HTML en CSS",
+      "text": "Responsieve pagina's exporteren met flexbox en mediaquery's. Knoppen worden koppelingen of `<button>`-elementen; gewone vormen worden CSS in plaats van afbeeldingen."
+    },
+    {
+      "glyph": "globe",
+      "title": "Ingesloten video's, kaarten en posts",
+      "text": "Plak een insluitcode voor een video, kaart of post. Deze wordt pas van de bijbehorende site geladen als je op Voorbeeld drukt en in de geëxporteerde site."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Opslaan en exporteren",
+      "paragraphs": [
+        "De websitemap is een ZIP met `index.html`, de andere pagina's, gedeelde CSS en JavaScript, ontwerptokens en de gebruikte lettertypen en afbeeldingen. Koppelingen tussen bestanden zijn relatief, zodat de site werkt na uitpakken. Een README beschrijft de pagina's voor een ontwikkelaar of AI-agent.",
+        "Het afzonderlijke HTML-bestand bevat alle stijlen, scripts, lettertypen en afbeeldingen in één bestand. Elke pagina wordt een sectie; koppelingen tussen pagina's worden interne koppelingen.",
+        "Een geëxporteerde pagina krijgt vanaf de eerste weergave afmetingen via CSS, zodat deze nooit verspringt wanneer een script draait. Pagina's met automatische indeling herschikken zich; pagina's zonder schalen mee met het venster. Vink **Exacte indeling** aan om elke pagina pixel voor pixel te exporteren."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Versturen formulieren ergens gegevens naartoe?",
+      "a": "Alleen naar het adres dat je zelf opgeeft. Bij Bestand › Website-instellingen… geef je onder **Formulieren versturen naar** een webadres of een `mailto:`-adres en de methode POST of GET op. De geëxporteerde formulieren versturen de gegevens naar dat adres. Zonder adres versturen ze niets. GladOffice beheert geen formulierdienst en de editor verstuurt zelf nooit formulieren."
+    },
+    {
+      "q": "Kan ik mobiele appschermen ontwerpen?",
+      "a": "Ja. Begin met een sjabloon voor een mobiele app. De breedteschakelaar biedt Kleine telefoon, Telefoon, Grote telefoon en Tablet."
+    },
+    {
+      "q": "Kan ik de HTML na export bewerken?",
+      "a": "Ja. De export is gewone HTML en CSS. Je kunt `.html`-bestanden openen in de [app Code en tekst](apps/text)."
+    }
+  ],
+  "related": ["apps/design", "apps/text", "apps/svg"]
+}

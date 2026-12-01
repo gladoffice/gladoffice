@@ -56,7 +56,7 @@ describe('brand wordmark', () => {
       expect(match, file).not.toBeNull()
       once(match![1]!, `styles ${file} openGladOffice`)
     }
-    // the Knowledge site's introLead: apps/styles-site/tests/knowledge-brand.test.ts
+    // the Help site's introLead: apps/styles-site/tests/help-brand.test.ts
   })
 
   it('the static pages and the sites use the brand wordmark in the listed places', async () => {
@@ -76,7 +76,7 @@ describe('brand wordmark', () => {
       }
       expect(html, file).not.toContain(BRAND_TOKEN)
     }
-    // the style and Knowledge sites' bars come from the same renderer
+    // the style and Help sites' and the docs' bars come from the same renderer
     const chrome = await siteChrome({
       version: options.version,
       langs: ['en', 'de'],
@@ -90,15 +90,16 @@ describe('brand wordmark', () => {
       )
       expect(bar!.topbar).not.toContain(BRAND_TOKEN)
     }
-    // the Knowledge intro line, and both sites' layouts load the rules and preload the fonts
-    const line = read('apps/styles-site/src/knowledge/components/GladLine.astro')
+    // the Help intro line, and the sites' layouts load the rules and preload the fonts
+    const line = read('apps/styles-site/src/help/components/GladLine.astro')
     // (since 5e06c57ffd the line goes through a local renderText wrapper that resolves no page ids)
     expect(line).toContain('const text = (t: string) => renderText(t')
     // the logo link (owner, 2026-11-17) wraps {brand} before brandHtml sees the line
     expect(line).toMatch(/brandHtml\(\s*text\(s\.introLead\)/)
     for (const layout of [
       'apps/styles-site/src/layouts/Page.astro',
-      'apps/styles-site/src/knowledge/layouts/KnowledgePage.astro',
+      'apps/styles-site/src/help/layouts/HelpPage.astro',
+      'apps/styles-site/src/docs/layouts/DocsPage.astro',
     ]) {
       const source = read(layout)
       expect(source, layout).toMatch(/import '@gladoffice\/ui\/wordmark\.css'/)

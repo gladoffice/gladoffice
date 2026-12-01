@@ -1,0 +1,117 @@
+{
+  "title": "Fail MP3: cara membuka atau menukarnya | GladOffice",
+  "description": "MP3 ialah audio dengan kehilangan data yang meluas dimainkan. Lihat kandungannya, sunting MP3 percuma dalam pelayar, tukar ke WAV, FLAC, M4A atau Ogg Opus.",
+  "h1": "MP3",
+  "name": "MPEG-1 Audio Layer III",
+  "lead": "MP3 ialah audio termampat yang dimainkan pada hampir setiap peranti. Ia menjimatkan ruang dengan mengetepikan bunyi yang paling kurang didengari manusia, jadi sesetengah butiran hilang selamanya.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.mp3`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`audio/mpeg`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Moving Image Experts Group (MPEG), bersama Fraunhofer IIS"
+    },
+    {
+      "label": "Piawaian",
+      "value": "ISO/IEC 11172-3 dan ISO/IEC 13818-3"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Audio termampat dengan kehilangan data, aliran bingkai pendek"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail MP3",
+      "paragraphs": [
+        "MP3 mengandungi bunyi yang dimampatkan menggunakan model pendengaran manusia. Bunyi perlahan di sebelah bunyi kuat, serta frekuensi sangat tinggi, disimpan dengan kurang butiran atau diketepikan. Pada 128 hingga 192 kbit/s, MP3 bersaiz kira-kira satu pertujuh hingga satu per sebelas daripada bunyi sama sebagai audio CD, yang memerlukan 1,411 kbit/s.",
+        "Kehilangan itu kekal. Menukar MP3 kepada WAV atau FLAC tidak mengembalikan butiran yang hilang, dan setiap pengekodan MP3 baharu menghilangkan sedikit lagi."
+      ]
+    },
+    {
+      "h2": "Kandungannya",
+      "list": [
+        {
+          "text": "Satu siri bingkai, setiap satunya dengan pengepala kecil yang menyatakan kadar bit, kadar sampel dan mod saluran."
+        },
+        {
+          "text": "Sering terdapat tag ID3 dengan tajuk, artis, album dan imej kulit pada permulaan fail (ID3v2) atau penghujungnya (ID3v1)."
+        },
+        {
+          "text": "Kadangkala bingkai maklumat pada permulaan menyatakan tempoh dan lengah pengekod, supaya pemain boleh bermain tanpa sela."
+        }
+      ]
+    },
+    {
+      "h2": "MP3 yang ditulis oleh GladOffice",
+      "paragraphs": [
+        "Apl Audio menulis MP3 stereo pada kadar bit tetap yang dipilih dalam Simpan Sebagai, iaitu 96 hingga 320 kbit/s (nilai awal 192), pada 32, 44.1 atau 48 kHz. Audio dengan kadar lain disampel semula kepada 48 kHz dahulu. Fail mono disimpan dengan bunyi yang sama pada kedua-dua saluran.",
+        "Bingkai pertama merekodkan lengah pengekod dan pelapik hujung, supaya pemain yang membacanya memangkas fail kepada tempoh tepat. Aplikasi tidak menulis tag ID3."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Membuka MP3 sebagai bentuk gelombang untuk dipotong, dibersihkan dan dicampur, serta menyimpannya sebagai MP3, WAV, FLAC, M4A atau Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Pemampatan", "Dimainkan pada", "Sesuai untuk"],
+    "rows": [
+      {
+        "label": "MP3",
+        "cells": [
+          "Dengan kehilangan data",
+          "Hampir setiap pemain dan peranti",
+          "Berkongsi muzik dan pertuturan yang mesti dimainkan di mana-mana"
+        ]
+      },
+      {
+        "label": "M4A (AAC)",
+        "cells": [
+          "Dengan kehilangan data",
+          "Peranti Apple, telefon dan kebanyakan pelayar",
+          "Fail lebih kecil daripada MP3 pada kualiti sama"
+        ]
+      },
+      {
+        "label": "Ogg Opus",
+        "cells": [
+          "Dengan kehilangan data",
+          "Pelayar dan Android; lebih sedikit pemain kereta dan rumah",
+          "Pertuturan dan muzik di web pada kadar bit rendah"
+        ]
+      },
+      {
+        "label": "FLAC",
+        "cells": [
+          "Tanpa kehilangan data",
+          "Kebanyakan pemain muzik; bukan setiap kereta atau peranti lama",
+          "Menyimpan salinan sempurna pada kira-kira separuh saiz WAV"
+        ]
+      },
+      {
+        "label": "WAV",
+        "cells": ["Tiada", "Setiap program audio", "Penyuntingan dan rakaman"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Adakah menyunting MP3 menurunkan kualitinya?",
+      "a": "Menyimpan MP3 yang disunting mengekodnya semula, lalu menghilangkan sedikit lagi butiran. Jika anda akan menyunting fail berkali-kali, simpan salinan WAV atau FLAC dan buat MP3 terakhir sekali. Menyimpan tanpa perubahan menulis semula fail asal tanpa diubah."
+    },
+    {
+      "q": "Adakah MP3 masih dipatenkan?",
+      "a": "Tidak. Program pelesenan paten MP3 berakhir pada 2017, dan sesiapa sahaja boleh menulis pengekod atau penyahkod MP3."
+    }
+  ],
+  "related": ["formats/wav", "formats/m4a", "formats/flac"]
+}

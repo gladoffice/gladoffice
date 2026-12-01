@@ -1,0 +1,104 @@
+{
+  "title": "EPUB-Datei: Bedeutung, Öffnen und Umwandeln | GladOffice",
+  "description": "EPUB ist das offene E-Book-Format. Öffnen Sie es gratis im Browser und wandeln Sie EPUB in AZW3 (Kindle), PDF oder Word sowie Word in EPUB um.",
+  "h1": "EPUB",
+  "name": "Electronic Publication",
+  "lead": "**Dateiformat.** Das offene Standardformat für E-Books. Eine EPUB ist eine kleine Website in einer Datei: Kapitel in HTML, ein Stylesheet, Bilder und eine Liste, die die Lesereihenfolge festlegt.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.epub`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/epub+zip`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "IDPF (2007, EPUB 2), heute W3C (EPUB 3)"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Ein ZIP-Archiv aus XHTML, CSS und Bildern"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was es ist",
+      "paragraphs": [
+        "EPUB (kurz für Electronic Publication, elektronische Publikation) ist das Format, in dem die meisten E-Books außerhalb von Amazons Shop verkauft und geteilt werden. Apple Books, Kobo, Google Play Books, PocketBook, Tolino und die meisten Bibliotheks-Apps verwenden es.",
+        "Anders als PDF hat EPUB keine festen Seiten. Die Lese-App setzt den Text für den jeweiligen Bildschirm. So lässt sich dasselbe Buch auf Telefon, Tablet und E-Ink-Lesegerät in beliebiger Schriftgröße gut lesen. Für Bildbände und Comics gibt es auch EPUBs mit festem Layout."
+      ]
+    },
+    {
+      "h2": "Kurze Geschichte",
+      "paragraphs": [
+        "Das International Digital Publishing Forum veröffentlichte EPUB 2 im Jahr 2007 als Ersatz für sein älteres Format Open eBook. EPUB 3 folgte 2011 auf Grundlage von HTML5. Seit dem Beitritt des IDPF zum W3C 2017 pflegt das W3C den Standard."
+      ]
+    },
+    {
+      "h2": "Was enthalten ist",
+      "paragraphs": [
+        "Ein `mimetype`-Eintrag, eine `META-INF/container.xml` mit Verweis auf die Paketdatei (`.opf`: Titel, Autor, Sprache, Dateiliste und Lesereihenfolge), ein Inhaltsverzeichnis und die Kapitel selbst.",
+        "GladOffice schreibt EPUB-3-Dateien mit zusätzlichem EPUB-2-Inhaltsverzeichnis, Cover, Inhaltsseite und einer Datei pro Kapitel."
+      ]
+    },
+    {
+      "h2": "EPUB erstellen und bearbeiten",
+      "paragraphs": [
+        "Die [App Dokument](apps/doc) exportiert jedes Dokument als EPUB (**Datei › Exportieren › EPUB**): Kapitel beginnen bei Überschrift 1, das erste Bild vor jeglichem Text wird zum Cover, und das Inhaltsverzeichnis entsteht aus Überschrift 1 und 2. [Code & Text](apps/text) exportiert Markdown auf dieselbe Weise als EPUB.",
+        "Öffnen Sie zum Bearbeiten ein Buch in der App E-Book und wählen Sie **Als Dokument bearbeiten**: Es wird zu einem Word-Dokument in der App Dokument. EPUB ist eine ZIP-Datei, doch GladOffice öffnet sie immer als Buch, nie in der App Archiv."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "ebook",
+      "text": "Liest EPUB 2 und 3 mit Inhaltsverzeichnis, Lesezeichen, Hervorhebungen und Notizen; speichert als EPUB, AZW3, PDF oder Word."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Text", "Lesbar auf", "Geeignet für"],
+    "rows": [
+      {
+        "label": "EPUB",
+        "cells": [
+          "Passt sich an",
+          "Fast jedem E-Reader und jeder Lese-App; Kindle nur über Send to Kindle",
+          "Bücher, längeres Lesen"
+        ]
+      },
+      {
+        "label": "AZW3",
+        "cells": ["Passt sich an", "Kindle-Geräten und -Apps", "Kindle per Kabel"]
+      },
+      {
+        "label": "MOBI",
+        "cells": ["Passt sich an", "Älteren Kindles", "Alte Kindle-Bibliotheken"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Feste Seiten", "Allen Geräten", "Druck, Formulare, exaktes Layout"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kann ein Kindle EPUB lesen?",
+      "a": "Nicht, wenn die Datei per USB-Kabel kopiert wird: Auf diese Weise lesen Kindle-Geräte AZW3 und MOBI. Amazons Dienst Send to Kindle akzeptiert EPUB und wandelt es auf Amazons Servern um."
+    },
+    {
+      "q": "Ist eine EPUB-Datei nur eine ZIP?",
+      "a": "Ja. Benennen Sie `book.epub` in `book.zip` um, dann sehen Sie darin Kapitel (XHTML-Dateien), Stylesheets, Bilder und die Paketdatei. Der erste Eintrag muss eine unkomprimierte Datei namens `mimetype` mit dem Inhalt `application/epub+zip` sein. Daran erkennen Leseprogramme das Format."
+    },
+    {
+      "q": "Was unterscheidet EPUB 2 und EPUB 3?",
+      "a": "EPUB 3 verwendet HTML5 und ergänzt Audio, Video, bessere Unterstützung für Rechts-nach-links- und vertikale Schriften, Metadaten zur Barrierefreiheit und Seiten mit festem Layout. Fast jedes aktuelle Leseprogramm unterstützt beide; ein gut erstelltes EPUB 3 enthält für ältere Geräte auch ein EPUB-2-Inhaltsverzeichnis, wie bei GladOffice."
+    },
+    {
+      "q": "Warum öffnet sich eine EPUB nicht?",
+      "a": "Der häufigste Grund ist DRM: Gekaufte Bücher sind meist an die Apps des Shops gebunden, und GladOffice öffnet sie nicht. Andernfalls kann die Datei beschädigt oder unvollständig sein; versuchen Sie, sie erneut herunterzuladen."
+    }
+  ],
+  "related": ["formats/azw3", "formats/mobi", "formats/fb2", "formats/cbz", "formats/pdf"]
+}

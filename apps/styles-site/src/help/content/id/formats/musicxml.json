@@ -1,0 +1,109 @@
+{
+  "title": "Berkas MusicXML: pengertian dan cara membuka | GladOffice",
+  "description": "MusicXML adalah format pertukaran partitur antarprogram notasi. Kenali isinya, buka gratis di browser, lalu konversi ke MIDI, PDF, atau MP3.",
+  "h1": "MusicXML",
+  "name": "MusicXML (Music Extensible Markup Language)",
+  "lead": "MusicXML adalah format yang digunakan program notasi untuk bertukar partitur. Format ini menjelaskan partitur tertulis: not, paranada, nada dasar dan birama, dinamika, lirik, serta tata letak.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.musicxml`, terkadang `.xml`; dikompresi sebagai `.mxl`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.recordare.musicxml+xml`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Recordare; kini dikembangkan W3C Music Notation Community Group"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Teks XML, satu elemen per not"
+    },
+    {
+      "label": "Ditulis GladOffice",
+      "value": "MusicXML 4.0, partwise"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas MusicXML",
+      "paragraphs": [
+        "MusicXML adalah partitur musik dalam XML. Sebagian besar program notasi, seperti MuseScore, Finale, Sibelius, dan Dorico, dapat menyimpan dan membukanya, sehingga lazim dipakai untuk memindahkan partitur antarprogram.",
+        "Format ini menyimpan yang dibaca musisi: nada setiap not sebagai huruf dengan kres atau mol, durasi tertulis, paranada, kunci, tanda mula dan birama, dinamika, slur, lirik, serta simbol akor. Tata letak halaman, font, dan posisi juga dapat disimpan."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "`score-partwise` mencantumkan setiap bagian lalu biramanya. `score-timewise` mencantumkan setiap birama lalu bagiannya. GladOffice membaca keduanya."
+        },
+        {
+          "text": "Nilai `divisions` menentukan seberapa halus not seperempat dibagi, dan setiap not memiliki `duration` dalam unit itu di samping `type` tertulisnya."
+        },
+        {
+          "text": "Bagian dapat menyebut instrumen dan program General MIDI yang digunakan pemutar untuk memilih suara."
+        }
+      ]
+    },
+    {
+      "h2": "Cara GladOffice membacanya",
+      "paragraphs": [
+        "Aplikasi Musik & partitur membaca MusicXML 3.x dan 4.0 tanpa permintaan jaringan, lalu mengonversinya ke partitur internal. Not, suara, tanda ikat, tuplet, not hias, pengulangan dan akhiran, dinamika, slur, ornamen, tanda pedal, serta lirik ikut dipindahkan.",
+        "Tata letak halaman, pemisah sistem, arah tangkai, balok penghubung, font, warna, dan kunci dihilangkan: aplikasi menata ulang partitur untuk layar dan PDF. Penjarian dan glissando dibuang serta dicatat dalam laporan konversi."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Membuka partitur untuk diputar dan diedit, lalu mengekspor MusicXML, MIDI, ABC, audio, atau partitur PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Memuat", "Teks atau biner", "Cocok untuk"],
+    "rows": [
+      {
+        "label": "MusicXML",
+        "cells": [
+          "Partitur tertulis dengan tata letak",
+          "Teks XML",
+          "Memindahkan partitur antarprogram notasi"
+        ]
+      },
+      {
+        "label": "MXL",
+        "cells": [
+          "Sama, tetapi dikompresi",
+          "Arsip ZIP",
+          "Berkas lebih kecil untuk partitur yang sama"
+        ]
+      },
+      {
+        "label": "MIDI",
+        "cells": ["Yang dimainkan dan waktunya", "Biner", "Pemutaran pada instrumen dan sequencer"]
+      },
+      {
+        "label": "ABC",
+        "cells": ["Melodi dalam huruf", "Teks biasa", "Lagu rakyat yang diketik manual"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "MusicXML saya berakhiran .xml. Bagaimana membukanya?",
+      "a": "Dari Beranda, `.xml` biasa dibuka di aplikasi Kode & Teks. Di aplikasi Musik & partitur, pilih File › Impor… lalu berkasnya; impor menerima `.xml`."
+    },
+    {
+      "q": "Apakah partitur akan sama seperti di program notasi saya?",
+      "a": "Notnya sama, tetapi halamannya tidak. GladOffice mengabaikan tata letak, pemisah sistem, arah tangkai, serta kunci berkas, lalu menata partitur sendiri. Not dieja menurut nada dasar, sehingga ejaan enharmonik seperti G mol dalam nada dasar berkres ditampilkan sebagai F kres."
+    },
+    {
+      "q": "Bisakah saya membuka berkas MuseScore?",
+      "a": "Belum: dukungan `.mscz` segera hadir. Untuk sementara, ekspor MusicXML dari MuseScore dan buka hasilnya."
+    }
+  ],
+  "related": ["formats/mxl", "formats/mid", "formats/abc", "formats/gladmusic"]
+}

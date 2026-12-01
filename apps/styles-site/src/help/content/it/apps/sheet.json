@@ -1,0 +1,127 @@
+{
+  "title": "Editor di fogli Excel e CSV gratis, anche offline | GladOffice",
+  "description": "Apri, modifica e salva XLSX, XLS, ODS e CSV nel browser. Formule, grafici, tabelle pivot ed export PDF. Senza upload né account, funziona offline.",
+  "h1": "Modifica fogli Excel, ODS e CSV nel browser",
+  "lead": "Lavora con formule, grafici, tabelle e tabelle pivot, poi salva nello stesso file o esporta in PDF, CSV o TSV.",
+  "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
+  "glance": [
+    {
+      "label": "Vecchi formati",
+      "text": "`.xls` e `.ods` si aprono e si salvano tramite il convertitore di documenti, circa 35 MB, scaricato al primo utilizzo o con l'installazione offline completa."
+    },
+    {
+      "label": "Dimensioni del foglio",
+      "text": "Fino a 1,048,576 righe e 16,384 colonne per foglio, come in Excel. Un file di cartella di lavoro può arrivare a 128 MiB."
+    },
+    {
+      "label": "Primo download",
+      "text": "Circa 13 MB alla prima apertura di un foglio di calcolo. In seguito si apre dalla cache del browser."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "sigma",
+      "title": "Formule che si ricalcolano",
+      "text": "Digita formule come in Excel, incluse matrici dinamiche come FILTER, SORT e UNIQUE. La scheda Formule offre Inserisci funzione, Somma automatica, Gestione nomi, Individua precedenti, Individua dipendenti e Finestra Controllo celle."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Grafici e grafici sparkline",
+      "text": "Inserisci grafici a colonne, a barre, a linee, ad area, a torta, a dispersione, radar, ad anello e combinati, oppure usa Grafici consigliati per la selezione. La scheda Struttura grafico cambia tipo, layout e colori. Il **Riquadro Formato** imposta legenda, etichette dei dati, griglia e valori minimo e massimo dell’asse dei valori. I grafici sparkline tracciano in una cella un piccolo grafico a linee, a colonne o positivo/negativo."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabelle e tabelle pivot",
+      "text": "Formatta un intervallo come tabella Excel, crea una tabella pivot o un grafico pivot dalla selezione e filtralo con filtri dati e sequenze temporali."
+    },
+    {
+      "glyph": "paintbrush",
+      "title": "Formattazione come in Excel",
+      "text": "Formati numerici, stili di cella, bordi, riempimenti, celle unite, Copia formato e Formattazione condizionale con barre dei dati, scale di colori e set di icone. Formato celle ha le stesse schede di Excel: Numero, Allineamento, Carattere, Bordo, Riempimento e Protezione."
+    },
+    {
+      "glyph": "funnel",
+      "title": "Ordina, filtra e pulisci dati",
+      "text": "La scheda Dati offre Ordina, Ordinamento personalizzato, Filtro, Rimuovi duplicati, Testo in colonne, Anteprima suggerimenti, Convalida dati, Consolida, Subtotale, Raggruppa e Ricerca obiettivo. **Da testo/CSV** importa un file di testo e **Unisci cartelle di lavoro** aggiunge i fogli di altri file Excel a quello corrente."
+    },
+    {
+      "glyph": "file-spreadsheet",
+      "title": "File CSV grandi",
+      "text": "Un CSV si apre con tante righe quante ne contiene un foglio. Set di caratteri e delimitatore vengono rilevati automaticamente e i codici con zeri iniziali restano testo."
+    },
+    {
+      "glyph": "braces",
+      "title": "JSON e HTML",
+      "text": "Con File › Apri con puoi aprire un elenco di record `.json` come foglio. Salva lo riscrive in JSON. Salva con nome scrive il foglio attivo in JSON, CSV o TSV. Esporta HTML… crea una pagina web con una tabella per foglio. Vedi [Da XLSX a JSON](convert/xlsx-to-json) e [Da XLSX a HTML](convert/xlsx-to-html)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Stampa ed esporta PDF",
+      "text": "Imposta area di stampa, titoli di stampa, margini, formato carta e Adatta alle dimensioni nella scheda Layout di pagina. Il PDF contiene testo reale e selezionabile nei caratteri usati dal foglio."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Proteggi fogli e cartelle di lavoro",
+      "text": "Proteggi foglio, Proteggi cartella di lavoro e Consenti modifica intervalli sono nella scheda Revisione, con note e commenti."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Controllare e rimuovere i dati nascosti",
+      "text": "**File › Controlla documento…** elenca ciò che la cartella di lavoro contiene oltre alle celle visibili: autore e altre proprietà, commenti, fogli nascosti, celle in righe e colonne nascoste, collegamenti ad altre cartelle di lavoro, XML personalizzato e dati di posizione nelle foto. Prima di inviarla, seleziona ciò che vuoi eliminare e premi Rimuovi. Un foglio nascosto viene eliminato solo se lo selezioni."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Immagini e rimozione dello sfondo",
+      "text": "Inserisci immagini, icone, caselle di controllo, caselle di testo, collegamenti, equazioni e simboli. Fai clic destro su un’immagine e scegli **Rimuovi sfondo**. **Rimozione con un clic** individua il soggetto con U²-Net, un modello AI in esecuzione sul dispositivo. **Per colore** cancella un colore a tua scelta. Il modello, di circa 5 MB, si scarica una volta dal sito di GladOffice e rimane disponibile offline. **Modifica immagine** apre l’immagine nell’[app Immagine](apps/image)."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Assistente AI",
+      "text": "Dopo aver aggiunto la chiave del tuo fornitore di AI, nella scheda Home appaiono Controlla con AI e Analizza con AI, nella scheda Revisione appare Traduci. L’assistente, o un agente collegato tramite MCP o riga di comando, può anche impostare l’intervallo tra le tacche di un asse, spostare una serie sull’asse secondario o aggiungere una linea di tendenza lineare."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Immagini da altri siti",
+      "text": "Una formula `IMAGE()` che rimanda a un altro sito mostra un segnaposto. Una cartella di lavoro non induce mai l'app a caricare contenuti da altri siti."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salvataggio ed esportazione",
+      "paragraphs": [
+        "Quando salvi un `.xlsx`, le modifiche vengono scritte nel file originale. Le parti che l'app non modifica, come grafici che non può editare, restano com'erano. Il salvataggio termina con un controllo di compatibilità che corregge ciò che Excel rifiuterebbe o riparerebbe.",
+        "Un file `.xls` o `.ods` mantiene il formato: Salva lo riscrive come `.xls` o `.ods`. Anche `.csv` e `.tsv` si salvano nel proprio formato. Se la cartella contiene più dei soli valori, l'app chiede prima se mantenere il formato di testo o salvare in `.xlsx`.",
+        "Una cartella di lavoro `.xlsm` viene salvata in `.xlsm` mantenendo inalterate le macro. GladOffice non le esegue mai."
+      ]
+    },
+    {
+      "h2": "Limiti",
+      "list": [
+        {
+          "text": "Un `.xlsb` si apre come nuova copia `.xlsx` con soli valori, formule e formati data. L'altra formattazione non viene trasferita."
+        },
+        {
+          "text": "Se non si può avviare il convertitore di documenti, il file `.xls` o `.ods` si apre come nuova copia `.xlsx`, con i valori e i formati delle date. Un file `.ods` conserva le formule; la maggior parte delle formule `.xls` viene importata come valore."
+        },
+        {
+          "text": "Stampa ed Esporta PDF elaborano fino a 50,000 celle alla volta; imposta un'Area di stampa per fogli più grandi."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Le formule funzioneranno ancora in Excel dopo il salvataggio?",
+      "a": "Sì. Le formule vengono memorizzate come le scrive Excel e quelle a matrice dinamica sono contrassegnate affinché Excel le espanda."
+    },
+    {
+      "q": "Posso esportare tutti i fogli in un solo PDF?",
+      "a": "Esporta ogni foglio, poi unisci i file con Combina nell'[app PDF](apps/pdf)."
+    },
+    {
+      "q": "Posso vedere un CSV come testo semplice?",
+      "a": "Sì. Un `.csv` o `.tsv` si apre per impostazione predefinita nell'app Foglio di calcolo. Scegli File › Apri con e seleziona [Codice e testo](apps/text) per modificare il testo grezzo."
+    }
+  ],
+  "related": ["apps/doc", "apps/slides", "apps/pdf", "apps/text"]
+}

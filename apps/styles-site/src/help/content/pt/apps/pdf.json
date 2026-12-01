@@ -1,0 +1,142 @@
+{
+  "title": "Editor PDF grátis, offline e sem enviar arquivos | GladOffice",
+  "description": "Edite texto PDF, preencha e assine formulários, una, divida, comprima, reconheça texto digitalizado e converta em Word, Excel ou PowerPoint. No navegador.",
+  "h1": "Edite, assine e converta PDFs sem enviá-los",
+  "lead": "**Editor PDF grátis.** Altere texto, preencha e assine formulários, adicione comentários, una e divida arquivos, reconheça texto digitalizado e converta em Word, Excel ou PowerPoint.",
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
+  "glance": [
+    {
+      "label": "Cria PDFs a partir de",
+      "text": "Arquivos do Word (`docx`, `docm`, `doc`, `odt`, `rtf`), Excel (`xlsx`, `xlsm`, `xls`, `ods`, `csv`) e PowerPoint (`pptx`, `pptm`, `ppsx`, `ppt`, `odp`); imagens (`jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`); `html` e `md`"
+    },
+    {
+      "label": "Reconhecimento de texto",
+      "text": "Reconhece 21 idiomas no dispositivo; baixa de 0,4 a 3 MB de dados por idioma uma única vez."
+    },
+    {
+      "label": "Processamento em lote",
+      "text": "Até 100 PDFs, com 256 MB no total, por execução"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Edite texto e imagens",
+      "text": "Na guia **Editar**, clique no texto existente para alterá-lo no próprio lugar. A fonte do PDF é mantida quando contém as letras necessárias. Mude fonte, tamanho, cor, alinhamento e uso de maiúsculas e minúsculas; adicione texto e insira, substitua, gire ou espelhe imagens. Alinhe, distribua, bloqueie e empilhe objetos. Uma imagem selecionada também oferece **Cortar imagem** e **Opacidade da imagem**."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Comentar, comparar e medir",
+      "text": "A guia **Revisão** permite realçar, sublinhar, tachar e aplicar sublinhado ondulado. Ela também oferece comentários fixados com respostas, caixas de texto, chamadas, formas, caneta, borracha e carimbos como Aprovado ou Confidencial. Você também pode criar um carimbo a partir de uma imagem. **Comparar documentos** mostra quais páginas diferem entre dois PDFs. Arquivo › Histórico de versões… › **Comparar com a versão atual** abre a comparação com uma versão anterior do mesmo PDF. **Medir** calcula distâncias, perímetros e áreas em uma escala calibrada por você."
+    },
+    {
+      "glyph": "signature",
+      "title": "Preencha e assine",
+      "text": "Digite nos campos do formulário ou em qualquer ponto de uma página sem campos. **Campo anterior** e **Próximo campo** percorrem o formulário. **Marca de seleção** e **Marca de X** inserem esses símbolos na página. **Concluir preenchimento** indica os campos obrigatórios ainda vazios. **Assinar** insere uma assinatura desenhada, digitada ou obtida de uma imagem."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Crie formulários",
+      "text": "Adicione campos de texto, caixas de seleção, botões de opção, caixas de combinação e de listagem, botões e campos de assinatura. Importe ou exporte dados do formulário e achate o formulário preenchido para impedir alterações. Os scripts de cálculo e validação só rodam após você ativar **Executar scripts** e usam um ambiente isolado com limites de tempo e memória."
+    },
+    {
+      "glyph": "combine",
+      "title": "Combinar arquivos e inserir páginas",
+      "text": "**Combinar arquivos** cria um PDF a partir de PDFs, imagens, documentos do Office, HTML e Markdown. Arraste para definir a ordem e escolha o intervalo de páginas de cada arquivo. **Inserir** acrescenta os mesmos tipos de arquivo ou páginas em branco ao PDF aberto na posição escolhida."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Organizar e decorar páginas",
+      "text": "Exclua, extraia, substitua, gire, corte ou inverta a ordem das páginas. Divida um PDF, ajuste todas as páginas a um tamanho de papel, imprima várias páginas por folha (N-up) ou divida cada página em uma grade. Adicione cabeçalhos e rodapés, números de página, numeração Bates, marca-d'água ou fundo. Depois, é possível selecioná-los e removê-los."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Reconheça texto digitalizado (OCR)",
+      "text": "Converter › **Reconhecer texto** lê páginas digitalizadas com o Tesseract no seu dispositivo e adiciona uma camada de texto invisível para você pesquisar e copiar as palavras. Escolha um dos 21 idiomas. Os dados de cada idioma são baixados do próprio site do GladOffice no primeiro uso e depois funcionam offline. A escolha também é lembrada no reconhecimento de texto do [aplicativo Imagem](apps/image)."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Remover o fundo de imagens",
+      "text": "Selecione uma imagem na guia Editar e escolha **Remover fundo**. **Remover com um clique** identifica o assunto com o U²-Net, um pequeno modelo de IA executado no seu dispositivo, e deixa o restante transparente. **Por cor** remove a cor em que você clicar. O modelo e o ambiente de execução são baixados uma vez do próprio site do GladOffice: cerca de 5 MB, ou 7 MB se for usada a placa gráfica. Depois, funcionam offline."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Proteger, ocultar dados permanentemente e assinar digitalmente",
+      "text": "Defina ou remova uma senha, elimine de forma permanente texto ou áreas sensíveis e limpe metadados ocultos antes de compartilhar. Assine ou certifique com uma identidade digital de um arquivo `.p12` ou crie uma nova. Também é possível validar assinaturas existentes."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Compactação e processamento em lote",
+      "text": "**Compactar** reduz as imagens para 300, 150 ou 96 dpi e pode remover metadados ou achatar formulários. **Lote** gira, aplica marcas-d'água ou numeração Bates, achata ou compacta vários PDFs de uma vez e gera um ZIP com relatório. Os originais permanecem intactos."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Indicadores e leitura",
+      "text": "Edite indicadores, links e anexos. Em um PDF sem indicadores, a lista **Títulos** identifica títulos pelo tamanho do texto e permite navegar sem alterar o arquivo. Pesquise no arquivo inteiro, leia duas páginas lado a lado ou ative a visualização noturna."
+    },
+    {
+      "glyph": "image-down",
+      "title": "Converter e extrair",
+      "text": "A guia **Converter** salva o PDF como Word, Excel, PowerPoint, imagens ou texto simples. **Extrair imagens** salva as imagens, exceto ícones minúsculos e duplicatas. **Extrair texto** copia ou salva todo o texto. Com a ferramenta Selecionar, clique com o botão direito em uma imagem para copiá-la ou salvá-la separadamente."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Abrir arquivos PDF",
+      "paragraphs": [
+        "Um PDF protegido abre depois que você digita a senha e continua protegido ao ser salvo. Se nenhuma das cinco primeiras páginas contiver texto, mas houver imagens, uma barra informa que o PDF parece digitalizado e oferece **Reconhecer texto**.",
+        "Ao editar texto em chinês, japonês ou coreano pela primeira vez, uma fonte compatível é baixada do site de fontes do GladOffice. Se o download falhar, o texto original é mantido."
+      ]
+    },
+    {
+      "h2": "Salvar e exportar",
+      "paragraphs": [
+        "**Para Word** e **Para PowerPoint** primeiro reconhecem o texto em uma cópia temporária de cada página sem texto, no idioma da interface e em inglês, a 300 dpi. No novo arquivo, as palavras reconhecidas substituem as imagens da página; seu PDF não muda. **Para Excel** mantém as páginas digitalizadas como estão.",
+        "A conversão não acessa as fontes instaladas no dispositivo. O novo arquivo referencia fontes comuns do Windows e do Mac, e as linhas podem quebrar em pontos diferentes."
+      ]
+    },
+    {
+      "h2": "Integração com outros aplicativos",
+      "paragraphs": [
+        "**Combinar arquivos** e **Inserir** convertem arquivos do Word, Excel e PowerPoint em páginas pelos respectivos aplicativos do GladOffice em segundo plano. O resultado é o mesmo de Exportar PDF em cada aplicativo.",
+        "Durante a edição, clique com o botão direito em uma imagem e escolha **Editar imagem** para abrir o [aplicativo Imagem](apps/image) sobre a página. **Aplicar** atualiza a imagem em uma etapa que pode ser desfeita. **Editar imagem em nova guia** abre uma guia de Imagem própria; ao salvar nela, a imagem do PDF é atualizada."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Formulários XFA não são compatíveis. O aplicativo avisa ao abrir um deles e antes de um salvamento que possa perder dados do formulário."
+        },
+        {
+          "text": "O reconhecimento depende da qualidade da digitalização e do idioma escolhido. Não recupera as fontes nem o layout original e descarta palavras reconhecidas com baixa confiança."
+        },
+        {
+          "text": "Os carimbos integrados sempre aparecem em inglês na página, independentemente do idioma da interface, pois a fonte padrão de PDF que usam só tem letras latinas."
+        },
+        {
+          "text": "Não é possível converter em PDF um arquivo HTML maior que 5 MB."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "É possível editar um PDF digitalizado?",
+      "a": "Uma digitalização é uma imagem da página; a princípio, não há texto para editar. Execute **Reconhecer texto** para adicionar uma camada pesquisável e copiável. Para obter texto editável, converta para Word ou PowerPoint: a conversão reconhece as palavras automaticamente."
+    },
+    {
+      "q": "Quais idiomas o reconhecimento de texto lê?",
+      "a": "Os 21 idiomas da interface, entre eles inglês, chinês simplificado e tradicional, japonês, coreano, árabe, hebraico, hindi, tailandês e russo. Reconhecer texto lê um idioma por vez. Se o idioma da digitalização for diferente do da interface, execute o reconhecimento nesse idioma antes de converter para Word ou PowerPoint."
+    },
+    {
+      "q": "A remoção de informações sigilosas é segura?",
+      "a": "Sim. Ela remove o texto e as imagens sob a caixa preta do próprio arquivo, em vez de apenas cobri-los. Você pode conferir pesquisando as palavras removidas no PDF salvo."
+    },
+    {
+      "q": "A assinatura inserida com Assinar é uma assinatura digital?",
+      "a": "Não. **Assinar** insere uma imagem da sua assinatura. Para criar uma assinatura digital, com a qual o leitor pode verificar se houve alterações, use Proteger › **Assinar** com uma identidade digital."
+    }
+  ],
+  "related": ["apps/doc", "apps/sheet", "apps/slides", "apps/image", "apps/ebook"]
+}

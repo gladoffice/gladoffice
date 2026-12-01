@@ -1,0 +1,93 @@
+{
+  "title": "Plik ICS: iCalendar i jak go otworzyć | GladOffice",
+  "description": "ICS zawiera wydarzenia w standardzie iCalendar. Otwieraj bezpłatnie w przeglądarce jako listę lub widok miesiąca i eksportuj wydarzenia do CSV lub Excela.",
+  "h1": "ICS",
+  "name": "iCalendar",
+  "lead": "ICS to dane kalendarza w standardzie iCalendar: jedno zaproszenie lub cały kalendarz wydarzeń. Każdy popularny program kalendarza go odczytuje i zapisuje.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.ics`"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`text/calendar`"
+    },
+    {
+      "label": "Twórca",
+      "value": "IETF"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Zwykły tekst: bloki `BEGIN:` i `END:` z wierszami `NAME:value`"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 5545 (2009), który zastąpił RFC 2445"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik ICS",
+      "paragraphs": [
+        "Programy kalendarza wymieniają wydarzenia jako ICS. Zaproszenie na spotkanie w e-mailu jest zwykle załącznikiem `.ics`, a Google Calendar, Apple Calendar i Outlook eksportują cały kalendarz do jednego ICS.",
+        "Plik jest tekstem. Blok `VCALENDAR` zawiera bloki `VEVENT`, po jednym na wydarzenie, i może zawierać definicje `VTIMEZONE`, zadania oraz przypomnienia."
+      ]
+    },
+    {
+      "h2": "Co zawiera wydarzenie",
+      "list": [
+        {
+          "text": "`SUMMARY`, `DESCRIPTION` i `LOCATION`: tytuł, notatki i miejsce."
+        },
+        {
+          "text": "`DTSTART` i `DTEND` lub `DURATION`: początek i koniec ze strefą czasową `TZID`, w UTC lub jako data dla wydarzenia całodniowego."
+        },
+        {
+          "text": "`RRULE`: zasady powtarzania, np. `FREQ=WEEKLY;BYDAY=MO`, z `EXDATE` dla pominiętych dat i `RECURRENCE-ID` dla przesuniętego wystąpienia."
+        },
+        {
+          "text": "Bloki `ORGANIZER`, `ATTENDEE` i `VALARM` dla zaproszeń i przypomnień."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "calendar",
+      "text": "Pokazuje wydarzenia jako listę według dat i widok miesiąca z rozwiniętymi powtórzeniami oraz zapisuje jako CSV lub XLSX, po jednym wierszu na wydarzenie."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Zawiera", "Standard"],
+    "rows": [
+      {
+        "label": "ICS",
+        "cells": ["Wydarzenia, zadania, strefy czasowe", "RFC 5545"]
+      },
+      {
+        "label": "VCF",
+        "cells": ["Kontakty", "RFC 6350 (vCard 4.0)"]
+      },
+      {
+        "label": "CSV",
+        "cells": ["Dowolna tabela, bez stałych pól", "RFC 4180 (informacyjny)"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Dlaczego wydarzenie jest o innej godzinie niż w zaproszeniu?",
+      "a": "Aplikacja Kalendarz i kontakty pokazuje czasy w twojej strefie czasowej. Wydarzenie o 15:00 w Londynie pokazuje się o 16:00 w Paryżu."
+    },
+    {
+      "q": "Czy aplikacja pokazuje zadania i przypomnienia?",
+      "a": "Nie. Pokazuje tylko wydarzenia. Zadania, wpisy dziennika i alarmy w pliku są pomijane."
+    },
+    {
+      "q": "Jakie reguły powtarzania są obsługiwane?",
+      "a": "Reguły dzienne, tygodniowe, miesięczne i roczne z interwałem, liczbą wystąpień lub datą końca, wybranymi dniami tygodnia, dniami miesiąca i miesiącami. Reguły godzinowe lub minutowe pokazują tylko pierwsze wystąpienie."
+    }
+  ],
+  "related": ["formats/vcf", "formats/csv", "formats/xlsx"]
+}

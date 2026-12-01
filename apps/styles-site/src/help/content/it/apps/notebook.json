@@ -1,0 +1,105 @@
+{
+  "title": "Visualizzatore Jupyter: apri IPYNB nel browser | GladOffice",
+  "description": "Leggi notebook Jupyter con output, grafici e tabelle, senza Python né server. Salva in HTML, PDF o script Python. Gratis, offline, senza upload.",
+  "h1": "Leggi notebook Jupyter senza installare Jupyter",
+  "lead": "Apri un `.ipynb` e visualizza Markdown, codice evidenziato e output salvati, inclusi grafici e tabelle. Salvalo come pagina web, PDF o script Python.",
+  "fan": ["md", "html", "ipynb", "pdf", "py"],
+  "glance": [
+    {
+      "label": "Esegue codice",
+      "text": "No. Il visualizzatore mostra gli output salvati nel file."
+    },
+    {
+      "label": "Versioni notebook",
+      "text": "nbformat 4 e file nbformat 3, aggiornati durante la lettura."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "list-ordered",
+      "title": "Celle in ordine, con i contatori",
+      "text": "Ogni cella appare nell'ordine del notebook. Le celle di codice conservano le etichette `In [n]:` e `Out[n]:`, così puoi vedere l'ordine in cui sono state eseguite."
+    },
+    {
+      "glyph": "file-text",
+      "title": "Celle Markdown renderizzate",
+      "text": "Le celle Markdown appaiono come testo formattato con titoli, elenchi, tabelle e link. Le immagini allegate a una cella appaiono al loro posto."
+    },
+    {
+      "glyph": "code",
+      "title": "Codice evidenziato",
+      "text": "Il codice Python, JavaScript e TypeScript è colorato con gli stessi analizzatori dell'app Codice e testo. Gli altri linguaggi appaiono come testo semplice."
+    },
+    {
+      "glyph": "images",
+      "title": "Grafici e immagini",
+      "text": "Gli output PNG, JPEG, GIF e SVG, come i grafici, appaiono come immagini. Un output SVG viene mostrato come immagine, così uno script al suo interno non viene mai eseguito."
+    },
+    {
+      "glyph": "table",
+      "title": "Output HTML e tabelle",
+      "text": "Gli output HTML, come le tabelle di dati, vengono ripuliti e mostrati in un riquadro isolato che non esegue script e non carica nulla da altri siti."
+    },
+    {
+      "glyph": "bug",
+      "title": "Errori a colori",
+      "text": "Traceback e output di log colorati mantengono i colori del terminale e il grassetto. I flussi di errore sono contrassegnati."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Non viene eseguito nulla",
+      "text": "Gli output JavaScript e widget non vengono mai eseguiti. Se hanno salvato anche una forma di testo semplice, viene mostrata quella."
+    },
+    {
+      "glyph": "globe",
+      "title": "Salva come pagina web unica",
+      "text": "File › Salva con nome › Pagina web scrive un solo HTML con le immagini al suo interno. Non carica nulla dall'esterno e non esegue script."
+    },
+    {
+      "glyph": "file-down",
+      "title": "Salva in PDF",
+      "text": "Le celle vengono scritte come testo su pagine A4, con immagini di output PNG e JPEG."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Salva come script Python",
+      "text": "Le celle di codice vengono unite in un `.py` con marcatori di cella `# %%`. Le celle Markdown diventano commenti."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apertura dei notebook",
+      "paragraphs": [
+        "Trascina il `.ipynb` sulla finestra GladOffice o scegli File › Apri. Il file va direttamente all'app Notebook. Puoi anche scegliere **Altri visualizzatori** nella Home e poi **Notebook**."
+      ]
+    },
+    {
+      "h2": "Limiti",
+      "list": [
+        {
+          "text": "Non c'è un kernel. Per eseguire un notebook servono Jupyter, VS Code o un altro programma per notebook."
+        },
+        {
+          "text": "Non modifica il notebook. Il menu File ha Apri e Salva con nome, ma non Salva."
+        },
+        {
+          "text": "Le formule scritte in LaTeX appaiono come sorgente, sia nelle celle Markdown sia negli output `text/latex`."
+        },
+        {
+          "text": "Le immagini collegate dal web in una cella Markdown non vengono caricate. I link si aprono in una nuova scheda quando ci fai clic."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Perché mancano alcuni output?",
+      "a": "Se il notebook è stato salvato senza output, non ce ne sono da mostrare."
+    },
+    {
+      "q": "Apre notebook creati con R o Julia?",
+      "a": "Sì. Qualsiasi notebook nel formato standard si apre con il suo Markdown e gli output."
+    }
+  ],
+  "related": ["apps/text", "apps/pdf", "apps/doc"]
+}

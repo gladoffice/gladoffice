@@ -1,0 +1,65 @@
+{
+  "title": "Plik SQL: czym jest i jak otworzyć skrypt .sql | GladOffice",
+  "description": ".sql zawiera instrukcje bazy danych: zapytania, definicje tabel lub pełny zrzut. Czytaj i edytuj z podświetlaniem SQL w przeglądarce. Bez wysyłania.",
+  "h1": "SQL",
+  "name": "Skrypt SQL",
+  "lead": "`.sql` to plik tekstowy instrukcji SQL. Może być pojedynczym zapytaniem, skryptem tworzącym tabele lub zrzutem całej bazy danych.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.sql`"
+    },
+    {
+      "label": "Język",
+      "value": "SQL, Structured Query Language"
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 9075, z odmianami dla poszczególnych baz"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Tekstowe instrukcje kończące się `;`"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik SQL",
+      "paragraphs": [
+        "Instrukcje SQL, takie jak `SELECT`, `INSERT`, `CREATE TABLE` i `UPDATE`, odczytują i zmieniają dane w relacyjnej bazie. `.sql` zapisuje je tekstowo do ponownego wykonania, udostępniania lub kontroli wersji.",
+        "Narzędzia kopii zapasowych, takie jak `mysqldump` i `pg_dump`, zapisują całe bazy jako `.sql`: definicje tabel, a po nich wiele wierszy `INSERT`. Każda baza dodaje własne rozszerzenia, więc zrzut jednego systemu może nie działać bez zmian w innym."
+      ]
+    },
+    {
+      "h2": "Co Kod i tekst robi z SQL",
+      "list": [
+        {
+          "text": "Podświetla słowa kluczowe, ciągi znaków, liczby i komentarze standardowym modułem SQL, ładowanym dopiero przy otwarciu SQL."
+        },
+        {
+          "text": "Znajdź i zamień z wyrażeniami regularnymi i Przejdź do wiersza pomagają pracować w długich zrzutach."
+        },
+        {
+          "text": "Plik jest tutaj tylko tekstem: nic nie łączy się z bazą i żadna instrukcja nie jest wykonywana."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Otwiera i zapisuje z podświetlaniem SQL, bez uruchamiania."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy GladOffice otwiera bazę .db lub .sqlite?",
+      "a": "Nie jako baza danych. Pliki są binarne, więc otwierają się w przeglądarce szesnastkowej, która pokazuje bajty i rozpoznaje plik SQLite jako SQLite. Nie odczytuje tabel ani wierszy."
+    },
+    {
+      "q": "Jak zobaczyć tabelę ze zrzutu SQL jako arkusz?",
+      "a": "GladOffice nie importuje zrzutów SQL. Wyeksportuj tabelę z bazy jako CSV i otwórz CSV w [aplikacji Arkusz kalkulacyjny](apps/sheet)."
+    }
+  ],
+  "related": ["formats/csv", "formats/json", "formats/txt"]
+}

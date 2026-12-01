@@ -1,0 +1,83 @@
+{
+  "title": "Berkas STL: cara melihat dan mengonversinya | GladOffice",
+  "description": "STL adalah format cetak 3D: mesh segitiga tanpa warna atau unit. Lihat STL di browser, periksa ukuran dan segitiga, lalu konversi ke GLB atau OBJ.",
+  "h1": "STL",
+  "name": "Stereolitografi",
+  "lead": "STL menjelaskan permukaan objek sebagai mesh segitiga. Slicer printer 3D dan sebagian besar program CAD membacanya.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.stl`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`model/stl`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "3D Systems, untuk printer stereolitografinya"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Teks (ASCII) atau biner: daftar segitiga, masing-masing dengan normal"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Isi berkas",
+      "paragraphs": [
+        "STL adalah daftar segitiga. Setiap segitiga memiliki tiga titik sudut dan normal yang menyebut arah permukaan. STL biner diawali header 80-byte dan jumlah segitiga; STL teks menulis data sama sebagai baris `facet` dan `vertex`.",
+        "STL tidak memiliki unit, warna (kecuali beberapa varian biner), tekstur, atau bagian. Slicer menganggap angka sebagai milimeter kecuali Anda menentukan lain."
+      ]
+    },
+    {
+      "h2": "STL di GladOffice",
+      "paragraphs": [
+        "[Aplikasi Model 3D](apps/model) membuka STL biner dan teks. Mesh ditampilkan abu-abu netral dengan cahaya dari kedua sisi, atau memakai warna berkas jika ada pada STL biner, beserta lebar, tinggi, kedalaman, segitiga, dan titik sudut.",
+        "File › Simpan Sebagai… menulis sebagai STL, GLB, atau OBJ. STL hasil aplikasi selalu biner. GLB dari STL memakai material abu-abu polos seperti tampilannya."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Menampilkan mesh beserta ukuran, segitiga, dan titik sudut, lalu menyimpan sebagai STL, GLB, atau OBJ."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Memuat", "Unit", "Penggunaan umum"],
+    "rows": [
+      {
+        "label": "STL",
+        "cells": ["Hanya segitiga", "Tidak ada", "Pencetakan 3D"]
+      },
+      {
+        "label": "OBJ",
+        "cells": [
+          "Poligon, koordinat tekstur, normal; material dalam `.mtl`",
+          "Tidak ada",
+          "Memindahkan model antarprogram"
+        ]
+      },
+      {
+        "label": "GLB",
+        "cells": ["Mesh, material, tekstur, animasi", "Meter", "Web, AR, dan game"]
+      },
+      {
+        "label": "3MF",
+        "cells": ["Mesh, warna, material, pengaturan cetak", "Diatur dalam berkas", "Pencetakan 3D"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Apakah aplikasi memperbaiki STL yang rusak?",
+      "a": "Tidak. Aplikasi menampilkan dan mengonversi mesh apa adanya. Lubang tidak ditutup dan segitiga terbalik tidak diperbaiki."
+    },
+    {
+      "q": "Mengapa STL saya sangat besar saat dibuka sebagai GLB di tempat lain?",
+      "a": "Angka STL biasanya dalam milimeter, sedangkan glTF membacanya sebagai meter. Aplikasi tidak mengubah skala, sehingga bagian 100 mm menjadi 100 m. Ubah skala menjadi 0.001 di program lain."
+    }
+  ],
+  "related": ["formats/obj", "formats/glb", "formats/gltf"]
+}

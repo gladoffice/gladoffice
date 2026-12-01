@@ -1,0 +1,100 @@
+{
+  "title": "File PNG: cos'è e come aprirlo o convertirlo | GladOffice",
+  "description": "PNG è un formato immagine senza perdita con trasparenza. Scopri cosa conserva, quando preferirlo a JPG e modificalo o convertilo gratis nel browser.",
+  "h1": "PNG",
+  "name": "Portable Network Graphics",
+  "lead": "PNG conserva un'immagine senza perdere dettagli e può mantenere aree trasparenti. È adatto a schermate, loghi, diagrammi e contenuti con bordi netti o testo.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.png`"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`image/png`"
+    },
+    {
+      "label": "Creato da",
+      "value": "PNG Development Group, ora mantenuto dal W3C"
+    },
+    {
+      "label": "Prima versione",
+      "value": "1996"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Immagine raster senza perdita, compressa con DEFLATE"
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 15948, specifica PNG del W3C"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos'è un file PNG",
+      "paragraphs": [
+        "PNG nacque negli anni 1990 come sostituto libero di GIF. Comprime senza perdita: ogni pixel salvato torna identico. Può contenere colore pieno con canale alfa, così i bordi sfumano nello sfondo.",
+        "Poiché nulla viene scartato, una foto PNG è spesso varie volte più grande della stessa in JPG. Per le foto, JPG, WebP o AVIF sono di solito preferibili."
+      ]
+    },
+    {
+      "h2": "Cosa contiene",
+      "list": [
+        {
+          "text": "Una firma di 8 byte, poi blocchi: `IHDR` con dimensioni e tipo di colore, `IDAT` con pixel compressi, `IEND` alla fine."
+        },
+        {
+          "text": "Colore in scala di grigi, tavolozza (fino a 256 colori) o RGB pieno, fino a 16 bit per canale, con o senza alfa."
+        },
+        {
+          "text": "Blocchi facoltativi per profilo colore, gamma e testo come autore o software."
+        },
+        {
+          "text": "PNG animato (APNG) aggiunge fotogrammi in blocchi extra; i programmi che non li conoscono mostrano la prima immagine."
+        }
+      ]
+    },
+    {
+      "h2": "Cosa fa l'app Immagine con PNG",
+      "paragraphs": [
+        "L'app Immagine apre PNG con il decodificatore del browser e lo salva senza perdita, trasparenza inclusa. Una nuova immagine si salva in PNG se non scegli altro e anche SVG, HEIC, JPEG XL e RAW delle fotocamere, che l'app apre ma non scrive, vengono salvati in PNG.",
+        "L’editor funziona a 8 bit per canale, quindi apre un PNG a 16 bit come immagine a 8 bit. I PNG animati (APNG) si aprono come fotogrammi con le relative durate. Un’animazione salvata come PNG viene scritta come APNG. Salva con nome può anche ridurre un PNG statico a una tavolozza da 256 a 16 colori per occupare meno spazio. Quando salvi un’immagine modificata, non vengono scritti i blocchi di testo né i profili colore."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Apre e modifica PNG con livelli e lo salva senza perdita, trasparenza inclusa. Salva PNG in JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP o ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Compressione", "Trasparenza", "Ideale per"],
+    "rows": [
+      {
+        "label": "PNG",
+        "cells": ["Senza perdita", "Sì, graduale", "Schermate, loghi, testo, diagrammi"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Con perdita", "No", "Foto"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["Con o senza perdita", "Sì, graduale", "Immagini sulle pagine web"]
+      },
+      {
+        "label": "GIF",
+        "cells": ["Senza perdita, 256 colori", "Solo sì o no", "Piccole animazioni"]
+      }
+    ]
+  },
+  "related": ["formats/jpg", "formats/webp", "formats/gif"],
+  "faq": [
+    {
+      "q": "Posso rendere trasparente lo sfondo PNG?",
+      "a": "Sì. Usa Immagine › Rimuovi sfondo… oppure seleziona lo sfondo e premi Canc, poi salva come PNG."
+    }
+  ]
+}

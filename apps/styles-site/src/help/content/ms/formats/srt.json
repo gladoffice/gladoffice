@@ -1,0 +1,103 @@
+{
+  "title": "Fail SRT: maksud fail sari kata dan cara menyunting | GladOffice",
+  "description": "Fail .srt menyimpan sari kata video bernombor dengan masa mula dan tamat. Sunting teks dan masa dalam pelayar, serta tukar SRT kepada WebVTT untuk web.",
+  "h1": "SRT",
+  "name": "Sari kata SubRip",
+  "lead": "SRT ialah format sari kata yang paling meluas digunakan. Setiap kiu mempunyai nombor, masa mula dan tamat, serta satu atau lebih baris teks.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.srt`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "SubRip, program Windows yang membaca sari kata daripada video"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Kiu teks biasa"
+    },
+    {
+      "label": "Standard",
+      "value": "Tiada standard rasmi; konvensyen yang digunakan secara meluas"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail SRT?",
+      "paragraphs": [
+        "Kiu dipisahkan oleh baris kosong. Baris pertama kiu ialah nombornya, baris kedua masanya seperti `00:01:02,500 --> 00:01:05,000` (jam, minit, saat dan milisaat selepas koma), kemudian teks. Banyak pemain turut membaca `<i>`, `<b>` dan `<u>` untuk condong, tebal dan garis bawah.",
+        "Pemain video, editor video dan laman video membaca SRT, dan laman muat turun sari kata membekalkannya. Video HTML di web memerlukan WebVTT, jadi fail SRT sering ditukar untuk digunakan pada laman web."
+      ]
+    },
+    {
+      "h2": "Cara Kod & Teks mengendalikan SRT",
+      "list": [
+        {
+          "text": "Membuka fail sebagai teks biasa supaya anda boleh membetulkan kesilapan taip, mengubah masa atau memisahkan baris. Cari dan Ganti dengan ungkapan nalar membantu mengendalikan banyak kiu serentak."
+        },
+        {
+          "text": "Membaca fail dalam UTF-8, UTF-16 dan pengekodan lama seperti GBK, Big5 atau Windows-1252, yang sering digunakan oleh fail sari kata lama, serta menyimpannya sebagai UTF-8 secara lalai."
+        },
+        {
+          "text": "Fail › Simpan Sebagai… › Sari Kata WebVTT (.vtt) menukar fail. Masa mendapat `.` sebelum milisaat, nombor kiu dibuang, dan `<i>`, `<b>` serta `<u>` dikekalkan; tag lain seperti `<font>` dibuang."
+        }
+      ]
+    },
+    {
+      "h2": "Sari kata dalam editor Video",
+      "paragraphs": [
+        "Dalam editor [Video](apps/movie), Import sari kata… pada menu baris Sari kata membaca fail `.srt` sebagai sari kata video. Melepaskan fail pada video memberikan hasil yang sama. Masa, teks dan pemisah baris dibawa masuk tetapi tag dan kod kedudukan tidak. Eksport sari kata (.srt) pada menu yang sama menulis sari kata semula."
+      ]
+    },
+    {
+      "h2": "Had",
+      "list": [
+        {
+          "text": "Tiada garis masa atau pratonton video: anda menyunting masa sebagai teks."
+        },
+        {
+          "text": "Pemain [apl Video](apps/video) tidak memuatkan fail sari kata yang berada di sebelah video."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membuka dan menyimpannya sebagai teks, serta menukarnya kepada WebVTT melalui Fail › Simpan Sebagai…."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Format masa", "Penggayaan", "Digunakan oleh"],
+    "rows": [
+      {
+        "label": "SRT",
+        "cells": [
+          "`00:01:02,500`",
+          "Tag asas dalam banyak pemain",
+          "Pemain video, editor, laman sari kata"
+        ]
+      },
+      {
+        "label": "WebVTT",
+        "cells": [
+          "`00:01:02.500`",
+          "Tetapan kiu, kelas, CSS",
+          "Video HTML dalam pelayar, penstriman"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mengapakah sari kata saya memaparkan aksara pelik?",
+      "a": "Fail mungkin disimpan dalam pengekodan serantau lama. Klik pengekodan dalam bar status, pilih Buka semula dengan pengekodan dan pilih yang betul, kemudian simpan; fail ditulis sebagai UTF-8."
+    },
+    {
+      "q": "Bolehkah saya mengalihkan semua masa sari kata serentak?",
+      "a": "Tidak, tiada arahan untuk mengalih atau meregangkan masa. Anda boleh mengubah masa satu demi satu atau menggunakan Cari dan Ganti."
+    }
+  ],
+  "related": ["formats/vtt", "formats/mp4", "formats/txt"]
+}

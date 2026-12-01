@@ -1,0 +1,125 @@
+{
+  "title": "TGA file: what a Targa image is and how to open it | GladOffice",
+  "description": "TGA (Targa) is an old raster format still used for game textures and video frames. Open, edit and save TGA free in your browser, or convert it to PNG.",
+  "h1": "TGA",
+  "name": "Truevision TGA (Targa) image",
+  "lead": "TGA is a simple raster image format from the 1980s. Games, 3D programs and video tools still write it for textures and rendered frames, because it is easy to read and keeps an alpha channel.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.tga`",
+      "src": ["apps/web/src/shell-registry.ts image extensions"]
+    },
+    {
+      "label": "Media types",
+      "value": "`image/x-tga`, `image/x-targa` (not registered)",
+      "src": [
+        "apps/web/src/shell-registry.ts image mimeTypes",
+        "general: no IANA registration for TGA"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Truevision, for its Targa graphics cards",
+      "src": ["general: Truevision TGA File Format Specification"]
+    },
+    {
+      "label": "Since",
+      "value": "1984; version 2.0 in 1989",
+      "src": ["general: Truevision TGA File Format Specification, version 2.0"]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Raster image, uncompressed or run-length encoded, with optional alpha",
+      "src": ["general: Truevision TGA File Format Specification"]
+    },
+    {
+      "label": "Standard",
+      "value": "Truevision TGA File Format Specification 2.0 (published by the maker)",
+      "src": ["general: Truevision TGA File Format Specification, version 2.0"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a TGA file is",
+      "paragraphs": [
+        "A TGA file is a short header followed by the pixels, row by row, either as they are or packed with run-length encoding, where a run of equal pixels is stored once with a count. Pixels can be true colour with or without alpha, shades of grey, or indexes into a colour palette.",
+        "The rows can run from the bottom up or the top down, and the header says which. Version 2.0 added a footer for extra data such as a thumbnail and the author's name."
+      ],
+      "src": [
+        "general: Truevision TGA File Format Specification, image types, image descriptor and the 2.0 footer"
+      ]
+    },
+    {
+      "h2": "What the Image app reads and writes",
+      "list": [
+        {
+          "text": "It opens true-colour TGA at 15, 16, 24 and 32 bits, 8-bit grey, 16-bit grey with alpha, and 8-bit colour-mapped files, uncompressed or run-length encoded, in either row order.",
+          "src": [
+            "packages/image-editor/src/formats/tga.ts decodeTga",
+            "docs/spec/image-editor.md › Formats (TGA in and out)"
+          ]
+        },
+        {
+          "text": "The first bytes of the file decide that it is a TGA, not its name.",
+          "src": [
+            "packages/image-editor/src/formats/sniff.ts sniffExtra",
+            "docs/spec/image-editor.md › Formats (the first bytes decide, not the name)"
+          ]
+        },
+        {
+          "text": "Save keeps a TGA a TGA, and Save As offers TGA for any picture. The file is written run-length encoded at 32 bits, or at 24 bits when nothing in the picture is transparent.",
+          "src": [
+            "packages/image-editor/src/save-formats.ts FORMATS tga",
+            "packages/image-editor/src/formats/tga.ts encodeTga",
+            "packages/image-editor/tests/formats.test.ts TGA, BMP and ICO save in their own format"
+          ]
+        },
+        {
+          "text": "A TGA holds one layer, so a picture with layers is flattened into the file; a picture larger than 4096 px on its longer side opens scaled down.",
+          "src": [
+            "packages/image-editor/src/codec.ts encodeLayers (TGA from the flattened picture)",
+            "packages/image-editor/src/codec.ts decode fitToEditor",
+            "packages/image-editor/src/doc.ts MAX_SIDE"
+          ]
+        },
+        {
+          "text": "The extra data a version 2.0 file can carry, such as the author's name and a thumbnail, is not read, and a saved file carries none.",
+          "src": ["packages/image-editor/src/formats/tga.ts decodeTga encodeTga"]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Opens TGA textures and frames in every browser, edits them with layers and tools, and saves TGA, or a copy as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, BMP or ICO.",
+      "src": [
+        "apps/web/src/shell-registry.ts image",
+        "packages/image-editor/src/formats/tga.ts",
+        "packages/image-editor/src/save-formats.ts FORMATS",
+        "e2e/web/image-editor-formats.spec.ts a TGA and a page of a PDF open in the Image tab and the picture saves as TGA"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Compression", "Alpha", "Typical use"],
+    "rows": [
+      { "label": "TGA", "cells": ["None or run-length", "Yes", "Game textures, rendered frames"] },
+      { "label": "PNG", "cells": ["Lossless (Deflate)", "Yes", "Web and screenshots"] },
+      { "label": "BMP", "cells": ["Usually none", "Rarely", "Windows programs"] }
+    ],
+    "src": ["general: TGA, PNG and BMP specifications"]
+  },
+  "faq": [
+    {
+      "q": "Can I convert TGA from the command line?",
+      "a": "Yes. `gladoffice convert texture.tga texture.png` writes a PNG on your computer, and the same command turns PNG, JPG, WebP, GIF, PSD, TIFF or BMP into TGA.",
+      "src": [
+        "docs/spec/image-editor.md › CLI and MCP (gladoffice convert has the same routes: tga)",
+        "packages/cli/src/exports/image-routes.ts"
+      ]
+    }
+  ],
+  "related": ["formats/png", "formats/bmp", "formats/psd"]
+}

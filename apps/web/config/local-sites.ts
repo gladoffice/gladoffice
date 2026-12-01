@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The style site and the Knowledge site on the app's own local servers (docs/spec/styles-site.md,
- * Local review; architecture.md, Build and hosting): the dev server and `vite preview` answer
- * each path that a deploy routes to the style or Knowledge Worker (`site-workers.ts`, from the
- * wrangler files) from `dist-styles/` or `dist-knowledge/`, with that folder's header rules and
- * the host's page lookup, so one port shows all three sites as after a deploy. Nothing is
- * copied; without a site's build its paths stay the app's.
+ * The style site, the Help site and the developer docs on the app's own local servers
+ * (docs/spec/styles-site.md, Local review; architecture.md, Build and hosting): the dev server
+ * and `vite preview` answer each path that a deploy routes to the style, Help or docs Worker
+ * (`site-workers.ts`, from the wrangler files) from `dist-styles/`, `dist-help/` or
+ * `dist-docs/`, with that folder's header rules and the host's page lookup, so one port shows
+ * all four sites as after a deploy. Nothing is copied; without a site's build its paths stay
+ * the app's.
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
@@ -52,7 +53,7 @@ export function sitePageFile(
 }
 
 /**
- * The folder that answers `pathname` locally: the style or Knowledge site's when a deploy
+ * The folder that answers `pathname` locally: the style, Help or docs site's when a deploy
  * routes the path to its Worker and its build is there, else undefined (the app's).
  */
 export function localSiteFolder(
@@ -101,7 +102,7 @@ function sitesMiddleware(repoRoot: string): Connect.NextHandleFunction {
   }
 }
 
-/** Serves `dist-styles/` and `dist-knowledge/` (beside `repoRoot`'s dist/) on their paths. */
+/** Serves `dist-styles/`, `dist-help/` and `dist-docs/` (beside `repoRoot`'s dist/) on their paths. */
 export function localSites(repoRoot: string): Plugin {
   return {
     name: 'gladoffice-local-sites',

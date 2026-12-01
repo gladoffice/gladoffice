@@ -1,0 +1,95 @@
+{
+  "title": "Video abspielen und in MP4, WebM oder GIF umwandeln | GladOffice",
+  "description": "MP4, WebM, MOV und M4V im Browser abspielen, Ausschnitte schneiden, Einzelbilder als PNG speichern, in WebM, MP4 oder GIF konvertieren. Kostenlos, ohne Upload.",
+  "h1": "Video im Browser abspielen, schneiden und konvertieren",
+  "lead": "Öffnen Sie ein Video, gehen Sie Bild für Bild hindurch, markieren Sie den gewünschten Ausschnitt und speichern Sie ihn als WebM, MP4 oder animiertes GIF.",
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
+  "glance": [
+    {
+      "label": "Neues Dokument",
+      "text": "Keines. Die App Video öffnet eine Datei; ihr Link fordert Sie zur Dateiauswahl auf"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "play",
+      "title": "Mit dem browserinternen Player abspielen",
+      "text": "Spielen Sie das Video ab, pausieren Sie es oder springen Sie auf der Zeitleiste. Ändern Sie die Geschwindigkeit von 0.25× bis 2×, stellen Sie die Lautstärke ein oder schalten Sie stumm und schauen Sie im Vollbild."
+    },
+    {
+      "glyph": "step-forward",
+      "title": "Bild für Bild weitergehen",
+      "text": "**Vorheriges Einzelbild** und **Nächstes Einzelbild** bewegen sich um ein Einzelbild. Die Bilddauer wird während der Wiedergabe gemessen, wenn der Browser sie meldet. Andernfalls dauert ein Bild 1/30 s."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Einen Ausschnitt schneiden",
+      "text": "**Anfang setzen** und **Ende setzen** markieren einen auf der Zeitleiste sichtbaren Ausschnitt am aktuellen Zeitpunkt. Speichern unter… schreibt dann nur diesen Ausschnitt. **Abschnitt zurücksetzen** kehrt zum ganzen Video zurück."
+    },
+    {
+      "glyph": "camera",
+      "title": "Ein Einzelbild als PNG speichern",
+      "text": "**Einzelbild als PNG speichern** speichert das sichtbare Einzelbild in voller Pixelgröße des Videos. Der Dateiname endet mit der Zeit, etwa `clip-12_40s.png`."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Ein Einzelbild in der App Bild bearbeiten",
+      "text": "Eine zweite Schaltfläche öffnet das Einzelbild in einem neuen Tab der [App Bild](apps/image). Dort können Sie es zuschneiden, Text hinzufügen oder als JPG speichern."
+    },
+    {
+      "glyph": "film",
+      "title": "In WebM oder MP4 konvertieren",
+      "text": "Datei › Speichern unter… schreibt das Video oder den markierten Ausschnitt als WebM oder MP4."
+    },
+    {
+      "glyph": "images",
+      "title": "Ein animiertes GIF erstellen",
+      "text": "Speichern unter… **Animiertes GIF** macht aus dem Ausschnitt ein GIF in Endlosschleife. Das funktioniert in jedem Browser, der das Video abspielt."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Den Ton entnehmen",
+      "text": "Datei › Öffnen mit › Audio öffnet den Videoton in der [App Audio](apps/audio). Dort können Sie ihn bearbeiten und als MP3, WAV oder FLAC speichern."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Speichern und exportieren",
+      "list": [
+        {
+          "text": "Ein WebM oder MP4 behält die Bildgröße des Videos, sofern der Browser-Encoder sie unterstützt. Andernfalls wird das Video auf höchstens 1920 × 1080 verkleinert. Nach dem Speichern erscheint ein entsprechender Hinweis."
+        },
+        {
+          "text": "Mit WebCodecs werden Bild oder Ton ohne Neucodierung kopiert, wenn sie bereits in einem Codec des Zielformats vorliegen und der gespeicherte Ausschnitt am Videoanfang beginnt."
+        },
+        {
+          "text": "Andernfalls erhält ein MP4 H.264-Video und AAC-Ton. Kann der Browser kein AAC codieren, wird Opus verwendet. Ein WebM erhält VP9-Video oder, falls der Encoder VP9 nicht unterstützt, VP8 sowie Ton in Opus oder Vorbis."
+        },
+        {
+          "text": "Kann Ihr Browser keinen vom Zielformat unterstützten Audiocodec codieren, wird die Datei ohne Ton geschrieben. Ein Hinweis macht darauf aufmerksam."
+        },
+        {
+          "text": "Transparenz in WebM bleibt nicht erhalten."
+        },
+        {
+          "text": "Ein animiertes GIF entnimmt alle 1/15 Sekunde ein Bild und hat daher höchstens 15 Bilder pro Sekunde. Videos breiter als 480 px werden auf 480 px Breite verkleinert, kleinere behalten ihre Größe. Jedes Bild erhält eine eigene Palette mit bis zu 256 Farben. Unveränderte Bilder werden zu einem längeren Bild zusammengefasst, und das GIF läuft endlos. Ein GIF hat keinen Ton. Es gibt kein Längenlimit. Markieren Sie daher einen kurzen Ausschnitt, um die Datei klein zu halten."
+        }
+      ]
+    },
+    {
+      "h2": "Browserunterstützung",
+      "paragraphs": [
+        "Die Video-App verwendet den Videoplayer des Browsers. Welche Codecs sich abspielen lassen, hängt daher vom Browser und Gerät ab. Kann der Browser eine Datei nicht öffnen, prüft die App selbst den Grund. Bei fehlendem Codec erscheint „Dieses Video kann in diesem Browser nicht abgespielt werden“, bei unlesbarer Datei „Diese Datei scheint beschädigt oder kein Video zu sein“.",
+        "Manchmal lässt sich der Ton abspielen, aber das Bild nicht decodieren, etwa bei H.265 (HEVC) oder ProRes in vielen Browsern. Dann erscheint beim Öffnen „Dieser Browser kann das Videobild nicht anzeigen; der Ton wird weiterhin abgespielt“. Die beiden Schaltflächen für Einzelbilder sind deaktiviert.",
+        "WebM und MP4 werden auf eine von zwei Arten geschrieben. Hat der Browser WebCodecs, wird das Video so schnell umgewandelt, wie Ihr Gerät es erlaubt. Andernfalls zeichnet der Browser den Ausschnitt auf, während eine verborgene Kopie ihn abspielt. Das Speichern dauert dann so lange wie der Ausschnitt. Ein Format, das der Browser auf keine der beiden Arten schreiben kann, fehlt unter Speichern unter…."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich Text, Musik oder Übergänge zu einem Video hinzufügen?",
+      "a": "Nicht in dieser App. Sie spielt eine Datei ab und konvertiert sie, verändert sie aber niemals. Ihr Dateimenü hat Öffnen, Öffnen mit und Speichern unter…, aber kein Speichern. Für ein Video mit Text, Musik und Übergängen nutzen Sie [Video](apps/movie), das ein neues Video aus Szenen erstellt und Ihren Clip aufnehmen kann."
+    }
+  ],
+  "related": ["apps/audio", "apps/image", "apps/movie"]
+}

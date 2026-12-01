@@ -1,0 +1,89 @@
+{
+  "title": "Lector EPUB gratis en línea, también MOBI y AZW3 | GladOffice",
+  "description": "Lee libros EPUB, MOBI, AZW3, FB2 y CBZ en tu navegador con marcadores y notas. Convierte EPUB a AZW3 para Kindle, PDF o Word. Sin conexión ni cuenta.",
+  "h1": "Lee EPUB, MOBI y libros Kindle en tu navegador",
+  "lead": "**Lector de libros electrónicos gratis.** Lectura sin distracciones con índice, marcadores, resaltados y notas. Cambia el tamaño de letra, interlineado y color de página; convierte libros a AZW3 para Kindle, PDF para imprimir o Word para editar.",
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
+  "glance": [
+    {
+      "label": "Cómics (CBZ)",
+      "text": "Guarda como EPUB, AZW3 o PDF, no como DOCX"
+    },
+    {
+      "label": "No abre",
+      "text": "Libros protegidos con DRM, KFX, CBR"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "book-open",
+      "title": "Pasa las páginas a tu manera",
+      "text": "Páginas o desplazamiento continuo. Avanza con los botones, las flechas, Re Pág y Av Pág, o deslizando en un móvil o tableta."
+    },
+    {
+      "glyph": "map-pin",
+      "title": "Sigue tu progreso",
+      "text": "Un control deslizante muestra el capítulo y tu progreso; arrástralo para saltar. El libro vuelve a abrirse donde lo dejaste."
+    },
+    {
+      "glyph": "list",
+      "title": "Índice",
+      "text": "El índice del libro en un panel lateral, con el capítulo actual marcado."
+    },
+    {
+      "glyph": "highlighter",
+      "title": "Marcadores, resaltados y notas",
+      "text": "Marca una página. Selecciona texto para resaltarlo o añadir una nota. Todas las notas aparecen en el panel lateral y te llevan de nuevo a su ubicación."
+    },
+    {
+      "glyph": "a-large-small",
+      "title": "Páginas cómodas",
+      "text": "Tamaño de letra, interlineado y páginas en modo Claro, Sepia o Noche. Tu elección se recuerda para todos los libros."
+    },
+    {
+      "glyph": "images",
+      "title": "Cómics",
+      "text": "Los paquetes de cómics CBZ se abren con una imagen por página."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Guardar y exportar",
+      "list": [
+        {
+          "text": "**EPUB** se guarda como EPUB 3 e incluye también un índice EPUB 2 para que los lectores antiguos puedan mostrar los capítulos. Contiene la portada y un archivo por capítulo."
+        },
+        {
+          "text": "**AZW3** es el formato de Kindle. Un Kindle lee un AZW3 copiado por cable y lo muestra en Libros, pero no lee un EPUB copiado del mismo modo."
+        },
+        {
+          "text": "**PDF** distribuye el libro en páginas A5 para imprimirlo. El chino, japonés, coreano, árabe, tailandés y otros sistemas de escritura se conservan como texto en el que puedes buscar."
+        },
+        {
+          "text": "**DOCX** inicia cada capítulo con un Título 1 y conserva los títulos, párrafos e imágenes del capítulo."
+        }
+      ]
+    },
+    {
+      "h2": "Con otras aplicaciones",
+      "paragraphs": [
+        "Un botón convierte el libro en un documento Word y lo abre en la [aplicación Documento](apps/doc). Corrige erratas, reescribe un capítulo o añade una portada y vuelve a exportarlo como EPUB."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Por qué no se abre el libro que compré?",
+      "a": "La mayoría de los libros comprados en Kindle, Apple Books, Kobo o Google Play están protegidos con DRM, que limita su uso a las aplicaciones de esa tienda. GladOffice no abre ni elimina el DRM. Indica que el libro está protegido en vez de mostrar una página rota. Los libros sin DRM (de muchas editoriales, Project Gutenberg, Standard Ebooks o tus propios archivos) se abren normalmente."
+    },
+    {
+      "q": "¿Dónde se guardan mis marcadores y notas?",
+      "a": "En el almacenamiento del navegador de este dispositivo, para un máximo de 200 libros (los más antiguos se eliminan primero). No se trasladan a otro dispositivo o navegador. Borrar los datos del sitio en el navegador los elimina; el archivo del libro nunca se modifica."
+    },
+    {
+      "q": "¿Es seguro abrir libros de fuentes desconocidas?",
+      "a": "Los capítulos se muestran en un entorno aislado donde no pueden ejecutarse scripts; el lector nunca carga imágenes ni otro contenido de internet al que apunte el libro. Sus enlaces solo se abren al pulsarlos, en una pestaña nueva."
+    }
+  ],
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
+}

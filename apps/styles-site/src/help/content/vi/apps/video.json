@@ -1,0 +1,95 @@
+{
+  "title": "Phát và chuyển đổi video MP4, WebM, GIF | GladOffice",
+  "description": "Phát MP4, WebM, MOV, M4V trong trình duyệt. Cắt đoạn, lưu khung PNG, chuyển sang WebM, MP4 hoặc GIF động. Miễn phí, không tải lên, không tài khoản.",
+  "h1": "Phát, cắt và chuyển đổi video trong trình duyệt",
+  "lead": "Mở video, xem từng khung, đánh dấu đoạn cần và lưu thành WebM, MP4 hoặc GIF động.",
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
+  "glance": [
+    {
+      "label": "Tài liệu mới",
+      "text": "Không có. Ứng dụng Video mở tệp; liên kết của ứng dụng yêu cầu bạn chọn tệp"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "play",
+      "title": "Phát bằng trình phát của trình duyệt",
+      "text": "Phát, tạm dừng, tìm trên dòng thời gian, đổi tốc độ từ 0.25× đến 2×, đặt âm lượng hoặc tắt tiếng và xem toàn màn hình."
+    },
+    {
+      "glyph": "step-forward",
+      "title": "Xem từng khung",
+      "text": "**Khung hình trước** và **Khung hình sau** di chuyển một khung. Thời lượng khung được đo khi video phát nếu trình duyệt báo; nếu không, một khung là 1/30 giây."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Cắt một đoạn",
+      "text": "**Đặt điểm bắt đầu** và **Đặt điểm kết thúc** đánh dấu đoạn tại thời điểm hiện tại, hiển thị trên dòng thời gian. Lưu dưới dạng chỉ ghi đoạn đó. **Xóa đoạn đã chọn** trở lại toàn video."
+    },
+    {
+      "glyph": "camera",
+      "title": "Lưu khung hình dưới dạng PNG",
+      "text": "**Lưu khung hình dưới dạng PNG** lưu khung trên màn hình ở kích thước pixel đầy đủ của video. Tên tệp kết thúc bằng thời gian, ví dụ `clip-12_40s.png`."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Sửa khung trong ứng dụng Hình ảnh",
+      "text": "Nút thứ hai mở khung trong tab mới của [ứng dụng Hình ảnh](apps/image), nơi bạn có thể cắt, thêm chữ hoặc lưu JPG."
+    },
+    {
+      "glyph": "film",
+      "title": "Chuyển sang WebM hoặc MP4",
+      "text": "Tệp › Lưu dưới dạng… ghi video hoặc đoạn đã đánh dấu thành WebM hoặc MP4."
+    },
+    {
+      "glyph": "images",
+      "title": "Tạo GIF động",
+      "text": "Lưu dưới dạng **GIF động** biến đoạn thành GIF lặp. Hoạt động trong mọi trình duyệt phát được video."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Tách âm thanh",
+      "text": "Tệp › Mở bằng › Âm thanh mở âm thanh video trong [ứng dụng Âm thanh](apps/audio), nơi bạn có thể sửa và lưu MP3, WAV hoặc FLAC."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Lưu và xuất",
+      "list": [
+        {
+          "text": "WebM hoặc MP4 giữ kích thước khung hình gốc của video nếu bộ mã hóa của trình duyệt hỗ trợ. Nếu không, video được thu nhỏ cho vừa 1920 × 1080 và sẽ có thông báo sau khi lưu."
+        },
+        {
+          "text": "Khi đoạn lưu bắt đầu ngay từ đầu video, WebCodecs sao chép hình ảnh hoặc âm thanh đã được mã hóa theo kiểu tương thích với định dạng mới mà không mã hóa lại."
+        },
+        {
+          "text": "Nếu không, MP4 dùng video H.264 và âm thanh AAC, hoặc Opus nếu trình duyệt không mã hóa AAC được. WebM dùng video VP9, hoặc VP8 nếu không mã hóa được VP9, và âm thanh Opus hoặc Vorbis."
+        },
+        {
+          "text": "Nếu trình duyệt không mã hóa được âm thanh theo bất kỳ kiểu nào mà định dạng mới hỗ trợ, tệp được ghi không có âm thanh và hiển thị thông báo."
+        },
+        {
+          "text": "Không giữ độ trong suốt trong WebM."
+        },
+        {
+          "text": "GIF động lấy một khung mỗi 1/15 giây nên tối đa 15 khung mỗi giây. Video rộng hơn 480 px được thu về 480 px; nhỏ hơn giữ kích thước. Mỗi khung có bảng màu riêng tối đa 256 màu; các khung không đổi được gộp thành khung dài hơn; GIF lặp mãi. GIF không có âm thanh. Không giới hạn thời lượng, nên hãy đánh dấu đoạn ngắn để tệp nhỏ."
+        }
+      ]
+    },
+    {
+      "h2": "Hỗ trợ trình duyệt",
+      "paragraphs": [
+        "Ứng dụng Video phát tệp bằng trình phát tích hợp của trình duyệt, nên khả năng phát từng kiểu mã hóa tùy thuộc vào trình duyệt và thiết bị. Khi trình duyệt không mở được tệp, ứng dụng tự đọc tệp để xác định lý do: “Không thể phát video này trong trình duyệt này” nếu thiếu bộ giải mã, hoặc “Tệp có vẻ bị hỏng hoặc không phải video” nếu không đọc được tệp.",
+        "Đôi khi âm thanh phát được nhưng hình ảnh không giải mã được, ví dụ với H.265 (HEVC) hoặc ProRes trên nhiều trình duyệt. Khi đó, video mở kèm thông báo “Trình duyệt này không hiển thị được hình ảnh của video nhưng vẫn phát âm thanh” và hai nút chuyển từng khung hình bị tắt.",
+        "WebM và MP4 được ghi theo một trong hai cách. Nếu trình duyệt có WebCodecs, video chuyển đổi nhanh nhất thiết bị cho phép. Nếu không, trình duyệt ghi đoạn khi bản sao ẩn đang phát, nên lưu lâu bằng thời lượng đoạn. Định dạng không ghi được bằng cả hai cách bị loại khỏi Lưu dưới dạng."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể thêm chữ, nhạc hoặc chuyển cảnh vào video không?",
+      "a": "Không trong ứng dụng này. Ứng dụng phát và chuyển đổi tệp, không bao giờ thay đổi tệp: menu Tệp có Mở, Mở bằng và Lưu dưới dạng, không có Lưu. Để tạo video có chữ, nhạc, chuyển cảnh, dùng [Video](apps/movie), ứng dụng dựng video mới từ các cảnh và chứa được đoạn phim của bạn."
+    }
+  ],
+  "related": ["apps/audio", "apps/image", "apps/movie"]
+}

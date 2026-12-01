@@ -1,0 +1,104 @@
+{
+  "title": "Archivo MIDI (.mid): qué es y cómo abrirlo | GladOffice",
+  "description": "MIDI guarda notas para tocar, no sonido grabado. Descubre el contenido de un .mid, velo como partitura en tu navegador y conviértelo a MP3, WAV o PDF.",
+  "h1": "MID",
+  "name": "Archivo MIDI estándar",
+  "lead": "Un MIDI es una lista de eventos musicales: qué nota empieza, con qué intensidad y cuándo termina. No contiene sonido grabado, por lo que es pequeño y cualquier sintetizador puede tocarlo.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.mid`, también `.midi`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`audio/midi`"
+    },
+    {
+      "label": "Creado por",
+      "value": "MIDI Manufacturers Association, ahora The MIDI Association"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Binario: bloque de cabecera y uno o más bloques de pistas con eventos temporizados"
+    },
+    {
+      "label": "GladOffice lee",
+      "value": "Tipos 0 y 1 con tiempo basado en pulsos"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo MIDI",
+      "paragraphs": [
+        "MIDI es el lenguaje que usan instrumentos electrónicos y ordenadores para comunicarse sobre música. Un archivo MIDI estándar guarda esos mensajes con sus tiempos, para reproducir una canción en un teclado, secuenciador o sintetizador de software.",
+        "Como guarda eventos, no sonido, una canción de tres minutos suele ocupar pocos kilobytes. Su sonido depende del instrumento: el mismo archivo suena distinto en dos sintetizadores."
+      ]
+    },
+    {
+      "h2": "Qué contiene",
+      "list": [
+        {
+          "text": "Eventos de inicio y fin de nota con número de tecla de 0 a 127 y velocidad, en uno de 16 canales. El canal 10 es para batería en General MIDI."
+        },
+        {
+          "text": "Cambios de programa que eligen instrumento, controladores como pedal de sostenido y variación de tono."
+        },
+        {
+          "text": "Metaeventos de tempo, compás, armadura y nombres de pistas."
+        },
+        {
+          "text": "El tipo 0 reúne todo en una pista; el tipo 1 tiene varias pistas simultáneas; el tipo 2 contiene patrones independientes."
+        }
+      ]
+    },
+    {
+      "h2": "Qué no contiene MIDI",
+      "paragraphs": [
+        "MIDI no indica la escritura de la nota, así que no distingue fa sostenido de sol bemol. No tiene barras de unión, ligaduras, claves ni duraciones escritas, y a menudo tampoco armadura. Una interpretación grabada tampoco sigue una cuadrícula: las notas empiezan algo antes o después.",
+        "Para mostrar MIDI como partitura, el programa debe inferir estos datos. Música y partituras coloca las notas en una cuadrícula de semicorcheas o tresillos de semicorchea, las escribe según la tonalidad y enumera cada nota desplazada en un informe de conversión."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Muestra MIDI como partitura reproducible y editable; exporta MIDI, MusicXML, ABC, audio o partitura PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Contiene", "Tamaño", "Suena igual en todas partes"],
+    "rows": [
+      {
+        "label": "MIDI",
+        "cells": ["Notas para tocar", "Muy pequeño", "No, depende del sintetizador"]
+      },
+      {
+        "label": "MusicXML",
+        "cells": ["La partitura escrita", "Medio", "No, depende del reproductor"]
+      },
+      {
+        "label": "MP3",
+        "cells": ["Sonido grabado y comprimido", "Grande", "Sí"]
+      },
+      {
+        "label": "WAV",
+        "cells": ["Sonido grabado sin comprimir", "Muy grande", "Sí"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "¿Por qué mi MIDI suena distinto en GladOffice?",
+      "a": "Un MIDI indica instrumentos mediante números General MIDI, pero no contiene sonido. GladOffice lo toca con su sintetizador y asigna cada programa a una de sus voces, por lo que no coincide con el banco sonoro de otro reproductor."
+    },
+    {
+      "q": "¿.midi es distinto de .mid?",
+      "a": "No, es el mismo formato con otro nombre. Una partitura abierta desde `.midi` se exporta de nuevo como `.midi`."
+    },
+    {
+      "q": "¿Qué MIDI no puede abrir GladOffice?",
+      "a": "Los de tipo 2 y los temporizados en fotogramas SMPTE se rechazan con un mensaje. También los de más de 200,000 notas o más de 64 pistas; divídelos primero."
+    }
+  ],
+  "related": ["formats/musicxml", "formats/abc", "formats/mp3", "formats/wav"]
+}

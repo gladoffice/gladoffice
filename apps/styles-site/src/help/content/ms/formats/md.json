@@ -1,0 +1,128 @@
+{
+  "title": "Fail Markdown (MD): maksud dan cara membukanya | GladOffice",
+  "description": "Fail .md ialah Markdown: teks dengan tanda pemformatan ringkas. Buka dengan pratonton langsung, sunting sebagai dokumen atau eksport kepada Word, EPUB atau PDF.",
+  "h1": "MD",
+  "name": "Markdown",
+  "lead": "Markdown ialah teks biasa dengan beberapa tanda untuk tajuk, senarai, pautan dan penegasan. Ia mudah dibaca sebagai teks dan boleh menjadi halaman berformat.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.md`, `.markdown`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`text/markdown`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "John Gruber, bersama Aaron Swartz, pada 2004"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Teks biasa dengan tanda pemformatan"
+    },
+    {
+      "label": "Dialek lazim",
+      "value": "CommonMark dan GitHub Flavored Markdown"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail Markdown",
+      "paragraphs": [
+        "Fail Markdown ialah teks biasa. Baris yang bermula dengan `#` ialah tajuk, `*` atau `-` memulakan item senarai, `**word**` ialah tebal, dan pautan ialah teks dalam kurungan siku diikuti alamat dalam kurungan bulat. Mana-mana penyunting teks boleh membukanya, dan perender Markdown menukarnya kepada HTML.",
+        "Fail README, laman dokumentasi, aplikasi nota, penjana laman statik dan alat sembang menggunakan Markdown. Banyak fail bermula dengan blok metadata awal antara baris `---` yang mengandungi tajuk dan tetapan lain dalam YAML."
+      ]
+    },
+    {
+      "h2": "Cara Kod & Teks mengendalikan Markdown",
+      "list": [
+        {
+          "text": "Menyerlahkan sintaks Markdown dan memaparkan halaman yang dirender di sisinya, dikemas kini semasa anda menaip. Butang **Pratonton** mematikan pratonton."
+        },
+        {
+          "text": "Merender jadual, senarai tugas dan teks potong seperti GitHub Flavored Markdown. Metadata awal YAML (`---`) atau TOML (`+++`) disembunyikan daripada pratonton."
+        },
+        {
+          "text": "Merender formula `$…$` dan `$$…$$` dengan KaTeX. Harga seperti `$5 and 10$` kekal sebagai teks."
+        },
+        {
+          "text": "Melukis blok ` ```mermaid ` sebagai rajah dan blok ` ```wavedrom ` sebagai rajah pemasaan. Blok yang gagal dihuraikan memaparkan ralat di atas sumbernya."
+        },
+        {
+          "text": "Menu **Rangka** menyenaraikan tajuk dan melompat ke tajuk pilihan. Jika baris pertama fail baharu ialah tajuk, tajuk itu menjadi nama fail dalam bentuk `<heading>.md`."
+        },
+        {
+          "text": "Mengeksport ke Word (Fail › Eksport sebagai Word…) dan EPUB (Fail › Eksport sebagai EPUB…). Fail › Cetak… (Ctrl+P) mencetak halaman yang telah dipaparkan, bukan sumber."
+        }
+      ]
+    },
+    {
+      "h2": "Perkara yang dikekalkan oleh eksport Word",
+      "paragraphs": [
+        "Formula paparan dan sebaris menjadi persamaan Word yang boleh anda sunting. Rajah Mermaid dan WaveDrom menjadi imej, dengan SVG serta PNG gantian. Imej yang disimpan dalam fail sebagai alamat `data:` dibenamkan; imej yang dipautkan daripada laman lain menjadi teks alternatifnya kerana tiada apa-apa dimuat turun. Kod formula yang tidak dapat dibaca oleh penukar kekal sebagai sumber LaTeX."
+      ]
+    },
+    {
+      "h2": "Batasan",
+      "list": [
+        {
+          "text": "Fail melebihi kira-kira 16.8 juta aksara, atau yang bersarang terlalu dalam, boleh dibuka dan disunting tetapi tidak menunjukkan pratonton."
+        },
+        {
+          "text": "HTML mentah dalam Markdown dipaparkan tanpa skrip, borang atau apa-apa daripada laman lain."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "text",
+      "text": "Membukanya secara lalai: kod sumber dengan penyerlahan sintaks, pratonton langsung dengan formula dan rajah, serta eksport ke Word dan EPUB."
+    },
+    {
+      "app": "doc",
+      "text": "Melalui Fail › Buka dengan › Dokumen atau **Sunting sebagai dokumen** dalam jalur di atas sumber, anda boleh menyunting fail sebagai dokumen terformat dan menyimpannya kembali sebagai Markdown. Anda juga boleh mengeksport halaman terformat sebagai PDF."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Maksudnya", "Sunting dengan", "Sesuai untuk"],
+    "rows": [
+      {
+        "label": "Markdown",
+        "cells": [
+          "Teks dengan tanda ringkas",
+          "Mana-mana penyunting teks",
+          "Nota, fail README, dokumentasi"
+        ]
+      },
+      {
+        "label": "Teks biasa",
+        "cells": ["Teks tanpa pemformatan", "Mana-mana penyunting teks", "Nota pendek dan data"]
+      },
+      {
+        "label": "HTML",
+        "cells": [
+          "Teks dengan tag untuk halaman web",
+          "Mana-mana penyunting teks",
+          "Halaman web dengan tataletak penuh"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Pakej ZIP yang mengandungi XML",
+          "Pemproses kata",
+          "Dokumen untuk dicetak, disemak atau dikongsi sebagai Word"
+        ]
+      }
+    ]
+  },
+  "related": ["formats/html", "formats/txt", "formats/docx", "formats/epub"],
+  "faq": [
+    {
+      "q": "Adakah .md dan .markdown sama?",
+      "a": "Ya. Kedua-duanya Markdown dan dibuka dengan cara yang sama. `.md` ialah sambungan yang lebih lazim."
+    }
+  ]
+}

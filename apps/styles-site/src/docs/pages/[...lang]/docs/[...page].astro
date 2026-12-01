@@ -1,0 +1,24 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// Every page of the docs but the home, `/docs/<id>` (docs/spec/docs-site.md, Pages), in every
+// published language only (lib/translations.ts): no page stands in English for a language that
+// is not delivered.
+import DocsPage from '../../../layouts/DocsPage.astro'
+import type { DocsPage as Page } from '../../../lib/model'
+import { LANGS, PAGES, bodyOf, langParam } from '../../../lib/site'
+import { docsStrings } from '../../../i18n/strings'
+
+export function getStaticPaths() {
+  return PAGES.filter((page) => page.id).flatMap((page) =>
+    LANGS.map((lang) => ({ params: { lang: langParam(lang), page: page.id }, props: { lang, page } })),
+  )
+}
+const { lang, page } = Astro.props as { lang: string; page: Page }
+const s = docsStrings(lang)
+const body = bodyOf(page, lang)
+const description = page.line ? s[page.line] : `${body.title}: ${s.homeDescription}`
+---
+
+<DocsPage lang={lang} id={page.id} title={body.title} description={description} toc={body.toc}>
+  <Fragment set:html={body.html} />
+</DocsPage>

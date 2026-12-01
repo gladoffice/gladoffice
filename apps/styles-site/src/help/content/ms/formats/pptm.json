@@ -1,0 +1,77 @@
+{
+  "title": "Fail PPTM: buka dan sunting PowerPoint bermakro | GladOffice",
+  "description": "PPTM ialah persembahan PowerPoint yang boleh mengandungi makro VBA. Ketahui isinya, buka, sunting dan simpan PPTM percuma dalam pelayar tanpa menukar jenisnya.",
+  "h1": "PPTM",
+  "name": "Persembahan PowerPoint berdaya makro",
+  "lead": "Fail PPTM ialah PPTX yang juga boleh membawa makro VBA. PowerPoint menggunakan sambungan berasingan supaya anda tahu persembahan itu mengandungi kod.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.pptm`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.ms-powerpoint.presentation.macroEnabled.12`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Keluaran pertama",
+      "value": "2007, bersama PowerPoint 2007"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Pakej ZIP dengan bahagian XML serta bahagian projek VBA"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail PPTM?",
+      "paragraphs": [
+        "Sejak PowerPoint 2007, persembahan yang mengandungi makro mesti disimpan sebagai PPTM, dan [PPTX](formats/pptx) biasa tidak boleh mengandunginya. Slaid, induk dan media disimpan dengan cara yang sama dalam kedua-duanya. Makro berada dalam bahagian tambahan, `ppt/vbaProject.bin`."
+      ]
+    },
+    {
+      "h2": "Cara GladOffice mengendalikan PPTM",
+      "paragraphs": [
+        "[Aplikasi Persembahan](apps/slides) membuka PPTM seperti PPTX dan tidak pernah menjalankan makronya. Tab mengekalkan nama `.pptm`. Simpan dan Simpan Sebagai mengekalkan jenis fail yang menyokong makro, jadi sambungan fail persembahan tidak ditukar secara automatik kepada `.pptx`. Jika anda memilih `.pptx` atau jenis lain selain PPTM dalam Simpan Sebagai, makro tidak disertakan dan kotak dialog memaparkan “Makro tidak disimpan dalam format ini.” sebelum fail disimpan."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Membuka, menyunting dan membentangkan persembahan serta menyimpannya sebagai PPTM bersama makronya. Mengeksport PDF, imej, video dan HTML."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Mengandungi makro", "Dibuka sebagai"],
+    "rows": [
+      {
+        "label": "PPTM",
+        "cells": ["Ya", "Persembahan"]
+      },
+      {
+        "label": "PPTX",
+        "cells": ["Tidak", "Persembahan"]
+      },
+      {
+        "label": "PPSX",
+        "cells": ["Tidak", "Tayangan slaid"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Adakah GladOffice menjalankan makro dalam PPTM?",
+      "a": "Tidak. GladOffice tidak mempunyai enjin VBA. Makro kekal dalam fail supaya masih berfungsi apabila anda membukanya semula dalam PowerPoint."
+    },
+    {
+      "q": "Adakah fail PPTM berbahaya?",
+      "a": "Makro ialah program, jadi hanya buka PPTM dalam PowerPoint daripada orang yang anda percayai dan biarkan makro dimatikan apabila PowerPoint bertanya. Melihatnya dalam GladOffice tidak menjalankan makro."
+    }
+  ],
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
+}

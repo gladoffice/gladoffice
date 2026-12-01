@@ -1,0 +1,102 @@
+{
+  "title": "Berkas SVG: cara mengedit dan mengonversinya | GladOffice",
+  "description": "SVG adalah format gambar vektor web dalam teks XML. Gambar dan animasikan, edit kode dengan pratinjau langsung, atau ubah menjadi PNG atau JPG.",
+  "h1": "SVG",
+  "name": "Scalable Vector Graphics",
+  "lead": "SVG menjelaskan gambar sebagai bentuk, jalur, dan teks dalam XML. Tetap tajam pada ukuran apa pun dan ditampilkan semua browser.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.svg`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`image/svg+xml`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "W3C"
+    },
+    {
+      "label": "Rilis pertama",
+      "value": "2001, SVG 1.0"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Teks XML yang menjelaskan bentuk vektor"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas SVG",
+      "paragraphs": [
+        "SVG menggambar dengan geometri, bukan piksel: persegi panjang, lingkaran, jalur, gradasi, dan teks. Karena berupa teks, dapat dibuka di editor kode; karena berupa vektor, logo atau ikon tetap tajam di layar dan cetakan apa pun. Situs memakai SVG untuk logo, ikon, dan bagan."
+      ]
+    },
+    {
+      "h2": "Empat cara GladOffice menangani SVG",
+      "list": [
+        {
+          "text": "Aplikasi **SVG** membuka SVG secara bawaan dan mengeditnya sebagai gambar dengan bentuk, jalur, teks, dan animasi bingkai kunci. Aplikasi ini menyimpan kembali sebagai `.svg` biasa dan mengekspor PNG, PDF, Lottie, video, dan GIF animasi."
+        },
+        {
+          "text": "**Kode & Teks** mengedit sumber SVG dengan pratinjau di sampingnya. Pratinjau dibersihkan dan dijalankan dalam lingkungan terisolasi dengan skrip nonaktif."
+        },
+        {
+          "text": "**Gambar** menggambar SVG pada ukuran aslinya sebagai gambar yang dapat diretus. Simpan menulis PNG di sampingnya; Simpan Sebagai menawarkan PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP, dan ICO."
+        },
+        {
+          "text": "**Desain**, **Presentasi**, dan **Situs Web & Aplikasi** mengekspor halaman sebagai SVG, dengan bentuk sebagai jalur, teks asli, serta font yang diperlukan disematkan. Beberapa halaman diekspor sebagai ZIP berisi SVG."
+        }
+      ]
+    },
+    {
+      "h2": "Memilih aplikasi",
+      "paragraphs": [
+        "SVG dibuka di aplikasi yang terakhir Anda pilih untuk SVG, dan di editor Vektor SVG pada penggunaan pertama. File › Buka dengan membukanya kembali di salah satu dari dua aplikasi lainnya."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "svg",
+      "text": "Mengedit bentuk, jalur, dan teks, menganimasikannya pada linimasa, lalu menyimpan `.svg` biasa yang diputar browser."
+    },
+    {
+      "app": "text",
+      "text": "Mengedit XML SVG dengan pewarnaan sintaks dan pratinjau langsung yang dibersihkan, serta mencetak pratinjau."
+    },
+    {
+      "app": "image",
+      "text": "Menggambar SVG sebagai gambar untuk diretus."
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Jenis", "Tajam saat diperbesar", "Cocok untuk"],
+    "rows": [
+      {
+        "label": "SVG",
+        "cells": ["Vektor, teks XML", "Ya", "Logo, ikon, diagram"]
+      },
+      {
+        "label": "PNG",
+        "cells": ["Piksel, tanpa kehilangan data", "Tidak", "Tangkapan layar, grafis transparan"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["Piksel, dengan kehilangan data", "Tidak", "Foto"]
+      },
+      {
+        "label": "PDF",
+        "cells": ["Halaman, vektor, dan piksel", "Ya untuk konten vektor", "Dokumen dan cetak"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bisakah saya menaruh SVG dalam desain atau slide?",
+      "a": "Bisa. Unggah sebagai gambar. Saat presentasi diekspor ke PowerPoint, SVG disertai salinan PNG untuk program yang tidak dapat menggambar SVG."
+    }
+  ],
+  "related": ["formats/png", "formats/glad", "formats/html"]
+}

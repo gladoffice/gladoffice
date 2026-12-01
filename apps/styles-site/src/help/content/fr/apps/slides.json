@@ -1,0 +1,120 @@
+{
+  "title": "Modifier PowerPoint gratuitement, même hors ligne | GladOffice",
+  "description": "Ouvrez, modifiez et présentez PPTX, PPT, ODP et Keynote. Notes, mode Présentateur, animations, exportation PDF et vidéo. Sans téléversement.",
+  "h1": "Créez, modifiez et présentez des diapositives dans votre navigateur",
+  "lead": "Ouvrez PowerPoint, OpenDocument et Keynote, modifiez-les, présentez avec vos notes et exportez en PDF, images, vidéo ou page web.",
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
+  "glance": [
+    {
+      "label": "Enregistrer sous",
+      "text": "Un fichier PowerPoint conserve son type (`.pptx`, `.pptm` ou `.ppsx`) ; `.ppt` et `.odp` sont proposés via le convertisseur bureautique"
+    },
+    {
+      "label": "Anciens formats",
+      "text": "Les `.ppt`, `.odp` et `.key` s’ouvrent via le convertisseur bureautique, d’environ 35 Mo, téléchargé au premier besoin"
+    },
+    {
+      "label": "Modèles",
+      "text": "Modèles prêts à l’emploi dans le panneau Modèles ; la carte Présentation de l’accueil indique leur nombre"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-check",
+      "title": "Réenregistrement dans le fichier d’origine",
+      "text": "À l’enregistrement d’un `.pptx`, les diapositives et objets non modifiés conservent exactement leurs octets. Masques, dispositions, thème, graphiques, SmartArt, médias et objets intégrés survivent à l’aller-retour."
+    },
+    {
+      "glyph": "panel-left",
+      "title": "Volet des diapositives et notes du présentateur",
+      "text": "Les miniatures numérotées sont à gauche ; faites-les glisser pour réordonner, dupliquer ou supprimer des diapositives. Le volet sous la diapositive contient vos notes, enregistrées avec la présentation."
+    },
+    {
+      "glyph": "presentation",
+      "title": "Mode Présentateur",
+      "text": "Présenter affiche les diapositives actuelle et suivante, vos notes, le numéro de diapositive et le temps écoulé ; le public voit les diapositives dans une seconde fenêtre."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Stylo, laser et écran vide",
+      "text": "Pendant le diaporama, dessinez au stylo, pointez au laser ou videz l’écran avec B ou W. Vous pouvez aussi répéter le minutage et créer des diaporamas personnalisés."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animations, transitions et Morphose",
+      "text": "Ajoutez animations d’entrée, d’accentuation, de sortie et trajectoires, transitions de page et Morphose, qui déplace les objets correspondants d’une diapositive à l’autre."
+    },
+    {
+      "glyph": "table",
+      "title": "Tableaux, graphiques, SmartArt et équations",
+      "text": "Insérez tableaux et graphiques, diagrammes SmartArt comme Processus de base et Organigramme, et équations saisies en LaTeX."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Masque des diapositives et dispositions",
+      "text": "Le bouton **Masque des diapositives** de la barre d’état affiche le masque et ses dispositions à la place des diapositives. À sa fermeture, les diapositives reprennent ces réglages. Enregistrer comme modèle conserve l’apparence de la présentation dans Mes modèles."
+    },
+    {
+      "glyph": "film",
+      "title": "Vidéo et GIF animé",
+      "text": "Exportez la présentation en vidéo MP4 ou WebM pour reproduire les animations et transitions du diaporama avec ses sons, sa musique de fond et ses extraits audio. Un GIF animé, un APNG ou un WebP animé conserve le mouvement mais pas le son."
+    },
+    {
+      "glyph": "file-text",
+      "title": "Documents et images de diapositives",
+      "text": "Exportez **Documents (Word)** pour obtenir un `.docx` avec l’image de chaque diapositive à côté de ses notes. Les PNG ou JPG de toutes les diapositives sont réunis dans un ZIP d’images numérotées. Voir [PowerPoint vers documents Word](convert/pptx-to-docx)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Imprimez documents et pages de notes",
+      "text": "Imprimez diapositives entières, pages de notes, plan ou documents de 1, 2, 3, 4, 6 ou 9 diapositives par feuille."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Images, commentaires et recherche et remplacement",
+      "text": "Laissez des commentaires sur les diapositives et recherchez ou remplacez du texte dans toute la présentation. La barre d’outils de l’image propose **Supprimer l’arrière-plan** : la suppression en un clic repère le sujet avec U²-Net, modèle d’IA exécuté sur votre appareil (environ 5 Mo téléchargés une fois depuis le site de GladOffice). **Modifier l’image** ouvre l’[application Image](apps/image) par-dessus la diapositive."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Inspecter et supprimer les données masquées",
+      "text": "**Fichier › Inspecter le document…** affiche ce que contient le fichier PowerPoint en plus des diapositives : le nom de l’auteur et d’autres propriétés, les commentaires, les diapositives masquées, les notes du présentateur, le XML personnalisé et les données de localisation des photos. Avant de transmettre la présentation, cochez les éléments à retirer et cliquez sur Supprimer. Une diapositive masquée n’est supprimée que si vous la cochez."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Les images liées ne sont pas chargées",
+      "text": "L’ouverture ne charge rien depuis d’autres sites, pas même les images ou vidéos simplement liées."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ouverture des fichiers PowerPoint",
+      "paragraphs": [
+        "Un `.pptx` s’ouvre directement dans l’éditeur. Si l’importation modifie légèrement le rendu, une bande au-dessus des diapositives le signale ; **Détails** liste les changements par diapositive et les polices manquantes. Calibri, Cambria, Arial, Times New Roman et Courier New utilisent des polices de mêmes métriques.",
+        "Les objets non encore modifiables, comme certains graphiques, SmartArt sans dessin enregistré et objets intégrés, affichent leur image enregistrée et sont conservés octet pour octet à l’enregistrement."
+      ]
+    },
+    {
+      "h2": "Enregistrement et exportation",
+      "paragraphs": [
+        "Une nouvelle présentation s’enregistre en `.glad`, le format GladOffice qui conserve toutes les fonctions de l’éditeur. Une présentation ouverte depuis PowerPoint se réenregistre en PowerPoint. Vous pouvez toujours exporter l’autre format : PowerPoint via Fichier › Exporter le design, ou **Fichier projet** pour `.glad`.",
+        "Certaines fonctions n’existent qu’en `.glad` : graisses autres que normal et gras, par exemple, et animation machine à écrire, convertie en balayage dans PowerPoint. L’exportation indique le nombre d’éléments qu’elle n’a pas pu écrire.",
+        "À l’exportation en MP4, le son est encodé en AAC si votre navigateur le permet, sinon en Opus."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Le mode Présentateur nécessite-t-il deux écrans ?",
+      "a": "Non, mais il est conçu pour cela. La vue du public s’ouvre dans sa propre fenêtre ; déplacez-la vers le projecteur et appuyez sur F pour le plein écran."
+    },
+    {
+      "q": "Le public peut-il saisir des nombres dans une diapositive ?",
+      "a": "Oui. Dans le panneau Éléments, le groupe **Interactif** permet d’ajouter un **Champ numérique** et un **Résultat calculé** dont la formule utilise les noms des champs, par exemple `price * qty`. En mode Présenter, la saisie d’un nombre actualise immédiatement tous les résultats, y compris sur les diapositives suivantes et dans le Mode Présentateur. Les images, le PDF et le fichier PowerPoint affichent les résultats correspondant aux valeurs par défaut ; dans l’export HTML, ils continuent de se mettre à jour."
+    },
+    {
+      "q": "Comment quitter le plein écran sans arrêter le diaporama ?",
+      "a": "Dans Chrome et Edge, maintenez la touche Échap enfoncée : vous quittez le plein écran et le diaporama continue dans la fenêtre. Un appui bref sur Échap arrête le diaporama, sauf si vous êtes en train de saisir un nombre : vous quittez alors seulement le champ. Dans Firefox et Safari, Échap quitte toujours le plein écran ; le diaporama s’arrête, sauf si le curseur se trouvait dans un champ numérique."
+    }
+  ],
+  "related": ["apps/design", "apps/pdf", "apps/doc"]
+}

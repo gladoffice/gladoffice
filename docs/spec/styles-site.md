@@ -34,14 +34,18 @@ Skill that carries the guide for any harness is the GladOffice design skill
   the only islands are the header's search box and the home page's browser (Svelte 5 with
   runes), which enhance pages that already list everything.
 - **Deploying beside the app.** `bun run build:site` runs `bun run build:web`, `bun run
-build:styles-site`, `bun run build:knowledge-site` and `node tools/sitemap-index.mjs`, which
-  lists every `sitemap-styles-<lang>.xml` in `dist/sitemap.xml` beside the app's sitemap.
-  `dist-styles/` deploys as it is, every language, as the static-assets Worker
-  `gladoffice-styles` (`wrangler.styles.toml`, routes `gladoffice.com/styles`,
-  `gladoffice.com/styles/*` and `gladoffice.com/sitemap-styles-*`; architecture.md, Build and
-  hosting, Hosting; owner decision, 2026-11-13, replacing the one project of 2026-11-11, which
-  the 100,000 files of a Worker version could not hold). A route does not strip its path, so
-  the pages stay at `dist-styles/styles/…` and the sitemaps at the folder's root. `build:web`
+build:styles-site`, `bun run build:help-site`, `bun run build:docs-site` and `node
+tools/sitemap-index.mjs`, which lists every `sitemap-styles-<lang>.xml` in `dist/sitemap.xml`
+  beside the app's sitemap. `dist-styles/` deploys as it is, every language, as the
+  static-assets Worker `gladoffice-styles` (`wrangler.styles.toml`, routes
+  `gladoffice.com/styles`, `gladoffice.com/styles/*`, the same under each other language's
+  code, `gladoffice.com/de/styles/*`…, and `gladoffice.com/sitemap-styles-*`; architecture.md,
+  Build and hosting, Hosting; owner decisions, 2026-11-13, replacing the one project of
+  2026-11-11, which the 100,000 files of a Worker version could not hold, and 2026-12-01, the
+  language first). A route does not strip its path, so the pages stay at
+  `dist-styles/styles/…` and `dist-styles/<lang>/styles/…` and the sitemaps at the folder's
+  root. The file count does not change with the move (48,766 files on 2026-11-13, within the
+  Worker's 99,000). `build:web`
   alone stays as fast as before and never builds the style site; the style site's build reads
   nothing of `dist/`. Decided this way so the long style-site build (renders and all language
   pages) never slows the app's everyday builds and tests. The deploy guard
@@ -110,22 +114,29 @@ cross-origin`, `Cache-Control: no-cache`), a Pages project like the picture site
     they need no CORS headers. The build counts the files of `dist-styles-thumb` and
     `dist-styles-preview` and warns above 20,000, and `check-web-build` fails above it; the
     pages are counted with the main site.
-- **URLs.** Everything under `/styles/`: English at its root, every other language under
-  its code: `/styles/` and `/styles/<style-id>` (`index.html`, `<style-id>.html`),
-  `/styles/zh/`, `/styles/zh/<style-id>`, `/styles/zh-TW/…`; the home's further pages are
-  `/styles/page/<n>`, `/styles/zh/page/<n>`… (Home, below); a family's page
+- **URLs.** The site stays at `/styles/` (owner, 2026-11-09), and **the language goes first**
+  (owner decision, 2026-12-01, for every multilingual section of the site, as Help and the
+  docs; architecture.md, Hosting): English at the section's root, every other language with
+  its code before it: `/styles/` and `/styles/<style-id>` (`index.html`, `<style-id>.html`),
+  `/zh/styles/`, `/zh/styles/<style-id>`, `/zh-TW/styles/…`; the home's further pages are
+  `/styles/page/<n>`, `/zh/styles/page/<n>`… (Home, below); a family's page
   `/styles/c/<family>` and its further pages `/styles/c/<family>/page/<n>` (Family page,
   below; `c/<family>.html`, so it is served without a redirect); a sub-category's page
-  `/styles/c/<family>/<sub>`, `/styles/zh/c/<family>/<sub>`… (Sub-category page, below), `c/`
-  so no style id can take the name; the browser's and search's
-  indexes `/styles/browse-<lang>.json` and `/styles/search-<lang>.json`, the style sheets
-  `/styles/_astro/…` and `/styles/f/<font>.css`. Every path the site builds comes from one
-  module, `apps/styles-site/src/lib/urls.ts` (`SITE_BASE = '/styles/'`, `site`, `langRoot`,
-  `pagePath`, `listPath`, `familyPath`, `subPath`, `browseUrl`, `familyLink`, `facetLink`) and Astro's `base`.
-  The host serves `<id>.html` at `/<id>` (static assets' default `html_handling`, as Pages
-  did); elsewhere add the extension
+  `/styles/c/<family>/<sub>`, `/zh/styles/c/<family>/<sub>`… (Sub-category page, below), `c/`
+  so no style id can take the name. The files every language shares stay under `/styles/`:
+  the browser's and search's indexes `/styles/browse-<lang>.json` and
+  `/styles/search-<lang>.json`, the prompt buckets `/styles/prompt/<lang>/…`, the style sheets
+  `/styles/_astro/…` and `/styles/f/<font>.css`, today's files `/styles/t/…`. Every path the
+  site builds comes from one module, `apps/styles-site/src/lib/urls.ts`
+  (`SITE_BASE = '/styles/'`, `site` for the shared files, `langRoot` for a language's pages, `pagePath`,
+  `listPath`, `familyPath`, `subPath`, `browseUrl`, `familyLink`, `facetLink`) and Astro's
+  `base`. Astro writes a language's pages under the base (`styles/de/…`); the build then moves
+  each language's folder before the section (`de/styles/…`, `scripts/build.mjs`), so the
+  folder holds every page at the path it is served at. The host serves `<id>.html` at `/<id>`
+  (static assets' default `html_handling`, as Pages did); elsewhere add the extension
   (`apps/styles-site/STATIC-HOSTING.md`). A `404.html` per language (`/styles/404.html`,
-  `/styles/zh/404.html`…) answers a missing path under `/styles/`.
+  `/zh/styles/404.html`…) answers a missing path under the section. The former language
+  addresses (`/styles/zh/…`) were never published, so there are no redirects.
 - **No third-party requests.** Pages load only their own origin, our picture sites, our
   font site and our thumbnail site. Fonts: only the page style's two families from the font
   site, else the system's. External links are links, never loads, and open in a new tab
@@ -134,13 +145,13 @@ cross-origin`, `Cache-Control: no-cache`), a Pages project like the picture site
   SHA-256 hashes.
 
 - **Local review.** The app's own local servers, the dev server and `vite preview`, answer
-  every path the style Worker's routes take (`/styles`, `/styles/…`, the style sitemaps) from
-  `dist-styles/` when it exists, and the Knowledge Worker's from `dist-knowledge/`, with that
-  folder's header rules and the same page lookup as the host (`apps/web/config/local-sites.ts`,
-  the routes read from the wrangler files), so one port shows the app and both sites
-  together, as after a deploy. Nothing is copied; a `--local-assets` build serves there too.
-  Test: `the local servers answer the style and Knowledge paths from dist-styles and
-dist-knowledge`.
+  every path the style Worker's routes take (`/styles`, `/styles/…`, `/<lang>/styles/…`, the
+  style sitemaps) from `dist-styles/` when it exists, and the Help and docs Workers' from
+  `dist-help/` and `dist-docs/`, with that folder's header rules and the same page lookup as
+  the host (`apps/web/config/local-sites.ts`, the routes read from the wrangler files), so one
+  port shows the app and every site together, as after a deploy. Nothing is copied; a
+  `--local-assets` build serves there too. Test: `the local servers answer the style, Help and
+docs paths from dist-styles, dist-help and dist-docs`.
 
 ## Languages
 
@@ -177,8 +188,8 @@ site language (Search engines, Share pictures).
 
 Hosting (owner decisions, 2026-11-11 and 2026-11-13): the 21-language site (26,145 pages,
 more files with assets) deploys whole as a Cloudflare static-assets Worker of its own on the
-`/styles` routes of gladoffice.com, beside the app's and the Knowledge site's Workers, at
-unchanged URLs (architecture.md, Build and hosting, Hosting). The two-project split by
+`/styles` routes of gladoffice.com (and, the language first since 2026-12-01, `/<lang>/styles`),
+beside the app's, the Help site's and the docs' Workers (architecture.md, Build and hosting, Hosting). The two-project split by
 language and its router Worker (owner decision, 2026-11-04) are gone. Cloudflare setup and
 actual deployment remain with the owner; repository work does not deploy them.
 
@@ -203,27 +214,28 @@ and sharing data of Search engines, below.
   `dialog.css` and the static pages' `site/chrome.css` and `packages/ui/src/wordmark.css` (the brand
   wordmark in Open GladOffice, shell.md, Brand wordmark: its two font files are hashed
   assets under `_astro/` with a preload in the head, from the site's own origin).
-  - _Site links:_ **Styles** (`aria-current="page"` on every style page), **Knowledge** (the
-    Knowledge site's hub in the page's language, knowledge-site.md), Licenses (the short
+  - _Site links:_ **Styles** (`aria-current="page"` on every style page), **Help** (the
+    Help site's hub in the page's language, help-site.md), **Docs** (the developer docs,
+    docs-site.md; owner decision 2026-12-01), Licenses (the short
     label, owner decision 2026-10-31; the page itself keeps its title Licences & credits),
     Privacy, About (in the order of the app's Information menu, owner decision 2026-11-20)
     and Open GladOffice (a pill, class `site-nav-open`; shell.md, Top bar),
-    as on the static pages, which gain the same Styles and Knowledge links (to `/styles/` and
-    `/knowledge` in their language). Paths are absolute (`/about`,
+    as on the static pages, which gain the same Styles, Help and Docs links (to `/styles/`,
+    `/help` in their language, the language first, and `/docs`). Paths are absolute (`/about`,
     `/zh/privacy`; a language without static pages links the English ones, as the app
     does).
   - _Language menu:_ the style site's 21 languages, each a link to the same page in that
     language.
   - _Labels_ are the app's own strings: the shell's top-bar strings
     (`apps/web/src/i18n`, all 21 languages) and the static pages' link labels
-    (`apps/web/site`, `navStyles` and `navKnowledge` new); languages without static pages
+    (`apps/web/site`, `navStyles`, `navHelp` and `navDocs`); languages without static pages
     take the link labels from the style site's own dictionaries (`navAbout`, `navPrivacy`,
-    `navStyles`, `navKnowledge`, `licences`, `openGladOffice`).
+    `navStyles`, `navHelp`, `navDocs`, `licences`, `openGladOffice`).
   - _The style site's section and search_ (owner decision, 2026-10-31: the style site's own
     bar is merged into the top bar). After the logo the bar names the section: a slash and
     **Styles**, from `TopBar.svelte`'s `section` prop. Logo, slash and **Styles** are one
     compact link (owner decision, 2026-11-01) to the style site's home in the page language
-    (`/styles/<lang>/`, English `/styles/`; `data-file-href` its `index.html`, as the Styles
+    (`/<lang>/styles/`, English `/styles/`; `data-file-href` its `index.html`, as the Styles
     site link), so the brand reads as "GladOffice / Styles": its accessible name is the style
     site's `siteName` ("GladOffice Styles", in each language), with no `title` (no version
     tooltip, owner decision, 2026-11-02); `aria-current="page"` on Home and its list pages; one hover background and one
@@ -263,16 +275,16 @@ and sharing data of Search engines, below.
   - _The bar and its menus are always solid_ (owner bug, 2026-11-17). Every colour the bar
     takes from `--s-*` falls back to the app's own token (`bar.css`, `--bar-*` on `:root`,
     read where the bar's overrides do not reach), so a page with `data-today` whose theme
-    sheet is missing (the Knowledge site served alone has no `/styles/t/`; a sheet that
+    sheet is missing (the Help site served alone has no `/styles/t/`; a sheet that
     failed to load) keeps the app's bar: an undefined `--s-ground` once left `--surface`
     invalid and the bar and every dropdown it opens transparent, the page text showing
     through. A menu is a `var(--surface)` panel with a border and `--shadow-menu`, no
     `backdrop-filter`, opacity 1 once open, in both schemes. Acceptance
-    (`e2e/styles-site/knowledge.spec.ts`): `every top-bar dropdown is a solid panel, in both
+    (`e2e/styles-site/help.spec.ts`): `every top-bar dropdown is a solid panel, in both
 themes, with or without today's theme sheet`.
 - **Footer** (owner decision, 2026-11-02). Every page, 404 included, ends with the main
   site's footer (shell.md, Site footer): the GladOffice logo with its wordmark (to the main
-  site's home, `/`), Styles (`aria-current="page"` on every page of the style site), Knowledge, About,
+  site's home, `/`), Styles (`aria-current="page"` on every page of the style site), Help, About,
   Privacy, Licenses and GitHub, with the same labels and addresses as the static pages in
   the page language (Portuguese and Italian take the link labels as the top bar does). It
   is rendered with the top bar by `siteChrome` into `.cache/chrome.json` and placed by
@@ -280,7 +292,7 @@ themes, with or without today's theme sheet`.
   wears the page's colours as the top bar does: the style's text and muted colours on a
   style page, the occasion's under Today's style (its links in the shape language's link
   manner), the neutral GladOffice look otherwise. The style site has no footer of its own.
-- **Home** (`/styles/`, `/styles/zh/`…), full width (no max-width; the side gutters only).
+- **Home** (`/styles/`, `/zh/styles/`…), full width (no max-width; the side gutters only).
   Read without JavaScript it wears the neutral GladOffice look (`packages/ui/src/tokens.css`);
   with JavaScript it wears today's style (Today's style, below). There is
   no hero (owner decision, 2026-10-31) and no occasion band (owner decision, 2026-11-01): the
@@ -317,11 +329,11 @@ themes, with or without today's theme sheet`.
   so its heading, title and canonical are always its own). Read without JavaScript: the
   family tabs, the family's sub-categories as a row of links, the sub-category's styles.
 - **Favourites page** (owner decision, 2026-11-03; `/styles/favourites`,
-  `/styles/<lang>/favourites`; Favourites, below). Home's browser and layout opened on the
+  `/<lang>/styles/favourites`; Favourites, below). Home's browser and layout opened on the
   visitor's favourite styles, in the usual grid. Title "<favouritesTitle> · GladOffice",
   `noindex` (its list lives in the visitor's browser) and in no sitemap. Without JavaScript it
   shows a short note (`favouritesNoScript`) where the list would be.
-- **Calendar** (`/styles/calendar`, `/styles/zh/calendar`…; Today's style, The calendar).
+- **Calendar** (`/styles/calendar`, `/zh/styles/calendar`…; Today's style, The calendar).
 - **Search** (an island over a prebuilt index, `search-<lang>.json`, fetched on first focus):
   matches the style's name, aliases, keywords and tag words (the tag's name and keywords) in
   the page's language, and its English name, aliases and keywords on the other languages'
@@ -465,7 +477,7 @@ rage-comic on the Chinese pages, and the Chinese for humor finds it through the 
     reads at 4.5:1 or more whatever is behind it (owner, 2026-11-02).
   - _Facts are filters_ (owner decision, 2026-10-31). The family, the sub-category, each era
     and each use the page names is a link to Home in the page's language with that filter
-    in the address (`facetLink`: `/styles/?era=1920s`, `/styles/zh/?use=culture-arts`); a
+    in the address (`facetLink`: `/styles/?era=1920s`, `/zh/styles/?use=culture-arts`); a
     list (two uses) has one link per value. A family link goes to the family's page
     (`familyLink`, `/styles/c/painting`; Family page, owner decision 2026-11-02); a
     sub-category link goes to its page (`/styles/c/painting/oil`).
@@ -1270,7 +1282,9 @@ Hosting unit tests (synthetic files only):
 
 - `each site's own Worker sends the app's site-wide headers with the site's own policy`
   (`apps/styles-site/tests/site-headers.test.ts`)
-- `the sitemap index lists the sitemaps of the style and Knowledge folders`
+- `the sitemap index lists the sitemaps of the style, Help and docs folders`
+- `every page lives under /styles/, the language first (owner, 2026-12-01)`
+  (`tests/browse.test.ts`)
   (`tools/tests/sitemap-index.test.mjs`)
 - `a style site without its thumbnail or preview site is refused`
   (`tools/tests/check-deploy.test.mjs`)

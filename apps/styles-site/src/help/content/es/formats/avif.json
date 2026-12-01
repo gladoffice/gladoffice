@@ -1,0 +1,87 @@
+{
+  "title": "Archivo AVIF: qué es y cómo abrirlo o convertirlo | GladOffice",
+  "description": "AVIF es un formato de imagen basado en AV1, más pequeño que JPG y WebP. Descubre qué navegadores lo abren y edita o convierte AVIF gratis en tu dispositivo.",
+  "h1": "AVIF",
+  "name": "Formato de archivo de imagen AV1",
+  "lead": "AVIF guarda imágenes con el códec de vídeo AV1. Suele crear archivos mucho menores que JPG a igual calidad y admite transparencia y HDR.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.avif`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`image/avif`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Alliance for Open Media"
+    },
+    {
+      "label": "Primera versión",
+      "value": "2019"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Imagen comprimida con AV1 en un contenedor HEIF"
+    },
+    {
+      "label": "Estándar",
+      "value": "AV1 Image File Format (AVIF), AOMedia"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo AVIF",
+      "paragraphs": [
+        "AVIF usa el mismo contenedor que HEIC, pero con el códec AV1 libre de regalías en lugar de HEVC. Puede guardar 8, 10 o 12 bits por canal, color amplio, HDR, canal alfa y secuencias de imágenes.",
+        "Las versiones actuales de Chrome, Edge, Firefox y Safari muestran AVIF. Muchos programas antiguos y formularios de subida aún no lo aceptan, el motivo habitual para convertirlo a JPG o PNG."
+      ]
+    },
+    {
+      "h2": "Qué hace Imagen con AVIF",
+      "paragraphs": [
+        "Imagen abre AVIF con el descodificador del navegador, así que funciona donde el navegador pueda mostrar AVIF. Trabaja con 8 bits por canal: no conserva HDR ni color fuera de sRGB estándar, y un AVIF animado se abre como su primer fotograma.",
+        "Guardar como AVIF funciona en todos los navegadores: el codificador es un módulo WebAssembly del propio sitio de GladOffice, cargado al guardar por primera vez y ejecutado en segundo plano. Guardar como AVIF pide una calidad de 1 a 100, inicialmente 60, y muestra el tamaño resultante. Codificar una imagen grande tarda unos segundos."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Abre AVIF si el navegador lo descodifica y guarda AVIF en cualquier navegador con la calidad que elijas. Guarda un AVIF como PNG, JPEG, WebP, TIFF, PSD, GIF, TGA, BMP o ICO."
+    }
+  ],
+  "compare": {
+    "columns": ["Formato", "Códec", "Sin regalías", "Se abre en"],
+    "rows": [
+      {
+        "label": "AVIF",
+        "cells": ["AV1", "Sí", "Navegadores actuales"]
+      },
+      {
+        "label": "HEIC",
+        "cells": ["HEVC", "No", "Dispositivos Apple, Safari"]
+      },
+      {
+        "label": "WebP",
+        "cells": ["VP8 o sin pérdidas", "Sí", "Navegadores actuales"]
+      },
+      {
+        "label": "JPG",
+        "cells": ["JPEG", "Sí", "En todas partes"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "¿Por qué no puedo abrir una imagen AVIF?",
+      "a": "Los navegadores antiguos, como Safari anterior a la versión 16, no tienen descodificador AVIF. Actualiza el navegador o usa una versión actual de Chrome, Edge o Firefox."
+    },
+    {
+      "q": "¿Es AVIF mejor que WebP?",
+      "a": "AVIF suele crear archivos menores a igual calidad, pero tarda más en codificarse y menos programas lo abren. WebP se acepta en más sitios."
+    }
+  ],
+  "related": ["formats/webp", "formats/heic", "formats/jpg"]
+}

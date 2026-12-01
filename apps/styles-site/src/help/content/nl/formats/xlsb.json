@@ -1,0 +1,79 @@
+{
+  "title": "XLSB-bestand: binaire Excel-werkmappen openen | GladOffice",
+  "description": "XLSB is Excels binaire werkmapformaat voor grote, snelle bestanden. Open .xlsb gratis in je browser als nieuwe XLSX-kopie met waarden en formules.",
+  "h1": "XLSB",
+  "name": "Binaire Excel-werkmap",
+  "lead": "XLSB is een werkmapformaat van Excel 2007 en later dat werkbladen als binaire records opslaat in plaats van XML. Het opent en bewaart sneller in Excel, vooral bij grote bestanden.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.xlsb`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/vnd.ms-excel.sheet.binary.macroEnabled.12`"
+    },
+    {
+      "label": "Ontwikkeld door",
+      "value": "Microsoft"
+    },
+    {
+      "label": "Eerste uitgave",
+      "value": "2007, met Excel 2007"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Een ZIP-archief met binaire onderdelen, met `xl/workbook.bin`"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een XLSB-bestand?",
+      "paragraphs": [
+        "XLSB gebruikt hetzelfde ZIP-pakket als [XLSX](formats/xlsx), maar werkbladen, gedeelde tekenreeksen en stijlen zijn binaire records (BIFF12) in plaats van XML. De bestanden zijn vaak kleiner en Excel leest ze sneller. Het kan macro's bevatten.",
+        "Minder programma's lezen XLSB dan XLSX. Gebruik het voor grote werkmappen die in Excel blijven; gebruik XLSX om te delen."
+      ]
+    },
+    {
+      "h2": "Hoe GladOffice XLSB opent",
+      "paragraphs": [
+        "De app Spreadsheet leest een `.xlsb`-bestand en opent het als een nieuwe `.xlsx`-kopie. Elk werkblad gaat mee met naam, waarden, formules en datumnotaties. Andere opmaak, grafieken en afbeeldingen worden niet overgenomen. Het oorspronkelijke bestand blijft ongewijzigd; de eerste keer Opslaan vraagt waar de nieuwe `.xlsx` moet komen.",
+        "GladOffice kan niet opslaan in het `.xlsb`-formaat."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Opent `.xlsb` als een nieuwe `.xlsx`-kopie met waarden, formules en datumnotaties. Slaat geen `.xlsb` op."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Cellen opgeslagen als", "Gelezen door"],
+    "rows": [
+      {
+        "label": "XLSB",
+        "cells": ["Binaire records", "Excel en enkele andere programma's"]
+      },
+      {
+        "label": "XLSX",
+        "cells": ["XML", "Excel en de meeste spreadsheetprogramma's"]
+      },
+      {
+        "label": "XLS",
+        "cells": ["Binaire records in één bestand", "Excel en de meeste spreadsheetprogramma's"]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Waarom wordt XLSB niet via de documentconverter geopend, zoals XLS?",
+      "a": "De LibreOffice-versie die GladOffice gebruikt heeft geen XLSB-filter, dus `.xlsb` gaat altijd via de eenvoudigere lezer."
+    },
+    {
+      "q": "Worden macro's in een XLSB-bestand uitgevoerd?",
+      "a": "Nee. GladOffice voert nooit macro's uit en de `.xlsx`-kopie bewaart ze niet."
+    }
+  ],
+  "related": ["formats/xlsx", "formats/xlsm", "formats/xls"]
+}

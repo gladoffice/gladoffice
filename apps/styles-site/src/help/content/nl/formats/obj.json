@@ -1,0 +1,95 @@
+{
+  "title": "OBJ-bestand: wat het is, bekijken en omzetten | GladOffice",
+  "description": "OBJ is het 3D-tekstformaat van Wavefront, gelezen door bijna elk 3D-programma. Bekijk OBJ in je browser en zet om naar STL of GLB zonder upload.",
+  "h1": "OBJ",
+  "name": "Wavefront OBJ",
+  "lead": "OBJ is een eenvoudig tekstformaat voor 3D-vormen. Bijna elk 3D-programma leest en schrijft het, waardoor het een gangbare manier is om modellen tussen programma's te verplaatsen.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.obj`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`model/obj`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "Wavefront Technologies"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Platte tekst: vertices, textuurcoördinaten, normalen en vlakken"
+    },
+    {
+      "label": "Materialen",
+      "value": "In een apart `.mtl`-bestand"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat erin zit",
+      "list": [
+        {
+          "text": "`v`-regels: vertexposities, soms gevolgd door een rood-, groen- en blauwcomponent voor de kleur."
+        },
+        {
+          "text": "`vt`- en `vn`-regels: textuurcoördinaten en normalen."
+        },
+        {
+          "text": "`f`-regels: vlakken, elk als een lijst vertexnummers."
+        },
+        {
+          "text": "`o`- en `g`-regels benoemen objecten en groepen; `usemtl` benoemt een materiaal en `mtllib` het `.mtl`-bestand dat het definieert."
+        }
+      ]
+    },
+    {
+      "h2": "OBJ in GladOffice",
+      "paragraphs": [
+        "De [3D-model-app](apps/model) leest de geometrie, objectnamen en eventuele vertexkleuren. De app leest het `.mtl`-bestand niet, omdat er nooit andere bestanden worden geopend dan het bestand dat je kiest. Het model verschijnt in een eenvoudig materiaal en het `.mtl`-bestand wordt eronder vermeld als niet geladen.",
+        "Bestand › Opslaan als… schrijft het model als OBJ, GLB of STL. Een OBJ die de app schrijft heeft geen `.mtl`-bestand, maar behoudt de materiaalnamen."
+      ]
+    },
+    {
+      "h2": "Beperkingen van het formaat",
+      "paragraphs": [
+        "OBJ heeft geen eenheden, animatie, skins of scèneverlichting en camera's. De tekstvorm maakt grote bestanden groter en langzamer te lezen dan een binair formaat zoals GLB of binaire STL."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "model",
+      "text": "Toont de vormen in 3D met afmetingen en aantal driehoeken en slaat op als OBJ, GLB of STL."
+    }
+  ],
+  "compare": {
+    "columns": ["Formaat", "Type", "Kleuren en texturen", "Gebruikelijk gebruik"],
+    "rows": [
+      {
+        "label": "OBJ",
+        "cells": [
+          "Tekst",
+          "In een apart `.mtl`-bestand",
+          "Modellen tussen 3D-programma's verplaatsen"
+        ]
+      },
+      {
+        "label": "STL",
+        "cells": ["Tekst of binair", "Nee", "3D-printen"]
+      },
+      {
+        "label": "GLB",
+        "cells": ["Binair", "In het bestand", "Web, AR en games"]
+      }
+    ]
+  },
+  "related": ["formats/stl", "formats/glb", "formats/gltf"],
+  "faq": [
+    {
+      "q": "Welke eenheden gebruikt een OBJ?",
+      "a": "Geen. De getallen betekenen wat het programma dat ze schreef bedoelde, vaak meters of centimeters. De 3D-model-app toont de afmetingen in de eigen getallen van het bestand en schaalt nooit opnieuw."
+    }
+  ]
+}
