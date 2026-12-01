@@ -6,7 +6,9 @@
  * is also rendered with every track keeping its sound (`setMaster {keepSounds: true}`).
  * Prints one JSON line per piece, then a summary. No audio is played or written.
  *
- *   bun scripts/voice-render-check.ts <baseline music-core dir> [--shard i/n] [--kept N] [--sr 44100]
+ *   bun scripts/voice-render-check.ts <baseline music-core dir> [--shard i/n] [--kept N] [--sr 44100] [--skip N]
+ *
+ * `--skip N` resumes a shard after its first N pieces.
  *
  * The baseline directory needs the repository's node_modules on its path (a symlink).
  */
@@ -64,6 +66,7 @@ const pieces = readdirSync(dir)
   .filter((name) => name.endsWith('.gladmusic'))
   .sort()
   .filter((_, i) => i % shards === shard)
+  .slice(Number(option('--skip') ?? 0))
 let identical = 0
 let worst = 0
 let keptIdentical = 0
