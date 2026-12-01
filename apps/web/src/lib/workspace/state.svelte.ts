@@ -191,6 +191,10 @@ export class Tab {
    * (docs/spec/shell.md, Same file in several windows; workspace/file-lock.ts).
    */
   openElsewhere = $state(false)
+  /** opened to look at only: a git folder's Preview (docs/spec/git-folder.md) */
+  readOnly = false
+  /** Restore reopened it on the version of this time: its next Save asks first (git-folder.md) */
+  restoredFrom?: string
   /** name, time and size of the file as opened: a second pick of it is this tab */
   /** what the opened file was, to find it again when it is picked a second time */
   openedAs?: { name: string; lastModified: number; size: number; digest: Promise<string> }

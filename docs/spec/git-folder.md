@@ -63,15 +63,22 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   as its files, so git shows and merges their lines; a package in its ZIP form, `.svg`,
   `.gladmusic` and every other format are kept as one file each. A save writes the form the
   document has; in Alpha nothing converts one form to the other (Beta). **Save As to the
-  other form** (the ZIP type of a folder document, or the folder type of a ZIP one) is a copy:
-  it makes no version and the tab stays on its document, as an export does.
+  other form** of the same package (the type with the same extension, one with the folder
+  flag and one without: the ZIP type of a folder document, or the folder type of a ZIP one),
+  for a document in a git folder (looked up when it saves, never a cached mark), is a copy:
+  it makes no version and the tab stays on its document, as an export does. Another type is
+  an ordinary Save As.
+- **A document reached through a link** (a symbolic link to a file elsewhere) is refused for
+  history, at turning on and at every commit: git would name the link's target while the
+  disk scan reads the link. A disk read that fails is an error, never an empty document.
 - **Each save is a commit**, made after the save has written the files, as a version is kept
   today (version-history.md, What is kept), and a failure says so in a notice ("Could not
   keep a version of {name}: {error}"). A document's versions are made one after another.
 - **The bytes the save produced.** The commit holds exactly what the save wrote, sent with it
   (`git_commit`'s body: a single file as the entry `''`, a folder's entries by name): for a
-  folder, the entries as the folder writer left them (`SaveResult.entries`, with the CRLF
-  line ends `writePackageFolder` keeps for a checked-out text file). What changed, and
+  folder, the entries as the folder writer left them (handed to the save's caller by
+  `SaveOptions.onEntries` and dropped after the commit, never kept by the platform; with the
+  CRLF line ends `writePackageFolder` keeps for a checked-out text file). What changed, and
   whether anything did, is that snapshot against the last version (`git_changes` takes the
   same files); the disk is never read again for it. Turning on, which has no save in hand,
   commits the disk.
@@ -86,7 +93,8 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
 - **Raw bytes, no programs.** Each file is committed as its raw bytes: no clean conversion,
   no `core.autocrlf`, and no filter, so no program a repository configures ever runs (gix is
   built without its `attributes` feature). A repository whose attribute files
-  (`$GIT_DIR/info/attributes` and every `.gitattributes` from the root down to the document
+  (`info/attributes` in the repository's common folder, which linked worktrees share, and
+  every `.gitattributes` from the root down to the document
   and inside it) mention `filter` or `working-tree-encoding` on any line that is not a
   comment cannot be kept that way, whatever paths the line names: no pattern matching of our
   own, and gix's matcher needs the feature that runs filters. The files are scanned as bytes
@@ -177,7 +185,9 @@ run on the tab ends (`outsideEditEnd`), a tab with changes that is in a git fold
 the connected clients' names (`outside agent` when unknown) and at most eight distinct tools
 it called (`outsideAiMessage`). A save of the tab that completes in that time, the user's or
 the agent's own, covers the pending edits: they make no version of their own afterwards
-(`savedOutsideEdits`), so an edit the user makes after that save is the user's. An AI save
+(`savedOutsideEdits`), so an edit the user makes after that save is the user's. While a save
+of the tab is under way (its note or type being asked), the edits stay pending and fire
+again once it is over; only a save that completes covers them. An AI save
 (`saveTab` with an AI message) outside a git folder writes nothing. An agent that writes the
 file itself and marks the tab saved (the CLI's `live save`, `document_mark_saved` with a
 path) has the bytes it handed over committed as its `AI: <agent> (save)` version when the
@@ -191,27 +201,36 @@ The dialog of version-history.md, with its versions read from git:
 
 - **The list**: the commits that changed the document's path, newest first (at most 200),
   each with its date and time and its message's first line (the note of Save with note, or
-  the generated message) in place of the size. A version's **note** (below) shows under it.
+  the generated message) in place of the size. A version's **note** (below) shows under it:
+  its first 500 characters (then `…`); a note over 64 KiB, which only another program can
+  write, is not loaded and shows as `…`.
 - **What changed** (the "summary of what changed" of the owner's decision): the selected
   version's row shows one more line, the summary of what that version changed against the
   version before it, worded as the messages are (`commitSummary`), reading only the entries
   those words need (`summaryEntries`: a `.glad`'s `document.json`, a `.gladsheet`'s changed
   sheet files, of the version and, for what it removed, of the one before, `<id>^`), never
-  the whole document. The list reads the notes of the versions it shows only.
-- **Preview** opens the version's bytes read-only in a new tab, as today; a package version is
+  the whole document. The list reads the notes of the versions it shows only. One commit can
+  change several documents: a summary belongs to the document's path and the commit, and a
+  result for an earlier selection is dropped.
+- **Preview** opens the version's bytes in a new tab, **read-only** (`Tab.readOnly`, the
+  editor's own read-only state the shell already sets for a file open in another window); a
+  local version's Preview stays an editable copy, as today. A package version is
   the folder's entries at that commit packed into the ZIP form (`packPackage`). A version over
   the package limits is refused before anything of it is loaded (sizes from the object
   headers); the native side frames one blob at a time into its answer.
 - **Compare with current**, where the editor compares (Docs, PDF), hands it those bytes.
 - **Restore** (Alpha scope, owner decision, 2026-12-01) changes nothing on disk. As a local
   Restore does (version-history.md), the tab reopens on the version with its own file and
-  name, unsaved (asking about unsaved changes first, as closing does). Its next plain Save
-  first asks "Replace {name} on disk with the version of {time}? It becomes the next
-  version." (**Save**, **Cancel**); declined, nothing is written. Agreed, it is an ordinary
+  name, unsaved (asking about unsaved changes first, as closing does), marked
+  (`Tab.restoredFrom`). Each plain Save first asks "Replace {name} on disk with the version
+  of {time}? It becomes the next version." (**Save**, **Cancel**); declined, or cancelled
+  later (its note, its write), nothing is written and the mark stays, so the next Save asks
+  again. The mark goes only once a save of the tab has written. That save is an ordinary
   save of the document's own form (a folder document writes its folder, a ZIP one its file,
   whatever form the version was kept in), and its version's message is
-  `Restore to <date time> version`. Later saves are ordinary saves. So a restore is undone by restoring the
-  version before it, and no file is replaced, moved or rolled back for it.
+  `Restore to <date time> version`. Later saves are ordinary saves. So a restore is undone by
+  restoring the version before it, and no file is replaced, moved or rolled back for it. The
+  mark is not kept across a restart: a recovered tab saves as an ordinary one.
 - **Edit note…** (owner decision, 2026-12-01; approved extra UI): adds, changes or removes a
   short note on the selected version, in the same dialog frame as Save with note. Notes are
   **git notes** (`refs/notes/commits`): they survive, travel with the repository and change
@@ -259,8 +278,8 @@ that much each time." once per file and session. The save and the commit go ahea
   bytes, little-endian), `git_compare(path, version)`, `git_set_note(path, version, note)`,
   `git_folders()`.
 - **Platform**: `Platform.gitFolder` (`GitFolderHost`, `packages/platform/src/types.ts`), the
-  desktop app's only, in `tauri-git.ts`; `SaveResult.entries`, a package folder's entries as
-  its save left them; `files.recall(id)`, a stored handle taken back for a restored tab.
+  desktop app's only, in `tauri-git.ts`; `SaveOptions.onEntries`, a package folder's entries
+  as its save left them, handed to the caller; `files.recall(id)`, a stored handle taken back for a restored tab.
 - **Shell**: `apps/web/src/git-folder/`: `messages.ts` (the messages and `commitSummary`, no
   platform), `commit.ts` (what a save commits, the large-file notice), `ai-commits.ts` (the AI
   hook), `shell.ts` (the glue: the save plan and its commit, the AI watch, the dialog's
@@ -295,7 +314,13 @@ committed from the bytes it handed over, Save As to the other form a copy, and t
 that say what they assert. Two parts of the first review were not taken, with reasons:
 tying an outside agent's save to the mutation's revision (the editor reports its change
 counter after the tool's reply), and streaming the shell's side of a save (the capture is
-already in memory).
+already in memory). **The fifth review** (on ca9e6401aa, 8 P2 and 2 P3) accepted the Alpha
+Restore and was fixed in place: the Restore mark kept until a save has written, a document
+reached through a link refused, Save As's copy decided by the same package's other form and
+fresh membership, `info/attributes` from the common folder, an outside agent's edits kept
+pending during a save, the folder entries handed to the caller and not kept, notes capped,
+a git Preview read-only, the change summary keyed by path and commit, and two tests made to
+reach their named outcomes.
 
 ## Owner answers (2026-12-01)
 
@@ -334,6 +359,9 @@ Native, on real repositories in temporary folders (`cargo test`; `git_folder.rs`
 - `an_index_that_cannot_be_read_is_never_replaced`
 - `the_document_is_never_its_own_history_folder`
 - `a_repository_that_filters_the_documents_files_is_refused_and_runs_nothing`
+- `a_linked_worktree_reads_the_shared_info_attributes`
+- `a_document_reached_through_a_link_is_refused_and_its_target_kept`
+- `a_long_note_is_listed_short_and_a_huge_one_is_not_loaded`
 - `a_commit_holds_the_bytes_the_save_produced`
 - `a_saves_framed_files_are_read_back_or_refused_when_cut_short`
 - `a_failed_head_update_leaves_the_index_untouched_and_unlocked`
@@ -348,6 +376,7 @@ Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 - `a save outside a git folder keeps a local version as before`
 - `Save As commits in the destination's history folder`
 - `in a git folder Save As to a package's other form is a copy that makes no version`
+- `a git folder's Preview is read-only: its editor takes no edit`
 - `Restore reopens the version unsaved and writes nothing; its Save asks first and is the next version`
 - `an outside agent's edits are a version only while the folder keeps history and no save covered them`
 - `an outside agent's own save is committed as the bytes it wrote`

@@ -437,6 +437,12 @@ export interface SaveOptions {
    */
   folder?: boolean
   /**
+   * A package folder was written: its entries as the folder holds them now, kept CRLF line
+   * ends included, for the caller to commit and drop (docs/spec/git-folder.md); nothing
+   * keeps them.
+   */
+  onEntries?(entries: ReadonlyMap<string, Uint8Array>): void
+  /**
    * The chosen format's extensions: the picker offers only these, and a picked name
    * with another extension is rejected before anything is written.
    */
@@ -457,11 +463,6 @@ export interface SaveResult {
   persistedLocally: boolean
   /** The save picker failed to open, so the file was downloaded (docs/spec/shell.md, Saving). */
   pickerFailed?: true
-  /**
-   * A package folder's entries as the folder holds them after the save, kept CRLF line ends
-   * included: what a git folder commits (docs/spec/git-folder.md).
-   */
-  entries?: Map<string, Uint8Array>
 }
 /** How an export went: `picker-failed` is a download after the save picker failed to open. */
 export type ExportMethod = SaveResult['method'] | 'picker-failed'

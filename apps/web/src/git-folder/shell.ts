@@ -119,6 +119,12 @@ let outsideSave: ((tab: Tab, message: string) => unknown) | undefined
 const agentName = () => pageBridge.clients.join(', ')
 const outside = outsideEdits<Tab>((tab, tools) => {
   if (!tab.dirty || tab.closed) return
+  // a save is under way (its note asked, its type chosen…): the edits stay pending, and only
+  // that save, once it completes, covers them (`savedOutsideEdits`)
+  if (tab.saveRunning) {
+    for (const tool of tools) outside.note(tab, tool)
+    return
+  }
   // checked afresh when it fires: the folder may have stopped keeping history meanwhile
   void planGitSave(tab).then((plan) => {
     if (plan && tab.dirty && !tab.closed)
@@ -217,13 +223,11 @@ export async function editGitNote(path: string, version: GitVersion): Promise<bo
   return true
 }
 
-/** tabs Restore reopened on a version, with that version's time */
-const restored = new WeakMap<Tab, string>()
-
 /**
  * Restore in a git folder (Alpha; docs/spec/git-folder.md, Version history): nothing on disk
  * changes. The tab reopens on the version, unsaved, as a local Restore does (asking about
- * unsaved changes first); its next Save asks before it writes, and is the next version.
+ * unsaved changes first); until a Save of it has written, each Save asks before it writes
+ * (`Tab.restoredFrom`), and that save is the next version.
  */
 export async function restoreGitVersion(
   tab: Tab,
@@ -234,25 +238,24 @@ export async function restoreGitVersion(
   if (!tab.file) return undefined
   const bytes = await readGitVersion(path, version)
   const next = await reopenUnsaved(tab, { ...tab.file, bytes, lastModified: version.time })
-  if (next) restored.set(next, time)
+  if (next) next.restoredFrom = time
   return next
 }
 
 /**
  * Before a plain Save of a tab Restore reopened: the user confirms that the version replaces
  * the document on disk. False when declined; else the version's message, if it is a restore.
+ * The mark stays until the save has written (the save clears it).
  */
 export async function askRestoredSave(tab: Tab): Promise<string | undefined | false> {
-  const time = restored.get(tab)
+  const time = tab.restoredFrom
   if (time === undefined) return undefined
   const agreed = await askConfirm({
     title: t('versionRestore'),
     message: t('gitRestoreConfirm', { name: tab.title, time }),
     confirm: t('save'),
   })
-  if (!agreed) return false
-  restored.delete(tab)
-  return restoreMessage(time)
+  return agreed && restoreMessage(time)
 }
 
 /**

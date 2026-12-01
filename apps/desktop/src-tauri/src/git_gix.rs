@@ -28,6 +28,9 @@ const MAX_DEPTH: usize = 64;
 /// Attribute files are read up to this size, and one tree object; a larger one is refused.
 const MAX_ATTRIBUTES: u64 = 1024 * 1024;
 const MAX_TREE: u64 = 4 * 1024 * 1024;
+/// A version's note is loaded up to this size, and listed up to this many characters.
+const MAX_NOTE_BYTES: u64 = 64 * 1024;
+const MAX_NOTE_CHARS: usize = 500;
 const TOO_LARGE: &str = "The document is too large to keep its history.";
 pub const FILTERS: &str =
     "This folder's git settings convert these files with a filter or an encoding, so GladOffice does not keep their history.";
@@ -55,6 +58,10 @@ type Blob = (ObjectId, EntryKind);
 /// The repository that holds `document`, found from the document's folder (never from inside
 /// a package folder), and the document's `/` path in it.
 fn open(document: &Path) -> Result<(gix::Repository, String), String> {
+    // a link names another path in git than the one read from disk: refused
+    if std::fs::symlink_metadata(document).is_ok_and(|meta| meta.file_type().is_symlink()) {
+        return Err("The document is a link to another file; open that file to keep its history.".into());
+    }
     let start = document.parent().ok_or("The document has no folder.")?;
     let repo = gix::discover(start).map_err(err)?;
     let rel = relative(&repo, document)?;
@@ -119,9 +126,11 @@ fn working_files(document: &Path, rel: &str) -> Result<Vec<(String, PathBuf, boo
         files.push((path, file, executable(&meta)));
         Ok(())
     };
+    // only a document not written yet is empty; any other error is one
     let meta = match std::fs::symlink_metadata(document) {
         Ok(meta) => meta,
-        Err(_) => return Ok(files),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(files),
+        Err(error) => return Err(err(error)),
     };
     if meta.is_dir() {
         let mut entries = 0usize;
@@ -361,7 +370,8 @@ fn locked_index(repo: &gix::Repository) -> Result<(gix::lock::File, gix::index::
 /// The attribute files that can apply to the document: `$GIT_DIR/info/attributes` and every
 /// `.gitattributes` from the repository's root down to the document and inside it.
 fn attribute_files(repo: &gix::Repository, document: &Path, rel: &str) -> Result<Vec<PathBuf>, String> {
-    let mut files = vec![repo.git_dir().join("info").join("attributes")];
+    // git reads `info/attributes` from the common folder (shared by linked worktrees)
+    let mut files = vec![repo.common_dir().join("info").join("attributes")];
     let Some(root) = repo.workdir() else { return Ok(files) };
     files.push(root.join(".gitattributes"));
     let mut dir = root.to_path_buf();
@@ -473,7 +483,17 @@ fn note_of(repo: &gix::Repository, notes_tree: Option<&gix::Tree<'_>>, id: &str)
         None => tree.lookup_entry_by_path(format!("{}/{}", &id[..2], &id[2..])).map_err(err)?,
     };
     let Some(entry) = entry else { return Ok(None) };
-    Ok(Some(repo.find_blob(entry.object_id()).map_err(err)?.data.to_str_lossy().trim_end().to_owned()))
+    // a note written elsewhere can be any size: one over the limit is not loaded
+    if repo.find_header(entry.object_id()).map_err(err)?.size() > MAX_NOTE_BYTES {
+        return Ok(Some("…".into()));
+    }
+    let blob = repo.find_blob(entry.object_id()).map_err(err)?;
+    let text = blob.data.to_str_lossy();
+    let text = text.trim_end();
+    Ok(Some(match text.char_indices().nth(MAX_NOTE_CHARS) {
+        Some((at, _)) => format!("{}…", &text[..at]),
+        None => text.to_owned(),
+    }))
 }
 
 fn notes_tree(repo: &gix::Repository) -> Result<Option<gix::Tree<'_>>, String> {

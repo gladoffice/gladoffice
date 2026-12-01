@@ -191,13 +191,15 @@ describe('package folders in the platform', () => {
     const storage = new MemoryStorage()
     const platform = createPlatform({ storage })
     const [opened] = await platform.files.openHandles([handle])
-    const saved = await platform.files.save({
-      ...opened!,
-      bytes: zip({ mimetype: DOC, 'body.gdt': 'two\n' }),
-    })
-    const entries = platform.files.lastSaveResult(saved.id)!.entries!
-    expect(strFromU8(entries.get('body.gdt')!)).toBe('two\r\n')
-    expect(entries.get('body.gdt')).toEqual(await fsaDirectory(handle).read('body.gdt'))
+    let entries: ReadonlyMap<string, Uint8Array> | undefined
+    const saved = await platform.files.save(
+      { ...opened!, bytes: zip({ mimetype: DOC, 'body.gdt': 'two\n' }) },
+      { onEntries: (written) => (entries = written) },
+    )
+    // handed to the caller only: the save's result keeps none of them
+    expect(platform.files.lastSaveResult(saved.id)).not.toHaveProperty('entries')
+    expect(strFromU8(entries!.get('body.gdt')!)).toBe('two\r\n')
+    expect(entries!.get('body.gdt')).toEqual(await fsaDirectory(handle).read('body.gdt'))
     // a later session (a restored tab) recalls the file's handle
     const later = createPlatform({ storage })
     expect(later.files.path?.(opened!.id)).toBeUndefined()

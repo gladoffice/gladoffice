@@ -380,6 +380,56 @@ fn a_repository_that_filters_the_documents_files_is_refused_and_runs_nothing() {
 }
 
 #[test]
+fn a_linked_worktree_reads_the_shared_info_attributes() {
+    let (dir, _) = project("worktree-main");
+    let head = head(&gix::open(&dir).unwrap()).unwrap();
+    // a linked worktree, as `git worktree add` makes it
+    let tree = temp("worktree-linked");
+    let admin = dir.join(".git/worktrees/linked");
+    std::fs::create_dir_all(&admin).unwrap();
+    std::fs::write(admin.join("HEAD"), format!("{head}\n")).unwrap();
+    std::fs::write(admin.join("commondir"), "../..\n").unwrap();
+    std::fs::write(admin.join("gitdir"), format!("{}\n", tree.join(".git").display())).unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", admin.display())).unwrap();
+    let document = tree.join("notes.txt");
+    write(&document, "text\n");
+    assert!(Gix.usable(&document).is_ok());
+    // the rule is in the shared folder, not the worktree's own
+    write(&dir.join(".git/info/attributes"), "*.txt working-tree-encoding=UTF-16LE\n");
+    assert_eq!(Gix.usable(&document).unwrap_err(), FILTERS);
+    std::fs::remove_dir_all(&dir).unwrap();
+    std::fs::remove_dir_all(&tree).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn a_document_reached_through_a_link_is_refused_and_its_target_kept() {
+    let (dir, _) = project("link");
+    let drawing = dir.join("drawing.svg");
+    write(&drawing, "<svg/>");
+    Gix.commit(&drawing, "Save: drawing.svg", None).unwrap().unwrap();
+    let alias = dir.join("alias.svg");
+    std::os::unix::fs::symlink(&drawing, &alias).unwrap();
+    assert!(Gix.usable(&alias).unwrap_err().contains("link"));
+    assert!(Gix.commit(&alias, "Save", None).is_err());
+    assert!(index_paths(&dir).contains(&"drawing.svg".to_string()), "the target stays tracked");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_long_note_is_listed_short_and_a_huge_one_is_not_loaded() {
+    let (dir, document) = project("long-note");
+    let id = Gix.commit(&document, "one", None).unwrap().unwrap();
+    Gix.set_note(&document, &id, &"a".repeat(MAX_NOTE_CHARS + 10)).unwrap();
+    let note = Gix.log(&document, 1).unwrap()[0].note.clone().unwrap();
+    assert_eq!(note.chars().count(), MAX_NOTE_CHARS + 1);
+    assert!(note.ends_with('…'));
+    Gix.set_note(&document, &id, &"b".repeat(MAX_NOTE_BYTES as usize + 1)).unwrap();
+    assert_eq!(Gix.log(&document, 1).unwrap()[0].note.as_deref(), Some("…"));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
 fn a_commit_holds_the_bytes_the_save_produced() {
     // the save wrote B; another program wrote C before the commit
     let (dir, _) = project("given");

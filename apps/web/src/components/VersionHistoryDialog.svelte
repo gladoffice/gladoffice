@@ -94,11 +94,17 @@
     const row = chosen
     const path = gitPath
     const name = tab?.file?.name
-    if (!row || !('git' in row) || !path || !name || summary?.id === row.id) return
+    if (!row || !('git' in row) || !path || !name) return
+    // one commit can change several documents: the summary is the document's and the commit's
+    const id = `${path}\n${row.id}`
+    if (summary?.id === id) return
+    const settle = (text: string) => {
+      // a result for an earlier selection or document is dropped
+      if (chosen === row && gitPath === path) summary = { id, text }
+    }
     void gitShell()
       .then((git) => git.gitVersionSummary(path, name, row.git))
-      .then((text) => (summary = { id: row.id, text }))
-      .catch(() => (summary = { id: row.id, text: '' }))
+      .then(settle, () => settle(''))
   })
 
   function close(): void {
@@ -125,7 +131,7 @@
 
   const preview = (open: Tab, row: Row) =>
     'git' in row
-      ? gitFile(open, row.git).then((file) => previewFile(open, file, when.format(row.time)))
+      ? gitFile(open, row.git).then((file) => previewFile(open, file, when.format(row.time), true))
       : previewVersion(open, row.local, when.format(row.time))
   const compare = (open: Tab, row: Row) =>
     'git' in row
@@ -195,7 +201,7 @@
             {#if 'git' in row}
               <span class="version-message">{row.git.message}</span>
               {#if row.git.note}<span class="version-note">{row.git.note}</span>{/if}
-              {#if selected === row.id && summary?.id === row.id && summary.text}
+              {#if selected === row.id && summary?.id === `${gitPath}\n${row.id}` && summary.text}
                 <span class="version-note">{summary.text}</span>
               {/if}
             {/if}

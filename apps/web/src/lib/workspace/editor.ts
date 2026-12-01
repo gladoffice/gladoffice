@@ -91,7 +91,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (platform.gitFolder && tab.file)
       void import('../../git-folder/shell').then((git) => git.planGitSave(tab))
     // the file is edited in another window (shell.md, Same file in several windows)
-    if (tab.openElsewhere) tab.send({ type: 'read-only', readOnly: true })
+    if (tab.openElsewhere || tab.readOnly) tab.send({ type: 'read-only', readOnly: true })
     if (workspace.active === tab.id) tab.send({ type: 'focus' })
   } else if (data.type === 'capture-progress') {
     if (requests.get(data.requestId)?.tabId === tab.id) armCaptureTimeout(data.requestId)

@@ -420,10 +420,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       ...(handle && isDirectoryHandle(handle) ? { form: 'folder' as const } : {}),
     }
     let method: SaveResult['method']
-    let entries: Map<string, Uint8Array> | undefined
     saveOptions.onWrite?.()
     if (handle) {
-      entries = await writeTarget(handle, file.bytes)
+      const entries = await writeTarget(handle, file.bytes)
+      if (entries) saveOptions.onEntries?.(entries)
       handles.set(file.id, handle)
       method = 'file-system'
     } else {
@@ -437,7 +437,6 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       method,
       persistedLocally: false,
       ...(pickerFailed ? { pickerFailed: true as const } : {}),
-      ...(entries ? { entries } : {}),
     }
     saveResults.set(file.id, result)
     const mutations: StorageMutation[] = [

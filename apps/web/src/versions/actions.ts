@@ -31,8 +31,8 @@ export async function previewVersion(tab: Tab, entry: VersionEntry, time: string
   return previewFile(tab, await read(entry), time)
 }
 
-/** Preview of a version's file however it was read (a git folder's: git-folder.md). */
-export function previewFile(tab: Tab, file: OfficeFile, time: string): Tab {
+/** Preview of a version's file however it was read (a git folder's, read-only: git-folder.md). */
+export function previewFile(tab: Tab, file: OfficeFile, time: string, readOnly = false): Tab {
   const title = copyTitle(file.name, true, (name) => t('versionCopyName', { name, time }))
   const copy = createTab(tab.kind, { ...file, id: crypto.randomUUID(), name: title })
   copy.title = title
@@ -40,6 +40,7 @@ export function previewFile(tab: Tab, file: OfficeFile, time: string): Tab {
   copy.renamed = true
   copy.saveAsFirst = true
   copy.docKind = tab.docKind
+  copy.readOnly = readOnly
   moveTab(copy, workspace.tabs.indexOf(tab) + 1)
   return copy
 }
