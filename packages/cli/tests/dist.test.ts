@@ -27,6 +27,13 @@ describe('the built package', () => {
     expect(built.status, built.stderr).toBe(0)
   })
 
+  it('searches the shipped guide and lexicon in Chinese', () => {
+    const result = cli(['guide', 'search', '水印'], tempDir())
+    expect(result.json.detail.matches).toContainEqual(
+      expect.objectContaining({ domain: 'pdf', op: 'pdf_watermark_add' }),
+    )
+  })
+
   it('loads no CommonJS-only chunk with import(), whose named exports would be missing', () => {
     const chunks = readdirSync(dist).filter((n) => n.endsWith('.mjs'))
     const cjsOnly = chunks.filter((n) => {

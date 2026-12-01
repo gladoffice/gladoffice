@@ -139,6 +139,15 @@ export function templatesDir(): string | null {
   return firstExisting([root ? join(root, 'packages', 'templates', 'templates') : null])
 }
 
+/** The template search lexicon, copied beside a packaged CLI or read from the workspace. */
+export function searchLexiconDir(): string {
+  const bundled = join(scriptDir(), 'lexicon')
+  const root = workspaceRoot()
+  return (
+    firstExisting([bundled, root ? join(root, 'packages', 'templates', 'src') : null]) ?? bundled
+  )
+}
+
 /** The checkout's image library (docs/spec/ai.md, Outside agents, Library pictures). */
 export interface PictureLibraryFiles {
   /** the pictures (`packages/templates/assets/img`, filled by `bun run assets:fetch`) */

@@ -65,6 +65,17 @@ export const schema = {
   },
 };
 
+export const PDF_WATERMARK_TOOL = opTool(
+  'pdf_watermark_add',
+  'Add a text watermark to explicit one-based pages.',
+  {
+    pages: schema.pages(),
+    text: schema.text(),
+    opacity: { type: 'number', minimum: 0, maximum: 1, description: '0 to 1 fraction.' },
+    rotation: { type: 'number', minimum: -360, maximum: 360, description: 'Degrees.' },
+  },
+);
+
 /** Check `value` against the subset of JSON Schema the PDF catalog uses. */
 export function schemaProblem(value: unknown, rule: Schema, path = ''): string | null {
   const at = path || 'the input';

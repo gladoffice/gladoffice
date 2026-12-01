@@ -29,6 +29,7 @@ import { didYouMean } from '../suggest'
 import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
 import { stylepickDataDir } from '../resources'
 import { GUIDE_DOMAINS, STYLE_PROMPT_CHOICES } from './guide'
+import { createGuideSearch } from './guide-search'
 import { viewersGuide } from './viewers'
 import { createBriefs } from '@gladoffice/stylepick/picker/brief'
 import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
@@ -36,12 +37,54 @@ import { closestStyles, styleIds } from '../formats/style-ids'
 import { DESIGN_MD_NOTE } from '../formats/design-md'
 import { DOC_INFO_OP, docInfoEntry } from '../formats/doc-info'
 
-/** topics beyond the op groups, per domain */
-const EXTRA_TOPICS: Partial<Record<GuideDomain, string[]>> = {
-  slides: ['design', 'spec'],
-  design: ['design', 'video-motion', 'fly-through-recipes', 'check'],
-  '3d': ['recipe', 'gallery'],
+/** Long guides shared by topic browsing and keyword search. */
+const LONG_GUIDES: Partial<
+  Record<GuideDomain | 'viewers' | 'export', Record<string, () => string | Promise<string>>>
+> = {
+  slides: {
+    design: async () => (await import('@gladoffice/pipelines/slides')).SLIDES_GUIDES.design.content,
+    spec: async () => (await import('@gladoffice/pipelines/slides')).SLIDES_GUIDES.spec.content,
+  },
+  design: {
+    design: async () => (await import('@gladoffice/artboard/agent/design-guide')).DESIGN_GUIDE,
+    'video-motion': async () =>
+      (await import('@gladoffice/artboard/agent/video-motion-guide')).VIDEO_MOTION_GUIDE,
+    'video-recipes': async () =>
+      (await import('@gladoffice/artboard/agent/video-motion-guide')).VIDEO_RECIPES_GUIDE,
+    'video-explainer': async () =>
+      (await import('@gladoffice/artboard/agent/video-explainer-guide')).VIDEO_EXPLAINER_GUIDE,
+    'fly-through-recipes': async () =>
+      (await import('@gladoffice/artboard/agent/fly-through-ops')).FLY_THROUGH_GUIDE,
+    keyframes: async () =>
+      (await import('@gladoffice/artboard/agent/keyframes-guide')).keyframesGuide(),
+    check: async () =>
+      (await import('@gladoffice/artboard/agent/critic')).CRITIC_GUIDE.replace(
+        /overlay: true/,
+        '--overlay <dir> (MCP overlay)',
+      ),
+  },
+  '3d': {
+    recipe: () => sceneRecipeGuide('recipe'),
+    gallery: () => sceneRecipeGuide('gallery'),
+  },
+  viewers: { '': viewersGuide },
+  export: { '': async () => (await import('./export-run')).exportGuide() },
 }
+
+const search = createGuideSearch(() =>
+  Promise.all([
+    Promise.all(GUIDE_DOMAINS.map(loadCatalog)),
+    Promise.all(
+      ([...GUIDE_DOMAINS, 'viewers', 'export'] as const).flatMap((domain) =>
+        Object.entries(LONG_GUIDES[domain] ?? {}).map(async ([topic, read]) => ({
+          domain,
+          topic,
+          text: await read(),
+        })),
+      ),
+    ),
+  ]),
+)
 
 /**
  * Every op reference is generated from the definition the executor validates against (the pptx-ops
@@ -64,10 +107,14 @@ export const run: CommandDef['run'] = async (args, ctx) => {
 async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
   const [domain, topic] = args.positionals
   const json = flagBool(args, 'json')
+  const query = flagString(args, 'query')
+  if (domain === 'search' || query !== undefined) {
+    const result = await search(query ?? args.positionals.slice(1).join(' '))
+    return json ? result : { summary: result.summary }
+  }
   if (domain === 'style') return styleGuide(topic, args, ctx)
-  if (domain === 'viewers') return { summary: viewersGuide() }
-  // every export route (conversions.md, Export front door)
-  if (domain === 'export') return { summary: (await import('./export-run')).exportGuide() }
+  if (domain === 'viewers' || domain === 'export')
+    return { summary: await LONG_GUIDES[domain]!['']!() }
   if (flagBool(args, 'fingerprint') && (domain === undefined || isDomain(domain))) {
     return fingerprints(domain, json)
   }
@@ -84,42 +131,8 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
       },
     )
   }
-  if (domain === 'design' && topic === 'design') {
-    const { DESIGN_GUIDE } = await import('@gladoffice/artboard/agent/design-guide')
-    return { summary: DESIGN_GUIDE }
-  }
-  if (domain === 'design' && topic === 'video-motion') {
-    const { VIDEO_MOTION_GUIDE } = await import('@gladoffice/artboard/agent/video-motion-guide')
-    return { summary: VIDEO_MOTION_GUIDE }
-  }
-  if (domain === 'design' && topic === 'video-recipes') {
-    const { VIDEO_RECIPES_GUIDE } = await import('@gladoffice/artboard/agent/video-motion-guide')
-    return { summary: VIDEO_RECIPES_GUIDE }
-  }
-  if (domain === 'design' && topic === 'video-explainer') {
-    const { VIDEO_EXPLAINER_GUIDE } =
-      await import('@gladoffice/artboard/agent/video-explainer-guide')
-    return { summary: VIDEO_EXPLAINER_GUIDE }
-  }
-  if (domain === 'design' && topic === 'fly-through-recipes') {
-    const { FLY_THROUGH_GUIDE } = await import('@gladoffice/artboard/agent/fly-through-ops')
-    return { summary: FLY_THROUGH_GUIDE }
-  }
-  if (domain === 'design' && topic === 'keyframes') {
-    const { keyframesGuide } = await import('@gladoffice/artboard/agent/keyframes-guide')
-    return { summary: keyframesGuide() }
-  }
-  if (domain === 'design' && topic === 'check') {
-    const { CRITIC_GUIDE } = await import('@gladoffice/artboard/agent/critic')
-    return { summary: CRITIC_GUIDE.replace(/overlay: true/, '--overlay <dir> (MCP overlay)') }
-  }
-  if (domain === '3d' && (topic === 'recipe' || topic === 'gallery')) {
-    return { summary: await sceneRecipeGuide(topic) }
-  }
-  if (domain === 'slides' && (topic === 'design' || topic === 'spec')) {
-    const { SLIDES_GUIDES } = await import('@gladoffice/pipelines/slides')
-    return { summary: SLIDES_GUIDES[topic].content }
-  }
+  const guides = LONG_GUIDES[domain]
+  if (topic && guides && Object.hasOwn(guides, topic)) return { summary: await guides[topic]!() }
   const { catalog, text } = await load(domain, topic, flagBool(args, 'index'))
   if (!topic) return { summary: text(), ...(json ? { detail: { ...catalog } } : {}) }
   const group = catalog.groups.find((g) => g.name === topic)
@@ -167,12 +180,15 @@ async function guideIndex(json: boolean, env: NodeJS.ProcessEnv): Promise<Comman
   const lines = [
     api.featuresLine(features),
     "Guides: `gladoffice guide <domain>` lists a domain's groups and ops; `gladoffice guide <domain> <group>` prints the group's fields and examples; `gladoffice guide <domain> <op>` one op.",
+    'Search across guides with <!-- cli -->`gladoffice guide search "<words>"`<!-- /cli --><!-- mcp -->`guide` with `query`<!-- /mcp -->.',
   ]
   const groups: Record<string, string[]> = {}
   for (const d of GUIDE_DOMAINS) {
     groups[d] = (await load(d, undefined, false)).catalog.groups.map((g) => g.name)
-    const extra = EXTRA_TOPICS[d]
-    lines.push(`  ${d}: ${groups[d]!.join(', ')}${extra ? `; also ${extra.join(', ')}` : ''}`)
+    const extra = Object.keys(LONG_GUIDES[d] ?? {})
+    lines.push(
+      `  ${d}: ${groups[d]!.join(', ')}${extra.length ? `; also ${extra.join(', ')}` : ''}`,
+    )
   }
   lines.push(
     '  viewers: the read commands for e-books, email, notebooks, calendars and contacts, archives, fonts, paged documents and CAD drawings',

@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, it } from 'vitest'
+import { run } from './helpers'
+
+async function search(query: string) {
+  const result = await run(['guide', 'search', query, '--json'])
+  expect(result.code, result.stdout).toBe(0)
+  return result.json().detail
+}
+
+it('finds the PDF watermark op in English and Chinese and opens its guide', async () => {
+  for (const query of ['watermark', '水印', 'filigrane']) {
+    const { matches } = await search(query)
+    expect(matches).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          domain: 'pdf',
+          group: 'decoration',
+          op: 'pdf_watermark_add',
+          summary: expect.stringMatching(/^[^\n]+$/),
+          guide: 'guide("pdf", "pdf_watermark_add")',
+        }),
+      ]),
+    )
+  }
+  const entry = await run(['guide', 'pdf', 'pdf_watermark_add', '--json'])
+  expect(entry.code, entry.stdout).toBe(0)
+  expect(entry.json().detail).toMatchObject({ op: 'pdf_watermark_add', available: false })
+
+  const { matches } = await search('watermark')
+  expect(matches).toContainEqual(
+    expect.objectContaining({ group: 'content', op: null, guide: 'guide("docs", "content")' }),
+  )
+  expect(matches).not.toContainEqual(expect.objectContaining({ op: 'insertContent' }))
+  const plain = await run(['guide', 'search', 'watermark'])
+  expect(plain.stdout).toContain('guide("pdf", "pdf_watermark_add")')
+  expect(plain.stdout).not.toContain('matches:')
+})
+
+it('finds both Sheets AutoFit ops first', async () => {
+  const { matches } = await search('autofit')
+  expect(matches.slice(0, 2)).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ domain: 'sheets', op: 'autofitRowHeight' }),
+      expect.objectContaining({ domain: 'sheets', op: 'autofitColWidth' }),
+    ]),
+  )
+})
+
+it('ranks name and group prefixes before guide text and returns at most ten matches', async () => {
+  const { matches } = await search('AdD')
+  expect(matches).toHaveLength(10)
+  expect(matches.every((match: { op: string }) => match.op.toLowerCase().startsWith('add'))).toBe(
+    true,
+  )
+  expect((await search('decorat')).matches[0]).toMatchObject({
+    domain: 'pdf',
+    group: 'decoration',
+  })
+})
+
+it('finds fields, examples and long topics', async () => {
+  expect((await search('counterclockwise degrees')).matches).toContainEqual(
+    expect.objectContaining({ op: 'pdf_pages_rotate' }),
+  )
+  expect((await search('Lovelace')).matches).toContainEqual(
+    expect.objectContaining({ op: 'pdf_fields_set' }),
+  )
+  expect((await search('single-shot explainer')).matches).toContainEqual(
+    expect.objectContaining({
+      domain: 'design',
+      op: null,
+      guide: 'guide("design", "video-explainer")',
+    }),
+  )
+  expect((await search('调色板')).matches).toContainEqual(
+    expect.objectContaining({ domain: 'design' }),
+  )
+})
+
+it('returns an empty result with a hint to run guide without arguments', async () => {
+  expect(await search('gladofficexylophonenever')).toEqual({
+    matches: [],
+    hint: expect.stringContaining('guide()'),
+  })
+  const result = await run(['guide', 'search', 'gladofficexylophonenever'])
+  expect(result.stdout).toContain('guide()')
+})

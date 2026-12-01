@@ -367,6 +367,15 @@ describe('mcp server', () => {
     return { isError: r.isError === true, content, text, json: () => JSON.parse(text) }
   }
 
+  it('searches with guide query and opens the returned topic', async () => {
+    const result = await call('guide', { query: '水印' })
+    expect(result.isError).toBe(false)
+    expect(result.text).toContain('guide("pdf", "pdf_watermark_add")')
+    const entry = await call('guide', { domain: 'pdf', topic: 'pdf_watermark_add' })
+    expect(entry.isError).toBe(false)
+    expect(entry.text).toContain('Add a text watermark')
+  })
+
   it('lists the command tools and the deck tools with schemas', async () => {
     const { tools } = await client.listTools()
     const names = tools.map((t) => t.name)

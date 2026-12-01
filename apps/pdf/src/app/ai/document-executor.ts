@@ -14,6 +14,7 @@ import { FIELD_FLAG, readFields } from '@/engine/pdfium/forms';
 import type { Rect } from '@/engine/pdfium/links';
 import { preparePdfPageOperation } from './page-operation-catalog';
 import { fieldFillProblem, PDF_FIELDS_SET_TOOL } from './form-fill';
+import { PDF_WATERMARK_TOOL } from './op-schema';
 import { PdfAgentFailure, type PdfAgentPermissions } from './page-executor';
 
 type PdfMetadataKey = 'title' | 'author' | 'subject' | 'keywords' | 'creator';
@@ -99,18 +100,7 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
     'read',
     {},
   ),
-  tool(
-    'pdf_watermark_add',
-    'Add a text watermark to explicit one-based pages through the normal watermark authority.',
-    'modify',
-    'source-edit',
-    {
-      pages,
-      text: contents,
-      opacity: { type: 'number', minimum: 0, maximum: 1 },
-      rotation: { type: 'number', minimum: -360, maximum: 360 },
-    },
-  ),
+  { tool: PDF_WATERMARK_TOOL, permission: 'modify', effect: 'source-edit' },
   tool(
     'pdf_header_footer_add',
     'Add centered header and footer text to explicit one-based pages. Supports normal page macros.',

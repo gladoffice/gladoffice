@@ -7,6 +7,7 @@
  * write files where the app opens tabs.
  */
 import type { AgentToolDef } from '@gladoffice/platform';
+import { isLang } from '@gladoffice/i18n';
 import { signatureOf, type JsonSchema, type OpCatalogBody } from '@gladoffice/platform/op-catalog';
 import {
   PDF_FIELDS_FLATTEN_TOOL,
@@ -14,6 +15,7 @@ import {
   PDF_FIELDS_SET_TOOL,
 } from '../app/ai/form-fill';
 import { PDF_PAGE_TOOL_CATALOG } from '../app/ai/page-operation-catalog';
+import { PDF_WATERMARK_TOOL } from '../app/ai/op-schema';
 import {
   MAX_OUTPUTS,
   PDF_PAGES_EXTRACT_TOOL,
@@ -171,6 +173,15 @@ export function pdfOpCatalogBody(): OpCatalogBody {
     }),
   };
   return body;
+}
+
+/** An editor-only op the outside guide documents and the exact label the PDF editor uses. */
+export { PDF_WATERMARK_TOOL };
+
+export async function pdfWatermarkLabel(lang: string): Promise<string | undefined> {
+  if (!isLang(lang) || lang === 'en') return undefined;
+  const { default: labels } = await import(`../locales/${lang}.ts`);
+  return labels['ribbon.layout.watermark'];
 }
 
 /** One op's usage line, as a rejection gives it. */

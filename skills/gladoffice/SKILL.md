@@ -2,7 +2,7 @@
 name: gladoffice
 description: Create, convert, read and edit documents locally with the gladoffice command line (npx gladoffice). Build a new presentation (pptx) from a brief through a checked outline and per-page spec, a new spreadsheet (xlsx) from CSV or JSON data with formulas, a new Word document (docx) from Markdown or HTML, or a GladOffice design (.glad: posters, social posts, web and app screens, slides) from a template or a blank size, or a song (.gladmusic) rendered to WAV or MP3; convert between pdf, docx, xlsx, pptx, md, html and csv; read the structure and text of an existing file (including the user's own docx / xlsx / pptx / pdf as source material) and apply structured edits to it, plus line and diff edits to plain text files; or work in the document the user has open in the GladOffice app (gladoffice live). Use whenever the user asks for a slide deck, presentation, spreadsheet, workbook, report, Word document, design file or any real Office file, a format conversion, or a rewrite of part of an existing document. Everything runs on this machine.
 metadata:
-  version: 4.0.17
+  version: 4.0.18
   api: 1
 ---
 
@@ -23,6 +23,9 @@ Every edit, in every format, is the same four steps:
 2. **Apply**: `gladoffice guide <domain>` for the op fields, write the ops JSON, `gladoffice <domain> apply <file> --ops ops.json --json` (`--dry-run` first for a large batch).
 3. **Check**: `gladoffice <domain> check <file> --json` (`slides audit` for decks); fix what it finds with another apply. In CI, `--fail-on error|warning|info` makes any checker exit 5 when a finding reaches that level.
 4. **Re-read**: `gladoffice <domain> read` again and confirm the result says what you meant before you report it. Ids and indexes may have changed: never reuse them from step 1 for a second batch.
+
+When you know what you want to do, run `gladoffice guide search "<words>"` or call the MCP `guide` tool with `{ "query": "<words>" }`. Search covers op names, fields, examples and long guide topics across domains, including translated terms such as `水印`. Follow a result's `guide(domain, topic)` call or run `gladoffice guide <domain> <topic>` to read it. Use `--json` on the CLI for `detail.matches`. If nothing matches, call `guide()` or run `gladoffice guide`.
+The CLI also accepts `gladoffice guide --query "<words>"`.
 
 The domains are `docs` (.docx, and .gladdoc, a Word document kept in git as text files: `convert report.docx --to gladdoc [--folder]`; merges are plain git, a conflict resolved in the `.gdt` lines, then `gladoffice gladdoc check`), `sheet` (.xlsx, and .gladsheet, a workbook kept in git as text files: `convert book.xlsx --to gladsheet [--folder]`; merges are plain git, a conflict resolved in the `.gst` lines, then `gladoffice gladsheet check`, whose review issues name the rows and formulas to check before `--reviewed` clears them), `slides` (.pptx), `design` (.glad, a ZIP package, or a `.glad` folder of its entries that every command takes alike and writes back as a folder: change it with the design commands, never as text; `design unpack <file.glad> <folder>` and `design pack <folder> <file.glad>` turn one form into the other), `music` (.gladmusic), `svg` (SVG drawings and animations, .svg; no `check`), `audio` (.wav, .flac, .mp3, .m4a, .ogg) and `text` (any plain text file).
 

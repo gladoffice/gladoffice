@@ -391,8 +391,9 @@ on a file:
 - **Encrypted** sources take `--password`; edits keep the encryption, and a signed
   source is saved incrementally, as in the app. Reorder refuses an encrypted source, as
   the app's Reorder does.
-- **Not here** (Beta): OCR, redaction, annotations, watermarks and the other in-app ops;
-  the guide lists only the ops above (`guide pdf`, `guide("pdf", <group>)`).
+- **Editor-only.** OCR, redaction, annotations, watermarks and the other in-app ops
+  require the PDF editor. `guide pdf pdf_watermark_add` documents the text watermark
+  op and marks it as editor-only.
 
 Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-headless-parity.test.ts`):
 

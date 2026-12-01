@@ -167,6 +167,7 @@ const bravura = (file) =>
 function assets() {
   const require = createRequire(join(here, 'package.json'))
   const ttsRequire = createRequire(join(repo, 'packages/tts/package.json'))
+  const templates = join(repo, 'packages/templates/src')
   return [
     [require.resolve('@embedpdf/pdfium/pdfium.wasm'), 'pdfium.wasm'],
     ...['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm'].map((name) => [
@@ -210,6 +211,10 @@ function assets() {
     [join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'],
     // the template library's licence (MIT): the bundle carries its validator and catalogue
     [join(repo, 'packages/templates/LICENSE'), 'LICENSE-MIT'],
+    [join(templates, 'lexicon-shards.json'), 'lexicon/lexicon-shards.json'],
+    ...readdirSync(join(templates, 'search'))
+      .filter((name) => name.startsWith('lexicon.'))
+      .map((name) => [join(templates, 'search', name), `lexicon/search/${name}`]),
     [join(repo, 'NOTICE'), 'NOTICE'],
   ]
 }

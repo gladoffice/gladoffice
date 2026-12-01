@@ -328,9 +328,10 @@
         "kind": "value",
         "lang": "value",
         "prompt": "switch",
+        "query": "value",
         "surface": "value"
       },
-      "usage": "guide [<slides|docs|sheets|design|text|music|svg|audio|image|pdf|viewers|export> [<group>|<op>|<topic>]] [--index] [--fingerprint] | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]"
+      "usage": "guide [<slides|docs|sheets|design|text|music|svg|audio|image|pdf|viewers|export> [<group>|<op>|<topic>]] [--index] [--fingerprint] | guide search \"<words>\" | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]"
     },
     "image": {
       "options": {
@@ -16843,6 +16844,39 @@
           }
         },
         "group": "page-files"
+      },
+      "pdf_watermark_add": {
+        "fields": {
+          "opacity": {
+            "maximum": 1,
+            "minimum": 0,
+            "required": true,
+            "type": "number",
+            "unit": "fraction"
+          },
+          "pages": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "rotation": {
+            "maximum": 360,
+            "minimum": -360,
+            "required": true,
+            "type": "number"
+          },
+          "text": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "decoration",
+        "needs": "app"
       }
     },
     "sheets": {
@@ -26199,6 +26233,9 @@
         },
         "index": {
           "type": "boolean"
+        },
+        "query": {
+          "type": "string"
         },
         "topic": {
           "type": "string"
