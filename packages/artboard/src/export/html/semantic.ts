@@ -10,6 +10,7 @@ import type {
   CanvasElement,
   GradientFill,
   GroupElement,
+  InteractionStates,
   LayoutOverride,
   MotionPolicy,
   Page,
@@ -23,6 +24,8 @@ import { isGradient } from '../../utils/fills'
 import { strokeDash } from '../../utils/outline'
 import { isPlainShadow } from '../../utils/shadow'
 import { shaderLook } from '../../animation/shader-still'
+import { cleanStates } from '../../utils/states'
+import { hoverRules, type Kind } from './states'
 
 type Decls = Record<string, string>
 
@@ -128,25 +131,6 @@ const css = (d: Decls) =>
     .map(([k, v]) => `${k}:${v}`)
     .join(';')
 
-/** the hover kinds: text links, links on a run of text, buttons, pictures and cards */
-type Kind = 'ht' | 'hr' | 'hb' | 'hc'
-
-/**
- * The hover rules of the kinds `k` names (a selector per kind). Moving: a picture or a card
- * lifts 3 px and the button tint fades in over 160 ms; still: nothing moves (a card
- * brightens instead) and every change is at once.
- */
-const hoverRules = (k: (kind: Kind) => string, still: boolean) => `
-${k('ht')}:is(:hover,:focus-visible) [style*="text-decoration"]{text-decoration-line:underline!important;text-decoration-thickness:.07em!important;text-underline-offset:.2em!important}
-${k('hr')}:is(:hover,:focus-visible),${k('hr')}:is(:hover,:focus-visible) *{text-decoration-line:underline!important;text-decoration-thickness:.07em!important;text-underline-offset:.2em!important}
-${k('hb')}::before{content:"";position:absolute;inset:0;border-radius:inherit;background:oklch(from var(--gl-ink,currentColor) clamp(0, calc((0.56 - l) * 1000), 1) 0 h);opacity:0;transition:${still ? 'none' : 'opacity .16s'};pointer-events:none}
-${k('hb')}:is(:hover,:focus-visible)::before{opacity:.12}
-${
-  still
-    ? `${k('hc')}{transition:none}${k('hc')}:is(:hover,:focus-visible,:has(.gl-stretch:focus-visible)){translate:none;filter:brightness(1.08)}`
-    : `${k('hc')}{transition:translate .2s cubic-bezier(.2,.7,.3,1)}${k('hc')}:is(:hover,:focus-visible,:has(.gl-stretch:focus-visible)){translate:0 -3px}`
-}
-`
 /** a link with no hover of its own: `gl-<kind>` */
 const plain = (kind: Kind) => `.gl-${kind}`
 /** both: a link with no hover of its own, and one whose own hover does not play (`gl-o<kind>`) */
@@ -163,14 +147,17 @@ const both = (kind: Kind) => `:is(.gl-${kind},.gl-o${kind})`
  * reduced motion under `system` and `hover-only` (whose hovers move as designed otherwise),
  * never under `always`. Without motion
  * hovers stay: nothing moves, a card brightens instead of lifting, changes are at once.
+ * `states`: the hover and press numbers of the document's style (`doc.design.states`,
+ * stylepick.md 5.8.8), clamped; absent, the defaults.
  */
-export function linkCss(policy?: MotionPolicy): string {
+export function linkCss(policy?: MotionPolicy, states?: InteractionStates): string {
+  const st = cleanStates(states)
   const rules =
     policy === 'never'
-      ? hoverRules(both, true)
+      ? hoverRules(both, true, st)
       : policy === 'always'
-        ? hoverRules(plain, false)
-        : `${hoverRules(plain, false)}@media (prefers-reduced-motion:reduce){${hoverRules(both, true)}}`
+        ? hoverRules(plain, false, st)
+        : `${hoverRules(plain, false, st)}@media (prefers-reduced-motion:reduce){${hoverRules(both, true, st)}}`
   return `${rules}button.gl-btn{appearance:none;border:0;margin:0;padding:0;background:none;font:inherit;color:inherit;text-align:inherit;cursor:pointer}
 [data-gl-card]{position:relative!important;isolation:isolate}
 :is(.gl-stretch,.gl-thru,.gl-thru>.al-in,[data-gl-card]>.al-in){position:static!important}
@@ -539,6 +526,16 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
   const hovered = (timeline.hover ?? [])
     .filter((s) => s.effect !== 'tap-press')
     .flatMap((s) => [s.id, ...(s.on ?? [])].map(to))
+  // a link or card with a press of its own (`gl-np`) plays only that press, not the default
+  // one (website-app.md, Hover and press in the style's numbers)
+  const pressedIds = (timeline.hover ?? [])
+    .filter((s) => s.effect === 'tap-press')
+    .flatMap((s) => [s.id, ...(s.on ?? [])].map(to))
+  const ownPress = (n: HTMLElement) =>
+    pressedIds.some((h) => {
+      const x = nodes.get(h)
+      return !!x && (x === n || n.contains(x) || listen.get(h) === n.getAttribute('data-el-id'))
+    })
   for (const a of Array.from(root.querySelectorAll<HTMLElement>(ACTIVE))) {
     // a link on a run of text (a mail or phone address in a sentence): underlined, unless its
     // text has a hover of its own
@@ -560,7 +557,10 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
       const n = nodes.get(h)
       return !!n && (n === a || a.contains(n) || listen.get(h) === id)
     })
-    const mark = (kind: Kind) => a.classList.add(own ? `gl-o${kind}` : `gl-${kind}`)
+    const mark = (kind: Kind) => {
+      a.classList.add(own ? `gl-o${kind}` : `gl-${kind}`)
+      if (ownPress(a)) a.classList.add('gl-np')
+    }
     if (a.tagName === 'BUTTON') {
       mark('hb')
       continue
@@ -648,6 +648,7 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     if (!card || !link) continue
     const mine = hovered.some((h) => h === cid || card.contains(nodes.get(h) ?? null))
     card.classList.add(mine ? 'gl-ohc' : 'gl-hc')
+    if (ownPress(card)) card.classList.add('gl-np')
     // the stretched link's own default stays a text's underline; a picture's lift is the card's
     link.classList.remove('gl-hc', 'gl-ohc')
   }

@@ -18,6 +18,7 @@ import { DESIGN_ITEMS } from '../src/engine/design'
 import { resolveStyle, restyle } from '../src/engine/resolve'
 import { hexToOklch } from '../src/core/color'
 import { rolesOf } from '../src/engine/scheme'
+import { statesOf } from '../src/engine/states'
 
 const ROOT = join(import.meta.dirname, '..', '..')
 const readDoc = (path: string, kind?: DocKind): ArtboardDocument => {
@@ -105,6 +106,7 @@ describe('applyStyle', () => {
     expect(restyle(doc, bauhaus).doc.design).toEqual({
       items: Object.fromEntries(DESIGN_ITEMS.map((item) => [item, bauhaus.items[item]])),
       version: bauhaus.version,
+      states: statesOf(bauhaus.items.motion, bauhaus.values.motion, bauhaus.values.shapes),
     })
     expect(restyle(doc, bauhaus, { photoColour: true }).doc.design?.photoColour).toBe(true)
   })

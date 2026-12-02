@@ -280,6 +280,41 @@ clamp(0, calc((0.56 - l) * 1000), 1) 0 h)`: a label that reads better on white, 
       always, under reduced motion when the viewer's system decides, never under `always`.
       Without motion nothing moves and nothing fades: the tint and the underline are there at
       once, a card or picture brightens (`filter: brightness(1.08)`) instead of lifting.
+    - **Hover and press in the style's numbers** (owner request, 2026-12-02; stylepick.md
+      5.8.8, Interaction states). The default hovers take their numbers from
+      `doc.design.states` (`linkCss(policy, states)`, `export/html/states.ts`): the button
+      tint (`hover.tint`, 12 % by default), the card and picture lift (`hover.lift`, 3 px) and
+      the soft drop shadow it casts (`hover.shadow`, a `drop-shadow` blur in px, none by
+      default; `rgb(0 0 0 / .16)`, which reads in both schemes), over `hover.duration` ms with
+      `hover.easing`. A press (`:active` while hovered or focused, so it outranks the hover)
+      deepens a button's tint to `press.tint` and moves cards and pictures to `press.lift`
+      (negative sinks below rest); a button never rises, it sinks by a negative `press.lift`
+      and otherwise stays still, over `press.duration` ms with
+      `press.easing`. Without `states` the numbers are the `smooth` row (12 %, 3 px, 200 ms,
+      `cubic-bezier(.2,.7,.3,1)`; press 20 %, 1 px, 100 ms, `ease-out`). Still rules
+      (reduced motion, `never`) are as above: no lift, no shadow, no press movement, no
+      transition, the tints kept; their press rules are as specific as the moving ones and
+      come after them. The pointer lift and its shadow wait for a device that hovers
+      (`@media (hover:hover)`), so a tap on a phone does not leave a card lifted; keyboard
+      focus lifts on any device, and the press is outside the query. The still brightening
+      waits for the same query (focus brightens on any device), so a tap leaves no card bright. Each number is clamped
+      (tint 0–0.4, lift −12–24, shadow 0–48, duration 0–1000); an easing is kept only as a
+      keyword, `cubic-bezier()` with both x in 0–1, or `steps()` of 1–999 (2 or more with
+      `jump-none`), at most 64 characters, checked by length first and then by a pattern that
+      reads each number once (`isEasing`, `utils/states.ts`); anything else falls back to the
+      default, so a file cannot write CSS of its own. **Which press wins:** a link or card
+      with a press of its own (`tap-press`, on it, on what it holds, or listening on it) is
+      marked `gl-np` and plays only its own press: the default press (tint and movement)
+      skips it; its default hover stays (a press is not a hover, below). Exported CSS only:
+      no script measures or moves anything. Acceptance
+      (`packages/artboard/src/export/html/states.test.ts`): `without states the hovers keep
+the default numbers`, `the style's numbers reach the hover and press rules`, `a press
+outranks the hover`, `a press that does not move leaves a button still`, `reduced motion
+keeps the tints and drops every movement`, `the still brightening waits for a device that
+hovers, focus brightens everywhere`, `under never only the still rules are written`,
+      `an easing that is not a timing function falls back`, `a long easing is refused at once`,
+      `numbers out of range are clamped`; `semantic.test.ts`: `a link with a press of its own
+plays only its own press`.
     - **A press is not a hover** (QA scan 3, E1, 2026-11-03). A press (`tap-press`, the apps'
       buttons and tab bars) plays on pointer down only, so a link whose only effect is a press
       still gets its kind's default hover. A press on a box holding links to one place (a

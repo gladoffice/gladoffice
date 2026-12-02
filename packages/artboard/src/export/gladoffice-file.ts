@@ -39,6 +39,7 @@ import { sanitizeFilters } from '../utils/image-filters'
 import { keepGrain } from '../textures/grain'
 import { keepWebsite } from './glad-semantics'
 import { SHADOW_ALIGNS } from '../utils/shadow'
+import { isInteractionStates } from '../utils/states'
 import { THEME_SLOTS } from '../utils/theme'
 import { TABLE_STYLES } from '../utils/table'
 import { isViewBox } from '../utils/generated'
@@ -958,6 +959,10 @@ function sanitizeExtras(doc: ArtboardDocument) {
       )
     if (!ok) delete (raw.design as Record<string, unknown>).imported
   }
+  // hover and press in the style's numbers (stylepick.md 5.8.8); out of range: dropped
+  const states = (raw.design as Record<string, unknown> | undefined)?.states
+  if (states !== undefined && !isInteractionStates(states))
+    delete (raw.design as Record<string, unknown>).states
   // the deck's theme: every colour slot and both fonts, or none
   if (raw.theme !== undefined) {
     const th = raw.theme as Record<string, unknown> | null

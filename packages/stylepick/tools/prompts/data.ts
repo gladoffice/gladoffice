@@ -217,13 +217,22 @@ function designFacts(
   density: string,
   nameOf: (o: { name: Record<string, string> }) => string,
 ): PromptDesign {
-  const shapeId = d.shapes.find((id) =>
-    RECT_MASKS.includes((options('shapes').get(id)!.values as ShapeValues).mask),
-  )
+  // an option with radii gives the components their corners whatever its picture mask
+  const shapeId = d.shapes.find((id) => {
+    const v = options('shapes').get(id)!.values as ShapeValues
+    return RECT_MASKS.includes(v.mask) || !!v.radii
+  })
   const S: ShapeValues = shapeId
     ? (options('shapes').get(shapeId)!.values as ShapeValues)
     : { radius: 0, mask: 'none' }
   const texture = options('texture').get(d.texture[0]!)!
+  // the roles whose corner the recipes would not draw anyway (8.1): square controls on a
+  // square option and pill controls on a pill one need no token of their own
+  const same = (r: string, n: number) =>
+    (n === 0 && S.radius === 0) || (n >= 0.5 && S.mask === 'pill' && r !== 'card')
+  const radii = Object.fromEntries(
+    Object.entries(S.radii ?? {}).filter(([r, n]) => r !== 'image' && !same(r, n)),
+  )
   return {
     density: density as PromptDesign['density'],
     weights: {
@@ -239,6 +248,7 @@ function designFacts(
       ...(S.glow ? { glow: S.glow } : {}),
       ...(S.outline ? { outline: S.outline } : {}),
       ...(shapeId === 'glass' ? { glass: true } : {}),
+      ...(Object.keys(radii).length ? { radii } : {}),
     },
     ...(texture.id !== 'none' ? { texture: nameOf(texture) } : {}),
   }

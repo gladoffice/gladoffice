@@ -3908,6 +3908,74 @@
                   }
                 }
               }
+            },
+            "states": {
+              "type": "object",
+              "required": ["hover", "press"],
+              "properties": {
+                "hover": {
+                  "type": "object",
+                  "required": ["tint", "lift", "shadow", "duration", "easing"],
+                  "properties": {
+                    "tint": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.4
+                    },
+                    "lift": {
+                      "type": "number",
+                      "minimum": -12,
+                      "maximum": 24
+                    },
+                    "shadow": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 48
+                    },
+                    "duration": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "easing": {
+                      "type": "string",
+                      "pattern": "^(?:linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|1(?:\\.0+)?|\\.\\d+)\\s*,\\s*-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)\\s*,\\s*(?:0(?:\\.\\d+)?|1(?:\\.0+)?|\\.\\d+)\\s*,\\s*-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)\\s*\\)|steps\\(\\s*(?:[1-9]\\d{0,2}(?:\\s*,\\s*(?:start|end|jump-start|jump-end|jump-both))?|(?:[2-9]|[1-9]\\d{1,2})\\s*,\\s*jump-none)\\s*\\))$",
+                      "maxLength": 64
+                    }
+                  }
+                },
+                "press": {
+                  "type": "object",
+                  "required": ["tint", "lift", "shadow", "duration", "easing"],
+                  "properties": {
+                    "tint": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.4
+                    },
+                    "lift": {
+                      "type": "number",
+                      "minimum": -12,
+                      "maximum": 24
+                    },
+                    "shadow": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 48
+                    },
+                    "duration": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "easing": {
+                      "type": "string",
+                      "pattern": "^(?:linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|1(?:\\.0+)?|\\.\\d+)\\s*,\\s*-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)\\s*,\\s*(?:0(?:\\.\\d+)?|1(?:\\.0+)?|\\.\\d+)\\s*,\\s*-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)\\s*\\)|steps\\(\\s*(?:[1-9]\\d{0,2}(?:\\s*,\\s*(?:start|end|jump-start|jump-end|jump-both))?|(?:[2-9]|[1-9]\\d{1,2})\\s*,\\s*jump-none)\\s*\\))$",
+                      "maxLength": 64
+                    }
+                  }
+                }
+              }
             }
           }
         },
@@ -9010,6 +9078,20 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
               "examples": ["corner", "divider", "sticker", "edge", "frame"]
+            },
+            "plateCorners": {
+              "type": "object",
+              "required": ["shapeId"],
+              "properties": {
+                "shapeId": {
+                  "enum": ["rect", "rounded-rect", "pill"]
+                },
+                "adj": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 50000
+                }
+              }
             },
             "role": {
               "type": "string",

@@ -43,7 +43,7 @@ Type scale: each size 1.333 times the one below.
 
 ## Linien, Formen und Bilder
 - Linien: Heavy (8 px starke Linien)
-- Formen und Bildrahmen: Star (Bilder in dieser Form zugeschnitten)
+- Formen und Bildrahmen: Circle (Bilder in dieser Form zugeschnitten)
 - Fotobearbeitung: Risograph
 - Symbole: Filled in colour (Phosphor, fill)
 
@@ -113,7 +113,7 @@ Type scale: each size 1.333 times the one below.
 
 ## 線條、圖案和圖片
 - 線條：Heavy（寬8px的分隔線）
-- 圖案和圖片框：Star（圖片按此圖案裁切）
+- 圖案和圖片框：Circle（圖片按此圖案裁切）
 - 照片處理：Risograph
 - 圖示：Filled in colour（Phosphor, fill）
 
@@ -153,23 +153,23 @@ If you can preview or render your result, look at it and fix anything that break
 exports[`style prompt output > new prompt languages keep their output across every purpose, kind and option 1`] = `
 {
   "ar ink-wash": "138107661131ee59",
-  "ar memphis": "289f39c5a37ca286",
+  "ar memphis": "26e6fe9ddd3b5437",
   "ar pixel-8bit": "13481c96f62c8bf1",
   "ar prof-record-label": "b592deeefd87322b",
   "de ink-wash": "1f141625b229f6fc",
-  "de memphis": "f46ceb894e1d5533",
+  "de memphis": "d93b1a4fee9f55fa",
   "de pixel-8bit": "3802810bedb81497",
   "de prof-record-label": "30f5df8b75950d76",
   "ru ink-wash": "217a84f1130a359a",
-  "ru memphis": "589c3e13fef3adac",
+  "ru memphis": "e52622164497fc1d",
   "ru pixel-8bit": "7d96f79a01e058c9",
   "ru prof-record-label": "df2a997a64f1e37e",
   "th ink-wash": "0d4bf4edf1cde7aa",
-  "th memphis": "9776a2bd1264b597",
+  "th memphis": "e724f660271a14dc",
   "th pixel-8bit": "9639b8e3f72bd95f",
   "th prof-record-label": "2dcce2e1886f6a8b",
   "zh-TW ink-wash": "2b7db132baab0d1f",
-  "zh-TW memphis": "b06ba5f4e348646c",
+  "zh-TW memphis": "62a9e1768def206d",
   "zh-TW pixel-8bit": "4e6535d54f578f68",
   "zh-TW prof-record-label": "20b98174ee4df935",
 }

@@ -1686,8 +1686,8 @@
         "why": "An asymmetric grid, strong diagonal and generous empty paper are explicit requirements."
       },
       "shapes": {
-        "to": "square",
-        "why": "Flat square geometry removes shadows expressly excluded by the style."
+        "to": "circle-frame",
+        "why": "Round picture medallions on square cards with pill controls, flat and without the shadows the style excludes (owner, 2026-12-02)."
       },
       "texture": {
         "to": "none",
@@ -3646,6 +3646,10 @@
       "photos": {
         "to": "noir",
         "why": "Contrasting grayscale retains photographic midtones that binary thresholding destroys."
+      },
+      "shapes": {
+        "to": "hard-offset",
+        "why": "Square blocks, square controls and hard printed shadows suit constructed poster geometry better than diamond crops (2026-12-02)."
       },
       "texture": {
         "to": "none",
@@ -12600,6 +12604,10 @@
       "photos": {
         "to": "risograph",
         "why": "Palette-based duotones echo clashing colors without cinematic photographic contrast."
+      },
+      "shapes": {
+        "to": "circle-frame",
+        "why": "Circle pictures, square cards and pill controls give the playful round-and-square geometry without star crops (2026-12-02)."
       }
     },
     "mesopotamian": {

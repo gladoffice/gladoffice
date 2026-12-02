@@ -358,7 +358,7 @@ export function buildHtmlFiles(
           (doc.motion?.policy === 'always' ? '' : FLOW_REDUCED_MOTION_CSS) +
           f.css +
           (hive.css ? `\n${hive.css}` : '') +
-          linkCss(doc.motion?.policy)
+          linkCss(doc.motion?.policy, doc.design?.states)
       } else if (flow)
         markups[i] = responsiveMarkup(p, doc.width, pageHeight(doc, p), markups[i]!, {
           rtl: language.dir === 'rtl',

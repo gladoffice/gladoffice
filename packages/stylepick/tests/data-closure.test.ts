@@ -6,11 +6,12 @@ import { dirname, join, relative, sep } from 'node:path'
 import type {
   AnimationEffect,
   SketchFillStyle as ArtboardSketchFillStyle,
+  StateLook as ArtboardStateLook,
   StrokeKind as ArtboardStrokeKind,
   TransitionEffect,
 } from '@gladoffice/artboard/model'
 import { expect, expectTypeOf, it } from 'vitest'
-import { EMPHASIS, ENTRANCE, TRANSITIONS } from '../src/items/motion'
+import { EMPHASIS, ENTRANCE, TRANSITIONS, type StateLook } from '../src/items/motion'
 import type { SketchFillStyle, StrokeKind } from '../src/items/types'
 
 const PKG = join(import.meta.dirname, '..')
@@ -105,6 +106,7 @@ it('the engine still reaches artboard, so the scan sees an import when there is 
 
 it("the data's stroke kinds and motion effects are artboard's", () => {
   expectTypeOf<StrokeKind>().toEqualTypeOf<ArtboardStrokeKind>()
+  expectTypeOf<StateLook>().toEqualTypeOf<ArtboardStateLook>()
   expectTypeOf<SketchFillStyle>().toEqualTypeOf<ArtboardSketchFillStyle>()
   expectTypeOf<(typeof ENTRANCE)[number]>().toExtend<AnimationEffect>()
   expectTypeOf<(typeof EMPHASIS)[number]>().toExtend<AnimationEffect>()

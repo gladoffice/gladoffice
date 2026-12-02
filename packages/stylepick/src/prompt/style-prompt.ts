@@ -207,6 +207,8 @@ export interface PromptDesign {
     outline?: { width: number; role: PromptRole; style?: 'dashed'; alpha?: number }
     /** translucent panels over a blurred background */
     glass?: boolean
+    /** corners of their own per kind of element, fractions 0–0.5 (4.2, Per-element radius) */
+    radii?: Partial<Record<'card' | 'button' | 'input' | 'image' | 'badge', number>>
   }
   /** the default texture's name, absent for none */
   texture?: string

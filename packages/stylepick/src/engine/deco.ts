@@ -8,6 +8,7 @@ import {
   type Page,
   type ShapeElement,
 } from '@gladoffice/artboard/model'
+import { PLATE_SHAPES } from '@gladoffice/artboard/export/glad-names'
 import type { ColourRole, LineValues, ShadowValue } from '../items/types'
 import { alphaHex, paint, paintFill, paintPattern, parseColour, type Roles } from './scheme'
 import type { WriteCtx } from './text'
@@ -89,22 +90,90 @@ export const shadowOf = (roles: Roles, s: ShadowValue | undefined) =>
 export const glowOf = (roles: Roles, g: { role: ColourRole; size: number } | undefined) =>
   g && { color: roles[g.role], size: g.size }
 
+/** A rectangle's corners: `radius` (a fraction of the shorter side) as a rounded rectangle, 0 square. */
+function writeCorners(el: ShapeElement, radius: number, ctx: WriteCtx): void {
+  put(
+    el,
+    radius > 0
+      ? { shapeId: 'rounded-rect', adjust: { adj: Math.min(50000, Math.round(radius * 100000)) } }
+      : { shapeId: 'rect', adjust: undefined },
+    ctx,
+  )
+}
+
+const PLATE_DECOS = new Set(['ground', 'accent', 'card'])
+const isPlateShape = (id: string) => (PLATE_SHAPES as readonly string[]).includes(id)
+/** a control is at most this many times as tall as its label's box, */
+const CONTROL_HEIGHT = 4
+/** and at most this many px: a taller bar or panel with one cta is no button (5.8.5) */
+const CONTROL_MAX = 96
+const isIcon = (el: CanvasElement) => el.type === 'image' && el.generated?.kind === 'icon'
+
+/**
+ * Whether `group` is a button or a badge (5.8.5, Button and badge plates): its one text is a
+ * `cta` (button) or a `tag` (badge), everything else in it is a shape or an icon, and it is
+ * control-sized, at most four times as tall as that text's box and at most 96 px. A card
+ * holding a cta link is no button.
+ */
+export function plateKind(group: CanvasElement): 'button' | 'badge' | null {
+  if (group.type !== 'group') return null
+  const texts = group.children.filter((c) => c.type === 'text')
+  const label = texts.length === 1 ? texts[0]! : null
+  const kind = label?.role === 'cta' ? 'button' : label?.role === 'tag' ? 'badge' : null
+  if (!kind || !label || group.height > Math.min(CONTROL_MAX, CONTROL_HEIGHT * label.height))
+    return null
+  return group.children.every((c) => c === label || c.type === 'shape' || isIcon(c)) ? kind : null
+}
+
+/** the plates of a button or badge: ground, accent or card rectangles covering 80 % of it */
+function platesOf(group: CanvasElement): ShapeElement[] {
+  if (group.type !== 'group' || !plateKind(group)) return []
+  return group.children.filter(
+    (c): c is ShapeElement =>
+      c.type === 'shape' &&
+      PLATE_DECOS.has(c.deco ?? '') &&
+      isPlateShape(c.shapeId) &&
+      Object.keys(c.adjust ?? {}).every((k) => k === 'adj') &&
+      c.width * c.height >= 0.8 * group.width * group.height,
+  )
+}
+
+/**
+ * Before any write: each plate remembers the template's corners (`plateCorners`), once; later
+ * styles never overwrite them (5.8.5).
+ */
+export function keepPlateCorners(group: CanvasElement, ctx: WriteCtx): void {
+  for (const p of platesOf(group))
+    if (!p.plateCorners) {
+      const adj = p.adjust?.adj
+      const shapeId = p.shapeId as NonNullable<ShapeElement['plateCorners']>['shapeId']
+      put(p, { plateCorners: adj === undefined ? { shapeId } : { shapeId, adj } }, ctx)
+    }
+}
+
+/**
+ * After the deco writes: a plate takes the shape item's `radii[kind]`, or without one the
+ * template's corners it remembers, so the result never depends on an earlier style (5.8.12).
+ */
+export function writePlates(group: CanvasElement, ctx: WriteCtx): void {
+  const kind = plateKind(group)
+  const own = kind ? ctx.style.values.shapes.radii?.[kind] : undefined
+  for (const p of platesOf(group)) {
+    if (own !== undefined) writeCorners(p, own, ctx)
+    else if (p.plateCorners) {
+      const { shapeId, adj } = p.plateCorners
+      put(p, { shapeId, adjust: adj === undefined ? undefined : { adj } }, ctx)
+    }
+  }
+}
+
 function card(el: ShapeElement, ctx: WriteCtx): void {
   const { roles, style } = ctx
   const S = style.values.shapes
   const L = style.values.lines
   fillWith(el, 'surface', ctx)
   if (el.shapeId === 'rect' || el.shapeId === 'rounded-rect')
-    put(
-      el,
-      S.radius > 0
-        ? {
-            shapeId: 'rounded-rect',
-            adjust: { adj: Math.min(50000, Math.round(S.radius * 100000)) },
-          }
-        : { shapeId: 'rect', adjust: undefined },
-      ctx,
-    )
+    writeCorners(el, S.radii?.card ?? S.radius, ctx)
   put(el, { shadow: shadowOf(roles, S.shadow), glow: glowOf(roles, S.glow) }, ctx)
   const o = S.outline
   put(

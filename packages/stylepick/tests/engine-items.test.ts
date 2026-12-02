@@ -52,6 +52,28 @@ const decor = (el: CanvasElement) => el.deco === 'ornament' || el.deco === 'text
 // no texture and no ornaments: what applyStyle writes and applyItems never does
 const A = resolveStyle('bauhaus', { texture: 'none' })
 const B = resolveStyle('ukiyo-e')
+const pictures = (doc: ArtboardDocument) =>
+  flat(doc.pages.flatMap((p) => p.elements)).filter((el) => el.type === 'image')
+/** the pictures with a border colour in `before` that `between` removed */
+const bordersRemoved = (before: ArtboardDocument, between: ArtboardDocument): Set<string> => {
+  const gone = new Set(
+    pictures(between)
+      .filter((el) => !el.borderColor)
+      .map((el) => el.id),
+  )
+  return new Set(
+    pictures(before)
+      .filter((el) => el.borderColor && gone.has(el.id))
+      .map((el) => el.id),
+  )
+}
+/** `doc` with the border colour of the pictures `ids` names left out */
+const withoutBorderColours = (doc: ArtboardDocument, ids: Set<string>): ArtboardDocument => {
+  if (ids.size === 0) return doc
+  const out = structuredClone(doc)
+  for (const el of pictures(out)) if (ids.has(el.id)) delete el.borderColor
+  return out
+}
 const choose = (item: DesignItem, id: string): ItemChoice =>
   ({ [item]: { id, values: optionValues(item, id) } }) as ItemChoice
 const colourOf = (id: string) => optionValues<ColourValues>('colour', id)!
@@ -132,7 +154,12 @@ describe('applyItems', () => {
         const once = applyItems(doc, choose(item, a)).doc
         const twice = applyItems(once, choose(item, b), prev(a)).doc
         const back = applyItems(twice, choose(item, a), prev(b)).doc
-        expect(back, `${item} ${doc.id}`).toEqual(once)
+        // the recorded exception (5.8.12): without a known colour, a picture border that the
+        // style in between removed comes back in the page ink; only those colours are left out
+        const removed = item === 'shapes' ? bordersRemoved(once, twice) : new Set<string>()
+        expect(withoutBorderColours(back, removed), `${item} ${doc.id}`).toEqual(
+          withoutBorderColours(once, removed),
+        )
         expect(twice, `${item} ${doc.id}`).toEqual(applyItems(doc, choose(item, b)).doc)
       }
     }
