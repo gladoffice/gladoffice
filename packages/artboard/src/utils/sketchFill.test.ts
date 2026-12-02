@@ -168,6 +168,54 @@ describe('hand-drawn fills', () => {
     expect(performance.now() - start).toBeLessThan(10_000)
   })
 
+  it('a thin, very wide shape keeps to 20,000 dots', () => {
+    const thin = 'M0 0L100000 0L100000 1L0 1Z'
+    const g = geo({ style: 'dots', angle: 0, gap: 2, roughness: 0 }, { id: 'thin', d: thin })
+    expect(pieces(g).length).toBeLessThanOrEqual(20_000)
+    expect(pieces(g).length).toBeGreaterThan(10_000)
+  })
+
+  it('the cache keeps one geometry per element: a slider drag does not pile them up', () => {
+    const fill = (roughness: number): SketchFill => ({ style: 'hachure', roughness })
+    const first = geo(fill(0.1), { id: 'drag' })
+    expect(geo(fill(0.1), { id: 'drag' })).toBe(first)
+    geo(fill(0.2), { id: 'drag' })
+    // the earlier roughness is no longer held: it is drawn again
+    expect(geo(fill(0.1), { id: 'drag' })).not.toBe(first)
+  })
+
+  it('zigzag legs never cross a hole: rows that miss it are not joined across it', () => {
+    const ring = 'M0 0L100 0L100 100L0 100Z M40 40L60 40L60 60L40 60Z'
+    const g = geo(
+      { style: 'zigzag', angle: 0, gap: 50, roughness: 0 },
+      { id: 'holed', d: ring, evenOdd: true },
+    )
+    const inHole = pieces(g).some((p) =>
+      p.some((r) => {
+        for (let i = 0; i < r.length; i += 2)
+          if (r[i]! > 41 && r[i]! < 59 && r[i + 1]! > 41 && r[i + 1]! < 59) return true
+        return false
+      }),
+    )
+    expect(inHole).toBe(false)
+    // each row is still drawn, as a stroke of its own
+    expect(pieces(g).length).toBe(2)
+  })
+
+  it('a shape a little wider than the pen keeps its stroke', () => {
+    const narrow = 'M0 0L3 0L3 40L0 40Z'
+    const g = geo(
+      { style: 'hachure', angle: 0, gap: 8, width: 2, roughness: 0 },
+      { id: 'narrow', d: narrow },
+    )
+    expect(pieces(g).length).toBe(5)
+  })
+
+  it('a translucent rgb() ink is written as hex with its alpha, so every export reads it', () => {
+    expect(sketchColor('rgba(255, 0, 0, 0.5)')).toBe('#ff000080')
+    expect(sketchColor('red')).toBe('#ff0000')
+  })
+
   it('a large shape stays within a sensible point count', () => {
     const big = 'M0 0L1000 0L1000 600L0 600Z'
     const g = geo({ style: 'cross-hatch', gap: 8 }, { d: big })
