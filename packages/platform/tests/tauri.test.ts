@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // The desktop file bridge: native paths behave like File System Access handles,
 // so opening and saving in place use the same platform code as Chromium.
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { isDirectoryHandle } from '../src/directory-handle'
 import { createPlatform } from '../src/platform'
-import { pathHandleStorage, tauriPickers } from '../src/tauri'
+import { onDesktopOpen, pathHandleStorage, tauriPickers } from '../src/tauri'
 import type { PlatformStorage, StorageMutation, StoreName, StoredHandle } from '../src/types'
 
 class MemoryStorage implements PlatformStorage {
@@ -149,6 +150,63 @@ describe('desktop files', () => {
     ])
     expect(calls[0]!.args).toMatchObject({ multiple: true, filters: [{ extensions: ['md'] }] })
     expect(calls[1]!.args).toMatchObject({ suggestedName: 'new.md' })
+  })
+})
+
+describe('opening from the system (docs/spec/desktop.md, Opening a file from the system)', () => {
+  it('files and document folders the system opens arrive as file and folder handles, at launch and while running', async () => {
+    const { packPackage, unpackPackage } = await import('../src/package-folder')
+    const files: Record<string, string> = { '/home/me/notes.md': '# Hello' }
+    for (const [name, bytes] of unpackPackage(
+      packPackage(
+        new Map([
+          ['mimetype', new TextEncoder().encode('application/vnd.gladoffice.document+zip')],
+          ['body.gdt', new TextEncoder().encode('one')],
+        ]),
+      ),
+    ))
+      files[`/home/me/Report.gladdoc/${name}`] = new TextDecoder().decode(bytes)
+    fakeDesktop(files, {})
+    type Invoke = (command: string, args?: unknown, options?: unknown) => Promise<unknown>
+    type Callback = (event: unknown) => void
+    const internals = (
+      globalThis as unknown as {
+        __TAURI_INTERNALS__: { invoke: Invoke; transformCallback: (callback: Callback) => number }
+      }
+    ).__TAURI_INTERNALS__
+    const fileInvoke = internals.invoke
+    let onEvent: Callback | undefined
+    internals.transformCallback = (callback) => ((onEvent = callback), 1)
+    internals.invoke = async (command, args, options) => {
+      if (command === 'plugin:event|listen') return 1
+      if (command === 'get_launch_files')
+        return [
+          { path: '/home/me/notes.md', folder: false },
+          { path: '/home/me/Report.gladdoc', folder: true },
+        ]
+      return fileInvoke(command, args, options)
+    }
+    const received: Parameters<Parameters<typeof onDesktopOpen>[0]>[0][] = []
+    await onDesktopOpen((handles) => received.push(handles))
+    // at launch: the queue the native side held
+    expect(
+      received[0]!.map((handle) => [handle.name, isDirectoryHandle(handle) ? 'directory' : 'file']),
+    ).toEqual([
+      ['notes.md', 'file'],
+      ['Report.gladdoc', 'directory'],
+    ])
+    // the platform reads the folder as its package, the file as its bytes
+    const platform = createPlatform({
+      pickers: () => tauriPickers,
+      storage: pathHandleStorage(new MemoryStorage()),
+    })
+    const opened = await platform.files.openHandles(received[0]!)
+    expect(new TextDecoder().decode(opened[0]!.bytes)).toBe('# Hello')
+    expect([...unpackPackage(opened[1]!.bytes).keys()]).toEqual(['mimetype', 'body.gdt'])
+    // while running: a second launch's event
+    onEvent!({ payload: [{ path: '/home/me/Report.gladdoc', folder: true }] })
+    await vi.waitFor(() => expect(received).toHaveLength(2))
+    expect(received[1]!.map((handle) => handle.name)).toEqual(['Report.gladdoc'])
   })
 })
 
