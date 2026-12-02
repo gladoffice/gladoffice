@@ -916,7 +916,7 @@ class EditorStore {
    * (utils/honeycomb.ts) */
   honeycombSelection() {
     const ids = readingOrder(this.selectedElements)
-    if (ids.length < 3) return
+    if (ids.length < 2) return
     const groupId = uid()
     let made = false
     this.#mutate((d) => {
