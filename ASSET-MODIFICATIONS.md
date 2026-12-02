@@ -440,14 +440,15 @@ native-alpha cut-outs respectively, generated for GladOffice with OpenAI's built
 image generator and dedicated to CC0-1.0. The img2 WebPs retain the source canvas
 and alpha. PX-C03-019 was omitted because its clear tumbler retained a pale matte.
 
-Dot's 2026-12-02 PX-D01 to PX-D12 deliveries added 88, 94, 92, 100, 102, 101, 103, 97,
-100, 99, 99 and 97 native-alpha cut-outs, and the PX-CR1 redo replaced the omitted PX-C03-019 with a clear tumbler that
+Dot's 2026-12-02 PX-D01 to PX-D13 deliveries added 88, 94, 92, 100, 102, 101, 103, 97,
+100, 99, 99, 97 and 106 native-alpha cut-outs, and the PX-CR1 redo replaced the omitted PX-C03-019 with a clear tumbler that
 shows the page through the glass, all generated for GladOffice with OpenAI's built-in image
 generator and dedicated to CC0-1.0. Each manifest record keeps the sidecar's `medium`
 (three labels were corrected after looking at the pictures: PX-D01-067, 070 and 076 are
 photographs) and the subject tags of its brief. The img2 WebPs retain the source canvas
 and alpha. PX-D02-050 and PX-D05-093 were omitted because their WebPs stayed over the
-400,000-byte limit at the lowest quality step.
+400,000-byte limit at the lowest quality step, and PX-D13-058 and PX-D13-063 because the
+glass jar and the vacuum bag kept a blotchy white haze that shows as a grey cloud on a dark ground.
 
 ### Slot pictures (template frames)
 
