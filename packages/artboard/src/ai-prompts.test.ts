@@ -7,6 +7,7 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { editor } from './store/editorStore.svelte'
 import { createDocument, createPage, createText } from './utils/factory'
+import { annotate } from './annotate/state.svelte'
 import { ui } from './components/uiState.svelte'
 import { reviewPrompt } from './slides/review'
 import { SEMANTIC_RULES, semanticCodePrompt } from './export/semantic'
@@ -33,9 +34,11 @@ function deck() {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  annotate.setApp(true)
   document.documentElement.dataset.gladofficeAiDirect = 'prompt'
 })
 afterEach(() => {
+  annotate.setApp(false)
   delete document.documentElement.dataset.gladofficeAiDirect
   ui.dialog = null
   document.body.replaceChildren()

@@ -7,6 +7,7 @@ import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
  * apps/web/src/shell-registry.ts), so a first open finds them in the cache.
  */
 export const docsDialogs = {
+  contextMenu: lazyPart(() => import('./ContextMenu.svelte')),
   shortcuts: lazyPart(() => import('./Shortcuts.svelte')),
   insert: lazyPart(() => import('./InsertDialog.svelte')),
   field: lazyPart(() => import('./FieldDialog.svelte')),

@@ -19,7 +19,6 @@
   } from '@gladoffice/docs-core/editor/pagination-gaps'
   import { customLevelFromNumberingLevel } from '@gladoffice/docx-engine'
   import type { ZoomFitMode } from '../renderer/wheel-zoom'
-  import ContextMenu from './ContextMenu.svelte'
   import type { MarkdownInsertRequest } from '../renderer/markdown-tools'
   import { docsDialogs } from './docs-dialogs'
   import { documentProperties } from '../renderer/document-properties.svelte'
@@ -50,6 +49,23 @@
     currentMarkdownRequest: (request: MarkdownInsertRequest) => boolean
   } = $props()
   // Dialogs load when they first open (editors.md, Docs, First open).
+  const ContextMenu = $derived(docsDialogs.contextMenu.component)
+  // A right-click whose menu is still loading is dropped by the next pointer or key press, so
+  // a late menu never pops up after the user moved on; a newer right-click replaces it.
+  $effect(() => {
+    const pending = vm.ctxMenu
+    if (!pending || ContextMenu) return
+    const page = vm.editor.view.dom.ownerDocument
+    const drop = () => {
+      if (vm.ctxMenu?.seq === pending.seq) vm.setCtxMenu(null)
+    }
+    page.addEventListener('pointerdown', drop, true)
+    page.addEventListener('keydown', drop, true)
+    return () => {
+      page.removeEventListener('pointerdown', drop, true)
+      page.removeEventListener('keydown', drop, true)
+    }
+  })
   const Shortcuts = $derived(docsDialogs.shortcuts.component)
   const InsertDialog = $derived(docsDialogs.insert.component)
   const FieldDialog = $derived(docsDialogs.field.component)
@@ -141,7 +157,7 @@
         documentKey={vm.doc?.parsed}
         onClose={() => (editing ? vm.setEqEditTarget(null) : vm.setShowEquationModal(false))}
         {lang}
-      />{/if}{/key}{/if}{#if vm.doc && vm.ctxMenu}<ContextMenu
+      />{/if}{/key}{/if}{#if vm.doc && vm.ctxMenu && need(docsDialogs.contextMenu) && ContextMenu}<ContextMenu
     {aiAvailable}
     documentKey={vm.doc?.parsed}
     canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}

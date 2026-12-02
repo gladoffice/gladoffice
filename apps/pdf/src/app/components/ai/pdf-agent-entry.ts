@@ -10,6 +10,18 @@ import {
 import { pdfPermissions } from '@/app/ai/page-executor';
 import { documentStore } from '@/app/stores/documentStore';
 import { annotationStore, type TextSelection } from '@/app/stores/annotationStore';
+import { recordUncaughtError } from '@gladoffice/platform/error-report';
+
+/**
+ * The Ask AI controls, loaded once a provider makes them available; a failed load hides them
+ * and is kept for Report on GitHub (docs/spec/quality.md, Bug reports), with no toast.
+ */
+export function loadPdfAgentControls(): Promise<typeof import('./PdfAgentControls.svelte')> {
+  return import('./PdfAgentControls.svelte').catch((error: unknown) => {
+    recordUncaughtError(error);
+    throw error;
+  });
+}
 
 export interface PdfPreparedAgentAction {
   readonly document: PdfDocument;

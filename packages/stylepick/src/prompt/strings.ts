@@ -357,6 +357,36 @@ export const PROMPT_EN: PromptStrings = {
     preview:
       'If you can preview or render your result, look at it and fix anything that breaks this list.',
   },
+  never: {
+    items: {
+      colour: 'Colour sets',
+      fonts: 'Font pairings',
+      layout: 'Layouts',
+      motion: 'Motion',
+      texture: 'Textures',
+      ornaments: 'Ornaments',
+      charts: 'Chart styles',
+    },
+    hues: 'A main or accent colour in these hues: {hues}',
+    hue: {
+      red: 'red',
+      orange: 'orange',
+      yellow: 'yellow',
+      green: 'green',
+      cyan: 'cyan',
+      blue: 'blue',
+      purple: 'purple',
+      pink: 'pink',
+    },
+    flags: {
+      gradient: 'Gradient fills',
+      shadow: 'Shadows of any kind',
+      'soft-shadow': 'Soft, blurred shadows (hard offset shadows are fine)',
+      glow: 'Glows',
+    },
+    rounded: 'Rounded corners',
+    radius: 'Corners rounded more than {pct} % of the shorter side',
+  },
   subject:
     'Write each image prompt as this template with `{subject}` replaced by one plain sentence that names every element that must appear, for example: "Subject: a still life on a tabletop: a round ceramic teapot, two small cups and a closed book." No text, logos or faces in images.',
 }
