@@ -252,6 +252,36 @@ describe('audio editor commands', () => {
     expect(readWav(again.bytes).channels[0]![500]).toBeCloseTo(left[500]! * 0.25, 3)
   })
 
+  const setVolume = (value: string) => {
+    const slider = controls<HTMLInputElement>('track.volume')[0]!
+    slider.value = value
+    slider.dispatchEvent(new Event('change', { bubbles: true }))
+    flushSync()
+  }
+
+  it('an edit made while an unchanged file is saved stays unsaved', async () => {
+    const left = await rampOpen(1)
+    // nothing changed: Save hands back the opened file
+    const file = await ui.handle!.save()
+    expect(file).toBe(ui.ctx.file)
+    setVolume('0.5')
+    ui.handle!.saved!(file)
+    expect(ui.ctx.onDirty).toHaveBeenLastCalledWith(true)
+    const again = await ui.handle!.save()
+    expect(readWav(again.bytes).channels[0]![500]).toBeCloseTo(left[500]! * 0.5, 3)
+  })
+
+  it('a save the shell adopts as a copy of its bytes (an outside agent) still marks only what it mixed', async () => {
+    const left = await rampOpen(1)
+    setVolume('0.5')
+    const file = await ui.handle!.save({ agent: true })
+    setVolume('0.25')
+    ui.handle!.saved!({ ...file, bytes: file.bytes.slice() })
+    expect(ui.ctx.onDirty).toHaveBeenLastCalledWith(true)
+    const again = await ui.handle!.save()
+    expect(readWav(again.bytes).channels[0]![500]).toBeCloseTo(left[500]! * 0.25, 3)
+  })
+
   it('the Ducking button turns ducking on with settings and off again', async () => {
     await rampOpen(1)
     click('toolbar.addTrack')

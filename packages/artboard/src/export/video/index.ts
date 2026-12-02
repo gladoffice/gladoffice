@@ -12,6 +12,7 @@ import { t } from '../../i18n'
 import { pageHeight } from '../../utils/pages'
 import { isVideo } from '../../video/model'
 import { pictureFonts } from '../rasterize'
+import { untilAborted } from '@gladoffice/platform/worker-task'
 import {
   browserEncoders,
   chooseAudioCodec,
@@ -233,7 +234,12 @@ export async function exportVideo(
   if (film) job.film = film
   // the captions (docs/spec/video.md, 10): drawn over the frames, each pictured on its turn
   const spans = opts.captions ? captionSpans(doc, plan) : []
-  const measurer = spans.length ? await captionMeasurer(doc) : undefined
+  // a stalled font request never holds a Cancel
+  const measurer = spans.length
+    ? await untilAborted(captionMeasurer(doc), hooks.signal).catch((error: unknown) => {
+        throw hooks.signal?.aborted ? abortError() : error
+      })
+    : undefined
   if (spans.length) job.captions = spans
   // one page at a time, sharing the page-picture fonts; each kept until the frames let go
   const fonts = pictureFonts()

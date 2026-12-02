@@ -253,7 +253,8 @@ describe('AI fill: crop, scale, composite', () => {
             for (let c = 0; c < 3; c++) sum[c]! += image[c * n + q]!
           }
         const out = new Uint8Array(3 * n)
-        for (let c = 0; c < 3; c++) out.fill(Math.round(sum[c]! / Math.max(1, kept)), c * n, (c + 1) * n)
+        for (let c = 0; c < 3; c++)
+          out.fill(Math.round(sum[c]! / Math.max(1, kept)), c * n, (c + 1) * n)
         return out
       }
       // the worker answers in the order it was asked

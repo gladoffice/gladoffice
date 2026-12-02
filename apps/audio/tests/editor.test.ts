@@ -385,6 +385,27 @@ describe('audio editor', () => {
       now.mockRestore()
     })
 
+    it('a second Record while the microphone is asked for asks nothing more, and the close stops the one recorder', async () => {
+      const stopTrack = stubMicrophone()
+      let grant!: () => void
+      const asked = new Promise<void>((resolve) => (grant = resolve))
+      vi.mocked(navigator.mediaDevices.getUserMedia).mockImplementation(async () => {
+        await asked
+        return { getTracks: () => [{ stop: stopTrack }] } as unknown as MediaStream
+      })
+      await open(wavFile())
+      button('Record').click()
+      await vi.waitFor(() => expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledTimes(1))
+      button('Record').click()
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      grant()
+      await vi.waitFor(() => expect(host.querySelector('meter')).not.toBeNull())
+      expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledTimes(1)
+      handle!.dispose()
+      handle = undefined
+      await vi.waitFor(() => expect(stopTrack).toHaveBeenCalledTimes(1))
+    })
+
     it('a microphone granted after the tab closed is released at once and never records', async () => {
       const stopTrack = stubMicrophone()
       let grant!: () => void

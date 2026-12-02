@@ -225,7 +225,9 @@ the sound on both sides of the point and shortens the track`.
   says the microphone is not available. A message in the toolbar is about the last
   command: the next click on a button clears it. A microphone the browser grants after the
   editor closed is released at once and never records (`a microphone granted after the tab
-closed is released at once and never records`).
+closed is released at once and never records`). A second Record while the browser still
+  asks does nothing: one request, one recorder (`a second Record while the microphone is
+asked for asks nothing more, and the close stops the one recorder`).
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
   **Ducking** (a track lowers the others while it sounds: amount, attack and release).
 - **Sound effects** (owner decisions, 2026-11-17): the **Sound effects** library button
@@ -296,7 +298,11 @@ height; a click on the ruler seeks; Zoom to fit shows it all`.
   leaves the sound, the selection's track and the undo history as they were and writes
   nothing. A save marks clean the state it mixed, not the state when the shell adopts the
   file: an edit made while the encoder ran stays unsaved, and the next Save writes it
-  (`an edit made while a save encodes stays unsaved after the shell adopts that save`). The
+  (`an edit made while a save encodes stays unsaved after the shell adopts that save`). This
+  holds for an unchanged file handed back as it is (`an edit made while an unchanged file is
+saved stays unsaved`) and for a file the shell adopts as a copy of its bytes, matched by
+  content (`a save the shell adopts as a copy of its bytes (an outside agent) still marks
+only what it mixed`); a file no recent save handed out marks nothing clean. The
   mix adds each track's clips straight into the output; only a ducking track is rendered
   whole (its level drives the others), so a long mix holds no buffer per track.
   - **Effects** (`applyingEffect`, "Applying {effect}…"): Apply runs the effect's op on a

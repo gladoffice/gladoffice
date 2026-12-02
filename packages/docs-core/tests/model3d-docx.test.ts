@@ -103,6 +103,22 @@ describe('3D pictures in docx', () => {
     editor.destroy()
   })
 
+  it('a plain picture naming the same picture relationship as a model stays a plain picture', async () => {
+    const { editor, parsed } = await editorWith([pictureNode(model3d())])
+    const files = unzipSync(await save(editor, parsed))
+    const doc = strFromU8(files['word/document.xml']!)
+    const fallback = /<mc:Fallback>([\s\S]*?)<\/mc:Fallback>/.exec(doc)![1]!
+    // another producer shows the poster again as an ordinary picture after the model
+    const sect = doc.lastIndexOf('<w:sectPr')
+    files['word/document.xml'] = strToU8(
+      `${doc.slice(0, sect)}<w:p><w:r>${fallback}</w:r></w:p>${doc.slice(sect)}`,
+    )
+    const { pictures } = await open(zipSync(files))
+    expect(pictures).toHaveLength(2)
+    expect(pictures.map((p) => Boolean(p.attrs.model3d))).toEqual([true, false])
+    editor.destroy()
+  })
+
   it('a 3D picture is a plain picture to a reader that ignores the extension', async () => {
     const { editor, parsed } = await editorWith([pictureNode()])
     const files = unzipSync(await save(editor, parsed))

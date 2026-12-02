@@ -59,4 +59,25 @@ describe('video export cancel', () => {
     await expect(exporting).rejects.toMatchObject({ name: 'AbortError' })
     expect(made).not.toHaveBeenCalled()
   })
+
+  it('a Cancel ends the export while the caption font never arrives', async () => {
+    fontLoaded = undefined
+    const { exportVideo } = await import('./index')
+    const page = { ...createPage(), advanceAfter: 1000 }
+    const doc: ArtboardDocument = {
+      ...createDocument({ width: 640, height: 360 }),
+      kind: 'video',
+      pages: [page],
+    }
+    const job = new AbortController()
+    const exporting = exportVideo(
+      doc,
+      { format: 'mp4', resolution: 'page', fps: 10, perPage: 1000, pages: [0], captions: true },
+      { onProgress: () => {}, signal: job.signal },
+    )
+    await vi.waitFor(() => expect(fontLoaded).toBeDefined())
+    // the font request stays pending: Cancel alone ends the export
+    job.abort()
+    await expect(exporting).rejects.toMatchObject({ name: 'AbortError' })
+  }, 5000)
 })

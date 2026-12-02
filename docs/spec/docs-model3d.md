@@ -119,7 +119,10 @@ programs the poster:
     then puts `model3d` on the picture whose drawing names that Fallback picture. Two
     models whose Fallbacks name one relationship each get their own: the second picture is
     given a new relationship to the same part (`two models whose pictures share one
-relationship each open with their own model`). The pass runs on the page before the
+relationship each open with their own model`); so does a model whose Fallback names a
+    relationship an ordinary picture of the document also names, which stays a plain picture
+    (`a plain picture naming the same picture relationship as a model stays a plain
+picture`). The pass runs on the page before the
     engine's zip gate, so it applies the gate's limits (`DEFAULT_ZIP_LIMITS` of
     `@gladoffice/zip-gate`: parts, bytes a part, bytes in all) before it unpacks a part; a
     package over them is left to the engine, which refuses it (`a part declaring more than

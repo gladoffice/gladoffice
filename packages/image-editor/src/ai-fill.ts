@@ -3,7 +3,7 @@
 // Tools › Content-aware fill, AI mode): the page's side. The hole's box with a margin, made
 // square, is scaled to the model's 512 × 512, filled by MI-GAN in a worker kept for a while, and
 // scaled back; `fillSelection` then writes only the selected pixels. Loaded on first AI use.
-import { abortError } from '@gladoffice/platform/worker-task'
+import { abortError, untilAborted } from '@gladoffice/platform/worker-task'
 import { modelFolder, ortFolder } from '@gladoffice/cutout/folder'
 import type { AiFillRequest } from './ai-fill.worker'
 import type { Picture } from './patchmatch'
@@ -140,15 +140,8 @@ let queue: Promise<unknown> = Promise.resolve()
 const inWorker: RunModel = (request, onProgress, signal) => {
   const turn = queue.then(() => runOne(request, onProgress, signal))
   queue = turn.catch(() => undefined)
-  if (!signal) return turn
   // a fill cancelled while it waits ends now; its turn then throws without running
-  return new Promise<Uint8Array>((resolve, reject) => {
-    const onAbort = () => reject(signal.reason ?? abortError())
-    signal.addEventListener('abort', onAbort, { once: true })
-    turn
-      .then(resolve, reject)
-      .finally(() => signal.removeEventListener('abort', onAbort))
-  })
+  return untilAborted(turn, signal)
 }
 
 const runOne: RunModel = (request, onProgress, signal) => {
@@ -156,7 +149,10 @@ const runOne: RunModel = (request, onProgress, signal) => {
   if (kept) clearTimeout(kept.timer)
   else
     kept = {
-      worker: new Worker(new URL('./ai-fill.worker.ts', import.meta.url), { type: 'module', name: 'picture-ai-fill' }),
+      worker: new Worker(new URL('./ai-fill.worker.ts', import.meta.url), {
+        type: 'module',
+        name: 'picture-ai-fill',
+      }),
       timer: undefined,
     }
   const { worker } = kept
@@ -170,13 +166,16 @@ const runOne: RunModel = (request, onProgress, signal) => {
     }
     const onAbort = () => end(() => reject(signal!.reason ?? abortError()), false)
     signal?.addEventListener('abort', onAbort, { once: true })
-    worker.onmessage = (event: MessageEvent<{ progress?: number; data?: Uint8Array; error?: string }>) => {
+    worker.onmessage = (
+      event: MessageEvent<{ progress?: number; data?: Uint8Array; error?: string }>,
+    ) => {
       const reply = event.data
       if (typeof reply.progress === 'number') return onProgress?.(reply.progress)
       if (typeof reply.error === 'string') return end(() => reject(new Error(reply.error)), false)
       end(() => resolve(reply.data!), true)
     }
-    worker.onerror = (event) => end(() => reject(new Error(event.message || 'AI fill worker failed')), false)
+    worker.onerror = (event) =>
+      end(() => reject(new Error(event.message || 'AI fill worker failed')), false)
     worker.onmessageerror = () => end(() => reject(new Error('AI fill worker failed')), false)
     worker.postMessage(request, [request.image.buffer, request.mask.buffer])
   })

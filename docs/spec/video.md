@@ -991,7 +991,9 @@ duck`, multiplied in `mixWindow`) and by the preview (a second gain node per mus
   as it is. The passes give the page back every few seconds of sound, so progress paints
   and Cancel stops them (`measuring gives the page back between seconds of sound, and stops
 on Cancel`); a Cancel pressed while the caption font loads ends the export before the
-  frames start (`a Cancel while the caption font loads ends the export before a worker starts`).
+  frames start (`a Cancel while the caption font loads ends the export before a worker starts`),
+  also when the font request never settles (`a Cancel ends the export while the caption font
+never arrives`).
 - **Per-clip rate** (video gaps, optional item). `AudioClip.rate` (0.25-4 as a media clip's, absent 1) plays
   a clip faster or slower with its pitch (the source resampled, as a media clip's rate):
   a repeated sound effect at 0.94 and 1.06 sounds like two hits, not a machine gun.
