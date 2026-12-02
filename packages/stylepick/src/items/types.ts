@@ -118,9 +118,15 @@ export interface ShadowValue {
   alpha: number
   inner?: boolean
 }
+/** the kinds of element a shape option can give corners of their own (4.2, Per-element radius) */
+export const RADIUS_ROLES = ['card', 'button', 'input', 'image', 'badge'] as const
+export type RadiusRole = (typeof RADIUS_ROLES)[number]
+
 export interface ShapeValues {
   /** fraction of the shorter side, 0–0.5 (mask options 0) */
   radius: number
+  /** per kind of element, a fraction of its shorter side 0–0.5 over `radius` */
+  radii?: Partial<Record<RadiusRole, number>>
   shadow?: ShadowValue
   glow?: { role: ColourRole; size: number }
   outline?: { width: number; role: ColourRole; style?: 'dashed'; alpha?: number }

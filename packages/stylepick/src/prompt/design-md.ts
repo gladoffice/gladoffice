@@ -198,7 +198,10 @@ export function composeDesignMd(
     all.every((c) => contrast(c[fg], c[bg]) >= min)
   const linkColour = passes('primary', 'bg') ? 'var(--color-primary)' : 'var(--color-text)'
   const ring = passes('primary', 'bg', 3) ? 'var(--color-primary)' : 'var(--color-text)'
-  const control = shape.pill ? 'var(--radius-full)' : 'var(--radius-md)'
+  // a role the shape gives its own corner takes its token (4.2, Per-element radius)
+  const own = (role: keyof typeof k.radii, otherwise: string) =>
+    k.radii[role] !== undefined ? `var(--radius-${role})` : otherwise
+  const control = own('button', shape.pill ? 'var(--radius-full)' : 'var(--radius-md)')
   const pad = dense ? 'var(--space-2) var(--space-3)' : 'var(--space-3) var(--space-5)'
   const edge = border === 'none' ? 'none' : 'var(--border)'
   const field = border === 'none' ? '1px solid var(--color-border)' : 'var(--border)'
@@ -241,13 +244,13 @@ export function composeDesignMd(
     bold(
       p.input,
       code(
-        `background: var(--color-surface); color: var(--color-text); border: ${field}; border-radius: ${shape.pill ? 'var(--radius-full)' : 'var(--radius-sm)'}; padding: var(--space-2) var(--space-3); font: var(--text-body)/${leading.body} var(--font-body)`,
+        `background: var(--color-surface); color: var(--color-text); border: ${field}; border-radius: ${own('input', shape.pill ? 'var(--radius-full)' : 'var(--radius-sm)')}; padding: var(--space-2) var(--space-3); font: var(--text-body)/${leading.body} var(--font-body)`,
       ),
     ),
     bold(
       p.card,
       code(
-        `background: var(--color-surface); border: ${edge}; border-radius: var(--radius-lg); box-shadow: var(--shadow-1); padding: ${dense ? 'var(--space-4)' : g.density === 'sparse' ? 'var(--space-6)' : 'var(--space-5)'}${shape.glass ? '; backdrop-filter: blur(16px)' : ''}`,
+        `background: var(--color-surface); border: ${edge}; border-radius: ${own('card', 'var(--radius-lg)')}; box-shadow: var(--shadow-1); padding: ${dense ? 'var(--space-4)' : g.density === 'sparse' ? 'var(--space-6)' : 'var(--space-5)'}${shape.glass ? '; backdrop-filter: blur(16px)' : ''}`,
       ),
     ),
     bold(
@@ -259,7 +262,7 @@ export function composeDesignMd(
     bold(
       p.chip,
       code(
-        `background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); color: var(--color-text); border-radius: ${md ? 'var(--radius-full)' : '0'}; padding: var(--space-1) var(--space-3); font-size: var(--text-small)`,
+        `background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); color: var(--color-text); border-radius: ${own('badge', md ? 'var(--radius-full)' : '0')}; padding: var(--space-1) var(--space-3); font-size: var(--text-small)`,
       ),
     ),
     bold(

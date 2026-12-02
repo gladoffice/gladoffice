@@ -89,22 +89,48 @@ export const shadowOf = (roles: Roles, s: ShadowValue | undefined) =>
 export const glowOf = (roles: Roles, g: { role: ColourRole; size: number } | undefined) =>
   g && { color: roles[g.role], size: g.size }
 
+/** A rectangle's corners: `radius` (a fraction of the shorter side) as a rounded rectangle, 0 square. */
+function writeCorners(el: ShapeElement, radius: number, ctx: WriteCtx): void {
+  put(
+    el,
+    radius > 0
+      ? { shapeId: 'rounded-rect', adjust: { adj: Math.min(50000, Math.round(radius * 100000)) } }
+      : { shapeId: 'rect', adjust: undefined },
+    ctx,
+  )
+}
+
+const PLATE_DECOS = new Set(['ground', 'accent', 'card'])
+const PLATE_SHAPES = new Set(['rect', 'rounded-rect', 'pill'])
+
+/**
+ * A button's or a badge's plate (5.8.5, Button and badge plates): a ground, accent or card
+ * rectangle among `group`'s own children covering at least 80 % of its box takes the shape
+ * item's `radii[kind]` when it has one.
+ */
+export function writePlates(group: CanvasElement, ctx: WriteCtx): void {
+  if (group.type !== 'group') return
+  const texts = group.children.filter((c) => c.type === 'text').map((c) => c.role)
+  const kind = texts.includes('cta') ? 'button' : texts.includes('tag') ? 'badge' : null
+  const radius = kind && ctx.style.values.shapes.radii?.[kind]
+  if (radius === undefined || radius === null) return
+  for (const c of group.children)
+    if (
+      c.type === 'shape' &&
+      PLATE_DECOS.has(c.deco ?? '') &&
+      PLATE_SHAPES.has(c.shapeId) &&
+      c.width * c.height >= 0.8 * group.width * group.height
+    )
+      writeCorners(c, radius, ctx)
+}
+
 function card(el: ShapeElement, ctx: WriteCtx): void {
   const { roles, style } = ctx
   const S = style.values.shapes
   const L = style.values.lines
   fillWith(el, 'surface', ctx)
   if (el.shapeId === 'rect' || el.shapeId === 'rounded-rect')
-    put(
-      el,
-      S.radius > 0
-        ? {
-            shapeId: 'rounded-rect',
-            adjust: { adj: Math.min(50000, Math.round(S.radius * 100000)) },
-          }
-        : { shapeId: 'rect', adjust: undefined },
-      ctx,
-    )
+    writeCorners(el, S.radii?.card ?? S.radius, ctx)
   put(el, { shadow: shadowOf(roles, S.shadow), glow: glowOf(roles, S.glow) }, ctx)
   const o = S.outline
   put(

@@ -20,6 +20,7 @@ import { optionScheme } from './dark'
 import { DESIGN_ITEMS, designOf, type DesignItem } from './design'
 import { pageGround, parseColour, rolesOf } from './scheme'
 import { deckTheme } from './theme'
+import { statesOf } from './states'
 import type { ResolvedStyle } from './types'
 
 export { DESIGN_ITEMS, designOf, type DesignItem, type DesignRecord } from './design'
@@ -327,6 +328,16 @@ export function applyItems(
     version: version.version,
     ...(photoColour ? { photoColour: true } : {}),
   }
+  // hover and press follow the motion and the shapes (5.8.8, Interaction states)
+  const states =
+    chosen.has('motion') || chosen.has('shapes')
+      ? statesOf(
+          doc.design.items.motion,
+          values.motion as ItemValues['motion'],
+          values.shapes as ItemValues['shapes'],
+        )
+      : record.states
+  if (states) doc.design.states = states
   // an imported option stays recorded while its item still names it
   const kept = Object.fromEntries(
     Object.entries(imported).filter(([item, o]) => doc.design!.items[item as DesignItem] === o!.id),

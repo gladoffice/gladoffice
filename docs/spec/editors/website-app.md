@@ -280,6 +280,28 @@ clamp(0, calc((0.56 - l) * 1000), 1) 0 h)`: a label that reads better on white, 
       always, under reduced motion when the viewer's system decides, never under `always`.
       Without motion nothing moves and nothing fades: the tint and the underline are there at
       once, a card or picture brightens (`filter: brightness(1.08)`) instead of lifting.
+    - **Hover and press in the style's numbers** (owner request, 2026-12-02; stylepick.md
+      5.8.8, Interaction states). The default hovers take their numbers from
+      `doc.design.states` (`linkCss(policy, states)`, `export/html/states.ts`): the button
+      tint (`hover.tint`, 12 % by default), the card and picture lift (`hover.lift`, 3 px) and
+      the soft drop shadow it casts (`hover.shadow`, a `drop-shadow` blur in px, none by
+      default; `rgb(0 0 0 / .16)`, which reads in both schemes), over `hover.duration` ms with
+      `hover.easing`. A press (`:active` while hovered or focused, so it outranks the hover)
+      deepens a button's tint to `press.tint` and moves cards and pictures to `press.lift`
+      (negative sinks below rest); a button never rises, it sinks by a negative `press.lift`
+      and otherwise stays still, over `press.duration` ms with
+      `press.easing`. Without `states` the numbers are the `smooth` row (12 %, 3 px, 200 ms,
+      `cubic-bezier(.2,.7,.3,1)`; press 20 %, 1 px, 100 ms, `ease-out`). Still rules
+      (reduced motion, `never`) are as above: no lift, no shadow, no press movement, no
+      transition, the tints kept. Each number is clamped (tint 0–0.4, lift −12–24, shadow
+      0–48, duration 0–1000) and an easing other than a keyword, `cubic-bezier()` or
+      `steps()` of numbers falls back to the default, so a file cannot write CSS of its own.
+      Exported CSS only: no script measures or moves anything. Acceptance
+      (`packages/artboard/src/export/html/states.test.ts`): `without states the hovers keep
+the default numbers`, `the style's numbers reach the hover and press rules`, `a press
+outranks the hover`, `reduced motion keeps the tints and drops every movement`, `under never
+only the still rules are written`, `an easing that is not a timing function falls back`,
+      `numbers out of range are clamped`.
     - **A press is not a hover** (QA scan 3, E1, 2026-11-03). A press (`tap-press`, the apps'
       buttons and tab bars) plays on pointer down only, so a link whose only effect is a press
       still gets its kind's default hover. A press on a box holding links to one place (a

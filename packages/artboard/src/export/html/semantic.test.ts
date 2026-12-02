@@ -460,7 +460,7 @@ describe('semantic boxes and links', () => {
     }
     expect(outside(never.html)).toMatch(/\.gl-oht[^{]*:is\(:hover,:focus-visible\)/)
     expect(outside(never.html)).toMatch(
-      /\.gl-ohb[^{]*:is\(:hover,:focus-visible\)::before\{opacity:\.12\}/,
+      /\.gl-ohb[^{]*:is\(:hover,:focus-visible\)::before\{opacity:0\.12\}/,
     )
     // the viewer's system decides: only under reduced motion, where the runtime drops hovers
     const system = at()

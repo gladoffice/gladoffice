@@ -3908,6 +3908,72 @@
                   }
                 }
               }
+            },
+            "states": {
+              "type": "object",
+              "required": ["hover", "press"],
+              "properties": {
+                "hover": {
+                  "type": "object",
+                  "required": ["tint", "lift", "shadow", "duration", "easing"],
+                  "properties": {
+                    "tint": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.4
+                    },
+                    "lift": {
+                      "type": "number",
+                      "minimum": -12,
+                      "maximum": 24
+                    },
+                    "shadow": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 48
+                    },
+                    "duration": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "easing": {
+                      "type": "string",
+                      "pattern": "^(linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|cubic-bezier\\(\\s*-?\\d*\\.?\\d+\\s*(,\\s*-?\\d*\\.?\\d+\\s*){3}\\)|steps\\(\\s*\\d{1,3}\\s*(,\\s*(start|end|jump-start|jump-end|jump-none|jump-both)\\s*)?\\))$"
+                    }
+                  }
+                },
+                "press": {
+                  "type": "object",
+                  "required": ["tint", "lift", "shadow", "duration", "easing"],
+                  "properties": {
+                    "tint": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.4
+                    },
+                    "lift": {
+                      "type": "number",
+                      "minimum": -12,
+                      "maximum": 24
+                    },
+                    "shadow": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 48
+                    },
+                    "duration": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "easing": {
+                      "type": "string",
+                      "pattern": "^(linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|cubic-bezier\\(\\s*-?\\d*\\.?\\d+\\s*(,\\s*-?\\d*\\.?\\d+\\s*){3}\\)|steps\\(\\s*\\d{1,3}\\s*(,\\s*(start|end|jump-start|jump-end|jump-none|jump-both)\\s*)?\\))$"
+                    }
+                  }
+                }
+              }
             }
           }
         },

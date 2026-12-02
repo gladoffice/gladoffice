@@ -747,6 +747,27 @@ describe('visual style fields (template-semantics.md, Visual styles)', () => {
     expect(back.pages).toEqual(doc.pages)
   })
 
+  it("the style's hover and press numbers survive saving, and numbers out of range are dropped", () => {
+    const doc = createDocument({ name: 'States', width: 1200, height: 800 })
+    const states = {
+      hover: {
+        tint: 0.14,
+        lift: 5,
+        shadow: 18,
+        duration: 260,
+        easing: 'cubic-bezier(.34,1.56,.64,1)',
+      },
+      press: { tint: 0.22, lift: -1, shadow: 0, duration: 90, easing: 'steps(1,end)' },
+    }
+    doc.design = { items: { motion: 'spring-pop' }, version: 2, states }
+    expect(parseGladOfficeFile(serializeDoc(doc)).design?.states).toEqual(states)
+    const css = { ...states, hover: { ...states.hover, easing: 'ease}a{color:red' } }
+    doc.design = { items: { motion: 'spring-pop' }, version: 2, states: css }
+    const back = parseGladOfficeFile(serializeDoc(doc))
+    expect(back.design?.states).toBeUndefined()
+    expect(back.design?.items).toEqual({ motion: 'spring-pop' })
+  })
+
   it('a library picture name survives saving and a malformed one is dropped', () => {
     const doc = createDocument({ name: 'Pictures', width: 800, height: 600 })
     doc.pages[0].elements.push(

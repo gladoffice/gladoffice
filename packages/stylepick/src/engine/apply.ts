@@ -10,7 +10,7 @@ import {
 } from '@gladoffice/artboard/model'
 import type { ColourValues } from '../items/colour'
 import { writeChart } from './charts'
-import { writeBackground, writeDeco } from './deco'
+import { writeBackground, writeDeco, writePlates } from './deco'
 import { writeFrame } from './frames'
 import { writeIcon } from './icons'
 import { writeMotion } from './motion'
@@ -32,6 +32,7 @@ import { optionScheme } from './dark'
 import { writeCopy, writeTable, writeText, type WriteCtx } from './text'
 import { DESIGN_ITEMS, designOf } from './design'
 import { deckTheme } from './theme'
+import { statesOf } from './states'
 
 export interface ApplyOptions {
   photoColour?: boolean
@@ -131,7 +132,10 @@ function stylePage(
       const rule = roleRuleOf(el)
       if (el.type === 'group') {
         if (!rule && el.deco) writeDeco(el, el.deco, ctxOf(el))
-        else walk(el.children, dx + el.x, dy + el.y)
+        else {
+          walk(el.children, dx + el.x, dy + el.y)
+          writePlates(el, ctx)
+        }
         return
       }
       if (!rule) {
@@ -186,6 +190,7 @@ export function applyStyle(
     items: Object.fromEntries(DESIGN_ITEMS.map((item) => [item, style.items[item]])),
     version: style.version,
     ...(photoColour ? { photoColour: true } : {}),
+    states: statesOf(style.items.motion, style.values.motion, style.values.shapes),
   }
   if (doc.kind === 'deck') {
     const dark = sets.filter((s) => s === 'dark').length

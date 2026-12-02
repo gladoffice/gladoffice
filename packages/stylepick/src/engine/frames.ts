@@ -31,7 +31,7 @@ export function writeFrame(
     return
   }
   const S = style.values.shapes
-  const radius = Math.round(S.radius * Math.min(el.width, el.height))
+  const radius = Math.round((S.radii?.image ?? S.radius) * Math.min(el.width, el.height))
   put(
     el,
     S.mask === 'none' || S.mask === 'rounded-rect'

@@ -215,9 +215,11 @@ function designFacts(
   density: string,
   nameOf: (o: { name: Record<string, string> }) => string,
 ): PromptDesign {
-  const shapeId = d.shapes.find((id) =>
-    RECT_MASKS.includes((options('shapes').get(id)!.values as ShapeValues).mask),
-  )
+  // an option with radii gives the components their corners whatever its picture mask
+  const shapeId = d.shapes.find((id) => {
+    const v = options('shapes').get(id)!.values as ShapeValues
+    return RECT_MASKS.includes(v.mask) || !!v.radii
+  })
   const S: ShapeValues = shapeId
     ? (options('shapes').get(shapeId)!.values as ShapeValues)
     : { radius: 0, mask: 'none' }
@@ -237,6 +239,7 @@ function designFacts(
       ...(S.glow ? { glow: S.glow } : {}),
       ...(S.outline ? { outline: S.outline } : {}),
       ...(shapeId === 'glass' ? { glass: true } : {}),
+      ...(S.radii ? { radii: { ...S.radii } } : {}),
     },
     ...(texture.id !== 'none' ? { texture: nameOf(texture) } : {}),
   }

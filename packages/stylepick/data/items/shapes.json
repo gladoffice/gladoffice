@@ -32,6 +32,11 @@
   },
   "values": {
    "radius": 0,
+   "radii": {
+    "button": 0,
+    "input": 0,
+    "badge": 0
+   },
    "mask": "none"
   }
  },
@@ -66,6 +71,11 @@
   },
   "values": {
    "radius": 0,
+   "radii": {
+    "button": 0,
+    "input": 0,
+    "badge": 0
+   },
    "mask": "none",
    "outline": {
     "width": 1.5,
@@ -109,6 +119,11 @@
   },
   "values": {
    "radius": 0.02,
+   "radii": {
+    "button": 0.5,
+    "input": 0.12,
+    "badge": 0.5
+   },
    "mask": "none"
   }
  },
@@ -229,6 +244,12 @@
   },
   "values": {
    "radius": 0.5,
+   "radii": {
+    "card": 0.06,
+    "button": 0.5,
+    "input": 0.5,
+    "badge": 0.5
+   },
    "mask": "pill"
   }
  },
@@ -347,6 +368,11 @@
   },
   "values": {
    "radius": 0,
+   "radii": {
+    "button": 0,
+    "input": 0,
+    "badge": 0
+   },
    "mask": "none",
    "shadow": {
     "x": 6,
@@ -400,6 +426,11 @@
   },
   "values": {
    "radius": 0,
+   "radii": {
+    "button": 0,
+    "input": 0,
+    "badge": 0
+   },
    "mask": "none",
    "shadow": {
     "x": 8,
@@ -588,6 +619,12 @@
   },
   "values": {
    "radius": 0.5,
+   "radii": {
+    "card": 0,
+    "button": 0.5,
+    "input": 0.5,
+    "badge": 0.5
+   },
    "mask": "circle",
    "imageBorder": {
     "width": 3,

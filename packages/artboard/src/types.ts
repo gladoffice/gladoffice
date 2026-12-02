@@ -15,8 +15,8 @@ export { SLIDE_STEPS, type ElementLink, type LinkTransition, type SlideStep } fr
 import type { Extensible } from './types-extensions'
 import type { FontsDoc, InfoDoc } from './types-fonts'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
-import type { DocMotion, FilmSettings, PageCamera } from './types-motion'
-export type { DocMotion, FilmBloom, FilmSettings, MotionPolicy, PageCamera } from './types-motion'
+import type { DocMotion, FilmSettings, InteractionStates, PageCamera } from './types-motion'
+export type * from './types-motion'
 import type { Grainy } from './textures/grain'
 export type { Grain } from './textures/grain'
 import type { PagePost, SiteDoc } from './site/settings'
@@ -1574,6 +1574,8 @@ export interface DocDesign {
    * item changes still know them (docs/spec/stylepick.md 8.1)
    */
   imported?: Partial<Record<'colour' | 'fonts' | 'shapes', { id: string; values: unknown }>>
+  /** a web export's hover and press in the motion's and shapes' numbers (stylepick.md 5.8.8) */
+  states?: InteractionStates
 }
 
 export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc, FlyThroughHolder {

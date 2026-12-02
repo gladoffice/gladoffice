@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-/**
- * bun tools/items/write-authored.ts — the libraries authored as data (lines, shapes and
- * frames, photo treatment). Names are English here; other languages come from Codex.
- */
+// bun tools/items/write-authored.ts — the libraries authored as data (lines, shapes and frames
+// with shape-radii.ts, photo treatment). Names are English here; other languages from Codex.
 import { DRAWN_DEFAULTS, type StrokeKind } from '@gladoffice/artboard/model'
+import { withRadii } from './shape-radii'
 import type { LayoutValues } from '../../src/items/layout'
 import type { MotionValues } from '../../src/items/motion'
 import type { TextureValues } from '../../src/items/texture'
@@ -651,7 +650,7 @@ const figurative = ['photography']
 const masked = (id: string, en: string, mask: string, suits: Suits) =>
   opt<ShapeValues>(id, en, { radius: 0, mask }, suits)
 
-export const SHAPES = [
+export const SHAPES = withRadii([
   opt<ShapeValues>(
     'square',
     'Square',
@@ -868,7 +867,7 @@ export const SHAPES = [
     { radius: 0.04, mask: 'rounded-rect', shadow: sh(0, 2, 6, 0.2, true) },
     { temperament: { intensity: -1, era: -1 } },
   ),
-]
+])
 
 // ── Photo treatment ────────────────────────────────────────────────────────────────
 const f = (

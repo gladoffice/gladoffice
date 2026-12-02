@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 /** One value checker per item library; each library's task adds its own. */
 import { contrast } from '../../src/core/color'
-import { COLOUR_ROLES, type Item } from '../../src/items/types'
+import { COLOUR_ROLES, RADIUS_ROLES, type Item } from '../../src/items/types'
 import type { ValueCheck } from './items'
-import { MASKS, LAYERED_STROKE_KINDS, STROKE_KINDS, isShapeId } from '@gladoffice/artboard/model'
+import {
+  MASKS,
+  LAYERED_STROKE_KINDS,
+  STATE_EASING,
+  STATE_RANGES,
+  STROKE_KINDS,
+  isShapeId,
+} from '@gladoffice/artboard/model'
 import { LANGS } from '@gladoffice/i18n'
 import { checkFonts } from '../items/check-fonts'
 import { EMPHASIS, ENTRANCE, TRANSITIONS } from '../../src/items/motion'
@@ -77,6 +84,10 @@ export const checkShapes: ValueCheck = (values, err) => {
   for (const k of ['outline', 'imageBorder', 'shadow', 'glow'] as const)
     if (v[k] && !isRole(v[k]!.role)) err(`${k}.role ${v[k]!.role} is not a colour role`)
   if (v.shadow && !inRange(v.shadow.alpha, 0, 1)) err('shadow.alpha out of 0–1')
+  for (const [k, n] of Object.entries((values as { radii?: object }).radii ?? {})) {
+    if (!(RADIUS_ROLES as readonly string[]).includes(k)) err(`radii.${k} is not a radius role`)
+    else if (!inRange(n, 0, 0.5)) err(`radii.${k} out of 0–0.5`)
+  }
 }
 
 const FILTER_RANGES: Record<string, [number, number]> = {
@@ -133,6 +144,22 @@ export const checkMotion: ValueCheck = (values, err) => {
   }
   if (v.reduced?.transition && v.reduced.transition.effect !== 'fade')
     err('reduced.transition: only fade in the reduced set')
+  const states = (values as { states?: Record<string, Record<string, unknown>> }).states ?? {}
+  for (const [state, look] of Object.entries(states)) {
+    if (state !== 'hover' && state !== 'press') {
+      err(`states.${state}: only hover and press`)
+      continue
+    }
+    for (const [k, n] of Object.entries(look ?? {})) {
+      const range = STATE_RANGES[k as keyof typeof STATE_RANGES]
+      if (k === 'easing') {
+        if (typeof n !== 'string' || !STATE_EASING.test(n))
+          err(`states.${state}.easing: not a timing function`)
+      } else if (!range) err(`states.${state}.${k}: unknown`)
+      else if (!inRange(n, range[0], range[1]))
+        err(`states.${state}.${k} out of ${range[0]}–${range[1]}`)
+    }
+  }
 }
 
 export const checkTexture: ValueCheck = (values, err) => {
