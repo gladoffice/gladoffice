@@ -8,7 +8,7 @@ import { composePrompt } from '../src/prompt/style-prompt'
 import { faceDownloads, promptData } from '../tools/prompts/data'
 import {
   fieldsPath,
-  neverPath,
+  neverSentencesPath,
   PROMPT_LANGS,
   ownPromptStrings,
   promptPath,
@@ -39,7 +39,7 @@ describe('style prompts', () => {
       // the numeric prompt fields ship once, in their own buckets (8.1, Prompt fields)
       const fields = JSON.parse(files.get(fieldsPath('memphis'))!)
       // and so do the never lists' sentences, per language (8.1, Final check)
-      const never = JSON.parse(files.get(neverPath('memphis', lang))!)
+      const never = JSON.parse(files.get(neverSentencesPath('memphis', lang))!)
       file.memphis = { ...file.memphis, ...fields.memphis, never: never.memphis }
       const text = await stylePrompt(file, 'memphis', { lang, purpose: 'user' })
       expect(text, lang).toBe(
@@ -312,7 +312,7 @@ describe('style prompts', () => {
     const fields = JSON.parse(files.get(fieldsPath('ukiyo-e'))!)
     const file = (lang: string) => {
       const bucket = JSON.parse(files.get(promptPath('ukiyo-e', lang))!)
-      const never = JSON.parse(files.get(neverPath('ukiyo-e', lang))!)
+      const never = JSON.parse(files.get(neverSentencesPath('ukiyo-e', lang))!)
       bucket['ukiyo-e'] = { ...bucket['ukiyo-e'], ...fields['ukiyo-e'], never: never['ukiyo-e'] }
       return bucket
     }

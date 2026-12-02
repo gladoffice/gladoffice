@@ -1449,7 +1449,7 @@ render pitfalls and sound palettes were dropped in that review).
     without that block, or with a stale one, uses English), then one sentence per item naming
     its options by their names in that language (English where one is missing; the lines,
     shapes, photos and icons labels are the prompt's own). The static data ships them outside
-    the language buckets, in `<hash>/never/<lang>/<bucket>.json` (`neverPath`), since the
+    the language buckets, in `<hash>/never/<lang>/<bucket>.json` (`neverSentencesPath`), since the
     English buckets have no room for them; `createPrompts` merges that file, and a missing one
     only leaves the check without them. The styles site and the CLI read the same data
     (`promptData`; the CLI bundles `never/en`). Acceptance (`tests/prompt-never.test.ts`):

@@ -5,6 +5,7 @@
  * per tier, and a check list made from the data a prompt already states. Tool-agnostic: it names
  * no GladOffice tool.
  */
+import type { NeverFlag, NeverHue } from '@gladoffice/artboard/agent/style-never'
 import { contrast } from '../core/color'
 import { AA, designTokens, type ColourToken, type Scheme } from '../tokens/tokens'
 import type { PromptStrings, StylePromptData } from './style-prompt'
@@ -91,10 +92,10 @@ export interface NeverStrings {
   >
   /** `{hues}`: the hue families never used for the main colour or the accents */
   hues: string
-  /** each hue family's name (NEVER_HUES) */
-  hue: Record<string, string>
-  /** each flag (NEVER_FLAGS) as something the style never uses */
-  flags: Record<string, string>
+  /** each hue family's name */
+  hue: Record<NeverHue, string>
+  /** each flag as something the style never uses */
+  flags: Record<NeverFlag, string>
   /** a largest corner of 0: no rounding at all */
   rounded: string
   /** `{pct}`: the largest corner, a share of the shorter side */

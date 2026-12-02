@@ -3,7 +3,7 @@
 // renders each style's never list (data/never.json) into its prompt data, by option name in the
 // prompt's language, and ships it outside the language buckets.
 import { describe, expect, it } from 'vitest'
-import { createPrompts, neverPath, promptPath, stylePrompt } from '../src/prompt'
+import { createPrompts, neverSentencesPath, promptPath, stylePrompt } from '../src/prompt'
 import { PROMPT_EN } from '../src/prompt/strings'
 import type { StylePromptData } from '../src/prompt/style-prompt'
 import { staticFiles } from '../tools/engine/build-static'
@@ -46,6 +46,20 @@ describe('never lists in the final check', () => {
     expect(de).not.toContain(shapes.get('hexagon')!.en)
   })
 
+  it('a sentence in the English fallback words joins with English punctuation', async () => {
+    const w = PROMPT_EN.never!
+    const never = readNever(ROOT)['de-stijl']!
+    const texture = names('texture')
+    const ja = promptData('de-stijl', 'ja').never as string[]
+    // ja has no never words yet: the English sentences keep ", ", ": " and "; "
+    expect(ja).toContain(w.hues.replace('{hues}', never.hues!.map((h) => w.hue[h]).join(', ')))
+    expect(ja).toContain(
+      `${w.items.texture}: ${never.texture!.map((id) => texture.get(id)!.ja ?? texture.get(id)!.en).join('; ')}`,
+    )
+    // an item with the prompt's own Japanese label keeps Japanese punctuation
+    expect(ja.some((x) => x.includes('、') && !x.includes('; '))).toBe(true)
+  })
+
   it('a style without a never list gets no never items', async () => {
     expect(readNever(ROOT)['photo-studio']).toBeUndefined()
     const d = promptData('photo-studio', 'en')
@@ -61,7 +75,7 @@ describe('never lists in the final check', () => {
     for (const lang of ['en', 'de']) {
       const bucket = JSON.parse(files.get(promptPath('de-stijl', lang))!)
       expect(bucket['de-stijl'].never, lang).toBeUndefined()
-      const lists = JSON.parse(files.get(neverPath('de-stijl', lang))!)
+      const lists = JSON.parse(files.get(neverSentencesPath('de-stijl', lang))!)
       expect(lists['de-stijl'].join(' '), lang).toContain(hexagon[lang])
       expect(lists['photo-studio'], lang).toBeUndefined()
     }
@@ -72,7 +86,7 @@ describe('never lists in the final check', () => {
     }
     // a missing never file only drops the never items
     const without = await createPrompts(async (path) => {
-      if (path === neverPath('de-stijl', 'en')) throw new Error('404')
+      if (path === neverSentencesPath('de-stijl', 'en')) throw new Error('404')
       return read(path)
     })('de-stijl', { lang: 'en', purpose: 'user' })
     expect(without).toContain(TITLE)

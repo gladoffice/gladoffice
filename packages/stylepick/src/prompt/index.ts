@@ -91,7 +91,7 @@ export const fieldsPath = (id: string) =>
  * the final check's sentences in that data language (4.5; 8.1, Final check), outside the
  * language buckets so those keep their size. A style without a list is absent.
  */
-export const neverPath = (id: string, lang: string) =>
+export const neverSentencesPath = (id: string, lang: string) =>
   `${DATA_HASH}/never/${promptDataLang(lang)}/${String(briefBucket(id)).padStart(2, '0')}.json`
 
 /** The prompt from a fetched bucket file; '' for a style the file does not hold. */
@@ -235,7 +235,7 @@ export function createPrompts(
         (): Record<string, StyleFields> => ({}),
       ),
       // and a missing never file the final check without the never items
-      (read(neverPath(style, options.lang)) as Promise<Record<string, string[]>>).catch(
+      (read(neverSentencesPath(style, options.lang)) as Promise<Record<string, string[]>>).catch(
         (): Record<string, string[]> => ({}),
       ),
     ])

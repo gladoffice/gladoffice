@@ -81,18 +81,15 @@ export function neverText(id: string, lang: DataLang): string[] | undefined {
   if (!never) return undefined
   const s = STRINGS[lang]
   const w = complete(s.never, PROMPT_EN.never!)
-  const sep = s.punct.space ? ', ' : '、'
-  const label: Record<NeverItem, string> = {
-    ...w.items,
-    lines: s.lines,
-    shapes: s.shapes,
-    photos: s.photos,
-    icons: s.icons,
-  }
+  // a sentence in the English fallback words joins with English punctuation, not 、 or ：
+  const english = w === PROMPT_EN.never
+  const own = { lines: s.lines, shapes: s.shapes, photos: s.photos, icons: s.icons }
+  const label: Record<NeverItem, string> = { ...w.items, ...own }
+  const latin = (item?: NeverItem) => s.punct.space || (english && !(item && item in own))
   const out = [
-    ...(never.flags ?? []).map((f) => w.flags[f]!),
+    ...(never.flags ?? []).map((f) => w.flags[f]),
     ...(never.hues?.length
-      ? [w.hues.replace('{hues}', never.hues.map((h) => w.hue[h]!).join(sep))]
+      ? [w.hues.replace('{hues}', never.hues.map((h) => w.hue[h]).join(latin() ? ', ' : '、'))]
       : []),
     ...(never.maxRadius === undefined
       ? []
@@ -110,7 +107,9 @@ export function neverText(id: string, lang: DataLang): string[] | undefined {
         return name[lang] ?? name.en!
       })
       // semicolons, since some option names hold a comma ("Hand-drawn, light")
-      return [`${label[item]}${s.punct.colon}${named.join(s.punct.space ? '; ' : '、')}`]
+      return latin(item)
+        ? [`${label[item]}${s.punct.space ? s.punct.colon : ': '}${named.join('; ')}`]
+        : [`${label[item]}${s.punct.colon}${named.join('、')}`]
     }),
   ]
   return out.length ? out : undefined
