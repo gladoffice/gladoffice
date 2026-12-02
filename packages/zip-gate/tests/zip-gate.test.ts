@@ -137,6 +137,18 @@ describe('assertZipInflatesWithinLimits', () => {
     await expect(assertZipInflatesWithinLimits(bytes, LIMITS)).rejects.toThrow(/zip/)
   })
 
+  it('refuses a central directory that does not end where the end record starts', async () => {
+    // JSZip resolves every offset from another base when bytes come before the archive
+    // (it takes the gap as prepended data), so the gate would check other records.
+    const good = await onePart(300, 300)
+    const prepended = Buffer.concat([Buffer.alloc(64), good])
+    expect(Object.keys((await JSZip.loadAsync(prepended)).files)).toContain(NAME)
+    await expect(assertZipInflatesWithinLimits(prepended, LIMITS)).rejects.toThrow(
+      /central directory/,
+    )
+    await expect(assertZipInflatesWithinLimits(good, LIMITS)).resolves.toBeUndefined()
+  })
+
   it('keeps the default policy shared with the engines', () => {
     expect(DEFAULT_ZIP_LIMITS.maxParts).toBe(10000)
     // owner decision 2026-11-13 (docs/spec/quality.md, Malformed files)
