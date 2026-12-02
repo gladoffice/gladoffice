@@ -53,7 +53,7 @@ export interface OpenedAudio {
   /** the bits it saves back with */
   bits: 16 | 24
   /** a `.gladaudio`: its project fields, its form and the reader's warnings */
-  project?: import('./audio-project').OpenedProject
+  project?: Awaited<ReturnType<typeof import('./audio-project').openProject>>
 }
 
 /** the sound of a video is a render source, never the video (docs/format/gladaudio.md, Media) */
