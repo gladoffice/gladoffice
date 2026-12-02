@@ -10,7 +10,7 @@
 // has none, and the page does not call them there. Likewise the Android app's document
 // picker commands answer on the desktop and on iOS that they have none.
 use std::borrow::Cow;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use serde::{Deserialize, Serialize};
@@ -36,6 +36,8 @@ mod launch_files;
 pub use launch_files::{openable_files, openable_paths, LaunchQueue, Opened};
 
 mod granted_paths;
+mod grants;
+pub use grants::Grants;
 mod package_folders;
 // git folders (docs/spec/git-folder.md): the interface, and gitoxide behind it on the desktop
 mod git_folder;
@@ -72,112 +74,6 @@ pub struct Keychain(Arc<dyn keychain::Backend>);
 #[derive(Default)]
 pub struct LaunchFiles(pub Mutex<LaunchQueue>);
 
-/// The only paths `read_file` and `write_file` may touch, saved across restarts. Never the
-/// app's own folders: the local agent settings and the granted paths live there.
-#[derive(Default)]
-pub struct Grants {
-    paths: Mutex<GrantedPaths>,
-    file: Mutex<Option<PathBuf>>,
-    private: Mutex<Vec<PathBuf>>,
-    /// how often the list was saved, for the tests
-    #[cfg(test)]
-    saves: std::sync::atomic::AtomicUsize,
-}
-
-impl Grants {
-    /// Adopt the list saved by an earlier run, keeping anything granted meanwhile.
-    fn load(&self, file: Option<PathBuf>) {
-        let mut entries = file
-            .as_ref()
-            .and_then(|file| std::fs::read(file).ok())
-            .and_then(|bytes| serde_json::from_slice::<Vec<String>>(&bytes).ok())
-            .unwrap_or_default();
-        let mut granted = self.paths.lock().unwrap();
-        entries.extend(granted.entries().iter().cloned());
-        *granted = GrantedPaths::new(entries);
-        *self.file.lock().unwrap() = file;
-    }
-
-    /// The app's own folders, refused whatever is granted.
-    fn protect(&self, dirs: Vec<PathBuf>) {
-        *self.private.lock().unwrap() = dirs;
-    }
-
-    fn private(&self, path: &str) -> bool {
-        granted_paths::inside(path, &self.private.lock().unwrap())
-    }
-
-    /// Whether one of the app's own folders is inside `path` (or is it).
-    fn holds_private(&self, path: &str) -> bool {
-        let folder = [PathBuf::from(path)];
-        self.private.lock().unwrap().iter().any(|own| granted_paths::inside(&own.to_string_lossy(), &folder))
-    }
-
-    fn grant(&self, paths: &[String]) {
-        self.grant_all(paths.iter().map(String::as_str), []);
-    }
-
-    /// A package folder the user picked (package_folders.rs): what is inside it is granted.
-    fn grant_folder(&self, path: &str) {
-        self.grant_all([], [path]);
-    }
-
-    /// Files one by one and folders with what they hold, the list saved once for them all.
-    fn grant_all<'a>(&self, files: impl IntoIterator<Item = &'a str>, folders: impl IntoIterator<Item = &'a str>) {
-        let mut granted = self.paths.lock().unwrap();
-        let mut changed = false;
-        for path in files.into_iter().filter(|path| !self.private(path)) {
-            changed |= granted.grant(path);
-        }
-        for path in folders.into_iter().filter(|path| !self.private(path)) {
-            changed |= granted.grant_folder(path);
-        }
-        self.persist(changed, &granted);
-    }
-
-    fn persist(&self, changed: bool, granted: &GrantedPaths) {
-        #[cfg(test)]
-        if changed {
-            self.saves.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        }
-        if let (true, Some(file)) = (changed, &*self.file.lock().unwrap()) {
-            // A lost list only means asking through a dialog again after a restart.
-            if let Ok(bytes) = serde_json::to_vec(granted.entries()) {
-                let _ = file.parent().map(std::fs::create_dir_all);
-                let _ = write_atomically(file, &bytes);
-            }
-        }
-    }
-
-    /// Clear all data: no path is granted any more, now or after a restart.
-    fn forget(&self) {
-        *self.paths.lock().unwrap() = GrantedPaths::new(Vec::new());
-        if let Some(file) = &*self.file.lock().unwrap() {
-            let _ = std::fs::remove_file(file);
-        }
-    }
-
-    /// A path inside a granted package folder, for the folder commands.
-    fn check_folder(&self, path: &str) -> Result<(), String> {
-        if !self.private(path) && self.paths.lock().unwrap().allows_in_folder(path) {
-            Ok(())
-        } else {
-            Err("GladOffice can only use folders you opened or saved with it. Open the folder again.".into())
-        }
-    }
-
-    fn is_granted_folder(&self, path: &str) -> bool {
-        self.paths.lock().unwrap().is_folder(path)
-    }
-
-    fn check(&self, path: &str) -> Result<(), String> {
-        if !self.private(path) && self.paths.lock().unwrap().allows(path) {
-            Ok(())
-        } else {
-            Err("GladOffice can only use files you opened or saved with it. Open the file again.".into())
-        }
-    }
-}
 
 /// Files are granted one by one, document folders with what they hold; the list is saved
 /// once for the whole batch.
