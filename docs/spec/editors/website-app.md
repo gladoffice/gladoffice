@@ -296,7 +296,8 @@ clamp(0, calc((0.56 - l) * 1000), 1) 0 h)`: a label that reads better on white, 
       transition, the tints kept; their press rules are as specific as the moving ones and
       come after them. The pointer lift and its shadow wait for a device that hovers
       (`@media (hover:hover)`), so a tap on a phone does not leave a card lifted; keyboard
-      focus lifts on any device, and the press is outside the query. Each number is clamped
+      focus lifts on any device, and the press is outside the query. The still brightening
+      waits for the same query (focus brightens on any device), so a tap leaves no card bright. Each number is clamped
       (tint 0–0.4, lift −12–24, shadow 0–48, duration 0–1000); an easing is kept only as a
       keyword, `cubic-bezier()` with both x in 0–1, or `steps()` of 1–999 (2 or more with
       `jump-none`), at most 64 characters, checked by length first and then by a pattern that
@@ -309,7 +310,8 @@ clamp(0, calc((0.56 - l) * 1000), 1) 0 h)`: a label that reads better on white, 
       (`packages/artboard/src/export/html/states.test.ts`): `without states the hovers keep
 the default numbers`, `the style's numbers reach the hover and press rules`, `a press
 outranks the hover`, `a press that does not move leaves a button still`, `reduced motion
-keeps the tints and drops every movement`, `under never only the still rules are written`,
+keeps the tints and drops every movement`, `the still brightening waits for a device that
+hovers, focus brightens everywhere`, `under never only the still rules are written`,
       `an easing that is not a timing function falls back`, `a long easing is refused at once`,
       `numbers out of range are clamped`; `semantic.test.ts`: `a link with a press of its own
 plays only its own press`.

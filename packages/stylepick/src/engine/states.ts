@@ -64,7 +64,9 @@ export function statesOf(
   const sh = shapes?.shadow
   if (sh && !sh.inner && sh.blur > 0 && hover.lift > 0 && own?.hover?.shadow === undefined)
     hover.shadow = sh.blur * 1.5
-  if (sh && !sh.inner && sh.blur === 0 && own?.press?.lift === undefined) press.lift = -sh.y
+  if (sh && !sh.inner && sh.blur === 0 && own?.press?.lift === undefined)
+    // a press sinks by the shadow's depth whichever way it falls; it never rises
+    press.lift = -Math.abs(sh.y)
   // last, so every number the shape added is clamped too
   return cleanStates({ hover, press }, base)
 }

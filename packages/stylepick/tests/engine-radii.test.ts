@@ -10,6 +10,7 @@ import type {
 } from '@gladoffice/artboard/model'
 import { describe, expect, it } from 'vitest'
 import { applyStyle } from '../src/engine/apply'
+import { plateKind } from '../src/engine/deco'
 import { applyItems } from '../src/engine/items'
 import { resolveStyle, type ResolvedStyle } from '../src/engine/resolve'
 import type { ShapeValues } from '../src/items/types'
@@ -201,6 +202,36 @@ describe('per-element radius', () => {
     expect(els.get('card-a-ground')).toMatchObject({ shapeId: 'pill' })
     expect(els.get('card-b-ground')).toMatchObject({ shapeId: 'pill' })
     expect(els.get('card-a-ground')).not.toHaveProperty('plateCorners')
+  })
+
+  // the shapes of real buttons and bars (stylepick.md 5.8.5, the template scan)
+  const sized = (width: number, height: number, label: number): GroupElement => ({
+    ...group('g', [
+      plate('g-plate', { width, height }),
+      { ...text('g-label', 'cta'), width: width - 40, height: label },
+    ]),
+    width,
+    height,
+  })
+
+  it('a button up to four label boxes and 96 px tall is a button', () => {
+    for (const [w, h, label] of [
+      [365, 60, 19], // website-hamburg-spielpunkt-coop-afternoon-g31140
+      [468, 78, 22], // website-jaipur-little-table-play-g4491
+      [330, 62, 19], // mobile-app-rio-afterglow-g30384
+      [340, 57, 18], // mobile-app-bali-field-kit-g4213
+      [620, 96, 44], // a slide's large button
+    ] as const)
+      expect(plateKind(sized(w, h, label)), `${w}x${h}`).toBe('button')
+  })
+
+  it('a bar over 96 px or four label boxes is no button', () => {
+    for (const [w, h, label] of [
+      [1000, 100, 22], // a full-width web bar over the cap
+      [800, 100, 50], // over the cap though only two label boxes tall
+      [1240, 96, 22], // within the cap, over four label boxes
+    ] as const)
+      expect(plateKind(sized(w, h, label)), `${w}x${h}`).toBeNull()
   })
 
   it('round trip: a square option then another equals the other directly', () => {

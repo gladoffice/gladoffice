@@ -26,8 +26,8 @@ const pace = (s: StateLook) =>
  * `hover.shadow` px, the button tint fades in to `hover.tint`; a press deepens the tint and
  * moves to `press.lift`. Still: nothing moves (a card brightens instead), the tints stay and
  * every change is at once. A press selector is its hover selector with `:active`, so it wins.
- * The pointer lift waits for a device that hovers (`hover:hover`), so a tap on a phone does
- * not leave a card lifted; focus lifts on any device.
+ * The pointer lift (and the still brightening) waits for a device that hovers (`hover:hover`),
+ * so a tap on a phone does not leave a card lifted or bright; focus does both on any device.
  */
 export function hoverRules(k: (kind: Kind) => string, still: boolean, st: InteractionStates) {
   const { hover: h, press: p } = st
@@ -36,7 +36,9 @@ export function hoverRules(k: (kind: Kind) => string, still: boolean, st: Intera
   const lift = `{translate:0 ${px(-h.lift)}${shadow ? `;filter:${shadow}` : ''}}`
   const moves = still
     ? // as specific as the moving press rules, and after them
-      `${k('hb')}${NP}${HB}:active{translate:none}${k('hc')}{transition:none}${k('hc')}${HC}{translate:none;filter:brightness(1.08)}${k('hc')}${NP}${HC}:active{translate:none}`
+      `${k('hb')}${NP}${HB}:active{translate:none}${k('hc')}{transition:none}${k('hc')}${HC}{translate:none}` +
+      `@media (hover:hover){${k('hc')}:hover{filter:brightness(1.08)}}${k('hc')}${FC}{filter:brightness(1.08)}` +
+      `${k('hc')}${NP}${HC}:active{translate:none}`
     : // a button never rises: it sinks on a press that sinks
       (p.lift < 0
         ? `${k('hb')}{transition:translate ${timing(p)}}${k('hb')}${NP}${HB}:active{translate:0 ${px(-p.lift)}}`

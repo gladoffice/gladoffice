@@ -62,6 +62,11 @@ describe('interaction states', () => {
     expect(statesOf('editorial', undefined, soft).hover.shadow).toBe(0)
   })
 
+  it('a hard shadow cast upwards still sinks the press', () => {
+    const raised = { shadow: { x: 4, y: -6, blur: 0, role: 'text' as const, alpha: 1 } }
+    expect(statesOf('smooth-glide', undefined, raised).press.lift).toBe(-6)
+  })
+
   it('applyItems with motion or shapes records the states', () => {
     const motion = { id: 'spring-pop', values: optionValues<MotionValues>('motion', 'spring-pop')! }
     const a = applyItems(doc(), { motion }).doc

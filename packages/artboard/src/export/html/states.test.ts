@@ -82,10 +82,27 @@ describe('hover and press in the style numbers', () => {
     expect(still).not.toContain('translate:0 ')
   })
 
+  it('the still brightening waits for a device that hovers, focus brightens everywhere', () => {
+    const hc = String.raw`:is\(\.gl-hc,\.gl-ohc\)`
+    for (const css of [split(linkCss(undefined, STYLE)).still, linkCss('never', STYLE)]) {
+      expect(css).toMatch(
+        new RegExp(String.raw`@media \(hover:hover\)\{${hc}:hover\{filter:brightness\(1\.08\)\}\}`),
+      )
+      expect(css).toMatch(
+        new RegExp(
+          String.raw`${hc}:is\(:focus-visible,:has\(\.gl-stretch:focus-visible\)\)\{filter:brightness\(1\.08\)\}`,
+        ),
+      )
+      // a bare hover brightens nothing outside the pointer query
+      expect(css).not.toMatch(new RegExp(`${HC}\\{[^}]*brightness`))
+    }
+  })
+
   it('under never only the still rules are written', () => {
     const css = linkCss('never', STYLE)
     expect(css).not.toContain('@media (prefers-reduced-motion')
-    expect(css).not.toContain('hover:hover')
+    // the one pointer query holds the still brightening
+    expect(css.match(/hover:hover/g)).toHaveLength(1)
     expect(css).not.toContain('translate:0 ')
     expect(css).not.toContain('drop-shadow')
     expect(css).toContain('opacity:0.2')

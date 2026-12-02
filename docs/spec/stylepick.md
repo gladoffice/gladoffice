@@ -667,17 +667,24 @@ these kinds are untouched. Ornaments: 5.8.6; texture: 5.8.7.
 
 **Button and badge plates** (per-element radius, 2026-12-02; review fixes the same day): a
 group is a button when its one text is a `cta`, a badge when it is a `tag`, everything else in
-it is a shape or a generated icon, and it is control-sized: at most three times as tall as that
-text's box (`plateKind`). A card or panel holding a cta link among other texts, or much taller
-than it, is no button (the first rule matched 343 large groups in 120 templates, which became
-stadiums). Its plate is a `ground`, `accent` or `card` shape among the group's own children
+it is a shape or a generated icon, and it is control-sized: at most four times as tall as that
+text's box and at most 96 px tall (`plateKind`). Four boxes because a normal 56–78 px button is
+3–4 times its 18–22 px label (three boxes missed 1,370 of them); the 96 px cap because the
+label factor alone lets a full-width web bar with one cta through: the 100–210 px bars and
+panels are over the cap, the 1,240 × 96 bars with a 22 px label over four boxes, while a
+slide's large button (620 × 96, label 44) is still one. A card or panel holding a cta link
+among other texts, or much taller than it, is no button (the first rule, any group with a cta or
+tag text and a plate, matched 573 large groups, taller than 120 px or over 60,000 px², in 210
+templates, which became stadiums). Its plate is a `ground`, `accent` or `card` shape among the group's own children
 that is a `rect`, `rounded-rect` or `pill`, with no `adjust` but `adj`, covering at least 80 %
 of the group's box.
 
 Before any write the plate remembers the template's corners once, `plateCorners: { shapeId,
 adj? }` (artboard `ShapeElement`, an app field of the `.glad` file, read back only with one of
 the three shape ids and `adj` 0–50000; owned by the shapes item); later styles never overwrite
-it. After the deco writes, with `radii.button` (or `radii.badge`) R: R > 0 →
+it. A document styled before this change has no `plateCorners`: its plates record the
+corners they have when the next style is applied (an earlier style's, not the template's),
+and keep those from then on. After the deco writes, with `radii.button` (or `radii.badge`) R: R > 0 →
 `shapeId: 'rounded-rect'`, `adjust.adj` = round(R × 100000), max 50000 (0.5 is the pill); 0 →
 `rect`, `adjust` deleted. Without R the plate gets its remembered corners back (a card plate's
 card corners give way to them). So a style without its own button corners leaves the
@@ -685,13 +692,19 @@ template's buttons as designed, and the result never depends on an earlier style
 Only geometry, roles and the remembered corners are read. Acceptance (`engine-radii.test.ts`):
 `a card takes radii.card over radius`, `a picture takes radii.image over radius`, `a button
 plate takes radii.button and a badge plate radii.badge`, `a plate without radii keeps the
-template corners`, `a card holding a cta link is no button`, `round trip: a square option then
-another equals the other directly`, `applyItems with shapes writes the plate's corners and
-nothing else`; `gladoffice-file.test.ts`: `a plate's template corners survive saving, and
-malformed ones are dropped`. A scan of all 12,275 templates (2026-12-02): the first rule's 573
-large groups in 210 templates no longer match; of the 12,033 groups that do, none is taller
-than three label boxes, and the 17 wider than 60,000 px² are full-width button bars (one cta
-filling a 54–130 px high plate).
+template corners`, `a card holding a cta link is no button`, `a button up to four label boxes
+and 96 px tall is a button`, `a bar over 96 px or four label boxes is no button`, `round trip:
+a square option then another equals the other directly`, `applyItems with shapes writes the
+plate's corners and nothing else`; `gladoffice-file.test.ts`: `a plate's template corners
+survive saving, and malformed ones are dropped`. A scan of all 12,275 templates (2026-12-02,
+the review fixes): it counts groups (pages and masters, nested groups too) whose one text is a
+cta or tag, with only shapes and icons beside it, and a plate as above. There are 13,544 in
+2,891 templates; `plateKind` takes 13,403 of them in 2,855 templates (three label boxes took
+12,033 in 2,528) and leaves 141: 76 over 96 px (100–410 px bars and panels) and 65 over four
+label boxes (mostly 1,240 × 96 web bars with a 22 px label). Of the first rule's 573 large
+groups, the 104 still taken are one-cta bars at most 96 px tall, wide enough to pass 60,000
+px²; no card or panel is among them. 71 of the buttons are 900 px or wider, 17 of them
+82–96 px tall: full-width cta bars (one cta filling the plate), which restyle as wide buttons.
 
 **Accent on accent** (2026-11-15; the motion round's trials found a poster's mountains vanishing
 into their sky, both `accent`): an accent shape whose backdrop (5.8.2) is an accent shape of
@@ -785,8 +798,8 @@ buttons too),
 unknown or absent motion is `smooth`, the export's defaults) gives every number, the option's
 own `states` overrides them, then the shapes item adds depth: a soft drop shadow (blur > 0,
 not inner) makes the hover shadow its blur × 1.5 (at most 48) while the hover lifts; a hard
-offset shadow (blur 0, not inner) makes the press sink by its `y` (the element presses into
-its shadow).
+offset shadow (blur 0, not inner) makes the press sink by its `|y|` (the element presses into
+its shadow; a shadow cast upwards never makes a press rise).
 
 | Family        | Hover tint · lift · shadow · ms · easing            | Press tint · lift · ms · easing                 |
 | ------------- | --------------------------------------------------- | ----------------------------------------------- |
@@ -804,7 +817,8 @@ links) and keeps its reduced-motion and `never` rules: nothing moves and every c
 once. A document with no `states` (As designed) keeps the export's defaults, the `smooth` row.
 Acceptance (`engine-states.test.ts`): `a motion family gives the hover and press numbers`, `an
 option's own states override its family`, `a soft shadow deepens the hover and a hard shadow
-sinks the press`, `applyItems with motion or shapes records the states`, `applyItems with
+sinks the press`, `a hard shadow cast upwards still sinks the press`, `applyItems with motion
+or shapes records the states`, `applyItems with
 colour alone keeps them`.
 
 #### 5.8.9 Decks

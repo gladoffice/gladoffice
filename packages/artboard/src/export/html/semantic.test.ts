@@ -514,7 +514,7 @@ describe('semantic boxes and links', () => {
       /@media \(hover:hover\)\{\.gl-hc:hover\{translate:0 -3px\}\}\.gl-hc:is\(:focus-visible,:has\(\.gl-stretch:focus-visible\)\)\{translate:0 -3px\}/,
     )
     expect(html).toMatch(
-      /@media \(prefers-reduced-motion:reduce\)\{[^@]*filter:brightness\(1\.08\)/,
+      /@media \(prefers-reduced-motion:reduce\)\{[^@]*@media \(hover:hover\)\{[^}]*:hover\{filter:brightness\(1\.08\)/,
     )
   })
 
@@ -550,7 +550,7 @@ describe('semantic boxes and links', () => {
     expect(el('card')!.classList.contains('gl-ohc')).toBe(true)
     expect(el('name')!.classList.contains('gl-stretch')).toBe(true)
     expect(html).toMatch(
-      /\.gl-ohc[^{]*:is\(:hover,:focus-visible,:has\(\.gl-stretch:focus-visible\)\)\{[^}]*filter:brightness\(1\.08\)/,
+      /\.gl-ohc[^{]*:is\(:focus-visible,:has\(\.gl-stretch:focus-visible\)\)\{filter:brightness\(1\.08\)/,
     )
     // nothing moves: no lift, no transition longer than 150 ms
     expect(html).not.toContain('translate:0 -3px')
