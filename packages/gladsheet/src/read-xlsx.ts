@@ -102,9 +102,10 @@ export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, st
   const sstRel = wbRels.find((r) => shortOf(r.type) === 'sharedStrings')
   let sst: XEl[] = []
   if (sstRel && pkg.has(target(sstRel))) {
-    sst = kidsEl(parseXml(text(target(sstRel)), target(sstRel))).filter(
-      (e) => localOf(e.name) === 'si',
-    )
+    // a prefixed table's strings in the default namespace, as the rebuilt table declares it
+    sst = kidsEl(parseXml(text(target(sstRel)), target(sstRel)))
+      .filter((e) => localOf(e.name) === 'si')
+      .map(unprefixedSi)
     handled.add(target(sstRel))
   }
   const calcRel = wbRels.find((r) => shortOf(r.type) === 'calcChain')
@@ -315,21 +316,54 @@ function sstValue(si: XEl): Pick<Cell, 'kind' | 'val'> {
 const prefixOf = (name: string) => name.slice(0, name.indexOf(':') + 1)
 const localOf = (name: string) => name.slice(name.indexOf(':') + 1)
 
-/** `e` and its descendants renamed into `prefix`, the namespace prefix of the cell that takes them */
+/**
+ * `e` and its descendants renamed into `prefix` (SpreadsheetML's prefix where they go), their
+ * own namespace declarations dropped: `<si>` content is SpreadsheetML throughout.
+ */
 const inPrefix = (e: XEl, prefix: string): XEl => ({
   ...e,
   name: prefix + localOf(e.name),
+  attrs: e.attrs.filter(([k]) => k !== 'xmlns' && !k.startsWith('xmlns:')),
   kids: e.kids.map((k) => (k.t === 'el' ? inPrefix(k, prefix) : k)),
 })
+
+/** A shared string in the default namespace, as the rebuilt table (`<sst xmlns=main>`) holds it. */
+const unprefixedSi = (si: XEl): XEl => (prefixOf(si.name) ? inPrefix(si, '') : si)
+
+/** SpreadsheetML's namespaces, transitional and strict. */
+const SML_NS = new Set([
+  'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
+  'http://purl.oclc.org/ooxml/spreadsheetml/main',
+])
+
+/** Namespace prefixes in scope (`''` the default), by URI. */
+type NsScope = ReadonlyMap<string, string>
+
+/** The scope inside `e`: `outer` with `e`'s own declarations. */
+function scopeOf(e: XEl, outer: NsScope): NsScope {
+  let scope = outer
+  for (const [k, v] of e.attrs)
+    if (k === 'xmlns' || k.startsWith('xmlns:')) {
+      if (scope === outer) scope = new Map(outer)
+      ;(scope as Map<string, string>).set(k === 'xmlns' ? '' : k.slice(6), v)
+    }
+  return scope
+}
+
+/** Whether `name` is SpreadsheetML's `local` in `scope`. */
+const isSml = (name: string, local: string, scope: NsScope) =>
+  localOf(name) === local && SML_NS.has(scope.get(prefixOf(name).slice(0, -1)) ?? '')
 
 /**
  * XML the codec keeps verbatim (a sheet it cannot model, a section it does not know) with its
  * shared-string cells turned into inline strings: the shared-string table is not stored, so
- * an index into it would point at nothing on export (retro review 2026-12-02).
+ * an index into it would point at nothing on export (retro review 2026-12-02). Only
+ * SpreadsheetML cells change; an extension's element of the same local name stays as it is.
  */
-function inlineSharedStrings(e: XEl, sst: XEl[]): XEl {
-  if (localOf(e.name) === 'c' && attr(e, 't') === 's') {
-    const v = kidsEl(e).find((k) => localOf(k.name) === 'v')
+function inlineSharedStrings(e: XEl, sst: XEl[], outer: NsScope): XEl {
+  const scope = scopeOf(e, outer)
+  if (isSml(e.name, 'c', scope) && attr(e, 't') === 's') {
+    const v = kidsEl(e).find((k) => isSml(k.name, 'v', scopeOf(k, scope)))
     const si = v && sst[Number(textOf(v))]
     if (si) {
       const p = prefixOf(e.name)
@@ -338,7 +372,7 @@ function inlineSharedStrings(e: XEl, sst: XEl[]): XEl {
     }
     return e
   }
-  for (const k of e.kids) if (k.t === 'el') inlineSharedStrings(k, sst)
+  for (const k of e.kids) if (k.t === 'el') inlineSharedStrings(k, sst, scope)
   return e
 }
 
@@ -346,7 +380,7 @@ function inlineSharedStrings(e: XEl, sst: XEl[]): XEl {
 function rawSheet(text: string, part: string, sst: XEl[]): string {
   if (!/\bt\s*=\s*["']s["']/.test(text)) return text
   try {
-    return XML_DECL + serializeXml(inlineSharedStrings(parseXml(text, part), sst))
+    return XML_DECL + serializeXml(inlineSharedStrings(parseXml(text, part), sst, new Map()))
   } catch {
     return text
   }
@@ -368,6 +402,7 @@ function readSheet(
     return n
   }
   const sections: Section[] = []
+  const rootScope = scopeOf(root, new Map())
   for (const ch of kidsEl(root)) {
     if (ch.name === 'dimension') continue
     if (ch.name === 'sheetData')
@@ -384,7 +419,7 @@ function readSheet(
     else if (ch.name === 'mergeCells')
       sections.push({ t: 'merges', refs: kidsEl(ch).map((m) => attr(m, 'ref') ?? '') })
     else if (ch.name === 'sheetViews') sections.push({ t: 'x', xml: normaliseViews(ch) })
-    else sections.push({ t: 'x', xml: flat(inlineSharedStrings(ch, sst)) })
+    else sections.push({ t: 'x', xml: flat(inlineSharedStrings(ch, sst, rootScope)) })
   }
   sh.sections = sections
 }

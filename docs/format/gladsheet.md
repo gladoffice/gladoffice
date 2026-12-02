@@ -415,8 +415,9 @@ name, rule and part, except:
    and sets `fullCalcOnLoad` so the workbook recalculates when it opens.
 2. The shared-string table is rebuilt in first-use order; inline strings and `t="str"` cells
    become shared strings; shared formulas are written out. In XML kept verbatim (a sheet the
-   codec cannot model, a section it does not know) a shared-string cell becomes an inline
-   string, since the table it points into is not stored.
+   codec cannot model, a section it does not know) a SpreadsheetML shared-string cell becomes
+   an inline string, since the table it points into is not stored; an extension's element
+   of the same name stays as it is. A prefixed shared-string table is read as if unprefixed.
 3. `calcChain.xml`, `dimension`, row `spans`, `selection`, the scroll position of a view
    (`topLeftCell`; a frozen pane's is its split), `tabSelected`, window geometry, an empty
    `definedNames`, `docProps/app.xml`, and `docProps/core.xml`'s modified time,
