@@ -281,6 +281,38 @@ describe('AI settings dialog', () => {
     expect(get<HTMLInputElement>('model').value).toBe('')
   })
 
+  it('a saved key is cleared once the address points to another origin', async () => {
+    await setConfiguration({
+      provider: 'custom',
+      apiKey: 'saved-key',
+      model: 'm',
+      baseUrl: 'https://llm.example/v1',
+      remember: false,
+    })
+    const { get } = await mount()
+    const key = get<HTMLInputElement>('key')
+    const endpoint = get<HTMLInputElement>('endpoint')
+    expect(key.value).toBe('saved-key')
+    // another path on the same origin keeps it
+    endpoint.value = 'https://llm.example/api/v2'
+    endpoint.dispatchEvent(new Event('input'))
+    expect(key.value).toBe('saved-key')
+    // another host clears it, and coming back does not restore it
+    endpoint.value = 'https://other.example/v1'
+    endpoint.dispatchEvent(new Event('input'))
+    expect(key.value).toBe('')
+    endpoint.value = 'https://llm.example/v1'
+    endpoint.dispatchEvent(new Event('input'))
+    expect(key.value).toBe('')
+    // another provider clears a saved key too
+    await setConfiguration({ provider: 'openai', apiKey: 'saved-key', model: 'm', remember: false })
+    dispose?.()
+    const again = await mount()
+    choose(again.get<HTMLSelectElement>('provider'), 'anthropic')
+    expect(again.get<HTMLInputElement>('key').value).toBe('')
+    await forgetConfiguration()
+  })
+
   it('says nothing is sent until Send when saved for the session', async () => {
     const { get } = await mount()
     choose(get<HTMLSelectElement>('provider'), 'openai')

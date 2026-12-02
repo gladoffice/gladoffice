@@ -90,7 +90,11 @@ results`.
     empty) (`a preset saves its own address even when the endpoint field is empty`).
   - Provider names show as brands ("OpenAI", "Google Gemini"), never derived from ids.
     Changing the provider keeps the key the user typed and clears only the model
-    (`changing the provider keeps the key`).
+    (`changing the provider keeps the key`). A saved key is different (owner decision,
+    2026-12-03): once the provider or the address points to another origin, the key field
+    is cleared and the key must be typed again before Test connection or Save; another
+    path on the same origin keeps it (`a saved key is cleared once the address points to
+another origin`).
   - A custom base URL loses a pasted `/chat/completions` (and trailing slashes)
     (`a pasted chat/completions suffix is stripped`).
   - **Thinking** (custom endpoints on `api.deepseek.com` only; `thinking` in the

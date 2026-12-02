@@ -170,7 +170,7 @@ export function providerFetch(): typeof fetch {
 }
 
 /** The origin a configuration's requests go to; null without an endpoint. */
-function providerOrigin(configuration: AiConfiguration): string | null {
+export function providerOrigin(configuration: AiConfiguration): string | null {
   switch (configuration.provider) {
     case 'anthropic':
       return 'https://api.anthropic.com'

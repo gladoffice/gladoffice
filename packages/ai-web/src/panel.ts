@@ -22,6 +22,7 @@ import {
   MAX_INSTRUCTIONS,
   modelReadsPictures,
   onConfigurationChange,
+  providerOrigin,
   setConfiguration,
   setInstructions,
   type AiInstructions,
@@ -422,12 +423,25 @@ export async function mountAiPanel(
     get('thinking-label').hidden =
       keyless || !isDeepSeekEndpoint(PRESETS[choice]?.baseUrl ?? endpoint.value)
   }
+  // A saved key belongs to its provider's origin: once the form points elsewhere it is
+  // cleared and must be typed again (docs/spec/ai.md, Settings). A typed key stays.
+  let savedKey = ''
+  let savedOrigin: string | null = null
+  const dropMovedKey = () => {
+    if (!savedKey) return
+    const origin = providerOrigin(formConfiguration())
+    if (origin === null || origin === savedOrigin) return
+    if (key.value === savedKey) key.value = ''
+    savedKey = ''
+  }
   try {
     const saved = await getConfiguration()
     if (saved) {
       provider.value = choiceOf(saved)
       model.value = saved.model
       key.value = saved.apiKey
+      savedKey = saved.apiKey
+      savedOrigin = providerOrigin(saved)
       endpoint.value = saved.baseUrl ?? ''
       // absent is Auto (docs/spec/ai.md, Thinking)
       thinking.value = saved.thinking === undefined ? 'auto' : saved.thinking ? 'on' : 'off'
@@ -453,6 +467,7 @@ export async function mountAiPanel(
   provider.addEventListener('change', () => {
     model.value = ''
     endpoint.value = PRESETS[provider.value as Choice]?.baseUrl ?? ''
+    dropMovedKey()
     suggest()
     updateHelp()
     void probe()
@@ -461,7 +476,10 @@ export async function mountAiPanel(
     acpChosen = acpAgentSelect.value
     showAcp()
   })
-  endpoint.addEventListener('input', updateHelp)
+  endpoint.addEventListener('input', () => {
+    dropMovedKey()
+    updateHelp()
+  })
   // a model id the app knows sets the pictures box; the user can still change it
   model.addEventListener('input', () => {
     const reads = KNOWN_MODEL_PICTURES[model.value.trim()]
@@ -505,6 +523,8 @@ export async function mountAiPanel(
     try {
       const result = await setConfiguration(formConfiguration())
       showInstructionsSection()
+      savedKey = result.configuration.apiKey
+      savedOrigin = providerOrigin(result.configuration)
       if (revision !== settingsRevision) return
       const saved = t(
         result.warning
