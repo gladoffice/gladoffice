@@ -6,7 +6,7 @@
  * CSS lays it out.
  */
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import { BREAKPOINTS } from '../../layout/breakpoints'
+import { BREAKPOINTS, overrideAt } from '../../layout/breakpoints'
 import type { CanvasElement, GroupElement, Page } from '../../types'
 import { HEX_RATIO, hivePitch, isHiveTile } from '../../utils/honeycomb'
 import { elSel } from './flow'
@@ -82,9 +82,43 @@ function hiveCss(g: GroupElement, grid: string): string {
     return `margin:${ofTrack(top)} 0 ${ofTrack(bottom)} ${ofTrack(side)}!important`
   }
   const odd = (i: number, n: number) => n > 1 && (i % n) % 2 === 1
+  // a text's height follows its lines; anything else keeps its designed proportions
+  const ratio = (c: CanvasElement) =>
+    c.type === 'text' ? 'auto' : `${r4(c.width)}/${r4(Math.max(c.height, 1e-4))}`
   const centred = others.map(
     ({ c, i }) =>
-      `${grid}>${elSel(c.id)}{width:${ofTrack(c.width)}!important;aspect-ratio:auto;translate:none!important;${margins(c, odd(i, C))}}`,
+      `${grid}>${elSel(c.id)}{width:${ofTrack(c.width)}!important;aspect-ratio:${ratio(c)};translate:none!important;${margins(c, odd(i, C))}}`,
+  )
+  // the grid spans the whole hive from its first cell, whatever box its cells' content
+  // left the group (labels are narrower than their cells); below desktop it fits that box
+  const W = (C - 1) * dx + w
+  const x0 = centreX(g.children[0]!) - w / 2
+  const y0 = centreY(g.children[0]!) - w / 2
+  const ofGroup = (n: number) => `${r4((n / Math.max(g.width, 1)) * 100)}%`
+  const span =
+    Math.abs(W - g.width) > 0.5 || Math.abs(x0) > 0.5 || Math.abs(y0) > 0.5
+      ? [
+          `${grid}{width:${ofGroup(W)}!important;margin:${ofGroup(y0)} 0 0 ${ofGroup(x0)}!important}`,
+        ]
+      : []
+  const unspan = span.length ? [`${grid}{width:100%!important;margin:0!important}`] : []
+  // a cell hidden at a breakpoint but drawn at another keeps its slot unseen where the
+  // rows interlock (desktop, tablet), so the cells after it keep their columns
+  const hiddenAt = (c: CanvasElement, bp: 'desktop' | 'tablet' | 'phone') =>
+    bp === 'desktop' ? !!c.hidden : (overrideAt(c.responsive, bp).hidden ?? !!c.hidden)
+  // (one hidden everywhere has no node: an empty slot stands for it, hiveMarkup)
+  const unseen = g.children.filter(
+    (c) =>
+      (hiddenAt(c, 'desktop') || hiddenAt(c, 'tablet')) &&
+      !(hiddenAt(c, 'desktop') && hiddenAt(c, 'tablet') && hiddenAt(c, 'phone')),
+  )
+  const keep = (c: CanvasElement, bp: 'desktop' | 'tablet') =>
+    `${grid}>${elSel(c.id)}{display:block!important;visibility:${hiddenAt(c, bp) ? 'hidden' : 'visible'}!important}`
+  const unseenDesktop = unseen.filter((c) => hiddenAt(c, 'desktop')).map((c) => keep(c, 'desktop'))
+  const unseenTablet = unseen.map((c) => keep(c, 'tablet'))
+  const unseenPhone = unseen.map(
+    (c) =>
+      `${grid}>${elSel(c.id)}{${hiddenAt(c, 'phone') ? 'display:none' : 'visibility:visible'}!important}`,
   )
   const centredTablet = others.map(
     ({ c, i }) => `${grid}>${elSel(c.id)}{${margins(c, odd(i, tablet))}}`,
@@ -99,16 +133,21 @@ function hiveCss(g: GroupElement, grid: string): string {
     `${grid}>*{width:${r4(100 / a)}%!important;margin:0 0 ${ofTrack((b - 1) * w)}!important}`,
     ...centred,
     ...lower(C),
+    ...span,
+    ...unseenDesktop,
     `@media (max-width:${BREAKPOINTS.tablet.below - 0.02}px){`,
     `${grid}{grid-template-columns:${cols(tablet)};padding-bottom:${below(tablet)}}`,
     `${grid}>:nth-child(n){translate:none}`,
     ...lower(tablet),
     ...centredTablet,
+    ...unspan,
+    ...unseenTablet,
     '}',
     `@media (max-width:${BREAKPOINTS.phone.below - 0.02}px){`,
     `${grid}{grid-template-columns:minmax(0,1fr);padding-right:0;padding-bottom:0;justify-items:center}`,
     `${grid}>:nth-child(n){translate:none;width:min(100%,${r4(w)}px)!important;margin:0 0 calc(${r4(gap)}px - ${r4(1 - HEX_RATIO)} * min(100%,${r4(w)}px))!important}`,
     ...phone,
+    ...unseenPhone,
     `${grid}>.gl-hive-gap{display:none!important}`,
     '}',
   ].join('\n')
