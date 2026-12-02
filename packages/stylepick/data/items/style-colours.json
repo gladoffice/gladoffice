@@ -33609,7 +33609,7 @@
   "values": {
    "light": {
     "ground": "#F1F2F4",
-    "surface": "#E2E4E6",
+    "surface": "#FFFFFF",
     "text": "#1C1E22",
     "muted": "#737578",
     "primary": "#4C6FFF",

@@ -635,7 +635,8 @@ const NEUTRAL_PHOTOS = /^(?:Natural|Naturel|自然|ナチュラル|자연스럽�
 export type Exclusion = 'text' | 'logos' | 'watermarks' | 'brands' | 'people'
 // How an English image pattern rules out each default avoid item.
 const STATED: Record<Exclusion, RegExp> = {
-  text: /\bno (?:readable )?(?:text|letter(?:s|ing))\b/i,
+  // "no readable words": the pattern keeps unreadable letter shapes, so all lettering is not avoided
+  text: /\bno (?:readable )?(?:text|letter(?:s|ing)|words)\b/i,
   logos: /\bno logos?\b/i,
   watermarks: /\bno watermarks?\b/i,
   brands: /\bno (?:real )?brands?\b/i,

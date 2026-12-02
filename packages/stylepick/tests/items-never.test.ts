@@ -73,7 +73,9 @@ describe('never lists', () => {
     expect(breaks('shapes', shapes.get('brutal')!, { flags: ['soft-shadow'] })).toBeUndefined()
     expect(breaks('shapes', shapes.get('glass')!, { flags: ['soft-shadow'] })).toBe('soft-shadow')
     expect(breaks('shapes', shapes.get('soft')!, { maxRadius: 0.02 })).toBe('radius')
-    expect(breaks('shapes', shapes.get('crisp')!, { maxRadius: 0.02 })).toBeUndefined()
+    expect(breaks('shapes', shapes.get('paper')!, { maxRadius: 0.02 })).toBeUndefined()
+    // a control's own radius counts too: crisp's pill buttons break a small-radius cap
+    expect(breaks('shapes', shapes.get('crisp')!, { maxRadius: 0.04 })).toBe('radius')
     // a circle is not a rounded corner; a rounded rectangle or a pill still is
     expect(breaks('shapes', shapes.get('circle-frame')!, { maxRadius: 0.02 })).toBeUndefined()
     expect(breaks('shapes', shapes.get('pill')!, { maxRadius: 0.02 })).toBe('radius')

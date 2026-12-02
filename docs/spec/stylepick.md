@@ -263,11 +263,14 @@ Field names refer to `packages/artboard/src/types.ts`.
   chromatic colour the swatch names (ukiyo-e's Prussian blue; at least L 0.22), else L 0.3 at
   the primary's hue. Written to `data/items/style-colours.json` by
   `tools/items/build-colour.ts`; the validator checks every style has one and every id in
-  `defaults.json` exists. Text on ground at least 4.5:1, muted text at least 3:1. Two dark
-  sets are tuned by hand (2026-12-02; a rerun of `build-colour.ts` would undo them):
+  `defaults.json` exists. Text on ground at least 4.5:1, muted text at least 3:1. Some roles
+  are tuned by hand (2026-12-02), kept as the generator's input (`HAND_TUNED` in
+  `tools/lib/colour.ts`) so a rerun of `build-colour.ts` keeps them: the dark sets of
   `monochrome-ui` (a black ground, white as the main colour for inverted blocks with black
   labels, two distinct greys) and `e-ink` (a dark warm grey ground with low-contrast pale grey
-  text, the main colour a mid grey that carries white labels at 4.5:1).
+  text, the main colour a mid grey that carries white labels at 4.5:1), and `soft-utility-ui`'s
+  white cards (light surface). Test: `survive a rerun of the generator: monochrome-ui and e-ink
+dark, soft-utility-ui white cards` (`packages/stylepick/tests/items-colour.test.ts`).
 - **Font pairing**: `{ heading, body, accent? }`, each `{ family, weight }`, plus
   `scripts: Record<Script, { heading, body }>` for zh-Hans, zh-Hant, ja, ko, arabic,
   hebrew, devanagari, thai, cyrillic, greek. Every family exists in `packages/fonts` with the
@@ -409,7 +412,8 @@ type Hue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'purple' | 
 - **Flags** cover what option ids do not: `gradient` (a gradient fill), `shadow` (any shadow),
   `soft-shadow` (a shadow with blur; hard offset shadows stay allowed), `glow`. An option
   breaks a flag by its values: a shapes option with a shadow or glow, a lines option with a glow,
-  a shapes option whose `radius` is over `maxRadius` (a circle is not a rounded corner: on an
+  a shapes option whose `radius` or one of whose control `radii` (a button, an input, a badge:
+  `crisp` has pill buttons) is over `maxRadius` (a circle is not a rounded corner: on an
   option with `mask: 'circle'`, such as `circle-frame`, a `radius` or `radii` value of 0.5 is the
   circle itself and does not count, while its other `radii` still do; coordinator decision,
   2026-12-02), a colour option whose primary, accent or
@@ -429,8 +433,14 @@ type Hue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'purple' | 
   styles, then 84 drafted for the families above, then nine of the thirteen of 3, Thirteen more styles);
   the styles of those families left empty have no sure hard rule. A style whose list rules out
   every hue (`monochrome-ui`, `e-ink`) finds no palette of the colour library neutral in every
-  role, so its reviewed override names neutral style palettes (`from-style:` of other styles) as
-  its colour alternatives.
+  role, so its own palette is its only colour choice (the one exception to three to six
+  choices). No style offers another style's own palette: `design_check` reads the document's
+  style from its `from-style:` colour, so a borrowed palette would check it against the wrong
+  never list. Test: `no style offers another style's own palette; a style that never uses a
+hue keeps its own only` (`packages/stylepick/tests/items-defaults.test.ts`). `e-ink` never
+  moves smoothly (no fades, slides or springs); where it must move, as in a video, its
+  alternatives are the stepped `stop-motion` and `stop-motion-type` (test: `e-ink changes in
+steps: its video moves in stop motion, never with smooth slides`, `tests/prompt-video.test.ts`).
 - **Defaults never break it.** `build-defaults` drops every option a style's list rules out
   before ranking, so neither the default nor an alternative (`data/defaults.json`) uses one; a
   reviewed override that names one is a test failure. The validator checks that every listed
@@ -1532,7 +1542,7 @@ translated pattern cannot be read for.
 
 The paragraph ends with a changeable default aspect ratio of `3:2` and an avoid list:
 text or lettering, logos, watermarks, real brands and real people, each left out when the
-English pattern (`imageRules` for a translated one) already rules it out (`no text`, `no logos`, `no people`…), plus
+English pattern (`imageRules` for a translated one) already rules it out (`no text`, `no logos`, `no people`…; `no readable words` rules out text or lettering too, since such a pattern keeps unreadable letter shapes, as in kinetic typography), plus
 image-relevant parts of the style's own `avoid`. For the four regression styles: Memphis keeps gradients,
 realism, muted earth tones and subtle minimalism, dropping its busy-page clause (including
 the translated equivalent); ink wash keeps its whole list (seals/calligraphy, coloured

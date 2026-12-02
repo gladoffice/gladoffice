@@ -6394,8 +6394,8 @@
         "why": "Preserves the single signal-red control that grayscale would remove."
       },
       "shapes": {
-        "to": "crisp",
-        "why": "Small consistent radii directly match functional product surfaces."
+        "to": "square",
+        "why": "Plain functional product surfaces within the 4 % corner cap (never.json); crisp's pill buttons break it."
       }
     },
     "ghadames-interior": {
@@ -24223,12 +24223,7 @@
       },
       "colour": {
         "to": "from-style:e-ink",
-        "alts": [
-          "from-style:newsprint",
-          "from-style:graphite",
-          "from-style:ink-wash"
-        ],
-        "why": "No palette of the colour library is neutral in every role, and the style never uses a hue (never.json); these styles' own palettes are warm paper greys."
+        "why": "Its own warm paper greys. No palette of the colour library is neutral in every role and the style never uses a hue (never.json); another style's palette would make the style check read the document as that style, so it has no alternatives."
       },
       "fonts": {
         "to": "literata-inter",
@@ -24252,7 +24247,11 @@
       },
       "motion": {
         "to": "none",
-        "why": "Pages change in steps, never in smooth fades."
+        "alts": [
+          "stop-motion",
+          "stop-motion-type"
+        ],
+        "why": "Pages change in steps, never in smooth fades; where it must move (a video), in visible steps."
       },
       "ornaments": {
         "to": "dotted-rule",
@@ -24559,12 +24558,7 @@
       },
       "colour": {
         "to": "from-style:monochrome-ui",
-        "alts": [
-          "from-style:conceptual-art",
-          "from-style:manga",
-          "from-style:patent"
-        ],
-        "why": "No palette of the colour library is neutral in every role, and the style never uses a hue (never.json); these styles' own palettes are white, black and neutral greys."
+        "why": "Its own white, black and neutral greys. No palette of the colour library is neutral in every role and the style never uses a hue (never.json); another style's palette would make the style check read the document as that style, so it has no alternatives."
       },
       "fonts": {
         "to": "schibsted-grotesk-hanken-grotesk",

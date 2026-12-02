@@ -286,6 +286,18 @@ describe('auto-animate v2', () => {
     expect(plan.pages[1]!.fingerprint[3]).not.toBe(plan.pages[0]!.fingerprint[3])
   })
 
+  it('a kinetic-type deck pops its multiword titles letter by letter', () => {
+    const t = deck(['kinetic-type'])
+    const plan = choreograph(t, later)
+    for (const index of [0, 1]) {
+      const title = t.pages[index]!.elements.find((e) => e.role === 'title')!
+      expect(plan.pages[index]!.elements.get(title.id)![0], `page ${index}`).toMatchObject({
+        effect: 'text-pop',
+        split: 'grapheme',
+      })
+    }
+  })
+
   it("a time label sets the page's time", () => {
     expect(timeLabel('0–4초 | 예시 시간')).toEqual([0, 4])
     expect(timeLabel('00:00-00:10')).toEqual([0, 10])
@@ -524,7 +536,7 @@ describe('auto-animate v2', () => {
     expect(hover('small').map((a) => [a.effect, a.params?.distance])).toEqual([['hover-lift', 0]])
   })
 
-  it('a website\'s scroll fade goes to a hero decoration, never the hero picture or the title', () => {
+  it("a website's scroll fade goes to a hero decoration, never the hero picture or the title", () => {
     const faded = (els: () => CanvasElement[]) => {
       const hits: string[] = []
       for (let i = 0; i < 24; i++) {

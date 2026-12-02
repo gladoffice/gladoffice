@@ -70,6 +70,15 @@ describe('video prompts', () => {
     expect(short).toContain('## Video\n')
   })
 
+  it('e-ink changes in steps: its video moves in stop motion, never with smooth slides (stylepick.md 8.1, Video)', () => {
+    expect(DEFAULTS['e-ink']!.motion.slice(0, 2)).toEqual(['none', 'stop-motion'])
+    const text = video(promptData('e-ink', 'en'))
+    const v = PROMPT_EN.video!
+    expect(text).toContain(v.personalities['stop-motion'])
+    expect(text).not.toContain(v.transitions.uncover)
+    expect(text).not.toContain(v.effects['fly-left'])
+  })
+
   it("a video prompt's motion comes from the style's motion option, or its first alternative that moves", () => {
     // memphis moves by default; ink-wash stands still on a page, so its video takes cinematic
     expect(DEFAULTS.memphis!.motion[0]).toBe('showcase-spin')

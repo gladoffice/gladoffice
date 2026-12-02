@@ -27,13 +27,16 @@ interface Shadowed {
 }
 
 /**
- * The roundest corner an option draws. A circle is not a rounded corner (4.5): on a
- * circle-mask option a value of 0.5 is the circle itself, so only its other `radii` count.
+ * The roundest corner an option draws, its controls' own `radii` (buttons, badges) included.
+ * A circle is not a rounded corner (4.5): on a circle-mask option a value of 0.5 is the circle
+ * itself, so only its other `radii` count.
  */
 function cornerRadius(v: Shadowed): number {
-  if (v.mask !== 'circle') return v.radius ?? 0
   const all = [v.radius, ...Object.values(v.radii ?? {})]
-  return Math.max(0, ...all.filter((r): r is number => r !== undefined && r !== 0.5))
+  return Math.max(
+    0,
+    ...all.filter((r): r is number => r !== undefined && (v.mask !== 'circle' || r !== 0.5)),
+  )
 }
 
 /** Why an option breaks a style's never list, or undefined when it does not. */

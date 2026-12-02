@@ -106,6 +106,19 @@ describe('coloursFromStyles', () => {
   })
 })
 
+describe('hand-tuned style palettes (stylepick.md 4.2, Colour)', () => {
+  it('survive a rerun of the generator: monochrome-ui and e-ink dark, soft-utility-ui white cards', () => {
+    const committed = new Map(
+      readJson<ItemOption<ColourValues>[]>('data/items/style-colours.json').map((o) => [o.id, o]),
+    )
+    for (const id of ['monochrome-ui', 'e-ink', 'soft-utility-ui'])
+      expect(colourFromStyle(id, ROOT), id).toEqual(committed.get(`from-style:${id}`))
+    const mono = committed.get('from-style:monochrome-ui')!.values.dark
+    expect([mono.ground, mono.primary]).toEqual(['#0A0A0A', '#FFFFFF'])
+    expect(committed.get('from-style:soft-utility-ui')!.values.light.surface).toBe('#FFFFFF')
+  })
+})
+
 describe('dark sets with colour', () => {
   const all = [...options, ...readJson<ItemOption<ColourValues>[]>('data/items/style-colours.json')]
   test('no dark ground is the old near-black (designed dark palettes and dark-led styles keep theirs)', () => {

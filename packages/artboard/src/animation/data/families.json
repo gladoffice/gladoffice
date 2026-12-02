@@ -1723,7 +1723,7 @@
       "never": ["spotlight", "text-blur", "blur-in"],
       "members": {
         "memphis": {},
-        "kinetic-type": {},
+        "kinetic-type": { "title": { "effect": "text-pop", "split": "grapheme" } },
         "acrylic-pop": {},
         "dopamine": {},
         "kidcore": {},
@@ -1834,7 +1834,11 @@
         "skeuomorphic": {},
         "bento-grid": {},
         "flat-tile-ui": {},
-        "soft-utility-ui": {},
+        "soft-utility-ui": {
+          "S": { "effect": "squash-pop", "params": { "k": 0.04 } },
+          "appS": { "effect": "squash-pop", "params": { "k": 0.04 } },
+          "card": { "effect": "squash-pop", "params": { "k": 0.04 } }
+        },
         "monochrome-ui": {},
         "long-shadow-flat": {},
         "frutiger-aero": { "S": "glass-focus", "card": "glass-focus", "L": "mesh-drift" }
