@@ -164,6 +164,21 @@ describe('.glad package', () => {
     expect(first).toEqual(await writeGlad(doc))
   })
 
+  it('a medium many elements share is encoded once on open, not once per reference', async () => {
+    // a 100-page deck with one 3 MiB background made 400 MiB of base64 text
+    const doc = pictureDoc()
+    for (let i = 0; i < 20; i++) doc.pages[0]!.elements.push(createImage({ src: PNG, x: i }))
+    const bytes = await writeGlad(doc)
+    vi.mocked(toBase64).mockClear()
+    const back = await readGlad(bytes)
+    const pngs = back.pages[0]!.elements.filter(
+      (element) => element.type === 'image' && element.src === PNG,
+    )
+    expect(pngs).toHaveLength(22)
+    // one encoding per distinct medium (the PNG, the SVG and the sound)
+    expect(toBase64).toHaveBeenCalledTimes(3)
+  })
+
   it('the media cache keeps only the media of the last write', async () => {
     const cache: GladMediaCache = new Map()
     const doc = pictureDoc()
