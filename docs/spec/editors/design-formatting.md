@@ -261,41 +261,53 @@ width?, roughness? }`, drawn instead of the fill; `fill` stays and is its colour
   honoured: nonzero, or even-odd for `fillRule: 'evenodd'`) is turned by −angle and cut by
   rows `gap` apart, centred on the shape (a shape thinner than the gap gets one row through
   its middle); each inside stretch longer than the width is a stroke, shortened by half
-  the width at each end. With roughness r, each stroke's ends move along it by up to
+  the width at each end (so a 3 px stretch under a 2 px pen is still a stroke). With
+  roughness r, each stroke's ends move along it by up to
   ±0.25 × r × gap and across it by up to ±0.15 × r × gap, and it bows by up to
   r × min(0.4 × gap, 1 + 0.02 × length) at its middle (a half sine). Cross-hatch adds the
-  rows at angle + 90°; zigzag chains a row's stretch to the next row's overlapping stretch;
+  rows at angle + 90°; zigzag chains a row's stretch to the next row's overlapping stretch,
+  unless the leg between them would cross the outline (a hole the rows missed): then each
+  row starts a chain of its own;
   dots sit on the rows every `gap`, every other row shifted by half a gap, kept when their
   centre is inside, moved by up to ±0.15 × r × gap, their radius varying by up to 15 % × r.
   At most 1,000 rows, 20,000 dots and 4,000 strokes or legs (a cross-hatch's two sets
   together; a stroke has at most 25 samples, so a fill stays under about 220,000 points):
-  the strokes are counted row by row before any is drawn, and a smaller gap widens to fit
-  (a comb of a thousand teeth gets fewer, wider-spaced rows, not a million strokes).
+  the strokes, and the dots' grid places (rows × columns), are counted before any is drawn,
+  and a smaller gap widens to fit (a comb of a thousand teeth gets fewer, wider-spaced rows,
+  not a million strokes; a 100,000 × 1 px strip gets 20,000 dots, not 50,000).
   Each stroke, leg or dot is one filled piece (a ribbon with round ends, or a ring), so no
   piece crosses itself and PowerPoint fills it the same way (Drawn and compound lines,
   One geometry module).
 - **Determinism and cache:** the noise is the drawn lines' PRNG seeded from the element id
   (`hashId(id + ':fill')`); numbers are rounded to 0.01 px. The same element renders byte for
-  byte the same; the geometry is cached per element (id, outline, rule, fill parameters; the
-  last 500).
+  byte the same; the geometry is cached per element, only its latest (id, then outline, rule,
+  fill parameters; the last 500 elements), so a slider drag does not keep a drawing per value.
 - **Every renderer draws the same pieces,** painted in the fill colour (`drawnSvg`): the
   canvas, rail, thumbnails, PNG, PDF and HTML (ShapeBody), the SVG export, and PowerPoint.
-  Under the outline: the plain or drawn stroke draws over the strokes. A picture, texture,
-  pattern or shader fill wins over a hand-drawn one. The video compositor does not stroke a
+  The colour is written as `#rrggbb` or `#rrggbbaa` (`sketchColor`; an `rgba()` fill keeps
+  its alpha in PowerPoint too). Under the outline: the plain or drawn stroke draws over the
+  strokes; a preset's shaded faces (a cube's) and its bevel draw over them as on a plain fill,
+  in the SVG export too. A picture, texture, pattern or shader fill wins over a hand-drawn one
+  (the SVG export draws a shader background at rest, as PowerPoint does: `withShaderStills`).
+  The video compositor does not stroke a
   sketch-filled shape itself (it is not a plain shape); a Word page puts it in the page
   picture.
 - **PowerPoint (lossy, the drawn lines' fallback):** the shape is written with no fill and
   the strokes as one freeform (`a:custGeom`, one `a:path` per piece) in the fill colour, no
   outline, grouped with the shape (and its drawn outline, if any): fill pieces, shape,
   outline, in that order. Over 6000 points the freeform is simplified as a drawn line is;
-  it keeps every stroke, so a dense fill (up to 4,000 strokes or 20,000 dots, a few points
-  each once simplified) may stay over 6000 points. The shape's shadow and glow stay on the
+  it keeps every stroke and dot (a ring keeps at least four points: a dot becomes a diamond,
+  never a line that would vanish), so a dense fill (up to 4,000 strokes or 20,000 dots)
+  may stay over 6000 points. The groups go into the slide as written and the slide is parsed
+  once at its end, so a slide of many sketch-filled shapes takes time in proportion to them.
+  A freeform reimported from PowerPoint keeps its path (a `.glad` path holds up to
+  2,000,000 characters). The shape's shadow and glow stay on the
   unfilled shape, so PowerPoint draws them round its outline only, not under the strokes
   (approx; the canvas shadows the strokes too). Import brings back a group of the shape and a freeform; `fillSketch` is not recovered.
 - **The fill picker** (shape Fill color popover): a fifth tab, **Sketch**, after Texture.
   Opening it makes a hachure fill with the defaults (the fill stays the colour; a gradient
   becomes its first stop and a fill with no colour becomes `#1f232d`, `SKETCH_INK`, so the
-  strokes show); it shows
+  strokes show; with several shapes selected, each shape's own: `sketchInk`); it shows
   the four styles as buttons drawn with the real geometry (Hachure, Cross-hatch, Zigzag,
   Dots), sliders for **Angle** (−90° to 90°; a stored angle shows folded into that range,
   the same rows), **Gap** (2–100 px, the model's range), **Line width**
@@ -334,7 +346,16 @@ with an unfilled shape`, `updateElement sets and removes fillSketch, strokeKind 
 strokePasses`, `the Line kind list sets two passes`, `the Sketch tab makes a hachure fill, picks
 a style, and another tab removes it`, `the colour is the fill: a solid colour, a gradient first
 stop, nothing for none`, `a fill keeps to 4,000 strokes: a comb of 1,000 teeth widens its
-gap`, `the Sketch tab gives a gradient or colourless fill a solid colour, so it draws`.
+gap`, `the Sketch tab gives each selected shape a solid colour of its own, so it draws`,
+  `a thin, very wide shape keeps to 20,000 dots`, `the cache keeps one geometry per element: a
+slider drag does not pile them up`, `zigzag legs never cross a hole: rows that miss it are not
+joined across it`, `a shape a little wider than the pen keeps its stroke`, `a translucent rgb()
+ink is written as hex with its alpha, so every export reads it`, `a dense dot fill over the
+point budget keeps every dot`, `a translucent rgb() ink keeps its colour and alpha in
+PowerPoint`, `a slide of sketch-filled shapes is reparsed as often for 40 shapes as for 4`,
+  `a sketch-filled preset keeps its shaded faces, as on the canvas`, `a shader background wins
+over a hand-drawn fill in the SVG export, as on the canvas`, `a hand-drawn fill keeps a key it
+does not define; a malformed one is dropped`.
 
 ### Themes (Slides P3)
 

@@ -21,8 +21,11 @@ import {
 } from '@gladoffice/artboard/model'
 import {
   addElement,
-  groupElements,
+  buildGrpSpXml,
+  calcBoundingBox,
   escapeXmlAttr,
+  materializeSlide,
+  patchedElementXml,
   setElementFill,
   setShapeCustomGeometry,
   type OpenedPptx,
@@ -292,7 +295,7 @@ export function line(opened: OpenedPptx, index: number, slide: Slide, el: LineEl
     const parts = freeform(slide, drawn, el.stroke, el.opacity, el.rotation)
     // a realistic kind: its layers grouped
     if (parts.length > 1)
-      groupElements(
+      groupWritten(
         opened,
         index,
         parts.map((p) => p.id),
@@ -307,6 +310,45 @@ export function line(opened: OpenedPptx, index: number, slide: Slide, el: LineEl
   })
   lineStroke(added, el)
   rotate(added, el.rotation)
+}
+
+/** the id prefix of a group `groupWritten` made, until `reparseGrouped` parses it */
+const GROUPED = 'gladgroup_'
+
+/**
+ * Elements just written to slide `index` (a drawn line's layers; a shape with its fill's
+ * and outline's freeforms) grouped where the first of them was, as raw XML. The engine's
+ * groupElements reparses the whole slide each time, so a slide of many such shapes took
+ * time growing with their square; `reparseGrouped` parses the slide once at the end.
+ */
+export function groupWritten(opened: OpenedPptx, index: number, ids: string[]): void {
+  const slide = opened.deck.slides[index]
+  if (!slide) return
+  const members = ids.flatMap((id) => slide.elements.filter((e) => e.id === id))
+  if (members.length < 2) return
+  const xml = buildGrpSpXml(
+    slide,
+    calcBoundingBox(members),
+    members.map((e) => patchedElementXml(e)).join(''),
+  )
+  const at = slide.elements.indexOf(members[0]!)
+  const grouped = new Set(members)
+  const rest = slide.elements.filter((e) => !grouped.has(e))
+  rest.splice(at, 0, {
+    id: `${GROUPED}${at}`,
+    type: 'passthrough',
+    kind: 'unknown',
+    anchor: { spIndex: at, originalXml: xml, range: [0, 0] },
+    transform: { offset: { x: 0, y: 0, cx: 0, cy: 0 }, rot: 0, flipH: false, flipV: false },
+  })
+  slide.elements = rest
+  slide.structureDirty = true
+}
+
+/** slide `index` parsed again when `groupWritten` left raw groups on it */
+export function reparseGrouped(opened: OpenedPptx, index: number): void {
+  if (opened.deck.slides[index]?.elements.some((e) => e.id.startsWith(GROUPED)))
+    materializeSlide(opened, index)
 }
 
 /**
