@@ -175,17 +175,49 @@ it('a right-click before the idle prefetch finishes still opens the menu', async
   await vi.waitFor(() => expect(menu(target)).not.toBeNull(), { timeout: 15_000 })
 }, 60_000)
 
-it('after the idle prefetch the menu opens at once, with no further fetch (offline)', async () => {
-  let online = true
-  const fetches = vi.fn()
-  const part = menuFetch(async () => {
-    fetches()
-    if (!online) throw new Error('offline')
-    return menuModule()
-  })
-  // the idle tier fetches it after the open; then the network goes away
+it('a right-click while the menu loads drops the pending menu when the user moves on', async () => {
+  let arrive!: () => void
+  const fetched = new Promise<void>((resolve) => (arrive = resolve))
+  const part = menuFetch(async () => (await fetched, menuModule()))
+  const { target, controller } = await openDocs()
+  rightClick(controller, 1)
+  flushSync()
+  // the user clicks back into the page, then types, before the menu has arrived
+  controller.editor.view.dom.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+  flushSync()
+  expect(controller.ctxMenu).toBeNull()
+  rightClick(controller, 2)
+  flushSync()
+  controller.editor.view.dom.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true }))
+  flushSync()
+  expect(controller.ctxMenu).toBeNull()
+  arrive()
   await part.load()
-  online = false
+  flushSync()
+  expect(menu(target)).toBeNull()
+}, 60_000)
+
+it('a newer right-click while the menu loads shows only its own menu, fetched once', async () => {
+  let arrive!: () => void
+  const fetched = new Promise<void>((resolve) => (arrive = resolve))
+  const fetches = vi.fn()
+  const part = menuFetch(async () => (fetches(), await fetched, menuModule()))
+  const { target, controller } = await openDocs()
+  rightClick(controller, 1)
+  flushSync()
+  controller.setCtxMenu({ x: 60, y: 40, seq: 2, pos: 1 })
+  flushSync()
+  arrive()
+  await part.load()
+  await vi.waitFor(() => expect(menu(target)).not.toBeNull())
+  expect(controller.ctxMenu?.seq).toBe(2)
+  expect(fetches).toHaveBeenCalledOnce()
+}, 60_000)
+
+it('a loaded menu opens at once and is not fetched again', async () => {
+  const fetches = vi.fn()
+  const part = menuFetch(async () => (fetches(), menuModule()))
+  await part.load()
   const { target, controller } = await openDocs()
   rightClick(controller, 1)
   flushSync()

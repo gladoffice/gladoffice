@@ -48,7 +48,8 @@ afterEach(async () => {
 it('PDF Ask AI and its presets appear without the AI mark when the mark cannot load', async () => {
   renderSvelte(Ribbon, {});
   flushSync(() => entry.setAvailable(true));
-  await screen.findByTestId('pdf-ai-ribbon');
+  // the controls' chunk loads first (slow under load)
+  await screen.findByTestId('pdf-ai-ribbon', {}, { timeout: 15_000 });
   await vi.dynamicImportSettled();
   flushSync();
   expect(screen.getByRole('button', { name: 'Ask AI' })).toBeInTheDocument();

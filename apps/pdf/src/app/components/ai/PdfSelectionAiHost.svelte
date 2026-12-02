@@ -3,7 +3,7 @@
   import { lang, watch } from '@/web-svelte/reactive';
   import { documentStore } from '@/app/stores/documentStore';
   import type { DeviceRect } from '@/engine/pdfium/coords';
-  import { getPdfAgentEntry, subscribePdfAgentEntry } from './pdf-agent-entry';
+  import { getPdfAgentEntry, subscribePdfAgentEntry, loadPdfAgentControls } from './pdf-agent-entry';
   let { pageIndex, rects, zoom }: { pageIndex: number; rects: DeviceRect[]; zoom: number } =
     $props();
   const entry = watch({ getState: getPdfAgentEntry, subscribe: subscribePdfAgentEntry });
@@ -26,8 +26,8 @@
     style:top={`${Math.min(last.top + last.height + 6, page.height * zoom - 44)}px`}
     style:max-width="calc(100% - 8px)"
   >
-    {#await import('./PdfAgentControls.svelte') then { default: PdfAgentControls }}
+    {#await loadPdfAgentControls() then { default: PdfAgentControls }}
       <PdfAgentControls language={lang()} entry={entry.current} mode="selection" />
-    {:catch}<!-- no Ask AI when its code cannot load; no toast -->{/await}
+    {:catch}<!-- no Ask AI when its code cannot load; kept for Report on GitHub -->{/await}
   </div>
 {/if}

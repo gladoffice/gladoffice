@@ -865,12 +865,16 @@ open and took it about 600 B over its cap (build 11). The Ask AI popover
 `docs-panels.ts`, only once an AI provider is configured. The idle preload skips the popover
 and its AI mark. The context menu leaves the opening too (owner, 2026-12-02): it is in Docs'
 idle tier (`likelyAfterOpen`), fetched once the opened page is idle, so the first right-click
-is normally instant; a right-click or menu key before that loads it on use, and a failed load
-shows no menu and is tried again on the next right-click. Its AI mark loads only when its AI
-commands are shown. Tests (`apps/docs/tests/docs-lazy-dialogs.test.ts`): `a right-click before
-the idle prefetch finishes still opens the menu`, `after the idle prefetch the menu opens at
-once, with no further fetch (offline)`, `a failed menu load shows no broken menu and the next
-right-click tries again`. `docsOnUse` keeps the menu, the Ask AI popover,
+is normally instant (`apps/web/tests/shell-registry.test.ts`: `editor-preload.json lists the
+website parts for design and not for slides, and Docs' text parts as likely`). A right-click or
+menu key before that loads it on use; the next pointer or key press drops a menu still
+loading, so it never pops up late, and a newer right-click replaces it. A failed load shows no
+menu and is tried again on the next right-click. Its AI mark loads only when its AI commands
+are shown. Tests (`apps/docs/tests/docs-lazy-dialogs.test.ts`): `a right-click before the idle
+prefetch finishes still opens the menu`, `a right-click while the menu loads drops the pending
+menu when the user moves on`, `a newer right-click while the menu loads shows only its own
+menu, fetched once`, `a loaded menu opens at once and is not fetched again`, `a failed menu
+load shows no broken menu and the next right-click tries again`. `docsOnUse` keeps the menu, the Ask AI popover,
 `shape-clip` and `shape-library` out of Docs' first open.
 
 Tests: `apps/web/tests/shared-helpers.test.ts`: `the shape path builders join the preset

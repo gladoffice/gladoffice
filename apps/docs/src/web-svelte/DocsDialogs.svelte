@@ -50,6 +50,22 @@
   } = $props()
   // Dialogs load when they first open (editors.md, Docs, First open).
   const ContextMenu = $derived(docsDialogs.contextMenu.component)
+  // A right-click whose menu is still loading is dropped by the next pointer or key press, so
+  // a late menu never pops up after the user moved on; a newer right-click replaces it.
+  $effect(() => {
+    const pending = vm.ctxMenu
+    if (!pending || ContextMenu) return
+    const page = vm.editor.view.dom.ownerDocument
+    const drop = () => {
+      if (vm.ctxMenu?.seq === pending.seq) vm.setCtxMenu(null)
+    }
+    page.addEventListener('pointerdown', drop, true)
+    page.addEventListener('keydown', drop, true)
+    return () => {
+      page.removeEventListener('pointerdown', drop, true)
+      page.removeEventListener('keydown', drop, true)
+    }
+  })
   const Shortcuts = $derived(docsDialogs.shortcuts.component)
   const InsertDialog = $derived(docsDialogs.insert.component)
   const FieldDialog = $derived(docsDialogs.field.component)

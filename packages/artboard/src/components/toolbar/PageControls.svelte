@@ -22,6 +22,7 @@
   import RecolorPanel from './RecolorPanel.svelte'
   import BackgroundPanel from './BackgroundPanel.svelte'
   import { annotate } from '../../annotate/state.svelte'
+  import { recordUncaughtError } from '@gladoffice/platform/error-report'
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
   import { layoutsOf } from '../../layouts/layouts'
   import { resolveKind } from '../../export/html/kind'
@@ -30,6 +31,13 @@
 
   /** Toolbar with nothing selected: page background, whole-design colors, pages, bulk create. */
   const pageCount = $derived(editor.doc.pages.length)
+  // Slides' AI review, loaded with a provider; a failed load hides it and is kept for Report on
+  // GitHub (docs/spec/quality.md, Bug reports), with no toast
+  const loadSlideReview = () =>
+    import('./SlideReview.svelte').catch((error: unknown) => {
+      recordUncaughtError(error)
+      throw error
+    })
 </script>
 
 <span class="caption">{t('Background')}</span>
@@ -108,9 +116,9 @@
   </Popover>
   <!-- Review › Spelling and Translate, by the user's AI provider -->
   {#if annotate.app}
-    {#await import('./SlideReview.svelte') then { default: SlideReview }}
+    {#await loadSlideReview() then { default: SlideReview }}
       <SlideReview />
-    {:catch}<!-- no AI review when its code cannot load -->{/await}
+    {:catch}<!-- no AI review when its code cannot load; kept for Report on GitHub -->{/await}
   {/if}
 {/if}
 
