@@ -83,6 +83,9 @@ const relationshipOf = (relsXml: string, id: string) =>
   [...relsXml.matchAll(/<Relationship\b[^>]*\/>/g)].find(
     (m) => /\bId="([^"]*)"/.exec(m[0])?.[1] === id,
   )?.[0]
+/** how many times `xml` names relationship `id` (r:embed, r:link, r:id) */
+const namesOf = (xml: string, id: string) =>
+  [...xml.matchAll(/\br:(?:embed|link|id)="([^"]*)"/g)].filter((m) => m[1] === id).length
 /** an rIdN no relationship of the part uses */
 function freeRId(relsXml: string): string {
   let n = 0
@@ -135,10 +138,11 @@ export function openModel3dDocx(
     const glb = read && files[read.glbPartPath]
     if (!read || !shared || !glb || !/<w:drawing\b/.test(picture)) continue
     let inner = picture.slice(picture.indexOf('>') + 1, picture.lastIndexOf('</'))
-    // the models are keyed by their picture's relationship: a picture another model already
-    // uses gets a relationship of its own to the same part
+    // the models are keyed by their picture's relationship: a picture whose relationship
+    // another model or any other drawing of the document also names gets one of its own to
+    // the same part, so only this picture carries the model
     let rId = shared
-    if (found.has(shared)) {
+    if (found.has(shared) || namesOf(xml, shared) > namesOf(altXml, shared)) {
       const rel = relationshipOf(relsXml, shared)
       if (!rel) continue
       rId = freeRId(relsXml)
