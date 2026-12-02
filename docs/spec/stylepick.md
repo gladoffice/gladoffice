@@ -333,8 +333,9 @@ type Hue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'purple' | 
   `internet-aesthetics` and `pixel-retro-computing`, `architecture-interiors/modern-architecture`,
   `drawing/technical-drawing` and strict print styles. Loose styles (most folk, photo,
   literature, profession and painting styles) keep no list; a style without a record is
-  allowed everything. The seed (2026-12-02) covers about 60 movement and interface styles; the
-  rest of the families above are Codex's.
+  allowed everything. 150 styles have a list (2026-12-02: a seed of 66 movement and interface
+  styles, then 84 drafted for the families above); the styles of those families left empty
+  have no sure hard rule.
 - **Defaults never break it.** `build-defaults` drops every option a style's list rules out
   before ranking, so neither the default nor an alternative (`data/defaults.json`) uses one; a
   reviewed override that names one is a test failure. The validator checks that every listed
