@@ -201,7 +201,7 @@ the source has fewer), as the editor's Import does.
 | `mute`       | no  | `true`: left out of the mix (default `false`) |
 | `solo`       | no  | `true`: while any track is soloed, only soloed tracks are in the mix |
 | `ducking`    | no  | `{amount, attack, release}`: this track lowers the others while it sounds, `amount` in dB (0 to 60), `attack` and `release` in seconds (0 to 10); as audio-core's `mix` computes it |
-| `colour`     | no  | a colour name from a growing list (`teal`, `blue`, `violet`, `pink`, `red`, `orange`, `yellow`, `green`, `grey`); an unknown one draws as the default and is kept. A name, never a hex value, so the editor maps it to a pair of colours that read in both themes |
+| `colour`     | no  | a colour name from a growing list (`teal`, `blue`, `violet`, `pink`, `red`, `orange`, `yellow`, `green`, `grey`); an unknown one draws as the default and is kept. A name, never a hex value, so an editor maps it to a pair of colours that read in both themes. This version keeps and writes it (`setTrack`'s `colour`); its editor does not draw it yet |
 | `clips`      | yes | the track's clips, sorted by `at`, then by `id`; may be empty |
 | `extensions` | no  | as on the project |
 
