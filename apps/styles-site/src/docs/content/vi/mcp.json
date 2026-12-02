@@ -307,5 +307,22 @@
   "e1f2ba5be802751e": "Đường dẫn tệp .wav",
   "bc907e3b57d92567": "Từ 0.5 đến 2 (mặc định 1)",
   "fd994ac3fb561773": "Văn bản cần đọc thành tiếng",
-  "a275796028d84060": "ID giọng đọc (mặc định: giọng đầu tiên của ngôn ngữ đó)"
+  "a275796028d84060": "ID giọng đọc (mặc định: giọng đầu tiên của ngôn ngữ đó)",
+  "b41939fba69c4fcc": "design, deck, site, app, video (quyết định cách xuất và trình bày; mặc định là design). Với create, website là tên gọi khác của site.",
+  "32f1a564793419e5": "Tìm ảnh có sẵn trong thư viện hình ảnh của GladOffice theo chủ đề bằng bất kỳ ngôn ngữ nào. Kết quả gồm ID, mô tả, loại (ảnh chụp, hình minh họa, ảnh tách nền), kích thước, aspect và đường dẫn trên máy. Dùng đường dẫn làm giá trị bytes cho addPicture trong slides_apply, hoặc dùng đường dẫn hay ID làm src của hình ảnh trong design_apply.",
+  "d9b547a5d9a29d68": "tỉ lệ chiều rộng/chiều cao của khung (1.5, 16:9): ưu tiên ảnh có tỉ lệ này",
+  "7a93c4ff8bc27f93": "texture, pattern, graphic, decoration, logo (logo và biểu tượng) hoặc any; mặc định: hình có chủ thể",
+  "525961c19e35035f": "số kết quả tối đa, từ 1 đến 20 (mặc định 8)",
+  "e7ecdf6724883fc0": "chỉ lấy ảnh ngang, dọc hoặc vuông",
+  "0964683d0153d797": "liệt kê ảnh thu nhỏ của từng kết quả (detail.previews; MCP đính kèm dưới dạng hình ảnh)",
+  "afe7ad3602aa4077": "nội dung cần xuất hiện trong ảnh, bằng bất kỳ ngôn ngữ nào",
+  "24dd89d9c3db77e6": "Tìm trong danh mục mẫu (bằng bất kỳ ngôn ngữ nào): ID, tên, category, kích thước, số trang và thẻ; kết quả đầu tiên có vai trò của từng trang.",
+  "0f05e7cfb683eb0f": "chỉ tìm trong mục phân loại category của danh mục mẫu",
+  "9570f11bd16dbbc9": "deck, design, site, app hoặc video",
+  "a2af18202216aa5b": "chủ đề, phong cách hoặc loại tài liệu, bằng bất kỳ ngôn ngữ nào (bắt buộc nếu không chỉ định category)",
+  "3a435207e222aff0": "Tài liệu tham chiếu thao tác: đặt query để tìm thao tác và chủ đề guide trong mọi miền, rồi thực hiện lệnh gọi guide(domain, topic) trả về. guide() liệt kê các miền; guide(domain) liệt kê các nhóm và thao tác; topic cho biết các trường, ghi chú và ví dụ. guide(\"viewers\") liệt kê các trình đọc tệp. guide(\"slides\", \"design\") mô tả quy trình làm bản trình bày theo giai đoạn; guide(\"slides\", \"spec\") quy định định dạng dàn ý và đặc tả trang (deck_start trả về cả hai); guide(\"design\", \"design\") là design guide đầy đủ. Ngoài ra còn có tài nguyên gladoffice://guide/*.",
+  "4894dcdb30b357f1": "Tìm thao tác và chủ đề guide trong mọi miền",
+  "4bedfbc1df7aecb5": "tên nhóm hoặc tên thao tác; với slides: design | spec; với design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
+  "f2a9d6241505da97": "Chỉnh sửa bản nhạc .gladmusic bằng một loạt thao tác có trong guide(\"music\"). Trước tiên, dùng guide(\"music\", <group>) để tra các trường của chúng. Thao tác dùng các ID và chỉ mục do công cụ *_read tương ứng liệt kê. detail.check đếm số phát hiện của trình kiểm tra. importScore yêu cầu đường dẫn đầu ra mới.",
+  "49ccca92e13eb6f0": "apply, conform apply: ghi vào đường dẫn này thay vì ghi đè tại chỗ (importScore cần out hoặc force)"
 }

@@ -1,0 +1,53 @@
+{
+  "title": "Pintasan keyboard di semua aplikasi GladOffice | GladOffice",
+  "description": "Pintasan keyboard di setiap aplikasi GladOffice untuk Windows, Linux, dan Mac, serta tombol untuk berpindah antara bilah atas, panel, dan dokumen.",
+  "h1": "Pintasan keyboard",
+  "lead": "Pintasan khusus setiap aplikasi ada di halaman aplikasi tersebut, sesuai daftar yang ditampilkan di aplikasinya. Tombol di halaman ini berfungsi sama di semua aplikasi.",
+  "glyph": "keyboard",
+  "sections": [
+    {
+      "h2": "Menggunakan keyboard",
+      "list": [
+        {
+          "text": "Tombol pertama yang menerima fokus saat Anda menekan Tab adalah **Lewati ke editor** (di Beranda, **Lewati ke konten**). Tombol itu hanya tampil saat menerima fokus. Saat diaktifkan, tombol tersebut melewati bilah atas dan memindahkan fokus ke tombol **File** di editor yang terbuka."
+        },
+        {
+          "text": "F6 memindahkan fokus dari bagian mana pun di editor terbuka ke tab editor di bilah atas, lalu dari bilah atas kembali ke tombol **File**. Jika browser memakai F6 untuk fungsinya sendiri, tekan Ctrl+F6. Gunakan pintasan ini ketika Tab punya fungsi lain: menyisipkan karakter tab di halaman Dokumen, berpindah ke sel berikutnya di spreadsheet, atau menambah inden di editor kode."
+        },
+        {
+          "text": "Tab dan Shift+Tab menjangkau semua kontrol sesuai urutan baca: bilah atas, baris menu File dan bilah alat atau pita editor, panel, dokumen, dan bilah status. Dari tombol **File**, tekan Shift+Tab untuk kembali ke bilah atas. Tombol yang muncul saat penunjuk diarahkan ke suatu elemen, seperti Duplikat, Sembunyikan, dan Hapus pada gambar mini slide, juga muncul saat salah satu tombol ini menerima fokus. Di bilah atas, Delete menutup tab yang menerima fokus."
+        },
+        {
+          "text": "Esc menutup menu, panel yang muncul, atau dialog yang terbuka, mulai dari yang paling dalam. Fokus kembali ke kontrol yang membukanya."
+        },
+        {
+          "text": "Tab pita aplikasi [Dokumen](apps/doc) dan [PDF](apps/pdf), tab pemeriksa [Vektor SVG](apps/svg), serta tab panel [Musik dan Partitur](apps/music) masing-masing membentuk satu perhentian Tab per kelompok. Panah Kiri dan Kanan berpindah di antara tab (arahnya terbalik pada bahasa yang dibaca dari kanan ke kiri). Home dan End menuju tab pertama dan terakhir, sedangkan Enter atau Spasi membukanya."
+        },
+        {
+          "text": "Baris yang dapat diklik juga dapat digunakan lewat keyboard, misalnya nama lapisan di Vektor SVG serta judul penanda atau komentar di aplikasi PDF. Tekan Enter atau Spasi untuk memilih baris (penanda membuka halaman yang dituju) dan F2 untuk mengganti nama atau mengeditnya, seperti dengan klik ganda."
+        }
+      ]
+    },
+    {
+      "h2": "Tombol yang digunakan di semua aplikasi",
+      "list": [
+        {
+          "text": "Editor yang memiliki daftar pintasan (Dokumen, Spreadsheet, Presentasi, PDF, Desain, Situs Web dan Aplikasi, Video, Gambar, Vektor SVG, dan Musik dan Partitur) memiliki tombol **Pintasan keyboard** di bilah bawah, tepat sebelum kontrol zoom. Petunjuk pada tombol menyebutkan tombol pembuka daftar jika tersedia: `?`, atau Ctrl+/ (⌘/) di aplikasi Dokumen."
+        },
+        {
+          "text": "Pintasan zoom sama di aplikasi PDF dan editor kanvas (Presentasi, Desain, Situs Web dan Aplikasi, Video, Gambar, Vektor SVG, Musik dan Partitur): Ctrl+= memperbesar, Ctrl+− memperkecil, Ctrl+0 menyesuaikan tampilan dengan seluruh halaman atau kanvas, Ctrl+Alt+0 menyesuaikan dengan lebar, dan Ctrl+Alt+1 menampilkan 100 %. Anda juga bisa menahan Ctrl sambil memutar roda mouse atau merapatkan atau merenggangkan dua jari pada trackpad. Di Mac, gunakan ⌘ sebagai pengganti Ctrl."
+        },
+        {
+          "text": "Di tab browser, Ctrl+N, Ctrl+W, Ctrl+T, dan Ctrl+Page Down atau Ctrl+Page Up adalah pintasan browser, sehingga tidak dicantumkan di daftar aplikasi mana pun. Di browser, aplikasi Spreadsheet beralih lembar dengan Alt+Page Down dan Alt+Page Up. Di aplikasi desktop, Ctrl+N membuat dokumen baru, sedangkan Ctrl+Page Down dan Ctrl+Page Up beralih lembar."
+        },
+        {
+          "text": "Halaman tiap aplikasi di bawah ini menampilkan tombol untuk Windows dan Linux berdampingan dengan tombol untuk Mac. Di Mac, ⌘ menggantikan Ctrl dan ⌥ menggantikan Alt."
+        },
+        {
+          "text": "Kode dan Teks serta Audio tidak memiliki daftar pintasan sendiri."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/troubleshooting"]
+}

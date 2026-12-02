@@ -49,5 +49,6 @@
   "7dcdf991351f1daa": "Op de masteruitgang: galm (reverb), oversturing, versterking, begrenzer (limiter) met zachte oversturing en lichte compressie (compression).",
   "ae2678b4e384c0a5": "Tempo, toonsoort of maatsoort. De maten worden opnieuw gevuld tot hun nieuwe duur.",
   "cb7a2b9067ab6544": "Titel en componist (composer).",
-  "010cb96d7a13ebfb": "Transponeert het hele stuk: elke noot van de nootsporen (behalve drumstemmen), elk akkoordsymbool en elke toonsoort."
+  "010cb96d7a13ebfb": "Transponeert het hele stuk: elke noot van de nootsporen (behalve drumstemmen), elk akkoordsymbool en elke toonsoort.",
+  "2183c28a08895f9b": "Vervangt de partituur door één MusicXML-, MXL-, MIDI- of ABC-bestand (maximaal 16 MiB). Verzend deze bewerking afzonderlijk."
 }

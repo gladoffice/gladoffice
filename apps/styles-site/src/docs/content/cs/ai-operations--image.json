@@ -70,5 +70,15 @@
   "013ae8fa0c12526a": "Vloží kopii snímku i s dobou zobrazení bezprostředně za něj (after). Kopie se stane aktivní vrstvou, takže se na ni použijí další malovací operace.",
   "144c23b04fca876e": "Poslední snímek (frame) zůstane zachován.",
   "7dc543e68a1e1bad": "Určí, kolikrát se animace přehraje (plays).",
-  "18bb01c4bc50671d": "Zruší seskupení Frames: snímky zůstanou jako běžné vrstvy a obrázek již není animací."
+  "18bb01c4bc50671d": "Zruší seskupení Frames: snímky zůstanou jako běžné vrstvy a obrázek již není animací.",
+  "a7ab3aa1d059a8f3": "použijte úpravu na pixely, přidejte vrstvu úprav nebo změňte její nastavení",
+  "0ed739fd14bbe9b4": "přidání, duplikování, odstranění, přejmenování a změna pořadí, viditelnost, krytí, režim prolnutí, seskupení, maska, sloučení, aktivace a styl vrstvy; přesun a transformace pixelů; vrstva kopírováním a odstranění vybraných pixelů",
+  "9fc2c5b94064f739": "výplň, přechod, tvar, text; tahy štětcem, gumou a nástrojem pro rozmazání podél bodů mění pixely vrstvy, nikoli její masku. editText mění textovou vrstvu a shapeLayer přidává upravitelnou vrstvu tvaru",
+  "593ded1325338a29": "Upraví pixely uvnitř výběru; asLayer přidá vrstvu úprav. Vyberte vrstvu s touto úpravou, abyste změnili její nastavení. Neuvedené hodnoty zůstanou beze změny",
+  "42104b2c7a9cc30e": "Vrstva kopírováním: pixely výběru na vrstvě (bez výběru všechny) se zkopírují do nové aktivní vrstvy nad ní. Následná operace deleteSelected na zdrojové vrstvě má účinek vrstvy vyjmutím",
+  "773764f487e2e5a8": "Odstranit: vybrané pixely vrstvy zprůhlední (při měkkém výběru částečně). Vyžaduje výběr (pro celou vrstvu použijte selectAll)",
+  "1a79ebffad11ac7d": "vyplněný obdélník nebo elipsa vykreslené do pixelů vrstvy, nikoli do její masky; shapeLayer místo toho vytvoří upravitelný tvar libovolného druhu",
+  "0cb1e86fa605d5e7": "Upraví text, výchozí bod nebo styl existující textové vrstvy. Nový text používá základní styl doplněný o zadaná pole. Změny pouze ve stylu zachovají ostatní pole stylu každého úseku textu. Vyžaduje vykreslování textu prohlížečem (aplikace GladOffice)",
+  "a6b6c47091d96aef": "nová upravitelná vrstva tvaru nad aktivní vrstvou jako při použití nástrojů pro tvary: rámeček (x, y, width, height) pro obdélník, roundedRectangle, elipsu, mnohoúhelník nebo hvězdu; from a to pro čáru a šipku (hrot je v bodě to)",
+  "30bbd48112c9e8d6": "obrázek z knihovny (název z picture_search) nebo v aplikaci obrázek z přílohy uživatele (název \"attachment:<index>\") jako nová vrstva, zmenšená na dostupnou plochu a zarovnaná na střed; vyžaduje knihovnu obrázků GladOffice (v aplikaci)"
 }

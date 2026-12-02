@@ -283,5 +283,9 @@
   "5173f1c71bed4b48": "Jupyterノートブック（notebook）のセルを、ソースとテキスト出力とともに読み取ります。IPYNBに対応し、変更は行いません。",
   "76017ce90cf39c3d": "カレンダーの予定または連絡先をJSONで返します。ICSとVCFに対応し、変更は行いません。",
   "eccd8829e70c8ce1": "アーカイブ（archive）の各項目とサイズ、またはテキスト項目の内容を読み取ります。ZIP、7z、TAR、TGZ、GZに対応し、変更は行いません。",
-  "ba76d691881b9a86": "フォント名、グリフ数、対応する用字系、バリエーション軸、またはUnicodeの対応範囲を読み取ります。TTF、OTF、WOFF、WOFF2、TTC、OTCに対応し、変更は行いません。"
+  "ba76d691881b9a86": "フォント名、グリフ数、対応する用字系、バリエーション軸、またはUnicodeの対応範囲を読み取ります。TTF、OTF、WOFF、WOFF2、TTC、OTCに対応し、変更は行いません。",
+  "cb949c8d68a93565": "create --blank/search：design、deck、site、app、video（書き出しとプレゼンテーションの方法を決定。既定値はdesign）。作成時はwebsiteをsiteの別名として使えます。",
+  "443578dc1c5a6a11": "apply, conform --apply：元のファイルを上書きせず、このパスに書き出します（importScoreには--outまたは--forceが必要）。作成・オープン時は新しい.gladmusicファイルを指定します（必須）。レンダリング時は音声または楽譜ファイルを指定します（必須）。",
+  "d6e46d5e3ec79234": "エージェントが操作や仕様を書く前に必要な操作リファレンスとデザインガイドを表示します。`guide`だけを実行すると、すべての分野とそのグループが一覧表示されます。`guide search \"<words>\"`で操作やトピックを探し、`guide style <style-id>`でビジュアルスタイルの解説やAIプロンプトを読みます。グループ以外のトピック：slides design|spec、design design|video-motion|fly-through-recipes|check|fonts。",
+  "4894dcdb30b357f1": "分野を横断して操作とguideのトピックを検索"
 }

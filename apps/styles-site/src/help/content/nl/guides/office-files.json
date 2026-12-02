@@ -1,0 +1,64 @@
+{
+  "title": "Word-, Excel- en PowerPoint-bestanden in GladOffice | GladOffice",
+  "description": "Open en bewaar DOCX-, XLSX- en PPTX-bestanden in GladOffice. Lees welke app elk formaat opent, hoe ontbrekende lettertypen worden weergegeven en ingesloten en wat er gebeurt met macro’s en oudere indelingen.",
+  "h1": "Word-, Excel- en PowerPoint-bestanden",
+  "lead": "Met [Document](apps/doc), [Spreadsheet](apps/sheet) en [Presentatie](apps/slides) open je Office-bestanden en sla je ze op in hun oorspronkelijke indeling. Op deze pagina staan de onderwerpen die deze apps gemeen hebben: lettertypen, macro’s en oudere bestandsindelingen.",
+  "glyph": "file-text",
+  "apps": ["doc", "sheet", "slides"],
+  "sections": [
+    {
+      "h2": "Lettertypen die niet op je apparaat staan",
+      "list": [
+        {
+          "text": "Als een bestand een lettertype noemt dat hier wordt weergegeven met een ander lettertype, zie je een melding boven het document. Bij **Details** staat voor elk lettertype de vervanger, met de vermelding gelijke breedtes of een ander uiterlijk. Als alle vervangende lettertypen dezelfde breedtes hebben als het origineel, zie je geen melding: de indeling verandert dan niet."
+        },
+        {
+          "text": "Als je de melding sluit, blijft die voor dat bestand verborgen totdat de lettertypen veranderen. In het bestand blijven alle oorspronkelijke lettertypenamen staan. Een ander programma gebruikt dus het echte lettertype als het daar is geïnstalleerd."
+        },
+        {
+          "text": "De lettertypelijsten tonen de gebruikelijke lettertypen van je apparaat zonder je iets te vragen. In Chrome en Edge vraagt **Alle lettertypen op dit apparaat weergeven** één keer om toegang tot alle geïnstalleerde lettertypen."
+        }
+      ]
+    },
+    {
+      "h2": "Lettertypen insluiten bij het opslaan",
+      "list": [
+        {
+          "text": "In Document en Presentatie vind je onder **Opslaan als** de schakelaar **Lettertypen insluiten**, die standaard uitstaat. Dezelfde optie staat in **Bestand › Documenteigenschappen…**, onder **Lettertypen**. Je keuze wordt in het bestand opgeslagen en daarna zonder nieuwe vraag toegepast bij het opslaan."
+        },
+        {
+          "text": "De lijst toont elk lettertype in het document. Lettertypen van GladOffice en lettertypen die al in het bestand zitten, zijn aangevinkt. Lettertypen van je apparaat zijn standaard nooit aangevinkt en krijgen een `*`. Je beslist zelf of je ze insluit, en je moet het recht hebben om dat te doen."
+        },
+        {
+          "text": "Calibri, Cambria en andere Office-lettertypen die GladOffice met een plaatsvervanger weergeeft, worden niet ingesloten. Hun namen blijven in het bestand staan."
+        },
+        {
+          "text": "Bij **Hoeveel van elk lettertype insluiten** kun je kiezen tussen **Volledig lettertype**, **Gebruikte delen** en **Gebruikte tekens**. De standaardoptie Gebruikte tekens levert het kleinste bestand op."
+        },
+        {
+          "text": "Firefox en Safari kunnen geïnstalleerde lettertypen niet lezen. Je kunt lettertypen van je apparaat daarom alleen insluiten met Chrome, Edge of de desktopapp."
+        }
+      ]
+    },
+    {
+      "h2": "Macro’s",
+      "list": [
+        {
+          "text": "Macro’s in `.docm`-, `.xlsm`- en `.pptm`-bestanden worden nooit uitgevoerd. Met Opslaan en Opslaan als in hetzelfde bestandstype met macro-ondersteuning blijven ze ongewijzigd."
+        },
+        {
+          "text": "Als je in een ander bestandstype opslaat, waaronder PDF, worden de macro’s weggelaten. In de lijst met bestandstypen staat al vóór het opslaan: **Macro’s worden niet opgeslagen in dit formaat.**"
+        }
+      ]
+    },
+    {
+      "h2": "Oudere Office- en OpenDocument-bestanden",
+      "list": [
+        {
+          "text": "`.doc`-, `.xls`-, `.ppt`-, `.rtf`- en OpenDocument-bestanden worden geopend en opgeslagen via de documentconverter. Die draait op je apparaat. De volledige webapp en de desktopapp hebben de converter ingebouwd. In de lichte webapp of een browsertabblad wordt de converter gedownload zodra je die nodig hebt."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/troubleshooting", "guides/getting-started", "guides/shortcuts"]
+}

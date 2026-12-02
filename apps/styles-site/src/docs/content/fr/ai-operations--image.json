@@ -70,5 +70,15 @@
   "013ae8fa0c12526a": "Place une copie de l’image, avec son délai, juste après (after) l’originale. La copie devient le calque actif ; les prochaines opérations de peinture la modifient.",
   "144c23b04fca876e": "La dernière image (frame) est conservée.",
   "7dc543e68a1e1bad": "Définit le nombre de lectures en boucle (plays) de l’animation.",
-  "18bb01c4bc50671d": "Dissout le groupe Frames. Les images restent sous forme de calques ordinaires et l’image résultante n’est plus une animation."
+  "18bb01c4bc50671d": "Dissout le groupe Frames. Les images restent sous forme de calques ordinaires et l’image résultante n’est plus une animation.",
+  "a7ab3aa1d059a8f3": "appliquer un réglage aux pixels, ajouter un calque de réglage ou modifier ses paramètres",
+  "0ed739fd14bbe9b4": "ajouter, dupliquer, supprimer, renommer et réordonner des calques ; visibilité, opacité, mode de fusion, groupe, masque, fusion, calque actif et style de calque ; déplacer ou transformer les pixels ; calque par copie et suppression de la sélection",
+  "9fc2c5b94064f739": "remplissage, dégradé, forme, texte ; traits de pinceau, de gomme et de doigt le long de points : ils agissent sur les pixels du calque, jamais sur son masque. editText modifie un calque de texte ; shapeLayer ajoute un calque de forme modifiable",
+  "593ded1325338a29": "Ajuste les pixels de la sélection. asLayer ajoute un calque de réglage. Ciblez un calque doté de ce réglage pour modifier ses paramètres sans changer les valeurs omises",
+  "42104b2c7a9cc30e": "Calque par copie : copie les pixels sélectionnés du calque (tout le calque sans sélection) dans un nouveau calque actif au-dessus. Exécuter ensuite deleteSelected sur le calque source revient à faire un calque par coupe",
+  "773764f487e2e5a8": "Suppression : rend transparents les pixels sélectionnés du calque (partiellement avec une sélection à bords progressifs). Une sélection est nécessaire (selectAll pour le calque entier)",
+  "1a79ebffad11ac7d": "Rectangle ou ellipse avec remplissage, dessiné sur les pixels du calque, jamais sur son masque. shapeLayer crée à la place une forme modifiable de n’importe quel type",
+  "0cb1e86fa605d5e7": "Modifie le texte, le point d’origine ou le style d’un calque de texte existant. Le nouveau texte reprend le style de base et les champs indiqués. Une modification limitée au style conserve les autres propriétés de style de chaque segment. Nécessite le rendu de texte du navigateur (application GladOffice)",
+  "a6b6c47091d96aef": "Nouveau calque de forme modifiable au-dessus du calque actif, comme avec les outils de forme : un cadre (x, y, width, height) pour rectangle, roundedRectangle, ellipse, polygon ou star ; from et to pour line et arrow (la pointe se trouve à to)",
+  "30bbd48112c9e8d6": "Ajoute comme nouveau calque une image de la bibliothèque (un nom renvoyé par picture_search) ou, dans l’application, une image jointe par l’utilisateur (nom \"attachment:<index>\"). L’image est réduite pour tenir dans le cadre, puis centrée. Nécessite la bibliothèque d’images de GladOffice (l’application)"
 }

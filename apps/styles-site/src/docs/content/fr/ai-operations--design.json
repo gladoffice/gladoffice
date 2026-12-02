@@ -108,5 +108,15 @@
   "c84a5d4e53053a23": "Ajoute un objet de jeu de plateformes (stop, dx, role : coin, block, hazard, step, gap, prop), un objet (object) dans l’espace 3D, décrit par object, un décor de canevas (element, lift ?) ou un objet de scène à caméra fixe (object, element). Renvoie son identifiant.",
   "6b5e58cf12c77de1": "Modifie un objet de jeu de plateformes, un objet (object) d’un espace 3D (sa pose pose ou son mouvement motion à un arrêt stop), un décor de canevas ou un objet (object) de scène à caméra fixe (element ou son état state à un arrêt stop). null efface un champ. S’annule en une étape.",
   "301723ed4f3f6539": "Supprime un objet de jeu de plateformes, un objet (object) d’un espace 3D, un décor de canevas ou un objet (object) de scène à caméra fixe.",
-  "3ad29c2528ccfd85": "Informations du fichier (Fichier › Propriétés du document) : renseigner un champ le définit, une chaîne (string) vide l’efface, les autres restent inchangés. `read` renvoie ces informations dans detail.info."
+  "3ad29c2528ccfd85": "Informations du fichier (Fichier › Propriétés du document) : renseigner un champ le définit, une chaîne (string) vide l’efface, les autres restent inchangés. `read` renvoie ces informations dans detail.info.",
+  "2828c40b4455badb": "mise en page automatique (layout) et points de rupture (sites web, applications)",
+  "00424a6f8a033ed9": "une page par ligne",
+  "df77891aeb618b18": "Ajoute un contrôle de formulaire control pour un site web ou une application, comme Éléments › Contrôles de formulaire. Ses paramètres et son apparence suivent ce qu’accepte setFormControl. Renvoie le nouvel identifiant",
+  "01a2870703dc7fe6": "Modifie le libellé, le nom, la valeur, le texte indicatif, l’état coché, le pas, le minimum, le maximum, les options ou l’apparence d’un contrôle de formulaire",
+  "c9386ba7676b3947": "Mise en page automatique d’un groupe (cadre de mise en page d’un site web ou d’une application) : activation, direction, gap, padding, passage à la ligne et alignement",
+  "40cc6badd5ea5f91": "Dimensions d’un élément enfant en mise en page automatique : fixes, remplissage (grow) ou ajustement au contenu, minimum et maximum, marge",
+  "0a843fed330264c4": "Retire un élément du flux, règle ses contraintes ou le fixe lors du défilement",
+  "4a02176984da885c": "Ce qui change sur tablette ou téléphone : masquage, ordre, taille, texte, menu, accordion, rangée swipe, rapport de recadrage ratio, appel à l’action fixe, reset",
+  "c1cb75eba208f790": "Rend une page web adaptative : convertit une page sans mise en page automatique, sans déplacer ses éléments",
+  "6546315a341d537f": "À envoyer seule. Remplace un modèle (16 MiB au total). Renvoie les identifiants des pages remplies dans l’ordre des lignes."
 }

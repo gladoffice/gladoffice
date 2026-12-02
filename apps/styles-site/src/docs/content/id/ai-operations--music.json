@@ -49,5 +49,6 @@
   "7dcdf991351f1daa": "Atur reverb master (reverb), drive, gain, limiter klip lunak (limiter), dan kompresi ringan (compression).",
   "ae2678b4e384c0a5": "Atur tempo, tonalitas, atau tanda birama; isi birama disesuaikan agar memenuhi panjang yang baru.",
   "cb7a2b9067ab6544": "Atur judul dan nama komponis (composer).",
-  "010cb96d7a13ebfb": "Transposisi seluruh karya: semua not pada trek not (kecuali suara drum), setiap simbol akor, dan semua tonalitas."
+  "010cb96d7a13ebfb": "Transposisi seluruh karya: semua not pada trek not (kecuali suara drum), setiap simbol akor, dan semua tonalitas.",
+  "2183c28a08895f9b": "Ganti partitur dengan satu file MusicXML, MXL, MIDI, atau ABC (maksimum 16 MiB). Kirim operasi ini secara terpisah."
 }

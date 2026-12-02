@@ -724,7 +724,7 @@ export default {
   'agent.unchanged': 'Nel disegno non è cambiato nulla',
   'agent.read': 'Disegno letto',
   'agent.readGuide': 'Guida letta',
-  'agent.traced': 'Immagine ricalcata (forme: {count})',
+  'agent.traced': 'Immagine ricalcata in {count} forme',
   'agent.foundAssets': 'Risorse SVG trovate ({count})',
   'agent.insertedAsset': 'Risorsa SVG inserita',
   'io.lottie.effectsIgnored':

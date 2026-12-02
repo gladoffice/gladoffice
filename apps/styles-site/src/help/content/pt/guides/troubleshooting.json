@@ -1,0 +1,46 @@
+{
+  "title": "Solução de problemas: arquivos, fontes e armazenamento | GladOffice",
+  "description": "Veja o que fazer se um arquivo não abrir, se aparecer uma barra de download ou um aviso de recuperação, se um documento usar outras fontes ou se o Safari perder alterações não salvas.",
+  "h1": "Solução de problemas",
+  "lead": "Veja o que fazer se um arquivo não abrir, se o texto aparecer em outra fonte ou se o armazenamento acabar. Algumas situações dependem do navegador.",
+  "glyph": "life-buoy",
+  "faq": [
+    {
+      "q": "Em quais navegadores o GladOffice funciona?",
+      "a": "O aplicativo foi testado nas versões mais recentes de Chrome, Edge, Firefox e Safari. Use um navegador atualizado."
+    },
+    {
+      "q": "Um arquivo não abre. O que posso fazer?",
+      "a": "Se o aplicativo não iniciar após 15 segundos, ou se falhar, a guia mostra **Não foi possível abrir**, com **Tentar novamente** e **Relatar no GitHub** para nos avisar. Se o título informar **Este navegador não consegue abrir** o arquivo, falta um recurso necessário para o formato, como um decodificador de fotos HEIC. A mensagem informa o que usar no lugar."
+    },
+    {
+      "q": "Por que aparece uma barra de download quando um aplicativo abre?",
+      "a": "Na primeira vez que você abre um aplicativo em uma conexão lenta, os arquivos são baixados antes de ele iniciar. A barra mostra o andamento. Se você estiver trabalhando em outra guia, uma linha fina na parte inferior da guia do aplicativo mostra o mesmo progresso. Na próxima vez, o aplicativo abre a partir do cache do navegador."
+    },
+    {
+      "q": "Por que um arquivo antigo .doc ou .rtf demora para abrir na primeira vez?",
+      "a": "O aplicativo Documento usa o conversor de documentos para abri-lo. Ele é baixado quando for necessário pela primeira vez, a menos que você use a versão completa do aplicativo web ou o aplicativo para computador. Enquanto o conversor trabalha, a guia informa o que ele está fazendo e mostra o botão **Cancelar**."
+    },
+    {
+      "q": "Por que o texto aparece em uma fonte diferente da que vejo no Word?",
+      "a": "O documento indica uma fonte que não está no seu dispositivo, então outra fonte é usada para exibi-lo. Em **Detalhes**, a faixa acima do documento lista cada substituição ([Arquivos do Word, Excel e PowerPoint](guides/office-files)). Se você tiver a fonte, instale-a no seu dispositivo e abra o arquivo de novo. Se a fonte estiver instalada, o aplicativo a usa diretamente."
+    },
+    {
+      "q": "Um aviso informa que a recuperação local falhou. O que isso significa?",
+      "a": "O GladOffice não conseguiu guardar a cópia que protege suas alterações não salvas. Na maioria das vezes isso acontece porque o armazenamento do site no navegador está cheio. Salve o documento agora para não perder seu trabalho e libere espaço em **Download e armazenamento** ([O que o GladOffice envia e guarda](guides/privacy))."
+    },
+    {
+      "q": "Por que meu trabalho não salvo sumiu após uma semana no Safari?",
+      "a": "O Safari apaga os dados armazenados de um site, incluindo as cópias de recuperação, após sete dias sem visitas, a menos que o site esteja instalado como aplicativo. Instale o GladOffice em **Download e armazenamento** ou salve o trabalho como arquivo. Os avisos de restauração do Safari lembram você disso."
+    },
+    {
+      "q": "O Firefox não mostra como adicionar o GladOffice como aplicativo. O que faço?",
+      "a": "O Firefox no Mac ou no Linux não permite adicionar aplicativos web. Nesses sistemas, use Chrome, Edge ou Safari. No Windows, o Firefox mostra o ícone **Adicionar à barra de tarefas** na barra de endereços a partir da versão 143."
+    },
+    {
+      "q": "Por que o aplicativo pergunta onde salvar um arquivo do PowerPoint na primeira vez?",
+      "a": "O aplicativo Apresentação reconstrói o arquivo `.pptx` ao abri-lo. No primeiro salvamento, ele pergunta onde salvar e sugere o nome original do arquivo. Os salvamentos seguintes gravam no mesmo local sem perguntar de novo."
+    }
+  ],
+  "related": ["guides/getting-started", "guides/office-files", "guides/privacy"]
+}

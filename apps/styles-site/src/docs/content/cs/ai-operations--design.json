@@ -108,5 +108,15 @@
   "c84a5d4e53053a23": "Přidá předmět plošinovky (stop, dx, role: coin, block, hazard, step, gap, prop), objekt (object) v prostoru 3D určený pomocí object, ozdobu plátna (element, volitelně lift) nebo objekt (object) scény s pevnou kamerou (element). Vrátí jeho ID.",
   "6b5e58cf12c77de1": "Upraví předmět plošinovky, objekt (object) v prostoru 3D (pózu pose nebo pohyb motion na zastávce stop), ozdobu plátna nebo objekt (object) scény s pevnou kamerou (element či stav state na zastávce stop). Hodnota null pole vymaže. Lze vrátit jedním krokem.",
   "301723ed4f3f6539": "Odebere předmět plošinovky, objekt (object) v prostoru 3D, ozdobu plátna nebo objekt (object) scény s pevnou kamerou.",
-  "3ad29c2528ccfd85": "Informace o souboru (Soubor › Vlastnosti dokumentu): uvedená pole se nastaví, prázdný řetězec (string) příslušné pole odstraní a ostatní zůstanou beze změny. Příkaz `read` vrátí informace v detail.info."
+  "3ad29c2528ccfd85": "Informace o souboru (Soubor › Vlastnosti dokumentu): uvedená pole se nastaví, prázdný řetězec (string) příslušné pole odstraní a ostatní zůstanou beze změny. Příkaz `read` vrátí informace v detail.info.",
+  "2828c40b4455badb": "automatické layout a body zlomu rozložení (weby a aplikace)",
+  "00424a6f8a033ed9": "jedna stránka na každý řádek",
+  "df77891aeb618b18": "Přidejte ovládací prvek formuláře (control; weby a aplikace) stejně jako v nabídce Prvky › Ovládací prvky formuláře. Nastavení a vzhled se zadávají tak, jak je přijímá setFormControl. Vrátí nový identifikátor",
+  "01a2870703dc7fe6": "Změňte popisek, název, hodnotu, zástupný text, stav zaškrtnutí, krok, minimum, maximum, možnosti nebo vzhled formulářového prvku",
+  "c9386ba7676b3947": "Automatické rozložení skupiny (rámečku rozložení webu nebo aplikace): zapnutí nebo vypnutí, směr, gap, padding, zalamování, zarovnání",
+  "40cc6badd5ea5f91": "Velikost podřízeného prvku v automatickém rozložení: pevná, vyplnit (grow) nebo přizpůsobit obsahu, minimum a maximum, vnější okraj",
+  "0a843fed330264c4": "Vyjměte prvek z toku rozložení, nastavte jeho omezení nebo jej ukotvěte při posouvání",
+  "4a02176984da885c": "Změny pro tablet nebo telefon: skrytí, pořadí, velikost, text, nabídka, accordion, řádek posouvaný gestem (swipe), poměr stran ořezu (ratio), připnutá výzva k akci, reset",
+  "c1cb75eba208f790": "Převeďte webovou stránku bez automatického rozložení na responzivní tím, že je zapnete (žádný prvek se nepřesune)",
+  "6546315a341d537f": "Odešlete tuto operaci samostatně. Nahradí šablonu (celkem 16 MiB). Vrátí identifikátory vyplněných stránek v pořadí řádků."
 }

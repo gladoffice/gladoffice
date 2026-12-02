@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "KI-Assistent",
-      "text": "Sobald Sie den Schlüssel Ihres KI-Anbieters hinzugefügt haben, erscheinen „KI-Prüfung“ und „KI-Analyse“ unter „Start“ sowie „Übersetzen“ unter „Überprüfen“. Der Assistent oder ein per MCP oder Befehlszeile verbundener Agent kann auch Achsenintervalle festlegen, Reihen auf eine Sekundärachse legen oder eine lineare Trendlinie einfügen."
+      "text": "Nachdem Sie den Schlüssel Ihres KI-Anbieters hinzugefügt haben, öffnet die KI-Schaltfläche in der oberen Leiste den Assistenten mit „KI-Prüfung“ und „KI-Analyse“. „Übersetzen“ finden Sie unter „Überprüfen“. Der Assistent oder ein Agent, den Sie über MCP oder die Befehlszeile verbinden, kann auch den Abstand der Teilstriche auf einer Diagrammachse festlegen, eine Datenreihe auf eine Sekundärachse verschieben oder eine lineare Trendlinie hinzufügen."
     },
     {
       "glyph": "image-off",

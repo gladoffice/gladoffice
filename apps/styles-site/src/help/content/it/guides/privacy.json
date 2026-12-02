@@ -1,0 +1,82 @@
+{
+  "title": "Che cosa invia GladOffice e che cosa conserva sul tuo dispositivo | GladOffice",
+  "description": "Scopri quali richieste fa GladOffice e quando, quali dati conserva nel browser o nell'app desktop e quale pulsante elimina ciascun tipo di dato.",
+  "h1": "Che cosa invia e conserva GladOffice",
+  "lead": "Quali richieste fa GladOffice e quando, che cosa conserva sul tuo dispositivo e come eliminare ogni tipo di dato. Il testo dell'informativa è nella [pagina sulla privacy](/privacy).",
+  "glyph": "shield-check",
+  "sections": [
+    {
+      "h2": "Richieste di GladOffice",
+      "list": [
+        {
+          "text": "I file del servizio: le app da gladoffice.com e i caratteri, i modelli, le immagini della raccolta e la musica dai siti di GladOffice nel dominio gladoffice.com. Ogni risorsa viene scaricata al primo utilizzo."
+        },
+        {
+          "text": "Il convertitore di documenti, i dati per il riconoscimento del testo, i modelli per rimuovere sfondi e oggetti e le voci di sintesi vocale vengono scaricati dal sito di GladOffice al primo utilizzo, a meno che l'app web completa o l'app desktop non li includa già."
+        },
+        {
+          "text": "Richieste al tuo fornitore di IA, solo nei modi descritti in [Configurare l'IA](guides/ai)."
+        },
+        {
+          "text": "I contenuti incorporati che aggiungi in Design, Sito web e app o Presentazione, come un video o una mappa, vengono caricati dal sito di origine solo quando premi **Anteprima**. Un sito web esportato li carica normalmente."
+        },
+        {
+          "text": "Le immagini a cui un documento rimanda su altri siti non vengono caricate. Al loro posto compare un segnaposto o un link."
+        },
+        {
+          "text": "Quando firmi un PDF con una marca temporale, al server di marcatura temporale che indichi viene inviata solo l'impronta crittografica della firma."
+        },
+        {
+          "text": "L'app desktop verifica su GitHub se è disponibile una nuova versione circa una volta al giorno, inviando solo il proprio numero di versione. Puoi disattivare il controllo in **Aggiornamenti e spazio di archiviazione**."
+        },
+        {
+          "text": "Dopo un errore, **Segnala su GitHub** apre in una nuova scheda il modulo di segnalazione già compilato e copia lo stesso testo. Il testo contiene la versione dell'app, il browser, la lingua e l'errore, ma mai il contenuto dei documenti, i nomi dei file o le chiavi. Non viene inviato nulla fino a quando non invii la segnalazione su GitHub."
+        },
+        {
+          "text": "Se usi un agente locale o il prompt copiato, l'agente o lo strumento di IA comunica con il proprio fornitore, secondo le condizioni di quest'ultimo. GladOffice non vede questo traffico."
+        }
+      ]
+    },
+    {
+      "h2": "Che cosa resta sul tuo dispositivo",
+      "paragraphs": [
+        "Nel browser, tutti questi dati restano nell'archivio del sito, all'interno del tuo profilo. Non vengono sincronizzati con altri dispositivi. L'app desktop li conserva nelle proprie cartelle di dati. Se hai scelto di memorizzare la chiave IA, l'app la conserva nel portachiavi di sistema."
+      ],
+      "list": [
+        {
+          "text": "Una copia di ogni file che apri, per poterlo riaprire da **File recenti** nella pagina iniziale."
+        },
+        {
+          "text": "Le copie di recupero delle modifiche non salvate, fino a quando non le salvi o le scarti, e le versioni salvate che la **Cronologia delle versioni** conserva."
+        },
+        {
+          "text": "Le impostazioni, la disposizione della pagina iniziale, il tema, la lingua e le preferenze di ogni app. La chiave IA viene conservata solo se hai scelto di memorizzarla."
+        },
+        {
+          "text": "I file delle app, i caratteri, i modelli, le immagini e i modelli di IA scaricati per poterli usare anche senza connessione."
+        }
+      ]
+    },
+    {
+      "h2": "Come eliminare questi dati",
+      "list": [
+        {
+          "text": "Nella pagina iniziale, il pulsante di rimozione accanto a un file recente toglie quel file dall'elenco. **Cancella cronologia** li toglie tutti, tranne i file contrassegnati con una stella o visualizzati in una scheda aperta. I file non vengono modificati."
+        },
+        {
+          "text": "**Download e spazio di archiviazione** mostra quanto spazio usa GladOffice, distinguendo tra app, modelli e caratteri, e file degli strumenti. **Cancella i download offline** rimuove le risorse scaricate per l'uso senza connessione. Saranno scaricate di nuovo quando le usi. Documenti, impostazioni e chiavi IA restano invariati."
+        },
+        {
+          "text": "Dopo la conferma, **Cancella tutti i dati…** rimuove anche le impostazioni, i file recenti, le chiavi IA e le copie di recupero dei documenti non salvati. Se una scheda contiene modifiche non salvate, devi salvarle o chiudere la scheda prima di poter cancellare i dati. I file salvati sul computer non vengono toccati."
+        },
+        {
+          "text": "Nell'app desktop trovi gli stessi pulsanti in **Aggiornamenti e spazio di archiviazione**. Qui **Cancella tutti i dati…** disattiva anche gli agenti locali ed elimina la chiave IA dal portachiavi."
+        },
+        {
+          "text": "Una finestra di navigazione privata non conserva nulla dopo la chiusura."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/ai", "guides/getting-started", "guides/troubleshooting"]
+}

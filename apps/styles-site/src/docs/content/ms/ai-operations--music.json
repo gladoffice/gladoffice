@@ -49,5 +49,6 @@
   "7dcdf991351f1daa": "Tetapan keluaran induk: gema (reverb), pacuan, gain, pengehad (limiter) dengan keratan lembut dan pemampatan (compression) ringan.",
   "ae2678b4e384c0a5": "Tetapkan tempo, nada dasar atau tanda masa. Kandungan bar diselaraskan supaya memenuhi tempoh baharu.",
   "cb7a2b9067ab6544": "Tajuk dan penggubah (composer).",
-  "010cb96d7a13ebfb": "Transposisikan keseluruhan karya: setiap not pada trek not kecuali suara dram, setiap simbol kord dan setiap nada dasar."
+  "010cb96d7a13ebfb": "Transposisikan keseluruhan karya: setiap not pada trek not kecuali suara dram, setiap simbol kord dan setiap nada dasar.",
+  "2183c28a08895f9b": "Gantikan skor dengan satu fail MusicXML, MXL, MIDI atau ABC (maksimum 16 MiB). Hantar operasi ini secara berasingan."
 }

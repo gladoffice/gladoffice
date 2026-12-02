@@ -70,5 +70,15 @@
   "013ae8fa0c12526a": "Sao chép khung hình cùng thời gian chờ, đặt ngay sau (after) khung gốc. Bản sao trở thành lớp hiện hành để các thao tác vẽ tiếp theo tác động lên đó.",
   "144c23b04fca876e": "Khung hình (frame) cuối cùng được giữ lại.",
   "7dc543e68a1e1bad": "Đặt số lần ảnh động được phát (plays).",
-  "18bb01c4bc50671d": "Giải tán nhóm Frames. Các khung hình trở thành lớp thường, và ảnh không còn là ảnh động."
+  "18bb01c4bc50671d": "Giải tán nhóm Frames. Các khung hình trở thành lớp thường, và ảnh không còn là ảnh động.",
+  "a7ab3aa1d059a8f3": "áp dụng điều chỉnh lên điểm ảnh, thêm lớp điều chỉnh hoặc chỉnh sửa cài đặt của lớp đó",
+  "0ed739fd14bbe9b4": "thêm, nhân đôi, xóa, đổi tên, sắp xếp lại, đặt hiển thị, độ mờ, chế độ hòa trộn, nhóm, mặt nạ, gộp lớp, chọn lớp đang hoạt động, đặt kiểu lớp; di chuyển và biến đổi điểm ảnh của lớp; tạo lớp bằng cách sao chép, xóa phần đã chọn",
+  "9fc2c5b94064f739": "tô màu, tô chuyển sắc, hình dạng, văn bản; nét cọ, tẩy và làm nhòe theo các điểm; chỉ tác động đến điểm ảnh của lớp, không tác động đến mặt nạ. editText sửa lớp văn bản; shapeLayer thêm lớp hình dạng có thể chỉnh sửa",
+  "593ded1325338a29": "điều chỉnh điểm ảnh trong vùng chọn; asLayer thêm một lớp điều chỉnh. Chỉ định một lớp đã có điều chỉnh này để cập nhật cài đặt của lớp đó; các giá trị không được chỉ định vẫn giữ nguyên",
+  "42104b2c7a9cc30e": "Tạo lớp bằng cách sao chép: sao chép điểm ảnh trong vùng chọn của lớp (toàn bộ lớp nếu không có vùng chọn) thành lớp mới phía trên và kích hoạt lớp mới. Sau đó, deleteSelected trên lớp nguồn sẽ cho kết quả tương đương tạo lớp bằng cách cắt",
+  "773764f487e2e5a8": "Xóa: điểm ảnh được chọn trong lớp trở nên trong suốt (chỉ trong suốt một phần ở phần chuyển tiếp của vùng chọn mềm); cần có vùng chọn (dùng selectAll để chọn cả lớp)",
+  "1a79ebffad11ac7d": "vẽ hình chữ nhật hoặc hình elip có tô màu lên điểm ảnh của lớp, không vẽ lên mặt nạ; dùng shapeLayer để tạo hình bất kỳ có thể chỉnh sửa",
+  "0cb1e86fa605d5e7": "chỉnh sửa văn bản, điểm gốc hoặc kiểu của một lớp văn bản hiện có. Văn bản mới dùng kiểu cơ sở kết hợp với các trường được chỉ định. Nếu chỉ sửa kiểu, các trường kiểu khác của từng đoạn văn bản giữ nguyên; cần chức năng vẽ chữ của trình duyệt (ứng dụng GladOffice)",
+  "a6b6c47091d96aef": "tạo lớp hình dạng có thể chỉnh sửa phía trên lớp đang hoạt động, như công cụ hình dạng: hộp (x, y, width, height) cho hình chữ nhật, roundedRectangle, elip, đa giác và ngôi sao; from và to cho đường thẳng và mũi tên (đầu mũi tên ở to)",
+  "30bbd48112c9e8d6": "thêm ảnh thư viện (tên từ picture_search) hoặc ảnh người dùng đính kèm trong ứng dụng (tên \"attachment:<index>\") dưới dạng lớp mới, thu nhỏ cho vừa và căn giữa; cần thư viện ảnh GladOffice (ứng dụng)"
 }

@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "Trợ lý AI",
-      "text": "Sau khi thêm khóa của nhà cung cấp AI, Kiểm tra bằng AI và Phân tích bằng AI xuất hiện trong thẻ Trang chủ, còn Dịch trong thẻ Xem lại. Trợ lý hoặc tác nhân bạn kết nối qua MCP hay dòng lệnh còn có thể đặt bước chia trục, chuyển chuỗi dữ liệu sang trục phụ hoặc thêm đường xu hướng tuyến tính."
+      "text": "Sau khi bạn thêm khóa của nhà cung cấp AI của mình, nút AI trên thanh trên cùng sẽ mở trợ lý với các lệnh Kiểm tra bằng AI và Phân tích bằng AI, còn lệnh Dịch nằm trong thẻ Xem lại. Trợ lý hoặc tác nhân bạn kết nối qua MCP hay dòng lệnh cũng có thể đặt bước chia trục biểu đồ, chuyển chuỗi dữ liệu sang trục phụ hoặc thêm đường xu hướng tuyến tính."
     },
     {
       "glyph": "image-off",

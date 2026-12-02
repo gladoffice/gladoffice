@@ -283,5 +283,9 @@
   "5173f1c71bed4b48": "Zellen eines Jupyter-Notebooks (notebook) mit Quelltext und Textausgaben anzeigen. Liest IPYNB-Dateien, ohne sie zu verändern.",
   "76017ce90cf39c3d": "Kalenderereignisse oder Kontakte als JSON ausgeben. Liest ICS und VCF, ohne die Datei zu verändern.",
   "eccd8829e70c8ce1": "Einträge eines Archivs (archive) mit Größenangaben oder den Inhalt eines Texteintrags anzeigen. Liest ZIP, 7z, TAR, TGZ und GZ, ohne die Datei zu verändern.",
-  "ba76d691881b9a86": "Namen einer Schriftart, Glyphenzahl, Schriftsysteme und Achsen oder ihre Unicode-Abdeckung anzeigen. Liest TTF, OTF, WOFF, WOFF2, TTC und OTC, ohne die Datei zu verändern."
+  "ba76d691881b9a86": "Namen einer Schriftart, Glyphenzahl, Schriftsysteme und Achsen oder ihre Unicode-Abdeckung anzeigen. Liest TTF, OTF, WOFF, WOFF2, TTC und OTC, ohne die Datei zu verändern.",
+  "cb949c8d68a93565": "create --blank/search: design, deck, site, app oder video. Der Typ bestimmt Export und Wiedergabe (Standard: design). Für create ist website ein Alias für site.",
+  "443578dc1c5a6a11": "apply, conform --apply: an diesen Pfad schreiben, statt die Datei direkt zu ändern (importScore benötigt --out oder --force); create/open: neue .gladmusic-Datei (erforderlich); render: Audio- oder Partiturdatei (erforderlich)",
+  "d6e46d5e3ec79234": "Zeigt die Befehlsreferenz und die Gestaltungsleitfäden, die ein Agent vor dem Schreiben von Operationen oder Spezifikationen braucht. `guide` allein listet alle Bereiche mit ihren Gruppen auf. Mit `guide search \"<words>\"` suchen Sie Operationen oder Themen. Mit `guide style <style-id>` lesen Sie die Kurzbeschreibung oder den KI-Prompt eines visuellen Stils. Weitere Themen außerhalb der Gruppen: slides design|spec, design design|video-motion|fly-through-recipes|check|fonts.",
+  "4894dcdb30b357f1": "Bereichsübergreifend nach Operationen und Themen in guide suchen"
 }

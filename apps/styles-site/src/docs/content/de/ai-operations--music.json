@@ -49,5 +49,6 @@
   "7dcdf991351f1daa": "Hall (reverb), Sättigung, Verstärkung, Begrenzer (limiter) mit weicher Übersteuerung und leichte Kompression (compression) am Summenausgang.",
   "ae2678b4e384c0a5": "Ändert Tempo, Tonart oder Taktart. Die Takte werden an ihre neue Länge angepasst und vollständig gefüllt.",
   "cb7a2b9067ab6544": "Titel und Komponist (composer).",
-  "010cb96d7a13ebfb": "Transponiert das gesamte Stück: jede Note der Notenspuren außer Schlagzeugstimmen, jedes Akkordsymbol und jede Tonart."
+  "010cb96d7a13ebfb": "Transponiert das gesamte Stück: jede Note der Notenspuren außer Schlagzeugstimmen, jedes Akkordsymbol und jede Tonart.",
+  "2183c28a08895f9b": "Ersetzt die Partitur durch eine MusicXML-, MXL-, MIDI- oder ABC-Datei (höchstens 16 MiB). Senden Sie diese Operation einzeln."
 }

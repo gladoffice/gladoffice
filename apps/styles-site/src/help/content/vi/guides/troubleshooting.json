@@ -1,0 +1,46 @@
+{
+  "title": "Khắc phục sự cố: tệp, phông chữ và lưu trữ | GladOffice",
+  "description": "Cách xử lý khi không mở được tệp, có thanh tải xuống, tài liệu hiển thị phông khác, có cảnh báo khôi phục hoặc Safari không giữ thay đổi chưa lưu.",
+  "h1": "Khắc phục sự cố",
+  "lead": "Cách xử lý khi không mở được tệp, văn bản hiện bằng phông chữ khác, hết dung lượng hoặc gặp vấn đề phụ thuộc vào trình duyệt.",
+  "glyph": "life-buoy",
+  "faq": [
+    {
+      "q": "GladOffice hoạt động trong những trình duyệt nào?",
+      "a": "Đã thử nghiệm trên các phiên bản mới nhất của Chrome, Edge, Firefox và Safari. Hãy dùng trình duyệt đã cập nhật."
+    },
+    {
+      "q": "Không mở được tệp. Tôi có thể làm gì?",
+      "a": "Nếu sau 15 giây ứng dụng vẫn chưa khởi động hoặc đã gặp lỗi, thẻ sẽ hiển thị **Không mở được**, cùng **Thử lại** và **Báo cáo trên GitHub** để thông báo cho chúng tôi. Tiêu đề **Trình duyệt này không mở được** cho biết trình duyệt thiếu chức năng mà định dạng yêu cầu, chẳng hạn bộ giải mã ảnh HEIC. Thông báo sẽ cho bạn biết nên dùng gì thay thế."
+    },
+    {
+      "q": "Tại sao thanh tải xuống xuất hiện khi mở ứng dụng?",
+      "a": "Lần đầu mở ứng dụng với kết nối chậm, ứng dụng phải tải các tệp của mình trước khi chạy. Thanh cho biết tiến độ. Một vạch mảnh ở cạnh dưới của thẻ đang tải cũng cho biết tiến độ khi bạn làm việc trong thẻ khác. Lần sau, ứng dụng mở từ bộ nhớ đệm của trình duyệt."
+    },
+    {
+      "q": "Tại sao lần đầu mở tệp .doc hoặc .rtf cũ lại mất một lúc?",
+      "a": "Ứng dụng Tài liệu mở tệp bằng công cụ chuyển đổi tài liệu. Công cụ tải xuống khi cần lần đầu, trừ khi bạn dùng ứng dụng web đầy đủ hoặc ứng dụng máy tính. Trong lúc xử lý, thẻ hiển thị tiến độ cùng nút **Hủy**."
+    },
+    {
+      "q": "Tại sao văn bản hiển thị bằng phông chữ khác với trong Word?",
+      "a": "Tài liệu chỉ định phông chữ không có trên thiết bị, nên một phông khác được dùng thay thế. Thanh phía trên tài liệu liệt kê từng phông trong **Chi tiết** ([Tệp Word, Excel và PowerPoint](guides/office-files)). Nếu có phông chữ đó, hãy cài vào thiết bị rồi mở lại tệp. Ứng dụng dùng trực tiếp phông đã cài."
+    },
+    {
+      "q": "Cảnh báo cho biết không thể khôi phục trên thiết bị. Điều đó nghĩa là gì?",
+      "a": "GladOffice không thể lưu bản sao bảo vệ những thay đổi chưa lưu, thường là vì vùng lưu trữ của trang web trong trình duyệt đã đầy. Hãy lưu tài liệu ngay để giữ công việc, sau đó giải phóng dung lượng trong **Tải xuống và lưu trữ** ([Dữ liệu GladOffice gửi và lưu](guides/privacy))."
+    },
+    {
+      "q": "Tại sao công việc chưa lưu biến mất sau một tuần trong Safari?",
+      "a": "Safari xóa dữ liệu đã lưu của trang sau bảy ngày không truy cập, kể cả bản sao khôi phục, trừ khi trang đã được cài dưới dạng ứng dụng. Hãy cài GladOffice từ **Tải xuống và lưu trữ** hoặc lưu công việc thành tệp. Thông báo khôi phục của Safari nhắc bạn điều này."
+    },
+    {
+      "q": "Firefox không có tùy chọn thêm GladOffice dưới dạng ứng dụng. Tôi nên làm gì?",
+      "a": "Firefox trên Mac hoặc Linux không thể thêm ứng dụng web. Hãy dùng Chrome, Edge hoặc Safari thay thế. Từ phiên bản 143, Firefox trên Windows có biểu tượng **Thêm vào thanh tác vụ** trong thanh địa chỉ."
+    },
+    {
+      "q": "Tại sao lần lưu đầu tiên của tệp PowerPoint lại hỏi lưu ở đâu?",
+      "a": "Ứng dụng Bản trình bày dựng lại tệp `.pptx` khi mở, nên lần đầu lưu sẽ hỏi vị trí và gợi ý tên gốc của tệp. Các lần lưu sau ghi vào vị trí đó mà không hỏi lại."
+    }
+  ],
+  "related": ["guides/getting-started", "guides/office-files", "guides/privacy"]
+}

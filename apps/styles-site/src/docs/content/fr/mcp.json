@@ -307,5 +307,22 @@
   "e1f2ba5be802751e": "Chemin du fichier .wav.",
   "bc907e3b57d92567": "de 0.5 à 2 (par défaut : 1)",
   "fd994ac3fb561773": "texte à prononcer",
-  "a275796028d84060": "Identifiant de la voix (par défaut : première voix de la langue)."
+  "a275796028d84060": "Identifiant de la voix (par défaut : première voix de la langue).",
+  "b41939fba69c4fcc": "design, deck, site, app ou video. Le type détermine l’exportation et la présentation (design par défaut). À la création, website équivaut à site.",
+  "32f1a564793419e5": "Cherche des images dans la bibliothèque d’images de GladOffice à partir d’un sujet exprimé dans n’importe quelle langue. Renvoie l’identifiant, la description, le type (photo, illustration ou image détourée), les dimensions, aspect et le chemin local. Dans slides_apply, donnez ce chemin au champ bytes de l’opération addPicture. Dans design_apply, utilisez le chemin ou l’identifiant comme src de l’image.",
+  "d9b547a5d9a29d68": "rapport largeur/hauteur du cadre (1.5, 16:9) : ce format vient en premier",
+  "7a93c4ff8bc27f93": "texture, pattern, graphic, decoration, logo (logos et icônes) ou any ; par défaut, images représentant un sujet",
+  "525961c19e35035f": "nombre maximal de résultats, de 1 à 20 (8 par défaut)",
+  "e7ecdf6724883fc0": "uniquement des images en orientation paysage, portrait ou carrée",
+  "0964683d0153d797": "indiquer la vignette de chaque résultat (detail.previews ; MCP joint les vignettes sous forme d’images)",
+  "afe7ad3602aa4077": "ce que représente l’image, dans n’importe quelle langue",
+  "24dd89d9c3db77e6": "Recherche dans le catalogue de modèles, dans n’importe quelle langue. Renvoie les identifiants, le nom, category, la taille, les pages et les mots-clés. Le premier résultat indique aussi les rôles des pages.",
+  "0f05e7cfb683eb0f": "limiter la recherche à cette catégorie du catalogue (category)",
+  "9570f11bd16dbbc9": "deck, design, site, app ou video",
+  "a2af18202216aa5b": "un sujet, un style ou un type de document, dans n’importe quelle langue (obligatoire sauf si la catégorie est indiquée)",
+  "3a435207e222aff0": "Référence des opérations : renseignez query pour rechercher les opérations et les sujets de guide dans tous les domaines, puis exécutez l’appel guide(domain, topic) renvoyé. guide() liste les domaines ; guide(domain), les groupes et opérations ; topic affiche les champs, les notes et les exemples. guide(\"viewers\") liste les lecteurs de fichiers. guide(\"slides\", \"design\") décrit le déroulement par étapes d’une présentation ; guide(\"slides\", \"spec\"), le format du plan et des spécifications de page (deck_start renvoie les deux) ; guide(\"design\", \"design\") donne le design guide complet. Voir aussi les ressources (gladoffice://guide/*).",
+  "4894dcdb30b357f1": "Rechercher des opérations et des sujets de guide dans tous les domaines",
+  "4bedfbc1df7aecb5": "un groupe ou le nom d’une opération ; pour slides : design | spec ; pour design : design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
+  "f2a9d6241505da97": "Modifie une partition .gladmusic avec un lot d’opérations listées dans guide(\"music\"). Consultez d’abord guide(\"music\", <group>) pour connaître leurs champs. Les opérations ciblent les identifiants et indices renvoyés par l’outil *_read correspondant. detail.check compte les problèmes signalés par la vérification. Pour importScore, indiquez un nouveau chemin dans out.",
+  "49ccca92e13eb6f0": "apply, conform apply : écrire ici au lieu de modifier le fichier sur place (importScore nécessite out ou force)"
 }

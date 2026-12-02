@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "Asistent AI",
-      "text": "Po přidání klíče poskytovatele AI se na kartě Domů zobrazí Kontrola pomocí AI a Analýza pomocí AI a na kartě Revize příkaz Přeložit. Asistent nebo agent připojený přes MCP či příkazový řádek umí také nastavit krok osy grafu, přesunout řadu na vedlejší osu nebo přidat lineární spojnici trendu."
+      "text": "Po přidání klíče vlastního poskytovatele AI otevřete tlačítkem AI na horní liště asistenta. Nabízí příkazy Kontrola pomocí AI a Analýza pomocí AI. Příkaz Přeložit najdete na kartě Revize. Asistent nebo agent připojený přes MCP či příkazový řádek může také nastavit krok osy grafu, přesunout řadu na vedlejší osu nebo přidat lineární spojnici trendu."
     },
     {
       "glyph": "image-off",

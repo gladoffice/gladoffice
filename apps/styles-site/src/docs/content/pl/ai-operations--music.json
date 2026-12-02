@@ -49,5 +49,6 @@
   "7dcdf991351f1daa": "Ustawienia kanału głównego: pogłos (reverb), wysterowanie (drive), wzmocnienie (gain), ogranicznik z miękkim przesterowaniem (limiter) i łagodna kompresja (compression).",
   "ae2678b4e384c0a5": "Zmienia tempo, tonację lub metrum; takty są ponownie wypełniane do nowej długości.",
   "cb7a2b9067ab6544": "Ustawia tytuł i kompozytora (composer).",
-  "010cb96d7a13ebfb": "Transponuje cały utwór: wszystkie nuty ścieżek nutowych z wyjątkiem głosów perkusyjnych, wszystkie symbole akordów i wszystkie tonacje."
+  "010cb96d7a13ebfb": "Transponuje cały utwór: wszystkie nuty ścieżek nutowych z wyjątkiem głosów perkusyjnych, wszystkie symbole akordów i wszystkie tonacje.",
+  "2183c28a08895f9b": "Zastąp partyturę jednym plikiem MusicXML, MXL, MIDI lub ABC (maksymalnie 16 MiB). Wyślij tę operację samodzielnie."
 }

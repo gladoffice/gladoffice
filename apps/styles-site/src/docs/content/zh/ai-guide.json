@@ -56,5 +56,8 @@
   "94c7f6481a5dce87": "## 检查文件",
   "00556c11933128dd": "- 用https://gladoffice.com/schema/glad.json验证`document.json`，用https://gladoffice.com/schema/glad.json#/$defs/page验证每个页面文件。模式检查字段及其值；GladOffice本身宽松一些，遇到格式错误的可选值（如未知的颜色、字体或效果）会恢复默认或弃用。`gladoffice design check`会列出每个被重置的值。\n- 只写本指南和模式列出的字段。文档、页面和元素都会拒绝其他字段，报错中会给出文件及路径。自有数据应放在文档、页面或元素的`extensions`对象里；GladOffice会原样保留，保存时再写回。\n- `document.json`的`pages`必须列出全部页面文件且不能多列。列表未提及的页面文件会被拒绝，避免页面无声丢失。\n- 每个ID都须唯一；每个`link.page`须对应已有页面ID；颜色须为`#rgb`或`#rrggbb`格式；每个边界框的`width`和`height`均须大于0；文字不得超出框。\n- 即将在npm上发布的`gladoffice`命令行（command line）可通过`gladoffice design check file.glad`检查文件，也支持`.glad`文件夹。",
   "0a802c12d2cf05f8": "## 打开文件",
-  "f50c1fcf11e040ac": "用户在https://gladoffice.com打开GladOffice，然后将`.glad`文件拖入窗口，或选择“打开”（Ctrl+O，Mac上为⌘O）。通过Chrome或Edge安装GladOffice后，还可以在系统文件管理器中打开`.glad`文件。整个过程不会上传文件：浏览器在本地读取，用户也将文件保存回自己的设备。"
+  "f50c1fcf11e040ac": "用户在https://gladoffice.com打开GladOffice，然后将`.glad`文件拖入窗口，或选择“打开”（Ctrl+O，Mac上为⌘O）。通过Chrome或Edge安装GladOffice后，还可以在系统文件管理器中打开`.glad`文件。整个过程不会上传文件：浏览器在本地读取，用户也将文件保存回自己的设备。",
+  "e178cbddd31df6da": "### 批量创建和版本历史记录",
+  "596d0e6ef791aa3b": "要填充模板页面，请调用`design_apply`，传入类似以下的操作：\n`{\"op\":\"bulkCreate\",\"page\":0,\"rows\":[{\"Name\":\"Ada\"},{\"Name\":\"Lin\"}]}`。\n含有`{{Name}}`的文本框在第一个新页面显示为“Ada”，在\n第二个新页面显示为“Lin”。新页面会替换模板页面。使用返回的`ids`继续编辑。\n单独发送`bulkCreate`，最多100行数据。复制的模板数据和填充的文字共用\n16 MiB容量上限。视频中的可见场景时长必须控制在30分钟以内。",
+  "f69e7dbfee4b4152": "调用`document_version_history`（MCP工具`live_document_version_history`）可列出打开的\n文档已保存的版本。要还原其中一个版本，请用其`versionId`和\n同一标签页再次调用。还原后文档以未保存状态重新打开；后台标签页\n仍在后台。在对话所在的标签页还原会结束对话。"
 }

@@ -1,0 +1,99 @@
+{
+  "title": "Prise en main : fichiers, enregistrement et travail hors connexion | GladOffice",
+  "description": "Créez ou ouvrez un document dans GladOffice. Découvrez comment fonctionnent l’enregistrement et la récupération dans votre navigateur, et préparez le mode hors connexion.",
+  "h1": "Prise en main",
+  "lead": "Découvrez comment créer ou ouvrir un document, comment enregistrer votre travail, ce qui arrive aux modifications non enregistrées et ce qu’il faut préparer avant de travailler hors connexion.",
+  "glyph": "rocket",
+  "sections": [
+    {
+      "h2": "Créer ou ouvrir un document",
+      "list": [
+        {
+          "text": "Chaque carte de l’accueil crée un document dans l’application correspondante. Une adresse comme `gladoffice.com/new/doc` fait la même chose depuis un favori ou un lien. Il en va de même pour `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` et `music`."
+        },
+        {
+          "text": "Vous pouvez aussi indiquer un format dans l’adresse. Avec `/new/docx`, `/new/xlsx` ou `/new/pptx`, le format correspondant est proposé au premier enregistrement du nouveau document. `/new/md` crée un fichier Markdown dans Code et texte."
+        },
+        {
+          "text": "Ouvrez un fichier avec Ctrl+O (⌘O sur Mac) ou en le déposant n’importe où dans la fenêtre. Il s’ouvre dans son propre onglet, dans l’application correspondant à son extension. Si vous masquez le titre de l’accueil, un bouton **+** après les onglets permet aussi d’ouvrir un fichier."
+        },
+        {
+          "text": "Ctrl+K (⌘K) ouvre les **Commandes** : créer un document de chaque type, effectuer une conversion par lot, ouvrir ou enregistrer un fichier, changer d’onglet, de thème ou de langue. Dans les applications Document et Feuille de calcul, Ctrl+K insère un lien. Dans Design, il ouvre les commandes propres à cette application."
+        },
+        {
+          "text": "**Conversion par lot**, la dernière carte de l’accueil, convertit plusieurs fichiers à la fois, vers un seul format pour tous ou vers un format par type de fichier."
+        },
+        {
+          "text": "Sur l’accueil, **Autres visionneuses** répertorie les dix visionneuses et **Hex**, qui affiche les octets de n’importe quel fichier, quel que soit son type (**Ouvrir un fichier en hexadécimal**)."
+        },
+        {
+          "text": "La bibliothèque de modèles affiche d’abord ceux qui peuvent servir au plus grand nombre. Les modèles liés à une occasion remontent dans la liste à l’approche de la date : six semaines avant les grandes occasions comme Noël, le Nouvel An chinois, le Black Friday ou Diwali, deux semaines avant la plupart des autres occasions et une semaine avant les journées internationales ou de sensibilisation. Une occasion propre à certaines régions remonte moins dans les autres régions, d’après la langue de votre navigateur. Le navigateur calcule l’ordre sans rien envoyer."
+        },
+        {
+          "text": "Sans termes de recherche, la bibliothèque d’images, la bibliothèque de ressources SVG et la bibliothèque d’effets sonores affichent tout par catégorie. Dans chaque catégorie, les éléments utilisés par le plus de modèles viennent en premier, puis les plus récents. Une recherche affiche d’abord les résultats les plus pertinents."
+        }
+      ]
+    },
+    {
+      "h2": "Enregistrement et modifications non enregistrées",
+      "list": [
+        {
+          "text": "**Enregistrer** (Ctrl+S, ⌘S sur Mac) remplace le fichier ouvert si le navigateur autorise les pages à écrire dans les fichiers, comme Chrome et Edge sur ordinateur. Dans les autres navigateurs, Enregistrer télécharge une nouvelle copie et vous en informe. Si la boîte de dialogue d’enregistrement ne s’ouvre pas, une copie est téléchargée à la place."
+        },
+        {
+          "text": "Les modifications non enregistrées sont copiées dans le stockage du navigateur quand vous cessez de saisir du texte pendant quelques secondes. Après un plantage ou un rechargement, vos onglets se rouvrent avec ces modifications. Pour les copies sans onglet ouvert correspondant, par exemple dans une autre fenêtre, un message propose une seule fois de les **Restaurer** ou de les **Supprimer**."
+        },
+        {
+          "text": "Si vous fermez un onglet avec des modifications non enregistrées, vous pouvez les enregistrer, les ignorer ou annuler la fermeture."
+        },
+        {
+          "text": "Le menu Fichier de chaque éditeur propose **Historique des versions…**. Chaque enregistrement conserve une copie du document dans ce navigateur ou dans l’application de bureau, dans la limite des 20 derniers enregistrements par document et de 200 MiB au total. Sélectionnez une version et cliquez sur **Aperçu** pour l’ouvrir dans un nouvel onglet à côté du document. Avec **Restaurer**, l’onglet se rouvre sur cette version sans l’enregistrer : le fichier ne change pas tant que vous ne l’enregistrez pas. Dans les applications [Document](apps/doc) et [PDF](apps/pdf), **Comparer à la version actuelle** montre ce qui a changé depuis cet enregistrement."
+        }
+      ]
+    },
+    {
+      "h2": "Travailler hors connexion",
+      "list": [
+        {
+          "text": "Ouvrez **Téléchargements et stockage** dans la barre supérieure pour installer GladOffice depuis votre navigateur. L’application web est proposée en deux versions, avec leur taille de téléchargement : la version **complète** conserve toutes les fonctions sur votre appareil et la version **allégée** récupère le convertisseur de documents, la reconnaissance de texte et **Supprimer l’arrière-plan** à leur première utilisation."
+        },
+        {
+          "text": "Vous pouvez passer de la version complète à la version allégée, ou inversement, dans la même boîte de dialogue. Sur une connexion mobile ou facturée au volume, l’application vous demande votre accord avant de télécharger la version complète."
+        },
+        {
+          "text": "Une application déjà ouverte une fois peut se rouvrir hors connexion, dans un onglet du navigateur ou dans l’application installée. Quelques fonctions moins utilisées, comme l’IA, nécessitent une première utilisation en ligne."
+        },
+        {
+          "text": "Les polices, les modèles, les images de la bibliothèque et la bibliothèque musicale se téléchargent à la première utilisation et restent ensuite disponibles. L’IA nécessite toujours une connexion à votre fournisseur."
+        }
+      ]
+    },
+    {
+      "h2": "Accueil, paramètres et barre supérieure",
+      "list": [
+        {
+          "text": "Vous pouvez masquer ou déplacer chaque carte et chaque section de l’accueil. Les éléments masqués se retrouvent dans le menu **Masqués**. Paramètres › **Rétablir la disposition par défaut de l’accueil** rétablit la disposition de la première visite."
+        },
+        {
+          "text": "Le bouton **Paramètres**, représenté par une roue dentée dans la barre supérieure, regroupe des options qui s’appliquent immédiatement : **Votre nom**, utilisé dans vos annotations PDF et vos commentaires dans Design et Présentation ; **Animations** (suivre le système, complètes, réduites ou aucune) ; l’affichage du titre de l’accueil et des descriptions des cartes ; et, dans le navigateur, l’ouverture ou non des liens dans un nouvel onglet avec le bouton du milieu."
+        },
+        {
+          "text": "Paramètres › **Sauvegarde** contient **Exporter les paramètres**, qui enregistre vos choix, la disposition de l’accueil, le thème, la langue et les préférences de chaque éditeur dans un fichier. **Importer les paramètres…** les rétablit ici ou sur un autre appareil. Les clés des fournisseurs d’IA ne sont jamais exportées. Dans un navigateur, l’export peut aussi inclure les documents conservés dans ce navigateur."
+        },
+        {
+          "text": "Dans la barre supérieure, **Informations** donne accès aux pages Styles, Aide, Licences, Confidentialité et À propos. Chacune s’ouvre dans un nouvel onglet sans fermer vos fichiers."
+        },
+        {
+          "text": "**Téléchargements et stockage** compare l’application de bureau aux installations complète et allégée de l’application web. Ce panneau affiche aussi la place qu’occupent les fichiers hors connexion de GladOffice et propose **Effacer les téléchargements hors connexion**. Dans l’application de bureau, le bouton ouvre **Mises à jour et stockage**."
+        },
+        {
+          "text": "Sur un écran de 650 px de large ou moins, les boutons de la barre supérieure se regroupent dans un seul bouton **Menu**."
+        },
+        {
+          "text": "Dans Design, Site web et application, Présentation, Vidéo, Image et SVG vectoriel, des barres de défilement apparaissent sur le canevas si la page n’est pas entièrement visible. Faites glisser un curseur pour déplacer la vue, ou cliquez à côté du curseur pour déplacer la vue d’environ une zone visible."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/office-files", "guides/shortcuts", "guides/troubleshooting"]
+}
