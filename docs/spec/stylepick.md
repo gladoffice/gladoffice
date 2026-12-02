@@ -367,11 +367,15 @@ type Hue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'purple' | 
 - **Flags** cover what option ids do not: `gradient` (a gradient fill), `shadow` (any shadow),
   `soft-shadow` (a shadow with blur; hard offset shadows stay allowed), `glow`. An option
   breaks a flag by its values: a shapes option with a shadow or glow, a lines option with a glow,
-  a shapes option whose `radius` is over `maxRadius` (a circle is not a rounded corner: on an
-  option with `mask: 'circle'`, such as `circle-frame`, a `radius` or `radii` value of 0.5 is the
-  circle itself and does not count, while its other `radii` still do; coordinator decision,
-  2026-12-02), a colour option whose primary, accent or
-  accent 2 (light or dark set) is in a `hues` family. Hue families are the HSL hue of a colour
+  a shapes option whose card or picture corner is over `maxRadius` (cards: `radii.card ??
+radius`; pictures: `radii.image ?? radius`, only without a mask or under `rounded-rect`, since
+  a shaped mask draws no corner and a circle is not a rounded corner: on `circle-frame` the 0.5
+  is the circle itself; coordinator decision, 2026-12-02; retro review the same day: a circle
+  option's card radius counts like any card's). Controls (buttons, badges, inputs) keep their own
+  `radii` and `maxRadius` does not limit them: the owner gave Bauhaus `circle-frame` with its
+  pill controls (default-overrides.json, 2026-12-02), and `design_check`'s `style` check leaves
+  button and badge plates out the same way. A colour option breaks `hues` when its primary,
+  accent or accent 2 (light or dark set) is in one of those families. Hue families are the HSL hue of a colour
   that is not neutral (`hueFamily`, `packages/artboard/src/agent/style-never.ts`; the same
   function the `style` check of `design_check` uses).
 - **Who gets a list.** Only styles with clear hard rules, about 200: art movements
@@ -757,10 +761,11 @@ among other texts, or much taller than it, is no button (the first rule, any gro
 tag text and a plate, matched 573 large groups, taller than 120 px or over 60,000 px², in 210
 templates, which became stadiums). Its plate is a `ground`, `accent` or `card` shape among the group's own children
 that is a `rect`, `rounded-rect` or `pill`, with no `adjust` but `adj`, covering at least 80 %
-of the group's box.
+of the group's box (the part of the box it lies over, not its own area: a plate as large as the
+button but pushed aside is none).
 
 Before any write the plate remembers the template's corners once, `plateCorners: { shapeId,
-adj? }` (artboard `ShapeElement`, an app field of the `.glad` file, read back only with one of
+adj? }`, as drawn (`adj` clamped to 0–50000, as the renderer clamps it) (artboard `ShapeElement`, an app field of the `.glad` file, read back only with one of
 the three shape ids and `adj` 0–50000; owned by the shapes item); later styles never overwrite
 it. A document styled before this change has no `plateCorners`: its plates record the
 corners they have when the next style is applied (an earlier style's, not the template's),
@@ -769,7 +774,10 @@ and keep those from then on. After the deco writes, with `radii.button` (or `rad
 `rect`, `adjust` deleted. Without R the plate gets its remembered corners back (a card plate's
 card corners give way to them). So a style without its own button corners leaves the
 template's buttons as designed, and the result never depends on an earlier style (5.8.12).
-Only geometry, roles and the remembered corners are read. Acceptance (`engine-radii.test.ts`):
+Corners set by hand (`adjust` in `custom`, 5.2) stay on a plate or a card, shape id included,
+since a new shape id would hide them. Only geometry, roles and the remembered corners are read.
+Acceptance (`engine-radii.test.ts`): `a plate keeps corners set by hand, remembers them as
+drawn, and must lie over the group`,
 `a card takes radii.card over radius`, `a picture takes radii.image over radius`, `a button
 plate takes radii.button and a badge plate radii.badge`, `a plate without radii keeps the
 template corners`, `a card holding a cta link is no button`, `a button up to four label boxes
@@ -1524,7 +1532,8 @@ render pitfalls and sound palettes were dropped in that review).
   `createPrompts` reads both and merges them, a missing fields file only dropping the numbers.
   The styles site builds its own buckets from `promptData` and so carries them in each. The
   validator (`checkFields`, `bun run validate`) refuses an unknown style,
-  role, tier, case or key and a value out of range. The bulk is Codex's (Alpha); ten styles are
+  role, tier, case or key, a value out of range, and an entry, `area`, `type` or tier that is
+  not an object (each style checked on its own, so one bad entry never stops the rest). The bulk is Codex's (Alpha); ten styles are
   seeded by hand (art-deco, bauhaus, crayon-book, glassmorphism, ink-wash, memphis,
   neo-brutalism, pixel-8bit, prof-record-label, swiss).
   - `area`: each palette role's share of a design's area, 0–1, for any of `ground`, `surface`,
@@ -1541,21 +1550,28 @@ render pitfalls and sound palettes were dropped in that review).
   style's ratio and line heights over the density's defaults. No field goes into a video
   prompt's Motion or Video sections, so their budget (Video, Length) is unchanged.
 - **Strongest moves.** Every user and template prompt (any kind, any length; not AI prompts and
-  not a DESIGN.md) ends The look with one generic line, worded for every kind (a page, a deck,
-  a video, a card): "Spend the style's strongest moves on the one thing to see first; running
+  not a DESIGN.md, and not a picture prompt, which is the same for every purpose) ends The look
+  with one generic line, worded for every kind (a page, a deck, a video, a card): "Spend the style's strongest moves on the one thing to see first; running
   text and small details stay plain and readable."
 - **Before you finish, check** (B2). A full user or template prompt of any kind but picture,
   and every DESIGN.md, ends the style's own text with this section, before any "answer in"
   line, example links and design guide (which stay after everything else). It is made from the
   data only and names no tool, in this order:
   - the colours of each set the prompt shows (a DESIGN.md names them "Light scheme" and "Dark
-    scheme", as its colour tokens do), each with its share where the style has one, and the
-    derived label colour on the main colour (`on-primary`) where the palette does not hold it;
-  - the font families and weights (Latin roles);
+    scheme", as its colour tokens do), each with its share where the style has one (one hex in
+    two roles, as ink wash's text and main colour, is listed once with the shares added up),
+    and the derived label colour on the main colour (`on-primary`) where the palette does not
+    hold it;
+  - the font families and weights: the Latin roles' and those of the CJK scripts the prompt
+    names faces for (a template prompt's CJK line names all three; a user prompt's Fonts
+    section its own language's; a DESIGN.md its own language's), so the check never forbids a
+    face the prompt asks for;
   - "Body text only in these colour pairs (4.5:1)": the DESIGN.md pairs (one `PAIRS` list) that
     reach 4.5:1, by hex and ratio, de-duplicated;
-  - "Headings and large text may also use these pairs of at least 3:1": the pairs from 3:1 to
-    4.5:1;
+  - "Text of at least 24 px, or 18.7 px bold, may also use these pairs of at least 3:1
+    (smaller headings may not)": the pairs from 3:1 to 4.5:1 (WCAG's large text; a 21 px
+    heading is not large). A DESIGN.md's Never section then lists only the pairs below 3:1, so
+    it never forbids a pair this line allows;
   - where the label colour on the main colour stays below 4.5:1 (it is already the better of
     white and the dark text), a line naming that best pair and its ratio, to set labels large
     and bold, never silence;
@@ -1568,7 +1584,8 @@ render pitfalls and sound palettes were dropped in that review).
     shapes, photos and icons labels are the prompt's own). The static data ships them outside
     the language buckets, in `<hash>/never/<lang>/<bucket>.json` (`neverSentencesPath`), since the
     English buckets have no room for them; `createPrompts` merges that file, and a missing one
-    only leaves the check without them. The styles site and the CLI read the same data
+    only leaves the check without them (an AI prompt, which has no check, does not read it; a
+    fields or never file that is there but is not valid JSON is an error, never a quiet gap). The styles site and the CLI read the same data
     (`promptData`; the CLI bundles `never/en`). Acceptance (`tests/prompt-never.test.ts`):
     `a style's never items are in its final check, by option name, in English and German`,
     `a style without a never list gets no never items`, `the static data ships the never
@@ -1607,7 +1624,11 @@ template prompts only`, `the static data ships the fields once, outside the lang
 and the adapter merges them`, `the final check lists body-text pairs at 4.5:1, large-text pairs at
 3:1 and the best button label`, `a design guide drops the check list's look-and-fix line, and
 withGuide does the same`, `a stale translation of the check words falls back to English, nested
-keys included`, `a language without the check words uses English`; CLI
+keys included`, `a language without the check words uses English`, `the final check names one
+colour once, lists the CJK faces the prompt names, and the template tool falls back to English
+words` (the template-authoring tool, `tools/prompts/style-prompt.ts`, composes through
+`stylePrompt` as the app does), `a DESIGN.md never forbids a pair its final check allows for
+large text`; CLI
 (`packages/cli/tests/dist.test.ts`): `the bundle carries the English style data: style_prompt
 works without a checkout` (with the fields folder).
 
@@ -1831,6 +1852,7 @@ DesignMdTheme`:
       small?: number
     } // px
     radius?: { sm?: number; md?: number; lg?: number } // px; 9999 or 50% is "full"
+    radii?: Partial<Record<'card' | 'button' | 'input' | 'image' | 'badge', number>> // px
     border?: { width: number; colour?: string }
     shadow?: boolean // whether the system uses shadows at all
     found: string[] // what was read, for the result line
@@ -1864,7 +1886,10 @@ ItemOption<ColourValues>` with id `designmd:<hash of the values>`: the engine's 
   pair fails (then `found` says so). `fontOption(theme, has)`: heading and body families looked up
   by name (case and spacing ignored) in the font catalogue the app already has (`has(family)`);
   a family we do not serve falls back to the document's current font for that role and is
-  named in the result. `shapeValues(theme)`: corner radius (md), border width and whether
+  named in the result. `shapeValues(theme)`: corner radius (md), each kind of element's own
+  corner (`radii`, from tokens naming `card`, `button`, `input`, `image` or `badge`, as a
+  GladOffice DESIGN.md writes `--radius-card` and `--radius-button`; never a candidate for md,
+  so square cards and pill buttons come back as they went out), border width and whether
   shadows are drawn, laid over the document's current shapes option. `docTheme(theme)`: for
   Docs, the six accent and four text/background colours of a document theme (accent1 =
   primary, accent2 = secondary, accent3 = accent, the rest mixed from them; dk1 = text,
