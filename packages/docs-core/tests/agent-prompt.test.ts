@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
-import { AGENT_SYSTEM_PROMPT } from '../src/ai/protocol'
+import { AGENT_SYSTEM_PROMPT, opsGuide } from '../src/ai/protocol'
 import { AGENT_TOOLS } from '../src/ai/tools'
 
 it.each(['accept_changes', 'reject_changes'])('%s offers all revision selectors', (name) => {
@@ -22,6 +22,16 @@ it.each(['accept_changes', 'reject_changes'])('%s offers all revision selectors'
     },
     required: [],
   })
+})
+
+it('the funnel recipe promises no value labels insert_chart cannot draw', () => {
+  const chart = AGENT_TOOLS.find((tool) => tool.name === 'insert_chart')!.inputSchema as {
+    properties: Record<string, unknown>
+  }
+  // insert_chart has no data-label field: a saved chart shows no count on its bars
+  expect(Object.keys(chart.properties).filter((k) => /label/i.test(k))).toEqual([])
+  expect(opsGuide()).not.toMatch(/on its bar|row or bar/)
+  expect(opsGuide()).toMatch(/a funnel\) → insert_chart/)
 })
 
 it('the Docs agent prompt names only catalog tools', () => {
