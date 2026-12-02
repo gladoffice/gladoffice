@@ -5,15 +5,56 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { cachedPoseAt, poseAt } from '../bones/pose'
-import { bone, boneTrack, expectPoint, makeProject, rect } from '../bones/testing'
+import {
+  bone,
+  boneTrack,
+  expectPoint,
+  group,
+  makeProject,
+  rect,
+  rotateAbout,
+} from '../bones/testing'
 import { displayProjectAt } from '../engine/apply'
 import { readSvgFile } from '../io/svg-file'
+import { createPolygon } from '../model/factories'
+import type { AnimatableProperty, AnimTrack, Keyframe, NodeId } from '../model/types'
 import { DEFAULT_ONION } from '../store/editor.svelte'
-import { ghostProjectAt, MAX_PATH_SAMPLES, motionPaths, pathSampleTimes } from './sampling'
+import {
+  ghostProjectAt,
+  MAX_PATH_SAMPLES,
+  motionPaths,
+  pathSampleTimes,
+  releaseOverlaySamples,
+} from './sampling'
 import { clampOnionSetting, ghostOpacity, onionTimes } from './times'
 
 const frame = 1000 / 30
 const doc = (loop: boolean) => ({ fps: 30, duration: 1000, loop })
+
+function nodeTrack(
+  nodeId: NodeId,
+  property: AnimatableProperty,
+  keys: [number, number][],
+): AnimTrack {
+  return {
+    id: `${nodeId}-${property}`,
+    nodeId,
+    property,
+    keyframes: keys.map(([time, value], index) => ({
+      id: `${nodeId}-${property}-${index}`,
+      time,
+      value,
+      easing: { kind: 'linear' },
+    })),
+  }
+}
+
+const colourKey = (time: number): Keyframe => ({
+  id: `paint-${time}`,
+  time,
+  value: '#ff0000',
+  easing: { kind: 'linear' },
+})
 
 describe('onion skin times', () => {
   it("onion ghost times step from the playhead's frame, wrap when the document loops and skip the playhead", () => {
@@ -35,6 +76,9 @@ describe('onion skin times', () => {
     expect(
       looped.filter(({ side }) => side === 'before').map(({ time }) => Math.round(time / frame)),
     ).toEqual([28, 26])
+    // looping: the end is the start, as playback wraps it (10 fps, 800 ms, two frames on)
+    const seam = onionTimes(800, { before: 0, after: 1, step: 2 }, { ...doc(true), fps: 10 })
+    expect(seam.map(({ time }) => time)).toEqual([0])
     // a step that lands on the playhead's own frame is left out (30 frames, step 30)
     expect(onionTimes(0, { before: 1, after: 1, step: 30 }, doc(true))).toEqual([])
     // an empty animation has no ghosts
@@ -144,9 +188,108 @@ describe('motion paths', () => {
     expect(motionPaths(still, { boneId: null, nodeIds: ['still'] })).toEqual([])
     // a long animation takes a whole-frame stride
     const times = pathSampleTimes(60_000, 60)
-    expect(times.length).toBeLessThanOrEqual(MAX_PATH_SAMPLES + 1)
+    expect(times.length).toBeLessThanOrEqual(MAX_PATH_SAMPLES)
     expect(times.at(-1)).toBe(60_000)
     expect(Number.isInteger(times[1] / (1000 / 60))).toBe(true)
+    // never past the cap, and a clip shorter than a frame keeps both ends
+    expect(pathSampleTimes(119_900, 10).length).toBeLessThanOrEqual(MAX_PATH_SAMPLES)
+    expect(pathSampleTimes(599 * 100, 10)).toHaveLength(MAX_PATH_SAMPLES)
+    expect(pathSampleTimes(10, 30)).toEqual([0, 10])
+  })
+
+  it('a motion path passes through every key of its tracks, even between coarse samples', () => {
+    // 20 s at 30 fps samples every second frame; a key on frame 1 still draws
+    const project = {
+      ...makeProject({ bones: [], nodes: [rect('box', { x: 0, y: 0 })] }),
+      duration: 20_000,
+      tracks: [
+        nodeTrack('box', 'x', [
+          [0, 0],
+          [frame, 100],
+          [2 * frame, 0],
+        ]),
+      ],
+    }
+    const [path] = motionPaths(project, { boneId: null, nodeIds: ['box'] })
+    expect(path?.keys).toHaveLength(3)
+    expect(path.points.some((point) => Math.abs(point.x - 120) < 1e-6)).toBe(true)
+  })
+
+  it('a motion path marks only the keys that move it, within the animation', () => {
+    const moving = nodeTrack('box', 'x', [
+      [0, 0],
+      [1000, 100],
+    ])
+    const paint = { ...nodeTrack('box', 'fillColor', []), keyframes: [colourKey(500)] }
+    const project = {
+      ...makeProject({ bones: [], nodes: [rect('box', { x: 0, y: 0 })] }),
+      tracks: [moving, paint],
+    }
+    expect(motionPaths(project, { boneId: null, nodeIds: ['box'] })[0].keys).toHaveLength(2)
+    // shortened to half: the key at 1 s lies past the end and has no dot
+    const short = { ...project, duration: 500 }
+    expect(motionPaths(short, { boneId: null, nodeIds: ['box'] })[0].keys).toHaveLength(1)
+  })
+
+  it("a group's path follows the centre of its own box, turned with it", () => {
+    const triangle = createPolygon({
+      id: 'tri',
+      points: [
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+        { x: 0, y: 100 },
+      ],
+    })
+    const project = {
+      ...makeProject({ bones: [], nodes: [group('g', ['tri'], { rotation: 45 }), triangle] }),
+      tracks: [
+        nodeTrack('g', 'y', [
+          [0, 0],
+          [1000, 10],
+        ]),
+      ],
+    }
+    const [path] = motionPaths(project, { boneId: null, nodeIds: ['g'] })
+    // the box centre (50, 50) turned 45° about the origin
+    expectPoint(path.points[0], rotateAbout({ x: 50, y: 50 }, { x: 0, y: 0 }, 45))
+  })
+
+  it('selections that join to the same text keep their own paths', () => {
+    const project = {
+      ...makeProject({
+        bones: [],
+        nodes: [rect('a', { x: 0, y: 0 }), rect('b', { x: 0, y: 0 }), rect('a,b', { x: 0, y: 0 })],
+      }),
+      tracks: [
+        nodeTrack('a', 'x', [
+          [0, 0],
+          [1000, 100],
+        ]),
+      ],
+    }
+    expect(motionPaths(project, { boneId: null, nodeIds: ['a', 'b'] })).toHaveLength(1)
+    expect(motionPaths(project, { boneId: null, nodeIds: ['a,b'] })).toEqual([])
+  })
+})
+
+describe('memory', () => {
+  it('the overlays keep the samples of the latest document version only, and let them go', () => {
+    const first = arm()
+    const ghost = ghostProjectAt(first, 500)
+    const pose = cachedPoseAt(first, 500)
+    const [path] = motionPaths(first, { boneId: 'arm', nodeIds: [] })
+    // an edit: the undo history keeps the old version, the overlays do not keep its samples
+    const edited = { ...first }
+    ghostProjectAt(edited, 500)
+    cachedPoseAt(edited, 500)
+    motionPaths(edited, { boneId: 'arm', nodeIds: [] })
+    expect(ghostProjectAt(first, 500)).not.toBe(ghost)
+    expect(cachedPoseAt(first, 500)).not.toBe(pose)
+    expect(motionPaths(first, { boneId: 'arm', nodeIds: [] })[0]).not.toBe(path)
+    // turned off: nothing is kept
+    const kept = ghostProjectAt(first, 500)
+    releaseOverlaySamples()
+    expect(ghostProjectAt(first, 500)).not.toBe(kept)
   })
 })
 
@@ -181,4 +324,32 @@ describe('cost', () => {
         ghostProjectAt(project, time)
     expect((performance.now() - again) / frames).toBeLessThan(1)
   })
+
+  it('motion paths of many selected layers stay cheap', () => {
+    // 2,000 layers over 10 s at 30 fps, 100 of them moving: the still ones cost nothing and
+    // each moving one finds its groups without searching the document
+    const nodes = Array.from({ length: 2000 }, (_, index) => rect(`r${index}`, { x: index }))
+    const project = {
+      ...makeProject({ bones: [], nodes }),
+      duration: 10_000,
+      tracks: nodes.slice(0, 100).map((node) =>
+        nodeTrack(node.id, 'y', [
+          [0, 0],
+          [10_000, 50],
+        ]),
+      ),
+    }
+    const start = performance.now()
+    const paths = motionPaths(project, { boneId: null, nodeIds: nodes.map((node) => node.id) })
+    const spent = performance.now() - start
+    console.info(`motion paths of 2,000 selected layers: ${spent.toFixed(0)} ms`)
+    expect(paths).toHaveLength(100)
+    // searching the document for each layer's groups at every sample ran for minutes here;
+    // the bound leaves room for a busy test machine (about 2 s measured at load 25)
+    expect(spent).toBeLessThan(5000)
+    // still layers alone sample nothing
+    const still = performance.now()
+    motionPaths(project, { boneId: null, nodeIds: nodes.slice(100).map((node) => node.id) })
+    expect(performance.now() - still).toBeLessThan(200)
+  }, 30_000)
 })

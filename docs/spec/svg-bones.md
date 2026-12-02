@@ -208,7 +208,8 @@ before and cool after, the nearest ghost the strongest, and a cap on the samples
   their spacing (close together: slow), and they show what the keys do between them (IK,
   eases, a bone chain); keys of different tracks lie at scattered times, so ghosts at keys
   would be uneven and say nothing about timing. A ghost time past either end wraps round
-  when the document loops (the timeline's Loop) and is left out when it plays once; a
+  when the document loops (the timeline's Loop; its end is its start, as playback wraps it,
+  so a ghost on the last frame shows the first) and is left out when it plays once; a
   ghost on the playhead's own frame is left out.
   - Each ghost is a flat silhouette of everything drawn at its time (images and gradients
     too: an SVG filter floods the shape's alpha with one colour), before ghosts in the
@@ -217,10 +218,11 @@ before and cool after, the nearest ghost the strongest, and a cap on the samples
     has opacity 0.5; the `k`-th of `n` on a side `0.5 × (n + 1 − k) / n`.
   - Drawn under the artwork, over the artboard's background and inside its clip, with no
     pointer events and no `data-node-id`, so clicks, selection, hit-testing and the
-    canvas's queries never see a ghost. Not in the document, the undo history or any
-    export.
+    canvas's queries never see a ghost; imported markup in a ghost loses its own node ids
+    and pointer events too, and its links take no keyboard focus. Not in the document, the
+    undo history or any export.
   - Hidden while the animation plays (the ghosts would trail the playhead and cost frames);
-    they come back when it stops. While the playhead is scrubbed the ghosts wait and follow it
+    they come back when it stops, at once at the paused frame. While the playhead is scrubbed the ghosts wait and follow it
     once it has rested for two frames: each ghost is a full drawing, and four of them more than
     doubled a scrub step on the walker (measured 25 ms off, 52–64 ms on, on a loaded machine),
     so a moving playhead never waits for them. A frame step (`.` or `,`) rests, so its ghosts
@@ -229,26 +231,34 @@ before and cool after, the nearest ghost the strongest, and a cap on the samples
     (after Frame rate and Loop) shows **Onion skin**: **Before**, **After** (0 to 10 each)
     and **Every** (1 to 60 `fr`), the same number fields as Duration and Frame rate (typed,
     committed on Enter or leaving the field, Escape restores); a value is stored as a whole
-    number within its limits and the field then shows what was stored (2.4 shows 2). Kept per tab with the toggle.
+    number within its limits (below the least, the least) and the field then shows what was
+    stored (2.4 shows 2, 0 in Every shows 1). Kept per tab with the toggle.
 - **Motion paths:** for the selected bone (its tip; a zero-length bone's pivot) and each
-  selected layer (the centre of its own box, carried by its transform, groups and bone), the
-  path it travels from 0 to the document's duration: one point per frame, at most 600 (a
-  coarser whole-frame stride beyond), as a line in the `--svg-motion-path` token colour with
-  a dot at each keyframe time of the tracks that move it (its own, its groups', the bones it
-  hangs from and, for a bone in an IK chain, the target's). A target that never moves draws
-  nothing. Over the artwork and under the selection handles and bones; no pointer events;
+  selected layer (the centre of its own box, a group's spanning its contents, carried by its
+  transform, groups and bone), the path it travels from 0 to the document's duration: one
+  point per frame, at most 600 with both ends (a coarser whole-frame stride beyond), plus a
+  point at each key time, so a key between coarse samples is on the line; drawn as a line in
+  the `--svg-motion-path` token colour with a dot at each key, within the animation, of the
+  tracks that move it (position, rotation, scale and path shape; not paint, opacity or
+  dashes) on itself, its groups, the bones it hangs from and, for a bone in an IK chain, the
+  target. A target that no such track keys, or that never moves, draws nothing and costs no
+  sampling. Over the artwork and under the selection handles and bones; no pointer events;
   shown while playing too.
 - **Cost:** both use the editor's sampler (`displayProjectAt`, `poseAt` with
-  `boneWorldMatrices`), nothing of their own. A frame's bone pose is cached per document
-  version (the project object, which every edit replaces) and time (`cachedPoseAt` in
-  `bones/pose.ts`), and so is the sampled document built from it, which the ghosts and the
-  layers' paths share; scrubbing back and forth never samples a frame or solves its IK twice.
-  Paths are cached per document version and selection. On the humanoid walk sample
-  the ghosts' sampling stays far below a 60 Hz frame (`onion sampling of the walker fits a
-frame`).
+  `boneWorldMatrices`), nothing of their own. A frame's bone pose is cached for the latest
+  document version (the project object, which every edit replaces) and time (`cachedPoseAt`
+  in `bones/pose.ts`), and so is the sampled document built from it, which the ghosts and
+  the layers' paths share; scrubbing back and forth never samples a frame or solves its IK
+  twice. Paths are cached for the latest version per selection. Only the latest version's
+  samples are kept (an edit drops the older ones, so the undo history never keeps them), and
+  turning an overlay off drops them all. A path finds a layer's groups through one index of
+  the document, so selecting many layers stays cheap. On the humanoid walk sample the ghosts'
+  sampling stays far below a 60 Hz frame (`onion sampling of the walker fits a frame`).
 - **Loading:** the overlays, their sampling and the settings fields are one lazy module
   (`apps/svg/src/anim-overlay/`), imported on the first toggle, never at the editor's first
-  open (quality.md, Budgets; the SVG first-open budget is unchanged).
+  open (quality.md, Budgets; the SVG first-open budget is unchanged). It is one of the SVG
+  editor's on-use parts (`onUseAfterOpen` in `apps/web/src/shell-registry.ts`), so the
+  installed app keeps it for a first use offline; should it fail to load, nothing is drawn.
 
 ## Save and export
 
@@ -343,6 +353,13 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `a frame's pose is solved once per document version`
 - `onion sampling of the walker fits a frame`
 - `onion ghosts follow the playhead once it rests`
+- `a pause shows the ghosts of the paused frame at once`
+- `imported markup in a ghost takes no focus, no pointer and no node id`
+- `a motion path passes through every key of its tracks, even between coarse samples`
+- `a motion path marks only the keys that move it, within the animation`
+- `a group's path follows the centre of its own box, turned with it`
+- `the overlays keep the samples of the latest document version only, and let them go`
+- `motion paths of many selected layers stay cheap`
 - `onion skin shows ghosts under the artwork and leaves the export unchanged` (E2E: a scrub with the ghosts on takes about as long as with them off)
 - `a motion path samples a bone tip every frame with dots at the keys that move it`
 - `a motion path follows a layer carried by its bone and caps its samples`

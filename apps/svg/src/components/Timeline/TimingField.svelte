@@ -6,6 +6,7 @@
     step,
     min,
     max,
+    clampBelow = false,
     suffix,
     onCommit,
   }: {
@@ -15,6 +16,8 @@
     min: number
     /** a larger typed value commits as this one */
     max?: number
+    /** a smaller typed value commits as `min` (otherwise the field restores its value) */
+    clampBelow?: boolean
     suffix: string
     /** may return the value it stored (rounded, clamped), which the field then shows */
     onCommit(value: number): number | void
@@ -25,11 +28,11 @@
 
   function commit(input: HTMLInputElement) {
     const typed = Number(draft)
-    if (!Number.isFinite(typed) || typed < min) {
+    if (!Number.isFinite(typed) || (typed < min && !clampBelow)) {
       draft = String(value)
       return
     }
-    const next = max === undefined ? typed : Math.min(max, typed)
+    const next = Math.max(min, max === undefined ? typed : Math.min(max, typed))
     const stored = onCommit(next)
     draft = String(typeof stored === 'number' ? stored : next)
     // the draft may be what the field showed before typing, which leaves the element as typed

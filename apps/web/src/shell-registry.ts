@@ -889,7 +889,17 @@ export const kindBuild = {
     ],
   },
   // the SVG editor (svg-editor.md, Shell)
-  svg: { source: '/apps/svg/src/index.ts', mount: 'page', firstOpenMs: 1270 },
+  svg: {
+    source: '/apps/svg/src/index.ts',
+    mount: 'page',
+    firstOpenMs: 1270,
+    onUseAfterOpen: [
+      {
+        module: /\/apps\/svg\/src\/anim-overlay\//,
+        why: 'the onion skin and motion paths (View menu; svg-bones.md)',
+      },
+    ],
+  },
   // the viewers and Audio (viewers.md, Budgets)
   audio: {
     source: '/apps/audio/src/index.ts',

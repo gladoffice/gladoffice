@@ -197,17 +197,33 @@ export function findParentId(project: Project, id: NodeId): NodeId | null {
   return null
 }
 
-export function getNodeParentWorldMatrix(project: Project, id: NodeId): Matrix {
+/** Each grouped node's group, for many lookups in one document (`findParentId` searches). */
+export function parentIndex(project: Project): Map<NodeId, NodeId> {
+  const parents = new Map<NodeId, NodeId>()
+  for (const node of Object.values(project.nodes))
+    if (node.type === 'group')
+      for (const child of node.children) if (!parents.has(child)) parents.set(child, node.id)
+  return parents
+}
+
+/** `parents`: the document's `parentIndex`, when many nodes are looked up */
+export function getNodeParentWorldMatrix(
+  project: Project,
+  id: NodeId,
+  parents?: ReadonlyMap<NodeId, NodeId>,
+): Matrix {
+  const parentOf = (child: NodeId) =>
+    parents ? (parents.get(child) ?? null) : findParentId(project, child)
   const chain: SceneNode[] = []
   const visited = new Set<NodeId>([id])
-  let parentId = findParentId(project, id)
+  let parentId = parentOf(id)
 
   while (parentId && !visited.has(parentId)) {
     const parent = project.nodes[parentId]
     if (!parent) break
     chain.unshift(parent)
     visited.add(parentId)
-    parentId = findParentId(project, parentId)
+    parentId = parentOf(parentId)
   }
 
   return chain.reduce(
@@ -216,10 +232,17 @@ export function getNodeParentWorldMatrix(project: Project, id: NodeId): Matrix {
   )
 }
 
-export function getNodeWorldMatrix(project: Project, id: NodeId): Matrix {
+export function getNodeWorldMatrix(
+  project: Project,
+  id: NodeId,
+  parents?: ReadonlyMap<NodeId, NodeId>,
+): Matrix {
   const node = project.nodes[id]
   if (!node) return IDENTITY
-  return multiplyMatrices(getNodeParentWorldMatrix(project, id), matrixForTransform(node.transform))
+  return multiplyMatrices(
+    getNodeParentWorldMatrix(project, id, parents),
+    matrixForTransform(node.transform),
+  )
 }
 
 function boundsFromPoints(points: Vec2[]): BBox {

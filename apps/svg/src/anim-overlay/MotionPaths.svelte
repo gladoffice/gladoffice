@@ -7,10 +7,14 @@
    * and each selected layer travel over the animation, with a dot at each keyframe time. Over
    * the artwork, in screen-sized strokes; no pointer events; never in the document or an export.
    */
+  import { onDestroy } from 'svelte'
   import { getEditor } from '../store/editor.svelte'
-  import { motionPaths } from './sampling'
+  import { motionPaths, releaseOverlaySamples } from './sampling'
 
   let { zoom }: { zoom: number } = $props()
+
+  // turned off: its samples go too (the onion skin, if on, samples again)
+  onDestroy(releaseOverlaySamples)
 
   const editor = getEditor()
 

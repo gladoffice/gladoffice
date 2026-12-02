@@ -289,6 +289,8 @@
         {#if showOnion}
           {#await animOverlay() then { OnionSkin }}
             <OnionSkin width={project.width} height={project.height} />
+          {:catch}
+            <!-- offline without the overlay: nothing to draw -->
           {/await}
         {/if}
         {#each project.rootIds as id (id)}
@@ -361,6 +363,8 @@
       {#if showPaths}
         {#await animOverlay() then { MotionPaths }}
           <MotionPaths {zoom} />
+        {:catch}
+          <!-- offline without the overlay: nothing to draw -->
         {/await}
       {/if}
       {#if interaction.marquee}

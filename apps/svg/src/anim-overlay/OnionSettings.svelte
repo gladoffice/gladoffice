@@ -29,6 +29,7 @@
     step={1}
     min={ONION_LIMITS.before.min}
     max={ONION_LIMITS.before.max}
+    clampBelow
     suffix=""
     onCommit={(value) => set('before', value)}
   />
@@ -38,6 +39,7 @@
     step={1}
     min={ONION_LIMITS.after.min}
     max={ONION_LIMITS.after.max}
+    clampBelow
     suffix=""
     onCommit={(value) => set('after', value)}
   />
@@ -47,6 +49,7 @@
     step={1}
     min={ONION_LIMITS.step.min}
     max={ONION_LIMITS.step.max}
+    clampBelow
     suffix={t('onion.frames')}
     onCommit={(value) => set('step', value)}
   />

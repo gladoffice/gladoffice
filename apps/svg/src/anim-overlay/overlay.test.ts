@@ -9,6 +9,7 @@ import App from '../App.svelte'
 import { bone, boneTrack, makeProject, rect } from '../bones/testing'
 import { exportStaticSvg } from '../io/svg-export'
 import { serializeSvgFile } from '../io/svg-file'
+import { createForeign } from '../model/factories'
 import type { Project } from '../model/types'
 import { Editor } from '../store/editor.svelte'
 import { enterMode } from '../store/mode'
@@ -28,9 +29,9 @@ const walkingArm = (): Project =>
     ],
   })
 
-function setup(mode: 'design' | 'animate' = 'animate') {
+function setup(mode: 'design' | 'animate' = 'animate', project: Project = walkingArm()) {
   const editor = new Editor()
-  editor.document.replaceProject(walkingArm(), true)
+  editor.document.replaceProject(project, true)
   enterMode(editor, mode)
   editor.playback.seek(500)
   const view = render(App, { props: { editor, onImportLottie: () => undefined } })
@@ -132,6 +133,14 @@ describe('onion skin and motion paths', { timeout: 30_000 }, () => {
     flushSync()
     expect(editor.view.onion.step).toBe(2)
     expect(every.value).toBe('2')
+
+    // below the least: stored and shown as the least, not restored
+    every.value = '0'
+    every.dispatchEvent(new Event('input', { bubbles: true }))
+    every.dispatchEvent(new Event('blur'))
+    flushSync()
+    expect(editor.view.onion.step).toBe(1)
+    expect(every.value).toBe('1')
   })
 
   it('onion ghosts follow the playhead once it rests', async () => {
@@ -160,6 +169,64 @@ describe('onion skin and motion paths', { timeout: 30_000 }, () => {
     await nextFrame()
     flushSync()
     expect(ghostMarkup()).not.toBe(at500)
+  })
+
+  it('a pause shows the ghosts of the paused frame at once', async () => {
+    const { editor, view, settled } = setup()
+    editor.view.onionSkin = true
+    flushSync()
+    await settled()
+    const svg = view.container.querySelector('svg.artboard')!
+    const times = () =>
+      [...svg.querySelectorAll('.onion-ghost')].map((ghost) =>
+        Number(ghost.getAttribute('data-time')),
+      )
+    editor.playback.play()
+    flushSync()
+    editor.playback.seek(800)
+    flushSync()
+    editor.playback.pause()
+    flushSync()
+    const frame = 1000 / 30
+    // two frames apart around frame 24 (800 ms), the farthest first
+    expect(
+      times()
+        .map((time) => Math.round(time / frame))
+        .sort((a, b) => a - b),
+    ).toEqual([20, 22, 26, 28])
+    // each ghost is drawn through its side's silhouette filter, flooded in that side's token
+    for (const ghost of svg.querySelectorAll('.onion-ghost')) {
+      const id = /^url\(#(.+)\)$/.exec(ghost.getAttribute('filter') ?? '')?.[1]
+      const filter = svg.querySelector(`filter[id="${id}"]`)
+      const side = ghost.getAttribute('data-onion')
+      expect(filter?.querySelector(`feFlood.onion-flood-${side}`)).toBeTruthy()
+      expect(filter?.querySelector('feComposite')?.getAttribute('in2')).toBe('SourceAlpha')
+    }
+  })
+
+  it('imported markup in a ghost takes no focus, no pointer and no node id', async () => {
+    const imported = createForeign({
+      id: 'imported',
+      markup:
+        '<a href="https://example.com/"><rect data-node-id="fake" pointer-events="all" style="pointer-events: auto" width="10" height="10"/></a>',
+      bbox: { x: 0, y: 0, width: 10, height: 10 },
+    })
+    const project = walkingArm()
+    const { editor, view, settled } = setup('animate', {
+      ...project,
+      nodes: { ...project.nodes, imported },
+      rootIds: [...project.rootIds, 'imported'],
+    })
+    editor.view.onionSkin = true
+    flushSync()
+    await settled()
+    const skin = view.container.querySelector('svg.artboard .onion-skin')!
+    expect(skin.querySelectorAll('.onion-ghost a')).toHaveLength(4)
+    for (const link of skin.querySelectorAll('a')) expect(link.getAttribute('tabindex')).toBe('-1')
+    expect(skin.querySelector('[data-node-id]')).toBeNull()
+    expect(skin.querySelector('[pointer-events]:not(.onion-skin)')).toBeNull()
+    for (const element of skin.querySelectorAll<SVGElement>('[style]'))
+      expect(element.style.pointerEvents).toBe('')
   })
 
   it('motion paths draw the selected bone tip over the artwork', async () => {

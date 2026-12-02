@@ -4,6 +4,7 @@
 import { getNodeParentWorldMatrix, invertMatrix, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type { NodeId } from '../model/types'
+import { versionCache } from '../model/version-cache'
 import { sampleTrack } from '../engine/sample'
 import { solveOneBone, solveTwoBone } from './ik'
 import type { BoneId, BoneLocal, BoneProject, IkConstraint, Pose, PosePatch } from './types'
@@ -174,24 +175,16 @@ export function poseAt(project: BoneProject, timeMs: number | null, patch?: Pose
   return solveIk(project, pose)
 }
 
-/** sampled poses kept per document version (the project object; an edit makes a new one) */
-const POSES_PER_VERSION = 640
-const poseCache = new WeakMap<BoneProject, Map<number, Pose>>()
+/** sampled poses of the latest document version (the project object; an edit makes a new one) */
+export const poseCache = versionCache<number, Pose>(640)
 
 /**
- * `poseAt(project, timeMs)` cached per document version and time, for the views that sample
- * many frames again and again (svg-bones.md, Onion skin and motion paths): scrubbing never
- * solves the IK of a frame twice. The pose is shared: callers never change it.
+ * `poseAt(project, timeMs)` cached for the latest document version and time, for the views
+ * that sample many frames again and again (svg-bones.md, Onion skin and motion paths):
+ * scrubbing never solves the IK of a frame twice. The pose is shared: callers never change it.
  */
 export function cachedPoseAt(project: BoneProject, timeMs: number): Pose {
-  let byTime = poseCache.get(project)
-  if (!byTime) poseCache.set(project, (byTime = new Map()))
-  const cached = byTime.get(timeMs)
-  if (cached) return cached
-  const pose = poseAt(project, timeMs)
-  if (byTime.size >= POSES_PER_VERSION) byTime.delete(byTime.keys().next().value!)
-  byTime.set(timeMs, pose)
-  return pose
+  return poseCache.get(project, timeMs, () => poseAt(project, timeMs))
 }
 
 function partMatrixWith(

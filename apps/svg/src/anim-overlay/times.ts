@@ -50,11 +50,10 @@ export function onionTimes(
   const add = (side: GhostSide, count: number, sign: number) => {
     for (let index = 1; index <= clampOnionSetting(side, count); index += 1) {
       let frame = playhead + sign * index * step
-      if (frame < 0 || frame > lastFrame) {
-        if (!loop) continue
-        frame = wrap(frame)
-      }
-      if (loop ? wrap(frame) === wrap(playhead) : frame === playhead) continue
+      // looping, the end is the start, as playback wraps it; playing once, the end holds
+      if (loop) frame = wrap(frame)
+      else if (frame < 0 || frame > lastFrame) continue
+      if (loop ? frame === wrap(playhead) : frame === playhead) continue
       result.push({ time: Math.min(document.duration, frame * frameMs), side, index })
     }
   }

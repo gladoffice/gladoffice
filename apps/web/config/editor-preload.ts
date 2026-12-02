@@ -140,10 +140,11 @@ export function editorPreload(
   }
   const likelyAssets: Record<string, string[]> = {}
   const onUseAssets: Record<string, string[]> = {}
-  for (const [kind, rules] of Object.entries(likelyAfterOpen)) {
+  // every kind with likely or on-use parts (an editor may have on-use parts alone, as SVG)
+  for (const kind of new Set([...Object.keys(likelyAfterOpen), ...Object.keys(onUseAfterOpen)])) {
     const opening = openingAssets[kind]!
-    const likely = lazyParts(rules, opening)
-    likelyAssets[kind] = likely
+    const likely = lazyParts(likelyAfterOpen[kind] ?? [], opening)
+    if (likelyAfterOpen[kind]) likelyAssets[kind] = likely
     // the on-use parts (`onUseAfterOpen`) also start from the likely ones
     const onUse = lazyParts(onUseAfterOpen[kind] ?? [], [...opening, ...likely])
     if (onUse.length) onUseAssets[kind] = onUse

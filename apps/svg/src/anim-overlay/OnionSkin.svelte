@@ -8,14 +8,17 @@
    * fading with distance. The canvas draws it under the artwork; it takes no pointer events
    * and is never part of the document or an export. Hidden while the animation plays.
    */
-  import { untrack } from 'svelte'
+  import { onDestroy, untrack } from 'svelte'
   import { createRenderIdScope } from '../io/render-ids'
   import { getEditor } from '../store/editor.svelte'
   import OnionGhost from './OnionGhost.svelte'
-  import { ghostProjectAt } from './sampling'
+  import { ghostProjectAt, releaseOverlaySamples } from './sampling'
   import { ghostOpacity, onionTimes, type GhostSide } from './times'
 
   let { width, height }: { width: number; height: number } = $props()
+
+  // turned off: its samples go too (motion paths, if on, sample again)
+  onDestroy(releaseOverlaySamples)
 
   const editor = getEditor()
   const uid = $props.id()
@@ -29,10 +32,15 @@
   }
 
   // While the playhead moves, the ghosts wait: they follow it once it has rested for two frames,
-  // so a scrub never waits for four more copies of the drawing (svg-bones.md, Cost).
+  // so a scrub never waits for four more copies of the drawing (svg-bones.md, Cost). While
+  // playing they are hidden and keep the time, so a pause shows the paused frame's ghosts.
   let ghostTime = $state(untrack(() => editor.playback.currentTime))
   $effect(() => {
     const time = editor.playback.currentTime
+    if (editor.playback.playing) {
+      ghostTime = time
+      return
+    }
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => (ghostTime = time))
     })
@@ -51,6 +59,7 @@
         const scope = scopeFor(slot)
         return {
           slot,
+          time: ghost.time,
           side: ghost.side,
           prefix: scope.prefix,
           opacity: ghostOpacity(
@@ -85,6 +94,7 @@
     <OnionGhost
       project={ghost.project}
       prefix={ghost.prefix}
+      time={ghost.time}
       side={ghost.side}
       opacity={ghost.opacity}
       filter={filterId(ghost.side)}
