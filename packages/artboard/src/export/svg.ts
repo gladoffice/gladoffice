@@ -51,6 +51,7 @@ import { fadeMaskSvg } from '../utils/fade-cuts'
 import { pathLength } from '../animation/effects/path'
 import { maskOutline } from '../utils/mask'
 import { drawnGeometry, drawnSvg } from '../utils/drawn'
+import { sketchFillSvg } from '../utils/sketchFill'
 import { embedPlaceholderSvg } from '../embed/embed'
 import { createText } from '../utils/factory'
 import { imageFilterCss } from '../utils/image-filters'
@@ -278,6 +279,7 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
             rotation: el.rotation,
             flipH: el.flipH,
             flipV: el.flipV,
+            passes: el.strokePasses,
           }),
           el.stroke ?? '#000',
         )
@@ -313,11 +315,15 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
     el.width,
     el.height,
   )
+  // a hand-drawn fill (utils/sketchFill.ts): its pieces under the outline, in place of the fill
+  const sketch = el.fillImage || el.fillPattern ? '' : sketchFillSvg(el, geometry)
   const fillPaint = el.fillImage
     ? pictureFill(defs, el.fillImage, el.width, el.height)
     : el.fillPattern
       ? patternFill(defs, el.fillPattern)
-      : paint(defs, el.fill)
+      : el.fillSketch
+        ? 'none'
+        : paint(defs, el.fill)
   const shades = /^(transparent|none)$/i.test(fillPaint)
     ? ''
     : (geometry.shades ?? [])
@@ -350,7 +356,7 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
     )
     bevel = `<path d="${d}" fill="none" stroke="url(#${light})" stroke-width="${n(el.bevel.width * 2)}" stroke-linejoin="round" clip-path="url(#${clip})"/>`
   }
-  return `${shadow.under}<g${shadow.filter}${flip(el)}><path d="${d}" fill="${fillPaint}"${rule}${outline === d && !share ? stroke : ''}/>${shades}${bevel}${own}${faded}${compound}${drawn}</g>${shadow.over}`
+  return `${shadow.under}<g${shadow.filter}${flip(el)}>${sketch}<path d="${d}" fill="${fillPaint}"${rule}${outline === d && !share ? stroke : ''}/>${shades}${bevel}${own}${faded}${compound}${drawn}</g>${shadow.over}`
 }
 
 function filterCss(el: ImageElement): string {
@@ -461,6 +467,7 @@ function lineSvg(el: LineElement, defs: Defs): string {
         dash: el.strokeStyle,
         compound: el.strokeCompound,
         rotation: el.rotation,
+        passes: el.strokePasses,
       }),
       el.stroke,
     )

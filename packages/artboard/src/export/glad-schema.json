@@ -7842,6 +7842,9 @@
             }
           }
         },
+        "strokePasses": {
+          "const": 2
+        },
         "strokeStyle": {
           "enum": ["solid", "dashed", "dotted", "dash-dot"]
         },
@@ -8716,6 +8719,35 @@
         "fillRule": {
           "const": "evenodd"
         },
+        "fillSketch": {
+          "type": "object",
+          "required": ["style"],
+          "properties": {
+            "style": {
+              "enum": ["hachure", "cross-hatch", "zigzag", "dots"]
+            },
+            "angle": {
+              "type": "number",
+              "minimum": -1.7976931348623157e308,
+              "maximum": 1.7976931348623157e308
+            },
+            "gap": {
+              "type": "number",
+              "minimum": -1.7976931348623157e308,
+              "maximum": 1.7976931348623157e308
+            },
+            "width": {
+              "type": "number",
+              "minimum": -1.7976931348623157e308,
+              "maximum": 1.7976931348623157e308
+            },
+            "roughness": {
+              "type": "number",
+              "minimum": -1.7976931348623157e308,
+              "maximum": 1.7976931348623157e308
+            }
+          }
+        },
         "flipH": {
           "type": "boolean"
         },
@@ -8907,6 +8939,9 @@
               "maximum": 1
             }
           }
+        },
+        "strokePasses": {
+          "const": 2
         },
         "strokeStyle": {
           "enum": ["solid", "dashed", "dotted", "dash-dot"]

@@ -58,6 +58,7 @@ export function withShaderStills(doc: ArtboardDocument): ArtboardDocument {
       changed = true
       const out: ShapeElement = { ...(el as ShapeElement), fill: look.fill }
       delete out.fillPattern
+      delete out.fillSketch
       if (look.still) out.fillImage = { src: look.still, mode: 'stretch' }
       else delete out.fillImage
       return out

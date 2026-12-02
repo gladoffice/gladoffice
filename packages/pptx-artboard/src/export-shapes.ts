@@ -190,7 +190,9 @@ export async function shape(
   // a shape with its own path is always a freeform; one with yellow-handle values is
   // PowerPoint's preset with them
   const preset = el.path ? undefined : presetFor(el.shapeId, el.adjust)
-  const solid = typeof el.fill === 'string' ? withOpacity(el.fill, el.opacity) : null
+  // a hand-drawn fill is a freeform of its own (export.ts): the shape is written unfilled
+  const sketched = !!el.fillSketch && !el.fillImage && !el.fillPattern
+  const solid = typeof el.fill === 'string' && !sketched ? withOpacity(el.fill, el.opacity) : null
   // a drawn outline is a freeform of its own, grouped with the shape (writeElements)
   const stroke = el.stroke && el.strokeWidth > 0 && !el.strokeKind ? hexColor(el.stroke) : null
   // ink: a highlighter's translucency is its stroke's alpha
@@ -241,7 +243,7 @@ export async function shape(
   addEffects(slide, added.id, el)
   if (el.fillPattern) patternFill(slide, added.id, el.fillPattern, el.opacity)
   if (el.bevel) addBevel(slide, added.id, el.bevel)
-  if (typeof el.fill !== 'string') {
+  if (typeof el.fill !== 'string' && !sketched) {
     const patch = gradient(el.fill)
     if (patch) setElementFill(opened, slide, added.id, patch)
   }

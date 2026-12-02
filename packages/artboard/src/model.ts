@@ -66,6 +66,7 @@ export {
   simplifyDrawn,
   type DrawnStroke,
 } from './utils/drawn'
+export { shapeSketch } from './utils/sketchFill'
 export {
   DRAWN_DEFAULTS,
   DRAWN_FOOTPRINT,

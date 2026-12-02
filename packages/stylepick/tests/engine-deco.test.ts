@@ -107,6 +107,22 @@ describe('grounds and accents', () => {
     writeDeco(l, 'accent', ctx())
     expect(l.stroke).toBe(roles.primary)
   })
+
+  it('the sketchy lines option fills accent shapes with hachure and another option removes it', () => {
+    const sketchy = resolveStyle('naive-doodle')
+    expect(sketchy.values.lines.fillSketch).toBe('hachure')
+    const s = shape()
+    writeDeco(s, 'accent', ctx(sketchy))
+    expect(s.fillSketch).toEqual({ style: 'hachure' })
+    // the fill stays the colour the strokes are drawn in
+    expect(typeof s.fill).toBe('string')
+    writeDeco(s, 'accent', ctx())
+    expect('fillSketch' in s).toBe(false)
+    // a hand-drawn fill set by hand stays
+    const own = shape({ fillSketch: { style: 'dots' }, custom: ['fillSketch'] })
+    writeDeco(own, 'accent', ctx(sketchy))
+    expect(own.fillSketch).toEqual({ style: 'dots' })
+  })
 })
 
 describe('cards', () => {

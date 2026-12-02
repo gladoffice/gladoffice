@@ -3240,4 +3240,10 @@ export default {
   'Country or region|globe place type': '国家或地区',
   'Continent|globe place type': '大洲',
   'Ocean|globe place type': '海洋',
+  // ── hand-drawn fills and the two-pass outline (English until translated)
+  sketch: 'sketch',
+  Hachure: 'Hachure',
+  'Cross-hatch': 'Cross-hatch',
+  Roughness: 'Roughness',
+  'Hand-drawn, two passes': 'Hand-drawn, two passes',
 } satisfies Record<keyof typeof en, string>

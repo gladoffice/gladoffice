@@ -122,6 +122,7 @@ export function isPlainRect(el: ShapeElement): boolean {
     !isGradient(el.fill) &&
     !el.fillImage &&
     !el.fillPattern &&
+    !el.fillSketch &&
     !el.bevel &&
     !el.shadow &&
     !el.glow &&

@@ -2,7 +2,7 @@
 <script lang="ts">
   import { t } from '../../i18n'
   import { fillToCss } from '../../utils/fills'
-  import type { BackgroundImage, Fill, PatternFill } from '../../types'
+  import type { BackgroundImage, Fill, PatternFill, SketchFill } from '../../types'
   import Popover from '../ui/Popover.svelte'
   import LazyPart from '../LazyPart.svelte'
   import { lazyParts } from '../lazy-parts'
@@ -16,6 +16,8 @@
     onPattern,
     texture = null,
     onTexture,
+    sketch = null,
+    onSketch,
     command,
   }: {
     value: Fill
@@ -29,12 +31,16 @@
     /** a procedural texture fill (ColorPicker) */
     texture?: BackgroundImage | null
     onTexture?: (image: BackgroundImage | null, transient?: boolean) => void
+    /** a shape's hand-drawn fill (ColorPicker's Sketch tab) */
+    sketch?: SketchFill | null
+    onSketch?: (sketch: SketchFill | null, transient?: boolean) => void
     /** the coverage id, as `data-command` (docs/testing/coverage.md) */
     command?: string
   } = $props()
 </script>
 
-<Popover width={252}>
+<!-- five fill tabs need a little more room than four -->
+<Popover width={onSketch ? 296 : 252}>
   {#snippet trigger(open)}
     <button
       type="button"
@@ -56,6 +62,8 @@
       {onPattern}
       {texture}
       {onTexture}
+      {sketch}
+      {onSketch}
     />
   {/snippet}
 </Popover>

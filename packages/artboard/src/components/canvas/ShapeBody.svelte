@@ -9,6 +9,7 @@
   import { isPlainShadow, shadowMatrix } from '../../utils/shadow'
   import { compoundBands, strokeDash, strokeLinecap, strokeLinejoin } from '../../utils/outline'
   import { drawnGeometry, drawnSvg } from '../../utils/drawn'
+  import { sketchFillSvg } from '../../utils/sketchFill'
   import { scalePath, splitSubpaths } from '../../utils/pathCommands'
   import { effectParams } from '../../animation/parts'
   import { shaderLook } from '../../animation/shader-still'
@@ -51,14 +52,20 @@
   const picture = $derived(shader ? null : (el.fillImage ?? null))
   /** a pattern fill: PowerPoint's 8 × 8 cell in its two colours */
   const pattern = $derived(picture || shader ? null : (el.fillPattern ?? null))
+  /** a hand-drawn fill (utils/sketchFill.ts) in the element's px, in the fill's colour */
+  const sketch = $derived(
+    picture || pattern || shader || !el.fillSketch ? null : sketchFillSvg(el, geometry),
+  )
   const fillPaint = $derived(
     picture
       ? `url(#${gradientId}-picture)`
       : pattern
         ? `url(#${gradientId}-pattern)`
-        : gradient
-          ? `url(#${gradientId})`
-          : (el.fill as string),
+        : sketch !== null
+          ? 'none'
+          : gradient
+            ? `url(#${gradientId})`
+            : (el.fill as string),
   )
   const dash = $derived(strokeDash(el))
   /** a drawn outline (utils/drawn.ts) in the element's px, in place of the plain one */
@@ -76,6 +83,7 @@
             rotation: el.rotation,
             flipH: el.flipH,
             flipV: el.flipV,
+            passes: el.strokePasses,
           }),
           el.stroke ?? '#000',
         )
@@ -286,6 +294,15 @@
         </linearGradient>
       {/if}
     </defs>
+  {/if}
+  {#if sketch}
+    <!-- a hand-drawn fill, under the outline; in px: undo the 0–100 box's stretch -->
+    <g
+      data-sketch-fill={el.fillSketch?.style}
+      transform="scale({100 / Math.max(el.width, 0.01)} {100 / Math.max(el.height, 0.01)})"
+    >
+      {@html trustedHtml(sketch)}
+    </g>
   {/if}
   <!-- data-shape-d: the outline a shape morph animates (animation/effects/shape-morph.ts) -->
   <path

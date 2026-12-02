@@ -164,7 +164,7 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'page.backgroundImage.texture': 'base blend colors contrast kind opacity scale seed',
   'page.backgroundImage.tile': 'height width',
   'page.camera': 'amount direction duration move',
-  'page.comments[]': 'at author id text x y',
+  'page.comments[]': 'at author id parent resolved text x y',
   'page.flyThrough':
     'assets backdrop boards bounds card decorations depth environment field follow foreground ground hero items kind layers name objects plane scale seed show slides src stops theme tiltAtRest unknownItems width',
   'page.flyThrough.bounds': 'center radius',
@@ -227,6 +227,7 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'shape.fillImage.texture': 'base blend colors contrast kind opacity scale seed',
   'shape.fillImage.tile': 'height width',
   'shape.fillPattern': 'bg fg preset',
+  'shape.fillSketch': 'angle gap roughness style width',
   'shape.glow': 'color size',
   'shape.reflection': 'distance size transparency',
   'shape.shadow': 'align blur color inner kx ky sx sy x y',

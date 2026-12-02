@@ -852,7 +852,12 @@ line`, `a line's ends cannot come with its box`). An arc, block arc, pie or chor
   other shape refuses them (`an arc takes its start and end angles`). A shape takes
   `strokeFade` (0–1): its stroke fades out over that share of its length at its end
   (editors/design-formatting.md, Stroke fade; `an arc's stroke fades out over its last
-part`).
+part`). A shape takes `fillSketch` (`{style: hachure | cross-hatch | zigzag | dots, angle?,
+gap?, width?, roughness?}`, drawn in its fill colour; `null` removes it), and shapes and
+  lines take `strokeKind` (a drawn line kind; `null` a plain stroke, which also drops
+  `strokeParams`) and `strokePasses` (2 draws a hand-drawn line twice; 1 removes it; dropped on any other kind)
+  (editors/design-formatting.md, Hand-drawn fills and the two-pass outline; `updateElement
+sets and removes fillSketch, strokeKind and strokePasses`).
   A picture's `filters` (grayscale, sepia 0..100; brightness, contrast, saturate 0..200 with
   100 unchanged; blur 0..20 px; hueRotate 0..360) change only the filters named, as the
   Filters sliders do, and `design_read` shows the ones that change the picture (owner

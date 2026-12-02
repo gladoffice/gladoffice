@@ -244,6 +244,7 @@ export function connectorSvg(el: LineElement, dash?: string, maskId?: string): s
         dash: el.strokeStyle,
         compound: el.strokeCompound,
         rotation: el.rotation,
+        passes: el.strokePasses,
       }),
       stroke,
     )
