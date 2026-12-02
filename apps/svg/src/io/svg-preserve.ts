@@ -340,6 +340,19 @@ function sanitizeElementTree(element: Element, inForeignObject = false): boolean
 }
 
 /**
+ * Kept markup as the canvas draws it: without its `<style>` elements. The importer
+ * consumes every stylesheet but those inside a `<foreignObject>`, which the file keeps;
+ * in the live page such a sheet would style the editor's own controls.
+ */
+export function canvasMarkup(markup: string): string {
+  if (!/<style[\s>/]/i.test(markup) || typeof document === 'undefined') return markup
+  const holder = document.createElementNS(SVG_NAMESPACE, 'g')
+  holder.innerHTML = trustedHtml(markup)
+  for (const style of Array.from(holder.getElementsByTagName('style'))) style.remove()
+  return holder.innerHTML
+}
+
+/**
  * A copy of the source document safe to mount in the live page for measuring
  * (`utils/svg-measure.ts`): every element the allowlist refuses becomes an empty `<g>`, so
  * child indices keep matching the source, and every refused attribute goes.
@@ -347,8 +360,9 @@ function sanitizeElementTree(element: Element, inForeignObject = false): boolean
 export function neutralizeForMount(element: Element, inForeignObject = false): void {
   for (const attribute of Array.from(element.attributes))
     if (!keepsAttribute(element, attribute)) element.removeAttributeNode(attribute)
+  // a sheet inside a <foreignObject> would style the page it is mounted in (canvasMarkup)
   if (element.localName === 'style')
-    element.textContent = sanitizeCss(element.textContent ?? '').css
+    element.textContent = inForeignObject ? '' : sanitizeCss(element.textContent ?? '').css
   const inside = inForeignObject || isSvgElement(element, 'foreignObject')
   for (const child of Array.from(element.children)) {
     if (isAllowedElement(child, inside)) neutralizeForMount(child, inside)
