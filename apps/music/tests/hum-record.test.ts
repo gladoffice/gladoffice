@@ -113,9 +113,11 @@ it('Record melody inserts as one undo step', async () => {
 })
 
 it('Record melody never opens the microphone for a score it cannot edit', async () => {
-  for (const lock of ['readOnly', 'lockedElsewhere'] as const) {
+  for (const lock of ['readOnly', 'lockedElsewhere', 'trackGone'] as const) {
     const controller = new MusicController(newScore())
-    controller[lock] = true
+    // the staff's track deleted while the dialog loaded
+    if (lock === 'trackGone') controller.track = 'deleted'
+    else controller[lock] = true
     let closed = false
     const host = document.body.appendChild(document.createElement('div'))
     const app = mount(HumRecord, {

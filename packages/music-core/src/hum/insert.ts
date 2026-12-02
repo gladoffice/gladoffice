@@ -5,15 +5,19 @@
  * bar, adding bars at the section's end when the melody is longer. One batch, so one undo
  * step in the editor.
  */
-import { sectionTempo } from '../arrange'
+import { sectionTempo, STEP_BEATS } from '../arrange'
+import { EPS } from '../arrange-pedal'
 import { MAX_BARS } from '../file'
 import { playedBpm } from '../preset-compat'
 import {
   barTicks,
   durationTicks,
+  rests,
   sectionContexts,
+  TICKS_PER_QUARTER,
   type MusicDoc,
   type NoteEvent,
+  type Section,
   type TimeSig,
 } from '../model'
 import { CLIP_FORMAT, CLIP_VERSION } from '../clipboard'
@@ -37,6 +41,21 @@ export function humTargetError(doc: MusicDoc, target: HumTarget): string | undef
 }
 
 /**
+ * The BPM playback plays at a bar's beat 1, as arrange.ts's `tempoMap` builds it: a change at
+ * beat 1, or the first step of a ramp (its tempo at the middle of the step), or the bar's tempo.
+ */
+function barStartBpm(doc: MusicDoc, section: Section, bar: number): number {
+  const span = sectionTempo(doc, section)[bar - 1]
+  if (!span) return playedBpm(doc.global.bpm)
+  const [from, to, mids] = span
+  const atStart = mids?.find((m) => m.beat < EPS)
+  if (atStart) return atStart.bpm
+  if (Math.abs(from - to) < EPS) return from
+  const beats = sectionContexts(doc, section)[bar - 1]!.ticks / TICKS_PER_QUARTER
+  return from + ((to - from) * Math.min(beats, 0.5 * STEP_BEATS)) / beats
+}
+
+/**
  * The tempo, time signature and key in force at a bar's beat 1, as the score plays: a
  * tempo change earlier in a bar, a finished ramp and an out-of-range tempo count as playback
  * counts them (a ramp in progress counts in at its tempo there).
@@ -46,9 +65,7 @@ export function humSetting(
   { section, bar }: Pick<HumTarget, 'section' | 'bar'>,
 ): { bpm: number; timeSig: TimeSig; key: string } {
   const found = doc.sections.find((s) => s.id === section)
-  const tempo = found ? sectionTempo(doc, found)[bar - 1] : undefined
-  const atStart = tempo?.[2]?.find((change) => change.beat === 0)?.bpm
-  const bpm = atStart ?? tempo?.[0] ?? playedBpm(doc.global.bpm)
+  const bpm = found ? barStartBpm(doc, found, bar) : playedBpm(doc.global.bpm)
   const context = found ? sectionContexts(doc, found)[bar - 1] : undefined
   return {
     bpm,
@@ -64,17 +81,24 @@ export function humSetting(
  */
 export function humInsertOps(doc: MusicDoc, bars: NoteEvent[][], target: HumTarget): object[] {
   const section = doc.sections.find((s) => s.id === target.section)
-  // trailing bars of rests add nothing
-  let used = bars.length
-  while (used > 0 && bars[used - 1]!.every((e) => e.pitch === null)) used--
-  if (!section || !used) return []
-  const events = bars.slice(0, used).flat()
-  // the length the melody needs, less what the score's bars from the target hold
-  let left = events.reduce((sum, e) => sum + durationTicks(e.dur), 0)
+  // the rests after the last note are the take's padding, not the melody
+  const events = bars.flat()
+  while (events.length && events[events.length - 1]!.pitch === null) events.pop()
+  if (!section || !events.length) return []
+  // the melody's length, then rests to the end of the score's bar it ends in (the bars from
+  // the target may be shorter or longer than the take's): nothing past that bar is touched
+  const melody = events.reduce((sum, e) => sum + durationTicks(e.dur), 0)
   const contexts = sectionContexts(doc, section)
-  for (const context of contexts.slice(target.bar - 1)) left -= context.ticks
-  // an added bar is a whole bar of the last bar's meter
-  const added = left > 0 ? Math.ceil(left / barTicks(contexts[contexts.length - 1]!.timeSig)) : 0
+  let held = 0
+  for (const context of contexts.slice(target.bar - 1)) {
+    if (held >= melody) break
+    held += context.ticks
+  }
+  // past the section's end, whole bars of the last bar's meter are added
+  const unit = barTicks(contexts[contexts.length - 1]!.timeSig)
+  const added = melody > held ? Math.ceil((melody - held) / unit) : 0
+  const end = melody > held ? held + added * unit : held
+  events.push(...rests(end - melody))
   const more = Math.max(0, Math.min(added, MAX_BARS - section.bars.length))
   return [
     ...Array.from({ length: more }, () => ({ op: 'addBar', section: target.section })),

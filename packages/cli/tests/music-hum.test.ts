@@ -54,6 +54,8 @@ it('music run transcribes an audio file', async () => {
   writeFileSync(join(dir, 'ops.json'), JSON.stringify([{ ...op, bpm: 120, downbeat: 0 }]))
   const applied = await cli(['music', 'apply', path, '--ops', 'ops.json', '--force'], dir)
   expect(applied.code, applied.stdout).toBe(0)
+  // one op sent, one op applied
+  expect(applied.json().detail.batch).toMatchObject({ total: 1, applied: 1 })
   const doc = parseMusicFile(readFileSync(path))
   const bars = doc.sections[0]!.bars.slice(0, 2).map((bar) => bar.notes.melody!.map((e) => e.pitch))
   expect(bars).toEqual([
@@ -96,10 +98,25 @@ it('transcribeAudio checks the destination and the size before it hears anything
   const track = await send({ file: 'hum.wav', track: 'nope' }, ['--mode', 'best-effort'])
   expect(message(track)).toMatch(/"nope" is not a notes track/)
   // too large to read, too long to hear
-  writeFileSync(join(dir, 'big.wav'), new Uint8Array(16 * 2 ** 20 + 1))
+  const big = new Uint8Array(16 * 2 ** 20 + 1)
+  big.set(writeWav([new Float32Array(8)], 8000))
+  writeFileSync(join(dir, 'big.wav'), big)
   expect(message(await send({ file: 'big.wav' }))).toMatch(/larger than 16 MiB/)
   writeFileSync(join(dir, 'long.wav'), writeWav([new Float32Array(181 * 4000)], 4000))
   expect(message(await send({ file: 'long.wav' }))).toMatch(/longer than 3 minutes/)
+  // silence compresses: a small FLAC of a long stretch is refused while it decodes
+  const silence = encodeFlacFile([new Float32Array(200 * 8000)], 8000, 16)
+  expect(silence.length).toBeLessThan(2 ** 20)
+  writeFileSync(join(dir, 'silence.flac'), silence)
+  expect(message(await send({ file: 'silence.flac' }))).toMatch(/longer than 180 s/)
+  // the limit follows the contents, not the name: an MP3 called .wav is compressed audio
+  const mp3 = new Uint8Array(5 * 2 ** 20)
+  mp3.set([0x49, 0x44, 0x33, 4])
+  writeFileSync(join(dir, 'take.wav'), mp3)
+  expect(message(await send({ file: 'take.wav' }))).toMatch(/larger than 4 MiB \(compressed/)
+  // a missing file is refused as the caller's op
+  const missing = (await send({ file: 'missing.wav' })).json()
+  expect(missing.detail.failures[0]).toMatchObject({ op: 'transcribeAudio', index: 0 })
   expect(readFileSync(path)).toEqual(before)
 
   // a FLAC from a live encoder (no length in its STREAMINFO) is heard too

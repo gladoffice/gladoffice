@@ -147,12 +147,23 @@ const RATES = [0, 88200, 176400, 192000, 8000, 16000, 22050, 24000, 32000, 44100
 const SIZES = [0, 8, 12, 0, 16, 20, 24, 32]
 
 /** every channel's samples; throws on a bad CRC */
-export function decodeFlac(file: Uint8Array): {
+export function decodeFlac(
+  file: Uint8Array,
+  {
+    maxSeconds = Infinity,
+  }: {
+    /** refuse a stream longer than this, from STREAMINFO or while decoding, before holding it */
+    maxSeconds?: number
+  } = {},
+): {
   info: StreamInfo
   channels: Int32Array[]
   frames: number
 } {
   const info = streamInfo(file)
+  const maxFrames = maxSeconds * info.sampleRate
+  const tooLong = () => new RangeError(`the FLAC stream is longer than ${maxSeconds} s`)
+  if (info.total > maxFrames) throw tooLong()
   // skip the metadata blocks
   let at = 4
   for (;;) {
@@ -160,16 +171,18 @@ export function decodeFlac(file: Uint8Array): {
     const last = file[at]! & 0x80
     const size = (file[at + 1]! << 16) | (file[at + 2]! << 8) | file[at + 3]!
     at += 4 + size
+    if (at > file.length) throw new Error('truncated metadata')
     if (last) break
   }
-  // a stream that states no length (a live encoder's) is read to the end of the file
+  // a stream that states no length (a live encoder's) is read to the end of the file: every
+  // byte left must be whole frames, so a cut last frame throws
   const known = info.total > 0
   const parts: Int32Array[][] = Array.from({ length: info.channels }, () => [])
   const r = new Bits(file)
   r.pos = at * 8
   let done = 0
   let frames = 0
-  while (known ? done < info.total : (r.pos >> 3) + 2 <= file.length) {
+  while (known ? done < info.total : r.pos >> 3 < file.length) {
     const start = r.pos >> 3
     if (r.read(14) !== 0x3ffe) throw new Error('frame sync')
     r.read(2)
@@ -226,6 +239,7 @@ export function decodeFlac(file: Uint8Array): {
     if (known) n = Math.min(n, info.total - done)
     sub.forEach((s, c) => parts[c]!.push(n < s.length ? s.subarray(0, n) : s))
     done += n
+    if (done > maxFrames) throw tooLong()
     frames++
   }
   const channels = parts.map((list) => {
@@ -241,12 +255,15 @@ export function decodeFlac(file: Uint8Array): {
 }
 
 /** a FLAC file as float channels (-1 to 1), like `readWav` */
-export function readFlac(file: Uint8Array): {
+export function readFlac(
+  file: Uint8Array,
+  options: { maxSeconds?: number } = {},
+): {
   channels: Float32Array[]
   sampleRate: number
   bits: number
 } {
-  const { info, channels } = decodeFlac(file)
+  const { info, channels } = decodeFlac(file, options)
   const scale = 2 ** (info.bits - 1)
   return {
     channels: channels.map((c) => Float32Array.from(c, (v) => v / scale)),

@@ -5,6 +5,7 @@
  * and the samples share one clock and the first bar's beat 1 is known in the take's time.
  */
 import { clickBeats, clickSamples, type TimeSig } from '@gladoffice/music-core'
+import { writableTimeSig } from '@gladoffice/music-core/hum'
 import { openMicrophone, releaseMicrophone } from '@gladoffice/platform/microphone'
 
 interface HumSetting {
@@ -38,6 +39,8 @@ export const MAX_TAKE_SECONDS = 120
 const BLOCK = 4096
 /** the first click comes this long after the take opens, so it is not cut short */
 const LEAD = 0.2
+/** seconds of the count-in kept before the downbeat */
+const COUNT_IN_KEPT = 1
 
 /** the length of a bar in quarter notes */
 const barQuarters = ([n, d]: TimeSig) => (n * 4) / d
@@ -65,9 +68,9 @@ function barOfClicks(context: AudioContext, bpm: number, timeSig: TimeSig): Audi
  * that draws no frames (a tab in the background) does not keep the microphone or grow.
  */
 export async function startHumTake(setting: HumSetting): Promise<HumTake> {
-  const [beats, unit] = setting.timeSig
-  if (!(setting.bpm > 0 && beats > 0 && unit > 0))
-    throw new RangeError(`No count-in at ${setting.bpm} BPM in ${beats}/${unit}.`)
+  // a tempo or meter the take could not be clicked or written in never opens the microphone
+  if (!(setting.bpm > 0 && writableTimeSig(setting.timeSig)))
+    throw new RangeError(`No count-in at ${setting.bpm} BPM in ${setting.timeSig.join('/')}.`)
   // echo cancellation keeps the clicks out of the take; the other two bend a held note
   const stream = await openMicrophone({
     echoCancellation: true,
@@ -125,7 +128,9 @@ function capture(stream: MediaStream, context: AudioContext, setting: HumSetting
     // the block just captured ended about now
     const now = context.currentTime
     firstSample ??= now - input.length / rate
-    chunks.push(input.slice())
+    // the block that crosses the limit is kept only up to it
+    const over = Math.max(0, Math.round((now - endAt) * rate))
+    chunks.push(input.slice(0, Math.max(0, input.length - over)))
     let sum = 0
     for (const v of input) sum += v * v
     // a normal voice's RMS is about 0.05 to 0.3: scaled so it fills most of the meter
@@ -162,16 +167,22 @@ function capture(stream: MediaStream, context: AudioContext, setting: HumSetting
     level: () => (ended ? 0 : loudness),
     stop() {
       if (!ended) end()
-      let length = 0
+      // the count-in is no part of the take: only its last second stays (a note sung a
+      // little early), so a long count-in never counts against the analysis limit
+      const downbeat = downbeatAt + heardLate - (firstSample ?? start)
+      const cut = Math.max(0, Math.floor((downbeat - COUNT_IN_KEPT) * rate))
+      let skip = cut
+      let length = -cut
       for (const c of chunks) length += c.length
-      const samples = new Float32Array(length)
+      const samples = new Float32Array(Math.max(0, length))
       let at = 0
       for (const c of chunks) {
-        samples.set(c, at)
-        at += c.length
+        const from = Math.min(skip, c.length)
+        skip -= from
+        samples.set(c.subarray(from), at)
+        at += c.length - from
       }
-      const downbeat = downbeatAt + heardLate - (firstSample ?? start)
-      return { samples, sampleRate: rate, downbeat }
+      return { samples, sampleRate: rate, downbeat: downbeat - cut / rate }
     },
     cancel() {
       if (!ended) end()

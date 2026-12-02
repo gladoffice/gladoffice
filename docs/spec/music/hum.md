@@ -107,17 +107,23 @@ Music kind's `onUseAfterOpen`, architecture.md › Chunk grouping rules).
 The dialog (a popover by the button) goes through these states:
 
 1. **Count-in.** The metronome clicks at the tempo, time signature and click unit in force
-   at the insertion bar's beat 1 as playback plays it (a tempo change earlier in a bar, a
-   finished ramp, the played tempo range) for the toolbar's count-in, at least one bar; the
-   dialog shows the clicks left. Sound in the count-in (a reference pitch) is no part of the
-   melody: notes that start more than a grid step before the downbeat are left out before
-   the key is estimated. The input is taken with echo cancellation on (the clicks
+   at the insertion bar's beat 1 as playback plays it (`barStartBpm`: a tempo change earlier
+   in a bar, a finished ramp, the first step of a ramp starting there, the played tempo
+   range) for the toolbar's count-in, at least one bar; the dialog shows the clicks left. A
+   tempo or meter a take could not be clicked or written in (`writableTimeSig`) never opens
+   the microphone. Sound in the count-in (a reference pitch) is no part of the melody: notes
+   that start more than a grid step before the downbeat are left out before the key is
+   estimated and before the preview's starting octave is chosen, and the take keeps only
+   the count-in's last second, so a long count-in never counts against the analysis limit. The input is taken with echo cancellation on (the clicks
    are not heard back as notes), noise suppression and automatic gain off (they bend a
    held note).
 2. **Recording.** The clicks go on; the dialog shows a level meter, the time and **Stop**.
    A take stops by itself 2 minutes after the downbeat, in the capture itself (a tab in the
    background draws no frames but keeps capturing): the microphone is released there and
-   the dialog goes on to the analysis when it is shown again. Beat 1 of the first bar after the count-in is the
+   the dialog goes on to the analysis when it is shown again; the block that crosses the
+   limit is kept only up to it. Record and Record again check the destination again (its
+   track may be gone) before the microphone opens. Beat 1 of the first bar after the
+   count-in is the
    transcription's `downbeat`, corrected by the output latency the browser reports.
 3. **Analysing.** Steps 1 to 4 run in a Worker loaded on first use (with the dialog, never
    at the editor's opening); **Cancel** stops it. Steps 5 to 7 run on the page, so a change
@@ -140,7 +146,9 @@ form's first section when nothing is selected, in the staff's notes track, voice
 over what was there: the `paste` op with a notes clip, after `addBar` ops when the melody
 is longer than the score's bars from there hold, counted in ticks (a later meter change or
 a short last bar holds less; added bars take the last bar's meter, up to the bar limit).
-Trailing bars of rests are not written. It is one batch, so one Undo removes it. The take's
+The rests after the last note are the take's padding: they are dropped, and rests fill
+only to the end of the score's bar the melody ends in, so no bar is added for them and the
+next bar is never touched. It is one batch, so one Undo removes it. The take's
 tempo is the bar's (the metronome's); the score's tempo, time signature and key do not
 change. Acceptance:
 `hum inserts the melody from the bar in one batch and adds the bars it needs`,
@@ -148,6 +156,9 @@ change. Acceptance:
 `hum insert adds the bars a shorter bar cannot hold`,
 `hum takes the metronome from the bar's tempo, time and key`,
 `hum setting counts in at the tempo in force at the bar`,
+`hum counts in at the tempo playback starts a ramp with`,
+`hum insert pads only to the end of the bar the melody ends in`,
+`Record melody keeps a long count-in out of the take`,
 `hum ignores sound before the count-in ends`,
 `hum keeps a short first note an octave from its only neighbour`,
 `Record melody inserts as one undo step`, `Record melody says when the microphone is refused`,
@@ -164,19 +175,25 @@ The `transcribeAudio` op (group clipboard) names an audio file and where to writ
 `bpm` and `downbeat` (the click the take was sung to; without them the tempo is estimated
 from the singing). It is sent alone. The command line and MCP server check, in this order:
 the destination (the section, the bar in it, a notes track: `humTargetError`, said as
-such); the file's size before reading it (WAV and FLAC up to 16 MiB, compressed audio up to
-4 MiB); the decoded length (at most `MAX_HUM_SECONDS`, 3 minutes: the tracker keeps about
-3 KB per 10 ms frame). They decode the file to mono PCM (`decodeAudioFile`: WAV and FLAC in
-Node, a FLAC with no length in its header read to its end, MP3 and other compressed audio
-in the local browser), run `transcribeOps` and try the ops it returns together: they land
-as one batch or not at all, in every mode, and a refusal names the caller's op. The
+such); the file's size before reading it, by its format as the decoder tells it from the
+first bytes, not its name (WAV and FLAC up to 16 MiB, anything else is compressed audio,
+up to 4 MiB); the decoded length (at most `MAX_HUM_SECONDS`, 3 minutes: the tracker keeps
+about 3 KB per 10 ms frame), for a FLAC from its STREAMINFO or while it decodes, before its
+samples are held (silence compresses far below its decoded size). They decode the file to
+mono PCM (`decodeAudioFile`: WAV and FLAC in Node, a FLAC with no length in its header read
+to its end, where a cut frame or metadata block is an error, MP3 and other compressed audio
+in the local browser) and run `transcribeOps`. The caller's one op stays the batch: the
+ops it stands for land together or not at all, in every mode, counted as one applied op;
+every refusal (a missing file too) names the caller's op. The
 editor's AI panel refuses it and points to Record melody; `applyMusicOps` refuses it
 without the host. Acceptance:
 `transcribeAudio writes a hummed file into the score, in the score key`,
 `transcribeAudio is refused when no host read its file`, `music run transcribes an audio file`,
 `transcribeAudio checks the destination and the size before it hears anything`,
 `hum target is checked before any audio is heard`, `hum refuses audio longer than its limit`,
-`a FLAC that states no length is read to its end, and a cut one throws`.
+`a FLAC that states no length is read to its end, and a cut one throws`,
+`a FLAC longer than the limit is refused before its samples are held`,
+`hum refuses a time signature it cannot write`.
 
 Repeated notes on one breath: a spectral-change (flux) onset detector was tried on the
 owner's hums and dropped; it found the repeated notes a 4 dB dip misses on one take and

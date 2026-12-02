@@ -6,6 +6,7 @@
   import {
     humInsertOps,
     humSetting,
+    humTargetError,
     writeHum,
     type HumNote,
     type HumTarget,
@@ -97,7 +98,9 @@
     beatsLeft = countInBeats
     seconds = 0
     // a score that cannot take the notes never asks for the microphone
-    if (controller.readOnly || controller.lockedElsewhere) return close()
+    // nor for a destination gone since the dialog opened (its track deleted): again on Record again
+    if (controller.readOnly || controller.lockedElsewhere || humTargetError(controller.doc, target))
+      return close()
     if (!canOpenMicrophone() || typeof AudioContext === 'undefined')
       return void (phase = { kind: 'error', message: l('humUnsupported') })
     try {
@@ -129,7 +132,12 @@
       const notes = await hearTake(audio.samples, audio.sampleRate, analysis.signal)
       if (closed) return
       // the octave that puts the melody's middle on the staff (treble B4, bass D3)
-      const sorted = notes.map((n) => n.midi).sort((a, b) => a - b)
+      // only the notes the take writes: sound in the count-in chooses no octave
+      const sung = writeHum(
+        { notes },
+        { bpm: setting.bpm, timeSig: setting.timeSig, downbeat: audio.downbeat, inKey: false },
+      ).notes
+      const sorted = sung.map((n) => n.midi).sort((a, b) => a - b)
       const middle = sorted[sorted.length >> 1]
       const centre = clef === 'bass' ? 50 : 71
       octave =

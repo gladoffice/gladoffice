@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { LIBRARY_SORTS, type LibrarySort } from '@gladoffice/music-library/sort'
-import { statSync } from 'node:fs'
+import { closeSync, openSync, readSync, statSync } from 'node:fs'
 import { basename, extname } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
@@ -192,8 +192,10 @@ async function apply(
   const importFile = scoreImportFile(ops)
   const { path, doc } = load(file, ctx)
   // a transcribeAudio op stands for the ops of the melody it hears (music/hum.md)
+  // the caller's one op stays the batch: the ops it stands for land together or not at all
+  // in every mode, counted and refused as that op
   const sung = ops.findIndex((op) => (op as { op?: unknown } | null)?.op === 'transcribeAudio')
-  if (sung >= 0) ops.splice(0, ops.length, ...(await transcribe(doc, ops, sung, ctx, suggest)))
+  const written = sung >= 0 ? await transcribe(doc, ops, sung, ctx, suggest) : undefined
   const film = await import('./music-film')
   const batch = await runApplyBatch(
     args,
@@ -216,6 +218,12 @@ async function apply(
             },
           }
         }
+      }
+      if (written && some.length) {
+        const r = applyMusicOps(doc, written)
+        return 'failure' in r
+          ? { failure: { ...r.failure, index: 0, op: 'transcribeAudio' } }
+          : { ok: r }
       }
       const r = applyMusicOps(doc, some, imported)
       return 'failure' in r ? { failure: r.failure } : { ok: r }
@@ -299,10 +307,26 @@ async function transcribe(
   // the destination first: a mistyped section or track is said before any audio is read
   const target = hum.humTargetError(doc, hum.transcribeTarget(doc, op))
   if (target) throw refuse(target)
-  const input = resolveInput(op.file, ctx)
-  // the file before it is read, the decoded length before it is heard
-  const size = statSync(input).size
-  const compressed = !/\.(wav|flac)$/i.test(input)
+  const { decodeAudioFile, isLosslessAudio } = await import('../formats/audio')
+  // the file before it is read (its format by its first bytes, as the decoder tells it),
+  // the length while it is decoded, then before it is heard
+  let input: string
+  let size: number
+  let head: Uint8Array
+  try {
+    input = resolveInput(op.file, ctx)
+    size = statSync(input).size
+    head = new Uint8Array(12)
+    const fd = openSync(input, 'r')
+    try {
+      readSync(fd, head, 0, 12, 0)
+    } finally {
+      closeSync(fd)
+    }
+  } catch (error) {
+    throw refuse(error instanceof Error ? error.message : String(error))
+  }
+  const compressed = !isLosslessAudio(head)
   const limit = compressed ? MAX_COMPRESSED_HUM_BYTES : MAX_HUM_BYTES
   if (size > limit)
     throw refuse(
@@ -311,8 +335,9 @@ async function transcribe(
   let samples: Float32Array
   let sampleRate: number
   try {
-    const { decodeAudioFile } = await import('../formats/audio')
-    const decoded = await decodeAudioFile(readInput(input), input, ctx.env)
+    const decoded = await decodeAudioFile(readInput(input), input, ctx.env, {
+      maxSeconds: hum.MAX_HUM_SECONDS,
+    })
     sampleRate = decoded.sampleRate
     const channels = decoded.channels
     const frames = channels[0]?.length ?? 0
@@ -329,10 +354,6 @@ async function transcribe(
   }
   const { ops: written } = hum.transcribeOps(doc, op, samples, sampleRate)
   if (!written.length) throw refuse(`No melody was heard in ${basename(input)}.`)
-  // one op to the caller: the ops it stands for land together or not at all, whatever the
-  // mode, and a refusal names the caller's op
-  const tried = applyMusicOps(doc, written)
-  if ('failure' in tried) throw refuse(tried.failure.error)
   return written
 }
 

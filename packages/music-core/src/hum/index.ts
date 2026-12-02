@@ -74,14 +74,17 @@ function majorTonic(key: string): number | undefined {
   return chroma === undefined ? undefined : (chroma + (info.mode === 'minor' ? 3 : 0)) % 12
 }
 
+/** A meter a take can be written in: whole beats of a power-of-two note (Record checks it first). */
+export const writableTimeSig = ([beats, unit]: TimeSig): boolean =>
+  Number.isInteger(beats) && beats >= 1 && [1, 2, 4, 8, 16, 32].includes(unit)
+
 /** Write what was heard with the preview's options (steps 5 to 7): quick, any number of times. */
 export function writeHum(
   heard: Pick<Heard, 'notes'> & Partial<Heard>,
   options: HumOptions,
 ): HumResult {
-  const [beats, unit] = options.timeSig
-  if (!(Number.isInteger(beats) && beats >= 1 && [1, 2, 4, 8, 16, 32].includes(unit)))
-    throw new RangeError(`${beats}/${unit} is not a time signature.`)
+  if (!writableTimeSig(options.timeSig))
+    throw new RangeError(`${options.timeSig.join('/')} is not a time signature.`)
   const grid = options.grid ?? 8
   // with the metronome, sound in the count-in (a reference pitch) is no part of the melody:
   // what quantisation would drop must not sway the key or the snapping either

@@ -48,6 +48,21 @@ describe('flac', () => {
     // cut inside the metadata, and inside a frame: an error, never a hang
     expect(() => decodeFlac(file.slice(0, 30))).toThrow()
     expect(() => decodeFlac(file.slice(0, file.length - 10))).toThrow()
+    // the same cuts of the stream with no length: never a shorter recording
+    expect(() => decodeFlac(streamed.slice(0, 30))).toThrow()
+    expect(() => decodeFlac(streamed.slice(0, 40))).toThrow(/metadata/)
+    expect(() => decodeFlac(streamed.slice(0, streamed.length - 1))).toThrow()
+    expect(() => decodeFlac(streamed.slice(0, streamed.length - 10))).toThrow()
+  })
+
+  it('a FLAC longer than the limit is refused before its samples are held', () => {
+    const file = encodeFlacFile([new Float32Array(RATE * 3)], RATE, 16)
+    expect(() => decodeFlac(file, { maxSeconds: 2 })).toThrow(/longer than 2 s/)
+    const streamed = file.slice()
+    streamed[21] = streamed[21]! & 0xf0
+    streamed.fill(0, 22, 26)
+    expect(() => decodeFlac(streamed, { maxSeconds: 2 })).toThrow(/longer than 2 s/)
+    expect(decodeFlac(file, { maxSeconds: 3 }).info.total).toBe(RATE * 3)
   })
 
   it('a FLAC decodes to the same samples', () => {

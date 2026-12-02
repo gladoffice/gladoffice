@@ -75,9 +75,20 @@ it('Record melody ends a take at its limit in the capture, with no frames drawn'
   expect(context.closed).toBe(true)
   expect(take.position().seconds).toBe(MAX_TAKE_SECONDS)
   const audio = take.stop()
-  expect(audio.samples.length / RATE).toBeLessThan(MAX_TAKE_SECONDS + 2.2 + 1)
-  // the lead (0.2 s) and one bar at 120 BPM after the first captured sample
-  expect(audio.downbeat).toBeCloseTo(2.2, 3)
+  // one second of the count-in, then the take up to its limit, not a sample more
+  expect(audio.downbeat).toBeCloseTo(1, 3)
+  expect(audio.samples.length / RATE).toBeCloseTo(1 + MAX_TAKE_SECONDS, 3)
+})
+
+it('Record melody keeps a long count-in out of the take', async () => {
+  // two bars of 12/4 at 20 BPM: 72 s of count-in
+  const take = await startHumTake({ bpm: 20, timeSig: [12, 4], countIn: 2 })
+  const context = FakeContext.last
+  const blocks = Math.ceil(((72.2 + 110) * RATE) / BLOCK)
+  for (let i = 0; i < blocks; i++) context.feed()
+  const audio = take.stop()
+  expect(audio.downbeat).toBeCloseTo(1, 3)
+  expect(audio.samples.length / RATE).toBeLessThan(1 + 111)
 })
 
 it('Record melody releases the microphone when the take cannot be set up', async () => {
@@ -88,5 +99,7 @@ it('Record melody releases the microphone when the take cannot be set up', async
   // a tempo the metronome cannot click never opens the microphone
   mic.open.mockClear()
   await expect(startHumTake({ bpm: 0, timeSig: [4, 4], countIn: 1 })).rejects.toThrow(RangeError)
+  // nor a meter the take could not be written in
+  await expect(startHumTake({ bpm: 120, timeSig: [4, 3], countIn: 1 })).rejects.toThrow(RangeError)
   expect(mic.open).not.toHaveBeenCalled()
 })

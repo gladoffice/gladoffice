@@ -89,7 +89,7 @@ export interface Arrangement {
 }
 
 /** a drum step: a 16th */
-const STEP_BEATS = 0.25
+export const STEP_BEATS = 0.25
 
 /**
  * The bars of a section in play order, repeats, voltas and D.C./D.S. written out

@@ -54,15 +54,23 @@ export interface OpenedAudio {
 const isFlac = (bytes: Uint8Array) =>
   bytes[0] === 0x66 && bytes[1] === 0x4c && bytes[2] === 0x61 && bytes[3] === 0x43
 
-/** The samples of a sound file: WAV and FLAC here, the rest in the local browser. */
+/** a WAV or FLAC by its first bytes (12 are enough): what `decodeAudioFile` reads in Node */
+export const isLosslessAudio = (head: Uint8Array): boolean => isWav(head) || isFlac(head)
+
+/**
+ * The samples of a sound file: WAV and FLAC here, the rest in the local browser. A FLAC
+ * longer than `maxSeconds` is refused before its samples are held (it compresses silence
+ * far below its decoded size).
+ */
 export async function decodeAudioFile(
   bytes: Uint8Array,
   file: string,
   env?: NodeJS.ProcessEnv,
+  { maxSeconds }: { maxSeconds?: number } = {},
 ): Promise<{ channels: Channels; sampleRate: number; bits: 16 | 24; format: AudioFileFormat }> {
   if (isWav(bytes) || isFlac(bytes)) {
     try {
-      const decoded = isWav(bytes) ? readWav(bytes) : readFlac(bytes)
+      const decoded = isWav(bytes) ? readWav(bytes) : readFlac(bytes, { maxSeconds })
       return {
         channels: decoded.channels,
         sampleRate: decoded.sampleRate,
