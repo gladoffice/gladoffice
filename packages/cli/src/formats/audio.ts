@@ -55,7 +55,7 @@ const isFlac = (bytes: Uint8Array) =>
   bytes[0] === 0x66 && bytes[1] === 0x4c && bytes[2] === 0x61 && bytes[3] === 0x43
 
 /** The samples of a sound file: WAV and FLAC here, the rest in the local browser. */
-async function decodeAudioFile(
+export async function decodeAudioFile(
   bytes: Uint8Array,
   file: string,
   env?: NodeJS.ProcessEnv,

@@ -9,7 +9,7 @@ import { ODE, synthHum, type Hum, type HumVoice, type MelodyNote } from './synth
 
 /** Share of the truly voiced frames whose detected pitch is within `cents`. */
 function framePitchAccuracy(hum: Hum, result: HumResult, cents = 50): number {
-  const track = result.track
+  const track = result.track!
   let hit = 0
   let all = 0
   for (let i = 0; i < hum.truth.length; i++) {

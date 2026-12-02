@@ -45,7 +45,7 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
   {
     name: 'clipboard',
     summary: 'pasting clipboard payloads, deleting ranges and bars (cut = copy + delete)',
-    ops: ['paste', 'deleteNotes', 'clearBars'],
+    ops: ['paste', 'deleteNotes', 'clearBars', 'transcribeAudio'],
   },
   {
     name: 'harmony',
@@ -95,6 +95,9 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
 
 const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
   importScore: ['{"op":"importScore","file":"attachment:0"}'],
+  transcribeAudio: [
+    '{"op":"transcribeAudio","file":"hum.wav","section":"a","bar":1,"track":"melody","toKey":true}',
+  ],
   setBarNotes: [
     '{"op":"setBarNotes","section":"a","bar":1,"notes":"G4/4;mf B4/4 D5/4 B4/4 | C5/2. r/4 | E5/8;(1 D5/8;1) C5+E5/4~ C5+E5/2 | E5/8;3:2/8 D5/8 C5/8 B4/4 r/2 v2: G4/1"}',
     '{"op":"setBarNotes","section":"a","bar":3,"track":"melody","voice":2,"notes":"C4/2 G3/2"}',
@@ -171,6 +174,16 @@ export function scoreImportFile(ops: unknown[]): string | undefined {
   const op = normalizeOp(opAliasIndex(musicOpCatalogBody().ops), ops[0])
   if ((op as { op?: unknown } | null)?.op !== 'importScore') return
   return OP_SCHEMAS.importScore.safeParse(op).data?.file
+}
+
+/** A validated standalone transcribeAudio op, for the host to read its file and resolve. */
+export function audioTranscribeOp(
+  ops: unknown[],
+): Extract<MusicOp, { op: 'transcribeAudio' }> | undefined {
+  if (ops.length !== 1) return
+  const op = normalizeOp(opAliasIndex(musicOpCatalogBody().ops), ops[0])
+  if ((op as { op?: unknown } | null)?.op !== 'transcribeAudio') return
+  return OP_SCHEMAS.transcribeAudio.safeParse(op).data
 }
 
 export const usageOf = (name: MusicOpName) => `Usage: ${name} ${signatureOf(opSchemaJson(name))}`

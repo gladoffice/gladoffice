@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { canOpenMicrophone } from '@gladoffice/platform/microphone'
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import FileMenu, { type FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
@@ -115,6 +116,11 @@
   // the one AI mark (docs/spec/ai.md, AI mark), loaded with the AI button, which shows only
   // once a provider is configured: not in Music's first open
   const aiMark = lazyPart(() => import('@gladoffice/ui/svelte/AiMark.svelte'))
+  // Record melody (docs/spec/music/hum.md): shown where a microphone can be opened, its
+  // dialog and analysis loaded on the first press
+  const canHum = canOpenMicrophone() && typeof AudioContext !== 'undefined'
+  const humRecord = lazyPart(() => import('./hum/HumRecord.svelte'))
+  let humAt = $state<{ x: number; y: number } | null>(null)
 
   const fileItems: FileMenuItem[] = $derived([
     {
@@ -394,6 +400,39 @@
       <option value="1">{t('countInOne')}</option>
       <option value="2">{t('countInTwo')}</option>
     </select>
+    {#if canHum}
+      <button
+        type="button"
+        class="music-tool music-record-melody"
+        data-command="music.recordMelody"
+        aria-expanded={!!humAt}
+        aria-label={t('recordMelody')}
+        title={t('recordMelodyTooltip')}
+        disabled={!editable}
+        onclick={(event) => {
+          const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
+          if (player.playing) player.pause()
+          humAt = humAt ? null : { x: box.left, y: box.bottom }
+        }}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path
+            d="M8 1.5a2 2 0 0 0-2 2V8a2 2 0 0 0 4 0V3.5a2 2 0 0 0-2-2zM4 7.5a4 4 0 0 0 8 0M8 11.5v3"
+          /></svg
+        >
+        <span class="music-tool-label">{t('recordMelody')}</span>
+      </button>
+      {#if humAt && humRecord.need()}
+        <humRecord.component
+          {controller}
+          {t}
+          {lang}
+          countIn={metronome.countIn}
+          at={humAt}
+          onClose={() => (humAt = null)}
+        />
+      {/if}
+    {/if}
     <label class="music-tempo" title={t('tempo')}>
       <span>{t('bpm')}</span>
       <input

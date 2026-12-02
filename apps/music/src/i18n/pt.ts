@@ -241,6 +241,8 @@ export default {
   countInOff: 'Sem contagem inicial',
   countInOne: 'Contagem inicial de 1 compasso',
   countInTwo: 'Contagem inicial de 2 compassos',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Teclado de piano',

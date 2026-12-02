@@ -22,6 +22,7 @@ import {
 } from '../formats/music'
 import {
   arrange,
+  audioTranscribeOp,
   importAbc,
   secondsAt,
   scoreText,
@@ -190,6 +191,9 @@ async function apply(
     )
   const importFile = scoreImportFile(ops)
   const { path, doc } = load(file, ctx)
+  // a transcribeAudio op stands for the ops of the melody it hears (music/hum.md)
+  const sung = ops.findIndex((op) => (op as { op?: unknown } | null)?.op === 'transcribeAudio')
+  if (sung >= 0) ops.splice(0, ops.length, ...(await transcribe(doc, ops, sung, ctx, suggest)))
   const film = await import('./music-film')
   const batch = await runApplyBatch(
     args,
@@ -263,6 +267,53 @@ async function apply(
       hint: 'run `gladoffice music read` to confirm, `gladoffice music render` to hear it',
     },
   })
+}
+
+/**
+ * The ops a `transcribeAudio` op stands for: its audio file decoded (WAV and FLAC here, MP3
+ * and the rest in the local browser), mixed to mono and heard (docs/spec/music/hum.md, Agent
+ * and command line). Refused when it is not alone or no melody is heard.
+ */
+async function transcribe(
+  doc: MusicDoc,
+  ops: unknown[],
+  index: number,
+  ctx: CommandContext,
+  suggest: (f: OpFailure) => string,
+): Promise<unknown[]> {
+  const refuse = (message: string) =>
+    rejectedBatch(
+      [{ index, op: 'transcribeAudio', code: 'op_rejected', message }],
+      ops.length,
+      suggest,
+    )
+  const op = audioTranscribeOp(ops)
+  if (!op) {
+    // alone and valid it is resolved here; an invalid one gets the op's own refusal
+    const r = ops.length === 1 ? applyMusicOps(doc, ops) : undefined
+    throw refuse(
+      r && 'failure' in r ? r.failure.error : 'Send transcribeAudio alone with an audio file.',
+    )
+  }
+  const input = resolveInput(op.file, ctx)
+  let samples: Float32Array
+  let sampleRate: number
+  try {
+    const { decodeAudioFile } = await import('../formats/audio')
+    const decoded = await decodeAudioFile(readInput(input), input, ctx.env)
+    sampleRate = decoded.sampleRate
+    const channels = decoded.channels
+    samples = new Float32Array(channels[0]?.length ?? 0)
+    for (const channel of channels)
+      for (let i = 0; i < samples.length; i++)
+        samples[i] = samples[i]! + channel[i]! / channels.length
+  } catch (error) {
+    throw refuse(error instanceof Error ? error.message : String(error))
+  }
+  const { transcribeOps } = await import('@gladoffice/music-core/hum')
+  const { ops: written } = transcribeOps(doc, op, samples, sampleRate)
+  if (!written.length) throw refuse(`No melody was heard in ${basename(input)}.`)
+  return written
 }
 
 function check(file: string | undefined, ctx: CommandContext): CommandResult {

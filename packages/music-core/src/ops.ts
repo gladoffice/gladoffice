@@ -21,12 +21,15 @@ import { applyEditOp } from './ops/apply-edits'
 import { setBarNotes } from './ops/apply-bar-notes'
 export { MUSIC_OP_NAMES } from './ops/schemas'
 export type { MusicOpName, MusicOp } from './ops/schemas'
-export { musicOpCatalogBody, scoreImportFile, usageOf } from './ops/catalog'
+export { audioTranscribeOp, musicOpCatalogBody, scoreImportFile, usageOf } from './ops/catalog'
 export { parseDuration, describeDuration, nudgePitch, chordNote } from './ops/helpers'
 
 // ── applying ──────────────────────────────────────────────────────────
 
-function applyOne(doc: MusicDoc, op: Exclude<MusicOp, { op: 'importScore' }>): string {
+function applyOne(
+  doc: MusicDoc,
+  op: Exclude<MusicOp, { op: 'importScore' | 'transcribeAudio' }>,
+): string {
   switch (op.op) {
     case 'setBarNotes':
       return setBarNotes(doc, op)
@@ -103,6 +106,8 @@ export function applyMusicOps(
           ],
         }
       }
+      if (op.op === 'transcribeAudio')
+        throw new OpError('Send transcribeAudio alone with an audio file.', 'op_rejected')
       const sigs = barSigs(copy)
       summary.push(applyOne(copy, op))
       refillChanged(copy, sigs)

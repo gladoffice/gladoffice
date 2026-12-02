@@ -42,6 +42,7 @@
     "./zip-head": "./src/zip-head.ts",
     "./package-folder": "./src/package-folder.ts",
     "./mobile": "./src/mobile.ts",
+    "./microphone": "./src/microphone.ts",
     "./local-pref": "./src/local-pref.ts",
     "./yield-to-main": "./src/yield-to-main.ts",
     "./worker-task": "./src/worker-task.ts",

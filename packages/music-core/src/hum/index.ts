@@ -14,15 +14,20 @@ import {
   type TimeSig,
 } from '../model'
 import { parseKey } from '../theory'
+import type { MusicOp } from '../ops/schemas'
+import { humInsertOps, humSetting } from './insert'
+import { hearHum, type Heard } from './hear'
 import { estimateKey, keyDistance, snapToScale } from './key'
-import { segmentNotes, type HumNote } from './notes'
-import { trackPitch, type PitchTrack } from './pitch'
+import type { HumNote } from './notes'
+import type { PitchTrack } from './pitch'
 import { estimateBeat, quantizeFree, quantizeToClicks, toBars, type QuantNote } from './quantize'
 
+export { hearHum, type Heard } from './hear'
 export { estimateKey } from './key'
-export { segmentNotes, type HumNote } from './notes'
-export { trackPitch, type PitchTrack } from './pitch'
-export { estimateBeat, toBars, type QuantNote } from './quantize'
+export type { HumNote } from './notes'
+export type { PitchTrack } from './pitch'
+export type { QuantNote } from './quantize'
+export { humInsertOps, humSetting, type HumTarget } from './insert'
 
 export interface HumOptions {
   /** quarter notes per minute; with no `downbeat` only the starting guess */
@@ -57,7 +62,8 @@ export interface HumResult {
   keyScore: number
   /** the tempo heard (the metronome's when one played) */
   bpm: number
-  track: PitchTrack
+  /** the pitch track, when the result was heard here (not across a Worker) */
+  track?: PitchTrack
 }
 
 /** The pitch class of a key's relative major tonic, so minor and major keys compare by signature. */
@@ -68,15 +74,14 @@ function majorTonic(key: string): number | undefined {
   return chroma === undefined ? undefined : (chroma + (info.mode === 'minor' ? 3 : 0)) % 12
 }
 
-export function transcribeHum(
-  samples: Float32Array,
-  sampleRate: number,
+/** Write what was heard with the preview's options (steps 5 to 7): quick, any number of times. */
+export function writeHum(
+  heard: Pick<Heard, 'notes'> & Partial<Heard>,
   options: HumOptions,
 ): HumResult {
   const grid = options.grid ?? 8
-  const track = trackPitch(samples, sampleRate)
-  const heard = segmentNotes(track)
-  const estimate = estimateKey(heard.map((n) => ({ ...n, pitch: n.midi + n.cents / 100 })))
+  const sung = heard.notes.map((n) => ({ ...n }))
+  const estimate = estimateKey(sung.map((n) => ({ ...n, pitch: n.midi + n.cents / 100 })))
   const given = options.key ? parseKey(options.key) : undefined
   const sungKey = given ? options.key! : estimate.key
   const keyScore = given ? 1 : estimate.score
@@ -85,11 +90,11 @@ export function transcribeHum(
     const mode = given ? given.mode : estimate.mode
     const offset = given ? 0 : estimate.offset
     const snapped = snapToScale(
-      heard.map((n) => ({ start: n.start, pitch: n.midi + n.cents / 100 - offset })),
+      sung.map((n) => ({ start: n.start, pitch: n.midi + n.cents / 100 - offset })),
       tonic,
       mode,
     )
-    heard.forEach((n, i) => {
+    sung.forEach((n, i) => {
       n.cents = Math.round((n.midi + n.cents / 100 - snapped[i]!) * 100)
       n.midi = snapped[i]!
     })
@@ -104,7 +109,7 @@ export function transcribeHum(
       key = options.toKey
     }
   }
-  const notes = heard.map((n) => ({ ...n, midi: Math.max(0, Math.min(127, n.midi + shift)) }))
+  const notes = sung.map((n) => ({ ...n, midi: Math.max(0, Math.min(127, n.midi + shift)) }))
   let quantized: QuantNote[]
   let bpm: number
   let pickup = 0
@@ -127,7 +132,41 @@ export function transcribeHum(
     sungKey,
     keyScore,
     bpm,
-    track,
+    ...(heard.track ? { track: heard.track } : {}),
+  }
+}
+
+/** Hear and write in one go (the command line, tests). */
+export const transcribeHum = (
+  samples: Float32Array,
+  sampleRate: number,
+  options: HumOptions,
+): HumResult => writeHum(hearHum(samples, sampleRate), options)
+
+/**
+ * The ops a `transcribeAudio` op stands for, once the host has decoded its file to mono
+ * PCM (docs/spec/music/hum.md › Agent and command line). No ops: no melody was heard.
+ */
+export function transcribeOps(
+  doc: MusicDoc,
+  op: Extract<MusicOp, { op: 'transcribeAudio' }>,
+  samples: Float32Array,
+  sampleRate: number,
+): { ops: object[]; result: HumResult } {
+  const track = op.track ?? doc.tracks.find((t) => t.kind === 'notes')?.id ?? ''
+  const setting = humSetting(doc, op)
+  const result = transcribeHum(samples, sampleRate, {
+    timeSig: setting.timeSig,
+    ...(op.bpm ? { bpm: op.bpm } : {}),
+    ...(op.bpm && op.downbeat !== undefined ? { downbeat: op.downbeat } : {}),
+    grid: op.grid ?? 8,
+    octave: op.octave ?? 0,
+    ...(op.toKey ? { toKey: setting.key } : {}),
+    inKey: !op.asSung,
+  })
+  return {
+    ops: humInsertOps(doc, result.bars, { section: op.section, bar: op.bar, track }),
+    result,
   }
 }
 

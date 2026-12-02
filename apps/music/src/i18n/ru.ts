@@ -239,6 +239,8 @@ export default {
   countInOff: 'Без вступительного счёта',
   countInOne: 'Счёт в 1 такт',
   countInTwo: 'Счёт в 2 такта',
+  recordMelody: 'Record melody',
+  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Клавиатура фортепиано',
