@@ -863,8 +863,14 @@ use; when the path builders lived in `shape-clip`, the whole `shapes` chunk ente
 open and took it about 600 B over its cap (build 11). The Ask AI popover
 (`web-svelte/AiAskPopover.svelte`) leaves the opening too: it loads as a lazy part of
 `docs-panels.ts`, only once an AI provider is configured. The idle preload skips the popover
-and its AI mark. The context menu loads on its first right-click or menu key, with the mark
-only when its AI commands are shown. `docsOnUse` keeps the menu, the Ask AI popover,
+and its AI mark. The context menu leaves the opening too (owner, 2026-12-02): it is in Docs'
+idle tier (`likelyAfterOpen`), fetched once the opened page is idle, so the first right-click
+is normally instant; a right-click or menu key before that loads it on use, and a failed load
+shows no menu and is tried again on the next right-click. Its AI mark loads only when its AI
+commands are shown. Tests (`apps/docs/tests/docs-lazy-dialogs.test.ts`): `a right-click before
+the idle prefetch finishes still opens the menu`, `after the idle prefetch the menu opens at
+once, with no further fetch (offline)`, `a failed menu load shows no broken menu and the next
+right-click tries again`. `docsOnUse` keeps the menu, the Ask AI popover,
 `shape-clip` and `shape-library` out of Docs' first open.
 
 Tests: `apps/web/tests/shared-helpers.test.ts`: `the shape path builders join the preset

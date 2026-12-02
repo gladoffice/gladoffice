@@ -755,6 +755,10 @@ export const kindBuild = {
         module: /\/node_modules\/@noble\/hashes\/sha2\.js$/,
         why: 'SHA-256 for every Save that changes the file (new picture names and drawing ids)',
       },
+      {
+        module: /\/apps\/docs\/src\/web-svelte\/ContextMenu\.svelte$/,
+        why: 'the right-click menu (docs-dialogs.ts), so the first right-click is normally instant; one before the idle fetch loads it on use',
+      },
     ],
     onUseAfterOpen: [
       {
