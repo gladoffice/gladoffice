@@ -297,9 +297,10 @@ fn a_csv_session_reads_like_its_own_package() {
 }
 
 #[test]
-fn a_csv_field_past_excels_cell_limit_reads_as_its_reopened_package() {
-    let long = "a".repeat(32_767);
-    let csv = format!("{long}Z\n");
+fn a_csv_field_past_excels_cell_limit_is_kept_whole() {
+    // a CSV saved in place writes every cell back: an untouched cell must keep its text
+    let long = format!("{}Z", "a".repeat(32_767));
+    let csv = format!("{long}\n");
     let mut sessions = WorkbookSessions::new();
     let opened = sessions
         .open_csv(csv.as_bytes(), skeleton(), "long.xlsx", None, "en", None)
@@ -308,18 +309,8 @@ fn a_csv_field_past_excels_cell_limit_reads_as_its_reopened_package() {
     let direct = read_all(&mut sessions, &opened.metadata.session_id, sheet);
     assert!(
         direct.contains(&format!(r#""value":"{long}""#)),
-        "the cut text"
+        "the whole text"
     );
-    assert!(!direct.contains('Z'));
-    let reopened = sessions
-        .open_bytes(opened.bytes.to_vec(), "long.xlsx", "en", None)
-        .unwrap();
-    let parsed = read_all(
-        &mut sessions,
-        &reopened.session_id,
-        reopened.metadata_sheet(),
-    );
-    assert_eq!(direct, parsed);
 }
 
 #[test]

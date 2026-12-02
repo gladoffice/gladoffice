@@ -480,13 +480,9 @@ fn build_sheet(text: &str, delimiter: char) -> Result<CsvSheet, SidecarError> {
                 column,
                 value: Some(match numeric_value(field) {
                     Some(number) => CellValue::Number(number),
-                    None => {
-                        // Excel's cell limit, as the workbook reader keeps it on reopen
-                        let mut text = field.to_owned();
-                        let mut room = crate::workbook::MAX_CELL_TEXT_UNITS;
-                        crate::workbook::cut_to_utf16_units(&mut text, &mut room);
-                        CellValue::String(text.into())
-                    }
+                    // kept whole: a CSV saved in place must not lose text from cells the
+                    // user never edited (no cut to Excel's cell limit here)
+                    None => CellValue::String(field.into()),
                 }),
                 formula: None,
                 array_ref: None,
