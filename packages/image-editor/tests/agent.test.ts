@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's AI (docs/spec/image-editor.md, AI): image_read, image_apply and the
 // guide, from the same op catalogue, without a browser; and the Image tab's agent surface.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { agentUpscale } from '../src/agent/cut-out'
 import { ADJUSTMENTS } from '../src/adjust/registry'
 import { PictureDoc } from '../src/doc'
 import { applyImageOps, imageOpCatalogBody, imageOps, readImage, type ApplyEnv } from '../src/agent'
@@ -13,6 +14,18 @@ import { createPictureAgentSurface } from '../src/agent/surface'
 import { createLazyPictureAgentSurface } from '../src/agent/lazy'
 import { opGroupTopics, readGuide } from '@gladoffice/platform/op-catalog'
 import { at, solid } from './harness'
+
+/** the upscale model the agent's op loads (`agentUpscale`), mocked */
+const upscaleModel = vi.hoisted(() => ({
+  answer: async (): Promise<unknown> => null,
+  signal: undefined as AbortSignal | undefined,
+}))
+vi.mock('@gladoffice/cutout/upscale', () => ({
+  upscale: (_p: unknown, _scale: number, opts: { signal?: AbortSignal }) => {
+    upscaleModel.signal = opts.signal
+    return upscaleModel.answer()
+  },
+}))
 
 /** a 40 × 30 picture: red left half, blue right half */
 function picture(): PictureDoc {
@@ -524,7 +537,7 @@ describe('transparency and masks through the agent', () => {
     expect([doc.width, doc.height]).toEqual([80, 60])
     expect(at(doc.layers[0]!.pixels, 79, 0)).toEqual([0, 0, 255, 255])
     // the step is named by the late string (English without the user's language)
-    expect(doc.history.steps.map((s) => `${s.prefix}: ${s.label}`)).toEqual(['AI: AI Upscale'])
+    expect(doc.history.steps.map((s) => `${s.prefix}: ${s.label}`)).toEqual(['AI: Smart Upscale'])
     // 4096 px a side at most: 320 at 4× is 1280, again 5120: rejected, and the batch with it
     await ok(doc, [{ op: 'upscale', scale: 4 }], env)
     expect([doc.width, doc.height]).toEqual([320, 240])
@@ -543,7 +556,44 @@ describe('transparency and masks through the agent', () => {
     // keep size: the same size, one step named Enhance
     await ok(doc, [{ op: 'upscale', scale: 1 }], env)
     expect([doc.width, doc.height]).toEqual([320, 240])
-    expect(doc.history.steps.at(-1)!.label).toBe('AI Enhance')
+    expect(doc.history.steps.at(-1)!.label).toBe('Smart Enhance')
+  })
+
+  it("upscale's scale is 1, 2 or 4 in the schema, and 3 is refused before the batch runs", async () => {
+    const def = imageOpCatalogBody().ops.find((o) => o.op === 'upscale')!
+    expect(JSON.stringify(def)).toContain('[1,2,4]')
+    const doc = picture()
+    const upscale = vi.fn()
+    const rejected = await applyImageOps(
+      doc,
+      [
+        { op: 'flip', direction: 'horizontal' },
+        { op: 'upscale', scale: 3 },
+      ],
+      { upscale },
+    )
+    expect(rejected).toMatchObject({ failure: { index: 1, op: 'upscale' } })
+    expect('failure' in rejected && rejected.failure.error).toMatch(/expected one of 1, 2, 4/)
+    expect(upscale).not.toHaveBeenCalled()
+    expect(doc.history.size).toBe(0)
+  })
+
+  it('an agent upscale the run stopped while it ran commits nothing', async () => {
+    const stop = new AbortController()
+    upscaleModel.answer = async () => {
+      stop.abort()
+      return solid(80, 60, [0, 255, 0, 255])
+    }
+    const doc = picture()
+    // the stop reaches the run as a cancellation; the batch rolls back
+    await expect(
+      applyImageOps(doc, [{ op: 'upscale', scale: 2 }], {
+        upscale: (p, scale) => agentUpscale(p, scale, stop.signal),
+      }),
+    ).rejects.toMatchObject({ name: 'AbortError' })
+    expect(upscaleModel.signal).toBe(stop.signal)
+    expect([doc.width, doc.height]).toEqual([40, 30])
+    expect(doc.history.size).toBe(0)
   })
 })
 

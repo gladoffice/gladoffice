@@ -44,12 +44,12 @@
     {/each}
     {#if ed.flyout.group.group.id === 'crop'}
       <!-- a one-shot command after Crop, under a separator; never the group's shown tool
-           (AI Upscale & Enhance; its name is a late string) -->
+           (Smart Upscale & Enhance; its name is a late string) -->
       <div role="separator"></div>
       <button
         type="button"
         role="menuitem"
-        disabled={ed.busy || !!ed.doc.layer.kind}
+        disabled={ed.busy || !!ed.doc.layers[ed.doc.active]?.kind}
         onclick={() => {
           closePopups(ed)
           void import('../size/upscale-command').then((m) => m.upscalePicture(ed))
@@ -63,11 +63,15 @@
         ></button
       >
     {/if}
-    <!-- the group's keys once, not on every row (Tool rail) -->
+    <!-- the group's keys once, not on every row (Tool rail); ⇧ and the letter only where
+         there is a next tool (Crop's flyout has one tool and a command) -->
     <div class="pe-flyout-keys" role="none" data-pe-flyout-keys>
-      <kbd>{ed.flyout.group.group.letter}</kbd> ·
-      <kbd>{platformShortcuts(`⇧${ed.flyout.group.group.letter}`, ed.code)}</kbd>
-      {ed.t('toolNext')}
+      <kbd>{ed.flyout.group.group.letter}</kbd>
+      {#if ed.flyout.group.tools.length > 1}
+        ·
+        <kbd>{platformShortcuts(`⇧${ed.flyout.group.group.letter}`, ed.code)}</kbd>
+        {ed.t('toolNext')}
+      {/if}
     </div>
   </div>
 {/if}

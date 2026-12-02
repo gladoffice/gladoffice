@@ -1,34 +1,77 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// AI Upscale & Enhance (docs/spec/image-editor.md, AI Upscale & Enhance): the dialog (mocked here)
-// hands back the model's result, which goes into the picture as one undo step.
+// Smart Upscale & Enhance (docs/spec/image-editor.md, Smart Upscale & Enhance): the dialog and
+// the model are mocked here; Apply starts the job in the background, and its result goes into
+// the picture as it then is, in one undo step.
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeLayer, PictureDoc } from '../src/doc'
 import { select } from '../src/packs/select'
-import { size } from '../src/packs/size'
 import { blank, type Pixels } from '../src/pixels'
 import { at, clickMenu, found, mountEditor, stubBrowser } from './harness'
 
-/** what the mocked dialog was given and answers: the layer's colours at `scale`, all green */
+/** what the mocked dialog was given and answers (null: Cancel); `open` keeps it open */
 const dialog = vi.hoisted(() => ({
   scale: 2 as 1 | 2 | 4,
   given: null as { width: number; height: number; maxSide: number } | null,
+  open: null as null | ((target: HTMLElement) => Promise<void>),
 }))
 vi.mock('@gladoffice/cutout/upscale-dialog', () => ({
-  openUpscale: async (o: { pixels: Pixels; maxSide: number }) => {
+  openUpscale: async (o: { pixels: Pixels; maxSide: number; target: HTMLElement }) => {
     dialog.given = { width: o.pixels.width, height: o.pixels.height, maxSide: o.maxSide }
-    const width = o.pixels.width * dialog.scale
-    const height = o.pixels.height * dialog.scale
+    if (dialog.open) await dialog.open(o.target)
+    return { scale: dialog.scale, estimateMs: 120_000 }
+  },
+}))
+
+/**
+ * the mocked model: two tiles; the colours all green, the picture's own alpha (nearest);
+ * with `hold`, it waits after its first tile until `release()` or its signal
+ */
+const model = vi.hoisted(() => ({
+  hold: false,
+  release: () => {},
+  signals: [] as (AbortSignal | undefined)[],
+}))
+vi.mock('@gladoffice/cutout/upscale', () => ({
+  jobTexts: async () => ({
+    progress: (done: number, total: number, left?: number) =>
+      `Upscaling… ${done} of ${total}${left === undefined ? '' : ', about 2 min left'}`,
+    closeStops: 'Smart Upscale & Enhance is still running.',
+    failed: () => 'Upscale does not work on this device.',
+  }),
+  upscale: async (
+    p: Pixels,
+    scale: number,
+    opts: { onTiles?(done: number, total: number): void; signal?: AbortSignal },
+  ) => {
+    model.signals.push(opts.signal)
+    opts.onTiles?.(0, 2)
+    opts.onTiles?.(1, 2)
+    if (model.hold)
+      await new Promise<void>((resolve, reject) => {
+        model.release = resolve
+        opts.signal?.addEventListener('abort', () => reject(opts.signal!.reason))
+      })
+    opts.onTiles?.(2, 2)
+    const width = p.width * scale
+    const height = p.height * scale
     const data = new Uint8ClampedArray(width * height * 4)
-    for (let i = 0; i < data.length; i += 4) data.set([0, 255, 0, 255], i)
-    return { scale: dialog.scale, pixels: { width, height, data } }
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        const alpha = p.data[(Math.floor(y / scale) * p.width + Math.floor(x / scale)) * 4 + 3]!
+        data.set([0, 255, 0, alpha], (y * width + x) * 4)
+      }
+    return { width, height, data, ms: 10 }
   },
 }))
 
 beforeEach(() => {
   stubBrowser()
   dialog.given = null
+  dialog.open = null
+  model.hold = false
+  model.signals = []
 })
 afterEach(() => {
   document.body.innerHTML = ''
@@ -54,21 +97,22 @@ async function upscaleFromMenu($: (s: string) => Element | null) {
   await clickMenu($, 'image')
   await fireEvent.click(await found($, '[data-pe-command-upscale]'))
 }
+/** the command and the dialog load on use */
+const slow = { timeout: 10_000 }
 
-describe('AI Upscale & Enhance', () => {
+describe('Smart Upscale & Enhance', () => {
   it('upscaling 2x resizes every layer and replaces the active one in one undo step', async () => {
     dialog.scale = 2
     const doc = picture()
     const before = doc.layers.map((l) => [...l.pixels.data])
-    const { $ } = mountEditor({ doc, packs: [size] })
+    const { $ } = mountEditor({ doc })
     await upscaleFromMenu($)
-    // the command and the dialog load on use
-    await waitFor(() => expect(doc.width).toBe(8), { timeout: 10_000 })
+    await waitFor(() => expect(doc.width).toBe(8), slow)
     expect(dialog.given).toEqual({ width: 4, height: 3, maxSide: 4096 })
     expect([doc.width, doc.height]).toEqual([8, 6])
     // the step is named by the late string, in the user's language (English here)
-    expect(doc.history.steps.map((s) => s.label)).toEqual(['AI Upscale'])
-    // the active layer is the model's colours with its own alpha resized
+    expect(doc.history.steps.map((s) => s.label)).toEqual(['Smart Upscale'])
+    // the active layer is the model's colours with its own alpha
     const active = doc.layers[0]!.pixels
     expect([active.width, active.height]).toEqual([8, 6])
     expect(at(active, 0, 0)).toEqual([0, 255, 0, 255])
@@ -86,10 +130,10 @@ describe('AI Upscale & Enhance', () => {
     dialog.scale = 1
     const doc = picture()
     const second = [...doc.layers[1]!.pixels.data]
-    const { $ } = mountEditor({ doc, packs: [size] })
+    const { $ } = mountEditor({ doc })
     await upscaleFromMenu($)
-    await waitFor(() => expect(doc.history.steps.length).toBe(1), { timeout: 10_000 })
-    expect(doc.history.steps.map((s) => s.label)).toEqual(['AI Enhance'])
+    await waitFor(() => expect(doc.history.steps.length).toBe(1), slow)
+    expect(doc.history.steps.map((s) => s.label)).toEqual(['Smart Enhance'])
     expect([doc.width, doc.height]).toEqual([4, 3])
     // the colours are the model's; the alpha stays the layer's
     expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([0, 255, 0, 255])
@@ -109,7 +153,7 @@ describe('AI Upscale & Enhance', () => {
       pixels: blank(0, 0),
     })
     doc.active = 2
-    const { $ } = mountEditor({ doc, packs: [select, size] })
+    const { $ } = mountEditor({ doc, packs: [select] })
     await clickMenu($, 'image')
     expect((await found<HTMLButtonElement>($, '[data-pe-command-upscale]')).disabled).toBe(true)
     await fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
@@ -120,9 +164,203 @@ describe('AI Upscale & Enhance', () => {
     await fireEvent.contextMenu(crop)
     const row = await found($, '[data-pe-flyout-command="upscale"]')
     expect(row.getAttribute('role')).toBe('menuitem')
-    expect(row.textContent).toContain('AI Upscale & Enhance…')
+    expect(row.textContent).toContain('Smart Upscale & Enhance…')
+    // Crop has no next tool: its flyout names the letter only
+    expect($('[data-pe-flyout-keys]')!.textContent).not.toContain('Next')
     await fireEvent.click(row)
-    await waitFor(() => expect(doc.width).toBe(8), { timeout: 10_000 })
+    await waitFor(() => expect(doc.width).toBe(8), slow)
     expect($('[data-pe-group="crop"]')!.getAttribute('data-pe-tool')).toBe('crop')
+  })
+
+  it('a press on Crop released on its command row runs it', async () => {
+    dialog.scale = 2
+    const doc = picture()
+    const { $ } = mountEditor({ doc, packs: [select] })
+    const crop = $('[data-pe-group="crop"]')!
+    // Crop the current group: a press opens its flyout at once (the long press loads first)
+    await fireEvent.click(crop)
+    await waitFor(() => expect(crop.getAttribute('aria-pressed')).toBe('true'))
+    // the long press is fetched after the first open (popups.ts)
+    await import('@gladoffice/ui/press-menu')
+    await fireEvent.pointerDown(crop, { button: 0, pointerId: 1 })
+    await found($, '[data-pe-flyout="crop"]')
+    // the row is off while Crop's own code loads (`busy`)
+    const row = await found<HTMLButtonElement>($, '[data-pe-flyout-command="upscale"]')
+    await waitFor(() => expect(row.disabled).toBe(false))
+    await fireEvent.pointerUp(row, { button: 0, pointerId: 1 })
+    await waitFor(() => expect(doc.width).toBe(8), slow)
+  })
+
+  it('the mask as the paint target: the layer is upscaled, never its mask', async () => {
+    dialog.scale = 1
+    const doc = picture()
+    doc.active = 1
+    doc.target = 'mask'
+    const mask = [...doc.layers[1]!.mask!.pixels.data]
+    const { $ } = mountEditor({ doc })
+    await upscaleFromMenu($)
+    await waitFor(() => expect(doc.history.steps.length).toBe(1), slow)
+    expect(at(doc.layers[1]!.pixels, 0, 0)).toEqual([0, 255, 0, 200])
+    expect([...doc.layers[1]!.mask!.pixels.data]).toEqual(mask)
+  })
+
+  it('the editor leaves its keys to the dialog while it is open', async () => {
+    const doc = picture()
+    const before = [...doc.layers[0]!.pixels.data]
+    let close = () => {}
+    dialog.open = (target) => {
+      const modal = document.createElement('div')
+      modal.setAttribute('role', 'dialog')
+      modal.setAttribute('aria-modal', 'true')
+      modal.innerHTML = '<button type="button" data-upscale-scale="2">Upscale 2×</button>'
+      target.append(modal)
+      modal.querySelector('button')!.focus()
+      return new Promise<void>((resolve) => (close = resolve))
+    }
+    dialog.scale = 1
+    const { $ } = mountEditor({ doc })
+    await upscaleFromMenu($)
+    const button = await found($, '[data-upscale-scale="2"]')
+    await fireEvent.keyDown(button, { key: 'Delete' })
+    await fireEvent.keyDown(button, { key: 'z', ctrlKey: true })
+    expect(doc.history.steps).toHaveLength(0)
+    expect([...doc.layers[0]!.pixels.data]).toEqual(before)
+    // the job it then starts ends here, so it never reaches the next test's model
+    close()
+    await waitFor(() => expect(doc.history.steps).toHaveLength(1), slow)
+  })
+
+  it('the job runs in the background with its progress and Cancel, and Escape does not stop it', async () => {
+    dialog.scale = 2
+    model.hold = true
+    const busy: (string | null)[] = []
+    const doc = picture()
+    const { $ } = mountEditor({ doc, onBusy: (message) => busy.push(message) })
+    await upscaleFromMenu($)
+    const notice = $('.pe-notice')!
+    await waitFor(
+      () => expect(notice.textContent).toBe('Upscaling… 1 of 2, about 2 min left'),
+      slow,
+    )
+    // the editor takes input meanwhile: a new layer is one step of its own
+    expect(doc.history.steps).toHaveLength(0)
+    // Escape belongs to the person's work: the job goes on
+    await fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(model.signals[0]!.aborted).toBe(false)
+    // the notice's Cancel stops it: nothing changes, the tab no longer asks
+    await fireEvent.click($('[data-pe-long-cancel]')!)
+    expect(model.signals[0]!.aborted).toBe(true)
+    await waitFor(() => expect(busy.at(-1)).toBeNull())
+    expect(busy[0]).toBe('Smart Upscale & Enhance is still running.')
+    expect([doc.width, doc.height]).toEqual([4, 3])
+    expect(doc.history.steps).toHaveLength(0)
+    expect(notice.textContent).toBe('')
+  })
+
+  it('choosing the row again while it runs joins it', async () => {
+    model.hold = true
+    const doc = picture()
+    const { $ } = mountEditor({ doc })
+    await upscaleFromMenu($)
+    await waitFor(() => expect(model.signals).toHaveLength(1), slow)
+    dialog.given = null
+    await upscaleFromMenu($)
+    // the row runs once its module is there (it is: the job uses it)
+    await import('../src/size/upscale-command')
+    await new Promise((resolve) => setTimeout(resolve))
+    await waitFor(() => expect($('.pe-notice')!.textContent).toContain('Upscaling… 1 of 2'))
+    // no second dialog and no second job
+    expect(dialog.given).toBeNull()
+    expect(model.signals).toHaveLength(1)
+    model.release()
+    await waitFor(() => expect(doc.history.steps).toHaveLength(1), slow)
+  })
+
+  it('choosing the row again while its dialog loads opens one dialog', async () => {
+    dialog.scale = 1
+    const doc = picture()
+    let opened = 0
+    let close = () => {}
+    dialog.open = () => {
+      opened++
+      return new Promise<void>((resolve) => (close = resolve))
+    }
+    const { $ } = mountEditor({ doc })
+    await upscaleFromMenu($)
+    await upscaleFromMenu($)
+    await import('../src/size/upscale-command')
+    await waitFor(() => expect(opened).toBe(1), slow)
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(opened).toBe(1)
+    close()
+    await waitFor(() => expect(doc.history.steps).toHaveLength(1), slow)
+    expect(model.signals).toHaveLength(1)
+  })
+
+  it('a layer changed meanwhile gets the result as a new layer above it in one undo step', async () => {
+    dialog.scale = 2
+    model.hold = true
+    const doc = picture()
+    const { $ } = mountEditor({ doc })
+    await upscaleFromMenu($)
+    await waitFor(() => expect(model.signals).toHaveLength(1), slow)
+    // the person paints on the layer meanwhile
+    doc.edit('brush', (p) => p.data.set([0, 0, 255, 255], 0), doc.layers[0])
+    const painted = [...doc.layers[0]!.pixels.data]
+    model.release()
+    await waitFor(() => expect(doc.history.steps).toHaveLength(2), slow)
+    expect(doc.history.steps.at(-1)!.label).toBe('Smart Upscale')
+    expect([doc.width, doc.height]).toEqual([8, 6])
+    // the painted layer is kept (resized as Image size does); the result is above it
+    expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Smart Upscale', 'Layer 2'])
+    expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([0, 0, 255, 255])
+    expect(at(doc.layers[1]!.pixels, 0, 0)).toEqual([0, 255, 0, 255])
+    // one undo: the size, the layers and the painted pixels as they were
+    doc.undo()
+    expect([doc.width, doc.height]).toEqual([4, 3])
+    expect(doc.layers).toHaveLength(2)
+    expect([...doc.layers[0]!.pixels.data]).toEqual(painted)
+  })
+
+  it('a canvas that changed size meanwhile gets the result fitted as a new layer', async () => {
+    dialog.scale = 2
+    model.hold = true
+    const doc = picture()
+    const { $ } = mountEditor({ doc })
+    await upscaleFromMenu($)
+    await waitFor(() => expect(model.signals).toHaveLength(1), slow)
+    // the person crops the picture meanwhile
+    doc.resize(2, 3, (p) => ({ ...blank(2, 3), data: p.data.slice(0, 2 * 3 * 4) }), 'crop')
+    model.release()
+    await waitFor(() => expect(doc.history.steps).toHaveLength(2), slow)
+    expect([doc.width, doc.height]).toEqual([2, 3])
+    expect(doc.layers).toHaveLength(3)
+    expect(doc.layers[1]!.name).toBe('Smart Upscale')
+    expect([doc.layers[1]!.pixels.width, doc.layers[1]!.pixels.height]).toEqual([2, 3])
+  })
+
+  it('closing the tab asks while it runs', async () => {
+    model.hold = true
+    const busy: (string | null)[] = []
+    const doc = picture()
+    const { $ } = mountEditor({ doc, onBusy: (message) => busy.push(message) })
+    await upscaleFromMenu($)
+    await waitFor(() => expect(busy).toEqual(['Smart Upscale & Enhance is still running.']), slow)
+    model.release()
+    await waitFor(() => expect(busy.at(-1)).toBeNull(), slow)
+  })
+
+  it('a text layer is rasterized in the same undo step', async () => {
+    dialog.scale = 2
+    const doc = picture()
+    const text = { value: 'Hi' } as unknown as NonNullable<(typeof doc.layers)[0]['text']>
+    doc.layers[0]!.text = text
+    const { $ } = mountEditor({ doc })
+    await upscaleFromMenu($)
+    await waitFor(() => expect(doc.width).toBe(8), slow)
+    expect(doc.history.steps).toHaveLength(1)
+    expect(doc.layers[0]!.text).toBeUndefined()
+    doc.undo()
+    expect(doc.layers[0]!.text).toBe(text)
   })
 })

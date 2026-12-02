@@ -721,7 +721,7 @@ before Zoom out and H and Z still choose them`.
 | Marquee    | M      | Rectangle select, Ellipse select                                  |
 | Lasso      | L      | Lasso, Polygonal lasso, Magnetic lasso                            |
 | Select     | W      | Select by colour                                                  |
-| Crop       | C      | Crop; AI Upscale & Enhance… (a command, below a separator)        |
+| Crop       | C      | Crop; Smart Upscale & Enhance… (a command, below a separator)     |
 | Eyedropper | I      | Colour picker                                                     |
 | Healing    | J      | Spot healing brush, Healing brush, Patch, Content-aware fill      |
 | Brush      | B      | Brush                                                             |
@@ -786,7 +786,7 @@ options bar is a slider field`.
   Layer (Rasterize layer only, owner 2026-11-23; the Layers panel's other commands could join
   it later), Filter (each pack's filters).
   **The Image menu has submenus** (owner decision, 2026-11-21; Photoshop's Image menu):
-  **Adjustments ▸** | Image size…, AI Upscale & Enhance…, Canvas size…, Fit canvas to content | **Image rotation ▸**
+  **Adjustments ▸** | Image size…, Smart Upscale & Enhance…, Canvas size…, Fit canvas to content | **Image rotation ▸**
   | Remove background…, Recognize text (OCR)… | Insert from image library… (what other
   packs add to the Image menu, after the owner's list). Adjustments holds every adjustment
   in Photoshop's order and groups: Brightness/Contrast…, Levels…, Curves… | Hue/Saturation…,
@@ -1854,11 +1854,14 @@ picture as it is`. **Its place** (owner decision, 2026-11-20): right under Canva
   rotation submenu (Menus beside File). Acceptance (`tests/image-size.test.ts`): `the Image
 menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and
 Recognize text…`.
-- **AI Upscale & Enhance…** (Image menu, in the group of the sizes right after Image size…;
-  owner decision, 2026-11-18, approved for Alpha; names owner-approved the same day, the
-  Chinese wording in the zh dictionary; search aliases upscale, enhance, super resolution,
-  sharpen, HD and their Chinese equivalents, listed in the AI op's note; the menu row is found
-  by Search commands as every menu row is): makes a low-resolution, blocky or JPEG-damaged
+- **Smart Upscale & Enhance…** (Image menu, in the group of the sizes right after Image size…;
+  owner decision, 2026-11-18, approved for Alpha; named "AI Upscale & Enhance" until the
+  owner's decision of 2026-12-02: it runs a model on the device and needs no AI provider, so,
+  like Smart fill, it carries neither the AI mark nor "AI" in its name (ai.md, AI mark); the
+  undo steps are "Smart Upscale" and "Smart Enhance". Search commands finds the menu row as
+  every menu row, and also by its English aliases, AI upscale, AI enhance, super resolution,
+  sharpen, HD and the like (`packages/ui/src/command-search/aliases/image/en.ts`); the AI op's
+  note lists them with their Chinese equivalents): makes a low-resolution, blocky or JPEG-damaged
   picture larger and sharper with Real-ESRGAN's small general model (realesr-general-x4v3,
   SRVGGNetCompact, 1.2 M parameters, BSD-3-Clause weights; the training data is DF2K and OST,
   DIV2K's terms say "academic research purpose only", accepted by the owner on 2026-11-18 with
@@ -1875,15 +1878,21 @@ Recognize text…`.
     (`ort/<hash>/`, `@gladoffice/heavy-files/ort`), so a runtime Remove background, the AI fill
     or speech downloaded serves the upscaler too. The first use downloads about 5 MB (the
     model and the WebAssembly runtime as they travel compressed; about 7 MB with the WebGPU
-    runtime); the offline cache keeps them. The desktop app carries them and downloads
+    runtime); the offline cache keeps them. The installed full web app keeps the model with
+    Remove background's and the WebAssembly runtime (`offline-plan.json`, shell.md, Install;
+    `apps/web/config/offline-plan.ts`), so it works offline before its first use there too
+    (owner decision, 2026-12-02). The desktop app carries them and downloads
     nothing (`filesInApp`, no first-use note). `packages/cutout/tools/convert-upscale.py`
     records how the weights were converted (provenance; the build does not run it).
   - **Loading** (Budgets): nothing of it is in the editor's first open. The menu row is built
     with the menu rows (`src/editor/menu-rows.ts`); the Crop flyout's row is a few lines of the
     flyout; their strings are late strings (`src/late/`: `upscaleEnhance`, `upscale`,
     `enhance`, `upscaling`). The command (`src/size/upscale-command.ts`), the dialog and its
-    strings (`@gladoffice/cutout/upscale-dialog`, the cut-out's dictionaries), the worker and the
-    model load on first use. The command, the step, the dialog, its client and the tile maths
+    strings (`@gladoffice/cutout/upscale-dialog`, the cut-out's dictionaries, which also hold the
+    background job's words: `upscaleWorking`, `upscaleProgress`, `upscaleCloseStops`), the
+    worker and the model load on first use. The first open carries only the Crop flyout's
+    arrow, the editor's yielding of its keys to another package's modal (`aria-modal`), the
+    background job's Escape rule and the tab's `onBusy` hand-over. The command, the step, the dialog, its client and the tile maths
     are one chunk, `upscale` (`apps/web/config/shared-helpers.ts`, `upscaleParts`; the AI's
     `upscale` op loads it too), and the page side it shares with Remove background (the
     cut-out's client and the channel to the worker) is one chunk, `cutout-client`. Acceptance
@@ -1894,51 +1903,131 @@ one chunk on use; the worker side stays out`.
     and JPEG noise cleaned; an option of this dialog rather than a menu row of its own, since
     it is the same model and the same steps), the size before and after ("640 × 480 px →
     1280 × 960 px"), a before/after preview of a 96 px crop at the layer's centre (shown at
-    the result's scale, nearest-neighbour for the before half), and the first-use note with
-    its download size, as Remove background's ("Downloads about 5 MB, once"). The preview runs
-    as soon as the dialog opens (downloading on first use, as Remove background does). A
-    choice whose result would be above the editor's largest side (`MAX_SIDE`, 4096 px) is
-    disabled with the reason ("Too large: at most 4096 px a side"). **Apply** runs the whole
-    layer with a progress bar (tiles done of tiles) and **Cancel** (also Escape), which stops
-    the worker and changes nothing; **Close** before Apply changes nothing.
-  - **What it changes:** the active pixel layer, as Remove background does (the model sees
-    that layer only, so a layered picture keeps its other layers' own content). With 2× or
-    4× the canvas grows to fit: every other pixel layer and every mask is resized as Image
-    size resizes them, the active layer is replaced by the model's result, in one undo step
-    named "AI Upscale" through the step that changes the picture's size (`doc.resize`).
-    Enhance (keep size) changes the active layer's pixels only (one undo step, "AI Enhance").
-    The step names are late strings in the user's language, as Rotate by angle's. A group or
-    an adjustment layer as the active layer: the row is disabled; a locked layer refuses with
-    the lock's notice. A pending edit is applied first, as for Rotate. The model sees the
-    colours only; the layer's alpha is resized as Image size resizes it (Keep size keeps it).
+    the result's scale, nearest-neighbour for the before half, over a checkerboard), and the
+    first-use note with its download size, as Remove background's: "Downloads about 5 MB,
+    once" (the model and the WebAssembly runtime), "about 2.4 MB" when Remove background, the
+    AI fill or speech already stored the runtime, none once stored or in the desktop app. The
+    preview runs as soon as the dialog opens (downloading on first use, as Remove background
+    does) and is what Apply commits: the crop runs with the 34 px margin of real neighbours a
+    tile of the job has (its own part kept), and with the layer's own alpha. A choice whose
+    result would be above the editor's largest side (`MAX_SIDE`, 4096 px) is disabled with
+    the reason ("Too large: at most 4096 px a side"). **Cancel**, **Close**, Escape and a click
+    outside close it and change nothing; nothing runs yet but the preview. A failed download
+    says so ("The model could not be downloaded. Check the connection and try again.") with
+    **Try again**, which runs the preview again; a device that cannot run the model says "Upscale
+    does not work on this device." The editor gives its keys to the dialog while it is open
+    (a key pressed in another package's `aria-modal` dialog is never an editor shortcut).
+  - **The estimate** (owner decision, 2026-12-02): once the preview has run, the dialog says
+    how long the chosen mode takes here, "About 3 min on this device" (`upscaleEstimate`; the
+    time in the UI language's units, `Intl.NumberFormat` minutes, or seconds under a
+    minute): the preview's model time per input pixel (the worker reports it) times the input
+    pixels the job runs, each tile counted with its margin (`workPixels`,
+    `upscale-tiles.ts`). On WebAssembly a 1024 × 768 photo takes minutes (2026-12-02, 4
+    threads under load: about 5 min for 2× or 4×), so the number matters.
+  - **Running in the background** (owner decision, 2026-12-02): **Apply** closes the dialog and
+    the job runs on while the user keeps working. The editor's notice line shows its
+    progress, "Upscaling… 3 of 12, about 2 min left" (`upscaleProgress`: tiles done of tiles,
+    the time left from the time the done tiles took, the dialog's estimate before the first),
+    with the notice's **Cancel**, which stops the job's tiles and changes nothing (the worker
+    goes on with a queued Remove background at once). Escape does not cancel it: Escape belongs
+    to the work the user does meanwhile. Choosing the row again while it runs joins it
+    (shell.md, Long actions: the notice shows again; nothing new starts), and so does choosing it
+    while its dialog loads or is open (one dialog, one job). Another long action
+    takes the notice while it runs; the job's progress comes back with its next tile. Closing
+    the tab asks first, through the shell's confirm (`EditorContext.onBusy`,
+    `upscaleCloseStops`: "Smart Upscale & Enhance is still running. Closing the tab stops it,
+    and the picture is not changed."); closing the editor (the tab, or the Edit image modal of
+    another editor, which does not ask) stops the dialog and the job. A failure says why in
+    the notice for a few seconds (the download, or the device) and changes nothing; nothing
+    is ever thrown on the page.
+  - **What it changes:** the active stack layer as it was when the row was chosen (the
+    layer's own pixels, never its mask when the mask is the paint target), as Remove
+    background does (the model sees that layer only, so a layered picture keeps its other
+    layers' own content). The result waits until no edit is under way (a text box, a pending
+    operation, a mode, another long action, an open dialog) and is then applied in one undo
+    step:
+    - **The layer and the canvas are as they were:** with 2× or 4× the canvas grows to fit:
+      every other pixel layer and every mask is resized as Image size resizes them, and the
+      layer is replaced by the model's result, in one undo step named "Smart Upscale"
+      through the step that changes the picture's size (`doc.resize`). Enhance (keep size)
+      changes that layer's pixels only (one undo step, "Smart Enhance"). The result carries
+      the layer's own alpha, sampled bilinearly at the new size by the worker (Keep size keeps
+      it as it is), so the page never resizes the layer itself and takes the worker's buffer as
+      it is (a 1024 px layer at 4× holds one 64 MiB buffer for the result, not three). A
+      shape or text layer is rasterized in the same undo step (its source dropped; Undo
+      brings it back), so a later text edit cannot redraw it at its old size.
+    - **The layer was changed or deleted meanwhile:** the result never overwrites it. It is
+      added as a new layer named after the step ("Smart Upscale"), above the layer, or at the
+      top when the layer is gone, in one undo step; with 2× or 4× the canvas grows first as
+      above. Chosen over a question: nothing the user did meanwhile is lost, no dialog
+      interrupts their work, and one Undo removes the result.
+    - **The canvas changed size meanwhile** (a crop, Image size, a rotation): the result is
+      added as a new layer the same way, scaled down to fit and centred as an inserted
+      picture is (`fitInto`), and the canvas keeps its size.
+      The step names are late strings in the user's language, as Rotate by angle's. A group or
+      an adjustment layer as the active layer: the row is disabled; a locked layer refuses with
+      the lock's notice. A pending edit is applied first, as for Rotate. The AI's `upscale` op
+      runs in its batch and is applied at once (no background job); it resolves the stack layer
+      too, its `scale` is the enum 1, 2 or 4 in the schema (3 is refused before the batch runs),
+      and stopping the run stops the worker's tiles and commits nothing (the batch rolls back).
   - **Engine** (`packages/cutout/src/upscale-tiles.ts`, pure): the model is native ×4. The
     picture is cut into tiles of 256 px, each run with a 34 px margin of real neighbours
     (the model's whole receptive field: 34 3×3 convolutions), and only the tile's own part of
     the output is kept, so the result is exactly the whole-picture result: no seams and no
     blending, and the same input always gives the same bytes on one backend. 2× and Keep
     size average each 2×2 or 4×4 block of the ×4 output (an area filter, the supersampled
-    result), tile by tile, so memory stays at one tile's ×4 output.
+    result), tile by tile, so memory stays at one tile's ×4 output. A faster 2× (the model
+    on a half-size input) was measured and not adopted (2026-12-02, five photos, 256×192 →
+    512×384 against the originals): about 4× faster, but 3.2 dB PSNR and 0.125 SSIM below the
+    averaged ×4 (25.6 dB / 0.77 against 28.8 dB / 0.89). The model reads colours
+    only: before it runs, every fully transparent pixel takes the colour of its nearest visible
+    pixel (`bleedColours`, a breadth-first fill), so colours hidden under transparency leave
+    no fringe on visible pixels.
+  - **The worker** (`src/protocol.ts`, `src/worker.ts`): one request at a time; the page's
+    `cancel` of a request stops its tiles before the next one, so a queued request runs at
+    once. WebGPU on a real adapter, else WebAssembly; a GPU that fails a tile (a large tile
+    can run out of GPU memory after the small preview ran) has its session released and the
+    model moves to WebAssembly for that tile and the rest (`withFallback`). The sessions are
+    released after two minutes with no request; the next request opens them again.
   - **What it cannot do** (the dialog's help line says it in one sentence): it makes
     edges and textures look sharp; it does not recover detail that is not in the picture. A
     censoring mosaic stays a mosaic with smoother blocks; a face of a few dozen pixels gets
     plausible but invented, painterly features; text below about 8 px a letter stays
     unreadable. There is no face-specific model (GFPGAN's training data, FFHQ, is CC BY-NC-SA).
-  - **Left tool rail:** the Crop group's flyout lists **AI Upscale & Enhance…** after Crop,
+  - **Left tool rail:** the Crop group's flyout lists **Smart Upscale & Enhance…** after Crop,
     under a separator: a one-shot command that opens the same dialog (it is not a tool and
-    never becomes the group's shown tool). The Crop group shows its flyout arrow for it.
+    never becomes the group's shown tool). The Crop group shows its flyout arrow for it; a
+    press on Crop released on the row runs it, as a release on a tool chooses that tool; the
+    flyout names the letter C only (there is no next tool for ⇧C).
     Acceptance (`packages/cutout/tests/upscale-tiles.test.ts`): `tiles with a margin of the
 receptive field cover the picture exactly once`, `the area filter halves a 4x tile to 2x and
 quarters it to the same size`, `a choice above the largest side is refused`, `the worker
-answers with tiles done and the upscaled picture`, `a cancelled upscale stops the worker and
-resolves nothing`; (`packages/cutout/tests/upscale-dialog.test.ts`) `a choice above the largest
-side is disabled with the reason`, `Cancel before or during Apply returns null and stops the
-model`, `Apply hands back the scale chosen and the whole layer upscaled`;
-    (`packages/cutout/tests/upscale-model.test.ts`, onnxruntime-web WebAssembly in Node) `the model
-upscales a small picture 4x and tiled equals whole`; (`tests/upscale.test.ts`) `upscaling 2x
-resizes every layer and replaces the active one in one undo step`, `keep size changes only the
-active layer`, `the row is off on a group and the Crop flyout runs the same command`; E2E
-    (`e2e/web/image-editor-upscale.spec.ts`): `Image › AI Upscale & Enhance 2x doubles the picture
-and one undo restores it`.
+answers with tiles done and the upscaled picture`, `the estimate counts each tile with its
+margin`, `durations read in minutes, or seconds under a minute`, `hidden colours leave no
+fringe, and the result keeps the picture’s alpha`, `a cancel stops the tiles while another
+request waits`, `a GPU that fails a tile moves the model to WebAssembly`, `the sessions are
+released after a while with no request`, `a cancelled upscale with another request waiting
+tells the worker to stop its tiles`, `a cancelled upscale stops the worker and resolves
+nothing`; (`packages/cutout/tests/upscale-dialog.test.ts`) `a choice above the largest side is
+disabled with the reason`, `Cancel and Escape close it and change nothing`, `Apply closes it
+with the scale chosen and the estimate`, `the preview shows the alpha the job keeps`, `a failed
+download offers a retry`; (`packages/cutout/tests/upscale-model.test.ts`, onnxruntime-web
+    WebAssembly in Node) `the model upscales a small picture 4x and tiled equals whole` (with
+    colours hidden under transparency changing no visible pixel); (`tests/upscale.test.ts`)
+    `upscaling 2x resizes every layer and replaces the active one in one undo step`, `keep size
+changes only the active layer`, `the row is off on a group and the Crop flyout runs the same
+command`, `a press on Crop released on its command row runs it`, `the mask as the paint
+target: the layer is upscaled, never its mask`, `the editor leaves its keys to the dialog
+while it is open`, `the job runs in the background with its progress and Cancel, and Escape
+does not stop it`, `choosing the row again while it runs joins it`, `choosing the row again
+while its dialog loads opens one dialog`, `a layer changed
+meanwhile gets the result as a new layer above it in one undo step`, `a canvas that changed
+size meanwhile gets the result fitted as a new layer`, `closing the tab asks while it runs`, `a
+text layer is rasterized in the same undo step`; (`tests/agent.test.ts`) `upscale's scale is 1,
+2 or 4 in the schema, and 3 is refused before the batch runs`, `an agent upscale the run
+stopped while it ran commits nothing`; (`apps/web/tests/offline-plan.test.ts`) `the full web
+app keeps the upscale model`; E2E (`e2e/web/image-editor-upscale.spec.ts`): `Image › Smart
+Upscale & Enhance 2x doubles the picture in the background and one undo restores it`.
 - OpenEXR and Radiance HDR come later. Batch convert, resize and compress is the conversions
   work (conversions.md, Batch images), built on these exports.
 - The Image kind's file pickers and the system file handlers list the new types (shell.md,
@@ -2312,7 +2401,7 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     an existing text layer and editable **shape layers** of every kind of the shape tools
     (Layer extras and shape layers, below);
   - **picture:** remove background; upscale (`upscale {scale: 1 | 2 | 4, layer?}`, the same
-    model and steps as AI Upscale & Enhance; 1 is Enhance (keep size); a result above 4096 px
+    model and steps as Smart Upscale & Enhance; 1 is Enhance (keep size); a result above 4096 px
     a side is rejected with that reason; like the cut-out it needs its model, which runs in
     the app, so the CLI rejects it with that reason); insert a library picture as a layer (a name from the
     existing `picture_search`), or in the app a picture the user attached to the message

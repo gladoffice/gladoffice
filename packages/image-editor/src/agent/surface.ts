@@ -30,7 +30,7 @@ import { bounds } from '../adjust/maths'
 import type { PictureDoc } from '../doc'
 import { en, type Key } from '../i18n'
 import { lateTexts } from '../late/strings.svelte'
-import { subject } from './cut-out'
+import { agentUpscale, subject } from './cut-out'
 import type { Step } from '../history'
 import type { TextSpec } from '../text/commit'
 import { applyImageOps, type ApplyEnv } from './apply'
@@ -164,12 +164,8 @@ export function createPictureAgentSurface(
     name,
     readsPictures: host.readsPictures(),
     subject,
-    // AI Upscale & Enhance's model (docs/spec/image-editor.md), loaded on use
-    upscale: async (picture, scale) =>
-      (await import('@gladoffice/cutout/upscale')).upscale(
-        { width: picture.width, height: picture.height, data: new Uint8ClampedArray(picture.data) },
-        scale,
-      ),
+    // Smart Upscale & Enhance's model (docs/spec/image-editor.md), loaded on use
+    upscale: (picture, scale) => agentUpscale(picture, scale, run.signal),
     text: async (doc: PictureDoc, spec: TextSpec) =>
       (await import('../text/commit')).commitText({ doc }, spec),
     library: async (wanted) => {

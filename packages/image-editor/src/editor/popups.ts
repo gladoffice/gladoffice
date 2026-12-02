@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's rail flyouts and options-bar menus (docs/spec/image-editor.md, Code layout).
-import { hasFlyout, type RailGroup, type ToolId } from '../tools/registry'
+import { hasFlyout, type RailGroup } from '../tools/registry'
 import { choose } from './commands'
 import type { EditorState } from './state.svelte'
 
@@ -62,13 +62,9 @@ export function pressGroup(ed: EditorState, e: PointerEvent, group: RailGroup) {
     current: ed.activeGroup === group.group.id,
     open: () => openFlyout(ed, group),
     chooseTrigger: () => void choose(ed, ed.shownTool(group).id),
-    chooseItem: (item) => {
-      closePopups(ed)
-      void choose(ed, (item as HTMLElement).dataset.peFlyoutTool as ToolId)
-    },
-    // a command row (Crop's AI Upscale & Enhance…) is chosen by its click
-    itemOf: (element) =>
-      element.closest(`[data-pe-flyout="${group.group.id}"] [data-pe-flyout-tool]`),
+    // a row runs as its click does: a tool, or Crop's Smart Upscale & Enhance…
+    chooseItem: (item) => (item as HTMLElement).click(),
+    itemOf: (element) => element.closest(`[data-pe-flyout="${group.group.id}"] [role^="menuitem"]`),
   })
 }
 

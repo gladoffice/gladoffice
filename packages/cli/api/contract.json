@@ -13404,8 +13404,11 @@
             "type": "integer"
           },
           "scale": {
-            "maximum": 4,
-            "minimum": 1,
+            "enum": [
+              1,
+              2,
+              4
+            ],
             "required": true,
             "type": "integer"
           }

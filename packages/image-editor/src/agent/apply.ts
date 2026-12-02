@@ -881,19 +881,20 @@ async function other(
     case 'upscale': {
       pick(doc, def, raw)
       needPixels(doc, def)
-      const scale = raw.scale as number
-      if (scale !== 1 && scale !== 2 && scale !== 4) throw fail('scale must be 1, 2 or 4', def)
+      const scale = raw.scale as UpscaleScale
       if (doc.width * scale > MAX_SIDE || doc.height * scale > MAX_SIDE)
         throw fail(
           `${doc.width * scale} × ${doc.height * scale} is too large: at most ${MAX_SIDE} px a side`,
           def,
           'out_of_range',
         )
-      const layer = doc.layer
+      // the stack's layer, never its mask when the mask is the paint target
+      const layer = doc.layers[doc.active]!
       const result = await env.upscale!(layer.pixels, scale)
-      // with the menu command's chunk, loaded on use (apps/web/config/shared-helpers.ts, upscaleParts)
-      const { applyUpscale } = await import('../size/upscale')
-      applyUpscale(doc, layer, scale, result, labelOf(def, raw, env))
+      // with the menu command's chunk, loaded on use (apps/web/config/shared-helpers.ts, upscaleParts);
+      // the batch's group makes its steps one
+      const { upscaleSteps } = await import('../size/upscale')
+      upscaleSteps(doc, layer, scale, result, labelOf(def, raw, env))
       return scale === 1
         ? `#${doc.active} enhanced`
         : `upscaled ${scale}×: now ${doc.width} × ${doc.height}`

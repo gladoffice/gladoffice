@@ -7,27 +7,14 @@ import type { PictureDoc } from '../doc'
 import type { EditorState } from '../editor/state.svelte'
 import { lateText } from '../late/strings.svelte'
 import Question from '../Question.svelte'
+import { dropSource } from './drop-source'
 
 /** the active layer's shape or text source dropped, its pixels kept: one undo step 'rasterizeLayer' */
 export function rasterizeLayer(doc: PictureDoc): void {
   const layer = doc.layers[doc.active]
   if (!layer || !(layer.shape || layer.text) || doc.lockedLayer(layer)) return
   doc.settle()
-  const { shape, text } = layer
-  const drop = () => {
-    delete layer.shape
-    delete layer.text
-  }
-  drop()
-  doc.record({
-    label: 'rasterizeLayer',
-    bytes: 0,
-    undo: () => {
-      if (shape) layer.shape = shape
-      if (text) layer.text = text
-    },
-    redo: drop,
-  })
+  dropSource(doc, layer)
 }
 
 /** "This shape (or text) layer must be rasterized before proceeding…" with Cancel and Rasterize, centred */

@@ -1,65 +1,168 @@
 // SPDX-License-Identifier: Apache-2.0
-// AI Upscale & Enhance… in the Image menu and the Crop flyout (docs/spec/image-editor.md,
-// AI Upscale & Enhance), loaded on first use: what is under way is applied first, the notice
-// paints while the dialog loads, the dialog (@gladoffice/cutout, loaded here) runs the model,
-// and its result goes into the picture as one undo step (./upscale.ts).
+// Smart Upscale & Enhance… in the Image menu and the Crop flyout (docs/spec/image-editor.md,
+// Smart Upscale & Enhance), loaded on first use: what is under way is applied first, the
+// notice paints while the dialog loads, and the dialog (@gladoffice/cutout) shows the preview
+// and the estimate. Apply closes it and the job runs in the background while the person keeps
+// working: the notice shows its progress and Cancel (Escape leaves it running), the tab asks
+// before closing, choosing the row again joins it, and closing the editor stops it. The result
+// waits until no edit is under way and goes into the picture as it then is (./upscale.ts).
+import { jobTexts, upscale } from '@gladoffice/cutout/upscale'
+import type { UpscaleResult } from '@gladoffice/cutout/upscale-dialog'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { MAX_SIDE } from '../doc'
-import { finishPending } from '../editor/commands'
+import { editing, finishPending } from '../editor/commands'
 import type { EditorState } from '../editor/state.svelte'
 import { commitText } from '../editor/text.svelte'
 import { lateText } from '../late/strings.svelte'
-import { applyUpscale } from './upscale'
+import type { Layer } from '../pixels'
+import { placeUpscale } from './upscale'
 
-/** the dialog on the active pixel layer (the rows are off on a group or an adjustment layer and while something long runs) */
+/** a background job's Cancel: the notice's, never Escape's (keys.ts, `escape`) */
+type JobControl = AbortController & { keep: true }
+
+/** the running job of each editor: choosing the row again shows it */
+const jobs = new WeakMap<EditorState, { show(): void }>()
+/** the editors whose dialog is loading or open: choosing the row again changes nothing */
+const opening = new WeakSet<EditorState>()
+
+/** an abort when the editor goes (its tab or the Edit image modal closed) */
+function whileOpen(ed: EditorState, control: AbortController): () => void {
+  const timer = setInterval(() => {
+    if (!ed.root?.isConnected) control.abort()
+  }, 1000)
+  return () => clearInterval(timer)
+}
+
+/** resolves once no edit is under way (a text box, a pending operation, a mode, a long action) */
+async function idle(ed: EditorState, signal: AbortSignal) {
+  while (ed.busy || editing(ed) || ed.dialog) {
+    await new Promise((resolve) => setTimeout(resolve, 250))
+    signal.throwIfAborted()
+  }
+}
+
 export async function upscalePicture(ed: EditorState): Promise<void> {
-  if (ed.busy || ed.doc.layer.kind) return
+  const running = jobs.get(ed)
+  if (running) return running.show()
+  if (opening.has(ed) || ed.busy || ed.doc.layers[ed.doc.active]?.kind) return
+  opening.add(ed)
+  try {
+    await openDialog(ed)
+  } finally {
+    opening.delete(ed)
+  }
+}
+
+async function openDialog(ed: EditorState) {
   if (ed.text) await commitText(ed)
   finishPending(ed)
   const { doc } = ed
-  const layer = doc.layer
-  if (layer.kind || doc.lockedLayer()) return
-  const working = () => lateText(ed.code, 'upscaling')
-  ed.busy = true
-  ed.notice = working()
-  // the notice's Cancel and Escape: nothing opens or changes after it
-  let signal = ed.cancellable()
+  // the stack's layer, never its mask when the mask is the paint target
+  const layer = doc.layers[doc.active]
+  if (!layer || layer.kind || doc.lockedLayer(layer)) return
+  const code = ed.code
+  const before = {
+    width: doc.width,
+    height: doc.height,
+    data: new Uint8ClampedArray(layer.pixels.data),
+  }
+  // the dialog loads: the notice shows at once, and its Cancel and Escape stop the loading
+  ed.notice = lateText(code, 'upscaling')
+  const loading = ed.cancellable()
+  const dialogClosed = new AbortController()
+  const stopWatching = whileOpen(ed, dialogClosed)
+  let chosen: UpscaleResult | null
   try {
     const [{ openUpscale }] = await untilAborted(
       Promise.all([import('@gladoffice/cutout/upscale-dialog'), nextPaint()]),
-      signal,
+      loading,
     )
-    // the dialog has its own progress and Cancel
+    if (ed.longJob?.signal === loading) ed.longJob = null
     ed.notice = ''
-    ed.longJob = null
-    const result = await openUpscale({
-      pixels: {
-        width: doc.width,
-        height: doc.height,
-        data: new Uint8ClampedArray(layer.pixels.data),
-      },
+    // the dialog reads the copy, never changes it
+    chosen = await openUpscale({
+      pixels: before,
       lang: ed.host.lang,
       maxSide: MAX_SIDE,
       target: ed.root,
+      signal: dialogClosed.signal,
     })
-    if (!result) return
-    ed.notice = working()
-    signal = ed.cancellable()
-    await untilAborted(nextPaint(), signal)
-    applyUpscale(
-      doc,
-      layer,
-      result.scale,
-      result.pixels,
-      lateText(ed.code, result.scale === 1 ? 'enhance' : 'upscale'),
-    )
-  } catch (error) {
-    if (!isPlatformCancellation(error)) throw error
+  } catch {
+    // cancelled while the dialog loaded, or its code could not load: nothing changes
+    return
   } finally {
-    ed.notice = ''
-    ed.busy = false
-    ed.longJob = null
+    stopWatching()
+    if (ed.longJob?.signal === loading) ed.longJob = null
+    if (!jobs.has(ed)) ed.notice = ''
+  }
+  if (chosen) void runInBackground(ed, layer, before, chosen.scale, chosen.estimateMs)
+}
+
+/** the job after Apply, while the person keeps working; never an unhandled rejection */
+async function runInBackground(
+  ed: EditorState,
+  layer: Layer,
+  before: { width: number; height: number; data: Uint8ClampedArray },
+  scale: 1 | 2 | 4,
+  estimateMs: number,
+) {
+  const code = ed.code
+  // the row joins the job from now on
+  jobs.set(ed, { show: () => {} })
+  const texts = await jobTexts(code).catch(() => null)
+  if (!texts) return void jobs.delete(ed)
+  const control = Object.assign(new AbortController(), { keep: true as const }) satisfies JobControl
+  const stopWatching = whileOpen(ed, control)
+  const started = performance.now()
+  const total = { done: 0, tiles: 0 }
+  // the notice and its Cancel are the job's while no other long action uses them
+  const show = () => {
+    if (ed.busy || control.signal.aborted) return
+    const { done, tiles } = total
+    const elapsed = performance.now() - started
+    const left = done ? (elapsed / done) * (tiles - done) : estimateMs - elapsed
+    ed.longJob = control
+    // before the first tiles (the model loading): the plain notice
+    ed.notice = tiles ? texts.progress(done, tiles, Math.max(0, left)) : lateText(code, 'upscaling')
+  }
+  jobs.set(ed, { show })
+  ed.host.onBusy?.(texts.closeStops)
+  show()
+  try {
+    const result = await upscale(
+      { width: before.width, height: before.height, data: new Uint8ClampedArray(before.data) },
+      scale,
+      {
+        onTiles: (done, tiles) => {
+          Object.assign(total, { done, tiles })
+          show()
+        },
+        signal: control.signal,
+      },
+    )
+    await idle(ed, control.signal)
+    const label = lateText(code, scale === 1 ? 'enhance' : 'upscale')
+    await placeUpscale(ed.doc, layer, before, scale, result, label)
+  } catch (error) {
+    if (!isPlatformCancellation(error) && ed.root?.isConnected) {
+      ed.notice = texts.failed(error)
+      ed.longJob = null
+      // the failure stays a while, then the line is free again
+      const shown = ed.notice
+      setTimeout(() => {
+        if (ed.notice === shown) ed.notice = ''
+      }, 8000)
+      return
+    }
+  } finally {
+    stopWatching()
+    jobs.delete(ed)
+    ed.host.onBusy?.(null)
+    if (ed.longJob === control) {
+      ed.longJob = null
+      ed.notice = ''
+    }
   }
 }

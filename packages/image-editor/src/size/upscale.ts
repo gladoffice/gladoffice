@@ -1,21 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
-// AI Upscale & Enhance (docs/spec/image-editor.md, AI Upscale & Enhance): the model's result put
-// into the picture, shared by the Image menu, the Crop flyout and the AI's `upscale` op. With
-// 2× or 4× the canvas grows: every other pixel layer and mask is resized as Image size resizes
-// it and the active layer becomes the result, its alpha resized from its own; one step through
-// `doc.resize`. Keep size: the active layer takes the result's colours and keeps its alpha.
+// Smart Upscale & Enhance (docs/spec/image-editor.md, Smart Upscale & Enhance): the model's result
+// put into the picture, shared by the Image menu, the Crop flyout and the AI's `upscale` op.
+// The result carries the layer's own alpha (the worker samples it at the new size). With 2× or
+// 4× the canvas grows: every other pixel layer and mask is resized as Image size resizes it and
+// the layer becomes the result, its buffer taken as it is (no copy). Keep size: the layer takes
+// the result's pixels. A shape or text layer is rasterized in the same undo step.
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
-import type { Layer, Pixels } from '../pixels'
+import { fitInto, type Layer, type Pixels } from '../pixels'
+import { dropSource } from '../shape/drop-source'
 import { resizePixels } from './resize'
 
 export type UpscaleScale = 1 | 2 | 4
 
 /**
- * `layer` (a pixel layer of `doc`) replaced by `result`, the model's output at `scale`, as one
- * step named `label` (a late string, "AI Upscale" or "AI Enhance", in the user's language)
+ * `layer` (a pixel layer of `doc`) replaced by `result`, the model's output at `scale`, as
+ * steps named `label` (a late string, "Smart Upscale" or "Smart Enhance", in the user's
+ * language): one step, or two (rasterize, then the result) for a shape or text layer, which
+ * the caller groups (`applyUpscale`; the AI's batch is a group already)
  */
-export function applyUpscale(
+export function upscaleSteps(
   doc: PictureDoc,
   layer: Layer,
   scale: UpscaleScale,
@@ -27,25 +31,62 @@ export function applyUpscale(
   if (result.width !== width || result.height !== height)
     throw new Error(`the upscaled layer must be ${width} × ${height}`)
   if (scale === 1) {
-    doc.edit(
-      label as Key,
-      (p) => {
-        for (let i = 0; i < p.data.length; i += 4) p.data.set(result.data.subarray(i, i + 3), i)
-      },
-      layer,
-    )
+    // the edit drops a shape or text source in its own step (doc.begin)
+    doc.edit(label as Key, (p) => p.data.set(result.data), layer)
     return
   }
+  if (layer.shape || layer.text) dropSource(doc, layer)
   doc.resize(
     width,
     height,
-    (p) => {
-      const resized = resizePixels(p, width, height)
-      if (p !== layer.pixels) return resized
-      const data = new Uint8ClampedArray(result.data)
-      for (let i = 3; i < data.length; i += 4) data[i] = resized.data[i]!
-      return { width, height, data }
-    },
+    (p) => (p === layer.pixels ? result : resizePixels(p, width, height)),
     label as Key,
   )
+}
+
+/** `upscaleSteps` as one undo step */
+export function applyUpscale(
+  doc: PictureDoc,
+  layer: Layer,
+  scale: UpscaleScale,
+  result: Pixels,
+  label: string,
+): Promise<unknown> {
+  return doc.group(label as Key, () => upscaleSteps(doc, layer, scale, result, label))
+}
+
+/** whether two pixel buffers hold the same bytes */
+const same = (a: Uint8ClampedArray, b: Uint8ClampedArray) =>
+  a.length === b.length && a.every((v, i) => v === b[i])
+
+/**
+ * A finished background job's result put into the picture as it is now (Running in the
+ * background, What it changes): `layer` and `before` (its bytes and the canvas's size when the
+ * job started) unchanged, the layer takes it (`applyUpscale`); else the result never
+ * overwrites anything: it is a new layer named `label` above the layer (at the top when the
+ * layer is gone), the canvas grown for 2× or 4× when it kept its size, the result fitted into
+ * it when it changed size. One undo step either way.
+ */
+export function placeUpscale(
+  doc: PictureDoc,
+  layer: Layer,
+  before: { width: number; height: number; data: Uint8ClampedArray },
+  scale: UpscaleScale,
+  result: Pixels,
+  label: string,
+): Promise<unknown> {
+  const at = doc.layers.indexOf(layer)
+  const sameCanvas = doc.width === before.width && doc.height === before.height
+  if (sameCanvas && at >= 0 && !layer.kind && same(layer.pixels.data, before.data))
+    return applyUpscale(doc, layer, scale, result, label)
+  return doc.group(label as Key, () => {
+    let pixels = result
+    if (!sameCanvas) pixels = fitInto(result, doc.width, doc.height)
+    else if (scale > 1) {
+      const width = doc.width * scale
+      const height = doc.height * scale
+      doc.resize(width, height, (p) => resizePixels(p, width, height), label as Key)
+    }
+    doc.addLayer(pixels, label, label as Key, at >= 0 ? at + 1 : doc.layers.length)
+  })
 }

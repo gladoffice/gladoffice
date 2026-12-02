@@ -57,6 +57,7 @@
     packs = PACKS,
     zoomUpTo = FIT_UP_TO,
     start,
+    onBusy,
   }: {
     doc: PictureDoc
     lang: () => string
@@ -77,6 +78,8 @@
     zoomUpTo?: number
     /** a new, blank image: the start card, whose Open image is the host's File › Open (Start card) */
     start?: { open(): void }
+    /** a long action closing the tab would stop, or null when it ended (`EditorContext.onBusy`) */
+    onBusy?: (message: string | null) => void
   } = $props()
   const ed = new EditorState(
     {
@@ -97,6 +100,9 @@
       },
       get zoomUpTo() {
         return zoomUpTo
+      },
+      get onBusy() {
+        return onBusy
       },
     },
     untrack(() => Boolean(start) && !docProp.history.steps.length),
@@ -382,7 +388,8 @@
                 ed.starting = false
                 void pasteFromMenu(ed)
               }}
-              onDraw={(width, height, transparent) => card.startDrawing(ed, width, height, transparent)}
+              onDraw={(width, height, transparent) =>
+                card.startDrawing(ed, width, height, transparent)}
             />
           {/await}
         {/if}

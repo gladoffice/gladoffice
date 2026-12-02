@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// AI Upscale & Enhance (docs/spec/image-editor.md, AI Upscale & Enhance): the model really runs in
-// the browser on a small picture, the canvas doubles and one undo brings it back.
+// Smart Upscale & Enhance (docs/spec/image-editor.md, Smart Upscale & Enhance): the model really
+// runs in the browser on a small picture, in the background after Apply, the canvas doubles and
+// one undo brings it back.
 import { writeFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis, openFile } from './helpers'
@@ -28,7 +29,7 @@ function tga(width = 64, height = 48): Buffer {
   return Buffer.from([...header, ...pixels, ...footer])
 }
 
-test('Image › AI Upscale & Enhance 2x doubles the picture and one undo restores it', async ({
+test('Image › Smart Upscale & Enhance 2x doubles the picture in the background and one undo restores it', async ({
   page,
 }, testInfo) => {
   await page.goto('/#/new/image')
@@ -41,15 +42,18 @@ test('Image › AI Upscale & Enhance 2x doubles the picture and one undo restore
   const status = root.locator('.pe-status')
   await expect(status).toContainText('64 × 48')
   await root.locator('[data-pe-image-menu]').click()
-  await root.getByRole('menuitem', { name: 'AI Upscale & Enhance…' }).click()
-  const dialog = root.getByRole('dialog', { name: 'AI Upscale & Enhance', exact: true })
-  // 2× is the default; the preview runs first (downloading the model on first use)
+  await root.getByRole('menuitem', { name: 'Smart Upscale & Enhance…' }).click()
+  const dialog = root.getByRole('dialog', { name: 'Smart Upscale & Enhance', exact: true })
+  // 2× is the default; the preview runs first (downloading the model on first use), then
+  // the dialog says how long the job takes here
   await expect(dialog.locator('[data-upscale-scale="2"]')).toHaveAttribute('aria-checked', 'true')
   await expect(dialog.locator('[data-upscale-sizes]')).toContainText('64 × 48 px → 128 × 96 px')
   await expect(dialog.locator('[data-upscale-apply]')).toBeEnabled({ timeout: SLOW })
+  await expect(dialog.locator('[data-upscale-estimate]')).toContainText(/About .+ on this device/)
+  // Apply closes the dialog at once; the job runs in the background
   await dialog.locator('[data-upscale-apply]').click()
-  await expect(dialog).toHaveCount(0, { timeout: SLOW })
-  await expect(status).toContainText('128 × 96')
+  await expect(dialog).toHaveCount(0)
+  await expect(status).toContainText('128 × 96', { timeout: SLOW })
   await root.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(status).toContainText('64 × 48')
 })

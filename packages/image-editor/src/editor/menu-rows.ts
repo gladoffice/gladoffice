@@ -93,7 +93,7 @@ const packSections = (ed: EditorState, id: BarMenu): Section[] =>
 
 /**
  * The Image menu (docs/spec/image-editor.md, Menus beside File; owner decision, 2026-11-21):
- * Adjustments ▸ | Image size…, AI Upscale & Enhance…, Canvas size…, Fit canvas to content | Image rotation ▸ |
+ * Adjustments ▸ | Image size…, Smart Upscale & Enhance…, Canvas size…, Fit canvas to content | Image rotation ▸ |
  * Remove background…, Recognize text… | what other packs add (Insert from image library…)
  */
 function imageSections(ed: EditorState, rotation: Section[], tools: Section): Section[] {
@@ -110,12 +110,12 @@ function imageSections(ed: EditorState, rotation: Section[], tools: Section): Se
     disabled: ed.busy,
     mark: 'data-pe-fit-canvas',
   }
-  // AI Upscale & Enhance… right after Image size… (docs/spec/image-editor.md, AI Upscale & Enhance)
+  // Smart Upscale & Enhance… right after Image size… (docs/spec/image-editor.md, Smart Upscale & Enhance)
   const upscale: Row = {
     id: 'upscale',
     label: `${lateText(ed.code, 'upscaleEnhance')}…`,
     run: () => void import('../size/upscale-command').then((m) => m.upscalePicture(ed)),
-    disabled: ed.busy || !!ed.doc.layer.kind,
+    disabled: ed.busy || !!ed.doc.layers[ed.doc.active]?.kind,
     mark: 'data-pe-command-upscale',
   }
   const sizes = SIZES.flatMap((id) => byId.get(id) ?? [])

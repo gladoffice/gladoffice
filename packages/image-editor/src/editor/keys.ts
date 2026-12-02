@@ -204,13 +204,16 @@ export function keyHandlers(ed: EditorState) {
       }
       return
     }
+    // a modal of another package over the editor (Smart Upscale & Enhance) takes its own keys
+    if (target?.closest('[aria-modal]')) return
     if (e.key === 'Alt') ed.altDown = true
     if (ed.handler?.key?.(e)) return used()
     // the Ctrl/⌘ zoom keys by key or key code, so any layout works (editors.md, Zoom keys)
     if (ed.zoomKey?.(e)?.()) return used()
     const row = findRow(ed.keyRows, e)
     // the paste event after Ctrl/⌘+Shift+V is Paste in place (Cut, copy and paste)
-    if (row?.id === 'paste' || row?.id === 'pasteInPlace') ed.pasteInPlace = row.id === 'pasteInPlace'
+    if (row?.id === 'paste' || row?.id === 'pasteInPlace')
+      ed.pasteInPlace = row.id === 'pasteInPlace'
     if (!row || row.passive || !act(ed, actions, row, e)) return
     used()
   }
@@ -223,8 +226,9 @@ export function keyHandlers(ed: EditorState) {
 
 /** what the host's Escape should do first: true when the editor used it */
 export function escape(ed: EditorState): boolean {
-  // a long job that can be stopped (a content-aware fill, a spot heal)
-  if (ed.longJob) {
+  // a long job that can be stopped (a content-aware fill, a spot heal); not one that runs in
+  // the background while the person works (Smart Upscale & Enhance: its notice's Cancel)
+  if (ed.longJob && !('keep' in ed.longJob)) {
     ed.longJob.abort()
     return true
   }

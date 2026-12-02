@@ -29,7 +29,7 @@ import { COORD, int, LAYER, num, POINT, req } from './fields'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
 type FieldType =
-  | { type: 'number'; min?: number; max?: number; integer?: boolean }
+  | { type: 'number'; min?: number; max?: number; integer?: boolean; values?: readonly number[] }
   | { type: 'boolean' }
   | { type: 'string'; maxLength?: number }
   | { type: 'enum'; values: readonly string[] }
@@ -681,10 +681,19 @@ const OTHER: OpDef[] = [
   {
     op: 'upscale',
     group: 'picture',
-    // the step is named by a late string ("AI Upscale", "AI Enhance"; apply.ts, labelOf)
+    // the step is named by a late string ("Smart Upscale", "Smart Enhance"; apply.ts, labelOf)
     name: 'imageSize',
-    note: 'AI Upscale & Enhance (also known as upscale, enhance, super resolution, sharpen, HD, 放大, 变清晰, 高清, 超分辨率, 去马赛克): the upscale model (Real-ESRGAN) makes the layer 2 or 4 times larger and sharper, the canvas growing with it and every other layer resized; scale 1 enhances it at the same size (sharper, blocks and JPEG noise cleaned). It does not recover detail that is not in the picture. A result above 4096 px a side is rejected',
-    fields: { scale: req(int(1, 4, '1 (enhance, keep size), 2 or 4')), layer: LAYER },
+    note: 'Smart Upscale & Enhance (also known as AI upscale, AI enhance, upscale, enhance, super resolution, sharpen, HD, 放大, 变清晰, 高清, 超分辨率, 去马赛克): the upscale model (Real-ESRGAN) makes the layer 2 or 4 times larger and sharper, the canvas growing with it and every other layer resized; scale 1 enhances it at the same size (sharper, blocks and JPEG noise cleaned). It does not recover detail that is not in the picture. A result above 4096 px a side is rejected',
+    fields: {
+      scale: {
+        type: 'number',
+        integer: true,
+        values: [1, 2, 4],
+        description: '1 (enhance, keep size), 2 or 4',
+        required: true,
+      },
+      layer: LAYER,
+    },
     needs: 'model',
   },
   {
@@ -781,6 +790,7 @@ function fieldSchema(field: Field): JsonSchema {
       out.type = field.integer ? 'integer' : 'number'
       if (field.min !== undefined) out.minimum = field.min
       if (field.max !== undefined) out.maximum = field.max
+      if (field.values) out.enum = [...field.values]
       break
     case 'boolean':
       out.type = 'boolean'
@@ -891,6 +901,8 @@ function check(field: Field, value: unknown, path: string): string | null {
         (field.max !== undefined && value > field.max)
       )
         return `${path}: ${value} is out of range (${field.min ?? '-∞'} to ${field.max ?? '∞'})`
+      if (field.values && !field.values.includes(value))
+        return `${path}: expected one of ${field.values.join(', ')}`
       return null
     }
     case 'boolean':
