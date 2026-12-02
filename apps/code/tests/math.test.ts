@@ -19,6 +19,15 @@ describe('math in the Markdown preview', () => {
     expect(containsMath('Escaped \\$5 only')).toBe(false)
   })
 
+  it('scans a long price list in linear time', () => {
+    // each `$` used to search the rest of the document again
+    const list = Array.from({ length: 10_000 }, (_, i) => `- Item ${i}: $${i}.99`).join('\n')
+    const start = performance.now()
+    expect(containsMath(list)).toBe(false)
+    expect(containsMath(`${list}\n\nEnd $x^2$`)).toBe(true)
+    expect(performance.now() - start).toBeLessThan(1000)
+  })
+
   it('renders inline and display formulas with KaTeX', async () => {
     const math = await loadMath()
     const page = previewDocument(
