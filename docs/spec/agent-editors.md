@@ -1025,6 +1025,21 @@ keeps the flow order`).
     app says to adjust a laid-out page with these ops, not with `move`, `resize` or
     `fixPositions`, which work against the layout (guide layout).
 
+  - **Page structures** (Alpha borrow round, owner-approved 2026-12-02): `guide layout`
+    ends with the bones of common pages, independent of the page's style (colour, type and
+    surface come from the style and never change the structure): dashboard, data table,
+    timeline, auth, pricing, card stack, fixed sidebar, F-pattern, Z-pattern and holy
+    grail, each one line in layout frames with its tablet and phone changes
+    (`agent/page-structures.ts`). Three worked op sequences are the layout group's examples:
+    a fixed sidebar (`setAutoLayout`), pricing (`setSizing`) and a holy grail
+    (`setBreakpoint`); the guide completeness test runs them on a blank website, and
+    `agent/page-structures.test.ts` checks the result: "the layout guide names every page
+    structure, independent of style", "the worked sequences are the layout examples and
+    name only design ops", "a fixed sidebar: a row of a fixed sidebar and a main area that
+    fills; a menu at tablet", "pricing: equal plan columns; at phone a column with the
+    recommended plan first", "holy grail: header, a row of navigation, main and aside,
+    footer; the aside hides at tablet".
+
   - `importDesignMd {markdown}`: a project's DESIGN.md as the design (colour, fonts and
     corners, as the Design panel's Import DESIGN.md…; stylepick.md 8.1); in the app it is
     alone in its batch, one undo step.
@@ -1328,6 +1343,20 @@ ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026
   whole instead of losing the page. The message lists the element types and, for
   connectors and diagrams, the op that adds them after the build (`addConnector`,
   `addSmartArt`). An unknown field on a chart or table element is a warning that names it.
+- **Diagrams from the content** (Alpha borrow round, owner-approved 2026-12-02): the slides
+  design guide (`packages/pipelines/src/slides/guides/design.md`) has a content-type to
+  visual table: a hierarchy of levels → pyramid, reporting lines → tree, filtering or
+  conversion → funnel, a trade-off → balance or two columns, an anatomy → the object in the
+  centre with labels, a journey or steps → a path of numbered nodes, events → timeline,
+  plus cycle, Venn, 2 × 2 matrix, parallel points and charts. Each row names how to draw it
+  on a spec page (shapes and layouts the builder has), the `addSmartArt` layout (list,
+  process, cycle, hierarchy, pyramid, matrix, venn) and what to do when no shape or layout
+  fits (a funnel is flipped trapezoids or a sorted bar chart; a balance two columns). Two
+  rules close it: numbers and formulas go inside the diagram, and an explanatory diagram has
+  no decorative mascots or clip art. The same mapping, shorter, is in the slides op
+  reference's `addSmartArt` (pptx-ops `insert.md`), in the Docs `guide ops` recipes (in
+  Docs terms: numbered lists, tables, `insert_chart`, a picture with a numbered caption) and
+  in `agents.md` under Chart. Guide text only; the guide name and wording tests cover it.
 - **`slides_apply addChart`** takes `legend` (`none`, `bottom`, `top`, `right`, `left`;
   default `bottom`), `dataLabels` (default false) and `fontSize` (chart text, pt, 6 to 72;
   default the chart's own 10 pt) with design_apply's names, plus the chart text's `color`

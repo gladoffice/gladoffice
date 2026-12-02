@@ -365,6 +365,26 @@ describe('the video motion guide', () => {
     expect(`${GUIDE}\n${NEUTRAL}`).not.toMatch(/every (?:visible )?action has a sound/i)
   })
 
+  it('holds the information films and the acting defaults', () => {
+    // alpha borrow round (2026-12-02): five information-film recipes, and anticipation,
+    // overshoot and follow-through in frames, in both twins
+    for (const text of [GUIDE, VIDEO_MOTION_NEUTRAL])
+      for (const part of [
+        '### 14. Recipes: information films',
+        '**Data story**',
+        '**Spreadsheet film**',
+        '**Briefing board** (choosing between options)',
+        '**Product screencast**',
+        '**Silent news short**',
+        'it works with the sound off',
+        'over 6-12 frames at 30 fps',
+        'overshoots its rest value by about 5 %',
+        'stop 3-6 frames after the body',
+      ])
+        expect(text, part).toContain(part)
+    expect(VIDEO_MOTION_GUIDE).toContain('information films (a data story')
+  })
+
   it('names only ops the video catalog has', () => {
     registerVideoOps()
     try {
@@ -381,6 +401,8 @@ describe('the video motion guide', () => {
         'resizeDocument',
         'cursorPath',
         'addLightField',
+        'addTable',
+        'addChart',
       ]) {
         expect(GUIDE).toContain(op)
         expect(ops.has(op), op).toBe(true)
@@ -466,7 +488,7 @@ describe('the video motion guide', () => {
     const ops = sections(opText)
     const neutral = sections(neutralText)
     expect(neutral.map((s) => s.number)).toEqual(ops.map((s) => s.number))
-    expect(ops).toHaveLength(14)
+    expect(ops).toHaveLength(15)
     neutral.forEach((s, i) => {
       expect(s.numbers, `section ${s.number}`).toEqual(ops[i]!.numbers)
       expect(s.lines, `section ${s.number}`).toBe(ops[i]!.lines)
