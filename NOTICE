@@ -150,6 +150,17 @@ License 2.0), used to read embedded EOT fonts in .pptx files. Its licence is in
 that folder's LICENSE and in licenses/THIRD-PARTY-NOTICES.txt. The Source Code Form of
 the port is in the GladOffice repository at that path (https://github.com/gladoffice/gladoffice).
 
+Spreadsheet formula engine
+
+The Sheets engine (packages/xlsx-wasm, used by the browser, the desktop app and the CLI)
+includes IronCalc 0.7.1 (https://github.com/ironcalc/IronCalc, MIT OR Apache-2.0,
+Copyright (c) 2023 EqualTo GmbH, 2023 Nicolás Hatcher), its crates `ironcalc` and
+`ironcalc_base` vendored in packages/xlsx-wasm/vendor with both licence texts. GladOffice
+modified them: a smaller ZIP configuration, a fix for LibreOffice relationship files, and
+formula functions IronCalc lacks; each changed file says so, and
+packages/xlsx-wasm/vendor/README.md lists every change. The full licences are also in
+licenses/THIRD-PARTY-NOTICES.txt.
+
 Remove Background model and runtime
 
 Remove Background's One-click remove (packages/cutout) runs U²-Net small (u2netp)

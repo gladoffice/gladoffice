@@ -151,6 +151,10 @@ const XLFN_FUNCTIONS = new Set([
   'MAP',
   'RANDARRAY',
   'REDUCE',
+  // Excel 2024 (regular expressions)
+  'REGEXEXTRACT',
+  'REGEXREPLACE',
+  'REGEXTEST',
   'SCAN',
   'SEQUENCE',
   'SORTBY',

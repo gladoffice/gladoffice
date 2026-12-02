@@ -336,6 +336,7 @@ export const ar = {
   dlgFnDescSum: 'يجمع كل الأرقام في نطاق.',
   dlgFnDescSumif: 'يجمع الخلايا التي تفي بشرط.',
   dlgFnDescSumifs: 'يجمع الخلايا التي تفي بعدة شروط.',
+  dlgFnDescRegextest: 'Checks whether any part of the text matches a regular expression.',
   dlgFnDescSumproduct: 'يُرجع مجموع حواصل ضرب عناصر الصفائف المتناظرة.',
   dlgFnDescSubtotal: 'يُرجع المجموع الفرعي لقائمة متجاهلاً المجاميع الفرعية الأخرى (9 = SUM).',
   dlgFnDescRound: 'يقرّب رقمًا إلى عدد محدد من الخانات.',

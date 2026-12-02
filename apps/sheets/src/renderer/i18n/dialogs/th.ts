@@ -336,6 +336,7 @@ export const th = {
   dlgFnDescSum: 'บวกตัวเลขทั้งหมดในช่วง',
   dlgFnDescSumif: 'บวกเซลล์ที่ตรงตามเงื่อนไข',
   dlgFnDescSumifs: 'บวกเซลล์ที่ตรงตามหลายเงื่อนไข',
+  dlgFnDescRegextest: 'Checks whether any part of the text matches a regular expression.',
   dlgFnDescSumproduct: 'คืนค่าผลรวมของผลคูณของสมาชิกอาร์เรย์ที่ตรงกัน',
   dlgFnDescSubtotal: 'คืนค่าผลรวมย่อยของรายการ โดยไม่นับผลรวมย่อยอื่น (9 = SUM)',
   dlgFnDescRound: 'ปัดเศษตัวเลขตามจำนวนหลักที่กำหนด',

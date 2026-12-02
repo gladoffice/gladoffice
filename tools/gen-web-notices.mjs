@@ -493,12 +493,6 @@ export function generateWebNotices({
           text: read(resolve(directory, pkg.license_file)),
         })
       }
-      if (pkg.name === 'ironcalc_base' && pkg.version === '0.7.1' && !texts.length) {
-        // Both crates belong to the same upstream 0.7.1 source tree. The
-        // published base crate omits the repository's two root license files.
-        const parent = join(root, 'packages/xlsx-wasm/vendor/ironcalc')
-        if (samePublishedRevision(directory, parent)) texts = textsAt(parent)
-      }
       if (pkg.name === 'bitcode_derive' && pkg.version === '0.6.9' && !texts.length) {
         const parent = byName.get('bitcode')
         if (

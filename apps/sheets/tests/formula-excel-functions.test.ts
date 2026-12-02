@@ -8,8 +8,10 @@ import {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { describe, expect, it } from 'vitest'
 
+import { FALLBACK_CATALOG } from '../src/chrome/function-fallback'
 import { installFormulaExcelFixes, roundToMultiple } from '../src/renderer/formula-excel-fixes'
-import { groupBy, installExtraFunctions } from '../src/renderer/formula-extra-functions'
+import { groupBy, installExtraFunctions, regexTest } from '../src/renderer/formula-extra-functions'
+import { buildFunctionCatalog } from '../src/renderer/function-catalog'
 import { installDateFunctions } from '../src/renderer/formula-functions'
 import { computeWorkbook } from './helpers/univer-formulas'
 
@@ -412,5 +414,67 @@ describe('GROUPBY', () => {
       ['Total', 3],
     ])
     expect(groupBy(keys, values, 'NOSUCH')).toBe('#VALUE!')
+  })
+})
+
+// docs/spec/editors/spreadsheet.md, Formula functions the headless engine adds: the editor gives
+// the same values as the headless engine (packages/xlsx-wasm/vendor/ironcalc_base).
+describe('functions the headless engine adds', () => {
+  it('the editor computes LET, HYPERLINK, FORECAST.LINEAR, SUMPRODUCT and XIRR over array constants', async () => {
+    const cells = { A1: 'a', A2: 'b', A3: 'a', B1: 1, B2: 2, B3: 3, C1: 4, C2: 5, C3: 6 }
+    expect(
+      await results(
+        [
+          '=LET(x,2,rate,B2,x*rate+3)',
+          // a HYPERLINK cell holds a link, not a plain value: its text is read through LEN
+          '=LEN(HYPERLINK("https://example.com","Example"))',
+          '=FORECAST.LINEAR(4,C1:C3,B1:B3)',
+          '=SUMPRODUCT((A1:A3="a")*C1:C3)',
+          '=SUMPRODUCT(--(B1:B3>1))',
+          '=ROUND(XIRR({-100,110},{45658,46023}),6)',
+        ],
+        cells,
+      ),
+    ).toEqual([7, 7, 7, 10, 2, 0.1])
+  }, 30_000)
+
+  it('REGEXTEST matches with optional case, refuses bad patterns and answers per cell', async () => {
+    expect(
+      await results(
+        [
+          '=REGEXTEST("abc","^a")',
+          '=REGEXTEST("ABC","^a")',
+          '=REGEXTEST("ABC","^a",1)',
+          '=REGEXTEST("abc","(")',
+          '=REGEXTEST("abc","a",2)',
+          '=REGEXTEST(B1,"^[0-9]+$")',
+          '=INDEX(REGEXTEST(A1:A2,"^a"),2,1)',
+        ],
+        { A1: 'ab', A2: 'cd', B1: 42 },
+      ),
+    ).toEqual([true, false, true, '#VALUE!', '#VALUE!', true, false])
+  }, 30_000)
+
+  it('regexTest matches with optional case and refuses bad patterns', () => {
+    expect(regexTest('abc', 'b')).toBe(true)
+    expect(regexTest('abc', '^B')).toBe(false)
+    expect(regexTest('Bcd', '^b', 1)).toBe(true)
+    expect(regexTest('abc', '(')).toBeNull()
+    expect(regexTest('abc', 'a', 2)).toBeNull()
+  })
+
+  it('Insert Function lists REGEXTEST from the fallback catalog', () => {
+    const fallback = FALLBACK_CATALOG.map((spec) => ({
+      name: spec.name,
+      category: spec.category,
+      syntax: spec.syntax,
+      abstract: spec.descKey,
+      description: spec.descKey,
+    }))
+    const regex = buildFunctionCatalog([], fallback).find((spec) => spec.name === 'REGEXTEST')
+    expect(regex).toMatchObject({
+      category: 'Text',
+      syntax: 'REGEXTEST(text, pattern, [case_sensitivity])',
+    })
   })
 })

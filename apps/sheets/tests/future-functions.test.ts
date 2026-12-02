@@ -45,6 +45,20 @@ describe('withFutureFunctionMarkers', () => {
       '_xlfn.MINIFS(A:A,A:A,">0")',
     )
   })
+
+  // docs/spec/editors/spreadsheet.md, Formula functions the headless engine adds
+  it('marks REGEXTEST and keeps HYPERLINK, FORECAST and SUMPRODUCT classic', () => {
+    expect(withFutureFunctionMarkers('REGEXTEST(A1,"^b")')).toBe('_xlfn.REGEXTEST(A1,"^b")')
+    expect(withFutureFunctionMarkers('REGEXREPLACE(A1,"a","b")&REGEXEXTRACT(A1,"a")')).toBe(
+      '_xlfn.REGEXREPLACE(A1,"a","b")&_xlfn.REGEXEXTRACT(A1,"a")',
+    )
+    expect(
+      withFutureFunctionMarkers('HYPERLINK("https://x")&FORECAST(1,B1:B3,A1:A3)+SUMPRODUCT(A1:A3)'),
+    ).toBe('HYPERLINK("https://x")&FORECAST(1,B1:B3,A1:A3)+SUMPRODUCT(A1:A3)')
+    expect(withFutureFunctionMarkers('FORECAST.LINEAR(1,B1:B3,A1:A3)')).toBe(
+      '_xlfn.FORECAST.LINEAR(1,B1:B3,A1:A3)',
+    )
+  })
 })
 
 describe('spillsDynamicArray', () => {

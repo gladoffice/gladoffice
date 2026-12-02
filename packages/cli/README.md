@@ -243,6 +243,7 @@ open).
 | `TEXT` and the date functions in a workbook that uses the 1904 date system                                      | dates in the 1900 system (`TEXT(17816.6,"d-m-y")` is `10-10-48`, Excel shows `11-10-52`)                                                        |
 | A reference to another workbook whose sheet name needs quotes, `='[1]Price list'!A1`                            | `#REF!`; the values the file keeps for that workbook are not used, so `IFERROR(…,0)` and `IF(ISERROR(…),0,…)` over it answer their error branch |
 | `AGGREGATE`, `GETPIVOTDATA`, `GROUPBY`, the `FORECAST.ETS` functions, the `CUBE` functions, `WEBSERVICE`, `RTD` | not implemented: `#NAME?`                                                                                                                       |
+| `SUMPRODUCT` over a function's array result, `=SUMPRODUCT(ROW(A1:A3))`, `=SUMPRODUCT(IF(…))`                    | not computed: `#NAME?` (the engine evaluates no function as an array)                                                                           |
 
 `sheet apply` replaces a result the file stores only with one the engine computes. A
 formula the batch did not write keeps the result Excel stored when the engine answers an
@@ -262,8 +263,10 @@ formula with no stored result.
 The Sheets editor computes these itself, except the `FORECAST.ETS` functions, the `CUBE`
 functions, `WEBSERVICE`, `RTD` and references to another workbook, which depend on an
 outside source or an undocumented fit: for them it shows the result stored in the file. The
-gaps are in IronCalc itself; this table shrinks when the CLI moves to an IronCalc release
-that has the fixes.
+gaps are in IronCalc's formula engine, which GladOffice vendors with its own additions (LET,
+HYPERLINK, FORECAST, FORECAST.LINEAR, REGEXTEST, SUMPRODUCT, element-wise comparisons, XIRR
+over array constants; `packages/xlsx-wasm/vendor/README.md`); this table shrinks as fixes
+land there or in an IronCalc release.
 
 ### Music (`.gladmusic`)
 

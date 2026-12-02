@@ -346,6 +346,7 @@ export const fr = {
   dlgFnDescSum: "Additionne tous les nombres d'une plage.",
   dlgFnDescSumif: 'Additionne les cellules qui remplissent une condition.',
   dlgFnDescSumifs: 'Additionne les cellules qui remplissent plusieurs conditions.',
+  dlgFnDescRegextest: 'Checks whether any part of the text matches a regular expression.',
   dlgFnDescSumproduct: 'Renvoie la somme des produits des éléments de tableaux correspondants.',
   dlgFnDescSubtotal: 'Agrège une liste en ignorant les autres sous-totaux (9 = SUM).',
   dlgFnDescRound: 'Arrondit un nombre au nombre de chiffres indiqué.',

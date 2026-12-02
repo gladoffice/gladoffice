@@ -339,6 +339,7 @@ export const vi = {
   dlgFnDescSum: 'Tính tổng tất cả các số trong một dải ô.',
   dlgFnDescSumif: 'Tính tổng các ô thỏa mãn một điều kiện.',
   dlgFnDescSumifs: 'Tính tổng các ô thỏa mãn nhiều điều kiện.',
+  dlgFnDescRegextest: 'Checks whether any part of the text matches a regular expression.',
   dlgFnDescSumproduct: 'Tính tổng các tích của các phần tử mảng tương ứng.',
   dlgFnDescSubtotal: 'Tổng hợp một danh sách, bỏ qua các tổng phụ khác (9 = SUM).',
   dlgFnDescRound: 'Làm tròn một số đến số chữ số đã chỉ định.',

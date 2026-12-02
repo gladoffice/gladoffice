@@ -318,3 +318,48 @@ it('sheet apply keeps the stored results of formulas over another workbook', asy
   expect(kept).toContain('Sheet1!E1 (reference to another workbook)')
   expect(kept).toContain('Sheet1!B1 (#REF!)')
 })
+
+// docs/spec/editors/spreadsheet.md, Formula functions the headless engine adds
+it('sheet apply caches the values of the functions the headless engine adds', async () => {
+  const file = await book(tempDir(), [
+    ['k', 'n', 'm'],
+    ['a', 1, 4],
+    ['b', 2, 5],
+    ['c', 3, 6],
+  ])
+  const formulas: Record<string, string> = {
+    E1: '=LET(x,2,rate,B2,x*rate+3)',
+    E2: '=HYPERLINK("https://example.com","Example")',
+    E3: '=FORECAST.LINEAR(4,C2:C4,B2:B4)',
+    E4: '=FORECAST(5,C2:C4,B2:B4)',
+    E5: '=REGEXTEST("abc","^a")',
+    E6: '=SUMPRODUCT(B2:B4,C2:C4)',
+    E7: '=SUMPRODUCT((A2:A4<>"b")*C2:C4)',
+    E8: '=ROUND(XIRR({-100,110},{45658,46023}),6)',
+  }
+  const detail = await apply(
+    file,
+    Object.entries(formulas).map(([address, formula]) => ({
+      op: 'setFormula',
+      sheet: 'table',
+      address,
+      formula,
+    })),
+  )
+  expect(detail.cached_values).toBe(true)
+  const grid = await cells(file, 'xl/worksheets/sheet1.xml')
+  const values = Object.fromEntries(Object.keys(formulas).map((ref) => [ref, grid.get(ref)?.value]))
+  expect(values).toEqual({
+    E1: 5,
+    E2: 'Example',
+    E3: 7,
+    E4: 8,
+    E5: 1,
+    E6: 32,
+    E7: 10,
+    E8: 0.1,
+  })
+  // the file stores LET's names as _xlpm. parameters and REGEXTEST behind _xlfn.
+  expect(grid.get('E1')?.formula).toBe('_xlfn.LET(_xlpm.x,2,_xlpm.rate,B2,_xlpm.x*_xlpm.rate+3)')
+  expect(grid.get('E5')?.formula).toBe('_xlfn.REGEXTEST("abc","^a")')
+})

@@ -202,12 +202,83 @@ durations display negatives and rounded zero`.
     of a defined name and for a quoted reference to another workbook (the file's
     external-link cache is not used, so `IFERROR(…,0)` over it answers 0), and formats
     `TEXT` and the date functions in the 1900 system in a 1904 workbook; each is in
-    `ironcalc_base`, which is not vendored. It lacks `AGGREGATE`, `FORECAST.ETS` and its
-    family, `GETPIVOTDATA`, `GROUPBY` and the outside-source functions; a CLI `sheet read` or
-    `sheet apply` that recalculates them answers `#NAME?`. Owner decision, 2026-11-25:
-    IronCalc stays unvendored for Alpha; the gaps are reported upstream and listed for the
+    `ironcalc_base`. It lacks `AGGREGATE`, `FORECAST.ETS` and its family, `GETPIVOTDATA`,
+    `GROUPBY` and the outside-source functions; a CLI `sheet read` or `sheet apply` that
+    recalculates them answers `#NAME?`. The gaps are reported upstream and listed for the
     user in `packages/cli/README.md` (Formula engine limits), which `gladoffice guide
-sheets` and the agent skill point to.
+sheets` and the agent skill point to. `ironcalc_base` was kept unvendored on 2026-11-07
+    and 2026-11-25; since the owner decision of 2026-12-02 it is vendored (next bullet), so
+    each of these can now be fixed in the vendored crate, one owner-approved edit at a time.
+
+- **Formula functions the headless engine adds (owner approval 2026-11-18, vendored by owner
+  decision 2026-12-02):** two engines compute formulas, the editor's grid engine (Univer)
+  and the headless engine (IronCalc compiled to WebAssembly, `packages/xlsx-wasm`), which
+  recalculates for the save's formula results, `sheet apply` and `sheet read`; both give
+  the same value.
+
+  | Function                                           | Editor                               | Headless (IronCalc) |
+  | -------------------------------------------------- | ------------------------------------ | ------------------- |
+  | `LET(name1, value1, …, calculation)`               | Univer                               | added               |
+  | `HYPERLINK(link, [friendly_name])`                 | Univer                               | added               |
+  | `FORECAST(x, ys, xs)`, `FORECAST.LINEAR`           | Univer                               | added               |
+  | `REGEXTEST(text, pattern, [case_sensitivity])`     | added (`formula-extra-functions.ts`) | added               |
+  | `SUMPRODUCT(array1, …)`                            | Univer                               | added               |
+  | `XIRR`, `IRR`, `MIRR`, `XNPV` over array constants | Univer                               | fixed (was #VALUE!) |
+  - **Headless engine.** `ironcalc_base` 0.7.1 is vendored in
+    `packages/xlsx-wasm/vendor/ironcalc_base` and applied through `[patch.crates-io]`; the
+    vendor README lists every change. The added functions live in
+    `src/functions/gladoffice.rs`; their names are looked up after the bitcode language
+    tables, so the tables stay as upstream ships them and formulas use the English names (as
+    xlsx files store them). The native sidecar crate's own `cargo test` still resolves the
+    registry crate, as for the vendored `ironcalc`.
+  - **LET.** Each value is evaluated once, left to right, and may use the names before it;
+    the innermost binding wins. Names come typed (`x`) or from a file (`_xlpm.x`); a name is
+    visible only in its own formula. A saved file stores the names as `_xlpm.name` and the
+    call as `_xlfn.LET` (the Office compatibility repair, Formula storage forms); the editor
+    shows them bare.
+  - **HYPERLINK** returns the friendly name, else the link. The cell's link itself is the
+    editor's link handling; the value is what the grid and `sheet read` show.
+  - **FORECAST / FORECAST.LINEAR** fit the least-squares line through the numeric (x, y)
+    pairs: #N/A for arrays of different sizes, #DIV/0! when no pair is numeric or x does not
+    vary.
+  - **REGEXTEST** follows Excel: case_sensitivity 0 (default) matches case, 1 ignores it, any
+    other value or an invalid pattern is #VALUE!; a range as the text answers one boolean
+    per cell in the editor. Patterns are the engines' own dialects (Rust `regex` headless,
+    JavaScript `RegExp` with `u` in the editor); Excel's PCRE2 extras such as look-behind
+    and back-references are not guaranteed to match alike. Stored as `_xlfn.REGEXTEST`
+    (REGEXEXTRACT and REGEXREPLACE are marked too, `withFutureFunctionMarkers`). Insert
+    Function lists it through the fallback catalogue (`chrome/function-fallback.ts`, key
+    `dlgFnDescRegextest`).
+  - **SUMPRODUCT** multiplies arrays of the same size element by element and sums: text,
+    logicals and blanks inside the arrays count as 0, an error propagates, different sizes
+    are #VALUE!. Headless, comparisons and unary minus work element by element over ranges
+    and arrays, and `--x` converts to a number (the parser used to fold it away), so
+    `SUMPRODUCT((A2:A9="x")*B2:B9)` and `SUMPRODUCT(--(B2:B9>0))` compute. An argument that
+    calls a function (`SUMPRODUCT(ROW(A1:A3))`, `SUMPRODUCT(IF(…))`) needs array evaluation
+    of that function, which the headless engine lacks (it would answer one value, a wrong
+    total): it answers `#NAME?`, so the save and `sheet apply` keep the stored value, and
+    Excel and the editor compute it.
+  - **Not in this round: dynamic arrays.** IronCalc 0.7.1 has no spill (a formula cell
+    holds one value) and none of the array-returning functions. SEQUENCE, TAKE, DROP, SORT,
+    UNIQUE and FILTER need a spill model in the headless engine (an anchor cell, the spilled
+    range written as cached values with `cm="1"`, `#SPILL!` on a blocked range,
+    recalculation when the size changes). Until then those formulas are written correctly
+    (`_xlfn._xlws.`, `t="array"`), keep their stored values, and the editor computes and
+    spills them.
+
+  Acceptance: (Rust, `vendor/ironcalc_base/src/test/test_gladoffice_functions.rs`)
+  `let_binds_names_typed_and_from_files`, `let_names_do_not_leak_into_other_cells`,
+  `hyperlink_shows_the_friendly_name_or_the_link`,
+  `forecast_linear_fits_the_least_squares_line`, `regextest_matches_with_optional_case`,
+  `sumproduct_multiplies_and_sums_arrays`, `xirr_and_irr_take_array_constants`,
+  `scalar_comparisons_and_negation_are_unchanged`; (CLI,
+  `packages/cli/tests/xlsx-recalculation.test.ts`) `sheet apply caches the values of the
+functions the headless engine adds`; (unit, `apps/sheets/tests/future-functions.test.ts`)
+  `marks REGEXTEST and keeps HYPERLINK, FORECAST and SUMPRODUCT classic`; (unit,
+  `apps/sheets/tests/formula-excel-functions.test.ts`) `the editor computes LET, HYPERLINK,
+FORECAST.LINEAR, SUMPRODUCT and XIRR over array constants`, `REGEXTEST matches with
+optional case, refuses bad patterns and answers per cell`, `regexTest matches with optional
+case and refuses bad patterns`, `Insert Function lists REGEXTEST from the fallback catalog`.
 
 - **Excel cell display:** Auto rows grow for fonts and wrapping; fixed and spacer heights
   stay unchanged, and unwrapped fonts never shrink stored heights. Whole-cell baseline

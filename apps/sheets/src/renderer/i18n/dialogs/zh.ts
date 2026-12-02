@@ -325,6 +325,7 @@ export const zh = {
   dlgFnDescSum: '计算区域内所有数值的和。',
   dlgFnDescSumif: '对满足条件的单元格求和。',
   dlgFnDescSumifs: '对满足多个条件的单元格求和。',
+  dlgFnDescRegextest: 'Checks whether any part of the text matches a regular expression.',
   dlgFnDescSumproduct: '返回对应数组元素乘积之和。',
   dlgFnDescSubtotal: '返回列表的分类汇总，忽略其他分类汇总（9 = SUM）。',
   dlgFnDescRound: '按指定位数对数值四舍五入。',

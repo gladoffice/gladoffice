@@ -12,6 +12,9 @@
  * - GROUPBY groups and aggregates rows (`groupBy`), the function passed by name.
  * - CUBE*, WEBSERVICE and RTD read an outside source by design: a cell keeps the file's value;
  *   without one they answer Excel's error for a missing connection (no request is ever made).
+ * - REGEXTEST(text, pattern, [case_sensitivity]), Excel's; Univer has only Google's REGEXMATCH.
+ *   The headless engine computes the same function (spreadsheet.md, Formula functions the
+ *   headless engine adds).
  */
 import {
   BaseFunction,
@@ -23,6 +26,7 @@ import {
   NullValueObject,
   NumberValueObject,
   StringValueObject,
+  type ArrayValueObject,
   type BaseReferenceObject,
   type BaseValueObject,
 } from '@univerjs/engine-formula'
@@ -427,6 +431,54 @@ class OutsideSource extends BaseFunction {
   }
 }
 
+/// REGEXTEST's test: case_sensitivity 0 (the default) matches case, 1 ignores it. Null for an
+/// invalid pattern or case_sensitivity (#VALUE!).
+export function regexTest(text: string, pattern: string, caseSensitivity = 0): boolean | null {
+  if (caseSensitivity !== 0 && caseSensitivity !== 1) return null
+  try {
+    return new RegExp(pattern, caseSensitivity === 1 ? 'iu' : 'u').test(text)
+  } catch {
+    return null
+  }
+}
+
+const regexText = (value: BaseValueObject): string =>
+  value.isBoolean() ? (value.getValue() ? 'TRUE' : 'FALSE') : textOf(value)
+
+/// REGEXTEST; a range or an array as the text answers one boolean per cell.
+class RegexTest extends BaseFunction {
+  override minParams = 2
+  override maxParams = 3
+
+  override calculate(
+    rawText: BaseValueObject,
+    rawPattern: BaseValueObject,
+    rawCase?: BaseValueObject,
+  ) {
+    const patternValue = firstValue(rawPattern)
+    if (patternValue.isError()) return patternValue
+    const caseValue = rawCase ? firstValue(rawCase) : undefined
+    if (caseValue?.isError()) return caseValue
+    const caseSensitivity = caseValue && !caseValue.isNull() ? Number(caseValue.getValue()) : 0
+    const pattern = regexText(patternValue)
+    const one = (value: BaseValueObject): BaseValueObject => {
+      if (value.isError()) return value
+      const result = regexTest(regexText(value), pattern, caseSensitivity)
+      return result === null
+        ? ErrorValueObject.create(ErrorType.VALUE)
+        : BooleanValueObject.create(result)
+    }
+    if (rawText.isReferenceObject?.() || rawText.isArray()) {
+      const array = rawText.isArray()
+        ? (rawText as ArrayValueObject)
+        : (rawText as unknown as BaseReferenceObject).toArrayValueObject()
+      if (array.getRowCount() === 1 && array.getColumnCount() === 1) return one(firstValue(array))
+      return array.mapValue((value) => one(value))
+    }
+    return one(rawText)
+  }
+}
+
 /// `_xleta.SUM` (how a file stores a function passed by name) reads as the text "SUM".
 const ETA = /("(?:[^"]|"")*")|_xleta\.([A-Za-z][A-Za-z0-9.]*)/g
 
@@ -440,6 +492,7 @@ export function installExtraFunctions(
     new GetPivotData('GETPIVOTDATA', context.pivots),
     new Info('INFO', context),
     new GroupBy('GROUPBY'),
+    new RegexTest('REGEXTEST'),
     ...[...OUTSIDE_SOURCE_FUNCTIONS].map(
       (name) => new OutsideSource(name, name === 'WEBSERVICE' ? ErrorType.VALUE : ErrorType.NA),
     ),

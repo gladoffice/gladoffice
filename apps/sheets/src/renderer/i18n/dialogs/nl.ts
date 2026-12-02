@@ -338,6 +338,7 @@ export const nl = {
   dlgFnDescSum: 'Telt alle getallen in een bereik op.',
   dlgFnDescSumif: 'Telt de cellen op die aan een voorwaarde voldoen.',
   dlgFnDescSumifs: 'Telt cellen op die aan meerdere voorwaarden voldoen.',
+  dlgFnDescRegextest: 'Checks whether any part of the text matches a regular expression.',
   dlgFnDescSumproduct: 'Somt de producten van overeenkomstige matrixonderdelen op.',
   dlgFnDescSubtotal: 'Aggregeert een lijst en negeert andere subtotalen (9 = SUM).',
   dlgFnDescRound: 'Rondt een getal af op een opgegeven aantal cijfers.',

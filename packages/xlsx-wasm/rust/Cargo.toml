@@ -19,6 +19,7 @@ js-sys = "=0.3.91"
 
 [patch.crates-io]
 ironcalc = { path = "../vendor/ironcalc" }
+ironcalc_base = { path = "../vendor/ironcalc_base" }
 
 [profile.release]
 opt-level = "s"
