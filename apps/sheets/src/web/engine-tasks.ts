@@ -36,31 +36,48 @@ function archiveClient(context: EngineTaskContext) {
   }
 }
 
+/** Office's own camel-case spellings, which carry capitals in a well-spelled package. */
+const STANDARD_SPELLINGS =
+  /\[Content_Types\]|docProps\/|sharedStrings|calcChain|customXml|itemProps|vbaProject|pivot(?:Table|Cache(?:Definition|Records)?)s?|threadedComments?|printerSettings|externalLinks?|ctrlProps?|vmlDrawing|richData|rdRichValue\w*|richValue\w*|slicerCaches?|timelineCaches?|queryTables?|webExtensions?|activeX|featurePropertyBag|namedSheetViews?/g
+/** a capital letter beyond the standard spellings: the mark of a part name spelled otherwise */
+const oddCapital = (name: string) => /[A-Z]/.test(name.replace(STANDARD_SPELLINGS, ''))
+
+/**
+ * The workbook with each ZIP entry spelled as the reader opens it (part-case.ts); null
+ * when no entry needed it. Only a package without the exact content-types name, or with
+ * an odd capital in an entry name or in a target of its root or workbook relationships,
+ * reads its relationship parts (the two relationship parts are read for the check).
+ */
+export async function partCaseFixed(
+  bytes: Uint8Array,
+  readEntries: (bytes: Uint8Array, names: readonly string[]) => Promise<BytesEntry[]>,
+): Promise<Uint8Array | null> {
+  const names = zipNames(bytes)
+  // not a ZIP the names can be read from: the engine's open reports it
+  if (!names.length) return null
+  const decoder = new TextDecoder()
+  const read = async (wanted: readonly string[]) =>
+    new Map(
+      (await readEntries(bytes, wanted)).map((entry) => [entry.name, decoder.decode(entry.bytes)]),
+    )
+  let mayDiffer = !names.includes('[Content_Types].xml') || names.some(oddCapital)
+  if (!mayDiffer) {
+    // lowercase entries a relationship names with capitals (`worksheets/Sheet1.xml`)
+    const top = ['_rels/.rels', 'xl/_rels/workbook.xml.rels'].filter((name) => names.includes(name))
+    const targets = [...(await read(top)).values()].flatMap((xml) =>
+      [...xml.matchAll(/\bTarget\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((m) => m[1] ?? m[2] ?? ''),
+    )
+    mayDiffer = targets.some(oddCapital)
+  }
+  if (!mayDiffer) return null
+  const { partCaseRenames, renameZipEntries } = await import('./part-case')
+  const renames = await partCaseRenames(names, read)
+  return renames.size ? renameZipEntries(bytes, renames) : null
+}
+
 export const sheetsTasks = {
-  /**
-   * The workbook with each ZIP entry spelled as its relationship spells it (part-case.ts);
-   * null when no entry needed it. Only a package with a capital letter in an entry name
-   * (beyond `[Content_Types].xml` and `docProps/`) or without that exact content-types
-   * name is read.
-   */
-  async partCase(context: EngineTaskContext, bytes: Uint8Array): Promise<Uint8Array | null> {
-    const names = zipNames(bytes)
-    // not a ZIP the names can be read from: the engine's open reports it
-    if (!names.length) return null
-    const mayDiffer =
-      !names.includes('[Content_Types].xml') ||
-      names.some((name) =>
-        /[A-Z]/.test(name.replace(/^\[Content_Types\]\.xml$/, '').replace(/^docProps\//, '')),
-      )
-    if (!mayDiffer) return null
-    const { partCaseRenames, renameZipEntries } = await import('./part-case')
-    const decoder = new TextDecoder()
-    const renames = await partCaseRenames(names, async (wanted) => {
-      const entries = await archiveClient(context).readEntries(bytes, wanted)
-      return new Map(entries.map((entry) => [entry.name, decoder.decode(entry.bytes)]))
-    })
-    return renames.size ? renameZipEntries(bytes, renames) : null
-  },
+  partCase: (context: EngineTaskContext, bytes: Uint8Array) =>
+    partCaseFixed(bytes, archiveClient(context).readEntries),
   /**
    * A CSV, TSV or JSON file from its raw bytes: decoded (the charset rules of the text
    * import), a JSON list turned into its CSV, encoded as UTF-8 and opened on the blank

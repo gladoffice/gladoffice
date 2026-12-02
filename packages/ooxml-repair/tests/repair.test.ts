@@ -151,6 +151,19 @@ describe('package rules', () => {
       'Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/a.png"',
     )
   })
+
+  it('keeps a relationship and an override whose part differs only in letter case', () => {
+    const parts = docx('<w:p/>', {
+      '_rels/.rels': strToU8(
+        ROOT_RELS.replace('Target="word/document.xml"', 'Target="word/Document.xml"'),
+      ),
+    })
+    parts['[Content_Types].xml'] = strToU8(
+      CT(DOC_CT.replace('/word/document.xml', '/WORD/document.xml')),
+    )
+    // neither the relationship nor the override is dropped or added to: nothing changes
+    expect(Object.keys(repairDocx(parts))).toEqual([])
+  })
 })
 
 describe('repairPptx and repairXlsx', () => {

@@ -84,10 +84,13 @@ export function repairPackageParts(
   text: Map<string, string>,
 ): string[] {
   const changed: string[] = []
-  const types = new Map<string, string>() // part -> required override
+  // part names compare without letter case (Open Packaging Conventions), as Office opens them
+  const folded = new Set([...names].map((name) => name.toLowerCase()))
+  const exists = (part: string) => names.has(part) || folded.has(part.toLowerCase())
+  const types = new Map<string, string>() // lowercase part -> required override
   for (const rels of [...text.keys()].filter((n) => n.endsWith('.rels'))) {
     const source = sourceOf(rels)
-    if (source && !names.has(source) && rels !== '_rels/.rels') continue
+    if (source && !exists(source) && rels !== '_rels/.rels') continue
     const doc = parse(text.get(rels)!)
     if (!doc) continue
     const all = children(doc.root).filter((r) => r.name.endsWith('Relationship'))
@@ -101,7 +104,7 @@ export function repairPackageParts(
       const target = attr(r, 'Target') ?? ''
       const external = attr(r, 'TargetMode') === 'External'
       const part = external ? '' : resolveTarget(rels, target)
-      if (!external && !names.has(part) && !sourceText.includes(`"${id}"`)) {
+      if (!external && !exists(part) && !sourceText.includes(`"${id}"`)) {
         doc.root.kids.splice(doc.root.kids.indexOf(r), 1)
         dirty = true
         continue
@@ -114,7 +117,7 @@ export function repairPackageParts(
       }
       seen.add(attr(r, 'Id')!)
       const type = !external && typeFor(attr(r, 'Type') ?? '', kind)
-      if (type) types.set(part, type)
+      if (type) types.set(part.toLowerCase(), type)
     }
     if (dirty) {
       touch(doc.root)
@@ -132,7 +135,7 @@ export function repairPackageParts(
   for (const el of children(root)) {
     if (el.name.endsWith('Override')) {
       const part = (attr(el, 'PartName') ?? '').replace(/^\//, '')
-      if (!names.has(part) && !names.has(decodeURIComponentSafe(part))) {
+      if (!exists(part) && !exists(decodeURIComponentSafe(part))) {
         root.kids.splice(root.kids.indexOf(el), 1)
         dirty = true
       } else overrides.set(part.toLowerCase(), el)
@@ -143,7 +146,7 @@ export function repairPackageParts(
   for (const part of names) {
     if (part === ctName || part.endsWith('/')) continue
     const ext = part.slice(part.lastIndexOf('.') + 1).toLowerCase()
-    const need = types.get(part)
+    const need = types.get(part.toLowerCase())
     if (need && !overrides.has(part.toLowerCase())) {
       append(root, make(root, `<${tag}Override PartName="/${part}" ContentType="${need}"/>`))
       dirty = true

@@ -5,6 +5,7 @@ import { expect, it } from 'vitest'
 import { unzipSync, zipSync } from 'fflate'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { partCaseRenames, renameZipEntries } from '../src/web/part-case'
+import { partCaseFixed } from '../src/web/engine-tasks'
 
 async function renamed(bytes: Uint8Array) {
   const entries = unzipSync(bytes)
@@ -36,6 +37,81 @@ it('a well-spelled workbook needs no rename', async () => {
   expect(renames.size).toBe(0)
 })
 
+/** the blank workbook's parts with `edit` applied (name → text) */
+async function blankWith(edit: (parts: Record<string, Uint8Array>) => void) {
+  const parts = unzipSync(new Uint8Array(await blankXlsxBuffer('Data')))
+  edit(parts)
+  return zipSync(parts)
+}
+const text = (bytes: Uint8Array | undefined) => new TextDecoder().decode(bytes)
+const replaceIn = (parts: Record<string, Uint8Array>, name: string, from: string, to: string) => {
+  const before = text(parts[name])
+  expect(before).toContain(from)
+  parts[name] = new TextEncoder().encode(before.replace(from, to))
+}
+
+it('an override never renames a part a relationship already found by its exact name', async () => {
+  const { renames } = await renamed(
+    await blankWith((parts) => {
+      replaceIn(
+        parts,
+        '[Content_Types].xml',
+        'PartName="/xl/workbook.xml"',
+        'PartName="/xl/WorkBook.xml"',
+      )
+      replaceIn(
+        parts,
+        '[Content_Types].xml',
+        'PartName="/xl/worksheets/sheet1.xml"',
+        'PartName="/xl/worksheets/Sheet1.xml"',
+      )
+    }),
+  )
+  expect(renames.size).toBe(0)
+})
+
+it('the parts the readers name directly keep their standard spelling', async () => {
+  const { renames } = await renamed(
+    await blankWith((parts) => {
+      replaceIn(parts, '_rels/.rels', 'Target="xl/workbook.xml"', 'Target="xl/WorkBook.xml"')
+      replaceIn(parts, 'xl/_rels/workbook.xml.rels', 'Target="styles.xml"', 'Target="Styles.xml"')
+    }),
+  )
+  expect(renames.size).toBe(0)
+})
+
+it('a mis-cased standard part is renamed to its standard spelling', async () => {
+  const { renames } = await renamed(
+    await blankWith((parts) => {
+      parts['xl/Styles.xml'] = parts['xl/styles.xml']!
+      delete parts['xl/styles.xml']
+      replaceIn(parts, 'xl/_rels/workbook.xml.rels', 'Target="styles.xml"', 'Target="Styles.xml"')
+    }),
+  )
+  expect([...renames]).toEqual([['xl/Styles.xml', 'xl/styles.xml']])
+})
+
+it('targets resolve from the stored name of the part that holds the relationship', async () => {
+  // the root relationship's folder spelling does not leak into the workbook's targets
+  const { renames } = await renamed(
+    await blankWith((parts) => {
+      replaceIn(parts, '_rels/.rels', 'Target="xl/workbook.xml"', 'Target="XL/workbook.xml"')
+    }),
+  )
+  expect(renames.size).toBe(0)
+})
+
+it('many case variants of one name are grouped in linear time and none is renamed', async () => {
+  // bit k of i capitalises the k-th character of a name with only letters before the 17th
+  const names = Array.from({ length: 50_000 }, (_, i) =>
+    [...'xlworksheetsheetone.xml'].map((c, at) => ((i >> at) & 1 ? c.toUpperCase() : c)).join(''),
+  )
+  const started = performance.now()
+  const renames = await partCaseRenames([...names, '[Content_Types].xml'], async () => new Map())
+  expect(renames.size).toBe(0)
+  expect(performance.now() - started).toBeLessThan(2_000)
+})
+
 it('a content-type override names a part no relationship reaches', async () => {
   const parts = unzipSync(new Uint8Array(await blankXlsxBuffer('Data')))
   parts['xl/Extra.xml'] = new TextEncoder().encode('<extra/>')
@@ -48,4 +124,34 @@ it('a content-type override names a part no relationship reaches', async () => {
   )
   const { renames } = await renamed(zipSync(parts))
   expect([...renames]).toEqual([['xl/Extra.xml', 'xl/extra.xml']])
+})
+
+/** partCaseFixed over the entries of `bytes`, recording what it reads */
+async function fixed(bytes: Uint8Array) {
+  const entries = unzipSync(bytes)
+  const reads: string[][] = []
+  const out = await partCaseFixed(bytes, async (_bytes, names) => {
+    reads.push([...names])
+    return names.map((name) => ({ name, bytes: entries[name]! }))
+  })
+  return { out, reads }
+}
+
+it('a well-spelled workbook reads only its root and workbook relationships', async () => {
+  const { out, reads } = await fixed(new Uint8Array(await blankXlsxBuffer('Data')))
+  expect(out).toBeNull()
+  expect(reads).toEqual([['_rels/.rels', 'xl/_rels/workbook.xml.rels']])
+})
+
+it('lowercase entries a relationship names with capitals are renamed', async () => {
+  const bytes = await blankWith((parts) =>
+    replaceIn(
+      parts,
+      'xl/_rels/workbook.xml.rels',
+      'Target="worksheets/sheet1.xml"',
+      'Target="worksheets/Sheet1.xml"',
+    ),
+  )
+  const { out } = await fixed(bytes)
+  expect(Object.keys(unzipSync(out!))).toContain('xl/worksheets/Sheet1.xml')
 })

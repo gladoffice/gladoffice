@@ -93,13 +93,27 @@ async function openMeta(client: XlsxWorkerClient, bytes: Uint8Array, name: strin
   })
 }
 
+/** the calculation chain's part names, lowercase: its relationship's target, else the usual name */
+function calcChainParts(original: Record<string, Uint8Array>): Set<string> {
+  const chains = new Set(['xl/calcchain.xml'])
+  const rels = new TextDecoder().decode(original['xl/_rels/workbook.xml.rels'])
+  for (const [element] of rels.matchAll(/<Relationship\b[^>]*>/g)) {
+    if (!/\bType\s*=\s*["'][^"']*\/calcChain["']/.test(element)) continue
+    const target = /\bTarget\s*=\s*["']([^"']*)["']/.exec(element)?.[1]
+    if (target)
+      chains.add((target.startsWith('/') ? target.slice(1) : `xl/${target}`).toLowerCase())
+  }
+  return chains
+}
+
 function packageDiff(before: Uint8Array, after: Uint8Array): string[] {
   const original = parts(before)
   const saved = parts(after)
   const problems: string[] = []
+  // calcChain is a recalculation-order cache the gateway drops on purpose, wherever it is
+  const chains = calcChainParts(original)
   for (const name of Object.keys(original))
-    // calcChain is a recalculation-order cache the gateway drops on purpose
-    if (!name.endsWith('/') && !(name in saved) && name !== 'xl/calcChain.xml')
+    if (!name.endsWith('/') && !(name in saved) && !chains.has(name.toLowerCase()))
       problems.push(`part lost: ${name}`)
   const changed: Record<string, Uint8Array> = {}
   for (const [name, data] of Object.entries(saved)) {
@@ -176,7 +190,7 @@ async function roundTrip(client: XlsxWorkerClient, file: string): Promise<Outcom
     bytes = opened.bytes
   } else {
     // as the bridge opens it: entries spelled as their relationships spell them
-    bytes = await partCaseBytes(raw).catch(() => raw)
+    bytes = await partCaseBytes(client, raw).catch(() => raw)
   }
   const meta = await openMeta(client, bytes, 'book.xlsx')
   const before = await snapshot(client, meta)
