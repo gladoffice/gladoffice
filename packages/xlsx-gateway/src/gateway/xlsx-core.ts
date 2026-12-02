@@ -934,7 +934,9 @@ export async function planCellEditsToXlsx(
     for (const path of await pkg.paths()) {
       const lower = path.toLowerCase()
       const isOtherSheet = isWorksheetPart(path) && lower.endsWith('.xml') && path !== editedPath
-      const isChart = lower.startsWith('xl/charts/') && lower.endsWith('.xml')
+      // a worksheet stored under xl/charts/ is still a worksheet
+      const isChart =
+        !isWorksheetPart(path) && lower.startsWith('xl/charts/') && lower.endsWith('.xml')
       if (!isOtherSheet && !isChart) continue
       // A sheet with its own pending edits lives in worksheetXmls — shift that
       // copy, or the final write-back would overwrite this pass.
@@ -1450,11 +1452,15 @@ async function applySheetPlanToPackage(
   }
   const removedPathSet = new Set(removalPaths.values())
   const packagePaths = await pkg.paths()
+  // worksheets are the parts the relationships name, in any folder and letter case
+  const sheetParts = await worksheetPartPaths(pkg, 'xl/workbook.xml')
+  const isSheetPart = (path: string) =>
+    sheetParts.has(path) || /^xl\/worksheets\/[^/]+\.xml$/i.test(path)
   const survivingWorksheetPaths = packagePaths.filter(
-    (path) => /^xl\/worksheets\/[^/]+\.xml$/.test(path) && !removedPathSet.has(path),
+    (path) => isSheetPart(path) && !removedPathSet.has(path),
   )
   const chartPaths = packagePaths.filter(
-    (path) => path.startsWith('xl/charts/') && path.endsWith('.xml'),
+    (path) => !isSheetPart(path) && /^xl\/charts\/.*\.xml$/i.test(path),
   )
   const pivotCacheDefinitionPaths = packagePaths.filter((path) =>
     /^xl\/pivotCache\/pivotCacheDefinition[^/]*\.xml$/.test(path),
@@ -1899,21 +1905,28 @@ async function worksheetPartPaths(
   return new Set(targets.filter((rel) => /\/worksheet$/.test(rel.type)).map((rel) => rel.path))
 }
 
-/// Drops the calculation chain: the part a calcChain relationship names (any path, any
-/// letter case), else an unreferenced `xl/calcChain.xml`, with its content-type override
-/// and relationship. A part another relationship names (a worksheet stored under that
-/// name) is never the chain.
+/// The calculation chain's relationship type, transitional and strict.
+const CALC_CHAIN_TYPES = new Set([
+  'http://schemas.openxmlformats.org/officeDocument/2006/relationships/calcChain',
+  'http://purl.oclc.org/ooxml/officeDocument/relationships/calcChain',
+])
+
+/// Drops the calculation chain: the part the workbook's calcChain relationship names (any
+/// path, any letter case), with its content-type override and relationship. Only that
+/// relationship type names the chain, never a file name, and a part another workbook
+/// relationship also names (a worksheet stored under that name) is never the chain.
 async function dropCalcChain(pkg: PackageEditor, workbookPath: string, touched: Set<string>) {
   const targets = await workbookTargets(pkg, workbookPath)
-  const isChain = (type: string) => /\/calcChain$/.test(type)
+  const isChain = (type: string) => CALC_CHAIN_TYPES.has(type)
   const otherTargets = new Set(
     targets.filter((rel) => !isChain(rel.type)).map((rel) => rel.path.toLowerCase()),
   )
   const chains = targets.filter(
     (rel) => isChain(rel.type) && !otherTargets.has(rel.path.toLowerCase()),
   )
+  // nothing to drop: no content-types read (that part may be too large to materialise)
+  if (chains.length === 0) return
   const wanted = new Set(chains.map((rel) => rel.path.toLowerCase()))
-  if (!otherTargets.has('xl/calcchain.xml')) wanted.add('xl/calcchain.xml')
   const contentTypesPath = '[Content_Types].xml'
   const contentTypes = await pkg.readText(contentTypesPath)
   let strippedTypes = contentTypes
@@ -1948,24 +1961,22 @@ async function resolveWorksheetPath(
     throw new Error(`Sheet "${sheetName}" was not found in workbook.xml.`)
 
   const relationshipsXml = await reader.readText('xl/_rels/workbook.xml.rels')
-  // Two-step lookup: attribute order varies by producer (openpyxl puts
-  // Target before Id), so never assume Id precedes Target.
-  const relationshipXml = new RegExp(
-    `<Relationship\\b[^>]*\\bId="${escapeRegExp(relationshipId)}"[^>]*/?>`,
-  ).exec(relationshipsXml)?.[0]
-  const targetMatch =
-    relationshipXml === undefined ? undefined : /\bTarget="([^"]+)"/.exec(relationshipXml)?.[1]
+  // attributes in any order (openpyxl puts Target before Id) and either quote
+  const targetMatch = parseRelationships(relationshipsXml).find(
+    (rel) => rel.id === relationshipId,
+  )?.target
   if (!targetMatch) throw new Error(`Relationship ${relationshipId} was not found.`)
-  const target = decodeXmlText(targetMatch).replace(/^\/?xl\//, '')
+  const target = targetMatch.replace(/^\/?xl\//, '')
   return resolveRelTarget('xl/workbook.xml', target)
 }
 
 function replaceSheetName(workbookXml: string, before: string, after: string): string {
   const element = findSheetElement(workbookXml, before)
   if (!element) throw new Error(`Sheet "${before}" was not found.`)
+  // the name in either quote
   const renamedXml = element.xml.replace(
-    /(\bname=")[^"]*(")/,
-    (_match, prefix: string, suffix: string) => `${prefix}${escapeXmlAttribute(after)}${suffix}`,
+    /(?:^|(?<=\s))name\s*=\s*(?:"[^"]*"|'[^']*')/,
+    () => `name="${escapeXmlAttribute(after)}"`,
   )
   return workbookXml.replace(element.xml, () => renamedXml)
 }

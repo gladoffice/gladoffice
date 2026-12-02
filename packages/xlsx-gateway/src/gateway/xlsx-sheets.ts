@@ -374,7 +374,11 @@ export function applySheetPlanToWorkbookXml(
     const xml =
       newName === undefined
         ? element.xml
-        : element.xml.replace(/\bname="[^"]*"/, () => `name="${escapeXmlAttribute(newName)}"`)
+        : // the name in either quote, as the reader accepts it
+          element.xml.replace(
+            /(?:^|(?<=\s))name\s*=\s*(?:"[^"]*"|'[^']*')/,
+            () => `name="${escapeXmlAttribute(newName)}"`,
+          )
     finalElements.set(newName ?? element.name, { xml, hidden: element.hidden })
   }
   for (const addition of additions) {
@@ -489,8 +493,11 @@ export function addWorksheetOverride(contentTypesXml: string, partPath: string):
 /// mapping have no Override; the call is a no-op for them.
 export function removePartOverride(contentTypesXml: string, partPath: string): string {
   return contentTypesXml.replace(
-    // part names compare case-insensitively (OPC)
-    new RegExp(`<Override\\b[^>]*PartName="/${escapeRegExp(partPath)}"[^>]*/>\\s*`, 'i'),
+    // part names compare case-insensitively (OPC); the attribute in either quote
+    new RegExp(
+      `<Override\\b[^>]*PartName\\s*=\\s*(["'])/${escapeRegExp(partPath)}\\1[^>]*/>\\s*`,
+      'i',
+    ),
     '',
   )
 }
@@ -538,7 +545,9 @@ export interface ParsedRelationship {
 
 export function parseRelationships(relsXml: string): ParsedRelationship[] {
   const entries: ParsedRelationship[] = []
-  for (const match of relsXml.matchAll(/<Relationship\b[^>]*?\/>/g)) {
+  // a commented-out relationship names nothing; an element may close with </Relationship>
+  const live = relsXml.replace(/<!--[\s\S]*?-->/g, '')
+  for (const match of live.matchAll(/<Relationship\b[^>]*?\/?>/g)) {
     const element = match[0]
     const type = readAttribute(element, 'Type')
     const target = readAttribute(element, 'Target')
