@@ -118,7 +118,9 @@
           >{#if item.ai}{#await import('@gladoffice/ui/svelte/AiMark.svelte')}<span
                 style="display:inline-block;width:14px"
                 aria-hidden="true"
-              ></span>{:then { default: AiMark }}<AiMark lang={c.lang} />{:catch}{/await}{/if}</span
+              ></span>{:then { default: AiMark }}<AiMark
+                lang={c.lang}
+              />{:catch}<!-- no mark -->{/await}{/if}</span
         >
         <MenuSelect
           cover

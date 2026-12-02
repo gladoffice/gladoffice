@@ -289,7 +289,7 @@
     {t('aiAskBtn')}{#await import('@gladoffice/ui/svelte/AiMark.svelte')}<span
         style="display:inline-block;width:14px"
         aria-hidden="true"
-      ></span>{:then { default: AiMark }}<AiMark {lang} />{:catch}{/await}
+      ></span>{:then { default: AiMark }}<AiMark {lang} />{:catch}<!-- no mark -->{/await}
   </button>
 {/if}
 {#if open && position}

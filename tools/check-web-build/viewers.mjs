@@ -436,7 +436,9 @@ export function aiMarkErrors(report, preload = {}) {
     for (const [kind, files] of Object.entries(lists))
       for (const file of files) {
         const modules = report.modules[file] ?? report.modules[`worker:${file}`] ?? []
-        const found = modules.map((id) => id.replaceAll('\\', '/')).find((id) => aiMarkPattern.test(id))
+        const found = modules
+          .map((id) => id.replaceAll('\\', '/'))
+          .find((id) => aiMarkPattern.test(id))
         if (found) errors.push(`The AI mark entered the ${kind} ${list} preload: ${found}`)
       }
   return errors

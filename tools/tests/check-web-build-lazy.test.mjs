@@ -1208,7 +1208,10 @@ test("the AI mark stays out of the idle preload's likely and on-use lists", () =
   // a chunk that only imports the mark on use is no preload of it
   const clean = { likely: { docs: ['assets/review.js'] }, onUse: { docs: ['assets/review.js'] } }
   assert.deepEqual(aiMarkErrors(report, clean), [])
-  const preload = { likely: { sheets: ['assets/AiMark.js'] }, onUse: { docs: ['assets/AiMark.js'] } }
+  const preload = {
+    likely: { sheets: ['assets/AiMark.js'] },
+    onUse: { docs: ['assets/AiMark.js'] },
+  }
   assert.deepEqual(aiMarkErrors(report, preload), [
     `The AI mark entered the sheets likely preload: ${id}`,
     `The AI mark entered the docs on-use preload: ${id}`,

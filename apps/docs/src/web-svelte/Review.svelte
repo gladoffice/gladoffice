@@ -56,9 +56,7 @@
 
 {#snippet aiMark()}{#if mark.need(() => (markFailed = true))}<mark.component
       lang={props.lang}
-    />{:else if !markFailed}<span
-      style="display:inline-block;width:14px"
-      aria-hidden="true"
+    />{:else if !markFailed}<span style="display:inline-block;width:14px" aria-hidden="true"
     ></span>{/if}{/snippet}
 
 {#snippet action(
@@ -144,9 +142,7 @@
               /></svg
             ></span
           ></span
-        ><span
-          >{t('ribbonEditorBtn')}{@render aiMark()}</span
-        >
+        ><span>{t('ribbonEditorBtn')}{@render aiMark()}</span>
       </button>
     {/if}
     {@render action(
@@ -196,9 +192,7 @@
                 /></svg
               ></span
             ><Icon kind="Caret" size={10} /></span
-          ><span
-            >{t('ribbonTranslate')}{@render aiMark()}</span
-          >
+          ><span>{t('ribbonTranslate')}{@render aiMark()}</span>
         </button>
         {#if props.dropdown === 'translate'}
           <div data-rb-panel="" class="layout-menu">
@@ -314,9 +308,7 @@
               /></svg
             ></span
           ></span
-        ><span
-          >{t('ribbonAiComments')}{@render aiMark()}</span
-        >
+        ><span>{t('ribbonAiComments')}{@render aiMark()}</span>
       </button>
     {/if}
   </div>
@@ -432,9 +424,7 @@
               /><path d="M19.5 4.5l-7 7-2 .5.5-2 7-7z" /></svg
             ></span
           ></span
-        ><span
-          >{t('ribbonAiRevisions')}{@render aiMark()}</span
-        >
+        ><span>{t('ribbonAiRevisions')}{@render aiMark()}</span>
       </button>
     {/if}
   </div>

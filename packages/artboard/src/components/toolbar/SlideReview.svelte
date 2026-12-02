@@ -70,10 +70,14 @@
           class="artboard-tool-btn {open ? 'open' : ''}"
         >
           <Icon icon={SpellCheck} size={14} />
-          {busy ? t('Working…') : t('AI review')}{#await import('@gladoffice/ui/svelte/AiMark.svelte')}<span
+          {busy
+            ? t('Working…')
+            : t('AI review')}{#await import('@gladoffice/ui/svelte/AiMark.svelte')}<span
               style="display:inline-block;width:14px"
               aria-hidden="true"
-            ></span>{:then { default: AiMark }}<AiMark lang={locale.current} />{:catch}{/await}
+            ></span>{:then { default: AiMark }}<AiMark
+              lang={locale.current}
+            />{:catch}<!-- no mark -->{/await}
         </button>
       {/snippet}
       {#snippet children(close)}
