@@ -15,10 +15,18 @@ Part of [editors.md](../editors.md).
   larger worksheet parts are read and patched through bounded streams.
   A shared string longer than Excel's cell limit (32,767 characters, counted in UTF-16
   units) is cut to that limit when it is read, with its rich runs cut to the same total,
-  as Excel keeps no more in a cell: every cell that names the string gets its own copy,
-  so one oversized string named by thousands of cells used to exhaust the worker's memory
-  and trap the engine. A run that the cut leaves empty is dropped, so the runs always
-  spell the cell's text. An edited cell saves the cut text it shows. Acceptance (Rust): `oversized_shared_strings_are_cut_to_excels_cell_limit`.
+  as Excel keeps no more in a cell. The cells that name one shared string share its text
+  and runs (one copy, not one per cell), so 150,000 cells naming one 32,767-character
+  string no longer exhaust the worker's memory. Text before a string's first run counts
+  as an unformatted run, each run's escapes decode in that run, and a run without text
+  (empty, or emptied by the cut) is dropped, so the runs always spell the cell's value.
+  A CSV field is cut to the same limit, so a CSV and the workbook it saves read alike.
+  An edited cell saves the cut text it shows. Acceptance (Rust):
+  `oversized_shared_strings_are_cut_to_excels_cell_limit`,
+  `cells_naming_one_shared_string_share_its_text_and_runs`,
+  `shared_string_runs_spell_the_cell_value`,
+  `a_csv_field_past_excels_cell_limit_reads_as_its_reopened_package`; (unit)
+  `a cell with more runs than a call takes arguments still sizes its row`.
   The decompression-bomb check (every part's real decoded length) runs once, when the
   workbook is opened; the save path's archive commands then read only the central
   directory and the parts they ask for, and the first part read brings along the small
@@ -944,9 +952,14 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     workbook with 50,000 formulas, and its model takes gigabytes in the worker). The pass never
     fails a save: the file is complete without it.
   - **Excel still recalculates:** every edited save already sets
-    `<calcPr fullCalcOnLoad="1">` and drops `xl/calcChain.xml` (with its content type
-    and internal relationship, whether its target is relative or package-absolute, in
-    any letter case). An external link with the same target text survives. Excel
+    `<calcPr fullCalcOnLoad="1">` and drops the calculation chain: the part the
+    workbook's calcChain relationship names (relative or package-absolute, any path,
+    any letter case, its attributes in either quote), else an unreferenced
+    `xl/calcChain.xml`, with its content type and relationship. A part another
+    relationship names (a worksheet stored as `xl/CalcChain.xml`) is never taken for
+    the chain, and an external link with the same target text survives. Worksheets are
+    the parts the workbook's relationships name, so a row or column change also shifts
+    references in a sheet stored under another folder spelling (`xl/WorkSheets/`). Excel
     rebuilds the chain and recalculates every formula on open, so a cached value the
     engine could not refresh is never what Excel shows. An
     unedited save keeps each part byte-identical, including its namespace declarations,
@@ -957,17 +970,43 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     Packaging Conventions), and Excel opens a workbook whose ZIP entries are spelled
     `xl/WorkBook.xml` or `xl/worksheets/Sheet1.xml` while its relationships say
     `workbook.xml` and `worksheets/sheet1.xml`. Before such a workbook opens, Sheets'
-    engine worker renames each entry to the spelling its relationship gives it (else
-    its `[Content_Types].xml` override), in the ZIP headers only (same length, nothing
-    recompressed), so the reader and the save planner see the same names. The open
-    session, its saves and an unedited export carry the corrected names; nothing is
-    refused. Where (`apps/sheets/src/web/part-case.ts`, task `partCase` in
-    `engine-tasks.ts`, called by `bridge.ts` before the open).
+    engine worker renames entries in the ZIP headers only (same length, nothing
+    recompressed), so the reader and the save planner see the same names: the parts
+    they open by a fixed name (`[Content_Types].xml`, `_rels/.rels`, `xl/workbook.xml`,
+    its relationships, `xl/styles.xml`, `xl/sharedStrings.xml`,
+    `xl/theme/theme1.xml`) take that name whatever their relationship says; every other
+    entry takes the spelling its relationship gives it, resolved from the name its
+    source part keeps, else its `[Content_Types].xml` override. An entry keeps the first
+    name that finds it: an override never renames a part a relationship already found.
+    The check costs a well-spelled workbook one read of its root and workbook
+    relationships: only a package without the exact content-types name, or with a
+    capital beyond Office's own spellings (`sharedStrings`, `calcChain`, …) in an entry
+    name or in one of those relationships' targets, reads every relationship part.
+    Case variants of one name are grouped in one pass. The Office compatibility repair
+    compares part names without letter case too, so it never drops a relationship or
+    an override whose part differs only in case. The open session, its saves and an
+    unedited export carry the corrected names; nothing is refused. Where
+    (`apps/sheets/src/web/part-case.ts`, `partCaseFixed` and task `partCase` in
+    `engine-tasks.ts`, called by `bridge.ts` before the open; the corpus runner uses the
+    same function through the engine, whose size limits apply).
   - Acceptance: the bridge test
     `a workbook with mis-cased part names opens, saves an edit and reopens`, the unit
-    tests `a mis-cased worksheet part alone is renamed to its relationship's spelling`
-    and `the corpus file with mis-cased parts opens, saves an edit and reopens` (run
-    when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gateway tests
+    tests `a mis-cased worksheet part alone is renamed to its relationship's spelling`,
+    `an override never renames a part a relationship already found by its exact name`,
+    `the parts the readers name directly keep their standard spelling`,
+    `a mis-cased standard part is renamed to its standard spelling`,
+    `targets resolve from the stored name of the part that holds the relationship`,
+    `many case variants of one name are grouped in linear time and none is renamed`,
+    `a well-spelled workbook reads only its root and workbook relationships`,
+    `lowercase entries a relationship names with capitals are renamed`,
+    `keeps a relationship and an override whose part differs only in letter case`
+    (ooxml-repair) and `the corpus file with mis-cased parts opens, saves an edit and
+reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gateway
+    tests `a cell edit keeps a worksheet stored under the calculation chain name`,
+    `a cell edit drops a calculation chain stored at another path`,
+    `a cell edit drops a calculation chain whose relationship uses single quotes`,
+    `a row deletion shifts references in a worksheet stored under a mis-cased folder`,
+    `an edit only on a worksheet in a mis-cased folder still drops the calculation chain`,
     `a cell edit drops the calculation chain with an absolute relationship target`,
     `a cell edit drops a mis-cased calculation chain`,
     `an unedited save preserves the original workbook bytes` and
