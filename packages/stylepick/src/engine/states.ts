@@ -59,14 +59,12 @@ export function statesOf(
 ): InteractionStates {
   const own = motion?.states
   const base = FAMILIES[motionFamily(motionId)]!
-  const st = cleanStates(
-    { hover: { ...base.hover, ...own?.hover }, press: { ...base.press, ...own?.press } },
-    base,
-  )
+  const hover = { ...base.hover, ...own?.hover }
+  const press = { ...base.press, ...own?.press }
   const sh = shapes?.shadow
-  if (sh && !sh.inner && sh.blur > 0 && st.hover.lift > 0 && !own?.hover?.shadow)
-    st.hover.shadow = Math.min(48, Math.round(sh.blur * 1.5))
-  if (sh && !sh.inner && sh.blur === 0 && own?.press?.lift === undefined)
-    st.press.lift = -Math.min(12, Math.abs(sh.y))
-  return st
+  if (sh && !sh.inner && sh.blur > 0 && hover.lift > 0 && own?.hover?.shadow === undefined)
+    hover.shadow = sh.blur * 1.5
+  if (sh && !sh.inner && sh.blur === 0 && own?.press?.lift === undefined) press.lift = -sh.y
+  // last, so every number the shape added is clamped too
+  return cleanStates({ hover, press }, base)
 }

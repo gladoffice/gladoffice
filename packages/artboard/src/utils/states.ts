@@ -15,9 +15,21 @@ export const STATE_RANGES: Record<Num, readonly [number, number]> = {
   duration: [0, 1000],
 }
 
-/** a CSS timing keyword, or `cubic-bezier()` / `steps()` of plain numbers */
-export const STATE_EASING =
-  /^(linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|cubic-bezier\(\s*-?\d*\.?\d+\s*(,\s*-?\d*\.?\d+\s*){3}\)|steps\(\s*\d{1,3}\s*(,\s*(start|end|jump-start|jump-end|jump-none|jump-both)\s*)?\))$/
+/** a number, and one in 0–1 (a cubic-bezier's x); each read in one pass, no backtracking */
+const NUM = String.raw`-?(?:\d+(?:\.\d+)?|\.\d+)`
+const UNIT = String.raw`(?:0(?:\.\d+)?|1(?:\.0+)?|\.\d+)`
+const STEPS = String.raw`steps\(\s*(?:[1-9]\d{0,2}(?:\s*,\s*(?:start|end|jump-start|jump-end|jump-both))?|(?:[2-9]|[1-9]\d{1,2})\s*,\s*jump-none)\s*\)`
+/**
+ * A CSS timing function: a keyword, `cubic-bezier()` with both x in 0–1, or `steps()` of 1–999
+ * (at least 2 with `jump-none`); CSS refuses the rest. Test it with `isEasing` (length first).
+ */
+export const STATE_EASING = new RegExp(
+  String.raw`^(?:linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|cubic-bezier\(\s*${UNIT}\s*,\s*${NUM}\s*,\s*${UNIT}\s*,\s*${NUM}\s*\)|${STEPS})$`,
+)
+/** the longest easing kept */
+export const EASING_MAX = 64
+export const isEasing = (v: unknown): v is string =>
+  typeof v === 'string' && v.length <= EASING_MAX && STATE_EASING.test(v)
 
 /** the export's numbers without a style: the `smooth` family */
 export const DEFAULT_STATES: InteractionStates = {
@@ -36,9 +48,7 @@ function isLook(v: unknown): v is StateLook {
       const n = o[k]
       const [lo, hi] = STATE_RANGES[k]
       return typeof n === 'number' && Number.isFinite(n) && n >= lo && n <= hi
-    }) &&
-    typeof o.easing === 'string' &&
-    STATE_EASING.test(o.easing)
+    }) && isEasing(o.easing)
   )
 }
 
@@ -60,7 +70,8 @@ function cleanLook(s: Partial<StateLook> | undefined, d: StateLook): StateLook {
     const [lo, hi] = STATE_RANGES[k]
     out[k] = round(Math.min(hi, Math.max(lo, n)))
   }
-  if (typeof s?.easing === 'string' && STATE_EASING.test(s.easing)) out.easing = s.easing
+  const easing = s?.easing
+  if (isEasing(easing)) out.easing = easing
   return out
 }
 

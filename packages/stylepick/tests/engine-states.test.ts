@@ -52,7 +52,7 @@ describe('interaction states', () => {
   it('a soft shadow deepens the hover and a hard shadow sinks the press', () => {
     const soft = optionValues<ShapeValues>('shapes', 'float')!
     expect(statesOf('smooth-glide', undefined, soft).hover.shadow).toBe(
-      Math.min(48, Math.round(soft.shadow!.blur * 1.5)),
+      Math.min(48, soft.shadow!.blur * 1.5),
     )
     const hard = optionValues<ShapeValues>('shapes', 'brutal')!
     const st = statesOf('smooth-glide', undefined, hard)

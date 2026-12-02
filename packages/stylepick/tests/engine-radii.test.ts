@@ -147,31 +147,70 @@ describe('per-element radius', () => {
     expect((square.get('btn-plate') as ShapeElement).adjust).toBeUndefined()
   })
 
-  it('without radii a plate is a pill, or square on a square option', () => {
+  it('a plate without radii keeps the template corners', () => {
     const doc = docWith([
-      group('btn', [plate('btn-plate', { shapeId: 'rect' }), text('btn-label', 'cta')]),
+      group('btn', [plate('btn-plate'), text('btn-label', 'cta')]),
+      group('chip', [
+        plate('chip-plate', { deco: 'card', shapeId: 'rounded-rect', adjust: { adj: 12000 } }),
+        text('chip-label', 'tag'),
+      ]),
       // a small shape in the button is no plate
       group('btn2', [
         plate('dot', { shapeId: 'rect', width: 10, height: 10 }),
         text('btn2-label', 'cta'),
       ]),
     ])
-    const square = all(applyStyle(doc, withShapes({ radius: 0, mask: 'none' })).doc)
-    expect(square.get('btn-plate')).toMatchObject({ shapeId: 'rect' })
-    const soft = all(applyStyle(doc, withShapes({ radius: 0.08, mask: 'rounded-rect' })).doc)
-    expect(soft.get('btn-plate')).toMatchObject({ shapeId: 'rounded-rect', adjust: { adj: 50000 } })
-    const blob = all(applyStyle(doc, withShapes({ radius: 0, mask: 'blob-1' })).doc)
-    expect(blob.get('btn-plate')).toMatchObject({ adjust: { adj: 50000 } })
-    expect(soft.get('dot')).toMatchObject({ shapeId: 'rect' })
+    for (const shapes of [
+      { radius: 0, mask: 'none' },
+      { radius: 0.08, mask: 'rounded-rect' },
+      { radius: 0, mask: 'blob-1' },
+    ] as ShapeValues[]) {
+      const els = all(applyStyle(doc, withShapes(shapes)).doc)
+      expect(els.get('btn-plate')).toMatchObject({
+        shapeId: 'pill',
+        plateCorners: { shapeId: 'pill' },
+      })
+      expect((els.get('btn-plate') as ShapeElement).adjust).toBeUndefined()
+      // a card plate's own card corners give way to the template's
+      expect(els.get('chip-plate')).toMatchObject({
+        shapeId: 'rounded-rect',
+        adjust: { adj: 12000 },
+        plateCorners: { shapeId: 'rounded-rect', adj: 12000 },
+      })
+      expect(els.get('dot')).not.toHaveProperty('plateCorners')
+    }
   })
 
-  it('a plate does not remember an earlier style', () => {
+  it('a card holding a cta link is no button', () => {
+    const big = { ...common, type: 'group', x: 0, y: 0, width: 600, height: 400 } as const
+    const doc = docWith([
+      // a card: tall beside its link
+      {
+        ...big,
+        id: 'card-a',
+        children: [plate('card-a-ground', { width: 600, height: 400 }), text('card-a-cta', 'cta')],
+      } as GroupElement,
+      // a booking panel: its cta among other texts
+      group('card-b', [
+        plate('card-b-ground'),
+        text('card-b-title', 'heading'),
+        text('card-b-cta', 'cta'),
+      ]),
+    ])
+    const els = all(applyStyle(doc, withShapes(SQUARE_CARDS_PILL_BUTTONS)).doc)
+    expect(els.get('card-a-ground')).toMatchObject({ shapeId: 'pill' })
+    expect(els.get('card-b-ground')).toMatchObject({ shapeId: 'pill' })
+    expect(els.get('card-a-ground')).not.toHaveProperty('plateCorners')
+  })
+
+  it('round trip: a square option then another equals the other directly', () => {
     const doc = docWith([group('btn', [plate('btn-plate'), text('btn-label', 'cta')])])
-    const b = { id: 'b', values: { radius: 0, mask: 'none' } as ShapeValues }
-    const a = { id: 'a', values: SQUARE_CARDS_PILL_BUTTONS }
+    const square = { id: 'square', values: { radius: 0, mask: 'none', radii: { button: 0 } } }
+    const b = { id: 'b', values: { radius: 0.08, mask: 'rounded-rect' } as ShapeValues }
     const direct = applyItems(doc, { shapes: b }).doc
-    const over = applyItems(applyItems(doc, { shapes: a }).doc, { shapes: b }).doc
-    expect(all(over).get('btn-plate')).toEqual(all(direct).get('btn-plate'))
+    const over = applyItems(applyItems(doc, { shapes: square }).doc, { shapes: b }).doc
+    expect(over).toEqual(direct)
+    expect(all(over).get('btn-plate')).toMatchObject({ shapeId: 'pill' })
   })
 
   it("applyItems with shapes writes the plate's corners and nothing else", () => {

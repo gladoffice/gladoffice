@@ -9,6 +9,10 @@ export type Kind = 'ht' | 'hr' | 'hb' | 'hc'
 /** a button hovered or focused; a card or picture hovered, focused or its link focused */
 const HB = ':is(:hover,:focus-visible)'
 const HC = ':is(:hover,:focus-visible,:has(.gl-stretch:focus-visible))'
+/** a card or picture focused, or its link: lifts on any device */
+const FC = ':is(:focus-visible,:has(.gl-stretch:focus-visible))'
+/** a link with a press of its own (`gl-np`) plays only that press */
+const NP = ':not(.gl-np)'
 
 const px = (n: number) => `${n || 0}px`
 const timing = (s: StateLook) => `${s.duration}ms ${s.easing}`
@@ -22,26 +26,30 @@ const pace = (s: StateLook) =>
  * `hover.shadow` px, the button tint fades in to `hover.tint`; a press deepens the tint and
  * moves to `press.lift`. Still: nothing moves (a card brightens instead), the tints stay and
  * every change is at once. A press selector is its hover selector with `:active`, so it wins.
+ * The pointer lift waits for a device that hovers (`hover:hover`), so a tap on a phone does
+ * not leave a card lifted; focus lifts on any device.
  */
 export function hoverRules(k: (kind: Kind) => string, still: boolean, st: InteractionStates) {
   const { hover: h, press: p } = st
   const shadow =
     h.shadow > 0 ? `drop-shadow(0 ${px(Math.max(0, h.lift))} ${px(h.shadow)} rgb(0 0 0/.16))` : ''
+  const lift = `{translate:0 ${px(-h.lift)}${shadow ? `;filter:${shadow}` : ''}}`
   const moves = still
-    ? `${k('hb')}${HB}:active{translate:none}${k('hc')}{transition:none}${k('hc')}${HC}{translate:none;filter:brightness(1.08)}${k('hc')}${HC}:active{translate:none}`
+    ? // as specific as the moving press rules, and after them
+      `${k('hb')}${NP}${HB}:active{translate:none}${k('hc')}{transition:none}${k('hc')}${HC}{translate:none;filter:brightness(1.08)}${k('hc')}${NP}${HC}:active{translate:none}`
     : // a button never rises: it sinks on a press that sinks
       (p.lift < 0
-        ? `${k('hb')}{transition:translate ${timing(p)}}${k('hb')}${HB}:active{translate:0 ${px(-p.lift)}}`
+        ? `${k('hb')}{transition:translate ${timing(p)}}${k('hb')}${NP}${HB}:active{translate:0 ${px(-p.lift)}}`
         : '') +
       `${k('hc')}{transition:translate ${timing(h)}${shadow ? `,filter ${timing(h)}` : ''}}` +
-      `${k('hc')}${HC}{translate:0 ${px(-h.lift)}${shadow ? `;filter:${shadow}` : ''}}` +
-      `${k('hc')}${HC}:active{translate:0 ${px(-p.lift)};${pace(p)}}`
+      `@media (hover:hover){${k('hc')}:hover${lift}}${k('hc')}${FC}${lift}` +
+      `${k('hc')}${NP}${HC}:active{translate:0 ${px(-p.lift)};${pace(p)}}`
   return `
 ${k('ht')}:is(:hover,:focus-visible) [style*="text-decoration"]{text-decoration-line:underline!important;text-decoration-thickness:.07em!important;text-underline-offset:.2em!important}
 ${k('hr')}:is(:hover,:focus-visible),${k('hr')}:is(:hover,:focus-visible) *{text-decoration-line:underline!important;text-decoration-thickness:.07em!important;text-underline-offset:.2em!important}
 ${k('hb')}::before{content:"";position:absolute;inset:0;border-radius:inherit;background:oklch(from var(--gl-ink,currentColor) clamp(0, calc((0.56 - l) * 1000), 1) 0 h);opacity:0;transition:${still ? 'none' : `opacity ${timing(h)}`};pointer-events:none}
 ${k('hb')}${HB}::before{opacity:${h.tint}}
-${k('hb')}${HB}:active::before{opacity:${p.tint}${still ? '' : `;${pace(p)}`}}
+${k('hb')}${NP}${HB}:active::before{opacity:${p.tint}${still ? '' : `;${pace(p)}`}}
 ${moves}
 `
 }

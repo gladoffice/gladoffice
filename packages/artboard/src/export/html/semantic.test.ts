@@ -351,6 +351,17 @@ describe('semantic boxes and links', () => {
     expect(el('btn')!.classList.contains('gl-hb')).toBe(true)
   })
 
+  it('a link with a press of its own plays only its own press', () => {
+    const { el, html } = exported(
+      site([frame([ground({ animations: [fx('tap-press', 'hover')] }), label()])]),
+    )
+    expect(el('btn')!.classList.contains('gl-np')).toBe(true)
+    // the default press leaves it alone
+    expect(html).toMatch(/\.gl-hb:not\(\.gl-np\):is\(:hover,:focus-visible\):active::before\{/)
+    const plain = exported(site([frame([ground(), label()])]))
+    expect(plain.el('btn')!.classList.contains('gl-np')).toBe(false)
+  })
+
   it('a press on a box holding one link plays on that link', () => {
     // a list row (two texts, one of them a link) pressed as a whole: the press listens on
     // the link, which is what a click follows
@@ -500,7 +511,7 @@ describe('semantic boxes and links', () => {
     expect(el('card')!.classList.contains('gl-hc')).toBe(true)
     // the moving default, outside the reduced-motion block
     expect(html).toMatch(
-      /\.gl-hc:is\(:hover,:focus-visible,:has\(\.gl-stretch:focus-visible\)\)\{translate:0 -3px\}/,
+      /@media \(hover:hover\)\{\.gl-hc:hover\{translate:0 -3px\}\}\.gl-hc:is\(:focus-visible,:has\(\.gl-stretch:focus-visible\)\)\{translate:0 -3px\}/,
     )
     expect(html).toMatch(
       /@media \(prefers-reduced-motion:reduce\)\{[^@]*filter:brightness\(1\.08\)/,

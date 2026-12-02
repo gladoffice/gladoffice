@@ -224,9 +224,12 @@ function designFacts(
     ? (options('shapes').get(shapeId)!.values as ShapeValues)
     : { radius: 0, mask: 'none' }
   const texture = options('texture').get(d.texture[0]!)!
-  // the roles whose corner differs from the option's radius: the rest read as before
+  // the roles whose corner the recipes would not draw anyway (8.1): square controls on a
+  // square option and pill controls on a pill one need no token of their own
+  const same = (r: string, n: number) =>
+    (n === 0 && S.radius === 0) || (n >= 0.5 && S.mask === 'pill' && r !== 'card')
   const radii = Object.fromEntries(
-    Object.entries(S.radii ?? {}).filter(([r, n]) => r !== 'image' && n !== S.radius),
+    Object.entries(S.radii ?? {}).filter(([r, n]) => r !== 'image' && !same(r, n)),
   )
   return {
     density: density as PromptDesign['density'],

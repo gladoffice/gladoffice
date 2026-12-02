@@ -6,7 +6,7 @@ import type { ValueCheck } from './items'
 import {
   MASKS,
   LAYERED_STROKE_KINDS,
-  STATE_EASING,
+  isEasing,
   STATE_RANGES,
   STROKE_KINDS,
   isShapeId,
@@ -153,8 +153,7 @@ export const checkMotion: ValueCheck = (values, err) => {
     for (const [k, n] of Object.entries(look ?? {})) {
       const range = STATE_RANGES[k as keyof typeof STATE_RANGES]
       if (k === 'easing') {
-        if (typeof n !== 'string' || !STATE_EASING.test(n))
-          err(`states.${state}.easing: not a timing function`)
+        if (!isEasing(n)) err(`states.${state}.easing: not a timing function`)
       } else if (!range) err(`states.${state}.${k}: unknown`)
       else if (!inRange(n, range[0], range[1]))
         err(`states.${state}.${k} out of ${range[0]}–${range[1]}`)

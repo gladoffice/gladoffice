@@ -526,6 +526,16 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
   const hovered = (timeline.hover ?? [])
     .filter((s) => s.effect !== 'tap-press')
     .flatMap((s) => [s.id, ...(s.on ?? [])].map(to))
+  // a link or card with a press of its own (`gl-np`) plays only that press, not the default
+  // one (website-app.md, Hover and press in the style's numbers)
+  const pressedIds = (timeline.hover ?? [])
+    .filter((s) => s.effect === 'tap-press')
+    .flatMap((s) => [s.id, ...(s.on ?? [])].map(to))
+  const ownPress = (n: HTMLElement) =>
+    pressedIds.some((h) => {
+      const x = nodes.get(h)
+      return !!x && (x === n || n.contains(x) || listen.get(h) === n.getAttribute('data-el-id'))
+    })
   for (const a of Array.from(root.querySelectorAll<HTMLElement>(ACTIVE))) {
     // a link on a run of text (a mail or phone address in a sentence): underlined, unless its
     // text has a hover of its own
@@ -547,7 +557,10 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
       const n = nodes.get(h)
       return !!n && (n === a || a.contains(n) || listen.get(h) === id)
     })
-    const mark = (kind: Kind) => a.classList.add(own ? `gl-o${kind}` : `gl-${kind}`)
+    const mark = (kind: Kind) => {
+      a.classList.add(own ? `gl-o${kind}` : `gl-${kind}`)
+      if (ownPress(a)) a.classList.add('gl-np')
+    }
     if (a.tagName === 'BUTTON') {
       mark('hb')
       continue
@@ -635,6 +648,7 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     if (!card || !link) continue
     const mine = hovered.some((h) => h === cid || card.contains(nodes.get(h) ?? null))
     card.classList.add(mine ? 'gl-ohc' : 'gl-hc')
+    if (ownPress(card)) card.classList.add('gl-np')
     // the stretched link's own default stays a text's underline; a picture's lift is the card's
     link.classList.remove('gl-hc', 'gl-ohc')
   }

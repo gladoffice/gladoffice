@@ -102,28 +102,65 @@ function writeCorners(el: ShapeElement, radius: number, ctx: WriteCtx): void {
 
 const PLATE_DECOS = new Set(['ground', 'accent', 'card'])
 const PLATE_SHAPES = new Set(['rect', 'rounded-rect', 'pill'])
+/** a control is at most this many times as tall as its label's box */
+const CONTROL_HEIGHT = 3
+const isIcon = (el: CanvasElement) => el.type === 'image' && el.generated?.kind === 'icon'
 
 /**
- * A button's or a badge's plate (5.8.5, Button and badge plates): a ground, accent or card
- * rectangle among `group`'s own children covering at least 80 % of its box takes the shape
- * item's `radii[kind]`; without one, a pill, or square corners on a square option (radius 0,
- * no mask). Always written, so the result never depends on an earlier style (5.8.12).
+ * Whether `group` is a button or a badge (5.8.5, Button and badge plates): its one text is a
+ * `cta` (button) or a `tag` (badge), everything else in it is a shape or an icon, and it is
+ * control-sized, at most three times as tall as that text's box. A card holding a cta link is
+ * no button.
  */
-export function writePlates(group: CanvasElement, ctx: WriteCtx): void {
-  if (group.type !== 'group') return
-  const texts = group.children.filter((c) => c.type === 'text').map((c) => c.role)
-  const kind = texts.includes('cta') ? 'button' : texts.includes('tag') ? 'badge' : null
-  if (!kind) return
-  const S = ctx.style.values.shapes
-  const radius = S.radii?.[kind] ?? (S.radius === 0 && S.mask === 'none' ? 0 : 0.5)
-  for (const c of group.children)
-    if (
+export function plateKind(group: CanvasElement): 'button' | 'badge' | null {
+  if (group.type !== 'group') return null
+  const texts = group.children.filter((c) => c.type === 'text')
+  const label = texts.length === 1 ? texts[0]! : null
+  const kind = label?.role === 'cta' ? 'button' : label?.role === 'tag' ? 'badge' : null
+  if (!kind || !label || group.height > CONTROL_HEIGHT * label.height) return null
+  return group.children.every((c) => c === label || c.type === 'shape' || isIcon(c)) ? kind : null
+}
+
+/** the plates of a button or badge: ground, accent or card rectangles covering 80 % of it */
+function platesOf(group: CanvasElement): ShapeElement[] {
+  if (group.type !== 'group' || !plateKind(group)) return []
+  return group.children.filter(
+    (c): c is ShapeElement =>
       c.type === 'shape' &&
       PLATE_DECOS.has(c.deco ?? '') &&
       PLATE_SHAPES.has(c.shapeId) &&
-      c.width * c.height >= 0.8 * group.width * group.height
-    )
-      writeCorners(c, radius, ctx)
+      Object.keys(c.adjust ?? {}).every((k) => k === 'adj') &&
+      c.width * c.height >= 0.8 * group.width * group.height,
+  )
+}
+
+/**
+ * Before any write: each plate remembers the template's corners (`plateCorners`), once; later
+ * styles never overwrite them (5.8.5).
+ */
+export function keepPlateCorners(group: CanvasElement, ctx: WriteCtx): void {
+  for (const p of platesOf(group))
+    if (!p.plateCorners) {
+      const adj = p.adjust?.adj
+      const shapeId = p.shapeId as NonNullable<ShapeElement['plateCorners']>['shapeId']
+      put(p, { plateCorners: adj === undefined ? { shapeId } : { shapeId, adj } }, ctx)
+    }
+}
+
+/**
+ * After the deco writes: a plate takes the shape item's `radii[kind]`, or without one the
+ * template's corners it remembers, so the result never depends on an earlier style (5.8.12).
+ */
+export function writePlates(group: CanvasElement, ctx: WriteCtx): void {
+  const kind = plateKind(group)
+  const own = kind ? ctx.style.values.shapes.radii?.[kind] : undefined
+  for (const p of platesOf(group)) {
+    if (own !== undefined) writeCorners(p, own, ctx)
+    else if (p.plateCorners) {
+      const { shapeId, adj } = p.plateCorners
+      put(p, { shapeId, adjust: adj === undefined ? undefined : { adj } }, ctx)
+    }
+  }
 }
 
 function card(el: ShapeElement, ctx: WriteCtx): void {

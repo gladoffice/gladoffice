@@ -1124,6 +1124,8 @@ export interface ShapeElement extends ElementBase, Effects {
   flipV?: boolean
   /** a native SVG asset's shape: the swatches its colours name (svg-asset-library.md, 11) */
   swatch?: SwatchRefs
+  /** a button's or badge's plate: the template's own corners (stylepick.md 5.8.5) */
+  plateCorners?: { shapeId: 'rect' | 'rounded-rect' | 'pill'; adj?: number }
 }
 
 /** a custom slide show: its slides as page ids, in play order */

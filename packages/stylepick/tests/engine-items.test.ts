@@ -50,10 +50,15 @@ const flat = (els: CanvasElement[]): CanvasElement[] =>
   els.flatMap((el) => [el, ...(el.type === 'group' ? flat(el.children) : [])])
 const decor = (el: CanvasElement) => el.deco === 'ornament' || el.deco === 'texture'
 // no texture and no ornaments: what applyStyle writes and applyItems never does
-// shapes pinned to crisp (pill plates against ukiyo-e's square ones): bauhaus's own
-// circle-frame has a picture border, whose colour does not round-trip without a known colour
-const A = resolveStyle('bauhaus', { texture: 'none', shapes: 'crisp' })
+const A = resolveStyle('bauhaus', { texture: 'none' })
 const B = resolveStyle('ukiyo-e')
+/** `doc` with every picture's border colour left out */
+const withoutPictureBorderColours = (doc: ArtboardDocument): ArtboardDocument => {
+  const out = structuredClone(doc)
+  for (const el of flat(out.pages.flatMap((p) => p.elements)))
+    if (el.type === 'image') delete el.borderColor
+  return out
+}
 const choose = (item: DesignItem, id: string): ItemChoice =>
   ({ [item]: { id, values: optionValues(item, id) } }) as ItemChoice
 const colourOf = (id: string) => optionValues<ColourValues>('colour', id)!
@@ -134,7 +139,11 @@ describe('applyItems', () => {
         const once = applyItems(doc, choose(item, a)).doc
         const twice = applyItems(once, choose(item, b), prev(a)).doc
         const back = applyItems(twice, choose(item, a), prev(b)).doc
-        expect(back, `${item} ${doc.id}`).toEqual(once)
+        // the recorded exception (5.8.12): without a known colour, a picture border that the
+        // style in between removed comes back in the page ink
+        const borders = (d: ArtboardDocument) =>
+          item === 'shapes' ? withoutPictureBorderColours(d) : d
+        expect(borders(back), `${item} ${doc.id}`).toEqual(borders(once))
         expect(twice, `${item} ${doc.id}`).toEqual(applyItems(doc, choose(item, b)).doc)
       }
     }

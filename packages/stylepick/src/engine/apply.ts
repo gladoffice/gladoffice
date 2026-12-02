@@ -10,7 +10,7 @@ import {
 } from '@gladoffice/artboard/model'
 import type { ColourValues } from '../items/colour'
 import { writeChart } from './charts'
-import { writeBackground, writeDeco, writePlates } from './deco'
+import { keepPlateCorners, writeBackground, writeDeco, writePlates } from './deco'
 import { writeFrame } from './frames'
 import { writeIcon } from './icons'
 import { writeMotion } from './motion'
@@ -133,6 +133,7 @@ function stylePage(
       if (el.type === 'group') {
         if (!rule && el.deco) writeDeco(el, el.deco, ctxOf(el))
         else {
+          keepPlateCorners(el, ctx)
           walk(el.children, dx + el.x, dy + el.y)
           writePlates(el, ctx)
         }

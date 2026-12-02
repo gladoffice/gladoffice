@@ -12,7 +12,7 @@ import { CLIPS_GUARD, MUSIC_SCORE_URL } from '../video/model'
 import { EASING_IDS } from '../animation/easing'
 import { CAMERA_MOVES } from './glad-transitions'
 import { GLB_DATA_URL } from '../model3d/glb-url'
-import { STATE_EASING, STATE_RANGES } from '../utils/states'
+import { EASING_MAX, STATE_EASING, STATE_RANGES } from '../utils/states'
 import { FACE_STYLES, FONT_EMBED_SCOPES } from '@gladoffice/platform/font-embed'
 import { DOC_INFO_FIELDS } from '@gladoffice/ooxml-repair/doc-info-fields'
 import {
@@ -54,7 +54,7 @@ const at = (limit: number) => range(-limit, limit)
 const stateLook = obj(
   {
     ...Object.fromEntries(Object.entries(STATE_RANGES).map(([k, [lo, hi]]) => [k, range(lo, hi)])),
-    easing: pattern(STATE_EASING),
+    easing: { ...pattern(STATE_EASING), maxLength: EASING_MAX },
   },
   ['tint', 'lift', 'shadow', 'duration', 'easing'],
 )

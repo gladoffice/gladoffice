@@ -518,6 +518,7 @@ export const ELEMENT_FIELDS: Readonly<Record<string, readonly string[]>> = {
     'opacity',
     'ornamentKind',
     'path',
+    'plateCorners',
     'poster',
     'reflection',
     'responsive',

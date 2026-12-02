@@ -111,6 +111,6 @@ export {
 } from './utils/scheme'
 export { SHADER_PAIR, shaderColours, shaderLoop } from './animation/shader-fill'
 export { wcagScale } from './utils/pages'
-export { cleanStates, DEFAULT_STATES, STATE_EASING, STATE_RANGES } from './utils/states'
+export { cleanStates, DEFAULT_STATES, isEasing, STATE_RANGES } from './utils/states'
 export { createModel3d, MODEL3D_MIME, orbitEye, orbitOf, posterKey } from './model3d/camera'
 export { glbBounds, glbBytes } from '@gladoffice/scene3d-core/embed'

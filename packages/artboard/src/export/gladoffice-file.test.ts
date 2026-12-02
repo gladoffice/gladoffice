@@ -768,6 +768,27 @@ describe('visual style fields (template-semantics.md, Visual styles)', () => {
     expect(back.design?.items).toEqual({ motion: 'spring-pop' })
   })
 
+  it("a plate's template corners survive saving, and malformed ones are dropped", () => {
+    const doc = createDocument({ name: 'Plates', width: 800, height: 600 })
+    doc.pages[0].elements.push(
+      createShape({
+        id: 'a',
+        deco: 'accent',
+        plateCorners: { shapeId: 'rounded-rect', adj: 30000 },
+      }),
+      createShape({ id: 'b', deco: 'accent', plateCorners: { shapeId: 'pill' } }),
+      createShape({ id: 'c', plateCorners: { shapeId: 'star' } as never }),
+      createShape({ id: 'd', plateCorners: { shapeId: 'rect', adj: 90000 } }),
+    )
+    const back = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements as ShapeElement[]
+    expect(back.map((e) => e.plateCorners)).toEqual([
+      { shapeId: 'rounded-rect', adj: 30000 },
+      { shapeId: 'pill' },
+      undefined,
+      undefined,
+    ])
+  })
+
   it('a library picture name survives saving and a malformed one is dropped', () => {
     const doc = createDocument({ name: 'Pictures', width: 800, height: 600 })
     doc.pages[0].elements.push(

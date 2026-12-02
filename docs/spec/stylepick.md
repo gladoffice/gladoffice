@@ -233,8 +233,8 @@ imageBorder?: { width, role, alpha?, bottom? } }`, `shadow` as `{ x, y, blur, ro
 'button' | 'input' | 'image' | 'badge', number>>`, each a fraction of the shorter side (0–0.5,
   0.5 is a pill or a circle), gives one kind of element its own corner: square cards with pill
   buttons, Bauhaus round medallions, Swiss square everything. A role it leaves out takes
-  `radius` (cards, pictures, as before `radii` existed) or, for buttons and badges, a pill, or
-  square corners on a square option (5.8.5); `input` has no canvas element and reaches only the DESIGN.md and tokens
+  `radius` (cards, pictures, as before `radii` existed) or, for buttons and badges, the
+  template's own corners, which the plate remembers (5.8.5); `input` has no canvas element and reaches only the DESIGN.md and tokens
   (8.1). The engine writes it (5.8.4 Frame, 5.8.5 card and plates). Seeded on seven options
   (below); the validator checks every value is in 0–0.5 and every key a role.
 
@@ -665,19 +665,33 @@ depends only on the item, never on the element's old width, so the round trip ho
 neither stroke kind nor colour, so a style never restyles half a drawing. Other element types with
 these kinds are untouched. Ornaments: 5.8.6; texture: 5.8.7.
 
-**Button and badge plates** (per-element radius, 2026-12-02): a group holding a text whose role
-is `cta` is a button, one holding a `tag` text a badge (the cta wins when it holds both). Its
-plate is a `ground`, `accent` or `card` shape among the group's own children that is a `rect`,
-`rounded-rect` or `pill` and covers at least 80 % of the group's box. With `radii.button` (or
-`radii.badge`) R given, after the plate's deco write: R > 0 → `shapeId: 'rounded-rect'`,
-`adjust.adj` = round(R × 100000), max 50000 (0.5 is the pill); 0 → `rect`, `adjust` deleted.
-Without it the plate is a pill (0.5), or square (0) on a square option (`radius` 0 and mask
-`none`): plates are always written, since a plate that kept its corners would keep an earlier
-style's and break the round trip (5.8.12). Only geometry and roles are read. Acceptance
-(`engine-radii.test.ts`): `a card takes radii.card over radius`, `a picture takes radii.image
-over radius`, `a button plate takes radii.button and a badge plate radii.badge`, `without
-radii a plate is a pill, or square on a square option`, `a plate does not remember an earlier
-style`, `applyItems with shapes writes the plate's corners and nothing else`.
+**Button and badge plates** (per-element radius, 2026-12-02; review fixes the same day): a
+group is a button when its one text is a `cta`, a badge when it is a `tag`, everything else in
+it is a shape or a generated icon, and it is control-sized: at most three times as tall as that
+text's box (`plateKind`). A card or panel holding a cta link among other texts, or much taller
+than it, is no button (the first rule matched 343 large groups in 120 templates, which became
+stadiums). Its plate is a `ground`, `accent` or `card` shape among the group's own children
+that is a `rect`, `rounded-rect` or `pill`, with no `adjust` but `adj`, covering at least 80 %
+of the group's box.
+
+Before any write the plate remembers the template's corners once, `plateCorners: { shapeId,
+adj? }` (artboard `ShapeElement`, an app field of the `.glad` file, read back only with one of
+the three shape ids and `adj` 0–50000; owned by the shapes item); later styles never overwrite
+it. After the deco writes, with `radii.button` (or `radii.badge`) R: R > 0 →
+`shapeId: 'rounded-rect'`, `adjust.adj` = round(R × 100000), max 50000 (0.5 is the pill); 0 →
+`rect`, `adjust` deleted. Without R the plate gets its remembered corners back (a card plate's
+card corners give way to them). So a style without its own button corners leaves the
+template's buttons as designed, and the result never depends on an earlier style (5.8.12).
+Only geometry, roles and the remembered corners are read. Acceptance (`engine-radii.test.ts`):
+`a card takes radii.card over radius`, `a picture takes radii.image over radius`, `a button
+plate takes radii.button and a badge plate radii.badge`, `a plate without radii keeps the
+template corners`, `a card holding a cta link is no button`, `round trip: a square option then
+another equals the other directly`, `applyItems with shapes writes the plate's corners and
+nothing else`; `gladoffice-file.test.ts`: `a plate's template corners survive saving, and
+malformed ones are dropped`. A scan of all 12,275 templates (2026-12-02): the first rule's 573
+large groups in 210 templates no longer match; of the 12,033 groups that do, none is taller
+than three label boxes, and the 17 wider than 60,000 px² are full-width button bars (one cta
+filling a 54–130 px high plate).
 
 **Accent on accent** (2026-11-15; the motion round's trials found a poster's mountains vanishing
 into their sky, both `accent`): an accent shape whose backdrop (5.8.2) is an accent shape of
@@ -872,7 +886,13 @@ for documents being edited (5.8.11); this is their one use.
   and their fixes: absent values mean deleted (5.8.2); hidden ornaments become the canonical blank
   and boxes never change (5.8.6); texture has a fixed id and index (5.8.7); light/dark rule 1
   (5.8.3); runs rewritten by presence, never compared with the base or dropped; body, label and
-  button weights never written; icon names through canonical pairs.
+  button weights never written; icon names through canonical pairs; a button's or badge's plate
+  remembers the template's corners on its first write (`plateCorners`, never overwritten) and
+  takes them back under a style without its own (5.8.5).
+- Recorded exception (2026-12-02): a picture border's colour written without a known colour
+  (5.9: the colours there are are kept, a new border takes the page ink) does not round-trip
+  when the style in between has no border: the template's border colour is gone, so the border
+  comes back in the page ink. With a recorded colour option it round-trips.
 - Not covered: photoColour switched between applications; data of another hash. The guarantee holds
   for one data hash: when the previous colour option cannot be fetched (removed in newer data, an
   offline miss) the caller passes none, rule 1 is skipped and rule 2 decides.
@@ -1537,11 +1557,15 @@ from the style's data by rules: no AI at build or run time.
      from the style's shape record (`data/shapes.json`: radius, border, shadow, surface) as
      `--radius-sm/md/lg/full`, `--border`, `--shadow-1/2` (none when the shape says none);
      the line style. A shape option with `radii` (4.2) adds `--radius-<role>` for each role
-     it names whose corner differs from the option's `radius` (card, button, input, badge;
-     the prompt data carries only those, so square options add nothing; 0.5 is 9999 px, else the fraction × 160 px
-     as `md`, 1–32), and the component recipes take their corners from them (buttons, inputs,
-     cards, chips); without `radii` nothing changes (2026-12-02). A shape option whose mask is
-     not a rectangle but that has `radii` still gives the components their corners.
+     it names whose corner the recipes would not draw anyway (card, button, input, badge;
+     square controls on a square option and pill controls on a `pill` one need none, so the
+     prompt data carries only the rest; 0.5 is 9999 px, else the fraction × 160 px as `md`,
+     1–32), and the component recipes take their corners from them (buttons, inputs, cards,
+     chips), the same corners the engine gives the canvas's plates and cards (5.8.5); without
+     `radii` nothing changes (2026-12-02), and a template's buttons keep their own corners on
+     the canvas, which a DESIGN.md (written for a new design, not a template) cannot name. A
+     shape option whose mask is not a rectangle but that has `radii` still gives the
+     components their corners.
      Acceptance (`tests/tokens-radii.test.ts`): `a shape with radii adds a radius token per
 role`, `the component recipes take their corners from the role tokens`, `a shape without
 radii writes the tokens as before`.

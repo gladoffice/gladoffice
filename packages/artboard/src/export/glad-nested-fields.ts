@@ -231,6 +231,7 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'shape.fillImage.tile': 'height width',
   'shape.fillPattern': 'bg fg preset',
   'shape.glow': 'color size',
+  'shape.plateCorners': 'adj shapeId',
   'shape.reflection': 'distance size transparency',
   'shape.shadow': 'align blur color inner kx ky sx sy x y',
   'shape.strokeDash': 'preset values',
