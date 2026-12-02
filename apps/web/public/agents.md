@@ -161,6 +161,15 @@ them. Use it for a button (a shape and its label) or a card.
 `column`, `bar`, `line`, `pie`, `doughnut`, `area`, `scatter` and others of the editor;
 `legend` is `none`, `bottom`, `top`, `right` or `left`.
 
+**Diagrams** have no element of their own: draw them from shapes, lines and text, and pick
+the form from the content. A hierarchy of levels is a pyramid (stacked bands narrowing
+upwards); filtering or conversion is a funnel (bands narrowing downwards, or a bar chart
+sorted from the largest stage down); a trade-off is a balance or two columns with the same
+rows; an anatomy is the object in the centre with a line from each label to its part; a
+journey or steps is a path of numbered nodes; events in time are a timeline with the gaps in
+proportion. Numbers and formulas go inside the diagram, not in a separate list, and an
+explanatory diagram has no decorative mascots or clip art.
+
 **Media** (`"type": "media"`): `kind` (`video` or `audio`), `src` (the file's `media/…`
 path in the package, or a base64 data URL), `mimeType` (`"video/mp4"`).
 

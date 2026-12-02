@@ -89,6 +89,19 @@ comment at the top of a code-art source):
    macro photograph, isometric illustration…
 6. **Mood** — one or two words.
 
+**Brief conventions** (every artwork brief, ours or one sent to Dot in a package prompt):
+
+- **A picture sent as a style reference**: the brief says "take only the style, not the subject,
+  pose, composition or text". The reference lends medium, line, palette and texture; the
+  subject and the layout come from the brief's own six lines.
+- **Photo to drawing** (a photograph redrawn as an illustration, a line drawing or a cut-out
+  drawing): "redraw from scratch, don't add texture onto the photo". A filtered or textured
+  photo is rejected in review.
+- **Cover and hero art**: design the visual metaphor first. Write in one line what the picture
+  stands for and the object or scene that carries it ("a paper boat made from the annual report"
+  for a first-year review), then the six lines; a cover that only shows the subject's kind (a
+  laptop for a tech deck) goes back.
+
 ## 4. Make it stunning, not stock
 
 - **One visual language per template.** All images in a template share light, medium and colour
