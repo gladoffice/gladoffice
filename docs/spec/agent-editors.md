@@ -954,7 +954,7 @@ nothing moves when the group would be too deep`, `nothing moves when the gap lea
 for the cells`, `reading order takes rows within half a
 cell as one row`; `store/editorStore.test.ts`: `Honeycomb arranges the selection in
 reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
-`agent/surface-ops.test.ts`: `arrange takes a row gap wider than 2,000 px`).
+    `agent/surface-ops.test.ts`: `arrange takes a row gap wider than 2,000 px`).
   - `renameDocument {name}`: the document's name, which is the tab's title and, for a
     document never saved, the file name of its first save (`<name>.glad`, or the Save
     As format's extension); a saved document keeps its file name until Save As
