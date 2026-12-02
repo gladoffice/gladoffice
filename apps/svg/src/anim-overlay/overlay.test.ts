@@ -71,7 +71,8 @@ describe('onion skin and motion paths', { timeout: 30_000 }, () => {
     viewMenu()
     const row = view.getByRole('menuitemcheckbox', { name: /Onion skin/ })
     expect(row.getAttribute('aria-checked')).toBe('false')
-    expect(row.textContent).toContain('⇧O')
+    // the platform's spelling of ⇧O
+    expect(row.textContent).toMatch(/Shift\+O|⇧O/)
     row.click()
     flushSync()
     expect(editor.view.onionSkin).toBe(true)
@@ -114,7 +115,7 @@ describe('onion skin and motion paths', { timeout: 30_000 }, () => {
     const group = view.getByRole('group', { name: 'Onion skin' })
     const before = group.querySelector<HTMLInputElement>('input')!
     before.value = '15'
-    before.dispatchEvent(new Event('input'))
+    before.dispatchEvent(new Event('input', { bubbles: true }))
     before.dispatchEvent(new Event('blur'))
     flushSync()
     // 15 is past the limit: 10 before (the playhead is frame 15 of 30, so 7 fit at step 2)

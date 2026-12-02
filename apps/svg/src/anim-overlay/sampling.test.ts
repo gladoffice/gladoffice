@@ -170,7 +170,9 @@ describe('cost', () => {
     // median, so a busy test machine's stray pause does not decide it)
     steps.sort((a, b) => a - b)
     const median = steps[Math.floor(steps.length / 2)]
-    console.info(`walker onion step: median ${median.toFixed(2)} ms, worst ${steps.at(-1)!.toFixed(2)} ms`)
+    console.info(
+      `walker onion step: median ${median.toFixed(2)} ms, worst ${steps.at(-1)!.toFixed(2)} ms`,
+    )
     expect(median).toBeLessThan(8)
     // scrubbing back over the same frames samples nothing again
     const again = performance.now()
