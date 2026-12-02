@@ -137,25 +137,19 @@ fn convert_workbook<R: Read + Seek, W: Write + Seek>(
 
     let mut sheet_xmls: Vec<String> = Vec::new();
     for name in &names {
-        let range = workbook
-            .worksheet_range(name)
+        let (cells, formulas) = sheet_cells(workbook, name)
             .map_err(|error| SidecarError::Workbook(format!("Sheet {name}: {error}")))?;
-        let formulas = workbook.worksheet_formula(name).ok();
         let mut formula_map: HashMap<(u32, u32), String> = HashMap::new();
-        if let Some(formula_range) = formulas {
-            let (start_row, start_col) = formula_range.start().unwrap_or((0, 0));
-            for (row, column, formula) in formula_range.used_cells() {
-                // a formula with no faithful Excel form is left out: the cell keeps its value
-                if let Some(formula) = (!formula.is_empty())
-                    .then(|| excel_formula(source, formula))
-                    .flatten()
-                {
-                    formula_map
-                        .insert((start_row + row as u32, start_col + column as u32), formula);
-                }
+        for (position, formula) in formulas {
+            // a formula with no faithful Excel form is left out: the cell keeps its value
+            if let Some(formula) = (!formula.is_empty())
+                .then(|| excel_formula(source, &formula))
+                .flatten()
+            {
+                formula_map.insert(position, formula);
             }
         }
-        sheet_xmls.push(worksheet_xml(&range, &formula_map));
+        sheet_xmls.push(worksheet_xml(&cells, &formula_map));
     }
 
     let mut writer = ZipWriter::new(target);
@@ -180,22 +174,75 @@ fn convert_workbook<R: Read + Seek, W: Write + Seek>(
     Ok(writer.finish()?)
 }
 
-fn worksheet_xml(range: &calamine::Range<Data>, formulas: &HashMap<(u32, u32), String>) -> String {
+/// A sheet's cells that hold a value, and its formulas, each by absolute (row, column).
+/// An xlsx or xlsb sheet is read cell by cell: calamine's ranges are dense rectangles, so
+/// two populated cells far apart (A1 and XFD1048576) would ask for billions of slots.
+type SheetCells = (Vec<((u32, u32), Data)>, Vec<((u32, u32), String)>);
+
+fn sheet_cells<R: Read + Seek>(workbook: &mut Sheets<R>, name: &str) -> Result<SheetCells, String> {
+    macro_rules! streamed {
+        ($book:expr) => {{
+            let mut values = Vec::new();
+            let mut reader = $book
+                .worksheet_cells_reader(name)
+                .map_err(|e| e.to_string())?;
+            while let Some(cell) = reader.next_cell().map_err(|e| e.to_string())? {
+                let value: Data = cell.get_value().clone().into();
+                if value != Data::Empty {
+                    values.push((cell.get_position(), value));
+                }
+            }
+            drop(reader);
+            // formulas are optional: a sheet whose formulas cannot be read keeps its values
+            let mut formulas = Vec::new();
+            if let Ok(mut reader) = $book.worksheet_cells_reader(name) {
+                while let Ok(Some(cell)) = reader.next_formula() {
+                    if !cell.get_value().is_empty() {
+                        formulas.push((cell.get_position(), cell.get_value().clone()));
+                    }
+                }
+            }
+            Ok((values, formulas))
+        }};
+    }
+    match workbook {
+        Sheets::Xlsx(book) => streamed!(book),
+        Sheets::Xlsb(book) => streamed!(book),
+        _ => {
+            let range = workbook.worksheet_range(name).map_err(|e| e.to_string())?;
+            let (row0, col0) = range.start().unwrap_or((0, 0));
+            let values = range
+                .used_cells()
+                .map(|(r, c, v)| ((row0 + r as u32, col0 + c as u32), v.clone()))
+                .collect();
+            let formulas = workbook
+                .worksheet_formula(name)
+                .map(|range| {
+                    let (row0, col0) = range.start().unwrap_or((0, 0));
+                    range
+                        .used_cells()
+                        .map(|(r, c, f)| ((row0 + r as u32, col0 + c as u32), f.clone()))
+                        .collect()
+                })
+                .unwrap_or_default();
+            Ok((values, formulas))
+        }
+    }
+}
+
+fn worksheet_xml(cells: &[((u32, u32), Data)], formulas: &HashMap<(u32, u32), String>) -> String {
     // Rows carrying values plus rows carrying only formulas.
     let mut rows: HashMap<u32, Vec<(u32, String)>> = HashMap::new();
-    let (start_row, start_col) = range.start().unwrap_or((0, 0));
-    for (row, column, value) in range.used_cells() {
-        let absolute = (start_row + row as u32, start_col + column as u32);
-        let formula = formulas.get(&absolute).map(String::as_str);
-        if let Some(cell) = cell_xml(absolute, value, formula) {
+    let mut covered = std::collections::HashSet::new();
+    for (absolute, value) in cells {
+        let formula = formulas.get(absolute).map(String::as_str);
+        if let Some(cell) = cell_xml(*absolute, value, formula) {
+            covered.insert(*absolute);
             rows.entry(absolute.0).or_default().push((absolute.1, cell));
         }
     }
     for (position, formula) in formulas {
-        let covered = range
-            .get_value((position.0, position.1))
-            .is_some_and(|v| *v != Data::Empty);
-        if !covered {
+        if !covered.contains(position) {
             rows.entry(position.0).or_default().push((
                 position.1,
                 format!(
@@ -220,13 +267,20 @@ fn worksheet_xml(range: &calamine::Range<Data>, formulas: &HashMap<(u32, u32), S
         body.push_str("</row>");
     }
 
-    let dimension = match (range.start(), range.end()) {
-        (Some(start), Some(end)) => format!(
-            "{}:{}",
-            cell_reference(start.0, start.1),
-            cell_reference(end.0, end.1),
-        ),
-        _ => "A1:A1".into(),
+    let dimension = match cells.first() {
+        Some(&((row, column), _)) => {
+            let (mut top, mut left, mut bottom, mut right) = (row, column, row, column);
+            for &((row, column), _) in cells {
+                (top, left) = (top.min(row), left.min(column));
+                (bottom, right) = (bottom.max(row), right.max(column));
+            }
+            format!(
+                "{}:{}",
+                cell_reference(top, left),
+                cell_reference(bottom, right),
+            )
+        }
+        None => "A1:A1".into(),
     };
     format!(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -568,6 +622,36 @@ mod tests {
     }
 
     fn convert_fixture() -> Vec<u8> {
+        xlsx_fixture(
+            r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:B2"/><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Name &amp; Co</t></is></c><c r="B1"><v>42</v></c></row><row r="2"><c r="A2" t="b"><v>1</v></c><c r="B2"><f>B1*2</f><v>84</v></c></row></sheetData></worksheet>"#,
+        )
+    }
+
+    /// Two populated cells at opposite corners of the grid: a dense range of them would be
+    /// 17 billion slots (a WASM worker has 4 GiB), so the sheet must be read cell by cell.
+    #[test]
+    fn far_apart_cells_convert_without_a_dense_grid() {
+        let target = convert_to_xlsx_bytes(&xlsx_fixture(
+            r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>1</v></c></row><row r="2"><c r="B2"><f>A1*2</f><v>2</v></c></row><row r="1048576"><c r="XFD1048576"><v>3</v></c></row></sheetData></worksheet>"#,
+        ))
+        .unwrap();
+        let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
+        assert!(
+            sheet.contains(r#"<dimension ref="A1:XFD1048576"/>"#),
+            "{sheet}"
+        );
+        assert!(sheet.contains(r#"<c r="A1"><v>1</v></c>"#), "{sheet}");
+        assert!(
+            sheet.contains(r#"<c r="B2"><f>A1*2</f><v>2</v></c>"#),
+            "{sheet}"
+        );
+        assert!(
+            sheet.contains(r#"<c r="XFD1048576"><v>3</v></c>"#),
+            "{sheet}"
+        );
+    }
+
+    fn xlsx_fixture(sheet: &str) -> Vec<u8> {
         let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
         let options = SimpleFileOptions::default();
         let mut add = |name: &str, content: &str| {
@@ -590,10 +674,7 @@ mod tests {
             "xl/_rels/workbook.xml.rels",
             r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
         );
-        add(
-            "xl/worksheets/sheet1.xml",
-            r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:B2"/><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Name &amp; Co</t></is></c><c r="B1"><v>42</v></c></row><row r="2"><c r="A2" t="b"><v>1</v></c><c r="B2"><f>B1*2</f><v>84</v></c></row></sheetData></worksheet>"#,
-        );
+        add("xl/worksheets/sheet1.xml", sheet);
         writer.finish().unwrap().into_inner()
     }
 }

@@ -117,6 +117,9 @@ export async function mountEditor(
   let foreign = codec && writes && codec !== writes.codec ? format : undefined
   const untitledId = crypto.randomUUID()
   let savingFormat = format
+  // the state each saved sound was mixed from: `saved` marks that one clean, so an edit made
+  // while the encoder ran stays unsaved (docs/spec/audio.md, Long actions)
+  const mixedFrom = new WeakMap<Uint8Array, AudioDoc['state']>()
 
   const props = $state({
     controller: undefined as unknown as AudioController,
@@ -198,11 +201,17 @@ export async function mountEditor(
    * Cancel that rejects with an AbortError (docs/spec/audio.md, Long actions). "Saving…"
    * paints before the mix and the encoder hold the page.
    */
-  const encodeForSave = (id: FormatId, kbps?: number): Promise<Uint8Array> =>
-    controller.runTask(
+  async function encodeForSave(id: FormatId, kbps?: number) {
+    let state = doc.state
+    const bytes = await controller.runTask(
       () => controller.t('saving'),
-      (signal, progress) => encode(id, mix(doc), doc.sampleRate, { signal, progress, kbps }),
+      (signal, progress) => {
+        state = doc.state
+        return encode(id, mix(doc), doc.sampleRate, { signal, progress, kbps })
+      },
     )
+    return { bytes, state }
+  }
 
   /** the bitrate chosen last in each lossy format: the next Save As preselects it */
   const bitrates: Partial<Record<FormatId, number>> = {}
@@ -300,15 +309,17 @@ export async function mountEditor(
           ? given
           : bitrateOf(savingFormat)
       // a recovery copy is written quietly, with no status
-      const sound = options?.background
-        ? await encode(savingFormat, mix(doc), doc.sampleRate, { kbps })
+      const state = doc.state
+      const { bytes: sound, state: mixed } = options?.background
+        ? { bytes: await encode(savingFormat, mix(doc), doc.sampleRate, { kbps }), state }
         : await encodeForSave(savingFormat, kbps)
       // a WAV keeps the labels as cue points; another format cannot (docs/spec/audio.md, Labels)
       const wav = savingFormat === 'wav' || savingFormat === 'wav24'
       const bytes =
-        wav && doc.labels.length
-          ? (await import('@gladoffice/audio-core/wav-labels')).withWavLabels(sound, doc.labels)
+        wav && mixed.labels.length
+          ? (await import('@gladoffice/audio-core/wav-labels')).withWavLabels(sound, mixed.labels)
           : sound
+      mixedFrom.set(bytes, mixed)
       const mimeType = FORMATS.find((f) => f.id === savingFormat)!.mimeType
       const file = {
         id: original?.id ?? untitledId,
@@ -349,8 +360,12 @@ export async function mountEditor(
             format)
       converted = false
       foreign = undefined
-      doc.markSaved()
-      props.unsaved = false
+      // the state this file was mixed from; a file this editor did not just encode (the
+      // unchanged original) is the current state
+      const mixed = mixedFrom.get(file.bytes)
+      doc.markSaved(mixed)
+      props.unsaved = doc.dirty
+      if (props.unsaved) context.onDirty(true)
       props.title = name
       context.onTitle(name)
     },

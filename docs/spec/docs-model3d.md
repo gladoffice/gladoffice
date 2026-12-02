@@ -116,7 +116,14 @@ programs the poster:
     body paragraph whose only content is one `am3d` `mc:AlternateContent` becomes its
     Fallback picture, the model is read (`readModel3d`), its GLB relationship and part are
     taken out, and the engine parses the result. `attachModel3d(pmJson, blocks, found)`
-    then puts `model3d` on the picture whose drawing names that Fallback picture.
+    then puts `model3d` on the picture whose drawing names that Fallback picture. Two
+    models whose Fallbacks name one relationship each get their own: the second picture is
+    given a new relationship to the same part (`two models whose pictures share one
+relationship each open with their own model`). The pass runs on the page before the
+    engine's zip gate, so it applies the gate's limits (`DEFAULT_ZIP_LIMITS` of
+    `@gladoffice/zip-gate`: parts, bytes a part, bytes in all) before it unpacks a part; a
+    package over them is left to the engine, which refuses it (`a part declaring more than
+the engine allows is refused before it is unpacked`).
   - **Save** (`saveModel3dDocx(bytes, pmJson)`, after `saveDocx`, before the repair pass):
     every picture whose bytes are a 3D picture's poster gets its `am3d` Choice, its GLB
     part and relationship, and the `glb` content type. A picture is found by its bytes

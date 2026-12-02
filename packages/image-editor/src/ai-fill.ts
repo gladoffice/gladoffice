@@ -133,9 +133,25 @@ function letGo(): void {
 /**
  * The model in its worker, kept for AI_KEEP_MS after the fill with its model open (the
  * cut-out's pattern, packages/cutout/src/client.ts). Aborting `signal` terminates it (a
- * cancellation); so does a failure. One fill at a time (the editor's long actions are).
+ * cancellation); so does a failure. The worker is shared by every Picture tab, and its
+ * replies carry no request id: fills queue, one in the worker at a time.
  */
+let queue: Promise<unknown> = Promise.resolve()
 const inWorker: RunModel = (request, onProgress, signal) => {
+  const turn = queue.then(() => runOne(request, onProgress, signal))
+  queue = turn.catch(() => undefined)
+  if (!signal) return turn
+  // a fill cancelled while it waits ends now; its turn then throws without running
+  return new Promise<Uint8Array>((resolve, reject) => {
+    const onAbort = () => reject(signal.reason ?? abortError())
+    signal.addEventListener('abort', onAbort, { once: true })
+    turn
+      .then(resolve, reject)
+      .finally(() => signal.removeEventListener('abort', onAbort))
+  })
+}
+
+const runOne: RunModel = (request, onProgress, signal) => {
   signal?.throwIfAborted()
   if (kept) clearTimeout(kept.timer)
   else

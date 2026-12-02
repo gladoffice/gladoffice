@@ -102,6 +102,7 @@
     untrack(() => Boolean(start) && !docProp.history.steps.length),
   )
   const { doc } = ed
+  $effect(() => () => ed.closed.abort())
 
   $effect(() => {
     const want = ed.code
@@ -382,7 +383,8 @@
                 ed.starting = false
                 void pasteFromMenu(ed)
               }}
-              onDraw={(width, height, transparent) => card.startDrawing(ed, width, height, transparent)}
+              onDraw={(width, height, transparent) =>
+                card.startDrawing(ed, width, height, transparent)}
             />
           {/await}
         {/if}

@@ -10,7 +10,7 @@ import { editorExtensions } from '../src/editor/extensions'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
 import { attachModel3d, openModel3dDocx, saveModel3dDocx } from '../src/model3d/docx'
 import { mayHoldModel3d, type DocModel3d } from '../src/model3d/picture'
-import { editorWith, model3d, PNG_A, pictureNode, tinyGlb } from './model3d-helpers'
+import { editorWith, model3d, PNG_A, PNG_B, pictureNode, tinyGlb } from './model3d-helpers'
 
 async function save(editor: Editor, parsed: ParsedDocFull): Promise<Uint8Array> {
   const json = editor.getJSON() as PmNode
@@ -80,6 +80,29 @@ describe('3D pictures in docx', () => {
     again.destroy()
   })
 
+  it('two models whose pictures share one relationship each open with their own model', async () => {
+    const a = model3d()
+    const b = { ...model3d(), camera: { ...a.camera, azimuth: a.camera.azimuth + 1 } }
+    const { editor, parsed } = await editorWith([pictureNode(a), pictureNode(b, PNG_B)])
+    const files = unzipSync(await save(editor, parsed))
+    const doc = strFromU8(files['word/document.xml']!)
+    const embeds = [...doc.matchAll(/<mc:Fallback>[\s\S]*?r:embed="([^"]*)"/g)].map((m) => m[1]!)
+    expect(new Set(embeds).size).toBe(2)
+    // another producer points both fallbacks at one picture
+    const last = doc.lastIndexOf(`r:embed="${embeds[1]}"`)
+    files['word/document.xml'] = strToU8(
+      doc.slice(0, last) +
+        `r:embed="${embeds[0]}"` +
+        doc.slice(last + `r:embed="${embeds[1]}"`.length),
+    )
+    const { pictures } = await open(zipSync(files))
+    const cameras = pictures.map((p) => (p.attrs.model3d as DocModel3d).camera.azimuth)
+    expect(cameras).toHaveLength(2)
+    expect(cameras[0]).toBeCloseTo(a.camera.azimuth, 4)
+    expect(cameras[1]).toBeCloseTo(b.camera.azimuth, 4)
+    editor.destroy()
+  })
+
   it('a 3D picture is a plain picture to a reader that ignores the extension', async () => {
     const { editor, parsed } = await editorWith([pictureNode()])
     const files = unzipSync(await save(editor, parsed))
@@ -135,4 +158,31 @@ describe('3D pictures in docx', () => {
       editor.destroy()
     },
   )
+})
+
+describe('3D open pass on a hostile package', () => {
+  /** a zip whose `word/media/big.glb` declares `declared` bytes in the central directory */
+  function lyingZip(declared: number): Uint8Array {
+    const doc = `<w:document xmlns:am3d="http://schemas.microsoft.com/office/drawing/2017/model3d"><w:body/></w:document>`
+    const zip = zipSync(
+      {
+        'word/document.xml': strToU8(doc),
+        'word/_rels/document.xml.rels': strToU8('<Relationships/>'),
+        'word/media/big.glb': [new Uint8Array(4096), { level: 6 }],
+      },
+      { level: 6 },
+    )
+    const view = new DataView(zip.buffer)
+    for (let i = zip.length - 22; i >= 0; i--) {
+      if (view.getUint32(i, true) !== 0x02014b50) continue
+      const nameLength = view.getUint16(i + 28, true)
+      const name = strFromU8(zip.subarray(i + 46, i + 46 + nameLength))
+      if (name === 'word/media/big.glb') view.setUint32(i + 24, declared, true)
+    }
+    return zip
+  }
+
+  it('a part declaring more than the engine allows is refused before it is unpacked', () => {
+    expect(() => openModel3dDocx(lyingZip(300 * 1024 * 1024))).toThrow(/zip rejected/)
+  })
 })
