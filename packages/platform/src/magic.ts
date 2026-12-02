@@ -139,7 +139,7 @@ function isoFormat(bytes: Uint8Array): MagicFormat {
 }
 
 /** the names of a ZIP's entries, from its central directory, else its local headers */
-function zipNames(bytes: Uint8Array): string[] {
+export function zipNames(bytes: Uint8Array): string[] {
   const decoder = new TextDecoder()
   const names: string[] = []
   // the end of central directory record, in the last 64 KiB and 22 bytes

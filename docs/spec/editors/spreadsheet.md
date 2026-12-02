@@ -939,9 +939,17 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     fails a save: the file is complete without it.
   - **Excel still recalculates:** every edited save already sets
     `<calcPr fullCalcOnLoad="1">` and drops `xl/calcChain.xml` (with its content type
-    and relationship); Excel rebuilds the chain and recalculates every formula on open,
-    so a cached value the engine could not refresh is never what Excel shows. An
-    unedited save keeps the original bytes.
+    and internal relationship, whether its target is relative or package-absolute).
+    An external link with the same target text survives. Excel rebuilds the chain and
+    recalculates every formula on open, so a cached value the engine could not
+    refresh is never what Excel shows. An
+    unedited save keeps each part byte-identical, including its namespace declarations,
+    byte-order mark and existing recalculation settings. If the workbook part or its
+    relationship part has nonstandard letter case, Sheets refuses the file before
+    editing and asks for a fresh XLSX copy. The bridge test is
+    `a mis-cased workbook part is refused before editing`. The gateway tests are
+    `a cell edit drops the calculation chain with an absolute relationship target` and
+    `an unedited save preserves the original workbook bytes`.
   - Acceptance (unit, `apps/sheets/tests/formula-cache-save.test.ts`):
     `a saved workbook has a cached value for every formula cell`,
     `a formula typed in Sheets is saved with its result`,

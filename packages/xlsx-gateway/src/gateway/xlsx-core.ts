@@ -1289,20 +1289,24 @@ export async function planCellEditsToXlsx(
     pkg.remove('xl/calcChain.xml')
     const contentTypesPath = '[Content_Types].xml'
     const contentTypes = await pkg.readText(contentTypesPath)
-    const strippedTypes = contentTypes.replace(
-      /<Override\b[^>]*PartName="\/xl\/calcChain\.xml"[^>]*\/>/,
-      '',
-    )
+    const strippedTypes = removePartOverride(contentTypes, 'xl/calcChain.xml')
     if (strippedTypes !== contentTypes) {
       pkg.write(contentTypesPath, strippedTypes)
       touchedEntries.add(contentTypesPath)
     }
     const workbookRelsPath = 'xl/_rels/workbook.xml.rels'
     const workbookRels = await pkg.readText(workbookRelsPath)
-    const strippedRels = workbookRels.replace(
-      /<Relationship\b[^>]*Target="calcChain\.xml"[^>]*\/>/,
-      '',
-    )
+    let strippedRels = workbookRels
+    for (const rel of parseRelationships(workbookRels)) {
+      if (
+        rel.id &&
+        !rel.external &&
+        rel.type.endsWith('/calcChain') &&
+        resolveRelTarget(workbookPath, rel.target) === 'xl/calcChain.xml'
+      ) {
+        strippedRels = removeRelationshipById(strippedRels, rel.id)
+      }
+    }
     if (strippedRels !== workbookRels) {
       pkg.write(workbookRelsPath, strippedRels)
       touchedEntries.add(workbookRelsPath)
@@ -1389,7 +1393,9 @@ export async function planCellEditsToXlsx(
 
   // Excel trusts cached formula values on open, so formulas that depend on an
   // edited cell would show stale results without a forced recalculation.
-  workbookXml = ensureFullCalcOnLoad(workbookXml)
+  if (touchedEntries.size > 0 || workbookXml !== originalWorkbookXml) {
+    workbookXml = ensureFullCalcOnLoad(workbookXml)
+  }
   if (workbookXml !== originalWorkbookXml) {
     pkg.write(workbookPath, workbookXml)
     touchedEntries.add(workbookPath)

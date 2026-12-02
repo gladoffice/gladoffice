@@ -6,6 +6,7 @@
 import type { EngineTaskContext } from '@gladoffice/xlsx-wasm'
 import type { ArchiveEntry, BytesEntry, CsvOpenResult, SheetRows } from '@gladoffice/xlsx-wasm'
 import type { WorkbookSaveRequest } from '../shared/desktop-api'
+import { zipNames } from '@gladoffice/platform/magic'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 
 /** How a text file opens: its kind, its sheet's name and the UI language's legacy charset. */
@@ -36,6 +37,22 @@ function archiveClient(context: EngineTaskContext) {
 }
 
 export const sheetsTasks = {
+  open(context: EngineTaskContext, bytes: Uint8Array, ...options: string[]) {
+    // The reader tolerates case drift, but both the save planner and Office repair
+    // require these names. Catch it before the user makes an edit.
+    for (const name of zipNames(bytes)) {
+      const path = name.replaceAll('\\', '/').replace(/^\/+/, '')
+      if (
+        /^xl\/(?:workbook\.xml|_rels\/workbook\.xml\.rels)$/i.test(path) &&
+        path !== path.toLowerCase()
+      ) {
+        throw new Error(
+          `The workbook part ${name} has unsupported letter case. Save a new XLSX copy in Excel or LibreOffice and open it here.`,
+        )
+      }
+    }
+    return context.call('open', bytes, ...options)
+  },
   /**
    * A CSV, TSV or JSON file from its raw bytes: decoded (the charset rules of the text
    * import), a JSON list turned into its CSV, encoded as UTF-8 and opened on the blank

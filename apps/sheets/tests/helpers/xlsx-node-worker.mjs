@@ -5,6 +5,7 @@
 // thread, so the client's timeout can end it. Each reply carries the engine's memory size.
 import { readFileSync } from 'node:fs'
 import { parentPort } from 'node:worker_threads'
+import { sheetsTasks } from '../../src/web/engine-tasks.ts'
 import { serveEngine } from '@gladoffice/xlsx-wasm/host'
 // The optional module URL lets the same regression measure a preserved pre-change
 // build. Normal tests always use the generated engine from this worktree.
@@ -28,4 +29,5 @@ serveEngine(
     memory = initSync({ module: readFileSync(wasm) }).memory
     return new XlsxEngine()
   },
+  { open: sheetsTasks.open },
 )

@@ -9,6 +9,7 @@ import { strToU8, unzipSync, zipSync } from 'fflate'
 import { createPlatform } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { createSheetsBridge, workbookMetadata } from '../src/web/bridge'
+import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { cellEditRefusal } from '../src/renderer/sheet-edit-guard'
 import { save, saveRequest } from './helpers/browser-save'
 import { InProcessWorker, sentArchives } from './helpers/in-process-worker'
@@ -93,6 +94,23 @@ it('a chart sheet at a custom package path refuses cell edits and survives savin
   expect(reopened.sheets[0]!.chartSheet).toBe(true)
   await client.close(metadata.sessionId)
   await client.close(reopened.sessionId)
+})
+
+it('a mis-cased workbook part is refused before editing', async () => {
+  const parts = unzipSync(new Uint8Array(await blankXlsxBuffer('Data')))
+  parts['xl/WorkBook.xml'] = parts['xl/workbook.xml']!
+  delete parts['xl/workbook.xml']
+  const bytes = zipSync(parts)
+  await expect(
+    createSheetsBridge({
+      file: { id: 'case', name: 'case.xlsx', bytes, mimeType: '', lastModified: 0 },
+      platform: createPlatform(),
+      lang: 'en',
+      onDirty: () => {},
+      onTitle: () => {},
+      exportFile: async () => false,
+    }),
+  ).rejects.toThrow(/xl\/WorkBook\.xml.*Save a new XLSX copy/)
 })
 
 it('new browser workbooks store the creation language in their XLSX sheet name', async () => {

@@ -59,26 +59,17 @@ export function parts(bytes: Uint8Array): Record<string, Uint8Array> {
   )
 }
 
-/** An unedited save may only ask for a recalculation on load; every other part keeps its bytes. */
+/** An empty edit journal preserves each package part, including the workbook's XML spelling. */
 export function cleanSaveProblems(before: Uint8Array, after: Uint8Array): string[] {
   const original = parts(before)
   const saved = parts(after)
   const problems: string[] = []
-  const same = (a?: Uint8Array, b?: Uint8Array) =>
-    !!a && !!b && a.length === b.length && a.every((v, i) => v === b[i])
-  const recalcOnly = (a: string) =>
-    a.replace(/\s*fullCalcOnLoad="1"/, '').replace(/<calcPr\s*\/>/, '')
   for (const name of new Set([...Object.keys(original), ...Object.keys(saved)])) {
-    if (same(original[name], saved[name])) continue
-    if (
-      name === 'xl/workbook.xml' &&
-      original[name] &&
-      saved[name] &&
-      recalcOnly(new TextDecoder().decode(saved[name])) ===
-        recalcOnly(new TextDecoder().decode(original[name]))
-    )
-      continue
-    problems.push(`unedited save changed ${name}`)
+    const a = original[name]
+    const b = saved[name]
+    if (!a || !b || a.length !== b.length || !a.every((byte, i) => byte === b[i])) {
+      problems.push(`unedited save changed ${name}`)
+    }
   }
   return problems
 }

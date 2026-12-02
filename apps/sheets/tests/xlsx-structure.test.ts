@@ -618,6 +618,30 @@ describe('shiftTablePart', () => {
 })
 
 describe('calcChain invalidation', () => {
+  it('a cell edit drops the calculation chain with an absolute relationship target', async () => {
+    const source = await JSZip.loadAsync(await buildStructureFixture())
+    const rels = 'xl/_rels/workbook.xml.rels'
+    const xml = await source.file(rels)!.async('text')
+    const external =
+      '<Relationship Id="link" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="/xl/calcChain.xml" TargetMode="External"/>'
+    source.file(
+      rels,
+      xml
+        .replace('Target="calcChain.xml"', 'Target="/xl/calcChain.xml"')
+        .replace('</Relationships>', external + '</Relationships>'),
+    )
+    const saved = await applyCellEditsToXlsx(await source.generateAsync({ type: 'nodebuffer' }), [
+      { sheetName: SHEET, row: 1, column: 3, writeValue: true, cell: { value: 42 } },
+    ])
+    const zip = await JSZip.loadAsync(saved.buffer)
+    expect(await zip.file('xl/worksheets/sheet1.xml')!.async('text')).toContain('<v>42</v>')
+    expect(zip.file('xl/calcChain.xml')).toBeNull()
+    expect(await zip.file('[Content_Types].xml')!.async('text')).not.toContain('calcChain')
+    const relationships = await zip.file(rels)!.async('text')
+    expect(relationships).toContain(external)
+    expect(relationships).not.toContain('/relationships/calcChain')
+  })
+
   it('a plain cell edit — formula cell turned into a literal — also drops calcChain', async () => {
     const mutation = await applyCellEditsToXlsx(
       await buildStructureFixture(),
