@@ -12,6 +12,8 @@ use crate::Grants;
 pub struct Entry {
     name: String,
     kind: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    size: Option<u64>,
 }
 
 /// The folder dialog runs here, not in the webview, so Rust records the folder picked.
@@ -49,12 +51,13 @@ pub fn list_dir(grants: State<'_, Grants>, path: String) -> Result<Vec<Entry>, S
     let mut entries = Vec::new();
     for entry in read.flatten() {
         let Ok(name) = entry.file_name().into_string() else { continue };
-        let kind = match entry.file_type() {
-            Ok(kind) if kind.is_dir() => "directory",
-            Ok(kind) if kind.is_file() => "file",
+        let (kind, size) = match entry.file_type() {
+            Ok(kind) if kind.is_dir() => ("directory", None),
+            // the size lets the package reader refuse a file over its limits unread
+            Ok(kind) if kind.is_file() => ("file", entry.metadata().ok().map(|meta| meta.len())),
             _ => continue,
         };
-        entries.push(Entry { name, kind });
+        entries.push(Entry { name, kind, size });
     }
     Ok(entries)
 }

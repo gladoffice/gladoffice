@@ -208,16 +208,25 @@ Shared by `.gladdoc` and `.glad` (any ZIP whose first entry is a stored `mimetyp
   API), the desktop app's path directory (`tauri.ts`, native commands confined to granted
   folders), and Node's in the CLI.
 - `readPackageFolder(dir): Promise<Map<string, Uint8Array>>`: every file below the folder by
-  its `/` path, dot-files and dot-folders skipped.
+  its `/` path, dot-files and dot-folders skipped, within the limits the ZIP form is read
+  within (20,000 files, 1 GiB a file, 2 GiB in all): each file's size comes from the
+  listing (the desktop app's `list_dir` gives it) or the unread `File` before the file is
+  read, and a folder over a limit is refused with an `io-error` before it fills memory
+  (retro review, 2026-12-02; acceptance `a folder over the package limits is refused before
+its files are read`).
 - `writePackageFolder(dir, files): Promise<{ written: string[]; removed: string[] }>`:
   writes the entries whose bytes differ from what is there, then removes files (and
-  folders left empty) that are not entries, never a dot-file or dot-folder. **Line ends**
+  folders left empty) that are not entries, never a dot-file or dot-folder, nor a folder
+  that still holds one at any depth (acceptance `a folder the document no longer uses keeps
+a subfolder that holds only dot-files`). **Line ends**
   (2026-11-25, `keepLineEnds`; the CLI's folder writer uses it too): a text entry (`.gdt`,
   `.gst`, `.json`, `.txt`, `.xml`, `.rels`, `.tsv`, `mimetype`) that a checkout gave CRLF line
   ends and that differs from the new bytes only in them is not written; one that does change is
   written with CRLF again, so a save shows the lines it changed and never rewrites every line.
 - `packPackage(files)` / `unpackPackage(bytes)`: the ZIP form of the entries
-  (`mimetype` first and stored) and back, within the platform's ZIP limits.
+  (`mimetype` first and stored, without a final newline a checkout gave it: acceptance `the
+ZIP form of entries read from git keeps no final newline in mimetype`) and back, within the
+  platform's ZIP limits.
 - `packageMimetype(files)`: the media type the `mimetype` entry names.
 
 ## Engine

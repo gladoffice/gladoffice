@@ -20,7 +20,10 @@ export interface PackageDirectory {
   readonly name: string
   /** the File System Access (or desktop) handle behind it, kept for the next save */
   readonly handle?: DirectoryHandleLike
-  list(): Promise<{ name: string; kind: 'file' | 'directory' }[]>
+  /** `size`: a file's bytes, when the listing knows them without reading the file */
+  list(): Promise<{ name: string; kind: 'file' | 'directory'; size?: number }[]>
+  /** a file's bytes without reading them (a browser's `File` is read only when asked) */
+  size?(name: string): Promise<number>
   read(name: string): Promise<Uint8Array>
   write(name: string, bytes: Uint8Array): Promise<void>
   /** a file, or a folder with what it holds */
@@ -36,10 +39,20 @@ export function fsaDirectory(handle: DirectoryHandleLike): PackageDirectory {
     name: handle.name,
     handle,
     async list() {
-      const entries: { name: string; kind: 'file' | 'directory' }[] = []
-      for await (const entry of handle.values())
-        entries.push({ name: entry.name, kind: entry.kind })
+      const entries: { name: string; kind: 'file' | 'directory'; size?: number }[] = []
+      for await (const entry of handle.values()) {
+        // the desktop app's listing gives each file's size; a browser's handle does not
+        const { size } = entry as { size?: unknown }
+        entries.push({
+          name: entry.name,
+          kind: entry.kind,
+          ...(typeof size === 'number' ? { size } : {}),
+        })
+      }
       return entries
+    },
+    async size(name) {
+      return (await (await handle.getFileHandle(name)).getFile()).size
     },
     async read(name) {
       const file = await (await handle.getFileHandle(name)).getFile()
@@ -70,21 +83,43 @@ const STORED =
 /** the limits a package is read within (docs/spec/quality.md, Malformed files) */
 const LIMITS = { entry: 1024 ** 3, total: 2 * 1024 ** 3, count: 20_000 }
 
-/** Every file below the folder by its `/` path, dot-files and dot-folders skipped. */
+const tooLarge = (path: string) =>
+  new PlatformError(
+    `${path} makes the document folder larger than a package may be.`,
+    'io-error',
+    'Open file',
+    {
+      params: {
+        detail: `${path}: over ${LIMITS.count} files, ${LIMITS.entry} bytes a file or ${LIMITS.total} bytes in all`,
+      },
+    },
+  )
+
+/**
+ * Every file below the folder by its `/` path, dot-files and dot-folders skipped, within the
+ * limits its ZIP form is read within: each file's size is checked before it is read.
+ */
 export async function readPackageFolder(dir: PackageDirectory): Promise<PackageFiles> {
   const files: PackageFiles = new Map()
+  let total = 0
+  const fits = (size: number) =>
+    size <= LIMITS.entry && total + size <= LIMITS.total && files.size < LIMITS.count
   const walk = async (folder: PackageDirectory, prefix: string) => {
     for (const entry of await folder.list()) {
       if (isDotName(entry.name)) continue
-      if (entry.kind === 'directory')
-        await walk(await folder.directory(entry.name), `${prefix}${entry.name}/`)
-      else files.set(prefix + entry.name, await folder.read(entry.name))
+      const path = prefix + entry.name
+      if (entry.kind === 'directory') {
+        await walk(await folder.directory(entry.name), `${path}/`)
+        continue
+      }
+      if (!fits(entry.size ?? (await folder.size?.(entry.name)) ?? 0)) throw tooLarge(path)
+      const bytes = await folder.read(entry.name)
+      if (!fits(bytes.length)) throw tooLarge(path)
+      total += bytes.length
+      files.set(path, bytes)
     }
   }
   await walk(dir, '')
-  // a final newline a person or a checkout added to `mimetype` is not part of the entry
-  const mimetype = packageMimetype(files)
-  if (mimetype !== undefined) files.set('mimetype', new TextEncoder().encode(mimetype))
   return sortedEntries(files)
 }
 
@@ -193,9 +228,13 @@ export async function writePackageFolder(
       const path = prefix + name
       if (kind === 'file' ? files.has(path) : subfolders.has(name)) continue
       if (kind === 'directory') {
-        // a folder the document no longer uses: its entries go, its dot-files stay
+        // a folder the document no longer uses: its entries go, its dot-files stay, and so
+        // does every folder above them
         const inner = await folder.directory(name)
-        if (!(await walk(inner, `${path}/`))) continue
+        if (!(await walk(inner, `${path}/`))) {
+          empty = false
+          continue
+        }
       }
       await folder.remove(name)
       removed.push(path)
@@ -210,13 +249,17 @@ export async function writePackageFolder(
  * `kind`, which the shell reads without unzipping (docs/spec/editors/design.md) */
 const LEADING = ['mimetype', 'kind']
 
-/** the leading entries first, the other entries by name */
+/**
+ * The leading entries first, the other entries by name; a final newline a person or a
+ * checkout added to `mimetype` (a folder's file, or a git version's) is not part of the entry.
+ */
 function sortedEntries(files: PackageFiles): PackageFiles {
   const names = [...files.keys()].filter((name) => !LEADING.includes(name)).sort()
+  const mimetype = packageMimetype(files)
   return new Map(
     [...LEADING.filter((name) => files.has(name)), ...names].map((name) => [
       name,
-      files.get(name)!,
+      name === 'mimetype' ? new TextEncoder().encode(mimetype) : files.get(name)!,
     ]),
   )
 }

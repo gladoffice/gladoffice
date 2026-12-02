@@ -200,6 +200,45 @@ describe('package folders', () => {
     )
   })
 
+  it('a folder the document no longer uses keeps a subfolder that holds only dot-files', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(
+      dir,
+      files({ mimetype: DOC, 'document.gdt': 'x', 'media/a.png': 'a', 'media/archive/x.txt': 'x' }),
+    )
+    const archive = await (await dir.directory('media')).directory('archive')
+    await archive.write('.keep', strToU8(''))
+    await archive.remove('x.txt')
+    await writePackageFolder(dir, files({ mimetype: DOC, 'document.gdt': 'x' }))
+    expect([...(await (await dir.directory('media')).directory('archive')).entries.keys()]).toEqual(
+      ['.keep'],
+    )
+  })
+
+  it('a folder over the package limits is refused before its files are read', async () => {
+    const dir = new MemoryDirectory()
+    await dir.write('mimetype', strToU8(DOC))
+    await dir.write('big.bin', new Uint8Array(1))
+    const read = dir.read.bind(dir)
+    const reads: string[] = []
+    dir.read = async (name: string) => {
+      reads.push(name)
+      return read(name)
+    }
+    const list = dir.list.bind(dir)
+    dir.list = async () =>
+      (await list()).map((entry) =>
+        entry.name === 'big.bin' ? { ...entry, size: 3 * 1024 ** 3 } : entry,
+      )
+    await expect(readPackageFolder(dir)).rejects.toMatchObject({ code: 'io-error' })
+    expect(reads).not.toContain('big.bin')
+
+    const many = new MemoryDirectory()
+    await many.write('mimetype', strToU8(DOC))
+    for (let at = 0; at < 20_000; at++) many.entries.set(`f${at}`, new Uint8Array())
+    await expect(readPackageFolder(many)).rejects.toMatchObject({ code: 'io-error' })
+  })
+
   it('reads and writes through a File System Access directory handle', async () => {
     const root = fsaHandle('Report.gladdoc')
     const dir = fsaDirectory(root)
@@ -243,6 +282,13 @@ describe('the .glad folder form (docs/spec/editors/design.md, The folder form)',
     const dir = new MemoryDirectory('deck.glad')
     await writePackageFolder(dir, unpackPackage(zip))
     expect(packPackage(await readPackageFolder(dir))).toEqual(zip)
+  })
+
+  it('the ZIP form of entries read from git keeps no final newline in mimetype', () => {
+    // a version's files as git holds them: a checkout's `mimetype` with its newline
+    const entries = files()
+    entries.set('mimetype', strToU8(`${GLAD}\n`))
+    expect(strFromU8(unpackPackage(packPackage(entries)).get('mimetype')!)).toBe(GLAD)
   })
 
   it('a final newline in a folder mimetype file is not part of the entry', async () => {
