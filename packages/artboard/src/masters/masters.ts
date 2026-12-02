@@ -252,7 +252,7 @@ export function propagateMasters(doc: ArtboardDocument, before: MasterPage[]): v
     const graphicsChanged =
       !same(graphics(oldMaster), graphics(master)) ||
       !same(graphics(oldLayout), graphics(lp)) ||
-      !!oldLayout?.hidesMaster !== !!lp.hidesMaster
+      !!oldLayout?.hidesMaster !== !!lp?.hidesMaster
     if (graphicsChanged) {
       const hidden = page.elements.some((el) => el.master && el.hidden)
       const copies = layoutGraphics(masters, lp).map((el): CanvasElement => ({
