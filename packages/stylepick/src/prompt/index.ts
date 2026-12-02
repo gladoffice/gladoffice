@@ -10,7 +10,7 @@ import { DATA_HASH } from '../engine/data-hash'
 import { briefBucket, type ReadData } from '../picker/brief'
 import { composeDesignMd } from './design-md'
 import { PROMPT_EN } from './strings'
-import type { StyleFields } from './style-fields'
+import type { CheckStrings, StyleFields } from './style-fields'
 import {
   composePrompt,
   examplesSection,
@@ -142,13 +142,27 @@ async function promptStrings(lang: string): Promise<PromptStrings> {
     examples: strings.examples ?? PROMPT_EN.examples,
     fonts: strings.fonts ?? PROMPT_EN.fonts,
     video: videoWords(strings.video),
-    check: complete(strings.check, PROMPT_EN.check!),
+    check: knownCheck(complete(strings.check, PROMPT_EN.check!)),
   }
 }
 
-/** a language's block while it has every key of the English one, else the English block */
-const complete = <T extends object>(own: T | undefined, en: T): T =>
-  own && Object.keys(en).every((key) => own[key as keyof T] !== undefined) ? own : en
+/** the look-and-fix lines of every check block in use, which `withGuide` drops (8.1, Final check) */
+const PREVIEWS = new Set([PROMPT_EN.check!.preview])
+const knownCheck = (c: CheckStrings) => (PREVIEWS.add(c.preview), c)
+
+/** every key of `en`, nested ones too, has a value in `own` */
+const covers = (en: unknown, own: unknown): boolean =>
+  en && typeof en === 'object'
+    ? !!own &&
+      typeof own === 'object' &&
+      Object.keys(en).every((key) =>
+        covers((en as Record<string, unknown>)[key], (own as Record<string, unknown>)[key]),
+      )
+    : own !== undefined
+
+/** a language's block while it has every key of the English one, nested ones too, else English */
+export const complete = <T extends object>(own: T | undefined, en: T): T =>
+  own && covers(en, own) ? own : en
 
 /**
  * A language's video words, or English while they lack a key the English words have: after the
@@ -180,8 +194,13 @@ export async function withExamples(
  * A full user prompt made without a guide with `guide` added, exactly as `stylePrompt` with
  * `guide` would end it (8.1); a picture prompt stays as it is.
  */
-export const withGuide = (prompt: string, guide: PromptGuide): string =>
-  prompt.startsWith('#') ? `${prompt}\n${guideSection(guide)}` : prompt
+export const withGuide = (prompt: string, guide: PromptGuide): string => {
+  if (!prompt.startsWith('#')) return prompt
+  // the guide ends with its own render-and-review request, so the check list drops its line
+  let text = prompt
+  for (const line of PREVIEWS) text = text.replace(`\n${line}\n`, '\n')
+  return `${text}\n${guideSection(guide)}`
+}
 
 /** the picker's prompt options; the CLI also asks for a DESIGN.md (`designmd`) */
 type PromptOptions = {

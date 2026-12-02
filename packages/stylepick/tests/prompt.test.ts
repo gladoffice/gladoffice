@@ -116,7 +116,8 @@ describe('style prompts', () => {
     const o = { lang: 'zh', purpose: 'user' as const, kind: 'site' as const, plan: true }
     const plain = await stylePrompt(file, 'memphis', { ...o, examples: [...examples] })
     const zh = await stylePrompt(file, 'memphis', { ...o, examples: [...examples], guide })
-    expect(zh).toBe(`${plain}\n${section}`)
+    // the guide's own review request replaces the check list's look-and-fix line (8.1, Final check)
+    expect(zh).toBe(`${plain.replace(`\n${PROMPT_EN.check!.preview}\n`, '\n')}\n${section}`)
     expect(zh).toBe(withGuide(plain, guide))
     // everything else stays in the prompt's language
     expect(zh).toContain(`## ${PROMPT_ZH.look}`)

@@ -1344,21 +1344,39 @@ render pitfalls and sound palettes were dropped in that review).
   style's ratio and line heights over the density's defaults. No field goes into a video
   prompt's Motion or Video sections, so their budget (Video, Length) is unchanged.
 - **Strongest moves.** Every user and template prompt (any kind, any length; not AI prompts and
-  not a DESIGN.md) ends The look with one generic line: "Keep the style's strongest moves for
-  the headline and hero; body text and controls stay plain and readable."
+  not a DESIGN.md) ends The look with one generic line, worded for every kind (a page, a deck,
+  a video, a card): "Spend the style's strongest moves on the one thing to see first; running
+  text and small details stay plain and readable."
 - **Before you finish, check** (B2). A full user or template prompt of any kind but picture,
   and every DESIGN.md, ends the style's own text with this section, before any "answer in"
   line, example links and design guide (which stay after everything else). It is made from the
-  data only and names no tool: the colours of each set the prompt shows, each with its share
-  where the style has one; the font families and weights (Latin roles); the text pairs that
-  pass AA, by hex and ratio (the DESIGN.md pairs, one `PAIRS` list, de-duplicated); the style's
-  `avoid` and, where the data has one, its `never` items (feature-detected: a string or a list
-  of strings); and the line "If you can preview or render your result, look at it and fix
-  anything that breaks this list." Short and AI prompts do not carry it.
+  data only and names no tool, in this order:
+  - the colours of each set the prompt shows (a DESIGN.md names them "Light scheme" and "Dark
+    scheme", as its colour tokens do), each with its share where the style has one, and the
+    derived label colour on the main colour (`on-primary`) where the palette does not hold it;
+  - the font families and weights (Latin roles);
+  - "Body text only in these colour pairs (4.5:1)": the DESIGN.md pairs (one `PAIRS` list) that
+    reach 4.5:1, by hex and ratio, de-duplicated;
+  - "Headings and large text may also use these pairs of at least 3:1": the pairs from 3:1 to
+    4.5:1;
+  - where the label colour on the main colour stays below 4.5:1 (it is already the better of
+    white and the dark text), a line naming that best pair and its ratio, to set labels large
+    and bold, never silence;
+  - the style's `avoid` and, where the data has one, its `never` items (feature-detected: a
+    string or a list of strings);
+  - "If you can preview or render your result, look at it and fix anything that breaks this
+    list." A prompt with a design guide leaves this line out, since the guide ends with its own
+    render-and-review request (`REVIEW_REQUEST`, styles-site.md, Prompt); `withGuide` drops it
+    the same way, so its result equals `stylePrompt` with the guide.
+
+  Short and AI prompts do not carry it.
+
 - **Strings.** One optional `PromptStrings.check` block (the strongest-moves line, the share,
   ratio, tier and case words, and the check list's words). A language without it, or with a
-  stale one, uses the English block, as `video`; the parity test checks it where present.
-  Translation: Dot.
+  stale one (a key missing at any depth, `complete`), uses the English block, as `video`; the
+  parity test checks it where present. Translation: Dot.
+- **CLI.** The bundled CLI carries `<hash>/fields/` beside the English prompt and brief buckets
+  (`packages/cli/build.mjs`), so an installed CLI or MCP server prints the numbers.
 - **Avoid, written to stop confusion and drift** (for Codex's bulk; no new field or section, so
   the translations reuse the avoid pipeline and the picture prompt's avoid list keeps working).
   Each clause of `avoid` stays one noun phrase without commas.
@@ -1375,7 +1393,12 @@ range`, `shares and type tiers reach page, picture and DESIGN.md prompts`, `full
 and DESIGN.md prompts end the style's text with the final check, made from data`, `the final
 check reads never items when the data has them`, `the strongest-moves line is in user and
 template prompts only`, `the static data ships the fields once, outside the language buckets,
-and the adapter merges them`, `a language without the check words uses English`.
+and the adapter merges them`, `the final check lists body-text pairs at 4.5:1, large-text pairs at
+3:1 and the best button label`, `a design guide drops the check list's look-and-fix line, and
+withGuide does the same`, `a stale translation of the check words falls back to English, nested
+keys included`, `a language without the check words uses English`; CLI
+(`packages/cli/tests/dist.test.ts`): `the bundle carries the English style data: style_prompt
+works without a checkout` (with the fields folder).
 
 #### Video (owner decision, 2026-11-13)
 

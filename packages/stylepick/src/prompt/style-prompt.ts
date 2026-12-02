@@ -788,7 +788,14 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
   if (full && o.purpose === 'user') section(s.accentOnly, d.accent)
   // the last part of the style's own text in full user and template prompts (8.1, Final check)
   if (full && o.purpose !== 'ai' && s.check)
-    out.push(...checkSection(d, s, s.check, shownSets(d, both)))
+    out.push(
+      ...checkSection(d, s, s.check, {
+        schemes: shownSets(d, both),
+        names: { light: s.lightSet, dark: s.darkSet },
+        // a design guide ends with its own render-and-review request (styles-site.md, Prompt)
+        preview: !(o.purpose === 'user' && o.guide),
+      }),
+    )
   if (s.answerIn) out.push(s.answerIn, '')
   const links = o.purpose === 'user' ? examplesSection(s, o.examples ?? []) : ''
   const guide = full && o.purpose === 'user' && o.guide ? guideSection(o.guide) : ''

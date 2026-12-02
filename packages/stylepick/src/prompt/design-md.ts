@@ -328,7 +328,15 @@ export function composeDesignMd(
   section(t.never, ...(d.avoid ? [`- ${d.avoid}`] : []), ...fail, `- ${t.tokensOnly}`)
 
   // 10. the final check (8.1, Final check)
-  if (s.check) out.push(...checkSection(d, s, s.check, schemes))
+  if (s.check)
+    out.push(
+      ...checkSection(d, s, s.check, {
+        schemes,
+        names: { light: t.lightScheme, dark: t.darkScheme },
+        // a design guide ends with its own render-and-review request (styles-site.md, Prompt)
+        preview: !o.guide,
+      }),
+    )
 
   if (s.answerIn) out.push(s.answerIn, '')
   const links = examplesSection(s, o.examples ?? [])

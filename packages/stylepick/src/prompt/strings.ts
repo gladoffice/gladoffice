@@ -332,7 +332,7 @@ export const PROMPT_EN: PromptStrings = {
   },
   check: {
     strongest:
-      "Keep the style's strongest moves for the headline and hero; body text and controls stay plain and readable.",
+      "Spend the style's strongest moves on the one thing to see first; running text and small details stay plain and readable.",
     share: 'about {pct} %',
     ratio: 'Type scale: each size {ratio} times the one below.',
     tiers: { display: 'Display', heading: 'Headings', label: 'Labels', body: 'Body text' },
@@ -348,8 +348,11 @@ export const PROMPT_EN: PromptStrings = {
     colours: 'Only these colours:',
     shares: 'Only these colours, each in about its share of the area:',
     fonts: 'Only these fonts and weights: {fonts}.',
-    pairs: 'Text only in these colour pairs, which pass AA contrast (4.5:1):',
+    pairs: 'Body text only in these colour pairs (4.5:1):',
+    large: 'Headings and large text may also use these pairs of at least 3:1:',
     pair: '{fg} on {bg} ({ratio}:1)',
+    buttons:
+      'Button labels on {bg}: no colour reaches 4.5:1; the best is {fg} at {ratio}:1, so set them large and bold.',
     avoid: 'None of this',
     preview:
       'If you can preview or render your result, look at it and fix anything that breaks this list.',

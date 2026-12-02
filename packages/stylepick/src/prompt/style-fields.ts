@@ -67,9 +67,14 @@ export interface CheckStrings {
   shares: string
   /** `{fonts}` */
   fonts: string
+  /** before the pairs that reach 4.5:1, for body text */
   pairs: string
+  /** before the pairs from 3:1 to 4.5:1, for headings and large text only */
+  large: string
   /** `{fg}`, `{bg}`, `{ratio}` */
   pair: string
+  /** `{fg}`, `{bg}`, `{ratio}`: the best button label colour where none reaches 4.5:1 */
+  buttons: string
   avoid: string
   preview: string
 }
@@ -108,6 +113,9 @@ function contrastPairs(d: StylePromptData): ContrastPair[] {
     })
   })
 }
+
+/** the contrast large text needs (WCAG AA for 24 px, or 18.7 px bold) */
+const LARGE = 3
 
 /** a contrast ratio, rounded down so a pair shown at 4.5 really reaches it */
 export const ratioText = (r: number) => (Math.floor(r * 10) / 10).toFixed(1)
@@ -170,25 +178,46 @@ export function checkSection(
   d: StylePromptData,
   s: PromptStrings,
   c: CheckStrings,
-  schemes: readonly Scheme[],
+  o: {
+    schemes: readonly Scheme[]
+    /** each scheme's name: "Light pages" in a prompt, "Light scheme" in a DESIGN.md */
+    names: Record<Scheme, string>
+    /** the look-and-fix line; left out where a design guide's review request says it */
+    preview: boolean
+  },
 ): string[] {
   const { colon, stop, space } = s.punct
   const end = (text: string) => (/[.!?。！？]$/.test(text) ? text : text + stop)
-  const colours = schemes.map((sc) => {
+  const k = designTokens(d)
+  const colours = o.schemes.map((sc) => {
     const set = d.palette[sc]
-    const list = PALETTE_ROLES.filter((r) => set[r])
-      .map((r) => {
+    const list = [
+      ...PALETTE_ROLES.filter((r) => set[r]).map((r) => {
         const share = shareText(d, r, c)
         return share ? `${set[r]} ${share}` : set[r]
-      })
-      .join(space ? ', ' : '、')
-    return `- ${sc === 'light' ? s.lightSet : s.darkSet}${colon}${list}`
+      }),
+      // the derived colour for text on the main colour, where the palette does not hold it
+      ...[k.colour[sc]?.['on-primary']].filter(
+        (hex): hex is string =>
+          !!hex && !PALETTE_ROLES.some((r) => set[r]?.toUpperCase() === hex.toUpperCase()),
+      ),
+    ].join(space ? ', ' : '、')
+    return `- ${o.names[sc]}${colon}${list}`
   })
-  const seen = new Set<string>()
-  const pairs = contrastPairs(d)
-    .filter((p) => p.pass && schemes.includes(p.scheme))
-    .filter((p) => !seen.has(p.fgHex + p.bgHex) && !!seen.add(p.fgHex + p.bgHex))
-    .map((p) => `- ${fill(c.pair, { fg: p.fgHex, bg: p.bgHex, ratio: ratioText(p.ratio) })}`)
+  const all = contrastPairs(d).filter((p) => o.schemes.includes(p.scheme))
+  const pairLines = (keep: (p: ContrastPair) => boolean) => {
+    const seen = new Set<string>()
+    return all
+      .filter(keep)
+      .filter((p) => !seen.has(p.fgHex + p.bgHex) && !!seen.add(p.fgHex + p.bgHex))
+      .map((p) => `- ${fill(c.pair, { fg: p.fgHex, bg: p.bgHex, ratio: ratioText(p.ratio) })}`)
+  }
+  const body = pairLines((p) => p.pass)
+  const large = pairLines((p) => !p.pass && p.ratio >= LARGE)
+  // a button label below AA: the best colour for it, with its ratio, never silence
+  const buttons = all
+    .filter((p) => p.fg === 'on-primary' && !p.pass)
+    .map((p) => fill(c.buttons, { fg: p.fgHex, bg: p.bgHex, ratio: ratioText(p.ratio) }))
   const avoid = [d.avoid, ...neverItems(d)]
     .map((x) => x.trim())
     .filter(Boolean)
@@ -198,9 +227,11 @@ export function checkSection(
     d.area && Object.keys(d.area).length ? c.shares : c.colours,
     ...colours,
     fill(c.fonts, { fonts: fontsText(d, s) }),
-    ...(pairs.length ? [c.pairs, ...pairs] : []),
+    ...(body.length ? [c.pairs, ...body] : []),
+    ...(large.length ? [c.large, ...large] : []),
+    ...[...new Set(buttons)],
     ...(avoid.length ? [`${c.avoid}${colon}${avoid.join(space)}`] : []),
-    c.preview,
+    ...(o.preview ? [c.preview] : []),
     '',
   ]
 }

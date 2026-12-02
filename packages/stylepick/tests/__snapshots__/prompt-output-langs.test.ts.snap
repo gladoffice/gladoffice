@@ -19,7 +19,7 @@ Nutzen Sie diese Angaben als Orientierung: Bewahren Sie den Charakter des Stils 
 ## Visuelle Gestaltung
 Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things.
 Tonalität der Texte: Direct and confident. Active verbs, short sentences, no hedging.
-Keep the style's strongest moves for the headline and hero; body text and controls stay plain and readable.
+Spend the style's strongest moves on the one thing to see first; running text and small details stay plain and readable.
 
 ## Farbpalette
 Helle Seiten:
@@ -67,10 +67,14 @@ Borrow only a squiggle, a confetti-dot pattern or a terrazzo panel.
 Only these colours, each in about its share of the area:
 - Helle Seiten: #FFF7EC about 45 %, #EFE8DE about 10 %, #1B1B1B about 10 %, #797375 about 3 %, #F04E7E about 14 %, #FF5C8A about 8 %, #FFD23F about 8 %, #D1CAC2 about 2 %
 Only these fonts and weights: Syne 700; Inter 400, 700.
-Text only in these colour pairs, which pass AA contrast (4.5:1):
+Body text only in these colour pairs (4.5:1):
 - #1B1B1B on #FFF7EC (16.2:1)
 - #1B1B1B on #EFE8DE (14.1:1)
 - #1B1B1B on #F04E7E (5.0:1)
+Headings and large text may also use these pairs of at least 3:1:
+- #797375 on #FFF7EC (4.3:1)
+- #797375 on #EFE8DE (3.8:1)
+- #F04E7E on #FFF7EC (3.2:1)
 None of this: Gradients, realism, muted earth tones, subtle minimalism, a page so busy that nothing is the centre.
 If you can preview or render your result, look at it and fix anything that breaks this list.
 "
@@ -85,7 +89,7 @@ exports[`new prompt languages have readable user and picture prompts > zh-TW use
 ## 整體觀感
 Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things.
 文案語氣：Direct and confident. Active verbs, short sentences, no hedging.
-Keep the style's strongest moves for the headline and hero; body text and controls stay plain and readable.
+Spend the style's strongest moves on the one thing to see first; running text and small details stay plain and readable.
 
 ## 配色
 淺色頁面：
@@ -133,10 +137,14 @@ Borrow only a squiggle, a confetti-dot pattern or a terrazzo panel.
 Only these colours, each in about its share of the area:
 - 淺色頁面：#FFF7EC about 45 %、#EFE8DE about 10 %、#1B1B1B about 10 %、#797375 about 3 %、#F04E7E about 14 %、#FF5C8A about 8 %、#FFD23F about 8 %、#D1CAC2 about 2 %
 Only these fonts and weights: Syne 700；Inter 400、700.
-Text only in these colour pairs, which pass AA contrast (4.5:1):
+Body text only in these colour pairs (4.5:1):
 - #1B1B1B on #FFF7EC (16.2:1)
 - #1B1B1B on #EFE8DE (14.1:1)
 - #1B1B1B on #F04E7E (5.0:1)
+Headings and large text may also use these pairs of at least 3:1:
+- #797375 on #FFF7EC (4.3:1)
+- #797375 on #EFE8DE (3.8:1)
+- #F04E7E on #FFF7EC (3.2:1)
 None of this：Gradients, realism, muted earth tones, subtle minimalism, a page so busy that nothing is the centre.
 If you can preview or render your result, look at it and fix anything that breaks this list.
 "
@@ -144,25 +152,25 @@ If you can preview or render your result, look at it and fix anything that break
 
 exports[`style prompt output > new prompt languages keep their output across every purpose, kind and option 1`] = `
 {
-  "ar ink-wash": "c01d3045f0ecc7d2",
-  "ar memphis": "ec96be5261f09c7a",
-  "ar pixel-8bit": "5d5c59ad3c1e0c91",
-  "ar prof-record-label": "9ed2d0d857775f29",
-  "de ink-wash": "daf5e216e98c6e01",
-  "de memphis": "fe2fe4df3d48e5c7",
-  "de pixel-8bit": "5c7f13905785a328",
-  "de prof-record-label": "5f14bad5a9411570",
-  "ru ink-wash": "85bd79abfa363383",
-  "ru memphis": "a68592387d71603e",
-  "ru pixel-8bit": "9011073e7f46feef",
-  "ru prof-record-label": "4ac4ab563b525e05",
-  "th ink-wash": "b3af373d5563f9da",
-  "th memphis": "a246bf10d4718576",
-  "th pixel-8bit": "4e120ebbe360ea5c",
-  "th prof-record-label": "f1206ab5fd519fed",
-  "zh-TW ink-wash": "f509da39afa277c7",
-  "zh-TW memphis": "c7acdac42ddfbd6a",
-  "zh-TW pixel-8bit": "004ec045881603b1",
-  "zh-TW prof-record-label": "567763a8622255e2",
+  "ar ink-wash": "138107661131ee59",
+  "ar memphis": "289f39c5a37ca286",
+  "ar pixel-8bit": "13481c96f62c8bf1",
+  "ar prof-record-label": "b592deeefd87322b",
+  "de ink-wash": "1f141625b229f6fc",
+  "de memphis": "f46ceb894e1d5533",
+  "de pixel-8bit": "3802810bedb81497",
+  "de prof-record-label": "30f5df8b75950d76",
+  "ru ink-wash": "217a84f1130a359a",
+  "ru memphis": "589c3e13fef3adac",
+  "ru pixel-8bit": "7d96f79a01e058c9",
+  "ru prof-record-label": "df2a997a64f1e37e",
+  "th ink-wash": "0d4bf4edf1cde7aa",
+  "th memphis": "9776a2bd1264b597",
+  "th pixel-8bit": "9639b8e3f72bd95f",
+  "th prof-record-label": "2dcce2e1886f6a8b",
+  "zh-TW ink-wash": "2b7db132baab0d1f",
+  "zh-TW memphis": "b06ba5f4e348646c",
+  "zh-TW pixel-8bit": "4e6535d54f578f68",
+  "zh-TW prof-record-label": "20b98174ee4df935",
 }
 `;

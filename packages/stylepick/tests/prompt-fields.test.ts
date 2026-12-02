@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Prompt fields and the final check (docs/spec/stylepick.md 8.1, Prompt fields and the final check).
 import { describe, expect, it } from 'vitest'
-import { createPrompts, fieldsPath, promptPath, stylePrompt } from '../src/prompt'
+import {
+  complete,
+  createPrompts,
+  fieldsPath,
+  promptPath,
+  stylePrompt,
+  withGuide,
+} from '../src/prompt'
 import { PROMPT_EN } from '../src/prompt/strings'
 import { composePrompt, type StylePromptData } from '../src/prompt/style-prompt'
 import { PROMPT_FR } from '../src/prompt/strings-fr'
@@ -108,7 +115,8 @@ describe('prompt fields', () => {
       expect(check).toContain('Only these fonts and weights: Syne 700; Inter 400, 700.')
       expect(check).toContain('- #1B1B1B on #FFF7EC (16.2:1)')
       expect(check).toContain(`None of this: ${d.avoid}`)
-      expect(check).toContain(PROMPT_EN.check!.preview)
+      // a design guide (a user prompt's only) ends with its own render-and-review request
+      expect(check.includes(PROMPT_EN.check!.preview), purpose).toBe(purpose === 'template')
       // tool-agnostic: no GladOffice tool, op or check named
       expect(check).not.toMatch(/GladOffice|MCP|CLI|design_check|style_prompt/)
       // after the style's own text, before the example links and the design guide
@@ -133,6 +141,60 @@ describe('prompt fields', () => {
       purpose: 'user',
     })
     expect(plain).toContain(`${TITLE}${PROMPT_EN.check!.colours}\n- Light pages: #`)
+  })
+
+  it('the final check lists body-text pairs at 4.5:1, large-text pairs at 3:1 and the best button label', async () => {
+    const check = async (id: string, purpose: 'user' | 'template') => {
+      const text = await prompt(promptData(id, 'en'), { lang: 'en', purpose })
+      return text.slice(text.indexOf(TITLE))
+    }
+    const c = PROMPT_EN.check!
+    const memphis = await check('memphis', 'user')
+    expect(memphis).toContain(`${c.pairs}\n- #1B1B1B on #FFF7EC (16.2:1)\n`)
+    // the muted text and the main colour reach 3:1 only: headings and large text
+    expect(memphis).toContain(`${c.large}\n- #797375 on #FFF7EC (4.3:1)\n`)
+    expect(memphis).toContain('- #F04E7E on #FFF7EC (3.2:1)\n')
+    // the derived label colour on the main colour is in the palette already: not repeated
+    expect(memphis).toContain('#D1CAC2 about 2 %\n')
+    expect(memphis).not.toContain('Button labels')
+    // ink-wash's dark set: its derived white label colour is listed, and its button label
+    // reaches 4.4:1 at best, so the check names it instead of leaving it out
+    const ink = await check('ink-wash', 'template')
+    expect(ink).toMatch(/- Dark pages: #2E2E2E about 70 %, .*#4C4C4C, #FFFFFF\n/)
+    expect(ink).toContain('- #FFFFFF on #777777 (4.4:1)\n')
+    expect(ink).toContain(
+      'Button labels on #777777: no colour reaches 4.5:1; the best is #FFFFFF at 4.4:1, so set them large and bold.\n',
+    )
+    // a DESIGN.md names its schemes as its colour tokens do
+    const md = await prompt(promptData('ink-wash', 'en'), {
+      lang: 'en',
+      purpose: 'user',
+      kind: 'designmd',
+    })
+    const mdCheck = md.slice(md.indexOf(TITLE))
+    expect(mdCheck).toContain(`- ${PROMPT_EN.designmd.lightScheme}: #F4F1EA`)
+    expect(mdCheck).toContain(`- ${PROMPT_EN.designmd.darkScheme}: #2E2E2E`)
+    expect(mdCheck).not.toContain('Light pages')
+  })
+
+  it("a design guide drops the check list's look-and-fix line, and withGuide does the same", async () => {
+    const d = promptData('memphis', 'en')
+    const guide = { title: 'Design guide', text: 'The guide. Render it and fix it.' }
+    const plain = await prompt(d, { lang: 'en', purpose: 'user' })
+    expect(plain).toContain(PROMPT_EN.check!.preview)
+    const guided = await prompt(d, { lang: 'en', purpose: 'user', guide })
+    expect(guided).not.toContain(PROMPT_EN.check!.preview)
+    expect(withGuide(plain, guide)).toBe(guided)
+  })
+
+  it('a stale translation of the check words falls back to English, nested keys included', () => {
+    const en = PROMPT_EN.check!
+    expect(complete(undefined, en)).toBe(en)
+    expect(complete({ ...en }, en)).toEqual(en)
+    const { 'small-caps': _, ...cases } = en.cases
+    expect(complete({ ...en, cases } as typeof en, en)).toBe(en)
+    const { label: __, ...tiers } = en.tiers
+    expect(complete({ ...en, tiers } as typeof en, en)).toBe(en)
   })
 
   it('the final check reads never items when the data has them', async () => {

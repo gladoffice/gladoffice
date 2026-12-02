@@ -229,10 +229,10 @@ Image prompt for an image model; replace {subject} with what the image shows:
 
 ## Before you finish, check
 Only these colours:
-- Light pages: #FFF9F0, #F3ECE0, #3B2E5A, #8B83A3, #0078BF, #FF48B0, #FFE800, #DDD2C2
-- Dark pages: #3B2E5A, #4A4066, #EFECFB, #9891B0, #1C84CC, #FF48B0, #FFE800, #584D75
+- Light scheme: #FFF9F0, #F3ECE0, #3B2E5A, #8B83A3, #0078BF, #FF48B0, #FFE800, #DDD2C2, #FFFFFF
+- Dark scheme: #3B2E5A, #4A4066, #EFECFB, #9891B0, #1C84CC, #FF48B0, #FFE800, #584D75, #FFFFFF
 Only these fonts and weights: Anton 400; Lora 400, 700.
-Text only in these colour pairs, which pass AA contrast (4.5:1):
+Body text only in these colour pairs (4.5:1):
 - #3B2E5A on #FFF9F0 (11.6:1)
 - #3B2E5A on #F3ECE0 (10.3:1)
 - #0078BF on #FFF9F0 (4.5:1)
@@ -240,6 +240,15 @@ Text only in these colour pairs, which pass AA contrast (4.5:1):
 - #EFECFB on #3B2E5A (10.4:1)
 - #EFECFB on #4A4066 (8.1:1)
 - #FFE800 on #3B2E5A (9.7:1)
+Headings and large text may also use these pairs of at least 3:1:
+- #8B83A3 on #FFF9F0 (3.4:1)
+- #8B83A3 on #F3ECE0 (3.0:1)
+- #9891B0 on #3B2E5A (4.0:1)
+- #9891B0 on #4A4066 (3.1:1)
+- #1C84CC on #3B2E5A (3.0:1)
+- #FF48B0 on #3B2E5A (3.9:1)
+- #FFFFFF on #1C84CC (4.0:1)
+Button labels on #1C84CC: no colour reaches 4.5:1; the best is #FFFFFF at 4.0:1, so set them large and bold.
 None of this: Smooth digital gradients, black outlines, more than three inks, perfect registration, photographic detail.
 If you can preview or render your result, look at it and fix anything that breaks this list.
 ",
@@ -437,11 +446,16 @@ Image prompt for an image model; replace {subject} with what the image shows:
 
 ## Before you finish, check
 Only these colours:
-- Light pages: #F6F1FA, #EBE5EF, #3D3A5C, #8988A1, #AA873C, #FFD98E, #F4A6B7, #D4CCDB
+- Light scheme: #F6F1FA, #EBE5EF, #3D3A5C, #8988A1, #AA873C, #FFD98E, #F4A6B7, #D4CCDB, #FFFFFF
 Only these fonts and weights: Fredoka 600; Nunito 400, 700.
-Text only in these colour pairs, which pass AA contrast (4.5:1):
+Body text only in these colour pairs (4.5:1):
 - #3D3A5C on #F6F1FA (9.6:1)
 - #3D3A5C on #EBE5EF (8.6:1)
+Headings and large text may also use these pairs of at least 3:1:
+- #8988A1 on #F6F1FA (3.0:1)
+- #AA873C on #F6F1FA (3.0:1)
+- #FFFFFF on #AA873C (3.3:1)
+Button labels on #AA873C: no colour reaches 4.5:1; the best is #FFFFFF at 3.3:1, so set them large and bold.
 None of this: Mirror chrome, hard reflections, mascot faces on objects, realistic materials, dark dramatic lighting, cluttered scenes.
 If you can preview or render your result, look at it and fix anything that breaks this list.
 ",
@@ -643,13 +657,17 @@ Image prompt for an image model; replace {subject} with what the image shows:
 
 ## Before you finish, check
 Only these colours, each in about its share of the area:
-- Light pages: #F5F5F2 about 60 %, #E5E5E2 about 6 %, #111111 about 16 %, #6E6C6D about 4 %, #E1251B about 10 %, #F38778 about 2 %, #A86157 about 1 %, #C6C6C4 about 1 %
+- Light scheme: #F5F5F2 about 60 %, #E5E5E2 about 6 %, #111111 about 16 %, #6E6C6D about 4 %, #E1251B about 10 %, #F38778 about 2 %, #A86157 about 1 %, #C6C6C4 about 1 %, #FFFFFF
 Only these fonts and weights: Schibsted Grotesk 800; Hanken Grotesk 400, 700.
-Text only in these colour pairs, which pass AA contrast (4.5:1):
+Body text only in these colour pairs (4.5:1):
 - #111111 on #F5F5F2 (17.2:1)
 - #111111 on #E5E5E2 (14.9:1)
 - #6E6C6D on #F5F5F2 (4.7:1)
 - #FFFFFF on #E1251B (4.6:1)
+Headings and large text may also use these pairs of at least 3:1:
+- #6E6C6D on #E5E5E2 (4.1:1)
+- #E1251B on #F5F5F2 (4.2:1)
+- #A86157 on #F5F5F2 (4.2:1)
 None of this: Centred layouts, decorative illustration, more than two typefaces, drop shadows, rounded friendly shapes, colour gradients.
 If you can preview or render your result, look at it and fix anything that breaks this list.
 ",
@@ -847,14 +865,18 @@ Image prompt for an image model; replace {subject} with what the image shows:
 
 ## Before you finish, check
 Only these colours:
-- Dark pages: #0A0A0A, #171717, #EEEEEE, #7C7C7C, #D7262E, #EC847C, #A05C56, #2B2B2B
+- Dark scheme: #0A0A0A, #171717, #EEEEEE, #7C7C7C, #D7262E, #EC847C, #A05C56, #2B2B2B, #FFFFFF
 Only these fonts and weights: Rye 400; Open Sans 400, 700.
-Text only in these colour pairs, which pass AA contrast (4.5:1):
+Body text only in these colour pairs (4.5:1):
 - #EEEEEE on #0A0A0A (17.0:1)
 - #EEEEEE on #171717 (15.4:1)
 - #7C7C7C on #0A0A0A (4.7:1)
 - #EC847C on #0A0A0A (7.6:1)
 - #FFFFFF on #D7262E (4.9:1)
+Headings and large text may also use these pairs of at least 3:1:
+- #7C7C7C on #171717 (4.2:1)
+- #D7262E on #0A0A0A (3.9:1)
+- #A05C56 on #0A0A0A (3.9:1)
 None of this: Smooth gradients, clean vector shapes, full colour, readable text inside the images, polished digital collage.
 If you can preview or render your result, look at it and fix anything that breaks this list.
 ",
@@ -863,25 +885,25 @@ If you can preview or render your result, look at it and fix anything that break
 
 exports[`DESIGN.md output is stable in all six prompt languages > Translated DESIGN.md 1`] = `
 {
-  "es risograph": "4fbbbfd059cb4d0e",
-  "es soft-3d": "d1af91369b5d8b2f",
-  "es swiss": "b7082c7abda4bd8b",
-  "es xerox-zine": "33284635b3695fb5",
-  "fr risograph": "ab9a0ab2b290344a",
-  "fr soft-3d": "e8661546c045b54f",
-  "fr swiss": "3368db652c9cda1f",
-  "fr xerox-zine": "4f4ba2839d1509e2",
-  "ja risograph": "05fb58ab2d4ff598",
-  "ja soft-3d": "2f8fe40ebc8512d1",
-  "ja swiss": "d5b5c3d5c5081fa9",
-  "ja xerox-zine": "e87669ae307eed76",
-  "ko risograph": "85e635e21e4ace0e",
-  "ko soft-3d": "0b07f1bcf1284ee2",
-  "ko swiss": "3276f7ee1e1d5733",
-  "ko xerox-zine": "9ed36180e49017a9",
-  "zh risograph": "a80096374469122c",
-  "zh soft-3d": "4ba04f9d76b371df",
-  "zh swiss": "08e5fe3dd3fc92b9",
-  "zh xerox-zine": "476dc75fd57a3476",
+  "es risograph": "6df31e8c91284752",
+  "es soft-3d": "7bb4b499f7fa6e3a",
+  "es swiss": "2daddf5ecd5aab85",
+  "es xerox-zine": "69ac7f21ddfe890d",
+  "fr risograph": "bfe1ca712230bbbf",
+  "fr soft-3d": "30197a55ac2198ee",
+  "fr swiss": "052e2061d3265882",
+  "fr xerox-zine": "5a4978f21e5bd54e",
+  "ja risograph": "56c9c2cbf2be4e2f",
+  "ja soft-3d": "321471930a7dc66d",
+  "ja swiss": "01cc50a84231a793",
+  "ja xerox-zine": "b6ac62b0af3abb0f",
+  "ko risograph": "24470e5412371d6e",
+  "ko soft-3d": "39373a574ce48510",
+  "ko swiss": "6c12ed67a6871ad5",
+  "ko xerox-zine": "792f539bf52e103c",
+  "zh risograph": "19abcc1a56e69220",
+  "zh soft-3d": "7f34b9e2ed45d66c",
+  "zh swiss": "937524cebd612ee5",
+  "zh xerox-zine": "bafcf15cc12e667c",
 }
 `;
