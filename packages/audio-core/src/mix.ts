@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The mix (docs/spec/audio.md, Document): the sum of the tracks with each one's volume,
- * mute and solo; a track with ducking lowers the others while it sounds.
+ * The mix (docs/spec/audio.md, Document; docs/format/gladaudio.md, What a project sounds
+ * like): the sum of the tracks with each one's volume, pan, mute and solo; a track with
+ * ducking lowers the others while it sounds. The editor, the CLI and MCP all render with it.
  */
 import { renderClips, type AudioDoc, type Channels, type Track } from './model'
 
@@ -56,9 +57,19 @@ export function mix(doc: AudioDoc, from = 0, to = doc.length): Channels {
     for (let c = 0; c < out.length; c++) {
       const target = out[c]!
       const source = samples[c]!
-      for (let i = 0; i < length; i++)
-        target[i]! += source[i]! * track.volume * (ducked ? duck[i]! : 1)
+      const gain = track.volume * panGain(track.pan, c, out.length)
+      for (let i = 0; i < length; i++) target[i]! += source[i]! * gain * (ducked ? duck[i]! : 1)
     }
   }
   return out
+}
+
+/**
+ * A track's pan on channel `c` (docs/format/gladaudio.md, Tracks): the far side of the first
+ * two goes down linearly, the near side stays, as the Balance effect; 0, a mono mix and the
+ * channels past the second are unchanged.
+ */
+function panGain(pan: number | undefined, c: number, count: number): number {
+  if (!pan || count < 2 || c > 1) return 1
+  return c === 0 ? (pan > 0 ? 1 - pan : 1) : pan < 0 ? 1 + pan : 1
 }

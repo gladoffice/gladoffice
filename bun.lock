@@ -605,6 +605,8 @@
       "dependencies": {
         "@gladoffice/music-core": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/zip-gate": "*",
+        "fflate": "^0.8.3",
       },
       "devDependencies": {
         "@types/node": "^24.10.1",

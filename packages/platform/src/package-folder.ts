@@ -10,7 +10,7 @@ import { zipSync, type Zippable } from 'fflate'
 import { PlatformError } from './errors'
 import { unzipCapped } from './unzip-capped'
 import type { DirectoryHandleLike } from './directory-handle'
-import { GLAD_MIMETYPE, GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE } from './zip-head'
+import { GLAD_MIMETYPE, GLADAUDIO_MIMETYPE, GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE } from './zip-head'
 
 /** A package's entries by their `/` path, `mimetype` first. */
 export type PackageFiles = Map<string, Uint8Array>
@@ -222,14 +222,15 @@ function sortedEntries(files: PackageFiles): PackageFiles {
 }
 
 /** The ZIP form of the entries: `mimetype` (and `kind`) first and stored, the rest sorted,
- * fixed dates: the same entries give the same bytes. */
+ * fixed dates: the same entries give the same bytes. A `.gladaudio` stores every sound, WAV
+ * included (docs/format/gladaudio.md, Media). */
 export function packPackage(files: PackageFiles): Uint8Array {
   const zippable: Zippable = {}
+  const allMedia = packageMimetype(files) === GLADAUDIO_MIMETYPE
+  const stored = (name: string) =>
+    LEADING.includes(name) || STORED.test(name) || (allMedia && name.startsWith('media/'))
   for (const [name, bytes] of sortedEntries(files))
-    zippable[name] = [
-      bytes,
-      { level: LEADING.includes(name) || STORED.test(name) ? 0 : 6, mtime: MTIME },
-    ]
+    zippable[name] = [bytes, { level: stored(name) ? 0 : 6, mtime: MTIME }]
   return zipSync(zippable)
 }
 
@@ -298,7 +299,7 @@ export async function openPackageFolder(
 }
 
 /** The packages whose folder form opens (docs/spec/gladdoc.md, Folder form). */
-const FOLDER_PACKAGES = [GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE, GLAD_MIMETYPE]
+const FOLDER_PACKAGES = [GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE, GLAD_MIMETYPE, GLADAUDIO_MIMETYPE]
 
 /** A package folder's handle read as the package's ZIP bytes and media type (the platform). */
 export async function readFolderHandle(

@@ -72,6 +72,42 @@ export function readWav(bytes: Uint8Array): WavAudio {
   throw new Error('This WAV file has no audio.')
 }
 
+/**
+ * 32-bit float WAV (WAVE_FORMAT_IEEE_FLOAT, with its `fact` chunk): samples beyond ±1 kept,
+ * for a project's render source that has them (docs/format/gladaudio.md, Media)
+ */
+export function writeFloatWav(channels: Channels, sampleRate: number): Uint8Array {
+  const count = channels.length
+  const frames = channels[0]?.length ?? 0
+  const size = frames * count * 4
+  const out = new Uint8Array(58 + size)
+  const view = new DataView(out.buffer)
+  const text = (at: number, s: string) => {
+    for (let i = 0; i < 4; i++) out[at + i] = s.charCodeAt(i)
+  }
+  text(0, 'RIFF')
+  view.setUint32(4, out.length - 8, true)
+  text(8, 'WAVE')
+  text(12, 'fmt ')
+  view.setUint32(16, 18, true)
+  view.setUint16(20, 3, true)
+  view.setUint16(22, count, true)
+  view.setUint32(24, sampleRate, true)
+  view.setUint32(28, sampleRate * count * 4, true)
+  view.setUint16(32, count * 4, true)
+  view.setUint16(34, 32, true)
+  view.setUint16(36, 0, true)
+  text(38, 'fact')
+  view.setUint32(42, 4, true)
+  view.setUint32(46, frames, true)
+  text(50, 'data')
+  view.setUint32(54, size, true)
+  let at = 58
+  for (let i = 0; i < frames; i++)
+    for (let c = 0; c < count; c++, at += 4) view.setFloat32(at, channels[c]![i]! || 0, true)
+  return out
+}
+
 /** 16 or 24-bit PCM; samples are clamped to ±1 and rounded */
 export function writeWav(channels: Channels, sampleRate: number, bits: 16 | 24 = 16): Uint8Array {
   const count = channels.length

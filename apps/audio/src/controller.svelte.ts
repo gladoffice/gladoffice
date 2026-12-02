@@ -649,7 +649,11 @@ export class AudioController {
       track.clips.length !== 1 ||
       track.mute ||
       track.volume !== 1 ||
+      track.pan ||
       track.ducking ||
+      (clip.volume ?? 1) !== 1 ||
+      clip.fadeIn ||
+      clip.fadeOut ||
       clip.at !== 0 ||
       clip.source.length !== this.doc.channelCount
     )

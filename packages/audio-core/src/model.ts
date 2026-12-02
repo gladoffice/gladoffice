@@ -14,6 +14,19 @@ export const channelBuffers = (channels: Channels): ArrayBuffer[] => [
   ...new Set(channels.map((c) => c.buffer as ArrayBuffer)),
 ]
 
+/** how a fade's gain rises (docs/format/gladaudio.md, Clips): a name from a growing list */
+export type FadeCurve = 'linear' | 'equalPower' | 's' | (string & {})
+
+export interface Fade {
+  /** frames */
+  readonly length: number
+  /** absent: linear; an unknown name plays as linear and is kept */
+  readonly curve?: FadeCurve
+}
+
+/** data of other programs, kept verbatim (docs/format/README.md, Versions and extensions) */
+export type Extensions = Readonly<Record<string, unknown>>
+
 export interface Clip {
   /** the decoded samples, shared by reference */
   readonly source: Channels
@@ -22,6 +35,13 @@ export interface Clip {
   readonly length: number
   /** where it plays on the timeline, in frames */
   readonly at: number
+  /** the project file's clip id (c1, c2…), kept from the file; a new clip gets one on save */
+  readonly id?: string
+  /** linear gain on this clip (default 1) */
+  readonly volume?: number
+  readonly fadeIn?: Fade
+  readonly fadeOut?: Fade
+  readonly extensions?: Extensions
 }
 
 export interface Ducking {
@@ -42,6 +62,11 @@ export interface Track {
   readonly solo: boolean
   /** this track lowers the others while it sounds */
   readonly ducking?: Ducking
+  /** -1 (left) to 1 (right), default 0: the far side goes down linearly (`balance`'s law) */
+  readonly pan?: number
+  /** a colour name from a growing list (docs/format/gladaudio.md, Tracks) */
+  readonly colour?: string
+  readonly extensions?: Extensions
 }
 
 /** copied audio: clips placed from 0, still pointing at their buffers */
@@ -68,19 +93,43 @@ interface Snapshot {
   readonly labels: readonly Label[]
 }
 
-export type TrackPatch = Partial<Pick<Track, 'name' | 'volume' | 'mute' | 'solo' | 'ducking'>>
+export type TrackPatch = Partial<
+  Pick<Track, 'name' | 'volume' | 'mute' | 'solo' | 'ducking' | 'pan' | 'colour'>
+>
 
 const end = (clip: Clip) => clip.at + clip.length
+
+/** a fade cut to `room` frames, or none */
+const fadeWithin = (fade: Fade | undefined, room: number): Fade | undefined =>
+  fade && (fade.length <= room ? fade : room > 0 ? { ...fade, length: room } : undefined)
+
+/**
+ * The two parts of a clip cut `head` frames in: the head keeps the id and the fade in, the
+ * tail the fade out (a fade the cut crosses is shortened to its part); both keep the gain and
+ * the extensions (docs/format/gladaudio.md, Versions and extensions).
+ */
+function cutClip(clip: Clip, head: number): [Clip, Clip] {
+  const { id, fadeIn, fadeOut, ...rest } = clip
+  const fin = fadeWithin(fadeIn, head)
+  const fout = fadeWithin(fadeOut, clip.length - head)
+  return [
+    { ...rest, length: head, ...(id ? { id } : {}), ...(fin ? { fadeIn: fin } : {}) },
+    {
+      ...rest,
+      offset: clip.offset + head,
+      length: clip.length - head,
+      at: clip.at + head,
+      ...(fout ? { fadeOut: fout } : {}),
+    },
+  ]
+}
 
 /** the clips split so that none crosses `t` */
 function splitAt(clips: readonly Clip[], t: number): Clip[] {
   const out: Clip[] = []
   for (const clip of clips)
-    if (clip.at < t && t < end(clip)) {
-      const head = t - clip.at
-      out.push({ ...clip, length: head })
-      out.push({ ...clip, offset: clip.offset + head, length: clip.length - head, at: t })
-    } else out.push(clip)
+    if (clip.at < t && t < end(clip)) out.push(...cutClip(clip, t - clip.at))
+    else out.push(clip)
   return out
 }
 
@@ -339,7 +388,29 @@ export class AudioDoc {
   }
 }
 
-/** the sum of the clips over [from, to), mono sources on every channel */
+/**
+ * A fade's gain at frame `i` of its `n` (docs/format/gladaudio.md, Clips): `linear`
+ * `i / (n − 1)` (Fade in), `equalPower` `sin(π/2 · (i + ½) / n)` (Crossfade), `s` half a
+ * cosine over `i / (n − 1)`; an unknown curve is linear. A fade out reads it from its end.
+ */
+export function fadeGain(curve: string | undefined, i: number, n: number): number {
+  if (curve === 'equalPower') return Math.sin((Math.PI / 2) * ((i + 0.5) / n))
+  const x = n > 1 ? i / (n - 1) : 0
+  return curve === 's' ? 0.5 - 0.5 * Math.cos(Math.PI * x) : x
+}
+
+/** the gain of a clip's frame `k` (from its start): its volume times its fades */
+function clipGain(clip: Clip, k: number): number {
+  let g = clip.volume ?? 1
+  const fin = clip.fadeIn
+  if (fin && k < fin.length) g *= fadeGain(fin.curve, k, fin.length)
+  const fout = clip.fadeOut
+  const left = clip.length - 1 - k
+  if (fout && left < fout.length) g *= fadeGain(fout.curve, left, fout.length)
+  return g
+}
+
+/** the sum of the clips over [from, to), mono sources on every channel, each clip's gain and fades applied */
 export function renderClips(
   clips: readonly Clip[],
   channelCount: number,
@@ -351,12 +422,16 @@ export function renderClips(
     const a = Math.max(from, clip.at)
     const b = Math.min(to, end(clip))
     if (a >= b) continue
+    const shaped = (clip.volume ?? 1) !== 1 || clip.fadeIn || clip.fadeOut
     for (let c = 0; c < channelCount; c++) {
       const source = clip.source[Math.min(c, clip.source.length - 1)]!
       const start = clip.offset + a - clip.at
       const target = out[c]!
       const span = source.subarray(start, start + b - a)
-      for (let i = 0; i < span.length; i++) target[a - from + i]! += span[i]!
+      if (!shaped) for (let i = 0; i < span.length; i++) target[a - from + i]! += span[i]!
+      else
+        for (let i = 0; i < span.length; i++)
+          target[a - from + i]! += span[i]! * clipGain(clip, a - clip.at + i)
     }
   }
   return out

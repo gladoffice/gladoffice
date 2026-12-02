@@ -15,6 +15,9 @@ export const GLADDOC_MIMETYPE = 'application/vnd.gladoffice.document+zip'
 /** the `mimetype` of a `.gladsheet` package (docs/spec/gladsheet.md) */
 export const GLADSHEET_MIMETYPE = 'application/vnd.gladoffice.spreadsheet+zip'
 
+/** the `mimetype` of a `.gladaudio` package (docs/format/gladaudio.md) */
+export const GLADAUDIO_MIMETYPE = 'application/vnd.gladoffice.audio+zip'
+
 const u16 = (b: Uint8Array, at: number) => (b[at] ?? 0) | ((b[at + 1] ?? 0) << 8)
 const u32 = (b: Uint8Array, at: number) => (u16(b, at) | (u16(b, at + 2) << 16)) >>> 0
 
@@ -41,6 +44,10 @@ export const isGladdocPackage = (bytes: Uint8Array): boolean =>
 /** A `.gladsheet` package: a ZIP whose first entry is the stored `mimetype` of a spreadsheet. */
 export const isGladsheetPackage = (bytes: Uint8Array): boolean =>
   storedMimetype(bytes) === GLADSHEET_MIMETYPE
+
+/** A `.gladaudio` package: a ZIP whose first entry is the stored `mimetype` of an audio project. */
+export const isGladaudioPackage = (bytes: Uint8Array): boolean =>
+  storedMimetype(bytes) === GLADAUDIO_MIMETYPE
 
 /** The kind a `.glad` package names in its stored `kind` entry, right after `mimetype`. */
 export function gladPackageKind(bytes: Uint8Array): string | undefined {
