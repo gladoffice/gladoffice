@@ -117,9 +117,16 @@ export async function mountEditor(
   let foreign = codec && writes && codec !== writes.codec ? format : undefined
   const untitledId = crypto.randomUUID()
   let savingFormat = format
-  // the state each saved sound was mixed from: `saved` marks that one clean, so an edit made
-  // while the encoder ran stays unsaved (docs/spec/audio.md, Long actions)
-  const mixedFrom = new WeakMap<Uint8Array, AudioDoc['state']>()
+  // the state each of the last saves handed out was mixed from: `saved` marks that one clean,
+  // so an edit made while the encoder ran or the shell wrote stays unsaved; the shell may
+  // hand back a copy of the bytes (an outside agent's save), so they match by content too
+  // (docs/spec/audio.md, Long actions)
+  let handedOut: { bytes: Uint8Array; state: AudioDoc['state'] }[] = []
+  const handOut = (bytes: Uint8Array, state = doc.state) => {
+    handedOut = [{ bytes, state }, ...handedOut.filter((h) => h.bytes !== bytes)].slice(0, 2)
+  }
+  const sameBytes = (a: Uint8Array, b: Uint8Array) =>
+    a === b || (a.length === b.length && a.every((v, i) => v === b[i]))
 
   const props = $state({
     controller: undefined as unknown as AudioController,
@@ -294,7 +301,10 @@ export async function mountEditor(
         chosen && !chosen.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`))
           ? `${base(name)}.${chosen.extensions[0]}`
           : name
-      if (original && !doc.dirty && !converted && !chosen) return original
+      if (original && !doc.dirty && !converted && !chosen) {
+        handOut(original.bytes)
+        return original
+      }
       // Save As MP3 or Opus asks the bitrate; Save, a recovery copy and an AI's save take
       // the last one (docs/spec/agent-rpc.md, No editor dialog on an AI save)
       if (chosen && BITRATES[chosen.id] && !options?.background && !options?.agent) {
@@ -319,7 +329,8 @@ export async function mountEditor(
         wav && mixed.labels.length
           ? (await import('@gladoffice/audio-core/wav-labels')).withWavLabels(sound, mixed.labels)
           : sound
-      mixedFrom.set(bytes, mixed)
+      // a recovery copy is never adopted as the saved file
+      if (!options?.background) handOut(bytes, mixed)
       const mimeType = FORMATS.find((f) => f.id === savingFormat)!.mimeType
       const file = {
         id: original?.id ?? untitledId,
@@ -360,10 +371,10 @@ export async function mountEditor(
             format)
       converted = false
       foreign = undefined
-      // the state this file was mixed from; a file this editor did not just encode (the
-      // unchanged original) is the current state
-      const mixed = mixedFrom.get(file.bytes)
-      doc.markSaved(mixed)
+      // the state this file was mixed from; a file no recent save handed out marks nothing
+      // clean (the tab stays as dirty as the sound is)
+      const mixed = handedOut.find((h) => sameBytes(h.bytes, file.bytes))
+      if (mixed) doc.markSaved(mixed.state)
       props.unsaved = doc.dirty
       if (props.unsaved) context.onDirty(true)
       props.title = name
