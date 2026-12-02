@@ -1179,6 +1179,11 @@ export function convertGroup(
   measure: MeasureText,
   opts: { rtl?: boolean; designWidth?: number; kind?: LayoutKind; taken?: Iterable<string> } = {},
 ): GroupElement {
+  // a hive under auto layout is laid out by the flow, and stays so after Fix positions
+  if (group.honeycomb) {
+    group = { ...group }
+    delete group.honeycomb
+  }
   const at0 = { ...group, x: 0, y: 0 } as GroupElement
   const page: Page = {
     id: group.id,
