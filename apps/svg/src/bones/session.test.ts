@@ -63,23 +63,19 @@ function nonFinite(value: unknown, path = ''): string | null {
   return null
 }
 
-/**
- * True when Design mode shows the setup pose itself: each IK chain, solved from its target's
- * setup place, keeps its bones' setup rotations. A chain turned in the setup pose without its
- * target is shown re-solved, and parts attached to it then move (an open item in the report).
- */
-function ikHoldsSetup(project: Project): boolean {
+/** True when Design mode shows a pose other than the setup pose (an IK chain re-solved). */
+function ikMovesSetup(project: Project): boolean {
   const solved = poseAt(project, null)
-  return Object.entries(setupPose(project)).every(
-    ([id, local]) => Math.abs(turn(solved[id]!.rotation - local.rotation)) < 1e-6,
+  return Object.entries(setupPose(project)).some(
+    ([id, local]) => Math.abs(turn(solved[id]!.rotation - local.rotation)) > 1e-6,
   )
 }
 
 const turn = (degrees: number) => ((((degrees + 180) % 360) + 360) % 360) - 180
 
-/** Every node's drawn matrix in the setup pose (Design mode's view). */
-function setupLook(project: Project): Map<string, Matrix> {
-  const shown = displayProjectAt(project, 0, undefined, { setupPose: true })
+/** Every node's drawn matrix in Design mode's view (or at `time` in Animate mode's). */
+function shownLook(project: Project, time: number | null = null): Map<string, Matrix> {
+  const shown = displayProjectAt(project, time ?? 0, undefined, { setupPose: time === null })
   return new Map(Object.keys(project.nodes).map((id) => [id, getNodeWorldMatrix(shown, id)]))
 }
 
@@ -363,14 +359,14 @@ function playSession(text: string, seed: number, steps: number) {
       expect(document.project, `${label}: redo`).toBe(states[cursor])
     } else if (action) {
       const binding = action.label === 'Attach to bone' || action.label === 'Detach from bone'
-      const look = binding && ikHoldsSetup(before) ? setupLook(before) : null
+      const look = binding ? shownLook(before) : null
       document.execute(action)
       if (document.project !== before) {
         states.splice(cursor + 1, Infinity, document.project)
         copies.splice(cursor + 1, Infinity, structuredClone(document.project))
         cursor += 1
       }
-      if (look) expectSameLook(look, setupLook(document.project), `${label}: ${action.label}`)
+      if (look) expectSameLook(look, shownLook(document.project), `${label}: ${action.label}`)
     }
     expectSane(document.project, label)
   }
@@ -386,6 +382,60 @@ function playSession(text: string, seed: number, steps: number) {
   expect(document.project, `seed ${seed}: redo all`).toEqual(copies.at(-1))
   expectExportsMatch(document.project, `seed ${seed}`)
 }
+
+describe('attaching in the pose on screen', () => {
+  it('attaching and detaching keep the drawing where it is shown, with an IK chain re-solved in Design mode and at the playhead in Animate mode', () => {
+    for (const text of [PERSON, DOG]) {
+      const editor = new Editor()
+      editor.document.replaceProject(readSvgFile(text, 'asset.svg').project, true)
+      const document = editor.document
+      const [upper, lower] = document.project.ik![0]!.boneIds
+      // the chain's upper bone turned in the setup pose without its target: Design mode shows
+      // the chain re-solved, not the setup pose
+      document.execute(
+        SetBoneSetupCommand(
+          upper!,
+          { rotation: document.project.bones![upper!]!.rotation + 30 },
+          { carry: true },
+        ),
+      )
+      expect(ikMovesSetup(document.project)).toBe(true)
+      const partsOf = (bone: string) =>
+        Object.values(document.project.nodes)
+          .filter((node) => node.boneId === bone)
+          .map((node) => node.id)
+      const loose = Object.values(document.project.nodes).find((node) => !node.boneId)!.id
+      for (const command of [
+        AttachNodesCommand(partsOf(upper!), lower!),
+        DetachNodesCommand(partsOf(lower!).slice(0, 1)),
+        AttachNodesCommand([loose], upper!),
+      ]) {
+        const before = document.project
+        document.execute(command)
+        expect(document.project).not.toBe(before)
+        expectSameLook(shownLook(before), shownLook(document.project), command.label)
+      }
+
+      // Animate mode: the pose at the playhead
+      const motion = motionsFor(document.project)[0]!.id
+      document.execute(ApplyMotionCommand(motion, 0))
+      const time = 300
+      for (const make of [
+        (project: Project) => AttachNodesCommand([loose], lower!, poseAt(project, time)),
+        (project: Project) => DetachNodesCommand(partsOf(lower!), poseAt(project, time)),
+      ]) {
+        const before = document.project
+        document.execute(make(before))
+        expect(document.project).not.toBe(before)
+        expectSameLook(
+          shownLook(before, time),
+          shownLook(document.project, time),
+          'at the playhead',
+        )
+      }
+    }
+  })
+})
 
 describe('randomised bone edit sessions', () => {
   for (const [rig, text, base] of [

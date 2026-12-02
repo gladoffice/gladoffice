@@ -187,9 +187,13 @@ export function addIkToBone(
     : null
 }
 
-/** The Bone dropdown: attaches the nodes to `boneId`, or detaches them for null. */
+/**
+ * The Bone dropdown: attaches the nodes to `boneId`, or detaches them for null; they keep
+ * their look in the pose on screen.
+ */
 export function setNodesBone(editor: Editor, nodeIds: NodeId[], boneId: BoneId | null): void {
+  const pose = editor.displayedPose
   editor.document.execute(
-    boneId === null ? DetachNodesCommand(nodeIds) : AttachNodesCommand(nodeIds, boneId),
+    boneId === null ? DetachNodesCommand(nodeIds, pose) : AttachNodesCommand(nodeIds, boneId, pose),
   )
 }

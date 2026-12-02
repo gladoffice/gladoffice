@@ -83,10 +83,17 @@ interface AnimTrack {
   parent's world matrix times its local one. Bones have no scale in this version.
 - **Binding.** A part (any node, a group too) with `boneId` is drawn with one more matrix
   in front of its own: `D = W(t) · W(setup)⁻¹`, where `W` is the bone's world matrix now
-  and in the setup pose. In the setup pose `D` is the identity, so attaching and detaching
-  never move anything. A part inside a group takes `P⁻¹ · D · P` (`P`: the world matrix of
+  and in the setup pose. A part inside a group takes `P⁻¹ · D · P` (`P`: the world matrix of
   the part's parent group), so `D` always acts in artboard space. A part inside a group
   that is itself attached moves with both (the group's `D`, then its own).
+- **Attaching and detaching never move the drawing on screen** (owner rule, 2026-12-02).
+  They act in the pose shown: Design mode's (the setup pose with IK solved, which differs
+  from the setup pose after a chain's bone is turned without its target) or, in Animate
+  mode, the pose at the playhead. Where `D` in that pose is not the identity, the part's own
+  transform, and that of each attached part inside it, is rewritten so its drawn matrix
+  stays (its `x`, `y` and `rotation` tracks shifted by the same change). The agent's
+  `attach` and `detach` use Design mode's pose. A part with its own position or rotation
+  keys keeps its look at the playhead only as far as the shifted keys allow.
 - **IK**, solved after the tracks are sampled and before the world matrices are used, in
   the order of `ik`:
   - one bone: its rotation is set so its x axis points at the target's origin;
@@ -285,6 +292,12 @@ save or export is ever refused because of them.
 - **Batches:** a batch whose later op fails changes nothing, bone ops included: no bone,
   key, attachment or constraint of its earlier ops stays, in the app (no undo step) or in the
   CLI's strict mode (the file's bytes are kept).
+- **Known and left as they are (2026-12-02):** the library's fox run straightens its hind
+  legs about 7 px past their length for about 100 ms a stride (a fading paw correction), so
+  `ik_out_of_reach` names `hind-l-ik` and `hind-r-ik` there; a motion's greedy thinning
+  (0.1 per track) now and then keeps a key its neighbours give within rounding, which
+  `redundant_keys` names; a foot dragged fast along the ground reads as leaving and is not
+  a `foot_slide`.
 
 ## Randomised edit sessions (2026-12-02)
 
@@ -297,11 +310,9 @@ the end:
 
 - no number in the document, the pose or a part's matrix is NaN or infinite;
 - attaching or detaching moves nothing in Design mode's view (each node's drawn matrix is
-  unchanged), checked while that view is the setup pose itself, that is while every IK
-  chain solved from its target's setup place keeps its bones' setup rotations. (Found by
-  the sessions, 2026-12-02, not changed here: after a chain's bone is turned in the setup
-  pose without its target, Design mode shows the chain re-solved, and a part attached to
-  it then jumps; an open item for the owner.)
+  unchanged), also when that view is not the setup pose itself (an IK chain re-solved,
+  Binding); a fixed case beside the sessions turns a chain's bone without its target and
+  attaches, re-attaches and detaches there, and at the playhead in Animate mode;
 - undoing every step gives the opening document and redoing every step the last one (deep
   equal), and no step changed an earlier document (each kept copy still equals it);
 - at the end, the animated SVG (its CSS played as a browser does) and the Lottie (its layers
@@ -363,3 +374,4 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `bone and key errors end with a copyable op that works`
 - `a batch of bone ops that fails changes nothing`
 - `random bone edit sessions on <rig> keep undo, redo, exports and the drawing consistent`
+- `attaching and detaching keep the drawing where it is shown, with an IK chain re-solved in Design mode and at the playhead in Animate mode`

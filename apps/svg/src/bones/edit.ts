@@ -13,8 +13,16 @@ import {
 } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type { NodeId, Vec2 } from '../model/types'
-import { boneWorldMatrices, IDENTITY, isBoneDescendant, isIdentityMatrix, setupPose } from './pose'
-import type { Bone, BoneId, BoneLocal, BoneNode, BoneProject, IkConstraint } from './types'
+import {
+  boneWorldMatrices,
+  IDENTITY,
+  isBoneDescendant,
+  isIdentityMatrix,
+  partMatrixWith,
+  poseAt,
+  setupPose,
+} from './pose'
+import type { Bone, BoneId, BoneLocal, BoneNode, BoneProject, IkConstraint, Pose } from './types'
 
 type BoneSetupPatch = Partial<Pick<Bone, 'x' | 'y' | 'rotation' | 'length'>>
 
@@ -227,10 +235,17 @@ function carryNode(project: BoneProject, node: BoneNode, delta: Matrix): BoneNod
   const parent = getNodeParentWorldMatrix(project, node.id)
   const parentInverse = invertMatrix(parent)
   if (!parentInverse) return node
-  const matrix = multiplyMatrices(
-    multiplyMatrices(multiplyMatrices(parentInverse, delta), parent),
-    matrixForTransform(node.transform),
+  return nodeWithOwnMatrix(
+    node,
+    multiplyMatrices(
+      multiplyMatrices(multiplyMatrices(parentInverse, delta), parent),
+      matrixForTransform(node.transform),
+    ),
   )
+}
+
+/** The node with `matrix` as its own transform; its anchor and whole turns kept. */
+function nodeWithOwnMatrix(node: BoneNode, matrix: Matrix): BoneNode {
   const { transform } = decomposeMatrix(matrix)
   // Whole turns are kept, so the rotation (and its track shift) is the change, not a wrap.
   const rotation =
@@ -302,21 +317,108 @@ export function moveBoneTo(
   return setBoneSetup(project, boneId, { x: local.x, y: local.y }, options)
 }
 
-/** Attaches existing nodes to an existing bone. */
-export function attachNodes(project: BoneProject, nodeIds: NodeId[], boneId: BoneId): BoneProject {
-  if (!project.bones?.[boneId]) return project
-  const ids = nodeIds.filter((id) => project.nodes[id] && project.nodes[id].boneId !== boneId)
-  if (ids.length === 0) return project
-  const nodes = { ...project.nodes }
-  for (const id of ids) nodes[id] = { ...nodes[id], boneId }
-  return { ...project, nodes }
+/** `id` and its groups, outermost first. */
+function nodeChain(project: BoneProject, id: NodeId): NodeId[] {
+  const chain = [id]
+  let parentId = findParentId(project, id)
+  while (parentId && !chain.includes(parentId)) {
+    chain.unshift(parentId)
+    parentId = findParentId(project, parentId)
+  }
+  return chain
 }
 
-export function detachNodes(project: BoneProject, nodeIds: NodeId[]): BoneProject {
-  return detachIds(
-    project,
-    new Set(nodeIds.filter((id) => project.nodes[id]?.boneId !== undefined)),
+type BoneWorlds = { now: Map<BoneId, Matrix>; setup: Map<BoneId, Matrix> }
+
+/** A node's world matrix as drawn: each node of its chain with its bone matrix in front. */
+function drawnMatrix(project: BoneProject, id: NodeId, worlds: BoneWorlds): Matrix {
+  return nodeChain(project, id).reduce(
+    (matrix, nodeId) =>
+      multiplyMatrices(
+        multiplyMatrices(matrix, partMatrixWith(project, nodeId, worlds.now, worlds.setup)),
+        matrixForTransform(project.nodes[nodeId]!.transform),
+      ),
+    IDENTITY,
   )
+}
+
+/** Everything in front of a node's own matrix as drawn: its groups as drawn, then its bone matrix. */
+function frontMatrix(project: BoneProject, id: NodeId, worlds: BoneWorlds): Matrix {
+  const parentId = findParentId(project, id)
+  return multiplyMatrices(
+    parentId ? drawnMatrix(project, parentId, worlds) : IDENTITY,
+    partMatrixWith(project, id, worlds.now, worlds.setup),
+  )
+}
+
+const sameMatrix = (a: Matrix, b: Matrix) =>
+  (['a', 'b', 'c', 'd', 'e', 'f'] as const).every((key) => Math.abs(a[key] - b[key]) < 1e-9)
+
+/**
+ * Sets (or, for null, removes) the bone of `ids` and rewrites the own transform of each of
+ * them, and of the attached nodes inside them, so that nothing moves in `pose`: the pose on
+ * screen (svg-bones.md, Binding).
+ */
+function rebind(
+  project: BoneProject,
+  ids: NodeId[],
+  boneId: BoneId | null,
+  pose: Pose,
+): BoneProject {
+  if (ids.length === 0) return project
+  const nodes = { ...project.nodes }
+  for (const id of ids) {
+    const { boneId: _old, ...node } = nodes[id] as BoneNode & { boneId?: BoneId }
+    nodes[id] = (boneId ? { ...node, boneId } : node) as BoneNode
+  }
+  const next = { ...project, nodes }
+  const worlds = { now: boneWorldMatrices(project, pose), setup: setupWorld(project) }
+  const rebound = new Set(ids)
+  const affected = Object.keys(project.nodes)
+    .map((id) => nodeChain(project, id))
+    .filter(
+      (chain) =>
+        (rebound.has(chain.at(-1)!) || project.nodes[chain.at(-1)!]!.boneId) &&
+        chain.some((id) => rebound.has(id)),
+    )
+    .sort((a, b) => a.length - b.length)
+    .map((chain) => chain.at(-1)!)
+  for (const id of affected) {
+    const front = frontMatrix(next, id, worlds)
+    if (sameMatrix(front, frontMatrix(project, id, worlds))) continue
+    const inverse = invertMatrix(front)
+    if (!inverse) continue
+    nodes[id] = nodeWithOwnMatrix(
+      nodes[id]!,
+      multiplyMatrices(inverse, drawnMatrix(project, id, worlds)),
+    )
+  }
+  return shiftTracks(project, next)
+}
+
+/**
+ * Attaches existing nodes to an existing bone. `pose` is the pose on screen (default: Design
+ * mode's, the setup pose with IK solved); the parts keep their look in it.
+ */
+export function attachNodes(
+  project: BoneProject,
+  nodeIds: NodeId[],
+  boneId: BoneId,
+  pose: Pose = poseAt(project, null),
+): BoneProject {
+  if (!project.bones?.[boneId]) return project
+  const ids = nodeIds.filter((id) => project.nodes[id] && project.nodes[id].boneId !== boneId)
+  return rebind(project, ids, boneId, pose)
+}
+
+/** Detaches nodes from their bones; they keep their look in `pose`, as `attachNodes`. */
+export function detachNodes(
+  project: BoneProject,
+  nodeIds: NodeId[],
+  pose: Pose = poseAt(project, null),
+): BoneProject {
+  const ids = nodeIds.filter((id) => project.nodes[id]?.boneId !== undefined)
+  return rebind(project, ids, null, pose)
 }
 
 /**

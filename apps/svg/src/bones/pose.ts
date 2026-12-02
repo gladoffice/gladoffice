@@ -174,7 +174,8 @@ export function poseAt(project: BoneProject, timeMs: number | null, patch?: Pose
   return solveIk(project, pose)
 }
 
-function partMatrixWith(
+/** `partMatrix` from bone world matrices already worked out (`now` and the setup ones). */
+export function partMatrixWith(
   project: BoneProject,
   nodeId: NodeId,
   now: Map<BoneId, Matrix>,

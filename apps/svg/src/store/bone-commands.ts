@@ -15,7 +15,7 @@ import {
   reparentBone,
   setBoneSetup,
 } from '../bones/edit'
-import type { BoneLocal } from '../bones/types'
+import type { BoneLocal, Pose } from '../bones/types'
 import { applyMotion } from '../library/motion'
 import type { Bone, BoneId, NodeId, Project, Vec2 } from '../model/types'
 import type { Command } from './commands'
@@ -89,12 +89,13 @@ export function MoveBoneCommand(
   )
 }
 
-export function AttachNodesCommand(nodeIds: NodeId[], boneId: BoneId): Command {
-  return command('Attach to bone', (project) => attachNodes(project, nodeIds, boneId))
+/** `pose`: the pose on screen, in which the parts keep their look (default: Design mode's). */
+export function AttachNodesCommand(nodeIds: NodeId[], boneId: BoneId, pose?: Pose): Command {
+  return command('Attach to bone', (project) => attachNodes(project, nodeIds, boneId, pose))
 }
 
-export function DetachNodesCommand(nodeIds: NodeId[]): Command {
-  return command('Detach from bone', (project) => detachNodes(project, nodeIds))
+export function DetachNodesCommand(nodeIds: NodeId[], pose?: Pose): Command {
+  return command('Detach from bone', (project) => detachNodes(project, nodeIds, pose))
 }
 
 /**
