@@ -163,7 +163,8 @@ them`).
     puts the key into its headers; the frame gets the response. A frame that saves the
     configuration back with `KEY_HELD_BY_SHELL` keeps the shell's key only while the
     provider's origin stays the same; another provider or endpoint needs the key typed
-    again (`a frame cannot move the shell's key to another provider or endpoint`). On the
+    again (`a frame cannot move the shell's key to another provider or endpoint`); the
+    shell checks and saves one plain copy of what the frame sent, read once. On the
     desktop an editor frame's platform has no keychain. Limits, stated plainly:
     any script running on the app's origin can still use the configured provider through
     the shell, read IndexedDB itself, or read the settings dialog while it is open; this is

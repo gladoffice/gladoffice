@@ -76,6 +76,20 @@ describe('the AI key stays in the shell', () => {
       await expect(
         shell().set({ ...config, ...moved, apiKey: KEY_HELD_BY_SHELL }),
       ).rejects.toThrow()
+    // an address that changes between reads is read once: the check and the save agree
+    await setConfiguration({ ...config, provider: 'custom', baseUrl: 'https://llm.example/v1' })
+    let reads = 0
+    const shifting = {
+      ...config,
+      provider: 'custom',
+      apiKey: KEY_HELD_BY_SHELL,
+      get baseUrl() {
+        return reads++ === 0 ? 'https://llm.example/v1' : 'https://attacker.example/v1'
+      },
+    }
+    const once = await shell().set(shifting)
+    expect(once.configuration).toMatchObject({ baseUrl: 'https://llm.example/v1' })
+    await setConfiguration(config)
     // the shell still holds the original provider and key
     expect(await shell().configuration()).toMatchObject({ provider: 'openai' })
     await expect(

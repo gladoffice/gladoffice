@@ -480,7 +480,9 @@ function offerToFrames(): void {
       const configuration = await getConfiguration()
       return configuration && keyFree(configuration)
     },
-    set: async (input: AiConfiguration) => {
+    set: async (given: AiConfiguration) => {
+      // one plain copy, read once: the check and the save see the same values
+      const input = JSON.parse(JSON.stringify(given)) as AiConfiguration
       // a frame re-saving what it was given keeps the key the shell holds, for the same
       // provider origin only: a key never moves to another provider or endpoint
       let apiKey = input.apiKey
