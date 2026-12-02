@@ -21,13 +21,15 @@ export interface SketchFill {
   roughness?: number
 }
 
-/** a stored hand-drawn fill a file may keep: a known style, its numbers finite (renderers clamp) */
+/**
+ * a stored hand-drawn fill a file may keep: a known style, its numbers finite (renderers
+ * clamp); a key it does not define is kept (docs/format/glad.md, Unknown keys inside a field)
+ */
 export function isSketchFill(v: unknown): v is SketchFill {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return false
   const f = v as Record<string, unknown>
   return (
     (SKETCH_FILL_STYLES as readonly unknown[]).includes(f.style) &&
-    Object.keys(f).every((k) => k === 'style' || k in SKETCH_DEFAULTS) &&
     (['angle', 'gap', 'width', 'roughness'] as const).every(
       (k) => f[k] === undefined || (typeof f[k] === 'number' && Number.isFinite(f[k])),
     )
