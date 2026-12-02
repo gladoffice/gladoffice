@@ -937,7 +937,8 @@ keeps the flow order`).
     the square root of the count rounded up), each cell a square box holding the library's
     flat-topped `hexagon`, every second cell of a row half a cell lower so the rows
     interlock; `gap` is the px between neighbouring edges (default 8 here). The cells fill
-    the box's width (a given box's height too, whichever is smaller), from its top left. A
+    the box's width (a given box's height too, whichever is smaller; the lower half row
+    counts only when the last row has a second cell), from its top left. A
     picture is cut to `mask: 'hexagon'` and a plain shape becomes `shapeId: 'hexagon'`, both
     sized to the cell; anything else keeps its size, centred in its cell; every cell loses
     its rotation. Nothing moves, and the op is refused, when the group could not be made
@@ -951,7 +952,7 @@ keeps the flow order`).
     `utils/honeycomb.test.ts`: `cells of a hive interlock with the gap between edges`,
     `a hive fits the box width, and a given box's height`, `a cell loses its turn, and
 nothing moves when the group would be too deep`, `nothing moves when the gap leaves no room
-for the cells`, `reading order takes rows within half a
+for the cells`, `a last row of one cell needs no room for a lower half row`, `reading order takes rows within half a
 cell as one row`; `store/editorStore.test.ts`: `Honeycomb arranges the selection in
 reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     `agent/surface-ops.test.ts`: `arrange takes a row gap wider than 2,000 px`).

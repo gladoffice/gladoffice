@@ -50,11 +50,12 @@ export const isHiveTile = (el: CanvasElement): boolean =>
 /** the cell size that fits `n` cells in `columns` into the box; below 1 when they cannot fit */
 function fitSize(n: number, C: number, gap: number, box: HiveBox): number {
   const R = Math.ceil(n / C)
-  const half = C > 1 ? 0.5 : 0
+  // the lower half row reaches past the last row only when that row has a second cell
+  const half = C > 1 && n - (R - 1) * C >= 2 ? 0.5 : 0
   // the width: (C - 1) pitches and one cell
   let size = (box.width - (C - 1) * gap * HEX_RATIO) / (0.75 * (C - 1) + 1)
   if (box.height !== undefined) {
-    // the height: (R - 1) rows, half a row for the lower cells, and one cell
+    // the height: (R - 1) rows, half a row for the last row's lower cells, and one cell
     const rows = R - 1 + half
     size = Math.min(size, (box.height - rows * gap) / (rows * HEX_RATIO + 1))
   }
