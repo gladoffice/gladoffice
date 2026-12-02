@@ -34,8 +34,9 @@ export async function buildGuideLexicon(matches) {
         const keep = selected.get(concept) ?? (aliases.has(concept) || matches(concept))
         selected.set(concept, keep)
         if (!keep) continue
-        if (!terms.has(concept)) terms.set(concept, new Set())
-        for (const word of words) terms.get(concept).add(word)
+        let set = terms.get(concept)
+        if (!set) terms.set(concept, (set = new Set()))
+        for (const word of words) set.add(word)
       }
     }
   }
