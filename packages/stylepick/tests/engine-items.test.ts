@@ -146,8 +146,10 @@ describe('applyItems', () => {
     }
   })
 
-  it('round-trips each item: A, then B, then A equals A directly; B over A equals B', () => {
-    for (const item of DESIGN_ITEMS) {
+  // one test per item: all items in one test take minutes, far past the test timeout
+  it.each(DESIGN_ITEMS)(
+    'round-trips %s: A, then B, then A equals A directly; B over A equals B',
+    (item) => {
       const [a, b] = [A.items[item], B.items[item]]
       for (const doc of SAMPLE) {
         const prev = (id: string) => (item === 'colour' ? { previousColour: colourOf(id) } : {})
@@ -162,8 +164,8 @@ describe('applyItems', () => {
         )
         expect(twice, `${item} ${doc.id}`).toEqual(applyItems(doc, choose(item, b)).doc)
       }
-    }
-  })
+    },
+  )
 
   it('without a known colour keeps the colours there are and outlines in the page ink', () => {
     const box = { rotation: 0, opacity: 1 }
