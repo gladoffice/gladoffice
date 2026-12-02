@@ -61,7 +61,12 @@ const LONG_GUIDES: Partial<
       `${(await import('@gladoffice/artboard/agent/critic')).CRITIC_GUIDE.replace(
         /overlay: true/,
         '--overlay <dir> (MCP overlay)',
-      )}\nFont names are checked against the design catalogue. Use \`guide design fonts\` to list locally renderable families.`,
+      )
+        // the style check runs in the app only (it needs the style's never list)
+        .replace(
+          /\nstyle \(in the app\)[^\n]*/,
+          '',
+        )}\nFont names are checked against the design catalogue. Use \`guide design fonts\` to list locally renderable families.`,
   },
   '3d': {
     recipe: () => sceneRecipeGuide('recipe'),

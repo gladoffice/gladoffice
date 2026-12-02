@@ -5,7 +5,7 @@
  * (`DesignService.styleRules`); artboard never reads stylepick's data itself.
  */
 import { adjustmentsOf } from '../data/adjust'
-import type { CanvasElement, DesignItem } from '../types'
+import { DESIGN_ITEMS, type CanvasElement } from '../types'
 import { push, union, type Ctx, type Item } from './critic-base'
 import type { Box } from './critic-types'
 import { hueFamily, type NeverItem, type StyleRules } from './style-never'
@@ -13,10 +13,17 @@ import { hueFamily, type NeverItem, type StyleRules } from './style-never'
 const isIcon = (el: CanvasElement) => el.type === 'image' && el.generated?.kind === 'icon'
 const LINED = new Set(['divider', 'border', 'ornament-line', 'connector'])
 
-/** Whether a design item writes this element (stylepick's ownership, engine/items.ts ownerOf). */
-function writes(item: DesignItem, el: CanvasElement): boolean {
+/**
+ * Whether a style item writes this element (stylepick's ownership, engine/items.ts ownerOf; a
+ * whole style also writes the page's texture and ornaments, engine/texture.ts, ornaments.ts).
+ */
+function writes(item: string, el: CanvasElement): boolean {
   if (!el.role && !el.deco) return false
   switch (item) {
+    case 'texture':
+      return el.deco === 'texture'
+    case 'ornaments':
+      return el.deco === 'ornament'
     case 'shapes':
       return (el.type === 'shape' && el.deco === 'card') || (el.type === 'image' && !isIcon(el))
     case 'lines':
@@ -41,10 +48,23 @@ const gradientStops = (fill: unknown): { color: string }[] | undefined =>
     ? (fill as { stops: { color: string }[] }).stops
     : undefined
 
-/** a corner's radius as a fraction of the shorter side (a circle crop is a mask, not a corner) */
+/** the corner radius of the masks that round a rectangle's corners, a share of the shorter side */
+const MASK_CORNERS: Record<string, number> = {
+  'rounded-rect': 0.12,
+  squircle: 0.22,
+  pill: 0.5,
+  arch: 0.5,
+}
+
+/**
+ * A corner's radius as a fraction of the shorter side; a known mask wins over `radius`, and a
+ * circle, blob or other outline mask is a shape, not a corner.
+ */
 function radiusOf(el: CanvasElement): number {
-  if (el.type === 'image')
+  if (el.type === 'image') {
+    if (el.mask) return MASK_CORNERS[el.mask] ?? 0
     return typeof el.radius === 'number' ? el.radius / (Math.min(el.width, el.height) || 1) : 0
+  }
   if (el.type === 'shape' && el.shapeId === 'rounded-rect')
     return (adjustmentsOf('rounded-rect', el.adjust)?.adj ?? 0) / 100000
   return 0
@@ -76,16 +96,17 @@ export function checkStyle(c: Ctx, rules: StyleRules): void {
     }
     found.set(key, rule)
   }
-  const recorded = c.doc.design?.items ?? {}
-  const banned = (Object.keys(recorded) as DesignItem[]).filter((item) =>
-    never[item]?.includes(recorded[item]!),
+  // the record: the design items, and texture, ornaments or layout where a whole style left them
+  const recorded: Record<string, string | undefined> = c.doc.design?.items ?? {}
+  const banned = Object.keys(recorded).filter((item) =>
+    never[item as NeverItem]?.includes(recorded[item]!),
   )
   const flags = new Set(never.flags ?? [])
   const hues = new Set(never.hues ?? [])
   for (const it of c.items) {
     const el = it.el
     if (it.chrome || el.hidden || el.type === 'group') continue
-    for (const item of banned) if (writes(item, el)) hit(`item:${item}`, it)
+    for (const item of banned) if (item !== 'layout' && writes(item, el)) hit(`item:${item}`, it)
     if (flags.has('gradient') && el.type === 'shape' && gradientStops(el.fill)) hit('gradient', it)
     const shadow = 'shadow' in el ? el.shadow : undefined
     if (shadow && (shadow.x || shadow.y || shadow.blur)) {
@@ -102,17 +123,25 @@ export function checkStyle(c: Ctx, rules: StyleRules): void {
       if (bad) hit(`hue:${bad}`, it)
     }
   }
-  /** the style's own option of an item as the call that applies it */
+  /**
+   * the style's own option of an item: the call that applies it, or for texture, ornaments
+   * and layout (no design items) what to do with what they wrote
+   */
   const restyle = (item: string) => {
     const id = own[item as NeverItem]
-    return id ? `restyle_design {"items":{"${item}":"${id}"}}` : undefined
+    if (!id) return undefined
+    if (!(DESIGN_ITEMS as readonly string[]).includes(item))
+      return item === 'layout'
+        ? `arrange the page in the style's own layout, ${id}`
+        : `remove these elements (the style's own ${item} is ${id})`
+    return `restyle_design {"items":{"${item}":"${id}"}}`
   }
   const orShapes = restyle('shapes') ? ` (or ${restyle('shapes')})` : ''
   const describe = (kind: string, value = ''): { message: string; fix: string } => {
     switch (kind) {
       case 'item':
         return {
-          message: `the ${value} option ${recorded[value as DesignItem]} is one the ${style} style never uses`,
+          message: `the ${value} option ${recorded[value]} is one the ${style} style never uses`,
           fix: restyle(value) ?? `choose another ${value} option`,
         }
       case 'gradient':
@@ -165,4 +194,9 @@ export function checkStyle(c: Ctx, rules: StyleRules): void {
       message: `a gradient page background: the ${style} style uses flat colour`,
       fix: 'set the page background to one solid colour of the palette',
     })
+  // a layout writes no element: the page as a whole
+  if (banned.includes('layout')) {
+    const { message, fix } = describe('item', 'layout')
+    push(c, { check: 'style', severity: 'warn', ids: [], box: [0, 0, c.W, c.H], message, fix })
+  }
 }

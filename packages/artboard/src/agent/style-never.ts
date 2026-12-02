@@ -56,7 +56,8 @@ export interface StyleRules {
 
 /** upper bounds (degrees) of the HSL hue of each family, in order; red wraps around */
 const HUE_BOUNDS: [number, NeverHue][] = [
-  [15, 'red'],
+  // vermilion (#E8541C, 17°) is a red
+  [20, 'red'],
   [40, 'orange'],
   [70, 'yellow'],
   [165, 'green'],

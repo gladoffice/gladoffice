@@ -140,7 +140,64 @@ describe('design critic: style', () => {
     expect(styleIssues(doc([hard, disc]), soft)).toEqual([])
   })
 
+  it('style flags a recorded texture, ornament set or layout the style never uses, and masked corners', () => {
+    const grain = createShape({
+      id: 'grain',
+      x: 0,
+      y: 0,
+      width: 1920,
+      height: 1080,
+      fill: 'transparent',
+    })
+    grain.deco = 'texture'
+    const corner = createShape({
+      id: 'corner',
+      x: 40,
+      y: 40,
+      width: 160,
+      height: 160,
+      fill: '#D2342A',
+    })
+    corner.deco = 'ornament'
+    corner.ornamentKind = 'corner'
+    const photo = createImage({
+      id: 'photo',
+      src: '',
+      x: 600,
+      y: 300,
+      width: 400,
+      height: 300,
+      mask: 'rounded-rect',
+    })
+    photo.role = 'picture'
+    const d = doc([grain, corner, photo])
+    // a whole style's record (restyled texture grain-fine on Bauhaus)
+    Object.assign(d.design!.items, {
+      texture: 'grain-fine',
+      ornaments: 'flourish',
+      layout: 'masonry',
+    })
+    const rules: StyleRules = {
+      style: 'bauhaus',
+      never: {
+        texture: ['grain-fine'],
+        ornaments: ['flourish'],
+        layout: ['masonry'],
+        maxRadius: 0.02,
+      },
+      own: { texture: 'none', ornaments: 'bracket', layout: 'asymmetric' },
+    }
+    const issues = styleIssues(d, rules)
+    const byMessage = (re: RegExp) => issues.find((i) => re.test(i.message))
+    expect(byMessage(/texture option grain-fine/)?.ids).toEqual(['grain'])
+    expect(byMessage(/texture option grain-fine/)?.fix).toContain("style's own texture is none")
+    expect(byMessage(/ornaments option flourish/)?.ids).toEqual(['corner'])
+    expect(byMessage(/layout option masonry/)?.fix).toContain('asymmetric')
+    expect(byMessage(/^corners rounder/)?.ids).toEqual(['photo'])
+  })
+
   it('hue families follow the hue and leave neutrals out', () => {
+    expect(hueFamily('#E8541C')).toBe('red')
     expect(
       ['#D2342A', '#F2C12E', '#1F4E9C', '#1F8A3B', '#7B2CBF', '#FF3EA5', '#FF8800', '#00B8C8'].map(
         hueFamily,

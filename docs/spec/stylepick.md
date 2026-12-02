@@ -331,7 +331,9 @@ type Hue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'purple' | 
   `pop-to-contemporary`), the graphic-design levels (`interface-styles`, `modernist-graphic`,
   `postmodern-graphic`, `ornate-to-deco`, `contemporary-graphic`), `digital-internet/vector-3d`,
   `internet-aesthetics` and `pixel-retro-computing`, `architecture-interiors/modern-architecture`,
-  `drawing/technical-drawing` and strict print styles. Loose styles (most folk, photo,
+  `drawing/technical-drawing`, `aesthetics-subcultures/punk-futures` (steampunk, cyberpunk,
+  clockpunk), `printmaking/*` and single styles with a strict technique elsewhere (marker sketch in
+  `drawing/line-drawing`). Loose styles (most folk, photo,
   literature, profession and painting styles) keep no list; a style without a record is
   allowed everything. 150 styles have a list (2026-12-02: a seed of 66 movement and interface
   styles, then 84 drafted for the families above); the styles of those families left empty
@@ -1768,7 +1770,10 @@ prompts). Every site language has its own prompt data for all 1,111 styles.
 - **Sources.** Each translated field records the hash of the English it was made from in its
   fragment's front matter (`source: {"<field>": "<8 hex digits of SHA-256>"}`, the idea of the
   template translations' `source`, template-semantics.md). A field whose English has changed
-  since is stale.
+  since is stale. A change to the English that cannot wait for its translation removes the
+  changed fields' hashes from every translation: the old text stays readable, the field counts
+  as missing, and the next `export` sends it to the translator (2026-12-02: Bauhaus, new wave
+  and marker sketch; the stale-translation test stays green meanwhile).
 - **Jobs and merge** (`tools/prompts/translate.ts`; the script never translates):
   `export` writes, per language, shards of about 32,000 characters of English
   (`jobs/<lang>/NN.json`: ids `<dimension>/<id>`, English fields, their hashes, the output

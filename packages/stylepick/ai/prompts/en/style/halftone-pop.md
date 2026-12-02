@@ -23,4 +23,4 @@ Speech bubbles, lettering, sound effects, smooth gradients, fine detail, muted o
 `Pop-art screen print of {subject} with large visible halftone dots, flat bold colour areas, a thick black key line and slight registration offset, high-energy comic-print feel. No text, no lettering, no speech bubbles, no logos, no people, no faces.`
 
 ## Code notes
-Halftone fields can be built in CSS with a `radial-gradient` dot pattern or SVG patterns in palette colours; main illustrations should be generated rasters. Pair with a heavy condensed display face and flat, high-contrast buttons.
+Halftone fields are hard-edged dots: an SVG pattern of circles in palette colours, never a soft gradient; main illustrations should be generated rasters. Pair with a heavy condensed display face and flat, high-contrast buttons.

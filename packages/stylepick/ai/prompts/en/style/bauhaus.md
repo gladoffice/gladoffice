@@ -8,13 +8,13 @@ tier: short
 ---
 
 ## How it works
-Rebuild the subject from a circle, a square and a triangle in flat red, yellow and blue, held together by heavy black bars and thin rules. Set them on an asymmetric grid with one strong diagonal, and leave at least a third of the off-white paper empty. Add one black-and-white photomontage fragment or one small woven-grid patch for contrast. Print in flat, even ink with no grain or shading; set any text in a plain geometric sans-serif, all lowercase, aligned to the bars.
+Rebuild the subject from a circle, a square and a triangle in flat red, yellow and blue, held together by heavy black bars and thin rules. Set them on an asymmetric grid with one strong diagonal, and leave at least a third of the off-white paper empty. Add one black-and-white photomontage fragment or one small woven-grid patch for contrast. Print in flat ink with no grain; set any text in a plain geometric sans-serif, all lowercase, aligned to the bars.
 
 ## As an accent
 Borrow only a heavy black bar crossing one primary-coloured circle on a diagonal.
 
 ## Avoid
-Gradients, shadows, rounded cards, decorative serifs, centred layouts, pastel primaries, green or purple, ornament.
+Gradients, shadows, rounded cards, decorative serifs, centred layouts, pastel primaries, orange, green, cyan, purple or pink, ornament.
 
 ## Image prompt template
 `Bauhaus poster composition of {subject}: circle, square and triangle in red, yellow and blue with heavy black bars, asymmetric diagonal layout on off-white lithographic paper, flat ink, one black-and-white photomontage fragment or one small woven-grid patch. No text, no letters, no logos, no faces.`
