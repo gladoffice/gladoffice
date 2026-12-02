@@ -320,6 +320,7 @@ async function apply(
         suggestion: 'use an --out ending in .wav, .flac, .mp3 or .gladaudio',
       },
     )
+  ;(await import('../formats/audio-project')).refuseNewerTarget(output)
   await writeChecked(
     output,
     await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, project?.info.meta),
@@ -382,6 +383,8 @@ async function render(
   if (flagBool(args, 'labels'))
     return renderLabels(path, out, args, ctx, { doc, format, depth, kbps, tags })
   const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
+  // a newer project is never written over, whatever is rendered into its name
+  ;(await import('../formats/audio-project')).refuseNewerTarget(output)
   await writeChecked(output, await encodeMix(doc, format as AudioRenderFormat, depth, kbps, tags))
   return {
     summary: `rendered the mix of ${basename(path)} → ${basename(output)}`,
@@ -431,6 +434,7 @@ async function renderLabels(
       force: flagBool(args, 'force'),
       fresh: true,
     })
+    ;(await import('../formats/audio-project')).refuseNewerTarget(output)
     await writeChecked(output, part.bytes)
     written.push(output)
   }

@@ -28,6 +28,14 @@ the reader's warnings shown on open; a folder save keeps the files it did not wr
 files of a folder ignored; text lengths in code points; existing git folders get the new
 `.gitattributes` lines.
 
+The second review, 2026-12-03 (after the Codex review). The coordinator's decision: in a 1.0
+folder a file outside `media/` the reader does not know (a note of the user's) is left alone
+with an `unknown_entry` warning, while the ZIP form stays strict. The fixes, the first one
+awaiting the owner's word: the timeline counts against the 4 GiB decoded-size limit like a
+sound, at the project's channels; the writer holds to the decoded-size limit too; a folder
+save writes the sounds before `project.json` and removes old sounds last; no Save writes over
+a project of a newer version, a file or a folder.
+
 **Status: compatible from its first release on.** Changes are additive and compatible; a file
 of a newer minor version opens read-only ([README.md](README.md), Status).
 
@@ -85,7 +93,13 @@ dot-folders (`.git`, `.gitattributes`, `.DS_Store`) and the files a system leave
 (`Thumbs.db`, `desktop.ini`) are never read or touched; a save writes only the files whose
 bytes change and removes only the sounds it wrote that the project no longer has (a
 `media/<16 hex>.<ext>` of the table no clip plays any more). Any other file in the folder (a
-note of the user's, a newer version's entry) is kept. Zipping a folder GladOffice wrote, entries in the order above (`packPackage`, which
+note of the user's, a newer version's entry) is kept: the reader leaves a file outside
+`media/` it does not know alone with an `unknown_entry` warning ("not part of it"), and `audio
+pack` leaves it out of the ZIP, whose reader refuses it; a file under `media/` must still be a
+sound of the table. A save writes the new sounds first and `project.json` after them, and
+removes the sounds the project no longer plays only then, so a save cut short (a full drive,
+an unplugged disk) leaves the previous save whole. A folder is read and written only through
+its own folders: the CLI refuses a link where a folder of the package goes. Zipping a folder GladOffice wrote, entries in the order above (`packPackage`, which
 stores every `media/` entry of a package whose `mimetype` is this one), gives the very bytes
 of the `.gladaudio` file GladOffice writes; unzipping that file gives the folder. The folder
 code is the shared one (gladdoc.md spec, Package folders); it loads only when a folder is
@@ -93,14 +107,18 @@ picked, opened or saved.
 
 **Limits.** GladOffice reads at most 20 000 entries, 2 GiB an entry and 2 GiB in all, each
 entry inflated through `@gladoffice/zip-gate`'s metered inflate with those limits
-(`ZipLimits`); `project.json` at most 64 MiB. An entry may be as large as the whole package
+(`ZipLimits`); `project.json` at most 64 MiB, refused by the size its entry declares before
+anything inflates. A folder's files are held to the same limits by their size before each is
+read. An entry may be as large as the whole package
 (a 2 GiB 16-bit WAV, which decodes to the 4 GiB decoded-size limit): a ZIP is one buffer for
 fflate and the browser, so the package's 2 GiB, not ZIP32's 4 GiB − 1, is the bound. Every
-clip and label ends within 24 hours of the timeline at the project's rate. Sound limits are
-under [Security](#security). The reader and the writer hold to one table (`LIMITS`,
-`project-fields.ts`): the writer reads the `project.json` it is about to write with the
-reader and checks the sizes first, and refuses ("Cannot save as .gladaudio: …") rather than
-write a project the reader would refuse.
+clip and label ends within 24 hours of the timeline at the project's rate, and the mix of the
+timeline, as long as its last clip at the project's channels, is at most 4 GiB of samples
+(`max_decoded`): a small file with one clip near hour 24 never asks a playback or a render for
+tens of gigabytes. Sound limits are under [Security](#security). The reader and the writer
+hold to one table (`LIMITS`, `project-fields.ts`): the writer reads the `project.json` it is
+about to write with the reader, checks the sizes and the decoded size first, and refuses
+("Cannot save as .gladaudio: …") rather than write a project the reader would refuse.
 
 ## project.json
 
@@ -247,7 +265,8 @@ is, for a fade in:
 - `s` (smooth at both ends): `½ − ½ cos(π · i / (n − 1))`.
 
 A fade out's gain at frame `i` is the fade in's at `n − 1 − i`. An unknown curve plays as
-`linear` and is kept.
+`linear` and is kept. A silent clip keeps every field it was read with (its id, `volume`,
+fades and `extensions`) and comes back as one clip, even with another clip starting inside it.
 
 **Overlap.** Clips on one track may overlap: they sum, as `overlay` does today. A crossfade
 between two clips is the first's `fadeOut` and the second's `fadeIn` over the overlap, both
@@ -354,8 +373,12 @@ its header; a FLAC decoded once more, and only with a total length in its header
 file (a µ-law, A-law or ADPCM WAV the browser decodes, a FLAC whose header gives no length,
 an MP4, WebM or Matroska file with a video track) is written as a render source of the sound
 the editor decoded. The writer makes this check on every save (`keepableSource`); the editor
-also makes it when a file is imported, joined or recorded, so one that fails is not held at
-all (the file a tab opened is held by the tab anyway).
+also makes it when a file is imported, joined, recorded or added by the in-app agent from an
+attachment, so one that fails is not held at all (the file a tab opened is held by the tab
+anyway). A source an opened project brought is kept without decoding it again, unless it is a
+video (an MP4 with a video track under an `.m4a` name): that one is written as a render
+source. An MP4's video track is looked for in its `moov` box, found by the top-level boxes'
+sizes wherever it sits.
 
 **Sound GladOffice made.** A recording keeps the bytes the browser recorded (WebM with Opus,
 or MP4 with AAC in Safari: `origin: "recording"`). Samples an effect wrote (`origin:
@@ -397,7 +420,10 @@ project files in other editors. A later minor could add linked sources (`href` b
 
 ### Decoding
 
-WAV and FLAC are decoded by audio-core's own readers, in the browser and in Node. Every other
+WAV and FLAC are decoded by audio-core's own readers, in the browser and in Node; a damaged or
+cut file fails at once ("past the end of the file"), never reads past its end. A source with
+more channels than the project is mixed down to the project's channels before it is
+resampled, so no buffer passes the decoded size the reader counted. Every other
 source is decoded by the browser's decoder (`decodeAudioData` through `@gladoffice/audio/decode`,
 with the MP3 gapless trim), in the app and, for the CLI, in the local Chrome, Chromium or Edge
 it already uses for MP3 (audio.md › CLI and MCP); without one, reading such a project fails as
@@ -482,16 +508,18 @@ of the version:
   know are left alone (`unknown_entry`), and fields it does not define, a `bits` other than
   16 or 24, a source without a `file` of this version's shape (a link, say) and a media
   extension it does not know are ignored; a clip of a source it cannot play (`unplayable_source`,
-  also a sound its decoders refuse) is a silent placeholder of the same place and length. The
+  also a sound its decoders or its header readers refuse) is a silent placeholder of the same
+  place and length. The
   project is **read-only until Save As**: no edit is possible, by hand or by the agent (its ops
   are refused with "read-only: the project was made by a newer GladOffice…"), the editor
-  reports it through `onSaveAsFirst` and the shell's newer-minor strip, and a recovery copy is
-  the file itself. A folder Save As onto a folder holding a project of a newer version is
-  refused ("X was made by a newer GladOffice; save it in another folder.", `newer-package`),
-  so a file of this version never sits beside entries its own reader refuses. Export of the
+  reports it through `onSaveAsFirst` and the shell's newer-minor strip, a recovery copy is
+  the file itself, and a plain Save asks where (Save As). A Save As in any format the tab then
+  edits (the project, a WAV) makes the tab editable. No save writes a project over a file or a
+  folder holding one of a newer version ("X was made by a newer GladOffice; save it in another
+  folder.", `newer-package`): this version would lose what it ignored. Export of the
   mix works; the CLI reads, checks and renders it and never
-  writes over it, `--force` or not (`apply` in place or with `--out` naming it, `pack`,
-  `unpack`). A writer of this version always writes `file`.
+  writes over it, `--force` or not (`apply` in place or with `--out` naming it, `render`,
+  `pack`, `unpack`). A writer of this version always writes `file`.
 - **The same or a lower minor**: a field the format does not define is an error naming its
   path (`tracks[1].clips[4].gain: unknown field`).
 - **A lower major**: refused (there is none: schema 1 is the first).
@@ -519,13 +547,13 @@ empty or damaged." with that detail. It refuses:
 
 - a ZIP whose first entry is not the stored `mimetype` with this text, a missing
   `project.json`, an entry that is not `mimetype`, `project.json` or `media/<16 hex>.<ext>` with
-  an extension of the table (at this minor; a newer one's are left alone), or anything over
-  the limits (Security);
+  an extension of the table (at this minor; a newer one's are left alone, and so is a folder's
+  file outside `media/`, with a warning), or anything over the limits (Security);
 - JSON that does not parse, nests deeper than 32, or has a duplicate key; unknown fields (as
   above); wrong types; a `format` other than `gladaudio`; a `schema` other than 1;
 - values out of range (rates, channels, gains, pans, fades longer than their clip, ducking),
   a negative or fractional time, a clip of length 0, a label whose `end` is before its `at`,
-  a clip or label that ends past 24 hours;
+  a clip or label that ends past 24 hours, a timeline whose mix passes 4 GiB of samples;
 - duplicate ids (tracks, clips and labels each among themselves), a duplicate `file` in
   `sources`, a clip `src` that is not in `sources`, a source whose entry is missing, a media
   file whose bytes do not match its name or whose bytes are not its extension's format;
@@ -535,7 +563,8 @@ empty or damaged." with that detail. It refuses:
 
 It opens, with a warning from `checkProject`: a source no clip plays (`unused_source`, dropped
 at the next save), a `media/` entry no source lists (`unknown_entry`, dropped at the next
-save), a decoded length other than `frames` (`source_length`, padded with silence or cut), a
+save), a folder's own file outside `media/` (`unknown_entry`, left alone), a decoded length
+other than `frames` (`source_length`, padded with silence or cut), a
 newer minor's source this version cannot play (`unplayable_source`), an unknown effect
 (`unknown_effect`, once effects exist), a mix that clips (`clipping`). The editor shows the
 reader's warnings in its status line when the project opens, one sentence a kind with its
@@ -656,30 +685,60 @@ Malformed files).
 - `a read-only document (a newer minor) refuses every edit, a batch of ops included`
 - `hashing the sounds reports its progress and stops at a cancel`
 
+`packages/audio-core/tests/project-safety.test.ts` (the second review, 2026-12-03):
+
+- `the writer refuses a project whose sounds would decode past 4 GiB, as its reader would`
+- `a timeline that mixes past 4 GiB is refused by the reader and the writer, however small the file`
+- `a FLAC cut short fails at once instead of reading past its end`
+- `a project.json that declares more than 64 MiB is refused before it is inflated`
+- `a 1.0 folder ignores a file it does not know, with a warning; its ZIP form and a bad sound name still refuse`
+- `an MP4 with a video track is a video wherever its movie box sits`
+- `a project's incoming MP4 with a video track is saved as a render source, never as the video`
+- `a source with more channels than the project is mixed down before it is resampled`
+- `in a newer minor a FLAC whose header this version refuses is silent and the rest opens`
+- `a silent clip keeps its volume and fades, and one under another clip comes back as one clip`
+
+`packages/platform/tests/package-folder-audio.test.ts`: `a folder save writes the new sounds
+first, project.json last, and removes old sounds only then`, `an audio folder is read within
+its limits: a project.json past 64 MiB is refused unread`, `an audio ZIP unpacks for a folder
+save with a sound past 1 GiB, its sounds as views`, `a Save As never writes a project over a
+file of a newer version`.
+
 `packages/platform/tests/package-folder.test.ts`: `a system file in a folder (Thumbs.db,
 desktop.ini) is not an entry, and a save never removes it`, `an audio project folder save
 removes only the sounds it wrote and keeps every other file`, `a Save As never writes over an
 audio project folder of a newer version`;
 `packages/platform/tests/unzip-capped.test.ts`: `a stored entry the caller picks is a view into
 the zip, not a copy`; `apps/desktop/src-tauri/src/git_gix_tests.rs`:
-`a_history_folder_made_before_a_format_gets_its_gitattributes_lines_at_the_next_save`.
+`a_history_folder_made_before_a_format_gets_its_gitattributes_lines_at_the_next_save`,
+`a_gitattributes_that_links_to_a_file_outside_is_never_updated`.
 
 `packages/audio-core/tests/tags.test.ts`: `tags are written into WAV, FLAC, Ogg Opus and MP3,
 and the sound still reads`, `no meta writes the file as it was`.
 
 `packages/audio-core/tests/format-doc.test.ts`: `every example on the gladaudio page reads with
 the real reader`, `the JSON Schema accepts what the reader reads and names every field of the
-tables`.
+tables`, `the JSON Schema refuses a playing clip without in and a silent clip with one, as the
+reader does`.
 
 `apps/audio/tests/project.test.ts`: `a .gladaudio opens with its tracks and labels and saves
 them back`, `Save As a sound file from a project writes the mix and the tab stays the project`,
 `a newer-minor project is read-only until Save As: no edit, by hand or by the agent`, `a project's
-reader warnings show when it opens`, `Import audio takes a project as its mix`.
+reader warnings show when it opens`, `Import audio takes a project as its mix`, `a newer-minor
+project's plain Save asks where, and Save As a sound file unlocks the tab`, `a project saves as
+a project whatever its name: a .wav name, a folder without extension`, `a project folder's own
+files beside it (a note) open with a warning`; `apps/audio/tests/agent.test.ts`: `a sound the
+agent adds from an attachment keeps its own bytes in the project, as Import audio's does`;
+`apps/web/tests/workspace-save-as.test.ts`: `a linked Audio tab’s Save As in its project drops
+the link: its next Save writes the project, not the host’s clip`.
 
 `packages/cli/tests/audio-project.test.ts`: `audio apply keeps a .gladaudio a project, file or
 folder, and renders its mix`, `audio check names a refused project's fault`, `a project with an
 MP3 source and no browser is unavailable and names the source`, `a project of a newer minor
-is never written over, even with --force`, `audio unpack and pack give the same bytes back`.
+is never written over, even with --force`, `audio unpack and pack give the same bytes back`, `a
+project folder never writes through a link to a folder outside it`, `a 1.0 project folder with
+a note beside it opens, and pack leaves the note out`, `audio render never writes over a
+project of a newer minor, whatever its format`.
 
 `apps/web/tests/file-kind.test.ts`: `the Audio card opens and saves .gladaudio files and
 folders`; `apps/desktop/scripts/file-associations.test.mjs`: `GladOffice owns .gladaudio, both

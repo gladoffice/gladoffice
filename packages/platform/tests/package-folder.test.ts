@@ -101,7 +101,8 @@ describe('package folders', () => {
     second.set('styles/Heading1.json', strToU8('{}'))
     const result = await writePackageFolder(dir, second)
     expect(result).toMatchObject({
-      written: ['body.gdt', 'styles/Heading1.json'],
+      // the subfolders' files before the top-level ones (a manifest is written last)
+      written: ['styles/Heading1.json', 'body.gdt'],
       removed: ['comments/0001.json', 'comments'],
     })
     // the dot-files and the dot-folder are never touched or read

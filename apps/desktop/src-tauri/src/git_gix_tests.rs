@@ -121,6 +121,21 @@ fn a_history_folder_made_before_a_format_gets_its_gitattributes_lines_at_the_nex
     std::fs::remove_dir_all(&other).unwrap();
 }
 
+#[cfg(unix)]
+#[test]
+fn a_gitattributes_that_links_to_a_file_outside_is_never_updated() {
+    let (dir, document) = project("attributes-link");
+    let outside = temp("attributes-shared");
+    let old: String = GITATTRIBUTES.lines().filter(|line| !line.contains("gladaudio")).map(|line| format!("{line}\n")).collect();
+    write(&outside.join("shared"), &old);
+    let _ = std::fs::remove_file(dir.join(".gitattributes"));
+    std::os::unix::fs::symlink(outside.join("shared"), dir.join(".gitattributes")).unwrap();
+    Gix.commit(&document, "Save: report.gladdoc", None).unwrap();
+    assert_eq!(std::fs::read_to_string(outside.join("shared")).unwrap(), old, "the shared file stays");
+    std::fs::remove_dir_all(&dir).unwrap();
+    std::fs::remove_dir_all(&outside).unwrap();
+}
+
 #[test]
 fn with_no_git_identity_a_first_commit_is_made_as_gladoffice() {
     // a clean machine: no git configuration and no identity in the environment

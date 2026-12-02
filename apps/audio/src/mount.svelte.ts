@@ -131,8 +131,10 @@ export async function mountEditor(
   if (original && (await isProject(original.bytes))) {
     // the project with its tracks, clips and labels; its reader loads only now
     const bytes = original.bytes
+    // a folder's own files beside the project (a note) are left alone, with a warning
+    const folder = original.form === 'folder'
     const opened = await opening(original, async (signal, decoding) =>
-      (await import('./project')).openProject(bytes, { signal, decoding }),
+      (await import('./project')).openProject(bytes, { signal, decoding, folder }),
     )
     doc = opened.doc
     info = opened.info
@@ -166,8 +168,14 @@ export async function mountEditor(
   const formats = await availableFormats(doc.sampleRate, doc.channelCount, bits)
   // a file in a format this browser does not write saves as WAV beside the original
   let name = original?.name ?? 'Untitled.wav'
-  let format: FormatId = formatOf(name, formats, bits, original?.form) ?? 'wav'
-  let converted = Boolean(original && !formatOf(name, formats, bits))
+  // a project saves as a project in the form it came in, whatever its name says
+  const projectFormat: FormatId | undefined = info
+    ? original?.form === 'folder'
+      ? 'gladaudio_folder'
+      : 'gladaudio'
+    : undefined
+  let format: FormatId = projectFormat ?? formatOf(name, formats, bits, original?.form) ?? 'wav'
+  let converted = Boolean(original && !projectFormat && !formatOf(name, formats, bits))
   const openedAs = name
   if (converted) name = `${base(name)}.wav`
   // a codec this format's encoder does not write (Ogg Vorbis): Save is Save As
@@ -367,6 +375,12 @@ export async function mountEditor(
         setTimeout(() => context.request?.('save-as'))
         throw new DOMException('Save as another codec', 'AbortError')
       }
+      // a newer project's Save is a Save As: its file is never handed back as saved, which
+      // would make the tab editable over it (docs/format/gladaudio.md, Versions)
+      if (info?.newer && !chosen && !options?.background) {
+        setTimeout(() => context.request?.('save-as'))
+        throw new DOMException('Save a newer project as a copy', 'AbortError')
+      }
       // the editor takes the chosen format and name only in `saved`, which a copy in another
       // format never calls (shell.md, Save as type); a cancelled save changes nothing
       savingFormat = chosen?.id ?? format
@@ -436,8 +450,9 @@ export async function mountEditor(
             format)
       converted = false
       foreign = undefined
-      // saved as this version's project: editable from now on, written in place
-      if (isProjectFormat(format)) {
+      // saved as this version's project, or as a sound file the tab now edits: editable from
+      // now on, written in place (a newer project's own file is never handed back as saved)
+      if (isProjectFormat(format) || info?.newer) {
         const { newer: _newer, ...own } = info ?? { bits }
         info = own
         doc.readOnly = false

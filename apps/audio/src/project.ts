@@ -21,14 +21,18 @@ const LARGE = 32 << 20
 /** a project's document, what it keeps beside it, and what its reader found (docs/spec/audio.md) */
 export async function openProject(
   bytes: Uint8Array,
-  { signal, decoding }: { signal?: AbortSignal; decoding?: () => Promise<void> } = {},
+  {
+    signal,
+    decoding,
+    folder = false,
+  }: { signal?: AbortSignal; decoding?: () => Promise<void>; folder?: boolean } = {},
 ): Promise<{ doc: AudioDoc; info: ProjectInfo; warnings: ProjectWarning[] }> {
   let shown = false
   if (bytes.length > LARGE) {
     shown = true
     await decoding?.()
   }
-  const pkg = await readProject(bytes, signal ? { signal } : {})
+  const pkg = await readProject(bytes, { folder, ...(signal ? { signal } : {}) })
   const { doc, info, warnings } = await decodeProject(pkg, {
     ...(signal ? { signal } : {}),
     // the browser's decoder for what audio-core does not read; its step shows once

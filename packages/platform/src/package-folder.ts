@@ -8,11 +8,17 @@
  * or a file the system leaves (`Thumbs.db`, `desktop.ini`); an audio project's save removes
  * only the sounds it wrote (docs/format/gladaudio.md, The package).
  */
-import { zipSync, type Zippable } from 'fflate'
+import { inflateSync, unzipSync, zipSync, type Zippable } from 'fflate'
 import { PlatformError } from './errors'
 import { unzipCapped } from './unzip-capped'
 import type { DirectoryHandleLike } from './directory-handle'
-import { GLAD_MIMETYPE, GLADAUDIO_MIMETYPE, GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE } from './zip-head'
+import {
+  GLAD_MIMETYPE,
+  GLADAUDIO_MIMETYPE,
+  GLADDOC_MIMETYPE,
+  GLADSHEET_MIMETYPE,
+  storedMimetype,
+} from './zip-head'
 
 /** A package's entries by their `/` path, `mimetype` first. */
 export type PackageFiles = Map<string, Uint8Array>
@@ -23,7 +29,8 @@ export interface PackageDirectory {
   /** the File System Access (or desktop) handle behind it, kept for the next save */
   readonly handle?: DirectoryHandleLike
   list(): Promise<{ name: string; kind: 'file' | 'directory' }[]>
-  read(name: string): Promise<Uint8Array>
+  /** a file's bytes; refused, unread, when it is larger than `max` */
+  read(name: string, max?: number): Promise<Uint8Array>
   write(name: string, bytes: Uint8Array): Promise<void>
   /** a file, or a folder with what it holds */
   remove(name: string): Promise<void>
@@ -43,8 +50,9 @@ export function fsaDirectory(handle: DirectoryHandleLike): PackageDirectory {
         entries.push({ name: entry.name, kind: entry.kind })
       return entries
     },
-    async read(name) {
+    async read(name, max) {
       const file = await (await handle.getFileHandle(name)).getFile()
+      if (max !== undefined && file.size > max) throw tooLarge(name, max)
       return new Uint8Array(await file.arrayBuffer())
     },
     async write(name, bytes) {
@@ -80,16 +88,35 @@ const STORED =
   /\.(?:png|jpe?g|gif|webp|avif|mp3|m4a|aac|ogg|opus|flac|weba|mp4|webm|mov|zip|woff2?)$/i
 /** the limits a package is read within (docs/spec/quality.md, Malformed files) */
 const LIMITS = { entry: 1024 ** 3, total: 2 * 1024 ** 3, count: 20_000 }
+/** an audio project's own (docs/format/gladaudio.md, Limits: `LIMITS` of audio-core) */
+const AUDIO_LIMITS = { entry: 2 * 1024 ** 3, total: 2 * 1024 ** 3, count: 20_000 }
+const AUDIO_JSON_BYTES = 64 * 1024 ** 2
 
-/** Every file below the folder by its `/` path, dot-files, dot-folders and system files skipped. */
+const tooLarge = (name: string, max: number) =>
+  new Error(`${name} is larger than the ${max} bytes a document may hold`)
+
+/**
+ * Every file below the folder by its `/` path, dot-files, dot-folders and system files
+ * skipped; each file's size held to the package's limits before it is read.
+ */
 export async function readPackageFolder(dir: PackageDirectory): Promise<PackageFiles> {
   const files: PackageFiles = new Map()
+  const audio = (await folderMimetype(dir)) === GLADAUDIO_MIMETYPE
+  const limits = audio ? AUDIO_LIMITS : LIMITS
+  let total = 0
   const walk = async (folder: PackageDirectory, prefix: string) => {
     for (const entry of await folder.list()) {
       if (isSkipped(entry.name)) continue
-      if (entry.kind === 'directory')
-        await walk(await folder.directory(entry.name), `${prefix}${entry.name}/`)
-      else files.set(prefix + entry.name, await folder.read(entry.name))
+      const path = prefix + entry.name
+      if (entry.kind === 'directory') {
+        await walk(await folder.directory(entry.name), `${path}/`)
+        continue
+      }
+      if (files.size >= limits.count) throw new Error(`more than ${limits.count} files`)
+      const max = audio && path === 'project.json' ? AUDIO_JSON_BYTES : limits.entry
+      const bytes = await folder.read(entry.name, Math.min(max, limits.total - total))
+      total += bytes.length
+      files.set(path, bytes)
     }
   }
   await walk(dir, '')
@@ -159,13 +186,36 @@ export async function writePackageFolder(
     const parts = path.split('/')
     for (let at = 1; at < parts.length; at++) keep.add(`${parts.slice(0, at).join('/')}/`)
   }
+  // what is no longer an entry goes only once every entry is written
+  const removals: (() => Promise<void>)[] = []
   const walk = async (folder: PackageDirectory, prefix: string): Promise<boolean> => {
     const present = new Map((await folder.list()).map((entry) => [entry.name, entry.kind]))
-    // this folder's own entries, then its subfolders
     const own = [...files].filter(([path]) => {
       const rest = path.slice(prefix.length)
       return path.startsWith(prefix) && !rest.includes('/')
     })
+    const subfolders = new Set(
+      [...keep]
+        .filter(
+          (path) =>
+            path !== prefix &&
+            path.startsWith(prefix) &&
+            !path.slice(prefix.length, -1).includes('/'),
+        )
+        .map((path) => path.slice(prefix.length, -1)),
+    )
+    let empty = own.length === 0
+    // the subfolders first, then this folder's own entries: a package's manifest at the top
+    // (project.json) is written after the files it names, so a save cut short leaves the
+    // previous one whole
+    for (const name of [...subfolders].sort()) {
+      if (present.get(name) === 'file') {
+        await folder.remove(name)
+        present.delete(name)
+      }
+      await walk(await folder.directory(name, true), `${prefix}${name}/`)
+      empty = false
+    }
     for (const [path, bytes] of own) {
       const name = path.slice(prefix.length)
       if (present.get(name) === 'directory') {
@@ -179,25 +229,6 @@ export async function writePackageFolder(
       if (!out) continue
       await folder.write(name, out)
       written.push(path)
-    }
-    const subfolders = new Set(
-      [...keep]
-        .filter(
-          (path) =>
-            path !== prefix &&
-            path.startsWith(prefix) &&
-            !path.slice(prefix.length, -1).includes('/'),
-        )
-        .map((path) => path.slice(prefix.length, -1)),
-    )
-    let empty = own.length === 0
-    for (const name of [...subfolders].sort()) {
-      if (present.get(name) === 'file') {
-        await folder.remove(name)
-        present.delete(name)
-      }
-      await walk(await folder.directory(name, true), `${prefix}${name}/`)
-      empty = false
     }
     let kept = false
     for (const [name, kind] of present) {
@@ -219,12 +250,15 @@ export async function writePackageFolder(
           continue
         }
       }
-      await folder.remove(name)
-      removed.push(path)
+      removals.push(async () => {
+        await folder.remove(name)
+        removed.push(path)
+      })
     }
     return empty && !kept
   }
   await walk(dir, '')
+  for (const remove of removals) await remove()
   return { written, removed, entries }
 }
 
@@ -256,9 +290,18 @@ export function packPackage(files: PackageFiles): Uint8Array {
   return zipSync(zippable)
 }
 
-/** The entries of a package's ZIP form, within the platform's limits, folders left out. */
+/**
+ * The entries of a package's ZIP form, within the platform's limits (an audio project's own,
+ * its stored sounds as views into `bytes`), folders left out.
+ */
 export function unpackPackage(bytes: Uint8Array): PackageFiles {
-  const entries = unzipCapped(bytes, LIMITS)
+  const audio = storedMimetype(bytes) === GLADAUDIO_MIMETYPE
+  const entries = audio
+    ? unzipCapped(bytes, AUDIO_LIMITS, (name) => name.startsWith('media/'))
+    : unzipCapped(bytes, LIMITS)
+  // the views come after the inflated entries: back in the package's order
+  if (audio)
+    return sortedEntries(new Map(Object.entries(entries).filter(([name]) => !name.endsWith('/'))))
   return new Map(Object.entries(entries).filter(([name]) => !name.endsWith('/')))
 }
 
@@ -272,7 +315,7 @@ export function packageMimetype(files: PackageFiles): string | undefined {
 async function folderMimetype(dir: PackageDirectory): Promise<string | undefined> {
   const entries = await dir.list()
   if (!entries.some((entry) => entry.name === 'mimetype' && entry.kind === 'file')) return
-  return new TextDecoder().decode(await dir.read('mimetype')).trim()
+  return new TextDecoder().decode(await dir.read('mimetype', 4096)).trim()
 }
 
 const notAPackage = (name: string) =>
@@ -299,17 +342,92 @@ function versionOf(json: Uint8Array | undefined): [number, number] | undefined {
  * would leave entries there its own reader refuses (docs/format/gladaudio.md, Versions).
  */
 async function refuseNewer(dir: PackageDirectory, written: PackageFiles): Promise<void> {
-  const mine = versionOf(written.get('project.json'))
   const listed = (await dir.list()).some((e) => e.name === 'project.json' && e.kind === 'file')
-  const there = listed ? versionOf(await dir.read('project.json')) : undefined
-  if (!mine || !there) return
-  if (there[0] > mine[0] || (there[0] === mine[0] && there[1] > mine[1]))
+  const there = listed ? await dir.read('project.json', AUDIO_JSON_BYTES) : undefined
+  refuseOver(dir.name, there, written.get('project.json'))
+}
+
+/** the refusal when the project `there` is of a newer version than the one `mine` writes */
+function refuseOver(name: string, there: Uint8Array | undefined, mine: Uint8Array | undefined) {
+  const [old, own] = [versionOf(there), versionOf(mine)]
+  if (!old || !own) return
+  if (old[0] > own[0] || (old[0] === own[0] && old[1] > own[1]))
     throw new PlatformError(
-      `${dir.name} was made by a newer GladOffice; save it in another folder.`,
+      `${name} was made by a newer GladOffice; save it in another folder.`,
       'newer-package',
       'Save file',
-      { params: { name: dir.name } },
+      { params: { name } },
     )
+}
+
+/**
+ * Refuse to write an audio project's ZIP over a file holding one of a newer version (a Save
+ * As onto the file it was opened from), as over a folder: only the existing file's
+ * `project.json` is read, found by its central directory. A file that cannot be read back
+ * (a new one, a document provider's) is written.
+ */
+export async function refuseNewerFile(
+  handle: { getFile(): Promise<Blob> },
+  bytes: Uint8Array,
+): Promise<void> {
+  let file: Blob
+  try {
+    file = await handle.getFile()
+  } catch {
+    return
+  }
+  const head = new Uint8Array(await file.slice(0, 128).arrayBuffer())
+  if (storedMimetype(head) !== GLADAUDIO_MIMETYPE) return
+  // the project this version wrote: its own bytes, read for its version alone
+  const mine = unzipSync(bytes, { filter: (entry) => entry.name === 'project.json' })[
+    'project.json'
+  ]
+  refuseOver(handleName(handle), await zipEntryOf(file, 'project.json', AUDIO_JSON_BYTES), mine)
+}
+
+const handleName = (handle: object) => (handle as { name?: string }).name ?? ''
+
+/**
+ * A ZIP's entry `name`, read from `file` by its central directory without reading the rest;
+ * undefined when it is not there, declares more than `max` bytes, or the ZIP is not a plain one.
+ */
+async function zipEntryOf(file: Blob, name: string, max: number): Promise<Uint8Array | undefined> {
+  const at = async (from: number, to: number) =>
+    new Uint8Array(await file.slice(from, to).arrayBuffer())
+  const view = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLength)
+  try {
+    const tail = await at(Math.max(0, file.size - 22 - 0xffff), file.size)
+    const t = view(tail)
+    let eocd = -1
+    for (let i = tail.length - 22; i >= 0 && eocd < 0; i--)
+      if (t.getUint32(i, true) === 0x06054b50) eocd = i
+    if (eocd < 0) return undefined
+    const size = t.getUint32(eocd + 12, true)
+    const offset = t.getUint32(eocd + 16, true)
+    if (offset + size > file.size || size > 16 << 20) return undefined
+    const dir = await at(offset, offset + size)
+    const d = view(dir)
+    for (let i = 0; i + 46 <= dir.length;) {
+      if (d.getUint32(i, true) !== 0x02014b50) return undefined
+      const nameLength = d.getUint16(i + 28, true)
+      if (new TextDecoder().decode(dir.subarray(i + 46, i + 46 + nameLength)) === name) {
+        const method = d.getUint16(i + 10, true)
+        const csize = d.getUint32(i + 20, true)
+        const usize = d.getUint32(i + 24, true)
+        if (usize > max || (method !== 0 && method !== 8)) return undefined
+        const local = d.getUint32(i + 42, true)
+        const head = view(await at(local, local + 30))
+        if (head.byteLength < 30 || head.getUint32(0, true) !== 0x04034b50) return undefined
+        const start = local + 30 + head.getUint16(26, true) + head.getUint16(28, true)
+        const data = await at(start, start + csize)
+        return method === 0 ? data : inflateSync(data, { out: new Uint8Array(usize) })
+      }
+      i += 46 + nameLength + d.getUint16(i + 30, true) + d.getUint16(i + 32, true)
+    }
+  } catch {
+    return undefined
+  }
+  return undefined
 }
 
 /**

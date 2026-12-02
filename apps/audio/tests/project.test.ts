@@ -211,4 +211,66 @@ describe('the audio project file', () => {
     expect(track.clips[0]!.length).toBe(2 * 48000)
     expect(strFromU8(unzipSync(saved.bytes)['project.json']!)).toContain('"origin": "render"')
   })
+
+  it("a newer-minor project's plain Save asks where, and Save As a sound file unlocks the tab", async () => {
+    const file = await projectFile()
+    await open({ ...file, bytes: await newerBytes(file.bytes) })
+    // Save never hands the newer file back as saved (which would unlock it): Save As instead
+    await expect(ui.handle!.save()).rejects.toMatchObject({ name: 'AbortError' })
+    await vi.waitFor(() => expect(ui.ctx.request).toHaveBeenCalledWith('save-as'))
+    // Save As a WAV, which the shell adopts as the tab's file: the tab edits that sound now
+    const wav = await ui.handle!.save({ format: 'wav' })
+    ui.handle!.saved?.(wav)
+    click('toolbar.addTrack')
+    await vi.waitFor(() => expect(ui.host.querySelectorAll('.au-track')).toHaveLength(3))
+  })
+
+  it('a project saves as a project whatever its name: a .wav name, a folder without extension', async () => {
+    const file = await projectFile()
+    for (const opened of [
+      { ...file, name: 'Interview.wav' },
+      { ...file, name: 'Interview', form: 'folder' as const },
+    ]) {
+      await open(opened)
+      click('toolbar.addTrack')
+      const saved = await ui.handle!.save()
+      expect(saved.mimeType).toBe(MIME)
+      expect((await reopen(saved.bytes)).tracks).toHaveLength(3)
+    }
+  })
+
+  it("a project folder's own files beside it (a note) open with a warning", async () => {
+    const file = await projectFile()
+    const entries = unzipSync(file.bytes)
+    const bytes = zipSync({
+      mimetype: [entries.mimetype!, { level: 0 }],
+      ...Object.fromEntries(
+        Object.entries(entries)
+          .filter(([n]) => n !== 'mimetype')
+          .map(([n, b]) => [n, [b, { level: 0 }] as const]),
+      ),
+      'notes.txt': strToU8('mine'),
+    })
+    await open({ ...file, bytes, form: 'folder' })
+    await vi.waitFor(() =>
+      expect(ui.host.textContent).toContain('1 file in the project is not part of it'),
+    )
+    expect(ui.host.querySelectorAll('.au-track')).toHaveLength(2)
+  })
 })
+
+/** the project's bytes made a newer minor's */
+async function newerBytes(bytes: Uint8Array): Promise<Uint8Array> {
+  const entries = unzipSync(bytes)
+  const json = JSON.parse(strFromU8(entries['project.json']!))
+  json.minor = 4
+  return zipSync({
+    mimetype: [entries.mimetype!, { level: 0 }],
+    ...Object.fromEntries(
+      Object.entries(entries)
+        .filter(([n]) => n !== 'mimetype' && n !== 'project.json')
+        .map(([n, b]) => [n, [b, { level: 0 }] as const]),
+    ),
+    'project.json': strToU8(JSON.stringify(json)),
+  })
+}

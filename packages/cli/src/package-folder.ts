@@ -49,6 +49,29 @@ function assertEntryPath(name: string): void {
     })
 }
 
+/**
+ * Refuse an entry whose folders below `dir` (or the entry itself) include a link: the write
+ * would land outside the package folder, and outside the allowed roots.
+ */
+function assertNoLink(dir: string, name: string): void {
+  const parts = name.split('/')
+  for (let at = 1; at <= parts.length; at++) {
+    let link: boolean
+    try {
+      link = lstatSync(join(dir, ...parts.slice(0, at))).isSymbolicLink()
+    } catch {
+      return // not there yet: nothing below it is either
+    }
+    if (link)
+      throw new CliError(
+        EXIT.file,
+        `${parts.slice(0, at).join('/')} in ${dir} is a link: a package folder is written only into its own folders`,
+        undefined,
+        { reason: 'output_exists', suggestion: 'remove the link, or write into a new folder' },
+      )
+  }
+}
+
 /** Every regular file under `dir` (dot-entries and links left out), by its relative path. */
 function walk(dir: string, prefix: string, found: string[]): void {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -106,10 +129,16 @@ export async function writePackageFolder(
       suggestion: 'write the ZIP form to a file, or choose a folder path',
     })
   mkdirSync(dir, { recursive: true })
+  // every folder an entry goes into is a real folder below `dir`, never a link out of it
+  for (const name of entries.keys()) assertNoLink(dir, name)
   const old = readPackageFolder(dir)
   const written: string[] = []
   const removed: string[] = []
-  for (const [name, bytes] of entries) {
+  // the sounds and other parts first, the top-level files (project.json) last, so a write
+  // cut short leaves the previous save whole; what is no longer an entry goes after
+  const order = [...entries.keys()].sort((a, b) => +!a.includes('/') - +!b.includes('/'))
+  for (const name of order) {
+    const bytes = entries.get(name)!
     const before = old.get(name)
     // a text file a checkout gave CRLF line ends is not written again for that alone
     const out = before ? keepLineEnds(name, before, bytes) : bytes

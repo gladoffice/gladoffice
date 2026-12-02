@@ -246,6 +246,23 @@ it('an Audio Save As in its own project format takes the written project as the 
   expect(tab.dirty).toBe(false)
 })
 
+it('a linked Audio tab’s Save As in its project drops the link: its next Save writes the project, not the host’s clip', async () => {
+  const project: SaveFormat = {
+    id: 'gladaudio',
+    extensions: ['gladaudio'],
+    mimeType: 'application/vnd.gladoffice.audio+zip',
+    project: true,
+  }
+  const tab = await mounted(source, 'audio')
+  tab.saveFormats = [...formats, project]
+  tab.link = { hostId: 'host', linkId: 'clip1', label: 'Voice' }
+  tab.dirty = true
+  f.askSaveFormat.mockResolvedValueOnce(project)
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(tab.file?.name).toBe('Report.gladaudio')
+  expect(tab.link).toBeUndefined()
+})
+
 it('a music-library piece’s first Save As in another format takes the written file as the tab’s own', async () => {
   // a library piece opens on a seeded file that was never saved (music-library.svelte.ts)
   const tab = await mounted(source, 'music')

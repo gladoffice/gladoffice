@@ -3,6 +3,7 @@ import { downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browse
 import { IndexedDbStorage } from './storage'
 import { isTextFile } from './text'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
+import { isGladaudioPackage } from './zip-head'
 import {
   isPlatformCancellation,
   PlatformError,
@@ -336,6 +337,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     // them now come back
     if (isDirectoryHandle(handle))
       return (await import('./package-folder')).writeFolderHandle(handle, bytes)
+    // an audio project is never written over one of a newer version (gladaudio.md, Versions)
+    if (isGladaudioPackage(bytes))
+      await (await import('./package-folder')).refuseNewerFile(handle, bytes)
     const writer = await handle.createWritable()
     try {
       await writer.write(new Uint8Array(bytes))

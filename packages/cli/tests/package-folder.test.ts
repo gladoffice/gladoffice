@@ -16,7 +16,12 @@ describe('package folders', () => {
       ['body/a.gdt', bytes('one\n')],
       ['comments/c1.json', bytes('{}\n')],
     ])
-    expect((await writePackageFolder(dir, first)).written).toEqual([...first.keys()])
+    // the files in folders first, the top-level ones (a manifest) last
+    expect((await writePackageFolder(dir, first)).written).toEqual([
+      'body/a.gdt',
+      'comments/c1.json',
+      'mimetype',
+    ])
     mkdirSync(join(dir, '.git'))
     writeFileSync(join(dir, '.git', 'HEAD'), 'ref\n')
     const kept = statSync(join(dir, 'mimetype')).mtimeMs

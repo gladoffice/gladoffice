@@ -43,7 +43,7 @@ import {
 import { readRunAttachment } from '@gladoffice/platform/agent-attachment'
 import { guideTool, opGroupTopics, opNamesArray, readGuide } from '@gladoffice/platform/op-catalog'
 import type { AudioController } from '../controller.svelte'
-import { decodeAudio } from '../decode'
+import { decodeAudio, VIDEO } from '../decode'
 import { text, uiLang } from '../i18n'
 
 const AUDIO_SYSTEM_PROMPT = [
@@ -183,14 +183,24 @@ async function loadAttachment(
   readAttachment: AgentHostPort['readAttachment'],
   file: string,
 ): Promise<Channels> {
-  const { bytes } = await readRunAttachment(readAttachment, run, file, SOUND_TYPES)
+  const { bytes, name } = await readRunAttachment(readAttachment, run, file, SOUND_TYPES)
   const decoded = await decodeAudio(bytes).catch(() => {
     throw new Error(`${file} could not be decoded`)
   })
-  return remap(
+  const channels = remap(
     resample(decoded.channels, decoded.sampleRate, controller.rate),
     controller.doc.channelCount,
   )
+  // a project keeps the file's own bytes, as for Import audio (docs/format/gladaudio.md, Media)
+  if (!decoded.mixed && !VIDEO.test(name))
+    (await import('@gladoffice/audio-core/source-keep')).keepImported(channels, {
+      bytes,
+      rate: decoded.sampleRate,
+      channels: decoded.channels.length,
+      frames: decoded.channels[0]?.length ?? 0,
+      name,
+    })
+  return channels
 }
 
 export function createAudioAgentSurface(

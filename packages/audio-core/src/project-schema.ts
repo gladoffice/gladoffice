@@ -72,6 +72,8 @@ export function gladaudioSchema(id: string): Record<string, unknown> {
     },
     ['id', 'at', 'length'],
   )
+  // a clip that plays a source says where in it; a silent clip has no `in`
+  const playing = { ...clip, dependentRequired: { src: ['in'], in: ['src'] } }
   const ducking = object(
     DUCKING_FIELDS,
     {
@@ -127,6 +129,6 @@ export function gladaudioSchema(id: string): Record<string, unknown> {
       },
       ['format', 'schema', 'sampleRate', 'channels', 'sources', 'tracks'],
     ),
-    $defs: { fade: FADE, clip },
+    $defs: { fade: FADE, clip: playing },
   }
 }

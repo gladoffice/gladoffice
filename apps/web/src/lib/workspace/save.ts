@@ -462,6 +462,9 @@ export async function saveTab(
       return true
     }
     tab.saveAsFirst = false
+    // the editor's own project is the tab's file now: a linked tab's next Save writes it, never
+    // the project's ZIP into the host as the linked part (shell.md, Linked tabs)
+    if (target?.project) tab.link = undefined
     // a version Restore reopened is written: later saves are ordinary ones
     tab.restoredFrom = undefined
     // This tab's recovery copies predate this save (the queue is paused), so its last

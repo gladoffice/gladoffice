@@ -90,6 +90,24 @@ function find(b: Uint8Array, needle: number[], from = 0, to = b.length): number 
   return -1
 }
 
+/** an MP4's `moov` box, walked to by the sizes of the top-level boxes, or undefined */
+function movieBox(b: Uint8Array): Uint8Array | undefined {
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
+  for (let at = 0; at + 8 <= b.length;) {
+    let size = view.getUint32(at)
+    let head = 8
+    if (size === 1) {
+      if (at + 16 > b.length) return undefined
+      size = view.getUint32(at + 8) * 2 ** 32 + view.getUint32(at + 12)
+      head = 16
+    } else if (size === 0) size = b.length - at
+    if (size < head) return undefined
+    if (tag(b, at + 4) === 'moov') return b.subarray(at, Math.min(b.length, at + size))
+    at += size
+  }
+  return undefined
+}
+
 /**
  * A video file (docs/format/gladaudio.md, Media): an MP4 or QuickTime file with a video
  * track (a `hdlr` of type `vide`), a Matroska file, or a WebM with a video codec. A project
@@ -97,12 +115,11 @@ function find(b: Uint8Array, needle: number[], from = 0, to = b.length): number 
  */
 export function isVideoBytes(b: Uint8Array): boolean {
   if (tag(b, 4) === 'ftyp') {
-    // the movie box is at the start or at the end of the file: 4 MiB of each are looked at
-    const span = 4 << 20
-    const parts = b.length <= 2 * span ? [b] : [b.subarray(0, span), b.subarray(b.length - span)]
-    for (const part of parts)
-      for (let at = find(part, HDLR); at >= 0; at = find(part, HDLR, at + 4))
-        if (VIDE.every((c, k) => part[at + 12 + k] === c)) return true
+    // the movie box, found by the top-level boxes' sizes wherever it sits; the whole file
+    // when they do not lead to one
+    const part = movieBox(b) ?? b
+    for (let at = find(part, HDLR); at >= 0; at = find(part, HDLR, at + 4))
+      if (VIDE.every((c, k) => part[at + 12 + k] === c)) return true
     return false
   }
   if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) {

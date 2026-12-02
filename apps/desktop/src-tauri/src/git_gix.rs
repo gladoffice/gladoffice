@@ -58,6 +58,10 @@ pub const ATTRIBUTES_UPDATED: &str = "Update file settings";
 fn update_attributes(repo: &gix::Repository) -> Result<(), String> {
     let Some(root) = repo.workdir() else { return Ok(()) };
     let path = root.join(".gitattributes");
+    // a link (to a shared file outside the repository, say) is never written through
+    if std::fs::symlink_metadata(&path).map_or(true, |meta| meta.file_type().is_symlink()) {
+        return Ok(());
+    }
     let Ok(text) = std::fs::read_to_string(&path) else { return Ok(()) };
     let ours = GITATTRIBUTES.lines().next().is_some_and(|first| text.lines().any(|line| line == first));
     let missing: Vec<&str> = GITATTRIBUTES.lines().filter(|line| !text.lines().any(|have| have == *line)).collect();

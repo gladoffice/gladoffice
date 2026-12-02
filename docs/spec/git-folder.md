@@ -47,7 +47,8 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   history"). A `.gitattributes` GladOffice wrote (it holds the first of those lines) that
   lacks lines a later format added gets them at the next save, committed alone ("Update file
   settings") before the save's commit; its other lines stay, and a `.gitattributes` of the
-  user's own is never changed.
+  user's own, or one that is a link (to a shared file outside the repository, say), is never
+  changed.
 - **Remembered.** The app keeps the folders turned on in `git-folders.json` in its config
   folder. A document is in a git folder when its path is in one of them; its repository is
   the one git finds from the document. A tab restored from the last session takes its file's
@@ -360,6 +361,7 @@ Native, on real repositories in temporary folders (`cargo test`; `git_folder.rs`
 
 - `turning_on_makes_a_repository_with_gitattributes_or_uses_the_one_around_it`
 - `a_history_folder_made_before_a_format_gets_its_gitattributes_lines_at_the_next_save`
+- `a_gitattributes_that_links_to_a_file_outside_is_never_updated`
 - `with_no_git_identity_a_first_commit_is_made_as_gladoffice`
 - `a_commit_holds_only_the_documents_path_and_updates_the_index`
 - `an_unchanged_save_makes_no_commit`

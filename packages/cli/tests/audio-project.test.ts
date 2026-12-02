@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Audio editor's project in the CLI (docs/format/gladaudio.md, Interop).
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { unzipSync } from 'fflate'
@@ -247,5 +254,61 @@ describe('audio projects in the CLI', () => {
     const packed = await cli(['audio', 'pack', folder, back], dir)
     expect(packed.code, packed.stdout).toBe(0)
     expect(Buffer.compare(readFileSync(back), readFileSync(project))).toBe(0)
+  })
+
+  it('a project folder never writes through a link to a folder outside it', async () => {
+    const dir = tempDir()
+    const voice = tone(dir, 'voice.wav', 1, 0.25)
+    const project = join(dir, 'p.gladaudio')
+    const make = ['audio', 'apply', voice, '--ops', ops(dir, 'o.json', KEEP), '--out', project]
+    expect((await cli(make, dir)).code).toBe(0)
+    const folder = join(dir, 'unpacked')
+    mkdirSync(join(folder))
+    writeFileSync(join(folder, 'mimetype'), 'application/vnd.gladoffice.audio+zip')
+    const outside = join(dir, 'outside')
+    mkdirSync(outside)
+    // a junction on Windows, which needs no administrator
+    symlinkSync(outside, join(folder, 'media'), 'junction')
+    const r = await cli(['audio', 'unpack', project, folder], dir)
+    expect(r.code, r.stdout).not.toBe(0)
+    expect(r.json().message).toContain('link')
+    expect(readdirSync(outside)).toEqual([])
+  })
+
+  it('a 1.0 project folder with a note beside it opens, and pack leaves the note out', async () => {
+    const dir = tempDir()
+    const voice = tone(dir, 'voice.wav', 1, 0.25)
+    const folder = join(dir, 'talk.gladaudio')
+    const make = ['audio', 'apply', voice, '--ops', ops(dir, 'o.json', KEEP), '--out', folder]
+    expect((await cli([...make, '--folder'], dir)).code).toBe(0)
+    writeFileSync(join(folder, 'notes.txt'), 'mine')
+    const read = await cli(['audio', 'read', folder], dir)
+    expect(read.code, read.stdout).toBe(0)
+    const zipped = join(dir, 'talk-zip.gladaudio')
+    const packed = await cli(['audio', 'pack', folder, zipped], dir)
+    expect(packed.code, packed.stdout).toBe(0)
+    expect(Object.keys(unzipSync(readFileSync(zipped)))).not.toContain('notes.txt')
+    expect((await cli(['audio', 'read', zipped], dir)).code).toBe(0)
+  })
+
+  it('audio render never writes over a project of a newer minor, whatever its format', async () => {
+    const dir = tempDir()
+    const voice = tone(dir, 'voice.wav', 1, 0.25)
+    const newer = join(dir, 'newer.gladaudio')
+    const make = ['audio', 'apply', voice, '--ops', ops(dir, 'o.json', KEEP), '--out', newer]
+    expect((await cli(make, dir)).code).toBe(0)
+    const zip = unzipSync(readFileSync(newer))
+    const json = JSON.parse(new TextDecoder().decode(zip['project.json']))
+    json.minor = 5
+    zip['project.json'] = new TextEncoder().encode(JSON.stringify(json))
+    writeFileSync(newer, packProject(new Map(Object.entries(zip))))
+    const before = readFileSync(newer)
+    const r = await cli(
+      ['audio', 'render', voice, '--format', 'wav', '--out', newer, '--force'],
+      dir,
+    )
+    expect(r.code, r.stdout).not.toBe(0)
+    expect(r.json().message).toContain('read-only')
+    expect(Buffer.compare(readFileSync(newer), before)).toBe(0)
   })
 })

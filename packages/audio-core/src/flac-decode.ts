@@ -10,6 +10,8 @@ class Bits {
   pos = 0
   constructor(readonly bytes: Uint8Array) {}
   bit(): number {
+    // a damaged or cut file fails here, never reads zeros past its end
+    if (this.pos >> 3 >= this.bytes.length) throw new Error('FLAC: past the end of the file')
     const b = (this.bytes[this.pos >> 3]! >> (7 - (this.pos & 7))) & 1
     this.pos++
     return b
@@ -153,6 +155,7 @@ export function decodeFlac(file: Uint8Array): {
   // skip the metadata blocks
   let at = 4
   for (;;) {
+    if (at + 4 > file.length) throw new Error('FLAC: the metadata runs past the end of the file')
     const last = file[at]! & 0x80
     const size = (file[at + 1]! << 16) | (file[at + 2]! << 8) | file[at + 3]!
     at += 4 + size

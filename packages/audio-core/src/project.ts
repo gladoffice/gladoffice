@@ -6,7 +6,7 @@
  * sound; `decodeProject` makes the editor's document of it; `writeProject` gives the entries
  * of a document, `packProject` their ZIP form. DOM-free and loaded on use.
  */
-import { zipSync, type Zippable } from 'fflate'
+import { unzipSync, zipSync, type Zippable } from 'fflate'
 import { unzipCapped } from '@gladoffice/platform/unzip-capped'
 import { GLADAUDIO_MIMETYPE, storedMimetype } from '@gladoffice/platform/zip-head'
 import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
@@ -33,6 +33,7 @@ import {
 import {
   extensionAgrees,
   headerFrames,
+  isVideoBytes,
   mediaExtOf,
   mediaHash,
   renderSourceBytes,
@@ -116,6 +117,20 @@ export async function unpackProject(bytes: Uint8Array): Promise<ProjectEntries> 
     maxTotalBytes: LIMITS.totalBytes,
   }
   let raw: Record<string, Uint8Array> = {}
+  // project.json's own limit, by the size its entry declares, before anything inflates
+  // (fflate never grows an entry past it)
+  let declared = 0
+  try {
+    unzipSync(bytes, {
+      filter: (file) => {
+        if (file.name === 'project.json') declared = file.originalSize
+        return false
+      },
+    })
+  } catch (error) {
+    fail((error as Error).message)
+  }
+  if (declared > LIMITS.jsonBytes) fail('project.json declares more than 64 MiB')
   try {
     await assertZipInflatesWithinLimits(bytes, limits)
     raw = unzipCapped(
@@ -134,6 +149,11 @@ export interface ReadOptions {
   signal?: AbortSignal
   /** the share of the sounds hashed, 0 to 1 */
   progress?: (share: number) => void
+  /**
+   * the entries are a folder's (The package): a file outside `media/` it does not know is
+   * someone's (a note, a cover) and left alone with a warning; a ZIP form refuses it
+   */
+  folder?: boolean
 }
 
 /** the sizes of the entries within the limits (Limits) */
@@ -165,7 +185,7 @@ function silenced(project: ProjectJson, file: string): void {
  */
 export async function readProjectEntries(
   entries: ProjectEntries,
-  { signal, progress }: ReadOptions = {},
+  { signal, progress, folder }: ReadOptions = {},
 ): Promise<ProjectPackage> {
   checkSizes(entries)
   const mimetype = entries.get('mimetype')
@@ -176,13 +196,16 @@ export async function readProjectEntries(
   if (json!.length > LIMITS.jsonBytes) fail('project.json is larger than 64 MiB')
   const text = new TextDecoder('utf-8', { fatal: false }).decode(json).replace(/\r\n/g, '\n')
   const { project, newer, unplayable } = parseProjectJson(text)
+  checkTimeline(project)
   const warnings: ProjectWarning[] = []
   const media: ProjectEntries = new Map()
   for (const [name, bytes] of entries) {
     if (name === 'mimetype' || name === 'project.json') continue
     if (MEDIA_FILE.test(name)) media.set(name, bytes)
-    // a newer minor may have entries this version does not know: left alone
-    else if (!newer) fail(`${name}: not an entry of an audio project`)
+    // a newer minor may have entries this version does not know, and a folder a person's
+    // files beside the project: left alone
+    else if (!newer && !(folder && !name.startsWith('media/')))
+      fail(`${name}: not an entry of an audio project`)
     else if (!unplayable.includes(name))
       warnings.push({
         code: 'unknown_entry',
@@ -268,14 +291,19 @@ const OWN = new Set<MediaExt>(['wav', 'flac'])
  * each as its decoder gives it, and all together as the document keeps them, at the project's
  * rate and channels.
  */
-function checkDecodedSize(pkg: ProjectPackage, files: string[]): void {
-  const { sampleRate, channels: count } = pkg.project
+function checkDecodedSize(project: ProjectJson, media: ProjectEntries, files: string[]): void {
+  const { sampleRate, channels: count } = project
   let total = 0
   for (const file of files) {
-    const source = pkg.project.sources.find((s) => s.file === file)!
+    const source = project.sources.find((s) => s.file === file)!
     let frames = source.frames
     let channels = source.channels
-    const header = headerFrames(pkg.media.get(file)!)
+    let header: ReturnType<typeof headerFrames>
+    try {
+      header = headerFrames(media.get(file)!)
+    } catch {
+      fail(`${file} is empty or damaged`)
+    }
     if (header) {
       frames = Math.max(frames, header.frames)
       channels = Math.max(channels, header.channels)
@@ -287,6 +315,30 @@ function checkDecodedSize(pkg: ProjectPackage, files: string[]): void {
       fail('the sounds decode to more than 4 GiB of samples (max_decoded)')
   }
 }
+
+/**
+ * The timeline within the decoded-size limit (Limits): its mix, as long as its last clip
+ * ends, at the project's channels, may not pass 4 GiB of samples either, so a small file
+ * with one clip near hour 24 never asks a playback or a render for tens of gigabytes.
+ */
+function checkTimeline(project: ProjectJson): void {
+  let end = 0
+  for (const track of project.tracks)
+    for (const clip of track.clips) end = Math.max(end, clip.at + clip.length)
+  if (end * project.channels * 4 > LIMITS.decodedBytes)
+    fail('the timeline mixes to more than 4 GiB of samples (max_decoded)')
+}
+
+/** the sources the clips play, in the order of the timeline */
+const playedFiles = (project: ProjectJson): string[] => [
+  ...new Set(
+    project.tracks
+      .flatMap((t) => t.clips)
+      .filter((c) => c.src)
+      .sort((a, b) => a.at - b.at)
+      .map((c) => c.src!),
+  ),
+]
 
 /** the samples cut or padded with silence to `frames` */
 function fitted(channels: Channels, frames: number): Channels {
@@ -312,15 +364,27 @@ export async function decodeProject(
   const { project } = pkg
   const rate = project.sampleRate
   const count = project.channels
-  const order = project.tracks
-    .flatMap((t) => t.clips)
-    .filter((c) => c.src)
-    .sort((a, b) => a.at - b.at)
-  const files = [...new Set(order.map((c) => c.src!))]
-  checkDecodedSize(pkg, files)
+  const warnings = [...pkg.warnings]
+  const unplayable = (file: string) => {
+    silenced(project, file)
+    warnings.push({
+      code: 'unplayable_source',
+      message: `${file}: a sound this version cannot play; its clips are silent here`,
+      file,
+    })
+  }
+  // a newer minor's sound whose header this version refuses is silent, not the project
+  if (pkg.newer)
+    for (const file of playedFiles(project))
+      try {
+        headerFrames(pkg.media.get(file)!)
+      } catch {
+        unplayable(file)
+      }
+  const files = playedFiles(project)
+  checkDecodedSize(project, pkg.media, files)
   const missing = files.filter((f) => !OWN.has(MEDIA_FILE.exec(f)![2] as MediaExt))
   if (missing.length && !decode) throw new SourceUnavailableError(missing)
-  const warnings = [...pkg.warnings]
   const decoded = new Map<string, Channels>()
   for (const file of files) {
     signal?.throwIfAborted()
@@ -336,12 +400,7 @@ export async function decodeProject(
       if (error instanceof Error && error.name === 'AbortError') throw error
       if (!pkg.newer) throw new ProjectError(`${file} is empty or damaged`)
       // a newer minor's sound this version cannot decode: its clips are silent
-      silenced(project, file)
-      warnings.push({
-        code: 'unplayable_source',
-        message: `${file}: a sound this version cannot play; its clips are silent here`,
-        file,
-      })
+      unplayable(file)
       continue
     }
     const length = channels[0]?.length ?? 0
@@ -352,9 +411,11 @@ export async function decodeProject(
         file,
       })
     const fit = fitted(channels, source.frames)
-    const atRate =
-      source.rate === rate ? fit : resampleTo(fit, Math.round((source.frames * rate) / source.rate))
-    const out = remap(atRate, count)
+    const toRate = (c: Channels) =>
+      source.rate === rate ? c : resampleTo(c, Math.round((source.frames * rate) / source.rate))
+    // the fewer channels are resampled: a source with more is mixed down first, so no buffer
+    // passes the size the decoded-size check counted
+    const out = fit.length > count ? toRate(remap(fit, count)) : remap(toRate(fit), count)
     const note: SourceMedia = {
       bytes,
       rate: source.rate,
@@ -368,25 +429,17 @@ export async function decodeProject(
     decoded.set(file, keepSourceMedia(out, note))
   }
   const clipOf = (c: ProjectClip): Clip[] => {
-    // a silence keeps its id and extensions on its first block; the rest carry neither, so a
-    // save writes them back as one clip
-    if (!c.src)
-      return silentClips(c.at, c.length).map((s, i) =>
-        i ? s : { ...s, id: c.id, ...(c.extensions ? { extensions: c.extensions } : {}) },
-      )
-    return [
-      {
-        source: decoded.get(c.src)!,
-        offset: c.in ?? 0,
-        length: c.length,
-        at: c.at,
-        id: c.id,
-        ...(c.volume !== undefined ? { volume: c.volume } : {}),
-        ...(c.fadeIn ? { fadeIn: c.fadeIn } : {}),
-        ...(c.fadeOut ? { fadeOut: c.fadeOut } : {}),
-        ...(c.extensions ? { extensions: c.extensions } : {}),
-      },
-    ]
+    const own = {
+      id: c.id,
+      ...(c.volume !== undefined ? { volume: c.volume } : {}),
+      ...(c.fadeIn ? { fadeIn: c.fadeIn } : {}),
+      ...(c.fadeOut ? { fadeOut: c.fadeOut } : {}),
+      ...(c.extensions ? { extensions: c.extensions } : {}),
+    }
+    // a silence keeps its own fields on its first block; the rest carry none, so a save
+    // writes them back as one clip
+    if (!c.src) return silentClips(c.at, c.length).map((s, i) => (i ? s : { ...s, ...own }))
+    return [{ source: decoded.get(c.src)!, offset: c.in ?? 0, length: c.length, at: c.at, ...own }]
   }
   const tracks: Track[] = project.tracks.map((t) => ({
     id: t.id,
@@ -425,7 +478,12 @@ export async function decodeProject(
  */
 async function mediaFor(channels: Channels, rate: number): Promise<SourceMedia> {
   const known = sourceMediaOf(channels)
-  if (known && (known.file || keepableSource(known.bytes, known.frames))) return known
+  // an opened project's source was read back already; a video among them is still left out
+  if (
+    known &&
+    (known.file ? !isVideoBytes(known.bytes) : keepableSource(known.bytes, known.frames))
+  )
+    return known
   const note: SourceMedia = {
     bytes: await renderSourceBytes(channels, rate),
     rate,
@@ -479,36 +537,39 @@ export async function writeProject(
   for (const track of doc.tracks) {
     const clips: ProjectClip[] = []
     const sorted = [...track.clips].sort((a, b) => a.at - b.at)
+    // the silent clips written so far, by the frame each ends at
+    const silences = new Map<number, ProjectClip>()
     for (const clip of sorted) {
-      const last = clips[clips.length - 1]
-      // a silence goes on as one silent clip, whatever blocks the document keeps it in; a block
-      // with an id or extensions of its own starts a clip, so none is lost
-      if (isSilent(clip.source)) {
-        const own = clip.id !== undefined || clip.extensions !== undefined
-        if (!own && last && !last.src && last.at + last.length === clip.at) {
-          last.length += clip.length
+      const silent = isSilent(clip.source)
+      // a silence goes on as one silent clip, whatever blocks the document keeps it in, even
+      // with another clip starting inside it; a block with fields of its own (an id, a gain,
+      // fades, extensions) starts a clip, so none is lost
+      if (silent) {
+        const own =
+          clip.id !== undefined ||
+          clip.extensions !== undefined ||
+          clip.volume !== undefined ||
+          clip.fadeIn !== undefined ||
+          clip.fadeOut !== undefined
+        const open = silences.get(clip.at)
+        if (!own && open) {
+          silences.delete(clip.at)
+          open.length += clip.length
+          silences.set(open.at + open.length, open)
           continue
         }
-        clips.push({
-          id: clip.id ?? '',
-          at: clip.at,
-          length: clip.length,
-          ...(clip.extensions ? { extensions: { ...clip.extensions } } : {}),
-        })
-      } else {
-        const out: ProjectClip = {
-          id: clip.id ?? '',
-          at: clip.at,
-          length: clip.length,
-          src: await fileOf(clip.source),
-          in: clip.offset,
-        }
-        if (clip.volume !== undefined && clip.volume !== 1) out.volume = clip.volume
-        if (clip.fadeIn) out.fadeIn = { ...clip.fadeIn }
-        if (clip.fadeOut) out.fadeOut = { ...clip.fadeOut }
-        if (clip.extensions) out.extensions = { ...clip.extensions }
-        clips.push(out)
       }
+      const out: ProjectClip = { id: clip.id ?? '', at: clip.at, length: clip.length }
+      if (!silent) {
+        out.src = await fileOf(clip.source)
+        out.in = clip.offset
+      }
+      if (clip.volume !== undefined && clip.volume !== 1) out.volume = clip.volume
+      if (clip.fadeIn) out.fadeIn = { ...clip.fadeIn }
+      if (clip.fadeOut) out.fadeOut = { ...clip.fadeOut }
+      if (clip.extensions) out.extensions = { ...clip.extensions }
+      clips.push(out)
+      if (silent) silences.set(out.at + out.length, out)
       const added = clips[clips.length - 1]!
       if (CLIP_ID.test(added.id) && !used.has(added.id)) used.add(added.id)
       else unnamed.push(added)
@@ -597,7 +658,10 @@ function writable(json: Uint8Array, media: ProjectEntries): void {
   }
   if (total > LIMITS.totalBytes) refuse('larger than 2 GiB in all')
   try {
-    parseProjectJson(new TextDecoder().decode(json))
+    const { project } = parseProjectJson(new TextDecoder().decode(json))
+    // decoded as the reader decodes it: the timeline and the sounds within 4 GiB
+    checkTimeline(project)
+    checkDecodedSize(project, media, playedFiles(project))
   } catch (error) {
     if (error instanceof ProjectError) refuse(error.detail)
     throw error

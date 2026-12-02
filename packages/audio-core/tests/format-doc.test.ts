@@ -27,4 +27,23 @@ describe('the gladaudio page', () => {
       expect(validate(JSON.parse(text)), JSON.stringify(validate.errors)).toBe(true)
     expect(validate({ ...JSON.parse(examples[0]!), loop: true })).toBe(false)
   })
+
+  it('the JSON Schema refuses a playing clip without in and a silent clip with one, as the reader does', () => {
+    const validate = new Ajv2020({ strict: true }).compile(
+      gladaudioSchema('https://gladoffice.com/schema/gladaudio.json'),
+    )
+    const example = JSON.parse(examples.find((e) => e.includes('"src"'))!) as {
+      tracks: { clips: Record<string, unknown>[] }[]
+    }
+    const clips = example.tracks.flatMap((t) => t.clips)
+    const playing = clips.find((c) => c.src !== undefined)!
+    const { in: _in, ...noIn } = playing
+    const { src: _src, ...silentWithIn } = playing
+    for (const clip of [noIn, silentWithIn]) {
+      const project = structuredClone(example)
+      project.tracks[0]!.clips = [clip]
+      expect(validate(project)).toBe(false)
+      expect(() => parseProjectJson(JSON.stringify(project))).toThrow()
+    }
+  })
 })

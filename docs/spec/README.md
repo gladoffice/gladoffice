@@ -285,6 +285,10 @@ One line each; the details are in the spec named, and the open questions are in
   a video never; reader warnings shown on open; folder saves keep files they did not write;
   existing git folders get new `.gitattributes` lines (docs/format/gladaudio.md).
 
+- 2026-12-03 (the coordinator, after the `.gladaudio` Codex review): in a 1.0 folder a file
+  outside `media/` the reader does not know (a note) is left alone with an `unknown_entry`
+  warning; the ZIP form stays strict (docs/format/gladaudio.md, The package).
+
 ### Decided by the agent (change if you disagree)
 
 - **Package manager.** Bun workspaces (`bun.lock`; user decision, 2026-10-11; npm before

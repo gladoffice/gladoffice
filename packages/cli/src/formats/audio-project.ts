@@ -116,7 +116,8 @@ export async function openProject(
 ): Promise<OpenedProject> {
   const entries = await projectEntries(path, form)
   try {
-    const pkg = await readProject(entries)
+    // a folder's files beside the project (a note) are left alone, with a warning
+    const pkg = await readProject(entries, { folder: form === 'folder' })
     const decode = browserDecoder(env)
     const { doc, info, warnings } = await decodeProject(pkg, decode ? { decode } : {})
     return { doc, info, form, warnings }

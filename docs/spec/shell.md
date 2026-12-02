@@ -2815,7 +2815,9 @@ openLinked?(file: OfficeFile, link: {
 ```
 
 The shell opens the file in a new tab of its kind, remembers the host tab, and routes that
-tab's Save to `link.save` (Save As stays a file save). It shows the "Linked to <document>"
+tab's Save to `link.save` (Save As stays a file save). A Save As in the editor's own project
+(an Audio tab saved as `.gladaudio`) makes that project the tab's file and drops the link, so
+the next Save writes the project and never puts its ZIP into the host as the clip's sound. It shows the "Linked to <document>"
 chip, tells the linked tab when the host closes (the link is dropped), asks before closing a
 host whose linked tabs have unsaved changes, and shows the host's notice after a save.
 What `save` writes back is part of the host document and is saved with it: the picture,
