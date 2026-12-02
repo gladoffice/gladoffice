@@ -3,15 +3,15 @@
 import { NO_BACKGROUND } from '../model/background'
 import { describe, expect, it } from 'vitest'
 import { boneAnimation, unbindMatrix } from '../bones/bake'
-import { boneLocalMatrix, poseAt } from '../bones/pose'
+import { poseAt } from '../bones/pose'
 import { bone, boneTrack, group, makeProject, rect } from '../bones/testing'
 import { displayProjectAt } from '../engine/apply'
-import { evalEasing } from '../engine/easing'
 import { createGroup, createPath, createRect } from '../model/factories'
 import { applyMatrix, getNodeWorldMatrix, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
-import type { AnimTrack, Easing, Project, SceneNode } from '../model/types'
+import type { AnimTrack, Project, SceneNode } from '../model/types'
 import { exportAnimatedSvg } from './animated-svg-export'
+import { ancestors, boneAt, parseTransform, readBoneCss, svgWorldMatrix } from './export-testing'
 import { serializeSvgFile } from './svg-file'
 import { prettySvg } from './svg-pretty'
 
@@ -295,118 +295,8 @@ function turnDifference(a: number, b: number): number {
   return Math.abs(((((a - b) % 360) + 540) % 360) - 180)
 }
 
-function ancestors(element: Element): Element[] {
-  const chain: Element[] = []
-  for (let current = element.parentElement; current; current = current.parentElement) {
-    if (current.localName === 'svg') break
-    chain.unshift(current)
-  }
-  return chain
-}
-
 function expectMatrix(actual: Matrix, expected: Matrix): void {
   for (const key of ['a', 'b', 'c', 'd', 'e', 'f'] as const) {
     expect(actual[key]).toBeCloseTo(expected[key], 5)
   }
-}
-
-interface BoneKey {
-  offset: number
-  local: { x: number; y: number; rotation: number }
-  timing: string
-}
-
-function readLocal(css: string): BoneKey['local'] {
-  const match = /^translate\((-?[\d.e-]+)px, (-?[\d.e-]+)px\) rotate\((-?[\d.e-]+)deg\)$/.exec(
-    css.trim(),
-  )
-  if (!match) throw new Error(`unexpected bone transform ${css}`)
-  return { x: Number(match[1]), y: Number(match[2]), rotation: Number(match[3]) }
-}
-
-/** Each bone class's keyframes; a static bone is one key. */
-function readBoneCss(svg: string): Map<string, BoneKey[]> {
-  const result = new Map<string, BoneKey[]>()
-  const rules =
-    /\.(b-[\w-]+)\{transform-box:view-box;transform-origin:0 0;transform:([^;]+);(?:animation-name:([\w-]+);)?/g
-  for (const [, className, transform, name] of svg.matchAll(rules)) {
-    if (!name) {
-      result.set(className, [{ offset: 0, local: readLocal(transform), timing: 'linear' }])
-      continue
-    }
-    const body = new RegExp(`@keyframes ${name}\\{(.*?)\\}\\}`).exec(svg)![1] + '}'
-    const keys = [
-      ...body.matchAll(/([\d.]+)%\{transform:([^;]+);(?:animation-timing-function:([^;]+);)?\}/g),
-    ]
-    result.set(
-      className,
-      keys.map(([, percent, value, timing]) => ({
-        offset: Number(percent) / 100,
-        local: readLocal(value),
-        timing: timing ?? 'linear',
-      })),
-    )
-  }
-  return result
-}
-
-function timingEasing(timing: string): Easing {
-  if (timing === 'linear') return { kind: 'linear' }
-  if (timing === 'steps(1, end)') return { kind: 'hold' }
-  const values = /^cubic-bezier\(([^)]*)\)$/.exec(timing)![1].split(',').map(Number)
-  return { kind: 'bezier', p1: { x: values[0], y: values[1] }, p2: { x: values[2], y: values[3] } }
-}
-
-/** A bone's local values at `offset` (0…1 of the animation), as a browser plays the CSS. */
-function boneAt(keys: BoneKey[], offset: number): BoneKey['local'] {
-  if (keys.length === 1 || offset <= keys[0].offset) return keys[0].local
-  for (let index = 0; index < keys.length - 1; index += 1) {
-    const left = keys[index]
-    const right = keys[index + 1]
-    if (offset > right.offset + 1e-12) continue
-    const progress = (offset - left.offset) / (right.offset - left.offset)
-    const eased = evalEasing(timingEasing(left.timing), progress)
-    const mix = (key: keyof BoneKey['local']) =>
-      left.local[key] + (right.local[key] - left.local[key]) * eased
-    return { x: mix('x'), y: mix('y'), rotation: mix('rotation') }
-  }
-  return keys.at(-1)!.local
-}
-
-/** The transform attribute shapes the serializer writes. */
-function parseTransform(value: string): Matrix {
-  let matrix: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
-  for (const [, name, args] of value.matchAll(/(\w+)\(([^)]*)\)/g)) {
-    const n = args
-      .split(/[\s,]+/)
-      .filter(Boolean)
-      .map(Number)
-    let next: Matrix
-    if (name === 'matrix') next = { a: n[0], b: n[1], c: n[2], d: n[3], e: n[4], f: n[5] }
-    else if (name === 'translate') next = { a: 1, b: 0, c: 0, d: 1, e: n[0], f: n[1] ?? 0 }
-    else if (name === 'scale') next = { a: n[0], b: 0, c: 0, d: n[1] ?? n[0], e: 0, f: 0 }
-    else if (name === 'rotate') next = boneLocalMatrix({ x: 0, y: 0, rotation: n[0] })
-    else throw new Error(`unexpected transform ${name}`)
-    matrix = multiplyMatrices(matrix, next)
-  }
-  return matrix
-}
-
-/** The element's matrix in the artboard at `offset`: every ancestor's static or CSS transform. */
-function svgWorldMatrix(element: Element, css: Map<string, BoneKey[]>, offset: number): Matrix {
-  let matrix: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
-  for (const current of [...ancestors(element), element]) {
-    const boneClass = current
-      .getAttribute('class')
-      ?.split(' ')
-      .find((name) => name.startsWith('b-'))
-    if (boneClass)
-      matrix = multiplyMatrices(matrix, boneLocalMatrix(boneAt(css.get(boneClass)!, offset)))
-    const transform = current.getAttribute('transform')
-    if (transform) matrix = multiplyMatrices(matrix, parseTransform(transform))
-  }
-  // a pure move is written as the rectangle's own x and y
-  const x = Number(element.getAttribute('x') ?? 0)
-  const y = Number(element.getAttribute('y') ?? 0)
-  return multiplyMatrices(matrix, { a: 1, b: 0, c: 0, d: 1, e: x, f: y })
 }

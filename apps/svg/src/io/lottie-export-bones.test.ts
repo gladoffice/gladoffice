@@ -10,6 +10,7 @@ import type { Matrix } from '../model/geometry'
 import { createEllipse, createGroup, createPath, createRect } from '../model/factories'
 import type { AnimTrack, Easing, Project, Transform } from '../model/types'
 import fixture from './__fixtures__/inkscape-sample.svg?raw'
+import { type Drawn, type Layer, playerNode } from './export-testing'
 import { exportLottie } from './lottie-export'
 import { importSvg } from './svg-import'
 
@@ -88,128 +89,7 @@ function plainProject(): Project {
   }
 }
 
-// A small Lottie evaluator, as players compute a layer's matrix.
-
-interface LottieKey {
-  t: number
-  s: unknown
-  e?: unknown
-  h?: number
-  o?: { x: number; y: number }
-  i?: { x: number; y: number }
-}
-interface LottieProperty {
-  a: number
-  k: unknown
-}
-type Layer = Record<string, unknown> & { ind: number; ty: number; parent?: number }
-
 const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
-
-function numbers(value: unknown): number[] {
-  return Array.isArray(value) ? (value as number[]) : [value as number]
-}
-
-/** The cubic Bezier easing `(0,0) o i (1,1)` at `x`, solved by bisection. */
-function bezierAt(o: { x: number; y: number }, i: { x: number; y: number }, x: number): number {
-  const coordinate = (t: number, p1: number, p2: number) =>
-    3 * (1 - t) * (1 - t) * t * p1 + 3 * (1 - t) * t * t * p2 + t * t * t
-  let low = 0
-  let high = 1
-  for (let step = 0; step < 80; step += 1) {
-    const middle = (low + high) / 2
-    if (coordinate(middle, o.x, i.x) < x) low = middle
-    else high = middle
-  }
-  return coordinate((low + high) / 2, o.y, i.y)
-}
-
-function valueAt(property: LottieProperty, frame: number): number[] {
-  if (property.a !== 1) return numbers(property.k)
-  const keys = property.k as LottieKey[]
-  if (frame <= keys[0].t) return numbers(keys[0].s)
-  for (let index = 0; index < keys.length; index += 1) {
-    const key = keys[index]
-    const next = keys[index + 1]
-    if (!next) return numbers(key.s)
-    if (frame >= next.t) continue
-    if (key.h === 1) return numbers(key.s)
-    const eased = bezierAt(key.o!, key.i!, (frame - key.t) / (next.t - key.t))
-    const start = numbers(key.s)
-    const end = numbers(key.e ?? next.s)
-    return start.map((value, axis) => value + (end[axis] - value) * eased)
-  }
-  return numbers(keys.at(-1)!.s)
-}
-
-/** `translate(p) · rotate(r) · skew(sk) · scale(s) · translate(-a)`, as Lottie players do. */
-function layerMatrix(layer: Layer, frame: number): Matrix {
-  const ks = layer.ks as Record<string, LottieProperty>
-  expect(valueAt(ks.sa, frame)[0]).toBe(0)
-  const [ax, ay] = valueAt(ks.a, frame)
-  const [px, py] = valueAt(ks.p, frame)
-  const [sx, sy] = valueAt(ks.s, frame)
-  const radians = (valueAt(ks.r, frame)[0] * Math.PI) / 180
-  const skew = (valueAt(ks.sk, frame)[0] * Math.PI) / 180
-  const cos = Math.cos(radians)
-  const sin = Math.sin(radians)
-  const steps: Matrix[] = [
-    { ...IDENTITY, e: px, f: py },
-    { a: cos, b: sin, c: -sin, d: cos, e: 0, f: 0 },
-    { ...IDENTITY, c: -Math.tan(skew) },
-    { ...IDENTITY, a: sx / 100, d: sy / 100 },
-    { ...IDENTITY, e: -ax, f: -ay },
-  ]
-  return steps.reduce(multiplyMatrices)
-}
-
-function worldMatrix(layers: Layer[], layer: Layer, frame: number, depth = 0): Matrix {
-  expect(depth).toBeLessThan(layers.length)
-  const own = layerMatrix(layer, frame)
-  if (layer.parent === undefined) return own
-  const parent = layers.find((candidate) => candidate.ind === layer.parent)
-  expect(parent).toBeDefined()
-  return multiplyMatrices(worldMatrix(layers, parent!, frame, depth + 1), own)
-}
-
-interface Drawn {
-  matrix: Matrix
-  opacity: number
-}
-
-/** The shape groups from a layer's contents down to the node's group (outermost first). */
-function groupPath(items: unknown, nodeId: string): Layer[] | null {
-  if (!Array.isArray(items)) return null
-  for (const item of items as Layer[]) {
-    if (item.ty !== ('gr' as unknown)) continue
-    if (item.smId === nodeId) return [item]
-    const inner = groupPath(item.it, nodeId)
-    if (inner) return [item, ...inner]
-  }
-  return null
-}
-
-/**
- * Where and how opaque a player draws the node: the layer chain's matrices, then the
- * shape groups' `tr`. Opacity is the shape layer's own (parents do not pass it down)
- * times the groups' `tr` opacity.
- */
-function playerNode(layers: Layer[], nodeId: string, frame: number): Drawn {
-  for (const layer of layers) {
-    if (layer.ty !== 4) continue
-    const path = layer.smId === nodeId ? [] : groupPath(layer.shapes, nodeId)
-    if (!path) continue
-    let matrix = worldMatrix(layers, layer, frame)
-    let opacity = valueAt((layer.ks as Record<string, LottieProperty>).o, frame)[0] / 100
-    for (const group of path) {
-      const transform = (group.it as Layer[]).find((item) => item.ty === ('tr' as unknown))!
-      matrix = multiplyMatrices(matrix, layerMatrix({ ...group, ks: transform }, frame))
-      opacity *= valueAt((transform as Record<string, LottieProperty>).o, frame)[0] / 100
-    }
-    return { matrix, opacity }
-  }
-  throw new Error(`node ${nodeId} is not drawn`)
-}
 
 function sampledNode(project: Project, nodeId: string, timeMs: number) {
   const overrides = sampleProject(project, timeMs).get(nodeId) ?? {}

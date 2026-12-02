@@ -978,7 +978,10 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   opacity, transform, hidden or locked, the bone it is attached to), bones (tree, setup
   pose, length), IK constraints, and the tracks (target, property, each key's time, value
   and easing) — with the current selection and playhead in the app. Path data is cut to a
-  length limit unless the node is asked for by id.
+  length limit unless the node is asked for by id. A read of the whole document adds the
+  animation's `checks` (warnings with a `fix` op) and a next-step `hint` for a half-made
+  rig, and `svg_apply`'s result the `checks` a batch brought in
+  ([svg-bones.md](svg-bones.md), Checks for agents, 2026-12-02).
 - **Op groups** (the `guide` topics; fields are read on demand):
   - `shapes`: add a rectangle, ellipse, line, polygon, path, text, image (data URL; in
     the app also a picture the user attached to the message, `addImage {href:

@@ -620,6 +620,83 @@ describe('svg op catalog', () => {
     )
   })
 
+  it('bone and key errors end with a copyable op that works', () => {
+    const project = run(blank(), [
+      { op: 'addRect', id: 'box', x: 10, y: 10, width: 20, height: 20 },
+      { op: 'addBone', id: 'thigh', from: { x: 100, y: 100 }, to: { x: 100, y: 150 } },
+      {
+        op: 'addBone',
+        id: 'shin',
+        parent: 'thigh',
+        from: { x: 100, y: 150 },
+        to: { x: 100, y: 200 },
+      },
+      { op: 'addIk', bone: 'shin', id: 'legIk', target: 'foot' },
+    ])
+    const key = { time: 0, value: 10 }
+    const cases: [unknown, RegExp][] = [
+      [{ op: 'setKeys', node: 'box', bone: 'foot', property: 'x', keys: [key] }, /one of them/],
+      [{ op: 'setKeys', property: 'rotation', keys: [key] }, /one of them/],
+      [{ op: 'setKeys', bone: 'foot', property: 'opacity', keys: [key] }, /x, y and rotation only/],
+      [
+        {
+          op: 'setKeys',
+          bone: 'foot',
+          property: 'x',
+          keys: [{ time: project.duration + 1000, value: 1 }],
+        },
+        /past the duration/,
+      ],
+      [{ op: 'addIk', bone: 'shin', id: 'again' }, /already has IK \("legIk", target "foot"/],
+      [{ op: 'reparentBone', id: 'thigh', parent: 'shin' }, /cannot go under itself/],
+    ]
+    for (const [op, error] of cases) {
+      const result = applySvgOpsWith(project, [op])
+      if (!('failure' in result)) throw new Error(`accepted: ${JSON.stringify(op)}`)
+      expect(result.failure.error).toMatch(error)
+      const example = /Try: (\{.*\})$/.exec(result.failure.error)
+      expect(example, result.failure.error).not.toBeNull()
+      // the example is an op that applies as it is
+      run(project, [JSON.parse(example![1]!)])
+    }
+    // keys on a bone the IK solves are kept and warned, with the target to key instead
+    const keyed = applySvgOpsWith(project, [
+      { op: 'setKeys', bone: 'thigh', property: 'rotation', keys: [key] },
+    ])
+    if ('failure' in keyed) throw new Error(JSON.stringify(keyed.failure))
+    const [warning] = keyed.records[0]!.warnings!
+    expect(warning).toMatchObject({ code: 'ik_ignores_keys' })
+    expect(warning!.message).toMatch(/key.*target "foot"\. Try: \{"op":"setKeys","bone":"foot"/)
+    run(project, [JSON.parse(/Try: (\{.*\})$/.exec(warning!.message)![1]!)])
+  })
+
+  it('a batch of bone ops that fails changes nothing', async () => {
+    const project = run(blank(), [
+      { op: 'addRect', id: 'box', x: 90, y: 90, width: 20, height: 20 },
+      { op: 'addBone', id: 'hip', from: { x: 100, y: 100 }, to: { x: 100, y: 150 } },
+    ])
+    const copy = structuredClone(project)
+    const result = await applySvgOps(project, [
+      {
+        op: 'addBone',
+        id: 'knee',
+        parent: 'hip',
+        from: { x: 100, y: 150 },
+        to: { x: 100, y: 200 },
+      },
+      { op: 'attach', ids: ['box'], bone: 'hip' },
+      { op: 'setBone', id: 'hip', rotation: 30 },
+      { op: 'addIk', bone: 'knee', id: 'legIk', target: 'foot' },
+      { op: 'setKeys', bone: 'foot', property: 'x', keys: [{ time: 0, value: 120 }] },
+      { op: 'reparentBone', id: 'hip', parent: 'knee' },
+    ])
+    expect(result).toEqual({ failure: expect.objectContaining({ index: 5, op: 'reparentBone' }) })
+    // nothing of the first five ops is in the document, and it was not changed in place
+    expect(project).toEqual(copy)
+    expect(project.bones!.knee).toBeUndefined()
+    expect(project.nodes.box!.boneId).toBeUndefined()
+  })
+
   it('document: sets the artboard size and background', () => {
     const before = blank()
     const project = run(before, [

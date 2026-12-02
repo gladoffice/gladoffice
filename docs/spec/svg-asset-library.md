@@ -1058,7 +1058,9 @@ document opened from an asset (section 11):
   extra bones (`x-…`) are left alone, except a ball or wheel on the root (section 6, Extra bones
   and other creatures), whose rotation track rolls it with the travel. Keys in the motion's time span on those tracks are
   replaced; samples a straight line between neighbours reproduces within 0.1° or 0.1
-  units are dropped. Linear easing between the kept keys.
+  units are dropped, each track on its own values (2026-12-02: a bone whose y moves no
+  longer keeps a rotation key per frame; found by the `redundant_keys` check,
+  svg-bones.md). Linear easing between the kept keys.
 - The whole application is **one undo step**.
 
 ## 11. Opening an asset in the SVG Vector editor

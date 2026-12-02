@@ -232,6 +232,86 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
 - **Lottie import** does not create bones: a parented layer imports inside one group per
   parent, with the parent's transform and tracks; null layers draw nothing.
 
+## Checks for agents (2026-12-02)
+
+From the comparison of 2D bone editors (2026-12-02, items 2 and 12): the agent reads what is
+likely wrong with an animation and how to fix it, with no new interface. Warnings only: no op,
+save or export is ever refused because of them.
+
+- **`checks` in `svg_read`** (`describeSvg`: the in-app tool and the opening context, CLI
+  `svg read`, MCP `svg_read`) when the whole document is read (no `ids`): a list of
+  `{code, message, …where, fix?}`. `fix` is one op for `svg_apply`, as JSON text, when one op
+  resolves it. At most 20 are listed, then `checksMore` counts the rest. The module is
+  `apps/svg/src/agent/animation-check.ts` (pure; the foot geometry is the motion library's,
+  `library/motion.ts`). The codes:
+  - `bone_spin`: a bone's rotation keys change by more than half a turn and less than a
+    full one between two adjacent keys, usually a wrap-around (350° then 10° turns 340° back,
+    where 370° turns 20° on); a full turn or more is taken as a deliberate spin (a wheel). The
+    first such step of a track is named, with the bone and the two times; `fix` keys that
+    value and the ones after it the short way (the same whole turns added, their easing
+    kept). A rotation track that an IK chain ignores is skipped.
+  - `ik_out_of_reach`: a two-bone IK target lies farther from the chain's pivot than the
+    limb's length (`l1 + l2`) by more than 3 px and 2 % of it, at some sampled time (each
+    frame at the document's fps, at most 600 samples, plus each key time of the target): the
+    limb straightens and points at it. Names the constraint, the target, the time span and
+    the largest gap.
+  - `foot_slide`: on a standard rig (svg-asset-library.md, 6) only. The feet are the bones its
+    motions list in `contact`; each is measured on its drawing as the motion library measures
+    it (`footSlides` in `library/motion.ts`). The foot stands where its lowest point is within
+    5 units of the ground of the setup pose and of the lowest it goes, and its contact point
+    (the lowest point, while the same point stays lowest) moves along the ground slower than
+    0.08 units per ms (faster is the foot leaving: a toe dragged as the leg swings off), for
+    150 ms or more. A stance whose contact point drifts more than 4 units from where it stood
+    is a slide; rolling over the heel or the toe moves the contact point by nothing. Names
+    the foot, the span and the distance. A foot dragged fast along the ground reads as
+    leaving and is not named.
+  - `redundant_keys`: inner keys of a number track that change nothing: removing them
+    together changes no value sampled at each frame and each key time by more than 0.001
+    (equal within rounding, so the thinned keys a motion writes are never named). The first
+    and last keys bound the animated span and are never named. Bone and layer tracks of
+    numbers are checked. `fix` is `removeKeys` with their times.
+- **`checks` in `svg_apply`'s result** (in the app, the CLI and MCP): after a batch that
+  changed bones, IK or tracks, the checks the batch brought in (those the drawing did not
+  have before, compared by code and what they name).
+- **Next-step hints:** `svg_read` of the whole document carries one `hint` when a rig is
+  half made: bones with no part attached (`attach`, with an example), or IK whose targets
+  have no keys (`setKeys` on a target, with an example).
+- **Copyable examples in errors:** the bone and key errors an agent most often meets end
+  with `Try: {…}`, a correct op for the same case: a key op naming neither or both of `node`
+  and `bone`; a bone property other than `x`, `y` and `rotation`; a key past the duration
+  (`setTiming`); `addIk` on a chain that already has IK (`removeIk`); a bone reparented under
+  itself (`"parent": null`). `setKeys` of the rotation of a bone in an IK chain is applied
+  and warned (`ik_ignores_keys`) with `Try:` keying the chain's target.
+- **Batches:** a batch whose later op fails changes nothing, bone ops included: no bone,
+  key, attachment or constraint of its earlier ops stays, in the app (no undo step) or in the
+  CLI's strict mode (the file's bytes are kept).
+
+## Randomised edit sessions (2026-12-02)
+
+`apps/svg/src/bones/session.test.ts` plays seeded random sessions on the standard rigs
+(the humanoid-v1 walker and the quadruped-v1 dog of the checker's fixtures, opened as the
+editor opens them) through the editor's own commands and history: add, move, turn, resize,
+reparent and remove bones; attach and detach parts; add and remove IK and flip its bend;
+set and remove keys on bone tracks; apply a motion; undo and redo. After every step and at
+the end:
+
+- no number in the document, the pose or a part's matrix is NaN or infinite;
+- attaching or detaching moves nothing in Design mode's view (each node's drawn matrix is
+  unchanged), checked while that view is the setup pose itself, that is while every IK
+  chain solved from its target's setup place keeps its bones' setup rotations. (Found by
+  the sessions, 2026-12-02, not changed here: after a chain's bone is turned in the setup
+  pose without its target, Design mode shows the chain re-solved, and a part attached to
+  it then jumps; an open item for the owner.)
+- undoing every step gives the opening document and redoing every step the last one (deep
+  equal), and no step changed an earlier document (each kept copy still equals it);
+- at the end, the animated SVG (its CSS played as a browser does) and the Lottie (its layers
+  played as players do) put every attached path where the editor's sampler draws it, at
+  several frames, within 0.5 px; Lottie only where one node of the path's chain is
+  attached (an attached group is one Lottie layer, Save and export).
+
+Seeds are fixed, so a failure names its seed and step; the normal suite runs a few short
+sessions per rig, `GLADOFFICE_BONES_FUZZ=long` many long ones.
+
 ## Limits of this version
 
 No mesh deformation or weights, no bone scale or shear, no IK mix, stretch or chains
@@ -274,3 +354,12 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `a two-bone leg with IK is built, keyed, played and exported` (E2E)
 - `the bone properties are labelled Rotation and Length`
 - `the arrow keys move an attached part as a drag does`
+- `bone_spin flags a wrap-around between two rotation keys and its fix keys the short way`
+- `ik_out_of_reach names the span where the target is beyond the limb`
+- `redundant_keys finds keys a line or a hold already gives, and removeKeys drops them`
+- `foot_slide finds a planted foot moving along the ground on a standard rig`
+- `every motion of the library on the pilot assets passes the checks`
+- `svg_read lists the checks and a next-step hint; svg_apply reports the checks it brought in`
+- `bone and key errors end with a copyable op that works`
+- `a batch of bone ops that fails changes nothing`
+- `random bone edit sessions on <rig> keep undo, redo, exports and the drawing consistent`

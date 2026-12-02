@@ -30,6 +30,7 @@
 
 ### Added
 
+- `svg read` (MCP `svg_read`) of a whole drawing lists animation `checks` (`bone_spin`, `ik_out_of_reach`, `foot_slide`, `redundant_keys`, each with a `fix` op where one op fixes it) and a next-step `hint` for a half-made rig; `svg apply` puts the checks a batch brought in into `detail.checks`. Bone and key errors end with `Try: {…}`, a correct op to copy. Warnings only: nothing is refused because of them (docs/spec/svg-bones.md, Checks for agents).
 - The design `arrange` op takes `layout: "honeycomb"` (a hive of hexagons), and its schema advertises the limits it already kept: `gap` up to 2000 px, `box.width` and `box.height` up to 20000 px.
 - `design pictures --type <id>` and MCP `design_pictures.type` keep only library pictures of one type: `photo`, `3d`, `illustration`, its sub-types `painted`, `drawn`, `print`, `vector`, `collage`, or `texture`.
 - `design check` on a video reports `motion_jump`: an element that changes place, size or opacity by a lot within one frame, with no cut or stepped easing (docs/spec/motion/checker.md).
