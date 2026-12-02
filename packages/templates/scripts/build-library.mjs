@@ -31,6 +31,7 @@ import {
   measuredOf,
   pictureUses,
   serializeLibrary,
+  styleMediumsOf,
 } from './picture-records.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -44,6 +45,9 @@ export const libraryPaths = (root = TEMPLATES_ROOT) => ({
   // stylepick's subject list and its labels for every picture (docs/spec/stylepick.md 6)
   subjectList: join(root, '..', 'stylepick', 'data', 'subjects.json'),
   subjects: join(root, '..', 'stylepick', 'data', 'picture-subjects.json'),
+  // reviewed medium labels (name → medium) and stylepick's style data (IMAGES.md §12, medium)
+  mediums: join(root, 'assets', 'picture-mediums.json'),
+  styleData: join(root, '..', 'stylepick', 'data', 'styles.json'),
   img: join(root, 'assets', 'img'),
   templates: join(root, 'templates'),
   index: join(root, 'src', 'library'),
@@ -89,7 +93,8 @@ const readJson = (path, fallback) =>
  * or texture baked in), the subject each picture is labelled with (stylepick's
  * `data/picture-subjects.json`), for a picture not labelled yet, stylepick's keyword
  * mapper over its `Subject:` sentence or description (`subjectOf`), and the lexicon's
- * concepts its keywords are (`lexicon/concepts.json`).
+ * concepts its keywords are (`lexicon/concepts.json`), the reviewed medium labels
+ * (`assets/picture-mediums.json`) and each style's medium (stylepick's `data/styles.json`).
  */
 export function librarySources(root = TEMPLATES_ROOT) {
   const paths = libraryPaths(root)
@@ -98,6 +103,8 @@ export function librarySources(root = TEMPLATES_ROOT) {
   return {
     listed: readJson(paths.listed, {}),
     subjects: readJson(paths.subjects, {}),
+    mediums: readJson(paths.mediums, {}),
+    styleMediums: styleMediumsOf(readJson(paths.styleData, [])),
     ...(list ? { subjectOf: (text) => (text && subjectOf(text, list)) || undefined } : {}),
     ...(concepts ? { concepts: conceptSet(concepts) } : {}),
   }

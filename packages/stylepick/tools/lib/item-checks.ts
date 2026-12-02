@@ -7,6 +7,7 @@ import {
   MASKS,
   LAYERED_STROKE_KINDS,
   isEasing,
+  SKETCH_FILL_STYLES,
   STATE_RANGES,
   STROKE_KINDS,
   isShapeId,
@@ -48,6 +49,11 @@ export const checkLines: ValueCheck = (values, err) => {
   }
   if (v.strokeKind && !(STROKE_KINDS as readonly string[]).includes(v.strokeKind))
     err(`unknown strokeKind ${v.strokeKind}`)
+  if (
+    v.fillSketch !== undefined &&
+    !(SKETCH_FILL_STYLES as readonly unknown[]).includes(v.fillSketch)
+  )
+    err(`unknown fillSketch ${String(v.fillSketch)}`)
   for (const [k, n] of Object.entries(v.strokeParams ?? {}))
     if (!inRange(n, 0, 1)) err(`strokeParams.${k} out of 0–1`)
   const repeats =

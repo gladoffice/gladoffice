@@ -27,7 +27,9 @@ const fromNothing = () => null
 export function htmlInert<T extends Record<string, object | undefined>>(attrs: T): T {
   const out: Record<string, object | undefined> = {}
   for (const [name, spec] of Object.entries(attrs)) {
-    out[name] = spec && 'parseHTML' in spec ? spec : { ...spec, parseHTML: fromNothing }
+    // Docs renderers read node.attrs / mark.attrs directly. Tiptap otherwise merges
+    // every model attribute into an unused HTMLAttributes object for every run and cell.
+    out[name] = { rendered: false, parseHTML: fromNothing, ...spec }
   }
   return out as T
 }

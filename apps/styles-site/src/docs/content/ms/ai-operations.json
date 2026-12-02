@@ -64,5 +64,12 @@
   "c106df5220eec238": "tempoh, bingkai sesaat, bingkai utama dan lengkung interpolasi",
   "abc33f3eaa8c7d3c": "tulang, bahagian yang dipautkan dan kinematik songsang",
   "f529f2ea6b7d6142": "saiz dan latar papan lukisan",
-  "4a605fe8926a847e": "julat baris, teks yang sepadan tepat dan perbezaan dalam format unified diff"
+  "4a605fe8926a847e": "julat baris, teks yang sepadan tepat dan perbezaan dalam format unified diff",
+  "2828c40b4455badb": "layout automatik dan titik putus susun atur (laman web, aplikasi)",
+  "00424a6f8a033ed9": "satu halaman bagi setiap baris",
+  "a7ab3aa1d059a8f3": "gunakan pelarasan pada piksel, tambah lapisan pelarasan atau sunting tetapannya",
+  "0ed739fd14bbe9b4": "tambah, gandakan, padam, namakan semula, susun semula, keterlihatan, kelegapan, mod adunan, kumpulan, topeng, cantum lapisan, aktifkan lapisan, gaya lapisan; alih dan ubah bentuk piksel lapisan; lapisan melalui salinan, padam pilihan",
+  "9fc2c5b94064f739": "isian, kecerunan warna, bentuk, teks; goresan berus, pemadam dan calitan mengikut titik. Goresan ini hanya melukis pada piksel lapisan, bukan pada topengnya. editText mengubah lapisan teks; shapeLayer menambah lapisan bentuk yang boleh disunting",
+  "07a5a5a78069e4d5": "putar, padam, susun semula, nomborkan dan bubuh tera air pada pages",
+  "c7c665413ae846f8": "tera air pada halaman"
 }

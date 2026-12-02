@@ -1022,6 +1022,8 @@ export const en = {
   'Distribute H': 'Distribute H',
   'Distribute vertically': 'Distribute vertically',
   'Distribute V': 'Distribute V',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': 'Layer order',
   Transform: 'Transform',
   Rotate: 'Rotate',
@@ -3389,6 +3391,12 @@ export const en = {
   'Country or region|globe place type': 'Country or region|globe place type',
   'Continent|globe place type': 'Continent|globe place type',
   'Ocean|globe place type': 'Ocean|globe place type',
+  // ── hand-drawn fills and the two-pass outline (docs/spec/editors/design-formatting.md)
+  sketch: 'sketch',
+  Hachure: 'Hachure',
+  'Cross-hatch': 'Cross-hatch',
+  Roughness: 'Roughness',
+  'Hand-drawn, two passes': 'Hand-drawn, two passes',
 }
 
 export type MessageKey = keyof typeof en

@@ -307,5 +307,22 @@
   "e1f2ba5be802751e": "出力する.wavのパス",
   "bc907e3b57d92567": "読み上げ速度の倍率。0.5～2（既定は1）",
   "fd994ac3fb561773": "読み上げるテキスト",
-  "a275796028d84060": "音声ID。既定では指定言語の先頭の音声を使います"
+  "a275796028d84060": "音声ID。既定では指定言語の先頭の音声を使います",
+  "b41939fba69c4fcc": "design、deck、site、app、video（書き出しとプレゼンテーションの方法を決定。既定値はdesign）。作成時はwebsiteをsiteの別名として使えます。",
+  "32f1a564793419e5": "GladOfficeの画像ライブラリからテーマに合う既存の画像を探します。検索語はどの言語でも指定できます。ID、説明、種類（写真、イラスト、切り抜き）、サイズ、aspect、ローカルパスを返します。slides_applyでaddPicture操作のbytesフィールドにパスを渡すか、design_applyで画像のsrcにパスまたはIDを指定します。",
+  "d9b547a5d9a29d68": "フレームの幅と高さの比（1.5、16:9）：この比率を優先",
+  "7a93c4ff8bc27f93": "texture、pattern、graphic、decoration、logo（ロゴとアイコン）、anyのいずれか。既定では被写体のある画像を検索",
+  "525961c19e35035f": "最大件数を1～20で指定（既定値は8）",
+  "e7ecdf6724883fc0": "横長、縦長、正方形のいずれかの画像だけ",
+  "0964683d0153d797": "各結果のサムネイルを一覧表示（detail.previews。MCPでは画像として添付）",
+  "afe7ad3602aa4077": "画像に写っているもの。どの言語でも指定可能",
+  "24dd89d9c3db77e6": "テンプレートカタログを検索します（どの言語でも指定可能）。ID、名前、category、サイズ、ページ数、タグを返します。最初の結果にはページの役割も含まれます。",
+  "0f05e7cfb683eb0f": "カタログ内の指定されたcategoryだけ",
+  "9570f11bd16dbbc9": "deck、design、site、app、videoのいずれか",
+  "a2af18202216aa5b": "トピック、スタイル、文書の種類。どの言語でも指定できます（カテゴリを指定しない場合は必須）",
+  "3a435207e222aff0": "操作リファレンスです。queryを設定して分野を横断する操作やguideのトピックを検索し、返されたguide(domain, topic)を呼び出してください。guide()は分野、guide(domain)はグループと操作を一覧表示します。topicを指定すると、フィールド、注意点、例を表示します。guide(\"viewers\")はファイル閲覧ツールの一覧です。guide(\"slides\", \"design\")は段階的なプレゼンテーション作成の手順、guide(\"slides\", \"spec\")はアウトラインとページ仕様の形式です（deck_startは両方を返します）。guide(\"design\", \"design\")は完全なdesign guideです。gladoffice://guide/*リソースも利用できます。",
+  "4894dcdb30b357f1": "分野を横断して操作とguideのトピックを検索",
+  "4bedfbc1df7aecb5": "グループ名または操作名。スライド用：design | spec。デザイン用：design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
+  "f2a9d6241505da97": ".gladmusicの楽譜を、guide(\"music\")に記載の操作をまとめて実行して編集します。先にguide(\"music\", <group>)で各操作のフィールドを確認してください。操作は、対応する*_readツールに表示されるIDやインデックスを対象にします。detail.checkはチェッカーの検出件数です。importScoreには新しい出力パスが必要です。",
+  "49ccca92e13eb6f0": "apply, conform apply：元のファイルを上書きせず、このパスに書き出す（importScoreにはoutまたはforceが必要）"
 }

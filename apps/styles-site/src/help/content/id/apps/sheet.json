@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "Asisten AI",
-      "text": "Setelah Anda menambahkan kunci penyedia AI sendiri, Periksa dengan AI dan Analisis dengan AI muncul di tab Beranda, dan Terjemahkan muncul di tab Tinjau. Asisten atau agen yang Anda hubungkan melalui MCP atau baris perintah juga dapat mengatur interval sumbu bagan, memindahkan seri data ke sumbu sekunder, atau menambahkan garis tren linear."
+      "text": "Setelah Anda menambahkan kunci penyedia AI sendiri, tombol AI pada bilah atas membuka asisten yang menyediakan Periksa dengan AI dan Analisis dengan AI, sedangkan Terjemahkan ada di tab Tinjau. Asisten atau agen yang Anda hubungkan melalui MCP atau baris perintah juga dapat mengatur interval sumbu bagan, memindahkan seri data ke sumbu sekunder, atau menambahkan garis tren linear."
     },
     {
       "glyph": "image-off",

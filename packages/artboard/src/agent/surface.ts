@@ -58,6 +58,7 @@ import { DESIGN_GUIDE } from './design-guide'
 import { DESIGN_RULES } from './design-rules'
 import { buildDesign, restyle } from './generate'
 import { measureText } from './measure-text'
+import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
 import { fitScriptFonts } from './script-fonts'
 import { imageTarget, locate, type OpContext, type ResolvedAudio } from './op-common'
 import { needsPictures } from './picture-ops'
@@ -746,6 +747,11 @@ export function createArtboardAgentSurface(
             frame = hit
           }
           if (!query && !frame) return rejected({ error: 'give query or id' }, 'Rejected')
+          // a type (photo, 3d, illustration…) filters a query search (IMAGES.md §12)
+          const type = input.type === undefined ? undefined : String(input.type)
+          if (type !== undefined && !(PICTURE_TYPES as readonly string[]).includes(type))
+            return rejected({ error: `type is one of ${PICTURE_TYPES.join(', ')}` }, 'Rejected')
+          if (type && !query) return rejected({ error: 'type needs a query' }, 'Rejected')
           const exclude = picturesShown(doc)
           let hits: unknown[]
           if (query)
@@ -754,6 +760,7 @@ export function createArtboardAgentSurface(
               lang: locale.current,
               exclude,
               ...(frame ? { slot: { width: frame.el.width, height: frame.el.height } } : {}),
+              ...(type ? { type } : {}),
             })
           else {
             // ranked for the frame as Replace › Suggested ranks them
@@ -919,7 +926,12 @@ export function createArtboardAgentSurface(
           if (input.snapshot === true) snapshots.set(run.id, store.documentNow)
           // the document before the run's first change is the user's too
           const first = runs.get(run.id)?.first ?? store.documentNow
-          return designCheck(store.documentNow, input, pageTexts(first).join('\n'))
+          return designCheck(
+            store.documentNow,
+            input,
+            pageTexts(first).join('\n'),
+            store.designService ?? undefined,
+          )
         }
         case 'design_apply': {
           if (!Array.isArray(input.ops) || !input.ops.length)

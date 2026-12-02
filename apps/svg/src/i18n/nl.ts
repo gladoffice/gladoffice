@@ -720,7 +720,7 @@ export default {
   'agent.unchanged': 'Er is niets in de tekening gewijzigd',
   'agent.read': 'Tekening gelezen',
   'agent.readGuide': 'Handleiding gelezen',
-  'agent.traced': 'Afbeelding overgetrokken (vormen: {count})',
+  'agent.traced': 'Afbeelding overgetrokken tot {count} vormen',
   'agent.foundAssets': 'SVG-assets gevonden ({count})',
   'agent.insertedAsset': 'SVG-asset ingevoegd',
   'io.lottie.effectsIgnored':

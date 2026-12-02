@@ -31,9 +31,9 @@ export function mainCheckoutParent() {
 }
 
 /**
- * Files under `dirs` whose name matches `pattern`, sorted, capped at CORPUS_LIMIT. Symlinks are
- * never followed. A `word-pdf` folder below a directory is skipped: those are Word's PDFs of
- * corpus files (fixtures/corpus/README.md), not test input of the sweeps.
+ * Files under `dirs` whose name matches `pattern`, sorted and capped at CORPUS_LIMIT.
+ * Follow links to individual files in a sample. Skip linked directories and word-pdf
+ * folders (Word's reference PDFs, see fixtures/corpus/README.md).
  */
 export function corpusFiles(pattern, dirs = corpusDirs) {
   const out = []
@@ -49,9 +49,14 @@ export function corpusFiles(pattern, dirs = corpusDirs) {
       if (entry.isDirectory() && entry.name === 'word-pdf') continue
       if (entry.isDirectory()) walk(path)
       // ._name (macOS resource forks) and ~$name (Office lock files) are not documents
-      else if (entry.isFile() && pattern.test(entry.name) && !/^(\._|~\$)/.test(entry.name)) {
+      else if (
+        (entry.isFile() || entry.isSymbolicLink()) &&
+        pattern.test(entry.name) &&
+        !/^(\._|~\$)/.test(entry.name)
+      ) {
         try {
-          if (statSync(path).size > 0) out.push(path)
+          const stat = statSync(path)
+          if (stat.isFile() && stat.size > 0) out.push(path)
         } catch {
           // unreadable
         }

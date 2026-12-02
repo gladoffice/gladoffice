@@ -307,5 +307,22 @@
   "e1f2ba5be802751e": "caminho do arquivo .wav",
   "bc907e3b57d92567": "de 0.5 a 2 (padrão: 1)",
   "fd994ac3fb561773": "texto a pronunciar",
-  "a275796028d84060": "ID da voz (padrão: primeira voz do idioma)"
+  "a275796028d84060": "ID da voz (padrão: primeira voz do idioma)",
+  "b41939fba69c4fcc": "design, deck, site, app, video (define a exportação e o modo de apresentação; padrão: design). Em create, website é um alias de site.",
+  "32f1a564793419e5": "Encontra imagens reais na biblioteca de imagens do GladOffice para um tema em qualquer idioma: ID, descrição, tipo (foto, ilustração, recorte), tamanho, aspect e caminho local. Passe o caminho para o campo de bytes de addPicture em slides_apply, ou o caminho ou ID como src da imagem em design_apply.",
+  "d9b547a5d9a29d68": "proporção largura/altura do quadro (1.5, 16:9): prioriza esse formato",
+  "7a93c4ff8bc27f93": "texture, pattern, graphic, decoration, logo (logotipos e ícones) ou any; padrão: imagens de um tema",
+  "525961c19e35035f": "número máximo de resultados, de 1 a 20 (padrão: 8)",
+  "e7ecdf6724883fc0": "somente imagens horizontais, verticais ou quadradas",
+  "0964683d0153d797": "lista a miniatura de cada resultado (detail.previews; MCP anexa as miniaturas como imagens)",
+  "afe7ad3602aa4077": "o que a imagem mostra, em qualquer idioma",
+  "24dd89d9c3db77e6": "Busca no catálogo de modelos (em qualquer idioma): IDs, nome, category, tamanho, páginas e tags; o primeiro resultado inclui as funções das páginas.",
+  "0f05e7cfb683eb0f": "somente a categoria category especificada no catálogo",
+  "9570f11bd16dbbc9": "as opções são deck, design, site, app ou video",
+  "a2af18202216aa5b": "um tema, estilo ou tipo de documento, em qualquer idioma (obrigatório se a categoria não for informada)",
+  "3a435207e222aff0": "Referência de operações: defina query para buscar operações e tópicos de guide em todos os domínios e, em seguida, use a chamada guide(domain, topic) retornada. guide() lista domínios; guide(domain) lista grupos e operações; topic mostra os campos, as notas e os exemplos. guide(\"viewers\") lista os leitores de arquivos. guide(\"slides\", \"design\") descreve a criação de apresentações em etapas; guide(\"slides\", \"spec\"), o formato do esboço e da especificação das páginas (deck_start retorna os dois); guide(\"design\", \"design\") é o design guide completo. Consulte também os recursos gladoffice://guide/*.",
+  "4894dcdb30b357f1": "Busca operações e tópicos de guide em todos os domínios",
+  "4bedfbc1df7aecb5": "um grupo ou nome de operação; para slides: design | spec; para design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
+  "f2a9d6241505da97": "Edita uma partitura .gladmusic com um lote de operações listadas em guide(\"music\"). Consulte guide(\"music\", <group>) antes para saber os campos. As operações usam os IDs e índices fornecidos pela ferramenta *_read correspondente. detail.check contabiliza os resultados da verificação. importScore exige um novo caminho de saída.",
+  "49ccca92e13eb6f0": "apply, conform apply: grava aqui em vez de alterar o arquivo de origem (importScore exige out ou force)"
 }

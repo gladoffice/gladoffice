@@ -1277,8 +1277,11 @@ editors/design-styles.md, Library pictures), all kinds, through a **library brow
     Latin-script language after a Latin miss; IMAGES.md §12, Searching). Only the subject
     and style names shown stay in the interface language and English (`with a German
 interface the picture browser finds pictures for a Chinese and a Spanish word`);
-  - four filters: **Kind** (Pictures, Textures, Patterns, Graphics, Decorations, Logos and
-    icons; all at the start), **Orientation** (Landscape, Portrait, Square), a row of
+  - five filters: **Kind** (Pictures, Textures, Patterns, Graphics, Decorations, Logos and
+    icons; all at the start), **Orientation** (Landscape, Portrait, Square), **Type** (Any,
+    Photo, 3D render, Illustration (all) with Painted, Drawn, Print, Vector and Collage
+    indented under it, Texture & pattern: IMAGES.md §12, Type filter; the library address's
+    `type`), a row of
     twelve **colour** swatches (red, orange, yellow, green, teal, blue, purple, pink,
     brown, black, white, grey) and a **Transparent background** toggle (cut-outs);
   - the 14 subject groups as chips: a click searches that subject. There is no style

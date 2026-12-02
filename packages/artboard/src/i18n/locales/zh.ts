@@ -562,6 +562,8 @@ export default {
   'Distribute H': '水平分布',
   'Distribute vertically': '垂直分布',
   'Distribute V': '垂直分布',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': '图层顺序',
   Transform: '变换',
   Rotate: '旋转',
@@ -3240,4 +3242,10 @@ export default {
   'Country or region|globe place type': '国家或地区',
   'Continent|globe place type': '大洲',
   'Ocean|globe place type': '海洋',
+  // ── hand-drawn fills and the two-pass outline (English until translated)
+  sketch: 'sketch',
+  Hachure: 'Hachure',
+  'Cross-hatch': 'Cross-hatch',
+  Roughness: 'Roughness',
+  'Hand-drawn, two passes': 'Hand-drawn, two passes',
 } satisfies Record<keyof typeof en, string>

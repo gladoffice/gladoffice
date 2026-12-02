@@ -565,6 +565,8 @@ export default {
   'Distribute H': 'פיזור אופקי',
   'Distribute vertically': 'פיזור אנכי',
   'Distribute V': 'פיזור אנכי',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': 'סדר שכבות',
   Transform: 'התמרה',
   Rotate: 'סיבוב',
@@ -3285,4 +3287,10 @@ export default {
   'Country or region|globe place type': 'מדינה או אזור',
   'Continent|globe place type': 'יבשת',
   'Ocean|globe place type': 'אוקיינוס',
+  // ── hand-drawn fills and the two-pass outline (English until translated)
+  sketch: 'sketch',
+  Hachure: 'Hachure',
+  'Cross-hatch': 'Cross-hatch',
+  Roughness: 'Roughness',
+  'Hand-drawn, two passes': 'Hand-drawn, two passes',
 } satisfies Record<keyof typeof en, string>

@@ -564,6 +564,8 @@ export default {
   'Distribute H': 'กระจายแนวนอน',
   'Distribute vertically': 'กระจายในแนวตั้ง',
   'Distribute V': 'กระจายแนวตั้ง',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': 'ลำดับเลเยอร์',
   Transform: 'แปลงรูปทรง',
   Rotate: 'หมุน',
@@ -3308,4 +3310,10 @@ export default {
   'Country or region|globe place type': 'ประเทศหรือภูมิภาค',
   'Continent|globe place type': 'ทวีป',
   'Ocean|globe place type': 'มหาสมุทร',
+  // ── hand-drawn fills and the two-pass outline (English until translated)
+  sketch: 'sketch',
+  Hachure: 'Hachure',
+  'Cross-hatch': 'Cross-hatch',
+  Roughness: 'Roughness',
+  'Hand-drawn, two passes': 'Hand-drawn, two passes',
 } satisfies Record<keyof typeof en, string>

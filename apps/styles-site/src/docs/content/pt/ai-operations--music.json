@@ -49,5 +49,6 @@
   "7dcdf991351f1daa": "Reverberação principal (reverb), saturação, ganho, limitador (limiter) com saturação suave e compressão leve (compression).",
   "ae2678b4e384c0a5": "Andamento, tonalidade ou fórmula de compasso. Os compassos são preenchidos novamente conforme a nova duração.",
   "cb7a2b9067ab6544": "Título e compositor (composer).",
-  "010cb96d7a13ebfb": "Transpõe a peça inteira: todas as notas das faixas de notas (exceto vozes de bateria), todas as cifras e todas as tonalidades."
+  "010cb96d7a13ebfb": "Transpõe a peça inteira: todas as notas das faixas de notas (exceto vozes de bateria), todas as cifras e todas as tonalidades.",
+  "2183c28a08895f9b": "Substitui a partitura por um único arquivo MusicXML, MXL, MIDI ou ABC (até 16 MiB). Envie apenas esta operação."
 }

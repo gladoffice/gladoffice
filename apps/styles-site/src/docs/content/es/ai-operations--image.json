@@ -70,5 +70,15 @@
   "013ae8fa0c12526a": "Inserta una copia del fotograma, con su duración, justo después (after) del original. La copia pasa a ser la capa activa y recibe las siguientes operaciones de pintura.",
   "144c23b04fca876e": "Conserva el último fotograma (frame).",
   "7dc543e68a1e1bad": "Define el número de reproducciones (plays) de la animación.",
-  "18bb01c4bc50671d": "Disuelve el grupo Frames. Los fotogramas se conservan como capas normales; la imagen deja de ser una animación."
+  "18bb01c4bc50671d": "Disuelve el grupo Frames. Los fotogramas se conservan como capas normales; la imagen deja de ser una animación.",
+  "a7ab3aa1d059a8f3": "aplicar un ajuste a los píxeles, añadir una capa de ajuste o modificar su configuración",
+  "0ed739fd14bbe9b4": "añadir, duplicar, eliminar, renombrar y reordenar capas; visibilidad, opacidad, modo de fusión, grupo, máscara, combinación, capa activa y estilo de capa; mover y transformar píxeles; capa mediante copia y eliminación de la selección",
+  "9fc2c5b94064f739": "relleno, degradado, forma, texto; trazos de pincel, borrador y dedo a lo largo de puntos. Modifican los píxeles de la capa, nunca los de su máscara. editText modifica una capa de texto; shapeLayer añade una capa de forma editable",
+  "593ded1325338a29": "Ajusta los píxeles de la selección. asLayer añade una capa de ajuste. Seleccionen como destino una capa con este ajuste para cambiar su configuración y mantener los valores omitidos",
+  "42104b2c7a9cc30e": "Capa mediante copia: copia los píxeles seleccionados de la capa (todos si no hay selección) a una nueva capa activa por encima. Aplicar después deleteSelected a la capa de origen equivale a una capa mediante corte",
+  "773764f487e2e5a8": "Eliminar: vuelve transparentes los píxeles seleccionados de la capa (en parte si la selección tiene bordes suaves). Requiere una selección (selectAll para toda la capa)",
+  "1a79ebffad11ac7d": "Rectángulo o elipse con relleno dibujados sobre los píxeles de la capa, nunca en su máscara. shapeLayer crea en su lugar una forma editable de cualquier tipo",
+  "0cb1e86fa605d5e7": "Edita el texto, el origen o el estilo de una capa de texto existente. El texto nuevo usa el estilo base y los campos indicados. Si solo cambia el estilo, se conservan los demás atributos de estilo de cada tramo de texto. Requiere el motor de texto del navegador (aplicación GladOffice)",
+  "a6b6c47091d96aef": "Capa de forma editable por encima de la activa, como con las herramientas de formas: un cuadro (x, y, width, height) para rectangle, roundedRectangle, ellipse, polygon o star; from y to para line y arrow (la punta va en to)",
+  "30bbd48112c9e8d6": "Añade en una capa nueva una imagen de la biblioteca (un nombre de picture_search) o, en la aplicación, una imagen adjunta por el usuario (nombre \"attachment:<index>\"). Reduce la imagen para que quepa y la centra. Requiere la biblioteca de imágenes de GladOffice (la aplicación)"
 }

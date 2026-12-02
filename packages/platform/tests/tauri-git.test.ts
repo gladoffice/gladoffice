@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The desktop app's git folders over its commands (docs/spec/git-folder.md, Code).
 import { expect, it } from 'vitest'
+import { tauriPlatformOptions } from '../src/tauri'
 import { tauriGitFolder, unframeFiles } from '../src/tauri-git'
 
 const frame = (files: [string, string][]) => {
@@ -54,4 +55,32 @@ it('a version comes back as its files, a single file under the empty name', asyn
     ['git_set_note', { path: '/w/a.svg', version: 'c0ffee', note: 'Sent' }],
     ['git_read', { path: '/w/a.svg', version: 'c0ffee', entries: null }],
   ])
+})
+
+it('the desktop platform loads the git-folder calls on first use and forwards them', async () => {
+  const calls: unknown[][] = []
+  ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = {
+    async invoke(command: string, args: unknown, options?: { headers?: Record<string, string> }) {
+      calls.push(options?.headers ? [command, args, options.headers] : [command, args])
+      return (command === 'git_folders' ? ['/w'] : null) as unknown
+    },
+    transformCallback: () => 0,
+  }
+  try {
+    const git = tauriPlatformOptions().gitFolder!
+    // every call the native host has, none more
+    expect(Object.keys(git).sort()).toEqual(
+      Object.keys(tauriGitFolder(async <T>() => null as T)).sort(),
+    )
+    expect(await git.folders()).toEqual(['/w'])
+    await git.commit('/w/a.svg', 'Start')
+    expect(await git.folderOf('/w/a.svg')).toBeNull()
+    expect(calls).toEqual([
+      ['git_folders', undefined],
+      ['git_commit', new Uint8Array(), { path: '%2Fw%2Fa.svg', message: 'Start' }],
+      ['git_folder_of', { path: '/w/a.svg' }],
+    ])
+  } finally {
+    delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__
+  }
 })

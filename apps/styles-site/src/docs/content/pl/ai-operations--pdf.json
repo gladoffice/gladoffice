@@ -10,5 +10,11 @@
   "793430243e0dbb04": "Zmienia kolejność wszystkich stron według pełnej permutacji ich numerów liczonych od 1.",
   "86d743d912db4a9a": "Wstawia strony (pages) z innego pliku PDF do bieżącego pliku PDF, jak polecenie „Wstaw strony (pages) z pliku (file)”. after = 0 wstawia przed stroną 1, a after równe liczbie stron dołącza je na końcu (scalenie). pages wybiera strony (pages, numeracja od 1) z drugiego pliku PDF w podanej kolejności; po pominięciu wstawiane są wszystkie strony (pages).",
   "5abc3540689e4052": "Kopiuje wymienione strony (pages) w podanej kolejności do jednego nowego pliku PDF, zapisanego jako <name>-pages.pdf obok pliku wyjściowego. Sam plik PDF pozostaje bez zmian; jeśli mają zostać przeniesione, strony (pages) trzeba usunąć oddzielnie.",
-  "e3b17e326b024a3c": "Dzieli PDF na nowe pliki (maksymalnie 20) zapisywane jako <name>-<first>-<last>.pdf obok pliku wyjściowego: po każdych N stronach (every) lub według jawnie podanych zakresów (ranges, numeracja od 1). Sam plik PDF pozostaje bez zmian."
+  "e3b17e326b024a3c": "Dzieli PDF na nowe pliki (maksymalnie 20) zapisywane jako <name>-<first>-<last>.pdf obok pliku wyjściowego: po każdych N stronach (every) lub według jawnie podanych zakresów (ranges, numeracja od 1). Sam plik PDF pozostaje bez zmian.",
+  "07a5a5a78069e4d5": "obracaj, usuwaj, zmieniaj kolejność, używaj number do numeracji i dodawaj znaki wodne do pages",
+  "c7c665413ae846f8": "znaki wodne na stronach",
+  "1f2d131dc1e74e72": "Pomiń `pages`, aby ponumerować wszystkie strony (number). Pierwsza wybrana strona otrzymuje wartość `start`, domyślnie 1. Położenie określa się względem każdej strony tak, jak jest ona wyświetlana.",
+  "9b1cc160a525949b": "Pomiń `pages`, aby umieścić znak wodny na wszystkich stronach (pages). Znak wodny mieści się w widocznym obszarze każdej strony. Jeśli nie da się narysować tekstu, operacja wskaże nieobsługiwane znaki.",
+  "3d65b6d59f9334db": "Skopiuj wymienione pages w podanej kolejności. W partiach zawierających wyłącznie wyodrębnianie `--out out/last.pdf` określa katalog i nazwę bazową. Rzeczywisty plik to `out/last-pages.pdf`; jego ścieżkę odczytasz z `detail.outputs[0].path`.",
+  "b0aacedb36e00745": "Dodaj tekstowy znak wodny do jawnie wskazanych stron (pages), numerowanych od jednego."
 }

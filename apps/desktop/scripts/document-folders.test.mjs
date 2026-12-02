@@ -20,9 +20,13 @@ test('macOS declares the three document folders as packages', () => {
     extension: extension.exec(type)?.[1],
     package: /<string>com\.apple\.package<\/string>/.test(type),
   }))
+  // each format also declares its ZIP form as data (file-associations.test.mjs)
   assert.deepEqual(declared, [
     { extension: 'glad', package: true },
+    { extension: 'glad', package: false },
     { extension: 'gladdoc', package: true },
+    { extension: 'gladdoc', package: false },
     { extension: 'gladsheet', package: true },
+    { extension: 'gladsheet', package: false },
   ])
 })

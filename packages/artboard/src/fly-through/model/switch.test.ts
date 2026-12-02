@@ -93,7 +93,8 @@ it('the 3D model element and the 3D object are offered in Slides with FEATURE_3D
   // the AI adds 3D models
   expect(designOpCatalogBody().ops.map((o) => o.op)).toContain('addModel3d')
   const apply = artboardTools().common.find((c) => c.tool.name === 'design_apply')!.tool
-  expect(JSON.stringify(apply.inputSchema)).toContain('addModel3d')
+  // design_apply names its ops in its description by guide topic (no op enum)
+  expect(apply.description).toContain('addModel3d')
   expect(DESIGN_ELEMENT_FIELDS.join('\n')).toContain('addModel3d')
   open('deck')
   const out = applyDesignOps(editor.doc, [{ op: 'addModel3d', page: 1, src: CUBE_SRC }])

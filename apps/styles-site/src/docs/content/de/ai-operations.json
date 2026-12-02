@@ -64,5 +64,12 @@
   "c106df5220eec238": "Dauer, Bilder pro Sekunde, Schlüsselbilder und Interpolationskurven.",
   "abc33f3eaa8c7d3c": "Knochen, daran befestigte Teile und inverse Kinematik.",
   "f529f2ea6b7d6142": "Größe und Hintergrund der Zeichenfläche.",
-  "4a605fe8926a847e": "Zeilenbereiche, exakter Text und Diffs im vereinheitlichten Format."
+  "4a605fe8926a847e": "Zeilenbereiche, exakter Text und Diffs im vereinheitlichten Format.",
+  "2828c40b4455badb": "automatisches Layout (layout) und Umbruchpunkte (Websites, Apps)",
+  "00424a6f8a033ed9": "eine Seite pro Zeile",
+  "a7ab3aa1d059a8f3": "Pixel anpassen, eine Einstellungsebene hinzufügen oder deren Einstellungen bearbeiten",
+  "0ed739fd14bbe9b4": "Ebenen hinzufügen, duplizieren, löschen, umbenennen und neu anordnen; Sichtbarkeit, Deckkraft, Mischmodus, Gruppe, Maske, Zusammenführen, aktive Ebene, Ebenenstil; Pixel verschieben und transformieren; Ebene durch Kopie, Auswahl löschen",
+  "9fc2c5b94064f739": "Füllung, Verlauf, Form, Text; Pinsel-, Radiergummi- und Wischstriche entlang von Punkten. Sie bearbeiten nur die Pixel der Ebene, nie ihre Maske. editText ändert eine Textebene; shapeLayer fügt eine bearbeitbare Formebene hinzu",
+  "07a5a5a78069e4d5": "Seiten (pages) drehen, löschen, neu anordnen, nummerieren oder mit Wasserzeichen versehen",
+  "c7c665413ae846f8": "Wasserzeichen auf Seiten"
 }

@@ -64,5 +64,12 @@
   "c106df5220eec238": "duração, quadros por segundo, quadros-chave e curvas de interpolação",
   "abc33f3eaa8c7d3c": "ossos, partes vinculadas e cinemática inversa",
   "f529f2ea6b7d6142": "tamanho e fundo da prancheta",
-  "4a605fe8926a847e": "intervalos de linhas, texto exato e diferenças no formato unificado"
+  "4a605fe8926a847e": "intervalos de linhas, texto exato e diferenças no formato unificado",
+  "2828c40b4455badb": "layout automático e pontos de quebra (sites e aplicativos)",
+  "00424a6f8a033ed9": "uma página por linha",
+  "a7ab3aa1d059a8f3": "aplica um ajuste aos pixels, adiciona uma camada de ajuste ou edita suas configurações",
+  "0ed739fd14bbe9b4": "adiciona, duplica, exclui, renomeia e reordena camadas; controla visibilidade, opacidade, modo de mesclagem, grupos, máscaras, mesclagem, camada ativa e estilo de camada; move e transforma pixels, cria camada por cópia ou exclui os pixels selecionados",
+  "9fc2c5b94064f739": "preenchimento, gradiente, forma e texto; traços de pincel, borracha e esfuminho ao longo de pontos; eles pintam os pixels da camada, nunca a máscara. editText altera uma camada de texto; shapeLayer adiciona uma camada de forma editável",
+  "07a5a5a78069e4d5": "pages: gira, exclui, reordena, numera e aplica marcas d’água às páginas",
+  "c7c665413ae846f8": "marcas d’água nas páginas"
 }

@@ -36,6 +36,7 @@ test('desktop CI runs script regressions and full locked native tests before bun
     'native-notices.test.mjs',
     'ci.test.mjs',
     'app-web.test.mjs',
+    'file-associations.test.mjs',
   ])
     assert.ok(scripts.includes(`apps/desktop/scripts/${file}`))
   assert.match(scripts, /run: node --test /)

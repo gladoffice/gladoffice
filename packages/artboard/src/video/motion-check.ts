@@ -23,6 +23,7 @@ import { BLURRED_TRANSITIONS, MOTION_LIMITS as L, type MotionFinding } from './m
 import { beatFindings, entering, stepFindings } from './motion-steps'
 import { subjectChecks } from './motion-subject'
 import { framingChecks } from './motion-frame'
+import { jumpFindings } from './motion-jump'
 
 export type { MotionFinding, MotionCheckId } from './motion-limits'
 export { MOTION_CHECK_IDS, MOTION_LIMITS } from './motion-limits'
@@ -320,6 +321,7 @@ export function motionCheck(
       ...movers(film, scene),
       ...pictureFindings(film, scene, opts),
       ...cutoutTravel(film, scene),
+      ...jumpFindings(film, scene),
     )
   }
   findings.push(...stepFindings(film), ...beatFindings(film, doc, opts.tempo))

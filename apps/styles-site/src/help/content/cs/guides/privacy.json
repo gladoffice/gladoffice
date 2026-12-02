@@ -1,0 +1,82 @@
+{
+  "title": "Co GladOffice odesílá a ukládá ve vašem zařízení | GladOffice",
+  "description": "Zjistěte, jaké požadavky a kdy GladOffice odesílá, co ukládá v prohlížeči nebo počítačové aplikaci a kterým tlačítkem jednotlivá data odstraníte.",
+  "h1": "Co GladOffice odesílá a ukládá",
+  "lead": "Jaké požadavky GladOffice odesílá a kdy, co ukládá ve vašem zařízení a jak jednotlivá data odstranit. Samotné zásady najdete na [stránce o ochraně soukromí](/privacy).",
+  "glyph": "shield-check",
+  "sections": [
+    {
+      "h2": "Požadavky, které GladOffice odesílá",
+      "list": [
+        {
+          "text": "Vlastní soubory: aplikace z gladoffice.com a písma, šablony, obrázky a hudba z knihoven na vlastních webech služby GladOffice pod doménou gladoffice.com. Každý soubor se stáhne při prvním použití."
+        },
+        {
+          "text": "Převaděč dokumentů, data pro rozpoznávání textu, modely pro odstraňování pozadí a objektů a hlasy pro převod textu na řeč se z vlastního webu GladOffice stahují při prvním použití. Nestahují se, pokud je už obsahuje plná webová aplikace nebo počítačová aplikace."
+        },
+        {
+          "text": "S vaším poskytovatelem AI aplikace komunikuje jen způsobem popsaným v průvodci [Nastavení AI](guides/ai)."
+        },
+        {
+          "text": "Vložený obsah, který sami přidáte v aplikaci Design, Weby a aplikace nebo Prezentace, například video nebo mapu, aplikace načte z původního webu až po kliknutí na **Náhled**. Exportovaný web ho načítá běžným způsobem."
+        },
+        {
+          "text": "Obrázky z jiných webů, na které dokument odkazuje, se nenačítají. Místo nich se zobrazí zástupný prvek nebo odkaz."
+        },
+        {
+          "text": "Při podepisování souboru PDF s časovým razítkem se na vámi určený server pro časová razítka odešle jen otisk podpisu."
+        },
+        {
+          "text": "Počítačová aplikace zhruba jednou denně ověřuje na GitHubu, zda je k dispozici nová verze. Odesílá přitom jen číslo své verze. Kontrolu můžete vypnout v části **Aktualizace a úložiště**."
+        },
+        {
+          "text": "Pokud dojde k chybě, tlačítko **Nahlásit na GitHubu** otevře na nové kartě předvyplněný formulář hlášení a zkopíruje stejný text. V hlášení je verze aplikace, prohlížeč, jazyk a chyba. Nikdy neobsahuje obsah dokumentů, názvy souborů ani klíče. Nic se neodešle, dokud hlášení na GitHubu neodešlete."
+        },
+        {
+          "text": "Když použijete místního agenta nebo zkopírovaný pokyn, váš agent nebo nástroj AI komunikuje se svým poskytovatelem podle podmínek tohoto poskytovatele. GladOffice tuto komunikaci nevidí."
+        }
+      ]
+    },
+    {
+      "h2": "Co zůstává ve vašem zařízení",
+      "paragraphs": [
+        "V prohlížeči jsou všechna tato data v úložišti webu ve vašem profilu prohlížeče. S jinými zařízeními se nic nesynchronizuje. Počítačová aplikace data ukládá do vlastních datových složek. Pokud si má zapamatovat klíč AI, uloží ho do systémové klíčenky."
+      ],
+      "list": [
+        {
+          "text": "Kopie každého souboru, který otevřete, abyste ho mohli znovu otevřít ze seznamu **Poslední soubory** na domovské stránce."
+        },
+        {
+          "text": "Kopie pro obnovení neuložených změn, dokud změny neuložíte nebo nezahodíte, a uložené verze, které uchovává **Historie verzí**."
+        },
+        {
+          "text": "Vaše nastavení, rozložení domovské stránky, motiv, jazyk a předvolby jednotlivých aplikací. Klíč AI se ukládá jen tehdy, pokud jste zvolili jeho zapamatování."
+        },
+        {
+          "text": "Stažené soubory aplikací, písma, šablony, obrázky a modely, aby je bylo možné používat bez připojení."
+        }
+      ]
+    },
+    {
+      "h2": "Jak data odstranit",
+      "list": [
+        {
+          "text": "Tlačítko pro odebrání vedle souboru na domovské stránce jej odebere ze seznamu posledních souborů. Tlačítko **Vymazat historii** odebere všechny položky kromě souborů označených hvězdičkou a souborů zobrazených na otevřených kartách. Samotné soubory se nezmění."
+        },
+        {
+          "text": "V části **Stahování a úložiště** vidíte, kolik místa GladOffice zabírá. Zvlášť se zobrazuje místo pro aplikaci, pro šablony a písma a pro soubory nástrojů. Tlačítko **Vymazat soubory stažené pro práci offline** odstraní soubory stažené pro použití bez připojení. Při příštím použití se znovu stáhnou. Vaše dokumenty, nastavení a klíče AI zůstanou zachovány."
+        },
+        {
+          "text": "Tlačítko **Vymazat všechna data…** po potvrzení odstraní také nastavení, seznam posledních souborů, klíče AI a kopie pro obnovení neuložených dokumentů. Pokud jsou na některé kartě neuložené změny, data se nevymažou, dokud změny neuložíte nebo kartu nezavřete. Souborů uložených v počítači se to netýká."
+        },
+        {
+          "text": "V počítačové aplikaci najdete stejná tlačítka v části **Aktualizace a úložiště**. Tlačítko **Vymazat všechna data…** zde také vypne místní agenty a odstraní klíč AI ze systémové klíčenky."
+        },
+        {
+          "text": "Po zavření soukromého okna se z něj nic neuchová."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/ai", "guides/getting-started", "guides/troubleshooting"]
+}

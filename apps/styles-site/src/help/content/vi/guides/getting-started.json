@@ -1,0 +1,99 @@
+{
+  "title": "Bắt đầu: tệp, cách lưu và sử dụng ngoại tuyến | GladOffice",
+  "description": "Cách tạo hoặc mở tài liệu trong GladOffice, cách trình duyệt lưu và giữ bản sao khôi phục, và cách thiết lập để sử dụng khi không có kết nối.",
+  "h1": "Bắt đầu",
+  "lead": "Cách tạo hoặc mở tài liệu, cách lưu và xử lý thay đổi chưa lưu, và những gì cần thiết lập trước khi làm việc ngoại tuyến.",
+  "glyph": "rocket",
+  "sections": [
+    {
+      "h2": "Tạo hoặc mở tài liệu",
+      "list": [
+        {
+          "text": "Mỗi thẻ trên Trang chủ tạo một tài liệu mới trong ứng dụng tương ứng. Mở một địa chỉ như `gladoffice.com/new/doc` từ dấu trang hoặc liên kết cũng cho kết quả tương tự. Các đường dẫn cho `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` và `music` hoạt động theo cùng cách."
+        },
+        {
+          "text": "Bạn cũng có thể dùng tên định dạng trong địa chỉ: `/new/docx`, `/new/xlsx` và `/new/pptx` tạo tài liệu được gợi ý lưu ở định dạng tương ứng trong lần lưu đầu tiên. `/new/md` tạo tệp Markdown trong Mã và văn bản."
+        },
+        {
+          "text": "Mở tệp bằng Ctrl+O (⌘O trên Mac) hoặc thả tệp vào bất kỳ đâu trong cửa sổ. Tệp mở trong một thẻ riêng ở ứng dụng phù hợp với phần mở rộng của nó. Khi bạn ẩn tiêu đề Trang chủ, nút **+** sau dãy thẻ cũng mở tệp như vậy."
+        },
+        {
+          "text": "Ctrl+K (⌘K) mở **Lệnh**. Tại đây bạn có thể tạo tài liệu mới theo loại, Chuyển đổi hàng loạt, mở, lưu, chuyển thẻ, đổi chủ đề giao diện hoặc đổi ngôn ngữ. Trong Tài liệu và Bảng tính, Ctrl+K chèn liên kết. Trong Thiết kế, tổ hợp phím này mở các lệnh riêng của Thiết kế."
+        },
+        {
+          "text": "**Chuyển đổi hàng loạt**, thẻ cuối cùng trên Trang chủ, chuyển đổi nhiều tệp cùng lúc. Bạn có thể chọn cùng một định dạng cho mọi tệp hoặc định dạng riêng cho từng loại."
+        },
+        {
+          "text": "**Trình xem khác** trên Trang chủ liệt kê mười trình xem và **Hệ thập lục phân**, công cụ hiển thị dữ liệu theo byte của mọi loại tệp (**Mở tệp ở dạng thập lục phân**)."
+        },
+        {
+          "text": "Thư viện mẫu ưu tiên những mẫu mà nhiều người có thể cần. Mẫu dành cho một dịp sẽ lên cao hơn khi đến gần ngày đó: từ sáu tuần trước các dịp lớn như Giáng sinh, Tết Nguyên đán, Black Friday hoặc Diwali, từ hai tuần trước hầu hết các dịp khác và từ một tuần trước các ngày quốc tế hoặc ngày nâng cao nhận thức. Mẫu cho dịp chỉ được tổ chức ở một số khu vực sẽ lên ít hơn ở nơi khác, dựa vào ngôn ngữ trình duyệt. Việc sắp xếp diễn ra trong trình duyệt của bạn và không gửi dữ liệu đi."
+        },
+        {
+          "text": "Khi chưa nhập từ khóa, thư viện ảnh, thư viện tài nguyên SVG và thư viện hiệu ứng âm thanh hiển thị mọi mục theo từng danh mục. Trong mỗi danh mục, các mục được nhiều mẫu sử dụng nhất đứng đầu, sau đó đến các mục mới nhất. Khi tìm kiếm, các kết quả phù hợp nhất xuất hiện trước."
+        }
+      ]
+    },
+    {
+      "h2": "Lưu và thay đổi chưa lưu",
+      "list": [
+        {
+          "text": "**Lưu** (Ctrl+S, ⌘S trên Mac) ghi đè lên tệp đã mở nếu trình duyệt cho phép trang web ghi tệp, như Chrome và Edge trên máy tính. Trong các trình duyệt khác, Lưu tải xuống một bản sao mới và thông báo cho bạn. Nếu không mở được hộp thoại lưu, ứng dụng vẫn tải tệp xuống thay vì bỏ qua việc lưu."
+        },
+        {
+          "text": "Khi bạn ngừng gõ trong vài giây, các thay đổi chưa lưu được sao chép vào vùng lưu trữ của trang web trong trình duyệt. Sau khi gặp sự cố hoặc tải lại trang, các thẻ mở lại cùng những thay đổi đó. Nếu không có thẻ đang mở nào dùng một bản sao, chẳng hạn bản sao từ cửa sổ khác, ứng dụng sẽ hỏi một lần xem bạn muốn **Khôi phục** hay **Xóa**."
+        },
+        {
+          "text": "Khi đóng thẻ có thay đổi chưa lưu, ứng dụng hỏi bạn muốn lưu, bỏ thay đổi hay hủy việc đóng thẻ."
+        },
+        {
+          "text": "Menu Tệp của mọi trình chỉnh sửa đều có **Lịch sử phiên bản…**. Mỗi lần lưu, ứng dụng giữ một bản sao tài liệu trong trình duyệt này hoặc ứng dụng máy tính: 20 lần lưu gần nhất cho mỗi tài liệu và tối đa 200 MiB cho tất cả. Chọn phiên bản rồi nhấn **Xem trước** để mở trong thẻ mới bên cạnh tài liệu hoặc **Khôi phục** để mở lại phiên bản đó trong thẻ hiện tại ở trạng thái chưa lưu. Tệp không đổi cho đến khi bạn lưu. Trong [Tài liệu](apps/doc) và [PDF](apps/pdf), **So sánh với phiên bản hiện tại** cho biết những gì đã thay đổi kể từ lần lưu đó."
+        }
+      ]
+    },
+    {
+      "h2": "Làm việc ngoại tuyến",
+      "list": [
+        {
+          "text": "Mở **Tải xuống và lưu trữ** trên thanh trên cùng để cài GladOffice từ trình duyệt. Ứng dụng web có hai phiên bản, đều hiển thị dung lượng tải xuống: bản **đầy đủ** giữ mọi tính năng trên thiết bị, còn bản **nhẹ** tải công cụ chuyển đổi tài liệu, nhận dạng văn bản và **Xóa nền** khi bạn dùng chúng lần đầu."
+        },
+        {
+          "text": "Bạn có thể đổi giữa bản đầy đủ và bản nhẹ trong cùng hộp thoại. Nếu dùng kết nối di động hoặc tính phí theo dung lượng, ứng dụng hỏi trước khi tải bản đầy đủ."
+        },
+        {
+          "text": "Ứng dụng bạn đã mở một lần có thể mở lại khi không có kết nối, trong thẻ trình duyệt hoặc ứng dụng đã cài. Một số phần ít dùng, chẳng hạn AI, cần được dùng trực tuyến một lần trước."
+        },
+        {
+          "text": "Phông chữ, mẫu, ảnh thư viện và thư viện nhạc được tải xuống khi bạn dùng lần đầu và vẫn dùng được sau đó. AI luôn cần kết nối đến nhà cung cấp của bạn."
+        }
+      ]
+    },
+    {
+      "h2": "Trang chủ, Cài đặt và thanh trên cùng",
+      "list": [
+        {
+          "text": "Bạn có thể ẩn hoặc di chuyển từng thẻ và mục trên Trang chủ. Các mục đã ẩn nằm trong menu **Đã ẩn**. Cài đặt › **Khôi phục bố cục mặc định của Trang chủ** đưa bố cục về như khi mở lần đầu."
+        },
+        {
+          "text": "**Cài đặt** là nút bánh răng trên thanh trên cùng. Các lựa chọn có hiệu lực ngay: **Tên của bạn**, dùng cho chú thích PDF và nhận xét trong Thiết kế và Bản trình bày; **Chuyển động** (theo hệ thống, đầy đủ, giảm hoặc không có); hiển thị tiêu đề và mô tả thẻ của Trang chủ; và trong trình duyệt, dùng nút chuột giữa để mở liên kết trong thẻ trình duyệt mới hay không."
+        },
+        {
+          "text": "Cài đặt › **Sao lưu** có **Xuất cài đặt** để lưu tùy chọn, bố cục Trang chủ, chủ đề giao diện, ngôn ngữ và tùy chọn của từng trình chỉnh sửa vào một tệp, và **Nhập cài đặt…** để khôi phục chúng trên thiết bị này hoặc thiết bị khác. Khóa của nhà cung cấp AI không bao giờ được xuất. Trong trình duyệt, tệp xuất cũng có thể chứa tài liệu đang lưu trong trình duyệt đó."
+        },
+        {
+          "text": "**Thông tin** trên thanh trên cùng dẫn đến các trang Phong cách, Trợ giúp, Giấy phép, Quyền riêng tư và Giới thiệu. Mỗi trang mở trong một thẻ mới nên các tệp đang mở vẫn giữ nguyên."
+        },
+        {
+          "text": "**Tải xuống và lưu trữ** so sánh ứng dụng máy tính với hai bản cài ứng dụng web đầy đủ và nhẹ, đồng thời cho biết các tệp ngoại tuyến của GladOffice chiếm bao nhiêu dung lượng, kèm nút **Xóa nội dung tải xuống để dùng ngoại tuyến**. Trong ứng dụng máy tính, nút này mở **Cập nhật và lưu trữ**."
+        },
+        {
+          "text": "Trên màn hình rộng tối đa 650 px, các nút trên thanh trên cùng được gộp vào một nút **Menu**."
+        },
+        {
+          "text": "Trong Thiết kế, Trang web và ứng dụng, Bản trình bày, Video, Hình ảnh và Vectơ SVG, thanh cuộn trên khung vẽ xuất hiện khi không nhìn thấy toàn bộ trang. Kéo nút trượt để di chuyển vùng nhìn hoặc bấm cạnh nút trượt để dịch chuyển khoảng một vùng hiển thị."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/office-files", "guides/shortcuts", "guides/troubleshooting"]
+}

@@ -131,6 +131,7 @@ export function ownerOf(el: CanvasElement, prop: string): Owner | null {
     case 'line': {
       const lined = el.deco === 'divider' || el.deco === 'connector'
       if (prop === 'fill' || prop === 'fillPattern') return lined ? 'lines' : 'colour'
+      if (prop === 'fillSketch') return 'lines'
       if (STROKE.has(prop))
         return el.deco === 'card' ? 'shapes' : el.deco === 'accent' ? 'colour' : 'lines'
       return ['shapeId', 'adjust', 'shadow', 'glow', 'plateCorners'].includes(prop)

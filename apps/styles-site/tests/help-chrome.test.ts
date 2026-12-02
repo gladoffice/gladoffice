@@ -3,6 +3,7 @@
 // strings in every language (Languages).
 import { execFileSync } from 'node:child_process'
 import { expect, it } from 'vitest'
+import { SITE_DICTIONARIES } from '@gladoffice/web/site'
 import en from '../src/help/i18n/en'
 import { DICTIONARIES } from '../src/help/i18n/strings'
 import { linkTargets } from '../src/help/lib/text'
@@ -29,15 +30,18 @@ it('the Help link has a menu of Apps, File formats and Conversions on Help pages
     maxBuffer: 64 << 20,
   })
   const bars = JSON.parse(out.trim().split('\n').at(-1)!) as Record<string, string>
+  // the link's label is the static pages' own German string (docs/spec/styles-site.md, Labels)
+  const helpLabel = SITE_DICTIONARIES.de!.navHelp
   for (const bar of [bars.help!, bars.hub!]) {
     const group = /<span class="site-nav-group">([\s\S]*?)<\/ul><\/span>/.exec(bar)?.[1]
     expect(group).toBeDefined()
     // the hub link first, then the disclosure button, then the menu it controls
-    expect(group).toMatch(/^<a href="\/de\/help"[^>]*data-label="Help"/)
+    expect(group).toMatch(/^<a href="\/de\/help"/)
+    expect(/^<a [^>]*>/.exec(group!)?.[0]).toContain(`data-label="${helpLabel}"`)
     const button = /<button[^>]*class="site-nav-more"[^>]*>/.exec(group!)?.[0] ?? ''
     expect(button).toContain('type="button"')
     expect(button).toContain('aria-expanded="false"')
-    expect(button).toContain('aria-label="Help"')
+    expect(button).toContain(`aria-label="${helpLabel}"`)
     const controls = /aria-controls="([^"]+)"/.exec(button)?.[1]
     expect(group).toContain(`<ul class="site-nav-sub" id="${controls}">`)
     expect(
@@ -56,9 +60,9 @@ it('the Help link has a menu of Apps, File formats and Conversions on Help pages
     expect(bar).not.toContain('site-nav-more')
     expect(bar).not.toContain('site-nav-group')
   }
-  // on a docs page: "/ Docs" to the docs' home, the Docs link current
+  // on a docs page: "/ Docs" to the docs' home, the Docs link current (German label)
   expect(bars.docs).toMatch(/class="brand brand-section" href="\/docs"/)
-  expect(bars.docs).toMatch(/href="\/docs"[^>]*data-label="Docs" aria-current="page"/)
+  expect(bars.docs).toContain(`data-label="${SITE_DICTIONARIES.de!.navDocs}" aria-current="page"`)
 })
 
 it("every language has the Help interface strings, with English's placeholders and marks", () => {

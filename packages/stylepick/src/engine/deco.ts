@@ -216,8 +216,11 @@ export function writeDeco(el: CanvasElement, kind: DecoKind, ctx: WriteCtx): voi
       if (el.type === 'shape') fillWith(el, 'ground', ctx)
       return
     case 'accent':
-      if (el.type === 'shape') fillWith(el, 'primary', ctx)
-      else put(el, { stroke: paint(ctx.roles, 'primary', el.stroke) }, ctx)
+      if (el.type === 'shape') {
+        fillWith(el, 'primary', ctx)
+        // a hand-drawn lines option fills accents by hand (stylepick.md 5.8.5)
+        put(el, { fillSketch: L.fillSketch && { style: L.fillSketch } }, ctx)
+      } else put(el, { stroke: paint(ctx.roles, 'primary', el.stroke) }, ctx)
       return
     case 'card':
       if (el.type === 'shape') card(el, ctx)

@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "Assistente AI",
-      "text": "Dopo aver aggiunto la chiave del tuo fornitore di AI, nella scheda Home appaiono Controlla con AI e Analizza con AI, nella scheda Revisione appare Traduci. L’assistente, o un agente collegato tramite MCP o riga di comando, può anche impostare l’intervallo tra le tacche di un asse, spostare una serie sull’asse secondario o aggiungere una linea di tendenza lineare."
+      "text": "Dopo aver aggiunto la chiave del tuo fornitore di AI, il pulsante AI nella barra superiore apre l’assistente, che offre Controlla con AI e Analizza con AI. Traduci si trova nella scheda Revisione. L’assistente, o un agente collegato tramite MCP o riga di comando, può anche impostare l’intervallo tra le tacche di un asse di un grafico, spostare una serie su un asse secondario o aggiungere una linea di tendenza lineare."
     },
     {
       "glyph": "image-off",

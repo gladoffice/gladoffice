@@ -70,5 +70,15 @@
   "013ae8fa0c12526a": "Salin bingkai beserta jedanya tepat sesudah (after) bingkai asli. Salinan menjadi lapisan aktif sehingga operasi melukis berikutnya mengubahnya.",
   "144c23b04fca876e": "Bingkai (frame) terakhir dipertahankan.",
   "7dc543e68a1e1bad": "Atur jumlah pemutaran animasi (plays).",
-  "18bb01c4bc50671d": "Bubarkan grup Frames; bingkai tetap ada sebagai lapisan biasa dan gambar tidak lagi berupa animasi."
+  "18bb01c4bc50671d": "Bubarkan grup Frames; bingkai tetap ada sebagai lapisan biasa dan gambar tidak lagi berupa animasi.",
+  "a7ab3aa1d059a8f3": "terapkan penyesuaian pada piksel, tambahkan lapisan penyesuaian, atau edit pengaturan lapisan itu",
+  "0ed739fd14bbe9b4": "tambah, duplikat, hapus, ganti nama, ubah urutan, visibilitas, opasitas, mode campuran, grup, mask, gabungkan lapisan, atur lapisan aktif, gaya lapisan; pindahkan dan transformasikan piksel lapisan; buat lapisan melalui salinan atau hapus bagian yang dipilih",
+  "9fc2c5b94064f739": "isi warna, gradien, bentuk, teks; goresan kuas, penghapus, dan usap mengikuti titik yang ditentukan, hanya pada piksel lapisan, bukan mask. editText mengubah lapisan teks; shapeLayer menambahkan lapisan bentuk yang bisa diedit",
+  "593ded1325338a29": "sesuaikan piksel di area pilihan; asLayer menambahkan lapisan penyesuaian. Tentukan lapisan yang sudah memiliki penyesuaian ini untuk memperbarui pengaturannya; nilai yang tidak ditentukan tidak berubah",
+  "42104b2c7a9cc30e": "Lapisan melalui salinan: salin piksel yang dipilih pada lapisan (seluruh lapisan jika tidak ada pilihan) ke lapisan baru di atasnya, lalu jadikan lapisan baru aktif. Jalankan deleteSelected pada lapisan sumber setelahnya untuk hasil yang setara dengan Lapisan melalui potong",
+  "773764f487e2e5a8": "Hapus: jadikan piksel terpilih pada lapisan transparan (sebagian transparan pada area tepi lunak); perlu pilihan (gunakan selectAll untuk seluruh lapisan)",
+  "1a79ebffad11ac7d": "gambar persegi panjang atau elips berisi warna pada piksel lapisan, bukan pada mask; gunakan shapeLayer untuk membuat bentuk apa pun yang dapat diedit",
+  "0cb1e86fa605d5e7": "edit teks, titik asal, atau gaya lapisan teks yang sudah ada. Teks baru memakai gaya dasar dengan properti yang ditentukan. Jika hanya mengubah gaya, properti gaya lainnya pada tiap rentang teks tidak berubah; perlu perender teks browser (aplikasi GladOffice)",
+  "a6b6c47091d96aef": "lapisan bentuk baru yang dapat diedit di atas lapisan aktif, seperti yang dibuat alat bentuk: kotak (x, y, width, height) untuk persegi panjang, roundedRectangle, elips, poligon, dan bintang; from dan to untuk garis dan panah (kepala panah pada to)",
+  "30bbd48112c9e8d6": "tambahkan gambar pustaka (nama dari picture_search) atau, di aplikasi, gambar yang dilampirkan pengguna (nama \"attachment:<index>\") sebagai lapisan baru, diperkecil agar muat dan diletakkan di tengah; perlu pustaka gambar GladOffice (aplikasi)"
 }

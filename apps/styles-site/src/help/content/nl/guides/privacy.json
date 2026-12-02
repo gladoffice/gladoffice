@@ -1,0 +1,82 @@
+{
+  "title": "Wat GladOffice verstuurt en bewaart op je apparaat | GladOffice",
+  "description": "Welke verzoeken GladOffice verstuurt en wanneer, welke gegevens in je browser of de desktopapp blijven staan en met welke knop je elk soort gegevens verwijdert.",
+  "h1": "Wat GladOffice verstuurt en bewaart",
+  "lead": "Welke verzoeken GladOffice verstuurt en wanneer, wat het bewaart op je apparaat en hoe je elk soort gegevens verwijdert. Op de [privacypagina](/privacy) staat het privacybeleid zelf.",
+  "glyph": "shield-check",
+  "sections": [
+    {
+      "h2": "Verzoeken van GladOffice",
+      "list": [
+        {
+          "text": "Eigen bestanden: de apps van gladoffice.com en lettertypen, sjablonen, afbeeldingen uit de bibliotheek en muziek van de eigen sites van GladOffice onder gladoffice.com. Elk bestand wordt opgehaald wanneer je het voor het eerst gebruikt."
+        },
+        {
+          "text": "De documentconverter, de gegevens voor tekstherkenning, de modellen voor het verwijderen van achtergronden en objecten, en de stemmen voor spraaksynthese komen van de eigen site van GladOffice wanneer je ze voor het eerst gebruikt. Dat gebeurt niet als de volledige webapp of de desktopapp ze al bevat."
+        },
+        {
+          "text": "Verzoeken aan je AI-aanbieder, alleen zoals beschreven in [AI instellen](guides/ai)."
+        },
+        {
+          "text": "Ingesloten inhoud die je zelf toevoegt in Ontwerp, Website en app of Presentatie, zoals een video of kaart, wordt pas van de bronsite geladen als je op **Voorbeeld** drukt. Een website die je exporteert laadt die inhoud gewoon."
+        },
+        {
+          "text": "Afbeeldingen op andere sites waar een document naar verwijst, worden niet geladen. In plaats daarvan zie je een tijdelijke aanduiding of een link."
+        },
+        {
+          "text": "Als je een PDF met een tijdstempel ondertekent, gaat alleen de digitale vingerafdruk van de handtekening naar de tijdstempelserver die je opgeeft."
+        },
+        {
+          "text": "De desktopapp controleert ongeveer één keer per dag op GitHub of er een nieuwe versie is en verstuurt alleen zijn versienummer. Je kunt deze controle uitschakelen bij **Updates en opslag**."
+        },
+        {
+          "text": "Na een fout opent **Melden op GitHub** een ingevuld meldingsformulier in een nieuw tabblad en kopieert dezelfde tekst. Die bevat de appversie, browser, taal en fout, maar nooit documentinhoud, bestandsnamen of sleutels. Er wordt niets verstuurd totdat je de melding op GitHub indient."
+        },
+        {
+          "text": "Gebruik je een lokale agent of de gekopieerde prompt, dan communiceert je agent of AI-hulpmiddel met de eigen aanbieder volgens diens voorwaarden. GladOffice ziet dat verkeer niet."
+        }
+      ]
+    },
+    {
+      "h2": "Wat op je apparaat blijft",
+      "paragraphs": [
+        "In een browser staan al deze gegevens in de opslag van de site, in je browserprofiel. Er wordt niets met andere apparaten gesynchroniseerd. De desktopapp bewaart ze in zijn eigen gegevensmappen. Als je de AI-sleutel laat onthouden, bewaart de desktopapp die in de sleutelhanger van het systeem."
+      ],
+      "list": [
+        {
+          "text": "Een kopie van elk bestand dat je opent, zodat je het opnieuw kunt openen via **Recente bestanden** op de startpagina."
+        },
+        {
+          "text": "Herstelkopieën van niet-opgeslagen wijzigingen, tot je ze opslaat of weggooit, en de opgeslagen versies die **Versiegeschiedenis** bewaart."
+        },
+        {
+          "text": "Je instellingen, de indeling van de startpagina, het thema, de taal en de voorkeuren van elke app. Je AI-sleutel wordt alleen bewaard als je ervoor kiest hem te laten onthouden."
+        },
+        {
+          "text": "Gedownloade appbestanden, lettertypen, sjablonen, afbeeldingen en modellen, zodat je ze ook zonder internetverbinding kunt gebruiken."
+        }
+      ]
+    },
+    {
+      "h2": "Deze gegevens verwijderen",
+      "list": [
+        {
+          "text": "Op de startpagina haal je met de verwijderknop naast een recent bestand dat bestand uit de lijst. **Geschiedenis wissen** haalt alle bestanden uit de lijst, behalve bestanden met een ster en bestanden die in een geopend tabblad staan. De bestanden zelf blijven ongemoeid."
+        },
+        {
+          "text": "Bij **Download en opslag** zie je hoeveel ruimte GladOffice gebruikt, uitgesplitst naar de app, sjablonen en lettertypen, en bestanden van hulpmiddelen. Met **Offline downloads wissen** verwijder je wat voor gebruik zonder internetverbinding is gedownload. Die bestanden worden opnieuw gedownload zodra je ze weer gebruikt. Je documenten, instellingen en AI-sleutels blijven behouden."
+        },
+        {
+          "text": "Na je bevestiging verwijdert **Alle gegevens wissen…** ook je instellingen, recente bestanden, AI-sleutels en de herstelkopieën van niet-opgeslagen documenten. Als een tabblad niet-opgeslagen wijzigingen bevat, moet je de wijzigingen eerst opslaan of het tabblad sluiten. Bestanden die op je computer zijn opgeslagen, blijven ongemoeid."
+        },
+        {
+          "text": "In de desktopapp staan dezelfde knoppen bij **Updates en opslag**. Met **Alle gegevens wissen…** schakel je daar ook lokale agents uit en verwijder je de AI-sleutel uit de sleutelhanger."
+        },
+        {
+          "text": "Een privévenster bewaart na het sluiten niets."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/ai", "guides/getting-started", "guides/troubleshooting"]
+}

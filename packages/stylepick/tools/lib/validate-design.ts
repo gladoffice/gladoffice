@@ -12,6 +12,8 @@ import { checkFragment, loadFragments } from './fragments'
 import { checkKeywords } from './keywords'
 import { checkTaxonomy, type Taxonomy, type TaxonomyStyle } from './taxonomy'
 import { checkDefaults, checkItems } from './items'
+import { checkNever } from './never'
+import { checkFields, FIELDS_FILE } from '../prompts/fields'
 import { ITEM_NAME_LANGS, VALUE_CHECKS } from './item-checks'
 import { LANGS as LANGS_UI } from '@gladoffice/i18n'
 import { AUTHORED_LANGS as LANGS, AUTHORED_PROMPT_LANGS } from '../../src/core/i18n'
@@ -245,6 +247,17 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
       VALUE_CHECKS.colour!,
     ),
   )
+  // never lists (4.5): known styles, items, options, flags and hues
+  issues.push(
+    ...checkNever(
+      root,
+      styles.map((s) => s.id),
+    ),
+  )
+  // The numeric prompt fields (8.1, Prompt fields): optional per style, checked where present.
+  if (existsSync(join(root, FIELDS_FILE)))
+    for (const message of checkFields(readJson(FIELDS_FILE, root), new Set(styleById.keys())))
+      err(FIELDS_FILE, message)
   return issues
 }
 

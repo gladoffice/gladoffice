@@ -70,5 +70,15 @@
   "013ae8fa0c12526a": "Plaatst een kopie van het beeld met dezelfde weergaveduur direct na (after) het origineel. De kopie wordt de actieve laag en krijgt de volgende schilderbewerkingen.",
   "144c23b04fca876e": "Het laatste beeld (frame) blijft behouden.",
   "7dc543e68a1e1bad": "Stelt het aantal keren in dat de animatie wordt afgespeeld (plays).",
-  "18bb01c4bc50671d": "Heft de groep Frames op: de beelden blijven als gewone lagen behouden en de afbeelding is geen animatie meer."
+  "18bb01c4bc50671d": "Heft de groep Frames op: de beelden blijven als gewone lagen behouden en de afbeelding is geen animatie meer.",
+  "a7ab3aa1d059a8f3": "past een aanpassing op pixels toe, voegt een aanpassingslaag toe of bewerkt de instellingen daarvan",
+  "0ed739fd14bbe9b4": "voegt lagen toe, dupliceert, verwijdert, hernoemt en herschikt ze; regelt zichtbaarheid, dekking, overvloeimodus, groepen, maskers, samenvoegen, actieve laag en laagstijl; verplaatst en transformeert pixels, maakt een laag via kopiëren of verwijdert de geselecteerde pixels",
+  "9fc2c5b94064f739": "vulling, verloop, vorm en tekst; streken met penseel, gum of uitsmeergereedschap langs punten; ze verven de pixels van de laag, nooit het masker. editText wijzigt een tekstlaag; shapeLayer voegt een bewerkbare vormlaag toe",
+  "593ded1325338a29": "past pixels binnen de selectie aan; asLayer voegt een aanpassingslaag toe. Geef een laag met deze aanpassing op om de instellingen ervan bij te werken. Weggelaten waarden blijven ongewijzigd",
+  "42104b2c7a9cc30e": "Laag via kopiëren: maakt boven de oorspronkelijke laag een actieve laag met de geselecteerde pixels (met alle pixels als er geen selectie is). Daarna komt deleteSelected op de oorspronkelijke laag overeen met Laag via knippen",
+  "773764f487e2e5a8": "Verwijderen: maakt de geselecteerde pixels van de laag transparant (gedeeltelijk bij een zachte selectie); vereist een selectie (selectAll voor de hele laag)",
+  "1a79ebffad11ac7d": "tekent een gevulde rechthoek of ellips op de pixels van de laag, nooit op het masker; shapeLayer maakt in plaats daarvan een bewerkbare vorm van elk gewenst type",
+  "0cb1e86fa605d5e7": "bewerkt de tekst, oorsprong of stijl van een bestaande tekstlaag. Nieuwe tekst gebruikt de basisstijl met de opgegeven velden. Als je alleen de stijl bewerkt, blijven de overige stijlvelden van elk tekstgedeelte behouden. Vereist tekstweergave door de browser (de GladOffice-app)",
+  "a6b6c47091d96aef": "maakt boven de actieve laag een bewerkbare vormlaag, zoals met de vormgereedschappen: een kader (x, y, width, height) voor rectangle, roundedRectangle, ellipse, polygon of star; from en to voor line en arrow (de pijlpunt staat bij to)",
+  "30bbd48112c9e8d6": "voegt een bibliotheekafbeelding (een naam uit picture_search) of, in de app, een bijgevoegde afbeelding (naam \"attachment:<index>\") toe als nieuwe laag, verkleind zodat ze past en gecentreerd; vereist de afbeeldingsbibliotheek van GladOffice (de app)"
 }

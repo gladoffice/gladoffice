@@ -21,7 +21,7 @@ import {
   type StagedCjk,
   type StagedWords,
 } from './stage'
-import { Joined, type Occurrences, type TermData } from './joined'
+import { Joined, sortDocuments, type Occurrences, type TermData } from './joined'
 import { decodeWords, decodeCjk, idsFingerprint } from './staged-file.mjs'
 export { foldDiacritics } from './lexicon-shards.mjs'
 export { indexTokens, isCodedCjk, tokenize, wordLength } from './stage'
@@ -514,34 +514,16 @@ interface SearchPart {
   loadingCjk?: Promise<void>
 }
 
-/** A file's postings use category-local document numbers. */
-function renumber<T extends StagedWords | StagedCjk>(
-  part: T & { docs: number },
-  numbers: number[],
-): T {
+/**
+ * A file's postings use category-local document numbers: maps them to the scope's. True when
+ * `numbers` is not ascending: each word's documents then follow the ranked summary and are
+ * sorted when the word is read (`Joined`), never all at once (design.md, Templates › search
+ * index › First search in All).
+ */
+function renumber(part: (StagedWords | StagedCjk) & { docs: number }, numbers: number[]) {
   if (part.docs !== numbers.length) throw new Error('Template search document count changed')
   for (let i = 0; i < part.postings.length; i += 3) part.postings[i] = numbers[part.postings[i]!]!
-  if (numbers.some((n, i) => i > 0 && n < numbers[i - 1]!)) {
-    // Each word's documents now follow the ranked summary. Keep its fields in order.
-    const { postings, offsets } = part
-    for (let k = 0; k + 1 < offsets.length; k++) {
-      const start = offsets[k]!,
-        end = offsets[k + 1]!
-      let i = start + 3
-      while (i < end && postings[i]! >= postings[i - 3]!) i += 3
-      if (i >= end) continue
-      const before = postings.slice(start, end)
-      const order = Int32Array.from({ length: before.length / 3 }, (_, j) => j * 3)
-      order.sort((a, b) => before[a]! - before[b]!)
-      let at = start
-      for (const j of order) {
-        postings[at++] = before[j]!
-        postings[at++] = before[j + 1]!
-        postings[at++] = before[j + 2]!
-      }
-    }
-  }
-  return part
+  return numbers.some((n, i) => i > 0 && n < numbers[i - 1]!)
 }
 
 /**
@@ -605,7 +587,7 @@ function arriving(
           return n
         })
       }
-      joined.addWords(renumber(words, numbers), numbers)
+      joined.addWords(words, numbers, renumber(words, numbers))
       part.fileNumbers = numbers
       for (const name of words.styles) styles.add(name)
       part.resources = resources
@@ -629,9 +611,13 @@ function arriving(
   let forget: (() => void) | undefined
   let cjkIn = false
   const treeCjk: StagedCjk[] = []
-  function joinCjk(part: SearchPart, staged: StagedCjk) {
-    if (multilingual) joined.addCjk(staged)
-    else treeCjk.push(staged)
+  function joinCjk(part: SearchPart, staged: StagedCjk, outOfOrder = false) {
+    if (multilingual) joined.addCjk(staged, outOfOrder)
+    else {
+      // the tree takes the words' documents in order
+      if (outOfOrder) for (let k = 0; k < staged.keys.length; k++) sortDocuments(staged, k)
+      treeCjk.push(staged)
+    }
     part.cjkIn = true
     part.docs = []
   }
@@ -679,7 +665,7 @@ function arriving(
       try {
         if (!part.cjkFile) throw new Error('Missing template CJK index')
         const file = decodeCjk(await part.cjkFile())
-        joinCjk(part, renumber(file, part.fileNumbers))
+        joinCjk(part, file, renumber(file, part.fileNumbers))
         return
       } catch (error) {
         await fallback(part, part.resources!, error)

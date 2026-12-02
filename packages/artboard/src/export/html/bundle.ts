@@ -32,6 +32,7 @@ import { resolveKind } from './kind'
 import { appOverviewHtml, deckHtml, pageHtml } from './shells'
 import { responsiveMarkup } from './responsive/emit'
 import { FLOW_CSS, FLOW_REDUCED_MOTION_CSS, flowMarkup } from './flow'
+import { hiveMarkup } from './hive'
 import { linkCss, paintGrounds, retargetTimeline, semanticMarkup } from './semantic'
 import { semanticTags, semanticTagsCss, type SemanticLabels } from './semantic-tags'
 import { postsOf, taxonomiesOf } from '../../site/posts'
@@ -349,11 +350,14 @@ export function buildHtmlFiles(
                   .map((s) => ({ id: s.id, from: s.stick![0] })),
               },
         })
-        markups[i] = f.markup
+        // a hive's cells as a CSS grid (docs/spec/auto-layout.md, Honeycomb)
+        const hive = hiveMarkup(sem.page, f.markup)
+        markups[i] = hive.markup
         css[i] =
           FLOW_CSS +
           (doc.motion?.policy === 'always' ? '' : FLOW_REDUCED_MOTION_CSS) +
           f.css +
+          (hive.css ? `\n${hive.css}` : '') +
           linkCss(doc.motion?.policy, doc.design?.states)
       } else if (flow)
         markups[i] = responsiveMarkup(p, doc.width, pageHeight(doc, p), markups[i]!, {

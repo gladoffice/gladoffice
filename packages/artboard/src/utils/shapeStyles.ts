@@ -91,6 +91,7 @@ export function applyShapeLook(el: ShapeElement, look: ShapeLook): void {
   for (const k of [
     'fillImage',
     'fillPattern',
+    'fillSketch',
     'strokeGradient',
     'strokeCompound',
     'strokeCap',

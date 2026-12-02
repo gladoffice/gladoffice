@@ -69,6 +69,7 @@ const bordersRemoved = (before: ArtboardDocument, between: ArtboardDocument): Se
 }
 /** `doc` with the border colour of the pictures `ids` names left out */
 const withoutBorderColours = (doc: ArtboardDocument, ids: Set<string>): ArtboardDocument => {
+  if (ids.size === 0) return doc
   const out = structuredClone(doc)
   for (const el of pictures(out)) if (ids.has(el.id)) delete el.borderColor
   return out

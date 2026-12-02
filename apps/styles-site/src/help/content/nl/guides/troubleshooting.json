@@ -1,0 +1,46 @@
+{
+  "title": "Problemen oplossen: bestanden, lettertypen en opslag | GladOffice",
+  "description": "Wat je kunt doen als een bestand niet opent, een downloadbalk of herstelmelding verschijnt, een document andere lettertypen weergeeft of Safari niet-opgeslagen werk vergeet.",
+  "h1": "Problemen oplossen",
+  "lead": "Wat je kunt doen als een bestand niet opent, tekst met een ander lettertype wordt weergegeven of de opslag vol raakt. Sommige situaties zijn afhankelijk van je browser.",
+  "glyph": "life-buoy",
+  "faq": [
+    {
+      "q": "In welke browsers werkt GladOffice?",
+      "a": "Getest met de nieuwste versies van Chrome, Edge, Firefox en Safari. Gebruik een bijgewerkte browser."
+    },
+    {
+      "q": "Een bestand gaat niet open. Wat kan ik doen?",
+      "a": "Als een app na 15 seconden nog niet is gestart of als er iets misgaat, toont het tabblad **Kon niet worden geopend**, met **Opnieuw proberen** en **Melden op GitHub** om het ons te laten weten. Staat er **Deze browser kan dit bestand niet openen**, dan mist je browser iets wat die indeling nodig heeft, zoals een decoder voor HEIC-foto’s. In de melding staat wat je in plaats daarvan kunt gebruiken."
+    },
+    {
+      "q": "Waarom verschijnt er een downloadbalk als ik een app open?",
+      "a": "Als je een app voor het eerst opent met een trage verbinding, worden de bestanden eerst gedownload. De balk toont hoever het downloaden is. Als je in een ander tabblad werkt, zie je dezelfde voortgang als een dunne lijn onderaan het tabblad van de app. De volgende keer opent de app vanuit het cachegeheugen van de browser."
+    },
+    {
+      "q": "Een oud .doc- of .rtf-bestand opent de eerste keer langzaam. Waarom?",
+      "a": "De app Document opent het via de documentconverter, die bij het eerste gebruik wordt gedownload, tenzij je de volledige webapp of de desktopapp gebruikt. Tijdens het converteren toont het tabblad wat er gebeurt, met de knop **Annuleren**."
+    },
+    {
+      "q": "Waarom staat de tekst in een ander lettertype dan in Word?",
+      "a": "Het document verwijst naar een lettertype dat niet op je apparaat staat. Daarom wordt de tekst met een ander lettertype weergegeven. In de melding boven het document zie je bij **Details** elk vervangen lettertype ([Word-, Excel- en PowerPoint-bestanden](guides/office-files)). Als je het lettertype hebt, installeer je het op je apparaat en open je het bestand opnieuw. Een geïnstalleerd lettertype wordt rechtstreeks gebruikt."
+    },
+    {
+      "q": "Er staat dat lokaal herstel is mislukt. Wat betekent dit?",
+      "a": "GladOffice kon de kopie die je niet-opgeslagen wijzigingen beschermt niet bewaren. Meestal betekent dit dat de browseropslag voor de site vol is. Sla het document nu op om je werk te behouden en maak dan ruimte vrij bij **Download en opslag** ([Wat GladOffice verstuurt en bewaart](guides/privacy))."
+    },
+    {
+      "q": "Waarom is mijn niet-opgeslagen werk na een week weg in Safari?",
+      "a": "Safari verwijdert de opgeslagen gegevens van een site, inclusief herstelkopieën, na zeven dagen zonder bezoek, tenzij de site als app is geïnstalleerd. Installeer GladOffice via **Download en opslag** of sla je werk als bestand op. De herstelmeldingen van Safari herinneren je hieraan."
+    },
+    {
+      "q": "In Firefox zie ik geen optie om GladOffice als app toe te voegen. Wat nu?",
+      "a": "Met Firefox op Mac of Linux kun je geen webapps toevoegen. Gebruik daar Chrome, Edge of Safari. Op Windows heeft Firefox vanaf versie 143 een pictogram **Toevoegen aan taakbalk** in de adresbalk."
+    },
+    {
+      "q": "Waarom moet ik bij de eerste opslag van een PowerPoint-bestand kiezen waar ik het opsla?",
+      "a": "De app Presentatie bouwt een `.pptx`-bestand opnieuw op bij het openen. Daarom vraagt de app de eerste keer waar je het wilt opslaan en stelt die de oorspronkelijke bestandsnaam voor. Daarna wordt het bestand zonder verdere vragen op die locatie opgeslagen."
+    }
+  ],
+  "related": ["guides/getting-started", "guides/office-files", "guides/privacy"]
+}

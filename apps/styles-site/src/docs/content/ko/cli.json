@@ -283,5 +283,9 @@
   "5173f1c71bed4b48": "Jupyter 노트북(notebook)의 셀을 원본 코드와 텍스트 출력과 함께 읽습니다. IPYNB를 읽으며 파일은 변경하지 않습니다.",
   "76017ce90cf39c3d": "일정 이벤트나 연락처를 JSON으로 반환합니다. ICS와 VCF를 읽으며 파일은 변경하지 않습니다.",
   "eccd8829e70c8ce1": "압축 파일(archive)의 항목과 크기 또는 텍스트 항목의 내용을 읽습니다. ZIP, 7z, TAR, TGZ, GZ를 읽으며 파일은 변경하지 않습니다.",
-  "ba76d691881b9a86": "글꼴 이름, 글리프 개수, 지원 문자 체계와 가변 축 또는 Unicode 지원 범위를 읽습니다. TTF, OTF, WOFF, WOFF2, TTC, OTC를 읽으며 파일은 변경하지 않습니다."
+  "ba76d691881b9a86": "글꼴 이름, 글리프 개수, 지원 문자 체계와 가변 축 또는 Unicode 지원 범위를 읽습니다. TTF, OTF, WOFF, WOFF2, TTC, OTC를 읽으며 파일은 변경하지 않습니다.",
+  "cb949c8d68a93565": "create --blank/search: design, deck, site, app, video(내보내기와 프레젠테이션 방법을 결정하며 기본값은 design). 만들 때 website는 site의 별칭입니다.",
+  "443578dc1c5a6a11": "apply, conform --apply: 원본을 덮어쓰지 않고 여기에 기록합니다(importScore에는 --out 또는 --force가 필요함). 만들거나 열 때는 새 .gladmusic 파일을 지정해야 하며, 렌더링할 때는 오디오 또는 악보 파일을 지정해야 합니다.",
+  "d6e46d5e3ec79234": "에이전트가 작업이나 명세를 작성하기 전에 필요한 작업 참조와 디자인 가이드를 출력합니다. `guide`만 실행하면 모든 영역과 해당 그룹을 나열합니다. `guide search \"<words>\"`로 작업과 주제를 찾거나 `guide style <style-id>`로 시각 스타일의 설명이나 AI 프롬프트를 읽으세요. 그룹 외 주제로 slides design|spec과 design design|video-motion|fly-through-recipes|check|fonts가 있습니다.",
+  "4894dcdb30b357f1": "여러 영역에서 작업과 guide 주제 검색"
 }

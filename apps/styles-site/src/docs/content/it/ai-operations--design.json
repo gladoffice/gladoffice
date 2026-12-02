@@ -108,5 +108,15 @@
   "c84a5d4e53053a23": "Aggiunge un oggetto da gioco a piattaforme (stop, dx, role: coin, block, hazard, step, gap, prop), un oggetto (object) nello spazio 3D descritto da object, una decorazione sulla tela (element, lift facoltativo) o un oggetto in una scena a telecamera fissa (object, element). Restituisce l’ID.",
   "6b5e58cf12c77de1": "Modifica un oggetto da gioco a piattaforme, un oggetto (object) nello spazio 3D (posa pose o movimento motion a una sosta stop), una decorazione sulla tela o un oggetto (object) in una scena a telecamera fissa (element o il suo stato state a una sosta stop). null cancella un campo. Si annulla in un passaggio.",
   "301723ed4f3f6539": "Rimuove un oggetto da gioco a piattaforme, un oggetto (object) nello spazio 3D, una decorazione sulla tela o un oggetto (object) di una scena a telecamera fissa.",
-  "3ad29c2528ccfd85": "Informazioni sul file (File › Proprietà documento): imposta i campi specificati, una stringa (string) vuota cancella il campo e gli altri restano invariati. `read` restituisce le informazioni in detail.info."
+  "3ad29c2528ccfd85": "Informazioni sul file (File › Proprietà documento): imposta i campi specificati, una stringa (string) vuota cancella il campo e gli altri restano invariati. `read` restituisce le informazioni in detail.info.",
+  "2828c40b4455badb": "layout automatico e punti di interruzione (siti web e app)",
+  "00424a6f8a033ed9": "una pagina per riga",
+  "df77891aeb618b18": "Aggiunge un control di un modulo (siti web e app), come in Elementi › Controlli modulo. Usa le impostazioni e l’aspetto previsti da setFormControl. Restituisce il nuovo ID",
+  "01a2870703dc7fe6": "Modifica l’etichetta, il nome, il valore, il segnaposto, lo stato selezionato, il passo, il minimo, il massimo, le opzioni o l’aspetto di un controllo del modulo",
+  "c9386ba7676b3947": "Layout automatico di un gruppo (cornice di layout di un sito web o di un’app): attivato o disattivato, direzione, gap, padding, ritorno a capo e allineamento",
+  "40cc6badd5ea5f91": "Dimensioni di un elemento figlio nel layout automatico: fisse, riempi (grow) o adatta al contenuto, minimo, massimo e margine",
+  "0a843fed330264c4": "Rimuove un elemento dal flusso, ne imposta i vincoli oppure lo fissa durante lo scorrimento",
+  "4a02176984da885c": "Cosa cambia su tablet o telefono: elemento nascosto, ordine, dimensioni, testo, menu, accordion, riga con swipe, ratio del ritaglio, invito all’azione fisso e reset",
+  "c1cb75eba208f790": "Rende la pagina responsive: applica il layout automatico a una pagina web che ne è priva, senza spostare alcun elemento",
+  "6546315a341d537f": "Invia separatamente. Sostituisce un modello (16 MiB in totale). Restituisce gli ID delle pagine compilate nell’ordine delle righe."
 }

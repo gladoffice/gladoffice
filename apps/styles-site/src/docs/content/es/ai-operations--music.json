@@ -49,5 +49,6 @@
   "7dcdf991351f1daa": "En la salida principal: reverberación (reverb), saturación, ganancia, limitador (limiter) de recorte suave y compresión (compression) ligera.",
   "ae2678b4e384c0a5": "Establece el tempo, la tonalidad o la indicación de compás. Los compases se rellenan hasta completar su nueva duración.",
   "cb7a2b9067ab6544": "Título y compositor (composer).",
-  "010cb96d7a13ebfb": "Transporta la pieza completa: cada nota de las pistas de notas, salvo las voces de batería, cada símbolo de acorde y cada tonalidad."
+  "010cb96d7a13ebfb": "Transporta la pieza completa: cada nota de las pistas de notas, salvo las voces de batería, cada símbolo de acorde y cada tonalidad.",
+  "2183c28a08895f9b": "Sustituye la partitura por un archivo MusicXML, MXL, MIDI o ABC (máximo 16 MiB). Envíen esta operación por separado."
 }

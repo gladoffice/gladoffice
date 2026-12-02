@@ -3,7 +3,9 @@
  * The first template search in All, without a browser (docs/spec/editors/design.md,
  * Templates › search index): a fresh Node process per run reads the template package's
  * catalogue and the template site's generated search files, loads
- * the catalogue (the gallery has drawn its cards before a search is typed), then answers
+ * the catalogue (the gallery has drawn its cards before a search is typed; ranked for today
+ * as the app ranks it, so a category file's documents come in another order, as in the
+ * browser), then answers
  * one query with `searchCatalog` over every category, and prints the CPU time (user plus
  * system, of every thread) and wall time of what the search took, how much of it read and
  * unzipped or parsed search files, how many bytes it read, and the second query's time. CPU time is what a
@@ -105,8 +107,12 @@ async function child() {
     reading += cpuMs() - started
     return unzipped
   }
+  // ranked for today, as the app's library is: its order is not the index files' order
+  const { rankTemplates } = await import('../packages/templates/src/importance.ts')
+  const summary = decodeSummary(readJson(join(src, 'index.json')))
+  const fileIds = (category) => summary.filter((m) => m.category === category).map((m) => m.id)
   const library = {
-    index: decodeSummary(readJson(join(src, 'index.json'))),
+    index: rankTemplates(summary, new Date(), 'US'),
     // the browser keeps a category's catalogue once loaded
     loadCategory: (category) => {
       if (!catalogues.has(category))
@@ -123,6 +129,7 @@ async function child() {
             index: readBytes(join(cache, `${category}.idx`)),
             cjk: async () => readBytes(join(cache, `${category}.cjk`)),
             categoryTerms: CATEGORY_SYNONYMS,
+            fileIds: fileIds(category),
           }),
         }),
     loadSearchResources: async (category) => ({

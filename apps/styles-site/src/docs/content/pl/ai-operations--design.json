@@ -108,5 +108,15 @@
   "c84a5d4e53053a23": "Dodaje obiekt platformówki (stop, dx, role: coin, block, hazard, step, gap, prop), obiekt (object) przestrzeni 3D określony przez object, dekorację płótna (element, opcjonalnie lift) lub obiekt (object) sceny z nieruchomą kamerą (element). Zwraca jego identyfikator.",
   "6b5e58cf12c77de1": "Edytuje obiekt platformówki, obiekt (object) przestrzeni 3D (pozę pose lub ruch motion na przystanku stop), dekorację płótna lub obiekt (object) sceny z nieruchomą kamerą (element lub stan state na przystanku stop). Wartość null czyści pole. Operację można cofnąć jednym krokiem.",
   "301723ed4f3f6539": "Usuwa obiekt platformówki, obiekt (object) przestrzeni 3D, dekorację płótna lub obiekt (object) sceny z nieruchomą kamerą.",
-  "3ad29c2528ccfd85": "Informacje o pliku (Plik › Właściwości dokumentu): ustawia podane pola, pusty ciąg znaków (string) usuwa dane pole, a pozostałe pola nie zmieniają się. Polecenie `read` zwraca informacje w detail.info."
+  "3ad29c2528ccfd85": "Informacje o pliku (Plik › Właściwości dokumentu): ustawia podane pola, pusty ciąg znaków (string) usuwa dane pole, a pozostałe pola nie zmieniają się. Polecenie `read` zwraca informacje w detail.info.",
+  "2828c40b4455badb": "automatyczny layout i punkty przełamania układu (witryny i aplikacje)",
+  "00424a6f8a033ed9": "jedna strona na wiersz",
+  "df77891aeb618b18": "Dodaj control formularza (w witrynach i aplikacjach), tak jak przez Elementy › Elementy sterujące formularza. Ustawienia i wygląd mają format przyjmowany przez setFormControl. Zwraca nowy identyfikator",
+  "01a2870703dc7fe6": "Zmień etykietę, nazwę, wartość, tekst zastępczy, stan zaznaczenia, krok, minimum, maksimum, opcje lub wygląd elementu sterującego formularza",
+  "c9386ba7676b3947": "Automatyczny układ grupy (ramki układu witryny lub aplikacji): włączanie i wyłączanie, kierunek, gap, padding, zawijanie, wyrównanie",
+  "40cc6badd5ea5f91": "Rozmiar elementu podrzędnego w układzie automatycznym: stały, wypełnienie (grow) lub dopasowanie do zawartości, minimum i maksimum, margines",
+  "0a843fed330264c4": "Wyjmij element z przepływu układu, ustaw jego ograniczenia lub unieruchom go podczas przewijania",
+  "4a02176984da885c": "Zmiany na tablecie lub telefonie: ukrywanie, kolejność, rozmiar, tekst, menu, accordion, przewijany gestem wiersz (swipe), proporcje przycięcia (ratio), przypięte wezwanie do działania, reset",
+  "c1cb75eba208f790": "Zmień stronę witryny bez automatycznego układu na responsywną, włączając taki układ (elementy pozostają na swoich miejscach)",
+  "6546315a341d537f": "Wyślij tę operację samodzielnie. Zastąp szablon (łącznie 16 MiB). Operacja zwraca identyfikatory wypełnionych stron w kolejności wierszy."
 }

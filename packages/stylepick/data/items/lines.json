@@ -653,7 +653,8 @@
     "grain": 0.3,
     "taper": 0.2,
     "segment": 0
-   }
+   },
+   "fillSketch": "hachure"
   }
  },
  {

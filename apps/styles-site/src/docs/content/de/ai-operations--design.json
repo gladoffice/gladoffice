@@ -108,5 +108,15 @@
   "c84a5d4e53053a23": "Fügt ein Jump-’n’-Run-Objekt (stop, dx, role: coin, block, hazard, step, gap, prop), ein Objekt (object) im 3D-Raum mit der Objektbeschreibung object, ein Dekorationselement auf der Leinwand (element, optional lift) oder ein Objekt in einer Szene mit fester Kamera (object, element) hinzu. Gibt seine ID zurück.",
   "6b5e58cf12c77de1": "Bearbeitet ein Jump-’n’-Run-Objekt, ein Objekt (object) im 3D-Raum (seine Pose pose oder Bewegung motion an einem Halt stop), ein Dekorationselement auf der Leinwand oder ein Objekt (object) einer Szene mit fester Kamera (element oder sein Zustand state an einem Halt stop). null löscht ein Feld. Mit einem Schritt rückgängig zu machen.",
   "301723ed4f3f6539": "Entfernt ein Jump-’n’-Run-Objekt, ein Objekt (object) im 3D-Raum, ein Dekorationselement auf der Leinwand oder ein Objekt (object) einer Szene mit fester Kamera.",
-  "3ad29c2528ccfd85": "Dateiinformationen (Datei › Dokumenteigenschaften): Angegebene Felder werden gesetzt, eine leere Zeichenkette (string) entfernt ein Feld und die übrigen bleiben unverändert. `read` gibt die Informationen als detail.info zurück."
+  "3ad29c2528ccfd85": "Dateiinformationen (Datei › Dokumenteigenschaften): Angegebene Felder werden gesetzt, eine leere Zeichenkette (string) entfernt ein Feld und die übrigen bleiben unverändert. `read` gibt die Informationen als detail.info zurück.",
+  "2828c40b4455badb": "automatisches Layout (layout) und Umbruchpunkte (Websites, Apps)",
+  "00424a6f8a033ed9": "eine Seite pro Zeile",
+  "df77891aeb618b18": "Fügt ein Formularsteuerelement (control) für Websites und Apps hinzu, wie unter Elemente › Formularsteuerelemente. Einstellungen und Aussehen entsprechen den Feldern, die setFormControl annimmt. Gibt die neue ID zurück",
+  "01a2870703dc7fe6": "Ändert Beschriftung, Name, Wert, Platzhalter, Auswahlzustand, Schrittweite, Mindestwert, Höchstwert, Optionen oder Aussehen eines Formularsteuerelements",
+  "c9386ba7676b3947": "Automatisches Layout einer Gruppe (Layoutrahmen einer Website oder App): ein oder aus, Richtung, gap, padding, Umbruch und Ausrichtung",
+  "40cc6badd5ea5f91": "Größe eines untergeordneten Elements im automatischen Layout: fest, ausfüllen (grow) oder an den Inhalt anpassen, Mindest- und Höchstmaß, Außenabstand",
+  "0a843fed330264c4": "Nimmt ein Element aus dem Layoutfluss, legt seine Beschränkungen fest oder fixiert es beim Scrollen",
+  "4a02176984da885c": "Änderungen auf Tablet oder Smartphone: ausblenden, Reihenfolge, Größe, Text, Menü, accordion, Zeile mit swipe, Zuschnittverhältnis ratio, angeheftete Handlungsaufforderung, reset",
+  "c1cb75eba208f790": "Macht eine Website-Seite responsiv: stellt eine Seite ohne automatisches Layout darauf um, ohne Elemente zu verschieben",
+  "6546315a341d537f": "Einzeln senden. Ersetzt eine Vorlage (insgesamt 16 MiB). Gibt die IDs der ausgefüllten Seiten in Zeilenreihenfolge zurück."
 }

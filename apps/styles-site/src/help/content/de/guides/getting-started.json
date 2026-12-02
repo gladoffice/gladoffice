@@ -1,0 +1,99 @@
+{
+  "title": "Erste Schritte: Dateien, Speichern und Offlinenutzung | GladOffice",
+  "description": "So erstellen oder öffnen Sie ein Dokument in GladOffice, speichern und sichern Änderungen im Browser und richten die App für die Offlinenutzung ein.",
+  "h1": "Erste Schritte",
+  "lead": "So erstellen oder öffnen Sie ein Dokument, speichern Änderungen und bereiten die App darauf vor, ohne Internetverbindung zu arbeiten. Hier erfahren Sie auch, was mit ungespeicherten Änderungen passiert.",
+  "glyph": "rocket",
+  "sections": [
+    {
+      "h2": "Dokument erstellen oder öffnen",
+      "list": [
+        {
+          "text": "Jede Karte auf der Startseite erstellt ein neues Dokument in der zugehörigen App. Wenn Sie eine Adresse wie `gladoffice.com/new/doc` über ein Lesezeichen oder einen Link öffnen, passiert dasselbe. `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` und `music` funktionieren genauso."
+        },
+        {
+          "text": "Auch Formatnamen sind in der Adresse möglich. `/new/docx`, `/new/xlsx` und `/new/pptx` erstellen ein Dokument, für das beim ersten Speichern das jeweilige Format vorgeschlagen wird. `/new/md` erstellt eine Markdown-Datei in Code und Text."
+        },
+        {
+          "text": "Öffnen Sie eine Datei mit Strg+O (⌘O auf einem Mac) oder ziehen Sie sie an eine beliebige Stelle im Fenster. Sie öffnet sich je nach Dateiendung in der passenden App und in einem eigenen Tab. Wenn Sie die Überschrift der Startseite ausblenden, können Sie Dateien auch über die Schaltfläche **+** hinter den Tabs öffnen."
+        },
+        {
+          "text": "Strg+K (⌘K) öffnet **Befehle**. Dort können Sie ein neues Dokument jedes Typs erstellen, die Stapelkonvertierung nutzen, öffnen oder speichern und Tab, Design oder Sprache wechseln. In den Apps Dokument und Tabellenkalkulation fügt Strg+K einen Link ein. In der Design-App öffnet es die Befehle dieser App."
+        },
+        {
+          "text": "**Stapelkonvertierung**, die letzte Karte auf der Startseite, konvertiert mehrere Dateien gleichzeitig. Sie können ein Zielformat für alle oder ein eigenes Format je Dateityp wählen."
+        },
+        {
+          "text": "**Weitere Viewer** auf der Startseite listet die zehn Viewer und **Hex** auf. Damit können Sie die Bytes jeder Datei unabhängig vom Dateityp ansehen (**Datei als Hex öffnen**)."
+        },
+        {
+          "text": "Die Vorlagenbibliothek zeigt zuerst die Vorlagen, die voraussichtlich den meisten Menschen nützen. Vorlagen für einen bestimmten Anlass rücken nach oben, wenn der Termin näher kommt: sechs Wochen vorher bei großen Anlässen wie Weihnachten, dem chinesischen Neujahrsfest, Black Friday oder Diwali, zwei Wochen vorher bei den meisten anderen Anlässen und eine Woche vorher bei internationalen Tagen und Aktionstagen. Anlässe, die nur in bestimmten Regionen begangen werden, rücken anderswo weniger weit nach oben. Maßgeblich ist die Sprache Ihres Browsers. Der Browser bestimmt die Reihenfolge, ohne etwas zu senden."
+        },
+        {
+          "text": "Ohne Suche zeigen die Bildbibliothek, die Bibliothek für SVG-Assets und die Soundeffektbibliothek alle Einträge nach Kategorien. Innerhalb einer Kategorie stehen zuerst die Einträge, die in den meisten Vorlagen verwendet werden, danach die neuesten. Bei einer Suche stehen die besten Treffer zuerst."
+        }
+      ]
+    },
+    {
+      "h2": "Speichern und ungespeicherte Änderungen",
+      "list": [
+        {
+          "text": "**Speichern** (Strg+S, ⌘S auf einem Mac) überschreibt die geöffnete Datei, wenn der Browser Webseiten das Schreiben von Dateien erlaubt. Das gilt etwa für Chrome und Edge auf einem Computer. In anderen Browsern lädt Speichern eine neue Kopie herunter und weist darauf hin. Wenn sich der Speicherdialog nicht öffnen lässt, wird ebenfalls eine Kopie heruntergeladen."
+        },
+        {
+          "text": "Ungespeicherte Änderungen werden in den Browserspeicher kopiert, sobald Sie einige Sekunden nicht mehr tippen. Nach einem Absturz oder Neuladen öffnen sich Ihre Tabs mit diesen Änderungen erneut. Kopien, die keinem offenen Tab zugeordnet sind, etwa aus einem anderen Fenster, werden einmal angeboten. Sie können **Wiederherstellen** oder **Verwerfen** wählen."
+        },
+        {
+          "text": "Wenn Sie einen Tab mit ungespeicherten Änderungen schließen, können Sie speichern, die Änderungen verwerfen oder das Schließen abbrechen."
+        },
+        {
+          "text": "Im Menü Datei jedes Editors gibt es **Versionsverlauf…**. Bei jedem Speichern bleibt eine Kopie des Dokuments in diesem Browser oder in der Desktop-App erhalten: die letzten 20 Speichervorgänge pro Dokument und insgesamt 200 MiB. Wählen Sie eine Version und klicken Sie auf **Vorschau**, um sie in einem neuen Tab neben dem Dokument zu öffnen. **Wiederherstellen** öffnet den Tab mit dieser Version, ohne sie zu speichern. Die Datei ändert sich also erst beim Speichern. In den Apps [Dokument](apps/doc) und [PDF](apps/pdf) zeigt **Mit aktueller Version vergleichen**, was sich seit diesem Speichervorgang geändert hat."
+        }
+      ]
+    },
+    {
+      "h2": "Ohne Internetverbindung arbeiten",
+      "list": [
+        {
+          "text": "Öffnen Sie **Downloads und Speicher** in der oberen Leiste, um GladOffice aus Ihrem Browser zu installieren. Die Web-App gibt es in zwei Varianten. Die Downloadgröße steht jeweils dabei. **Vollständig** speichert alle Funktionen auf Ihrem Gerät. **Kompakt** lädt den Dokumentkonverter, die Texterkennung und **Hintergrund entfernen** erst bei der ersten Verwendung herunter."
+        },
+        {
+          "text": "Sie können später im selben Dialog zwischen der vollständigen und der kompakten Variante wechseln. Bei einer Mobilfunkverbindung oder einer getakteten Verbindung müssen Sie den vollständigen Download vorher bestätigen."
+        },
+        {
+          "text": "Eine App, die Sie bereits einmal geöffnet haben, lässt sich später auch offline öffnen, in einem Browser-Tab oder in der installierten App. Einige selten verwendete Funktionen wie KI müssen Sie einmal online verwenden."
+        },
+        {
+          "text": "Schriftarten, Vorlagen, Bilder aus der Bibliothek und die Musikbibliothek werden beim ersten Gebrauch heruntergeladen und bleiben anschließend verfügbar. Für KI brauchen Sie stets eine Verbindung zu Ihrem Anbieter."
+        }
+      ]
+    },
+    {
+      "h2": "Startseite, Einstellungen und obere Leiste",
+      "list": [
+        {
+          "text": "Auf der Startseite können Sie jede Karte und jeden Abschnitt ausblenden oder verschieben. Ausgeblendete Elemente finden Sie im Menü **Ausgeblendet**. Einstellungen › **Standardlayout der Startseite wiederherstellen** stellt die Anordnung vom ersten Besuch wieder her."
+        },
+        {
+          "text": "Über **Einstellungen**, das Zahnrad in der oberen Leiste, ändern Sie Optionen, die sofort gelten: **Ihr Name** für Ihre PDF-Anmerkungen und Kommentare in Design und Präsentation; **Bewegung** (Systemeinstellung, vollständig, reduziert oder keine); die Überschrift und Kartenbeschreibungen auf der Startseite; und im Browser die Option, Links per Mittelklick in einem neuen Browser-Tab zu öffnen."
+        },
+        {
+          "text": "Unter Einstellungen › **Sicherung** speichert **Einstellungen exportieren** Ihre Auswahl, das Layout der Startseite, das Design, die Sprache und die Einstellungen jedes Editors in einer Datei. **Einstellungen importieren…** stellt sie hier oder auf einem anderen Gerät wieder her. Schlüssel von KI-Anbietern werden nie exportiert. Im Browser kann der Export auch die in diesem Browser gespeicherten Dokumente enthalten."
+        },
+        {
+          "text": "**Informationen** in der oberen Leiste öffnet die Seiten Stile, Hilfe, Lizenzen, Datenschutz und Über in je einem neuen Tab. Ihre Dateien bleiben dabei geöffnet."
+        },
+        {
+          "text": "**Downloads und Speicher** vergleicht die Desktop-App mit der vollständigen und der kompakten Installation der Web-App. Dort sehen Sie, wie viel Platz die Offlinedateien von GladOffice belegen, und finden **Offline-Downloads löschen**. In der Desktop-App öffnet die Schaltfläche **Updates und Speicher**."
+        },
+        {
+          "text": "Bei einer Bildschirmbreite von höchstens 650 px werden die Schaltflächen der oberen Leiste in einer einzigen Schaltfläche **Menü** zusammengefasst."
+        },
+        {
+          "text": "In Design, Website und App, Präsentation, Video, Bild und SVG-Vektorgrafik erscheinen Bildlaufleisten über der Arbeitsfläche, wenn die Seite nicht ganz zu sehen ist. Ziehen Sie den Schieber, um die Ansicht zu verschieben, oder klicken Sie daneben, um ungefähr eine Ansichtsbreite oder -höhe weiterzuspringen."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/office-files", "guides/shortcuts", "guides/troubleshooting"]
+}

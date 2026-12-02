@@ -317,3 +317,60 @@ it("a search fetches each category's index file and no text", async () => {
   expect(loadSearchIndex.mock.calls.flat().sort()).toEqual(['poster', 'resume'])
   expect(loadSearchResources).not.toHaveBeenCalled()
 })
+
+// docs/spec/editors/design.md, Templates › search index › First search in All
+it('the first search in All shows its results within a few seconds, on Fast 4G too', async () => {
+  // what keeps it there: every category's catalogue and index file are asked for at once, never
+  // one after another, and one that fails is answered from its own text alone
+  const categories = ['resume', 'poster', 'flyer']
+  const rows = categories.map((category, i) => ({ ...meta, id: `t${i}`, category }))
+  const asked: string[] = []
+  const releases: (() => void)[] = []
+  const later = <T>(name: string, value: () => T) => {
+    asked.push(name)
+    return new Promise<T>((resolve, reject) =>
+      releases.push(() => {
+        try {
+          resolve(value())
+        } catch (error) {
+          reject(error as Error)
+        }
+      }),
+    )
+  }
+  const file = (category: string) => {
+    const own = rows.filter((m) => m.category === category)
+    const stager = new Stager()
+    own.forEach((m, i) => stager.add(toIndexed(m, { t: ['fixtureword'] }), i))
+    const fileIds = own.map((m) => m.id)
+    const index = encodeStaged(stager.packWords(), {
+      docs: own.length,
+      ids: idsFingerprint(fileIds),
+      styles: [],
+    })
+    return { fileIds, index }
+  }
+  const loadSearchResources = vi.fn(async (_category: string) => ({
+    extras: { t2: { t: ['fixtureword'] } },
+  }))
+  const library = {
+    index: rows,
+    categories,
+    loadCategory: (category: string) =>
+      later(`catalog/${category}`, () => rows.filter((m) => m.category === category)),
+    loadSearchIndex: (category: string) =>
+      later(`search/${category}`, () => {
+        if (category === 'flyer') throw new Error('503')
+        return file(category)
+      }),
+    loadSearchResources,
+  }
+  const results = searchCatalog(library, 'fixtureword', 'en')
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  expect(asked.sort()).toEqual(
+    [...categories.map((c) => `catalog/${c}`), ...categories.map((c) => `search/${c}`)].sort(),
+  )
+  for (const release of releases) release()
+  expect((await results).sort()).toEqual(['t0', 't1', 't2'])
+  expect(loadSearchResources).toHaveBeenCalledExactlyOnceWith('flyer')
+})

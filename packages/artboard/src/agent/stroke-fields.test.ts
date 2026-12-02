@@ -136,12 +136,68 @@ describe("an arc's angles and a stroke's fade in the design ops", () => {
     )
   })
 
+  it('updateElement sets and removes fillSketch, strokeKind and strokePasses', () => {
+    let d = run(doc(), [
+      {
+        op: 'updateElement',
+        id: 'box',
+        set: {
+          fill: '#e4572e',
+          fillSketch: { style: 'cross-hatch', gap: 12 },
+          strokeKind: 'hand-drawn',
+          strokePasses: 2,
+        },
+      },
+      { op: 'updateElement', id: 'rule', set: { strokeKind: 'chalk', strokePasses: 2 } },
+    ])
+    const box = el<ShapeElement>(d, 'box')
+    // the fill stays: it is the strokes' colour
+    expect(box).toMatchObject({
+      fill: '#e4572e',
+      fillSketch: { style: 'cross-hatch', gap: 12 },
+      strokeKind: 'hand-drawn',
+      strokePasses: 2,
+    })
+    // only a hand-drawn line takes passes
+    expect(el<LineElement>(d, 'rule').strokeKind).toBe('chalk')
+    expect('strokePasses' in el<LineElement>(d, 'rule')).toBe(false)
+    // a new colour keeps the hand-drawn fill
+    d = run(d, [{ op: 'updateElement', id: 'box', set: { fill: '#123456' } }])
+    expect(el<ShapeElement>(d, 'box').fillSketch).toEqual({ style: 'cross-hatch', gap: 12 })
+    d = run(d, [
+      {
+        op: 'updateElement',
+        id: 'box',
+        set: { fillSketch: null, strokeKind: null, strokePasses: 1 },
+      },
+    ])
+    for (const k of ['fillSketch', 'strokeKind', 'strokeParams', 'strokePasses'])
+      expect(k in el<ShapeElement>(d, 'box')).toBe(false)
+    expect(
+      fails(doc(), [{ op: 'updateElement', id: 'box', set: { fillSketch: { style: 'swirl' } } }]),
+    ).toMatch(/fillSketch/)
+    expect(fails(doc(), [{ op: 'updateElement', id: 'rule', set: { fillSketch: null } }])).toMatch(
+      /line element takes no fillSketch/,
+    )
+    // addElement takes them too
+    d = run(doc(), [
+      {
+        op: 'addElement',
+        page: 0,
+        element: { type: 'shape', id: 'dots', fill: '#000', fillSketch: { style: 'dots' } },
+      },
+    ])
+    expect(el<ShapeElement>(d, 'dots').fillSketch).toEqual({ style: 'dots' })
+  })
+
   it('the elements guide names the fields with an example', () => {
     const elements = designGuideTopics().find((t) => t.name === 'elements')!
     const text = elements.text()
     expect(text).toContain('x1, y1, x2, y2')
     expect(text).toContain('startAngle')
     expect(text).toContain('strokeFade')
+    expect(text).toContain('fillSketch')
+    expect(text).toContain('strokePasses')
   })
 })
 

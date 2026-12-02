@@ -3,9 +3,8 @@ id: new-wave
 dimension: style
 name: "New wave"
 summary: "Aplats superposés, bandes tramées et blocs inclinés qui cassent la grille exprès, quelques accents fluo sur noir."
-swatch: ["#111111", "#FF3EA5", "#F6E94B", "#3B5BDB", "#EDEDED"]
+swatch: ["#F4F1EA", "#E5007D", "#00A0DC", "#FFE500", "#1A1A1A"]
 tier: short
-source: {"prompt":"4722799d"}
 ---
 
 ## Technique

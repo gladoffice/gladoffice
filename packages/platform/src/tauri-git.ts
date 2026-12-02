@@ -8,7 +8,7 @@ import type { GitComparison, GitFolderHost, GitVersion } from './types'
 type Invoke = <T>(command: string, args?: unknown, headers?: Record<string, string>) => Promise<T>
 
 /** Files framed as `unframeFiles` reads them, for a raw request body. */
-export function frameFiles(files: ReadonlyMap<string, Uint8Array>): Uint8Array {
+function frameFiles(files: ReadonlyMap<string, Uint8Array>): Uint8Array {
   const encoder = new TextEncoder()
   const parts: Uint8Array[] = []
   const u32 = (value: number) => {

@@ -4,6 +4,14 @@
  * reference, never a rigid spec. Composed from one style's prompt data in one language.
  */
 import { fontSiteBase } from '@gladoffice/fonts/sites'
+import {
+  checkSection,
+  shareText,
+  typeLines,
+  type CheckStrings,
+  type PromptArea,
+  type PromptType,
+} from './style-fields'
 
 export type PromptPurpose = 'template' | 'user' | 'ai'
 export type PromptKind =
@@ -138,6 +146,10 @@ export interface StylePromptData {
    */
   imageRules?: Exclusion[]
   voice: string
+  /** each colour role's share of the area (8.1, Prompt fields; data/prompt-fields.json) */
+  area?: PromptArea
+  /** the type behaviour per tier (8.1, Prompt fields; data/prompt-fields.json) */
+  type?: PromptType
   /** which set leads: a dark-led style shows its dark set first */
   lead: 'light' | 'dark'
   /** a style that is always light or always dark (luminance ±2) shows only that set */
@@ -291,6 +303,11 @@ export interface PromptStrings {
    * them uses English (`stylePrompt`).
    */
   video?: VideoStrings
+  /**
+   * The type tiers, the strongest-moves line and the final check list (8.1, Prompt fields and
+   * Final check). A language without them uses English (`stylePrompt`).
+   */
+  check?: CheckStrings
 }
 
 /** The fixed words of a video prompt's opening line and its Motion and Video sections. */
@@ -579,14 +596,24 @@ export function examplesSection(s: PromptStrings, examples: readonly PromptExamp
 
 const ROLE_ORDER = ['ground', 'surface', 'text', 'muted', 'primary', 'accent', 'accent2', 'line']
 
+/** the colour sets a prompt shows, the leading one first */
+const shownSets = (d: StylePromptData, both: boolean) =>
+  ((d.lead === 'dark' ? ['dark', 'light'] : ['light', 'dark']) as ('light' | 'dark')[]).slice(
+    0,
+    both && !d.only ? 2 : 1,
+  )
+
+/** a role's share in brackets (" (about 60 %)"), '' without a share or the words for it */
+const share = (d: StylePromptData, s: PromptStrings, role: string) => {
+  const text = s.check ? shareText(d, role, s.check) : ''
+  return text && `${s.punct.open}${text}${s.punct.close}`
+}
+
 function paletteLines(d: StylePromptData, s: PromptStrings, both: boolean): string[] {
-  const sets = (d.lead === 'dark' ? ['dark', 'light'] : ['light', 'dark']) as ('light' | 'dark')[]
-  return sets
-    .slice(0, both && !d.only ? 2 : 1)
-    .flatMap((set) => [
-      `${set === 'light' ? s.lightSet : s.darkSet}${s.punct.colon.trimEnd()}`,
-      ...ROLE_ORDER.map((r) => `- ${d.palette[set][r]} ${s.roles[r]}`),
-    ])
+  return shownSets(d, both).flatMap((set) => [
+    `${set === 'light' ? s.lightSet : s.darkSet}${s.punct.colon.trimEnd()}`,
+    ...ROLE_ORDER.map((r) => `- ${d.palette[set][r]} ${s.roles[r]}${share(d, s, r)}`),
+  ])
 }
 
 // These clauses describe pages or typography, not an image's medium or appearance.
@@ -624,7 +651,7 @@ function picturePrompt(d: StylePromptData, s: PromptStrings): string {
   }
   const palette = (['ground', 'text', 'primary', 'accent', 'accent2'] as const)
     .filter((role) => d.palette[d.lead][role])
-    .map((role) => `${d.palette[d.lead][role]}${space}${p.roles[role]}`)
+    .map((role) => `${d.palette[d.lead][role]}${space}${p.roles[role]}${share(d, s, role)}`)
     .join(space ? ', ' : '、')
   // Shapes describes picture-frame masks and corners; geometry inside the image is in look/image.
   const photos = NEUTRAL_PHOTOS.test(d.photos) ? '' : relevant(d.photos)
@@ -723,14 +750,17 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
     s.look,
     d.look,
     o.purpose !== 'ai' && full && d.voice && `${s.voiceLabel}${colon}${d.voice}`,
+    o.purpose !== 'ai' && s.check?.strongest,
   )
-  section(s.palette, ...paletteLines(d, s, o.purpose !== 'user' || full))
+  const both = o.purpose !== 'user' || full
+  section(s.palette, ...paletteLines(d, s, both))
   section(
     s.type,
     item(s.heading, d.fonts.heading),
     item(s.body, d.fonts.body),
     d.fonts.accent && item(s.accentFace, d.fonts.accent),
     o.purpose !== 'user' && `${s.cjk}${colon}${d.fonts.cjk}${stop}`,
+    ...(s.check ? typeLines(d, s.check) : []),
   )
   if (o.fonts) {
     const f = fontLines(d, s, o.fonts)
@@ -758,6 +788,16 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
     section(s.pictures, '`' + d.image + '`', o.purpose === 'template' && s.subject)
   section(s.avoid, d.avoid)
   if (full && o.purpose === 'user') section(s.accentOnly, d.accent)
+  // the last part of the style's own text in full user and template prompts (8.1, Final check)
+  if (full && o.purpose !== 'ai' && s.check)
+    out.push(
+      ...checkSection(d, s, s.check, {
+        schemes: shownSets(d, both),
+        names: { light: s.lightSet, dark: s.darkSet },
+        // a design guide ends with its own render-and-review request (styles-site.md, Prompt)
+        preview: !(o.purpose === 'user' && o.guide),
+      }),
+    )
   if (s.answerIn) out.push(s.answerIn, '')
   const links = o.purpose === 'user' ? examplesSection(s, o.examples ?? []) : ''
   const guide = full && o.purpose === 'user' && o.guide ? guideSection(o.guide) : ''

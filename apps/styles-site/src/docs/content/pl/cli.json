@@ -283,5 +283,9 @@
   "5173f1c71bed4b48": "Komórki notatnika Jupyter (notebook) z kodem źródłowym i tekstowymi wynikami. Odczytuje IPYNB; niczego nie zmienia.",
   "76017ce90cf39c3d": "Zdarzenia kalendarza lub kontakty w formacie JSON. Odczytuje ICS i VCF; niczego nie zmienia.",
   "eccd8829e70c8ce1": "Lista wpisów archiwum (archive) z rozmiarami lub treść wpisu tekstowego. Odczytuje ZIP, 7z, TAR, TGZ i GZ; niczego nie zmienia.",
-  "ba76d691881b9a86": "Nazwy czcionki, liczba glifów, obsługiwane systemy pisma i osie lub zakres obsługiwanych znaków Unicode. Odczytuje TTF, OTF, WOFF, WOFF2, TTC i OTC; niczego nie zmienia."
+  "ba76d691881b9a86": "Nazwy czcionki, liczba glifów, obsługiwane systemy pisma i osie lub zakres obsługiwanych znaków Unicode. Odczytuje TTF, OTF, WOFF, WOFF2, TTC i OTC; niczego nie zmienia.",
+  "cb949c8d68a93565": "create --blank/search: design, deck, site, app, video (określa sposób eksportowania i prezentowania; domyślnie design). W poleceniu create można wpisać website zamiast site.",
+  "443578dc1c5a6a11": "apply, conform --apply: zapisz w tym miejscu zamiast nadpisywać plik (importScore wymaga --out lub --force); create/open: nowy plik .gladmusic (wymagany); render: plik audio lub plik partytury (wymagany)",
+  "d6e46d5e3ec79234": "Wyświetl dokumentację operacji i poradniki projektowania, których agent potrzebuje przed napisaniem operacji lub specyfikacji. Samo `guide` wyświetla wszystkie dziedziny wraz z grupami. Użyj `guide search \"<words>\"` do wyszukania operacji i tematów, a `guide style <style-id>` do odczytania wytycznych lub polecenia dla AI dotyczących stylu wizualnego. Tematy poza grupami: slides design|spec, design design|video-motion|fly-through-recipes|check|fonts.",
+  "4894dcdb30b357f1": "Szukaj operacji i tematów guide we wszystkich dziedzinach"
 }

@@ -64,5 +64,12 @@
   "c106df5220eec238": "duur, beelden per seconde, sleutelframes en interpolatiecurven",
   "abc33f3eaa8c7d3c": "botten, gekoppelde onderdelen en inverse kinematica",
   "f529f2ea6b7d6142": "grootte en achtergrond van het tekengebied",
-  "4a605fe8926a847e": "regelbereiken, exacte tekst en verschillen in unified-diff-indeling"
+  "4a605fe8926a847e": "regelbereiken, exacte tekst en verschillen in unified-diff-indeling",
+  "2828c40b4455badb": "automatische layout en breekpunten (websites en apps)",
+  "00424a6f8a033ed9": "één pagina per rij",
+  "a7ab3aa1d059a8f3": "past een aanpassing op pixels toe, voegt een aanpassingslaag toe of bewerkt de instellingen daarvan",
+  "0ed739fd14bbe9b4": "voegt lagen toe, dupliceert, verwijdert, hernoemt en herschikt ze; regelt zichtbaarheid, dekking, overvloeimodus, groepen, maskers, samenvoegen, actieve laag en laagstijl; verplaatst en transformeert pixels, maakt een laag via kopiëren of verwijdert de geselecteerde pixels",
+  "9fc2c5b94064f739": "vulling, verloop, vorm en tekst; streken met penseel, gum of uitsmeergereedschap langs punten; ze verven de pixels van de laag, nooit het masker. editText wijzigt een tekstlaag; shapeLayer voegt een bewerkbare vormlaag toe",
+  "07a5a5a78069e4d5": "pages: draait, verwijdert, herschikt en nummert pagina’s en voegt watermerken toe",
+  "c7c665413ae846f8": "paginawatermerken"
 }

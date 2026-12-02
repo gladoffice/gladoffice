@@ -567,6 +567,8 @@ export default {
   'Distribute H': 'क्षैतिज वितरण',
   'Distribute vertically': 'लंबवत रूप से वितरित करें',
   'Distribute V': 'लंबवत वितरण',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': 'लेयर क्रम',
   Transform: 'रूपांतरित करें',
   Rotate: 'घुमाएँ',
@@ -3354,4 +3356,10 @@ export default {
   'Country or region|globe place type': 'देश या क्षेत्र',
   'Continent|globe place type': 'महाद्वीप',
   'Ocean|globe place type': 'महासागर',
+  // ── hand-drawn fills and the two-pass outline (English until translated)
+  sketch: 'sketch',
+  Hachure: 'Hachure',
+  'Cross-hatch': 'Cross-hatch',
+  Roughness: 'Roughness',
+  'Hand-drawn, two passes': 'Hand-drawn, two passes',
 } satisfies Record<keyof typeof en, string>

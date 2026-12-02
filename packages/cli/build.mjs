@@ -387,6 +387,10 @@ async function bundle() {
     cpSync(join(styles.dir, kind, 'en'), join(dist, 'stylepick', styles.hash, kind, 'en'), {
       recursive: true,
     })
+  // the numeric prompt fields, the same in every language (stylepick.md 8.1, Prompt fields)
+  cpSync(join(styles.dir, 'fields'), join(dist, 'stylepick', styles.hash, 'fields'), {
+    recursive: true,
+  })
   // Mermaid and WaveDrom for the headless browser that draws diagrams (src/formats/diagrams.ts)
   const page = await bundleDiagramPage()
   writeFileSync(join(dist, 'diagram-page.js'), page.code)

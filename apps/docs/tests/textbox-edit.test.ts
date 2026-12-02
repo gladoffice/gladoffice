@@ -32,10 +32,10 @@ const TEXTBOX_PARAGRAPH =
   `<v:textbox>${TXBX_CONTENT}</v:textbox></v:rect>` +
   '</w:pict></mc:Fallback></mc:AlternateContent></w:r></w:p>'
 
-async function openTextboxDoc() {
+async function openTextboxDoc(boxXml = TEXTBOX_PARAGRAPH) {
   const parsed = await parseDocx(
     await buildDocx({
-      bodyXml: `<w:p><w:r><w:t>Leading text</w:t></w:r></w:p>${TEXTBOX_PARAGRAPH}`,
+      bodyXml: `<w:p><w:r><w:t>Leading text</w:t></w:r></w:p>${boxXml}`,
     }),
   )
   const editor = new Editor({
@@ -217,6 +217,34 @@ describe('text box rich-text edit and save', () => {
     // centered alignment survives (align is re-applied from the display model)
     expect(box?.paras[1].align).toBe('center')
     editor.destroy()
+  })
+
+  it('editing a text box keeps its tracked insertions and deletions', async () => {
+    const by = 'w:id="1" w:author="Reviewer"'
+    const runs = `<w:ins ${by}><w:r><w:t>Added</w:t></w:r></w:ins><w:del ${by}><w:r><w:delText>Removed</w:delText></w:r></w:del><w:r><w:t>Tail</w:t></w:r>`
+    const { editor, parsed } = await openTextboxDoc(
+      TEXTBOX_PARAGRAPH.replaceAll(
+        TXBX_CONTENT,
+        `<w:txbxContent><w:p>${runs}</w:p></w:txbxContent>`,
+      ),
+    )
+    try {
+      const sub = editor.view.dom.querySelector<HTMLElement & { editor: Editor }>(
+        '.doc-textbox-editor',
+      )!.editor
+      expect(sub.state.doc.textContent).toBe('AddedRemovedTail')
+      sub.commands.insertContentAt(sub.state.doc.content.size - 1, 'X')
+      window.dispatchEvent(new Event('ai-docs-commit-tables'))
+      const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+      const reopened = await parseDocx(await saveDocx(parsed, plan.saveBlocks))
+      expect(reopened.blocks.find((b) => b.textboxes)?.textboxes?.[0].paras[0].runs).toMatchObject([
+        { text: 'Added', ins: { author: 'Reviewer' } },
+        { text: 'Removed', del: { author: 'Reviewer' } },
+        { text: 'TailX' },
+      ])
+    } finally {
+      editor.destroy()
+    }
   })
 
   it('sub-editor edits commit into the model on the pre-save broadcast', async () => {

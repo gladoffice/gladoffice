@@ -307,5 +307,22 @@
   "e1f2ba5be802751e": "ścieżka pliku .wav",
   "bc907e3b57d92567": "od 0.5 do 2 (domyślnie 1)",
   "fd994ac3fb561773": "tekst do odczytania na głos",
-  "a275796028d84060": "identyfikator głosu (domyślnie pierwszy dla danego języka)"
+  "a275796028d84060": "identyfikator głosu (domyślnie pierwszy dla danego języka)",
+  "b41939fba69c4fcc": "design, deck, site, app, video (określa sposób eksportowania i prezentowania; domyślnie design). W poleceniu create można wpisać website zamiast site.",
+  "32f1a564793419e5": "Wyszukaj obrazy na podany temat w bibliotece obrazów GladOffice, używając dowolnego języka. Wyniki zwracają identyfikator, opis, rodzaj (zdjęcie, ilustracja, obraz bez tła), rozmiar, aspect i ścieżkę lokalną. Podaj ścieżkę w polu bytes operacji addPicture w slides_apply albo użyj ścieżki lub identyfikatora jako src obrazu w design_apply.",
+  "d9b547a5d9a29d68": "stosunek szerokości do wysokości kadru (1.5, 16:9): najpierw obrazy o tych proporcjach",
+  "7a93c4ff8bc27f93": "texture, pattern, graphic, decoration, logo (loga i ikony) lub any; domyślnie: obrazy przedstawiające konkretny temat",
+  "525961c19e35035f": "maksymalna liczba wyników od 1 do 20 (domyślnie 8)",
+  "e7ecdf6724883fc0": "tylko obrazy poziome, pionowe lub kwadratowe",
+  "0964683d0153d797": "podaj miniaturę każdego wyniku (detail.previews; MCP dołącza miniatury jako obrazy)",
+  "afe7ad3602aa4077": "co przedstawia obraz, w dowolnym języku",
+  "24dd89d9c3db77e6": "Przeszukaj katalog szablonów w dowolnym języku. Zwracane pola to identyfikatory, nazwa, pole category, rozmiar, strony i tagi. Pierwszy wynik zawiera też role stron.",
+  "0f05e7cfb683eb0f": "ogranicz wyniki do wartości category w katalogu",
+  "9570f11bd16dbbc9": "deck, design, site, app lub video",
+  "a2af18202216aa5b": "temat, styl lub rodzaj dokumentu w dowolnym języku (wymagany, jeśli nie podano kategorii)",
+  "3a435207e222aff0": "Dokumentacja operacji: ustaw query, aby szukać operacji i tematów guide we wszystkich dziedzinach, a następnie użyj zwróconego wywołania guide(domain, topic). guide() wyświetla dziedziny, guide(domain) wyświetla grupy i operacje, a topic pozwala odczytać pola, uwagi i przykłady. guide(\"viewers\") wyświetla narzędzia do odczytu plików. guide(\"slides\", \"design\") opisuje etapowy proces tworzenia prezentacji, a guide(\"slides\", \"spec\") format konspektu i specyfikacji stron (deck_start zwraca oba). guide(\"design\", \"design\") udostępnia pełny design guide. Dostępne są też zasoby gladoffice://guide/*.",
+  "4894dcdb30b357f1": "Szukaj operacji i tematów guide we wszystkich dziedzinach",
+  "4bedfbc1df7aecb5": "grupa lub nazwa operacji; dla slides: design | spec, dla design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
+  "f2a9d6241505da97": "Edytuj partyturę .gladmusic za pomocą partii operacji wymienionych w guide(\"music\"). Najpierw sprawdź ich pola w guide(\"music\", <group>). Operacje używają identyfikatorów i indeksów z odpowiedniego narzędzia *_read. detail.check podaje liczbę uwag z weryfikatora. importScore wymaga nowej ścieżki out.",
+  "49ccca92e13eb6f0": "apply, conform apply: zapisz w tym miejscu zamiast nadpisywać plik (importScore wymaga out lub force)"
 }

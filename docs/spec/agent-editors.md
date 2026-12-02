@@ -852,7 +852,12 @@ line`, `a line's ends cannot come with its box`). An arc, block arc, pie or chor
   other shape refuses them (`an arc takes its start and end angles`). A shape takes
   `strokeFade` (0–1): its stroke fades out over that share of its length at its end
   (editors/design-formatting.md, Stroke fade; `an arc's stroke fades out over its last
-part`).
+part`). A shape takes `fillSketch` (`{style: hachure | cross-hatch | zigzag | dots, angle?,
+gap?, width?, roughness?}`, drawn in its fill colour; `null` removes it), and shapes and
+  lines take `strokeKind` (a drawn line kind; `null` a plain stroke, which also drops
+  `strokeParams`) and `strokePasses` (2 draws a hand-drawn line twice; 1 removes it; dropped on any other kind)
+  (editors/design-formatting.md, Hand-drawn fills and the two-pass outline; `updateElement
+sets and removes fillSketch, strokeKind and strokePasses`).
   A picture's `filters` (grayscale, sepia 0..100; brightness, contrast, saturate 0..200 with
   100 unchanged; blur 0..20 px; hueRotate 0..360) change only the filters named, as the
   Filters sliders do, and `design_read` shows the ones that change the picture (owner
@@ -925,6 +930,26 @@ keeps the flow order`).
     hand-computed coordinates. It places once (stored geometry); auto layout
     (`auto-layout.md` on `feat/responsive-web`) is the live layout for websites
     (`arrange places elements in a row, a column and a grid inside a box`).
+    `layout: 'honeycomb'` (owner, 2026-12-02; stylepick.md, The Honeycomb layout) places
+    two or more elements as a hive of hexagon frames (`utils/honeycomb.ts`, the same
+    helper as the Position menu's **Honeycomb** button): rows of `columns` cells (default
+    the square root of the count rounded up), each cell a square box holding the library's
+    flat-topped `hexagon`, every second cell of a row half a cell lower so the rows
+    interlock; `gap` is the px between neighbouring edges (default 8 here). The cells fill
+    the box's width (a given box's height too, whichever is smaller), from its top left. A
+    picture is cut to `mask: 'hexagon'` and a plain shape becomes `shapeId: 'hexagon'`, both
+    sized to the cell; anything else keeps its size, centred in its cell; every cell loses
+    its rotation. Nothing moves when the group could not be made (an element already as
+    deep as groups nest). The Position button takes the selection in reading order (rows
+    within half the smallest height of each other count as one row). The elements
+    become one group, in the given order, that carries `honeycomb: {columns, gap}`
+    (auto-layout.md, Honeycomb) and is returned as `created`; `fit` does not apply
+    (`arrange honeycomb cuts pictures and shapes to hexagons in interlocking rows`,
+    `utils/honeycomb.test.ts`: `cells of a hive interlock with the gap between edges`,
+    `a hive fits the box width, and a given box's height`, `a cell loses its turn, and
+nothing moves when the group would be too deep`, `reading order takes rows within half a
+cell as one row`; `store/editorStore.test.ts`: `Honeycomb arranges the selection in
+reading order as one hive, in one undo step`).
   - `renameDocument {name}`: the document's name, which is the tab's title and, for a
     document never saved, the file name of its first save (`<name>.glad`, or the Save
     As format's extension); a saved document keeps its file name until Save As
@@ -1019,6 +1044,21 @@ keeps the flow order`).
     CLI as in the app", "each layout op is one undo step"). The prompt of a website or an
     app says to adjust a laid-out page with these ops, not with `move`, `resize` or
     `fixPositions`, which work against the layout (guide layout).
+
+  - **Page structures** (Alpha borrow round, owner-approved 2026-12-02): `guide layout`
+    ends with the bones of common pages, independent of the page's style (colour, type and
+    surface come from the style and never change the structure): dashboard, data table,
+    timeline, auth, pricing, card stack, fixed sidebar, F-pattern, Z-pattern and holy
+    grail, each one line in layout frames with its tablet and phone changes
+    (`agent/page-structures.ts`). Three worked op sequences are the layout group's examples:
+    a fixed sidebar (`setAutoLayout`), pricing (`setSizing`) and a holy grail
+    (`setBreakpoint`); the guide completeness test runs them on a blank website, and
+    `agent/page-structures.test.ts` checks the result: "the layout guide names every page
+    structure, independent of style", "the worked sequences are the layout examples and
+    name only design ops", "a fixed sidebar: a row of a fixed sidebar and a main area that
+    fills; a menu at tablet", "pricing: equal plan columns; at phone a column with the
+    recommended plan first", "holy grail: header, a row of navigation, main and aside,
+    footer; the aside hides at tablet".
 
   - `importDesignMd {markdown}`: a project's DESIGN.md as the design (colour, fonts and
     corners, as the Design panel's Import DESIGN.md…; stylepick.md 8.1); in the app it is
@@ -1134,7 +1174,11 @@ another language`); `id` (an image element) ranks them for that frame as
   has its `name`, `subject`, first styles and `aspect`. `kind` (`picture`, `texture`,
   `pattern`, `graphic`, `decoration`, `logo`, or `any`; default `picture`, the suggested
   pictures as before) reaches the other pictures of the library (2026-11-11;
-  `picture_search with a kind lists textures and decorations`). `picture_replace {id, name}`
+  `picture_search with a kind lists textures and decorations`). `type` (`photo`, `3d`,
+  `illustration`, `painted`, `drawn`, `print`, `vector`, `collage`, `texture`; IMAGES.md §12,
+  Type filter; 2026-12-01) keeps only pictures of that type, of any kind; it filters a `query`
+  search (with only `id` it is refused) (`picture_search keeps only pictures of the type`).
+  The image editor's `picture_search {query, kinds?, type?, limit?}` takes it too. `picture_replace {id, name}`
   (edit) puts a library picture into an image element as Replace › Suggested does (copied
   into the document, `picture` recorded, centred crop), one undo step. Nothing is
   generated; outside harnesses that cannot make pictures swap a template's topic-bound
@@ -1319,6 +1363,20 @@ ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026
   whole instead of losing the page. The message lists the element types and, for
   connectors and diagrams, the op that adds them after the build (`addConnector`,
   `addSmartArt`). An unknown field on a chart or table element is a warning that names it.
+- **Diagrams from the content** (Alpha borrow round, owner-approved 2026-12-02): the slides
+  design guide (`packages/pipelines/src/slides/guides/design.md`) has a content-type to
+  visual table: a hierarchy of levels → pyramid, reporting lines → tree, filtering or
+  conversion → funnel, a trade-off → balance or two columns, an anatomy → the object in the
+  centre with labels, a journey or steps → a path of numbered nodes, events → timeline,
+  plus cycle, Venn, 2 × 2 matrix, parallel points and charts. Each row names how to draw it
+  on a spec page (shapes and layouts the builder has), the `addSmartArt` layout (list,
+  process, cycle, hierarchy, pyramid, matrix, venn) and what to do when no shape or layout
+  fits (a funnel is flipped trapezoids or a sorted bar chart; a balance two columns). Two
+  rules close it: numbers and formulas go inside the diagram, and an explanatory diagram has
+  no decorative mascots or clip art. The same mapping, shorter, is in the slides op
+  reference's `addSmartArt` (pptx-ops `insert.md`), in the Docs `guide ops` recipes (in
+  Docs terms: numbered lists, tables, `insert_chart`, a picture with a numbered caption) and
+  in `agents.md` under Chart. Guide text only; the guide name and wording tests cover it.
 - **`slides_apply addChart`** takes `legend` (`none`, `bottom`, `top`, `right`, `left`;
   default `bottom`), `dataLabels` (default false) and `fontSize` (chart text, pt, 6 to 72;
   default the chart's own 10 pt) with design_apply's names, plus the chart text's `color`
@@ -1860,6 +1918,20 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     evaluation, 2026-11-13: asked for an FAQ and for a menu page on a three-page café site, the
     model added a page in the site's style that no nav, footer or button linked to, and its own
     reviews found no defects. Designs, decks and videos are never checked.
+  - `style`: an element that uses what the document's style never uses (stylepick.md 4.5,
+    owner decision 2026-12-02) (warn). The style is the one whose own colours the document
+    records (`design.items.colour` is `from-style:<id>`, as a style's defaults and Start blank
+    leave it); a document without one, or whose style has no never list, is not checked. The
+    host gives the rules (`DesignService.styleRules`, loaded on the check's first use; none
+    without a design service, as in the CLI). One finding per page and rule names every element
+    that breaks it: a recorded design item whose option the list names (the elements that item
+    writes: shapes cards and pictures, lines dividers, borders, ornament lines and connectors,
+    icons, charts, photos pictures, fonts texts), a gradient fill, a shadow, a soft shadow, a glow,
+    a corner rounder than `maxRadius`, and a text, fill or stroke colour in a never hue. The fix
+    names the style's allowed alternative: its own option of that item as a `restyle_design`
+    call, or for a flag the plain edit (a solid fill, no shadow, a hard offset shadow, the
+    radius in px, a colour of the style's palette). The in-app agent fixes them in its usual
+    check rounds; exported prompts never mention the check.
 - **Clipped away** (video-gaps item 16, 2026-11-18: the rainbow rebuild's rings, cut to a bow by
   their group's wipe, were reported running behind labels beyond the cut). `off-page`,
   `overlap` and `crossing` count only what an element's clips leave visible: the clips of its
@@ -1933,6 +2005,10 @@ fixture per check):
 - `empty-frame flags a picture frame with no picture and passes a placed picture`
 - `unlinked-page flags a site page no other page links to and passes one the nav links to`
 - `unlinked-page never flags a deck or a design`
+- `style flags a never item, a gradient, a shadow, a round corner and a never hue, with the style's alternative`
+  and `style passes a document without a style or without a never list`
+  (`packages/artboard/src/agent/critic-style.test.ts`)
+- `design_check reports the style rules the design service gives` (`render.test.ts`)
 - `findings are numbered by severity with page boxes and fixes`
 - `design_check returns findings and an overlay picture`
   (`packages/artboard/src/agent/render.test.ts`)

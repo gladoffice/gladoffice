@@ -1,0 +1,64 @@
+{
+  "title": "Fichiers Word, Excel et PowerPoint dans GladOffice | GladOffice",
+  "description": "Ouvrez et enregistrez des fichiers DOCX, XLSX et PPTX dans GladOffice. Découvrez quelle application ouvre chaque format et comment sont gérés les polices absentes, l’incorporation des polices, les macros et les anciens formats.",
+  "h1": "Fichiers Word, Excel et PowerPoint",
+  "lead": "Les applications [Document](apps/doc), [Feuille de calcul](apps/sheet) et [Présentation](apps/slides) ouvrent et enregistrent les fichiers Office dans leur format d’origine. Voici ce qu’elles ont en commun pour les polices, les macros et les anciens formats.",
+  "glyph": "file-text",
+  "apps": ["doc", "sheet", "slides"],
+  "sections": [
+    {
+      "h2": "Polices absentes de votre appareil",
+      "list": [
+        {
+          "text": "Si une police du fichier est affichée avec une police de substitution, un bandeau le signale au-dessus du document. **Détails** répertorie les polices et les substitutions, et indique si les largeurs sont identiques ou si l’apparence change. Le bandeau ne s’affiche pas si toutes les polices de substitution ont les mêmes largeurs de caractères que les originales, car la mise en page ne change pas."
+        },
+        {
+          "text": "Fermer le bandeau le masque pour ce fichier jusqu’à ce que ses polices changent. Le fichier conserve les noms d’origine : un autre programme utilise la police d’origine si elle est installée."
+        },
+        {
+          "text": "Les listes de polices affichent les polices courantes de votre appareil sans demander d’autorisation. Dans Chrome et Edge, le bouton **Afficher toutes les polices de cet appareil** demande une seule fois l’accès à toutes les polices installées."
+        }
+      ]
+    },
+    {
+      "h2": "Incorporer des polices à l’enregistrement",
+      "list": [
+        {
+          "text": "Dans les applications Document et Présentation, **Enregistrer sous** propose le réglage **Incorporer les polices**, désactivé par défaut. Ce réglage figure aussi dans **Fichier › Propriétés du document…**, sous **Polices**. Le fichier mémorise ce choix, que les enregistrements suivants respectent sans poser de question."
+        },
+        {
+          "text": "La liste répertorie toutes les polices utilisées dans le document. Les polices de GladOffice et celles que le fichier contient déjà sont cochées. Les polices de votre appareil ne sont jamais cochées par défaut et portent le symbole `*` : vous pouvez choisir de les incorporer si vous en avez le droit."
+        },
+        {
+          "text": "Calibri, Cambria et les autres polices Office que GladOffice affiche avec des polices de substitution ne sont pas incorporées. Leurs noms restent dans le fichier."
+        },
+        {
+          "text": "**Partie de chaque police à incorporer** propose **Police entière**, **Sous-ensembles utilisés** et **Caractères utilisés**. Caractères utilisés, le choix par défaut, crée le fichier le plus léger."
+        },
+        {
+          "text": "Firefox et Safari ne peuvent pas lire les polices installées. Vous ne pouvez donc incorporer les polices de votre appareil que dans Chrome, Edge ou dans l’application de bureau."
+        }
+      ]
+    },
+    {
+      "h2": "Macros",
+      "list": [
+        {
+          "text": "Les macros des fichiers `.docm`, `.xlsm` et `.pptm` ne s’exécutent jamais. Enregistrer, ou Enregistrer sous dans le même format prenant en charge les macros, les conserve sans modification."
+        },
+        {
+          "text": "L’enregistrement dans tout autre format, y compris PDF, les omet. La liste des formats affiche **Les macros ne sont pas enregistrées dans ce format.** avant toute écriture."
+        }
+      ]
+    },
+    {
+      "h2": "Anciens fichiers Office et fichiers OpenDocument",
+      "list": [
+        {
+          "text": "Les fichiers `.doc`, `.xls`, `.ppt`, `.rtf` et les formats OpenDocument s’ouvrent et s’enregistrent grâce au convertisseur de documents, qui fonctionne sur votre appareil. La version complète de l’application web et l’application de bureau l’incluent. Dans la version allégée ou un onglet du navigateur, il est téléchargé à sa première utilisation."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/troubleshooting", "guides/getting-started", "guides/shortcuts"]
+}

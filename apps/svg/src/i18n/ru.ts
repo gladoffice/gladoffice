@@ -711,7 +711,7 @@ export default {
   'agent.unchanged': 'В рисунке ничего не изменилось',
   'agent.read': 'Рисунок прочитан',
   'agent.readGuide': 'Руководство прочитано',
-  'agent.traced': 'Изображение трассировано (фигур: {count})',
+  'agent.traced': 'Выполнена трассировка изображения (фигур: {count})',
   'agent.foundAssets': 'Найдено ресурсов SVG: {count}',
   'agent.insertedAsset': 'Ресурс SVG вставлен',
   'io.lottie.effectsIgnored':

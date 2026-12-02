@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "Assistant IA",
-      "text": "Une fois la clé de votre fournisseur d’IA ajoutée, Vérification par IA et Analyse par IA apparaissent sous Accueil, et Traduire sous Révision. L’assistant, ou un agent connecté via MCP ou la ligne de commande, peut aussi régler le pas d’un axe de graphique, déplacer une série sur un axe secondaire ou ajouter une courbe de tendance linéaire."
+      "text": "Une fois la clé de votre fournisseur d’IA ajoutée, le bouton IA de la barre supérieure ouvre l’assistant, qui propose Vérification par IA et Analyse par IA. Traduire se trouve dans l’onglet Révision. L’assistant, ou un agent que vous connectez via MCP ou la ligne de commande, peut aussi régler le pas d’un axe de graphique, déplacer une série sur un axe secondaire ou ajouter une courbe de tendance linéaire."
     },
     {
       "glyph": "image-off",

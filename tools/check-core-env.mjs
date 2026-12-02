@@ -84,6 +84,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/op-catalog',
   // the search-in-any-language contract (libraries.md, 9): types and a setter, no globals
   '@gladoffice/platform/search-lexicon',
+  // the picture Type filter's table (IMAGES.md §12): plain data and pure functions
+  '@gladoffice/platform/picture-mediums.mjs',
   '@gladoffice/platform/agent-surface',
   '@gladoffice/platform/base64',
   '@gladoffice/platform/zip-parts',

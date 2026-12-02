@@ -1,0 +1,53 @@
+{
+  "title": "Pintasan papan kekunci dalam semua aplikasi GladOffice | GladOffice",
+  "description": "Pintasan papan kekunci bagi setiap aplikasi GladOffice untuk Windows, Linux dan Mac, serta kekunci untuk mengalihkan fokus antara bar atas, panel dan dokumen.",
+  "h1": "Pintasan papan kekunci",
+  "lead": "Pintasan khusus setiap aplikasi ada pada halaman aplikasi itu, mengikut senarai yang dipaparkan oleh aplikasi. Kekunci pada halaman ini berfungsi dengan cara yang sama dalam semua aplikasi.",
+  "glyph": "keyboard",
+  "sections": [
+    {
+      "h2": "Menggunakan papan kekunci",
+      "list": [
+        {
+          "text": "Kawalan pertama yang menerima fokus apabila anda menekan Tab ialah **Langkau ke editor** (di Laman Utama, **Langkau ke kandungan**). Butang itu hanya kelihatan apabila mempunyai fokus. Apabila diaktifkan, butang itu melangkau bar atas dan mengalihkan fokus ke butang **Fail** dalam editor yang terbuka."
+        },
+        {
+          "text": "F6 mengalihkan fokus dari mana-mana bahagian dalam editor yang terbuka ke tab editor pada bar atas, dan dari bar atas kembali ke butang **Fail**. Jika pelayar menggunakan F6 untuk fungsinya sendiri, tekan Ctrl+F6. Gunakan pintasan ini apabila Tab mempunyai fungsi lain: menyisipkan aksara tab pada halaman Dokumen, beralih ke sel seterusnya dalam hamparan atau menambah inden dalam editor kod."
+        },
+        {
+          "text": "Tab dan Shift+Tab sampai ke setiap kawalan mengikut turutan bacaan: bar atas, baris menu Fail dan bar alat atau reben editor, panel, dokumen dan bar status. Daripada butang **Fail**, tekan Shift+Tab untuk kembali ke bar atas. Butang yang muncul apabila anda menghalakan penuding ke sesuatu, seperti Gandakan, Sembunyikan dan Padam pada imej kecil slaid, turut muncul apabila salah satu butang itu menerima fokus. Pada bar atas, Delete menutup tab yang mempunyai fokus."
+        },
+        {
+          "text": "Esc menutup menu, panel timbul atau kotak dialog yang terbuka, bermula daripada yang paling dalam. Fokus kembali kepada kawalan yang digunakan untuk membukanya."
+        },
+        {
+          "text": "Tab reben aplikasi [Dokumen](apps/doc) dan [PDF](apps/pdf), tab pemeriksa dalam [Vektor SVG](apps/svg) dan tab panel dalam [Muzik dan Skor](apps/music) masing-masing membentuk satu hentian Tab bagi setiap kumpulan. Gunakan anak panah Kiri dan Kanan untuk beralih antara tab (arahnya terbalik dalam bahasa yang dibaca dari kanan ke kiri). Home dan End membawa anda ke tab pertama dan terakhir, manakala Enter atau Bar Ruang membuka tab."
+        },
+        {
+          "text": "Baris yang boleh diklik juga boleh digunakan dengan papan kekunci, seperti nama lapisan dalam Vektor SVG serta tajuk penanda buku atau komen dalam aplikasi PDF. Tekan Enter atau Bar Ruang untuk memilih baris (penanda buku membawa anda ke halaman yang berkenaan) dan F2 untuk menamakan semula atau mengeditnya, seperti klik dua kali."
+        }
+      ]
+    },
+    {
+      "h2": "Kekunci yang dikongsi oleh semua aplikasi",
+      "list": [
+        {
+          "text": "Editor yang menyenaraikan pintasan (Dokumen, Hamparan, Persembahan, PDF, Reka Bentuk, Laman Web dan Aplikasi, Video, Imej, Vektor SVG dan Muzik dan Skor) mempunyai butang **Pintasan papan kekunci** pada bar bawah, betul-betul sebelum kawalan zum. Petua pada butang itu menyatakan kekunci untuk membuka senarai jika ada: `?`, atau Ctrl+/ (⌘/) dalam aplikasi Dokumen."
+        },
+        {
+          "text": "Kekunci zum adalah sama dalam aplikasi PDF dan editor kanvas (Persembahan, Reka Bentuk, Laman Web dan Aplikasi, Video, Imej, Vektor SVG, Muzik dan Skor): Ctrl+= zum masuk, Ctrl+− zum keluar, Ctrl+0 melaraskan paparan supaya seluruh halaman atau kanvas kelihatan, Ctrl+Alt+0 memadankan lebar dan Ctrl+Alt+1 memaparkan 100 %. Anda juga boleh mengezum dengan menekan Ctrl sambil memutar roda tetikus, atau dengan merapatkan atau merenggangkan dua jari pada pad jejak. Pada Mac, gunakan ⌘ sebagai ganti Ctrl."
+        },
+        {
+          "text": "Dalam tab pelayar, Ctrl+N, Ctrl+W, Ctrl+T, dan Ctrl+Page Down atau Ctrl+Page Up ialah pintasan pelayar, jadi tiada aplikasi menyenaraikannya. Dalam pelayar, aplikasi Hamparan menggunakan Alt+Page Down dan Alt+Page Up untuk beralih antara helaian. Dalam aplikasi desktop, Ctrl+N memulakan dokumen baharu dan Ctrl+Page Down serta Ctrl+Page Up menukar helaian."
+        },
+        {
+          "text": "Halaman setiap aplikasi di bawah menunjukkan kekunci untuk Windows dan Linux bersama-sama dengan kekunci untuk Mac. Pada Mac, ⌘ menggantikan Ctrl dan ⌥ menggantikan Alt."
+        },
+        {
+          "text": "Kod dan Teks serta Audio tidak mempunyai senarai pintasan sendiri."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/troubleshooting"]
+}

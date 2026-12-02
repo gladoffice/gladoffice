@@ -49,5 +49,6 @@
   "7dcdf991351f1daa": "Hlavní výstup: dozvuk (reverb), míra vybuzení, zesílení, omezovač s měkkou limitací (limiter) a jemná komprese (compression).",
   "ae2678b4e384c0a5": "Změní tempo, tóninu nebo taktové označení. Takty se znovu vyplní podle nové délky.",
   "cb7a2b9067ab6544": "Nastaví název a skladatele (composer).",
-  "010cb96d7a13ebfb": "Transponuje celou skladbu: všechny noty notových stop kromě hlasů bicích, všechny akordové značky a všechny tóniny."
+  "010cb96d7a13ebfb": "Transponuje celou skladbu: všechny noty notových stop kromě hlasů bicích, všechny akordové značky a všechny tóniny.",
+  "2183c28a08895f9b": "Nahraďte partituru jedním souborem MusicXML, MXL, MIDI nebo ABC (nejvýše 16 MiB). Odešlete tuto operaci samostatně."
 }

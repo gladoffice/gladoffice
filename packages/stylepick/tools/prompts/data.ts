@@ -21,6 +21,7 @@ import type { HostedFace, HostedFaces } from '@gladoffice/fonts/hosted'
 import { ROOT, readJson } from '../lib/data'
 import { loadFragments, localField, type FragmentField } from '../lib/fragments'
 import { toTraditional } from '../picker/traditional'
+import { styleFields } from './fields'
 import { GOOGLE_FONTS_FILE, PROMPT_SCRIPTS } from './google-fonts'
 
 type Named = { id: string; name: Record<string, string>; values: unknown }
@@ -117,6 +118,7 @@ const ARCHETYPE: Record<string, string> = {
   'strict-grid': 'gallery',
   'free-collage': 'gallery',
   masonry: 'masonry',
+  honeycomb: 'honeycomb',
 }
 const SCRIPT = { 'zh-Hans': 'zh', ja: 'ja', ko: 'ko' } as const
 /** A cover wants the most striking of the style's layouts. */
@@ -333,6 +335,8 @@ export function promptData(id: string, lang: DataLang | 'zh-TW'): StylePromptDat
     // a translated pattern keeps the default avoid items the English one rules out
     ...(image !== english ? { imageRules: statedExclusions(english) } : {}),
     voice: strong[0] ? field('temperament', strong[0], 'copyVoice') : '',
+    // numbers, the same in every language (8.1, Prompt fields)
+    ...styleFields(id),
     lead: (t.luminance ?? 0) <= -1 ? 'dark' : 'light',
     only: Math.abs(t.luminance ?? 0) === 2,
     palette: {

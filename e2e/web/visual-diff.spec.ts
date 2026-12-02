@@ -166,26 +166,26 @@ test.describe('pdf', () => {
         await expect(frame.getByTestId('delete-submit')).toBeVisible()
       },
     ],
-    [
-      'dialog watermark',
+    ...(
+      [
+        ['Watermark', 'watermark-text'],
+        ['Page numbers', 'page-numbers-submit'],
+      ] as const
+    ).map(([label, ready]): [string, Step] => [
+      `dialog ${label.toLowerCase()}`,
       async (page) => {
         const frame = await samplePdfOpen(page)
         await pdfTab(frame, 'pages')
-        const watermark = frame.getByRole('button', { name: 'Watermark', exact: true })
-        await ribbonCommand(frame, watermark, /^Header, footer/)
-        await expect(frame.getByTestId('watermark-text')).toBeVisible()
+        await ribbonCommand(
+          frame,
+          frame.getByRole('button', { name: label, exact: true }),
+          /^Header, footer/,
+        )
+        await expect(frame.getByTestId(ready)).toBeVisible()
+        await page.mouse.move(0, 0)
+        await expect(frame.locator('#ui-screentip')).toBeHidden()
       },
-    ],
-    [
-      'dialog page numbers',
-      async (page) => {
-        const frame = await samplePdfOpen(page)
-        await pdfTab(frame, 'pages')
-        const numbers = frame.getByRole('button', { name: 'Page numbers', exact: true })
-        await ribbonCommand(frame, numbers, /^Header, footer/)
-        await expect(frame.getByTestId('page-numbers-submit')).toBeVisible()
-      },
-    ],
+    ]),
     [
       'menu zoom',
       async (page) => {
@@ -292,6 +292,10 @@ async function template(page: Page, category: string): Promise<FrameLocator> {
   const frame = active(page)
   await expect(frame.locator('.artboard-page-shell').first()).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute('title', /Opening…/)
+  // The video gallery's first template renders its score in a worker. Network idle can
+  // precede the clips joining the document and the transport gaining its tempo control.
+  if (category === 'video')
+    await expect(frame.getByRole('button', { name: 'Beat grid' })).toBeVisible({ timeout: 90_000 })
   return frame
 }
 
@@ -301,6 +305,7 @@ async function railPanel(frame: FrameLocator, label: string) {
   if (!(await tab.count())) test.skip(true, `no ${label} panel here`)
   if ((await tab.getAttribute('aria-pressed')) !== 'true') await tab.click()
   await expect(tab).toHaveAttribute('aria-pressed', 'true')
+  if (label === 'Templates') await expect(frame.locator('.template-tile').first()).toBeVisible()
 }
 
 /**
@@ -492,9 +497,17 @@ for (const kind of kinds)
             [
               // the colour picker (@gladoffice/ui HsvPicker in the artboard's shell)
               'background picker',
-              async (page) => {
+              async (page, { phone }) => {
                 const frame = await newDocument(page, kind.link)
-                await frame.getByRole('button', { name: 'Page background color' }).first().click()
+                const swatch = frame.getByRole('button', { name: 'Page background color' }).first()
+                // The picker measures the swatch when opened, including its desktop hover scale.
+                if (!phone) {
+                  await swatch.hover()
+                  await swatch.evaluate(async (el) => {
+                    await Promise.all(el.getAnimations().map((animation) => animation.finished))
+                  })
+                }
+                await swatch.click()
                 await expect(frame.getByRole('slider', { name: 'Hue' })).toBeVisible()
               },
             ],

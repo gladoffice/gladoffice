@@ -2,7 +2,6 @@
 id: new-wave
 dimension: style
 summary: "Campi di colore stratificati, strisce a retino e blocchi inclinati che rompono la griglia di proposito, con accenti neon su nero."
-source: {"summary":"51c1b761","how":"df3ea59b","accent":"7012c546","avoid":"07e93ccf","prompt":"4722799d"}
 ---
 
 ## How it works

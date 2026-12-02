@@ -64,5 +64,12 @@
   "c106df5220eec238": "Durasi, bingkai per detik, bingkai kunci, dan pengaturan laju gerakan",
   "abc33f3eaa8c7d3c": "Tulang, bagian yang melekat, dan kinematika invers (IK)",
   "f529f2ea6b7d6142": "Ukuran papan gambar dan latar belakang",
-  "4a605fe8926a847e": "Rentang baris, teks yang sama persis, dan tambalan unified diff"
+  "4a605fe8926a847e": "Rentang baris, teks yang sama persis, dan tambalan unified diff",
+  "2828c40b4455badb": "layout otomatis dan titik henti tata letak (situs web, aplikasi)",
+  "00424a6f8a033ed9": "satu halaman per baris",
+  "a7ab3aa1d059a8f3": "terapkan penyesuaian pada piksel, tambahkan lapisan penyesuaian, atau edit pengaturan lapisan itu",
+  "0ed739fd14bbe9b4": "tambah, duplikat, hapus, ganti nama, ubah urutan, visibilitas, opasitas, mode campuran, grup, mask, gabungkan lapisan, atur lapisan aktif, gaya lapisan; pindahkan dan transformasikan piksel lapisan; buat lapisan melalui salinan atau hapus bagian yang dipilih",
+  "9fc2c5b94064f739": "isi warna, gradien, bentuk, teks; goresan kuas, penghapus, dan usap mengikuti titik yang ditentukan, hanya pada piksel lapisan, bukan mask. editText mengubah lapisan teks; shapeLayer menambahkan lapisan bentuk yang bisa diedit",
+  "07a5a5a78069e4d5": "putar, hapus, atur ulang urutan, beri nomor dan tanda air pada pages",
+  "c7c665413ae846f8": "tanda air pada halaman"
 }

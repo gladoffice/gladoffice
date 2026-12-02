@@ -504,5 +504,48 @@
    "grid": "loose",
    "pictureShare": 0.7
   }
+ },
+ {
+  "id": "honeycomb",
+  "name": {
+   "en": "Honeycomb",
+   "zh": "Honeycomb",
+   "fr": "Honeycomb",
+   "de": "Honeycomb",
+   "es": "Honeycomb",
+   "ja": "Honeycomb",
+   "ko": "Honeycomb",
+   "pt": "Honeycomb",
+   "it": "Honeycomb",
+   "ru": "Honeycomb",
+   "ar": "Honeycomb",
+   "hi": "Honeycomb",
+   "id": "Honeycomb",
+   "vi": "Honeycomb",
+   "th": "Honeycomb",
+   "nl": "Honeycomb",
+   "pl": "Honeycomb",
+   "cs": "Honeycomb",
+   "ms": "Honeycomb",
+   "he": "Honeycomb"
+  },
+  "suits": {
+   "temperament": {
+    "nature": 2,
+    "intensity": 1
+   },
+   "categories": [
+    "digital-internet/generative",
+    "aesthetics-subcultures/punk-futures",
+    "professions/tech-industry"
+   ]
+  },
+  "values": {
+   "density": "medium",
+   "align": "center",
+   "whitespace": 0.3,
+   "grid": "strict",
+   "pictureShare": 0.6
+  }
  }
 ]

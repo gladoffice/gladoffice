@@ -2,7 +2,6 @@
 id: marker-sketch
 dimension: style
 summary: "Garisan pen dakwat yang laju dengan beberapa sapuan penanda alkohol yang melimpah melepasinya, pudar menjadi kertas kosong di tepi."
-source: {"summary":"fb45a3b7","how":"1cdb7466","accent":"f4fe25d9","avoid":"c49aeb8e","prompt":"3c06aa4f"}
 ---
 
 ## How it works

@@ -307,5 +307,22 @@
   "e1f2ba5be802751e": "cesta k souboru .wav",
   "bc907e3b57d92567": "od 0.5 do 2 (výchozí 1)",
   "fd994ac3fb561773": "text k přečtení",
-  "a275796028d84060": "identifikátor hlasu (výchozí: první pro daný jazyk)"
+  "a275796028d84060": "identifikátor hlasu (výchozí: první pro daný jazyk)",
+  "b41939fba69c4fcc": "design, deck, site, app, video (určuje způsob exportu a prezentování; výchozí hodnota je design). V příkazu create lze použít website místo site.",
+  "32f1a564793419e5": "Vyhledejte skutečné obrázky k danému tématu v knihovně obrázků GladOffice. Dotaz může být v libovolném jazyce. Výsledky obsahují identifikátor, popis, druh (fotografie, ilustrace, obrázek bez pozadí), velikost, aspect a místní cestu. Cestu předejte do pole bytes operace addPicture v slides_apply, nebo použijte cestu či identifikátor jako src obrázku v design_apply.",
+  "d9b547a5d9a29d68": "poměr šířky a výšky rámečku (1.5, 16:9): přednost mají obrázky s tímto poměrem stran",
+  "7a93c4ff8bc27f93": "texture, pattern, graphic, decoration, logo (loga a ikony) nebo any; výchozí jsou obrázky konkrétního námětu",
+  "525961c19e35035f": "nejvyšší počet výsledků, od 1 do 20 (výchozí hodnota 8)",
+  "e7ecdf6724883fc0": "pouze obrázky na šířku, na výšku nebo čtvercové",
+  "0964683d0153d797": "vypište náhled každého výsledku (detail.previews; MCP je připojí jako obrázky)",
+  "afe7ad3602aa4077": "co obrázek zobrazuje, v libovolném jazyce",
+  "24dd89d9c3db77e6": "Prohledejte katalog šablon v libovolném jazyce. Výsledky uvádějí identifikátory, název, pole category, velikost, stránky a štítky. První výsledek uvádí také role stránek.",
+  "0f05e7cfb683eb0f": "omezí výsledky na zadanou hodnotu category v katalogu",
+  "9570f11bd16dbbc9": "deck, design, site, app nebo video",
+  "a2af18202216aa5b": "téma, styl nebo druh dokumentu v libovolném jazyce (povinné, pokud není uvedena kategorie)",
+  "3a435207e222aff0": "Přehled operací: nastavte query a vyhledejte operace a témata guide napříč oblastmi. Pak použijte vrácené volání guide(domain, topic). guide() vypíše oblasti, guide(domain) vypíše skupiny a operace a topic zobrazí pole, poznámky a příklady. guide(\"viewers\") vypíše nástroje pro čtení souborů. guide(\"slides\", \"design\") popisuje postup tvorby prezentace po etapách a guide(\"slides\", \"spec\") formát osnovy a specifikace stránek (deck_start vrátí obojí). guide(\"design\", \"design\") vrátí úplnou příručku (design guide). K dispozici jsou i zdroje gladoffice://guide/*.",
+  "4894dcdb30b357f1": "Vyhledejte operace a témata guide napříč oblastmi",
+  "4bedfbc1df7aecb5": "skupina nebo název operace; pro slides: design | spec, pro design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
+  "f2a9d6241505da97": "Upravte partituru .gladmusic dávkou operací uvedených v guide(\"music\"). Jejich pole si nejprve přečtěte v guide(\"music\", <group>). Operace používají identifikátory a indexy, které vypisuje odpovídající nástroj *_read. detail.check uvádí počet nálezů kontroly. importScore vyžaduje novou výstupní cestu out.",
+  "49ccca92e13eb6f0": "apply, conform apply: zapište výsledek sem místo přepsání původního souboru (importScore vyžaduje out nebo force)"
 }

@@ -1666,7 +1666,11 @@
     "bauhaus": {
       "fonts": {
         "to": "sora-figtree",
-        "why": "Geometric sans headings and sans body replace the incompatible serif body."
+        "alts": [
+          "jost-source-serif-4",
+          "schibsted-grotesk-hanken-grotesk"
+        ],
+        "why": "Geometric sans headings and sans body replace the incompatible serif body; Jost's geometric capitals follow."
       },
       "icons": {
         "to": "line-bold",
@@ -1686,8 +1690,8 @@
         "why": "Round picture medallions on square cards with pill controls, flat and without the shadows the style excludes (owner, 2026-12-02)."
       },
       "texture": {
-        "to": "grain-fine",
-        "why": "Subtle fine grain suggests lithographic printing instead of a decorative dot grid."
+        "to": "none",
+        "why": "Flat ink on plain paper; grain and noise blur the clean geometric forms."
       }
     },
     "beaux-arts": {
@@ -13876,6 +13880,14 @@
       }
     },
     "new-wave": {
+      "colour": {
+        "to": "from-style:new-wave",
+        "alts": [
+          "risograph",
+          "pop-art"
+        ],
+        "why": "Overprinted cyan, magenta and yellow screens on light paper; no candy or neon palettes."
+      },
       "layout": {
         "to": "free-collage",
         "alts": [

@@ -3,6 +3,7 @@
 // the templates package's library module, loaded on first use as a chunk of its own (never a
 // static import: it stays out of the editor's first open and its budget), and the filters the
 // browser offers.
+import type { PictureType } from '@gladoffice/templates/picture-records'
 import type { LibraryKey as Key } from './strings'
 
 export type LibraryModule = typeof import('@gladoffice/templates/picture-library')
@@ -37,6 +38,28 @@ export const ORIENTATIONS: readonly [NonNullable<BrowseOptions['orientation']>, 
   ['portrait', 'orientationPortrait'],
   ['square', 'orientationSquare'],
 ]
+
+/**
+ * The Type filter's choices (packages/templates/IMAGES.md §12, Type filter), in the library's
+ * order, each with its label and whether it is a sub-type of Illustration (all), shown indented;
+ * a record, so a type the library adds is a type error here until it has a label.
+ */
+const TYPE_KEYS: Record<PictureType, [Key, boolean]> = {
+  photo: ['mediumPhoto', false],
+  '3d': ['medium3d', false],
+  illustration: ['mediumIllustration', false],
+  painted: ['mediumPainted', true],
+  drawn: ['mediumDrawn', true],
+  print: ['mediumPrint', true],
+  vector: ['mediumVector', true],
+  collage: ['mediumCollage', true],
+  texture: ['mediumTexture', false],
+}
+export const TYPES = Object.entries(TYPE_KEYS).map(([id, [key, sub]]) => [id, key, sub]) as [
+  PictureType,
+  Key,
+  boolean,
+][]
 
 /**
  * The twelve colour swatches: the library's colour names (packages/templates/IMAGES.md §12),

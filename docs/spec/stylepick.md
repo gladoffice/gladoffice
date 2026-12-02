@@ -142,6 +142,18 @@ option `masonry` in `data/items/layout.json` (4.2; it leans to the `masonry` arc
 prompts), and the template look `masonry-layout` (group `layout`, template-semantics.md, Styles and
 looks) with names in every language in `data/look-labels.json` and `packages/templates/looks/`.
 
+**The Honeycomb layout** (owner, 2026-12-02; Alpha). A fourteenth layout option, made like
+Masonry: the archetype `honeycomb` with its prompt text in `ai/prompts/<lang>/layout/honeycomb.md`
+(English first; other languages come from Dot, and a missing one falls back to English), and the
+option `honeycomb` in `data/items/layout.json` (`{density: 'medium', align: 'center',
+whitespace: 0.3, grid: 'strict', pictureShare: 0.6}`, temperament nature +2 and intensity +1,
+categories `digital-internet/generative`, `aesthetics-subcultures/punk-futures`,
+`professions/tech-industry`), which leans to the `honeycomb` archetype in the style prompts.
+Unlike Masonry it can be built by hand and by the AI: the design editors' `arrange` op takes
+`layout: 'honeycomb'` (agent-editors.md, Layout helper) and a website exports the hive as a CSS
+grid of hexagons (auto-layout.md, Honeycomb). It has no template look yet. Tests:
+`fourteen options that pass the checker` (`tests/items-layout.test.ts`).
+
 **The pixel game family** (owner, 2026-11-19; the pixel assets of `svg-asset-library.md` section
 15). The existing pixel styles describe a technique (`pixel`, `pixel-8bit`) or a device
 (`four-shade-handheld`); two new styles describe the game scene, so templates and search can
@@ -224,7 +236,10 @@ Field names refer to `packages/artboard/src/types.ts`.
 width: { divider, border, ornamentLine, connector }, caps, role, glow? }`, written to lines
   and shape outlines by `deco` kind (§5.7 fields). `caps` (butt, round, square) goes to
   shape outlines' `strokeCap` (butt → `flat`); lines have no cap field (their `LineCap` is
-  arrowheads), so there it is advisory.
+  arrowheads), so there it is advisory. `fillSketch?` (a hand-drawn fill style:
+  `hachure`, `cross-hatch`, `zigzag`, `dots`) fills accent shapes by hand (5.8.5); only
+  `sketchy` names one (`hachure`), so the doodle and marker-sketch styles default to it and
+  every other option leaves accent fills solid.
 - **Shapes and frames**: `{ radius?, shadow?, glow?, outline?: { width, role }, mask,
 imageBorder?: { width, role, alpha?, bottom? } }`, `shadow` as `{ x, y, blur, role, alpha, inner? }`,
   `outline` with `style?` and `alpha?`, `glow` as `{ role, size }`; every option carries `radius`; `radius` as a fraction of the shorter side (written as `adjust.adj`
@@ -322,6 +337,61 @@ puts it first, the scored list follows, and the quarter cap does not apply to it
 Each library comes with a generated review sheet (one HTML page): every option drawn on a
 small specimen in a few styles, so Tom judges lines, textures, ornaments, shapes, icons,
 charts and colour as pictures, not as JSON.
+
+### 4.5 Never lists (owner decision, 2026-12-02)
+
+Some styles have hard rules: Bauhaus has no shadows and no green, Swiss no hexagons, neo-brutalism
+no frosted glass. `data/never.json` holds them, one record per style, beside the style records
+(a sibling file, so the 1,113 records and their tools stay as they are):
+
+```ts
+interface StyleNever {
+  shapes?: string[]
+  lines?: string[]
+  texture?: string[]
+  ornaments?: string[]
+  colour?: string[]
+  fonts?: string[]
+  icons?: string[]
+  charts?: string[]
+  photos?: string[]
+  motion?: string[]
+  layout?: string[] // option ids of that item the style never uses
+  hues?: Hue[] // colour families never used for primary, accent or accent 2
+  flags?: ('gradient' | 'shadow' | 'soft-shadow' | 'glow')[]
+  maxRadius?: number // corner radius, a fraction of the shorter side (as shapes' `radius`)
+}
+type Hue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'purple' | 'pink'
+```
+
+- **Flags** cover what option ids do not: `gradient` (a gradient fill), `shadow` (any shadow),
+  `soft-shadow` (a shadow with blur; hard offset shadows stay allowed), `glow`. An option
+  breaks a flag by its values: a shapes option with a shadow or glow, a lines option with a glow,
+  a shapes option whose `radius` is over `maxRadius`, a colour option whose primary, accent or
+  accent 2 (light or dark set) is in a `hues` family. Hue families are the HSL hue of a colour
+  that is not neutral (`hueFamily`, `packages/artboard/src/agent/style-never.ts`; the same
+  function the `style` check of `design_check` uses).
+- **Who gets a list.** Only styles with clear hard rules, about 200: art movements
+  (`art-movements/early-modernism`, `geometric-abstraction`, `postwar-abstraction`,
+  `pop-to-contemporary`), the graphic-design levels (`interface-styles`, `modernist-graphic`,
+  `postmodern-graphic`, `ornate-to-deco`, `contemporary-graphic`), `digital-internet/vector-3d`,
+  `internet-aesthetics` and `pixel-retro-computing`, `architecture-interiors/modern-architecture`,
+  `drawing/technical-drawing`, `aesthetics-subcultures/punk-futures` (steampunk, cyberpunk,
+  clockpunk), `printmaking/*` and single styles with a strict technique elsewhere (marker sketch in
+  `drawing/line-drawing`). Loose styles (most folk, photo,
+  literature, profession and painting styles) keep no list; a style without a record is
+  allowed everything. 150 styles have a list (2026-12-02: a seed of 66 movement and interface
+  styles, then 84 drafted for the families above); the styles of those families left empty
+  have no sure hard rule.
+- **Defaults never break it.** `build-defaults` drops every option a style's list rules out
+  before ranking, so neither the default nor an alternative (`data/defaults.json`) uses one; a
+  reviewed override that names one is a test failure. The validator checks that every listed
+  style and option id exists. Acceptance (`tests/items-never.test.ts`): `no style's defaults or
+offered options use a never item or flag`, `never lists name known styles and options`,
+  `an empty or missing never list allows everything`, `never flags read the option values`.
+- **The app.** The static data has `never.json` (the listed styles' records); the engine's
+  `styleRules(style)` returns the record and the style's own option per item (its bucket), for
+  `design_check`'s `style` check (agent-editors.md, Design critic).
 
 ## 5. Documents
 
@@ -660,6 +730,13 @@ depends only on the item, never on the element's old width, so the round trip ho
 | `border`        | S(border), fill untouched                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | S(border)                                                 |
 | `ornament-line` | S(ornament-line), fill untouched                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | S(ornament-line)                                          |
 | `connector`     | filled (arrow, chevron): fill; outlined: S(connector); colour `muted` when `L.role` is `line` _J_                                                                                                                                                                                                                                                                                                                                                                                                  | S(connector), same colour; caps and `connector` untouched |
+
+**Hand-drawn accent fills** (B4, 2026-12-02): an `accent` shape also gets `fillSketch` =
+`{ style: L.fillSketch }` when the lines option names one, and loses it (deleted) when it does
+not, unless the user set it (`fillSketch` is a look key, 5.2). Only the style is written; angle,
+gap, width and roughness are the defaults (editors/design-formatting.md, Hand-drawn fills). It
+depends only on the item, so the round trip holds. Acceptance (`engine-deco.test.ts`): `the
+sketchy lines option fills accent shapes with hachure and another option removes it`.
 
 `drawing` (part of an illustration: chart strokes, icon strokes, seams drawn as lines): never written,
 neither stroke kind nor colour, so a style never restyles half a drawing. Other element types with
@@ -1097,7 +1174,10 @@ follow.
   "Subject:" sentence, and new prompts must, AUTHORING.md › Restylable templates), from the
   "picture subjects" lists Dot delivers for pictures without one, and from model labelling
   for the rest, checked by script; styles from the template's `styles` and the stimuli
-  plan; colours, aspect and text side are measured from the pictures.
+  plan; colours, aspect and text side are measured from the pictures. A record may also
+  have a **medium** (2026-12-01; IMAGES.md §12): a style sample's comes from its style's
+  `category` or id where they name one plainly; the library browser and `picture_search`
+  filter by the Type it gives with the picture's kind.
 - **Growing with the templates**: records are built incrementally by a script that runs as
   part of importing templates and assets, and again in the template build, so the validator
   reports any picture without a record. A record comes from the prompt's "Subject:"
@@ -1425,6 +1505,95 @@ duplicate sentences`, `a translated picture pattern opens the prompt once, with 
 repeat`, `picture prompt output stays stable in all six languages` (its snapshot changes when
 patterns are merged).
 
+#### Prompt fields and the final check (owner decisions, 2026-12-02)
+
+Borrowed from the style-library studies (ideas only), after a value review that kept only what
+clearly improves output: numbers, a check list and two ways of writing `avoid`. No new prose
+fields (a north star, loud/calm notes, colour intents, signature pieces, native motion moves,
+render pitfalls and sound palettes were dropped in that review).
+
+- **Prompt fields** (`data/prompt-fields.json`, `{ [styleId]: { area?, type? } }`): numbers, the
+  same in every language, every field optional. A style without an entry has none and its
+  prompts stay as they were. `tools/prompts/data.ts` copies them into `StylePromptData`
+  (`area`, `type`). The static data ships them once, not per language: the prompt buckets
+  leave them out (an English bucket stays under its 200 KB) and `<hash>/fields/<NN>.json`
+  (`fieldsPath(id)`, `{ [styleId]: { area?, type? } }`, the same 32 buckets) holds them;
+  `createPrompts` reads both and merges them, a missing fields file only dropping the numbers.
+  The styles site builds its own buckets from `promptData` and so carries them in each. The
+  validator (`checkFields`, `bun run validate`) refuses an unknown style,
+  role, tier, case or key and a value out of range. The bulk is Codex's (Alpha); ten styles are
+  seeded by hand (art-deco, bauhaus, crayon-book, glassmorphism, ink-wash, memphis,
+  neo-brutalism, pixel-8bit, prof-record-label, swiss).
+  - `area`: each palette role's share of a design's area, 0–1, for any of `ground`, `surface`,
+    `text`, `muted`, `primary`, `accent`, `accent2`, `line`; the shares sum to at most 1.
+  - `type`: `ratio` (the type scale's ratio, 1.05–1.7) and, for any of the tiers `display`,
+    `heading`, `label` and `body`, `{ tracking, case, lineHeight }`: letter spacing in em
+    (−0.1 to 0.3), one of `upper`, `lower`, `title`, `sentence`, `small-caps`, and a unitless
+    line height (0.8–2.2).
+- **Where they go.** A share follows its role, "(about 60 %)", in the Palette of page and video
+  prompts, the palette of a picture prompt and the colour tokens of a DESIGN.md. The type
+  behaviour adds to Type a line for the ratio and one per tier ("Labels: all capitals, letter
+  spacing +0.12 em, line height 1.2"); a DESIGN.md adds the tier lines after its line heights,
+  and its tokens (`designTokens`: the scale and the heading and body line heights) take the
+  style's ratio and line heights over the density's defaults. No field goes into a video
+  prompt's Motion or Video sections, so their budget (Video, Length) is unchanged.
+- **Strongest moves.** Every user and template prompt (any kind, any length; not AI prompts and
+  not a DESIGN.md) ends The look with one generic line, worded for every kind (a page, a deck,
+  a video, a card): "Spend the style's strongest moves on the one thing to see first; running
+  text and small details stay plain and readable."
+- **Before you finish, check** (B2). A full user or template prompt of any kind but picture,
+  and every DESIGN.md, ends the style's own text with this section, before any "answer in"
+  line, example links and design guide (which stay after everything else). It is made from the
+  data only and names no tool, in this order:
+  - the colours of each set the prompt shows (a DESIGN.md names them "Light scheme" and "Dark
+    scheme", as its colour tokens do), each with its share where the style has one, and the
+    derived label colour on the main colour (`on-primary`) where the palette does not hold it;
+  - the font families and weights (Latin roles);
+  - "Body text only in these colour pairs (4.5:1)": the DESIGN.md pairs (one `PAIRS` list) that
+    reach 4.5:1, by hex and ratio, de-duplicated;
+  - "Headings and large text may also use these pairs of at least 3:1": the pairs from 3:1 to
+    4.5:1;
+  - where the label colour on the main colour stays below 4.5:1 (it is already the better of
+    white and the dark text), a line naming that best pair and its ratio, to set labels large
+    and bold, never silence;
+  - the style's `avoid` and, where the data has one, its `never` items (feature-detected: a
+    string or a list of strings);
+  - "If you can preview or render your result, look at it and fix anything that breaks this
+    list." A prompt with a design guide leaves this line out, since the guide ends with its own
+    render-and-review request (`REVIEW_REQUEST`, styles-site.md, Prompt); `withGuide` drops it
+    the same way, so its result equals `stylePrompt` with the guide.
+
+  Short and AI prompts do not carry it.
+
+- **Strings.** One optional `PromptStrings.check` block (the strongest-moves line, the share,
+  ratio, tier and case words, and the check list's words). A language without it, or with a
+  stale one (a key missing at any depth, `complete`), uses the English block, as `video`; the
+  parity test checks it where present. Translation: Dot.
+- **CLI.** The bundled CLI carries `<hash>/fields/` beside the English prompt and brief buckets
+  (`packages/cli/build.mjs`), so an installed CLI or MCP server prints the numbers.
+- **Avoid, written to stop confusion and drift** (for Codex's bulk; no new field or section, so
+  the translations reuse the avoid pipeline and the picture prompt's avoid list keeps working).
+  Each clause of `avoid` stays one noun phrase without commas.
+  - The confusable neighbour: one clause naming the nearest style the result is mistaken for
+    and the trait that would make it that style, e.g. for Memphis "the sober primary-colour
+    order of Bauhaus".
+  - Hand-drawn styles (drawing, painting, craft and the hand-made print styles): one or two
+    clauses naming the look an image model falls back to, e.g. "vector-clean outlines",
+    "uniform digital line weight", "glossy 3D mascot rendering".
+
+Acceptance (`packages/stylepick/tests/prompt-fields.test.ts`): `the prompt fields file is valid
+and seeds ten styles`, `the validator refuses unknown styles, roles, tiers and values out of
+range`, `shares and type tiers reach page, picture and DESIGN.md prompts`, `full user, template
+and DESIGN.md prompts end the style's text with the final check, made from data`, `the final
+check reads never items when the data has them`, `the strongest-moves line is in user and
+template prompts only`, `the static data ships the fields once, outside the language buckets,
+and the adapter merges them`, `the final check lists body-text pairs at 4.5:1, large-text pairs at
+3:1 and the best button label`, `a design guide drops the check list's look-and-fix line, and
+withGuide does the same`, `a stale translation of the check words falls back to English, nested
+keys included`, `a language without the check words uses English`; CLI
+(`packages/cli/tests/dist.test.ts`): `the bundle carries the English style data: style_prompt
+works without a checkout` (with the fields folder).
+
 #### Video (owner decision, 2026-11-13)
 
 `kind: 'video'` is a prompt for making a video in the style: in Remotion, in HyperFrames or
@@ -1596,7 +1765,8 @@ radii writes the tokens as before`.
   8. **Other materials.** A short block: slides (1920×1080, title size = h1 × 2, body ≥ 24 px,
      one idea per slide, the style's layouts), documents (body 10.5-12 pt, headings from the
      scale in pt), posters (display size first) — so decks and documents share the system.
-  9. **Never.** The style's avoid list plus the failing contrast pairs.
+  9. **Never.** The style's avoid list plus the failing contrast pairs, then **Before you
+     finish, check** (Prompt fields and the final check, above; 2026-12-02).
   10. With `examples`, "Examples to study" (as today); with a design guide chosen on the
       site, the guide after everything else (as today).
 - **Fonts source and options.** The Fonts source select and the example-links checkbox apply
@@ -1841,7 +2011,10 @@ prompts). Every site language has its own prompt data for all 1,111 styles.
 - **Sources.** Each translated field records the hash of the English it was made from in its
   fragment's front matter (`source: {"<field>": "<8 hex digits of SHA-256>"}`, the idea of the
   template translations' `source`, template-semantics.md). A field whose English has changed
-  since is stale.
+  since is stale. A change to the English that cannot wait for its translation removes the
+  changed fields' hashes from every translation: the old text stays readable, the field counts
+  as missing, and the next `export` sends it to the translator (2026-12-02: Bauhaus, new wave
+  and marker sketch; the stale-translation test stays green meanwhile).
 - **Jobs and merge** (`tools/prompts/translate.ts`; the script never translates):
   `export` writes, per language, shards of about 32,000 characters of English
   (`jobs/<lang>/NN.json`: ids `<dimension>/<id>`, English fields, their hashes, the output

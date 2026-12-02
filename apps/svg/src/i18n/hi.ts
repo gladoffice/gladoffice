@@ -711,7 +711,7 @@ export default {
   'agent.read': 'ड्रॉइंग पढ़ी गई',
   'agent.readGuide': 'गाइड पढ़ी गई',
   'agent.traced': 'इमेज ट्रेस की गई (आकृतियाँ: {count})',
-  'agent.foundAssets': 'मिले हुए SVG एसेट: {count}',
+  'agent.foundAssets': '{count} SVG एसेट मिले',
   'agent.insertedAsset': 'एक SVG एसेट सम्मिलित किया गया',
   'io.lottie.effectsIgnored':
     'Lottie में निर्यात करने की यह सुविधा धुंधलापन और ड्रॉप शैडो का समर्थन नहीं करती, इसलिए ये प्रभाव शामिल नहीं किए गए।',

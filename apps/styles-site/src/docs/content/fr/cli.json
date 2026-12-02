@@ -283,5 +283,9 @@
   "5173f1c71bed4b48": "Cellules d’un carnet Jupyter (notebook) avec leur source et leurs sorties textuelles. Lit les fichiers IPYNB sans les modifier.",
   "76017ce90cf39c3d": "Événements de calendrier ou contacts au format JSON. Lit les fichiers ICS et VCF sans les modifier.",
   "eccd8829e70c8ce1": "Entrées d’une archive avec leurs tailles, ou contenu d’une entrée textuelle. Lit les formats ZIP, 7z, TAR, TGZ et GZ sans modifier le fichier.",
-  "ba76d691881b9a86": "Noms d’une police, nombre de glyphes, systèmes d’écriture et axes, ou couverture Unicode. Lit les formats TTF, OTF, WOFF, WOFF2, TTC et OTC sans modifier le fichier."
+  "ba76d691881b9a86": "Noms d’une police, nombre de glyphes, systèmes d’écriture et axes, ou couverture Unicode. Lit les formats TTF, OTF, WOFF, WOFF2, TTC et OTC sans modifier le fichier.",
+  "cb949c8d68a93565": "create --blank/search : design, deck, site, app ou video. Le type détermine l’exportation et la présentation (design par défaut). À la création, website équivaut à site.",
+  "443578dc1c5a6a11": "apply, conform --apply : écrire ici au lieu de modifier le fichier sur place (importScore nécessite --out ou --force) ; create/open : le nouveau fichier .gladmusic (obligatoire) ; render : le fichier audio ou de partition (obligatoire)",
+  "d6e46d5e3ec79234": "Affiche la référence des opérations et les guides de conception dont un agent a besoin avant d’écrire des opérations ou des spécifications. `guide` seul liste tous les domaines et leurs groupes. Utilisez `guide search \"<words>\"` pour trouver des opérations ou des sujets, ou `guide style <style-id>` pour lire le descriptif ou le prompt d’IA d’un style visuel. Sujets hors des groupes : slides design|spec, design design|video-motion|fly-through-recipes|check|fonts.",
+  "4894dcdb30b357f1": "Rechercher des opérations et des sujets de guide dans tous les domaines"
 }

@@ -45,3 +45,13 @@ it('Docs paste reads table cell spans only as whole numbers', () => {
     }
   }
 })
+
+it('Docs renders model attributes without merging them into HTML attributes', () => {
+  const attributes = getAttributesFromExtensions(resolveExtensions(editorExtensions))
+  expect(
+    attributes
+      .filter((a) => a.type === 'docParagraph' || a.type === 'docTextStyle')
+      .filter((a) => a.attribute.rendered)
+      .map((a) => a.name),
+  ).toEqual([])
+})

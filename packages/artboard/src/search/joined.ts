@@ -27,6 +27,34 @@ interface Part {
   offsets: Int32Array
 }
 
+interface JoinedPart extends Part {
+  /** per word: 1 while its documents are not yet in document order */
+  unsorted?: Uint8Array
+}
+
+/**
+ * Puts word `k`'s entries (document, field, count) in document order, keeping the order of a
+ * document's fields; true when they were out of order.
+ */
+export function sortDocuments({ postings, offsets }: Part, k: number): boolean {
+  const start = offsets[k]!,
+    end = offsets[k + 1]!
+  let i = start + 3
+  while (i < end && postings[i]! >= postings[i - 3]!) i += 3
+  if (i >= end) return false
+  const before = postings.slice(start, end)
+  const order = Int32Array.from({ length: before.length / 3 }, (_, j) => j * 3)
+  // stable: a document's fields stay in their order
+  order.sort((a, b) => before[a]! - before[b]! || a - b)
+  let at = start
+  for (const j of order) {
+    postings[at++] = before[j]!
+    postings[at++] = before[j + 1]!
+    postings[at++] = before[j + 2]!
+  }
+  return true
+}
+
 /**
  * Collects each document's field lengths and each word's posting lists. The first
  * document in scope order determines where a word enters the tree. Words first found
@@ -34,7 +62,7 @@ interface Part {
  * from the original catalogue. CJK lists are joined when a query needs them.
  */
 export class Joined {
-  private readonly parts: Part[] = []
+  private readonly parts: JoinedPart[] = []
   readonly words = new Map<string, Occurrences>()
   /** different words of each document's fields, `FIELDS.length` per document */
   readonly lengths: Int32Array
@@ -44,22 +72,36 @@ export class Joined {
   readonly cjk = new Map<number, Occurrences>()
   /** a CJK character → the bigrams it starts */
   readonly bigrams = new Map<number, number[]>()
-  private readonly cjkWaiting: StagedCjk[] = []
+  private readonly cjkWaiting: [StagedCjk, boolean][] = []
 
   constructor(count: number) {
     this.lengths = new Int32Array(count * FIELDS.length)
   }
 
+  /**
+   * `outOfOrder`: the part's documents are numbered in another order than its file's, so a
+   * word's entries may be out of document order. They are sorted when the word is read
+   * (`data`), not here: a search reads a few of the catalogue's words.
+   */
   private join<K>(
     lists: Map<K, Occurrences>,
     keys: ArrayLike<K>,
     part: Part,
+    outOfOrder: boolean,
     added?: (key: K) => void,
   ) {
-    const p = this.parts.push(part) - 1
     const { postings, offsets } = part
+    const unsorted = outOfOrder ? new Uint8Array(keys.length) : undefined
+    const p = this.parts.push({ postings, offsets, unsorted }) - 1
     for (let k = 0; k < keys.length; k++) {
-      const first = postings[offsets[k]!]! * FIRST_SPAN + k
+      let doc = postings[offsets[k]!]!
+      if (unsorted)
+        for (let i = offsets[k]! + 3, end = offsets[k + 1]!; i < end; i += 3) {
+          const next = postings[i]!
+          if (next < postings[i - 3]!) unsorted[k] = 1
+          if (next < doc) doc = next
+        }
+      const first = doc * FIRST_SPAN + k
       const at = p * KEY_SPAN + k
       const word = lists.get(keys[k]!)
       if (!word) {
@@ -73,25 +115,29 @@ export class Joined {
     }
   }
 
-  /** a part's words without CJK, its documents' numbers in `numbers` */
-  addWords(part: StagedWords, numbers: number[]) {
+  /**
+   * a part's words without CJK, its documents' numbers in `numbers` (`outOfOrder`: not
+   * ascending, see `join`)
+   */
+  addWords(part: StagedWords, numbers: number[], outOfOrder = false) {
     const fields = FIELDS.length
     for (let i = 0; i < numbers.length; i++)
       for (let field = 0; field < fields; field++)
         this.lengths[numbers[i]! * fields + field] = part.lengths[i * fields + field]!
     this.docs += numbers.length
-    this.join(this.words, part.keys ? part.keys.split('\n') : [], part)
+    this.join(this.words, part.keys ? part.keys.split('\n') : [], part, outOfOrder)
   }
 
   /** a part's CJK words, kept until `joinCjk` */
-  addCjk(part: StagedCjk) {
-    this.cjkWaiting.push(part)
+  addCjk(part: StagedCjk, outOfOrder = false) {
+    this.cjkWaiting.push([part, outOfOrder])
   }
 
   /** joins the CJK words kept so far, a part a step */
   *joinCjk(): Generator<void, void> {
-    for (let part = this.cjkWaiting.shift(); part; part = this.cjkWaiting.shift()) {
-      this.join(this.cjk, part.keys, part, (key) => {
+    for (let next = this.cjkWaiting.shift(); next; next = this.cjkWaiting.shift()) {
+      const [part, outOfOrder] = next
+      this.join(this.cjk, part.keys, part, outOfOrder, (key) => {
         if (key < 0x10000) return
         const first = Math.floor(key / 0x10000) - 1
         const starts = this.bigrams.get(first)
@@ -116,6 +162,14 @@ export class Joined {
     const data: TermData = new Map()
     const refs = typeof at === 'number' ? [at] : at
     const lists = refs.map((ref) => this.parts[Math.floor(ref / KEY_SPAN)]!)
+    refs.forEach((ref, r) => {
+      const { unsorted } = lists[r]!
+      const k = ref % KEY_SPAN
+      if (unsorted?.[k]) {
+        sortDocuments(lists[r]!, k)
+        unsorted[k] = 0
+      }
+    })
     const next = refs.map((ref, r) => lists[r]!.offsets[ref % KEY_SPAN]!)
     const end = refs.map((ref, r) => lists[r]!.offsets[(ref % KEY_SPAN) + 1]!)
     for (;;) {

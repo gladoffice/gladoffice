@@ -108,5 +108,15 @@
   "c84a5d4e53053a23": "Tambahkan item platformer (stop, dx, role: coin, block, hazard, step, gap, prop), objek (object) ruang 3D (object), hiasan kanvas (element, lift?), atau objek (object) adegan kamera tetap (element). Mengembalikan ID baru.",
   "6b5e58cf12c77de1": "Sunting item platformer, objek (object) ruang 3D (pose pose atau gerak motion pada titik singgah stop), hiasan kanvas, atau objek (object) adegan kamera tetap (element atau status state pada titik singgah stop). null mengosongkan satu bidang (satu langkah urung).",
   "301723ed4f3f6539": "Hapus item platformer, objek (object) ruang 3D, hiasan kanvas, atau objek (object) adegan kamera tetap.",
-  "3ad29c2528ccfd85": "Info berkas (Berkas › Properti dokumen): bidang yang diberikan diatur, untaian (string) kosong menghapus nilainya, dan bidang lain tidak berubah. `read` mengembalikannya dalam detail.info."
+  "3ad29c2528ccfd85": "Info berkas (Berkas › Properti dokumen): bidang yang diberikan diatur, untaian (string) kosong menghapus nilainya, dan bidang lain tidak berubah. `read` mengembalikannya dalam detail.info.",
+  "2828c40b4455badb": "layout otomatis dan titik henti tata letak (situs web, aplikasi)",
+  "00424a6f8a033ed9": "satu halaman per baris",
+  "df77891aeb618b18": "Tambahkan control formulir (situs web dan aplikasi), seperti pada Elemen › Kontrol formulir. Pengaturan dan tampilannya mengikuti masukan untuk setFormControl. Mengembalikan ID baru",
+  "01a2870703dc7fe6": "Ubah label, nama, nilai, teks penampung, status dicentang, langkah, nilai minimum atau maksimum, pilihan, atau tampilan kontrol formulir",
+  "c9386ba7676b3947": "Tata letak otomatis grup (bingkai tata letak situs web atau aplikasi): nyala atau mati, arah, gap, padding, pembungkusan baris, perataan",
+  "40cc6badd5ea5f91": "Ukuran elemen anak dalam tata letak otomatis: tetap, isi ruang (grow), atau mengikuti isi, batas minimum dan maksimum, serta margin",
+  "0a843fed330264c4": "Keluarkan elemen dari alur tata letak, atur batasannya, atau pertahankan posisinya saat menggulir",
+  "4a02176984da885c": "Perubahan pada tablet atau ponsel: sembunyikan, urutan, ukuran, teks, menu, accordion, baris swipe, ratio pemotongan, ajakan bertindak yang tetap terlihat, reset",
+  "c1cb75eba208f790": "Jadikan halaman responsif: ubah halaman situs web tanpa tata letak otomatis agar menggunakannya (tidak ada elemen yang berpindah)",
+  "6546315a341d537f": "Kirim operasi ini secara terpisah. Ganti templat (total 16 MiB). Mengembalikan ID halaman terisi sesuai urutan baris."
 }

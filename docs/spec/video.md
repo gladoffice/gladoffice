@@ -1796,6 +1796,22 @@ guide.test.ts`: `guide design video-recipes returns the recipes guide`;
     The idea of renaming the side-car `.srt` of an MP4 with burned-in captions (item 6) waits
     for a player test and an owner decision. The twin's translations are made again from it
     (styles-site.md, Prompt) (`video-motion-guide.test.ts`: `holds the craft round`).
+    Information films (Alpha borrow round, owner-approved 2026-12-02), both twins, within the
+    same caps: a section **14. Recipes: information films** in the recipes topic with five
+    recipes, each one claim with the user's numbers checked again after export: a data
+    story (the headline number counting up, a push into its chart, a 2-3 point tour, the
+    takeaway held), a spreadsheet film (the user's table as the world, row by row to the
+    cell, then a chart of the same numbers; at most 5 rows and 4 columns readable), a
+    briefing board comparing 2-4 options (same rows, verdicts in words, the recommendation
+    lit last), a product screencast (the software demo cut by task, the outcome in the first
+    3 s) and a silent news short (vertical, works with the sound off: captions of at most 2
+    lines of 32 characters inside the story safe area, the source on screen); the core
+    names them in its recipe line. The acting line (section 12) gets defaults in frames:
+    anticipation over 6-12 frames at 30 fps (80-150 ms for a quick flick), an overshoot of
+    about 5 % past the rest value, and follow-through with the loose parts stopping 3-6
+    frames after the body. The 19 motion translations went stale and were taken out of
+    their guide files until Dot retranslates them (styles-site.md, Prompt)
+    (`video-motion-guide.test.ts`: `holds the information films and the acting defaults`).
 - **Explainer recipe** (video-gaps item 19, 2026-11-18, the rainbow rebuild: a 6 s
   explainer of light through a water drop, one diagram built up under narration).
   `VIDEO_EXPLAINER_GUIDE` (`agent/video-explainer-guide.ts`, English, no imports) is a
@@ -1904,7 +1920,12 @@ passed`).
 - **CLI and MCP** (`packages/cli`): `design_read`, `design_apply`, `design_check` and
   `design_create` cover video documents with the fields and ops above; `design_check`
   reports elements whose time lies outside their scene, clips past the video's end and
-  silent videos longer than 10 s without any audio as a hint.
+  silent videos longer than 10 s without any audio as a hint. With them come the motion
+  checker's findings (motion/checker.md), among them the smoothness pair (B7, 2026-12-02):
+  `motion_jump`, an element that jumps in place, size or opacity within one frame with no
+  cut or deliberate snap (a stepped easing), and `motion_still`, the dead zone where nothing
+  moves outside a marked breath or the end hold; `design_check` reports both as warnings,
+  and no new UI shows them.
 
 - **As built** (`agent/video-ops.ts`, `video-audio.ts`, `design-ops.ts` `DesignOpGroup`;
   `packages/cli/src/formats/design-video.ts`, `design-audio.ts`):

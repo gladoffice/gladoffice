@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Merged into the macOS app's Info.plist by Tauri. The three GladOffice document folders
-     are packages (docs/spec/git-folder.md, Opening): Finder shows report.gladdoc/ as one
-     document. -->
+<!-- Merged into the macOS app's Info.plist by Tauri. Each of the three package formats has
+     two types with the same extension and MIME type (docs/spec/desktop.md, File
+     associations): the folder form is a package, so Finder shows report.gladdoc/ as one
+     document (docs/spec/git-folder.md, Opening); the single-file ZIP form is data, so a
+     report.gladdoc file gets this type and not a dynamic one. tauri.conf.json names both
+     under contentTypes. -->
 <plist version="1.0">
 <dict>
   <key>UTExportedTypeDeclarations</key>
@@ -16,6 +19,27 @@
       <key>UTTypeConformsTo</key>
       <array>
         <string>com.apple.package</string>
+        <string>public.composite-content</string>
+      </array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>glad</string>
+        </array>
+        <key>public.mime-type</key>
+        <string>application/vnd.gladoffice.design+zip</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>com.gladoffice.glad.zip</string>
+      <key>UTTypeDescription</key>
+      <string>GladOffice document</string>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.zip-archive</string>
+        <string>public.data</string>
         <string>public.composite-content</string>
       </array>
       <key>UTTypeTagSpecification</key>
@@ -50,12 +74,54 @@
     </dict>
     <dict>
       <key>UTTypeIdentifier</key>
+      <string>com.gladoffice.gladdoc.zip</string>
+      <key>UTTypeDescription</key>
+      <string>GladOffice text document</string>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.zip-archive</string>
+        <string>public.data</string>
+        <string>public.composite-content</string>
+      </array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>gladdoc</string>
+        </array>
+        <key>public.mime-type</key>
+        <string>application/vnd.gladoffice.document+zip</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key>
       <string>com.gladoffice.gladsheet</string>
       <key>UTTypeDescription</key>
       <string>GladOffice spreadsheet</string>
       <key>UTTypeConformsTo</key>
       <array>
         <string>com.apple.package</string>
+        <string>public.composite-content</string>
+      </array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>gladsheet</string>
+        </array>
+        <key>public.mime-type</key>
+        <string>application/vnd.gladoffice.spreadsheet+zip</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>com.gladoffice.gladsheet.zip</string>
+      <key>UTTypeDescription</key>
+      <string>GladOffice spreadsheet</string>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.zip-archive</string>
+        <string>public.data</string>
         <string>public.composite-content</string>
       </array>
       <key>UTTypeTagSpecification</key>

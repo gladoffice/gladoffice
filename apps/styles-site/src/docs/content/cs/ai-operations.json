@@ -64,5 +64,12 @@
   "c106df5220eec238": "doba trvání, snímky za sekundu, klíčové snímky a průběh interpolace",
   "abc33f3eaa8c7d3c": "kosti, připojené části a inverzní kinematika",
   "f529f2ea6b7d6142": "velikost a pozadí kreslicí plochy",
-  "4a605fe8926a847e": "rozsahy řádků, přesná shoda textu a záplaty ve formátu unified diff"
+  "4a605fe8926a847e": "rozsahy řádků, přesná shoda textu a záplaty ve formátu unified diff",
+  "2828c40b4455badb": "automatické layout a body zlomu rozložení (weby a aplikace)",
+  "00424a6f8a033ed9": "jedna stránka na každý řádek",
+  "a7ab3aa1d059a8f3": "použijte úpravu na pixely, přidejte vrstvu úprav nebo změňte její nastavení",
+  "0ed739fd14bbe9b4": "přidání, duplikování, odstranění, přejmenování a změna pořadí, viditelnost, krytí, režim prolnutí, seskupení, maska, sloučení, aktivace a styl vrstvy; přesun a transformace pixelů; vrstva kopírováním a odstranění vybraných pixelů",
+  "9fc2c5b94064f739": "výplň, přechod, tvar, text; tahy štětcem, gumou a nástrojem pro rozmazání podél bodů mění pixely vrstvy, nikoli její masku. editText mění textovou vrstvu a shapeLayer přidává upravitelnou vrstvu tvaru",
+  "07a5a5a78069e4d5": "pages: otáčení, odstraňování, změna pořadí, číslování a přidávání vodoznaků",
+  "c7c665413ae846f8": "vodoznaky na stránkách"
 }

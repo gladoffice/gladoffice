@@ -253,6 +253,35 @@ describe('pageToSvg', () => {
     expect(el('c').querySelectorAll('g[fill="#0000aa"] > path').length).toBeGreaterThan(0)
   })
 
+  it('a sketch fill exports to SVG as pieces in the fill colour under the outline', () => {
+    const d = doc()
+    d.pages[0].elements.push(
+      createShape({
+        id: 's',
+        fill: '#e4572e',
+        fillSketch: { style: 'hachure', gap: 10 },
+        stroke: '#222222',
+        strokeWidth: 2,
+      }),
+    )
+    const svg = pageToSvg(d, 0)
+    expect(pageToSvg(d, 0)).toBe(svg)
+    const shape = parse(svg).querySelector('[data-el-id="s"]')!
+    const strokes = shape.querySelector('g[fill="#e4572e"]')!
+    expect(strokes.querySelectorAll('path').length).toBeGreaterThan(3)
+    // the outline after the strokes, and the outline itself unfilled
+    const outline = strokes.nextElementSibling!
+    expect(outline.getAttribute('fill')).toBe('none')
+    expect(outline.getAttribute('stroke')).toBe('#222222')
+    // the canvas draws the same pieces
+    const { container } = render(ShapeBody, { el: d.pages[0].elements[0] as ShapeElement })
+    const canvas = container.querySelector('[data-sketch-fill="hachure"] g[fill="#e4572e"]')!
+    expect([...canvas.querySelectorAll('path')].map((p) => p.getAttribute('d'))).toEqual(
+      [...strokes.querySelectorAll('path')].map((p) => p.getAttribute('d')),
+    )
+    cleanup()
+  })
+
   it('compound lines draw as bands', () => {
     const d = doc()
     d.pages[0].elements.push(

@@ -20,6 +20,7 @@ import {
   signatureOf,
   unknownFieldMessage,
 } from '@gladoffice/platform/op-catalog'
+import { dbOf } from './db'
 import {
   crossfade,
   eq,
@@ -34,7 +35,6 @@ import {
   reverse,
 } from './effects'
 import { mix } from './mix'
-import { dbOf } from './inspect'
 import { AudioDoc, type Channels, type Clipboard, type Ducking, isSilent } from './model'
 import { applyLabelOp, isLabelOp } from './ops-labels'
 import { isSoundOp, type SoundGuide, soundNote } from './ops-sound'

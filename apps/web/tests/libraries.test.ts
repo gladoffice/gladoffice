@@ -22,9 +22,9 @@ it("each library's address round-trips its category, search and origin", () => {
   ])
   views.push({ library: 'pictures', insert: 'tab-1', into: 'background' })
   for (const view of views) expect(parse(libraryAddress(view))).toEqual(view)
-  expect(libraryAddress({ library: 'pictures', category: 'nature', query: 'red fox', from: 'tab-1' })).toBe(
-    '#/pictures?category=nature&q=red+fox&from=tab-1',
-  )
+  expect(
+    libraryAddress({ library: 'pictures', category: 'nature', query: 'red fox', from: 'tab-1' }),
+  ).toBe('#/pictures?category=nature&q=red+fox&from=tab-1')
   expect(libraryAddress({ library: 'pictures', insert: 'tab-1', into: 'background' })).toBe(
     '#/pictures?insert=tab-1&into=background',
   )
@@ -43,6 +43,30 @@ it("each library's address round-trips its category, search and origin", () => {
     params: 'q=rain+%26+snow&mood=calm',
     origin: {},
   })
+})
+
+it("the image library's address round-trips its type", () => {
+  const view: LibraryView = {
+    library: 'pictures',
+    category: 'nature',
+    query: 'fox',
+    type: '3d',
+    from: 'tab-1',
+  }
+  // a Type filter choice, after the search, before the origin
+  expect(libraryAddress(view)).toBe('#/pictures?category=nature&q=fox&type=3d&from=tab-1')
+  expect(parse(libraryAddress(view))).toEqual(view)
+  expect(parse('#/pictures?type=illustration')).toEqual({
+    library: 'pictures',
+    type: 'illustration',
+  })
+  // Any is the default: left out
+  expect(libraryAddress({ library: 'pictures', type: '' })).toBe('#/pictures')
+  // an unknown type (a fine medium too) is dropped, and only the image library has a type
+  expect(parse('#/pictures?type=watercolour')).toEqual({ library: 'pictures' })
+  expect(libraryAddress({ library: 'pictures', type: 'watercolour' })).toBe('#/pictures')
+  expect(parse('#/sounds?type=photo')).toEqual({ library: 'sounds' })
+  expect(libraryAddress({ library: 'sounds', type: 'photo' })).toBe('#/sounds')
 })
 
 it('the default view of a library is its bare address', () => {

@@ -104,7 +104,7 @@ gladoffice design check launch.glad --json                   # the template vali
 gladoffice design check launch.glad --page 0 --overlay shots/  # a schematic of the page with the findings boxed
 gladoffice design check launch.glad --brief brief.txt --json   # the design review's fact check against the user's words, and its measures
 gladoffice design search "annual report" --kind deck [--category presentation] [--limit 8] --json   # template ids with page roles (with the template library)
-gladoffice design pictures "coffee cup" [--orientation landscape] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (with the image library)
+gladoffice design pictures "coffee cup" [--orientation landscape] [--type painted] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (with the image library)
 gladoffice design apply-template deck.glad --template <id> [--sample-content]   # keeps the content (a template of its kind)
 gladoffice design write deck.glad --content slides.json [--template <id>]       # pages by role, laid out with a template
 gladoffice design unpack launch.glad launch-src.glad   # the package as a folder to keep in git (a folder works wherever a .glad does)
@@ -382,7 +382,8 @@ is not on is refused with the element's look-alikes on that page, and `addPage` 
 the validator the GladOffice template library is held to (a font that is not a GladOffice font,
 such as a device font, text overflow and off-page elements are warnings), then the
 layout critic (overflow, overlap, contrast, small text, alignment, gaps, orphans,
-pictures; `gladoffice guide design check`), its text measured with estimates. Before a new
+pictures; `gladoffice guide design check`), its text measured with estimates; the app's `style`
+check (a style's never list, docs/spec/stylepick.md 4.5) is not run here. Before a new
 design, page or deck, `gladoffice guide design design` prints the full design guide (brief,
 colour, type, composition, pictures, copy, review). Template ids need the template
 library, which the npm package does not carry (about 80 MB): there, pass a template

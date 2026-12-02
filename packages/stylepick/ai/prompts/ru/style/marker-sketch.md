@@ -2,7 +2,6 @@
 id: marker-sketch
 dimension: style
 summary: "Быстрые линии перьевой ручки и несколько заливок спиртовыми маркерами, которые выходят за контур и к краям сходят на нет, оставляя чистую бумагу."
-source: {"summary":"fb45a3b7","how":"1cdb7466","accent":"f4fe25d9","avoid":"c49aeb8e","prompt":"3c06aa4f"}
 ---
 
 ## How it works

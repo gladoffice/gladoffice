@@ -1,0 +1,46 @@
+{
+  "title": "Solución de problemas: archivos, fuentes y almacenamiento | GladOffice",
+  "description": "Qué hacer si un archivo no se abre, aparece una barra de descarga o un aviso de recuperación, cambian las fuentes de un documento o Safari pierde cambios sin guardar.",
+  "h1": "Solución de problemas",
+  "lead": "Qué hacer si no se abre un archivo, el texto aparece con otra fuente o se agota el espacio de almacenamiento. También explica qué depende del navegador.",
+  "glyph": "life-buoy",
+  "faq": [
+    {
+      "q": "¿En qué navegadores funciona GladOffice?",
+      "a": "Se ha probado en las últimas versiones de Chrome, Edge, Firefox y Safari. Usen un navegador actualizado."
+    },
+    {
+      "q": "Un archivo no se abre. ¿Qué puedo hacer?",
+      "a": "Si la aplicación no arranca tras 15 segundos o falla, su pestaña muestra **No se pudo abrir**, con los botones **Volver a intentar** e **Informar en GitHub** para avisarnos. Si el encabezado dice **Este navegador no puede abrir** el archivo, al navegador le falta algo que necesita el formato, como un decodificador para fotos HEIC. El mensaje indica qué usar en su lugar."
+    },
+    {
+      "q": "¿Por qué aparece una barra de descarga al abrir una aplicación?",
+      "a": "Si abren una aplicación por primera vez con una conexión lenta, sus archivos se descargan antes de que se inicie. La barra muestra el progreso. Si pasan a otra pestaña, una línea fina en el borde inferior de la pestaña de la aplicación muestra el mismo progreso. La siguiente vez, la aplicación se abre desde la caché del navegador."
+    },
+    {
+      "q": "¿Por qué tarda un poco en abrirse por primera vez un archivo antiguo .doc o .rtf?",
+      "a": "La aplicación Documento lo abre con el conversor de documentos. Se descarga la primera vez que hace falta, salvo si usan la aplicación web completa o la de escritorio. Mientras trabaja, la pestaña indica lo que está haciendo y ofrece **Cancelar**."
+    },
+    {
+      "q": "¿Por qué aparece el texto con una fuente distinta que en Word?",
+      "a": "El documento indica una fuente que no está en su dispositivo, por lo que se muestra con otra. El aviso encima del documento enumera cada sustitución en **Detalles** ([Archivos de Word, Excel y PowerPoint](guides/office-files)). Si tienen la fuente, instálenla en el dispositivo y vuelvan a abrir el archivo. La fuente instalada se usa tal como es."
+    },
+    {
+      "q": "Un aviso dice que falló la recuperación local. ¿Qué significa?",
+      "a": "GladOffice no pudo guardar la copia que protege los cambios sin guardar, normalmente porque el almacenamiento asignado al sitio en el navegador está lleno. Guarden el documento ahora para no perder su trabajo y después liberen espacio en **Descargas y almacenamiento** ([Qué envía y qué guarda GladOffice](guides/privacy))."
+    },
+    {
+      "q": "¿Por qué se perdió el trabajo sin guardar después de una semana en Safari?",
+      "a": "Safari borra los datos guardados de un sitio tras siete días sin visitarlo, incluidas las copias de recuperación, a menos que el sitio esté instalado como aplicación. Instalen GladOffice desde **Descargas y almacenamiento** o guarden su trabajo como archivo. Los avisos de restauración de Safari se lo recuerdan."
+    },
+    {
+      "q": "Firefox no ofrece una opción para añadir GladOffice como aplicación. ¿Qué se puede hacer?",
+      "a": "En Mac o Linux, Firefox no puede añadir aplicaciones web. En esos sistemas, usen Chrome, Edge o Safari. En Windows, Firefox muestra el icono **Añadir a la barra de tareas** en la barra de direcciones desde la versión 143."
+    },
+    {
+      "q": "¿Por qué se pide una ubicación la primera vez que se guarda un archivo de PowerPoint?",
+      "a": "La aplicación Presentación reconstruye el archivo `.pptx` al abrirlo. Por eso, la primera vez que lo guardan, pide una ubicación y propone el nombre original del archivo. Las siguientes veces guarda en esa ubicación sin preguntar."
+    }
+  ],
+  "related": ["guides/getting-started", "guides/office-files", "guides/privacy"]
+}

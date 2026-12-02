@@ -121,14 +121,56 @@ All of this already exists and is unchanged by the Alpha work:
 - **One instance.** A second launch hands its files to the running window
   (`tauri-plugin-single-instance`) and exits. So the same-file lock (shell.md, Same file in
   several windows) is always granted here: a file already open switches to its tab.
-- **Opening a file from the system.** Launch arguments (Linux, Windows) and the macOS open
-  event go through `openable_paths` and arrive as `open-files`.
-- **File associations** for every format the shell opens (`bundle.fileAssociations`:
-  Word, Excel, PowerPoint, OpenDocument, RTF, CSV/TSV, PDF, `.glad`, Markdown, text,
-  `.gladmusic`, MusicXML, MIDI, ABC). The `.deb` installs them with the desktop file and
-  the `.glad` MIME type; the NSIS installer writes them to the user's registry
-  (`installMode: currentUser`, no administrator rights). An AppImage registers nothing
-  by itself: the system's AppImage integration tool, if any, does that.
+- **Opening a file from the system.** Launch arguments (Linux, Windows: a double-click,
+  Open with, or a path typed after `gladoffice`) and the macOS open event go through
+  `openable_paths` / `openable_files` (`src-tauri/src/launch_files.rs`) and arrive as
+  `open-files`, whether the app was running (the single instance's handler) or started for
+  them (queued until the page asks, `get_launch_files`). Each entry is `{ path, folder }`:
+  an existing file, or a document folder (a folder named `*.glad`, `*.gladdoc` or
+  `*.gladsheet`, any case, holding a `mimetype` file as every folder form does, the path
+  without a trailing separator), which is granted as a folder and opens as the package
+  folder it is (gladdoc.md, Folder form), as from File › Open folder…. Any other folder
+  (one so named without a `mimetype` file too), a missing path and an option (`-…`) are
+  dropped. The page opens the entries one at a time, as dropped folders: one that cannot
+  open says why and the others still open.
+- **File associations** (format audit A7; owner answer 6 in git-folder.md) for every
+  format the shell opens (`bundle.fileAssociations`: Word, Excel, PowerPoint, OpenDocument,
+  RTF, CSV/TSV, PDF, `.glad`, `.gladdoc`, `.gladsheet`, Markdown, text, `.gladmusic`,
+  MusicXML, MIDI, ABC), in two groups:
+  - **GladOffice's own formats** (`.glad`, `.gladdoc`, `.gladsheet`, `.gladmusic`) are
+    GladOffice's: `rank: "Owner"`; the three package formats also name their exported
+    types (`contentTypes`, which macOS reads in place of the extension), two each, declared
+    in `src-tauri/Info.plist`: the folder form (`com.gladoffice.glad`, `…gladdoc`,
+    `…gladsheet`, packages) and the ZIP form (`com.gladoffice.glad.zip`, `…gladdoc.zip`,
+    `…gladsheet.zip`, conforming to `public.zip-archive` and `public.data`, same extension
+    and MIME type), so on macOS a double-click opens either form. Their MIME types (each format's `mimetype` entry, or for `.gladmusic`
+    `application/vnd.gladoffice.music+json`) are defined in
+    `src-tauri/resources/gladoffice.xml`, which the `.deb` installs: the ZIP forms by their
+    `mimetype` entry at offset 30 and their glob, `.gladmusic` by its glob as JSON.
+  - **Every other format** registers GladOffice as a program that can open it, never in
+    place of the program that has it: `rank: "Alternate"` on macOS; on Windows the NSIS
+    installer's hook (`src-tauri/windows/file-associations.nsh`,
+    `bundle.windows.nsis.installerHooks`) puts back the extension's earlier default class
+    that Tauri's `APP_ASSOCIATE` replaced (or removes the default it wrote when there was
+    none, so the machine-wide default, such as Office's, applies again) and lists
+    GladOffice's class under the extension's `OpenWithProgids`. Before `APP_ASSOCIATE`, an
+    earlier install that left GladOffice's class as the default gets the default it kept
+    put back first, so the original default is the one kept again. Before
+    `APP_UNASSOCIATE`, a default another program set after the install is kept as the one
+    to put back (it never rolls back to the default at install time); a default the user
+    set to GladOffice gives way to the one kept at install. Uninstalling removes
+    GladOffice's `OpenWithProgids` entry, the kept `<class>_backup` value, an empty
+    default the uninstall left and an `OpenWithProgids` key or extension key left empty,
+    for the other formats and for GladOffice's own. Linux has no rank: the desktop file
+    lists every MIME type and the desktop environment keeps the user's defaults. The
+    Store package declares every type (MSIX, below); Windows asks the user before it
+    changes a default for a packaged app.
+
+  The `.deb` installs them with the desktop file and the MIME definitions; the NSIS
+  installer writes them to the user's registry (`installMode: currentUser`, no
+  administrator rights). An AppImage registers nothing by itself: the system's AppImage
+  integration tool, if any, does that. Windows and Linux have no bundles: a document
+  folder opens from the app, or when its path is given on the command line.
 
 ## Window frame
 
@@ -554,8 +596,21 @@ contributors`; site-pages.md, Licences page),
 the tab row`, `the window may minimize, maximize, close and be dragged from the page and
 nothing more`.
 
+File associations (format audit A7; `node --test
+apps/desktop/scripts/file-associations.test.mjs`): `GladOffice owns its own formats and
+names the package types macOS declares`, `every other format registers GladOffice only as
+an alternate handler`, `the Windows installer hook keeps the earlier default for every
+format GladOffice did not invent`, `the Linux MIME definitions cover every GladOffice
+format the desktop file names`.
+
 Native (`cargo test`): `the_linux_webview_gets_shared_memory_for_the_converter`,
-`the_restored_window_state_never_brings_the_title_bar_back`.
+`the_restored_window_state_never_brings_the_title_bar_back`;
+`launch_files.rs`: `document_folders_given_at_launch_open_as_folders`,
+`the_system_open_event_hands_over_document_folders_without_a_trailing_separator`,
+`other_folders_stay_dropped_while_document_folders_pass`,
+`launch_and_running_instance_deliveries_carry_the_folder_flag`.
+Platform (`packages/platform/tests/tauri.test.ts`): `files and document folders the system
+opens arrive as file and folder handles, at launch and while running`.
 Converter (`packages/office-convert/tests/convert.test.ts`): `runs where shared memory
 exists without cross-origin isolation, as in the Linux desktop app`.
 

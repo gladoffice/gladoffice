@@ -2,7 +2,6 @@
 id: new-wave
 dimension: style
 summary: "Campos de cor sobrepostos, faixas de meio-tom e blocos inclinados que quebram a grade de propósito, com acentos de néon sobre preto."
-source: {"summary":"51c1b761","how":"df3ea59b","accent":"7012c546","avoid":"07e93ccf","prompt":"4722799d"}
 ---
 
 ## How it works

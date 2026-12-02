@@ -70,5 +70,15 @@
   "013ae8fa0c12526a": "Duplica o quadro com sua duração logo após (after) o original. A cópia torna-se a camada ativa e é ela que recebe as operações de pintura seguintes.",
   "144c23b04fca876e": "Mantém o último quadro (frame).",
   "7dc543e68a1e1bad": "Define quantas vezes a animação é reproduzida (plays).",
-  "18bb01c4bc50671d": "Dissolve o grupo Frames: os quadros permanecem como camadas comuns e a imagem deixa de ser uma animação."
+  "18bb01c4bc50671d": "Dissolve o grupo Frames: os quadros permanecem como camadas comuns e a imagem deixa de ser uma animação.",
+  "a7ab3aa1d059a8f3": "aplica um ajuste aos pixels, adiciona uma camada de ajuste ou edita suas configurações",
+  "0ed739fd14bbe9b4": "adiciona, duplica, exclui, renomeia e reordena camadas; controla visibilidade, opacidade, modo de mesclagem, grupos, máscaras, mesclagem, camada ativa e estilo de camada; move e transforma pixels, cria camada por cópia ou exclui os pixels selecionados",
+  "9fc2c5b94064f739": "preenchimento, gradiente, forma e texto; traços de pincel, borracha e esfuminho ao longo de pontos; eles pintam os pixels da camada, nunca a máscara. editText altera uma camada de texto; shapeLayer adiciona uma camada de forma editável",
+  "593ded1325338a29": "ajusta pixels dentro da seleção; asLayer adiciona uma camada de ajuste. Selecione uma camada com esse ajuste como destino para atualizar as configurações, mantendo os valores não informados",
+  "42104b2c7a9cc30e": "Camada por cópia: cria, acima da camada de origem, uma camada ativa com os pixels selecionados (ou todos os pixels, se não houver seleção). Em seguida, deleteSelected na camada de origem equivale a Camada por recorte",
+  "773764f487e2e5a8": "Excluir: torna transparentes os pixels selecionados da camada (parcialmente quando a seleção tem bordas suaves); exige uma seleção (selectAll para a camada inteira)",
+  "1a79ebffad11ac7d": "pinta um retângulo ou uma elipse preenchida nos pixels da camada, nunca na máscara; shapeLayer cria uma forma editável de qualquer tipo em vez disso",
+  "0cb1e86fa605d5e7": "edita o texto, a origem ou o estilo de uma camada de texto existente. O novo texto usa o estilo base com os campos informados. Ao editar apenas o estilo, os demais campos de estilo de cada trecho são mantidos. Requer a renderização de texto do navegador (o aplicativo GladOffice)",
+  "a6b6c47091d96aef": "cria uma camada de forma editável acima da camada ativa, como nas ferramentas de forma: uma caixa (x, y, width, height) para rectangle, roundedRectangle, ellipse, polygon e star; from e to para line e arrow (a ponta fica em to)",
+  "30bbd48112c9e8d6": "adiciona como nova camada uma imagem da biblioteca (pelo nome de picture_search) ou, no aplicativo, uma imagem que o usuário anexou (nome \"attachment:<index>\"), reduzida para caber e centralizada; requer a biblioteca de imagens do GladOffice (o aplicativo)"
 }

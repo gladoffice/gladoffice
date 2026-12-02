@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
+import { STRUCTURE_EXAMPLES } from './page-structures'
+
 /**
  * One or two worked examples per design op group (docs/spec/agent-editors.md, Guide
  * completeness): `guide design <group>` prints them after the op's fields. Each passes a dry
  * run of `gladoffice design apply` on a 1280x720 video with the elements title, box and body
- * (packages/cli/tests/guide-fixtures.ts), so ids and values here are real.
+ * (packages/cli/tests/guide-fixtures.ts), so ids and values here are real; the layout group's
+ * run on a blank website.
  */
 export const DESIGN_OP_EXAMPLES: Partial<Record<string, string[]>> = {
   // elements
@@ -39,6 +42,10 @@ export const DESIGN_OP_EXAMPLES: Partial<Record<string, string[]>> = {
   bulkCreate: ['{"op":"bulkCreate","page":0,"rows":[{"Name":"Ada"},{"Name":"Lin"}]}'],
   // layout (websites and apps)
   setConstraints: ['{"op":"setConstraints","id":"title","h":"left-right","v":"top"}'],
+  // page structures (page-structures.ts), each a whole sequence on a blank website page
+  setAutoLayout: [JSON.stringify(STRUCTURE_EXAMPLES.fixedSidebar)],
+  setSizing: [JSON.stringify(STRUCTURE_EXAMPLES.pricing)],
+  setBreakpoint: [JSON.stringify(STRUCTURE_EXAMPLES.holyGrail)],
   // fly-through
   setFlyThrough: ['{"op":"setFlyThrough","kind":"road","theme":"neon"}'],
   // video

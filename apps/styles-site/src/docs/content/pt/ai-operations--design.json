@@ -108,5 +108,15 @@
   "c84a5d4e53053a23": "Adiciona um item de jogo de plataforma (stop, dx, role: coin, block, hazard, step, gap, prop), um objeto (object) no espaço 3D descrito por object, um elemento decorativo na tela de desenho (element, lift opcional) ou um objeto em uma cena de câmera fixa (object, element). Retorna o ID.",
   "6b5e58cf12c77de1": "Edita um item de plataforma, um objeto (object) no espaço 3D (pose pose ou movimento motion em uma parada stop), um elemento decorativo na tela de desenho ou um objeto (object) de uma cena de câmera fixa (element ou seu estado state em uma parada stop). null limpa um campo. Pode ser desfeito em uma etapa.",
   "301723ed4f3f6539": "Remove um item de plataforma, um objeto (object) no espaço 3D, um elemento decorativo na tela de desenho ou um objeto (object) em uma cena de câmera fixa.",
-  "3ad29c2528ccfd85": "Informações do arquivo (Arquivo › Propriedades do documento): define os campos fornecidos; uma string (string) vazia remove o campo correspondente e os demais permanecem inalterados. `read` retorna as informações em detail.info."
+  "3ad29c2528ccfd85": "Informações do arquivo (Arquivo › Propriedades do documento): define os campos fornecidos; uma string (string) vazia remove o campo correspondente e os demais permanecem inalterados. `read` retorna as informações em detail.info.",
+  "2828c40b4455badb": "layout automático e pontos de quebra (sites e aplicativos)",
+  "00424a6f8a033ed9": "uma página por linha",
+  "df77891aeb618b18": "Adiciona um control de formulário (sites e aplicativos), como em Elementos › Controles de formulário. Usa as configurações e a aparência aceitas por setFormControl. Retorna o novo ID",
+  "01a2870703dc7fe6": "Altera o rótulo, nome, valor, marcador de posição, estado marcado, passo, mínimo, máximo, opções ou aparência de um controle de formulário",
+  "c9386ba7676b3947": "Layout automático de um grupo (quadro de layout de site ou aplicativo): ativado ou desativado, direção, gap, padding, quebra de linha e alinhamento",
+  "40cc6badd5ea5f91": "Dimensionamento de um elemento filho no layout automático: fixo, preencher (grow) ou ajustar ao conteúdo, mínimo, máximo e margem",
+  "0a843fed330264c4": "Tira um elemento do fluxo, define suas restrições ou o mantém fixo ao rolar a página",
+  "4a02176984da885c": "Ajustes para tablet ou celular: ocultar, ordem, tamanho, texto, menu, accordion, linha com swipe, ratio de recorte, chamada para ação fixa e reset",
+  "c1cb75eba208f790": "Torna a página responsiva: converte uma página de site sem layout automático para esse tipo de layout, sem mover nada",
+  "6546315a341d537f": "Envie separadamente. Substitui um modelo (16 MiB no total). Retorna os IDs das páginas preenchidas na ordem das linhas."
 }

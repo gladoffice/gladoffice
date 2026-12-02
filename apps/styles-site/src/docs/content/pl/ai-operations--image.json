@@ -70,5 +70,15 @@
   "013ae8fa0c12526a": "Wstawia kopię klatki wraz z jej czasem wyświetlania tuż za nią (after). Kopia staje się aktywną warstwą, więc kolejne operacje malowania dotyczą właśnie jej.",
   "144c23b04fca876e": "Ostatnia klatka (frame) pozostaje.",
   "7dc543e68a1e1bad": "Określa, ile razy animacja jest odtwarzana (plays).",
-  "18bb01c4bc50671d": "Rozgrupowuje grupę Frames: klatki pozostają jako zwykłe warstwy, a obraz przestaje być animacją."
+  "18bb01c4bc50671d": "Rozgrupowuje grupę Frames: klatki pozostają jako zwykłe warstwy, a obraz przestaje być animacją.",
+  "a7ab3aa1d059a8f3": "zastosuj korektę do pikseli, dodaj warstwę korekcyjną lub zmień jej ustawienia",
+  "0ed739fd14bbe9b4": "dodawanie, powielanie, usuwanie, zmiana nazwy i kolejności, widoczność, krycie, tryb mieszania, grupowanie, maska, scalanie, aktywowanie i styl warstwy; przesuwanie i przekształcanie pikseli; warstwa przez kopiowanie i usuwanie zaznaczonych pikseli",
+  "9fc2c5b94064f739": "wypełnienie, gradient, kształt, tekst; pociągnięcia pędzlem, gumką lub narzędziem rozmazywania wzdłuż punktów zmieniają piksele warstwy, nigdy jej maskę. editText zmienia warstwę tekstową, a shapeLayer dodaje edytowalną warstwę kształtu",
+  "593ded1325338a29": "Koryguje piksele wewnątrz zaznaczenia; asLayer dodaje warstwę korekcyjną. Wskaż warstwę z tą korektą, aby zmienić jej ustawienia bez zmiany pominiętych wartości",
+  "42104b2c7a9cc30e": "Warstwa przez kopiowanie: piksele zaznaczenia na warstwie (wszystkie, jeśli nic nie zaznaczono) trafiają do nowej aktywnej warstwy nad nią. Użycie następnie deleteSelected na warstwie źródłowej daje efekt wycięcia do warstwy",
+  "773764f487e2e5a8": "Usuń: zaznaczone piksele warstwy stają się przezroczyste (częściowo, jeśli zaznaczenie ma miękką krawędź); wymagane jest zaznaczenie (selectAll dla całej warstwy)",
+  "1a79ebffad11ac7d": "wypełniony prostokąt lub elipsa narysowane w pikselach warstwy, nigdy na jej masce; shapeLayer pozwala zamiast tego utworzyć edytowalny kształt dowolnego typu",
+  "0cb1e86fa605d5e7": "Zmienia tekst, punkt początkowy lub styl istniejącej warstwy tekstowej. Nowy tekst używa stylu podstawowego z podanymi polami. Przy zmianie samego stylu pozostałe pola stylu każdego fragmentu tekstu są zachowywane. Wymaga renderowania tekstu w przeglądarce (w aplikacji GladOffice)",
+  "a6b6c47091d96aef": "nowa edytowalna warstwa kształtu nad aktywną, taka jak tworzona przez narzędzia kształtów: obszar (x, y, width, height) dla prostokąta, roundedRectangle, elipsy, wielokąta lub gwiazdy; from i to dla linii i strzałki (grot w punkcie to)",
+  "30bbd48112c9e8d6": "obraz z biblioteki (nazwa z picture_search) lub, w aplikacji, obraz dołączony przez użytkownika (nazwa \"attachment:<index>\") jako nowa warstwa, zmniejszona do dostępnego rozmiaru i wyśrodkowana; wymaga biblioteki obrazów GladOffice (w aplikacji)"
 }

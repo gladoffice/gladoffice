@@ -13,6 +13,7 @@ import {
   DESIGN_ITEMS,
   SCHEME_ROLES,
   TEXTURE_KINDS,
+  isSketchFill,
   type ArtboardDocument,
   type CanvasElement,
   type CellBorder,
@@ -712,6 +713,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
         if (el.strokeKind !== undefined && !STROKE_KIND_SET.has(el.strokeKind)) delete el.strokeKind
         if (el.strokeParams !== undefined && !validStrokeParams(el.strokeParams))
           delete el.strokeParams
+        if (el.strokePasses !== undefined && el.strokePasses !== 2) delete el.strokePasses
       }
       const more = Array.isArray(el.animations) ? el.animations.filter(validAnimation) : []
       if (more.length) el.animations = more
@@ -878,6 +880,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
         if (el.fillRule !== undefined && el.fillRule !== 'evenodd') delete el.fillRule
         if (el.ink !== undefined && el.ink !== true) delete el.ink
         if (el.fillImage !== undefined && !validBackgroundImage(el.fillImage)) delete el.fillImage
+        if (el.fillSketch !== undefined && !isSketchFill(el.fillSketch)) delete el.fillSketch
         // a pattern fill: a preset in two colours; a bevel: its size and preset
         const pf = el.fillPattern as unknown as Record<string, unknown> | undefined
         if (

@@ -131,7 +131,8 @@ export function designTokens(d: StylePromptData): DesignTokens {
   const colour = Object.fromEntries(schemes.map((sc) => [sc, schemeColours(d, sc)]))
 
   // type: families, the scale from the density's ratio, weights, line heights
-  const ratio = RATIO[g.density]
+  // the style's own type behaviour where it has one (8.1, Prompt fields), else by density
+  const ratio = d.type?.ratio ?? RATIO[g.density]
   const size = (step: number) => Math.round(16 * ratio ** step)
   const text = Object.fromEntries(LEVELS.map(([level, step]) => [level, size(step)])) as Record<
     TextLevel,
@@ -144,8 +145,8 @@ export function designTokens(d: StylePromptData): DesignTokens {
     return f ? [f.family, f.generic] : ['sans-serif']
   }
   const leading = {
-    heading: { dense: 1.1, medium: 1.15, sparse: 1.2 }[g.density],
-    body: { dense: 1.5, medium: 1.55, sparse: 1.6 }[g.density],
+    heading: d.type?.heading?.lineHeight ?? { dense: 1.1, medium: 1.15, sparse: 1.2 }[g.density],
+    body: d.type?.body?.lineHeight ?? { dense: 1.5, medium: 1.55, sparse: 1.6 }[g.density],
     cjk: 1.7,
   }
 

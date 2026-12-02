@@ -568,6 +568,8 @@ export default {
   'Distribute H': 'Distribusi H',
   'Distribute vertically': 'Distribusikan secara vertikal',
   'Distribute V': 'Distribusi V',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': 'Urutan lapisan',
   Transform: 'Transformasi',
   Rotate: 'Putar',
@@ -3385,4 +3387,10 @@ export default {
   'Country or region|globe place type': 'Negara atau wilayah',
   'Continent|globe place type': 'Benua',
   'Ocean|globe place type': 'Samudra',
+  // ── hand-drawn fills and the two-pass outline (English until translated)
+  sketch: 'sketch',
+  Hachure: 'Hachure',
+  'Cross-hatch': 'Cross-hatch',
+  Roughness: 'Roughness',
+  'Hand-drawn, two passes': 'Hand-drawn, two passes',
 } satisfies Record<keyof typeof en, string>

@@ -258,12 +258,17 @@ export function describeCatalogParity(): void {
       expect(text.map((v) => (v.properties!.op!.enum as string[])[0])).toEqual(
         textOpCatalog().ops.map((o) => o.op),
       )
-      // but setDocumentInfo, which design apply writes into the file (docs/spec/document-info.md)
-      expect(ops(artboardTools().common, 'design_apply').properties!.op!.enum).toEqual(
+      // the design ops have no enum: design_apply's description names each once, by guide topic
+      // (docs/spec/agent-editors.md), all but setDocumentInfo, which design apply writes into the
+      // file (docs/spec/document-info.md)
+      const apply = artboardTools().common.find((t) => t.tool.name === 'design_apply')!.tool
+      expect(ops(artboardTools().common, 'design_apply').properties!.op!.enum).toBeUndefined()
+      const named = new Set(apply.description.match(/\b[a-z][A-Za-z0-9]+\b/g))
+      expect(
         designOpCatalog()
           .ops.map((o) => o.op)
-          .filter((op) => op !== DOC_INFO_OP),
-      )
+          .filter((op) => op !== DOC_INFO_OP && !named.has(op)),
+      ).toEqual([])
     })
   })
 }

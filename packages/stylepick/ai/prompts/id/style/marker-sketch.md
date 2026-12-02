@@ -2,7 +2,6 @@
 id: marker-sketch
 dimension: style
 summary: "Garis pena tinta yang cepat dengan beberapa sapuan spidol alkohol yang meluber melewatinya, memudar menjadi kertas polos di tepinya."
-source: {"summary":"fb45a3b7","how":"1cdb7466","accent":"f4fe25d9","avoid":"c49aeb8e","prompt":"3c06aa4f"}
 ---
 
 ## How it works

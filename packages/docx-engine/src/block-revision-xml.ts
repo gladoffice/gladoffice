@@ -7,6 +7,8 @@
  * damaged and LibreOffice drops the paragraph without a revision.
  */
 import { splitXmlChildren } from './generate'
+import { decodeEntities } from './parse-xml-text'
+import { escapeXmlAttr } from './xml-utils'
 
 export interface BlockRevisionMark {
   kind: 'ins' | 'del'
@@ -25,14 +27,11 @@ const RUN_CONTAINERS = new Set([
   'w:bdo',
 ])
 
-const escapeAttr = (value: string): string =>
-  value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-
 function markerXml(mark: BlockRevisionMark): string {
   return (
-    `<w:${mark.kind} w:id="${escapeAttr(mark.id ?? '0')}"` +
-    ` w:author="${escapeAttr(mark.author)}"` +
-    (mark.date ? ` w:date="${escapeAttr(mark.date)}"` : '') +
+    `<w:${mark.kind} w:id="${escapeXmlAttr(mark.id ?? '0')}"` +
+    ` w:author="${escapeXmlAttr(mark.author)}"` +
+    (mark.date ? ` w:date="${escapeXmlAttr(mark.date)}"` : '') +
     '/>'
   )
 }
@@ -74,12 +73,12 @@ function renameRunText(runXml: string, toDeleted: boolean): string {
   return parts.open + inner + parts.close
 }
 
-function wrapRuns(innerXml: string, mark: BlockRevisionMark): string {
-  const open = markerXml(mark).replace(/\/>$/, '>')
+function wrapRuns(innerXml: string, mark: BlockRevisionMark, nextId?: () => string): string {
   return splitXmlChildren(innerXml)
     .map((child) => {
       if (child.name === 'w:r') {
         const run = mark.kind === 'del' ? renameRunText(child.xml, true) : child.xml
+        const open = markerXml(nextId ? { ...mark, id: nextId() } : mark).replace(/\/>$/, '>')
         return `${open}${run}</w:${mark.kind}>`
       }
       // runs already inside a revision of the same kind stay as they are; a
@@ -87,7 +86,7 @@ function wrapRuns(innerXml: string, mark: BlockRevisionMark): string {
       if (child.name === `w:${mark.kind}`) return child.xml
       if (child.name === 'w:ins' || child.name === 'w:del' || RUN_CONTAINERS.has(child.name)) {
         const parts = splitElement(child.xml)
-        return parts ? parts.open + wrapRuns(parts.inner, mark) + parts.close : child.xml
+        return parts ? parts.open + wrapRuns(parts.inner, mark, nextId) + parts.close : child.xml
       }
       return child.xml
     })
@@ -129,9 +128,14 @@ function markParagraphMark(pInner: string, mark: BlockRevisionMark): string {
 /**
  * Write a whole paragraph as tracked inserted or deleted, Word's way. Returns
  * null for anything that is not a single w:p element (tables keep the caller's
- * own handling).
+ * own handling). The paragraph mark keeps mark.id; given nextId, each run wrapper
+ * takes a fresh id from it (revision ids are unique within the part).
  */
-export function paragraphRevisionXml(xml: string, mark: BlockRevisionMark): string | null {
+export function paragraphRevisionXml(
+  xml: string,
+  mark: BlockRevisionMark,
+  nextId?: () => string,
+): string | null {
   if (!/^<w:p[\s>/]/.test(xml)) return null
   if (/^<w:p\b[^>]*\/>$/.test(xml)) {
     const open = xml.replace(/\/>$/, '>')
@@ -139,12 +143,13 @@ export function paragraphRevisionXml(xml: string, mark: BlockRevisionMark): stri
   }
   const parts = splitElement(xml)
   if (!parts) return null
-  return parts.open + markParagraphMark(wrapRuns(parts.inner, mark), mark) + parts.close
+  return parts.open + markParagraphMark(wrapRuns(parts.inner, mark, nextId), mark) + parts.close
 }
 
+/** Attribute values of a raw tag, references decoded (escaped again on write). */
 function attrsOfTag(tag: string): Record<string, string> {
   const out: Record<string, string> = {}
-  for (const m of tag.matchAll(/([A-Za-z0-9:_-]+)="([^"]*)"/g)) out[m[1]] = m[2]
+  for (const m of tag.matchAll(/([A-Za-z0-9:_-]+)="([^"]*)"/g)) out[m[1]] = decodeEntities(m[2])
   return out
 }
 

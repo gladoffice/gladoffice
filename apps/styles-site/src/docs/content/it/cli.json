@@ -283,5 +283,9 @@
   "5173f1c71bed4b48": "Celle di un taccuino Jupyter (notebook) con codice sorgente e risultati testuali. Legge IPYNB senza modificare il file.",
   "76017ce90cf39c3d": "Eventi di calendario o contatti in JSON. Legge ICS e VCF senza modificare il file.",
   "eccd8829e70c8ce1": "Voci di un archivio (archive) con le relative dimensioni o contenuto di una voce di testo. Legge ZIP, 7z, TAR, TGZ e GZ senza modificare il file.",
-  "ba76d691881b9a86": "Nomi di un carattere, numero di glifi, sistemi di scrittura e assi, oppure copertura Unicode. Legge TTF, OTF, WOFF, WOFF2, TTC e OTC senza modificare il file."
+  "ba76d691881b9a86": "Nomi di un carattere, numero di glifi, sistemi di scrittura e assi, oppure copertura Unicode. Legge TTF, OTF, WOFF, WOFF2, TTC e OTC senza modificare il file.",
+  "cb949c8d68a93565": "create --blank/search: design, deck, site, app, video (determina l’esportazione e la modalità di presentazione; valore predefinito: design). Per create, website è un alias di site.",
+  "443578dc1c5a6a11": "apply, conform --apply: salva qui invece di sovrascrivere il file di origine (importScore richiede --out o --force); create/open: il nuovo .gladmusic (obbligatorio); render: il file audio o della partitura (obbligatorio)",
+  "d6e46d5e3ec79234": "Mostra il riferimento delle operazioni e le guide di design necessarie a un agente prima di scrivere operazioni o specifiche. Con il solo `guide` ottieni tutti i domini con i loro gruppi. Usa `guide search \"<words>\"` per trovare operazioni e argomenti o `guide style <style-id>` per leggere le linee guida o il prompt AI di uno stile visivo. Argomenti oltre ai gruppi: slides design|spec, design design|video-motion|fly-through-recipes|check|fonts.",
+  "4894dcdb30b357f1": "Cerca operazioni e argomenti di guide in tutti i domini"
 }

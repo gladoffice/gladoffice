@@ -567,6 +567,8 @@ export default {
   'Distribute H': '가로 간격 동일',
   'Distribute vertically': '세로 간격을 동일하게',
   'Distribute V': '세로 간격 동일',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': '레이어 순서',
   Transform: '변형',
   Rotate: '회전',
@@ -3342,4 +3344,10 @@ export default {
   'Country or region|globe place type': '국가 또는 지역',
   'Continent|globe place type': '대륙',
   'Ocean|globe place type': '대양',
+  // ── hand-drawn fills and the two-pass outline (English until translated)
+  sketch: 'sketch',
+  Hachure: 'Hachure',
+  'Cross-hatch': 'Cross-hatch',
+  Roughness: 'Roughness',
+  'Hand-drawn, two passes': 'Hand-drawn, two passes',
 } satisfies Record<keyof typeof en, string>

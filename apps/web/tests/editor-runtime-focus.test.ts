@@ -7,7 +7,7 @@ import { MessageChannel } from 'node:worker_threads'
 import { expect, it, vi } from 'vitest'
 
 const events: string[] = []
-let mounted: (handle: unknown) => void = () => {}
+let mounted: ((handle: unknown) => void) | undefined
 
 vi.mock('../src/artboard-island.ts', () => ({
   mountEditor: () => new Promise((resolve) => (mounted = resolve)),
@@ -45,10 +45,12 @@ it('a focus asked while the editor loads is taken as it mounts, before mounted',
       }),
     )
     channel.port1.postMessage({ type: 'focus' })
-    // the request has reached the loading editor: nothing to focus yet
+    // the editor is mounting (its design services load first, a cold import under load
+    // can take well over 50 ms) and the request has reached it: nothing to focus yet
+    await vi.waitFor(() => expect(mounted).toBeDefined(), { timeout: 10_000 })
     await new Promise((resolve) => setTimeout(resolve, 50))
     expect(events).toEqual([])
-    mounted({ focus: () => events.push('focus'), dispose() {} })
+    mounted!({ focus: () => events.push('focus'), dispose() {} })
     await vi.waitFor(() => expect(events).toEqual(['focus', 'mounted']))
   } finally {
     channel.port1.close()
