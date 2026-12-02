@@ -50,7 +50,9 @@ const flat = (els: CanvasElement[]): CanvasElement[] =>
   els.flatMap((el) => [el, ...(el.type === 'group' ? flat(el.children) : [])])
 const decor = (el: CanvasElement) => el.deco === 'ornament' || el.deco === 'texture'
 // no texture and no ornaments: what applyStyle writes and applyItems never does
-const A = resolveStyle('bauhaus', { texture: 'none' })
+// shapes pinned to crisp (pill plates against ukiyo-e's square ones): bauhaus's own
+// circle-frame has a picture border, whose colour does not round-trip without a known colour
+const A = resolveStyle('bauhaus', { texture: 'none', shapes: 'crisp' })
 const B = resolveStyle('ukiyo-e')
 const choose = (item: DesignItem, id: string): ItemChoice =>
   ({ [item]: { id, values: optionValues(item, id) } }) as ItemChoice

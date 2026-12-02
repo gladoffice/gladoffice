@@ -224,6 +224,10 @@ function designFacts(
     ? (options('shapes').get(shapeId)!.values as ShapeValues)
     : { radius: 0, mask: 'none' }
   const texture = options('texture').get(d.texture[0]!)!
+  // the roles whose corner differs from the option's radius: the rest read as before
+  const radii = Object.fromEntries(
+    Object.entries(S.radii ?? {}).filter(([r, n]) => r !== 'image' && n !== S.radius),
+  )
   return {
     density: density as PromptDesign['density'],
     weights: {
@@ -239,7 +243,7 @@ function designFacts(
       ...(S.glow ? { glow: S.glow } : {}),
       ...(S.outline ? { outline: S.outline } : {}),
       ...(shapeId === 'glass' ? { glass: true } : {}),
-      ...(S.radii ? { radii: { ...S.radii } } : {}),
+      ...(Object.keys(radii).length ? { radii } : {}),
     },
     ...(texture.id !== 'none' ? { texture: nameOf(texture) } : {}),
   }

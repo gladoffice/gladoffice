@@ -106,14 +106,16 @@ const PLATE_SHAPES = new Set(['rect', 'rounded-rect', 'pill'])
 /**
  * A button's or a badge's plate (5.8.5, Button and badge plates): a ground, accent or card
  * rectangle among `group`'s own children covering at least 80 % of its box takes the shape
- * item's `radii[kind]` when it has one.
+ * item's `radii[kind]`; without one, a pill, or square corners on a square option (radius 0,
+ * no mask). Always written, so the result never depends on an earlier style (5.8.12).
  */
 export function writePlates(group: CanvasElement, ctx: WriteCtx): void {
   if (group.type !== 'group') return
   const texts = group.children.filter((c) => c.type === 'text').map((c) => c.role)
   const kind = texts.includes('cta') ? 'button' : texts.includes('tag') ? 'badge' : null
-  const radius = kind && ctx.style.values.shapes.radii?.[kind]
-  if (radius === undefined || radius === null) return
+  if (!kind) return
+  const S = ctx.style.values.shapes
+  const radius = S.radii?.[kind] ?? (S.radius === 0 && S.mask === 'none' ? 0 : 0.5)
   for (const c of group.children)
     if (
       c.type === 'shape' &&

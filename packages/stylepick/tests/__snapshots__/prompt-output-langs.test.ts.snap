@@ -37,7 +37,7 @@ Helle Seiten:
 
 ## Linien, Formen und Bilder
 - Linien: Heavy (8 px starke Linien)
-- Formen und Bildrahmen: Star (Bilder in dieser Form zugeschnitten)
+- Formen und Bildrahmen: Circle (Bilder in dieser Form zugeschnitten)
 - Fotobearbeitung: Risograph
 - Symbole: Filled in colour (Phosphor, fill)
 
@@ -86,7 +86,7 @@ Build objects from bold geometric volumes, cylinders, cubes, cones and half-circ
 
 ## 線條、圖案和圖片
 - 線條：Heavy（寬8px的分隔線）
-- 圖案和圖片框：Star（圖片按此圖案裁切）
+- 圖案和圖片框：Circle（圖片按此圖案裁切）
 - 照片處理：Risograph
 - 圖示：Filled in colour（Phosphor, fill）
 
@@ -111,23 +111,23 @@ Borrow only a squiggle, a confetti-dot pattern or a terrazzo panel.
 exports[`style prompt output > new prompt languages keep their output across every purpose, kind and option 1`] = `
 {
   "ar ink-wash": "6ec2bc7bed3fca82",
-  "ar memphis": "7f6578b3e1c8d56e",
+  "ar memphis": "c04546e6c176265d",
   "ar pixel-8bit": "bbc9885b24d546dd",
   "ar prof-record-label": "6043b02b1966a71a",
   "de ink-wash": "6c297a1f3264b4a8",
-  "de memphis": "fbbcb4bf4cd63f83",
+  "de memphis": "745d21d60a7c0f4e",
   "de pixel-8bit": "16cd26d8496e8d54",
   "de prof-record-label": "d683bebeea091e61",
   "ru ink-wash": "0c3ab93d7d7ec610",
-  "ru memphis": "e70b50589a8600ee",
+  "ru memphis": "3c749f1175843f83",
   "ru pixel-8bit": "1e3cf05938f9b25f",
   "ru prof-record-label": "fbc60b9ad9d3c297",
   "th ink-wash": "8b3a5385ae28c556",
-  "th memphis": "5ca742be7ecdfc59",
+  "th memphis": "a61e339c32567f2f",
   "th pixel-8bit": "4829d023ce3f2910",
   "th prof-record-label": "d01ac69700958830",
   "zh-TW ink-wash": "b86a6228055dd796",
-  "zh-TW memphis": "a117e3e58a1129fa",
+  "zh-TW memphis": "d068addc689b6ecb",
   "zh-TW pixel-8bit": "ca4bb22a870bd1e9",
   "zh-TW prof-record-label": "f8b7177b86872786",
 }

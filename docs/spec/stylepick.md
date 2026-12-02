@@ -233,8 +233,8 @@ imageBorder?: { width, role, alpha?, bottom? } }`, `shadow` as `{ x, y, blur, ro
 'button' | 'input' | 'image' | 'badge', number>>`, each a fraction of the shorter side (0–0.5,
   0.5 is a pill or a circle), gives one kind of element its own corner: square cards with pill
   buttons, Bauhaus round medallions, Swiss square everything. A role it leaves out takes
-  `radius` (cards, pictures) or keeps the element's own corners (buttons, badges), as before
-  `radii` existed; `input` has no canvas element and reaches only the DESIGN.md and tokens
+  `radius` (cards, pictures, as before `radii` existed) or, for buttons and badges, a pill, or
+  square corners on a square option (5.8.5); `input` has no canvas element and reaches only the DESIGN.md and tokens
   (8.1). The engine writes it (5.8.4 Frame, 5.8.5 card and plates). Seeded on seven options
   (below); the validator checks every value is in 0–0.5 and every key a role.
 
@@ -671,11 +671,13 @@ plate is a `ground`, `accent` or `card` shape among the group's own children tha
 `rounded-rect` or `pill` and covers at least 80 % of the group's box. With `radii.button` (or
 `radii.badge`) R given, after the plate's deco write: R > 0 → `shapeId: 'rounded-rect'`,
 `adjust.adj` = round(R × 100000), max 50000 (0.5 is the pill); 0 → `rect`, `adjust` deleted.
-Without it the plate keeps its corners. Only geometry and roles are read, so the round trip
-holds. Acceptance (`engine-radii.test.ts`): `a card takes radii.card over radius`, `a picture
-takes radii.image over radius`, `a button plate takes radii.button and a badge plate
-radii.badge`, `without radii a plate keeps its corners`, `applyItems with shapes writes the
-plate's corners and nothing else`.
+Without it the plate is a pill (0.5), or square (0) on a square option (`radius` 0 and mask
+`none`): plates are always written, since a plate that kept its corners would keep an earlier
+style's and break the round trip (5.8.12). Only geometry and roles are read. Acceptance
+(`engine-radii.test.ts`): `a card takes radii.card over radius`, `a picture takes radii.image
+over radius`, `a button plate takes radii.button and a badge plate radii.badge`, `without
+radii a plate is a pill, or square on a square option`, `a plate does not remember an earlier
+style`, `applyItems with shapes writes the plate's corners and nothing else`.
 
 **Accent on accent** (2026-11-15; the motion round's trials found a poster's mountains vanishing
 into their sky, both `accent`): an accent shape whose backdrop (5.8.2) is an accent shape of
@@ -939,7 +941,8 @@ designOf(doc)   // the record (an older file's style becomes design at .glad loa
     fills of grounds, accents and cards;
   - lines: the strokes of dividers, borders, ornament lines and connectors, and divider and
     connector fills;
-  - shapes: a card's corner, shadow, glow and outline, and a picture's mask, radius, border,
+  - shapes: a card's corner, shadow, glow and outline, a button's or badge's plate corners
+    (and, with motion, `design.states`), and a picture's mask, radius, border,
     shadow and glow;
   - photos: filters and recolour (with `photoColour`);
   - icons: a generated icon;
@@ -1534,7 +1537,8 @@ from the style's data by rules: no AI at build or run time.
      from the style's shape record (`data/shapes.json`: radius, border, shadow, surface) as
      `--radius-sm/md/lg/full`, `--border`, `--shadow-1/2` (none when the shape says none);
      the line style. A shape option with `radii` (4.2) adds `--radius-<role>` for each role
-     it names (card, button, input, image, badge; 0.5 is 9999 px, else the fraction × 160 px
+     it names whose corner differs from the option's `radius` (card, button, input, badge;
+     the prompt data carries only those, so square options add nothing; 0.5 is 9999 px, else the fraction × 160 px
      as `md`, 1–32), and the component recipes take their corners from them (buttons, inputs,
      cards, chips); without `radii` nothing changes (2026-12-02). A shape option whose mask is
      not a rectangle but that has `radii` still gives the components their corners.
@@ -1886,8 +1890,8 @@ dist-style-bundles/
   `--weight-{heading, body, bold}`;
   `--leading-{heading, body, cjk}`;
   `--space-1` to `--space-9`;
-  `--radius-{sm, md, lg, full}`, then `--radius-{card, button, input, image, badge}` for the
-  roles the shape's `radii` names;
+  `--radius-{sm, md, lg, full}`, then `--radius-{card, button, input, badge}` for the
+  roles the prompt data's `radii` names (8.1);
   `--border`, `--rule`, `--shadow-1`, `--shadow-2`.
 - **tokens.css.** One `:root` block with the leading scheme's colours and every other
   token, then the other scheme's colours under `@media (prefers-color-scheme: …)`; a style
