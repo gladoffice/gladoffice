@@ -2,30 +2,18 @@
 // Package part names are case-insensitive (Open Packaging Conventions), and Excel opens a
 // workbook whose ZIP entry is `xl/worksheets/Sheet1.xml` while its relationship says
 // `worksheets/sheet1.xml`. The reader and the save planner look parts up by exact name, so
-// before such a workbook opens each entry is renamed to the standard name they open it by
-// (`xl/workbook.xml`, `xl/styles.xml`, …), else the spelling its relationship (else its
-// content-type override) gives it; an entry keeps the first name that finds it
+// before such a workbook opens each entry is renamed to the fixed name they open it by
+// (`xl/workbook.xml`, `xl/styles.xml`, …, fixed-parts.ts) when a relationship of that
+// part's type or none names it, else the spelling its relationship (else its content-type
+// override) gives it; an entry keeps the first name that finds it
 // (docs/spec/editors/spreadsheet.md, Part names in any letter case). Only the names in the
 // ZIP headers change: same length, nothing recompressed.
 import { partPath } from '@gladoffice/platform/part-path'
 import { normalizeOoxmlPartPrefix } from '@gladoffice/xlsx-gateway/gateway/xlsx-namespace'
 import { parseRelationships } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { FIXED_PARTS } from './fixed-parts'
 
 const CONTENT_TYPES = '[Content_Types].xml'
-/**
- * Parts the reader and the save planner open by these exact names, not through a
- * relationship: an entry spelled otherwise takes this spelling, whatever its relationship
- * says (Excel compares part names without letter case).
- */
-const FIXED_NAMES = [
-  CONTENT_TYPES,
-  '_rels/.rels',
-  'xl/workbook.xml',
-  'xl/_rels/workbook.xml.rels',
-  'xl/styles.xml',
-  'xl/sharedStrings.xml',
-  'xl/theme/theme1.xml',
-]
 const encoder = new TextEncoder()
 
 /** the relationship part of `part`; the package's own for '' */
@@ -66,11 +54,23 @@ export async function partCaseRenames(
       )
     return only
   }
-  // the names the reader and the save planner open directly come first
-  for (const name of FIXED_NAMES) find(name)
+  // the parts no relationship names, opened by fixed name, come first
+  for (const [name, type] of FIXED_PARTS) if (type === null) find(name)
   const relsEntries = files.filter((name) => /\.rels$/i.test(name))
   const contentTypes = find(CONTENT_TYPES)
   const texts = await read(contentTypes ? [...relsEntries, contentTypes] : relsEntries)
+  /** the fixed name a relationship of `type` to `target` gives its part, else `target` */
+  const wantedFor = (target: string, type: string) => {
+    for (const [name, fixedType] of FIXED_PARTS) {
+      if (
+        fixedType &&
+        type.endsWith(`/${fixedType}`) &&
+        name.toLowerCase() === target.toLowerCase()
+      )
+        return name
+    }
+    return target
+  }
   // every part the relationships reach, from the package root; a target resolves from
   // the name its source part keeps
   const queue = ['']
@@ -84,7 +84,7 @@ export async function partCaseRenames(
       const target = partPath(source, rel.target.split('#', 1)[0] ?? '')
       if (!target || seen.has(target)) continue
       seen.add(target)
-      const entry = find(target)
+      const entry = find(wantedFor(target, rel.type))
       const kept = entry && spelled.get(entry)
       if (!kept) continue
       if (kept !== target) {
@@ -94,6 +94,8 @@ export async function partCaseRenames(
       queue.push(kept)
     }
   }
+  // a fixed-name part no relationship reached (a workbook without a styles relationship)
+  for (const [name, type] of FIXED_PARTS) if (type !== null) find(name)
   const types = contentTypes && texts.get(contentTypes)
   for (const [, name] of types?.matchAll(/<(?:\w+:)?Override\b[^>]*\bPartName="\/([^"]+)"/g) ?? [])
     if (name) find(name)

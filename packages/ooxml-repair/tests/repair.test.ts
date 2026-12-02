@@ -164,6 +164,28 @@ describe('package rules', () => {
     // neither the relationship nor the override is dropped or added to: nothing changes
     expect(Object.keys(repairDocx(parts))).toEqual([])
   })
+
+  it("keeps a mis-cased part's referenced relationship and a literally escaped target", () => {
+    const rel = (id: string, target: string) =>
+      `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${target}"/>`
+    const parts = docx('', {
+      'word/_rels/document.xml.rels': strToU8(
+        `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rel('rId6', 'media/gone.png')}${rel('rId7', 'assets/notes%20page.xml')}</Relationships>`,
+      ),
+      'word/assets/notes%20page.xml': strToU8('<notes/>'),
+    })
+    // the document is stored as word/Document.xml and refers to rId6
+    parts['word/Document.xml'] = strToU8(
+      body('<w:p><w:hyperlink r:id="rId6"><w:r><w:t>Hi</w:t></w:r></w:hyperlink></w:p>'),
+    )
+    delete parts['word/document.xml']
+    const out = repairDocx(parts)
+    const rels = out['word/_rels/document.xml.rels']
+    if (rels) {
+      expect(strFromU8(rels)).toContain('Id="rId6"')
+      expect(strFromU8(rels)).toContain('Id="rId7"')
+    }
+  })
 })
 
 describe('repairPptx and repairXlsx', () => {

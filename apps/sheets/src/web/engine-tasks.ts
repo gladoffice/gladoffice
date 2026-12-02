@@ -8,6 +8,7 @@ import type { ArchiveEntry, BytesEntry, CsvOpenResult, SheetRows } from '@gladof
 import type { WorkbookSaveRequest } from '../shared/desktop-api'
 import { zipNames } from '@gladoffice/platform/zip-names'
 import { contentDigest } from '@gladoffice/platform/content-digest'
+import { FIXED_PARTS } from './fixed-parts'
 
 /** How a text file opens: its kind, its sheet's name and the UI language's legacy charset. */
 export interface TextOpenOptions {
@@ -60,7 +61,16 @@ export async function partCaseFixed(
     new Map(
       (await readEntries(bytes, wanted)).map((entry) => [entry.name, decoder.decode(entry.bytes)]),
     )
-  let mayDiffer = !names.includes('[Content_Types].xml') || names.some(oddCapital)
+  // a fixed-name part spelled otherwise (`xl/sharedstrings.xml`): the standard spellings
+  // oddCapital passes over are exactly the capitals it lacks
+  const fixedFolded = new Map([...FIXED_PARTS.keys()].map((name) => [name.toLowerCase(), name]))
+  let mayDiffer =
+    !names.includes('[Content_Types].xml') ||
+    names.some(oddCapital) ||
+    names.some((name) => {
+      const fixed = fixedFolded.get(name.toLowerCase())
+      return fixed !== undefined && fixed !== name
+    })
   if (!mayDiffer) {
     // lowercase entries a relationship names with capitals (`worksheets/Sheet1.xml`)
     const top = ['_rels/.rels', 'xl/_rels/workbook.xml.rels'].filter((name) => names.includes(name))

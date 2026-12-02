@@ -13,6 +13,7 @@ import { basename } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { blankXlsxBuffer, decodeCsvBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { partPath } from '@gladoffice/platform/part-path'
 import {
   workbookFileSchema,
   workbookRangeResultSchema,
@@ -93,15 +94,20 @@ async function openMeta(client: XlsxWorkerClient, bytes: Uint8Array, name: strin
   })
 }
 
-/** the calculation chain's part names, lowercase: its relationship's target, else the usual name */
+const CALC_CHAIN_TYPE =
+  /^http:\/\/(?:schemas\.openxmlformats\.org\/officeDocument\/2006\/relationships|purl\.oclc\.org\/ooxml\/officeDocument\/relationships)\/calcChain$/
+
+/** the calculation chain's part names, lowercase: what the workbook's calcChain relationship names */
 function calcChainParts(original: Record<string, Uint8Array>): Set<string> {
-  const chains = new Set(['xl/calcchain.xml'])
-  const rels = new TextDecoder().decode(original['xl/_rels/workbook.xml.rels'])
+  const chains = new Set<string>()
+  const rels = new TextDecoder()
+    .decode(original['xl/_rels/workbook.xml.rels'])
+    .replace(/<!--[\s\S]*?-->/g, '')
   for (const [element] of rels.matchAll(/<Relationship\b[^>]*>/g)) {
-    if (!/\bType\s*=\s*["'][^"']*\/calcChain["']/.test(element)) continue
+    const type = /\bType\s*=\s*["']([^"']*)["']/.exec(element)?.[1] ?? ''
     const target = /\bTarget\s*=\s*["']([^"']*)["']/.exec(element)?.[1]
-    if (target)
-      chains.add((target.startsWith('/') ? target.slice(1) : `xl/${target}`).toLowerCase())
+    const path = target && CALC_CHAIN_TYPE.test(type) && partPath('xl/workbook.xml', target)
+    if (path) chains.add(path.toLowerCase())
   }
   return chains
 }

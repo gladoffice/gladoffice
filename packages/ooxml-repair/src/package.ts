@@ -85,8 +85,10 @@ export function repairPackageParts(
 ): string[] {
   const changed: string[] = []
   // part names compare without letter case (Open Packaging Conventions), as Office opens them
-  const folded = new Set([...names].map((name) => name.toLowerCase()))
+  const folded = new Map([...names].map((name) => [name.toLowerCase(), name]))
   const exists = (part: string) => names.has(part) || folded.has(part.toLowerCase())
+  /** the text of `part` under its stored spelling */
+  const textOf = (part: string) => text.get(part) ?? text.get(folded.get(part.toLowerCase()) ?? '')
   const types = new Map<string, string>() // lowercase part -> required override
   for (const rels of [...text.keys()].filter((n) => n.endsWith('.rels'))) {
     const source = sourceOf(rels)
@@ -96,7 +98,7 @@ export function repairPackageParts(
     const all = children(doc.root).filter((r) => r.name.endsWith('Relationship'))
     const used = new Set(all.map((r) => attr(r, 'Id')))
     const seen = new Set<string>()
-    const sourceText = text.get(source) ?? ''
+    const sourceText = textOf(source) ?? ''
     let n = 1
     let dirty = false
     for (const r of all) {
@@ -104,7 +106,10 @@ export function repairPackageParts(
       const target = attr(r, 'Target') ?? ''
       const external = attr(r, 'TargetMode') === 'External'
       const part = external ? '' : resolveTarget(rels, target)
-      if (!external && !exists(part) && !sourceText.includes(`"${id}"`)) {
+      // a producer may store the target's percent escapes literally (`notes%20page.xml`)
+      const stored =
+        external || exists(part) || exists(resolveTarget(rels, target.replace(/%/g, '%25')))
+      if (!stored && !sourceText.includes(`"${id}"`)) {
         doc.root.kids.splice(doc.root.kids.indexOf(r), 1)
         dirty = true
         continue

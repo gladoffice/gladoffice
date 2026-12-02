@@ -91,6 +91,24 @@ it('a mis-cased standard part is renamed to its standard spelling', async () => 
   expect([...renames]).toEqual([['xl/Styles.xml', 'xl/styles.xml']])
 })
 
+it('a worksheet stored under a fixed part name keeps the name its relationship gives it', async () => {
+  const { renames } = await renamed(
+    await blankWith((parts) => {
+      // no stylesheet: the worksheet itself is stored and named as Styles.xml
+      delete parts['xl/styles.xml']
+      parts['xl/Styles.xml'] = parts['xl/worksheets/sheet1.xml']!
+      delete parts['xl/worksheets/sheet1.xml']
+      const rels = text(parts['xl/_rels/workbook.xml.rels'])
+      parts['xl/_rels/workbook.xml.rels'] = new TextEncoder().encode(
+        rels
+          .replace(/<Relationship\b[^>]*\/styles"[^>]*\/>/, '')
+          .replace('Target="worksheets/sheet1.xml"', 'Target="Styles.xml"'),
+      )
+    }),
+  )
+  expect(renames.size).toBe(0)
+})
+
 it('targets resolve from the stored name of the part that holds the relationship', async () => {
   // the root relationship's folder spelling does not leak into the workbook's targets
   const { renames } = await renamed(
@@ -141,6 +159,15 @@ it('a well-spelled workbook reads only its root and workbook relationships', asy
   const { out, reads } = await fixed(new Uint8Array(await blankXlsxBuffer('Data')))
   expect(out).toBeNull()
   expect(reads).toEqual([['_rels/.rels', 'xl/_rels/workbook.xml.rels']])
+})
+
+it('a lowercase standard part is renamed to the standard spelling its readers open', async () => {
+  const bytes = await blankWith((parts) => {
+    parts['xl/sharedstrings.xml'] = parts['xl/sharedStrings.xml']!
+    delete parts['xl/sharedStrings.xml']
+  })
+  const { out } = await fixed(bytes)
+  expect(Object.keys(unzipSync(out!))).toContain('xl/sharedStrings.xml')
 })
 
 it('lowercase entries a relationship names with capitals are renamed', async () => {
