@@ -33,6 +33,11 @@ const IDS = new Set(readJson<{ id: string }[]>('data/styles.json').map((s) => s.
 const TITLE = '## Before you finish, check\n'
 const prompt = (d: StylePromptData, o: Parameters<typeof stylePrompt>[2]) =>
   stylePrompt({ [d.id]: d }, d.id, o)
+/** a style's prompt data without its numeric fields (every real style has them now) */
+const withoutFields = (id: string): StylePromptData => {
+  const { area: _a, type: _t, ...d } = promptData(id, 'en')
+  return d
+}
 
 describe('prompt fields', () => {
   it('the prompt fields file is valid and seeds ten styles', () => {
@@ -94,7 +99,7 @@ describe('prompt fields', () => {
     expect(md).toContain('Type scale: ratio 1.414 on a 16 px body.')
     expect(md).toContain('Line heights: headings 1.05, body text 1.55,')
     // a style without fields is as before
-    const plain = await prompt(promptData('photo-golden-hour', 'en'), {
+    const plain = await prompt(withoutFields('photo-golden-hour'), {
       lang: 'en',
       purpose: 'user',
     })
@@ -136,7 +141,7 @@ describe('prompt fields', () => {
     ])
       expect(await prompt(d, { lang: 'en', ...o }), JSON.stringify(o)).not.toContain(TITLE)
     // a style without shares lists its colours without them
-    const plain = await prompt(promptData('photo-golden-hour', 'en'), {
+    const plain = await prompt(withoutFields('photo-golden-hour'), {
       lang: 'en',
       purpose: 'user',
     })

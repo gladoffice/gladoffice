@@ -53,11 +53,13 @@ it('every prompt strings file matches English structure, function contracts and 
     const dictionary = Object.entries(module).find(([key]) => key.startsWith('PROMPT_'))![1]
     dictionaries.push([file, dictionary as PromptStrings])
   }
-  // `check` is optional: a language without it uses the English block until it is translated
-  const { check: enCheck, ...en } = PROMPT_EN
-  for (const [file, { check, ...strings }] of dictionaries) {
+  // `check` and `never` are optional: a language without one uses the English block until it
+  // is translated
+  const { check: enCheck, never: enNever, ...en } = PROMPT_EN
+  for (const [file, { check, never, ...strings }] of dictionaries) {
     parity(en, strings, file)
     if (check) parity(enCheck, check, `${file}.check`)
+    if (never) parity(enNever, never, `${file}.never`)
     expect(strings.picture, file).toBeDefined()
     for (const value of Object.values(strings.picture)) expect(value, file).toBeTruthy()
     expect(

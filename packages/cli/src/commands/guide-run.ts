@@ -435,7 +435,7 @@ export async function styleText(
   // the package carries English only: another language reads the English bucket
   const read = async (path: string): Promise<unknown> => {
     if (!data) throw new Error('this installation has no style data')
-    const english = path.replace(/\/(prompt|brief)\/[^/]+\//, '/$1/en/')
+    const english = path.replace(/\/(prompt|brief|never)\/[^/]+\//, '/$1/en/')
     const file = existsSync(join(data, path)) ? path : english
     return JSON.parse(readFileSync(join(data, file), 'utf8'))
   }

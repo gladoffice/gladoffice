@@ -9,6 +9,7 @@ import {
   shareText,
   typeLines,
   type CheckStrings,
+  type NeverStrings,
   type PromptArea,
   type PromptType,
 } from './style-fields'
@@ -138,6 +139,12 @@ export interface StylePromptData {
   look: string
   accent: string
   avoid: string
+  /**
+   * What the style never uses, one sentence each, in the data's language: the build renders the
+   * style's never list (data/never.json; 4.5) and ships it outside the language buckets (8.1,
+   * Final check). Absent for a style without a list.
+   */
+  never?: string | string[]
   /** the image prompt template in the data's language (English until translated), `{subject}` once */
   image: string
   /**
@@ -308,6 +315,11 @@ export interface PromptStrings {
    * Final check). A language without them uses English (`stylePrompt`).
    */
   check?: CheckStrings
+  /**
+   * The words the build renders a style's never list with (4.5; 8.1, Final check). A language
+   * without them, or with a stale block, uses English.
+   */
+  never?: NeverStrings
 }
 
 /** The fixed words of a video prompt's opening line and its Motion and Video sections. */
