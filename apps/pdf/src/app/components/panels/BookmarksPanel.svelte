@@ -99,9 +99,11 @@
       : [],
   );
 
+  // the panel shows `next` only once the PDF holds it: a refused write leaves the file's outline
   const commit = (next: Bookmark[]) => {
-    list = next;
-    void bookmarkActions.write(next);
+    void bookmarkActions.write(next).then((written) => {
+      if (written) list = next;
+    });
   };
 
   const add = () => {
