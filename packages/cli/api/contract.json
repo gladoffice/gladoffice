@@ -1087,6 +1087,7 @@
     "motion_exit_length",
     "motion_hard_cuts",
     "motion_heavy_fast",
+    "motion_jump",
     "motion_label_cover",
     "motion_label_overlap",
     "motion_landing_only",
