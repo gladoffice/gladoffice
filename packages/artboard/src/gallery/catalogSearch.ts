@@ -2,9 +2,8 @@
 import type { CategoryEntry, TemplateCatalog, TemplateLibrary } from '../host/catalog-types'
 import { trackCategories } from '../i18n/template-names'
 import { LATIN_LANGS, isLatin, lexiconBuckets, queryLangs, type Lexicon } from '../search/expand'
-import { namesFirst } from '../search/names-first'
+import { templateNamesFirst, type TemplateNames } from '../search/names-first'
 import { arrivingTemplateSearch, type TemplateSearch } from '../search/templateSearch'
-import type { TemplateMeta } from '../types'
 
 /**
  * Catalogue counts set display order; stable sorting keeps the previous order for ties. A
@@ -62,8 +61,8 @@ export async function loadCatalog(
 }
 
 type CatalogEngine = ReturnType<typeof arrivingTemplateSearch> & {
-  /** a template of the scope's catalogue, by id */
-  metaOf: (id: string) => TemplateMeta | undefined
+  /** the search's ids with the templates the query names first (its own names index) */
+  namesFirst: ReturnType<typeof templateNamesFirst>
 }
 const engines = new WeakMap<TemplateCatalog, Map<string, Promise<CatalogEngine>>>()
 
@@ -96,9 +95,9 @@ function catalogEngine(library: TemplateCatalog, categories: string[]): Promise<
       if (scopes!.get(key) === engine) scopes!.delete(key)
     }
     engine = loadCatalog(library, categories).then((index) => {
-      let byId: Map<string, TemplateMeta> | undefined
-      const metaOf = (id: string) => (byId ??= new Map(index.map((m) => [m.id, m]))).get(id)
-      const search = Object.assign(arrivingTemplateSearch(index, sources), { metaOf })
+      const search = Object.assign(arrivingTemplateSearch(index, sources), {
+        namesFirst: templateNamesFirst(index),
+      })
       void search.loaded.catch(drop)
       return search
     })
@@ -194,8 +193,9 @@ function idMatches(query: string, ids: string[]): string[] {
  * Latin-script language (a word typed in another language than the UI's). Only buckets needed by the query are loaded. A library without a lexicon
  * loader searches its supplied resources as they are. The templates the query names by id
  * come first (`idMatches`); a query of one word that names some is answered from the index alone.
- * Then the templates whose name the query is or holds (`namesFirst`; docs/spec/editors/design.md,
- * Templates › Names first), then the rest, in the search's order.
+ * Then the templates whose name is the query, starts with it, or holds its words as whole words
+ * (`templateNamesFirst`; docs/spec/editors/design.md, Templates › Names first), then the rest,
+ * in the search's order.
  */
 export async function searchCatalog(
   library: TemplateCatalog,
@@ -214,9 +214,58 @@ export async function searchCatalog(
   const expanded = library.loadLexicon
     ? addLexicons(library, pending, queryLangs(query, lang), query)
     : pending
-  const [engine] = await Promise.all([expanded, pending.then((engine) => engine.prepare(query))])
+  // the names index is built as soon as the catalogue and its names are in, while the search
+  // data may still be loading
+  const prepared = Promise.all([pending, scopeNames(library, categories, lang)]).then(
+    ([engine, names]) => {
+      engine.namesFirst.prepare(lang, names)
+      return names
+    },
+  )
+  const [engine, names] = await Promise.all([
+    expanded,
+    prepared,
+    pending.then((engine) => engine.prepare(query)),
+  ])
   if (library.loadLexicon && engine.unknownWords(query).some(isLatin))
     await addLexicons(library, pending, LATIN_LANGS, query)
-  const { metaOf } = await pending
-  return withNamed(namesFirst(engine.search(query), query, lang, metaOf))
+  const { namesFirst } = await pending
+  return withNamed(namesFirst(engine.search(query), query, lang, names))
+}
+
+/** each library's names files of a scope and language, merged (one object while it lasts) */
+const scopeNamesCache = new WeakMap<TemplateCatalog, Map<string, Promise<TemplateNames>>>()
+
+/**
+ * The names in `lang` of the templates in `categories` from the catalogue's names files
+ * (`loadNames`: the languages whose names are not in the metadata), loaded beside the search;
+ * undefined without a loader. A file that fails leaves its names out, and the next search
+ * asks again.
+ */
+async function scopeNames(
+  library: TemplateCatalog,
+  categories: string[],
+  lang: string,
+): Promise<TemplateNames | undefined> {
+  if (!library.loadNames || lang === 'en') return undefined
+  let byKey = scopeNamesCache.get(library)
+  if (!byKey) scopeNamesCache.set(library, (byKey = new Map()))
+  const key = `${lang}:${[...categories].sort().join(',')}`
+  let pending = byKey.get(key)
+  if (!pending) {
+    let failed = false
+    pending = Promise.all(
+      categories.map((category) =>
+        library.loadNames!(category, lang).catch(() => {
+          failed = true
+          return {}
+        }),
+      ),
+    ).then((files) => {
+      if (failed) byKey.delete(key)
+      return Object.assign({}, ...files) as TemplateNames
+    })
+    byKey.set(key, pending)
+  }
+  return pending
 }

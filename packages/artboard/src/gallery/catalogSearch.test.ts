@@ -317,7 +317,7 @@ describe('names first', () => {
     const library = libraryOf()
     const ids = await searchCatalog(library, 'The Lantern  BELOW', 'en')
     expect(ids.slice(0, 2)).toEqual(['exact', 'sequel'])
-    // then the names with a word starting each query word, before the tag matches
+    // then the names holding each query word as a whole word, before the tag matches
     expect(ids[2]).toBe('deck')
     expect(ids.indexOf('tags')).toBeGreaterThan(2)
   })
@@ -340,6 +340,69 @@ describe('names first', () => {
       const ids = await searchCatalog(library, query, 'en')
       expect([...ids].sort(), query).toEqual([...engine.search(query)].sort())
     }
+  })
+
+  // review of 2026-12-02: whole words only
+  const short: TemplateMeta[] = (
+    [
+      ['catalogue', 'Catalogue Spring Sale', ['cat', 'car', 'pet', 'gato']],
+      ['cartagena', 'Cartagena Card', ['cat', 'car', 'pet']],
+      [
+        'breakfast',
+        'Breakfast Menu',
+        ['cat', 'car', 'pet', 'gato'],
+        { fr: { name: 'Petit-déjeuner' } },
+      ],
+      ['cat-day', 'International Cat Day', ['cat']],
+      ['car-wash', 'Car Wash Flyer', ['car']],
+      ['pet-shop', 'The Pet Shop', ['pet']],
+    ] as const
+  ).map(([id, name, tags, i18n]) => ({
+    ...meta,
+    id,
+    name,
+    category: 'poster',
+    tags: [...tags],
+    ...(i18n ? { i18n } : {}),
+  }))
+  const shortLibrary = (extra: Partial<TemplateLibrary> = {}): TemplateLibrary => ({
+    index: short,
+    loadCategory: async () => short,
+    loadSearchResources: async () => ({ categoryTerms: { poster: ['affiche'] } }),
+    load: vi.fn(),
+    ...extra,
+  })
+
+  it('a short query does not promote names that only contain it inside a word', async () => {
+    const library = shortLibrary()
+    const engine = await getCatalogSearch(library)
+    for (const [query, lang, named] of [
+      ['cat', 'en', 'cat-day'],
+      ['car', 'en', 'car-wash'],
+      ['pet', 'fr', 'pet-shop'],
+    ] as const) {
+      const ids = await searchCatalog(library, query, lang)
+      // the whole word comes first, every other template in the search's order
+      expect(ids, query).toEqual([named, ...engine.search(query).filter((id) => id !== named)])
+    }
+  })
+
+  it('a one-letter query keeps the engine order', async () => {
+    const library = shortLibrary()
+    const engine = await getCatalogSearch(library)
+    for (const query of ['c', 'p', 'the', 'a'])
+      expect(await searchCatalog(library, query, 'en'), query).toEqual(engine.search(query))
+  })
+
+  it('a name from the names files counts', async () => {
+    // Spanish names live in the catalogue's names files, not in the metadata
+    const library = shortLibrary({
+      loadNames: async (_category: string, lang: string): Promise<Record<string, string>> =>
+        lang === 'es' ? { breakfast: 'Desayuno con gato' } : {},
+    })
+    expect((await searchCatalog(library, 'gato', 'es'))[0]).toBe('breakfast')
+    // in another language that name is not the template's
+    expect((await searchCatalog(library, 'gato', 'fr'))[0]).toBe('catalogue')
   })
 })
 

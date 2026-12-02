@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // One ranking for every search over named things (docs/spec/command-search.md, Ranking).
 import { describe, expect, it } from 'vitest'
-import { normalize, queryWords, rank, rankScore, TIER } from '../src/search-rank'
+import {
+  namesFirst,
+  namesIndex,
+  normalize,
+  queryWords,
+  rank,
+  rankScore,
+  TIER,
+} from '../src/search-rank'
 
 interface Thing {
   name: string
@@ -92,5 +100,75 @@ describe('search-rank', () => {
   it('Chinese and Japanese match inside the name', () => {
     expect(names([{ name: '旋转图像' }, { name: '画像の回転' }], '图像')).toEqual(['旋转图像'])
     expect(names([{ name: '旋转图像' }, { name: '画像の回転' }], '回転')).toEqual(['画像の回転'])
+  })
+})
+
+// docs/spec/libraries.md, 10, Search order
+describe('namesFirst', () => {
+  const items: [string, string[]][] = [
+    ['tag', ['Harbour night']],
+    ['inside', ['Catalogue of lanterns below']],
+    ['word', ['Lantern festival below deck']],
+    ['exact', ['Il faro', 'The Lantern Below']],
+    ['prefix', ['The Lantern Below: second dive']],
+    ['french', ['Story', 'La lanterne d’en bas']],
+    ['heart', ['可爱的小猫']],
+    ['birthday', ['生日派对']],
+  ]
+  const index = namesIndex(items)
+  const all = items.map(([id]) => id)
+  const ids = (query: string, lang = 'en') => namesFirst(all, query, index, lang)
+
+  it('the items the query names come first, by tier, the rest in their order', () => {
+    expect(ids('the lantern  BELOW')).toEqual([
+      'exact',
+      'prefix',
+      'word',
+      ...all.filter((id) => !['exact', 'prefix', 'word'].includes(id)),
+    ])
+    // a name in another of its languages counts, diacritics and function words aside
+    expect(ids('LANTERNE bas', 'fr')[0]).toBe('french')
+  })
+
+  it('a word inside another word never names an item', () => {
+    // "lantern" is no whole word of "lanterns", "cat" none of "catalogue"
+    const whole = ['word', 'exact', 'prefix']
+    expect(ids('lantern')).toEqual([...whole, ...all.filter((id) => !whole.includes(id))])
+    expect(ids('cat')).toEqual(all)
+    // a script without spaces: anywhere, from two characters on
+    expect(ids('小猫')[0]).toBe('heart')
+    expect(ids('爱')).toEqual(all)
+    expect(ids('生日')[0]).toBe('birthday')
+  })
+
+  it('every name is the exact match of itself, in any script', () => {
+    const names = [
+      'Café Résumé',
+      'ＡＢＣ full width',
+      'がぎぐ ゲーム',
+      'ｶﾀｶﾅ',
+      '生日・派对',
+      '종이에 담은 약속',
+      'Ünïcödé — test',
+      'Larkveil初次观星',
+      '小猫',
+      'Tidechalk : première vague',
+      'Ελληνικά ονόματα',
+      'Привет, мир',
+    ]
+    const own = namesIndex(names.map((name) => [name, [name]] as const))
+    for (const name of names) expect(own.tiers(name).get(name), name).toBe(TIER.EXACT)
+  })
+
+  it('a one-letter query or one of stop words alone keeps the order', () => {
+    for (const query of ['a', 'l', 'the', 'of the', '', '  '])
+      expect(ids(query), query).toEqual(all)
+  })
+
+  it('names first changes only the order', () => {
+    for (const query of ['lantern', 'harbour', 'zzz', 'below deck', '可爱'])
+      expect([...ids(query)].sort(), query).toEqual([...all].sort())
+    // items the index does not know stay where they are among the rest
+    expect(namesFirst(['x', 'exact', 'y'], 'the lantern below', index)).toEqual(['exact', 'x', 'y'])
   })
 })

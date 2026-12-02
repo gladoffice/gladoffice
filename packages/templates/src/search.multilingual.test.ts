@@ -15,7 +15,7 @@ import {
   lazyTemplateSearch,
   type SearchResources,
 } from '@gladoffice/artboard/search/templateSearch'
-import { namesFirst } from '@gladoffice/artboard/search/names-first'
+import { templateNamesFirst } from '@gladoffice/artboard/search/names-first'
 import { CATEGORY_SYNONYMS } from './category-synonyms'
 import { readAliases, readStyleNames } from '../scripts/style-names.mjs'
 import { readOccasionNames } from '../scripts/occasion-names.mjs'
@@ -42,11 +42,12 @@ const mostlyCategory = (q: string, cat: string) =>
 
 describe('search in any language (real catalog)', () => {
   // docs/spec/editors/design.md, Templates › Names first (owner report, 2026-11-27: the
-  // template was buried among 362 results); searchCatalog applies `namesFirst` to the ranks
+  // template was buried among 362 results); searchCatalog applies `templateNamesFirst`
   const lantern = 'presentation-the-lantern-below-g35380'
+  const namesFirst = templateNamesFirst(index)
   const named = (q: string, lang = 'en') => {
     const found = engine.search(q)
-    const ids = namesFirst(found, q, lang, (id) => byId.get(id))
+    const ids = namesFirst(found, q, lang)
     expect([...ids].sort(), q).toEqual([...found].sort())
     return ids
   }
@@ -59,6 +60,25 @@ describe('search in any language (real catalog)', () => {
   it('a name in another language comes first', () => {
     expect(named('La lanterne des profondeurs', 'fr')[0]).toBe(lantern)
     expect(named('地底的灯笼', 'zh')[0]).toBe(lantern)
+  })
+
+  it('a short query does not promote names that only contain it inside a word', () => {
+    for (const q of ['cat', 'car', 'pet']) {
+      const ids = named(q, q === 'pet' ? 'fr' : 'en')
+      // whatever comes first has the query as a whole word of its English or French name
+      const first = byId.get(ids[0]!)!
+      const names = [first.name, first.i18n?.fr?.name ?? ''].map((n) =>
+        n
+          .toLowerCase()
+          .normalize('NFKD')
+          .replace(/[̀-ͯ]/g, '')
+          .split(/[^\p{L}\p{N}]+/u),
+      )
+      expect(
+        names.some((words) => words.includes(q)),
+        `${q}: ${first.name}`,
+      ).toBe(true)
+    }
   })
 
   it('finds birthday designs in many languages', () => {

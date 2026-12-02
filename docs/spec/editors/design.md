@@ -260,23 +260,38 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     photographs, "with images" for any artwork, and "photo frames" for empty frames
     the user fills. A photograph never makes a template "illustrated".
   - **Names first** (owner, 2026-11-27: "The Lantern Below" listed 362 templates with that
-    template buried among them). The search finds the same templates as before; only their
-    order changes. A template whose name, in any language, is the query (case, diacritics,
-    punctuation and spacing aside) comes first; then those whose name starts with the query,
-    those whose name has a word starting with each query word, and those whose name holds
-    each one; then every other template the search found. Each group keeps the search's own
-    order, and a template's best name decides its group (its name and its name in each
-    language of `i18n`). Function words ("the", "a", "of" and their equivalents in the
-    interface language and English) are never required words, but they count for the whole
-    name and the prefix. The groups are the name tiers of the shared search ranking
-    (`@gladoffice/i18n/search-rank`; libraries.md, 10, Search order), applied by
-    `searchCatalog` to the search's ranked ids (`namesFirst`), so the gallery's All view,
-    a category, the Templates panel, the agent and the CLI all list them so. A template
-    the query names by id still comes before them. Acceptance: `a template named by the
-query comes first, then names holding the phrase`, `a name matches without its function
-words required`, `names first changes only the order` (`packages/artboard/src/gallery/catalogSearch.test.ts`),
-    `"The Lantern Below" lists its template first` and `a name in another language comes
-first` (`packages/templates/src/search.multilingual.test.ts`).
+    template buried among them; review of 2026-12-02: whole words only). The search finds the
+    same templates as before; only their order changes. The templates the query names come
+    first, by the rule of libraries.md, 10, Search order: a name that is the query (case,
+    diacritics, punctuation and spacing aside), then a name that starts with the query at a
+    word boundary, then a name that holds every query word but the function words as a
+    whole word (in Chinese, Japanese, Korean and Thai names, anywhere, for a query of two
+    characters or more); then every other template the search found, each group in the
+    search's own order. A word inside another word never counts ("cat" does not name
+    "Catalogue", "pet" not "Petit-déjeuner"); a query of one character or of function words
+    alone keeps the search's order. A template's names are its name (English) and its name
+    in the interface language (the catalogue's names file for that language, which
+    `searchCatalog` loads beside the search for the scope's categories, else the metadata's
+    `i18n`). `searchCatalog` applies it to the search's ranked ids (`templateNamesFirst`, a
+    names index per catalogue engine and language, built on the first query; a query then
+    costs what the names holding its first word cost), so the gallery's All view, a
+    category, the Templates panel, the agent and the CLI all list them so. A template the
+    query names by id still comes before them.
+    Acceptance: `a template named by the query comes first, then names holding the phrase`,
+    `a name matches without its function words required`, `names first changes only the
+order`, `a short query does not promote names that only contain it inside a word`, `a
+one-letter query keeps the engine order`, `a name from the names files counts`
+    (`packages/artboard/src/gallery/catalogSearch.test.ts`), `"The Lantern Below" lists its
+template first` and `a name in another language comes first`
+    (`packages/templates/src/search.multilingual.test.ts`); over the real catalogue, a table of
+    39 queries (short words, stop words alone, exact and multi-word names, names typed in
+    French, Spanish, Chinese, Japanese and Korean, one- and two-character CJK, typos), each
+    the engine's set in the rule's order, and `a warm query costs at most 10 ms of names
+first` (`packages/templates/src/search.names-first.test.ts`).
+    The names in the names files (Spanish, Japanese, Korean, Traditional Chinese) count for
+    the order, but the search index does not hold them, so typing one finds the template
+    only through its other words (open, 2026-12-02: adding them to the index is a change of
+    the search's results, for the owner).
   - A query matches every word it names, function words aside. When no template does,
     results missing any one word are shown: the results missing each word take turns,
     starting with those that keep a category the query names, so "flyer for a bakery"

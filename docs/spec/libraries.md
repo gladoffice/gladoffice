@@ -367,13 +367,21 @@ A search lists first the items its query names: the shared ranking's name tiers
 (`@gladoffice/i18n/search-rank`, the one ranking of command search; command-search.md,
 Ranking) reorder the library's own results, and never add or drop one.
 
-1. An item whose name, in any language it has one, is the query (case, diacritics,
-   punctuation and spacing aside) comes first; then names that start with the query, names
-   with a word starting each query word, and names holding each query word; then the
-   library's other results. Each group keeps the library's own relevance order.
+1. An item whose name is the query (case, diacritics, punctuation and spacing aside) comes
+   first; then names that start with the query at a word boundary; then names that hold
+   every query word as a whole word; then the library's other results. Each group keeps the
+   library's own relevance order. A word inside another word never counts ("cat" does not
+   name "Catalogue"); in a name in a script without spaces (Chinese, Japanese, Korean,
+   Thai) a query word of two characters or more counts anywhere.
 2. Function words (the shared stop-word lists: "the", "a", "an", "of", "and" and their
    equivalents in the interface language and English) are never required words, but they
-   count for the whole name and the prefix.
+   count for the whole name and the prefix. A query of one character, or of function words
+   alone, keeps the library's order.
+3. An item's names are its name in the interface language and in English (and its base
+   name where the library has one). `namesIndex` and `namesFirst`
+   (`@gladoffice/i18n/search-rank`) index them by whole word once per library and language,
+   so a query costs what the names holding its first word cost, never a pass over every
+   result's names.
 
 Where it applies: the templates (editors/design.md, Templates › Names first), in every view
 that searches them. The image library (IMAGES.md §12), the SVG asset library, the sound

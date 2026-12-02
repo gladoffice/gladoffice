@@ -57,10 +57,13 @@ const stopWords = new Map(
  */
 export function queryWords(query: string, lang = 'en'): string[] {
   const all = words(normalize(query))
-  const stop = (word: string) => stopWords.get(lang)?.has(word) || stopWords.get('en')!.has(word)
-  const kept = all.filter((word) => !stop(word))
+  const kept = contentWords(all, lang)
   return kept.length ? kept : all
 }
+
+/** `all` but the stop words of `lang` and English */
+const contentWords = (all: readonly string[], lang: string) =>
+  all.filter((word) => !(stopWords.get(lang)?.has(word) || stopWords.get('en')!.has(word)))
 
 /** What a thing is found by, each text normalized beforehand. */
 export interface RankFields {
@@ -134,4 +137,154 @@ export function rank<T>(
         a.order - b.order,
     )
     .map(({ item }) => item)
+}
+
+// ── Names first (docs/spec/libraries.md, 10, Search order) ──────────────────────────────
+
+/** a character of a script written without spaces */
+const NO_SPACES =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u
+
+/**
+ * Letters, digits and spaces that `normalize` keeps as they are but for case: ASCII ones,
+ * Hiragana and Katakana letters, the unified Han ideographs and the Hangul syllables (no
+ * compatibility forms, voiced marks or punctuation)
+ */
+const PLAIN = /^[a-z0-9 ぁ-ゖゝ-ゟァ-ヺー-ヿ㐀-䶿一-鿿가-힣]*$/i
+
+/** a private-use character: `normalize` keeps it, and nothing composes across it */
+const APART = ''
+
+/**
+ * `names.map(normalize)`, at a fraction of the cost: a name that needs no Unicode pass is
+ * only lower-cased and spaced, and the others are normalized together, in one call.
+ */
+function normalizeNames(names: readonly string[]): string[] {
+  const out = new Array<string>(names.length)
+  const rest: number[] = []
+  names.forEach((name, at) => {
+    if (name.includes(APART)) out[at] = normalize(name)
+    else if (PLAIN.test(name)) out[at] = name.toLowerCase().replace(/ +/g, ' ').trim()
+    else if (!/[^ -~]/.test(name))
+      out[at] = name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim()
+    else rest.push(at)
+  })
+  if (rest.length) {
+    const together = normalize(rest.map((at) => names[at]).join(APART)).split(APART)
+    rest.forEach((at, i) => (out[at] = together[i]!.trim()))
+  }
+  return out
+}
+
+/** The items' names, indexed by their whole words, for `namesFirst`. */
+export interface NamesIndex<K> {
+  /** the name tier of each item the query names (TIER.EXACT, PREFIX or ALL_IN_NAME) */
+  tiers(query: string, lang?: string): Map<K, number>
+}
+
+/**
+ * The names index of a library (each item its names: those in the interface language and in
+ * English), built once and asked for every query. A query names an item when one of its names
+ * is the query (case, diacritics and punctuation aside: TIER.EXACT), starts with the query and
+ * a word boundary (TIER.PREFIX), or holds every word of the query but the stop words as a
+ * whole word (TIER.ALL_IN_NAME). A name in a script without spaces holds a word anywhere,
+ * for a query of two characters or more. A query of one character, or of stop words alone,
+ * names nothing. The cost of a query is that of the names holding its first word.
+ */
+export function namesIndex<K>(entries: Iterable<readonly [K, readonly string[]]>): NamesIndex<K> {
+  const keys: K[] = []
+  /** each item's names, normalized */
+  const texts: string[][] = []
+  /** whole word → the numbers of the items with a name holding it */
+  const byWord = new Map<string, number[]>()
+  /** a character of a name with a script without spaces → the numbers of those items */
+  const byChar = new Map<string, number[]>()
+  const add = (map: Map<string, number[]>, part: string, at: number) => {
+    const list = map.get(part)
+    if (!list) map.set(part, [at])
+    else if (list[list.length - 1] !== at) list.push(at)
+  }
+  const raw: string[] = []
+  const owner: number[] = []
+  for (const [key, names] of entries) {
+    for (const name of names) {
+      if (!name) continue
+      raw.push(name)
+      owner.push(keys.length)
+    }
+    keys.push(key)
+    texts.push([])
+  }
+  normalizeNames(raw).forEach((text, i) => {
+    const at = owner[i]!
+    const own = texts[at]!
+    if (!text || own.includes(text)) return
+    own.push(text)
+    for (const word of text.split(' ')) add(byWord, word, at)
+    if (NO_SPACES.test(text)) for (const char of text) if (char !== ' ') add(byChar, char, at)
+  })
+  return {
+    tiers(query, lang = 'en') {
+      const out = new Map<K, number>()
+      const q = normalize(query)
+      if ([...q].length < 2) return out
+      const wanted = contentWords(words(q), lang)
+      if (!wanted.length) return out
+      const unspacedQuery = NO_SPACES.test(q)
+      // the items with a name holding the first word: whole, or in a name without spaces
+      const first = wanted[0]!
+      const candidates = new Set(byWord.get(first))
+      if (NO_SPACES.test(first))
+        for (const at of byChar.get([...first][0]!) ?? []) candidates.add(at)
+      for (const at of candidates) {
+        let best = 0
+        for (const text of texts[at]!) {
+          const own = text.split(' ')
+          const unspaced = NO_SPACES.test(text)
+          const holds = (word: string) =>
+            own.includes(word) || (unspaced && NO_SPACES.test(word) && text.includes(word))
+          const tier =
+            text === q
+              ? TIER.EXACT
+              : text.startsWith(`${q} `) || (unspacedQuery && unspaced && text.startsWith(q))
+                ? TIER.PREFIX
+                : wanted.every(holds)
+                  ? TIER.ALL_IN_NAME
+                  : 0
+          if (tier > best) best = tier
+        }
+        if (best) out.set(keys[at]!, best)
+      }
+      return out
+    },
+  }
+}
+
+/**
+ * `items` (a library search's results, in its order) with those the query names first
+ * (`namesIndex`): by tier, each group in the given order; nothing is added or dropped.
+ */
+export function namesFirst<K>(
+  items: readonly K[],
+  query: string,
+  index: NamesIndex<K>,
+  lang = 'en',
+): K[] {
+  const tiers = index.tiers(query, lang)
+  if (!tiers.size || items.length < 2) return [...items]
+  const groups = new Map<number, K[]>()
+  const rest: K[] = []
+  for (const item of items) {
+    const tier = tiers.get(item)
+    if (!tier) rest.push(item)
+    else {
+      const group = groups.get(tier)
+      if (group) group.push(item)
+      else groups.set(tier, [item])
+    }
+  }
+  return [...[...groups.keys()].sort((a, b) => b - a).flatMap((tier) => groups.get(tier)!), ...rest]
 }
