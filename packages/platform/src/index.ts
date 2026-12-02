@@ -35,6 +35,7 @@ export {
   isTauri,
   onDesktopOpen,
   onUpdateStatus,
+  onWindowCloseRequested,
   windowCommand,
 } from './tauri'
 export type { AppCommand, DesktopBridgeChannel, WindowCommand } from './tauri'

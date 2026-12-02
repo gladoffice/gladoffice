@@ -139,9 +139,13 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   its id, `HEAD`, or one of them with a single `^`, nothing deeper.
 - **Off the main thread.** The commands that read or write history run as async commands, one
   at a time in the order they came, so a long walk never freezes the window.
-- **The version a save is making** is made before the window closes from its own Close
-  button (waiting 10 s at most): the tab is clean once the save has written, before its
-  version is committed.
+- **The version a save is making** is made before the window closes, however the close is
+  asked for (the shell's Close button, Alt+F4, the macOS window button, the taskbar): the
+  tab is clean once the save has written, before its version is committed. The page arms
+  the app's close guard (`close_guard_arm`, after it listens for `close-requested`); the
+  app holds the first close request and tells the page, which waits for its versions
+  (`versionsSettled`, 10 s at most) and closes the window (`close_window_now`). A page that
+  never answers is closed by the app after 12 s; a reloaded page arms the guard again.
 - **The author** is git's `user.name` and `user.email` when the repository's or the user's
   git configuration has them; otherwise `GladOffice` with an empty e-mail address, for the
   commit and for its reflog alike (a machine with no git identity at all can turn history on).
@@ -420,6 +424,7 @@ Native, on real repositories in temporary folders (`cargo test`; `git_folder.rs`
 - `a_save_of_more_files_than_a_package_holds_is_refused_while_it_is_read`
 - `only_a_document_file_or_folder_keeps_history_and_never_one_holding_the_apps_own`
 - `a_document_reached_through_a_folder_link_belongs_to_the_folder_it_is_in`
+- `a_close_request_is_held_once_for_the_pages_pending_version` (`close_guard.rs`)
 
 Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 
@@ -483,6 +488,9 @@ Platform (`packages/platform/tests/platform-folders.test.ts`, `tauri-git.test.ts
 
 - `a folder save gives back the folder's entries as written, kept CRLF line ends included`
 - `a version comes back as its files, a single file under the empty name`
+- `a close from the system waits for the pending version, then closes the window`,
+  `closes after 10 s at most when the version is still not made`, `closes when the wait
+fails` (`tauri-close.test.ts`)
 
 Desktop config (`node --test apps/desktop/scripts/document-folders.test.mjs`):
 

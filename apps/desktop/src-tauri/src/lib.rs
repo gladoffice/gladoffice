@@ -35,6 +35,7 @@ pub use atomic_save::write_atomically;
 mod launch_files;
 pub use launch_files::{openable_files, openable_paths, LaunchQueue, Opened};
 
+mod close_guard;
 mod granted_paths;
 mod grants;
 pub use grants::Grants;
@@ -529,7 +530,9 @@ pub fn run() {
     let builder = tauri::Builder::default()
         .manage(LaunchFiles::default())
         .manage(Grants::default())
-        .manage(Fetches::default());
+        .manage(Fetches::default())
+        .manage(close_guard::CloseGuard::default())
+        .on_window_event(close_guard::on_window_event);
     #[cfg(not(target_os = "android"))]
     let builder = builder.manage(Keychain(Arc::new(keychain::SystemKeychain)));
     #[cfg(desktop)]
@@ -567,6 +570,7 @@ pub fn run() {
                         agents.stop_all();
                     }
                     webview.state::<Fetches>().cancel_all();
+                    webview.state::<close_guard::CloseGuard>().page_loading();
                 }
             }
         })
@@ -588,6 +592,8 @@ pub fn run() {
             git_folder::git_read,
             git_folder::git_compare,
             git_folder::git_set_note,
+            close_guard::close_guard_arm,
+            close_guard::close_window_now,
             read_file,
             write_file,
             pick_save_document,

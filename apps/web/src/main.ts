@@ -53,6 +53,7 @@ import { listenForUpdates, runUpdateCommand } from './lib/desktop-updates'
 import {
   desktopBridgeChannel,
   onDesktopOpen,
+  onWindowCloseRequested,
   platform,
   type BrowserFileHandle,
 } from '@gladoffice/platform'
@@ -285,6 +286,11 @@ void restoreSession(
 })
 
 if (platform.app === 'desktop') void onDesktopOpen(openFromSystem)
+// any close of the window waits for a git version a save is still making (git-folder.md, Saving)
+if (platform.app === 'desktop' && platform.gitFolder)
+  void onWindowCloseRequested(() =>
+    import('./git-folder/shell').then((git) => git.versionsSettled()),
+  ).catch((error: unknown) => console.error('GladOffice could not hold the window close', error))
 // the app's own update checks (docs/spec/desktop.md, Updates)
 if (platform.app === 'desktop')
   void listenForUpdates(({ key, version, button }) =>

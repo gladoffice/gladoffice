@@ -29,6 +29,8 @@
     "allow-git-read",
     "allow-git-compare",
     "allow-git-set-note",
+    "allow-close-guard-arm",
+    "allow-close-window-now",
     "allow-read-file",
     "allow-write-file",
     "allow-pick-save-document",

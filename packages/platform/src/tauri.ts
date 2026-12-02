@@ -93,6 +93,30 @@ export function windowCommand<T = void>(command: WindowCommand): Promise<T> {
   return invoke<T>(`plugin:window|${command}`, {})
 }
 
+/** How long the window's close waits for the page at most (the app's own fallback is longer). */
+const CLOSE_WAIT_MS = 10_000
+
+/**
+ * Hold the window's close, however it is asked for (the Close button, Alt+F4, the macOS
+ * window button), until `prepare` settles or 10 s have passed, then close it
+ * (docs/spec/git-folder.md, Saving: a version a save is still making).
+ */
+export async function onWindowCloseRequested(prepare: () => Promise<unknown>): Promise<void> {
+  const handler = internals()!.transformCallback(() => {
+    const limit = new Promise((resolve) => setTimeout(resolve, CLOSE_WAIT_MS))
+    void Promise.race([prepare().catch(() => undefined), limit]).then(() =>
+      invoke('close_window_now'),
+    )
+  })
+  // listening first: a close held once the guard is armed is always heard
+  await invoke('plugin:event|listen', {
+    event: 'close-requested',
+    target: { kind: 'Any' },
+    handler,
+  })
+  await invoke('close_guard_arm')
+}
+
 /** The desktop app's Updates and storage commands (docs/spec/desktop.md, Updates and storage). */
 export type AppCommand =
   | 'updates_get'

@@ -188,7 +188,8 @@ The shell's top bar, the tab row, is the window's title bar (owner decision,
   or restores on a double-click (`internal_toggle_maximize`); its own Minimize,
   Maximize/Restore and Close window buttons call the window plugin's `minimize`,
   `toggle_maximize` and `close` (which asks to close exactly as the system's button
-  does), and the buttons follow `is_maximized` after every resize. The capability grants
+  does; a close may wait for a git version still being made, git-folder.md, Saving), and
+  the buttons follow `is_maximized` after every resize. The capability grants
   only these (`core:window:allow-minimize`, `allow-toggle-maximize`, `allow-close`,
   `allow-start-dragging`, `allow-internal-toggle-maximize`; the getters are in
   `core:default`).
