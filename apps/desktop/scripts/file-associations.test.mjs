@@ -98,9 +98,8 @@ test('GladOffice owns .gladaudio, both forms', () => {
   assert.ok(declared.get('com.gladoffice.gladaudio.zip').conforms.includes('public.zip-archive'))
   // Linux tells the ZIP form by its stored mimetype at offset 30, and by its name
   const xml = read('../src-tauri/resources/gladoffice.xml')
-  const type = /<mime-type type="application\/vnd\.gladoffice\.audio\+zip">([\s\S]*?)<\/mime-type>/.exec(
-    xml,
-  )
+  const type =
+    /<mime-type type="application\/vnd\.gladoffice\.audio\+zip">([\s\S]*?)<\/mime-type>/.exec(xml)
   assert.ok(type, 'gladoffice.xml defines the audio project type')
   assert.match(type[1], /offset="30" value="mimetypeapplication\/vnd\.gladoffice\.audio\+zip"/)
   assert.match(type[1], /<glob pattern="\*\.gladaudio"\/>/)

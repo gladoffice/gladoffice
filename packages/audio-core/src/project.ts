@@ -36,11 +36,7 @@ export { ProjectError, type ProjectJson, type ProjectMeta } from './project-json
 export type ProjectEntries = Map<string, Uint8Array>
 
 export type ProjectWarningCode =
-  | 'unused_source'
-  | 'source_length'
-  | 'unknown_entry'
-  | 'clipping'
-  | 'unknown_effect'
+  'unused_source' | 'source_length' | 'unknown_entry' | 'clipping' | 'unknown_effect'
 
 export interface ProjectWarning {
   code: ProjectWarningCode

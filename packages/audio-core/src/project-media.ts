@@ -43,7 +43,7 @@ export function headerFrames(b: Uint8Array): { frames: number; channels: number 
   const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
   let channels = 0
   let align = 0
-  for (let at = 12; at + 8 <= b.length; ) {
+  for (let at = 12; at + 8 <= b.length;) {
     const size = view.getUint32(at + 4, true)
     if (tag(b, at) === 'fmt ' && at + 22 <= b.length) {
       channels = view.getUint16(at + 10, true)

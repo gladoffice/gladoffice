@@ -10,7 +10,13 @@ import { withTags } from '../src/tags'
 import { readWav, writeWav } from '../src/wav'
 import { sine } from './helpers'
 
-const META = { title: 'Interview', artist: 'Ana Löw', album: 'Talks', date: '2026', comment: 'take 2' }
+const META = {
+  title: 'Interview',
+  artist: 'Ana Löw',
+  album: 'Talks',
+  date: '2026',
+  comment: 'take 2',
+}
 const text = (b: Uint8Array) => new TextDecoder().decode(b)
 const tone = [sine(440, 0.1, 48000, 0.3)]
 
@@ -32,7 +38,7 @@ describe('tags written from the project meta', () => {
     expect(text(ogg)).toContain('OpusTags')
     expect(text(ogg)).toContain('ALBUM=Talks')
     // every page's checksum still holds
-    for (let at = 0; at < ogg.length; ) {
+    for (let at = 0; at < ogg.length;) {
       const count = ogg[at + 26]!
       let size = 0
       for (let i = 0; i < count; i++) size += ogg[at + 27 + i]!

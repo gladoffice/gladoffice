@@ -28,7 +28,11 @@ async function projectFile(meta?: Record<string, string>): Promise<OfficeFile> {
     [
       AudioDoc.newTrack('Voice', [{ source: voice, offset: 0, length: 2 * RATE, at: 0 }]),
       {
-        ...AudioDoc.newTrack('Music', [{ source: music, offset: 0, length: RATE, at: RATE / 2 }], 't2'),
+        ...AudioDoc.newTrack(
+          'Music',
+          [{ source: music, offset: 0, length: RATE, at: RATE / 2 }],
+          't2',
+        ),
         volume: 0.4,
         mute: true,
       },
@@ -124,7 +128,11 @@ describe('the audio project file', () => {
     }
     ui.handle = await mountEditor(ui.host, ui.ctx)
     expect(onSaveAsFirst).toHaveBeenCalledOnce()
-    expect(onImportReport).toHaveBeenCalledWith({ compat: [], items: [], newer: { schema: 1, minor: 4 } })
+    expect(onImportReport).toHaveBeenCalledWith({
+      compat: [],
+      items: [],
+      newer: { schema: 1, minor: 4 },
+    })
     // a recovery copy never writes over it
     click('toolbar.addTrack')
     expect((await ui.handle.save({ background: true })).bytes).toBe(bytes)

@@ -217,8 +217,7 @@ export function parseProjectJson(text: string): { project: ProjectJson; newer: b
   if (!isObj(raw)) fail('project.json: not an object')
   const top = raw as Obj
   if (top.format !== 'gladaudio') fail('format: not "gladaudio"')
-  if (typeof top.schema !== 'number' || !Number.isInteger(top.schema))
-    fail('schema: not a number')
+  if (typeof top.schema !== 'number' || !Number.isInteger(top.schema)) fail('schema: not a number')
   if ((top.schema as number) > GLADAUDIO_SCHEMA)
     throw new NewerFormatError({
       format: 'gladaudio',
@@ -233,7 +232,12 @@ export function parseProjectJson(text: string): { project: ProjectJson; newer: b
   const p = r.object(top, '', PROJECT_FIELDS)
   const sampleRate = r.number(p, 'sampleRate', 'project', LIMITS.rate[0], LIMITS.rate[1], true)
   const channels = r.number(p, 'channels', 'project', 1, LIMITS.channels, true)
-  const bits = p.bits === undefined ? undefined : p.bits === 16 || p.bits === 24 ? p.bits : fail('bits: not 16 or 24')
+  const bits =
+    p.bits === undefined
+      ? undefined
+      : p.bits === 16 || p.bits === 24
+        ? p.bits
+        : fail('bits: not 16 or 24')
   const name = r.optString(p, 'name', 'project', LIMITS.text)
   let meta: ProjectMeta | undefined
   if (p.meta !== undefined) {
@@ -422,9 +426,7 @@ function pretty(v: unknown, indent: string, spread: boolean): string {
 export function projectJsonText(project: ProjectJson): string {
   const order = <T extends object>(o: T, fields: readonly string[]): T =>
     Object.fromEntries(
-      fields
-        .filter((k) => (o as Obj)[k] !== undefined)
-        .map((k) => [k, (o as Obj)[k]]),
+      fields.filter((k) => (o as Obj)[k] !== undefined).map((k) => [k, (o as Obj)[k]]),
     ) as T
   const fade = (f?: ProjectFade) => f && order(f, FADE_FIELDS)
   const body = {

@@ -78,7 +78,13 @@ describe('the .gladaudio project', () => {
     const tone = sine(440, 0.5, RATE, 0.3)
     const mp3 = await encodeMp3({ left: tone, right: tone, sampleRate: RATE }, wasm)
     const decoded: Channels = [tone, tone]
-    keepSourceMedia(decoded, { bytes: mp3, rate: RATE, channels: 2, frames: tone.length, name: 'take.mp3' })
+    keepSourceMedia(decoded, {
+      bytes: mp3,
+      rate: RATE,
+      channels: 2,
+      frames: tone.length,
+      name: 'take.mp3',
+    })
     const doc = new AudioDoc(RATE, 2, [
       AudioDoc.newTrack('A', [
         { source: decoded, offset: 0, length: 1000, at: 0 },
@@ -99,15 +105,15 @@ describe('the .gladaudio project', () => {
     const back = await decodeProject(await readProject(entries), {
       decode: async () => ({ channels: [tone, tone], sampleRate: RATE }),
     })
-    expect(back.doc.tracks.map((t) => t.clips.map((c) => [c.id, c.at, c.offset, c.length]))).toEqual(
+    expect(
+      back.doc.tracks.map((t) => t.clips.map((c) => [c.id, c.at, c.offset, c.length])),
+    ).toEqual([
       [
-        [
-          ['c1', 0, 0, 1000],
-          ['c2', 5000, 2000, 1000],
-        ],
-        [['c3', 0, 0, 9000]],
+        ['c1', 0, 0, 1000],
+        ['c2', 5000, 2000, 1000],
       ],
-    )
+      [['c3', 0, 0, 9000]],
+    ])
     // saved again: the very same bytes, nothing re-encoded
     expect(await writeProject(back.doc, INFO)).toEqual(entries)
   })
@@ -119,7 +125,10 @@ describe('the .gladaudio project', () => {
     doc.commit(
       doc.tracks.map((t) =>
         t.id === 't1'
-          ? { ...t, clips: t.clips.map((c) => (c.id === 'c1' ? { ...c, fadeIn: { length: 480 } } : c)) }
+          ? {
+              ...t,
+              clips: t.clips.map((c) => (c.id === 'c1' ? { ...c, fadeIn: { length: 480 } } : c)),
+            }
           : { ...t, clips: t.clips.map((c) => ({ ...c, at: c.at + 100 })) },
       ),
     )
@@ -128,7 +137,8 @@ describe('the .gladaudio project', () => {
     const b = jsonOf(after).split('\n')
     expect(b).toHaveLength(a.length)
     expect(a.filter((line, i) => line !== b[i])).toHaveLength(2)
-    for (const [name, bytes] of before) if (name.startsWith('media/')) expect(after.get(name)).toBe(bytes)
+    for (const [name, bytes] of before)
+      if (name.startsWith('media/')) expect(after.get(name)).toBe(bytes)
   })
 
   it('an applied effect adds a FLAC of its range only, and a float WAV when a sample passes 1', async () => {
@@ -145,7 +155,8 @@ describe('the .gladaudio project', () => {
     doc.effect('t1', 0, RATE / 2, (c) => c.map((x) => x.map((v) => v * 8)))
     entries = await writeProject(doc, INFO)
     const wav = [...entries].find(
-      ([n, b]) => n.endsWith('.wav') && new DataView(b.buffer, b.byteOffset).getUint16(20, true) === 3,
+      ([n, b]) =>
+        n.endsWith('.wav') && new DataView(b.buffer, b.byteOffset).getUint16(20, true) === 3,
     )!
     expect(wav).toBeDefined()
     expect(Math.max(...readWav(wav[1]).channels[0]!)).toBeGreaterThan(1)
@@ -166,10 +177,7 @@ describe('the .gladaudio project', () => {
 
   it('a source at another rate plays at the project rate with the length round(frames × rate ratio)', async () => {
     const slow = imported(1, 440, 'slow.wav', 22050)
-    const entries = await writeProject(
-      new AudioDoc(RATE, 1, [AudioDoc.newTrack('A', [])]),
-      INFO,
-    )
+    const entries = await writeProject(new AudioDoc(RATE, 1, [AudioDoc.newTrack('A', [])]), INFO)
     const file = mediaName(slow.bytes, 'wav')
     const length = Math.round((22050 * RATE) / 22050)
     const json = editJson(new Map([...entries, [file, slow.bytes]]), (j) => {
@@ -196,7 +204,9 @@ describe('the .gladaudio project', () => {
     const { doc: back } = await roundTrip(doc)
     const [a, b] = [mix(back), mix(doc)]
     expect(a.length).toBe(b.length)
-    a.forEach((channel, c) => expect(Buffer.compare(Buffer.from(channel.buffer), Buffer.from(b[c]!.buffer))).toBe(0))
+    a.forEach((channel, c) =>
+      expect(Buffer.compare(Buffer.from(channel.buffer), Buffer.from(b[c]!.buffer))).toBe(0),
+    )
   })
 
   it('a track pan lowers the far side linearly and leaves the near side, 0 the mix as before', () => {
@@ -209,9 +219,13 @@ describe('the .gladaudio project', () => {
     const [l0, r0] = level(0)
     expect(level(0.5)).toEqual([l0! * 0.5, r0])
     expect(level(-1)).toEqual([l0, 0])
-    expect(mix(new AudioDoc(RATE, 2, [track]))).toEqual(mix(new AudioDoc(RATE, 2, [{ ...track, pan: 0 }])))
+    expect(mix(new AudioDoc(RATE, 2, [track]))).toEqual(
+      mix(new AudioDoc(RATE, 2, [{ ...track, pan: 0 }])),
+    )
     // a mono project ignores it
-    expect(mix(new AudioDoc(RATE, 1, [{ ...track, pan: 1 }]))).toEqual(mix(new AudioDoc(RATE, 1, [track])))
+    expect(mix(new AudioDoc(RATE, 1, [{ ...track, pan: 1 }]))).toEqual(
+      mix(new AudioDoc(RATE, 1, [track])),
+    )
   })
 
   it('unknown fields are refused with their path at the same minor', async () => {
@@ -222,7 +236,10 @@ describe('the .gladaudio project', () => {
       }),
       'tracks[1].clips[0].gain: unknown field',
     )
-    await refused(editJson(entries, (j) => (j.loop = true)), 'loop: unknown field')
+    await refused(
+      editJson(entries, (j) => (j.loop = true)),
+      'loop: unknown field',
+    )
   })
 
   it('a newer minor opens read-only and ignores what it does not know; a newer major is refused as newer_format', async () => {
@@ -292,7 +309,12 @@ describe('the .gladaudio project', () => {
     await refused(
       new Map([
         ...entries,
-        ['project.json', new TextEncoder().encode(jsonOf(entries).replace('"channels": 2,', '"channels": 2, "channels": 1,'))],
+        [
+          'project.json',
+          new TextEncoder().encode(
+            jsonOf(entries).replace('"channels": 2,', '"channels": 2, "channels": 1,'),
+          ),
+        ],
       ]),
       'channels: the key is given twice',
     )
@@ -300,12 +322,20 @@ describe('the .gladaudio project', () => {
     await refused(
       editJson(entries, (j) => (j.extensions = { x: 1 })).set(
         'project.json',
-        new TextEncoder().encode(jsonOf(entries).replace('"sources"', `"extensions": {"deep": ${deep}}, "sources"`)),
+        new TextEncoder().encode(
+          jsonOf(entries).replace('"sources"', `"extensions": {"deep": ${deep}}, "sources"`),
+        ),
       ),
       'nested deeper than 32',
     )
-    await refused(editJson(entries, (j) => (j.format = 'gladmusic')), 'format: not "gladaudio"')
-    await refused(editJson(entries, (j) => (j.sampleRate = 1000)), 'project.sampleRate: 1000 is outside')
+    await refused(
+      editJson(entries, (j) => (j.format = 'gladmusic')),
+      'format: not "gladaudio"',
+    )
+    await refused(
+      editJson(entries, (j) => (j.sampleRate = 1000)),
+      'project.sampleRate: 1000 is outside',
+    )
     await refused(
       editJson(entries, (j) => ((j.tracks as Record<string, unknown>[])[1]!.pan = 2)),
       'tracks[1].pan: 2 is outside -1 to 1',
@@ -318,8 +348,12 @@ describe('the .gladaudio project', () => {
     )
     await refused(
       editJson(entries, (j) => {
-        ;(j.tracks as { clips: Record<string, unknown>[] }[])[0]!.clips[0]!.fadeIn = { length: 24000 }
-        ;(j.tracks as { clips: Record<string, unknown>[] }[])[0]!.clips[0]!.fadeOut = { length: 24000 }
+        ;(j.tracks as { clips: Record<string, unknown>[] }[])[0]!.clips[0]!.fadeIn = {
+          length: 24000,
+        }
+        ;(j.tracks as { clips: Record<string, unknown>[] }[])[0]!.clips[0]!.fadeOut = {
+          length: 24000,
+        }
       }),
       'tracks[0].clips[0]: its fades are longer than the clip',
     )
@@ -340,13 +374,10 @@ describe('the .gladaudio project', () => {
     await refused(new Map([...entries, [name, changed]]), `${name} does not match its contents`)
     const renamed = name.replace('.wav', '.mp3')
     await refused(
-      editJson(
-        new Map([...[...entries].filter(([n]) => n !== name), [renamed, bytes]]),
-        (j) => {
-          const text = JSON.stringify(j).replaceAll(name, renamed)
-          Object.assign(j, JSON.parse(text))
-        },
-      ),
+      editJson(new Map([...[...entries].filter(([n]) => n !== name), [renamed, bytes]]), (j) => {
+        const text = JSON.stringify(j).replaceAll(name, renamed)
+        Object.assign(j, JSON.parse(text))
+      }),
       `${renamed} is not a .mp3 file`,
     )
   })

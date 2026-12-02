@@ -628,7 +628,9 @@ export class AudioController {
         crossfade ? b : Math.min(b, a + PREVIEW * this.rate),
       )
       // the same op on a copy of the part, outside the document and its history
-      const out = await (await effectRun()).effectOnPart({
+      const out = await (
+        await effectRun()
+      ).effectOnPart({
         part,
         rate: this.rate,
         op: crossfade ? this.#crossfadeOp(values[0]!, cursor - a) : effectOp(effect, values),

@@ -24,12 +24,18 @@ const ID = { type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$' }
 const NAME = { type: 'string', pattern: GROWING_NAME.source }
 const text = (max: number) => ({ type: 'string', maxLength: max })
 const range = (minimum: number, maximum: number) => ({ type: 'number', minimum, maximum })
-const object = (fields: readonly string[], properties: Record<string, object>, required: string[]) => {
+const object = (
+  fields: readonly string[],
+  properties: Record<string, object>,
+  required: string[],
+) => {
   if (Object.keys(properties).join() !== fields.join()) throw new Error('schema and fields differ')
   return { type: 'object', required, additionalProperties: false, properties }
 }
 
-const FADE = object(FADE_FIELDS, { length: { type: 'integer', minimum: 1 }, curve: NAME }, ['length'])
+const FADE = object(FADE_FIELDS, { length: { type: 'integer', minimum: 1 }, curve: NAME }, [
+  'length',
+])
 
 /** The schema; `id` is the address it is published at. */
 export function gladaudioSchema(id: string): Record<string, unknown> {
@@ -90,11 +96,11 @@ export function gladaudioSchema(id: string): Record<string, unknown> {
     },
     ['id', 'name', 'clips'],
   )
-  const label = object(
-    LABEL_FIELDS,
-    { id: ID, at: FRAMES, end: FRAMES, text: text(LIMITS.text) },
-    ['id', 'at', 'text'],
-  )
+  const label = object(LABEL_FIELDS, { id: ID, at: FRAMES, end: FRAMES, text: text(LIMITS.text) }, [
+    'id',
+    'at',
+    'text',
+  ])
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     $id: id,

@@ -34,30 +34,45 @@ describe('.gladaudio limits', () => {
   it('a project over the entry, size, track, clip, label or source limits is refused before decoding', async () => {
     const entries = await writeProject(twoTracks(), INFO)
     const many = new Map(entries)
-    for (let i = 0; i < 20_001; i++) many.set(`media/${i.toString(16).padStart(16, '0')}.wav`, new Uint8Array(1))
+    for (let i = 0; i < 20_001; i++)
+      many.set(`media/${i.toString(16).padStart(16, '0')}.wav`, new Uint8Array(1))
     await expect(readProject(many)).rejects.toThrow('more than 20000 entries')
     const huge = new Map(entries).set('project.json', new Uint8Array(64 * 1024 ** 2 + 1))
     await expect(readProject(huge)).rejects.toThrow('project.json is larger than 64 MiB')
     const track = { id: 't', name: 'x', clips: [] }
     await expect(
       readProject(
-        editJson(entries, (j) => (j.tracks = Array.from({ length: 65 }, (_, i) => ({ ...track, id: `t${i}` })))),
+        editJson(
+          entries,
+          (j) => (j.tracks = Array.from({ length: 65 }, (_, i) => ({ ...track, id: `t${i}` }))),
+        ),
       ),
     ).rejects.toThrow('tracks: more than 64')
     await expect(
       readProject(
         editJson(entries, (j) => {
-          ;(j.tracks as { clips: unknown[] }[])[0]!.clips = Array.from({ length: 10_001 }, (_, i) => ({
-            id: `s${i}`,
-            at: i,
-            length: 1,
-          }))
+          ;(j.tracks as { clips: unknown[] }[])[0]!.clips = Array.from(
+            { length: 10_001 },
+            (_, i) => ({
+              id: `s${i}`,
+              at: i,
+              length: 1,
+            }),
+          )
         }),
       ),
     ).rejects.toThrow('more than 10000')
     await expect(
       readProject(
-        editJson(entries, (j) => (j.labels = Array.from({ length: 10_001 }, (_, i) => ({ id: `l${i}`, at: 0, text: '' })))),
+        editJson(
+          entries,
+          (j) =>
+            (j.labels = Array.from({ length: 10_001 }, (_, i) => ({
+              id: `l${i}`,
+              at: 0,
+              text: '',
+            }))),
+        ),
       ),
     ).rejects.toThrow('labels: more than 10000')
     await expect(
@@ -76,7 +91,9 @@ describe('.gladaudio limits', () => {
       source.channels = 8
     })
     const decode = vi.fn()
-    await expect(decodeProject(await readProject(entries), { decode })).rejects.toThrow('max_decoded')
+    await expect(decodeProject(await readProject(entries), { decode })).rejects.toThrow(
+      'max_decoded',
+    )
     expect(decode).not.toHaveBeenCalled()
   })
 
