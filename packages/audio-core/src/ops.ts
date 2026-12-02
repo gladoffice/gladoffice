@@ -35,7 +35,7 @@ import {
   reverse,
 } from './effects'
 import { mix } from './mix'
-import { AudioDoc, type Channels, type Clipboard, type Ducking, isSilent } from './model'
+import { AudioDoc, type Channels, type Clipboard, isSilent, type TrackPatch } from './model'
 import { applyLabelOp, isLabelOp } from './ops-labels'
 import { isSoundOp, type SoundGuide, soundNote } from './ops-sound'
 import { isLazyEffect, LAZY_EFFECTS, type LazyEffectName, type RangeEffect } from './ops-effects'
@@ -697,10 +697,10 @@ function applyOne(state: State, op: AudioOp): string {
     }
     case 'setTrack': {
       const id = trackOf(state, op)
-      const keys = ['name', 'volume', 'mute', 'solo', 'ducking'] as const
+      const keys = ['name', 'volume', 'pan', 'mute', 'solo', 'ducking', 'colour'] as const
       const patch = Object.fromEntries(
         keys.filter((k) => op[k] !== undefined).map((k) => [k, op[k] ?? undefined]),
-      ) as { name?: string; volume?: number; mute?: boolean; solo?: boolean; ducking?: Ducking }
+      ) as TrackPatch
       if (!Object.keys(patch).length)
         throw new OpError(`setTrack: give at least one of ${keys.join(', ')}`, 'op_rejected', {
           usage: usageOf(op.op),

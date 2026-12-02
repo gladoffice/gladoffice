@@ -1,0 +1,619 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# The `.gladaudio` format (schema 1)
+
+A `.gladaudio` file is a multitrack sound project made in the GladOffice Audio editor: its
+tracks, the clips on them, the labels on its timeline, and every sound the clips play, kept
+once each as the file it came from. Clips are slices of those sounds (a source, a start in
+it, a length and a place on the timeline), so an edit never re-encodes anything: cutting,
+moving, trimming and fading change numbers in one JSON file, and the sounds stay the bytes
+the user imported. The same entries are either a ZIP file or an unpacked folder, the form to
+keep in git.
+
+Owner decisions, 2026-12-02 (every recommendation of the format review, option A): ships in
+Alpha; a ZIP and a folder of the same entries; imported sounds kept as their bytes and
+deduplicated by hash; an effect's samples as 24-bit FLAC, or float WAV beyond ±1; clip gain,
+fades with curves, track pan and track colour in 1.0; effects as settings reserved for a
+later minor; no linked media; counter ids; the `.glad` limits; every sound stored; the
+Balance pan law; `meta` written into the tags of a rendered file; `project.json`.
+
+**Status: compatible from its first release on.** Changes are additive and compatible; a file
+of a newer minor version opens read-only ([README.md](README.md), Status).
+
+|                 |                                          |
+| --------------- | ---------------------------------------- |
+| Extension       | `.gladaudio` (a ZIP file, or a folder conventionally named `<name>.gladaudio`) |
+| Media type      | `application/vnd.gladoffice.audio+zip` (the `mimetype` entry) |
+| Container       | ZIP, or a folder with the same entries |
+| Version field   | `"schema": 1` and an optional `"minor"` in `project.json` (this version: schema 1, minor 0) |
+| JSON Schema     | gladoffice.com/schema/gladaudio.json (pinned: gladaudio-1.0.json), generated from the reader's tables (`packages/audio-core/src/project-schema.ts`) |
+| Reader, writer  | `readProject`, `decodeProject`, `writeProject`, `packProject` (`@gladoffice/audio-core/project`, DOM-free, loaded on use) |
+| The two forms   | `packPackage`, `unpackPackage`, `readPackageFolder`, `writePackageFolder` (`@gladoffice/platform/package-folder`, shared with `.glad`, `.gladdoc` and `.gladsheet`) |
+| Checker         | `checkProject` (`@gladoffice/audio-core/project-check`); `gladoffice audio check` |
+
+The behaviour behind each field is specified in [docs/spec/audio.md](../spec/audio.md)
+(Document, Project file). This page is for someone who writes a reader or a writer.
+
+## The package
+
+| Entry                   | What it holds |
+| ----------------------- | ------------- |
+| `mimetype`              | the ASCII text `application/vnd.gladoffice.audio+zip` |
+| `project.json`          | the project (below): every track, clip, label and source, in one JSON file |
+| `media/<16 hex>.<ext>`  | one sound file, named by the first 16 hex digits of the SHA-256 of its bytes, stored once however many clips play it |
+
+Nothing else is an entry. There is no `kind` entry (a `.gladaudio` has one kind, and
+`mimetype` names it), no waveform cache, no undo history and no view state (zoom, scroll,
+selection, the playhead): they are made again when the file opens, and keeping them would
+change bytes on every save.
+
+**The ZIP form.** `mimetype` is the first entry, stored (not compressed), with no extra field
+and its sizes in its local header, as in EPUB, OpenDocument, `.glad` and `.gladdoc`; a program
+tells a `.gladaudio` from any other ZIP by the text at offset 30. The other entries follow
+sorted by name. Every entry has its sizes in its local header (no data descriptors) and is
+dated 1980-01-01, so an unchanged project saves to the same bytes. `project.json` is
+deflated; every `media/` entry is **stored**, WAV included (Media, below).
+
+**The folder form.** The folder holds exactly the entries of the ZIP, `mimetype` included, as
+files with the same bytes:
+
+```text
+interview.gladaudio/
+  mimetype          application/vnd.gladoffice.audio+zip
+  project.json
+  media/
+    2886e94c0bf10508.mp3
+    9c1d0e7a44b2f310.wav
+    e41f00b7c2d95a6e.flac
+```
+
+A folder is a `.gladaudio` folder when it has a `mimetype` file whose text is
+`application/vnd.gladoffice.audio+zip` (a final LF or CR LF allowed). The name
+`<name>.gladaudio` is a convention: nothing in the folder depends on it. Dot-files and
+dot-folders (`.git`, `.gitattributes`) are never read or touched; a save writes only the files
+whose bytes change and removes the files the project no longer has (a sound no clip plays any
+more). Zipping a folder GladOffice wrote, entries in the order above (`packPackage`, which
+stores every `media/` entry of a package whose `mimetype` is this one), gives the very bytes
+of the `.gladaudio` file GladOffice writes; unzipping that file gives the folder. The folder
+code is the shared one (gladdoc.md spec, Package folders); it loads only when a folder is
+picked, opened or saved.
+
+**Limits.** GladOffice reads at most 20 000 entries, 1 GiB an entry and 2 GiB in all (the
+`.glad` limits, and the git folder's package limit), each entry inflated through
+`@gladoffice/zip-gate`'s metered inflate with those limits (`ZipLimits`); `project.json` at
+most 64 MiB. Sound limits are under [Security](#security).
+
+## project.json
+
+Pretty JSON, UTF-8, LF line ends, a final newline (Layout, below). A minimal project, one
+imported MP3 on one track:
+
+```json
+{
+  "format": "gladaudio",
+  "schema": 1,
+  "sampleRate": 48000,
+  "channels": 2,
+  "sources": [
+    {"file": "media/2886e94c0bf10508.mp3", "rate": 48000, "channels": 2, "frames": 1440000, "name": "take 2.mp3"}
+  ],
+  "tracks": [
+    {
+      "id": "t1",
+      "name": "Voice",
+      "clips": [
+        {"id": "c1", "at": 0, "length": 1440000, "src": "media/2886e94c0bf10508.mp3", "in": 0}
+      ]
+    }
+  ]
+}
+```
+
+A worked example, two tracks, a label and the project's tags:
+
+```json
+{
+  "format": "gladaudio",
+  "schema": 1,
+  "sampleRate": 48000,
+  "channels": 2,
+  "bits": 24,
+  "meta": {"title": "Interview", "artist": "Ana", "date": "2026-12-02"},
+  "sources": [
+    {"file": "media/8fd2d22126a2a835.wav", "rate": 44100, "channels": 1, "frames": 88200, "name": "music.wav"},
+    {"file": "media/bfb1a5f08f15fa00.flac", "rate": 48000, "channels": 2, "frames": 48000, "origin": "render"}
+  ],
+  "tracks": [
+    {
+      "id": "t1",
+      "name": "Voice",
+      "ducking": {"amount": 9, "attack": 0.05, "release": 0.3},
+      "clips": [
+        {"id": "c1", "at": 0, "length": 24000, "src": "media/bfb1a5f08f15fa00.flac", "in": 0},
+        {"id": "c2", "at": 48000, "length": 24000, "src": "media/bfb1a5f08f15fa00.flac", "in": 24000, "volume": 0.5}
+      ]
+    },
+    {
+      "id": "t2",
+      "name": "Music",
+      "volume": 0.4,
+      "pan": -0.5,
+      "colour": "violet",
+      "clips": [
+        {"id": "c3", "at": 0, "length": 96000, "src": "media/8fd2d22126a2a835.wav", "in": 0, "fadeIn": {"length": 4800}}
+      ]
+    }
+  ],
+  "labels": [
+    {"id": "l1", "at": 0, "end": 48000, "text": "Intro"},
+    {"id": "l2", "at": 72000, "text": "Breath"}
+  ]
+}
+```
+
+### The project
+
+| Field        | Required | Meaning |
+| ------------ | -------- | ------- |
+| `format`     | yes | `"gladaudio"` |
+| `schema`     | yes | `1`: the major version |
+| `minor`      | no  | the additions within `schema` the file uses (0 when absent; GladOffice leaves it out at 0) |
+| `sampleRate` | yes | the project's rate in Hz, a whole number from 3 000 to 768 000 (what Web Audio plays). Every time in the file is a whole number of **frames** at this rate |
+| `channels`   | yes | the project's channel count, 1 to 8; the mix has this many |
+| `bits`       | no  | `16` (default) or `24`: the depth the mix is written at when the project is rendered to WAV or FLAC with no depth asked (the depth of the file the project was made from) |
+| `name`       | no  | a label for people, never taken from the file or folder name (renaming changes no byte); kept and written back |
+| `meta`       | no  | `{title, artist, album, date, comment}`, all optional strings of at most 1 000 characters: written into the tags of a rendered file where its format has tags (ID3v2.4 in MP3, Vorbis comments in FLAC and Ogg Opus, `LIST INFO` in WAV; M4A gets none in this version). This version keeps and writes it; no dialog edits it yet |
+| `sources`    | yes | every sound a clip plays, once each, sorted by `file` (Sources) |
+| `tracks`     | yes | the tracks in their order on screen, top first (Tracks); may be empty |
+| `labels`     | no  | the timeline's labels, in time order (Labels) |
+| `extensions` | no  | data of other programs, kept verbatim and never interpreted (reverse domain keys) |
+
+### Sources
+
+A source is one sound file under `media/`, as it was imported, recorded or rendered.
+
+| Field      | Required | Meaning |
+| ---------- | -------- | ------- |
+| `file`     | yes | `media/<16 hex>.<ext>`, an entry of the package; unique in `sources` |
+| `rate`     | yes | the sample rate its decoder gives, in Hz |
+| `channels` | yes | its channel count, 1 to 8 |
+| `frames`   | yes | its length in frames at `rate`, once decoded (after the MP3 gapless trim, audio.md › Formats), at most 2³¹ − 1. A reader fits the decoded sound to it (Decoding, below) |
+| `name`     | no  | the name of the file it came from, for people (nothing depends on it) |
+| `origin`   | no  | `import` (default), `recording` or `render`: where it came from. A name from a growing list (README, Names from a growing list): an unknown one counts as `import` and is kept |
+
+**Frames at the project's rate.** A clip measures its source in frames at the project's rate.
+A source whose `rate` is not `sampleRate` is converted to it on reading with audio-core's
+windowed-sinc `resampleTo`, to `round(frames × sampleRate / rate)` frames; that is the
+source's **length in the project**, and a clip's `in + length` may not pass it. A source with
+another channel count than the project is made the project's with audio-core's `remap`: a
+mono source plays on every channel, 3 to 8 channels mix down to stereo by ITU-R BS.775, any
+count mixes down to mono, and otherwise the first channels are taken (the last repeated when
+the source has fewer), as the editor's Import does.
+
+### Tracks
+
+| Field        | Required | Meaning |
+| ------------ | -------- | ------- |
+| `id`         | yes | unique among the tracks; GladOffice makes `t1`, `t2`… (the first free number), the ids `audio_read` and the ops use |
+| `name`       | yes | the track's name, at most 200 characters |
+| `volume`     | no  | linear gain, 0 to 4 (default 1; the editor's slider goes to 2) |
+| `pan`        | no  | −1 (left) to 1 (right), default 0: the far side goes down linearly, the near side stays (the Balance effect's law, audio.md › Channels, so 0 is the mix of a sound file exactly); applies to the first two channels; ignored in a mono project |
+| `mute`       | no  | `true`: left out of the mix (default `false`) |
+| `solo`       | no  | `true`: while any track is soloed, only soloed tracks are in the mix |
+| `ducking`    | no  | `{amount, attack, release}`: this track lowers the others while it sounds, `amount` in dB (0 to 60), `attack` and `release` in seconds (0 to 10); as audio-core's `mix` computes it |
+| `colour`     | no  | a colour name from a growing list (`teal`, `blue`, `violet`, `pink`, `red`, `orange`, `yellow`, `green`, `grey`); an unknown one draws as the default and is kept. A name, never a hex value, so the editor maps it to a pair of colours that read in both themes |
+| `clips`      | yes | the track's clips, sorted by `at`, then by `id`; may be empty |
+| `extensions` | no  | as on the project |
+
+### Clips
+
+| Field        | Required | Meaning |
+| ------------ | -------- | ------- |
+| `id`         | yes | unique among all clips of the project; GladOffice makes `c1`, `c2`… |
+| `at`         | yes | where the clip starts on the timeline, frames |
+| `length`     | yes | how long it plays, frames, at least 1 |
+| `src`        | no  | the source it plays, a `file` of `sources`. **No `src`**: a silent clip (silence that counts toward the track's length, audio.md › A silent end still counts) |
+| `in`         | with `src` | where the slice starts in the source, frames at the project's rate; `in + length` at most the source's length in the project. A silent clip has none |
+| `volume`     | no  | linear gain on this clip, 0 to 16 (default 1) |
+| `fadeIn`     | no  | `{length, curve}`: the clip rises from silence over its first `length` frames |
+| `fadeOut`    | no  | `{length, curve}`: the clip falls to silence over its last `length` frames; `fadeIn.length + fadeOut.length` at most the clip's `length` |
+| `extensions` | no  | as on the project |
+
+A fade's `curve` is a name from a growing list. The gain at frame `i` of a fade of `n` frames
+is, for a fade in:
+
+- `linear` (the default, today's Fade in): `i / (n − 1)` (0 for a fade of one frame);
+- `equalPower` (today's Crossfade): `sin(π/2 · (i + ½) / n)`;
+- `s` (smooth at both ends): `½ − ½ cos(π · i / (n − 1))`.
+
+A fade out's gain at frame `i` is the fade in's at `n − 1 − i`. An unknown curve plays as
+`linear` and is kept.
+
+**Overlap.** Clips on one track may overlap: they sum, as `overlay` does today. A crossfade
+between two clips is the first's `fadeOut` and the second's `fadeIn` over the overlap, both
+`equalPower`.
+
+**Ids on save.** A clip keeps the id it was read with. A clip that has none (one the editor
+made: an import, a recording, an effect's result, the second half of a split) or whose id an
+earlier clip already took (a paste of a copied clip; tracks in order, clips by `at`) takes the
+first free `c<n>`. Cutting a clip in two keeps the id, the gain, the fade in and the
+`extensions` on the head; the tail takes the gain, the fade out and a copy of the
+`extensions`; a fade the cut crosses is shortened to the part it keeps.
+
+**The track's end** is the end of its last clip, silent clips included; the project's length
+is the longest track's.
+
+### Labels
+
+| Field  | Required | Meaning |
+| ------ | -------- | ------- |
+| `id`   | yes | unique among the labels; GladOffice makes `l1`, `l2`… |
+| `at`   | yes | frames |
+| `end`  | no  | frames, at least `at`; absent (or equal to `at`) for a point |
+| `text` | yes | at most 1 000 characters; shown as text, never as markup |
+
+Labels belong to the timeline, not to a track (audio.md › Labels); there is no separate list
+of regions or markers: a **range label is a region and a point label is a marker**, as WAV
+cue points keep them. Sorted by `at`, then `end`.
+
+### What a project sounds like
+
+Every reader renders the same mix, so the definition is exact:
+
+1. A clip's samples are its source decoded (Decoding), fitted to `frames`, converted to the
+   project's rate and channels (Sources), frames `in` to `in + length`; a silent clip is
+   zeros.
+2. Each sample is multiplied by the clip's `volume` and its fade gains.
+3. A track is the sum of its clips at their `at`; each channel times the track's `volume`
+   and its `pan` gain.
+4. The mix is the sum of the tracks that sound (not muted; beside a soloed track only the
+   soloed ones), with ducking as `@gladoffice/audio-core` `mix` computes it (a ducking track
+   lowers the tracks without ducking while its level passes −40 dBFS).
+5. The mix is floating point. Writing it to a fixed-point format clamps it to ±1; there is no
+   master limiter.
+
+The editor, the CLI and MCP all render with that one function (`mix`, audio-core).
+
+### Reserved: effects on clips and tracks
+
+Schema 1.0 stores effects **applied**: the editor's Effects write new samples (as today), and
+those samples are a source of `origin: "render"` (Media). A later minor adds effects kept as
+settings, which play live and never re-encode; their shape is fixed now so that it needs no
+other change:
+
+```json
+{
+  "effects": [
+    {"id": "eq", "params": {"lowShelfDb": 3}},
+    {"id": "compressor", "v": 2, "params": {"thresholdDb": -18, "ratio": 4}},
+    {"id": "com.example.vinyl", "params": {"crackle": 0.3}, "bypass": true}
+  ]
+}
+```
+
+- `effects` is a list on a clip (before its `volume` and fades) or a track (before its
+  `volume` and `pan`), run in order.
+- `id` is the op of the operation catalogue (`packages/audio-core/src/ops.ts`), so the file,
+  the editor, the agent and the CLI share one vocabulary, and `params` its fields without the
+  range ones (`track`, `from`, `to`). `v` is the effect's version (1 when absent): it rises when
+  the same settings would sound different, so an old project keeps sounding as it did.
+- An `id` the reader does not know, or a `v` higher than it knows, is **kept, not refused**,
+  written back as it was, and bypassed (the README's growing-list rule); the editor names it in
+  the clip's tooltip and the CLI's `check` warns `unknown_effect`. A known effect's `params` are
+  strict.
+
+The minor that adds `effects` is the first a reader of 1.0 sees as newer: it opens such a file
+read-only, as every newer minor.
+
+## Media
+
+A string that is exactly `media/<16 hex>.<ext>` in `sources[].file` or a clip's `src` names an
+entry of the package. The name is the first 16 hex digits of the SHA-256 of the bytes, so a
+sound imported twice, or into two branches, is one file; the reader checks every source's
+name against its bytes and refuses a file whose media do not match ("media/… does not match
+its contents").
+
+**Original bytes, never re-encoded.** An imported file is kept exactly as the user gave it: an
+MP3 stays that MP3, a 24-bit WAV that WAV with its chunks. Nothing is decoded and encoded again
+on save, so a project costs what its sounds cost and loses nothing. The editor holds each
+source's bytes beside its decoded samples while the project is open.
+
+**Sound GladOffice made.** A recording keeps the bytes the browser recorded (WebM with Opus,
+or MP4 with AAC in Safari: `origin: "recording"`). Samples an effect wrote (`origin:
+"render"`) are a 24-bit FLAC at the project's rate (the samples to 24 bits, as Save As FLAC
+24-bit writes them), or a 32-bit float WAV when a sample lies beyond ±1 (an effect without a
+limit can make one), so nothing is clipped. A render source holds only the range the effect
+wrote, never the whole track. Built-in sound effects and speech (`insertSound`, `tts`) and
+the sound of a video (MP4, WebM, imported as the audio the editor decoded from it, never the
+video) are render sources too. A render source is encoded at its first save and kept for the
+next ones.
+
+**Stored, not deflated.** Every `media/` entry is stored: the compressed formats gain nothing,
+PCM gains little for its cost on long files, and a stored entry is read in place from the ZIP
+without inflating it.
+
+| Extension | Media type    | Formats |
+| --------- | ------------- | ------- |
+| `wav`     | `audio/wav`   | RIFF, RF64 and BW64 WAV, as audio-core reads them |
+| `flac`    | `audio/flac`  | FLAC |
+| `mp3`     | `audio/mpeg`  | MPEG-1/2 Layer III |
+| `m4a`     | `audio/mp4`   | AAC (or ALAC) in MP4 |
+| `aac`     | `audio/aac`   | ADTS AAC |
+| `ogg`     | `audio/ogg`   | Ogg Vorbis, Ogg Opus, Ogg FLAC |
+| `opus`    | `audio/opus`  | Ogg Opus |
+| `weba`    | `audio/webm`  | WebM audio (a browser recording) |
+
+The extension must agree with the bytes (audio-core's `mediaExtOf`: `RIFF`/`RF64`/`BW64` …
+`WAVE`, `fLaC`, an MPEG audio frame or `ID3`, `ftyp` at offset 4, an ADTS header, `OggS` (for
+`ogg` and `opus` alike), the EBML header); a file that does not is refused. GladOffice names an
+Ogg Opus source `opus` and any other Ogg `ogg`.
+
+**Not linked.** A source is always inside the package. Schema 1 has no link to a file
+elsewhere: a web page cannot open a path, a path names the user's folders when the file is
+shared, and a project that loses its sounds when it is moved is the commonest failure of
+project files in other editors. A later minor could add linked sources (`href` beside
+`file`) for the desktop app if long recordings need it.
+
+### Decoding
+
+WAV and FLAC are decoded by audio-core's own readers, in the browser and in Node. Every other
+source is decoded by the browser's decoder (`decodeAudioData` through `@gladoffice/audio/decode`,
+with the MP3 gapless trim), in the app and, for the CLI, in the local Chrome, Chromium or Edge
+it already uses for MP3 (audio.md › CLI and MCP); without one, reading such a project fails as
+`unavailable` and names the sources that need a browser (`SourceUnavailableError`).
+
+Decoders differ slightly between browsers (a lossy decoder's last bits; how much of an MP3's
+padding is trimmed). The project names each source's `frames`: a decoded source of another
+length is cut or padded with silence to `frames`, with a warning (`source_length`, naming the
+file and both lengths), so clips stay where they were on every system. Samples of lossy
+sources may differ in their last bits between browsers; WAV, FLAC and every render source are
+the same everywhere.
+
+## Layout
+
+GladOffice writes `project.json` so that an edit is a change of a few lines and two people's
+changes to different tracks merge with plain `git merge`:
+
+- LF line ends, two spaces of indent, no trailing whitespace, a final newline, UTF-8 without a
+  byte order mark (a reader accepts one, and CR LF).
+- Keys in the order of the tables above at every level; the contents of `extensions` and
+  `meta` keep their own order.
+- `sources`, `tracks`, `clips` and `labels` are always one item per line; the project and each
+  track one field per line; any other object (a source, a clip, a label, a fade, `ducking`,
+  `meta`, `extensions`) on one line when that line, indent included, is at most 160
+  characters, else one field per line.
+- Numbers are JSON's shortest text that reads back as the same number; every time and length
+  is a whole number of frames.
+- Fields equal to their default are left out (`volume: 1`, `pan: 0`, `mute: false`, `solo:
+  false`, `bits: 16`, `minor: 0`, `origin: "import"`, a fade's `curve: "linear"`, a point
+  label's `end`), and so is an empty `labels`.
+- Nothing of the save is stored: no time, no counter, no editor version.
+
+The same project always saves to the same bytes. What a change touches:
+
+- Moving, trimming, fading or changing the gain of a clip changes that clip's line.
+- Cutting a range splits a clip into two lines and moves the later clips' lines (their `at`).
+- Adding a track adds its lines; moving a track moves them.
+- Importing or recording adds a `media/` file, a `sources` line and clip lines.
+- An applied effect adds a `media/` FLAC for the range it changed and replaces that range's
+  clip lines; the old source's file goes at the next save when no clip plays it any more.
+
+### Keeping a project in git
+
+The desktop app keeps a folder's history in git by itself ([git-folder.md](../spec/git-folder.md)):
+a `.gladaudio` in its folder form is kept as its files, so a version shows the lines of
+`project.json` that changed and the sounds added or removed; in its ZIP form it is one file.
+Turning history on writes these lines into `.gitattributes`, with those of the other formats:
+
+```gitattributes
+**/*.gladaudio/media/** binary
+**/*.gladaudio/project.json text eol=lf
+**/*.gladaudio/mimetype -text
+```
+
+`binary` keeps every sound as it is (it is named by its hash) and out of line diffs; `eol=lf`
+keeps `project.json` as GladOffice writes it on every system. Sounds are large and git keeps
+every version of every sound: an applied effect adds a FLAC of its range to the history each
+time, while moves, cuts, fades and gains add only lines. Git LFS is not used in this version.
+
+Two branches merge without conflict when they change different tracks, different clips of a
+track that are not on neighbouring lines, or labels and clips. They conflict when both change
+one clip or add clips at the same place of one track, or both add a track at the end (resolve
+as in any JSON file, then `gladoffice audio check`). Sounds never conflict: keep every file
+either side added. Two branches that both make `c12` give a file with two `c12` ids, which the
+reader refuses naming both places (`clips c12: the id is used twice (tracks[0].clips[3] and
+tracks[1].clips[0])`); give one a free number.
+
+## Versions and extensions
+
+The rule of [README.md](README.md) (Versions and extensions), with `project.json` as the place
+of the version:
+
+- **A higher major** (`"schema": 2`): refused with `newer_format` (`NewerFormatError`; "This
+  audio project was made with a newer GladOffice (file schema 2; this version reads 1).
+  Update GladOffice to open it."), the app's newer-file panel and the CLI's `newer_format`
+  code.
+- **The same major and a higher minor**: opens; fields this version does not define are
+  ignored, and the project is **read-only until Save As** (the editor reports it through
+  `onSaveAsFirst` and the shell's newer-minor strip). Export of the mix works; the CLI reads,
+  checks and renders it and refuses to write it in place.
+- **The same or a lower minor**: a field the format does not define is an error naming its
+  path (`tracks[1].clips[4].gain: unknown field`).
+- **A lower major**: refused (there is none: schema 1 is the first).
+
+Strict levels: the project, a source, a track, a clip, a fade, `ducking`, a label and `meta`.
+The one place for data of your own is `extensions` on the project, a track or a clip, kept
+verbatim, written back and never interpreted; a split clip gives both halves a copy, a pasted
+clip keeps its own.
+
+Growing lists (an unknown value is kept and degrades only how it shows or sounds): a source's
+`origin`, a track's `colour`, a fade's `curve`, and, once added, an effect's `id`. A value
+there that is not a name (README, Names from a growing list) is dropped as malformed. Every
+other word is closed.
+
+A writer writes the lowest minor the file uses. A `.gladaudio` inside another file (a future
+`.glad` clip that keeps its project) is opaque bytes there and keeps its own version
+(README, Files inside files).
+
+## Validation
+
+The strict reader, `readProject` (then `decodeProject` for the sounds), refuses with
+`ProjectError` (`code: 'invalid_project'`) naming the place ("Not a valid .gladaudio project:
+tracks[0].clips[2].in: past the end of its source (1440000 frames)"); the app shows "X is
+empty or damaged." with that detail. It refuses:
+
+- a ZIP whose first entry is not the stored `mimetype` with this text, a missing
+  `project.json`, an entry that is not `mimetype`, `project.json` or `media/<16 hex>.<ext>` with
+  an extension of the table, or anything over the limits (Security);
+- JSON that does not parse, nests deeper than 32, or has a duplicate key; unknown fields (as
+  above); wrong types; a `format` other than `gladaudio`; a `schema` other than 1;
+- values out of range (rates, channels, gains, pans, fades longer than their clip, ducking),
+  a negative or fractional time, a clip of length 0, a label whose `end` is before its `at`;
+- duplicate ids (tracks, clips and labels each among themselves), a duplicate `file` in
+  `sources`, a clip `src` that is not in `sources`, a source whose entry is missing, a media
+  file whose bytes do not match its name or whose bytes are not its extension's format;
+- a clip whose `in + length` passes its source's length in the project; a project of more than
+  64 tracks, 10 000 clips, 10 000 labels or 1 000 sources;
+- a source its decoder refuses ("media/… is empty or damaged").
+
+It opens, with a warning from `checkProject`: a source no clip plays (`unused_source`, dropped
+at the next save), a `media/` entry no source lists (`unknown_entry`, dropped at the next
+save), a decoded length other than `frames` (`source_length`), an unknown effect
+(`unknown_effect`, once effects exist), a mix that clips (`clipping`).
+
+The examples on this page are read by the real reader in
+`packages/audio-core/tests/format-doc.test.ts`, so they cannot drift from the code.
+
+## Security
+
+A project is untrusted input like any file a user opens ([quality.md](../spec/quality.md),
+Malformed files).
+
+- **ZIP.** zip-gate's metered inflate with the limits above: a part that inflates past its
+  declared size is refused at one byte past it; stored entries (every sound) are checked by
+  length and never inflated. No entry name is a path the reader builds a file from: the reader
+  refuses every name but the fixed shapes above, so `..`, absolute paths and drive letters
+  cannot occur, and a folder's symbolic links are not followed.
+- **JSON.** At most 64 MiB, nesting 32, strings at the lengths above; parsed before any media
+  is decoded, so a bad project costs no decoding.
+- **Sizes before decoding.** A source's decoded size is known before it is decoded:
+  `frames × channels × 4` bytes from `project.json`, or more when the WAV or FLAC header
+  promises more, and the sources the clips play together at most 4 GiB of decoded samples
+  (about 3 h 6 min of stereo at 48 kHz) and 2³¹ − 1 frames each (`max_decoded`). A decoder's
+  result longer than `frames` is cut at once (a lying `frames` buys no memory past the
+  header's). The editor decodes the sources a clip plays, one at a time, in the order of the
+  timeline.
+- **Decoders.** Lossy sources go to the browser's decoders, which run in the browser's own
+  media process; WAV and FLAC to audio-core's readers, which are memory-safe JavaScript and
+  check every size they read against the bytes there are. Nothing of the file is ever run or
+  shown as markup.
+- **No requests.** Schema 1 has no link, so opening a project never fetches anything
+  (AGENTS.md, No third-party requests).
+- **Hash names.** The reader checks every source's hash, so a file cannot claim to be a sound
+  another project shares.
+
+## Interop
+
+- **A sound file stays a sound file.** Opening a WAV and saving writes the WAV, as today.
+  **Save As** lists "GladOffice Audio Project (.gladaudio)" and, where the browser or the
+  desktop app writes folders, "GladOffice Audio Project Folder (.gladaudio)" beside the sound
+  formats; a project save leaves nothing out, so it carries neither the muted-tracks notice
+  nor the labels notice. **Save As** WAV, FLAC, MP3, M4A or Ogg from a project writes the mix,
+  a copy (the tab stays the project), with the project's `meta` as its tags. **Export label
+  ranges** works on a project as on a sound.
+- **Import audio and Join** take a `.gladaudio` as its mix (one source of `origin: "render"`).
+- **Home and the shell.** The Audio card opens and saves `.gladaudio` (`shell-registry.ts`:
+  the audio kind's extensions and media types), the PWA file handlers name it, and a dropped or
+  opened `*.gladaudio` folder with this `mimetype` opens as a package folder.
+- **Desktop.** `bundle.fileAssociations`: `.gladaudio`, `rank: "Owner"`, the MIME type above;
+  macOS gets two exported types like the other packages (`com.gladoffice.gladaudio`, a
+  package, and `com.gladoffice.gladaudio.zip`, conforming to `public.zip-archive`); Linux's
+  `gladoffice.xml` matches the ZIP form by the `mimetype` text at offset 30 and the glob;
+  Windows declares the extension. The launch path accepts a `*.gladaudio` folder holding a
+  `mimetype` file, as for `.glad`, `.gladdoc` and `.gladsheet`.
+- **Command line and MCP.** `gladoffice audio read`, `apply`, `check` and `render` (and MCP
+  `audio_read`, `audio_apply`, `audio_check`, `audio_render`) take a `.gladaudio` file or
+  folder. `read` lists the tracks with their clips; `apply` writes a project back in its own
+  form (file or folder) and makes one from a sound file with `--out x.gladaudio` (`--folder`
+  for the folder form); `render` writes the mix (or `--labels`, one file per range label) with
+  the project's `meta` as tags; `check` runs the strict reader and the warnings above.
+  `gladoffice audio unpack x.gladaudio x-src.gladaudio` and `pack` turn one form into the
+  other, as `design unpack` and `pack` do. A file of a newer minor is read-only for the CLI
+  (README).
+- **Other programs.** A `.gladaudio` is a ZIP of ordinary sound files and one JSON file: any
+  program can list the sounds, play them, and rebuild the arrangement from the clip table (four
+  numbers a clip) without GladOffice. A program that writes one needs no encoder: it puts the
+  user's own files under `media/` with their hashes.
+
+## Acceptance
+
+`packages/audio-core/tests/project.test.ts`:
+
+- `a project keeps tracks, clips, sources, gains, pans, fades, ducking and labels through a save and an open`
+- `saving the same project twice gives the same bytes, and the ZIP and the folder the same entries`
+- `an imported MP3 is kept byte for byte and stored once however many clips play it`
+- `an edit changes only the lines of the clips it touched and writes no media`
+- `an applied effect adds a FLAC of its range only, and a float WAV when a sample passes 1`
+- `a source no clip plays is left out at the next save`
+- `a source at another rate plays at the project rate with the length round(frames × rate ratio)`
+- `the mix of a project is the same in the editor, the CLI and the render`
+- `a track pan lowers the far side linearly and leaves the near side, 0 the mix as before`
+- `unknown fields are refused with their path at the same minor`
+- `a newer minor opens read-only and ignores what it does not know; a newer major is refused as newer_format`
+- `extensions on the project, a track and a clip are kept verbatim, and a split clip copies them`
+- `an unknown colour, curve or origin is kept and written back`
+- `a damaged or foreign project is refused saying what is wrong`
+- `a media file whose bytes do not match its name, or its extension, is refused`
+- `a clip past the end of its source, duplicate ids and a src not in sources are refused`
+- `a decoded source of another length is fitted to frames with a source_length warning`
+
+`packages/audio-core/tests/project-limits.test.ts`:
+
+- `a ZIP whose entry inflates past its declared size is refused at one byte past it`
+- `a project over the entry, size, track, clip, label or source limits is refused before decoding`
+- `a source whose frames would pass the decoded-size limit is refused before it is decoded`
+- `an entry name outside the fixed shapes is refused`
+
+`packages/audio-core/tests/tags.test.ts`: `tags are written into WAV, FLAC, Ogg Opus and MP3,
+and the sound still reads`, `no meta writes the file as it was`.
+
+`packages/audio-core/tests/format-doc.test.ts`: `every example on the gladaudio page reads with
+the real reader`, `the JSON Schema accepts what the reader reads and names every field of the
+tables`.
+
+`apps/audio/tests/project.test.ts`: `a .gladaudio opens with its tracks and labels and saves
+them back`, `Save As a sound file from a project writes the mix and the tab stays the project`,
+`a newer-minor project is read-only until Save As`, `Import audio takes a project as its mix`.
+
+`packages/cli/tests/audio-project.test.ts`: `audio apply keeps a .gladaudio a project, file or
+folder, and renders its mix`, `audio check names a refused project's fault`, `a project with an
+MP3 source and no browser is unavailable and names the source`, `audio unpack and pack give
+the same bytes back`.
+
+`apps/web/tests/file-kind.test.ts`: `the Audio card opens and saves .gladaudio files and
+folders`; `apps/desktop/scripts/file-associations.test.mjs`: `GladOffice owns .gladaudio, both
+forms`. E2E (`e2e/web/audio-project.spec.ts`, Chromium): `a two-track project with a label saves
+as .gladaudio and opens again the same`.
+
+## How other editors keep projects (ideas only)
+
+From their public descriptions; nothing here is copied.
+
+| Editor | How it keeps a project | What we took, or not |
+| ------ | ---------------------- | -------------------- |
+| Audacity (`.aup3`) | one SQLite database of sample blocks and waveform summaries; effects written into the samples | not a database: it does not diff and cannot be read without SQLite; no waveform cache. Its lesson: one file the user can move is what people want |
+| Reaper (`.rpp`) | a plain-text project; items are source, offset, length and position, with fade shapes; media linked by path | the clip as four numbers; fades with a curve; text for diffs. Not the links: a moved project loses its sounds |
+| Ardour | an XML session in a folder, sounds copied into the session's folder, regions over sources | sources kept once, regions over them; the folder as the form for version control |
+| DAWproject (Bitwig, PreSonus) | a ZIP of `project.xml`, `metadata.xml` and embedded or referenced audio | the ZIP with the sounds inside and metadata beside the arrangement |
+| OpenTimelineIO | JSON interchange with external media references and rational times | a JSON a script can read; but whole frames, not rationals, since one project has one rate |
+| GarageBand, Logic | a macOS package folder | the package that is one file to the user and a folder to tools |
+
+## Before 1.0
+
+The branch `beta/audio-project` (2026-11-19, never merged) kept one JSON text,
+`application/vnd.gladoffice.audio+json`, each clip's samples a 24-bit FLAC in base64, a
+`version` field and a lenient reader. 1.0 replaces the container by the package and folder of
+the other formats, keeps sounds as their bytes instead of re-encoding every clip on every
+save, versions with `schema` and `minor` (README, 2026-11-25 and 2026-11-27), is strict with
+`extensions` as the place for other data, gives clips ids and an `in`, and is Apache-2.0
+throughout. Nothing was released in that form, and no reader converts it.

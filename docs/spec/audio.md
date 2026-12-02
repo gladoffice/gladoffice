@@ -106,9 +106,11 @@ resamples in the encode Worker`, `Cancel during the resample terminates the enco
   an MP3 handed out never replaces the lossless master; the next Save writes the tab's own
   format. Acceptance: `Save As in another format leaves the editor's name and format for
 the next Save`.
-- **Muted tracks are left out, and a save says so** (owner decision #26, A-N10,
-  2026-11-14): the saved file is the mix, so a muted track, and beside a soloed track every
-  track not soloed, is not in it. Save and Save As then carry a notice
+- **Muted tracks are left out of a sound file, and a save says so** (owner decision #26,
+  A-N10, 2026-11-14; since 2026-12-02 only for the sound formats: a `.gladaudio` keeps every
+  track): a saved WAV, FLAC, MP3, M4A or Ogg is the mix, so a muted track, and beside a
+  soloed track every track not soloed, is not in it. Save and Save As in those formats then
+  carry a notice
   (`EditorCapture.notices`, `mutedLeftOut`): "1 muted track was left out of the saved
   file." (an ICU plural). Empty tracks are not counted; a recovery copy says nothing.
   Acceptance: `a save says how many muted tracks were left out of the file`.
@@ -116,11 +118,53 @@ the next Save`.
   and saves as WAV. An empty document saves in every format: Ogg Opus writes a valid
   file of zero length (its headers, one packet, the last granule at the pre-skip).
 
+## Project file (`.gladaudio`, owner decisions 2026-12-02)
+
+The editor's own file, [docs/format/gladaudio.md](../format/gladaudio.md): every track, clip,
+label and sound of the document, the sounds kept as the bytes they were imported as. Alpha.
+
+- **Open.** A `.gladaudio` (a file, or a folder with its `mimetype`, which the platform packs)
+  opens with its tracks, clips, labels and project fields. Its reader
+  (`@gladoffice/audio-core/project`) loads only when the opened bytes are a project (the
+  stored `mimetype` at offset 30), never in the first open of a sound file. The sounds the
+  clips play decode one at a time with the step "Decoding…" and Cancel, as a sound file
+  does: WAV and FLAC with audio-core's readers, the rest with the browser's decoder. A
+  refused project shows "X is empty or damaged." with the reader's detail; a newer major the
+  shell's newer-file panel; a newer minor opens and is read-only until Save As
+  (`EditorContext.onSaveAsFirst`, and the shell's newer-minor strip through
+  `onImportReport({ newer })`).
+- **Save and Save As.** Save on a project writes the project (`.gladaudio`, in its own form,
+  file or folder). Save As lists "GladOffice Audio Project (.gladaudio)" and, where folders
+  are written, "GladOffice Audio Project Folder (.gladaudio)" (`gladaudio`,
+  `gladaudio_folder`) after the sound formats, for a sound file too: Save As a project from a
+  sound file turns the tab into the project (its next Save writes the project). A project
+  save keeps every track and label, so it carries no muted-tracks or labels notice. Save As a
+  sound format from a project writes the mix, a copy: the tab stays the project, as Save As in
+  another format always does (Formats). The sounds the clips play are written as they came:
+  an imported file's own bytes (`keepSourceMedia`, noted where Import, Join, a recording or
+  the opening decodes a file), and an effect's result as a 24-bit FLAC (a float WAV past ±1),
+  encoded at its first save and kept.
+- **Tags.** The project's `meta` (title, artist, album, date, comment) is written into a
+  rendered WAV (`LIST INFO`), FLAC (Vorbis comment), Ogg Opus (`OpusTags`) and MP3 (ID3v2.4)
+  by `@gladoffice/audio-core/tags`; this version keeps `meta` and has no dialog for it.
+- **Import audio and Join** take a `.gladaudio` as its mix (one render source): the mix of
+  its tracks at the document's rate and channels.
+- **Recovery** copies of a project tab are projects.
+- **CLI and MCP**: `audio read`, `apply`, `check`, `render`, `pack` and `unpack` (CLI and
+  MCP, below; gladaudio.md, Interop).
+
+Acceptance: `apps/audio/tests/project.test.ts`: `a .gladaudio opens with its tracks and
+labels and saves them back`, `Save As a sound file from a project writes the mix and the tab
+stays the project`, `a newer-minor project is read-only until Save As`, `Import audio takes a
+project as its mix`; E2E (`e2e/web/audio-project.spec.ts`): `a two-track project with a label
+saves as .gladaudio and opens again the same`.
+
 ## Document
 
-Tracks, each a list of clips (a slice of decoded samples at a position; gain and fades
-are effects that write new samples). One track for an opened file. The mix is the sum of
-the tracks with each track's volume, mute and solo. Edits are undoable operations that keep sample buffers by
+Tracks, each a list of clips (a slice of decoded samples at a position, with an optional
+gain and fades in and out, each with a curve; the editor's own Gain and Fade effects write
+new samples). One track for an opened sound file. The mix is the sum of
+the tracks with each track's volume, pan (the Balance law), mute and solo. Edits are undoable operations that keep sample buffers by
 reference (an undo step stores ranges, never copies of a whole long file where a slice
 suffices). Sample rate and channel count are the first file's; other files are resampled
 on import.
@@ -489,7 +533,7 @@ changed since the save.
   a text is "Marker n"; the reader loads only when the file has a `cue ` chunk). FLAC, MP3,
   M4A and Ogg do not keep them: Save or Save As in one of those with labels in the document
   carries the notice "Labels are kept only in WAV files; this file was saved without them."
-  The multitrack project file (owner decision 2026-11-18, `.gladaudio`) will keep them too.
+  The multitrack project file (`.gladaudio`, Project file) keeps them too.
 - **Agent, CLI and MCP** (group `labels`): `addLabel` (`text`; `at`, `to` in seconds, default
   the selection), `setLabel` (`label`; `text`, `at`, `to`: a moved range keeps its length
   unless `to` is given) and `removeLabel` (`label`); a time past the sound, `to` before `at`
@@ -519,8 +563,8 @@ user's.
   `paste`, `delete`, `trim`, `split`, `crossfade` (at a point; Editor › Crossfade), `join` (a file
   after the end), `silence`, `gain`,
   `normalize`, `fadeIn`, `fadeOut`, `loudnessMatch`, `noiseReduction`, `removeSilence`,
-  `tempo`, `pitch`, `eq`, `reverse`, `addTrack`, `removeTrack`, `setTrack` (volume, mute,
-  solo, ducking), `select`, `insertSound` (a built-in sound effect by its id from
+  `tempo`, `pitch`, `eq`, `reverse`, `addTrack`, `removeTrack`, `setTrack` (volume, pan,
+  mute, solo, ducking, colour: the project file's track fields), `select`, `insertSound` (a built-in sound effect by its id from
   sound-effects.md, Sounds, at `at` seconds, by default the cursor, on the track, by
   default the selected one; what follows moves later; in a document without tracks a new
   track named `name`, by default the sound's English name; owner decision, 2026-11-17),
