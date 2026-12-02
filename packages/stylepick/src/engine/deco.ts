@@ -90,8 +90,13 @@ export const shadowOf = (roles: Roles, s: ShadowValue | undefined) =>
 export const glowOf = (roles: Roles, g: { role: ColourRole; size: number } | undefined) =>
   g && { color: roles[g.role], size: g.size }
 
-/** A rectangle's corners: `radius` (a fraction of the shorter side) as a rounded rectangle, 0 square. */
+/**
+ * A rectangle's corners: `radius` (a fraction of the shorter side) as a rounded rectangle, 0
+ * square. Corners the user set by hand (`adjust` in `custom`) stay, shape and all: a new shape
+ * id would hide them.
+ */
 function writeCorners(el: ShapeElement, radius: number, ctx: WriteCtx): void {
+  if (ctx.skip(el, 'adjust')) return
   put(
     el,
     radius > 0
@@ -125,6 +130,11 @@ export function plateKind(group: CanvasElement): 'button' | 'badge' | null {
   return group.children.every((c) => c === label || c.type === 'shape' || isIcon(c)) ? kind : null
 }
 
+/** the part of the group's box (children are placed relative to it) a child covers, px² */
+const covered = (c: CanvasElement, group: CanvasElement) =>
+  Math.max(0, Math.min(c.x + c.width, group.width) - Math.max(c.x, 0)) *
+  Math.max(0, Math.min(c.y + c.height, group.height) - Math.max(c.y, 0))
+
 /** the plates of a button or badge: ground, accent or card rectangles covering 80 % of it */
 function platesOf(group: CanvasElement): ShapeElement[] {
   if (group.type !== 'group' || !plateKind(group)) return []
@@ -134,7 +144,7 @@ function platesOf(group: CanvasElement): ShapeElement[] {
       PLATE_DECOS.has(c.deco ?? '') &&
       isPlateShape(c.shapeId) &&
       Object.keys(c.adjust ?? {}).every((k) => k === 'adj') &&
-      c.width * c.height >= 0.8 * group.width * group.height,
+      covered(c, group) >= 0.8 * group.width * group.height,
   )
 }
 
@@ -145,7 +155,9 @@ function platesOf(group: CanvasElement): ShapeElement[] {
 export function keepPlateCorners(group: CanvasElement, ctx: WriteCtx): void {
   for (const p of platesOf(group))
     if (!p.plateCorners) {
-      const adj = p.adjust?.adj
+      // as drawn: the renderer and the .glad reader take `adj` up to 50000 (the pill)
+      const raw = p.adjust?.adj
+      const adj = raw === undefined ? undefined : Math.max(0, Math.min(50000, raw))
       const shapeId = p.shapeId as NonNullable<ShapeElement['plateCorners']>['shapeId']
       put(p, { plateCorners: adj === undefined ? { shapeId } : { shapeId, adj } }, ctx)
     }
@@ -160,7 +172,7 @@ export function writePlates(group: CanvasElement, ctx: WriteCtx): void {
   const own = kind ? ctx.style.values.shapes.radii?.[kind] : undefined
   for (const p of platesOf(group)) {
     if (own !== undefined) writeCorners(p, own, ctx)
-    else if (p.plateCorners) {
+    else if (p.plateCorners && !ctx.skip(p, 'adjust')) {
       const { shapeId, adj } = p.plateCorners
       put(p, { shapeId, adjust: adj === undefined ? undefined : { adj } }, ctx)
     }

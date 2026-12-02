@@ -7,6 +7,7 @@
  * matter and fenced YAML or JSON token maps, then Markdown tables and `name: value` lines.
  */
 import { oklchToHex, rgbToHex } from '../core/color'
+import { RADIUS_ROLES, type RadiusRole } from '../items/types'
 
 export type DesignMdColour =
   'bg' | 'surface' | 'text' | 'textMuted' | 'primary' | 'secondary' | 'accent' | 'border'
@@ -27,6 +28,8 @@ export interface DesignMdTheme {
   scale?: Partial<Record<DesignMdLevel, number>>
   /** px; 9999 is "full" */
   radius?: { sm?: number; md?: number; lg?: number }
+  /** px per kind of element (`--radius-card`, `--radius-button`…); 9999 is "full" */
+  radii?: Partial<Record<RadiusRole, number>>
   border?: { width: number; colour?: string }
   /** whether the system draws shadows at all */
   shadow?: boolean
@@ -444,6 +447,7 @@ export function parseDesignMd(text: string): DesignMdTheme {
   const weights: NonNullable<DesignMdTheme['weights']> = {}
   const scale: NonNullable<DesignMdTheme['scale']> = {}
   const radius: NonNullable<DesignMdTheme['radius']> = {}
+  const radii: NonNullable<DesignMdTheme['radii']> = {}
   let border: DesignMdTheme['border']
   let shadow: boolean | undefined
   for (const [n, tier] of tiers.entries()) {
@@ -484,6 +488,12 @@ export function parseDesignMd(text: string): DesignMdTheme {
       }
       if (w.some((x) => ['radius', 'rounded', 'corner', 'corners'].includes(x))) {
         const px = lengthPx(value)
+        // a kind of element's own corner (a GladOffice DESIGN.md's `--radius-button`)
+        const role = RADIUS_ROLES.find((r) => w.includes(r) || w.includes(`${r}s`))
+        if (role) {
+          if (px !== undefined) radii[role] ??= px >= 9999 ? 9999 : px
+          continue
+        }
         const size = w.find((x) =>
           ['sm', 'small', 'md', 'medium', 'lg', 'large', 'full', 'none'].includes(x),
         )
@@ -529,7 +539,7 @@ export function parseDesignMd(text: string): DesignMdTheme {
     ...(has(sides.dark) ? ['dark colours'] : []),
     ...(has(fonts) ? ['fonts'] : []),
     ...(has(scale) ? ['type scale'] : []),
-    ...(has(radius) ? ['corners'] : []),
+    ...(has(radius) || has(radii) ? ['corners'] : []),
     ...(border ? ['border'] : []),
     ...(shadow !== undefined ? ['shadows'] : []),
   ]
@@ -541,6 +551,7 @@ export function parseDesignMd(text: string): DesignMdTheme {
     ...(has(weights) ? { weights } : {}),
     ...(has(scale) ? { scale } : {}),
     ...(has(radius) ? { radius } : {}),
+    ...(has(radii) ? { radii } : {}),
     ...(border ? { border } : {}),
     ...(shadow !== undefined ? { shadow } : {}),
     found,

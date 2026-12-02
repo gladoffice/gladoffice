@@ -77,6 +77,18 @@ it('corners, border and shadows lie over the current shapes', () => {
   expect(shapeValues(parseDesignMd(':root { --color-bg: #fff; }'))).toBeUndefined()
 })
 
+it("a GladOffice DESIGN.md's own corners per kind come back as radii", () => {
+  // Bauhaus exported: medium corners 20 px, square cards, pill buttons
+  const theme = parseDesignMd(
+    ':root { --color-bg: #fff; --radius-sm: 10px; --radius-md: 20px; --radius-lg: 30px; --radius-full: 9999px; --radius-card: 0px; --radius-button: 9999px; }',
+  )
+  expect(theme.radius).toEqual({ sm: 10, md: 20, lg: 30 })
+  expect(theme.radii).toEqual({ card: 0, button: 9999 })
+  const shapes = shapeValues(theme, { radius: 0, mask: 'none', radii: { badge: 0 } })!
+  expect(shapes.radius).toBeCloseTo(20 / 160)
+  expect(shapes.radii).toEqual({ badge: 0, card: 0, button: 0.5 })
+})
+
 it('a document theme has ten colours and two fonts', () => {
   const theme = parseDesignMd(
     ':root { --color-bg: #FFFFFF; --color-surface: #F2F2F2; --color-text: #111111; --color-text-muted: #555555; --color-primary: #2255CC; --color-secondary: #CC2255; --color-accent: #22AA55; --text-h1: 40px; --text-body: 16px; }',
