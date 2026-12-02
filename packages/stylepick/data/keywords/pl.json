@@ -189,6 +189,25 @@
       ],
       "extra": []
     },
+    "academic-paper": {
+      "tr": [
+        "wyśrodkowany blok tytułu",
+        "akapit abstraktu",
+        "numerowane sekcje",
+        "justowanie w dwóch kolumnach",
+        "książkowy krój szeryfowy",
+        "numerowane równania wydzielone",
+        "podpisy rycin",
+        "tabele z trzema liniami",
+        "wykresy o cienkich liniach",
+        "odsyłacze w nawiasach kwadratowych",
+        "wykaz literatury",
+        "materiały konferencyjne",
+        "układ preprintu",
+        "skład matematyczny"
+      ],
+      "extra": []
+    },
     "acheik-weave": {
       "tr": [
         "birmańska tkanina acheik",
@@ -3088,6 +3107,25 @@
       ],
       "extra": []
     },
+    "cutaway-diorama": {
+      "tr": [
+        "blok w przekroju",
+        "warstwy gruntu",
+        "podziemne rury",
+        "miniaturowa scena na wierzchu",
+        "wycięty blok gruntu",
+        "widok z trzech czwartych",
+        "cokół",
+        "unoszący się blok",
+        "łagodny render 3D",
+        "miniaturowy świat",
+        "matowe materiały",
+        "jednolite tło",
+        "nad ziemią i pod nią",
+        "ilustracja przekrojowa"
+      ],
+      "extra": []
+    },
     "cutout-animation": {
       "tr": [
         "animacja wycinankowa",
@@ -3648,6 +3686,25 @@
         "kwadraty płatków złota",
         "czerwień oranż żółć błękit zieleń",
         "gliniane figurki o krągłych ciałach"
+      ],
+      "extra": []
+    },
+    "e-ink": {
+      "tr": [
+        "ekran w bieli papieru",
+        "wyświetlacz w skali szarości",
+        "niski kontrast",
+        "szesnaście odcieni szarości",
+        "powidok",
+        "mignięcie przy odświeżaniu",
+        "brak podświetlenia",
+        "matowy ekran",
+        "czytnik książek",
+        "grafitowy tekst",
+        "dithering uporządkowany",
+        "spokojny układ do czytania",
+        "bez koloru",
+        "tablica z papieru elektronicznego"
       ],
       "extra": []
     },
@@ -6328,6 +6385,25 @@
       ],
       "extra": []
     },
+    "kinetic-type": {
+      "tr": [
+        "typografia w ruchu",
+        "animacja litera po literze",
+        "słowa w rytmie",
+        "teledysk z tekstem piosenki",
+        "sekwencja tytułowa",
+        "rozciągane litery",
+        "obracające się słowa",
+        "wielki gruby krój bezszeryfowy",
+        "typografia warstwowa",
+        "powtórzenia konturów i wypełnień",
+        "zamiana kolorów",
+        "grafika ruchoma",
+        "animowanie tekstu",
+        "projekt z samych liter"
+      ],
+      "extra": []
+    },
     "kintsugi": {
       "tr": [
         "kintsugi",
@@ -6415,6 +6491,25 @@
         "wytarte miętowo-kremowe ściany",
         "kawiarnia z otwartym frontem",
         "poranne światło kawiarni"
+      ],
+      "extra": []
+    },
+    "korean-minimal": {
+      "tr": [
+        "kość słoniowa i odcień owsa",
+        "ciepły szarobeżowy",
+        "drobna rozstrzelona typografia",
+        "bezszeryfowy hangul",
+        "zdjęcia w łagodnym świetle dziennym",
+        "ceramiczna filiżanka",
+        "ściana z tynku",
+        "len",
+        "identyfikacja wizualna kawiarni",
+        "identyfikacja marki kosmetycznej",
+        "spokojny układ",
+        "przygaszony błękit",
+        "rozjaśnione czernie",
+        "szerokie puste marginesy"
       ],
       "extra": []
     },
@@ -8442,6 +8537,25 @@
       ],
       "extra": []
     },
+    "magic-circle": {
+      "tr": [
+        "diagram ezoteryczny",
+        "współśrodkowe okręgi",
+        "wielokąty gwiaździste",
+        "zagnieżdżone trójkąty",
+        "pierścień wymyślonych glifów",
+        "cyrkiel i linijka",
+        "półksiężyce",
+        "linie orbit",
+        "gwiazdozbiory",
+        "linie w kolorze starego złota",
+        "nocnofioletowe tło",
+        "diagram astrologiczny",
+        "księga zaklęć fantasy",
+        "symetryczna pieczęć"
+      ],
+      "extra": []
+    },
     "magic-realism": {
       "tr": [
         "realizm magiczny",
@@ -8605,6 +8719,25 @@
         "monumentalne drewniane bramy",
         "zwietrzały srebrnobrązowy dąb",
         "płaskorzeźbione słupy bramne"
+      ],
+      "extra": []
+    },
+    "marble-gold": {
+      "tr": [
+        "polerowany biały marmur",
+        "szare żyły",
+        "szczotkowane złoto",
+        "cienkie złote linie",
+        "złota intarsja",
+        "luksusowe wnętrze",
+        "hol hotelowy",
+        "marmurowa łazienka",
+        "ekspozycja biżuterii",
+        "flakon perfum",
+        "kontrastowy krój szeryfowy",
+        "miękkie odbicia",
+        "symetryczny układ",
+        "jasno i chłodno"
       ],
       "extra": []
     },
@@ -8817,6 +8950,25 @@
         "pancerz w pasy ostrzegawcze",
         "symbole ostrzegawcze z szablonu",
         "sylwetka robota z niskiej perspektywy"
+      ],
+      "extra": []
+    },
+    "mediterranean-terracotta": {
+      "tr": [
+        "terakotowe donice",
+        "gliniane dachówki",
+        "terakotowe płytki podłogowe",
+        "tynk wapienny",
+        "piasek i ochra",
+        "gałązki oliwne",
+        "cytryny",
+        "rozmaryn",
+        "okiennice w morskim błękicie",
+        "popołudniowe słońce",
+        "ostre cienie",
+        "łuki bielone wapnem",
+        "południowoeuropejski dziedziniec",
+        "rustykalna willa"
       ],
       "extra": []
     },
@@ -9181,6 +9333,25 @@
         "kamień i szkło",
         "relacje między materiałami",
         "rzeźba japońska lat 60."
+      ],
+      "extra": []
+    },
+    "monochrome-ui": {
+      "tr": [
+        "czerń biel i szarość",
+        "brak koloru akcentującego",
+        "cienkie linie 1px",
+        "ścisła siatka",
+        "bloki o odwróconych kolorach",
+        "kwadratowe elementy sterujące",
+        "obrysowane przyciski",
+        "zdjęcia czarno-białe",
+        "kreskowane wykresy",
+        "krój neogroteskowy",
+        "wysoki kontrast",
+        "bezbarwny interfejs",
+        "tryb ciemny i jasny",
+        "minimalistyczny pulpit"
       ],
       "extra": []
     },
@@ -14733,6 +14904,25 @@
       ],
       "extra": []
     },
+    "soft-utility-ui": {
+      "tr": [
+        "białe zaokrąglone karty",
+        "jasnoszare tło",
+        "duże pogrubione liczby",
+        "pierścienie postępu",
+        "przyciski w kształcie kapsuły",
+        "wypełnione ikony w kółkach",
+        "pasek kart",
+        "ekrany aplikacji mobilnej",
+        "aplikacja na co dzień",
+        "aplikacja fitness",
+        "aplikacja bankowa",
+        "śledzenie nawyków",
+        "łagodna geometria bezszeryfowa",
+        "duże pola dotykowe"
+      ],
+      "extra": []
+    },
     "solarpunk": {
       "tr": [
         "solarpunk",
@@ -15570,6 +15760,25 @@
       ],
       "extra": []
     },
+    "terminal-session": {
+      "tr": [
+        "tekst o stałej szerokości znaków",
+        "znak zachęty powłoki",
+        "migający kursor blokowy",
+        "wynik polecenia",
+        "ramki rysowane znakami",
+        "zieleń i bursztyn",
+        "ciemne okno",
+        "efekt pisania",
+        "pasek postępu z bloków",
+        "wiersz stanu",
+        "dokumentacja programistyczna",
+        "omówienie kodu",
+        "tekst w 80 kolumnach",
+        "barwy sygnalizacyjne"
+      ],
+      "extra": []
+    },
     "terrazzo": {
       "tr": [
         "lastryko",
@@ -15764,6 +15973,25 @@
         "grawerowane winiety krajobrazowe",
         "sceny z pasterzami i wsiami",
         "jednobarwny druk na tkaninie"
+      ],
+      "extra": []
+    },
+    "tokyo-night-street": {
+      "tr": [
+        "nocna ulica po deszczu",
+        "odbicia w mokrym asfalcie",
+        "pionowe kasetony świetlne",
+        "czerwone papierowe lampiony",
+        "blask automatu sprzedażowego",
+        "zasłonki w barach",
+        "linie napowietrzne",
+        "wąska uliczka",
+        "izakaya",
+        "głębokie niebieskie cienie",
+        "cyjanowe i bursztynowe światło",
+        "bokeh",
+        "fotografia nocna",
+        "japońskie miasto nocą"
       ],
       "extra": []
     },
@@ -16253,6 +16481,25 @@
         "LucasArts",
         "Sierra On-Line",
         "Monkey Island 2"
+      ],
+      "extra": []
+    },
+    "vhs": {
+      "tr": [
+        "kaseta wideo",
+        "zakłócenia śledzenia taśmy",
+        "rozlewanie kolorów",
+        "przesunięcie chrominancji",
+        "linie skanowania",
+        "rozjaśnione czernie",
+        "ciepłe sprane kolory",
+        "kadr 4:3",
+        "nagranie z ręki",
+        "wskaźniki ekranowe",
+        "symbol odtwarzania",
+        "domowy film z lat 90",
+        "drgania taśmy",
+        "wideo analogowe"
       ],
       "extra": []
     },

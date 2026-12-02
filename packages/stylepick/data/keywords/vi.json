@@ -189,6 +189,25 @@
       ],
       "extra": []
     },
+    "academic-paper": {
+      "tr": [
+        "khối tiêu đề căn giữa",
+        "đoạn tóm tắt",
+        "mục đánh số",
+        "chữ căn đều hai cột",
+        "chữ có chân kiểu sách cổ điển",
+        "phương trình riêng dòng đánh số",
+        "chú thích hình",
+        "bảng ba đường kẻ",
+        "đồ thị nét mảnh",
+        "trích dẫn trong ngoặc vuông",
+        "danh mục tài liệu tham khảo",
+        "kỷ yếu hội nghị",
+        "bố cục bản tiền ấn phẩm",
+        "chế bản công thức toán"
+      ],
+      "extra": []
+    },
     "acheik-weave": {
       "tr": [
         "dệt acheik Myanmar",
@@ -3084,6 +3103,25 @@
       ],
       "extra": []
     },
+    "cutaway-diorama": {
+      "tr": [
+        "khối mặt cắt",
+        "các lớp đất",
+        "ống ngầm",
+        "cảnh thu nhỏ trên khối",
+        "khối đất cắt rời",
+        "góc nhìn ba phần tư",
+        "bệ đỡ",
+        "khối lơ lửng",
+        "bản dựng 3D dịu",
+        "thế giới tí hon",
+        "vật liệu lì",
+        "nền trơn",
+        "trên và dưới mặt đất",
+        "minh họa mặt cắt"
+      ],
+      "extra": []
+    },
     "cutout-animation": {
       "tr": [
         "hoạt hình cắt giấy",
@@ -3644,6 +3682,25 @@
         "ô vuông lá vàng",
         "đỏ cam vàng xanh lam và xanh lá",
         "tượng đất sét thân tròn"
+      ],
+      "extra": []
+    },
+    "e-ink": {
+      "tr": [
+        "màn hình trắng giấy",
+        "màn hình thang xám",
+        "độ tương phản thấp",
+        "mười sáu mức xám",
+        "bóng lưu ảnh",
+        "chớp khi làm mới trang",
+        "không đèn nền",
+        "màn hình lì",
+        "thiết bị đọc",
+        "chữ xám than",
+        "đan hạt theo mẫu",
+        "bố cục đọc tĩnh",
+        "không màu",
+        "biển giấy điện tử"
       ],
       "extra": []
     },
@@ -6319,6 +6376,25 @@
       ],
       "extra": []
     },
+    "kinetic-type": {
+      "tr": [
+        "chữ chuyển động",
+        "chuyển động từng ký tự",
+        "từ chuyển theo nhịp",
+        "video lời bài hát",
+        "chuỗi tựa phim",
+        "chữ kéo giãn",
+        "từ xoay",
+        "chữ không chân lớn đậm",
+        "chữ xếp lớp",
+        "chữ lặp dạng viền và đặc",
+        "đổi màu",
+        "đồ họa chuyển động",
+        "hiệu ứng chữ động",
+        "thiết kế chỉ dùng chữ"
+      ],
+      "extra": []
+    },
     "kintsugi": {
       "tr": [
         "kintsugi",
@@ -6406,6 +6482,25 @@
         "tường bạc màu xanh bạc hà và kem",
         "quán cà phê mở mặt tiền",
         "ánh sáng buổi sáng trong quán"
+      ],
+      "extra": []
+    },
+    "korean-minimal": {
+      "tr": [
+        "trắng ngà và màu yến mạch",
+        "xám be ấm",
+        "chữ nhỏ giãn rộng",
+        "chữ Hangul gothic",
+        "ảnh ánh sáng tự nhiên dịu",
+        "tách gốm",
+        "tường thạch cao",
+        "vải lanh",
+        "nhận diện quán cà phê",
+        "nhận diện mỹ phẩm dưỡng da",
+        "bố cục tĩnh",
+        "xanh lam xám dịu",
+        "nâng vùng đen",
+        "lề trống rộng"
       ],
       "extra": []
     },
@@ -8433,6 +8528,25 @@
       ],
       "extra": []
     },
+    "magic-circle": {
+      "tr": [
+        "sơ đồ huyền học",
+        "vòng tròn đồng tâm",
+        "đa giác hình sao",
+        "tam giác lồng nhau",
+        "vành ký hiệu tự tạo",
+        "compa và thước",
+        "trăng lưỡi liềm",
+        "đường quỹ đạo",
+        "chòm sao",
+        "nét vàng cổ",
+        "nền tím đêm",
+        "bản đồ chiêm tinh",
+        "sách phép kỳ ảo",
+        "ấn chú đối xứng"
+      ],
+      "extra": []
+    },
     "magic-realism": {
       "tr": [
         "hiện thực huyền ảo",
@@ -8596,6 +8710,25 @@
         "cổng gỗ đồ sộ",
         "gỗ sồi phong hóa nâu bạc",
         "trụ cổng chạm nổi"
+      ],
+      "extra": []
+    },
+    "marble-gold": {
+      "tr": [
+        "cẩm thạch trắng đánh bóng",
+        "vân xám",
+        "vàng xước",
+        "đường kẻ vàng mảnh",
+        "dải khảm vàng",
+        "nội thất cao cấp",
+        "sảnh khách sạn",
+        "phòng tắm cẩm thạch",
+        "trưng bày trang sức",
+        "lọ nước hoa",
+        "chữ có chân tương phản cao",
+        "phản chiếu dịu",
+        "bố cục đối xứng",
+        "sáng và mát"
       ],
       "extra": []
     },
@@ -8808,6 +8941,25 @@
         "giáp sọc cảnh báo",
         "ký hiệu cảnh báo phun khuôn",
         "bóng robot từ góc thấp"
+      ],
+      "extra": []
+    },
+    "mediterranean-terracotta": {
+      "tr": [
+        "bình đất nung",
+        "ngói đất sét",
+        "gạch lát nền đất nung",
+        "vữa vôi",
+        "màu cát và vàng đất",
+        "cành ô liu",
+        "chanh",
+        "hương thảo",
+        "cửa chớp xanh biển",
+        "nắng chiều",
+        "bóng rõ nét",
+        "vòm quét vôi trắng",
+        "sân trong Nam Âu",
+        "biệt thự mộc mạc"
       ],
       "extra": []
     },
@@ -9172,6 +9324,25 @@
         "đá và thủy tinh",
         "quan hệ giữa vật liệu",
         "điêu khắc Nhật thập niên 1960"
+      ],
+      "extra": []
+    },
+    "monochrome-ui": {
+      "tr": [
+        "đen trắng và xám",
+        "không màu nhấn",
+        "nét mảnh 1px",
+        "lưới chặt",
+        "khối đảo màu",
+        "điều khiển vuông",
+        "nút có viền",
+        "ảnh đen trắng",
+        "biểu đồ gạch chéo",
+        "chữ neo-grotesque",
+        "độ tương phản cao",
+        "giao diện không màu",
+        "chế độ tối và sáng",
+        "bảng điều khiển tối giản"
       ],
       "extra": []
     },
@@ -14724,6 +14895,25 @@
       ],
       "extra": []
     },
+    "soft-utility-ui": {
+      "tr": [
+        "thẻ trắng bo góc",
+        "nền xám nhạt",
+        "số lớn in đậm",
+        "vòng tiến độ",
+        "nút hình viên thuốc",
+        "biểu tượng tô đặc trong vòng tròn",
+        "thanh tab",
+        "màn hình ứng dụng di động",
+        "ứng dụng hằng ngày",
+        "ứng dụng tập luyện",
+        "ứng dụng ngân hàng",
+        "theo dõi thói quen",
+        "chữ hình học không chân thân thiện",
+        "vùng chạm lớn"
+      ],
+      "extra": []
+    },
     "solarpunk": {
       "tr": [
         "solarpunk",
@@ -15561,6 +15751,25 @@
       ],
       "extra": []
     },
+    "terminal-session": {
+      "tr": [
+        "chữ đơn cách",
+        "dòng nhắc shell",
+        "con trỏ khối nhấp nháy",
+        "kết quả lệnh",
+        "khung vẽ bằng ký tự nét",
+        "xanh lục và hổ phách",
+        "cửa sổ tối",
+        "hiệu ứng gõ chữ",
+        "thanh tiến độ bằng khối",
+        "dòng trạng thái",
+        "tài liệu lập trình",
+        "hướng dẫn đọc mã",
+        "văn bản 80 cột",
+        "màu tín hiệu"
+      ],
+      "extra": []
+    },
     "terrazzo": {
       "tr": [
         "đá mài terrazzo",
@@ -15755,6 +15964,25 @@
         "tiểu cảnh phong cảnh khắc nét",
         "cảnh mục đồng và làng quê",
         "in vải một màu"
+      ],
+      "extra": []
+    },
+    "tokyo-night-street": {
+      "tr": [
+        "phố mưa ban đêm",
+        "phản chiếu trên nhựa đường ướt",
+        "biển hộp đèn dọc",
+        "đèn lồng giấy đỏ",
+        "ánh máy bán hàng tự động",
+        "rèm quán bar",
+        "dây điện trên cao",
+        "hẻm hẹp",
+        "quán izakaya",
+        "bóng xanh lam sâu",
+        "ánh xanh lơ và hổ phách",
+        "bokeh",
+        "nhiếp ảnh đêm",
+        "thành phố Nhật Bản về đêm"
       ],
       "extra": []
     },
@@ -16244,6 +16472,25 @@
         "LucasArts",
         "Sierra On-Line",
         "Monkey Island 2"
+      ],
+      "extra": []
+    },
+    "vhs": {
+      "tr": [
+        "băng video",
+        "nhiễu lệch dò",
+        "lem màu",
+        "lệch sắc độ",
+        "đường quét",
+        "nâng vùng đen",
+        "sắc ấm bạc màu",
+        "khung 4:3",
+        "cảnh quay cầm tay",
+        "hiển thị trên màn hình",
+        "biểu tượng phát",
+        "phim gia đình thập niên 1990",
+        "rung hình do băng",
+        "video analog"
       ],
       "extra": []
     },

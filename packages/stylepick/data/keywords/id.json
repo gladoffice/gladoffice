@@ -189,6 +189,27 @@
       ],
       "extra": []
     },
+    "academic-paper": {
+      "tr": [
+        "blok judul di tengah",
+        "paragraf abstrak",
+        "bagian bernomor",
+        "teks dua kolom rata kiri-kanan",
+        "serif buku klasik",
+        "persamaan terpisah bernomor",
+        "keterangan gambar",
+        "tabel tiga garis",
+        "grafik bergaris tipis",
+        "kutipan dalam kurung siku",
+        "daftar pustaka",
+        "prosiding konferensi",
+        "tata letak naskah praterbit",
+        "tata huruf matematika"
+      ],
+      "extra": [
+        "format jurnal akademik"
+      ]
+    },
     "acheik-weave": {
       "tr": [
         "tenun acheik Myanmar",
@@ -3082,6 +3103,27 @@
       ],
       "extra": []
     },
+    "cutaway-diorama": {
+      "tr": [
+        "blok penampang",
+        "lapisan tanah",
+        "pipa bawah tanah",
+        "adegan miniatur di atas",
+        "lempengan tanah terpotong",
+        "sudut pandang tiga perempat",
+        "landasan tipis",
+        "blok melayang",
+        "render 3D lembut",
+        "dunia miniatur",
+        "bahan dof",
+        "latar polos",
+        "atas dan bawah tanah",
+        "ilustrasi penampang"
+      ],
+      "extra": [
+        "diorama tanah dan akar"
+      ]
+    },
     "cutout-animation": {
       "tr": [
         "animasi guntingan",
@@ -3644,6 +3686,27 @@
         "figur tanah liat bertubuh bulat"
       ],
       "extra": []
+    },
+    "e-ink": {
+      "tr": [
+        "layar putih kertas",
+        "layar skala abu-abu",
+        "kontras rendah",
+        "enam belas tingkat abu-abu",
+        "bayang-bayang gambar",
+        "kilatan pergantian halaman",
+        "tanpa lampu latar",
+        "layar dof",
+        "alat baca elektronik",
+        "teks warna arang",
+        "dithering teratur",
+        "tata letak bacaan tenang",
+        "tanpa warna",
+        "papan kertas digital"
+      ],
+      "extra": [
+        "tampilan e-paper"
+      ]
     },
     "early-raytrace": {
       "tr": [
@@ -6315,6 +6378,27 @@
       ],
       "extra": []
     },
+    "kinetic-type": {
+      "tr": [
+        "tipografi bergerak",
+        "animasi huruf satu per satu",
+        "kata mengikuti ketukan",
+        "video lirik",
+        "sekuens judul",
+        "huruf meregang",
+        "kata berputar",
+        "sans-serif besar tebal",
+        "huruf bertumpuk",
+        "pengulangan huruf berbingkai dan terisi",
+        "pergantian warna",
+        "grafis gerak",
+        "animasi teks",
+        "desain dari teks saja"
+      ],
+      "extra": [
+        "huruf berirama"
+      ]
+    },
     "kintsugi": {
       "tr": [
         "kintsugi",
@@ -6404,6 +6488,27 @@
         "cahaya pagi kafe"
       ],
       "extra": []
+    },
+    "korean-minimal": {
+      "tr": [
+        "gading dan krem oat",
+        "abu-abu beige hangat",
+        "huruf kecil berjarak lebar",
+        "gothic Hangul",
+        "foto cahaya siang lembut",
+        "cangkir keramik",
+        "dinding plester",
+        "linen",
+        "identitas merek kafe",
+        "identitas merek perawatan kulit",
+        "tata letak tenang",
+        "biru kelabu redup",
+        "hitam yang dilunakkan",
+        "margin kosong lebar"
+      ],
+      "extra": [
+        "desain kafe Korea"
+      ]
     },
     "korhogo-cloth": {
       "tr": [
@@ -8427,6 +8532,27 @@
       ],
       "extra": []
     },
+    "magic-circle": {
+      "tr": [
+        "diagram esoterik",
+        "lingkaran konsentris",
+        "poligon bintang",
+        "segitiga bersarang",
+        "cincin lambang rekaan",
+        "jangka dan penggaris",
+        "bulan sabit",
+        "garis orbit",
+        "rasi bintang",
+        "garis emas antik",
+        "latar ungu malam",
+        "bagan astrologi",
+        "buku mantra fantasi",
+        "segel simetris"
+      ],
+      "extra": [
+        "garis geometri ritual fiksi"
+      ]
+    },
     "magic-realism": {
       "tr": [
         "realisme magis",
@@ -8592,6 +8718,27 @@
         "pilar gerbang ukiran relief"
       ],
       "extra": []
+    },
+    "marble-gold": {
+      "tr": [
+        "marmer putih poles",
+        "urat abu-abu",
+        "emas bertekstur sikat",
+        "garis emas tipis",
+        "tatah emas",
+        "interior mewah",
+        "lobi hotel",
+        "kamar mandi marmer",
+        "pajangan perhiasan",
+        "botol parfum",
+        "serif kontras tinggi",
+        "pantulan lembut",
+        "tata letak simetris",
+        "terang bernuansa sejuk"
+      ],
+      "extra": [
+        "bingkai emas tipis"
+      ]
     },
     "marker-sketch": {
       "tr": [
@@ -8804,6 +8951,27 @@
         "siluet robot dari sudut rendah"
       ],
       "extra": []
+    },
+    "mediterranean-terracotta": {
+      "tr": [
+        "pot terakota",
+        "genting tanah liat",
+        "ubin lantai terakota",
+        "plester kapur",
+        "warna pasir dan oker",
+        "ranting zaitun",
+        "lemon",
+        "rosemary",
+        "penutup jendela biru laut",
+        "sinar matahari sore",
+        "bayangan tegas",
+        "lengkung bercat putih",
+        "halaman Eropa selatan",
+        "vila pedesaan"
+      ],
+      "extra": [
+        "teras terakota"
+      ]
     },
     "memphis": {
       "tr": [
@@ -9168,6 +9336,27 @@
         "patung Jepang 1960-an"
       ],
       "extra": []
+    },
+    "monochrome-ui": {
+      "tr": [
+        "hitam putih dan abu-abu",
+        "tanpa warna aksen",
+        "garis halus 1px",
+        "kisi ketat",
+        "blok hitam berhuruf putih",
+        "kontrol persegi",
+        "tombol berbingkai",
+        "foto hitam putih",
+        "grafik berarsir",
+        "huruf neo-grotesk",
+        "kontras tinggi",
+        "antarmuka tanpa warna",
+        "mode terang dan gelap",
+        "dasbor minimalis"
+      ],
+      "extra": [
+        "UI hitam putih minimalis"
+      ]
     },
     "monoline": {
       "tr": [
@@ -14721,6 +14910,27 @@
       ],
       "extra": []
     },
+    "soft-utility-ui": {
+      "tr": [
+        "kartu putih membulat",
+        "kanvas abu-abu muda",
+        "angka besar tebal",
+        "cincin kemajuan",
+        "tombol kapsul",
+        "ikon terisi dalam lingkaran",
+        "bilah tab",
+        "layar aplikasi seluler",
+        "aplikasi sehari-hari",
+        "aplikasi kebugaran",
+        "aplikasi perbankan",
+        "pelacak kebiasaan",
+        "sans-serif geometris yang ramah",
+        "area ketuk besar"
+      ],
+      "extra": [
+        "antarmuka kartu putih"
+      ]
+    },
     "solarpunk": {
       "tr": [
         "solarpunk",
@@ -15558,6 +15768,27 @@
       ],
       "extra": []
     },
+    "terminal-session": {
+      "tr": [
+        "teks lebar tetap",
+        "prompt shell",
+        "kursor blok berkedip",
+        "keluaran perintah",
+        "panel karakter garis kotak",
+        "hijau dan ambar",
+        "jendela gelap",
+        "efek mengetik",
+        "bilah kemajuan dari blok",
+        "baris status",
+        "dokumentasi pengembang",
+        "panduan langkah kode",
+        "teks 80 kolom",
+        "warna penanda"
+      ],
+      "extra": [
+        "layout terminal"
+      ]
+    },
     "terrazzo": {
       "tr": [
         "teraso",
@@ -15754,6 +15985,27 @@
         "cetak tekstil satu warna"
       ],
       "extra": []
+    },
+    "tokyo-night-street": {
+      "tr": [
+        "jalan malam berhujan",
+        "pantulan aspal basah",
+        "papan lampu vertikal",
+        "lentera kertas merah",
+        "cahaya mesin penjual otomatis",
+        "tirai bar",
+        "kabel di atas jalan",
+        "gang sempit",
+        "izakaya",
+        "bayangan biru tua",
+        "cahaya sian dan ambar",
+        "bokeh",
+        "fotografi malam",
+        "kota Jepang pada malam hari"
+      ],
+      "extra": [
+        "jalanan basah Tokyo"
+      ]
     },
     "tonalism": {
       "tr": [
@@ -16243,6 +16495,27 @@
         "Monkey Island 2"
       ],
       "extra": []
+    },
+    "vhs": {
+      "tr": [
+        "kaset video",
+        "derau tracking pita",
+        "warna merembet",
+        "pergeseran kroma",
+        "garis pindai",
+        "hitam yang dilunakkan",
+        "warna hangat pudar",
+        "bingkai 4:3",
+        "rekaman kamera genggam",
+        "tampilan teks pada layar",
+        "simbol putar",
+        "video rumahan 1990-an",
+        "goyangan pita",
+        "video analog"
+      ],
+      "extra": [
+        "efek kaset VHS"
+      ]
     },
     "victorian": {
       "tr": [

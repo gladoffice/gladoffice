@@ -49277,6 +49277,7 @@
     "id": "korean-minimal",
     "family": "world-contemporary",
     "name": {
+      "zh": "韩式极简",
       "en": "Korean minimal"
     },
     "core": false,
@@ -49323,6 +49324,7 @@
     "id": "e-ink",
     "family": "digital",
     "name": {
+      "zh": "电子墨水屏",
       "en": "E-ink screen"
     },
     "core": false,
@@ -49367,6 +49369,7 @@
     "id": "vhs",
     "family": "photo",
     "name": {
+      "zh": "VHS家庭录像",
       "en": "VHS home video"
     },
     "core": false,
@@ -49409,6 +49412,7 @@
     "id": "tokyo-night-street",
     "family": "east-asian",
     "name": {
+      "zh": "东京夜街",
       "en": "Tokyo night street"
     },
     "core": false,
@@ -49454,6 +49458,7 @@
     "id": "terminal-session",
     "family": "digital",
     "name": {
+      "zh": "终端会话",
       "en": "Terminal session"
     },
     "core": false,
@@ -49497,6 +49502,7 @@
     "id": "marble-gold",
     "family": "design",
     "name": {
+      "zh": "白大理石配金色",
       "en": "White marble and gold"
     },
     "core": false,
@@ -49540,6 +49546,7 @@
     "id": "kinetic-type",
     "family": "design",
     "name": {
+      "zh": "动态字体排版",
       "en": "Kinetic typography"
     },
     "core": false,
@@ -49586,6 +49593,7 @@
     "id": "soft-utility-ui",
     "family": "design",
     "name": {
+      "zh": "柔和实用界面",
       "en": "Soft utility UI"
     },
     "core": false,
@@ -49627,6 +49635,7 @@
     "id": "monochrome-ui",
     "family": "design",
     "name": {
+      "zh": "黑白界面",
       "en": "Monochrome UI"
     },
     "core": false,
@@ -49670,6 +49679,7 @@
     "id": "academic-paper",
     "family": "print",
     "name": {
+      "zh": "学术论文排版",
       "en": "Typeset academic paper"
     },
     "core": false,
@@ -49716,6 +49726,7 @@
     "id": "magic-circle",
     "family": "genre",
     "name": {
+      "zh": "魔法阵几何",
       "en": "Magic circle geometry"
     },
     "core": false,
@@ -49758,6 +49769,7 @@
     "id": "mediterranean-terracotta",
     "family": "world-contemporary",
     "name": {
+      "zh": "地中海赤陶",
       "en": "Mediterranean terracotta"
     },
     "core": false,
@@ -49803,6 +49815,7 @@
     "id": "cutaway-diorama",
     "family": "digital",
     "name": {
+      "zh": "剖面微缩场景",
       "en": "Cut-away diorama"
     },
     "core": false,
