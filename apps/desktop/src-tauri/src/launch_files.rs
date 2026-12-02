@@ -1,9 +1,29 @@
 // SPDX-License-Identifier: Apache-2.0
+//! Files and document folders the system hands to the app (docs/spec/desktop.md, Opening a
+//! file from the system): launch arguments, a second launch's arguments and the macOS open
+//! event.
+use serde::Serialize;
 use std::path::{Path, PathBuf};
 
-/// Keep only arguments that name existing files. Relative
+/// The folder forms of the package formats (gladdoc.md, Folder form; `src-tauri/Info.plist`).
+pub const DOCUMENT_FOLDER_EXTENSIONS: [&str; 3] = ["glad", "gladdoc", "gladsheet"];
+
+/// One file or document folder to open, as the page receives it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct Opened {
+    pub path: String,
+    pub folder: bool,
+}
+
+impl Opened {
+    pub fn file(path: impl Into<String>) -> Self {
+        Self { path: path.into(), folder: false }
+    }
+}
+
+/// Keep only arguments that name existing files or document folders. Relative
 /// arguments resolve against `cwd`, the directory of the instance that got them.
-pub fn openable_paths<I: IntoIterator<Item = String>>(args: I, cwd: &Path) -> Vec<String> {
+pub fn openable_paths<I: IntoIterator<Item = String>>(args: I, cwd: &Path) -> Vec<Opened> {
     openable_files(
         args.into_iter()
             .skip(1)
@@ -13,25 +33,46 @@ pub fn openable_paths<I: IntoIterator<Item = String>>(args: I, cwd: &Path) -> Ve
 }
 
 /// Keep existing files the user hands over, including source code and extensionless
-/// text. The shell chooses an editor from the name and bytes or reports an error.
-pub fn openable_files<I: IntoIterator<Item = PathBuf>>(paths: I) -> Vec<String> {
+/// text (the shell chooses an editor from the name and bytes or reports an error), and
+/// document folders, without a trailing separator.
+pub fn openable_files<I: IntoIterator<Item = PathBuf>>(paths: I) -> Vec<Opened> {
     paths
         .into_iter()
-        .filter(|path| path.is_file())
-        .filter_map(|path| path.into_os_string().into_string().ok())
+        .filter_map(|path| {
+            let folder = is_document_folder(&path);
+            if !folder && !path.is_file() {
+                return None;
+            }
+            // components() drops a trailing separator, which macOS gives a folder's URL
+            let path = if folder { path.components().collect() } else { path };
+            let path = path.into_os_string().into_string().ok()?;
+            Some(Opened { path, folder })
+        })
         .collect()
+}
+
+fn is_document_folder(path: &Path) -> bool {
+    path.is_dir()
+        && path
+            .extension()
+            .and_then(|extension| extension.to_str())
+            .is_some_and(|extension| {
+                DOCUMENT_FOLDER_EXTENSIONS
+                    .iter()
+                    .any(|known| known.eq_ignore_ascii_case(extension))
+            })
 }
 
 /// Files handed to the app, held only until the page asks for them.
 #[derive(Default)]
 pub struct LaunchQueue {
     ready: bool,
-    pending: Vec<String>,
+    pending: Vec<Opened>,
 }
 
 impl LaunchQueue {
     /// Queue the files while no page listens; otherwise return them to emit.
-    pub fn deliver(&mut self, files: Vec<String>) -> Option<Vec<String>> {
+    pub fn deliver(&mut self, files: Vec<Opened>) -> Option<Vec<Opened>> {
         if self.ready {
             return Some(files);
         }
@@ -40,7 +81,7 @@ impl LaunchQueue {
     }
 
     /// The page has registered its listener: hand over the queue, then emit.
-    pub fn drain(&mut self) -> Vec<String> {
+    pub fn drain(&mut self) -> Vec<Opened> {
         self.ready = true;
         std::mem::take(&mut self.pending)
     }
@@ -79,6 +120,98 @@ mod tests {
             let _ = std::fs::remove_dir_all(&self.0);
         }
     }
+    impl Scratch {
+        /// A document folder holding a `mimetype` entry, as a package folder does.
+        fn folder(&self, name: &str) -> String {
+            let path = self.0.join(name);
+            std::fs::create_dir(&path).unwrap();
+            std::fs::write(path.join("mimetype"), b"application/vnd.gladoffice.document+zip").unwrap();
+            path.to_string_lossy().into_owned()
+        }
+    }
+    impl From<&str> for Opened {
+        fn from(path: &str) -> Self {
+            Opened::file(path)
+        }
+    }
+
+    fn files_of(paths: Vec<String>) -> Vec<Opened> {
+        paths.into_iter().map(Opened::file).collect()
+    }
+
+    fn folder(path: &str) -> Opened {
+        Opened { path: path.to_string(), folder: true }
+    }
+
+    #[test]
+    fn document_folders_given_at_launch_open_as_folders() {
+        let scratch = Scratch::new();
+        let docx = scratch.file("report.docx");
+        let gladdoc = scratch.folder("report.gladdoc");
+        let gladsheet = scratch.folder("Budget.GLADSHEET");
+        let glad = scratch.folder("poster.glad");
+        let zipped = scratch.file("notes.gladdoc");
+        let args = vec![
+            "gladoffice".to_string(),
+            docx.clone(),
+            gladdoc.clone(),
+            // a relative folder, as a terminal gives it
+            "Budget.GLADSHEET".to_string(),
+            glad.clone(),
+            zipped.clone(),
+        ];
+        assert_eq!(
+            openable_paths(args, &scratch.0),
+            vec![
+                Opened::file(docx),
+                folder(&gladdoc),
+                folder(&gladsheet),
+                folder(&glad),
+                Opened::file(zipped)
+            ]
+        );
+    }
+
+    #[test]
+    fn the_system_open_event_hands_over_document_folders_without_a_trailing_separator() {
+        let scratch = Scratch::new();
+        let gladdoc = scratch.folder("report.gladdoc");
+        let mut slashed = gladdoc.clone();
+        slashed.push(std::path::MAIN_SEPARATOR);
+        assert_eq!(openable_files([PathBuf::from(&slashed)]), vec![folder(&gladdoc)]);
+    }
+
+    #[test]
+    fn other_folders_stay_dropped_while_document_folders_pass() {
+        let scratch = Scratch::new();
+        let plain = scratch.0.join("photos");
+        std::fs::create_dir(&plain).unwrap();
+        let music = scratch.0.join("song.gladmusic");
+        std::fs::create_dir(&music).unwrap();
+        let gladdoc = scratch.folder("report.gladdoc");
+        let opened = openable_files([plain, music, scratch.0.join("missing.gladdoc"), PathBuf::from(&gladdoc)]);
+        assert_eq!(opened, vec![folder(&gladdoc)]);
+    }
+
+    #[test]
+    fn launch_and_running_instance_deliveries_carry_the_folder_flag() {
+        let scratch = Scratch::new();
+        let gladdoc = scratch.folder("report.gladdoc");
+        let docx = scratch.file("report.docx");
+        let args = vec!["gladoffice".to_string(), gladdoc.clone(), docx.clone()];
+        let mut queue = LaunchQueue::default();
+        // started for them: queued until the page asks
+        assert_eq!(queue.deliver(openable_paths(args.clone(), &scratch.0)), None);
+        let drained = queue.drain();
+        assert_eq!(drained, vec![folder(&gladdoc), Opened::file(docx.clone())]);
+        // already running: a second launch's arguments are emitted at once
+        assert_eq!(queue.deliver(openable_paths(args, &scratch.0)), Some(drained.clone()));
+        let payload = serde_json::to_value(&drained).unwrap();
+        assert_eq!(
+            payload,
+            serde_json::json!([{ "path": gladdoc, "folder": true }, { "path": docx, "folder": false }])
+        );
+    }
 
     #[test]
     fn accepts_every_advertised_spreadsheet_extension_and_case_variant() {
@@ -91,7 +224,7 @@ mod tests {
         .map(|extension| scratch.file(&format!("report.{extension}")))
         .collect();
         let args = std::iter::once("gladoffice".to_string()).chain(files.iter().cloned());
-        assert_eq!(openable_paths(args, &scratch.0), files);
+        assert_eq!(openable_paths(args, &scratch.0), files_of(files));
     }
 
     #[test]
@@ -104,7 +237,7 @@ mod tests {
         .map(|extension| scratch.file(&format!("document.{extension}")))
         .collect();
         let args = std::iter::once("gladoffice".to_string()).chain(files.iter().cloned());
-        assert_eq!(openable_paths(args, &scratch.0), files);
+        assert_eq!(openable_paths(args, &scratch.0), files_of(files));
     }
 
     #[test]
@@ -118,7 +251,7 @@ mod tests {
         .map(|extension| scratch.file(&format!("document.{extension}")))
         .collect();
         let args = std::iter::once("gladoffice".to_string()).chain(files.iter().cloned());
-        assert_eq!(openable_paths(args, &scratch.0), files);
+        assert_eq!(openable_paths(args, &scratch.0), files_of(files));
     }
 
     #[test]
@@ -136,7 +269,7 @@ mod tests {
             directory.to_string_lossy().into_owned(),
             docx.clone(),
         ];
-        assert_eq!(openable_paths(args, &scratch.0), vec![unsupported, docx]);
+        assert_eq!(openable_paths(args, &scratch.0), files_of(vec![unsupported, docx]));
     }
 
     #[test]
@@ -152,7 +285,7 @@ mod tests {
             directory,
             PathBuf::from(&docx),
         ];
-        assert_eq!(openable_files(opened), vec![unsupported, docx]);
+        assert_eq!(openable_files(opened), files_of(vec![unsupported, docx]));
     }
 
     #[test]
@@ -164,7 +297,7 @@ mod tests {
             "report.docx".to_string(),
             "missing.docx".to_string(),
         ];
-        assert_eq!(openable_paths(args.clone(), &scratch.0), vec![absolute]);
+        assert_eq!(openable_paths(args.clone(), &scratch.0), files_of(vec![absolute]));
         let elsewhere = Scratch::new();
         assert!(openable_paths(args, &elsewhere.0).is_empty());
     }
@@ -180,8 +313,8 @@ mod tests {
         let launched = openable_paths(args, &scratch.0);
         let mut queue = LaunchQueue::default();
         assert_eq!(queue.deliver(opened), None);
-        assert_eq!(queue.drain(), files);
-        assert_eq!(queue.deliver(launched), Some(files));
+        assert_eq!(queue.drain(), files_of(files.clone()));
+        assert_eq!(queue.deliver(launched), Some(files_of(files)));
     }
 
     #[test]
@@ -189,8 +322,8 @@ mod tests {
         let mut queue = LaunchQueue::default();
         assert_eq!(queue.deliver(vec!["a".into()]), None);
         assert_eq!(queue.deliver(vec!["b".into()]), None);
-        assert_eq!(queue.drain(), vec!["a".to_string(), "b".to_string()]);
-        assert_eq!(queue.deliver(vec!["c".into()]), Some(vec!["c".to_string()]));
+        assert_eq!(queue.drain(), vec![Opened::from("a"), Opened::from("b")]);
+        assert_eq!(queue.deliver(vec!["c".into()]), Some(vec![Opened::from("c")]));
         assert!(queue.drain().is_empty());
     }
 
@@ -202,6 +335,6 @@ mod tests {
         assert!(queue.deliver(vec!["b".into()]).is_some());
         queue.page_loading();
         assert_eq!(queue.deliver(vec!["c".into()]), None);
-        assert_eq!(queue.drain(), vec!["c".to_string()]);
+        assert_eq!(queue.drain(), vec![Opened::from("c")]);
     }
 }

@@ -247,9 +247,10 @@ The dialog of version-history.md, with its versions read from git:
   Recent files, as today (gladdoc.md, Folder form), on every system.
 - **macOS** registers `.glad`, `.gladdoc` and `.gladsheet` as document bundles: each type's
   exported declaration conforms to `com.apple.package` (`src-tauri/Info.plist`, which Tauri
-  merges into the app's), so Finder shows such a folder as one document. Opening one by a
-  double-click comes with the file associations (owner answer 6). Windows and Linux have no
-  bundles: the folder opens from the app.
+  merges into the app's), so Finder shows such a folder as one document. A double-click opens
+  one through the file associations (owner answer 6; desktop.md, File associations): the
+  open event hands it over as a document folder. Windows and Linux have no bundles: the
+  folder opens from the app, or from its path on the command line.
 - **Export as single file**: Save As › the ZIP type of the format ("GladOffice document
   (.gladdoc)", not the folder type) writes the packed file (`packPackage`); it is a copy and
   makes no commit, and the tab stays on its folder.

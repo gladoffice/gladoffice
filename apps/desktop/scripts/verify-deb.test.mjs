@@ -20,20 +20,11 @@ import { readSources } from './preflight.mjs'
 import { debianVersion } from './deb-version.mjs'
 
 const config = readSources().config
-const mimeDefinition = `<!-- SPDX-License-Identifier: Apache-2.0 -->
-<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/vnd.gladoffice.design+zip">
-    <comment>GladOffice document</comment>
-    <sub-class-of type="application/zip"/>
-    <magic priority="70">
-      <match type="string" offset="0" value="PK\\003\\004">
-        <match type="string" offset="30" value="mimetypeapplication/vnd.gladoffice.design+zip"/>
-      </match>
-    </magic>
-    <glob pattern="*.glad"/>
-  </mime-type>
-</mime-info>
-`
+// the package-owned definitions (file-associations.test.mjs checks what they declare)
+const mimeDefinition = readFileSync(
+  new URL('../src-tauri/resources/gladoffice.xml', import.meta.url),
+  'utf8',
+)
 const licenseFiles = Object.fromEntries(
   [
     'LICENSE',
@@ -277,28 +268,26 @@ test(
     const directory = mkdtempSync(join(tmpdir(), 'gladoffice-mime-source-'))
     try {
       mkdirSync(join(directory, 'packages'))
-      const source = readFileSync(new URL('../src-tauri/resources/gladoffice.xml', import.meta.url))
-      assert.equal(source.toString(), mimeDefinition)
-      writeFileSync(join(directory, 'packages/gladoffice.xml'), source)
+      writeFileSync(join(directory, 'packages/gladoffice.xml'), mimeDefinition)
       const result = spawnSync('update-mime-database', [directory], {
         encoding: 'utf8',
         timeout: 10000,
       })
       assert.equal(result.status, 0, result.stderr)
-      assert.match(
-        readFileSync(join(directory, 'globs2'), 'utf8'),
-        /^50:application\/vnd\.gladoffice\.design\+zip:\*\.glad$/m,
-      )
-      assert.match(
-        readFileSync(join(directory, 'subclasses'), 'utf8'),
-        /^application\/vnd\.gladoffice\.design\+zip application\/zip$/m,
-      )
-      // a .glad without its name is still one: the stored mimetype first (design.md, The .glad file)
-      assert.ok(
-        readFileSync(join(directory, 'magic')).includes(
-          'mimetypeapplication/vnd.gladoffice.design+zip',
-        ),
-      )
+      const globs = readFileSync(join(directory, 'globs2'), 'utf8')
+      const subclasses = readFileSync(join(directory, 'subclasses'), 'utf8')
+      const magic = readFileSync(join(directory, 'magic'))
+      for (const [type, ext, parent] of [
+        ['application/vnd.gladoffice.design+zip', 'glad', 'application/zip'],
+        ['application/vnd.gladoffice.document+zip', 'gladdoc', 'application/zip'],
+        ['application/vnd.gladoffice.spreadsheet+zip', 'gladsheet', 'application/zip'],
+        ['application/vnd.gladoffice.music+json', 'gladmusic', 'application/json'],
+      ]) {
+        assert.ok(globs.split('\n').includes(`50:${type}:*.${ext}`), ext)
+        assert.ok(subclasses.split('\n').includes(`${type} ${parent}`), ext)
+        // a package without its name is still one: the stored mimetype first (gladdoc.md, The ZIP form)
+        if (parent === 'application/zip') assert.ok(magic.includes(`mimetype${type}`), ext)
+      }
     } finally {
       rmSync(directory, { recursive: true, force: true })
     }
