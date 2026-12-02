@@ -203,6 +203,11 @@ function scanParts(bytes: Uint8Array): ScannedPart[] {
     })
     pos = nameStart + nameLen + extraLen + commentLen
   }
+  // JSZip reads central records while their signature matches, whatever the count says:
+  // a record past the count would reach it unchecked.
+  if (pos + 4 <= bytes.byteLength && at(pos, 4) === CENTRAL_SIG) {
+    throw new Error('zip: central directory holds more entries than it counts')
+  }
   // The local header's own lengths win: they may differ from the central copy.
   for (const part of parts) {
     if (part.dataStart + 30 > bytes.byteLength || at(part.dataStart, 4) !== LOCAL_SIG) {

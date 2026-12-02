@@ -21,7 +21,7 @@ import {
   resolveOutput,
   writeChecked,
 } from '../fs'
-import { writePackageFolder } from '../package-folder'
+import { GLAD_LIMITS, writePackageFolder } from '../package-folder'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 
@@ -90,7 +90,7 @@ export async function unpack(
       undefined,
       { reason: 'output_exists', suggestion: 'choose a new folder' },
     )
-  await writePackageFolder(output, entries)
+  await writePackageFolder(output, entries, GLAD_LIMITS)
   return {
     summary: `${update ? 'updated' : 'unpacked into'} ${basename(output)} (${doc.pages.length} page(s))`,
     outputPath: output,

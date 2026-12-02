@@ -19,6 +19,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, extname, join, sep } from 'node:path'
 import { keepLineEnds } from '@gladoffice/platform/package-folder'
+import { DEFAULT_ZIP_LIMITS, type ZipLimits } from '@gladoffice/zip-gate'
 import { assertNotOpen } from './open-files'
 import { readInput, realizedPath, writeChecked, writeOutput } from './fs'
 import { CliError, EXIT } from './result'
@@ -29,6 +30,13 @@ type PackageEntries = Map<string, Uint8Array>
 
 /** At most this many entries in a folder read, the Office packages' part ceiling. */
 const MAX_ENTRIES = 10_000
+
+/** A `.glad` package's ZIP limits (`@gladoffice/platform/package-folder`, docs/spec/quality.md). */
+export const GLAD_LIMITS: ZipLimits = {
+  maxParts: 20_000,
+  maxPartBytes: 1024 ** 3,
+  maxTotalBytes: 2 * 1024 ** 3,
+}
 
 const hidden = (name: string) => name.startsWith('.')
 
@@ -58,16 +66,61 @@ function walk(dir: string, prefix: string, found: string[]): void {
   }
 }
 
-/** The entries of a package folder, sorted by path. */
-export function readPackageFolder(dir: string): PackageEntries {
+/**
+ * The entries of a package folder, sorted by path. Its files are held to the limits of the
+ * package's ZIP form (`limits`, the size on disk) before any is read, so an unrelated backup
+ * left in the folder is refused rather than read whole.
+ */
+export function readPackageFolder(
+  dir: string,
+  limits: ZipLimits = DEFAULT_ZIP_LIMITS,
+): PackageEntries {
   const names: string[] = []
   walk(dir, '', names)
+  const tooBig = (what: string) =>
+    new CliError(EXIT.conversion, `${dir}: ${what}, not a package folder`, undefined, {
+      reason: 'invalid_file',
+    })
+  if (names.length > limits.maxParts) throw tooBig(`more than ${limits.maxParts} files`)
+  let total = 0
+  for (const name of names) {
+    const size = statSync(join(dir, ...name.split('/'))).size
+    total += size
+    if (size > limits.maxPartBytes)
+      throw tooBig(`${name} is ${size} bytes (limit ${limits.maxPartBytes} a file)`)
+    if (total > limits.maxTotalBytes)
+      throw tooBig(`its files are over ${limits.maxTotalBytes} bytes in all`)
+  }
   const entries: PackageEntries = new Map()
   for (const name of names.sort()) {
     const buf = readFileSync(join(dir, ...name.split('/')))
     entries.set(name, new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength))
   }
   return entries
+}
+
+/**
+ * Refuse to write `name` when a folder on its way inside `dir`, or the file itself, is a link:
+ * the write would land outside the package and past GLADOFFICE_ALLOWED_ROOTS, which were
+ * checked for `dir` alone.
+ */
+function assertNoLink(dir: string, name: string): void {
+  let path = dir
+  for (const part of name.split('/')) {
+    path = join(path, part)
+    // nothing there yet: nor below it
+    const stat = lstatSync(path, { throwIfNoEntry: false })
+    if (!stat) return
+    if (stat.isSymbolicLink())
+      throw new CliError(
+        EXIT.file,
+        `${path} is a link: the package is not written through it`,
+        undefined,
+        {
+          reason: 'invalid_file',
+        },
+      )
+  }
 }
 
 /** Remove `dir` and its parents up to `root` while they are empty. */
@@ -88,6 +141,7 @@ function pruneEmpty(dir: string, root: string): void {
 export async function writePackageFolder(
   dir: string,
   entries: PackageEntries,
+  limits: ZipLimits = DEFAULT_ZIP_LIMITS,
 ): Promise<{ written: string[]; removed: string[] }> {
   for (const name of entries.keys()) assertEntryPath(name)
   await assertNotOpen(realizedPath(dir))
@@ -97,7 +151,8 @@ export async function writePackageFolder(
       suggestion: 'write the ZIP form to a file, or choose a folder path',
     })
   mkdirSync(dir, { recursive: true })
-  const old = readPackageFolder(dir)
+  for (const name of entries.keys()) assertNoLink(dir, name)
+  const old = readPackageFolder(dir, limits)
   const written: string[] = []
   const removed: string[] = []
   for (const [name, bytes] of entries) {

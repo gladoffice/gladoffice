@@ -121,6 +121,22 @@ describe('assertZipInflatesWithinLimits', () => {
     )
   })
 
+  it('refuses a central directory that holds more records than its count', async () => {
+    // JSZip reads central records while their signature matches, whatever the count says,
+    // so a record past the count would reach the engine unchecked.
+    const zip = new JSZip()
+    zip.file('a.txt', 'honest')
+    zip.file(NAME, Buffer.alloc(1024 * KB))
+    const bytes = (await zip.generateAsync({ type: 'nodebuffer' })) as Buffer
+    bytes.writeUInt32LE(300, bytes.lastIndexOf(Buffer.from(NAME)) - 46 + 24)
+    const eocd = bytes.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]))
+    bytes.writeUInt16LE(1, eocd + 8)
+    bytes.writeUInt16LE(1, eocd + 10)
+    const loaded = await JSZip.loadAsync(bytes)
+    expect(loaded.file(NAME)).not.toBeNull()
+    await expect(assertZipInflatesWithinLimits(bytes, LIMITS)).rejects.toThrow(/zip/)
+  })
+
   it('keeps the default policy shared with the engines', () => {
     expect(DEFAULT_ZIP_LIMITS.maxParts).toBe(10000)
     // owner decision 2026-11-13 (docs/spec/quality.md, Malformed files)

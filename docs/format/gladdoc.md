@@ -114,7 +114,9 @@ Every other line is a block line or a continuation line:
 ```
 
 - **indent**: two spaces per level. A table's rows, a row's cells, a cell's paragraphs and
-  a comment's or note's paragraphs are indented under their parent.
+  a comment's or note's paragraphs are indented under their parent. Nothing else nests: a
+  block indented under a paragraph, a heading or a `raw` block, or a block a table, row,
+  cell or note cannot hold, is an error, never dropped.
 - **id**: 8 lowercase hex digits below `80000000`, unique in the document. A paragraph's id
   is its `w14:paraId` when the document has one.
 - **kind**: one of the kinds below.
