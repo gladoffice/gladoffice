@@ -3,7 +3,7 @@ name: gladoffice-design
 description: The GladOffice design guide for making a new visual piece look made for its subject instead of generated: slide decks, posters, flyers, social posts, cards, websites, app screens, documents, résumés and logos, in GladOffice or any other tool (HTML, PowerPoint, SVG, image models). Covers the brief, colour, type, composition, pictures, copy, banned AI tells, each kind of piece, a style prompt from GladOffice Styles, picture sources, and a review loop of render, look, fix and keep the better version. Use when asked to design, lay out or restyle something new; not for small edits to an existing design.
 license: Apache-2.0
 metadata:
-  version: 1.0.3
+  version: 1.0.4
 ---
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
