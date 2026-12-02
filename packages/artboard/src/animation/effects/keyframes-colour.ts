@@ -69,7 +69,7 @@ export function paintOf(el: CanvasElement, frames: readonly MotionKeyframe[]): S
   const plain = (c: unknown): c is string =>
     isPlainColor(c) && !/^(transparent|none|currentcolor)$/i.test(c)
   if (el.type === 'shape') {
-    const own = !el.fillImage && !el.fillPattern
+    const own = !el.fillImage && !el.fillPattern && !el.fillSketch
     if (named.has('fc') && own && plain(el.fill)) paint.fill = el.fill
     if (named.has('sc') && el.strokeWidth > 0 && !el.strokeGradient && plain(el.stroke))
       paint.stroke = el.stroke

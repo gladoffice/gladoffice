@@ -224,7 +224,10 @@ Field names refer to `packages/artboard/src/types.ts`.
 width: { divider, border, ornamentLine, connector }, caps, role, glow? }`, written to lines
   and shape outlines by `deco` kind (§5.7 fields). `caps` (butt, round, square) goes to
   shape outlines' `strokeCap` (butt → `flat`); lines have no cap field (their `LineCap` is
-  arrowheads), so there it is advisory.
+  arrowheads), so there it is advisory. `fillSketch?` (a hand-drawn fill style:
+  `hachure`, `cross-hatch`, `zigzag`, `dots`) fills accent shapes by hand (5.8.5); only
+  `sketchy` names one (`hachure`), so the doodle and marker-sketch styles default to it and
+  every other option leaves accent fills solid.
 - **Shapes and frames**: `{ radius?, shadow?, glow?, outline?: { width, role }, mask,
 imageBorder?: { width, role, alpha?, bottom? } }`, `shadow` as `{ x, y, blur, role, alpha, inner? }`,
   `outline` with `style?` and `alpha?`, `glow` as `{ role, size }`; every option carries `radius`; `radius` as a fraction of the shorter side (written as `adjust.adj`
@@ -630,6 +633,13 @@ depends only on the item, never on the element's old width, so the round trip ho
 | `border`        | S(border), fill untouched                                                                                                                                                                                                                                                                                                                                                                                                                                                          | S(border)                                                 |
 | `ornament-line` | S(ornament-line), fill untouched                                                                                                                                                                                                                                                                                                                                                                                                                                                   | S(ornament-line)                                          |
 | `connector`     | filled (arrow, chevron): fill; outlined: S(connector); colour `muted` when `L.role` is `line` _J_                                                                                                                                                                                                                                                                                                                                                                                  | S(connector), same colour; caps and `connector` untouched |
+
+**Hand-drawn accent fills** (B4, 2026-12-02): an `accent` shape also gets `fillSketch` =
+`{ style: L.fillSketch }` when the lines option names one, and loses it (deleted) when it does
+not, unless the user set it (`fillSketch` is a look key, 5.2). Only the style is written; angle,
+gap, width and roughness are the defaults (editors/design-formatting.md, Hand-drawn fills). It
+depends only on the item, so the round trip holds. Acceptance (`engine-deco.test.ts`): `the
+sketchy lines option fills accent shapes with hachure and another option removes it`.
 
 `drawing` (part of an illustration: chart strokes, icon strokes, seams drawn as lines): never written,
 neither stroke kind nor colour, so a style never restyles half a drawing. Other element types with

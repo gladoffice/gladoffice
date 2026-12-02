@@ -7,11 +7,12 @@
   import { documentColors, DEFAULT_SWATCHES, formatColor, parseColor } from '../../utils/color'
   import { fillToCss, gradientVariation, isGradient, VARIATION_DIRECTIONS } from '../../utils/fills'
   import { clamp } from '../../utils/geometry'
-  import type { BackgroundImage, Fill, GradientFill, PatternFill } from '../../types'
+  import type { BackgroundImage, Fill, GradientFill, PatternFill, SketchFill } from '../../types'
   import { loadTextures, textureBase, textureSpec } from '../../textures'
   import { designScale } from '../actions'
   import Segmented from '../ui/Segmented.svelte'
   import TexturePicker from './TexturePicker.svelte'
+  import SketchFillPicker from './SketchFillPicker.svelte'
   import { PATTERNS, patternName } from '../../utils/patternNames'
   import { patternPath } from '../../utils/patterns'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -34,6 +35,8 @@
     onPattern,
     texture = null,
     onTexture,
+    sketch = null,
+    onSketch,
   }: {
     value: Fill
     onChange: (fill: Fill) => void
@@ -44,15 +47,26 @@
     /** a procedural texture fill; with `onTexture` the picker offers the Texture tab */
     texture?: BackgroundImage | null
     onTexture?: (image: BackgroundImage | null, transient?: boolean) => void
+    /** a hand-drawn fill; with `onSketch` the picker offers the Sketch tab */
+    sketch?: SketchFill | null
+    onSketch?: (sketch: SketchFill | null, transient?: boolean) => void
   } = $props()
 
   const gradient = $derived(isGradient(value) ? value : null)
   const solidColor = $derived(
     gradient ? (gradient.stops[0]?.color ?? '#5b6cf4') : (value as string),
   )
-  let tab = $state<'solid' | 'gradient' | 'pattern' | 'texture'>(
+  let tab = $state<'solid' | 'gradient' | 'pattern' | 'texture' | 'sketch'>(
     untrack(() =>
-      texture?.texture ? 'texture' : pattern ? 'pattern' : isGradient(value) ? 'gradient' : 'solid',
+      texture?.texture
+        ? 'texture'
+        : pattern
+          ? 'pattern'
+          : sketch
+            ? 'sketch'
+            : isGradient(value)
+              ? 'gradient'
+              : 'solid',
     ),
   )
   const TABS = $derived([
@@ -60,6 +74,7 @@
     'gradient' as const,
     ...(onPattern ? (['pattern'] as const) : []),
     ...(onTexture ? (['texture'] as const) : []),
+    ...(onSketch ? (['sketch'] as const) : []),
   ])
   /** the Texture tab: a texture made at once, paper grain over the fill */
   const switchToTexture = async () => {
@@ -191,9 +206,14 @@
           class="tab"
           class:on={tab === mode}
           onclick={() => {
-            // another kind of fill replaces the texture
+            // another kind of fill replaces the texture or the hand-drawn fill
             if (mode !== 'texture' && texture?.texture) onTexture?.(null)
-            if (mode === 'texture') void switchToTexture()
+            if (mode !== 'sketch' && sketch) onSketch?.(null)
+            if (mode === 'sketch') {
+              tab = 'sketch'
+              // a hachure fill with the defaults, in the fill's colour
+              if (!sketch) onSketch?.({ style: 'hachure' })
+            } else if (mode === 'texture') void switchToTexture()
             else if (mode === 'gradient') switchToGradient()
             else if (mode === 'pattern') switchToPattern()
             else {
@@ -208,6 +228,11 @@
     </div>
   {/if}
 
+  {#if tab === 'sketch' && sketch && onSketch}
+    <!-- the hand-drawn fill's style and numbers; its colour is the solid colour below -->
+    <SketchFillPicker {sketch} color={solidColor} onChange={onSketch} />
+    <div class="section">{t('Color')}</div>
+  {/if}
   {#if tab === 'texture' && onTexture}
     <TexturePicker image={texture} base={textureBase(value)} onChange={onTexture} />
   {:else if tab === 'pattern' && pattern}

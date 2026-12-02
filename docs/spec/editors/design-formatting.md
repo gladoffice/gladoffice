@@ -116,7 +116,8 @@ off` (E2E).
   is a stretch with a centred `a:srcRect` from the picture's pixel size against the
   shape's box, which reads back as Fill.
 - A shape has one fill at a time: choosing a solid colour or a gradient removes a
-  picture or pattern fill.
+  picture or pattern fill (a hand-drawn fill stays: the colour is its ink; Hand-drawn fills
+  below).
 - **Acceptance:** `picture and texture fills round-trip through PowerPoint`, `a picture fill draws as a pattern in the SVG export`, `a solid or
 gradient fill replaces a picture or pattern fill`, `a shape picture offers Fill, Stretch
 and Tile in that order`, `a shape whose picture fill says fill covers its box`, `a filled
@@ -238,6 +239,91 @@ w h prst>` both ways (written with a straight-on `scene3d`).
 shape with <a:grpFill/> takes its group's fill`, `a top bevel draws as a lighting
 gradient and round-trips`, `a pattern fill draws PowerPoint's 8 × 8 cell in its two
 colours`, `the fill popover sets a pattern fill` (E2E).
+
+### Hand-drawn fills and the two-pass outline (B4, 2026-12-02)
+
+Sketchy fills in the spirit of hand-drawn diagram tools, drawn by our own code
+(`utils/sketchFill.ts`, pure, no DOM; no library, no copied code), and a second pass for the
+`hand-drawn` line kind.
+
+- **Model (shapes):** `ShapeElement.fillSketch?: SketchFill` = `{ style, angle?, gap?,
+width?, roughness? }`, drawn instead of the fill; `fill` stays and is its colour (a solid
+  colour; a gradient's first stop; `transparent` or `none` draws nothing). Styles
+  (`SKETCH_FILL_STYLES`): `hachure` (parallel strokes), `cross-hatch` (two sets at right
+  angles), `zigzag` (one stroke going back and forth across the shape, each leg from one
+  row's end to the next row's other end) and `dots` (a staggered grid of round dots).
+  Parameters, defaults and ranges (`SKETCH_DEFAULTS`; out of range is clamped, not a
+  number is the default): `angle` −41° (degrees clockwise from the x axis, any value, taken
+  modulo 180), `gap` 8 px (2–100, between rows), `width` 1.5 px (0.25–20, the stroke
+  width; a dot's diameter is twice it), `roughness` 0.5 (0–1: 0 is ruler-straight, 1 the
+  most wobble).
+- **Geometry:** the outline in the element's px (the filled outline, its fill rule
+  honoured: nonzero, or even-odd for `fillRule: 'evenodd'`) is turned by −angle and cut by
+  rows `gap` apart, centred on the shape (a shape thinner than the gap gets one row through
+  its middle); each inside stretch longer than the width is a stroke, shortened by half
+  the width at each end. With roughness r, each stroke's ends move along it by up to
+  ±0.25 × r × gap and across it by up to ±0.15 × r × gap, and it bows by up to
+  r × min(0.4 × gap, 1 + 0.02 × length) at its middle (a half sine). Cross-hatch adds the
+  rows at angle + 90°; zigzag chains a row's stretch to the next row's overlapping stretch;
+  dots sit on the rows every `gap`, every other row shifted by half a gap, kept when their
+  centre is inside, moved by up to ±0.15 × r × gap, their radius varying by up to 15 % × r.
+  At most 1,000 rows and 20,000 dots: a smaller gap widens to fit.
+  Each stroke, leg or dot is one filled piece (a ribbon with round ends, or a ring), so no
+  piece crosses itself and PowerPoint fills it the same way (Drawn and compound lines,
+  One geometry module).
+- **Determinism and cache:** the noise is the drawn lines' PRNG seeded from the element id
+  (`hashId(id + ':fill')`); numbers are rounded to 0.01 px. The same element renders byte for
+  byte the same; the geometry is cached per element (id, outline, rule, fill parameters; the
+  last 500).
+- **Every renderer draws the same pieces,** painted in the fill colour (`drawnSvg`): the
+  canvas, rail, thumbnails, PNG, PDF and HTML (ShapeBody), the SVG export, and PowerPoint.
+  Under the outline: the plain or drawn stroke draws over the strokes. A picture, texture,
+  pattern or shader fill wins over a hand-drawn one. The video compositor does not stroke a
+  sketch-filled shape itself (it is not a plain shape); a Word page puts it in the page
+  picture.
+- **PowerPoint (lossy, the drawn lines' fallback):** the shape is written with no fill and
+  the strokes as one freeform (`a:custGeom`, one `a:path` per piece) in the fill colour, no
+  outline, grouped with the shape (and its drawn outline, if any): fill pieces, shape,
+  outline, in that order. Over 6000 points the freeform is simplified as a drawn line is.
+  Import brings back a group of the shape and a freeform; `fillSketch` is not recovered.
+- **The fill picker** (shape Fill color popover): a fifth tab, **Sketch**, after Texture.
+  Opening it makes a hachure fill with the defaults (the fill stays the colour); it shows
+  the four styles as buttons drawn with the real geometry (Hachure, Cross-hatch, Zigzag,
+  Dots), sliders for **Angle** (−90° to 90°), **Gap** (2–40 px), **Line width**
+  (0.5–8 px) and **Roughness** (0–100 %), then the colour picker for the fill colour. A
+  slider drag is one undo step. Another tab removes the hand-drawn fill, as a solid colour
+  keeps it; a pattern, texture or picture fill removes it.
+- **Two-pass outline:** `strokePasses?: 2` on shapes and lines (absent: one). With
+  `strokeKind: 'hand-drawn'`, the line is drawn twice along the same path, the second pass
+  with its own seed (`hashId(id + ':pass2')`), so it wanders, overshoots and starts
+  elsewhere: the double sketchy outline of hand-drawn diagrams. Other kinds ignore it;
+  dashes and compound bands apply to both passes. Every renderer and PowerPoint (one
+  freeform with both passes' pieces) follow, since they draw from `drawnGeometry`.
+- **Picking it:** the Line kind list (Border popover, line toolbar) has **Hand-drawn, two
+  passes** after Hand-drawn: it sets `strokeKind: 'hand-drawn'` and `strokePasses: 2`;
+  every other choice removes `strokePasses`.
+- **Agents:** `updateElement` and `addElement` take `fillSketch` (an object as above, or
+  `null` to remove it; on a shape), `strokeKind` (a kind, or `null` for a plain stroke) and
+  `strokePasses` (1 or 2), on shapes and lines (agent-editors.md, Fields). They are in the
+  `guide elements` field list, not in the tool schemas, so the manifest does not grow.
+- **Stylepick:** a lines option may name `fillSketch` (a style); the `sketchy` option does
+  (`hachure`), so the nine styles that start from it (the doodle styles among them) fill
+  their accent shapes with hachure (stylepick.md 5.8.5).
+- **Acceptance** (`utils/sketchFill.test.ts`, `utils/drawn.test.ts`,
+  `export/svg.test.ts`, `pptx-artboard/tests/sketch-fill.test.ts`,
+  `agent/stroke-fields.test.ts`, `components/toolbar/element-controls.test.ts`,
+  `components/pickers/pickers.test.ts`):
+  `a sketch fill is the same for the same element id and differs for another`, `hachure
+strokes run at the angle, gap apart, inside the outline`, `cross-hatch draws two sets at
+right angles`, `zigzag legs join one row's end to the next row's other end`, `dots sit inside
+the outline on a staggered grid`, `roughness 0 draws straight strokes`, `an even-odd outline
+leaves its hole empty`, `sketch parameters are clamped`, `a two-pass hand-drawn line draws its
+first pass as one pass does, and a second pass`, `a sketch fill exports to SVG as pieces in
+the fill colour under the outline`, `a sketch fill exports to PowerPoint as a freeform grouped
+with an unfilled shape`, `updateElement sets and removes fillSketch, strokeKind and
+strokePasses`, `the Line kind list sets two passes`, `the Sketch tab makes a hachure fill, picks
+a style, and another tab removes it`, `the colour is the fill: a solid colour, a gradient first
+stop, nothing for none`.
 
 ### Themes (Slides P3)
 

@@ -63,6 +63,38 @@ it('the texture sliders are named', async () => {
   expect(names).toEqual(['Scale', 'Contrast', 'Opacity'])
 })
 
+it('the Sketch tab makes a hachure fill, picks a style, and another tab removes it', async () => {
+  const onSketch = vi.fn()
+  const onChange = vi.fn()
+  const view = render(ColorPicker, {
+    props: { value: '#336699', onChange, allowGradient: true, onSketch, sketch: null },
+  })
+  flushSync()
+  await fireEvent.click(document.querySelector('[data-fill-tab="sketch"]')!)
+  expect(onSketch).toHaveBeenLastCalledWith({ style: 'hachure' })
+  await view.rerender({ sketch: { style: 'hachure' } })
+  flushSync()
+  // the four styles, drawn in the fill colour, and the named sliders
+  const styles = [...document.querySelectorAll('[data-sketch-style]')]
+  expect(styles.map((b) => b.getAttribute('data-sketch-style'))).toEqual([
+    'hachure',
+    'cross-hatch',
+    'zigzag',
+    'dots',
+  ])
+  expect(styles[0]!.querySelector('g[fill="#336699"] path')).not.toBeNull()
+  const names = [...document.querySelectorAll('[data-sketch-picker] input[type="range"]')].map(
+    (s) => s.getAttribute('aria-label'),
+  )
+  expect(names).toEqual(['Angle', 'Gap', 'Line width', 'Roughness'])
+  await fireEvent.click(styles[3]!)
+  expect(onSketch).toHaveBeenLastCalledWith({ style: 'dots' }, false)
+  // the colour is still picked below: the fill
+  expect(document.querySelector('[data-command="picker.hex-alpha.Color"]')).not.toBeNull()
+  await fireEvent.click(document.querySelector('[data-fill-tab="solid"]')!)
+  expect(onSketch).toHaveBeenLastCalledWith(null)
+})
+
 it('a slider moved with the keyboard makes an undo step', async () => {
   const doc = createDocument({ width: 800, height: 600 })
   doc.pages[0]!.elements = [createShape({ id: 's', opacity: 0.6 })]

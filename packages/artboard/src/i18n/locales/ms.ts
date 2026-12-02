@@ -3394,4 +3394,10 @@ export default {
   'Country or region|globe place type': 'Negara atau wilayah',
   'Continent|globe place type': 'Benua',
   'Ocean|globe place type': 'Lautan',
+  // ── hand-drawn fills and the two-pass outline (English until translated)
+  sketch: 'sketch',
+  Hachure: 'Hachure',
+  'Cross-hatch': 'Cross-hatch',
+  Roughness: 'Roughness',
+  'Hand-drawn, two passes': 'Hand-drawn, two passes',
 } satisfies Record<keyof typeof en, string>

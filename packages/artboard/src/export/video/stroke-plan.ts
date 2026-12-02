@@ -68,6 +68,7 @@ export function vectorShape(
     el.strokeGradient ||
     el.fillImage ||
     el.fillPattern ||
+    el.fillSketch ||
     el.bevel ||
     decorated(el)
   )

@@ -91,7 +91,7 @@ export function gradientCss(f: GradientFill, w: number, h: number): string {
 function plainLook(s: ShapeElement, tiles = false, alpha = 1): Decls | null {
   const radius = plainRadius(s)
   if (radius === null) return null
-  if (s.fillPattern || s.bevel) return null
+  if (s.fillPattern || s.fillSketch || s.bevel) return null
   // how a stroke is drawn matters only when there is one
   if (s.strokeWidth > 0 && (s.strokeKind || s.strokeCompound || s.strokeGradient)) return null
   if (s.strokeWidth > 0 && strokeDash(s)) return null
