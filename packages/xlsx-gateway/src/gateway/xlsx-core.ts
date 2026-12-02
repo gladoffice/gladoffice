@@ -883,6 +883,10 @@ export async function planCellEditsToXlsx(
   // the post-operation coordinate space. Qualified references from other
   // sheets, defined names, and chart series shift along with the edited sheet.
   const workbookPath = 'xl/workbook.xml'
+  const sheetParts = await worksheetPartPaths(pkg, workbookPath)
+  // a worksheet the relationships name, wherever and however it is spelled, or a new one
+  const isWorksheetPart = (path: string) =>
+    sheetParts.has(path) || path.toLowerCase().startsWith('xl/worksheets/')
   const originalWorkbookXml = await pkg.readText(workbookPath)
   let workbookXml = originalWorkbookXml
   const pendingTableColumnSyncs: Array<{
@@ -928,9 +932,9 @@ export async function planCellEditsToXlsx(
     }
     const nameByPath = new Map([...worksheetPaths].map(([name, path]) => [path, name]))
     for (const path of await pkg.paths()) {
-      const isOtherSheet =
-        path.startsWith('xl/worksheets/') && path.endsWith('.xml') && path !== editedPath
-      const isChart = path.startsWith('xl/charts/') && path.endsWith('.xml')
+      const lower = path.toLowerCase()
+      const isOtherSheet = isWorksheetPart(path) && lower.endsWith('.xml') && path !== editedPath
+      const isChart = lower.startsWith('xl/charts/') && lower.endsWith('.xml')
       if (!isOtherSheet && !isChart) continue
       // A sheet with its own pending edits lives in worksheetXmls — shift that
       // copy, or the final write-back would overwrite this pass.
@@ -1284,38 +1288,9 @@ export async function planCellEditsToXlsx(
     (sheetPlan.additions.length > 0 ||
       sheetPlan.removals.length > 0 ||
       sheetPlan.orderChanged === true)
-  const worksheetTouched = [...touchedEntries].some((path) => path.startsWith('xl/worksheets/'))
-  // part names are case-insensitive (OPC): a producer may write xl/CalcChain.xml
-  const calcChainPath =
-    worksheetTouched || sheetSetChanged
-      ? (await pkg.paths()).find((path) => path.toLowerCase() === 'xl/calcchain.xml')
-      : undefined
-  if (calcChainPath !== undefined) {
-    pkg.remove(calcChainPath)
-    const contentTypesPath = '[Content_Types].xml'
-    const contentTypes = await pkg.readText(contentTypesPath)
-    const strippedTypes = removePartOverride(contentTypes, calcChainPath)
-    if (strippedTypes !== contentTypes) {
-      pkg.write(contentTypesPath, strippedTypes)
-      touchedEntries.add(contentTypesPath)
-    }
-    const workbookRelsPath = 'xl/_rels/workbook.xml.rels'
-    const workbookRels = await pkg.readText(workbookRelsPath)
-    let strippedRels = workbookRels
-    for (const rel of parseRelationships(workbookRels)) {
-      if (
-        rel.id &&
-        !rel.external &&
-        rel.type.endsWith('/calcChain') &&
-        resolveRelTarget(workbookPath, rel.target).toLowerCase() === 'xl/calcchain.xml'
-      ) {
-        strippedRels = removeRelationshipById(strippedRels, rel.id)
-      }
-    }
-    if (strippedRels !== workbookRels) {
-      pkg.write(workbookRelsPath, strippedRels)
-      touchedEntries.add(workbookRelsPath)
-    }
+  const worksheetTouched = [...touchedEntries].some((path) => isWorksheetPart(path))
+  if (worksheetTouched || sheetSetChanged) {
+    await dropCalcChain(pkg, workbookPath, touchedEntries)
   }
 
   // Sheet-level surgery runs last: every worksheet and chart part is already
@@ -1896,6 +1871,71 @@ async function shiftAnchoredSheetParts(
 /// save because r:id preceded name, or the name used numeric char refs).
 function findSheetElement(workbookXml: string, sheetName: string): SheetElement | undefined {
   return parseSheetElements(workbookXml).find((element) => element.name === sheetName)
+}
+
+/// Internal relationship targets of the workbook, resolved, with their types.
+async function workbookTargets(
+  reader: Pick<EntrySource, 'readText'>,
+  workbookPath: string,
+): Promise<Array<{ id: string | undefined; type: string; path: string }>> {
+  const targets: Array<{ id: string | undefined; type: string; path: string }> = []
+  for (const rel of parseRelationships(await reader.readText('xl/_rels/workbook.xml.rels'))) {
+    if (rel.external) continue
+    try {
+      targets.push({ id: rel.id, type: rel.type, path: resolveRelTarget(workbookPath, rel.target) })
+    } catch {
+      // an unusable target names no part
+    }
+  }
+  return targets
+}
+
+/// Every worksheet part the workbook's relationships name, as spelled there.
+async function worksheetPartPaths(
+  reader: Pick<EntrySource, 'readText'>,
+  workbookPath: string,
+): Promise<Set<string>> {
+  const targets = await workbookTargets(reader, workbookPath)
+  return new Set(targets.filter((rel) => /\/worksheet$/.test(rel.type)).map((rel) => rel.path))
+}
+
+/// Drops the calculation chain: the part a calcChain relationship names (any path, any
+/// letter case), else an unreferenced `xl/calcChain.xml`, with its content-type override
+/// and relationship. A part another relationship names (a worksheet stored under that
+/// name) is never the chain.
+async function dropCalcChain(pkg: PackageEditor, workbookPath: string, touched: Set<string>) {
+  const targets = await workbookTargets(pkg, workbookPath)
+  const isChain = (type: string) => /\/calcChain$/.test(type)
+  const otherTargets = new Set(
+    targets.filter((rel) => !isChain(rel.type)).map((rel) => rel.path.toLowerCase()),
+  )
+  const chains = targets.filter(
+    (rel) => isChain(rel.type) && !otherTargets.has(rel.path.toLowerCase()),
+  )
+  const wanted = new Set(chains.map((rel) => rel.path.toLowerCase()))
+  if (!otherTargets.has('xl/calcchain.xml')) wanted.add('xl/calcchain.xml')
+  const contentTypesPath = '[Content_Types].xml'
+  const contentTypes = await pkg.readText(contentTypesPath)
+  let strippedTypes = contentTypes
+  for (const path of await pkg.paths()) {
+    if (!wanted.has(path.toLowerCase())) continue
+    pkg.remove(path)
+    strippedTypes = removePartOverride(strippedTypes, path)
+  }
+  if (strippedTypes !== contentTypes) {
+    pkg.write(contentTypesPath, strippedTypes)
+    touched.add(contentTypesPath)
+  }
+  const workbookRelsPath = 'xl/_rels/workbook.xml.rels'
+  const workbookRels = await pkg.readText(workbookRelsPath)
+  let strippedRels = workbookRels
+  for (const rel of chains) {
+    if (rel.id) strippedRels = removeRelationshipById(strippedRels, rel.id)
+  }
+  if (strippedRels !== workbookRels) {
+    pkg.write(workbookRelsPath, strippedRels)
+    touched.add(workbookRelsPath)
+  }
 }
 
 async function resolveWorksheetPath(

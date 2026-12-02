@@ -718,6 +718,100 @@ describe('calcChain invalidation', () => {
     expect(mutation.touchedEntries).toContain('xl/worksheets/sheet1.xml')
     expect(mutation.removedEntries).toEqual(['xl/calcChain.xml'])
   })
+
+  /** buildStructureFixture with `edit` applied to its parts (name → text; null removes) */
+  async function reshaped(edit: (parts: Map<string, string>) => void): Promise<Buffer> {
+    const source = await JSZip.loadAsync(await buildStructureFixture())
+    const parts = new Map<string, string>()
+    for (const name of Object.keys(source.files)) {
+      if (!source.files[name]!.dir) parts.set(name, await source.file(name)!.async('text'))
+    }
+    edit(parts)
+    const zip = new JSZip()
+    for (const [name, text] of parts) zip.file(name, text)
+    return zip.generateAsync({ type: 'nodebuffer' })
+  }
+  const RELS = 'xl/_rels/workbook.xml.rels'
+  const TYPES = '[Content_Types].xml'
+  const replaceIn = (parts: Map<string, string>, name: string, from: string, to: string) =>
+    parts.set(name, parts.get(name)!.replace(from, to))
+  const editA1 = { sheetName: SHEET, row: 0, column: 0, writeValue: true, cell: { value: 9 } }
+
+  it('a cell edit keeps a worksheet stored under the calculation chain name', async () => {
+    const source = await reshaped((parts) => {
+      parts.delete('xl/calcChain.xml')
+      replaceIn(parts, TYPES, 'PartName="/xl/calcChain.xml"', 'PartName="/xl/unused.xml"')
+      replaceIn(parts, RELS, /<Relationship Id="rId4"[^>]*\/>/.exec(parts.get(RELS)!)![0], '')
+      parts.set('xl/CalcChain.xml', parts.get('xl/worksheets/sheet2.xml')!)
+      parts.delete('xl/worksheets/sheet2.xml')
+      replaceIn(parts, TYPES, '/xl/worksheets/sheet2.xml', '/xl/CalcChain.xml')
+      replaceIn(parts, RELS, 'Target="worksheets/sheet2.xml"', 'Target="CalcChain.xml"')
+    })
+    const saved = await applyCellEditsToXlsx(source, [editA1])
+    expect(saved.removedEntries).toEqual([])
+    const zip = await JSZip.loadAsync(saved.buffer)
+    expect(await zip.file('xl/CalcChain.xml')!.async('text')).toContain('<worksheet')
+    expect(await zip.file(TYPES)!.async('text')).toContain('PartName="/xl/CalcChain.xml"')
+    expect(await zip.file(RELS)!.async('text')).toContain('Target="CalcChain.xml"')
+  })
+
+  it('a cell edit drops a calculation chain stored at another path', async () => {
+    const source = await reshaped((parts) => {
+      parts.set('xl/chains/chain.xml', parts.get('xl/calcChain.xml')!)
+      parts.delete('xl/calcChain.xml')
+      replaceIn(parts, TYPES, 'PartName="/xl/calcChain.xml"', 'PartName="/xl/chains/chain.xml"')
+      replaceIn(parts, RELS, 'Target="calcChain.xml"', 'Target="chains/chain.xml"')
+    })
+    const saved = await applyCellEditsToXlsx(source, [editA1])
+    expect(saved.removedEntries).toEqual(['xl/chains/chain.xml'])
+    const zip = await JSZip.loadAsync(saved.buffer)
+    expect(zip.file('xl/chains/chain.xml')).toBeNull()
+    expect(await zip.file(TYPES)!.async('text')).not.toContain('chain.xml')
+    expect(await zip.file(RELS)!.async('text')).not.toContain('calcChain')
+  })
+
+  it('a cell edit drops a calculation chain whose relationship uses single quotes', async () => {
+    const source = await reshaped((parts) => {
+      const rel = /<Relationship Id="rId4"[^>]*\/>/.exec(parts.get(RELS)!)![0]
+      replaceIn(parts, RELS, rel, rel.replace(/"/g, "'"))
+    })
+    const saved = await applyCellEditsToXlsx(source, [editA1])
+    expect(saved.removedEntries).toEqual(['xl/calcChain.xml'])
+    const zip = await JSZip.loadAsync(saved.buffer)
+    const rels = await zip.file(RELS)!.async('text')
+    expect(rels).not.toContain('calcChain')
+    expect(rels).toContain('Target="worksheets/sheet2.xml"')
+  })
+
+  it('a row deletion shifts references in a worksheet stored under a mis-cased folder', async () => {
+    const source = await reshaped((parts) => {
+      parts.set(
+        'xl/WorkSheets/sheet2.xml',
+        parts.get('xl/worksheets/sheet2.xml')!.replace('<v>1</v>', '<f>Data!A10</f><v>10</v>'),
+      )
+      parts.delete('xl/worksheets/sheet2.xml')
+      replaceIn(parts, TYPES, '/xl/worksheets/sheet2.xml', '/xl/WorkSheets/sheet2.xml')
+      replaceIn(parts, RELS, 'Target="worksheets/sheet2.xml"', 'Target="WorkSheets/sheet2.xml"')
+    })
+    const saved = await applyCellEditsToXlsx(
+      source,
+      [],
+      [{ sheetName: SHEET, ops: [{ kind: 'remove-rows', index: 4, count: 2 }] }],
+    )
+    const zip = await JSZip.loadAsync(saved.buffer)
+    expect(await zip.file('xl/WorkSheets/sheet2.xml')!.async('text')).toContain('<f>Data!A8</f>')
+  })
+
+  it('an edit only on a worksheet in a mis-cased folder still drops the calculation chain', async () => {
+    const source = await reshaped((parts) => {
+      parts.set('xl/WorkSheets/sheet2.xml', parts.get('xl/worksheets/sheet2.xml')!)
+      parts.delete('xl/worksheets/sheet2.xml')
+      replaceIn(parts, TYPES, '/xl/worksheets/sheet2.xml', '/xl/WorkSheets/sheet2.xml')
+      replaceIn(parts, RELS, 'Target="worksheets/sheet2.xml"', 'Target="WorkSheets/sheet2.xml"')
+    })
+    const saved = await applyCellEditsToXlsx(source, [{ ...editA1, sheetName: 'Other' }])
+    expect(saved.removedEntries).toEqual(['xl/calcChain.xml'])
+  })
 })
 
 describe('structural save integration', () => {

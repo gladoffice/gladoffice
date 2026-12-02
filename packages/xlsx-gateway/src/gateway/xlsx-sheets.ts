@@ -509,7 +509,10 @@ export function addWorksheetRelationship(
 
 export function removeRelationshipById(relationshipsXml: string, relationshipId: string): string {
   return relationshipsXml.replace(
-    new RegExp(`<Relationship\\b[^>]*\\bId="${escapeRegExp(relationshipId)}"[^>]*/>\\s*`),
+    // either quote: XML allows Id='rId9' as well as Id="rId9"
+    new RegExp(
+      `<Relationship\\b[^>]*\\sId\\s*=\\s*(["'])${escapeRegExp(relationshipId)}\\1[^>]*/>\\s*`,
+    ),
     '',
   )
 }
@@ -656,7 +659,11 @@ export function definedNamesReferenceSheet(
 }
 
 function readAttribute(elementXml: string, name: string): string | undefined {
-  return new RegExp(`(?:^|\\s)${escapeRegExp(name)}="([^"]*)"`).exec(elementXml)?.[1]
+  // either quote: XML allows name='value' as well as name="value"
+  const match = new RegExp(`(?:^|\\s)${escapeRegExp(name)}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(
+    elementXml,
+  )
+  return match?.[1] ?? match?.[2]
 }
 
 export function escapeRegExp(input: string): string {
