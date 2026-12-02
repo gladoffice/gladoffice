@@ -2,7 +2,6 @@
 id: new-wave
 dimension: style
 summary: "ผืนสีที่ซ้อนชั้น แถบฮาล์ฟโทน และบล็อกเอียงที่ทำลายกริดโดยตั้งใจ พร้อมสีนีออนเน้นบนพื้นดำ"
-source: {"summary":"51c1b761","how":"df3ea59b","accent":"7012c546","avoid":"07e93ccf","prompt":"4722799d"}
 ---
 
 ## How it works

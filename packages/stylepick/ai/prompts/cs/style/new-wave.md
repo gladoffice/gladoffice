@@ -2,7 +2,6 @@
 id: new-wave
 dimension: style
 summary: "Vrstvená barevná pole, půltónové pásy a nakloněné bloky, které záměrně lámou mřížku, s neonovými akcenty na černé."
-source: {"summary":"51c1b761","how":"df3ea59b","accent":"7012c546","avoid":"07e93ccf","prompt":"4722799d"}
 ---
 
 ## How it works

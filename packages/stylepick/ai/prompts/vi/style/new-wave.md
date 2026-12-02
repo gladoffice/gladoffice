@@ -2,7 +2,6 @@
 id: new-wave
 dimension: style
 summary: "Các mảng màu chồng lớp, dải halftone và khối nghiêng cố ý phá lưới, với điểm nhấn neon trên nền đen."
-source: {"summary":"51c1b761","how":"df3ea59b","accent":"7012c546","avoid":"07e93ccf","prompt":"4722799d"}
 ---
 
 ## How it works

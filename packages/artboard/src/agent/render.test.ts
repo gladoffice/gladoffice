@@ -23,7 +23,9 @@ vi.mock('../export/rasterize', () => ({
     return { width: Math.round(width * opts.scale!), height: Math.round(height * opts.scale!) }
   },
 }))
-const ruled = vi.hoisted(() => [] as { width: number; height: number; grid?: boolean; marks?: unknown[] }[])
+const ruled = vi.hoisted(
+  () => [] as { width: number; height: number; grid?: boolean; marks?: unknown[] }[],
+)
 vi.mock('@gladoffice/platform/agent-render', async (original) => ({
   ...(await original<typeof import('@gladoffice/platform/agent-render')>()),
   canvasImage: async (canvas: { width: number }) => ({
@@ -157,7 +159,9 @@ describe('artboard render', () => {
       counts: Record<string, number>
     }
     expect(out.valid).toBe(true)
-    expect(out.issues.map((i) => i.check)).toEqual(expect.arrayContaining(['small-text', 'misaligned']))
+    expect(out.issues.map((i) => i.check)).toEqual(
+      expect.arrayContaining(['small-text', 'misaligned']),
+    )
     expect(out.issues[0]!.n).toBe(1)
     expect(plain.images).toBeUndefined()
     // only the grounds behind the text were drawn, small, one a page
@@ -172,6 +176,49 @@ describe('artboard render', () => {
     expect(await call({ pages: [5] })).toMatchObject({ ok: false, code: 'invalid' })
   })
 
+  it('design_check reports the style rules the design service gives', async () => {
+    const doc = createDocument({ name: 'Deck', width: 1920, height: 1080 })
+    doc.kind = 'deck'
+    const card = Object.assign(createShape({ x: 100, y: 100, width: 400, height: 300 }), {
+      id: 'card',
+      deco: 'card' as const,
+      shadow: { x: 0, y: 6, blur: 20, color: '#00000030' },
+    })
+    doc.pages[0]!.elements = [card]
+    doc.design = { items: { colour: 'from-style:swiss', shapes: 'card-shadow' }, version: 1 }
+    editor.loadDoc(doc)
+    const asked: string[] = []
+    editor.setDesignService({
+      apply: async () => {
+        throw new Error('not used')
+      },
+      styleRules: async (style) => {
+        asked.push(style)
+        return {
+          style,
+          never: { shapes: ['card-shadow'], flags: ['shadow'] },
+          own: { shapes: 'square' },
+        }
+      },
+    })
+    try {
+      const agent = createArtboardAgentSurface()
+      value(await agent.beginRun({ runId: 's', attachmentIds: [] }))
+      const result = value(
+        await agent.execute({ runId: 's', call: { id: 'c', name: 'design_check', input: {} } }),
+      )
+      const out = JSON.parse(result.output) as {
+        issues: { check: string; ids: string[]; fix: string }[]
+      }
+      const style = out.issues.filter((i) => i.check === 'style')
+      expect(asked).toEqual(['swiss'])
+      expect(style.map((i) => i.ids)).toEqual([['card'], ['card']])
+      expect(style[0]!.fix).toContain('"shapes":"square"')
+    } finally {
+      editor.setDesignService(null)
+    }
+  })
+
   it('design_check with a brief lists the facts and draws a contact sheet first', async () => {
     // docs/spec/agent-editors.md, Design critic, the dock's inputs
     const doc = createDocument({ name: 'Deck', width: 1920, height: 1080 })
@@ -184,11 +231,24 @@ describe('artboard render', () => {
     const agent = createArtboardAgentSurface()
     value(await agent.beginRun({ runId: 'f', attachmentIds: [] }))
     // the run writes the second page; the first was the user's before the run
-    const element = { type: 'text', id: 't1', text: '50 GB free on iOS', x: 100, y: 100, width: 1200, height: 200, fontSize: 96 }
+    const element = {
+      type: 'text',
+      id: 't1',
+      text: '50 GB free on iOS',
+      x: 100,
+      y: 100,
+      width: 1200,
+      height: 200,
+      fontSize: 96,
+    }
     value(
       await agent.execute({
         runId: 'f',
-        call: { id: 'a', name: 'design_apply', input: { ops: [{ op: 'addElement', page: 1, element }] } },
+        call: {
+          id: 'a',
+          name: 'design_apply',
+          input: { ops: [{ op: 'addElement', page: 1, element }] },
+        },
       }),
     )
     const result = value(

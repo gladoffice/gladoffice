@@ -2,7 +2,6 @@
 id: marker-sketch
 dimension: style
 summary: "קווי עט נובע מהירים עם כמה שטיפות של טוש אלכוהולי הגולשות מעבר להם, דועכות לנייר חשוף בקצוות."
-source: {"summary":"fb45a3b7","how":"1cdb7466","accent":"f4fe25d9","avoid":"c49aeb8e","prompt":"3c06aa4f"}
 ---
 
 ## How it works

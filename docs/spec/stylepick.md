@@ -293,6 +293,58 @@ Each library comes with a generated review sheet (one HTML page): every option d
 small specimen in a few styles, so Tom judges lines, textures, ornaments, shapes, icons,
 charts and colour as pictures, not as JSON.
 
+### 4.5 Never lists (owner decision, 2026-12-02)
+
+Some styles have hard rules: Bauhaus has no shadows and no green, Swiss no hexagons, neo-brutalism
+no frosted glass. `data/never.json` holds them, one record per style, beside the style records
+(a sibling file, so the 1,113 records and their tools stay as they are):
+
+```ts
+interface StyleNever {
+  shapes?: string[]
+  lines?: string[]
+  texture?: string[]
+  ornaments?: string[]
+  colour?: string[]
+  fonts?: string[]
+  icons?: string[]
+  charts?: string[]
+  photos?: string[]
+  motion?: string[]
+  layout?: string[] // option ids of that item the style never uses
+  hues?: Hue[] // colour families never used for primary, accent or accent 2
+  flags?: ('gradient' | 'shadow' | 'soft-shadow' | 'glow')[]
+  maxRadius?: number // corner radius, a fraction of the shorter side (as shapes' `radius`)
+}
+type Hue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'purple' | 'pink'
+```
+
+- **Flags** cover what option ids do not: `gradient` (a gradient fill), `shadow` (any shadow),
+  `soft-shadow` (a shadow with blur; hard offset shadows stay allowed), `glow`. An option
+  breaks a flag by its values: a shapes option with a shadow or glow, a lines option with a glow,
+  a shapes option whose `radius` is over `maxRadius`, a colour option whose primary, accent or
+  accent 2 (light or dark set) is in a `hues` family. Hue families are the HSL hue of a colour
+  that is not neutral (`hueFamily`, `packages/artboard/src/agent/style-never.ts`; the same
+  function the `style` check of `design_check` uses).
+- **Who gets a list.** Only styles with clear hard rules, about 200: art movements
+  (`art-movements/early-modernism`, `geometric-abstraction`, `postwar-abstraction`,
+  `pop-to-contemporary`), the graphic-design levels (`interface-styles`, `modernist-graphic`,
+  `postmodern-graphic`, `ornate-to-deco`, `contemporary-graphic`), `digital-internet/vector-3d`,
+  `internet-aesthetics` and `pixel-retro-computing`, `architecture-interiors/modern-architecture`,
+  `drawing/technical-drawing` and strict print styles. Loose styles (most folk, photo,
+  literature, profession and painting styles) keep no list; a style without a record is
+  allowed everything. The seed (2026-12-02) covers about 60 movement and interface styles; the
+  rest of the families above are Codex's.
+- **Defaults never break it.** `build-defaults` drops every option a style's list rules out
+  before ranking, so neither the default nor an alternative (`data/defaults.json`) uses one; a
+  reviewed override that names one is a test failure. The validator checks that every listed
+  style and option id exists. Acceptance (`tests/items-never.test.ts`): `no style's defaults or
+offered options use a never item or flag`, `never lists name known styles and options`,
+  `an empty or missing never list allows everything`, `never flags read the option values`.
+- **The app.** The static data has `never.json` (the listed styles' records); the engine's
+  `styleRules(style)` returns the record and the style's own option per item (its bucket), for
+  `design_check`'s `style` check (agent-editors.md, Design critic).
+
 ## 5. Documents
 
 ### 5.1 Records

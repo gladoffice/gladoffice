@@ -2,7 +2,6 @@
 id: marker-sketch
 dimension: style
 summary: "Schnelle Füllerlinien mit ein paar Alkoholmarker-Flächen, die über sie hinauslaufen und zu den Rändern hin im bloßen Papier auslaufen."
-source: {"summary":"fb45a3b7","how":"1cdb7466","accent":"f4fe25d9","avoid":"c49aeb8e","prompt":"3c06aa4f"}
 ---
 
 ## How it works

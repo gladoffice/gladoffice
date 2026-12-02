@@ -2,7 +2,6 @@
 id: marker-sketch
 dimension: style
 summary: "Szybkie linie pióra wiecznego z kilkoma plamami markerów alkoholowych wylewającymi się poza nie, zanikające do gołego papieru przy krawędziach."
-source: {"summary":"fb45a3b7","how":"1cdb7466","accent":"f4fe25d9","avoid":"c49aeb8e","prompt":"3c06aa4f"}
 ---
 
 ## How it works

@@ -2,7 +2,7 @@
 id: bauhaus
 dimension: style
 summary: "Hình tròn, vuông và tam giác màu đỏ, vàng và xanh lam với các thanh đen dày, đặt trên lưới chéo trên giấy trắng ngà."
-source: {"summary":"d3d78b19","how":"f4d03b24","accent":"644a06c9","avoid":"efa49ed4","prompt":"d9054934"}
+source: {"summary":"d3d78b19","accent":"644a06c9","prompt":"d9054934"}
 ---
 
 ## How it works

@@ -5,7 +5,6 @@ name: "马克笔速写"
 summary: "钢笔快线加几种溢出线外的马克笔色，越到边缘越只剩白纸。"
 swatch: ["#FBFAF6", "#2E2E2E", "#8FB8C9", "#E9A76B", "#B5C99A"]
 tier: short
-source: {"prompt":"3c06aa4f"}
 ---
 
 ## 做法

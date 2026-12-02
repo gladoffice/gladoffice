@@ -2,7 +2,6 @@
 id: new-wave
 dimension: style
 summary: "Gelaagde kleurvlakken, halftoonstroken en gekantelde blokken die het raster met opzet doorbreken, met neonaccenten op zwart."
-source: {"summary":"51c1b761","how":"df3ea59b","accent":"7012c546","avoid":"07e93ccf","prompt":"4722799d"}
 ---
 
 ## How it works

@@ -1666,7 +1666,11 @@
     "bauhaus": {
       "fonts": {
         "to": "sora-figtree",
-        "why": "Geometric sans headings and sans body replace the incompatible serif body."
+        "alts": [
+          "jost-source-serif-4",
+          "schibsted-grotesk-hanken-grotesk"
+        ],
+        "why": "Geometric sans headings and sans body replace the incompatible serif body; Jost's geometric capitals follow."
       },
       "icons": {
         "to": "line-bold",
@@ -1686,8 +1690,8 @@
         "why": "Flat square geometry removes shadows expressly excluded by the style."
       },
       "texture": {
-        "to": "grain-fine",
-        "why": "Subtle fine grain suggests lithographic printing instead of a decorative dot grid."
+        "to": "none",
+        "why": "Flat ink on plain paper; grain and noise blur the clean geometric forms."
       }
     },
     "beaux-arts": {

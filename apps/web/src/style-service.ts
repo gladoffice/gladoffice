@@ -45,6 +45,8 @@ export function lazyDesignService(load: () => Promise<DesignEngine>): DesignServ
       if (!engine.styleBlank) throw new Error('the design engine has no whole styles')
       return engine.styleBlank(doc, style)
     },
+    // a style's never list (stylepick.md 4.5): none when the engine has no lists
+    styleRules: async (style) => (await get()).styleRules?.(style),
   }
 }
 

@@ -2,7 +2,6 @@
 id: marker-sketch
 dimension: style
 summary: "Linhas rápidas de caneta-tinteiro com algumas aguadas de marcador à base de álcool que extrapolam o traço, esmaecendo até o papel nu nas bordas."
-source: {"summary":"fb45a3b7","how":"1cdb7466","accent":"f4fe25d9","avoid":"c49aeb8e","prompt":"3c06aa4f"}
 ---
 
 ## How it works
