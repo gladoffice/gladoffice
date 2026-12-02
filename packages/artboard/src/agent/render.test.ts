@@ -214,6 +214,22 @@ describe('artboard render', () => {
       expect(asked).toEqual(['swiss'])
       expect(style.map((i) => i.ids)).toEqual([['card'], ['card']])
       expect(style[0]!.fix).toContain('"shapes":"square"')
+      // rules that cannot be read (offline) say the check did not run, never a clean result
+      editor.setDesignService({
+        apply: async () => {
+          throw new Error('not used')
+        },
+        styleRules: async () => {
+          throw new Error('offline')
+        },
+      })
+      const offline = JSON.parse(
+        value(
+          await agent.execute({ runId: 's', call: { id: 'd', name: 'design_check', input: {} } }),
+        ).output,
+      ) as { styleCheck?: string; issues: { check: string }[] }
+      expect(offline.styleCheck).toMatch(/^not run: the swiss style's rules could not be read/)
+      expect(offline.issues.filter((i) => i.check === 'style')).toEqual([])
     } finally {
       editor.setDesignService(null)
     }

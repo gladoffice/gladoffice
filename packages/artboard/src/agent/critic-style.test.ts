@@ -2,7 +2,15 @@
 // design_check's `style` check (docs/spec/agent-editors.md, Design critic; stylepick.md 4.5).
 import { describe, expect, it } from 'vitest'
 import type { CanvasElement } from '../types'
-import { createDocument, createImage, createLine, createShape, createText } from '../utils/factory'
+import {
+  createDocument,
+  createGroup,
+  createImage,
+  createLine,
+  createShape,
+  createText,
+} from '../utils/factory'
+import { createTable } from '../utils/table'
 import { critiqueDesign, estimateLayouter } from './critic'
 import { documentStyle, hueFamily, type StyleRules } from './style-never'
 
@@ -194,6 +202,75 @@ describe('design critic: style', () => {
     expect(byMessage(/ornaments option flourish/)?.ids).toEqual(['corner'])
     expect(byMessage(/layout option masonry/)?.fix).toContain('asymmetric')
     expect(byMessage(/^corners rounder/)?.ids).toEqual(['photo'])
+  })
+
+  it('style flags a pill shape and a table cell, and leaves control plates and logos alone', () => {
+    const pill = createShape({
+      id: 'pill',
+      shapeId: 'pill',
+      x: 100,
+      y: 100,
+      width: 200,
+      height: 40,
+      fill: '#D2342A',
+    })
+    // a button: a pill plate under a cta label keeps the shapes option's control corners
+    const plate = createShape({
+      id: 'plate',
+      shapeId: 'pill',
+      x: 0,
+      y: 0,
+      width: 200,
+      height: 48,
+      fill: '#D2342A',
+    })
+    plate.deco = 'accent'
+    const label = createText({ id: 'label', text: 'Buy', x: 20, y: 12, width: 160, fontSize: 20 })
+    label.role = 'cta'
+    const button = createGroup({
+      id: 'button',
+      x: 100,
+      y: 300,
+      width: 200,
+      height: 48,
+      children: [plate, label],
+    })
+    const table = createTable({ rows: 1, cols: 2 })
+    table.id = 'table'
+    table.x = 600
+    table.y = 100
+    table.rows[0]!.cells[0]!.fill = {
+      type: 'linear',
+      angle: 90,
+      stops: [
+        { color: '#1F8A3B', offset: 0 },
+        { color: '#FFFFFF', offset: 1 },
+      ],
+    }
+    const logo = createImage({ id: 'logo', src: '', x: 1200, y: 100, width: 200, height: 100 })
+    logo.role = 'logo'
+    const d = doc([pill, button, table, logo], { shapes: 'card-shadow', photos: 'card-shadow' })
+    const issues = styleIssues(d, {
+      ...RULES,
+      never: { ...RULES.never, photos: ['card-shadow'], maxRadius: 0 },
+    })
+    const byMessage = (re: RegExp) => issues.find((i) => re.test(i.message))
+    expect(byMessage(/^corners rounder/)?.ids).toEqual(['pill'])
+    expect(byMessage(/^a gradient fill/)?.ids).toEqual(['table'])
+    expect(byMessage(/^green colour/)?.ids).toEqual(['table'])
+    expect(issues.flatMap((i) => i.ids)).not.toContain('logo')
+  })
+
+  it('style counts every element that breaks a rule and lists the first 12', () => {
+    const shapes = Array.from({ length: 30 }, (_, i) => {
+      const s = createShape({ id: `s${i}`, x: 10 + i * 60, y: 100, width: 50, height: 50 })
+      s.fill = '#E2DED3'
+      s.shadow = { x: 0, y: 6, blur: 20, color: '#00000030' }
+      return s
+    })
+    const shadow = styleIssues(doc(shapes)).find((i) => /^a shadow/.test(i.message))!
+    expect(shadow.message).toMatch(/30 element\(s\)$/)
+    expect(shadow.ids).toEqual(shapes.slice(0, 12).map((s) => s.id))
   })
 
   it('hue families follow the hue and leave neutrals out', () => {

@@ -12,6 +12,12 @@ import { hueFamily, type NeverItem, type StyleRules } from './style-never'
 
 const isIcon = (el: CanvasElement) => el.type === 'image' && el.generated?.kind === 'icon'
 const LINED = new Set(['divider', 'border', 'ornament-line', 'connector'])
+/** roles a style never writes (stylepick.md 5.1) */
+const UNSTYLED = new Set(['logo', 'video', 'qr'])
+/** a picture a style frames: not an icon and not a logo, video or QR code */
+const isFramed = (el: CanvasElement) =>
+  el.type === 'image' && !isIcon(el) && !UNSTYLED.has(el.role ?? '')
+const PLATE_DECOS = new Set(['ground', 'accent', 'card'])
 
 /**
  * Whether a style item writes this element (stylepick's ownership, engine/items.ts ownerOf; a
@@ -25,13 +31,13 @@ function writes(item: string, el: CanvasElement): boolean {
     case 'ornaments':
       return el.deco === 'ornament'
     case 'shapes':
-      return (el.type === 'shape' && el.deco === 'card') || (el.type === 'image' && !isIcon(el))
+      return (el.type === 'shape' && el.deco === 'card') || isFramed(el)
     case 'lines':
       return (el.type === 'shape' || el.type === 'line') && LINED.has(el.deco ?? '')
     case 'icons':
       return isIcon(el)
     case 'photos':
-      return el.type === 'image' && !isIcon(el)
+      return isFramed(el)
     case 'charts':
       return el.type === 'chart'
     case 'fonts':
@@ -57,45 +63,85 @@ const MASK_CORNERS: Record<string, number> = {
 }
 
 /**
- * A corner's radius as a fraction of the shorter side; a known mask wins over `radius`, and a
- * circle, blob or other outline mask is a shape, not a corner.
+ * A corner's radius as a fraction of the shorter side; a known mask wins over `radius`, a pill
+ * shape's ends are half its shorter side, and a circle, blob or other outline mask is a shape,
+ * not a corner.
  */
 function radiusOf(el: CanvasElement): number {
   if (el.type === 'image') {
     if (el.mask) return MASK_CORNERS[el.mask] ?? 0
     return typeof el.radius === 'number' ? el.radius / (Math.min(el.width, el.height) || 1) : 0
   }
+  if (el.type === 'shape' && el.shapeId === 'pill') return 0.5
   if (el.type === 'shape' && el.shapeId === 'rounded-rect')
     return (adjustmentsOf('rounded-rect', el.adjust)?.adj ?? 0) / 100000
   return 0
 }
 
-/** the colours an element draws its text, fill and stroke in */
+/**
+ * The plate of a button or badge: a ground, accent or card shape in a group whose text is a
+ * `cta` or a `tag`. Controls keep the corners their shapes option gives them (`radii`), which
+ * `maxRadius` does not limit (stylepick.md 4.5).
+ */
+const isControlPlate = (el: CanvasElement, parent: CanvasElement | undefined) =>
+  el.type === 'shape' &&
+  PLATE_DECOS.has(el.deco ?? '') &&
+  parent?.type === 'group' &&
+  parent.children.some((c) => c.type === 'text' && (c.role === 'cta' || c.role === 'tag'))
+
+/** a fill's flat colour and gradient stops */
+const fillColours = (fill: unknown): unknown[] => [
+  typeof fill === 'string' ? fill : undefined,
+  ...(gradientStops(fill) ?? []).map((s) => s.color),
+]
+
+const textColours = (color: unknown, paragraphs: { runs: { color?: string }[] }[] = []) => [
+  color,
+  ...paragraphs.flatMap((p) => p.runs.map((r) => r.color)),
+]
+
+/** the colours an element draws its text, fill and stroke in (a table's cells included) */
 function coloursOf(el: CanvasElement): unknown[] {
   if (el.deco === 'drawing') return []
-  if (el.type === 'text')
-    return [el.color, ...(el.paragraphs ?? []).flatMap((p) => p.runs.map((r) => r.color))]
+  if (el.type === 'text') return textColours(el.color, el.paragraphs)
   if (el.type === 'shape')
+    return [...fillColours(el.fill), el.strokeWidth > 0 ? el.stroke : undefined]
+  if (el.type === 'table')
     return [
-      typeof el.fill === 'string' ? el.fill : undefined,
-      ...(gradientStops(el.fill) ?? []).map((s) => s.color),
-      el.strokeWidth > 0 ? el.stroke : undefined,
+      el.color,
+      el.borderWidth > 0 ? el.borderColor : undefined,
+      ...el.rows.flatMap((row) =>
+        row.cells.flatMap((cell) => [
+          ...fillColours(cell.fill),
+          ...textColours(undefined, cell.paragraphs),
+          ...Object.values(cell.borders ?? {}).map((b) => (b && b.width > 0 ? b.color : undefined)),
+        ]),
+      ),
     ]
   return el.type === 'line' ? [el.stroke] : []
 }
 
+/** a gradient fill: a shape's, or a table cell's */
+const hasGradient = (el: CanvasElement) =>
+  el.type === 'shape'
+    ? !!gradientStops(el.fill)
+    : el.type === 'table' && el.rows.some((r) => r.cells.some((c) => !!gradientStops(c.fill)))
+
 /** One finding per page and broken rule, naming every element that breaks it. */
 export function checkStyle(c: Ctx, rules: StyleRules): void {
   const { never, own, style } = rules
-  const found = new Map<string, { ids: string[]; boxes: Box[] }>()
+  const found = new Map<string, { ids: Set<string>; boxes: Box[] }>()
   const hit = (key: string, it: Item) => {
-    const rule = found.get(key) ?? { ids: [], boxes: [] }
-    if (!rule.ids.includes(it.el.id)) {
-      rule.ids.push(it.el.id)
+    const rule = found.get(key) ?? { ids: new Set<string>(), boxes: [] }
+    if (!rule.ids.has(it.el.id)) {
+      rule.ids.add(it.el.id)
       rule.boxes.push(it.box)
     }
     found.set(key, rule)
   }
+  const groups = new Map(
+    c.items.filter((it) => it.el.type === 'group').map((it) => [it.el.id, it.el]),
+  )
   // the record: the design items, and texture, ornaments or layout where a whole style left them
   const recorded: Record<string, string | undefined> = c.doc.design?.items ?? {}
   const banned = Object.keys(recorded).filter((item) =>
@@ -107,7 +153,7 @@ export function checkStyle(c: Ctx, rules: StyleRules): void {
     const el = it.el
     if (it.chrome || el.hidden || el.type === 'group') continue
     for (const item of banned) if (item !== 'layout' && writes(item, el)) hit(`item:${item}`, it)
-    if (flags.has('gradient') && el.type === 'shape' && gradientStops(el.fill)) hit('gradient', it)
+    if (flags.has('gradient') && hasGradient(el)) hit('gradient', it)
     const shadow = 'shadow' in el ? el.shadow : undefined
     if (shadow && (shadow.x || shadow.y || shadow.blur)) {
       if (flags.has('shadow')) hit('shadow', it)
@@ -115,7 +161,12 @@ export function checkStyle(c: Ctx, rules: StyleRules): void {
     }
     const glow = 'glow' in el ? el.glow : undefined
     if (flags.has('glow') && glow && glow.size > 0) hit('glow', it)
-    if (never.maxRadius !== undefined && radiusOf(el) > never.maxRadius + 0.005) hit('radius', it)
+    if (
+      never.maxRadius !== undefined &&
+      radiusOf(el) > never.maxRadius + 0.005 &&
+      !isControlPlate(el, groups.get(it.parent))
+    )
+      hit('radius', it)
     if (hues.size) {
       const bad = coloursOf(el)
         .map(hueFamily)
@@ -179,9 +230,10 @@ export function checkStyle(c: Ctx, rules: StyleRules): void {
     push(c, {
       check: 'style',
       severity: 'warn',
-      ids: rule.ids.slice(0, 12),
+      // the first 12 ids, as the other checks list them; the message counts them all
+      ids: [...rule.ids].slice(0, 12),
       box: union(rule.boxes),
-      message: `${message}: ${rule.ids.length} element(s)`,
+      message: `${message}: ${rule.ids.size} element(s)`,
       fix,
     })
   }

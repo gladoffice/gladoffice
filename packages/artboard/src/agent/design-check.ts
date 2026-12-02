@@ -339,14 +339,23 @@ async function motionOf(doc: ArtboardDocument) {
   return { findings: findings.slice(0, MAX_LISTED), measures }
 }
 
-/** The rules of the document's style, where it has one and the host gives them; else none. */
+/**
+ * The rules of the document's style, where it has one and the host gives them; else none.
+ * Rules the host could not read (offline before they were cached) leave the check out and say
+ * so, never a clean result.
+ */
 async function styleRulesOf(
   doc: ArtboardDocument,
   design: Pick<DesignService, 'styleRules'> | undefined,
-): Promise<StyleRules | undefined> {
+): Promise<{ rules?: StyleRules; unread?: string }> {
   const style = documentStyle(doc)
-  if (!style || !design?.styleRules) return undefined
-  return design.styleRules(style).catch(() => undefined)
+  if (!style || !design?.styleRules) return {}
+  return design.styleRules(style).then(
+    (rules) => (rules ? { rules } : {}),
+    () => ({
+      unread: `not run: the ${style} style's rules could not be read; check again when online`,
+    }),
+  )
 }
 
 export async function designCheck(
@@ -359,7 +368,8 @@ export async function designCheck(
 ): Promise<ToolExecution> {
   const verdict = checkDesign(withPlacedPictures(doc))
   const pages = pagesInput(input, doc.pages.length)
-  const { issues, estimate } = await critiqueInApp(doc, pages, await styleRulesOf(doc, design))
+  const styleRules = await styleRulesOf(doc, design)
+  const { issues, estimate } = await critiqueInApp(doc, pages, styleRules.rules)
   const counts = { error: 0, warn: 0, info: 0 }
   for (const i of issues) counts[i.severity]++
   const images = []
@@ -424,6 +434,7 @@ export async function designCheck(
         }
       : {}),
     ...(estimate ? { estimate: true } : {}),
+    ...(styleRules.unread ? { styleCheck: styleRules.unread } : {}),
     ...templatePictures(doc),
     // a fail is the motion checker's, not the validator's: the design stays valid
     ...(motion ? { motion } : {}),

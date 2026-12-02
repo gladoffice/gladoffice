@@ -2020,10 +2020,19 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     leave it); a document without one, or whose style has no never list, is not checked. The
     host gives the rules (`DesignService.styleRules`, loaded on the check's first use; none
     without a design service, as in the CLI). One finding per page and rule names every element
-    that breaks it: a recorded design item whose option the list names (the elements that item
-    writes: shapes cards and pictures, lines dividers, borders, ornament lines and connectors,
-    icons, charts, photos pictures, fonts texts), a gradient fill, a shadow, a soft shadow, a glow,
-    a corner rounder than `maxRadius`, and a text, fill or stroke colour in a never hue. The fix
+    that breaks it (the first 12 ids, as other checks list them; the message counts them all): a
+    recorded design item whose option the list names (the elements that item writes: shapes
+    cards and pictures, lines dividers, borders, ornament lines and connectors, icons, charts,
+    photos pictures, fonts texts; a logo, video or QR code is never a style's), a gradient fill
+    (a shape's or a table cell's), a shadow, a soft shadow, a glow, a corner rounder than
+    `maxRadius` (a `pill` shape's ends count as half its shorter side; a button's or badge's
+    plate, a ground, accent or card shape in a group whose text is a `cta` or `tag`, keeps its
+    shapes option's control corners and is not counted, stylepick.md 4.5), and a text, fill,
+    stroke or table cell colour in a never hue. Rules the host cannot read (offline before
+    they were cached) leave the check out with `styleCheck: "not run: …"` in the output, never
+    a clean result. The record holds no texture or ornaments option (`design.items` is the
+    eight design items), so a texture or ornament set kept from an earlier style is not found
+    yet (owner decision pending, 2026-12-02 retro review). The fix
     names the style's allowed alternative: its own option of that item as a `restyle_design`
     call, or for a flag the plain edit (a solid fill, no shadow, a hard offset shadow, the
     radius in px, a colour of the style's palette). The in-app agent fixes them in its usual

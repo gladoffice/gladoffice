@@ -98,9 +98,10 @@ export function createEngine(read: ReadData): DesignEngine {
       )
     },
     // a style's never list and its own option of every item (stylepick.md 4.5): the one
-    // never file, read once, and the style's bucket; undefined for a style without a list
+    // never file, read once, and the style's bucket; undefined for a style without a list. A
+    // never file that cannot be read rejects (design_check then says the check did not run)
     async styleRules(style) {
-      const lists = await get<Record<string, StyleNever>>(neverPath).catch(() => ({}))
+      const lists = await get<Record<string, StyleNever>>(neverPath)
       const never = (lists as Record<string, StyleNever>)[style]
       if (!never) return undefined
       const bucket = await get<Record<string, StyleOptionIds>>(stylePath(style)).catch(() => ({}))
