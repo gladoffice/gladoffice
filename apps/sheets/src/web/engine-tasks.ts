@@ -6,6 +6,7 @@
 import type { EngineTaskContext } from '@gladoffice/xlsx-wasm'
 import type { ArchiveEntry, BytesEntry, CsvOpenResult, SheetRows } from '@gladoffice/xlsx-wasm'
 import type { WorkbookSaveRequest } from '../shared/desktop-api'
+import { zipNames } from '@gladoffice/platform/magic'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 
 /** How a text file opens: its kind, its sheet's name and the UI language's legacy charset. */
@@ -36,6 +37,28 @@ function archiveClient(context: EngineTaskContext) {
 }
 
 export const sheetsTasks = {
+  /**
+   * The workbook with each ZIP entry spelled as its relationship spells it (part-case.ts);
+   * null when no entry needed it. Only a package with a capital letter in an entry name
+   * (beyond `[Content_Types].xml` and `docProps/`) or without that exact content-types
+   * name is read.
+   */
+  async partCase(context: EngineTaskContext, bytes: Uint8Array): Promise<Uint8Array | null> {
+    const names = zipNames(bytes)
+    const mayDiffer =
+      !names.includes('[Content_Types].xml') ||
+      names.some((name) =>
+        /[A-Z]/.test(name.replace(/^\[Content_Types\]\.xml$/, '').replace(/^docProps\//, '')),
+      )
+    if (!mayDiffer) return null
+    const { partCaseRenames, renameZipEntries } = await import('./part-case')
+    const decoder = new TextDecoder()
+    const renames = await partCaseRenames(names, async (wanted) => {
+      const entries = await archiveClient(context).readEntries(bytes, wanted)
+      return new Map(entries.map((entry) => [entry.name, decoder.decode(entry.bytes)]))
+    })
+    return renames.size ? renameZipEntries(bytes, renames) : null
+  },
   /**
    * A CSV, TSV or JSON file from its raw bytes: decoded (the charset rules of the text
    * import), a JSON list turned into its CSV, encoded as UTF-8 and opened on the blank
