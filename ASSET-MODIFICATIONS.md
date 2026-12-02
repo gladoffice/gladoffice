@@ -348,6 +348,15 @@ prompt. Source: the stylepick stimuli manifest (`packages/stylepick/stimuli/mani
 version of commit a1d788958), which gives each picture's bytes and SHA-256; the import
 tool (`tools/images/import-style-pictures.mjs`) checked every file against it.
 
+The 30 style pictures of Dot's package STYLES14-P (2026-12-02: a still life and a landscape for
+each of the thirteen styles added that day, and a person picture for four of them) were
+generated for GladOffice by Dot with its own image tool (`image_gen`, model not reported), from
+the package's text prompts only: no reference picture, stock photo or third-party asset. They
+are copied unchanged, byte for byte, as `assets/img/img2-<style>--<theme>.webp` with their
+thumbnails. Licence CC0-1.0, recorded per picture in `assets/manifest.json` with its generator
+and prompt. Source: the delivery zip, checked against its SHA256SUMS and the package's
+validator (0 errors); its rows, measured here, are in the stimuli manifest.
+
 ### Typical pictures (image library)
 
 The 492 typical pictures of Dot's package PX1 (2026-11-18; `packages/templates/IMAGES.md`,
