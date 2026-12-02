@@ -3459,7 +3459,8 @@
           "index": {
             "maximum": 9007199254740991,
             "minimum": 0,
-            "type": "integer"
+            "type": "integer",
+            "unit": "0-based"
           },
           "label": {
             "type": "string"
@@ -5972,7 +5973,8 @@
           "index": {
             "maximum": 9007199254740991,
             "minimum": 0,
-            "type": "integer"
+            "type": "integer",
+            "unit": "0-based"
           },
           "lineHeight": {
             "maximum": 4,

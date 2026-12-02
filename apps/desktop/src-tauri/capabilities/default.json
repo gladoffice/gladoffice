@@ -2,14 +2,8 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "The desktop app's main window with its own content: its file commands (which run the native dialogs) and package folder commands, its own window buttons and drag region (the tab row is the title bar), the bridge endpoint, the keychain entries for remembered AI settings the outgoing requests (AI, PDF timestamps), and Updates and storage (update checks, the storage it measures and clears), and the agent host for the AI panel's local agent with its settings",
-  "windows": [
-    "main"
-  ],
-  "platforms": [
-    "linux",
-    "macOS",
-    "windows"
-  ],
+  "windows": ["main"],
+  "platforms": ["linux", "macOS", "windows"],
   "permissions": [
     "core:default",
     "core:window:allow-minimize",

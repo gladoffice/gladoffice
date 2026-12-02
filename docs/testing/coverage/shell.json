@@ -1632,6 +1632,46 @@
       "status": "covered"
     },
     {
+      "id": "editor-command.save-with-note",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "packages/ui/tests/file-menu.test.ts › File lists Save with note after Save As only for a document in a git folder",
+        "apps/web/tests/git-folder-messages.test.ts › a note leads and the generated message follows"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "version-history.git-folder",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/VersionHistoryDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/version-history-git.test.ts › a file on disk outside a git folder offers Keep history in a folder",
+        "apps/web/tests/workspace-git-folder.test.ts › turning history on commits the document on disk as it is and writes nothing"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "version-history.git-folder-stop",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/VersionHistoryDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/version-history-git.test.ts › Stop keeping history turns the folder off and keeps its versions",
+        "apps/web/tests/workspace-git-folder.test.ts › Stop keeping history: later saves keep local versions and the history stays"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "version-history.note",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/VersionHistoryDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/version-history-git.test.ts › in a git folder the dialog lists the versions with their messages, notes and what changed",
+        "apps/web/tests/workspace-git-folder.test.ts › a note shown cut short is never edited from that text"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "editor-command.inspect-document",
       "surface": "editor-command",
       "defined": "apps/web/src/protocol.ts",
