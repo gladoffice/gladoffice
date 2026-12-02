@@ -6,10 +6,10 @@
 // limiter took. Runs on the page before the encoder; the encoder's mix only reads the
 // volumes and the ceiling.
 import { loudnessMeter } from '@gladoffice/audio-core'
+import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import type { ArtboardDocument } from '../../types'
 import { LOUDNESS_MAX, LOUDNESS_MIN } from '../../video/duck'
 import { RATE, mixWindow, type AudioJob, type Source } from './audio-mix'
-
 
 /**
  * the sample ceiling of a normalised mix: -1.5 dBFS, so the peaks between samples (true
@@ -23,10 +23,26 @@ export function loudnessTarget(doc: Pick<ArtboardDocument, 'kind' | 'film'>): nu
   return typeof v === 'number' && v >= LOUDNESS_MIN && v <= LOUDNESS_MAX ? v : null
 }
 
-/** the integrated loudness of `job`'s mix (limited under `ceiling`, or not limited at all) */
-function measure(job: AudioJob, sources: ReadonlyMap<string, Source>, ceiling?: number): number {
+/** seconds of sound measured between giving the page back */
+const SECONDS_PER_SLICE = 4
+
+/**
+ * the integrated loudness of `job`'s mix (limited under `ceiling`, or not limited at all);
+ * a long film's passes give the page back every few seconds of sound, so the export's
+ * progress paints and its Cancel (`signal`) stops them
+ */
+async function measure(
+  job: AudioJob,
+  sources: ReadonlyMap<string, Source>,
+  ceiling?: number,
+  signal?: AbortSignal,
+): Promise<number> {
   const meter = loudnessMeter(RATE, 2)
-  for (let from = 0; from < job.frames; from += RATE) {
+  for (let from = 0, second = 0; from < job.frames; from += RATE, second++) {
+    if (second % SECONDS_PER_SLICE === 0) {
+      await yieldToMain()
+      if (signal?.aborted) throw new DOMException('Export cancelled', 'AbortError')
+    }
     const n = Math.min(RATE, job.frames - from)
     meter.add(mixWindow(job.sounds, sources, from, n, job.frames, ceiling, ceiling !== undefined))
   }
@@ -42,14 +58,18 @@ const scaled = (job: AudioJob, db: number): AudioJob => {
  * `job` normalised to `target` LUFS with its true peak at most -1 dBTP: its sounds' volumes
  * scaled by one gain and its ceiling at -1.5 dBFS. A silent mix is left as it is.
  */
-export function masterMix(job: AudioJob, target: number): AudioJob {
+export async function masterMix(
+  job: AudioJob,
+  target: number,
+  signal?: AbortSignal,
+): Promise<AudioJob> {
   const sources = new Map(job.sources)
-  const raw = measure(job, sources)
+  const raw = await measure(job, sources, undefined, signal)
   if (!Number.isFinite(raw)) return job
   let out: AudioJob = { ...scaled(job, target - raw), ceiling: MASTER_CEILING }
   // the limiter took some of it: corrections, measured as the encoder will mix it
   for (let pass = 0; pass < 3; pass++) {
-    const limited = measure(out, sources, MASTER_CEILING)
+    const limited = await measure(out, sources, MASTER_CEILING, signal)
     if (!Number.isFinite(limited) || Math.abs(target - limited) <= 0.2) break
     out = { ...scaled(out, target - limited), ceiling: MASTER_CEILING }
   }

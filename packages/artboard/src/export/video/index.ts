@@ -126,6 +126,7 @@ async function audioJob(
   plan: VideoPlan,
   codec: AudioJob['codec'],
   loudness: number | null,
+  signal?: AbortSignal,
 ): Promise<{ job: AudioJob | null; skipped: string[] }> {
   const { renderSfx } = await import('@gladoffice/music-core/sfx')
   const { sources, skipped } = await readSources(sounds, {
@@ -143,7 +144,7 @@ async function audioJob(
     frames: framesIn(plan.duration),
   }
   // the film's loudness (docs/spec/video.md, 4, Loudness): normalised before the encoder mixes
-  return { job: loudness === null ? job : masterMix(job, loudness), skipped }
+  return { job: loudness === null ? job : await masterMix(job, loudness, signal), skipped }
 }
 
 /** the pictures a page's layers hand to a worker (moved, not copied) */
@@ -201,7 +202,13 @@ export async function exportVideo(
     const note = choice.kind === 'image' ? 'image-no-sound' : soundNote(choice, codec)
     if (note) notes.add(note)
     else if (codec) {
-      ;({ job: audio, skipped } = await audioJob(sounds, plan, codec, loudnessTarget(doc)))
+      ;({ job: audio, skipped } = await audioJob(
+        sounds,
+        plan,
+        codec,
+        loudnessTarget(doc),
+        hooks.signal,
+      ))
       if (skipped.length) notes.add('sound-skipped')
     }
   }
@@ -291,6 +298,8 @@ export async function exportVideo(
     skipped,
   })
 
+  // a Cancel during the awaits above (the caption font) came before the frames listen for it
+  if (hooks.signal?.aborted) throw abortError()
   try {
     if (choice.kind !== 'recorder' && workerCanRun()) {
       const fromWorker = await inWorker(job, choice, source, hooks, (n) =>
