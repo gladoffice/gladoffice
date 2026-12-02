@@ -8,7 +8,21 @@
 
 mod bz2;
 mod ffi;
-mod sha256;
+
+/// SHA-256 as lowercase hex, with the `sha2` crate on Linux; elsewhere nothing is offered and
+/// an empty hash matches no pin.
+mod sha256 {
+    #[cfg(target_os = "linux")]
+    pub fn hex(data: &[u8]) -> String {
+        use sha2::{Digest, Sha256};
+        Sha256::digest(data).iter().map(|byte| format!("{byte:02x}")).collect()
+    }
+
+    #[cfg(not(target_os = "linux"))]
+    pub fn hex(_: &[u8]) -> String {
+        String::new()
+    }
+}
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -362,6 +376,8 @@ pub fn openh264_finish(state: State<'_, OpenH264>, session: u32) {
 
 #[cfg(test)]
 mod tests {
+    // the hash checks' helpers serve the Linux-only tests
+    #![cfg_attr(not(target_os = "linux"), allow(dead_code))]
     use super::*;
 
     /// `bz2::HELLO_BZ2`: "hello openh264\n"
@@ -404,6 +420,8 @@ mod tests {
         }
     }
 
+    // the hash checks run where the codec is offered (Linux)
+    #[cfg(target_os = "linux")]
     #[test]
     fn a_download_is_installed_only_when_both_hashes_and_the_size_match() {
         let folder = temp("install");
@@ -423,6 +441,7 @@ mod tests {
         folder.turn_off().unwrap();
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn a_file_that_fails_a_check_is_deleted_and_never_loaded() {
         let folder = temp("tampered");
@@ -447,6 +466,7 @@ mod tests {
         folder.turn_off().unwrap();
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn turning_it_off_deletes_the_folder_and_turning_it_on_again_downloads_again() {
         let folder = temp("toggle");

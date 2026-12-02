@@ -607,7 +607,8 @@ Linux, after Motion and before Back up (`SettingsOpenH264.svelte` in `apps/web`)
 `<app local data>/openh264/`, downloads the pinned file for its architecture over HTTPS
 (`https://ciscobinary.openh264.org/libopenh264-2.7.0-linux64.8.so.bz2`; reqwest with
 rustls, HTTPS only, no redirect, 60 s, at most 4 MiB, User-Agent `GladOffice/<version>`, no
-other data), checks the SHA-256 of the `.bz2` against the pin before anything reads it,
+other data), checks the SHA-256 (the `sha2` crate, 0.10.9, already in the Linux graph
+through keyring; owner decision, 2026-12-02) of the `.bz2` against the pin before anything reads it,
 unpacks it with the system's libbz2 (loaded at run time like the codec; every Linux desktop
 has `libbz2.so.1.0` or `libbz2.so.1`), checks the unpacked library's size and SHA-256
 against the pin (Cisco's own published `.signed.sha256.txt` value), writes it through a
@@ -690,8 +691,8 @@ frames go to native code:
 (architecture.md, No third-party requests at runtime: owner-approved exception), made only
 after the user turns the switch on, and only for the pinned file (desktop-network.md).
 
-Acceptance (test names). Rust (`cargo test`, `src/openh264/`): `sha256_matches_the_standard_vectors`,
-`a_download_is_installed_only_when_both_hashes_and_the_size_match`,
+Acceptance (test names). Rust (`cargo test`, `src/openh264/`; the hash and libbz2 checks on Linux):
+`unpacks_with_the_system_libbz2_to_exactly_the_pinned_size`, `a_download_is_installed_only_when_both_hashes_and_the_size_match`,
 `a_file_that_fails_a_check_is_deleted_and_never_loaded`,
 `turning_it_off_deletes_the_folder_and_turning_it_on_again_downloads_again`,
 `only_linux_x86_64_and_aarch64_are_offered`,
