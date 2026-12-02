@@ -3,14 +3,15 @@
  * `offline-plan.json` (docs/spec/shell.md, Install): what the installed web app keeps.
  * `light` is the bytes of the shell's precached files and every editor's files; `files`
  * lists what the full web app adds, each with its bytes on disk: the converter, every
- * OCR language and Remove Background's model with the WebAssembly runtime (`ort/<hash>/`).
+ * OCR language, Remove Background's and Smart Upscale & Enhance's models with the
+ * WebAssembly runtime (`ort/<hash>/`).
  * Written last, after the converter and the heavy files, so it is never precached.
  */
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { LIST_FILE, pieceUrls, type FileSizes } from '../../../packages/heavy-files/src/download'
 import { glueOf, RUNTIMES } from '../../../packages/heavy-files/src/ort'
-import { MODEL_FILE } from '../../../packages/cutout/src/protocol'
+import { MODEL_FILE, UPSCALE_MODEL_FILE } from '../../../packages/cutout/src/folder'
 import type { OfflinePlan } from '../src/install-offer'
 
 /** every file under `dir`, sorted, as paths relative to `root` with `/` */
@@ -51,9 +52,14 @@ export function writeOfflinePlan(
   if (cutout && ort && existsSync(join(outDir, cutout, LIST_FILE))) {
     const { script, binary } = RUNTIMES.wasm
     const runtime = list(ort)
+    const models = list(cutout)
     files.push(
       cutout + LIST_FILE,
-      ...pieceUrls(cutout, MODEL_FILE, list(cutout)),
+      // Remove Background's model and the image editor's Smart Upscale & Enhance one (2.4 MB;
+      // owner, 2026-12-02); the AI fill's 14 MB model stays a download on first use
+      ...[MODEL_FILE, UPSCALE_MODEL_FILE].flatMap((name) =>
+        models[name] ? pieceUrls(cutout, name, models) : [],
+      ),
       ort + LIST_FILE,
       ort + script,
       ort + glueOf(binary),

@@ -92,4 +92,37 @@ describe('offline plan', () => {
       writeOfflinePlan(bare, { light: [], ocr: 'pdf/tessdata/f00d/', cutout: '', ort: '' }).files,
     ).toEqual([{ path: 'pdf/tessdata/f00d/eng.traineddata.gz', bytes: 500 }])
   })
+
+  it('the full web app keeps the upscale model', () => {
+    // docs/spec/image-editor.md, Smart Upscale & Enhance: beside Remove Background's model,
+    // never the AI fill's (14 MB, on first use only)
+    const out = tempDir('gladoffice-offline-plan-')
+    const models = {
+      'u2netp_fp16.onnx': [60],
+      'realesr-general-x4v3_fp16.onnx': [70],
+      'migan_pipeline_fp16.onnx': [140],
+    }
+    for (const [name, [bytes]] of Object.entries(models)) file(out, `cutout/c0ffee/${name}`, bytes!)
+    writeFileSync(join(out, 'cutout/c0ffee/files.json'), JSON.stringify(models))
+    file(out, 'ort/beef/ort.wasm.min.mjs', 7)
+    file(out, 'ort/beef/ort-wasm-simd-threaded.wasm', 20)
+    file(out, 'ort/beef/ort-wasm-simd-threaded.mjs', 3)
+    writeFileSync(
+      join(out, 'ort/beef/files.json'),
+      JSON.stringify({
+        'ort.wasm.min.mjs': [7],
+        'ort-wasm-simd-threaded.wasm': [20],
+        'ort-wasm-simd-threaded.mjs': [3],
+      }),
+    )
+    const paths = writeOfflinePlan(out, {
+      light: [],
+      ocr: '',
+      cutout: 'cutout/c0ffee/',
+      ort: 'ort/beef/',
+    }).files.map((f) => f.path)
+    expect(paths).toContain('cutout/c0ffee/u2netp_fp16.onnx')
+    expect(paths).toContain('cutout/c0ffee/realesr-general-x4v3_fp16.onnx')
+    expect(paths).not.toContain('cutout/c0ffee/migan_pipeline_fp16.onnx')
+  })
 })

@@ -3327,7 +3327,9 @@ caches in three groups: app and editors, templates pictures and fonts, and tool 
 downloads deletes every cache but the shell's and nothing else`, `clearing all data deletes
 every cache, database and storage of the origin and unregisters the worker`;
   (`apps/web/tests/offline-plan.test.ts`) `the offline plan lists the converter, every OCR
-language and the cut-out's WebAssembly build with their sizes`. Home storage acceptance:
+language and the cut-out's WebAssembly build with their sizes`, `the full web app keeps the
+upscale model` (the image editor's Smart Upscale & Enhance, 2.4 MB, beside Remove Background's
+  model; owner decision, 2026-12-02). Home storage acceptance:
   `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`);
   (`apps/web/tests/components/storage-section.test.ts`) `Storage shows the used size, the
 breakdown without empty parts and an explanation under each button`, `without the Cache API
