@@ -12,6 +12,7 @@ import {
   svgProblems,
 } from '../../scripts/assets-core.mjs'
 import { NEW_PICTURE_SITE, pictureSite } from '../../scripts/picture-sites.mjs'
+import { PICTURE_MEDIUMS } from '../../scripts/picture-records.mjs'
 import { withBrowser } from '../lib/browser.mjs'
 
 export function assertNewName(name, { force = false, root = ASSETS_ROOT } = {}) {
@@ -59,6 +60,19 @@ export function registerAsset(name, file, entry, { force = false, root = ASSETS_
   manifest.assets = withRecord(manifest.assets, name, full)
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
   return full
+}
+
+/**
+ * A delivery sidecar's optional `medium` (IMAGES.md §9 and §12): the problem with it, if any,
+ * and the manifest fields it gives (`{ medium }`, or none without one).
+ * @param {{ medium?: unknown }} side
+ * @returns {{ problem?: string, fields: { medium?: string } }}
+ */
+export function sidecarMedium(side) {
+  if (side.medium === undefined) return { fields: {} }
+  if (!(/** @type {readonly unknown[]} */ (PICTURE_MEDIUMS).includes(side.medium)))
+    return { problem: `medium must be one of ${PICTURE_MEDIUMS.join(', ')}`, fields: {} }
+  return { fields: { medium: /** @type {string} */ (side.medium) } }
 }
 
 /**

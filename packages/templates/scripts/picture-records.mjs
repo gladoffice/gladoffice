@@ -6,8 +6,15 @@
  * APIs: the builder (`build-library.mjs`), the validator and the tests share it.
  */
 import { foldDiacritics, lexiconBucket } from '../../artboard/src/search/lexicon-shards.mjs'
+import {
+  PICTURE_MEDIUMS,
+  PICTURE_TYPES,
+  mediumType,
+  ofPictureType,
+} from '../../artboard/src/host/picture-mediums.mjs'
 import { TEXT_SIDES, subjectSentence } from './picture-measure.mjs'
 import { assetName, forEachPictureSource } from './picture-sources.mjs'
+import { STYLE_PICTURE_NAME_RE } from './picture-library.mjs'
 
 /** `assets/library.json`'s format. */
 export const LIBRARY_VERSION = 1
@@ -34,7 +41,26 @@ export const INDEX_FLAGS = Object.freeze({
   thumb: 4,
   notSuggested: 8,
   typical: 16,
+  // the picture's form, from the manifest's kind (IMAGES.md §12, Type filter); a graphic has none
+  photo: 32,
+  illustration: 64,
+  texture: 128,
 })
+
+/** The form bits of a manifest kind (a texture or a pattern is the form `texture`). */
+const FORM_FLAGS = Object.freeze({
+  photo: INDEX_FLAGS.photo,
+  illustration: INDEX_FLAGS.illustration,
+  texture: INDEX_FLAGS.texture,
+  pattern: INDEX_FLAGS.texture,
+})
+
+/**
+ * The form bits of a manifest kind; 0 for a graphic or none.
+ * @param {string | undefined} kind
+ * @returns {number}
+ */
+const formFlag = (kind) => /** @type {Record<string, number>} */ (FORM_FLAGS)[kind ?? ''] ?? 0
 
 /** What a picture is (`kind`), in the browser index's order. */
 export const PICTURE_KINDS = Object.freeze([
@@ -61,6 +87,149 @@ export const COLOUR_NAMES = Object.freeze([
   'white',
   'grey',
 ])
+
+/**
+ * How a picture is rendered (`medium`, IMAGES.md §12), in the browser index's order, and the Type
+ * filter derived from its form and medium.
+ */
+export { PICTURE_MEDIUMS, PICTURE_TYPES, mediumType, ofPictureType }
+
+/**
+ * The medium a style implies, where stylepick's style data says it plainly (IMAGES.md §12,
+ * `medium`): by the style's `category`, else by its id.
+ */
+const STYLE_MEDIUMS = Object.freeze({
+  categories: {
+    'painting/oil-acrylic-tempera': 'oil-or-acrylic',
+    'drawing/line-drawing': 'ink-or-line-art',
+    'drawing/tonal-drawing': 'pencil-or-charcoal',
+    'printmaking/relief-print': 'woodcut-or-linocut',
+    'printmaking/japanese-woodblock': 'woodcut-or-linocut',
+    'printmaking/screen-stencil': 'risograph-or-screenprint',
+    'crafts-folk/paper-craft': 'paper-cut-or-collage',
+  },
+  styles: {
+    watercolor: 'watercolour',
+    'gouache-flat': 'gouache-or-painted',
+    'ink-blot': 'ink-or-line-art',
+    'ink-wash': 'ink-or-line-art',
+    pixel: 'pixel-art',
+    'pixel-8bit': 'pixel-art',
+    'flat-vector': 'flat-vector',
+    isometric: 'flat-vector',
+    monoline: 'flat-vector',
+    'grain-vector': 'flat-vector',
+    'soft-3d': '3d-render',
+    voxel: '3d-render',
+    lowpoly: '3d-render',
+    'cel-3d': '3d-render',
+    'photoreal-cgi': '3d-render',
+    'cad-render': '3d-render',
+    'early-raytrace': '3d-render',
+    'liquid-chrome': '3d-render',
+  },
+})
+
+/**
+ * The medium words a prompt may name (IMAGES.md §12, `medium`): the first one in the prompt
+ * gives the picture's medium.
+ * @type {readonly (readonly [string, RegExp])[]}
+ */
+const PROMPT_MEDIUMS = Object.freeze([
+  ['watercolour', /\bwater-?colou?rs?\b/gi],
+  ['gouache-or-painted', /\bgouache\b/gi],
+  [
+    'oil-or-acrylic',
+    /\b(?:oil|acrylic)[- ]?paint(?:ing|ed|s)?\b|\boils? on (?:canvas|linen|panel)\b/gi,
+  ],
+  [
+    'ink-or-line-art',
+    /\b(?:pen[- ]and[- ]ink|ink[- ]wash|ink (?:drawing|illustration|sketch)|line[- ]art|line drawing)s?\b/gi,
+  ],
+  [
+    'pencil-or-charcoal',
+    /\b(?:pencil|graphite|charcoal) (?:drawing|sketch|illustration|study)s?\b/gi,
+  ],
+  [
+    'woodcut-or-linocut',
+    /\b(?:woodcut|linocut|lino[- ]cut|wood ?block print|block[- ]print|wood engraving)s?\b/gi,
+  ],
+  [
+    'risograph-or-screenprint',
+    /\b(?:risograph|riso[- ]print|screen ?print|silk ?screen)(?:s|ed|ing)?\b/gi,
+  ],
+  ['flat-vector', /\bflat vector\b|\bvector (?:illustration|art|graphic)s?\b/gi],
+  ['paper-cut-or-collage', /\b(?:paper[- ]?cut|cut[- ]paper|collage|papercraft|paper craft)s?\b/gi],
+  ['pixel-art', /\bpixel[- ]art\b/gi],
+  ['3d-render', /\b3d (?:render|rendering|illustration)s?\b|\bcgi\b/gi],
+])
+
+/**
+ * what a prompt rules out ("no 3D render", "No words, symbols, gradients or 3D rendering"), to
+ * the end of its sentence: a list of exclusions runs over commas
+ */
+const RULED_OUT = /\b(?:no|not|never|avoid(?:ing)?|without)\b[^.;:!?\n]*/gi
+
+/** a prompt's `Avoid:` sections, to the end of their line */
+const AVOID_SECTION = /\b(?:style )?avoid:[^\n]*/gi
+
+/** a prompt's `Medium:` section (also `Subject and medium:`), to the end of its line */
+const MEDIUM_SECTION = /\bmedium:([^\n]*)/i
+
+/**
+ * The part of a prompt that says how the picture is made: without its `Avoid:` sections, then
+ * its `Medium:` section where it has one, else all of it; either way without what it rules out.
+ */
+function mediumText(prompt = '') {
+  const kept = prompt.replace(AVOID_SECTION, ' ')
+  return (MEDIUM_SECTION.exec(kept)?.[1] ?? kept).replace(RULED_OUT, ' ')
+}
+
+/**
+ * The medium the rules give an illustration (IMAGES.md §12, `medium`; a photo, texture, pattern
+ * or graphic gets none: its kind says what it is): an `.svg` file is `flat-vector`; a style
+ * sample takes its style's (`styleMediums`, style id → medium) when it has one; else the medium
+ * word the prompt names first. Only the prompt's `Medium:` section counts where it has one, and
+ * never its `Avoid:` sections or what it rules out ("no 3D render"). Undefined when none
+ * applies.
+ * @param {string} name
+ * @param {{ kind?: string, prompt?: string, origin?: string }} asset
+ * @param {Record<string, string>} [styleMediums]
+ * @returns {string | undefined}
+ */
+export function ruleMedium(name, asset, styleMediums = {}) {
+  if (asset.kind !== 'illustration') return undefined
+  if (name.toLowerCase().endsWith('.svg')) return 'flat-vector'
+  const style = STYLE_PICTURE_NAME_RE.exec(name)?.[1]
+  if (style && styleMediums[style]) return styleMediums[style]
+  const prompt = mediumText(asset.prompt)
+  let found
+  let at = Infinity
+  for (const [medium, words] of PROMPT_MEDIUMS)
+    for (const match of prompt.matchAll(words))
+      if (match.index < at) {
+        at = match.index
+        found = medium
+      }
+  return found
+}
+
+/**
+ * Each style's medium (style id → medium) from stylepick's style data (`data/styles.json`)
+ * by `STYLE_MEDIUMS`; styles it does not name have none.
+ * @param {Iterable<{ id: string, category?: string }>} styles
+ */
+export function styleMediumsOf(styles) {
+  /** @type {Record<string, string>} */
+  const out = {}
+  for (const { id, category } of styles) {
+    const medium =
+      /** @type {Record<string, string>} */ (STYLE_MEDIUMS.styles)[id] ??
+      /** @type {Record<string, string>} */ (STYLE_MEDIUMS.categories)[category ?? '']
+    if (medium) out[id] = medium
+  }
+  return out
+}
 
 /** The shards of the pictures that are not suggested: `extra-1`, `extra-2`… */
 export const EXTRA_SHARD = 'extra'
@@ -107,7 +276,7 @@ const byCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
  * @param {string} name
  * @param {Record<string, any>} asset its manifest record
  * @param {ReturnType<typeof pictureUses> extends Map<string, infer U> ? U | undefined : never} use
- * @param {{ listed?: Record<string, string>, subjects?: Record<string, string>, subjectOf?: (sentence: string | undefined, name: string) => string | undefined, concepts?: Parameters<typeof keywordsOf>[1] }} [sources]
+ * @param {{ listed?: Record<string, string>, subjects?: Record<string, string>, subjectOf?: (sentence: string | undefined, name: string) => string | undefined, concepts?: Parameters<typeof keywordsOf>[1], mediums?: Record<string, string>, styleMediums?: Record<string, string> }} [sources]
  */
 export function derivedFields(name, asset, use, sources = {}) {
   const own = asset.origin === 'stylepick'
@@ -145,6 +314,14 @@ export function derivedFields(name, asset, use, sources = {}) {
     ? [...new Set([...[sentence, ...tags].flatMap((text) => keywordsOf(text, concepts)), ...tags])]
     : []
   if (keywords.length) out.keywords = keywords
+  // how it is made: the manifest's, else a reviewed label, else the rules (IMAGES.md §12)
+  // a cut-out (IMAGES.md §13) is made as its original: the original's reviewed label too
+  const medium =
+    asset.medium ??
+    sources.mediums?.[name] ??
+    (typeof asset.derivedFrom === 'string' ? sources.mediums?.[asset.derivedFrom] : undefined) ??
+    ruleMedium(name, asset, sources.styleMediums)
+  if (medium) out.medium = medium
   return out
 }
 
@@ -345,7 +522,7 @@ export const libraryCutout = (library) => (src) =>
  * @param {Record<string, any>} manifest the manifest's `assets`
  * @param {{ version: number, measure: number, pictures: Record<string, any> }} library
  * @param {ReturnType<typeof pictureUses>} uses
- * @param {{ measure: number, listed?: Record<string, string>, subjects?: Record<string, string>, subjectOf?: (sentence: string | undefined, name: string) => string | undefined }} options
+ * @param {{ measure: number, listed?: Record<string, string>, subjects?: Record<string, string>, subjectOf?: (sentence: string | undefined, name: string) => string | undefined, mediums?: Record<string, string>, styleMediums?: Record<string, string> }} options
  */
 export function checkLibrary(manifest, library, uses, options) {
   const errors = []
@@ -359,6 +536,12 @@ export function checkLibrary(manifest, library, uses, options) {
   const pictures = library.pictures ?? {}
   for (const name of Object.keys(manifest))
     if (!pictures[name]) errors.push(`picture "${name}" has no library record: ${run}`)
+  // the reviewed medium labels (assets/picture-mediums.json) name pictures and known mediums
+  for (const [name, medium] of Object.entries(options.mediums ?? {})) {
+    if (!manifest[name]) errors.push(`assets/picture-mediums.json: no such picture "${name}"`)
+    if (!(/** @type {readonly string[]} */ (PICTURE_MEDIUMS).includes(medium)))
+      errors.push(`assets/picture-mediums.json: "${name}" has unknown medium "${medium}"`)
+  }
   for (const [name, record] of Object.entries(pictures)) {
     const asset = manifest[name]
     const at = (message) => errors.push(`library record "${name}": ${message}`)
@@ -388,9 +571,15 @@ export function checkLibrary(manifest, library, uses, options) {
       'kind',
       'orientation',
       'keywords',
+      'medium',
     ])
       if (JSON.stringify(record[key]) !== JSON.stringify(derived[key]))
         at(`${key} is out of date with the templates and the manifest: ${run}`)
+    if (record.medium !== undefined && !PICTURE_MEDIUMS.includes(record.medium))
+      at(`medium must be one of ${PICTURE_MEDIUMS.join('|')}`)
+    // the manifest's own medium, when present, is one of the ids ("" or null is no medium)
+    if (Object.hasOwn(asset, 'medium') && !PICTURE_MEDIUMS.includes(asset.medium))
+      at(`the manifest's medium must be one of ${PICTURE_MEDIUMS.join('|')}`)
     const fromMeasure = measuredFields(record)
     for (const key of ['colours', 'copySpace'])
       if (JSON.stringify(record[key]) !== JSON.stringify(fromMeasure[key]))
@@ -407,12 +596,13 @@ export function checkLibrary(manifest, library, uses, options) {
  * their similar subjects (`similar`, positions in `subjects`), the kinds and the colour names;
  * the keywords are a token index in `keywords-<n>.json` (`keywordShards`; only a search reads
  * them). Each shard file is a list of rows
- * `[name, styles, aspect × 100, textSide, flags, subject, kind, colours, keywords, uses, day]`
+ * `[name, styles, aspect × 100, textSide, flags, subject, kind, colours, keywords, uses, day, medium]`
  * (styles, text side, subject (-1 for none) and kind as positions in the index's lists,
  * keywords as positions in the keyword list (every keyword once, in code-point order), flags as `INDEX_FLAGS` bits, colours as bits in the order of `colours`; for the
  * browse order (docs/spec/libraries.md, 8) how many templates use the picture (`uses`, by
  * name) and its import day as a position in `days`, the manifest's `createdAt` dates newest
- * first, -1 for none; `typical` from the manifest's `origin`). A suggested
+ * first, -1 for none; `typical` from the manifest's `origin` and the form bits from its `kind`; the medium as a position in
+ * `mediums`, -1 for none). A suggested
  * picture is in the shard of each group its styles are in, one without a catalogue style in
  * `other`; the pictures that are not suggested are only in `extra-1`, `extra-2`…, in name
  * order. Beside each shard file, `<file>.text.json` lists its rows' subject sentences ('' for
@@ -421,7 +611,7 @@ export function checkLibrary(manifest, library, uses, options) {
  * @param {Record<string, any>} pictures `assets/library.json`'s pictures
  * @param {{ id: string, group: string }[]} styles the catalogue styles (`styles/styles.json`, byeskills ones)
  * @param {(subject: string) => string[]} [similarSubjects]
- * @param {{ size?: (text: string) => number, budget?: number, keywordBudget?: number, uses?: Map<string, number>, manifest?: Record<string, { createdAt?: string, origin?: string }> }} [options]
+ * @param {{ size?: (text: string) => number, budget?: number, keywordBudget?: number, uses?: Map<string, number>, manifest?: Record<string, { createdAt?: string, origin?: string, kind?: string }> }} [options]
  * @returns {Record<string, unknown>} file name → content
  */
 export function libraryIndex(pictures, styles, similarSubjects, options = {}) {
@@ -454,7 +644,8 @@ export function libraryIndex(pictures, styles, similarSubjects, options = {}) {
       (record.cutout ? INDEX_FLAGS.cutout : 0) |
       (record.thumb ? INDEX_FLAGS.thumb : 0) |
       (suggested ? 0 : INDEX_FLAGS.notSuggested) |
-      (assets[name]?.origin === 'typical' ? INDEX_FLAGS.typical : 0)
+      (assets[name]?.origin === 'typical' ? INDEX_FLAGS.typical : 0) |
+      formFlag(assets[name]?.kind)
     const colours = (record.colours ?? colourNames(record.palette)).reduce(
       (bits, colour) => bits | (1 << COLOUR_NAMES.indexOf(colour)),
       0,
@@ -471,6 +662,7 @@ export function libraryIndex(pictures, styles, similarSubjects, options = {}) {
       (record.keywords ?? []).map((k) => keywordAt.get(k)),
       options.uses?.get(name) ?? 0,
       dayAt.get(assets[name]?.createdAt ?? '') ?? -1,
+      record.medium ? PICTURE_MEDIUMS.indexOf(record.medium) : -1,
     ]
     const entry = { row, text: record.subjectSentence ?? '' }
     if (!suggested) {
@@ -516,6 +708,7 @@ export function libraryIndex(pictures, styles, similarSubjects, options = {}) {
       ),
       kinds: PICTURE_KINDS,
       colours: COLOUR_NAMES,
+      mediums: PICTURE_MEDIUMS,
       days,
       keywordShards: keywordFiles.length,
     },

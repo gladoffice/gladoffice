@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { STYLE_PROMPT_CHOICES } from '../commands/guide'
 import { KINDS } from '../commands/design'
+import { PICTURE_TYPES } from '@gladoffice/templates/picture-records'
 import { OPS_JSON, READ_THEN_APPLY, type ToolSpec } from './tool-spec'
 
 /** The table's design tools: designs, styles, templates, pictures, content and text (in table order). */
@@ -128,6 +129,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     positionals: [{ key: 'query', description: 'what the picture shows, any language' }],
     options: [
       { key: 'orientation', choices: ['landscape', 'portrait', 'square'] },
+      { key: 'type', choices: PICTURE_TYPES },
       {
         key: 'kind',
         choices: ['picture', 'texture', 'pattern', 'graphic', 'decoration', 'logo', 'any'],

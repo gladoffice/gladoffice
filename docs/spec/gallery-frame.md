@@ -84,7 +84,7 @@ image-editor.md, Image library, changes as follows; everything else there stays.
 - **The rail:** the 14 subject groups (the picture index's groups, their names in the
   interface language), each with its count; All first. Choosing one keeps the pictures
   whose subject is in that group (the subject chips go: the rail replaces them).
-- **The top bar:** the search box, then **Kind**, **Orientation** (selects), the twelve
+- **The top bar:** the search box, then **Kind**, **Orientation**, **Type** (selects), the twelve
   **colour** swatches and **Transparent background** (toggle), as before.
 - **Search:** as before (subject, style names, keywords, colour names, kind, in the
   interface language with English, through the lexicon).

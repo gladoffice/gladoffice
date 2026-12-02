@@ -151,6 +151,8 @@ export interface PictureLibrary {
       exclude?: string[]
       /** by default the suggested pictures of a subject; with kinds, every picture of them */
       kinds?: PictureKind[]
+      /** a choice of the Type filter (packages/templates/IMAGES.md §12): only pictures of it */
+      type?: string
     },
   ): Promise<PictureHit[]>
   /**
@@ -184,6 +186,8 @@ export interface PictureBrowseOptions {
   colour?: string
   /** true: only pictures on a transparent ground */
   cutout?: boolean
+  /** a choice of the Type filter (packages/templates/IMAGES.md §12): only pictures of it */
+  type?: string
   /** a subject group id (the part of a `group/subject` id before the slash) */
   group?: string
   offset: number

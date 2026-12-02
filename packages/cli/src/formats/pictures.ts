@@ -150,7 +150,14 @@ function pixelSize(bytes: Buffer): { width: number; height: number } | undefined
 export async function searchLibrary(
   files: PictureLibraryFiles,
   query: string,
-  options: { limit: number; orientation?: Orientation; aspect?: number; kind?: SearchKind },
+  options: {
+    limit: number
+    orientation?: Orientation
+    aspect?: number
+    kind?: SearchKind
+    /** only pictures of this type (IMAGES.md §12, Type filter) */
+    type?: string
+  },
 ): Promise<{ pictures: PictureResult[]; previews: { id: string; path: string }[] }> {
   const library = load(files)
   // a query without a word of a subject id ("coffee cup", a topic in another language) gets
@@ -185,6 +192,7 @@ export async function searchLibrary(
     terms: library.terms,
     ...(options.aspect ? { slot: { width: options.aspect * 1000, height: 1000 } } : {}),
     ...(kinds ? { kinds } : {}),
+    ...(options.type ? { type: options.type } : {}),
   })
   const pictures = hits.map((hit): PictureResult => {
     const entry = byName.get(hit.name)!

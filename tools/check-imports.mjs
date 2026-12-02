@@ -184,6 +184,7 @@ export const ARTBOARD_LAYERS = {
     './stylepicker/types',
     './gallery/galleryUrl',
     './search/lexicon-shards.mjs',
+    './picture-mediums.mjs',
     './search/stage-core.mjs',
     './search/staged-file.mjs',
     './animation/parallax-rate.mjs',

@@ -1134,7 +1134,11 @@ another language`); `id` (an image element) ranks them for that frame as
   has its `name`, `subject`, first styles and `aspect`. `kind` (`picture`, `texture`,
   `pattern`, `graphic`, `decoration`, `logo`, or `any`; default `picture`, the suggested
   pictures as before) reaches the other pictures of the library (2026-11-11;
-  `picture_search with a kind lists textures and decorations`). `picture_replace {id, name}`
+  `picture_search with a kind lists textures and decorations`). `type` (`photo`, `3d`,
+  `illustration`, `painted`, `drawn`, `print`, `vector`, `collage`, `texture`; IMAGES.md §12,
+  Type filter; 2026-12-01) keeps only pictures of that type, of any kind; it filters a `query`
+  search (with only `id` it is refused) (`picture_search keeps only pictures of the type`).
+  The image editor's `picture_search {query, kinds?, type?, limit?}` takes it too. `picture_replace {id, name}`
   (edit) puts a library picture into an image element as Replace › Suggested does (copied
   into the document, `picture` recorded, centred crop), one undo step. Nothing is
   generated; outside harnesses that cannot make pictures swap a template's topic-bound

@@ -36,6 +36,10 @@ import type { TextSpec } from '../text/commit'
 import { applyImageOps, type ApplyEnv } from './apply'
 import { imageOpCatalogBody } from './catalog'
 import { previewOf, readImage, READ_SECTIONS, type ReadSection } from './read'
+import { TYPES } from '../library/source'
+
+/** the Type filter's ids (packages/templates/IMAGES.md §12), as the library browser lists them */
+const TYPE_IDS = TYPES.map(([id]) => id)
 
 /** what the surface needs from the open Image tab */
 export interface PictureAgentHost {
@@ -124,6 +128,7 @@ function pictureTools(): AgentToolCapability[] {
               type: 'array',
               items: { enum: ['picture', 'texture', 'pattern', 'graphic', 'decoration', 'logo'] },
             },
+            type: { enum: TYPE_IDS },
             limit: { type: 'integer', minimum: 1, maximum: 20, description: 'default 8' },
           },
           required: ['query'],
@@ -231,7 +236,20 @@ export function createPictureAgentSurface(
     if (!query) return { output: 'give a query', isError: true, summary: 'Rejected' }
     const n = Number.isInteger(input.limit) ? Math.min(20, Math.max(1, input.limit as number)) : 8
     const kinds = Array.isArray(input.kinds) ? (input.kinds as never[]) : undefined
-    const hits = await (await library()).search!(query, { n, ...(kinds?.length ? { kinds } : {}) })
+    const type = input.type === undefined ? undefined : String(input.type)
+    if (type !== undefined && !TYPE_IDS.includes(type as never))
+      return {
+        output: `type is one of ${TYPE_IDS.join(', ')}`,
+        isError: true,
+        summary: 'Rejected',
+      }
+    const hits = await (
+      await library()
+    ).search!(query, {
+      n,
+      ...(kinds?.length ? { kinds } : {}),
+      ...(type ? { type } : {}),
+    })
     return { output: JSON.stringify({ pictures: hits }), summary: `Found ${hits.length} pictures` }
   }
 

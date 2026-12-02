@@ -171,6 +171,7 @@ Code art can be gorgeous when it commits to a medium:
 | `createdAt`                  | `YYYY-MM-DD`                                                                                                                                                        |
 | `width` · `height` · `bytes` | measured by the tools; the validator re-checks them                                                                                                                 |
 | `description`                | optional alt-text style description                                                                                                                                 |
+| `medium`                     | optional: how the picture is made, one of the 13 medium ids of section 12 (`medium`); import tools keep a sidecar's `medium`                                        |
 
 The tools fill this in — don't edit sizes by hand. Never pass off a copyrighted image as generated;
 only CC0 or self-generated images go into the store. API keys are never written to the manifest or logs.
@@ -525,6 +526,64 @@ rules only (no AI at build or run time):
   lexicon (its English concept list, `scripts/build-lexicon.mjs`), each once, in the
   sentence's order. A query in any language reaches them through the lexicon, as the
   template search does.
+- `medium` (owner decision, 2026-12-01): how an illustration (or a 3D render) is rendered,
+  one of 13 ids (`PICTURE_MEDIUMS`, `packages/artboard/src/host/picture-mediums.mjs`):
+  `photo`, `3d-render`, `watercolour`, `gouache-or-painted`, `oil-or-acrylic`,
+  `ink-or-line-art`, `pencil-or-charcoal`, `woodcut-or-linocut`, `risograph-or-screenprint`,
+  `flat-vector`, `paper-cut-or-collage`, `pixel-art`, `mixed-or-other`. What a picture _is_
+  stays its manifest `kind` (photo, illustration, texture, pattern, graphic); no medium is
+  made up for a photo, a texture or a pattern. The first of these that gives one:
+  1. the manifest's `medium` (section 9; a delivery's sidecar carries it; when present it must
+     be one of the 13: `""` or `null` is refused);
+  2. a reviewed label in `assets/picture-mediums.json` (`{ "<asset name>": "<medium>" }`,
+     one per line); a cut-out (section 13) takes its original's (`derivedFrom`);
+  3. rules (`ruleMedium`), for a `kind: illustration` only: an `.svg` file is `flat-vector`;
+     a style sample (`<style>--<theme>`) takes the medium its style implies, where
+     stylepick's style data says it plainly (`STYLE_MEDIUMS`: the style's `category`, e.g.
+     `printmaking/relief-print` → `woodcut-or-linocut`, or the style id, e.g. `watercolor`,
+     `ink-wash`, `pixel`, `lowpoly`); else the medium word the prompt names first
+     (`PROMPT_MEDIUMS`, one small table: watercolour, gouache, oil or acrylic painting, ink,
+     ink-wash or line drawing, pencil or charcoal drawing, woodcut or linocut, risograph or
+     screen print, flat vector, paper cut or collage, pixel art, 3D render). The prompt's
+     `Avoid:` sections never count; its `Medium:` section, where it has one, speaks for the
+     rest; and what it rules out ("no 3D render", "No words, symbols, gradients or 3D
+     rendering") does not count, to the end of that sentence.
+
+  Otherwise it is unset, which is allowed: the Type filter still shows the picture by its kind.
+
+  **Type filter** (owner decisions, 2026-12-01). One filter, derived from both facts, in the
+  browser's Type select, the library address's `type`, `picture_search`'s `type` and
+  `design pictures --type` (`design_pictures.type`). One table (`ofPictureType`,
+  `packages/artboard/src/host/picture-mediums.mjs`); the index carries the kind as form bits
+  (below). The medium decides where it is known, the kind where it is not: a photoreal picture
+  whose manifest kind is `illustration` but whose medium is `photo` is a Photo, where users
+  look for it.
+
+  | type           | label              | pictures                                                                                         |
+  | -------------- | ------------------ | ------------------------------------------------------------------------------------------------ |
+  | (none)         | Any                | every picture                                                                                    |
+  | `photo`        | Photo              | medium `photo`, or kind `photo` with no medium                                                   |
+  | `3d`           | 3D render          | medium `3d-render`, whatever the kind                                                            |
+  | `illustration` | Illustration (all) | an illustration medium (the five below, `mixed-or-other`), or kind `illustration` with no medium |
+  | `painted`      | Painted (indented) | medium `watercolour`, `gouache-or-painted`, `oil-or-acrylic`                                     |
+  | `drawn`        | Drawn (indented)   | medium `ink-or-line-art`, `pencil-or-charcoal`                                                   |
+  | `print`        | Print (indented)   | medium `woodcut-or-linocut`, `risograph-or-screenprint`                                          |
+  | `vector`       | Vector (indented)  | medium `flat-vector`, `pixel-art`                                                                |
+  | `collage`      | Collage (indented) | medium `paper-cut-or-collage`                                                                    |
+  | `texture`      | Texture & pattern  | kind `texture` or `pattern`                                                                      |
+
+  So Illustration (all) is kind `illustration` minus the mediums `photo` and `3d-render`, an
+  illustration of unknown or mixed medium included, and each sub-type is within it. A graphic
+  shows under Any only. Every photo and illustration is under Photo, 3D render or
+  Illustration (all), every texture and pattern under Texture & pattern: none is hidden.
+
+  The reviewed labels come from Codex vision passes (owner decision, 2026-12-01), imported by
+  `tools/images/import-medium-labels.mjs`: a label at confidence 0.8 or more is kept; one
+  below 0.8 is looked at again and kept when both looks agree, the first look's kept when
+  they disagree within one sub-type (painted…collage, or `3d`: the filter is the same), and
+  left unset otherwise. A pass updates only the pictures it covers; the other labels stay
+  (`--replace` starts over). `checkLibrary` refuses a manifest or a label medium that is not
+  one of the 13.
 
 **Browser index** (`src/library/`, served as `library/` beside the template files, never in the
 initial JavaScript or the catalogue index; read for every restyle, since a template's pictures
@@ -543,8 +602,10 @@ three more fields: the kind as a position in `kinds`, the colours as bits in the
 `colours` (both lists in `index.json`), and the keywords as positions in the index's
 keyword list (orientation and copy space are read from the aspect and the text side), and two for the
 browse order (docs/spec/libraries.md, 8): how many templates use the picture, and its import
-day as a position in `days` (the manifest's `createdAt` dates, newest first; −1 for none).
-Flag 16 marks a typical picture (`origin: "typical"`). The pictures that
+day as a position in `days` (the manifest's `createdAt` dates, newest first; −1 for none),
+and last its medium as a position in `mediums` (`index.json`; −1 for none).
+Flag 16 marks a typical picture (`origin: "typical"`); flags 32, 64 and 128 give its form
+from the manifest's `kind`: photo, illustration, texture or pattern (a graphic has none). The pictures that
 are not suggested are in shards of their own, `extra-1.json`, `extra-2.json`… (in name
 order, as many as keep each within the budget), listed in `index.json` as `extra`; a
 ranking never loads them, browsing and searching load every shard. The subject sentences
@@ -592,7 +653,18 @@ for a query with a Latin letter, every language of the query's writing systems, 
 Latin-script language once a Latin word is no term of those; so a word of any language is
 found whatever the interface language. Only the subject and style names shown stay in the
 interface language and English. Everything loads on first search: the
-keyword shards and the lexicon shards the query needs, and for `picture_search` the sentence files. Tests: `picture_search finds a
+keyword shards and the lexicon shards the query needs, and for `picture_search` the sentence files.
+A **type** (2026-12-01, Type filter above) is a filter, not a search word: the browser's Type
+select, the library address's `type` (docs/spec/libraries.md, 1), `picture_search`'s `type`
+and the CLI's `design pictures --type` keep only the pictures of that type; with a type and no
+kinds, a search takes every kind. Tests (`src/picture-medium.test.ts`): `the medium comes from
+the manifest, then the reviewed labels, then the rules`, `the medium is one of the 13 ids,
+and the manifest and the reviewed labels are checked`, `the medium rules: svg, style samples
+and prompt words, for illustrations only`, `the vision labels keep sure first passes,
+agreeing second looks and same-sub-type disagreements`, `a type comes from the kind and the
+medium: a 3D render only under 3D, an unknown illustration under Illustration (all)`, `the
+browser index rows carry the medium and the form, and the browser filters by type`,
+`picture_search keeps only pictures of the type`. Tests: `picture_search finds a
 typical picture by one of its tags`, `picture_search finds pictures for a word in another
 language`, `with a German interface the picture browser finds pictures for a Chinese and a
 Spanish word`, `a query word that names a kind weighs that kind, also inside a lexicon

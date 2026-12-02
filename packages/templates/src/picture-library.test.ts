@@ -374,6 +374,8 @@ describe('the browser index', () => {
       [],
       0,
       -1,
+      // no medium
+      -1,
     ])
     expect(cut).toEqual([
       'cut.webp',
@@ -386,6 +388,7 @@ describe('the browser index', () => {
       (1 << head.colours.indexOf('red')) | (1 << head.colours.indexOf('grey')),
       [keywords.indexOf('teapot'), keywords.indexOf('still life')],
       0,
+      -1,
       -1,
     ])
     expect(decode(cut!, head)).toMatchObject({

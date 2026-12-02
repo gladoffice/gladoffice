@@ -27,6 +27,15 @@ library view (music-library.md). Nothing is copied (`bun run check:duplicates`).
   labels) and `q` (the search words, `+` for a space). The template gallery keeps its own
   parameters (shell.md, Gallery addresses) and the music library its own (music-library.md,
   Links). Defaults are left out: `#/pictures` is All with no search.
+- The image library also takes **`type`** (owner decision, 2026-12-01): the Type filter's
+  choice, one of `photo`, `3d`, `illustration`, `painted`, `drawn`, `print`, `vector`,
+  `collage`, `texture` (packages/templates/IMAGES.md §12, Type filter), by the same rules
+  (none is Any and is left out; any other value, a fine medium id too, is dropped, checked
+  against the shared list `PICTURE_TYPES` of `@gladoffice/artboard/picture-mediums.mjs`; it
+  comes after `q` and before the origin; a change replaces the address; the rail's links keep
+  it). The browser's Type select sits beside Kind and Orientation: Any, Photo, 3D render,
+  Illustration (all) with Painted, Drawn, Print, Vector and Collage indented under it, then
+  Texture & pattern.
 - **Where it was opened** (every library): `from=<tabId>` when an editor opened it in the
   plain way, `insert=<tabId>` when a design editor opened it to insert (5), and with
   `insert`, `into=background` when the picture is for the page's background. These come
@@ -232,7 +241,8 @@ part of the image library browser, which the editor's own Insert from image libr
 uses), `AssetPicker` (`@gladoffice/svg/asset-picker`), `SoundBrowser`
 (`@gladoffice/audio/sound-library`). Each takes `lang`, the address's `category` and `query`,
 `href(category)` for the rail's links, `onView({ category, query })` when they change, and
-`onpick(item)`.
+`onpick(item)`; `PictureBrowser` also takes the address's `type` and reports it in
+`onView`.
 
 ## 8. Browse order (owner decision, 2026-11-23)
 
@@ -354,7 +364,7 @@ Searching). Fonts and icons are not in it yet.
 ## Acceptance (test names)
 
 Shell (`apps/web/tests/libraries.test.ts`): `each library's address round-trips its category,
-search and origin`, `the default view of a library is its bare address`, `unknown parameters
+search and origin`, `the image library's address round-trips its type`, `the default view of a library is its bare address`, `unknown parameters
 and a tab that is not open are dropped`, `the old library new-links become the library
 addresses`; (`apps/web/tests/library-choose.test.ts`) `an item from Home opens as a new
 document`, `an item from another editor opens as a new document`, `an item from its own
@@ -396,7 +406,8 @@ chooses it`, `the Sound effects popover links to the sound library`.
 Pictures (`packages/templates/src/picture-library.test.ts`): `style sample pictures come
 after real photos and illustrations, each group in its own order`;
 (`packages/image-editor/tests/library.test.ts`) `the picture browser takes its category and
-search from its host and reports changes`.
+search from its host and reports changes`, `the picture browser's Type select filters the grid
+and reports the type`.
 
 Browse order (8): pictures (`packages/templates/src/picture-library.test.ts`) `browse
 without a query lists the subject groups in rail order, most used first, typical then newest
