@@ -1022,6 +1022,8 @@ export const en = {
   'Distribute H': 'Distribute H',
   'Distribute vertically': 'Distribute vertically',
   'Distribute V': 'Distribute V',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': 'Layer order',
   Transform: 'Transform',
   Rotate: 'Rotate',

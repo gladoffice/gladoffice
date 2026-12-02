@@ -1195,6 +1195,9 @@ export interface GroupElement extends ElementBase, AssetGroup {
   autoLayout?: AutoLayout
   /** without auto layout: the content scales as one picture with the group's width */
   scaleContent?: true
+  /** without auto layout: a hive, its children the cells of interlocking hexagon rows
+   * (utils/honeycomb.ts; docs/spec/auto-layout.md, Honeycomb) */
+  honeycomb?: { columns: number; gap: number }
   /** drawn only (layout/render.ts, never stored): the factor its content is drawn at */
   drawScale?: number
   /** a native SVG asset (svg-asset-library.md, 11): its swatches and rig; a part's bone pivot (% of its box) */

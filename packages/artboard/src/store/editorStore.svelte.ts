@@ -911,6 +911,25 @@ class EditorStore {
     this.selection = [groupId]
   }
 
+  /** Position › Honeycomb: the selection, top to bottom and left to right, as one hive
+   * across its width (utils/honeycomb.ts, loaded on first use) */
+  async honeycombSelection() {
+    const { arrangeHoneycomb } = await import('../utils/honeycomb')
+    const els = [...this.selectedElements].sort((a, b) => a.y - b.y || a.x - b.x)
+    if (els.length < 3) return
+    const groupId = uid()
+    let made = false
+    this.#mutate((d) => {
+      made = !!arrangeHoneycomb(
+        d.pages[this.pageIndex]!,
+        els.map((e) => e.id),
+        {},
+        groupId,
+      )
+    })
+    if (made) this.selection = [groupId]
+  }
+
   ungroupSelection() {
     let freed: string[] = []
     this.#mutate((d) => {

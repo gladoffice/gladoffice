@@ -142,6 +142,18 @@ option `masonry` in `data/items/layout.json` (4.2; it leans to the `masonry` arc
 prompts), and the template look `masonry-layout` (group `layout`, template-semantics.md, Styles and
 looks) with names in every language in `data/look-labels.json` and `packages/templates/looks/`.
 
+**The Honeycomb layout** (owner, 2026-12-02; Alpha). A fourteenth layout option, made like
+Masonry: the archetype `honeycomb` with its prompt text in `ai/prompts/<lang>/layout/honeycomb.md`
+(English first; other languages come from Dot, and a missing one falls back to English), and the
+option `honeycomb` in `data/items/layout.json` (`{density: 'medium', align: 'center',
+whitespace: 0.3, grid: 'strict', pictureShare: 0.6}`, temperament nature +2 and intensity +1,
+categories `digital-internet/generative`, `aesthetics-subcultures/punk-futures`,
+`professions/tech-industry`), which leans to the `honeycomb` archetype in the style prompts.
+Unlike Masonry it can be built by hand and by the AI: the design editors' `arrange` op takes
+`layout: 'honeycomb'` (agent-editors.md, Layout helper) and a website exports the hive as a CSS
+grid of hexagons (auto-layout.md, Honeycomb). It has no template look yet. Tests:
+`fourteen options that pass the checker` (`tests/items-layout.test.ts`).
+
 **The pixel game family** (owner, 2026-11-19; the pixel assets of `svg-asset-library.md` section
 15). The existing pixel styles describe a technique (`pixel`, `pixel-8bit`) or a device
 (`four-shade-handheld`); two new styles describe the game scene, so templates and search can

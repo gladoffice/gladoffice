@@ -567,6 +567,8 @@ export default {
   'Distribute H': 'क्षैतिज वितरण',
   'Distribute vertically': 'लंबवत रूप से वितरित करें',
   'Distribute V': 'लंबवत वितरण',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': 'लेयर क्रम',
   Transform: 'रूपांतरित करें',
   Rotate: 'घुमाएँ',

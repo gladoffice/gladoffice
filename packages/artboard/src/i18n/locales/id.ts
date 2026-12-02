@@ -568,6 +568,8 @@ export default {
   'Distribute H': 'Distribusi H',
   'Distribute vertically': 'Distribusikan secara vertikal',
   'Distribute V': 'Distribusi V',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': 'Urutan lapisan',
   Transform: 'Transformasi',
   Rotate: 'Putar',

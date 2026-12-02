@@ -565,6 +565,8 @@ export default {
   'Distribute H': 'פיזור אופקי',
   'Distribute vertically': 'פיזור אנכי',
   'Distribute V': 'פיזור אנכי',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': 'סדר שכבות',
   Transform: 'התמרה',
   Rotate: 'סיבוב',

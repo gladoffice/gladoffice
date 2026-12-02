@@ -568,6 +568,8 @@ export default {
   'Distribute H': 'Распр. по гориз.',
   'Distribute vertically': 'Распределить по вертикали',
   'Distribute V': 'Распр. по верт.',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': 'Порядок слоёв',
   Transform: 'Преобразовать',
   Rotate: 'Повернуть',

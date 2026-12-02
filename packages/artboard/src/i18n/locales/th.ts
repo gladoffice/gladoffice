@@ -564,6 +564,8 @@ export default {
   'Distribute H': 'กระจายแนวนอน',
   'Distribute vertically': 'กระจายในแนวตั้ง',
   'Distribute V': 'กระจายแนวตั้ง',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': 'ลำดับเลเยอร์',
   Transform: 'แปลงรูปทรง',
   Rotate: 'หมุน',
