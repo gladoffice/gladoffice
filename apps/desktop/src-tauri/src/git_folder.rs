@@ -7,7 +7,7 @@ use std::sync::Mutex;
 
 use serde::Serialize;
 use tauri::ipc::Response;
-use tauri::State;
+use tauri::{Manager, State};
 
 use crate::{granted_paths, write_atomically, Grants};
 
@@ -107,7 +107,8 @@ pub struct GitFolders {
     folders: Mutex<Vec<String>>,
     file: Option<PathBuf>,
     store: Box<dyn GitStore>,
-    serial: Mutex<()>,
+    /// one history command at a time, in the order they came (`in_turn`)
+    serial: tokio::sync::Mutex<()>,
 }
 
 impl GitFolders {
@@ -117,7 +118,7 @@ impl GitFolders {
             .and_then(|file| std::fs::read(file).ok())
             .and_then(|bytes| serde_json::from_slice::<Vec<String>>(&bytes).ok())
             .unwrap_or_default();
-        Self { folders: Mutex::new(folders), file, store, serial: Mutex::new(()) }
+        Self { folders: Mutex::new(folders), file, store, serial: tokio::sync::Mutex::new(()) }
     }
 
     pub fn folders(&self) -> Vec<String> {
@@ -183,11 +184,6 @@ impl GitFolders {
         self.store.as_ref()
     }
 
-    /// Held while a command reads or writes history: one at a time, in the order they came.
-    pub fn one_at_a_time(&self) -> std::sync::MutexGuard<'_, ()> {
-        self.serial.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
-    }
-
     /// Clear all data: no folder is turned on any more; the repositories stay.
     pub fn forget(&self) {
         self.folders.lock().unwrap().clear();
@@ -219,15 +215,14 @@ pub fn git_folders(git: State<'_, GitFolders>) -> Vec<String> {
 /// Turn history on for `folder`, picked with the folder dialog, which must hold `document`.
 #[tauri::command]
 pub async fn git_folder_enable(
+    app: tauri::AppHandle,
     grants: State<'_, Grants>,
-    git: State<'_, GitFolders>,
     folder: String,
     document: String,
 ) -> Result<String, String> {
     grants.check_folder(&folder)?;
     document_granted(&grants, &document)?;
-    let _one = git.one_at_a_time();
-    git.enable(&folder, &document)
+    with_git(&app, move |git| git.enable(&folder, &document)).await
 }
 
 /// Stop keeping history for the folder that holds `path` (the repository stays).
@@ -291,89 +286,132 @@ fn files_of(request: &tauri::ipc::Request<'_>) -> Result<Option<Files>, String> 
     }
 }
 
-// The commands that read or write history are async: they run off the main thread, so a long
-// walk (Version history in a busy repository) never freezes the window; `one_at_a_time` keeps
-// them in order, as they were on the main thread.
+// The commands that read or write history are async: they wait for their turn without holding
+// a thread (a FIFO lock, so in the order they came), then run on the blocking pool. A long
+// walk (Version history in a busy repository) never freezes the window, and never holds up
+// the app's other async work (the AI requests and their cancelling).
+
+/// Run `work` on the history folders, one command at a time in arrival order, off the async
+/// workers.
+pub(crate) async fn in_turn<T: Send + 'static>(
+    serial: &tokio::sync::Mutex<()>,
+    work: impl FnOnce() -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    let _turn = serial.lock().await;
+    tauri::async_runtime::spawn_blocking(work).await.map_err(|_| "The history folder could not be used.".to_string())?
+}
+
+/// `work` given the app's history folders, in turn (`in_turn`).
+async fn with_git<T: Send + 'static>(
+    app: &tauri::AppHandle,
+    work: impl FnOnce(&GitFolders) -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    let git = app.state::<GitFolders>();
+    let app = app.clone();
+    in_turn(&git.serial, move || work(&app.state::<GitFolders>())).await
+}
 
 /// What a save's files (the body) change against the last version; the path is a header.
 #[tauri::command]
 pub async fn git_changes(
+    app: tauri::AppHandle,
     grants: State<'_, Grants>,
-    git: State<'_, GitFolders>,
     request: tauri::ipc::Request<'_>,
 ) -> Result<Vec<String>, String> {
     let path = header(&request, "path")?;
     document_granted(&grants, &path)?;
-    let _one = git.one_at_a_time();
-    git.store().changes(&git.document(&path)?, &files_of(&request)?.unwrap_or_default())
+    let files = files_of(&request)?.unwrap_or_default();
+    with_git(&app, move |git| git.store().changes(&git.document(&path)?, &files)).await
 }
 
 /// Commit the document: the bytes its save produced (the body, framed), or what is on disk
 /// (an empty body: turning on); the path and message are percent-encoded headers.
 #[tauri::command]
 pub async fn git_commit(
+    app: tauri::AppHandle,
     grants: State<'_, Grants>,
-    git: State<'_, GitFolders>,
     request: tauri::ipc::Request<'_>,
 ) -> Result<Option<String>, String> {
     let (path, message) = (header(&request, "path")?, header(&request, "message")?);
     document_granted(&grants, &path)?;
-    let _one = git.one_at_a_time();
-    git.store().commit(&git.document(&path)?, &message, files_of(&request)?.as_ref())
+    let files = files_of(&request)?;
+    with_git(&app, move |git| git.store().commit(&git.document(&path)?, &message, files.as_ref())).await
 }
 
 #[tauri::command]
-pub async fn git_log(
-    grants: State<'_, Grants>,
-    git: State<'_, GitFolders>,
-    path: String,
-) -> Result<Vec<Version>, String> {
+pub async fn git_log(app: tauri::AppHandle, grants: State<'_, Grants>, path: String) -> Result<Vec<Version>, String> {
     document_granted(&grants, &path)?;
-    let _one = git.one_at_a_time();
-    git.store().log(&git.document(&path)?, LOG_LIMIT)
+    with_git(&app, move |git| git.store().log(&git.document(&path)?, LOG_LIMIT)).await
 }
 
 #[tauri::command]
 pub async fn git_read(
+    app: tauri::AppHandle,
     grants: State<'_, Grants>,
-    git: State<'_, GitFolders>,
     path: String,
     version: String,
     entries: Option<Vec<String>>,
 ) -> Result<Response, String> {
     document_granted(&grants, &path)?;
-    let _one = git.one_at_a_time();
-    Ok(Response::new(git.store().read(&git.document(&path)?, &version, entries.as_deref())?))
+    let bytes =
+        with_git(&app, move |git| git.store().read(&git.document(&path)?, &version, entries.as_deref())).await?;
+    Ok(Response::new(bytes))
 }
 
 #[tauri::command]
 pub async fn git_compare(
+    app: tauri::AppHandle,
     grants: State<'_, Grants>,
-    git: State<'_, GitFolders>,
     path: String,
     version: String,
 ) -> Result<Comparison, String> {
     document_granted(&grants, &path)?;
-    let _one = git.one_at_a_time();
-    git.store().compare(&git.document(&path)?, &version)
+    with_git(&app, move |git| git.store().compare(&git.document(&path)?, &version)).await
 }
 
 #[tauri::command]
 pub async fn git_set_note(
+    app: tauri::AppHandle,
     grants: State<'_, Grants>,
-    git: State<'_, GitFolders>,
     path: String,
     version: String,
     note: String,
 ) -> Result<(), String> {
     document_granted(&grants, &path)?;
-    let _one = git.one_at_a_time();
-    git.store().set_note(&git.document(&path)?, &version, note.trim())
+    with_git(&app, move |git| git.store().set_note(&git.document(&path)?, &version, note.trim())).await
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn history_commands_run_in_arrival_order_without_holding_up_other_requests() {
+        use std::sync::Arc;
+        use std::time::Duration;
+        let serial = Arc::new(tokio::sync::Mutex::new(()));
+        let order = Arc::new(Mutex::new(Vec::new()));
+        let mut runs = Vec::new();
+        for turn in 0..3 {
+            let (serial, order) = (serial.clone(), order.clone());
+            runs.push(tokio::spawn(async move {
+                in_turn(&serial, move || {
+                    std::thread::sleep(Duration::from_millis(150));
+                    order.lock().unwrap().push(turn);
+                    Ok(())
+                })
+                .await
+            }));
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        // a long walk and two waiting commands leave both workers free for other requests
+        let other = tokio::time::timeout(Duration::from_millis(100), tokio::time::sleep(Duration::from_millis(10)));
+        assert!(other.await.is_ok());
+        for run in runs {
+            run.await.unwrap().unwrap();
+        }
+        assert_eq!(*order.lock().unwrap(), [0, 1, 2]);
+    }
 
     struct NoGit;
     impl GitStore for NoGit {

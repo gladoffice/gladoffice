@@ -73,13 +73,20 @@ fn open(document: &Path) -> Result<(gix::Repository, String), String> {
 /// same pointer, and would move the original worktree's branch and index.
 fn discover(start: &Path) -> Result<gix::Repository, String> {
     let repo = gix::discover(start).map_err(err)?;
+    let pointer = repo.workdir().map(|dir| dir.join(".git")).filter(|pointer| pointer.is_file());
     if repo.git_dir().join("commondir").is_file() {
+        // the backlink may be relative to the administrative folder (worktree.useRelativePaths)
         let named = std::fs::read_to_string(repo.git_dir().join("gitdir")).ok();
-        let named = named.and_then(|named| std::fs::canonicalize(named.trim()).ok());
-        let own = repo.workdir().and_then(|dir| std::fs::canonicalize(dir.join(".git")).ok());
+        let named = named.and_then(|named| std::fs::canonicalize(repo.git_dir().join(named.trim())).ok());
+        let own = pointer.and_then(|pointer| std::fs::canonicalize(pointer).ok());
         if named.is_none() || named != own {
             return Err("This folder is a copy of another git worktree: GladOffice keeps no history in it.".into());
         }
+    } else if pointer.is_some() && repo.config_snapshot().string("core.worktree").is_none() {
+        // a `.git` file to a repository kept elsewhere (`git init --separate-git-dir`) names
+        // no folder back, so a copy of the folder cannot be told from it; a submodule's
+        // repository names its folder (`core.worktree`), which a copy is not
+        return Err("This folder's git data is kept elsewhere: GladOffice keeps no history in it.".into());
     }
     Ok(repo)
 }
@@ -440,14 +447,15 @@ fn no_filters(repo: &gix::Repository, document: &Path, rel: &str) -> Result<(), 
 /// disk's. The commit's id, or None when that snapshot is what HEAD already holds.
 fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str, given: Option<&Files>) -> Result<Option<String>, String> {
     no_filters(repo, document, rel)?;
-    // a merge (rebase, cherry-pick…) under way, or the document's own conflicts, are git's to
-    // finish: a save's single-parent commit would mark them resolved
-    if repo.state().is_some() {
-        return Err("The history folder is in the middle of a git merge or rebase: finish it in git first.".into());
-    }
     // the index lock first, held until HEAD has moved: no other writer of the index between
     // our read and our write, and nothing to put back when HEAD cannot move
     let (mut lock, mut index) = locked_index(repo)?;
+    // a merge (rebase, cherry-pick…) under way, or the document's own conflicts, are git's to
+    // finish: a save's single-parent commit would mark them resolved. Asked with the lock
+    // held: a merge that started while we waited for it has written its state by then.
+    if repo.state().is_some() {
+        return Err("The history folder is in the middle of a git merge or rebase: finish it in git first.".into());
+    }
     let folder = format!("{rel}/");
     let conflicted = index.entries().iter().any(|entry| {
         let path = entry.path(&index).to_str_lossy();
@@ -480,11 +488,16 @@ fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str
     // the index: the document's visible entries are exactly the committed ones (an entry
     // staged but never committed, such as the ZIP file a folder replaces, goes too); its
     // cached trees no longer match, so they go. A link (or a submodule) the package code never
-    // writes stays, as it stays in the tree.
+    // writes stays, as it stays in the tree, unless a committed file now takes its name or
+    // its name is now a folder of them: one path never has two entries.
     index.remove_entries(|_, path, entry| {
         let path = path.to_str_lossy();
         let file = entry.mode == gix::index::entry::Mode::FILE || entry.mode == gix::index::entry::Mode::FILE_EXECUTABLE;
-        file && (path == rel || path.starts_with(&folder)) && !hidden_name(&below(rel, &path))
+        let taken = || {
+            let inner = format!("{path}/");
+            after.keys().any(|name| name.as_str() == path || name.starts_with(&inner))
+        };
+        (file || taken()) && (path == rel || path.starts_with(&folder)) && !hidden_name(&below(rel, &path))
     });
     for (path, (blob, kind)) in &after {
         let mode = if *kind == EntryKind::BlobExecutable {
@@ -538,6 +551,14 @@ fn notes_tree(repo: &gix::Repository) -> Result<Option<gix::Tree<'_>>, String> {
     Ok(Some(repo.find_commit(commit).map_err(err)?.tree().map_err(err)?))
 }
 
+/// The commit before `commit` in its history, or None for a first commit and for a shallow
+/// clone's boundary (git's `shallow` list), whose parent counts as absent even when another
+/// fetched ref brought it: the list, the summary and the notes agree on where history starts.
+fn first_parent(repo: &gix::Repository, commit: &gix::Commit<'_>) -> Result<Option<ObjectId>, String> {
+    let boundary = repo.shallow_commits().map_err(err)?.is_some_and(|shallow| shallow.contains(&commit.id));
+    Ok(commit.parent_ids().next().map(|id| id.detach()).filter(|parent| !boundary && repo.has_object(parent)))
+}
+
 /// A version by its id, `HEAD` for the last one, and `<id>^` for the one before it (one `^`
 /// at most: nothing here recurses on what the page sends).
 fn parse_id(repo: &gix::Repository, version: &str) -> Result<ObjectId, String> {
@@ -546,7 +567,7 @@ fn parse_id(repo: &gix::Repository, version: &str) -> Result<ObjectId, String> {
             return Err("That version is not one GladOffice names.".into());
         }
         let child = parse_id(repo, child)?;
-        let parent = repo.find_commit(child).map_err(err)?.parent_ids().next().map(|id| id.detach());
+        let parent = first_parent(repo, &repo.find_commit(child).map_err(err)?)?;
         return parent.ok_or_else(|| "That version is the first one.".into());
     }
     if version == "HEAD" {
@@ -639,11 +660,9 @@ impl GitStore for Gix {
             let info = info.map_err(err)?;
             let own = path_id(&repo, info.id, &rel)?;
             let commit = repo.find_commit(info.id).map_err(err)?;
-            let parent = commit.parent_ids().next().map(|id| id.detach());
-            // a shallow clone's boundary: the parent is not there, so the version starts here
-            let before = match parent {
-                Some(parent) if repo.has_object(parent) => path_id(&repo, parent, &rel)?,
-                _ => None,
+            let before = match first_parent(&repo, &commit)? {
+                Some(parent) => path_id(&repo, parent, &rel)?,
+                None => None,
             };
             if own.is_none() || own == before {
                 continue;
@@ -681,7 +700,7 @@ impl GitStore for Gix {
     fn compare(&self, document: &Path, version: &str) -> Result<Comparison, String> {
         let (repo, rel) = open(document)?;
         let id = parse_id(&repo, version)?;
-        let parent = repo.find_commit(id).map_err(err)?.parent_ids().next().map(|id| id.detach());
+        let parent = first_parent(&repo, &repo.find_commit(id).map_err(err)?)?;
         let after = visible(&rel, at_commit(&repo, Some(id), &rel)?);
         let before = visible(&rel, at_commit(&repo, parent, &rel)?);
         let mut comparison = Comparison::default();
@@ -697,19 +716,13 @@ impl GitStore for Gix {
     }
 
     fn set_note(&self, document: &Path, version: &str, note: &str) -> Result<(), String> {
-        let (repo, rel) = open(document)?;
-        let id = parse_id(&repo, version)?;
-        // only a version of this document, as its log lists them: never another one's commit
-        let parent = repo.find_commit(id).map_err(err)?.parent_ids().next().map(|id| id.detach());
-        let before = match parent {
-            Some(parent) if repo.has_object(parent) => path_id(&repo, parent, &rel)?,
-            _ => None,
-        };
-        let own = path_id(&repo, id, &rel)?;
-        if own.is_none() || own == before {
-            return Err("That version did not change this document.".into());
+        let (repo, _) = open(document)?;
+        let id = parse_id(&repo, version)?.to_string();
+        // only a version its list shows: never another document's commit, nor one on a branch
+        // the current history does not hold
+        if !self.log(document, crate::git_folder::LOG_LIMIT)?.iter().any(|listed| listed.id == id) {
+            return Err("That version is not in this document's history.".into());
         }
-        let id = id.to_string();
         let parent = match repo.try_find_reference(NOTES).map_err(err)? {
             Some(mut reference) => Some(reference.peel_to_id().map_err(err)?.detach()),
             None => None,

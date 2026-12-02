@@ -557,6 +557,45 @@ fn a_copied_worktree_is_never_taken_for_the_one_it_was_copied_from() {
 }
 
 #[test]
+fn a_worktree_with_a_relative_backlink_is_its_own() {
+    let (dir, _) = project("relative-main");
+    let head = head(&gix::open(&dir).unwrap()).unwrap();
+    let tree = dir.parent().unwrap().join(format!("{}-tree", dir.file_name().unwrap().to_string_lossy()));
+    std::fs::create_dir_all(&tree).unwrap();
+    let admin = dir.join(".git/worktrees/linked");
+    std::fs::create_dir_all(&admin).unwrap();
+    std::fs::write(admin.join("HEAD"), format!("{head}\n")).unwrap();
+    std::fs::write(admin.join("commondir"), "../..\n").unwrap();
+    // `worktree.useRelativePaths`: both links relative
+    let back = format!("../../../../{}/.git\n", tree.file_name().unwrap().to_string_lossy());
+    std::fs::write(admin.join("gitdir"), back).unwrap();
+    let main = dir.file_name().unwrap().to_string_lossy().into_owned();
+    std::fs::write(tree.join(".git"), format!("gitdir: ../{main}/.git/worktrees/linked\n")).unwrap();
+    write(&tree.join("notes.txt"), "text\n");
+    assert!(std::fs::canonicalize(admin.join(std::fs::read_to_string(admin.join("gitdir")).unwrap().trim())).is_ok());
+    assert!(Gix.usable(&tree.join("notes.txt")).is_ok());
+    for folder in [&dir, &tree] {
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+}
+
+#[test]
+fn a_copied_folder_whose_git_data_is_kept_elsewhere_makes_no_version() {
+    // `git init --separate-git-dir`: the folder's `.git` is a file, its repository names no folder
+    let (dir, _) = project("separate-store");
+    let head_id = head(&gix::open(&dir).unwrap()).unwrap();
+    let work = temp("separate-work");
+    std::fs::write(work.join(".git"), format!("gitdir: {}\n", dir.join(".git").display())).unwrap();
+    write(&work.join("notes.txt"), "copy\n");
+    assert!(Gix.usable(&work.join("notes.txt")).unwrap_err().contains("elsewhere"));
+    assert!(Gix.commit(&work.join("notes.txt"), "Save", None).is_err());
+    assert_eq!(head(&gix::open(&dir).unwrap()), Some(head_id), "the other folder's branch stays");
+    for folder in [&dir, &work] {
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+}
+
+#[test]
 fn a_save_during_a_merge_or_with_conflicts_makes_no_version() {
     let (dir, document) = project("merging");
     let head_id = head(&gix::open(&dir).unwrap()).unwrap();
@@ -642,6 +681,18 @@ fn a_tracked_link_in_a_package_stays_in_the_index_after_a_save() {
     let id = Gix.commit(&document, "Save", Some(&saved(&document))).unwrap().unwrap();
     assert!(tree_paths_all(&dir, &id).contains(&"report.gladdoc/link".to_string()));
     assert!(index_paths(&dir).contains(&"report.gladdoc/link".to_string()), "no deletion staged");
+    // the link replaced on disk by a file of the document: one entry, the file
+    write(&document.join("link"), "now a file\n");
+    let id = Gix.commit(&document, "Save", Some(&saved(&document))).unwrap().unwrap();
+    assert!(tree_paths_all(&dir, &id).contains(&"report.gladdoc/link".to_string()));
+    let index = gix::open(&dir).unwrap().open_index().unwrap();
+    let entries: Vec<_> = index
+        .entries()
+        .iter()
+        .filter(|entry| entry.path(&index) == "report.gladdoc/link")
+        .map(|entry| entry.mode)
+        .collect();
+    assert_eq!(entries, [gix::index::entry::Mode::FILE]);
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
@@ -667,6 +718,24 @@ fn the_log_of_a_shallow_clone_ends_at_its_boundary() {
     std::fs::remove_file(dir.join(".git/objects").join(&parent[..2]).join(&parent[2..])).unwrap();
     std::fs::write(dir.join(".git/shallow"), format!("{two}\n")).unwrap();
     assert_eq!(messages(&document), ["Save: two"]);
+    // its summary compares it with nothing before it, as the list does
+    let comparison = Gix.compare(&document, &two).unwrap();
+    assert!(!comparison.added.is_empty(), "{comparison:?}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_shallow_boundary_is_where_history_starts_even_when_its_parent_was_fetched() {
+    let (dir, document) = project("shallow-fetched");
+    let one = Gix.commit(&document, "Save: one", None).unwrap().unwrap();
+    // the boundary holds the same document as its parent, which another ref brought along
+    let repo = gix::open(&dir).unwrap();
+    let one = ObjectId::from_hex(one.as_bytes()).unwrap();
+    let tree = repo.find_commit(one).unwrap().tree_id().unwrap().detach();
+    let boundary = commit_at(&repo, tree, &[one], 2_000_000_000, "Save: boundary");
+    move_reference(&repo, "HEAD", boundary, Some(one), "boundary").unwrap();
+    std::fs::write(dir.join(".git/shallow"), format!("{boundary}\n")).unwrap();
+    assert_eq!(messages(&document), ["Save: boundary"]);
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
