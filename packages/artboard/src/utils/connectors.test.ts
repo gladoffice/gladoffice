@@ -7,6 +7,7 @@ import {
   connectorBox,
   connectorEnds,
   connectorPath,
+  connectorsToRoute,
   nearestSite,
   routeConnectors,
 } from './connectors'
@@ -68,6 +69,38 @@ describe('connectors', () => {
     routeConnectors(p)
     expect(line.connector!.end).toBeUndefined()
     expect(connectorEnds(line).end).toEqual({ x: -400, y: -250 })
+  })
+
+  it('only connectors glued to changed elements are rerouted', () => {
+    const a = createShape({ id: 'a', x: 0, y: 0, width: 100, height: 100 })
+    const b = createShape({ id: 'b', x: 300, y: 0, width: 100, height: 100 })
+    const c = createShape({ id: 'c', x: 600, y: 0, width: 100, height: 100 })
+    const ab = createLine({
+      id: 'ab',
+      connector: { kind: 'straight', start: { id: 'a', site: 3 }, end: { id: 'b', site: 1 } },
+    })
+    const bc = createLine({
+      id: 'bc',
+      connector: { kind: 'straight', start: { id: 'b', site: 3 }, end: { id: 'c', site: 1 } },
+    })
+    const was = page(a, b, c, ab, bc)
+    routeConnectors(was)
+    // nothing changed: nothing to route
+    expect([...connectorsToRoute(was, page(a, b, c, ab, bc))]).toEqual([])
+    // c is edited (a new object, as immer makes it): only the connector glued to it
+    const c2 = { ...c, x: 700 }
+    const now = page(a, b, c2, ab, bc)
+    expect([...connectorsToRoute(was, now)]).toEqual(['bc'])
+    // a deleted element: its connector lets go; a changed connector routes itself
+    expect([...connectorsToRoute(was, page(b, c, ab, bc))]).toEqual(['ab'])
+    const ab2 = { ...ab }
+    expect([...connectorsToRoute(was, page(a, b, c, ab2, bc))]).toEqual(['ab'])
+    // routing only those leaves the others as they are
+    const stale = { ...ab, x: 999 }
+    const p = page(a, b, c2, stale, bc)
+    routeConnectors(p, new Set(['bc']))
+    expect(stale.x).toBe(999)
+    expect(connectorEnds(bc).end).toEqual({ x: 700, y: 50 })
   })
 
   it('an end snaps to the nearest site within reach, never to itself', () => {

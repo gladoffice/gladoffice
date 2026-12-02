@@ -43,7 +43,7 @@ import {
   moveSection as moveSectionIn,
   removeSection as removeSectionFrom,
 } from '../sections/sections'
-import { routeConnectors } from '../utils/connectors'
+import { connectorsToRoute, routeConnectors } from '../utils/connectors'
 import {
   redesignDocument,
   resetDesignDocument,
@@ -268,12 +268,13 @@ class EditorStore {
 
   /** Mutate the document immutably via immer */
   #mutate(fn: (doc: ArtboardDocument) => void, opts: UpdateOpts = {}) {
-    let next = produce(this.doc, (draft) => {
-      fn(draft)
-      // glued connector ends follow the elements they join
-      const page = draft.pages[this.pageIndex]
-      if (page) routeConnectors(page)
-    })
+    let next = produce(this.doc, fn)
+    // glued connector ends follow the elements they join: those of the changed elements only
+    const route =
+      next.pages[this.pageIndex] &&
+      connectorsToRoute(this.doc.pages[this.pageIndex], next.pages[this.pageIndex]!)
+    if (route?.size)
+      next = produce(next, (draft) => routeConnectors(draft.pages[this.pageIndex]!, route))
     // calculated results follow the inputs and formulas in the same step (presentation.md)
     next = keepResults(next, () => this.mapDocument(() => {}, { noHistory: true }))
     // a command that changed nothing makes no undo step and leaves the document saved
