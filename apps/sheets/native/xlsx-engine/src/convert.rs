@@ -206,7 +206,13 @@ fn sheet_cells<R: Read + Seek>(workbook: &mut Sheets<R>, name: &str) -> Result<S
         }};
     }
     match workbook {
-        Sheets::Xlsx(book) => streamed!(book),
+        Sheets::Xlsx(book) => {
+            // a chart sheet has no cells: an empty sheet, as calamine's range gives it
+            if let Err(calamine::XlsxError::NotAWorksheet(_)) = book.worksheet_cells_reader(name) {
+                return Ok((Vec::new(), Vec::new()));
+            }
+            streamed!(book)
+        }
         Sheets::Xlsb(book) => streamed!(book),
         _ => {
             let range = workbook.worksheet_range(name).map_err(|e| e.to_string())?;
@@ -652,6 +658,24 @@ mod tests {
     }
 
     fn xlsx_fixture(sheet: &str) -> Vec<u8> {
+        xlsx_book(sheet, false)
+    }
+
+    /// A data sheet and a chart sheet: the chart sheet has no cells and the data converts.
+    #[test]
+    fn a_chart_sheet_converts_as_an_empty_sheet_beside_its_data() {
+        let target = convert_to_xlsx_bytes(&xlsx_book(
+            r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>7</v></c></row></sheetData></worksheet>"#,
+            true,
+        ))
+        .unwrap();
+        let data = read_entry(&target, "xl/worksheets/sheet1.xml");
+        assert!(data.contains(r#"<c r="A1"><v>7</v></c>"#), "{data}");
+        let chart = read_entry(&target, "xl/worksheets/sheet2.xml");
+        assert!(chart.contains("<sheetData></sheetData>"), "{chart}");
+    }
+
+    fn xlsx_book(sheet: &str, chart_sheet: bool) -> Vec<u8> {
         let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
         let options = SimpleFileOptions::default();
         let mut add = |name: &str, content: &str| {
@@ -666,15 +690,33 @@ mod tests {
             "_rels/.rels",
             r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>"#,
         );
+        let (chart_entry, chart_rel) = if chart_sheet {
+            (
+                r#"<sheet name="Chart" sheetId="2" r:id="rId2"/>"#,
+                r#"<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chartsheet" Target="chartsheets/sheet1.xml"/>"#,
+            )
+        } else {
+            ("", "")
+        };
         add(
             "xl/workbook.xml",
-            r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+            &format!(
+                r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/>{chart_entry}</sheets></workbook>"#
+            ),
         );
         add(
             "xl/_rels/workbook.xml.rels",
-            r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+            &format!(
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>{chart_rel}</Relationships>"#
+            ),
         );
         add("xl/worksheets/sheet1.xml", sheet);
+        if chart_sheet {
+            add(
+                "xl/chartsheets/sheet1.xml",
+                r#"<?xml version="1.0"?><chartsheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr/><sheetViews><sheetView workbookViewId="0"/></sheetViews></chartsheet>"#,
+            );
+        }
         writer.finish().unwrap().into_inner()
     }
 }
