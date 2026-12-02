@@ -66,6 +66,61 @@ const wText = (xml: string) =>
   [...xml.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1]).join('')
 
 describe('docx corpus findings', () => {
+  it('opening a document with unlinked VML image data keeps the drawing on save', async () => {
+    const pict =
+      '<w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml" style="width:24pt;height:12pt"><v:imagedata croptop="1f"/></v:shape></w:pict>'
+    const { editor, save, typeBefore } = await open(
+      `<w:p><w:r>${pict}</w:r></w:p><w:p><w:r><w:t>Tail</w:t></w:r></w:p>`,
+    )
+    try {
+      expect(editor.state.doc.textContent).toContain('Tail')
+      typeBefore('Tail', 'X')
+      const { xml } = await save()
+      expect(xml).toContain(pict)
+      expect(xml).toContain('XTail')
+    } finally {
+      editor.destroy()
+    }
+  })
+
+  it('typing beside a literal numeric character reference keeps its spelling', async () => {
+    const { editor, save, typeBefore } = await open(
+      '<w:p><w:r><w:t>Type &amp;#160; or &#x2713;</w:t></w:r></w:p>',
+    )
+    try {
+      expect(editor.state.doc.textContent).toBe('Type &#160; or ✓')
+      typeBefore('Type', 'X')
+      const { bytes } = await save()
+      expect((await parseDocx(bytes)).blocks[0].runs?.[0].text).toBe('XType &#160; or ✓')
+    } finally {
+      editor.destroy()
+    }
+  })
+
+  it('a revised paragraph stays inside its content control after editing and reopening', async () => {
+    const by = 'w:id="2" w:author="Reviewer"'
+    const para = `<w:p><w:pPr><w:rPr><w:ins ${by}/></w:rPr></w:pPr><w:ins ${by}><w:r><w:t>Inserted</w:t></w:r></w:ins></w:p>`
+    const { editor, save, typeBefore } = await open(
+      '<w:sdt><w:sdtPr><w:richText/></w:sdtPr><w:sdtContent>' +
+        para +
+        '<w:p><w:r><w:t>Tail</w:t></w:r></w:p></w:sdtContent></w:sdt>',
+    )
+    try {
+      expect((await save()).xml).toContain('<w:sdtContent>' + para)
+      typeBefore('Inserted', 'X')
+      const { bytes, xml } = await save()
+      const dom = new DOMParser().parseFromString(xml, 'application/xml')
+      const paragraph = dom.getElementsByTagNameNS('*', 'sdtContent')[0]?.firstElementChild
+      expect(paragraph?.localName).toBe('p')
+      expect(paragraph?.getElementsByTagNameNS('*', 'ins')).toHaveLength(2)
+      const block = (await parseDocx(bytes)).blocks[0]
+      expect(block.blockRevision?.kind).toBe('ins')
+      expect(block.runs?.[0].text).toBe('XInserted')
+    } finally {
+      editor.destroy()
+    }
+  })
+
   it('turning off widow control survives saving and reopening', async () => {
     const { editor, save } = await open('<w:p><w:r><w:t>Paragraph</w:t></w:r></w:p>')
     try {

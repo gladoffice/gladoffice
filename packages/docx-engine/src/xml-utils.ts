@@ -10,6 +10,8 @@ const parserOptions = {
   ignoreAttributes: false,
   attributeNamePrefix: '',
   trimValues: false,
+  // Resolve numeric references in the same pass as &amp;, while their spelling is distinct.
+  htmlEntities: true,
   parseTagValue: false,
   parseAttributeValue: false,
   // no callback reads the path; building its string for every tag is quadratic in depth

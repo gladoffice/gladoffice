@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -104,4 +111,19 @@ test('a part only an orphan part points at is an orphan too', async () => {
     'word/diagrams/_rels/drawing1.xml.rels': rels(rel('rId1', '../media/orphan.png')),
   })
   assert.deepEqual([...used].sort(), ['word/document.xml', 'word/media/used.png'])
+})
+
+test('a corpus sample follows file symlinks and skips linked directories', async () => {
+  const { corpusFiles } = await import('../corpus/corpus.mjs')
+  const directory = mkdtempSync(join(tmpdir(), 'gladoffice-corpus-sample-'))
+  try {
+    const link = join(directory, 'sample.docx')
+    const document = join(directory, 'original')
+    writeFileSync(document, 'sample')
+    symlinkSync(document, link, 'file')
+    symlinkSync(directory, join(directory, 'loop.docx'), 'junction')
+    assert.deepEqual(corpusFiles(/\.docx$/, [directory]), [link])
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
 })
