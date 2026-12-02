@@ -28,6 +28,8 @@ use super::{children, not_computed};
 
 /// The most cells one range or array may hold in element-wise work.
 pub(crate) const MAX_ARRAY_CELLS: i64 = 200_000;
+/// The most bytes of text one element-wise grid may copy out of its cells (32 MiB).
+const MAX_GRID_TEXT: usize = 32 << 20;
 
 thread_local! {
     /// Depth of SUMPRODUCT argument evaluation (0: a scalar context).
@@ -286,7 +288,13 @@ impl Model<'_> {
     ) -> Option<CalcResult> {
         let rows = left.0.max(right.0) as i64;
         let columns = left.1.max(right.1) as i64;
-        if rows * columns > MAX_ARRAY_CELLS {
+        // SUMPRODUCT's own limit inside it; elsewhere upstream's, one whole column (cast.rs)
+        let limit = if in_array_context() {
+            MAX_ARRAY_CELLS
+        } else {
+            LAST_ROW as i64
+        };
+        if rows * columns > limit {
             return Some(not_computed(cell, "an array too big"));
         }
         if left != right && in_array_context() {
@@ -427,19 +435,28 @@ impl Model<'_> {
                 {
                     return Err(not_computed(cell, "an array too big"));
                 }
-                Ok((left.row..=right.row)
-                    .map(|row| {
-                        (left.column..=right.column)
-                            .map(|column| {
-                                self.evaluate_cell(CellReferenceIndex {
-                                    sheet: left.sheet,
-                                    row,
-                                    column,
-                                })
-                            })
-                            .collect()
-                    })
-                    .collect())
+                // every cell's text is a copy: a long shared string in many cells counts each time
+                let mut text = 0usize;
+                let mut grid = Vec::with_capacity((right.row - left.row + 1) as usize);
+                for row in left.row..=right.row {
+                    let mut line = Vec::with_capacity((right.column - left.column + 1) as usize);
+                    for column in left.column..=right.column {
+                        let value = self.evaluate_cell(CellReferenceIndex {
+                            sheet: left.sheet,
+                            row,
+                            column,
+                        });
+                        if let CalcResult::String(s) = &value {
+                            text += s.len();
+                            if text > MAX_GRID_TEXT {
+                                return Err(not_computed(cell, "an array holding too much text"));
+                            }
+                        }
+                        line.push(value);
+                    }
+                    grid.push(line);
+                }
+                Ok(grid)
             }
             CalcResult::Array(rows) => Ok(rows
                 .iter()

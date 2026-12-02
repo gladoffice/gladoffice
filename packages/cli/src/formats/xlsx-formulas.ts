@@ -6,8 +6,8 @@ import type {
   SheetStructuralOps,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
-import { spillsDynamicArray } from '@gladoffice/xlsx-gateway/gateway/future-functions'
-import { cellKey, type FormulaCell, type SheetCell } from './formula-dependents'
+import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { cellKey, changedFormulas, type FormulaCell, type SheetCell } from './formula-dependents'
 import { XlsxEngineClient } from './xlsx-engine'
 import { CliError, EXIT } from '../result'
 import {
@@ -109,6 +109,10 @@ export async function evaluateFormulas(
   unparsed: SheetCell[]
   /** every other error result (#REF!, #DIV/0!, #VALUE!, #N/A…), with its text */
   errorCells: (SheetCell & { error: string })[]
+  /** array and data-table formula cells: read as their stored values */
+  arrays: SheetCell[]
+  /** why a cell in `uncached` has no result, where it is not a function the engine lacks */
+  reasons: Map<string, string>
 }> {
   const bySheet = new Map<string, FormulaCell[]>()
   for (const cell of formulaCells) {
@@ -118,11 +122,6 @@ export async function evaluateFormulas(
   }
   // edits carry the file's original sheet names; the written file has the renamed ones
   const wanted = new Set(formulaCells.map(cellKey))
-  // a dynamic-array formula reaches the engine as its stored value (xlsx-engine.ts), so the
-  // engine has no result of its own for it: it is left uncached and Excel computes it on open
-  const spills = new Set(
-    formulaCells.filter((cell) => spillsDynamicArray(cell.formula)).map(cellKey),
-  )
   const originalName = (written: string) =>
     Object.entries(renames).find(([, after]) => after === written)?.[0] ?? written
   return withSidecar(async (client) => {
@@ -130,15 +129,41 @@ export async function evaluateFormulas(
     const uncached: SheetCell[] = []
     const unparsed: SheetCell[] = []
     const errorCells: (SheetCell & { error: string })[] = []
+    const arrays: SheetCell[] = []
+    const reasons = new Map<string, string>()
     for (const [sheet, cells] of bySheet) {
       const evaluated = await recalcRange(client, path, renames[sheet] ?? sheet, boundingBox(cells))
-      const spilling = cells.filter((cell) => spills.has(cellKey(cell)))
-      for (const cell of spilling)
+      // An array or data-table formula reaches the engine as its stored value (xlsx-engine.ts),
+      // so the engine has no result of its own for it, and ISFORMULA or FORMULATEXT would
+      // read that value instead of the formula: they are left to Excel.
+      const rewritten = client.arrayFormulaCells(path)
+      const anchors = new Set(
+        (rewritten.get(renames[sheet] ?? sheet) ?? []).map((ref) => {
+          const at = parseAddress(ref)
+          return cellKey({ sheetName: sheet, row: at.row, column: at.column })
+        }),
+      )
+      const readsFormulas = rewritten.size > 0 ? FORMULA_INSPECTION : null
+      const untrusted = cells.filter((cell) => {
+        const key = cellKey(cell)
+        if (anchors.has(key)) {
+          arrays.push({ sheetName: sheet, row: cell.row, column: cell.column })
+          reasons.set(key, 'an array formula')
+          return true
+        }
+        if (readsFormulas?.test(cell.formula)) {
+          reasons.set(key, 'ISFORMULA or FORMULATEXT where array formulas are read as values')
+          return true
+        }
+        return false
+      })
+      const skipped = new Set(untrusted.map(cellKey))
+      for (const cell of untrusted)
         uncached.push({ sheetName: sheet, row: cell.row, column: cell.column })
       const values = evaluated
         .filter((cell) => {
           const key = cellKey({ ...cell, sheetName: originalName(cell.sheet) })
-          return wanted.has(key) && !spills.has(key)
+          return wanted.has(key) && !skipped.has(key)
         })
         .map((cell) => {
           // Both leave the cell without a cached value — the file is correct
@@ -169,12 +194,45 @@ export async function evaluateFormulas(
               (cell.formatted === '' ? null : cell.formatted)) as Scalar,
           }
         })
-      for (const cell of spilling) values.push({ row: cell.row, column: cell.column, value: null })
+      for (const cell of untrusted) values.push({ row: cell.row, column: cell.column, value: null })
       // the refresh is keyed like the edits, by the file's original sheet name
       if (values.length) out.push({ sheetName: sheet, cells: values })
     }
-    return { values: out, uncached, unparsed, errorCells }
+    return { values: out, uncached, unparsed, errorCells, arrays, reasons }
   })
+}
+
+const FORMULA_INSPECTION = /\b(?:ISFORMULA|FORMULATEXT)\s*\(/i
+
+/**
+ * After an edit batch: the formulas that read an array formula whose inputs the batch may
+ * have changed. The engine computed them from that cell's stored, now possibly out-of-date
+ * value, so they get no result of their own (`uncached`, reason given) and Excel computes
+ * them on open; the array formula keeps what the file stores, reported as possibly stale.
+ */
+export function leaveReadersOfStaleArrays(
+  evaluated: Awaited<ReturnType<typeof evaluateFormulas>>,
+  formulaCells: readonly FormulaCell[],
+  staleArrays: readonly SheetCell[],
+  renames: Record<string, string>,
+): void {
+  if (staleArrays.length === 0) return
+  const readers = changedFormulas(formulaCells, formulaCells, staleArrays, renames)
+  for (const c of evaluated.arrays) readers.delete(cellKey(c))
+  if (readers.size === 0) return
+  evaluated.values = evaluated.values.map((sheet) => ({
+    ...sheet,
+    cells: sheet.cells.map((cell) => {
+      const key = cellKey({ sheetName: sheet.sheetName, ...cell })
+      if (!readers.has(key)) return cell
+      if (!evaluated.reasons.has(key)) {
+        evaluated.uncached.push({ sheetName: sheet.sheetName, row: cell.row, column: cell.column })
+        evaluated.reasons.set(key, 'reads an array formula this batch may change')
+      }
+      return { ...cell, value: null }
+    }),
+  }))
+  evaluated.errorCells = evaluated.errorCells.filter((c) => !readers.has(cellKey(c)))
 }
 
 export interface Bounds {

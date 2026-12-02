@@ -245,13 +245,15 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     workbook's Rate). Names come typed (`x`) or from a file (`_xlpm.x`). Not computed: a
     name declared twice in one LET (Excel refuses it), a value calling RAND or RANDBETWEEN
     (written out twice it would differ), and a formula whose LETs write out more than 20,000
-    nodes, counted while they are written and over every evaluation of a nested LET, so
+    nodes (an array constant counts each element), counted while they are written and over
+    every evaluation of a nested LET, so
     neither doubling names nor LETs nested in LETs can exhaust the engine; a name with
     letters past ASCII does not parse (`#ERROR!`, kept the same way). A saved file stores the names as `_xlpm.name` and the call as
     `_xlfn.LET` (the Office compatibility repair, Formula storage forms), a name only from
     its declaration and after its own value, so `LET(rate,rate+1,rate)` still reads the
     workbook's `rate` in its value, and a column range spelt like a name (`SUM(X:X)` in
-    `LET(x,…)`) stays a column range; the editor shows them bare.
+    `LET(x,…)`) stays a column range (two column letters up to XFD around a colon, spaces
+    allowed: `X : X`; letters past XFD, `zzz:zzy`, are names); the editor shows them bare.
   - **HYPERLINK** returns the friendly name, else the link; an error in the link is the
     result. A number or logical friendly name keeps its type in both engines
     (`ISNUMBER(HYPERLINK(url,42))` is TRUE; the editor's fix is in `formula-excel-fixes.ts`).
@@ -274,7 +276,8 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     million steps (about 7 ms in V8), so the editor's backtracking `RegExp` cannot stall the
     grid: `^a+$` is computed on a text of up to 999 characters, not on a longer one. The
     editor's element-wise call spends one budget of 50 million steps over all its elements
-    (`regexBudget`); the elements past it are #VALUE! (the headless engine tests one text per
+    (`regexBudget`), which also pays for reading each text and pattern (their lengths, whether
+    the pattern is kept or refused); the elements past it are #VALUE!, unread (the headless engine tests one text per
     call). PCRE2's `$`
     also matches before a final line feed and the engines' does not, so `$` on a text that
     ends in a line feed is refused. Both write the pattern in one form (`.` is `[^\n]`, `\d`
@@ -285,13 +288,19 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     answers #VALUE!. The editor works element by element over the text, the pattern and the
     mode (a single row or column stretches, past a shorter one is #N/A; a result of more than
     200,000 cells is #VALUE!, checked from the arguments' addresses before any value is
-    read: `REGEXTEST(A1:XFD1048576,"a")`). The case table
+    read: `REGEXTEST(A1:XFD1048576,"a")`; a whole column counts as 1,048,576 cells and a
+    whole row as 16,384, so `REGEXTEST(A:A,"a")` is #VALUE!). The case table
     `apps/sheets/tests/regextest-cases.json` runs through both engines. Stored as
     `_xlfn.REGEXTEST` (REGEXEXTRACT and REGEXREPLACE are marked too,
     `withFutureFunctionMarkers`), and as a dynamic array (`t="array"`, `cm="1"`,
     `spillsDynamicArray`) when an argument may be a range or an array: a range, an array
-    constant, a spill reference (`A1#`, `ANCHORARRAY`), or a bare name a LET or the workbook
-    may bind to a range (a single value then spills as one cell); REGEXEXTRACT also with a
+    constant, a spill reference (`A1#`, `ANCHORARRAY`), a bare name a LET or the workbook
+    may bind to a range (a single value then spills as one cell), or a call that may return a
+    range or an array: a function that always returns one value (SUM, COUNT, AVERAGE, MAX,
+    MIN, TEXTJOIN, ROWS, …) does not; an element-wise function or one that returns one of its
+    arguments (UPPER, LEN, IF, IFERROR, CHOOSE, …) does when one of its arguments may; any
+    other (OFFSET, INDIRECT, INDEX, the dynamic-array functions, a function the gateway does
+    not know) is taken to; REGEXEXTRACT also with a
     return mode other than 0 (every match, or the capture groups).
     Insert Function lists it through the fallback catalogue (`chrome/function-fallback.ts`,
     key `dlgFnDescRegextest`).
@@ -311,10 +320,13 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     stretches a single row or column, `A1:A3*B1:C1`; the engine does not), whole columns
     mixed with other ranges, names or multi-row arrays, a whole row, and more than 200,000
     cells in one range or in one element-wise result (checked from the operands' sizes
-    before the result is built: `A1:A400*B1:XFD1`), and a single logical or text argument.
+    before the result is built: `A1:A400*B1:XFD1`), more than 32 MiB of text copied out of the
+    cells of one range (a long shared string read by many cells), and a single logical or
+    text argument.
   - **Arithmetic over a range outside SUMPRODUCT** (`=SUM(A1:A3*2)`) keeps upstream
     IronCalc's element-wise answer (12 for 1, 2, 3) up to one whole column (1,048,576 cells,
-    as upstream computes `SUM(SIN(A:A))`); a larger range is
+    as upstream computes `SUM(SIN(A:A))`, for one range and for the result of two:
+    `SUM(A1:A200001*B1:B200001)` computes); a larger range or result is
     not computed before its array is built (`=SUM(A1:XFD1048576*1)`, `cast.rs`). Excel's own
     answer for such a plain stored formula is the legacy one (implicit intersection; Excel
     365 saves a formula it computes as an array with `t="array"`, which reaches this engine
@@ -327,16 +339,32 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     (array and data-table formulas reach this engine only as their stored values: the app's
     formula cache and the CLI's recalculation rewrite them first with
     `@gladoffice/sheets-core/array-formulas`; the CLI writes no result of its own for a
-    dynamic-array formula and leaves it for Excel to compute on open), so a range compared or signed in a
+    dynamic-array formula and leaves it for Excel to compute on open. An array or data-table
+    formula the file saved without a result is read as #NAME?, so the formulas that read it
+    are left without a result for Excel, never computed from a blank. After an edit batch, an
+    array formula whose inputs the batch may change keeps its stored result and is reported
+    as possibly out of date (`stale_kept_value`); the formulas that read it get no result of
+    their own. A formula using ISFORMULA or FORMULATEXT in a workbook with array formulas gets
+    no result of its own either. The rewrite reads quoted attributes either way
+    (`t='array'`), one worksheet part at a time, and leaves a part over 64 MiB as it is), so a range compared or signed in a
     single-value argument (`IF($A:$A="x",1,0)`, `=-B1:B3`) is intersected with the
-    formula's cell, as Excel does; one that reaches a function taking arrays
+    formula's cell, as Excel does, also on another sheet (`=-Inputs!A1:A3` in row 2 reads
+    `Inputs!A2`; upstream refused it); one that reaches a function taking arrays
     (`MAX(-B1:B3)`, `SUM(B1:B3>1)`) is not computed.
+  - **Numbers compare** after rounding to 15 significant digits with a tolerance relative to
+    their size, so `0.1+0.2=0.3` is TRUE and `1E-17>0` is TRUE (upstream's absolute
+    tolerance made every number under 2.2E-16 equal to 0), alone and element by element.
   - **MIRR** without a positive flow, or without a negative one, or at a finance or
-    reinvestment rate of -100 %, is #DIV/0! in both engines. **XNPV** needs its three
-    arguments (two are #ERROR!).
+    reinvestment rate of -100 %, is #DIV/0! in both engines, also in each element of an
+    array result. **XNPV** needs its three
+    arguments (two are #ERROR!); at a rate of 0 it sums the flows (10 for `{-100,110}`) in
+    both, a negative rate is #NUM! headless (upstream refused 0 too). **FORECAST** divides
+    before it sums, so a constant line near the largest number (`{1E308,1E308}`) does not
+    overflow.
   - **Formula text written back** keeps the brackets a sign or a percent needs:
-    `-("a"&"b")` and `(A1+1)%` are written as read and `--(A1:A3>0)` as `-(-(A1:A3>0))` (the
-    upstream writer dropped them: `-(-A1:A3>0)`).
+    `-("a"&"b")` and `(A1+1)%` are written as read, `--(A1:A3>0)` as `-(-(A1:A3>0))` (the
+    upstream writer dropped them: `-(-A1:A3>0)`), and `(-(2*3))^2` as `-(2*3)^2` (upstream
+    wrote `-2*3^2`, which Excel reads as -18).
   - **A sheet name past ASCII** (`Café`) is kept when a stored error's origin is read again,
     so "not computed" reaches the formulas reading the cell there too.
   - **Not in this round: dynamic arrays.** IronCalc 0.7.1 has no spill (a formula cell
@@ -373,14 +401,28 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
   `mirr_at_minus_100_percent_is_div0_as_in_the_editor`,
   `hyperlink_keeps_the_type_of_its_friendly_name`,
   `a_comparison_under_a_minus_sign_is_written_back_in_brackets`, `a_blank_cell_equals_false`,
-  `arithmetic_over_a_range_too_big_is_not_computed_before_it_is_built`;
+  `arithmetic_over_a_range_too_big_is_not_computed_before_it_is_built`,
+  `let_counts_every_element_of_an_array_constant_it_copies`,
+  `sumproduct_counts_the_text_it_holds_before_it_holds_too_much`,
+  `ranges_of_one_size_multiply_outside_sumproduct_up_to_a_whole_column`,
+  `a_legacy_intersection_reads_another_sheet`,
+  `a_product_under_a_minus_sign_is_written_back_in_brackets`,
+  `a_tiny_positive_number_compares_above_zero`,
+  `xnpv_at_a_zero_rate_sums_the_flows_as_the_editor_does`,
+  `forecast_of_a_constant_line_near_the_largest_number`;
   (CLI,
   `packages/cli/tests/xlsx-recalculation.test.ts`) `sheet apply caches the values of the
 functions the headless engine adds`, `sheet read evaluates a dependent of a dynamic-array
 formula with its Excel result`, `sheet apply recalculates around a dynamic-array formula
 without implicit intersection`; (CLI, `packages/cli/tests/xlsx.test.ts`) `a workbook with a
 legacy array formula reads and converts, the array cell keeping its stored value`, `marks spill
-formulas as dynamic arrays, types errors, and never caches #NAME?`; (CLI, `packages/cli/tests/licences.test.ts`) `the licence
+formulas as dynamic arrays, types errors, and never caches #NAME?`; (CLI,
+  `packages/cli/tests/xlsx-recalculation.test.ts`) `sheet apply leaves an edited array formula
+and its dependents to Excel`, `sheet read leaves a dependent of an array formula without a
+result empty, never 0`, `sheet apply writes no result read from an array formula the file left
+without one, nor ISFORMULA of one`, `the array-formula rewrite skips a worksheet part too large
+to read whole`; (unit, `packages/sheets-core/tests/array-formulas.test.ts`) `reads
+single-quoted and spaced attributes, and turns a formula without a result into #NAME?`; (CLI, `packages/cli/tests/licences.test.ts`) `the licence
 list carries both IronCalc licence texts the spreadsheet WebAssembly needs`; (unit,
   `apps/sheets/tests/future-functions.test.ts`)
   `marks REGEXTEST and keeps HYPERLINK, FORECAST and SUMPRODUCT classic`, `marks a REGEXTEST
@@ -396,8 +438,12 @@ computes LET, HYPERLINK, FORECAST.LINEAR, SUMPRODUCT and XIRR over array constan
 does and refuses $ before a final line feed`, `REGEXTEST refuses a result grid too big
 before building it; HYPERLINK keeps its friendly name type; MIRR at -100 %`, `a blank cell
 equals FALSE, as in the headless engine`, `the elements of one REGEXTEST call share one cost
-budget`, `REGEXTEST reads a reference size before building its values`, `Insert Function
-lists REGEXTEST from the fallback catalog`; (unit, `packages/sheets-core/tests/array-formulas.test.ts`)
+budget`, `REGEXTEST reads a reference size before building its values`, `reading a text and a
+pattern spends the budget too, refused or not`, `MIRR at -100 % is #DIV/0! inside an array
+result too`, `Insert Function lists REGEXTEST from the fallback catalog`; (unit,
+  `apps/sheets/tests/future-functions.test.ts`) `reads a regular expression over a call by what
+the call returns`; (unit, `packages/ooxml-repair/tests/formulas.test.ts`) `letters past the
+last column (XFD) are LET names, not a column range`; (unit, `packages/sheets-core/tests/array-formulas.test.ts`)
   `reads many unclosed cells in linear time`.
 
 - **Excel cell display:** Auto rows grow for fonts and wrapping; fixed and spacer heights

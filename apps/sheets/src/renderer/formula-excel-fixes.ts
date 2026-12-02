@@ -227,13 +227,15 @@ class TypedHyperlink extends builtin(functionLookup, 'HYPERLINK') {
 }
 
 /// MIRR at a rate of -100 % is #DIV/0!, as the headless engine answers (Univer gave NaN for a
-/// finance rate of -1).
+/// finance rate of -1), in a single result and in each element of an array result.
 class MirrWithoutNaN extends builtin(functionFinancial, 'MIRR') {
   override calculate(...args: BaseValueObject[]): BaseValueObject {
     const result = super.calculate(...args) as BaseValueObject
-    return result.isNumber() && !Number.isFinite(Number(result.getValue()))
-      ? ErrorValueObject.create(ErrorType.DIV_BY_ZERO)
-      : result
+    const finite = (value: BaseValueObject): BaseValueObject =>
+      value.isNumber() && !Number.isFinite(Number(value.getValue()))
+        ? ErrorValueObject.create(ErrorType.DIV_BY_ZERO)
+        : value
+    return result.isArray() ? (result as ArrayValueObject).mapValue(finite) : finite(result)
   }
 }
 

@@ -961,8 +961,9 @@ impl<'a> Model<'a> {
             }
         }
         // It seems Excel returns #NUM! if rate < 0, this is only necessary if r <= -1
-        if rate <= 0.0 {
-            return CalcResult::new_error(Error::NUM, cell, "rate needs to be > 0".to_string());
+        // GladOffice: a rate of 0 sums the flows, as Excel and the editor do
+        if rate < 0.0 {
+            return CalcResult::new_error(Error::NUM, cell, "rate needs to be >= 0".to_string());
         }
         match compute_xnpv(rate, &values, &dates) {
             Ok(f) => CalcResult::Number(f),

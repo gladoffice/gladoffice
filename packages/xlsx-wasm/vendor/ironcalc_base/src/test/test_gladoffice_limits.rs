@@ -220,9 +220,105 @@ fn arithmetic_over_a_range_too_big_is_not_computed_before_it_is_built() {
     model._set("L4", "=SUM(A:A*2)");
     let start = Instant::now();
     model.evaluate();
-    assert!(start.elapsed() < Duration::from_secs(2), "{:?}", start.elapsed());
+    // (a debug build beside other tests; building A1:XFD1048576 would take hours or fail)
+    assert!(start.elapsed() < Duration::from_secs(10), "{:?}", start.elapsed());
     assert_eq!(model._get_text("L1"), NOT_COMPUTED);
     assert_eq!(model._get_text("L3"), NOT_COMPUTED);
     assert_eq!(model._get_text("L2"), *"12");
     assert_eq!(model._get_text("L4"), *"12");
+}
+
+#[test]
+fn let_counts_every_element_of_an_array_constant_it_copies() {
+    let mut model = new_empty_model();
+    let array = format!("{{{}}}", vec!["1"; 5000].join(","));
+    model._set("A1", &format!("=LET(a_0,{array},SUM(a_0))"));
+    // each name copies the whole array once more
+    let mut chain = format!("=LET(a_0,{array}");
+    for i in 1..10 {
+        chain += &format!(",a_{i},a_{}", i - 1);
+    }
+    chain += ",SUM(a_9))";
+    model._set("A2", &chain);
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"5000");
+    assert_eq!(model._get_text("A2"), NOT_COMPUTED);
+}
+
+#[test]
+fn sumproduct_counts_the_text_it_holds_before_it_holds_too_much() {
+    let mut model = new_empty_model();
+    let long = "x".repeat(32_767);
+    for row in 1..=2000 {
+        model._set(&format!("A{row}"), &long);
+    }
+    model._set("B1", "=SUMPRODUCT(A1:A2000)");
+    model._set("B2", "=SUMPRODUCT(A1:A3)");
+    model.evaluate();
+    assert_eq!(model._get_text("B1"), NOT_COMPUTED);
+    assert_eq!(model._get_text("B2"), *"0");
+}
+
+#[test]
+fn ranges_of_one_size_multiply_outside_sumproduct_up_to_a_whole_column() {
+    let mut model = new_empty_model();
+    model._set("A1", "2");
+    model._set("B1", "3");
+    model._set("C1", "=SUM(A1:A200001*B1:B200001)");
+    model.evaluate();
+    assert_eq!(model._get_text("C1"), *"6");
+}
+
+#[test]
+fn a_legacy_intersection_reads_another_sheet() {
+    let mut model = new_empty_model();
+    model.add_sheet("Inputs").unwrap();
+    model._set("Inputs!A2", "7");
+    model._set("D2", "=-Inputs!A1:A3");
+    model.evaluate();
+    assert_eq!(model._get_text("D2"), *"-7");
+}
+
+#[test]
+fn a_product_under_a_minus_sign_is_written_back_in_brackets() {
+    let mut model = new_empty_model();
+    model._set("A1", "=(-(2*3))^2");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"36");
+    let written = model._get_formula("A1");
+    // Excel reads `-2*3^2` as -18: the sign binds tighter than `^`, which binds tighter than `*`
+    assert_eq!(written, "=-(2*3)^2");
+    model._set("A2", &written);
+    model.evaluate();
+    assert_eq!(model._get_text("A2"), *"36", "{written}");
+}
+
+#[test]
+fn a_tiny_positive_number_compares_above_zero() {
+    let mut model = new_empty_model();
+    model._set("A1", "=SUMPRODUCT(--({1E-17,0}>0))");
+    model._set("A2", "=1E-17>0");
+    model._set("A3", "=0.1+0.2=0.3");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"1");
+    assert_eq!(model._get_text("A2"), *"TRUE");
+    assert_eq!(model._get_text("A3"), *"TRUE");
+}
+
+#[test]
+fn xnpv_at_a_zero_rate_sums_the_flows_as_the_editor_does() {
+    let mut model = new_empty_model();
+    model._set("A1", "=XNPV(0,{-100,110},{45658,46023})");
+    model._set("A2", "=XNPV(-0.1,{-100,110},{45658,46023})");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"10");
+    assert_eq!(model._get_text("A2"), *"#NUM!");
+}
+
+#[test]
+fn forecast_of_a_constant_line_near_the_largest_number() {
+    let mut model = new_empty_model();
+    model._set("A1", "=FORECAST(3,{1E308,1E308},{1,2})");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"1E+308");
 }

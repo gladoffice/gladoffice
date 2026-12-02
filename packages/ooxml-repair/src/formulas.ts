@@ -191,19 +191,31 @@ function callArguments(f: string, open: number): { args: string[]; starts: numbe
 }
 
 const PARAMETER = /^\s*(?:_xlpm\.)?([\p{L}_][\p{L}\p{N}_.]*)\s*$/iu
-const COLUMN = /^\$?[A-Za-z]{1,3}$/
+const COLUMN_LETTERS = /^\$?([A-Za-z]{1,3})$/
+/** Excel's last column, XFD */
+const LAST_COLUMN = 16_384
 
-/** whether the token is one end of a column range (`X:X`, `a:$C`), which Excel reads as
- * columns even where a LET name is spelt the same */
+/** letters naming a column Excel has (`A` to `XFD`, `$` allowed); `zzz` is past it, a name */
+function isColumn(token: string): boolean {
+  const letters = COLUMN_LETTERS.exec(token)?.[1]
+  if (!letters) return false
+  let column = 0
+  for (const letter of letters.toUpperCase()) column = column * 26 + letter.charCodeAt(0) - 64
+  return column <= LAST_COLUMN
+}
+
+/** whether the token is one end of a column range (`X:X`, `a:$C`, `X : X`), which Excel reads
+ * as columns even where a LET name is spelt the same */
 function inColumnRange(f: string, token: Token, tokens: readonly Token[]): boolean {
   const text = (t: Token) => f.slice(t.start, t.end)
-  if (!COLUMN.test(text(token))) return false
+  if (!isColumn(text(token))) return false
   const index = tokens.indexOf(token)
   const before = tokens[index - 1]
   const after = tokens[index + 1]
+  const colon = (from: number, to: number) => /^\s*:\s*$/.test(f.slice(from, to))
   return (
-    (f[token.end] === ':' && after?.start === token.end + 1 && COLUMN.test(text(after))) ||
-    (f[token.start - 1] === ':' && before?.end === token.start - 1 && COLUMN.test(text(before)))
+    (after !== undefined && colon(token.end, after.start) && isColumn(text(after))) ||
+    (before !== undefined && colon(before.end, token.start) && isColumn(text(before)))
   )
 }
 

@@ -3,6 +3,7 @@ import { chmodSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { expect, it } from 'vitest'
+import { rewritableWorksheets } from '../src/formats/xlsx-engine'
 import { run, tempDir } from './helpers'
 import { book, cells } from './xlsx-helpers'
 
@@ -162,6 +163,60 @@ it('sheet apply recalculates around a dynamic-array formula without implicit int
   const grid = await cells(file, 'xl/worksheets/sheet1.xml')
   expect(grid.get('B1')?.value).toBe(2)
   expect(grid.get('C1')).toEqual({ formula: 'B1*10', value: 20 })
+})
+
+it('sheet apply leaves an edited array formula and its dependents to Excel', async () => {
+  // A2 is one of B1's inputs: B1's stored 2 is out of date, and so is C1 read from it
+  const file = await dynamicArrayBook()
+  const detail = await apply(file, [{ op: 'setCell', sheet: 'table', address: 'A2', value: 0 }])
+  const grid = await cells(file, 'xl/worksheets/sheet1.xml')
+  expect(grid.get('C1')?.value).not.toBe(20)
+  expect(detail.cached_values).toBe(false)
+  expect(messages(detail.warnings, 'stale_kept_value')).toContain('table!B1')
+})
+
+/** A1 `SEQUENCE(1,1,7)` saved without a result, B1 `=A1*10`, C1 `=ISFORMULA(D1)` over D1's array. */
+async function uncachedArrayBook(): Promise<string> {
+  const file = await book(tempDir(), [[0, 0, 0, 0]])
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  const name = 'xl/worksheets/sheet1.xml'
+  const xml = (await zip.file(name)!.async('string')).replace(
+    /<row r="1"[^>]*>[\s\S]*?<\/row>/,
+    '<row r="1"><c r="A1" cm="1"><f t="array" ref="A1">_xlfn.SEQUENCE(1,1,7)</f></c>' +
+      '<c r="B1"><f>A1*10</f></c><c r="C1" t="b"><f>_xlfn.ISFORMULA(D1)</f><v>1</v></c>' +
+      '<c r="D1"><f t="array" ref="D1">SUM(1)</f><v>1</v></c></row>',
+  )
+  zip.file(name, xml)
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+  return file
+}
+
+it('sheet read leaves a dependent of an array formula without a result empty, never 0', async () => {
+  const file = await uncachedArrayBook()
+  const result = await run(['sheet', 'read', file, '--range', 'B1:C1', '--json'])
+  expect(result.code, result.stdout).toBe(0)
+  expect(result.json().detail.rows[0][0]).not.toBe(0)
+})
+
+it('sheet apply writes no result read from an array formula the file left without one, nor ISFORMULA of one', async () => {
+  const file = await uncachedArrayBook()
+  await apply(file, [{ op: 'setCell', sheet: 'table', address: 'F1', value: 5 }])
+  const grid = await cells(file, 'xl/worksheets/sheet1.xml')
+  expect(grid.get('B1')?.value).toBeNull()
+  // the rewrite turns D1 into a value; ISFORMULA must not answer FALSE (0) from that
+  expect(grid.get('C1')?.value).not.toBe(0)
+})
+
+it('the array-formula rewrite skips a worksheet part too large to read whole', () => {
+  const MiB = 1024 * 1024
+  expect(
+    rewritableWorksheets([
+      { name: 'xl/workbook.xml', uncompressedSize: 1000 },
+      { name: 'xl/worksheets/sheet1.xml', uncompressedSize: 65 * MiB },
+      { name: 'xl/worksheets/sheet2.xml', uncompressedSize: 10 * MiB },
+      { name: 'xl/worksheets/_rels/sheet2.xml.rels', uncompressedSize: 10 },
+    ]),
+  ).toEqual(['xl/worksheets/sheet2.xml'])
 })
 
 it('sheet apply keeps caches of unsupported formulas that do not depend on the edits', async () => {

@@ -3,6 +3,11 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { basename, extname } from 'node:path'
 import initXlsxWasm, { XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
 import { arrayFormulasAsValues } from '@gladoffice/sheets-core/array-formulas'
+import { resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
+import {
+  parseRelationships,
+  parseSheetElements,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { xlsxWasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
 import { csvToXlsx, sheetNameFromStem } from './csv'
@@ -48,11 +53,29 @@ interface RecalcInput {
   reads: readonly { sheet: string; range: CellRange }[]
 }
 
+/** The engine's limit for one part read whole (browser.rs MAX_ENTRY_BYTES). */
+const MAX_PART_BYTES = 64 * 1024 * 1024
+
+/**
+ * The worksheet parts the array-formula rewrite reads: a part too large to read whole is
+ * left as it is (the engine then opens it as usual, or refuses it as it would anyway).
+ */
+export function rewritableWorksheets(
+  manifest: readonly { name: string; uncompressedSize: number }[],
+): string[] {
+  return manifest
+    .filter(
+      (e) => /^xl\/worksheets\/[^/]+\.xml$/.test(e.name) && e.uncompressedSize <= MAX_PART_BYTES,
+    )
+    .map((e) => e.name)
+}
+
 /** One engine instance per call; sessions are closed by `stop()`. */
 export class XlsxEngineClient {
   private engine: XlsxEngine | null = null
   /** recalculation needs an open session; one per file for the client's lifetime */
   private readonly recalcSessions = new Map<string, string>()
+  private readonly arrayCells = new Map<string, Map<string, string[]>>()
 
   private async instance(): Promise<XlsxEngine> {
     await loadEngine()
@@ -84,21 +107,52 @@ export class XlsxEngineClient {
   /**
    * The bytes IronCalc recalculates: an array or data-table formula cell becomes its stored
    * value, as the app's save does (apps/sheets formula-cache.ts), so a dynamic-array formula
-   * is not read with implicit intersection and its dependents get Excel's results.
+   * is not read with implicit intersection and its dependents get Excel's results; one
+   * without a stored value becomes #NAME?, so its dependents are left to Excel too. The
+   * cells rewritten are kept, by sheet name, in `arrayCells` for the caller.
    */
-  private arrayFormulasAsValues(engine: XlsxEngine, bytes: Uint8Array): Uint8Array {
-    const worksheets = (engine.archive_manifest(bytes) as { name: string }[])
-      .map((entry) => entry.name)
-      .filter((name) => /^xl\/worksheets\/[^/]+\.xml$/.test(name))
+  private arrayFormulasAsValues(
+    engine: XlsxEngine,
+    bytes: Uint8Array,
+    arrayCells: Map<string, string[]>,
+  ): Uint8Array {
+    const worksheets = rewritableWorksheets(
+      engine.archive_manifest(bytes) as { name: string; uncompressedSize: number }[],
+    )
     if (worksheets.length === 0) return bytes
+    const text = (name: string) =>
+      new TextDecoder().decode((engine.read_entries(bytes, [name]) as EntryBytes[])[0]!.bytes)
+    // part → sheet name, read only once a part holds an array formula
+    let sheetOf: Map<string, string> | undefined
+    const sheetNameOf = (part: string) => {
+      if (!sheetOf) {
+        const rels = parseRelationships(text('xl/_rels/workbook.xml.rels'))
+        sheetOf = new Map(
+          parseSheetElements(text('xl/workbook.xml')).flatMap((sheet) => {
+            const rel = rels.find((r) => r.id === sheet.relationshipId)
+            return rel ? [[resolveRelTarget('xl/workbook.xml', rel.target), sheet.name]] : []
+          }),
+        )
+      }
+      return sheetOf.get(part)
+    }
     const replacements = []
-    for (const entry of engine.read_entries(bytes, worksheets) as EntryBytes[]) {
-      const xml = new TextDecoder().decode(entry.bytes)
-      const rewritten = arrayFormulasAsValues(xml)
-      if (rewritten !== xml)
-        replacements.push({ name: entry.name, bytes: new TextEncoder().encode(rewritten) })
+    // one part at a time: the engine reads at most 256 MiB of parts per call
+    for (const name of worksheets) {
+      const xml = text(name)
+      const found: string[] = []
+      const rewritten = arrayFormulasAsValues(xml, found)
+      if (rewritten === xml) continue
+      replacements.push({ name, bytes: new TextEncoder().encode(rewritten) })
+      const sheet = sheetNameOf(name)
+      if (sheet) arrayCells.set(sheet, found)
     }
     return replacements.length ? engine.save_archive(bytes, { replacements }) : bytes
+  }
+
+  /** The array and data-table formula cells (`A1`) the recalculation of `path` read as values, by sheet. */
+  arrayFormulaCells(path: string): ReadonlyMap<string, readonly string[]> {
+    return this.arrayCells.get(path) ?? new Map()
   }
 
   /**
@@ -157,8 +211,10 @@ export class XlsxEngineClient {
     let sessionId = this.recalcSessions.get(input.path)
     if (!sessionId) {
       const { bytes, name } = await this.workbookBytes(input.path)
+      const arrayCells = new Map<string, string[]>()
+      this.arrayCells.set(input.path, arrayCells)
       const opened = engine.open(
-        this.arrayFormulasAsValues(engine, bytes),
+        this.arrayFormulasAsValues(engine, bytes, arrayCells),
         name,
         'en',
         undefined,
@@ -177,6 +233,7 @@ export class XlsxEngineClient {
       } catch {}
     }
     this.recalcSessions.clear()
+    this.arrayCells.clear()
     this.engine.free()
     this.engine = null
   }

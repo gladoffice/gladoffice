@@ -14,7 +14,8 @@
  * MAX_COST, so JavaScript's backtracking engine cannot stall the grid. `$` on a text that
  * ends in a line feed is refused (PCRE2's `$` also matches before that line feed, the
  * engines' does not). Anything else is refused. The elements of one element-wise call share
- * MAX_CALL_COST (regexBudget): those past it are refused too.
+ * MAX_CALL_COST (regexBudget), which pays for reading each text and pattern (their lengths,
+ * refused or not) and for each pattern's cost: those past it are refused, unread.
  */
 
 /** The most steps a pattern may need on one text (about 7 ms in V8). */
@@ -216,6 +217,11 @@ export function regexTest(
   budget: RegexBudget = regexBudget(),
 ): boolean | 'refused' | null {
   if (caseSensitivity !== 0 && caseSensitivity !== 1) return null
+  // reading the text and the pattern is paid for first, whether the pattern is kept or not;
+  // past the budget nothing more is read
+  const reading = text.length + pattern.length
+  if (reading > budget.left) return 'refused'
+  budget.left -= reading
   const safe = safePattern(pattern, text)
   if (safe === null || safe.cost > budget.left) return 'refused'
   budget.left -= safe.cost

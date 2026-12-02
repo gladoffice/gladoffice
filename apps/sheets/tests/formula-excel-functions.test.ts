@@ -503,8 +503,31 @@ describe('functions the headless engine adds', () => {
     expect(regexTest(text, 'a{0,1000}b')).toBe(false)
   })
 
+  it('reading a text and a pattern spends the budget too, refused or not', () => {
+    const long = 'x'.repeat(100_000)
+    const budget = regexBudget()
+    // a pattern outside the subset: refused, but its reading is paid for
+    expect(regexTest('a', `${long}(?=a)`, 0, budget)).toBe('refused')
+    expect(budget.left).toBeLessThanOrEqual(5e7 - 100_000)
+    // once the budget is spent, nothing more is read
+    budget.left = 10
+    expect(regexTest('a', long, 0, budget)).toBe('refused')
+    expect(budget.left).toBe(10)
+  })
+
   it('REGEXTEST reads a reference size before building its values', async () => {
-    expect(await results(['=ERROR.TYPE(REGEXTEST(A1:XFD1048576,"a"))'], { A1: 'ab' })).toEqual([3])
+    expect(
+      await results(
+        [
+          '=ERROR.TYPE(REGEXTEST(A1:XFD1048576,"a"))',
+          '=ERROR.TYPE(REGEXTEST(A:A,"a"))',
+          '=ERROR.TYPE(REGEXTEST("a",A:A))',
+          // a whole row is 16,384 cells, within the limit
+          '=INDEX(REGEXTEST(9:9,"a"),1,1)',
+        ],
+        { A1: 'ab', A9: 'ab' },
+      ),
+    ).toEqual([3, 3, 3, true])
   }, 60_000)
 
   it('REGEXTEST refuses a result grid too big before building it; HYPERLINK keeps its friendly name type; MIRR at -100 %', async () => {
@@ -522,6 +545,14 @@ describe('functions the headless engine adds', () => {
         { A1: 'ab' },
       ),
     ).toEqual([3, true, 43, true, true, '#DIV/0!', '#DIV/0!'])
+  }, 60_000)
+
+  it('MIRR at -100 % is #DIV/0! inside an array result too', async () => {
+    const got = await results([
+      '=ERROR.TYPE(INDEX(MIRR({-100,110},{-1,0},0),1,1))',
+      '=ISNUMBER(INDEX(MIRR({-100,110},{-1,0},0),1,2))',
+    ])
+    expect(got).toEqual([2, true])
   }, 60_000)
 
   it('a blank cell equals FALSE, as in the headless engine', async () => {

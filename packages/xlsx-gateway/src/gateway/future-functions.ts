@@ -317,11 +317,121 @@ const CELL = /^\$?[A-Za-z]{1,3}\$?\d+$/
 const SPILL_REFERENCE = /[\p{L}\p{N}_$)]#/u
 const NAME = /[\p{L}_\\$][\p{L}\p{N}_.$]*/gu
 
-/// True when an argument may be a range or an array: a range (`:`), an array constant
-/// (`{`), a spill reference (`A1#`, ANCHORARRAY), or a bare name, which a LET or the
-/// workbook may bind to a range (Excel spills then; a single value spills as one cell).
+/// Functions that return one value whatever their arguments (an aggregate, a count, a join).
+const SCALAR_FUNCTIONS = new Set([
+  'AND',
+  'AVERAGE',
+  'AVERAGEA',
+  'COLUMNS',
+  'CONCAT',
+  'COUNT',
+  'COUNTA',
+  'COUNTBLANK',
+  'MAX',
+  'MAXA',
+  'MEDIAN',
+  'MIN',
+  'MINA',
+  'NOW',
+  'OR',
+  'PI',
+  'PRODUCT',
+  'RAND',
+  'ROWS',
+  'STDEV',
+  'STDEV.P',
+  'STDEV.S',
+  'SUM',
+  'SUMPRODUCT',
+  'SUMSQ',
+  'TEXTJOIN',
+  'TODAY',
+  'VAR',
+  'VAR.P',
+  'VAR.S',
+  'XOR',
+])
+
+/// Functions that answer element by element, or return one of their arguments: one value for
+/// single values, an array when an argument is a range or an array (`UPPER(A1:A2)`,
+/// `IF(B1,A1:A2,0)`).
+const LIFTED_FUNCTIONS = new Set([
+  ...ELEMENT_WISE_FUNCTIONS,
+  'ABS',
+  'CHOOSE',
+  'IF',
+  'IFERROR',
+  'IFNA',
+  'IFS',
+  'SWITCH',
+  'CLEAN',
+  'CODE',
+  'EXACT',
+  'INT',
+  'LEFT',
+  'LEN',
+  'LOWER',
+  'MID',
+  'N',
+  'NOT',
+  'PROPER',
+  'REPT',
+  'RIGHT',
+  'ROUND',
+  'ROUNDDOWN',
+  'ROUNDUP',
+  'SUBSTITUTE',
+  'T',
+  'TEXT',
+  'TRIM',
+  'UPPER',
+  'VALUE',
+])
+
+/// The index after the call's closing parenthesis.
+function callEnd(formula: string, call: FormulaCall): number {
+  let depth = 0
+  let cursor = formula.indexOf('(', call.end)
+  while (cursor >= 0 && cursor < formula.length) {
+    const character = formula[cursor]!
+    if (character === '"' || character === "'") {
+      cursor = quotedEnd(formula, cursor)
+      continue
+    }
+    if (character === '(') depth += 1
+    else if (character === ')' && --depth === 0) return cursor + 1
+    cursor += 1
+  }
+  return formula.length
+}
+
+/// True when a call's result may be a range or an array: a function that always returns one
+/// value is not; an element-wise one is when one of its arguments is; any other (OFFSET,
+/// INDIRECT, INDEX, IF, a dynamic-array function, a function of the workbook's own) may be.
+function callMayBeArray(formula: string, call: FormulaCall): boolean {
+  const name = call.name.toUpperCase()
+  if (SCALAR_FUNCTIONS.has(name)) return false
+  if (!LIFTED_FUNCTIONS.has(name)) return true
+  const args = callArguments(formula, call)
+  return args.some(mayBeArray) || (name === 'REGEXEXTRACT' && extractsSeveral(args))
+}
+
+/// True when an argument may be a range or an array: a call that may return one
+/// (callMayBeArray), a range (`:`), an array constant (`{`), a spill reference (`A1#`), or a
+/// bare name, which a LET or the workbook may bind to a range (Excel spills then; a single
+/// value spills as one cell).
 function mayBeArray(arg: string): boolean {
-  const text = arg.replace(ERROR_LITERAL, '0')
+  const written = arg.replace(ERROR_LITERAL, '0')
+  // each top-level call is read by what it returns, then stands as a single value
+  let text = ''
+  let cursor = 0
+  for (const call of functionCalls(written)) {
+    if (call.start < cursor) continue // inside a call already read
+    if (callMayBeArray(written, call)) return true
+    text += `${written.slice(cursor, call.start)}0`
+    cursor = callEnd(written, call)
+  }
+  text += written.slice(cursor)
   if (text.includes(':') || text.includes('{') || SPILL_REFERENCE.test(text)) return true
   for (const match of text.matchAll(NAME)) {
     const name = match[0]

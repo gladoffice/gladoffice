@@ -19,6 +19,7 @@ use regex_lite as regex;
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
+use std::rc::Rc;
 
 use crate::{
     calc_result::CalcResult,
@@ -141,8 +142,13 @@ fn children(node: &Node) -> Vec<&Node> {
     }
 }
 
+/// The nodes a copy of `node` writes: an array constant counts every element.
 fn node_count(node: &Node) -> usize {
-    1 + children(node).into_iter().map(node_count).sum::<usize>()
+    let own = match node {
+        Node::ArrayKind(rows) => rows.iter().map(Vec::len).sum::<usize>(),
+        _ => 0,
+    };
+    1 + own + children(node).into_iter().map(node_count).sum::<usize>()
 }
 
 /// Takes `nodes` from the formula's LET budget; false (and the budget spent) when it is short.
@@ -168,8 +174,9 @@ fn fresh_name() -> String {
     format!("\u{1}{number}")
 }
 
-/// A LET name in scope: its expression and that expression's size.
-type Binding = (String, Node, usize);
+/// A LET name in scope: its expression (shared, so a nested LET's copy of the scope copies
+/// no expression) and that expression's size.
+type Binding = (String, Rc<Node>, usize);
 
 /// Replaces the LET names in scope by their expressions, every node written paid from the
 /// formula's LET budget (None when it runs out). A nested LET's own names are renamed first,
@@ -180,7 +187,7 @@ fn substitute(node: &Node, scope: &[Binding]) -> Option<Node> {
     if let Node::WrongVariableKind(_) | Node::DefinedNameKind(_) = node {
         let key = let_name(node).unwrap_or_default();
         return match scope.iter().rev().find(|(name, _, _)| *name == key) {
-            Some((_, value, size)) => spend(*size).then(|| value.clone()),
+            Some((_, value, size)) => spend(*size).then(|| (**value).clone()),
             None => spend(1).then(|| node.clone()),
         };
     }
@@ -217,7 +224,7 @@ fn substitute(node: &Node, scope: &[Binding]) -> Option<Node> {
                         if let Some(name) = let_name(&args[index - 1]) {
                             let fresh = renamed.iter().find(|(old, _)| *old == name)?.1.clone();
                             inner.retain(|(bound, _, _)| *bound != name);
-                            inner.push((name, Node::WrongVariableKind(fresh), 1));
+                            inner.push((name, Rc::new(Node::WrongVariableKind(fresh)), 1));
                         }
                     }
                 }
@@ -276,7 +283,13 @@ fn substitute(node: &Node, scope: &[Binding]) -> Option<Node> {
             left: boxed(left)?,
             right: boxed(right)?,
         },
-        other => other.clone(),
+        // an array constant's elements are written out too
+        other => {
+            if !spend(node_count(other) - 1) {
+                return None;
+            }
+            other.clone()
+        }
     })
 }
 
@@ -354,7 +367,7 @@ impl Model<'_> {
                 return not_computed(cell, TOO_LARGE);
             };
             let size = node_count(&value);
-            scope.push((name, value, size));
+            scope.push((name, Rc::new(value), size));
         }
         let Some(calculation) = substitute(&args[args.len() - 1], &scope) else {
             return not_computed(cell, TOO_LARGE);
@@ -504,8 +517,9 @@ impl Model<'_> {
             return CalcResult::new_error(Error::DIV, cell, "Known x's do not vary".to_string());
         }
         let n = pairs.len() as f64;
-        let mean_x = pairs.iter().map(|(x, _)| x).sum::<f64>() / n;
-        let mean_y = pairs.iter().map(|(_, y)| y).sum::<f64>() / n;
+        // each value divided first, so a sum near the largest number cannot overflow
+        let mean_x = pairs.iter().map(|(x, _)| x / n).sum::<f64>();
+        let mean_y = pairs.iter().map(|(_, y)| y / n).sum::<f64>();
         let mut sxy = 0.0;
         let mut sxx = 0.0;
         for (px, py) in &pairs {

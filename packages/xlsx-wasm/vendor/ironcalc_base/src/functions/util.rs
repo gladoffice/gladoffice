@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 #[cfg(feature = "use_regex_lite")]
 use regex_lite as regex;
 
@@ -39,7 +41,8 @@ pub(crate) fn compare_values(left: &CalcResult, right: &CalcResult) -> i32 {
         (CalcResult::Number(value1), CalcResult::Number(value2)) => {
             let value1 = to_excel_precision(*value1, 15);
             let value2 = to_excel_precision(*value2, 15);
-            if (value2 - value1).abs() < f64::EPSILON {
+            // GladOffice: a tolerance relative to the numbers, so 1E-17 is above 0
+            if (value2 - value1).abs() <= f64::EPSILON * value1.abs().max(value2.abs()) {
                 return 0;
             }
             if value1 < value2 {

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use crate::{calc_result::Range, expressions::types::CellReferenceIndex};
 
 /// It returns the closest cell from cell_reference to range in the same column/row
@@ -11,11 +13,12 @@ pub(crate) fn implicit_intersection(
 ) -> Option<CellReferenceIndex> {
     let left = &range.left;
     let right = &range.right;
-    let sheet = cell_reference.sheet;
-    // If they are not all in the same sheet there is no intersection
-    if sheet != left.sheet && sheet != right.sheet {
+    // GladOffice: Excel intersects by row and column whatever sheet the range is on
+    // (`=-Inputs!A1:A3` in Sheet1!D2 reads Inputs!A2); a range across sheets has none
+    if left.sheet != right.sheet {
         return None;
     }
+    let sheet = left.sheet;
     let row = cell_reference.row;
     let column = cell_reference.column;
     if row >= left.row && row <= right.row {

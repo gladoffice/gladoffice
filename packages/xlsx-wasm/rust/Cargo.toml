@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Modified by GladOffice.
 [package]
 name = "gladoffice-xlsx-wasm"
 version = "0.1.0"

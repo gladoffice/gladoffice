@@ -51,6 +51,17 @@ describe('fileFormula', () => {
     expect(fileFormula('LET(x,2,SUM(X:X)+x)')).toBe('_xlfn.LET(_xlpm.x,2,SUM(X:X)+_xlpm.x)')
     expect(fileFormula('LET(a,1,SUM(a:$C)+a)')).toBe('_xlfn.LET(_xlpm.a,1,SUM(a:$C)+_xlpm.a)')
     expect(fileFormula('LET(x,A1,SUM(x:B2))')).toBe('_xlfn.LET(_xlpm.x,A1,SUM(_xlpm.x:B2))')
+    // spaces around the colon: still a column range
+    expect(fileFormula('LET(x,2,SUM(X : X)+x)')).toBe('_xlfn.LET(_xlpm.x,2,SUM(X : X)+_xlpm.x)')
+  })
+
+  it('letters past the last column (XFD) are LET names, not a column range', () => {
+    expect(fileFormula('LET(zzz,A1,zzy,A2,SUM(zzz:zzy))')).toBe(
+      '_xlfn.LET(_xlpm.zzz,A1,_xlpm.zzy,A2,SUM(_xlpm.zzz:_xlpm.zzy))',
+    )
+    expect(fileFormula('LET(xfd,1,SUM(XFD:XFD)+xfd)')).toBe(
+      '_xlfn.LET(_xlpm.xfd,1,SUM(XFD:XFD)+_xlpm.xfd)',
+    )
   })
 
   it('strings, errors and structured references are left alone', () => {

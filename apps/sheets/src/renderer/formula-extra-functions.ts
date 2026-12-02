@@ -450,11 +450,21 @@ function caseMode(value: BaseValueObject | undefined): number {
   return strictNumber(String(value.getValue())) ?? Number.NaN
 }
 
-/// An argument's rows and columns, read from a reference's address without its values.
+/// Excel's sheet size: a whole column (`A:A`) or row (`1:1`) spans it.
+const SHEET_ROWS = 1_048_576
+const SHEET_COLUMNS = 16_384
+
+/// An argument's rows and columns, read from a reference's address without its values. Univer
+/// gives NaN for the open side of a whole column or row; that side is Excel's full sheet.
 function shapeOf(value: BaseValueObject): [number, number] {
   if (!value.isReferenceObject?.() && !value.isArray()) return [1, 1]
   const sized = value as unknown as { getRowCount(): number; getColumnCount(): number }
-  return [sized.getRowCount(), sized.getColumnCount()]
+  const rows = sized.getRowCount()
+  const columns = sized.getColumnCount()
+  return [
+    Number.isFinite(rows) ? rows : SHEET_ROWS,
+    Number.isFinite(columns) ? columns : SHEET_COLUMNS,
+  ]
 }
 
 /// An argument as rows of values: a reference's cells, an array's elements, a value as 1×1.
@@ -489,10 +499,12 @@ class RegexTest extends BaseFunction {
     // the headless engine's limit for element-wise work (spreadsheet.md), from the shapes,
     // before any argument's values are read
     const shapes = args.map(shapeOf)
-    const rows = Math.max(...shapes.map(([r]) => r))
-    const columns = Math.max(...shapes.map(([, c]) => c))
-    if (rows * columns > MAX_ARRAY_CELLS) return ErrorValueObject.create(ErrorType.VALUE)
+    const cells = Math.max(...shapes.map(([r]) => r)) * Math.max(...shapes.map(([, c]) => c))
+    if (cells > MAX_ARRAY_CELLS) return ErrorValueObject.create(ErrorType.VALUE)
+    // the result's size from the values read (a whole row reads the sheet's own columns)
     const grids = args.map(valueRows)
+    const rows = Math.max(...grids.map((grid) => grid.length))
+    const columns = Math.max(...grids.map((grid) => grid[0]?.length ?? 0))
     const budget = regexBudget()
     const at = (grid: BaseValueObject[][], row: number, column: number) =>
       grid[grid.length === 1 ? 0 : row]?.[grid[0]!.length === 1 ? 0 : column]

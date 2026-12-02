@@ -839,7 +839,6 @@ fn stringify(
                     | WrongReferenceKind { .. }
                     | WrongRangeKind { .. }
                     | OpRangeKind { .. }
-                    | OpProductKind { .. }
                     | FunctionKind { .. }
                     | InvalidFunctionKind { .. }
                     | ArrayKind(_)
@@ -851,8 +850,10 @@ fn stringify(
                     | ParseErrorKind { .. }
                     | EmptyArgKind => false,
 
-                    // GladOffice: `&` and comparisons bind looser than the sign
-                    OpPowerKind { .. }
+                    // GladOffice: `&` and comparisons bind looser than the sign, and a
+                    // product too once the signed value is raised to a power (`-(2*3)^2`)
+                    OpProductKind { .. }
+                    | OpPowerKind { .. }
                     | OpSumKind { .. }
                     | UnaryKind { .. }
                     | OpConcatenateKind { .. }

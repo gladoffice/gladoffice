@@ -102,6 +102,22 @@ describe('spillsDynamicArray', () => {
     expect(spillsDynamicArray('REGEXTEST(\'My Sheet\'!B2,"a",TRUE)')).toBe(false)
     expect(spillsDynamicArray('REGEXTEST($A$1,"a",1E+0)')).toBe(false)
   })
+
+  it('reads a regular expression over a call by what the call returns', () => {
+    // a function that may return a reference or an array: spills
+    expect(spillsDynamicArray('REGEXTEST(OFFSET(A1,0,0,2,1),"a")')).toBe(true)
+    expect(spillsDynamicArray('REGEXTEST(INDIRECT("A1:A2"),"a")')).toBe(true)
+    expect(spillsDynamicArray('REGEXTEST(_xlfn.SEQUENCE(2),"1")')).toBe(true)
+    expect(spillsDynamicArray('REGEXTEST(MYUDF(A1),"a")')).toBe(true)
+    expect(spillsDynamicArray('REGEXTEST(UPPER(A1:A2),"A")')).toBe(true)
+    expect(spillsDynamicArray('REGEXTEST(IF(B1,A1:A2,""),"a")')).toBe(true)
+    expect(spillsDynamicArray('REGEXTEST(IF(B1,A1,""),"a")')).toBe(false)
+    // a function that always returns one value: does not
+    expect(spillsDynamicArray('REGEXTEST(SUM(A1:A2),"^3$")')).toBe(false)
+    expect(spillsDynamicArray('REGEXTEST(TEXTJOIN(",",TRUE,A1:A9),"a")')).toBe(false)
+    expect(spillsDynamicArray('REGEXTEST(UPPER(A1),"A")')).toBe(false)
+    expect(spillsDynamicArray('REGEXTEST(A1&COUNTA(B:B),"a")')).toBe(false)
+  })
 })
 
 describe('dynamicArrayCellMetaIndex', () => {
