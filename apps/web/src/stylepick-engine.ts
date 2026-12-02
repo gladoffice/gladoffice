@@ -104,7 +104,11 @@ export function createEngine(read: ReadData): DesignEngine {
       const lists = await get<Record<string, StyleNever>>(neverPath)
       const never = (lists as Record<string, StyleNever>)[style]
       if (!never) return undefined
-      const bucket = await get<Record<string, StyleOptionIds>>(stylePath(style)).catch(() => ({}))
+      // an unread bucket keeps the check, its fixes saying the style's own could not be loaded
+      const bucket = await get<Record<string, StyleOptionIds>>(stylePath(style)).catch(
+        () => undefined,
+      )
+      if (!bucket) return { style, never, own: {}, ownUnread: true as const }
       return { style, never, own: (bucket as Record<string, StyleOptionIds>)[style] ?? {} }
     },
     // a DESIGN.md as the document's design (stylepick.md 8.1): the parser is its own chunk,

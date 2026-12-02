@@ -8,7 +8,8 @@ import { adjustmentsOf } from '../data/adjust'
 import { DESIGN_ITEMS, type CanvasElement } from '../types'
 import { push, union, type Ctx, type Item } from './critic-base'
 import type { Box } from './critic-types'
-import { hueFamily, type NeverItem, type StyleRules } from './style-never'
+import { cellBoxes, cellText } from '../utils/table'
+import { hueFamily, MASK_CORNERS, type NeverItem, type StyleRules } from './style-never'
 
 const isIcon = (el: CanvasElement) => el.type === 'image' && el.generated?.kind === 'icon'
 const LINED = new Set(['divider', 'border', 'ornament-line', 'connector'])
@@ -54,14 +55,6 @@ const gradientStops = (fill: unknown): { color: string }[] | undefined =>
     ? (fill as { stops: { color: string }[] }).stops
     : undefined
 
-/** the corner radius of the masks that round a rectangle's corners, a share of the shorter side */
-const MASK_CORNERS: Record<string, number> = {
-  'rounded-rect': 0.12,
-  squircle: 0.22,
-  pill: 0.5,
-  arch: 0.5,
-}
-
 /**
  * A corner's radius as a fraction of the shorter side; a known mask wins over `radius`, a pill
  * shape's ends are half its shorter side, and a circle, blob or other outline mask is a shape,
@@ -79,15 +72,26 @@ function radiusOf(el: CanvasElement): number {
 }
 
 /**
- * The plate of a button or badge: a ground, accent or card shape in a group whose text is a
- * `cta` or a `tag`. Controls keep the corners their shapes option gives them (`radii`), which
- * `maxRadius` does not limit (stylepick.md 4.5).
+ * Whether a group is a button or a badge as stylepick's `plateKind` reads it (stylepick.md
+ * 5.8.5): its one text a `cta` or a `tag`, every other child a shape or an icon, at most four
+ * times that text's height and 96 px tall. A card holding a title and a cta is none.
  */
-const isControlPlate = (el: CanvasElement, parent: CanvasElement | undefined) =>
-  el.type === 'shape' &&
-  PLATE_DECOS.has(el.deco ?? '') &&
-  parent?.type === 'group' &&
-  parent.children.some((c) => c.type === 'text' && (c.role === 'cta' || c.role === 'tag'))
+function isControl(group: CanvasElement): boolean {
+  if (group.type !== 'group') return false
+  const texts = group.children.filter((c) => c.type === 'text')
+  const label = texts.length === 1 ? texts[0]! : undefined
+  if (!label || (label.role !== 'cta' && label.role !== 'tag')) return false
+  if (group.height > Math.min(96, 4 * label.height)) return false
+  return group.children.every((c) => c === label || c.type === 'shape' || isIcon(c))
+}
+
+/**
+ * The plate of a button or badge: a ground, accent or card shape in a control group. Controls
+ * keep the corners their shapes option gives them (`radii`), which `maxRadius` does not limit
+ * (stylepick.md 4.5).
+ */
+const isControlPlate = (el: CanvasElement, controlParent: boolean) =>
+  controlParent && el.type === 'shape' && PLATE_DECOS.has(el.deco ?? '')
 
 /** a fill's flat colour and gradient stops */
 const fillColours = (fill: unknown): unknown[] => [
@@ -107,25 +111,28 @@ function coloursOf(el: CanvasElement): unknown[] {
   if (el.type === 'shape')
     return [...fillColours(el.fill), el.strokeWidth > 0 ? el.stroke : undefined]
   if (el.type === 'table')
+    // each cell as drawn: its own fill or its table look's, its text in the look's colour
     return [
-      el.color,
       el.borderWidth > 0 ? el.borderColor : undefined,
-      ...el.rows.flatMap((row) =>
-        row.cells.flatMap((cell) => [
-          ...fillColours(cell.fill),
-          ...textColours(undefined, cell.paragraphs),
-          ...Object.values(cell.borders ?? {}).map((b) => (b && b.width > 0 ? b.color : undefined)),
-        ]),
-      ),
+      ...cellBoxes(el).flatMap((box) => {
+        const text = cellText(el, box)
+        return [
+          ...fillColours(box.fill),
+          ...textColours(text.color, text.paragraphs),
+          ...Object.values(box.cell.borders ?? {}).map((b) =>
+            b && b.width > 0 ? b.color : undefined,
+          ),
+        ]
+      }),
     ]
   return el.type === 'line' ? [el.stroke] : []
 }
 
-/** a gradient fill: a shape's, or a table cell's */
+/** a gradient fill: a shape's, or a table cell's as drawn */
 const hasGradient = (el: CanvasElement) =>
   el.type === 'shape'
     ? !!gradientStops(el.fill)
-    : el.type === 'table' && el.rows.some((r) => r.cells.some((c) => !!gradientStops(c.fill)))
+    : el.type === 'table' && cellBoxes(el).some((b) => !!gradientStops(b.fill))
 
 /** One finding per page and broken rule, naming every element that breaks it. */
 export function checkStyle(c: Ctx, rules: StyleRules): void {
@@ -139,8 +146,9 @@ export function checkStyle(c: Ctx, rules: StyleRules): void {
     }
     found.set(key, rule)
   }
-  const groups = new Map(
-    c.items.filter((it) => it.el.type === 'group').map((it) => [it.el.id, it.el]),
+  // each group read once: whether it is a button or badge (linear in the page)
+  const controls = new Set(
+    c.items.filter((it) => it.el.type === 'group' && isControl(it.el)).map((it) => it.el.id),
   )
   // the record: the design items, and texture, ornaments or layout where a whole style left them
   const recorded: Record<string, string | undefined> = c.doc.design?.items ?? {}
@@ -164,15 +172,13 @@ export function checkStyle(c: Ctx, rules: StyleRules): void {
     if (
       never.maxRadius !== undefined &&
       radiusOf(el) > never.maxRadius + 0.005 &&
-      !isControlPlate(el, groups.get(it.parent))
+      !isControlPlate(el, controls.has(it.parent))
     )
       hit('radius', it)
-    if (hues.size) {
-      const bad = coloursOf(el)
-        .map(hueFamily)
-        .find((h) => h && hues.has(h))
-      if (bad) hit(`hue:${bad}`, it)
-    }
+    // every never hue it draws, each its own finding
+    if (hues.size)
+      for (const h of new Set(coloursOf(el).map(hueFamily)))
+        if (h && hues.has(h)) hit(`hue:${h}`, it)
   }
   /**
    * the style's own option of an item: the call that applies it, or for texture, ornaments
@@ -193,7 +199,9 @@ export function checkStyle(c: Ctx, rules: StyleRules): void {
       case 'item':
         return {
           message: `the ${value} option ${recorded[value]} is one the ${style} style never uses`,
-          fix: restyle(value) ?? `choose another ${value} option`,
+          fix:
+            restyle(value) ??
+            `choose another ${value} option${rules.ownUnread ? ` (the ${style} style's own could not be loaded; check again when online)` : ''}`,
         }
       case 'gradient':
         return {

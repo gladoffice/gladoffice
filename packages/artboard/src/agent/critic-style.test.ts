@@ -10,7 +10,7 @@ import {
   createShape,
   createText,
 } from '../utils/factory'
-import { createTable } from '../utils/table'
+import { applyTableStyle, createTable } from '../utils/table'
 import { critiqueDesign, estimateLayouter } from './critic'
 import { documentStyle, hueFamily, type StyleRules } from './style-never'
 
@@ -259,6 +259,69 @@ describe('design critic: style', () => {
     expect(byMessage(/^a gradient fill/)?.ids).toEqual(['table'])
     expect(byMessage(/^green colour/)?.ids).toEqual(['table'])
     expect(issues.flatMap((i) => i.ids)).not.toContain('logo')
+  })
+
+  it('style counts a card holding a cta, table look colours and every never hue', () => {
+    // a card (a rounded ground, a title and a cta, 300 px tall) is no control
+    const ground = createShape({
+      id: 'ground',
+      shapeId: 'rounded-rect',
+      x: 0,
+      y: 0,
+      width: 400,
+      height: 300,
+      fill: '#E2DED3',
+      adjust: { adj: 10000 },
+    })
+    ground.deco = 'card'
+    const title = createText({ id: 'title', text: 'Plans', x: 20, y: 20, width: 300, fontSize: 32 })
+    title.role = 'heading'
+    const cta = createText({ id: 'cta', text: 'Buy', x: 20, y: 240, width: 120, fontSize: 18 })
+    cta.role = 'cta'
+    const card = createGroup({
+      id: 'card',
+      x: 100,
+      y: 100,
+      width: 400,
+      height: 300,
+      children: [ground, title, cta],
+    })
+    // the orange header comes from the table look, not from a cell fill
+    const table = createTable({ rows: 2, cols: 2 })
+    table.id = 'table'
+    table.x = 600
+    table.y = 100
+    applyTableStyle(table, 'orange-header')
+    table.borderWidth = 0
+    // a table with green and pink cells: two hues, two findings
+    const two = createTable({ rows: 1, cols: 2 })
+    two.id = 'two'
+    two.x = 600
+    two.y = 600
+    two.rows[0]!.cells[0]!.fill = '#1F8A3B'
+    two.rows[0]!.cells[1]!.fill = '#FF3EA5'
+    const issues = styleIssues(doc([card, table, two]), {
+      ...RULES,
+      never: { hues: ['orange', 'green', 'pink'], maxRadius: 0.02 },
+    })
+    const byMessage = (re: RegExp) => issues.find((i) => re.test(i.message))
+    expect(byMessage(/^corners rounder/)?.ids).toEqual(['ground'])
+    expect(byMessage(/^orange colour/)?.ids).toEqual(['table'])
+    expect(byMessage(/^green colour/)?.ids).toEqual(['two'])
+    expect(byMessage(/^pink colour/)?.ids).toEqual(['two'])
+  })
+
+  it("style says when the style's own options could not be loaded", () => {
+    const card = createShape({ id: 'card', x: 100, y: 100, width: 400, height: 300 })
+    card.deco = 'card'
+    const issues = styleIssues(doc([card], { shapes: 'card-shadow' }), {
+      ...RULES,
+      own: {},
+      ownUnread: true,
+    })
+    expect(issues.find((i) => /shapes option/.test(i.message))?.fix).toMatch(
+      /choose another shapes option \(the bauhaus style's own could not be loaded/,
+    )
   })
 
   it('style counts every element that breaks a rule and lists the first 12', () => {
