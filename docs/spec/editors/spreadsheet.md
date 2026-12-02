@@ -17,8 +17,11 @@ Part of [editors.md](../editors.md).
   units) is cut to that limit when it is read, with its rich runs cut to the same total,
   as Excel keeps no more in a cell. The cells that name one shared string share its text
   and runs (one copy, not one per cell), so 150,000 cells naming one 32,767-character
-  string no longer exhaust the worker's memory. Text before a string's first run counts
-  as an unformatted run, each run's escapes decode in that run, and a run without text
+  string no longer exhaust the worker's memory. A range read hands those cells one JS
+  string and one runs array, and the worker sends a text of 256 or more characters in one
+  box all its cells name (a message's structured clone writes an object once but a string
+  once per mention), so the text reaches the page once. Text before a string's first run
+  counts as an unformatted run, each run's escapes decode in that run, and a run without text
   (empty, or emptied by the cut) is dropped, so the runs always spell the cell's value.
   A CSV field is kept whole, never cut: a CSV saved in place writes every cell back, and
   an untouched cell must not lose text (a workbook saved from it holds the whole text,
@@ -27,7 +30,11 @@ Part of [editors.md](../editors.md).
   `cells_naming_one_shared_string_share_its_text_and_runs`,
   `shared_string_runs_spell_the_cell_value`,
   `a_csv_field_past_excels_cell_limit_is_kept_whole`; (unit)
-  `a cell with more runs than a call takes arguments still sizes its row`.
+  `a cell with more runs than a call takes arguments still sizes its row`,
+  `a long text many cells share crosses to the page once`
+  (`packages/xlsx-wasm/tests/host.test.ts`),
+  `a large range of one long shared string reads within a memory and time bound`
+  (`apps/sheets/tests/shared-string-range.test.ts`).
   The decompression-bomb check (every part's real decoded length) runs once, when the
   workbook is opened; the save path's archive commands then read only the central
   directory and the parts they ask for, and the first part read brings along the small

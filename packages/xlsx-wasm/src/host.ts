@@ -52,6 +52,29 @@ function resultBytes(result: unknown): Uint8Array[] {
   return isBytes(bytes) ? [bytes] : []
 }
 
+/** Texts at least this long cross boxed: shorter repeats cost less than a box per cell. */
+const BOXED_TEXT = 256
+
+/**
+ * A range's cells that name one long text hold one box of it. Structured clone writes an
+ * object a message names many times once, but a string once per mention: a crafted file
+ * of 100,000 cells naming one 32,767-character shared string would cross as 3.2 billion
+ * characters. The client opens the boxes (`XlsxWorkerClient.readRange`).
+ */
+function boxTexts(result: unknown): unknown {
+  const cells = (result as { cells?: Array<{ value?: unknown }> } | null)?.cells
+  if (!Array.isArray(cells)) return result
+  const boxes = new Map<string, { boxed: string }>()
+  for (const cell of cells) {
+    const text = cell.value
+    if (typeof text !== 'string' || text.length < BOXED_TEXT) continue
+    let box = boxes.get(text)
+    if (!box) boxes.set(text, (box = { boxed: text }))
+    cell.value = box
+  }
+  return result
+}
+
 /** Serves the engine on `scope`; `load` instantiates it on the first command. */
 export function serveEngine(
   scope: EngineScope,
@@ -100,7 +123,9 @@ export function serveEngine(
                   },
                   ...values,
                 )
-              : call(command, ...values)
+              : command === 'readRange'
+                ? boxTexts(call(command, ...values))
+                : call(command, ...values)
         const out = resultBytes(result)
         if (keep !== undefined && out.length === 1) archives.set(keep, out[0]!.slice())
         // a buffer the worker still holds as an archive is copied, never detached

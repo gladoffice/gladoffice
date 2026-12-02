@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
+import { serialize } from 'node:v8'
 import { describe, expect, it, vi } from 'vitest'
 import { serveEngine, type EngineScope } from '../src/host'
+import { XlsxWorkerClient } from '../src/index'
 import type { WorkerRequest, WorkerResponse } from '../src/protocol'
 
 /** A scope whose replies are recorded with what they transfer. */
@@ -69,6 +71,40 @@ describe('the engine host', () => {
     const reply = await send({ id: 1, command: 'same', args: [{ held: 1, bytes }] })
     expect(reply.message).toMatchObject({ ok: true, result: bytes })
     expect(reply.transfer).toEqual([])
+  })
+
+  it('a long text many cells share crosses to the page once', async () => {
+    const text = 'a'.repeat(32_767)
+    const runs = [{ text, bold: true }]
+    const cells = Array.from({ length: 1_000 }, (_, row) => ({ row, value: text, rich: runs }))
+    const { target, send } = scope()
+    serveEngine(target, async () => ({
+      read_range: () => ({ cells: [...cells, { row: 1_000, value: 'short' }] }),
+    }))
+    const reply = await send({ id: 1, command: 'readRange', args: ['s', 'sheet', {}] })
+    // what postMessage's structured clone writes: the value's box and the runs once each,
+    // not the text once per cell (32 MB)
+    expect(serialize(reply.message).length).toBeLessThan(4 * text.length)
+    // the page's client restores the plain values
+    let listener: ((event: { data: unknown }) => void) | undefined
+    const worker = {
+      addEventListener: (type: string, fn: typeof listener) => {
+        if (type === 'message') listener = fn
+      },
+      postMessage: () => queueMicrotask(() => listener!({ data: structuredClone(reply.message) })),
+      terminate: vi.fn(),
+    }
+    const client = new XlsxWorkerClient({ workerFactory: () => worker as unknown as Worker })
+    const range = await client.readRange<{ cells: Array<{ value: unknown; rich?: unknown }> }>({
+      sessionId: 's',
+      sheetId: 'sheet',
+      range: { startRow: 0, endRow: 1_000, startColumn: 0, endColumn: 0 },
+    })
+    expect(range.cells[0]!.value).toBe(text)
+    expect(range.cells[999]!.value).toBe(text)
+    expect(range.cells[1_000]!.value).toBe('short')
+    expect(range.cells[999]!.rich).toBe(range.cells[0]!.rich)
+    client.dispose()
   })
 
   it("a task's progress reaches its caller before its result", async () => {
