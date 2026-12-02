@@ -465,8 +465,9 @@ export function loadedGroups(doc: Pick<ArtboardDocument, 'kind'>): DesignOpGroup
  * whatever the 3D switch says (docs/spec/fly-through.md, 3.2).
  */
 function schemaOf(name: string): z.ZodType | undefined {
-  if (name in OP_SCHEMAS) return OP_SCHEMAS[name as DesignOpName]
-  return loaded.find((g) => name in g.schemas)?.schemas[name]
+  // own names only: `constructor` or `toString` is an unknown op, not an inherited property
+  if (Object.hasOwn(OP_SCHEMAS, name)) return OP_SCHEMAS[name as DesignOpName]
+  return loaded.find((g) => Object.hasOwn(g.schemas, name))?.schemas[name]
 }
 
 const opNames = (): string[] => [...OP_NAMES, ...loaded.flatMap((g) => Object.keys(g.schemas))]
