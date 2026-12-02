@@ -4,7 +4,6 @@
   import type { MediaElement } from '../../types'
   import { mediaAccept } from '../../media/media'
   import { mediaFromFile, mediaTypeOf } from '../../media/import'
-  import { refuseMedia } from '../../media/codec-help'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { importImageFile, importLottieFile } from '../../export/images'
@@ -19,7 +18,7 @@
     selectedPlaceholderId,
   } from '../canvas/placeholders'
   import { getEditorConfig } from '../config'
-  import { errorToast, toast } from '../overlays.svelte'
+  import { errorToast, refuseMedia, toast } from '../overlays.svelte'
   import { isVideo } from '../../video/model'
   import type { ImportNote } from '../../export/hyperframes/read'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'

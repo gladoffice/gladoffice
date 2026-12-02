@@ -39,7 +39,7 @@
     withDefaultShape,
   } from '../actions'
   import { mediaFromFile, mediaTypeOf } from '../../media/import'
-  import { refuseMedia } from '../../media/codec-help'
+  import { refuseMedia } from '../overlays.svelte'
   import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
   import { clickedBox, drawnBox } from './drawShape'

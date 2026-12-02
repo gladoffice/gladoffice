@@ -11,6 +11,7 @@
 import { showToast, type ToastData } from '@gladoffice/ui/toast-bus'
 import { t } from '../i18n'
 import { retryDocumentFonts } from '../fonts/loader'
+import { codecHelpAction, mediaRefusal } from '../media/codec-help'
 import type { editor } from '../store/editorStore.svelte'
 import type { Page } from '../types'
 
@@ -111,6 +112,17 @@ export function missingPictures(urls: string[]): void {
     ),
     { duration: 8000 },
   )
+}
+
+/**
+ * A media file that could not be added (media/codec-help.ts `mediaRefusal`): a video that
+ * cannot be played says so, in the Linux desktop app with the install advice and Copy
+ * command (docs/spec/desktop.md, Linux media). A refusal, not an error: a plain toast.
+ */
+export async function refuseMedia(file: Pick<File, 'name'>, video: boolean): Promise<void> {
+  const { text, help } = await mediaRefusal(file, video)
+  const action = codecHelpAction(help)
+  toast(text, { ...(help ? { duration: 15000 } : {}), ...(action ? { action } : {}) })
 }
 
 /**

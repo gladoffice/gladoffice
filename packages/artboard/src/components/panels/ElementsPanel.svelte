@@ -7,7 +7,7 @@
   import type { ChartType, FormControlElement, MediaElement } from '../../types'
   import { mediaAccept } from '../../media/media'
   import { mediaFromFile, mediaTypeOf } from '../../media/import'
-  import { refuseMedia } from '../../media/codec-help'
+  import { refuseMedia } from '../overlays.svelte'
   import type { LineElement } from '../../types'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
