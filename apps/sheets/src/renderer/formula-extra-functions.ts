@@ -464,9 +464,13 @@ function valueRows(value: BaseValueObject): BaseValueObject[][] {
   )
 }
 
+/// The most cells REGEXTEST answers element by element.
+const MAX_ARRAY_CELLS = 200_000
+
 /// REGEXTEST(text, pattern, [case_sensitivity]), element by element over every argument
 /// (a single row or column stretches, as Excel's arrays do; past a shorter one is #N/A).
-/// Patterns outside the subset both engines share (regex-subset.ts) answer #VALUE!.
+/// Patterns outside the subset both engines share (regex-subset.ts), and a result of more
+/// than MAX_ARRAY_CELLS cells, answer #VALUE!.
 class RegexTest extends BaseFunction {
   override minParams = 2
   override maxParams = 3
@@ -475,6 +479,8 @@ class RegexTest extends BaseFunction {
     const grids = [valueRows(text), valueRows(pattern), ...(mode ? [valueRows(mode)] : [])]
     const rows = Math.max(...grids.map((grid) => grid.length))
     const columns = Math.max(...grids.map((grid) => grid[0]?.length ?? 0))
+    // the headless engine's limit for element-wise work (spreadsheet.md)
+    if (rows * columns > MAX_ARRAY_CELLS) return ErrorValueObject.create(ErrorType.VALUE)
     const at = (grid: BaseValueObject[][], row: number, column: number) =>
       grid[grid.length === 1 ? 0 : row]?.[grid[0]!.length === 1 ? 0 : column]
     const one = (row: number, column: number): BaseValueObject => {
@@ -483,7 +489,8 @@ class RegexTest extends BaseFunction {
       for (const value of [t, p, m]) if (value?.isError()) return value
       const textValue = regexText(t)
       const patternValue = regexText(p)
-      if (textValue === null || patternValue === null) return ErrorValueObject.create(ErrorType.VALUE)
+      if (textValue === null || patternValue === null)
+        return ErrorValueObject.create(ErrorType.VALUE)
       const result = regexTest(textValue, patternValue, caseMode(m))
       return result === null || result === 'refused'
         ? ErrorValueObject.create(ErrorType.VALUE)

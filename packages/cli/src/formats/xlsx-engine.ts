@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { basename, extname } from 'node:path'
 import initXlsxWasm, { XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
+import { arrayFormulasAsValues } from '@gladoffice/sheets-core/array-formulas'
 import { xlsxWasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
 import { csvToXlsx, sheetNameFromStem } from './csv'
@@ -36,6 +37,11 @@ interface CellRange {
   endColumn: number
 }
 
+interface EntryBytes {
+  name: string
+  bytes: Uint8Array
+}
+
 interface RecalcInput {
   path: string
   edits: readonly { sheet: string; row: number; column: number; input: string }[]
@@ -56,6 +62,11 @@ export class XlsxEngineClient {
 
   async open(path: string, locale = 'en', shortDateFormat?: string): Promise<unknown> {
     const engine = await this.instance()
+    const { bytes, name } = await this.workbookBytes(path)
+    return engine.open(bytes, name, locale, shortDateFormat)
+  }
+
+  private async workbookBytes(path: string): Promise<{ bytes: Uint8Array; name: string }> {
     let bytes: Uint8Array = readFileSync(path)
     let name = basename(path)
     // a CSV or TSV opens as the app opens it: one sheet named after the file, through the
@@ -67,7 +78,27 @@ export class XlsxEngineClient {
       bytes = await csvToXlsx(bytes, sheetNameFromStem(stem), () => {})
       name = `${stem}.xlsx`
     }
-    return engine.open(bytes, name, locale, shortDateFormat)
+    return { bytes, name }
+  }
+
+  /**
+   * The bytes IronCalc recalculates: an array or data-table formula cell becomes its stored
+   * value, as the app's save does (apps/sheets formula-cache.ts), so a dynamic-array formula
+   * is not read with implicit intersection and its dependents get Excel's results.
+   */
+  private arrayFormulasAsValues(engine: XlsxEngine, bytes: Uint8Array): Uint8Array {
+    const worksheets = (engine.archive_manifest(bytes) as { name: string }[])
+      .map((entry) => entry.name)
+      .filter((name) => /^xl\/worksheets\/[^/]+\.xml$/.test(name))
+    if (worksheets.length === 0) return bytes
+    const replacements = []
+    for (const entry of engine.read_entries(bytes, worksheets) as EntryBytes[]) {
+      const xml = new TextDecoder().decode(entry.bytes)
+      const rewritten = arrayFormulasAsValues(xml)
+      if (rewritten !== xml)
+        replacements.push({ name: entry.name, bytes: new TextEncoder().encode(rewritten) })
+    }
+    return replacements.length ? engine.save_archive(bytes, { replacements }) : bytes
   }
 
   /**
@@ -125,7 +156,13 @@ export class XlsxEngineClient {
     const engine = await this.instance()
     let sessionId = this.recalcSessions.get(input.path)
     if (!sessionId) {
-      const opened = (await this.open(input.path)) as { sessionId: string }
+      const { bytes, name } = await this.workbookBytes(input.path)
+      const opened = engine.open(
+        this.arrayFormulasAsValues(engine, bytes),
+        name,
+        'en',
+        undefined,
+      ) as { sessionId: string }
       sessionId = opened.sessionId
       this.recalcSessions.set(input.path, sessionId)
     }

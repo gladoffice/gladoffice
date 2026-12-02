@@ -908,7 +908,8 @@ impl<'a> Model<'a> {
     // XNPV(rate, values, dates)
     pub(crate) fn fn_xnpv(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
         let arg_count = args.len();
-        if !(2..=3).contains(&arg_count) {
+        // GladOffice: the dates are required (two arguments read past the end)
+        if arg_count != 3 {
             return CalcResult::new_args_number_error(cell);
         }
         let rate = match self.get_number(&args[0], cell) {
@@ -1072,8 +1073,13 @@ impl<'a> Model<'a> {
             positive_values.push(p);
             negative_values.push(n);
         }
-        // GladOffice: Excel needs a positive and a negative flow (all negative is #DIV/0!)
-        if last_negative_index == -1 || !values.iter().any(|value| *value > 0.0) {
+        // GladOffice: Excel needs a positive and a negative flow (all negative is #DIV/0!); a
+        // rate of -100 % is #DIV/0! too, as in the editor (it would raise 0 to the power 0)
+        if last_negative_index == -1
+            || !values.iter().any(|value| *value > 0.0)
+            || finance_rate == -1.0
+            || reinvest_rate == -1.0
+        {
             return CalcResult::new_error(
                 Error::DIV,
                 cell,

@@ -13,7 +13,8 @@
     "./display-text": "./src/display-text.ts",
     "./number-format": "./src/number-format.ts",
     "./numfmt-dbnum": "./src/numfmt-dbnum.ts",
-    "./formula-functions": "./src/formula-functions.ts"
+    "./formula-functions": "./src/formula-functions.ts",
+    "./array-formulas": "./src/array-formulas.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

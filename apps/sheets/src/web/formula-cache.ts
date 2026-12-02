@@ -6,6 +6,7 @@
 // engine (previews, viewers, openpyxl, pandas) see values. Best effort: any failure
 // returns the saved bytes as they were; Excel recalculates on open in any case.
 import type { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import { arrayFormulasAsValues } from '@gladoffice/sheets-core/array-formulas'
 import {
   planCellEditsToXlsx,
   type FormulaCachedValue,
@@ -27,10 +28,6 @@ const INDEXING_DEADLINE_MS = 20_000
 
 /** Results the engine cannot give: a function it lacks, its own failures. */
 const ENGINE_GAPS = new Set(['#NAME?', '#ERROR!', '#N/IMPL!'])
-/** Formula cells the engine imports as their stored values: arrays and data tables. */
-const ARRAY_FORMULA = /<f\b[^>]*\bt="(?:array|dataTable)"/
-const CELL = /<c\b[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g
-const FORMULA_ELEMENT = /<f\b[^>]*\/>|<f\b[^>]*>[\s\S]*?<\/f>/
 
 type Client = Pick<
   XlsxWorkerClient,
@@ -312,13 +309,4 @@ async function withArrayFormulasAsValues(
     bytes: new TextEncoder().encode(arrayFormulasAsValues(new TextDecoder().decode(entry.bytes))),
   }))
   return client.saveArchive(bytes, { replacements })
-}
-
-/** A worksheet whose array and data-table formula cells hold only their stored values. */
-export function arrayFormulasAsValues(worksheetXml: string): string {
-  return worksheetXml.replace(CELL, (cell) =>
-    ARRAY_FORMULA.test(cell)
-      ? cell.replace(FORMULA_ELEMENT, '').replace(/^(<c\b[^>]*?)\scm="[^"]*"/, '$1')
-      : cell,
-  )
 }

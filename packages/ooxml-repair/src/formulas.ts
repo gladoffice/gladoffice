@@ -164,10 +164,7 @@ function nameTokens(f: string): Token[] {
 
 /** the top-level arguments of the call whose `(` is at `open`, where each starts, and the
  * call's end */
-function callArguments(
-  f: string,
-  open: number,
-): { args: string[]; starts: number[]; end: number } {
+function callArguments(f: string, open: number): { args: string[]; starts: number[]; end: number } {
   const args: string[] = []
   const starts: number[] = []
   let depth = 0
@@ -194,6 +191,21 @@ function callArguments(
 }
 
 const PARAMETER = /^\s*(?:_xlpm\.)?([\p{L}_][\p{L}\p{N}_.]*)\s*$/iu
+const COLUMN = /^\$?[A-Za-z]{1,3}$/
+
+/** whether the token is one end of a column range (`X:X`, `a:$C`), which Excel reads as
+ * columns even where a LET name is spelt the same */
+function inColumnRange(f: string, token: Token, tokens: readonly Token[]): boolean {
+  const text = (t: Token) => f.slice(t.start, t.end)
+  if (!COLUMN.test(text(token))) return false
+  const index = tokens.indexOf(token)
+  const before = tokens[index - 1]
+  const after = tokens[index + 1]
+  return (
+    (f[token.end] === ':' && after?.start === token.end + 1 && COLUMN.test(text(after))) ||
+    (f[token.start - 1] === ':' && before?.end === token.start - 1 && COLUMN.test(text(before)))
+  )
+}
 
 /** LET/LAMBDA get `_xlfn.`, their parameters `_xlpm.` within the call */
 function parameters(f: string): string {
@@ -231,6 +243,7 @@ function parameters(f: string): string {
       if (!declaring && use.start < scope.from) continue
       // a sheet name, a name on a sheet, or a table
       if (f[use.start - 1] === '!' || f[use.end] === '!' || f[use.end] === '[') continue
+      if (inColumnRange(f, use, tokens)) continue
       inserts.set(use.start, '_xlpm.')
     }
   }

@@ -81,6 +81,27 @@ describe('spillsDynamicArray', () => {
     expect(spillsDynamicArray('REGEXTEST(A1,"^a{2}:")')).toBe(false)
     expect(spillsDynamicArray('REGEXTEST(A1,"^a")')).toBe(false)
   })
+
+  it('marks a regular expression over a spill reference, and REGEXEXTRACT returning several matches or groups', () => {
+    expect(spillsDynamicArray('REGEXTEST(A1#,"a")')).toBe(true)
+    expect(spillsDynamicArray('_xlfn.REGEXTEST(_xlfn.ANCHORARRAY(A1),"a")')).toBe(true)
+    expect(spillsDynamicArray('REGEXEXTRACT("a b","[a-z]",1)')).toBe(true)
+    expect(spillsDynamicArray('REGEXEXTRACT("a b","[a-z]",B1)')).toBe(true)
+    expect(spillsDynamicArray('REGEXEXTRACT("a b","[a-z]",0)')).toBe(false)
+    // 2: the capture groups of the first match, one per column
+    expect(spillsDynamicArray('REGEXEXTRACT("a b","([a-z]) ([a-z])",2)')).toBe(true)
+    expect(spillsDynamicArray('REGEXEXTRACT("a b","[a-z]")')).toBe(false)
+    expect(spillsDynamicArray('REGEXTEST(A1,"#")')).toBe(false)
+    expect(spillsDynamicArray('REGEXTEST(IFERROR(A1,#N/A),"a")')).toBe(false)
+  })
+
+  it('marks a regular expression over a name, which a LET or the workbook may bind to a range', () => {
+    expect(spillsDynamicArray('LET(r,A1:A3,REGEXTEST(r,"a"))')).toBe(true)
+    expect(spillsDynamicArray('_xlfn.LET(_xlpm.r,A1:A3,_xlfn.REGEXTEST(_xlpm.r,"a"))')).toBe(true)
+    expect(spillsDynamicArray('REGEXTEST(MyRange,"a")')).toBe(true)
+    expect(spillsDynamicArray('REGEXTEST(\'My Sheet\'!B2,"a",TRUE)')).toBe(false)
+    expect(spillsDynamicArray('REGEXTEST($A$1,"a",1E+0)')).toBe(false)
+  })
 })
 
 describe('dynamicArrayCellMetaIndex', () => {

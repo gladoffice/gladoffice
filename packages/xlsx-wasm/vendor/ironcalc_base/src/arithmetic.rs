@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use crate::{
     calc_result::CalcResult,
     cast::NumberOrArray,
@@ -122,6 +124,10 @@ impl<'a> Model<'a> {
                 let m2 = a2.first().map(|r| r.len()).unwrap_or(0);
                 let n = n1.max(n2);
                 let m = m1.max(m2);
+                // GladOffice: the result's size is checked before it is built
+                if let Some(refused) = self.array_arithmetic_refused((n1, m1), (n2, m2), cell) {
+                    return refused;
+                }
 
                 let mut array = Vec::new();
                 for i in 0..n {

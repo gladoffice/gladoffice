@@ -190,6 +190,30 @@ fn is_grid(value: &CalcResult) -> bool {
     matches!(value, CalcResult::Range { .. } | CalcResult::Array(_))
 }
 
+/// Rows and columns of a range or an array; a single value is 1×1.
+pub(crate) fn shape_of(value: &CalcResult) -> (i64, i64) {
+    match value {
+        CalcResult::Range { left, right } => (
+            (right.row - left.row + 1) as i64,
+            (right.column - left.column + 1) as i64,
+        ),
+        CalcResult::Array(rows) => (
+            rows.len() as i64,
+            rows.first().map(|row| row.len()).unwrap_or(0) as i64,
+        ),
+        _ => (1, 1),
+    }
+}
+
+/// A blank compares with a logical as FALSE (`=A9=FALSE` is TRUE for a blank A9).
+fn blank_as_false(left: CalcResult, right: CalcResult) -> (CalcResult, CalcResult) {
+    match (left, right) {
+        (CalcResult::EmptyCell, b @ CalcResult::Boolean(_)) => (CalcResult::Boolean(false), b),
+        (a @ CalcResult::Boolean(_), CalcResult::EmptyCell) => (a, CalcResult::Boolean(false)),
+        pair => pair,
+    }
+}
+
 impl Model<'_> {
     /// A range as an expression sees it: unchanged outside an array context; inside one a
     /// whole column is cut, and a whole row or a range too big is not computed.
@@ -229,7 +253,7 @@ impl Model<'_> {
         cell: CellReferenceIndex,
     ) -> Result<(CalcResult, CalcResult), CalcResult> {
         if !is_grid(&left) && !is_grid(&right) {
-            return Ok((left, right));
+            return Ok(blank_as_false(left, right));
         }
         if in_array_context() {
             return Err(self.compare_elementwise(kind, &left, &right, cell));
@@ -237,6 +261,26 @@ impl Model<'_> {
         // a range in a single-value argument was intersected already (`legacy_form`); here it
         // reaches a function that would take the whole array (MAX, SUM, …)
         Err(not_computed(cell, "a comparison over an array"))
+    }
+
+    /// Arithmetic between two arrays (`arithmetic.rs`), checked before the result is built:
+    /// one too big is not computed, and so, in an array context, are two of different sizes
+    /// (Excel stretches a single row or column; this engine answers #VALUE! there).
+    pub(crate) fn array_arithmetic_refused(
+        &mut self,
+        left: (usize, usize),
+        right: (usize, usize),
+        cell: CellReferenceIndex,
+    ) -> Option<CalcResult> {
+        let rows = left.0.max(right.0) as i64;
+        let columns = left.1.max(right.1) as i64;
+        if rows * columns > MAX_ARRAY_CELLS {
+            return Some(not_computed(cell, "an array too big"));
+        }
+        if left != right && in_array_context() {
+            return Some(not_computed(cell, "arrays of different sizes"));
+        }
+        None
     }
 
     /// The operand of a unary minus or percent, as `compare_operands`.
@@ -263,6 +307,12 @@ impl Model<'_> {
         right: &CalcResult,
         cell: CellReferenceIndex,
     ) -> CalcResult {
+        // the result's size before any of it is built
+        let (left_rows, left_columns) = shape_of(left);
+        let (right_rows, right_columns) = shape_of(right);
+        if left_rows.max(right_rows) * left_columns.max(right_columns) > MAX_ARRAY_CELLS {
+            return not_computed(cell, "an array too big");
+        }
         let l = match self.grid_of(left, cell) {
             Ok(grid) => grid,
             Err(error) => return error,
@@ -287,16 +337,7 @@ impl Model<'_> {
                     (Some(CalcResult::Error { error, .. }), _)
                     | (_, Some(CalcResult::Error { error, .. })) => ArrayNode::Error(error),
                     (Some(a), Some(b)) => {
-                        // a blank compares with a logical as FALSE
-                        let (a, b) = match (a, b) {
-                            (CalcResult::EmptyCell, b @ CalcResult::Boolean(_)) => {
-                                (CalcResult::Boolean(false), b)
-                            }
-                            (a @ CalcResult::Boolean(_), CalcResult::EmptyCell) => {
-                                (a, CalcResult::Boolean(false))
-                            }
-                            pair => pair,
-                        };
+                        let (a, b) = blank_as_false(a, b);
                         let order = compare_values(&a, &b);
                         ArrayNode::Boolean(match kind {
                             OpCompare::Equal => order == 0,

@@ -1,0 +1,208 @@
+// SPDX-License-Identifier: Apache-2.0
+// Limits and edge cases of the functions GladOffice adds to IronCalc
+// (docs/spec/editors/spreadsheet.md, Formula functions the headless engine adds): where the
+// engine is not sure it matches Excel, or the work would be too large, the cell is "not
+// computed" (#NAME?), which keeps the value the file stores.
+#![allow(clippy::unwrap_used)]
+
+use std::time::{Duration, Instant};
+
+use crate::test::util::new_empty_model;
+
+const NOT_COMPUTED: &str = "#NAME?";
+
+#[test]
+fn a_broadcast_too_big_is_refused_before_it_is_built() {
+    let mut model = new_empty_model();
+    model._set("A1", "1");
+    model._set("C1", "=SUMPRODUCT(--(A1:A100000=B1:AX1))");
+    model._set("C2", "=SUMPRODUCT(A1:A400*B1:XFD1)");
+    model._set("C3", "=SUMPRODUCT(A1:A3*B1:C1)");
+    let start = Instant::now();
+    model.evaluate();
+    assert!(start.elapsed() < Duration::from_secs(2), "{:?}", start.elapsed());
+    assert_eq!(model._get_text("C1"), NOT_COMPUTED);
+    assert_eq!(model._get_text("C2"), NOT_COMPUTED);
+    // Excel stretches a column against a row; the engine does not, so it does not guess
+    assert_eq!(model._get_text("C3"), NOT_COMPUTED);
+}
+
+#[test]
+fn let_counts_its_written_out_size_while_it_writes_it_out() {
+    let mut model = new_empty_model();
+    // each name doubles the one before; the calculation itself is tiny
+    // (`n_1`, not `n1`, which is a cell)
+    let mut formula = "=LET(n_0,1".to_string();
+    for i in 1..=18 {
+        formula += &format!(",n_{i},n_{}+n_{}", i - 1, i - 1);
+    }
+    formula += ",1)";
+    model._set("A1", &formula);
+    // nested LETs whose values are read twice at every level
+    let mut nested = "A9".to_string();
+    for i in 0..20 {
+        nested = format!("LET(v_{i},{nested},v_{i}+v_{i})");
+    }
+    model._set("A2", &format!("={nested}"));
+    // (`c` and `r` are no names: R1C1 reserves them)
+    model._set("A3", "=LET(p,LET(q,LET(s,A9,s+s),q+q),p+p)");
+    model._set("A9", "1");
+    let start = Instant::now();
+    model.evaluate();
+    assert!(start.elapsed() < Duration::from_secs(2), "{:?}", start.elapsed());
+    assert_eq!(model._get_text("A1"), NOT_COMPUTED);
+    assert_eq!(model._get_text("A2"), NOT_COMPUTED);
+    assert_eq!(model._get_text("A3"), *"8");
+}
+
+#[test]
+fn a_nested_let_does_not_capture_a_name_from_outside() {
+    let mut model = new_empty_model();
+    model
+        .new_defined_name("VAT_Rate", None, "Sheet1!$B$1")
+        .unwrap();
+    model._set("B1", "0.2");
+    model._set("A1", "=LET(x,VAT_Rate,LET(VAT_Rate,2,x))");
+    model._set("A2", "=LET(x,VAT_Rate,LET(VAT_Rate,2,x+VAT_Rate))");
+    model._set("A3", "=LET(x,1,LET(y,x+1,LET(x,10,x+y)))");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"0.2");
+    assert_eq!(model._get_text("A2"), *"2.2");
+    assert_eq!(model._get_text("A3"), *"12");
+}
+
+#[test]
+fn xnpv_without_dates_is_an_error_not_a_crash() {
+    let mut model = new_empty_model();
+    model._set("A1", "=XNPV(0.1,{-100,110})");
+    model._set("A2", "=XNPV(0.1,{-100,110},{45658,46023})");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"#ERROR!");
+    assert_ne!(model._get_text("A2"), *"#ERROR!");
+}
+
+#[test]
+fn not_computed_reaches_readers_on_a_sheet_with_an_accented_name() {
+    let mut model = new_empty_model();
+    model.add_sheet("Café").unwrap();
+    let sheet = 1;
+    model
+        .set_user_input(sheet, 1, 1, "=REGEXTEST(\"abc\",\"(?=a)a\")".to_string())
+        .unwrap();
+    model
+        .set_user_input(sheet, 1, 2, "=IFERROR(A1,0)".to_string())
+        .unwrap();
+    model.evaluate();
+    assert_eq!(model._get_text_at(sheet, 1, 1), NOT_COMPUTED);
+    assert_eq!(model._get_text_at(sheet, 1, 2), NOT_COMPUTED);
+    assert!(model.parse_reference("Café!B2").is_some());
+}
+
+#[test]
+fn forecast_compares_list_sizes_before_cutting_whole_columns() {
+    let mut model = new_empty_model();
+    model._set("A1", "1");
+    model._set("A2", "2");
+    model._set("B1", "1");
+    model._set("B2", "2");
+    // only rows 1 and 2 are used: cut to the used rows, A:A would look like two cells
+    model._set("C1", "=FORECAST(3,A:A,B1:B2)");
+    model._set("D1", "=FORECAST(3,A:A,B:B)");
+    model._set("E1", "=FORECAST(3,A1:A2,B1:B2)");
+    model._set("F1", "=FORECAST(3,B1:B2,A:A)");
+    model.evaluate();
+    assert_eq!(model._get_text("C1"), *"#N/A");
+    assert_eq!(model._get_text("D1"), *"3");
+    assert_eq!(model._get_text("E1"), *"3");
+    assert_eq!(model._get_text("F1"), *"#N/A");
+}
+
+#[test]
+fn an_unimplemented_array_operation_in_sumproduct_is_not_computed() {
+    let mut model = new_empty_model();
+    model._set("A2", "1");
+    model._set("A3", "2");
+    model._set("B1", "=IFERROR(SUMPRODUCT(--((A2:A3&\"\")=\"2\")),99)");
+    model.evaluate();
+    assert_eq!(model._get_text("B1"), NOT_COMPUTED);
+}
+
+#[test]
+fn regextest_reads_v_as_any_vertical_space_and_refuses_dollar_before_a_final_line_feed() {
+    let mut model = new_empty_model();
+    model._set("A1", "a\nb");
+    model._set("A2", "ab\n");
+    model._set("B1", "=REGEXTEST(A1,\"a\\vb\")");
+    model._set("B2", "=REGEXTEST(A1,\"^a[\\v]b$\")");
+    model._set("B3", "=REGEXTEST(\"a b\",\"a\\vb\")");
+    // PCRE2's `$` also matches before a final line feed; the engines do not, so they refuse
+    model._set("B4", "=REGEXTEST(A2,\"b$\")");
+    model._set("B5", "=REGEXTEST(A2,\"[$]\")");
+    model.evaluate();
+    assert_eq!(model._get_text("B1"), *"TRUE");
+    assert_eq!(model._get_text("B2"), *"TRUE");
+    assert_eq!(model._get_text("B3"), *"FALSE");
+    assert_eq!(model._get_text("B4"), NOT_COMPUTED);
+    assert_eq!(model._get_text("B5"), *"FALSE");
+}
+
+#[test]
+fn mirr_at_minus_100_percent_is_div0_as_in_the_editor() {
+    let mut model = new_empty_model();
+    model._set("A1", "=MIRR({-100,110},0,-1)");
+    model._set("A2", "=MIRR({-100,110},-1,0)");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"#DIV/0!");
+    assert_eq!(model._get_text("A2"), *"#DIV/0!");
+}
+
+#[test]
+fn hyperlink_keeps_the_type_of_its_friendly_name() {
+    let mut model = new_empty_model();
+    model._set("A1", "=ISNUMBER(HYPERLINK(\"https://example.com\",42))");
+    model._set("A2", "=HYPERLINK(\"https://example.com\",42)+1");
+    model._set("A3", "=ISLOGICAL(HYPERLINK(\"https://example.com\",TRUE))");
+    model._set("A4", "=ISTEXT(HYPERLINK(\"https://example.com\",\"x\"))");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"TRUE");
+    assert_eq!(model._get_text("A2"), *"43");
+    assert_eq!(model._get_text("A3"), *"TRUE");
+    assert_eq!(model._get_text("A4"), *"TRUE");
+}
+
+#[test]
+fn a_comparison_under_a_minus_sign_is_written_back_in_brackets() {
+    let mut model = new_empty_model();
+    model._set("A1", "1");
+    model._set("A2", "0");
+    model._set("A3", "2");
+    model._set("B1", "=SUMPRODUCT(--(A1:A3>0))");
+    model._set("B2", "=-(A1>0)");
+    model._set("B3", "=-(\"a\"&\"b\")");
+    model._set("B4", "=(A1+1)%");
+    model.evaluate();
+    let written = model._get_formula("B1");
+    assert!(written.contains("(A1:A3>0)"), "{written}");
+    assert_eq!(model._get_formula("B2"), *"=-(A1>0)");
+    assert_eq!(model._get_formula("B3"), *"=-(\"a\"&\"b\")");
+    assert_eq!(model._get_formula("B4"), *"=(A1+1)%");
+    model._set("C1", &written);
+    model.evaluate();
+    assert_eq!(model._get_text("C1"), *"2");
+}
+
+#[test]
+fn a_blank_cell_equals_false() {
+    let mut model = new_empty_model();
+    model._set("A1", "=A9=FALSE");
+    model._set("A2", "=A9=TRUE");
+    model._set("A3", "=FALSE=A9");
+    model._set("A4", "=A9<>FALSE");
+    model._set("A5", "=SUMPRODUCT(--(A9:A10=FALSE))");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"TRUE");
+    assert_eq!(model._get_text("A2"), *"FALSE");
+    assert_eq!(model._get_text("A3"), *"TRUE");
+    assert_eq!(model._get_text("A4"), *"FALSE");
+    assert_eq!(model._get_text("A5"), *"2");
+}

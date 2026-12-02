@@ -32,4 +32,15 @@ describe('third-party licences', () => {
     expect(text).toContain('Titus Wormer')
     expect(text).not.toMatch(/^License: MIT$/m)
   })
+
+  it('the licence list carries both IronCalc licence texts the spreadsheet WebAssembly needs', () => {
+    // gladoffice_xlsx_wasm_bg.wasm ships with every package and holds the modified IronCalc
+    // crates; NOTICE (Spreadsheet formula engine) points to their full licences
+    const text = thirdPartyLicenses({ inputs: { 'src/cli.ts': {} } })
+    expect(text).toMatch(/^ironcalc@0\.7\.1 and ironcalc_base@0\.7\.1 \(MIT OR Apache-2\.0\)$/m)
+    expect(text).toContain('Copyright (c) 2023 EqualTo GmbH, 2023 Nicolás Hatcher')
+    expect(text).toContain('Permission is hereby granted, free of charge')
+    expect(text).toContain('Apache License')
+    expect(text).toContain('Version 2.0, January 2004')
+  })
 })

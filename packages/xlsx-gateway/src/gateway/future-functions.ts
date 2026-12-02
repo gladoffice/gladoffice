@@ -278,33 +278,80 @@ function functionCalls(formula: string): FormulaCall[] {
 /// expressions); a single value gives a single result.
 const ELEMENT_WISE_FUNCTIONS = new Set(['REGEXEXTRACT', 'REGEXREPLACE', 'REGEXTEST'])
 
-/// True when the call's argument text holds a range (`:`) or an array constant (`{`)
-/// outside string literals.
-function takesArray(formula: string, call: FormulaCall): boolean {
+/// The call's top-level arguments as written, string literals and quoted sheet names
+/// blanked (`""`, `''`).
+function callArguments(formula: string, call: FormulaCall): string[] {
+  const args: string[] = []
+  let current = ''
   let depth = 0
   let cursor = formula.indexOf('(', call.end)
   while (cursor >= 0 && cursor < formula.length) {
     const character = formula[cursor]!
     if (character === '"' || character === "'") {
-      cursor = quotedEnd(formula, cursor)
+      const end = quotedEnd(formula, cursor)
+      current += character + character
+      cursor = end
       continue
     }
-    if (character === '(') depth += 1
-    else if (character === ')' && --depth === 0) return false
-    else if (character === ':' || character === '{') return true
+    if (character === '(' || character === '{') {
+      if (depth++ > 0) current += character
+    } else if (character === ')' || character === '}') {
+      if (--depth === 0) {
+        args.push(current)
+        return args
+      }
+      current += character
+    } else if (character === ',' && depth === 1) {
+      args.push(current)
+      current = ''
+    } else current += character
     cursor += 1
   }
+  args.push(current)
+  return args
+}
+
+const ERROR_LITERAL =
+  /#(?:NULL!|DIV\/0!|VALUE!|REF!|NAME\?|NUM!|N\/A|GETTING_DATA|SPILL!|CALC!|FIELD!|BLOCKED!|CONNECT!|BUSY!|UNKNOWN!)/gi
+const CELL = /^\$?[A-Za-z]{1,3}\$?\d+$/
+const SPILL_REFERENCE = /[\p{L}\p{N}_$)]#/u
+const NAME = /[\p{L}_\\$][\p{L}\p{N}_.$]*/gu
+
+/// True when an argument may be a range or an array: a range (`:`), an array constant
+/// (`{`), a spill reference (`A1#`, ANCHORARRAY), or a bare name, which a LET or the
+/// workbook may bind to a range (Excel spills then; a single value spills as one cell).
+function mayBeArray(arg: string): boolean {
+  const text = arg.replace(ERROR_LITERAL, '0')
+  if (text.includes(':') || text.includes('{') || SPILL_REFERENCE.test(text)) return true
+  for (const match of text.matchAll(NAME)) {
+    const name = match[0]
+    const before = text[match.index - 1] ?? ''
+    const after = text.slice(match.index + name.length).trimStart()[0] ?? ''
+    if (/[\p{N}.!]/u.test(before) || after === '!') continue // a number, a sheet name
+    if (after === '(') {
+      if (/^(?:_xlfn\.)?ANCHORARRAY$/i.test(name)) return true
+      continue
+    }
+    if (CELL.test(name) || /^(?:TRUE|FALSE)$/i.test(name)) continue
+    return true
+  }
   return false
+}
+
+/// REGEXEXTRACT's return_mode other than 0: every match (1) or the capture groups (2).
+function extractsSeveral(args: readonly string[]): boolean {
+  const mode = args[2]?.trim()
+  return mode !== undefined && mode !== '' && mode !== '0'
 }
 
 export function spillsDynamicArray(formula: string): boolean {
   return (
     functionCalls(formula).some((call) => {
       const name = call.name.toUpperCase()
-      return (
-        SPILL_FUNCTIONS.has(name) ||
-        (ELEMENT_WISE_FUNCTIONS.has(name) && takesArray(formula, call))
-      )
+      if (SPILL_FUNCTIONS.has(name)) return true
+      if (!ELEMENT_WISE_FUNCTIONS.has(name)) return false
+      const args = callArguments(formula, call)
+      return args.some(mayBeArray) || (name === 'REGEXEXTRACT' && extractsSeveral(args))
     }) || returnsSpillReference(formula)
   )
 }

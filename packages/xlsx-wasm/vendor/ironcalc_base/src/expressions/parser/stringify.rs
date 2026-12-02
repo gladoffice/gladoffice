@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use super::{super::utils::quote_name, Node, Reference};
 use crate::constants::{LAST_COLUMN, LAST_ROW};
 use crate::expressions::parser::move_formula::to_string_array_node;
@@ -837,7 +839,6 @@ fn stringify(
                     | WrongReferenceKind { .. }
                     | WrongRangeKind { .. }
                     | OpRangeKind { .. }
-                    | OpConcatenateKind { .. }
                     | OpProductKind { .. }
                     | FunctionKind { .. }
                     | InvalidFunctionKind { .. }
@@ -846,12 +847,16 @@ fn stringify(
                     | TableNameKind(_)
                     | WrongVariableKind(_)
                     | ImplicitIntersection { .. }
-                    | CompareKind { .. }
                     | ErrorKind(_)
                     | ParseErrorKind { .. }
                     | EmptyArgKind => false,
 
-                    OpPowerKind { .. } | OpSumKind { .. } | UnaryKind { .. } => true,
+                    // GladOffice: `&` and comparisons bind looser than the sign
+                    OpPowerKind { .. }
+                    | OpSumKind { .. }
+                    | UnaryKind { .. }
+                    | OpConcatenateKind { .. }
+                    | CompareKind { .. } => true,
                 };
                 if needs_parentheses {
                     format!(
@@ -880,17 +885,24 @@ fn stringify(
                 }
             }
             OpUnary::Percentage => {
-                format!(
-                    "{}%",
-                    stringify(
-                        right,
-                        context,
-                        displace_data,
-                        export_to_excel,
-                        locale,
-                        language
-                    )
-                )
+                let inner = stringify(
+                    right,
+                    context,
+                    displace_data,
+                    export_to_excel,
+                    locale,
+                    language,
+                );
+                // GladOffice: `%` binds tighter than every operator but the sign
+                match **right {
+                    OpSumKind { .. }
+                    | OpProductKind { .. }
+                    | OpPowerKind { .. }
+                    | OpConcatenateKind { .. }
+                    | CompareKind { .. }
+                    | UnaryKind { .. } => format!("({inner})%"),
+                    _ => format!("{inner}%"),
+                }
             }
         },
         ErrorKind(kind) => format!("{kind}"),

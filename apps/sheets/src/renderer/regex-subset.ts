@@ -6,10 +6,14 @@
  * the case table `apps/sheets/tests/regextest-cases.json`, so a change here is made there too.
  *
  * The subset: literals, `.`, `^`, `$`, classes, `\d \w \s` and their negations (ASCII),
- * `\n \t \r \f \v`, escaped punctuation, groups `( )` and `(?: )`, `|`, and the quantifiers
- * `* + ? {n} {n,} {n,m}` (counts up to 1000, lazy allowed). A quantified group may hold no
- * quantifier or `|`, and the pattern's worst-case work on the text must stay under MAX_COST,
- * so JavaScript's backtracking engine cannot stall the grid. Anything else is refused.
+ * `\n \t \r \f`, `\v` (PCRE2's vertical space: line feed, vertical tab, form feed, carriage
+ * return, U+0085, U+2028, U+2029), escaped punctuation, groups `( )` and `(?: )`, `|`, and
+ * the quantifiers `* + ? {n} {n,} {n,m}` (counts up to 1000, lazy allowed). A quantified group
+ * may hold no quantifier or `|`. The pattern's worst-case work on the text, (text length + 1)
+ * × each quantifier's range × the number of alternatives of each group, must stay under
+ * MAX_COST, so JavaScript's backtracking engine cannot stall the grid. `$` on a text that
+ * ends in a line feed is refused (PCRE2's `$` also matches before that line feed, the
+ * engines' does not). Anything else is refused.
  */
 
 const MAX_COST = 5e7
@@ -17,20 +21,29 @@ const MAX_COUNT = 1000
 const DIGIT = '0-9'
 const WORD = '0-9A-Za-z_'
 const SPACE = '\\t\\n\\v\\f\\r '
-const CONTROL = 'ntrfv'
+/** PCRE2's `\v`, written out (both engines read these characters literally in a class). */
+const VERTICAL = '\n\u000b\u000c\r\u0085\u2028\u2029'
+const CONTROL = 'ntrf'
 
 const escapable = (c: string, inClass: boolean): boolean =>
   '\\.^$|?*+()[]{}/'.includes(c) || (inClass && c === '-')
 
 type Atom = 'none' | 'simple' | 'busy-group' | 'group'
 
+/** An open group: whether it holds a quantifier or `|`, and how many alternatives it has. */
+interface Frame {
+  busy: boolean
+  alternatives: number
+}
+
 /** The pattern in the form both engines compile, or null when it is outside the subset or
- * too costly for a text of `textLength` characters. */
-function safePattern(pattern: string, textLength: number): string | null {
+ * too costly for `text`. */
+function safePattern(pattern: string, text: string): string | null {
   const chars = [...pattern]
-  const length = textLength + 1
+  const length = [...text].length + 1
   let out = ''
-  const busy: boolean[] = [false]
+  const frames: Frame[] = [{ busy: false, alternatives: 1 }]
+  const top = () => frames[frames.length - 1]!
   let atom: Atom = 'none'
   let cost = length
   let i = 0
@@ -46,6 +59,7 @@ function safePattern(pattern: string, textLength: number): string | null {
         W: `[^${WORD}]`,
         s: `[${SPACE}]`,
         S: `[^${SPACE}]`,
+        v: `[${VERTICAL}]`,
       }
       if (shorthand[e]) out += shorthand[e]
       else if (CONTROL.includes(e) || escapable(e, false)) out += `\\${e}`
@@ -71,17 +85,19 @@ function safePattern(pattern: string, textLength: number): string | null {
         out += '('
         i += 1
       }
-      busy.push(false)
+      frames.push({ busy: false, alternatives: 1 })
       atom = 'none'
     } else if (c === ')') {
-      if (busy.length < 2) return null
-      const inner = busy.pop()!
-      if (inner) busy[busy.length - 1] = true
+      if (frames.length < 2) return null
+      const inner = frames.pop()!
+      cost *= inner.alternatives
+      if (inner.busy) top().busy = true
       out += ')'
-      atom = inner ? 'busy-group' : 'group'
+      atom = inner.busy ? 'busy-group' : 'group'
       i += 1
     } else if (c === '|') {
-      busy[busy.length - 1] = true
+      top().busy = true
+      top().alternatives += 1
       out += '|'
       atom = 'none'
       i += 1
@@ -89,7 +105,7 @@ function safePattern(pattern: string, textLength: number): string | null {
       const quantity = quantifier(chars, i, length)
       if (!quantity || atom === 'none' || atom === 'busy-group') return null
       cost *= quantity.factor
-      busy[busy.length - 1] = true
+      top().busy = true
       let end = quantity.next
       if (chars[end] === '?') end += 1
       if ('*+?{'.includes(chars[end] ?? '.')) return null
@@ -99,6 +115,7 @@ function safePattern(pattern: string, textLength: number): string | null {
     } else if (c === ']' || c === '}') {
       return null
     } else if (c === '^' || c === '$') {
+      if (c === '$' && text.endsWith('\n')) return null
       out += c
       atom = 'none'
       i += 1
@@ -109,7 +126,8 @@ function safePattern(pattern: string, textLength: number): string | null {
     }
     if (cost > MAX_COST) return null
   }
-  return busy.length === 1 ? out : null
+  if (frames.length !== 1 || cost * top().alternatives > MAX_COST) return null
+  return out
 }
 
 function charClass(chars: string[], start: number): { text: string; next: number } | null {
@@ -130,6 +148,7 @@ function charClass(chars: string[], start: number): { text: string; next: number
       if (e === 'd') text += DIGIT
       else if (e === 'w') text += WORD
       else if (e === 's') text += SPACE
+      else if (e === 'v') text += VERTICAL
       else if (CONTROL.includes(e) || escapable(e, true)) text += `\\${e}`
       else return null
       i += 2
@@ -160,7 +179,8 @@ function quantifier(
 }
 
 /** A number as REGEXTEST reads it as text, where both engines agree with Excel's General
- * format (15 significant digits, no exponent); null outside that. */
+ * format (no exponent): the number's exact value to 15 significant digits, a tie rounded away
+ * from zero (as `toPrecision` does), trailing zeros dropped; null outside that. */
 export function numberText(value: number): string | null {
   if (value === 0) return '0'
   const size = Math.abs(value)
@@ -183,7 +203,7 @@ export function regexTest(
   caseSensitivity = 0,
 ): boolean | 'refused' | null {
   if (caseSensitivity !== 0 && caseSensitivity !== 1) return null
-  const normal = safePattern(pattern, [...text].length)
+  const normal = safePattern(pattern, text)
   if (normal === null) return 'refused'
   const key = `${caseSensitivity}\u0000${normal}`
   let regex = compiled.get(key)

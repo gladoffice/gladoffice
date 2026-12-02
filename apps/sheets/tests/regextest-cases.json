@@ -33,6 +33,11 @@
   { "textFormula": "REPT(\"a\",5000)", "pattern": "a*a*b", "expect": "refused" },
   { "text": "aaaab", "pattern": "(a+)+b", "expect": "refused" },
   { "text": "ab", "pattern": "(a|b)*", "expect": "refused" },
+  {
+    "text": "aaaaaaaaaaaaaaaaaaaaab",
+    "pattern": "(a|a)(a|a)(a|a)(a|a)(a|a)(a|a)(a|a)(a|a)(a|a)(a|a)(a|a)(a|a)(a|a)(a|a)(a|a)(a|a)(a|a)(a|a)(a|a)(a|a)(a|a)(a|a)$",
+    "expect": "refused"
+  },
   { "text": "ab", "pattern": "a(?=b)", "expect": "refused" },
   { "text": "aa", "pattern": "(a)\\1", "expect": "refused" },
   { "text": "a word", "pattern": "\\bword", "expect": "refused" },
@@ -47,5 +52,15 @@
   { "text": "x{", "pattern": "x{", "expect": "refused" },
   { "text": "a", "pattern": "(", "expect": "refused" },
   { "text": "a", "pattern": "a)", "expect": "refused" },
-  { "text": "a", "pattern": "[z-a]", "expect": "refused" }
+  { "text": "a", "pattern": "[z-a]", "expect": "refused" },
+  { "text": "ab", "pattern": "^(a|ab)b$", "expect": true },
+  { "text": "aaa", "pattern": "^(a|aa)(a|aa)$", "expect": true },
+  {
+    "textFormula": "REPT(\"a\",5000)",
+    "pattern": "(a|aa)(a|aa)(a|aa)(a|aa)(a|aa)(a|aa)(a|aa)(a|aa)(a|aa)(a|aa)(a|aa)(a|aa)(a|aa)(a|aa)b",
+    "expect": "refused"
+  },
+  { "textFormula": "200000000000001/2", "pattern": "^100000000000001$", "expect": true },
+  { "textFormula": "-200000000000001/2", "pattern": "^-100000000000001$", "expect": true },
+  { "textFormula": "0.00012345678901234567", "pattern": "^0\\.000123456789012346$", "expect": true }
 ]

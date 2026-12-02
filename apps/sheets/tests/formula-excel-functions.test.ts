@@ -482,6 +482,40 @@ describe('functions the headless engine adds', () => {
     expect(performance.now() - start).toBeLessThan(1000)
   })
 
+  it('regexTest reads \\v as PCRE2 does and refuses $ before a final line feed', () => {
+    expect(regexTest('a\nb', 'a\\vb')).toBe(true)
+    expect(regexTest('a\u000bb', 'a\\vb')).toBe(true)
+    expect(regexTest('a\rb', '^a[\\v]b$')).toBe(true)
+    expect(regexTest('a b', 'a\\vb')).toBe(false)
+    // PCRE2's `$` also matches before a final line feed; the engines do not, so they refuse
+    expect(regexTest('ab\n', 'b$')).toBe('refused')
+    expect(regexTest('ab\n', '[$]')).toBe(false)
+  })
+
+  it('REGEXTEST refuses a result grid too big before building it; HYPERLINK keeps its friendly name type; MIRR at -100 %', async () => {
+    expect(
+      await results(
+        [
+          '=ERROR.TYPE(REGEXTEST(A1:A500,B1:SF1))',
+          '=ISNUMBER(HYPERLINK("https://example.com",42))',
+          '=HYPERLINK("https://example.com",42)+1',
+          '=ISLOGICAL(HYPERLINK("https://example.com",TRUE))',
+          '=ISTEXT(HYPERLINK("https://example.com","x"))',
+          '=MIRR({-100,110},0,-1)',
+          '=MIRR({-100,110},-1,0)',
+        ],
+        { A1: 'ab' },
+      ),
+    ).toEqual([3, true, 43, true, true, '#DIV/0!', '#DIV/0!'])
+  }, 60_000)
+
+  it('a blank cell equals FALSE, as in the headless engine', async () => {
+    // (`=FALSE=A9`, the logical first, still differs in Univer: an open item)
+    expect(
+      await results(['=A9=FALSE', '=A9=TRUE', '=A9<>FALSE', '=SUMPRODUCT(--(A3:A4=FALSE))']),
+    ).toEqual([true, false, false, 2])
+  }, 30_000)
+
   // The same table runs through the headless engine (test_gladoffice_functions.rs,
   // regextest_case_table_matches_the_editor), so both engines give the same results.
   it('REGEXTEST gives the case table results both engines share', async () => {

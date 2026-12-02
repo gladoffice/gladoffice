@@ -159,7 +159,9 @@ Copyright (c) 2023 EqualTo GmbH, 2023 Nicolás Hatcher), its crates `ironcalc` a
 modified them: a smaller ZIP configuration, a fix for LibreOffice relationship files, and
 formula functions IronCalc lacks; each changed file says so, and
 packages/xlsx-wasm/vendor/README.md lists every change. The full licences are also in
-licenses/THIRD-PARTY-NOTICES.txt.
+licenses/THIRD-PARTY-NOTICES.txt of the web build; the gladoffice npm package
+(packages/cli) ships the same WebAssembly, and its THIRD-PARTY-LICENSES.txt carries both
+IronCalc licence texts.
 
 Remove Background model and runtime
 

@@ -6,6 +6,7 @@ import type {
   SheetStructuralOps,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { spillsDynamicArray } from '@gladoffice/xlsx-gateway/gateway/future-functions'
 import { cellKey, type FormulaCell, type SheetCell } from './formula-dependents'
 import { XlsxEngineClient } from './xlsx-engine'
 import { CliError, EXIT } from '../result'
@@ -117,6 +118,11 @@ export async function evaluateFormulas(
   }
   // edits carry the file's original sheet names; the written file has the renamed ones
   const wanted = new Set(formulaCells.map(cellKey))
+  // a dynamic-array formula reaches the engine as its stored value (xlsx-engine.ts), so the
+  // engine has no result of its own for it: it is left uncached and Excel computes it on open
+  const spills = new Set(
+    formulaCells.filter((cell) => spillsDynamicArray(cell.formula)).map(cellKey),
+  )
   const originalName = (written: string) =>
     Object.entries(renames).find(([, after]) => after === written)?.[0] ?? written
   return withSidecar(async (client) => {
@@ -126,8 +132,14 @@ export async function evaluateFormulas(
     const errorCells: (SheetCell & { error: string })[] = []
     for (const [sheet, cells] of bySheet) {
       const evaluated = await recalcRange(client, path, renames[sheet] ?? sheet, boundingBox(cells))
+      const spilling = cells.filter((cell) => spills.has(cellKey(cell)))
+      for (const cell of spilling)
+        uncached.push({ sheetName: sheet, row: cell.row, column: cell.column })
       const values = evaluated
-        .filter((cell) => wanted.has(cellKey({ ...cell, sheetName: originalName(cell.sheet) })))
+        .filter((cell) => {
+          const key = cellKey({ ...cell, sheetName: originalName(cell.sheet) })
+          return wanted.has(key) && !spills.has(key)
+        })
         .map((cell) => {
           // Both leave the cell without a cached value — the file is correct
           // and Excel recomputes on open — but they have different causes and
@@ -157,6 +169,7 @@ export async function evaluateFormulas(
               (cell.formatted === '' ? null : cell.formatted)) as Scalar,
           }
         })
+      for (const cell of spilling) values.push({ row: cell.row, column: cell.column, value: null })
       // the refresh is keyed like the edits, by the file's original sheet name
       if (values.length) out.push({ sheetName: sheet, cells: values })
     }
@@ -233,7 +246,8 @@ export interface NotEvaluated {
 
 /**
  * recalcRange for a read: when the formula engine cannot load the workbook at all (IronCalc
- * refuses array formulas and some parts other writers name differently), the read keeps the
+ * refuses some parts other writers name differently; array formulas reach it as their stored
+ * values, XlsxEngineClient.recalcCells), the read keeps the
  * file's cached values and reports the formulas it could not evaluate instead of failing.
  */
 export async function recalcRangeForRead(

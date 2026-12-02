@@ -784,10 +784,16 @@ impl<'a> Model<'a> {
                 if let Some(cell_reference) = self.parse_reference(o) {
                     CalcResult::new_error(ei.clone(), cell_reference, m.clone())
                 } else {
+                    // GladOffice: the message is kept (it may say "not computed")
+                    let message = if m.is_empty() {
+                        ei.to_localized_error_string(self.language)
+                    } else {
+                        m.clone()
+                    };
                     CalcResult::Error {
                         error: ei.clone(),
                         origin: cell_reference,
-                        message: ei.to_localized_error_string(self.language),
+                        message,
                     }
                 }
             }
@@ -995,30 +1001,30 @@ impl<'a> Model<'a> {
     /// # }
     /// ```
     pub fn parse_reference(&self, s: &str) -> Option<CellReferenceIndex> {
-        let bytes = s.as_bytes();
         let mut sheet_name = "".to_string();
         let mut column = "".to_string();
         let mut row = "".to_string();
         let mut state = "sheet"; // "sheet", "col", "row"
-        for &byte in bytes {
+        // GladOffice: by character, so a sheet name past ASCII (`Café`) is kept
+        for character in s.chars() {
             match state {
                 "sheet" => {
-                    if byte == b'!' {
+                    if character == '!' {
                         state = "col"
                     } else {
-                        sheet_name.push(byte as char);
+                        sheet_name.push(character);
                     }
                 }
                 "col" => {
-                    if byte.is_ascii_alphabetic() {
-                        column.push(byte as char);
+                    if character.is_ascii_alphabetic() {
+                        column.push(character);
                     } else {
                         state = "row";
-                        row.push(byte as char);
+                        row.push(character);
                     }
                 }
                 _ => {
-                    row.push(byte as char);
+                    row.push(character);
                 }
             }
         }
@@ -1902,6 +1908,7 @@ impl<'a> Model<'a> {
     pub fn evaluate(&mut self) {
         // clear all computation artifacts
         self.cells.clear();
+        self.begin_evaluation();
 
         let cells = self.get_all_cells();
 

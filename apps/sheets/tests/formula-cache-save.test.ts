@@ -8,11 +8,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { workbookMetadata } from '../src/web/bridge'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import {
-  arrayFormulasAsValues,
-  cacheFormulaResults,
-  computeFormulaResults,
-} from '../src/web/formula-cache'
+import { cacheFormulaResults, computeFormulaResults } from '../src/web/formula-cache'
 import type { WorkbookFile } from '../src/shared/desktop-api'
 import { parts, save, saveRequest } from './helpers/browser-save'
 import { nodeWorker } from './helpers/node-worker'
@@ -231,24 +227,4 @@ describe('formula results in the saved file', () => {
       await computeFormulaResults(client, original, { name }),
     )
   }, 60_000)
-})
-
-describe('arrayFormulasAsValues', () => {
-  it('keeps only the stored value of array and data-table formula cells', () => {
-    const xml =
-      '<sheetData><row r="1">' +
-      '<c r="A1" cm="1"><f t="array" ref="A1:A2">SORT(B1:B2)</f><v>1</v></c>' +
-      '<c r="B1"><f>C1</f><v>2</v></c>' +
-      '<c r="C1" s="2"><f t="dataTable" ref="C1:C2" dt2D="0" dtr="0" r1="D1"/><v>3</v></c>' +
-      '<c r="D1"/>' +
-      '</row></sheetData>'
-    expect(arrayFormulasAsValues(xml)).toBe(
-      '<sheetData><row r="1">' +
-        '<c r="A1"><v>1</v></c>' +
-        '<c r="B1"><f>C1</f><v>2</v></c>' +
-        '<c r="C1" s="2"><v>3</v></c>' +
-        '<c r="D1"/>' +
-        '</row></sheetData>',
-    )
-  })
 })

@@ -240,38 +240,54 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
   - **LET.** Each name is replaced by its value's expression before the calculation runs, so
     a reference stays a reference (`LET(x,E2,ROW(x))` is 2) and SUMPRODUCT sees what a name
     stands for; a value may use the names before it, a nested LET hides an outer name, and a
-    name is visible only in its own formula. Names come typed (`x`) or from a file
-    (`_xlpm.x`). Not computed: a name declared twice in one LET (Excel refuses it), a value
-    calling RAND or RANDBETWEEN (written out twice it would differ), and a calculation over
-    20,000 nodes once written out; a name with letters past ASCII does not parse (`#ERROR!`,
-    kept the same way). A saved file stores the names as `_xlpm.name` and the call as
+    name is visible only in its own formula. A nested LET's own names are renamed before an
+    outer value is put in, so the value keeps its meaning (`LET(x,Rate,LET(Rate,2,x))` is the
+    workbook's Rate). Names come typed (`x`) or from a file (`_xlpm.x`). Not computed: a
+    name declared twice in one LET (Excel refuses it), a value calling RAND or RANDBETWEEN
+    (written out twice it would differ), and a formula whose LETs write out more than 20,000
+    nodes, counted while they are written and over every evaluation of a nested LET, so
+    neither doubling names nor LETs nested in LETs can exhaust the engine; a name with
+    letters past ASCII does not parse (`#ERROR!`, kept the same way). A saved file stores the names as `_xlpm.name` and the call as
     `_xlfn.LET` (the Office compatibility repair, Formula storage forms), a name only from
     its declaration and after its own value, so `LET(rate,rate+1,rate)` still reads the
-    workbook's `rate` in its value; the editor shows them bare.
+    workbook's `rate` in its value, and a column range spelt like a name (`SUM(X:X)` in
+    `LET(x,…)`) stays a column range; the editor shows them bare.
   - **HYPERLINK** returns the friendly name, else the link; an error in the link is the
-    result. The cell's link itself is the editor's link handling; the value is what the grid
-    and `sheet read` show.
+    result. A number or logical friendly name keeps its type in both engines
+    (`ISNUMBER(HYPERLINK(url,42))` is TRUE; the editor's fix is in `formula-excel-fixes.ts`).
+    The cell's link itself is the editor's link handling; the value is what the grid and
+    `sheet read` show.
   - **FORECAST / FORECAST.LINEAR** fit the least-squares line through the numeric (x, y)
-    pairs of two lists (ranges on any sheets, arrays, whole columns cut to the used rows): an
-    error in either list is the result, lists of different sizes are #N/A, no numeric pair
-    or every x equal is #DIV/0!.
+    pairs of two lists (ranges on any sheets, arrays): an error in either list is the
+    result, lists of different sizes as written are #N/A (`FORECAST(3,A:A,B1:B2)`), no
+    numeric pair or every x equal is #DIV/0!. Only when both lists are whole columns are they
+    cut to the used rows.
   - **REGEXTEST** follows Excel: case_sensitivity 0 (default) matches case, 1 ignores it, a
     logical or plain decimal text counts, any other value is #VALUE!. Both engines accept
     only one pattern subset (`regex_subset.rs` headless, `regex-subset.ts` in the editor):
-    literals, `.`, `^`, `$`, classes, ASCII `\d \w \s` and their negations, `\n \t \r \f
-\v`, escaped punctuation, groups `( )` and `(?: )`, `|`, and `* + ? {n} {n,} {n,m}`
-    (counts up to 1000); a quantified group may hold no quantifier or `|`, and the pattern's
-    worst-case work on its text (text length times each quantifier's range) stays under
-    50 million steps, so the editor's backtracking `RegExp` cannot stall the grid. Both write
-    the pattern in one form (`.` is `[^\n]`, `\d` is `[0-9]`) and compile it once per
-    pattern. A number is read as text with 15 significant digits between 0.0001 and 10^15.
-    Outside the subset, for such a number, and for a range or array headless, the headless
-    engine does not compute and the editor answers #VALUE!. The editor works element by
-    element over the text, the pattern and the mode (a single row or column stretches, past
-    a shorter one is #N/A). The case table `apps/sheets/tests/regextest-cases.json` runs
-    through both engines. Stored as `_xlfn.REGEXTEST` (REGEXEXTRACT and REGEXREPLACE are
-    marked too, `withFutureFunctionMarkers`), and as a dynamic array (`t="array"`,
-    `cm="1"`, `spillsDynamicArray`) when an argument holds a range or an array constant.
+    literals, `.`, `^`, `$`, classes, ASCII `\d \w \s` and their negations, `\n \t \r \f`,
+    `\v` as PCRE2 reads it (any vertical space: line feed, vertical tab, form feed, carriage
+    return, U+0085, U+2028, U+2029), escaped punctuation, groups `( )` and `(?: )`, `|`, and
+    `* + ? {n} {n,} {n,m}` (counts up to 1000); a quantified group may hold no quantifier or
+    `|`, and the pattern's worst-case work on its text ((text length + 1) times each
+    quantifier's range times the number of alternatives of each group) stays under 50
+    million steps, so the editor's backtracking `RegExp` cannot stall the grid. PCRE2's `$`
+    also matches before a final line feed and the engines' does not, so `$` on a text that
+    ends in a line feed is refused. Both write the pattern in one form (`.` is `[^\n]`, `\d`
+    is `[0-9]`) and compile it once per pattern. A number between 0.0001 and 10^15 is read as
+    text by one rule in both: its exact value to 15 significant digits, a tie rounded away
+    from zero, trailing zeros dropped, no exponent. Outside the subset, for another number,
+    and for a range or array headless, the headless engine does not compute and the editor
+    answers #VALUE!. The editor works element by element over the text, the pattern and the
+    mode (a single row or column stretches, past a shorter one is #N/A; a result of more than
+    200,000 cells is #VALUE!, checked before it is built). The case table
+    `apps/sheets/tests/regextest-cases.json` runs through both engines. Stored as
+    `_xlfn.REGEXTEST` (REGEXEXTRACT and REGEXREPLACE are marked too,
+    `withFutureFunctionMarkers`), and as a dynamic array (`t="array"`, `cm="1"`,
+    `spillsDynamicArray`) when an argument may be a range or an array: a range, an array
+    constant, a spill reference (`A1#`, `ANCHORARRAY`), or a bare name a LET or the workbook
+    may bind to a range (a single value then spills as one cell); REGEXEXTRACT also with a
+    return mode other than 0 (every match, or the capture groups).
     Insert Function lists it through the fallback catalogue (`chrome/function-fallback.ts`,
     key `dlgFnDescRegextest`).
   - **SUMPRODUCT** multiplies arrays of the same size element by element and sums: text,
@@ -282,17 +298,34 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     number (the parser used to fold it away), so `SUMPRODUCT((A2:A9="x")*B2:B9)` and
     `SUMPRODUCT(--(B2:B9>0))` compute. A whole column is cut to the rows any sheet uses plus
     one blank row, which counts once for every row cut away, so `SUMPRODUCT(--(A:A=0))`
-    counts the blanks too. Not computed: an argument that calls a function
-    (`SUMPRODUCT(ROW(A1:A3))`, `SUMPRODUCT(IF(…))`: it would need array evaluation of that
-    function, which the headless engine lacks), whole columns mixed with other ranges, names
-    or multi-row arrays, a whole row, more than 200,000 cells in one range, and a single
-    logical or text argument.
+    counts the blanks too. Arguments are multiplied in as they are evaluated, so only the
+    running product and one argument are held. Not computed: an argument that calls a
+    function (`SUMPRODUCT(ROW(A1:A3))`, `SUMPRODUCT(IF(…))`: it would need array evaluation
+    of that function, which the headless engine lacks), an array operation the engine lacks
+    (`A2:A3&""`, #N/IMPL! inside), arithmetic between arrays of different sizes (Excel
+    stretches a single row or column, `A1:A3*B1:C1`; the engine does not), whole columns
+    mixed with other ranges, names or multi-row arrays, a whole row, and more than 200,000
+    cells in one range or in one element-wise result (checked from the operands' sizes
+    before the result is built: `A1:A400*B1:XFD1`), and a single logical or text argument.
+  - **A blank compares with a logical as FALSE** everywhere (`=A9=FALSE` is TRUE for a blank
+    A9) in the headless engine, and in the editor with the blank first (the editor's
+    `=FALSE=A9` is still FALSE, TODO.md).
   - **Ranges under comparisons and signs elsewhere.** A stored formula is a legacy one
-    (array formulas never reach this engine), so a range compared or signed in a
+    (array and data-table formulas reach this engine only as their stored values: the app's
+    formula cache and the CLI's recalculation rewrite them first with
+    `@gladoffice/sheets-core/array-formulas`; the CLI writes no result of its own for a
+    dynamic-array formula and leaves it for Excel to compute on open), so a range compared or signed in a
     single-value argument (`IF($A:$A="x",1,0)`, `=-B1:B3`) is intersected with the
     formula's cell, as Excel does; one that reaches a function taking arrays
     (`MAX(-B1:B3)`, `SUM(B1:B3>1)`) is not computed.
-  - **MIRR** without a positive flow, or without a negative one, is #DIV/0!.
+  - **MIRR** without a positive flow, or without a negative one, or at a finance or
+    reinvestment rate of -100 %, is #DIV/0! in both engines. **XNPV** needs its three
+    arguments (two are #ERROR!).
+  - **Formula text written back** keeps the brackets a sign or a percent needs:
+    `-("a"&"b")` and `(A1+1)%` are written as read and `--(A1:A3>0)` as `-(-(A1:A3>0))` (the
+    upstream writer dropped them: `-(-A1:A3>0)`).
+  - **A sheet name past ASCII** (`Café`) is kept when a stored error's origin is read again,
+    so "not computed" reaches the formulas reading the cell there too.
   - **Not in this round: dynamic arrays.** IronCalc 0.7.1 has no spill (a formula cell
     holds one value) and none of the array-returning functions. SEQUENCE, TAKE, DROP, SORT,
     UNIQUE and FILTER need a spill model in the headless engine (an anchor cell, the spilled
@@ -304,7 +337,7 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
   Acceptance: (Rust, `vendor/ironcalc_base/src/test/test_gladoffice_functions.rs`)
   `let_binds_names_typed_and_from_files`, `let_names_do_not_leak_into_other_cells`,
   `let_keeps_references`, `let_refuses_a_name_declared_twice`,
-  `unicode_let_names_are_left_to_excel`,
+  `unicode_let_names_compute_or_are_left_to_excel`,
   `let_does_not_hide_a_function_array_from_sumproduct`,
   `not_computed_survives_iferror_and_reaches_readers`,
   `hyperlink_shows_the_friendly_name_or_the_link`,
@@ -315,18 +348,41 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
   `whole_rows_and_huge_arrays_are_not_computed_fast`,
   `legacy_comparisons_intersect_their_ranges`,
   `sumproduct_reads_one_cell_ranges_and_cells_like_ranges`,
-  `xirr_and_irr_take_array_constants`, `scalar_comparisons_and_negation_are_unchanged`; (CLI,
+  `xirr_and_irr_take_array_constants`, `scalar_comparisons_and_negation_are_unchanged`;
+  (Rust, `test_gladoffice_limits.rs`) `a_broadcast_too_big_is_refused_before_it_is_built`,
+  `let_counts_its_written_out_size_while_it_writes_it_out`,
+  `a_nested_let_does_not_capture_a_name_from_outside`,
+  `xnpv_without_dates_is_an_error_not_a_crash`,
+  `not_computed_reaches_readers_on_a_sheet_with_an_accented_name`,
+  `forecast_compares_list_sizes_before_cutting_whole_columns`,
+  `an_unimplemented_array_operation_in_sumproduct_is_not_computed`,
+  `regextest_reads_v_as_any_vertical_space_and_refuses_dollar_before_a_final_line_feed`,
+  `mirr_at_minus_100_percent_is_div0_as_in_the_editor`,
+  `hyperlink_keeps_the_type_of_its_friendly_name`,
+  `a_comparison_under_a_minus_sign_is_written_back_in_brackets`, `a_blank_cell_equals_false`;
+  (CLI,
   `packages/cli/tests/xlsx-recalculation.test.ts`) `sheet apply caches the values of the
-functions the headless engine adds`; (unit, `apps/sheets/tests/future-functions.test.ts`)
+functions the headless engine adds`, `sheet read evaluates a dependent of a dynamic-array
+formula with its Excel result`, `sheet apply recalculates around a dynamic-array formula
+without implicit intersection`; (CLI, `packages/cli/tests/xlsx.test.ts`) `a workbook with a
+legacy array formula reads and converts, the array cell keeping its stored value`, `marks spill
+formulas as dynamic arrays, types errors, and never caches #NAME?`; (CLI, `packages/cli/tests/licences.test.ts`) `the licence
+list carries both IronCalc licence texts the spreadsheet WebAssembly needs`; (unit,
+  `apps/sheets/tests/future-functions.test.ts`)
   `marks REGEXTEST and keeps HYPERLINK, FORECAST and SUMPRODUCT classic`, `marks a REGEXTEST
-over a range or an array as a dynamic array`; (unit,
+over a range or an array as a dynamic array`, `marks a regular expression over a spill
+reference, and REGEXEXTRACT returning several matches or groups`, `marks a regular
+expression over a name, which a LET or the workbook may bind to a range`; (unit,
   `packages/ooxml-repair/tests/formulas.test.ts`) `a LET name's own value still reads the
-outer name`; (unit, `apps/sheets/tests/formula-excel-functions.test.ts`) `the editor
+outer name`, `a column range spelt like a LET name stays a column range`; (unit, `apps/sheets/tests/formula-excel-functions.test.ts`) `the editor
 computes LET, HYPERLINK, FORECAST.LINEAR, SUMPRODUCT and XIRR over array constants`,
   `REGEXTEST matches with optional case, refuses bad patterns and answers per cell`,
   `regexTest matches with optional case and refuses patterns outside the shared subset`,
-  `REGEXTEST gives the case table results both engines share`, `Insert Function lists
-REGEXTEST from the fallback catalog`.
+  `REGEXTEST gives the case table results both engines share`, `regexTest reads \v as PCRE2
+does and refuses $ before a final line feed`, `REGEXTEST refuses a result grid too big
+before building it; HYPERLINK keeps its friendly name type; MIRR at -100 %`, `a blank cell
+equals FALSE, as in the headless engine`, `Insert Function lists REGEXTEST from the
+fallback catalog`.
 
 - **Excel cell display:** Auto rows grow for fonts and wrapping; fixed and spacer heights
   stay unchanged, and unwrapped fonts never shrink stored heights. Whole-cell baseline

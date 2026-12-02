@@ -15,13 +15,15 @@
  *   lacks, an array master) answers the file's formula, not #N/A.
  * - A reference past the sheet's grid (Univer sizes it to the data) is a reference, as anywhere in
  *   Excel's 1,048,576 x 16,384 cells; Univer answered #NAME?.
- */
+ * - HYPERLINK keeps a number or logical friendly name as that value; MIRR at a rate of -100 % is
+ *   #DIV/0!, not NaN. */
 import {
   BaseFunction,
   BaseReferenceObject,
   ErrorType,
   ErrorValueObject,
   functionCompatibility,
+  functionFinancial,
   functionLookup,
   functionMath,
   functionStatistical,
@@ -210,6 +212,31 @@ const sampleStatistic = (list: unknown, name: string): BaseFunction =>
     }
   })(name)
 
+/// HYPERLINK keeps the type of its friendly name, as Excel and the headless engine do
+/// (spreadsheet.md, Formula functions the headless engine adds): `HYPERLINK(url,42)` is the
+/// number 42, so ISNUMBER and arithmetic read it alike. Univer made every friendly name linked
+/// text; a text name still goes to it and keeps its link.
+class TypedHyperlink extends builtin(functionLookup, 'HYPERLINK') {
+  override calculate(url: BaseValueObject, label?: BaseValueObject): BaseValueObject {
+    if (label && !firstValue(url).isError()) {
+      const name = firstValue(label)
+      if (name.isNumber() || name.isBoolean()) return name
+    }
+    return (label ? super.calculate(url, label) : super.calculate(url)) as BaseValueObject
+  }
+}
+
+/// MIRR at a rate of -100 % is #DIV/0!, as the headless engine answers (Univer gave NaN for a
+/// finance rate of -1).
+class MirrWithoutNaN extends builtin(functionFinancial, 'MIRR') {
+  override calculate(...args: BaseValueObject[]): BaseValueObject {
+    const result = super.calculate(...args) as BaseValueObject
+    return result.isNumber() && !Number.isFinite(Number(result.getValue()))
+      ? ErrorValueObject.create(ErrorType.DIV_BY_ZERO)
+      : result
+  }
+}
+
 /** The formula text of a cell the editor installed as its cached value, by sheet id and position. */
 type KeptFormulaText = (sheetId: string, row: number, column: number) => string | undefined
 
@@ -261,8 +288,11 @@ export function installFormulaExcelFixes(
     sampleStatistic(functionStatistical, 'STDEV.S'),
     sampleStatistic(functionCompatibility, 'VAR'),
     sampleStatistic(functionCompatibility, 'STDEV'),
+    new TypedHyperlink('HYPERLINK'),
+    new MirrWithoutNaN('MIRR'),
   ]
   const lists = [
+    ...(functionFinancial as [Builtin, string][]),
     ...(functionMath as [Builtin, string][]),
     ...(functionLookup as [Builtin, string][]),
     ...(functionStatistical as [Builtin, string][]),

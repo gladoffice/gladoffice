@@ -132,6 +132,38 @@ it('sheet apply refreshes the caches of shared formula followers', async () => {
   expect(grid.get('B3')?.value).toBe(6)
 })
 
+/** B1 a dynamic-array formula (Excel 365: 2), C1 `=B1*10` with no cached value. */
+async function dynamicArrayBook(): Promise<string> {
+  const file = await book(tempDir(), [[1, 0, '=B1*10'], [2], [3]])
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  const name = 'xl/worksheets/sheet1.xml'
+  const xml = (await zip.file(name)!.async('string'))
+    .replace(
+      /<c r="B1"[^>]*?(?:\/>|>[\s\S]*?<\/c>)/,
+      '<c r="B1" cm="1"><f t="array" ref="B1">SUM(IF(A1:A3&gt;1,1,0))</f><v>2</v></c>',
+    )
+    .replace(/(<c r="C1"[^>]*>[\s\S]*?)<v>[\s\S]*?<\/v>/, '$1')
+  zip.file(name, xml)
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+  return file
+}
+
+it('sheet read evaluates a dependent of a dynamic-array formula with its Excel result', async () => {
+  const file = await dynamicArrayBook()
+  const result = await run(['sheet', 'read', file, '--range', 'B1:C1', '--json'])
+  expect(result.code, result.stdout).toBe(0)
+  expect(result.json().detail.rows[0]).toEqual([2, 20])
+})
+
+it('sheet apply recalculates around a dynamic-array formula without implicit intersection', async () => {
+  const file = await dynamicArrayBook()
+  const detail = await apply(file, [{ op: 'setCell', sheet: 'table', address: 'D1', value: 5 }])
+  expect(detail.cached_values).toBe(true)
+  const grid = await cells(file, 'xl/worksheets/sheet1.xml')
+  expect(grid.get('B1')?.value).toBe(2)
+  expect(grid.get('C1')).toEqual({ formula: 'B1*10', value: 20 })
+})
+
 it('sheet apply keeps caches of unsupported formulas that do not depend on the edits', async () => {
   // B1 is independent; D1 depends on the edit through C1
   const file = await book(tempDir(), [

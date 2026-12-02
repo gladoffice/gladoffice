@@ -47,6 +47,12 @@ describe('fileFormula', () => {
     expect(fileFormula('LET(x,1,y,x+y,y)')).toBe('_xlfn.LET(_xlpm.x,1,_xlpm.y,_xlpm.x+y,_xlpm.y)')
   })
 
+  it('a column range spelt like a LET name stays a column range', () => {
+    expect(fileFormula('LET(x,2,SUM(X:X)+x)')).toBe('_xlfn.LET(_xlpm.x,2,SUM(X:X)+_xlpm.x)')
+    expect(fileFormula('LET(a,1,SUM(a:$C)+a)')).toBe('_xlfn.LET(_xlpm.a,1,SUM(a:$C)+_xlpm.a)')
+    expect(fileFormula('LET(x,A1,SUM(x:B2))')).toBe('_xlfn.LET(_xlpm.x,A1,SUM(_xlpm.x:B2))')
+  })
+
   it('strings, errors and structured references are left alone', () => {
     for (const formula of [
       '"F2#"&"@A1"&"LET(x,1,x)"',

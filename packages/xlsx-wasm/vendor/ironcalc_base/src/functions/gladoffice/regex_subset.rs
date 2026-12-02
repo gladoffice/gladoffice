@@ -5,18 +5,24 @@
 //! `apps/sheets/tests/regextest-cases.json`, so a change here is made there too.
 //!
 //! The subset: literals, `.`, `^`, `$`, classes, `\d \w \s` and their negations (ASCII),
-//! `\n \t \r \f \v`, escaped punctuation, groups `( )` and `(?: )`, `|`, and the quantifiers
-//! `* + ? {n} {n,} {n,m}` (counts up to 1000, lazy allowed). A quantified group may hold no
-//! quantifier or `|`, and the pattern's worst-case work on the text must stay under
-//! `MAX_COST`, so the editor's backtracking engine cannot stall. Anything else is refused:
-//! the headless engine leaves the cell to Excel, the editor shows #VALUE!.
+//! `\n \t \r \f`, `\v` (PCRE2's vertical space: line feed, vertical tab, form feed, carriage
+//! return, U+0085, U+2028, U+2029), escaped punctuation, groups `( )` and `(?: )`, `|`, and
+//! the quantifiers `* + ? {n} {n,} {n,m}` (counts up to 1000, lazy allowed). A quantified
+//! group may hold no quantifier or `|`. The pattern's worst-case work on the text, (text
+//! length + 1) × each quantifier's range × the number of alternatives of each group, must
+//! stay under `MAX_COST`, so the editor's backtracking engine cannot stall. `$` on a text
+//! that ends in a line feed is refused (PCRE2's `$` also matches before that line feed, the
+//! engines' does not). Anything else is refused: the headless engine leaves the cell to
+//! Excel, the editor shows #VALUE!.
 
-/// The most steps a pattern may need on its text (text length × each quantifier's range).
+/// The most steps a pattern may need on its text.
 const MAX_COST: f64 = 5.0e7;
 const MAX_COUNT: u32 = 1000;
 const DIGIT: &str = "0-9";
 const WORD: &str = "0-9A-Za-z_";
 const SPACE: &str = "\\t\\n\\v\\f\\r ";
+/// PCRE2's `\v`, written out (both engines read these characters literally in a class).
+const VERTICAL: &str = "\n\u{0b}\u{0c}\r\u{85}\u{2028}\u{2029}";
 
 /// Punctuation that may be escaped outside a class; inside one `-` may be too.
 fn escapable(c: char, in_class: bool) -> bool {
@@ -26,6 +32,17 @@ fn escapable(c: char, in_class: bool) -> bool {
 struct Frame {
     /// the group holds a quantifier or `|` (at any depth)
     busy: bool,
+    /// its alternatives (one more than its `|`)
+    alternatives: f64,
+}
+
+impl Frame {
+    fn new() -> Self {
+        Frame {
+            busy: false,
+            alternatives: 1.0,
+        }
+    }
 }
 
 #[derive(PartialEq)]
@@ -36,12 +53,12 @@ enum Atom {
 }
 
 /// The pattern in the form both engines compile, or None when it is outside the subset or
-/// too costly for a text of `text_len` characters.
-pub(crate) fn safe_pattern(pattern: &str, text_len: usize) -> Option<String> {
+/// too costly for `text`.
+pub(crate) fn safe_pattern(pattern: &str, text: &str) -> Option<String> {
     let chars: Vec<char> = pattern.chars().collect();
-    let length = (text_len + 1) as f64;
+    let length = (text.chars().count() + 1) as f64;
     let mut out = String::new();
-    let mut stack = vec![Frame { busy: false }];
+    let mut stack = vec![Frame::new()];
     let mut atom = Atom::None;
     let mut cost = length;
     let mut i = 0;
@@ -57,7 +74,12 @@ pub(crate) fn safe_pattern(pattern: &str, text_len: usize) -> Option<String> {
                     'W' => out.push_str("[^0-9A-Za-z_]"),
                     's' => out.push_str("[\\t\\n\\v\\f\\r ]"),
                     'S' => out.push_str("[^\\t\\n\\v\\f\\r ]"),
-                    'n' | 't' | 'r' | 'f' | 'v' => {
+                    'v' => {
+                        out.push('[');
+                        out.push_str(VERTICAL);
+                        out.push(']');
+                    }
+                    'n' | 't' | 'r' | 'f' => {
                         out.push('\\');
                         out.push(e);
                     }
@@ -90,7 +112,7 @@ pub(crate) fn safe_pattern(pattern: &str, text_len: usize) -> Option<String> {
                     out.push('(');
                     i += 1;
                 }
-                stack.push(Frame { busy: false });
+                stack.push(Frame::new());
                 atom = Atom::None;
             }
             ')' => {
@@ -98,6 +120,7 @@ pub(crate) fn safe_pattern(pattern: &str, text_len: usize) -> Option<String> {
                     return None;
                 }
                 let frame = stack.pop()?;
+                cost *= frame.alternatives;
                 if frame.busy {
                     stack.last_mut()?.busy = true;
                 }
@@ -106,7 +129,9 @@ pub(crate) fn safe_pattern(pattern: &str, text_len: usize) -> Option<String> {
                 i += 1;
             }
             '|' => {
-                stack.last_mut()?.busy = true;
+                let frame = stack.last_mut()?;
+                frame.busy = true;
+                frame.alternatives += 1.0;
                 out.push('|');
                 atom = Atom::None;
                 i += 1;
@@ -132,6 +157,9 @@ pub(crate) fn safe_pattern(pattern: &str, text_len: usize) -> Option<String> {
             }
             ']' | '}' => return None,
             '^' | '$' => {
+                if c == '$' && text.ends_with('\n') {
+                    return None;
+                }
                 out.push(c);
                 atom = Atom::None;
                 i += 1;
@@ -146,7 +174,7 @@ pub(crate) fn safe_pattern(pattern: &str, text_len: usize) -> Option<String> {
             return None;
         }
     }
-    if stack.len() != 1 {
+    if stack.len() != 1 || cost * stack[0].alternatives > MAX_COST {
         return None;
     }
     Some(out)
@@ -177,7 +205,8 @@ fn class(chars: &[char], start: usize, out: &mut String) -> Option<usize> {
                     'd' => out.push_str(DIGIT),
                     'w' => out.push_str(WORD),
                     's' => out.push_str(SPACE),
-                    'n' | 't' | 'r' | 'f' | 'v' => {
+                    'v' => out.push_str(VERTICAL),
+                    'n' | 't' | 'r' | 'f' => {
                         out.push('\\');
                         out.push(e);
                     }
@@ -244,7 +273,9 @@ fn number(chars: &[char], i: &mut usize) -> Option<u32> {
 }
 
 /// A number as REGEXTEST reads it as text, where both engines agree with Excel's General
-/// format (15 significant digits, no exponent); None outside that.
+/// format (no exponent): the number's exact value to 15 significant digits, a tie rounded
+/// away from zero (as JavaScript's `toPrecision` does), trailing zeros dropped; None outside
+/// that.
 pub(crate) fn number_text(value: f64) -> Option<String> {
     if value == 0.0 {
         return Some("0".to_string());
@@ -253,8 +284,44 @@ pub(crate) fn number_text(value: f64) -> Option<String> {
     if !(1e-4..1e15).contains(&size) {
         return None;
     }
-    let rounded: f64 = format!("{value:.14e}").parse().ok()?;
-    Some(format!("{rounded}"))
+    // every digit of the exact binary value (it has fewer than 120 past the first)
+    let exact = format!("{size:.120e}");
+    let (mantissa, exponent) = exact.split_once('e')?;
+    let mut exponent: i32 = exponent.parse().ok()?;
+    let all: Vec<u8> = mantissa.bytes().filter(u8::is_ascii_digit).map(|d| d - b'0').collect();
+    let mut digits = all[..15].to_vec();
+    if all[15] >= 5 {
+        // round up; 999… carries into a new leading 1
+        let mut i = digits.len();
+        loop {
+            if i == 0 {
+                digits.insert(0, 1);
+                digits.pop();
+                exponent += 1;
+                break;
+            }
+            i -= 1;
+            if digits[i] == 9 {
+                digits[i] = 0;
+            } else {
+                digits[i] += 1;
+                break;
+            }
+        }
+    }
+    while digits.len() > 1 && digits.last() == Some(&0) {
+        digits.pop();
+    }
+    let text: String = digits.iter().map(|d| char::from(b'0' + d)).collect();
+    let point = exponent + 1; // digits before the decimal point
+    let plain = if point <= 0 {
+        format!("0.{}{text}", "0".repeat((-point) as usize))
+    } else if point as usize >= text.len() {
+        format!("{text}{}", "0".repeat(point as usize - text.len()))
+    } else {
+        format!("{}.{}", &text[..point as usize], &text[point as usize..])
+    };
+    Some(if value < 0.0 { format!("-{plain}") } else { plain })
 }
 
 /// case_sensitivity given as text: a plain decimal number only (no `0x1`, no spaces).

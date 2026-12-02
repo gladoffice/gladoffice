@@ -31,7 +31,7 @@ use crate::{
 };
 
 use super::Function;
-use arrays::{legacy_form, ArrayContext, ScalarContext, MAX_ARRAY_CELLS};
+use arrays::{legacy_form, shape_of, ArrayContext, ScalarContext, MAX_ARRAY_CELLS};
 use regex_subset::{number_text, safe_pattern, strict_number};
 
 /// English names of the added functions (formula text and `_xlfn.` names alike).
@@ -60,12 +60,18 @@ pub(crate) fn added_name(kind: &Function) -> Option<&'static str> {
 }
 
 const NOT_COMPUTED: &str = "Not computed here";
-/// The most nodes a LET's calculation may have once its names are written out.
+/// The most nodes the LETs of one formula may write out, all of their evaluations together.
 const MAX_LET_NODES: usize = 20_000;
 
 thread_local! {
     /// The formula being evaluated met something this engine does not compute.
     static FORMULA_NOT_COMPUTED: Cell<bool> = const { Cell::new(false) };
+    /// What is left of the formula's LET budget (MAX_LET_NODES).
+    static LET_BUDGET: Cell<usize> = const { Cell::new(MAX_LET_NODES) };
+    /// Numbers the names of nested LETs, so none can capture a name from outside.
+    static FRESH_NAMES: Cell<u64> = const { Cell::new(0) };
+    /// The last row any sheet uses, for this evaluation (`used_rows`).
+    static USED_ROWS: Cell<Option<i32>> = const { Cell::new(None) };
     /// Compiled REGEXTEST patterns (None: refused), by pattern and case.
     static PATTERNS: RefCell<HashMap<(String, bool), Option<regex::Regex>>> =
         RefCell::new(HashMap::new());
@@ -138,33 +144,79 @@ fn node_count(node: &Node) -> usize {
     1 + children(node).into_iter().map(node_count).sum::<usize>()
 }
 
-/// Replaces the LET names in scope by their expressions; a nested LET that declares a name
-/// again hides the outer one from its later arguments.
-fn substitute(node: &Node, scope: &[(String, Node)]) -> Node {
-    let boxed = |child: &Node| Box::new(substitute(child, scope));
-    match node {
-        Node::WrongVariableKind(_) | Node::DefinedNameKind(_) => {
-            let key = let_name(node).unwrap_or_default();
-            match scope.iter().rev().find(|(name, _)| *name == key) {
-                Some((_, value)) => value.clone(),
-                None => node.clone(),
-            }
+/// Takes `nodes` from the formula's LET budget; false (and the budget spent) when it is short.
+fn spend(nodes: usize) -> bool {
+    LET_BUDGET.with(|budget| match budget.get().checked_sub(nodes) {
+        Some(left) => {
+            budget.set(left);
+            true
         }
+        None => {
+            budget.set(0);
+            false
+        }
+    })
+}
+
+/// A name no formula can spell, for a nested LET's own name.
+fn fresh_name() -> String {
+    let number = FRESH_NAMES.with(|count| {
+        count.set(count.get().wrapping_add(1));
+        count.get()
+    });
+    format!("\u{1}{number}")
+}
+
+/// A LET name in scope: its expression and that expression's size.
+type Binding = (String, Node, usize);
+
+/// Replaces the LET names in scope by their expressions, every node written paid from the
+/// formula's LET budget (None when it runs out). A nested LET's own names are renamed first,
+/// so an expression put in from outside keeps meaning what it meant there
+/// (`LET(x,Rate,LET(Rate,2,x))` is the workbook's Rate).
+fn substitute(node: &Node, scope: &[Binding]) -> Option<Node> {
+    let boxed = |child: &Node| substitute(child, scope).map(Box::new);
+    if let Node::WrongVariableKind(_) | Node::DefinedNameKind(_) = node {
+        let key = let_name(node).unwrap_or_default();
+        return match scope.iter().rev().find(|(name, _, _)| *name == key) {
+            Some((_, value, size)) => spend(*size).then(|| value.clone()),
+            None => spend(1).then(|| node.clone()),
+        };
+    }
+    if !spend(1) {
+        return None;
+    }
+    Some(match node {
         Node::FunctionKind {
             kind: Function::Let,
             args,
         } => {
-            let mut inner: Vec<(String, Node)> = scope.to_vec();
+            let mut inner: Vec<Binding> = scope.to_vec();
+            let mut renamed: Vec<(String, String)> = Vec::new();
             let mut out = Vec::with_capacity(args.len());
             for (index, arg) in args.iter().enumerate() {
                 let declaration = index % 2 == 0 && index + 1 < args.len();
-                if declaration {
+                let name = if declaration { let_name(arg) } else { None };
+                if let Some(name) = name {
+                    // the same name twice keeps one new name, so the LET still refuses it
+                    let fresh = match renamed.iter().find(|(old, _)| *old == name) {
+                        Some((_, fresh)) => fresh.clone(),
+                        None => {
+                            let fresh = fresh_name();
+                            renamed.push((name, fresh.clone()));
+                            fresh
+                        }
+                    };
+                    out.push(Node::WrongVariableKind(fresh));
+                } else if declaration {
                     out.push(arg.clone());
                 } else {
-                    out.push(substitute(arg, &inner));
+                    out.push(substitute(arg, &inner)?);
                     if index % 2 == 1 {
                         if let Some(name) = let_name(&args[index - 1]) {
-                            inner.retain(|(bound, _)| *bound != name);
+                            let fresh = renamed.iter().find(|(old, _)| *old == name)?.1.clone();
+                            inner.retain(|(bound, _, _)| *bound != name);
+                            inner.push((name, Node::WrongVariableKind(fresh), 1));
                         }
                     }
                 }
@@ -176,49 +228,55 @@ fn substitute(node: &Node, scope: &[(String, Node)]) -> Node {
         }
         Node::FunctionKind { kind, args } => Node::FunctionKind {
             kind: kind.clone(),
-            args: args.iter().map(|arg| substitute(arg, scope)).collect(),
+            args: args
+                .iter()
+                .map(|arg| substitute(arg, scope))
+                .collect::<Option<_>>()?,
         },
         Node::InvalidFunctionKind { name, args } => Node::InvalidFunctionKind {
             name: name.clone(),
-            args: args.iter().map(|arg| substitute(arg, scope)).collect(),
+            args: args
+                .iter()
+                .map(|arg| substitute(arg, scope))
+                .collect::<Option<_>>()?,
         },
         Node::UnaryKind { kind, right } => Node::UnaryKind {
             kind: kind.clone(),
-            right: boxed(right),
+            right: boxed(right)?,
         },
         Node::ImplicitIntersection { automatic, child } => Node::ImplicitIntersection {
             automatic: *automatic,
-            child: boxed(child),
+            child: boxed(child)?,
         },
         Node::OpSumKind { kind, left, right } => Node::OpSumKind {
             kind: kind.clone(),
-            left: boxed(left),
-            right: boxed(right),
+            left: boxed(left)?,
+            right: boxed(right)?,
         },
         Node::OpProductKind { kind, left, right } => Node::OpProductKind {
             kind: kind.clone(),
-            left: boxed(left),
-            right: boxed(right),
+            left: boxed(left)?,
+            right: boxed(right)?,
         },
         Node::OpPowerKind { left, right } => Node::OpPowerKind {
-            left: boxed(left),
-            right: boxed(right),
+            left: boxed(left)?,
+            right: boxed(right)?,
         },
         Node::OpConcatenateKind { left, right } => Node::OpConcatenateKind {
-            left: boxed(left),
-            right: boxed(right),
+            left: boxed(left)?,
+            right: boxed(right)?,
         },
         Node::CompareKind { kind, left, right } => Node::CompareKind {
             kind: kind.clone(),
-            left: boxed(left),
-            right: boxed(right),
+            left: boxed(left)?,
+            right: boxed(right)?,
         },
         Node::OpRangeKind { left, right } => Node::OpRangeKind {
-            left: boxed(left),
-            right: boxed(right),
+            left: boxed(left)?,
+            right: boxed(right)?,
         },
         other => other.clone(),
-    }
+    })
 }
 
 /// Whether the range spans every row of its columns (`A:A`, `B1:B1048576`).
@@ -247,10 +305,12 @@ impl Model<'_> {
     pub(crate) fn evaluate_formula(&mut self, node: &Node, cell: CellReferenceIndex) -> CalcResult {
         let _scalar = ScalarContext::enter();
         let outer = FORMULA_NOT_COMPUTED.with(|flag| flag.replace(false));
+        let outer_budget = LET_BUDGET.with(|budget| budget.replace(MAX_LET_NODES));
         let result = match legacy_form(node) {
             Some(legacy) => self.evaluate_node_in_context(&legacy, cell),
             None => self.evaluate_node_in_context(node, cell),
         };
+        LET_BUDGET.with(|budget| budget.set(outer_budget));
         let inner = FORMULA_NOT_COMPUTED.with(|flag| flag.replace(outer));
         if inner {
             // a formula reading this one is not computed either
@@ -276,25 +336,28 @@ impl Model<'_> {
         if args.len() < 3 || args.len() % 2 == 0 {
             return CalcResult::new_args_number_error(cell);
         }
-        let mut scope: Vec<(String, Node)> = Vec::new();
+        const TOO_LARGE: &str = "a LET too large once written out";
+        let mut scope: Vec<Binding> = Vec::new();
         for pair in args[..args.len() - 1].chunks(2) {
             let Some(name) = let_name(&pair[0]) else {
                 return CalcResult::new_error(Error::VALUE, cell, "LET needs a name".to_string());
             };
-            if scope.iter().any(|(bound, _)| *bound == name) {
+            if scope.iter().any(|(bound, _, _)| *bound == name) {
                 // Excel refuses the formula
                 return not_computed(cell, "a LET name declared twice");
             }
             if is_volatile(&pair[1]) {
                 return not_computed(cell, "a LET value that changes on every calculation");
             }
-            let value = substitute(&pair[1], &scope);
-            scope.push((name, value));
+            let Some(value) = substitute(&pair[1], &scope) else {
+                return not_computed(cell, TOO_LARGE);
+            };
+            let size = node_count(&value);
+            scope.push((name, value, size));
         }
-        let calculation = substitute(&args[args.len() - 1], &scope);
-        if node_count(&calculation) > MAX_LET_NODES {
-            return not_computed(cell, "a LET too large once written out");
-        }
+        let Some(calculation) = substitute(&args[args.len() - 1], &scope) else {
+            return not_computed(cell, TOO_LARGE);
+        };
         self.evaluate_node_in_context(&calculation, cell)
     }
 
@@ -325,34 +388,38 @@ impl Model<'_> {
         }
     }
 
-    /// The values of a FORECAST list: a range (whole columns cut to `cut_rows`), an array or
-    /// one value; None for what is not a number.
+    /// A FORECAST list as written: a range, an array or one number.
+    fn forecast_list(&mut self, node: &Node, cell: CellReferenceIndex) -> Result<CalcResult, CalcResult> {
+        match self.evaluate_node_in_context(node, cell) {
+            value @ (CalcResult::Range { .. } | CalcResult::Array(_) | CalcResult::Number(_)) => {
+                Ok(value)
+            }
+            error @ CalcResult::Error { .. } => Err(error),
+            _ => Err(CalcResult::new_error(
+                Error::VALUE,
+                cell,
+                "Expected numbers".to_string(),
+            )),
+        }
+    }
+
+    /// The values of a FORECAST list (a whole column cut to `cut_rows`); None for what is
+    /// not a number.
     fn forecast_values(
         &mut self,
-        node: &Node,
-        cut_rows: i32,
+        list: CalcResult,
+        cut_rows: Option<i32>,
         cell: CellReferenceIndex,
     ) -> Result<Vec<Option<f64>>, CalcResult> {
-        let grid = match self.evaluate_node_in_context(node, cell) {
-            CalcResult::Range { left, mut right } => {
-                if left.row == 1 && right.row == LAST_ROW {
-                    right.row = cut_rows;
-                }
-                self.grid_of(&CalcResult::Range { left, right }, cell)?
+        let list = match (list, cut_rows) {
+            (CalcResult::Range { left, mut right }, Some(rows)) => {
+                right.row = rows;
+                CalcResult::Range { left, right }
             }
-            value @ CalcResult::Array(_) => self.grid_of(&value, cell)?,
-            error @ CalcResult::Error { .. } => return Err(error),
-            CalcResult::Number(f) => vec![vec![CalcResult::Number(f)]],
-            _ => {
-                return Err(CalcResult::new_error(
-                    Error::VALUE,
-                    cell,
-                    "Expected numbers".to_string(),
-                ))
-            }
+            (list, _) => list,
         };
         let mut values = Vec::new();
-        for value in grid.into_iter().flatten() {
+        for value in self.grid_of(&list, cell)?.into_iter().flatten() {
             match value {
                 CalcResult::Number(f) => values.push(Some(f)),
                 error @ CalcResult::Error { .. } => return Err(error),
@@ -362,17 +429,30 @@ impl Model<'_> {
         Ok(values)
     }
 
-    /// The last row any sheet uses.
+    /// Forgets what the last evaluation learned about the workbook (`Model::evaluate`).
+    pub(crate) fn begin_evaluation(&self) {
+        USED_ROWS.with(|rows| rows.set(None));
+    }
+
+    /// The last row any sheet uses, worked out once per evaluation.
     fn used_rows(&self) -> i32 {
-        self.workbook
+        if let Some(rows) = USED_ROWS.with(Cell::get) {
+            return rows;
+        }
+        let rows = self
+            .workbook
             .worksheets
             .iter()
             .map(|sheet| sheet.dimension().max_row)
             .max()
-            .unwrap_or(1)
+            .unwrap_or(1);
+        USED_ROWS.with(|cached| cached.set(Some(rows)));
+        rows
     }
 
     /// FORECAST(x, known_y's, known_x's) and FORECAST.LINEAR: the least-squares line at x.
+    /// The lists' sizes are compared as written; only when both are whole columns are they
+    /// cut to the used rows (the rows below hold no pairs).
     pub(crate) fn fn_forecast(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
         if args.len() != 3 {
             return CalcResult::new_args_number_error(cell);
@@ -381,18 +461,33 @@ impl Model<'_> {
             Ok(f) => f,
             Err(e) => return e,
         };
-        let cut_rows = self.used_rows();
-        let ys = match self.forecast_values(&args[1], cut_rows, cell) {
-            Ok(values) => values,
+        let ys = match self.forecast_list(&args[1], cell) {
+            Ok(list) => list,
             Err(error) => return error,
         };
-        let xs = match self.forecast_values(&args[2], cut_rows, cell) {
-            Ok(values) => values,
+        let xs = match self.forecast_list(&args[2], cell) {
+            Ok(list) => list,
             Err(error) => return error,
         };
-        if ys.len() != xs.len() {
+        let count = |list: &CalcResult| {
+            let (rows, columns) = shape_of(list);
+            rows * columns
+        };
+        if count(&ys) != count(&xs) {
             return CalcResult::new_error(Error::NA, cell, "Arrays differ in size".to_string());
         }
+        let whole = |list: &CalcResult| {
+            matches!(list, CalcResult::Range { left, right } if left.row == 1 && right.row == LAST_ROW)
+        };
+        let cut_rows = (whole(&ys) && whole(&xs)).then(|| self.used_rows());
+        let ys = match self.forecast_values(ys, cut_rows, cell) {
+            Ok(values) => values,
+            Err(error) => return error,
+        };
+        let xs = match self.forecast_values(xs, cut_rows, cell) {
+            Ok(values) => values,
+            Err(error) => return error,
+        };
         let pairs: Vec<(f64, f64)> = xs
             .iter()
             .zip(ys.iter())
@@ -488,7 +583,7 @@ impl Model<'_> {
                 )
             }
         };
-        let Some(normal) = safe_pattern(&pattern, text.chars().count()) else {
+        let Some(normal) = safe_pattern(&pattern, &text) else {
             return not_computed(cell, "a pattern outside the shared subset");
         };
         let compiled = PATTERNS.with(|cache| {
@@ -527,38 +622,35 @@ impl Model<'_> {
             return not_computed(cell, "SUMPRODUCT mixing whole columns with other ranges");
         }
         let cut_rows = whole.then(|| (self.used_rows() + 1).min(LAST_ROW));
-        let grids = {
+        // each argument is multiplied in as it comes: one grid besides the running product
+        let mut product: Option<Vec<Vec<f64>>> = None;
+        {
             let _context = ArrayContext::enter(cut_rows);
-            let mut grids = Vec::with_capacity(args.len());
             for arg in args {
-                match self.sumproduct_grid(arg, cell) {
-                    Ok(grid) => grids.push(grid),
+                let grid = match self.sumproduct_grid(arg, cell) {
+                    Ok(grid) => grid,
                     Err(error) => return error,
+                };
+                match product.as_mut() {
+                    None => product = Some(grid),
+                    Some(previous) => {
+                        let same = previous.len() == grid.len()
+                            && previous.iter().zip(&grid).all(|(a, b)| a.len() == b.len());
+                        if !same {
+                            return CalcResult::new_error(
+                                Error::VALUE,
+                                cell,
+                                "SUMPRODUCT arrays must be the same size".to_string(),
+                            );
+                        }
+                        for (row, factors) in previous.iter_mut().zip(&grid) {
+                            for (value, factor) in row.iter_mut().zip(factors) {
+                                *value *= factor;
+                            }
+                        }
+                    }
                 }
             }
-            grids
-        };
-        let mut product: Option<Vec<Vec<f64>>> = None;
-        for grid in grids {
-            product = Some(match product {
-                None => grid,
-                Some(previous) => {
-                    let same = previous.len() == grid.len()
-                        && previous.iter().zip(&grid).all(|(a, b)| a.len() == b.len());
-                    if !same {
-                        return CalcResult::new_error(
-                            Error::VALUE,
-                            cell,
-                            "SUMPRODUCT arrays must be the same size".to_string(),
-                        );
-                    }
-                    previous
-                        .iter()
-                        .zip(&grid)
-                        .map(|(a, b)| a.iter().zip(b).map(|(x, y)| x * y).collect())
-                        .collect()
-                }
-            });
         }
         let product = product.unwrap_or_default();
         let mut total = product.iter().flatten().sum::<f64>();
@@ -578,6 +670,10 @@ impl Model<'_> {
         let value = self.evaluate_node_in_context(arg, cell);
         let from_reference = matches!(arg, Node::ReferenceKind { .. });
         let grid = match value {
+            CalcResult::Error {
+                error: Error::NIMPL,
+                ..
+            } => return Err(not_computed(cell, "an array operation this engine lacks")),
             error @ CalcResult::Error { .. } => return Err(error),
             CalcResult::Number(f) => return Ok(vec![vec![f]]),
             value @ (CalcResult::Range { .. } | CalcResult::Array(_)) => self.grid_of(&value, cell)?,
@@ -593,6 +689,10 @@ impl Model<'_> {
             for value in row {
                 match value {
                     CalcResult::Number(f) => line.push(f),
+                    CalcResult::Error {
+                        error: Error::NIMPL,
+                        ..
+                    } => return Err(not_computed(cell, "an array operation this engine lacks")),
                     error @ CalcResult::Error { .. } => return Err(error),
                     _ => line.push(0.0),
                 }
