@@ -15,7 +15,8 @@ import {
   reparentBone,
   setBoneSetup,
 } from '../bones/edit'
-import type { BoneLocal, Pose } from '../bones/types'
+import type { BoneView } from '../bones/edit'
+import type { BoneLocal } from '../bones/types'
 import { applyMotion } from '../library/motion'
 import type { Bone, BoneId, NodeId, Project, Vec2 } from '../model/types'
 import type { Command } from './commands'
@@ -50,10 +51,12 @@ export function RenameBoneCommand(boneId: BoneId, name: string): Command {
   return command('Rename bone', (project) => renameBone(project, boneId, name))
 }
 
-/** Children move to the bone's parent, parts are detached, its tracks and IK go. */
-/** `pose`: the pose on screen, in which its detached parts keep their look (default: Design mode's). */
-export function RemoveBoneCommand(boneId: BoneId, pose?: Pose): Command {
-  return command('Delete bone', (project) => removeBone(project, boneId, pose))
+/**
+ * Children move to the bone's parent, parts are detached, its tracks and IK go. `view`: the
+ * view on screen, in which the detached parts keep their look (default: Design mode's).
+ */
+export function RemoveBoneCommand(boneId: BoneId, view?: BoneView): Command {
+  return command('Delete bone', (project) => removeBone(project, boneId, view))
 }
 
 /** Keeps the bone's world place; refused under its own descendant. */
@@ -90,13 +93,13 @@ export function MoveBoneCommand(
   )
 }
 
-/** `pose`: the pose on screen, in which the parts keep their look (default: Design mode's). */
-export function AttachNodesCommand(nodeIds: NodeId[], boneId: BoneId, pose?: Pose): Command {
-  return command('Attach to bone', (project) => attachNodes(project, nodeIds, boneId, pose))
+/** `view`: the view on screen, in which the parts keep their look (default: Design mode's). */
+export function AttachNodesCommand(nodeIds: NodeId[], boneId: BoneId, view?: BoneView): Command {
+  return command('Attach to bone', (project) => attachNodes(project, nodeIds, boneId, view))
 }
 
-export function DetachNodesCommand(nodeIds: NodeId[], pose?: Pose): Command {
-  return command('Detach from bone', (project) => detachNodes(project, nodeIds, pose))
+export function DetachNodesCommand(nodeIds: NodeId[], view?: BoneView): Command {
+  return command('Detach from bone', (project) => detachNodes(project, nodeIds, view))
 }
 
 /**

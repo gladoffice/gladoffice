@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
+import { displayProjectAt } from '../engine/apply'
 import { applyMatrix, getNodeWorldMatrix } from '../model/geometry'
 import type { Vec2 } from '../model/types'
 import {
@@ -233,5 +234,62 @@ describe('bones edit', () => {
     expect(one.ik![0].boneIds).toEqual(['shin'])
     const root = addIk(plain, { id: 'aim', targetId: 'target', boneId: 'thigh' })
     expect(root.ik![0].boneIds).toEqual(['thigh'])
+  })
+
+  it('attaching at the playhead keeps a part in an animated group where it is shown', () => {
+    // review 2026-12-03: the group is at x 0 in its setup and at x 100 at the playhead; the
+    // bone is turned 90° there; the child at the group's origin must not jump
+    const project = makeProject({
+      bones: [bone('arm', null, 0, 0, 0, 50)],
+      nodes: [group('box', ['child'], {}), rect('child', {})],
+      rootIds: ['box'],
+      tracks: [
+        boneTrack('arm', 'rotation', [
+          [0, 0],
+          [1000, 90],
+        ]),
+        {
+          id: 'box-x',
+          nodeId: 'box',
+          property: 'x',
+          keyframes: [
+            { id: 'b0', time: 0, value: 0, easing: { kind: 'linear' } },
+            { id: 'b1', time: 1000, value: 100, easing: { kind: 'linear' } },
+          ],
+        },
+      ],
+    })
+    const view = { time: 1000, setupPose: false }
+    const shown = (doc: BoneProject, id: string) =>
+      getNodeWorldMatrix(displayProjectAt(doc, view.time), id)
+    const attached = attachNodes(project, ['child'], 'arm', view)
+    expectPoint(
+      applyMatrix(shown(attached, 'child'), origin),
+      applyMatrix(shown(project, 'child'), origin),
+    )
+    expectPoint(
+      applyMatrix(shown(attached, 'child'), { x: 40, y: 20 }),
+      applyMatrix(shown(project, 'child'), { x: 40, y: 20 }),
+    )
+  })
+
+  it('deleting an IK target keeps the part it detaches where it is shown, inside a group on the chain', () => {
+    // review 2026-12-03: a group on a bone that IK aims up; its child on the target. Deleting
+    // the target drops the IK (the group turns back), and the child must stay where it was.
+    const project = makeProject({
+      bones: [bone('arm', null, 0, 0, 0, 100), bone('aim', null, 100, 0)],
+      nodes: [group('box', ['child'], {}, 'arm'), rect('child', { x: 100, y: 0 }, 'aim')],
+      rootIds: ['box'],
+      tracks: [boneTrack('aim', 'y', [[0, 0]])],
+      ik: [{ id: 'ik', name: 'arm', boneIds: ['arm'], targetId: 'aim', bend: 1 }],
+    })
+    // aim straight up in the setup: the target's setup place moves, the arm turns 90°
+    project.bones!.aim = { ...project.bones!.aim, x: 0, y: 100 }
+    const shown = (doc: BoneProject) =>
+      getNodeWorldMatrix(displayProjectAt(doc, 0, undefined, { setupPose: true }), 'child')
+    const removed = removeBone(project, 'aim')
+    expect(removed.bones!.aim).toBeUndefined()
+    for (const point of corners)
+      expectPoint(applyMatrix(shown(removed), point), applyMatrix(shown(project), point))
   })
 })

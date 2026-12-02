@@ -314,12 +314,26 @@ function pathPoints(path: string): Vec2[] {
     if (upper === 'A') {
       if (!hasNumbers(7)) break
       const base = cursor
-      const radiusX = Math.abs(read())
-      const radiusY = Math.abs(read())
-      read()
+      let radiusX = Math.abs(read())
+      let radiusY = Math.abs(read())
+      const turn = (read() * Math.PI) / 180
       read()
       read()
       cursor = readPoint(relative, base)
+      if (radiusX > 0 && radiusY > 0) {
+        // radii too small to join the ends are scaled up, as SVG draws them (SVG 2, B.2.5)
+        const halfX = (base.x - cursor.x) / 2
+        const halfY = (base.y - cursor.y) / 2
+        const along = Math.cos(turn) * halfX + Math.sin(turn) * halfY
+        const across = -Math.sin(turn) * halfX + Math.cos(turn) * halfY
+        const scale = Math.sqrt((along / radiusX) ** 2 + (across / radiusY) ** 2)
+        if (scale > 1) {
+          radiusX *= scale
+          radiusY *= scale
+        }
+        // a turned ellipse reaches as far as its larger radius in any direction
+        if (Math.abs(Math.sin(turn)) > 1e-12) radiusX = radiusY = Math.max(radiusX, radiusY)
+      }
       points.push(
         { x: base.x - radiusX, y: base.y - radiusY },
         { x: base.x + radiusX, y: base.y + radiusY },

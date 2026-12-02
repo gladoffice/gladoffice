@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { displayProjectAt } from '../engine/apply'
+import { displayProjectAt, sampledProjectAt } from '../engine/apply'
 import { exportAnimatedSvg } from '../io/animated-svg-export'
 import { type Layer, playerNode, readBoneCss, svgWorldMatrix } from '../io/export-testing'
 import { exportLottie } from '../io/lottie-export'
-import { applyMatrix, getNodeWorldMatrix, multiplyMatrices } from '../model/geometry'
+import { createPath } from '../model/factories'
+import {
+  applyMatrix,
+  getNodeOwnBBox,
+  getNodeWorldMatrix,
+  multiplyMatrices,
+} from '../model/geometry'
 import type { Matrix } from '../model/geometry'
+import type { AnimTrack, Vec2 } from '../model/types'
 import { boneAnimation, boneChain, groupConjugation, PART_ERROR, unbindMatrix } from './bake'
 import type { BoneSample } from './bake'
 import {
@@ -39,17 +46,21 @@ function withParts(project: BoneProject, parts: Record<string, string>): BonePro
   return { ...project, nodes, rootIds: [...project.rootIds, ...Object.keys(parts)] }
 }
 
-const CORNERS = [
-  { x: 0, y: 0 },
-  { x: 40, y: 0 },
-  { x: 0, y: 20 },
-  { x: 40, y: 20 },
-]
+/** The corners of a layer's own box. */
+function ownCorners(project: BoneProject, id: string): Vec2[] {
+  const box = getNodeOwnBBox(project, id)
+  return [
+    { x: box.x, y: box.y },
+    { x: box.x + box.width, y: box.y },
+    { x: box.x, y: box.y + box.height },
+    { x: box.x + box.width, y: box.y + box.height },
+  ]
+}
 
 /** How far apart two matrices put a part's corners. */
-function cornerDistance(a: Matrix, b: Matrix): number {
+function cornerDistance(a: Matrix, b: Matrix, corners: Vec2[]): number {
   return Math.max(
-    ...CORNERS.map((corner) => {
+    ...corners.map((corner) => {
       const p = applyMatrix(a, corner)
       const q = applyMatrix(b, corner)
       return Math.hypot(p.x - q.x, p.y - q.y)
@@ -70,8 +81,10 @@ function largestPartError(project: BoneProject, fps: number, durationMs: number)
   }
   const parts = Object.values(project.nodes).filter((node) => node.boneId)
   let largest = 0
-  for (let frame = 0; frame <= (durationMs * fps) / 1000; frame += 1) {
+  for (let frame = 0; frame <= Math.round((durationMs * fps) / 1000); frame += 1) {
     const time = (frame * 1000) / fps
+    // animated groups as drawn at this time
+    const shown = sampledProjectAt(project, time)
     const pose = poseAt(project, time)
     const played = { ...pose }
     for (const [id, samples] of baked)
@@ -86,8 +99,9 @@ function largestPartError(project: BoneProject, fps: number, durationMs: number)
       largest = Math.max(
         largest,
         cornerDistance(
-          drawnMatrix(project, part.id, thinned),
-          drawnMatrix(project, part.id, exact),
+          drawnMatrix(shown, part.id, thinned),
+          drawnMatrix(shown, part.id, exact),
+          ownCorners(project, part.id),
         ),
       )
   }
@@ -229,10 +243,89 @@ describe('bones bake', () => {
           svgWorldMatrix(element, css, time / project.duration),
           playerNode(layers, id, frame).matrix,
         ]
+        // the bound itself, with room for the numbers each format rounds to
         for (const matrix of drawn)
-          expect(cornerDistance(matrix, expected), `${id} at ${time} ms`).toBeLessThan(0.5)
+          expect(
+            cornerDistance(matrix, expected, ownCorners(project, id)),
+            `${id} at ${time} ms`,
+          ).toBeLessThanOrEqual(PART_ERROR + 0.01)
       }
     }
+  })
+
+  describe('the part error holds where a part is far from where its box first suggests (review 2026-12-03)', () => {
+    // a one-bone IK arm at the origin aimed at (100, 0), (100, 1), (100, 0) over three frames:
+    // the middle frame's small turn is what thinning is tempted to drop
+    const FPS = 30
+    const DURATION = 2000 / FPS
+    function aimed(
+      nodes: ReturnType<typeof rect>[],
+      extra: { bones?: Bone[]; tracks?: AnimTrack[]; lift?: number } = {},
+    ) {
+      const aim = boneTrack('aim', 'y', [
+        [0, 0],
+        [1000 / FPS, extra.lift ?? 1],
+        [DURATION, 0],
+      ])
+      return {
+        ...makeProject({
+          bones: [
+            bone('arm', null, 0, 0, 0, 100),
+            bone('aim', null, 100, 0),
+            ...(extra.bones ?? []),
+          ],
+          nodes,
+          tracks: [aim, ...(extra.tracks ?? [])],
+          ik: [{ id: 'ik', name: 'arm', boneIds: ['arm'], targetId: 'aim', bend: 1 }],
+        }),
+        fps: FPS,
+        duration: DURATION,
+      }
+    }
+    const holds = (project: BoneProject) =>
+      expect(largestPartError(project, FPS, DURATION)).toBeLessThanOrEqual(PART_ERROR + 1e-9)
+
+    /** A 1 px square attached to `boneId`. */
+    const dot = (id: string, x: number, boneId?: string) =>
+      ({ ...rect(id, { x }, boneId), width: 1, height: 1 }) as ReturnType<typeof rect>
+
+    it('a part moved back towards the pivot by a group on another bone', () => {
+      // the child sits 1000 px out on the arm, its group carried back 1000 px by `back`:
+      // drawn near the pivot, it still turns as a point 1000 px out
+      holds(
+        aimed([group('box', ['child'], {}, 'back'), dot('child', 1000, 'arm')], {
+          bones: [bone('back', null, 1000, 0)],
+          tracks: [boneTrack('back', 'x', [[0, 0]])],
+        }),
+      )
+    })
+
+    it('a bone applied twice, to a group and to its child', () => {
+      // a 0.0015 rad turn moves the child 100 px out twice as far as one wrapper would
+      holds(aimed([group('box', ['child'], {}, 'arm'), dot('child', 100, 'arm')], { lift: 0.15 }))
+    })
+
+    it('a group whose own track carries the part far away', () => {
+      const project = aimed([group('box', ['dot'], {}), dot('dot', 0, 'arm')])
+      project.tracks.push({
+        id: 'box-x',
+        nodeId: 'box',
+        property: 'x',
+        keyframes: [{ id: 'k', time: 0, value: 1000, easing: { kind: 'linear' } }],
+      })
+      holds(project)
+    })
+
+    it('an arc drawn beyond its radii', () => {
+      // radii too small for the endpoints are scaled up (SVG): the tip is 100 px up, not 10
+      const arc = {
+        ...createPath({ id: 'arc', name: 'arc', d: 'M -10 0 A 1 10 0 0 1 10 0 Z' }),
+        boneId: 'arm',
+      }
+      const project = aimed([arc as ReturnType<typeof rect>])
+      expect(getNodeOwnBBox(project, 'arc').y).toBeCloseTo(-100, 6)
+      holds(project)
+    })
   })
 
   it('a part inside a group attached to an IK limb counts the limb, however far its own bone carries it', () => {

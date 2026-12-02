@@ -80,20 +80,11 @@ function shownLook(project: Project, time: number | null = null): Map<string, Ma
 }
 
 /**
- * `look` of the parts a bone deletion detached. Other parts may move (an IK constraint of the
- * bone goes), so only those with no attached group around them are checked.
+ * `look` of the parts a bone deletion detached (other parts may move: an IK constraint of
+ * the bone goes, and with it the pose of its chain).
  */
 function onlyFreed(look: Map<string, Matrix>, before: Project, after: Project) {
-  const attachedAround = (id: string) => {
-    for (let parent = findParentId(before, id); parent; parent = findParentId(before, parent))
-      if (before.nodes[parent]!.boneId) return true
-    return false
-  }
-  return new Map(
-    [...look].filter(
-      ([id]) => before.nodes[id]!.boneId && !after.nodes[id]!.boneId && !attachedAround(id),
-    ),
-  )
+  return new Map([...look].filter(([id]) => before.nodes[id]!.boneId && !after.nodes[id]!.boneId))
 }
 
 function expectSameLook(before: Map<string, Matrix>, after: Map<string, Matrix>, label: string) {
@@ -462,11 +453,11 @@ describe('attaching in the pose on screen', () => {
       document.execute(ApplyMotionCommand(motion, 0))
       const time = 300
       for (const make of [
-        (project: Project) => AttachNodesCommand([loose], lower!, poseAt(project, time)),
-        (project: Project) => DetachNodesCommand(partsOf(lower!), poseAt(project, time)),
+        () => AttachNodesCommand([loose], lower!, { time, setupPose: false }),
+        () => DetachNodesCommand(partsOf(lower!), { time, setupPose: false }),
       ]) {
         const before = document.project
-        document.execute(make(before))
+        document.execute(make())
         expect(document.project).not.toBe(before)
         expectSameLook(
           shownLook(before, time),
