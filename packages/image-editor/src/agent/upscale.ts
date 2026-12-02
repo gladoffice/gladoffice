@@ -18,12 +18,8 @@ export async function agentUpscale(
   signal?: AbortSignal,
 ): Promise<Pixels> {
   const { upscale } = await import('@gladoffice/cutout/upscale')
-  const copy = {
-    width: picture.width,
-    height: picture.height,
-    data: new Uint8ClampedArray(picture.data),
-  }
-  const result = await upscale(copy, scale, signal ? { signal } : {})
+  // the channel sends the worker a copy; the picture stays as it is
+  const result = await upscale(picture, scale, signal ? { signal } : {})
   signal?.throwIfAborted()
   return result
 }

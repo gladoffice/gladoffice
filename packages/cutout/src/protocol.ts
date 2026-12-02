@@ -4,15 +4,15 @@
  * Background) and Smart Upscale & Enhance (docs/spec/image-editor.md). The page sends the
  * picture's pixels, the worker answers with download progress (and, for an upscale, tiles
  * done) and then the alpha mask or the upscaled picture, or an error. Each model is opened
- * once per worker, on its first request, and kept while it is used: a failed open or run is
- * forgotten (its session released), so the next request tries again, and the sessions are
- * released after a while with no request (`idleMs`). The page cancels an upscale it no
- * longer wants (`cancel`): the tiles stop, and a request queued behind it runs at once.
+ * once per worker, on its first request: a failed open or run is forgotten (its session
+ * released), so the next request tries again; the page ends the worker after a while with no
+ * request (src/channel.ts). The page cancels an upscale it no longer wants (`cancel`): the
+ * tiles stop, and a request queued behind it runs at once.
  */
 import type { Pixels } from './colour'
 import { MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
 import { MODEL_SIZE, modelInput, subjectMask } from './mask'
-import { upscaleTiles, type Scale } from './upscale-tiles'
+import { tilePlan, upscaleTiles, type Scale } from './upscale-tiles'
 
 /** the models, in the versioned folder (docs/spec/architecture.md, Heavy files on use) */
 export { INPAINT_MODEL_FILE, MODEL_FILE, UPSCALE_MODEL_FILE } from './folder'
@@ -105,76 +105,98 @@ export async function withFallback(
 }
 
 /**
- * handles requests one after the other, and cancellations at once; `post` sends a reply
- * (with what it may transfer)
+ * Handles requests one after the other, and cancellations at once; `post` sends a reply
+ * (with what it may transfer). A long upscale (more than one tile) yields after each tile:
+ * the short requests that came meanwhile (a cut-out, a dialog's one-tile preview) run before
+ * its next tile, so Remove background or Select subject never waits for a whole job.
  */
 export function cutoutHandler(
   open: OpenRuntime,
   post: (reply: CutReply, transfer?: Transferable[]) => void,
-  { idleMs = 120_000 }: { idleMs?: number } = {},
 ): (message: WorkerRequest | CancelRequest) => Promise<void> {
   const models = new Map<string, Promise<Runtime>>()
+  /** the runtimes that ran once: their first run (a GPU's shader compile) is behind them */
+  const warm = new WeakSet<Runtime>()
   const cancelled = new Set<number>()
-  let queue = Promise.resolve()
-  let waiting = 0
-  let idle: ReturnType<typeof setTimeout> | undefined
+  const short: (() => Promise<void>)[] = []
+  const long: (() => Promise<void>)[] = []
+  let busy = false
   const forget = (file: string) => {
     const runtime = models.get(file)
     models.delete(file)
     void runtime?.then((r) => r.release?.()).catch(() => {})
   }
+  /** the short requests waiting, now */
+  const runShort = async () => {
+    for (let job = short.shift(); job; job = short.shift()) await job()
+  }
+  const pump = async () => {
+    if (busy) return
+    busy = true
+    try {
+      for (let job = short.shift() ?? long.shift(); job; job = short.shift() ?? long.shift())
+        await job()
+    } finally {
+      busy = false
+    }
+  }
+
+  async function handle(request: WorkerRequest, between: () => Promise<void>) {
+    const { id, width, height, data } = request
+    const file = request.type === 'upscale' ? UPSCALE_MODEL_FILE : MODEL_FILE
+    try {
+      if (cancelled.has(id)) throw new DOMException('cancelled', 'AbortError')
+      let runtime = models.get(file)
+      if (!runtime) {
+        runtime = open(
+          { folder: request.folder, ort: request.ort },
+          (loaded, total) => post({ type: 'progress', id, loaded, total }),
+          file,
+        )
+        models.set(file, runtime)
+      }
+      const model = await runtime
+      const pixels: Pixels = { width, height, data }
+      if (request.type === 'upscale') {
+        const result = await upscaleTiles(
+          (input, h, w) => model.run(input, h, w),
+          pixels,
+          request.scale,
+          {
+            onTiles: (done, total) => post({ type: 'tiles', id, done, total }),
+            stop: () => cancelled.has(id),
+            between,
+            warm: warm.has(model),
+          },
+        )
+        warm.add(model)
+        post({ type: 'upscaled', id, ...result, backend: model.backend }, [result.data.buffer])
+        return
+      }
+      const output = await model.run(modelInput(pixels), MODEL_SIZE, MODEL_SIZE)
+      warm.add(model)
+      const mask = subjectMask(output, width, height)
+      post({ type: 'mask', id, mask, backend: model.backend }, [mask.buffer])
+    } catch (error) {
+      // a cancelled request's page no longer listens; a failed model is opened again
+      if (!cancelled.has(id)) forget(file)
+      post({ type: 'error', id, message: error instanceof Error ? error.message : String(error) })
+    } finally {
+      cancelled.delete(id)
+    }
+  }
+
   return (message) => {
     if (message.type === 'cancel') {
       cancelled.add(message.id)
       return Promise.resolve()
     }
     const request = message
-    clearTimeout(idle)
-    waiting++
-    return (queue = queue.then(async () => {
-      const { id, width, height, data } = request
-      const file = request.type === 'upscale' ? UPSCALE_MODEL_FILE : MODEL_FILE
-      try {
-        if (cancelled.has(id)) throw new DOMException('cancelled', 'AbortError')
-        let runtime = models.get(file)
-        if (!runtime) {
-          runtime = open(
-            { folder: request.folder, ort: request.ort },
-            (loaded, total) => post({ type: 'progress', id, loaded, total }),
-            file,
-          )
-          models.set(file, runtime)
-        }
-        const model = await runtime
-        const pixels: Pixels = { width, height, data }
-        if (request.type === 'upscale') {
-          const result = await upscaleTiles(
-            (input, h, w) => model.run(input, h, w),
-            pixels,
-            request.scale,
-            {
-              onTiles: (done, total) => post({ type: 'tiles', id, done, total }),
-              stop: () => cancelled.has(id),
-            },
-          )
-          post({ type: 'upscaled', id, ...result, backend: model.backend }, [result.data.buffer])
-          return
-        }
-        const output = await model.run(modelInput(pixels), MODEL_SIZE, MODEL_SIZE)
-        const mask = subjectMask(output, width, height)
-        post({ type: 'mask', id, mask, backend: model.backend }, [mask.buffer])
-      } catch (error) {
-        // a cancelled request's page no longer listens; a failed model is opened again
-        if (!cancelled.has(id)) forget(file)
-        post({ type: 'error', id, message: error instanceof Error ? error.message : String(error) })
-      } finally {
-        cancelled.delete(id)
-        // no request for a while: the sessions go, the next request opens them again
-        if (!--waiting)
-          idle = setTimeout(() => {
-            for (const file of [...models.keys()]) forget(file)
-          }, idleMs)
-      }
-    }))
+    const isShort = request.type === 'cut' || tilePlan(request.width, request.height).length === 1
+    return new Promise<void>((resolve) => {
+      const job = () => handle(request, isShort ? async () => {} : runShort).then(resolve)
+      ;(isShort ? short : long).push(job)
+      void pump()
+    })
   }
 }

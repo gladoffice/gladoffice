@@ -70,3 +70,17 @@ it("Smart Upscale & Enhance's first-use note counts only what is not stored yet"
   cached = () => true
   expect(await firstUseMegabytes()).toBe(0)
 })
+
+it("the first-use note counts the runtime of the backend that will run (WebGPU's is larger)", async () => {
+  const { RUNTIMES } = await import('@gladoffice/heavy-files/ort')
+  let cached: (url: string) => boolean = (url) => url.endsWith(RUNTIMES.wasm.binary)
+  vi.stubGlobal('caches', { match: vi.fn(async (url: string) => (cached(url) ? {} : undefined)) })
+  vi.stubGlobal('navigator', {
+    gpu: { requestAdapter: async () => ({ info: { isFallbackAdapter: false } }) },
+  })
+  const { firstUseMegabytes } = await import('../src/upscale-client')
+  // WebGPU will run: the WebAssembly runtime stored is not the one it needs
+  expect(await firstUseMegabytes()).toBe(7.6)
+  cached = (url) => url.endsWith(RUNTIMES.webgpu.binary)
+  expect(await firstUseMegabytes()).toBe(2.4)
+})

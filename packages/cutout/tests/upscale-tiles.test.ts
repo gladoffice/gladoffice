@@ -196,7 +196,7 @@ describe('Smart Upscale & Enhance tiles', () => {
       backend: 'stub',
       async run(_input, height, width = height) {
         ran++
-        // the page cancels the upscale once its first tile ran
+        // the page cancels the first upscale once its first tile ran
         if (ran === 1) void handle({ type: 'cancel', id: 1 })
         return new Float32Array(3 * height * width * 16)
       },
@@ -205,31 +205,22 @@ describe('Smart Upscale & Enhance tiles', () => {
       async () => stub,
       (reply) => replies.push(reply),
     )
-    const data = new Uint8ClampedArray(600 * 10 * 4)
-    const upscaling = handle({
-      type: 'upscale',
-      id: 1,
-      folder: 'f/',
-      ort: 'o/',
-      width: 600,
-      height: 10,
-      data,
-      scale: 2,
-    })
-    const cutting = handle({
-      type: 'cut',
-      id: 2,
-      folder: 'f/',
-      ort: 'o/',
-      width: 1,
-      height: 1,
-      data: new Uint8ClampedArray(4),
-    })
-    await Promise.all([upscaling, cutting])
-    // 3 tiles planned, 1 ran; the cut-out after it answered
-    expect(ran).toBe(2)
+    const wide = (id: number) =>
+      handle({
+        type: 'upscale',
+        id,
+        folder: 'f/',
+        ort: 'o/',
+        width: 600,
+        height: 10,
+        data: new Uint8ClampedArray(600 * 10 * 4),
+        scale: 2,
+      })
+    await Promise.all([wide(1), wide(2)])
+    // 3 tiles planned for each; 1 of the first ran, then all of the second
+    expect(ran).toBe(4)
     expect(replies.find((r) => r.id === 1 && r.type !== 'tiles')).toMatchObject({ type: 'error' })
-    expect(replies.at(-1)).toMatchObject({ type: 'mask', id: 2 })
+    expect(replies.at(-1)).toMatchObject({ type: 'upscaled', id: 2 })
   })
 
   it('a GPU that fails a tile moves the model to WebAssembly', async () => {
@@ -255,34 +246,114 @@ describe('Smart Upscale & Enhance tiles', () => {
     expect((await withFallback(failing, true)).backend).toBe('wasm')
   })
 
-  it('the sessions are released after a while with no request', async () => {
-    vi.useFakeTimers()
-    const release = vi.fn(async () => {})
+  it('a cut-out asked while an upscale runs answers between its tiles', async () => {
+    const order: string[] = []
+    let tiles = 0
     const stub: Runtime = {
       backend: 'stub',
-      run: async (_input, height, width = height) => new Float32Array(3 * height * width * 16),
-      release,
+      async run(_input, height, width = height) {
+        if (height === 320) order.push('cut')
+        else {
+          order.push('tile')
+          // Remove background asks once the first tile ran
+          if (++tiles === 1) cutting = handle(cut)
+        }
+        return new Float32Array(3 * height * width * 16)
+      },
     }
+    const replies: CutReply[] = []
     const handle = cutoutHandler(
       async () => stub,
-      () => {},
-      { idleMs: 1000 },
+      (reply) => replies.push(reply),
     )
-    await handle({
-      type: 'upscale',
-      id: 1,
+    const cut = {
+      type: 'cut' as const,
+      id: 2,
       folder: 'f/',
       ort: 'o/',
       width: 1,
       height: 1,
       data: new Uint8ClampedArray(4),
-      scale: 1,
+    }
+    let cutting: Promise<void> | undefined
+    await handle({
+      type: 'upscale',
+      id: 1,
+      folder: 'f/',
+      ort: 'o/',
+      width: 600,
+      height: 10,
+      data: new Uint8ClampedArray(600 * 10 * 4),
+      scale: 2,
     })
-    await vi.advanceTimersByTimeAsync(999)
-    expect(release).not.toHaveBeenCalled()
-    await vi.advanceTimersByTimeAsync(1)
-    expect(release).toHaveBeenCalledOnce()
-    vi.useRealTimers()
+    await cutting
+    // the cut-out ran after the tile under way, before the upscale's next one
+    expect(order).toEqual(['tile', 'cut', 'tile', 'tile'])
+    const finals = replies.filter((r) => r.type === 'mask' || r.type === 'upscaled')
+    expect(finals.map((r) => r.id)).toEqual([2, 1])
+  })
+
+  it("a fresh session's first tile is left out of the estimate (its warm-up)", async () => {
+    let clock = 0
+    vi.spyOn(performance, 'now').mockImplementation(() => clock)
+    let runs = 0
+    const run = async (_input: Float32Array, height: number, width: number) => {
+      // the first run of the session compiles: 1 s; every other run 10 ms
+      clock += runs++ === 0 ? 1000 : 10
+      return new Float32Array(3 * height * width * 16)
+    }
+    const pixels = () => ({ width: 8, height: 8, data: new Uint8ClampedArray(8 * 8 * 4) })
+    // one tile (the preview): it runs once more for its time, which is the estimate's
+    expect((await upscaleTiles(run, pixels(), 2, { warm: false })).ms).toBe(10)
+    expect(runs).toBe(2)
+    // a warm session: every tile counts
+    runs = 1
+    expect((await upscaleTiles(run, pixels(), 2, { warm: true })).ms).toBe(10)
+    // several tiles on a fresh session: the others' rate, over the whole work
+    runs = 0
+    const wide = { width: 600, height: 10, data: new Uint8ClampedArray(600 * 10 * 4) }
+    const plan = tilePlan(600, 10)
+    const work = (tiles: Tile[]) => tiles.reduce((sum, t) => sum + t.inWidth * t.inHeight, 0)
+    expect((await upscaleTiles(run, wide, 2, { warm: false })).ms).toBeCloseTo(
+      (20 * work(plan)) / work(plan.slice(1)),
+    )
+    expect(runs).toBe(3)
+  })
+
+  it('the worker is ended after a while with no request, freeing its memory', async () => {
+    vi.useFakeTimers()
+    const workers: {
+      onmessage: ((event: { data: unknown }) => void) | null
+      terminate: () => void
+    }[] = []
+    class FakeWorker {
+      onmessage: ((event: { data: unknown }) => void) | null = null
+      onerror = null
+      terminate = vi.fn()
+      postMessage = vi.fn()
+      constructor() {
+        workers.push(this)
+      }
+    }
+    vi.stubGlobal('Worker', FakeWorker)
+    try {
+      const { findSubject } = await import('../src/client')
+      const pixels = { width: 1, height: 1, data: new Uint8ClampedArray(4) }
+      const job = findSubject(pixels)
+      workers[0]!.onmessage?.({
+        data: { type: 'mask', id: 1, mask: new Uint8ClampedArray(1), backend: 'wasm' },
+      })
+      await job
+      await vi.advanceTimersByTimeAsync(119_999)
+      expect(workers[0]!.terminate).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1)
+      expect(workers[0]!.terminate).toHaveBeenCalledOnce()
+      // the next request starts a new worker
+      void findSubject(pixels)
+      expect(workers).toHaveLength(2)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('a cancelled upscale with another request waiting tells the worker to stop its tiles', async () => {

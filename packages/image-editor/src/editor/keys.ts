@@ -204,8 +204,10 @@ export function keyHandlers(ed: EditorState) {
       }
       return
     }
-    // a modal of another package over the editor (Smart Upscale & Enhance) takes its own keys
-    if (target?.closest('[aria-modal]')) return
+    // a modal over the editor (Smart Upscale & Enhance) takes its own keys; never the modal
+    // the editor is in (Edit image)
+    const modal = target?.closest('[aria-modal]')
+    if (modal && !modal.contains(ed.root ?? null)) return
     if (e.key === 'Alt') ed.altDown = true
     if (ed.handler?.key?.(e)) return used()
     // the Ctrl/⌘ zoom keys by key or key code, so any layout works (editors.md, Zoom keys)

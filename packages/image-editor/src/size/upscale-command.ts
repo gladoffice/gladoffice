@@ -131,20 +131,25 @@ async function runInBackground(
   ed.host.onBusy?.(texts.closeStops)
   show()
   try {
-    const result = await upscale(
-      { width: before.width, height: before.height, data: new Uint8ClampedArray(before.data) },
-      scale,
-      {
-        onTiles: (done, tiles) => {
-          Object.assign(total, { done, tiles })
-          show()
-        },
-        signal: control.signal,
+    // the channel sends a copy of `before`, which stays as it is for the comparison
+    const result = await upscale(before, scale, {
+      onTiles: (done, tiles) => {
+        Object.assign(total, { done, tiles })
+        show()
       },
-    )
+      signal: control.signal,
+    })
     await idle(ed, control.signal)
     const label = lateText(code, scale === 1 ? 'enhance' : 'upscale')
-    await placeUpscale(ed.doc, layer, before, scale, result, label)
+    if ((await placeUpscale(ed.doc, layer, before, scale, result, label)) === 'added') {
+      // why the result did not go into the layer; the line is free again after a while
+      const why = lateText(code, 'upscaleAsNewLayer')
+      if (ed.longJob === control) ed.longJob = null
+      ed.notice = why
+      setTimeout(() => {
+        if (ed.notice === why) ed.notice = ''
+      }, 8000)
+    }
   } catch (error) {
     if (!isPlatformCancellation(error) && ed.root?.isConnected) {
       ed.notice = texts.failed(error)

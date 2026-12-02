@@ -55,17 +55,22 @@ function applyUpscale(
   return doc.group(label as Key, () => upscaleSteps(doc, layer, scale, result, label))
 }
 
-/** whether two pixel buffers hold the same bytes */
-const same = (a: Uint8ClampedArray, b: Uint8ClampedArray) =>
-  a.length === b.length && a.every((v, i) => v === b[i])
+/** whether two pixel buffers hold the same bytes, four at a time (an RGBA buffer's length is a multiple of 4) */
+function same(a: Uint8ClampedArray, b: Uint8ClampedArray): boolean {
+  if (a.length !== b.length) return false
+  const x = new Uint32Array(a.buffer, a.byteOffset, a.length >> 2)
+  const y = new Uint32Array(b.buffer, b.byteOffset, b.length >> 2)
+  for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false
+  return true
+}
 
 /**
  * A finished background job's result put into the picture as it is now (Running in the
  * background, What it changes): `layer` and `before` (its bytes and the canvas's size when the
- * job started) unchanged, the layer takes it (`applyUpscale`); else the result never
- * overwrites anything: it is a new layer named `label` above the layer (at the top when the
- * layer is gone), the canvas grown for 2× or 4× when it kept its size, the result fitted into
- * it when it changed size. One undo step either way.
+ * job started) unchanged and the layer not locked, the layer takes it (`applyUpscale`); else the
+ * result never overwrites anything: it is a new layer named `label` above the layer (at the top
+ * when the layer is gone), the canvas grown for 2× or 4× when it kept its size, the result fitted
+ * into it when it changed size. One undo step either way; `'added'` says it is a new layer.
  */
 export function placeUpscale(
   doc: PictureDoc,
@@ -74,12 +79,18 @@ export function placeUpscale(
   scale: UpscaleScale,
   result: Pixels,
   label: string,
-): Promise<unknown> {
+): Promise<'replaced' | 'added'> {
   const at = doc.layers.indexOf(layer)
   const sameCanvas = doc.width === before.width && doc.height === before.height
-  if (sameCanvas && at >= 0 && !layer.kind && same(layer.pixels.data, before.data))
-    return applyUpscale(doc, layer, scale, result, label)
-  return doc.group(label as Key, () => {
+  if (
+    sameCanvas &&
+    at >= 0 &&
+    !layer.kind &&
+    !doc.lockedLayer(layer) &&
+    same(layer.pixels.data, before.data)
+  )
+    return applyUpscale(doc, layer, scale, result, label).then(() => 'replaced' as const)
+  const added = doc.group(label as Key, () => {
     let pixels = result
     if (!sameCanvas) pixels = fitInto(result, doc.width, doc.height)
     else if (scale > 1) {
@@ -89,4 +100,5 @@ export function placeUpscale(
     }
     doc.addLayer(pixels, label, label as Key, at >= 0 ? at + 1 : doc.layers.length)
   })
+  return added.then(() => 'added' as const)
 }

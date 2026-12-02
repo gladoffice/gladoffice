@@ -145,7 +145,7 @@ function alphaAt({ width, height, data }: Pixels, scale: Scale, x: number, y: nu
  * the result (RGBA, `scale` times the picture), averaging each block of (4 / scale)² output
  * pixels. Each value is clamped to 0..1 before averaging and the average rounded to a byte,
  * so the colours depend on the model's output only; the alpha is the picture's (`source`,
- * sampled at the result's size), or 255 without it.
+ * sampled at the result's size: the worker always passes it), or opaque when none is given.
  */
 export function writeTile(
   output: ArrayLike<number>,
@@ -190,32 +190,52 @@ interface TileOptions {
   stop?(): boolean
   /** a tile's side (tests) */
   tile?: number
+  /** runs before each tile: the worker's short requests that came meanwhile (src/protocol.ts) */
+  between?(): Promise<void>
+  /**
+   * the model ran before: its first run (a GPU's shader compile, the session's warm-up) is
+   * behind it. Else the first tile is left out of `ms` (one tile alone runs once more for it)
+   */
+  warm?: boolean
 }
 
 /**
  * The whole upscale, tile after tile, with the picture's own alpha (its hidden colours are
- * filled in place first: `pixels` is the caller's copy); `ms` is the time the model ran,
- * for the estimate of a larger job
+ * filled in place first: `pixels` is the caller's copy); `ms` is the time the model takes for
+ * the whole picture, without a fresh session's warm-up, for the estimate of a larger job
  */
 export async function upscaleTiles(
   run: RunModel,
   pixels: Pixels,
   scale: Scale,
-  { onTiles, stop, tile = TILE }: TileOptions = {},
+  { onTiles, stop, tile = TILE, between, warm = true }: TileOptions = {},
 ): Promise<Pixels & { ms: number }> {
   bleedColours(pixels)
   const size = upscaleSize(pixels.width, pixels.height, scale)
   const data = new Uint8ClampedArray(size.width * size.height * 4)
   const tiles = tilePlan(pixels.width, pixels.height, tile)
+  const work = (t: Tile) => t.inWidth * t.inHeight
+  /** the time measured, and the input pixels it covers */
   let ms = 0
+  let timed = 0
   onTiles?.(0, tiles.length)
   for (const [i, t] of tiles.entries()) {
+    await between?.()
     if (stop?.()) throw new DOMException('the upscale was cancelled', 'AbortError')
-    const started = performance.now()
-    const output = await run(tileInput(pixels, t), t.inHeight, t.inWidth)
-    ms += performance.now() - started
+    const input = tileInput(pixels, t)
+    let started = performance.now()
+    let output = await run(input, t.inHeight, t.inWidth)
+    if (i === 0 && !warm && tiles.length === 1) {
+      started = performance.now()
+      output = await run(input, t.inHeight, t.inWidth)
+    }
+    if (i > 0 || warm || tiles.length === 1) {
+      ms += performance.now() - started
+      timed += work(t)
+    }
     writeTile(output, t, scale, data, size.width, pixels)
     onTiles?.(i + 1, tiles.length)
   }
-  return { ...size, data, ms }
+  const all = tiles.reduce((sum, t) => sum + work(t), 0)
+  return { ...size, data, ms: timed ? (ms * all) / timed : 0 }
 }

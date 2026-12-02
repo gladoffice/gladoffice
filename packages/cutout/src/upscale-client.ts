@@ -6,7 +6,7 @@
  * kept by the service worker (docs/spec/architecture.md, Heavy files on use).
  */
 import { filesInApp } from '@gladoffice/heavy-files/in-app'
-import { RUNTIMES } from '@gladoffice/heavy-files/ort'
+import { hasGpu, RUNTIMES } from '@gladoffice/heavy-files/ort'
 import { ask } from './channel'
 import type { Pixels } from './colour'
 import { modelFolder, ortFolder, UPSCALE_MODEL_FILE } from './folder'
@@ -56,19 +56,18 @@ const stored = async (url: string) => {
 
 /**
  * About how many MB the first use downloads, as files travel compressed: none in the desktop
- * app or once stored; the model alone (about 2.4) when the runtime is stored (Remove
- * background, the AI fill or speech fetched it); else the model and the WebAssembly runtime
- * (about 5). A binary above the host's file limit is stored as pieces.
+ * app or once stored; the model alone (about 2.4) when the runtime of the backend that will run
+ * it is stored (Remove background, the AI fill or speech fetched it); else the model and that
+ * runtime (about 5 with WebAssembly, 7.6 with WebGPU). A binary above the host's file limit is
+ * stored as pieces.
  */
 export async function firstUseMegabytes(): Promise<number> {
   if (filesInApp()) return 0
+  const gpu = await hasGpu()
   const model = await stored(modelFolder() + UPSCALE_MODEL_FILE)
-  let runtime = false
-  for (const { binary } of Object.values(RUNTIMES)) {
-    const at = ortFolder() + binary
-    if ((await stored(at)) || (await stored(at.replace(/\.wasm$/, '.0.wasm')))) runtime = true
-  }
-  return model && runtime ? 0 : runtime ? 2.4 : 5
+  const at = ortFolder() + RUNTIMES[gpu ? 'webgpu' : 'wasm'].binary
+  const runtime = (await stored(at)) || (await stored(at.replace(/\.wasm$/, '.0.wasm')))
+  return model && runtime ? 0 : runtime ? 2.4 : gpu ? 7.6 : 5
 }
 
 /** a download that failed (offline, the host): worth a retry, unlike a device that cannot run it */

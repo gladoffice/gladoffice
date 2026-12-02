@@ -20,7 +20,8 @@ through its own undoable change; this package changes no document. The image edi
 - `./subject`: `findSubject`, `isStored` (the worker client of the one-click cut-out).
 - `./upscale`: `upscale(pixels, scale, { onDownload?, onTiles?, signal? })` resolves with
   the RGBA picture `scale` (1, 2 or 4) times larger with the picture's own alpha, and `ms`,
-  the time the model ran; aborting stops its tiles. `firstUseMegabytes()`, `isDownloadError`,
+  the model's time for the whole picture without a fresh session's warm-up; aborting stops its
+  tiles. `firstUseMegabytes()`, `isDownloadError`,
   `jobTexts(code)` (the editor's words while the job runs in the background), `upscaleSize`,
   `fitsMaxSide`, `workPixels`, `formatDuration`.
 - `./upscale-dialog`: `openUpscale({ pixels, lang, maxSide, target?, signal? })`, Smart Upscale &
@@ -35,8 +36,9 @@ through its own undoable change; this package changes no document. The image edi
 - `src/RemoveBackgroundDialog.svelte`, `src/UpscaleDialog.svelte`: the dialogs.
   `src/colour.ts`, `src/mask.ts`: pixel work.
 - `src/channel.ts`, `src/worker.ts`, `src/protocol.ts`: the one models worker (both models,
-  one runtime, a `cancel` that stops an upscale's tiles, the GPU's fallback to WebAssembly,
-  sessions released when idle), its messages; `src/client.ts` and `src/upscale-client.ts` ask it.
+  one runtime, a long upscale that lets short requests run between its tiles, a `cancel` that
+  stops an upscale's tiles, the GPU's fallback to WebAssembly, the worker ended after two
+  minutes with no request), its messages; `src/client.ts` and `src/upscale-client.ts` ask it.
 - `src/upscale-tiles.ts`: Smart Upscale & Enhance's tiles (256 px with a 34 px margin, the model's
   receptive field, so tiled equals whole), the colours under transparency filled first, the
   area filter for 2× and Keep size, the picture's alpha at the new size, and the estimate.

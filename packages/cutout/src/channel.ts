@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The page's one models worker (src/worker.ts), shared by the one-click cut-out and AI
- * Upscale & Enhance so the runtime is loaded once: started on first use, asked one request
- * at a time. The models live in the build's versioned folder (`cutout/<hash>/`) and the
+ * Upscale & Enhance so the runtime is loaded once: started on first use, and ended after
+ * two minutes with no request, so its models' memory goes with it (the next request starts a
+ * new one). The models live in the build's versioned folder (`cutout/<hash>/`) and the
  * runtime in the build's one runtime folder (`ort/<hash>/`, `@gladoffice/heavy-files`), which
  * the service worker keeps once used (docs/spec/architecture.md, Heavy files on use).
  */
@@ -22,6 +23,15 @@ type Outgoing = WorkerRequest extends infer R
 
 let worker: Worker | null = null
 let next = 0
+/** the worker ends after this long with no request */
+const IDLE_MS = 120_000
+let idle: ReturnType<typeof setTimeout> | undefined
+
+function stop() {
+  clearTimeout(idle)
+  worker?.terminate()
+  worker = null
+}
 const waiting = new Map<
   number,
   { resolve(reply: Final): void; reject(error: Error): void; progress?(reply: Progress): void }
@@ -36,6 +46,7 @@ function start(): Worker {
     if (!job) return
     if (reply.type === 'progress' || reply.type === 'tiles') return job.progress?.(reply)
     waiting.delete(reply.id)
+    if (!waiting.size) idle = setTimeout(stop, IDLE_MS)
     if (reply.type === 'error') job.reject(new Error(reply.message))
     else job.resolve(reply)
   }
@@ -43,8 +54,7 @@ function start(): Worker {
     for (const job of waiting.values())
       job.reject(new Error(event.message || 'cutout worker failed'))
     waiting.clear()
-    worker?.terminate()
-    worker = null
+    stop()
   }
   return worker
 }
@@ -61,6 +71,7 @@ export function ask(
 ): Promise<Final> {
   if (signal?.aborted) return Promise.reject(signal.reason)
   const id = ++next
+  clearTimeout(idle)
   return new Promise((resolve, reject) => {
     const settle =
       <T>(done: (value: T) => void) =>
@@ -70,10 +81,8 @@ export function ask(
       }
     const onAbort = () => {
       waiting.delete(id)
-      if (!waiting.size) {
-        worker?.terminate()
-        worker = null
-      } else {
+      if (!waiting.size) stop()
+      else {
         // another request waits: the worker stops this one's tiles and goes on with it
         const cancel: CancelRequest = { type: 'cancel', id }
         worker?.postMessage(cancel)

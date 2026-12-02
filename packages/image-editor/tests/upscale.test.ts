@@ -230,6 +230,20 @@ describe('Smart Upscale & Enhance', () => {
     await waitFor(() => expect(doc.history.steps).toHaveLength(1), slow)
   })
 
+  it('inside a modal that holds the editor (Edit image) its keys still work', async () => {
+    const doc = picture()
+    const modal = document.createElement('div')
+    modal.setAttribute('role', 'dialog')
+    modal.setAttribute('aria-modal', 'true')
+    document.body.append(modal)
+    const { root } = mountEditor({ doc, target: modal })
+    const before = [...doc.layers[0]!.pixels.data]
+    doc.edit('brush', (p) => p.data.set([0, 0, 255, 255], 0), doc.layers[0])
+    root.focus()
+    await fireEvent.keyDown(root, { key: 'z', ctrlKey: true })
+    expect([...doc.layers[0]!.pixels.data]).toEqual(before)
+  })
+
   it('the job runs in the background with its progress and Cancel, and Escape does not stop it', async () => {
     dialog.scale = 2
     model.hold = true
@@ -320,6 +334,32 @@ describe('Smart Upscale & Enhance', () => {
     expect([doc.width, doc.height]).toEqual([4, 3])
     expect(doc.layers).toHaveLength(2)
     expect([...doc.layers[0]!.pixels.data]).toEqual(painted)
+  })
+
+  it('a layer locked meanwhile is never written: the result is a new layer, and the notice says why', async () => {
+    for (const scale of [1, 2] as const) {
+      dialog.scale = scale
+      model.hold = true
+      model.signals = []
+      const doc = picture()
+      const { $ } = mountEditor({ doc })
+      await upscaleFromMenu($)
+      await waitFor(() => expect(model.signals).toHaveLength(1), slow)
+      doc.layers[0]!.locked = true
+      const kept = [...doc.layers[0]!.pixels.data]
+      model.release()
+      await waitFor(() => expect(doc.history.steps).toHaveLength(1), slow)
+      expect(doc.layers.map((l) => l.name)).toEqual([
+        'Background',
+        scale === 1 ? 'Smart Enhance' : 'Smart Upscale',
+        'Layer 2',
+      ])
+      if (scale === 1) expect([...doc.layers[0]!.pixels.data]).toEqual(kept)
+      expect($('.pe-notice')!.textContent).toBe(
+        'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+      )
+      document.body.innerHTML = ''
+    }
   })
 
   it('a canvas that changed size meanwhile gets the result fitted as a new layer', async () => {

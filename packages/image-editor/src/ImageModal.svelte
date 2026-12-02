@@ -114,6 +114,8 @@
   $effect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
+      // a dialog opened inside (Smart Upscale & Enhance, Keyboard shortcuts) closes on its own
+      if (panel?.querySelector('[aria-modal="true"]')) return
       // the editor's own Escape row would run escape() a second time (and close the question)
       e.stopImmediatePropagation()
       e.preventDefault()
@@ -148,13 +150,45 @@
       <h2 id={headingId}>{t('title')}</h2>
       <!-- Edit, Select, Image and Filter after the title (docs/spec/image-editor.md, Menus beside File) -->
       {@render menus?.()}
-      <button type="button" class="pe-icon" aria-label={t('undo')} title={t('undo')} disabled={!canUndo} onclick={() => editor?.undo()} data-pe-undo><Icon icon={Undo2} size={16} /></button>
-      <button type="button" class="pe-icon" aria-label={t('redo')} title={t('redo')} disabled={!canRedo} onclick={() => editor?.redo()} data-pe-redo><Icon icon={Redo2} size={16} /></button>
+      <button
+        type="button"
+        class="pe-icon"
+        aria-label={t('undo')}
+        title={t('undo')}
+        disabled={!canUndo}
+        onclick={() => editor?.undo()}
+        data-pe-undo><Icon icon={Undo2} size={16} /></button
+      >
+      <button
+        type="button"
+        class="pe-icon"
+        aria-label={t('redo')}
+        title={t('redo')}
+        disabled={!canRedo}
+        onclick={() => editor?.redo()}
+        data-pe-redo><Icon icon={Redo2} size={16} /></button
+      >
       <span class="pe-gap"></span>
-      {#if openInTab}<button type="button" class="pe-secondary" onclick={() => apply(true)} disabled={!doc} data-pe-new-tab>{openInTab}</button>{/if}
-      <button type="button" class="pe-secondary" onclick={cancel} data-pe-cancel>{t('cancel')}</button>
-      <button type="button" class="pe-primary" onclick={() => apply()} disabled={!doc} data-pe-apply>{t('apply')}</button>
-      <button data-close type="button" class="gladoffice-dialog-close" aria-label={t('close')} onclick={cancel}></button>
+      {#if openInTab}<button
+          type="button"
+          class="pe-secondary"
+          onclick={() => apply(true)}
+          disabled={!doc}
+          data-pe-new-tab>{openInTab}</button
+        >{/if}
+      <button type="button" class="pe-secondary" onclick={cancel} data-pe-cancel
+        >{t('cancel')}</button
+      >
+      <button type="button" class="pe-primary" onclick={() => apply()} disabled={!doc} data-pe-apply
+        >{t('apply')}</button
+      >
+      <button
+        data-close
+        type="button"
+        class="gladoffice-dialog-close"
+        aria-label={t('close')}
+        onclick={cancel}
+      ></button>
     </div>
   {/snippet}
   {#if doc}

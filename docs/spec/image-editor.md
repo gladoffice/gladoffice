@@ -1905,24 +1905,29 @@ one chunk on use; the worker side stays out`.
     1280 × 960 px"), a before/after preview of a 96 px crop at the layer's centre (shown at
     the result's scale, nearest-neighbour for the before half, over a checkerboard), and the
     first-use note with its download size, as Remove background's: "Downloads about 5 MB,
-    once" (the model and the WebAssembly runtime), "about 2.4 MB" when Remove background, the
-    AI fill or speech already stored the runtime, none once stored or in the desktop app. The
+    once" (the model and the WebAssembly runtime; about 7.6 MB where WebGPU will run it, whose
+    runtime is larger), "about 2.4 MB" when Remove background, the AI fill or speech already
+    stored the runtime of the backend that will run it, none once stored or in the desktop app. The
     preview runs as soon as the dialog opens (downloading on first use, as Remove background
     does) and is what Apply commits: the crop runs with the 34 px margin of real neighbours a
     tile of the job has (its own part kept), and with the layer's own alpha. A choice whose
     result would be above the editor's largest side (`MAX_SIDE`, 4096 px) is disabled with
     the reason ("Too large: at most 4096 px a side"). **Cancel**, **Close**, Escape and a click
-    outside close it and change nothing; nothing runs yet but the preview. A failed download
+    outside close it and change nothing (in another editor's Edit image modal too: Escape closes
+    this dialog only, and the modal is left as it was); nothing runs yet but the preview. A failed download
     says so ("The model could not be downloaded. Check the connection and try again.") with
     **Try again**, which runs the preview again; a device that cannot run the model says "Upscale
     does not work on this device." The editor gives its keys to the dialog while it is open
-    (a key pressed in another package's `aria-modal` dialog is never an editor shortcut).
+    (a key pressed in an `aria-modal` dialog over the editor is never an editor shortcut; the
+    Edit image modal that holds the editor keeps every shortcut).
   - **The estimate** (owner decision, 2026-12-02): once the preview has run, the dialog says
     how long the chosen mode takes here, "About 3 min on this device" (`upscaleEstimate`; the
     time in the UI language's units, `Intl.NumberFormat` minutes, or seconds under a
     minute): the preview's model time per input pixel (the worker reports it) times the input
     pixels the job runs, each tile counted with its margin (`workPixels`,
-    `upscale-tiles.ts`). On WebAssembly a 1024 × 768 photo takes minutes (2026-12-02, 4
+    `upscale-tiles.ts`). A fresh session's first run (a GPU's shader compile, the session's
+    warm-up) is left out: the preview's one tile then runs once more for its time, and a longer
+    job's rate is the other tiles'. On WebAssembly a 1024 × 768 photo takes minutes (2026-12-02, 4
     threads under load: about 5 min for 2× or 4×), so the number matters.
   - **Running in the background** (owner decision, 2026-12-02): **Apply** closes the dialog and
     the job runs on while the user keeps working. The editor's notice line shows its
@@ -1956,7 +1961,10 @@ one chunk on use; the worker side stays out`.
       it is (a 1024 px layer at 4× holds one 64 MiB buffer for the result, not three). A
       shape or text layer is rasterized in the same undo step (its source dropped; Undo
       brings it back), so a later text edit cannot redraw it at its old size.
-    - **The layer was changed or deleted meanwhile:** the result never overwrites it. It is
+    - **The layer was changed, locked or deleted meanwhile:** the result never overwrites it
+      (Keep size included), and the notice says why for a few seconds (`upscaleAsNewLayer`:
+      "The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the
+      result is a new layer."). It is
       added as a new layer named after the step ("Smart Upscale"), above the layer, or at the
       top when the layer is gone, in one undo step; with 2× or 4× the canvas grows first as
       above. Chosen over a question: nothing the user did meanwhile is lost, no dialog
@@ -1983,12 +1991,16 @@ one chunk on use; the worker side stays out`.
     only: before it runs, every fully transparent pixel takes the colour of its nearest visible
     pixel (`bleedColours`, a breadth-first fill), so colours hidden under transparency leave
     no fringe on visible pixels.
-  - **The worker** (`src/protocol.ts`, `src/worker.ts`): one request at a time; the page's
-    `cancel` of a request stops its tiles before the next one, so a queued request runs at
+  - **The worker** (`src/protocol.ts`, `src/worker.ts`): one request at a time, but a long
+    upscale (more than one tile) yields after each tile (coordinator decision, 2026-12-02): the
+    short requests that came meanwhile (a cut-out for Remove background or Select subject, a
+    dialog's one-tile preview) run before its next tile, so they never wait for a whole job. The
+    page's `cancel` of a request stops its tiles before the next one, so a queued request runs at
     once. WebGPU on a real adapter, else WebAssembly; a GPU that fails a tile (a large tile
     can run out of GPU memory after the small preview ran) has its session released and the
-    model moves to WebAssembly for that tile and the rest (`withFallback`). The sessions are
-    released after two minutes with no request; the next request opens them again.
+    model moves to WebAssembly for that tile and the rest (`withFallback`). The page ends the
+    worker after two minutes with no request (`src/channel.ts`), so the runtime's WebAssembly
+    memory goes with it; the next request starts a new one.
   - **What it cannot do** (the dialog's help line says it in one sentence): it makes
     edges and textures look sharp; it does not recover detail that is not in the picture. A
     censoring mosaic stays a mosaic with smoother blocks; a face of a few dozen pixels gets
@@ -2005,10 +2017,14 @@ quarters it to the same size`, `a choice above the largest side is refused`, `th
 answers with tiles done and the upscaled picture`, `the estimate counts each tile with its
 margin`, `durations read in minutes, or seconds under a minute`, `hidden colours leave no
 fringe, and the result keeps the picture’s alpha`, `a cancel stops the tiles while another
-request waits`, `a GPU that fails a tile moves the model to WebAssembly`, `the sessions are
-released after a while with no request`, `a cancelled upscale with another request waiting
+request waits`, `a GPU that fails a tile moves the model to WebAssembly`, `a cut-out asked
+while an upscale runs answers between its tiles`, `a fresh session's first tile is left out of
+the estimate (its warm-up)`, `the worker is ended after a while with no request, freeing its
+memory`, `a cancelled upscale with another request waiting
 tells the worker to stop its tiles`, `a cancelled upscale stops the worker and resolves
-nothing`; (`packages/cutout/tests/upscale-dialog.test.ts`) `a choice above the largest side is
+nothing`; (`packages/cutout/tests/client.test.ts`) `Smart Upscale & Enhance's first-use note
+counts only what is not stored yet`, `the first-use note counts the runtime of the backend that
+will run (WebGPU's is larger)`; (`packages/cutout/tests/upscale-dialog.test.ts`) `a choice above the largest side is
 disabled with the reason`, `Cancel and Escape close it and change nothing`, `Apply closes it
 with the scale chosen and the estimate`, `the preview shows the alpha the job keeps`, `a failed
 download offers a retry`; (`packages/cutout/tests/upscale-model.test.ts`, onnxruntime-web
@@ -2018,12 +2034,14 @@ download offers a retry`; (`packages/cutout/tests/upscale-model.test.ts`, onnxru
 changes only the active layer`, `the row is off on a group and the Crop flyout runs the same
 command`, `a press on Crop released on its command row runs it`, `the mask as the paint
 target: the layer is upscaled, never its mask`, `the editor leaves its keys to the dialog
-while it is open`, `the job runs in the background with its progress and Cancel, and Escape
+while it is open`, `inside a modal that holds the editor (Edit image) its keys still work`, `the job runs in the background with its progress and Cancel, and Escape
 does not stop it`, `choosing the row again while it runs joins it`, `choosing the row again
 while its dialog loads opens one dialog`, `a layer changed
-meanwhile gets the result as a new layer above it in one undo step`, `a canvas that changed
+meanwhile gets the result as a new layer above it in one undo step`, `a layer locked meanwhile
+is never written: the result is a new layer, and the notice says why`, `a canvas that changed
 size meanwhile gets the result fitted as a new layer`, `closing the tab asks while it runs`, `a
-text layer is rasterized in the same undo step`; (`tests/agent.test.ts`) `upscale's scale is 1,
+text layer is rasterized in the same undo step`; (`tests/image-modal-keys.test.ts`) `Escape in a
+dialog opened inside Edit image closes that dialog, not the modal`; (`tests/agent.test.ts`) `upscale's scale is 1,
 2 or 4 in the schema, and 3 is refused before the batch runs`, `an agent upscale the run
 stopped while it ran commits nothing`; (`apps/web/tests/offline-plan.test.ts`) `the full web
 app keeps the upscale model`; E2E (`e2e/web/image-editor-upscale.spec.ts`): `Image › Smart
