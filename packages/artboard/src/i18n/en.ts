@@ -2281,6 +2281,8 @@ export const en = {
     'Could not add {name}: this browser cannot play its video.',
   'Could not add {name}: GladOffice cannot play its video on this computer yet.':
     'Could not add {name}: GladOffice cannot play its video on this computer yet.',
+  'Could not add {name}: GladOffice cannot play its video on this computer.':
+    'Could not add {name}: GladOffice cannot play its video on this computer.',
   'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.':
     'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.',
   // ── animate panel: batch 3, gallery and batch 4 effects

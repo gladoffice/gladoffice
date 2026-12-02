@@ -28,32 +28,77 @@ pub fn set_webview_env() {
     }
 }
 
-/// `ID` and `ID_LIKE` of an os-release file, lower case, in order (`ubuntu debian`).
-pub fn os_release_ids(text: &str) -> Vec<String> {
-    let mut ids = Vec::new();
-    for key in ["ID=", "ID_LIKE="] {
-        if let Some(line) = text.lines().find(|line| line.trim_start().starts_with(key)) {
-            let value = line.trim_start()[key.len()..]
+/// One os-release field's value, unquoted and lower case; None when absent.
+fn os_release_field(text: &str, key: &str) -> Option<String> {
+    text.lines().find_map(|line| {
+        let value = line.trim_start().strip_prefix(key)?.strip_prefix('=')?;
+        Some(
+            value
                 .trim()
-                .trim_matches(|c| c == '"' || c == '\'');
-            ids.extend(value.split_whitespace().map(|id| id.to_ascii_lowercase()));
-        }
-    }
-    ids
+                .trim_matches(|c| c == '"' || c == '\'')
+                .to_ascii_lowercase(),
+        )
+    })
 }
 
-/// The Linux distribution's ids (os-release `ID` and `ID_LIKE`), so a notice can name the
-/// install command for its GStreamer plugins; empty elsewhere or when the file is missing.
-#[tauri::command]
-pub fn linux_distro() -> Vec<String> {
-    if !cfg!(target_os = "linux") {
-        return Vec::new();
+/// `ID` and `ID_LIKE` of an os-release file, lower case, in order (`ubuntu debian`).
+pub fn os_release_ids(text: &str) -> Vec<String> {
+    ["ID", "ID_LIKE"]
+        .iter()
+        .filter_map(|key| os_release_field(text, key))
+        .flat_map(|value| {
+            value
+                .split_whitespace()
+                .map(str::to_string)
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
+/// What the media notices need to know of the system the app runs on (docs/spec/desktop.md,
+/// Linux media).
+#[derive(serde::Serialize, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct LinuxDistro {
+    /// the app runs on Linux; everything else is empty elsewhere
+    pub linux: bool,
+    /// os-release `ID` and `ID_LIKE`
+    pub ids: Vec<String>,
+    /// os-release `VARIANT_ID` (`silverblue`, `kinoite`: an image-based Fedora)
+    pub variant: Option<String>,
+    /// an image-based system (`/run/ostree-booted`), where packages are not installed as usual
+    pub ostree: bool,
+    /// the app runs from an AppImage (`$APPIMAGE`), whose GStreamer may not load the
+    /// distribution's plugins
+    pub appimage: bool,
+}
+
+/// The fields of an os-release file.
+pub fn distro_of(text: &str) -> LinuxDistro {
+    LinuxDistro {
+        linux: true,
+        ids: os_release_ids(text),
+        variant: os_release_field(text, "VARIANT_ID"),
+        ..LinuxDistro::default()
     }
-    ["/etc/os-release", "/usr/lib/os-release"]
+}
+
+/// The Linux distribution, so a notice can name the install command for its GStreamer
+/// plugins; `linux: false` elsewhere.
+#[tauri::command]
+pub fn linux_distro() -> LinuxDistro {
+    if !cfg!(target_os = "linux") {
+        return LinuxDistro::default();
+    }
+    let text = ["/etc/os-release", "/usr/lib/os-release"]
         .iter()
         .find_map(|path| std::fs::read_to_string(path).ok())
-        .map(|text| os_release_ids(&text))
-        .unwrap_or_default()
+        .unwrap_or_default();
+    LinuxDistro {
+        ostree: std::path::Path::new("/run/ostree-booted").exists(),
+        appimage: std::env::var_os("APPIMAGE").is_some(),
+        ..distro_of(&text)
+    }
 }
 
 #[cfg(test)]
@@ -90,5 +135,30 @@ mod tests {
             vec!["opensuse-tumbleweed", "opensuse", "suse"]
         );
         assert!(os_release_ids("NAME=Something\n").is_empty());
+    }
+
+    #[test]
+    fn reads_the_variant_of_an_image_based_fedora() {
+        let silverblue =
+            "NAME=\"Fedora Linux\"\nID=fedora\nVARIANT=\"Silverblue\"\nVARIANT_ID=silverblue\n";
+        let distro = distro_of(silverblue);
+        assert!(distro.linux);
+        assert_eq!(distro.ids, vec!["fedora"]);
+        assert_eq!(distro.variant.as_deref(), Some("silverblue"));
+        // VARIANT is not VARIANT_ID, ID is not ID_LIKE
+        assert_eq!(distro_of("VARIANT=Workstation\nID=fedora\n").variant, None);
+    }
+
+    #[test]
+    fn the_page_gets_the_fields_in_camel_case() {
+        let json = serde_json::to_value(LinuxDistro {
+            linux: true,
+            appimage: true,
+            ..LinuxDistro::default()
+        })
+        .unwrap();
+        assert_eq!(json["appimage"], true);
+        assert_eq!(json["linux"], true);
+        assert_eq!(json["ostree"], false);
     }
 }

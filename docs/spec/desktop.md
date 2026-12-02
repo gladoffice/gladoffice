@@ -126,27 +126,42 @@ What the app does:
   it (`LINUX_WEBVIEW_ENV`, `src-tauri/src/linux_webview.rs`): without the DMA-buffer video
   sink `drawImage(video)` draws the picture (poster mean RGB sum 381 instead of 0). The MP4
   export decodes clips with WebCodecs and is unaffected.
-- **Notices name the install command.** In the Linux desktop app only (the desktop app, its
-  shell or an editor frame, with a Linux user agent: `linuxMediaHelp` in
-  `@gladoffice/platform/desktop-media`), a video export whose notice comes from missing
-  codecs (MP4 written as WebM, Opus sound in an MP4, no sound, a clip shown as its poster, a
-  sound left out) says "GladOffice cannot write MP4 on this computer yet" where a browser says
-  "This browser cannot write MP4", and ends with "To add MP4 (H.264 and AAC), run `<command>`
-  in a terminal, then restart GladOffice." with a **Copy command** button on the toast. A
-  video file that cannot be played is refused with "Could not add `<name>`: GladOffice
-  cannot play its video on this computer yet." and the same advice (a browser: "…this
-  browser cannot play its video."). The command follows os-release's `ID` and `ID_LIKE`,
-  read by the app's `linux_distro` command:
+- **Notices name the install command, only where it helps.** In the Linux desktop app only
+  (the desktop app, its shell or an editor frame, whose `linux_distro` command answers
+  `linux: true`: `linuxMediaHelp` in `@gladoffice/platform/desktop-media`; a browser, the
+  Windows and macOS apps and an app too old for the command get nothing), a video export
+  whose notice comes from an encoder that plugins-bad brings (WebCodecs has no H.264 encoder,
+  so an MP4 became WebM: the `no-h264` note; or no AAC encoder, so an MP4's sound is Opus)
+  says "GladOffice cannot write MP4 on this computer yet" where a browser says "This browser
+  cannot write MP4", and ends with "To add MP4 (H.264 and AAC), run `<command>` in a
+  terminal, then restart GladOffice." with a **Copy command** button on the toast. A video
+  without sound, a clip shown as its poster and a sound left out can have other causes and
+  get no advice. A video file that cannot be played is refused with "Could not add
+  `<name>`: GladOffice cannot play its video on this computer yet." and the same advice when
+  its container names H.264 (`avc`) or AAC (`probeCodecs`, nothing decoded); AV1, HEVC,
+  ProRes and the rest get "…GladOffice cannot play its video on this computer." without
+  advice (a browser: "…this browser cannot play its video."). A file that could not be read
+  at all (`mediaFromFile` rejects) says "Could not import `<name>`" with the error's details
+  (`importMedia`, `packages/artboard/src/components/import-media.ts`). The command follows
+  os-release's `ID` and `ID_LIKE`, read by the app's `linux_distro` command
+  (`src-tauri/src/linux_webview.rs`, which also answers `VARIANT_ID`, whether
+  `/run/ostree-booted` exists and whether `$APPIMAGE` is set):
 
   | family (`ID`/`ID_LIKE`)           | command                                                                   | checked                                                                                                                                                                                                                                                               |
   | --------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
   | debian, ubuntu (Mint, Pop!_OS, …) | `sudo apt install gstreamer1.0-plugins-bad`                               | measured                                                                                                                                                                                                                                                              |
-  | fedora, rhel, centos              | `sudo dnf install gstreamer1-plugins-bad-free gstreamer1-plugin-openh264` | package lists only: openh264enc/dec come from Fedora's Cisco openh264 repository (enabled by default); Fedora ships no voaacenc, and whether WebKit takes bad-free's `fdkaacenc` for AAC is unverified (RPM Fusion's `gstreamer1-plugins-bad-freeworld` has voaacenc) |
+  | fedora                            | `sudo dnf install gstreamer1-plugins-bad-free gstreamer1-plugin-openh264` | package lists only: openh264enc/dec come from Fedora's Cisco openh264 repository (enabled by default); Fedora ships no voaacenc, and whether WebKit takes bad-free's `fdkaacenc` for AAC is unverified (RPM Fusion's `gstreamer1-plugins-bad-freeworld` has voaacenc) |
   | arch                              | `sudo pacman -S gst-plugins-bad`                                          | package lists only                                                                                                                                                                                                                                                    |
   | suse, opensuse-*                  | `sudo zypper install gstreamer-plugins-bad`                               | package lists only; openSUSE's H.264 elements may need its openh264 repository                                                                                                                                                                                        |
   | anything else                     | "install your distribution's GStreamer "bad" plugins"                     |                                                                                                                                                                                                                                                                       |
 
-  Browsers keep their wording. An older app without `linux_distro` gets the generic advice.
+  The generic advice, without a command or Copy button, also goes to: RHEL, CentOS and their
+  rebuilds (`ID_LIKE` names fedora, but their repositories differ); an image-based Fedora
+  (`VARIANT_ID` silverblue, kinoite, sericea or onyx, or `/run/ostree-booted`) and SteamOS
+  (`ID=steamos`), which install no packages the usual way; and an AppImage, whose bundled
+  GStreamer may not load the distribution's plugins (to be measured at the Alpha-end desktop
+  hand check, TODO.md). On Fedora the Opus-sound notice gets no advice: its packages bring
+  no voaacenc, and the advice would send the user round in a loop; its H.264 advice stays.
 
 - **A clip's sound that cannot be decoded is named** in the export notice ("Some sounds
   could not be read and are left out: …"; video.md, 4), not dropped silently: a clip whose
@@ -154,14 +169,20 @@ What the app does:
   sound is not.
 
 Acceptance: (`apps/desktop/src-tauri`, `cargo test`) `the_linux_webview_gets_shared_memory_and_a_drawable_video_sink`,
-`reads_the_distribution_ids_from_os_release`; (`apps/desktop/scripts/release-assets.test.mjs`)
+`reads_the_distribution_ids_from_os_release`, `reads_the_variant_of_an_image_based_fedora`,
+`the_page_gets_the_fields_in_camel_case`; (`apps/desktop/scripts/release-assets.test.mjs`)
 `the .deb recommends GStreamer's bad plugins for MP4 and H.264 clips`;
 (`packages/platform/tests/desktop-media.test.ts`) `names the install command for the
-distribution family`, `helps only in the Linux desktop app`, `gives the generic advice for an
-unknown distribution or an app without the command`; (`packages/artboard`)
+distribution family`, `RHEL, CentOS, image-based Fedora and SteamOS get the generic advice`,
+`an AppImage gets the generic advice, without a command`, `Fedora gets no AAC promise`,
+`helps only in the Linux desktop app, told by the app`, `gives the generic advice for an
+unknown distribution`; (`packages/artboard`)
 `the Linux desktop app names the command that installs MP4 when MP4 falls back to WebM`,
 `a browser keeps its wording when MP4 falls back to WebM`, `advice follows only notes that
-missing codecs cause`, `the Linux desktop app adds the install command, with Copy command`,
+missing codecs cause`, `Fedora gets no AAC advice for Opus sound, but keeps the H.264 advice`,
+`the Linux desktop app adds the install command for an H.264 or AAC clip, with Copy command`,
+`AV1, HEVC, ProRes and unreadable containers get no install advice`, `a video that could not
+be read says Could not import, not that it cannot be played`,
 `names a clip whose sound track cannot be decoded, not a clip without sound`.
 
 ## Web-only features

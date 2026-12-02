@@ -106,11 +106,13 @@ into cues (docs/spec/tts.md, 5). Pure, no DOM.
 
 ## Linux desktop media
 
-`./desktop-media` (`linuxMediaHelp`, `distroFamily`, `GSTREAMER_INSTALL`): in the Linux
-desktop app, the command that installs the GStreamer plugins for MP4 and H.264 clips, by the
-distribution the app's `linux_distro` command reads from os-release; null in a browser, on
-Windows and in the mobile app, so notices keep their browser wording (docs/spec/desktop.md,
-Linux media).
+`./desktop-media` (`linuxMediaHelp`, `mediaHelpFor`, `distroFamily`, `GSTREAMER_INSTALL`):
+in the Linux desktop app, the command that installs the GStreamer plugins for MP4 and H.264
+clips, by what the app's `linux_distro` command answers (os-release, an image-based system,
+an AppImage); `command: null` for the generic advice, `aac: false` where the advice brings
+no AAC encoder (Fedora); null in a browser, on Windows and macOS, in the mobile app and in an
+app without the command, so notices keep their browser wording (docs/spec/desktop.md, Linux
+media).
 
 `./agent-attachment` is the one copy every editor's agent uses for a file the user
 attached to a message (docs/spec/workspace-agent-host.md, Run attachments):

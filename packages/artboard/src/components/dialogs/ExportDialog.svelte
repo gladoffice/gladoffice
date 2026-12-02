@@ -415,7 +415,8 @@
         }
         if (saved) {
           // the Linux desktop app names what to install (docs/spec/desktop.md, Linux media)
-          const help = needsCodecHelp(out.notes, out.ext, container) ? await linuxMediaHelp() : null
+          const asked = needsCodecHelp(out.notes) ? await linuxMediaHelp() : null
+          const help = asked && needsCodecHelp(out.notes, asked) ? asked : null
           const action = codecHelpAction(help)
           toast(videoNotice(out.notes, out.simplified, out.skipped, out.ext, container, help), {
             duration: help ? 15000 : 8000,

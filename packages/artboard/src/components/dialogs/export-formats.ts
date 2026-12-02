@@ -129,19 +129,15 @@ export function exportTiles(kind: DocKind, video: boolean, toPptx: boolean): For
 }
 
 /**
- * whether a video export's notes come from codecs the system lacks: MP4 written as WebM,
- * Opus sound in an MP4, no sound, a clip or sound that could not be decoded. The Linux
- * desktop app then adds the install advice (docs/spec/desktop.md, Linux media).
+ * whether a video export's notes come from an encoder that the Linux desktop app's install
+ * advice brings (docs/spec/desktop.md, Linux media): no H.264 encoder (an MP4 written as
+ * WebM, `no-h264`) or no AAC encoder (Opus sound in an MP4), the latter only where the
+ * advice brings AAC (`help.aac`: not Fedora). Sounds and clips that could not be decoded,
+ * and a video without sound, can have other causes: no advice. Without `help`, whether
+ * asking for it could matter.
  */
-export const needsCodecHelp = (notes: string[], ext: string, container: 'mp4' | 'webm') =>
-  notes.some(
-    (n) =>
-      n === 'opus-sound' ||
-      n === 'no-sound' ||
-      n === 'poster' ||
-      n === 'sound-skipped' ||
-      (n === 'fallback' && container === 'mp4' && ext !== 'mp4'),
-  )
+export const needsCodecHelp = (notes: string[], help?: MediaHelp | null) =>
+  notes.includes('no-h264') || (notes.includes('opus-sound') && (help?.aac ?? true))
 
 /**
  * the notice after a video export: what it could not do as the show does; `help`, in the
@@ -156,7 +152,7 @@ export const videoNotice = (
   help: MediaHelp | null = null,
 ): string => {
   const lines: string[] = []
-  const advise = !!help && needsCodecHelp(notes, ext, container)
+  const advise = !!help && needsCodecHelp(notes, help)
   for (const n of notes) {
     if (n === 'fallback') {
       const formats = {
@@ -164,7 +160,7 @@ export const videoNotice = (
         other: ext === 'mp4' ? 'MP4' : 'WebM',
       }
       lines.push(
-        advise
+        advise && notes.includes('no-h264')
           ? t(
               'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.',
               formats,

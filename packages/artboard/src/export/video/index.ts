@@ -63,7 +63,8 @@ interface VideoExportOptions {
  * (recorded in real time), `morph` (played as a fade), `poster` (a clip showed its poster),
  * `no-sound` (the browser could not write the sound), `gif-no-sound` (a GIF of a document
  * with sound), `image-no-sound` (an APNG or animated WebP of a document with sound), `sound-skipped` (sounds that could not be read, listed in `skipped`),
- * `opus-sound` (an MP4 whose sound is Opus: the browser encodes no AAC),
+ * `opus-sound` (an MP4 whose sound is Opus: the browser encodes no AAC), `no-h264` (WebCodecs
+ * has no H.264 encoder, so an MP4 became WebM; says nothing itself, it tells `fallback`'s cause),
  * `simplified` (effects and transitions turning in 3-D, drawn flat, listed in `simplified`),
  * `artwork-still` (an animated picture from another app is drawn still), `living-still` (a
  * living picture is drawn still: no WebGL in the worker or on the page).
@@ -78,6 +79,7 @@ type VideoNote =
   | 'image-no-sound'
   | 'sound-skipped'
   | 'opus-sound'
+  | 'no-h264'
   | 'simplified'
   | 'artwork-still'
   | 'living-still'
@@ -190,6 +192,8 @@ export async function exportVideo(
   const notes = new Set<VideoNote>(plan.notes as VideoNote[])
   if ((choice.kind === 'webcodecs' || choice.kind === 'recorder') && choice.fallback)
     notes.add('fallback')
+  // WebCodecs wrote WebM for an MP4: no H.264 encoder (what the Linux desktop app's advice fixes)
+  if (choice.kind === 'webcodecs' && choice.fallback && opts.format === 'mp4') notes.add('no-h264')
   if (choice.kind === 'recorder') notes.add('recorder')
   const simplified = simplifiedEffects(plan)
   if (simplified.length) notes.add('simplified')

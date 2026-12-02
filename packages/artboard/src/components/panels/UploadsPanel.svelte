@@ -3,7 +3,8 @@
   import { Clapperboard, Film, ImageUp, Music, Trash2 } from 'lucide'
   import type { MediaElement } from '../../types'
   import { mediaAccept } from '../../media/media'
-  import { mediaFromFile, mediaTypeOf } from '../../media/import'
+  import { mediaTypeOf } from '../../media/import'
+  import { importMedia } from '../import-media'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { importImageFile, importLottieFile } from '../../export/images'
@@ -18,7 +19,7 @@
     selectedPlaceholderId,
   } from '../canvas/placeholders'
   import { getEditorConfig } from '../config'
-  import { errorToast, refuseMedia, toast } from '../overlays.svelte'
+  import { errorToast, toast } from '../overlays.svelte'
   import { isVideo } from '../../video/model'
   import type { ImportNote } from '../../export/hyperframes/read'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -114,7 +115,8 @@
         continue
       }
       if (mediaTypeOf(file)) {
-        const media = await mediaFromFile(file, editor.doc.width).catch(() => null)
+        // a file the browser cannot read is a refusal, not an error: a plain toast
+        const media = await importMedia(file, editor.doc.width)
         if (media)
           imported.push({
             id: uid(),
@@ -123,8 +125,6 @@
             addedAt: Date.now(),
             media,
           })
-        // a file the browser cannot read is a refusal, not an error: a plain toast
-        else void refuseMedia(file, mediaTypeOf(file)?.kind === 'video')
         continue
       }
       const picture = file.type.startsWith('image/') || isSvgFile(file)

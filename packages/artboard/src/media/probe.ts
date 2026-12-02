@@ -17,17 +17,16 @@ export interface MediaProbe {
   audio: boolean
 }
 
-/**
- * a media data URL's container read; null when it cannot be read as mp4 (m4a), mov, webm,
- * mp3, wav or ogg
- */
-export async function probeMedia(src: string): Promise<MediaProbe | null> {
+/** what the container of `file` says (a probe and the codecs); null when it cannot be read */
+async function readContainer(
+  file: Blob,
+): Promise<{ probe: MediaProbe; video: string | null; audio: string | null } | null> {
   let input: { dispose(): void } | null = null
   try {
     const { BlobSource, Input, MATROSKA, MP3, MP4, OGG, QTFF, WAVE, WEBM } =
       await import('../export/video/media')
     const source = new Input({
-      source: new BlobSource(await blobOf(src)),
+      source: new BlobSource(file),
       formats: [MP4, QTFF, WEBM, MATROSKA, MP3, WAVE, OGG],
     })
     input = source
@@ -38,15 +37,43 @@ export async function probeMedia(src: string): Promise<MediaProbe | null> {
     ])
     const ms = Math.round(seconds * 1000)
     return {
-      ...(ms > 0 ? { duration: ms } : {}),
-      ...(video ? { width: video.displayWidth, height: video.displayHeight } : {}),
-      audio: !!sound,
+      probe: {
+        ...(ms > 0 ? { duration: ms } : {}),
+        ...(video ? { width: video.displayWidth, height: video.displayHeight } : {}),
+        audio: !!sound,
+      },
+      video: video?.codec ?? null,
+      audio: sound?.codec ?? null,
     }
   } catch {
     return null
   } finally {
     input?.dispose()
   }
+}
+
+/**
+ * a media data URL's container read; null when it cannot be read as mp4 (m4a), mov, webm,
+ * mp3, wav or ogg
+ */
+export async function probeMedia(src: string): Promise<MediaProbe | null> {
+  try {
+    return (await readContainer(await blobOf(src)))?.probe ?? null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The codecs of a media file's first video and sound tracks, by Mediabunny's names (`avc`,
+ * `hevc`, `av1`, `vp9`, `aac`, `opus`…; null for a track it does not have or cannot name);
+ * null when the file cannot be read as mp4 (m4a), mov, webm, mp3, wav or ogg. Nothing is decoded.
+ */
+export async function probeCodecs(
+  file: Blob,
+): Promise<{ video: string | null; audio: string | null } | null> {
+  const read = await readContainer(file)
+  return read ? { video: read.video, audio: read.audio } : null
 }
 
 /** every media element of the document, groups included */

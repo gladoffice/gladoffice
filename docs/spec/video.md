@@ -2354,7 +2354,9 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   cannot play its video." (in every kind and on every path: Uploads, Elements, a drop, a
   paste, an empty frame; it would only be a grey box), and in the Linux desktop app with
   "Could not add {name}: GladOffice cannot play its video on this computer yet." and the
-  GStreamer install advice with Copy command (desktop.md, Linux media; 2026-12-02). A file
+  GStreamer install advice with Copy command when the clip is H.264 or AAC, else "…on this
+  computer." without advice (desktop.md, Linux media; 2026-12-02). A file that could not be
+  read at all says "Could not import {name}" with the error's details. A file
   of a kind Uploads does not take (an `.avi`, a document) is refused with "Could not import
   {name}", instead of being skipped silently.
   Both are refusals, not errors: a plain toast, without "Copy error details"

@@ -3368,4 +3368,6 @@ export default {
     'Could not add {name}: this browser cannot play its video.',
   'Could not add {name}: GladOffice cannot play its video on this computer yet.':
     'Could not add {name}: GladOffice cannot play its video on this computer yet.',
+  'Could not add {name}: GladOffice cannot play its video on this computer.':
+    'Could not add {name}: GladOffice cannot play its video on this computer.',
 } satisfies Record<keyof typeof en, string>

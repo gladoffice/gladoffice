@@ -23,56 +23,93 @@ export const GSTREAMER_INSTALL: Record<DistroFamily, string> = {
   suse: 'sudo zypper install gstreamer-plugins-bad',
 }
 
-/** the family of an os-release `ID` and `ID_LIKE` list (`['linuxmint', 'ubuntu', 'debian']`) */
-export function distroFamily(ids: readonly string[]): DistroFamily | null {
-  for (const id of ids) {
+/** what the app's `linux_distro` command answers (src-tauri/src/linux_webview.rs) */
+export interface LinuxDistro {
+  /** the app runs on Linux */
+  linux: boolean
+  /** os-release `ID` and `ID_LIKE`, lower case */
+  ids: string[]
+  /** os-release `VARIANT_ID` */
+  variant?: string | null
+  /** an image-based system (`/run/ostree-booted`) */
+  ostree?: boolean
+  /** the app runs from an AppImage (`$APPIMAGE`) */
+  appimage?: boolean
+}
+
+/** image-based Fedora variants, where packages are layered, not installed */
+const ATOMIC_VARIANTS = new Set(['silverblue', 'kinoite', 'sericea', 'onyx'])
+
+/**
+ * The family whose command a notice names; null for the generic advice: an unknown
+ * distribution, RHEL and CentOS (other repositories), an image-based Fedora or SteamOS (no
+ * ordinary package install).
+ */
+export function distroFamily(
+  d: Pick<LinuxDistro, 'ids'> & Partial<LinuxDistro>,
+): DistroFamily | null {
+  if (d.ostree || (d.variant && ATOMIC_VARIANTS.has(d.variant))) return null
+  // SteamOS says it is like Arch, but its system is read-only; RHEL and its rebuilds say
+  // they are like Fedora, but their repositories have other packages
+  if (d.ids.some((id) => id === 'steamos' || id === 'rhel' || id === 'centos')) return null
+  for (const id of d.ids) {
     if (id === 'debian' || id === 'ubuntu') return 'debian'
-    if (id === 'fedora' || id === 'rhel' || id === 'centos') return 'fedora'
+    if (id === 'fedora') return 'fedora'
     if (id === 'arch') return 'arch'
     if (id === 'suse' || id.startsWith('opensuse')) return 'suse'
   }
   return null
 }
 
-/** what a Linux desktop notice tells: the command to run, or null for the generic advice */
+/** what a Linux desktop notice tells */
 export interface MediaHelp {
+  /** the command to run; null for the generic advice (no promise of a command) */
   command: string | null
+  /**
+   * whether the advice brings an AAC encoder: Fedora's packages have no voaacenc, so its
+   * Opus-sound notice gets no advice (it would send the user round in a loop)
+   */
+  aac: boolean
+}
+
+/** the help for a distribution; null when it is not Linux */
+export function mediaHelpFor(d: LinuxDistro): MediaHelp | null {
+  if (!d.linux) return null
+  // an AppImage's own GStreamer may not load the distribution's plugins: no command promised
+  const family = d.appimage ? null : distroFamily(d)
+  return {
+    command: family ? GSTREAMER_INSTALL[family] : null,
+    aac: family !== 'fedora',
+  }
 }
 
 interface MediaHelpEnv {
   /** the desktop app (its shell or an editor frame), not the mobile app */
   desktop: boolean
-  userAgent: string
-  /** os-release's ids (the `linux_distro` command) */
-  distro: () => Promise<string[]>
+  /** the `linux_distro` command */
+  distro: () => Promise<LinuxDistro>
 }
 
 const defaultEnv = (): MediaHelpEnv => ({
   desktop: (isTauri() || isTauriFrame()) && !isTauriMobile(),
-  userAgent: globalThis.navigator?.userAgent ?? '',
-  distro: () => invoke<string[]>('linux_distro'),
+  distro: () => invoke<LinuxDistro>('linux_distro'),
 })
 
 let asked: Promise<MediaHelp | null> | null = null
 
 /**
- * The install help for the Linux desktop app; null anywhere else. Asked once (the given
- * `env` is the tests'); an app too old for `linux_distro` gets the generic advice.
+ * The install help for the Linux desktop app; null anywhere else, and in an app too old
+ * to answer `linux_distro`. Asked once (the given `env` is the tests').
  */
 export function linuxMediaHelp(env?: MediaHelpEnv): Promise<MediaHelp | null> {
   if (!env && asked) return asked
   const e = env ?? defaultEnv()
-  const linux = /\bLinux\b/.test(e.userAgent) && !/\bAndroid\b/.test(e.userAgent)
-  const help: Promise<MediaHelp | null> =
-    !e.desktop || !linux
-      ? Promise.resolve(null)
-      : e.distro().then(
-          (ids) => {
-            const family = distroFamily(Array.isArray(ids) ? ids : [])
-            return { command: family ? GSTREAMER_INSTALL[family] : null }
-          },
-          () => ({ command: null }),
-        )
+  const help: Promise<MediaHelp | null> = !e.desktop
+    ? Promise.resolve(null)
+    : e.distro().then(
+        (d) => (d && typeof d === 'object' && Array.isArray(d.ids) ? mediaHelpFor(d) : null),
+        () => null,
+      )
   if (!env) asked = help
   return help
 }
