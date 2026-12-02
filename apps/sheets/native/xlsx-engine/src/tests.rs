@@ -2384,8 +2384,12 @@ fn oversized_shared_strings_are_cut_to_excels_cell_limit() {
     let plain = format!("{}\u{1F600}tail", "a".repeat(32_766));
     let first_run = "r".repeat(30_000);
     let second_run = "s".repeat(10_000);
+    // One unit of room is left for a two-unit character: the run it would start is
+    // dropped, not kept empty, and nothing after it is kept.
+    let edge_run = "a".repeat(32_766);
+    let emoji = "\u{1F600}";
     let shared = format!(
-        r#"<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="3" uniqueCount="3"><si><t>{plain}</t></si><si><r><rPr><b/></rPr><t>{first_run}</t></r><r><t>{second_run}</t></r><r><t>gone</t></r></si><si><t>short</t></si></sst>"#
+        r#"<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="4" uniqueCount="4"><si><t>{plain}</t></si><si><r><rPr><b/></rPr><t>{first_run}</t></r><r><t>{second_run}</t></r><r><t>gone</t></r></si><si><t>short</t></si><si><r><rPr><b/></rPr><t>{edge_run}</t></r><r><t>{emoji}</t></r><r><t>b</t></r></si></sst>"#
     );
     let (_dir, path) = open_fixture(&[
         (
@@ -2399,7 +2403,7 @@ fn oversized_shared_strings_are_cut_to_excels_cell_limit() {
         ("xl/sharedStrings.xml", &shared),
         (
             "xl/worksheets/sheet1.xml",
-            r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c></row></sheetData></worksheet>"#,
+            r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c><c r="D1" t="s"><v>3</v></c></row></sheetData></worksheet>"#,
         ),
     ]);
     let mut sessions = WorkbookSessions::new();
@@ -2409,7 +2413,7 @@ fn oversized_shared_strings_are_cut_to_excels_cell_limit() {
         start_row: 0,
         end_row: 0,
         start_column: 0,
-        end_column: 2,
+        end_column: 3,
     };
     let result = loop {
         let result = sessions
@@ -2432,6 +2436,11 @@ fn oversized_shared_strings_are_cut_to_excels_cell_limit() {
     assert!(runs[0].bold);
     assert_eq!(runs[0].text, first_run);
     assert_eq!(runs[1].text, "s".repeat(2_767));
+    assert_eq!(text(3), edge_run);
+    let edge_runs = result.cells[3].rich.as_ref().unwrap();
+    assert_eq!(edge_runs.len(), 1);
+    assert!(edge_runs[0].bold);
+    assert_eq!(edge_runs[0].text, edge_run);
 }
 
 /// A tableStyleInfo without a name is Excel's style "None": no palette.
