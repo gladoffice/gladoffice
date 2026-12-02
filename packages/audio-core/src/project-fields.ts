@@ -25,7 +25,15 @@ export const PROJECT_FIELDS = [
   'extensions',
 ] as const
 export const META_FIELDS = ['title', 'artist', 'album', 'date', 'comment'] as const
-export const SOURCE_FIELDS = ['file', 'rate', 'channels', 'frames', 'name', 'origin'] as const
+export const SOURCE_FIELDS = [
+  'file',
+  'rate',
+  'channels',
+  'frames',
+  'name',
+  'origin',
+  'extensions',
+] as const
 export const TRACK_FIELDS = [
   'id',
   'name',
@@ -51,7 +59,7 @@ export const CLIP_FIELDS = [
 ] as const
 export const FADE_FIELDS = ['length', 'curve'] as const
 export const DUCKING_FIELDS = ['amount', 'attack', 'release'] as const
-export const LABEL_FIELDS = ['id', 'at', 'end', 'text'] as const
+export const LABEL_FIELDS = ['id', 'at', 'end', 'text', 'extensions'] as const
 
 /** a track's colours this version knows (a growing list: docs/format/README.md) */
 export const COLOURS = [
@@ -72,6 +80,12 @@ export const GROWING_NAME = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/
 /** a media entry: the first 16 hex digits of the SHA-256 of its bytes and its extension */
 export const MEDIA_FILE = /^media\/([0-9a-f]{16})\.(wav|flac|mp3|m4a|aac|ogg|opus|weba)$/
 
+/**
+ * a media entry of a newer minor: any extension of letters and digits (Versions and
+ * extensions); a source whose extension this version does not know plays as silence
+ */
+export const NEWER_MEDIA_FILE = /^media\/([0-9a-f]{16})\.([a-z0-9]{1,10})$/
+
 /** the media type of each extension (Media) */
 export const MEDIA_TYPES = {
   wav: 'audio/wav',
@@ -88,7 +102,11 @@ export type MediaExt = keyof typeof MEDIA_TYPES
 /** the limits (Limits, Security) */
 export const LIMITS = {
   entries: 20_000,
-  entryBytes: 1024 ** 3,
+  /**
+   * bytes of one entry: the whole package (a ZIP is one buffer for fflate and the browser), so
+   * a 2 GiB 16-bit WAV, which decodes to the 4 GiB of `decodedBytes`, fits; ZIP32-safe
+   */
+  entryBytes: 2 * 1024 ** 3,
   totalBytes: 2 * 1024 ** 3,
   jsonBytes: 64 * 1024 ** 2,
   depth: 32,
@@ -100,6 +118,8 @@ export const LIMITS = {
   decodedBytes: 4 * 1024 ** 3,
   /** frames of one source */
   frames: 2 ** 31 - 1,
+  /** the timeline: a clip or label ends within 24 hours at the project rate */
+  timelineSeconds: 86_400,
   rate: [3_000, 768_000],
   channels: 8,
   trackVolume: 4,

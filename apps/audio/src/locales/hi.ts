@@ -148,4 +148,13 @@ export default {
     '{count, plural, one {लेबल वाला # हिस्सा निर्यात किया गया।} other {लेबल वाले # हिस्से निर्यात किए गए।}}',
   labelsNotKept:
     'लेबल सिर्फ़ WAV फ़ाइलों में सुरक्षित रहते हैं। यह फ़ाइल बिना लेबल के सहेजी गई है।',
+  // English until translated (docs/spec/audio.md, Project file)
+  projectUnusedSources:
+    '{count, plural, one {# sound in the project is played by no clip; it is left out at the next save.} other {# sounds in the project are played by no clip; they are left out at the next save.}}',
+  projectUnknownEntries:
+    '{count, plural, one {# file in the project is not part of it; it is left out at the next save.} other {# files in the project are not part of it; they are left out at the next save.}}',
+  projectSourceLength:
+    '{count, plural, one {# sound decoded to another length than the project says; it was fitted.} other {# sounds decoded to another length than the project says; they were fitted.}}',
+  projectUnplayable:
+    '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
 } satisfies Record<keyof typeof en, string>

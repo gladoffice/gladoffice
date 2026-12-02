@@ -18,7 +18,13 @@ import {
   statSync,
 } from 'node:fs'
 import { basename, dirname, extname, join, sep } from 'node:path'
-import { keepLineEnds } from '@gladoffice/platform/package-folder'
+import {
+  GLADAUDIO_MEDIA,
+  isFolderJunk,
+  keepLineEnds,
+  packageMimetype,
+} from '@gladoffice/platform/package-folder'
+import { GLADAUDIO_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { assertNotOpen } from './open-files'
 import { readInput, realizedPath, writeChecked, writeOutput } from './fs'
 import { CliError, EXIT } from './result'
@@ -31,6 +37,8 @@ type PackageEntries = Map<string, Uint8Array>
 const MAX_ENTRIES = 10_000
 
 const hidden = (name: string) => name.startsWith('.')
+/** a name the folder reader skips and a save never removes: a dot-file, a system file */
+const skipped = (name: string) => hidden(name) || isFolderJunk(name)
 
 /** A safe relative entry path: no empty, dot, `..` or absolute segment. */
 function assertEntryPath(name: string): void {
@@ -44,7 +52,7 @@ function assertEntryPath(name: string): void {
 /** Every regular file under `dir` (dot-entries and links left out), by its relative path. */
 function walk(dir: string, prefix: string, found: string[]): void {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (hidden(entry.name)) continue
+    if (skipped(entry.name)) continue
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name
     if (entry.isDirectory()) walk(join(dir, entry.name), rel, found)
     else if (entry.isFile()) found.push(rel)
@@ -82,7 +90,8 @@ function pruneEmpty(dir: string, root: string): void {
 /**
  * Write `entries` as the folder `dir`: a file whose bytes are unchanged is not touched,
  * a new or changed one is replaced atomically, and a file the package no longer has is
- * removed (dot-entries stay). Refused while a GladOffice tab has the folder open.
+ * removed (dot-entries and system files stay; of an audio project only the sounds of the
+ * shape it writes go, docs/format/gladaudio.md). Refused while a GladOffice tab has the folder open.
  * Returns the paths written and removed.
  */
 export async function writePackageFolder(
@@ -110,8 +119,9 @@ export async function writePackageFolder(
     writeOutput(path, out)
     written.push(name)
   }
+  const audio = packageMimetype(entries) === GLADAUDIO_MIMETYPE
   for (const name of old.keys()) {
-    if (entries.has(name)) continue
+    if (entries.has(name) || (audio && !GLADAUDIO_MEDIA.test(name))) continue
     const path = join(dir, ...name.split('/'))
     rmSync(path, { force: true })
     pruneEmpty(dirname(path), dir)

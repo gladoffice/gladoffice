@@ -4,7 +4,9 @@
  * whose first entry is a stored `mimetype` (`.gladdoc`, `.glad`) as the files of a folder,
  * and back. The editor never sees a folder: the platform packs one into the ZIP form when
  * it opens it and unpacks the bytes it saves. A save writes only the entries that changed
- * and removes the ones the document no longer has, never a dot-file or dot-folder (`.git`).
+ * and removes the ones the document no longer has, never a dot-file or dot-folder (`.git`)
+ * or a file the system leaves (`Thumbs.db`, `desktop.ini`); an audio project's save removes
+ * only the sounds it wrote (docs/format/gladaudio.md, The package).
  */
 import { zipSync, type Zippable } from 'fflate'
 import { PlatformError } from './errors'
@@ -63,6 +65,15 @@ export function fsaDirectory(handle: DirectoryHandleLike): PackageDirectory {
 }
 
 const isDotName = (name: string) => name.startsWith('.')
+
+/** a file an operating system leaves in folders (the dot-files aside): never an entry */
+export const isFolderJunk = (name: string) => /^(?:thumbs\.db|desktop\.ini|icon\r)$/i.test(name)
+
+/** a name a folder reader skips and a save never removes */
+const isSkipped = (name: string) => isDotName(name) || isFolderJunk(name)
+
+/** an audio project's sound, as this version writes it (MEDIA_FILE of audio-core's tables) */
+export const GLADAUDIO_MEDIA = /^media\/[0-9a-f]{16}\.(?:wav|flac|mp3|m4a|aac|ogg|opus|weba)$/
 const MTIME = new Date(1980, 0, 1)
 /** compressed already: stored, not deflated */
 const STORED =
@@ -70,12 +81,12 @@ const STORED =
 /** the limits a package is read within (docs/spec/quality.md, Malformed files) */
 const LIMITS = { entry: 1024 ** 3, total: 2 * 1024 ** 3, count: 20_000 }
 
-/** Every file below the folder by its `/` path, dot-files and dot-folders skipped. */
+/** Every file below the folder by its `/` path, dot-files, dot-folders and system files skipped. */
 export async function readPackageFolder(dir: PackageDirectory): Promise<PackageFiles> {
   const files: PackageFiles = new Map()
   const walk = async (folder: PackageDirectory, prefix: string) => {
     for (const entry of await folder.list()) {
-      if (isDotName(entry.name)) continue
+      if (isSkipped(entry.name)) continue
       if (entry.kind === 'directory')
         await walk(await folder.directory(entry.name), `${prefix}${entry.name}/`)
       else files.set(prefix + entry.name, await folder.read(entry.name))
@@ -129,8 +140,9 @@ export function keepLineEnds(
 
 /**
  * Write the entries into the folder: only those whose bytes differ from what is there; then
- * remove the files (and the folders left empty) that are not entries, never a dot-file or
- * dot-folder. Returns the paths written and removed, and every entry as the folder holds it
+ * remove the files (and the folders left empty) that are not entries, never a dot-file,
+ * dot-folder or system file, and of an audio project only the sounds of the shape it writes.
+ * Returns the paths written and removed, and every entry as the folder holds it
  * now (its kept line ends included: what a git folder commits).
  */
 export async function writePackageFolder(
@@ -140,6 +152,8 @@ export async function writePackageFolder(
   const written: string[] = []
   const removed: string[] = []
   const entries: PackageFiles = new Map()
+  const audio = packageMimetype(files) === GLADAUDIO_MIMETYPE
+  const removable = (path: string) => !audio || GLADAUDIO_MEDIA.test(path)
   const keep = new Set<string>()
   for (const path of files.keys()) {
     const parts = path.split('/')
@@ -185,22 +199,30 @@ export async function writePackageFolder(
       await walk(await folder.directory(name, true), `${prefix}${name}/`)
       empty = false
     }
+    let kept = false
     for (const [name, kind] of present) {
-      if (isDotName(name)) {
-        empty = false
+      if (isSkipped(name)) {
+        kept = true
         continue
       }
       const path = prefix + name
       if (kind === 'file' ? files.has(path) : subfolders.has(name)) continue
+      if (kind === 'file' && !removable(path)) {
+        kept = true
+        continue
+      }
       if (kind === 'directory') {
         // a folder the document no longer uses: its entries go, its dot-files stay
         const inner = await folder.directory(name)
-        if (!(await walk(inner, `${path}/`))) continue
+        if (!(await walk(inner, `${path}/`))) {
+          kept = true
+          continue
+        }
       }
       await folder.remove(name)
       removed.push(path)
     }
-    return empty && ![...present.keys()].some(isDotName)
+    return empty && !kept
   }
   await walk(dir, '')
   return { written, removed, entries }

@@ -5,10 +5,13 @@
  * here and every other source in the local browser; written back in its own form; packed and
  * unpacked. Loaded only when a command meets a project.
  */
-import { basename } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { basename, join } from 'node:path'
+import { unzipSync } from 'fflate'
 import type { AudioDoc } from '@gladoffice/audio-core'
 import {
   decodeProject,
+  isNewerProject,
   packProject,
   ProjectError,
   readProject,
@@ -21,9 +24,9 @@ import {
   type SourceDecoder,
 } from '@gladoffice/audio-core/project'
 import { readInput } from '../fs'
-import { readPackageFolder, writePackage } from '../package-folder'
+import { readOnlyPackage, readPackageFolder, writePackage } from '../package-folder'
 import { BROWSER_INSTALL_HINT, CliError, EXIT, unavailable } from '../result'
-import type { PackageForm } from '../sniff'
+import { packageForm, type PackageForm } from '../sniff'
 import { findBrowser } from './diagrams'
 
 interface OpenedProject {
@@ -72,6 +75,28 @@ export async function projectEntries(path: string, form: PackageForm): Promise<P
   } catch (err) {
     throw projectError(err, path) ?? err
   }
+}
+
+/**
+ * Refuse to write over a project of a newer version at `abs`, even with --force: this
+ * version would lose what it does not know (docs/format/gladaudio.md, Versions and
+ * extensions). Only its `project.json` is read.
+ */
+export function refuseNewerTarget(abs: string): void {
+  const form = packageForm(abs, 'gladaudio')
+  if (!form) return
+  let json: Uint8Array | undefined
+  try {
+    json =
+      form === 'folder'
+        ? readFileSync(join(abs, 'project.json'))
+        : unzipSync(readInput(abs), {
+            filter: (file) => file.name === 'project.json' && file.originalSize <= 64 << 20,
+          })['project.json']
+  } catch {
+    return
+  }
+  if (json && isNewerProject(new TextDecoder().decode(json))) throw readOnlyPackage(abs)
 }
 
 /** a decoder of the sources Node cannot read, when a browser is there */

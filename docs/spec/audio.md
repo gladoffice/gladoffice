@@ -131,9 +131,14 @@ label and sound of the document, the sounds kept as the bytes they were imported
   does: WAV and FLAC with audio-core's readers, the rest with the browser's decoder. A
   refused project shows "X is empty or damaged." (the reader's detail in the error's
   `cause`); a newer major the
-  shell's newer-file panel; a newer minor opens and is read-only until Save As
-  (`EditorContext.onSaveAsFirst`, and the shell's newer-minor strip through
-  `onImportReport({ newer })`).
+  shell's newer-file panel; a newer minor opens and is read-only until Save As: no edit is
+  possible, from the toolbar, the keyboard or the agent (`AudioDoc.readOnly`; its ops are
+  refused), a recovery copy is the file itself (`EditorContext.onSaveAsFirst`, and the
+  shell's newer-minor strip through `onImportReport({ newer })`). What the reader found (a
+  sound no clip plays, a file that is not part of the project, a sound of another length, a
+  newer minor's sound this version cannot play) shows in the status line once the project is
+  open, one sentence a kind with its count. A project larger than 32 MiB shows "Decoding…"
+  and Cancel while its sounds are checked against their names.
 - **Save and Save As.** Save on a project writes the project (`.gladaudio`, in its own form,
   file or folder). Save As lists "GladOffice Audio Project (.gladaudio)" and, where folders
   are written, "GladOffice Audio Project Folder (.gladaudio)" (`gladaudio`,

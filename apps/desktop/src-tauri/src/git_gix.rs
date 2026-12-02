@@ -49,6 +49,34 @@ pub const GITATTRIBUTES: &str = "\
 **/*.gladaudio/mimetype -text
 ";
 
+/// The commit that adds the lines of a later format to a `.gitattributes` GladOffice wrote.
+pub const ATTRIBUTES_UPDATED: &str = "Update file settings";
+
+/// The lines of `GITATTRIBUTES` a repository's own `.gitattributes` lacks, added and committed
+/// alone before a save's commit (docs/spec/git-folder.md): only when GladOffice wrote that file
+/// (it holds the first line of `GITATTRIBUTES`), so a user's own settings are never changed.
+fn update_attributes(repo: &gix::Repository) -> Result<(), String> {
+    let Some(root) = repo.workdir() else { return Ok(()) };
+    let path = root.join(".gitattributes");
+    let Ok(text) = std::fs::read_to_string(&path) else { return Ok(()) };
+    let ours = GITATTRIBUTES.lines().next().is_some_and(|first| text.lines().any(|line| line == first));
+    let missing: Vec<&str> = GITATTRIBUTES.lines().filter(|line| !text.lines().any(|have| have == *line)).collect();
+    if !ours || missing.is_empty() {
+        return Ok(());
+    }
+    let mut updated = text.clone();
+    if !updated.is_empty() && !updated.ends_with('\n') {
+        updated.push('\n');
+    }
+    for line in missing {
+        updated.push_str(line);
+        updated.push('\n');
+    }
+    std::fs::write(&path, updated).map_err(err)?;
+    commit_path(repo, &path, ".gitattributes", ATTRIBUTES_UPDATED, None)?;
+    Ok(())
+}
+
 pub struct Gix;
 
 fn err(error: impl std::fmt::Display) -> String {
@@ -584,6 +612,9 @@ impl GitStore for Gix {
 
     fn commit(&self, document: &Path, message: &str, given: Option<&Files>) -> Result<Option<String>, String> {
         let (repo, rel) = open(document)?;
+        if rel != ".gitattributes" {
+            update_attributes(&repo)?;
+        }
         commit_path(&repo, document, &rel, message, given)
     }
 

@@ -9,8 +9,8 @@
 import type { Channels } from './model'
 
 export interface SourceMedia {
-  /** the file's bytes, as they were given */
-  readonly bytes: Uint8Array
+  /** the file's bytes, as they were given (after a save, a view into the saved file) */
+  bytes: Uint8Array
   /** the rate, channel count and frames its decoder gave, before conversion to the project */
   readonly rate: number
   readonly channels: number
@@ -19,6 +19,8 @@ export interface SourceMedia {
   readonly name?: string
   /** `import` (absent), `recording`, `render` or a later name */
   readonly origin?: string
+  /** data of the project's own kept verbatim (a source's `extensions`) */
+  readonly extensions?: Record<string, unknown>
   /** its entry, `media/<16 hex>.<ext>`, once known */
   file?: string
 }

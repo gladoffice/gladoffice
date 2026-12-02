@@ -145,4 +145,13 @@ export default {
   exportLabels: '레이블 구간 내보내기',
   labelsExported: '레이블 구간 {count, plural, other {#개}}를 내보냈습니다.',
   labelsNotKept: '레이블은 WAV 파일에서만 유지됩니다. 이 파일은 레이블 없이 저장했습니다.',
+  // English until translated (docs/spec/audio.md, Project file)
+  projectUnusedSources:
+    '{count, plural, one {# sound in the project is played by no clip; it is left out at the next save.} other {# sounds in the project are played by no clip; they are left out at the next save.}}',
+  projectUnknownEntries:
+    '{count, plural, one {# file in the project is not part of it; it is left out at the next save.} other {# files in the project are not part of it; they are left out at the next save.}}',
+  projectSourceLength:
+    '{count, plural, one {# sound decoded to another length than the project says; it was fitted.} other {# sounds decoded to another length than the project says; they were fitted.}}',
+  projectUnplayable:
+    '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
 } satisfies Record<keyof typeof en, string>

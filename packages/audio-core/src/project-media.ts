@@ -5,6 +5,7 @@
  * decoding), and the bytes of a render source: a 24-bit FLAC, or a float WAV when a sample
  * lies beyond ±1. DOM-free.
  */
+import { sha256Hex } from '@gladoffice/platform/sha256'
 import { streamInfo } from './flac-decode'
 import type { Channels } from './model'
 import type { MediaExt } from './project-fields'
@@ -49,18 +50,83 @@ function writeFloatWav(channels: Channels, sampleRate: number): Uint8Array {
 
 const tag = (b: Uint8Array, at: number, n = 4) => String.fromCharCode(...b.subarray(at, at + n))
 
+/** the bytes after an ID3v2 tag (which MP3, and some FLAC and AAC files, start with) */
+function afterId3(b: Uint8Array): Uint8Array {
+  if (tag(b, 0, 3) !== 'ID3' || b.length < 10) return b
+  const size =
+    ((b[6]! & 0x7f) << 21) | ((b[7]! & 0x7f) << 14) | ((b[8]! & 0x7f) << 7) | (b[9]! & 0x7f)
+  const footer = b[5]! & 0x10 ? 10 : 0
+  return b.subarray(Math.min(b.length, 10 + size + footer))
+}
+
 /** the extension a sound file's bytes are, by its first bytes, or undefined */
 export function mediaExtOf(b: Uint8Array): MediaExt | undefined {
   if (b.length < 12) return undefined
   if (isWav(b)) return 'wav'
   const head = tag(b, 0)
-  if (head === 'fLaC') return 'flac'
   if (head === 'OggS') return tag(b, 28, 8) === 'OpusHead' ? 'opus' : 'ogg'
   if (tag(b, 4) === 'ftyp') return 'm4a'
   if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return 'weba'
-  if (tag(b, 0, 3) === 'ID3') return 'mp3'
-  if (b[0] === 0xff && (b[1]! & 0xe0) === 0xe0) return (b[1]! & 0x06) === 0 ? 'aac' : 'mp3'
+  // an ID3 tag says nothing of the format behind it
+  const body = afterId3(b)
+  if (tag(body, 0) === 'fLaC') return 'flac'
+  if (body[0] === 0xff && (body[1]! & 0xe0) === 0xe0) return (body[1]! & 0x06) === 0 ? 'aac' : 'mp3'
+  if (body !== b) return 'mp3'
   return undefined
+}
+
+const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0))
+const VIDE = ascii('vide')
+const HDLR = ascii('hdlr')
+const MATROSKA = ascii('matroska')
+const V_CODEC = ascii('V_')
+
+/** where `needle` first occurs in `b`, from `from`, or -1 */
+function find(b: Uint8Array, needle: number[], from = 0, to = b.length): number {
+  outer: for (let i = from; i + needle.length <= to; i++) {
+    for (let k = 0; k < needle.length; k++) if (b[i + k] !== needle[k]) continue outer
+    return i
+  }
+  return -1
+}
+
+/**
+ * A video file (docs/format/gladaudio.md, Media): an MP4 or QuickTime file with a video
+ * track (a `hdlr` of type `vide`), a Matroska file, or a WebM with a video codec. A project
+ * stores only the sound of one, as a render source.
+ */
+export function isVideoBytes(b: Uint8Array): boolean {
+  if (tag(b, 4) === 'ftyp') {
+    // the movie box is at the start or at the end of the file: 4 MiB of each are looked at
+    const span = 4 << 20
+    const parts = b.length <= 2 * span ? [b] : [b.subarray(0, span), b.subarray(b.length - span)]
+    for (const part of parts)
+      for (let at = find(part, HDLR); at >= 0; at = find(part, HDLR, at + 4))
+        if (VIDE.every((c, k) => part[at + 12 + k] === c)) return true
+    return false
+  }
+  if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) {
+    const head = Math.min(b.length, 64)
+    if (find(b, MATROSKA, 0, head) >= 0) return true
+    // a WebM's track entries name their codec (CodecID, element 0x86): V_VP8, V_VP9, V_AV1…
+    const end = Math.min(b.length, 1 << 20)
+    for (let at = find(b, V_CODEC, 2, end); at >= 0; at = find(b, V_CODEC, at + 1, end))
+      if (b[at - 2] === 0x86 && b[at - 1]! & 0x80) return true
+  }
+  return false
+}
+
+/**
+ * The first 16 hex digits of a sound's SHA-256, its entry name: Web Crypto, which hashes off
+ * the page's thread, where there is one; else the shared pure-JS hash.
+ */
+export async function mediaHash(bytes: Uint8Array): Promise<string> {
+  const subtle = globalThis.crypto?.subtle
+  if (!subtle) return sha256Hex(bytes).slice(0, 16)
+  const digest = new Uint8Array(await subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>))
+  let hex = ''
+  for (let i = 0; i < 8; i++) hex += digest[i]!.toString(16).padStart(2, '0')
+  return hex
 }
 
 /** an entry's extension and the bytes agree (`ogg` and `opus` are both Ogg) */
@@ -70,8 +136,14 @@ export function extensionAgrees(ext: string, bytes: Uint8Array): boolean {
   return sniffed === ext
 }
 
-/** the frames and channels a WAV or FLAC header promises, or undefined for other formats */
-export function headerFrames(b: Uint8Array): { frames: number; channels: number } | undefined {
+/**
+ * The frames and channels a WAV or FLAC header promises, or undefined for other formats; for
+ * a WAV also whether audio-core's reader (`readWav`) takes its encoding (PCM of 8 to 32 bits,
+ * 32 or 64-bit float), read from the header alone.
+ */
+export function headerFrames(
+  b: Uint8Array,
+): { frames: number; channels: number; readable?: boolean } | undefined {
   if (tag(b, 0) === 'fLaC') {
     const info = streamInfo(b)
     return { frames: info.total, channels: info.channels }
@@ -80,19 +152,33 @@ export function headerFrames(b: Uint8Array): { frames: number; channels: number 
   const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
   let channels = 0
   let align = 0
+  let format = 0
+  let bits = 0
   for (let at = 12; at + 8 <= b.length;) {
     const size = view.getUint32(at + 4, true)
-    if (tag(b, at) === 'fmt ' && at + 22 <= b.length) {
+    if (tag(b, at) === 'fmt ' && at + 24 <= b.length) {
+      format = view.getUint16(at + 8, true)
       channels = view.getUint16(at + 10, true)
       align = view.getUint16(at + 20, true)
-    } else if (tag(b, at) === 'data')
+      bits = view.getUint16(at + 22, true)
+      if (format === 0xfffe && size >= 40 && at + 34 <= b.length)
+        format = view.getUint16(at + 32, true)
+    } else if (tag(b, at) === 'data') {
+      const width = bits / 8
+      const readable =
+        (format === 1 || (format === 3 && (bits === 32 || bits === 64))) &&
+        [1, 2, 3, 4, 8].includes(width) &&
+        channels > 0 &&
+        align >= width * channels
       return {
         frames: align ? Math.floor(Math.min(size, b.length - at - 8) / align) : 0,
         channels,
+        readable,
       }
+    }
     at += 8 + size + (size % 2)
   }
-  return { frames: 0, channels }
+  return { frames: 0, channels, readable: false }
 }
 
 /** a render source's file: 24-bit FLAC, or 32-bit float WAV when a sample passes ±1 */

@@ -277,6 +277,14 @@ One line each; the details are in the spec named, and the open questions are in
   the owner has approved are listed in [assets-sources.md](assets-sources.md), and
   `bun run check:asset-sources` fails for a music, sound or picture record that names another.
 
+- 2026-12-02 (the coordinator, after the `.gladaudio` format review): the version is read
+  first and a newer minor's unknown entries, extensions, source shapes and values are
+  tolerated, the project read-only with no edit possible; one limits table for the reader and
+  the writer, 2 GiB an entry, a 24-hour timeline, the decoded size at the project's rate and
+  channels; `extensions` on sources and labels; a sound kept only when it reads back the same,
+  a video never; reader warnings shown on open; folder saves keep files they did not write;
+  existing git folders get new `.gitattributes` lines (docs/format/gladaudio.md).
+
 ### Decided by the agent (change if you disagree)
 
 - **Package manager.** Bun workspaces (`bun.lock`; user decision, 2026-10-11; npm before

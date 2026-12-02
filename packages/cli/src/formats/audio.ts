@@ -4,13 +4,13 @@ import { basename, extname } from 'node:path'
 import {
   AudioDoc,
   isWav,
-  keepSourceMedia,
   mix,
   readWav,
   remap,
   resample,
   type Channels,
 } from '@gladoffice/audio-core'
+import { keepImported } from '@gladoffice/audio-core/source-keep'
 import { isGladaudioPackage } from '@gladoffice/platform/zip-head'
 import { encodeAudio } from '@gladoffice/audio-core/encoders/encode'
 import { readFlac } from '@gladoffice/audio-core/flac-decode'
@@ -57,7 +57,7 @@ export interface OpenedAudio {
 }
 
 /** the sound of a video is a render source, never the video (docs/format/gladaudio.md, Media) */
-const VIDEO = /\.(?:mp4|m4v|mov|webm)$/i
+const VIDEO = /\.(?:mp4|m4v|mov|webm|mkv)$/i
 
 /**
  * Note a decoded file's bytes by the channels its clips hold, so a project saved from it
@@ -70,7 +70,8 @@ function noted(
   decoded: { channels: Channels; sampleRate: number },
 ): Channels {
   if (VIDEO.test(file)) return channels
-  return keepSourceMedia(channels, {
+  // kept only when the project reader takes the bytes back the same, never a video's
+  return keepImported(channels, {
     bytes,
     rate: decoded.sampleRate,
     channels: decoded.channels.length,

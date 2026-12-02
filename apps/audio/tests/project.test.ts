@@ -97,7 +97,7 @@ describe('the audio project file', () => {
     expect(again.name).toBe('session.gladaudio')
   })
 
-  it('a newer-minor project is read-only until Save As', async () => {
+  it('a newer-minor project is read-only until Save As: no edit, by hand or by the agent', async () => {
     const file = await projectFile()
     const entries = unzipSync(file.bytes)
     const json = JSON.parse(strFromU8(entries['project.json']!))
@@ -133,15 +133,45 @@ describe('the audio project file', () => {
       items: [],
       newer: { schema: 1, minor: 4 },
     })
-    // a recovery copy never writes over it
+    // no edit takes (the agent's ops go through the same document: audio-core's tests)
     click('toolbar.addTrack')
+    await vi.waitFor(() => expect(ui.host.textContent).toContain('read-only'))
+    expect(ui.host.querySelectorAll('.au-track')).toHaveLength(2)
+    expect(ui.handle.undo?.()).toBe(false)
+    // a recovery copy is the file itself
     expect((await ui.handle.save({ background: true })).bytes).toBe(bytes)
     // Save As writes this version's project, editable from then on
     const copy = await ui.handle.save({ format: 'gladaudio' })
     ui.handle.saved?.(copy)
+    click('toolbar.addTrack')
+    await vi.waitFor(() => expect(ui.host.querySelectorAll('.au-track')).toHaveLength(3))
     const pkg = await readProject(copy.bytes)
     expect(pkg.newer).toBe(false)
     expect(strFromU8(unzipSync(copy.bytes)['project.json']!)).not.toContain('tempo')
+  })
+
+  it("a project's reader warnings show when it opens", async () => {
+    const file = await projectFile()
+    const entries = unzipSync(file.bytes)
+    const json = JSON.parse(strFromU8(entries['project.json']!))
+    // the music's clip dropped: its source is played by nothing
+    json.tracks[1].clips = []
+    const stray = 'media/0000000000000000.wav'
+    const bytes = zipSync({
+      mimetype: [entries.mimetype!, { level: 0 }],
+      ...Object.fromEntries(
+        Object.entries(entries)
+          .filter(([n]) => n !== 'mimetype' && n !== 'project.json')
+          .map(([n, b]) => [n, [b, { level: 0 }] as const]),
+      ),
+      [stray]: [new Uint8Array(16), { level: 0 }],
+      'project.json': strToU8(JSON.stringify(json)),
+    })
+    await open({ ...file, bytes })
+    await vi.waitFor(() =>
+      expect(ui.host.textContent).toContain('1 sound in the project is played by no clip'),
+    )
+    expect(ui.host.textContent).toContain('1 file in the project is not part of it')
   })
 
   it('Save As .gladaudio from an opened sound file makes the project the document', async () => {

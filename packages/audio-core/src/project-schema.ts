@@ -53,6 +53,7 @@ export function gladaudioSchema(id: string): Record<string, unknown> {
       frames: { type: 'integer', minimum: 0, maximum: LIMITS.frames },
       name: text(LIMITS.text),
       origin: NAME,
+      extensions: { type: 'object' },
     },
     ['file', 'rate', 'channels', 'frames'],
   )
@@ -96,11 +97,11 @@ export function gladaudioSchema(id: string): Record<string, unknown> {
     },
     ['id', 'name', 'clips'],
   )
-  const label = object(LABEL_FIELDS, { id: ID, at: FRAMES, end: FRAMES, text: text(LIMITS.text) }, [
-    'id',
-    'at',
-    'text',
-  ])
+  const label = object(
+    LABEL_FIELDS,
+    { id: ID, at: FRAMES, end: FRAMES, text: text(LIMITS.text), extensions: { type: 'object' } },
+    ['id', 'at', 'text'],
+  )
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     $id: id,

@@ -35,7 +35,14 @@ import {
   reverse,
 } from './effects'
 import { mix } from './mix'
-import { AudioDoc, type Channels, type Clipboard, isSilent, type TrackPatch } from './model'
+import {
+  AudioDoc,
+  type Channels,
+  type Clipboard,
+  isSilent,
+  READ_ONLY,
+  type TrackPatch,
+} from './model'
 import { applyLabelOp, isLabelOp } from './ops-labels'
 import { isSoundOp, type SoundGuide, soundNote } from './ops-sound'
 import { isLazyEffect, LAZY_EFFECTS, type LazyEffectName, type RangeEffect } from './ops-effects'
@@ -765,6 +772,7 @@ export function applyAudioOpsSync(
   modules: AudioOpModules = {},
 ): AudioOpsResult {
   const rawOps = canonicalAudioOps(ops)
+  if (doc.readOnly) return readOnly(rawOps)
   const scratch = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, doc.labels)
   const selection = env.selection ?? { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
   const state: State = {
@@ -805,6 +813,16 @@ export function applyAudioOpsSync(
   }
 }
 
+/** a batch on a read-only document (a newer minor's project): refused at its first op */
+const readOnly = (ops: readonly unknown[]): AudioOpsResult => ({
+  failure: {
+    index: 0,
+    op: String((ops[0] as { op?: unknown } | undefined)?.op ?? '?'),
+    error: READ_ONLY,
+    reason: 'op_rejected',
+  },
+})
+
 const lengthNote = (from: number, to: number) => ({
   from,
   to,
@@ -818,6 +836,7 @@ export async function applyAudioOps(
   env: AudioOpEnv = {},
 ): Promise<AudioOpsResult> {
   const rawOps = canonicalAudioOps(given)
+  if (doc.readOnly) return readOnly(rawOps)
   if (!rawOps.length)
     return {
       failure: { index: 0, op: '?', error: 'ops: give at least one op', reason: 'op_rejected' },

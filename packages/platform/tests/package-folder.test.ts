@@ -110,6 +110,44 @@ describe('package folders', () => {
     expect([...(await readPackageFolder(dir)).keys()].sort()).toEqual([...second.keys()].sort())
   })
 
+  it('a system file in a folder (Thumbs.db, desktop.ini) is not an entry, and a save never removes it', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, files({ mimetype: DOC, 'body.gdt': 'x\n' }))
+    await dir.write('Thumbs.db', strToU8('thumbs'))
+    await dir.write('desktop.ini', strToU8('[x]'))
+    await dir.write('.DS_Store', strToU8('ds'))
+    expect([...(await readPackageFolder(dir)).keys()].sort()).toEqual(['body.gdt', 'mimetype'])
+    const result = await writePackageFolder(dir, files({ mimetype: DOC, 'body.gdt': 'y\n' }))
+    expect(result.removed).toEqual([])
+    expect([...dir.entries.keys()].sort()).toEqual(
+      ['.DS_Store', 'Thumbs.db', 'body.gdt', 'desktop.ini', 'mimetype'].sort(),
+    )
+  })
+
+  it('an audio project folder save removes only the sounds it wrote and keeps every other file', async () => {
+    const AUDIO = 'application/vnd.gladoffice.audio+zip'
+    const dir = new MemoryDirectory()
+    await writePackageFolder(
+      dir,
+      files({
+        mimetype: AUDIO,
+        'project.json': '{}',
+        'media/0123456789abcdef.wav': 'a',
+        'media/fedcba9876543210.flac': 'b',
+      }),
+    )
+    await dir.write('notes.txt', strToU8('mine'))
+    const media = await dir.directory('media')
+    await media.write('0000000000000000.xyz', strToU8('newer'))
+    const result = await writePackageFolder(
+      dir,
+      files({ mimetype: AUDIO, 'project.json': '{"a":1}', 'media/0123456789abcdef.wav': 'a' }),
+    )
+    expect(result.removed).toEqual(['media/fedcba9876543210.flac'])
+    expect(dir.entries.has('notes.txt')).toBe(true)
+    expect(media.entries.has('0000000000000000.xyz')).toBe(true)
+  })
+
   it('a text file given CRLF line ends by a checkout is left as it is, and one that changes keeps them', async () => {
     const dir = new MemoryDirectory()
     const png = strToU8('a\r\nb')

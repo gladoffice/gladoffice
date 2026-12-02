@@ -183,6 +183,43 @@ describe('audio projects in the CLI', () => {
     expect(r.json().detail).toMatchObject({ needs: 'browser', sources: [file] })
   })
 
+  it('a project of a newer minor is never written over, even with --force', async () => {
+    const dir = tempDir()
+    const voice = tone(dir, 'voice.wav', 1, 0.25)
+    const newer = join(dir, 'newer.gladaudio')
+    const folder = join(dir, 'newer-folder.gladaudio')
+    for (const [out, extra] of [
+      [newer, []],
+      [folder, ['--folder']],
+    ] as const)
+      expect(
+        (
+          await cli(
+            ['audio', 'apply', voice, '--ops', ops(dir, 'o.json', KEEP), '--out', out, ...extra],
+            dir,
+          )
+        ).code,
+      ).toBe(0)
+    // the folder made newer: its project.json says minor 5
+    const json = JSON.parse(readFileSync(join(folder, 'project.json'), 'utf8'))
+    json.minor = 5
+    writeFileSync(join(folder, 'project.json'), JSON.stringify(json))
+    const zipped = join(dir, 'zipped.gladaudio')
+    expect((await cli(['audio', 'pack', folder, zipped], dir)).code).toBe(0)
+    for (const target of [folder, zipped]) {
+      const r = await cli(
+        ['audio', 'apply', voice, '--ops', ops(dir, 'o.json', KEEP), '--out', target, '--force'],
+        dir,
+      )
+      expect(r.code, r.stdout).not.toBe(0)
+      expect(r.json().message).toContain('read-only')
+    }
+    const packed = await cli(['audio', 'pack', folder, zipped, '--force'], dir)
+    expect(packed.json().message).toContain('read-only')
+    expect(JSON.parse(readFileSync(join(folder, 'project.json'), 'utf8')).minor).toBe(5)
+    expect(existsSync(newer)).toBe(true)
+  })
+
   it('audio unpack and pack give the same bytes back', async () => {
     const dir = tempDir()
     const voice = tone(dir, 'voice.wav', 1, 0.25)

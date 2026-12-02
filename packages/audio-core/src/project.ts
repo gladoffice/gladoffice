@@ -7,13 +7,18 @@
  * of a document, `packProject` their ZIP form. DOM-free and loaded on use.
  */
 import { zipSync, type Zippable } from 'fflate'
-import { sha256Hex } from '@gladoffice/platform/sha256'
 import { unzipCapped } from '@gladoffice/platform/unzip-capped'
 import { GLADAUDIO_MIMETYPE, storedMimetype } from '@gladoffice/platform/zip-head'
 import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
 import { readFlac } from './flac-decode'
 import { AudioDoc, isSilent, silentClips, type Channels, type Clip, type Track } from './model'
-import { GLADAUDIO_SCHEMA, LIMITS, MEDIA_FILE, type MediaExt } from './project-fields'
+import {
+  GLADAUDIO_MINOR,
+  GLADAUDIO_SCHEMA,
+  LIMITS,
+  MEDIA_FILE,
+  type MediaExt,
+} from './project-fields'
 import {
   parseProjectJson,
   ProjectError,
@@ -25,7 +30,14 @@ import {
   type ProjectSource,
   type ProjectTrack,
 } from './project-json'
-import { extensionAgrees, headerFrames, mediaExtOf, renderSourceBytes } from './project-media'
+import {
+  extensionAgrees,
+  headerFrames,
+  mediaExtOf,
+  mediaHash,
+  renderSourceBytes,
+} from './project-media'
+import { keepableSource } from './source-keep'
 import { remap, resampleTo } from './resample'
 import { keepSourceMedia, sourceMediaOf, type SourceMedia } from './source-media'
 import { readWav } from './wav'
@@ -36,7 +48,12 @@ export { ProjectError, type ProjectJson, type ProjectMeta } from './project-json
 export type ProjectEntries = Map<string, Uint8Array>
 
 export type ProjectWarningCode =
-  'unused_source' | 'source_length' | 'unknown_entry' | 'clipping' | 'unknown_effect'
+  | 'unused_source'
+  | 'source_length'
+  | 'unknown_entry'
+  | 'unplayable_source'
+  | 'clipping'
+  | 'unknown_effect'
 
 export interface ProjectWarning {
   code: ProjectWarningCode
@@ -65,6 +82,20 @@ export interface ProjectInfo {
   newer?: { schema: number; minor: number }
 }
 
+/**
+ * Whether a `project.json` names a version newer than this one (a newer minor or major): such
+ * a project is never written over (Versions and extensions). Not JSON: false.
+ */
+export function isNewerProject(json: string): boolean {
+  try {
+    const { schema, minor = 0 } = JSON.parse(json) as { schema?: unknown; minor?: unknown }
+    if (typeof schema !== 'number' || typeof minor !== 'number') return false
+    return schema > GLADAUDIO_SCHEMA || (schema === GLADAUDIO_SCHEMA && minor > GLADAUDIO_MINOR)
+  } catch {
+    return false
+  }
+}
+
 /** A ZIP whose first entry is the stored `mimetype` of an audio project. */
 export const isProjectPackage = (bytes: Uint8Array): boolean =>
   storedMimetype(bytes) === GLADAUDIO_MIMETYPE
@@ -73,7 +104,10 @@ const fail = (detail: string): never => {
   throw new ProjectError(detail)
 }
 
-/** The entries of a project's ZIP form, within the limits, every entry's inflation metered. */
+/**
+ * The entries of a project's ZIP form, within the limits, every entry's inflation metered; a
+ * stored sound is a view into `bytes`, not a copy.
+ */
 export async function unpackProject(bytes: Uint8Array): Promise<ProjectEntries> {
   if (!isProjectPackage(bytes)) fail('the first entry is not a stored mimetype of an audio project')
   const limits = {
@@ -84,46 +118,95 @@ export async function unpackProject(bytes: Uint8Array): Promise<ProjectEntries> 
   let raw: Record<string, Uint8Array> = {}
   try {
     await assertZipInflatesWithinLimits(bytes, limits)
-    raw = unzipCapped(bytes, {
-      entry: LIMITS.entryBytes,
-      total: LIMITS.totalBytes,
-      count: LIMITS.entries,
-    })
+    raw = unzipCapped(
+      bytes,
+      { entry: LIMITS.entryBytes, total: LIMITS.totalBytes, count: LIMITS.entries },
+      (name) => name.startsWith('media/'),
+    )
   } catch (error) {
     fail((error as Error).message)
   }
   return new Map(Object.entries(raw).filter(([name]) => !name.endsWith('/')))
 }
 
-/** The entries checked (Validation): names, `project.json`, every source's bytes. */
-export function readProjectEntries(entries: ProjectEntries): ProjectPackage {
+/** what reading a package may report and be stopped by */
+export interface ReadOptions {
+  signal?: AbortSignal
+  /** the share of the sounds hashed, 0 to 1 */
+  progress?: (share: number) => void
+}
+
+/** the sizes of the entries within the limits (Limits) */
+function checkSizes(entries: ProjectEntries): void {
   if (entries.size > LIMITS.entries) fail(`more than ${LIMITS.entries} entries`)
-  const mimetype = entries.get('mimetype')
-  if (!mimetype || new TextDecoder().decode(mimetype).trim() !== GLADAUDIO_MIMETYPE)
-    fail(`mimetype: not ${GLADAUDIO_MIMETYPE}`)
-  const media: ProjectEntries = new Map()
   let total = 0
   for (const [name, bytes] of entries) {
     total += bytes.length
-    if (bytes.length > LIMITS.entryBytes) fail(`${name}: larger than 1 GiB`)
-    if (name === 'mimetype' || name === 'project.json') continue
-    if (!MEDIA_FILE.test(name)) fail(`${name}: not an entry of an audio project`)
-    media.set(name, bytes)
+    if (bytes.length > LIMITS.entryBytes) fail(`${name}: larger than 2 GiB`)
   }
   if (total > LIMITS.totalBytes) fail('larger than 2 GiB in all')
+}
+
+/** the project with the clips of `file` silent and its source gone (a newer minor's) */
+function silenced(project: ProjectJson, file: string): void {
+  project.sources = project.sources.filter((s) => s.file !== file)
+  for (const track of project.tracks)
+    for (const clip of track.clips)
+      if (clip.src === file) {
+        delete clip.src
+        delete clip.in
+      }
+}
+
+/**
+ * The entries checked (Validation): `project.json` first, so a newer minor's entries and
+ * sources are judged by its version; then the names and every source's bytes, hashed with
+ * `progress` and stopped by `signal`.
+ */
+export async function readProjectEntries(
+  entries: ProjectEntries,
+  { signal, progress }: ReadOptions = {},
+): Promise<ProjectPackage> {
+  checkSizes(entries)
+  const mimetype = entries.get('mimetype')
+  if (!mimetype || new TextDecoder().decode(mimetype).trim() !== GLADAUDIO_MIMETYPE)
+    fail(`mimetype: not ${GLADAUDIO_MIMETYPE}`)
   const json = entries.get('project.json')
   if (!json) fail('project.json is missing')
   if (json!.length > LIMITS.jsonBytes) fail('project.json is larger than 64 MiB')
   const text = new TextDecoder('utf-8', { fatal: false }).decode(json).replace(/\r\n/g, '\n')
-  const { project, newer } = parseProjectJson(text)
+  const { project, newer, unplayable } = parseProjectJson(text)
   const warnings: ProjectWarning[] = []
+  const media: ProjectEntries = new Map()
+  for (const [name, bytes] of entries) {
+    if (name === 'mimetype' || name === 'project.json') continue
+    if (MEDIA_FILE.test(name)) media.set(name, bytes)
+    // a newer minor may have entries this version does not know: left alone
+    else if (!newer) fail(`${name}: not an entry of an audio project`)
+    else if (!unplayable.includes(name))
+      warnings.push({
+        code: 'unknown_entry',
+        message: `${name}: not an entry this version knows; left alone`,
+        file: name,
+      })
+  }
   const played = new Set(project.tracks.flatMap((t) => t.clips.map((c) => c.src)))
-  for (const source of project.sources) {
+  const size = project.sources.reduce((n, s) => n + (media.get(s.file)?.length ?? 0), 0)
+  let hashed = 0
+  for (const source of [...project.sources]) {
+    signal?.throwIfAborted()
     const bytes = media.get(source.file)
     if (!bytes) fail(`${source.file}: the entry is missing`)
     const [, hash, ext] = MEDIA_FILE.exec(source.file)!
-    if (sha256Hex(bytes!).slice(0, 16) !== hash) fail(`${source.file} does not match its contents`)
-    if (!extensionAgrees(ext!, bytes!)) fail(`${source.file} is not a .${ext} file`)
+    if ((await mediaHash(bytes!)) !== hash) fail(`${source.file} does not match its contents`)
+    hashed += bytes!.length
+    progress?.(size ? hashed / size : 1)
+    if (!extensionAgrees(ext!, bytes!)) {
+      if (!newer) fail(`${source.file} is not a .${ext} file`)
+      silenced(project, source.file)
+      unplayable.push(source.file)
+      continue
+    }
     if (!played.has(source.file))
       warnings.push({
         code: 'unused_source',
@@ -131,20 +214,34 @@ export function readProjectEntries(entries: ProjectEntries): ProjectPackage {
         file: source.file,
       })
   }
+  signal?.throwIfAborted()
+  progress?.(1)
   const listed = new Set(project.sources.map((s) => s.file))
   for (const name of media.keys())
-    if (!listed.has(name))
+    if (!listed.has(name) && !unplayable.includes(name))
       warnings.push({
         code: 'unknown_entry',
         message: `${name}: not a source of the project; it is left out at the next save`,
         file: name,
       })
+  for (const file of new Set(unplayable))
+    warnings.push({
+      code: 'unplayable_source',
+      message: `${file}: a sound this version cannot play; its clips are silent here`,
+      file,
+    })
   return { project, newer, media, warnings }
 }
 
 /** A project's ZIP bytes, or the entries of its folder form, read and checked. */
-export async function readProject(input: Uint8Array | ProjectEntries): Promise<ProjectPackage> {
-  return readProjectEntries(input instanceof Uint8Array ? await unpackProject(input) : input)
+export async function readProject(
+  input: Uint8Array | ProjectEntries,
+  options: ReadOptions = {},
+): Promise<ProjectPackage> {
+  return readProjectEntries(
+    input instanceof Uint8Array ? await unpackProject(input) : input,
+    options,
+  )
 }
 
 /** decodes a source the format's own readers do not (MP3, AAC, Opus, Vorbis, WebM) */
@@ -166,8 +263,13 @@ export class SourceUnavailableError extends Error {
 
 const OWN = new Set<MediaExt>(['wav', 'flac'])
 
-/** The decoded size of the sources the clips play, checked before any is decoded (Security). */
+/**
+ * The decoded size of the sources the clips play, checked before any is decoded (Security):
+ * each as its decoder gives it, and all together as the document keeps them, at the project's
+ * rate and channels.
+ */
 function checkDecodedSize(pkg: ProjectPackage, files: string[]): void {
+  const { sampleRate, channels: count } = pkg.project
   let total = 0
   for (const file of files) {
     const source = pkg.project.sources.find((s) => s.file === file)!
@@ -179,8 +281,9 @@ function checkDecodedSize(pkg: ProjectPackage, files: string[]): void {
       channels = Math.max(channels, header.channels)
     }
     if (frames > LIMITS.frames) fail(`${file}: more than ${LIMITS.frames} frames (max_decoded)`)
-    total += frames * channels * 4
-    if (total > LIMITS.decodedBytes)
+    const kept = Math.round((frames * sampleRate) / source.rate) * count * 4
+    total += kept
+    if (frames * channels * 4 > LIMITS.decodedBytes || total > LIMITS.decodedBytes)
       fail('the sounds decode to more than 4 GiB of samples (max_decoded)')
   }
 }
@@ -231,7 +334,15 @@ export async function decodeProject(
         : (await decode!(bytes, source)).channels
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') throw error
-      throw new ProjectError(`${file} is empty or damaged`)
+      if (!pkg.newer) throw new ProjectError(`${file} is empty or damaged`)
+      // a newer minor's sound this version cannot decode: its clips are silent
+      silenced(project, file)
+      warnings.push({
+        code: 'unplayable_source',
+        message: `${file}: a sound this version cannot play; its clips are silent here`,
+        file,
+      })
+      continue
     }
     const length = channels[0]?.length ?? 0
     if (length !== source.frames)
@@ -252,11 +363,17 @@ export async function decodeProject(
       file,
       ...(source.name !== undefined ? { name: source.name } : {}),
       ...(source.origin !== undefined ? { origin: source.origin } : {}),
+      ...(source.extensions ? { extensions: source.extensions } : {}),
     }
     decoded.set(file, keepSourceMedia(out, note))
   }
   const clipOf = (c: ProjectClip): Clip[] => {
-    if (!c.src) return silentClips(c.at, c.length).map((s, i) => (i ? s : { ...s, id: c.id }))
+    // a silence keeps its id and extensions on its first block; the rest carry neither, so a
+    // save writes them back as one clip
+    if (!c.src)
+      return silentClips(c.at, c.length).map((s, i) =>
+        i ? s : { ...s, id: c.id, ...(c.extensions ? { extensions: c.extensions } : {}) },
+      )
     return [
       {
         source: decoded.get(c.src)!,
@@ -288,6 +405,7 @@ export async function decodeProject(
     at: l.at,
     end: l.end ?? l.at,
     text: l.text,
+    ...(l.extensions ? { extensions: l.extensions } : {}),
   }))
   const doc = new AudioDoc(rate, count, tracks, labels)
   const info: ProjectInfo = {
@@ -300,10 +418,14 @@ export async function decodeProject(
   return { doc, info, warnings }
 }
 
-/** a source's note, a render source made and noted when it has none (or an unknown format) */
+/**
+ * a source's note, a render source made and noted when it has none, or one the project may not
+ * keep (`keepableSource`: an unknown format, a WAV or FLAC the reader would not read the same,
+ * a video)
+ */
 async function mediaFor(channels: Channels, rate: number): Promise<SourceMedia> {
   const known = sourceMediaOf(channels)
-  if (known && (known.file || mediaExtOf(known.bytes))) return known
+  if (known && (known.file || keepableSource(known.bytes, known.frames))) return known
   const note: SourceMedia = {
     bytes: await renderSourceBytes(channels, rate),
     rate,
@@ -324,13 +446,18 @@ const CLIP_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
  * one takes the first free number); nothing of the save itself, so the same project gives
  * the same entries.
  */
-export async function writeProject(doc: AudioDoc, info: ProjectInfo): Promise<ProjectEntries> {
+export async function writeProject(
+  doc: AudioDoc,
+  info: ProjectInfo,
+  /** filled with the note of each source written, by its entry */
+  notes?: Map<string, SourceMedia>,
+): Promise<ProjectEntries> {
   const rate = doc.sampleRate
   const sources = new Map<string, ProjectSource>()
   const media: ProjectEntries = new Map()
   const fileOf = async (channels: Channels): Promise<string> => {
     const note = await mediaFor(channels, rate)
-    note.file ??= `media/${sha256Hex(note.bytes).slice(0, 16)}.${mediaExtOf(note.bytes)!}`
+    note.file ??= `media/${await mediaHash(note.bytes)}.${mediaExtOf(note.bytes)!}`
     if (!sources.has(note.file)) {
       sources.set(note.file, {
         file: note.file,
@@ -339,8 +466,10 @@ export async function writeProject(doc: AudioDoc, info: ProjectInfo): Promise<Pr
         frames: note.frames,
         ...(note.name !== undefined ? { name: note.name } : {}),
         ...(note.origin !== undefined && note.origin !== 'import' ? { origin: note.origin } : {}),
+        ...(note.extensions ? { extensions: note.extensions } : {}),
       })
       media.set(note.file, note.bytes)
+      notes?.set(note.file, note)
     }
     return note.file
   }
@@ -352,13 +481,20 @@ export async function writeProject(doc: AudioDoc, info: ProjectInfo): Promise<Pr
     const sorted = [...track.clips].sort((a, b) => a.at - b.at)
     for (const clip of sorted) {
       const last = clips[clips.length - 1]
-      // a silence goes on as one silent clip, whatever blocks the document keeps it in
+      // a silence goes on as one silent clip, whatever blocks the document keeps it in; a block
+      // with an id or extensions of its own starts a clip, so none is lost
       if (isSilent(clip.source)) {
-        if (last && !last.src && last.at + last.length === clip.at) {
+        const own = clip.id !== undefined || clip.extensions !== undefined
+        if (!own && last && !last.src && last.at + last.length === clip.at) {
           last.length += clip.length
           continue
         }
-        clips.push({ id: clip.id ?? '', at: clip.at, length: clip.length })
+        clips.push({
+          id: clip.id ?? '',
+          at: clip.at,
+          length: clip.length,
+          ...(clip.extensions ? { extensions: { ...clip.extensions } } : {}),
+        })
       } else {
         const out: ProjectClip = {
           id: clip.id ?? '',
@@ -415,18 +551,57 @@ export async function writeProject(doc: AudioDoc, info: ProjectInfo): Promise<Pr
             at: l.at,
             ...(l.end !== l.at ? { end: l.end } : {}),
             text: l.text,
+            ...(l.extensions ? { extensions: { ...l.extensions } } : {}),
           })),
         }
       : {}),
     ...(info.extensions ? { extensions: info.extensions } : {}),
   }
   // in the ZIP form's order: mimetype, then by name
-  media.set('project.json', new TextEncoder().encode(projectJsonText(project)))
+  const json = new TextEncoder().encode(projectJsonText(project))
+  writable(json, media)
+  media.set('project.json', json)
   const entries: ProjectEntries = new Map([
     ['mimetype', new TextEncoder().encode(GLADAUDIO_MIMETYPE)],
   ])
   for (const name of [...media.keys()].sort()) entries.set(name, media.get(name)!)
   return entries
+}
+
+/** A project GladOffice will not write, because its reader would refuse it (Limits). */
+export class ProjectWriteError extends Error {
+  readonly code = 'project_limits'
+  readonly detail: string
+  constructor(detail: string) {
+    super(`Cannot save as .gladaudio: ${detail}`)
+    this.name = 'ProjectWriteError'
+    this.detail = detail
+  }
+}
+
+/**
+ * What is about to be written, checked against the limits the reader holds to (one table,
+ * `LIMITS`), and its `project.json` read by the reader itself: a project this version writes
+ * always opens again.
+ */
+function writable(json: Uint8Array, media: ProjectEntries): void {
+  const refuse = (detail: string): never => {
+    throw new ProjectWriteError(detail)
+  }
+  if (media.size + 2 > LIMITS.entries) refuse(`more than ${LIMITS.entries} entries`)
+  if (json.length > LIMITS.jsonBytes) refuse('project.json would be larger than 64 MiB')
+  let total = json.length
+  for (const [name, bytes] of media) {
+    if (bytes.length > LIMITS.entryBytes) refuse(`${name}: larger than 2 GiB`)
+    total += bytes.length
+  }
+  if (total > LIMITS.totalBytes) refuse('larger than 2 GiB in all')
+  try {
+    parseProjectJson(new TextDecoder().decode(json))
+  } catch (error) {
+    if (error instanceof ProjectError) refuse(error.detail)
+    throw error
+  }
 }
 
 const MTIME = new Date(1980, 0, 1)
@@ -446,7 +621,18 @@ export function packProject(entries: ProjectEntries): Uint8Array {
   return zipSync(files)
 }
 
-/** A document's project as ZIP bytes. */
+/**
+ * A document's project as ZIP bytes. Each source written now reads its bytes from the new
+ * file (a view into it), so the file it was opened from, or an earlier save, is not held.
+ */
 export async function projectBytes(doc: AudioDoc, info: ProjectInfo): Promise<Uint8Array> {
-  return packProject(await writeProject(doc, info))
+  const notes = new Map<string, SourceMedia>()
+  const zip = packProject(await writeProject(doc, info, notes))
+  const views = unzipCapped(
+    zip,
+    { entry: LIMITS.entryBytes, total: LIMITS.totalBytes, count: LIMITS.entries },
+    (name) => notes.has(name),
+  )
+  for (const [file, note] of notes) if (views[file]) note.bytes = views[file]
+  return zip
 }

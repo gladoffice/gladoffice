@@ -99,6 +99,29 @@ fn turning_on_makes_a_repository_with_gitattributes_or_uses_the_one_around_it() 
 }
 
 #[test]
+fn a_history_folder_made_before_a_format_gets_its_gitattributes_lines_at_the_next_save() {
+    let (dir, document) = project("attributes");
+    // the .gitattributes an earlier version wrote: no .gladaudio lines, a line of the user's
+    let old: String = GITATTRIBUTES.lines().filter(|line| !line.contains("gladaudio")).map(|line| format!("{line}\n")).collect();
+    write(&dir.join(".gitattributes"), &format!("{old}*.psd binary\n"));
+    Gix.commit(&dir.join(".gitattributes"), "Old settings", None).unwrap();
+    Gix.commit(&document, "Save: report.gladdoc", None).unwrap();
+    let text = std::fs::read_to_string(dir.join(".gitattributes")).unwrap();
+    for line in GITATTRIBUTES.lines() {
+        assert!(text.lines().any(|have| have == line), "{line} added");
+    }
+    assert!(text.contains("*.psd binary\n"), "the user's line stays");
+    assert_eq!(messages(&dir.join(".gitattributes"))[0], ATTRIBUTES_UPDATED);
+    // a .gitattributes GladOffice did not write is never changed
+    let (other, doc2) = project("attributes-own");
+    write(&other.join(".gitattributes"), "*.psd binary\n");
+    Gix.commit(&doc2, "Save", None).unwrap();
+    assert_eq!(std::fs::read_to_string(other.join(".gitattributes")).unwrap(), "*.psd binary\n");
+    std::fs::remove_dir_all(&dir).unwrap();
+    std::fs::remove_dir_all(&other).unwrap();
+}
+
+#[test]
 fn with_no_git_identity_a_first_commit_is_made_as_gladoffice() {
     // a clean machine: no git configuration and no identity in the environment
     let dir = temp("identity");

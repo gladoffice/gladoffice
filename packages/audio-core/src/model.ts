@@ -85,6 +85,8 @@ export interface Label {
   readonly at: number
   readonly end: number
   readonly text: string
+  /** the project file's data of others, kept verbatim (docs/format/gladaudio.md, Labels) */
+  readonly extensions?: Extensions
 }
 
 /** what an undo step holds: the track list and the labels, both shared by reference */
@@ -174,7 +176,13 @@ function opened(clips: readonly Clip[], at: number, length: number): Clip[] {
   return splitAt(clips, at).map((c) => (c.at >= at ? { ...c, at: c.at + length } : c))
 }
 
+/** The refusal of an edit to a project of a newer minor (docs/format/gladaudio.md, Versions). */
+export const READ_ONLY =
+  'read-only: the project was made by a newer GladOffice; save a copy with Save As to edit it'
+
 export class AudioDoc {
+  /** a project of a newer minor: every edit is refused until Save As (`READ_ONLY`) */
+  readOnly = false
   #tracks: readonly Track[]
   #labels: readonly Label[]
   #undo: Snapshot[] = []
@@ -246,6 +254,7 @@ export class AudioDoc {
 
   /** one undo step: the new track list and labels (an op batch commits its result this way) */
   commit(tracks: readonly Track[], labels: readonly Label[] = this.#labels): void {
+    if (this.readOnly) throw new Error(READ_ONLY)
     this.#undo.push({ tracks: this.#tracks, labels: this.#labels })
     this.#redo = []
     this.#tracks = tracks

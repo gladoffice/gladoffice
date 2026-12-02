@@ -11,17 +11,25 @@ import {
   projectBytes,
   readProject,
   type ProjectInfo,
+  type ProjectWarning,
 } from '@gladoffice/audio-core/project'
 import { decodeAudio } from './decode'
 
-/** a project's document and what it keeps beside it */
+/** a project larger than this shows its opening step (with Cancel) while its sounds are hashed */
+const LARGE = 32 << 20
+
+/** a project's document, what it keeps beside it, and what its reader found (docs/spec/audio.md) */
 export async function openProject(
   bytes: Uint8Array,
   { signal, decoding }: { signal?: AbortSignal; decoding?: () => Promise<void> } = {},
-): Promise<{ doc: AudioDoc; info: ProjectInfo }> {
-  const pkg = await readProject(bytes)
+): Promise<{ doc: AudioDoc; info: ProjectInfo; warnings: ProjectWarning[] }> {
   let shown = false
-  const { doc, info } = await decodeProject(pkg, {
+  if (bytes.length > LARGE) {
+    shown = true
+    await decoding?.()
+  }
+  const pkg = await readProject(bytes, signal ? { signal } : {})
+  const { doc, info, warnings } = await decodeProject(pkg, {
     ...(signal ? { signal } : {}),
     // the browser's decoder for what audio-core does not read; its step shows once
     decode: async (source) => {
@@ -33,7 +41,9 @@ export async function openProject(
       return { channels: decoded.channels, sampleRate: decoded.sampleRate }
     },
   })
-  return { doc, info }
+  // a newer minor's project takes no edit until Save As (docs/format/gladaudio.md, Versions)
+  doc.readOnly = !!info.newer
+  return { doc, info, warnings }
 }
 
 /** a project as a sound (Import audio, Join): its mix, at its own rate and depth */

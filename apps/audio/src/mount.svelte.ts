@@ -7,12 +7,12 @@ import { mount, unmount } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 import type { Zippable } from 'fflate'
 import { AudioDoc, keepSourceMedia, mix } from '@gladoffice/audio-core'
-import type { ProjectInfo } from '@gladoffice/audio-core/project'
+import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
 import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
 import { AudioController } from './controller.svelte'
-import { decodeAudio, decodeFailure, isProject } from './decode'
+import { decodeAudio, decodeFailure, isProject, VIDEO } from './decode'
 import {
   ACCEPT,
   availableFormats,
@@ -24,7 +24,7 @@ import {
   WRITES,
   type FormatId,
 } from './formats'
-import { stringsFor, text, uiLang } from './i18n'
+import { stringsFor, text, uiLang, type Key } from './i18n'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 
 function pickFile(): Promise<File | null> {
@@ -39,6 +39,27 @@ function pickFile(): Promise<File | null> {
 }
 
 const base = (name: string) => name.replace(/\.[^.]+$/, '')
+
+/** each reader warning's sentence, by its code (docs/spec/audio.md, Project file) */
+const WARNING_KEYS: Partial<Record<ProjectWarning['code'], Key>> = {
+  unused_source: 'projectUnusedSources',
+  unknown_entry: 'projectUnknownEntries',
+  source_length: 'projectSourceLength',
+  unplayable_source: 'projectUnplayable',
+}
+
+/** what a project's reader found, one sentence a kind with its count, or '' */
+function openWarnings(
+  warnings: readonly ProjectWarning[],
+  say: (key: Key, count: number) => string,
+): string {
+  const counts = new Map<Key, number>()
+  for (const w of warnings) {
+    const key = WARNING_KEYS[w.code]
+    if (key) counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  return [...counts].map(([key, count]) => say(key, count)).join(' ')
+}
 
 /**
  * "Decoding…" with Cancel while an opening file decodes, before the editor mounts
@@ -64,6 +85,8 @@ export async function mountEditor(
   let codec: string | undefined
   // a project's own fields (docs/spec/audio.md, Project file); absent for a sound file
   let info: ProjectInfo | undefined
+  // what the project's reader found, shown once the editor is up
+  let warnings: ProjectWarning[] = []
 
   /**
    * The opened file decoded, with the step "Decoding…" and Cancel in front of the shell's
@@ -113,6 +136,7 @@ export async function mountEditor(
     )
     doc = opened.doc
     info = opened.info
+    warnings = opened.warnings
     bits = info.bits
   } else if (original) {
     const file = original
@@ -121,14 +145,18 @@ export async function mountEditor(
     )
     bits = decoded.bits
     codec = decoded.codec
-    // a project saved from this tab keeps the file's own bytes (docs/format/gladaudio.md, Media)
-    keepSourceMedia(decoded.channels, {
-      bytes: file.bytes,
-      rate: decoded.sampleRate,
-      channels: decoded.channels.length,
-      frames: decoded.channels[0]?.length ?? 0,
-      name: file.name,
-    })
+    // a project saved from this tab keeps the file's own bytes (docs/format/gladaudio.md,
+    // Media), never a video's; the tab holds them anyway, and the project writer keeps them
+    // only when its reader takes them back the same (`keepableSource`), so the first open
+    // loads none of that code
+    if (!VIDEO.test(file.name))
+      keepSourceMedia(decoded.channels, {
+        bytes: file.bytes,
+        rate: decoded.sampleRate,
+        channels: decoded.channels.length,
+        frames: decoded.channels[0]?.length ?? 0,
+        name: file.name,
+      })
     doc = AudioDoc.fromChannels(decoded.channels, decoded.sampleRate, base(original.name))
     if (decoded.labels)
       doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, decoded.labels)
@@ -220,6 +248,9 @@ export async function mountEditor(
     context.onSaveAsFirst?.()
     context.onImportReport?.({ compat: [], items: [], newer: info.newer })
   }
+  // what the project's reader found (docs/spec/audio.md, Project file)
+  const found = openWarnings(warnings, (key, count) => controller.t(key, { count }))
+  if (found) controller.inform(found)
   // only for a shell-minted mount session; the surface loads with the first agent call
   const agent = context.agentSessionId
     ? createLazyAudioAgentSurface(
@@ -409,6 +440,7 @@ export async function mountEditor(
       if (isProjectFormat(format)) {
         const { newer: _newer, ...own } = info ?? { bits }
         info = own
+        doc.readOnly = false
       }
       doc.markSaved()
       props.unsaved = false

@@ -293,7 +293,9 @@ async function apply(
     const form = out === undefined ? project!.form : outputForm(out, output, folder)
     const depth = bitsFlag(args)
     const info = { ...(project?.info ?? { bits }), ...(depth ? { bits: depth } : {}) }
-    const { saveProject } = await import('../formats/audio-project')
+    const { refuseNewerTarget, saveProject } = await import('../formats/audio-project')
+    // a newer project is never written over, --force or not
+    refuseNewerTarget(output)
     const written = await saveProject(output, doc, info, form)
     return done({
       summary: `applied ${applied} op(s) to ${basename(output)} (project)${summaryTail}`,

@@ -16,6 +16,7 @@ import {
   LIMITS,
   MEDIA_FILE,
   META_FIELDS,
+  NEWER_MEDIA_FILE,
   PROJECT_FIELDS,
   SOURCE_FIELDS,
   TRACK_FIELDS,
@@ -40,6 +41,7 @@ export interface ProjectSource {
   frames: number
   name?: string
   origin?: string
+  extensions?: ProjectExtensions
 }
 export interface ProjectClip {
   id: string
@@ -69,6 +71,7 @@ export interface ProjectLabel {
   at: number
   end?: number
   text: string
+  extensions?: ProjectExtensions
 }
 /** `project.json` as data */
 export interface ProjectJson {
@@ -131,6 +134,22 @@ function scanJson(text: string): void {
   }
 }
 
+/** the code points of `text` (a surrogate pair is one) */
+function codePoints(text: string): number {
+  let n = text.length
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i)
+    if (c >= 0xd800 && c <= 0xdbff) {
+      const d = text.charCodeAt(i + 1)
+      if (d >= 0xdc00 && d <= 0xdfff) {
+        n--
+        i++
+      }
+    }
+  }
+  return n
+}
+
 type Obj = Record<string, unknown>
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v)
 
@@ -162,10 +181,11 @@ class Reader {
     return o[key] === undefined ? undefined : this.number(o, key, at, min, max, whole)
   }
 
+  /** a string of at most `max` characters, counted as code points like JSON Schema's maxLength */
   string(o: Obj, key: string, at: string, max: number): string {
     const v = o[key]
     if (typeof v !== 'string') fail(`${at}.${key}: not a string`)
-    if ((v as string).length > max) fail(`${at}.${key}: longer than ${max} characters`)
+    if (codePoints(v as string) > max) fail(`${at}.${key}: longer than ${max} characters`)
     return v as string
   }
 
@@ -204,8 +224,23 @@ class Reader {
 
 const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
 
-/** the parsed project, its version checked and every field validated; `newer`: a newer minor */
-export function parseProjectJson(text: string): { project: ProjectJson; newer: boolean } {
+/** a parsed `project.json` */
+interface ParsedProject {
+  project: ProjectJson
+  /** a newer minor: read-only (Versions and extensions) */
+  newer: boolean
+  /**
+   * a newer minor's sources this version cannot play (a shape or an extension it does not
+   * know): their clips are silent placeholders (Versions and extensions)
+   */
+  unplayable: string[]
+}
+
+/**
+ * The parsed project: its version read first, then every field validated at this minor, or
+ * with a newer minor's unknown fields, bits and source shapes tolerated.
+ */
+export function parseProjectJson(text: string): ParsedProject {
   if (text.charCodeAt(0) === 0xfeff) text = text.slice(1)
   let raw: unknown
   try {
@@ -229,15 +264,20 @@ export function parseProjectJson(text: string): { project: ProjectJson; newer: b
     fail('minor: not a whole number of 0 or more')
   const minor = (top.minor as number | undefined) ?? 0
   const r = new Reader(minor > GLADAUDIO_MINOR)
+  // the version first: a newer minor tolerates what this version does not know
   const p = r.object(top, '', PROJECT_FIELDS)
   const sampleRate = r.number(p, 'sampleRate', 'project', LIMITS.rate[0], LIMITS.rate[1], true)
   const channels = r.number(p, 'channels', 'project', 1, LIMITS.channels, true)
+  const newer = minor > GLADAUDIO_MINOR
   const bits =
-    p.bits === undefined
-      ? undefined
-      : p.bits === 16 || p.bits === 24
-        ? p.bits
+    p.bits === undefined || p.bits === 16 || p.bits === 24
+      ? p.bits
+      : newer
+        ? undefined
         : fail('bits: not 16 or 24')
+  /** the timeline's end: a clip or label ends within it (Limits) */
+  const timeline = LIMITS.timelineSeconds * sampleRate
+  const unplayable = new Set<string>()
   const name = r.optString(p, 'name', 'project', LIMITS.text)
   let meta: ProjectMeta | undefined
   if (p.meta !== undefined) {
@@ -254,6 +294,11 @@ export function parseProjectJson(text: string): { project: ProjectJson; newer: b
   r.list(p, 'sources', '', LIMITS.sources).forEach((v, i) => {
     const at = `sources[${i}]`
     const s = r.object(v, at, SOURCE_FIELDS)
+    // a newer minor's source without a file of this version's shape plays as silence
+    if (newer && !(typeof s.file === 'string' && MEDIA_FILE.test(s.file))) {
+      if (typeof s.file === 'string' && NEWER_MEDIA_FILE.test(s.file)) unplayable.add(s.file)
+      return
+    }
     const file = r.string(s, 'file', at, 64)
     if (!MEDIA_FILE.test(file)) fail(`${at}.file: not media/<16 hex digits>.<a sound extension>`)
     if (files.has(file)) fail(`${at}.file: ${file} is listed twice`)
@@ -267,6 +312,8 @@ export function parseProjectJson(text: string): { project: ProjectJson; newer: b
     if (label !== undefined) source.name = label
     const origin = r.growing(s, 'origin')
     if (origin !== undefined && origin !== 'import') source.origin = origin
+    const ext = r.extensions(s, at)
+    if (ext) source.extensions = ext
     files.set(file, source)
     sources.push(source)
   })
@@ -314,8 +361,16 @@ export function parseProjectJson(text: string): { project: ProjectJson; newer: b
       clipIds.set(cid, where)
       const clip: ProjectClip = {
         id: cid,
-        at: r.number(c, 'at', where, 0, Number.MAX_SAFE_INTEGER, true),
-        length: r.number(c, 'length', where, 1, Number.MAX_SAFE_INTEGER, true),
+        at: r.number(c, 'at', where, 0, timeline - 1, true),
+        length: r.number(c, 'length', where, 1, timeline, true),
+      }
+      if (clip.at + clip.length > timeline)
+        fail(`${where}: ends past ${LIMITS.timelineSeconds / 3600} hours`)
+      // a newer minor's clip whose source this version cannot play: a silent placeholder
+      if (newer && c.src !== undefined && !files.has(c.src as string)) {
+        unplayable.add(String(c.src))
+        delete c.src
+        delete c.in
       }
       if (c.src !== undefined) {
         const src = r.string(c, 'src', where, 64)
@@ -360,11 +415,13 @@ export function parseProjectJson(text: string): { project: ProjectJson; newer: b
     labelIds.add(id)
     const label: ProjectLabel = {
       id,
-      at: r.number(l, 'at', at, 0, Number.MAX_SAFE_INTEGER, true),
+      at: r.number(l, 'at', at, 0, timeline, true),
       text: r.string(l, 'text', at, LIMITS.text),
     }
-    const end = r.optNumber(l, 'end', at, label.at, Number.MAX_SAFE_INTEGER, true)
+    const end = r.optNumber(l, 'end', at, label.at, timeline, true)
     if (end !== undefined && end !== label.at) label.end = end
+    const ext = r.extensions(l, at)
+    if (ext) label.extensions = ext
     return label
   })
 
@@ -382,8 +439,8 @@ export function parseProjectJson(text: string): { project: ProjectJson; newer: b
   if (labels.length) project.labels = labels
   const ext = r.extensions(p, '')
   if (ext) project.extensions = ext
-  if (minor > GLADAUDIO_MINOR) project.minor = minor
-  return { project, newer: minor > GLADAUDIO_MINOR }
+  if (newer) project.minor = minor
+  return { project, newer, unplayable: [...unplayable] }
 }
 
 /** the widest line an object stays on (Layout) */

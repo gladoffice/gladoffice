@@ -7,7 +7,6 @@
  */
 import {
   type AudioDoc,
-  keepSourceMedia,
   mix,
   remap,
   resample,
@@ -28,7 +27,7 @@ import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { EditorContext } from '@gladoffice/platform'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
-import { decodeAudio, decodeFailure } from './decode'
+import { decodeAudio, decodeFailure, VIDEO } from './decode'
 import { effectOp, type Effect } from './effects'
 import { en, text, uiLang, type Key, type Strings } from './i18n'
 import { Player } from './player'
@@ -36,9 +35,6 @@ import type { Recording } from './recorder'
 
 // the effect runner and its Worker load with the first effect, not at Audio's opening
 const effectRun = () => import('./effect-run')
-
-/** a video chosen in Import: its sound is kept as decoded, never the video */
-const VIDEO = /\.(?:mp4|m4v|mov|webm)$/i
 
 /** what the speech dialog hands back (`@gladoffice/tts-ui`'s SpeechDialogResult) */
 interface SpeechMade {
@@ -416,11 +412,12 @@ export class AudioController {
             resample(decoded.channels, decoded.sampleRate, this.rate),
             this.doc.channelCount,
           )
-          // a project keeps the file's own bytes (docs/format/gladaudio.md, Media); a
-          // project's mix and a video's sound are written as render sources
+          // a project keeps the file's own bytes when its reader takes them back the same
+          // (docs/format/gladaudio.md, Media); a project's mix and a video's sound are written
+          // as render sources
           const name = (file as File).name ?? ''
           if (!decoded.mixed && !VIDEO.test(name))
-            keepSourceMedia(channels, {
+            (await import('@gladoffice/audio-core/source-keep')).keepImported(channels, {
               bytes,
               rate: decoded.sampleRate,
               channels: decoded.channels.length,

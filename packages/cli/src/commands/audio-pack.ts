@@ -10,7 +10,7 @@ import { basename } from 'node:path'
 import { readProject, type ProjectEntries } from '@gladoffice/audio-core/project'
 import { packPackage } from '@gladoffice/platform/package-folder'
 import { flagBool, type ParsedArgs } from '../args'
-import { projectEntries, projectError } from '../formats/audio-project'
+import { projectEntries, projectError, refuseNewerTarget } from '../formats/audio-project'
 import {
   absolutePath,
   assertAllowed,
@@ -59,6 +59,7 @@ export async function pack(
   const entries = await projectEntries(path, 'folder')
   const tracks = await checked(entries, path)
   const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
+  refuseNewerTarget(output)
   await writeChecked(output, packPackage(entries))
   return {
     summary: `packed ${basename(path)} into ${basename(output)} (${tracks} track(s))`,
@@ -78,6 +79,7 @@ export async function unpack(
   const entries = await projectEntries(path, 'zip')
   const tracks = await checked(entries, path)
   const output = resolveOutput(folder, ctx)
+  refuseNewerTarget(output)
   const update = packageForm(output, 'gladaudio') === 'folder'
   if (existsSync(output) && !update && !isEmptyFolder(output))
     throw new CliError(
