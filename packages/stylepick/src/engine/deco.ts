@@ -2,13 +2,13 @@
 /** Decoration write map: grounds, accents, cards and strokes (docs/spec/stylepick.md 5.8.5). */
 import {
   DRAWN_FOOTPRINT,
+  PLATE_SHAPES,
   type CanvasElement,
   type DecoKind,
   type LineElement,
   type Page,
   type ShapeElement,
 } from '@gladoffice/artboard/model'
-import { PLATE_SHAPES } from '@gladoffice/artboard/export/glad-names'
 import type { ColourRole, LineValues, ShadowValue } from '../items/types'
 import { alphaHex, paint, paintFill, paintPattern, parseColour, type Roles } from './scheme'
 import type { WriteCtx } from './text'
