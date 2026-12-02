@@ -45,7 +45,7 @@ import { forEachModelSource, modelRefId } from '@gladoffice/artboard/template-ru
 import { CliError, EXIT, newerFormatError, unavailable, type Warning } from '../result'
 import { didYouMean } from '../suggest'
 import { isEmptyFolder, isGladFolder, readInput, realizedPath, writeChecked } from '../fs'
-import { readPackageFolder, writePackageFolder } from '../package-folder'
+import { GLAD_LIMITS, readPackageFolder, writePackageFolder } from '../package-folder'
 
 /**
  * GladOffice designs (`.glad`, the ZIP package the Design, Slides, Website & App and
@@ -113,7 +113,7 @@ export async function readFolderEntries(path: string, file = path): Promise<Pack
         suggestion: 'a .glad folder holds a mimetype file naming the package',
       },
     )
-  const entries = readPackageFolder(path)
+  const entries = readPackageFolder(path, GLAD_LIMITS)
   // the entry without the final newline a checkout may have added (isGladFolder allows it)
   entries.set('mimetype', new TextEncoder().encode(GLAD_MIMETYPE))
   return entries
@@ -276,7 +276,7 @@ export async function saveDesign(
   folder: boolean,
 ): Promise<void> {
   if (!folder) return writeChecked(output, await serializeDesign(doc))
-  await writePackageFolder(output, await gladEntries(doc))
+  await writePackageFolder(output, await gladEntries(doc), GLAD_LIMITS)
 }
 
 // ── validation ─────────────────────────────────────────────────────────

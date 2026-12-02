@@ -55,7 +55,10 @@ The `.gladdoc` container follows the conventions decided for `.glad` (2026-11-24
 - **ZIP and an identical unpacked folder form.** The folder holds exactly the entries of the
   ZIP, `mimetype` included. Reading either gives the same entries; writing a folder writes only
   changed files and removes entries the new document no longer has (never dot-files such as
-  `.git`).
+  `.git`). A folder is read within its ZIP form's limits (count, a file's size, the total,
+  checked on disk before any file is read), and a write never goes through a link inside the
+  folder (CLI: acceptance `never writes through a folder of the package that is a link out
+of it`, `reads a folder only within the ZIP form limits`).
 
 |              |                                                                            |
 | ------------ | -------------------------------------------------------------------------- |
