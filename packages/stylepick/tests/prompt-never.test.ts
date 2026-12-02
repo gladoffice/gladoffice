@@ -91,5 +91,19 @@ describe('never lists in the final check', () => {
     })('de-stijl', { lang: 'en', purpose: 'user' })
     expect(without).toContain(TITLE)
     expect(check(without)).not.toContain(hexagon.en)
+    // an AI prompt has no final check, so it never waits for the never file
+    const asked: string[] = []
+    await createPrompts(async (path) => (asked.push(path), read(path)))('de-stijl', {
+      lang: 'en',
+      purpose: 'ai',
+    })
+    expect(asked).not.toContain(neverSentencesPath('de-stijl', 'en'))
+    // a corrupt optional file is an error, not a prompt with a quiet gap
+    await expect(
+      createPrompts(async (path) => {
+        if (path === neverSentencesPath('de-stijl', 'en')) return JSON.parse('{"de-stijl": [')
+        return read(path)
+      })('de-stijl', { lang: 'en', purpose: 'user' }),
+    ).rejects.toThrow(SyntaxError)
   })
 })

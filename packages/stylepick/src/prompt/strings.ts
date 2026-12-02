@@ -349,7 +349,8 @@ export const PROMPT_EN: PromptStrings = {
     shares: 'Only these colours, each in about its share of the area:',
     fonts: 'Only these fonts and weights: {fonts}.',
     pairs: 'Body text only in these colour pairs (4.5:1):',
-    large: 'Headings and large text may also use these pairs of at least 3:1:',
+    large:
+      'Text of at least 24 px, or 18.7 px bold, may also use these pairs of at least 3:1 (smaller headings may not):',
     pair: '{fg} on {bg} ({ratio}:1)',
     buttons:
       'Button labels on {bg}: no colour reaches 4.5:1; the best is {fg} at {ratio}:1, so set them large and bold.',
