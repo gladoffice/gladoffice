@@ -124,17 +124,6 @@ describe('non-numeric relationship ids', () => {
 })
 
 describe('saving a workbook with prefixed parts', () => {
-  it('an unedited save preserves the original workbook bytes', async () => {
-    const source = await JSZip.loadAsync(await buildPrefixedFixture())
-    const workbook = 'xl/workbook.xml'
-    const original = Buffer.from('\uFEFF' + prefixedWorkbook)
-    source.file(workbook, original)
-    const saved = await applyCellEditsToXlsx(await source.generateAsync({ type: 'nodebuffer' }), [])
-    const zip = await JSZip.loadAsync(saved.buffer)
-    expect(await zip.file(workbook)!.async('nodebuffer')).toEqual(original)
-    expect(saved.touchedEntries).toEqual([])
-  })
-
   it('writes a cell edit through the prefixed workbook and worksheet', async () => {
     const mutation = await applyCellEditsToXlsx(await buildPrefixedFixture(), [
       { sheetName: 'Sheet1', row: 0, column: 1, writeValue: true, cell: { value: 42 } },

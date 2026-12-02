@@ -18,7 +18,7 @@ import {
   workbookRangeResultSchema,
   type WorkbookFile,
 } from '../src/shared/desktop-api'
-import { cleanSaveProblems, partCaseBytes, parts, save, saveRequest } from './helpers/browser-save'
+import { cleanSaveProblems, parts, save, saveRequest } from './helpers/browser-save'
 import { nodeWorker } from './helpers/node-worker'
 import {
   CorpusTimeout,
@@ -154,7 +154,7 @@ interface Outcome {
 async function roundTrip(client: XlsxWorkerClient, file: string): Promise<Outcome> {
   const raw = new Uint8Array(readFileSync(file))
   const ext = file.split('.').pop()!.toLowerCase()
-  let bytes: Uint8Array
+  let bytes: Uint8Array = raw
   const kind = ext
   if (['xls', 'xlsb', 'ods'].includes(ext)) {
     bytes = await client.convertWorkbook(raw)
@@ -174,9 +174,6 @@ async function roundTrip(client: XlsxWorkerClient, file: string): Promise<Outcom
     )
     await client.close(opened.metadata.sessionId)
     bytes = opened.bytes
-  } else {
-    // as the bridge opens it: entries spelled as their relationships spell them
-    bytes = await partCaseBytes(raw).catch(() => raw)
   }
   const meta = await openMeta(client, bytes, 'book.xlsx')
   const before = await snapshot(client, meta)

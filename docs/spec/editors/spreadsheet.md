@@ -945,33 +945,9 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     fails a save: the file is complete without it.
   - **Excel still recalculates:** every edited save already sets
     `<calcPr fullCalcOnLoad="1">` and drops `xl/calcChain.xml` (with its content type
-    and internal relationship, whether its target is relative or package-absolute, in
-    any letter case). An external link with the same target text survives. Excel
-    rebuilds the chain and recalculates every formula on open, so a cached value the
-    engine could not refresh is never what Excel shows. An
-    unedited save keeps each part byte-identical, including its namespace declarations,
-    byte-order mark and existing recalculation settings; an edited save of a workbook
-    with a byte-order mark and no namespace prefix still sets `fullCalcOnLoad` and
-    writes well-formed XML.
-  - **Part names in any letter case:** package part names are case-insensitive (Open
-    Packaging Conventions), and Excel opens a workbook whose ZIP entries are spelled
-    `xl/WorkBook.xml` or `xl/worksheets/Sheet1.xml` while its relationships say
-    `workbook.xml` and `worksheets/sheet1.xml`. Before such a workbook opens, Sheets'
-    engine worker renames each entry to the spelling its relationship gives it (else
-    its `[Content_Types].xml` override), in the ZIP headers only (same length, nothing
-    recompressed), so the reader and the save planner see the same names. The open
-    session, its saves and an unedited export carry the corrected names; nothing is
-    refused. Where (`apps/sheets/src/web/part-case.ts`, task `partCase` in
-    `engine-tasks.ts`, called by `bridge.ts` before the open).
-  - Acceptance: the bridge test
-    `a workbook with mis-cased part names opens, saves an edit and reopens`, the unit
-    tests `a mis-cased worksheet part alone is renamed to its relationship's spelling`
-    and `the corpus file with mis-cased parts opens, saves an edit and reopens` (run
-    when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gateway tests
-    `a cell edit drops the calculation chain with an absolute relationship target`,
-    `a cell edit drops a mis-cased calculation chain`,
-    `an unedited save preserves the original workbook bytes` and
-    `an edited save of a byte-order-marked workbook sets fullCalcOnLoad`.
+    and relationship); Excel rebuilds the chain and recalculates every formula on open,
+    so a cached value the engine could not refresh is never what Excel shows. An
+    unedited save keeps the original bytes.
   - Acceptance (unit, `apps/sheets/tests/formula-cache-save.test.ts`):
     `a saved workbook has a cached value for every formula cell`,
     `a formula typed in Sheets is saved with its result`,

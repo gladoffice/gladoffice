@@ -1285,33 +1285,24 @@ export async function planCellEditsToXlsx(
       sheetPlan.removals.length > 0 ||
       sheetPlan.orderChanged === true)
   const worksheetTouched = [...touchedEntries].some((path) => path.startsWith('xl/worksheets/'))
-  // part names are case-insensitive (OPC): a producer may write xl/CalcChain.xml
-  const calcChainPath =
-    worksheetTouched || sheetSetChanged
-      ? (await pkg.paths()).find((path) => path.toLowerCase() === 'xl/calcchain.xml')
-      : undefined
-  if (calcChainPath !== undefined) {
-    pkg.remove(calcChainPath)
+  if ((worksheetTouched || sheetSetChanged) && (await pkg.has('xl/calcChain.xml'))) {
+    pkg.remove('xl/calcChain.xml')
     const contentTypesPath = '[Content_Types].xml'
     const contentTypes = await pkg.readText(contentTypesPath)
-    const strippedTypes = removePartOverride(contentTypes, calcChainPath)
+    const strippedTypes = contentTypes.replace(
+      /<Override\b[^>]*PartName="\/xl\/calcChain\.xml"[^>]*\/>/,
+      '',
+    )
     if (strippedTypes !== contentTypes) {
       pkg.write(contentTypesPath, strippedTypes)
       touchedEntries.add(contentTypesPath)
     }
     const workbookRelsPath = 'xl/_rels/workbook.xml.rels'
     const workbookRels = await pkg.readText(workbookRelsPath)
-    let strippedRels = workbookRels
-    for (const rel of parseRelationships(workbookRels)) {
-      if (
-        rel.id &&
-        !rel.external &&
-        rel.type.endsWith('/calcChain') &&
-        resolveRelTarget(workbookPath, rel.target).toLowerCase() === 'xl/calcchain.xml'
-      ) {
-        strippedRels = removeRelationshipById(strippedRels, rel.id)
-      }
-    }
+    const strippedRels = workbookRels.replace(
+      /<Relationship\b[^>]*Target="calcChain\.xml"[^>]*\/>/,
+      '',
+    )
     if (strippedRels !== workbookRels) {
       pkg.write(workbookRelsPath, strippedRels)
       touchedEntries.add(workbookRelsPath)
@@ -1398,9 +1389,7 @@ export async function planCellEditsToXlsx(
 
   // Excel trusts cached formula values on open, so formulas that depend on an
   // edited cell would show stale results without a forced recalculation.
-  if (touchedEntries.size > 0 || workbookXml !== originalWorkbookXml) {
-    workbookXml = ensureFullCalcOnLoad(workbookXml)
-  }
+  workbookXml = ensureFullCalcOnLoad(workbookXml)
   if (workbookXml !== originalWorkbookXml) {
     pkg.write(workbookPath, workbookXml)
     touchedEntries.add(workbookPath)

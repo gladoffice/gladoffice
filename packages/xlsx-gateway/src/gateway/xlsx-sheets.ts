@@ -489,8 +489,7 @@ export function addWorksheetOverride(contentTypesXml: string, partPath: string):
 /// mapping have no Override; the call is a no-op for them.
 export function removePartOverride(contentTypesXml: string, partPath: string): string {
   return contentTypesXml.replace(
-    // part names compare case-insensitively (OPC)
-    new RegExp(`<Override\\b[^>]*PartName="/${escapeRegExp(partPath)}"[^>]*/>\\s*`, 'i'),
+    new RegExp(`<Override\\b[^>]*PartName="/${escapeRegExp(partPath)}"[^>]*/>\\s*`),
     '',
   )
 }

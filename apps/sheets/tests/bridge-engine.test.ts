@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-import { execFileSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -11,7 +9,6 @@ import { strToU8, unzipSync, zipSync } from 'fflate'
 import { createPlatform } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { createSheetsBridge, workbookMetadata } from '../src/web/bridge'
-import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { cellEditRefusal } from '../src/renderer/sheet-edit-guard'
 import { save, saveRequest } from './helpers/browser-save'
 import { InProcessWorker, sentArchives } from './helpers/in-process-worker'
@@ -97,108 +94,6 @@ it('a chart sheet at a custom package path refuses cell edits and survives savin
   await client.close(metadata.sessionId)
   await client.close(reopened.sessionId)
 })
-
-/** Opens `bytes` in a bridge, types 'edited' into A1 of the first sheet, saves and reopens. */
-async function editSaveReopen(bytes: Uint8Array, name: string) {
-  const bridge = await createSheetsBridge({
-    file: { id: name, name, bytes, mimeType: '', lastModified: 0 },
-    platform: createPlatform(),
-    lang: 'en',
-    onDirty: () => {},
-    onTitle: () => {},
-    exportFile: async () => false,
-  })
-  bridges.push(bridge)
-  const api = window.desktopApi
-  const metadata = (await api.selectWorkbook())!
-  const sheet = metadata.sheets[0]!
-  const pending = bridge.save({ background: false })
-  await api.saveWorkbookEdits(
-    saveRequest(metadata.sessionId, [
-      { sheetId: sheet.id, row: 0, column: 0, writeValue: true, value: 'edited' },
-    ]),
-  )
-  api.reportCloseSaveResult(true)
-  const saved = (await pending).bytes
-  const reopened = await open(saved, name)
-  const a1 = await client.readRange<{ cells: { value: unknown }[] }>({
-    sessionId: reopened.sessionId,
-    sheetId: reopened.sheets[0]!.id,
-    range: { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 },
-  })
-  await client.close(reopened.sessionId)
-  return { names: Object.keys(unzipSync(saved)), a1: a1.cells.map((cell) => cell.value) }
-}
-
-it('a workbook with mis-cased part names opens, saves an edit and reopens', async () => {
-  const misCased = async (renames: Record<string, string>) => {
-    const parts = unzipSync(new Uint8Array(await blankXlsxBuffer('Data')))
-    for (const [from, to] of Object.entries(renames)) {
-      parts[to] = parts[from]!
-      delete parts[from]
-    }
-    return zipSync(parts)
-  }
-  // the worksheet alone (the reader found it, the save planner did not), then every part
-  for (const renames of [
-    { 'xl/worksheets/sheet1.xml': 'xl/worksheets/Sheet1.xml' },
-    {
-      'xl/workbook.xml': 'xl/WorkBook.xml',
-      'xl/_rels/workbook.xml.rels': 'xl/_rels/WorkBook.xml.rels',
-      'xl/worksheets/sheet1.xml': 'xl/WorkSheets/SHEET1.xml',
-      'xl/styles.xml': 'xl/STYLES.XML',
-    },
-  ]) {
-    const { names, a1 } = await editSaveReopen(await misCased(renames), 'case.xlsx')
-    expect(a1).toEqual(['edited'])
-    for (const [from, to] of Object.entries(renames)) {
-      expect(names).toContain(from)
-      expect(names).not.toContain(to)
-    }
-  }
-})
-
-/** the corpus master copy beside the main checkout (git-ignored; absent in CI) */
-function fixturesLocal(): string {
-  try {
-    const common = execFileSync(
-      'git',
-      ['rev-parse', '--path-format=absolute', '--git-common-dir'],
-      {
-        cwd: testDirectory,
-        encoding: 'utf8',
-      },
-    ).trim()
-    return join(dirname(dirname(common)), 'fixtures-local')
-  } catch {
-    return join(testDirectory, 'fixtures-local-absent')
-  }
-}
-
-const corpusCase = join(
-  fixturesLocal(),
-  'office-corpus/other/xlsx/malformed/8b40d2a95165-Issue301_IgnoreCase.xlsx',
-)
-
-it.skipIf(!existsSync(corpusCase))(
-  'the corpus file with mis-cased parts opens, saves an edit and reopens',
-  async () => {
-    const { names, a1 } = await editSaveReopen(
-      new Uint8Array(await readFile(corpusCase)),
-      'Issue301_IgnoreCase.xlsx',
-    )
-    expect(a1).toEqual(['edited'])
-    expect(names).toEqual(
-      expect.arrayContaining([
-        'xl/workbook.xml',
-        'xl/_rels/workbook.xml.rels',
-        'xl/worksheets/sheet1.xml',
-        'xl/sharedStrings.xml',
-        'xl/styles.xml',
-      ]),
-    )
-  },
-)
 
 it('new browser workbooks store the creation language in their XLSX sheet name', async () => {
   await loadSheetsStrings('fr')

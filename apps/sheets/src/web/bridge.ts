@@ -342,14 +342,9 @@ export async function createSheetsBridge(
         ...(opened.truncatedColumns ? { truncatedColumns: true } : {}),
       }
     } else {
-      // the archive crosses once; the hash is the opened file's, taken from the worker's copy
-      const digest = client.run<string>('digest', [client.hold(file.bytes)])
-      // part names the relationships spell in other letter case (part-case.ts)
-      const renamed = await client.run<Uint8Array | null>('partCase', [client.hold(file.bytes)], {
-        keep: true,
-      })
-      if (renamed) file = { ...file, bytes: renamed }
+      // the archive crosses with the open; the hash is taken from the worker's copy
       const opening = client.open<Record<string, unknown>>(file.bytes, file.name, 'en')
+      const digest = client.run<string>('digest', [client.hold(file.bytes)])
       ;[raw, sha256] = await Promise.all([opening, digest])
     }
     if (review?.length) raw = { ...raw, reviewCells: review }
