@@ -330,6 +330,30 @@ export const PROMPT_EN: PromptStrings = {
       'world-contemporary': "one object from that culture's streets and screens",
     },
   },
+  check: {
+    strongest:
+      "Keep the style's strongest moves for the headline and hero; body text and controls stay plain and readable.",
+    share: 'about {pct} %',
+    ratio: 'Type scale: each size {ratio} times the one below.',
+    tiers: { display: 'Display', heading: 'Headings', label: 'Labels', body: 'Body text' },
+    cases: {
+      upper: 'all capitals',
+      lower: 'lower case',
+      title: 'title case',
+      sentence: 'sentence case',
+      'small-caps': 'small capitals',
+    },
+    tier: '{tier}: {case}, letter spacing {tracking} em, line height {leading}',
+    title: 'Before you finish, check',
+    colours: 'Only these colours:',
+    shares: 'Only these colours, each in about its share of the area:',
+    fonts: 'Only these fonts and weights: {fonts}.',
+    pairs: 'Text only in these colour pairs, which pass AA contrast (4.5:1):',
+    pair: '{fg} on {bg} ({ratio}:1)',
+    avoid: 'None of this',
+    preview:
+      'If you can preview or render your result, look at it and fix anything that breaks this list.',
+  },
   subject:
     'Write each image prompt as this template with `{subject}` replaced by one plain sentence that names every element that must appear, for example: "Subject: a still life on a tabletop: a round ceramic teapot, two small cups and a closed book." No text, logos or faces in images.',
 }

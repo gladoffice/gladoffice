@@ -10,6 +10,7 @@ import { DATA_HASH } from '../engine/data-hash'
 import { briefBucket, type ReadData } from '../picker/brief'
 import { composeDesignMd } from './design-md'
 import { PROMPT_EN } from './strings'
+import type { StyleFields } from './style-fields'
 import {
   composePrompt,
   examplesSection,
@@ -77,6 +78,14 @@ export const ownPromptStrings = (lang: string): Promise<PromptStrings | undefine
 export const promptPath = (id: string, lang: string) =>
   `${DATA_HASH}/prompt/${promptDataLang(lang)}/${String(briefBucket(id)).padStart(2, '0')}.json`
 
+/**
+ * `<hash>/fields/<bucket>.json`: `{ [styleId]: StyleFields }`, the numeric prompt fields of the
+ * bucket's styles, the same in every language, so the language buckets never carry them
+ * (8.1, Prompt fields). A style without fields is absent.
+ */
+export const fieldsPath = (id: string) =>
+  `${DATA_HASH}/fields/${String(briefBucket(id)).padStart(2, '0')}.json`
+
 /** The prompt from a fetched bucket file; '' for a style the file does not hold. */
 export async function stylePrompt(
   file: Record<string, StylePromptData>,
@@ -133,8 +142,13 @@ async function promptStrings(lang: string): Promise<PromptStrings> {
     examples: strings.examples ?? PROMPT_EN.examples,
     fonts: strings.fonts ?? PROMPT_EN.fonts,
     video: videoWords(strings.video),
+    check: complete(strings.check, PROMPT_EN.check!),
   }
 }
+
+/** a language's block while it has every key of the English one, else the English block */
+const complete = <T extends object>(own: T | undefined, en: T): T =>
+  own && Object.keys(en).every((key) => own[key as keyof T] !== undefined) ? own : en
 
 /**
  * A language's video words, or English while they lack a key the English words have: after the
@@ -187,8 +201,15 @@ export function createPrompts(
 ): (style: string, options: PromptOptions) => Promise<string> {
   return async (style, options) => {
     const path = promptPath(style, options.lang)
-    const file = (await read(path)) as Record<string, StylePromptData>
-    const text = await stylePrompt(file, style, options)
+    const [file, fields] = await Promise.all([
+      read(path) as Promise<Record<string, StylePromptData>>,
+      // a missing fields file only leaves the prompt without the numbers
+      (read(fieldsPath(style)) as Promise<Record<string, StyleFields>>).catch(
+        (): Record<string, StyleFields> => ({}),
+      ),
+    ])
+    const data = file[style] && { ...file[style], ...fields?.[style] }
+    const text = data ? await stylePrompt({ [style]: data }, style, options) : ''
     if (!text) throw new Error(`${path}: no prompt for ${style}`)
     return text
   }

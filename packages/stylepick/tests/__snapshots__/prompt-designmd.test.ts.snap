@@ -226,6 +226,22 @@ Image prompt for an image model; replace {subject} with what the image shows:
 - Never set \`--color-secondary\` (#FF48B0) text on \`--color-bg\` (#3B2E5A): 3.9:1 fails AA.
 - Never set \`--color-on-primary\` (#FFFFFF) text on \`--color-primary\` (#1C84CC): 4.0:1 fails AA.
 - Never use a colour, font, size, corner or shadow that is not a token above.
+
+## Before you finish, check
+Only these colours:
+- Light pages: #FFF9F0, #F3ECE0, #3B2E5A, #8B83A3, #0078BF, #FF48B0, #FFE800, #DDD2C2
+- Dark pages: #3B2E5A, #4A4066, #EFECFB, #9891B0, #1C84CC, #FF48B0, #FFE800, #584D75
+Only these fonts and weights: Anton 400; Lora 400, 700.
+Text only in these colour pairs, which pass AA contrast (4.5:1):
+- #3B2E5A on #FFF9F0 (11.6:1)
+- #3B2E5A on #F3ECE0 (10.3:1)
+- #0078BF on #FFF9F0 (4.5:1)
+- #FFFFFF on #0078BF (4.7:1)
+- #EFECFB on #3B2E5A (10.4:1)
+- #EFECFB on #4A4066 (8.1:1)
+- #FFE800 on #3B2E5A (9.7:1)
+None of this: Smooth digital gradients, black outlines, more than three inks, perfect registration, photographic detail.
+If you can preview or render your result, look at it and fix anything that breaks this list.
 ",
   "soft-3d": "# Soft 3D — design system
 
@@ -418,6 +434,16 @@ Image prompt for an image model; replace {subject} with what the image shows:
 - Never set \`--color-accent\` (#F4A6B7) text on \`--color-bg\` (#F6F1FA): 1.7:1 fails AA.
 - Never set \`--color-on-primary\` (#FFFFFF) text on \`--color-primary\` (#AA873C): 3.3:1 fails AA.
 - Never use a colour, font, size, corner or shadow that is not a token above.
+
+## Before you finish, check
+Only these colours:
+- Light pages: #F6F1FA, #EBE5EF, #3D3A5C, #8988A1, #AA873C, #FFD98E, #F4A6B7, #D4CCDB
+Only these fonts and weights: Fredoka 600; Nunito 400, 700.
+Text only in these colour pairs, which pass AA contrast (4.5:1):
+- #3D3A5C on #F6F1FA (9.6:1)
+- #3D3A5C on #EBE5EF (8.6:1)
+None of this: Mirror chrome, hard reflections, mascot faces on objects, realistic materials, dark dramatic lighting, cluttered scenes.
+If you can preview or render your result, look at it and fix anything that breaks this list.
 ",
   "swiss": "# Swiss International Style — design system
 
@@ -427,14 +453,14 @@ This is the design system of this project. Every screen, page and document in it
 
 ### Light scheme
 
-- \`--color-bg\` #F5F5F2: page background
-- \`--color-surface\` #E5E5E2: panels, cards and inputs
-- \`--color-text\` #111111: body text and headings
-- \`--color-text-muted\` #6E6C6D: secondary text
-- \`--color-primary\` #E1251B: main colour: primary buttons, key shapes, links where they pass
-- \`--color-secondary\` #F38778: second colour, in smaller areas
-- \`--color-accent\` #A86157: third colour, the smallest touches
-- \`--color-border\` #C6C6C4: rules and borders
+- \`--color-bg\` #F5F5F2: page background (about 60 %)
+- \`--color-surface\` #E5E5E2: panels, cards and inputs (about 6 %)
+- \`--color-text\` #111111: body text and headings (about 16 %)
+- \`--color-text-muted\` #6E6C6D: secondary text (about 4 %)
+- \`--color-primary\` #E1251B: main colour: primary buttons, key shapes, links where they pass (about 10 %)
+- \`--color-secondary\` #F38778: second colour, in smaller areas (about 2 %)
+- \`--color-accent\` #A86157: third colour, the smallest touches (about 1 %)
+- \`--color-border\` #C6C6C4: rules and borders (about 1 %)
 - \`--color-on-primary\` #FFFFFF: text and icons on the main colour
 
 This style has one scheme only: keep these colours in dark mode too.
@@ -480,39 +506,44 @@ Load each font from the GladOffice font site: put its line in the page's <head>,
   \`font-family: 'Hanken Grotesk', sans-serif;\`
 If a font fails to load, fall back to the nearest generic family (serif, sans-serif, monospace or cursive, as fits), never to another named font.
 
-Type scale: ratio 1.25 on a 16 px body. Use only these sizes:
+Type scale: ratio 1.414 on a 16 px body. Use only these sizes:
 
 | Level | px | rem | Token |
 | --- | --- | --- | --- |
-| Display | 49 px | 3.063 rem | \`--text-display\` |
-| Heading 1 | 39 px | 2.438 rem | \`--text-h1\` |
-| Heading 2 | 31 px | 1.938 rem | \`--text-h2\` |
-| Heading 3 | 25 px | 1.563 rem | \`--text-h3\` |
-| Heading 4 | 20 px | 1.25 rem | \`--text-h4\` |
+| Display | 90 px | 5.625 rem | \`--text-display\` |
+| Heading 1 | 64 px | 4 rem | \`--text-h1\` |
+| Heading 2 | 45 px | 2.813 rem | \`--text-h2\` |
+| Heading 3 | 32 px | 2 rem | \`--text-h3\` |
+| Heading 4 | 23 px | 1.438 rem | \`--text-h4\` |
 | Body | 16 px | 1 rem | \`--text-body\` |
-| Small | 13 px | 0.813 rem | \`--text-small\` |
-| Caption | 10 px | 0.625 rem | \`--text-caption\` |
+| Small | 11 px | 0.688 rem | \`--text-small\` |
+| Caption | 8 px | 0.5 rem | \`--text-caption\` |
 
 Weights: headings 800, body text 400, emphasis 700.
-Line heights: headings 1.15, body text 1.55, Chinese, Japanese and Korean body text 1.7.
+Line heights: headings 1.1, body text 1.45, Chinese, Japanese and Korean body text 1.7.
+
+- Display: sentence case, letter spacing -0.03 em, line height 0.95
+- Headings: sentence case, letter spacing -0.015 em, line height 1.1
+- Labels: sentence case, letter spacing +0.02 em, line height 1.3
+- Body text: sentence case, letter spacing 0 em, line height 1.45
 
 \`\`\`css
 :root {
   --font-heading: 'Schibsted Grotesk', sans-serif;
   --font-body: 'Hanken Grotesk', sans-serif;
-  --text-display: 49px;
-  --text-h1: 39px;
-  --text-h2: 31px;
-  --text-h3: 25px;
-  --text-h4: 20px;
+  --text-display: 90px;
+  --text-h1: 64px;
+  --text-h2: 45px;
+  --text-h3: 32px;
+  --text-h4: 23px;
   --text-body: 16px;
-  --text-small: 13px;
-  --text-caption: 10px;
+  --text-small: 11px;
+  --text-caption: 8px;
   --weight-heading: 800;
   --weight-body: 400;
   --weight-bold: 700;
-  --leading-heading: 1.15;
-  --leading-body: 1.55;
+  --leading-heading: 1.1;
+  --leading-body: 1.45;
   --leading-cjk: 1.7;
 }
 \`\`\`
@@ -562,7 +593,7 @@ Build every control from the tokens above. Every control has these states:
 - **Primary button**: \`background: var(--color-primary); color: var(--color-on-primary); border: none; border-radius: var(--radius-md); padding: var(--space-3) var(--space-5); font-weight: var(--weight-bold); box-shadow: var(--shadow-1)\`
 - **Secondary button**: \`background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3) var(--space-5)\`
 - **Ghost button**: \`background: transparent; color: var(--color-text); border: none; border-radius: var(--radius-md); padding: var(--space-3) var(--space-5)\`
-- **Inputs and selects**: \`background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); font: var(--text-body)/1.55 var(--font-body)\`
+- **Inputs and selects**: \`background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); font: var(--text-body)/1.45 var(--font-body)\`
 - **Cards**: \`background: var(--color-surface); border: none; border-radius: var(--radius-lg); box-shadow: var(--shadow-1); padding: var(--space-5)\`
 - **Navigation bar**: \`height: 64px; background: var(--color-bg); color: var(--color-text); border-bottom: var(--rule); padding: 0 var(--space-5)\`
 - **Tags and chips**: \`background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); color: var(--color-text); border-radius: 0; padding: var(--space-1) var(--space-3); font-size: var(--text-small)\`
@@ -597,9 +628,9 @@ Image prompt for an image model; replace {subject} with what the image shows:
 
 ## Other materials
 
-- Slides: 1920 × 1080 px; titles 78 px (Heading 1 × 2); body text at least 24 px; one idea per slide; vary the page patterns above.
-- Documents: body text 11 pt; headings 14, 17, 21.5 and 27 pt; the same colours and families.
-- Posters: set the display size first (98 px at 1080 px wide); everything else clearly smaller.
+- Slides: 1920 × 1080 px; titles 128 px (Heading 1 × 2); body text at least 24 px; one idea per slide; vary the page patterns above.
+- Documents: body text 11 pt; headings 15.5, 22, 31 and 44 pt; the same colours and families.
+- Posters: set the display size first (180 px at 1080 px wide); everything else clearly smaller.
 
 ## Never
 
@@ -609,6 +640,18 @@ Image prompt for an image model; replace {subject} with what the image shows:
 - Never set \`--color-secondary\` (#F38778) text on \`--color-bg\` (#F5F5F2): 2.2:1 fails AA.
 - Never set \`--color-accent\` (#A86157) text on \`--color-bg\` (#F5F5F2): 4.2:1 fails AA.
 - Never use a colour, font, size, corner or shadow that is not a token above.
+
+## Before you finish, check
+Only these colours, each in about its share of the area:
+- Light pages: #F5F5F2 about 60 %, #E5E5E2 about 6 %, #111111 about 16 %, #6E6C6D about 4 %, #E1251B about 10 %, #F38778 about 2 %, #A86157 about 1 %, #C6C6C4 about 1 %
+Only these fonts and weights: Schibsted Grotesk 800; Hanken Grotesk 400, 700.
+Text only in these colour pairs, which pass AA contrast (4.5:1):
+- #111111 on #F5F5F2 (17.2:1)
+- #111111 on #E5E5E2 (14.9:1)
+- #6E6C6D on #F5F5F2 (4.7:1)
+- #FFFFFF on #E1251B (4.6:1)
+None of this: Centred layouts, decorative illustration, more than two typefaces, drop shadows, rounded friendly shapes, colour gradients.
+If you can preview or render your result, look at it and fix anything that breaks this list.
 ",
   "xerox-zine": "# Photocopy zine — design system
 
@@ -801,31 +844,44 @@ Image prompt for an image model; replace {subject} with what the image shows:
 - Never set \`--color-primary\` (#D7262E) text on \`--color-bg\` (#0A0A0A): 3.9:1 fails AA.
 - Never set \`--color-accent\` (#A05C56) text on \`--color-bg\` (#0A0A0A): 3.9:1 fails AA.
 - Never use a colour, font, size, corner or shadow that is not a token above.
+
+## Before you finish, check
+Only these colours:
+- Dark pages: #0A0A0A, #171717, #EEEEEE, #7C7C7C, #D7262E, #EC847C, #A05C56, #2B2B2B
+Only these fonts and weights: Rye 400; Open Sans 400, 700.
+Text only in these colour pairs, which pass AA contrast (4.5:1):
+- #EEEEEE on #0A0A0A (17.0:1)
+- #EEEEEE on #171717 (15.4:1)
+- #7C7C7C on #0A0A0A (4.7:1)
+- #EC847C on #0A0A0A (7.6:1)
+- #FFFFFF on #D7262E (4.9:1)
+None of this: Smooth gradients, clean vector shapes, full colour, readable text inside the images, polished digital collage.
+If you can preview or render your result, look at it and fix anything that breaks this list.
 ",
 }
 `;
 
 exports[`DESIGN.md output is stable in all six prompt languages > Translated DESIGN.md 1`] = `
 {
-  "es risograph": "9d62c30e1e7fc5a2",
-  "es soft-3d": "ce494df1599efb80",
-  "es swiss": "ff8665eb95352602",
-  "es xerox-zine": "76cc09de52f6d771",
-  "fr risograph": "6ef1a0b8d952c4bd",
-  "fr soft-3d": "fa8f6b0688e78753",
-  "fr swiss": "4000881a93ad701d",
-  "fr xerox-zine": "04cf64779d79512f",
-  "ja risograph": "155433918d8694bd",
-  "ja soft-3d": "0fdf0cd95ba73200",
-  "ja swiss": "3ac8411a866d9f34",
-  "ja xerox-zine": "a8ee68c3810b213a",
-  "ko risograph": "5207647ba3590e95",
-  "ko soft-3d": "8466b9b64f03afc9",
-  "ko swiss": "46ac4648abf16ef1",
-  "ko xerox-zine": "ff77fa9546d7ccc4",
-  "zh risograph": "6096107bd2de6d24",
-  "zh soft-3d": "a6d0591f1cd8cd70",
-  "zh swiss": "c9ea796ae911a7b4",
-  "zh xerox-zine": "ff8ef331127d45b5",
+  "es risograph": "4fbbbfd059cb4d0e",
+  "es soft-3d": "d1af91369b5d8b2f",
+  "es swiss": "b7082c7abda4bd8b",
+  "es xerox-zine": "33284635b3695fb5",
+  "fr risograph": "ab9a0ab2b290344a",
+  "fr soft-3d": "e8661546c045b54f",
+  "fr swiss": "3368db652c9cda1f",
+  "fr xerox-zine": "4f4ba2839d1509e2",
+  "ja risograph": "05fb58ab2d4ff598",
+  "ja soft-3d": "2f8fe40ebc8512d1",
+  "ja swiss": "d5b5c3d5c5081fa9",
+  "ja xerox-zine": "e87669ae307eed76",
+  "ko risograph": "85e635e21e4ace0e",
+  "ko soft-3d": "0b07f1bcf1284ee2",
+  "ko swiss": "3276f7ee1e1d5733",
+  "ko xerox-zine": "9ed36180e49017a9",
+  "zh risograph": "a80096374469122c",
+  "zh soft-3d": "4ba04f9d76b371df",
+  "zh swiss": "08e5fe3dd3fc92b9",
+  "zh xerox-zine": "476dc75fd57a3476",
 }
 `;

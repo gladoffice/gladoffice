@@ -7,6 +7,7 @@ import { PROMPT_ZH } from '../src/prompt/strings-zh'
 import { composePrompt } from '../src/prompt/style-prompt'
 import { faceDownloads, promptData } from '../tools/prompts/data'
 import {
+  fieldsPath,
   PROMPT_LANGS,
   ownPromptStrings,
   promptPath,
@@ -34,11 +35,17 @@ describe('style prompts', () => {
       expect(strings, lang).toBeDefined()
       expect(promptPath('memphis', lang)).toContain(`/prompt/${lang}/`)
       const file = JSON.parse(files.get(promptPath('memphis', lang))!)
+      // the numeric prompt fields ship once, in their own buckets (8.1, Prompt fields)
+      const fields = JSON.parse(files.get(fieldsPath('memphis'))!)
+      file.memphis = { ...file.memphis, ...fields.memphis }
       const text = await stylePrompt(file, 'memphis', { lang, purpose: 'user' })
       expect(text, lang).toBe(
-        composePrompt(promptData('memphis', lang as DataLang | 'zh-TW'), strings!, {
-          purpose: 'user',
-        }),
+        composePrompt(
+          promptData('memphis', lang as DataLang | 'zh-TW'),
+          // a language without its own check words uses the English ones
+          { ...strings!, check: strings!.check ?? PROMPT_EN.check },
+          { purpose: 'user' },
+        ),
       )
       expect(text, lang).not.toContain("Answer in the user's language.")
     }
