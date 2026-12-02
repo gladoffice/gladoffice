@@ -163,9 +163,14 @@ describe('the built package', () => {
     const [hash] = readdirSync(join(dist, 'stylepick'))
     expect(readdirSync(join(dist, 'stylepick', hash!, 'prompt'))).toEqual(['en'])
     expect(readdirSync(join(dist, 'stylepick', hash!, 'brief'))).toEqual(['en'])
+    // the numeric prompt fields, once for every language (stylepick.md 8.1, Prompt fields)
+    expect(readdirSync(join(dist, 'stylepick', hash!, 'fields'))).toHaveLength(32)
     const r = cli(['guide', 'style', 'woodcut', '--prompt'], tempDir())
     expect(r.json.status, JSON.stringify(r.json)).toBe('ok')
     expect(r.json.summary).toContain('## Palette')
+    // a style with fields prints its shares (an AI prompt has no check list)
+    const memphis = cli(['guide', 'style', 'memphis', '--prompt'], tempDir())
+    expect(memphis.json.summary).toContain('page ground (about 45 %)')
   })
 
   it('renders a score PDF from the built dist', () => {

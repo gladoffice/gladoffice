@@ -1,0 +1,247 @@
+// SPDX-License-Identifier: Apache-2.0
+// Prompt fields and the final check (docs/spec/stylepick.md 8.1, Prompt fields and the final check).
+import { describe, expect, it } from 'vitest'
+import {
+  complete,
+  createPrompts,
+  fieldsPath,
+  promptPath,
+  stylePrompt,
+  withGuide,
+} from '../src/prompt'
+import { PROMPT_EN } from '../src/prompt/strings'
+import { composePrompt, type StylePromptData } from '../src/prompt/style-prompt'
+import { PROMPT_FR } from '../src/prompt/strings-fr'
+import { staticFiles } from '../tools/engine/build-static'
+import { readJson } from '../tools/lib/data'
+import { promptData } from '../tools/prompts/data'
+import { checkFields, FIELDS_FILE } from '../tools/prompts/fields'
+
+const SEEDED = [
+  'art-deco',
+  'bauhaus',
+  'crayon-book',
+  'glassmorphism',
+  'ink-wash',
+  'memphis',
+  'neo-brutalism',
+  'pixel-8bit',
+  'prof-record-label',
+  'swiss',
+]
+const IDS = new Set(readJson<{ id: string }[]>('data/styles.json').map((s) => s.id))
+const TITLE = '## Before you finish, check\n'
+const prompt = (d: StylePromptData, o: Parameters<typeof stylePrompt>[2]) =>
+  stylePrompt({ [d.id]: d }, d.id, o)
+
+describe('prompt fields', () => {
+  it('the prompt fields file is valid and seeds ten styles', () => {
+    const raw = readJson<Record<string, { area?: object; type?: object }>>(FIELDS_FILE)
+    expect(checkFields(raw, IDS)).toEqual([])
+    for (const id of SEEDED) {
+      expect(raw[id]?.area, id).toBeTruthy()
+      expect(raw[id]?.type, id).toBeTruthy()
+    }
+  })
+
+  it('the validator refuses unknown styles, roles, tiers and values out of range', () => {
+    const ok = { tracking: 0, case: 'upper', lineHeight: 1.2 }
+    expect(
+      checkFields(
+        {
+          'no-such-style': {},
+          memphis: {
+            area: { ground: 0.8, primary: 0.3, glow: 0.1 },
+            type: { ratio: 2, display: { ...ok, case: 'shout' }, footer: ok },
+            sound: 'x',
+          },
+          swiss: { type: { ratio: 1.25, body: { ...ok, tracking: 1, lineHeight: 5 } } },
+        },
+        IDS,
+      ),
+    ).toEqual([
+      'no-such-style: unknown style',
+      'memphis: unknown field sound',
+      'memphis: area: unknown role glow',
+      'memphis: area shares sum to 1.1, more than 1',
+      'memphis: type.ratio must be a number from 1.05 to 1.7',
+      'memphis: type.display.case must be one of upper, lower, title, sentence, small-caps',
+      'memphis: type: unknown tier footer',
+      'swiss: type.body.tracking must be em from -0.1 to 0.3',
+      'swiss: type.body.lineHeight must be a number from 0.8 to 2.2',
+    ])
+    // every field is optional
+    expect(checkFields({ memphis: {}, swiss: { area: { ground: 0.5 } } }, IDS)).toEqual([])
+  })
+
+  it('shares and type tiers reach page, picture and DESIGN.md prompts', async () => {
+    const d = promptData('prof-record-label', 'en')
+    expect(d.area?.ground).toBe(0.62)
+    expect(d.type?.label).toEqual({ tracking: 0.12, case: 'upper', lineHeight: 1.2 })
+    // the numbers are the same in every language
+    expect(promptData('prof-record-label', 'zh').type).toEqual(d.type)
+    const user = await prompt(d, { lang: 'en', purpose: 'user' })
+    expect(user).toContain('- #111111 page ground (about 62 %)')
+    expect(user).toContain('Type scale: each size 1.414 times the one below.')
+    expect(user).toContain('- Labels: all capitals, letter spacing +0.12 em, line height 1.2')
+    const picture = await prompt(d, { lang: 'en', purpose: 'user', kind: 'picture' })
+    expect(picture).toContain('#111111 ground (about 62 %)')
+    expect(picture.length).toBeLessThan(4000)
+    const md = await prompt(d, { lang: 'en', purpose: 'user', kind: 'designmd' })
+    expect(md).toContain('- `--color-bg` #111111: page background (about 62 %)')
+    expect(md).toContain('- Display: all capitals, letter spacing -0.01 em, line height 0.95')
+    // the tokens take the style's ratio and line heights
+    expect(md).toContain('Type scale: ratio 1.414 on a 16 px body.')
+    expect(md).toContain('Line heights: headings 1.05, body text 1.55,')
+    // a style without fields is as before
+    const plain = await prompt(promptData('photo-golden-hour', 'en'), {
+      lang: 'en',
+      purpose: 'user',
+    })
+    expect(plain).not.toMatch(/about \d+ %|Type scale|letter spacing/)
+  })
+
+  it("full user, template and DESIGN.md prompts end the style's text with the final check, made from data", async () => {
+    const d = promptData('memphis', 'en')
+    const examples = [{ kind: 'page' as const, url: 'https://example.test/' }]
+    const guide = { title: 'Design guide', text: 'The guide.' }
+    for (const purpose of ['user', 'template'] as const) {
+      const text = await prompt(d, { lang: 'en', purpose, kind: 'site', examples, guide })
+      const check = text.slice(text.indexOf(TITLE))
+      expect(text.split(TITLE), purpose).toHaveLength(2)
+      expect(check).toContain(
+        '- Light pages: #FFF7EC about 45 %, #EFE8DE about 10 %, #1B1B1B about 10 %,',
+      )
+      expect(check).toContain('Only these fonts and weights: Syne 700; Inter 400, 700.')
+      expect(check).toContain('- #1B1B1B on #FFF7EC (16.2:1)')
+      expect(check).toContain(`None of this: ${d.avoid}`)
+      // a design guide (a user prompt's only) ends with its own render-and-review request
+      expect(check.includes(PROMPT_EN.check!.preview), purpose).toBe(purpose === 'template')
+      // tool-agnostic: no GladOffice tool, op or check named
+      expect(check).not.toMatch(/GladOffice|MCP|CLI|design_check|style_prompt/)
+      // after the style's own text, before the example links and the design guide
+      if (purpose === 'user') {
+        expect(text.indexOf(TITLE)).toBeGreaterThan(text.indexOf('## As a light touch'))
+        expect(text.indexOf(TITLE)).toBeLessThan(text.indexOf('## Examples to study'))
+        expect(text.indexOf(TITLE)).toBeLessThan(text.indexOf('## Design guide'))
+      }
+    }
+    const md = await prompt(d, { lang: 'en', purpose: 'user', kind: 'designmd' })
+    expect(md.indexOf(TITLE)).toBeGreaterThan(md.indexOf('## Never'))
+    // AI, short and picture prompts do not carry it
+    for (const o of [
+      { purpose: 'ai' as const },
+      { purpose: 'user' as const, length: 'short' as const },
+      { purpose: 'user' as const, kind: 'picture' as const },
+    ])
+      expect(await prompt(d, { lang: 'en', ...o }), JSON.stringify(o)).not.toContain(TITLE)
+    // a style without shares lists its colours without them
+    const plain = await prompt(promptData('photo-golden-hour', 'en'), {
+      lang: 'en',
+      purpose: 'user',
+    })
+    expect(plain).toContain(`${TITLE}${PROMPT_EN.check!.colours}\n- Light pages: #`)
+  })
+
+  it('the final check lists body-text pairs at 4.5:1, large-text pairs at 3:1 and the best button label', async () => {
+    const check = async (id: string, purpose: 'user' | 'template') => {
+      const text = await prompt(promptData(id, 'en'), { lang: 'en', purpose })
+      return text.slice(text.indexOf(TITLE))
+    }
+    const c = PROMPT_EN.check!
+    const memphis = await check('memphis', 'user')
+    expect(memphis).toContain(`${c.pairs}\n- #1B1B1B on #FFF7EC (16.2:1)\n`)
+    // the muted text and the main colour reach 3:1 only: headings and large text
+    expect(memphis).toContain(`${c.large}\n- #797375 on #FFF7EC (4.3:1)\n`)
+    expect(memphis).toContain('- #F04E7E on #FFF7EC (3.2:1)\n')
+    // the derived label colour on the main colour is in the palette already: not repeated
+    expect(memphis).toContain('#D1CAC2 about 2 %\n')
+    expect(memphis).not.toContain('Button labels')
+    // ink-wash's dark set: its derived white label colour is listed, and its button label
+    // reaches 4.4:1 at best, so the check names it instead of leaving it out
+    const ink = await check('ink-wash', 'template')
+    expect(ink).toMatch(/- Dark pages: #2E2E2E about 70 %, .*#4C4C4C, #FFFFFF\n/)
+    expect(ink).toContain('- #FFFFFF on #777777 (4.4:1)\n')
+    expect(ink).toContain(
+      'Button labels on #777777: no colour reaches 4.5:1; the best is #FFFFFF at 4.4:1, so set them large and bold.\n',
+    )
+    // a DESIGN.md names its schemes as its colour tokens do
+    const md = await prompt(promptData('ink-wash', 'en'), {
+      lang: 'en',
+      purpose: 'user',
+      kind: 'designmd',
+    })
+    const mdCheck = md.slice(md.indexOf(TITLE))
+    expect(mdCheck).toContain(`- ${PROMPT_EN.designmd.lightScheme}: #F4F1EA`)
+    expect(mdCheck).toContain(`- ${PROMPT_EN.designmd.darkScheme}: #2E2E2E`)
+    expect(mdCheck).not.toContain('Light pages')
+  })
+
+  it("a design guide drops the check list's look-and-fix line, and withGuide does the same", async () => {
+    const d = promptData('memphis', 'en')
+    const guide = { title: 'Design guide', text: 'The guide. Render it and fix it.' }
+    const plain = await prompt(d, { lang: 'en', purpose: 'user' })
+    expect(plain).toContain(PROMPT_EN.check!.preview)
+    const guided = await prompt(d, { lang: 'en', purpose: 'user', guide })
+    expect(guided).not.toContain(PROMPT_EN.check!.preview)
+    expect(withGuide(plain, guide)).toBe(guided)
+  })
+
+  it('a stale translation of the check words falls back to English, nested keys included', () => {
+    const en = PROMPT_EN.check!
+    expect(complete(undefined, en)).toBe(en)
+    expect(complete({ ...en }, en)).toEqual(en)
+    const { 'small-caps': _, ...cases } = en.cases
+    expect(complete({ ...en, cases } as typeof en, en)).toBe(en)
+    const { label: __, ...tiers } = en.tiers
+    expect(complete({ ...en, tiers } as typeof en, en)).toBe(en)
+  })
+
+  it('the final check reads never items when the data has them', async () => {
+    const d = promptData('memphis', 'en')
+    for (const never of [['Stock photos.', 'Drop shadows.'], 'Stock photos. Drop shadows.']) {
+      const text = await prompt({ ...d, never } as StylePromptData, { lang: 'en', purpose: 'user' })
+      expect(text).toContain(`None of this: ${d.avoid} Stock photos. Drop shadows.`)
+    }
+  })
+
+  it('the strongest-moves line is in user and template prompts only', async () => {
+    const d = promptData('memphis', 'en')
+    const line = PROMPT_EN.check!.strongest
+    for (const purpose of ['user', 'template'] as const)
+      for (const length of ['short', 'full'] as const)
+        expect(await prompt(d, { lang: 'en', purpose, length }), purpose).toContain(line)
+    expect(await prompt(d, { lang: 'en', purpose: 'ai' })).not.toContain(line)
+    expect(await prompt(d, { lang: 'en', purpose: 'user', kind: 'designmd' })).not.toContain(line)
+  })
+
+  it('the static data ships the fields once, outside the language buckets, and the adapter merges them', async () => {
+    const files = staticFiles()
+    const fields = JSON.parse(files.get(fieldsPath('memphis'))!)
+    expect(fields.memphis).toEqual({ area: expect.any(Object), type: expect.any(Object) })
+    for (const lang of ['en', 'de']) {
+      const bucket = JSON.parse(files.get(promptPath('memphis', lang))!)
+      expect(bucket.memphis.area, lang).toBeUndefined()
+      expect(bucket.memphis.type, lang).toBeUndefined()
+    }
+    const read = async (path: string) => JSON.parse(files.get(path)!)
+    const text = await createPrompts(read)('memphis', { lang: 'en', purpose: 'user' })
+    expect(text).toContain('- #FFF7EC page ground (about 45 %)')
+    // a missing fields file only drops the numbers
+    const without = await createPrompts(async (path) => {
+      if (path === fieldsPath('memphis')) throw new Error('404')
+      return read(path)
+    })('memphis', { lang: 'en', purpose: 'user' })
+    expect(without).toContain('- #FFF7EC page ground\n')
+  })
+
+  it('a language without the check words uses English', async () => {
+    expect(PROMPT_FR.check).toBeUndefined()
+    const text = await prompt(promptData('memphis', 'fr'), { lang: 'fr', purpose: 'user' })
+    expect(text).toContain(TITLE)
+    expect(text).toContain(PROMPT_EN.check!.preview)
+    // composePrompt itself adds nothing without the words
+    const bare = composePrompt(promptData('memphis', 'fr'), PROMPT_FR, { purpose: 'user' })
+    expect(bare).not.toContain(TITLE)
+  })
+})

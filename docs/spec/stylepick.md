@@ -1379,6 +1379,95 @@ duplicate sentences`, `a translated picture pattern opens the prompt once, with 
 repeat`, `picture prompt output stays stable in all six languages` (its snapshot changes when
 patterns are merged).
 
+#### Prompt fields and the final check (owner decisions, 2026-12-02)
+
+Borrowed from the style-library studies (ideas only), after a value review that kept only what
+clearly improves output: numbers, a check list and two ways of writing `avoid`. No new prose
+fields (a north star, loud/calm notes, colour intents, signature pieces, native motion moves,
+render pitfalls and sound palettes were dropped in that review).
+
+- **Prompt fields** (`data/prompt-fields.json`, `{ [styleId]: { area?, type? } }`): numbers, the
+  same in every language, every field optional. A style without an entry has none and its
+  prompts stay as they were. `tools/prompts/data.ts` copies them into `StylePromptData`
+  (`area`, `type`). The static data ships them once, not per language: the prompt buckets
+  leave them out (an English bucket stays under its 200 KB) and `<hash>/fields/<NN>.json`
+  (`fieldsPath(id)`, `{ [styleId]: { area?, type? } }`, the same 32 buckets) holds them;
+  `createPrompts` reads both and merges them, a missing fields file only dropping the numbers.
+  The styles site builds its own buckets from `promptData` and so carries them in each. The
+  validator (`checkFields`, `bun run validate`) refuses an unknown style,
+  role, tier, case or key and a value out of range. The bulk is Codex's (Alpha); ten styles are
+  seeded by hand (art-deco, bauhaus, crayon-book, glassmorphism, ink-wash, memphis,
+  neo-brutalism, pixel-8bit, prof-record-label, swiss).
+  - `area`: each palette role's share of a design's area, 0–1, for any of `ground`, `surface`,
+    `text`, `muted`, `primary`, `accent`, `accent2`, `line`; the shares sum to at most 1.
+  - `type`: `ratio` (the type scale's ratio, 1.05–1.7) and, for any of the tiers `display`,
+    `heading`, `label` and `body`, `{ tracking, case, lineHeight }`: letter spacing in em
+    (−0.1 to 0.3), one of `upper`, `lower`, `title`, `sentence`, `small-caps`, and a unitless
+    line height (0.8–2.2).
+- **Where they go.** A share follows its role, "(about 60 %)", in the Palette of page and video
+  prompts, the palette of a picture prompt and the colour tokens of a DESIGN.md. The type
+  behaviour adds to Type a line for the ratio and one per tier ("Labels: all capitals, letter
+  spacing +0.12 em, line height 1.2"); a DESIGN.md adds the tier lines after its line heights,
+  and its tokens (`designTokens`: the scale and the heading and body line heights) take the
+  style's ratio and line heights over the density's defaults. No field goes into a video
+  prompt's Motion or Video sections, so their budget (Video, Length) is unchanged.
+- **Strongest moves.** Every user and template prompt (any kind, any length; not AI prompts and
+  not a DESIGN.md) ends The look with one generic line, worded for every kind (a page, a deck,
+  a video, a card): "Spend the style's strongest moves on the one thing to see first; running
+  text and small details stay plain and readable."
+- **Before you finish, check** (B2). A full user or template prompt of any kind but picture,
+  and every DESIGN.md, ends the style's own text with this section, before any "answer in"
+  line, example links and design guide (which stay after everything else). It is made from the
+  data only and names no tool, in this order:
+  - the colours of each set the prompt shows (a DESIGN.md names them "Light scheme" and "Dark
+    scheme", as its colour tokens do), each with its share where the style has one, and the
+    derived label colour on the main colour (`on-primary`) where the palette does not hold it;
+  - the font families and weights (Latin roles);
+  - "Body text only in these colour pairs (4.5:1)": the DESIGN.md pairs (one `PAIRS` list) that
+    reach 4.5:1, by hex and ratio, de-duplicated;
+  - "Headings and large text may also use these pairs of at least 3:1": the pairs from 3:1 to
+    4.5:1;
+  - where the label colour on the main colour stays below 4.5:1 (it is already the better of
+    white and the dark text), a line naming that best pair and its ratio, to set labels large
+    and bold, never silence;
+  - the style's `avoid` and, where the data has one, its `never` items (feature-detected: a
+    string or a list of strings);
+  - "If you can preview or render your result, look at it and fix anything that breaks this
+    list." A prompt with a design guide leaves this line out, since the guide ends with its own
+    render-and-review request (`REVIEW_REQUEST`, styles-site.md, Prompt); `withGuide` drops it
+    the same way, so its result equals `stylePrompt` with the guide.
+
+  Short and AI prompts do not carry it.
+
+- **Strings.** One optional `PromptStrings.check` block (the strongest-moves line, the share,
+  ratio, tier and case words, and the check list's words). A language without it, or with a
+  stale one (a key missing at any depth, `complete`), uses the English block, as `video`; the
+  parity test checks it where present. Translation: Dot.
+- **CLI.** The bundled CLI carries `<hash>/fields/` beside the English prompt and brief buckets
+  (`packages/cli/build.mjs`), so an installed CLI or MCP server prints the numbers.
+- **Avoid, written to stop confusion and drift** (for Codex's bulk; no new field or section, so
+  the translations reuse the avoid pipeline and the picture prompt's avoid list keeps working).
+  Each clause of `avoid` stays one noun phrase without commas.
+  - The confusable neighbour: one clause naming the nearest style the result is mistaken for
+    and the trait that would make it that style, e.g. for Memphis "the sober primary-colour
+    order of Bauhaus".
+  - Hand-drawn styles (drawing, painting, craft and the hand-made print styles): one or two
+    clauses naming the look an image model falls back to, e.g. "vector-clean outlines",
+    "uniform digital line weight", "glossy 3D mascot rendering".
+
+Acceptance (`packages/stylepick/tests/prompt-fields.test.ts`): `the prompt fields file is valid
+and seeds ten styles`, `the validator refuses unknown styles, roles, tiers and values out of
+range`, `shares and type tiers reach page, picture and DESIGN.md prompts`, `full user, template
+and DESIGN.md prompts end the style's text with the final check, made from data`, `the final
+check reads never items when the data has them`, `the strongest-moves line is in user and
+template prompts only`, `the static data ships the fields once, outside the language buckets,
+and the adapter merges them`, `the final check lists body-text pairs at 4.5:1, large-text pairs at
+3:1 and the best button label`, `a design guide drops the check list's look-and-fix line, and
+withGuide does the same`, `a stale translation of the check words falls back to English, nested
+keys included`, `a language without the check words uses English`; CLI
+(`packages/cli/tests/dist.test.ts`): `the bundle carries the English style data: style_prompt
+works without a checkout` (with the fields folder).
+
 #### Video (owner decision, 2026-11-13)
 
 `kind: 'video'` is a prompt for making a video in the style: in Remotion, in HyperFrames or
@@ -1538,7 +1627,8 @@ from the style's data by rules: no AI at build or run time.
   8. **Other materials.** A short block: slides (1920×1080, title size = h1 × 2, body ≥ 24 px,
      one idea per slide, the style's layouts), documents (body 10.5-12 pt, headings from the
      scale in pt), posters (display size first) — so decks and documents share the system.
-  9. **Never.** The style's avoid list plus the failing contrast pairs.
+  9. **Never.** The style's avoid list plus the failing contrast pairs, then **Before you
+     finish, check** (Prompt fields and the final check, above; 2026-12-02).
   10. With `examples`, "Examples to study" (as today); with a design guide chosen on the
       site, the guide after everything else (as today).
 - **Fonts source and options.** The Fonts source select and the example-links checkbox apply

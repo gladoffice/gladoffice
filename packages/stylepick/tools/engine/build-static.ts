@@ -20,6 +20,7 @@ import { DESCRIPTION_SERVED } from '../../src/picker/descriptions'
 import { toTraditional } from '../picker/traditional'
 import { briefText } from '../brief/brief'
 import { promptData } from '../prompts/data'
+import { styleFields, type StyleFields } from '../prompts/fields'
 import type { StylePromptData } from '../../src/prompt/style-prompt'
 import { PROMPT_DATA_LANGS } from '../../src/prompt'
 import type { DataLang } from '../../src/core/i18n'
@@ -95,17 +96,29 @@ export function staticFiles(): Map<string, string> {
     for (const [b, briefs] of [...buckets].sort(([a], [c]) => a - c))
       plain.set(`brief/${lang}/${String(b).padStart(2, '0')}.json`, JSON.stringify(briefs))
   }
-  // style prompt data (8.1), bucketed like the briefs, in every site language
+  // style prompt data (8.1), bucketed like the briefs, in every site language; the numeric
+  // prompt fields, the same in every language, once in their own buckets (8.1, Prompt fields)
+  const styleIds = readJson<{ id: string }[]>('data/styles.json')
+    .map((s) => s.id)
+    .filter((id) => defaultsOf(id))
   for (const lang of PROMPT_DATA_LANGS as readonly (DataLang | 'zh-TW')[]) {
     const buckets = new Map<number, Record<string, StylePromptData>>()
-    for (const { id } of readJson<{ id: string }[]>('data/styles.json'))
-      if (defaultsOf(id)) {
-        const b = briefBucket(id)
-        buckets.set(b, { ...(buckets.get(b) ?? {}), [id]: promptData(id, lang) })
-      }
+    for (const id of styleIds) {
+      const b = briefBucket(id)
+      const { area: _a, type: _t, ...data } = promptData(id, lang)
+      buckets.set(b, { ...(buckets.get(b) ?? {}), [id]: data })
+    }
     for (const [b, data] of [...buckets].sort(([a], [c]) => a - c))
       plain.set(`prompt/${lang}/${String(b).padStart(2, '0')}.json`, JSON.stringify(data))
   }
+  const fields = Array.from({ length: BRIEF_BUCKETS }, () => ({}) as Record<string, StyleFields>)
+  for (const id of styleIds) {
+    const f = styleFields(id)
+    if (f.area || f.type) fields[briefBucket(id)]![id] = f
+  }
+  fields.forEach((f, i) =>
+    plain.set(`fields/${String(i).padStart(2, '0')}.json`, JSON.stringify(f)),
+  )
   // style descriptions (7.2), every bucket of every served language; zh-TW from zh
   for (const lang of DESCRIPTION_SERVED) {
     const source = join(ROOT, `data/descriptions/${lang === 'zh-TW' ? 'zh' : lang}.json`)
