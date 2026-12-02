@@ -445,6 +445,12 @@ export interface SaveOptions {
    */
   folder?: boolean
   /**
+   * A package folder was written: its entries as the folder holds them now, kept CRLF line
+   * ends included, for the caller to commit and drop (docs/spec/git-folder.md); nothing
+   * keeps them.
+   */
+  onEntries?(entries: ReadonlyMap<string, Uint8Array>): void
+  /**
    * The chosen format's extensions: the picker offers only these, and a picked name
    * with another extension is rejected before anything is written.
    */
@@ -491,6 +497,11 @@ export interface Platform {
      */
     export(file: OfficeFile): Promise<ExportMethod>
     get(id: string): Promise<OfficeFile | undefined>
+    /**
+     * A tab restored from the last session takes its file's stored handle back, so `path`
+     * knows it (a git folder's history; docs/spec/git-folder.md).
+     */
+    recall?(id: string): Promise<void>
     recent(): Promise<OfficeFile[]>
     /** Drop files from the recent list, with the copies and handles kept for them. */
     forget(ids: string[]): Promise<void>
@@ -537,9 +548,69 @@ export interface Platform {
    * native file dialogs and no bridge endpoint. Absent in a browser.
    */
   app?: PlatformApp
+  /** Git folders, in the desktop app only (docs/spec/git-folder.md). */
+  gitFolder?: GitFolderHost
 }
 
 export type PlatformApp = 'desktop' | 'mobile'
+
+/** A version of a document in a git folder: a commit that changed its path. */
+export interface GitVersion {
+  id: string
+  /** milliseconds since 1970 */
+  time: number
+  /** the message's first line */
+  message: string
+  note?: string
+  /** the note is shown cut short (or not loaded): it is never edited from this text */
+  noteCut?: true
+}
+
+/** What a version changed against the one before it, by entry name (`''`: a single file). */
+export interface GitComparison {
+  added: string[]
+  changed: string[]
+  removed: string[]
+}
+
+/**
+ * The desktop app's git folders (docs/spec/git-folder.md, Code): every call names a document
+ * by its path, which must be in a folder turned on.
+ */
+export interface GitFolderHost {
+  /** the folders turned on */
+  folders(): Promise<string[]>
+  /** the folder dialog; the folder picked (and granted), or null */
+  pickFolder(): Promise<string | null>
+  /** turn on `folder`, which holds `document`; the repository's working folder */
+  enable(folder: string, document: string): Promise<string>
+  /** stop keeping history for the folder that holds `path`; its history stays */
+  disable(path: string): Promise<string | null>
+  /** the folder turned on that holds `path`, or null */
+  folderOf(path: string): Promise<string | null>
+  /** the entries of a save's files (by entry name, `''` for a single file) that differ from
+   * the last version */
+  changes(path: string, files: ReadonlyMap<string, Uint8Array>): Promise<string[]>
+  /**
+   * commit the document's path: the bytes a save produced (`files`), else what is on disk
+   * (turning on); the version's id, or null when that is what the last version holds
+   */
+  commit(
+    path: string,
+    message: string,
+    files?: ReadonlyMap<string, Uint8Array>,
+  ): Promise<string | null>
+  /** its versions, newest first */
+  log(path: string): Promise<GitVersion[]>
+  /**
+   * its files at a version (`HEAD`: the last one), by entry name (`''` for a single file), or
+   * only `entries`; refused past the package limits before anything is loaded
+   */
+  read(path: string, version: string, entries?: string[]): Promise<Map<string, Uint8Array>>
+  compare(path: string, version: string): Promise<GitComparison>
+  /** an empty note removes it */
+  setNote(path: string, version: string, note: string): Promise<void>
+}
 
 /** ACP's stdio MCP server entry, as an agent host gives it (docs/spec/ai-acp.md). */
 export interface AgentHostMcp {

@@ -1,0 +1,149 @@
+{
+  "title": "Configurer l’IA : services, clés et données envoyées | GladOffice",
+  "description": "Avec votre propre clé, connectez GladOffice à Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter ou à un service compatible. Découvrez quelles données sont transmises, à quel moment et comment désactiver l’IA.",
+  "h1": "Configurer l’IA",
+  "lead": "Dans GladOffice, vous choisissez comment utiliser l’IA : un fournisseur avec votre propre clé d’API, un agent de programmation sur votre ordinateur ou votre propre outil d’IA, dans lequel vous collez un prompt. Tant que vous n’avez rien choisi, les applications n’affichent aucune commande d’IA.",
+  "glyph": "sparkles",
+  "sections": [
+    {
+      "h2": "Ajouter votre clé d’API",
+      "steps": [
+        {
+          "title": "Ouvrir les paramètres de l’IA",
+          "text": "Cliquez sur **Paramètres de l’IA** dans la barre supérieure ou choisissez cette option dans **Commandes**."
+        },
+        {
+          "title": "Choisir un fournisseur",
+          "text": "Sous **Fournisseur**, sélectionnez Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter ou **Service personnalisé compatible OpenAI**. Saisissez ensuite un **Identifiant de modèle** de ce fournisseur et votre **Clé d’API**."
+        },
+        {
+          "title": "Tester la connexion",
+          "text": "**Tester la connexion** envoie une petite requête et indique clairement si la clé fonctionne, si le modèle est disponible et s’il peut lire des images."
+        },
+        {
+          "title": "Choisir de mémoriser ou non la clé",
+          "text": "Si **Mémoriser ma clé dans ce navigateur** est désactivé, la clé est conservée jusqu’à la fermeture ou au rechargement de la page. Si l’option est activée, la clé est stockée sans chiffrement dans ce profil de navigateur jusqu’à ce que vous la retiriez. D’autres scripts du site et les extensions du navigateur pourraient la lire : utilisez une clé révocable. L’application de bureau conserve plutôt la clé mémorisée dans le trousseau du système."
+        },
+        {
+          "title": "Commencer à utiliser l’IA",
+          "text": "Cliquez sur **Utiliser ces paramètres**. Lorsqu’une application est ouverte, le bouton de l’assistant IA apparaît dans la barre supérieure. Il ouvre le panneau IA à côté du document."
+        }
+      ]
+    },
+    {
+      "h2": "À propos des fournisseurs",
+      "list": [
+        {
+          "text": "DeepSeek et OpenRouter renseignent leur propre adresse. Avec OpenRouter, **Tester la connexion** affiche les identifiants de modèles proposés. Chez DeepSeek, `deepseek-flash` peut lire les images et `deepseek-v4-pro` ne lit que le texte."
+        },
+        {
+          "text": "DeepSeek propose une option **Raisonnement**. Avec **Auto (selon l’éditeur)**, le modèle active le raisonnement pour les documents, les feuilles de calcul, les fichiers PDF et le code, ce qui réduit les erreurs. Pour la création graphique, les présentations et la musique, il répond plus vite."
+        },
+        {
+          "text": "Pour **Service personnalisé compatible OpenAI**, saisissez l’URL de base du service, qui se termine généralement par `/v1`. Le protocole `http://` sans chiffrement ne fonctionne que pour `localhost`. Dans un navigateur, le service doit accepter les requêtes provenant de pages web. **Tester la connexion** vous indique si ce n’est pas le cas. L’application de bureau envoie elle-même les requêtes : cette limite ne s’y applique pas."
+        },
+        {
+          "text": "Dans un navigateur, GladOffice se connecte uniquement aux services d’IA qu’il connaît. Pour utiliser un autre service, ajoutez son hôte dans **Autres hôtes auxquels l’application peut se connecter**, à raison d’un par ligne, puis rechargez la page."
+        },
+        {
+          "text": "Une fois le fournisseur configuré, la rubrique **Instructions** permet de définir des consignes permanentes pour une application à la fois, par exemple des formats de nombres ou des règles de marque. Elles restent sur votre appareil et sont envoyées avec chaque requête de cette application."
+        }
+      ]
+    },
+    {
+      "h2": "Quelles données sont envoyées et quand",
+      "paragraphs": [
+        "Seuls les boutons **Envoyer** du panneau IA et **Tester la connexion** contactent votre fournisseur, directement depuis votre appareil. Ouvrir le panneau, changer d’onglet ou changer de langue n’envoie rien. Le fournisseur peut facturer chaque requête."
+      ],
+      "list": [
+        {
+          "text": "Une requête contient ce que vous avez saisi, un résumé du document ouvert et de votre sélection, les fichiers joints et les **Instructions** de l’application. Pendant son travail, l’IA lit d’autres parties du document avec les outils de l’application. Ce qu’elle lit est aussi transmis au fournisseur."
+        },
+        {
+          "text": "Un modèle capable de lire les images peut recevoir des images des pages et les images jointes. Pour un modèle configuré en mode texte uniquement, la requête indique à la place le nombre d’images omises."
+        },
+        {
+          "text": "Votre clé n’est envoyée qu’à l’adresse de votre fournisseur, dans les en-têtes de la requête, jamais dans l’adresse elle-même."
+        },
+        {
+          "text": "Chaque modification de l’IA peut être annulée avec Annuler, comme toute autre modification. **Annuler l’exécution** annule une exécution entière si elle correspond à la dernière modification. Avant de supprimer ou d’écraser beaucoup de contenu, le panneau demande votre accord avec **Autoriser une fois** ou **Refuser**."
+        }
+      ]
+    },
+    {
+      "h2": "Désactiver l’IA",
+      "list": [
+        {
+          "text": "Dans les paramètres de l’IA, **Oublier la clé** efface la clé, y compris celle enregistrée. S’il ne reste aucun fournisseur, les commandes d’IA disparaissent. Un panneau IA déjà ouvert le reste jusqu’à sa fermeture, de sorte que son historique et **Annuler l’exécution** restent accessibles."
+        },
+        {
+          "text": "Si une clé mémorisée n’a pas pu être supprimée, la boîte de dialogue le signale. Effacez les données de ce site dans les paramètres du navigateur pour la supprimer. Si vous utilisez l’application de bureau, supprimez l’entrée GladOffice dans le gestionnaire du trousseau."
+        },
+        {
+          "text": "Pour désactiver les agents locaux, utilisez le même interrupteur que pour les activer."
+        }
+      ]
+    },
+    {
+      "h2": "Utiliser l’IA avec votre propre agent de programmation",
+      "paragraphs": [
+        "Dans **Paramètres de l’IA**, le fournisseur **Agent local (ACP)** utilise pour le panneau IA un agent de programmation installé sur votre ordinateur et auquel vous vous êtes connecté. Vous utilisez ainsi l’abonnement de cet agent plutôt qu’une clé d’API. GladOffice ne démarre l’agent que lorsque vous cliquez sur Envoyer. L’agent modifie le document ouvert via le serveur MCP de GladOffice. Chaque modification peut être annulée et toutes les demandes d’autorisation s’affichent dans le panneau."
+      ],
+      "list": [
+        {
+          "text": "Les agents locaux sont désactivés par défaut. Le réglage qui les autorise ne peut pas être modifié par une page web. Sur le Web, ouvrez les paramètres de l’extension de navigateur GladOffice. Le bouton **Ouvrir les paramètres de l’extension** se trouve dans les paramètres de l’IA. Activez **Autoriser GladOffice à utiliser les agents d’IA locaux**. Dans l’application de bureau, le même interrupteur se trouve dans les paramètres de l’IA, sous **Agents locaux sur cet ordinateur**. Cochez ensuite les agents que GladOffice peut démarrer."
+        },
+        {
+          "text": "Quand vous activez les agents locaux, un avertissement s’affiche. Confirmez avec **J’ai compris**. Vous devez faire confiance à gladoffice.com : le code de ce site peut démarrer les agents cochés et répondre à leurs demandes d’autorisation. Les conditions du fournisseur de l’agent doivent permettre d’utiliser votre abonnement dans une application tierce. Tous ne le permettent pas, et les abonnements Claude ne sont pas utilisables ici."
+        },
+        {
+          "text": "La liste comprend Codex via son adaptateur ACP `codex-acp`, GitHub Copilot CLI, Cursor CLI, OpenCode et Kimi Code. **Agent personnalisé** accepte la ligne de commande de tout autre agent compatible avec ACP. Si un agent est introuvable, les paramètres de l’IA affichent sa commande d’installation et sa commande de connexion, chacune avec un bouton **Copier**."
+        },
+        {
+          "text": "Sur le Web, un agent local nécessite l’extension de navigateur GladOffice et le connecteur. L’application de bureau n’a besoin que du connecteur. Les paramètres de l’IA affichent la commande de configuration, `npx gladoffice setup`. Les agents locaux ne sont pas proposés dans l’application mobile."
+        },
+        {
+          "text": "Vérifier l’orthographe et Traduire la diapositive, dans la barre d’outils des diapositives, contactent directement un fournisseur. Ces commandes sont donc masquées lorsqu’un agent local tient lieu de fournisseur."
+        }
+      ]
+    },
+    {
+      "h2": "Copier le prompt vers votre propre outil d’IA",
+      "paragraphs": [
+        "Certains abonnements à des services d’IA ne permettent pas de les piloter depuis une autre application, mais vous pouvez tout de même y coller vous-même un prompt. Dans **Paramètres de l’IA**, choisissez le fournisseur **Copier le prompt vers mon propre outil d’IA (connecté à GladOffice via MCP)**. GladOffice n’envoie alors aucune requête d’IA et ne démarre aucun agent. Chaque action d’IA, y compris Envoyer dans le panneau IA, copie un prompt à coller dans votre outil. Celui-ci lit et modifie le document ouvert via le serveur MCP de GladOffice."
+      ],
+      "list": [
+        {
+          "text": "Le prompt indique l’onglet ouvert et, s’il y en a une, votre sélection. Il indique les outils de GladOffice à utiliser et se termine par votre demande. Il ne contient jamais le texte du document : votre outil d’IA le lit lui-même. Chaque changement se fait dans l’onglet ouvert et peut être annulé avec Annuler."
+        },
+        {
+          "text": "Une fenêtre affiche le prompt. Vous pouvez le modifier et le recopier avec **Copier à nouveau**. La fenêtre se ferme après 5 secondes, sauf si vous la survolez ou y saisissez du texte. Si la copie échoue, la fenêtre le signale et reste ouverte."
+        },
+        {
+          "text": "Votre outil d’IA a besoin du connecteur GladOffice, configuré avec `npx gladoffice setup`. L’onglet GladOffice doit rester ouvert. Si l’outil ne parvient pas à y accéder, le prompt lui demande de vous expliquer comment vous connecter. Comme pour un agent local, Vérifier l’orthographe, Traduire la diapositive et Générer le code sémantique sont masqués avec ce fournisseur. L’application mobile ne propose pas ce fournisseur."
+        }
+      ]
+    },
+    {
+      "h2": "Modèles d’IA intégrés",
+      "paragraphs": [
+        "Quelques outils exécutent un modèle d’IA sur votre appareil. Dans un navigateur, chaque modèle est téléchargé une seule fois depuis le site de GladOffice à la première utilisation de son outil. Il fonctionne ensuite hors connexion. L’application de bureau inclut ces modèles. Ces outils n’ont pas besoin de fournisseur d’IA et sont distincts de l’assistant IA."
+      ],
+      "list": [
+        {
+          "text": "**Supprimer l’arrière-plan** détoure le sujet d’une image dans l’[application Image](apps/image), ainsi que dans les images des applications Document, Feuille de calcul, Présentation, Design et PDF."
+        },
+        {
+          "text": "Dans l’[application Image](apps/image), l’option **IA** du Remplissage d’après le contenu et du Correcteur localisé permet de supprimer un objet ou une imperfection."
+        },
+        {
+          "text": "La reconnaissance de texte (OCR) extrait le texte d’un document numérisé : **Reconnaître le texte** dans l’[application PDF](apps/pdf) et **Reconnaître le texte (OCR)** dans l’[application Image](apps/image)."
+        },
+        {
+          "text": "La synthèse vocale en chinois et en anglais génère une voix à partir de votre texte : **Insérer de la parole…** dans l’[application Audio](apps/audio) et **Générer une narration à partir du texte…** sur la piste Voix de [Vidéo](apps/movie)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/getting-started", "guides/troubleshooting"]
+}

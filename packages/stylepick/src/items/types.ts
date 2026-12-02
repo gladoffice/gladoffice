@@ -31,6 +31,9 @@ export type StrokeKind =
   | 'chain'
   | 'zipper'
 
+/** artboard's hand-drawn fill styles (`SketchFillStyle`), spelled out as StrokeKind is */
+export type SketchFillStyle = 'hachure' | 'cross-hatch' | 'zigzag' | 'dots'
+
 export const ITEMS = [
   'colour',
   'fonts',
@@ -107,6 +110,8 @@ export interface LineValues {
   caps: 'butt' | 'round' | 'square'
   role: ColourRole
   glow?: boolean
+  /** accent shapes filled by hand in this style (docs/spec/stylepick.md 5.8.5) */
+  fillSketch?: SketchFillStyle
 }
 
 export interface ShadowValue {

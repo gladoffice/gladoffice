@@ -22,8 +22,11 @@
       ids,
       (el) => {
         if (el.type !== 'shape') return
-        if (next) el.fillImage = next
-        else delete el.fillImage
+        // a picture replaces a hand-drawn fill
+        if (next) {
+          el.fillImage = next
+          delete el.fillSketch
+        } else delete el.fillImage
       },
       { transient },
     )

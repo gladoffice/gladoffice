@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { mountEditor } from '../src/index'
 import { setEditorErrorHandler } from '@gladoffice/platform/error-report'
-import { en, searchPhrases } from '../src/strings'
+import { en, loadStrings, searchPhrases } from '../src/strings'
 
 const save = vi.fn(async (file: OfficeFile) => file)
 const alert = vi.fn(async (_message: string) => {})
@@ -71,6 +71,9 @@ describe('Code & Text chrome', () => {
   it('cursor and File menu shortcuts follow a live language switch', async () => {
     const { host, status, handle } = await open(file('a.txt', 'one'))
     handle.setLang!('fr')
+    // The dictionary's first fetch is a module import, which takes seconds on a loaded
+    // machine; wait for it, so the waitFor below times only the editor's update.
+    await loadStrings('fr')
     await vi.waitFor(() => expect(status()).toContain('L 1, col 1'))
     flushSync()
     expect(status()).toContain('L 1, col 1')
@@ -78,12 +81,13 @@ describe('Code & Text chrome', () => {
     flushSync()
     expect(host.querySelector('.gladoffice-file-menu-panel')!.textContent).toContain('Ctrl+Maj+S')
     handle.setLang!('de')
+    await loadStrings('de')
     await vi.waitFor(() => expect(status()).toContain('Zeile 1, Spalte 1'))
     flushSync()
     expect(status()).toContain('Zeile 1, Spalte 1')
     expect(host.querySelector('.gladoffice-file-menu-panel')!.textContent).toContain('Strg+O')
     handle.dispose()
-  })
+  }, 30_000)
 
   it('names the encoding, byte-order mark and line endings', async () => {
     const utf16 = await open(

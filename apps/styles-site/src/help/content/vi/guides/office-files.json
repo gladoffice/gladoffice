@@ -1,0 +1,64 @@
+{
+  "title": "Tệp Word, Excel và PowerPoint trong GladOffice | GladOffice",
+  "description": "Mở và lưu tệp DOCX, XLSX và PPTX trong GladOffice. Tìm hiểu ứng dụng nào mở từng loại tệp, cách hiển thị và nhúng phông chữ bị thiếu, cùng cách xử lý macro và định dạng cũ.",
+  "h1": "Tệp Word, Excel và PowerPoint",
+  "lead": "Các ứng dụng [Tài liệu](apps/doc), [Bảng tính](apps/sheet) và [Bản trình bày](apps/slides) mở và lưu tệp Office ở định dạng gốc. Trang này trình bày những điểm chung của ba ứng dụng: phông chữ, macro và định dạng cũ.",
+  "glyph": "file-text",
+  "apps": ["doc", "sheet", "slides"],
+  "sections": [
+    {
+      "h2": "Phông chữ không có trên thiết bị của bạn",
+      "list": [
+        {
+          "text": "Khi tệp chỉ định một phông được hiển thị bằng phông khác, một thanh thông báo sẽ xuất hiện phía trên tài liệu. **Chi tiết** liệt kê từng phông và phông đang hiển thị thay thế, kèm chú thích có cùng độ rộng hay có hình dáng khác. Nếu mọi phông cần thay đều có phông thay thế cùng độ rộng, thanh không xuất hiện vì bố cục không đổi."
+        },
+        {
+          "text": "Đóng thanh thông báo sẽ ẩn thanh đối với tệp đó cho đến khi phông chữ của tệp thay đổi. Tệp giữ nguyên tất cả tên phông. Chương trình khác vẫn dùng phông gốc nếu phông đó đã được cài đặt."
+        },
+        {
+          "text": "Danh sách phông chữ hiển thị các phông thông dụng của thiết bị mà không hỏi quyền. Trong Chrome và Edge, nút **Hiện tất cả phông chữ trên thiết bị này** trong danh sách xin quyền một lần để truy cập tất cả phông đã cài."
+        }
+      ]
+    },
+    {
+      "h2": "Nhúng phông chữ khi lưu",
+      "list": [
+        {
+          "text": "Trong Tài liệu và Bản trình bày, **Lưu dưới dạng** có tùy chọn **Nhúng phông chữ** (mặc định tắt). **Tệp › Thuộc tính tài liệu…** cũng có tùy chọn đó trong mục **Phông chữ**. Lựa chọn được lưu trong tệp và mọi lần lưu sau đều áp dụng lựa chọn đó mà không hỏi lại."
+        },
+        {
+          "text": "Danh sách ghi tên mọi phông chữ tài liệu sử dụng. Phông của GladOffice và phông đã có sẵn trong tệp được đánh dấu. Phông trên thiết bị của bạn không bao giờ được đánh dấu mặc định và có ký hiệu `*`. Bạn tự quyết định có nhúng phông hay không và phải có quyền nhúng."
+        },
+        {
+          "text": "Calibri, Cambria và các phông Office khác mà GladOffice hiển thị bằng phông thay thế không được nhúng. Tên của chúng vẫn được lưu trong tệp."
+        },
+        {
+          "text": "**Phần cần nhúng của mỗi phông chữ** có các lựa chọn **Toàn bộ phông chữ**, **Các phần được sử dụng** và **Các ký tự được sử dụng**. Lựa chọn mặc định là Các ký tự được sử dụng, cho tệp nhỏ nhất."
+        },
+        {
+          "text": "Firefox và Safari không đọc được các phông đã cài đặt. Vì vậy, chỉ có thể nhúng phông trên thiết bị trong Chrome, Edge hoặc ứng dụng máy tính."
+        }
+      ]
+    },
+    {
+      "h2": "Macro trong tệp",
+      "list": [
+        {
+          "text": "Macro trong tệp `.docm`, `.xlsm` và `.pptm` không bao giờ chạy. Lưu hoặc Lưu dưới dạng với cùng định dạng hỗ trợ macro sẽ giữ nguyên chúng."
+        },
+        {
+          "text": "Lưu ở bất kỳ định dạng nào khác, kể cả PDF, sẽ bỏ macro. Trước khi ghi tệp, danh sách định dạng hiển thị **Macro không được lưu trong định dạng này.**"
+        }
+      ]
+    },
+    {
+      "h2": "Tệp Office cũ và tệp OpenDocument",
+      "list": [
+        {
+          "text": "Tệp `.doc`, `.xls`, `.ppt`, `.rtf` và các định dạng OpenDocument được mở và lưu bằng công cụ chuyển đổi tài liệu chạy trên thiết bị của bạn. Ứng dụng web đầy đủ và ứng dụng máy tính có sẵn công cụ này. Trong ứng dụng web nhẹ hoặc trong thẻ trình duyệt, công cụ sẽ tải xuống vào lần đầu cần dùng."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/troubleshooting", "guides/getting-started", "guides/shortcuts"]
+}

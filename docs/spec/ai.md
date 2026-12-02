@@ -1492,8 +1492,11 @@ file does not validate`). Text that found no slot (`detail.unplaced`) makes the
     result `partial` too, and the summary says how many texts (`design write and
 apply-template report partial when content found no slot`).
   - **Library pictures** (owner request, 2026-11-09): `design pictures <query>
-[--orientation landscape|portrait|square] [--aspect r] [--limit n] [--previews]` and
-    MCP `design_pictures {query, orientation?, aspect?, limit?, previews?}` search the
+[--orientation landscape|portrait|square] [--type t] [--aspect r] [--limit n] [--previews]` and
+    MCP `design_pictures {query, orientation?, type?, aspect?, limit?, previews?}` (`type`:
+    `photo`, `3d`, `illustration`, `painted`, `drawn`, `print`, `vector`, `collage` or
+    `texture`, IMAGES.md §12, Type filter, keeps only pictures of that type; a bare `--type` is
+    refused; 2026-12-01) search the
     GladOffice image library the in-app agent's `picture_search` searches
     ([agent-editors.md](agent-editors.md), Library pictures), with the same ranking
     (`searchPictures` and its matcher `matchPicture`, `packages/templates/src/picture-search.ts`:

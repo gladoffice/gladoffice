@@ -33,10 +33,14 @@ mod atomic_save;
 pub use atomic_save::write_atomically;
 
 mod launch_files;
-pub use launch_files::{openable_files, openable_paths, LaunchQueue};
+pub use launch_files::{openable_files, openable_paths, LaunchQueue, Opened};
 
 mod granted_paths;
 mod package_folders;
+// git folders (docs/spec/git-folder.md): the interface, and gitoxide behind it on the desktop
+mod git_folder;
+#[cfg(desktop)]
+mod git_gix;
 pub use granted_paths::GrantedPaths;
 
 #[cfg(desktop)]
@@ -159,12 +163,23 @@ impl Grants {
     }
 }
 
+/// Files are granted one by one, document folders with what they hold.
+fn grant_opened(grants: &Grants, opened: &[Opened]) {
+    for item in opened {
+        if item.folder {
+            grants.grant_folder(&item.path);
+        } else {
+            grants.grant(std::slice::from_ref(&item.path));
+        }
+    }
+}
+
 #[cfg(desktop)]
-fn deliver(app: &AppHandle, files: Vec<String>) {
+fn deliver(app: &AppHandle, files: Vec<Opened>) {
     if files.is_empty() {
         return;
     }
-    app.state::<Grants>().grant(&files);
+    grant_opened(&app.state::<Grants>(), &files);
     // A listening page gets the event; a page still starting drains the queue.
     let ready = app.state::<LaunchFiles>().0.lock().unwrap().deliver(files);
     if let Some(files) = ready {
@@ -176,7 +191,7 @@ fn deliver(app: &AppHandle, files: Vec<String>) {
 }
 
 #[tauri::command]
-fn get_launch_files(state: State<'_, LaunchFiles>) -> Vec<String> {
+fn get_launch_files(state: State<'_, LaunchFiles>) -> Vec<Opened> {
     state.0.lock().unwrap().drain()
 }
 
@@ -651,6 +666,16 @@ pub fn run() {
             package_folders::list_dir,
             package_folders::make_dir,
             package_folders::remove_path,
+            git_folder::git_folders,
+            git_folder::git_folder_enable,
+            git_folder::git_folder_disable,
+            git_folder::git_folder_of,
+            git_folder::git_changes,
+            git_folder::git_commit,
+            git_folder::git_log,
+            git_folder::git_read,
+            git_folder::git_compare,
+            git_folder::git_set_note,
             read_file,
             write_file,
             pick_save_document,
@@ -685,9 +710,16 @@ pub fn run() {
             app.state::<Grants>().protect(own.into_iter().flatten().collect());
             let file = app.path().app_data_dir().ok().map(|dir| dir.join("granted-paths.json"));
             app.state::<Grants>().load(file);
+            // the folders with history (docs/spec/git-folder.md, Turning it on)
+            let list = app.path().app_config_dir().ok().map(|dir| dir.join("git-folders.json"));
+            #[cfg(desktop)]
+            let store: Box<dyn git_folder::GitStore> = Box::new(git_gix::Gix);
+            #[cfg(mobile)]
+            let store: Box<dyn git_folder::GitStore> = Box::new(git_folder::Unavailable);
+            app.manage(git_folder::GitFolders::new(list, store));
             let cwd = std::env::current_dir().unwrap_or_default();
             let files = openable_paths(std::env::args(), &cwd);
-            app.state::<Grants>().grant(&files);
+            grant_opened(&app.state::<Grants>(), &files);
             app.state::<LaunchFiles>().0.lock().unwrap().deliver(files);
             // updates (docs/spec/desktop.md, Updates): a waiting Windows installer runs
             // first; then a check at start when a day has passed, and daily

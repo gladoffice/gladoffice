@@ -429,6 +429,17 @@ looked at against its own rejection reason (a calm text area that now continues 
 clearly different from the kept pictures, a correct anatomy, object or subject): all 79 are in the
 library.
 
+Dot generated the 31 native-alpha pictures in PX-C01 (2026-12-01) for GladOffice
+with OpenAI's built-in image generator and dedicated them to CC0-1.0. All 8 photos
+and 23 illustrations passed the light- and dark-background review. The PNGs were
+encoded as WebP on picture site 2, keeping their canvas dimensions and alpha.
+`assets/manifest.json` records each exact prompt, generator, alpha note and brief tags.
+
+Dot's 2026-12-01 PX-C02, PX-C03 and PX-C04 deliveries added 33, 31 and 31
+native-alpha cut-outs respectively, generated for GladOffice with OpenAI's built-in
+image generator and dedicated to CC0-1.0. The img2 WebPs retain the source canvas
+and alpha. PX-C03-019 was omitted because its clear tumbler retained a pale matte.
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
@@ -458,6 +469,14 @@ traced or copied from a third party. The assets are imported unchanged, byte for
 `tools/svg-assets/import.mjs` into one JSON bundle per category and style
 (`bundles/<category>--<style>.json`); the import adds no change to a drawing. Licence CC0-1.0
 (owner, 2026-11-17), declared in the library's `index.json` and its translation files.
+
+Dot (GPT-6.2 Astra xhigh) drew the SVG-G series for GladOffice under CC0-1.0.
+The G01 through G08 imports added 211 drawings. The SVG-GR1 delivery replaced
+15 of those and added 81 previously rejected drawings with revised line weights.
+The SVG-GR2 delivery added 23 more previously rejected drawings and replaced 13
+earlier library drawings with thinner-line redraws. The SVG-H01 delivery added 40
+drawings of the H series. The library includes 315 drawings from the G series and 40
+from the H series and preserves the accepted SVGs byte for byte.
 
 The set styles (`humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape`; owner, 2026-11-21) are
 drawings from four CC0 1.0 illustration sets, re-cut and rigged for GladOffice by Dot (GPT-6.2

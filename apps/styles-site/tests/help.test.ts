@@ -16,6 +16,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { SITE_DICTIONARIES } from '@gladoffice/web/site'
 import { homeCardRegistry } from '@gladoffice/web/src/shell-registry'
 import { readAppData, shellDictionaries } from '../src/help/lib/app-data'
 import {
@@ -782,12 +783,13 @@ describe('help site', () => {
       ]
         .filter((m) => !m[1]?.includes('site-nav-tool'))
         .map((m) => [m[3], m[2], m[1] ?? ''])
-    // the German labels of Help and Docs are English until translated (owner, 2026-12-01)
+    // the German labels of Help and Docs are the static pages' own strings (styles-site.md, Labels)
+    const german = SITE_DICTIONARIES.de!
     for (const bar of [styles.de!.topbar, help.de!.topbar]) {
       const list = links(bar)
-      const i = list.findIndex(([label]) => label === 'Stile')
-      expect(list[i + 1]?.slice(0, 2)).toEqual(['Help', '/de/help'])
-      expect(list[i + 2]?.slice(0, 2)).toEqual(['Docs', '/docs'])
+      const i = list.findIndex(([label]) => label === german.navStyles)
+      expect(list[i + 1]?.slice(0, 2)).toEqual([german.navHelp, '/de/help'])
+      expect(list[i + 2]?.slice(0, 2)).toEqual([german.navDocs, '/docs'])
       expect(list.at(-1)?.[2]).toBe('site-nav-open')
     }
     // on a Help page: "/ Help" to the hub, the Help link current, no search
@@ -801,8 +803,8 @@ describe('help site', () => {
       [...footer.matchAll(/<a\b[^>]*\shref="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[2], m[1]])
     for (const footer of [styles.de!.footer, help.de!.footer]) {
       const list = footerLinks(footer)
-      const i = list.findIndex(([label]) => label === 'Stile')
-      expect(list[i + 1]).toEqual(['Help', '/de/help'])
+      const i = list.findIndex(([label]) => label === german.navStyles)
+      expect(list[i + 1]).toEqual([german.navHelp, '/de/help'])
     }
     expect(help.en!.footer).toMatch(/href="\/help"[^>]*aria-current="page"/)
     expect(styles.en!.footer).not.toMatch(/href="\/help"[^>]*aria-current/)

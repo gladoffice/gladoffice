@@ -3,7 +3,13 @@
 import { contrast } from '../../src/core/color'
 import { COLOUR_ROLES, type Item } from '../../src/items/types'
 import type { ValueCheck } from './items'
-import { MASKS, LAYERED_STROKE_KINDS, STROKE_KINDS, isShapeId } from '@gladoffice/artboard/model'
+import {
+  MASKS,
+  LAYERED_STROKE_KINDS,
+  SKETCH_FILL_STYLES,
+  STROKE_KINDS,
+  isShapeId,
+} from '@gladoffice/artboard/model'
 import { LANGS } from '@gladoffice/i18n'
 import { checkFonts } from '../items/check-fonts'
 import { EMPHASIS, ENTRANCE, TRANSITIONS } from '../../src/items/motion'
@@ -41,6 +47,11 @@ export const checkLines: ValueCheck = (values, err) => {
   }
   if (v.strokeKind && !(STROKE_KINDS as readonly string[]).includes(v.strokeKind))
     err(`unknown strokeKind ${v.strokeKind}`)
+  if (
+    v.fillSketch !== undefined &&
+    !(SKETCH_FILL_STYLES as readonly unknown[]).includes(v.fillSketch)
+  )
+    err(`unknown fillSketch ${String(v.fillSketch)}`)
   for (const [k, n] of Object.entries(v.strokeParams ?? {}))
     if (!inRange(n, 0, 1)) err(`strokeParams.${k} out of 0–1`)
   const repeats =

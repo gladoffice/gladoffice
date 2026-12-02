@@ -1,0 +1,149 @@
+{
+  "title": "KI einrichten: Anbieter, Schlüssel und Daten | GladOffice",
+  "description": "Verbinden Sie GladOffice per eigenem Schlüssel mit Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter oder einem kompatiblen Dienst: Was wann gesendet wird und wie Sie KI abschalten.",
+  "h1": "KI einrichten",
+  "lead": "Sie entscheiden, wie Sie KI in GladOffice nutzen: mit Ihrem eigenen API-Schlüssel bei einem Anbieter, mit einem Programmieragenten auf Ihrem Computer oder per kopiertem Prompt in Ihrem eigenen KI-Werkzeug. Bis Sie sich für eine Option entscheiden, zeigen die Apps keine KI-Bedienelemente an.",
+  "glyph": "sparkles",
+  "sections": [
+    {
+      "h2": "Eigenen API-Schlüssel hinzufügen",
+      "steps": [
+        {
+          "title": "KI-Einstellungen öffnen",
+          "text": "Klicken Sie in der oberen Leiste auf **KI-Einstellungen**, oder wählen Sie den Eintrag unter **Befehle**."
+        },
+        {
+          "title": "Anbieter wählen",
+          "text": "Wählen Sie unter **Anbieter** Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter oder **Eigener OpenAI-kompatibler Dienst**. Geben Sie dann eine **Modell-ID** des Anbieters und Ihren **API-Schlüssel** ein."
+        },
+        {
+          "title": "Verbindung testen",
+          "text": "**Verbindung testen** sendet eine kleine Anfrage und zeigt verständlich an, ob der Schlüssel funktioniert, das Modell verfügbar ist und Bilder lesen kann."
+        },
+        {
+          "title": "Entscheiden, ob der Schlüssel gespeichert werden soll",
+          "text": "Ist **Schlüssel in diesem Browser merken** aus, bleibt der Schlüssel nur bis zum Schließen oder Neuladen der Seite verfügbar. Ist die Option an, wird der Schlüssel unverschlüsselt in diesem Browserprofil gespeichert, bis Sie ihn entfernen. Andere Skripte der Website und Browsererweiterungen könnten ihn dort lesen. Verwenden Sie daher einen Schlüssel, den Sie widerrufen können. Die Desktop-App speichert den Schlüssel stattdessen im Systemschlüsselbund."
+        },
+        {
+          "title": "KI verwenden",
+          "text": "Klicken Sie auf **Diese Einstellungen verwenden**. Wenn eine App geöffnet ist, zeigt die obere Leiste nun die Schaltfläche des KI-Assistenten. Sie öffnet das KI-Panel neben dem Dokument."
+        }
+      ]
+    },
+    {
+      "h2": "Hinweise zu den Anbietern",
+      "list": [
+        {
+          "text": "DeepSeek und OpenRouter tragen ihre eigene Adresse ein. Bei OpenRouter listet **Verbindung testen** die verfügbaren Modell-IDs auf. Bei DeepSeek kann `deepseek-flash` Bilder lesen, `deepseek-v4-pro` dagegen nur Text."
+        },
+        {
+          "text": "Bei DeepSeek gibt es die Einstellung **Nachdenken**. **Automatisch (je nach Editor)** aktiviert den Denkmodus für Dokumente, Tabellen, PDF und Code, damit das Modell dort weniger Fehler macht. Bei Designs, Präsentationen und Musik antwortet es schneller."
+        },
+        {
+          "text": "Geben Sie bei **Eigener OpenAI-kompatibler Dienst** die Basis-URL des Dienstes ein. Sie endet meist mit `/v1`. Unverschlüsseltes `http://` funktioniert nur für `localhost`. Im Browser muss der Dienst Anfragen von Webseiten annehmen. Falls nicht, weist **Verbindung testen** darauf hin. Die Desktop-App sendet die Anfragen selbst, daher gilt diese Einschränkung dort nicht."
+        },
+        {
+          "text": "Im Browser verbindet sich GladOffice nur mit bekannten KI-Diensten. Für einen anderen Dienst fügen Sie dessen Host unter **Weitere Hosts, mit denen sich die App verbinden darf** hinzu, einen pro Zeile. Laden Sie danach die Seite neu."
+        },
+        {
+          "text": "Sobald ein Anbieter eingerichtet ist, können Sie unter **Anweisungen** dauerhafte Vorgaben für jeweils eine App festlegen, etwa Zahlenformate oder Markenrichtlinien. Sie bleiben auf Ihrem Gerät und werden bei jeder Anfrage dieser App mitgesendet."
+        }
+      ]
+    },
+    {
+      "h2": "Welche Daten wann gesendet werden",
+      "paragraphs": [
+        "Nur **Senden** im KI-Panel und **Verbindung testen** kontaktieren Ihren Anbieter, direkt von Ihrem Gerät aus. Beim Öffnen des Panels, dem Wechseln von Tabs oder dem Ändern der Sprache wird nichts gesendet. Der Anbieter kann jede Anfrage berechnen."
+      ],
+      "list": [
+        {
+          "text": "Eine Anfrage enthält Ihre Eingabe, eine Zusammenfassung des geöffneten Dokuments und Ihrer Auswahl, die angehängten Dateien und die **Anweisungen** der App. Während der Bearbeitung liest die KI mit den Werkzeugen der App weitere Inhalte aus dem Dokument. Auch diese Inhalte gehen an den Anbieter."
+        },
+        {
+          "text": "Ein Modell, das Bilder lesen kann, erhält unter Umständen Abbildungen von Seiten und angehängte Bilder. Ist das Modell nur für Text eingerichtet, nennt die Anfrage stattdessen die Zahl der ausgelassenen Bilder."
+        },
+        {
+          "text": "Ihr Schlüssel wird nur an die Adresse Ihres Anbieters gesendet, und zwar in den Kopfzeilen der Anfrage, niemals in der Adresse selbst."
+        },
+        {
+          "text": "Jede Änderung der KI ist eine normale Bearbeitung und lässt sich mit Rückgängig zurücknehmen. **Durchlauf rückgängig machen** nimmt einen ganzen Durchlauf zurück, solange er die letzte Änderung ist. Bevor größere Mengen an Inhalt gelöscht oder überschrieben werden, fragt das Panel mit **Einmal erlauben** und **Ablehnen** nach."
+        }
+      ]
+    },
+    {
+      "h2": "KI ausschalten",
+      "list": [
+        {
+          "text": "In den KI-Einstellungen entfernt **Schlüssel vergessen** den Schlüssel auch aus dem Speicher. Wenn kein Anbieter mehr eingerichtet ist, verschwinden die KI-Bedienelemente. Ein geöffnetes KI-Panel bleibt offen, bis Sie es schließen. Sein Verlauf und **Durchlauf rückgängig machen** bleiben damit verfügbar."
+        },
+        {
+          "text": "Wenn ein gespeicherter Schlüssel nicht entfernt werden konnte, meldet der Dialog dies. Sie können ihn entfernen, indem Sie in den Browsereinstellungen die Daten dieser Website löschen. Wenn Sie die Desktop-App verwenden, entfernen Sie den Eintrag für GladOffice in der Schlüsselbundverwaltung."
+        },
+        {
+          "text": "Lokale Agenten schalten Sie mit demselben Schalter aus, mit dem Sie sie aktiviert haben."
+        }
+      ]
+    },
+    {
+      "h2": "KI mit einem eigenen Programmieragenten nutzen",
+      "paragraphs": [
+        "In den **KI-Einstellungen** verwendet der Anbieter **Lokaler Agent (ACP)** für das KI-Panel einen Programmieragenten, den Sie auf Ihrem Computer installiert und bei dem Sie sich angemeldet haben. Die Nutzung läuft über das Abonnement des Agenten statt über einen API-Schlüssel. GladOffice startet den Agenten erst, wenn Sie auf Senden klicken. Der Agent bearbeitet das geöffnete Dokument über den MCP-Server von GladOffice. Jede Änderung lässt sich rückgängig machen. Benötigte Berechtigungen fragt der Agent im Panel ab."
+      ],
+      "list": [
+        {
+          "text": "Lokale Agenten bleiben ausgeschaltet, bis Sie sie aktivieren. Eine Webseite kann diese Einstellung nicht ändern. Öffnen Sie im Web die Einstellungen der Browsererweiterung GladOffice. In den KI-Einstellungen finden Sie dazu die Schaltfläche **Erweiterungseinstellungen öffnen**. Aktivieren Sie **GladOffice die Nutzung lokaler KI-Agenten erlauben**. In der Desktop-App finden Sie denselben Schalter in den KI-Einstellungen unter **Lokale Agenten auf diesem Computer**. Markieren Sie dann die Agenten, die GladOffice starten darf."
+        },
+        {
+          "text": "Beim Einschalten erscheint ein Hinweis, den Sie mit **Ich habe den Hinweis verstanden** bestätigen. Sie müssen gladoffice.com vertrauen: Code auf dieser Website kann die von Ihnen markierten Agenten starten und ihre Berechtigungsanfragen beantworten. Die Bedingungen des Agentenanbieters müssen die Nutzung Ihres Abonnements in einer Drittanbieter-App erlauben. Manche Anbieter gestatten das nicht. Claude-Abonnements lassen sich hier nicht nutzen."
+        },
+        {
+          "text": "In der Liste stehen Codex über seinen ACP-Adapter `codex-acp`, GitHub Copilot CLI, Cursor CLI, OpenCode und Kimi Code. Unter **Eigener Agent** geben Sie die Befehlszeile eines beliebigen anderen Agenten ein, der ACP unterstützt. Wird ein Agent nicht gefunden, zeigen die KI-Einstellungen den Installations- und den Anmeldebefehl an. Beide haben eine Schaltfläche **Kopieren**."
+        },
+        {
+          "text": "Im Web benötigt ein lokaler Agent die Browsererweiterung GladOffice und den Konnektor. Die Desktop-App benötigt nur den Konnektor. Die KI-Einstellungen zeigen den Einrichtungsbefehl `npx gladoffice setup` an. Die mobile App bietet keine lokalen Agenten."
+        },
+        {
+          "text": "Rechtschreibung prüfen und Folie übersetzen in der Folien-Symbolleiste kontaktieren einen Anbieter direkt. Ist ein lokaler Agent als Anbieter eingestellt, werden diese Befehle ausgeblendet."
+        }
+      ]
+    },
+    {
+      "h2": "Prompt in Ihr eigenes KI-Werkzeug kopieren",
+      "paragraphs": [
+        "Manche KI-Abonnements dürfen nicht von einer anderen App gesteuert werden. Sie können trotzdem selbst einen Prompt in das KI-Werkzeug einfügen. Wählen Sie in den **KI-Einstellungen** den Anbieter **Prompt in mein eigenes KI-Werkzeug kopieren (über MCP mit GladOffice verbunden)**. GladOffice sendet dann keine KI-Anfrage und startet keinen Agenten. Jede KI-Aktion, auch Senden im KI-Panel, kopiert einen Prompt, den Sie in Ihr KI-Werkzeug einfügen können. Dieses liest und bearbeitet das geöffnete Dokument über den MCP-Server von GladOffice."
+      ],
+      "list": [
+        {
+          "text": "Der Prompt nennt den geöffneten Tab und, falls Sie etwas ausgewählt haben, Ihre Auswahl. Er nennt die benötigten Werkzeuge von GladOffice und endet mit Ihrer Anfrage. Der Dokumenttext ist nie enthalten. Das KI-Werkzeug liest ihn selbst. Jede Änderung ist eine Bearbeitung im geöffneten Tab und lässt sich mit Rückgängig zurücknehmen."
+        },
+        {
+          "text": "Ein Fenster zeigt den Prompt an. Sie können ihn ändern und mit **Erneut kopieren** noch einmal kopieren. Das Fenster schließt sich nach 5 Sekunden, außer wenn der Mauszeiger darüber steht oder Sie darin tippen. Falls das Kopieren fehlschlägt, zeigt das Fenster den Fehler an und bleibt offen."
+        },
+        {
+          "text": "Ihr KI-Werkzeug benötigt den Konnektor von GladOffice, der mit `npx gladoffice setup` eingerichtet wird. Der Tab von GladOffice muss geöffnet bleiben. Kann das Werkzeug den Tab nicht erreichen, bittet der Prompt das Werkzeug, Ihnen die Verbindung zu erklären. Rechtschreibung prüfen, Folie übersetzen und Semantischen Code erzeugen sind bei diesem Anbieter ebenso ausgeblendet wie bei einem lokalen Agenten. Die mobile App bietet diesen Anbieter nicht an."
+        }
+      ]
+    },
+    {
+      "h2": "Integrierte KI-Modelle",
+      "paragraphs": [
+        "Einige Werkzeuge führen ein KI-Modell auf Ihrem Gerät aus. Im Browser wird jedes Modell bei der ersten Verwendung des zugehörigen Werkzeugs einmalig von der GladOffice-Website heruntergeladen. Danach funktioniert es offline. Die Desktop-App bringt diese Modelle bereits mit. Sie brauchen keinen KI-Anbieter und sind vom KI-Assistenten getrennt."
+      ],
+      "list": [
+        {
+          "text": "**Hintergrund entfernen** stellt das Motiv eines Bilds in der [Bild-App](apps/image) frei. Die Funktion steht auch für Bilder in den Apps Dokument, Tabellenkalkulation, Präsentation, Design und PDF zur Verfügung."
+        },
+        {
+          "text": "Mit der Option **KI** in den Werkzeugen „Inhaltsbasiert füllen“ und „Bereichsreparaturpinsel“ in der [Bild-App](apps/image) lassen sich Objekte oder Bildfehler entfernen."
+        },
+        {
+          "text": "Die Texterkennung (OCR) erkennt Text in einem Scan: **Text erkennen** in der [PDF-App](apps/pdf) und **Text erkennen (OCR)** in der [Bild-App](apps/image)."
+        },
+        {
+          "text": "Die Sprachausgabe auf Chinesisch und Englisch vertont Ihren Text: **Sprache einfügen…** in der [Audio-App](apps/audio) und **Sprechertext aus Text erzeugen…** auf der Sprachspur von [Video](apps/movie)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/getting-started", "guides/troubleshooting"]
+}

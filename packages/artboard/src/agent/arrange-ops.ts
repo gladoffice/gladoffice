@@ -406,8 +406,10 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
     case 'setImageFill': {
       const { el } = element(doc, op.id)
       if (el.type !== 'shape') throw new OpError(`a ${el.type} element takes no picture fill`)
-      if (op.picture) el.fillImage = pictureOf(doc, op.picture)
-      else delete el.fillImage
+      if (op.picture) {
+        el.fillImage = pictureOf(doc, op.picture)
+        delete el.fillSketch
+      } else delete el.fillImage
       return { op: op.op, id: el.id }
     }
     case 'setLink': {

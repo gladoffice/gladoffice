@@ -421,7 +421,9 @@ export async function settle(page: Page): Promise<void> {
             left < innerWidth
           )
         }
+        // Template tiles show their palette while waiting for fonts, before PageThumbnail mounts.
         const drawing = () =>
+          [...document.querySelectorAll('.tile-render > .placeholder')].some(onScreen) ||
           [...document.querySelectorAll<HTMLElement>('[aria-hidden="true"] > div')].some(
             (inner) => inner.style.visibility === 'hidden' && onScreen(inner.parentElement!),
           )
@@ -465,6 +467,16 @@ function normalized(prop: string, raw: string): string {
 
 /** Compare two dumps: one line per element only on one side and per property that differs. */
 function compareDumps(base: StyleDump, now: StyleDump): string[] {
+  // A dismissed ScreenTip stays in the DOM. Compare the tip only while it can paint,
+  // including when reading baselines that recorded the hidden node and its label.
+  for (const dump of [base, now]) {
+    for (const [path, entry] of Object.entries(dump)) {
+      if (entry.l !== 'div#ui-screentip role=tooltip' || entry.s.visibility !== 'hidden') continue
+      delete dump[path]
+      for (const key of Object.keys(dump))
+        if (key.startsWith(path + '>') && dump[key]!.s.visibility === 'hidden') delete dump[key]
+    }
+  }
   const lines: string[] = []
   const value = (entry: Entry, prop: string) =>
     normalized(prop, entry.s[prop] ?? DEFAULTS[prop] ?? '')

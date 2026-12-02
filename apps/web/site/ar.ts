@@ -8,8 +8,8 @@ export default {
   navPrivacy: 'الخصوصية',
   navLicenses: 'التراخيص',
   navStyles: 'الأنماط',
-  navHelp: 'Help',
-  navDocs: 'Docs',
+  navHelp: 'المساعدة',
+  navDocs: 'توثيق المطورين',
   opensInNewTab: 'يفتح في علامة تبويب جديدة',
 
   // Not found (404.html)
@@ -62,7 +62,7 @@ export default {
   templatesText: 'ينشئ المساهمون في GladOffice قوالبه بمساعدة الذكاء الاصطناعي.',
   websiteTextHeading: 'نصوص المواقع والتوجيهات',
   websiteText:
-    'The text that appears only on GladOffice’s websites, the style descriptions on the Styles site and the articles on the Help site, is licensed under {ccBySa}. Text that also ships in the app or the command-line tool, such as the AI guides and the in-app help, is under the Apache License 2.0 with the code.',
+    'النصوص التي لا تظهر إلا على مواقع GladOffice، وهي أوصاف الأنماط في موقع الأنماط والمقالات في موقع المساعدة، مرخّصة بموجب {ccBySa}. أما النصوص المضمّنة أيضًا في التطبيق أو في أداة سطر الأوامر، مثل أدلة الذكاء الاصطناعي والمساعدة داخل التطبيق، فيشملها ترخيص Apache 2.0 مع الشفرة.',
   promptsText:
     'وضعت التوجيهات التي يتيح موقع الأنماط والتطبيق نسخها في الملكية العامة بموجب {cc0}.',
   promptsCheck:

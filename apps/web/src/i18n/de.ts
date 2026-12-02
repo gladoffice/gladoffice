@@ -485,7 +485,7 @@ export default {
   footerAbout: 'Über',
   footerLicenses: 'Lizenzen',
   footerStyles: 'Stile',
-  footerHelp: 'Help',
+  footerHelp: 'Hilfe',
   opensInNewTab: 'öffnet sich in einem neuen Tab',
   installTitle: 'GladOffice installieren',
   installIntro:
@@ -735,6 +735,21 @@ export default {
   versionKeepFailed:
     'Eine Version von „{name}“ konnte nicht im Versionsverlauf abgelegt werden: {error}',
   versionMissing: 'Diese Version ist nicht mehr auf diesem Gerät gespeichert.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Verlauf in einem Ordner speichern…',
+  gitFolderPickHolder:
+    'Wählen Sie den Ordner aus, der „{name}“ enthält, oder einen übergeordneten Ordner.',
+  gitFolderLarge:
+    '„{name}“ enthält eine große Datei ({size}). Im Verlauf wird bei jeder Änderung eine vollständige Kopie gespeichert. Der Ordner wächst jedes Mal um diese Größe.',
+  saveWithNoteMenu: 'Mit Notiz speichern…',
+  saveWithNote: 'Mit Notiz speichern',
+  saveNote: 'Notiz',
+  versionEditNote: 'Notiz bearbeiten…',
+  versionNote: 'Notiz',
+  settingsAskNote: 'Beim Speichern nach einer Notiz fragen',
+  gitFolderDisable: 'Verlauf nicht mehr speichern',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Schriftarten einbetten',
   fontEmbedList: 'Einzubettende Schriftarten',

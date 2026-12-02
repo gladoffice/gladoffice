@@ -1,0 +1,99 @@
+{
+  "title": "Primeiros passos: arquivos, salvamento e uso off-line | GladOffice",
+  "description": "Veja como criar ou abrir um documento no GladOffice, como funcionam o salvamento e as cópias de recuperação no navegador e o que configurar para usar o aplicativo sem conexão.",
+  "h1": "Primeiros passos",
+  "lead": "Veja como criar ou abrir um documento, salvar e recuperar alterações não salvas e preparar tudo para trabalhar sem conexão.",
+  "glyph": "rocket",
+  "sections": [
+    {
+      "h2": "Crie ou abra um documento",
+      "list": [
+        {
+          "text": "Cada cartão do Início cria um documento no aplicativo correspondente. Um endereço como `gladoffice.com/new/doc` também faz isso a partir de um favorito ou link. O mesmo vale para `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` e `music`."
+        },
+        {
+          "text": "Os nomes de formato também funcionam no endereço. `/new/docx`, `/new/xlsx` e `/new/pptx` criam um documento e sugerem o formato correspondente no primeiro salvamento. `/new/md` cria um arquivo Markdown no aplicativo Código e texto."
+        },
+        {
+          "text": "Abra o arquivo com Ctrl+O (⌘O no Mac) ou solte-o em qualquer lugar da janela. Ele abre em uma guia própria, no aplicativo correspondente à extensão. Se você ocultar o título do Início, o botão **+** depois das guias faz a mesma coisa."
+        },
+        {
+          "text": "Ctrl+K (⌘K) abre **Comandos**: você pode criar um documento de qualquer tipo, Converter em lote, abrir, salvar, mudar de guia, trocar o tema ou trocar o idioma. Nos aplicativos Documento e Planilha, Ctrl+K insere um link. Em Design, abre os comandos do próprio aplicativo."
+        },
+        {
+          "text": "**Converter em lote**, o último cartão do Início, converte vários arquivos de uma vez. Você pode usar um formato para todos ou escolher um formato para cada tipo."
+        },
+        {
+          "text": "**Outros visualizadores**, no Início, lista os dez visualizadores e o **Hex**, que exibe os bytes de qualquer arquivo, seja qual for o tipo (**Abrir arquivo em hexadecimal**)."
+        },
+        {
+          "text": "A biblioteca de modelos mostra primeiro os modelos que provavelmente interessam à maioria das pessoas. Os modelos de uma ocasião sobem na lista conforme a data se aproxima: seis semanas antes para as datas de maior destaque, como Natal, Ano-Novo Chinês, Black Friday ou Diwali; duas semanas antes para a maioria das outras datas; e uma semana antes para dias internacionais e de conscientização. As datas comemoradas só em algumas regiões ganham menos destaque nas outras, conforme o idioma do navegador. A ordem é calculada no navegador. Nada é enviado."
+        },
+        {
+          "text": "Sem termos de busca, a biblioteca de imagens, a biblioteca de recursos SVG e a biblioteca de efeitos sonoros mostram tudo, categoria por categoria. Dentro de cada categoria, aparecem primeiro os itens usados pelo maior número de modelos, depois os mais novos. Em uma busca, os resultados mais relevantes aparecem primeiro."
+        }
+      ]
+    },
+    {
+      "h2": "Salvamento e alterações não salvas",
+      "list": [
+        {
+          "text": "**Salvar** (Ctrl+S, ⌘S no Mac) sobrescreve o arquivo aberto quando o navegador permite que páginas gravem arquivos, como fazem Chrome e Edge no computador. Nos outros navegadores, Salvar baixa uma nova cópia e avisa você. Se a caixa de diálogo de salvamento não abrir, o arquivo é baixado mesmo assim."
+        },
+        {
+          "text": "As alterações não salvas são copiadas para o armazenamento do navegador quando você para de digitar por alguns segundos. Após uma falha ou ao recarregar a página, suas guias reaparecem com essas alterações. As cópias que nenhuma guia aberta está usando, por exemplo as de outra janela, são oferecidas uma única vez, com as opções **Restaurar** ou **Descartar**."
+        },
+        {
+          "text": "Ao fechar uma guia com alterações não salvas, você pode salvar, descartar as alterações ou cancelar."
+        },
+        {
+          "text": "O menu Arquivo de cada editor traz **Histórico de versões…**. Cada salvamento mantém uma cópia do documento neste navegador ou no aplicativo para computador. O histórico guarda os últimos 20 salvamentos de cada documento, com um limite de 200 MiB para todos juntos. Escolha uma versão e clique em **Visualizar** para abri-la em uma nova guia ao lado do documento. Ou clique em **Restaurar** para reabrir a guia com essa versão sem salvá-la. Assim, nada muda no arquivo até você salvar. Nos aplicativos [Documento](apps/doc) e [PDF](apps/pdf), **Comparar com a versão atual** mostra o que mudou desde aquele salvamento."
+        }
+      ]
+    },
+    {
+      "h2": "Trabalhar sem conexão",
+      "list": [
+        {
+          "text": "Abra **Download e armazenamento** na barra superior para instalar o GladOffice pelo navegador. O aplicativo web tem duas versões, com o tamanho de cada download indicado. A versão **completa** guarda todos os recursos no dispositivo. A versão **leve** baixa o conversor de documentos, o reconhecimento de texto e **Remover fundo** na primeira vez que você os usa."
+        },
+        {
+          "text": "Você pode alternar entre as versões completa e leve na mesma caixa de diálogo. Em uma conexão móvel ou com limite de dados, o download da versão completa pede confirmação antes de começar."
+        },
+        {
+          "text": "Depois de abrir um aplicativo uma vez, você pode abri-lo de novo sem conexão, em uma guia do navegador ou no aplicativo instalado. Alguns recursos menos usados, como a IA, precisam ser usados on-line uma primeira vez."
+        },
+        {
+          "text": "As fontes, os modelos, as imagens da biblioteca e a biblioteca de músicas são baixados no primeiro uso e continuam disponíveis. A IA sempre precisa de uma conexão com seu provedor."
+        }
+      ]
+    },
+    {
+      "h2": "Início, Configurações e barra superior",
+      "list": [
+        {
+          "text": "Você pode ocultar ou mover qualquer cartão e seção do Início. Os itens ocultos ficam no menu **Ocultos**. Configurações › **Restaurar layout padrão do Início** recupera o layout da primeira visita."
+        },
+        {
+          "text": "**Configurações**, o ícone de engrenagem na barra superior, tem opções que entram em vigor na hora: **Seu nome**, usado nas suas anotações em PDF e nos seus comentários em Design e Apresentação; **Movimento** (seguir o sistema, completo, reduzido ou nenhum); a exibição do título e das descrições dos cartões do Início; e, no navegador, se o botão do meio do mouse abre links em uma nova guia."
+        },
+        {
+          "text": "Em Configurações › **Backup**, **Exportar configurações** salva suas escolhas, o layout do Início, o tema, o idioma e as preferências de cada editor em um arquivo. **Importar configurações…** recupera essas configurações aqui ou em outro dispositivo. As chaves do provedor de IA nunca são exportadas. No navegador, a exportação também pode incluir os documentos guardados nele."
+        },
+        {
+          "text": "**Informações**, na barra superior, tem links para as páginas Estilos, Ajuda, Licenças, Privacidade e Sobre. Cada link abre em uma nova guia, mantendo seus arquivos abertos."
+        },
+        {
+          "text": "**Download e armazenamento** compara o aplicativo para computador com as instalações completa e leve do aplicativo web. Mostra quanto espaço ocupam os arquivos off-line do GladOffice e oferece **Limpar downloads off-line**. No aplicativo para computador, o botão abre **Atualizações e armazenamento**."
+        },
+        {
+          "text": "Em telas com 650 px de largura ou menos, os botões da barra superior ficam reunidos em um único botão **Menu**."
+        },
+        {
+          "text": "Em Design, Site e aplicativo, Apresentação, Vídeo, Imagem e SVG Vetor, aparecem barras de rolagem sobre a tela de desenho quando a página não está totalmente visível. Arraste o controle de uma barra para deslocar a visualização ou clique ao lado dele para deslocar a visualização em cerca de uma largura ou altura da área visível."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/office-files", "guides/shortcuts", "guides/troubleshooting"]
+}

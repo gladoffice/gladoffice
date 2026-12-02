@@ -1,6 +1,6 @@
 {
   "hub": {
-    "title": "Kiến thức: ứng dụng, định dạng, chuyển đổi | GladOffice",
+    "title": "Trợ giúp GladOffice: ứng dụng, định dạng tệp và chuyển đổi | GladOffice",
     "description": "Tìm hiểu từng ứng dụng GladOffice, các định dạng tệp phổ biến, cách mở và chuyển đổi ngay trong trình duyệt mà không tải tệp lên.",
     "h1": "Ứng dụng, định dạng tệp và chuyển đổi",
     "lead": "Từng ứng dụng GladOffice làm được gì, mở và lưu những tệp nào, định dạng tệp là gì và cách chuyển từ định dạng này sang định dạng khác.",
@@ -48,7 +48,7 @@
             "text": "Trong Cài đặt › **Sao lưu**, lệnh **Xuất cài đặt** ghi các lựa chọn, bố cục trang chủ, giao diện, ngôn ngữ và tùy chọn của từng trình chỉnh sửa vào một tệp. **Nhập cài đặt…** khôi phục chúng ở đây hoặc trên thiết bị khác. Khóa của nhà cung cấp AI không bao giờ được xuất. Trong trình duyệt, tệp xuất cũng có thể chứa tài liệu lưu trong trình duyệt đó."
           },
           {
-            "text": "**Thông tin** trên thanh trên cùng dẫn đến các trang Kiểu, Kiến thức, Giấy phép, Quyền riêng tư và Giới thiệu. Mỗi trang mở trong một thẻ mới, nên các tệp đang mở không bị đóng."
+            "text": "Mục **Thông tin** trên thanh trên cùng có liên kết đến các trang Phong cách, Trợ giúp, Giấy phép, Quyền riêng tư và Giới thiệu. Mỗi trang mở trong một thẻ mới nên các tệp bạn đang dùng vẫn mở."
           },
           {
             "text": "**Tải xuống và lưu trữ** so sánh ứng dụng máy tính với bản cài đầy đủ và bản cài nhẹ của ứng dụng web, đồng thời cho biết tệp ngoại tuyến của GladOffice chiếm bao nhiêu chỗ. Bạn có thể chọn **Xóa tệp tải xuống để dùng ngoại tuyến**. Trong ứng dụng máy tính, nút này mở **Cập nhật và lưu trữ**."

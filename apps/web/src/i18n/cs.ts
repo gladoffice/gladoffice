@@ -478,7 +478,7 @@ export default {
   footerAbout: 'O aplikaci',
   footerLicenses: 'Licence',
   footerStyles: 'Styly',
-  footerHelp: 'Help',
+  footerHelp: 'Nápověda',
   opensInNewTab: 'otevře se na nové kartě',
   installTitle: 'Nainstalovat GladOffice',
   installIntro:
@@ -720,6 +720,21 @@ export default {
   versionsLoadFailed: 'Historii verzí se nepodařilo načíst: {error}',
   versionKeepFailed: 'Verzi dokumentu „{name}“ se nepodařilo uchovat v historii: {error}',
   versionMissing: 'Tato verze už na tomto zařízení není uložená.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Uchovávat historii ve složce…',
+  gitFolderPickHolder:
+    'Vyberte složku obsahující soubor {name} nebo některou z jejích nadřazených složek.',
+  gitFolderLarge:
+    '„{name}“ obsahuje velký soubor ({size}). Historie uchovává úplnou kopii při každé změně, takže se složka pokaždé o tolik zvětší.',
+  saveWithNoteMenu: 'Uložit s poznámkou…',
+  saveWithNote: 'Uložit s poznámkou',
+  saveNote: 'Poznámka',
+  versionEditNote: 'Upravit poznámku…',
+  versionNote: 'Poznámka',
+  settingsAskNote: 'Při ukládání žádat o poznámku',
+  gitFolderDisable: 'Neuchovávat historii',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Vložit písma',
   fontEmbedList: 'Písma k vložení',

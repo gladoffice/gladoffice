@@ -1,0 +1,53 @@
+{
+  "title": "Raccourcis clavier dans toutes les applications de GladOffice | GladOffice",
+  "description": "Les raccourcis clavier de chaque application de GladOffice pour Windows, Linux et Mac, ainsi que les touches pour passer de la barre supérieure aux panneaux ou au document.",
+  "h1": "Raccourcis clavier",
+  "lead": "Les raccourcis propres à chaque application figurent sur sa page, d’après la liste affichée dans l’application elle-même. Ceux de la présente page fonctionnent de la même façon dans toutes les applications.",
+  "glyph": "keyboard",
+  "sections": [
+    {
+      "h2": "Utiliser le clavier",
+      "list": [
+        {
+          "text": "Sur une page, le premier élément atteint avec Tab est **Aller à l’éditeur** (sur la page d’accueil, **Aller au contenu**). Il ne s’affiche que lorsqu’il a le focus et permet de passer directement au bouton **Fichier** de l’éditeur ouvert, sans parcourir la barre supérieure."
+        },
+        {
+          "text": "F6 déplace le focus de n’importe quel endroit de l’éditeur ouvert vers son onglet dans la barre supérieure. Depuis cette barre, F6 ramène le focus au bouton **Fichier** de l’éditeur. Si le navigateur réserve F6 à son propre usage, appuyez sur Ctrl+F6. Ce raccourci est utile quand Tab a une autre fonction : insérer une tabulation sur une page de l’application Document, passer à la cellule suivante dans une feuille de calcul ou indenter dans l’éditeur de code."
+        },
+        {
+          "text": "Tab et Maj+Tab parcourent les commandes dans l’ordre de lecture : la barre supérieure, la rangée du menu Fichier et la barre d’outils ou le ruban de l’éditeur, ses panneaux, le document et la barre d’état. Depuis le bouton **Fichier**, Maj+Tab revient à la barre supérieure. Les boutons qui s’affichent au survol, comme Dupliquer, Masquer et Supprimer sur une miniature de diapositive, s’affichent aussi lorsque l’un d’eux a le focus. Dans la barre supérieure, Suppr ferme l’onglet qui a le focus."
+        },
+        {
+          "text": "Échap ferme le menu, la fenêtre contextuelle ou la boîte de dialogue ouverte, en commençant par l’élément le plus imbriqué. Le focus revient à la commande qui l’a ouvert."
+        },
+        {
+          "text": "Les onglets du ruban dans [Document](apps/doc) et [PDF](apps/pdf), les onglets de l’inspecteur dans [SVG vectoriel](apps/svg) et les onglets de panneaux dans [Musique et partitions](apps/music) constituent, pour chaque groupe, une seule étape dans le parcours avec Tab. Les flèches gauche et droite passent d’un onglet à l’autre. Leur sens est inversé dans les langues qui se lisent de droite à gauche. Début et Fin mènent au premier et au dernier onglet, et Entrée ou Espace ouvre l’onglet choisi."
+        },
+        {
+          "text": "Les lignes sur lesquelles vous pouvez cliquer sont aussi accessibles au clavier : le nom d’un calque dans SVG vectoriel et le titre d’un signet ou un commentaire dans l’application PDF. Entrée ou Espace sélectionne la ligne (pour un signet, vous accédez à sa page). F2 permet de la renommer ou de la modifier, comme avec un double-clic."
+        }
+      ]
+    },
+    {
+      "h2": "Raccourcis communs aux applications",
+      "list": [
+        {
+          "text": "Les éditeurs qui affichent une liste de raccourcis (Document, Feuille de calcul, Présentation, PDF, Design, Site web et application, Vidéo, Image, SVG vectoriel, Musique et partitions) ont un bouton **Raccourcis clavier** dans la barre inférieure, juste avant les commandes de zoom. Son infobulle indique la touche qui ouvre la liste, lorsqu’il y en a une : `?`, ou Ctrl+/ (⌘/) dans l’application Document."
+        },
+        {
+          "text": "Les raccourcis de zoom sont les mêmes dans l’application PDF et les éditeurs à zone de travail (Présentation, Design, Site web et application, Vidéo, Image, SVG vectoriel, Musique et partitions). Ctrl+= agrandit, Ctrl+− réduit, Ctrl+0 ajuste l’affichage à la page ou à la zone de travail entière, Ctrl+Alt+0 ajuste à la largeur et Ctrl+Alt+1 affiche à 100 %. Vous pouvez aussi utiliser Ctrl avec la molette ou faire un geste de pincement sur le pavé tactile. Sur Mac, utilisez ⌘ à la place de Ctrl."
+        },
+        {
+          "text": "Dans un onglet du navigateur, Ctrl+N, Ctrl+W, Ctrl+T et Ctrl+Page suivante ou Ctrl+Page précédente sont réservés au navigateur. Ils ne figurent donc dans la liste d’aucune application. L’application Feuille de calcul y change de feuille avec Alt+Page suivante et Alt+Page précédente. Dans l’application de bureau, Ctrl+N crée un document et Ctrl+Page suivante ou Ctrl+Page précédente permet de changer de feuille."
+        },
+        {
+          "text": "Les pages ci-dessous indiquent pour chaque application les touches pour Windows et Linux à côté de celles pour Mac, où ⌘ remplace Ctrl et ⌥ remplace Alt."
+        },
+        {
+          "text": "Les applications Code et texte et Audio n’ont pas leur propre liste de raccourcis."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/troubleshooting"]
+}

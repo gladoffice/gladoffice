@@ -1,0 +1,9 @@
+{
+  "90fde96dbac52417": "Remplacer ou remettre en forme le texte d’une zone de texte, d’une forme ou d’un tableau : réécriture complète (setText), modification de la police d’un segment (setFont), du format d’un paragraphe (setParagraphFormat) ou composition d’une formule mathématique (insertEquation).",
+  "275e450f87f8b845": "Modifier un élément (element) existant : remplissage, contour, position et dimensions, recadrage, opacité, ordre d’empilement, groupement, géométrie de la forme, propriétés du corps de texte, effets, liens hypertextes et suppression.",
+  "5142acccb59b8430": "Créer des éléments sur une diapositive : zones de texte, formes et lignes prédéfinies (addElement), connecteurs attachés aux formes, tableaux, graphiques natifs et diagrammes de type SmartArt.",
+  "74af571dc1b9a971": "Modifier un tableau existant (texte des cellules, fusions, structure des lignes et colonnes, hauteurs et largeurs, ancrages des cellules, styles prédéfinis et bordures), ainsi que les données et le style d’un graphique natif (setChart).",
+  "1d718ecf2b9eccf8": "Opérations sur une page entière : suppression, duplication, insertion d’une page vierge ou d’après une disposition, déplacement, arrière-plan, masquage, transition, avancement automatique, animations, notes du présentateur et commentaires.",
+  "fe20282b9a18a4a3": "Opérations sur l’ensemble de la présentation, sans cible : dimensions des pages, recherche et remplacement, en-tête et pied de page, thème et sections.",
+  "3ad29c2528ccfd85": "Informations du fichier (Fichier › Propriétés du document) : renseigner un champ le définit, une chaîne (string) vide l’efface, les autres restent inchangés. `read` renvoie ces informations dans detail.info."
+}

@@ -12,14 +12,7 @@ import {
   xmlParser,
   type XNode,
 } from './xml-utils'
-import {
-  EMU_PER_PX,
-  decodeEntities,
-  decodeNumericCharRefs,
-  onOffOf,
-  plainText,
-  stripHash,
-} from './parse-xml-text'
+import { EMU_PER_PX, decodeEntities, onOffOf, plainText, stripHash } from './parse-xml-text'
 import { CITATION_FIELD_RE, citationFieldSpans } from './citation-fields'
 import type {
   Block,
@@ -381,9 +374,7 @@ export const ZOTERO_INLINE_FIELD_RE = CITATION_FIELD_RE
 /** HYPERLINK "url" (optional \o "tip"): the only field form folded into an editable link run;
  * any other switch (\l bookmark, \t frame...) keeps the protected-passthrough path */
 export function convertibleHyperlink(instr: string): { href: string; tooltip?: string } | null {
-  const m = /^\s*HYPERLINK\s+"([^"\\]+)"\s*(?:\\o\s+"([^"]*)"\s*)?$/.exec(
-    decodeNumericCharRefs(instr),
-  )
+  const m = /^\s*HYPERLINK\s+"([^"\\]+)"\s*(?:\\o\s+"([^"]*)"\s*)?$/.exec(instr)
   if (!m) return null
   return { href: m[1], ...(m[2] ? { tooltip: m[2] } : {}) }
 }
@@ -726,7 +717,7 @@ export function rubyPartText(rubyNode: XNode, part: 'w:rubyBase' | 'w:rt'): stri
   for (const r of childrenOf(partNode)) {
     if (nameOf(r) !== 'w:r') continue
     for (const c of childrenOf(r)) {
-      if (nameOf(c) === 'w:t') text += decodeNumericCharRefs(textOf(c))
+      if (nameOf(c) === 'w:t') text += textOf(c)
     }
   }
   return text

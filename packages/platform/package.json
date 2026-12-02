@@ -53,6 +53,7 @@
     "./png": "./src/png.ts",
     "./subtitles": "./src/subtitles.ts",
     "./search-lexicon": "./src/search-lexicon.ts",
+    "./picture-mediums.mjs": "./src/picture-mediums.mjs",
     "./tauri-agent-host": "./src/tauri-agent-host.ts"
   },
   "scripts": {

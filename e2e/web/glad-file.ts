@@ -9,7 +9,7 @@
  * filled back; `gladText` is its raw JSON files.
  */
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
-import { gladJsonEntries, readGlad } from '../../packages/artboard/src/export/glad-package'
+import { gladJsonEntries, readGlad } from '../../packages/artboard/src/export/glad-codec'
 import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
 

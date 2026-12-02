@@ -1,6 +1,6 @@
 {
   "hub": {
-    "title": "GladOffice Help: aplikasi, format dan penukaran | GladOffice",
+    "title": "Bantuan GladOffice: aplikasi, format fail dan penukaran | GladOffice",
     "description": "Fungsi setiap aplikasi GladOffice, maksud format fail biasa dan cara membukanya, serta cara menukar antara format dalam pelayar tanpa muat naik.",
     "h1": "Aplikasi, format fail dan penukaran",
     "lead": "Fungsi setiap aplikasi GladOffice, fail yang dibuka dan disimpan, maksud format fail, dan cara menukar satu format kepada format lain.",
@@ -48,7 +48,7 @@
             "text": "Tetapan › **Sandarkan** menyediakan **Eksport tetapan**, yang menyimpan pilihan, susun atur Laman Utama, tema, bahasa dan keutamaan setiap editor ke dalam fail. **Import tetapan…** mengembalikannya di sini atau pada peranti lain. Kunci penyedia AI tidak pernah dieksport. Dalam pelayar, fail eksport juga boleh merangkumi dokumen yang disimpan dalam pelayar tersebut."
           },
           {
-            "text": "**Maklumat** pada bar atas menyediakan pautan ke halaman Gaya, Pengetahuan, Lesen, Privasi dan Perihal. Setiap halaman dibuka dalam tab baharu supaya fail yang sedang anda gunakan kekal terbuka."
+            "text": "Menu **Maklumat** pada bar atas mengandungi pautan ke halaman Gaya, Bantuan, Lesen, Privasi dan Perihal. Setiap halaman dibuka dalam tab baharu supaya fail anda kekal terbuka."
           },
           {
             "text": "**Muat turun & storan** membandingkan aplikasi desktop dengan pemasangan versi penuh dan ringan aplikasi web. Ia menunjukkan ruang yang digunakan oleh fail GladOffice di luar talian dan menawarkan **Kosongkan muat turun luar talian**. Dalam aplikasi desktop, butang ini membuka **Kemas kini & storan**."

@@ -479,7 +479,7 @@ export default {
   footerAbout: 'Perihal',
   footerLicenses: 'Lesen',
   footerStyles: 'Gaya',
-  footerHelp: 'Help',
+  footerHelp: 'Bantuan',
   opensInNewTab: 'dibuka dalam tab baharu',
   installTitle: 'Pasang GladOffice',
   installIntro:
@@ -720,6 +720,20 @@ export default {
   versionsLoadFailed: 'Sejarah versi tidak dapat dimuatkan: {error}',
   versionKeepFailed: 'Tidak dapat menyimpan versi “{name}” dalam sejarah versi: {error}',
   versionMissing: 'Versi ini tidak lagi disimpan pada peranti ini.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Simpan sejarah dalam folder…',
+  gitFolderPickHolder: 'Pilih folder yang mengandungi {name} atau folder di atasnya.',
+  gitFolderLarge:
+    '{name} mengandungi fail yang besar ({size}). Sejarah menyimpan salinan penuh bagi setiap perubahan, jadi saiz folder bertambah sebanyak itu setiap kali.',
+  saveWithNoteMenu: 'Simpan dengan nota…',
+  saveWithNote: 'Simpan dengan nota',
+  saveNote: 'Nota',
+  versionEditNote: 'Edit nota…',
+  versionNote: 'Nota',
+  settingsAskNote: 'Minta nota ketika menyimpan',
+  gitFolderDisable: 'Berhenti menyimpan sejarah',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Benamkan fon',
   fontEmbedList: 'Fon untuk dibenamkan',

@@ -1,0 +1,46 @@
+{
+  "title": "Risoluzione dei problemi: file, caratteri e archiviazione | GladOffice",
+  "description": "Che cosa fare se un file non si apre, compare una barra di download o un avviso di recupero, un documento mostra caratteri diversi oppure Safari non conserva le modifiche non salvate.",
+  "h1": "Risoluzione dei problemi",
+  "lead": "Che cosa fare se un file non si apre, se il testo appare in un altro carattere o se esaurisci lo spazio di archiviazione. Alcune situazioni dipendono dal browser.",
+  "glyph": "life-buoy",
+  "faq": [
+    {
+      "q": "In quali browser funziona GladOffice?",
+      "a": "È stato testato con le versioni più recenti di Chrome, Edge, Firefox e Safari. Usa un browser aggiornato."
+    },
+    {
+      "q": "Un file non si apre. Che cosa posso fare?",
+      "a": "Se un’app non si avvia entro 15 secondi o riscontra un errore, la scheda mostra **Impossibile aprire**, con **Riprova** e **Segnala su GitHub** per avvisarci. Se il titolo indica **Questo browser non può aprire** il file, il browser non ha ciò che serve per quel formato, per esempio un decodificatore per le foto HEIC. Il messaggio indica che cosa usare al suo posto."
+    },
+    {
+      "q": "Perché quando apro un’app compare una barra di download?",
+      "a": "La prima volta che apri un’app su una connessione lenta, i suoi file vengono scaricati prima dell’avvio. La barra mostra l’avanzamento. Se lavori in un’altra scheda, una linea sottile sul bordo inferiore della scheda dell’app mostra lo stesso avanzamento. La volta successiva l’app si apre dalla cache del browser."
+    },
+    {
+      "q": "Perché un vecchio file .doc o .rtf impiega un po’ ad aprirsi la prima volta?",
+      "a": "L’app Documento lo apre tramite il convertitore di documenti. Se non usi l’app web completa o l’app desktop, il convertitore viene scaricato la prima volta che serve. Durante l’operazione, la scheda mostra che cosa sta facendo e il pulsante **Annulla**."
+    },
+    {
+      "q": "Perché il testo appare con un carattere diverso da quello in Word?",
+      "a": "Il documento indica un carattere assente dal dispositivo, quindi per visualizzarlo ne viene usato un altro. Nell’avviso sopra il documento, **Dettagli** elenca ogni sostituzione ([File di Word, Excel e PowerPoint](guides/office-files)). Se hai il carattere, installalo sul dispositivo e riapri il file. I caratteri installati vengono usati così come sono."
+    },
+    {
+      "q": "Un avviso dice che il recupero locale non è riuscito. Che cosa significa?",
+      "a": "GladOffice non ha potuto conservare la copia che protegge le modifiche non salvate, di solito perché lo spazio del sito nel browser è esaurito. Salva subito il documento per non perdere il lavoro. Poi libera spazio da **Download e spazio di archiviazione** ([Che cosa invia e conserva GladOffice](guides/privacy))."
+    },
+    {
+      "q": "Perché il lavoro non salvato è scomparso in Safari dopo una settimana?",
+      "a": "Safari elimina i dati conservati da un sito dopo sette giorni senza visite, comprese le copie di recupero, a meno che il sito non sia installato come app. Installa GladOffice da **Download e spazio di archiviazione** o salva il lavoro in un file. Gli avvisi di ripristino di Safari te lo ricordano."
+    },
+    {
+      "q": "Firefox non mostra come aggiungere GladOffice come app. Che cosa faccio?",
+      "a": "Su Mac o Linux, Firefox non consente di aggiungere app web. Usa Chrome, Edge o Safari. Su Windows, dalla versione 143, Firefox mostra l’icona **Aggiungi alla barra delle applicazioni** nella barra degli indirizzi."
+    },
+    {
+      "q": "Perché al primo salvataggio di un file di PowerPoint mi viene chiesto dove salvarlo?",
+      "a": "All’apertura, l’app Presentazione ricostruisce il file `.pptx`. Al primo salvataggio chiede quindi dove salvare e propone il nome del file originale. Ai salvataggi successivi usa la stessa posizione senza chiedere."
+    }
+  ],
+  "related": ["guides/getting-started", "guides/office-files", "guides/privacy"]
+}

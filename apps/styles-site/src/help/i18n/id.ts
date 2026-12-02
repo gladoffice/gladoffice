@@ -3,9 +3,9 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'Bantuan GladOffice',
   crumbHome: 'GladOffice',
-  crumbHelp: 'Help',
+  crumbHelp: 'Bantuan',
   crumbApps: 'Aplikasi',
   crumbFormats: 'Format',
   crumbConvert: 'Konversi',
@@ -100,11 +100,11 @@ export default {
   batchLink: 'Konversi banyak berkas sekaligus: Konversi massal',
   onThisPage: 'Di halaman ini',
   sameFile: 'Berkas yang sama juga dapat dikonversi menjadi:',
-  technicalSpec: 'Technical specification',
+  technicalSpec: 'Spesifikasi teknis',
   notFoundTitle: 'Halaman tidak ditemukan',
   notFoundText:
     'Tidak ada halaman di alamat ini. Tautannya mungkin sudah tidak berlaku atau salah ketik.',
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: 'Buka Bantuan GladOffice',
   notFoundApp: 'Buka GladOffice',
   cat_document: 'Dokumen',
   cat_spreadsheet: 'Spreadsheet',
@@ -126,20 +126,22 @@ export default {
   cat_calendar: 'Kalender dan kontak',
   cat_other: 'Lainnya',
   // English until translated (Dot; docs/spec/help-site.md, Guide pages)
-  wayGuides: 'Guides',
-  wayGuidesText: '{count} guides: getting started, AI, privacy, Office files and more',
-  crumbShortcuts: 'Keyboard shortcuts',
-  shortcutsTitle: '{app} keyboard shortcuts for Windows, Linux and Mac | GladOffice',
+  wayGuides: 'Panduan',
+  wayGuidesText:
+    '{count} panduan: mulai menggunakan aplikasi, AI, privasi, file Office, dan lainnya',
+  crumbShortcuts: 'Pintasan keyboard',
+  shortcutsTitle: 'Pintasan keyboard {app} di Windows, Linux, dan Mac | GladOffice',
   shortcutsDescription:
-    'Every keyboard shortcut of GladOffice {app}, group by group, with the keys for Windows and Linux and for Mac, as the app lists them.',
-  shortcutsH1: '{app} keyboard shortcuts',
-  shortcutsLead: 'The keys {app} lists in its own Keyboard shortcuts list, by group.',
+    'Semua pintasan keyboard GladOffice {app} untuk Windows, Linux, dan Mac, dikelompokkan sesuai daftar yang ditampilkan di aplikasi.',
+  shortcutsH1: 'Pintasan keyboard {app}',
+  shortcutsLead:
+    'Tombol yang tercantum di daftar Pintasan keyboard {app}, dipisahkan per kelompok.',
   shortcutsOpenButton:
-    'In {app}, the **Keyboard shortcuts** button in the bottom bar shows this list.',
-  shortcutsColAction: 'Action',
-  shortcutsColWin: 'Windows and Linux',
+    'Di {app}, tombol **Pintasan keyboard** pada bilah bawah menampilkan daftar ini.',
+  shortcutsColAction: 'Tindakan',
+  shortcutsColWin: 'Windows dan Linux',
   shortcutsColMac: 'Mac',
-  shortcutsInApp: 'In the desktop app: {keys}',
-  shortcutsNeedsAi: 'needs AI set up',
-  shortcutsByApp: 'Shortcuts by app',
+  shortcutsInApp: 'Di aplikasi desktop: {keys}',
+  shortcutsNeedsAi: 'perlu menyiapkan AI',
+  shortcutsByApp: 'Pintasan keyboard per aplikasi',
 } satisfies Record<keyof typeof en, string>

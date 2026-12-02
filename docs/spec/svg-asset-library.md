@@ -63,7 +63,8 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   `stroke-dasharray`, `opacity`, `fill-opacity`, `stroke-opacity`, `fill-rule`); on
   `<stop>`: `offset`, `stop-color`, `stop-opacity`; on `<linearGradient>`: `id`, `x1`,
   `y1`, `x2`, `y2`, `gradientUnits="userSpaceOnUse"` (required; no `gradientTransform`,
-  no `href` chains); `data-gladoffice-bone`, `data-gladoffice-swatch`. No `style`,
+  no `href` chains); `data-gladoffice-bone`, `data-gladoffice-swatch`, and the shape-only
+  `data-gladoffice-stroke-object` (section 4). No `style`,
   `class`, `on*`, `href`, `xlink:*`.
 - **Colours:** `#rrggbb` only (lower or upper case), `none`, or `url(#id)` of a gradient
   in the same file. No `currentColor`, no CSS variables, no named colours.
@@ -247,18 +248,22 @@ Four styles, the four set styles below and the pixel style of section 15; one as
 packages/templates/AUTHORING.md (recipe 28): real proportions, one view per drawing,
 verticals vertical, the two or three features that make a subject recognisable drawn so
 they read at 240 px, clean arcs and smooth Béziers, every line landing on another line or
-an edge. Stroke widths are in viewBox units (longer side 1000).
+an edge. Stroke widths are in viewBox units (longer side 1000). Where a stroke is the
+object itself (a neon tube or bicycle frame), its physical thickness is exempt from the
+line weights below. Name the object on that individual unfilled shape with
+`data-gladoffice-stroke-object="bicycle-frame"` (a lower-case kebab id) for visual review.
 
 - **`flat-cut` — flat cut-paper.** Solid filled shapes with crisp edges, no outlines
   around filled shapes (a stroke only where a thin line is the object: a bicycle tube, a
   stem, a cord, a spoke), no gradients, at most one flat darker tone for a fold or an
-  underside. At most three stroke widths (14, 8, 4 for tubes, inner lines, details).
+  underside. At most three line weights, capped at 14, 8 and 4 for tubes, inner lines and details.
   Adult proportions. Reference: the five Astra pilot assets (the package's
   `reference/astra/`) and the Larkspur look. Do: big quiet shapes, two or three tones
   per material. Don't: outlines, textures, more than one shading tone, tiny details
   that vanish at 240 px.
-- **`mono-line` — mono-line.** One stroke weight for the whole drawing (8 in a 1000
-  box; 6 for a busy scene), round caps and joins, all lines in the `outline` swatch; fill
+- **`mono-line` — mono-line.** Use one stroke weight for the whole drawing, 24 or 20 for a busy
+  scene, with a hard maximum of 28 (owner decision, 2026-12-01). Use round caps and
+  joins and the `outline` swatch for all lines; fill
   little or none: at most two flat fill swatches as colour patches behind the lines.
   **Paper under-fill on limbs** (owner, 2026-11-17, from the mono-line masters): each limb
   segment of a rigged character may have a stroke-less fill in the paper (background)
@@ -274,7 +279,7 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
   (the sleeve and trouser lines continue the body's contour); a limb root is never drawn
   as a circle (it reads as a shoulder pad and closes a loop between the thighs).
 - **`rounded-cartoon` — rounded cartoon.** A thick dark outline (`outline` swatch, 14–18
-  for the silhouette, 8–10 inside) along the silhouette and every part edge (checker
+  for the silhouette, 8–10 inside, maximum 20) along the silhouette and every part edge (checker
   `cartoon-outline`: a part whose visible edge is less than half outlined, or a figure
   under 90 %, warns; a stroke hidden under a fill drawn later does not count; a cast shadow on the
   ground, in a `shadow` or `ground` swatch or a flat ellipse on the lowest edge, needs no
@@ -923,6 +928,10 @@ by two bones (`gradient-scope`); from the joint audit (section 6, Construction):
 that a shipped pose takes the hand off (`held-prop-on-body`), a knee drawn bent backward
 (`knee-bent-backward`), hair above a worn hat (`hair-above-hat`); a `start` field that is not `"empty"`, not on a `parts`
 asset, or with a painted shape on a bone that does not open from nothing (`start`).
+
+The checker reports `stroke-width` when an inherited or local weight, measured after the
+part matrix on a 1000-unit longer side, exceeds 28 for mono-line, 14/8/4 from widest to
+narrowest for flat-cut, or 20 for rounded-cartoon, except for object strokes (section 4).
 
 Warnings: proportions by style (head ÷ height, legs ÷ height; none for the set styles,
 section 4), limb pair lengths, a
@@ -1845,6 +1854,7 @@ pixel tile at a whole scale`.
 - `a size outside the scale class fails`
 - `a humanoid not drawn at 2 mm per unit fails`
 - `mono-line with two stroke widths fails`
+- `the checker accepts the target line weight and rejects an over-heavy drawing`
 - `gradients outside shaded-game fail`
 - `a file over its size limit fails`
 - `the four set styles are styles: a person in each passes`

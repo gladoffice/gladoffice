@@ -1,0 +1,82 @@
+{
+  "title": "Was GladOffice sendet und auf Ihrem Gerät speichert | GladOffice",
+  "description": "Erfahren Sie, welche Anfragen GladOffice wann sendet, was im Browser oder in der Desktop-App gespeichert wird und mit welcher Schaltfläche Sie die jeweiligen Daten löschen.",
+  "h1": "Was GladOffice sendet und speichert",
+  "lead": "Hier steht, welche Anfragen GladOffice wann sendet, was auf Ihrem Gerät gespeichert wird und wie Sie die jeweiligen Daten löschen. Die Datenschutzerklärung selbst finden Sie auf der Seite [Datenschutz](/privacy).",
+  "glyph": "shield-check",
+  "sections": [
+    {
+      "h2": "Anfragen von GladOffice",
+      "list": [
+        {
+          "text": "Eigene Dateien: Die Apps stammen von gladoffice.com. Schriftarten, Vorlagen, Bilder aus der Bibliothek und Musik kommen von den Websites, die GladOffice unter gladoffice.com betreibt. Jede Ressource wird bei der ersten Nutzung geladen."
+        },
+        {
+          "text": "Den Dokumentkonverter, die Daten zur Texterkennung, die Modelle zum Entfernen von Hintergründen und Objekten sowie die Stimmen für die Sprachausgabe lädt die App beim ersten Gebrauch direkt von der Website von GladOffice. Das entfällt, wenn die vollständige Web-App oder die Desktop-App sie bereits enthält."
+        },
+        {
+          "text": "Ihr KI-Anbieter wird nur so kontaktiert, wie unter [KI einrichten](guides/ai) beschrieben."
+        },
+        {
+          "text": "Eingebettete Inhalte, die Sie selbst in Design, Website und App oder Präsentation hinzugefügt haben, etwa ein Video oder eine Karte, werden erst dann von ihrer ursprünglichen Website geladen, wenn Sie auf **Vorschau** klicken. Eine exportierte Website lädt die Inhalte wie gewohnt."
+        },
+        {
+          "text": "Verweist ein Dokument auf Bilder anderer Websites, werden diese nicht geladen. Stattdessen sehen Sie einen Platzhalter oder Link."
+        },
+        {
+          "text": "Wenn Sie ein PDF mit Zeitstempel signieren, wird nur der Fingerabdruck der Signatur an den von Ihnen angegebenen Zeitstempelserver gesendet."
+        },
+        {
+          "text": "Die Desktop-App prüft ungefähr einmal täglich auf GitHub, ob es eine neue Version gibt. Sie sendet dabei nur ihre Versionsnummer. Unter **Updates und Speicher** können Sie die Prüfung abschalten."
+        },
+        {
+          "text": "Nach einem Fehler öffnet **Auf GitHub melden** eine vorausgefüllte Meldeseite in einem neuen Tab und kopiert denselben Text. Darin stehen die App-Version, der Browser, die Sprache und der Fehler, aber nie Dokumentinhalte, Dateinamen oder Schlüssel. Es wird erst etwas gesendet, wenn Sie die Meldung auf GitHub absenden."
+        },
+        {
+          "text": "Wenn Sie einen lokalen Agenten oder die kopierte Eingabeaufforderung nutzen, kommuniziert Ihr Agent oder KI-Werkzeug mit dem jeweiligen Anbieter zu dessen Bedingungen. GladOffice hat keinen Einblick in diesen Datenverkehr."
+        }
+      ]
+    },
+    {
+      "h2": "Daten auf Ihrem Gerät",
+      "paragraphs": [
+        "Im Browser liegen diese Daten im Website-Speicher Ihres Browserprofils. Nichts wird mit anderen Geräten synchronisiert. Die Desktop-App legt die Daten in eigenen Datenordnern ab. Wenn Sie einen KI-Schlüssel speichern lassen, speichert die App ihn im Schlüsselbund des Systems."
+      ],
+      "list": [
+        {
+          "text": "Eine Kopie jeder geöffneten Datei, damit Sie sie auf der Startseite unter **Zuletzt verwendete Dateien** erneut öffnen können."
+        },
+        {
+          "text": "Wiederherstellungskopien Ihrer ungespeicherten Änderungen, bis Sie sie speichern oder verwerfen, und die gespeicherten Versionen im **Versionsverlauf**."
+        },
+        {
+          "text": "Ihre Einstellungen, die Anordnung der Startseite, das Design, die Sprache und die Einstellungen der einzelnen Apps. Ihr KI-Schlüssel bleibt nur gespeichert, wenn Sie das gewählt haben."
+        },
+        {
+          "text": "Heruntergeladene App-Dateien, Schriftarten, Vorlagen, Bilder und Verarbeitungsmodelle, damit sie ohne Internetverbindung verfügbar sind."
+        }
+      ]
+    },
+    {
+      "h2": "Daten entfernen",
+      "list": [
+        {
+          "text": "Auf der Startseite entfernt die Schaltfläche neben einer zuletzt verwendeten Datei den Eintrag aus dem Verlauf. **Verlauf löschen** entfernt alle Einträge außer denen für Dateien mit Stern oder Dateien, die in einem offenen Tab angezeigt werden. Die Dateien selbst bleiben unverändert."
+        },
+        {
+          "text": "**Downloads und Speicher** zeigt an, wie viel Platz GladOffice belegt, aufgeschlüsselt nach App, Vorlagen und Schriftarten sowie Werkzeugdateien. **Offline-Downloads löschen** entfernt Dateien, die für die Nutzung ohne Verbindung geladen wurden. Beim nächsten Gebrauch werden sie erneut heruntergeladen. Ihre Dokumente, Einstellungen und KI-Schlüssel bleiben erhalten."
+        },
+        {
+          "text": "**Alle Daten löschen…** entfernt nach Ihrer Bestätigung auch Einstellungen, den Verlauf der zuletzt verwendeten Dateien, KI-Schlüssel und Wiederherstellungskopien nicht gespeicherter Dokumente. Solange ein Tab ungespeicherte Änderungen enthält, ist das Löschen gesperrt. Speichern Sie die Änderungen oder schließen Sie den Tab. Dateien, die auf Ihrem Computer gespeichert sind, bleiben unverändert."
+        },
+        {
+          "text": "In der Desktop-App finden Sie dieselben Schaltflächen unter **Updates und Speicher**. Dort schaltet **Alle Daten löschen…** außerdem die lokalen Agenten ab und entfernt den KI-Schlüssel aus dem Schlüsselbund."
+        },
+        {
+          "text": "Ein privates Browserfenster speichert nach dem Schließen nichts."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/ai", "guides/getting-started", "guides/troubleshooting"]
+}

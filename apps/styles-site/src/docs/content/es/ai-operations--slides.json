@@ -1,0 +1,9 @@
+{
+  "90fde96dbac52417": "Reemplazar o cambiar el estilo del texto de un cuadro de texto, una forma o una tabla: reescribir el cuerpo completo (setText), modificar la fuente de un segmento (setFont), cambiar el formato de un párrafo (setParagraphFormat) o componer una fórmula matemática (insertEquation).",
+  "275e450f87f8b845": "Modificar un elemento (element) existente: relleno, contorno, posición y tamaño, recorte, opacidad, orden de apilamiento, agrupación, geometría de la forma, propiedades del cuerpo de texto, efectos, hipervínculos y eliminación.",
+  "5142acccb59b8430": "Crear elementos en una diapositiva: cuadros de texto, formas y líneas predefinidas (addElement), conectores anclados a formas, tablas, gráficos nativos y diagramas de tipo SmartArt.",
+  "74af571dc1b9a971": "Editar una tabla existente (texto de celdas, combinaciones, estructura de filas y columnas, alturas de fila, anchos de columna, anclajes de celda, estilos predefinidos y bordes), así como los datos y el estilo de un gráfico nativo (setChart).",
+  "1d718ecf2b9eccf8": "Operaciones sobre una página completa: eliminar, duplicar, insertar en blanco o según una disposición, mover, cambiar el fondo, ocultar, transiciones, avance automático, animaciones, notas del orador y comentarios.",
+  "fe20282b9a18a4a3": "Operaciones sobre la presentación completa, sin destino: tamaño de página, búsqueda y reemplazo, encabezado y pie de página, tema y secciones.",
+  "3ad29c2528ccfd85": "Información del archivo (Archivo › Propiedades del documento): los campos indicados se establecen, una cadena vacía (string) elimina un campo y los demás no cambian. `read` devuelve esta información en detail.info."
+}

@@ -1,0 +1,99 @@
+{
+  "title": "Per iniziare: file, salvataggio e uso offline | GladOffice",
+  "description": "Come creare o aprire un documento in GladOffice, come funzionano il salvataggio e le copie di recupero nel browser e come preparare l’app per usarla senza connessione.",
+  "h1": "Per iniziare",
+  "lead": "Come creare o aprire un documento, come funzionano il salvataggio e le modifiche non salvate e che cosa impostare prima di lavorare senza connessione.",
+  "glyph": "rocket",
+  "sections": [
+    {
+      "h2": "Crea o apri un documento",
+      "list": [
+        {
+          "text": "Ogni scheda della Home crea un documento nell’app corrispondente. Un indirizzo come `gladoffice.com/new/doc` fa lo stesso da un segnalibro o da un link. `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` e `music` funzionano allo stesso modo."
+        },
+        {
+          "text": "Nell’indirizzo puoi usare anche i nomi dei formati. `/new/docx`, `/new/xlsx` e `/new/pptx` creano un documento e propongono il formato corrispondente al primo salvataggio. `/new/md` crea un file Markdown in Codice e testo."
+        },
+        {
+          "text": "Apri un file con Ctrl+O (⌘O su Mac) oppure trascinalo in qualsiasi punto della finestra. Si apre in una scheda separata nell’app corrispondente alla sua estensione. Se nascondi il titolo della Home, puoi fare la stessa cosa con il pulsante **+** dopo le schede."
+        },
+        {
+          "text": "Ctrl+K (⌘K) apre **Comandi**: puoi creare un documento di qualsiasi tipo, usare Converti in serie, aprire, salvare, cambiare scheda, tema o lingua. Nelle app Documento e Foglio di calcolo, Ctrl+K inserisce un link. In Design apre i comandi di Design."
+        },
+        {
+          "text": "**Converti in serie**, l’ultima scheda della Home, converte più file in una volta. Puoi scegliere un solo formato per tutti o un formato per ogni tipo."
+        },
+        {
+          "text": "**Altri visualizzatori** sulla Home elenca i dieci visualizzatori e **Hex**, che mostra i byte di qualsiasi file, a prescindere dal tipo (**Apri un file in esadecimale**)."
+        },
+        {
+          "text": "La raccolta dei modelli mostra per primi quelli che probabilmente interessano a più persone. I modelli legati a una ricorrenza risalgono nell’elenco man mano che la data si avvicina: da sei settimane prima per le ricorrenze principali, come Natale, Capodanno cinese, Black Friday o Diwali; da due settimane prima per la maggior parte delle altre date; da una settimana prima per le giornate internazionali e di sensibilizzazione. Le ricorrenze celebrate solo in alcune regioni acquistano meno visibilità altrove, in base alla lingua del browser. L’ordine viene calcolato nel browser. Non viene inviato nulla."
+        },
+        {
+          "text": "Se non inserisci parole di ricerca, le raccolte di immagini, risorse SVG ed effetti sonori mostrano tutto, una categoria alla volta. In ogni categoria vengono prima gli elementi usati dal maggior numero di modelli, poi quelli più recenti. Se cerchi, vengono mostrati prima i risultati più pertinenti."
+        }
+      ]
+    },
+    {
+      "h2": "Salvataggio e modifiche non salvate",
+      "list": [
+        {
+          "text": "**Salva** (Ctrl+S, ⌘S su Mac) sovrascrive il file aperto se il browser consente a una pagina di scrivere sui file, come accade con Chrome e Edge su un computer. Negli altri browser, Salva scarica una nuova copia e te lo segnala. Se la finestra di salvataggio non si apre, il file viene comunque scaricato."
+        },
+        {
+          "text": "Quando smetti di digitare per qualche secondo, le modifiche che non hai salvato vengono copiate nello spazio di archiviazione del browser. Dopo un arresto anomalo o un ricaricamento, le schede ricompaiono con quelle modifiche. Le copie che non appartengono a una scheda aperta, ad esempio quelle di un’altra finestra, vengono proposte una sola volta, con **Ripristina** o **Elimina**."
+        },
+        {
+          "text": "Quando chiudi una scheda con modifiche non salvate, puoi salvarle, ignorarle o annullare la chiusura."
+        },
+        {
+          "text": "Il menu File di ogni editor include **Cronologia versioni…**. Ogni salvataggio conserva una copia del documento in questo browser o nell’app desktop. La cronologia conserva gli ultimi 20 salvataggi per documento, con un limite complessivo di 200 MiB. Scegli una versione e premi **Anteprima** per aprirla in una nuova scheda accanto al documento. Oppure premi **Ripristina** per riaprire la scheda con quella versione senza salvarla: il file non cambia finché non lo salvi. Nelle app [Documento](apps/doc) e [PDF](apps/pdf), **Confronta con la versione corrente** mostra che cosa è cambiato da quel salvataggio."
+        }
+      ]
+    },
+    {
+      "h2": "Lavorare senza connessione",
+      "list": [
+        {
+          "text": "Apri **Download e spazio di archiviazione** nella barra superiore per installare GladOffice dal browser. L’app web è disponibile in due versioni, ciascuna con le dimensioni del download indicate. La versione **completa** conserva tutte le funzioni sul dispositivo. La versione **leggera** scarica il convertitore di documenti, il riconoscimento del testo e **Rimuovi sfondo** al primo utilizzo."
+        },
+        {
+          "text": "Puoi passare da una versione all’altra nella stessa finestra di dialogo. Su una connessione mobile o a consumo, l’app chiede conferma prima di scaricare la versione completa."
+        },
+        {
+          "text": "Dopo aver aperto un’app una volta, puoi riaprirla senza connessione in una scheda del browser o nell’app installata. Alcune parti usate meno spesso, come l’IA, devono essere usate online una prima volta."
+        },
+        {
+          "text": "I caratteri, i modelli, le immagini della raccolta e la raccolta musicale vengono scaricati al primo utilizzo e restano disponibili. L’IA richiede sempre una connessione al tuo fornitore."
+        }
+      ]
+    },
+    {
+      "h2": "Home, Impostazioni e barra superiore",
+      "list": [
+        {
+          "text": "Puoi nascondere o spostare ogni scheda e sezione della Home. Gli elementi nascosti si trovano nel menu **Nascosti**. Impostazioni › **Ripristina il layout predefinito della Home** riporta la Home alla disposizione del primo accesso."
+        },
+        {
+          "text": "**Impostazioni**, l’ingranaggio nella barra superiore, contiene opzioni che si applicano subito: **Il tuo nome**, usato nelle tue annotazioni PDF e nei commenti in Design e Presentazione; **Movimento** (come da sistema, completo, ridotto o nessuno); la visibilità del titolo e delle descrizioni delle schede della Home; e, nel browser, se il tasto centrale apre i link in una nuova scheda."
+        },
+        {
+          "text": "In Impostazioni › **Backup**, **Esporta impostazioni** salva in un file le tue scelte, la disposizione della Home, il tema, la lingua e le preferenze di ogni editor. **Importa impostazioni…** le ripristina qui o su un altro dispositivo. Le chiavi del fornitore di IA non vengono mai esportate. Nel browser puoi includere nell’esportazione anche i documenti salvati in quel browser."
+        },
+        {
+          "text": "**Informazioni** nella barra superiore rimanda alle pagine Stili, Guida, Licenze, Privacy e Informazioni su. Ogni pagina si apre in una nuova scheda, così i file restano aperti."
+        },
+        {
+          "text": "**Download e spazio di archiviazione** confronta l’app desktop con le installazioni completa e leggera dell’app web. Mostra quanto spazio occupano i file offline di GladOffice e offre **Cancella i download offline**. Nell’app desktop, il pulsante apre **Aggiornamenti e spazio di archiviazione**."
+        },
+        {
+          "text": "Su uno schermo largo 650 px o meno, i pulsanti della barra superiore confluiscono in un unico pulsante **Menu**."
+        },
+        {
+          "text": "In Design, Sito web e app, Presentazione, Video, Immagine e SVG vettoriale, le barre di scorrimento appaiono sopra l’area di lavoro quando la pagina non è del tutto visibile. Trascina il cursore della barra per spostare la vista o fai clic accanto al cursore per uno spostamento pari circa alla larghezza o all’altezza dell’area visibile."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/office-files", "guides/shortcuts", "guides/troubleshooting"]
+}

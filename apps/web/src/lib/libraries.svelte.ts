@@ -6,7 +6,13 @@
  * address, as the music library does (music-library.svelte.ts).
  */
 import type { LibraryId, LibraryInsertItem } from '@gladoffice/platform'
-import { categoryGalleryRoute, galleryRoute, readHashRoute, templateRoute, tileKind } from '../file-kind'
+import {
+  categoryGalleryRoute,
+  galleryRoute,
+  readHashRoute,
+  templateRoute,
+  tileKind,
+} from '../file-kind'
 import {
   libraryAddress,
   parseLibraryAddress,
@@ -112,13 +118,25 @@ export function libraryChosen(insertedInto?: string): void {
     history.replaceState(null, '', `#/${insertedInto}`)
 }
 
-/** The view's category or search changed: it replaces the address, so Back still closes it. */
-export function libraryViewChanged({ category, query }: { category?: string; query?: string }): void {
+/**
+ * The view's category, search or type changed: it replaces the address, so Back still
+ * closes it.
+ */
+export function libraryViewChanged({
+  category,
+  query,
+  type,
+}: {
+  category?: string
+  query?: string
+  type?: string
+}): void {
   const view = libraries.view
   if (!view || !onLibrary()) return
-  const next: LibraryView = { ...view, category, query }
+  const next: LibraryView = { ...view, category, query, type }
   if (!category) delete next.category
   if (!query) delete next.query
+  if (!type) delete next.type
   libraries.view = next
   history.replaceState(history.state, '', libraryAddress(next))
 }

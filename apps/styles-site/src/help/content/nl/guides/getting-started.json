@@ -1,0 +1,99 @@
+{
+  "title": "Aan de slag: bestanden, opslaan en offline werken | GladOffice",
+  "description": "Hoe je een document maakt of opent in GladOffice, hoe opslaan en herstelkopieën in de browser werken en wat je moet instellen om zonder internetverbinding te werken.",
+  "h1": "Aan de slag",
+  "lead": "Zo maak of open je een document, lees je hoe opslaan en niet-opgeslagen wijzigingen werken en zie je wat je moet instellen voordat je zonder internetverbinding werkt.",
+  "glyph": "rocket",
+  "sections": [
+    {
+      "h2": "Een document maken of openen",
+      "list": [
+        {
+          "text": "Elke kaart op Start maakt een nieuw document in de bijbehorende app. Via een bladwijzer of link werkt een adres als `gladoffice.com/new/doc` op dezelfde manier. Dat geldt ook voor `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` en `music`."
+        },
+        {
+          "text": "Je kunt ook de namen van bestandsindelingen in het adres gebruiken. `/new/docx`, `/new/xlsx` en `/new/pptx` maken een document en stellen die indeling voor als je het de eerste keer opslaat. `/new/md` maakt een Markdown-bestand in Code en tekst."
+        },
+        {
+          "text": "Open een bestand met Ctrl+O (⌘O op Mac) of sleep het naar een willekeurige plek in het venster. Het bestand opent in een eigen tabblad in de app die bij de extensie hoort. Als je de titel van Start verbergt, doet de knop **+** na de tabbladen hetzelfde."
+        },
+        {
+          "text": "Ctrl+K (⌘K) opent **Opdrachten**. Daar kun je elk type document maken, In bulk converteren kiezen, een bestand openen of opslaan, of van tabblad, thema of taal wisselen. In Document en Spreadsheet voegt Ctrl+K een link in. In Ontwerp opent het de opdrachten van Ontwerp zelf."
+        },
+        {
+          "text": "**In bulk converteren**, de laatste kaart op Start, zet meerdere bestanden tegelijk om. Je kunt één indeling voor alle bestanden gebruiken of per type een indeling kiezen."
+        },
+        {
+          "text": "**Andere viewers** op Start toont de tien viewers en **Hex**, dat elk bestand ongeacht type als bytes weergeeft (**Een bestand als hex openen**)."
+        },
+        {
+          "text": "In de sjabloonbibliotheek staan de sjablonen die waarschijnlijk de meeste mensen zoeken bovenaan. Een sjabloon voor een gelegenheid stijgt naarmate de datum nadert: vanaf zes weken van tevoren voor grote feestdagen en andere gelegenheden zoals Kerstmis, Chinees Nieuwjaar, Black Friday of Diwali; vanaf twee weken van tevoren voor de meeste andere dagen; en vanaf één week van tevoren voor internationale dagen en bewustwordingsdagen. Gelegenheden die alleen in bepaalde regio’s worden gevierd, stijgen elders minder. De taal van je browser bepaalt dit. De volgorde wordt in de browser berekend. Er wordt niets verzonden."
+        },
+        {
+          "text": "Zonder zoekwoorden tonen de afbeeldingsbibliotheek, de bibliotheek met SVG-assets en de bibliotheek met geluidseffecten alles per categorie. Binnen een categorie staan de items die in de meeste sjablonen worden gebruikt bovenaan, daarna de nieuwste items. Zoek je ergens op, dan staan de beste resultaten bovenaan."
+        }
+      ]
+    },
+    {
+      "h2": "Opslaan en niet-opgeslagen wijzigingen",
+      "list": [
+        {
+          "text": "Met **Opslaan** (Ctrl+S, ⌘S op Mac) overschrijf je het geopende bestand als de browser toestaat dat een webpagina bestanden schrijft, zoals Chrome en Edge op de computer. In andere browsers krijg je bij Opslaan een nieuwe kopie en een melding. Als het opslagvenster niet opengaat, wordt het bestand alsnog gedownload."
+        },
+        {
+          "text": "Als je een paar seconden stopt met typen, worden niet-opgeslagen wijzigingen gekopieerd naar de browseropslag. Na een storing of het opnieuw laden komen je tabbladen terug met die wijzigingen. Kopieën die niet bij een geopend tabblad horen, bijvoorbeeld uit een ander venster, worden één keer aangeboden met **Herstellen** of **Verwijderen**."
+        },
+        {
+          "text": "Als je een tabblad met niet-opgeslagen wijzigingen sluit, wordt gevraagd of je die wilt opslaan of verwerpen, of het sluiten wilt annuleren."
+        },
+        {
+          "text": "Het menu Bestand van elke editor bevat **Versiegeschiedenis…**. Telkens wanneer je opslaat, blijft een kopie van het document bewaard in deze browser of de desktopapp. Per document blijven de laatste 20 opgeslagen versies beschikbaar, tot in totaal 200 MiB voor alle documenten. Kies een versie en klik op **Voorbeeld** om die in een nieuw tabblad naast het document te openen. Met **Herstellen** open je het tabblad opnieuw met die versie, zonder op te slaan. In het bestand verandert dus niets totdat je opslaat. In [Document](apps/doc) en [PDF](apps/pdf) laat **Vergelijken met huidige versie** zien wat er sinds die opslag is veranderd."
+        }
+      ]
+    },
+    {
+      "h2": "Werken zonder internetverbinding",
+      "list": [
+        {
+          "text": "Open **Download en opslag** in de bovenbalk om GladOffice vanuit je browser te installeren. De webapp is er in twee versies, elk met een aangegeven downloadgrootte. De **volledige** versie bewaart alle functies op je apparaat. De **lichte** versie downloadt de documentconverter, tekstherkenning en **Achtergrond verwijderen** wanneer je die voor het eerst gebruikt."
+        },
+        {
+          "text": "In hetzelfde dialoogvenster kun je later wisselen tussen volledig en licht. Bij een mobiele verbinding of een verbinding met een datalimiet vraagt de volledige download om bevestiging voordat die start."
+        },
+        {
+          "text": "Een app die je één keer hebt geopend, kun je zonder internetverbinding weer openen in een browsertabblad of de geïnstalleerde app. Sommige onderdelen die minder vaak worden gebruikt, zoals AI, moet je eerst één keer online gebruiken."
+        },
+        {
+          "text": "Lettertypen, sjablonen, afbeeldingen uit de bibliotheek en de muziekbibliotheek worden bij het eerste gebruik gedownload en blijven daarna beschikbaar. AI heeft altijd een verbinding met je aanbieder nodig."
+        }
+      ]
+    },
+    {
+      "h2": "Start, Instellingen en de bovenbalk",
+      "list": [
+        {
+          "text": "Je kunt elke kaart en sectie op Start verbergen of verplaatsen. Verborgen onderdelen staan in het menu **Verborgen**. Via Instellingen › **Standaardindeling van Start herstellen** krijg je de indeling van het eerste bezoek terug."
+        },
+        {
+          "text": "**Instellingen**, het tandwiel in de bovenbalk, bevat opties die meteen gelden: **Je naam**, voor je aantekeningen in PDF en je opmerkingen in Ontwerp en Presentatie; **Beweging** (systeem volgen, volledig, beperkt of geen); of Start de titel en kaartbeschrijvingen toont; en in een browser, of een klik met de middelste muisknop links in een nieuw browsertabblad opent."
+        },
+        {
+          "text": "Via Instellingen › **Back-up** sla je met **Instellingen exporteren** je keuzes, Start-indeling, thema, taal en de voorkeuren van elke editor op in een bestand. Met **Instellingen importeren…** zet je ze hier of op een ander apparaat terug. Sleutels van AI-aanbieders worden nooit geëxporteerd. In de browser kun je bij de export ook de documenten meenemen die in die browser zijn opgeslagen."
+        },
+        {
+          "text": "**Informatie** in de bovenbalk bevat links naar Stijlen, Help, Licenties, Privacy en Over. Elke pagina opent in een nieuw tabblad, zodat je bestanden geopend blijven."
+        },
+        {
+          "text": "**Download en opslag** vergelijkt de desktopapp met de volledige en lichte installatie van de webapp. Je ziet hoeveel ruimte de offlinebestanden van GladOffice innemen en kunt **Offline downloads wissen** gebruiken. In de desktopapp opent de knop **Updates en opslag**."
+        },
+        {
+          "text": "Op een scherm van 650 px breed of smaller komen de knoppen van de bovenbalk samen onder één knop **Menu**."
+        },
+        {
+          "text": "In Ontwerp, Website en app, Presentatie, Video, Afbeelding en SVG-vector verschijnen schuifbalken over het canvas als de pagina niet helemaal zichtbaar is. Sleep de schuifknop om het beeld te verplaatsen of klik ernaast om het beeld ruwweg één zichtbare breedte of hoogte te verschuiven."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/office-files", "guides/shortcuts", "guides/troubleshooting"]
+}

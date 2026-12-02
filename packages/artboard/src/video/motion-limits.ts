@@ -37,6 +37,7 @@ export const MOTION_CHECK_IDS = [
   'safe-margin',
   'label-cover',
   'label-overlap',
+  'jump',
 ] as const
 
 export type MotionCheckId = (typeof MOTION_CHECK_IDS)[number]
@@ -169,6 +170,18 @@ export const MOTION_LIMITS = {
   safeMargin: 0.05,
   /** a label covering more than this share of the element it labels: warn */
   labelCover: 0.25,
+  /** a jump within one frame: a corner moving this share of the diagonal, a size changing by this factor, or opacity by this */
+  jumpMove: 0.05,
+  jumpScale: 1.2,
+  jumpFade: 0.5,
+  /** … that is more than this many times the change in the frame before and after */
+  jumpSpike: 3,
+  /** a fade from or to under this opacity is an appearance, not a jump */
+  jumpSeen: 0.35,
+  /** an element under this share of the diagonal (its box's) in either frame is not measured */
+  jumpMinSize: 0.02,
+  /** a place or size change counts only while opacity changes less than this in the frame */
+  jumpSteady: 0.1,
 } as const
 
 /** transitions that cross-fade one scene into the next (the video export plays morph as a fade) */

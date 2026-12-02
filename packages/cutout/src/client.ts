@@ -72,7 +72,11 @@ export function findSubject(
       reject(signal!.reason)
     }
     signal?.addEventListener('abort', onAbort, { once: true })
-    waiting.set(id, { resolve: settle(resolve), reject: settle(reject), progress })
+    waiting.set(id, {
+      resolve: settle(resolve),
+      reject: settle(reject),
+      ...(progress && { progress }),
+    })
     const request: CutRequest = {
       type: 'cut',
       id,

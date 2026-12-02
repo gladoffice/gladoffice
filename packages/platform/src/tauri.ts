@@ -12,6 +12,7 @@ import { IndexedDbStorage } from './storage'
 import type {
   BrowserFileHandle,
   BrowserPickers,
+  GitFolderHost,
   PickerType,
   PlatformKeychain,
   PlatformStorage,
@@ -456,18 +457,52 @@ export function tauriPlatformOptions(): PlatformOptions {
     keychain: tauriKeychain,
     fetch: desktopFetch,
     app: 'desktop',
+    gitFolder: lazyGitFolder,
   }
 }
 
+// The git-folder calls (`tauri-git.ts`) load on the first call, in a small chunk of their
+// own with no imports: out of every first open, and the shared `index` chunk lists none of
+// the `git-folder` chunk's dependencies (tests/tauri-git.test.ts checks every call is here).
+let gitHost: Promise<GitFolderHost> | undefined
+type GitCall = (...args: unknown[]) => Promise<unknown>
+const lazyGitFolder = Object.fromEntries(
+  'folders pickFolder enable disable folderOf changes commit log read compare setNote'
+    .split(' ')
+    .map((name) => [
+      name,
+      (...args: unknown[]) =>
+        (gitHost ??= import('./tauri-git').then((m) => m.tauriGitFolder(invoke))).then((host) =>
+          (host[name as keyof GitFolderHost] as GitCall)(...args),
+        ),
+    ]),
+) as unknown as GitFolderHost
+
+/** A file or document folder the system handed over (`launch_files.rs`, `Opened`). */
+interface DesktopOpened {
+  path: string
+  folder: boolean
+}
+
 /**
- * Files the operating system asked the desktop app to open: those given at
- * launch, then each one opened while it runs.
+ * Files and document folders the operating system asked the desktop app to open: those
+ * given at launch, then each one opened while it runs (docs/spec/desktop.md, Opening a
+ * file from the system). A document folder opens as a package folder.
  */
-export async function onDesktopOpen(listener: (handles: PathHandle[]) => void): Promise<void> {
-  const deliver = (paths: string[]) => paths.length && listener(paths.map(pathHandle))
-  const handler = internals()!.transformCallback((event) =>
-    deliver((event as { payload: string[] }).payload),
+export async function onDesktopOpen(
+  listener: (handles: (PathHandle | DirectoryHandleLike)[]) => void,
+): Promise<void> {
+  const deliver = async (opened: DesktopOpened[]) => {
+    if (!opened.length) return
+    listener(
+      await Promise.all(
+        opened.map(({ path, folder }) => (folder ? pathDirectoryHandle(path) : pathHandle(path))),
+      ),
+    )
+  }
+  const handler = internals()!.transformCallback(
+    (event) => void deliver((event as { payload: DesktopOpened[] }).payload),
   )
   await invoke('plugin:event|listen', { event: 'open-files', target: { kind: 'Any' }, handler })
-  deliver(await invoke<string[]>('get_launch_files'))
+  await deliver(await invoke<DesktopOpened[]>('get_launch_files'))
 }

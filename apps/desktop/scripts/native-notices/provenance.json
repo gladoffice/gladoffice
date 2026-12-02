@@ -12,6 +12,38 @@
         }
       ]
     },
+    "defmt@0.3.101": {
+      "revision": "719491ca3529abd07205165b9b10e4d988552bc2",
+      "license": "MIT OR Apache-2.0",
+      "texts": [
+        {
+          "file": "licenses/defmt-parser-1.0.0-LICENSE-MIT",
+          "sha256": "2710a622a896bba67356913d4d0492cab5465f61b2ecce6d880aeb483834fb50",
+          "source": "https://raw.githubusercontent.com/knurling-rs/defmt/719491ca3529abd07205165b9b10e4d988552bc2/LICENSE-MIT"
+        },
+        {
+          "file": "licenses/defmt-parser-1.0.0-LICENSE-APACHE",
+          "sha256": "8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90",
+          "source": "https://raw.githubusercontent.com/knurling-rs/defmt/719491ca3529abd07205165b9b10e4d988552bc2/LICENSE-APACHE"
+        }
+      ]
+    },
+    "defmt@1.1.1": {
+      "revision": "9087a689a32aaae57c7ec2058d15d9c98c12bc81",
+      "license": "MIT OR Apache-2.0",
+      "texts": [
+        {
+          "file": "licenses/defmt-parser-1.0.0-LICENSE-MIT",
+          "sha256": "2710a622a896bba67356913d4d0492cab5465f61b2ecce6d880aeb483834fb50",
+          "source": "https://raw.githubusercontent.com/knurling-rs/defmt/9087a689a32aaae57c7ec2058d15d9c98c12bc81/LICENSE-MIT"
+        },
+        {
+          "file": "licenses/defmt-parser-1.0.0-LICENSE-APACHE",
+          "sha256": "8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90",
+          "source": "https://raw.githubusercontent.com/knurling-rs/defmt/9087a689a32aaae57c7ec2058d15d9c98c12bc81/LICENSE-APACHE"
+        }
+      ]
+    },
     "defmt-parser@1.0.0": {
       "revision": "4a8cdb44891ed57b8ff5a023b6bec7137c48708f",
       "license": "MIT OR Apache-2.0",

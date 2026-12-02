@@ -465,7 +465,7 @@ export default {
   footerAbout: 'אודות',
   footerLicenses: 'רישיונות',
   footerStyles: 'סגנונות',
-  footerHelp: 'Help',
+  footerHelp: 'עזרה',
   opensInNewTab: 'נפתח בכרטיסייה חדשה',
   installTitle: 'התקנת GladOffice',
   installIntro:
@@ -694,6 +694,20 @@ export default {
   versionsLoadFailed: 'לא ניתן לטעון את היסטוריית הגרסאות: {error}',
   versionKeepFailed: 'לא ניתן לשמור גרסה של “{name}” בהיסטוריית הגרסאות: {error}',
   versionMissing: 'הגרסה הזאת כבר לא שמורה במכשיר הזה.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'שמירת היסטוריה בתיקייה…',
+  gitFolderPickHolder: 'יש לבחור בתיקייה שמכילה את {name} או בתיקייה שמעליה.',
+  gitFolderLarge:
+    'ב-{name} יש קובץ גדול ({size}). ההיסטוריה שומרת עותק מלא בכל שינוי, ולכן התיקייה גדלה בנפח הזה בכל פעם.',
+  saveWithNoteMenu: 'שמירה עם הערה…',
+  saveWithNote: 'שמירה עם הערה',
+  saveNote: 'הערה',
+  versionEditNote: 'עריכת הערה…',
+  versionNote: 'הערה',
+  settingsAskNote: 'לבקש הערה בזמן השמירה',
+  gitFolderDisable: 'הפסקת שמירת ההיסטוריה',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'הטבעת גופנים',
   fontEmbedList: 'גופנים להטבעה',

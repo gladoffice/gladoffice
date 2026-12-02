@@ -479,7 +479,7 @@ export default {
   footerAbout: 'Tentang',
   footerLicenses: 'Lisensi',
   footerStyles: 'Gaya',
-  footerHelp: 'Help',
+  footerHelp: 'Bantuan',
   opensInNewTab: 'terbuka di tab baru',
   installTitle: 'Instal GladOffice',
   installIntro:
@@ -718,6 +718,20 @@ export default {
   versionsLoadFailed: 'Riwayat versi tidak dapat dimuat: {error}',
   versionKeepFailed: 'Tidak dapat menyimpan satu versi “{name}” dalam riwayat: {error}',
   versionMissing: 'Versi ini tidak lagi tersimpan di perangkat ini.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Simpan riwayat di folder…',
+  gitFolderPickHolder: 'Pilih folder yang memuat {name} atau folder di atasnya.',
+  gitFolderLarge:
+    '{name} memuat file besar ({size}). Riwayat menyimpan salinan lengkap setiap kali ada perubahan, sehingga ukuran folder bertambah sebesar itu setiap kali.',
+  saveWithNoteMenu: 'Simpan dengan catatan…',
+  saveWithNote: 'Simpan dengan catatan',
+  saveNote: 'Catatan',
+  versionEditNote: 'Edit catatan…',
+  versionNote: 'Catatan',
+  settingsAskNote: 'Minta catatan saat menyimpan',
+  gitFolderDisable: 'Berhenti menyimpan riwayat',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Sematkan font',
   fontEmbedList: 'Font yang akan disematkan',

@@ -34,6 +34,7 @@ import {
 } from '../components/responsive/ops'
 import { fixPositions } from '../utils/ungroup'
 import { element, elementId, pageIndex, pageRef, relayIn, type OpRecord } from './op-common'
+import { PAGE_STRUCTURES } from './page-structures'
 
 /**
  * The auto layout ops of the design catalog (docs/spec/agent-editors.md, Design and Slides ›
@@ -198,6 +199,7 @@ export const LAYOUT_GUIDE = [
   'design read shows autoLayout, layout (a child: width/height sizing, grow, minWidth, maxWidth, minHeight, margin, absolute, constraints, pin) and responsive (tablet and phone overrides, only what changes).',
   'at: desktop writes the design itself; tablet (below 1024 px; an app from 600 px) and phone (below 640 px; websites only) write overrides that inherit the rest. Hug: texts and groups; ratio height: not texts.',
   'Typical phone fixes: setAutoLayout {id: row, at: phone, direction: column}; setBreakpoint {hidden: true} for decoration; setBreakpoint {index: 0} to put a picture first; collapse a nav at tablet; stickyCta on the main call to action.',
+  ...PAGE_STRUCTURES,
 ]
 
 /** refuses a document without the Layout popover */

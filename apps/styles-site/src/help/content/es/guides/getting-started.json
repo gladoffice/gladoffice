@@ -1,0 +1,99 @@
+{
+  "title": "Primeros pasos: archivos, guardado y uso sin conexión | GladOffice",
+  "description": "Cómo crear o abrir un documento en GladOffice, cómo funcionan el guardado y las copias de recuperación en el navegador y qué preparar para trabajar sin conexión.",
+  "h1": "Primeros pasos",
+  "lead": "Cómo crear o abrir un documento, qué ocurre al guardarlo o al dejar cambios sin guardar, y qué preparar antes de trabajar sin conexión.",
+  "glyph": "rocket",
+  "sections": [
+    {
+      "h2": "Crear o abrir un documento",
+      "list": [
+        {
+          "text": "Cada tarjeta de la página de inicio crea un documento en su aplicación. Una dirección como `gladoffice.com/new/doc` hace lo mismo desde un marcador o enlace. Las opciones `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` y `music` funcionan igual."
+        },
+        {
+          "text": "También pueden indicar un formato en la dirección. Las rutas `/new/docx`, `/new/xlsx` y `/new/pptx` crean un documento y proponen ese formato al guardarlo por primera vez. La ruta `/new/md` crea un archivo Markdown en Código y texto."
+        },
+        {
+          "text": "Abran un archivo con Ctrl+O (⌘O en Mac) o suéltenlo en cualquier parte de la ventana. Se abre en su propia pestaña, en la aplicación correspondiente a su extensión. Si ocultan el título de la página de inicio, el botón **+** que aparece después de las pestañas también permite abrir archivos."
+        },
+        {
+          "text": "Ctrl+K (⌘K) abre **Comandos**. Desde allí pueden crear documentos de cada tipo, convertir archivos por lotes, abrirlos o guardarlos, y cambiar de pestaña, tema o idioma. En las aplicaciones Documento y Hoja de cálculo, Ctrl+K inserta un enlace. En la aplicación Diseño, abre los comandos propios de esa aplicación."
+        },
+        {
+          "text": "**Conversión por lotes**, la última tarjeta de la página de inicio, convierte varios archivos a la vez, a un formato común o a un formato distinto por cada tipo de archivo."
+        },
+        {
+          "text": "En la página de inicio, **Otros visores** enumera los diez visores y **Hex**, que muestra los bytes de cualquier archivo, sea cual sea su tipo (**Abrir un archivo como hexadecimal**)."
+        },
+        {
+          "text": "La biblioteca de plantillas muestra primero las que pueden servir a más personas. Las plantillas para una ocasión suben en la lista a medida que se acerca su fecha: desde seis semanas antes para fechas destacadas como Navidad, el Año Nuevo chino, Black Friday o Diwali, desde dos semanas antes para la mayoría de las demás y desde una semana antes para días internacionales y de concienciación. Una fecha que solo se celebra en algunas regiones sube menos en las demás. El navegador usa su idioma para calcular el orden, sin enviar nada."
+        },
+        {
+          "text": "Sin términos de búsqueda, la biblioteca de imágenes, la de recursos SVG y la de efectos de sonido muestran todos los elementos por categorías. Dentro de cada categoría aparecen primero los que se usan en más plantillas y después los más recientes. Una búsqueda muestra primero los resultados más relevantes."
+        }
+      ]
+    },
+    {
+      "h2": "Guardado y cambios sin guardar",
+      "list": [
+        {
+          "text": "**Guardar** (Ctrl+S, ⌘S en Mac) sobrescribe el archivo abierto si el navegador permite que una página escriba archivos, como ocurre con Chrome y Edge en una computadora. En otros navegadores, Guardar descarga una copia nueva y les avisa. Si el cuadro de diálogo de guardado no se abre, se descarga una copia en su lugar."
+        },
+        {
+          "text": "Los cambios sin guardar se copian al almacenamiento del navegador cuando dejan de escribir durante unos segundos. Después de un fallo o de recargar la página, las pestañas vuelven a abrirse con esos cambios. Para las copias que no están asociadas a ninguna pestaña abierta, por ejemplo las de otra ventana, se ofrece una sola vez la opción de **Restaurar** o **Descartar**."
+        },
+        {
+          "text": "Si cierran una pestaña con cambios sin guardar, pueden guardarlos, descartarlos o cancelar el cierre."
+        },
+        {
+          "text": "En todos los editores, el menú Archivo contiene **Historial de versiones…**. Cada guardado conserva una copia del documento en ese navegador o en la aplicación de escritorio. Se conservan los últimos 20 guardados de cada documento, con 200 MiB en total. Elijan una versión y pulsen **Vista previa** para abrirla en una pestaña nueva junto al documento. Si eligen **Restaurar**, la pestaña se vuelve a abrir con esa versión, sin guardarla. El archivo no cambia hasta que guarden. En las aplicaciones [Documento](apps/doc) y [PDF](apps/pdf), **Comparar con la versión actual** muestra qué cambió desde ese guardado."
+        }
+      ]
+    },
+    {
+      "h2": "Trabajar sin conexión",
+      "list": [
+        {
+          "text": "Abran el panel **Descargas y almacenamiento** en la barra superior para instalar GladOffice desde el navegador. La aplicación web tiene dos versiones, con su tamaño de descarga indicado. La versión **completa** conserva todas las funciones en su dispositivo. La versión **ligera** descarga el conversor de documentos, el reconocimiento de texto y **Quitar fondo** la primera vez que se usan."
+        },
+        {
+          "text": "Pueden cambiar entre las versiones completa y ligera más adelante en el mismo cuadro de diálogo. Con datos móviles o una conexión de uso medido, la aplicación pide confirmación antes de descargar la versión completa."
+        },
+        {
+          "text": "Una aplicación que ya hayan abierto una vez se puede volver a abrir sin conexión, en una pestaña del navegador o en la aplicación instalada. Algunas funciones poco usadas, como la IA, necesitan un primer uso con conexión."
+        },
+        {
+          "text": "Las fuentes, las plantillas, las imágenes de la biblioteca y la biblioteca de música se descargan al usarlas por primera vez y quedan disponibles. La IA siempre necesita conexión con su proveedor."
+        }
+      ]
+    },
+    {
+      "h2": "Página de inicio, ajustes y barra superior",
+      "list": [
+        {
+          "text": "Pueden ocultar o mover las tarjetas y secciones de la página de inicio. Los elementos ocultos quedan en el menú **Ocultos**. Ajustes › **Restaurar la disposición predeterminada de Inicio** recupera la disposición de la primera visita."
+        },
+        {
+          "text": "El engranaje **Ajustes** de la barra superior contiene opciones que se aplican al instante: **Su nombre**, el que se usa en las anotaciones de PDF y en los comentarios de Diseño y Presentación; **Movimiento** (según el sistema, completo, reducido o ninguno); la visibilidad del título de Inicio y las descripciones de las tarjetas; y, en el navegador, si el botón central abre enlaces en otra pestaña del navegador."
+        },
+        {
+          "text": "En la ruta Ajustes › **Copia de seguridad**, **Exportar ajustes** guarda en un archivo sus opciones, la disposición de Inicio, el tema, el idioma y las preferencias de cada editor. **Importar ajustes…** los recupera aquí o en otro dispositivo. Nunca se exportan las claves de proveedores de IA. En un navegador, la exportación también puede incluir los documentos guardados en ese navegador."
+        },
+        {
+          "text": "En la barra superior, **Información** enlaza a las páginas Estilos, Ayuda, Licencias, Privacidad y Acerca de. Cada una se abre en una pestaña nueva, así que los archivos abiertos permanecen en su sitio."
+        },
+        {
+          "text": "La opción **Descargas y almacenamiento** compara la aplicación de escritorio con las instalaciones completa y ligera de la aplicación web. Muestra cuánto espacio ocupan los archivos sin conexión de GladOffice y ofrece **Borrar descargas sin conexión**. En la aplicación de escritorio, el botón abre **Actualizaciones y almacenamiento**."
+        },
+        {
+          "text": "Si la pantalla tiene 650 px de ancho o menos, los botones de la barra superior se agrupan en un único botón **Menú**."
+        },
+        {
+          "text": "Las aplicaciones Diseño, Sitio web y aplicación, Presentación, Vídeo, Imagen y SVG vectorial muestran barras de desplazamiento sobre el lienzo si no se ve toda la página. Arrastren el control deslizante para mover la vista o pulsen a su lado para desplazarla aproximadamente una pantalla."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/office-files", "guides/shortcuts", "guides/troubleshooting"]
+}

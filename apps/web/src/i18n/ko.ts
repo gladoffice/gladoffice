@@ -473,7 +473,7 @@ export default {
   footerAbout: '소개',
   footerLicenses: '라이선스',
   footerStyles: '스타일',
-  footerHelp: 'Help',
+  footerHelp: '도움말',
   opensInNewTab: '새 탭에서 열립니다',
   installTitle: 'GladOffice 설치',
   installIntro:
@@ -705,6 +705,20 @@ export default {
   versionsLoadFailed: '버전 기록을 불러올 수 없습니다: {error}',
   versionKeepFailed: '“{name}”의 버전을 기록에 보관할 수 없습니다: {error}',
   versionMissing: '이 버전은 더 이상 이 기기에 저장되어 있지 않습니다.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: '폴더에 기록 보관…',
+  gitFolderPickHolder: '“{name}”이 들어 있는 폴더나 그 상위 폴더를 선택하세요.',
+  gitFolderLarge:
+    '“{name}”에는 큰 파일({size})이 있습니다. 기록은 변경할 때마다 파일 전체의 사본을 보관하므로 폴더가 그만큼 커집니다.',
+  saveWithNoteMenu: '메모를 남기고 저장…',
+  saveWithNote: '메모를 남기고 저장',
+  saveNote: '메모',
+  versionEditNote: '메모 편집…',
+  versionNote: '메모',
+  settingsAskNote: '저장할 때 메모를 남길지 묻기',
+  gitFolderDisable: '기록 보관 중지',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: '글꼴 포함',
   fontEmbedList: '포함할 글꼴',

@@ -27,7 +27,6 @@
   "packages/artboard/src/store/editorStore.svelte.ts": 1613,
   "packages/artboard/src/template-rules/validate-rules.mjs": 1718,
   "packages/artboard/src/types.ts": 1730,
-  "packages/artboard/src/utils/drawn.ts": 1115,
   "packages/artboard/src/utils/drawnReal.ts": 1604,
   "packages/artboard/src/utils/scheme.ts": 1090,
   "packages/docs-core/src/ai/table-ops.ts": 1079,

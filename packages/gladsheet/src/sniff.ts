@@ -2,6 +2,16 @@
 // Recognising a .gladsheet without loading the codec (`@gladoffice/gladsheet/sniff`): the shell
 // and the CLI's file sniffing import only this.
 import { storedMimetype } from '@gladoffice/platform/zip-head'
+import { kvParse } from './kv'
+
+/**
+ * A sheet file's name, from its `#sheet` line (docs/format/gladsheet.md, The sheet file),
+ * read as the codec reads it; undefined when the text has none.
+ */
+export function gstSheetName(text: string): string | undefined {
+  const line = /^#sheet (.*)$/m.exec(text)?.[1]
+  return line === undefined ? undefined : kvParse(line)?.name
+}
 
 /** the `mimetype` entry of a .gladsheet */
 export const GLADSHEET_MIMETYPE = 'application/vnd.gladoffice.spreadsheet+zip'

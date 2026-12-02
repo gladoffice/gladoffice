@@ -10,11 +10,14 @@ import { docsDialogs } from '../src/web-svelte/docs-dialogs'
 
 // editors.md (Docs, First open): dialogs load when they first open.
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
-const dialogFiles = [
-  ...source('../src/web-svelte/docs-dialogs.ts').matchAll(
-    /lazyPart\(\(\) => import\('([^']+)'\)\)/g,
-  ),
-].map((match) => match[1]!)
+// each registry key with the module it loads (a Svelte dialog, or the list dialogs' actions)
+const parts = new Map(
+  [
+    ...source('../src/web-svelte/docs-dialogs.ts').matchAll(
+      /(\w+): lazyPart\(\(\) => import\('(\.{1,2}\/[\w/-]+(?:\.svelte)?)'\)\)/g,
+    ),
+  ].map((match) => [match[1]!, match[2]!]),
+)
 
 const cleanups: (() => Promise<void>)[] = []
 beforeEach(() => {
@@ -104,7 +107,7 @@ it('a dialog loads when it first opens and shows the same content once loaded', 
 
 // after the test above, which needs the dialogs not yet loaded
 it('no first-open module imports a dialog statically', () => {
-  expect(dialogFiles.length).toBe(Object.keys(docsDialogs).length)
+  expect([...parts.keys()]).toEqual(Object.keys(docsDialogs))
   for (const file of [
     '../src/web-svelte/Docs.svelte',
     '../src/web-svelte/DocsDialogs.svelte',
@@ -114,7 +117,8 @@ it('no first-open module imports a dialog statically', () => {
     '../src/web/mount.ts',
   ]) {
     const text = source(file)
-    for (const dialog of dialogFiles)
+    // any value import of a registry module (type-only imports are erased)
+    for (const dialog of parts.values())
       expect(text, `${file} imports ${dialog}`).not.toMatch(
         new RegExp(`^\\s*import (?!type ).+ from '${dialog.replaceAll('.', '\\.')}'`, 'm'),
       )
@@ -124,8 +128,8 @@ it('no first-open module imports a dialog statically', () => {
 
 it('each dialog loads as the very component it was before', async () => {
   for (const [key, part] of Object.entries(docsDialogs)) {
-    const file = dialogFiles[Object.keys(docsDialogs).indexOf(key)]!
-    const path = file.endsWith('.svelte') ? file : `${file}.ts`
+    const path = parts.get(key)!
+    // the registry's own specifier, resolved from the registry's folder
     const module = (await import(/* @vite-ignore */ `../src/web-svelte/${path}`)) as {
       default: unknown
     }

@@ -480,7 +480,7 @@ export default {
   footerAbout: '概要',
   footerLicenses: 'ライセンス',
   footerStyles: 'スタイル',
-  footerHelp: 'Help',
+  footerHelp: 'ヘルプ',
   opensInNewTab: '新しいタブで開きます',
   installTitle: 'GladOfficeをインストール',
   installIntro:
@@ -720,6 +720,20 @@ export default {
   versionsLoadFailed: 'バージョン履歴を読み込めませんでした：{error}',
   versionKeepFailed: '「{name}」のバージョンを履歴に保存できませんでした：{error}',
   versionMissing: 'このバージョンはこのデバイスに残っていません。',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: '履歴をフォルダーに保存…',
+  gitFolderPickHolder: '「{name}」が入っているフォルダーか、その上位フォルダーを選んでください。',
+  gitFolderLarge:
+    '「{name}」には大きなファイル（{size}）が含まれています。変更ごとにファイル全体のコピーが履歴に残るため、そのたびにフォルダーの容量が同じ分だけ増えます。',
+  saveWithNoteMenu: 'メモを付けて保存…',
+  saveWithNote: 'メモを付けて保存',
+  saveNote: 'メモ',
+  versionEditNote: 'メモを編集…',
+  versionNote: 'メモ',
+  settingsAskNote: '保存時にメモを入力するか確認',
+  gitFolderDisable: '履歴の保存を停止',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   createCardName: '{name}、{description}：{action}',
   fontEmbedToggle: 'フォントを埋め込む',
   fontEmbedList: '埋め込むフォント',

@@ -473,7 +473,7 @@ export default {
   footerAbout: 'परिचय',
   footerLicenses: 'लाइसेंस',
   footerStyles: 'स्टाइल',
-  footerHelp: 'Help',
+  footerHelp: 'सहायता',
   opensInNewTab: 'नए टैब में खुलता है',
   installTitle: 'GladOffice इंस्टॉल करें',
   installIntro:
@@ -711,6 +711,20 @@ export default {
   versionsLoadFailed: 'वर्शन इतिहास लोड नहीं हो सका: {error}',
   versionKeepFailed: '“{name}” का एक वर्शन इतिहास में नहीं रखा जा सका: {error}',
   versionMissing: 'यह वर्शन अब इस डिवाइस पर मौजूद नहीं है।',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'फ़ोल्डर में इतिहास रखें…',
+  gitFolderPickHolder: 'वह फ़ोल्डर चुनें जिसमें {name} है, या उसके ऊपर का कोई फ़ोल्डर चुनें।',
+  gitFolderLarge:
+    '“{name}” में एक बड़ी फ़ाइल ({size}) है। इतिहास हर बदलाव की पूरी कॉपी रखता है, इसलिए फ़ोल्डर का आकार हर बार उतना ही बढ़ जाता है।',
+  saveWithNoteMenu: 'नोट के साथ सहेजें…',
+  saveWithNote: 'नोट के साथ सहेजें',
+  saveNote: 'नोट',
+  versionEditNote: 'नोट बदलें…',
+  versionNote: 'नोट',
+  settingsAskNote: 'सहेजते समय नोट माँगें',
+  gitFolderDisable: 'इतिहास रखना बंद करें',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'फ़ॉन्ट एम्बेड करें',
   fontEmbedList: 'एम्बेड करने के लिए फ़ॉन्ट',

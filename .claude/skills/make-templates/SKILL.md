@@ -17,7 +17,10 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
    tab bar — see AUTHORING.md "Websites", "Mobile apps", "Links", "Animations").
    Forbidden defaults: cream #F4F1EA + high-contrast serif + terracotta; near-black + acid
    green/vermilion; broadsheet hairline columns — unless the culture genuinely calls for it.
-2. **Artwork** — write the art-direction checklist (IMAGES.md §3) per image, then generate via
+2. **Artwork** — write the art-direction checklist (IMAGES.md §3) per image, with its brief
+   conventions: a style reference lends only its style ("take only the style, not the subject,
+   pose, composition or text"); a photo turned into a drawing is redrawn from scratch, never
+   textured over; cover and hero art starts from its visual metaphor. Then generate via
    the decision tree (native → API → code-art). Register every image; never inline base64. Never leave an empty picture frame
    (`"src": ""`; the validator rejects it): a library picture, a generated QR code or a shape
    (IMAGES.md, No empty frames).

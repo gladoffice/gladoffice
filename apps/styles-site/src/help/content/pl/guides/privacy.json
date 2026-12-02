@@ -1,0 +1,82 @@
+{
+  "title": "Co GladOffice wysyła i przechowuje na twoim urządzeniu | GladOffice",
+  "description": "Sprawdź, jakie żądania wysyła GladOffice i kiedy to robi, co przechowuje w przeglądarce lub aplikacji komputerowej i którym przyciskiem usuniesz poszczególne dane.",
+  "h1": "Co GladOffice wysyła i przechowuje",
+  "lead": "Dowiedz się, jakie żądania wysyła GladOffice i kiedy, jakie dane przechowuje na twoim urządzeniu oraz jak je usuwać. Pełną treść zasad znajdziesz w [polityce prywatności](/privacy).",
+  "glyph": "shield-check",
+  "sections": [
+    {
+      "h2": "Żądania wysyłane przez GladOffice",
+      "list": [
+        {
+          "text": "Własne pliki: aplikacje z gladoffice.com oraz czcionki, szablony, obrazy i muzykę z bibliotek we własnych serwisach GladOffice działających w domenie gladoffice.com. Każdy element jest pobierany przy pierwszym użyciu."
+        },
+        {
+          "text": "Konwerter dokumentów, dane do rozpoznawania tekstu, modele do usuwania tła i obiektów oraz głosy do syntezy mowy są pobierane z własnej witryny GladOffice, gdy używasz ich po raz pierwszy. Nie są pobierane, jeśli pełna aplikacja internetowa lub aplikacja komputerowa już je ma."
+        },
+        {
+          "text": "Połączenie z twoim dostawcą AI odbywa się tylko zgodnie z opisem w przewodniku [Konfigurowanie AI](guides/ai)."
+        },
+        {
+          "text": "Osadzone treści, które samodzielnie dodasz w aplikacji Projektowanie, Witryny i aplikacje lub Prezentacja, na przykład film lub mapę, aplikacja wczytuje z witryny źródłowej dopiero po kliknięciu **Podgląd**. Wyeksportowana witryna wczytuje te treści normalnie."
+        },
+        {
+          "text": "Aplikacja nie wczytuje obrazów, do których dokument odsyła w innych witrynach. Zamiast obrazu wyświetla symbol zastępczy lub link."
+        },
+        {
+          "text": "Gdy podpisujesz plik PDF ze znacznikiem czasu, do wskazanego przez ciebie serwera znaczników czasu wysyłany jest tylko odcisk podpisu."
+        },
+        {
+          "text": "Mniej więcej raz dziennie aplikacja komputerowa sprawdza w serwisie GitHub, czy jest nowa wersja. Wysyła przy tym tylko numer swojej wersji. Sprawdzanie możesz wyłączyć w sekcji **Aktualizacje i miejsce na dysku**."
+        },
+        {
+          "text": "Po wystąpieniu błędu przycisk **Zgłoś w serwisie GitHub** otwiera w nowej karcie wypełniony formularz zgłoszenia i kopiuje tę samą treść. Zgłoszenie zawiera wersję aplikacji, przeglądarkę, język i informacje o błędzie. Nie zawiera treści dokumentów, nazw plików ani kluczy. Nic nie jest wysyłane, dopóki nie wyślesz zgłoszenia w serwisie GitHub."
+        },
+        {
+          "text": "Gdy korzystasz z lokalnego agenta lub skopiowanego polecenia, agent lub narzędzie AI łączy się ze swoim dostawcą na warunkach tego dostawcy. GladOffice nie widzi tej komunikacji."
+        }
+      ]
+    },
+    {
+      "h2": "Co pozostaje na twoim urządzeniu",
+      "paragraphs": [
+        "W przeglądarce wszystkie te dane trafiają do pamięci witryny w twoim profilu przeglądarki. Nie są synchronizowane z innymi urządzeniami. Aplikacja komputerowa zapisuje je we własnych folderach danych, a zapamiętany klucz AI przechowuje w systemowym magazynie kluczy."
+      ],
+      "list": [
+        {
+          "text": "Kopia każdego otwartego pliku, aby można go było ponownie otworzyć z listy **Ostatnie pliki** na stronie głównej."
+        },
+        {
+          "text": "Kopie do odzyskiwania niezapisanych zmian, przechowywane do czasu ich zapisania lub odrzucenia, oraz zapisane wersje, które przechowuje **Historia wersji**."
+        },
+        {
+          "text": "Twoje ustawienia, w tym układ strony głównej, motyw, język i preferencje każdej aplikacji. Klucz AI jest przechowywany tylko wtedy, gdy zdecydujesz się go zapamiętać."
+        },
+        {
+          "text": "Pobrane pliki aplikacji, czcionki, szablony, obrazy i modele, dzięki czemu można z nich korzystać bez połączenia z internetem."
+        }
+      ]
+    },
+    {
+      "h2": "Jak usunąć dane",
+      "list": [
+        {
+          "text": "Przycisk usuwania obok pliku na stronie głównej usuwa go z listy ostatnich plików. Przycisk **Wyczyść historię** usuwa z niej wszystkie pozycje oprócz plików oznaczonych gwiazdką i otwartych w kartach. Same pliki pozostają bez zmian."
+        },
+        {
+          "text": "Sekcja **Pobieranie i miejsce na dysku** pokazuje, ile miejsca zajmuje GladOffice, osobno dla aplikacji, szablonów i czcionek oraz plików narzędzi. Przycisk **Usuń pliki pobrane do użytku offline** usuwa dane pobrane do pracy bez połączenia z internetem. Zostaną ponownie pobrane przy następnym użyciu. Twoje dokumenty, ustawienia i klucze AI pozostają bez zmian."
+        },
+        {
+          "text": "Przycisk **Wyczyść wszystkie dane…** po potwierdzeniu usuwa także ustawienia, listę ostatnich plików, klucze AI i kopie do odzyskiwania niezapisanych dokumentów. Jeśli w którejś karcie są niezapisane zmiany, najpierw zapisz je lub zamknij kartę. Pliki zapisane na komputerze pozostają bez zmian."
+        },
+        {
+          "text": "W aplikacji komputerowej te same przyciski znajdziesz w sekcji **Aktualizacje i miejsce na dysku**. Przycisk **Wyczyść wszystkie dane…** dodatkowo wyłącza lokalnych agentów i usuwa klucz AI z systemowego magazynu kluczy."
+        },
+        {
+          "text": "Po zamknięciu okna prywatnego nic w nim nie zostaje."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/ai", "guides/getting-started", "guides/troubleshooting"]
+}

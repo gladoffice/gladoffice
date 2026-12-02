@@ -1,6 +1,6 @@
 {
   "hub": {
-    "title": "Guida GladOffice: app, formati e conversioni | GladOffice",
+    "title": "Guida di GladOffice: app, formati di file e conversioni | GladOffice",
     "description": "Cosa fa ogni app GladOffice, cosa sono i formati più comuni, come aprirli e convertirli nel browser, senza caricare file.",
     "h1": "App, formati di file e conversioni",
     "lead": "Cosa fa ogni app GladOffice, quali file apre e salva, cos'è un formato di file e come convertirlo in un altro.",
@@ -48,7 +48,7 @@
             "text": "In Impostazioni › **Backup**, **Esporta impostazioni** salva in un file le tue scelte, la disposizione della Home, il tema, la lingua e le preferenze di ogni editor. **Importa impostazioni…** le ripristina qui o su un altro dispositivo. Le chiavi dei fornitori di IA non vengono mai esportate. Nel browser puoi includere anche i documenti che vi sono salvati."
           },
           {
-            "text": "**Informazioni**, nella barra superiore, apre Stili, Guide, Licenze, Privacy e Informazioni su GladOffice in schede separate, così i file aperti restano al loro posto."
+            "text": "Il menu **Informazioni** nella barra superiore contiene i collegamenti alle pagine Stili, Guida, Licenze, Privacy e Informazioni. Ogni pagina si apre in una nuova scheda, lasciando aperti i tuoi file."
           },
           {
             "text": "**Download e spazio di archiviazione** confronta l’app desktop con le installazioni completa e leggera dell’app web. Mostra lo spazio occupato dai file offline di GladOffice e offre **Cancella i download offline**. Nell’app desktop il pulsante apre **Aggiornamenti e spazio di archiviazione**."

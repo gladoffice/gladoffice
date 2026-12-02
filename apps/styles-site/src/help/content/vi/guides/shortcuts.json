@@ -1,0 +1,53 @@
+{
+  "title": "Phím tắt trong mọi ứng dụng GladOffice | GladOffice",
+  "description": "Phím tắt của từng ứng dụng GladOffice trên Windows, Linux và Mac, cùng các phím dùng để chuyển giữa thanh trên cùng, các bảng và tài liệu.",
+  "h1": "Phím tắt",
+  "lead": "Phím tắt riêng của từng ứng dụng nằm trên trang của ứng dụng đó, theo danh sách hiển thị trong ứng dụng. Các phím trên trang này hoạt động giống nhau trong mọi ứng dụng.",
+  "glyph": "keyboard",
+  "sections": [
+    {
+      "h2": "Sử dụng bàn phím",
+      "list": [
+        {
+          "text": "Điểm dừng đầu tiên khi nhấn Tab là **Chuyển thẳng đến trình chỉnh sửa** (trên Trang chủ là **Chuyển thẳng đến nội dung**). Nút chỉ hiện khi nhận tiêu điểm. Khi kích hoạt, nút bỏ qua thanh trên cùng và đưa tiêu điểm đến nút **Tệp** của trình chỉnh sửa đang mở."
+        },
+        {
+          "text": "F6 chuyển tiêu điểm từ bất kỳ vị trí nào trong trình chỉnh sửa đang mở đến thẻ của trình đó trên thanh trên cùng, rồi từ thanh này về nút **Tệp**. Nếu trình duyệt dành riêng phím F6, hãy nhấn Ctrl+F6. Hãy dùng phím tắt này khi Tab có chức năng riêng: chèn ký tự tab trên trang tài liệu, chuyển đến ô kế tiếp trong bảng tính hoặc tăng thụt lề trong trình chỉnh sửa mã."
+        },
+        {
+          "text": "Tab và Shift+Tab lần lượt đi qua mọi điều khiển theo thứ tự đọc: thanh trên cùng, hàng menu Tệp và thanh công cụ hoặc dải băng của trình chỉnh sửa, các bảng, tài liệu và thanh trạng thái. Từ nút **Tệp**, nhấn Shift+Tab để quay lại thanh trên cùng. Các nút hiện khi trỏ chuột, như Nhân đôi, Ẩn và Xóa trên ảnh thu nhỏ của một trang chiếu, cũng hiện khi một trong các nút đó nhận tiêu điểm. Trên thanh trên cùng, phím Delete đóng thẻ đang nhận tiêu điểm."
+        },
+        {
+          "text": "Esc đóng menu, bảng bật lên hoặc hộp thoại đang mở, bắt đầu từ lớp trong cùng, rồi đưa tiêu điểm về điều khiển đã mở mục đó."
+        },
+        {
+          "text": "Các thẻ trên dải băng của [Tài liệu](apps/doc) và [PDF](apps/pdf), các thẻ của bảng kiểm tra trong [Vectơ SVG](apps/svg) và các thẻ trong bảng của [Nhạc và bản nhạc](apps/music) mỗi nhóm chỉ chiếm một điểm dừng khi nhấn Tab. Dùng mũi tên Trái và Phải để chuyển giữa các thẻ (đảo chiều trong ngôn ngữ viết từ phải sang trái). Home và End chuyển đến thẻ đầu tiên và thẻ cuối cùng; Enter hoặc phím cách mở thẻ."
+        },
+        {
+          "text": "Bạn cũng có thể dùng bàn phím cho các hàng có thể bấm, chẳng hạn như tên lớp trong Vectơ SVG hoặc tiêu đề dấu trang và bình luận trong ứng dụng PDF. Nhấn Enter hoặc phím cách để chọn hàng (với dấu trang, thao tác này sẽ mở trang tương ứng) và F2 để đổi tên hoặc chỉnh sửa, như khi bấm đúp."
+        }
+      ]
+    },
+    {
+      "h2": "Phím dùng chung trong mọi ứng dụng",
+      "list": [
+        {
+          "text": "Các trình chỉnh sửa có danh sách phím tắt (Tài liệu, Bảng tính, Bản trình bày, PDF, Thiết kế, Trang web và ứng dụng, Video, Hình ảnh, Vectơ SVG và Nhạc và bản nhạc) có nút **Phím tắt** ở thanh dưới cùng, ngay trước các nút điều chỉnh thu phóng. Chú giải của nút cho biết phím mở danh sách nếu có: `?`, hoặc Ctrl+/ (⌘/) trong ứng dụng Tài liệu."
+        },
+        {
+          "text": "Các phím thu phóng giống nhau trong ứng dụng PDF và các trình chỉnh sửa có khung vẽ (Bản trình bày, Thiết kế, Trang web và ứng dụng, Video, Hình ảnh, Vectơ SVG, Nhạc và bản nhạc): Ctrl+= để phóng to, Ctrl+− để thu nhỏ, Ctrl+0 để xem trọn trang hoặc khung vẽ, Ctrl+Alt+0 để vừa chiều rộng và Ctrl+Alt+1 để hiển thị ở mức 100 %. Bạn cũng có thể giữ Ctrl khi cuộn con lăn chuột hoặc chụm hoặc tách hai ngón tay trên bàn di chuột. Trên Mac, dùng ⌘ thay cho Ctrl."
+        },
+        {
+          "text": "Trong thẻ trình duyệt, Ctrl+N, Ctrl+W, Ctrl+T và Ctrl+Page Down hoặc Ctrl+Page Up là phím tắt của trình duyệt nên không ứng dụng nào đưa chúng vào danh sách. Khi chạy trong trình duyệt, ứng dụng Bảng tính dùng Alt+Page Down và Alt+Page Up để chuyển trang tính. Trong ứng dụng máy tính, Ctrl+N tạo tài liệu mới, còn Ctrl+Page Down và Ctrl+Page Up chuyển trang tính."
+        },
+        {
+          "text": "Trang của từng ứng dụng bên dưới liệt kê phím cho Windows và Linux song song với phím cho Mac. Trên Mac, ⌘ thay Ctrl và ⌥ thay Alt."
+        },
+        {
+          "text": "Ứng dụng Mã và văn bản và ứng dụng Âm thanh đều không có danh sách phím tắt riêng."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/troubleshooting"]
+}

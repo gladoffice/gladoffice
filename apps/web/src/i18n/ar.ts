@@ -468,7 +468,7 @@ export default {
   footerAbout: 'حول',
   footerLicenses: 'التراخيص',
   footerStyles: 'الأنماط',
-  footerHelp: 'Help',
+  footerHelp: 'المساعدة',
   opensInNewTab: 'يفتح في علامة تبويب جديدة',
   installTitle: 'تثبيت GladOffice',
   installIntro:
@@ -706,6 +706,20 @@ export default {
   versionsLoadFailed: 'تعذّر تحميل محفوظات الإصدارات: {error}',
   versionKeepFailed: 'تعذّر الاحتفاظ بإصدار من «{name}» في محفوظات الإصدارات: {error}',
   versionMissing: 'لم يعد هذا الإصدار محفوظًا على هذا الجهاز.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'الاحتفاظ بالمحفوظات في مجلد…',
+  gitFolderPickHolder: 'اختر المجلد الذي يحتوي على {name}، أو أحد المجلدات الأعلى منه.',
+  gitFolderLarge:
+    'يحتوي «{name}» على ملف كبير ({size}). تحتفظ المحفوظات بنسخة كاملة عند كل تغيير، فيزداد حجم المجلد بهذا القدر كل مرة.',
+  saveWithNoteMenu: 'حفظ مع ملاحظة…',
+  saveWithNote: 'حفظ مع ملاحظة',
+  saveNote: 'ملاحظة',
+  versionEditNote: 'تحرير الملاحظة…',
+  versionNote: 'ملاحظة',
+  settingsAskNote: 'طلب ملاحظة عند الحفظ',
+  gitFolderDisable: 'إيقاف الاحتفاظ بالمحفوظات',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'تضمين الخطوط',
   fontEmbedList: 'الخطوط المراد تضمينها',

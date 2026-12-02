@@ -1,6 +1,6 @@
 {
   "hub": {
-    "title": "Guía de aplicaciones, formatos y conversiones | GladOffice",
+    "title": "Ayuda de GladOffice: aplicaciones, formatos de archivo y conversiones | GladOffice",
     "description": "Qué hace cada aplicación de GladOffice, qué es cada formato habitual, cómo abrirlo y cómo convertir entre formatos en tu navegador sin subir archivos.",
     "h1": "Aplicaciones, formatos de archivo y conversiones",
     "lead": "Qué hace cada aplicación de GladOffice, qué archivos abre y guarda, qué es un formato de archivo y cómo convertir de un formato a otro.",
@@ -48,7 +48,7 @@
             "text": "Configuración › **Copia de seguridad** tiene **Exportar configuración**, que guarda tus opciones, la disposición de Inicio, el tema, el idioma y las preferencias de cada editor en un archivo, e **Importar configuración…**, que las recupera aquí o en otro dispositivo. Las claves de proveedores de IA nunca se exportan. En el navegador, la exportación también puede incluir los documentos guardados en ese navegador."
           },
           {
-            "text": "**Información**, en la barra superior, enlaza a las páginas de Estilos, Conocimiento, Licencias, Privacidad y Acerca de; cada una se abre en una pestaña nueva para conservar tus archivos abiertos."
+            "text": "Desde **Información**, en la barra superior, pueden acceder a las páginas Estilos, Ayuda, Licencias, Privacidad y Acerca de. Cada una se abre en una pestaña nueva, por lo que sus archivos permanecen abiertos."
           },
           {
             "text": "**Descargas y almacenamiento** compara la aplicación de escritorio con las instalaciones completa y ligera de la aplicación web. También muestra cuánto ocupan los archivos sin conexión de GladOffice, con la opción **Borrar descargas sin conexión**. En la aplicación de escritorio, el botón abre **Actualizaciones y almacenamiento**."

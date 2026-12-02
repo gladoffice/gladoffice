@@ -1,0 +1,99 @@
+{
+  "title": "Pierwsze kroki: pliki, zapisywanie i praca offline | GladOffice",
+  "description": "Jak utworzyć lub otworzyć dokument w GladOffice, jak działają zapisywanie i kopie do odzyskiwania w przeglądarce oraz jak przygotować aplikację do pracy bez połączenia.",
+  "h1": "Pierwsze kroki",
+  "lead": "Jak utworzyć lub otworzyć dokument, jak działa zapisywanie i co dzieje się z niezapisanymi zmianami oraz co przygotować przed pracą bez połączenia.",
+  "glyph": "rocket",
+  "sections": [
+    {
+      "h2": "Utwórz lub otwórz dokument",
+      "list": [
+        {
+          "text": "Każdy kafelek na stronie głównej tworzy dokument w odpowiedniej aplikacji. Adres taki jak `gladoffice.com/new/doc` robi to samo po otwarciu z zakładki lub linku. Tak samo działają `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` i `music`."
+        },
+        {
+          "text": "W adresie możesz też podać nazwę formatu. Adresy `/new/docx`, `/new/xlsx` i `/new/pptx` tworzą dokument, przy którego pierwszym zapisie aplikacja proponuje wybrany format. Adres `/new/md` tworzy plik Markdown w aplikacji Kod i tekst."
+        },
+        {
+          "text": "Otwórz plik skrótem Ctrl+O (⌘O na Macu) lub upuść go w dowolnym miejscu okna. Plik otworzy się w osobnej karcie, w aplikacji odpowiedniej dla jego rozszerzenia. Gdy ukryjesz nagłówek strony głównej, przycisk **+** za kartami działa tak samo."
+        },
+        {
+          "text": "Ctrl+K (⌘K) otwiera menu **Polecenia**. Możesz utworzyć dokument dowolnego typu, wykonać konwersję zbiorczą, otworzyć lub zapisać plik, przełączyć kartę albo zmienić motyw lub język. W aplikacjach Dokument i Arkusz kalkulacyjny Ctrl+K wstawia link, a w aplikacji Projektowanie otwiera jej własne polecenia."
+        },
+        {
+          "text": "**Konwersja zbiorcza**, ostatni kafelek na stronie głównej, konwertuje wiele plików naraz: do jednego wspólnego formatu albo do osobnego formatu dla każdego typu."
+        },
+        {
+          "text": "Kafelek **Inne przeglądarki plików** na stronie głównej zawiera dziesięć przeglądarek i narzędzie **Hex**. Pokazuje ono bajty dowolnego pliku, niezależnie od typu (**Otwórz plik w widoku szesnastkowym**)."
+        },
+        {
+          "text": "Biblioteka szablonów pokazuje najpierw szablony, których prawdopodobnie szuka najwięcej osób. Szablony na specjalne okazje trafiają wyżej w miarę zbliżania się daty: od sześciu tygodni przed największymi świętami, takimi jak Boże Narodzenie, chiński Nowy Rok, Black Friday lub Diwali, od dwóch tygodni przed większością pozostałych okazji, a od tygodnia przed dniami międzynarodowymi i dniami świadomości. W przypadku okazji obchodzonych tylko w niektórych regionach szablony przesuwają się mniej w innych regionach. Aplikacja rozpoznaje to na podstawie języka przeglądarki. Kolejność jest obliczana w przeglądarce, bez wysyłania jakichkolwiek danych."
+        },
+        {
+          "text": "Gdy nie wpiszesz wyszukiwanych słów, biblioteka obrazów, biblioteka grafik SVG i biblioteka efektów dźwiękowych pokazują po kolei wszystkie kategorie. W każdej z nich pierwsze są elementy używane w największej liczbie szablonów, a po nich najnowsze. Wyszukiwanie pokazuje najpierw najlepiej dopasowane wyniki."
+        }
+      ]
+    },
+    {
+      "h2": "Zapisywanie i niezapisane zmiany",
+      "list": [
+        {
+          "text": "Przycisk **Zapisz** (Ctrl+S, ⌘S na Macu) zastępuje otwarty plik, jeśli przeglądarka pozwala stronie zapisywać pliki. Tak działają na komputerze Chrome i Edge. W innych przeglądarkach aplikacja pobiera nową kopię i informuje cię o tym. Jeśli okno zapisu się nie otworzy, aplikacja również pobierze kopię, aby zapis nie przepadł."
+        },
+        {
+          "text": "Niezapisane zmiany są kopiowane do pamięci przeglądarki, gdy przestaniesz pisać na kilka sekund. Po awarii lub przeładowaniu karty otwierają się ponownie z tymi zmianami. W przypadku kopii nieprzypisanych do żadnej otwartej karty, na przykład z innego okna, aplikacja raz proponuje polecenia **Przywróć** i **Usuń**."
+        },
+        {
+          "text": "Przy próbie zamknięcia karty z niezapisanymi zmianami, aplikacja zapyta, czy je zapisać, odrzucić, czy anulować zamykanie."
+        },
+        {
+          "text": "W menu Plik każdego edytora jest pozycja **Historia wersji…**. Przy każdym zapisie kopia dokumentu trafia do tej przeglądarki lub do aplikacji komputerowej. Zachowywanych jest 20 ostatnich zapisów każdego dokumentu, z limitem 200 MiB dla wszystkich dokumentów łącznie. Wybierz wersję i naciśnij **Podgląd**, aby otworzyć ją w nowej karcie obok dokumentu. Przycisk **Przywróć** ponownie otworzy tę wersję w bieżącej karcie jako niezapisaną. Nic się nie zmieni w pliku, dopóki nie zapiszesz dokumentu. W aplikacjach [Dokument](apps/doc) i [PDF](apps/pdf) przycisk **Porównaj z bieżącą wersją** pokazuje zmiany od czasu tamtego zapisu."
+        }
+      ]
+    },
+    {
+      "h2": "Praca bez połączenia",
+      "list": [
+        {
+          "text": "Otwórz **Pobieranie i miejsce na dysku** na górnym pasku, aby zainstalować GladOffice z przeglądarki. Aplikacja internetowa jest dostępna w dwóch wariantach. Przy każdym podano rozmiar pobierania: wersja **pełna** przechowuje wszystkie funkcje na urządzeniu, a wersja **lekka** pobiera konwerter dokumentów, funkcję rozpoznawania tekstu i narzędzie **Usuń tło** przy pierwszym użyciu."
+        },
+        {
+          "text": "Możesz później zmienić wariant pełny na lekki lub odwrotnie w tym samym oknie. Przy połączeniu komórkowym lub rozliczanym według ilości danych aplikacja prosi o zgodę przed rozpoczęciem pobierania pełnej wersji."
+        },
+        {
+          "text": "Aplikację otwartą choć raz możesz otworzyć ponownie bez połączenia, w karcie przeglądarki lub w zainstalowanej aplikacji. Niektóre rzadziej używane funkcje, takie jak AI, wymagają pierwszego użycia z połączeniem."
+        },
+        {
+          "text": "Czcionki, szablony, obrazy z biblioteki i biblioteka muzyki pobierają się przy pierwszym użyciu. Potem są dostępne bez połączenia. AI zawsze wymaga połączenia z twoim dostawcą."
+        }
+      ]
+    },
+    {
+      "h2": "Strona główna, ustawienia i górny pasek",
+      "list": [
+        {
+          "text": "Każdy kafelek i każdą sekcję strony głównej można ukryć lub przenieść. Ukryte elementy znajdziesz w menu **Ukryte**. Polecenie Ustawienia › **Przywróć domyślny układ strony głównej** przywraca układ z pierwszej wizyty."
+        },
+        {
+          "text": "Przycisk **Ustawienia** z ikoną koła zębatego na górnym pasku zawiera opcje, które działają od razu: **Twoje imię**, używane przy adnotacjach PDF i komentarzach w aplikacjach Projektowanie i Prezentacja; **Ruch** (zgodnie z systemem, pełny, ograniczony lub wyłączony); widoczność nagłówka i opisów kafelków na stronie głównej; a w przeglądarce także możliwość otwierania linków w nowej karcie środkowym przyciskiem myszy."
+        },
+        {
+          "text": "W menu Ustawienia › **Kopia zapasowa** polecenie **Eksportuj ustawienia** zapisuje w pliku twoje opcje, układ strony głównej, motyw, język i preferencje poszczególnych edytorów. Polecenie **Importuj ustawienia…** przywraca je na tym lub innym urządzeniu. Klucze dostawców AI nie są eksportowane. W przeglądarce eksport może również obejmować dokumenty zapisane w tej przeglądarce."
+        },
+        {
+          "text": "Przycisk **Informacje** na górnym pasku prowadzi do stron Style, Pomoc, Licencje, Prywatność i O programie. Każda otwiera się w nowej karcie, więc otwarte pliki pozostają na miejscu."
+        },
+        {
+          "text": "Sekcja **Pobieranie i miejsce na dysku** porównuje aplikację komputerową z pełną i lekką instalacją aplikacji internetowej. Pokazuje też, ile miejsca zajmują pliki offline GladOffice, i udostępnia przycisk **Usuń pliki pobrane do użytku offline**. W aplikacji komputerowej przycisk otwiera sekcję **Aktualizacje i miejsce na dysku**."
+        },
+        {
+          "text": "Na ekranie o szerokości 650 px lub mniejszej przyciski górnego paska są zebrane pod jednym przyciskiem **Menu**."
+        },
+        {
+          "text": "W aplikacjach Projektowanie, Witryny i aplikacje, Prezentacja, Wideo, Obraz i Wektor SVG paski przewijania pojawiają się nad obszarem roboczym, gdy nie widać całej strony. Przeciągnij suwak, aby przesunąć widok, lub kliknij obok suwaka, aby przesunąć widok mniej więcej o jego bieżącą szerokość lub wysokość."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/office-files", "guides/shortcuts", "guides/troubleshooting"]
+}

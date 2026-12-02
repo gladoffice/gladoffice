@@ -8,8 +8,8 @@ export default {
   navPrivacy: 'Soukromí',
   navLicenses: 'Licence',
   navStyles: 'Styly',
-  navHelp: 'Help',
-  navDocs: 'Docs',
+  navHelp: 'Nápověda',
+  navDocs: 'Dokumentace',
   opensInNewTab: 'otevře se na nové kartě',
 
   // Not found (404.html)
@@ -64,7 +64,7 @@ export default {
   templatesText: 'Šablony GladOffice vytvářejí jeho přispěvatelé s pomocí AI.',
   websiteTextHeading: 'Texty na webech a prompty',
   websiteText:
-    'The text that appears only on GladOffice’s websites, the style descriptions on the Styles site and the articles on the Help site, is licensed under {ccBySa}. Text that also ships in the app or the command-line tool, such as the AI guides and the in-app help, is under the Apache License 2.0 with the code.',
+    'Na texty dostupné pouze na webech GladOffice, tedy na popisy stylů na webu Styly a články na webu Nápověda, se vztahuje licence {ccBySa}. Texty dodávané také s aplikací nebo s nástrojem pro příkazový řádek, například příručky pro AI a nápověda v aplikaci, mají stejně jako kód licenci Apache 2.0.',
   promptsText:
     'Prompty, které si můžete zkopírovat z webu Styly GladOffice a z aplikace, jsou uvolněny jako volná díla podle {cc0}.',
   promptsCheck:

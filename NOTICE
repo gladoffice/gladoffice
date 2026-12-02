@@ -4,6 +4,10 @@ https://gladoffice.com
 
 This product includes software developed for GladOffice.
 
+Dot created the native-alpha pictures in template library packs PX-C01 through PX-C04 for
+GladOffice and dedicated them to CC0-1.0. Per-picture credits are in
+packages/templates/assets/manifest.json.
+
 GenOffice
 Copyright 2026 Mainfunc, Inc.
 
@@ -289,6 +293,13 @@ packages/stylepick (the style catalogue, its prompt fragments and keywords, and 
 design core) comes from byeskills (https://byeskills.com), by the same author as
 GladOffice, imported with its history. Its licences and the notices of the sources
 it adapts are in packages/stylepick/LICENSE and packages/stylepick/NOTICE.
+
+SVG library artwork
+
+Dot (GPT-6.2 Astra xhigh) drew the SVG-G01 through SVG-G08 and SVG-H01
+illustrations, icons, decorations, backgrounds and patterns for GladOffice and
+supplied the SVG-GR1 and SVG-GR2 redraws. The artwork is dedicated to the public
+domain under CC0 1.0 Universal.
 
 Phosphor Icons
 

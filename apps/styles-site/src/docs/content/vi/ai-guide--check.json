@@ -1,0 +1,23 @@
+{
+  "4e46ccd9882db56a": "design_check: kết luận của bộ kiểm tra (lỗi, cảnh báo) cùng các vấn đề do bộ duyệt phát hiện (issues): {n, check, severity, page, ids, box [x,y,w,h] page px, message, fix}. Chạy trước khi coi trang là hoàn tất; sửa lỗi và cảnh báo, đọc các mục thông tin. --overlay <dir> (lớp phủ MCP) trả về từng trang có vấn đề, kèm thước và mỗi vấn đề được đóng khung, đánh số (đỏ là lỗi, cam là cảnh báo, xanh lam là thông tin).",
+  "39acb39f4f43789b": "overflow: văn bản cao hơn khung cố định, dòng không ngắt dài hơn khung hoặc từ bị xếp dọc một hai chữ mỗi dòng là lỗi; từ rộng hơn khung là cảnh báo. Nới khung, rút ngắn nội dung hoặc giảm fontSize.",
+  "f0f2b159b285964e": "off-page: văn bản vượt mép trang (lỗi). Di chuyển vào trong trang.",
+  "dc823feb21f3fd09": "overlap: chữ đè lên chữ (lỗi từ 20% diện tích khối nhỏ hơn), các dòng văn bản chạm nhau (cảnh báo), chữ bị che bởi hình vẽ ở lớp trên (lỗi). Vùng danh sách tính đến cả dấu đầu dòng ở mép trái khung. Văn bản đặt trên hình, thẻ hoặc nền vẫn hợp lệ.",
+  "993278f24fe2b108": "crossing: đường, nét kẻ, đường nối, viền, chấm hay cạnh hình cắt qua hoặc chạm chữ, dù ở trước hay sau chữ (lỗi). Dừng đường trước nhãn, dời chấm sang bên hoặc dời chữ. Nhãn viên thuốc, bong bóng hay thẻ làm nền chứa chữ, gạch dưới và nền trang đều hợp lệ.",
+  "51fea62e2d04b94f": "leftover: ghi chú cho người làm còn nằm trên trang (“chèn ảnh”, “khung ảnh”, “chỗ giữ chỗ”, lời nhắc tạo ảnh hoặc đoạn giả tiếng Latinh dùng để dàn trang) là lỗi. Hãy viết nội dung thực.",
+  "2dfe56c5772ceccf": "letter-spacing: vượt 0.5 em (cảnh báo): letterSpacing dùng đơn vị em, tức tỷ phần của cỡ chữ (0.1 = 10%), không phải px.",
+  "55408c960bfca0e1": "text-on-picture: chữ trên ảnh nhiều chi tiết mà không có lớp phủ mờ (cảnh báo). Nếu không có dữ liệu pixel thì ghi \"not measured\" (chưa đo; thông báo). Đặt hình bán trong suốt ở giữa, dời chữ đến vùng ảnh ít chi tiết hoặc thêm bóng cho chữ.",
+  "35ebe29ba68d4168": "contrast: đo theo WCAG AA trên nền thực tế: 4.5:1 cho chữ thân bài, 3:1 cho chữ lớn (24 px hoặc chữ đậm 18.7 px; trang chiếu được đo ở bề rộng 1280). Dưới 2:1 là lỗi.",
+  "b51fe5dbefc577f4": "small-text: cỡ chữ tối thiểu cho trang chiếu là 24 px ở bề rộng 1920 (20 px cho chú thích, chân trang, ngày và số trang); web 14 px (12 px cho chữ phụ); điện thoại 12 px (11 px cho chữ phụ); thiết kế dùng 12 px × chiều ngắn / 1080.",
+  "94782247abc9c2f2": "orphan: dòng cuối chỉ còn một từ hoặc một ký tự CJK (cảnh báo với nhan đề và tiêu đề). Nới khung thêm đúng số px được gợi ý hoặc rút ngắn chữ.",
+  "efbc07f0974df67d": "kinsoku: dòng CJK bắt đầu bằng dấu câu đóng hoặc kana nhỏ, hoặc kết thúc bằng dấu câu mở. Thường do ngắt dòng thủ công; hãy bỏ dấu ngắt.",
+  "18b0362df6da50f7": "misaligned: mép hoặc tâm các phần tử gần nhau lệch 1 đến 4 px. Dời phần tử được nêu đúng số px chỉ dẫn (hoặc tách cách nhau ít nhất 8 px).",
+  "3ef0bead05647e68": "uneven-gaps: từ 3 mục tương tự trở lên nằm trên một hàng hoặc cột nhưng khoảng cách không đều. Dùng thao tác arrange với khoảng cách được nêu để sửa.",
+  "8eabd2581de6c229": "empty-area: một vùng lớn bỏ trống trong khi chỗ khác chật. Trải nội dung ra hoặc cân bằng lại bố cục.",
+  "35f4b8e73dc48f2c": "hollow-box: thẻ hoặc hộp chỉ có tiêu đề ngắn, hầu như trống hoặc nằm trống cạnh các thẻ có chữ (cảnh báo). Thu nhỏ hay bỏ nó, chia chỗ cho phần còn lại hoặc phóng lớn dữ kiện có thật; không bịa chữ để lấp đầy.",
+  "f4aef85793d3c37a": "fonts: trên trang có hơn 3 họ phông. colors: hơn 4 nhóm màu (thông tin; trên 5 là cảnh báo). Khai báo bảng màu quang phổ hoặc dữ liệu bằng dòng \"palette spectrum\" hoặc \"palette data\" trong ghi chú trang (setNotes). Các kiểm tra off-page, overlap và crossing chỉ tính phần còn thấy được sau khi xén.",
+  "5ccbd9e12117c66d": "empty-frame: khung ảnh không có ảnh (cảnh báo). Đặt ảnh thật vào đó hoặc bỏ khung rồi dùng chữ, màu hay hoa văn làm chủ trang; chỉ giữ khung nếu người dùng yêu cầu.",
+  "1a99696217277c6c": "unlinked-page: trang web hoặc màn hình ứng dụng không được liên kết từ bất kỳ trang nào khác (cảnh báo, trừ trang đầu). Tạo liên kết từ thanh điều hướng trong cùng lô thêm trang: sao chép một liên kết điều hướng bằng addElement rồi gọi setLink với đối số {\"id\": <the copy>, \"link\": {\"page\": <the page id>}}. Nếu có điều hướng chân trang thì cũng liên kết từ đó.",
+  "be71c19b9d4883b4": "stretched: ảnh hiển thị sai tỷ lệ (cảnh báo ở 5%, lỗi ở 15%). upscaled: hiển thị lớn gấp 1.5 lần nguồn (gấp 3 lần là lỗi; trang chiếu đo ở bề rộng 1920). Dùng ảnh có độ phân giải lớn hơn hoặc hiển thị nhỏ lại.",
+  "7c44fc018a6f8984": "Tên phông chữ được kiểm tra theo danh mục thiết kế. Dùng `guide design fonts` để liệt kê các họ phông chữ có thể kết xuất trên máy."
+}

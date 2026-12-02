@@ -1,0 +1,20 @@
+{
+  "869691e28981532a": "formuliervelden invullen, terugzetten en omzetten in vaste pagina-inhoud",
+  "a3566d35a11f2c00": "pagina’s (pages) draaien, verwijderen en herschikken",
+  "5cd8b237e88a0914": "pagina’s uit een andere PDF invoegen (samenvoegen), pagina’s extraheren en opsplitsen in bestanden",
+  "09936067cbf5d741": "Vult één bestaand bewerkbaar formulierveld (form) in op basis van het paginanummer vanaf één, de annotatie-index (fieldIndex) vanaf nul en de exacte naam. Gebruikt de normale formulierscripts en validatie en ondertekent nooit een document.",
+  "b6b0992ea95cc688": "Zet alle formuliervelden (form) terug, zoals de opdracht Formulier terugzetten: tekst wordt gewist en vinkjes uit selectievakjes worden verwijderd.",
+  "0a017d1afb5af8ce": "Zet het formulier om in vaste pagina-inhoud zoals de opdracht Afvlakken. De velden en alle andere annotaties zijn daarna niet meer te bewerken.",
+  "2dc9ea01eae5ab6c": "Draait de expliciet aangegeven pagina’s (pages), geteld vanaf één, over een niet-nul aantal kwartslagen met de klok mee. Negatieve waarden draaien tegen de klok in.",
+  "2f66f82c4bbe98a4": "Verwijdert de expliciet aangegeven pagina’s (pages), geteld vanaf één. Het document behoudt minstens één pagina.",
+  "793430243e0dbb04": "Herschikt alle huidige pagina’s volgens een volledige permutatie van de paginanummers, geteld vanaf één.",
+  "86d743d912db4a9a": "Voegt pagina’s (pages) uit een ander PDF-bestand in deze PDF in, zoals de opdracht Pagina’s (pages) uit bestand (file) invoegen. after = 0 voegt vóór pagina 1 in; met after gelijk aan het aantal pagina’s wordt achteraan toegevoegd (samenvoegen). pages kiest de pagina’s (pages) uit de andere PDF, geteld vanaf één, in de opgegeven volgorde; zonder die parameter worden alle pagina’s (pages) ingevoegd.",
+  "5abc3540689e4052": "Kopieert de opgegeven pagina’s (pages) in de aangegeven volgorde naar een nieuw PDF-bestand met de naam <name>-pages.pdf naast het uitvoerbestand. De oorspronkelijke PDF blijft ongewijzigd; verwijder de pagina’s (pages) in een afzonderlijke bewerking als ze moeten worden verplaatst.",
+  "e3b17e326b024a3c": "Splitst de PDF in nieuwe bestanden (maximaal 20) met naam <name>-<first>-<last>.pdf naast het uitvoerbestand. Gebruik every om na elke N pagina’s te splitsen of geef zelf paginabereiken (ranges) op, met nummering vanaf één. De oorspronkelijke PDF blijft ongewijzigd.",
+  "07a5a5a78069e4d5": "pages: draait, verwijdert, herschikt en nummert pagina’s (number) en voegt watermerken toe",
+  "c7c665413ae846f8": "paginawatermerken",
+  "1f2d131dc1e74e72": "Laat `pages` weg om elke pagina te nummeren (number). De eerste geselecteerde pagina krijgt `start`, standaard 1. De positie is relatief aan hoe elke pagina wordt weergegeven.",
+  "9b1cc160a525949b": "Laat `pages` weg om op alle pagina’s (pages) een watermerk te plaatsen. Het watermerk blijft binnen elke zichtbare pagina. Als de tekst niet kan worden weergegeven, meldt de bewerking de niet-ondersteunde tekens.",
+  "3d65b6d59f9334db": "Kopieert de vermelde pagina’s (pages) in de opgegeven volgorde. Bij een reeks die alleen pagina’s extraheert, geeft `--out out/last.pdf` de map en de basisnaam op. Het uiteindelijke bestand is `out/last-pages.pdf`. Lees het pad uit `detail.outputs[0].path`.",
+  "b0aacedb36e00745": "Voegt een tekstwatermerk toe aan de expliciet opgegeven pagina’s (pages). De paginanummering begint bij één."
+}

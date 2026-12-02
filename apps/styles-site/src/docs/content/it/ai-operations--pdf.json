@@ -1,0 +1,20 @@
+{
+  "869691e28981532a": "compilare e reimpostare i campi dei moduli e convertirli in contenuto fisso della pagina",
+  "a3566d35a11f2c00": "ruotare, eliminare e riordinare le pagine (pages)",
+  "5cd8b237e88a0914": "inserire pagine di un altro PDF (unione), estrarre pagine e suddividere in file",
+  "09936067cbf5d741": "Compila un campo di modulo (form) esistente e modificabile usando la pagina numerata da uno, l’indice di annotazione (fieldIndex) numerato da zero e il nome esatto. Usa i normali script e la convalida del modulo; non firma mai un documento.",
+  "b6b0992ea95cc688": "Azzera tutti i campi del modulo (form), svuotando i campi di testo e deselezionando le caselle, come il comando Reimposta modulo.",
+  "0a017d1afb5af8ce": "Appiattisce il modulo come il comando Appiattisci: i campi e tutte le altre annotazioni diventano contenuto fisso della pagina e non sono più modificabili.",
+  "2dc9ea01eae5ab6c": "Ruota le pagine (pages) esplicitamente indicate, numerate da uno, di un numero non nullo di quarti di giro in senso orario. Valori negativi ruotano in senso antiorario.",
+  "2f66f82c4bbe98a4": "Elimina le pagine (pages) esplicitamente indicate, numerate da uno; nel documento resta almeno una pagina.",
+  "793430243e0dbb04": "Riordina tutte le pagine con una permutazione completa dei numeri di pagina, a partire da uno.",
+  "86d743d912db4a9a": "Inserisce le pagine (pages) di un altro file PDF in questo PDF, come il comando Inserisci pagine (pages) da file (file). after = 0 inserisce prima della pagina 1; se after è pari al numero di pagine, accoda le nuove pagine (unione). pages indica le pagine (pages) dell’altro PDF, numerate da uno, nell’ordine specificato; se omesso, le inserisce tutte (pages).",
+  "5abc3540689e4052": "Copia le pagine (pages) indicate nell’ordine specificato in un nuovo PDF scritto come <name>-pages.pdf accanto al file di destinazione. Il PDF originale non cambia; per spostare le pagine (pages) occorre eliminarle separatamente.",
+  "e3b17e326b024a3c": "Suddivide il PDF in nuovi file (massimo 20) con nome <name>-<first>-<last>.pdf accanto al file di destinazione. Con every si può dividere ogni N pagine o specificare intervalli (ranges) numerati da uno. Il PDF originale non cambia.",
+  "07a5a5a78069e4d5": "pages: ruota, elimina, riordina e numera le pagine (number) e vi applica filigrane",
+  "c7c665413ae846f8": "filigrane delle pagine",
+  "1f2d131dc1e74e72": "Ometti `pages` per numerare tutte le pagine (number). La prima pagina selezionata riceve `start`, che per impostazione predefinita vale 1. La posizione è relativa a ogni pagina come appare nella vista.",
+  "9b1cc160a525949b": "Ometti `pages` per apporre il contrassegno su tutte le pagine (pages). La filigrana resta all’interno di ogni pagina visibile. Se il testo non può essere renderizzato, l’operazione segnala i caratteri non supportati.",
+  "3d65b6d59f9334db": "Copia le pagine elencate (pages) nell’ordine indicato. Per i lotti di sola estrazione, `--out out/last.pdf` specifica la cartella e il nome di base. Il file effettivo è `out/last-pages.pdf`: leggi il percorso in `detail.outputs[0].path`.",
+  "b0aacedb36e00745": "Aggiunge una filigrana di testo alle pagine indicate in modo esplicito (pages), numerate a partire da uno."
+}

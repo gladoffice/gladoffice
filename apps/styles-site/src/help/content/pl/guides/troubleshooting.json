@@ -1,0 +1,46 @@
+{
+  "title": "Rozwiązywanie problemów z plikami, czcionkami i pamięcią | GladOffice",
+  "description": "Co zrobić, gdy plik się nie otwiera, pojawia się pasek pobierania, dokument pokazuje inne czcionki, odzyskiwanie zgłasza ostrzeżenie lub Safari usuwa niezapisaną pracę.",
+  "h1": "Rozwiązywanie problemów",
+  "lead": "Co zrobić, gdy plik się nie otwiera, tekst jest wyświetlany inną czcionką lub kończy się miejsce na dane. Znajdziesz tu również odpowiedzi na pytania dotyczące działania przeglądarki.",
+  "glyph": "life-buoy",
+  "faq": [
+    {
+      "q": "W jakich przeglądarkach działa GladOffice?",
+      "a": "Aplikacja została przetestowana w najnowszych wersjach Chrome, Edge, Firefox i Safari. Używaj aktualnej przeglądarki."
+    },
+    {
+      "q": "Plik się nie otwiera. Co mogę zrobić?",
+      "a": "Jeśli aplikacja nie uruchomi się w ciągu 15 sekund lub wystąpi błąd, na karcie pojawi się komunikat **Nie udało się otworzyć**, przycisk **Spróbuj ponownie** i polecenie **Zgłoś w serwisie GitHub**, aby nas o tym powiadomić. Nagłówek **Ta przeglądarka nie może otworzyć** oznacza, że brakuje jej funkcji potrzebnej do obsługi danego formatu, na przykład dekodera zdjęć HEIC. Komunikat podpowiada, czego użyć zamiast niej."
+    },
+    {
+      "q": "Dlaczego podczas otwierania aplikacji widać pasek pobierania?",
+      "a": "Gdy po raz pierwszy otwierasz aplikację przy wolnym połączeniu, jej pliki są pobierane przed uruchomieniem. Pasek pokazuje postęp. Jeśli pracujesz w innej karcie, ten sam postęp widać jako cienką linię na dolnej krawędzi karty aplikacji. Następnym razem aplikacja uruchomi się z pamięci podręcznej przeglądarki."
+    },
+    {
+      "q": "Dlaczego pierwsze otwarcie starszego pliku .doc lub .rtf chwilę trwa?",
+      "a": "Aplikacja Dokument otwiera plik przez konwerter dokumentów, który pobiera się przy pierwszym użyciu, chyba że korzystasz z pełnej aplikacji internetowej lub z aplikacji komputerowej. Na karcie widać, co robi konwerter, oraz przycisk **Anuluj**."
+    },
+    {
+      "q": "Dlaczego tekst wyświetla się inną czcionką niż w Word?",
+      "a": "Dokument wskazuje czcionkę, której nie ma na twoim urządzeniu, więc tekst jest wyświetlany przy użyciu zamiennika. Na pasku nad dokumentem przycisk **Szczegóły** pokazuje listę czcionek ([Pliki Word, Excel i PowerPoint](guides/office-files)). Jeśli masz właściwą czcionkę, zainstaluj ją i otwórz plik ponownie. Aplikacja użyje zainstalowanej czcionki bez zamiany."
+    },
+    {
+      "q": "Co oznacza ostrzeżenie o nieudanym odzyskiwaniu lokalnym?",
+      "a": "GladOffice nie mógł zapisać kopii zabezpieczającej niezapisane zmiany, najczęściej z powodu braku miejsca na dane tej witryny w przeglądarce. Zapisz dokument teraz, aby zachować pracę, a potem zwolnij miejsce w sekcji **Pobieranie i miejsce na dysku** ([Co GladOffice wysyła i przechowuje](guides/privacy))."
+    },
+    {
+      "q": "Dlaczego niezapisana praca zniknęła po tygodniu w Safari?",
+      "a": "Safari usuwa zapisane dane witryny, w tym kopie do odzyskiwania, po siedmiu dniach bez wizyty, chyba że witryna jest zainstalowana jako aplikacja. Zainstaluj GladOffice w sekcji **Pobieranie i miejsce na dysku** lub zapisz swoją pracę do pliku. Powiadomienia o przywracaniu w Safari przypominają o tej różnicy."
+    },
+    {
+      "q": "W Firefox nie widzę opcji dodania GladOffice jako aplikacji. Co teraz?",
+      "a": "Firefox na Macu ani w systemie Linux nie pozwala dodawać aplikacji internetowych. Użyj tam Chrome, Edge lub Safari. W systemie Windows przeglądarka Firefox ma od wersji 143 ikonę **Dodaj do paska zadań** na pasku adresu."
+    },
+    {
+      "q": "Dlaczego przy pierwszym zapisie pliku PowerPoint aplikacja pyta, gdzie go zapisać?",
+      "a": "Aplikacja Prezentacja odtwarza strukturę pliku `.pptx` podczas otwierania. Przy pierwszym zapisie pyta więc o lokalizację i proponuje oryginalną nazwę pliku. Kolejne zapisy trafiają w to samo miejsce bez pytania."
+    }
+  ],
+  "related": ["guides/getting-started", "guides/office-files", "guides/privacy"]
+}

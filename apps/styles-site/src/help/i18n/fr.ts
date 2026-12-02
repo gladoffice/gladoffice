@@ -3,9 +3,9 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'Aide de GladOffice',
   crumbHome: 'GladOffice',
-  crumbHelp: 'Help',
+  crumbHelp: 'Aide',
   crumbApps: 'Applications',
   crumbFormats: 'Formats',
   crumbConvert: 'Conversions',
@@ -98,12 +98,12 @@ export default {
     'Une bordure en pointillés indique un format que GladOffice peut ouvrir, mais jamais enregistrer.',
   batchLink: 'Convertir plusieurs fichiers à la fois : Conversion par lot',
   onThisPage: 'Sur cette page',
-  technicalSpec: 'Technical specification',
+  technicalSpec: 'Spécification technique',
   sameFile: 'Le même fichier peut aussi être converti en :',
   notFoundTitle: 'Page introuvable',
   notFoundText:
     'Il n’y a rien à cette adresse. Le lien est peut-être périmé ou contient une faute de frappe.',
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: 'Accéder à l’aide de GladOffice',
   notFoundApp: 'Ouvrir GladOffice',
   cat_document: 'Documents',
   cat_spreadsheet: 'Feuilles de calcul',
@@ -126,19 +126,21 @@ export default {
   cat_other: 'Autres',
   // English until translated (Dot; docs/spec/help-site.md, Guide pages)
   wayGuides: 'Guides',
-  wayGuidesText: '{count} guides: getting started, AI, privacy, Office files and more',
-  crumbShortcuts: 'Keyboard shortcuts',
-  shortcutsTitle: '{app} keyboard shortcuts for Windows, Linux and Mac | GladOffice',
+  wayGuidesText:
+    '{count} guides : prise en main, IA, confidentialité, fichiers Office et plus encore',
+  crumbShortcuts: 'Raccourcis clavier',
+  shortcutsTitle: '{app} : raccourcis Windows, Linux et Mac | GladOffice',
   shortcutsDescription:
-    'Every keyboard shortcut of GladOffice {app}, group by group, with the keys for Windows and Linux and for Mac, as the app lists them.',
-  shortcutsH1: '{app} keyboard shortcuts',
-  shortcutsLead: 'The keys {app} lists in its own Keyboard shortcuts list, by group.',
+    'Tous les raccourcis clavier de GladOffice {app}, classés par groupe, avec les touches pour Windows et Linux et pour Mac, tels qu’ils figurent dans l’application.',
+  shortcutsH1: 'Raccourcis clavier de {app}',
+  shortcutsLead:
+    'Les touches que {app} affiche dans sa liste Raccourcis clavier, classées par groupe.',
   shortcutsOpenButton:
-    'In {app}, the **Keyboard shortcuts** button in the bottom bar shows this list.',
+    'Dans {app}, le bouton **Raccourcis clavier** de la barre inférieure affiche cette liste.',
   shortcutsColAction: 'Action',
-  shortcutsColWin: 'Windows and Linux',
+  shortcutsColWin: 'Windows et Linux',
   shortcutsColMac: 'Mac',
-  shortcutsInApp: 'In the desktop app: {keys}',
-  shortcutsNeedsAi: 'needs AI set up',
-  shortcutsByApp: 'Shortcuts by app',
+  shortcutsInApp: 'Dans l’application de bureau : {keys}',
+  shortcutsNeedsAi: 'nécessite de configurer l’IA',
+  shortcutsByApp: 'Raccourcis par application',
 } satisfies Record<keyof typeof en, string>

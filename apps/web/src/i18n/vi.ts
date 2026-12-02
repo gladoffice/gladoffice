@@ -475,7 +475,7 @@ export default {
   footerAbout: 'Giới thiệu',
   footerLicenses: 'Giấy phép',
   footerStyles: 'Phong cách',
-  footerHelp: 'Help',
+  footerHelp: 'Trợ giúp',
   opensInNewTab: 'mở trong thẻ mới',
   installTitle: 'Cài đặt GladOffice',
   installIntro:
@@ -714,6 +714,20 @@ export default {
   versionsLoadFailed: 'Không tải được lịch sử phiên bản: {error}',
   versionKeepFailed: 'Không thể giữ lại phiên bản của “{name}” trong lịch sử: {error}',
   versionMissing: 'Phiên bản này không còn được lưu trên thiết bị này.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Lưu lịch sử vào thư mục…',
+  gitFolderPickHolder: 'Chọn thư mục chứa {name} hoặc một thư mục cấp trên.',
+  gitFolderLarge:
+    '{name} có tệp lớn ({size}). Lịch sử lưu một bản sao đầy đủ mỗi khi có thay đổi, nên dung lượng thư mục tăng thêm một lượng như vậy mỗi lần.',
+  saveWithNoteMenu: 'Lưu kèm ghi chú…',
+  saveWithNote: 'Lưu kèm ghi chú',
+  saveNote: 'Ghi chú',
+  versionEditNote: 'Sửa ghi chú…',
+  versionNote: 'Ghi chú',
+  settingsAskNote: 'Hỏi ghi chú khi lưu',
+  gitFolderDisable: 'Ngừng lưu lịch sử',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Nhúng phông chữ',
   fontEmbedList: 'Phông chữ cần nhúng',

@@ -480,7 +480,7 @@ export default {
   footerAbout: 'Informazioni',
   footerLicenses: 'Licenze',
   footerStyles: 'Stili',
-  footerHelp: 'Help',
+  footerHelp: 'Guida',
   opensInNewTab: 'si apre in una nuova scheda',
   installTitle: 'Installa GladOffice',
   installIntro:
@@ -725,6 +725,20 @@ export default {
   versionsLoadFailed: 'Impossibile caricare la cronologia delle versioni: {error}',
   versionKeepFailed: 'Impossibile conservare una versione di «{name}» nella cronologia: {error}',
   versionMissing: 'Questa versione non è più memorizzata su questo dispositivo.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Conserva la cronologia in una cartella…',
+  gitFolderPickHolder: 'Scegli la cartella che contiene {name} o una cartella superiore.',
+  gitFolderLarge:
+    '{name} contiene un file di grandi dimensioni ({size}). La cronologia conserva una copia completa a ogni modifica, quindi ogni volta la cartella aumenta di quelle dimensioni.',
+  saveWithNoteMenu: 'Salva con nota…',
+  saveWithNote: 'Salva con nota',
+  saveNote: 'Nota',
+  versionEditNote: 'Modifica nota…',
+  versionNote: 'Nota',
+  settingsAskNote: 'Chiedi una nota al salvataggio',
+  gitFolderDisable: 'Interrompi la conservazione della cronologia',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Incorpora font',
   fontEmbedList: 'Font da incorporare',

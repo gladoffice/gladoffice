@@ -1,0 +1,15 @@
+{
+  "7b604664af903420": "# Sejarah perubahan format",
+  "a8323ce4172c165d": "Penambahan dalam setiap versi format fail milik GladOffice, bermula dengan yang terkini. Versi minor hanya menambah sesuatu yang boleh dilangkau oleh pembaca lama dengan versi utama yang sama. Versi utama baharu memperkenalkan format yang ditolak oleh pembaca lama ([README.md](README.md), Versi dan sambungan). Setiap entri menyatakan versi dalam bentuk `<schema>.<minor>`, iaitu nombor yang disimpan dalam `schema` dan `minor`. Entri terkini bagi setiap format ialah versi yang dibaca dan ditulis oleh GladOffice.",
+  "43a847047b9d36ff": "## .glad",
+  "04750ea67e96faba": "### 6.0",
+  "731439469dfed13a": "Keluaran pertama (Alpha): pakej, bentuk folder, halaman, unsur, animasi dan masa, media serta objek `extensions`, seperti yang diterangkan dalam [glad.md](glad.md). Skema terdahulu tidak pernah dikeluarkan dan tiada pembaca yang menukarnya.",
+  "a3a6c693b149ccc3": "## .gladdoc",
+  "3d23aed13bbfc164": "### 1.0",
+  "07d7c8cd9cd39a54": "Keluaran pertama (Alpha): `document.json`, teks `.gdt`, ID dan simbol, ruang nama serta penormalan yang dinyatakan dalam [gladdoc.md](gladdoc.md).",
+  "2b457c0ed5f3b71f": "## .gladsheet",
+  "0b8846d83150c3a3": "Keluaran pertama (Alpha): `workbook.json`, fail lembaran `.gst`, gaya, nama yang ditakrifkan, penanda susun atur serta penormalan yang dinyatakan dalam [gladsheet.md](gladsheet.md).",
+  "33787e416f2edc18": "## .gladmusic",
+  "8fae139a731ec176": "### 2.0",
+  "dd3bf7bd45bce657": "Keluaran pertama (Alpha): struktur pembungkus, trek, seksyen dan bar, serta rentetan bar, peristiwa dan corak seperti yang diterangkan dalam [gladmusic.md](gladmusic.md). Skema 1, versi pratonton sebelum 2.0, tidak pernah dikeluarkan dan GladOffice tidak membacanya."
+}

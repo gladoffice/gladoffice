@@ -1,0 +1,46 @@
+{
+  "title": "Řešení potíží se soubory, písmy a úložištěm | GladOffice",
+  "description": "Co dělat, když se soubor neotevře, zobrazí se ukazatel stahování, dokument používá jiná písma, objeví se upozornění na obnovení nebo Safari neuchová neuloženou práci.",
+  "h1": "Řešení potíží",
+  "lead": "Co dělat, když se soubor neotevře, text se zobrazí jiným písmem nebo dojde místo v úložišti. Najdete zde také odpovědi na otázky, které závisí na vašem prohlížeči.",
+  "glyph": "life-buoy",
+  "faq": [
+    {
+      "q": "V jakých prohlížečích GladOffice funguje?",
+      "a": "Aplikace byla otestována v nejnovějších verzích prohlížečů Chrome, Edge, Firefox a Safari. Používejte aktuální verzi prohlížeče."
+    },
+    {
+      "q": "Soubor se neotevře. Co mám dělat?",
+      "a": "Pokud se aplikace nespustí do 15 sekund nebo selže, na její kartě se zobrazí **Nepodařilo se otevřít**, tlačítko **Zkusit znovu** a možnost **Nahlásit na GitHubu**, abyste nám dali vědět. Pokud nadpis oznámí **Tento prohlížeč nedokáže otevřít** soubor, prohlížeči chybí funkce potřebná pro daný formát, třeba dekodér fotografií HEIC. Zpráva poradí, co použít místo něj."
+    },
+    {
+      "q": "Proč se při otevírání aplikace zobrazuje ukazatel stahování?",
+      "a": "Při prvním otevření aplikace na pomalém připojení se před spuštěním stáhnou její soubory. Ukazatel zobrazuje průběh. Když pracujete na jiné kartě, stejný průběh znázorňuje tenká čára podél dolního okraje karty aplikace. Příště se aplikace otevře z mezipaměti prohlížeče."
+    },
+    {
+      "q": "Proč první otevření staršího souboru .doc nebo .rtf chvíli trvá?",
+      "a": "Aplikace Dokument soubor otevře pomocí převaděče dokumentů. Pokud nepoužíváte plnou webovou aplikaci nebo počítačovou aplikaci, převaděč se stáhne při prvním použití. Na kartě vidíte, co právě dělá, a tlačítko **Zrušit**."
+    },
+    {
+      "q": "Proč se text zobrazuje jiným písmem než v Word?",
+      "a": "Dokument odkazuje na písmo, které v zařízení nemáte, proto se vykreslí jeho náhradou. V pruhu nad dokumentem zobrazí tlačítko **Podrobnosti** seznam všech takových písem ([Soubory Word, Excel a PowerPoint](guides/office-files)). Pokud máte původní písmo k dispozici, nainstalujte je a soubor znovu otevřete. Nainstalované písmo se použije přímo."
+    },
+    {
+      "q": "Co znamená upozornění, že se místní obnovení nezdařilo?",
+      "a": "GladOffice nemohl uložit kopii chránící vaše neuložené změny. Obvykle je úložiště tohoto webu v prohlížeči plné. Dokument hned uložte, abyste nepřišli o práci, a pak uvolněte místo v části **Stahování a úložiště** ([Co GladOffice odesílá a ukládá](guides/privacy))."
+    },
+    {
+      "q": "Proč po týdnu v Safari zmizela neuložená práce?",
+      "a": "Safari po sedmi dnech bez návštěvy smaže uložená data webu včetně kopií pro obnovení, pokud web není nainstalovaný jako aplikace. Nainstalujte GladOffice přes **Stahování a úložiště** nebo uložte svou práci do souboru. Upozornění na obnovení v Safari vám to připomínají."
+    },
+    {
+      "q": "Firefox nenabízí možnost přidat GladOffice jako aplikaci. Co teď?",
+      "a": "Firefox neumožňuje přidat webovou aplikaci na Macu ani v Linuxu. Použijte tam Chrome, Edge nebo Safari. Ve Windows má Firefox od verze 143 v adresním řádku ikonu **Přidat na hlavní panel**."
+    },
+    {
+      "q": "Proč se aplikace při prvním uložení souboru PowerPoint ptá, kam jej uložit?",
+      "a": "Aplikace Prezentace při otevření soubor `.pptx` znovu sestaví. Při prvním uložení se proto zeptá na umístění a nabídne původní název souboru. Při dalších uloženích zapisuje na stejné místo bez dotazu."
+    }
+  ],
+  "related": ["guides/getting-started", "guides/office-files", "guides/privacy"]
+}

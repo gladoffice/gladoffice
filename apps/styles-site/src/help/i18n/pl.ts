@@ -3,9 +3,9 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'Pomoc GladOffice',
   crumbHome: 'GladOffice',
-  crumbHelp: 'Help',
+  crumbHelp: 'Pomoc',
   crumbApps: 'Aplikacje',
   crumbFormats: 'Formaty',
   crumbConvert: 'Konwersje',
@@ -101,10 +101,10 @@ export default {
   batchLink: 'Konwertuj wiele plików naraz: Konwersja zbiorcza',
   onThisPage: 'Na tej stronie',
   sameFile: 'Ten sam plik można też przekonwertować na:',
-  technicalSpec: 'Technical specification',
+  technicalSpec: 'Specyfikacja techniczna',
   notFoundTitle: 'Nie znaleziono strony',
   notFoundText: 'Pod tym adresem nic nie ma. Link może być nieaktualny lub zawierać literówkę.',
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: 'Przejdź do pomocy GladOffice',
   notFoundApp: 'Otwórz GladOffice',
   cat_document: 'Dokumenty',
   cat_spreadsheet: 'Arkusze kalkulacyjne',
@@ -126,20 +126,22 @@ export default {
   cat_calendar: 'Kalendarz i kontakty',
   cat_other: 'Inne',
   // English until translated (Dot; docs/spec/help-site.md, Guide pages)
-  wayGuides: 'Guides',
-  wayGuidesText: '{count} guides: getting started, AI, privacy, Office files and more',
-  crumbShortcuts: 'Keyboard shortcuts',
-  shortcutsTitle: '{app} keyboard shortcuts for Windows, Linux and Mac | GladOffice',
+  wayGuides: 'Poradniki',
+  wayGuidesText:
+    'Poradniki ({count}): pierwsze kroki, AI, prywatność, pliki pakietu Office i nie tylko',
+  crumbShortcuts: 'Skróty klawiaturowe',
+  shortcutsTitle:
+    'Skróty klawiaturowe w aplikacji {app} w systemach Windows i Linux oraz na komputerach Mac | GladOffice',
   shortcutsDescription:
-    'Every keyboard shortcut of GladOffice {app}, group by group, with the keys for Windows and Linux and for Mac, as the app lists them.',
-  shortcutsH1: '{app} keyboard shortcuts',
-  shortcutsLead: 'The keys {app} lists in its own Keyboard shortcuts list, by group.',
+    'Wszystkie skróty klawiaturowe w aplikacji {app} w GladOffice, pogrupowane tak jak w aplikacji, z klawiszami dla systemów Windows i Linux oraz dla komputerów Mac.',
+  shortcutsH1: 'Skróty klawiaturowe w aplikacji {app}',
+  shortcutsLead: 'Skróty z listy „Skróty klawiaturowe” w aplikacji {app}, podzielone na grupy.',
   shortcutsOpenButton:
-    'In {app}, the **Keyboard shortcuts** button in the bottom bar shows this list.',
-  shortcutsColAction: 'Action',
-  shortcutsColWin: 'Windows and Linux',
+    'W aplikacji {app} tę listę otwiera przycisk **Skróty klawiaturowe** na dolnym pasku.',
+  shortcutsColAction: 'Czynność',
+  shortcutsColWin: 'Windows i Linux',
   shortcutsColMac: 'Mac',
-  shortcutsInApp: 'In the desktop app: {keys}',
-  shortcutsNeedsAi: 'needs AI set up',
-  shortcutsByApp: 'Shortcuts by app',
+  shortcutsInApp: 'W aplikacji komputerowej: {keys}',
+  shortcutsNeedsAi: 'wymaga skonfigurowania AI',
+  shortcutsByApp: 'Skróty według aplikacji',
 } satisfies Record<keyof typeof en, string>

@@ -318,7 +318,16 @@ export function currentTabFormat(tab: Tab): SaveFormat | undefined {
 export async function saveTab(
   tab: Tab,
   saveAs = false,
-  options: { format?: string; preselect?: string; signal?: AbortSignal; agent?: boolean } = {},
+  options: {
+    format?: string
+    preselect?: string
+    signal?: AbortSignal
+    agent?: boolean
+    /** Save with note…: ask for the version's note (docs/spec/git-folder.md) */
+    askNote?: boolean
+    /** the version's whole message in a git folder (an AI edit's) */
+    message?: string
+  } = {},
 ): Promise<boolean> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning) return false
   // the file is edited in another window: Edit here first (shell.md, Same file in several windows)
@@ -361,6 +370,21 @@ export async function saveTab(
             ? askSaveFormat(tab.title, tab.saveFormats!, preselected, tab.kind, fontsChoice)
             : askSaveFormat(tab.title, tab.saveFormats!, preselected, tab.kind))
         : undefined
+    // a save in a git folder is a version there, maybe with a note (git-folder.md); a plain
+    // Save plans it now, any save commits where it went
+    const git = !viewer && platform.gitFolder ? await import('../../git-folder/shell') : undefined
+    // the tab's file in a git folder, looked up afresh (never a cached mark)
+    const here = tab.file ? await git?.planGitSave(tab) : undefined
+    const plan = !saveAs && !format ? here : undefined
+    // an AI edit's version is made only in a git folder: never an AI save outside one
+    if (options.message !== undefined && !plan) return false
+    // a version Restore reopened replaces the file on disk only when the user agrees
+    const restored = plan ? await git!.askRestoredSave(tab) : undefined
+    if (restored === false) return false
+    const asksNote =
+      options.askNote || (!options.agent && options.message === undefined && git?.askNoteOnSave())
+    const note = plan && asksNote ? await git!.askSaveNote() : undefined
+    if (plan && asksNote && note === undefined) return false
     // waits for a recovery capture in flight
     await tab.recovery.pause()
     choosing(false)
@@ -384,9 +408,20 @@ export async function saveTab(
     const keeps = changedFormat && KEEPS_DOCUMENT.has(tab.kind)
     // a tab seeded with a file it never saved (a library piece, a template, a duplicate)
     // has nothing to keep yet
-    const copy = viewer || target?.export || (keeps && tab.file && !tab.saveAsFirst)
+    // in a git folder, Save As to the same package's other form (its ZIP file, its folder:
+    // one extension, one with `folder`) is a copy that makes no version (git-folder.md,
+    // Opening); another format is an ordinary Save As
+    const otherForm =
+      !!here &&
+      !!target &&
+      !!current &&
+      !!target.folder !== !!current.folder &&
+      target.extensions[0] === current.extensions[0]
+    const copy = viewer || target?.export || otherForm || (keeps && tab.file && !tab.saveAsFirst)
     // a copy is stored under its own id, never over the tab's file (docs/spec/shell.md)
     const written = copy ? { ...file, id: crypto.randomUUID() } : file
+    // a package folder's entries as its writer left them: this save's version holds them
+    let entries: ReadonlyMap<string, Uint8Array> | undefined
     const saved = await saveWithUserGesture(
       // a tab the user named saves under its name (docs/spec/shell.md, Tabs › Names); one
       // still on its default name suggests its first page's title (First save suggests…)
@@ -403,6 +438,7 @@ export async function saveTab(
         ...(target ? { extensions: target.extensions } : {}),
         // a package written as a folder (docs/spec/gladdoc.md, Folder form)
         ...(target?.folder ? { folder: true } : {}),
+        ...(git && !copy ? { onEntries: (written) => (entries = written) } : {}),
         onPick: () => choosing(true),
         onWrite: () => choosing(false),
       },
@@ -420,6 +456,8 @@ export async function saveTab(
       return true
     }
     tab.saveAsFirst = false
+    // a version Restore reopened is written: later saves are ordinary ones
+    tab.restoredFrom = undefined
     // This tab's recovery copies predate this save (the queue is paused), so its last
     // one may not come back over the saved file; an edit made since is copied again in
     // `finally`. A copy another window wrote since is newer work and stays.
@@ -447,7 +485,19 @@ export async function saveTab(
     )
     notify(savedNotice(result, saved.name))
     for (const notice of notices) notify(notice)
-    keepVersion(tab, saved, replaced)
+    // in a git folder the version is a commit, not a copy on this device (git-folder.md):
+    // the folder of where the save went, a Save As's destination included
+    const landed = git ? await git.planGitSave(tab) : undefined
+    // an outside agent's pending edits are in this version now
+    git?.savedOutsideEdits(tab)
+    if (git && landed) {
+      const message = options.message ?? restored
+      void git.commitTabSave(landed, saved, {
+        ...(entries ? { entries } : {}),
+        ...(message !== undefined ? { message } : {}),
+        ...(note ? { note } : {}),
+      })
+    } else keepVersion(tab, saved, replaced)
     scheduleSession()
     void refreshRecent()
     return true

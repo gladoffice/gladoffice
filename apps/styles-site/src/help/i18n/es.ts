@@ -3,9 +3,9 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'Ayuda de GladOffice',
   crumbHome: 'GladOffice',
-  crumbHelp: 'Help',
+  crumbHelp: 'Ayuda',
   crumbApps: 'Aplicaciones',
   crumbFormats: 'Formatos',
   crumbConvert: 'Conversiones',
@@ -100,11 +100,11 @@ export default {
   batchLink: 'Convierte muchos archivos a la vez: Conversión por lotes',
   onThisPage: 'En esta página',
   sameFile: 'El mismo archivo también puede convertirse a:',
-  technicalSpec: 'Technical specification',
+  technicalSpec: 'Especificación técnica',
   notFoundTitle: 'Página no encontrada',
   notFoundText:
     'No hay nada en esta dirección. Puede que el enlace esté desactualizado o mal escrito.',
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: 'Ir a la ayuda de GladOffice',
   notFoundApp: 'Abrir GladOffice',
   cat_document: 'Documentos',
   cat_spreadsheet: 'Hojas de cálculo',
@@ -126,20 +126,21 @@ export default {
   cat_calendar: 'Calendario y contactos',
   cat_other: 'Otros',
   // English until translated (Dot; docs/spec/help-site.md, Guide pages)
-  wayGuides: 'Guides',
-  wayGuidesText: '{count} guides: getting started, AI, privacy, Office files and more',
-  crumbShortcuts: 'Keyboard shortcuts',
-  shortcutsTitle: '{app} keyboard shortcuts for Windows, Linux and Mac | GladOffice',
+  wayGuides: 'Guías',
+  wayGuidesText: '{count} guías: primeros pasos, IA, privacidad, archivos de Office y más',
+  crumbShortcuts: 'Atajos de teclado',
+  shortcutsTitle: 'Atajos de teclado de {app}: Windows, Linux y Mac | GladOffice',
   shortcutsDescription:
-    'Every keyboard shortcut of GladOffice {app}, group by group, with the keys for Windows and Linux and for Mac, as the app lists them.',
-  shortcutsH1: '{app} keyboard shortcuts',
-  shortcutsLead: 'The keys {app} lists in its own Keyboard shortcuts list, by group.',
+    'Todos los atajos de teclado de GladOffice {app}, por grupos y con las teclas para Windows y Linux y para Mac, tal como aparecen en la aplicación.',
+  shortcutsH1: 'Atajos de teclado de {app}',
+  shortcutsLead:
+    'Las teclas que {app} muestra en su lista Atajos de teclado, organizadas por grupos.',
   shortcutsOpenButton:
-    'In {app}, the **Keyboard shortcuts** button in the bottom bar shows this list.',
-  shortcutsColAction: 'Action',
-  shortcutsColWin: 'Windows and Linux',
+    'En {app}, el botón **Atajos de teclado** de la barra inferior muestra esta lista.',
+  shortcutsColAction: 'Acción',
+  shortcutsColWin: 'Windows y Linux',
   shortcutsColMac: 'Mac',
-  shortcutsInApp: 'In the desktop app: {keys}',
-  shortcutsNeedsAi: 'needs AI set up',
-  shortcutsByApp: 'Shortcuts by app',
+  shortcutsInApp: 'En la aplicación de escritorio: {keys}',
+  shortcutsNeedsAi: 'requiere configurar la IA',
+  shortcutsByApp: 'Atajos por aplicación',
 } satisfies Record<keyof typeof en, string>

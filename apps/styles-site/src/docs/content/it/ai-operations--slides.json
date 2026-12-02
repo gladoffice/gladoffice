@@ -1,0 +1,9 @@
+{
+  "90fde96dbac52417": "Sostituisce o riformatta il testo di una casella di testo, una forma o una tabella: riscrive il corpo intero (setText), modifica il carattere di un segmento (setFont), cambia il formato di un paragrafo (setParagraphFormat) o inserisce un’equazione con notazione matematica (insertEquation).",
+  "275e450f87f8b845": "Modifica un elemento (element) esistente: riempimento, contorno, posizione, dimensioni, ritaglio, opacità, ordine di sovrapposizione, raggruppamento, geometria della forma, proprietà del corpo del testo, effetti, collegamenti ipertestuali ed eliminazione.",
+  "5142acccb59b8430": "Crea elementi in una diapositiva: caselle di testo, forme e linee predefinite (addElement), connettori agganciati alle forme, tabelle, grafici nativi e diagrammi in stile SmartArt.",
+  "74af571dc1b9a971": "Modifica una tabella esistente (testo delle celle, unioni, struttura di righe e colonne, altezze delle righe, larghezze delle colonne, ancoraggi delle celle, stili predefiniti e bordi) e i dati e lo stile di un grafico nativo (setChart).",
+  "1d718ecf2b9eccf8": "Operazioni su pagine intere: eliminazione, duplicazione, inserimento di una pagina vuota o da layout, spostamento, sfondo, occultamento, transizione, avanzamento automatico, animazioni, note del relatore e commenti.",
+  "fe20282b9a18a4a3": "Operazioni sull’intera presentazione senza destinazione: dimensioni della pagina, cerca e sostituisci, intestazione e piè di pagina, tema e sezioni.",
+  "3ad29c2528ccfd85": "Informazioni sul file (File › Proprietà documento): imposta i campi specificati, una stringa (string) vuota cancella il campo e gli altri restano invariati. `read` restituisce le informazioni in detail.info."
+}

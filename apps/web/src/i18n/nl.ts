@@ -731,6 +731,20 @@ export default {
   versionKeepFailed:
     'Er kon geen versie van ‘{name}’ in de versiegeschiedenis worden bewaard: {error}',
   versionMissing: 'Deze versie is niet meer op dit apparaat opgeslagen.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Geschiedenis bewaren in een map…',
+  gitFolderPickHolder: 'Kies de map waarin {name} staat, of een bovenliggende map.',
+  gitFolderLarge:
+    '{name} bevat een groot bestand ({size}). De geschiedenis bewaart bij elke wijziging een volledige kopie. De map groeit dus telkens met die bestandsgrootte.',
+  saveWithNoteMenu: 'Opslaan met notitie…',
+  saveWithNote: 'Opslaan met notitie',
+  saveNote: 'Notitie',
+  versionEditNote: 'Notitie bewerken…',
+  versionNote: 'Notitie',
+  settingsAskNote: 'Bij opslaan om een notitie vragen',
+  gitFolderDisable: 'Geschiedenis niet meer bewaren',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Lettertypen insluiten',
   fontEmbedList: 'In te sluiten lettertypen',

@@ -117,6 +117,8 @@ export function cutoutRecord(originalName, original, { generator, box, createdAt
     createdAt,
   }
   if (original.prompt) record.prompt = original.prompt
+  // a cut-out is made as its original was (IMAGES.md §12, medium)
+  if (original.medium) record.medium = original.medium
   if (description ?? original.description) record.description = description ?? original.description
   return record
 }

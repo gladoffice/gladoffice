@@ -8,8 +8,8 @@ export default {
   navPrivacy: 'Quyền riêng tư',
   navLicenses: 'Giấy phép',
   navStyles: 'Phong cách',
-  navHelp: 'Help',
-  navDocs: 'Docs',
+  navHelp: 'Trợ giúp',
+  navDocs: 'Tài liệu dành cho nhà phát triển',
   opensInNewTab: 'mở trong thẻ mới',
 
   // Not found (404.html)
@@ -66,7 +66,7 @@ export default {
     'Các mẫu của GladOffice được những người đóng góp cho ứng dụng tạo ra với sự hỗ trợ của AI.',
   websiteTextHeading: 'Văn bản trên trang web và câu lệnh',
   websiteText:
-    'The text that appears only on GladOffice’s websites, the style descriptions on the Styles site and the articles on the Help site, is licensed under {ccBySa}. Text that also ships in the app or the command-line tool, such as the AI guides and the in-app help, is under the Apache License 2.0 with the code.',
+    'Phần văn bản chỉ xuất hiện trên các trang web của GladOffice, gồm phần mô tả phong cách trên trang Phong cách và các bài viết trên trang Trợ giúp, được cấp phép theo {ccBySa}. Phần văn bản cũng được phân phối trong ứng dụng hoặc công cụ dòng lệnh, chẳng hạn như các hướng dẫn về AI và nội dung trợ giúp trong ứng dụng, dùng giấy phép Apache 2.0 như mã nguồn.',
   promptsText:
     'Các câu lệnh bạn có thể sao chép từ trang Phong cách và ứng dụng được đưa vào phạm vi công cộng theo {cc0}.',
   promptsCheck:

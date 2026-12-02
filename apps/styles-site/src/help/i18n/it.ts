@@ -3,9 +3,9 @@
 import type en from './en'
 
 export default {
-  sectionName: 'GladOffice Help',
+  sectionName: 'Guida di GladOffice',
   crumbHome: 'GladOffice',
-  crumbHelp: 'Help',
+  crumbHelp: 'Guida',
   crumbApps: 'App',
   crumbFormats: 'Formati',
   crumbConvert: 'Conversioni',
@@ -98,11 +98,11 @@ export default {
   batchLink: 'Converti molti file in una volta: Conversione batch',
   onThisPage: 'In questa pagina',
   sameFile: 'Lo stesso file può anche diventare:',
-  technicalSpec: 'Technical specification',
+  technicalSpec: 'Specifica tecnica',
   notFoundTitle: 'Pagina non trovata',
   notFoundText:
     "Non c'è nulla a questo indirizzo. Il link potrebbe essere obsoleto o contenere un errore di battitura.",
-  notFoundHub: 'Go to GladOffice Help',
+  notFoundHub: 'Vai alla Guida di GladOffice',
   notFoundApp: 'Apri GladOffice',
   cat_document: 'Documenti',
   cat_spreadsheet: 'Fogli di calcolo',
@@ -124,20 +124,21 @@ export default {
   cat_calendar: 'Calendario e contatti',
   cat_other: 'Altro',
   // English until translated (Dot; docs/spec/help-site.md, Guide pages)
-  wayGuides: 'Guides',
-  wayGuidesText: '{count} guides: getting started, AI, privacy, Office files and more',
-  crumbShortcuts: 'Keyboard shortcuts',
-  shortcutsTitle: '{app} keyboard shortcuts for Windows, Linux and Mac | GladOffice',
+  wayGuides: 'Guide',
+  wayGuidesText: '{count} guide: primi passi, AI, privacy, file di Office e altro',
+  crumbShortcuts: 'Scelte rapide da tastiera',
+  shortcutsTitle: 'Scelte rapide da tastiera di {app} per Windows, Linux e Mac | GladOffice',
   shortcutsDescription:
-    'Every keyboard shortcut of GladOffice {app}, group by group, with the keys for Windows and Linux and for Mac, as the app lists them.',
-  shortcutsH1: '{app} keyboard shortcuts',
-  shortcutsLead: 'The keys {app} lists in its own Keyboard shortcuts list, by group.',
+    'Tutte le scelte rapide da tastiera nell’app {app} di GladOffice, suddivise negli stessi gruppi dell’app e con i tasti per Windows, Linux e Mac.',
+  shortcutsH1: 'Scelte rapide da tastiera di {app}',
+  shortcutsLead:
+    'Le scelte rapide che {app} mostra nell’elenco Scelte rapide da tastiera, suddivise per gruppo.',
   shortcutsOpenButton:
-    'In {app}, the **Keyboard shortcuts** button in the bottom bar shows this list.',
-  shortcutsColAction: 'Action',
-  shortcutsColWin: 'Windows and Linux',
+    'In {app}, il pulsante **Scelte rapide da tastiera** nella barra inferiore apre questo elenco.',
+  shortcutsColAction: 'Azione',
+  shortcutsColWin: 'Windows e Linux',
   shortcutsColMac: 'Mac',
-  shortcutsInApp: 'In the desktop app: {keys}',
-  shortcutsNeedsAi: 'needs AI set up',
-  shortcutsByApp: 'Shortcuts by app',
+  shortcutsInApp: 'Nell’app desktop: {keys}',
+  shortcutsNeedsAi: 'richiede la configurazione dell’AI',
+  shortcutsByApp: 'Scelte rapide per app',
 } satisfies Record<keyof typeof en, string>

@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "Asistente de IA",
-      "text": "Cuando añades la clave de tu proveedor de IA, en Inicio aparecen Comprobar con IA y Analizar con IA, y en Revisar aparece Traducir. El asistente, o un agente que conectes mediante MCP o la línea de comandos, también puede ajustar el intervalo de un eje de gráfico, mover una serie a un eje secundario o añadir una línea de tendencia lineal."
+      "text": "Tras añadir la clave de su proveedor de IA, el botón IA de la barra superior abre el asistente, que ofrece Comprobar con IA y Analizar con IA. Traducir aparece en la pestaña Revisar. El asistente, o un agente que conecten mediante MCP o la línea de comandos, también puede ajustar el intervalo de un eje de gráfico, mover una serie a un eje secundario o añadir una línea de tendencia lineal."
     },
     {
       "glyph": "image-off",

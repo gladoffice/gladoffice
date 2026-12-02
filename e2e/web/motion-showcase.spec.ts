@@ -4,13 +4,8 @@
 // errors.
 import { expect, test, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, isReportOnlyNotice } from './helpers'
-import {
-  SHOWCASE_KEYS,
-  motionShowcase,
-  NO_NAMES,
-} from '../../packages/artboard/src/animation/showcase/index'
 
-const docs = motionShowcase(NO_NAMES)
+const showcases = ['Slides', 'Website', 'App', 'Video', 'Vertical video', 'Design']
 
 const NOT_FOUND = 'Failed to load resource: the server responded with a status of 404 (Not Found)'
 
@@ -40,21 +35,24 @@ function collectErrors(page: Page): () => string[] {
 
 test.describe.configure({ timeout: 180_000 })
 
-for (const key of SHOWCASE_KEYS) {
+for (const name of showcases) {
+  const key = name.toLowerCase().replace(' ', '-')
   test(`the ${key} showcase presents to the end without errors`, async ({ page }) => {
     const errors = collectErrors(page)
-    const doc = docs.find((d) => d.key === key)!.doc
     await fallbackFileApis(page)
     await page.goto(`/#/showcase/motion/${key}`)
-    const kind = doc.kind === 'deck' ? 'slides' : 'design'
+    const kind = key === 'slides' ? 'slides' : 'design'
     const frame = await editor(page, kind)
     await expect(page.locator('.tab[aria-selected="true"]')).toHaveAttribute(
       'title',
-      new RegExp(doc.name),
+      new RegExp(`Motion showcase · ${name}`),
     )
+    const counter = frame.locator('[data-command="panel.status.Pages"]')
+    await expect(counter).toHaveText(/Page 1 \/ \d+/)
+    const pageCount = Number((await counter.innerText()).split('/')[1])
     await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
 
-    if (doc.kind === 'site') {
+    if (key === 'website') {
       // the website: scroll it to the end, pointing at every hover card on the way
       const site = frame.frameLocator('[data-web-present-frame]')
       await expect(site.locator('.artboard-frame')).toBeVisible()
@@ -72,20 +70,21 @@ for (const key of SHOWCASE_KEYS) {
       await expect(site.locator('.artboard-anim-hidden')).toHaveCount(0)
       await page.keyboard.press('Escape')
       await expect(frame.locator('[data-web-present]')).toHaveCount(0)
-    } else if (doc.kind === 'app') {
+    } else if (key === 'app') {
       // the app: press Next through every screen, each arriving with its transition
       const app = frame.frameLocator('[data-web-present-frame]')
       await expect(app.locator('.artboard-frame')).toBeVisible()
-      for (let i = 0; i < doc.pages.length - 1; i++) {
+      for (let i = 0; i < pageCount - 1; i++) {
         await app.locator('[data-el-id="next"]').click()
         await page.waitForTimeout(500)
       }
+      await expect(app.locator('[data-el-id="next"]')).toContainText('Start again')
       await page.keyboard.press('Escape')
       await expect(frame.locator('[data-web-present]')).toHaveCount(0)
     } else {
       // slides, videos and designs: page by page to the end screen
       const ended = frame.locator('[data-show-ended]')
-      for (let i = 0; i < doc.pages.length + 2 && !(await ended.isVisible()); i++) {
+      for (let i = 0; i < pageCount + 2 && !(await ended.isVisible()); i++) {
         // let each page start its effects before moving on
         await page.waitForTimeout(250)
         await page.keyboard.press('ArrowRight')
@@ -100,7 +99,7 @@ for (const key of SHOWCASE_KEYS) {
 test('the address opens every showcase document, the first in front', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/#/showcase/motion')
-  await expect(page.locator('.tab')).toHaveCount(SHOWCASE_KEYS.length)
+  await expect(page.locator('.tab')).toHaveCount(showcases.length)
   await expect(page.locator('.tab[aria-selected="true"]')).toHaveAttribute(
     'title',
     /Motion showcase · Slides/,

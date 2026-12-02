@@ -1,0 +1,82 @@
+{
+  "title": "Dữ liệu GladOffice gửi và lưu trên thiết bị của bạn | GladOffice",
+  "description": "Xem GladOffice gửi những yêu cầu nào và vào lúc nào, lưu gì trong trình duyệt hoặc ứng dụng máy tính, và nút nào xóa từng loại dữ liệu.",
+  "h1": "Dữ liệu GladOffice gửi và lưu",
+  "lead": "Xem GladOffice gửi yêu cầu gì và khi nào, lưu gì trên thiết bị của bạn và cách xóa từng loại dữ liệu. Chính sách được đăng trên [trang quyền riêng tư](/privacy).",
+  "glyph": "shield-check",
+  "sections": [
+    {
+      "h2": "Các yêu cầu GladOffice gửi",
+      "list": [
+        {
+          "text": "Các tệp của dịch vụ: ứng dụng từ gladoffice.com; phông chữ, mẫu, ảnh trong thư viện và nhạc từ các trang riêng của GladOffice thuộc tên miền gladoffice.com. Mỗi loại chỉ được tải khi dùng lần đầu."
+        },
+        {
+          "text": "Công cụ chuyển đổi tài liệu, dữ liệu nhận dạng văn bản, mô hình xóa nền và xóa đối tượng, cùng các giọng đọc được tải từ trang riêng của GladOffice khi bạn dùng lần đầu, trừ khi ứng dụng web đầy đủ hoặc ứng dụng máy tính đã có sẵn các tệp này."
+        },
+        {
+          "text": "Yêu cầu đến nhà cung cấp AI của bạn chỉ được gửi theo cách mô tả trong [Thiết lập AI](guides/ai)."
+        },
+        {
+          "text": "Nội dung bạn tự nhúng vào Thiết kế, Trang web và ứng dụng hoặc Bản trình bày, chẳng hạn như video hay bản đồ, chỉ được tải từ trang nguồn khi bạn nhấn **Xem trước**. Trang web bạn xuất vẫn tải nội dung đó như bình thường."
+        },
+        {
+          "text": "Ảnh mà tài liệu liên kết từ các trang khác không được tải. Thay vào đó, trình chỉnh sửa hiển thị khung giữ chỗ hoặc liên kết."
+        },
+        {
+          "text": "Khi bạn ký PDF có kèm dấu thời gian, ứng dụng chỉ gửi dấu vân tay số của chữ ký đến máy chủ cấp dấu thời gian mà bạn chỉ định."
+        },
+        {
+          "text": "Ứng dụng máy tính kiểm tra phiên bản mới trên GitHub khoảng một lần mỗi ngày và chỉ gửi số phiên bản. Bạn có thể tắt kiểm tra trong **Cập nhật và lưu trữ**."
+        },
+        {
+          "text": "Khi có lỗi, **Báo cáo trên GitHub** mở một trang báo cáo lỗi đã điền sẵn trong thẻ mới và sao chép cùng nội dung đó. Báo cáo có phiên bản ứng dụng, trình duyệt, ngôn ngữ và lỗi, nhưng không có nội dung tài liệu, tên tệp hay khóa. Không có thông tin nào được gửi đi cho đến khi bạn gửi báo cáo trên trang đó."
+        },
+        {
+          "text": "Khi bạn dùng tác nhân cục bộ hoặc câu lệnh đã sao chép, tác nhân hay công cụ AI của bạn liên lạc với nhà cung cấp riêng theo điều khoản của bên đó. GladOffice không thấy dữ liệu trao đổi này."
+        }
+      ]
+    },
+    {
+      "h2": "Dữ liệu lưu trên thiết bị của bạn",
+      "paragraphs": [
+        "Trong trình duyệt, toàn bộ dữ liệu này nằm trong bộ nhớ của trang web trong hồ sơ trình duyệt và không đồng bộ sang thiết bị khác. Ứng dụng máy tính lưu dữ liệu trong các thư mục riêng của ứng dụng. Nếu bạn chọn lưu khóa AI, ứng dụng giữ khóa trong kho thông tin xác thực của hệ thống."
+      ],
+      "list": [
+        {
+          "text": "Bản sao của từng tệp bạn mở để có thể mở lại từ **Tệp gần đây** trên Trang chủ."
+        },
+        {
+          "text": "Bản sao khôi phục của các thay đổi chưa lưu, được giữ cho đến khi bạn lưu hoặc hủy các thay đổi đó, và các phiên bản đã lưu trong **Lịch sử phiên bản**."
+        },
+        {
+          "text": "Các cài đặt của bạn, bố cục Trang chủ, chủ đề giao diện, ngôn ngữ, tùy chọn cho từng ứng dụng và khóa AI nếu bạn chọn lưu khóa."
+        },
+        {
+          "text": "Tệp ứng dụng, phông chữ, mẫu, ảnh và mô hình đã tải xuống để dùng khi không có kết nối mạng."
+        }
+      ]
+    },
+    {
+      "h2": "Cách xóa dữ liệu",
+      "list": [
+        {
+          "text": "Trên Trang chủ, nút xóa cạnh một tệp gần đây sẽ gỡ tệp đó khỏi lịch sử. **Xóa lịch sử** gỡ toàn bộ danh sách, trừ các tệp đã đánh dấu sao và các tệp đang hiển thị trong thẻ mở. Các tệp gốc không bị thay đổi."
+        },
+        {
+          "text": "**Tải xuống và lưu trữ** cho biết GladOffice dùng bao nhiêu dung lượng, chia theo ứng dụng, mẫu và phông chữ, và tệp công cụ. **Xóa nội dung tải xuống để dùng ngoại tuyến** xóa các tệp đã tải để dùng khi không có kết nối. Ứng dụng sẽ tải lại các tệp đó khi bạn dùng lại. Tài liệu, cài đặt và khóa AI của bạn vẫn được giữ lại."
+        },
+        {
+          "text": "Sau khi bạn xác nhận, **Xóa toàn bộ dữ liệu…** còn xóa cài đặt, danh sách Tệp gần đây, khóa AI và bản sao khôi phục của các tài liệu chưa lưu. Nếu có thẻ chứa thay đổi chưa lưu, bạn phải lưu thay đổi hoặc đóng thẻ đó trước khi xóa dữ liệu. Các tệp đã lưu trên máy tính không bị ảnh hưởng."
+        },
+        {
+          "text": "Trong ứng dụng máy tính, các nút tương tự nằm trong **Cập nhật và lưu trữ**. Tại đây, **Xóa toàn bộ dữ liệu…** cũng tắt các tác nhân cục bộ và xóa khóa AI khỏi kho thông tin xác thực của hệ thống."
+        },
+        {
+          "text": "Cửa sổ riêng tư không giữ lại dữ liệu nào sau khi đóng."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/ai", "guides/getting-started", "guides/troubleshooting"]
+}

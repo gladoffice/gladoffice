@@ -41,6 +41,7 @@ import {
   PictureSourceError,
   searchLibrary,
 } from '../formats/pictures'
+import { PICTURE_TYPES } from '@gladoffice/templates/picture-records'
 import { outputDirectory } from '../formats/render'
 import { AudioSourceError, addTemplateMusic, readAudioSources } from '../formats/design-audio'
 import { templateMusic } from '@gladoffice/artboard/utils/template-sound'
@@ -680,6 +681,15 @@ async function pictures(query: string, args: ParsedArgs): Promise<CommandResult>
       { supported: ORIENTATIONS },
       { reason: 'invalid_argument' },
     )
+  // a bare --type (no value) is refused too, not read as no filter
+  const type = args.flags.type
+  if (type !== undefined && !(PICTURE_TYPES as readonly unknown[]).includes(type))
+    throw new CliError(
+      EXIT.usage,
+      `--type must be one of: ${PICTURE_TYPES.join(', ')}`,
+      { supported: PICTURE_TYPES },
+      { reason: type === true ? 'missing_argument' : 'invalid_argument' },
+    )
   const kind = flagString(args, 'kind')
   if (kind !== undefined && !(PICTURE_SEARCH_KINDS as readonly string[]).includes(kind))
     throw new CliError(
@@ -699,6 +709,7 @@ async function pictures(query: string, args: ParsedArgs): Promise<CommandResult>
     ...(orientation ? { orientation: orientation as (typeof ORIENTATIONS)[number] } : {}),
     ...(aspect ? { aspect } : {}),
     ...(kind ? { kind: kind as (typeof PICTURE_SEARCH_KINDS)[number] } : {}),
+    ...(typeof type === 'string' ? { type } : {}),
   })
   return {
     summary: pictures.length

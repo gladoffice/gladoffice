@@ -482,7 +482,7 @@ export default {
   footerAbout: 'Sobre',
   footerLicenses: 'Licenças',
   footerStyles: 'Estilos',
-  footerHelp: 'Help',
+  footerHelp: 'Ajuda',
   opensInNewTab: 'abre em uma nova aba',
   installTitle: 'Instalar GladOffice',
   installIntro:
@@ -726,6 +726,20 @@ export default {
   versionsLoadFailed: 'Não foi possível carregar o histórico de versões: {error}',
   versionKeepFailed: 'Não foi possível manter uma versão de “{name}” no histórico: {error}',
   versionMissing: 'Esta versão não está mais armazenada neste dispositivo.',
+  // English until translated (docs/spec/git-folder.md, Strings)
+  gitFolderEnable: 'Manter histórico em uma pasta…',
+  gitFolderPickHolder: 'Escolha a pasta que contém {name} ou uma pasta acima dela.',
+  gitFolderLarge:
+    '{name} contém um arquivo grande ({size}). O histórico guarda uma cópia completa a cada alteração, então a pasta aumenta esse tanto a cada vez.',
+  saveWithNoteMenu: 'Salvar com observação…',
+  saveWithNote: 'Salvar com observação',
+  saveNote: 'Observação',
+  versionEditNote: 'Editar observação…',
+  versionNote: 'Observação',
+  settingsAskNote: 'Pedir uma observação ao salvar',
+  gitFolderDisable: 'Parar de manter o histórico',
+  gitRestoreConfirm:
+    'Replace {name} on disk with the version of {time}? It becomes the next version.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Incorporar fontes',
   fontEmbedList: 'Fontes a incorporar',

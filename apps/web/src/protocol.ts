@@ -119,6 +119,8 @@ export type ShellToEditor =
       newFrom?: 'asset' | 'imageLibrary'
       openWith: FileMenuChoice[]
       versionHistory?: string
+      /** Save with note…, for a document in a git folder (docs/spec/git-folder.md) */
+      saveWithNote?: string
       openFolder?: string
       saveTypes?: SaveTypeChoice[]
       inspectDocument?: string
@@ -219,6 +221,8 @@ export type EditorToShell =
         /** F6 in the editor: the focus goes to the top bar (accessibility.md, No trap) */
         | 'leave-editor'
         | 'version-history'
+        /** File › Save with note…, in a git folder (docs/spec/git-folder.md) */
+        | 'save-with-note'
         /** File › Open folder… (the desktop app; shell.md, New and Open with) */
         | 'open-folder'
         /** File › Inspect document… (docs/spec/office-hidden-data.md, Editors) */

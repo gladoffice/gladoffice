@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
+import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { paragraphRevisionXml, readParagraphRevision } from '../src/block-revision-xml'
+import { parseDocx, saveDocx } from '../src/index'
+import { buildDocx } from './helpers/build-docx'
 
 const mark = { kind: 'del' as const, author: 'Ann & Co', date: '2026-10-28T00:00:00Z' }
 
@@ -18,7 +21,7 @@ describe('whole-paragraph revisions in Word form', () => {
     expect(revised).toContain('<w:hyperlink r:id="rId3"><w:del ')
     expect(revised).not.toMatch(/<w:t[\s>]/)
     const read = readParagraphRevision(revised)!
-    expect(read.mark).toMatchObject({ kind: 'del', author: 'Ann &amp; Co' })
+    expect(read.mark).toMatchObject({ kind: 'del', author: 'Ann & Co' })
     expect(read.plainXml).toBe(plain)
   })
 
@@ -40,5 +43,45 @@ describe('whole-paragraph revisions in Word form', () => {
       '<w:r><w:t>kept</w:t></w:r><w:del w:id="2" w:author="A"><w:r><w:delText>gone</w:delText></w:r></w:del></w:p>'
     expect(readParagraphRevision(partly)).toBeNull()
     expect(paragraphRevisionXml('<w:tbl></w:tbl>', mark)).toBeNull()
+  })
+})
+
+/** Word's form: paragraph mark id 7, run wrapper id 8, references in the author. */
+const REFERENCED_AUTHOR_P =
+  '<w:p><w:pPr><w:rPr><w:ins w:id="7" w:author="R &amp; D &#233;"/></w:rPr></w:pPr>' +
+  '<w:ins w:id="8" w:author="R &amp; D &#233;"><w:r><w:t>P5whole</w:t></w:r></w:ins></w:p>'
+
+async function typeOneCharAndSave(): Promise<string> {
+  const parsed = await parseDocx(await buildDocx({ bodyXml: REFERENCED_AUTHOR_P }))
+  const block = parsed.blocks[0]
+  if (block.type !== 'paragraph' || !block.blockRevision) throw new Error('expected a revision')
+  const runs = block.runs!.map((r) => ({ ...r, text: `${r.text}x` }))
+  const saved = await saveDocx(parsed, [
+    { kind: 'generated', block: { type: 'paragraph', runs }, revision: block.blockRevision },
+  ])
+  return (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+}
+
+describe('whole-paragraph revision attributes on save', () => {
+  it('a whole-paragraph revision author with references is escaped once on save', async () => {
+    expect(readParagraphRevision(REFERENCED_AUTHOR_P)?.mark).toEqual({
+      kind: 'ins',
+      author: 'R & D é',
+      id: '7',
+    })
+    const xml = await typeOneCharAndSave()
+    expect(xml).toContain('P5wholex')
+    expect(xml).toContain('w:author="R &amp; D é"')
+    expect(xml).not.toContain('&amp;amp;')
+    expect(xml).not.toContain('&amp;#233;')
+  })
+
+  it('a rewritten whole-paragraph revision gives its runs ids apart from the paragraph mark', async () => {
+    const xml = await typeOneCharAndSave()
+    const ids = [...xml.matchAll(/<w:(?:ins|del)\b[^>]*\bw:id="([^"]*)"/g)].map((m) => m[1])
+    expect(ids.length).toBeGreaterThanOrEqual(2)
+    expect(ids[0]).toBe('7')
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(Number(ids[1])).toBeGreaterThan(8)
   })
 })

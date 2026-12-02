@@ -286,6 +286,9 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       if (tab.saveRunning) throw new ControlError('busy', 'This tab is saving already.')
       await markTabSaved(tab, file, revision)
       if (path !== undefined) tab.agentPath = path
+      // the agent wrote the file itself: a git folder there keeps it as a version (git-folder.md)
+      if (path !== undefined && platform.gitFolder)
+        await import('../git-folder/shell').then((git) => git.commitOutsideSave(tab, path, file))
       return { dirty: tab.dirty }
     },
     async openBytes({ name, bytes, path }, show) {
@@ -322,6 +325,21 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
     conversing(tabId) {
       const tab = findTab(tabId)
       return !!tab && conversing(tab)
+    },
+    // an outside agent's edit is its own version in a git folder (docs/spec/git-folder.md)
+    outsideEdit(tabId, tool) {
+      const tab = findTab(tabId)
+      if (!tab || !platform.gitFolder) return
+      void import('../git-folder/shell').then((git) =>
+        git.noteOutsideEdit(tab, tool, (edited, message) =>
+          saveTab(edited, false, { agent: true, message }),
+        ),
+      )
+    },
+    outsideEditEnd(tabId) {
+      const tab = findTab(tabId)
+      if (!tab || !platform.gitFolder) return
+      void import('../git-folder/shell').then((git) => git.endOutsideEdits(tab))
     },
   }
 }
