@@ -232,7 +232,9 @@ before and cool after, the nearest ghost the strongest, and a cap on the samples
     and **Every** (1 to 60 `fr`), the same number fields as Duration and Frame rate (typed,
     committed on Enter or leaving the field, Escape restores); a value is stored as a whole
     number within its limits (below the least, the least) and the field then shows what was
-    stored (2.4 shows 2, 0 in Every shows 1). Kept per tab with the toggle.
+    stored (2.4 shows 2, 0 in Every shows 1). Kept per tab with the toggle. At 960 px or
+    narrower the timeline hides its fields' labels; this group keeps its own, so Before and
+    After never show as two bare numbers (owner decision, 2026-12-03).
 - **Motion paths:** for the selected bone (its tip; a zero-length bone's pivot) and each
   selected layer (the centre of its own box, a group's spanning its contents, carried by its
   transform, groups and bone), the path it travels from 0 to the document's duration: one

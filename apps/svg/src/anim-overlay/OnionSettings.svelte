@@ -73,4 +73,12 @@
   .onion-settings :global(.timeline-setting-input input) {
     width: 36px;
   }
+
+  /* the narrow timeline hides its fields' labels (global.css); Before and After would then be
+     two bare numbers, so this group keeps its own (owner decision, 2026-12-03) */
+  @media (max-width: 960px) {
+    .onion-settings :global(.timeline-setting > span:first-child) {
+      display: inline;
+    }
+  }
 </style>

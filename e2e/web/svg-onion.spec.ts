@@ -151,4 +151,15 @@ test('onion skin shows ghosts under the artwork and leaves the export unchanged'
   const after = await exportAnimatedSvg(page, svg, testInfo, 'after.svg')
   expect(after).toBe(before)
   expect(after).not.toContain('onion')
+
+  // a narrow window hides the timeline's field labels, but not Before and After
+  await page.setViewportSize({ width: 900, height: 800 })
+  const settings = svg.getByRole('group', { name: 'Onion skin' })
+  for (const name of ['Before', 'After'])
+    await expect(
+      settings.locator('.timeline-setting > span').getByText(name, { exact: true }),
+    ).toBeVisible()
+  await expect(
+    svg.locator('.timeline-settings > .timeline-setting > span:first-child').first(),
+  ).toBeHidden()
 })
