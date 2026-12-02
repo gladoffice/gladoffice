@@ -30,6 +30,7 @@
 
 ### Added
 
+- Audio projects (`.gladaudio`, docs/format/gladaudio.md): `audio read`, `apply`, `check` and `render` (MCP `audio_read`, `audio_apply`, `audio_check`, `audio_render`) take a `.gladaudio` file or folder; `audio apply --out x.gladaudio` (`--folder`, MCP `folder`) makes one from a sound file; `audio pack` and `audio unpack` turn one form into the other; `audio read` lists a track's `pan` and `colour` and a clip's `id`, and `detail.project`; `render` writes the project's title, artist, album, date and comment as tags; the `setTrack` op takes `pan` and `colour`.
 - The design `arrange` op takes `layout: "honeycomb"` (a hive of hexagons), and its schema advertises the limits it already kept: `gap` up to 2000 px, `box.width` and `box.height` up to 20000 px.
 - `design pictures --type <id>` and MCP `design_pictures.type` keep only library pictures of one type: `photo`, `3d`, `illustration`, its sub-types `painted`, `drawn`, `print`, `vector`, `collage`, or `texture`.
 - `design check` on a video reports `motion_jump`: an element that changes place, size or opacity by a lot within one frame, with no cut or stepped easing (docs/spec/motion/checker.md).

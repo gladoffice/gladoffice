@@ -6,9 +6,9 @@ import { FAIL_ON_OPTION } from '../check'
 export const audioCommand: CommandDef = {
   name: 'audio',
   summary:
-    "Read, edit, check and render sound files (WAV and FLAC; MP3, M4A, Ogg and Opus decoded in a local Chrome, Chromium or Edge) with the Audio editor's ops: tracks, loudness and quiet stretches, cut, trim, fades, normalize, loudness, noise reduction, tempo, pitch, EQ, tracks and ducking; the mix as WAV, FLAC or MP3.",
+    "Read, edit, check and render sound files (WAV and FLAC; MP3, M4A, Ogg and Opus decoded in a local Chrome, Chromium or Edge) and Audio projects (.gladaudio, a file or a folder) with the Audio editor's ops: tracks, loudness and quiet stretches, cut, trim, fades, normalize, loudness, noise reduction, tempo, pitch, EQ, tracks, pan and ducking; the mix as WAV, FLAC or MP3; pack a project folder into a file and unpack a file into a folder.",
   usage:
-    'audio read <file.wav|flac|mp3|m4a|ogg> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--labels] [--force]',
+    'audio read <file.wav|flac|mp3|m4a|ogg|gladaudio> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--folder] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--labels] [--force] | audio pack <folder> <file.gladaudio> [--force] | audio unpack <file.gladaudio> <folder>',
   options: [
     FAIL_ON_OPTION,
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
@@ -23,7 +23,11 @@ export const audioCommand: CommandDef = {
       name: 'out',
       value: 'path',
       description:
-        'apply: write here (.wav, .flac or .mp3) instead of in place (needed for M4A, Ogg, Opus); render: the sound file (required)',
+        'apply: write here (.wav, .flac or .mp3, the mix; .gladaudio, the project) instead of in place (needed for M4A, Ogg, Opus); render: the sound file (required)',
+    },
+    {
+      name: 'folder',
+      description: 'apply: write the .gladaudio --out as a folder (the form to keep in git)',
     },
     { name: 'force', description: 'overwrite the output file' },
     {

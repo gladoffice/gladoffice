@@ -134,6 +134,8 @@ export function resolveInput(
   const folder =
     ((office === 'docx' || office === 'any') && packageForm(abs, 'gladdoc') === 'folder') ||
     ((office === 'xlsx' || office === 'any') && packageForm(abs, 'gladsheet') === 'folder') ||
+    // a `.gladaudio` folder is a project wherever a file is (docs/format/gladaudio.md)
+    packageForm(abs, 'gladaudio') === 'folder' ||
     isGladFolder(abs)
   if (folder) {
     noteInput(realizedPath(abs))

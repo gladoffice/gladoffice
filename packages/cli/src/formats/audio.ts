@@ -4,16 +4,19 @@ import { basename, extname } from 'node:path'
 import {
   AudioDoc,
   isWav,
+  keepSourceMedia,
   mix,
   readWav,
   remap,
   resample,
   type Channels,
 } from '@gladoffice/audio-core'
+import { isGladaudioPackage } from '@gladoffice/platform/zip-head'
 import { encodeAudio } from '@gladoffice/audio-core/encoders/encode'
 import { readFlac } from '@gladoffice/audio-core/flac-decode'
 import { labelParts } from '@gladoffice/audio-core/label-parts'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
+import type { SoundTags } from '@gladoffice/audio-core/tags'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
@@ -49,6 +52,31 @@ export interface OpenedAudio {
   format: AudioFileFormat
   /** the bits it saves back with */
   bits: 16 | 24
+  /** a `.gladaudio`: its project fields, its form and the reader's warnings */
+  project?: import('./audio-project').OpenedProject
+}
+
+/** the sound of a video is a render source, never the video (docs/format/gladaudio.md, Media) */
+const VIDEO = /\.(?:mp4|m4v|mov|webm)$/i
+
+/**
+ * Note a decoded file's bytes by the channels its clips hold, so a project saved from it
+ * keeps the file as it is (docs/format/gladaudio.md, Media)
+ */
+function noted(
+  channels: Channels,
+  bytes: Uint8Array,
+  file: string,
+  decoded: { channels: Channels; sampleRate: number },
+): Channels {
+  if (VIDEO.test(file)) return channels
+  return keepSourceMedia(channels, {
+    bytes,
+    rate: decoded.sampleRate,
+    channels: decoded.channels.length,
+    frames: decoded.channels[0]?.length ?? 0,
+    name: basename(file),
+  })
 }
 
 const isFlac = (bytes: Uint8Array) =>
@@ -91,7 +119,9 @@ export async function openAudio(
   file: string,
   env?: NodeJS.ProcessEnv,
 ): Promise<OpenedAudio> {
-  const { channels, sampleRate, bits, format } = await decodeAudioFile(bytes, file, env)
+  const decoded = await decodeAudioFile(bytes, file, env)
+  const { channels, sampleRate, bits, format } = decoded
+  noted(channels, bytes, file, decoded)
   const one = AudioDoc.fromChannels(channels, sampleRate, basename(file).replace(/\.[^.]+$/, ''))
   // a WAV's cue points are its labels (docs/spec/audio.md, Labels)
   const labels = isWav(bytes) ? readWavLabels(bytes) : []
@@ -99,15 +129,32 @@ export async function openAudio(
   return { doc, format, bits }
 }
 
-/** a file `join` or `addTrack` names, at the document's rate and channel count */
+/**
+ * a file `join` or `addTrack` names, at the document's rate and channel count; a project
+ * is taken as its mix (a render source)
+ */
 export async function loadForDoc(
   doc: AudioDoc,
-  bytes: Uint8Array,
+  bytes: Uint8Array | undefined,
   file: string,
   env?: NodeJS.ProcessEnv,
 ): Promise<Channels> {
-  const decoded = await decodeAudioFile(bytes, file, env)
-  return remap(resample(decoded.channels, decoded.sampleRate, doc.sampleRate), doc.channelCount)
+  const { packageForm } = await import('../sniff')
+  const form = packageForm(file, 'gladaudio')
+  if (form || (bytes && isGladaudioPackage(bytes))) {
+    const { openProject } = await import('./audio-project')
+    const project = await openProject(file, form ?? 'zip', env)
+    const rate = project.doc.sampleRate
+    return remap(resample(mix(project.doc), rate, doc.sampleRate), doc.channelCount)
+  }
+  const { readInput } = await import('../fs')
+  const raw = bytes ?? readInput(file)
+  const decoded = await decodeAudioFile(raw, file, env)
+  const out = remap(
+    resample(decoded.channels, decoded.sampleRate, doc.sampleRate),
+    doc.channelCount,
+  )
+  return noted(out, raw, file, decoded)
 }
 
 // ── ops and guide ──────────────────────────────────────────────────────
@@ -128,8 +175,8 @@ export function audioOpCatalog(): OpCatalog {
 
 const AUDIO_GUIDE_INTRO = [
   'Audio ops (`gladoffice audio apply --ops`): a JSON array; every entry has "op". A batch is strict by default (one rejected op changes nothing); best-effort mode applies the valid ops and reports the rest.',
-  'Times are seconds. track is a track id from `gladoffice audio read` (a file opens as one track, t1 or the like); an op without track, from and to acts on the whole first track (after addTrack, the new track), or on the range a select op chose earlier in the batch; no other op changes that range, and a record says "(the selection)" or "(the whole track)" when it applied. loudnessMatch without track, from, to and a selected range acts on the mix.',
-  'Files: WAV and FLAC open directly; MP3, M4A, Ogg and Opus are decoded in a local Chrome, Chromium or Edge (none: an unsupported error). join and addTrack take such a path in file, resampled to the document. The file saves as the mix of its tracks: in place as WAV, FLAC or MP3, other formats need --out.',
+  'Times are seconds. track is a track id from `gladoffice audio read` (a sound file opens as one track, t1 or the like; a .gladaudio project with its tracks); an op without track, from and to acts on the whole first track (after addTrack, the new track), or on the range a select op chose earlier in the batch; no other op changes that range, and a record says "(the selection)" or "(the whole track)" when it applied. loudnessMatch without track, from, to and a selected range acts on the mix.',
+  'Files: WAV and FLAC open directly; MP3, M4A, Ogg and Opus are decoded in a local Chrome, Chromium or Edge (none: an unsupported error). join and addTrack take such a path in file, resampled to the document (a .gladaudio as its mix). A sound file saves as the mix of its tracks: in place as WAV, FLAC or MP3, other formats need --out. A .gladaudio project (file or folder; --out x.gladaudio makes one from a sound file, --folder its folder form) keeps every track, clip, label and the imported sounds as they are.',
   FIELD_NOTATION,
 ]
 
@@ -190,9 +237,16 @@ export async function encodeMix(
   format: AudioRenderFormat,
   bits: 16 | 24,
   kbps?: number,
+  tags?: SoundTags,
 ): Promise<Uint8Array> {
   const bytes = await encodeSound(mix(doc), doc.sampleRate, format, { bits, kbps })
-  return format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes
+  return tagged(format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes, tags)
+}
+
+/** a project's meta in the file's own tags (docs/format/gladaudio.md, The project) */
+async function tagged(bytes: Uint8Array, tags: SoundTags | undefined): Promise<Uint8Array> {
+  if (!tags || !Object.keys(tags).length) return bytes
+  return (await import('@gladoffice/audio-core/tags')).withTags(bytes, tags)
 }
 
 /** each range label's part of the mix as its own file (docs/spec/audio.md, Labels) */
@@ -201,12 +255,16 @@ export async function encodeLabelParts(
   format: AudioRenderFormat,
   bits: 16 | 24,
   kbps?: number,
+  tags?: SoundTags,
 ): Promise<{ name: string; bytes: Uint8Array }[]> {
   const parts = []
   for (const part of labelParts(doc))
     parts.push({
       name: part.name,
-      bytes: await encodeSound(part.channels, doc.sampleRate, format, { bits, kbps }),
+      bytes: await tagged(
+        await encodeSound(part.channels, doc.sampleRate, format, { bits, kbps }),
+        tags,
+      ),
     })
   return parts
 }

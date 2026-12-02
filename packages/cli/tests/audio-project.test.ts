@@ -1,0 +1,214 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Audio editor's project in the CLI (docs/format/gladaudio.md, Interop).
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it, vi } from 'vitest'
+import { unzipSync } from 'fflate'
+import { AudioDoc, keepSourceMedia } from '@gladoffice/audio-core'
+import { packProject, writeProject } from '@gladoffice/audio-core/project'
+import { readWav, writeWav } from '@gladoffice/audio-core/wav'
+import { sha256Hex } from '@gladoffice/platform/sha256'
+import { encodeSound } from '../src/formats/audio'
+import { run, tempDir } from './helpers'
+
+// no local browser in this file: the MP3 source cannot be decoded
+vi.mock('../src/browser-path', async (original) => ({
+  ...(await original<typeof import('../src/browser-path')>()),
+  findBrowser: () => null,
+}))
+
+const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
+const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
+const RATE = 8000
+
+/** a stereo tone of `seconds` at `amp` */
+function tone(dir: string, name: string, seconds: number, amp: number) {
+  const left = Float32Array.from(
+    { length: seconds * RATE },
+    (_, i) => amp * Math.sin((2 * Math.PI * 440 * i) / RATE),
+  )
+  const path = join(dir, name)
+  writeFileSync(path, writeWav([left, left.slice()], RATE))
+  return path
+}
+
+const peak = (channels: Float32Array[]) =>
+  Math.max(...channels.map((c) => c.reduce((m, x) => Math.max(m, Math.abs(x)), 0)))
+
+/** a batch that changes nothing (a batch has at least one op) */
+const KEEP = [{ op: 'setTrack', track: 't1', solo: false }]
+
+function ops(dir: string, name: string, list: unknown[]) {
+  const path = join(dir, name)
+  writeFileSync(path, JSON.stringify(list))
+  return path
+}
+
+describe('audio projects in the CLI', () => {
+  it('audio apply keeps a .gladaudio a project, file or folder, and renders its mix', async () => {
+    const dir = tempDir()
+    const voice = tone(dir, 'voice.wav', 2, 0.25)
+    const bed = tone(dir, 'bed.wav', 1, 0.5)
+    const project = join(dir, 'session.gladaudio')
+    const made = await cli(
+      [
+        'audio',
+        'apply',
+        voice,
+        '--ops',
+        ops(dir, 'make.json', [
+          { op: 'addTrack', name: 'Bed', file: bed, at: 0.5 },
+          { op: 'setTrack', volume: 0.5, pan: -0.5, colour: 'violet' },
+          { op: 'addLabel', text: 'Intro', at: 0, to: 1 },
+        ]),
+        '--out',
+        project,
+      ],
+      dir,
+    )
+    expect(made.code, made.stdout).toBe(0)
+    // both imported WAVs are kept byte for byte, under their hash
+    const zip = unzipSync(readFileSync(project))
+    for (const path of [voice, bed]) {
+      const bytes = readFileSync(path)
+      expect(Buffer.compare(zip[`media/${sha256Hex(bytes).slice(0, 16)}.wav`]!, bytes)).toBe(0)
+    }
+    // a second apply on the project, in place, finds what the first left
+    const again = await cli(
+      [
+        'audio',
+        'apply',
+        project,
+        '--ops',
+        ops(dir, 'mute.json', [{ op: 'setTrack', track: 't2', mute: true }]),
+      ],
+      dir,
+    )
+    expect(again.code, again.stdout).toBe(0)
+    const read = (await cli(['audio', 'read', project], dir)).json().detail
+    expect(read.format).toBe('gladaudio')
+    expect(read.tracks.map((t: { name: string }) => t.name)).toEqual(['voice', 'Bed'])
+    expect(read.tracks[1]).toMatchObject({ volume: 0.5, mute: true, pan: -0.5, colour: 'violet' })
+    expect(read.tracks[0].clips[0].id).toBe('c1')
+    expect(read.labels).toEqual([{ id: 'l1', from: 0, to: 1, text: 'Intro' }])
+    expect(read.project).toMatchObject({ form: 'zip', bits: 16 })
+
+    // the folder form, then an edit in place keeps it a folder
+    const folder = join(dir, 'session-src.gladaudio')
+    const asFolder = await cli(
+      [
+        'audio',
+        'apply',
+        project,
+        '--ops',
+        ops(dir, 'none.json', KEEP),
+        '--out',
+        folder,
+        '--folder',
+      ],
+      dir,
+    )
+    expect(asFolder.code, asFolder.stdout).toBe(0)
+    expect(readFileSync(join(folder, 'mimetype'), 'utf8')).toBe(
+      'application/vnd.gladoffice.audio+zip',
+    )
+    expect(existsSync(join(folder, 'project.json'))).toBe(true)
+    const json = JSON.parse(readFileSync(join(folder, 'project.json'), 'utf8'))
+    json.meta = { title: 'Session', artist: 'Ana' }
+    writeFileSync(join(folder, 'project.json'), `${JSON.stringify(json, null, 2)}\n`)
+    const inFolder = await cli(
+      [
+        'audio',
+        'apply',
+        folder,
+        '--ops',
+        ops(dir, 'vol.json', [{ op: 'setTrack', track: 't1', volume: 0.5 }]),
+      ],
+      dir,
+    )
+    expect(inFolder.code, inFolder.stdout).toBe(0)
+    expect(readFileSync(join(folder, 'project.json'), 'utf8')).toContain('"title": "Session"')
+
+    // the mix: the muted bed left out; the folder's tags in the rendered WAV
+    const out = join(dir, 'mix.wav')
+    const r = await cli(['audio', 'render', project, '--out', out], dir)
+    expect(r.code, r.stdout).toBe(0)
+    expect(peak(readWav(readFileSync(out)).channels)).toBeCloseTo(0.25, 2)
+    const tagged = join(dir, 'tagged.wav')
+    expect((await cli(['audio', 'render', folder, '--out', tagged], dir)).code).toBe(0)
+    const text = readFileSync(tagged).toString('latin1')
+    expect(text).toContain('INFOINAM')
+    expect(text).toContain('Session')
+    expect(peak(readWav(readFileSync(tagged)).channels)).toBeCloseTo(0.125, 2)
+  })
+
+  it("audio check names a refused project's fault", async () => {
+    const dir = tempDir()
+    const voice = tone(dir, 'voice.wav', 1, 0.25)
+    const folder = join(dir, 'p.gladaudio')
+    expect(
+      (
+        await cli(
+          ['audio', 'apply', voice, '--ops', ops(dir, 'o.json', KEEP), '--out', folder, '--folder'],
+          dir,
+        )
+      ).code,
+    ).toBe(0)
+    const fine = await cli(['audio', 'check', folder], dir)
+    expect(fine.code, fine.stdout).toBe(0)
+    expect(fine.json().detail.checks).toContain('unused_source')
+    const json = JSON.parse(readFileSync(join(folder, 'project.json'), 'utf8'))
+    json.tracks[0].gain = 2
+    writeFileSync(join(folder, 'project.json'), JSON.stringify(json))
+    const bad = await cli(['audio', 'check', folder], dir)
+    expect(bad.code).not.toBe(0)
+    expect(bad.json().message).toContain('tracks[0].gain: unknown field')
+  })
+
+  it('a project with an MP3 source and no browser is unavailable and names the source', async () => {
+    const dir = tempDir()
+    const samples = Float32Array.from({ length: RATE }, (_, i) => 0.2 * Math.sin(i / 5))
+    const mp3 = await encodeSound([samples, samples], 32000, 'mp3', {})
+    const decoded = [samples, samples]
+    keepSourceMedia(decoded, { bytes: mp3, rate: 32000, channels: 2, frames: RATE })
+    const doc = new AudioDoc(32000, 2, [
+      AudioDoc.newTrack('A', [{ source: decoded, offset: 0, length: RATE, at: 0 }]),
+    ])
+    const path = join(dir, 'song.gladaudio')
+    writeFileSync(path, packProject(await writeProject(doc, { bits: 16 })))
+    const r = await cli(['audio', 'read', path], dir)
+    expect(r.code).toBe(4)
+    const file = `media/${sha256Hex(mp3).slice(0, 16)}.mp3`
+    expect(r.json().message).toContain(file)
+    expect(r.json().detail).toMatchObject({ needs: 'browser', sources: [file] })
+  })
+
+  it('audio unpack and pack give the same bytes back', async () => {
+    const dir = tempDir()
+    const voice = tone(dir, 'voice.wav', 1, 0.25)
+    const project = join(dir, 'p.gladaudio')
+    expect(
+      (
+        await cli(
+          [
+            'audio',
+            'apply',
+            voice,
+            '--ops',
+            ops(dir, 'o.json', [{ op: 'addLabel', text: 'A', at: 0 }]),
+            '--out',
+            project,
+          ],
+          dir,
+        )
+      ).code,
+    ).toBe(0)
+    const folder = join(dir, 'unpacked')
+    const un = await cli(['audio', 'unpack', project, folder], dir)
+    expect(un.code, un.stdout).toBe(0)
+    const back = join(dir, 'back.gladaudio')
+    const packed = await cli(['audio', 'pack', folder, back], dir)
+    expect(packed.code, packed.stdout).toBe(0)
+    expect(Buffer.compare(readFileSync(back), readFileSync(project))).toBe(0)
+  })
+})
