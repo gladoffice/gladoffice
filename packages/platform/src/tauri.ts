@@ -324,14 +324,23 @@ function bodyBytes(body: BodyInit | null | undefined): Uint8Array | undefined {
 /**
  * `fetch` sent by the desktop app (docs/spec/desktop-network.md): `fetch_send` sends the
  * request (the body raw, the rest in a header), `fetch_read` hands the response body over
- * piece by piece, `fetch_cancel` aborts it. Only POST with a text or byte body; the app
- * never follows a redirect, so `redirect: 'error'` fails on one like a browser does.
+ * piece by piece, `fetch_cancel` aborts it. Only POST with a text or byte body, and GET
+ * without one (Test connection's model list); the app never follows a redirect, so
+ * `redirect: 'error'` fails on one like a browser does.
  */
 export const desktopFetch: typeof fetch = async (input, init: RequestInit = {}) => {
   const url = input instanceof Request ? input.url : String(input)
-  const bytes = bodyBytes(init.body)
-  if ((init.method ?? 'GET').toUpperCase() !== 'POST' || !bytes)
-    throw new TypeError('The desktop app sends only POST requests with a text or byte body.')
+  const method = (init.method ?? 'GET').toUpperCase()
+  const bytes =
+    method === 'GET' && init.body == null
+      ? new Uint8Array(0)
+      : method === 'POST'
+        ? bodyBytes(init.body)
+        : undefined
+  if (!bytes)
+    throw new TypeError(
+      'The desktop app sends only GET requests and POST requests with a text or byte body.',
+    )
   const signal = init.signal ?? undefined
   if (signal?.aborted) throw aborted()
   const id = crypto.randomUUID()
@@ -340,7 +349,7 @@ export const desktopFetch: typeof fetch = async (input, init: RequestInit = {}) 
   const finish = () => signal?.removeEventListener('abort', cancel)
   let head: FetchHead
   try {
-    const request = { id, url, headers: [...new Headers(init.headers).entries()] }
+    const request = { id, url, method, headers: [...new Headers(init.headers).entries()] }
     head = await invoke<FetchHead>('fetch_send', bytes, {
       request: encodeURIComponent(JSON.stringify(request)),
     })

@@ -448,6 +448,9 @@ fn clear_app_data() -> Result<(), String> {
 struct FetchRequest {
     id: String,
     url: String,
+    /// POST (the default) or GET
+    #[serde(default)]
+    method: Option<String>,
     headers: Vec<(String, String)>,
 }
 
@@ -464,7 +467,8 @@ async fn fetch_send(fetches: State<'_, Fetches>, request: Request<'_>) -> Result
     let head: FetchRequest =
         serde_json::from_str(&percent_decode(head)?).map_err(|_| "The request is not valid.".to_string())?;
     let body = body_bytes(request.body()).ok_or("The request has no body.")?.into_owned();
-    fetches.start(&head.id, &head.url, &head.headers, body).await
+    let method = head.method.as_deref().unwrap_or("POST");
+    fetches.send(&head.id, method, &head.url, &head.headers, body).await
 }
 
 #[tauri::command]

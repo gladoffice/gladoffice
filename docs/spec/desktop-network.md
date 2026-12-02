@@ -55,9 +55,12 @@ User-Agent the plugin sets.
   `fetch` for POST requests with a text or byte body: the AI providers and decisions
   (`providerFetch()` in `@gladoffice/ai-web`, [ai.md](ai.md#desktop)) and the PDF
   timestamp authority the user names (the PDF editor's `Platform.fetch`, passed to
-  `signDocument` as `fetch`).
-- **The wire.** `fetch_send` takes the body as the raw invoke body and
-  `{ id, url, headers }` as a percent-encoded JSON header, sends the request and answers
+  `signDocument` as `fetch`); and for GET requests without a body, Test connection's
+  model list (a custom endpoint's `/models`). Any other method, a POST without a body or
+  a GET with one is refused before anything is sent.
+- **The wire.** `fetch_send` takes the body as the raw invoke body (empty for a GET) and
+  `{ id, url, method, headers }` as a percent-encoded JSON header (`method` `GET` or
+  `POST`, POST when it is missing), sends the request and answers
   status and headers; `fetch_read` answers the next piece of the response body (empty at
   the end); `fetch_cancel` aborts a request being sent or read (the request's abort
   signal). A page load cancels the page's open requests.
@@ -87,10 +90,12 @@ Rust (`cargo test` in `apps/desktop/src-tauri`):
 `the_page_cannot_set_connection_or_identity_headers`,
 `a_response_streams_back_in_pieces_and_its_request_is_closed_at_the_end`,
 `a_redirect_is_answered_not_followed`, `canceling_ends_a_body_that_is_still_streaming`,
-`refused_urls_and_ids_send_nothing`.
+`refused_urls_and_ids_send_nothing`,
+`a_get_without_a_body_lists_a_custom_endpoints_models_and_other_methods_are_refused`.
 
 Platform (`packages/platform/tests/tauri-ai.test.ts`):
 `sends the request through the app and streams the body piece by piece`,
+`sends a GET without a body, as Test connection lists a custom endpoint’s models`,
 `sends a byte body as it is, as a PDF timestamp request needs`,
 `cancels in the app when the signal aborts, before or while the body streams`,
 `fails on a redirect like a browser asked not to follow one, and on an unreachable host`,

@@ -2,7 +2,8 @@
 //! The webview's outgoing requests (docs/spec/desktop-network.md): AI providers and
 //! decisions, and PDF timestamps, go out from here, so neither browser CORS nor the
 //! webview's CSP (which allows no other host) applies. Only what those requests need:
-//! POST with a body to an HTTPS URL (HTTP only on localhost and to the well-known timestamp
+//! POST with a body, or GET without one (Test connection's model list), to an HTTPS URL
+//! (HTTP only on localhost and to the well-known timestamp
 //! servers), no cookies, no redirects,
 //! the response streamed back in pieces the page reads one at a time.
 use std::collections::HashMap;
@@ -138,7 +139,7 @@ impl Fetches {
         self.open.lock().unwrap().remove(id);
     }
 
-    /// Send the request and answer its status and headers; the body follows through `read`.
+    /// A POST with `body`: the AI providers' requests and PDF timestamps.
     pub async fn start(
         &self,
         id: &str,
@@ -146,9 +147,27 @@ impl Fetches {
         headers: &[(String, String)],
         body: Vec<u8>,
     ) -> Result<Head, String> {
+        self.send(id, "POST", url, headers, body).await
+    }
+
+    /// Send the request and answer its status and headers; the body follows through `read`.
+    /// A POST with its body, or a GET without one (Test connection's model list).
+    pub async fn send(
+        &self,
+        id: &str,
+        method: &str,
+        url: &str,
+        headers: &[(String, String)],
+        body: Vec<u8>,
+    ) -> Result<Head, String> {
         if id.is_empty() || id.len() > 64 {
             return Err("The request id is not valid.".into());
         }
+        let get = match method {
+            "POST" => false,
+            "GET" if body.is_empty() => true,
+            _ => return Err("The app sends only GET requests and POST requests with a body.".into()),
+        };
         let url = check_url(url)?;
         let headers = check_headers(headers)?;
         let client = self.client()?;
@@ -163,7 +182,11 @@ impl Fetches {
             }
             open.insert(id.into(), fetch.clone());
         }
-        let request = client.post(url).headers(headers).body(body).send();
+        let request = if get {
+            client.get(url).headers(headers).send()
+        } else {
+            client.post(url).headers(headers).body(body).send()
+        };
         let answer = tokio::select! {
             sent = request => sent.map_err(|_| UNREACHABLE.to_string()),
             _ = fetch.cancelled() => Err(CANCELLED.to_string()),
@@ -361,6 +384,37 @@ mod tests {
         let request = server.await.unwrap().to_lowercase();
         assert!(request.starts_with("post /v1/chat/completions"));
         assert!(!request.contains("cookie"));
+    }
+
+    #[tokio::test]
+    async fn a_get_without_a_body_lists_a_custom_endpoints_models_and_other_methods_are_refused() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://127.0.0.1:{}/v1/models", listener.local_addr().unwrap().port());
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            let mut request = Vec::new();
+            let mut buffer = [0u8; 4096];
+            while !String::from_utf8_lossy(&request).contains("\r\n\r\n") {
+                let read = socket.read(&mut buffer).await.unwrap();
+                if read == 0 {
+                    break;
+                }
+                request.extend_from_slice(&buffer[..read]);
+            }
+            let body = "{\"data\":[]}";
+            let answer = format!("HTTP/1.1 200 OK\r\ncontent-length: {}\r\n\r\n{body}", body.len());
+            socket.write_all(answer.as_bytes()).await.unwrap();
+            String::from_utf8_lossy(&request).into_owned()
+        });
+        let fetches = Fetches::default();
+        for refused in [("PUT", Vec::new()), ("DELETE", Vec::new()), ("GET", b"x".to_vec())] {
+            assert!(fetches.send("r0", refused.0, &url, &[], refused.1).await.is_err(), "{}", refused.0);
+        }
+        let head = fetches.send("r1", "GET", &url, &[], Vec::new()).await.unwrap();
+        assert_eq!(head.status, 200);
+        assert_eq!(fetches.read("r1").await.unwrap(), b"{\"data\":[]}");
+        let request = server.await.unwrap().to_lowercase();
+        assert!(request.starts_with("get /v1/models"), "{request}");
     }
 
     #[tokio::test]
