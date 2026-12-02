@@ -170,7 +170,7 @@ export function rotateBoneToward(
 
 /** Deletes a bone (one undo step) and drops it from the selection. */
 export function deleteBone(editor: Editor, boneId: BoneId): void {
-  editor.document.execute(RemoveBoneCommand(boneId))
+  editor.document.execute(RemoveBoneCommand(boneId, editor.displayedPose))
   if (editor.selection.selectedBoneId === boneId) editor.selection.selectBone(null)
 }
 

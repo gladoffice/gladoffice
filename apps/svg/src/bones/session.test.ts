@@ -79,6 +79,23 @@ function shownLook(project: Project, time: number | null = null): Map<string, Ma
   return new Map(Object.keys(project.nodes).map((id) => [id, getNodeWorldMatrix(shown, id)]))
 }
 
+/**
+ * `look` of the parts a bone deletion detached. Other parts may move (an IK constraint of the
+ * bone goes), so only those with no attached group around them are checked.
+ */
+function onlyFreed(look: Map<string, Matrix>, before: Project, after: Project) {
+  const attachedAround = (id: string) => {
+    for (let parent = findParentId(before, id); parent; parent = findParentId(before, parent))
+      if (before.nodes[parent]!.boneId) return true
+    return false
+  }
+  return new Map(
+    [...look].filter(
+      ([id]) => before.nodes[id]!.boneId && !after.nodes[id]!.boneId && !attachedAround(id),
+    ),
+  )
+}
+
 function expectSameLook(before: Map<string, Matrix>, after: Map<string, Matrix>, label: string) {
   for (const [id, matrix] of before) {
     const now = after.get(id)!
@@ -359,14 +376,19 @@ function playSession(text: string, seed: number, steps: number) {
       expect(document.project, `${label}: redo`).toBe(states[cursor])
     } else if (action) {
       const binding = action.label === 'Attach to bone' || action.label === 'Detach from bone'
-      const look = binding ? shownLook(before) : null
+      const look = binding || action.label === 'Delete bone' ? shownLook(before) : null
       document.execute(action)
       if (document.project !== before) {
         states.splice(cursor + 1, Infinity, document.project)
         copies.splice(cursor + 1, Infinity, structuredClone(document.project))
         cursor += 1
       }
-      if (look) expectSameLook(look, shownLook(document.project), `${label}: ${action.label}`)
+      if (look)
+        expectSameLook(
+          binding ? look : onlyFreed(look, before, document.project),
+          shownLook(document.project),
+          `${label}: ${action.label}`,
+        )
     }
     expectSane(document.project, label)
   }
@@ -384,7 +406,7 @@ function playSession(text: string, seed: number, steps: number) {
 }
 
 describe('attaching in the pose on screen', () => {
-  it('attaching and detaching keep the drawing where it is shown, with an IK chain re-solved in Design mode and at the playhead in Animate mode', () => {
+  it('attaching, detaching and deleting a bone keep the drawing where it is shown, with an IK chain re-solved in Design mode and at the playhead in Animate mode', () => {
     for (const text of [PERSON, DOG]) {
       const editor = new Editor()
       editor.document.replaceProject(readSvgFile(text, 'asset.svg').project, true)
@@ -415,6 +437,16 @@ describe('attaching in the pose on screen', () => {
         expect(document.project).not.toBe(before)
         expectSameLook(shownLook(before), shownLook(document.project), command.label)
       }
+      // deleting a bone of the chain detaches its parts where they are shown (its IK goes)
+      {
+        const before = document.project
+        expect(partsOf(lower!).length).toBeGreaterThan(0)
+        document.execute(RemoveBoneCommand(lower!))
+        const freed = onlyFreed(shownLook(before), before, document.project)
+        expect(freed.size).toBeGreaterThan(0)
+        expectSameLook(freed, shownLook(document.project), 'Delete bone')
+      }
+      document.undo()
 
       // Animate mode: the pose at the playhead
       const motion = motionsFor(document.project)[0]!.id

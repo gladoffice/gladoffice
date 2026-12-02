@@ -86,13 +86,14 @@ interface AnimTrack {
   and in the setup pose. A part inside a group takes `P⁻¹ · D · P` (`P`: the world matrix of
   the part's parent group), so `D` always acts in artboard space. A part inside a group
   that is itself attached moves with both (the group's `D`, then its own).
-- **Attaching and detaching never move the drawing on screen** (owner rule, 2026-12-02).
+- **Attaching and detaching never move the drawing on screen** (owner rule, 2026-12-02;
+  deleting a bone detaches its parts the same way).
   They act in the pose shown: Design mode's (the setup pose with IK solved, which differs
   from the setup pose after a chain's bone is turned without its target) or, in Animate
   mode, the pose at the playhead. Where `D` in that pose is not the identity, the part's own
   transform, and that of each attached part inside it, is rewritten so its drawn matrix
   stays (its `x`, `y` and `rotation` tracks shifted by the same change). The agent's
-  `attach` and `detach` use Design mode's pose. A part with its own position or rotation
+  `attach`, `detach` and `removeBone` use Design mode's pose. A part with its own position or rotation
   keys keeps its look at the playhead only as far as the shifted keys allow.
 - **IK**, solved after the tracks are sampled and before the world matrices are used, in
   the order of `ik`:
@@ -164,7 +165,7 @@ interface AnimTrack {
 - **Bones panel** (a tab beside Layers): the bone tree (indent per depth), rename by
   double-click, drag to reparent (never under its own descendant; the bone keeps its world
   place), Delete (children move to the deleted bone's parent keeping their world place;
-  attached parts are detached and keep the look of the setup pose; its tracks and any IK
+  attached parts are detached and keep the look shown (Binding); its tracks and any IK
   constraint that uses it are removed; one undo step). Under each bone, its attached parts
   (one level deeper, by name, in the Layers panel's order); clicking a part selects it.
   Below the tree, **IK**: each constraint with its bend toggle and a remove button. In
@@ -311,8 +312,10 @@ the end:
 - no number in the document, the pose or a part's matrix is NaN or infinite;
 - attaching or detaching moves nothing in Design mode's view (each node's drawn matrix is
   unchanged), also when that view is not the setup pose itself (an IK chain re-solved,
-  Binding); a fixed case beside the sessions turns a chain's bone without its target and
-  attaches, re-attaches and detaches there, and at the playhead in Animate mode;
+  Binding), and deleting a bone moves none of the parts it detaches (those with no attached
+  group around them: other parts follow its IK constraint going); a fixed case beside the
+  sessions turns a chain's bone without its target and attaches, re-attaches, detaches and
+  deletes a bone there, and attaches and detaches at the playhead in Animate mode;
 - undoing every step gives the opening document and redoing every step the last one (deep
   equal), and no step changed an earlier document (each kept copy still equals it);
 - at the end, the animated SVG (its CSS played as a browser does) and the Lottie (its layers
@@ -374,4 +377,4 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `bone and key errors end with a copyable op that works`
 - `a batch of bone ops that fails changes nothing`
 - `random bone edit sessions on <rig> keep undo, redo, exports and the drawing consistent`
-- `attaching and detaching keep the drawing where it is shown, with an IK chain re-solved in Design mode and at the playhead in Animate mode`
+- `attaching, detaching and deleting a bone keep the drawing where it is shown, with an IK chain re-solved in Design mode and at the playhead in Animate mode`

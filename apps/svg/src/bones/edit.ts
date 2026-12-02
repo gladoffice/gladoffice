@@ -141,24 +141,27 @@ export function renameBone(project: BoneProject, boneId: BoneId, name: string): 
   return withBones(project, { ...project.bones, [boneId]: { ...bone, name } })
 }
 
-function detachIds(project: BoneProject, ids: Set<NodeId>): BoneProject {
-  if (ids.size === 0) return project
-  const nodes = { ...project.nodes }
-  for (const id of ids) {
-    const { boneId: _boneId, ...node } = nodes[id] as BoneNode & { boneId?: BoneId }
-    nodes[id] = node as BoneNode
-  }
-  return { ...project, nodes }
-}
-
 /**
  * Deletes a bone: its children move to its parent keeping their world place, its parts are
- * detached (they keep the setup look), its tracks and every IK constraint using it go.
+ * detached keeping their look in `pose` (the pose on screen, as `detachNodes`), its tracks
+ * and every IK constraint using it go.
  */
-export function removeBone(project: BoneProject, boneId: BoneId): BoneProject {
-  const bones = project.bones ?? {}
-  const bone = bones[boneId]
+export function removeBone(
+  project: BoneProject,
+  boneId: BoneId,
+  pose: Pose = poseAt(project, null),
+): BoneProject {
+  const bone = project.bones?.[boneId]
   if (!bone) return project
+  const parts = Object.values(project.nodes)
+    .filter((node) => node.boneId === boneId)
+    .map((node) => node.id)
+  return removeBoneOnly(detachNodes(project, parts, pose), boneId)
+}
+
+function removeBoneOnly(project: BoneProject, boneId: BoneId): BoneProject {
+  const bones = project.bones ?? {}
+  const bone = bones[boneId]!
   const world = setupWorld(project)
   const parentId = bone.parentId && bones[bone.parentId] ? bone.parentId : null
   const parentWorld = (parentId && world.get(parentId)) || IDENTITY
@@ -171,13 +174,8 @@ export function removeBone(project: BoneProject, boneId: BoneId): BoneProject {
         ? { ...item, parentId, ...localFor(parentWorld, world.get(id)!, item.rotation) }
         : item
   }
-  const parts = new Set(
-    Object.values(project.nodes)
-      .filter((node) => node.boneId === boneId)
-      .map((node) => node.id),
-  )
   return shiftTracks(project, {
-    ...detachIds(project, parts),
+    ...project,
     bones: nextBones,
     boneOrder: (project.boneOrder ?? []).filter((id) => id !== boneId),
     tracks: project.tracks.filter((track) => track.boneId !== boneId),

@@ -51,8 +51,9 @@ export function RenameBoneCommand(boneId: BoneId, name: string): Command {
 }
 
 /** Children move to the bone's parent, parts are detached, its tracks and IK go. */
-export function RemoveBoneCommand(boneId: BoneId): Command {
-  return command('Delete bone', (project) => removeBone(project, boneId))
+/** `pose`: the pose on screen, in which its detached parts keep their look (default: Design mode's). */
+export function RemoveBoneCommand(boneId: BoneId, pose?: Pose): Command {
+  return command('Delete bone', (project) => removeBone(project, boneId, pose))
 }
 
 /** Keeps the bone's world place; refused under its own descendant. */
