@@ -1904,7 +1904,12 @@ passed`).
 - **CLI and MCP** (`packages/cli`): `design_read`, `design_apply`, `design_check` and
   `design_create` cover video documents with the fields and ops above; `design_check`
   reports elements whose time lies outside their scene, clips past the video's end and
-  silent videos longer than 10 s without any audio as a hint.
+  silent videos longer than 10 s without any audio as a hint. With them come the motion
+  checker's findings (motion/checker.md), among them the smoothness pair (B7, 2026-12-02):
+  `motion_jump`, an element that jumps in place, size or opacity within one frame with no
+  cut or deliberate snap (a stepped easing), and `motion_still`, the dead zone where nothing
+  moves outside a marked breath or the end hold; `design_check` reports both as warnings,
+  and no new UI shows them.
 
 - **As built** (`agent/video-ops.ts`, `video-audio.ts`, `design-ops.ts` `DesignOpGroup`;
   `packages/cli/src/formats/design-video.ts`, `design-audio.ts`):

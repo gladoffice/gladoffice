@@ -818,3 +818,98 @@ describe('subjects, turns and type (Remotion study)', () => {
     expect(run(doc([crossing])).measures.moves).toMatchObject({ travel: 4, crossing: 1 })
   })
 })
+
+describe('jumps', () => {
+  /** a scene of 2 s whose one shape plays `anim` */
+  const scene = (anim: ElementAnimation): Scene => ({
+    advanceAfter: 2000,
+    elements: [shape('a', 100, [anim])],
+  })
+  /** a change of `field` from `from` to `to` within 10 ms at 1 s, held either side (a hold key) */
+  const snapOf = (field: string, from: number, to: number) =>
+    kf(
+      [
+        { offset: 0, [field]: from },
+        { offset: 0.5, [field]: from },
+        { offset: 0.505, [field]: to },
+        { offset: 1, [field]: to },
+      ],
+      0,
+      2000,
+    )
+  /** a step easing `field` to `to` by 400 ms, then one at 1 s that starts again from `from` */
+  const restart = (field: string, from: number, to: number, easing?: string): Scene => ({
+    advanceAfter: 2000,
+    elements: [
+      shape('a', 100, [
+        kf(
+          [
+            { offset: 0, [field]: from },
+            { offset: 1, [field]: to },
+          ],
+          0,
+          400,
+          0,
+        ),
+        {
+          ...kf(
+            [
+              { offset: 0, [field]: from },
+              { offset: 1, [field]: from },
+            ],
+            1000,
+            900,
+            1,
+          ),
+          ...(easing ? { easing } : {}),
+        } as ElementAnimation,
+      ]),
+    ],
+  })
+
+  it('a step starting away from where its element stands warns as a jump', () => {
+    const found = of(doc([restart('x', 0, 400), endCard()]), 'jump')
+    expect(found).toHaveLength(1)
+    expect(found[0]).toMatchObject({ level: 'warn', scene: 0, ids: ['a'] })
+    expect(found[0]!.at).toBeGreaterThanOrEqual(990)
+    expect(found[0]!.at).toBeLessThanOrEqual(1040)
+  })
+
+  it('the same move eased over its run is not a jump, nor is an element appearing at its time', () => {
+    const glide = kf(
+      [
+        { offset: 0, x: 0 },
+        { offset: 1, x: 400 },
+      ],
+      0,
+      600,
+    )
+    expect(of(doc([scene(glide), endCard()]), 'jump')).toEqual([])
+    const late = { ...shape('b', 600), time: { start: 1000 } } as CanvasElement
+    const appear: Scene = { advanceAfter: 2000, elements: [mover('a', 0, 2000), late] }
+    expect(of(doc([appear, endCard()]), 'jump')).toEqual([])
+  })
+
+  it('a snap written in a step’s keyframes, or a stepped easing at a seam, is not a jump', () => {
+    expect(of(doc([scene(snapOf('x', 0, 400)), endCard()]), 'jump')).toEqual([])
+    expect(of(doc([restart('x', 0, 400, 'steps(1)'), endCard()]), 'jump')).toEqual([])
+    const stepped = { ...snapOf('x', 0, 400), easing: 'steps(2)' } as ElementAnimation
+    expect(of(doc([scene(stepped), endCard()]), 'jump')).toEqual([])
+    const stairs = kf(
+      [
+        { offset: 0, x: 0 },
+        { offset: 1, x: 800 },
+      ],
+      0,
+      2000,
+    )
+    expect(
+      of(doc([scene({ ...stairs, easing: 'steps(4)' } as ElementAnimation), endCard()]), 'jump'),
+    ).toEqual([])
+  })
+
+  it('a sudden change of opacity or size at a seam warns as a jump', () => {
+    expect(of(doc([restart('opacity', 1, 0.4), endCard()]), 'jump')).toHaveLength(1)
+    expect(of(doc([restart('scale', 1, 1.5), endCard()]), 'jump')).toHaveLength(1)
+  })
+})
