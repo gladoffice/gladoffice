@@ -361,6 +361,26 @@ Searching). Fonts and icons are not in it yet.
   (89 %; every piece; the measure also counts the music library's camelCase instrument ids, which the search
   reads by their English labels instead).
 
+## 10. Search order (owner decision, 2026-11-27)
+
+A search lists first the items its query names: the shared ranking's name tiers
+(`@gladoffice/i18n/search-rank`, the one ranking of command search; command-search.md,
+Ranking) reorder the library's own results, and never add or drop one.
+
+1. An item whose name, in any language it has one, is the query (case, diacritics,
+   punctuation and spacing aside) comes first; then names that start with the query, names
+   with a word starting each query word, and names holding each query word; then the
+   library's other results. Each group keeps the library's own relevance order.
+2. Function words (the shared stop-word lists: "the", "a", "an", "of", "and" and their
+   equivalents in the interface language and English) are never required words, but they
+   count for the whole name and the prefix.
+
+Where it applies: the templates (editors/design.md, Templates › Names first), in every view
+that searches them. The image library (IMAGES.md §12), the SVG asset library, the sound
+effects library, the music library (which already ranks names first by its own rule,
+music-library.md), the 3D model and scene libraries, icons and fonts keep their own order
+until their specs take this rule up.
+
 ## Acceptance (test names)
 
 Shell (`apps/web/tests/libraries.test.ts`): `each library's address round-trips its category,

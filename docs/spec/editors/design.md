@@ -259,6 +259,24 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     asset manifest records: "illustrated" only for illustrations, "photo" only for
     photographs, "with images" for any artwork, and "photo frames" for empty frames
     the user fills. A photograph never makes a template "illustrated".
+  - **Names first** (owner, 2026-11-27: "The Lantern Below" listed 362 templates with that
+    template buried among them). The search finds the same templates as before; only their
+    order changes. A template whose name, in any language, is the query (case, diacritics,
+    punctuation and spacing aside) comes first; then those whose name starts with the query,
+    those whose name has a word starting with each query word, and those whose name holds
+    each one; then every other template the search found. Each group keeps the search's own
+    order, and a template's best name decides its group (its name and its name in each
+    language of `i18n`). Function words ("the", "a", "of" and their equivalents in the
+    interface language and English) are never required words, but they count for the whole
+    name and the prefix. The groups are the name tiers of the shared search ranking
+    (`@gladoffice/i18n/search-rank`; libraries.md, 10, Search order), applied by
+    `searchCatalog` to the search's ranked ids (`namesFirst`), so the gallery's All view,
+    a category, the Templates panel, the agent and the CLI all list them so. A template
+    the query names by id still comes before them. Acceptance: `a template named by the
+query comes first, then names holding the phrase`, `a name matches without its function
+words required`, `names first changes only the order` (`packages/artboard/src/gallery/catalogSearch.test.ts`),
+    `"The Lantern Below" lists its template first` and `a name in another language comes
+first` (`packages/templates/src/search.multilingual.test.ts`).
   - A query matches every word it names, function words aside. When no template does,
     results missing any one word are shown: the results missing each word take turns,
     starting with those that keep a category the query names, so "flyer for a bakery"

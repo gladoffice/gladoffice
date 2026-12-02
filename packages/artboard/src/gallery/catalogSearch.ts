@@ -2,7 +2,9 @@
 import type { CategoryEntry, TemplateCatalog, TemplateLibrary } from '../host/catalog-types'
 import { trackCategories } from '../i18n/template-names'
 import { LATIN_LANGS, isLatin, lexiconBuckets, queryLangs, type Lexicon } from '../search/expand'
+import { namesFirst } from '../search/names-first'
 import { arrivingTemplateSearch, type TemplateSearch } from '../search/templateSearch'
+import type { TemplateMeta } from '../types'
 
 /**
  * Catalogue counts set display order; stable sorting keeps the previous order for ties. A
@@ -59,7 +61,10 @@ export async function loadCatalog(
   return library.index.flatMap(({ id }) => (byId.has(id) ? [byId.get(id)!] : []))
 }
 
-type CatalogEngine = ReturnType<typeof arrivingTemplateSearch>
+type CatalogEngine = ReturnType<typeof arrivingTemplateSearch> & {
+  /** a template of the scope's catalogue, by id */
+  metaOf: (id: string) => TemplateMeta | undefined
+}
 const engines = new WeakMap<TemplateCatalog, Map<string, Promise<CatalogEngine>>>()
 
 /**
@@ -91,7 +96,9 @@ function catalogEngine(library: TemplateCatalog, categories: string[]): Promise<
       if (scopes!.get(key) === engine) scopes!.delete(key)
     }
     engine = loadCatalog(library, categories).then((index) => {
-      const search = arrivingTemplateSearch(index, sources)
+      let byId: Map<string, TemplateMeta> | undefined
+      const metaOf = (id: string) => (byId ??= new Map(index.map((m) => [m.id, m]))).get(id)
+      const search = Object.assign(arrivingTemplateSearch(index, sources), { metaOf })
       void search.loaded.catch(drop)
       return search
     })
@@ -187,6 +194,8 @@ function idMatches(query: string, ids: string[]): string[] {
  * Latin-script language (a word typed in another language than the UI's). Only buckets needed by the query are loaded. A library without a lexicon
  * loader searches its supplied resources as they are. The templates the query names by id
  * come first (`idMatches`); a query of one word that names some is answered from the index alone.
+ * Then the templates whose name the query is or holds (`namesFirst`; docs/spec/editors/design.md,
+ * Templates › Names first), then the rest, in the search's order.
  */
 export async function searchCatalog(
   library: TemplateCatalog,
@@ -200,7 +209,7 @@ export async function searchCatalog(
     library.index.flatMap(({ id, category }) => (scope.has(category) ? [id] : [])),
   )
   if (named.length && !/\s/.test(query.trim())) return named
-  const pending: Promise<TemplateSearch> = catalogEngine(library, categories)
+  const pending = catalogEngine(library, categories)
   const withNamed = (ids: string[]) => (named.length ? [...new Set([...named, ...ids])] : ids)
   const expanded = library.loadLexicon
     ? addLexicons(library, pending, queryLangs(query, lang), query)
@@ -208,5 +217,6 @@ export async function searchCatalog(
   const [engine] = await Promise.all([expanded, pending.then((engine) => engine.prepare(query))])
   if (library.loadLexicon && engine.unknownWords(query).some(isLatin))
     await addLexicons(library, pending, LATIN_LANGS, query)
-  return withNamed(engine.search(query))
+  const { metaOf } = await pending
+  return withNamed(namesFirst(engine.search(query), query, lang, metaOf))
 }

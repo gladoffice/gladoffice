@@ -15,6 +15,7 @@ import {
   lazyTemplateSearch,
   type SearchResources,
 } from '@gladoffice/artboard/search/templateSearch'
+import { namesFirst } from '@gladoffice/artboard/search/names-first'
 import { CATEGORY_SYNONYMS } from './category-synonyms'
 import { readAliases, readStyleNames } from '../scripts/style-names.mjs'
 import { readOccasionNames } from '../scripts/occasion-names.mjs'
@@ -40,6 +41,26 @@ const mostlyCategory = (q: string, cat: string) =>
   ).toBeGreaterThanOrEqual(7)
 
 describe('search in any language (real catalog)', () => {
+  // docs/spec/editors/design.md, Templates › Names first (owner report, 2026-11-27: the
+  // template was buried among 362 results); searchCatalog applies `namesFirst` to the ranks
+  const lantern = 'presentation-the-lantern-below-g35380'
+  const named = (q: string, lang = 'en') => {
+    const found = engine.search(q)
+    const ids = namesFirst(found, q, lang, (id) => byId.get(id))
+    expect([...ids].sort(), q).toEqual([...found].sort())
+    return ids
+  }
+
+  it('"The Lantern Below" lists its template first', () => {
+    for (const q of ['The Lantern Below', 'the lantern below', 'Lantern Below', 'LANTERN  below'])
+      expect(named(q)[0], q).toBe(lantern)
+  })
+
+  it('a name in another language comes first', () => {
+    expect(named('La lanterne des profondeurs', 'fr')[0]).toBe(lantern)
+    expect(named('地底的灯笼', 'zh')[0]).toBe(lantern)
+  })
+
   it('finds birthday designs in many languages', () => {
     for (const q of [
       'birthday',

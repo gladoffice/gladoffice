@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // One simple, predictable ranking for every search over named things: command search in
-// every editor, and the template and library searches (docs/spec/command-search.md, Ranking).
+// every editor, the fly-through's places, and the name tiers that put the templates a query
+// names first (docs/spec/command-search.md, Ranking; docs/spec/libraries.md, 10, Search order).
 // Matching ignores case and diacritics. Tiers, best first:
 //   1. exact: the name, then one of the other texts (aliases, the English name), is the query
 //   2. prefix: the name starts with the query

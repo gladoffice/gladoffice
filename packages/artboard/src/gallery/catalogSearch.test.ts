@@ -286,6 +286,63 @@ describe('searchCatalog', () => {
   })
 })
 
+// docs/spec/editors/design.md, Templates › Names first
+describe('names first', () => {
+  const rows: TemplateMeta[] = (
+    [
+      ['deck', 'Lantern Festival Below Deck', ['lantern', 'below', 'lantern', 'below']],
+      ['sequel', 'The Lantern Below: Second Dive', ['story']],
+      ['exact', 'The Lantern Below', ['story']],
+      ['tags', 'Harbour Night', ['lantern', 'below', 'lantern']],
+      ['one', 'Lantern Walk', ['lantern']],
+      ['french', 'Harbour Story', ['lantern', 'below'], { fr: { name: 'La lanterne du port' } }],
+    ] as const
+  ).map(([id, name, tags, i18n]) => ({
+    ...meta,
+    id,
+    name,
+    category: 'presentation',
+    tags: [...tags],
+    ...(i18n ? { i18n } : {}),
+  }))
+  // with search data, as every real library has: its query expansion drops function words
+  const libraryOf = (): TemplateLibrary => ({
+    index: rows,
+    loadCategory: async () => rows,
+    loadSearchResources: async () => ({ categoryTerms: { presentation: ['slides'] } }),
+    load: vi.fn(),
+  })
+
+  it('a template named by the query comes first, then names holding the phrase', async () => {
+    const library = libraryOf()
+    const ids = await searchCatalog(library, 'The Lantern  BELOW', 'en')
+    expect(ids.slice(0, 2)).toEqual(['exact', 'sequel'])
+    // then the names with a word starting each query word, before the tag matches
+    expect(ids[2]).toBe('deck')
+    expect(ids.indexOf('tags')).toBeGreaterThan(2)
+  })
+
+  it('a name matches without its function words required', async () => {
+    const library = libraryOf()
+    // "the" is no required word: the names holding both words come before a tag match
+    const ids = await searchCatalog(library, 'lantern below', 'en')
+    expect(new Set(ids.slice(0, 3))).toEqual(new Set(['exact', 'sequel', 'deck']))
+    expect(ids.indexOf('tags')).toBeGreaterThan(2)
+    expect((await searchCatalog(library, 'the lantern below deck', 'en'))[0]).toBe('deck')
+    // a name in another language counts, its function words ("du") aside
+    expect((await searchCatalog(library, 'lanterne port', 'fr'))[0]).toBe('french')
+  })
+
+  it('names first changes only the order', async () => {
+    const library = libraryOf()
+    const engine = await getCatalogSearch(library)
+    for (const query of ['The Lantern Below', 'lantern', 'below deck', 'harbour', 'zzqx']) {
+      const ids = await searchCatalog(library, query, 'en')
+      expect([...ids].sort(), query).toEqual([...engine.search(query)].sort())
+    }
+  })
+})
+
 it("a search fetches each category's index file and no text", async () => {
   const rows = [meta, { ...meta, id: 'b', category: 'poster' }, { ...meta, id: 'c' }]
   const loadSearchResources = vi.fn(async () => {
