@@ -107,6 +107,12 @@ impl Grants {
         granted_paths::inside(path, &self.private.lock().unwrap())
     }
 
+    /// Whether one of the app's own folders is inside `path` (or is it).
+    fn holds_private(&self, path: &str) -> bool {
+        let folder = [PathBuf::from(path)];
+        self.private.lock().unwrap().iter().any(|own| granted_paths::inside(&own.to_string_lossy(), &folder))
+    }
+
     fn grant(&self, paths: &[String]) {
         self.grant_all(paths.iter().map(String::as_str), []);
     }

@@ -99,12 +99,15 @@ impl GitStore for Unavailable {
 
 /// The versions the dialog lists at most (docs/spec/git-folder.md, Version history).
 pub const LOG_LIMIT: usize = 200;
+/// The files a package holds at most (docs/spec/quality.md, Malformed files).
+pub const MAX_ENTRIES: usize = 20_000;
 
 /// The folders turned on, kept in the app's config folder.
 pub struct GitFolders {
     folders: Mutex<Vec<String>>,
     file: Option<PathBuf>,
     store: Box<dyn GitStore>,
+    serial: Mutex<()>,
 }
 
 impl GitFolders {
@@ -114,20 +117,21 @@ impl GitFolders {
             .and_then(|file| std::fs::read(file).ok())
             .and_then(|bytes| serde_json::from_slice::<Vec<String>>(&bytes).ok())
             .unwrap_or_default();
-        Self { folders: Mutex::new(folders), file, store }
+        Self { folders: Mutex::new(folders), file, store, serial: Mutex::new(()) }
     }
 
     pub fn folders(&self) -> Vec<String> {
         self.folders.lock().unwrap().clone()
     }
 
-    /// The folder turned on that holds `path`, if any.
+    /// The folder turned on that holds `path`, if any, both compared resolved: a document
+    /// reached through a folder link belongs to the folder it is really in.
     pub fn folder_of(&self, path: &str) -> Option<String> {
         self.folders
             .lock()
             .unwrap()
             .iter()
-            .find(|folder| granted_paths::inside(path, &[PathBuf::from(folder.as_str())]))
+            .find(|folder| granted_paths::inside_resolved(path, Path::new(folder.as_str())))
             .cloned()
     }
 
@@ -135,7 +139,7 @@ impl GitFolders {
     pub fn enable(&self, folder: &str, document: &str) -> Result<String, String> {
         // the folder holds the document, and is never the document folder itself (or in it),
         // which cannot be its own history: refused before anything is made
-        if !granted_paths::inside(document, &[PathBuf::from(folder)])
+        if !granted_paths::inside_resolved(document, Path::new(folder))
             || granted_paths::inside(folder, &[PathBuf::from(document)])
         {
             return Err("The folder does not hold the document.".into());
@@ -179,6 +183,11 @@ impl GitFolders {
         self.store.as_ref()
     }
 
+    /// Held while a command reads or writes history: one at a time, in the order they came.
+    pub fn one_at_a_time(&self) -> std::sync::MutexGuard<'_, ()> {
+        self.serial.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
     /// Clear all data: no folder is turned on any more; the repositories stay.
     pub fn forget(&self) {
         self.folders.lock().unwrap().clear();
@@ -188,9 +197,18 @@ impl GitFolders {
     }
 }
 
-/// A document the user opened or saved with the app: a granted file or a path in a granted folder.
-fn granted(grants: &Grants, path: &str) -> Result<(), String> {
-    grants.check(path).or_else(|_| grants.check_folder(path))
+/// A document the user opened or saved with the app: a granted file or a path in a granted
+/// folder; a folder only when it is a document folder, and never one that holds the app's
+/// own folders, which a commit would copy into git.
+fn document_granted(grants: &Grants, path: &str) -> Result<(), String> {
+    grants.check(path).or_else(|_| grants.check_folder(path))?;
+    if Path::new(path).is_dir() && !crate::launch_files::is_document_folder(Path::new(path)) {
+        return Err("Only a document keeps history here, not another folder.".into());
+    }
+    if grants.holds_private(path) {
+        return Err("GladOffice keeps no history of its own settings.".into());
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -200,14 +218,15 @@ pub fn git_folders(git: State<'_, GitFolders>) -> Vec<String> {
 
 /// Turn history on for `folder`, picked with the folder dialog, which must hold `document`.
 #[tauri::command]
-pub fn git_folder_enable(
+pub async fn git_folder_enable(
     grants: State<'_, Grants>,
     git: State<'_, GitFolders>,
     folder: String,
     document: String,
 ) -> Result<String, String> {
     grants.check_folder(&folder)?;
-    granted(&grants, &document)?;
+    document_granted(&grants, &document)?;
+    let _one = git.one_at_a_time();
     git.enable(&folder, &document)
 }
 
@@ -218,7 +237,7 @@ pub fn git_folder_disable(
     git: State<'_, GitFolders>,
     path: String,
 ) -> Result<Option<String>, String> {
-    granted(&grants, &path)?;
+    document_granted(&grants, &path)?;
     git.disable(&path)
 }
 
@@ -244,6 +263,10 @@ fn unframe(mut bytes: &[u8]) -> Result<Files, String> {
     }
     let mut files = Files::new();
     while !bytes.is_empty() {
+        // refused while it is read: a body of tiny entries never fills memory first
+        if files.len() >= MAX_ENTRIES {
+            return Err("The document is too large to keep its history.".into());
+        }
         let length = size(&mut bytes)?;
         let name = String::from_utf8(take(&mut bytes, length)?.to_vec()).map_err(|e| e.to_string())?;
         let length = size(&mut bytes)?;
@@ -268,69 +291,83 @@ fn files_of(request: &tauri::ipc::Request<'_>) -> Result<Option<Files>, String> 
     }
 }
 
+// The commands that read or write history are async: they run off the main thread, so a long
+// walk (Version history in a busy repository) never freezes the window; `one_at_a_time` keeps
+// them in order, as they were on the main thread.
+
 /// What a save's files (the body) change against the last version; the path is a header.
 #[tauri::command]
-pub fn git_changes(
+pub async fn git_changes(
     grants: State<'_, Grants>,
     git: State<'_, GitFolders>,
     request: tauri::ipc::Request<'_>,
 ) -> Result<Vec<String>, String> {
     let path = header(&request, "path")?;
-    granted(&grants, &path)?;
+    document_granted(&grants, &path)?;
+    let _one = git.one_at_a_time();
     git.store().changes(&git.document(&path)?, &files_of(&request)?.unwrap_or_default())
 }
 
 /// Commit the document: the bytes its save produced (the body, framed), or what is on disk
 /// (an empty body: turning on); the path and message are percent-encoded headers.
 #[tauri::command]
-pub fn git_commit(
+pub async fn git_commit(
     grants: State<'_, Grants>,
     git: State<'_, GitFolders>,
     request: tauri::ipc::Request<'_>,
 ) -> Result<Option<String>, String> {
     let (path, message) = (header(&request, "path")?, header(&request, "message")?);
-    granted(&grants, &path)?;
+    document_granted(&grants, &path)?;
+    let _one = git.one_at_a_time();
     git.store().commit(&git.document(&path)?, &message, files_of(&request)?.as_ref())
 }
 
 #[tauri::command]
-pub fn git_log(grants: State<'_, Grants>, git: State<'_, GitFolders>, path: String) -> Result<Vec<Version>, String> {
-    granted(&grants, &path)?;
+pub async fn git_log(
+    grants: State<'_, Grants>,
+    git: State<'_, GitFolders>,
+    path: String,
+) -> Result<Vec<Version>, String> {
+    document_granted(&grants, &path)?;
+    let _one = git.one_at_a_time();
     git.store().log(&git.document(&path)?, LOG_LIMIT)
 }
 
 #[tauri::command]
-pub fn git_read(
+pub async fn git_read(
     grants: State<'_, Grants>,
     git: State<'_, GitFolders>,
     path: String,
     version: String,
     entries: Option<Vec<String>>,
 ) -> Result<Response, String> {
-    granted(&grants, &path)?;
+    document_granted(&grants, &path)?;
+    let _one = git.one_at_a_time();
     Ok(Response::new(git.store().read(&git.document(&path)?, &version, entries.as_deref())?))
 }
 
 #[tauri::command]
-pub fn git_compare(
+pub async fn git_compare(
     grants: State<'_, Grants>,
     git: State<'_, GitFolders>,
     path: String,
     version: String,
 ) -> Result<Comparison, String> {
-    granted(&grants, &path)?;
+    document_granted(&grants, &path)?;
+    let _one = git.one_at_a_time();
     git.store().compare(&git.document(&path)?, &version)
 }
 
 #[tauri::command]
-pub fn git_set_note(
+pub async fn git_set_note(
     grants: State<'_, Grants>,
     git: State<'_, GitFolders>,
     path: String,
     version: String,
     note: String,
 ) -> Result<(), String> {
-    granted(&grants, &path)?;
+    document_granted(&grants, &path)?;
+    let _one = git.one_at_a_time();
     git.store().set_note(&git.document(&path)?, &version, note.trim())
 }
 
@@ -378,6 +415,62 @@ mod tests {
         assert_eq!(unframe(&body).unwrap(), vec![(String::new(), b"<svg/>".to_vec()), ("a/b".into(), b"x".to_vec())]);
         assert!(unframe(&body[..body.len() - 1]).is_err());
         assert!(unframe(&body[..2]).is_err());
+    }
+
+    #[test]
+    fn a_save_of_more_files_than_a_package_holds_is_refused_while_it_is_read() {
+        let mut body = Vec::new();
+        for _ in 0..=MAX_ENTRIES {
+            body.extend(0u32.to_le_bytes());
+            body.extend(0u32.to_le_bytes());
+        }
+        assert!(unframe(&body).is_err());
+        assert_eq!(unframe(&body[..8]).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn only_a_document_file_or_folder_keeps_history_and_never_one_holding_the_apps_own() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-git-documents-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let private = dir.join(".config/gladoffice");
+        std::fs::create_dir_all(&private).unwrap();
+        std::fs::create_dir_all(dir.join("plain")).unwrap();
+        std::fs::create_dir_all(dir.join("report.gladdoc")).unwrap();
+        std::fs::write(dir.join("report.gladdoc/mimetype"), "application/vnd.gladoffice.document+zip").unwrap();
+        std::fs::write(dir.join("notes.txt"), "x").unwrap();
+        // a document folder that holds one of the app's own folders
+        let held = dir.join("held.gladdoc");
+        std::fs::create_dir_all(held.join("own")).unwrap();
+        std::fs::write(held.join("mimetype"), "application/vnd.gladoffice.document+zip").unwrap();
+        let grants = Grants::default();
+        grants.protect(vec![private.clone(), held.join("own")]);
+        grants.grant_folder(&dir.to_string_lossy());
+        let path = |name: &str| dir.join(name).to_string_lossy().into_owned();
+        assert!(document_granted(&grants, &path("report.gladdoc")).is_ok());
+        assert!(document_granted(&grants, &path("notes.txt")).is_ok());
+        assert!(document_granted(&grants, &path("plain")).is_err(), "an ordinary folder");
+        assert!(document_granted(&grants, &path(".config")).is_err(), "it holds the app's own folder");
+        assert!(document_granted(&grants, &path("held.gladdoc")).is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_document_reached_through_a_folder_link_belongs_to_the_folder_it_is_in() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-git-linked-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("project")).unwrap();
+        std::fs::create_dir_all(dir.join("other")).unwrap();
+        std::os::unix::fs::symlink(dir.join("other"), dir.join("project/other")).unwrap();
+        let folders = GitFolders::new(None, Box::new(NoGit));
+        let project = dir.join("project").to_string_lossy().into_owned();
+        let own = dir.join("project/report.gladdoc").to_string_lossy().into_owned();
+        folders.enable(&project, &own).unwrap();
+        let through = dir.join("project/other/report.gladdoc").to_string_lossy().into_owned();
+        assert_eq!(folders.folder_of(&own).as_deref(), Some(project.as_str()));
+        assert_eq!(folders.folder_of(&through), None, "it is in `other`, which keeps no history");
+        assert!(folders.enable(&project, &through).is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

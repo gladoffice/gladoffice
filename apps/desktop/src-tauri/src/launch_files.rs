@@ -77,7 +77,7 @@ pub fn openable_files<I: IntoIterator<Item = PathBuf>>(paths: I) -> Vec<Opened> 
 
 /// A folder named like a package format that holds the `mimetype` file every folder form
 /// has, so a plain folder that only has the name is never granted.
-fn is_document_folder(path: &Path) -> bool {
+pub(crate) fn is_document_folder(path: &Path) -> bool {
     path.join("mimetype").is_file()
         && path
             .extension()

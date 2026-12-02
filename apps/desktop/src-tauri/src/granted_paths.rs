@@ -48,6 +48,15 @@ pub fn inside(path: &str, dirs: &[PathBuf]) -> bool {
     forms.iter().any(|form| roots.iter().any(|root| starts_with(form, root, FOLD)))
 }
 
+/// Whether `path` is `dir` or inside it, both resolved (symbolic links and dot segments): a
+/// path reached through a link inside `dir` that leads out of it is not.
+pub fn inside_resolved(path: &str, dir: &Path) -> bool {
+    match (resolve(Path::new(path)), std::fs::canonicalize(dir)) {
+        (Some(path), Ok(dir)) => starts_with(&path, &dir, FOLD),
+        _ => false,
+    }
+}
+
 /// Where file names are case-insensitive by default; a volume may still be case-sensitive.
 const FOLD: bool = cfg!(any(windows, target_os = "macos"));
 
