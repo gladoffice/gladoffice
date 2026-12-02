@@ -527,6 +527,15 @@ pub fn window_state_flags() -> tauri_plugin_window_state::StateFlags {
 pub fn run() {
     #[cfg(target_os = "linux")]
     enable_shared_memory();
+    // a name that is not UTF-8 would make the single-instance hand-over panic: start again
+    // without it (launch_files.rs, utf8_relaunch)
+    #[cfg(desktop)]
+    if let Some(args) = launch_files::utf8_relaunch(std::env::args_os()) {
+        let again = std::env::current_exe().and_then(|exe| std::process::Command::new(exe).args(args).spawn());
+        if again.is_ok() {
+            std::process::exit(0);
+        }
+    }
     let builder = tauri::Builder::default()
         .manage(LaunchFiles::default())
         .manage(Grants::default())

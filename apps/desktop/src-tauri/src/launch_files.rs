@@ -33,6 +33,14 @@ where
     )
 }
 
+/// The arguments to start again with when some are not UTF-8 (those left out), or None when
+/// all are: the single-instance plugin hands a second launch's arguments over with
+/// `std::env::args`, which panics on such a name, so the other documents would never arrive.
+pub fn utf8_relaunch<I: IntoIterator<Item = std::ffi::OsString>>(args: I) -> Option<Vec<String>> {
+    let (kept, dropped): (Vec<_>, Vec<_>) = args.into_iter().skip(1).map(|arg| arg.into_string()).partition(Result::is_ok);
+    (!dropped.is_empty()).then(|| kept.into_iter().flatten().collect())
+}
+
 /// A path with `..` in it, its folder resolved and its own name kept (a link not followed):
 /// `drafts/../Report.gladdoc` names `Report.gladdoc`, so it is one document, not two.
 fn without_parent_segments(path: PathBuf) -> PathBuf {
@@ -349,7 +357,13 @@ mod tests {
         std::fs::create_dir(scratch.0.join("drafts")).unwrap();
         scratch.folder("Report.gladdoc");
         let args = ["gladoffice", "drafts/../Report.gladdoc"];
-        let expected = std::fs::canonicalize(&scratch.0).unwrap().join("Report.gladdoc");
+        let canonical = std::fs::canonicalize(&scratch.0).unwrap();
+        // Windows answers with its `\\?\` long form, which a drive path is given without
+        let canonical = match canonical.to_str().and_then(|text| text.strip_prefix(r"\\?\")) {
+            Some(rest) if cfg!(windows) && !rest.starts_with("UNC\\") => PathBuf::from(rest),
+            _ => canonical,
+        };
+        let expected = canonical.join("Report.gladdoc");
         assert_eq!(
             openable_paths(args, &scratch.0),
             vec![folder(&expected.to_string_lossy())]
@@ -366,6 +380,16 @@ mod tests {
         std::fs::write(scratch.0.join(&odd), b"x").unwrap();
         let args = vec!["gladoffice".into(), odd, std::ffi::OsString::from(&docx)];
         assert_eq!(openable_paths(args, &scratch.0), files_of(vec![docx]));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_second_launch_with_a_name_that_is_not_utf8_starts_again_without_it() {
+        use std::os::unix::ffi::OsStringExt;
+        let odd = std::ffi::OsString::from_vec(b"r\xffport.docx".to_vec());
+        let args = vec!["gladoffice".into(), odd, "report.docx".into(), "--flag".into()];
+        assert_eq!(utf8_relaunch(args), Some(vec!["report.docx".to_string(), "--flag".to_string()]));
+        assert_eq!(utf8_relaunch(vec!["gladoffice".into(), "report.docx".into()]), None);
     }
 
     #[test]

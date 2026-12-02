@@ -25,7 +25,8 @@ instead of being silently discarded by a separate association whitelist.
 
 `read_file` and `write_file` refuse every other path. A path matches when it
 resolves now to a granted file (`..`, symbolic links), or names a granted file's own
-name in the folder it resolves to (a link a save replaced with a file); a symbolic link to
+name in the folder it resolves to while that name is not a link (a link a save replaced
+with a file; a granted file that has since become a link names what it leads to); a symbolic link to
 another file does not match, and neither does a path whose folder link has since been
 pointed at another folder: the same path string then names another document (retro
 review, 2026-12-02). Writing a granted path keeps it granted, so in-place save works after
@@ -53,7 +54,9 @@ received them, so `gladoffice report.docx` typed in another directory opens that
 directory's file. An argument with `..` in it names the file in its resolved folder, so
 `drafts/../Report.gladdoc` and `Report.gladdoc` are one document, never two tabs. The
 arguments are read as the system gives them: a name that is not UTF-8 is skipped, never a
-crash. Files arriving before the page has asked for them wait in a
+crash. The single-instance plugin hands a second launch's arguments to the running app with
+`std::env::args`, which panics on such a name, so a launch with one starts itself again
+without it before the plugin runs, and the other documents still arrive. Files arriving before the page has asked for them wait in a
 queue; the page drains it once after registering its listener. After that, each
 delivery is an `open-files` event only. A page load starts queueing again, so a
 reload never reopens earlier files and the queue never grows without bound.
@@ -74,6 +77,8 @@ connector sidecar before launch-file handling and opens no window
 - `files opened together save the granted list once`
 - `a launch argument with parent segments names the folder as it is`
 - `a launch argument that is not utf8 is skipped without a panic`
+- `a second launch with a name that is not utf8 starts again without it`
+- `a file grant does not follow the file once it became a link elsewhere`
 - `relative launch arguments resolve against the sending instance's directory`
 - `files_the_system_opens_keep_only_existing_files`
 - `system_and_launch_files_deliver_code_and_extensionless_text`

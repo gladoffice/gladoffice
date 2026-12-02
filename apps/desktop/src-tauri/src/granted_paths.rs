@@ -151,8 +151,12 @@ impl GrantedPaths {
         if !given.is_absolute() {
             return false;
         }
+        // the path in its resolved folder counts only while it is not a link: a granted file
+        // that became a link names what the link leads to
+        let link = std::fs::symlink_metadata(given).map(|meta| meta.file_type().is_symlink()).unwrap_or(false);
+        let in_folder = if link { None } else { resolve_folder(given) };
         self.in_folder(given)
-            || [resolve(given), resolve_folder(given)]
+            || [resolve(given), in_folder]
                 .into_iter()
                 .flatten()
                 .filter_map(|p| p.into_os_string().into_string().ok())
@@ -362,6 +366,25 @@ mod tests {
         assert!(granted.allows(&scratch.path("a/report.docx")));
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn a_file_grant_does_not_follow_the_file_once_it_became_a_link_elsewhere() {
+        let scratch = Scratch::new();
+        let report = scratch.file("report.docx");
+        let secret = scratch.file("secret.txt");
+        let mut granted = GrantedPaths::default();
+        granted.grant(&report);
+        std::fs::remove_file(&report).unwrap();
+        std::os::unix::fs::symlink(&secret, &report).unwrap();
+        assert!(!granted.allows(&report), "the granted name now leads to an ungranted file");
+        // a link to a granted file still counts
+        std::fs::remove_file(&report).unwrap();
+        let moved = scratch.file("moved.docx");
+        granted.grant(&moved);
+        std::os::unix::fs::symlink(&moved, &report).unwrap();
+        assert!(granted.allows(&report));
+    }
+
     #[test]
     fn a_folder_grant_folds_letter_case_only_for_the_same_folder_on_disk() {
         // a case-sensitive volume holds `Report.gladdoc` and `report.gladdoc` side by side
@@ -369,10 +392,15 @@ mod tests {
         let granted = scratch.0.join("Report.gladdoc");
         let sibling = scratch.0.join("report.gladdoc");
         std::fs::create_dir(&granted).unwrap();
-        std::fs::create_dir(&sibling).unwrap();
         assert!(starts_with(&granted.join("body.gdt"), &granted, true));
-        assert!(!starts_with(&sibling.join("body.gdt"), &granted, true));
-        assert!(!starts_with(&sibling.join("body.gdt"), &granted, false));
+        // a case-insensitive volume (Windows and macOS by default) cannot hold the sibling:
+        // there both names are the granted folder itself
+        if std::fs::create_dir(&sibling).is_ok() {
+            assert!(!starts_with(&sibling.join("body.gdt"), &granted, true));
+            assert!(!starts_with(&sibling.join("body.gdt"), &granted, false));
+        } else {
+            assert!(starts_with(&sibling.join("body.gdt"), &granted, true));
+        }
     }
 
     #[test]
