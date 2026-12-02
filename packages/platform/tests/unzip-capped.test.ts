@@ -16,6 +16,14 @@ function declaring(zip: Uint8Array, size: number): Uint8Array {
   return copy
 }
 
+test('a stored entry is capped by the bytes it copies, not only the size it declares', () => {
+  // fflate copies a stored entry's compressed length whatever it declares uncompressed
+  const zip = zipSync({ 'big.bin': new Uint8Array(64 * 1024) }, { level: 0 })
+  expect(() => unzipCapped(declaring(zip, 1), { entry: 1024, total: 4096, count: 8 })).toThrow(
+    /zip rejected/,
+  )
+})
+
 test('a small zip is read whole only within what its entries may declare', () => {
   const zip = zipSync({ 'a.json': strToU8('{"a":1}'), 'b/c.txt': strToU8('hello') })
   const files = unzipCapped(zip, { entry: 1024, total: 4096, count: 8 })
