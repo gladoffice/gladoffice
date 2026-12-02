@@ -370,7 +370,22 @@ class ViewState {
   /** the Keyboard shortcuts list is open: `?` or the zoom bar's button (editors.md,
    * Keyboard shortcuts button) */
   shortcutsOpen = $state(false)
+
+  /** View › Onion skin and Motion paths, Animate mode only (svg-bones.md, Onion skin and
+   * motion paths): off by default */
+  onionSkin = $state(false)
+  motionPaths = $state(false)
+  /** ghosts before and after the playhead, `step` frames apart */
+  onion = $state<OnionSettings>({ ...DEFAULT_ONION })
 }
+
+/** The onion skin's settings (svg-bones.md, Onion skin and motion paths). */
+export interface OnionSettings {
+  before: number
+  after: number
+  step: number
+}
+export const DEFAULT_ONION: Readonly<OnionSettings> = { before: 2, after: 2, step: 2 }
 
 class ToolState {
   active = $state<ToolName>('select')

@@ -53,6 +53,11 @@
   const pointer = coarsePointer()
   const coarse = $derived(pointer.current)
   const shownBones = $derived(editor.view.showBones ? editor.displayedBones : [])
+  // Animate mode's view aids, loaded on the first toggle (svg-bones.md, Onion skin and motion paths)
+  const animate = $derived(editor.mode.mode === 'animate')
+  const showOnion = $derived(animate && editor.view.onionSkin)
+  const showPaths = $derived(animate && editor.view.motionPaths)
+  const animOverlay = () => import('../../anim-overlay')
   const accentBoneIds = $derived.by(() => {
     const id = editor.selection.selectedBoneId
     if (!id) return []
@@ -281,6 +286,11 @@
         fill={project.background}
       />
       <g clip-path="url(#{clipId})">
+        {#if showOnion}
+          {#await animOverlay() then { OnionSkin }}
+            <OnionSkin width={project.width} height={project.height} />
+          {/await}
+        {/if}
         {#each project.rootIds as id (id)}
           <CanvasNode nodes={renderProject.nodes} {id} />
         {/each}
@@ -347,6 +357,11 @@
             </g>
           {/each}
         </g>
+      {/if}
+      {#if showPaths}
+        {#await animOverlay() then { MotionPaths }}
+          <MotionPaths {zoom} />
+        {/await}
       {/if}
       {#if interaction.marquee}
         <rect

@@ -685,6 +685,15 @@ export default {
   'bones.ikDrivenTrack':
     'Résolu par IK : cette piste de rotation est ignorée tant que la contrainte existe',
   'bones.showBones': 'Afficher les os',
+  'menu.view.onionSkin': 'Onion skin',
+  'menu.view.motionPaths': 'Motion paths',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Show or hide the onion skin (Animate mode)',
+  'onion.settings': 'Onion skin',
+  'onion.before': 'Before',
+  'onion.after': 'After',
+  'onion.every': 'Every',
+  'onion.frames': 'frames',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Mouvement',
   'bones.motionHint': 'Mouvement : animez le personnage à partir de la tête de lecture',

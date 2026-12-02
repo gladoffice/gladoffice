@@ -174,6 +174,26 @@ export function poseAt(project: BoneProject, timeMs: number | null, patch?: Pose
   return solveIk(project, pose)
 }
 
+/** sampled poses kept per document version (the project object; an edit makes a new one) */
+const POSES_PER_VERSION = 640
+const poseCache = new WeakMap<BoneProject, Map<number, Pose>>()
+
+/**
+ * `poseAt(project, timeMs)` cached per document version and time, for the views that sample
+ * many frames again and again (svg-bones.md, Onion skin and motion paths): scrubbing never
+ * solves the IK of a frame twice. The pose is shared: callers never change it.
+ */
+export function cachedPoseAt(project: BoneProject, timeMs: number): Pose {
+  let byTime = poseCache.get(project)
+  if (!byTime) poseCache.set(project, (byTime = new Map()))
+  const cached = byTime.get(timeMs)
+  if (cached) return cached
+  const pose = poseAt(project, timeMs)
+  if (byTime.size >= POSES_PER_VERSION) byTime.delete(byTime.keys().next().value!)
+  byTime.set(timeMs, pose)
+  return pose
+}
+
 function partMatrixWith(
   project: BoneProject,
   nodeId: NodeId,
@@ -216,12 +236,14 @@ export function partMatrices(
   project: BoneProject,
   timeMs: number | null,
   patch?: PosePatch,
+  /** the pose at `timeMs` when the caller has it already (`cachedPoseAt`) */
+  pose?: Pose,
 ): Map<NodeId, Matrix> {
   const result = new Map<NodeId, Matrix>()
   if (!project.bones) return result
   const attached = Object.values(project.nodes).filter((node) => node.boneId)
   if (attached.length === 0) return result
-  const now = boneWorldMatrices(project, poseAt(project, timeMs, patch))
+  const now = boneWorldMatrices(project, pose ?? poseAt(project, timeMs, patch))
   const setup = boneWorldMatrices(project, setupPose(project))
   for (const node of attached) {
     const matrix = partMatrixWith(project, node.id, now, setup)
