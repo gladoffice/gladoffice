@@ -484,8 +484,9 @@ The G01 through G08 imports added 211 drawings. The SVG-GR1 delivery replaced
 15 of those and added 81 previously rejected drawings with revised line weights.
 The SVG-GR2 delivery added 23 more previously rejected drawings and replaced 13
 earlier library drawings with thinner-line redraws. The SVG-H01 delivery added 40
-drawings of the H series. The library includes 315 drawings from the G series and 40
-from the H series and preserves the accepted SVGs byte for byte.
+drawings of the H series, and the SVG-H02v2 through SVG-H07v2 deliveries (line weights
+checked by the role of each line) added 254 more. The library includes 315 drawings
+from the G series and 294 from the H series and preserves the accepted SVGs byte for byte.
 
 The set styles (`humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape`; owner, 2026-11-21) are
 drawings from four CC0 1.0 illustration sets, re-cut and rigged for GladOffice by Dot (GPT-6.2
