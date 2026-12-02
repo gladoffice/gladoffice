@@ -312,6 +312,17 @@ describe('grouping', () => {
     expect(store().doc.pages[0].elements.map((e) => e.id)).toEqual([c.id, a.id, b.id])
   })
 
+  it('Honeycomb takes two elements', () => {
+    const a = createShape({ x: 0, y: 0, width: 80, height: 80 })
+    const b = createShape({ x: 200, y: 0, width: 80, height: 80 })
+    store().addElements([a, b])
+    store().select([a.id, b.id])
+    store().honeycombSelection()
+    const hive = store().doc.pages[0].elements[0] as GroupElement
+    expect(hive.honeycomb).toEqual({ columns: 2, gap: 8 })
+    expect(store().selection).toEqual([hive.id])
+  })
+
   it('group keeps page-space positions, ungroup restores them', () => {
     const a = createShape({ x: 100, y: 100, width: 50, height: 50 })
     const b = createShape({ x: 300, y: 200, width: 80, height: 40 })

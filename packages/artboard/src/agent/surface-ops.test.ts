@@ -717,6 +717,19 @@ const CASES: [string, unknown[], () => void][] = [
     },
   ],
   [
+    'arrange takes a row gap wider than 2,000 px',
+    [
+      {
+        op: 'arrange',
+        ids: ['a', 'b'],
+        layout: 'row',
+        box: { x: 0, y: 0, width: 4000, height: 100 },
+        gap: 2200,
+      },
+    ],
+    () => expect([el('a').width, el('b').x]).toEqual([900, 3100]),
+  ],
+  [
     'arrange a column without fitting keeps the sizes',
     [
       {

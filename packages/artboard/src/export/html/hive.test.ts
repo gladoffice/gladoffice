@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, GroupElement, Page } from '../../types'
 import { createDocument, createImage, createShape, createText } from '../../utils/factory'
-import { arrangeHoneycomb } from '../../utils/honeycomb'
+import { arrangeHoneycomb, HEX_RATIO } from '../../utils/honeycomb'
 import { buildHtmlFiles } from './bundle'
 
 const PNG =
@@ -105,5 +105,80 @@ describe('a hive in the CSS export (docs/spec/auto-layout.md, Honeycomb)', () =>
     const clip = doc.querySelector<HTMLElement>('[data-el-id="c0"] [data-image-clip]')!
     expect(clip.getAttribute('style')).toMatch(/mask:/)
     expect(clip.getAttribute('style')).not.toMatch(/clip-path:\s*path\(/)
+  })
+
+  it('a hidden cell keeps its place in the hive', () => {
+    const doc = hiveSite(6, 3)
+    const hive = doc.pages[0]!.elements.find((e) => e.id === 'hive') as GroupElement
+    hive.children[0]!.hidden = true
+    const page = new DOMParser().parseFromString(html(doc), 'text/html')
+    const grid = page.querySelector('.gl-hive')!
+    expect(grid).not.toBeNull()
+    // an empty slot stands for the hidden cell, so the visible ones keep their columns
+    expect(grid.children[0]!.classList.contains('gl-hive-gap')).toBe(true)
+    expect(grid.children[1]!.getAttribute('data-el-id')).toBe('c1')
+  })
+
+  it('a hive inside a hive lays out as a grid too', () => {
+    const doc = hiveSite(3, 3)
+    const page = doc.pages[0]! as Page
+    const more = [0, 1].map((i) =>
+      Object.assign(createShape({ x: 600 + i * 200, y: 900, width: 100, height: 100 }), {
+        id: `o${i}`,
+      }),
+    )
+    page.elements.push(...more)
+    arrangeHoneycomb(page, ['hive', 'o0', 'o1'], { columns: 3, gap: 12 }, 'outer')
+    const out = new DOMParser().parseFromString(html(doc), 'text/html')
+    expect(out.querySelectorAll('.gl-hive')).toHaveLength(2)
+  })
+
+  it('a hive of labels takes its cell size from their pitch, and staggers them by margin', () => {
+    const doc = createDocument({ name: 'Site', width: 1440, height: 800 })
+    doc.kind = 'site'
+    const page = doc.pages[0]! as Page
+    page.elements = [0, 1, 2].map((i) =>
+      Object.assign(createText({ text: 'Hi', x: i * 30, y: 0, width: 20, height: 20 }), {
+        id: `t${i}`,
+      }),
+    )
+    const box = { x: 0, y: 0, width: 500 }
+    arrangeHoneycomb(page, ['t0', 't1', 't2'], { columns: 3, gap: 0, box }, 'hive')!.layout = {
+      width: 'fixed',
+      height: 'ratio',
+    }
+    page.autoLayout = {
+      direction: 'column',
+      gap: 24,
+      padding: { t: 40, r: 120, b: 40, l: 120 },
+      align: 'start',
+      justify: 'start',
+    }
+    const out = html(doc)
+    const rule = (id: string) =>
+      out.match(
+        new RegExp(`\\[data-el-id="${id}"\\]\\{width:([\\d.]+)%!important;[^}]*margin:([\\d.-]+)%`),
+      )!
+    // cells are 200 px (500 px across three columns), a track 150 px: a label 20/150 of it
+    expect(Number(rule('t0')[1])).toBeCloseTo((20 / 150) * 100, 2)
+    // the second label sits half a row lower by its top margin, never by a translate of
+    // its own height
+    const top = (90 / 150) * 100
+    expect(Number(rule('t0')[2])).toBeCloseTo(top, 2)
+    expect(Number(rule('t1')[2])).toBeCloseTo(top + ((HEX_RATIO * 200) / 2 / 150) * 100, 2)
+    expect(out).toMatch(/\[data-el-id="t1"\]\{[^}]*translate:none!important/)
+  })
+
+  it('a drawn path in a hive keeps its own size', () => {
+    const doc = hiveSite(3, 3)
+    const hive = doc.pages[0]!.elements.find((e) => e.id === 'hive') as GroupElement
+    hive.children.push(
+      Object.assign(createShape({ x: 0, y: 0, width: 90, height: 20 }), {
+        id: 'pth',
+        path: 'M0 0L90 20',
+      }),
+    )
+    const out = html(doc)
+    expect(out).toMatch(/\.gl-hive>\[data-el-id="pth"\]\{width:[\d.]+%!important;aspect-ratio:auto/)
   })
 })

@@ -83,6 +83,17 @@ describe('honeycomb placement (docs/spec/agent-editors.md, Layout helper)', () =
     expect(JSON.stringify(page2)).toBe(before)
   })
 
+  it('nothing moves when the gap leaves no room for the cells', () => {
+    const els = ['a', 'b', 'c'].map((id, i) =>
+      Object.assign(createShape({ x: i * 40, y: 0, width: 30, height: 30 }), { id }),
+    )
+    const page = { id: 'pg', background: '#fff', elements: els } as Page
+    const before = JSON.stringify(page)
+    const box = { x: 0, y: 0, width: 100, height: 100 }
+    expect(arrangeHoneycomb(page, ['a', 'b', 'c'], { columns: 3, gap: 100, box }, 'h')).toBeNull()
+    expect(JSON.stringify(page)).toBe(before)
+  })
+
   it('reading order takes rows within half a cell as one row', () => {
     const at = (id: string, x: number, y: number) =>
       Object.assign(createShape({ x, y, width: 100, height: 100 }), { id })

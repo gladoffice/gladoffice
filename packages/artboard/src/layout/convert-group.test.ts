@@ -61,6 +61,13 @@ describe('convertGroup', () => {
     expect(ghost).toMatchObject({ hidden: true, x: 20, y: 80, layout: { absolute: true } })
   })
 
+  it('a hive turned to auto layout is a hive no more', () => {
+    const hive = { ...group('g', [text('a', 20, 20), text('b', 20, 80)]), honeycomb: { columns: 2, gap: 8 } }
+    expect(convertGroup(hive, measure).honeycomb).toBeUndefined()
+    const allHidden = { ...group('g', [text('a', 20, 20, { hidden: true })]), honeycomb: { columns: 2, gap: 8 } }
+    expect(convertGroup(allHidden, measure).honeycomb).toBeUndefined()
+  })
+
   it('gives a group whose children are all hidden finite geometry', () => {
     const out = convertGroup(group('g', [text('a', 20, 20, { hidden: true }), text('b', 20, 80, { hidden: true })]), measure)
     expect(ids(out.children).sort()).toEqual(['a', 'b'])
