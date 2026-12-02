@@ -738,6 +738,7 @@
         "@gladoffice/pptx-render": "*",
         "@gladoffice/scene3d-core": "*",
         "@gladoffice/ui": "*",
+        "@gladoffice/zip-gate": "*",
         "@tiptap/core": "3.31.0",
         "@tiptap/extensions": "3.31.0",
         "@tiptap/pm": "3.31.0",
