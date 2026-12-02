@@ -367,7 +367,10 @@ type Hue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'purple' | 
 - **Flags** cover what option ids do not: `gradient` (a gradient fill), `shadow` (any shadow),
   `soft-shadow` (a shadow with blur; hard offset shadows stay allowed), `glow`. An option
   breaks a flag by its values: a shapes option with a shadow or glow, a lines option with a glow,
-  a shapes option whose `radius` is over `maxRadius`, a colour option whose primary, accent or
+  a shapes option whose `radius` is over `maxRadius` (a circle is not a rounded corner: on an
+  option with `mask: 'circle'`, such as `circle-frame`, a `radius` or `radii` value of 0.5 is the
+  circle itself and does not count, while its other `radii` still do; coordinator decision,
+  2026-12-02), a colour option whose primary, accent or
   accent 2 (light or dark set) is in a `hues` family. Hue families are the HSL hue of a colour
   that is not neutral (`hueFamily`, `packages/artboard/src/agent/style-never.ts`; the same
   function the `style` check of `design_check` uses).
@@ -1557,7 +1560,19 @@ render pitfalls and sound palettes were dropped in that review).
     white and the dark text), a line naming that best pair and its ratio, to set labels large
     and bold, never silence;
   - the style's `avoid` and, where the data has one, its `never` items (feature-detected: a
-    string or a list of strings);
+    string or a list of strings). The build renders each never list (4.5) into the prompt
+    data's `never` in every data language (`tools/prompts/never.ts`): the flags, the hue
+    families and the largest corner as sentences from `PromptStrings.never` (a language
+    without that block, or with a stale one, uses English), then one sentence per item naming
+    its options by their names in that language (English where one is missing; the lines,
+    shapes, photos and icons labels are the prompt's own). The static data ships them outside
+    the language buckets, in `<hash>/never/<lang>/<bucket>.json` (`neverSentencesPath`), since the
+    English buckets have no room for them; `createPrompts` merges that file, and a missing one
+    only leaves the check without them. The styles site and the CLI read the same data
+    (`promptData`; the CLI bundles `never/en`). Acceptance (`tests/prompt-never.test.ts`):
+    `a style's never items are in its final check, by option name, in English and German`,
+    `a style without a never list gets no never items`, `the static data ships the never
+items outside the language buckets, and the adapter merges them`;
   - "If you can preview or render your result, look at it and fix anything that breaks this
     list." A prompt with a design guide leaves this line out, since the guide ends with its own
     render-and-review request (`REVIEW_REQUEST`, styles-site.md, Prompt); `withGuide` drops it
@@ -1568,7 +1583,9 @@ render pitfalls and sound palettes were dropped in that review).
 - **Strings.** One optional `PromptStrings.check` block (the strongest-moves line, the share,
   ratio, tier and case words, and the check list's words). A language without it, or with a
   stale one (a key missing at any depth, `complete`), uses the English block, as `video`; the
-  parity test checks it where present. Translation: Dot.
+  parity test checks it where present. One optional `PromptStrings.never` block (the item
+  labels the prompt has no other word for, the hue names, the flags and the corner sentences)
+  works the same way, separately, so a check translation never goes stale for it. Translation: Dot.
 - **CLI.** The bundled CLI carries `<hash>/fields/` beside the English prompt and brief buckets
   (`packages/cli/build.mjs`), so an installed CLI or MCP server prints the numbers.
 - **Avoid, written to stop confusion and drift** (for Codex's bulk; no new field or section, so

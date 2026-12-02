@@ -420,6 +420,30 @@ export function convertErrors(report, preload = {}) {
   return onUseErrors(report, preload, convertModules)
 }
 
+const aiMarkPattern = /packages\/ui\/src\/(?:ai-mark(?:\.ts|-locales\/)|svelte\/AiMark\.svelte)/
+
+/**
+ * The shared mark and its language files load with the first visible provider control: not
+ * in the initial shell or a first open, and not in the idle preload either (its `likely` and
+ * `onUse` lists), which fetches them for an open tab without a provider.
+ */
+export function aiMarkErrors(report, preload = {}) {
+  const errors = onUseErrors(report, preload, [{ name: 'The AI mark', pattern: aiMarkPattern }])
+  for (const [list, lists] of [
+    ['likely', preload.likely ?? {}],
+    ['on-use', preload.onUse ?? {}],
+  ])
+    for (const [kind, files] of Object.entries(lists))
+      for (const file of files) {
+        const modules = report.modules[file] ?? report.modules[`worker:${file}`] ?? []
+        const found = modules
+          .map((id) => id.replaceAll('\\', '/'))
+          .find((id) => aiMarkPattern.test(id))
+        if (found) errors.push(`The AI mark entered the ${kind} ${list} preload: ${found}`)
+      }
+  return errors
+}
+
 /** Version history's store, actions and dialog (docs/spec/version-history.md, Code and budgets) */
 const versionHistoryModules = [
   {

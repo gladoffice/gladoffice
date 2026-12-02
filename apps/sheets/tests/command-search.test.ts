@@ -52,7 +52,6 @@ afterEach(() => {
   mounted?.destroy()
   mounted = undefined
   document.body.innerHTML = ''
-  delete document.documentElement.dataset.gladofficeAi
   localStorage.clear()
 })
 
@@ -169,12 +168,13 @@ describe('command search in Sheets', () => {
 
   it('lists Chart Design only while a chart is selected, and AI only with a provider', async () => {
     const { header, search } = await mountSheets(null)
+    mounted!.chrome.aiAvailable = true
     const ids = (await search.commands()).map((command) => command.id)
     expect(ids).not.toContain('ribbon.chart-delete')
     expect(ids.some((id) => id.startsWith('ribbon.menu:appTranslate'))).toBe(true)
     // Home has no AI group: the shell's AI button opens the panel
     expect(ids.some((id) => id.startsWith('ribbon.ai:'))).toBe(false)
-    document.documentElement.dataset.gladofficeAi = 'off'
+    mounted!.chrome.aiAvailable = false
     header.querySelector<HTMLButtonElement>('[data-command="tab.Insert"]')!.click()
     flushSync()
     const off = (await search.commands()).map((command) => command.id)
@@ -185,10 +185,15 @@ describe('command search in Sheets', () => {
     const { header } = await mountSheets()
     await loadLanguage('de')
     mounted!.chrome.lang = 'de'
+    mounted!.chrome.aiAvailable = true
     flushSync()
     // the search reads the adapter afresh each time it opens
     const search = await source(mounted!.chrome, () => header)
-    const wrap = (await search.commands()).find((command) => command.id === 'ribbon.wrap')!
+    const commands = await search.commands()
+    expect(commands.find((command) => command.id === 'ribbon.menu:appTranslate')?.nameEn).toBe(
+      'Translate',
+    )
+    const wrap = commands.find((command) => command.id === 'ribbon.wrap')!
     expect(wrap.name).not.toBe('Wrap text')
     expect(wrap.nameEn).toBe('Wrap text')
   })

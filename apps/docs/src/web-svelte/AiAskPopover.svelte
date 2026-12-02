@@ -16,7 +16,6 @@
   import { NodeSelection } from '@tiptap/pm/state'
   import { CellSelection } from '@tiptap/pm/tables'
   import type { Lang } from '@gladoffice/i18n'
-  import AiMark from '@gladoffice/ui/svelte/AiMark.svelte'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import {
     AI_QUEUE_ANCHOR_CLICK,
@@ -287,7 +286,10 @@
     onmousedown={(event) => event.preventDefault()}
     onclick={openFromSelection}
   >
-    {t('aiAskBtn')}<AiMark {lang} />
+    {t('aiAskBtn')}{#await import('@gladoffice/ui/svelte/AiMark.svelte')}<span
+        style="display:inline-block;width:14px"
+        aria-hidden="true"
+      ></span>{:then { default: AiMark }}<AiMark {lang} />{:catch}<!-- no mark -->{/await}
   </button>
 {/if}
 {#if open && position}

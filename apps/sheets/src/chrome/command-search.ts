@@ -43,6 +43,9 @@ const NO_RUN = [
   'ribbon.widget:border-color',
 ]
 
+// The tabs switch views. Their controls are the searchable commands.
+const SKIP = '[data-command^="tab."]'
+
 /** Shortcut rows a drawn control, the File menu or quick access already shows. */
 const SHOWN = new Set(
   'open save save-as print undo redo command-search cut copy paste paste-values fill-down fill-right clear find replace go-to flash-fill bold italic underline strike format-cells font-bigger font-smaller outline-border no-border insert-cells delete-cells group-rows ungroup-rows filter autosum insert-function name-manager show-formulas calculate-now calculate-sheet trace-precedents trace-dependents formula-bar link note zoom-reset'.split(
@@ -61,7 +64,7 @@ interface Place {
  * A tab's commands, read by `domSource` from the tab drawn off screen as the band draws it, its
  * command menus open (a menu of values, `data-picker`, stays closed).
  */
-async function tabCommands(chrome: SheetsChrome, tab: RibbonTab, skip: string) {
+async function tabCommands(chrome: SheetsChrome, tab: RibbonTab) {
   return drawnOffscreen(
     chrome.t(tab.label),
     (target) => {
@@ -85,7 +88,7 @@ async function tabCommands(chrome: SheetsChrome, tab: RibbonTab, skip: string) {
       flushSync()
       return () => drawn.flat().forEach((part) => void unmount(part))
     },
-    { noRun: NO_RUN, skip },
+    { noRun: NO_RUN, skip: SKIP },
   )
 }
 
@@ -99,14 +102,12 @@ export async function source(chrome: SheetsChrome, header: () => HTMLElement | u
   const places = new Map<string, Place>()
   /** names by command id, in the interface language and in English */
   const names: [Record<string, string>, Record<string, string>] = [{}, {}]
-  const aiOff = () => header()?.ownerDocument.documentElement.dataset.gladofficeAi === 'off'
-  // the tabs are switched to, not commands; AI controls only with a provider
-  const skip = () => ['[data-command^="tab."]', ...(aiOff() ? ['.gladoffice-ai *'] : [])].join(', ')
 
   /** every tab shown now, drawn off screen (in English too, for the English names) */
   async function ribbon(): Promise<SearchCommand[]> {
     const english = lang === 'en' ? null : new SheetsChrome('en', chrome.inApp)
     if (english) {
+      english.aiAvailable = chrome.aiAvailable
       english.actions = chrome.actions
       english.publish(chrome.snapshot)
     }
@@ -114,7 +115,7 @@ export async function source(chrome: SheetsChrome, header: () => HTMLElement | u
     const commands: SearchCommand[] = []
     for (const tab of RIBBON) {
       if (tab.contextual && !tab.contextual(chrome.snapshot)) continue
-      for (const command of await tabCommands(chrome, tab, skip())) {
+      for (const command of await tabCommands(chrome, tab)) {
         // a menu's row is shown under its menu
         const menu = command.id.includes('/') ? command.id.slice(0, command.id.indexOf('/')) : ''
         const opener = menu ? commands.find((other) => other.id === menu) : undefined
@@ -128,8 +129,7 @@ export async function source(chrome: SheetsChrome, header: () => HTMLElement | u
         names[0][command.id] = command.name
       }
       if (english)
-        for (const command of await tabCommands(english, tab, skip()))
-          names[1][command.id] = command.name
+        for (const command of await tabCommands(english, tab)) names[1][command.id] = command.name
     }
     return commands
   }
@@ -197,9 +197,7 @@ export async function source(chrome: SheetsChrome, header: () => HTMLElement | u
   return domSource({
     editor: 'sheets',
     root: header,
-    get skip() {
-      return skip()
-    },
+    skip: SKIP,
     noRun: NO_RUN,
     dictionaries: () => [names, [own, shortcutEnglish]],
     more: async () => [...(await ribbon()), ...keys()],

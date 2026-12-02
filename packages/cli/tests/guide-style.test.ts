@@ -7,7 +7,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { promptPath } from '@gladoffice/stylepick/prompt'
+import { neverSentencesPath, promptPath } from '@gladoffice/stylepick/prompt'
 import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
 import { briefPath } from '@gladoffice/stylepick/picker/brief'
 import { VIDEO_MOTION_NEUTRAL } from '@gladoffice/artboard/agent/video-motion-guide'
@@ -25,9 +25,15 @@ function setup() {
     mkdirSync(dirname(path), { recursive: true })
     writeFileSync(path, JSON.stringify({ woodcut: text }))
   }
-  const promptFile = join(data, promptPath('woodcut', 'en'))
-  mkdirSync(dirname(promptFile), { recursive: true })
-  writeFileSync(promptFile, JSON.stringify({ woodcut: promptData('woodcut', 'en') }))
+  // as the bundle holds it: the never sentences outside the prompt bucket, English only
+  const { never, ...woodcut } = promptData('woodcut', 'en')
+  for (const [path, content] of [
+    [promptPath('woodcut', 'en'), { woodcut }],
+    [neverSentencesPath('woodcut', 'en'), { woodcut: never }],
+  ] as const) {
+    mkdirSync(dirname(join(data, path)), { recursive: true })
+    writeFileSync(join(data, path), JSON.stringify(content))
+  }
   const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off', GLADOFFICE_STYLEPICK_DATA: data }
   return { dir, env }
 }
@@ -170,6 +176,21 @@ describe('gladoffice guide style', () => {
     const text = JSON.stringify(none.json())
     expect(text).toContain('in this installation')
     expect(text).not.toMatch(/stylepick|STYLEPICK|checkout|web build|packages\//)
+  })
+
+  it('a non-English prompt reads the English never sentences when only those are bundled', async () => {
+    const { dir, env } = setup()
+    const never = promptData('woodcut', 'en').never as string[]
+    expect(never.length).toBeGreaterThan(0)
+    const de = await run(
+      ['guide', 'style', 'woodcut', '--prompt', '--kind', 'designmd', '--lang', 'de'],
+      {
+        cwd: dir,
+        env,
+      },
+    )
+    expect(de.code, de.stderr).toBe(0)
+    for (const sentence of never) expect(de.stdout).toContain(sentence)
   })
 
   it('guide style refuses a style without a brief', async () => {

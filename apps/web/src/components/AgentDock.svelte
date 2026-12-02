@@ -20,7 +20,6 @@
     loadAgentAttachmentStrings,
     type AgentAttachmentStrings,
   } from '@gladoffice/ai-web/agent-attachments-strings'
-  import { loadPdfAgentPresets } from '@gladoffice/ai-web/agent-panel-pdf-presets'
   import { loadSheetsAgentPresets } from '@gladoffice/ai-web/agent-panel-sheets-presets'
   import { loadDocsAgentPresets } from '@gladoffice/docs-core/ai/agent-presets'
   import type { StylePickerService } from '@gladoffice/artboard/style-picker'
@@ -39,7 +38,12 @@
   const presetLoaders: Record<
     string,
     (lang: string) => Promise<readonly AgentPanelLaunchPreset[]>
-  > = { pdf: loadPdfAgentPresets, docs: loadDocsAgentPresets, sheets: loadSheetsAgentPresets }
+  > = {
+    pdf: async (lang) =>
+      (await import('@gladoffice/ai-web/agent-panel-pdf-presets')).loadPdfAgentPresets(lang),
+    docs: loadDocsAgentPresets,
+    sheets: loadSheetsAgentPresets,
+  }
   // Composer chips: PDF lists every whole-document preset; Docs and Sheets their ribbon trio/pair.
   const chipIds: Record<string, readonly string[]> = {
     docs: ['docs.summarize', 'docs.polish', 'docs.tidy'],
@@ -234,7 +238,7 @@
       live = false
     }
   })
-  // Load only the registries of open editor kinds; a language switch reloads them.
+  // The provider controls of open editors use these registries in the shell language.
   const presetKinds = $derived(
     [...new Set(workspace.tabs.map((tab) => tab.kind))]
       .filter((kind) => kind in presetLoaders)
@@ -243,6 +247,7 @@
   $effect(() => {
     const lang = currentLang()
     let live = true
+    if (!ai.available && !history) return
     for (const kind of presetKinds.split(',').filter(Boolean))
       presetLoaders[kind](lang).then(
         (presets) => {

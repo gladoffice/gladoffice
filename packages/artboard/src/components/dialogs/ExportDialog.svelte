@@ -45,6 +45,7 @@
   import { exportTiles, videoNotice, type Format } from './export-formats'
   import ExportFooter from './ExportFooter.svelte'
   import ExportFormats from './ExportFormats.svelte'
+  import { annotate } from '../../annotate/state.svelte'
   import ExportHtmlOptions from './ExportHtmlOptions.svelte'
   import ExportMotionOptions from './ExportMotionOptions.svelte'
   import FontScopeChoice from '@gladoffice/fonts/FontScopeChoice.svelte'
@@ -569,7 +570,7 @@
     <ExportHtmlOptions
       bind:kind
       {htmlChoice}
-      canGenerate={!!config.askAi && !!config.onOpenCode}
+      canGenerate={annotate.app && !!config.askAi && !!config.onOpenCode}
       {generating}
       onGenerate={() => void generateCode()}
     />
