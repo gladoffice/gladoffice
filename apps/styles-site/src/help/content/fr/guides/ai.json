@@ -91,10 +91,10 @@
       ],
       "list": [
         {
-          "text": "Les agents locaux sont désactivés par défaut. Le réglage qui les autorise ne peut pas être modifié par une page web. Sur le Web, ouvrez les paramètres de l’extension de navigateur GladOffice. Le bouton **Ouvrir les paramètres de l’extension** se trouve dans les paramètres de l’IA. Activez **Autoriser GladOffice à utiliser des agents IA locaux**. Dans l’application de bureau, le même interrupteur se trouve dans les paramètres de l’IA, sous **Agents locaux sur cet ordinateur**. Cochez ensuite les agents que GladOffice peut démarrer."
+          "text": "Les agents locaux sont désactivés par défaut. Le réglage qui les autorise ne peut pas être modifié par une page web. Sur le Web, ouvrez les paramètres de l’extension de navigateur GladOffice. Le bouton **Ouvrir les paramètres de l’extension** se trouve dans les paramètres de l’IA. Activez **Autoriser GladOffice à utiliser les agents d’IA locaux**. Dans l’application de bureau, le même interrupteur se trouve dans les paramètres de l’IA, sous **Agents locaux sur cet ordinateur**. Cochez ensuite les agents que GladOffice peut démarrer."
         },
         {
-          "text": "Quand vous activez les agents locaux, un avertissement s’affiche. Confirmez avec **Je comprends**. Vous devez faire confiance à gladoffice.com : le code de ce site peut démarrer les agents cochés et répondre à leurs demandes d’autorisation. Les conditions du fournisseur de l’agent doivent permettre d’utiliser votre abonnement dans une application tierce. Tous ne le permettent pas, et les abonnements Claude ne sont pas utilisables ici."
+          "text": "Quand vous activez les agents locaux, un avertissement s’affiche. Confirmez avec **J’ai compris**. Vous devez faire confiance à gladoffice.com : le code de ce site peut démarrer les agents cochés et répondre à leurs demandes d’autorisation. Les conditions du fournisseur de l’agent doivent permettre d’utiliser votre abonnement dans une application tierce. Tous ne le permettent pas, et les abonnements Claude ne sont pas utilisables ici."
         },
         {
           "text": "La liste comprend Codex via son adaptateur ACP `codex-acp`, GitHub Copilot CLI, Cursor CLI, OpenCode et Kimi Code. **Agent personnalisé** accepte la ligne de commande de tout autre agent compatible avec ACP. Si un agent est introuvable, les paramètres de l’IA affichent sa commande d’installation et sa commande de connexion, chacune avec un bouton **Copier**."

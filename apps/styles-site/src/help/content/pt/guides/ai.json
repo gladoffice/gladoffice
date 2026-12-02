@@ -91,7 +91,7 @@
       ],
       "list": [
         {
-          "text": "Os agentes locais ficam desativados até que você os ative em uma configuração que uma página web não pode alterar. Na web, abra as configurações da extensão de navegador do GladOffice (em Configurações de IA, use o botão **Abrir configurações da extensão**) e ative **Permitir que o GladOffice use agentes de IA locais**. No aplicativo para computador, o mesmo controle fica em Configurações de IA, em **Agentes locais neste computador**. Depois, marque os agentes que o GladOffice pode iniciar."
+          "text": "Os agentes locais ficam desativados até que você os ative em uma configuração que uma página web não pode alterar. Na web, abra as configurações da extensão de navegador do GladOffice (em Configurações de IA, use o botão **Abrir as configurações da extensão**) e ative **Permitir que o GladOffice use agentes locais de IA**. No aplicativo para computador, o mesmo controle fica em Configurações de IA, em **Agentes locais neste computador**. Depois, marque os agentes que o GladOffice pode iniciar."
         },
         {
           "text": "Ao ativar os agentes, aparece um aviso. Confirme com **Entendi**. Você precisa confiar em gladoffice.com, porque o código desse site pode iniciar os agentes que você marcou e responder às solicitações de permissão deles. Os termos do provedor do agente precisam permitir o uso da sua assinatura por um aplicativo de terceiros. Alguns não permitem, e assinaturas do Claude não podem ser usadas aqui."

@@ -815,7 +815,9 @@ describe('site pages', () => {
       expect(strings.builtOnMusic, `${lang}.builtOnMusic`).toContain('Music')
       for (const key of Object.keys(en) as (keyof SiteStrings)[])
         for (const name of names)
-          if (en[key].includes(name))
+          // navDocs is the top bar's link to the developer docs, translated like navHelp
+          // (styles-site.md, Labels); everywhere else "Docs" is the app's name
+          if (en[key].includes(name) && !(key === 'navDocs' && name === 'Docs'))
             expect(strings[key], `${lang}.${key}: ${name}`).toContain(name)
     }
   })
@@ -1389,9 +1391,9 @@ describe('site pages', () => {
       return main.slice(main.lastIndexOf('<p'))
     }
     expect(last(files['privacy.html']!)).toContain(
-      `<time datetime="${PRIVACY_UPDATED}">November 20, 2026</time>`,
+      `<time datetime="${PRIVACY_UPDATED}">December 1, 2026</time>`,
     )
-    expect(last(files['zh/privacy.html']!)).toContain('2026年11月20日')
+    expect(last(files['zh/privacy.html']!)).toContain('2026年12月1日')
     for (const lang of LANGS) {
       const date = new Intl.DateTimeFormat(htmlLang(lang), {
         dateStyle: 'long',

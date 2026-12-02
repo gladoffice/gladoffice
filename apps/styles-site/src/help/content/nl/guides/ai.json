@@ -91,7 +91,7 @@
       ],
       "list": [
         {
-          "text": "Lokale agents staan uit totdat je ze inschakelt via een instelling die een webpagina niet kan wijzigen. Open op het web de instellingen van de browserextensie voor GladOffice. In de AI-instellingen staat de knop **Extensie-instellingen openen**. Zet **GladOffice toestaan lokale AI-agents te gebruiken** aan. In de desktopapp vind je dezelfde schakelaar in de AI-instellingen, onder **Lokale agents op deze computer**. Vink daarna aan welke agents GladOffice mag starten."
+          "text": "Lokale agents staan uit totdat je ze inschakelt via een instelling die een webpagina niet kan wijzigen. Open op het web de instellingen van de browserextensie voor GladOffice. In de AI-instellingen staat de knop **Extensie-instellingen openen**. Zet **GladOffice toestaan lokale AI-agenten te gebruiken** aan. In de desktopapp vind je dezelfde schakelaar in de AI-instellingen, onder **Lokale agenten op deze computer**. Vink daarna aan welke agents GladOffice mag starten."
         },
         {
           "text": "Bij het inschakelen verschijnt een melding die je bevestigt met **Ik begrijp het**. Je moet gladoffice.com vertrouwen, want de code op die site kan de aangevinkte agents starten en op hun toestemmingsverzoeken reageren. De voorwaarden van de agentaanbieder moeten het gebruik van je abonnement via een app van derden toestaan. Sommige aanbieders staan dit niet toe. Claude-abonnementen kun je hier niet gebruiken."

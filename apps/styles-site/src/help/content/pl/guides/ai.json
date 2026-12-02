@@ -87,11 +87,11 @@
     {
       "h2": "AI z własnym agentem do programowania",
       "paragraphs": [
-        "W **Ustawieniach AI** dostawca **Agent lokalny (ACP)** łączy panel AI z agentem do programowania, którego zainstalowano na twoim komputerze i do którego się zalogowano. Korzystasz wtedy z subskrypcji tego agenta zamiast klucza API. GladOffice uruchamia agenta dopiero po kliknięciu przycisku Wyślij. Agent edytuje otwarty dokument przez serwer MCP usługi GladOffice. Każdą zmianę możesz cofnąć, a wszystkie prośby agenta o uprawnienia pojawiają się w panelu."
+        "W **Ustawieniach AI** dostawca **Lokalny agent (ACP)** łączy panel AI z agentem do programowania, którego zainstalowano na twoim komputerze i do którego się zalogowano. Korzystasz wtedy z subskrypcji tego agenta zamiast klucza API. GladOffice uruchamia agenta dopiero po kliknięciu przycisku Wyślij. Agent edytuje otwarty dokument przez serwer MCP usługi GladOffice. Każdą zmianę możesz cofnąć, a wszystkie prośby agenta o uprawnienia pojawiają się w panelu."
       ],
       "list": [
         {
-          "text": "Lokalni agenci są wyłączeni, dopóki nie włączysz ich w ustawieniach, których strona internetowa nie może zmienić. W przeglądarce otwórz ustawienia rozszerzenia GladOffice (w ustawieniach AI jest przycisk **Otwórz ustawienia rozszerzenia**) i włącz opcję **Zezwalaj GladOffice na korzystanie z lokalnych agentów AI**. W aplikacji komputerowej ten sam przełącznik jest w ustawieniach AI w sekcji **Lokalni agenci na tym komputerze**. Następnie zaznacz agentów, których GladOffice może uruchamiać."
+          "text": "Lokalni agenci są wyłączeni, dopóki nie włączysz ich w ustawieniach, których strona internetowa nie może zmienić. W przeglądarce otwórz ustawienia rozszerzenia GladOffice (w ustawieniach AI jest przycisk **Otwórz ustawienia rozszerzenia**) i włącz opcję **Zezwól GladOffice na korzystanie z lokalnych agentów AI**. W aplikacji komputerowej ten sam przełącznik jest w ustawieniach AI w sekcji **Lokalni agenci na tym komputerze**. Następnie zaznacz agentów, których GladOffice może uruchamiać."
         },
         {
           "text": "Po włączeniu agentów pojawi się informacja, którą potwierdzasz przyciskiem **Rozumiem**. Musisz ufać witrynie gladoffice.com, ponieważ działający w niej kod może uruchamiać zaznaczonych agentów i odpowiadać na ich prośby o uprawnienia. Warunki dostawcy agenta muszą zezwalać na używanie twojej subskrypcji przez aplikację innej firmy. Nie wszyscy na to pozwalają. Nie można tu korzystać z subskrypcji Claude."

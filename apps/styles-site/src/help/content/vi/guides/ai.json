@@ -91,7 +91,7 @@
       ],
       "list": [
         {
-          "text": "Tác nhân cục bộ mặc định tắt cho đến khi bạn bật trong phần cài đặt mà trang web không thể thay đổi. Trên web, mở cài đặt tiện ích trình duyệt của GladOffice (trong Cài đặt AI có nút **Mở cài đặt tiện ích**) rồi bật **Cho phép GladOffice dùng tác nhân AI cục bộ**. Trong ứng dụng máy tính, công tắc tương tự nằm trong Cài đặt AI, dưới mục **Tác nhân cục bộ trên máy tính này**. Sau đó đánh dấu các tác nhân mà GladOffice được phép khởi động."
+          "text": "Tác nhân cục bộ mặc định tắt cho đến khi bạn bật trong phần cài đặt mà trang web không thể thay đổi. Trên web, mở cài đặt tiện ích trình duyệt của GladOffice (trong Cài đặt AI có nút **Mở cài đặt tiện ích mở rộng**) rồi bật **Cho phép GladOffice dùng tác nhân AI cục bộ**. Trong ứng dụng máy tính, công tắc tương tự nằm trong Cài đặt AI, dưới mục **Tác nhân cục bộ trên máy tính này**. Sau đó đánh dấu các tác nhân mà GladOffice được phép khởi động."
         },
         {
           "text": "Khi bạn bật tác nhân cục bộ, một thông báo hiện ra để bạn xác nhận bằng **Tôi hiểu**. Bạn phải tin cậy gladoffice.com vì mã trên trang đó có thể khởi động tác nhân bạn đánh dấu và trả lời các yêu cầu cấp quyền của chúng. Điều khoản của nhà cung cấp tác nhân phải cho phép ứng dụng bên thứ ba dùng gói đăng ký của bạn. Một số không cho phép, và không thể dùng gói đăng ký Claude tại đây."

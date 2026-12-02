@@ -91,7 +91,7 @@
       ],
       "list": [
         {
-          "text": "Místní agenti jsou vypnutí, dokud je nezapnete v nastavení, které webová stránka nemůže změnit. Ve webové verzi otevřete nastavení rozšíření prohlížeče GladOffice (v nastavení AI je tlačítko **Otevřít nastavení rozšíření**) a zapněte **Povolit aplikaci GladOffice používat místní agenty AI**. V počítačové aplikaci je stejný přepínač v nastavení AI v části **Místní agenti na tomto počítači**. Pak zaškrtněte agenty, které smí GladOffice spustit."
+          "text": "Místní agenti jsou vypnutí, dokud je nezapnete v nastavení, které webová stránka nemůže změnit. Ve webové verzi otevřete nastavení rozšíření prohlížeče GladOffice (v nastavení AI je tlačítko **Otevřít nastavení rozšíření**) a zapněte **Povolit GladOffice používat místní agenty AI**. V počítačové aplikaci je stejný přepínač v nastavení AI v části **Místní agenti v tomto počítači**. Pak zaškrtněte agenty, které smí GladOffice spustit."
         },
         {
           "text": "Při zapnutí se zobrazí upozornění, které potvrdíte tlačítkem **Rozumím**. Webu gladoffice.com musíte důvěřovat, protože jeho kód může spouštět zaškrtnuté agenty a odpovídat na jejich žádosti o oprávnění. Podmínky poskytovatele agenta musí použití vašeho předplatného v aplikaci třetí strany dovolovat. Někteří poskytovatelé to nedovolují a předplatná Claude zde použít nelze."

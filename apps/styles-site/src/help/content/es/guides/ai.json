@@ -91,10 +91,10 @@
       ],
       "list": [
         {
-          "text": "Los agentes locales están desactivados hasta que los habiliten, en un ajuste que una página web no puede cambiar. En la web, abran los ajustes de la extensión de navegador de GladOffice. En los ajustes de IA está el botón **Abrir ajustes de la extensión**. Activen la opción **Permitir a GladOffice usar agentes de IA locales**. En la aplicación de escritorio, el mismo interruptor está en los ajustes de IA, en **Agentes locales en este equipo**. Después, marquen los agentes que GladOffice puede iniciar."
+          "text": "Los agentes locales están desactivados hasta que los habiliten, en un ajuste que una página web no puede cambiar. En la web, abran los ajustes de la extensión de navegador de GladOffice. En los ajustes de IA está el botón **Abrir los ajustes de la extensión**. Activen la opción **Permitir que GladOffice use agentes de IA locales**. En la aplicación de escritorio, el mismo interruptor está en los ajustes de IA, en **Agentes locales en este equipo**. Después, marquen los agentes que GladOffice puede iniciar."
         },
         {
-          "text": "Al activar los agentes locales, aparece un aviso que se confirma con **Entiendo**. Deben confiar en gladoffice.com, porque el código de ese sitio puede iniciar los agentes que marquen y responder a sus solicitudes de permiso. Las condiciones del proveedor del agente deben permitir el uso de la suscripción desde una aplicación de terceros. Algunos proveedores no lo permiten. Aquí no se pueden usar las suscripciones de Claude."
+          "text": "Al activar los agentes locales, aparece un aviso que se confirma con **Entendido**. Deben confiar en gladoffice.com, porque el código de ese sitio puede iniciar los agentes que marquen y responder a sus solicitudes de permiso. Las condiciones del proveedor del agente deben permitir el uso de la suscripción desde una aplicación de terceros. Algunos proveedores no lo permiten. Aquí no se pueden usar las suscripciones de Claude."
         },
         {
           "text": "La lista incluye Codex, mediante su adaptador de ACP `codex-acp`, GitHub Copilot CLI, Cursor CLI, OpenCode y Kimi Code. El campo **Agente personalizado** admite la línea de comandos de cualquier otro agente compatible con ACP. Si no se encuentra un agente, los ajustes de IA muestran el comando para instalarlo y el comando para iniciar sesión, cada uno con el botón **Copiar**."

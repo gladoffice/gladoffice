@@ -91,10 +91,10 @@
       ],
       "list": [
         {
-          "text": "Lokale Agenten bleiben ausgeschaltet, bis Sie sie aktivieren. Eine Webseite kann diese Einstellung nicht ändern. Öffnen Sie im Web die Einstellungen der Browsererweiterung GladOffice. In den KI-Einstellungen finden Sie dazu die Schaltfläche **Erweiterungseinstellungen öffnen**. Aktivieren Sie **GladOffice darf lokale KI-Agenten verwenden**. In der Desktop-App finden Sie denselben Schalter in den KI-Einstellungen unter **Lokale Agenten auf diesem Computer**. Markieren Sie dann die Agenten, die GladOffice starten darf."
+          "text": "Lokale Agenten bleiben ausgeschaltet, bis Sie sie aktivieren. Eine Webseite kann diese Einstellung nicht ändern. Öffnen Sie im Web die Einstellungen der Browsererweiterung GladOffice. In den KI-Einstellungen finden Sie dazu die Schaltfläche **Erweiterungseinstellungen öffnen**. Aktivieren Sie **GladOffice die Nutzung lokaler KI-Agenten erlauben**. In der Desktop-App finden Sie denselben Schalter in den KI-Einstellungen unter **Lokale Agenten auf diesem Computer**. Markieren Sie dann die Agenten, die GladOffice starten darf."
         },
         {
-          "text": "Beim Einschalten erscheint ein Hinweis, den Sie mit **Ich verstehe** bestätigen. Sie müssen gladoffice.com vertrauen: Code auf dieser Website kann die von Ihnen markierten Agenten starten und ihre Berechtigungsanfragen beantworten. Die Bedingungen des Agentenanbieters müssen die Nutzung Ihres Abonnements in einer Drittanbieter-App erlauben. Manche Anbieter gestatten das nicht. Claude-Abonnements lassen sich hier nicht nutzen."
+          "text": "Beim Einschalten erscheint ein Hinweis, den Sie mit **Ich habe den Hinweis verstanden** bestätigen. Sie müssen gladoffice.com vertrauen: Code auf dieser Website kann die von Ihnen markierten Agenten starten und ihre Berechtigungsanfragen beantworten. Die Bedingungen des Agentenanbieters müssen die Nutzung Ihres Abonnements in einer Drittanbieter-App erlauben. Manche Anbieter gestatten das nicht. Claude-Abonnements lassen sich hier nicht nutzen."
         },
         {
           "text": "In der Liste stehen Codex über seinen ACP-Adapter `codex-acp`, GitHub Copilot CLI, Cursor CLI, OpenCode und Kimi Code. Unter **Eigener Agent** geben Sie die Befehlszeile eines beliebigen anderen Agenten ein, der ACP unterstützt. Wird ein Agent nicht gefunden, zeigen die KI-Einstellungen den Installations- und den Anmeldebefehl an. Beide haben eine Schaltfläche **Kopieren**."
