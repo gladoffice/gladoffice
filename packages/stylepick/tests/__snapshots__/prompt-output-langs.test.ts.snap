@@ -75,7 +75,7 @@ Headings and large text may also use these pairs of at least 3:1:
 - #797375 on #FFF7EC (4.3:1)
 - #797375 on #EFE8DE (3.8:1)
 - #F04E7E on #FFF7EC (3.2:1)
-None of this: Gradients, realism, muted earth tones, subtle minimalism, a page so busy that nothing is the centre.
+None of this: Gradients, realism, muted earth tones, subtle minimalism, a page so busy that nothing is the centre. Gradient fills. Soft, blurred shadows (hard offset shadows are fine). Glows. Lines: Hairline; Ink wash; Pencil; Woodcut; Linocut; Ornate scroll; Deco double; Technical; Sashiko; Darning; Jute rope; Zipper. Shapes and image frames: Glass; Neon frame; Card with shadow; Floating; Inset; Instant photo; Paper. Textures: Marble; Wood grain; Linen; Felt; Cork; Watercolour wash; Concrete; Kraft paper; Scanlines. Ornaments: Simple flourish; Scallop; Deco steps; Fan.
 If you can preview or render your result, look at it and fix anything that breaks this list.
 "
 `;
@@ -145,7 +145,7 @@ Headings and large text may also use these pairs of at least 3:1:
 - #797375 on #FFF7EC (4.3:1)
 - #797375 on #EFE8DE (3.8:1)
 - #F04E7E on #FFF7EC (3.2:1)
-None of this：Gradients, realism, muted earth tones, subtle minimalism, a page so busy that nothing is the centre.
+None of this：Gradients, realism, muted earth tones, subtle minimalism, a page so busy that nothing is the centre.Gradient fills。Soft, blurred shadows (hard offset shadows are fine)。Glows。Lines: Hairline; Ink wash; Pencil; Woodcut; Linocut; Ornate scroll; Deco double; Technical; Sashiko; Darning; Jute rope; Zipper。Shapes and image frames: Glass; Neon frame; Card with shadow; Floating; Inset; Instant photo; Paper。Textures: Marble; Wood grain; Linen; Felt; Cork; Watercolour wash; Concrete; Kraft paper; Scanlines。Ornaments: Simple flourish; Scallop; Deco steps; Fan。
 If you can preview or render your result, look at it and fix anything that breaks this list.
 "
 `;
@@ -153,24 +153,24 @@ If you can preview or render your result, look at it and fix anything that break
 exports[`style prompt output > new prompt languages keep their output across every purpose, kind and option 1`] = `
 {
   "ar ink-wash": "138107661131ee59",
-  "ar memphis": "289f39c5a37ca286",
-  "ar pixel-8bit": "13481c96f62c8bf1",
+  "ar memphis": "924010485f06a807",
+  "ar pixel-8bit": "e56186aa0d3fa3a3",
   "ar prof-record-label": "b592deeefd87322b",
   "de ink-wash": "1f141625b229f6fc",
-  "de memphis": "f46ceb894e1d5533",
-  "de pixel-8bit": "3802810bedb81497",
+  "de memphis": "9ad97d94b8290e4a",
+  "de pixel-8bit": "06ba07f5b2d7d6e1",
   "de prof-record-label": "30f5df8b75950d76",
   "ru ink-wash": "217a84f1130a359a",
-  "ru memphis": "589c3e13fef3adac",
-  "ru pixel-8bit": "7d96f79a01e058c9",
+  "ru memphis": "54c709ecbd0ff804",
+  "ru pixel-8bit": "d4c738b9b5aca6d6",
   "ru prof-record-label": "df2a997a64f1e37e",
   "th ink-wash": "0d4bf4edf1cde7aa",
-  "th memphis": "9776a2bd1264b597",
-  "th pixel-8bit": "9639b8e3f72bd95f",
+  "th memphis": "58e6385c9f9dcc76",
+  "th pixel-8bit": "898836fe9fc7fcbd",
   "th prof-record-label": "2dcce2e1886f6a8b",
   "zh-TW ink-wash": "2b7db132baab0d1f",
-  "zh-TW memphis": "b06ba5f4e348646c",
-  "zh-TW pixel-8bit": "4e6535d54f578f68",
+  "zh-TW memphis": "4804522dba974f70",
+  "zh-TW pixel-8bit": "7133d906d2e79880",
   "zh-TW prof-record-label": "20b98174ee4df935",
 }
 `;

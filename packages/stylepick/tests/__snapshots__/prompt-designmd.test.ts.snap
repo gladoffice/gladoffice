@@ -254,7 +254,7 @@ Headings and large text may also use these pairs of at least 3:1:
 - #FF48B0 on #3B2E5A (3.9:1)
 - #FFFFFF on #1C84CC (4.0:1)
 Button labels on #1C84CC: no colour reaches 4.5:1; the best is #FFFFFF at 4.0:1, so set them large and bold.
-None of this: Smooth digital gradients, black outlines, more than three inks, perfect registration, photographic detail.
+None of this: Smooth digital gradients, black outlines, more than three inks, perfect registration, photographic detail. Soft, blurred shadows (hard offset shadows are fine). Glows. Lines: Neon; Pixel. Shapes and image frames: Glass; Neon frame. Textures: Scanlines.
 If you can preview or render your result, look at it and fix anything that breaks this list.
 ",
   "soft-3d": "# Soft 3D — design system
@@ -678,7 +678,7 @@ Headings and large text may also use these pairs of at least 3:1:
 - #6E6C6D on #E5E5E2 (4.1:1)
 - #E1251B on #F5F5F2 (4.2:1)
 - #A86157 on #F5F5F2 (4.2:1)
-None of this: Centred layouts, decorative illustration, more than two typefaces, drop shadows, rounded friendly shapes, colour gradients.
+None of this: Centred layouts, decorative illustration, more than two typefaces, drop shadows, rounded friendly shapes, colour gradients. Gradient fills. Shadows of any kind. Glows. Corners rounded more than 2 % of the shorter side. Lines: Double; Triple; Thick and thin; Hand-drawn, light; Hand-drawn, bold; Sketchy; Marker; Thin brush; Bold brush; Ink wash; Chalk; Crayon; Pencil; Ornate scroll; Deco double; Neon; Pixel; Tape; Rope; Zipper; Wire; Chain; Beads. Shapes and image frames: Hexagon; Card with shadow; Floating; Glass; Neon frame; Blob; Organic; Cloud; Leaf; Flower; Heart; Star; Droplet; Speech bubble; Stamp; Instant photo; Squircle; Inset. Textures: Kraft paper; Canvas; Linen; Woven cloth; Denim; Felt; Cork; Wood grain; Marble; Watercolour wash; Little stars; Confetti. Ornaments: Simple flourish; Scallop; Ribbon; Confetti; Tape; Ticket; Stamp edge; Starburst; Sun rays; Fan.
 If you can preview or render your result, look at it and fix anything that breaks this list.
 ",
   "xerox-zine": "# Photocopy zine — design system
@@ -900,25 +900,25 @@ If you can preview or render your result, look at it and fix anything that break
 
 exports[`DESIGN.md output is stable in all six prompt languages > Translated DESIGN.md 1`] = `
 {
-  "es risograph": "e565ed58fcaecdf1",
+  "es risograph": "ae07c6760c971ad0",
   "es soft-3d": "fd85097954538be5",
-  "es swiss": "2daddf5ecd5aab85",
+  "es swiss": "a2c682412a3a554d",
   "es xerox-zine": "4589d0753ec565ba",
-  "fr risograph": "0957f7b1745345cc",
+  "fr risograph": "d6a85ffcbfc490ec",
   "fr soft-3d": "fa2afc13fdf96657",
-  "fr swiss": "052e2061d3265882",
+  "fr swiss": "f202dc06da81ae9b",
   "fr xerox-zine": "8ae153c83fda347d",
-  "ja risograph": "de1fc7d6b66b4cfa",
+  "ja risograph": "a1970d50cdd49cc9",
   "ja soft-3d": "2b1dfacadb84017f",
-  "ja swiss": "01cc50a84231a793",
+  "ja swiss": "abeca9343b0e82ca",
   "ja xerox-zine": "2f15f11ce7fef7f2",
-  "ko risograph": "47f6d7fd02ba9c33",
+  "ko risograph": "83a5c7298a9068ee",
   "ko soft-3d": "e85e05c38e02b1af",
-  "ko swiss": "6c12ed67a6871ad5",
+  "ko swiss": "c709f319767b2385",
   "ko xerox-zine": "4277256dffd4ef2d",
-  "zh risograph": "7d94a740fc321de3",
+  "zh risograph": "269afb9030899184",
   "zh soft-3d": "1189fa6fa5bf4d99",
-  "zh swiss": "937524cebd612ee5",
+  "zh swiss": "6d2f2b2c5135774e",
   "zh xerox-zine": "74844db03c1c9dba",
 }
 `;

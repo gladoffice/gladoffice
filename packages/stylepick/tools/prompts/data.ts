@@ -22,6 +22,7 @@ import { ROOT, readJson } from '../lib/data'
 import { loadFragments, localField, type FragmentField } from '../lib/fragments'
 import { toTraditional } from '../picker/traditional'
 import { styleFields } from './fields'
+import { neverText } from './never'
 import { GOOGLE_FONTS_FILE, PROMPT_SCRIPTS } from './google-fonts'
 
 type Named = { id: string; name: Record<string, string>; values: unknown }
@@ -310,6 +311,7 @@ export function promptData(id: string, lang: DataLang | 'zh-TW'): StylePromptDat
   const density = pick<{ density: string }>('layout').values.density
   const image = strip(field('style', id, 'prompt'))
   const english = strip(section(style, 'prompt'))
+  const never = neverText(id, lang)
 
   return {
     id,
@@ -321,6 +323,8 @@ export function promptData(id: string, lang: DataLang | 'zh-TW'): StylePromptDat
     look: field('style', id, 'how'),
     accent: field('style', id, 'accent'),
     avoid: field('style', id, 'avoid'),
+    // the never list's sentences, for the final check (4.5; 8.1, Final check)
+    ...(never ? { never } : {}),
     image,
     // a translated pattern keeps the default avoid items the English one rules out
     ...(image !== english ? { imageRules: statedExclusions(english) } : {}),

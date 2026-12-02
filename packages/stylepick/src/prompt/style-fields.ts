@@ -79,6 +79,28 @@ export interface CheckStrings {
   preview: string
 }
 
+/**
+ * The words a style's never list is rendered with at build time (4.5; 8.1, Final check). The
+ * lines, shapes, photos and icons labels are the prompt's own (`PromptStrings`).
+ */
+export interface NeverStrings {
+  /** the labels of the other items */
+  items: Record<
+    'colour' | 'fonts' | 'layout' | 'motion' | 'texture' | 'ornaments' | 'charts',
+    string
+  >
+  /** `{hues}`: the hue families never used for the main colour or the accents */
+  hues: string
+  /** each hue family's name (NEVER_HUES) */
+  hue: Record<string, string>
+  /** each flag (NEVER_FLAGS) as something the style never uses */
+  flags: Record<string, string>
+  /** a largest corner of 0: no rounding at all */
+  rounded: string
+  /** `{pct}`: the largest corner, a share of the shorter side */
+  radius: string
+}
+
 /** the text pairs checked against AA, foreground first (8.1, DESIGN.md) */
 export const PAIRS: [ColourToken, ColourToken][] = [
   ['text', 'bg'],
@@ -160,9 +182,9 @@ function fontsText(d: StylePromptData, s: PromptStrings): string {
     : [d.fonts.heading, d.fonts.body, d.fonts.accent].filter(Boolean).join(sep)
 }
 
-/** the `never` items another field may add to the style's data (feature-detected) */
+/** the style's `never` items, a string or a list of strings (feature-detected) */
 function neverItems(d: StylePromptData): string[] {
-  const never = (d as { never?: unknown }).never
+  const never: unknown = d.never
   if (typeof never === 'string') return never.trim() ? [never.trim()] : []
   return Array.isArray(never)
     ? never.filter((x): x is string => typeof x === 'string' && !!x.trim())
