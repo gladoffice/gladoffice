@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// AI Upscale & Enhance's tiles and its page side (docs/spec/image-editor.md, AI Upscale & Enhance).
+// Smart Upscale & Enhance's tiles and its page side (docs/spec/image-editor.md, Smart Upscale & Enhance).
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cutoutHandler, type CutReply, type Runtime } from '../src/protocol'
+import { cutoutHandler, withFallback, type CutReply, type Runtime } from '../src/protocol'
 import {
   fitsMaxSide,
+  formatDuration,
   MARGIN,
   NATIVE,
   tilePlan,
   upscaleSize,
+  upscaleTiles,
+  workPixels,
   writeTile,
   type Tile,
 } from '../src/upscale-tiles'
@@ -18,7 +21,7 @@ afterEach(() => {
   vi.resetModules()
 })
 
-describe('AI Upscale & Enhance tiles', () => {
+describe('Smart Upscale & Enhance tiles', () => {
   it('tiles with a margin of the receptive field cover the picture exactly once', () => {
     expect(MARGIN).toBe(34)
     for (const [width, height, tile] of [
@@ -125,8 +128,11 @@ describe('AI Upscale & Enhance tiles', () => {
     ])
     const last = replies[3]!
     expect(last).toMatchObject({ type: 'upscaled', id: 7, width: 600, height: 20, backend: 'stub' })
+    // the time the model ran, for the estimate
+    expect(last.type === 'upscaled' && typeof last.ms).toBe('number')
+    // the colours the model's, the alpha the picture's own (51 everywhere here)
     if (last.type === 'upscaled')
-      expect([...last.data.slice(0, 8)]).toEqual([51, 51, 51, 255, 51, 51, 51, 255])
+      expect([...last.data.slice(0, 8)]).toEqual([51, 51, 51, 51, 51, 51, 51, 51])
     // the cut-out opens its own model in the same handler
     await handle({
       type: 'cut',
@@ -138,6 +144,165 @@ describe('AI Upscale & Enhance tiles', () => {
       data: new Uint8ClampedArray(4),
     })
     expect(open.mock.calls[1]![2]).toBe('u2netp_fp16.onnx')
+  })
+
+  it('the estimate counts each tile with its margin', () => {
+    // one tile, no margin to add
+    expect(workPixels(256, 256)).toBe(256 * 256)
+    // two tiles side by side: 256 + 34 and 34 + 44 columns, 10 rows each
+    expect(workPixels(300, 10)).toBe((290 + 78) * 10)
+  })
+
+  it('durations read in minutes, or seconds under a minute', () => {
+    expect(formatDuration(3_000, 'en')).toBe('10 sec')
+    expect(formatDuration(42_000, 'en')).toBe('40 sec')
+    expect(formatDuration(150_000, 'en')).toBe('3 min')
+    expect(formatDuration(150_000, 'de')).toBe('3 Min.')
+  })
+
+  it('hidden colours leave no fringe, and the result keeps the picture’s alpha', async () => {
+    // a stub ×4 model that writes each tile's first input value everywhere: what it sees
+    const seen: number[][] = []
+    const stub = async (input: Float32Array, height: number, width: number) => {
+      seen.push([...input])
+      return new Float32Array(3 * height * width * 16).fill(input[0]!)
+    }
+    const picture = (hidden: number) => {
+      const data = new Uint8ClampedArray(4 * 2 * 4)
+      for (let x = 0; x < 4; x++)
+        for (let y = 0; y < 2; y++)
+          data.set(x < 2 ? [200, 100, 50, 255] : [hidden, hidden, hidden, 0], (y * 4 + x) * 4)
+      return { width: 4, height: 2, data }
+    }
+    const black = await upscaleTiles(stub, picture(0), 2)
+    const white = await upscaleTiles(stub, picture(255), 2)
+    // the model saw the visible colour where the picture is transparent, either way
+    expect(seen[0]).toEqual(seen[1])
+    expect(Buffer.from(black.data).equals(Buffer.from(white.data))).toBe(true)
+    // the alpha is the picture's, sampled at 2×: opaque left, transparent right, between at the edge
+    const alpha = (x: number) => black.data[(0 * 8 + x) * 4 + 3]
+    expect([alpha(0), alpha(7)]).toEqual([255, 0])
+    expect(alpha(4)).toBeGreaterThan(0)
+    expect(alpha(4)).toBeLessThan(255)
+    // keep size: the alpha exactly as it was
+    const same = await upscaleTiles(stub, picture(0), 1)
+    expect([0, 1, 2, 3].map((x) => same.data[x * 4 + 3])).toEqual([255, 255, 0, 0])
+  })
+
+  it('a cancel stops the tiles while another request waits', async () => {
+    const replies: CutReply[] = []
+    let ran = 0
+    const stub: Runtime = {
+      backend: 'stub',
+      async run(_input, height, width = height) {
+        ran++
+        // the page cancels the upscale once its first tile ran
+        if (ran === 1) void handle({ type: 'cancel', id: 1 })
+        return new Float32Array(3 * height * width * 16)
+      },
+    }
+    const handle = cutoutHandler(
+      async () => stub,
+      (reply) => replies.push(reply),
+    )
+    const data = new Uint8ClampedArray(600 * 10 * 4)
+    const upscaling = handle({
+      type: 'upscale',
+      id: 1,
+      folder: 'f/',
+      ort: 'o/',
+      width: 600,
+      height: 10,
+      data,
+      scale: 2,
+    })
+    const cutting = handle({
+      type: 'cut',
+      id: 2,
+      folder: 'f/',
+      ort: 'o/',
+      width: 1,
+      height: 1,
+      data: new Uint8ClampedArray(4),
+    })
+    await Promise.all([upscaling, cutting])
+    // 3 tiles planned, 1 ran; the cut-out after it answered
+    expect(ran).toBe(2)
+    expect(replies.find((r) => r.id === 1 && r.type !== 'tiles')).toMatchObject({ type: 'error' })
+    expect(replies.at(-1)).toMatchObject({ type: 'mask', id: 2 })
+  })
+
+  it('a GPU that fails a tile moves the model to WebAssembly', async () => {
+    const released: string[] = []
+    const open = vi.fn(async (backend: 'webgpu' | 'wasm') => ({
+      backend,
+      async run() {
+        if (backend === 'webgpu') throw new Error('out of GPU memory')
+        return [1]
+      },
+      release: async () => void released.push(backend),
+    }))
+    const runtime = await withFallback(open, true)
+    expect(runtime.backend).toBe('webgpu')
+    expect(await runtime.run(new Float32Array(3), 1, 1)).toEqual([1])
+    expect(runtime.backend).toBe('wasm')
+    expect(released).toEqual(['webgpu'])
+    // a GPU that cannot open the model: WebAssembly at once
+    const failing = vi.fn(async (backend: 'webgpu' | 'wasm') => {
+      if (backend === 'webgpu') throw new Error('no adapter')
+      return { backend, run: async () => [2], release: async () => {} }
+    })
+    expect((await withFallback(failing, true)).backend).toBe('wasm')
+  })
+
+  it('the sessions are released after a while with no request', async () => {
+    vi.useFakeTimers()
+    const release = vi.fn(async () => {})
+    const stub: Runtime = {
+      backend: 'stub',
+      run: async (_input, height, width = height) => new Float32Array(3 * height * width * 16),
+      release,
+    }
+    const handle = cutoutHandler(
+      async () => stub,
+      () => {},
+      { idleMs: 1000 },
+    )
+    await handle({
+      type: 'upscale',
+      id: 1,
+      folder: 'f/',
+      ort: 'o/',
+      width: 1,
+      height: 1,
+      data: new Uint8ClampedArray(4),
+      scale: 1,
+    })
+    await vi.advanceTimersByTimeAsync(999)
+    expect(release).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(release).toHaveBeenCalledOnce()
+    vi.useRealTimers()
+  })
+
+  it('a cancelled upscale with another request waiting tells the worker to stop its tiles', async () => {
+    const posted: unknown[] = []
+    class FakeWorker {
+      onmessage = null
+      onerror = null
+      terminate = vi.fn()
+      postMessage = (message: unknown) => posted.push(message)
+    }
+    vi.stubGlobal('Worker', FakeWorker)
+    const { upscale } = await import('../src/upscale-client')
+    const { findSubject } = await import('../src/client')
+    const pixels = { width: 2, height: 1, data: new Uint8ClampedArray(8) }
+    const abort = new AbortController()
+    const job = upscale(pixels, 2, { signal: abort.signal })
+    void findSubject(pixels)
+    abort.abort()
+    await expect(job).rejects.toMatchObject({ name: 'AbortError' })
+    expect(posted.at(-1)).toEqual({ type: 'cancel', id: 1 })
   })
 
   it('a cancelled upscale stops the worker and resolves nothing', async () => {

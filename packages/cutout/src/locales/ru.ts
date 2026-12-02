@@ -20,7 +20,7 @@ export default {
   apply: 'Применить',
   cancel: 'Отмена',
   close: 'Закрыть',
-  upscaleTitle: 'Увеличить и улучшить с помощью ИИ',
+  upscaleTitle: 'Smart Upscale & Enhance',
   upscaleScale: 'Режим',
   upscale2x: 'Увеличить 2×',
   upscale4x: 'Увеличить 4×',
@@ -35,4 +35,10 @@ export default {
   upscalePreviewing: 'Создание предпросмотра…',
   upscaleWorking: 'Увеличение… {done} из {total}',
   upscaleFailed: 'Увеличение не работает на этом устройстве.',
+  upscaleProgress: 'Upscaling… {done} of {total}, about {time} left',
+  upscaleEstimate: 'About {time} on this device',
+  upscaleDownloadFailed: 'The model could not be downloaded. Check the connection and try again.',
+  retry: 'Try again',
+  upscaleCloseStops:
+    'Smart Upscale & Enhance is still running. Closing the tab stops it, and the picture is not changed.',
 } satisfies Record<keyof typeof en, string>

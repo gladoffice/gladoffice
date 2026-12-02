@@ -20,7 +20,7 @@ export default {
   apply: 'החל',
   cancel: 'ביטול',
   close: 'סגירה',
-  upscaleTitle: 'הגדלה ושיפור באמצעות AI',
+  upscaleTitle: 'Smart Upscale & Enhance',
   upscaleScale: 'מצב',
   upscale2x: 'הגדלה 2×',
   upscale4x: 'הגדלה 4×',
@@ -34,4 +34,10 @@ export default {
   upscalePreviewing: 'יוצר תצוגה מקדימה…',
   upscaleWorking: 'מגדיל… {done} מתוך {total}',
   upscaleFailed: 'ההגדלה אינה פועלת במכשיר זה.',
+  upscaleProgress: 'Upscaling… {done} of {total}, about {time} left',
+  upscaleEstimate: 'About {time} on this device',
+  upscaleDownloadFailed: 'The model could not be downloaded. Check the connection and try again.',
+  retry: 'Try again',
+  upscaleCloseStops:
+    'Smart Upscale & Enhance is still running. Closing the tab stops it, and the picture is not changed.',
 } satisfies Record<keyof typeof en, string>

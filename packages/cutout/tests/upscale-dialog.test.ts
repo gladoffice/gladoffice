@@ -1,30 +1,39 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// AI Upscale & Enhance's dialog (docs/spec/image-editor.md, AI Upscale & Enhance), with the model mocked.
+// Smart Upscale & Enhance's dialog (docs/spec/image-editor.md, Smart Upscale & Enhance), with the model mocked.
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const client = vi.hoisted(() => ({
   upscale: vi.fn(),
-  isUpscaleStored: vi.fn(async () => true),
+  firstUseMegabytes: vi.fn(async () => 0),
   upscaleSize: (width: number, height: number, scale: number) => ({
     width: width * scale,
     height: height * scale,
   }),
   fitsMaxSide: (width: number, height: number, scale: number, maxSide: number) =>
     width * scale <= maxSide && height * scale <= maxSide,
+  // the input pixels of a job: the picture's own (tiles and margins are upscale-tiles' tests)
+  workPixels: (width: number, height: number) => width * height,
+  formatDuration: (ms: number) => `${Math.round(ms / 1000)} s`,
+  isDownloadError: (error: unknown) => String(error).includes('Cannot load'),
 }))
 vi.mock('../src/upscale-client', () => client)
 
 import UpscaleDialog from '../src/UpscaleDialog.svelte'
 
-/** a model's answer: `p` enlarged `scale` times, all grey */
-const enlarged = (p: { width: number; height: number }, scale: number) => ({
-  width: p.width * scale,
-  height: p.height * scale,
-  data: new Uint8ClampedArray(p.width * scale * p.height * scale * 4).fill(128),
-})
+/** a model's answer: `p` enlarged `scale` times, grey, with `p`'s alpha; 1 ms a pixel */
+const enlarged = (p: { width: number; height: number; data: Uint8ClampedArray }, scale: number) => {
+  const width = p.width * scale
+  const height = p.height * scale
+  const data = new Uint8ClampedArray(width * height * 4).fill(128)
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      data[(y * width + x) * 4 + 3] =
+        p.data[(Math.floor(y / scale) * p.width + Math.floor(x / scale)) * 4 + 3]!
+  return { width, height, data, ms: p.width * p.height }
+}
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -37,9 +46,7 @@ beforeEach(() => {
       ) {}
     },
   )
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
-    putImageData() {},
-  } as never)
+  client.upscale.mockImplementation(async (p: never, scale: number) => enlarged(p, scale))
 })
 
 afterEach(() => {
@@ -49,21 +56,27 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-function open(width: number, height: number, maxSide = 4096) {
+/** the dialog on a `width` × `height` picture; `drawn` collects what the preview draws */
+function open(width: number, height: number, maxSide = 4096, alpha = 255) {
+  const drawn: { data: Uint8ClampedArray; width: number }[] = []
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    putImageData(image: { data: Uint8ClampedArray; width: number }) {
+      drawn.push(image)
+    },
+  } as never)
   const onDone = vi.fn()
-  const pixels = { width, height, data: new Uint8ClampedArray(width * height * 4).fill(255) }
+  const data = new Uint8ClampedArray(width * height * 4).fill(255)
+  for (let i = 3; i < data.length; i += 4) data[i] = alpha
+  const pixels = { width, height, data }
   const view = render(UpscaleDialog, { pixels, lang: () => 'en', maxSide, onDone })
   flushSync()
-  return { onDone, view, $: (s: string) => document.body.querySelector<HTMLElement>(s) }
+  return { onDone, view, drawn, $: (s: string) => document.body.querySelector<HTMLElement>(s) }
 }
 const settle = async () => {
   for (let i = 0; i < 4; i++) await tick()
 }
 
 it('a choice above the largest side is disabled with the reason', async () => {
-  client.upscale.mockImplementation(async (p: { width: number; height: number }, scale: number) =>
-    enlarged(p, scale),
-  )
   // 1500 px: 2× is 3000 (fits), 4× is 6000 (too large)
   const { $ } = open(1500, 1000)
   await settle()
@@ -72,10 +85,10 @@ it('a choice above the largest side is disabled with the reason', async () => {
   expect(($('[data-upscale-scale="1"]') as HTMLButtonElement).disabled).toBe(false)
   expect($('[data-upscale-too-large]')!.textContent).toContain('Too large: at most 4,096 px a side')
   expect($('[data-upscale-sizes]')!.textContent).toContain('1,500 × 1,000 px → 3,000 × 2,000 px')
-  // the preview is the model's 4× of a 96 px crop at the centre
+  // the preview is the model's 4× of a 96 px crop at the centre, with 34 px of context round it
   expect(client.upscale).toHaveBeenCalledTimes(1)
   const [crop, scale] = client.upscale.mock.calls[0]!
-  expect([crop.width, crop.height, scale]).toEqual([96, 96, 4])
+  expect([crop.width, crop.height, scale]).toEqual([164, 164, 4])
   // above 2048 px a side even 2× does not fit: Keep size is the default
   document.body.replaceChildren()
   const big = open(3000, 1000)
@@ -84,52 +97,48 @@ it('a choice above the largest side is disabled with the reason', async () => {
   expect((big.$('[data-upscale-scale="2"]') as HTMLButtonElement).disabled).toBe(true)
 })
 
-it('Cancel before or during Apply returns null and stops the model', async () => {
-  client.upscale.mockImplementation(async (p: { width: number; height: number }, scale: number) =>
-    enlarged(p, scale),
-  )
-  const { onDone, $ } = open(64, 48)
+it('Cancel and Escape close it and change nothing', async () => {
+  const first = open(64, 48)
   await settle()
-  await fireEvent.click($('[data-upscale-cancel]')!)
-  expect(onDone).toHaveBeenCalledWith(null)
+  await fireEvent.click(first.$('[data-upscale-cancel]')!)
+  expect(first.onDone).toHaveBeenCalledWith(null)
   document.body.replaceChildren()
-
-  // Apply runs the whole layer; Cancel (Escape) while it runs aborts it and hands back nothing
   const second = open(64, 48)
   await settle()
-  let signal: AbortSignal | undefined
-  client.upscale.mockImplementation(
-    (
-      _p: unknown,
-      _scale: number,
-      opts: { signal: AbortSignal; onTiles(done: number, total: number): void },
-    ) => {
-      signal = opts.signal
-      opts.onTiles(1, 4)
-      return new Promise((_, reject) =>
-        opts.signal.addEventListener('abort', () => reject(opts.signal.reason)),
-      )
-    },
-  )
-  await fireEvent.click(second.$('[data-upscale-apply]')!)
-  await settle()
-  expect(second.$('[data-upscale-status="working"]')!.textContent).toContain('Upscaling… 1 of 4')
   await fireEvent.keyDown(window, { key: 'Escape' })
-  expect(signal!.aborted).toBe(true)
   expect(second.onDone).toHaveBeenCalledWith(null)
 })
 
-it('Apply hands back the scale chosen and the whole layer upscaled', async () => {
-  client.upscale.mockImplementation(async (p: { width: number; height: number }, scale: number) =>
-    enlarged(p, scale),
-  )
+it('Apply closes it with the scale chosen and the estimate', async () => {
   const { onDone, $ } = open(64, 48)
   await settle()
+  // the preview ran 64 × 48 pixels (the whole small picture with its context) in 3,072 ms:
+  // 1 ms a pixel, so the job of 3,072 pixels takes about 3 s
+  expect($('[data-upscale-estimate]')!.textContent).toContain('About 3 s on this device')
   await fireEvent.click($('[data-upscale-scale="4"]')!)
   await fireEvent.click($('[data-upscale-apply]')!)
+  expect(onDone).toHaveBeenCalledWith({ scale: 4, estimateMs: 3072 })
+})
+
+it('the preview shows the alpha the job keeps', async () => {
+  const { drawn } = open(16, 16, 4096, 0)
   await settle()
-  expect(onDone).toHaveBeenCalledTimes(1)
-  const result = onDone.mock.calls[0]![0]
-  expect(result.scale).toBe(4)
-  expect([result.pixels.width, result.pixels.height]).toEqual([256, 192])
+  // the "after" half is as transparent as the picture, not a solid background
+  const last = drawn.at(-1)!
+  const right = (last.width - 1) * 4
+  expect(last.data[right + 3]).toBe(0)
+})
+
+it('a failed download offers a retry', async () => {
+  client.upscale.mockImplementationOnce(async () => {
+    throw new Error('Cannot load https://example.invalid/cutout/x/model.onnx')
+  })
+  const { $ } = open(64, 48)
+  await settle()
+  expect($('[data-upscale-status]')!.textContent).toContain('could not be downloaded')
+  expect(($('[data-upscale-apply]') as HTMLButtonElement).disabled).toBe(true)
+  await fireEvent.click($('[data-upscale-retry]')!)
+  await settle()
+  expect(client.upscale).toHaveBeenCalledTimes(2)
+  expect(($('[data-upscale-apply]') as HTMLButtonElement).disabled).toBe(false)
 })

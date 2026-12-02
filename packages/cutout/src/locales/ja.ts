@@ -21,7 +21,7 @@ export default {
   apply: '適用',
   cancel: 'キャンセル',
   close: '閉じる',
-  upscaleTitle: 'AIで拡大・高画質化',
+  upscaleTitle: 'Smart Upscale & Enhance',
   upscaleScale: 'モード',
   upscale2x: '2×に拡大',
   upscale4x: '4×に拡大',
@@ -35,4 +35,10 @@ export default {
   upscalePreviewing: 'プレビューを作成中…',
   upscaleWorking: '拡大中…{done}/{total}',
   upscaleFailed: 'この端末では拡大を利用できません。',
+  upscaleProgress: 'Upscaling… {done} of {total}, about {time} left',
+  upscaleEstimate: 'About {time} on this device',
+  upscaleDownloadFailed: 'The model could not be downloaded. Check the connection and try again.',
+  retry: 'Try again',
+  upscaleCloseStops:
+    'Smart Upscale & Enhance is still running. Closing the tab stops it, and the picture is not changed.',
 } satisfies Record<keyof typeof en, string>

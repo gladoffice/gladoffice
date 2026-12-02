@@ -20,7 +20,7 @@ export default {
   apply: 'Terapkan',
   cancel: 'Batal',
   close: 'Tutup',
-  upscaleTitle: 'Perbesar dan tingkatkan dengan AI',
+  upscaleTitle: 'Smart Upscale & Enhance',
   upscaleScale: 'Mode',
   upscale2x: 'Perbesar 2×',
   upscale4x: 'Perbesar 4×',
@@ -35,4 +35,10 @@ export default {
   upscalePreviewing: 'Membuat pratinjau…',
   upscaleWorking: 'Memperbesar… {done} dari {total}',
   upscaleFailed: 'Fitur perbesar tidak berfungsi di perangkat ini.',
+  upscaleProgress: 'Upscaling… {done} of {total}, about {time} left',
+  upscaleEstimate: 'About {time} on this device',
+  upscaleDownloadFailed: 'The model could not be downloaded. Check the connection and try again.',
+  retry: 'Try again',
+  upscaleCloseStops:
+    'Smart Upscale & Enhance is still running. Closing the tab stops it, and the picture is not changed.',
 } satisfies Record<keyof typeof en, string>

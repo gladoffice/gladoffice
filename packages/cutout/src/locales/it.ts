@@ -20,7 +20,7 @@ export default {
   apply: 'Applica',
   cancel: 'Annulla',
   close: 'Chiudi',
-  upscaleTitle: 'Ingrandisci e migliora con l’AI',
+  upscaleTitle: 'Smart Upscale & Enhance',
   upscaleScale: 'Modalità',
   upscale2x: 'Ingrandisci 2×',
   upscale4x: 'Ingrandisci 4×',
@@ -35,4 +35,10 @@ export default {
   upscalePreviewing: 'Creazione dell’anteprima…',
   upscaleWorking: 'Ingrandimento… {done} di {total}',
   upscaleFailed: 'L’ingrandimento non funziona su questo dispositivo.',
+  upscaleProgress: 'Upscaling… {done} of {total}, about {time} left',
+  upscaleEstimate: 'About {time} on this device',
+  upscaleDownloadFailed: 'The model could not be downloaded. Check the connection and try again.',
+  retry: 'Try again',
+  upscaleCloseStops:
+    'Smart Upscale & Enhance is still running. Closing the tab stops it, and the picture is not changed.',
 } satisfies Record<keyof typeof en, string>

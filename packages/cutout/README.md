@@ -4,7 +4,7 @@
 
 Remove Background for every editor's pictures: the shared dialog, the colour method
 (clear a picked background colour) and the one-click subject cut-out (U²-Net small in
-onnxruntime-web, in a worker). Also the image editor's AI Upscale & Enhance (Real-ESRGAN
+onnxruntime-web, in a worker). Also the image editor's Smart Upscale & Enhance (Real-ESRGAN
 general x4v3: 2×, 4× or Enhance at the same size), in the same worker and runtime.
 Everything loads on first use. An editor opens a dialog and applies the returned picture
 through its own undoable change; this package changes no document. The image editor
@@ -19,10 +19,13 @@ through its own undoable change; this package changes no document. The image edi
   `@gladoffice/living-photo` resamples with it).
 - `./subject`: `findSubject`, `isStored` (the worker client of the one-click cut-out).
 - `./upscale`: `upscale(pixels, scale, { onDownload?, onTiles?, signal? })` resolves with
-  the RGBA picture `scale` (1, 2 or 4) times larger, alpha 255; `isUpscaleStored()`;
-  `upscaleSize`, `fitsMaxSide`.
-- `./upscale-dialog`: `openUpscale({ pixels, lang, maxSide, target?, signal? })`, AI Upscale &
-  Enhance's dialog; resolves with `{ scale, pixels }` on Apply, or `null`.
+  the RGBA picture `scale` (1, 2 or 4) times larger with the picture's own alpha, and `ms`,
+  the time the model ran; aborting stops its tiles. `firstUseMegabytes()`, `isDownloadError`,
+  `jobTexts(code)` (the editor's words while the job runs in the background), `upscaleSize`,
+  `fitsMaxSide`, `workPixels`, `formatDuration`.
+- `./upscale-dialog`: `openUpscale({ pixels, lang, maxSide, target?, signal? })`, Smart Upscale &
+  Enhance's dialog with its preview and estimate; resolves with `{ scale, estimateMs }` on
+  Apply (the editor runs the job), or `null`.
 - The models are served from the build's `cutout/<hash>/` folder and onnxruntime-web from the
   shared `ort/<hash>/` folder, both through `@gladoffice/heavy-files`
   (`apps/web/config/heavy-files.ts` declares them).
@@ -32,9 +35,11 @@ through its own undoable change; this package changes no document. The image edi
 - `src/RemoveBackgroundDialog.svelte`, `src/UpscaleDialog.svelte`: the dialogs.
   `src/colour.ts`, `src/mask.ts`: pixel work.
 - `src/channel.ts`, `src/worker.ts`, `src/protocol.ts`: the one models worker (both models,
-  one runtime), its messages; `src/client.ts` and `src/upscale-client.ts` ask it.
-- `src/upscale-tiles.ts`: AI Upscale & Enhance's tiles (256 px with a 34 px margin, the model's
-  receptive field, so tiled equals whole) and the area filter for 2× and Keep size.
+  one runtime, a `cancel` that stops an upscale's tiles, the GPU's fallback to WebAssembly,
+  sessions released when idle), its messages; `src/client.ts` and `src/upscale-client.ts` ask it.
+- `src/upscale-tiles.ts`: Smart Upscale & Enhance's tiles (256 px with a 34 px margin, the model's
+  receptive field, so tiled equals whole), the colours under transparency filled first, the
+  area filter for 2× and Keep size, the picture's alpha at the new size, and the estimate.
 - `src/i18n.ts`, `src/locales/`: strings (English bundled). `tests/`: unit tests.
 - `assets/`: `u2netp_fp16.onnx`, `realesr-general-x4v3_fp16.onnx` and their licences;
   `tools/convert-upscale.py`: how the Real-ESRGAN model was converted (provenance; the build
@@ -42,7 +47,7 @@ through its own undoable change; this package changes no document. The image edi
   (MI-GAN 512, fp16), whose file is the `inpaint` release pack in `inpaint/` (not in git;
   `bun run assets:fetch`). All recorded in `ASSET-MODIFICATIONS.md`.
 - `@gladoffice/cutout/folder`: the page's URLs of the models' folder (`cutout/<hash>/`) and the
-  runtime's (`ort/<hash>/`), and the models' names, shared by Remove Background, AI Upscale &
+  runtime's (`ort/<hash>/`), and the models' names, shared by Remove Background, Smart Upscale &
   Enhance and the image editor's AI fill (all open onnxruntime through
   `@gladoffice/heavy-files/ort`).
 
@@ -63,4 +68,4 @@ root do.
 - UI strings through `src/locales/` keys; translations are not written by coding agents.
   Colours only from theme tokens (`packages/ui/src/tokens.css`).
 
-Spec: [docs/spec/editors.md](../../docs/spec/editors.md) (Remove Background), [docs/spec/image-editor.md](../../docs/spec/image-editor.md) (AI Upscale & Enhance), [docs/spec/architecture.md](../../docs/spec/architecture.md) (Heavy files on use).
+Spec: [docs/spec/editors.md](../../docs/spec/editors.md) (Remove Background), [docs/spec/image-editor.md](../../docs/spec/image-editor.md) (Smart Upscale & Enhance), [docs/spec/architecture.md](../../docs/spec/architecture.md) (Heavy files on use).

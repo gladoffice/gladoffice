@@ -7,7 +7,7 @@
  * the service worker keeps once used (docs/spec/architecture.md, Heavy files on use).
  */
 import { modelFolder, ortFolder } from './folder'
-import type { CutReply, WorkerRequest } from './protocol'
+import type { CancelRequest, CutReply, WorkerRequest } from './protocol'
 
 /** a reply that ends a request */
 type Final = Extract<CutReply, { type: 'mask' | 'upscaled' }>
@@ -73,6 +73,10 @@ export function ask(
       if (!waiting.size) {
         worker?.terminate()
         worker = null
+      } else {
+        // another request waits: the worker stops this one's tiles and goes on with it
+        const cancel: CancelRequest = { type: 'cancel', id }
+        worker?.postMessage(cancel)
       }
       reject(signal!.reason)
     }

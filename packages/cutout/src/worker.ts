@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The models' worker: the one-click cut-out (docs/spec/editors.md, Remove Background; U²-Net
- * small) and AI Upscale & Enhance (docs/spec/image-editor.md; Real-ESRGAN general x4v3), fp16
+ * small) and Smart Upscale & Enhance (docs/spec/image-editor.md; Real-ESRGAN general x4v3), fp16
  * weights in one onnxruntime-web, on WebGPU when the device has a real adapter, else
  * WebAssembly. The models come from our own origin's versioned folder and the runtime from the
  * build's one runtime folder (docs/spec/architecture.md, Heavy files on use), opened once for
@@ -11,12 +11,18 @@ import { downloadBytes, loadFile, readList, type FileSizes } from '@gladoffice/h
 import {
   openOrt,
   readOrt,
+  hasGpu,
   runtimeBytes,
-  withBackend,
   type Backend,
   type OrtFolder,
 } from '@gladoffice/heavy-files/ort'
-import { cutoutHandler, type Runtime, type WorkerRequest } from './protocol'
+import {
+  cutoutHandler,
+  withFallback,
+  type CancelRequest,
+  type Runtime,
+  type WorkerRequest,
+} from './protocol'
 
 type Ort = Awaited<ReturnType<typeof openOrt>>
 
@@ -44,7 +50,7 @@ async function openWith(
   runtime: OrtFolder,
   model: string,
   progress: (loaded: number, total: number) => void,
-): Promise<Runtime> {
+): Promise<Runtime & { release(): Promise<void> }> {
   // hosts compress the files on the way; the counts are the files' own bytes
   const total =
     downloadBytes(sizes, [model]) + (runtimes.has(backend) ? 0 : runtimeBytes(runtime, backend))
@@ -65,8 +71,12 @@ async function openWith(
       const output = await session.run({ [session.inputNames[0]!]: tensor })
       return output[session.outputNames[0]!]!.data as Float32Array
     },
+    release: () => session.release(),
   }
 }
+
+/** whether to try the GPU: a real adapter, until the GPU once failed to run a model here */
+let gpu: Promise<boolean> | undefined
 
 async function open(
   { folder, ort }: { folder: string; ort: string },
@@ -74,10 +84,17 @@ async function open(
   model: string,
 ) {
   const [sizes, runtime] = await Promise.all([readList(folder), readOrt(ort)])
-  return withBackend((backend) => openWith(backend, folder, sizes, runtime, model, progress))
+  return withFallback(
+    (backend) => {
+      if (backend === 'wasm') gpu = Promise.resolve(false)
+      return openWith(backend, folder, sizes, runtime, model, progress)
+    },
+    await (gpu ??= hasGpu()),
+  )
 }
 
 const handle = cutoutHandler(open, (reply, transfer) => self.postMessage(reply, { transfer }))
-self.onmessage = (event: MessageEvent<WorkerRequest>) => {
-  if (event.data?.type === 'cut' || event.data?.type === 'upscale') void handle(event.data)
+self.onmessage = (event: MessageEvent<WorkerRequest | CancelRequest>) => {
+  const type = event.data?.type
+  if (type === 'cut' || type === 'upscale' || type === 'cancel') void handle(event.data)
 }

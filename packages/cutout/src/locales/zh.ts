@@ -20,7 +20,7 @@ export default {
   apply: '应用',
   cancel: '取消',
   close: '关闭',
-  upscaleTitle: 'AI放大与增强',
+  upscaleTitle: 'Smart Upscale & Enhance',
   upscaleScale: '模式',
   upscale2x: '放大2×',
   upscale4x: '放大4×',
@@ -34,4 +34,10 @@ export default {
   upscalePreviewing: '正在创建预览…',
   upscaleWorking: '正在放大…{done}/{total}',
   upscaleFailed: '此设备无法使用AI放大。',
+  upscaleProgress: 'Upscaling… {done} of {total}, about {time} left',
+  upscaleEstimate: 'About {time} on this device',
+  upscaleDownloadFailed: 'The model could not be downloaded. Check the connection and try again.',
+  retry: 'Try again',
+  upscaleCloseStops:
+    'Smart Upscale & Enhance is still running. Closing the tab stops it, and the picture is not changed.',
 } satisfies Record<keyof typeof en, string>

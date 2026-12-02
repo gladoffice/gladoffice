@@ -20,7 +20,7 @@ export default {
   apply: 'Áp dụng',
   cancel: 'Hủy',
   close: 'Đóng',
-  upscaleTitle: 'Phóng to và cải thiện bằng AI',
+  upscaleTitle: 'Smart Upscale & Enhance',
   upscaleScale: 'Chế độ',
   upscale2x: 'Phóng to 2×',
   upscale4x: 'Phóng to 4×',
@@ -35,4 +35,10 @@ export default {
   upscalePreviewing: 'Đang tạo bản xem trước…',
   upscaleWorking: 'Đang phóng to… {done}/{total}',
   upscaleFailed: 'Tính năng phóng to không hoạt động trên thiết bị này.',
+  upscaleProgress: 'Upscaling… {done} of {total}, about {time} left',
+  upscaleEstimate: 'About {time} on this device',
+  upscaleDownloadFailed: 'The model could not be downloaded. Check the connection and try again.',
+  retry: 'Try again',
+  upscaleCloseStops:
+    'Smart Upscale & Enhance is still running. Closing the tab stops it, and the picture is not changed.',
 } satisfies Record<keyof typeof en, string>

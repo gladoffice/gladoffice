@@ -20,7 +20,7 @@ export default {
   apply: '적용',
   cancel: '취소',
   close: '닫기',
-  upscaleTitle: 'AI 확대 및 화질 개선',
+  upscaleTitle: 'Smart Upscale & Enhance',
   upscaleScale: '모드',
   upscale2x: '2× 확대',
   upscale4x: '4× 확대',
@@ -34,4 +34,10 @@ export default {
   upscalePreviewing: '미리 보기를 만드는 중…',
   upscaleWorking: '확대 중… {done}/{total}',
   upscaleFailed: '이 기기에서는 확대 기능이 작동하지 않습니다.',
+  upscaleProgress: 'Upscaling… {done} of {total}, about {time} left',
+  upscaleEstimate: 'About {time} on this device',
+  upscaleDownloadFailed: 'The model could not be downloaded. Check the connection and try again.',
+  retry: 'Try again',
+  upscaleCloseStops:
+    'Smart Upscale & Enhance is still running. Closing the tab stops it, and the picture is not changed.',
 } satisfies Record<keyof typeof en, string>

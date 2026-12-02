@@ -4,14 +4,25 @@
   import { filesInApp } from '@gladoffice/heavy-files/in-app'
   import type { Pixels } from './colour'
   import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
-  import { fitsMaxSide, isUpscaleStored, upscale, upscaleSize } from './upscale-client'
+  import {
+    firstUseMegabytes,
+    fitsMaxSide,
+    formatDuration,
+    isDownloadError,
+    upscale,
+    upscaleSize,
+    workPixels,
+  } from './upscale-client'
   import type { UpscaleResult, UpscaleScale } from './upscale-dialog'
+  import { MARGIN } from './upscale-tiles'
 
   /**
-   * AI Upscale & Enhance (docs/spec/image-editor.md, AI Upscale & Enhance): 2×, 4× or Keep size, the sizes
-   * before and after, a before/after preview of a 96 px crop at the layer's centre (made as
-   * soon as the dialog opens), Apply with the tiles' progress; Cancel and Escape stop the
-   * worker and change nothing.
+   * Smart Upscale & Enhance (docs/spec/image-editor.md, Smart Upscale & Enhance): 2×, 4× or
+   * Keep size, the sizes before and after, a before/after preview of a 96 px crop at the
+   * layer's centre (made as soon as the dialog opens, with the margin of context and the
+   * alpha the whole job has), the time the chosen mode takes on this device; Apply hands the
+   * choice to the editor, which runs the job in the background. Cancel, Close, Escape and a
+   * click outside change nothing.
    */
   let {
     pixels,
@@ -49,20 +60,22 @@
   const fits = (scale: UpscaleScale) =>
     scale === 1 || fitsMaxSide(pixels.width, pixels.height, scale, maxSide)
   let scale = $state<UpscaleScale>(untrack(() => (fits(2) ? 2 : 1)))
-  let phase = $state<'preview' | 'ready' | 'working' | 'failed'>('preview')
+  let phase = $state<'preview' | 'ready' | 'failed' | 'offline'>('preview')
   let download = $state<{ loaded: number; total: number } | null>(null)
-  let tiles = $state<{ done: number; total: number } | null>(null)
-  let stored = $state(true)
-  /** the crop at the layer's centre and the model's 4× of it */
+  /** about how many MB the first use downloads (0: none) */
+  let firstUse = $state(0)
+  /** the crop at the layer's centre and the model's 4× of it, with the crop's alpha */
   let crop = $state.raw<Pixels | null>(null)
   let crop4 = $state.raw<Pixels | null>(null)
+  /** the model's time a pixel on this device, measured by the preview */
+  let rate = $state(0)
   let canvas = $state<HTMLCanvasElement>()
   let panel = $state<HTMLDivElement>()
   const id = $props.id()
   const headingId = `${id}-title`
   const tooLargeId = `${id}-too-large`
 
-  /** the job running now (the preview or Apply); stopped on close */
+  /** the preview running now; stopped on close */
   let job: AbortController | null = null
   let open = true
   $effect(() => () => {
@@ -70,47 +83,58 @@
     job?.abort()
   })
 
-  const onDownload = (loaded: number, total: number) => {
-    if (open) download = { loaded, total }
+  /** `p`'s pixels in the box (x, y, width, height) */
+  const cut = (p: Pixels, x: number, y: number, width: number, height: number): Pixels => {
+    const data = new Uint8ClampedArray(width * height * 4)
+    for (let row = 0; row < height; row++)
+      data.set(
+        p.data.subarray(((y + row) * p.width + x) * 4, ((y + row) * p.width + x + width) * 4),
+        row * width * 4,
+      )
+    return { width, height, data }
   }
 
-  // the preview starts as soon as the dialog opens
-  $effect(() => {
-    untrack(() => {
-      const from = pixels
-      const w = Math.min(PREVIEW_SIDE, from.width)
-      const h = Math.min(PREVIEW_SIDE, from.height)
-      const x0 = Math.floor((from.width - w) / 2)
-      const y0 = Math.floor((from.height - h) / 2)
-      const data = new Uint8ClampedArray(w * h * 4)
-      for (let y = 0; y < h; y++)
-        data.set(
-          from.data.subarray(
-            ((y0 + y) * from.width + x0) * 4,
-            ((y0 + y) * from.width + x0 + w) * 4,
-          ),
-          y * w * 4,
-        )
-      crop = { width: w, height: h, data }
-      void isUpscaleStored().then((yes) => {
-        if (open) stored = yes
-      })
-      const controller = (job = new AbortController())
-      upscale(crop, 4, { onDownload, signal: controller.signal }).then(
-        (result) => {
-          if (!open || job !== controller) return
-          crop4 = result
-          phase = 'ready'
-          download = null
-        },
-        () => {
-          if (!open || job !== controller) return
-          phase = 'failed'
-          download = null
-        },
-      )
+  /**
+   * The preview: the crop with the margin of real neighbours each tile of the job has, run
+   * at 4× as the job's tiles are, its own part kept; it measures the model's time a pixel
+   */
+  function preview() {
+    const from = pixels
+    const w = Math.min(PREVIEW_SIDE, from.width)
+    const h = Math.min(PREVIEW_SIDE, from.height)
+    const x0 = Math.floor((from.width - w) / 2)
+    const y0 = Math.floor((from.height - h) / 2)
+    const ex = Math.max(0, x0 - MARGIN)
+    const ey = Math.max(0, y0 - MARGIN)
+    const ew = Math.min(from.width, x0 + w + MARGIN) - ex
+    const eh = Math.min(from.height, y0 + h + MARGIN) - ey
+    crop = cut(from, x0, y0, w, h)
+    phase = 'preview'
+    void firstUseMegabytes().then((mb) => {
+      if (open) firstUse = mb
     })
-  })
+    const controller = (job = new AbortController())
+    upscale(cut(from, ex, ey, ew, eh), 4, {
+      onDownload: (loaded, total) => {
+        if (open) download = { loaded, total }
+      },
+      signal: controller.signal,
+    }).then(
+      (result) => {
+        if (!open || job !== controller) return
+        crop4 = cut(result, (x0 - ex) * 4, (y0 - ey) * 4, w * 4, h * 4)
+        rate = result.ms / workPixels(ew, eh)
+        phase = 'ready'
+        download = null
+      },
+      (error: unknown) => {
+        if (!open || job !== controller) return
+        phase = isDownloadError(error) ? 'offline' : 'failed'
+        download = null
+      },
+    )
+  }
+  $effect(() => untrack(preview))
 
   /** each `k` × `k` block of `p` averaged (the 4× preview at 2× or the same size) */
   function shrink(p: Pixels, k: number): Pixels {
@@ -131,7 +155,7 @@
   }
 
   // the preview at the chosen scale: the crop's pixels enlarged (nearest neighbour) on the
-  // left half, the model's result on the right
+  // left half, the model's result on the right, both over the checkerboard where transparent
   $effect(() => {
     if (!canvas || !crop) return
     const s = scale
@@ -158,6 +182,8 @@
     t('upscalePixels', { width: number.format(w), height: number.format(h) })
   const after = $derived(upscaleSize(pixels.width, pixels.height, scale))
   const anyTooLarge = $derived(!fits(2) || !fits(4))
+  /** the whole job's time on this device: the preview's time a pixel times the job's pixels */
+  const estimateMs = $derived(rate * workPixels(pixels.width, pixels.height))
 
   let done = false
   function finish(value: UpscaleResult | null) {
@@ -169,27 +195,7 @@
   const cancel = () => finish(null)
 
   function apply() {
-    if (phase !== 'ready' || !fits(scale)) return
-    const chosen = scale
-    const controller = (job = new AbortController())
-    phase = 'working'
-    tiles = null
-    upscale(pixels, chosen, {
-      onDownload,
-      onTiles: (doneTiles, total) => {
-        if (open) tiles = { done: doneTiles, total }
-      },
-      signal: controller.signal,
-    }).then(
-      (result) => {
-        if (open && job === controller) finish({ scale: chosen, pixels: result })
-      },
-      () => {
-        if (!open || job !== controller) return
-        phase = 'failed'
-        tiles = null
-      },
-    )
+    if (phase === 'ready' && fits(scale)) finish({ scale, estimateMs })
   }
 
   $effect(() => {
@@ -226,23 +232,21 @@
     panel?.querySelector<HTMLElement>(`[data-upscale-scale="${scale}"]`)?.focus()
   }
 
-  /**
-   * what the first use downloads, measured compressed on the way: the model (2.4 MB) and the
-   * WebAssembly runtime Remove background shares, about 5 MB; 7 MB with the WebGPU runtime
-   */
+  /** what the first use downloads, as it travels compressed (firstUseMegabytes) */
   const firstUseSize = $derived(
     new Intl.NumberFormat(code, {
       style: 'unit',
       unit: 'megabyte',
-      maximumFractionDigits: 0,
-    }).format(download && download.total > 25_000_000 ? 7 : 5),
+      maximumFractionDigits: 1,
+    }).format(download && download.total > 25_000_000 ? 7 : firstUse),
   )
   const percent = $derived(
     download ? Math.min(100, Math.floor((download.loaded / Math.max(download.total, 1)) * 100)) : 0,
   )
   /** the desktop app reads the files from disk, which is no download (as Remove background) */
   const downloading = $derived(
-    !filesInApp() && (download ? download.loaded < download.total : phase === 'preview' && !stored),
+    !filesInApp() &&
+      (download ? download.loaded < download.total : phase === 'preview' && firstUse > 0),
   )
 </script>
 
@@ -279,7 +283,7 @@
           role="radio"
           aria-checked={scale === value}
           tabindex={scale === value ? 0 : -1}
-          disabled={!fits(value) || phase === 'working'}
+          disabled={!fits(value)}
           aria-describedby={fits(value) ? undefined : tooLargeId}
           data-upscale-scale={value}
           onclick={() => (scale = value)}
@@ -306,25 +310,27 @@
     <div class="upscale-status" aria-live="polite" data-upscale-status={phase}>
       {#if phase === 'failed'}
         <p class="upscale-note">{t('upscaleFailed')}</p>
-      {:else if phase === 'working' && tiles}
-        <progress max={tiles.total} value={tiles.done}></progress>
-        <p class="upscale-note">
-          {t('upscaleWorking', {
-            done: number.format(tiles.done),
-            total: number.format(tiles.total),
-          })}
+      {:else if phase === 'offline'}
+        <p class="upscale-note">{t('upscaleDownloadFailed')}</p>
+        <button
+          type="button"
+          class="upscale-secondary upscale-retry"
+          onclick={preview}
+          data-upscale-retry>{t('retry')}</button
+        >
+      {:else if phase === 'ready'}
+        <p class="upscale-note" data-upscale-estimate>
+          {t('upscaleEstimate', { time: formatDuration(estimateMs, code) })}
         </p>
-      {:else if phase !== 'ready'}
-        {#if !stored}
+      {:else}
+        {#if firstUse > 0 && !filesInApp()}
           <p class="upscale-note" data-upscale-first-use>{t('firstUse', { size: firstUseSize })}</p>
         {/if}
         {#if downloading}
           <progress max="100" value={percent}></progress>
           <p class="upscale-note">{t('downloading', { percent })}</p>
-        {:else if phase === 'preview'}
-          <p class="upscale-note">{t('upscalePreviewing')}</p>
         {:else}
-          <progress></progress>
+          <p class="upscale-note">{t('upscalePreviewing')}</p>
         {/if}
       {/if}
     </div>
@@ -403,8 +409,12 @@
     color: var(--color-text-primary);
     box-shadow: var(--shadow-btn-hover);
   }
-  .upscale-actions button:not(:disabled) {
+  .upscale-actions button:not(:disabled),
+  .upscale-retry {
     cursor: pointer;
+  }
+  .upscale-retry {
+    align-self: flex-start;
   }
   .upscale-sizes {
     margin: 0;
@@ -417,6 +427,7 @@
     align-items: center;
     gap: 4px;
   }
+  /* transparent pixels over a checkerboard, as the job's result keeps the layer's alpha */
   .upscale-preview canvas {
     display: block;
     width: min(100%, 384px);
@@ -424,6 +435,8 @@
     image-rendering: pixelated;
     border-radius: var(--radius-8, 8px);
     border: 1px solid var(--border);
+    background: repeating-conic-gradient(var(--surface-subtle) 0 25%, var(--surface) 0 50%) 0 0 /
+      16px 16px;
   }
   .upscale-preview figcaption {
     display: flex;

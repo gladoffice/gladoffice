@@ -20,7 +20,7 @@ export default {
   apply: 'लागू करें',
   cancel: 'रद्द करें',
   close: 'बंद करें',
-  upscaleTitle: 'AI से बड़ा करें और बेहतर बनाएँ',
+  upscaleTitle: 'Smart Upscale & Enhance',
   upscaleScale: 'मोड',
   upscale2x: '2× बड़ा करें',
   upscale4x: '4× बड़ा करें',
@@ -35,4 +35,10 @@ export default {
   upscalePreviewing: 'प्रीव्यू बनाया जा रहा है…',
   upscaleWorking: 'बड़ा किया जा रहा है… {total} में से {done}',
   upscaleFailed: 'इस डिवाइस पर बड़ा करने की सुविधा काम नहीं करती।',
+  upscaleProgress: 'Upscaling… {done} of {total}, about {time} left',
+  upscaleEstimate: 'About {time} on this device',
+  upscaleDownloadFailed: 'The model could not be downloaded. Check the connection and try again.',
+  retry: 'Try again',
+  upscaleCloseStops:
+    'Smart Upscale & Enhance is still running. Closing the tab stops it, and the picture is not changed.',
 } satisfies Record<keyof typeof en, string>

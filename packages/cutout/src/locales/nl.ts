@@ -20,7 +20,7 @@ export default {
   apply: 'Toepassen',
   cancel: 'Annuleren',
   close: 'Sluiten',
-  upscaleTitle: 'Vergroten en verbeteren met AI',
+  upscaleTitle: 'Smart Upscale & Enhance',
   upscaleScale: 'Modus',
   upscale2x: '2× vergroten',
   upscale4x: '4× vergroten',
@@ -35,4 +35,10 @@ export default {
   upscalePreviewing: 'Voorbeeld maken…',
   upscaleWorking: 'Vergroten… {done} van {total}',
   upscaleFailed: 'Vergroten werkt niet op dit apparaat.',
+  upscaleProgress: 'Upscaling… {done} of {total}, about {time} left',
+  upscaleEstimate: 'About {time} on this device',
+  upscaleDownloadFailed: 'The model could not be downloaded. Check the connection and try again.',
+  retry: 'Try again',
+  upscaleCloseStops:
+    'Smart Upscale & Enhance is still running. Closing the tab stops it, and the picture is not changed.',
 } satisfies Record<keyof typeof en, string>

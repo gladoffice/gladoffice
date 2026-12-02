@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * AI Upscale & Enhance's dialog (docs/spec/image-editor.md, AI Upscale & Enhance): an editor opens it with
- * a layer's pixels and gets back the model's result and the scale chosen, or null when the
- * person closes or cancels it; it applies the result through its own undoable change. The
- * dialog, its strings, the worker and the model all load on use.
+ * Smart Upscale & Enhance's dialog (docs/spec/image-editor.md, Smart Upscale & Enhance): an
+ * editor opens it with a layer's pixels and gets back the scale chosen and the job's estimated
+ * time on this device, or null when the person closes or cancels it; the editor then runs the
+ * job (`./upscale`) in the background and applies its result through its own undoable change.
+ * The dialog, its strings, the worker and the model all load on use.
  */
 import type { Pixels } from './colour'
 
@@ -24,11 +25,11 @@ export interface UpscaleOptions {
 
 export interface UpscaleResult {
   scale: UpscaleScale
-  /** the whole layer upscaled (or enhanced at the same size), alpha 255 */
-  pixels: Pixels
+  /** the whole job's time on this device, from the preview's (ms) */
+  estimateMs: number
 }
 
-/** Open AI Upscale & Enhance; resolves with the result on Apply, null on Close, Cancel or abort. */
+/** Open Smart Upscale & Enhance; resolves with the result on Apply, null on Close, Cancel or abort. */
 export async function openUpscale(options: UpscaleOptions): Promise<UpscaleResult | null> {
   if (options.signal?.aborted) return null
   const [{ mount, unmount }, { default: Dialog }] = await Promise.all([
