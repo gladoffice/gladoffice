@@ -15,10 +15,15 @@ export const designCommand: CommandDef = {
   summary:
     'Read, edit, check or create a GladOffice design (.glad: the Design, Website & App and Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator; search and apply templates; search the picture library; write a deck, design, website or app as content by role; pack a .glad folder into a file and unpack a file into a folder (every verb takes a .glad folder where it takes a .glad file, and writes it back as a folder).',
   usage:
-    'design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design pictures <query> [--orientation o] [--type t] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>',
+    'design read <file.glad> [--page n] [--masters] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design pictures <query> [--orientation o] [--type t] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>',
   options: [
     FAIL_ON_OPTION,
     { name: 'page', value: 'n', description: 'read/check: only this 0-based page' },
+    {
+      name: 'masters',
+      description:
+        "read: a deck's slide master and layouts (page 0 the master, then the layouts, with their placeholders and slides) instead of its pages; edit them with the masters ops",
+    },
     {
       name: 'overlay',
       value: 'dir',

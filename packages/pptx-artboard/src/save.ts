@@ -89,6 +89,12 @@ export async function savePptxOnto(
   await loadModel3dFrames(opened)
   // a deck saved with no slides has none to insert new ones after: export afresh
   if (!opened.deck.slides.length) return exportPptx(doc, options)
+  // a layout added or deleted (the agent's master ops) has no part of the original to go
+  // into: the deck is written afresh with its masters as real parts (pptx-mapping.md)
+  const layoutIds = (d: ArtboardDocument) =>
+    (d.masters ?? []).flatMap((m) => (m.kind === 'layout' ? [m.id] : [])).join('\n')
+  if (base.source.masters && layoutIds(doc) !== layoutIds(base.snapshot))
+    return exportPptx(doc, options)
   const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
   arrangeSlides(opened, doc, base, layouts)
   // the slide size is the document's, whether or not any page changed with it

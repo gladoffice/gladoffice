@@ -345,6 +345,15 @@ export async function writeMasters(
     if (!from || !old) continue
     const map: Record<string, number[]> = {}
     source.masters[mp.id] = { part: from.part, elements: map }
+    // a renamed layout (the agent's renameLayout): its `<p:cSld name>`
+    const xml = mp.name !== old.name ? opened.archive.readText(from.part) : undefined
+    if (xml)
+      opened.archive.entries.set(
+        from.part,
+        new TextEncoder().encode(
+          xml.replace(/<p:cSld\b[^>]*>/, `<p:cSld name="${escapeXmlAttr(mp.name)}">`),
+        ),
+      )
     if (same(mp.page, old.page)) {
       Object.assign(map, from.elements)
       continue

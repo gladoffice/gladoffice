@@ -15,7 +15,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     description:
       'Pages and elements of a GladOffice design (.glad: Design, Website & App, Slides, Video): ids, roles, section kinds, post metadata, geometry in page px, text styles, fills, image sources (data URLs summarized), alt text and {{field}} placeholders; a video also its timeline. design_apply ops target these ids and page indexes.',
     positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
-    options: ['page'],
+    options: ['page', 'masters'],
   },
   {
     name: 'design_apply',

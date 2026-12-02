@@ -10,10 +10,12 @@
 import type { DestructiveNotice } from '@gladoffice/platform'
 import { normalizeOps, opAliasIndex } from '@gladoffice/platform/op-catalog'
 import { sectionRanges } from '../sections/sections'
-import type { ArtboardDocument, CanvasElement } from '../types'
+import type { ArtboardDocument, CanvasElement, MasterPage, Page } from '../types'
 import { holdsContent } from '../utils/take-template'
 import { resolveKind } from '../export/html/kind'
+import { withMasters } from '../masters/derive'
 import { designOpCatalogBody } from './design-ops'
+import { hasMasters } from './master-ops'
 
 /**
  * A call's input as the surface reads it, for the confirm and the run alike: a design_apply
@@ -66,8 +68,8 @@ function contentIds(doc: ArtboardDocument): Set<string> {
   for (const page of doc.pages) walk(page.elements)
   return ids
 }
-/** every element id of the document */
-function allIds(doc: ArtboardDocument): Set<string> {
+/** every element id of the pages (default: the document's) */
+function allIds(doc: ArtboardDocument, pages: Page[] = doc.pages): Set<string> {
   const ids = new Set<string>()
   const walk = (els: CanvasElement[]) => {
     for (const el of els) {
@@ -75,7 +77,38 @@ function allIds(doc: ArtboardDocument): Set<string> {
       if (el.type === 'group') walk(el.children)
     }
   }
-  for (const page of doc.pages) walk(page.elements)
+  for (const page of pages) walk(page.elements)
+  return ids
+}
+
+/**
+ * The master elements a batch removes (agent-editors.md, Slide masters and layouts): those
+ * an editMasters removes, and those of a layout removeLayout deletes, there before the run.
+ */
+function masterRemovals(doc: ArtboardDocument, start: ArtboardDocument, ops: Op[]): string[] {
+  const inner = normalizeOps(
+    opAliasIndex(designOpCatalogBody().ops),
+    ops.flatMap((op) => (op.op === 'editMasters' && Array.isArray(op.ops) ? (op.ops as Op[]) : [])),
+  )
+  const layouts = ops.filter((op) => op.op === 'removeLayout' && typeof op.layout === 'string')
+  if (!layouts.length && !inner.some((op) => op?.op === 'removeElement')) return []
+  const masters = (d: ArtboardDocument) => (hasMasters(d) ? (withMasters(d).masters ?? []) : [])
+  const was = masters(start)
+  const pagesOf = (list: MasterPage[]) => list.map((m) => m.page)
+  const now = allIds(doc, pagesOf(masters(doc)))
+  const before = allIds(start, pagesOf(was))
+  const ids = inner
+    .filter((op) => op?.op === 'removeElement')
+    .map((op) => op.id)
+    .filter((id): id is string => typeof id === 'string' && now.has(id) && before.has(id))
+  for (const op of layouts) {
+    const ref = String(op.layout).toLowerCase()
+    const lp = was.find(
+      (m) =>
+        m.kind === 'layout' && (m.layout?.toLowerCase() === ref || m.name.toLowerCase() === ref),
+    )
+    if (lp) ids.push(...allIds(start, [lp.page]))
+  }
   return ids
 }
 
@@ -110,12 +143,13 @@ export function destructiveDesignCall(
       // ids that exist now and were there before the run (unknown ids are refused anyway)
       const now = allIds(doc)
       const before = allIds(start)
-      const elements = new Set(
-        ops
+      const removed = (list: Op[], now: Set<string>, before: Set<string>) =>
+        list
           .filter((op) => op.op === 'removeElement')
           .map((op) => op.id)
-          .filter((id): id is string => typeof id === 'string' && now.has(id) && before.has(id)),
-      ).size
+          .filter((id): id is string => typeof id === 'string' && now.has(id) && before.has(id))
+      const elements = new Set([...removed(ops, now, before), ...masterRemovals(doc, start, ops)])
+        .size
       return elements >= LARGE_ELEMENT_COUNT
         ? { kind: 'delete-content', count: elements, unit: 'elements' }
         : null

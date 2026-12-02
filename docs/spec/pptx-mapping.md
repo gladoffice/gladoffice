@@ -528,6 +528,14 @@ a deck or design with no `.pptx` behind it is written from scratch (`exportPptx`
 Acceptance (`packages/artboard/src/mount.test.ts`): `a deck opened from PowerPoint exports
 PowerPoint onto its own file, keeping what it cannot edit`.
 
+A layout renamed by the agent (`renameLayout`) gets its new name in its part's
+`<p:cSld name>`. A layout added or deleted (`addLayout`, `removeLayout`;
+agent-editors.md, Slide masters and layouts) has no part in the package to go into, so
+such a deck is written from scratch, its masters as real parts (Slide master and layouts
+on export), rather than lose the layout. Acceptance
+(`packages/pptx-artboard/tests/master-ops-export.test.ts`): `layouts the agent renamed and
+added are saved into an opened PowerPoint file`.
+
 - **Source map.** `importPptx` also returns, per page, the slide part it came from
   (`ppt/slides/slideN.xml`) and, per top-level element, the `p:cNvPr id` (spid) of its
   engine element, or `decoration` for master and layout shapes. One engine element is one top-level artboard element (a shape with
