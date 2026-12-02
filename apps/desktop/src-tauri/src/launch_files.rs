@@ -3,7 +3,8 @@
 //! file from the system): launch arguments, a second launch's arguments and the macOS open
 //! event.
 use serde::Serialize;
-use std::path::{Path, PathBuf};
+use std::ffi::OsStr;
+use std::path::{Component, Path, PathBuf};
 
 /// The folder forms of the package formats (gladdoc.md, Folder form; `src-tauri/Info.plist`).
 pub const DOCUMENT_FOLDER_EXTENSIONS: [&str; 3] = ["glad", "gladdoc", "gladsheet"];
@@ -16,14 +17,43 @@ pub struct Opened {
 }
 
 /// Keep only arguments that name existing files or document folders. Relative
-/// arguments resolve against `cwd`, the directory of the instance that got them.
-pub fn openable_paths<I: IntoIterator<Item = String>>(args: I, cwd: &Path) -> Vec<Opened> {
+/// arguments resolve against `cwd`, the directory of the instance that got them. The
+/// arguments are taken as the system gives them (`std::env::args_os`): a name that is not
+/// UTF-8 is skipped, never a panic.
+pub fn openable_paths<I, S>(args: I, cwd: &Path) -> Vec<Opened>
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<OsStr>,
+{
     openable_files(
         args.into_iter()
             .skip(1)
-            .filter(|arg| !arg.starts_with('-'))
-            .map(|arg| cwd.join(arg)),
+            .filter(|arg| arg.as_ref().as_encoded_bytes().first() != Some(&b'-'))
+            .map(|arg| without_parent_segments(cwd.join(arg.as_ref()))),
     )
+}
+
+/// A path with `..` in it, its folder resolved and its own name kept (a link not followed):
+/// `drafts/../Report.gladdoc` names `Report.gladdoc`, so it is one document, not two.
+fn without_parent_segments(path: PathBuf) -> PathBuf {
+    if !path.components().any(|part| part == Component::ParentDir) {
+        return path;
+    }
+    let resolved = match (path.parent(), path.file_name()) {
+        (Some(parent), Some(name)) => std::fs::canonicalize(parent).map(|folder| folder.join(name)),
+        _ => std::fs::canonicalize(&path),
+    };
+    match resolved {
+        // Windows answers with its `\\?\` long form; a drive path is given without it
+        #[cfg(windows)]
+        Ok(resolved) => match resolved.to_str().and_then(|text| text.strip_prefix(r"\\?\")) {
+            Some(rest) if !rest.starts_with("UNC\\") => PathBuf::from(rest),
+            _ => resolved,
+        },
+        #[cfg(not(windows))]
+        Ok(resolved) => resolved,
+        Err(_) => path,
+    }
 }
 
 /// Keep existing files the user hands over, including source code and extensionless
@@ -310,6 +340,32 @@ mod tests {
         assert_eq!(openable_paths(args.clone(), &scratch.0), files_of(vec![absolute]));
         let elsewhere = Scratch::new();
         assert!(openable_paths(args, &elsewhere.0).is_empty());
+    }
+
+    #[test]
+    fn a_launch_argument_with_parent_segments_names_the_folder_as_it_is() {
+        // two spellings of one document folder would open it in two tabs
+        let scratch = Scratch::new();
+        std::fs::create_dir(scratch.0.join("drafts")).unwrap();
+        scratch.folder("Report.gladdoc");
+        let args = ["gladoffice", "drafts/../Report.gladdoc"];
+        let expected = std::fs::canonicalize(&scratch.0).unwrap().join("Report.gladdoc");
+        assert_eq!(
+            openable_paths(args, &scratch.0),
+            vec![folder(&expected.to_string_lossy())]
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_launch_argument_that_is_not_utf8_is_skipped_without_a_panic() {
+        use std::os::unix::ffi::OsStringExt;
+        let scratch = Scratch::new();
+        let docx = scratch.file("report.docx");
+        let odd = std::ffi::OsString::from_vec(b"r\xffport.docx".to_vec());
+        std::fs::write(scratch.0.join(&odd), b"x").unwrap();
+        let args = vec!["gladoffice".into(), odd, std::ffi::OsString::from(&docx)];
+        assert_eq!(openable_paths(args, &scratch.0), files_of(vec![docx]));
     }
 
     #[test]

@@ -24,9 +24,17 @@ extensionless text. Unsupported files reach the shell's ordinary error message
 instead of being silently discarded by a separate association whitelist.
 
 `read_file` and `write_file` refuse every other path. A path matches when it
-equals a granted path or resolves to the same file (`..`, symbolic links); a
-symbolic link to another file does not match. Writing a granted path keeps it
-granted, so in-place save works after the first save.
+resolves now to a granted file (`..`, symbolic links), or names a granted file's own
+name in the folder it resolves to (a link a save replaced with a file); a symbolic link to
+another file does not match, and neither does a path whose folder link has since been
+pointed at another folder: the same path string then names another document (retro
+review, 2026-12-02). Writing a granted path keeps it granted, so in-place save works after
+the first save. Inside a granted document folder, letter case is folded only on Windows
+and macOS and only when the differently cased folder is the granted one on disk: a
+case-sensitive volume may hold `report.gladdoc` beside a granted `Report.gladdoc`.
+
+The files and folders of one launch, one dialog or one open event are granted together
+and the list is saved once for them.
 
 Grants are kept in `granted-paths.json` in the app data directory and loaded on
 start, so a file opened earlier can still be saved in place after a restart
@@ -42,7 +50,10 @@ AI's saves are written by the CLI and its opens arrive as bytes
 
 Launch arguments are resolved against the working directory of the instance that
 received them, so `gladoffice report.docx` typed in another directory opens that
-directory's file. Files arriving before the page has asked for them wait in a
+directory's file. An argument with `..` in it names the file in its resolved folder, so
+`drafts/../Report.gladdoc` and `Report.gladdoc` are one document, never two tabs. The
+arguments are read as the system gives them: a name that is not UTF-8 is skipped, never a
+crash. Files arriving before the page has asked for them wait in a
 queue; the page drains it once after registering its listener. After that, each
 delivery is an `open-files` event only. A page load starts queueing again, so a
 reload never reopens earlier files and the queue never grows without bound.
@@ -58,6 +69,11 @@ connector sidecar before launch-file handling and opens no window
 - `grants refuse relative paths and unrelated siblings`
 - `grants survive a restart through their saved list`
 - `grants keep only the most recent paths`
+- `a file grant does not follow a folder link that now leads elsewhere`
+- `a folder grant folds letter case only for the same folder on disk`
+- `files opened together save the granted list once`
+- `a launch argument with parent segments names the folder as it is`
+- `a launch argument that is not utf8 is skipped without a panic`
 - `relative launch arguments resolve against the sending instance's directory`
 - `files_the_system_opens_keep_only_existing_files`
 - `system_and_launch_files_deliver_code_and_extensionless_text`

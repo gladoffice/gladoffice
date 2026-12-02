@@ -79,6 +79,9 @@ pub struct Grants {
     paths: Mutex<GrantedPaths>,
     file: Mutex<Option<PathBuf>>,
     private: Mutex<Vec<PathBuf>>,
+    /// how often the list was saved, for the tests
+    #[cfg(test)]
+    saves: std::sync::atomic::AtomicUsize,
 }
 
 impl Grants {
@@ -105,25 +108,32 @@ impl Grants {
     }
 
     fn grant(&self, paths: &[String]) {
-        let mut granted = self.paths.lock().unwrap();
-        let mut changed = false;
-        for path in paths.iter().filter(|path| !self.private(path)) {
-            changed |= granted.grant(path);
-        }
-        self.persist(changed, &granted);
+        self.grant_all(paths.iter().map(String::as_str), []);
     }
 
     /// A package folder the user picked (package_folders.rs): what is inside it is granted.
     fn grant_folder(&self, path: &str) {
-        if self.private(path) {
-            return;
-        }
+        self.grant_all([], [path]);
+    }
+
+    /// Files one by one and folders with what they hold, the list saved once for them all.
+    fn grant_all<'a>(&self, files: impl IntoIterator<Item = &'a str>, folders: impl IntoIterator<Item = &'a str>) {
         let mut granted = self.paths.lock().unwrap();
-        let changed = granted.grant_folder(path);
+        let mut changed = false;
+        for path in files.into_iter().filter(|path| !self.private(path)) {
+            changed |= granted.grant(path);
+        }
+        for path in folders.into_iter().filter(|path| !self.private(path)) {
+            changed |= granted.grant_folder(path);
+        }
         self.persist(changed, &granted);
     }
 
     fn persist(&self, changed: bool, granted: &GrantedPaths) {
+        #[cfg(test)]
+        if changed {
+            self.saves.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        }
         if let (true, Some(file)) = (changed, &*self.file.lock().unwrap()) {
             // A lost list only means asking through a dialog again after a restart.
             if let Ok(bytes) = serde_json::to_vec(granted.entries()) {
@@ -163,15 +173,11 @@ impl Grants {
     }
 }
 
-/// Files are granted one by one, document folders with what they hold.
+/// Files are granted one by one, document folders with what they hold; the list is saved
+/// once for the whole batch.
 fn grant_opened(grants: &Grants, opened: &[Opened]) {
-    for item in opened {
-        if item.folder {
-            grants.grant_folder(&item.path);
-        } else {
-            grants.grant(std::slice::from_ref(&item.path));
-        }
-    }
+    let paths = |folder: bool| opened.iter().filter(move |item| item.folder == folder).map(|item| item.path.as_str());
+    grants.grant_all(paths(false), paths(true));
 }
 
 #[cfg(desktop)]
@@ -718,7 +724,7 @@ pub fn run() {
             let store: Box<dyn git_folder::GitStore> = Box::new(git_folder::Unavailable);
             app.manage(git_folder::GitFolders::new(list, store));
             let cwd = std::env::current_dir().unwrap_or_default();
-            let files = openable_paths(std::env::args(), &cwd);
+            let files = openable_paths(std::env::args_os(), &cwd);
             grant_opened(&app.state::<Grants>(), &files);
             app.state::<LaunchFiles>().0.lock().unwrap().deliver(files);
             // updates (docs/spec/desktop.md, Updates): a waiting Windows installer runs
@@ -806,6 +812,27 @@ mod tests {
         after.load(Some(list));
         assert!(after.check(&document).is_ok());
         assert!(after.check(&dir.join("other.docx").to_string_lossy()).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn files_opened_together_save_the_granted_list_once() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-grants-batch-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("Report.gladdoc")).unwrap();
+        let mut opened: Vec<Opened> = (0..20)
+            .map(|index| {
+                let path = dir.join(format!("{index}.docx"));
+                std::fs::write(&path, b"x").unwrap();
+                Opened { path: path.to_string_lossy().into_owned(), folder: false }
+            })
+            .collect();
+        opened.push(Opened { path: dir.join("Report.gladdoc").to_string_lossy().into_owned(), folder: true });
+        let grants = Grants::default();
+        grants.load(Some(dir.join("data").join("granted-paths.json")));
+        grant_opened(&grants, &opened);
+        assert_eq!(grants.saves.load(std::sync::atomic::Ordering::Relaxed), 1);
+        assert!(opened.iter().all(|item| grants.check(&item.path).is_ok()));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
