@@ -18,6 +18,7 @@ import {
   type TextInfo,
 } from './critic-base'
 import { checkContrast } from './critic-contrast'
+import { checkStyle } from './critic-style'
 import { checkCovered, checkCrossing, checkOverlaps } from './critic-overlap'
 import {
   checkAlignment,
@@ -125,6 +126,7 @@ export function critiqueDesign(doc: ArtboardDocument, opts: CriticOptions): Crit
     checkFontsAndColors(c)
     checkPictures(c)
     if (linked) checkUnlinked(c, linked)
+    if (opts.style) checkStyle(c, opts.style)
   }
   const rank: Record<Severity, number> = { error: 0, warn: 1, info: 2 }
   return merged(out)

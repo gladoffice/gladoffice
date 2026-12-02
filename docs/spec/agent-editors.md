@@ -1898,6 +1898,20 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     evaluation, 2026-11-13: asked for an FAQ and for a menu page on a three-page café site, the
     model added a page in the site's style that no nav, footer or button linked to, and its own
     reviews found no defects. Designs, decks and videos are never checked.
+  - `style`: an element that uses what the document's style never uses (stylepick.md 4.5,
+    owner decision 2026-12-02) (warn). The style is the one whose own colours the document
+    records (`design.items.colour` is `from-style:<id>`, as a style's defaults and Start blank
+    leave it); a document without one, or whose style has no never list, is not checked. The
+    host gives the rules (`DesignService.styleRules`, loaded on the check's first use; none
+    without a design service, as in the CLI). One finding per page and rule names every element
+    that breaks it: a recorded design item whose option the list names (the elements that item
+    writes: shapes cards and pictures, lines dividers, borders, ornament lines and connectors,
+    icons, charts, photos pictures, fonts texts), a gradient fill, a shadow, a soft shadow, a glow,
+    a corner rounder than `maxRadius`, and a text, fill or stroke colour in a never hue. The fix
+    names the style's allowed alternative: its own option of that item as a `restyle_design`
+    call, or for a flag the plain edit (a solid fill, no shadow, a hard offset shadow, the
+    radius in px, a colour of the style's palette). The in-app agent fixes them in its usual
+    check rounds; exported prompts never mention the check.
 - **Clipped away** (video-gaps item 16, 2026-11-18: the rainbow rebuild's rings, cut to a bow by
   their group's wipe, were reported running behind labels beyond the cut). `off-page`,
   `overlap` and `crossing` count only what an element's clips leave visible: the clips of its
@@ -1971,6 +1985,10 @@ fixture per check):
 - `empty-frame flags a picture frame with no picture and passes a placed picture`
 - `unlinked-page flags a site page no other page links to and passes one the nav links to`
 - `unlinked-page never flags a deck or a design`
+- `style flags a never item, a gradient, a shadow, a round corner and a never hue, with the style's alternative`
+  and `style passes a document without a style or without a never list`
+  (`packages/artboard/src/agent/critic-style.test.ts`)
+- `design_check reports the style rules the design service gives` (`render.test.ts`)
 - `findings are numbered by severity with page boxes and fixes`
 - `design_check returns findings and an overlay picture`
   (`packages/artboard/src/agent/render.test.ts`)

@@ -12,6 +12,7 @@ import { checkFragment, loadFragments } from './fragments'
 import { checkKeywords } from './keywords'
 import { checkTaxonomy, type Taxonomy, type TaxonomyStyle } from './taxonomy'
 import { checkDefaults, checkItems } from './items'
+import { checkNever } from './never'
 import { ITEM_NAME_LANGS, VALUE_CHECKS } from './item-checks'
 import { LANGS as LANGS_UI } from '@gladoffice/i18n'
 import { AUTHORED_LANGS as LANGS, AUTHORED_PROMPT_LANGS } from '../../src/core/i18n'
@@ -243,6 +244,13 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
       root,
       styles.map((s) => s.id),
       VALUE_CHECKS.colour!,
+    ),
+  )
+  // never lists (4.5): known styles, items, options, flags and hues
+  issues.push(
+    ...checkNever(
+      root,
+      styles.map((s) => s.id),
     ),
   )
   return issues

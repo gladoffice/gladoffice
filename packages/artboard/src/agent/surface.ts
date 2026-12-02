@@ -926,7 +926,12 @@ export function createArtboardAgentSurface(
           if (input.snapshot === true) snapshots.set(run.id, store.documentNow)
           // the document before the run's first change is the user's too
           const first = runs.get(run.id)?.first ?? store.documentNow
-          return designCheck(store.documentNow, input, pageTexts(first).join('\n'))
+          return designCheck(
+            store.documentNow,
+            input,
+            pageTexts(first).join('\n'),
+            store.designService ?? undefined,
+          )
         }
         case 'design_apply': {
           if (!Array.isArray(input.ops) || !input.ops.length)

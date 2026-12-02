@@ -23,6 +23,8 @@ import {
   type GroundSample,
   type TextLayouter,
 } from './critic'
+import { documentStyle, type StyleRules } from './style-never'
+import type { DesignService } from '../restyle/service'
 import { factCheck, pageTexts, reviewErrors, reviewMeasures } from './design-review'
 import { drawPage } from './render'
 import { checkDesign } from './validate'
@@ -201,6 +203,7 @@ function pagesInput(input: Record<string, unknown>, count: number): number[] {
 export async function critiqueInApp(
   doc: ArtboardDocument,
   pages: number[],
+  style?: StyleRules,
 ): Promise<{ issues: CriticIssue[]; estimate: boolean }> {
   await loadTextFonts(pages.map((i) => doc.pages[i]!)).catch(() => undefined)
   const pretext = await pretextLayouter()
@@ -210,6 +213,7 @@ export async function critiqueInApp(
     pages,
     ground,
     ...(pretext ? {} : { estimate: true }),
+    ...(style ? { style } : {}),
   })
   return { issues, estimate: !pretext }
 }
@@ -335,15 +339,27 @@ async function motionOf(doc: ArtboardDocument) {
   return { findings: findings.slice(0, MAX_LISTED), measures }
 }
 
+/** The rules of the document's style, where it has one and the host gives them; else none. */
+async function styleRulesOf(
+  doc: ArtboardDocument,
+  design: Pick<DesignService, 'styleRules'> | undefined,
+): Promise<StyleRules | undefined> {
+  const style = documentStyle(doc)
+  if (!style || !design?.styleRules) return undefined
+  return design.styleRules(style).catch(() => undefined)
+}
+
 export async function designCheck(
   doc: ArtboardDocument,
   input: Record<string, unknown>,
   /** text that counts as the user's besides the brief: the document before the run */
   given = '',
+  /** the editor's design service: the `style` check's rules (critic-style.ts) */
+  design?: Pick<DesignService, 'styleRules'>,
 ): Promise<ToolExecution> {
   const verdict = checkDesign(withPlacedPictures(doc))
   const pages = pagesInput(input, doc.pages.length)
-  const { issues, estimate } = await critiqueInApp(doc, pages)
+  const { issues, estimate } = await critiqueInApp(doc, pages, await styleRulesOf(doc, design))
   const counts = { error: 0, warn: 0, info: 0 }
   for (const i of issues) counts[i.severity]++
   const images = []

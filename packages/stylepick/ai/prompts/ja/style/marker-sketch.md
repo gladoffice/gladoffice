@@ -5,7 +5,6 @@ name: "マーカーの都市スケッチ"
 summary: "素早い万年筆の線に、アルコールマーカーの色を少しはみ出して重ね、周辺では白い紙へと薄れていきます。"
 swatch: ["#FBFAF6", "#2E2E2E", "#8FB8C9", "#E9A76B", "#B5C99A"]
 tier: short
-source: {"prompt":"3c06aa4f"}
 ---
 
 ## 表現方法

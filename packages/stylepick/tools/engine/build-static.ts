@@ -25,6 +25,7 @@ import { PROMPT_DATA_LANGS } from '../../src/prompt'
 import type { DataLang } from '../../src/core/i18n'
 import { ROOT, readJson } from '../lib/data'
 import { loadItem } from '../lib/items'
+import { readNever } from '../lib/never'
 
 const fileName = (id: string) => id.replace(/:/g, '~')
 
@@ -70,6 +71,8 @@ export function staticFiles(): Map<string, string> {
     for (const id of ids) plain.set(`option/${item}/${fileName(id)}.json`, optionFile(item, id))
   }
   for (const [path, content] of styleBuckets()) plain.set(path, content)
+  // the never lists for design_check's style check (4.5), one small file
+  plain.set('never.json', JSON.stringify(readNever(ROOT)))
   // the picker's files, one browse and one search file per interface language (7.1), and
   // the style names alone for a template preview's Style row (style id → name)
   for (const lang of LANGS) {

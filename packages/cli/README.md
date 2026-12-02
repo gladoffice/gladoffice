@@ -382,7 +382,8 @@ is not on is refused with the element's look-alikes on that page, and `addPage` 
 the validator the GladOffice template library is held to (a font that is not a GladOffice font,
 such as a device font, text overflow and off-page elements are warnings), then the
 layout critic (overflow, overlap, contrast, small text, alignment, gaps, orphans,
-pictures; `gladoffice guide design check`), its text measured with estimates. Before a new
+pictures; `gladoffice guide design check`), its text measured with estimates; the app's `style`
+check (a style's never list, docs/spec/stylepick.md 4.5) is not run here. Before a new
 design, page or deck, `gladoffice guide design design` prints the full design guide (brief,
 colour, type, composition, pictures, copy, review). Template ids need the template
 library, which the npm package does not carry (about 80 MB): there, pass a template

@@ -2,19 +2,19 @@
 id: new-wave
 dimension: style
 name: "New wave"
-summary: "Layered colour fields, halftone strips and tilted blocks that break the grid on purpose, with neon accents on black."
-swatch: ["#111111", "#FF3EA5", "#F6E94B", "#3B5BDB", "#EDEDED"]
+summary: "Swiss type broken open: stepped lines over overlapping cyan, magenta and yellow screens on light paper."
+swatch: ["#F4F1EA", "#E5007D", "#00A0DC", "#FFE500", "#1A1A1A"]
 tier: short
 ---
 
 ## How it works
-Layer flat colour fields, halftone photo strips, grid paper and small marks such as squiggles, dots and triangles. Break the grid on purpose: tilt blocks by five to fifteen degrees, let elements overlap and run off the edge, step shapes down like a staircase. Work on black or white with two or three neon accents, hot pink, electric yellow or bright blue. Spread elements over the whole frame with small gaps.
+Start from a Swiss grid and break it on purpose. Set type in steps like a staircase, widely spaced, sizes and weights mixed in one line, words boxed or underlined with heavy rules. Layer transparent cyan, magenta and yellow screens that overprint into new colours, add coarse halftone fragments, and tilt a few blocks slightly. Keep the ground light paper with black type, with visible registration offsets.
 
 ## As an accent
-Borrow only a tilted stack of overlapping blocks with one neon accent.
+Borrow only one stepped line of type over an overlapping cyan and magenta screen.
 
 ## Avoid
-Tidy centred symmetry, pastel softness, 3D renders, synthwave sunsets and chrome, so many layers that the subject disappears.
+Neon on black, glows, gradients, soft drop shadows, synthwave sunsets and chrome, tidy centred symmetry, so many layers that the text cannot be read.
 
 ## Image prompt template
-`1980s new-wave graphic showing {subject}: layered flat colour fields, halftone strips and grid-paper textures, tilted overlapping blocks breaking the grid, small squiggles and triangles, hot pink and electric yellow accents on black. No text, no logos, no faces.`
+`1980s Swiss new-wave graphic of {subject}: overlapping transparent cyan, magenta and yellow screens that overprint, coarse halftone photo fragments, stepped staircase blocks and heavy rules on a grid broken on purpose, light off-white paper ground, visible registration offsets. No text, no letters, no logos, no faces.`

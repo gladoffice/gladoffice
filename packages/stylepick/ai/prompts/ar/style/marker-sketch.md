@@ -2,7 +2,6 @@
 id: marker-sketch
 dimension: style
 summary: "خطوط سريعة بقلم الحبر وبضع طبقات من ألوان الماركر الكحولي تنسكب خارجها، وتتلاشى نحو الورق العاري عند الأطراف."
-source: {"summary":"fb45a3b7","how":"1cdb7466","accent":"f4fe25d9","avoid":"c49aeb8e","prompt":"3c06aa4f"}
 ---
 
 ## How it works

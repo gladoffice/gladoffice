@@ -3,9 +3,8 @@ id: new-wave
 dimension: style
 name: "New wave"
 summary: "Campos de color superpuestos, tiras de semitonos y bloques inclinados que rompen la cuadrícula a propósito, con acentos neón sobre negro."
-swatch: ["#111111", "#FF3EA5", "#F6E94B", "#3B5BDB", "#EDEDED"]
+swatch: ["#F4F1EA", "#E5007D", "#00A0DC", "#FFE500", "#1A1A1A"]
 tier: short
-source: {"prompt":"4722799d"}
 ---
 
 ## Cómo funciona

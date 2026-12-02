@@ -296,6 +296,61 @@ Each library comes with a generated review sheet (one HTML page): every option d
 small specimen in a few styles, so Tom judges lines, textures, ornaments, shapes, icons,
 charts and colour as pictures, not as JSON.
 
+### 4.5 Never lists (owner decision, 2026-12-02)
+
+Some styles have hard rules: Bauhaus has no shadows and no green, Swiss no hexagons, neo-brutalism
+no frosted glass. `data/never.json` holds them, one record per style, beside the style records
+(a sibling file, so the 1,113 records and their tools stay as they are):
+
+```ts
+interface StyleNever {
+  shapes?: string[]
+  lines?: string[]
+  texture?: string[]
+  ornaments?: string[]
+  colour?: string[]
+  fonts?: string[]
+  icons?: string[]
+  charts?: string[]
+  photos?: string[]
+  motion?: string[]
+  layout?: string[] // option ids of that item the style never uses
+  hues?: Hue[] // colour families never used for primary, accent or accent 2
+  flags?: ('gradient' | 'shadow' | 'soft-shadow' | 'glow')[]
+  maxRadius?: number // corner radius, a fraction of the shorter side (as shapes' `radius`)
+}
+type Hue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'purple' | 'pink'
+```
+
+- **Flags** cover what option ids do not: `gradient` (a gradient fill), `shadow` (any shadow),
+  `soft-shadow` (a shadow with blur; hard offset shadows stay allowed), `glow`. An option
+  breaks a flag by its values: a shapes option with a shadow or glow, a lines option with a glow,
+  a shapes option whose `radius` is over `maxRadius`, a colour option whose primary, accent or
+  accent 2 (light or dark set) is in a `hues` family. Hue families are the HSL hue of a colour
+  that is not neutral (`hueFamily`, `packages/artboard/src/agent/style-never.ts`; the same
+  function the `style` check of `design_check` uses).
+- **Who gets a list.** Only styles with clear hard rules, about 200: art movements
+  (`art-movements/early-modernism`, `geometric-abstraction`, `postwar-abstraction`,
+  `pop-to-contemporary`), the graphic-design levels (`interface-styles`, `modernist-graphic`,
+  `postmodern-graphic`, `ornate-to-deco`, `contemporary-graphic`), `digital-internet/vector-3d`,
+  `internet-aesthetics` and `pixel-retro-computing`, `architecture-interiors/modern-architecture`,
+  `drawing/technical-drawing`, `aesthetics-subcultures/punk-futures` (steampunk, cyberpunk,
+  clockpunk), `printmaking/*` and single styles with a strict technique elsewhere (marker sketch in
+  `drawing/line-drawing`). Loose styles (most folk, photo,
+  literature, profession and painting styles) keep no list; a style without a record is
+  allowed everything. 150 styles have a list (2026-12-02: a seed of 66 movement and interface
+  styles, then 84 drafted for the families above); the styles of those families left empty
+  have no sure hard rule.
+- **Defaults never break it.** `build-defaults` drops every option a style's list rules out
+  before ranking, so neither the default nor an alternative (`data/defaults.json`) uses one; a
+  reviewed override that names one is a test failure. The validator checks that every listed
+  style and option id exists. Acceptance (`tests/items-never.test.ts`): `no style's defaults or
+offered options use a never item or flag`, `never lists name known styles and options`,
+  `an empty or missing never list allows everything`, `never flags read the option values`.
+- **The app.** The static data has `never.json` (the listed styles' records); the engine's
+  `styleRules(style)` returns the record and the style's own option per item (its bucket), for
+  `design_check`'s `style` check (agent-editors.md, Design critic).
+
 ## 5. Documents
 
 ### 5.1 Records
@@ -1728,7 +1783,10 @@ prompts). Every site language has its own prompt data for all 1,111 styles.
 - **Sources.** Each translated field records the hash of the English it was made from in its
   fragment's front matter (`source: {"<field>": "<8 hex digits of SHA-256>"}`, the idea of the
   template translations' `source`, template-semantics.md). A field whose English has changed
-  since is stale.
+  since is stale. A change to the English that cannot wait for its translation removes the
+  changed fields' hashes from every translation: the old text stays readable, the field counts
+  as missing, and the next `export` sends it to the translator (2026-12-02: Bauhaus, new wave
+  and marker sketch; the stale-translation test stays green meanwhile).
 - **Jobs and merge** (`tools/prompts/translate.ts`; the script never translates):
   `export` writes, per language, shards of about 32,000 characters of English
   (`jobs/<lang>/NN.json`: ids `<dimension>/<id>`, English fields, their hashes, the output

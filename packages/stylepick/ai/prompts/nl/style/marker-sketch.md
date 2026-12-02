@@ -2,7 +2,6 @@
 id: marker-sketch
 dimension: style
 summary: "Snelle vulpenlijnen met een paar wassingen van alcoholstift die erbuiten lopen en aan de randen overgaan in blank papier."
-source: {"summary":"fb45a3b7","how":"1cdb7466","accent":"f4fe25d9","avoid":"c49aeb8e","prompt":"3c06aa4f"}
 ---
 
 ## How it works

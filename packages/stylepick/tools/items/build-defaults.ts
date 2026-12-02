@@ -11,6 +11,7 @@ import { ITEMS, type Item } from '../../src/items/types'
 import { definitionSwatch, styleSwatches } from '../lib/colour'
 import { ROOT, readJson } from '../lib/data'
 import { loadItem } from '../lib/items'
+import { breaks, readNever, type StyleNever } from '../lib/never'
 
 const CHOICES = 4
 const MAX = 6
@@ -66,6 +67,7 @@ export function buildDefaults(
   root: string,
   overrides: Overrides = readJson<{ overrides: Overrides }>('data/default-overrides.json', root)
     .overrides,
+  never: Record<string, StyleNever> = readNever(root),
 ): Record<string, Partial<Record<Item, string[]>>> {
   const styles = readJson<(ScoredStyle & { id: string })[]>('data/styles.json', root)
   // a style's own colours for ranking colour options: its definition's swatch, else its pictures'
@@ -91,7 +93,9 @@ export function buildDefaults(
         }
         return v
       }
+      // what the style never uses is never ranked (4.5)
       const scored = options
+        .filter((o) => !breaks(item, o, never[s.id]))
         .map((o) => ({ id: o.id, score: score(o), tie: tieBreak(s.id, o.id) }))
         .sort((a, b) => b.score - a.score || a.tie - b.tie)
       ranked.set(
@@ -128,6 +132,7 @@ export function buildDefaults(
       const best = styles
         .filter((s) => out[s.id]![item]!.length < MAX)
         .map((s) => ({ s, rank: ranked.get(s.id)!.indexOf(o.id) }))
+        .filter((x) => x.rank >= 0)
         .sort((a, b) => a.rank - b.rank || (a.s.id < b.s.id ? -1 : 1))[0]
       if (best) {
         out[best.s.id]![item]!.push(o.id)

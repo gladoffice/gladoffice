@@ -2,7 +2,7 @@
 id: bauhaus
 dimension: style
 summary: "Kruh, čtverec a trojúhelník v červené, žluté a modré s těžkými černými břevny, umístěné na diagonální mřížce na papíře v lomené bílé."
-source: {"summary":"d3d78b19","how":"f4d03b24","accent":"644a06c9","avoid":"efa49ed4","prompt":"d9054934"}
+source: {"summary":"d3d78b19","accent":"644a06c9","prompt":"d9054934"}
 ---
 
 ## How it works

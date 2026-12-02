@@ -2,7 +2,7 @@
 id: bauhaus
 dimension: style
 summary: "Círculo, quadrado e triângulo em vermelho, amarelo e azul com barras pretas grossas, dispostos em uma grade diagonal sobre papel off-white."
-source: {"summary":"d3d78b19","how":"f4d03b24","accent":"644a06c9","avoid":"efa49ed4","prompt":"d9054934"}
+source: {"summary":"d3d78b19","accent":"644a06c9","prompt":"d9054934"}
 ---
 
 ## How it works

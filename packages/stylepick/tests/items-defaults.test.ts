@@ -164,9 +164,12 @@ describe('reviewed overrides', () => {
     for (const [style, items] of Object.entries(overrides))
       for (const [item, { to }] of Object.entries(items)) {
         expect(defaults[style]![item]![0], `${style} ${item}`).toBe(to)
-        expect(readJson<{ id: string }[]>(`data/items/${item}.json`).some((o) => o.id === to)).toBe(
-          true,
-        )
+        // a colour override may name the style's own colours, from-style:<id>
+        const own = item === 'colour' && to === `from-style:${style}`
+        expect(
+          own || readJson<{ id: string }[]>(`data/items/${item}.json`).some((o) => o.id === to),
+          `${style} ${item} ${to}`,
+        ).toBe(true)
       }
   })
 
