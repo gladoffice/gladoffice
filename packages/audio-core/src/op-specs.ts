@@ -255,7 +255,7 @@ const BASE_OPS = {
       track,
       name: { type: 'string' },
       volume: num('linear gain as a multiple, 0 to 2, 1 as recorded', 0, 2),
-      pan: num('-1 (left) to 1 (right), 0 centred: the far side goes down', -1, 1),
+      pan: num('ratio, -1 (left) to 1 (right), 0 centred', -1, 1),
       mute: { type: 'boolean' },
       solo: { type: 'boolean' },
       ducking: DUCKING,

@@ -383,18 +383,18 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'A sound file (WAV, FLAC, MP3, M4A, Ogg…) or an Audio project (.gladaudio file or folder) as the Audio editor AI sees it: rate, channels, length, labels, and per track its id, clips (with their ids in a project), pan and colour where set, loudness (LUFS), peak, quiet stretches and sections (runs of similar level: from, to, rmsDb, peakDb, clicks). Never the samples.',
-    positionals: [{ key: 'file', description: 'sound file or .gladaudio path' }],
+      'A sound file (WAV, FLAC, MP3, M4A, Ogg…) or .gladaudio project: rate, channels, length, labels, and per track its id, clips, pan, colour, loudness (LUFS), peak, quiet stretches and sections (runs of similar level: from, to, rmsDb, peakDb, clicks). Never the samples.',
+    positionals: [{ key: 'file', description: 'path' }],
   },
   {
     name: 'audio_apply',
     command: 'audio',
     verb: 'apply',
     description:
-      'Edit a sound file or a .gladaudio project with a batch of ops (seconds), listed in guide("audio"): read guide("audio", <group>) for their fields first. ' +
+      'Edit a sound file or .gladaudio project with a batch of ops (seconds), listed in guide("audio"): read guide("audio", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'A sound file saves as the mix; a project (or out ending .gladaudio) keeps every track, clip and label.',
-    positionals: [{ key: 'file', description: 'sound file or .gladaudio path' }],
+      'A sound file saves the mix; a project keeps its tracks.',
+    positionals: [{ key: 'file', description: 'path' }],
     options: [
       {
         key: 'ops',
@@ -411,10 +411,9 @@ export const MEDIA_TOOLS: ToolSpec[] = [
       },
       {
         key: 'out',
-        description:
-          '.wav, .flac or .mp3 (the mix), or .gladaudio (the project) (default: in place)',
+        description: '.wav, .flac, .mp3 (the mix) or .gladaudio (default: in place)',
       },
-      { key: 'folder', kind: 'boolean', description: 'write the .gladaudio out as a folder' },
+      { key: 'folder', kind: 'boolean', description: 'as a folder' },
       { key: 'bits', kind: 'integer', description: '16 or 24 (default: the source)' },
       'force',
     ],
@@ -425,8 +424,8 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Check a sound file or a .gladaudio project (the strict reader, unused sources, decoded lengths): clipping, loudness against a target, silence at the start or end, DC offset.',
-    positionals: [{ key: 'file', description: 'sound file or .gladaudio path' }],
+      'Check a sound file or .gladaudio project: clipping, loudness against a target, silence at the start or end, DC offset.',
+    positionals: [{ key: 'file', description: 'path' }],
     options: [{ key: 'target', kind: 'number', description: 'LUFS (default -16)' }],
   },
   {
@@ -434,8 +433,8 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'audio',
     verb: 'render',
     description:
-      "Write the mix of a sound file or a .gladaudio project as WAV, FLAC or MP3 (a project's title, artist, album, date and comment as tags).",
-    positionals: [{ key: 'file', description: 'sound file or .gladaudio path' }],
+      'Write the mix of a sound file or .gladaudio project as WAV, FLAC or MP3 (project meta as tags).',
+    positionals: [{ key: 'file', description: 'path' }],
     options: [
       { key: 'out', description: 'output .wav, .flac or .mp3 path', required: true },
       { key: 'format', choices: ['wav', 'flac', 'mp3'], description: 'default: the out extension' },
