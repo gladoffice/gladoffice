@@ -2030,11 +2030,15 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     photos pictures, fonts texts; a logo, video or QR code is never a style's), a gradient fill
     (a shape's or a table cell's), a shadow, a soft shadow, a glow, a corner rounder than
     `maxRadius` (a `pill` shape's ends count as half its shorter side; a button's or badge's
-    plate, a ground, accent or card shape in a group whose text is a `cta` or `tag`, keeps its
-    shapes option's control corners and is not counted, stylepick.md 4.5), and a text, fill,
-    stroke or table cell colour in a never hue. Rules the host cannot read (offline before
-    they were cached) leave the check out with `styleCheck: "not run: …"` in the output, never
-    a clean result. The record holds no texture or ornaments option (`design.items` is the
+    plate keeps its shapes option's control corners and is not counted, stylepick.md 4.5: a
+    ground, accent or card shape in a group that is a control as stylepick's `plateKind` reads
+    it, its one text a `cta` or `tag`, every other child a shape or an icon, at most four times
+    that text's height and 96 px tall; a card holding a title and a cta is no control), and a
+    text, fill, stroke or table cell colour in a never hue, each never hue its own finding (a
+    table's cells as drawn: the fill and text colour its table look gives them included). Rules
+    the host cannot read (offline before they were cached) leave the check out with
+    `styleCheck: "not run: …"` in the output, never a clean result; when only the style's own
+    options cannot be read, the fix says the style's own option could not be loaded. The record holds no texture or ornaments option (`design.items` is the
     eight design items), so a texture or ornament set kept from an earlier style is not found
     yet (owner decision pending, 2026-12-02 retro review). The fix
     names the style's allowed alternative: its own option of that item as a `restyle_design`

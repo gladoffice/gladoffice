@@ -368,10 +368,13 @@ type Hue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'purple' | 
   `soft-shadow` (a shadow with blur; hard offset shadows stay allowed), `glow`. An option
   breaks a flag by its values: a shapes option with a shadow or glow, a lines option with a glow,
   a shapes option whose card or picture corner is over `maxRadius` (cards: `radii.card ??
-radius`; pictures: `radii.image ?? radius`, only without a mask or under `rounded-rect`, since
-  a shaped mask draws no corner and a circle is not a rounded corner: on `circle-frame` the 0.5
-  is the circle itself; coordinator decision, 2026-12-02; retro review the same day: a circle
-  option's card radius counts like any card's). Controls (buttons, badges, inputs) keep their own
+radius`; pictures: `radii.image ?? radius` without a mask or under `rounded-rect`, and under a
+  corner mask the mask's own corner, `MASK_CORNERS` in `style-never.ts`, the table the `style`
+  check reads too: `pill` and `arch` 0.5, `squircle` 0.22; any other mask is a shape, not a
+  corner, and a circle is not a rounded corner: on `circle-frame` the 0.5 is the circle itself;
+  coordinator decision, 2026-12-02; retro review the same day: a circle option's card radius
+  counts like any card's). The never sentences say so: "Rounded corners on cards and pictures",
+  "Card and picture corners rounded more than N % of the shorter side". Controls (buttons, badges, inputs) keep their own
   `radii` and `maxRadius` does not limit them: the owner gave Bauhaus `circle-frame` with its
   pill controls (default-overrides.json, 2026-12-02), and `design_check`'s `style` check leaves
   button and badge plates out the same way. A colour option breaks `hues` when its primary,
