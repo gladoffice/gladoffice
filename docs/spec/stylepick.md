@@ -367,7 +367,10 @@ type Hue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'purple' | 
 - **Flags** cover what option ids do not: `gradient` (a gradient fill), `shadow` (any shadow),
   `soft-shadow` (a shadow with blur; hard offset shadows stay allowed), `glow`. An option
   breaks a flag by its values: a shapes option with a shadow or glow, a lines option with a glow,
-  a shapes option whose `radius` is over `maxRadius`, a colour option whose primary, accent or
+  a shapes option whose `radius` is over `maxRadius` (a circle is not a rounded corner: on an
+  option with `mask: 'circle'`, such as `circle-frame`, a `radius` or `radii` value of 0.5 is the
+  circle itself and does not count, while its other `radii` still do; coordinator decision,
+  2026-12-02), a colour option whose primary, accent or
   accent 2 (light or dark set) is in a `hues` family. Hue families are the HSL hue of a colour
   that is not neutral (`hueFamily`, `packages/artboard/src/agent/style-never.ts`; the same
   function the `style` check of `design_check` uses).

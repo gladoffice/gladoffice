@@ -34,6 +34,10 @@ export type StrokeKind =
 /** artboard's hand-drawn fill styles (`SketchFillStyle`), spelled out as StrokeKind is */
 export type SketchFillStyle = 'hachure' | 'cross-hatch' | 'zigzag' | 'dots'
 
+/** a never list's hue families and flags (4.5), as artboard's `NeverHue` and `NeverFlag` */
+export type NeverHue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'purple' | 'pink'
+export type NeverFlag = 'gradient' | 'shadow' | 'soft-shadow' | 'glow'
+
 export const ITEMS = [
   'colour',
   'fonts',
