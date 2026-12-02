@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { AI_MARK_PATH, AI_MARK_STYLE, aiMarkTip } from '@gladoffice/ui/ai-mark'
+import { AI_MARK_PATH, AI_MARK_STYLE, aiMarkTip, loadAiMarkStrings } from '@gladoffice/ui/ai-mark'
 import { useI18n } from '../i18n/locale'
 import {
   selectionAskPosition,
@@ -32,6 +32,16 @@ const markStyle = Object.fromEntries(
 /** Grid-selection Ask AI trigger and its send-now popover. */
 export function AiSelectionAsk({ anchor, range, onSend, onDismiss }: Props): React.JSX.Element {
   const { t, lang } = useI18n()
+  const [tip, setTip] = useState(() => aiMarkTip('en'))
+  useEffect(() => {
+    let current = true
+    void loadAiMarkStrings(lang).then(({ tip }) => {
+      if (current) setTip(tip)
+    })
+    return () => {
+      current = false
+    }
+  }, [lang])
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [triggerPlacement, setTriggerPlacement] = useState<{
@@ -81,7 +91,7 @@ export function AiSelectionAsk({ anchor, range, onSend, onDismiss }: Props): Rea
       >
         {askLabel}
         {/* the one AI mark (docs/spec/ai.md, AI mark), as packages/ui's AiMark.svelte draws it */}
-        <span className="gladoffice-ai-mark" style={markStyle} aria-hidden title={aiMarkTip(lang)}>
+        <span className="gladoffice-ai-mark" style={markStyle} aria-hidden title={tip}>
           <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" focusable="false">
             <path d={AI_MARK_PATH} />
           </svg>

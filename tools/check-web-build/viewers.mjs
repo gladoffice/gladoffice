@@ -420,6 +420,16 @@ export function convertErrors(report, preload = {}) {
   return onUseErrors(report, preload, convertModules)
 }
 
+/** The shared mark and its language files load with the first visible provider control. */
+export function aiMarkErrors(report, preload = {}) {
+  return onUseErrors(report, preload, [
+    {
+      name: 'The AI mark',
+      pattern: /packages\/ui\/src\/(?:ai-mark(?:\.ts|-locales\/)|svelte\/AiMark\.svelte)/,
+    },
+  ])
+}
+
 /** Version history's store, actions and dialog (docs/spec/version-history.md, Code and budgets) */
 const versionHistoryModules = [
   {

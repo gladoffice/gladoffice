@@ -18,6 +18,7 @@ import {
   pdfPictureDecoderErrors,
   pictureBatchErrors,
   convertErrors,
+  aiMarkErrors,
   versionHistoryErrors,
   pictureFirstOpen,
   imageEditorChecks,
@@ -51,6 +52,7 @@ test('Docs fails the build when its navigation pane, text-file, chart, shape-gal
     '/r/packages/ui/src/shape-clip.ts',
     '/r/packages/ui/src/shape-library.ts',
     '/r/apps/docs/src/web-svelte/AiAskPopover.svelte',
+    '/r/apps/docs/src/web-svelte/ContextMenu.svelte',
   ]
   const report = {
     modules: {
@@ -1177,6 +1179,22 @@ test('Batch convert loads with its page, never in the shell or a first open', ()
     'The hidden editor host entered the initial shell: /r/apps/web/src/hidden-editor.ts',
     'fflate entered the initial shell: /r/node_modules/fflate/esm/browser.js',
   ])
+})
+
+test("the AI mark and its tooltip dictionaries stay out of every editor's first open", () => {
+  const file = 'assets/shared.js'
+  for (const id of [
+    'packages/ui/src/ai-mark.ts',
+    'packages/ui/src/svelte/AiMark.svelte',
+    'packages/ui/src/ai-mark-locales/en.ts',
+  ]) {
+    const report = { modules: { [file]: [id] }, firstOpen: { docs: [file] } }
+    const preload = { opening: { slides: [file] }, onUse: { music: [file] } }
+    assert.deepEqual(aiMarkErrors(report, preload), [
+      `The AI mark entered the docs first open: ${id}`,
+      `The AI mark entered the slides first open: ${id}`,
+    ])
+  }
 })
 
 test('version history loads on use, never in the shell or a first open', () => {

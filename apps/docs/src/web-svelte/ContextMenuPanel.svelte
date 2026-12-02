@@ -2,8 +2,7 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte'
-  import AiMark from '@gladoffice/ui/svelte/AiMark.svelte'
-  import { aiMarkTip } from '@gladoffice/ui/ai-mark'
+  import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
   import { closeHistory } from '@tiptap/pm/history'
   import { htmlDir, platformShortcuts, type Lang } from '@gladoffice/i18n'
   import {
@@ -55,6 +54,10 @@
       ? initialItems
       : contextMenuItems({ ...props, editor: source }, props.lang, writable)
   })
+  const mark = lazyPart(async () => ({
+    default: await import('@gladoffice/ui/svelte/AiMark.svelte'),
+  }))
+  const ai = $derived(items.some((item) => item.ai) ? mark.need() : undefined)
   const disabled = (item: ContextMenuItem) =>
     disposed ||
     closed ||
@@ -259,7 +262,7 @@
     data-menu-id={item.id}
     data-command={`context.${item.id}`}
     disabled={disabled(item)}
-    data-tip={item.ai ? aiMarkTip(props.lang) : undefined}
+    data-tip={item.ai ? ai?.aiMarkTip(props.lang) : undefined}
     aria-haspopup={item.children ? 'menu' : undefined}
     aria-expanded={item.children ? submenu === item.id : undefined}
     aria-checked={item.checked}
@@ -280,7 +283,7 @@
       style:margin-inline-end="28px"
       style:padding-inline-start={item.indent ? `${item.indent}px` : undefined}>{item.label}</span
     >
-    {#if item.ai}<AiMark lang={props.lang} />{/if}
+    {#if item.ai && ai}<ai.default lang={props.lang} />{/if}
     {#if item.shortcut}<span class="ctx-key">{platformShortcuts(item.shortcut, props.lang)}</span
       >{/if}
     {#if item.children}<span

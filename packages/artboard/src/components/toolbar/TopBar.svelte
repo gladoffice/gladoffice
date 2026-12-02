@@ -12,7 +12,6 @@
   import { locale } from '../../i18n/locale.svelte'
   import { getEditorConfig } from '../config'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import AiMark from '@gladoffice/ui/svelte/AiMark.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
   import { ui } from '../uiState.svelte'
@@ -160,7 +159,10 @@
         class="annotate {annotate.active ? 'active' : ''}"
       >
         <Icon icon={SquarePen} size={14} />
-        <span class="label-lg">{t('Annotate for AI')}</span><AiMark lang={locale.current} />
+        <span class="label-lg">{t('Annotate for AI')}</span
+        >{#await import('@gladoffice/ui/svelte/AiMark.svelte') then { default: AiMark }}<AiMark
+            lang={locale.current}
+          />{/await}
       </button>
     {/if}
     {#if canResize(resolveKind(editor.doc))}

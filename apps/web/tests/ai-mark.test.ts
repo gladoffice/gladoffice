@@ -5,12 +5,18 @@
 // context menu (apps/docs/tests/context-menu.test.ts) and the image editor's Smart fill
 // (packages/image-editor/tests/ai-fill-mode.test.ts).
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { expect, it } from 'vitest'
 import { icon } from '../src/icons'
-import { AI_MARK_PATH, AI_MARK_STYLE, AI_MARK_SVG, aiMarkTip } from '@gladoffice/ui/ai-mark'
+import {
+  AI_MARK_PATH,
+  AI_MARK_STYLE,
+  AI_MARK_SVG,
+  aiMarkTip,
+  loadAiMarkStrings,
+} from '@gladoffice/ui/ai-mark'
 
-const root = new URL('../../../', import.meta.url)
-const src = (path: string) => readFileSync(new URL(path, root), 'utf8')
+const src = (path: string) => readFileSync(resolve(__dirname, '../../..', path), 'utf8')
 
 /** each file and how many AI controls in it show the mark */
 const AI_CONTROLS: readonly (readonly [string, number])[] = [
@@ -45,8 +51,20 @@ const LOCAL: readonly string[] = [
 it('every control that sends content to the AI provider shows the one AI mark', () => {
   for (const [file, count] of AI_CONTROLS) {
     const source = src(file)
-    expect(source, file).toContain("import AiMark from '@gladoffice/ui/svelte/AiMark.svelte'")
-    expect(source.match(/<AiMark\b/g)?.length ?? 0, file).toBe(count)
+    const mark = '@gladoffice/ui/svelte/AiMark.svelte'
+    if (file.endsWith('ContextMenuPanel.svelte')) {
+      expect(source).toContain(`import('${mark}')`)
+      expect(source.match(/<ai\.default\b/g)).toHaveLength(count)
+    } else if (file === 'apps/docs/src/web-svelte/Review.svelte') {
+      expect(source).toContain(`lazyPart(() => import('${mark}'))`)
+      expect(source.match(/<mark\.component\b/g)).toHaveLength(count)
+    } else {
+      const importsMark =
+        source.includes(`import AiMark from '${mark}'`) ||
+        source.includes(`import('${mark}') then { default: AiMark }`)
+      expect(importsMark, file).toBe(true)
+      expect(source.match(/<AiMark\b/g)?.length ?? 0, file).toBe(count)
+    }
   }
   // Music's AI button, which carries the selected notes into the composer: the same component,
   // loaded with the button (shown only with a provider), so not in Music's first open
@@ -57,8 +75,9 @@ it('every control that sends content to the AI provider shows the one AI mark', 
   const ask = src('apps/sheets/src/renderer/ai/AiSelectionAsk.tsx')
   expect(ask).toContain("from '@gladoffice/ui/ai-mark'")
   expect(ask).toMatch(
-    /className="gladoffice-ai-mark"\s+style=\{markStyle\}\s+aria-hidden\s+title=\{aiMarkTip\(lang\)\}/,
+    /className="gladoffice-ai-mark"\s+style=\{markStyle\}\s+aria-hidden\s+title=\{tip\}/,
   )
+  expect(ask).toContain('loadAiMarkStrings(lang)')
   expect(ask).toContain('AI_MARK_STYLE.split')
   expect(ask).toContain('<path d={AI_MARK_PATH} />')
   // the earlier badges are gone
@@ -69,7 +88,7 @@ it('no on-device feature shows the AI mark', () => {
   for (const file of LOCAL) expect(src(file), file).not.toMatch(/AiMark|ai-mark|AI_MARK/)
 })
 
-it("the AI mark is the AI button's star, filled, with the tooltip Uses your AI provider", () => {
+it("the AI mark is the AI button's star, filled, with the tooltip Uses your AI provider", async () => {
   // the star of the shell's AI button
   expect(icon('ai')).toContain(`d="${AI_MARK_PATH}"`)
   expect(AI_MARK_SVG).toContain(`<path d="${AI_MARK_PATH}"/>`)
@@ -78,6 +97,7 @@ it("the AI mark is the AI button's star, filled, with the tooltip Uses your AI p
   expect(aiMarkTip('en')).toBe('Uses your AI provider')
   // English until the next translation package
   expect(aiMarkTip('fr')).toBe('Uses your AI provider')
+  expect((await loadAiMarkStrings('fr')).tip).toBe('Uses your AI provider')
   // its class is not an ai-* class: the AI gate hides it only with its control; its look is
   // inline (no CSS in any first open), in a theme token
   expect(AI_MARK_STYLE).toContain('color:var(--color-brand-secondary)')

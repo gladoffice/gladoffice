@@ -52,13 +52,34 @@ export const formatVersion =
  * the shell's Settings and the editors' late strings and shortcut lists share. The long press
  * that opens a button's menu (`@gladoffice/ui/press-menu`) is not one of them: only the image
  * editor's rail and the view tools use it, so the other editors' first opens do not carry it.
- * The one AI mark (`@gladoffice/ui` `svelte/AiMark.svelte`; ai.md, AI mark) is not one of
- * them: in this chunk it put the image editor's first open, which shows no AI control, over
- * its budget (862 ms of 860). It is a chunk of its own, loaded with the AI controls that show
- * it (Music's only once a provider is configured).
  */
 export const editorHelpers =
   /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|user-name|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
+
+/** Controls opened on demand share their existing editor chunks (ai.md, The AI mark). */
+export function editorControlChunk(path: string): string | undefined {
+  if (/\/packages\/ui\/src\/(?:ai-mark(?:-locales\/en)?\.ts|svelte\/AiMark\.svelte)$/.test(path))
+    return 'AiMark'
+  // The right-click menu opens formatting dialogs against the captured selection.
+  if (
+    /\/apps\/docs\/src\/(?:web-svelte\/ContextMenu(?:Panel)?\.svelte(?:\?|$)|renderer\/format-dialog-session\.svelte\.ts$)/.test(
+      path,
+    )
+  )
+    return 'format-dialog-session.svelte'
+  if (
+    /\/packages\/artboard\/src\/(?:components\/toolbar\/SlideReview|annotate\/AnnotateBar)\.svelte(?:\?|$)/.test(
+      path,
+    )
+  )
+    return 'AnnotateBar'
+  if (
+    /\/(?:apps\/pdf\/src\/app\/components\/ai\/PdfAgent(?:Actions|Controls)\.svelte(?:\?|$)|packages\/ai-web\/src\/agent-panel-pdf-preset(?:s|-strings)\.ts$)/.test(
+      path,
+    )
+  )
+    return 'agent-panel-pdf-presets'
+}
 
 /**
  * The app's rule for middle, Ctrl and ⌘ clicks (docs/spec/shell.md, Links to routes):

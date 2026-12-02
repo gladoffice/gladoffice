@@ -100,6 +100,7 @@ packages/templates/.render/
 /apps/svg/src/i18n/optimize/zh-TW.ts
 /apps/svg/src/i18n/trace/zh-TW.ts
 /packages/ui/src/command-search/locales/zh-TW.ts
+/packages/ui/src/ai-mark-locales/zh-TW.ts
 /packages/ui/src/latex-errors/locales/zh-TW.ts
 /packages/ui/src/command-search/aliases/artboard/zh-TW.ts
 /packages/ui/src/command-search/aliases/audio/zh-TW.ts

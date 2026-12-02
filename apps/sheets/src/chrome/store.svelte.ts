@@ -17,6 +17,7 @@ const IDLE_ACTIONS = new Proxy({} as ChromeActions, { get: () => noop })
  */
 export class SheetsChrome {
   lang = $state<Lang>('en')
+  aiAvailable = $state(false)
   /** Replaced wholesale on every publish; nothing mutates it in place. */
   snapshot = $state.raw<ChromeSnapshot>(EMPTY_SNAPSHOT)
   dialog = $state.raw<ChromeDialog | null>(null)

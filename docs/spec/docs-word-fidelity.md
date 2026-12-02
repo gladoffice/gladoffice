@@ -862,9 +862,10 @@ document's shapes at first open; they join the preset geometry's chunk (`preset-
 use; when the path builders lived in `shape-clip`, the whole `shapes` chunk entered Docs' first
 open and took it about 600 B over its cap (build 11). The Ask AI popover
 (`web-svelte/AiAskPopover.svelte`) leaves the opening too: it loads as a lazy part of
-`docs-panels.ts`, only once an AI provider is configured, and the idle on-use fetch holds it
-(`onUseAfterOpen`); this leaves Docs at least 2 KiB under its cap. No budget raised. `docsOnUse` fails the build when
-`shape-clip`, `shape-library` or the Ask AI popover enter Docs' first open.
+`docs-panels.ts`, only once an AI provider is configured. The idle preload skips the popover
+and its AI mark. The context menu loads on its first right-click or menu key, with the mark
+only when its AI commands are shown. `docsOnUse` keeps the menu, the Ask AI popover,
+`shape-clip` and `shape-library` out of Docs' first open.
 
 Tests: `apps/web/tests/shared-helpers.test.ts`: `the shape path builders join the preset
 geometry, which Docs opens with, never the shapes chunk`; `tools/tests/check-web-build-lazy.test.mjs`:

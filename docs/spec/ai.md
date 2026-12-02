@@ -201,7 +201,14 @@ key says so`.
     Annotate for AI, Generate semantic code and Music's AI button. On-device features never
     show it: background removal, select subject, OCR, local speech, trace and the image
     editor's Smart fill (MI-GAN; the checkbox called "AI" until this decision,
-    image-editor.md). The tooltip is English until the next translation package.
+    image-editor.md). The mark and its controls load when first shown. Opening an editor or
+    its Review tab without a provider does not fetch the mark. Its tooltip loads from the
+    selected language's dictionary and falls back to English until the next translation package.
+    The production build checks `the AI mark and its tooltip dictionaries stay out of every
+editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`).
+    Browser acceptance (`e2e/web/ai-visibility.spec.ts`): `docs: no AI is visible until a
+provider is configured`, `sheets: no AI is visible until a provider is configured`,
+    `slides: no AI is visible until a provider is configured`.
     Acceptance (`apps/web/tests/ai-mark.test.ts`): `every control that sends content to the AI
 provider shows the one AI mark`, `no on-device feature shows the AI mark`, `the AI mark is the
 AI button's star, filled, with the tooltip Uses your AI provider`.

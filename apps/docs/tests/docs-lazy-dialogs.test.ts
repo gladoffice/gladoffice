@@ -11,7 +11,9 @@ import { docsDialogs } from '../src/web-svelte/docs-dialogs'
 // editors.md (Docs, First open): dialogs load when they first open.
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const dialogFiles = [
-  ...source('../src/web-svelte/docs-dialogs.ts').matchAll(/import\('\.\/(\w+)\.svelte'\)/g),
+  ...source('../src/web-svelte/docs-dialogs.ts').matchAll(
+    /lazyPart\(\(\) => import\('([^']+)'\)\)/g,
+  ),
 ].map((match) => match[1]!)
 
 const cleanups: (() => Promise<void>)[] = []
@@ -114,7 +116,7 @@ it('no first-open module imports a dialog statically', () => {
     const text = source(file)
     for (const dialog of dialogFiles)
       expect(text, `${file} imports ${dialog}`).not.toMatch(
-        new RegExp(`^\\s*import \\w+ from '\\./${dialog}\\.svelte'`, 'm'),
+        new RegExp(`^\\s*import (?!type ).+ from '${dialog.replaceAll('.', '\\.')}'`, 'm'),
       )
     expect(text).not.toMatch(/^import .* from '\.\/open-password'/m)
   }
@@ -123,7 +125,10 @@ it('no first-open module imports a dialog statically', () => {
 it('each dialog loads as the very component it was before', async () => {
   for (const [key, part] of Object.entries(docsDialogs)) {
     const file = dialogFiles[Object.keys(docsDialogs).indexOf(key)]!
-    const module = (await import(`../src/web-svelte/${file}.svelte`)) as { default: unknown }
+    const path = file.endsWith('.svelte') ? file : `${file}.ts`
+    const module = (await import(/* @vite-ignore */ `../src/web-svelte/${path}`)) as {
+      default: unknown
+    }
     expect(await part.load(), key).toBe(module.default)
     expect(part.component, key).toBe(module.default)
   }

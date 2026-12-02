@@ -21,7 +21,7 @@
   import { ui } from '../uiState.svelte'
   import RecolorPanel from './RecolorPanel.svelte'
   import BackgroundPanel from './BackgroundPanel.svelte'
-  import SlideReview from './SlideReview.svelte'
+  import { annotate } from '../../annotate/state.svelte'
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
   import { layoutsOf } from '../../layouts/layouts'
   import { resolveKind } from '../../export/html/kind'
@@ -107,7 +107,11 @@
     {/snippet}
   </Popover>
   <!-- Review › Spelling and Translate, by the user's AI provider -->
-  <SlideReview />
+  {#if annotate.app}
+    {#await import('./SlideReview.svelte') then { default: SlideReview }}
+      <SlideReview />
+    {/await}
+  {/if}
 {/if}
 
 <ToolbarDivider />
