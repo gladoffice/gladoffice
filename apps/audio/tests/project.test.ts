@@ -144,6 +144,29 @@ describe('the audio project file', () => {
     expect(strFromU8(unzipSync(copy.bytes)['project.json']!)).not.toContain('tempo')
   })
 
+  it('Save As .gladaudio from an opened sound file makes the project the document', async () => {
+    const bytes = writeWav([ramp(1), ramp(1)], RATE, 16)
+    await open({ id: 'take.wav', name: 'take.wav', bytes, mimeType: 'audio/wav', lastModified: 1 })
+    click('toolbar.addTrack')
+    // the project is offered as a project: Save As in it adopts the file (owner, 2026-12-02)
+    const offered = ui.handle!.saveFormats!().filter((f) => f.id.startsWith('gladaudio'))
+    expect(offered.every((f) => f.project)).toBe(true)
+    const project = await ui.handle!.save({ format: 'gladaudio' })
+    expect(project).toMatchObject({ name: 'take.gladaudio', mimeType: MIME })
+    expect(project.notices ?? []).toEqual([])
+    // the shell takes it as the tab's file; the next Save writes the project, not a WAV
+    ui.handle!.saved?.(project)
+    expect(ui.ctx.onTitle).toHaveBeenLastCalledWith('take.gladaudio')
+    click('toolbar.addTrack')
+    const next = await ui.handle!.save()
+    expect(next).toMatchObject({ name: 'take.gladaudio', mimeType: MIME })
+    const doc = await reopen(next.bytes)
+    expect(doc.tracks).toHaveLength(3)
+    // the WAV went in as its own bytes
+    const json = strFromU8(unzipSync(next.bytes)['project.json']!)
+    expect(json).toContain('"name": "take.wav"')
+  })
+
   it('Import audio takes a project as its mix', async () => {
     await open()
     const file = await projectFile()

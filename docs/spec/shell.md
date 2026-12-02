@@ -2510,7 +2510,13 @@ shows the macros caution after its own`). The chosen format travels in the captu
   so recent files keep both and the tab's next Save still writes its own file. A tab with
   no file yet (never saved) has nothing to keep: it takes the written file as its own,
   still without reopening; so does a tab seeded with a file it never saved (a music-library
-  piece, a template, a `/new/` link, a Duplicate: `saveAsFirst`).
+  piece, a template, a `/new/` link, a Duplicate: `saveAsFirst`). **The editor's own project
+  is the exception** (owner decision, 2026-12-02): a format marked `SaveFormat.project` (Audio's
+  `.gladaudio`, file or folder) holds the whole document, so a Save As in it makes the written
+  file the tab's own, without reopening, even from an opened file (audio.md, Project file);
+  every flat or lossy format (WAV, FLAC, MP3, M4A, Ogg) still writes a copy. Acceptance:
+  `an Audio Save As in its own project format takes the written project as the tab’s own
+without reopening`.
   Acceptance: `an Image, Audio or Music Save As in another format writes a copy and the
 tab keeps its document`, `an Image, Audio or Music Save As in another format writes its
 copy under a new id, so the tab's next Save writes its own file`, `a never-saved picture's

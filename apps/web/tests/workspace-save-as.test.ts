@@ -223,6 +223,29 @@ it.each(['image', 'audio', 'music'] as const)(
   },
 )
 
+it('an Audio Save As in its own project format takes the written project as the tab’s own without reopening', async () => {
+  const project: SaveFormat = {
+    id: 'gladaudio',
+    extensions: ['gladaudio'],
+    mimeType: 'application/vnd.gladoffice.audio+zip',
+    project: true,
+  }
+  const tab = await mounted(source, 'audio')
+  tab.saveFormats = [...formats, project]
+  tab.dirty = true
+  f.askSaveFormat.mockResolvedValueOnce(project)
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  const [written] = f.files.save.mock.calls[0] as [OfficeFile]
+  expect(written).toMatchObject({ id: source.id, name: 'Report.gladaudio' })
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  // the same mounted editor, now on the project: its name and saved state
+  expect(workspace.workspace.tabs.includes(tab)).toBe(true)
+  expect(tab.mounted).toBe(true)
+  expect(tab.file?.name).toBe('Report.gladaudio')
+  expect(tab.title).toBe('Report.gladaudio')
+  expect(tab.dirty).toBe(false)
+})
+
 it('a music-library piece’s first Save As in another format takes the written file as the tab’s own', async () => {
   // a library piece opens on a seeded file that was never saved (music-library.svelte.ts)
   const tab = await mounted(source, 'music')

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Audio editor's own project file (docs/format/gladaudio.md; docs/spec/audio.md, Project
 // file): a two-track document saved as .gladaudio and opened again with its tracks and label.
-import { writeFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
 import { writeWav } from '../../packages/audio-core/src/wav'
@@ -51,6 +51,19 @@ test('a two-track project with a label saves as .gladaudio and opens again the s
     project.sources[0].file,
   ])
   expect(project.sources[0].name).toBe('session.wav')
+
+  // the tab is now the project (owner decision, 2026-12-02): its name, and Save writes the
+  // project with a third track, not the WAV
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('session')
+  await expect(page.locator('.tab[aria-selected="true"]')).toHaveAttribute('title', /gladaudio/)
+  await root.getByRole('button', { name: 'Add track', exact: true }).click()
+  await expect(root.locator('.au-track')).toHaveCount(3)
+  const resaved = page.waitForEvent('download')
+  await page.keyboard.press('ControlOrMeta+s')
+  const again2 = await resaved
+  expect(again2.suggestedFilename()).toBe('session.gladaudio')
+  const after = unzipSync(new Uint8Array(await readFile((await again2.path())!)))
+  expect(JSON.parse(strFromU8(after['project.json']!)).tracks).toHaveLength(3)
 
   await page.goto('/')
   await openFile(page, path)

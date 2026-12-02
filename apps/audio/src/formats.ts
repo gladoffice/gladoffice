@@ -27,8 +27,14 @@ export const FORMATS: (SaveFormat & { id: FormatId })[] = [
   { id: 'm4a', extensions: ['m4a'], mimeType: 'audio/mp4', notice: 'lossy' },
   { id: 'ogg', extensions: ['ogg', 'opus'], mimeType: 'audio/ogg', notice: 'lossy' },
   // every track, clip, label and sound (docs/spec/audio.md, Project file)
-  { id: 'gladaudio', extensions: ['gladaudio'], mimeType: PROJECT_MIME },
-  { id: 'gladaudio_folder', extensions: ['gladaudio'], mimeType: PROJECT_MIME, folder: true },
+  { id: 'gladaudio', extensions: ['gladaudio'], mimeType: PROJECT_MIME, project: true },
+  {
+    id: 'gladaudio_folder',
+    extensions: ['gladaudio'],
+    mimeType: PROJECT_MIME,
+    folder: true,
+    project: true,
+  },
 ]
 
 /**

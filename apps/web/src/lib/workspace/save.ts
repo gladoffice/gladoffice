@@ -417,7 +417,13 @@ export async function saveTab(
       !!current &&
       !!target.folder !== !!current.folder &&
       target.extensions[0] === current.extensions[0]
-    const copy = viewer || target?.export || otherForm || (keeps && tab.file && !tab.saveAsFirst)
+    // the editor's own project holds the whole document: Save As in it makes the written file
+    // the tab's own, without reopening (owner decision, 2026-12-02; shell.md, Save as type)
+    const copy =
+      viewer ||
+      target?.export ||
+      otherForm ||
+      (keeps && tab.file && !tab.saveAsFirst && !target?.project)
     // a copy is stored under its own id, never over the tab's file (docs/spec/shell.md)
     const written = copy ? { ...file, id: crypto.randomUUID() } : file
     // a package folder's entries as its writer left them: this save's version holds them

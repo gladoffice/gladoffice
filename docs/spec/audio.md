@@ -137,11 +137,13 @@ label and sound of the document, the sounds kept as the bytes they were imported
 - **Save and Save As.** Save on a project writes the project (`.gladaudio`, in its own form,
   file or folder). Save As lists "GladOffice Audio Project (.gladaudio)" and, where folders
   are written, "GladOffice Audio Project Folder (.gladaudio)" (`gladaudio`,
-  `gladaudio_folder`) after the sound formats, for a sound file too. Save As a project from an
-  opened sound file writes the project as a copy, as any Save As in another format does
-  (shell.md, Save as type: Audio keeps its document), and the tab stays that sound file; a new
-  document's Save As makes the tab the project. A project save keeps every track and label,
-  so it carries no muted-tracks or labels notice. Save As a
+  `gladaudio_folder`, marked `SaveFormat.project`) after the sound formats, for a sound file
+  too. **Save As a project switches the tab to it** (owner decision, 2026-12-02): from an
+  opened sound file too, the written project becomes the tab's document (its name, its
+  format; the next Save writes the project), without reopening. This is the one exception to
+  "Media keep their document" (shell.md, Save as type), which still holds for the flat and
+  lossy formats: Save As WAV, FLAC, MP3, M4A or Ogg writes a copy. A project save keeps every
+  track and label, so it carries no muted-tracks or labels notice. Save As a
   sound format from a project writes the mix, a copy: the tab stays the project, as Save As in
   another format always does (Formats). The sounds the clips play are written as they came:
   an imported file's own bytes (`keepSourceMedia`, noted where Import, Join, a recording or
@@ -158,9 +160,12 @@ label and sound of the document, the sounds kept as the bytes they were imported
 
 Acceptance: `apps/audio/tests/project.test.ts`: `a .gladaudio opens with its tracks and
 labels and saves them back`, `Save As a sound file from a project writes the mix and the tab
-stays the project`, `a newer-minor project is read-only until Save As`, `Import audio takes a
-project as its mix`; E2E (`e2e/web/audio-project.spec.ts`): `a two-track project with a label
-saves as .gladaudio and opens again the same`.
+stays the project`, `a newer-minor project is read-only until Save As`, `Save As .gladaudio
+from an opened sound file makes the project the document`, `Import audio takes a project as
+its mix`; `apps/web/tests/workspace-save-as.test.ts`: `an Audio Save As in its own project
+format takes the written project as the tab’s own without reopening`; E2E
+(`e2e/web/audio-project.spec.ts`): `a two-track project with a label saves as .gladaudio and
+opens again the same` (the tab is then the project, and Save writes it).
 
 ## Document
 

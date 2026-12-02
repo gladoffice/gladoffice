@@ -328,6 +328,13 @@ export interface SaveFormat {
   folder?: true
   /** the format embeds fonts: Save As shows the Embed fonts row (docs/spec/font-embedding.md, 2) */
   fonts?: true
+  /**
+   * the editor's own project, which holds the whole document (`.gladaudio`): in an editor that
+   * otherwise writes another format as a copy (Image, Audio, Music), a Save As in it makes the
+   * written file the tab's own, without reopening (docs/spec/shell.md, Save as type; owner
+   * decision, 2026-12-02)
+   */
+  project?: true
 }
 
 /** The shell's libraries (docs/spec/libraries.md, 1). */
