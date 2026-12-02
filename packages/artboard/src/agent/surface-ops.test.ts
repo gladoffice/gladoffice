@@ -757,6 +757,34 @@ const CASES: [string, unknown[], () => void][] = [
     },
   ],
   [
+    'arrange honeycomb cuts pictures and shapes to hexagons in interlocking rows',
+    [
+      {
+        op: 'arrange',
+        ids: ['img', 'a', 'b', 'c'],
+        layout: 'honeycomb',
+        columns: 2,
+        box: { x: 0, y: 0, width: 500, height: 1000 },
+        gap: 10,
+      },
+    ],
+    () => {
+      const hive = doc().pages[0]!.elements.find(
+        (e): e is GroupElement => e.type === 'group' && !!e.honeycomb,
+      )!
+      expect(hive.honeycomb).toEqual({ columns: 2, gap: 10 })
+      expect([hive.x, hive.y]).toEqual([0, 0])
+      expect(hive.children.map((c) => c.id)).toEqual(['img', 'a', 'b', 'c'])
+      expect(el<ImageElement>('img').mask).toBe('hexagon')
+      expect(['a', 'b', 'c'].map((id) => el<ShapeElement>(id).shapeId)).toEqual(
+        Array(3).fill('hexagon'),
+      )
+      // the second cell of a row half a row lower
+      expect(el('a').y).toBeGreaterThan(el('img').y)
+      expect(el('b').y).toBeGreaterThan(el('img').y)
+    },
+  ],
+  [
     'resizeDocument',
     [{ op: 'resizeDocument', width: 1080, height: 1920 }],
     () => {

@@ -566,6 +566,8 @@ export default {
   'Distribute H': 'Phân bố ngang',
   'Distribute vertically': 'Phân bố theo chiều dọc',
   'Distribute V': 'Phân bố dọc',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': 'Thứ tự lớp',
   Transform: 'Biến đổi',
   Rotate: 'Xoay',

@@ -567,6 +567,8 @@ export default {
   'Distribute H': 'Rozmístit vodor.',
   'Distribute vertically': 'Rozmístit svisle',
   'Distribute V': 'Rozmístit svisle',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': 'Pořadí vrstev',
   Transform: 'Transformovat',
   Rotate: 'Otočit',

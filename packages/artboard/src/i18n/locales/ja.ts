@@ -567,6 +567,8 @@ export default {
   'Distribute H': '左右均等',
   'Distribute vertically': '上下に均等配置',
   'Distribute V': '上下均等',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': '重なり順',
   Transform: '変形',
   Rotate: '回転',

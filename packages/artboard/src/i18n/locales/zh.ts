@@ -562,6 +562,8 @@ export default {
   'Distribute H': '水平分布',
   'Distribute vertically': '垂直分布',
   'Distribute V': '垂直分布',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': '图层顺序',
   Transform: '变换',
   Rotate: '旋转',

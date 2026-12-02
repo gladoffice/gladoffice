@@ -118,6 +118,7 @@ const ARCHETYPE: Record<string, string> = {
   'strict-grid': 'gallery',
   'free-collage': 'gallery',
   masonry: 'masonry',
+  honeycomb: 'honeycomb',
 }
 const SCRIPT = { 'zh-Hans': 'zh', ja: 'ja', ko: 'ko' } as const
 /** A cover wants the most striking of the style's layouts. */

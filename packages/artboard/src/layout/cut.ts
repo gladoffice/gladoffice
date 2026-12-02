@@ -272,9 +272,16 @@ function widestGap(
 function drawnSpan(it: Item): [number, number] {
   const el = it.el
   // a start-aligned text's ink begins where its box does: it already sits in the first column
-  if (el.type !== 'text' || tilted(el) || el.vertical || el.width <= it.box.w || (el.align !== 'center' && el.align !== 'right'))
+  if (
+    el.type !== 'text' ||
+    tilted(el) ||
+    el.vertical ||
+    el.width <= it.box.w ||
+    (el.align !== 'center' && el.align !== 'right')
+  )
     return [it.box.x, right(it.box)]
-  const x = el.align === 'center' ? it.box.x + it.box.w / 2 - el.width / 2 : right(it.box) - el.width
+  const x =
+    el.align === 'center' ? it.box.x + it.box.w / 2 - el.width / 2 : right(it.box) - el.width
   return [x, x + el.width]
 }
 
@@ -400,7 +407,8 @@ function cut(items: Item[], opts: CutOptions, stuck: string[]): RNode {
 function single(it: Item, opts: CutOptions, stuck: string[]): RNode {
   if (it.fixed) return it.fixed
   const el = it.el
-  if (el.type === 'group' && el.children.length) {
+  // a hive stays whole: the CSS export lays it out (auto-layout.md, Honeycomb)
+  if (el.type === 'group' && el.children.length && !el.honeycomb) {
     // a drawing (a chart, a diagram, an icon drawn from parts) stays one picture
     const drawing = el.children.filter((c) => c.deco === 'drawing' || c.type === 'line').length
     if (tilted(el) || drawing >= Math.max(2, el.children.length / 2)) {

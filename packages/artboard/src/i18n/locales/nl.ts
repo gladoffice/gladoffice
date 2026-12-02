@@ -571,6 +571,8 @@ export default {
   'Distribute H': 'Horizontaal verdelen',
   'Distribute vertically': 'Verticaal verdelen',
   'Distribute V': 'Verticaal verdelen',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': 'Laagvolgorde',
   Transform: 'Transformeren',
   Rotate: 'Roteren',

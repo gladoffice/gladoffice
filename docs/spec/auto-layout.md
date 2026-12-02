@@ -111,6 +111,13 @@ left-to-right twin` (`layout/convert-group.test.ts`).
   radii are multiplied by `width / designWidth` (`designWidth` = the stored desktop
   width). For collages, cut-outs over pictures, rotated stickers. Without it, absolute
   children follow their constraints and keep their font sizes.
+- `GroupElement.honeycomb?: { columns: number; gap: number }` — a hive (owner, 2026-12-02;
+  stylepick.md, The Honeycomb layout): an absolute group whose children, in order, are
+  the cells of interlocking rows of flat-topped hexagons, `columns` cells a row (an integer
+  1–24) and `gap` px (finite, ≥ 0) between neighbouring edges, as `arrange` with
+  `layout: 'honeycomb'` places them (agent-editors.md, Layout helper). In the editor it is
+  stored geometry like any absolute group; the CSS export lays it out again (CSS export,
+  Honeycomb). Ungrouping drops it with the group.
 
 ### On children: `layout`
 
@@ -236,6 +243,7 @@ responsive?: { tablet?: LayoutOverride; phone?: LayoutOverride }
 | -------------- | ------------------------------------------------------------------------------ |
 | `autoLayout`   | `group`, `Page`                                                                |
 | `scaleContent` | `group` without `autoLayout`                                                   |
+| `honeycomb`    | `group` without `autoLayout`                                                   |
 | `layout`       | any element whose parent is a group or a page                                  |
 | `responsive`   | any element, `Page`; only in documents of kind `site` (kept, unused elsewhere) |
 | `collapse`     | an override of a `group` with `autoLayout`                                     |
@@ -254,6 +262,9 @@ Schema stays 3: the fields are optional and older files have none. `sanitizeLayo
 - `responsive`: only the keys `tablet` and `phone`; inside, only `LayoutOverride` keys with
   valid values (the same checks); an invalid key is dropped, not the whole override.
 - `scaleContent`: `true` or dropped.
+- `honeycomb`: on a group without `autoLayout`, `columns` an integer 1–24 and `gap` finite
+  ≥ 0, no other keys; anything else drops it (the group keeps its stored geometry)
+  (`layout/sanitize.test.ts`: `a hive survives sanitizing and a bad one is dropped`).
 
 Acceptance (`gladoffice-file.test.ts`): `auto layout survives a save and load`,
 `invalid auto layout is dropped and the group stays absolute`, `unknown override keys are
@@ -763,6 +774,33 @@ translations use the same fitting containers; absolute anchors must respect the
 document's reading direction. Height may grow with the text.
 Acceptance (`packages/templates/src/translation-fit-overflow-5.test.ts`):
 `remaining template layouts keep source and direction-changing exports inside every viewport: %s`.
+
+### Honeycomb (owner, 2026-12-02)
+
+A hive group (`honeycomb`, Data model) exports as a CSS grid of hexagons, never as
+absolute boxes (`export/html/hive.ts`). The group's own box follows its parent like any
+child, with `height:auto`. Its inner `div.al-in` becomes `.gl-hive`, a grid of `columns`
+tracks one column pitch wide, its right padding the part of the last cell that reaches
+past its pitch; each cell is its child node in order, `aspect-ratio:1`, as wide as a cell
+(`width` a percentage of its track), the next row pulled up by a negative bottom margin and
+every second cell of a row moved half a row down (`translate`, so a cell's own `transform`
+stays). The cell rules are `!important`, so a flow child's inline `margin: 0px` never wins;
+a cell that is neither a picture nor a shape keeps its design size, centred in its cell, as
+in the editor; selectors are built with the flow export's `elSel`, which escapes every
+character of an id outside `[A-Za-z0-9_-]`. The grid's bottom padding makes room for that half row. All lengths are
+percentages of the grid, so the hive scales with the window. A picture fills its cell and
+keeps its hexagon as the flow export's stretched mask (Pictures cut to a shape); a shape's
+drawing stretches with its box. It runs over the flow markup (`hiveMarkup`, called by the
+bundle after `flowMarkup`), its rules after the flow's. Below desktop the hive
+collapses: 2 cells a row on a tablet (when it has more), 1 on a phone (each cell at most its
+design width, centred, no offset). No script, no `clip-path: path()` in px. Acceptance
+(`export/html/hive.test.ts`): `a hive exports as a CSS grid with interlocking rows`,
+`a hive collapses to two columns on a tablet and one on a phone`, `a hive's pictures keep
+their hexagon as a stretched mask`, `a hive overrides the cells’ own margins, and keeps any
+other cell its size`, `a hostile element id cannot leave the style sheet`; in a real browser
+(`e2e/web/flow-export.spec.ts`): `a hive interlocks in the real layout and collapses to one
+column on a phone`. The converter keeps a hive whole: the cut takes it as one
+leaf (`layout/cut.test.ts`: `a hive is one leaf`), so it never becomes a scaled canvas.
 
 ## Scroll motion (`animation/flow-scroll.ts`)
 
