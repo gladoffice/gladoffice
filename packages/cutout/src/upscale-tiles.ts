@@ -84,7 +84,7 @@ export function formatDuration(ms: number, code: string): string {
  * hidden colour beside an edge would otherwise bleed into the visible pixels. A picture
  * with no visible pixel is left as it is.
  */
-export function bleedColours({ width, height, data }: Pixels): void {
+function bleedColours({ width, height, data }: Pixels): void {
   const count = width * height
   const queue = new Int32Array(count)
   const seen = new Uint8Array(count)
@@ -183,7 +183,7 @@ export type RunModel = (
   width: number,
 ) => Promise<ArrayLike<number>>
 
-export interface TileOptions {
+interface TileOptions {
   /** hears each finished tile */
   onTiles?(done: number, total: number): void
   /** asked before each tile: true stops the job (an AbortError) */

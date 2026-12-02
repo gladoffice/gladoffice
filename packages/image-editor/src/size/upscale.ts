@@ -45,7 +45,7 @@ export function upscaleSteps(
 }
 
 /** `upscaleSteps` as one undo step */
-export function applyUpscale(
+function applyUpscale(
   doc: PictureDoc,
   layer: Layer,
   scale: UpscaleScale,
