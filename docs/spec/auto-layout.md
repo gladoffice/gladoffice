@@ -782,14 +782,17 @@ Acceptance (`packages/templates/src/translation-fit-overflow-5.test.ts`):
 A hive group (`honeycomb`, Data model) exports as a CSS grid of hexagons, never as
 absolute boxes (`export/html/hive.ts`). The group's own box follows its parent like any
 child, with `height:auto`. Its inner `div.al-in` becomes `.gl-hive`, a grid of `columns`
-tracks one column pitch wide, its right padding the part of the last cell that reaches
-past its pitch; each cell is its child node in order, `aspect-ratio:1`, as wide as a cell
+tracks one column pitch wide, each a percentage of the hive's own width (`(columns − 1)`
+pitches and a cell), never equal parts of the box: the last track reaches past the hive
+when the pitch is wider than a cell (a gap wider than a quarter cell), and stops short of
+its right edge otherwise; each cell is its child node in order, `aspect-ratio:1`, as wide as a cell
 (`width` a percentage of its track), the next row pulled up by a negative bottom margin and
 every second cell of a row moved half a row down (`translate`, so a cell's own `transform`
 stays). The cell rules are `!important`, so a flow child's inline `margin: 0px` never wins;
 a cell that is neither a picture nor a shape keeps its design size, centred in its cell, as
 in the editor; selectors are built with the flow export's `elSel`, which escapes every
-character of an id outside `[A-Za-z0-9_-]`. The grid's bottom padding makes room for that half row. All lengths are
+character of an id outside `[A-Za-z0-9_-]`. The grid's bottom padding makes room for that half row, a share of the group's box (the
+grid's containing block, which percentage padding resolves against). All lengths are
 percentages of the grid, so the hive scales with the window. A picture fills its cell and
 keeps its hexagon as the flow export's stretched mask (Pictures cut to a shape); a shape's
 drawing stretches with its box. It runs over the flow markup (`hiveMarkup`, called by the
@@ -807,7 +810,11 @@ cells; below desktop it fits the group's box. A cell hidden everywhere has no no
 empty `.gl-hive-gap` keeps its slot on desktop and tablet (none on a phone), so the visible
 cells keep their columns. A cell hidden at one breakpoint but shown at another keeps its
 node, unseen (`visibility:hidden`, never `display:none`) on desktop and tablet where it is
-hidden, and gone on a phone where it is hidden. A hive inside a hive is a grid too, each
+hidden, and gone on a phone where it is hidden. Where it is shown it inherits its parent's
+visibility (never an explicit `visibility:visible`), so nothing in a hidden cell, such as a
+link in a hive inside a hive, shows or takes clicks. An app follows its own breakpoints
+(Apps): its tablet state from 600 to 1,023.98 px, its base layout above and below, so a cell
+shown only on a tablet is gone on a phone. A hive inside a hive is a grid too, each
 hive's rules matching only its own grid. Acceptance
 (`export/html/hive.test.ts`): `a hive exports as a CSS grid with interlocking rows`,
 `a hive collapses to two columns on a tablet and one on a phone`, `a hive's pictures keep
@@ -816,7 +823,10 @@ other cell its size`, `a hostile element id cannot leave the style sheet`, `a hi
 keeps its place in the hive`, `a hive inside a hive lays out as a grid too`, `a hive of
 labels takes its cell size from their pitch, and staggers them by margin`, `a drawn path in
 a hive keeps its own size`, `a cell hidden on desktop and shown on a tablet keeps its slot on
-desktop`; in a real browser
+desktop`, `an app's hive hides a tablet-only cell on a phone, where the app has its base
+layout`, `a link in a hive hidden on a tablet stays hidden there`, `a short hive keeps its
+pitch and cell size in the export` (the geometry tests compute the boxes the CSS gives in
+design px); in a real browser
 (`e2e/web/flow-export.spec.ts`): `a hive interlocks in the real layout and collapses to one
 column on a phone`. The converter keeps a hive whole: the cut takes it as one
 leaf (`layout/cut.test.ts`: `a hive is one leaf`), so it never becomes a scaled canvas.

@@ -53,11 +53,35 @@ const media = (out: string, w: string, needle: string) =>
     .map((b) => b.split('\n}')[0]!)
     .find((b) => b.includes(needle)) ?? ''
 
+/**
+ * The desktop boxes the CSS gives hive `g`, in design px (jsdom lays nothing out): the grid's
+ * width, a track (a column pitch), a picture or shape cell's width, and the room under the
+ * grid. Percentage padding resolves against the group's box, the grid's containing block.
+ */
+function desktopBoxes(out: string, g: GroupElement) {
+  const css = out.slice(out.indexOf(`[data-el-id="${g.id}"]{height:auto`)).split('@media')[0]!
+  const pct = (re: RegExp) => Number(css.match(re)?.[1] ?? Number.NaN) / 100
+  const span = css.match(/\.gl-hive\{width:([\d.-]+)%!important/)
+  const grid = (span ? Number(span[1]) / 100 : 1) * g.width
+  const track = pct(/grid-template-columns:repeat\(\d+,([\d.]+)%\)/) * grid
+  const tile = pct(/\.gl-hive>\*\{width:([\d.]+)%/) * track
+  const below = pct(/padding-bottom:([\d.]+)%/) * g.width
+  return { grid, track, tile, below }
+}
+
 describe('a hive in the CSS export (docs/spec/auto-layout.md, Honeycomb)', () => {
   it('a hive exports as a CSS grid with interlocking rows', () => {
-    const out = html(hiveSite(7, 3))
+    const doc = hiveSite(7, 3)
+    const out = html(doc)
     expect(out).toContain('gl-hive')
-    expect(out).toMatch(/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/)
+    // three tracks a column pitch wide: the cells' editor pitch and size
+    const g = doc.pages[0]!.elements.find((e) => e.id === 'hive') as GroupElement
+    const [c0, c1] = g.children
+    const boxes = desktopBoxes(out, g)
+    expect(out).toMatch(/grid-template-columns:repeat\(3,[\d.]+%\)/)
+    expect(boxes.track).toBeCloseTo(c1!.x - c0!.x, 1)
+    expect(boxes.tile).toBeCloseTo(c0!.width, 1)
+    expect(boxes.below).toBeCloseTo(c1!.y - c0!.y, 1)
     // every second cell of a three-cell row moves half a row down
     expect(out).toMatch(/:nth-child\(3n\+2\)\{translate:0 [\d.]+%\}/)
     // no script lays it out
@@ -66,7 +90,7 @@ describe('a hive in the CSS export (docs/spec/auto-layout.md, Honeycomb)', () =>
 
   it('a hive collapses to two columns on a tablet and one on a phone', () => {
     const out = html(hiveSite(7, 3))
-    expect(media(out, '1023.98', 'gl-hive')).toMatch(/repeat\(2,minmax\(0,1fr\)\)/)
+    expect(media(out, '1023.98', 'gl-hive')).toMatch(/repeat\(2,[\d.]+%\)/)
     expect(media(out, '1023.98', 'gl-hive')).toMatch(/:nth-child\(2n\+2\)\{translate:0 [\d.]+%\}/)
     const phone = media(out, '639.98', 'gl-hive')
     expect(phone).toMatch(/grid-template-columns:minmax\(0,1fr\)/)
@@ -178,6 +202,12 @@ describe('a hive in the CSS export (docs/spec/auto-layout.md, Honeycomb)', () =>
     expect(Number(grid[1])).toBeCloseTo((500 / g.width) * 100, 2)
     expect(Number(grid[2])).toBeCloseTo((-90 / g.width) * 100, 2)
     expect(Number(grid[3])).toBeCloseTo((-90 / g.width) * 100, 2)
+    // the boxes that gives: 150 px tracks, 20 px labels, half a 200 px cell's row below
+    const boxes = desktopBoxes(out, g)
+    expect(boxes.grid).toBeCloseTo(500, 1)
+    expect(boxes.track).toBeCloseTo(150, 1)
+    expect((Number(rule('t0')[1]) / 100) * boxes.track).toBeCloseTo(20, 1)
+    expect(boxes.below).toBeCloseTo((HEX_RATIO * 200) / 2, 1)
     // below desktop the hive fits its box again
     expect(media(out, '1023.98', 'gl-hive')).toMatch(
       /\.gl-hive\{width:100%!important;margin:0!important\}/,
@@ -215,8 +245,77 @@ describe('a hive in the CSS export (docs/spec/auto-layout.md, Honeycomb)', () =>
     expect(desktop).toMatch(
       /\.gl-hive>\[data-el-id="c0"\]\{display:block!important;visibility:hidden!important\}/,
     )
-    expect(media(out, '1023.98', 'gl-hive')).toMatch(
-      /\.gl-hive>\[data-el-id="c0"\]\{display:block!important;visibility:visible!important\}/,
+    // shown by inheriting, so a cell inside a hidden cell stays hidden
+    expect(media(out, '1023.98', 'gl-hive>[data-el-id="c0"]')).toMatch(
+      /\.gl-hive>\[data-el-id="c0"\]\{display:block!important;visibility:inherit!important\}/,
     )
+  })
+
+  it("an app's hive hides a tablet-only cell on a phone, where the app has its base layout", () => {
+    const doc = hiveSite(6, 3)
+    doc.kind = 'app'
+    const hive = doc.pages[0]!.elements.find((e) => e.id === 'hive') as GroupElement
+    hive.children[0] = setOverride({ ...hive.children[0]!, hidden: true }, 'tablet', {
+      hidden: false,
+    })
+    const files = buildHtmlFiles(doc, 'app')
+    const out = [...files.entries()].find(([k]) => k.endsWith('.html'))![1] as string
+    const phone = media(out, '599.98', 'gl-hive>[data-el-id="c0"]')
+    expect(phone).toMatch(/\.gl-hive>\[data-el-id="c0"\]\{display:none!important\}/)
+    // the app's tablet range shows it
+    const tablet = out
+      .split('@media (min-width:600px) and (max-width:1023.98px){')
+      .slice(1)
+      .map((b) => b.split('\n}')[0]!)
+      .find((b) => b.includes('gl-hive>[data-el-id="c0"]'))
+    expect(tablet).toMatch(/\[data-el-id="c0"\]\{display:block!important;visibility:inherit/)
+  })
+
+  it('a link in a hive hidden on a tablet stays hidden there', () => {
+    const doc = hiveSite(3, 3)
+    const page = doc.pages[0]! as Page
+    const inner = page.elements.find((e) => e.id === 'hive') as GroupElement
+    inner.children[1] = setOverride(
+      { ...inner.children[1]!, hidden: true, link: { url: 'https://example.com' } } as never,
+      'tablet',
+      { hidden: false },
+    )
+    const more = [0, 1].map((i) =>
+      Object.assign(createShape({ x: 600 + i * 200, y: 900, width: 100, height: 100 }), {
+        id: `o${i}`,
+      }),
+    )
+    page.elements.push(...more)
+    const outer = arrangeHoneycomb(page, ['hive', 'o0', 'o1'], { columns: 3, gap: 12 }, 'outer')!
+    outer.children[0] = setOverride(outer.children[0]!, 'tablet', { hidden: true })
+    const out = html(doc)
+    // nothing in a hive is made visible on its own: a cell shown inherits its parent's state
+    const hiveCss = out.slice(out.indexOf('.gl-hive{display:grid')).split('</style>')[0]!
+    expect(hiveCss).toMatch(/\[data-el-id="c1"\]\{display:block!important;visibility:inherit/)
+    expect(hiveCss).not.toMatch(/visibility:visible/)
+  })
+
+  it('a short hive keeps its pitch and cell size in the export', () => {
+    const doc = createDocument({ name: 'Site', width: 1440, height: 800 })
+    doc.kind = 'site'
+    const page = doc.pages[0]! as Page
+    page.elements = ['a', 'b', 'c'].map((id, i) =>
+      Object.assign(createShape({ x: i * 40, y: 0, width: 30, height: 30 }), { id }),
+    )
+    const box = { x: 0, y: 0, width: 100, height: 15 }
+    const g = arrangeHoneycomb(page, ['a', 'b', 'c'], { columns: 2, gap: 10, box }, 'hive')!
+    g.layout = { width: 'fixed', height: 'ratio' }
+    page.autoLayout = {
+      direction: 'column',
+      gap: 24,
+      padding: { t: 40, r: 120, b: 40, l: 120 },
+      align: 'start',
+      justify: 'start',
+    }
+    const [a, b] = g.children
+    const boxes = desktopBoxes(html(doc), g)
+    // the gap is wider than a cell: the pitch is more than a cell, never squeezed to fit
+    expect(boxes.track).toBeCloseTo(b!.x - a!.x, 1)
+    expect(boxes.tile).toBeCloseTo(a!.width, 1)
   })
 })
