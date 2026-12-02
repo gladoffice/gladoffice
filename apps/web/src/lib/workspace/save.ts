@@ -378,8 +378,9 @@ export async function saveTab(
     const plan = !saveAs && !format ? here : undefined
     // an AI edit's version is made only in a git folder: never an AI save outside one
     if (options.message !== undefined && !plan) return false
-    // a version Restore reopened replaces the file on disk only when the user agrees
-    const restored = plan ? await git!.askRestoredSave(tab) : undefined
+    // a version Restore reopened replaces the file on disk only when the user agrees, also
+    // when the folder stopped keeping history since
+    const restored = git && !saveAs && !format ? await git.askRestoredSave(tab) : undefined
     if (restored === false) return false
     const asksNote =
       options.askNote || (!options.agent && options.message === undefined && git?.askNoteOnSave())
@@ -391,6 +392,8 @@ export async function saveTab(
     // the tab's busy ring paints before the editor starts its capture
     await nextPaint()
     const generation = tab.generation
+    // the outside agent's edits this capture holds; one noted later is its own version
+    const outsideSeen = git?.outsideEditsSeen()
     // what a Save As in another format changed, in the user's language; not file data
     const {
       notices = [],
@@ -489,7 +492,7 @@ export async function saveTab(
     // the folder of where the save went, a Save As's destination included
     const landed = git ? await git.planGitSave(tab) : undefined
     // an outside agent's pending edits are in this version now
-    git?.savedOutsideEdits(tab)
+    git?.savedOutsideEdits(tab, outsideSeen)
     if (git && landed) {
       const message = options.message ?? restored
       void git.commitTabSave(landed, saved, {

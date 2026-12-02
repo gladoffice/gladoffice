@@ -28,9 +28,14 @@ import { pageBridge } from '../lib/page-bridge.svelte'
 export { askNoteOnSave } from './prefs'
 
 const host = () => platform.gitFolder
-/** the tab's file on disk: its handle's path, else the path an outside agent saved it to */
-const pathOf = (tab: Tab) =>
-  (tab.file ? platform.files.path?.(tab.file.id) : undefined) ?? tab.agentPath
+/**
+ * The tab's file on disk: its handle's path, else the path an outside agent saved it to. A
+ * file opened again (Recent files, a restored session) has its stored handle recalled first.
+ */
+async function pathOf(tab: Tab): Promise<string | undefined> {
+  if (tab.file) await platform.files.recall?.(tab.file.id).catch(() => undefined)
+  return (tab.file ? platform.files.path?.(tab.file.id) : undefined) ?? tab.agentPath
+}
 
 /** The tab is in a git folder, or no longer: its File menu offers Save with note… then. */
 function mark(tab: Tab, inside: boolean): void {
@@ -54,11 +59,19 @@ function queued<T>(path: string, run: () => Promise<T>): Promise<T> {
   return next
 }
 
+/**
+ * The versions under way, made: what closing the window waits for, since a save's tab is
+ * clean before its version is committed (docs/spec/git-folder.md, Saving).
+ */
+export async function versionsSettled(): Promise<void> {
+  while (queues.size) await Promise.all(queues.values())
+}
+
 /** Where the tab's next save goes in a git folder, if it is in one (and its mark). */
 export async function planGitSave(tab: Tab): Promise<GitSave | undefined> {
   const git = host()
   if (!git || !tab.file) return undefined
-  const plan = await gitSavePlan(git, pathOf(tab)).catch(() => undefined)
+  const plan = await gitSavePlan(git, await pathOf(tab)).catch(() => undefined)
   mark(tab, !!plan)
   return plan
 }
@@ -137,7 +150,13 @@ const outside = outsideEdits<Tab>((tab, tools) => {
  * so they make no `AI:` version of their own later (an edit the user makes after that save
  * is the user's).
  */
-export const savedOutsideEdits = (tab: Tab): void => outside.cancel(tab)
+export const savedOutsideEdits = (tab: Tab, seen?: number): void => outside.cancel(tab, seen)
+
+/**
+ * The outside agent's calls noted so far: what a save passes to `savedOutsideEdits` once it
+ * completes, so an edit that arrived after it captured the document stays its own version.
+ */
+export const outsideEditsSeen = (): number => outside.seen()
 
 /**
  * An outside agent (the bridge, MCP) changed the tab with `tool`: once its calls rest, a tab
@@ -170,7 +189,7 @@ export async function commitOutsideSave(tab: Tab, path: string, file: OfficeFile
 
 /** Stop keeping history (docs/spec/git-folder.md): saves no longer commit; the history stays. */
 export async function disableGitFolder(tab: Tab): Promise<void> {
-  const path = pathOf(tab)
+  const path = await pathOf(tab)
   if (!host() || !path) return
   await host()!.disable(path)
   mark(tab, false)
@@ -268,7 +287,7 @@ export async function askRestoredSave(tab: Tab): Promise<string | undefined | fa
  */
 export async function enableGitFolder(tab: Tab): Promise<boolean> {
   const git = host()
-  const path = pathOf(tab)
+  const path = await pathOf(tab)
   if (!git || !path) return false
   const folder = await git.pickFolder()
   if (!folder) return false

@@ -393,3 +393,48 @@ it('Stop keeping history: later saves keep local versions and the history stays'
   // nothing removed the folder's history: its versions are still listed
   expect(await f.git.log()).toHaveLength(1)
 })
+
+it('a version Restore reopened still asks before its Save after history stopped', async () => {
+  const tab = await mounted()
+  const version = { id: 'c0', time: 5, message: 'Save: Report.svg' }
+  const next = await shell.restoreGitVersion(tab, '/work/report', version, 'then')
+  await mount(next!, next!.file!, next!.file!.bytes)
+  await shell.disableGitFolder(next!)
+  f.askConfirm.mockResolvedValueOnce(false)
+  expect(await workspace.saveTab(next!)).toBe(false)
+  expect(f.askConfirm).toHaveBeenLastCalledWith(
+    expect.objectContaining({ message: 'gitRestoreConfirm' }),
+  )
+  expect(f.files.save).not.toHaveBeenCalled()
+})
+
+it('a tab opened from Recent files after a restart recalls its path before the git lookup', async () => {
+  // no handle known until the platform recalls the stored one
+  let recalled = false
+  f.files.path.mockImplementation((id: string) => (recalled ? `/work/${id}` : undefined))
+  const recall = vi.fn(async () => void (recalled = true))
+  Object.assign(f.files, { recall })
+  try {
+    const tab = await mounted()
+    await settle()
+    expect(recall).toHaveBeenCalledWith('report')
+    expect(tab.inGitFolder).toBe(true)
+  } finally {
+    delete (f.files as { recall?: unknown }).recall
+  }
+})
+
+it('closing the window waits for the version a save is still making', async () => {
+  let finish: (id: string) => void = () => {}
+  f.git.commit.mockImplementation(() => new Promise((resolve) => (finish = resolve)))
+  const tab = await mounted()
+  expect(await workspace.saveTab(tab)).toBe(true)
+  await settle()
+  let settled = false
+  void shell.versionsSettled().then(() => (settled = true))
+  await settle()
+  expect(settled).toBe(false)
+  finish('c1')
+  await settle()
+  expect(settled).toBe(true)
+})
