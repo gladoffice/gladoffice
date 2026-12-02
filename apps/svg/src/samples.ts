@@ -12,6 +12,7 @@
  * opens, and a bundle of SVG texts (one per category and style) only when a tile, an insert
  * or a new document needs one of its assets. No Svelte, no editor module, no DOM.
  */
+import { namesIndex, namesQuery, type NamesIndex } from '@gladoffice/i18n/search-rank'
 import type { QueryPositions } from '@gladoffice/platform/search-lexicon'
 import manifest from '../samples/samples.json'
 import { svgBrowseOrder } from './library-order'
@@ -204,6 +205,8 @@ export interface SvgAsset {
   bundle?: string
   /** what search matches, lower case: the names and tags in the reader's language and English */
   words: string
+  /** the English name, where `name` is in another language (names first) */
+  english?: string
   /** the picker's rail: every asset has one, the samples' from the manifest */
   category: SvgAssetCategory
   /** a library asset (the samples have none of these) */
@@ -234,6 +237,7 @@ export function svgAsset(
     thumb: sampleThumbUrl(sample.id, base),
     url: sampleUrl(sample.id, base),
     words: [name, ...tags, sample.name, ...sample.tags].join(' ').toLowerCase(),
+    ...(name === sample.name ? {} : { english: sample.name }),
     category: sample.category,
   }
 }
@@ -274,6 +278,7 @@ function libraryAsset(
     bundle,
     url: `${bundle}#${encodeURIComponent(id)}`,
     words: [name, ...tags, entry.name, ...entry.tags].join(' ').toLowerCase(),
+    ...(name === entry.name ? {} : { english: entry.name }),
     category,
     style,
     rig,
@@ -365,12 +370,15 @@ const NO_SPACES =
  * English), the set styles' assets first, each group in its own order; all of them for an
  * empty query, in their own order. Then the assets that every one of the query's lexicon
  * `positions` finds through one of its words or English concepts, each starting a word of
- * the names or tags (libraries.md, 9, Search in any language), in the same order.
+ * the names or tags (libraries.md, 9, Search in any language), in the same order. Of them
+ * all, the assets the query names come first (libraries.md, 10, Search order), the set styles'
+ * first within each name tier; `lang` is the reader's, for its function words.
  */
 export function searchSvgAssets(
   assets: readonly SvgAsset[],
   query: string,
   positions: QueryPositions = [],
+  lang = 'en',
 ): SvgAsset[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   if (!words.length) return [...assets]
@@ -389,8 +397,23 @@ export function searchSvgAssets(
     : []
   const first = (asset: SvgAsset) => (SET_STYLES as readonly string[]).includes(asset.style ?? '')
   const ordered = (list: SvgAsset[]) => [...list.filter(first), ...list.filter((a) => !first(a))]
-  return [...ordered(found), ...ordered(more)]
+  const results = [...ordered(found), ...ordered(more)]
+  if (results.length < 2 || !namesQuery(query, lang)) return results
+  let index = namesIndexes.get(assets)
+  if (!index)
+    namesIndexes.set(
+      assets,
+      (index = namesIndex(assets.map((asset) => [asset, [asset.name, asset.english ?? '']]))),
+    )
+  const tiers = index.tiers(query, lang)
+  const named = results.filter((asset) => tiers.has(asset))
+  if (!named.length) return results
+  named.sort((a, b) => tiers.get(b)! - tiers.get(a)! || Number(first(b)) - Number(first(a)))
+  return [...named, ...results.filter((asset) => !tiers.has(asset))]
 }
+
+/** each asset list's names index, built on its first search that can name an asset */
+const namesIndexes = new WeakMap<readonly SvgAsset[], NamesIndex<SvgAsset>>()
 
 /** Whether an asset moves or stands on a rig: the picker's Animated or rigged toggle */
 export const svgAssetMoves = (asset: Pick<SvgAsset, 'animated' | 'rig'>): boolean =>
@@ -405,6 +428,8 @@ export interface SvgAssetFilter {
   moving?: boolean
   /** the query's lexicon positions (`searchSvgAssets`) */
   positions?: QueryPositions
+  /** the reader's language, for the query's function words (`searchSvgAssets`) */
+  lang?: string
 }
 
 /**
@@ -414,13 +439,13 @@ export interface SvgAssetFilter {
  */
 export function filterSvgAssets(
   assets: readonly SvgAsset[],
-  { query = '', category = '', style = '', moving = false, positions }: SvgAssetFilter,
+  { query = '', category = '', style = '', moving = false, positions, lang }: SvgAssetFilter,
 ): { shown: SvgAsset[]; counts: Record<SvgAssetCategory, number>; total: number } {
   const counts = Object.fromEntries(SVG_ASSET_CATEGORIES.map((id) => [id, 0])) as Record<
     SvgAssetCategory,
     number
   >
-  const matching = searchSvgAssets(assets, query, positions).filter(
+  const matching = searchSvgAssets(assets, query, positions, lang).filter(
     (asset) => (!style || asset.style === style) && (!moving || svgAssetMoves(asset)),
   )
   for (const asset of matching) if (Object.hasOwn(counts, asset.category)) counts[asset.category]++

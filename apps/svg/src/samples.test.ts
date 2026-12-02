@@ -430,6 +430,50 @@ describe('sample files and gallery entries', () => {
     expect(searchSvgAssets(all, '')).toEqual(all)
   })
 
+  // libraries.md, 10, Search order; svg-asset-library.md, 14, Search
+  it('the asset the query names comes first', () => {
+    const base = 'https://tmpl0.gladoffice.com/svg/'
+    const asset = (id: string, name: string, tags: string[], style?: SvgAssetStyle): SvgAsset => ({
+      ...svgAsset(sample({ id, name, tags, animated: false }), null, base),
+      ...(style ? { style, library: true as const } : {}),
+    })
+    const walker = asset('svg-walker', 'Woman walking a dog', ['woman', 'dog'], 'open-peeps')
+    const bowl = asset('svg-bowl', 'Bowl', ['dog', 'food'])
+    const dog = asset('svg-dog', 'Dog', ['pet', 'animal'])
+    const sitting = asset('svg-sitting', 'Sitting dog', ['pet'])
+    // the name is the query, then a name with the word, then the rest (the set style first)
+    expect(searchSvgAssets([walker, bowl, dog, sitting], 'dog')).toEqual([
+      dog,
+      walker,
+      sitting,
+      bowl,
+    ])
+    // a name in the reader's language counts too
+    const french = svgAsset(
+      sample({ id: 'svg-cat', name: 'Tabby cat', tags: ['cat', 'pet'], animated: false }),
+      { names: { 'svg-cat': 'Chat tigré' }, tags: { pet: 'chat' } },
+      base,
+    )
+    const toy = svgAsset(
+      sample({ id: 'svg-toy', name: 'Cat toy', tags: ['cat'], animated: false }),
+      { names: {}, tags: { cat: 'chat' } },
+      base,
+    )
+    expect(searchSvgAssets([toy, french], 'chat tigré')).toEqual([french])
+    expect(searchSvgAssets([toy, french], 'chat')).toEqual([french, toy])
+  })
+
+  it('names first changes only the order of the assets', () => {
+    const base = 'https://tmpl0.gladoffice.com/svg/'
+    const all = ['Dog', 'Bowl', 'Sitting dog', 'Hot dog stand'].map((name, i) =>
+      svgAsset(sample({ id: `svg-${i}`, name, tags: ['dog'], animated: false }), null, base),
+    )
+    for (const query of ['dog', 'hot dog', 'bowl', 'cat', ''])
+      expect(new Set(searchSvgAssets(all, query)), query).toEqual(
+        new Set(all.filter((a) => query.split(' ').every((w) => a.words.includes(w)))),
+      )
+  })
+
   it('with a French interface the SVG library finds assets for a Chinese word', async () => {
     provideSearchLexicon(() => import('@gladoffice/templates/lexicon'))
     const base = 'https://tmpl0.gladoffice.com/svg/'
@@ -578,9 +622,9 @@ describe('sample files and gallery entries', () => {
       counts: { objects: 2, symbols: 1, people: 1 },
       total: 4,
     })
-    // the counts follow the search, the style and the toggle
+    // the counts follow the search, the style and the toggle ("Desk lamp" is named: first)
     expect(filterSvgAssets(all, { query: 'desk' })).toMatchObject({
-      shown: [worker, lamp],
+      shown: [lamp, worker],
       counts: { objects: 1, symbols: 0, people: 1 },
       total: 2,
     })

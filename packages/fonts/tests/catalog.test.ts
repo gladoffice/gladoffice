@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import { FONT_CATALOG, searchFonts } from '../src/catalog'
+
+// docs/spec/fonts.md (the picker's search); libraries.md, 10, Search order
+describe('searchFonts', () => {
+  const families = (query: string, limit?: number) =>
+    searchFonts(query, 'all', limit ? { limit } : {}).map((font) => font.f)
+
+  it('the family the query names comes first', () => {
+    // "Lora" is less popular than other families holding "lora" (Lora, ... "Flora")
+    const lora = families('lora')
+    expect(lora[0]).toBe('Lora')
+    // a family whose name starts with the query before one holding it inside a word
+    const sans = families('noto sans')
+    expect(sans[0]).toBe('Noto Sans')
+    const inter = families('inter')
+    expect(inter[0]).toBe('Inter')
+    // the names that start with "inter" as a word before any other
+    const tight = inter.indexOf('Inter Tight')
+    expect(tight).toBeGreaterThan(0)
+    expect(inter.slice(0, tight).every((family) => /^inter( |$)/i.test(family))).toBe(true)
+    // the limit cuts after the order: a named family is never cut
+    expect(families('pt', 1)).toEqual([families('pt')[0]])
+  })
+
+  it('names first changes only the order of the fonts', () => {
+    for (const query of ['sans', 'serif', 'mono', 'pt', 'noto', 'zzz']) {
+      const expected = FONT_CATALOG.filter((font) => font.f.toLowerCase().includes(query))
+      expect(new Set(families(query, 5000)), query).toEqual(new Set(expected.map((f) => f.f)))
+    }
+  })
+})

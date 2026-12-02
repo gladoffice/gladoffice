@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+import { namesFirst, namesIndex, namesQuery, type NamesIndex } from '@gladoffice/i18n/search-rank'
 import { cjkStyleOf, type CjkStyle } from './cjkStyles'
 import { HOSTED } from './hosted'
 
@@ -87,6 +88,14 @@ export interface SearchFontsOptions {
   cjkStyle?: CjkStyle
 }
 
+/** the catalogue's family names, indexed on the first search that can name one */
+let familyNames: NamesIndex<FontInfo> | undefined
+
+/**
+ * The GladOffice fonts for a query (fonts.md, the picker's search): the families whose name
+ * holds it, by popularity, the families the query names first (libraries.md, 10, Search
+ * order); `limit` cuts after that order.
+ */
 export function searchFonts(
   query: string,
   category: string,
@@ -110,6 +119,10 @@ export function searchFonts(
   }
   if (hasCjkQuery) list = list.filter(supportsCjk)
   else if (q) list = list.filter((f) => f.f.toLowerCase().includes(q))
+  if (q && list.length > 1 && namesQuery(q)) {
+    familyNames ??= namesIndex(FONT_CATALOG.map((font) => [font, [font.f]] as const))
+    list = namesFirst(list, q, familyNames)
+  }
   return list.slice(0, limit)
 }
 

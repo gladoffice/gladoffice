@@ -104,6 +104,8 @@ export interface SvgSamplesModule {
     assets: readonly SvgAsset[],
     query: string,
     positions?: readonly (readonly string[])[],
+    /** the reader's language, for the query's function words */
+    lang?: string,
   ): SvgAsset[]
   fetchSvgAsset(
     asset: Pick<SvgAsset, 'id' | 'name' | 'url'>,

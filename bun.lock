@@ -1016,6 +1016,9 @@
     "packages/model-library": {
       "name": "@gladoffice/model-library",
       "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+      },
       "devDependencies": {
         "@gladoffice/platform": "*",
         "@types/node": "^24.10.1",

@@ -145,6 +145,52 @@ describe('search', () => {
   })
 })
 
+// docs/spec/scene3d.md, Model library › Names first; libraries.md, 10, Search order
+describe('names first', () => {
+  const named: ModelCatalogue = {
+    ...catalogue,
+    models: [
+      model('desk-chair', { name: 'Desk chair', tags: ['office'] }),
+      model('chair-cushion', { name: 'Cushion for a chair', tags: [] }),
+      model('chair', { name: 'Chair', tags: ['seat'] }),
+      model('high-chair', { name: 'High chair', tags: ['baby'] }),
+      // in French, with its English name kept for matching
+      model('stool', {
+        name: 'Tabouret de bar',
+        tags: ['chaise'],
+        en: { name: 'Bar stool', tags: ['chair'] },
+      }),
+    ],
+  }
+
+  it('the model the query names comes first', () => {
+    expect(ids(search(named, { query: 'chair' }))).toEqual([
+      'chair',
+      'desk-chair',
+      'chair-cushion',
+      'high-chair',
+      'stool',
+    ])
+    // the English name counts as much as the localised one
+    expect(ids(search(named, { query: 'bar stool' }))).toEqual(['stool'])
+    expect(ids(search(named, { query: 'tabouret' }))[0]).toBe('stool')
+    // and the agents' search lists them so too, before its limit
+    expect(searchCatalogueForAgent(named, 'chair', 1).map((hit) => hit.id)).toEqual(['chair'])
+  })
+
+  it('names first changes only the order of the models', () => {
+    const expected: [query: string, found: string[]][] = [
+      ['chair', ['desk-chair', 'chair-cushion', 'chair', 'high-chair', 'stool']],
+      ['seat', ['chair']],
+      ['desk chair', ['desk-chair']],
+      ['a chair', ['chair-cushion']],
+      ['zzz', []],
+    ]
+    for (const [query, found] of expected)
+      expect(new Set(ids(search(named, { query }))), query).toEqual(new Set(found))
+  })
+})
+
 describe('search in any language', () => {
   it('with a French interface the model library finds models for a Chinese word', async () => {
     provideSearchLexicon(lexicon)

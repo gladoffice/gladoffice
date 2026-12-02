@@ -63,5 +63,6 @@ export async function searchForAgent(
   limit = 20,
   lang = 'en',
 ): Promise<AgentModelHit[]> {
-  return searchCatalogueForAgent(await loadCatalogue(lang), query, limit)
+  const options = typeof query === 'string' ? { query } : query
+  return searchCatalogueForAgent(await loadCatalogue(lang), { lang, ...options }, limit)
 }

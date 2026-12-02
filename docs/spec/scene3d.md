@@ -861,6 +861,13 @@ Google Drive folders. Unclear, so out until the owner decides otherwise.
     and tags (the same rules: start of a word, any case, Latin accents dropped; a script
     without spaces matches anywhere), so a French user finds the armchair by "fauteuil"
     and by "armchair".
+  - **Names first** (libraries.md, 10, Search order; owner decision, 2026-12-02): the
+    models the query names come first, by the shared name tiers over the localised and the
+    English name (the name is the query, starts with it at a word boundary, or holds every query word as a whole word), then the rest in the ranking above. Only the order changes; `search` does it, so
+    the browser, the agents' `scene_library_search` and the CLI's `model3d_library_search`
+    list them so, before their limit. The scene list keeps its order. Acceptance
+    (`packages/model-library/tests/search.test.ts`): `the model the query names comes
+first`, `names first changes only the order of the models`.
   - **Any language** (libraries.md, 9, Search in any language): a word of any lexicon
     language finds models too. `search(catalogue, { query, positions })` takes the query's
     positions; a model the words above do not find is found when each position matches

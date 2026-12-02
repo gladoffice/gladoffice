@@ -1578,7 +1578,13 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   language): `searchSvgAssets(assets, query, positions?)` and `filterSvgAssets`'s
   `positions` take the query's positions, whose words and English concepts must each start a
   word of the asset's names or tags; those assets come after the ones the query's own words
-  find, with the same set-style rule. The picker asks for the positions on its first search
+  find, with the same set-style rule. The assets the query names come first
+  (libraries.md, 10, Search order; owner decision, 2026-12-02): by the shared name tiers
+  over the asset's name in the reader's language and in English (the name is the query, starts with it at a word boundary, or holds every query word as a whole word), the set
+  styles' assets first within each tier (owner decision, 2026-12-02); then the rest in the
+  order above. Only the order changes. Acceptance
+  (`apps/svg/src/samples.test.ts`): `the asset the query names comes first`,
+  `names first changes only the order of the assets`. The picker asks for the positions on its first search
   (`watchQueryPositions`), and so do the in-app agent's `svg_asset_search` and the
   fly-through's layer and strip pickers (`queryPositions`). Covered: the assets' English
   tags and names that are lexicon concepts (2,680 distinct tags, 52 % of them concepts, 99 %

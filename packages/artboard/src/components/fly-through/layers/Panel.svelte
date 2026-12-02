@@ -97,7 +97,7 @@
         libraryAssets(),
         queryPositions(q, locale.current),
       ])
-      const matches = searchSvgAssets(list, q, positions)
+      const matches = searchSvgAssets(list, q, positions, locale.current)
         .filter(
           (asset) =>
             !asset.id.startsWith('people-') &&

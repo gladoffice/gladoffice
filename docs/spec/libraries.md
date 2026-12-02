@@ -365,7 +365,8 @@ Searching). Fonts and icons are not in it yet.
 
 A search lists first the items its query names: the shared ranking's name tiers
 (`@gladoffice/i18n/search-rank`, the one ranking of command search; command-search.md,
-Ranking) reorder the library's own results, and never add or drop one.
+Ranking) reorder the library's own results, and never drop one (only the templates add those
+the interface language's names file names: editors/design.md, Templates › Names first).
 
 1. An item whose name is the query (case, diacritics, punctuation and spacing aside) comes
    first; then names that start with the query at a word boundary; then names that hold
@@ -397,11 +398,25 @@ Ranking) reorder the library's own results, and never add or drop one.
    event loop (`buildNamesIndex`), so a query costs what the names holding its first word
    cost, never a pass over every result's names.
 
-Where it applies: the templates (editors/design.md, Templates › Names first), in every view
-that searches them. The image library (IMAGES.md §12), the SVG asset library, the sound
-effects library, the music library (which already ranks names first by its own rule,
-music-library.md), the 3D model and scene libraries, icons and fonts keep their own order
-until their specs take this rule up.
+Every library does it with the ranking's `namesIndex` (or `buildNamesIndex`) over its items'
+names, built once per item list and language, and `namesFirst` (or the index's tiers where
+the library orders within a tier, as the SVG set styles). A library that shows only its
+first results (a limit, a page) reorders first and cuts after, so a named item is never cut.
+
+Where it applies (owner decisions, 2026-11-27 and 2026-12-02), in every place that
+searches the library (its panel or picker, the in-app agent, the CLI and MCP):
+
+- the templates (editors/design.md, Templates › Names first);
+- the icons (Elements › Icons; editors/design-objects.md, Icons), by the icon's name;
+- the SVG asset library (svg-asset-library.md, 14, Search), by the asset's name in the
+  reader's language and English; the set styles' assets come first within each group;
+- the 3D model library (scene3d.md, Model library), by the model's name in the interface
+  language and English;
+- the fonts (fonts.md, the picker's GladOffice fonts), by the family name.
+
+The image library (IMAGES.md §12) and the sound effects library (4) keep their own order;
+the music library keeps its own names-first rule (music-library.md); the 3D scene list and
+Sheets' Insert › Icons dialog keep theirs until their specs take this rule up.
 
 ## Acceptance (test names)
 

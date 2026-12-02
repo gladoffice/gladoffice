@@ -38,7 +38,7 @@ export async function searchPieces(query: string, style: StripStyle): Promise<Sv
     libraryAssets(),
     queryPositions(query, locale.current),
   ])
-  return searchSvgAssets(assets, query, positions)
+  return searchSvgAssets(assets, query, positions, locale.current)
     .filter((a) => a.style === style && !a.id.startsWith('people-'))
     .filter((a) => style !== 'pixel' || a.id.includes('-pf-'))
     .slice(0, 24)

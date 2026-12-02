@@ -128,7 +128,7 @@
 
   const hasStyles = $derived(!!assets?.some((asset) => asset.style))
   const result = $derived(
-    assets ? filterSvgAssets(assets, { query, category, style, moving, positions }) : null,
+    assets ? filterSvgAssets(assets, { query, category, style, moving, positions, lang }) : null,
   )
   // a new result list starts again with its first page
   let shown = $derived.by(() => {

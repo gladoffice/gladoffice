@@ -75,7 +75,7 @@ export async function svgAssetHits(
     queryPositions(text, lang),
   ])
   const hits = samples
-    .searchSvgAssets(assets, text, positions)
+    .searchSvgAssets(assets, text, positions, lang)
     .slice(0, n)
     .map(({ id, name, tags, style, animated, width, height }) => ({
       id,
