@@ -3402,6 +3402,28 @@
       "status": "covered"
     },
     {
+      "id": "toolbar.context.Arrange as hexagons in interlocking rows",
+      "label": "Arrange as hexagons in interlocking rows",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/toolbar/ContextToolbar.svelte",
+      "tests": [
+        "packages/artboard/src/store/editorStore.test.ts › Honeycomb arranges the selection in reading order as one hive, in one undo step"
+      ],
+      "status": "covered",
+      "note": "the Honeycomb button's tooltip"
+    },
+    {
+      "id": "toolbar.context.Honeycomb",
+      "label": "Honeycomb",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/toolbar/ContextToolbar.svelte",
+      "tests": [
+        "packages/artboard/src/store/editorStore.test.ts › Honeycomb arranges the selection in reading order as one hive, in one undo step",
+        "packages/artboard/src/utils/honeycomb.test.ts › cuts pictures and shapes to hexagons, centres the rest, and groups them in order"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "toolbar.effects.Effects: shadow, outline, highlight",
       "label": "Effects: shadow, outline, highlight",
       "surface": "toolbar",
