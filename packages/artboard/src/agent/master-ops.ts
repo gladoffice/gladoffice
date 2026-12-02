@@ -94,6 +94,8 @@ const NOT_ON_MASTERS = new Set([
   'addNumberInput',
   'addResult',
   'setInteractive',
+  'addFormControl',
+  'setFormControl',
 ])
 
 /**
@@ -271,15 +273,22 @@ function editMasters(
     const { index, op, error, reason, ...extra } = out.failure
     throw new OpError(`editMasters ops[${index}] (${op}): ${error}`, reason, extra)
   }
+  // an op may have replaced a page (a relaid-out one): the master pages are the view's
+  masters.forEach((m, i) => {
+    if (view.pages[i] !== m.page) m.page = view.pages[i]!
+  })
   // a master page takes what a design takes (validate.ts), as a batch does
   const fresh = checkDesign(view).errors.filter((e) => !errors.includes(e))
   if (fresh.length) throw new OpError(`editMasters: ${fresh.join('; ')}`, 'op_rejected')
-  // Hide background graphics on a layout: it no longer shows the master's shapes
-  for (const inner of ops as { op: string; page?: unknown; hideGraphics?: boolean }[]) {
+  // Hide background graphics on a layout: it no longer shows the master's shapes; Reset
+  // Background shows them again (then hideGraphics, as setBackground applies them)
+  type Background = { op: string; page?: unknown; reset?: boolean; hideGraphics?: boolean }
+  for (const inner of ops as Background[]) {
     const mp = inner.op === 'setBackground' ? masters[at(inner.page)] : undefined
-    if (!mp || inner.hideGraphics === undefined) continue
+    if (!mp) continue
+    if (inner.reset) delete mp.hidesMaster
     if (inner.hideGraphics) mp.hidesMaster = true
-    else delete mp.hidesMaster
+    else if (inner.hideGraphics === false) delete mp.hidesMaster
   }
   return { op: 'editMasters', records: out.records }
 }
@@ -339,6 +348,10 @@ export function applyMasterOp(
     }
     case 'renameLayout': {
       const lp = layoutPage(masters, op.layout)
+      // a name names one layout (findLayout refuses one two layouts share)
+      const want = op.name.toLowerCase()
+      if (masters.some((m) => m !== lp && m.kind === 'layout' && m.name.toLowerCase() === want))
+        throw new OpError(`another layout is named "${op.name}"`)
       lp.name = op.name
       record = { op: op.op, layout: lp.layout }
       break

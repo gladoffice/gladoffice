@@ -484,8 +484,8 @@ export function applySlideOp(
       const layout = findLayout(layouts, op.layout)
       if (typeof layout !== 'object')
         throw new OpError(
-          layout ? `two layouts are named "${op.layout}"` : `no layout "${op.layout}"`,
-          'target_not_found',
+          layout ? `two layouts are named "${op.layout}": give its id` : `no layout "${op.layout}"`,
+          layout ? 'op_rejected' : 'target_not_found',
           { available: layouts.map((l) => l.id) },
         )
       // as Change Layout: the layout's shapes and its placeholders' styles come along

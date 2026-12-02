@@ -9,9 +9,9 @@ import { layoutElements, layoutsOf } from '../layouts/layouts'
 import { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, Template, TextElement } from '../types'
 import { createDocument, createLine, createPage, docFromTemplate } from '../utils/factory'
-import { applyDesignOps } from './design-ops'
+import { applyDesignOps, designOpCatalogBody } from './design-ops'
 import { destructiveDesignCall } from './destructive'
-import { describeMasters, hasMasters } from './master-ops'
+import { applyMasterOp, describeMasters, hasMasters } from './master-ops'
 import { createArtboardAgentSurface } from './surface'
 
 const TEMPLATES = join(__dirname, '../../../templates/templates')
@@ -399,6 +399,64 @@ describe('master ops keep the rest of the deck right', () => {
     const { doc: twins } = run(doc, [{ op: 'renameLayout', layout: 'Fresh', name: 'Same' }])
     const again = run(twins, [{ op: 'addLayout', name: 'Same' }]).doc
     expect(refusal(again, [{ op: 'renameLayout', layout: 'Same', name: 'X' }])).toMatch(/ambiguous/)
+    // setSlideLayout says the name is ambiguous, as a refusal of its own kind
+    const out = applyDesignOps(again, [{ op: 'setSlideLayout', page: 0, layout: 'Same' }])
+    expect('failure' in out && out.failure).toMatchObject({ reason: 'op_rejected' })
+    expect('failure' in out && out.failure.error).toMatch(/two layouts are named "Same"/)
+  })
+
+  it('a rename to a name another layout has is refused', () => {
+    expect(
+      refusal(blankDeck(), [
+        { op: 'renameLayout', layout: 'title-slide', name: 'title and content' },
+      ]),
+    ).toMatch(/another layout is named "title and content"/)
+    // its own name, in another case, is fine
+    expect(
+      run(blankDeck(), [{ op: 'renameLayout', layout: 'title-slide', name: 'TITLE SLIDE' }]).doc,
+    ).toBeTruthy()
+  })
+
+  it('Reset Background on a layout shows the master shapes again', () => {
+    const { doc } = run(blankDeck(), [
+      {
+        op: 'editMasters',
+        ops: [
+          logo('logo'),
+          { op: 'setBackground', page: 'glad-layout-title-content-page', hideGraphics: true },
+        ],
+      },
+    ])
+    expect(doc.masters!.find((m) => m.layout === 'title-content')!.hidesMaster).toBe(true)
+    const { doc: reset } = run(doc, [
+      {
+        op: 'editMasters',
+        ops: [{ op: 'setBackground', page: 'glad-layout-title-content-page', reset: true }],
+      },
+    ])
+    expect(reset.masters!.find((m) => m.layout === 'title-content')!.hidesMaster).toBeUndefined()
+    expect(reset.pages[1]!.elements.some((e) => e.master && e.x === 1700)).toBe(true)
+  })
+
+  it('editMasters keeps a master page an inner op replaced, and refuses form controls', () => {
+    const doc = blankDeck()
+    const replaced = { ...createPage('#123456'), id: 'glad-master-page' }
+    // a stand-in runner that replaces the page, as a relaid-out page is (relayIn)
+    const editing = {
+      catalog: designOpCatalogBody,
+      run: (view: ArtboardDocument) => {
+        view.pages[0] = replaced
+        return { records: [] }
+      },
+    }
+    const op = { op: 'editMasters' as const, ops: [{ op: 'setFill', page: 0, fill: '#123456' }] }
+    applyMasterOp(doc, op, editing)
+    expect(doc.masters![0]!.page).toBe(replaced)
+    expect(
+      refusal(blankDeck(), [
+        { op: 'editMasters', ops: [{ op: 'addFormControl', page: 0, control: 'text' }] },
+      ]),
+    ).toMatch(/addFormControl is not taken/)
   })
 
   it('a document without a kind that reads as a deck has masters too', () => {

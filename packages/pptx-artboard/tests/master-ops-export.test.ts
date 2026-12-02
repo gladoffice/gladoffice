@@ -3,6 +3,7 @@
 // docs/spec/pptx-mapping.md, Slide master and layouts on export).
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
   createDocument,
@@ -148,6 +149,25 @@ describe('master ops on export', () => {
     const xml = opened.deck.slides.map((s) => opened.archive.readText(s.path) ?? '').join('')
     expect(xml.toUpperCase()).toContain('A1B2C3')
     expect(back.doc.pages).toHaveLength(doc.pages.length)
+  })
+
+  it('a layout whose name holds a raw > is renamed whole', async () => {
+    // XML allows a raw > in an attribute: the file's own name for its second layout
+    const files = unzipSync(business())
+    const path = 'ppt/slideLayouts/slideLayout2.xml'
+    files[path] = strToU8(
+      strFromU8(files[path]!).replace(/<p:cSld name="[^"]*"/, '<p:cSld name="A > B"'),
+    )
+    const original = zipSync(files)
+    const { doc, source } = await importPptx(original)
+    const base: PptxBase = { bytes: original, source, snapshot: structuredClone(doc) }
+    const lp = doc.masters!.find((m) => m.layout === path)!
+    expect(lp.name).toBe('A > B')
+    const renamed = run(doc, [{ op: 'renameLayout', layout: path, name: 'Plain' }])
+    const { bytes } = await savePptxOnto(renamed, base)
+    const xml = strFromU8(unzipSync(bytes)[path]!)
+    expect(xml).toContain('<p:cSld name="Plain">')
+    expect(xml).not.toContain(' B">')
   })
 
   it("editing the master leaves slides of another master's layout as they are", async () => {

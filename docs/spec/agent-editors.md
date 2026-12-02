@@ -1129,12 +1129,15 @@ keeps the flow order`).
     them: the pages of the batch are the master pages in read order (`page` 0 the master,
     or a page id), and only the `elements`, `arrange` and `format` groups and
     `setBackground` are taken, without the ops that act on the whole document or link to
-    slides (`makeRamp`, `setLink`, the interactive elements); another op is refused,
+    slides (`makeRamp`, `setLink`, the interactive elements and form controls); another op
+    is refused,
     naming it. The inner ops are a batch's: aliases resolved (`deleteElement`), a field
     an op does not take refused, at most 200, a failure keeping its facts
     (`valid_range`) with its inner index, and the master pages checked by the design
     validator like the slides (an error they did not have refuses the op). `hideGraphics`
-    on a layout page sets its `hidesMaster` (the master page refuses it). Then the
+    on a layout page sets its `hidesMaster` and `reset` clears it (the master page refuses
+    `hideGraphics`); a page an inner op replaces (a relaid-out one) is the master page from
+    then on. Then the
     slides follow, as when the view closes: a master or layout shape becomes every
     slide's locked `master` copy (a logo on every slide), a placeholder's box, size and
     alignment move the slides' placeholders of that role, a master placeholder's font,
@@ -1152,10 +1155,11 @@ keeps the flow order`).
     the master's placeholder of that role, else the built-in layouts' box in the master's
     body font and colour. Its layout id is `custom-<n>` (the record's `created`);
     `setSlideLayout` and `add_slide` take it at once.
-  - `renameLayout {layout, name}`; `removeLayout {layout}` deletes a layout no slide is
-    on (else it is refused and names the slides; a deck keeps one layout). `layout` is a
-    layout id or name, as `setSlideLayout` takes it: an exact id first, then an id or
-    name in any case; a name two layouts share is refused (`findLayout`).
+  - `renameLayout {layout, name}` (a name another layout has is refused);
+    `removeLayout {layout}` deletes a layout no slide is on (else it is refused and names the slides; a
+    deck keeps one layout). `layout` is a layout id or name, as `setSlideLayout` takes
+    it: an exact id first, then an id or name in any case; a name two layouts share is
+    refused (`findLayout`; `setSlideLayout` with `op_rejected`, not `target_not_found`).
   - `setSlideLayout` is Change Layout (`placeOnLayout`, shared with the editor's Change
     Layout and New Slide): the layout's background graphics replace the slide's copies,
     and a placeholder it adds takes its layout page box's font, colour and italic.
@@ -1187,12 +1191,14 @@ elsewhere`, `a layout id goes before a layout name, and an ambiguous name is ref
     `a document without a kind that reads as a deck has masters too`, `a layout rename keeps
 the slides as they are`, `a master read too large at once lists the pages, and a page is
 read alone`, `a slide on no layout takes the master shapes too`, `a deck whose layouts are
-a PowerPoint file refuses adding and deleting layouts`;
+a PowerPoint file refuses adding and deleting layouts`, `a rename to a name another layout
+has is refused`, `Reset Background on a layout shows the master shapes again`, `editMasters
+keeps a master page an inner op replaced, and refuses form controls`;
     (`packages/pptx-artboard/tests/master-ops-export.test.ts`) `a master edited by the
 agent exports as real master and layout parts, not copies on each slide`, `an opened
 PowerPoint file keeps layout renames and master edits over two saves, and refuses adding
-or deleting a layout`, `editing the master
-leaves slides of another master's layout as they are`; CLI
+or deleting a layout`, `a layout whose name holds a raw > is renamed whole`, `editing the
+master leaves slides of another master's layout as they are`; CLI
     (`packages/cli/tests/design-masters.test.ts`) `design read --masters and design apply
 master ops edit a deck's masters`.
 - `write_design {document}` ("Describe a design"): pages of elements built with the
