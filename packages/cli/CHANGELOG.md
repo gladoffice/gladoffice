@@ -30,6 +30,7 @@
 
 ### Added
 
+- The design `arrange` op takes `layout: "honeycomb"` (a hive of hexagons), and its schema advertises the limits it already kept: `gap` up to 2000 px, `box.width` and `box.height` up to 20000 px.
 - `design pictures --type <id>` and MCP `design_pictures.type` keep only library pictures of one type: `photo`, `3d`, `illustration`, its sub-types `painted`, `drawn`, `print`, `vector`, `collage`, or `texture`.
 - `design check` on a video reports `motion_jump`: an element that changes place, size or opacity by a lot within one frame, with no cut or stepped easing (docs/spec/motion/checker.md).
 - `gladoffice guide search "<words>"` and the MCP `guide.query` option search op and group names, fields, notes, examples and long guides across domains. The first ten matches include a guide call to read next. Queries can use translated terms from the shared lexicon. The guide also documents the PDF editor's `pdf_watermark_add` op.
