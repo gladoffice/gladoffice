@@ -1,7 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
-  import { SKETCH_FILL_STYLES, type SketchFill, type SketchFillStyle } from '../../types'
+  import {
+    SKETCH_FILL_STYLES,
+    SKETCH_RANGES,
+    type SketchFill,
+    type SketchFillStyle,
+  } from '../../types'
   import { drawnSvg } from '../../utils/drawn'
   import { sketchFillGeometry, sketchParams } from '../../utils/sketchFill'
   import { t } from '../../i18n'
@@ -24,6 +29,8 @@
   } = $props()
 
   const p = $derived(sketchParams(sketch))
+  /** the rows' direction folded into −90° to 90° (the same rows), as the slider and label show it */
+  const angle = $derived(Math.round(((((p.angle + 90) % 180) + 180) % 180) - 90))
   const NAMES: Record<SketchFillStyle, string> = {
     hachure: 'Hachure',
     'cross-hatch': 'Cross-hatch',
@@ -67,8 +74,8 @@
     <SliderRow
       label={t('Angle')}
       command="picker.sketch.Angle"
-      display="{Math.round(p.angle)}°"
-      value={Math.round(((((p.angle + 90) % 180) + 180) % 180) - 90)}
+      display="{angle}°"
+      value={angle}
       min={-90}
       max={90}
       onChange={(angle) => patch({ angle }, true)}
@@ -78,8 +85,8 @@
       command="picker.sketch.Gap"
       display="{p.gap} px"
       value={p.gap}
-      min={2}
-      max={40}
+      min={SKETCH_RANGES.gap[0]}
+      max={SKETCH_RANGES.gap[1]}
       onChange={(gap) => patch({ gap }, true)}
     />
     <SliderRow

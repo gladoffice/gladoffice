@@ -121,7 +121,7 @@ export function drawnOutlineFreeform(el: ShapeElement): Freeform | null {
  * freeform in the fill colour, flipped as the shape is; none under a picture or pattern fill.
  */
 export function sketchFillFreeform(el: ShapeElement): { freeform: Freeform; color: string } | null {
-  if (el.fillImage || el.fillPattern) return null
+  if (!el.fillSketch || el.fillImage || el.fillPattern) return null
   const s = shapeSketch(el, shapeGeometry(el))
   if (!s) return null
   const g = simplifyDrawn(s.geometry, FREEFORM_POINTS)

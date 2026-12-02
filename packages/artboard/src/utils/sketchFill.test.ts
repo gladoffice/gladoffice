@@ -151,6 +151,23 @@ describe('hand-drawn fills', () => {
     expect(sketchColor('none')).toBeNull()
   })
 
+  it('a fill keeps to 4,000 strokes: a comb of 1,000 teeth widens its gap', () => {
+    // 4000 × 4000, a tooth 2 px wide every 4 px: rows 2 px apart would cut 1,000 teeth each
+    let d = 'M0 4000L0 0'
+    for (let k = 0; k < 1000; k++)
+      d += `L${k * 4 + 2} 0L${k * 4 + 2} 3900L${k * 4 + 4} 3900L${k * 4 + 4} 0`
+    d += 'L4000 4000Z'
+    const start = performance.now()
+    for (const style of ['cross-hatch', 'hachure', 'zigzag'] as const) {
+      const g = geo({ style, angle: 0, gap: 2, width: 0.5 }, { id: `comb-${style}`, d })
+      expect(pieces(g).length, style).toBeLessThanOrEqual(4000)
+      expect(pieces(g).length, style).toBeGreaterThan(100)
+      expect(g.points, style).toBeLessThan(250_000)
+    }
+    // generous for a loaded machine; it was tens of seconds without the budget
+    expect(performance.now() - start).toBeLessThan(10_000)
+  })
+
   it('a large shape stays within a sensible point count', () => {
     const big = 'M0 0L1000 0L1000 600L0 600Z'
     const g = geo({ style: 'cross-hatch', gap: 8 }, { d: big })

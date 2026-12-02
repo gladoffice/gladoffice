@@ -855,7 +855,7 @@ line`, `a line's ends cannot come with its box`). An arc, block arc, pie or chor
 part`). A shape takes `fillSketch` (`{style: hachure | cross-hatch | zigzag | dots, angle?,
 gap?, width?, roughness?}`, drawn in its fill colour; `null` removes it), and shapes and
   lines take `strokeKind` (a drawn line kind; `null` a plain stroke, which also drops
-  `strokeParams`) and `strokePasses` (2 draws a hand-drawn line twice; 1 removes it)
+  `strokeParams`) and `strokePasses` (2 draws a hand-drawn line twice; 1 removes it; dropped on any other kind)
   (editors/design-formatting.md, Hand-drawn fills and the two-pass outline; `updateElement
 sets and removes fillSketch, strokeKind and strokePasses`).
   A picture's `filters` (grayscale, sepia 0..100; brightness, contrast, saturate 0..200 with

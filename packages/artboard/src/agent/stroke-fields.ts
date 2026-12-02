@@ -136,6 +136,8 @@ function writeStrokeFields(
     }
     if (own.strokePasses === 2) el.strokePasses = 2
     else if (own.strokePasses === 1) delete el.strokePasses
+    // only a hand-drawn line has passes
+    if (el.strokeKind !== 'hand-drawn') delete el.strokePasses
   }
   return null
 }

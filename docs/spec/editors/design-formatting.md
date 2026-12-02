@@ -267,7 +267,10 @@ width?, roughness? }`, drawn instead of the fill; `fill` stays and is its colour
   rows at angle + 90°; zigzag chains a row's stretch to the next row's overlapping stretch;
   dots sit on the rows every `gap`, every other row shifted by half a gap, kept when their
   centre is inside, moved by up to ±0.15 × r × gap, their radius varying by up to 15 % × r.
-  At most 1,000 rows and 20,000 dots: a smaller gap widens to fit.
+  At most 1,000 rows, 20,000 dots and 4,000 strokes or legs (a cross-hatch's two sets
+  together; a stroke has at most 25 samples, so a fill stays under about 220,000 points):
+  the strokes are counted row by row before any is drawn, and a smaller gap widens to fit
+  (a comb of a thousand teeth gets fewer, wider-spaced rows, not a million strokes).
   Each stroke, leg or dot is one filled piece (a ribbon with round ends, or a ring), so no
   piece crosses itself and PowerPoint fills it the same way (Drawn and compound lines,
   One geometry module).
@@ -284,12 +287,18 @@ width?, roughness? }`, drawn instead of the fill; `fill` stays and is its colour
 - **PowerPoint (lossy, the drawn lines' fallback):** the shape is written with no fill and
   the strokes as one freeform (`a:custGeom`, one `a:path` per piece) in the fill colour, no
   outline, grouped with the shape (and its drawn outline, if any): fill pieces, shape,
-  outline, in that order. Over 6000 points the freeform is simplified as a drawn line is.
-  Import brings back a group of the shape and a freeform; `fillSketch` is not recovered.
+  outline, in that order. Over 6000 points the freeform is simplified as a drawn line is;
+  it keeps every stroke, so a dense fill (up to 4,000 strokes or 20,000 dots, a few points
+  each once simplified) may stay over 6000 points. The shape's shadow and glow stay on the
+  unfilled shape, so PowerPoint draws them round its outline only, not under the strokes
+  (approx; the canvas shadows the strokes too). Import brings back a group of the shape and a freeform; `fillSketch` is not recovered.
 - **The fill picker** (shape Fill color popover): a fifth tab, **Sketch**, after Texture.
-  Opening it makes a hachure fill with the defaults (the fill stays the colour); it shows
+  Opening it makes a hachure fill with the defaults (the fill stays the colour; a gradient
+  becomes its first stop and a fill with no colour becomes `#1f232d`, `SKETCH_INK`, so the
+  strokes show); it shows
   the four styles as buttons drawn with the real geometry (Hachure, Cross-hatch, Zigzag,
-  Dots), sliders for **Angle** (−90° to 90°), **Gap** (2–40 px), **Line width**
+  Dots), sliders for **Angle** (−90° to 90°; a stored angle shows folded into that range,
+  the same rows), **Gap** (2–100 px, the model's range), **Line width**
   (0.5–8 px) and **Roughness** (0–100 %), then the colour picker for the fill colour. A
   slider drag is one undo step. Another tab removes the hand-drawn fill, as a solid colour
   keeps it; a pattern, texture or picture fill removes it.
@@ -304,7 +313,8 @@ width?, roughness? }`, drawn instead of the fill; `fill` stays and is its colour
   every other choice removes `strokePasses`.
 - **Agents:** `updateElement` and `addElement` take `fillSketch` (an object as above, or
   `null` to remove it; on a shape), `strokeKind` (a kind, or `null` for a plain stroke) and
-  `strokePasses` (1 or 2), on shapes and lines (agent-editors.md, Fields). They are in the
+  `strokePasses` (1 or 2; dropped unless the element's kind ends up `hand-drawn`), on
+  shapes and lines (agent-editors.md, Fields). They are in the
   `guide elements` field list, not in the tool schemas, so the manifest does not grow.
 - **Stylepick:** a lines option may name `fillSketch` (a style); the `sketchy` option does
   (`hachure`), so the nine styles that start from it (the doodle styles among them) fill
@@ -323,7 +333,8 @@ the fill colour under the outline`, `a sketch fill exports to PowerPoint as a fr
 with an unfilled shape`, `updateElement sets and removes fillSketch, strokeKind and
 strokePasses`, `the Line kind list sets two passes`, `the Sketch tab makes a hachure fill, picks
 a style, and another tab removes it`, `the colour is the fill: a solid colour, a gradient first
-stop, nothing for none`.
+stop, nothing for none`, `a fill keeps to 4,000 strokes: a comb of 1,000 teeth widens its
+gap`, `the Sketch tab gives a gradient or colourless fill a solid colour, so it draws`.
 
 ### Themes (Slides P3)
 

@@ -158,7 +158,9 @@ describe("an arc's angles and a stroke's fade in the design ops", () => {
       strokeKind: 'hand-drawn',
       strokePasses: 2,
     })
-    expect(el<LineElement>(d, 'rule')).toMatchObject({ strokeKind: 'chalk', strokePasses: 2 })
+    // only a hand-drawn line takes passes
+    expect(el<LineElement>(d, 'rule').strokeKind).toBe('chalk')
+    expect('strokePasses' in el<LineElement>(d, 'rule')).toBe(false)
     // a new colour keeps the hand-drawn fill
     d = run(d, [{ op: 'updateElement', id: 'box', set: { fill: '#123456' } }])
     expect(el<ShapeElement>(d, 'box').fillSketch).toEqual({ style: 'cross-hatch', gap: 12 })

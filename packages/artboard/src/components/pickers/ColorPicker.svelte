@@ -7,7 +7,14 @@
   import { documentColors, DEFAULT_SWATCHES, formatColor, parseColor } from '../../utils/color'
   import { fillToCss, gradientVariation, isGradient, VARIATION_DIRECTIONS } from '../../utils/fills'
   import { clamp } from '../../utils/geometry'
-  import type { BackgroundImage, Fill, GradientFill, PatternFill, SketchFill } from '../../types'
+  import {
+    SKETCH_INK,
+    type BackgroundImage,
+    type Fill,
+    type GradientFill,
+    type PatternFill,
+    type SketchFill,
+  } from '../../types'
   import { loadTextures, textureBase, textureSpec } from '../../textures'
   import { designScale } from '../actions'
   import Segmented from '../ui/Segmented.svelte'
@@ -211,8 +218,11 @@
             if (mode !== 'sketch' && sketch) onSketch?.(null)
             if (mode === 'sketch') {
               tab = 'sketch'
-              // a hachure fill with the defaults, in the fill's colour
+              // a hachure fill with the defaults, in the fill's colour: a solid one, so it
+              // draws (a gradient's first stop; no colour at all: the default ink)
               if (!sketch) onSketch?.({ style: 'hachure' })
+              if (gradient) onChange(solidColor)
+              else if (!(parseColor(solidColor)?.a ?? 0)) onChange(SKETCH_INK)
             } else if (mode === 'texture') void switchToTexture()
             else if (mode === 'gradient') switchToGradient()
             else if (mode === 'pattern') switchToPattern()

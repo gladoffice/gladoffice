@@ -34,6 +34,9 @@ export function isSketchFill(v: unknown): v is SketchFill {
   )
 }
 
+/** the ink a hand-drawn fill gets when its shape has no colour (the Border popover's default) */
+export const SKETCH_INK = '#1f232d'
+
 /** the defaults and the ranges each number is clamped to */
 export const SKETCH_DEFAULTS = { angle: -41, gap: 8, width: 1.5, roughness: 0.5 } as const
 export const SKETCH_RANGES = {

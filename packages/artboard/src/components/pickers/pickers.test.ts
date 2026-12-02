@@ -95,6 +95,28 @@ it('the Sketch tab makes a hachure fill, picks a style, and another tab removes 
   expect(onSketch).toHaveBeenLastCalledWith(null)
 })
 
+it('the Sketch tab gives a gradient or colourless fill a solid colour, so it draws', async () => {
+  const gradient = {
+    type: 'linear' as const,
+    angle: 0,
+    stops: [
+      { color: '#00aa55', offset: 0 },
+      { color: '#000000', offset: 1 },
+    ],
+  }
+  for (const [value, solid] of [
+    [gradient, '#00aa55'],
+    ['transparent', '#1f232d'],
+  ] as const) {
+    const onChange = vi.fn()
+    render(ColorPicker, { props: { value, onChange, allowGradient: true, onSketch: vi.fn() } })
+    flushSync()
+    await fireEvent.click(document.querySelector('[data-fill-tab="sketch"]')!)
+    expect(onChange).toHaveBeenLastCalledWith(solid)
+    document.body.replaceChildren()
+  }
+})
+
 it('a slider moved with the keyboard makes an undo step', async () => {
   const doc = createDocument({ width: 800, height: 600 })
   doc.pages[0]!.elements = [createShape({ id: 's', opacity: 0.6 })]

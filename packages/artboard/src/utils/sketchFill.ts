@@ -52,9 +52,11 @@ interface SketchInput {
   evenOdd?: boolean
 }
 
-/** at most this many rows and dots: a smaller gap widens to fit */
+/** at most this many rows, dots and strokes: a smaller gap widens to fit */
 const MAX_ROWS = 1000
 const MAX_DOTS = 20000
+/** at most this many strokes or legs in a fill, a cross-hatch's two sets together */
+const MAX_STROKES = 4000
 
 const clampTo = (v: unknown, d: number, [lo, hi]: readonly [number, number]) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d
@@ -315,8 +317,27 @@ function dots(input: SketchInput, p: Required<SketchFill>, seed: number): number
   return out
 }
 
-function generate(input: SketchInput, p: Required<SketchFill>): number[][][] {
+/**
+ * The gap widened until the strokes at these angles, counted before any is drawn, fit
+ * MAX_STROKES together: rows go as 1 / gap, so each try scales the gap by the overshoot.
+ */
+function fittedGap(input: SketchInput, p: Required<SketchFill>, angles: number[]): number {
+  const frames = angles.map((a) => frame(input.d, a)).filter((f): f is Frame => !!f)
+  let gap = p.gap
+  for (let k = 0; k < 12; k++) {
+    let n = 0
+    for (const f of frames)
+      for (const y of rowsOf(f, gap)) n += strokesOf(f, y, p.width, !!input.evenOdd).length
+    if (n <= MAX_STROKES) return gap
+    gap *= (n / MAX_STROKES) * 1.05
+  }
+  return gap
+}
+
+function generate(input: SketchInput, fill: Required<SketchFill>): number[][][] {
   const seed = hashId(`${input.id}:fill`)
+  const angles = fill.style === 'cross-hatch' ? [fill.angle, fill.angle + 90] : [fill.angle]
+  const p = fill.style === 'dots' ? fill : { ...fill, gap: fittedGap(input, fill, angles) }
   switch (p.style) {
     case 'cross-hatch':
       return [
