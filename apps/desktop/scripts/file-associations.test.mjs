@@ -130,7 +130,7 @@ test('the Windows installer hook keeps the earlier default for every format Glad
 // The hooks run on a model of the user's registry, in the order Tauri's installer runs
 // them around its own APP_ASSOCIATE and APP_UNASSOCIATE (FileAssociation.nsh).
 const DOCX = 'Software\\Classes\\.docx'
-const WORD = 'Word document'
+const WORD = 'Word document (GladOffice)'
 
 function windowsMachine() {
   const nsh = read('../src-tauri/windows/file-associations.nsh')
@@ -215,6 +215,7 @@ function windowsMachine() {
       each((key, name) => {
         write(key, `${name}_backup`, readValue(key, ''))
         write(key, '', name)
+        write(`Software\\Classes\\${name}\\shell\\open\\command`, '', 'GladOffice.exe "%1"')
       })
       run('NSIS_HOOK_POSTINSTALL')
     },
@@ -272,6 +273,44 @@ test('uninstalling after the user chose GladOffice puts back the default kept at
   machine.write(DOCX, '', WORD)
   machine.uninstall()
   assert.equal(machine.read(DOCX, ''), 'Word.Document.12')
+})
+
+test('another program whose class has a plain name keeps its default and its class', () => {
+  const machine = windowsMachine()
+  const MD = 'Software\\Classes\\.md'
+  machine.write(MD, '', 'Markdown')
+  machine.write('Software\\Classes\\Markdown\\shell\\open\\command', '', 'Editor.exe "%1"')
+  machine.install()
+  assert.equal(machine.read(MD, ''), 'Markdown')
+  assert.equal(
+    machine.read('Software\\Classes\\Markdown\\shell\\open\\command', ''),
+    'Editor.exe "%1"',
+  )
+  machine.uninstall()
+  assert.equal(machine.read(MD, ''), 'Markdown')
+  assert.equal(
+    machine.read('Software\\Classes\\Markdown\\shell\\open\\command', ''),
+    'Editor.exe "%1"',
+  )
+  // every class the installer writes is GladOffice's by its name
+  for (const association of associations)
+    assert.match(association.name, /^GladOffice |\(GladOffice\)$/)
+})
+
+test('updating and then uninstalling leaves no own format pointing at a removed class', () => {
+  const GLADDOC = 'Software\\Classes\\.gladdoc'
+  const machine = windowsMachine()
+  machine.install()
+  machine.install()
+  assert.equal(machine.read(GLADDOC, ''), 'GladOffice text document')
+  machine.uninstall()
+  assert.ok(!machine.keyExists(GLADDOC))
+  // a default another program set for an own format after the install stays
+  const other = windowsMachine()
+  other.install()
+  other.write(GLADDOC, '', 'Other.Gladdoc')
+  other.uninstall()
+  assert.equal(other.read(GLADDOC, ''), 'Other.Gladdoc')
 })
 
 test('uninstalling leaves no key of GladOffice behind, for its own formats too', () => {

@@ -153,15 +153,20 @@ All of this already exists and is unchanged by the Alpha work:
     `bundle.windows.nsis.installerHooks`) puts back the extension's earlier default class
     that Tauri's `APP_ASSOCIATE` replaced (or removes the default it wrote when there was
     none, so the machine-wide default, such as Office's, applies again) and lists
-    GladOffice's class under the extension's `OpenWithProgids`. Before `APP_ASSOCIATE`, an
-    earlier install that left GladOffice's class as the default gets the default it kept
-    put back first, so the original default is the one kept again. Before
-    `APP_UNASSOCIATE`, a default another program set after the install is kept as the one
-    to put back (it never rolls back to the default at install time); a default the user
-    set to GladOffice gives way to the one kept at install. Uninstalling removes
-    GladOffice's `OpenWithProgids` entry, the kept `<class>_backup` value, an empty
-    default the uninstall left and an `OpenWithProgids` key or extension key left empty,
-    for the other formats and for GladOffice's own. Linux has no rank: the desktop file
+    GladOffice's class under the extension's `OpenWithProgids`. The class (ProgID) is the
+    association's `name`, and every name says GladOffice (`Word document (GladOffice)`,
+    `GladOffice text document`): Tauri writes and on uninstall deletes the class key of that
+    name, so a plain name such as `Markdown` could be another editor's class (retro review,
+    2026-12-02). Before `APP_ASSOCIATE`, for every format GladOffice's own included, an
+    earlier install (an update in place) that left GladOffice's class as the default gets
+    the default it kept put back first, never GladOffice's own class, so the original
+    default is the one kept again. Before `APP_UNASSOCIATE`, for every format GladOffice's
+    own included, a default another program set after the install is kept as the one to put
+    back (it never rolls back to the default at install time); a default the user set to
+    GladOffice gives way to the one kept at install. Uninstalling removes GladOffice's
+    `OpenWithProgids` entry, the kept `<class>_backup` value, an empty default or one naming
+    GladOffice's removed class, and an `OpenWithProgids` key or extension key left empty, for
+    the other formats and for GladOffice's own. Linux has no rank: the desktop file
     lists every MIME type and the desktop environment keeps the user's defaults. The
     Store package declares every type (MSIX, below); Windows asks the user before it
     changes a default for a packaged app.
@@ -598,10 +603,12 @@ nothing more`.
 
 File associations (format audit A7; `node --test
 apps/desktop/scripts/file-associations.test.mjs`): `GladOffice owns its own formats and
-names the package types macOS declares`, `every other format registers GladOffice only as
+names both forms macOS declares`, `every other format registers GladOffice only as
 an alternate handler`, `the Windows installer hook keeps the earlier default for every
-format GladOffice did not invent`, `the Linux MIME definitions cover every GladOffice
-format the desktop file names`.
+format GladOffice did not invent`, `another program whose class has a plain name keeps its
+default and its class`, `updating and then uninstalling leaves no own format pointing at a
+removed class`, `the Linux MIME definitions cover every GladOffice format the desktop file
+names`.
 
 Native (`cargo test`): `the_linux_webview_gets_shared_memory_for_the_converter`,
 `the_restored_window_state_never_brings_the_title_bar_back`;
