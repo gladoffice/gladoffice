@@ -189,6 +189,17 @@ describe('desktop fetch', () => {
     expect([...(calls[0]!.args as Uint8Array)]).toEqual([...der])
   })
 
+  it('refuses a Request object rather than send it without its method, headers or body', async () => {
+    fakeDesktop(() => ({ status: 200, statusText: 'OK', headers: [] }))
+    const request = new Request('https://api.example.com/v1', {
+      method: 'POST',
+      headers: { authorization: 'Bearer k' },
+      body: '{}',
+    })
+    await expect(desktopFetch(request)).rejects.toThrow(TypeError)
+    expect(calls).toEqual([])
+  })
+
   it('sends a GET without a body, as Test connection lists a custom endpoint’s models', async () => {
     fakeDesktop((command) => {
       if (command === 'fetch_send') return { status: 200, statusText: 'OK', headers: [] }

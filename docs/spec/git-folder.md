@@ -57,7 +57,12 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
 - **A copied worktree.** A linked worktree counts only when its administrative folder
   (`.git/worktrees/<name>/gitdir`) names this folder's own `.git` file: a copy of a worktree's
   folder carries the same pointer, and its commits would move the original worktree's branch
-  and index. Such a folder is refused ("This folder is a copy of another git worktree").
+  and index. Such a folder is refused ("This folder is a copy of another git worktree"). A
+  backlink written relative to the administrative folder (`worktree.useRelativePaths`) is
+  read from there. A `.git` file that names a repository kept elsewhere and is no worktree
+  (`git init --separate-git-dir`) names no folder back, so a copy of the folder cannot be
+  told from it: such a folder is refused too ("This folder's git data is kept elsewhere"),
+  unless the repository names its folder (`core.worktree`, as a submodule's does).
 - **Then** the document on disk is committed **as it is**: turning on writes nothing to the
   document, so the first version is exactly what the disk holds and unsaved changes stay in
   the tab for the user's own next save.
@@ -126,11 +131,13 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   made; `git status` may show the document as changed until its next save). An index that
   cannot be read is an error, never replaced, and nothing is committed. Only the regular
   files' entries are replaced: a tracked link (or a submodule) in a package, which the package
-  code never writes, stays in the index as it stays in the tree.
+  code never writes, stays in the index as it stays in the tree, unless a committed file now
+  has its name (or its name is now a folder of them): one path never has two entries.
 - **Git's own work under way.** While the repository is in the middle of a merge, rebase,
   cherry-pick, revert or bisect, or the index holds the document's conflict entries, a save
   makes no version and says so: a single-parent commit would mark the conflict resolved.
-  The save itself has written; the user finishes git's work in git.
+  The save itself has written; the user finishes git's work in git. Both are checked with
+  the index lock held, so a merge that began while the save waited for it is seen.
 - **Limits.** A document over the package limits (20,000 entries, folders included, 2 GiB, 64
   folder levels) is refused for history, counted while the folder is walked, not after; a
   file is read from disk no further than the limit; a version's tree objects are checked by
@@ -138,14 +145,19 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   framed files are counted as they are read too (20,000 at most), and a version is named by
   its id, `HEAD`, or one of them with a single `^`, nothing deeper.
 - **Off the main thread.** The commands that read or write history run as async commands, one
-  at a time in the order they came, so a long walk never freezes the window.
+  at a time in the order they came (a FIFO lock they wait on without holding a thread), and
+  their git work runs on the blocking pool: a long walk never freezes the window or holds up
+  the app's other requests.
 - **The version a save is making** is made before the window closes, however the close is
   asked for (the shell's Close button, Alt+F4, the macOS window button, the taskbar): the
   tab is clean once the save has written, before its version is committed. The page arms
   the app's close guard (`close_guard_arm`, after it listens for `close-requested`); the
-  app holds the first close request and tells the page, which waits for its versions
-  (`versionsSettled`, 10 s at most) and closes the window (`close_window_now`). A page that
-  never answers is closed by the app after 12 s; a reloaded page arms the guard again.
+  app holds every close request (Alt+F4 twice too) and tells the page once, which waits for
+  its versions (`versionsSettled`, 10 s at most) and closes the window (`close_window_now`).
+  The wait covers a save from its write until its version is queued (`holdVersions`), so a
+  close right after Saved, while the destination's folder is still looked up, waits too. A
+  page that never answers is closed by the app after 12 s; a reloaded page arms the guard
+  again.
 - **The author** is git's `user.name` and `user.email` when the repository's or the user's
   git configuration has them; otherwise `GladOffice` with an empty e-mail address, for the
   commit and for its reflog alike (a machine with no git identity at all can turn history on).
@@ -233,7 +245,8 @@ The dialog of version-history.md, with its versions read from git:
 
 - **The list**: the commits that changed the document's path, newest first by commit time,
   also across a merged branch (at most 200; in a shallow clone the walk ends at its boundary,
-  whose commit counts as the one that made the document),
+  git's `shallow` list, whose commit counts as the one that made the document even when
+  another ref brought its parent along, in the list, its summary and its notes alike),
   each with its date and time and its message's first line (the note of Save with note, or
   the generated message) in place of the size. A version's **note** (below) shows under it:
   its first 500 characters (then `…`); a note over 64 KiB, which only another program can
@@ -275,7 +288,8 @@ The dialog of version-history.md, with its versions read from git:
   short note on the selected version, in the same dialog frame as Save with note. Notes are
   **git notes** (`refs/notes/commits`): they survive, travel with the repository and change
   no commit, which a trailer could not without rewriting history. An empty note removes it.
-  A note is set only on a version of the document (a commit the list would show for it).
+  A note is set only on a version the list shows for the document: never another document's
+  commit, nor one on a branch the current history does not hold.
 - Nothing else: no branches, merges, authors or ids are shown.
 
 ## Opening
@@ -424,7 +438,11 @@ Native, on real repositories in temporary folders (`cargo test`; `git_folder.rs`
 - `a_save_of_more_files_than_a_package_holds_is_refused_while_it_is_read`
 - `only_a_document_file_or_folder_keeps_history_and_never_one_holding_the_apps_own`
 - `a_document_reached_through_a_folder_link_belongs_to_the_folder_it_is_in`
-- `a_close_request_is_held_once_for_the_pages_pending_version` (`close_guard.rs`)
+- `every_close_request_waits_for_the_pages_pending_version` (`close_guard.rs`)
+- `a_worktree_with_a_relative_backlink_is_its_own`
+- `a_copied_folder_whose_git_data_is_kept_elsewhere_makes_no_version`
+- `a_shallow_boundary_is_where_history_starts_even_when_its_parent_was_fetched`
+- `history_commands_run_in_arrival_order_without_holding_up_other_requests`
 
 Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 
@@ -444,6 +462,7 @@ Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 - `a version Restore reopened still asks before its Save after history stopped`
 - `a tab opened from Recent files after a restart recalls its path before the git lookup`
 - `closing the window waits for the version a save is still making`
+- `closing right after Saved waits for the git lookup and the version it starts`
 
 Shell (`apps/web/tests/git-folder-messages.test.ts`):
 

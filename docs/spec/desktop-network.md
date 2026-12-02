@@ -56,8 +56,10 @@ User-Agent the plugin sets.
   (`providerFetch()` in `@gladoffice/ai-web`, [ai.md](ai.md#desktop)) and the PDF
   timestamp authority the user names (the PDF editor's `Platform.fetch`, passed to
   `signDocument` as `fetch`); and for GET requests without a body, Test connection's
-  model list (a custom endpoint's `/models`). Any other method, a POST without a body or
-  a GET with one is refused before anything is sent.
+  model list (a custom endpoint's `/models`, and a fixed provider's model, whose answer
+  Test connection lets go so the app closes the request). Any other method, a POST without
+  a body, a GET with one, and a `Request` object (whose own method, headers and body only
+  `init` would give) are refused before anything is sent.
 - **The wire.** `fetch_send` takes the body as the raw invoke body (empty for a GET) and
   `{ id, url, method, headers }` as a percent-encoded JSON header (`method` `GET` or
   `POST`, POST when it is missing), sends the request and answers
@@ -96,6 +98,7 @@ Rust (`cargo test` in `apps/desktop/src-tauri`):
 Platform (`packages/platform/tests/tauri-ai.test.ts`):
 `sends the request through the app and streams the body piece by piece`,
 `sends a GET without a body, as Test connection lists a custom endpoint’s models`,
+`refuses a Request object rather than send it without its method, headers or body`,
 `sends a byte body as it is, as a PDF timestamp request needs`,
 `cancels in the app when the signal aborts, before or while the body streams`,
 `fails on a redirect like a browser asked not to follow one, and on an unreachable host`,
@@ -108,7 +111,9 @@ well-known http servers`, `the web app refuses every http timestamp server befor
 request`, `the desktop app's request check lists the same servers`.
 
 AI (`packages/ai-web/tests/desktop-ai.test.ts`):
-`an unreachable provider is reported without the browser or CORS on the desktop`.
+`an unreachable provider is reported without the browser or CORS on the desktop`;
+`packages/ai-web/tests/provider-problems.test.ts`: `a fixed provider’s answer is let go, so
+the desktop app closes its request`.
 
 Smoke test (2026-10-17, Linux, a nested Xephyr display, this CSP): the app starts; a
 design from a library template opens with its pictures and fonts; the bridge answers

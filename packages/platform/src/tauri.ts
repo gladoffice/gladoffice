@@ -353,7 +353,10 @@ function bodyBytes(body: BodyInit | null | undefined): Uint8Array | undefined {
  * `redirect: 'error'` fails on one like a browser does.
  */
 export const desktopFetch: typeof fetch = async (input, init: RequestInit = {}) => {
-  const url = input instanceof Request ? input.url : String(input)
+  // a Request carries its own method, headers, body and signal, which only `init` gives here
+  if (typeof Request !== 'undefined' && input instanceof Request)
+    throw new TypeError('The desktop app sends a URL with its options, not a Request.')
+  const url = String(input)
   const method = (init.method ?? 'GET').toUpperCase()
   const bytes =
     method === 'GET' && init.body == null

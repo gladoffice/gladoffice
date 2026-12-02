@@ -84,7 +84,11 @@ export async function testConnection(
       return completionTest(config, signal)
     return { ok: false, problem }
   }
-  if (config.provider !== 'custom') return { ok: true, listed: true }
+  if (config.provider !== 'custom') {
+    // the answer itself is not needed: let it go, so the desktop app closes the request
+    await response.body?.cancel().catch(() => undefined)
+    return { ok: true, listed: true }
+  }
   let entries: Record<string, unknown>[]
   try {
     entries = array(object(await response.json()).data).map(object)
