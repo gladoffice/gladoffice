@@ -34,7 +34,11 @@ export function buildSearchIndexFiles(srcDir, { categories } = {}) {
       ids: idsFingerprint(metas.map((m) => m.id)),
     }
     files.set(category + '.idx', gzipSync(encodeStaged(stager.packWords(), header), { level: 9 }))
-    files.set(category + '.cjk', gzipSync(encodeStaged(stager.packCjk(), { docs }), { level: 9 }))
+    // the CJK file names its templates too: an open page may fetch it after a site update
+    files.set(
+      category + '.cjk',
+      gzipSync(encodeStaged(stager.packCjk(), { docs, ids: header.ids }), { level: 9 }),
+    )
   }
   return files
 }

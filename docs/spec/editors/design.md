@@ -483,7 +483,11 @@ names file of another language adds nothing` (`packages/artboard/src/gallery/cat
         fast network. Every category's catalogue and index file are asked for at once, never
         one after another; a failed index file is answered from that category's search
         text; a query typed again while the files load waits for the same files and shows
-        only its own results. A category file's documents are in the summary's file order,
+        only its own results, and the query it replaced reads no index once its files are in
+        (reading a word sorts its postings on the main thread; `searchCatalog`'s `replaced`).
+        A `.cjk` file carries the fingerprint of the ids it was built for, as its `.idx` does:
+        one from another build (the site updated after the words arrived) is answered from
+        the text (retro review, 2026-12-02). A category file's documents are in the summary's file order,
         the scope's in the ranked order, so a word's documents come out of order once
         renumbered. They are sorted when a search first reads the word (`Joined.data`,
         `sortDocuments`), never all at once on arrival: sorting each of the catalogue's
@@ -512,7 +516,9 @@ fast-4g`; "birthday" typed key by key, 12,270 templates; a loaded machine, load
         words, twelve rounds alternated at load 55–70: `set` 1,463 ms, `treeFiller` 614 ms
         (median). The first search ("birthday" in All, `tools/bench-template-search.mjs`, a
         fresh process a run, five rounds alternated with the code before, load 2–4): CPU 991 ms
-        → 882 ms, wall 651 ms → 552 ms (medians), RSS 320 MB → 235 MB; every result list of 25
+        → 882 ms, wall 651 ms → 552 ms (medians), RSS after the first search and a second one
+        ("birthdays") 320 MB → 235 MB (the first search's and the peak RSS are not measured);
+        every result list of 25
         queries (prefixes, typos, several words, Chinese, Japanese, Russian, none) the same,
         id for id. Joining the parts is left: 262,000 lookups of a word in a map of strings
         (the postings' scan is a tenth of it); a shared word list across the categories'
@@ -525,7 +531,10 @@ Fast 4G too` (`packages/artboard/src/gallery/catalogSearch.test.ts`, structural,
           `e2e/web/template-search-time.spec.ts`, timed with room for a loaded machine: 10 s,
           and 15 s on Fast 4G), `a category's failed index file is answered from its search
 text`, `a query typed again while the first one loads shows only its own results`
-          (`e2e/web/template-search-time.spec.ts`), `sorts a word's documents only when it
+          (`e2e/web/template-search-time.spec.ts`), `a search whose query was replaced reads no
+index` (`packages/artboard/src/gallery/catalogSearch.test.ts`), `a CJK file built for other
+templates or another order is staged from the text` (`packages/artboard/src/search/templateSearch.test.ts`),
+          `sorts a word's documents only when it
 is read` (`packages/artboard/src/search/joined.test.ts`), `a loaded category can be
 searched again offline` (`e2e/web/catalog-split.spec.ts`).
       - Acceptance: `a prebuilt category file decodes to what the text stages`, `encodes

@@ -509,6 +509,8 @@ interface SearchPart {
   resources?: SearchResources
   loadText?: SearchSource['text']
   fileNumbers?: number[]
+  /** the fingerprint of the ids its words file was built for (`idsFingerprint`) */
+  fileIds?: string
   cjkFile?: () => Promise<Uint8Array>
   docs: IndexedTemplate[]
   words?: Generator<void, void>
@@ -592,6 +594,7 @@ function arriving(
       }
       joined.addWords(words, numbers, renumber(words, numbers))
       part.fileNumbers = numbers
+      part.fileIds = words.ids
       for (const name of words.styles) styles.add(name)
       part.resources = resources
       part.cjkFile = resources.staged.cjk
@@ -668,6 +671,8 @@ function arriving(
       try {
         if (!part.cjkFile) throw new Error('Missing template CJK index')
         const file = decodeCjk(await part.cjkFile())
+        // a CJK file from another build (the site updated since the words arrived)
+        if (file.ids !== part.fileIds) throw new Error('Template search ids changed')
         joinCjk(part, file, renumber(file, part.fileNumbers))
         return
       } catch (error) {

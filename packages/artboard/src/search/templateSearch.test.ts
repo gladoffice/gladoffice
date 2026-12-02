@@ -14,7 +14,7 @@ import {
 } from './templateSearch'
 import { Stager, styleWords, toIndexed } from './stage'
 import { Joined } from './joined'
-import { encodeStaged, idsFingerprint } from './staged-file.mjs'
+import { decodeCjk, encodeStaged, idsFingerprint } from './staged-file.mjs'
 import type { TemplateMeta } from '../types'
 
 /** a promise and its resolve */
@@ -389,7 +389,9 @@ describe('lazyTemplateSearch', () => {
           styles: [...styleWords(rows, data)],
           ids: idsFingerprint(rows.map((m) => m.id)),
         }),
-        cjk: vi.fn(async () => encodeStaged(stager.packCjk(), { docs })),
+        cjk: vi.fn(async () =>
+          encodeStaged(stager.packCjk(), { docs, ids: idsFingerprint(rows.map((m) => m.id)) }),
+        ),
       }
     }
     const rows = metas.filter((m) => m.category === 'flyer')
@@ -515,6 +517,27 @@ describe('lazyTemplateSearch', () => {
       expect(search.search('夜市')).toEqual(expected.search('夜市'))
       expect(fallback).toHaveBeenCalledTimes(1)
       expect(search.search('paint')).toEqual(expected.search('paint'))
+    })
+
+    // retro review of template-search-2: a site update between the two files
+    it('a CJK file built for other templates or another order is staged from the text', async () => {
+      if (rows.length < 2) throw new Error('the fixture needs two flyers')
+      const staged = prebuilt(rows, resources)
+      // the same count, the templates in another order: a newer build of the site
+      const newer = prebuilt([...rows].reverse(), resources)
+      staged.cjk.mockImplementation(newer.cjk)
+      const fallback = text()
+      const search = source(staged, fallback)
+      await search.prepare('夜市')
+      expect(search.search('夜市')).toEqual(expected.search('夜市'))
+      expect(fallback).toHaveBeenCalledTimes(1)
+    })
+
+    it('a CJK file carries the fingerprint of its templates', () => {
+      const staged = prebuilt(rows, resources)
+      return staged
+        .cjk()
+        .then((bytes) => expect(decodeCjk(bytes).ids).toBe(idsFingerprint(rows.map((m) => m.id))))
     })
 
     it("a category's search data that fails fails the search", async () => {

@@ -189,7 +189,8 @@ function decode(bytes, words) {
     (words &&
       (typeof ids !== 'string' ||
         !Array.isArray(styles) ||
-        !styles.every((s) => typeof s === 'string')))
+        !styles.every((s) => typeof s === 'string'))) ||
+    (!words && ids !== undefined && typeof ids !== 'string')
   )
     invalid()
   let at = newline + 1
@@ -213,7 +214,14 @@ function decode(bytes, words) {
   }
   const offsets = readOffsets(counts, n, Math.min(documents.length, occurrences.length))
   const postings = readPostings(documents, occurrences, offsets, docs)
-  return { docs, keys, offsets, postings, ...(words ? { lengths, styles, ids } : {}) }
+  return {
+    docs,
+    keys,
+    offsets,
+    postings,
+    // a CJK file names its templates too: it may arrive from a later build than the words
+    ...(words ? { lengths, styles, ids } : ids === undefined ? {} : { ids }),
+  }
 }
 
 export const decodeWords = (bytes) => decode(bytes, true)

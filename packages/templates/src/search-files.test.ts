@@ -53,6 +53,8 @@ it(
       expect(words.ids, category).toBe(idsFingerprint(ids))
       expect(words.styles, category).toEqual([...styleWords(metas, resources)])
       expect(cjk.docs, category).toBe(ids.length)
+      // the CJK file names its templates too (it may arrive from a later build)
+      expect(cjk.ids, category).toBe(idsFingerprint(ids))
       for (const [actual, fresh] of [
         [words.lengths, expected.lengths],
         [words.offsets, expected.offsets],

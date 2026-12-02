@@ -197,13 +197,16 @@ function idMatches(query: string, ids: string[]): string[] {
  * Then the templates whose name is the query, starts with it, or holds its words as whole words
  * (`templateNamesFirst`; docs/spec/editors/design.md, Templates › Names first), then the rest,
  * in the search's order. A template whose name in the interface language's names file the
- * query names is added in its tier when the search did not find it.
+ * query names is added in its tier when the search did not find it. Once `replaced` is aborted
+ * (the query was typed over), the search reads no index and answers nothing: reading a common
+ * word sorts its postings on the main thread.
  */
 export async function searchCatalog(
   library: TemplateCatalog,
   query: string,
   lang: string,
   categories = catalogCategories(library),
+  replaced?: AbortSignal,
 ): Promise<string[]> {
   const scope = new Set(categories)
   const named = idMatches(
@@ -228,8 +231,10 @@ export async function searchCatalog(
     : undefined
   void prepared?.catch(() => undefined)
   const [engine] = await Promise.all([expanded, pending.then((engine) => engine.prepare(query))])
+  if (replaced?.aborted) return []
   if (library.loadLexicon && engine.unknownWords(query).some(isLatin))
     await addLexicons(library, pending, LATIN_LANGS, query)
+  if (replaced?.aborted) return []
   const ranked = engine.search(query)
   // names files still on their way never hold the results back: the search's order
   if (!prepared || !files.in) return withNamed(ranked)

@@ -465,6 +465,23 @@ describe('names first', () => {
     expect(loadNames.mock.calls.filter(([, lang]) => lang === 'es')).toEqual([])
   })
 
+  // retro review of template-search-2: a query typed over runs no search
+  it('a search whose query was replaced reads no index', async () => {
+    const library = shortLibrary()
+    const engine = await getCatalogSearch(library)
+    const search = vi.spyOn(engine, 'search')
+    const replaced = new AbortController()
+    const ids = searchCatalog(library, 'cat', 'en', undefined, replaced.signal)
+    replaced.abort()
+    expect(await ids).toEqual([])
+    expect(search).not.toHaveBeenCalled()
+    // a search that is not replaced answers
+    expect(
+      await searchCatalog(library, 'cat', 'en', undefined, new AbortController().signal),
+    ).not.toEqual([])
+    search.mockRestore()
+  })
+
   it('a names file of another language adds nothing', async () => {
     const library = shortLibrary({
       loadNames: async (_category: string, lang: string): Promise<Record<string, string>> =>
