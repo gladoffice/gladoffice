@@ -74,6 +74,11 @@ describe('never lists', () => {
     expect(breaks('shapes', shapes.get('glass')!, { flags: ['soft-shadow'] })).toBe('soft-shadow')
     expect(breaks('shapes', shapes.get('soft')!, { maxRadius: 0.02 })).toBe('radius')
     expect(breaks('shapes', shapes.get('crisp')!, { maxRadius: 0.02 })).toBeUndefined()
+    // a circle is not a rounded corner; a rounded rectangle or a pill still is
+    expect(breaks('shapes', shapes.get('circle-frame')!, { maxRadius: 0.02 })).toBeUndefined()
+    expect(breaks('shapes', shapes.get('pill')!, { maxRadius: 0.02 })).toBe('radius')
+    const roundCard = { id: 'c', values: { radius: 0.5, mask: 'circle', radii: { card: 0.1 } } }
+    expect(breaks('shapes', roundCard, { maxRadius: 0.02 })).toBe('radius')
     expect(breaks('lines', optionsOf('lines').get('neon')!, { flags: ['glow'] })).toBe('glow')
     expect(breaks('shapes', shapes.get('hexagon')!, { shapes: ['hexagon'] })).toBe('listed')
     const green = { id: 'g', values: { light: { primary: '#1F8A3B' }, dark: {} } }

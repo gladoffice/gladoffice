@@ -30,8 +30,20 @@ export function readNever(root: string): Record<string, StyleNever> {
 
 interface Shadowed {
   radius?: number
+  radii?: Record<string, number | undefined>
+  mask?: string
   shadow?: { blur: number }
   glow?: unknown
+}
+
+/**
+ * The roundest corner an option draws. A circle is not a rounded corner (4.5): on a
+ * circle-mask option a value of 0.5 is the circle itself, so only its other `radii` count.
+ */
+function cornerRadius(v: Shadowed): number {
+  if (v.mask !== 'circle') return v.radius ?? 0
+  const all = [v.radius, ...Object.values(v.radii ?? {})]
+  return Math.max(0, ...all.filter((r): r is number => r !== undefined && r !== 0.5))
 }
 
 /** Why an option breaks a style's never list, or undefined when it does not. */
@@ -47,7 +59,7 @@ export function breaks(
   if (item === 'shapes') {
     if (v.shadow && flags.has('shadow')) return 'shadow'
     if (v.shadow && v.shadow.blur > 0 && flags.has('soft-shadow')) return 'soft-shadow'
-    if (never.maxRadius !== undefined && (v.radius ?? 0) > never.maxRadius) return 'radius'
+    if (never.maxRadius !== undefined && cornerRadius(v) > never.maxRadius) return 'radius'
   }
   if ((item === 'shapes' || item === 'lines') && v.glow && flags.has('glow')) return 'glow'
   if (item === 'colour' && never.hues?.length) {
