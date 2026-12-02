@@ -232,6 +232,26 @@ describe('audio editor commands', () => {
     expect(out![500]).toBeCloseTo(left[500]! * 0.5, 3)
   })
 
+  it('an edit made while a save encodes stays unsaved after the shell adopts that save', async () => {
+    const left = await rampOpen(1)
+    const volume = (value: string) => {
+      const slider = controls<HTMLInputElement>('track.volume')[0]!
+      slider.value = value
+      slider.dispatchEvent(new Event('change', { bubbles: true }))
+      flushSync()
+    }
+    volume('0.5')
+    // a plain Save (the shortcut that hands back the last save when nothing changed)
+    const file = await ui.handle!.save()
+    // the edit lands after the mix was taken, before the shell reports the save adopted
+    volume('0.25')
+    ui.handle!.saved!(file)
+    expect(ui.ctx.onDirty).toHaveBeenLastCalledWith(true)
+    const again = await ui.handle!.save()
+    expect(again.bytes).not.toBe(file.bytes)
+    expect(readWav(again.bytes).channels[0]![500]).toBeCloseTo(left[500]! * 0.25, 3)
+  })
+
   it('the Ducking button turns ducking on with settings and off again', async () => {
     await rampOpen(1)
     click('toolbar.addTrack')

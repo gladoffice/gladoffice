@@ -384,6 +384,25 @@ describe('audio editor', () => {
       expect(host.querySelector('.au-track')!.textContent).toContain('Track 1')
       now.mockRestore()
     })
+
+    it('a microphone granted after the tab closed is released at once and never records', async () => {
+      const stopTrack = stubMicrophone()
+      let grant!: () => void
+      const asked = new Promise<void>((resolve) => (grant = resolve))
+      vi.mocked(navigator.mediaDevices.getUserMedia).mockImplementationOnce(async () => {
+        await asked
+        return { getTracks: () => [{ stop: stopTrack }] } as unknown as MediaStream
+      })
+      const start = vi.spyOn(MediaRecorder.prototype, 'start')
+      await open(wavFile())
+      button('Record').click()
+      await vi.waitFor(() => expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalled())
+      handle!.dispose()
+      handle = undefined
+      grant()
+      await vi.waitFor(() => expect(stopTrack).toHaveBeenCalled())
+      expect(start).not.toHaveBeenCalled()
+    })
   })
 
   it('an MP3 the decoder gives with its encoder delay and padding is trimmed to its length', async () => {

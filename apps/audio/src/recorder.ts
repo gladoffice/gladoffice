@@ -8,8 +8,16 @@ export interface Recording {
   stop(): Promise<Blob>
 }
 
-export async function startRecording(onLevel: (level: number) => void): Promise<Recording> {
+export async function startRecording(
+  onLevel: (level: number) => void,
+  signal?: AbortSignal,
+): Promise<Recording> {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+  // the editor closed while the browser asked: the microphone is released, nothing records
+  if (signal?.aborted) {
+    for (const track of stream.getTracks()) track.stop()
+    signal.throwIfAborted()
+  }
   const recorder = new MediaRecorder(stream)
   const chunks: Blob[] = []
   recorder.ondataavailable = (event) => {
