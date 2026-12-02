@@ -16,8 +16,8 @@ Restore in place on disk and the conversion of a package's ZIP file to its folde
 Related specs: [version-history.md](version-history.md) (the dialog this feature backs),
 [desktop.md](desktop.md), [gladdoc.md](gladdoc.md) (Folder form, Package folders),
 [gladsheet.md](gladsheet.md), the format pages [glad](../format/glad.md),
-[gladdoc](../format/gladdoc.md), [gladsheet](../format/gladsheet.md) and
-[gladmusic](../format/gladmusic.md).
+[gladdoc](../format/gladdoc.md), [gladsheet](../format/gladsheet.md),
+[gladaudio](../format/gladaudio.md) and [gladmusic](../format/gladmusic.md).
 
 ## Words
 
@@ -40,8 +40,11 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
 - **One repository.** When the folder is inside a git repository already (`.git` in it or
   in a folder above it, as git finds it), that repository is used and nothing in it is
   changed by turning on. Otherwise the folder becomes a new repository: `.git` in it, and a
-  `.gitattributes` with the lines the format pages give for `.glad`, `.gladdoc` and
-  `.gladsheet` folders, committed alone as the first version ("Start history").
+  `.gitattributes` with the lines the format pages give for `.glad`, `.gladdoc`,
+  `.gladsheet` and `.gladaudio` folders (`GITATTRIBUTES`, `src-tauri/src/git_gix.rs`; for
+  `.gladaudio` its sounds `binary`, `project.json` `text eol=lf`, `mimetype` `-text`:
+  gladaudio.md, Keeping a project in git), committed alone as the first version ("Start
+  history").
 - **Remembered.** The app keeps the folders turned on in `git-folders.json` in its config
   folder. A document is in a git folder when its path is in one of them; its repository is
   the one git finds from the document. A tab restored from the last session takes its file's
@@ -148,6 +151,9 @@ What changed, from the entries the save changed (`commitSummary`):
 - `.gladdoc`: the areas, in this order: `text` (`text/document.gdt`), `headers and footers`
   (another `text/` part), `comments`, `notes`, `styles`, `lists`, `pictures` (`media/`),
   `settings` (anything else).
+- `.gladaudio`: no detail in Alpha (`Save: interview.gladaudio`). Naming the tracks a save
+  changed (`tracks Voice, Music`) needs the version before's `project.json`, which the
+  commit does not read today; it comes with that read.
 - At most three names, then `and N more`. A single-file format has no detail.
 
 ### Save with note
@@ -245,7 +251,7 @@ The dialog of version-history.md, with its versions read from git:
 
 - A document folder opens from the desktop app's File › Open folder…, a dropped folder and
   Recent files, as today (gladdoc.md, Folder form), on every system.
-- **macOS** registers `.glad`, `.gladdoc` and `.gladsheet` as document bundles: each type's
+- **macOS** registers `.glad`, `.gladdoc`, `.gladsheet` and `.gladaudio` as document bundles: each type's
   exported declaration conforms to `com.apple.package` (`src-tauri/Info.plist`, which Tauri
   merges into the app's), so Finder shows such a folder as one document. A double-click opens
   one through the file associations (owner answer 6; desktop.md, File associations): the
@@ -338,7 +344,7 @@ editor without its own read-only state made inert, and a cut note not editable.
 4. The large-file warning stays at 50 MiB.
 5. Each document converts to its folder on its own save; a folder is never converted at once
    (Beta, with the conversion itself).
-6. File associations for `.glad`, `.gladdoc` and `.gladsheet` (double-click opening on every
+6. File associations for `.glad`, `.gladdoc`, `.gladsheet` and `.gladaudio` (double-click opening on every
    system) come with the desktop build of Alpha (A7, TODO.md), not in this change.
 7. An outside agent's edit is its own `AI:` version at once (AI edits, above).
 8. Alpha only adds to and reads history; Restore in place and the conversion are Beta

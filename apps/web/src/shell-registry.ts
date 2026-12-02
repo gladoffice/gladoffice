@@ -280,9 +280,10 @@ export const kindRegistry = {
     feature: 'svg',
   },
   // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC is decoded by
-  // the browser but not written back, Opus is (the Ogg Opus type)
+  // the browser but not written back, Opus is (the Ogg Opus type); .gladaudio is the
+  // editor's own project, a file or a folder (docs/format/gladaudio.md)
   audio: {
-    extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus'],
+    extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus', 'gladaudio'],
     typical: 3,
     saves: 'wav',
     openOnly: ['aac'],
@@ -299,6 +300,7 @@ export const kindRegistry = {
       'audio/x-flac',
       'audio/ogg',
       'audio/opus',
+      'application/vnd.gladoffice.audio+zip',
     ],
   },
   // the viewers (docs/spec/viewers.md, Kinds), never on a Home card, in the Other viewers

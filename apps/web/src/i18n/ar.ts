@@ -623,6 +623,9 @@ export default {
   saveFormat_gladsheet: 'جدول بيانات GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'مجلد جدول بيانات GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'مجلد تصميم GladOffice (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
   saveFormat_lottie: 'رسوم Lottie المتحركة (.json)',
   saveFormat_dotlottie: 'رسوم dotLottie المتحركة (.lottie)',
   saveFormat_svg_optimized: 'SVG محسّن (.svg)',

@@ -7,6 +7,7 @@
  */
 import {
   type AudioDoc,
+  keepSourceMedia,
   mix,
   remap,
   resample,
@@ -35,6 +36,9 @@ import type { Recording } from './recorder'
 
 // the effect runner and its Worker load with the first effect, not at Audio's opening
 const effectRun = () => import('./effect-run')
+
+/** a video chosen in Import: its sound is kept as decoded, never the video */
+const VIDEO = /\.(?:mp4|m4v|mov|webm)$/i
 
 /** what the speech dialog hands back (`@gladoffice/tts-ui`'s SpeechDialogResult) */
 interface SpeechMade {
@@ -408,10 +412,22 @@ export class AudioController {
           bytes = new Uint8Array(await file.arrayBuffer())
           const decoded = await decodeAudio(bytes, { signal })
           signal.throwIfAborted()
-          return remap(
+          const channels = remap(
             resample(decoded.channels, decoded.sampleRate, this.rate),
             this.doc.channelCount,
           )
+          // a project keeps the file's own bytes (docs/format/gladaudio.md, Media); a
+          // project's mix and a video's sound are written as render sources
+          const name = (file as File).name ?? ''
+          if (!decoded.mixed && !VIDEO.test(name))
+            keepSourceMedia(channels, {
+              bytes,
+              rate: decoded.sampleRate,
+              channels: decoded.channels.length,
+              frames: decoded.channels[0]?.length ?? 0,
+              ...(name ? { name } : { origin: 'recording' }),
+            })
+          return channels
         },
         cancellable,
       )

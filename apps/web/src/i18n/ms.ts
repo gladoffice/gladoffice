@@ -638,6 +638,9 @@ export default {
   saveFormat_gladsheet: 'Hamparan GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Folder hamparan GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Folder reka bentuk GladOffice (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
   saveFormat_lottie: 'Animasi Lottie (.json)',
   saveFormat_dotlottie: 'Animasi dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG dioptimumkan (.svg)',

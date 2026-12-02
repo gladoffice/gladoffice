@@ -518,9 +518,10 @@ Malformed files).
   **Save As** lists "GladOffice Audio Project (.gladaudio)" and, where the browser or the
   desktop app writes folders, "GladOffice Audio Project Folder (.gladaudio)" beside the sound
   formats; a project save leaves nothing out, so it carries neither the muted-tracks notice
-  nor the labels notice. **Save As** WAV, FLAC, MP3, M4A or Ogg from a project writes the mix,
-  a copy (the tab stays the project), with the project's `meta` as its tags. **Export label
-  ranges** works on a project as on a sound.
+  nor the labels notice. From an opened sound file it is a copy, as every Save As in another
+  format is in Audio (the tab stays the sound file). **Save As** WAV, FLAC, MP3, M4A or Ogg
+  from a project writes the mix, a copy (the tab stays the project), with the project's
+  `meta` as its tags. **Export label ranges** works on a project as on a sound.
 - **Import audio and Join** take a `.gladaudio` as its mix (one source of `origin: "render"`).
 - **Home and the shell.** The Audio card opens and saves `.gladaudio` (`shell-registry.ts`:
   the audio kind's extensions and media types), the PWA file handlers name it, and a dropped or

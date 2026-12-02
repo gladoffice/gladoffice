@@ -16,6 +16,7 @@ import {
   type Label,
 } from '@gladoffice/audio-core'
 import { untilAborted } from '@gladoffice/platform/worker-task'
+import { isGladaudioPackage } from '@gladoffice/platform/zip-head'
 
 interface Decoded {
   channels: Channels
@@ -29,6 +30,8 @@ interface Decoded {
   codec?: string
   /** a WAV's cue points (docs/spec/audio.md, Labels) */
   labels?: Label[]
+  /** the mix of a `.gladaudio` project, not a file's own samples (a render source) */
+  mixed?: true
 }
 
 /** the offset of a WAV's first chunk named `id`, if it has one */
@@ -80,6 +83,13 @@ export async function decodeAudio(
   bytes: Uint8Array,
   { signal, decoding }: { signal?: AbortSignal; decoding?: () => Promise<void> } = {},
 ): Promise<Decoded> {
+  // a project imported or joined: its mix (docs/spec/audio.md, Project file); its reader
+  // loads only then
+  if (isGladaudioPackage(bytes)) {
+    await decoding?.()
+    const { projectMix } = await import('./project')
+    return { ...(await projectMix(bytes, signal)), mixed: true }
+  }
   if (isWav(bytes)) {
     try {
       const wav = readWav(bytes)

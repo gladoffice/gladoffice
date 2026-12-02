@@ -643,6 +643,9 @@ export default {
   saveFormat_gladsheet: 'Foglio di calcolo GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Cartella di un foglio di calcolo GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Cartella di un design GladOffice (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
   saveFormat_lottie: 'Animazione Lottie (.json)',
   saveFormat_dotlottie: 'Animazione dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG ottimizzato (.svg)',

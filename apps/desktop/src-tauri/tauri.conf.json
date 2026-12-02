@@ -219,6 +219,14 @@
         "rank": "Owner"
       },
       {
+        "ext": ["gladaudio"],
+        "name": "GladOffice audio project",
+        "mimeType": "application/vnd.gladoffice.audio+zip",
+        "contentTypes": ["com.gladoffice.gladaudio", "com.gladoffice.gladaudio.zip"],
+        "role": "Editor",
+        "rank": "Owner"
+      },
+      {
         "ext": ["md", "markdown"],
         "name": "Markdown",
         "mimeType": "text/markdown",

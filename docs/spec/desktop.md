@@ -126,8 +126,8 @@ All of this already exists and is unchanged by the Alpha work:
   `openable_paths` / `openable_files` (`src-tauri/src/launch_files.rs`) and arrive as
   `open-files`, whether the app was running (the single instance's handler) or started for
   them (queued until the page asks, `get_launch_files`). Each entry is `{ path, folder }`:
-  an existing file, or a document folder (a folder named `*.glad`, `*.gladdoc` or
-  `*.gladsheet`, any case, holding a `mimetype` file as every folder form does, the path
+  an existing file, or a document folder (a folder named `*.glad`, `*.gladdoc`,
+  `*.gladsheet` or `*.gladaudio`, any case, holding a `mimetype` file as every folder form does, the path
   without a trailing separator), which is granted as a folder and opens as the package
   folder it is (gladdoc.md, Folder form), as from File › Open folder…. Any other folder
   (one so named without a `mimetype` file too), a missing path and an option (`-…`) are
@@ -135,14 +135,14 @@ All of this already exists and is unchanged by the Alpha work:
   open says why and the others still open.
 - **File associations** (format audit A7; owner answer 6 in git-folder.md) for every
   format the shell opens (`bundle.fileAssociations`: Word, Excel, PowerPoint, OpenDocument,
-  RTF, CSV/TSV, PDF, `.glad`, `.gladdoc`, `.gladsheet`, Markdown, text, `.gladmusic`,
-  MusicXML, MIDI, ABC), in two groups:
-  - **GladOffice's own formats** (`.glad`, `.gladdoc`, `.gladsheet`, `.gladmusic`) are
-    GladOffice's: `rank: "Owner"`; the three package formats also name their exported
-    types (`contentTypes`, which macOS reads in place of the extension), two each, declared
-    in `src-tauri/Info.plist`: the folder form (`com.gladoffice.glad`, `…gladdoc`,
-    `…gladsheet`, packages) and the ZIP form (`com.gladoffice.glad.zip`, `…gladdoc.zip`,
-    `…gladsheet.zip`, conforming to `public.zip-archive` and `public.data`, same extension
+  RTF, CSV/TSV, PDF, `.glad`, `.gladdoc`, `.gladsheet`, `.gladaudio`, Markdown, text,
+  `.gladmusic`, MusicXML, MIDI, ABC), in two groups:
+  - **GladOffice's own formats** (`.glad`, `.gladdoc`, `.gladsheet`, `.gladaudio`,
+    `.gladmusic`) are GladOffice's: `rank: "Owner"`; the four package formats also name their
+    exported types (`contentTypes`, which macOS reads in place of the extension), two each,
+    declared in `src-tauri/Info.plist`: the folder form (`com.gladoffice.glad`, `…gladdoc`,
+    `…gladsheet`, `…gladaudio`, packages) and the ZIP form (`com.gladoffice.glad.zip`,
+    `…gladdoc.zip`, `…gladsheet.zip`, `…gladaudio.zip`, conforming to `public.zip-archive` and `public.data`, same extension
     and MIME type), so on macOS a double-click opens either form. Their MIME types (each format's `mimetype` entry, or for `.gladmusic`
     `application/vnd.gladoffice.music+json`) are defined in
     `src-tauri/resources/gladoffice.xml`, which the `.deb` installs: the ZIP forms by their
@@ -599,7 +599,7 @@ nothing more`.
 File associations (format audit A7; `node --test
 apps/desktop/scripts/file-associations.test.mjs`): `GladOffice owns its own formats and
 names the package types macOS declares`, `every other format registers GladOffice only as
-an alternate handler`, `the Windows installer hook keeps the earlier default for every
+an alternate handler`, `GladOffice owns .gladaudio, both forms`, `the Windows installer hook keeps the earlier default for every
 format GladOffice did not invent`, `the Linux MIME definitions cover every GladOffice
 format the desktop file names`.
 

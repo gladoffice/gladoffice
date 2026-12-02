@@ -622,6 +622,9 @@ export default {
   saveFormat_gladsheet: 'สเปรดชีต GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'โฟลเดอร์สเปรดชีต GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'โฟลเดอร์ดีไซน์ GladOffice (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
   saveFormat_lottie: 'ภาพเคลื่อนไหว Lottie (.json)',
   saveFormat_dotlottie: 'ภาพเคลื่อนไหว dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG แบบลดขนาดไฟล์ (.svg)',

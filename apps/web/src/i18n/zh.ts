@@ -596,6 +596,9 @@ export default {
   saveFormat_gladsheet: 'GladOffice工作簿(.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice工作簿文件夹(.gladsheet)',
   saveFormat_glad_folder: 'GladOffice设计文件夹(.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
   saveFormat_lottie: 'Lottie动画(.json)',
   saveFormat_dotlottie: 'dotLottie动画(.lottie)',
   saveFormat_svg_optimized: '优化版SVG(.svg)',

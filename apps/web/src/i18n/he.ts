@@ -613,6 +613,9 @@ export default {
   saveFormat_gladsheet: 'גיליון אלקטרוני GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'תיקיית גיליון אלקטרוני GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'תיקיית עיצוב של GladOffice (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
   saveFormat_lottie: 'אנימציית Lottie (.json)',
   saveFormat_dotlottie: 'אנימציית dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG ממוטב (.svg)',

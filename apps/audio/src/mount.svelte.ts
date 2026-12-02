@@ -6,7 +6,9 @@
 import { mount, unmount } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 import type { Zippable } from 'fflate'
-import { AudioDoc, mix } from '@gladoffice/audio-core'
+import { AudioDoc, keepSourceMedia, mix } from '@gladoffice/audio-core'
+import type { ProjectInfo } from '@gladoffice/audio-core/project'
+import { isGladaudioPackage } from '@gladoffice/platform/zip-head'
 import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
@@ -19,6 +21,7 @@ import {
   encode,
   FORMATS,
   formatOf,
+  isProjectFormat,
   WRITES,
   type FormatId,
 } from './formats'
@@ -60,26 +63,29 @@ export async function mountEditor(
   let doc: AudioDoc
   let bits: 16 | 24 = 16
   let codec: string | undefined
-  if (original) {
-    const file = original
+  // a project's own fields (docs/spec/audio.md, Project file); absent for a sound file
+  let info: ProjectInfo | undefined
+
+  /**
+   * The opened file decoded, with the step "Decoding…" and Cancel in front of the shell's
+   * loading screen once the browser's decoder starts (shell.md, Opening).
+   */
+  async function opening<T>(
+    file: OfficeFile,
+    work: (signal: AbortSignal, decoding: () => Promise<void>) => Promise<T>,
+  ): Promise<T> {
     const abort = new AbortController()
     let closeOpening: (() => void) | undefined
-    let decoded
     try {
-      decoded = await decodeAudio(file.bytes, {
-        signal: abort.signal,
-        // the browser's decoder is about to start: its step and Cancel, in front of the
-        // shell's loading screen
-        decoding: async () => {
-          closeOpening = showOpening(
-            container,
-            text(strings, lang, 'decoding'),
-            text(strings, lang, 'cancel'),
-            () => abort.abort(),
-          )
-          context.onOpeningProgress?.(true)
-          await nextPaint()
-        },
+      return await work(abort.signal, async () => {
+        closeOpening ??= showOpening(
+          container,
+          text(strings, lang, 'decoding'),
+          text(strings, lang, 'cancel'),
+          () => abort.abort(),
+        )
+        context.onOpeningProgress?.(true)
+        await nextPaint()
       })
     } catch (error) {
       // the tab's failure panel says so, with Try again (shell.md, Opening)
@@ -88,6 +94,7 @@ export async function mountEditor(
           text(strings, lang, 'openCancelled', { name: file.name }),
           'AbortError',
         )
+      // a project of a newer major: the shell's newer-file panel finds it as the cause
       throw new Error(text(strings, lang, decodeFailure(file.bytes), { name: file.name }), {
         cause: error,
       })
@@ -97,8 +104,32 @@ export async function mountEditor(
         context.onOpeningProgress?.(false)
       }
     }
+  }
+
+  if (original && isGladaudioPackage(original.bytes)) {
+    // the project with its tracks, clips and labels; its reader loads only now
+    const bytes = original.bytes
+    const opened = await opening(original, async (signal, decoding) =>
+      (await import('./project')).openProject(bytes, { signal, decoding }),
+    )
+    doc = opened.doc
+    info = opened.info
+    bits = info.bits
+  } else if (original) {
+    const file = original
+    const decoded = await opening(file, (signal, decoding) =>
+      decodeAudio(file.bytes, { signal, decoding }),
+    )
     bits = decoded.bits
     codec = decoded.codec
+    // a project saved from this tab keeps the file's own bytes (docs/format/gladaudio.md, Media)
+    keepSourceMedia(decoded.channels, {
+      bytes: file.bytes,
+      rate: decoded.sampleRate,
+      channels: decoded.channels.length,
+      frames: decoded.channels[0]?.length ?? 0,
+      name: file.name,
+    })
     doc = AudioDoc.fromChannels(decoded.channels, decoded.sampleRate, base(original.name))
     if (decoded.labels)
       doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, decoded.labels)
@@ -108,7 +139,7 @@ export async function mountEditor(
   const formats = await availableFormats(doc.sampleRate, doc.channelCount, bits)
   // a file in a format this browser does not write saves as WAV beside the original
   let name = original?.name ?? 'Untitled.wav'
-  let format: FormatId = formatOf(name, formats, bits) ?? 'wav'
+  let format: FormatId = formatOf(name, formats, bits, original?.form) ?? 'wav'
   let converted = Boolean(original && !formatOf(name, formats, bits))
   const openedAs = name
   if (converted) name = `${base(name)}.wav`
@@ -185,6 +216,11 @@ export async function mountEditor(
   const app = mount(AudioEditor, { target: container, props })
   context.onTitle(name)
   if (converted) context.onDirty(true)
+  // a project of a newer minor: read-only until Save As, with the shell's newer-minor strip
+  if (info?.newer) {
+    context.onSaveAsFirst?.()
+    context.onImportReport?.({ compat: [], items: [], newer: info.newer })
+  }
   // only for a shell-minted mount session; the surface loads with the first agent call
   const agent = context.agentSessionId
     ? createLazyAudioAgentSurface(
@@ -203,6 +239,29 @@ export async function mountEditor(
       () => controller.t('saving'),
       (signal, progress) => encode(id, mix(doc), doc.sampleRate, { signal, progress, kbps }),
     )
+
+  /**
+   * A save's bytes in `id`: the project (docs/spec/audio.md, Project file), else the mix, a
+   * WAV with the labels as cue points, with the project's tags; `quiet` (a recovery copy, the
+   * agent's export) shows no status.
+   */
+  async function bytesFor(id: FormatId, kbps: number | undefined, quiet: boolean) {
+    if (isProjectFormat(id)) {
+      const write = async () => (await import('./project')).saveProject(doc, info ?? { bits })
+      return quiet ? write() : controller.runTask(() => controller.t('saving'), write)
+    }
+    const sound = quiet
+      ? await encode(id, mix(doc), doc.sampleRate, { kbps })
+      : await encodeForSave(id, kbps)
+    // a WAV keeps the labels as cue points; another format cannot (docs/spec/audio.md, Labels)
+    const labelled =
+      (id === 'wav' || id === 'wav24') && doc.labels.length
+        ? (await import('@gladoffice/audio-core/wav-labels')).withWavLabels(sound, doc.labels)
+        : sound
+    return info?.meta
+      ? (await import('@gladoffice/audio-core/tags')).withTags(labelled, info.meta)
+      : labelled
+  }
 
   /** the bitrate chosen last in each lossy format: the next Save As preselects it */
   const bitrates: Partial<Record<FormatId, number>> = {}
@@ -258,7 +317,7 @@ export async function mountEditor(
     const chosen = formats.find((f) => f.id === id) as (typeof FORMATS)[number] | undefined
     if (!chosen) throw new Error(`Cannot export as ${id}`)
     // never a dialog for the agent: the last bitrate chosen, else the default
-    const bytes = await encode(chosen.id, mix(doc), doc.sampleRate, { kbps: bitrateOf(chosen.id) })
+    const bytes = await bytesFor(chosen.id, bitrateOf(chosen.id), true)
     return {
       id: original?.id ?? untitledId,
       name: chosen.extensions.includes(/\.([^.]+)$/.exec(name)?.[1]?.toLowerCase() ?? '')
@@ -286,6 +345,9 @@ export async function mountEditor(
           ? `${base(name)}.${chosen.extensions[0]}`
           : name
       if (original && !doc.dirty && !converted && !chosen) return original
+      // a newer project is never written over: a recovery copy is the file itself, a user's
+      // save is a Save As (onSaveAsFirst) and writes this version's project
+      if (original && info?.newer && options?.background) return original
       // Save As MP3 or Opus asks the bitrate; Save, a recovery copy and an AI's save take
       // the last one (docs/spec/agent-rpc.md, No editor dialog on an AI save)
       if (chosen && BITRATES[chosen.id] && !options?.background && !options?.agent) {
@@ -300,15 +362,9 @@ export async function mountEditor(
           ? given
           : bitrateOf(savingFormat)
       // a recovery copy is written quietly, with no status
-      const sound = options?.background
-        ? await encode(savingFormat, mix(doc), doc.sampleRate, { kbps })
-        : await encodeForSave(savingFormat, kbps)
-      // a WAV keeps the labels as cue points; another format cannot (docs/spec/audio.md, Labels)
+      const bytes = await bytesFor(savingFormat, kbps, !!options?.background)
       const wav = savingFormat === 'wav' || savingFormat === 'wav24'
-      const bytes =
-        wav && doc.labels.length
-          ? (await import('@gladoffice/audio-core/wav-labels')).withWavLabels(sound, doc.labels)
-          : sound
+      const project = isProjectFormat(savingFormat)
       const mimeType = FORMATS.find((f) => f.id === savingFormat)!.mimeType
       const file = {
         id: original?.id ?? untitledId,
@@ -317,8 +373,9 @@ export async function mountEditor(
         mimeType,
         lastModified: Date.now(),
       }
-      const notices = options?.background ? [] : leftOut()
-      if (!wav && doc.labels.length && !options?.background)
+      // a project keeps every track and label: nothing is left out (Project file)
+      const notices = options?.background || project ? [] : leftOut()
+      if (!wav && !project && doc.labels.length && !options?.background)
         notices.push(controller.t('labelsNotKept'))
       if (chosen && savingFormat === foreign)
         notices.unshift(
@@ -349,6 +406,11 @@ export async function mountEditor(
             format)
       converted = false
       foreign = undefined
+      // saved as this version's project: editable from now on, written in place
+      if (isProjectFormat(format)) {
+        const { newer: _newer, ...own } = info ?? { bits }
+        info = own
+      }
       doc.markSaved()
       props.unsaved = false
       props.title = name

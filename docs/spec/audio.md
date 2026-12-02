@@ -129,16 +129,19 @@ label and sound of the document, the sounds kept as the bytes they were imported
   stored `mimetype` at offset 30), never in the first open of a sound file. The sounds the
   clips play decode one at a time with the step "Decoding…" and Cancel, as a sound file
   does: WAV and FLAC with audio-core's readers, the rest with the browser's decoder. A
-  refused project shows "X is empty or damaged." with the reader's detail; a newer major the
+  refused project shows "X is empty or damaged." (the reader's detail in the error's
+  `cause`); a newer major the
   shell's newer-file panel; a newer minor opens and is read-only until Save As
   (`EditorContext.onSaveAsFirst`, and the shell's newer-minor strip through
   `onImportReport({ newer })`).
 - **Save and Save As.** Save on a project writes the project (`.gladaudio`, in its own form,
   file or folder). Save As lists "GladOffice Audio Project (.gladaudio)" and, where folders
   are written, "GladOffice Audio Project Folder (.gladaudio)" (`gladaudio`,
-  `gladaudio_folder`) after the sound formats, for a sound file too: Save As a project from a
-  sound file turns the tab into the project (its next Save writes the project). A project
-  save keeps every track and label, so it carries no muted-tracks or labels notice. Save As a
+  `gladaudio_folder`) after the sound formats, for a sound file too. Save As a project from an
+  opened sound file writes the project as a copy, as any Save As in another format does
+  (shell.md, Save as type: Audio keeps its document), and the tab stays that sound file; a new
+  document's Save As makes the tab the project. A project save keeps every track and label,
+  so it carries no muted-tracks or labels notice. Save As a
   sound format from a project writes the mix, a copy: the tab stays the project, as Save As in
   another format always does (Formats). The sounds the clips play are written as they came:
   an imported file's own bytes (`keepSourceMedia`, noted where Import, Join, a recording or

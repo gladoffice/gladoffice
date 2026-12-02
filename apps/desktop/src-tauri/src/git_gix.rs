@@ -44,6 +44,9 @@ pub const GITATTRIBUTES: &str = "\
 **/*.glad/kind -text
 **/*.gladdoc/** text=auto eol=lf
 **/*.gladsheet/** text=auto eol=lf
+**/*.gladaudio/media/** binary
+**/*.gladaudio/project.json text eol=lf
+**/*.gladaudio/mimetype -text
 ";
 
 pub struct Gix;
