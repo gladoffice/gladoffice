@@ -11,7 +11,7 @@ import {
   PICTURE_TYPES,
   mediumType,
   ofPictureType,
-} from '../../platform/src/picture-mediums.mjs'
+} from '@gladoffice/platform/picture-mediums.mjs'
 import { TEXT_SIDES, subjectSentence } from './picture-measure.mjs'
 import { assetName, forEachPictureSource } from './picture-sources.mjs'
 import { STYLE_PICTURE_NAME_RE } from './picture-library.mjs'

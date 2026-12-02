@@ -5,12 +5,8 @@ import type {
   PictureForm,
   PictureMedium,
   PictureType,
-} from '../../platform/src/picture-mediums.mjs'
-import {
-  PICTURE_TYPES,
-  mediumType,
-  ofPictureType,
-} from '../../platform/src/picture-mediums.mjs'
+} from '@gladoffice/platform/picture-mediums.mjs'
+import { PICTURE_TYPES, mediumType, ofPictureType } from '@gladoffice/platform/picture-mediums.mjs'
 
 export interface PictureUse {
   roles: Set<string>
