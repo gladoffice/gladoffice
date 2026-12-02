@@ -1285,11 +1285,16 @@ export async function planCellEditsToXlsx(
       sheetPlan.removals.length > 0 ||
       sheetPlan.orderChanged === true)
   const worksheetTouched = [...touchedEntries].some((path) => path.startsWith('xl/worksheets/'))
-  if ((worksheetTouched || sheetSetChanged) && (await pkg.has('xl/calcChain.xml'))) {
-    pkg.remove('xl/calcChain.xml')
+  // part names are case-insensitive (OPC): a producer may write xl/CalcChain.xml
+  const calcChainPath =
+    worksheetTouched || sheetSetChanged
+      ? (await pkg.paths()).find((path) => path.toLowerCase() === 'xl/calcchain.xml')
+      : undefined
+  if (calcChainPath !== undefined) {
+    pkg.remove(calcChainPath)
     const contentTypesPath = '[Content_Types].xml'
     const contentTypes = await pkg.readText(contentTypesPath)
-    const strippedTypes = removePartOverride(contentTypes, 'xl/calcChain.xml')
+    const strippedTypes = removePartOverride(contentTypes, calcChainPath)
     if (strippedTypes !== contentTypes) {
       pkg.write(contentTypesPath, strippedTypes)
       touchedEntries.add(contentTypesPath)
@@ -1302,7 +1307,7 @@ export async function planCellEditsToXlsx(
         rel.id &&
         !rel.external &&
         rel.type.endsWith('/calcChain') &&
-        resolveRelTarget(workbookPath, rel.target) === 'xl/calcChain.xml'
+        resolveRelTarget(workbookPath, rel.target).toLowerCase() === 'xl/calcchain.xml'
       ) {
         strippedRels = removeRelationshipById(strippedRels, rel.id)
       }

@@ -5,6 +5,7 @@
 import { unzipSync } from 'fflate'
 import type { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { applyBrowserPlan, browserEntrySource } from '../../src/web/archive-source'
+import { partCaseRenames, renameZipEntries } from '../../src/web/part-case'
 import { planWorkbookChanges } from '../../src/web/save-plan'
 import {
   workbookSaveRequestSchema,
@@ -50,6 +51,16 @@ export async function save(
   const source = await browserEntrySource(client, bytes)
   const plan = await planWorkbookChanges(source, session, request)
   return { saved: await applyBrowserPlan(client, bytes, plan), touched: plan.touchedEntries }
+}
+
+/** the package as the bridge opens it: entries spelled as their relationships spell them */
+export async function partCaseBytes(bytes: Uint8Array): Promise<Uint8Array> {
+  const entries = unzipSync(bytes)
+  const renames = await partCaseRenames(
+    Object.keys(entries),
+    async (names) => new Map(names.map((name) => [name, new TextDecoder().decode(entries[name])])),
+  )
+  return renames.size ? renameZipEntries(bytes, renames) : bytes
 }
 
 /** a package's parts by name; a producer's backslash separators read as the engine reads them */

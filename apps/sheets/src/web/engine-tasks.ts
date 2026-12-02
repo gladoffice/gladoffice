@@ -37,21 +37,27 @@ function archiveClient(context: EngineTaskContext) {
 }
 
 export const sheetsTasks = {
-  open(context: EngineTaskContext, bytes: Uint8Array, ...options: string[]) {
-    // The reader tolerates case drift, but both the save planner and Office repair
-    // require these names. Catch it before the user makes an edit.
-    for (const name of zipNames(bytes)) {
-      const path = name.replaceAll('\\', '/').replace(/^\/+/, '')
-      if (
-        /^xl\/(?:workbook\.xml|_rels\/workbook\.xml\.rels)$/i.test(path) &&
-        path !== path.toLowerCase()
-      ) {
-        throw new Error(
-          `The workbook part ${name} has unsupported letter case. Save a new XLSX copy in Excel or LibreOffice and open it here.`,
-        )
-      }
-    }
-    return context.call('open', bytes, ...options)
+  /**
+   * The workbook with each ZIP entry spelled as its relationship spells it (part-case.ts);
+   * null when no entry needed it. Only a package with a capital letter in an entry name
+   * (beyond `[Content_Types].xml` and `docProps/`) or without that exact content-types
+   * name is read.
+   */
+  async partCase(context: EngineTaskContext, bytes: Uint8Array): Promise<Uint8Array | null> {
+    const names = zipNames(bytes)
+    const mayDiffer =
+      !names.includes('[Content_Types].xml') ||
+      names.some((name) =>
+        /[A-Z]/.test(name.replace(/^\[Content_Types\]\.xml$/, '').replace(/^docProps\//, '')),
+      )
+    if (!mayDiffer) return null
+    const { partCaseRenames, renameZipEntries } = await import('./part-case')
+    const decoder = new TextDecoder()
+    const renames = await partCaseRenames(names, async (wanted) => {
+      const entries = await archiveClient(context).readEntries(bytes, wanted)
+      return new Map(entries.map((entry) => [entry.name, decoder.decode(entry.bytes)]))
+    })
+    return renames.size ? renameZipEntries(bytes, renames) : null
   },
   /**
    * A CSV, TSV or JSON file from its raw bytes: decoded (the charset rules of the text
