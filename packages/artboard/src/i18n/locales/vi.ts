@@ -3356,4 +3356,18 @@ export default {
   'Cross-hatch': 'Cross-hatch',
   Roughness: 'Roughness',
   'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  // ── missing codecs (English until translated)
+  'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
+    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
+  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
+    'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.',
+  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
+    'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.',
+  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
+  'Copy command': 'Copy command',
+  'Could not add {name}: this browser cannot play its video.':
+    'Could not add {name}: this browser cannot play its video.',
+  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
+    'Could not add {name}: GladOffice cannot play its video on this computer yet.',
 } satisfies Record<keyof typeof en, string>

@@ -104,6 +104,14 @@ editor imports and exports captions through the same functions. `writeAss` write
 karaoke tag per word when a cue has `words`, and `wordsToCues` groups speech's word times
 into cues (docs/spec/tts.md, 5). Pure, no DOM.
 
+## Linux desktop media
+
+`./desktop-media` (`linuxMediaHelp`, `distroFamily`, `GSTREAMER_INSTALL`): in the Linux
+desktop app, the command that installs the GStreamer plugins for MP4 and H.264 clips, by the
+distribution the app's `linux_distro` command reads from os-release; null in a browser, on
+Windows and in the mobile app, so notices keep their browser wording (docs/spec/desktop.md,
+Linux media).
+
 `./agent-attachment` is the one copy every editor's agent uses for a file the user
 attached to a message (docs/spec/workspace-agent-host.md, Run attachments):
 `runAttachmentId` resolves `attachment:<index>` or `attachment:<id>`, `readRunAttachment`

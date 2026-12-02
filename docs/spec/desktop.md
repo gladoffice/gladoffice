@@ -72,7 +72,8 @@ require-corp` (`app.security.headers`), as `_headers` does on the web; the pictu
   as a secure context, but never makes its custom scheme cross-origin isolated (measured
   2026-11-10, WebKitGTK 2.52). So the app sets JavaScriptCore's
   `JSC_useSharedArrayBuffer=1` in its environment before the webview starts
-  (`LINUX_WEBVIEW_ENV` in `src-tauri/src/lib.rs`), and the converter asks for shared memory,
+  (`LINUX_WEBVIEW_ENV` in `src-tauri/src/linux_webview.rs`, with the video sink setting of
+  [Linux media](#linux-media)), and the converter asks for shared memory,
   not for isolation (`sharedMemory` in `packages/office-convert`). The cost: without
   isolation a page that shares the web process could time memory reads with
   `SharedArrayBuffer`; the app loads only its own files and our sites, and third-party
@@ -83,6 +84,85 @@ require-corp` (`app.security.headers`), as `_headers` does on the web; the pictu
   the converter by accident. On the build machine the package is
   `../convert-release-2026-11-13/convert`; CI downloads it from the release asset pinned
   in `apps/desktop/converter.json` ([Release workflow](#release-workflow)).
+
+## Linux media
+
+On Linux the webview (WebKitGTK) encodes and decodes video and sound through the system's
+GStreamer; no encoder is bundled (design-animation.md, Encoding). Owner decision, 2026-12-02:
+stay on Tauri and close the gaps with packaging, notices and fallbacks.
+
+**Evidence** (real-engine probe, 2026-12-02, `../tmp/webkitgtk-probe/RESULTS.md`): Ubuntu
+26.04, libwebkit2gtk-4.1-0 2.52.6 (what Tauri 2 / wry 0.57 links), GStreamer 1.28.2, Intel
+Iris Xe with no VA-API driver.
+
+| GStreamer packages                                               | H.264 encode | AAC encode                          | H.264 decode | the app's MP4 export                                                   |
+| ---------------------------------------------------------------- | ------------ | ----------------------------------- | ------------ | ---------------------------------------------------------------------- |
+| stock desktop: plugins-base, -good (+ -extra via gnome-snapshot) | no           | no                                  | no           | WebM (VP9 + Opus); an H.264 clip cannot be imported, its sound is lost |
+| + gstreamer1.0-plugins-bad                                       | openh264enc  | voaacenc                            | openh264dec  | MP4, H.264 + AAC                                                       |
+| + gstreamer1.0-libav only                                        | no           | no (WebKit never picks `avenc_aac`) | avdec_h264   | WebM                                                                   |
+| + bad, ugly, libav                                               | x264enc      | voaacenc                            | avdec_h264   | MP4, H.264 + AAC                                                       |
+
+libwebkit2gtk-4.1-0 depends on plugins-base and -good only; plugins-bad, -ugly and -libav
+are Suggests (Recommends of ubuntu-restricted-addons, the installer's "third-party
+software" box). AV1 is no fallback: stock Ubuntu has no AV1 element at all, libaom's
+`av1enc` (plugins-bad) encodes at about 1/8 of H.264's speed, and WebKitGTK 2.52.6 neither
+decodes AV1 with WebCodecs nor plays its own AV1 MP4. `VideoEncoder.isConfigSupported`
+answered right on its first call with every package set (the `canPlayType` wake-up of
+2026-11-13 is no longer needed there and stays, harmless). `OffscreenCanvas.convertToBlob`
+asked for `image/webp` returns a PNG. Drawing a `<video>` decoded by `avdec_h264` or
+`vp8dec` to a canvas (and `new VideoFrame(video)`) gives transparent black: in the app, clip
+posters and timeline thumbnails came out solid black.
+
+What the app does:
+
+- **The .deb recommends `gstreamer1.0-plugins-bad`** (`bundle.linux.deb.recommends` in
+  `tauri.conf.json`). A Recommends, not a Depends: apt installs it by default, yet a user
+  who declines it (or a minimal system that installs no Recommends) still gets an app that
+  opens documents and exports WebM. The H.264 and AAC elements it brings (openh264, vo-aacenc)
+  are what the app needs; plugins-ugly and libav are not required. No RPM is built; were
+  one added, Tauri's `bundle.linux.rpm.recommends` takes the Fedora names below.
+- **The webview's environment** sets `WEBKIT_GST_DMABUF_SINK_DISABLED=1` next to
+  `JSC_useSharedArrayBuffer=1`, before the webview starts and only when the user has not set
+  it (`LINUX_WEBVIEW_ENV`, `src-tauri/src/linux_webview.rs`): without the DMA-buffer video
+  sink `drawImage(video)` draws the picture (poster mean RGB sum 381 instead of 0). The MP4
+  export decodes clips with WebCodecs and is unaffected.
+- **Notices name the install command.** In the Linux desktop app only (the desktop app, its
+  shell or an editor frame, with a Linux user agent: `linuxMediaHelp` in
+  `@gladoffice/platform/desktop-media`), a video export whose notice comes from missing
+  codecs (MP4 written as WebM, Opus sound in an MP4, no sound, a clip shown as its poster, a
+  sound left out) says "GladOffice cannot write MP4 on this computer yet" where a browser says
+  "This browser cannot write MP4", and ends with "To add MP4 (H.264 and AAC), run `<command>`
+  in a terminal, then restart GladOffice." with a **Copy command** button on the toast. A
+  video file that cannot be played is refused with "Could not add `<name>`: GladOffice
+  cannot play its video on this computer yet." and the same advice (a browser: "…this
+  browser cannot play its video."). The command follows os-release's `ID` and `ID_LIKE`,
+  read by the app's `linux_distro` command:
+
+  | family (`ID`/`ID_LIKE`)           | command                                                                   | checked                                                                                                                                                                                                                                                               |
+  | --------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | debian, ubuntu (Mint, Pop!_OS, …) | `sudo apt install gstreamer1.0-plugins-bad`                               | measured                                                                                                                                                                                                                                                              |
+  | fedora, rhel, centos              | `sudo dnf install gstreamer1-plugins-bad-free gstreamer1-plugin-openh264` | package lists only: openh264enc/dec come from Fedora's Cisco openh264 repository (enabled by default); Fedora ships no voaacenc, and whether WebKit takes bad-free's `fdkaacenc` for AAC is unverified (RPM Fusion's `gstreamer1-plugins-bad-freeworld` has voaacenc) |
+  | arch                              | `sudo pacman -S gst-plugins-bad`                                          | package lists only                                                                                                                                                                                                                                                    |
+  | suse, opensuse-*                  | `sudo zypper install gstreamer-plugins-bad`                               | package lists only; openSUSE's H.264 elements may need its openh264 repository                                                                                                                                                                                        |
+  | anything else                     | "install your distribution's GStreamer "bad" plugins"                     |                                                                                                                                                                                                                                                                       |
+
+  Browsers keep their wording. An older app without `linux_distro` gets the generic advice.
+
+- **A clip's sound that cannot be decoded is named** in the export notice ("Some sounds
+  could not be read and are left out: …"; video.md, 4), not dropped silently: a clip whose
+  container has a sound track that the browser cannot decode is listed, a clip without
+  sound is not.
+
+Acceptance: (`apps/desktop/src-tauri`, `cargo test`) `the_linux_webview_gets_shared_memory_and_a_drawable_video_sink`,
+`reads_the_distribution_ids_from_os_release`; (`apps/desktop/scripts/release-assets.test.mjs`)
+`the .deb recommends GStreamer's bad plugins for MP4 and H.264 clips`;
+(`packages/platform/tests/desktop-media.test.ts`) `names the install command for the
+distribution family`, `helps only in the Linux desktop app`, `gives the generic advice for an
+unknown distribution or an app without the command`; (`packages/artboard`)
+`the Linux desktop app names the command that installs MP4 when MP4 falls back to WebM`,
+`a browser keeps its wording when MP4 falls back to WebM`, `advice follows only notes that
+missing codecs cause`, `the Linux desktop app adds the install command, with Copy command`,
+`names a clip whose sound track cannot be decoded, not a clip without sound`.
 
 ## Web-only features
 

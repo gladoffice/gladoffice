@@ -32,6 +32,7 @@ import { planAudio, type PlannedSound } from './audio-plan'
 import { RATE, framesIn, sourceKey, type AudioJob } from './audio-mix'
 import { readSources, type Decoded } from './audio-read'
 import { dataUrlBytes } from '../../sound/sounds'
+import { probeMedia } from '../../media/probe'
 import { captionMeasurer, captionPicture, captionSpans } from './captions'
 import type { ExportChoice } from './animated-image'
 import { filmJob } from './look'
@@ -62,6 +63,7 @@ interface VideoExportOptions {
  * (recorded in real time), `morph` (played as a fade), `poster` (a clip showed its poster),
  * `no-sound` (the browser could not write the sound), `gif-no-sound` (a GIF of a document
  * with sound), `image-no-sound` (an APNG or animated WebP of a document with sound), `sound-skipped` (sounds that could not be read, listed in `skipped`),
+ * `opus-sound` (an MP4 whose sound is Opus: the browser encodes no AAC),
  * `simplified` (effects and transitions turning in 3-D, drawn flat, listed in `simplified`),
  * `artwork-still` (an animated picture from another app is drawn still), `living-still` (a
  * living picture is drawn still: no WebGL in the worker or on the page).
@@ -75,6 +77,7 @@ type VideoNote =
   | 'gif-no-sound'
   | 'image-no-sound'
   | 'sound-skipped'
+  | 'opus-sound'
   | 'simplified'
   | 'artwork-still'
   | 'living-still'
@@ -133,6 +136,8 @@ async function audioJob(
     sfx: (id, rate) => renderSfx(id, rate),
     synth: async (s, rate) =>
       (await import('@gladoffice/audio-core/sound-clip')).renderSynthClip(s, rate),
+    // a clip whose sound track the browser cannot decode is named in the notice
+    hasSound: async (src) => (await probeMedia(src))?.audio ?? false,
   })
   const playing = sounds.filter((s) => sources.has(sourceKey(s)))
   if (!playing.length) return { job: null, skipped }
@@ -203,6 +208,9 @@ export async function exportVideo(
     else if (codec) {
       ;({ job: audio, skipped } = await audioJob(sounds, plan, codec, loudnessTarget(doc)))
       if (skipped.length) notes.add('sound-skipped')
+      // MP4 sound is AAC where the browser encodes it (docs/spec/video.md, 4)
+      if (audio && choice.kind === 'webcodecs' && choice.container === 'mp4' && codec !== 'aac')
+        notes.add('opus-sound')
     }
   }
   if (hooks.signal?.aborted) throw abortError()

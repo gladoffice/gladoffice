@@ -271,6 +271,7 @@
     "linux": {
       "deb": {
         "depends": ["debconf (>= 0.5) | debconf-2.0"],
+        "recommends": ["gstreamer1.0-plugins-bad"],
         "desktopTemplate": "./gladoffice.desktop",
         "files": {
           "/usr/share/mime/packages/gladoffice.xml": "./resources/gladoffice.xml",

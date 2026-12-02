@@ -6,8 +6,8 @@
   import { CHART_TYPE_UI } from '../../chart/types-ui'
   import type { ChartType, FormControlElement, MediaElement } from '../../types'
   import { mediaAccept } from '../../media/media'
-  import { mediaFromFile } from '../../media/import'
-  import { toast } from '../overlays.svelte'
+  import { mediaFromFile, mediaTypeOf } from '../../media/import'
+  import { refuseMedia } from '../../media/codec-help'
   import type { LineElement } from '../../types'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -138,7 +138,7 @@
   const addMedia = async (file: File) => {
     const el = await mediaFromFile(file, editor.doc.width).catch(() => null)
     if (el) insertElements([el])
-    else toast(t('Could not import {name}', { name: file.name }))
+    else void refuseMedia(file, mediaTypeOf(file)?.kind === 'video')
   }
 
   /** Insert › Embed: the checked code as an embed element (docs/spec/editors.md, Embeds) */

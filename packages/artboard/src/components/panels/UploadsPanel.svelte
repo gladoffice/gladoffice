@@ -4,6 +4,7 @@
   import type { MediaElement } from '../../types'
   import { mediaAccept } from '../../media/media'
   import { mediaFromFile, mediaTypeOf } from '../../media/import'
+  import { refuseMedia } from '../../media/codec-help'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { importImageFile, importLottieFile } from '../../export/images'
@@ -124,7 +125,7 @@
             media,
           })
         // a file the browser cannot read is a refusal, not an error: a plain toast
-        else toast(t('Could not import {name}', { name: file.name }))
+        else void refuseMedia(file, mediaTypeOf(file)?.kind === 'video')
         continue
       }
       const picture = file.type.startsWith('image/') || isSvgFile(file)

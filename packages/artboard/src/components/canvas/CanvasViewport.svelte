@@ -38,8 +38,8 @@
     typeInShape,
     withDefaultShape,
   } from '../actions'
-  import { errorToast } from '../overlays.svelte'
   import { mediaFromFile, mediaTypeOf } from '../../media/import'
+  import { refuseMedia } from '../../media/codec-help'
   import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
   import { clickedBox, drawnBox } from './drawShape'
@@ -783,7 +783,7 @@
     for (const file of dropped.filter((f) => mediaTypeOf(f) && f !== fill)) {
       const media = await mediaFromFile(file, editor.doc.width).catch(() => null)
       if (!media) {
-        errorToast(t('Could not import {name}', { name: file.name }))
+        void refuseMedia(file, isVideo(file))
         continue
       }
       // a video's sound goes on its Music lane (docs/spec/video.md, 3, One place for sound)
@@ -861,7 +861,7 @@
           const media = await mediaFromFile(clip, editor.doc.width).catch(() => null)
           if (media) {
             if (!editor.soundToLane?.(media)) insertElements([media])
-          } else errorToast(t('Could not import {name}', { name: clip.name }))
+          } else void refuseMedia(clip, mediaTypeOf(clip)?.kind === 'video')
           return
         }
         const lottie = clip && isJsonFile(clip) && !isPicture(clip)

@@ -46,7 +46,9 @@ it('a video the browser cannot read is refused with a plain toast', async () => 
   const file = new File(['not a video'], 'fake.mp4', { type: 'video/mp4' })
   Object.defineProperty(input, 'files', { value: [file], configurable: true })
   await fireEvent.change(input)
-  await vi.waitFor(() => expect(lastToast()?.text).toBe('Could not import fake.mp4'))
+  await vi.waitFor(() =>
+    expect(lastToast()?.text).toBe('Could not add fake.mp4: this browser cannot play its video.'),
+  )
   // a refusal, not an error: no "Copy error details"
   expect(lastToast()!.action).toBeUndefined()
   panel.unmount()

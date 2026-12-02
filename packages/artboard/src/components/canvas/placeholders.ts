@@ -6,6 +6,7 @@ import { t } from '../../i18n'
 import { errorToast } from '../overlays.svelte'
 import type { CanvasElement, ImageElement } from '../../types'
 import { mediaFromFile, mediaTypeOf } from '../../media/import'
+import { refuseMedia, UnplayableVideoError } from '../../media/codec-help'
 import { becomeVideo, isSlot, type VideoSource } from '../../media/slot'
 import { mediaAccept } from '../../media/media'
 import { libraryAssetText } from '../../media/artwork'
@@ -56,7 +57,7 @@ export function fillWithVideo(id: string, video: VideoSource): void {
 export async function fillImageFromFile(id: string, file: File | Blob): Promise<void> {
   if (file instanceof File && mediaTypeOf(file)?.kind === 'video') {
     const video = await mediaFromFile(file, editor.doc.width)
-    if (!video) throw new Error(`${file.name} is not a video this browser can read`)
+    if (!video) throw new UnplayableVideoError(file.name)
     return fillWithVideo(id, video)
   }
   if (await placeAssetFile(file, { placeholderId: id })) return
@@ -90,7 +91,9 @@ export async function fillPlaceholder(id: string, file: File): Promise<boolean> 
     await fillImageFromFile(id, file)
     return true
   } catch (error) {
-    errorToast(t('Could not import {name}', { name: file.name }), error)
+    // a clip that cannot be played says so, with the Linux desktop app's install advice
+    if (error instanceof UnplayableVideoError) void refuseMedia(file, true)
+    else errorToast(t('Could not import {name}', { name: file.name }), error)
     return false
   }
 }

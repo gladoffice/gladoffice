@@ -15,6 +15,7 @@
     "./newer-format": "./src/newer-format.ts",
     "./font-embed": "./src/font-embed.ts",
     "./desktop-fonts": "./src/desktop-fonts.ts",
+    "./desktop-media": "./src/desktop-media.ts",
     "./op-catalog": "./src/op-catalog.ts",
     "./agent-surface": "./src/agent-surface.ts",
     "./agent-attachment": "./src/agent-attachment.ts",

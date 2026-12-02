@@ -104,6 +104,28 @@ describe('readSources', () => {
     expect(sources.get('chime')![0]!.length).toBe(RATE / 10)
     expect(skipped).toEqual(['Broken'])
   })
+
+  it('names a clip whose sound track cannot be decoded, not a clip without sound', async () => {
+    const asked: string[] = []
+    const { skipped } = await readSources(
+      [
+        sound({ src: 'blob:silent', name: 'Silent clip', quiet: true }),
+        sound({ src: 'blob:h264-aac', name: 'Interview', quiet: true }),
+        sound({ src: 'blob:h264-aac', name: 'Interview', quiet: true, start: 900 }),
+      ],
+      {
+        decode: () => Promise.reject(new Error('EncodingError')),
+        sfx: () => new Float32Array(0),
+        hasSound: async (src) => {
+          asked.push(src)
+          return src === 'blob:h264-aac'
+        },
+      },
+    )
+    expect(skipped).toEqual(['Interview'])
+    // each file's container is read once
+    expect(asked).toEqual(['blob:silent', 'blob:h264-aac'])
+  })
 })
 
 describe('clips played faster', () => {

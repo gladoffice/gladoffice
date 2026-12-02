@@ -42,7 +42,10 @@
   import Segmented from '../ui/Segmented.svelte'
   import { ui } from '../uiState.svelte'
   import { templateMusicReady } from '../template-music-wait.svelte'
-  import { exportTiles, videoNotice, type Format } from './export-formats'
+  import { exportTiles, needsCodecHelp, videoNotice, type Format } from './export-formats'
+  import { linuxMediaHelp } from '@gladoffice/platform/desktop-media'
+  import { codecHelpAction } from '../../media/codec-help'
+  import { canEncodeWebpFrames } from '../../export/video/webp-probe'
   import ExportFooter from './ExportFooter.svelte'
   import ExportFormats from './ExportFormats.svelte'
   import { annotate } from '../../annotate/state.svelte'
@@ -127,19 +130,13 @@
   let gifFps = $state<'10' | '15'>('10')
   /** the animated image written: GIF, APNG or animated WebP (editors.md, Video and animated GIF export) */
   let imageFormat = $state<'gif' | 'apng' | 'webp'>('gif')
-  /** whether this browser writes WebP (Safari writes a PNG when asked for one); asked once */
-  let webpProbe: boolean | undefined
-  const canWriteWebp = () => {
-    if (webpProbe === undefined)
-      try {
-        const c = document.createElement('canvas')
-        c.width = c.height = 1
-        webpProbe = c.toDataURL('image/webp').startsWith('data:image/webp')
-      } catch {
-        webpProbe = false
-      }
-    return webpProbe
-  }
+  /**
+   * whether this browser writes the frames of an animated WebP: Safari and WebKitGTK's
+   * OffscreenCanvas write a PNG when asked for one (export/video/webp-probe.ts)
+   */
+  let webpOk = $state(false)
+  void canEncodeWebpFrames().then((ok) => (webpOk = ok))
+  const canWriteWebp = () => webpOk
   let perPage = $state<'3' | '5' | '8' | '10'>(String(PER_PAGE_MS / 1000) as '5')
   /** Sound (docs/spec/video.md, 4): null follows the document (on when it has any sound) */
   let soundChoice = $state<boolean | null>(null)
@@ -417,8 +414,12 @@
           await save(srt, `${name}.srt`)
         }
         if (saved) {
-          toast(videoNotice(out.notes, out.simplified, out.skipped, out.ext, container), {
-            duration: 8000,
+          // the Linux desktop app names what to install (docs/spec/desktop.md, Linux media)
+          const help = needsCodecHelp(out.notes, out.ext, container) ? await linuxMediaHelp() : null
+          const action = codecHelpAction(help)
+          toast(videoNotice(out.notes, out.simplified, out.skipped, out.ext, container, help), {
+            duration: help ? 15000 : 8000,
+            ...(action ? { action } : {}),
           })
           close()
           return
