@@ -14,7 +14,7 @@ export type FormatId =
   'wav' | 'wav24' | 'flac' | 'flac24' | 'mp3' | 'm4a' | 'ogg' | 'gladaudio' | 'gladaudio_folder'
 
 /** the editor's own project, a file or a folder (docs/spec/audio.md, Project file) */
-export const PROJECT_MIME = 'application/vnd.gladoffice.audio+zip'
+const PROJECT_MIME = 'application/vnd.gladoffice.audio+zip'
 export const isProjectFormat = (id: FormatId): boolean =>
   id === 'gladaudio' || id === 'gladaudio_folder'
 

@@ -7,6 +7,7 @@ import type { JsonSchema } from '@gladoffice/platform/op-catalog'
 import { EQ_BANDS } from './effects'
 import { LABEL_OPS } from './ops-labels'
 import { LAZY_EFFECTS, type LazyEffectSpec } from './ops-effects'
+import { COLOURS } from './project-fields'
 import { SOUND_OPS } from './ops-sound'
 
 const num = (description: string, minimum?: number, maximum?: number): JsonSchema => ({
@@ -260,7 +261,7 @@ const BASE_OPS = {
       ducking: DUCKING,
       colour: {
         type: 'string',
-        enum: ['teal', 'blue', 'violet', 'pink', 'red', 'orange', 'yellow', 'green', 'grey'],
+        enum: [...COLOURS],
         description: "the track's colour in the editor",
       },
     },

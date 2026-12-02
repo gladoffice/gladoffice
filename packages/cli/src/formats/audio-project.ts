@@ -26,7 +26,7 @@ import { BROWSER_INSTALL_HINT, CliError, EXIT, unavailable } from '../result'
 import type { PackageForm } from '../sniff'
 import { findBrowser } from './diagrams'
 
-export interface OpenedProject {
+interface OpenedProject {
   doc: AudioDoc
   info: ProjectInfo
   form: PackageForm

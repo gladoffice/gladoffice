@@ -53,8 +53,7 @@ export const FADE_FIELDS = ['length', 'curve'] as const
 export const DUCKING_FIELDS = ['amount', 'attack', 'release'] as const
 export const LABEL_FIELDS = ['id', 'at', 'end', 'text'] as const
 
-/** the growing lists (docs/format/README.md, Names from a growing list): what this version knows */
-export const ORIGINS = ['import', 'recording', 'render'] as const
+/** a track's colours this version knows (a growing list: docs/format/README.md) */
 export const COLOURS = [
   'teal',
   'blue',
@@ -66,7 +65,6 @@ export const COLOURS = [
   'green',
   'grey',
 ] as const
-export const CURVES = ['linear', 'equalPower', 's'] as const
 
 /** a name of a growing list: a letter or digit, then up to 99 letters, digits, `.`, `_`, `:` or `-` */
 export const GROWING_NAME = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/
