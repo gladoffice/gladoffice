@@ -799,17 +799,24 @@ design width, centred, no offset). No script, no `clip-path: path()` in px. The 
 is the pictures' and plain shapes' size (a drawn `path` shape is not a tile and keeps its
 size, as in the editor); a hive of other cells only takes it from the pitch between its
 first two cells' centres. A cell that is neither moves half a row down by its margins, never
-by a `translate` (which would move it by its own height). A hidden cell has no node: an
+by a `translate` (which would move it by its own height), and keeps its designed proportions
+(`aspect-ratio` width/height; a text's height follows its lines). On desktop the grid spans
+the whole hive, `(columns − 1)` pitches and a cell, from its first cell's top left, even when
+the group's box (its children's bounds) is smaller, as when labels are narrower than their
+cells; below desktop it fits the group's box. A cell hidden everywhere has no node: an
 empty `.gl-hive-gap` keeps its slot on desktop and tablet (none on a phone), so the visible
-cells keep their columns. A hive inside a hive is a grid too, each hive's rules matching
-only its own grid. Acceptance
+cells keep their columns. A cell hidden at one breakpoint but shown at another keeps its
+node, unseen (`visibility:hidden`, never `display:none`) on desktop and tablet where it is
+hidden, and gone on a phone where it is hidden. A hive inside a hive is a grid too, each
+hive's rules matching only its own grid. Acceptance
 (`export/html/hive.test.ts`): `a hive exports as a CSS grid with interlocking rows`,
 `a hive collapses to two columns on a tablet and one on a phone`, `a hive's pictures keep
 their hexagon as a stretched mask`, `a hive overrides the cells’ own margins, and keeps any
 other cell its size`, `a hostile element id cannot leave the style sheet`, `a hidden cell
 keeps its place in the hive`, `a hive inside a hive lays out as a grid too`, `a hive of
 labels takes its cell size from their pitch, and staggers them by margin`, `a drawn path in
-a hive keeps its own size`; in a real browser
+a hive keeps its own size`, `a cell hidden on desktop and shown on a tablet keeps its slot on
+desktop`; in a real browser
 (`e2e/web/flow-export.spec.ts`): `a hive interlocks in the real layout and collapses to one
 column on a phone`. The converter keeps a hive whole: the cut takes it as one
 leaf (`layout/cut.test.ts`: `a hive is one leaf`), so it never becomes a scaled canvas.

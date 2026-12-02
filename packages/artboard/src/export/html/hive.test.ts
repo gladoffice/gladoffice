@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, GroupElement, Page } from '../../types'
 import { createDocument, createImage, createShape, createText } from '../../utils/factory'
+import { setOverride } from '../../layout/breakpoints'
 import { arrangeHoneycomb, HEX_RATIO } from '../../utils/honeycomb'
 import { buildHtmlFiles } from './bundle'
 
@@ -167,6 +168,20 @@ describe('a hive in the CSS export (docs/spec/auto-layout.md, Honeycomb)', () =>
     expect(Number(rule('t0')[2])).toBeCloseTo(top, 2)
     expect(Number(rule('t1')[2])).toBeCloseTo(top + ((HEX_RATIO * 200) / 2 / 150) * 100, 2)
     expect(out).toMatch(/\[data-el-id="t1"\]\{[^}]*translate:none!important/)
+    // the grid spans the whole hive (500 px), wider than the labels' own box, and starts at
+    // its first cell (90 px left of and above the first label)
+    const g = page.elements[0] as GroupElement
+    const grid = out.match(
+      /\.gl-hive\{width:([\d.-]+)%!important;margin:([\d.-]+)% 0 0 ([\d.-]+)%!important\}/,
+    )!
+    expect(g.width).toBeLessThan(400)
+    expect(Number(grid[1])).toBeCloseTo((500 / g.width) * 100, 2)
+    expect(Number(grid[2])).toBeCloseTo((-90 / g.width) * 100, 2)
+    expect(Number(grid[3])).toBeCloseTo((-90 / g.width) * 100, 2)
+    // below desktop the hive fits its box again
+    expect(media(out, '1023.98', 'gl-hive')).toMatch(
+      /\.gl-hive\{width:100%!important;margin:0!important\}/,
+    )
   })
 
   it('a drawn path in a hive keeps its own size', () => {
@@ -179,6 +194,29 @@ describe('a hive in the CSS export (docs/spec/auto-layout.md, Honeycomb)', () =>
       }),
     )
     const out = html(doc)
-    expect(out).toMatch(/\.gl-hive>\[data-el-id="pth"\]\{width:[\d.]+%!important;aspect-ratio:auto/)
+    // its width a share of its track, its height kept by its designed 90:20 ratio
+    expect(out).toMatch(
+      /\.gl-hive>\[data-el-id="pth"\]\{width:[\d.]+%!important;aspect-ratio:90\/20;/,
+    )
+  })
+
+  it('a cell hidden on desktop and shown on a tablet keeps its slot on desktop', () => {
+    const doc = hiveSite(6, 3)
+    const hive = doc.pages[0]!.elements.find((e) => e.id === 'hive') as GroupElement
+    hive.children[0] = setOverride({ ...hive.children[0]!, hidden: true }, 'tablet', {
+      hidden: false,
+    })
+    const out = html(doc)
+    const page = new DOMParser().parseFromString(out, 'text/html')
+    // the node is there for the tablet; on desktop it holds its slot, unseen
+    expect(page.querySelector('.gl-hive')!.children[0]!.getAttribute('data-el-id')).toBe('c0')
+    // this hive's rules before its first breakpoint
+    const desktop = out.slice(out.indexOf('[data-el-id="hive"]{height:auto')).split('@media')[0]!
+    expect(desktop).toMatch(
+      /\.gl-hive>\[data-el-id="c0"\]\{display:block!important;visibility:hidden!important\}/,
+    )
+    expect(media(out, '1023.98', 'gl-hive')).toMatch(
+      /\.gl-hive>\[data-el-id="c0"\]\{display:block!important;visibility:visible!important\}/,
+    )
   })
 })
