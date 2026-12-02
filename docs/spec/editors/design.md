@@ -462,7 +462,11 @@ fast-4g`; "birthday" typed key by key, 12,270 templates; a loaded machine, load
         first document, each document's words then by their place among its category's keys,
         instead of a comparison sort of every word. Node CPU time, the catalogue's 70,432
         words, twelve rounds alternated at load 55–70: `set` 1,463 ms, `treeFiller` 614 ms
-        (median). Joining the parts is left: 262,000 lookups of a word in a map of strings
+        (median). The first search ("birthday" in All, `tools/bench-template-search.mjs`, a
+        fresh process a run, five rounds alternated with the code before, load 2–4): CPU 991 ms
+        → 882 ms, wall 651 ms → 552 ms (medians), RSS 320 MB → 235 MB; every result list of 25
+        queries (prefixes, typos, several words, Chinese, Japanese, Russian, none) the same,
+        id for id. Joining the parts is left: 262,000 lookups of a word in a map of strings
         (the postings' scan is a tenth of it); a shared word list across the categories'
         files would make them numbers, a change of the file format, not taken up.
         - Acceptance: `fills the tree as SearchableMap.set does, child order included`
