@@ -45,6 +45,8 @@ export const sheetsTasks = {
    */
   async partCase(context: EngineTaskContext, bytes: Uint8Array): Promise<Uint8Array | null> {
     const names = zipNames(bytes)
+    // not a ZIP the names can be read from: the engine's open reports it
+    if (!names.length) return null
     const mayDiffer =
       !names.includes('[Content_Types].xml') ||
       names.some((name) =>
