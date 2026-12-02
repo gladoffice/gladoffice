@@ -238,7 +238,7 @@ describe('the version history chunk', () => {
   })
 })
 
-describe('AI Upscale & Enhance', () => {
+describe('Smart Upscale & Enhance', () => {
   it('its command, dialog, client and tile maths are one chunk on use; the worker side stays out', () => {
     for (const file of [
       'image-editor/src/size/upscale-command.ts',

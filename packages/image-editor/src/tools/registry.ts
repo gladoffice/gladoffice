@@ -72,7 +72,7 @@ export type Group = (typeof GROUPS)[number]
 export const VIEW_GROUPS: readonly GroupId[] = ['hand', 'zoom']
 
 /** whether a rail group has a flyout: more than one tool, or Crop, whose flyout also lists
- *  AI Upscale & Enhance… (docs/spec/image-editor.md, AI Upscale & Enhance) */
+ *  Smart Upscale & Enhance… (docs/spec/image-editor.md, Smart Upscale & Enhance) */
 export const hasFlyout = (g: { group: Group; tools: readonly unknown[] }): boolean =>
   g.tools.length > 1 || g.group.id === 'crop'
 

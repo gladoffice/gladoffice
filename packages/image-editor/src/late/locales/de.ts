@@ -57,8 +57,8 @@ export default {
   alignVCenter: 'Vertikale Mitten ausrichten',
   alignBottom: 'Untere Kanten ausrichten',
   applyingFilter: 'Filter wird angewendet… {percent}',
-  upscaleEnhance: 'Mit KI vergrößern und verbessern',
-  upscale: 'Mit KI vergrößern',
-  enhance: 'Mit KI verbessern',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
   upscaling: 'Wird vergrößert…',
 } satisfies Record<keyof typeof en, string>

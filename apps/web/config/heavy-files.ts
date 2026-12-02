@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The build's heavy files on use (docs/spec/architecture.md, Heavy files on use;
-// @gladoffice/heavy-files): Remove Background's, the AI fill's and AI Upscale & Enhance's models (cutout/<hash>/), the one onnxruntime-web
+// @gladoffice/heavy-files): Remove Background's, the AI fill's and Smart Upscale & Enhance's models (cutout/<hash>/), the one onnxruntime-web
 // runtime (ort/<hash>/) and speech's model, voices and G2P data (tts/<hash>/, gzipped; absent
 // when packages/tts/files/ is empty, and then speech reports "not available").
 import { existsSync, readdirSync } from 'node:fs'
@@ -27,7 +27,7 @@ if (!aiFillShipped)
 
 export const cutoutFiles = heavyFolder('cutout', () => ({
   [MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', MODEL_FILE),
-  // AI Upscale & Enhance's model (docs/spec/image-editor.md), in git beside U²-Net
+  // Smart Upscale & Enhance's model (docs/spec/image-editor.md), in git beside U²-Net
   [UPSCALE_MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', UPSCALE_MODEL_FILE),
   ...(aiFillShipped ? { [INPAINT_MODEL_FILE]: inpaintModel } : {}),
 }))

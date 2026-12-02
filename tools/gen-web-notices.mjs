@@ -329,7 +329,7 @@ export function generateWebNotices({
       'U-2-Net weights by Xuebin Qin et al. (Apache-2.0), in the ONNX export published with rembg (MIT); converted to fp16 weights by GladOffice (ASSET-MODIFICATIONS.md).',
     )
     add(
-      'Model: Real-ESRGAN realesr-general-x4v3, fp16 (AI Upscale & Enhance)',
+      'Model: Real-ESRGAN realesr-general-x4v3, fp16 (Smart Upscale & Enhance)',
       'BSD-3-Clause',
       'https://github.com/xinntao/Real-ESRGAN',
       licences('LICENSE-Real-ESRGAN'),

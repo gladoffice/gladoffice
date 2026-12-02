@@ -57,8 +57,8 @@ export default {
   alignVCenter: 'लंबवत केंद्र संरेखित करें',
   alignBottom: 'निचले किनारे संरेखित करें',
   applyingFilter: 'फ़िल्टर लागू किया जा रहा है… {percent}',
-  upscaleEnhance: 'AI से बड़ा करें और बेहतर बनाएँ',
-  upscale: 'AI से बड़ा करें',
-  enhance: 'AI से बेहतर बनाएँ',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
   upscaling: 'बड़ा किया जा रहा है…',
 } satisfies Record<keyof typeof en, string>

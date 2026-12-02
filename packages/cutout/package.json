@@ -4,7 +4,7 @@
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
-  "description": "Remove background for every editor's pictures: the shared dialog, the colour method and the one-click subject cut-out (U²-Net small), and the image editor's AI Upscale & Enhance (Real-ESRGAN general x4v3), both models in one onnxruntime-web worker, loaded on first use",
+  "description": "Remove background for every editor's pictures: the shared dialog, the colour method and the one-click subject cut-out (U²-Net small), and the image editor's Smart Upscale & Enhance (Real-ESRGAN general x4v3), both models in one onnxruntime-web worker, loaded on first use",
   "exports": {
     ".": "./src/index.ts",
     "./colour": "./src/colour.ts",

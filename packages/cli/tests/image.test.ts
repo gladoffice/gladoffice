@@ -525,7 +525,7 @@ describe('mcp image tools', () => {
     expect(rejected.text).toMatch(/needs its model \(the cut-out or the upscale model\)/)
     expect(rejected.text).toContain('live_connect')
     expect(readFileSync(path).equals(before)).toBe(true)
-    // AI Upscale & Enhance needs its model too
+    // Smart Upscale & Enhance needs its model too
     const upscaled = await call('image_apply', { file: path, ops: [{ op: 'upscale', scale: 2 }] })
     expect(upscaled.isError).toBe(true)
     expect(upscaled.text).toMatch(/upscale: needs its model/)

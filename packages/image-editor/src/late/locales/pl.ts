@@ -56,8 +56,8 @@ export default {
   alignVCenter: 'Wyrównaj środki w pionie',
   alignBottom: 'Wyrównaj dolne krawędzie',
   applyingFilter: 'Stosowanie filtra… {percent}',
-  upscaleEnhance: 'Powiększ i ulepsz za pomocą AI',
-  upscale: 'Powiększ za pomocą AI',
-  enhance: 'Ulepsz za pomocą AI',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
   upscaling: 'Powiększanie…',
 } satisfies Record<keyof typeof en, string>

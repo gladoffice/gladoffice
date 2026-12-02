@@ -31,7 +31,7 @@ const AI_CONTROLS: readonly (readonly [string, number])[] = [
   // Generate semantic code
   ['packages/artboard/src/components/dialogs/ExportHtmlOptions.svelte', 1],
 ]
-/** on-device features: background removal, select subject, OCR, trace, local speech, Smart fill, AI Upscale & Enhance */
+/** on-device features: background removal, select subject, OCR, trace, local speech, Smart fill, Smart Upscale & Enhance */
 const LOCAL: readonly string[] = [
   'packages/cutout/src/RemoveBackgroundDialog.svelte',
   'packages/image-editor/src/tools/select2/QuickSelectOptions.svelte',

@@ -162,9 +162,9 @@ Both licences are in packages/cutout/assets. It runs with onnxruntime-web 1.31.1
 served unmodified from our own origin on first use. All three are listed with their full
 licences in licenses/THIRD-PARTY-NOTICES.txt.
 
-AI Upscale & Enhance model
+Smart Upscale & Enhance model
 
-The image editor's AI Upscale & Enhance (packages/cutout) runs Real-ESRGAN's small general
+The image editor's Smart Upscale & Enhance (packages/cutout) runs Real-ESRGAN's small general
 model (realesr-general-x4v3) in the browser, with the same onnxruntime-web files as
 Remove Background. The weights are from Real-ESRGAN by Xintao Wang
 (https://github.com/xinntao/Real-ESRGAN, BSD 3-Clause License, Copyright (c) 2021,

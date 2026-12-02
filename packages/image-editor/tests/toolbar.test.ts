@@ -94,7 +94,7 @@ describe('tool rail', () => {
       expect(button.hasAttribute('aria-expanded')).toBe(menu)
       expect(button.hasAttribute('data-command')).toBe(!menu)
     }
-    // only groups with more than one tool, and Crop (its flyout lists AI Upscale & Enhance…),
+    // only groups with more than one tool, and Crop (its flyout lists Smart Upscale & Enhance…),
     // are menu buttons (and draw the corner arrow)
     expect(
       [...root.querySelectorAll<HTMLElement>('[data-pe-group][aria-haspopup="menu"]')].map(

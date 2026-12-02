@@ -54,8 +54,8 @@ export default {
   alignVCenter: 'จัดกึ่งกลางแนวตั้ง',
   alignBottom: 'จัดแนวขอบล่าง',
   applyingFilter: 'กำลังใช้ฟิลเตอร์… {percent}',
-  upscaleEnhance: 'ขยายและปรับปรุงด้วย AI',
-  upscale: 'ขยายด้วย AI',
-  enhance: 'ปรับปรุงด้วย AI',
+  upscaleEnhance: 'Smart Upscale & Enhance',
+  upscale: 'Smart Upscale',
+  enhance: 'Smart Enhance',
   upscaling: 'กำลังขยาย…',
 } satisfies Record<keyof typeof en, string>

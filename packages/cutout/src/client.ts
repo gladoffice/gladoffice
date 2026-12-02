@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The page's side of the one-click cut-out (docs/spec/editors.md, Remove Background): the
- * page's one models worker (src/channel.ts, shared with AI Upscale & Enhance), started on first
+ * page's one models worker (src/channel.ts, shared with Smart Upscale & Enhance), started on first
  * use, asked for a picture's alpha mask. The model lives in the build's versioned folder
  * (`cutout/<hash>/`) and the runtime in the build's one runtime folder (`ort/<hash>/`,
  * `@gladoffice/heavy-files`), which the service worker keeps once used

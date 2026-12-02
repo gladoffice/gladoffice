@@ -650,7 +650,7 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
   unmodified into `cutout/<hash>/`, the WebGPU binary cut into two pieces under the
   host's file limit (docs/spec/architecture.md, Heavy files on use).
 
-## AI Upscale & Enhance model (packages/cutout/assets)
+## Smart Upscale & Enhance model (packages/cutout/assets)
 
 - `realesr-general-x4v3_fp16.onnx` (2,458,513 bytes, sha256
   `36846af46bff18f485440a2e1943dd5699dea00fda97efa98ddc4c10f5ccd6cc`): Real-ESRGAN's small

@@ -201,7 +201,7 @@ key says so`.
     Annotate for AI, Generate semantic code and Music's AI button. On-device features never
     show it: background removal, select subject, OCR, local speech, trace, the image
     editor's Smart fill (MI-GAN; the checkbox called "AI" until this decision,
-    image-editor.md) and its AI Upscale & Enhance (Real-ESRGAN, on the device; image-editor.md). The tooltip is English until the next translation package.
+    image-editor.md) and its Smart Upscale & Enhance (Real-ESRGAN, on the device; image-editor.md). The tooltip is English until the next translation package.
     Acceptance (`apps/web/tests/ai-mark.test.ts`): `every control that sends content to the AI
 provider shows the one AI mark`, `no on-device feature shows the AI mark`, `the AI mark is the
 AI button's star, filled, with the tooltip Uses your AI provider`.
