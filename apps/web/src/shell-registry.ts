@@ -410,8 +410,9 @@ export const kindRegistry = {
   hex: { extensions: [], typical: 0, viewer: true, mimeTypes: [] },
 } satisfies Record<EditorKind, KindEntry>
 
-// the "Open with" table: formats more than one editor opens (open-with-choices.ts)
-export { openWithChoices, type OpenWithChoice } from './open-with-choices'
+// the "Open with" table: formats more than one editor opens; with its .ts extension, because
+// Node reads this file directly (tools/check-web-build/first-open-time.mjs)
+export { openWithChoices, type OpenWithChoice } from './open-with-choices.ts'
 
 /** the kinds whose entry has `viewer: true` */
 export type ViewerKindOf<R = typeof kindRegistry> = {
