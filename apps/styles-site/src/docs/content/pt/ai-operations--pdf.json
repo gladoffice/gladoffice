@@ -10,5 +10,11 @@
   "793430243e0dbb04": "Reordena todas as páginas existentes com uma permutação completa dos números de página, contados a partir de um.",
   "86d743d912db4a9a": "Insere páginas (pages) de outro arquivo PDF neste PDF, como em Inserir páginas (pages) de arquivo (file). after = 0 insere antes da página 1; after igual ao número de páginas acrescenta ao fim (mesclagem). pages seleciona as páginas (pages) do outro PDF, numeradas a partir de um, na ordem indicada; se omitido, inclui todas as páginas (pages).",
   "5abc3540689e4052": "Copia as páginas (pages) indicadas, na ordem fornecida, para um novo PDF salvo como <name>-pages.pdf junto à saída. O PDF original não muda; se for preciso mover as páginas (pages), exclua-as separadamente.",
-  "e3b17e326b024a3c": "Divide o PDF em novos arquivos (no máximo 20), nomeados <name>-<first>-<last>.pdf junto à saída. Use every para dividir a cada N páginas ou indique intervalos (ranges) com numeração a partir de um. O PDF original não muda."
+  "e3b17e326b024a3c": "Divide o PDF em novos arquivos (no máximo 20), nomeados <name>-<first>-<last>.pdf junto à saída. Use every para dividir a cada N páginas ou indique intervalos (ranges) com numeração a partir de um. O PDF original não muda.",
+  "07a5a5a78069e4d5": "pages: gira, exclui, reordena, numera (number) e aplica marcas d’água às páginas",
+  "c7c665413ae846f8": "marcas d’água nas páginas",
+  "1f2d131dc1e74e72": "Omita `pages` para numerar todas as páginas (number). A primeira página selecionada recebe `start`, cujo padrão é 1. A posição é relativa a cada página como ela aparece na visualização.",
+  "9b1cc160a525949b": "Omita `pages` para adicionar a marca em todas as páginas (pages). A marca d’água fica dentro dos limites de cada página visível. Se não for possível renderizar o texto, a operação informa quais caracteres não são aceitos.",
+  "3d65b6d59f9334db": "Copia as páginas indicadas (pages) na ordem informada. Em lotes que só extraem páginas, `--out out/last.pdf` informa o diretório e o nome base. O arquivo resultante é `out/last-pages.pdf`; consulte o caminho em `detail.outputs[0].path`.",
+  "b0aacedb36e00745": "Adiciona uma marca d’água de texto às páginas especificadas (pages), numeradas a partir de um."
 }

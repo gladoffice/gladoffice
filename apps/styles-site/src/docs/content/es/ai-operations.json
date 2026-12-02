@@ -64,5 +64,12 @@
   "c106df5220eec238": "Duración, fotogramas por segundo, fotogramas clave y curvas de interpolación.",
   "abc33f3eaa8c7d3c": "Huesos, piezas vinculadas y cinemática inversa.",
   "f529f2ea6b7d6142": "Tamaño y fondo de la mesa de trabajo.",
-  "4a605fe8926a847e": "Intervalos de líneas, texto exacto y diferencias en formato unificado."
+  "4a605fe8926a847e": "Intervalos de líneas, texto exacto y diferencias en formato unificado.",
+  "2828c40b4455badb": "diseño automático (layout) y puntos de corte (sitios web y aplicaciones)",
+  "00424a6f8a033ed9": "una página por fila",
+  "a7ab3aa1d059a8f3": "aplicar un ajuste a los píxeles, añadir una capa de ajuste o modificar su configuración",
+  "0ed739fd14bbe9b4": "añadir, duplicar, eliminar, renombrar y reordenar capas; visibilidad, opacidad, modo de fusión, grupo, máscara, combinación, capa activa y estilo de capa; mover y transformar píxeles; capa mediante copia y eliminación de la selección",
+  "9fc2c5b94064f739": "relleno, degradado, forma, texto; trazos de pincel, borrador y dedo a lo largo de puntos. Modifican los píxeles de la capa, nunca los de su máscara. editText modifica una capa de texto; shapeLayer añade una capa de forma editable",
+  "07a5a5a78069e4d5": "girar, eliminar, reordenar y numerar páginas (pages), o aplicarles marcas de agua",
+  "c7c665413ae846f8": "marcas de agua de página"
 }

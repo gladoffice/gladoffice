@@ -1,0 +1,64 @@
+{
+  "title": "Soubory Word, Excel a PowerPoint v GladOffice | GladOffice",
+  "description": "Otevírání a ukládání souborů DOCX, XLSX a PPTX v GladOffice: která aplikace jednotlivé typy otevře, jak se zobrazují a vkládají chybějící písma a co se děje s makry a staršími formáty.",
+  "h1": "Soubory Word, Excel a PowerPoint",
+  "lead": "Aplikace [Dokument](apps/doc), [Tabulka](apps/sheet) a [Prezentace](apps/slides) otevírají a ukládají soubory Office v jejich původních formátech. Tato stránka popisuje, co mají společné: práci s písmy, makry a staršími formáty.",
+  "glyph": "file-text",
+  "apps": ["doc", "sheet", "slides"],
+  "sections": [
+    {
+      "h2": "Písma, která na zařízení nemáte",
+      "list": [
+        {
+          "text": "Když aplikace soubor zobrazí s jiným písmem, než jaké je v něm uvedeno, nad dokumentem se objeví informační pruh. Tlačítko **Podrobnosti** vypíše každé písmo a jeho náhradu a ukáže, zda má stejné šířky znaků, nebo jiný vzhled. Pokud mají všechna chybějící písma náhradu se stejnými šířkami, pruh se nezobrazí, protože se rozložení nemění."
+        },
+        {
+          "text": "Zavřením pruh u tohoto souboru skryjete, dokud se jeho písma nezmění. Soubor uchovává názvy všech písem v původním znění. Jiný program tedy použije původní písmo, pokud je nainstalované."
+        },
+        {
+          "text": "Seznamy písem bez výzvy zobrazují běžná písma vašeho zařízení. V Chrome a Edge volba **Zobrazit všechna písma na tomto zařízení** jednou požádá o přístup ke všem nainstalovaným písmům."
+        }
+      ]
+    },
+    {
+      "h2": "Vkládání písem při uložení",
+      "list": [
+        {
+          "text": "V aplikacích Dokument a Prezentace má příkaz **Uložit jako** přepínač **Vložit písma**, který je ve výchozím nastavení vypnutý. Stejnou volbu najdete v nabídce **Soubor › Vlastnosti dokumentu…** v části **Písma**. Volba se ukládá do souboru a při každém dalším uložení se použije bez dotazu."
+        },
+        {
+          "text": "V seznamu jsou všechna písma, která dokument používá. Písma GladOffice a písma, která už soubor obsahuje, jsou zaškrtnutá. Písma z vašeho zařízení nejsou ve výchozím nastavení zaškrtnutá a označuje je `*`. O vložení rozhodujete vy a musíte k němu mít oprávnění."
+        },
+        {
+          "text": "Calibri, Cambria ani další písma Office, která GladOffice zobrazuje pomocí náhrad, se nevkládají. Jejich názvy zůstávají v souboru."
+        },
+        {
+          "text": "Volba **Jakou část písma vložit** nabízí možnosti **Celé písmo**, **Použité podmnožiny** a **Použité znaky**. Výchozí možnost Použité znaky vytvoří nejmenší soubor."
+        },
+        {
+          "text": "Firefox ani Safari neumí číst nainstalovaná písma. Písma ze zařízení proto můžete vkládat jen v Chrome, Edge nebo v počítačové aplikaci."
+        }
+      ]
+    },
+    {
+      "h2": "Makra",
+      "list": [
+        {
+          "text": "Makra v souborech `.docm`, `.xlsm` a `.pptm` se nikdy nespouštějí. Příkazy Uložit a Uložit jako je při uložení ve stejném formátu s podporou maker zachovají beze změny."
+        },
+        {
+          "text": "Uložením v jiném formátu, včetně PDF, se makra vynechají. Než se soubor zapíše, seznam formátů zobrazí zprávu **Makra se do tohoto formátu neukládají.**"
+        }
+      ]
+    },
+    {
+      "h2": "Starší soubory Office a soubory OpenDocument",
+      "list": [
+        {
+          "text": "Soubory `.doc`, `.xls`, `.ppt`, `.rtf` a soubory ve formátech OpenDocument se otevírají a ukládají přes převaděč dokumentů, který běží na vašem zařízení. Plná webová aplikace i počítačová aplikace ho obsahují. V odlehčené webové aplikaci nebo na kartě prohlížeče se stáhne, až ho poprvé potřebujete."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/troubleshooting", "guides/getting-started", "guides/shortcuts"]
+}

@@ -49,5 +49,6 @@
   "7dcdf991351f1daa": "Riverbero master (reverb), saturazione, guadagno, limitatore a saturazione morbida (limiter) e leggera compressione (compression).",
   "ae2678b4e384c0a5": "Tempo, tonalità o indicazione di misura. Le battute vengono riempite nuovamente in base alla nuova durata.",
   "cb7a2b9067ab6544": "Titolo e compositore (composer).",
-  "010cb96d7a13ebfb": "Traspone l’intero brano: tutte le note delle tracce di note (escluse le voci di batteria), tutte le sigle degli accordi e tutte le tonalità."
+  "010cb96d7a13ebfb": "Traspone l’intero brano: tutte le note delle tracce di note (escluse le voci di batteria), tutte le sigle degli accordi e tutte le tonalità.",
+  "2183c28a08895f9b": "Sostituisce la partitura con un solo file MusicXML, MXL, MIDI o ABC (massimo 16 MiB). Invia questa operazione da sola."
 }

@@ -1,0 +1,53 @@
+{
+  "title": "Atajos de teclado en todas las aplicaciones de GladOffice | GladOffice",
+  "description": "Los atajos de teclado de cada aplicación de GladOffice en Windows, Linux y Mac, y las teclas para pasar de la barra superior a los paneles o al documento.",
+  "h1": "Atajos de teclado",
+  "lead": "Los atajos propios de cada aplicación aparecen en su página y se toman de la lista que muestra la propia aplicación. Los de esta página funcionan igual en todas las aplicaciones.",
+  "glyph": "keyboard",
+  "sections": [
+    {
+      "h2": "Cómo usar el teclado",
+      "list": [
+        {
+          "text": "El primer elemento al que llegas con Tab en una página es **Ir al editor** (o **Ir al contenido** en Inicio). Solo aparece cuando tiene el foco. Al activarlo, saltas la barra superior y el foco pasa al botón **Archivo** del editor abierto."
+        },
+        {
+          "text": "F6 lleva el foco desde cualquier lugar del editor abierto hasta su pestaña en la barra superior. Desde esa barra, F6 devuelve el foco al botón **Archivo** del editor. Si el navegador se reserva F6, pulsa Ctrl+F6. Usa este atajo cuando Tab tenga otra función: inserta una tabulación en una página de Documento, pasa a la siguiente celda de una hoja de cálculo o aplica sangría en el editor de código."
+        },
+        {
+          "text": "Tab y Mayús+Tab recorren todos los controles en orden de lectura: la barra superior, la fila del menú Archivo y la barra de herramientas o cinta de opciones del editor, sus paneles, el documento y la barra de estado. Desde el botón **Archivo**, Mayús+Tab vuelve a la barra superior. Los botones que aparecen al pasar el puntero, como Duplicar, Ocultar y Eliminar en la miniatura de una diapositiva, también se muestran cuando uno de ellos tiene el foco. En la barra superior, Supr cierra la pestaña que tiene el foco."
+        },
+        {
+          "text": "Esc cierra el menú, el panel emergente o el cuadro de diálogo abierto, empezando por el que está más adentro, y devuelve el foco al control que lo abrió."
+        },
+        {
+          "text": "Las pestañas de la cinta de opciones de [Documento](apps/doc) y [PDF](apps/pdf), las del inspector de [SVG vectorial](apps/svg) y las de cada panel de [Música y partituras](apps/music) cuentan como un solo paso de Tab por grupo. Las flechas izquierda y derecha pasan de una pestaña a otra (en los idiomas que se leen de derecha a izquierda, el sentido se invierte). Inicio y Fin van a la primera y a la última, y Entrar o la barra espaciadora abren la pestaña elegida."
+        },
+        {
+          "text": "También puedes usar el teclado en las filas donde harías clic: el nombre de una capa en SVG vectorial, o el título de un marcador o un comentario en la aplicación PDF. Entrar o la barra espaciadora seleccionan la fila (si es un marcador, vas a su página). F2 te permite cambiar el nombre del elemento o editarlo, igual que al hacer doble clic."
+        }
+      ]
+    },
+    {
+      "h2": "Atajos comunes a todas las aplicaciones",
+      "list": [
+        {
+          "text": "Los editores con una lista de atajos (Documento, Hoja de cálculo, Presentación, PDF, Diseño, Sitio web y aplicación, Video, Imagen, SVG vectorial y Música y partituras) tienen un botón **Atajos de teclado** en la barra inferior, justo antes de los controles de zoom. El texto de ayuda del botón indica qué tecla abre la lista, si la hay: `?`, o Ctrl+/ (⌘/) en Documento."
+        },
+        {
+          "text": "Los atajos de zoom son los mismos en la aplicación PDF y en los editores con lienzo (Presentación, Diseño, Sitio web y aplicación, Video, Imagen, SVG vectorial y Música y partituras). Ctrl+= amplía la vista, Ctrl+− la reduce, Ctrl+0 ajusta la vista a la página o al lienzo completo, Ctrl+Alt+0 ajusta la vista al ancho y Ctrl+Alt+1 muestra la vista al 100 %. También puedes usar Ctrl con la rueda del ratón o un gesto de pellizco en el panel táctil. En Mac, usa ⌘ en lugar de Ctrl."
+        },
+        {
+          "text": "En una pestaña del navegador, Ctrl+N, Ctrl+W, Ctrl+T y Ctrl+AvPág o Ctrl+RePág están reservados al navegador, así que no aparecen en la lista de ninguna aplicación. En ese caso, la aplicación Hoja de cálculo cambia de hoja con Alt+AvPág y Alt+RePág. En la aplicación de escritorio, Ctrl+N crea un documento y puedes cambiar de hoja con Ctrl+AvPág o Ctrl+RePág."
+        },
+        {
+          "text": "La página de cada aplicación, más abajo, muestra las teclas de Windows y Linux junto a las de Mac. En Mac, ⌘ sustituye a Ctrl y ⌥ a Alt."
+        },
+        {
+          "text": "Las aplicaciones Código y texto y Audio no tienen una lista propia de atajos."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/troubleshooting"]
+}

@@ -1,0 +1,82 @@
+{
+  "title": "O que o GladOffice envia e guarda no seu dispositivo | GladOffice",
+  "description": "Saiba quais solicitações o GladOffice faz e quando, o que ele guarda no navegador ou no aplicativo para computador e qual botão apaga cada tipo de dado.",
+  "h1": "O que o GladOffice envia e guarda",
+  "lead": "Veja quais solicitações o GladOffice faz e quando, o que ele guarda no seu dispositivo e como apagar cada tipo de dado. A [página de privacidade](/privacy) contém a política completa.",
+  "glyph": "shield-check",
+  "sections": [
+    {
+      "h2": "Solicitações que o GladOffice faz",
+      "list": [
+        {
+          "text": "Arquivos do próprio serviço: os aplicativos de gladoffice.com, além de fontes, modelos, imagens da biblioteca e músicas dos sites do GladOffice sob o domínio gladoffice.com. Cada recurso é baixado na primeira vez que você o usa."
+        },
+        {
+          "text": "O conversor de documentos, os dados de reconhecimento de texto, os modelos para remover fundos e objetos e as vozes de síntese de fala vêm do site do GladOffice na primeira vez que você os usa, a menos que o aplicativo web completo ou o aplicativo para computador já os inclua."
+        },
+        {
+          "text": "Solicitações ao seu provedor de IA apenas da forma descrita em [Configurar a IA](guides/ai)."
+        },
+        {
+          "text": "O conteúdo incorporado que você adiciona em Design, Site e aplicativo ou Apresentação, como um vídeo ou mapa, só é carregado do site de origem quando você clica em **Visualizar**. Um site que você exporta carrega esse conteúdo normalmente."
+        },
+        {
+          "text": "As imagens que um documento referencia em outros sites não são carregadas. No lugar delas, aparece um marcador de posição ou um link."
+        },
+        {
+          "text": "Ao assinar um PDF com um carimbo de data e hora, você envia apenas uma impressão criptográfica da assinatura ao servidor de carimbo de data e hora que indicar."
+        },
+        {
+          "text": "O aplicativo para computador verifica no GitHub se há uma nova versão cerca de uma vez por dia. Ele envia apenas o número da própria versão. Você pode desativar a verificação em **Atualizações e armazenamento**."
+        },
+        {
+          "text": "Após um erro, **Relatar no GitHub** abre, em uma nova aba, um formulário de relato já preenchido e copia o mesmo texto. O texto inclui a versão do aplicativo, o navegador, o idioma e o erro, mas nunca o conteúdo de documentos, nomes de arquivos ou chaves. Nada é enviado até você enviar o relato no GitHub."
+        },
+        {
+          "text": "Ao usar um agente local ou o prompt copiado, seu agente ou ferramenta de IA se comunica com o próprio provedor, conforme os termos desse provedor. O GladOffice não vê esse tráfego."
+        }
+      ]
+    },
+    {
+      "h2": "O que fica no seu dispositivo",
+      "paragraphs": [
+        "No navegador, tudo isso fica no armazenamento do site, no seu perfil do navegador. Nada é sincronizado com outros dispositivos. O aplicativo para computador guarda esses dados nas próprias pastas. Se você optar por salvar a chave de IA, ela fica no chaveiro do sistema."
+      ],
+      "list": [
+        {
+          "text": "Uma cópia de cada arquivo que você abre, para poder reabri-lo em **Arquivos recentes**, na página inicial."
+        },
+        {
+          "text": "Cópias de recuperação das alterações não salvas até você salvá-las ou descartá-las, além das versões salvas que o **Histórico de versões** mantém."
+        },
+        {
+          "text": "Suas configurações, o layout da página inicial, o tema, o idioma e as preferências de cada aplicativo. A chave de IA só é guardada se você escolher salvá-la."
+        },
+        {
+          "text": "Arquivos baixados dos aplicativos, fontes, modelos, imagens e modelos de IA, para que esses recursos funcionem sem conexão."
+        }
+      ]
+    },
+    {
+      "h2": "Como apagar esses dados",
+      "list": [
+        {
+          "text": "Na página inicial, o botão de remover ao lado de um arquivo recente tira esse arquivo da lista. **Limpar histórico** tira todos, exceto os arquivos marcados com estrela e os que estão em abas abertas. Os arquivos em si não são afetados."
+        },
+        {
+          "text": "**Download e armazenamento** mostra quanto espaço o GladOffice usa, por categoria: aplicativo, modelos e fontes, e arquivos de ferramentas. **Limpar downloads off-line** remove os recursos baixados para uso sem conexão. Eles são baixados de novo quando você voltar a usá-los. Seus documentos, configurações e chaves de IA são mantidos."
+        },
+        {
+          "text": "Depois que você confirma, **Limpar todos os dados…** também remove as configurações, os arquivos recentes, as chaves de IA e as cópias de recuperação de documentos não salvos. Se uma aba tiver alterações não salvas, você precisa salvá-las ou fechar a aba antes de limpar os dados. Os arquivos salvos no seu computador não são afetados."
+        },
+        {
+          "text": "No aplicativo para computador, os mesmos botões ficam em **Atualizações e armazenamento**. Ali, **Limpar todos os dados…** também desativa os agentes locais e exclui a chave de IA do chaveiro do sistema."
+        },
+        {
+          "text": "Uma janela de navegação privada não guarda nada depois que você a fecha."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/ai", "guides/getting-started", "guides/troubleshooting"]
+}

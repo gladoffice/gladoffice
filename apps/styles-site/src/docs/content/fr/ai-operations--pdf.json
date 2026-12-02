@@ -10,5 +10,11 @@
   "793430243e0dbb04": "Réordonne toutes les pages en donnant une permutation complète de leurs numéros à partir de 1.",
   "86d743d912db4a9a": "Insère des pages d’un autre fichier PDF dans ce PDF, comme la commande Insérer des pages depuis un fichier (file). after = 0 insère avant la page 1 ; after égal au nombre de pages ajoute à la fin (fusion). pages sélectionne les pages de l’autre PDF, numérotées à partir de 1, dans l’ordre indiqué. Sans ce paramètre, toutes les pages sont insérées.",
   "5abc3540689e4052": "Copie les pages indiquées, dans cet ordre, dans un nouveau PDF nommé <name>-pages.pdf dans le dossier du fichier de sortie. Le PDF d’origine reste inchangé. Pour déplacer les pages, il faut les supprimer séparément de l’original.",
-  "e3b17e326b024a3c": "Scinde le PDF en nouveaux fichiers (20 au maximum) nommés <name>-<first>-<last>.pdf dans le dossier du fichier de sortie, soit toutes les N pages (every), soit selon des plages (ranges) explicites numérotées à partir de 1. Le PDF d’origine reste inchangé."
+  "e3b17e326b024a3c": "Scinde le PDF en nouveaux fichiers (20 au maximum) nommés <name>-<first>-<last>.pdf dans le dossier du fichier de sortie, soit toutes les N pages (every), soit selon des plages (ranges) explicites numérotées à partir de 1. Le PDF d’origine reste inchangé.",
+  "07a5a5a78069e4d5": "faire pivoter, supprimer et réordonner les pages (pages), les numéroter (number) ou y ajouter un filigrane",
+  "c7c665413ae846f8": "filigranes de page",
+  "1f2d131dc1e74e72": "Omettez `pages` pour numéroter toutes les pages (number). La première page sélectionnée reçoit la valeur `start`, égale à 1 par défaut. La position est relative à chaque page telle qu’elle est affichée.",
+  "9b1cc160a525949b": "Omettez `pages` pour apposer le filigrane sur toutes les pages (pages). Le filigrane reste dans les limites de chaque page visible. Si le texte ne peut pas être affiché, l’opération indique les caractères non pris en charge.",
+  "3d65b6d59f9334db": "Copie les pages répertoriées dans pages, dans l’ordre indiqué. Dans un lot ne contenant que des extractions, `--out out/last.pdf` fournit le dossier et le nom de base. Le fichier produit est `out/last-pages.pdf` ; retrouvez son chemin dans `detail.outputs[0].path`.",
+  "b0aacedb36e00745": "Ajoute un filigrane de texte aux pages indiquées explicitement dans pages. La numérotation commence à un."
 }

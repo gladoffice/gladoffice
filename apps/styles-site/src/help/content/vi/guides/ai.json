@@ -1,0 +1,149 @@
+{
+  "title": "Thiết lập AI: nhà cung cấp, khóa và dữ liệu được gửi | GladOffice",
+  "description": "Kết nối GladOffice với Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter hoặc dịch vụ tương thích bằng khóa của bạn. Xem dữ liệu nào được gửi, khi nào và cách tắt.",
+  "h1": "Thiết lập AI",
+  "lead": "AI trong GladOffice hoạt động theo cách bạn chọn: dùng nhà cung cấp với khóa API của bạn, dùng tác nhân lập trình trên máy tính của bạn hoặc sao chép lời nhắc sang công cụ AI của bạn. Các ứng dụng không hiển thị điều khiển AI cho đến khi bạn chọn một cách.",
+  "glyph": "sparkles",
+  "sections": [
+    {
+      "h2": "Thêm khóa API của bạn",
+      "steps": [
+        {
+          "title": "Mở cài đặt AI",
+          "text": "Nhấn **Cài đặt AI** trên thanh trên cùng hoặc chọn mục này trong **Lệnh**."
+        },
+        {
+          "title": "Chọn nhà cung cấp",
+          "text": "Trong **Nhà cung cấp**, chọn Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter hoặc **Dịch vụ tùy chỉnh tương thích với OpenAI**. Sau đó nhập **ID mô hình** của nhà cung cấp đó và **khóa API** của bạn."
+        },
+        {
+          "title": "Kiểm tra kết nối",
+          "text": "Nút **Kiểm tra kết nối** gửi một yêu cầu nhỏ và cho biết khóa có hoạt động không, mô hình có sẵn không và có thể đọc ảnh không."
+        },
+        {
+          "title": "Quyết định có lưu khóa hay không",
+          "text": "Nếu tắt **Ghi nhớ khóa của tôi trong trình duyệt này**, khóa chỉ dùng được đến khi bạn đóng hoặc tải lại trang. Nếu bật, khóa được lưu không mã hóa trong hồ sơ trình duyệt này cho đến khi bạn chọn Quên khóa. Các tập lệnh khác trên trang web và tiện ích của trình duyệt có thể đọc khóa, nên hãy dùng khóa có thể thu hồi. Ứng dụng máy tính lưu khóa đã ghi nhớ trong kho thông tin xác thực của hệ thống."
+        },
+        {
+          "title": "Bắt đầu sử dụng",
+          "text": "Nhấn **Dùng các cài đặt này**. Khi một ứng dụng đang mở, thanh trên cùng sẽ có nút trợ lý AI để mở bảng AI bên cạnh tài liệu."
+        }
+      ]
+    },
+    {
+      "h2": "Lưu ý về nhà cung cấp",
+      "list": [
+        {
+          "text": "DeepSeek và OpenRouter tự điền địa chỉ của mình. Với OpenRouter, **Kiểm tra kết nối** liệt kê các ID mô hình mà dịch vụ này cung cấp. Với DeepSeek, `deepseek-flash` có thể đọc ảnh, còn `deepseek-v4-pro` chỉ đọc văn bản."
+        },
+        {
+          "text": "DeepSeek có tùy chọn **Suy luận**. **Tự động (theo trình chỉnh sửa)** cho phép mô hình suy luận khi làm việc với tài liệu, bảng tính, PDF và mã để giảm lỗi, đồng thời phản hồi nhanh hơn trong thiết kế, bản trình bày và nhạc."
+        },
+        {
+          "text": "Với **Dịch vụ tùy chỉnh tương thích với OpenAI**, nhập URL cơ sở của dịch vụ, thường kết thúc bằng `/v1`. `http://` không mã hóa chỉ dùng được với `localhost`. Trong trình duyệt, dịch vụ phải chấp nhận yêu cầu từ trang web. Nếu không, **Kiểm tra kết nối** sẽ báo cho bạn. Ứng dụng máy tính tự gửi yêu cầu nên không bị giới hạn này."
+        },
+        {
+          "text": "Trong trình duyệt, GladOffice chỉ kết nối với các dịch vụ AI đã biết. Để dùng dịch vụ khác, thêm tên máy chủ của dịch vụ vào **Các máy chủ khác mà ứng dụng có thể kết nối**, mỗi dòng một tên, rồi tải lại trang."
+        },
+        {
+          "text": "Sau khi thiết lập nhà cung cấp, mục **Chỉ dẫn** lưu các chỉ dẫn thường dùng riêng cho từng ứng dụng, chẳng hạn như định dạng số hoặc quy tắc thương hiệu. Chúng được lưu trên thiết bị và gửi cùng mọi yêu cầu từ ứng dụng đó."
+        }
+      ]
+    },
+    {
+      "h2": "Dữ liệu được gửi và thời điểm gửi",
+      "paragraphs": [
+        "Chỉ nút **Gửi** trong bảng AI và nút **Kiểm tra kết nối** liên lạc với nhà cung cấp, trực tiếp từ thiết bị của bạn. Việc mở bảng, chuyển thẻ hay đổi ngôn ngữ không gửi dữ liệu nào. Nhà cung cấp có thể tính phí cho mỗi yêu cầu."
+      ],
+      "list": [
+        {
+          "text": "Yêu cầu chứa nội dung bạn nhập, bản tóm tắt của tài liệu đang mở và vùng bạn chọn, các tệp bạn đính kèm, cùng **Chỉ dẫn** của ứng dụng đó. Trong lúc làm việc, AI đọc thêm nội dung tài liệu qua các công cụ của ứng dụng. Nội dung đọc được cũng được gửi đến nhà cung cấp."
+        },
+        {
+          "text": "Mô hình có khả năng đọc ảnh có thể nhận ảnh chụp các trang và ảnh đính kèm. Nếu mô hình được đặt ở chế độ chỉ văn bản, yêu cầu sẽ ghi số ảnh không được gửi."
+        },
+        {
+          "text": "Khóa của bạn chỉ được gửi đến địa chỉ riêng của nhà cung cấp, trong phần tiêu đề của yêu cầu, không bao giờ nằm trong địa chỉ."
+        },
+        {
+          "text": "Mỗi thay đổi AI thực hiện là một chỉnh sửa thông thường và có thể đảo ngược bằng Hoàn tác. **Hoàn tác cả lượt** đảo ngược toàn bộ lượt chạy nếu đó là thay đổi gần nhất. Trước khi xóa hoặc ghi đè nhiều nội dung, bảng sẽ hỏi bạn và đưa ra hai lựa chọn **Cho phép một lần** và **Từ chối**."
+        }
+      ]
+    },
+    {
+      "h2": "Tắt AI",
+      "list": [
+        {
+          "text": "Trong Cài đặt AI, **Quên khóa** xóa khóa, kể cả bản đã lưu. Khi không còn nhà cung cấp, các điều khiển AI sẽ biến mất. Bảng AI đang mở vẫn hiện cho đến khi bạn đóng, nên lịch sử và **Hoàn tác cả lượt** vẫn còn."
+        },
+        {
+          "text": "Nếu không xóa được khóa đã lưu, hộp thoại sẽ báo cho bạn. Bạn có thể xóa khóa bằng cách xóa dữ liệu của trang web này trong cài đặt trình duyệt. Với ứng dụng máy tính, hãy xóa mục GladOffice trong ứng dụng quản lý thông tin xác thực của hệ thống."
+        },
+        {
+          "text": "Tắt tác nhân cục bộ bằng chính công tắc đã dùng để bật."
+        }
+      ]
+    },
+    {
+      "h2": "Dùng AI qua tác nhân lập trình của bạn",
+      "paragraphs": [
+        "Trong **Cài đặt AI**, nhà cung cấp **Tác nhân cục bộ (ACP)** cho phép bảng AI dùng tác nhân lập trình bạn đã cài đặt và đăng nhập trên máy tính. Chi phí được tính vào gói đăng ký của tác nhân thay vì dùng khóa API. GladOffice chỉ khởi động tác nhân khi bạn nhấn Gửi. Tác nhân chỉnh sửa tài liệu đang mở qua máy chủ MCP của GladOffice. Bạn có thể hoàn tác từng chỉnh sửa. Mọi yêu cầu cấp quyền của tác nhân đều xuất hiện trong bảng này."
+      ],
+      "list": [
+        {
+          "text": "Tác nhân cục bộ mặc định tắt cho đến khi bạn bật trong phần cài đặt mà trang web không thể thay đổi. Trên web, mở cài đặt tiện ích trình duyệt của GladOffice (trong Cài đặt AI có nút **Mở cài đặt tiện ích**) rồi bật **Cho phép GladOffice dùng tác nhân AI cục bộ**. Trong ứng dụng máy tính, công tắc tương tự nằm trong Cài đặt AI, dưới mục **Tác nhân cục bộ trên máy tính này**. Sau đó đánh dấu các tác nhân mà GladOffice được phép khởi động."
+        },
+        {
+          "text": "Khi bạn bật tác nhân cục bộ, một thông báo hiện ra để bạn xác nhận bằng **Tôi hiểu**. Bạn phải tin cậy gladoffice.com vì mã trên trang đó có thể khởi động tác nhân bạn đánh dấu và trả lời các yêu cầu cấp quyền của chúng. Điều khoản của nhà cung cấp tác nhân phải cho phép ứng dụng bên thứ ba dùng gói đăng ký của bạn. Một số không cho phép, và không thể dùng gói đăng ký Claude tại đây."
+        },
+        {
+          "text": "Danh sách gồm Codex (qua bộ chuyển đổi ACP `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode và Kimi Code. **Tác nhân tùy chỉnh** nhận dòng lệnh của bất kỳ tác nhân nào khác hỗ trợ ACP. Nếu không tìm thấy tác nhân, Cài đặt AI sẽ hiện lệnh cài đặt và lệnh đăng nhập, mỗi lệnh có nút **Sao chép**."
+        },
+        {
+          "text": "Trên web, tác nhân cục bộ cần cả tiện ích trình duyệt lẫn trình kết nối của GladOffice. Ứng dụng máy tính chỉ cần trình kết nối. Cài đặt AI hiện lệnh thiết lập trình kết nối, `npx gladoffice setup`. Ứng dụng di động không có tác nhân cục bộ."
+        },
+        {
+          "text": "Các lệnh Kiểm tra chính tả và Dịch trang chiếu trên thanh công cụ của trang chiếu gọi trực tiếp nhà cung cấp, nên bị ẩn khi dùng tác nhân cục bộ làm nhà cung cấp."
+        }
+      ]
+    },
+    {
+      "h2": "Sao chép lời nhắc vào công cụ AI của bạn",
+      "paragraphs": [
+        "Một số gói đăng ký AI không cho ứng dụng khác điều khiển, nhưng bạn vẫn có thể tự dán lời nhắc vào công cụ đó. Trong **Cài đặt AI**, chọn nhà cung cấp **Sao chép lời nhắc vào công cụ AI của tôi (kết nối với GladOffice qua MCP)**. Khi đó, GladOffice không gửi yêu cầu AI hay khởi động tác nhân. Mọi thao tác AI, kể cả Gửi trong bảng AI, đều sao chép lời nhắc để bạn dán vào công cụ AI. Công cụ đó đọc và chỉnh sửa tài liệu đang mở qua máy chủ MCP của GladOffice."
+      ],
+      "list": [
+        {
+          "text": "Lời nhắc nêu tên thẻ đang mở và phần bạn đã chọn, nếu có, cho biết cần dùng công cụ nào của GladOffice và kết thúc bằng yêu cầu của bạn. Lời nhắc không chứa văn bản của tài liệu; công cụ AI tự đọc phần đó. Mỗi thay đổi công cụ thực hiện là một chỉnh sửa trong thẻ đang mở và có thể đảo ngược bằng Hoàn tác."
+        },
+        {
+          "text": "Một cửa sổ hiển thị lời nhắc để bạn sửa và sao chép lại bằng **Sao chép lại**. Cửa sổ tự đóng sau 5 giây, trừ khi bạn trỏ chuột vào hoặc nhập nội dung trong cửa sổ. Nếu sao chép không thành công, cửa sổ sẽ báo lỗi và vẫn mở."
+        },
+        {
+          "text": "Công cụ AI của bạn cần trình kết nối GladOffice được thiết lập bằng `npx gladoffice setup`, và thẻ GladOffice phải luôn mở. Nếu công cụ không truy cập được thẻ, lời nhắc yêu cầu công cụ hướng dẫn bạn cách kết nối. Kiểm tra chính tả, Dịch trang chiếu và Tạo mã ngữ nghĩa bị ẩn với nhà cung cấp này, giống như với tác nhân cục bộ. Ứng dụng di động không có lựa chọn này."
+        }
+      ]
+    },
+    {
+      "h2": "Mô hình AI tích hợp",
+      "paragraphs": [
+        "Một số công cụ chạy mô hình AI trên thiết bị của bạn. Trong trình duyệt, mỗi mô hình được tải một lần từ trang riêng của GladOffice khi bạn dùng công cụ lần đầu. Sau đó, mô hình dùng được khi không có kết nối. Ứng dụng máy tính tích hợp sẵn các mô hình này. Chúng không cần nhà cung cấp AI và hoạt động riêng với trợ lý AI."
+      ],
+      "list": [
+        {
+          "text": "**Xóa nền** tách chủ thể khỏi ảnh trong [ứng dụng Hình ảnh](apps/image) và dùng được trên ảnh trong các ứng dụng Tài liệu, Bảng tính, Bản trình bày, Thiết kế và PDF."
+        },
+        {
+          "text": "Tùy chọn **AI** của Tô theo nội dung và Cọ sửa điểm trong [ứng dụng Hình ảnh](apps/image) giúp xóa vật thể hoặc khuyết điểm."
+        },
+        {
+          "text": "Tính năng nhận dạng văn bản (OCR) tìm chữ trong bản quét: dùng **Nhận dạng văn bản** trong [ứng dụng PDF](apps/pdf) hoặc **Nhận dạng văn bản (OCR)** trong [ứng dụng Hình ảnh](apps/image)."
+        },
+        {
+          "text": "Tính năng chuyển văn bản thành giọng nói bằng tiếng Trung và tiếng Anh tạo giọng đọc từ văn bản của bạn: dùng **Chèn lời đọc…** trong [ứng dụng Âm thanh](apps/audio) hoặc **Tạo lời thuyết minh từ văn bản…** trên rãnh Giọng nói của [Video](apps/movie)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/getting-started", "guides/troubleshooting"]
+}

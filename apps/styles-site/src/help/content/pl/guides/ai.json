@@ -1,0 +1,149 @@
+{
+  "title": "Konfigurowanie AI: dostawcy, klucze i wysyłane dane | GladOffice",
+  "description": "Połącz GladOffice z Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter lub zgodną usługą, używając własnego klucza. Sprawdź, co jest wysyłane, kiedy i jak to wyłączyć.",
+  "h1": "Konfigurowanie AI",
+  "lead": "W GladOffice możesz korzystać z wybranego dostawcy z własnym kluczem API, agenta do programowania na komputerze albo własnego narzędzia AI, do którego wkleisz skopiowane polecenie. Dopóki nie wybierzesz jednej z tych opcji, w aplikacjach nie widać elementów sterujących AI.",
+  "glyph": "sparkles",
+  "sections": [
+    {
+      "h2": "Dodaj własny klucz API",
+      "steps": [
+        {
+          "title": "Otwórz ustawienia AI",
+          "text": "Kliknij **Ustawienia AI** na górnym pasku lub wybierz tę opcję w menu **Polecenia**."
+        },
+        {
+          "title": "Wybierz dostawcę",
+          "text": "W polu **Dostawca** wybierz Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter lub **Inna usługa zgodna z OpenAI**. Następnie podaj **Identyfikator modelu** tego dostawcy i swój **Klucz API**."
+        },
+        {
+          "title": "Sprawdź połączenie",
+          "text": "Przycisk **Sprawdź połączenie** wysyła jedno małe żądanie i prostym językiem informuje, czy klucz działa, czy model jest dostępny i czy potrafi odczytywać obrazy."
+        },
+        {
+          "title": "Zdecyduj, czy zapamiętać klucz",
+          "text": "Jeśli opcja **Zapamiętaj mój klucz w tej przeglądarce** jest wyłączona, klucz działa do zamknięcia lub przeładowania strony. Jeśli jest włączona, przeglądarka przechowuje klucz bez szyfrowania w bieżącym profilu, dopóki go nie usuniesz. Inne skrypty tej witryny i rozszerzenia przeglądarki mogą go odczytać, więc używaj klucza, który można unieważnić. Aplikacja komputerowa przechowuje zapamiętany klucz w systemowym magazynie kluczy."
+        },
+        {
+          "title": "Zacznij korzystać z AI",
+          "text": "Kliknij **Użyj tych ustawień**. Gdy aplikacja jest otwarta, na górnym pasku pojawia się przycisk asystenta AI, który otwiera panel AI obok dokumentu."
+        }
+      ]
+    },
+    {
+      "h2": "Informacje o dostawcach",
+      "list": [
+        {
+          "text": "DeepSeek i OpenRouter wypełniają pole własnego adresu. W przypadku OpenRouter przycisk **Sprawdź połączenie** wyświetla identyfikatory dostępnych modeli. W DeepSeek model `deepseek-flash` odczytuje obrazy, a `deepseek-v4-pro` odczytuje tylko tekst."
+        },
+        {
+          "text": "DeepSeek udostępnia opcję **Rozumowanie**. Ustawienie **Automatycznie (według edytora)** włącza rozumowanie modelu w dokumentach, arkuszach kalkulacyjnych, plikach PDF i kodzie, gdzie pozwala ograniczyć liczbę błędów. Przy pracy nad projektami, prezentacjami i muzyką model odpowiada szybciej."
+        },
+        {
+          "text": "Dla opcji **Inna usługa zgodna z OpenAI** podaj bazowy adres URL usługi, który zwykle kończy się na `/v1`. Nieszyfrowane połączenie `http://` działa tylko w przypadku `localhost`. W przeglądarce usługa musi przyjmować żądania ze stron internetowych. Przycisk **Sprawdź połączenie** poinformuje cię, jeśli tego nie robi. Aplikacja komputerowa wysyła żądania bezpośrednio, więc to ograniczenie jej nie dotyczy."
+        },
+        {
+          "text": "W przeglądarce GladOffice łączy się tylko ze znanymi mu usługami AI. Aby skorzystać z innej usługi, dodaj nazwę jej hosta w polu **Inne hosty, z którymi aplikacja może się łączyć**, po jednej nazwie w każdym wierszu, a następnie przeładuj stronę."
+        },
+        {
+          "text": "Po skonfigurowaniu dostawcy w polu **Instrukcje** możesz ustawić stałe zalecenia osobno dla każdej aplikacji, na przykład formaty liczb lub zasady stosowania identyfikacji wizualnej. Instrukcje są przechowywane na twoim urządzeniu i przesyłane z każdym żądaniem z tej aplikacji."
+        }
+      ]
+    },
+    {
+      "h2": "Co jest wysyłane i kiedy",
+      "paragraphs": [
+        "Tylko przyciski **Wyślij** w panelu AI i **Sprawdź połączenie** inicjują połączenie z dostawcą bezpośrednio z twojego urządzenia. Otwarcie panelu, przełączenie karty ani zmiana języka niczego nie wysyłają. Dostawca może pobierać opłatę za każde żądanie."
+      ],
+      "list": [
+        {
+          "text": "Żądanie zawiera wpisaną przez ciebie treść, podsumowanie otwartego dokumentu i zaznaczenia, załączone pliki oraz **Instrukcje** tej aplikacji. Podczas pracy AI odczytuje dalsze części dokumentu przez narzędzia aplikacji. Odczytana treść również trafia do dostawcy."
+        },
+        {
+          "text": "Model odczytujący obrazy może otrzymać obrazy stron i załączone obrazy. W przypadku modelu ustawionego na obsługę wyłącznie tekstu żądanie podaje zamiast tego liczbę pominiętych obrazów."
+        },
+        {
+          "text": "Klucz trafia wyłącznie na adres dostawcy. Jest przesyłany w nagłówkach żądania, nigdy w samym adresie."
+        },
+        {
+          "text": "Każda zmiana wprowadzona przez AI jest zwykłą edycją, którą możesz cofnąć poleceniem Cofnij. Przycisk **Cofnij wykonanie** cofa wszystkie zmiany z tego wykonania, jeśli od tego czasu nie wprowadzono innych zmian. Zanim panel usunie lub zastąpi większą ilość treści, poprosi o zgodę, pokazując przyciski **Zezwól raz** i **Odmów**."
+        }
+      ]
+    },
+    {
+      "h2": "Wyłączanie AI",
+      "list": [
+        {
+          "text": "W ustawieniach AI przycisk **Usuń klucz** usuwa go także z miejsca, w którym został zapisany. Gdy żaden dostawca nie jest już ustawiony, elementy sterujące AI znikają. Otwarty panel AI pozostaje dostępny, dopóki go nie zamkniesz, dzięki czemu nadal masz dostęp do jego historii i polecenia **Cofnij wykonanie**."
+        },
+        {
+          "text": "Jeśli zapisanego klucza nie uda się usunąć, w oknie pojawi się komunikat. Możesz go usunąć, czyszcząc dane tej witryny w ustawieniach przeglądarki. W aplikacji komputerowej usuń wpis GladOffice z aplikacji do zarządzania kluczami systemowymi."
+        },
+        {
+          "text": "Lokalnych agentów wyłączysz tym samym przełącznikiem, którym ich włączasz."
+        }
+      ]
+    },
+    {
+      "h2": "AI z własnym agentem do programowania",
+      "paragraphs": [
+        "W **Ustawieniach AI** dostawca **Agent lokalny (ACP)** łączy panel AI z agentem do programowania, którego zainstalowano na twoim komputerze i do którego się zalogowano. Korzystasz wtedy z subskrypcji tego agenta zamiast klucza API. GladOffice uruchamia agenta dopiero po kliknięciu przycisku Wyślij. Agent edytuje otwarty dokument przez serwer MCP usługi GladOffice. Każdą zmianę możesz cofnąć, a wszystkie prośby agenta o uprawnienia pojawiają się w panelu."
+      ],
+      "list": [
+        {
+          "text": "Lokalni agenci są wyłączeni, dopóki nie włączysz ich w ustawieniach, których strona internetowa nie może zmienić. W przeglądarce otwórz ustawienia rozszerzenia GladOffice (w ustawieniach AI jest przycisk **Otwórz ustawienia rozszerzenia**) i włącz opcję **Zezwalaj GladOffice na korzystanie z lokalnych agentów AI**. W aplikacji komputerowej ten sam przełącznik jest w ustawieniach AI w sekcji **Lokalni agenci na tym komputerze**. Następnie zaznacz agentów, których GladOffice może uruchamiać."
+        },
+        {
+          "text": "Po włączeniu agentów pojawi się informacja, którą potwierdzasz przyciskiem **Rozumiem**. Musisz ufać witrynie gladoffice.com, ponieważ działający w niej kod może uruchamiać zaznaczonych agentów i odpowiadać na ich prośby o uprawnienia. Warunki dostawcy agenta muszą zezwalać na używanie twojej subskrypcji przez aplikację innej firmy. Nie wszyscy na to pozwalają. Nie można tu korzystać z subskrypcji Claude."
+        },
+        {
+          "text": "Lista obejmuje Codex (przez adapter ACP, `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode i Kimi Code. Opcja **Własny agent** przyjmuje polecenie uruchamiające innego agenta obsługującego ACP. Gdy nie uda się znaleźć agenta, ustawienia AI pokazują polecenia do jego instalacji i logowania, każde z przyciskiem **Kopiuj**."
+        },
+        {
+          "text": "W wersji internetowej agent lokalny wymaga rozszerzenia przeglądarki GladOffice i modułu połączenia. Aplikacja komputerowa potrzebuje tylko modułu połączenia. W ustawieniach AI znajdziesz polecenie do jego skonfigurowania: `npx gladoffice setup`. Aplikacja mobilna nie obsługuje lokalnych agentów."
+        },
+        {
+          "text": "Polecenia Sprawdź pisownię i Przetłumacz slajd na pasku narzędzi slajdu łączą się bezpośrednio z dostawcą, więc są ukryte, gdy rolę dostawcy pełni agent lokalny."
+        }
+      ]
+    },
+    {
+      "h2": "Skopiuj polecenie do własnego narzędzia AI",
+      "paragraphs": [
+        "Niektórych subskrypcji AI nie można używać za pośrednictwem innej aplikacji, ale nadal możesz samodzielnie wkleić polecenie do narzędzia. W **Ustawieniach AI** wybierz dostawcę **Kopiuj polecenie do mojego narzędzia AI (połączonego z GladOffice przez MCP)**. GladOffice nie wysyła wtedy żadnego żądania do AI ani nie uruchamia agenta. Każda czynność AI, w tym kliknięcie przycisku Wyślij w panelu AI, kopiuje polecenie do wklejenia w twoim narzędziu AI. Narzędzie odczytuje i edytuje otwarty dokument przez serwer MCP usługi GladOffice."
+      ],
+      "list": [
+        {
+          "text": "Polecenie wskazuje otwartą kartę i zaznaczenie, jeśli coś zaznaczono, oraz podaje, których narzędzi GladOffice użyć. Na końcu zawiera twoją prośbę. Nie zawiera tekstu dokumentu, który narzędzie AI odczytuje samodzielnie. Każda zmiana jest edycją w otwartej karcie, którą możesz cofnąć poleceniem Cofnij."
+        },
+        {
+          "text": "W oknie zobaczysz polecenie. Możesz je zmienić i skopiować ponownie przyciskiem **Kopiuj ponownie**. Okno zamyka się po 5 sekundach, jeśli nie najedziesz na nie kursorem ani nie zaczniesz w nim pisać. Jeśli kopiowanie się nie powiedzie, zobaczysz komunikat, a okno pozostanie otwarte."
+        },
+        {
+          "text": "Twoje narzędzie AI wymaga modułu połączenia GladOffice skonfigurowanego poleceniem `npx gladoffice setup`. Karta GladOffice musi pozostać otwarta. Jeśli narzędzie nie może się z nią połączyć, polecenie prosi je, aby wyjaśniło ci, jak nawiązać połączenie. Tak jak w przypadku agenta lokalnego, polecenia Sprawdź pisownię, Przetłumacz slajd i Wygeneruj kod semantyczny są ukryte. Aplikacja mobilna nie udostępnia tego dostawcy."
+        }
+      ]
+    },
+    {
+      "h2": "Wbudowane modele AI",
+      "paragraphs": [
+        "Niektóre narzędzia uruchamiają model AI na twoim urządzeniu. W przeglądarce model pobiera się z własnej witryny GladOffice tylko raz, przy pierwszym użyciu narzędzia, a potem działa bez połączenia z internetem. Aplikacja komputerowa ma te modele wbudowane. Nie potrzebują dostawcy AI i działają niezależnie od asystenta AI."
+      ],
+      "list": [
+        {
+          "text": "Polecenie **Usuń tło** wycina główny obiekt z obrazu. Jest dostępne w aplikacji [Obraz](apps/image) oraz dla obrazów w aplikacjach Dokument, Arkusz kalkulacyjny, Prezentacja, Projektowanie i PDF."
+        },
+        {
+          "text": "Opcja **AI** w narzędziach Wypełnienie z uwzględnieniem zawartości i Punktowy pędzel korygujący w aplikacji [Obraz](apps/image) usuwa obiekt lub skazę."
+        },
+        {
+          "text": "Rozpoznawanie tekstu (OCR) odczytuje tekst ze skanu. Użyj polecenia **Rozpoznaj tekst** w aplikacji [PDF](apps/pdf) lub **Rozpoznaj tekst (OCR)** w aplikacji [Obraz](apps/image)."
+        },
+        {
+          "text": "Synteza mowy tworzy nagranie głosowe z tekstu po chińsku lub angielsku. Wybierz polecenie **Wstaw mowę…** w aplikacji [Dźwięk](apps/audio) albo **Wygeneruj narrację z tekstu…** na ścieżce głosu w aplikacji [Wideo](apps/movie)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/getting-started", "guides/troubleshooting"]
+}

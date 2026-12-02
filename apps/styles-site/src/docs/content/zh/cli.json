@@ -283,5 +283,9 @@
   "5173f1c71bed4b48": "读取Jupyter笔记本（notebook）的单元格及其源码和文本输出。支持IPYNB，不作任何更改。",
   "76017ce90cf39c3d": "以JSON格式返回日历事件或联系人。支持ICS和VCF，不作任何更改。",
   "eccd8829e70c8ce1": "读取归档文件（archive）的条目及大小，或读取某个文本条目的内容。支持ZIP、7z、TAR、TGZ和GZ，不作任何更改。",
-  "ba76d691881b9a86": "读取字体名称、字形数量、支持的书写系统和可变字体轴，或其Unicode覆盖范围。支持TTF、OTF、WOFF、WOFF2、TTC和OTC，不作任何更改。"
+  "ba76d691881b9a86": "读取字体名称、字形数量、支持的书写系统和可变字体轴，或其Unicode覆盖范围。支持TTF、OTF、WOFF、WOFF2、TTC和OTC，不作任何更改。",
+  "cb949c8d68a93565": "create --blank/search：design、deck、site、app、video（决定导出和演示方式，默认为design）。创建时，website是site的别名。",
+  "443578dc1c5a6a11": "apply, conform --apply：写入此路径，而不覆盖原文件（importScore需要--out或--force）；创建或打开时指定新的.gladmusic文件（必填）；渲染时指定音频或乐谱文件（必填）。",
+  "d6e46d5e3ec79234": "输出智能体在编写操作或规格前所需的操作参考和设计指南；单独运行`guide`会列出各领域及其分组。用`guide search \"<words>\"`查找操作和主题，或用`guide style <style-id>`阅读某种视觉风格的说明或AI提示词。除分组外，还可以查看slides design|spec、design design|video-motion|fly-through-recipes|check|fonts等主题。",
+  "4894dcdb30b357f1": "跨领域搜索操作和guide主题"
 }

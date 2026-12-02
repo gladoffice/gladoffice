@@ -70,5 +70,15 @@
   "013ae8fa0c12526a": "Inserisce una copia del fotogramma con la sua durata subito dopo (after) l’originale. La copia diventa il livello attivo e riceve le successive operazioni di pittura.",
   "144c23b04fca876e": "Conserva l’ultimo fotogramma (frame).",
   "7dc543e68a1e1bad": "Imposta il numero di riproduzioni (plays) dell’animazione.",
-  "18bb01c4bc50671d": "Scioglie il gruppo Frames: i fotogrammi restano come livelli normali e l’immagine non è più un’animazione."
+  "18bb01c4bc50671d": "Scioglie il gruppo Frames: i fotogrammi restano come livelli normali e l’immagine non è più un’animazione.",
+  "a7ab3aa1d059a8f3": "applica una regolazione ai pixel, aggiunge un livello di regolazione o ne modifica le impostazioni",
+  "0ed739fd14bbe9b4": "aggiunge, duplica, elimina, rinomina e riordina i livelli; gestisce visibilità, opacità, metodo di fusione, gruppi, maschere, unione, livello attivo e stile di livello; sposta e trasforma i pixel, crea un livello tramite copia o elimina i pixel selezionati",
+  "9fc2c5b94064f739": "riempimento, sfumatura, forma e testo; tratti di pennello, gomma e sfumino lungo i punti; agiscono sui pixel del livello, mai sulla sua maschera. editText modifica un livello di testo; shapeLayer aggiunge un livello forma modificabile",
+  "593ded1325338a29": "regola i pixel all’interno della selezione; asLayer aggiunge un livello di regolazione. Per aggiornare le impostazioni, indica un livello con questa regolazione come destinazione; i valori omessi non cambiano",
+  "42104b2c7a9cc30e": "Livello tramite copia: crea sopra il livello di origine un livello attivo con i pixel selezionati (oppure tutti i pixel se non c’è una selezione). Poi deleteSelected sul livello di origine equivale a Livello tramite taglio",
+  "773764f487e2e5a8": "Elimina: rende trasparenti i pixel selezionati del livello (in parte se la selezione ha bordi sfumati); richiede una selezione (selectAll per l’intero livello)",
+  "1a79ebffad11ac7d": "dipinge un rettangolo o un’ellisse con riempimento sui pixel del livello, mai sulla sua maschera; shapeLayer crea invece una forma modificabile di qualsiasi tipo",
+  "0cb1e86fa605d5e7": "modifica il testo, l’origine o lo stile di un livello di testo esistente. Il nuovo testo usa lo stile di base più i campi indicati. Le modifiche al solo stile conservano gli altri campi di stile di ogni porzione di testo. Richiede il rendering del testo da parte del browser (l’app GladOffice)",
+  "a6b6c47091d96aef": "aggiunge un livello forma modificabile sopra quello attivo, come con gli strumenti forma: un riquadro (x, y, width, height) per rectangle, roundedRectangle, ellipse, polygon e star; from e to per line e arrow (la punta va in to)",
+  "30bbd48112c9e8d6": "aggiunge come nuovo livello un’immagine della raccolta (un nome da picture_search) o, nell’app, un’immagine allegata dall’utente (nome \"attachment:<index>\"); la riduce per adattarla e la centra. Richiede la raccolta di immagini di GladOffice (l’app)"
 }

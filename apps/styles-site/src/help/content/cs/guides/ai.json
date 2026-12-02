@@ -1,0 +1,149 @@
+{
+  "title": "Nastavení AI: poskytovatelé, klíče a odesílaná data | GladOffice",
+  "description": "Připojte GladOffice k Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter nebo kompatibilní službě pomocí vlastního klíče. Zjistěte, co se odesílá, kdy a jak odesílání vypnout.",
+  "h1": "Nastavení AI",
+  "lead": "AI v GladOffice funguje podle vašeho výběru. Můžete využít poskytovatele s vlastním klíčem API, agenta pro programování ve svém počítači nebo vlastní nástroj AI, do kterého vložíte zkopírovaný pokyn. Dokud jednu možnost nevyberete, aplikace ovládací prvky AI nezobrazují.",
+  "glyph": "sparkles",
+  "sections": [
+    {
+      "h2": "Přidejte vlastní klíč API",
+      "steps": [
+        {
+          "title": "Otevřete nastavení AI",
+          "text": "Klikněte na **Nastavení AI** na horní liště nebo tuto položku vyberte v nabídce **Příkazy**."
+        },
+        {
+          "title": "Vyberte poskytovatele",
+          "text": "V poli **Poskytovatel** vyberte Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter nebo **Vlastní služba kompatibilní s OpenAI**. Poté vyplňte **ID modelu** od tohoto poskytovatele a svůj **Klíč API**."
+        },
+        {
+          "title": "Ověřte připojení",
+          "text": "Tlačítko **Otestovat připojení** odešle jeden malý požadavek a srozumitelně oznámí, jestli klíč funguje, jestli je model dostupný a jestli umí číst obrázky."
+        },
+        {
+          "title": "Rozhodněte, zda klíč uložit",
+          "text": "Když je volba **Zapamatovat klíč v tomto prohlížeči** vypnutá, klíč zůstane k dispozici do zavření nebo opětovného načtení stránky. Pokud volbu zapnete, klíč zůstane nešifrovaný v tomto profilu prohlížeče, dokud ho neodstraníte. Mohou ho číst jiné skripty na webu nebo rozšíření prohlížeče, proto použijte klíč, který můžete zneplatnit. Počítačová aplikace místo toho ukládá zapamatovaný klíč do systémové klíčenky."
+        },
+        {
+          "title": "Začněte AI používat",
+          "text": "Klikněte na **Použít toto nastavení**. Když máte otevřenou aplikaci, na horní liště se zobrazí tlačítko asistenta AI. Tím otevřete panel AI vedle dokumentu."
+        }
+      ]
+    },
+    {
+      "h2": "Poznámky k poskytovatelům",
+      "list": [
+        {
+          "text": "DeepSeek a OpenRouter vyplní vlastní adresu. U OpenRouteru tlačítko **Otestovat připojení** vypíše ID dostupných modelů. U DeepSeeku umí `deepseek-flash` číst obrázky, zatímco `deepseek-v4-pro` čte jen text."
+        },
+        {
+          "text": "DeepSeek nabízí volbu **Uvažování**. Nastavení **Automaticky (podle editoru)** umožní modelu uvažovat v dokumentech, tabulkách, souborech PDF a kódu, kde díky tomu dělá méně chyb. V návrzích, prezentacích a hudbě odpovídá rychleji."
+        },
+        {
+          "text": "Pro volbu **Vlastní služba kompatibilní s OpenAI** zadejte základní URL služby, obvykle končící na `/v1`. Nešifrované připojení `http://` funguje jen pro `localhost`. V prohlížeči musí služba přijímat požadavky z webových stránek. Tlačítko **Otestovat připojení** vás upozorní, pokud je nepřijímá. Počítačová aplikace posílá požadavky přímo, takže se na ni toto omezení nevztahuje."
+        },
+        {
+          "text": "V prohlížeči se GladOffice připojuje pouze ke známým službám AI. Chcete-li připojit jinou službu, přidejte název jejího hostitele do pole **Další hostitelé, ke kterým se aplikace smí připojit**, jeden název na řádek, a znovu načtěte stránku."
+        },
+        {
+          "text": "Jakmile nastavíte poskytovatele, můžete do pole **Pokyny** zapsat trvalé pokyny vždy pro jednu aplikaci, například formáty čísel nebo pravidla značky. Pokyny jsou uložené ve vašem zařízení a odesílají se s každým požadavkem z dané aplikace."
+        }
+      ]
+    },
+    {
+      "h2": "Co se odesílá a kdy",
+      "paragraphs": [
+        "Poskytovatele kontaktují přímo z vašeho zařízení jen tlačítka **Odeslat** v panelu AI a **Otestovat připojení**. Otevřením panelu, přepnutím karty ani změnou jazyka se nic neodešle. Poskytovatel může každý požadavek zpoplatnit."
+      ],
+      "list": [
+        {
+          "text": "Požadavek obsahuje vámi zadaný text, souhrn otevřeného dokumentu a výběru, přiložené soubory a **Pokyny** dané aplikace. AI během práce čte další části dokumentu nástroji aplikace. Také obsah, který přečte, se předává poskytovateli."
+        },
+        {
+          "text": "Model, který umí číst obrázky, může dostat obrázky stránek a přiložené obrázky. Pokud je model nastavený jen pro práci s textem, požadavek místo obrázků uvádí počet těch, které byly vynechány."
+        },
+        {
+          "text": "Klíč se odesílá výhradně na adresu poskytovatele, v hlavičkách požadavku, nikdy v samotné adrese."
+        },
+        {
+          "text": "Každá změna provedená AI je běžná úprava, kterou lze vrátit příkazem Zpět. Příkaz **Vrátit celý běh** vrátí všechny úpravy z běhu, dokud je nejnovější změnou. Před rozsáhlým odstraněním nebo přepsáním obsahu panel nejprve požádá o souhlas tlačítky **Povolit jednou** a **Zamítnout**."
+        }
+      ]
+    },
+    {
+      "h2": "Vypnutí AI",
+      "list": [
+        {
+          "text": "V nastavení AI tlačítko **Zapomenout klíč** odstraní klíč také z úložiště. Jakmile není nastavený žádný poskytovatel, ovládací prvky AI zmizí. Pokud je panel AI otevřený, zůstane tak, dokud ho nezavřete. Jeho historie a příkaz **Vrátit celý běh** tedy zůstanou k dispozici."
+        },
+        {
+          "text": "Pokud se uložený klíč nepodaří odstranit, v dialogu se zobrazí upozornění. Klíč odstraníte vymazáním dat tohoto webu v nastavení prohlížeče. V počítačové aplikaci odstraňte položku GladOffice v aplikaci pro správu systémové klíčenky."
+        },
+        {
+          "text": "Místní agenty vypnete stejným přepínačem, kterým jste je zapnuli."
+        }
+      ]
+    },
+    {
+      "h2": "AI s vlastním agentem pro programování",
+      "paragraphs": [
+        "V nabídce **Nastavení AI** volba poskytovatele **Místní agent (ACP)** propojí panel AI s agentem pro programování, kterého jste nainstalovali na svém počítači a ke kterému jste se přihlásili. Místo klíče API se tak využije předplatné agenta. GladOffice ho spustí teprve po kliknutí na tlačítko Odeslat. Agent upravuje otevřený dokument prostřednictvím serveru MCP služby GladOffice. Každou úpravu můžete vrátit a všechny jeho žádosti o oprávnění se zobrazí v panelu."
+      ],
+      "list": [
+        {
+          "text": "Místní agenti jsou vypnutí, dokud je nezapnete v nastavení, které webová stránka nemůže změnit. Ve webové verzi otevřete nastavení rozšíření prohlížeče GladOffice (v nastavení AI je tlačítko **Otevřít nastavení rozšíření**) a zapněte **Povolit aplikaci GladOffice používat místní agenty AI**. V počítačové aplikaci je stejný přepínač v nastavení AI v části **Místní agenti na tomto počítači**. Pak zaškrtněte agenty, které smí GladOffice spustit."
+        },
+        {
+          "text": "Při zapnutí se zobrazí upozornění, které potvrdíte tlačítkem **Rozumím**. Webu gladoffice.com musíte důvěřovat, protože jeho kód může spouštět zaškrtnuté agenty a odpovídat na jejich žádosti o oprávnění. Podmínky poskytovatele agenta musí použití vašeho předplatného v aplikaci třetí strany dovolovat. Někteří poskytovatelé to nedovolují a předplatná Claude zde použít nelze."
+        },
+        {
+          "text": "Na seznamu jsou Codex (přes adaptér ACP `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode a Kimi Code. Volba **Vlastní agent** přijímá příkaz pro spuštění libovolného jiného agenta podporujícího ACP. Pokud se agent nenajde, nastavení AI zobrazí příkaz k instalaci a příkaz k přihlášení, každý s tlačítkem **Kopírovat**."
+        },
+        {
+          "text": "Ve webové verzi potřebuje místní agent rozšíření prohlížeče GladOffice a konektor, zatímco v počítačové aplikaci stačí konektor. V nastavení AI uvidíte příkaz k nastavení konektoru: `npx gladoffice setup`. Mobilní aplikace místní agenty nepodporuje."
+        },
+        {
+          "text": "Příkazy Zkontrolovat pravopis a Přeložit snímek na panelu nástrojů snímku komunikují přímo s poskytovatelem. Proto jsou skryté, když je poskytovatelem místní agent."
+        }
+      ]
+    },
+    {
+      "h2": "Zkopírujte pokyn do vlastního nástroje AI",
+      "paragraphs": [
+        "Některá předplatná AI nelze ovládat z jiné aplikace, ale do nástroje můžete pokyn vložit sami. V nabídce **Nastavení AI** vyberte poskytovatele **Kopírovat pokyn do vlastního nástroje AI (připojeného k GladOffice pomocí MCP)**. GladOffice pak žádný požadavek AI neodešle ani nespustí agenta. Každá operace AI včetně tlačítka Odeslat v panelu AI zkopíruje pokyn, který můžete vložit do svého nástroje AI. Nástroj čte a upravuje otevřený dokument prostřednictvím serveru MCP služby GladOffice."
+      ],
+      "list": [
+        {
+          "text": "Pokyn uvádí otevřenou kartu a případný výběr, určuje, které nástroje GladOffice použít, a končí vaším požadavkem. Samotný text dokumentu v něm nikdy není, nástroj AI si ho přečte sám. Každá jeho změna se provádí v otevřené kartě a můžete ji vrátit příkazem Zpět."
+        },
+        {
+          "text": "Pokyn se zobrazí v okně. Můžete ho změnit a znovu zkopírovat tlačítkem **Znovu kopírovat**. Pokud na okno neukážete ukazatelem ani do něj nezačnete psát, po 5 sekundách se samo zavře. Pokud se kopírování nezdaří, okno zobrazí upozornění a zůstane otevřené."
+        },
+        {
+          "text": "Nástroj AI potřebuje konektor GladOffice nastavený příkazem `npx gladoffice setup` a karta GladOffice musí zůstat otevřená. Pokud se nástroj ke kartě nemůže připojit, pokyn jej požádá, aby vám popsal, jak připojení nastavit. Stejně jako u místního agenta jsou skryté příkazy Zkontrolovat pravopis, Přeložit snímek a Vygenerovat sémantický kód. Mobilní aplikace tuto volbu poskytovatele nenabízí."
+        }
+      ]
+    },
+    {
+      "h2": "Vestavěné modely AI",
+      "paragraphs": [
+        "Některé nástroje spouštějí model AI ve vašem zařízení. V prohlížeči se každý model stáhne jednou z vlastního webu GladOffice při prvním použití nástroje a potom funguje bez připojení. V počítačové aplikaci jsou modely vestavěné. Nepotřebují poskytovatele AI a fungují nezávisle na asistentovi AI."
+      ],
+      "list": [
+        {
+          "text": "Příkaz **Odstranit pozadí** vyjme hlavní objekt z obrázku v aplikaci [Obrázek](apps/image) a u obrázků v aplikacích Dokument, Tabulka, Prezentace, Design a PDF."
+        },
+        {
+          "text": "Volba **AI** u nástrojů Výplň podle obsahu a Bodový retušovací štětec v aplikaci [Obrázek](apps/image) odstraní objekt nebo kaz."
+        },
+        {
+          "text": "Rozpoznávání textu (OCR) vyhledá text ve skenu. Použijte příkaz **Rozpoznat text** v aplikaci [PDF](apps/pdf) nebo **Rozpoznat text (OCR)** v aplikaci [Obrázek](apps/image)."
+        },
+        {
+          "text": "Převod textu na řeč vytvoří mluvený záznam z čínského nebo anglického textu. Použijte **Vložit řeč…** v aplikaci [Zvuk](apps/audio) nebo **Vytvořit mluvený komentář z textu…** na hlasové stopě aplikace [Video](apps/movie)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/getting-started", "guides/troubleshooting"]
+}

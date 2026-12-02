@@ -1,0 +1,46 @@
+{
+  "title": "Penyelesaian masalah: fail, fon dan storan | GladOffice",
+  "description": "Tindakan apabila fail tidak boleh dibuka, bar muat turun muncul, dokumen menggunakan fon lain, amaran pemulihan dipaparkan atau Safari tidak menyimpan kerja yang belum disimpan.",
+  "h1": "Penyelesaian masalah",
+  "lead": "Jawapan untuk keadaan apabila fail tidak boleh dibuka, teks dipaparkan dengan fon lain atau storan penuh, serta untuk perkara yang bergantung pada pelayar anda.",
+  "glyph": "life-buoy",
+  "faq": [
+    {
+      "q": "Pada pelayar manakah GladOffice berfungsi?",
+      "a": "Diuji pada Chrome, Edge, Firefox dan Safari versi terkini. Gunakan pelayar yang dikemas kini."
+    },
+    {
+      "q": "Fail tidak boleh dibuka. Apakah yang boleh saya lakukan?",
+      "a": "Jika aplikasi belum bermula selepas 15 saat atau gagal, tab memaparkan **Tidak dapat dibuka** bersama butang **Cuba lagi** dan **Lapor di GitHub** untuk memaklumkan kami. Jika tajuknya menyatakan **Pelayar ini tidak dapat membuka**, pelayar anda tiada ciri yang diperlukan oleh format tersebut, seperti penyahkod foto HEIC. Mesej itu menyatakan alternatif yang boleh digunakan."
+    },
+    {
+      "q": "Mengapakah bar muat turun muncul apabila aplikasi dibuka?",
+      "a": "Apabila anda pertama kali membuka aplikasi dengan sambungan yang perlahan, fail aplikasi dimuat turun sebelum aplikasi bermula. Bar menunjukkan kemajuan muat turun. Garis nipis di tepi bawah tab yang sedang memuat turun menunjukkan kemajuan yang sama ketika anda bekerja dalam tab lain. Selepas itu, aplikasi dibuka daripada cache pelayar."
+    },
+    {
+      "q": "Mengapakah fail .doc atau .rtf lama mengambil masa ketika pertama kali dibuka?",
+      "a": "Aplikasi Dokumen membukanya melalui penukar dokumen. Penukar dimuat turun apabila pertama kali diperlukan, melainkan anda menggunakan aplikasi web penuh atau aplikasi desktop. Semasa proses berjalan, tab menunjukkan perkara yang sedang dilakukan bersama butang **Batal**."
+    },
+    {
+      "q": "Mengapakah fon teks berbeza daripada fon dalam Word?",
+      "a": "Dokumen menetapkan fon yang tiada pada peranti anda, jadi fon lain digunakan. Jalur di atas dokumen menyenaraikan setiap fon itu dalam **Butiran** ([Fail Word, Excel dan PowerPoint](guides/office-files)). Jika anda mempunyai fon itu, pasang pada peranti dan buka semula fail. Fon yang dipasang digunakan terus."
+    },
+    {
+      "q": "Amaran menyatakan bahawa pemulihan setempat gagal. Apakah maksudnya?",
+      "a": "GladOffice tidak dapat menyimpan salinan yang melindungi perubahan yang belum disimpan. Biasanya ini berlaku kerana storan pelayar bagi laman ini sudah penuh. Simpan dokumen sekarang supaya kerja anda tidak hilang, kemudian kosongkan ruang melalui **Muat turun dan storan** ([Yang dihantar dan disimpan oleh GladOffice](guides/privacy))."
+    },
+    {
+      "q": "Mengapakah kerja yang belum disimpan hilang selepas seminggu dalam Safari?",
+      "a": "Safari memadamkan data tersimpan sesebuah laman selepas tujuh hari tanpa lawatan, termasuk salinan pemulihan, melainkan laman itu dipasang sebagai aplikasi. Pasang GladOffice daripada **Muat turun dan storan** atau simpan kerja anda sebagai fail. Notis pemulihan dalam Safari mengingatkan anda tentang perkara ini."
+    },
+    {
+      "q": "Firefox tidak memaparkan pilihan untuk menambah GladOffice sebagai aplikasi. Apakah yang perlu dilakukan?",
+      "a": "Firefox pada Mac atau Linux tidak boleh menambah aplikasi web. Gunakan Chrome, Edge atau Safari pada sistem tersebut. Firefox pada Windows mempunyai ikon **Tambah ke bar tugas** dalam bar alamat mulai versi 143."
+    },
+    {
+      "q": "Mengapakah penyimpanan pertama bagi fail PowerPoint meminta lokasi simpan?",
+      "a": "Aplikasi Persembahan membina semula fail `.pptx` ketika membukanya. Oleh itu, penyimpanan pertama meminta lokasi simpan dan mencadangkan nama asal fail. Penyimpanan berikutnya menggunakan lokasi tersebut tanpa bertanya lagi."
+    }
+  ],
+  "related": ["guides/getting-started", "guides/office-files", "guides/privacy"]
+}

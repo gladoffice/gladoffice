@@ -1,0 +1,46 @@
+{
+  "title": "Fehlerbehebung: Dateien, Schriften und Speicher | GladOffice",
+  "description": "Was tun, wenn eine Datei nicht aufgeht, ein Downloadbalken oder eine Wiederherstellungswarnung erscheint, andere Schriften sichtbar sind oder Safari ungespeicherte Arbeit verliert?",
+  "h1": "Fehlerbehebung",
+  "lead": "Hier finden Sie Hilfe, wenn sich eine Datei nicht öffnen lässt, Text in einer anderen Schrift erscheint oder der Speicher voll ist. Sie erfahren auch, was vom Browser abhängt.",
+  "glyph": "life-buoy",
+  "faq": [
+    {
+      "q": "In welchen Browsern funktioniert GladOffice?",
+      "a": "Die App wurde mit den neuesten Versionen von Chrome, Edge, Firefox und Safari getestet. Verwenden Sie einen aktuellen Browser."
+    },
+    {
+      "q": "Eine Datei lässt sich nicht öffnen. Was kann ich tun?",
+      "a": "Wenn eine App nach 15 Sekunden nicht gestartet ist oder fehlschlägt, zeigt ihr Tab **Konnte nicht geöffnet werden**, **Erneut versuchen** und **Auf GitHub melden** an. Lautet die Überschrift **Dieser Browser kann die Datei nicht öffnen**, fehlt dem Browser etwas, das für dieses Format nötig ist, etwa ein Decoder für HEIC-Fotos. Die Meldung sagt, was Sie stattdessen verwenden können."
+    },
+    {
+      "q": "Warum erscheint beim Öffnen einer App ein Downloadbalken?",
+      "a": "Öffnen Sie eine App zum ersten Mal über eine langsame Verbindung, werden ihre Dateien vor dem Start heruntergeladen. Der Balken zeigt den Fortschritt. Während Sie in einem anderen Tab arbeiten, sehen Sie denselben Fortschritt als dünne Linie am unteren Rand des App-Tabs. Beim nächsten Mal öffnet sich die App aus dem Browsercache."
+    },
+    {
+      "q": "Warum dauert das erste Öffnen einer alten .doc- oder .rtf-Datei etwas länger?",
+      "a": "Die App Dokument öffnet die Datei mit dem Dokumentkonverter. Dieser wird beim ersten Gebrauch heruntergeladen, außer in der vollständigen Web-App oder der Desktop-App. Währenddessen zeigt der Tab an, was gerade passiert, und bietet **Abbrechen** an."
+    },
+    {
+      "q": "Warum steht der Text in einer anderen Schrift als in Word?",
+      "a": "Eine Schrift aus dem Dokument fehlt auf Ihrem Gerät. Daher wird sie durch eine andere dargestellt. Der Hinweis über dem Dokument nennt unter **Details** jede der ersetzten Schriften ([Word-, Excel- und PowerPoint-Dateien](guides/office-files)). Wenn Sie die Schrift haben, installieren Sie sie und öffnen die Datei erneut. Installierte Schriften werden unverändert verwendet."
+    },
+    {
+      "q": "Eine Warnung meldet, dass die lokale Wiederherstellung fehlgeschlagen ist. Was bedeutet das?",
+      "a": "GladOffice konnte die Kopie mit Ihren ungespeicherten Änderungen nicht ablegen. Meist ist der Browserspeicher für diese Website voll. Speichern Sie jetzt das Dokument, damit Ihre Arbeit erhalten bleibt, und geben Sie dann unter **Downloads und Speicher** Platz frei ([Was GladOffice sendet und speichert](guides/privacy))."
+    },
+    {
+      "q": "Warum war meine ungespeicherte Arbeit nach einer Woche in Safari verschwunden?",
+      "a": "Safari löscht nach sieben Tagen ohne Besuch die gespeicherten Daten einer Website, auch Wiederherstellungskopien. Das gilt nicht, wenn die Website als App installiert ist. Installieren Sie GladOffice über **Downloads und Speicher** oder speichern Sie Ihre Arbeit als Datei. Die Wiederherstellungshinweise von Safari erinnern Sie daran."
+    },
+    {
+      "q": "Firefox bietet keine Möglichkeit, GladOffice als App hinzuzufügen. Was nun?",
+      "a": "Firefox kann auf einem Mac oder unter Linux keine Web-Apps hinzufügen. Verwenden Sie dort Chrome, Edge oder Safari. Unter Windows zeigt Firefox ab Version 143 das Symbol **Zur Taskleiste hinzufügen** in der Adressleiste."
+    },
+    {
+      "q": "Warum werde ich beim ersten Speichern einer PowerPoint-Datei nach dem Speicherort gefragt?",
+      "a": "Die App Präsentation baut eine `.pptx`-Datei beim Öffnen neu auf. Beim ersten Speichern fragt sie deshalb nach einem Speicherort und schlägt den ursprünglichen Namen vor. Spätere Speichervorgänge schreiben ohne Rückfrage an diesen Ort."
+    }
+  ],
+  "related": ["guides/getting-started", "guides/office-files", "guides/privacy"]
+}

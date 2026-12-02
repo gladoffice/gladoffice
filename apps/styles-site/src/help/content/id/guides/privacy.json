@@ -1,0 +1,82 @@
+{
+  "title": "Yang dikirim dan disimpan GladOffice di perangkat Anda | GladOffice",
+  "description": "Permintaan yang dikirim GladOffice dan kapan permintaan itu dikirim, data yang disimpan di browser atau aplikasi desktop, dan tombol untuk menghapus tiap bagian.",
+  "h1": "Yang dikirim dan disimpan GladOffice",
+  "lead": "Lihat permintaan yang dikirim GladOffice dan kapan dikirim, apa yang disimpan di perangkat Anda, serta cara menghapus tiap bagian. Kebijakan itu sendiri ada di [halaman privasi](/privacy).",
+  "glyph": "shield-check",
+  "sections": [
+    {
+      "h2": "Permintaan yang dikirim GladOffice",
+      "list": [
+        {
+          "text": "File milik layanan itu sendiri: aplikasi dari gladoffice.com, serta font, templat, gambar pustaka, dan musik dari situs milik GladOffice di bawah domain gladoffice.com. Masing-masing dimuat saat pertama kali digunakan."
+        },
+        {
+          "text": "Pengonversi dokumen, data pengenalan teks, model penghapus latar belakang dan penghapus objek, serta suara sintetis dimuat dari situs milik GladOffice saat pertama kali Anda menggunakannya, kecuali jika sudah tersedia di aplikasi web lengkap atau aplikasi desktop."
+        },
+        {
+          "text": "Permintaan ke penyedia AI Anda hanya dikirim dengan cara yang dijelaskan di [Menyiapkan AI](guides/ai)."
+        },
+        {
+          "text": "Konten yang Anda sematkan sendiri di Desain, Situs Web dan Aplikasi, atau Presentasi, seperti video atau peta, hanya dimuat dari situs asalnya setelah Anda menekan **Pratinjau**. Situs web yang Anda ekspor tetap memuat konten itu seperti biasa."
+        },
+        {
+          "text": "Gambar yang ditautkan dokumen dari situs lain tidak dimuat. Sebagai gantinya, aplikasi menampilkan elemen pengganti atau tautan."
+        },
+        {
+          "text": "Saat Anda menandatangani PDF dengan cap waktu, aplikasi hanya mengirim sidik jari digital tanda tangan ke server cap waktu yang Anda tentukan."
+        },
+        {
+          "text": "Aplikasi desktop memeriksa versi baru di GitHub kira-kira sekali sehari dan hanya mengirim nomor versinya. Anda bisa menonaktifkan pemeriksaan ini di **Pembaruan dan penyimpanan**."
+        },
+        {
+          "text": "Jika terjadi kesalahan, **Laporkan di GitHub** membuka halaman laporan yang sudah diisi di tab baru dan menyalin teks yang sama. Laporan memuat versi aplikasi, browser, bahasa, dan kesalahannya, tetapi tidak pernah memuat isi dokumen, nama file, atau kunci. Tidak ada yang dikirim sebelum Anda mengirim laporan di halaman itu."
+        },
+        {
+          "text": "Jika Anda menggunakan agen lokal atau prompt yang Anda salin, agen atau alat AI Anda berkomunikasi dengan penyedianya sendiri sesuai ketentuan penyedia tersebut. GladOffice tidak melihat lalu lintas itu."
+        }
+      ]
+    },
+    {
+      "h2": "Yang tersimpan di perangkat Anda",
+      "paragraphs": [
+        "Di browser, semua data ini ada di penyimpanan situs dalam profil browser dan tidak disinkronkan ke perangkat lain. Aplikasi desktop menyimpan data di folder datanya sendiri. Jika Anda memilih untuk menyimpan kunci AI, aplikasi menyimpannya di penyimpanan kredensial sistem."
+      ],
+      "list": [
+        {
+          "text": "Salinan setiap file yang Anda buka agar bisa dibuka kembali dari **File terbaru** di Beranda."
+        },
+        {
+          "text": "Salinan pemulihan untuk perubahan yang belum disimpan, hingga Anda menyimpan atau membuangnya, serta versi yang disimpan oleh **Riwayat versi**."
+        },
+        {
+          "text": "Pengaturan Anda, tata letak Beranda, tema, bahasa, preferensi tiap aplikasi, dan kunci AI hanya jika Anda memilih untuk menyimpannya."
+        },
+        {
+          "text": "File aplikasi, font, templat, gambar, dan model yang diunduh agar dapat digunakan tanpa koneksi internet."
+        }
+      ]
+    },
+    {
+      "h2": "Cara menghapus data",
+      "list": [
+        {
+          "text": "Di Beranda, tombol hapus di samping file terbaru mengeluarkan file itu dari riwayat. **Hapus riwayat** mengosongkan daftar, kecuali file berbintang dan file yang sedang ditampilkan di tab terbuka. File aslinya tidak diubah."
+        },
+        {
+          "text": "**Unduhan dan penyimpanan** menampilkan ruang yang digunakan GladOffice, dibagi menjadi aplikasi, templat dan font, serta file alat. **Hapus unduhan offline** menghapus semua yang diunduh untuk digunakan tanpa koneksi internet. File-file itu akan diunduh kembali saat digunakan. Dokumen, pengaturan, dan kunci AI Anda tetap tersimpan."
+        },
+        {
+          "text": "Setelah Anda mengonfirmasi, **Hapus semua data…** juga menghapus pengaturan, daftar File terbaru, kunci AI, dan salinan pemulihan dokumen yang belum disimpan. Jika ada perubahan yang belum disimpan di tab terbuka, aplikasi tidak akan menghapus data hingga Anda menyimpan perubahan atau menutup tab itu. File yang tersimpan di komputer Anda tidak terpengaruh."
+        },
+        {
+          "text": "Di aplikasi desktop, tombol yang sama ada di **Pembaruan dan penyimpanan**. Di sana, **Hapus semua data…** juga menonaktifkan agen lokal dan menghapus kunci AI dari penyimpanan kredensial sistem."
+        },
+        {
+          "text": "Jendela privat tidak menyimpan data apa pun setelah ditutup."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/ai", "guides/getting-started", "guides/troubleshooting"]
+}

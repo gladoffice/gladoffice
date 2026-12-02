@@ -1,0 +1,46 @@
+{
+  "title": "Pemecahan masalah: file, font, dan penyimpanan | GladOffice",
+  "description": "Yang perlu dilakukan jika file tidak terbuka, bilah unduhan muncul, dokumen memakai font lain, peringatan pemulihan muncul, atau Safari tidak menyimpan pekerjaan yang belum disimpan.",
+  "h1": "Pemecahan masalah",
+  "lead": "Jawaban untuk masalah saat file tidak terbuka, teks tampil dengan font lain, atau ruang penyimpanan habis, serta untuk hal-hal yang bergantung pada browser Anda.",
+  "glyph": "life-buoy",
+  "faq": [
+    {
+      "q": "Di browser apa saja GladOffice berfungsi?",
+      "a": "Telah diuji pada Chrome, Edge, Firefox, dan Safari versi terbaru. Gunakan browser yang mutakhir."
+    },
+    {
+      "q": "File tidak terbuka. Apa yang bisa saya lakukan?",
+      "a": "Jika aplikasi belum berjalan setelah 15 detik atau gagal, tabnya menampilkan **Tidak dapat dibuka**, dengan tombol **Coba lagi** dan **Laporkan di GitHub** untuk memberi tahu kami. Jika judulnya berbunyi **Browser ini tidak dapat membuka**, browser Anda tidak memiliki sesuatu yang diperlukan untuk format tersebut, misalnya dekoder foto HEIC. Pesan itu memberi tahu apa yang bisa digunakan sebagai gantinya."
+    },
+    {
+      "q": "Mengapa bilah unduhan muncul saat aplikasi dibuka?",
+      "a": "Jika koneksi lambat saat pertama kali membuka aplikasi, file aplikasi harus diunduh sebelum aplikasi dimulai. Bilah menunjukkan kemajuannya. Garis tipis di tepi bawah tab yang sedang mengunduh menunjukkan kemajuan yang sama saat Anda bekerja di tab lain. Lain kali, aplikasi dibuka dari cache browser."
+    },
+    {
+      "q": "Mengapa file .doc atau .rtf lama perlu waktu saat pertama kali dibuka?",
+      "a": "Aplikasi Dokumen membuka file lewat pengonversi dokumen. Pengonversi diunduh saat pertama kali diperlukan, kecuali jika Anda menggunakan aplikasi web lengkap atau aplikasi desktop. Selama proses berjalan, tab menampilkan statusnya dan tombol **Batal**."
+    },
+    {
+      "q": "Mengapa teks tampil dengan font yang berbeda dari di Word?",
+      "a": "Dokumen menyebut font yang tidak terpasang pada perangkat Anda, sehingga teks ditampilkan dengan font pengganti. Bilah di atas dokumen mencantumkan tiap font di **Detail** ([File Word, Excel, dan PowerPoint](guides/office-files)). Jika Anda memiliki font itu, pasang di perangkat lalu buka kembali file. Font yang terpasang akan digunakan langsung."
+    },
+    {
+      "q": "Ada peringatan bahwa pemulihan lokal gagal. Apa artinya?",
+      "a": "GladOffice tidak bisa menyimpan salinan yang melindungi perubahan yang belum disimpan. Penyebab terseringnya adalah ruang penyimpanan browser untuk situs ini penuh. Simpan dokumen sekarang agar pekerjaan Anda tidak hilang, lalu kosongkan ruang melalui **Unduhan dan penyimpanan** ([Yang dikirim dan disimpan GladOffice](guides/privacy))."
+    },
+    {
+      "q": "Mengapa pekerjaan yang belum disimpan hilang setelah seminggu di Safari?",
+      "a": "Safari menghapus data situs setelah situs tidak dikunjungi selama tujuh hari, termasuk salinan pemulihan, kecuali jika situs dipasang sebagai aplikasi. Pasang GladOffice dari **Unduhan dan penyimpanan** atau simpan pekerjaan sebagai file. Notifikasi pemulihan dari Safari mengingatkan Anda tentang hal ini."
+    },
+    {
+      "q": "Firefox tidak memberikan cara menambahkan GladOffice sebagai aplikasi. Apa yang harus saya lakukan?",
+      "a": "Firefox di Mac atau Linux tidak dapat menambahkan aplikasi web. Gunakan Chrome, Edge, atau Safari di sana. Firefox di Windows memiliki ikon **Tambahkan ke bilah tugas** pada bilah alamat sejak versi 143."
+    },
+    {
+      "q": "Mengapa saat pertama menyimpan file PowerPoint, aplikasi menanyakan lokasi penyimpanan?",
+      "a": "Aplikasi Presentasi membangun ulang file `.pptx` saat membukanya. Karena itu, aplikasi meminta lokasi penyimpanan saat pertama kali Anda menyimpan dan menyarankan nama asli file. Penyimpanan selanjutnya menggunakan lokasi itu tanpa bertanya lagi."
+    }
+  ],
+  "related": ["guides/getting-started", "guides/office-files", "guides/privacy"]
+}

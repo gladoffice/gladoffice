@@ -1,0 +1,64 @@
+{
+  "title": "Word-, Excel- und PowerPoint-Dateien in GladOffice | GladOffice",
+  "description": "Öffnen und speichern Sie DOCX-, XLSX- und PPTX-Dateien in GladOffice. Hier erfahren Sie, welche App für jedes Format zuständig ist, wie Schriften ersetzt und eingebettet werden und was mit Makros und älteren Formaten passiert.",
+  "h1": "Word-, Excel- und PowerPoint-Dateien",
+  "lead": "Die Apps [Dokument](apps/doc), [Tabellenkalkulation](apps/sheet) und [Präsentation](apps/slides) öffnen und speichern Office-Dateien im ursprünglichen Format. Hier erfahren Sie, wie alle drei Apps mit Schriften, Makros und älteren Formaten umgehen.",
+  "glyph": "file-text",
+  "apps": ["doc", "sheet", "slides"],
+  "sections": [
+    {
+      "h2": "Schriften, die auf Ihrem Gerät fehlen",
+      "list": [
+        {
+          "text": "Wenn eine im Dokument genannte Schrift durch eine andere ersetzt wird, erscheint über dem Dokument ein Hinweis. **Details** zeigt zu jeder Schrift ihren Ersatz und kennzeichnet, ob die Zeichenbreiten gleich sind oder sich das Aussehen ändert. Haben alle Ersatzschriften dieselben Zeichenbreiten wie die Originale, erscheint kein Hinweis, da sich das Layout nicht ändert."
+        },
+        {
+          "text": "Schließen Sie den Hinweis, bleibt er für diese Datei ausgeblendet, bis sich ihre Schriften ändern. Die Datei behält alle ursprünglichen Schriftnamen. Andere Programme verwenden daher die Originalschrift, wenn sie installiert ist."
+        },
+        {
+          "text": "Die Schriftlisten zeigen die gängigen Schriften Ihres Geräts ohne Rückfrage. In Chrome und Edge bittet **Alle Schriften auf diesem Gerät anzeigen** einmalig um Zugriff auf alle installierten Schriften."
+        }
+      ]
+    },
+    {
+      "h2": "Schriften beim Speichern einbetten",
+      "list": [
+        {
+          "text": "In Dokument und Präsentation gibt es unter **Speichern unter** den Schalter **Schriften einbetten**, der standardmäßig aus ist. Dieselbe Option finden Sie unter **Datei › Dokumenteigenschaften…** im Bereich **Schriften**. Die Auswahl wird in der Datei gespeichert und gilt ohne Rückfrage für alle weiteren Speichervorgänge."
+        },
+        {
+          "text": "Die Liste enthält alle Schriften des Dokuments. Schriften von GladOffice und bereits in der Datei enthaltene Schriften sind ausgewählt. Geräteschriften sind nie vorausgewählt und mit `*` gekennzeichnet. Sie entscheiden, ob Sie eine solche Schrift einbetten, und benötigen dafür das entsprechende Recht."
+        },
+        {
+          "text": "Calibri, Cambria und andere Office-Schriften, die GladOffice durch eine Ersatzschrift darstellt, werden nicht eingebettet. Ihre Namen bleiben in der Datei erhalten."
+        },
+        {
+          "text": "Unter **Umfang der Einbettung je Schrift** stehen **Ganze Schrift**, **Verwendete Teilmengen** und **Verwendete Zeichen** zur Wahl. Verwendete Zeichen ist die Standardeinstellung und ergibt die kleinste Datei."
+        },
+        {
+          "text": "Firefox und Safari können installierte Schriften nicht lesen. Daher lassen sich Schriften von Ihrem Gerät nur in Chrome, Edge oder in der Desktop-App einbetten."
+        }
+      ]
+    },
+    {
+      "h2": "Makros",
+      "list": [
+        {
+          "text": "Makros in `.docm`-, `.xlsm`- und `.pptm`-Dateien werden nie ausgeführt. Speichern und Speichern unter behalten sie unverändert bei, solange das makrofähige Format gleich bleibt."
+        },
+        {
+          "text": "Beim Speichern in einem anderen Format, auch PDF, werden sie weggelassen. Vor dem Speichern steht in der Formatliste **Makros werden in diesem Format nicht gespeichert.**"
+        }
+      ]
+    },
+    {
+      "h2": "Ältere Office- und OpenDocument-Dateien",
+      "list": [
+        {
+          "text": "`.doc`, `.xls`, `.ppt`, `.rtf` und OpenDocument-Formate werden mit dem Dokumentkonverter geöffnet und gespeichert, der auf Ihrem Gerät läuft. Die vollständige Web-App und die Desktop-App bringen ihn mit. In der kompakten Web-App oder einem Browser-Tab wird er bei Bedarf einmalig heruntergeladen."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/troubleshooting", "guides/getting-started", "guides/shortcuts"]
+}

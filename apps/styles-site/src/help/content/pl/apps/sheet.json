@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "Asystent AI",
-      "text": "Po dodaniu klucza własnego dostawcy AI na karcie Narzędzia główne pojawiają się Sprawdź z AI i Analizuj z AI, a na karcie Recenzja polecenie Tłumacz. Asystent lub agent podłączony przez MCP lub wiersz poleceń może też ustawić odstęp między znacznikami osi wykresu, przenieść serię na oś pomocniczą lub dodać trend liniowy."
+      "text": "Po dodaniu klucza własnego dostawcy AI przycisk AI na górnym pasku otwiera asystenta z poleceniami Sprawdź z AI i Analizuj z AI. Polecenie Tłumacz znajdziesz na karcie Recenzja. Asystent lub agent podłączony przez MCP albo wiersz poleceń może też ustawić odstęp między znacznikami osi wykresu, przenieść serię na oś pomocniczą lub dodać trend liniowy."
     },
     {
       "glyph": "image-off",

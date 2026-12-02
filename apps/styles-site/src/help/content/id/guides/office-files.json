@@ -1,0 +1,64 @@
+{
+  "title": "File Word, Excel, dan PowerPoint di GladOffice | GladOffice",
+  "description": "Buka dan simpan file DOCX, XLSX, dan PPTX di GladOffice. Ketahui aplikasi untuk tiap format, cara font yang tidak tersedia ditampilkan dan disematkan, serta cara menangani makro dan format lama.",
+  "h1": "File Word, Excel, dan PowerPoint",
+  "lead": "Aplikasi [Dokumen](apps/doc), [Spreadsheet](apps/sheet), dan [Presentasi](apps/slides) membuka serta menyimpan file Office dalam format aslinya. Halaman ini membahas kesamaan ketiganya: font, makro, dan format lama.",
+  "glyph": "file-text",
+  "apps": ["doc", "sheet", "slides"],
+  "sections": [
+    {
+      "h2": "Font yang tidak ada di perangkat Anda",
+      "list": [
+        {
+          "text": "Jika font yang disebut dalam file ditampilkan dengan font lain, bilah di atas dokumen akan memberi tahu Anda. **Detail** mencantumkan tiap font dan font penggantinya, dengan keterangan apakah lebarnya sama atau tampilannya berbeda. Jika semua font itu memiliki pengganti dengan lebar yang sama, bilah tidak muncul karena tata letak tidak berubah."
+        },
+        {
+          "text": "Menutup bilah menyembunyikannya untuk file itu sampai font yang dipakai file berubah. Nama setiap font tetap tersimpan di file seperti semula, sehingga program lain akan menggunakan font asli jika sudah terpasang."
+        },
+        {
+          "text": "Daftar font menampilkan font umum di perangkat Anda tanpa meminta izin. Di Chrome dan Edge, tombol **Tampilkan semua font di perangkat ini** dalam daftar font meminta izin satu kali untuk mengakses semua font yang terpasang."
+        }
+      ]
+    },
+    {
+      "h2": "Menyematkan font saat menyimpan",
+      "list": [
+        {
+          "text": "Di Dokumen dan Presentasi, **Simpan Sebagai** memiliki sakelar **Sematkan font**, yang tidak aktif secara bawaan. Pilihan yang sama tersedia di **File › Properti dokumen…** pada bagian **Font**. Pilihan disimpan dalam file dan digunakan pada setiap penyimpanan berikutnya tanpa bertanya lagi."
+        },
+        {
+          "text": "Daftar menampilkan semua font yang digunakan dokumen. Font GladOffice dan font yang sudah disematkan di file dicentang. Font dari perangkat Anda tidak pernah dicentang secara bawaan dan ditandai dengan `*`. Anda yang menentukan apakah font itu disematkan, dan Anda harus memiliki izin untuk menyematkannya."
+        },
+        {
+          "text": "Calibri, Cambria, dan font Office lain yang ditampilkan GladOffice dengan font pengganti tidak disematkan. Namanya tetap tersimpan di file."
+        },
+        {
+          "text": "**Bagian dari tiap font yang disematkan** menyediakan pilihan **Seluruh font**, **Bagian yang dipakai**, dan **Karakter yang dipakai**. Pilihan bawaan, Karakter yang dipakai, menghasilkan file terkecil."
+        },
+        {
+          "text": "Firefox dan Safari tidak bisa membaca font yang terpasang. Karena itu, font dari perangkat Anda hanya dapat disematkan melalui Chrome, Edge, atau aplikasi desktop."
+        }
+      ]
+    },
+    {
+      "h2": "Makro",
+      "list": [
+        {
+          "text": "Makro dalam file `.docm`, `.xlsm`, dan `.pptm` tidak pernah dijalankan. Simpan atau Simpan Sebagai dengan jenis file yang sama dan mendukung makro akan mempertahankannya tanpa perubahan."
+        },
+        {
+          "text": "Menyimpan dalam jenis file lain, termasuk PDF, akan menghilangkan makro. Daftar jenis file menampilkan **Makro tidak disimpan dalam format ini.** sebelum file ditulis."
+        }
+      ]
+    },
+    {
+      "h2": "File Office lama dan OpenDocument",
+      "list": [
+        {
+          "text": "File `.doc`, `.xls`, `.ppt`, `.rtf` dan format OpenDocument dibuka dan disimpan melalui pengonversi dokumen yang berjalan di perangkat Anda. Pengonversi sudah tersedia di aplikasi web lengkap dan aplikasi desktop. Di aplikasi web ringan atau di tab browser, pengonversi diunduh saat pertama kali diperlukan."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/troubleshooting", "guides/getting-started", "guides/shortcuts"]
+}

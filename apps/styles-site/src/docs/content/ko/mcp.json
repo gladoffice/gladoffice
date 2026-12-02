@@ -307,5 +307,22 @@
   "e1f2ba5be802751e": ".wav 출력 파일 경로",
   "bc907e3b57d92567": "음성 합성 속도 배율, 0.5~2(기본값 1)",
   "fd994ac3fb561773": "읽어 줄 텍스트",
-  "a275796028d84060": "음성 ID. 기본값은 해당 언어의 첫 번째 음성입니다"
+  "a275796028d84060": "음성 ID. 기본값은 해당 언어의 첫 번째 음성입니다",
+  "b41939fba69c4fcc": "design, deck, site, app, video(내보내기와 프레젠테이션 방법을 결정하며 기본값은 design). 만들 때 website는 site의 별칭입니다.",
+  "32f1a564793419e5": "어떤 언어로든 주제를 입력하여 GladOffice 이미지 라이브러리의 기존 이미지를 찾습니다. ID, 설명, 종류(사진, 일러스트, 배경을 제거한 이미지), 크기, aspect, 로컬 경로를 반환합니다. slides_apply에서 addPicture 작업의 bytes 필드에 경로를 전달하거나, design_apply에서 이미지의 src에 경로나 ID를 지정하세요.",
+  "d9b547a5d9a29d68": "프레임의 가로세로 비율(1.5, 16:9): 이 비율에 맞는 이미지를 먼저 표시",
+  "7a93c4ff8bc27f93": "texture, pattern, graphic, decoration, logo(로고 및 아이콘), any 중 하나. 기본값은 특정 주제를 담은 이미지",
+  "525961c19e35035f": "표시할 최대 결과 수. 1~20(기본값 8)",
+  "e7ecdf6724883fc0": "가로형, 세로형 또는 정사각형 이미지만 표시",
+  "0964683d0153d797": "검색 결과마다 썸네일을 나열(detail.previews, MCP에서는 이미지로 첨부)",
+  "afe7ad3602aa4077": "이미지에 담긴 내용. 모든 언어 사용 가능",
+  "24dd89d9c3db77e6": "템플릿 카탈로그를 검색합니다(모든 언어 사용 가능). ID, 이름, category, 크기, 페이지 수, 태그를 반환합니다. 첫 결과에는 페이지 역할도 포함됩니다.",
+  "0f05e7cfb683eb0f": "카탈로그의 지정된 category만 검색",
+  "9570f11bd16dbbc9": "deck, design, site, app 또는 video",
+  "a2af18202216aa5b": "주제, 스타일 또는 문서 종류. 모든 언어 사용 가능(카테고리를 지정하지 않으면 필수)",
+  "3a435207e222aff0": "작업 참조입니다. query를 설정해 여러 영역의 작업과 guide 주제를 검색한 뒤, 반환된 guide(domain, topic)을 호출하세요. guide()는 영역을, guide(domain)는 그룹과 작업을 나열합니다. topic을 사용하면 필드, 주의 사항, 예를 볼 수 있습니다. guide(\"viewers\")은 파일 읽기 도구를 나열합니다. guide(\"slides\", \"design\")은 프레젠테이션 제작 단계, guide(\"slides\", \"spec\")는 개요와 페이지 명세의 형식을 설명합니다(deck_start은 두 가지를 모두 반환). guide(\"design\", \"design\")은 전체 design guide를 제공합니다. gladoffice://guide/* 리소스도 사용할 수 있습니다.",
+  "4894dcdb30b357f1": "여러 영역에서 작업과 guide 주제 검색",
+  "4bedfbc1df7aecb5": "그룹 또는 작업 이름. 슬라이드: design | spec. 디자인: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
+  "f2a9d6241505da97": "guide(\"music\")에 나열된 작업을 묶어서 .gladmusic 악보를 편집합니다. 필드는 먼저 guide(\"music\", <group>)에서 확인하세요. 작업 대상은 해당 *_read 도구가 나열하는 ID와 인덱스입니다. detail.check는 검사에서 발견된 항목 수를 셉니다. importScore에는 새 출력 경로가 필요합니다.",
+  "49ccca92e13eb6f0": "apply, conform apply: 원본을 덮어쓰지 않고 여기에 기록(importScore에는 out 또는 force 필요)"
 }

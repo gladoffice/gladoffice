@@ -108,5 +108,15 @@
   "c84a5d4e53053a23": "Thêm vật thể trong cảnh trò chơi đi cảnh (stop, dx, role: coin, block, hazard, step, gap, prop), đối tượng (object) không gian 3D (object), đồ trang trí canvas (element, lift?) hoặc đối tượng (object) cảnh máy quay cố định (element). Trả về ID mới.",
   "6b5e58cf12c77de1": "Sửa vật thể trong cảnh trò chơi đi cảnh, đối tượng (object) không gian 3D (tư thế pose hoặc chuyển động motion tại điểm dừng stop), đồ trang trí canvas hoặc đối tượng (object) cảnh máy quay cố định (phần tử element hoặc trạng thái state tại điểm dừng stop). null xóa một trường (một bước hoàn tác).",
   "301723ed4f3f6539": "Xóa vật thể trong cảnh trò chơi đi cảnh, đối tượng (object) không gian 3D, đồ trang trí canvas hoặc đối tượng (object) cảnh máy quay cố định.",
-  "3ad29c2528ccfd85": "Thông tin tệp (Tệp › Thuộc tính tài liệu): đặt các trường đã cung cấp, chuỗi (string) rỗng sẽ xóa giá trị, các trường khác giữ nguyên. `read` trả về thông tin này trong detail.info."
+  "3ad29c2528ccfd85": "Thông tin tệp (Tệp › Thuộc tính tài liệu): đặt các trường đã cung cấp, chuỗi (string) rỗng sẽ xóa giá trị, các trường khác giữ nguyên. `read` trả về thông tin này trong detail.info.",
+  "2828c40b4455badb": "layout tự động và các điểm ngắt bố cục (trang web, ứng dụng)",
+  "00424a6f8a033ed9": "mỗi hàng một trang",
+  "df77891aeb618b18": "Thêm control của biểu mẫu (trang web và ứng dụng) như Thành phần › Điều khiển biểu mẫu. Thiết lập và kiểu hiển thị theo các trường của setFormControl. Trả về ID mới",
+  "01a2870703dc7fe6": "Thay đổi nhãn, tên, giá trị, văn bản giữ chỗ, trạng thái đánh dấu, bước, giá trị tối thiểu và tối đa, lựa chọn hoặc kiểu hiển thị của điều khiển biểu mẫu",
+  "c9386ba7676b3947": "Bố cục tự động của một nhóm (khung bố cục của trang web hoặc ứng dụng): bật/tắt, hướng, gap, padding, xuống dòng và căn chỉnh",
+  "40cc6badd5ea5f91": "Cách xác định kích thước phần tử con trong bố cục tự động: cố định, lấp đầy (grow) hoặc vừa nội dung, giới hạn tối thiểu và tối đa, lề",
+  "0a843fed330264c4": "Đưa phần tử ra khỏi luồng bố cục, đặt ràng buộc hoặc ghim khi cuộn",
+  "4a02176984da885c": "Thay đổi trên máy tính bảng hoặc điện thoại: ẩn, thứ tự, kích thước, văn bản, menu, accordion, hàng dạng swipe, ratio cắt xén, nút kêu gọi hành động cố định, reset",
+  "c1cb75eba208f790": "Chuyển trang sang bố cục thích ứng: bật bố cục tự động cho trang web chưa dùng bố cục đó (không phần tử nào đổi vị trí)",
+  "6546315a341d537f": "Gửi riêng thao tác này. Thay thế một mẫu (tổng cộng 16 MiB). Trả về ID các trang đã điền theo thứ tự hàng."
 }

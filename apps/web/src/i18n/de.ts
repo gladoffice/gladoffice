@@ -736,17 +736,18 @@ export default {
     'Eine Version von „{name}“ konnte nicht im Versionsverlauf abgelegt werden: {error}',
   versionMissing: 'Diese Version ist nicht mehr auf diesem Gerät gespeichert.',
   // English until translated (docs/spec/git-folder.md, Strings)
-  gitFolderEnable: 'Keep history in a folder…',
-  gitFolderPickHolder: 'Pick the folder that holds {name}, or a folder above it.',
+  gitFolderEnable: 'Verlauf in einem Ordner speichern…',
+  gitFolderPickHolder:
+    'Wählen Sie den Ordner aus, der „{name}“ enthält, oder einen übergeordneten Ordner.',
   gitFolderLarge:
-    '{name} has a large file ({size}). Its history keeps a full copy of each change, so the folder grows by that much each time.',
-  saveWithNoteMenu: 'Save with note…',
-  saveWithNote: 'Save with note',
-  saveNote: 'Note',
-  versionEditNote: 'Edit note…',
-  versionNote: 'Note',
-  settingsAskNote: 'Ask for a note when saving',
-  gitFolderDisable: 'Stop keeping history',
+    '„{name}“ enthält eine große Datei ({size}). Im Verlauf wird bei jeder Änderung eine vollständige Kopie gespeichert. Der Ordner wächst jedes Mal um diese Größe.',
+  saveWithNoteMenu: 'Mit Notiz speichern…',
+  saveWithNote: 'Mit Notiz speichern',
+  saveNote: 'Notiz',
+  versionEditNote: 'Notiz bearbeiten…',
+  versionNote: 'Notiz',
+  settingsAskNote: 'Beim Speichern nach einer Notiz fragen',
+  gitFolderDisable: 'Verlauf nicht mehr speichern',
   gitRestoreConfirm:
     'Replace {name} on disk with the version of {time}? It becomes the next version.',
   createCardName: '{name}, {description}: {action}',

@@ -1,0 +1,99 @@
+{
+  "title": "Cara bermula: fail, penyimpanan dan penggunaan luar talian | GladOffice",
+  "description": "Cara mencipta atau membuka dokumen dalam GladOffice, cara penyimpanan dan salinan pemulihan berfungsi dalam pelayar, serta cara menyediakan aplikasi untuk digunakan tanpa sambungan.",
+  "h1": "Cara bermula",
+  "lead": "Cara mencipta atau membuka dokumen, cara menyimpan dan mengurus perubahan yang belum disimpan, serta perkara yang perlu disediakan sebelum bekerja tanpa sambungan.",
+  "glyph": "rocket",
+  "sections": [
+    {
+      "h2": "Cipta atau buka dokumen",
+      "list": [
+        {
+          "text": "Setiap kad di Laman Utama mencipta dokumen baharu dalam aplikasinya. Membuka alamat seperti `gladoffice.com/new/doc` daripada penanda buku atau pautan memberi hasil yang sama. `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` dan `music` berfungsi dengan cara yang sama."
+        },
+        {
+          "text": "Nama format juga boleh digunakan dalam alamat. `/new/docx`, `/new/xlsx` dan `/new/pptx` mencipta dokumen, dan aplikasi mencadangkan format berkenaan apabila anda menyimpannya buat kali pertama. `/new/md` mencipta fail Markdown dalam Kod dan Teks."
+        },
+        {
+          "text": "Buka fail dengan Ctrl+O (⌘O pada Mac) atau lepaskan fail yang diseret di mana-mana bahagian tetingkap. Fail dibuka dalam tab tersendiri menggunakan aplikasi yang sepadan dengan sambungan failnya. Jika tajuk Laman Utama disembunyikan, butang **+** selepas deretan tab berfungsi dengan cara yang sama."
+        },
+        {
+          "text": "Ctrl+K (⌘K) membuka **Perintah** untuk mencipta dokumen baharu bagi setiap jenis, Penukaran kelompok, membuka atau menyimpan fail, beralih tab, menukar tema dan bahasa. Dalam Dokumen dan Hamparan, Ctrl+K menyisipkan pautan. Dalam Reka Bentuk, pintasan itu membuka perintah Reka Bentuk sendiri."
+        },
+        {
+          "text": "**Penukaran kelompok**, kad terakhir di Laman Utama, menukar banyak fail serentak. Anda boleh memilih satu format untuk semua fail atau format yang berbeza mengikut jenis fail."
+        },
+        {
+          "text": "**Pemapar lain** di Laman Utama menyenaraikan sepuluh pemapar dan **Perenambelasan**, yang memaparkan mana-mana fail sebagai bait tanpa mengira jenisnya (**Buka fail sebagai perenambelasan**)."
+        },
+        {
+          "text": "Pustaka templat mendahulukan templat yang mungkin diperlukan kebanyakan orang. Templat untuk sesuatu acara naik kedudukan apabila tarikhnya semakin hampir: enam minggu lebih awal untuk sambutan terbesar seperti Krismas, Tahun Baharu Cina, Black Friday atau Deepavali; dua minggu untuk kebanyakan hari lain; dan satu minggu untuk hari antarabangsa atau hari kesedaran. Templat untuk sambutan yang hanya diadakan di kawasan tertentu tidak naik setinggi itu di tempat lain, mengikut bahasa pelayar anda. Susunan ditentukan dalam pelayar anda tanpa menghantar apa-apa."
+        },
+        {
+          "text": "Jika tiada kata carian, pustaka imej, pustaka aset SVG dan pustaka kesan bunyi menyenaraikan semua item mengikut kategori. Dalam setiap kategori, item yang digunakan oleh paling banyak templat dipaparkan dahulu, diikuti item terbaharu. Apabila anda mencari, hasil yang paling sepadan dipaparkan dahulu."
+        }
+      ]
+    },
+    {
+      "h2": "Penyimpanan dan perubahan yang belum disimpan",
+      "list": [
+        {
+          "text": "**Simpan** (Ctrl+S, ⌘S pada Mac) menulis ganti fail yang dibuka jika pelayar membenarkan halaman web menulis fail, seperti Chrome dan Edge pada komputer. Pada pelayar lain, Simpan memuat turun salinan baharu dan memaklumkan anda. Jika dialog penyimpanan gagal dibuka, aplikasi tetap memuat turun salinan sebagai ganti."
+        },
+        {
+          "text": "Perubahan yang belum disimpan disalin ke storan pelayar apabila anda berhenti menaip selama beberapa saat. Selepas ranap atau muat semula, tab dibuka semula bersama perubahan berkenaan. Jika tiada tab terbuka yang menggunakan salinan tertentu, misalnya salinan daripada tetingkap lain, aplikasi menawarkan pilihan **Pulihkan** atau **Buang** sekali sahaja."
+        },
+        {
+          "text": "Jika anda menutup tab yang mempunyai perubahan belum disimpan, aplikasi bertanya sama ada anda mahu menyimpan, membuang perubahan atau membatalkan penutupan."
+        },
+        {
+          "text": "Menu Fail bagi setiap editor mempunyai **Sejarah versi…**. Setiap kali anda menyimpan, satu salinan dokumen disimpan dalam pelayar ini atau aplikasi desktop: 20 simpanan terakhir bagi setiap dokumen, dengan had keseluruhan 200 MiB. Pilih versi dan tekan **Pratonton** untuk membukanya dalam tab baharu di sebelah dokumen, atau **Pulihkan** untuk membukanya semula dalam tab asal tanpa menyimpannya. Fail tidak berubah sehingga anda menyimpan versi itu. Dalam [Dokumen](apps/doc) dan [PDF](apps/pdf), **Bandingkan dengan versi semasa** menunjukkan perubahan sejak versi itu disimpan."
+        }
+      ]
+    },
+    {
+      "h2": "Bekerja tanpa sambungan",
+      "list": [
+        {
+          "text": "Buka **Muat turun dan storan** dalam bar atas untuk memasang GladOffice daripada pelayar. Aplikasi web tersedia dalam dua versi dengan saiz muat turun masing-masing: versi **penuh** menyimpan semua ciri pada peranti anda, manakala versi **ringan** memuat turun penukar dokumen, pengecaman teks dan **Buang latar belakang** pada kali pertama anda menggunakan ciri berkenaan."
+        },
+        {
+          "text": "Anda boleh beralih antara versi penuh dan ringan dalam dialog yang sama. Pada sambungan mudah alih atau bermeter, aplikasi meminta pengesahan sebelum mula memuat turun versi penuh."
+        },
+        {
+          "text": "Aplikasi yang pernah dibuka boleh dibuka semula tanpa sambungan, dalam tab pelayar atau aplikasi yang telah dipasang. Sesetengah bahagian yang jarang digunakan, seperti AI, perlu digunakan sekali dalam talian terlebih dahulu."
+        },
+        {
+          "text": "Fon, templat, gambar pustaka dan pustaka muzik dimuat turun pada kali pertama digunakan dan terus tersedia selepas itu. AI sentiasa memerlukan sambungan kepada penyedia anda."
+        }
+      ]
+    },
+    {
+      "h2": "Laman Utama, Tetapan dan bar atas",
+      "list": [
+        {
+          "text": "Setiap kad dan bahagian di Laman Utama boleh disembunyikan atau dialihkan. Item yang disembunyikan berada dalam menu **Tersembunyi**. Tetapan › **Pulihkan susun atur lalai Laman Utama** mengembalikan susun atur seperti pada lawatan pertama."
+        },
+        {
+          "text": "**Tetapan**, iaitu butang gear dalam bar atas, mengandungi pilihan yang terus berkuat kuasa: **Nama anda**, satu nama yang dipaparkan pada anotasi PDF dan komen dalam Reka Bentuk dan Persembahan; **Gerakan** (ikut sistem, penuh, dikurangkan atau tiada); sama ada tajuk Laman Utama dan perihalan kad dipaparkan; serta, dalam pelayar, sama ada klik tengah membuka pautan dalam tab pelayar baharu."
+        },
+        {
+          "text": "Tetapan › **Sandarkan** mempunyai **Eksport tetapan** untuk menyimpan pilihan, susun atur Laman Utama, tema, bahasa dan keutamaan setiap editor dalam satu fail, serta **Import tetapan…** untuk memulihkannya di sini atau pada peranti lain. Kunci penyedia AI tidak pernah dieksport. Dalam pelayar, fail eksport juga boleh menyertakan dokumen yang disimpan dalam pelayar itu."
+        },
+        {
+          "text": "**Maklumat** dalam bar atas memaut ke halaman Gaya, Bantuan, Lesen, Privasi dan Perihal. Setiap halaman dibuka dalam tab baharu supaya fail yang terbuka kekal dibuka."
+        },
+        {
+          "text": "**Muat turun dan storan** membandingkan aplikasi desktop dengan pemasangan aplikasi web penuh dan ringan, serta menunjukkan ruang yang digunakan oleh fail luar talian GladOffice. Terdapat juga butang **Kosongkan muat turun luar talian**. Dalam aplikasi desktop, butang ini membuka **Kemas kini dan storan**."
+        },
+        {
+          "text": "Pada skrin selebar 650 px atau kurang, butang dalam bar atas digabungkan dalam satu butang **Menu**."
+        },
+        {
+          "text": "Dalam Reka Bentuk, Laman Web dan Aplikasi, Persembahan, Video, Imej dan Vektor SVG, bar skrol pada kanvas kelihatan apabila halaman tidak dipaparkan sepenuhnya. Seret gelangsar untuk mengalihkan paparan, atau klik di sebelahnya untuk beralih kira-kira sejauh satu paparan."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/office-files", "guides/shortcuts", "guides/troubleshooting"]
+}

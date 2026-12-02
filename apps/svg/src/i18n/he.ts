@@ -682,7 +682,7 @@ export default {
   'agent.read': 'הציור נקרא',
   'agent.readGuide': 'המדריך נקרא',
   'agent.traced': 'התמונה הומרה לצורות וקטוריות ({count})',
-  'agent.foundAssets': 'מספר משאבי SVG שנמצאו: {count}',
+  'agent.foundAssets': 'נמצאו משאבי SVG: {count}',
   'agent.insertedAsset': 'נוסף משאב SVG',
   'io.lottie.effectsIgnored': 'הייצוא ל־Lottie אינו תומך בטשטוש ובצל מוטל, ולכן הם הושמטו.',
   'props.effects': 'אפקטים',

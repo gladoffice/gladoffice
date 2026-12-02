@@ -108,5 +108,15 @@
   "c84a5d4e53053a23": "Voegt een platformgame-object (stop, dx, role: coin, block, hazard, step, gap, prop), een object (object) in de 3D-ruimte beschreven door object, een canvasdecoratie (element, optioneel lift) of een object in een scène met vaste camera (object, element) toe. Geeft de ID terug.",
   "6b5e58cf12c77de1": "Bewerkt een platformgame-object, een object (object) in de 3D-ruimte (pose pose of beweging motion bij een stop stop), een canvasdecoratie of een object (object) in een scène met vaste camera (element of de toestand state bij een stop stop). null wist een veld. In één stap ongedaan te maken.",
   "301723ed4f3f6539": "Verwijdert een platformgame-object, een object (object) in de 3D-ruimte, een canvasdecoratie of een object (object) in een scène met vaste camera.",
-  "3ad29c2528ccfd85": "Bestandsinformatie (Bestand › Documenteigenschappen): opgegeven velden worden ingesteld, een lege tekenreeks (string) wist het betreffende veld en de andere velden blijven ongewijzigd. `read` geeft de informatie terug in detail.info."
+  "3ad29c2528ccfd85": "Bestandsinformatie (Bestand › Documenteigenschappen): opgegeven velden worden ingesteld, een lege tekenreeks (string) wist het betreffende veld en de andere velden blijven ongewijzigd. `read` geeft de informatie terug in detail.info.",
+  "2828c40b4455badb": "automatische layout en breekpunten (websites en apps)",
+  "00424a6f8a033ed9": "één pagina per rij",
+  "df77891aeb618b18": "Voegt een control voor een formulier toe (websites en apps), zoals via Elementen › Formulierbesturingselementen. Instellingen en uiterlijk werken zoals bij setFormControl. Geeft het nieuwe ID terug",
+  "01a2870703dc7fe6": "Wijzigt het label, de naam, de waarde, de tijdelijke aanduiding, de aangevinkte status, de stapgrootte, het minimum, het maximum, de opties of het uiterlijk van een formulierbesturingselement",
+  "c9386ba7676b3947": "Automatische indeling van een groep (indelingskader van een website of app): aan of uit, richting, gap, padding, doorloop naar een volgende regel en uitlijning",
+  "40cc6badd5ea5f91": "Grootte van een onderliggend element in een automatische indeling: vast, opvullen (grow) of aan de inhoud aanpassen, minimum, maximum en marge",
+  "0a843fed330264c4": "Haalt een element uit de indelingsstroom, stelt de beperkingen ervan in of zet het vast tijdens scrollen",
+  "4a02176984da885c": "Wat verandert op een tablet of telefoon: verbergen, volgorde, grootte, tekst, menu, accordion, rij met swipe, ratio voor bijsnijden, vaste oproep tot actie en reset",
+  "c1cb75eba208f790": "Maakt de pagina responsief: schakelt automatische indeling in op een webpagina zonder automatische indeling, zonder iets te verplaatsen",
+  "6546315a341d537f": "Verzend afzonderlijk. Vervangt een sjabloon (in totaal 16 MiB). Geeft de ID’s van de ingevulde pagina’s terug in rijvolgorde."
 }

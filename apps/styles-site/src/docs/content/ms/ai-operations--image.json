@@ -70,5 +70,15 @@
   "013ae8fa0c12526a": "Letakkan salinan bingkai berserta tempoh paparannya sejurus selepas (after) bingkai asal. Salinan menjadi lapisan aktif untuk operasi melukis seterusnya.",
   "144c23b04fca876e": "Bingkai terakhir (frame) dikekalkan.",
   "7dc543e68a1e1bad": "Tetapkan bilangan kali animasi dimainkan (plays).",
-  "18bb01c4bc50671d": "Leraikan kumpulan Frames. Bingkainya kekal sebagai lapisan biasa dan gambar tidak lagi menjadi animasi."
+  "18bb01c4bc50671d": "Leraikan kumpulan Frames. Bingkainya kekal sebagai lapisan biasa dan gambar tidak lagi menjadi animasi.",
+  "a7ab3aa1d059a8f3": "gunakan pelarasan pada piksel, tambah lapisan pelarasan atau sunting tetapannya",
+  "0ed739fd14bbe9b4": "tambah, gandakan, padam, namakan semula, susun semula, keterlihatan, kelegapan, mod adunan, kumpulan, topeng, cantum lapisan, aktifkan lapisan, gaya lapisan; alih dan ubah bentuk piksel lapisan; lapisan melalui salinan, padam pilihan",
+  "9fc2c5b94064f739": "isian, kecerunan warna, bentuk, teks; goresan berus, pemadam dan calitan mengikut titik. Goresan ini hanya melukis pada piksel lapisan, bukan pada topengnya. editText mengubah lapisan teks; shapeLayer menambah lapisan bentuk yang boleh disunting",
+  "593ded1325338a29": "laraskan piksel dalam kawasan terpilih; asLayer menambah lapisan pelarasan. Sasarkan lapisan yang sudah mempunyai pelarasan ini untuk mengemas kini tetapannya; nilai yang tidak dinyatakan dikekalkan",
+  "42104b2c7a9cc30e": "Lapisan melalui salinan: salin piksel yang dipilih daripada lapisan (seluruh lapisan jika tiada pilihan) ke lapisan baharu di atasnya dan aktifkan lapisan baharu. Jalankan deleteSelected pada lapisan sumber selepas itu untuk memperoleh hasil yang sama seperti Lapisan melalui potongan",
+  "773764f487e2e5a8": "Padam: jadikan piksel terpilih dalam lapisan telus (separa telus pada bahagian tepi pilihan lembut); memerlukan pilihan (gunakan selectAll untuk seluruh lapisan)",
+  "1a79ebffad11ac7d": "lukis segi empat tepat atau elips berisi pada piksel lapisan, bukan pada topeng lapisan; shapeLayer membentuk apa-apa bentuk yang boleh disunting sebagai ganti",
+  "0cb1e86fa605d5e7": "sunting teks, titik asal atau gaya lapisan teks sedia ada. Teks baharu menggunakan gaya asas bersama medan yang dinyatakan. Suntingan gaya sahaja mengekalkan medan gaya lain bagi setiap rentang teks; memerlukan fungsi lukisan teks pelayar (aplikasi GladOffice)",
+  "a6b6c47091d96aef": "lapisan bentuk baharu yang boleh disunting di atas lapisan aktif, seperti yang dihasilkan oleh alat bentuk: kotak (x, y, width, height) untuk segi empat tepat, roundedRectangle, elips, poligon dan bintang; from dan to untuk garis dan anak panah (kepala pada to)",
+  "30bbd48112c9e8d6": "masukkan gambar pustaka (nama daripada picture_search) atau, dalam aplikasi, gambar yang dilampirkan oleh pengguna (nama \"attachment:<index>\") sebagai lapisan baharu, dikecilkan supaya muat dan diletakkan di tengah; memerlukan pustaka gambar GladOffice (aplikasi)"
 }

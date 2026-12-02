@@ -49,5 +49,6 @@
   "7dcdf991351f1daa": "Đặt âm vang tổng (reverb), độ kích, hệ số khuếch đại, bộ giới hạn cắt mềm (limiter) và nén nhẹ (compression).",
   "ae2678b4e384c0a5": "Đặt nhịp độ, giọng hoặc số chỉ nhịp; các ô nhịp được điền lại cho đủ trường độ mới.",
   "cb7a2b9067ab6544": "Đặt nhan đề và tên người soạn nhạc (composer).",
-  "010cb96d7a13ebfb": "Chuyển giọng toàn tác phẩm: mọi nốt của các rãnh nốt (trừ bè trống), mọi ký hiệu hợp âm và mọi giọng."
+  "010cb96d7a13ebfb": "Chuyển giọng toàn tác phẩm: mọi nốt của các rãnh nốt (trừ bè trống), mọi ký hiệu hợp âm và mọi giọng.",
+  "2183c28a08895f9b": "Thay bản nhạc bằng một tệp MusicXML, MXL, MIDI hoặc ABC (tối đa 16 MiB). Gửi riêng thao tác này."
 }

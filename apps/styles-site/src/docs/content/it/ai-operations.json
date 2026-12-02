@@ -64,5 +64,12 @@
   "c106df5220eec238": "durata, fotogrammi al secondo, fotogrammi chiave e curve di interpolazione",
   "abc33f3eaa8c7d3c": "ossa, parti collegate e cinematica inversa",
   "f529f2ea6b7d6142": "dimensioni e sfondo della tavola da disegno",
-  "4a605fe8926a847e": "intervalli di righe, testo esatto e differenze in formato unificato"
+  "4a605fe8926a847e": "intervalli di righe, testo esatto e differenze in formato unificato",
+  "2828c40b4455badb": "layout automatico e punti di interruzione (siti web e app)",
+  "00424a6f8a033ed9": "una pagina per riga",
+  "a7ab3aa1d059a8f3": "applica una regolazione ai pixel, aggiunge un livello di regolazione o ne modifica le impostazioni",
+  "0ed739fd14bbe9b4": "aggiunge, duplica, elimina, rinomina e riordina i livelli; gestisce visibilità, opacità, metodo di fusione, gruppi, maschere, unione, livello attivo e stile di livello; sposta e trasforma i pixel, crea un livello tramite copia o elimina i pixel selezionati",
+  "9fc2c5b94064f739": "riempimento, sfumatura, forma e testo; tratti di pennello, gomma e sfumino lungo i punti; agiscono sui pixel del livello, mai sulla sua maschera. editText modifica un livello di testo; shapeLayer aggiunge un livello forma modificabile",
+  "07a5a5a78069e4d5": "pages: ruota, elimina, riordina e numera le pagine e vi applica filigrane",
+  "c7c665413ae846f8": "filigrane delle pagine"
 }

@@ -1,0 +1,149 @@
+{
+  "title": "AI instellen: aanbieders, sleutels en verzonden gegevens | GladOffice",
+  "description": "Gebruik je eigen sleutel om GladOffice te verbinden met Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter of een compatibele dienst. Lees wat er wordt verzonden, wanneer dat gebeurt en hoe je AI uitschakelt.",
+  "h1": "AI instellen",
+  "lead": "AI in GladOffice gebruikt de optie die je kiest: een aanbieder met je eigen API-sleutel, een programmeeragent op je computer of een gekopieerde prompt voor je eigen AI-hulpmiddel. Zolang je geen optie kiest, tonen de apps geen AI-bediening.",
+  "glyph": "sparkles",
+  "sections": [
+    {
+      "h2": "Je API-sleutel toevoegen",
+      "steps": [
+        {
+          "title": "Open de AI-instellingen",
+          "text": "Klik in de bovenbalk op **AI-instellingen** of kies deze optie in **Opdrachten**."
+        },
+        {
+          "title": "Kies een aanbieder",
+          "text": "Kies onder **Aanbieder** voor Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter of **Aangepast, compatibel met OpenAI**. Vul daarna een **Model-ID** van die aanbieder en je **API-sleutel** in."
+        },
+        {
+          "title": "Test de verbinding",
+          "text": "**Verbinding testen** verzendt één klein verzoek. Je ziet in gewone taal of de sleutel werkt, of het model beschikbaar is en of het afbeeldingen kan lezen."
+        },
+        {
+          "title": "Kies of je de sleutel wilt bewaren",
+          "text": "Als **Mijn sleutel onthouden in deze browser** uitstaat, blijft de sleutel beschikbaar totdat je de pagina sluit of opnieuw laadt. Staat de optie aan, dan wordt de sleutel onversleuteld in dit browserprofiel bewaard totdat je hem laat vergeten. Andere scripts op de site en browserextensies kunnen hem mogelijk lezen. Gebruik daarom een sleutel die je kunt intrekken. De desktopapp bewaart een onthouden sleutel in de sleutelhanger van het systeem."
+        },
+        {
+          "title": "Aan de slag",
+          "text": "Klik op **Deze instellingen gebruiken**. Als er een app open is, verschijnt er in de bovenbalk een knop voor de AI-assistent. Daarmee open je het AI-paneel naast het document."
+        }
+      ]
+    },
+    {
+      "h2": "Over de aanbieders",
+      "list": [
+        {
+          "text": "DeepSeek en OpenRouter vullen hun eigen adres in. Bij OpenRouter toont **Verbinding testen** de beschikbare model-ID’s. Bij DeepSeek kan `deepseek-flash` afbeeldingen lezen en leest `deepseek-v4-pro` alleen tekst."
+        },
+        {
+          "text": "DeepSeek heeft de optie **Nadenken**. Met **Automatisch (per editor)** denkt het model na bij documenten, spreadsheets, PDF en code, waar het dan minder fouten maakt. Bij ontwerpen, presentaties en muziek antwoordt het sneller."
+        },
+        {
+          "text": "Vul bij **Aangepast, compatibel met OpenAI** de basis-URL van de dienst in. Die eindigt meestal op `/v1`. Onversleuteld `http://` werkt alleen voor `localhost`. In de browser moet de dienst verzoeken van webpagina’s accepteren. **Verbinding testen** meldt het als de dienst zulke verzoeken niet accepteert. De desktopapp verstuurt de verzoeken zelf, dus die beperking geldt daar niet."
+        },
+        {
+          "text": "In een browser maakt GladOffice alleen verbinding met de AI-diensten die het kent. Voeg voor een andere dienst de host toe onder **Andere hosts waarmee de app verbinding mag maken**, één per regel. Laad daarna de pagina opnieuw."
+        },
+        {
+          "text": "Zodra je een aanbieder hebt ingesteld, kun je bij **Instructies** per app vaste instructies invoeren, zoals getalnotaties of huisstijlregels. Ze worden op je apparaat bewaard en met elk verzoek van die app meegestuurd."
+        }
+      ]
+    },
+    {
+      "h2": "Wat er wordt verzonden en wanneer",
+      "paragraphs": [
+        "Alleen **Verzenden** in het AI-paneel en **Verbinding testen** maken rechtstreeks vanaf je apparaat contact met je aanbieder. Bij het openen van het paneel, het wisselen van tabblad of het veranderen van de taal wordt niets verstuurd. De aanbieder kan voor elk verzoek kosten in rekening brengen."
+      ],
+      "list": [
+        {
+          "text": "Een verzoek bevat wat je hebt getypt, een samenvatting van het geopende document en je selectie, de bestanden die je hebt bijgevoegd en de **Instructies** van die app. Tijdens de verwerking leest de AI meer van het document via de hulpmiddelen van de app. Wat de AI leest, gaat ook naar de aanbieder."
+        },
+        {
+          "text": "Een model dat afbeeldingen leest, kan afbeeldingen van pagina’s en bijgevoegde afbeeldingen ontvangen. Staat het model ingesteld op alleen tekst, dan vermeldt het verzoek in plaats daarvan hoeveel afbeeldingen zijn weggelaten."
+        },
+        {
+          "text": "Je sleutel gaat alleen naar het eigen adres van de aanbieder, in de headers van het verzoek en nooit in het adres zelf."
+        },
+        {
+          "text": "Elke wijziging van de AI is een gewone bewerking die je met Ongedaan maken terugdraait. Met **Uitvoering ongedaan maken** draai je een hele uitvoering terug, zolang dit de laatste wijziging is. Vóór het verwijderen of overschrijven van veel inhoud vraagt het paneel om toestemming met **Eenmalig toestaan** en **Weigeren**."
+        }
+      ]
+    },
+    {
+      "h2": "AI uitschakelen",
+      "list": [
+        {
+          "text": "Met **Sleutel vergeten** in de AI-instellingen wis je de sleutel, ook uit de opslag. Als er geen aanbieder meer is, verdwijnen de AI-knoppen. Een al geopend AI-paneel blijft zichtbaar tot je het sluit. De geschiedenis en **Uitvoering ongedaan maken** blijven dus beschikbaar."
+        },
+        {
+          "text": "Als een opgeslagen sleutel niet kan worden verwijderd, meldt het dialoogvenster dat. Wis de gegevens van deze site in de browserinstellingen om de sleutel alsnog te verwijderen. Verwijder bij de desktopapp de vermelding voor GladOffice uit je sleutelhangerapp."
+        },
+        {
+          "text": "Je schakelt lokale agents uit met dezelfde schakelaar waarmee je ze hebt ingeschakeld."
+        }
+      ]
+    },
+    {
+      "h2": "AI met je eigen programmeeragent",
+      "paragraphs": [
+        "In **AI-instellingen** laat de aanbieder **Lokale agent (ACP)** het AI-paneel werken met een programmeeragent die je op je computer hebt geïnstalleerd en waarbij je bent ingelogd. Je gebruikt het abonnement van die agent in plaats van een API-sleutel. GladOffice start de agent pas wanneer je op Verzenden klikt. De agent bewerkt het geopende document via de MCP-server van GladOffice. Elke bewerking kun je ongedaan maken. Vraagt de agent om toestemming, dan doet die dat in het paneel."
+      ],
+      "list": [
+        {
+          "text": "Lokale agents staan uit totdat je ze inschakelt via een instelling die een webpagina niet kan wijzigen. Open op het web de instellingen van de browserextensie voor GladOffice. In de AI-instellingen staat de knop **Extensie-instellingen openen**. Zet **GladOffice toestaan lokale AI-agents te gebruiken** aan. In de desktopapp vind je dezelfde schakelaar in de AI-instellingen, onder **Lokale agents op deze computer**. Vink daarna aan welke agents GladOffice mag starten."
+        },
+        {
+          "text": "Bij het inschakelen verschijnt een melding die je bevestigt met **Ik begrijp het**. Je moet gladoffice.com vertrouwen, want de code op die site kan de aangevinkte agents starten en op hun toestemmingsverzoeken reageren. De voorwaarden van de agentaanbieder moeten het gebruik van je abonnement via een app van derden toestaan. Sommige aanbieders staan dit niet toe. Claude-abonnementen kun je hier niet gebruiken."
+        },
+        {
+          "text": "De lijst bevat Codex (via zijn ACP-adapter, `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode en Kimi Code. Bij **Aangepaste agent** kun je de opdrachtregel opgeven van elke andere agent die ACP ondersteunt. Als een agent niet wordt gevonden, tonen de AI-instellingen de opdrachten om die te installeren en om in te loggen. Bij beide staat **Kopiëren**."
+        },
+        {
+          "text": "Op het web heeft een lokale agent de browserextensie van GladOffice en de connector nodig. De desktopapp heeft alleen de connector nodig. In de AI-instellingen staat de opdracht om deze in te stellen, `npx gladoffice setup`. De mobiele app ondersteunt geen lokale agents."
+        },
+        {
+          "text": "Spelling controleren en Dia vertalen op de diawerkbalk benaderen rechtstreeks een aanbieder. Ze zijn daarom verborgen als een lokale agent de aanbieder is."
+        }
+      ]
+    },
+    {
+      "h2": "De prompt naar je eigen AI-hulpmiddel kopiëren",
+      "paragraphs": [
+        "Sommige AI-abonnementen mag je niet via een andere app aansturen, maar je kunt wel zelf een prompt plakken. Kies in **AI-instellingen** de aanbieder **De prompt naar mijn eigen AI-hulpmiddel kopiëren (verbonden met GladOffice via MCP)**. GladOffice verstuurt dan geen AI-verzoek en start geen agent. Elke AI-actie, ook Verzenden in het AI-paneel, kopieert een prompt die je in je AI-hulpmiddel kunt plakken. Het hulpmiddel leest en bewerkt het geopende document via de MCP-server van GladOffice."
+      ],
+      "list": [
+        {
+          "text": "De prompt noemt het geopende tabblad, en ook de selectie als je iets hebt geselecteerd. Hij geeft aan welke functies van GladOffice je AI-hulpmiddel moet gebruiken en eindigt met je verzoek. De tekst van het document staat nooit in de prompt: die leest je AI-hulpmiddel zelf. Elke wijziging is een bewerking in het geopende tabblad die je met Ongedaan maken terugdraait."
+        },
+        {
+          "text": "In een venster zie je de prompt. Je kunt hem wijzigen en opnieuw kopiëren met **Opnieuw kopiëren**. Het venster sluit na 5 seconden, tenzij je er met de aanwijzer boven staat of erin typt. Mislukt het kopiëren, dan meldt het venster dat en blijft het open."
+        },
+        {
+          "text": "Je AI-hulpmiddel heeft de connector van GladOffice nodig, ingesteld met `npx gladoffice setup`. Het tabblad van GladOffice moet openblijven. Kan het hulpmiddel het tabblad niet bereiken, dan vraagt de prompt het hulpmiddel om je uit te leggen hoe je verbinding maakt. Spelling controleren, Dia vertalen en Semantische code genereren zijn bij deze aanbieder verborgen, net als bij een lokale agent. De mobiele app biedt deze aanbieder niet aan."
+        }
+      ]
+    },
+    {
+      "h2": "Ingebouwde AI-modellen",
+      "paragraphs": [
+        "Een paar hulpmiddelen gebruiken een AI-model op je apparaat. In een browser wordt elk model één keer van de eigen site van GladOffice gedownload, als je het bijbehorende hulpmiddel voor het eerst gebruikt. Daarna werkt het offline. De desktopapp heeft de modellen ingebouwd. Ze hebben geen AI-aanbieder nodig en staan los van de AI-assistent."
+      ],
+      "list": [
+        {
+          "text": "**Achtergrond verwijderen** snijdt het onderwerp uit een afbeelding in de [app Afbeelding](apps/image). Het werkt ook bij afbeeldingen in Document, Spreadsheet, Presentatie, Ontwerp en PDF."
+        },
+        {
+          "text": "De optie **AI** bij Vullen met behoud van inhoud en het Snel retoucheerpenseel in de [app Afbeelding](apps/image) verwijdert een voorwerp of oneffenheid."
+        },
+        {
+          "text": "Met tekstherkenning (OCR) herken je de tekst in een scan: **Tekst herkennen** in de [PDF-app](apps/pdf) en **Tekst herkennen (OCR)** in de [app Afbeelding](apps/image)."
+        },
+        {
+          "text": "Tekst-naar-spraak zet Chinese en Engelse tekst om in een stem: **Spraak invoegen…** in de [app Audio](apps/audio) en **Vertelling genereren uit tekst…** op het spoor Stem in [Video](apps/movie)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/getting-started", "guides/troubleshooting"]
+}

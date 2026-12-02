@@ -77,7 +77,7 @@
     {
       "glyph": "sparkles",
       "title": "Assistente de IA",
-      "text": "Após adicionar a chave do seu provedor de IA, a guia Página Inicial mostra Verificar com IA e Analisar com IA, e a guia Revisão mostra Traduzir. O assistente, ou um agente conectado por MCP ou linha de comando, também pode definir o intervalo do eixo de um gráfico, mover uma série para o eixo secundário ou adicionar uma linha de tendência linear."
+      "text": "Depois de adicionar a chave do seu provedor de IA, use o botão IA na barra superior para abrir o assistente e acessar Verificar com IA e Analisar com IA. Traduzir fica na guia Revisão. O assistente ou um agente conectado por MCP ou pela linha de comando também pode definir o intervalo entre marcas no eixo de um gráfico, mover uma série para um eixo secundário ou adicionar uma linha de tendência linear."
     },
     {
       "glyph": "image-off",

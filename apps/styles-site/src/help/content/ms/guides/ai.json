@@ -1,0 +1,149 @@
+{
+  "title": "Menyediakan AI: penyedia, kunci dan data yang dihantar | GladOffice",
+  "description": "Sambungkan GladOffice kepada Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter atau perkhidmatan yang serasi menggunakan kunci anda sendiri. Ketahui apa yang dihantar, bila, dan cara mematikannya.",
+  "h1": "Menyediakan AI",
+  "lead": "AI dalam GladOffice berfungsi dengan cara yang anda pilih: melalui penyedia dengan kunci API anda sendiri, melalui ejen pengaturcaraan pada komputer anda, atau dengan menyalin arahan AI ke alat AI anda sendiri. Aplikasi tidak memaparkan kawalan AI sehinggalah anda memilih satu cara.",
+  "glyph": "sparkles",
+  "sections": [
+    {
+      "h2": "Tambah kunci API anda",
+      "steps": [
+        {
+          "title": "Buka tetapan AI",
+          "text": "Tekan **Tetapan AI** pada bar atas atau pilihnya dalam **Perintah**."
+        },
+        {
+          "title": "Pilih penyedia",
+          "text": "Di bawah **Penyedia**, pilih Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter atau **Perkhidmatan tersuai yang serasi dengan OpenAI**. Kemudian masukkan **ID model** daripada penyedia itu dan **kunci API** anda."
+        },
+        {
+          "title": "Uji sambungan",
+          "text": "Butang **Uji sambungan** menghantar satu permintaan kecil dan memberitahu anda sama ada kunci berfungsi, model tersedia dan model boleh membaca imej."
+        },
+        {
+          "title": "Tentukan sama ada hendak menyimpan kunci",
+          "text": "Jika **Ingat kunci saya dalam pelayar ini** dimatikan, kunci hanya boleh digunakan sehingga halaman ditutup atau dimuat semula. Jika dihidupkan, kunci disimpan tanpa penyulitan dalam profil pelayar ini sehingga anda memilih Lupakan kunci. Skrip lain pada laman dan sambungan pelayar boleh membacanya, jadi gunakan kunci yang boleh anda batalkan. Aplikasi desktop menyimpan kunci yang diingati dalam stor kelayakan sistem."
+        },
+        {
+          "title": "Mula menggunakan AI",
+          "text": "Tekan **Gunakan tetapan ini**. Apabila aplikasi dibuka, bar atas akan memaparkan butang pembantu AI untuk membuka panel AI di sebelah dokumen."
+        }
+      ]
+    },
+    {
+      "h2": "Catatan tentang penyedia",
+      "list": [
+        {
+          "text": "DeepSeek dan OpenRouter mengisi alamat masing-masing secara automatik. Untuk OpenRouter, **Uji sambungan** menyenaraikan ID model yang ditawarkan. Untuk DeepSeek, `deepseek-flash` boleh membaca imej, manakala `deepseek-v4-pro` hanya membaca teks."
+        },
+        {
+          "text": "DeepSeek mempunyai pilihan **Penaakulan**. **Automatik (mengikut editor)** membolehkan model menggunakan penaakulan dalam dokumen, hamparan, PDF dan kod supaya lebih sedikit kesilapan dibuat. Untuk reka bentuk, persembahan dan muzik, model menjawab dengan lebih pantas."
+        },
+        {
+          "text": "Untuk **Perkhidmatan tersuai yang serasi dengan OpenAI**, masukkan URL asas perkhidmatan, yang biasanya berakhir dengan `/v1`. `http://` tanpa penyulitan hanya berfungsi untuk `localhost`. Dalam pelayar, perkhidmatan mesti menerima permintaan daripada halaman web. Jika tidak, **Uji sambungan** akan memaklumkan anda. Aplikasi desktop menghantar sendiri permintaan, jadi had ini tidak terpakai di sana."
+        },
+        {
+          "text": "Dalam pelayar, GladOffice hanya menyambung kepada perkhidmatan AI yang dikenalinya. Untuk perkhidmatan lain, tambahkan nama hosnya di bawah **Hos lain yang boleh disambungkan oleh aplikasi**, satu nama hos bagi setiap baris, kemudian muat semula halaman."
+        },
+        {
+          "text": "Selepas penyedia ditetapkan, **Arahan tetap** menyimpan arahan untuk satu aplikasi pada satu masa, seperti format nombor atau peraturan jenama. Arahan disimpan pada peranti anda dan dihantar bersama setiap permintaan daripada aplikasi tersebut."
+        }
+      ]
+    },
+    {
+      "h2": "Data yang dihantar dan bila dihantar",
+      "paragraphs": [
+        "Hanya **Hantar** dalam panel AI dan **Uji sambungan** menghubungi penyedia anda, terus daripada peranti anda. Membuka panel, menukar tab atau menukar bahasa tidak menghantar apa-apa. Penyedia mungkin mengenakan caj untuk setiap permintaan."
+      ],
+      "list": [
+        {
+          "text": "Permintaan mengandungi apa yang anda taip, ringkasan dokumen yang terbuka dan bahagian yang anda pilih, fail yang anda lampirkan dan **Arahan tetap** aplikasi itu. Semasa bekerja, AI membaca bahagian lain dokumen melalui alat terbina dalam aplikasi. Kandungan yang dibacanya turut dihantar kepada penyedia."
+        },
+        {
+          "text": "Model yang boleh membaca imej mungkin menerima gambar halaman dan imej yang dilampirkan. Jika model ditetapkan kepada teks sahaja, permintaan sebaliknya menyatakan bilangan gambar yang tidak disertakan."
+        },
+        {
+          "text": "Kunci anda hanya dihantar ke alamat penyedia sendiri, dalam pengepala permintaan dan bukan dalam alamat itu sendiri."
+        },
+        {
+          "text": "Setiap perubahan yang dibuat oleh AI ialah suntingan biasa yang boleh dibatalkan dengan Buat asal. **Buat asal seluruh pelaksanaan** membatalkan semua perubahan dalam satu pelaksanaan jika itulah perubahan terakhir. Sebelum memadamkan atau menulis ganti banyak kandungan, panel meminta izin dengan pilihan **Benarkan sekali** dan **Tolak**."
+        }
+      ]
+    },
+    {
+      "h2": "Mematikan AI",
+      "list": [
+        {
+          "text": "Dalam Tetapan AI, **Lupakan kunci** membuang kunci, termasuk daripada storan. Apabila tiada penyedia, kawalan AI hilang. Panel AI yang sudah terbuka kekal sehingga anda menutupnya, jadi sejarah dan **Buat asal seluruh pelaksanaan** masih tersedia."
+        },
+        {
+          "text": "Jika kunci yang disimpan tidak dapat dibuang, dialog akan memaklumkan anda. Kosongkan data laman ini dalam tetapan pelayar untuk membuangnya. Dalam aplikasi desktop, buang entri GladOffice daripada aplikasi pengurusan kelayakan sistem anda."
+        },
+        {
+          "text": "Matikan ejen setempat menggunakan suis yang sama seperti semasa menghidupkannya."
+        }
+      ]
+    },
+    {
+      "h2": "AI melalui ejen pengaturcaraan anda sendiri",
+      "paragraphs": [
+        "Dalam **Tetapan AI**, penyedia **Ejen setempat (ACP)** menjalankan panel AI melalui ejen pengaturcaraan yang telah anda pasang pada komputer anda dan yang sudah anda log masuk. Penggunaan ditanggung oleh langganan ejen itu, bukan melalui kunci API. GladOffice hanya memulakan ejen apabila anda menekan Hantar. Ejen menyunting dokumen yang terbuka melalui pelayan MCP milik GladOffice. Setiap suntingan boleh dibuat asal dan semua permohonan kebenaran ejen dipaparkan dalam panel."
+      ],
+      "list": [
+        {
+          "text": "Ejen setempat dimatikan sehingga anda menghidupkannya di tempat yang tidak boleh diubah oleh halaman web. Di web, buka tetapan sambungan pelayar GladOffice (Tetapan AI mempunyai butang **Buka tetapan sambungan**) dan hidupkan **Benarkan GladOffice menggunakan ejen AI setempat**. Dalam aplikasi desktop, suis yang sama ada dalam Tetapan AI, di bawah **Ejen setempat pada komputer ini**. Kemudian tandakan ejen yang boleh dimulakan oleh GladOffice."
+        },
+        {
+          "text": "Apabila anda menghidupkan ejen setempat, notis dipaparkan untuk disahkan dengan **Saya faham**. Anda mesti mempercayai gladoffice.com kerana kod pada laman itu boleh memulakan ejen yang anda tandakan dan menjawab permohonan kebenaran mereka. Terma penyedia ejen mesti membenarkan aplikasi pihak ketiga menggunakan langganan anda. Ada penyedia yang tidak membenarkannya, dan langganan Claude tidak boleh digunakan di sini."
+        },
+        {
+          "text": "Senarai ini mengandungi Codex (melalui penyesuai ACP `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode dan Kimi Code. **Ejen tersuai** menerima baris perintah bagi mana-mana ejen lain yang menyokong ACP. Jika ejen tidak ditemui, Tetapan AI menunjukkan perintah pemasangan dan perintah log masuk, masing-masing dengan butang **Salin**."
+        },
+        {
+          "text": "Di web, ejen setempat memerlukan sambungan pelayar dan penyambung GladOffice. Aplikasi desktop memerlukan penyambung. Tetapan AI memaparkan perintah untuk menyediakan penyambung, `npx gladoffice setup`. Aplikasi mudah alih tidak menyediakan ejen setempat."
+        },
+        {
+          "text": "Semak ejaan dan Terjemah slaid pada bar alat slaid menghantar permintaan terus kepada penyedia. Oleh itu, kedua-duanya disembunyikan apabila ejen setempat digunakan sebagai penyedia."
+        }
+      ]
+    },
+    {
+      "h2": "Salin arahan AI ke alat AI anda sendiri",
+      "paragraphs": [
+        "Sesetengah langganan AI tidak boleh dikendalikan oleh aplikasi lain, tetapi anda masih boleh menampal sendiri arahan AI. Dalam **Tetapan AI**, pilih penyedia **Salin arahan AI ke alat AI saya (disambungkan kepada GladOffice melalui MCP)**. Selepas itu, GladOffice tidak menghantar permintaan AI atau memulakan ejen. Setiap tindakan AI, termasuk Hantar dalam panel AI, menyalin arahan untuk anda tampal dalam alat AI sendiri. Alat itu membaca dan menyunting dokumen yang terbuka melalui pelayan MCP milik GladOffice."
+      ],
+      "list": [
+        {
+          "text": "Arahan AI menyatakan nama tab yang terbuka dan bahagian yang anda pilih, jika ada, menyatakan alat GladOffice yang perlu digunakan dan berakhir dengan permintaan anda. Arahan ini tidak mengandungi teks dokumen kerana alat AI membacanya sendiri. Setiap perubahan ialah suntingan pada tab terbuka yang boleh dibatalkan dengan Buat asal."
+        },
+        {
+          "text": "Tetingkap menunjukkan arahan AI, yang boleh anda ubah dan salin semula dengan **Salin semula**. Tetingkap tertutup sendiri selepas 5 saat kecuali jika anda menghalakan penuding kepadanya atau menaip di dalamnya. Jika penyalinan gagal, tetingkap akan memaklumkan anda dan kekal terbuka."
+        },
+        {
+          "text": "Alat AI anda memerlukan penyambung GladOffice yang disediakan dengan `npx gladoffice setup`, dan tab GladOffice mesti kekal terbuka. Jika alat tidak dapat mencapai tab itu, arahan AI meminta alat tersebut memberitahu anda cara menyambung. Semak ejaan, Terjemah slaid dan Jana kod semantik disembunyikan untuk penyedia ini, seperti apabila menggunakan ejen setempat. Aplikasi mudah alih tidak menawarkan pilihan ini."
+        }
+      ]
+    },
+    {
+      "h2": "Model AI terbina dalam",
+      "paragraphs": [
+        "Beberapa alat menjalankan model AI pada peranti anda. Dalam pelayar, setiap model dimuat turun sekali daripada laman milik GladOffice apabila anda pertama kali menggunakan alatnya. Selepas itu, model boleh digunakan di luar talian. Aplikasi desktop sudah dilengkapi dengan model tersebut. Model ini tidak memerlukan penyedia AI dan berasingan daripada pembantu AI."
+      ],
+      "list": [
+        {
+          "text": "**Buang latar belakang** mengasingkan subjek daripada gambar dalam [aplikasi Imej](apps/image). Ia juga boleh digunakan pada gambar dalam aplikasi Dokumen, Hamparan, Persembahan, Reka Bentuk dan PDF."
+        },
+        {
+          "text": "Pilihan **AI** dalam Isian peka kandungan dan Berus pembaikan setempat dalam [aplikasi Imej](apps/image) membuang objek atau cela."
+        },
+        {
+          "text": "Pengecaman teks (OCR) mengesan teks dalam imbasan. Gunakan **Cam teks** dalam [aplikasi PDF](apps/pdf) atau **Cam teks (OCR)** dalam [aplikasi Imej](apps/image)."
+        },
+        {
+          "text": "Penukaran teks kepada pertuturan dalam bahasa Cina dan Inggeris menghasilkan suara daripada teks anda. Gunakan **Sisipkan pertuturan…** dalam [aplikasi Audio](apps/audio) dan **Jana narasi daripada teks…** pada trek Suara dalam [Video](apps/movie)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/getting-started", "guides/troubleshooting"]
+}

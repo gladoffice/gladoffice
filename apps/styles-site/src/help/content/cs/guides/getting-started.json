@@ -1,0 +1,99 @@
+{
+  "title": "První kroky: soubory, ukládání a práce bez připojení | GladOffice",
+  "description": "Jak vytvořit nebo otevřít dokument v GladOffice, jak v prohlížeči funguje ukládání a kopie pro obnovení a jak aplikaci připravit k použití bez připojení.",
+  "h1": "První kroky",
+  "lead": "Jak vytvořit nebo otevřít dokument, jak funguje ukládání, co se děje s neuloženými změnami a co nastavit před prací bez připojení.",
+  "glyph": "rocket",
+  "sections": [
+    {
+      "h2": "Vytvoření nebo otevření dokumentu",
+      "list": [
+        {
+          "text": "Každá karta na domovské stránce vytvoří nový dokument v příslušné aplikaci. Totéž udělá adresa jako `gladoffice.com/new/doc`, když ji otevřete ze záložky nebo odkazu. Stejně fungují `sheet`, `slides`, `pdf`, `design`, `site`, `video`, `text` a `music`."
+        },
+        {
+          "text": "V adrese fungují i názvy formátů. Adresy `/new/docx`, `/new/xlsx` a `/new/pptx` vytvoří dokument, u kterého se při prvním uložení nabídne daný formát. Adresa `/new/md` vytvoří soubor Markdown v aplikaci Kód a text."
+        },
+        {
+          "text": "Otevřete soubor klávesami Ctrl+O (na Macu ⌘O) nebo jej přetáhněte kamkoli do okna. Otevře se na vlastní kartě v aplikaci odpovídající jeho příponě. Pokud skryjete nadpis domovské stránky, stejnou funkci má tlačítko **+** za kartami."
+        },
+        {
+          "text": "Klávesy Ctrl+K (⌘K) otevřou nabídku **Příkazy**. Můžete v ní vytvořit nový dokument jakéhokoli typu, spustit hromadný převod, otevřít nebo uložit soubor, přepnout kartu, změnit motiv nebo jazyk. V aplikacích Dokument a Tabulka vloží Ctrl+K odkaz, v aplikaci Design otevře její vlastní nabídku příkazů."
+        },
+        {
+          "text": "**Hromadný převod**, poslední karta na domovské stránce, převádí více souborů najednou. Můžete zvolit společný formát pro všechny nebo odlišný formát pro každý typ souboru."
+        },
+        {
+          "text": "Položka **Další prohlížeče souborů** na domovské stránce nabízí deset prohlížečů a nástroj **Hex**. Ten zobrazí bajty libovolného souboru bez ohledu na jeho typ (**Otevřít soubor v šestnáctkové soustavě**)."
+        },
+        {
+          "text": "Knihovna šablon řadí nejvýš šablony, které bude nejspíš chtít nejvíce lidí. Šablony pro určitou příležitost se posouvají výš s blížícím se termínem: šest týdnů před největšími svátky, jako jsou Vánoce, čínský Nový rok, Black Friday nebo Diwali, dva týdny před většinou ostatních příležitostí a týden před mezinárodními a osvětovými dny. Šablony pro události slavené jen v některých oblastech se jinde posouvají méně; aplikace vhodnost posuzuje podle jazyka prohlížeče. Pořadí se vypočítá v prohlížeči a nic se neodesílá."
+        },
+        {
+          "text": "Pokud nezadáte vyhledávaná slova, knihovna obrázků, knihovna grafiky SVG a knihovna zvukových efektů zobrazí obsah po kategoriích. V každé kategorii se nejprve ukážou položky, které používá nejvíce šablon, poté nejnovější položky. Při vyhledávání se nejlepší shody zobrazí jako první."
+        }
+      ]
+    },
+    {
+      "h2": "Ukládání a neuložené změny",
+      "list": [
+        {
+          "text": "Tlačítko **Uložit** (Ctrl+S, na Macu ⌘S) přepíše otevřený soubor, pokud prohlížeč webové stránce povoluje zapisovat soubory. Takto fungují Chrome a Edge v počítači. V jiných prohlížečích aplikace stáhne novou kopii a upozorní vás na to. Pokud se dialog pro uložení neotevře, aplikace také stáhne kopii, aby uložení nezůstalo bez výsledku."
+        },
+        {
+          "text": "Neuložené změny se zkopírují do úložiště prohlížeče, když na několik sekund přestanete psát. Po pádu nebo opětovném načtení se karty otevřou i s těmito změnami. Pokud ke kopii nepatří žádná otevřená karta, například pochází z jiného okna, aplikace jednou nabídne možnosti **Obnovit** nebo **Zahodit**."
+        },
+        {
+          "text": "Při zavření karty s neuloženými změnami se aplikace zeptá, zda je chcete uložit nebo zahodit, případně zavření zrušit."
+        },
+        {
+          "text": "V nabídce Soubor každého editoru je položka **Historie verzí…**. Při každém uložení se v tomto prohlížeči nebo počítačové aplikaci uchová kopie dokumentu. U každého dokumentu se uchovává posledních 20 uložení a pro všechny dohromady platí limit 200 MiB. Vyberte verzi a kliknutím na **Náhled** ji otevřete na nové kartě vedle dokumentu. Tlačítko **Obnovit** znovu otevře danou verzi na stávající kartě jako neuloženou. V souboru se tedy nic nezmění, dokud ho neuložíte. V aplikacích [Dokument](apps/doc) a [PDF](apps/pdf) ukáže tlačítko **Porovnat s aktuální verzí**, co se od tehdejšího uložení změnilo."
+        }
+      ]
+    },
+    {
+      "h2": "Práce bez připojení",
+      "list": [
+        {
+          "text": "Na horní liště otevřete **Stahování a úložiště** a nainstalujte GladOffice z prohlížeče. Webová aplikace je k dispozici ve dvou variantách a u každé vidíte velikost stahovaných dat. **Plná** verze uchovává všechny funkce ve vašem zařízení. **Odlehčená** verze stáhne převaděč dokumentů, rozpoznávání textu a nástroj **Odstranit pozadí** až při jejich prvním použití."
+        },
+        {
+          "text": "Mezi plnou a odlehčenou verzí můžete později přepnout ve stejném dialogu. Při mobilním připojení nebo připojení účtovaném podle objemu dat se vás aplikace před stažením plné verze zeptá."
+        },
+        {
+          "text": "Aplikaci, kterou jste už jednou otevřeli, můžete otevřít znovu bez připojení, na kartě prohlížeče nebo v nainstalované aplikaci. Některé méně používané funkce, například AI, je nutné poprvé použít s připojením."
+        },
+        {
+          "text": "Písma, šablony, obrázky z knihovny a hudební knihovna se stáhnou při prvním použití a poté zůstanou dostupné. AI vždy potřebuje připojení k vašemu poskytovateli."
+        }
+      ]
+    },
+    {
+      "h2": "Domovská stránka, nastavení a horní lišta",
+      "list": [
+        {
+          "text": "Každou kartu a část domovské stránky můžete skrýt nebo přesunout. Skryté položky najdete v nabídce **Skryté**. Volba Nastavení › **Obnovit výchozí rozložení domovské stránky** vrátí rozložení z první návštěvy."
+        },
+        {
+          "text": "Tlačítko **Nastavení** s ozubeným kolem na horní liště nabízí volby, které se projeví okamžitě: **Vaše jméno**, používané v anotacích PDF i komentářích v aplikacích Design a Prezentace; **Pohyb** (podle systému, plný, omezený nebo vypnutý); zobrazení nadpisu domovské stránky a popisů karet a v prohlížeči také otevírání odkazů na nové kartě prostředním tlačítkem."
+        },
+        {
+          "text": "V nabídce Nastavení › **Zálohování** uloží příkaz **Exportovat nastavení** do souboru vaše volby, rozložení domovské stránky, motiv, jazyk a předvolby jednotlivých editorů. Příkaz **Importovat nastavení…** je obnoví zde nebo na jiném zařízení. Klíče poskytovatelů AI se nikdy neexportují. V prohlížeči lze do exportu zahrnout i dokumenty uložené v tomto prohlížeči."
+        },
+        {
+          "text": "Tlačítko **Informace** na horní liště odkazuje na stránky Styly, Nápověda, Licence, Ochrana soukromí a O aplikaci. Každá se otevře na nové kartě, takže otevřené soubory zůstanou na místě."
+        },
+        {
+          "text": "Část **Stahování a úložiště** porovnává počítačovou aplikaci s plnou a odlehčenou instalací webové aplikace. Ukazuje také, kolik místa zabírají soubory GladOffice pro práci offline, a nabízí tlačítko **Vymazat soubory stažené pro práci offline**. V počítačové aplikaci toto tlačítko otevírá část **Aktualizace a úložiště**."
+        },
+        {
+          "text": "Na obrazovce široké 650 px nebo méně se tlačítka na horní liště sbalí pod jedno tlačítko **Nabídka**."
+        },
+        {
+          "text": "V aplikacích Design, Weby a aplikace, Prezentace, Video, Obrázek a Vektorová grafika SVG se nad plátnem zobrazují posuvníky, pokud není vidět celá stránka. Přetažením jezdce posunete zobrazení; kliknutím vedle jezdce je posunete přibližně o šířku nebo výšku zobrazené oblasti."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/office-files", "guides/shortcuts", "guides/troubleshooting"]
+}

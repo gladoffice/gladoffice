@@ -1,0 +1,64 @@
+{
+  "title": "Arquivos do Word, Excel e PowerPoint no GladOffice | GladOffice",
+  "description": "Abra e salve arquivos DOCX, XLSX e PPTX no GladOffice. Veja qual aplicativo abre cada formato, como as fontes ausentes são exibidas e incorporadas e o que acontece com macros e formatos antigos.",
+  "h1": "Arquivos do Word, Excel e PowerPoint",
+  "lead": "Os aplicativos [Documento](apps/doc), [Planilha](apps/sheet) e [Apresentação](apps/slides) abrem e salvam arquivos do Office no formato original. Esta página explica o que os três têm em comum: fontes, macros e formatos antigos.",
+  "glyph": "file-text",
+  "apps": ["doc", "sheet", "slides"],
+  "sections": [
+    {
+      "h2": "Fontes que não estão no seu dispositivo",
+      "list": [
+        {
+          "text": "Quando um arquivo usa uma fonte que aqui é exibida com outra, uma faixa acima do documento avisa. Em **Detalhes**, você vê cada fonte e sua substituta, com a indicação de larguras iguais ou aparência diferente. Se todas as fontes substitutas têm as mesmas larguras, não aparece nenhuma faixa, porque o layout não muda."
+        },
+        {
+          "text": "Depois que você fecha a faixa, ela só volta a aparecer nesse arquivo se as fontes dele mudarem. O arquivo preserva os nomes originais de todas as fontes. Assim, outro programa usa a fonte original se ela estiver instalada."
+        },
+        {
+          "text": "As listas de fontes mostram as fontes comuns do seu dispositivo sem pedir permissão. Em Chrome e Edge, a opção **Mostrar todas as fontes deste dispositivo** na lista pede acesso a todas as fontes instaladas uma única vez."
+        }
+      ]
+    },
+    {
+      "h2": "Incorporar fontes ao salvar",
+      "list": [
+        {
+          "text": "Nos aplicativos Documento e Apresentação, **Salvar Como** tem a opção **Incorporar fontes**, desativada por padrão. A mesma opção fica em **Arquivo › Propriedades do documento…**, na seção **Fontes**. Sua escolha fica salva no arquivo e é usada nos salvamentos seguintes, sem perguntar de novo."
+        },
+        {
+          "text": "A lista mostra todas as fontes que o documento usa. As fontes do GladOffice e as que já estão incorporadas no arquivo aparecem marcadas. As fontes do seu dispositivo nunca aparecem marcadas por padrão e são identificadas com um `*`. Você decide se quer incorporá-las e precisa ter permissão para isso."
+        },
+        {
+          "text": "Calibri, Cambria e as outras fontes do Office que o GladOffice exibe por meio de fontes substitutas não são incorporadas. Seus nomes permanecem no arquivo."
+        },
+        {
+          "text": "**Quanto de cada fonte incorporar** oferece **Fonte completa**, **Segmentos usados** e **Caracteres usados**. Caracteres usados é a opção padrão e gera o menor arquivo."
+        },
+        {
+          "text": "Firefox e Safari não têm acesso às fontes instaladas. Por isso, só é possível incorporar fontes do seu dispositivo em Chrome, Edge ou no aplicativo para computador."
+        }
+      ]
+    },
+    {
+      "h2": "Macros de arquivos",
+      "list": [
+        {
+          "text": "As macros em arquivos `.docm`, `.xlsm` e `.pptm` nunca são executadas. Salvar e Salvar Como no mesmo formato habilitado para macros as mantêm sem alterações."
+        },
+        {
+          "text": "Ao salvar em outro formato, inclusive PDF, as macros não são incluídas. Antes de gravar o arquivo, a lista de formatos informa: **As macros não são salvas neste formato.**"
+        }
+      ]
+    },
+    {
+      "h2": "Arquivos antigos do Office e do OpenDocument",
+      "list": [
+        {
+          "text": "Arquivos `.doc`, `.xls`, `.ppt`, `.rtf` e dos formatos OpenDocument são abertos e salvos pelo conversor de documentos, que funciona no seu dispositivo. A versão completa do aplicativo web e o aplicativo para computador já incluem o conversor. Na versão leve ou em uma guia do navegador, ele é baixado na primeira vez que você precisa dele."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/troubleshooting", "guides/getting-started", "guides/shortcuts"]
+}

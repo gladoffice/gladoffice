@@ -307,5 +307,22 @@
   "e1f2ba5be802751e": "Pfad zur .wav-Datei.",
   "bc907e3b57d92567": "von 0.5 bis 2 (Standard: 1)",
   "fd994ac3fb561773": "zu sprechender Text",
-  "a275796028d84060": "Stimmen-ID (Standard: erste Stimme der Sprache)."
+  "a275796028d84060": "Stimmen-ID (Standard: erste Stimme der Sprache).",
+  "b41939fba69c4fcc": "design, deck, site, app oder video. Der Typ bestimmt Export und Wiedergabe (Standard: design). Für create ist website ein Alias für site.",
+  "32f1a564793419e5": "Sucht in der Bildbibliothek von GladOffice nach Bildern zu einem Thema in beliebiger Sprache. Gibt ID, Beschreibung, Typ (Foto, Illustration, Freisteller), Größe, aspect und den lokalen Pfad zurück. Übergeben Sie den Pfad in slides_apply an das Feld bytes der Operation addPicture. In design_apply können Sie den Pfad oder die ID als src des Bilds einsetzen.",
+  "d9b547a5d9a29d68": "Seitenverhältnis des Rahmens (1.5, 16:9): Dieses Format steht zuerst",
+  "7a93c4ff8bc27f93": "texture, pattern, graphic, decoration, logo (Logos und Symbole) oder any; Standard: Bilder mit erkennbarem Motiv",
+  "525961c19e35035f": "höchstens so viele Treffer: 1 bis 20 (Standard: 8)",
+  "e7ecdf6724883fc0": "nur Bilder im Querformat, Hochformat oder quadratischen Format",
+  "0964683d0153d797": "Vorschaubild für jeden Treffer aufführen (detail.previews; MCP hängt sie als Bilder an)",
+  "afe7ad3602aa4077": "was das Bild zeigt, in beliebiger Sprache",
+  "24dd89d9c3db77e6": "Durchsucht den Vorlagenkatalog in beliebiger Sprache. Gibt IDs, Name, category, Größe, Seiten und Tags zurück. Beim ersten Treffer sind die Seitenrollen enthalten.",
+  "0f05e7cfb683eb0f": "auf diese Katalogkategorie beschränken (category)",
+  "9570f11bd16dbbc9": "deck, design, site, app oder video",
+  "a2af18202216aa5b": "ein Thema, ein Stil oder eine Dokumentart in beliebiger Sprache (erforderlich, wenn keine Kategorie angegeben ist)",
+  "3a435207e222aff0": "Operationsreferenz: Legen Sie query fest, um bereichsübergreifend nach Operationen und Themen in guide zu suchen. Führen Sie dann den zurückgegebenen Aufruf guide(domain, topic) aus. guide() listet die Bereiche auf; guide(domain) die Gruppen und Operationen; topic zeigt Felder, Hinweise und Beispiele. guide(\"viewers\") listet die Werkzeuge zum Lesen von Dateien auf. guide(\"slides\", \"design\") beschreibt den stufenweisen Ablauf für Präsentationen; guide(\"slides\", \"spec\") das Format für Gliederung und Seitenspezifikation (deck_start gibt beides zurück); guide(\"design\", \"design\") enthält die vollständige Dokumentation zu design guide. Siehe auch die Ressourcen unter gladoffice://guide/*.",
+  "4894dcdb30b357f1": "Bereichsübergreifend nach Operationen und Themen in guide suchen",
+  "4bedfbc1df7aecb5": "eine Gruppe oder ein Operationsname; für slides: design | spec; für design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
+  "f2a9d6241505da97": "Bearbeitet eine Partitur im Format .gladmusic mit einem Stapel von Operationen aus guide(\"music\"). Lesen Sie zuerst in guide(\"music\", <group>) nach, welche Felder sie haben. Die Operationen verwenden die IDs und Indizes des passenden *_read-Werkzeugs. detail.check zählt die Prüfbefunde. importScore erfordert einen neuen Pfad in out.",
+  "49ccca92e13eb6f0": "apply, conform apply: an diesen Pfad schreiben, statt die Datei direkt zu ändern (importScore benötigt out oder force)"
 }

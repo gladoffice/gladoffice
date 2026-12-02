@@ -1,0 +1,149 @@
+{
+  "title": "Configurare l’IA: fornitori, chiavi e dati inviati | GladOffice",
+  "description": "Collega GladOffice ad Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter o a un servizio compatibile, usando la tua chiave. Scopri che cosa viene inviato, quando e come disattivare l’IA.",
+  "h1": "Configurare l’IA",
+  "lead": "L’IA in GladOffice usa l’opzione che scegli: un fornitore con la tua chiave API, un agente di programmazione sul tuo computer o un prompt copiato da usare nel tuo strumento di IA. Finché non scegli un’opzione, le app non mostrano i controlli di IA.",
+  "glyph": "sparkles",
+  "sections": [
+    {
+      "h2": "Aggiungere la tua chiave API",
+      "steps": [
+        {
+          "title": "Apri le impostazioni dell’IA",
+          "text": "Premi **Impostazioni IA** nella barra superiore oppure seleziona la voce in **Comandi**."
+        },
+        {
+          "title": "Scegli un fornitore",
+          "text": "In **Fornitore**, scegli Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter o **Compatibile con OpenAI personalizzato**. Poi inserisci un **ID del modello** di quel fornitore e la tua **chiave API**."
+        },
+        {
+          "title": "Verifica la connessione",
+          "text": "**Verifica connessione** invia una breve richiesta e indica in modo semplice se la chiave funziona, se il modello è disponibile e se può leggere le immagini."
+        },
+        {
+          "title": "Decidi se conservare la chiave",
+          "text": "Se **Ricorda la mia chiave in questo browser** non è attivo, la chiave resta disponibile nell’app fino a quando chiudi o ricarichi la pagina. Se lo attivi, la chiave è conservata senza crittografia in questo profilo del browser fino a quando scegli di rimuoverla. Altri script del sito e le estensioni del browser potrebbero leggerla, quindi usa una chiave che puoi revocare. L’app desktop conserva invece la chiave memorizzata nel portachiavi di sistema."
+        },
+        {
+          "title": "Inizia a usarla",
+          "text": "Premi **Usa queste impostazioni**. Quando un’app è aperta, la barra superiore mostra un pulsante dell’assistente di IA che apre il pannello dell’IA accanto al documento."
+        }
+      ]
+    },
+    {
+      "h2": "Note sui fornitori",
+      "list": [
+        {
+          "text": "DeepSeek e OpenRouter inseriscono automaticamente il proprio indirizzo. Con OpenRouter, **Verifica connessione** elenca gli ID dei modelli disponibili. Con DeepSeek, `deepseek-flash` può leggere le immagini e `deepseek-v4-pro` legge soltanto il testo."
+        },
+        {
+          "text": "DeepSeek offre l’opzione **Ragionamento**. **Automatico (in base all’editor)** fa ragionare il modello con documenti, fogli di calcolo, PDF e codice, dove commette meno errori, e lo fa rispondere più rapidamente con design, presentazioni e musica."
+        },
+        {
+          "text": "Per **Compatibile con OpenAI personalizzato**, inserisci l’URL di base del servizio, che in genere termina con `/v1`. Il protocollo `http://` senza crittografia funziona solo per `localhost`. Nel browser, il servizio deve accettare richieste dalle pagine web. **Verifica connessione** ti indica se non le accetta. L’app desktop invia direttamente le richieste e non ha questa limitazione."
+        },
+        {
+          "text": "Nel browser, GladOffice si connette solo ai servizi di IA che conosce. Per usare un altro servizio, aggiungi il relativo host in **Altri host a cui l’app può connettersi**, uno per riga, poi ricarica la pagina."
+        },
+        {
+          "text": "Una volta configurato un fornitore, **Istruzioni** consente di impostare istruzioni permanenti per un’app alla volta, per esempio formati numerici o regole di identità visiva. Vengono conservate sul tuo dispositivo e inviate con ogni richiesta di quell’app."
+        }
+      ]
+    },
+    {
+      "h2": "Che cosa viene inviato e quando",
+      "paragraphs": [
+        "Solo **Invia** nel pannello dell’IA e **Verifica connessione** contattano il tuo fornitore, direttamente dal tuo dispositivo. Aprire il pannello, cambiare scheda o cambiare lingua non invia nulla. Il fornitore può addebitarti un costo per ogni richiesta."
+      ],
+      "list": [
+        {
+          "text": "Una richiesta include quello che hai scritto, un riepilogo del documento aperto e della selezione, i file che hai allegato e le **Istruzioni** dell’app. Mentre lavora, l’IA legge altre parti del documento con gli strumenti dell’app. Anche ciò che legge viene inviato al fornitore."
+        },
+        {
+          "text": "Un modello che legge le immagini può ricevere immagini delle pagine e immagini allegate. Se il modello è impostato per leggere solo testo, la richiesta indica invece quante immagini non sono state incluse."
+        },
+        {
+          "text": "La chiave viene inviata solo all’indirizzo del fornitore, nelle intestazioni della richiesta, mai nell’indirizzo stesso."
+        },
+        {
+          "text": "Ogni modifica dell’IA è una normale modifica che puoi annullare con Annulla. **Annulla esecuzione** annulla un’intera esecuzione se è ancora l’ultima modifica. Prima di eliminare o sovrascrivere molti contenuti, il pannello chiede conferma con **Consenti una volta** e **Nega**."
+        }
+      ]
+    },
+    {
+      "h2": "Disattivare l’IA",
+      "list": [
+        {
+          "text": "In Impostazioni IA, **Rimuovi chiave** elimina la chiave anche dall’archivio. Se non rimane alcun fornitore, i controlli di IA scompaiono. Un pannello dell’IA già aperto rimane aperto fino a quando lo chiudi, quindi la sua cronologia e **Annulla esecuzione** restano disponibili."
+        },
+        {
+          "text": "Se non è stato possibile rimuovere una chiave conservata, la finestra di dialogo te lo segnala. Per rimuoverla, cancella i dati di questo sito nelle impostazioni del browser. Nell’app desktop, rimuovi la voce di GladOffice dall’app del portachiavi."
+        },
+        {
+          "text": "Per disattivare gli agenti locali, usa lo stesso interruttore con cui li hai attivati."
+        }
+      ]
+    },
+    {
+      "h2": "Usare l’IA con il tuo agente di programmazione",
+      "paragraphs": [
+        "In **Impostazioni IA**, il fornitore **Agente locale (ACP)** usa per il pannello un agente di programmazione che hai installato e a cui hai già effettuato l’accesso sul computer. In questo modo usi l’abbonamento dell’agente invece di una chiave API. GladOffice avvia l’agente solo quando premi Invia. L’agente modifica il documento aperto tramite il server MCP di GladOffice. Puoi annullare ogni modifica e le eventuali richieste di autorizzazione appaiono nel pannello."
+      ],
+      "list": [
+        {
+          "text": "Gli agenti locali sono disattivati fino a quando li attivi in un’impostazione che una pagina web non può cambiare. Sul web, apri le impostazioni dell’estensione di GladOffice per il browser (in Impostazioni IA trovi il pulsante **Apri impostazioni dell’estensione**) e attiva **Consenti a GladOffice di usare gli agenti IA locali**. Nell’app desktop trovi lo stesso interruttore in Impostazioni IA, sotto **Agenti locali su questo computer**. Poi seleziona gli agenti che GladOffice può avviare."
+        },
+        {
+          "text": "Quando li attivi, appare un avviso da confermare con **Ho capito**. Devi fidarti di gladoffice.com: il codice di quel sito può avviare gli agenti che selezioni e rispondere alle loro richieste di autorizzazione. Le condizioni del fornitore dell’agente devono consentire a un’app di terze parti di usare il tuo abbonamento. Alcuni fornitori non lo consentono e qui non puoi usare gli abbonamenti a Claude."
+        },
+        {
+          "text": "L’elenco comprende Codex (tramite il relativo adattatore ACP, `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode e Kimi Code. **Agente personalizzato** accetta il comando di qualsiasi altro agente compatibile con ACP. Se un agente non viene trovato, Impostazioni IA mostra il comando per installarlo e quello per accedere, entrambi con il pulsante **Copia**."
+        },
+        {
+          "text": "Sul web, un agente locale richiede l’estensione di GladOffice per il browser e il connettore. L’app desktop richiede solo il connettore. In Impostazioni IA trovi il comando per configurarlo, `npx gladoffice setup`. L’app per dispositivi mobili non dispone di agenti locali."
+        },
+        {
+          "text": "Controlla ortografia e Traduci diapositiva, nella barra degli strumenti delle diapositive, interrogano direttamente un fornitore. Per questo non sono visibili quando usi un agente locale come fornitore."
+        }
+      ]
+    },
+    {
+      "h2": "Copiare il prompt nel tuo strumento di IA",
+      "paragraphs": [
+        "Alcuni abbonamenti di IA non possono essere usati da un’altra app, ma puoi incollare un prompt nel tuo strumento di IA. In **Impostazioni IA**, scegli il fornitore **Copia il prompt nel mio strumento di IA (collegato a GladOffice tramite MCP)**. A quel punto, GladOffice non invia richieste di IA e non avvia agenti. Ogni azione di IA, compreso Invia nel pannello dell’IA, copia un prompt da incollare nel tuo strumento. Lo strumento legge e modifica il documento aperto tramite il server MCP di GladOffice."
+      ],
+      "list": [
+        {
+          "text": "Il prompt identifica la scheda aperta e l’eventuale selezione. Indica quali strumenti di GladOffice usare e termina con la tua richiesta. Non contiene mai il testo del documento, che lo strumento di IA legge direttamente. Puoi annullare con Annulla ogni modifica che lo strumento apporta al documento nella scheda aperta."
+        },
+        {
+          "text": "Una finestra mostra il prompt. Puoi modificarlo e copiarlo di nuovo con **Copia di nuovo**. La finestra si chiude da sola dopo 5 secondi, a meno che tu non ci passi sopra con il puntatore o ci scriva. Se la copia non riesce, la finestra te lo segnala e rimane aperta."
+        },
+        {
+          "text": "Lo strumento di IA richiede il connettore di GladOffice, configurato con `npx gladoffice setup`. La scheda di GladOffice deve restare aperta. Se lo strumento non riesce a raggiungerla, il prompt gli chiede di spiegarti come connetterti. Con questo fornitore, come con un agente locale, Controlla ortografia, Traduci diapositiva e Genera codice semantico non sono visibili. L’app per dispositivi mobili non offre questo fornitore."
+        }
+      ]
+    },
+    {
+      "h2": "Modelli di IA integrati",
+      "paragraphs": [
+        "Alcuni strumenti eseguono un modello di IA sul tuo dispositivo. Nel browser, ogni modello viene scaricato una sola volta dal sito di GladOffice, al primo utilizzo dello strumento. Poi funziona anche senza connessione. L’app desktop include già questi modelli. Non richiedono un fornitore di IA e sono indipendenti dall’assistente di IA."
+      ],
+      "list": [
+        {
+          "text": "**Rimuovi sfondo** ritaglia il soggetto di un’immagine nell’[app Immagine](apps/image). Funziona anche sulle immagini nelle app Documento, Foglio di calcolo, Presentazione, Design e PDF."
+        },
+        {
+          "text": "L’opzione **IA** di Riempimento in base al contenuto e del Pennello correttivo al volo nell’[app Immagine](apps/image) rimuove un oggetto o un difetto."
+        },
+        {
+          "text": "Il riconoscimento del testo (OCR) individua il testo in una scansione: **Riconosci testo** nell’[app PDF](apps/pdf) e **Riconosci testo (OCR)** nell’[app Immagine](apps/image)."
+        },
+        {
+          "text": "La sintesi vocale in cinese e in inglese genera una voce a partire dal testo: **Inserisci voce…** nell’[app Audio](apps/audio) e **Genera narrazione dal testo…** nella traccia Voce di [Video](apps/movie)."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/privacy", "guides/getting-started", "guides/troubleshooting"]
+}

@@ -37,5 +37,6 @@
   "ca4059cbea4cbb50": "Use shapeType \"textbox\" para uma caixa de texto.",
   "974fde011e837c8a": "Um minigráfico por linha de dataRange (até 200 linhas por operação), na coluna à direita, a menos que targetCell seja fornecido. type aceita line|column|stacked.",
   "55be8ea83282aec0": "A cópia vem do arquivo; alterações de células do mesmo lote não são incluídas.",
-  "3ad29c2528ccfd85": "Informações do arquivo (Arquivo › Propriedades do documento): define os campos fornecidos; uma string (string) vazia remove o campo correspondente e os demais permanecem inalterados. `read` retorna as informações em detail.info."
+  "3ad29c2528ccfd85": "Informações do arquivo (Arquivo › Propriedades do documento): define os campos fornecidos; uma string (string) vazia remove o campo correspondente e os demais permanecem inalterados. `read` retorna as informações em detail.info.",
+  "bf32bc9f1be30a36": "A primeira chave (byColumn e ordem) é a principal. Em caso de empate, as chaves seguintes em thenBy definem a ordem. Se todas as chaves forem iguais, vale a ordem original. Cada linha inteira do intervalo selecionado é movida como uma unidade. hasHeader mantém a primeira linha no lugar. Fórmulas que só usam a própria linha (um total de linha =SUM(B2:D2)) acompanham suas linhas; as que fazem referência a outra linha do bloco não são aceitas"
 }

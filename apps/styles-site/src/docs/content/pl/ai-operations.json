@@ -64,5 +64,12 @@
   "c106df5220eec238": "czas trwania, liczba klatek na sekundę, klatki kluczowe i krzywe łagodzenia ruchu",
   "abc33f3eaa8c7d3c": "kości, podłączone części i kinematyka odwrotna",
   "f529f2ea6b7d6142": "rozmiar i tło obszaru roboczego",
-  "4a605fe8926a847e": "zakresy wierszy, dokładne dopasowania tekstu i łatki w formacie unified diff"
+  "4a605fe8926a847e": "zakresy wierszy, dokładne dopasowania tekstu i łatki w formacie unified diff",
+  "2828c40b4455badb": "automatyczny layout i punkty przełamania układu (witryny i aplikacje)",
+  "00424a6f8a033ed9": "jedna strona na wiersz",
+  "a7ab3aa1d059a8f3": "zastosuj korektę do pikseli, dodaj warstwę korekcyjną lub zmień jej ustawienia",
+  "0ed739fd14bbe9b4": "dodawanie, powielanie, usuwanie, zmiana nazwy i kolejności, widoczność, krycie, tryb mieszania, grupowanie, maska, scalanie, aktywowanie i styl warstwy; przesuwanie i przekształcanie pikseli; warstwa przez kopiowanie i usuwanie zaznaczonych pikseli",
+  "9fc2c5b94064f739": "wypełnienie, gradient, kształt, tekst; pociągnięcia pędzlem, gumką lub narzędziem rozmazywania wzdłuż punktów zmieniają piksele warstwy, nigdy jej maskę. editText zmienia warstwę tekstową, a shapeLayer dodaje edytowalną warstwę kształtu",
+  "07a5a5a78069e4d5": "pages: obracanie, usuwanie, zmiana kolejności, numerowanie i dodawanie znaków wodnych",
+  "c7c665413ae846f8": "znaki wodne na stronach"
 }

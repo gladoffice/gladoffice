@@ -49,5 +49,6 @@
   "7dcdf991351f1daa": "Réverbération (reverb), saturation, gain, limiteur (limiter) à écrêtage doux et compression légère sur la sortie principale.",
   "ae2678b4e384c0a5": "Règle le tempo, la tonalité ou l’indication de mesure. Le contenu des mesures est ajusté pour remplir leur nouvelle durée.",
   "cb7a2b9067ab6544": "Titre et compositeur (composer).",
-  "010cb96d7a13ebfb": "Transpose le morceau entier : chaque note des pistes de notes (hors voix de batterie), chaque symbole d’accord et chaque tonalité."
+  "010cb96d7a13ebfb": "Transpose le morceau entier : chaque note des pistes de notes (hors voix de batterie), chaque symbole d’accord et chaque tonalité.",
+  "2183c28a08895f9b": "Remplace la partition par un fichier MusicXML, MXL, MIDI ou ABC (16 MiB maximum). Envoyez cette opération seule."
 }

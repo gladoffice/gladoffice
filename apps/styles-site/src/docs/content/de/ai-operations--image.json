@@ -70,5 +70,15 @@
   "013ae8fa0c12526a": "Fügt direkt nach (after) dem Einzelbild eine Kopie mit derselben Anzeigedauer ein. Die Kopie wird zur aktiven Ebene und ist das Ziel der nächsten Maloperationen.",
   "144c23b04fca876e": "Das letzte Einzelbild (frame) bleibt erhalten.",
   "7dc543e68a1e1bad": "Legt die Anzahl der Wiedergabedurchläufe (plays) fest.",
-  "18bb01c4bc50671d": "Löst die Gruppe Frames auf. Die Einzelbilder bleiben als gewöhnliche Ebenen erhalten; das Bild ist keine Animation mehr."
+  "18bb01c4bc50671d": "Löst die Gruppe Frames auf. Die Einzelbilder bleiben als gewöhnliche Ebenen erhalten; das Bild ist keine Animation mehr.",
+  "a7ab3aa1d059a8f3": "Pixel anpassen, eine Einstellungsebene hinzufügen oder deren Einstellungen bearbeiten",
+  "0ed739fd14bbe9b4": "Ebenen hinzufügen, duplizieren, löschen, umbenennen und neu anordnen; Sichtbarkeit, Deckkraft, Mischmodus, Gruppe, Maske, Zusammenführen, aktive Ebene, Ebenenstil; Pixel verschieben und transformieren; Ebene durch Kopie, Auswahl löschen",
+  "9fc2c5b94064f739": "Füllung, Verlauf, Form, Text; Pinsel-, Radiergummi- und Wischstriche entlang von Punkten. Sie bearbeiten nur die Pixel der Ebene, nie ihre Maske. editText ändert eine Textebene; shapeLayer fügt eine bearbeitbare Formebene hinzu",
+  "593ded1325338a29": "Passt die Pixel innerhalb der Auswahl an; asLayer fügt eine Einstellungsebene hinzu. Wählen Sie eine Ebene mit dieser Einstellung als Ziel, um ihre Einstellungen zu ändern. Nicht angegebene Werte bleiben erhalten",
+  "42104b2c7a9cc30e": "Ebene durch Kopie: Kopiert ausgewählte Ebenenpixel (ohne Auswahl alle Pixel) auf eine neue aktive Ebene darüber. Anschließend ergibt deleteSelected auf der Quelle eine Ebene durch Ausschneiden",
+  "773764f487e2e5a8": "Löschen: Macht die ausgewählten Pixel der Ebene transparent (bei weicher Auswahl zum Teil). Erfordert eine Auswahl (selectAll für die gesamte Ebene)",
+  "1a79ebffad11ac7d": "Ein gefülltes Rechteck oder eine gefüllte Ellipse, direkt auf den Pixeln der Ebene gemalt, nie auf ihrer Maske. shapeLayer erzeugt stattdessen eine bearbeitbare Form beliebigen Typs",
+  "0cb1e86fa605d5e7": "Bearbeitet Text, Ursprung oder Stil einer vorhandenen Textebene. Neuer Text verwendet den Grundstil zusammen mit den angegebenen Feldern. Reine Stiländerungen erhalten die übrigen Stilfelder jedes Textabschnitts. Erfordert die Textdarstellung des Browsers (App GladOffice)",
+  "a6b6c47091d96aef": "Eine neue bearbeitbare Formebene über der aktiven Ebene, wie bei den Formwerkzeugen: ein Rahmen (x, y, width, height) für rectangle, roundedRectangle, ellipse, polygon oder star; from und to für line und arrow (Pfeilspitze bei to)",
+  "30bbd48112c9e8d6": "Fügt ein Bild aus der Bibliothek (Name aus picture_search) oder in der App ein vom Benutzer angehängtes Bild (Name \"attachment:<index>\") als neue Ebene ein. Das Bild wird passend verkleinert und zentriert. Erfordert die Bildbibliothek von GladOffice (in der App)"
 }

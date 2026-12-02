@@ -1,0 +1,53 @@
+{
+  "title": "Skróty klawiaturowe we wszystkich aplikacjach GladOffice | GladOffice",
+  "description": "Skróty klawiaturowe każdej aplikacji GladOffice w systemach Windows, Linux i na Macu oraz klawisze do przechodzenia między górnym paskiem, panelami i dokumentem.",
+  "h1": "Skróty klawiaturowe",
+  "lead": "Na stronie każdej aplikacji znajdziesz jej skróty z listy wyświetlanej w aplikacji. Skróty na tej stronie działają tak samo we wszystkich aplikacjach.",
+  "glyph": "keyboard",
+  "sections": [
+    {
+      "h2": "Obsługa za pomocą klawiatury",
+      "list": [
+        {
+          "text": "Naciśnij Tab, aby przejść do pierwszego elementu na stronie: **Przejdź do edytora** (na stronie głównej: **Przejdź do treści**). Ten element jest widoczny tylko wtedy, gdy ma fokus. Pozwala ominąć górny pasek i przenieść fokus na przycisk **Plik** otwartego edytora."
+        },
+        {
+          "text": "F6 przenosi fokus z dowolnego miejsca w otwartym edytorze na jego kartę na górnym pasku, a z górnego paska z powrotem na przycisk **Plik** edytora. Jeśli przeglądarka przechwytuje F6, naciśnij Ctrl+F6. Używaj tego skrótu tam, gdzie Tab ma inne działanie: wstawia tabulator na stronie w aplikacji Dokument, przechodzi do następnej komórki w arkuszu i dodaje wcięcie w edytorze kodu."
+        },
+        {
+          "text": "Tab i Shift+Tab pozwalają przejść do wszystkich elementów sterujących w kolejności czytania: górnego paska, wiersza z przyciskiem Plik i paska narzędzi lub wstążki edytora, jego paneli, dokumentu i paska stanu. Shift+Tab użyty na przycisku **Plik** przenosi fokus z powrotem na górny pasek. Przyciski widoczne po wskazaniu elementu, na przykład Duplikuj, Ukryj i Usuń na miniaturze slajdu, pojawiają się też, gdy któryś z nich ma fokus. Na górnym pasku klawisz Delete zamyka kartę z fokusem."
+        },
+        {
+          "text": "Esc zamyka otwarte menu, panel wyskakujący albo okno dialogowe, zaczynając od najbardziej zagnieżdżonego elementu. Fokus wraca na element, z którego zostały otwarte."
+        },
+        {
+          "text": "Karty wstążki w aplikacjach [Dokument](apps/doc) i [PDF](apps/pdf), karty inspektora w aplikacji [Wektor SVG](apps/svg) oraz karty panelu w aplikacji [Muzyka i nuty](apps/music) tworzą odrębne grupy. Każda z nich zajmuje jedną pozycję w kolejności przechodzenia klawiszem Tab. Strzałki w lewo i w prawo przełączają karty (w językach pisanych od prawej do lewej kierunki są odwrócone). Home przenosi fokus na pierwszą kartę, a End na ostatnią. Enter lub spacja otwiera kartę."
+        },
+        {
+          "text": "Wiersze, które można kliknąć, działają też z klawiaturą: dotyczy to nazwy warstwy w aplikacji Wektor SVG oraz tytułu zakładki lub komentarza w aplikacji PDF. Enter lub spacja wybiera dany element (wybór zakładki przenosi do oznaczonej strony). F2 pozwala zmienić nazwę lub edytować element, tak jak dwukrotne kliknięcie."
+        }
+      ]
+    },
+    {
+      "h2": "Skróty wspólne dla wszystkich aplikacji",
+      "list": [
+        {
+          "text": "Edytory z listą skrótów (Dokument, Arkusz kalkulacyjny, Prezentacja, PDF, Projektowanie, Witryny i aplikacje, Wideo, Obraz, Wektor SVG oraz Muzyka i nuty) mają na dolnym pasku przycisk **Skróty klawiaturowe**, tuż przed przyciskami powiększania i pomniejszania. Jeśli listę można otworzyć z klawiatury, podpowiedź przy przycisku wskazuje skrót: `?` lub Ctrl+/ (⌘/) w aplikacji Dokument."
+        },
+        {
+          "text": "Skróty zmiany powiększenia są takie same w aplikacji PDF i edytorach z obszarem roboczym (Prezentacja, Projektowanie, Witryny i aplikacje, Wideo, Obraz, Wektor SVG oraz Muzyka i nuty): Ctrl+= powiększa widok, Ctrl+− go pomniejsza, Ctrl+0 dopasowuje całą stronę lub obszar roboczy, Ctrl+Alt+0 dopasowuje widok do szerokości, a Ctrl+Alt+1 ustawia powiększenie na 100 %. Powiększenie możesz też zmienić kółkiem myszy z wciśniętym klawiszem Ctrl lub gestem szczypania na gładziku. Na Macu używaj ⌘ zamiast Ctrl."
+        },
+        {
+          "text": "W karcie przeglądarki Ctrl+N, Ctrl+W, Ctrl+T oraz Ctrl+Page Down lub Ctrl+Page Up obsługuje przeglądarka, dlatego te skróty nie są wymienione w żadnej aplikacji. W aplikacji Arkusz kalkulacyjny do przełączania arkuszy służą wtedy Alt+Page Down i Alt+Page Up. W aplikacji komputerowej Ctrl+N tworzy nowy dokument, a Ctrl+Page Down oraz Ctrl+Page Up przełączają arkusze."
+        },
+        {
+          "text": "Na stronach poszczególnych aplikacji znajdziesz skróty dla systemów Windows i Linux obok skrótów dla Maca, gdzie ⌘ zastępuje Ctrl, a ⌥ zastępuje Alt."
+        },
+        {
+          "text": "Aplikacje Kod i tekst oraz Dźwięk nie mają własnych list skrótów."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/troubleshooting"]
+}

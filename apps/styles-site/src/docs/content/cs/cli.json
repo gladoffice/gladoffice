@@ -283,5 +283,9 @@
   "5173f1c71bed4b48": "Buňky zápisníku Jupyter (notebook) se zdrojovým kódem a textovými výstupy. Čte IPYNB; nic nemění.",
   "76017ce90cf39c3d": "Události kalendáře nebo kontakty ve formátu JSON. Čte ICS a VCF; nic nemění.",
   "eccd8829e70c8ce1": "Položky archivu (archive) s velikostmi nebo obsah textové položky. Čte ZIP, 7z, TAR, TGZ a GZ; nic nemění.",
-  "ba76d691881b9a86": "Názvy písma, počet glyfů, podporované soustavy písma a osy nebo pokrytí znaků Unicode. Čte TTF, OTF, WOFF, WOFF2, TTC a OTC; nic nemění."
+  "ba76d691881b9a86": "Názvy písma, počet glyfů, podporované soustavy písma a osy nebo pokrytí znaků Unicode. Čte TTF, OTF, WOFF, WOFF2, TTC a OTC; nic nemění.",
+  "cb949c8d68a93565": "create --blank/search: design, deck, site, app, video (určuje způsob exportu a prezentování; výchozí hodnota je design). V příkazu create lze použít website místo site.",
+  "443578dc1c5a6a11": "apply, conform --apply: zapište výsledek sem místo přepsání původního souboru (importScore vyžaduje --out nebo --force); create/open: nový soubor .gladmusic (povinný); render: soubor se zvukem nebo partiturou (povinný)",
+  "d6e46d5e3ec79234": "Vypište přehled operací a příručky k návrhu, které agent potřebuje, než začne psát operace nebo specifikace. Samotné `guide` vypíše všechny oblasti a jejich skupiny. Pomocí `guide search \"<words>\"` najdete operace a témata a pomocí `guide style <style-id>` zobrazíte zadání nebo pokyn pro AI k danému vizuálnímu stylu. Témata mimo skupiny: slides design|spec, design design|video-motion|fly-through-recipes|check|fonts.",
+  "4894dcdb30b357f1": "Vyhledejte operace a témata guide napříč oblastmi"
 }

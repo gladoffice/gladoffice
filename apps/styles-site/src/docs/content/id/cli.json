@@ -283,5 +283,9 @@
   "5173f1c71bed4b48": "Sel dalam buku catatan Jupyter (notebook) beserta sumber dan keluaran teksnya. Membaca IPYNB tanpa mengubah isi berkas.",
   "76017ce90cf39c3d": "Acara kalender atau kontak dalam format JSON. Membaca ICS dan VCF tanpa mengubah isi berkas.",
   "eccd8829e70c8ce1": "Entri dalam arsip (archive) beserta ukurannya, atau isi suatu entri teks. Membaca ZIP, 7z, TAR, TGZ, dan GZ tanpa mengubah isi berkas.",
-  "ba76d691881b9a86": "Nama font, jumlah glif, sistem tulisan dan sumbu variasinya, atau cakupan Unicode yang didukung. Membaca TTF, OTF, WOFF, WOFF2, TTC, dan OTC tanpa mengubah isi berkas."
+  "ba76d691881b9a86": "Nama font, jumlah glif, sistem tulisan dan sumbu variasinya, atau cakupan Unicode yang didukung. Membaca TTF, OTF, WOFF, WOFF2, TTC, dan OTC tanpa mengubah isi berkas.",
+  "cb949c8d68a93565": "create --blank/search: design, deck, site, app, video (menentukan cara ekspor dan presentasi; bawaan design). Untuk create, website adalah alias untuk site.",
+  "443578dc1c5a6a11": "apply, conform --apply: tulis ke sini alih-alih menimpa file asal (importScore memerlukan --out atau --force); create/open: file .gladmusic baru (wajib); render: file audio atau partitur (wajib)",
+  "d6e46d5e3ec79234": "Cetak referensi operasi dan panduan desain yang perlu dibaca agen sebelum menulis operasi atau spesifikasi. `guide` saja menampilkan setiap domain beserta grupnya. Gunakan `guide search \"<words>\"` untuk mencari operasi dan topik, atau `guide style <style-id>` untuk membaca uraian gaya visual atau prompt AI-nya. Topik di luar grup: slides design|spec, design design|video-motion|fly-through-recipes|check|fonts.",
+  "4894dcdb30b357f1": "Cari operasi dan topik guide di semua domain"
 }

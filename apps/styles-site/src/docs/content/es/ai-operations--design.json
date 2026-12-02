@@ -108,5 +108,15 @@
   "c84a5d4e53053a23": "Añade un objeto de plataformas (stop, dx, role: coin, block, hazard, step, gap, prop), un objeto (object) del espacio 3D descrito por object, una decoración de lienzo (element, lift opcional) o un objeto de escena con cámara fija (object, element). Devuelve su identificador.",
   "6b5e58cf12c77de1": "Edita un objeto de plataformas, un objeto (object) del espacio 3D (su pose pose o su movimiento motion en una parada stop), una decoración del lienzo o un objeto (object) de una escena con cámara fija (element o su estado state en una parada stop). null borra un campo. Se deshace en un paso.",
   "301723ed4f3f6539": "Elimina un objeto de plataformas, un objeto (object) del espacio 3D, una decoración del lienzo o un objeto (object) de una escena con cámara fija.",
-  "3ad29c2528ccfd85": "Información del archivo (Archivo › Propiedades del documento): los campos indicados se establecen, una cadena vacía (string) elimina un campo y los demás no cambian. `read` devuelve esta información en detail.info."
+  "3ad29c2528ccfd85": "Información del archivo (Archivo › Propiedades del documento): los campos indicados se establecen, una cadena vacía (string) elimina un campo y los demás no cambian. `read` devuelve esta información en detail.info.",
+  "2828c40b4455badb": "diseño automático (layout) y puntos de corte (sitios web y aplicaciones)",
+  "00424a6f8a033ed9": "una página por fila",
+  "df77891aeb618b18": "Añade un control de formulario (control) en un sitio web o una aplicación, como en Elementos › Controles de formulario. Usa los campos de configuración y aspecto que admite setFormControl. Devuelve el identificador nuevo",
+  "01a2870703dc7fe6": "Cambia la etiqueta, el nombre, el valor, el texto de marcador de posición, el estado de la casilla, el incremento, el mínimo, el máximo, las opciones o el aspecto de un control de formulario",
+  "c9386ba7676b3947": "Diseño automático de un grupo (marco de diseño de un sitio web o una aplicación): activado o desactivado, dirección, gap, padding, salto a otra línea y alineación",
+  "40cc6badd5ea5f91": "Tamaño de un elemento hijo en el diseño automático: fijo, rellenar (grow) o ajustar al contenido, mínimo y máximo, margen",
+  "0a843fed330264c4": "Saca un elemento del flujo, define sus restricciones o lo fija durante el desplazamiento",
+  "4a02176984da885c": "Cambios para tabletas o móviles: ocultación, orden, tamaño, texto, menú, accordion, fila con swipe, relación de recorte ratio, llamada a la acción fija, reset",
+  "c1cb75eba208f790": "Hace adaptable una página web: convierte una página sin diseño automático al diseño automático, sin mover elementos",
+  "6546315a341d537f": "Enviar por separado. Sustituye una plantilla (16 MiB en total). Devuelve los identificadores de las páginas rellenadas en el orden de las filas."
 }

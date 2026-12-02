@@ -10,5 +10,11 @@
   "793430243e0dbb04": "Susun semula semua halaman dengan menyenaraikan setiap nombor halaman sekali dalam urutan baharu. Penomboran bermula dari 1.",
   "86d743d912db4a9a": "Sisipkan halaman (pages) daripada fail PDF lain ke dalam PDF ini, seperti arahan Sisipkan halaman (pages) daripada fail (file). after = 0 menyisipkan sebelum halaman 1. Jika after sama dengan bilangan halaman, halaman ditambah di hujung (penggabungan). pages memilih halaman (pages) daripada PDF lain mengikut nombor bermula dari 1 dan mengikut urutan yang diberikan. Jika tidak dinyatakan, semua halaman (pages) disisipkan.",
   "5abc3540689e4052": "Salin halaman (pages) dalam urutan yang diberikan ke dalam satu PDF baharu bernama <name>-pages.pdf di direktori yang sama dengan fail keluaran. PDF asal tidak berubah; untuk memindahkan halaman (pages), padamkannya daripada dokumen asal dalam operasi berasingan.",
-  "e3b17e326b024a3c": "Bahagikan PDF kepada fail baharu (maksimum 20) bernama <name>-<first>-<last>.pdf di direktori yang sama dengan fail keluaran, sama ada setiap (every) N halaman atau mengikut julat (ranges) yang dinyatakan dengan penomboran bermula dari 1. PDF asal tidak berubah."
+  "e3b17e326b024a3c": "Bahagikan PDF kepada fail baharu (maksimum 20) bernama <name>-<first>-<last>.pdf di direktori yang sama dengan fail keluaran, sama ada setiap (every) N halaman atau mengikut julat (ranges) yang dinyatakan dengan penomboran bermula dari 1. PDF asal tidak berubah.",
+  "07a5a5a78069e4d5": "putar, padam, susun semula, gunakan number dan bubuh tera air pada pages",
+  "c7c665413ae846f8": "tera air pada halaman",
+  "1f2d131dc1e74e72": "Abaikan `pages` untuk menggunakan number pada semua halaman. Halaman terpilih pertama mendapat nombor `start`, dengan nilai lalai 1. Kedudukan dikira berdasarkan paparan setiap halaman.",
+  "9b1cc160a525949b": "Abaikan `pages` untuk mengecap tera air pada semua pages. Tera air kekal dalam bahagian yang kelihatan pada setiap halaman. Jika teks tidak dapat dipaparkan, operasi melaporkan aksara yang tidak disokong.",
+  "3d65b6d59f9334db": "Salin pages yang disenaraikan mengikut turutan yang diberikan. Untuk kelompok yang hanya mengekstrak halaman, `--out out/last.pdf` menetapkan direktori dan nama asas. Fail yang terhasil ialah `out/last-pages.pdf`; baca laluannya daripada `detail.outputs[0].path`.",
+  "b0aacedb36e00745": "Tambah tera air teks pada pages yang dinyatakan secara jelas dengan nombor halaman bermula dari satu."
 }

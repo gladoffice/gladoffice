@@ -720,7 +720,7 @@ export default {
   'agent.unchanged': 'Nada mudou no desenho',
   'agent.read': 'Desenho lido',
   'agent.readGuide': 'Guia lido',
-  'agent.traced': 'Imagem traçada (formas: {count})',
+  'agent.traced': 'Imagem traçada em {count} formas',
   'agent.foundAssets': 'Recursos SVG encontrados ({count})',
   'agent.insertedAsset': 'Recurso SVG inserido',
   'io.lottie.effectsIgnored':

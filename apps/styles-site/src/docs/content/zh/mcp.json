@@ -307,5 +307,22 @@
   "e1f2ba5be802751e": ".wav输出文件路径",
   "bc907e3b57d92567": "语速倍率为0.5至2（默认1）",
   "fd994ac3fb561773": "要朗读的文本",
-  "a275796028d84060": "语音ID，默认使用该语言的第一个语音"
+  "a275796028d84060": "语音ID，默认使用该语言的第一个语音",
+  "b41939fba69c4fcc": "design、deck、site、app、video（决定导出和演示方式，默认为design）。创建时，website是site的别名。",
+  "32f1a564793419e5": "按题材从GladOffice图库中查找已有图片，查询可用任意语言。返回ID、描述、类型（照片、插画、抠图）、尺寸、aspect和本地路径。在slides_apply中，将路径传给addPicture操作的bytes字段；也可以在design_apply中将路径或ID设为图片的src。",
+  "d9b547a5d9a29d68": "画框的宽高比（1.5、16:9）：优先列出这种比例的图片",
+  "7a93c4ff8bc27f93": "texture、pattern、graphic、decoration、logo（标志和图标）或any；默认查找有具体题材的图片",
+  "525961c19e35035f": "最多返回此数量的结果，范围1至20（默认为8）",
+  "e7ecdf6724883fc0": "仅查找横向、竖向或正方形图片",
+  "0964683d0153d797": "列出每条结果的缩略图（detail.previews；MCP会将其作为图片附上）",
+  "afe7ad3602aa4077": "描述图片展示的内容，可用任意语言",
+  "24dd89d9c3db77e6": "搜索模板目录（支持任意语言查询）：返回ID、名称、category、尺寸、页数和标签，首条结果还包含页面角色。",
+  "0f05e7cfb683eb0f": "仅搜索此目录的指定分类category",
+  "9570f11bd16dbbc9": "deck、design、site、app或video",
+  "a2af18202216aa5b": "主题、风格或文档类型，可用任意语言（未指定分类时必填）",
+  "3a435207e222aff0": "操作参考：设置query可跨领域搜索操作和guide主题，再执行返回的guide(domain, topic)调用。guide()列出领域；guide(domain)列出分组和操作；topic用于查看字段、说明和示例。guide(\"viewers\")列出文件读取工具。guide(\"slides\", \"design\")介绍分阶段制作演示文稿的流程，guide(\"slides\", \"spec\")说明大纲和页面规格的格式（deck_start会返回两者）；guide(\"design\", \"design\")提供完整的design guide。也可使用gladoffice://guide/*资源。",
+  "4894dcdb30b357f1": "跨领域搜索操作和guide主题",
+  "4bedfbc1df7aecb5": "分组或操作名称。幻灯片可用：design | spec；设计可用：design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
+  "f2a9d6241505da97": "一批操作可编辑.gladmusic乐谱，操作列表见guide(\"music\")。先阅读guide(\"music\", <group>)，了解各操作的字段。操作以对应的*_read工具列出的ID和索引为目标。detail.check统计检查器发现的问题。importScore需要新的输出路径。",
+  "49ccca92e13eb6f0": "apply, conform apply：写入此路径，而不覆盖原文件（importScore需要指定out或force）"
 }

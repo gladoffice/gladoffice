@@ -64,5 +64,12 @@
   "c106df5220eec238": "Thời lượng, số khung hình mỗi giây, khung hình chính và đường cong chuyển động",
   "abc33f3eaa8c7d3c": "Xương, các bộ phận gắn kèm và động học nghịch (IK)",
   "f529f2ea6b7d6142": "Kích thước bảng vẽ và nền",
-  "4a605fe8926a847e": "Khoảng dòng, văn bản khớp chính xác và bản vá dạng unified diff"
+  "4a605fe8926a847e": "Khoảng dòng, văn bản khớp chính xác và bản vá dạng unified diff",
+  "2828c40b4455badb": "layout tự động và các điểm ngắt bố cục (trang web, ứng dụng)",
+  "00424a6f8a033ed9": "mỗi hàng một trang",
+  "a7ab3aa1d059a8f3": "áp dụng điều chỉnh lên điểm ảnh, thêm lớp điều chỉnh hoặc chỉnh sửa cài đặt của lớp đó",
+  "0ed739fd14bbe9b4": "thêm, nhân đôi, xóa, đổi tên, sắp xếp lại, đặt hiển thị, độ mờ, chế độ hòa trộn, nhóm, mặt nạ, gộp lớp, chọn lớp đang hoạt động, đặt kiểu lớp; di chuyển và biến đổi điểm ảnh của lớp; tạo lớp bằng cách sao chép, xóa phần đã chọn",
+  "9fc2c5b94064f739": "tô màu, tô chuyển sắc, hình dạng, văn bản; nét cọ, tẩy và làm nhòe theo các điểm; chỉ tác động đến điểm ảnh của lớp, không tác động đến mặt nạ. editText sửa lớp văn bản; shapeLayer thêm lớp hình dạng có thể chỉnh sửa",
+  "07a5a5a78069e4d5": "xoay, xóa, đổi thứ tự, đánh số và chèn hình mờ cho pages",
+  "c7c665413ae846f8": "hình mờ trên trang"
 }

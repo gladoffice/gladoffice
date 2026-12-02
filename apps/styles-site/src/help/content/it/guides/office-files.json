@@ -1,0 +1,64 @@
+{
+  "title": "File di Word, Excel e PowerPoint in GladOffice | GladOffice",
+  "description": "Apri e salva i file DOCX, XLSX e PPTX in GladOffice. Scopri quale app apre ciascun formato, come vengono visualizzati e incorporati i caratteri mancanti e che cosa succede alle macro e ai formati meno recenti.",
+  "h1": "File di Word, Excel e PowerPoint",
+  "lead": "Le app [Documento](apps/doc), [Foglio di calcolo](apps/sheet) e [Presentazione](apps/slides) aprono e salvano i file di Office nel formato originale. Questa pagina spiega quello che le tre app hanno in comune: caratteri, macro e formati meno recenti.",
+  "glyph": "file-text",
+  "apps": ["doc", "sheet", "slides"],
+  "sections": [
+    {
+      "h2": "Caratteri assenti dal dispositivo",
+      "list": [
+        {
+          "text": "Quando un file indica un carattere che qui viene visualizzato con un altro, compare un avviso sopra il documento. **Dettagli** elenca ogni carattere e il suo sostituto, indicando se hanno le stesse larghezze o un aspetto diverso. Se tutti i sostituti hanno le stesse larghezze, l’avviso non appare perché l’impaginazione non cambia."
+        },
+        {
+          "text": "Se chiudi l’avviso, non viene più mostrato per quel file finché non cambiano i suoi caratteri. Il file conserva tutti i nomi originali. Così un altro programma usa il carattere originale se è installato."
+        },
+        {
+          "text": "Gli elenchi dei caratteri mostrano quelli comuni sul dispositivo senza chiedere il permesso. In Chrome e Edge, la voce **Mostra tutti i caratteri su questo dispositivo** chiede l’accesso a tutti i caratteri installati una sola volta."
+        }
+      ]
+    },
+    {
+      "h2": "Incorporare i caratteri al salvataggio",
+      "list": [
+        {
+          "text": "Nelle app Documento e Presentazione, **Salva con nome** include **Incorpora caratteri**, disattivato per impostazione predefinita. La stessa opzione si trova in **File › Proprietà del documento…**, sotto **Caratteri**. La scelta resta nel file e si applica a ogni salvataggio successivo senza chiedere di nuovo."
+        },
+        {
+          "text": "L’elenco mostra tutti i caratteri usati dal documento. Sono selezionati quelli di GladOffice e quelli già incorporati nel file. I caratteri del dispositivo non sono mai selezionati per impostazione predefinita e sono contrassegnati da un `*`. Spetta a te decidere se incorporarli, e devi averne il diritto."
+        },
+        {
+          "text": "Calibri, Cambria e gli altri caratteri di Office per cui GladOffice usa un sostituto non vengono incorporati. I loro nomi restano nel file."
+        },
+        {
+          "text": "**Quanto incorporare di ogni carattere** offre **Carattere intero**, **Sezioni usate** e **Caratteri usati**. Caratteri usati è l’opzione predefinita e produce il file più piccolo."
+        },
+        {
+          "text": "Firefox e Safari non possono leggere i caratteri installati. Puoi quindi incorporare quelli del tuo dispositivo solo con Chrome, Edge o l’app desktop."
+        }
+      ]
+    },
+    {
+      "h2": "Macro dei file",
+      "list": [
+        {
+          "text": "Le macro nei file `.docm`, `.xlsm` e `.pptm` non vengono mai eseguite. Salva e Salva con nome nello stesso formato con macro le mantengono inalterate."
+        },
+        {
+          "text": "Se salvi in un altro formato, incluso PDF, le macro non vengono incluse. Prima di scrivere il file, l’elenco dei formati segnala: **Le macro non vengono salvate in questo formato.**"
+        }
+      ]
+    },
+    {
+      "h2": "File Office meno recenti e OpenDocument",
+      "list": [
+        {
+          "text": "I file `.doc`, `.xls`, `.ppt`, `.rtf` e quelli nei formati OpenDocument si aprono e si salvano tramite il convertitore di documenti, che funziona sul dispositivo. L’app web completa e l’app desktop lo includono. Con la versione web leggera o in una scheda del browser, il convertitore viene scaricato la prima volta che serve."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/troubleshooting", "guides/getting-started", "guides/shortcuts"]
+}

@@ -307,5 +307,22 @@
   "e1f2ba5be802751e": "Jalur berkas .wav",
   "bc907e3b57d92567": "Dari 0.5 hingga 2 (bawaan 1)",
   "fd994ac3fb561773": "Teks yang akan dibacakan",
-  "a275796028d84060": "ID suara (bawaan: suara pertama untuk bahasa tersebut)"
+  "a275796028d84060": "ID suara (bawaan: suara pertama untuk bahasa tersebut)",
+  "b41939fba69c4fcc": "design, deck, site, app, video (menentukan cara ekspor dan presentasi; bawaan design). Untuk create, website adalah alias untuk site.",
+  "32f1a564793419e5": "Cari gambar yang tersedia dalam pustaka gambar GladOffice berdasarkan topik dalam bahasa apa pun. Hasil memuat ID, deskripsi, jenis (foto, ilustrasi, gambar tanpa latar), ukuran, aspect, dan jalur lokal. Gunakan jalur sebagai nilai bytes untuk addPicture di slides_apply, atau gunakan jalur atau ID sebagai src gambar di design_apply.",
+  "d9b547a5d9a29d68": "rasio lebar/tinggi bingkai (1.5, 16:9): dahulukan rasio ini",
+  "7a93c4ff8bc27f93": "texture, pattern, graphic, decoration, logo (logo dan ikon), atau any; bawaan: gambar yang memiliki subjek",
+  "525961c19e35035f": "jumlah hasil maksimum, 1 sampai 20 (bawaan 8)",
+  "e7ecdf6724883fc0": "hanya gambar lanskap, potret, atau persegi",
+  "0964683d0153d797": "sertakan gambar mini tiap hasil (detail.previews; MCP melampirkannya sebagai gambar)",
+  "afe7ad3602aa4077": "hal yang ditampilkan pada gambar, dalam bahasa apa pun",
+  "24dd89d9c3db77e6": "Cari di katalog templat (dalam bahasa apa pun): ID, nama, category, ukuran, halaman, dan tag; hasil pertama juga mencantumkan peran halaman.",
+  "0f05e7cfb683eb0f": "hanya category ini di katalog",
+  "9570f11bd16dbbc9": "deck, design, site, app atau video",
+  "a2af18202216aa5b": "topik, gaya, atau jenis dokumen, dalam bahasa apa pun (wajib jika category tidak ditentukan)",
+  "3a435207e222aff0": "Referensi operasi: isi query untuk mencari operasi dan topik guide di semua domain, lalu jalankan panggilan guide(domain, topic) yang ditampilkan. guide() menampilkan domain; guide(domain) menampilkan grup dan operasi; topic menjelaskan bidang, catatan, dan contoh. guide(\"viewers\") menampilkan pembaca file. guide(\"slides\", \"design\") berisi alur bertahap pembuatan presentasi; guide(\"slides\", \"spec\") berisi format kerangka dan spesifikasi halaman (deck_start mengembalikan keduanya); guide(\"design\", \"design\") adalah design guide lengkap. Tersedia juga sumber daya gladoffice://guide/*.",
+  "4894dcdb30b357f1": "Cari operasi dan topik guide di semua domain",
+  "4bedfbc1df7aecb5": "nama grup atau operasi; untuk slides: design | spec; untuk design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
+  "f2a9d6241505da97": "Edit partitur .gladmusic dengan satu batch operasi yang terdaftar di guide(\"music\"). Baca dulu guide(\"music\", <group>) untuk mengetahui bidangnya. Operasi memakai ID dan indeks yang tercantum pada alat *_read yang sesuai. detail.check menghitung temuan pemeriksa. importScore memerlukan jalur keluaran baru.",
+  "49ccca92e13eb6f0": "apply, conform apply: tulis ke sini alih-alih menimpa file asal (importScore memerlukan out atau force)"
 }

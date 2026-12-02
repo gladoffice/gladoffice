@@ -283,5 +283,9 @@
   "5173f1c71bed4b48": "Celdas de un cuaderno de Jupyter (notebook) con su código fuente y sus salidas de texto. Lee IPYNB sin modificar el archivo.",
   "76017ce90cf39c3d": "Eventos de calendario o contactos en JSON. Lee ICS y VCF sin modificar el archivo.",
   "eccd8829e70c8ce1": "Entradas de un archivo comprimido (archive) con sus tamaños, o contenido de una entrada de texto. Lee ZIP, 7z, TAR, TGZ y GZ sin modificar el archivo.",
-  "ba76d691881b9a86": "Nombres de una fuente, número de glifos, sistemas de escritura y ejes, o su cobertura de Unicode. Lee TTF, OTF, WOFF, WOFF2, TTC y OTC sin modificar el archivo."
+  "ba76d691881b9a86": "Nombres de una fuente, número de glifos, sistemas de escritura y ejes, o su cobertura de Unicode. Lee TTF, OTF, WOFF, WOFF2, TTC y OTC sin modificar el archivo.",
+  "cb949c8d68a93565": "create --blank/search: design, deck, site, app o video. El tipo determina la exportación y la presentación (design de forma predeterminada). Para create, website es un alias de site.",
+  "443578dc1c5a6a11": "apply, conform --apply: escribir en esta ruta en lugar de modificar el archivo directamente (importScore necesita --out o --force); create/open: el nuevo archivo .gladmusic (obligatorio); render: el archivo de audio o partitura (obligatorio)",
+  "d6e46d5e3ec79234": "Muestra la referencia de operaciones y las guías de diseño que necesita un agente antes de escribir operaciones o especificaciones. `guide` por sí solo enumera todos los dominios y sus grupos. Usen `guide search \"<words>\"` para buscar operaciones o temas, o `guide style <style-id>` para leer la descripción o la instrucción para IA de un estilo visual. Temas fuera de los grupos: slides design|spec, design design|video-motion|fly-through-recipes|check|fonts.",
+  "4894dcdb30b357f1": "Buscar operaciones y temas de guide en todos los dominios"
 }

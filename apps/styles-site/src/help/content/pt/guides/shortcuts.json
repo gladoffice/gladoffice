@@ -1,0 +1,53 @@
+{
+  "title": "Atalhos de teclado em todos os aplicativos do GladOffice | GladOffice",
+  "description": "Atalhos de teclado de cada aplicativo do GladOffice para Windows, Linux e Mac, e teclas para alternar entre a barra superior, os painéis e o documento.",
+  "h1": "Atalhos de teclado",
+  "lead": "A página de cada aplicativo traz os atalhos da lista que o próprio aplicativo exibe. Os atalhos desta página funcionam da mesma forma em todos eles.",
+  "glyph": "keyboard",
+  "sections": [
+    {
+      "h2": "Usar o teclado",
+      "list": [
+        {
+          "text": "O primeiro ponto de foco ao pressionar Tab é **Ir para o editor** (na página inicial, **Ir para o conteúdo**). Esse controle só aparece quando recebe o foco e pula a barra superior para levar o foco ao botão **Arquivo** do editor aberto."
+        },
+        {
+          "text": "F6 leva o foco de qualquer ponto do editor aberto para a aba correspondente na barra superior. Na barra superior, F6 leva o foco de volta ao botão **Arquivo** do editor. Se o navegador reservar F6 para si, pressione Ctrl+F6. Use esse atalho quando Tab tiver outra função: inserir uma tabulação em uma página do aplicativo Documento, avançar para a próxima célula de uma planilha ou aplicar um recuo no editor de código."
+        },
+        {
+          "text": "Tab e Shift+Tab percorrem todos os controles na ordem de leitura: a barra superior, a linha do menu Arquivo e a barra de ferramentas ou faixa de opções do editor, os painéis, o documento e a barra de status. No botão **Arquivo**, Shift+Tab volta à barra superior. Os botões que aparecem quando você aponta para um item, como Duplicar, Ocultar e Excluir na miniatura de um slide, também aparecem quando um deles recebe o foco. Na barra superior, Delete fecha a aba em foco."
+        },
+        {
+          "text": "Esc fecha o menu, o painel flutuante ou a caixa de diálogo aberta, começando pelo elemento mais interno, e devolve o foco ao controle que o abriu."
+        },
+        {
+          "text": "As guias da faixa de opções dos aplicativos [Documento](apps/doc) e [PDF](apps/pdf), as guias do inspetor do [SVG Vetor](apps/svg) e as guias dos painéis de [Música e partituras](apps/music) formam, em cada caso, um único ponto de foco com Tab. As setas para a esquerda e para a direita alternam entre as guias (os sentidos se invertem em idiomas escritos da direita para a esquerda). Home e End vão para a primeira e a última guia, respectivamente. Enter ou a barra de espaço abre a guia em foco."
+        },
+        {
+          "text": "As linhas clicáveis também funcionam pelo teclado: o nome de uma camada no SVG Vetor e o título de um marcador ou um comentário no aplicativo PDF. Enter ou a barra de espaço seleciona a linha (no caso de um marcador, abre a página dele). F2 renomeia ou edita o item, como um clique duplo."
+        }
+      ]
+    },
+    {
+      "h2": "Atalhos comuns aos aplicativos",
+      "list": [
+        {
+          "text": "Nos editores com uma lista de atalhos (Documento, Planilha, Apresentação, PDF, Design, Site e aplicativo, Vídeo, Imagem, SVG Vetor e Música e partituras), o botão **Atalhos de teclado** fica na barra inferior, logo antes dos controles de zoom. Se houver um atalho para abrir a lista, a dica do botão o indica: `?` ou Ctrl+/ (⌘/) no aplicativo Documento."
+        },
+        {
+          "text": "Os atalhos de zoom são os mesmos no aplicativo PDF e nos editores com tela de desenho (Apresentação, Design, Site e aplicativo, Vídeo, Imagem, SVG Vetor, Música e partituras): Ctrl+= amplia, Ctrl+− reduz, Ctrl+0 ajusta a página ou a tela de desenho inteira, Ctrl+Alt+0 ajusta à largura e Ctrl+Alt+1 exibe em 100 %. Ctrl com a rolagem do mouse ou um gesto de pinça no trackpad também altera o zoom. No Mac, use ⌘ no lugar de Ctrl."
+        },
+        {
+          "text": "Em uma aba do navegador, os atalhos Ctrl+N, Ctrl+W, Ctrl+T, Ctrl+Page Down e Ctrl+Page Up são do navegador. Por isso, eles não aparecem nas listas dos aplicativos. Nesse contexto, use Alt+Page Down e Alt+Page Up para alternar entre as abas no aplicativo Planilha. No aplicativo para computador, Ctrl+N cria um documento, e Ctrl+Page Down e Ctrl+Page Up alternam entre as abas."
+        },
+        {
+          "text": "A página de cada aplicativo abaixo mostra os atalhos para Windows e Linux ao lado dos atalhos para Mac, em que ⌘ substitui Ctrl e ⌥ substitui Alt."
+        },
+        {
+          "text": "Código e texto e Áudio não têm listas próprias de atalhos."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/troubleshooting"]
+}
