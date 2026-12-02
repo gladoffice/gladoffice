@@ -13,6 +13,7 @@ import type { Keyframe, NodeId } from '../model/types'
 import {
   boneWorldMatrices,
   drawnMatrix,
+  nodeChain,
   IDENTITY,
   ikBoneIds,
   isIdentityMatrix,
@@ -118,7 +119,15 @@ function bakeTolerances(
   const depth = new Map<BoneId, number>()
   for (const part of Object.values(project.nodes)) {
     if (!part.boneId) continue
-    const chain = boneChain(project, part.boneId).filter((id) => baked.has(id))
+    // the baked bones that move it: its own bone's chain and those of attached groups around it
+    const chain = [
+      ...new Set(
+        nodeChain(project, part.id).flatMap((id) => {
+          const boneId = project.nodes[id]!.boneId
+          return boneId ? boneChain(project, boneId).filter((bone) => baked.has(bone)) : []
+        }),
+      ),
+    ]
     const unbound = invertMatrix(getNodeWorldMatrix(project, part.id))
     if (chain.length === 0 || !unbound) continue
     const box = getNodeWorldBBox(project, part.id)

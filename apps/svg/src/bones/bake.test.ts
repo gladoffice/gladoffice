@@ -204,13 +204,15 @@ describe('bones bake', () => {
       })
       parent = lower
     }
-    const project = withParts(makeProject({ bones, tracks, ik }), {
-      hand: 'l2',
-      elbow: 'u1',
-      shoulder: 'u0',
-    })
-    project.duration = 1200
-    project.fps = 30
+    const project: BoneProject = {
+      ...withParts(makeProject({ bones, tracks, ik }), {
+        hand: 'l2',
+        elbow: 'u1',
+        shoulder: 'u0',
+      }),
+      duration: 1200,
+      fps: 30,
+    }
     expect(largestPartError(project, 30, 1200)).toBeLessThanOrEqual(PART_ERROR + 1e-9)
 
     const svg = exportAnimatedSvg(project, { loop: true })
@@ -231,6 +233,31 @@ describe('bones bake', () => {
           expect(cornerDistance(matrix, expected), `${id} at ${time} ms`).toBeLessThan(0.5)
       }
     }
+  })
+
+  it('a part inside a group attached to an IK limb counts the limb, however far its own bone carries it', () => {
+    // long seed 118: a path on a moving bone inside a group on a baked bone
+    const project: BoneProject = {
+      ...withParts(leg(), { shinPart: 'shin' }),
+      duration: 1000,
+      fps: 30,
+    }
+    project.bones = { ...project.bones, drift: bone('drift', null, 0, 0) }
+    project.boneOrder = [...project.boneOrder!, 'drift']
+    project.tracks = [
+      ...project.tracks,
+      boneTrack('drift', 'x', [
+        [0, 0],
+        [1000, 3000],
+      ]),
+    ]
+    project.nodes = {
+      ...project.nodes,
+      cup: group('cup', ['charm'], {}, 'shin'),
+      charm: rect('charm', { x: 150, y: 200 }, 'drift'),
+    }
+    project.rootIds = [...project.rootIds, 'cup']
+    expect(largestPartError(project, 30, 1000)).toBeLessThanOrEqual(PART_ERROR + 1e-9)
   })
 
   it('the wrapper matrices reproduce the sampler', () => {

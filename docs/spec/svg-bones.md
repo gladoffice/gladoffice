@@ -217,11 +217,11 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
   closely enough that every attached part stays within 0.2 px of where the editor draws it
   at every frame (`PART_ERROR`, owner decision 2026-12-02, replacing a fixed 0.05° per bone,
   which let long chains drift past 0.5 px). The bound covers the whole chain: a part's error
-  is the sum over the baked bones of its chain of `reach · Δrotation + √2 · Δposition`
-  (`reach`: the farthest its box gets from that bone's pivot over the frames), and each
-  baked bone takes an equal share for the longest chain it is in (all of it for rotation
-  when its position never changes). Measured on the parts' boxes as drawn without their own
-  tracks; a part inside a group attached to another chain counts only its own chain.
+  is the sum over the baked bones that move it (its bone's chain and those of attached
+  groups around it) of `reach · Δrotation + √2 · Δposition` (`reach`: the farthest its box
+  gets from that bone's pivot over the frames, as drawn), and each baked bone takes an
+  equal share for the longest such set it is in (all of it for rotation when its position
+  never changes). Measured on the parts' boxes as drawn without their own tracks.
   Sizes of the library samples with each motion (animated SVG / Lottie, bytes, before →
   after): walker idle 31,352 → 32,903 / 82,598 → 86,148, walk 90,910 → 92,284 /
   219,534 → 222,554, run 91,437 → 91,667 / 221,351 → 221,847, wave 37,951 → 38,280 /
@@ -378,6 +378,7 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `the exported animated SVG's computed part matrices match the sampler at several times` (E2E)
 - `IK rotations are baked per frame and thinned so every part stays within the part error`
 - `a deep chain of IK-driven bones keeps every part within the part error at every frame, in both animated exports`
+- `a part inside a group attached to an IK limb counts the limb, however far its own bone carries it`
 - `a jump (two keys at one time) in a bone or layer position plays as the sampler draws it`
 - `Lottie export parents part layers to bone null layers and matches the sampler's matrices`
 - `static SVG and PNG export the pose at the playhead`
