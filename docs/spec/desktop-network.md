@@ -49,6 +49,14 @@ day unless the user chose **Don't check** (owner decision, 2026-11-10;
 [desktop.md](desktop.md#updates)). It sends no identifier beyond the app's version in the
 User-Agent the plugin sets.
 
+## OpenH264 from Cisco
+
+On Linux, only after the user turns on Settings › Video export › "OpenH264 Video Codec
+provided by Cisco Systems, Inc.", the app's Rust code (not the webview, so no CSP change)
+downloads one pinned file from `https://ciscobinary.openh264.org/`: HTTPS only, no
+redirect, at most 4 MiB, User-Agent `GladOffice/<version>` and nothing else
+(owner-approved exception, 2026-12-02; [desktop.md](desktop.md#openh264-from-cisco)).
+
 ## Requests sent by the app
 
 - **What.** `platform.network.fetch` (`desktopFetch` in `@gladoffice/platform`) is a

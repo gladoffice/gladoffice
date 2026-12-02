@@ -11,13 +11,21 @@ import { GIFEncoder, applyPalette, quantize } from 'gifenc'
 import { RATE, mixWindow, type AudioJob } from './audio-mix'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import { BT709_LIMITED, rgbaToI420 } from './i420'
+import type { OpenH264Env } from './openh264'
 
 export type Container = 'mp4' | 'webm'
 export type VideoCodecId = 'avc' | 'vp9' | 'av1' | 'vp8'
 export type AudioCodecId = 'aac' | 'opus'
 
 export type EncoderChoice =
-  | { kind: 'webcodecs'; container: Container; codec: VideoCodecId; fallback: boolean }
+  | {
+      kind: 'webcodecs'
+      container: Container
+      codec: VideoCodecId
+      fallback: boolean
+      /** H.264 by the desktop app's OpenH264 from Cisco, through Mediabunny (openh264.ts) */
+      openh264?: true
+    }
   | { kind: 'recorder'; container: Container; mime: string; fallback: boolean }
   | { kind: 'gif' }
 
@@ -31,6 +39,8 @@ export interface EncoderEnv {
   recorder?: (mime: string) => boolean
   /** AudioEncoder.isConfigSupported accepts the codec at 48 kHz stereo; absent without AudioEncoder */
   canEncodeAudio?(codec: AudioCodecId): Promise<boolean>
+  /** the Linux desktop app's OpenH264 from Cisco (openh264.ts); absent elsewhere */
+  openh264?: OpenH264Env
 }
 
 /** the codecs each container is written with, best first */
@@ -47,7 +57,9 @@ const RECORDER_TYPES: Record<Container, string[]> = {
 /**
  * The encoder for an export: the wanted container's codecs with WebCodecs, then the other
  * container's (`fallback`: the notice says so), then MediaRecorder in the same order;
- * null when the browser can do none of them. A GIF is always gifenc.
+ * null when the browser can do none of them. A GIF is always gifenc. An MP4 that WebCodecs
+ * cannot write in H.264 takes the desktop app's OpenH264 before falling back to WebM
+ * (docs/spec/desktop.md, OpenH264 from Cisco).
  */
 export async function chooseEncoder(
   want: Container | 'gif',
@@ -56,10 +68,13 @@ export async function chooseEncoder(
   if (want === 'gif') return { kind: 'gif' }
   const order: Container[] = want === 'mp4' ? ['mp4', 'webm'] : ['webm', 'mp4']
   if (env.webcodecs)
-    for (const container of order)
+    for (const container of order) {
       for (const codec of CODECS[container])
         if (await env.canEncode(codec).catch(() => false))
           return { kind: 'webcodecs', container, codec, fallback: container !== want }
+      if (want === 'mp4' && container === 'mp4' && (await env.openh264?.ready()))
+        return { kind: 'webcodecs', container, codec: 'avc', fallback: false, openh264: true }
+    }
   if (env.recorder)
     for (const container of order)
       for (const mime of RECORDER_TYPES[container])

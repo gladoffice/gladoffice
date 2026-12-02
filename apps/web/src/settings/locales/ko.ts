@@ -39,4 +39,13 @@ export default {
   settingsCategory_ai: 'AI 도우미 설정',
   settingsCategory_offline: '오프라인 사용 및 형식별 기본 편집기',
   settingsCategory_updates: '업데이트',
+  // OpenH264 from Cisco (English until translated)
+  settingsVideoExport: 'Video export',
+  settingsOpenH264Hint:
+    'Lets GladOffice export MP4 (H.264) on this computer when the system has no H.264 encoder. Turning it on downloads the codec from Cisco (about 0.6 MB); turning it off deletes it. Cisco’s licence covers personal use and uses that earn no money.',
+  settingsOpenH264Licence: 'Licence',
+  settingsOpenH264Downloading: 'Downloading from Cisco…',
+  settingsOpenH264Ready: 'Ready · version {version}',
+  settingsOpenH264Failed: 'Could not download or load it: {reason}',
+  settingsOpenH264Retry: 'Try again',
 } satisfies Record<keyof typeof en, string>

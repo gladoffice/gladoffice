@@ -54,6 +54,7 @@ mod fetch;
 // device font bytes (docs/spec/font-embedding.md, 8. Device font bytes)
 mod fonts;
 mod keychain;
+mod openh264; // OpenH264 from Cisco, opt-in, Linux (docs/spec/desktop.md)
 mod storage;
 mod usercontent;
 pub mod updates;
@@ -617,7 +618,8 @@ pub fn run() {
     let builder = tauri::Builder::default()
         .manage(LaunchFiles::default())
         .manage(Grants::default())
-        .manage(Fetches::default());
+        .manage(Fetches::default())
+        .manage(openh264::OpenH264::default());
     #[cfg(not(target_os = "android"))]
     let builder = builder.manage(Keychain(Arc::new(keychain::SystemKeychain)));
     #[cfg(desktop)]
@@ -702,7 +704,13 @@ pub fn run() {
             agents::agent_stop,
             agents::agent_settings_get,
             agents::agent_settings_set,
-            fonts::font_file
+            fonts::font_file,
+            openh264::openh264_status,
+            openh264::openh264_enable,
+            openh264::openh264_disable,
+            openh264::openh264_start,
+            openh264::openh264_encode,
+            openh264::openh264_finish
         ])
         .setup(|app| {
             // the app's own settings (local agents, granted paths) are never a document

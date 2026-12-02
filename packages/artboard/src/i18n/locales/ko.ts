@@ -2172,6 +2172,12 @@ export default {
   'An animated {format} has no sound.': '애니메이션 {format}에는 소리가 없습니다.',
   'An animated picture from another app is shown still in the video.':
     '다른 앱의 애니메이션 이미지는 비디오에서 정지 상태로 표시됩니다.',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     '읽을 수 없는 소리는 제외되었습니다: {names}',
   'Some motion is simplified in video: {effects}': '비디오에서 일부 모션이 단순화됩니다: {effects}',

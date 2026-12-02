@@ -2200,6 +2200,12 @@ export default {
   'An animated {format} has no sound.': 'Animowany {format} nie ma dźwięku.',
   'An animated picture from another app is shown still in the video.':
     'Animowany obraz z innej aplikacji jest w wideo pokazywany jako nieruchomy.',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     'Nie udało się odczytać niektórych dźwięków i pominięto je: {names}',
   'Some motion is simplified in video: {effects}':

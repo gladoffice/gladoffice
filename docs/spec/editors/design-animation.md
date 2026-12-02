@@ -630,7 +630,10 @@ stroke-draw.ts`; motion craft round 2, 2026-11-16). A Draw on or Route draw step
   length); both loop forever and merge identical frames, like a GIF, and have no sound
   (the notice says so). No encoder is bundled (no x264, OpenH264, fdk-aac or
   ffmpeg.wasm), and the encoder code is loaded only when a video, GIF, APNG or WebP is
-  exported.
+  exported. One opt-in exception, in the Linux desktop app: with Settings › Video export ›
+  OpenH264 on, an MP4 that WebCodecs cannot write in H.264 is encoded by Cisco's OpenH264,
+  downloaded from Cisco to the user's device, through a Mediabunny custom encoder on the
+  page before falling back to WebM ([desktop.md](../desktop.md#openh264-from-cisco)).
 - **Responsive and bounded:** the frames are composited and encoded in a worker on an
   `OffscreenCanvas` where the browser has both (the page asks the main thread for each
   page's layers, one page ahead); otherwise on the page, yielding between frames. Frames

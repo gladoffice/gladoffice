@@ -26,6 +26,9 @@ and UI belong in `apps/web` and the editor packages. The mobile app is the same 
 - `converter.json`: the pinned converter package; `release-assets.json`: the release asset
   names; `store.json`: the Store identity (Partner Center), languages and MSIX name;
   `apt/`: the apt repository's key and maintainer scripts.
+- `src-tauri/src/openh264/` and `openh264/BINARY_LICENSE.txt`: OpenH264 from Cisco, the
+  Linux opt-in H.264 encoder downloaded from Cisco at run time and pinned by hash; never
+  bundled (docs/spec/desktop.md, OpenH264 from Cisco).
 
 ## Tests
 
@@ -40,7 +43,10 @@ and UI belong in `apps/web` and the editor packages. The mobile app is the same 
 
 - `src-tauri/icons/` is rendered from `scripts/app-icon.svg` by
   `bun run --filter @gladoffice/desktop icons` (needs `resvg`); do not edit the icons.
-- Third-party licence texts under `scripts/native-notices/licenses/` stay as received.
+- Third-party licence texts under `scripts/native-notices/licenses/` stay as received, and so
+  does `openh264/BINARY_LICENSE.txt` (Cisco's).
+- Cisco's OpenH264 binary never enters the repository, an installer, a pack or CI; a new
+  version is pinned by hand in `src-tauri/src/openh264/mod.rs` (`PINS`) and desktop.md.
 
 ## Spec
 

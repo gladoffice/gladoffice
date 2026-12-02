@@ -1080,6 +1080,11 @@ HyperFrames composition sits under For developers`).
 16)`, `averages each 2 × 2 block for the chroma and keeps every pixel in the luma`, `takes an
 odd size, its edge chroma from the pixels it has`; `packages/cli/tests/video-export.test.ts`
   with verify-mp4's `one H.264 yuv420p video stream`).
+- **OpenH264 in the Linux desktop app** (owner decision, 2026-12-02): where the WebView
+  writes no H.264 and the user turned on Settings › Video export › "OpenH264 Video Codec
+  provided by Cisco Systems, Inc.", the same I420 frames go to Cisco's OpenH264 in the app
+  (Constrained Baseline) and the MP4 keeps its sound as above; the notice names Cisco
+  ([desktop.md](desktop.md#openh264-from-cisco)).
 
 Export dialog (`components/dialogs/ExportDialog.test.ts`): `a video document opens Export on
 Video with all its scenes`, `a design still opens Export on PNG`, `Seconds per page is

@@ -559,6 +559,159 @@ Speech (`tts/`, about 49 MB gzipped as served) and the AI fill model (14 MB) cam
 measurement and add about 63 MB to the embedded build when their packs are present; not
 measured in a package yet.
 
+## OpenH264 from Cisco
+
+Owner decision, 2026-12-02 (Alpha). On Linux the webview writes H.264 only when the
+system's GStreamer has an H.264 encoder (`gstreamer1.0-plugins-bad` or `-ugly`); without
+one an MP4 export becomes WebM (design-animation.md, Encoding; the 2026-12-02 WebKitGTK
+probe, `../tmp/webkitgtk-probe/RESULTS.md`). The .deb recommends plugins-bad, but an
+AppImage, a minimal system or a user who declined the Recommends still lacks it. An
+opt-in switch lets the app download **Cisco's OpenH264 binary from Cisco** at run time and
+encode H.264 with it in the app's own Rust code, with no system package and no root.
+
+**The licence** (`BINARY_LICENSE.txt` v1.0, kept verbatim as
+`apps/desktop/openh264/BINARY_LICENSE.txt`). Cisco's AVC patent licence covers the binary
+only under four conditions; how the app meets each:
+
+| Condition                                                                         | How                                                                                                                                                                                                                                         |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Cisco's binary, downloaded separately to the user's device, never combined first | The app downloads Cisco's own file from `ciscobinary.openh264.org` to the user's app data. No installer, package, pack, release asset, CI cache or repository ever holds it; the app never builds or patches it.                       |
+| 2. The user can enable, disable and re-enable it                                  | The Settings switch (below), off by default. Off deletes the file; on again downloads it again.                                                                                                                                           |
+| 3. Where the user controls it, the text "OpenH264 Video Codec provided by Cisco Systems, Inc." | The switch's label is exactly that text, never translated (`OPENH264_CREDIT` in `@gladoffice/platform/desktop-openh264`).                                                                                                    |
+| 4. The licence text and this condition where licensing information is shown       | The Licences page has an OpenH264 section linking the full text, served as `licenses/OPENH264-BINARY-LICENSE.txt` (`apps/web/config/licenses-output.ts`); the Settings section links it.                                               |
+
+The patent notice limits the licence to personal use and uses that earn no money; the
+Settings hint says so in one sentence, and an export the user makes for pay needs the
+WebView's H.264 (the system's GStreamer) or their own licence. The app tells no one that
+the codec was turned on.
+
+**Platforms.** Linux only, x86_64 and aarch64 (`linux64` and `linux-arm64` binaries).
+Windows' WebView2 encodes H.264 with Media Foundation and macOS's WKWebView (Beta) with
+VideoToolbox, so their MP4 never needs it, and the switch is not shown there (an N edition
+of Windows without the Media Feature Pack lacks H.264 and gets WebM with the notice;
+revisited if users report it). The mobile apps do not offer it.
+
+**The switch.** Settings → **Video export**, a section of its own in the desktop app on
+Linux, after Motion and before Back up (`SettingsOpenH264.svelte` in `apps/web`):
+
+- a checkbox labelled "OpenH264 Video Codec provided by Cisco Systems, Inc.", off by default;
+- under it the hint "Lets GladOffice export MP4 (H.264) on this computer when the system has
+  no H.264 encoder. Turning it on downloads the codec from Cisco (about 0.6 MB); turning it
+  off deletes it. Cisco's licence covers personal use and uses that earn no money." with a
+  **Licence** link to the Licences page's OpenH264 section (new tab);
+- a status line (`aria-live`): "Downloading from Cisco…", "Ready · version 2.7.0", or "Could
+  not download or load it: {reason}" with **Try again**. While it downloads the checkbox is
+  disabled.
+
+**Turning it on** (`openh264_enable`): the app writes its consent mark (`on`) in
+`<app local data>/openh264/`, downloads the pinned file for its architecture over HTTPS
+(`https://ciscobinary.openh264.org/libopenh264-2.7.0-linux64.8.so.bz2`; reqwest with
+rustls, HTTPS only, no redirect, 60 s, at most 4 MiB, User-Agent `GladOffice/<version>`, no
+other data), checks the SHA-256 of the `.bz2` against the pin before anything reads it,
+unpacks it with the system's libbz2 (loaded at run time like the codec; every Linux desktop
+has `libbz2.so.1.0` or `libbz2.so.1`), checks the unpacked library's size and SHA-256
+against the pin (Cisco's own published `.signed.sha256.txt` value), writes it through a
+`.part` file and a rename, then loads it (`dlopen`, `RTLD_NOW | RTLD_LOCAL`) and checks that
+`WelsGetCodecVersionEx` reports the pinned version. A file that fails any check is deleted
+and never loaded. **Turning it off** (`openh264_disable`) ends an encoding session, unloads
+the library and deletes the folder; Updates and storage → Clear app data deletes it too, and
+the switch then shows off.
+
+**Pins and updates.** The pins live in `apps/desktop/src-tauri/src/openh264/mod.rs`
+(`PINS`): per architecture the file name, the `.bz2`'s SHA-256 (measured when pinned), the
+library's SHA-256 (Cisco's published value, which matched) and its size. Pinned 2026-12-02:
+
+| Architecture | File                                    | `.bz2` SHA-256                                                     | Library SHA-256 (Cisco)                                            | Size      |
+| ------------ | --------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ | --------- |
+| x86_64       | `libopenh264-2.7.0-linux64.8.so.bz2`    | `44ad0dd2c5af2bac84d26f89f2eb4e268708b8739323d15d33837f7221ce4980` | `1522f873a482923c5ec018a4415e1866898197528828c50f90fd300c94620df3` | 1,701,040 |
+| aarch64      | `libopenh264-2.7.0-linux-arm64.8.so.bz2` | `74c7a1d02003d80daf2b4bc7bbb02f73e5548debd4c158b495e1f83d80ebd136` | `9ac664b0154fd0868491c2a904397b8a05779874c0603b8b1f16ad15de1ffd82` | 1,505,912 |
+
+Cisco's "signed" checksum files are plain text (no signature to verify), so the pin is the
+trust anchor: a new version is pinned by hand in a release (download, compare with Cisco's
+published SHA-256, record both hashes here and in `PINS`), never fetched as "latest". Each
+start of an encoding session checks the file on disk against the pin before loading it.
+When an app update pins a newer version, the file on disk no longer matches: the switch
+stays on (the user's consent stands), the status reads as not ready, and the next MP4
+export that needs it or the next opening of Settings downloads the pinned version, as on
+turning it on. The ABI of soname 8 is what the FFI declares; a pin with another soname needs
+the FFI checked against that version's headers.
+
+**Failures.** Offline, a refused or timed-out request, a hash mismatch, a missing libbz2 or
+a library that does not load leave the switch on with the status line naming the reason
+and **Try again**; nothing is retried by itself. An export then writes WebM as before and
+its notice adds "OpenH264 from Cisco could not be downloaded or loaded, so it was not
+used; see Settings › Video export." When the switch is off and MP4 fell back to WebM, the
+Linux desktop app's notice adds "Or turn on “OpenH264 Video Codec provided by Cisco
+Systems, Inc.” in Settings › Video export to write MP4."
+
+**The encode path.** WebKitGTK's WebCodecs cannot use a library the app downloads, so the
+frames go to native code:
+
+- **Order** (`chooseEncoder`, `packages/artboard/src/export/video/encoder.ts`): for MP4,
+  WebCodecs H.264 → OpenH264 (switch on and loaded; `openh264` in `EncoderEnv`) → WebM
+  (VP9, AV1, VP8) with the fallback notice → MediaRecorder. WebM and GIF never use it.
+- **Mediabunny's custom encoder.** The export keeps its pipeline: frames are drawn, turned
+  into limited-range BT.709 I420 (`i420.ts`) and handed to Mediabunny's `VideoSampleSource`
+  for codec `avc`. For an OpenH264 export the page registers a `CustomVideoEncoder`
+  (`openh264.ts`, Mediabunny's `registerEncoder`; it answers `supports` only while that
+  export runs), which sends each sample's I420 bytes to the app and hands Mediabunny the
+  Annex B access unit it gets back; Mediabunny takes SPS and PPS from the first key frame
+  for the `avcC` box and writes length-prefixed samples, the `colr` box from the
+  sample's colour space, and the sound track as for every MP4.
+- **The wire** (`@gladoffice/platform/desktop-openh264`): `openh264_start` with the size,
+  frame rate and bitrate answers a session id; `openh264_encode` takes the frame as the raw
+  invoke body (no JSON: about 1.4 MB at 720p, 3.1 MB at 1080p) with `session`, `key` and
+  `timestamp` headers and answers raw bytes, a flag byte (1 = key frame) and the access unit
+  (empty when the encoder skipped the frame); `openh264_finish` ends the session. Tauri's
+  raw IPC needs no shared memory; one frame is in flight at a time, so memory stays at two
+  frames.
+- **The encoder** (`src-tauri/src/openh264/ffi.rs`): `WelsCreateSVCEncoder`, `Initialize`
+  with `SEncParamBase` (camera video, not real time; bitrate mode at the export quality's
+  bitrate; the frame rate), frame skipping off, trace level quiet, I420 input; Mediabunny's
+  key frame requests (one a second) become `ForceIntraFrame(true)`. OpenH264 writes
+  Constrained Baseline with CAVLC: larger files than WebCodecs' High profile at the same
+  quality. The commands run on Tauri's async runtime, never the main thread; a session
+  holds one encoder, and every pointer the library returns is read within its call.
+- **Where it runs.** On the page (the editor's frame), not in the export worker: a worker
+  has no IPC. The page draws and converts each frame and yields to the editor every 30
+  frames, as the WebKit fallback on the page already does.
+- **Cancel.** Cancelling the export cancels Mediabunny's output, which closes the custom
+  encoder (`openh264_finish`); a session left open by a page that went away is ended when
+  the next one starts.
+- **Sound.** As for any MP4 (video.md, 4): AAC where the WebView encodes it, else Opus;
+  the AAC-LC encoder in WebAssembly being built (`../tmp/aac-wasm/`) will plug in the same
+  way, as a Mediabunny custom audio encoder.
+- **Notice.** An export written by OpenH264 says "Encoded with OpenH264 Video Codec
+  provided by Cisco Systems, Inc." in its notice.
+- **Speed** (measured 2026-12-02 on the build machine, load about 16-20; see the
+  acceptance run below).
+
+**Network.** This is the one request to a site that is not ours or the user's AI provider
+(architecture.md, No third-party requests at runtime: owner-approved exception), made only
+after the user turns the switch on, and only for the pinned file (desktop-network.md).
+
+Acceptance (test names). Rust (`cargo test`, `src/openh264/`): `sha256_matches_the_standard_vectors`,
+`a_download_is_installed_only_when_both_hashes_and_the_size_match`,
+`a_file_that_fails_a_check_is_deleted_and_never_loaded`,
+`turning_it_off_deletes_the_folder_and_turning_it_on_again_downloads_again`,
+`only_linux_x86_64_and_aarch64_are_offered`,
+`the_pinned_urls_are_cisco_https_and_name_the_pinned_version`,
+`the_encoder_is_set_up_for_i420_without_frame_skipping_or_logging`,
+`a_key_frame_request_forces_an_idr`, `the_access_unit_joins_every_layer_s_nal_units`,
+`a_skipped_frame_answers_no_bytes`, `a_frame_of_the_wrong_size_is_refused`,
+`finishing_destroys_the_encoder`.
+Platform (`packages/platform/tests/desktop-openh264.test.ts`): `offers OpenH264 only in the
+desktop app`, `sends a frame as the raw body and reads the key flag and the access unit`,
+`the credit is Cisco's exact text`.
+Artboard (`packages/artboard`): `MP4 uses OpenH264 only when WebCodecs cannot write H.264`,
+`WebM never uses OpenH264`, `an OpenH264 export runs on the page and names Cisco in the
+notice`, `the custom encoder hands Mediabunny Annex B packets with the decoder config
+first`, `the notice offers the switch when MP4 fell back and OpenH264 is off`, `the notice
+says OpenH264 could not be used when it is on but failed`.
+Shell (`apps/web`): `Settings shows the OpenH264 switch only in the Linux desktop app`,
+`turning the switch on downloads and shows the version; off deletes`, `the Licences page
+links Cisco's licence text`.
+
 ## Agent connector
 
 The sidecar, `--connector`/`--mcp` forwarding and Connect AI agents

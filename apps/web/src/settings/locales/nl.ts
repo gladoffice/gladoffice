@@ -39,4 +39,13 @@ export default {
   settingsCategory_ai: 'Voorkeuren voor de AI-assistent',
   settingsCategory_offline: 'Offlinegebruik en de editor waarin elk formaat wordt geopend',
   settingsCategory_updates: 'Updates',
+  // OpenH264 from Cisco (English until translated)
+  settingsVideoExport: 'Video export',
+  settingsOpenH264Hint:
+    'Lets GladOffice export MP4 (H.264) on this computer when the system has no H.264 encoder. Turning it on downloads the codec from Cisco (about 0.6 MB); turning it off deletes it. Cisco’s licence covers personal use and uses that earn no money.',
+  settingsOpenH264Licence: 'Licence',
+  settingsOpenH264Downloading: 'Downloading from Cisco…',
+  settingsOpenH264Ready: 'Ready · version {version}',
+  settingsOpenH264Failed: 'Could not download or load it: {reason}',
+  settingsOpenH264Retry: 'Try again',
 } satisfies Record<keyof typeof en, string>

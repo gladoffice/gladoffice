@@ -23,6 +23,7 @@ import {
   type FrameSink,
 } from './encoder'
 import { openPage, type CapturedPage, type PageSession } from './layers'
+import { openH264Env, openH264Note, useOpenH264 } from './openh264'
 import { simplifiedEffects, stillArtwork } from './split'
 import { outputSize, pageFrames, placementIn, planVideo, type VideoPlan } from './plan'
 import { makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
@@ -64,7 +65,9 @@ interface VideoExportOptions {
  * with sound), `image-no-sound` (an APNG or animated WebP of a document with sound), `sound-skipped` (sounds that could not be read, listed in `skipped`),
  * `simplified` (effects and transitions turning in 3-D, drawn flat, listed in `simplified`),
  * `artwork-still` (an animated picture from another app is drawn still), `living-still` (a
- * living picture is drawn still: no WebGL in the worker or on the page).
+ * living picture is drawn still: no WebGL in the worker or on the page), `openh264` (written
+ * by the desktop app's OpenH264: Cisco's credit), `openh264-offer` and `openh264-unavailable`
+ * (MP4 fell back to WebM with the switch off, or on but failed; openh264.ts).
  */
 type VideoNote =
   | 'fallback'
@@ -78,6 +81,9 @@ type VideoNote =
   | 'simplified'
   | 'artwork-still'
   | 'living-still'
+  | 'openh264'
+  | 'openh264-offer'
+  | 'openh264-unavailable'
 
 interface VideoExportResult {
   blob: Blob
@@ -173,7 +179,12 @@ export async function exportVideo(
   const plan = planVideo(doc, { pages: opts.pages, perPage: opts.perPage })
   if (!plan.pages.length) throw new Error('There are no pages to export')
   const size = outputSize(doc.width, doc.height, opts.resolution)
-  const env = await browserEncoders(size.width, size.height, opts.fps)
+  // the Linux desktop app's OpenH264 from Cisco, for an MP4 WebCodecs cannot write (desktop.md)
+  const openh264 = openH264Env()
+  const env = {
+    ...(await browserEncoders(size.width, size.height, opts.fps)),
+    ...(openh264 ? { openh264 } : {}),
+  }
   // an APNG or animated WebP: the browser writes each frame, our writer the file
   const choice: ExportChoice | null =
     opts.format === 'apng' || opts.format === 'webp'
@@ -186,6 +197,11 @@ export async function exportVideo(
   if ((choice.kind === 'webcodecs' || choice.kind === 'recorder') && choice.fallback)
     notes.add('fallback')
   if (choice.kind === 'recorder') notes.add('recorder')
+  const native = choice.kind === 'webcodecs' && !!choice.openh264
+  if (choice.kind !== 'image') {
+    const note = openH264Note(opts.format, choice, openh264?.state() ?? 'unknown')
+    if (note) notes.add(note)
+  }
   const simplified = simplifiedEffects(plan)
   if (simplified.length) notes.add('simplified')
   // an animated SVG without the SVG editor's metadata is drawn still (svg-editor.md)
@@ -291,15 +307,19 @@ export async function exportVideo(
     skipped,
   })
 
+  // OpenH264 runs on the page: a worker has no IPC to the app
+  let release: (() => void) | null = null
   try {
-    if (choice.kind !== 'recorder' && workerCanRun()) {
+    if (choice.kind !== 'recorder' && !native && workerCanRun()) {
       const fromWorker = await inWorker(job, choice, source, hooks, (n) =>
         notes.add(n as VideoNote),
       )
       if (fromWorker) return done(fromWorker)
     }
+    if (native) release = await useOpenH264()
     return done(await onPage(job, choice, source, hooks, (n) => notes.add(n as VideoNote)))
   } finally {
+    release?.()
     closeAll()
   }
 }

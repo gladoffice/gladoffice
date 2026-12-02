@@ -37,4 +37,14 @@ export const en = {
   settingsCategory_ai: 'AI assistant preferences',
   settingsCategory_offline: 'Offline use and the editor each format opens in',
   settingsCategory_updates: 'Updates',
+  // OpenH264 from Cisco, the Linux desktop app (docs/spec/desktop.md); the switch's label is
+  // Cisco's own text and is not here
+  settingsVideoExport: 'Video export',
+  settingsOpenH264Hint:
+    'Lets GladOffice export MP4 (H.264) on this computer when the system has no H.264 encoder. Turning it on downloads the codec from Cisco (about 0.6 MB); turning it off deletes it. Cisco’s licence covers personal use and uses that earn no money.',
+  settingsOpenH264Licence: 'Licence',
+  settingsOpenH264Downloading: 'Downloading from Cisco…',
+  settingsOpenH264Ready: 'Ready · version {version}',
+  settingsOpenH264Failed: 'Could not download or load it: {reason}',
+  settingsOpenH264Retry: 'Try again',
 }
