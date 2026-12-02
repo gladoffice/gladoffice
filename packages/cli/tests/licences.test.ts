@@ -43,4 +43,15 @@ describe('third-party licences', () => {
     expect(text).toContain('Apache License')
     expect(text).toContain('Version 2.0, January 2004')
   })
+
+  it('the licence list carries every other Rust crate and the Rust standard library in the spreadsheet WebAssembly', () => {
+    // the same locked wasm32 Cargo graph the web build's notices read (tools/gen-web-notices.mjs)
+    const text = thirdPartyLicenses({ inputs: { 'src/cli.ts': {} } })
+    expect(text).toMatch(/^Rust\/WASM: calamine@/m)
+    expect(text).toMatch(/^Rust\/WASM: zip@/m)
+    expect(text).toMatch(/^Rust standard library: rustc /m)
+    // IronCalc is listed once, with its modification note; the wrapper crate is GladOffice's
+    expect(text).not.toMatch(/^Rust\/WASM: ironcalc/m)
+    expect(text).not.toMatch(/^Rust\/WASM: gladoffice-xlsx-wasm/m)
+  }, 60_000)
 })

@@ -161,7 +161,7 @@ formula functions IronCalc lacks; each changed file says so, and
 packages/xlsx-wasm/vendor/README.md lists every change. The full licences are also in
 licenses/THIRD-PARTY-NOTICES.txt of the web build; the gladoffice npm package
 (packages/cli) ships the same WebAssembly, and its THIRD-PARTY-LICENSES.txt carries both
-IronCalc licence texts.
+IronCalc licence texts and those of every other crate in it and the Rust standard library.
 
 Remove Background model and runtime
 

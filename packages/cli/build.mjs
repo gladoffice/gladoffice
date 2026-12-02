@@ -30,6 +30,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { brotliCompressSync, constants as zlib } from 'node:zlib'
 import { loadCatalog } from '@gladoffice/templates/validate-core'
+import { rustComponents } from '../../tools/gen-web-notices.mjs'
 import { bundleDiagramPage } from './diagram-page.mjs'
 import { bundleDesignPage, bundleSiteRuntime } from './design-page.mjs'
 import { bundleOfficePages, FEATURE_DEFINES } from './office-page.mjs'
@@ -520,7 +521,7 @@ export function thirdPartyLicenses(metafile) {
     const text = texts.length ? texts.join('\n\n') : `License: ${pkg.license}`
     sections.push(`${pkg.name}@${pkg.version} (${pkg.license ?? 'see text'})\n\n${text}`)
   }
-  sections.push(ironcalcLicences())
+  sections.push(ironcalcLicences(), ...wasmCrateLicences())
   return (
     'gladoffice bundles the following third-party packages.\n\n' +
     sections.join(`\n\n${'-'.repeat(72)}\n\n`) +
@@ -546,6 +547,22 @@ function ironcalcLicences() {
     '(packages/xlsx-wasm/vendor/README.md in https://github.com/gladoffice/gladoffice).\n\n' +
     texts.join('\n\n')
   )
+}
+
+/**
+ * Every other crate in gladoffice_xlsx_wasm_bg.wasm, and the Rust standard library, from the
+ * same locked wasm32 Cargo graph the web build's notices read (tools/gen-web-notices.mjs);
+ * IronCalc is listed above with its modification note.
+ */
+function wasmCrateLicences() {
+  const { components } = rustComponents(repo, ['packages/xlsx-wasm/rust/Cargo.toml'])
+  return components
+    .filter((c) => !/^Rust\/WASM: ironcalc(_base)?@/.test(c.name))
+    .map(
+      (c) =>
+        `${c.name} (${c.license})\n\n${c.description}${c.source ? `\nSource: ${c.source}` : ''}\n\n` +
+        c.texts.map(({ file, text }) => `--- ${file} ---\n${text.trim()}`).join('\n\n'),
+    )
 }
 
 /**

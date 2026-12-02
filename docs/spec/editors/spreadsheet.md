@@ -258,7 +258,8 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     result. A number or logical friendly name keeps its type in both engines
     (`ISNUMBER(HYPERLINK(url,42))` is TRUE; the editor's fix is in `formula-excel-fixes.ts`).
     The cell's link itself is the editor's link handling; the value is what the grid and
-    `sheet read` show.
+    `sheet read` show. Univer links only a text value, so such a cell is not clickable in the
+    editor (owner decision, 2026-12-03: the type is kept).
   - **FORECAST / FORECAST.LINEAR** fit the least-squares line through the numeric (x, y)
     pairs of two lists (ranges on any sheets, arrays): an error in either list is the
     result, lists of different sizes as written are #N/A (`FORECAST(3,A:A,B1:B2)`), no
