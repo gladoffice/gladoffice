@@ -229,6 +229,22 @@ describe('wrapAutoFitRows', () => {
     expect(rows).toEqual([0])
   })
 
+  it('a cell with more runs than a call takes arguments still sizes its row', () => {
+    const rich = Array.from({ length: 300_000 }, () => ({ text: 'x', size: 11 }))
+    rich[7] = { text: 'x', size: 40 }
+    const rows = wrapAutoFitRows(
+      [{ row: 0, column: 0, value: 'x', styleIndex: 1, rich }] as never,
+      styles,
+      [],
+      [],
+      false,
+      15,
+      range,
+    )
+    // the 40-point run grows the row past its 15-point default
+    expect(rows).toEqual([0])
+  })
+
   it('selects nothing when sheetFormatPr customHeight fixes the default (prod_012)', () => {
     const rows = wrapAutoFitRows(
       [{ row: 0, column: 0, value: 'wrapping text', styleIndex: 0 }] as never,

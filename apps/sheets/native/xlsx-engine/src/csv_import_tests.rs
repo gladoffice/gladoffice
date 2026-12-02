@@ -297,6 +297,32 @@ fn a_csv_session_reads_like_its_own_package() {
 }
 
 #[test]
+fn a_csv_field_past_excels_cell_limit_reads_as_its_reopened_package() {
+    let long = "a".repeat(32_767);
+    let csv = format!("{long}Z\n");
+    let mut sessions = WorkbookSessions::new();
+    let opened = sessions
+        .open_csv(csv.as_bytes(), skeleton(), "long.xlsx", None, "en", None)
+        .unwrap();
+    let sheet = &opened.metadata.sheets[0];
+    let direct = read_all(&mut sessions, &opened.metadata.session_id, sheet);
+    assert!(
+        direct.contains(&format!(r#""value":"{long}""#)),
+        "the cut text"
+    );
+    assert!(!direct.contains('Z'));
+    let reopened = sessions
+        .open_bytes(opened.bytes.to_vec(), "long.xlsx", "en", None)
+        .unwrap();
+    let parsed = read_all(
+        &mut sessions,
+        &reopened.session_id,
+        reopened.metadata_sheet(),
+    );
+    assert_eq!(direct, parsed);
+}
+
+#[test]
 fn rows_and_columns_past_excels_limits_are_cut_and_counted() {
     let mut csv = String::with_capacity((MAX_CSV_ROWS + 3) * 4);
     for row in 0..MAX_CSV_ROWS + 3 {

@@ -392,7 +392,8 @@ impl CellRange {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(untagged)]
 pub enum CellValue {
-    String(String),
+    /// Shared: the cells that name one shared string hold one copy of its text.
+    String(Arc<str>),
     Number(f64),
     Boolean(bool),
 }
@@ -411,7 +412,7 @@ pub struct CellRecord {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub style_index: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub rich: Option<Vec<RichRun>>,
+    pub rich: Option<Arc<[RichRun]>>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -435,8 +436,9 @@ pub struct RichRun {
 
 #[derive(Debug)]
 pub struct SharedString {
-    pub(crate) text: String,
-    pub(crate) runs: Option<Vec<RichRun>>,
+    /// Shared with every cell that names the string, never copied per cell.
+    pub(crate) text: Arc<str>,
+    pub(crate) runs: Option<Arc<[RichRun]>>,
 }
 
 #[derive(Debug, Serialize)]

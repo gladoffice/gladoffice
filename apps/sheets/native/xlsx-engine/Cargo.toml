@@ -13,7 +13,8 @@ calamine = "0.36.0"
 ironcalc = "0.7.1"
 quick-xml = { version = "0.38", features = ["encoding"] }
 roxmltree = "0.21.1"
-serde = { version = "1", features = ["derive"] }
+# rc: cell text and runs are shared (Arc) between the cells that name one shared string
+serde = { version = "1", features = ["derive", "rc"] }
 uuid = { version = "1", features = ["v4", "js"] }
 zip = { version = "4", default-features = false, features = ["deflate"] }
 

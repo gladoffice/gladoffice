@@ -1090,16 +1090,18 @@ impl HeaderFooterSection {
 
 /// Truncates in place to at most `max_units` UTF-16 code units — the wire
 /// caps (zod / preload) measure JavaScript string length, where non-BMP
-/// characters count as two.
-pub(crate) fn truncate_utf16_units(value: &mut String, max_units: usize) {
+/// characters count as two. Never cuts inside a surrogate pair; returns the units
+/// of a value it left whole, None when it cut.
+pub(crate) fn truncate_utf16_units(value: &mut String, max_units: usize) -> Option<usize> {
     let mut units = 0usize;
     for (byte_index, character) in value.char_indices() {
-        units += character.len_utf16();
-        if units > max_units {
+        if units + character.len_utf16() > max_units {
             value.truncate(byte_index);
-            return;
+            return None;
         }
+        units += character.len_utf16();
     }
+    Some(units)
 }
 
 pub(crate) fn margin_attribute<R: std::io::BufRead>(
@@ -1299,9 +1301,10 @@ impl CellBuilder {
                 .ok()
                 .and_then(|index| shared_strings.get(index))
             {
+                // Arc clones: every cell naming the string shares its one copy
                 Some(shared) => {
                     rich = shared.runs.clone();
-                    Some(CellValue::String(shared.text.clone()))
+                    Some(CellValue::String(Arc::clone(&shared.text)))
                 }
                 None => None,
             },
@@ -1313,12 +1316,12 @@ impl CellBuilder {
                 rich = qualify_runs(inline_runs);
                 let mut inline_text = self.inline_text;
                 normalize_cell_text(&mut inline_text);
-                Some(CellValue::String(inline_text))
+                Some(CellValue::String(inline_text.into()))
             }
             Some("str") | Some("e") => {
                 let mut raw_value = std::mem::take(&mut self.raw_value);
                 normalize_cell_text(&mut raw_value);
-                Some(CellValue::String(raw_value))
+                Some(CellValue::String(raw_value.into()))
             }
             Some("b") => Some(CellValue::Boolean(self.raw_value == "1")),
             _ if self.raw_value.trim().is_empty() => None,
@@ -1333,7 +1336,7 @@ impl CellBuilder {
                 None => {
                     let mut raw_value = std::mem::take(&mut self.raw_value);
                     normalize_cell_text(&mut raw_value);
-                    Some(CellValue::String(raw_value))
+                    Some(CellValue::String(raw_value.into()))
                 }
             },
             // Real-world exporters write stray non-numeric values without a
@@ -1345,7 +1348,7 @@ impl CellBuilder {
                 Err(_) => {
                     let mut raw_value = std::mem::take(&mut self.raw_value);
                     normalize_cell_text(&mut raw_value);
-                    Some(CellValue::String(raw_value))
+                    Some(CellValue::String(raw_value.into()))
                 }
             },
         };
