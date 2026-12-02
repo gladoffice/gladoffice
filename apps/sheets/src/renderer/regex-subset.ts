@@ -13,10 +13,14 @@
  * × each quantifier's range × the number of alternatives of each group, must stay under
  * MAX_COST, so JavaScript's backtracking engine cannot stall the grid. `$` on a text that
  * ends in a line feed is refused (PCRE2's `$` also matches before that line feed, the
- * engines' does not). Anything else is refused.
+ * engines' does not). Anything else is refused. The elements of one element-wise call share
+ * MAX_CALL_COST (regexBudget): those past it are refused too.
  */
 
-const MAX_COST = 5e7
+/** The most steps a pattern may need on one text (about 7 ms in V8). */
+const MAX_COST = 1e6
+/** The most steps one REGEXTEST call may spend over all its elements (about 0.3 s). */
+const MAX_CALL_COST = 5e7
 const MAX_COUNT = 1000
 const DIGIT = '0-9'
 const WORD = '0-9A-Za-z_'
@@ -38,7 +42,7 @@ interface Frame {
 
 /** The pattern in the form both engines compile, or null when it is outside the subset or
  * too costly for `text`. */
-function safePattern(pattern: string, text: string): string | null {
+function safePattern(pattern: string, text: string): { text: string; cost: number } | null {
   const chars = [...pattern]
   const length = [...text].length + 1
   let out = ''
@@ -126,9 +130,17 @@ function safePattern(pattern: string, text: string): string | null {
     }
     if (cost > MAX_COST) return null
   }
-  if (frames.length !== 1 || cost * top().alternatives > MAX_COST) return null
-  return out
+  cost *= top().alternatives
+  if (frames.length !== 1 || cost > MAX_COST) return null
+  return { text: out, cost }
 }
+
+/** What one REGEXTEST call may still spend over its elements. */
+interface RegexBudget {
+  left: number
+}
+
+export const regexBudget = (): RegexBudget => ({ left: MAX_CALL_COST })
 
 function charClass(chars: string[], start: number): { text: string; next: number } | null {
   let i = start + 1
@@ -195,16 +207,19 @@ export function strictNumber(text: string): number | null {
 
 const compiled = new Map<string, RegExp | null>()
 
-/** REGEXTEST's test: true or false, 'refused' outside the subset, null for a
- * case_sensitivity that is not 0 or 1 (#VALUE!). */
+/** REGEXTEST's test: true or false, 'refused' outside the subset or past the call's
+ * `budget`, null for a case_sensitivity that is not 0 or 1 (#VALUE!). */
 export function regexTest(
   text: string,
   pattern: string,
   caseSensitivity = 0,
+  budget: RegexBudget = regexBudget(),
 ): boolean | 'refused' | null {
   if (caseSensitivity !== 0 && caseSensitivity !== 1) return null
-  const normal = safePattern(pattern, text)
-  if (normal === null) return 'refused'
+  const safe = safePattern(pattern, text)
+  if (safe === null || safe.cost > budget.left) return 'refused'
+  budget.left -= safe.cost
+  const normal = safe.text
   const key = `${caseSensitivity}\u0000${normal}`
   let regex = compiled.get(key)
   if (regex === undefined) {

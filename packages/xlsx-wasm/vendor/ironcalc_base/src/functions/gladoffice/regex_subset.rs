@@ -15,8 +15,9 @@
 //! engines' does not). Anything else is refused: the headless engine leaves the cell to
 //! Excel, the editor shows #VALUE!.
 
-/// The most steps a pattern may need on its text.
-const MAX_COST: f64 = 5.0e7;
+/// The most steps a pattern may need on its text (about 7 ms in the editor's backtracking
+/// engine; a REGEXTEST call here tests one text).
+const MAX_COST: f64 = 1.0e6;
 const MAX_COUNT: u32 = 1000;
 const DIGIT: &str = "0-9";
 const WORD: &str = "0-9A-Za-z_";

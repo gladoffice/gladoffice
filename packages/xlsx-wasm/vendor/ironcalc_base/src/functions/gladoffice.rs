@@ -11,6 +11,7 @@
 //! every formula that reads its result.
 
 mod arrays;
+pub(crate) use arrays::refuse_large_range;
 mod regex_subset;
 
 #[cfg(feature = "use_regex_lite")]

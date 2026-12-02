@@ -270,8 +270,12 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     return, U+0085, U+2028, U+2029), escaped punctuation, groups `( )` and `(?: )`, `|`, and
     `* + ? {n} {n,} {n,m}` (counts up to 1000); a quantified group may hold no quantifier or
     `|`, and the pattern's worst-case work on its text ((text length + 1) times each
-    quantifier's range times the number of alternatives of each group) stays under 50
-    million steps, so the editor's backtracking `RegExp` cannot stall the grid. PCRE2's `$`
+    quantifier's range times the number of alternatives of each group) stays under one
+    million steps (about 7 ms in V8), so the editor's backtracking `RegExp` cannot stall the
+    grid: `^a+$` is computed on a text of up to 999 characters, not on a longer one. The
+    editor's element-wise call spends one budget of 50 million steps over all its elements
+    (`regexBudget`); the elements past it are #VALUE! (the headless engine tests one text per
+    call). PCRE2's `$`
     also matches before a final line feed and the engines' does not, so `$` on a text that
     ends in a line feed is refused. Both write the pattern in one form (`.` is `[^\n]`, `\d`
     is `[0-9]`) and compile it once per pattern. A number between 0.0001 and 10^15 is read as
@@ -280,7 +284,8 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     and for a range or array headless, the headless engine does not compute and the editor
     answers #VALUE!. The editor works element by element over the text, the pattern and the
     mode (a single row or column stretches, past a shorter one is #N/A; a result of more than
-    200,000 cells is #VALUE!, checked before it is built). The case table
+    200,000 cells is #VALUE!, checked from the arguments' addresses before any value is
+    read: `REGEXTEST(A1:XFD1048576,"a")`). The case table
     `apps/sheets/tests/regextest-cases.json` runs through both engines. Stored as
     `_xlfn.REGEXTEST` (REGEXEXTRACT and REGEXREPLACE are marked too,
     `withFutureFunctionMarkers`), and as a dynamic array (`t="array"`, `cm="1"`,
@@ -307,6 +312,14 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     mixed with other ranges, names or multi-row arrays, a whole row, and more than 200,000
     cells in one range or in one element-wise result (checked from the operands' sizes
     before the result is built: `A1:A400*B1:XFD1`), and a single logical or text argument.
+  - **Arithmetic over a range outside SUMPRODUCT** (`=SUM(A1:A3*2)`) keeps upstream
+    IronCalc's element-wise answer (12 for 1, 2, 3) up to one whole column (1,048,576 cells,
+    as upstream computes `SUM(SIN(A:A))`); a larger range is
+    not computed before its array is built (`=SUM(A1:XFD1048576*1)`, `cast.rs`). Excel's own
+    answer for such a plain stored formula is the legacy one (implicit intersection; Excel
+    365 saves a formula it computes as an array with `t="array"`, which reaches this engine
+    as its stored value), so the element-wise answer can differ from Excel's for a
+    hand-written legacy file. Not changed here: an open item (TODO.md).
   - **A blank compares with a logical as FALSE** everywhere (`=A9=FALSE` is TRUE for a blank
     A9) in the headless engine, and in the editor with the blank first (the editor's
     `=FALSE=A9` is still FALSE, TODO.md).
@@ -359,7 +372,8 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
   `regextest_reads_v_as_any_vertical_space_and_refuses_dollar_before_a_final_line_feed`,
   `mirr_at_minus_100_percent_is_div0_as_in_the_editor`,
   `hyperlink_keeps_the_type_of_its_friendly_name`,
-  `a_comparison_under_a_minus_sign_is_written_back_in_brackets`, `a_blank_cell_equals_false`;
+  `a_comparison_under_a_minus_sign_is_written_back_in_brackets`, `a_blank_cell_equals_false`,
+  `arithmetic_over_a_range_too_big_is_not_computed_before_it_is_built`;
   (CLI,
   `packages/cli/tests/xlsx-recalculation.test.ts`) `sheet apply caches the values of the
 functions the headless engine adds`, `sheet read evaluates a dependent of a dynamic-array
@@ -381,8 +395,10 @@ computes LET, HYPERLINK, FORECAST.LINEAR, SUMPRODUCT and XIRR over array constan
   `REGEXTEST gives the case table results both engines share`, `regexTest reads \v as PCRE2
 does and refuses $ before a final line feed`, `REGEXTEST refuses a result grid too big
 before building it; HYPERLINK keeps its friendly name type; MIRR at -100 %`, `a blank cell
-equals FALSE, as in the headless engine`, `Insert Function lists REGEXTEST from the
-fallback catalog`.
+equals FALSE, as in the headless engine`, `the elements of one REGEXTEST call share one cost
+budget`, `REGEXTEST reads a reference size before building its values`, `Insert Function
+lists REGEXTEST from the fallback catalog`; (unit, `packages/sheets-core/tests/array-formulas.test.ts`)
+  `reads many unclosed cells in linear time`.
 
 - **Excel cell display:** Auto rows grow for fonts and wrapping; fixed and spacer heights
   stay unchanged, and unwrapped fonts never shrink stored heights. Whole-cell baseline

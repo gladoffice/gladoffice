@@ -186,6 +186,18 @@ fn cells_in(range: &Range) -> i64 {
         * (range.right.column - range.left.column + 1) as i64
 }
 
+/// Upstream's cast of a range to an array for arithmetic (cast.rs, `=SUM(A1:J200000*1)`): a
+/// range larger than one whole column is not computed, before it is built (upstream computes
+/// a whole column, `SUM(SIN(A:A))`).
+pub(crate) fn refuse_large_range(
+    left: CellReferenceIndex,
+    right: CellReferenceIndex,
+    cell: CellReferenceIndex,
+) -> Option<CalcResult> {
+    (cells_in(&Range { left, right }) > LAST_ROW as i64)
+        .then(|| not_computed(cell, "a range too large for element-wise work"))
+}
+
 fn is_grid(value: &CalcResult) -> bool {
     matches!(value, CalcResult::Range { .. } | CalcResult::Array(_))
 }

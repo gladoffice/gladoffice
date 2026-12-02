@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use crate::{
     calc_result::{CalcResult, Range},
     expressions::{
@@ -6,6 +8,7 @@ use crate::{
         types::CellReferenceIndex,
     },
     formatter::format::parse_formatted_number,
+    functions::gladoffice::refuse_large_range,
     model::Model,
 };
 
@@ -64,6 +67,11 @@ impl<'a> Model<'a> {
                         origin: cell,
                         message: "3D ranges are not allowed".to_string(),
                     });
+                }
+                // GladOffice: the array's size is checked before it is built
+                // (docs/spec/editors/spreadsheet.md, Formula functions the headless engine adds)
+                if let Some(refused) = refuse_large_range(left, right, cell) {
+                    return Err(refused);
                 }
                 // we need to convert the range into an array
                 let mut array = Vec::new();

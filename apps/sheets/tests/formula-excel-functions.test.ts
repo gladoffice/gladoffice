@@ -12,7 +12,7 @@ import { FALLBACK_CATALOG } from '../src/chrome/function-fallback'
 import { installFormulaExcelFixes, roundToMultiple } from '../src/renderer/formula-excel-fixes'
 import { groupBy, installExtraFunctions } from '../src/renderer/formula-extra-functions'
 import { buildFunctionCatalog } from '../src/renderer/function-catalog'
-import { regexTest } from '../src/renderer/regex-subset'
+import { regexBudget, regexTest } from '../src/renderer/regex-subset'
 import cases from './regextest-cases.json'
 
 const REGEXTEST_CASES = cases as {
@@ -491,6 +491,21 @@ describe('functions the headless engine adds', () => {
     expect(regexTest('ab\n', 'b$')).toBe('refused')
     expect(regexTest('ab\n', '[$]')).toBe(false)
   })
+
+  it('the elements of one REGEXTEST call share one cost budget', () => {
+    const text = 'a'.repeat(900)
+    // 901 × 1001 steps each: under the per-text cap, 55 of them within one call's budget
+    const budget = regexBudget()
+    const answers = Array.from({ length: 80 }, () => regexTest(text, 'a{0,1000}b', 0, budget))
+    expect(answers.slice(0, 55)).toEqual(Array(55).fill(false))
+    expect(answers.slice(55)).toEqual(Array(25).fill('refused'))
+    // separate calls each have their own
+    expect(regexTest(text, 'a{0,1000}b')).toBe(false)
+  })
+
+  it('REGEXTEST reads a reference size before building its values', async () => {
+    expect(await results(['=ERROR.TYPE(REGEXTEST(A1:XFD1048576,"a"))'], { A1: 'ab' })).toEqual([3])
+  }, 60_000)
 
   it('REGEXTEST refuses a result grid too big before building it; HYPERLINK keeps its friendly name type; MIRR at -100 %', async () => {
     expect(

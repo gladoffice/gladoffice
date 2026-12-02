@@ -33,7 +33,7 @@ import {
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 
 import { arrayOf, firstValue } from './formula-functions'
-import { numberText, regexTest, strictNumber } from './regex-subset'
+import { numberText, regexBudget, regexTest, strictNumber } from './regex-subset'
 import type { UniverRuntime } from './univer-state'
 import { OUTSIDE_SOURCE_FUNCTIONS } from './univer-sync/formula-cache'
 
@@ -450,6 +450,13 @@ function caseMode(value: BaseValueObject | undefined): number {
   return strictNumber(String(value.getValue())) ?? Number.NaN
 }
 
+/// An argument's rows and columns, read from a reference's address without its values.
+function shapeOf(value: BaseValueObject): [number, number] {
+  if (!value.isReferenceObject?.() && !value.isArray()) return [1, 1]
+  const sized = value as unknown as { getRowCount(): number; getColumnCount(): number }
+  return [sized.getRowCount(), sized.getColumnCount()]
+}
+
 /// An argument as rows of values: a reference's cells, an array's elements, a value as 1×1.
 function valueRows(value: BaseValueObject): BaseValueObject[][] {
   if (!value.isReferenceObject?.() && !value.isArray()) return [[value]]
@@ -469,18 +476,24 @@ const MAX_ARRAY_CELLS = 200_000
 
 /// REGEXTEST(text, pattern, [case_sensitivity]), element by element over every argument
 /// (a single row or column stretches, as Excel's arrays do; past a shorter one is #N/A).
-/// Patterns outside the subset both engines share (regex-subset.ts), and a result of more
-/// than MAX_ARRAY_CELLS cells, answer #VALUE!.
+/// Patterns outside the subset both engines share (regex-subset.ts), elements past the
+/// call's shared cost budget, and a result of more than MAX_ARRAY_CELLS cells answer #VALUE!.
 class RegexTest extends BaseFunction {
   override minParams = 2
   override maxParams = 3
+  // references arrive unread, so their size is known before any value is (shapeOf)
+  override needsReferenceObject = true
 
   override calculate(text: BaseValueObject, pattern: BaseValueObject, mode?: BaseValueObject) {
-    const grids = [valueRows(text), valueRows(pattern), ...(mode ? [valueRows(mode)] : [])]
-    const rows = Math.max(...grids.map((grid) => grid.length))
-    const columns = Math.max(...grids.map((grid) => grid[0]?.length ?? 0))
-    // the headless engine's limit for element-wise work (spreadsheet.md)
+    const args = [text, pattern, ...(mode ? [mode] : [])]
+    // the headless engine's limit for element-wise work (spreadsheet.md), from the shapes,
+    // before any argument's values are read
+    const shapes = args.map(shapeOf)
+    const rows = Math.max(...shapes.map(([r]) => r))
+    const columns = Math.max(...shapes.map(([, c]) => c))
     if (rows * columns > MAX_ARRAY_CELLS) return ErrorValueObject.create(ErrorType.VALUE)
+    const grids = args.map(valueRows)
+    const budget = regexBudget()
     const at = (grid: BaseValueObject[][], row: number, column: number) =>
       grid[grid.length === 1 ? 0 : row]?.[grid[0]!.length === 1 ? 0 : column]
     const one = (row: number, column: number): BaseValueObject => {
@@ -491,7 +504,7 @@ class RegexTest extends BaseFunction {
       const patternValue = regexText(p)
       if (textValue === null || patternValue === null)
         return ErrorValueObject.create(ErrorType.VALUE)
-      const result = regexTest(textValue, patternValue, caseMode(m))
+      const result = regexTest(textValue, patternValue, caseMode(m), budget)
       return result === null || result === 'refused'
         ? ErrorValueObject.create(ErrorType.VALUE)
         : BooleanValueObject.create(result)

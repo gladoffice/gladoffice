@@ -206,3 +206,23 @@ fn a_blank_cell_equals_false() {
     assert_eq!(model._get_text("A4"), *"FALSE");
     assert_eq!(model._get_text("A5"), *"2");
 }
+
+#[test]
+fn arithmetic_over_a_range_too_big_is_not_computed_before_it_is_built() {
+    let mut model = new_empty_model();
+    model._set("A1", "1");
+    model._set("A2", "2");
+    model._set("A3", "3");
+    model._set("L1", "=SUM(A1:J200000*1)");
+    model._set("L3", "=SUM(A1:XFD1048576*1)");
+    // up to one whole column the engine keeps upstream IronCalc's answer
+    model._set("L2", "=SUM(A1:A3*2)");
+    model._set("L4", "=SUM(A:A*2)");
+    let start = Instant::now();
+    model.evaluate();
+    assert!(start.elapsed() < Duration::from_secs(2), "{:?}", start.elapsed());
+    assert_eq!(model._get_text("L1"), NOT_COMPUTED);
+    assert_eq!(model._get_text("L3"), NOT_COMPUTED);
+    assert_eq!(model._get_text("L2"), *"12");
+    assert_eq!(model._get_text("L4"), *"12");
+}

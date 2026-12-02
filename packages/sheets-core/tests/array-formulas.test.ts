@@ -26,4 +26,17 @@ describe('arrayFormulasAsValues', () => {
     const plain = '<sheetData><row r="1"><c r="B1"><f>C1</f><v>2</v></c></row></sheetData>'
     expect(arrayFormulasAsValues(plain)).toBe(plain)
   })
+
+  it('reads many unclosed cells in linear time', () => {
+    const unclosed = '<c r="A1"><f t="array">X</f>'.repeat(20_000)
+    const start = performance.now()
+    expect(arrayFormulasAsValues(unclosed)).toBe(unclosed)
+    expect(arrayFormulasAsValues('<c r="A1"'.repeat(20_000))).toBe('<c r="A1"'.repeat(20_000))
+    expect(performance.now() - start).toBeLessThan(250)
+  })
+
+  it('leaves column, conditional-format and other c-named tags alone', () => {
+    const other = '<cols><col min="1"/></cols><cfRule type="x"><formula>1</formula></cfRule>'
+    expect(arrayFormulasAsValues(other)).toBe(other)
+  })
 })
