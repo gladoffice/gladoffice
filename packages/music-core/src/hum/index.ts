@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Hum to score (docs/spec/music/hum.md): a hummed or sung melody line, as mono PCM, to
+ * notes on the beat grid and bars to write. Our own analysis, DOM-free, for a Worker, Node
+ * and tests; nothing is downloaded or uploaded.
+ */
+import { get as getNote } from '@tonaljs/note'
+import {
+  barTicks,
+  durationTicks,
+  newScore,
+  type MusicDoc,
+  type NoteEvent,
+  type TimeSig,
+} from '../model'
+import { parseKey } from '../theory'
+import { estimateKey, keyDistance, snapToScale } from './key'
+import { segmentNotes, type HumNote } from './notes'
+import { trackPitch, type PitchTrack } from './pitch'
+import { estimateBeat, quantizeFree, quantizeToClicks, toBars, type QuantNote } from './quantize'
+
+export { estimateKey } from './key'
+export { segmentNotes, type HumNote } from './notes'
+export { trackPitch, type PitchTrack } from './pitch'
+export { estimateBeat, toBars, type QuantNote } from './quantize'
+
+export interface HumOptions {
+  /** quarter notes per minute; with no `downbeat` only the starting guess */
+  bpm?: number
+  timeSig: TimeSig
+  /** seconds into the audio of the first bar's beat 1 (the first click after the count-in) */
+  downbeat?: number
+  grid?: 8 | 16
+  /** this key instead of an estimate */
+  key?: string
+  /** octaves added after the analysis, −2 … 2 */
+  octave?: number
+  /** transpose from the sung key to this one, by the nearer direction */
+  toKey?: string
+  /** move every note to the key's scale, allowing for the singer's drift (default true) */
+  inKey?: boolean
+}
+
+export interface HumResult {
+  /** every note heard, in seconds, at the written pitch (after `octave` and `toKey`) */
+  notes: HumNote[]
+  /** the notes on the grid */
+  quantized: QuantNote[]
+  /** the bars to write, from the first bar's beat 1 (a pickup starts with rests) */
+  bars: NoteEvent[][]
+  /** ticks of rest before the first note in the first bar when no metronome marked it */
+  pickup: number
+  /** the key of the written notes */
+  key: string
+  /** the key the melody was sung in, and how sure (correlation −1 … 1; 1 when given) */
+  sungKey: string
+  keyScore: number
+  /** the tempo heard (the metronome's when one played) */
+  bpm: number
+  track: PitchTrack
+}
+
+/** The pitch class of a key's relative major tonic, so minor and major keys compare by signature. */
+function majorTonic(key: string): number | undefined {
+  const info = parseKey(key)
+  if (!info) return undefined
+  const chroma = getNote(info.tonic).chroma
+  return chroma === undefined ? undefined : (chroma + (info.mode === 'minor' ? 3 : 0)) % 12
+}
+
+export function transcribeHum(
+  samples: Float32Array,
+  sampleRate: number,
+  options: HumOptions,
+): HumResult {
+  const grid = options.grid ?? 8
+  const track = trackPitch(samples, sampleRate)
+  const heard = segmentNotes(track)
+  const estimate = estimateKey(heard.map((n) => ({ ...n, pitch: n.midi + n.cents / 100 })))
+  const given = options.key ? parseKey(options.key) : undefined
+  const sungKey = given ? options.key! : estimate.key
+  const keyScore = given ? 1 : estimate.score
+  if (options.inKey !== false) {
+    const tonic = given ? (getNote(given.tonic).chroma ?? 0) : estimate.tonic
+    const mode = given ? given.mode : estimate.mode
+    const offset = given ? 0 : estimate.offset
+    const snapped = snapToScale(
+      heard.map((n) => ({ start: n.start, pitch: n.midi + n.cents / 100 - offset })),
+      tonic,
+      mode,
+    )
+    heard.forEach((n, i) => {
+      n.cents = Math.round((n.midi + n.cents / 100 - snapped[i]!) * 100)
+      n.midi = snapped[i]!
+    })
+  }
+  let shift = 12 * Math.max(-2, Math.min(2, Math.round(options.octave ?? 0)))
+  let key = sungKey
+  if (options.toKey) {
+    const from = majorTonic(sungKey)
+    const to = majorTonic(options.toKey)
+    if (from !== undefined && to !== undefined) {
+      shift += keyDistance(from, to)
+      key = options.toKey
+    }
+  }
+  const notes = heard.map((n) => ({ ...n, midi: Math.max(0, Math.min(127, n.midi + shift)) }))
+  let quantized: QuantNote[]
+  let bpm: number
+  let pickup = 0
+  if (options.downbeat !== undefined && options.bpm) {
+    bpm = options.bpm
+    quantized = quantizeToClicks(notes, { bpm, downbeat: options.downbeat, grid })
+  } else {
+    const quarter = options.bpm ? 60 / options.bpm : (estimateBeat(notes) ?? 0.6)
+    const free = quantizeFree(notes, { quarter, grid, timeSig: options.timeSig })
+    quantized = free.notes
+    bpm = Math.round(free.bpm)
+    pickup = free.pickup
+  }
+  return {
+    notes,
+    quantized,
+    bars: toBars(quantized, options.timeSig),
+    pickup,
+    key,
+    sungKey,
+    keyScore,
+    bpm,
+    track,
+  }
+}
+
+/** A one-track score of a transcription (the phase 1 script's output). */
+export function humScore(result: HumResult, title: string, timeSig: TimeSig): MusicDoc {
+  const doc = newScore(title)
+  const melody = doc.tracks.find((t) => t.id === 'melody')!
+  doc.tracks = [melody]
+  const pitches = result.quantized.map((n) => n.midi).sort((a, b) => a - b)
+  if ((pitches[pitches.length >> 1] ?? 60) < 57) melody.clef = 'bass'
+  doc.global = { bpm: result.bpm, key: result.key, timeSig }
+  const bars = result.bars.map((events) => ({ notes: { melody: events } }))
+  const first = bars[0]
+  if (first && result.pickup > 0) {
+    // the rests before a pickup go; the bar keeps what is left
+    const events = first.notes.melody
+    let left = result.pickup
+    let count = 0
+    while (left > 0 && events[count]?.pitch === null && durationTicks(events[count]!.dur) <= left)
+      left -= durationTicks(events[count++]!.dur)
+    if (left === 0) {
+      events.splice(0, count)
+      Object.assign(first, { partial: barTicks(timeSig) - result.pickup })
+    }
+  }
+  doc.sections = [{ id: 'a', name: 'A', bars }]
+  doc.form = ['a']
+  return doc
+}
