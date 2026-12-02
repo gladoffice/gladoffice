@@ -4,16 +4,14 @@
 //! Ubuntu name it `libbz2.so.1.0`, Fedora and Arch `libbz2.so.1`). Only bytes whose hash
 //! matched the pin reach it.
 
-use std::ffi::{c_char, c_int, c_uint};
-
-type BuffToBuffDecompress = unsafe extern "C" fn(*mut c_char, *mut c_uint, *mut c_char, c_uint, c_int, c_int) -> c_int;
-
-const BZ_OK: c_int = 0;
-
 /// `packed` unpacked; it must come out exactly `size` bytes long.
 #[cfg(unix)]
 pub fn unpack(packed: &[u8], size: usize) -> Result<Vec<u8>, String> {
     use super::ffi::Library;
+    use std::ffi::{c_char, c_int, c_uint};
+    type BuffToBuffDecompress =
+        unsafe extern "C" fn(*mut c_char, *mut c_uint, *mut c_char, c_uint, c_int, c_int) -> c_int;
+    const BZ_OK: c_int = 0;
     let library = Library::open_name(c"libbz2.so.1.0")
         .or_else(|_| Library::open_name(c"libbz2.so.1"))
         .map_err(|_| "The system's bzip2 library (libbz2) is missing.".to_string())?;

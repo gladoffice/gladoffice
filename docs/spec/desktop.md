@@ -573,12 +573,12 @@ encode H.264 with it in the app's own Rust code, with no system package and no r
 `apps/desktop/openh264/BINARY_LICENSE.txt`). Cisco's AVC patent licence covers the binary
 only under four conditions; how the app meets each:
 
-| Condition                                                                         | How                                                                                                                                                                                                                                         |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Cisco's binary, downloaded separately to the user's device, never combined first | The app downloads Cisco's own file from `ciscobinary.openh264.org` to the user's app data. No installer, package, pack, release asset, CI cache or repository ever holds it; the app never builds or patches it.                       |
-| 2. The user can enable, disable and re-enable it                                  | The Settings switch (below), off by default. Off deletes the file; on again downloads it again.                                                                                                                                           |
-| 3. Where the user controls it, the text "OpenH264 Video Codec provided by Cisco Systems, Inc." | The switch's label is exactly that text, never translated (`OPENH264_CREDIT` in `@gladoffice/platform/desktop-openh264`).                                                                                                    |
-| 4. The licence text and this condition where licensing information is shown       | The Licences page has an OpenH264 section linking the full text, served as `licenses/OPENH264-BINARY-LICENSE.txt` (`apps/web/config/licenses-output.ts`); the Settings section links it.                                               |
+| Condition                                                                                      | How                                                                                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Cisco's binary, downloaded separately to the user's device, never combined first            | The app downloads Cisco's own file from `ciscobinary.openh264.org` to the user's app data. No installer, package, pack, release asset, CI cache or repository ever holds it; the app never builds or patches it. |
+| 2. The user can enable, disable and re-enable it                                               | The Settings switch (below), off by default. Off deletes the file; on again downloads it again.                                                                                                                  |
+| 3. Where the user controls it, the text "OpenH264 Video Codec provided by Cisco Systems, Inc." | The switch's label is exactly that text, never translated (`OPENH264_CREDIT` in `@gladoffice/platform/desktop-openh264`).                                                                                        |
+| 4. The licence text and this condition where licensing information is shown                    | The Licences page has an OpenH264 section linking the full text, served as `licenses/OPENH264-BINARY-LICENSE.txt` (`apps/web/config/licenses-output.ts`); the Settings section links it.                         |
 
 The patent notice limits the licence to personal use and uses that earn no money; the
 Settings hint says so in one sentence, and an export the user makes for pay needs the
@@ -621,9 +621,9 @@ the switch then shows off.
 (`PINS`): per architecture the file name, the `.bz2`'s SHA-256 (measured when pinned), the
 library's SHA-256 (Cisco's published value, which matched) and its size. Pinned 2026-12-02:
 
-| Architecture | File                                    | `.bz2` SHA-256                                                     | Library SHA-256 (Cisco)                                            | Size      |
-| ------------ | --------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ | --------- |
-| x86_64       | `libopenh264-2.7.0-linux64.8.so.bz2`    | `44ad0dd2c5af2bac84d26f89f2eb4e268708b8739323d15d33837f7221ce4980` | `1522f873a482923c5ec018a4415e1866898197528828c50f90fd300c94620df3` | 1,701,040 |
+| Architecture | File                                     | `.bz2` SHA-256                                                     | Library SHA-256 (Cisco)                                            | Size      |
+| ------------ | ---------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ | --------- |
+| x86_64       | `libopenh264-2.7.0-linux64.8.so.bz2`     | `44ad0dd2c5af2bac84d26f89f2eb4e268708b8739323d15d33837f7221ce4980` | `1522f873a482923c5ec018a4415e1866898197528828c50f90fd300c94620df3` | 1,701,040 |
 | aarch64      | `libopenh264-2.7.0-linux-arm64.8.so.bz2` | `74c7a1d02003d80daf2b4bc7bbb02f73e5548debd4c158b495e1f83d80ebd136` | `9ac664b0154fd0868491c2a904397b8a05779874c0603b8b1f16ad15de1ffd82` | 1,505,912 |
 
 Cisco's "signed" checksum files are plain text (no signature to verify), so the pin is the

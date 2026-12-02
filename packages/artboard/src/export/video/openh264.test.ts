@@ -2,10 +2,7 @@
 // OpenH264 from Cisco in the video export (docs/spec/desktop.md, OpenH264 from Cisco).
 import { describe, expect, it } from 'vitest'
 import { CustomVideoEncoder, EncodedPacket, VideoSample } from 'mediabunny'
-import type {
-  DesktopOpenH264,
-  OpenH264Status,
-} from '@gladoffice/platform/desktop-openh264'
+import type { DesktopOpenH264, OpenH264Status } from '@gladoffice/platform/desktop-openh264'
 import { chooseEncoder, type EncoderEnv, type VideoCodecId } from './encoder'
 import { avcCodec, encoderClass, openH264Env, openH264Note } from './openh264'
 import { videoNotice } from '../../components/dialogs/export-formats'
@@ -41,7 +38,9 @@ function fakeHost(answers: OpenH264Status[] = []) {
         ? {
             key: true,
             // SPS (Constrained Baseline, level 3.1), PPS, IDR slice
-            data: new Uint8Array([0, 0, 0, 1, 0x67, 0x42, 0xc0, 0x1f, 0, 0, 0, 1, 0x68, 0xce, 0, 0, 0, 1, 0x65, 0x88]),
+            data: new Uint8Array([
+              0, 0, 0, 1, 0x67, 0x42, 0xc0, 0x1f, 0, 0, 0, 1, 0x68, 0xce, 0, 0, 0, 1, 0x65, 0x88,
+            ]),
           }
         : { key: false, data: new Uint8Array([0, 0, 0, 1, 0x41, 0x9a]) }
     },
@@ -107,11 +106,13 @@ describe('OpenH264 in the export', () => {
     const Encoder = encoderClass(CustomVideoEncoder, EncodedPacket, () => host)
     expect(Encoder.supports('avc', { codec: 'avc1.640028', width: 4, height: 2 })).toBe(true)
     expect(Encoder.supports('vp9', { codec: 'vp09.00.10.08', width: 4, height: 2 })).toBe(false)
-    expect(encoderClass(CustomVideoEncoder, EncodedPacket, () => null).supports('avc', {
-      codec: 'avc1.640028',
-      width: 4,
-      height: 2,
-    })).toBe(false)
+    expect(
+      encoderClass(CustomVideoEncoder, EncodedPacket, () => null).supports('avc', {
+        codec: 'avc1.640028',
+        width: 4,
+        height: 2,
+      }),
+    ).toBe(false)
     const encoder = new Encoder() as unknown as {
       config: VideoEncoderConfig
       onPacket: (p: EncodedPacket, meta?: EncodedVideoChunkMetadata) => void
@@ -148,7 +149,11 @@ describe('OpenH264 in the export', () => {
     const [first, meta] = packets[0]!
     expect(first.type).toBe('key')
     expect([...first.data.subarray(0, 5)]).toEqual([0, 0, 0, 1, 0x67])
-    expect(meta?.decoderConfig).toMatchObject({ codec: 'avc1.42c01f', codedWidth: 4, codedHeight: 2 })
+    expect(meta?.decoderConfig).toMatchObject({
+      codec: 'avc1.42c01f',
+      codedWidth: 4,
+      codedHeight: 2,
+    })
     expect(packets[1]![0].type).toBe('delta')
     expect(packets[1]![0].timestamp).toBeCloseTo(1 / 30)
     expect(packets[1]![1]).toBeUndefined()
@@ -160,7 +165,13 @@ describe('OpenH264 in the export', () => {
   })
 
   it('an OpenH264 export names Cisco in the notice', () => {
-    const choice = { kind: 'webcodecs', container: 'mp4', codec: 'avc', fallback: false, openh264: true } as const
+    const choice = {
+      kind: 'webcodecs',
+      container: 'mp4',
+      codec: 'avc',
+      fallback: false,
+      openh264: true,
+    } as const
     expect(openH264Note('mp4', choice, 'ready')).toBe('openh264')
     expect(videoNotice(['openh264'], [], [], 'mp4', 'mp4')).toBe(
       'Exported. Encoded with OpenH264 Video Codec provided by Cisco Systems, Inc.',

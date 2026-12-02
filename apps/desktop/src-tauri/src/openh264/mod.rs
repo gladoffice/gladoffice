@@ -465,7 +465,7 @@ mod tests {
         assert_eq!(folder.verified(&HELLO), None);
         let again = status(&mut fresh, &folder, Some(&HELLO), |_| unreachable!());
         assert_eq!((again.on, again.ready), (true, false));
-        assert_eq!(status(&mut fresh, &folder, None, |_| unreachable!()).available, false);
+        assert!(!status(&mut fresh, &folder, None, |_| unreachable!()).available);
         folder.turn_off().unwrap();
     }
 }

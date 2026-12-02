@@ -3,10 +3,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { fireEvent } from '@testing-library/dom'
 import { flushSync, mount, tick, unmount } from 'svelte'
-import type {
-  DesktopOpenH264,
-  OpenH264Status,
-} from '@gladoffice/platform/desktop-openh264'
+import type { DesktopOpenH264, OpenH264Status } from '@gladoffice/platform/desktop-openh264'
 
 const fake = vi.hoisted(() => ({ host: null as DesktopOpenH264 | null }))
 vi.mock('@gladoffice/platform/desktop-openh264', async (original) => ({
@@ -14,9 +11,7 @@ vi.mock('@gladoffice/platform/desktop-openh264', async (original) => ({
   desktopOpenH264: () => fake.host,
 }))
 
-const { default: SettingsOpenH264 } = await import(
-  '../../src/components/SettingsOpenH264.svelte'
-)
+const { default: SettingsOpenH264 } = await import('../../src/components/SettingsOpenH264.svelte')
 
 const status = (s: Partial<OpenH264Status>): OpenH264Status => ({
   available: true,
@@ -31,7 +26,10 @@ function host(first: OpenH264Status, enabled: OpenH264Status[] = []) {
   const calls: string[] = []
   fake.host = {
     status: async () => (calls.push('status'), first),
-    enable: async () => (calls.push('enable'), enabled.shift() ?? status({ on: true, ready: true })),
+    enable: async () => (
+      calls.push('enable'),
+      enabled.shift() ?? status({ on: true, ready: true })
+    ),
     disable: async () => (calls.push('disable'), status({})),
     start: async () => 1,
     encode: async () => ({ key: false, data: new Uint8Array() }),
@@ -102,7 +100,9 @@ it('a failed download names the reason and offers Try again', async () => {
   ])
   await show()
   expect(calls).toEqual(['status'])
-  expect(statusLine()).toContain('Could not download or load it: Cisco’s download site could not be reached.')
+  expect(statusLine()).toContain(
+    'Could not download or load it: Cisco’s download site could not be reached.',
+  )
   fireEvent.click(document.querySelector('[data-openh264-retry]')!)
   await settle()
   expect(calls).toEqual(['status', 'enable'])

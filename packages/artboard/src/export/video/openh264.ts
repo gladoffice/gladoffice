@@ -62,7 +62,12 @@ export function openH264Note(
 /** `avc1.PPCCLL` from the first SPS in `annexB`; Constrained Baseline 3.1 when there is none */
 export function avcCodec(annexB: Uint8Array): string {
   for (let i = 0; i + 6 < annexB.length; i++) {
-    if (annexB[i] === 0 && annexB[i + 1] === 0 && annexB[i + 2] === 1 && (annexB[i + 3]! & 0x1f) === 7) {
+    if (
+      annexB[i] === 0 &&
+      annexB[i + 1] === 0 &&
+      annexB[i + 2] === 1 &&
+      (annexB[i + 3]! & 0x1f) === 7
+    ) {
       const hex = (b: number) => b.toString(16).padStart(2, '0')
       return `avc1.${hex(annexB[i + 4]!)}${hex(annexB[i + 5]!)}${hex(annexB[i + 6]!)}`
     }
@@ -84,7 +89,7 @@ export function encoderClass(
     config: VideoEncoderConfig
     onPacket: (packet: EncodedPacket, meta?: EncodedVideoChunkMetadata) => unknown
   }) {
-    static supports(codec: string): boolean {
+    static supports(codec: string, _config?: VideoEncoderConfig): boolean {
       return codec === 'avc' && host() !== null
     }
     private app: DesktopOpenH264 | null = null
@@ -123,7 +128,12 @@ export function encoderClass(
         sample.timestamp * 1000,
       )
       if (!out.data.length) return // a skipped frame: the previous one stays on screen
-      const packet = new Packet(out.data, out.key ? 'key' : 'delta', sample.timestamp, sample.duration)
+      const packet = new Packet(
+        out.data,
+        out.key ? 'key' : 'delta',
+        sample.timestamp,
+        sample.duration,
+      )
       if (this.configured) this.onPacket(packet)
       else {
         this.configured = true
