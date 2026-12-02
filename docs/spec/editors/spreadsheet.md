@@ -20,12 +20,13 @@ Part of [editors.md](../editors.md).
   string no longer exhaust the worker's memory. Text before a string's first run counts
   as an unformatted run, each run's escapes decode in that run, and a run without text
   (empty, or emptied by the cut) is dropped, so the runs always spell the cell's value.
-  A CSV field is cut to the same limit, so a CSV and the workbook it saves read alike.
-  An edited cell saves the cut text it shows. Acceptance (Rust):
-  `oversized_shared_strings_are_cut_to_excels_cell_limit`,
+  A CSV field is kept whole, never cut: a CSV saved in place writes every cell back, and
+  an untouched cell must not lose text (a workbook saved from it holds the whole text,
+  which Excel and the reader cut on open). An edited cell saves the cut text it shows.
+  Acceptance (Rust): `oversized_shared_strings_are_cut_to_excels_cell_limit`,
   `cells_naming_one_shared_string_share_its_text_and_runs`,
   `shared_string_runs_spell_the_cell_value`,
-  `a_csv_field_past_excels_cell_limit_reads_as_its_reopened_package`; (unit)
+  `a_csv_field_past_excels_cell_limit_is_kept_whole`; (unit)
   `a cell with more runs than a call takes arguments still sizes its row`.
   The decompression-bomb check (every part's real decoded length) runs once, when the
   workbook is opened; the save path's archive commands then read only the central
@@ -954,12 +955,17 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
   - **Excel still recalculates:** every edited save already sets
     `<calcPr fullCalcOnLoad="1">` and drops the calculation chain: the part the
     workbook's calcChain relationship names (relative or package-absolute, any path,
-    any letter case, its attributes in either quote), else an unreferenced
-    `xl/calcChain.xml`, with its content type and relationship. A part another
-    relationship names (a worksheet stored as `xl/CalcChain.xml`) is never taken for
-    the chain, and an external link with the same target text survives. Worksheets are
-    the parts the workbook's relationships name, so a row or column change also shifts
-    references in a sheet stored under another folder spelling (`xl/WorkSheets/`). Excel
+    any letter case, its attributes in either quote), with its content type and
+    relationship. Only a live relationship of the OOXML calcChain type (transitional or
+    strict) names the chain: never a file name, a commented-out element or another
+    type ending in `calcChain`; a part another workbook relationship names (a worksheet
+    stored as `xl/CalcChain.xml`) is never taken for it, and an external link with the
+    same target text survives. A workbook without a chain relationship is saved without
+    reading `[Content_Types].xml`. Worksheets are the parts the workbook's relationships
+    name, in any folder and letter case: a row or column change shifts references in a
+    sheet under `xl/WorkSheets/` or even `xl/charts/` as a worksheet, and deleting a sheet
+    such a worksheet references is refused. A sheet rename rewrites the name attribute
+    in either quote, and the workbook's relationships are read in either quote. Excel
     rebuilds the chain and recalculates every formula on open, so a cached value the
     engine could not refresh is never what Excel shows. An
     unedited save keeps each part byte-identical, including its namespace declarations,
@@ -973,18 +979,22 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     engine worker renames entries in the ZIP headers only (same length, nothing
     recompressed), so the reader and the save planner see the same names: the parts
     they open by a fixed name (`[Content_Types].xml`, `_rels/.rels`, `xl/workbook.xml`,
-    its relationships, `xl/styles.xml`, `xl/sharedStrings.xml`,
-    `xl/theme/theme1.xml`) take that name whatever their relationship says; every other
-    entry takes the spelling its relationship gives it, resolved from the name its
-    source part keeps, else its `[Content_Types].xml` override. An entry keeps the first
-    name that finds it: an override never renames a part a relationship already found.
-    The check costs a well-spelled workbook one read of its root and workbook
-    relationships: only a package without the exact content-types name, or with a
-    capital beyond Office's own spellings (`sharedStrings`, `calcChain`, …) in an entry
-    name or in one of those relationships' targets, reads every relationship part.
-    Case variants of one name are grouped in one pass. The Office compatibility repair
-    compares part names without letter case too, so it never drops a relationship or
-    an override whose part differs only in case. The open session, its saves and an
+    its relationships, `xl/styles.xml`, `xl/sharedStrings.xml`, `xl/theme/theme1.xml`;
+    `fixed-parts.ts`) take that name when a relationship of their own type (styles for
+    `xl/styles.xml`, …) or none names them; every other entry, a worksheet stored as
+    `xl/Styles.xml` included, takes the spelling its relationship gives it, resolved
+    from the name its source part keeps, else its `[Content_Types].xml` override. An
+    entry keeps the first name that finds it: an override never renames a part a
+    relationship already found. The check costs a well-spelled workbook one read of its
+    root and workbook relationships: only a package without the exact content-types
+    name, with an entry differing from a fixed name only in case (`xl/sharedstrings.xml`),
+    or with a capital beyond Office's own spellings (`sharedStrings`, `calcChain`, …) in
+    an entry name or in one of those relationships' targets, reads every relationship
+    part. Case variants of one name are grouped in one pass. The Office compatibility
+    repair compares part names without letter case too (and finds the text of a
+    mis-cased source part, and a target stored with its percent escapes as written), so
+    it never drops a live relationship or an override whose part differs only in case.
+    The open session, its saves and an
     unedited export carry the corrected names; nothing is refused. Where
     (`apps/sheets/src/web/part-case.ts`, `partCaseFixed` and task `partCase` in
     `engine-tasks.ts`, called by `bridge.ts` before the open; the corpus runner uses the
@@ -999,7 +1009,10 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     `many case variants of one name are grouped in linear time and none is renamed`,
     `a well-spelled workbook reads only its root and workbook relationships`,
     `lowercase entries a relationship names with capitals are renamed`,
-    `keeps a relationship and an override whose part differs only in letter case`
+    `a worksheet stored under a fixed part name keeps the name its relationship gives it`,
+    `a lowercase standard part is renamed to the standard spelling its readers open`,
+    `keeps a relationship and an override whose part differs only in letter case` and
+    `keeps a mis-cased part's referenced relationship and a literally escaped target`
     (ooxml-repair) and `the corpus file with mis-cased parts opens, saves an edit and
 reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gateway
     tests `a cell edit keeps a worksheet stored under the calculation chain name`,
@@ -1007,6 +1020,13 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `a cell edit drops a calculation chain whose relationship uses single quotes`,
     `a row deletion shifts references in a worksheet stored under a mis-cased folder`,
     `an edit only on a worksheet in a mis-cased folder still drops the calculation chain`,
+    `only the calcChain relationship type names the chain, and never a commented one`,
+    `a part named xl/calcChain.xml that is not the chain survives`,
+    `an edit saves when every workbook relationship and the chain override use single quotes`,
+    `an edit without a calculation chain never reads the content types`,
+    `a single-quoted sheet name is renamed along with the formulas that name it`,
+    `deleting a sheet a worksheet in a mis-cased folder references is refused`,
+    `a worksheet stored under xl/charts/ is shifted as a worksheet`,
     `a cell edit drops the calculation chain with an absolute relationship target`,
     `a cell edit drops a mis-cased calculation chain`,
     `an unedited save preserves the original workbook bytes` and
