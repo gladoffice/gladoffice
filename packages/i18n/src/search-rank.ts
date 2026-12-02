@@ -141,16 +141,27 @@ export function rank<T>(
 
 // ── Names first (docs/spec/libraries.md, 10, Search order) ──────────────────────────────
 
-/** a character of a script written without spaces */
-const NO_SPACES =
-  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u
+/** Chinese, Japanese and Korean letters (and the long-vowel mark): no word boundaries */
+const CJK = '\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}ー'
+const UNSPACED = new RegExp(`[${CJK}]`, 'u')
+/** a CJK letter next to a Latin, Greek or Cyrillic letter or a digit, either way round */
+const MEET = new RegExp(
+  `([${CJK}])(?=[\\p{Script=Latin}\\p{Script=Greek}\\p{Script=Cyrillic}\\p{Nd}])|([\\p{Script=Latin}\\p{Script=Greek}\\p{Script=Cyrillic}\\p{Nd}])(?=[${CJK}])`,
+  'gu',
+)
+
+/** a normalized text with a word boundary wherever CJK meets another script */
+const apart = (text: string) => (UNSPACED.test(text) ? text.replace(MEET, '$1$2 ') : text)
+
+/** a CJK word long enough to count inside a longer run */
+const insideWord = (word: string) => UNSPACED.test(word) && [...word].length >= 2
 
 /**
  * Letters, digits and spaces that `normalize` keeps as they are but for case: ASCII ones,
  * Hiragana and Katakana letters, the unified Han ideographs and the Hangul syllables (no
- * compatibility forms, voiced marks or punctuation)
+ * compatibility forms, voiced marks, punctuation or the digraphs ゟ and ヿ)
  */
-const PLAIN = /^[a-z0-9 ぁ-ゖゝ-ゟァ-ヺー-ヿ㐀-䶿一-鿿가-힣]*$/i
+const PLAIN = /^[a-z0-9 ぁ-ゖゝゞァ-ヺー-ヾ㐀-䶿一-鿿가-힣]*$/i
 
 /** a private-use character: `normalize` keeps it, and nothing composes across it */
 const APART = ''
@@ -179,28 +190,58 @@ function normalizeNames(names: readonly string[]): string[] {
   return out
 }
 
+/** the normalized query and its wanted words, or undefined when it can name nothing */
+function namesQueryOf(query: string, lang: string) {
+  const q = apart(normalize(query))
+  if ([...q].length < 2) return undefined
+  const wanted = contentWords(words(q), lang)
+  return wanted.length ? { q, wanted } : undefined
+}
+
+/**
+ * Whether `query` can name an item: not a query of one character or of stop words alone
+ * (those keep the library's order, and need no names index).
+ */
+export const namesQuery = (query: string, lang = 'en'): boolean => !!namesQueryOf(query, lang)
+
 /** The items' names, indexed by their whole words, for `namesFirst`. */
 export interface NamesIndex<K> {
   /** the name tier of each item the query names (TIER.EXACT, PREFIX or ALL_IN_NAME) */
   tiers(query: string, lang?: string): Map<K, number>
 }
 
+/** whether `text` starts with `q` at a word boundary (in a CJK run, at any character) */
+function startsWord(text: string, q: string) {
+  if (text.length <= q.length || !text.startsWith(q)) return false
+  if (text[q.length] === ' ') return true
+  return (
+    UNSPACED.test([...q].pop()!) && UNSPACED.test(String.fromCodePoint(text.codePointAt(q.length)!))
+  )
+}
+
 /**
- * The names index of a library (each item its names: those in the interface language and in
- * English), built once and asked for every query. A query names an item when one of its names
- * is the query (case, diacritics and punctuation aside: TIER.EXACT), starts with the query and
- * a word boundary (TIER.PREFIX), or holds every word of the query but the stop words as a
- * whole word (TIER.ALL_IN_NAME). A name in a script without spaces holds a word anywhere,
- * for a query of two characters or more. A query of one character, or of stop words alone,
+ * The names index of a library (each item its names: its name, its English name and its name
+ * in the interface language), built once and asked for every query. A query names an item
+ * when one of its names is the query (case, diacritics and punctuation aside: TIER.EXACT),
+ * starts with the query at a word boundary (TIER.PREFIX), or holds every word of the query
+ * but the stop words as a whole word (TIER.ALL_IN_NAME). Where CJK meets a Latin, Greek or
+ * Cyrillic letter or a digit there is a word boundary; in a CJK run a query word of two
+ * characters or more counts anywhere. A query of one character, or of stop words alone,
  * names nothing. The cost of a query is that of the names holding its first word.
+ *
+ * Built in slices: each step indexes `slice` names, and the last returns the index
+ * (`namesIndex` runs them all at once).
  */
-export function namesIndex<K>(entries: Iterable<readonly [K, readonly string[]]>): NamesIndex<K> {
+export function* buildNamesIndex<K>(
+  entries: Iterable<readonly [K, readonly string[]]>,
+  slice = 500,
+): Generator<void, NamesIndex<K>, void> {
   const keys: K[] = []
   /** each item's names, normalized */
   const texts: string[][] = []
   /** whole word → the numbers of the items with a name holding it */
   const byWord = new Map<string, number[]>()
-  /** a character of a name with a script without spaces → the numbers of those items */
+  /** a character of a CJK name → the numbers of those items */
   const byChar = new Map<string, number[]>()
   const add = (map: Map<string, number[]>, part: string, at: number) => {
     const list = map.get(part)
@@ -218,38 +259,38 @@ export function namesIndex<K>(entries: Iterable<readonly [K, readonly string[]]>
     keys.push(key)
     texts.push([])
   }
-  normalizeNames(raw).forEach((text, i) => {
-    const at = owner[i]!
-    const own = texts[at]!
-    if (!text || own.includes(text)) return
-    own.push(text)
-    for (const word of text.split(' ')) add(byWord, word, at)
-    if (NO_SPACES.test(text)) for (const char of text) if (char !== ' ') add(byChar, char, at)
-  })
+  for (let from = 0; from < raw.length; from += slice) {
+    if (from) yield
+    normalizeNames(raw.slice(from, from + slice)).forEach((normalized, i) => {
+      const text = apart(normalized)
+      const at = owner[from + i]!
+      const own = texts[at]!
+      if (!text || own.includes(text)) return
+      own.push(text)
+      for (const word of text.split(' ')) add(byWord, word, at)
+      if (UNSPACED.test(text)) for (const char of text) if (char !== ' ') add(byChar, char, at)
+    })
+  }
   return {
     tiers(query, lang = 'en') {
       const out = new Map<K, number>()
-      const q = normalize(query)
-      if ([...q].length < 2) return out
-      const wanted = contentWords(words(q), lang)
-      if (!wanted.length) return out
-      const unspacedQuery = NO_SPACES.test(q)
-      // the items with a name holding the first word: whole, or in a name without spaces
+      const asked = namesQueryOf(query, lang)
+      if (!asked) return out
+      const { q, wanted } = asked
+      // the items with a name holding the first word: whole, or inside a CJK run
       const first = wanted[0]!
       const candidates = new Set(byWord.get(first))
-      if (NO_SPACES.test(first))
-        for (const at of byChar.get([...first][0]!) ?? []) candidates.add(at)
+      if (insideWord(first)) for (const at of byChar.get([...first][0]!) ?? []) candidates.add(at)
       for (const at of candidates) {
         let best = 0
         for (const text of texts[at]!) {
           const own = text.split(' ')
-          const unspaced = NO_SPACES.test(text)
           const holds = (word: string) =>
-            own.includes(word) || (unspaced && NO_SPACES.test(word) && text.includes(word))
+            own.includes(word) || (insideWord(word) && text.includes(word))
           const tier =
             text === q
               ? TIER.EXACT
-              : text.startsWith(`${q} `) || (unspacedQuery && unspaced && text.startsWith(q))
+              : startsWord(text, q)
                 ? TIER.PREFIX
                 : wanted.every(holds)
                   ? TIER.ALL_IN_NAME
@@ -260,6 +301,15 @@ export function namesIndex<K>(entries: Iterable<readonly [K, readonly string[]]>
       }
       return out
     },
+  }
+}
+
+/** `buildNamesIndex` at once */
+export function namesIndex<K>(entries: Iterable<readonly [K, readonly string[]]>): NamesIndex<K> {
+  const steps = buildNamesIndex(entries)
+  for (;;) {
+    const step = steps.next()
+    if (step.done) return step.value
   }
 }
 

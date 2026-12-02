@@ -426,6 +426,45 @@ describe('names first', () => {
     ])
   })
 
+  // reviews of 2026-12-02
+  it('the results never wait for the names files', async () => {
+    const library = shortLibrary({ loadNames: () => new Promise<Record<string, string>>(() => {}) })
+    const engine = await getCatalogSearch(library)
+    expect(await searchCatalog(library, 'gato', 'es')).toEqual(engine.search('gato'))
+  })
+
+  it('a names file that fails is asked for again only in another language', async () => {
+    const loadNames = vi.fn(
+      async (_category: string, lang: string): Promise<Record<string, string>> => {
+        if (lang === 'en') return {}
+        throw new Error('offline')
+      },
+    )
+    // the cards' own names come in the interface language (template-names.ts): not these
+    const asked = () => loadNames.mock.calls.filter(([, lang]) => lang !== 'en').length
+    const library = shortLibrary({ loadNames })
+    const engine = await getCatalogSearch(library)
+    for (const query of ['gato', 'gatos', 'cat'])
+      expect(await searchCatalog(library, query, 'es'), query).toEqual(
+        // names first by the template names alone
+        await searchCatalog(shortLibrary(), query, 'es'),
+      )
+    expect(asked()).toBe(1)
+    await searchCatalog(library, 'gato', 'ja')
+    await searchCatalog(library, 'gato', 'es')
+    expect(asked()).toBe(3)
+    expect(engine.search('gato').length).toBeGreaterThan(0)
+  })
+
+  it('a one-character query or one of stop words alone loads no names', async () => {
+    const loadNames = vi.fn(
+      async (_category: string, _lang: string): Promise<Record<string, string>> => ({}),
+    )
+    const library = shortLibrary({ loadNames })
+    for (const query of ['g', 'de', 'el', 'de la']) await searchCatalog(library, query, 'es')
+    expect(loadNames.mock.calls.filter(([, lang]) => lang === 'es')).toEqual([])
+  })
+
   it('a names file of another language adds nothing', async () => {
     const library = shortLibrary({
       loadNames: async (_category: string, lang: string): Promise<Record<string, string>> =>

@@ -265,26 +265,34 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     first, by the rule of libraries.md, 10, Search order: a name that is the query (case,
     diacritics, punctuation and spacing aside), then a name that starts with the query at a
     word boundary, then a name that holds every query word but the function words as a
-    whole word (in Chinese, Japanese, Korean and Thai names, anywhere, for a query of two
-    characters or more); then every other template the search found, each group in the
-    search's own order. A word inside another word never counts ("cat" does not name
+    whole word (in Chinese, Japanese and Korean, a word of two characters or more anywhere in
+    a run, and a boundary wherever Latin meets these scripts: libraries.md, 10); then every
+    other template the search found, each group in the search's own order. A word inside another word never counts ("cat" does not name
     "Catalogue", "pet" not "Petit-déjeuner"); a query of one character or of function words
-    alone keeps the search's order. A template's names are its name (English) and its name
-    in the interface language (the catalogue's names file for that language, which
-    `searchCatalog` loads beside the search for the scope's categories, else the metadata's
-    `i18n`). `searchCatalog` applies it to the search's ranked ids (`templateNamesFirst`, a
-    names index per catalogue engine and language, built on the first query; a query then
-    costs what the names holding its first word cost), so the gallery's All view, a
-    category, the Templates panel, the agent and the CLI all list them so. A template the
-    query names by id still comes before them.
+    alone keeps the search's order and builds no index. A template's names are its name, its
+    English name (`i18n.en`: a base name may be Chinese, with "Reed Window Courtyard" as
+    its English name) and its names in the interface language (the catalogue's names file for that
+    language, which `searchCatalog` loads beside the search for the scope's categories, and
+    the metadata's `i18n`). `searchCatalog` applies it to the search's ranked ids
+    (`templateNamesFirst`, a names index per catalogue engine and language, built in slices
+    that yield to the page while the search data loads; a query then costs what the names
+    holding its first word cost), so the gallery's All view, a category, the Templates panel,
+    the agent and the CLI all list them so. The results never wait for the names files: when
+    they are not in by the time the search has its results, that search keeps the search's
+    order, and a file that fails is not asked for again until the interface language changes
+    or the page reloads. The CLI's and MCP's `design search` take the query's language
+    (`--lang`, `lang`; default English). A template the query names by id still comes
+    before them.
     Acceptance: `a template named by the query comes first, then names holding the phrase`,
     `a name matches without its function words required`, `names first changes only the
 order`, `a short query does not promote names that only contain it inside a word`, `a
 one-letter query keeps the engine order`, `a name from the names files counts`
-    (`packages/artboard/src/gallery/catalogSearch.test.ts`), `"The Lantern Below" lists its
+    (`packages/artboard/src/gallery/catalogSearch.test.ts`), `"The Lantern Below" typed into
+the gallery shows its template first` (`packages/artboard/src/gallery/names-first-gallery.test.ts`),
+    `"The Lantern Below" lists its
 template first` and `a name in another language comes first`
     (`packages/templates/src/search.multilingual.test.ts`); over the real catalogue, a table of
-    39 queries (short words, stop words alone, exact and multi-word names, names typed in
+    45 queries (short words, mixed Latin and CJK names, a Chinese base name, stop words alone, exact and multi-word names, names typed in
     French, Spanish, Chinese, Japanese and Korean, one- and two-character CJK, typos), each
     the engine's set in the rule's order, and `a warm query costs at most 10 ms of names
 first` (`packages/templates/src/search.names-first.test.ts`).

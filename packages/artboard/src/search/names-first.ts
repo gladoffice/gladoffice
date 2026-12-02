@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { namesFirst, namesIndex, type NamesIndex } from '@gladoffice/i18n/search-rank'
+import {
+  buildNamesIndex,
+  namesFirst,
+  namesQuery,
+  type NamesIndex,
+} from '@gladoffice/i18n/search-rank'
 import type { TemplateMeta } from '../types'
 
 type Named = Pick<TemplateMeta, 'id' | 'name' | 'i18n'>
@@ -13,56 +18,80 @@ export interface TemplateNamesFirst {
    * `names` the query names that the search did not find, in their tier
    */
   (ids: readonly string[], query: string, lang: string, names?: TemplateNames): string[]
-  /** build the names index of `lang` now (a search calls it while its search data loads) */
-  prepare(lang: string, names?: TemplateNames): void
+  /**
+   * build the names index of `lang` now, in slices that yield to the event loop (a search
+   * calls it while its search data loads)
+   */
+  prepare(lang: string, names?: TemplateNames): Promise<void>
 }
 
 interface Built {
-  lang: string
-  names?: TemplateNames
-  /** every template's name and its name in `lang` */
+  /** every template's names: its name, its English name and its name in the language */
   index: NamesIndex<string>
   /** the names of `names` alone, which the search index does not hold */
   file?: NamesIndex<string>
 }
 
+/** a macrotask's pause: the page paints and takes input between slices */
+const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+
 /**
  * The templates the query names first (docs/spec/editors/design.md, Templates › Names first),
- * for one catalogue: a names index over each template's name and its name in the interface
- * language (the catalogue's names file for that language, `names`, else the metadata's
- * `i18n`), built once for a language and its `names`. A template whose name in `names` the
- * query names is added when the search did not find it (the names files are not in the
- * search index; owner decision, 2026-12-02).
+ * for one catalogue: a names index over each template's name, its English name and its name in
+ * the interface language (the catalogue's names file for that language, `names`, and the
+ * metadata's `i18n`), built once for a language and its `names`. A template whose name in
+ * `names` the query names is added when the search did not find it (the names files are not in
+ * the search index; owner decision, 2026-12-02).
  */
 export function templateNamesFirst(metas: readonly Named[]): TemplateNamesFirst {
   const position = new Map(metas.map((meta, at) => [meta.id, at]))
-  let built: Built | undefined
-  const indexFor = (lang: string, names?: TemplateNames): Built => {
-    if (built?.lang !== lang || built.names !== names) {
-      const own = lang === 'en' ? undefined : names
-      built = {
-        lang,
-        names,
-        index: namesIndex(
-          metas.map((meta) => {
-            const name = lang === 'en' ? undefined : (own?.[meta.id] ?? meta.i18n?.[lang]?.name)
-            return [meta.id, name ? [meta.name, name] : [meta.name]] as const
+  let built:
+    { lang: string; names?: TemplateNames; steps: Generator<void, Built, void> } | undefined
+  let done: Built | undefined
+
+  function* build(lang: string, names?: TemplateNames): Generator<void, Built, void> {
+    const own = lang === 'en' ? undefined : names
+    const index = yield* buildNamesIndex(
+      metas.map((meta) => {
+        const all = [meta.name, meta.i18n?.en?.name]
+        if (lang !== 'en') all.push(own?.[meta.id], meta.i18n?.[lang]?.name)
+        return [meta.id, all.filter((name): name is string => !!name)] as const
+      }),
+    )
+    const file = own
+      ? yield* buildNamesIndex(
+          metas.flatMap((meta) => {
+            const name = own[meta.id]
+            return name ? [[meta.id, [name]] as const] : []
           }),
-        ),
-        file: own
-          ? namesIndex(
-              metas.flatMap((meta) => {
-                const name = own[meta.id]
-                return name ? [[meta.id, [name]] as const] : []
-              }),
-            )
-          : undefined,
-      }
+        )
+      : undefined
+    return { index, file }
+  }
+  /** the build of `lang` and `names`, started if another is under way or done */
+  const start = (lang: string, names?: TemplateNames) => {
+    if (built?.lang !== lang || built.names !== names) {
+      built = { lang, names, steps: build(lang, names) }
+      done = undefined
     }
     return built
   }
+  /** the rest of the build at once */
+  const finish = (lang: string, names?: TemplateNames): Built => {
+    const own = start(lang, names)
+    if (!done)
+      for (;;) {
+        const step = own.steps.next()
+        if (step.done) {
+          if (built === own) done = step.value
+          return step.value
+        }
+      }
+    return done
+  }
   const order = (ids: readonly string[], query: string, lang: string, names?: TemplateNames) => {
-    const { index, file } = indexFor(lang, names)
+    if (!namesQuery(query, lang)) return [...ids]
+    const { index, file } = finish(lang, names)
     const found = new Set(ids)
     const added = file
       ? [...file.tiers(query, lang).keys()]
@@ -72,6 +101,13 @@ export function templateNamesFirst(metas: readonly Named[]): TemplateNamesFirst 
     return namesFirst(added.length ? [...ids, ...added] : ids, query, index, lang)
   }
   return Object.assign(order, {
-    prepare: (lang: string, names?: TemplateNames) => void indexFor(lang, names),
+    async prepare(lang: string, names?: TemplateNames) {
+      const own = start(lang, names)
+      while (built === own && !done) {
+        const step = own.steps.next()
+        if (step.done) done = step.value
+        else await pause()
+      }
+    },
   })
 }

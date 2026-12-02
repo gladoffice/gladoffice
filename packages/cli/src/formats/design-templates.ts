@@ -3,7 +3,7 @@
 // the catalogue search, applying a template and writing a document's content by role,
 // with the artboard's own modules, and their decisions by the rules. Templates are in a
 // repository checkout only.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   parseContent,
@@ -66,6 +66,11 @@ function library(): TemplateCatalog {
         ...readJson<object>(join(src, 'search', `${category}.json`)),
         categoryTerms: CATEGORY_SYNONYMS,
       }),
+      // the names files: a template's name in the query's language (design.md, Names first)
+      loadNames: async (category, lang) => {
+        const file = join(src, 'catalog', `${category}.${lang}.json`)
+        return existsSync(file) ? readJson<Record<string, string>>(file) : {}
+      },
       lexiconShards: readJson(join(src, 'lexicon-shards.json')),
       loadLexicon: async (lang, n) => {
         const key = `${lang}.${n}`
@@ -91,7 +96,7 @@ export async function searchTemplates(
     (c) => (!q.category || c === q.category) && (!q.kind || categoryOfKind(c, q.kind)),
   )
   const index = await loadCatalog(catalog, scope)
-  const ranked = q.query ? await searchCatalog(catalog, q.query, 'en', scope) : null
+  const ranked = q.query ? await searchCatalog(catalog, q.query, q.lang ?? 'en', scope) : null
   const metas = templateHits(index, ranked, q)
   const hits = metas.map((m, i) => (i < ROLE_HITS ? hitOf(m, load(m.id)) : hitOf(m)))
   // a landing page is one page: not a multi-page site template (showcase 06)

@@ -47,6 +47,10 @@ const STOP: Record<string, string> = {
   fr: 'le la les l un une des de du d et ou a au aux en pour par sur avec',
   es: 'el la los las un una unos unas de del y o a al en con por para',
 }
+const CJK = '\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}ー'
+const UNSPACED = new RegExp(`[${CJK}]`, 'u')
+const LATIN = '\\p{Script=Latin}\\p{Script=Greek}\\p{Script=Cyrillic}\\p{Nd}'
+/** lower case, no diacritics or punctuation, a space wherever CJK meets Latin or a digit */
 const fold = (text: string) =>
   text
     .normalize('NFKD')
@@ -54,8 +58,8 @@ const fold = (text: string) =>
     .normalize('NFC')
     .toLowerCase()
     .replace(/[\p{P}\p{S}\s]+/gu, ' ')
+    .replace(new RegExp(`(?<=[${CJK}])(?=[${LATIN}])|(?<=[${LATIN}])(?=[${CJK}])`, 'gu'), ' ')
     .trim()
-const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
 const stop = (lang: string) => new Set(`${STOP[lang] ?? ''} ${STOP.en}`.split(' '))
 /** the template's name in the interface language's names file */
 const fileName = (meta: TemplateMeta, lang: string): string | undefined =>
@@ -64,13 +68,17 @@ const fileName = (meta: TemplateMeta, lang: string): string | undefined =>
     : [...namesFiles.entries()].find(
         ([name, names]) => name.endsWith(`.${lang}.json`) && names[meta.id],
       )?.[1][meta.id]
-/** the template's names: its name and its name in the interface language */
-const namesOf = (meta: TemplateMeta, lang: string): string[] => {
-  if (lang === 'en') return [meta.name]
-  const own = fileName(meta, lang) ?? meta.i18n?.[lang]?.name
-  return own ? [meta.name, own] : [meta.name]
-}
-/** 3 exact, 2 prefix at a word boundary, 1 every content word whole (CJK: anywhere), else 0 */
+/** the template's names: its name, its English name and its names in the interface language */
+const namesOf = (meta: TemplateMeta, lang: string): string[] =>
+  [
+    meta.name,
+    meta.i18n?.en?.name,
+    ...(lang === 'en' ? [] : [fileName(meta, lang), meta.i18n?.[lang]?.name]),
+  ].filter((name): name is string => !!name)
+/**
+ * 3 exact, 2 prefix at a word boundary (inside a CJK run, any character), 1 every content word
+ * whole (a CJK word of two characters or more: anywhere in a CJK run), else 0
+ */
 function tier(
   meta: TemplateMeta,
   query: string,
@@ -83,11 +91,14 @@ function tier(
   let best = 0
   for (const name of names.map(fold)) {
     const own = name.split(' ')
-    const holds = (w: string) => own.includes(w) || (UNSPACED.test(w) && name.includes(w))
+    const holds = (w: string) =>
+      own.includes(w) || (UNSPACED.test(w) && [...w].length > 1 && name.includes(w))
+    const next = [...name.slice(q.length)][0] ?? ''
     const t =
       name === q
         ? 3
-        : name.startsWith(`${q} `) || (UNSPACED.test(q) && name.startsWith(q))
+        : name.startsWith(`${q} `) ||
+            (name.startsWith(q) && UNSPACED.test([...q].pop()!) && UNSPACED.test(next))
           ? 2
           : content.every(holds)
             ? 1
@@ -150,6 +161,14 @@ const TABLE: [string, string, string?][] = [
   ['紙に託す約束', 'ja', 'presentation-a-paper-promise-t194'],
   ['종이에 담은 약속', 'ko', 'presentation-a-paper-promise-t194'],
   ['地底的灯笼', 'zh', 'presentation-the-lantern-below-g35380'],
+  // a base name in another language than English: its English name counts (review, 2026-12-02)
+  ['Reed Window Courtyard', 'en', 'website-wei-chuang-xiao-yuan-g31798'],
+  ['reed', 'en'],
+  // Latin next to CJK is a word boundary (review, 2026-12-02)
+  ['Forma 採用', 'ja'],
+  ['Studio Forma採用案内', 'ja'],
+  ['Pan Mueang 青瓷', 'zh-TW'],
+  ['红 海报', 'zh'],
   // CJK of one and two characters
   ['爱', 'zh'],
   ['生日', 'zh'],
@@ -204,11 +223,12 @@ describe('names first over the real catalogue', () => {
     ] as const) {
       const ids = await searchCatalog(library, query, lang, all)
       const top = byId.get(ids[0]!)!
-      expect(
-        namesOf(top, lang).some((name) => fold(name).split(' ').includes(query)) ||
-          tier(top, query, lang) === 0,
-        `${query}: ${top.name}`,
-      ).toBe(true)
+      const holds = (meta: TemplateMeta) =>
+        namesOf(meta, lang).some((name) => fold(name).split(' ').includes(query))
+      // a name holding the word whole comes first when the search found one; else the search's first
+      if (ids.some((id) => holds(byId.get(id)!)))
+        expect(holds(top), `${query}: ${top.name}`).toBe(true)
+      else expect(ids[0], query).toBe((await getCatalogSearch(library, all)).search(query)[0])
     }
   })
 })

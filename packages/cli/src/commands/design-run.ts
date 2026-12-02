@@ -662,6 +662,7 @@ async function search(
     category: flagString(args, 'category'),
     kind: flagString(args, 'kind'),
     limit: flagString(args, 'limit'),
+    lang: flagString(args, 'lang'),
   })
   if (typeof q === 'string')
     throw new CliError(EXIT.usage, q, undefined, {

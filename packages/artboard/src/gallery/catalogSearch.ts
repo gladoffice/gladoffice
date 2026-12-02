@@ -2,6 +2,7 @@
 import type { CategoryEntry, TemplateCatalog, TemplateLibrary } from '../host/catalog-types'
 import { trackCategories } from '../i18n/template-names'
 import { LATIN_LANGS, isLatin, lexiconBuckets, queryLangs, type Lexicon } from '../search/expand'
+import { namesQuery } from '@gladoffice/i18n/search-rank'
 import { templateNamesFirst, type TemplateNames } from '../search/names-first'
 import { arrivingTemplateSearch, type TemplateSearch } from '../search/templateSearch'
 
@@ -215,33 +216,38 @@ export async function searchCatalog(
   const expanded = library.loadLexicon
     ? addLexicons(library, pending, queryLangs(query, lang), query)
     : pending
-  // the names index is built as soon as the catalogue and its names are in, while the search
-  // data may still be loading
-  const prepared = Promise.all([pending, scopeNames(library, categories, lang)]).then(
-    ([engine, names]) => {
-      engine.namesFirst.prepare(lang, names)
-      return names
-    },
-  )
-  const [engine, names] = await Promise.all([
-    expanded,
-    prepared,
-    pending.then((engine) => engine.prepare(query)),
-  ])
+  // the names files load beside the search data, and the names index is built in slices once
+  // they and the catalogue are in; a query of one character or of stop words alone keeps the
+  // search's order and needs neither
+  const files: { in: boolean; names?: TemplateNames } = { in: false }
+  const prepared = namesQuery(query, lang)
+    ? Promise.all([pending, scopeNames(library, categories, lang)]).then(([engine, names]) => {
+        Object.assign(files, { in: true, names })
+        return engine.namesFirst.prepare(lang, names)
+      })
+    : undefined
+  void prepared?.catch(() => undefined)
+  const [engine] = await Promise.all([expanded, pending.then((engine) => engine.prepare(query))])
   if (library.loadLexicon && engine.unknownWords(query).some(isLatin))
     await addLexicons(library, pending, LATIN_LANGS, query)
-  const { namesFirst } = await pending
-  return withNamed(namesFirst(engine.search(query), query, lang, names))
+  const ranked = engine.search(query)
+  // names files still on their way never hold the results back: the search's order
+  if (!prepared || !files.in) return withNamed(ranked)
+  await prepared
+  return withNamed((await pending).namesFirst(ranked, query, lang, files.names))
 }
 
 /** each library's names files of a scope and language, merged (one object while it lasts) */
-const scopeNamesCache = new WeakMap<TemplateCatalog, Map<string, Promise<TemplateNames>>>()
+const scopeNamesCache = new WeakMap<
+  TemplateCatalog,
+  { lang: string; byKey: Map<string, Promise<TemplateNames>>; failed: Set<string> }
+>()
 
 /**
  * The names in `lang` of the templates in `categories` from the catalogue's names files
  * (`loadNames`: the languages whose names are not in the metadata), loaded beside the search;
- * undefined without a loader. A file that fails leaves its names out, and the next search
- * asks again.
+ * undefined without a loader. A file that fails leaves its names out until the interface
+ * language changes (or the page reloads): every keystroke would ask for it again otherwise.
  */
 async function scopeNames(
   library: TemplateCatalog,
@@ -249,23 +255,25 @@ async function scopeNames(
   lang: string,
 ): Promise<TemplateNames | undefined> {
   if (!library.loadNames || lang === 'en') return undefined
-  let byKey = scopeNamesCache.get(library)
-  if (!byKey) scopeNamesCache.set(library, (byKey = new Map()))
+  let cache = scopeNamesCache.get(library)
+  if (!cache) scopeNamesCache.set(library, (cache = { lang, byKey: new Map(), failed: new Set() }))
+  if (cache.lang !== lang) {
+    for (const key of cache.failed) cache.byKey.delete(key)
+    cache.failed.clear()
+    cache.lang = lang
+  }
+  const { byKey, failed } = cache
   const key = `${lang}:${[...categories].sort().join(',')}`
   let pending = byKey.get(key)
   if (!pending) {
-    let failed = false
     pending = Promise.all(
       categories.map((category) =>
         library.loadNames!(category, lang).catch(() => {
-          failed = true
+          failed.add(key)
           return {}
         }),
       ),
-    ).then((files) => {
-      if (failed) byKey.delete(key)
-      return Object.assign({}, ...files) as TemplateNames
-    })
+    ).then((files) => Object.assign({}, ...files) as TemplateNames)
     byKey.set(key, pending)
   }
   return pending

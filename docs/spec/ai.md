@@ -1466,7 +1466,9 @@ by its margin`).
     auto layout the flow order stays and an in-flow element moves past its out-of-flow
     siblings (agent-editors.md, Arrange; run D of the same check lost its fixing turn to
     nine refusals "inside a group").
-  - `design search <query> [--category c] [--kind k] [--limit n]`,
+  - `design search <query> [--category c] [--kind k] [--lang code] [--limit n]` (`--lang`: the
+    query's language, whose template names come first; default English: editors/design.md,
+    Names first),
     `design apply-template <file> --template <id|file.json> [--sample-content]` and
     `design write <file> --content <file|-> [--template <id|file.json>]`: the template
     tools above (Content first and template tools); MCP `design_templates`,
