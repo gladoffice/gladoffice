@@ -5,6 +5,7 @@
 // Derived data is dropped: shared strings, calcChain, dimension, spans, selection, window
 // geometry, app.xml (all but Company, Manager and HyperlinkBase), modified time.
 import {
+  XML_DECL,
   attr,
   dec,
   kidsEl,
@@ -14,6 +15,7 @@ import {
   readZip,
   relsPathOf,
   resolveTarget,
+  serializeXml,
   shortOf,
   textOf,
   type Rel,
@@ -100,7 +102,9 @@ export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, st
   const sstRel = wbRels.find((r) => shortOf(r.type) === 'sharedStrings')
   let sst: XEl[] = []
   if (sstRel && pkg.has(target(sstRel))) {
-    sst = kidsEl(parseXml(text(target(sstRel)), target(sstRel))).filter((e) => e.name === 'si')
+    sst = kidsEl(parseXml(text(target(sstRel)), target(sstRel))).filter(
+      (e) => localOf(e.name) === 'si',
+    )
     handled.add(target(sstRel))
   }
   const calcRel = wbRels.find((r) => shortOf(r.type) === 'calcChain')
@@ -149,8 +153,9 @@ export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, st
       try {
         readSheet(parseXml(dec(body), part), sh, sst, byIndex, defaultStyle, cache)
       } catch {
-        // verify or fall back: a sheet the codec cannot model rides as one raw part
-        sh.raw = dec(body)
+        // verify or fall back: a sheet the codec cannot model rides as one raw part, its
+        // shared strings inline (the table is not kept)
+        sh.raw = rawSheet(dec(body), part, sst)
         sh.sections = []
         sh.cache = new Map()
       }
@@ -307,6 +312,46 @@ function sstValue(si: XEl): Pick<Cell, 'kind' | 'val'> {
   return { kind: 'x', val: flat(si) }
 }
 
+const prefixOf = (name: string) => name.slice(0, name.indexOf(':') + 1)
+const localOf = (name: string) => name.slice(name.indexOf(':') + 1)
+
+/** `e` and its descendants renamed into `prefix`, the namespace prefix of the cell that takes them */
+const inPrefix = (e: XEl, prefix: string): XEl => ({
+  ...e,
+  name: prefix + localOf(e.name),
+  kids: e.kids.map((k) => (k.t === 'el' ? inPrefix(k, prefix) : k)),
+})
+
+/**
+ * XML the codec keeps verbatim (a sheet it cannot model, a section it does not know) with its
+ * shared-string cells turned into inline strings: the shared-string table is not stored, so
+ * an index into it would point at nothing on export (retro review 2026-12-02).
+ */
+function inlineSharedStrings(e: XEl, sst: XEl[]): XEl {
+  if (localOf(e.name) === 'c' && attr(e, 't') === 's') {
+    const v = kidsEl(e).find((k) => localOf(k.name) === 'v')
+    const si = v && sst[Number(textOf(v))]
+    if (si) {
+      const p = prefixOf(e.name)
+      e.attrs = e.attrs.map(([k, val]) => [k, k === 't' ? 'inlineStr' : val])
+      e.kids = e.kids.map((k) => (k === v ? { ...inPrefix(si, p), name: p + 'is' } : k))
+    }
+    return e
+  }
+  for (const k of e.kids) if (k.t === 'el') inlineSharedStrings(k, sst)
+  return e
+}
+
+/** A sheet kept as one raw part: verbatim, but for shared-string cells made inline. */
+function rawSheet(text: string, part: string, sst: XEl[]): string {
+  if (!/\bt\s*=\s*["']s["']/.test(text)) return text
+  try {
+    return XML_DECL + serializeXml(inlineSharedStrings(parseXml(text, part), sst))
+  } catch {
+    return text
+  }
+}
+
 function readSheet(
   root: XEl,
   sh: Omit<Sheet, 'id'>,
@@ -339,7 +384,7 @@ function readSheet(
     else if (ch.name === 'mergeCells')
       sections.push({ t: 'merges', refs: kidsEl(ch).map((m) => attr(m, 'ref') ?? '') })
     else if (ch.name === 'sheetViews') sections.push({ t: 'x', xml: normaliseViews(ch) })
-    else sections.push({ t: 'x', xml: flat(ch) })
+    else sections.push({ t: 'x', xml: flat(inlineSharedStrings(ch, sst)) })
   }
   sh.sections = sections
 }
@@ -466,6 +511,12 @@ function readRows(
   return items
 }
 
+/** A frozen split as whole columns or rows within the sheet; a malformed one is none. */
+function paneSplit(v: string | undefined, max: number): number {
+  const n = Math.trunc(Number(v ?? '0'))
+  return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0
+}
+
 /** Selection, scroll position and the selected-tab flag dropped; a frozen pane keeps its split. */
 function normaliseViews(views: XEl): string {
   for (const sv of kidsEl(views)) {
@@ -474,8 +525,8 @@ function normaliseViews(views: XEl): string {
     const pane = kidsEl(sv).find((k) => k.name === 'pane')
     const state = pane && attr(pane, 'state')
     if (pane && (state === 'frozen' || state === 'frozenSplit')) {
-      const xs = Math.trunc(Number(attr(pane, 'xSplit') ?? '0')) || 0
-      const ys = Math.trunc(Number(attr(pane, 'ySplit') ?? '0')) || 0
+      const xs = paneSplit(attr(pane, 'xSplit'), 16383)
+      const ys = paneSplit(attr(pane, 'ySplit'), 1048575)
       pane.attrs = [
         ...pane.attrs.filter(([k]) => k !== 'topLeftCell'),
         ['topLeftCell', colLetters(xs + 1) + (ys + 1)],
