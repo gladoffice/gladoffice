@@ -31,7 +31,8 @@
   },
   "dependencies": {
     "@gladoffice/music-core": "*",
-    "@gladoffice/platform": "*"
+    "@gladoffice/platform": "*",
+    "mediabunny": "1.61.6"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

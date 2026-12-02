@@ -1026,27 +1026,33 @@ peaks at most -1 dBTP` (also measured by ffmpeg's ebur128 where ffmpeg is instal
 meter reads`, `a clip at rate 2 plays its source twice as fast`, `the preview schedules
 the duck and the rate`, `the audio ops set duck and rate and refuse them where they do
 not fit`, `setFilm sets and resets loudness`.
-- **MP4 sound is AAC** (owner decision, 2026-11-18): every MP4 the app writes carries AAC
-  (`mp4a.40.2`) whenever the runtime encodes it (`AudioEncoder.isConfigSupported`), and
-  Opus only where it does not. This covers the video export here (`chooseAudioCodec`, for
-  every document with sound: designs, decks, video documents) and the Video viewer's Save
-  As MP4 (viewers.md, Video › Save As: Opus sound is re-encoded as AAC, and kept as Opus
-  only where AAC is not encoded; its MediaRecorder fallback asks
-  `video/mp4;codecs=avc1,mp4a.40.2` before `video/mp4;codecs=avc1,opus`). The Audio and
-  Music editors' M4A is AAC only and is not offered where AAC is not encoded; Ogg Opus is
-  their Opus format. The CLI and MCP write no MP4 (Batch convert in the app does).
-  Runtimes: Chrome and Edge (Windows, macOS) and Safari encode AAC; Firefox and Chromium
-  builds without proprietary codecs (Playwright's Chromium on Linux, so every MP4 our
-  Linux E2E writes) have no AAC encoder and write Opus. The desktop app (Tauri 2,
+- **MP4 sound is AAC** (owner decisions, 2026-11-18 and 2026-12-02): every MP4 the app
+  writes carries AAC-LC (`mp4a.40.2`): the runtime's own encoder wherever it takes the
+  configuration (`AudioEncoder.isConfigSupported`), else the **bundled AAC encoder**
+  (below). Opus is left only where neither runs: no WebAssembly, the bundled encoder not
+  loadable (offline before its file was ever fetched), or a configuration it does not take.
+  This covers the video export here (`chooseAudioCodec`, for every document with sound:
+  designs, decks, video documents) and the Video viewer's Save As MP4 (viewers.md, Video ›
+  Save As: Opus sound is re-encoded as AAC; its MediaRecorder fallback, which has no
+  bundled encoder, asks `video/mp4;codecs=avc1,mp4a.40.2` before
+  `video/mp4;codecs=avc1,opus`). The Audio and Music editors' M4A is AAC only and is offered
+  wherever the browser's or the bundled encoder writes it; Ogg Opus is their Opus format.
+  The MP4 Opus notice (`opus-sound`, fix/linux-desktop-media) therefore shows only on those
+  rare paths. The CLI's MP4 export runs the same code in a local Chrome; the CLI writes no M4A.
+  Runtimes: Chrome and Edge (Windows, macOS) and Safari encode AAC themselves; Firefox and
+  Chromium builds without proprietary codecs (Playwright's Chromium on Linux, so every MP4
+  our Linux E2E writes) have no AAC encoder and use the bundled one. The desktop app (Tauri 2,
   architecture.md → Desktop) encodes AAC on Windows (WebView2, Edge's Chromium) and macOS
   (WKWebView); on Linux WebKitGTK encodes through GStreamer and takes AAC from `voaacenc`
   (gstreamer1.0-plugins-bad) only: with gst-libav alone (`avenc_aac`) AAC is not encodable,
   and WebKitGTK pulls in only plugins-base and -good, so a stock Ubuntu desktop has no AAC
   encoder and no H.264 at all and the app writes WebM (VP9 + Opus), not an MP4 with Opus
   (WebKitGTK 2.52.6, 2026-12-02; desktop.md, Linux media: the .deb recommends plugins-bad
-  and the Linux desktop app's notices name the install command). No code differs per
-  shell: the same probe decides.
-  Where an MP4's sound is Opus, the export notice says so (owner decision, 2026-12-02): "The
+  and the Linux desktop app's notices name the install command); where it has H.264 but no
+  AAC encoder, the sound is the bundled encoder's AAC. The desktop apps carry the bundled
+  encoder's file in the app, as every file of the web build (no download). No code differs
+  per shell: the same probe decides.
+  Where an MP4's sound is still Opus (the rare paths above), the export notice says so (owner decision, 2026-12-02): "The
   sound is Opus because this browser cannot encode AAC; some players and apps may not play
   it." (note `opus-sound`), with the install advice in the Linux desktop app; on every path
   that writes an MP4: the Export dialog, Batch convert (the workspace control's `exportAs`
@@ -1056,9 +1062,45 @@ not fit`, `setFilm sets and resets loudness`.
   `tools/verify-mp4.mjs` (branch
   feat/motion-guide-research) requires AAC by default and takes `--audio-codec opus` for
   files made where AAC is not encoded.
-- **Encode:** Mediabunny's audio source with the browser's WebCodecs `AudioEncoder`: AAC
-  in MP4 where `AudioEncoder.isConfigSupported` accepts it, else Opus (MP4 or WebM). No
-  encoder is bundled (no LGPL AAC or MP3 package). Where no audio codec can be encoded,
+- **The bundled AAC encoder** (owner decision, 2026-12-02; the one exception to "no
+  encoder is bundled"): fdk-aac-free 2.0.3, Fedora's tree of the Fraunhofer FDK AAC library
+  with HE-AAC removed, unmodified; encoder only, AAC-LC only, built to a standalone
+  WebAssembly file by `tools/aac-wasm/` (wasi-sdk 34, `-Oz`, no Emscripten runtime; about
+  290 KB, 135 KB Brotli) as `packages/audio-core/src/encoders/fdk_aac.wasm`.
+  `@gladoffice/audio-core/encoders/aac-fallback` registers it with Mediabunny as a custom
+  audio encoder (`registerAacFallback`) only for the rates and channel counts the browser's
+  `AudioEncoder` refuses, since Mediabunny prefers a registered encoder: 44.1 and 48 kHz,
+  mono and stereo; other rates are resampled first by the callers (the Audio and Music
+  editors) or, in the Video viewer, keep the source's Opus. It registers only once the
+  `.wasm` has loaded, so offline before it was ever fetched the export falls back to Opus
+  instead of failing. Settings: constant bitrate (the caller's: 192 kbit/s for M4A,
+  Mediabunny's high quality for video), the afterburner always on (7 to 14 dB less noise
+  below 2 kHz for about 2.5 times the time; about 4 times real time on a busy machine).
+  Timing: 1,024 samples an access unit and 1,600 samples of encoder priming, so unit k
+  starts at (k·1024 − 1600)/rate s; Mediabunny writes the edit list that hides the priming,
+  and the last units' durations are cut at the last input sample, so the track lasts
+  exactly as long as the input (FFmpeg's command line decodes the last unit whole, browsers
+  honour the edit list). Where it runs: in place inside a Worker (the video export's, the
+  Audio editor's encode Worker, Music's encode Worker) and in Node; on a page (the Video
+  viewer's Save As, a video export without OffscreenCanvas) in a Worker of its own
+  (`aac-worker.ts`), which falls back to in place where no Worker starts (the CLI's
+  headless page). Cancel terminates that Worker or the Worker it runs in. Loading: on use
+  only (quality.md, Budgets), never in a first open. The CLI ships the `.wasm` and its
+  licence beside its bundle and serves it to its headless page. Licence: the Fraunhofer FDK
+  AAC licence (`tools/aac-wasm/LICENSE-FDK-AAC.txt`), its full text in NOTICE and in
+  `licenses/THIRD-PARTY-NOTICES.txt`; the source is offered (NOTICE, tools/aac-wasm/README.md);
+  Fraunhofer's name is not used to promote GladOffice; no fee is charged. Acceptance
+  (`packages/audio-core/tests/aac-fallback.test.ts`): `the bundled encoder writes AAC-LC with
+a 1,600-sample priming`, `the last access units are cut at the last real sample`,
+  `registers nothing where the browser encodes AAC`, `offline before the encoder was ever
+loaded, AAC is not offered`, `writes an MP4 with AAC-LC where the browser has no AAC
+encoder`, `a cancelled MP4 frees the encoder`, `the bundled encoder runs in its own Worker
+and writes the same MP4`, `a page whose Worker cannot start encodes in place`, `FFmpeg
+decodes the M4A to the input length and tone`; `MP4 sound is AAC with the bundled encoder
+where the browser has none` (`export/video/encoder-probe.test.ts`).
+- **Encode:** Mediabunny's audio source with the browser's WebCodecs `AudioEncoder`, else
+  the bundled AAC encoder: AAC in MP4, else Opus (MP4 or WebM). No other encoder is
+  bundled (no LGPL AAC or MP3 package). Where no audio codec can be encoded,
   the video is written without sound and the notice says so. The MediaRecorder fallback
   and the animated images (GIF, APNG, WebP: editors.md, Video and animated GIF export)
   have no sound; the notice says so. The Export dialog has **Sound** (on by
@@ -1107,13 +1149,13 @@ track sounds at their times`, `an element outside its time makes no sound in a v
 fades`, `the mix is cut at the video's end and never clips`, `the audio codec is AAC in MP4
 when supported, else Opus, else none with a notice`, `MP4 sound is AAC where the browser
 encodes it, else Opus` and `MediaRecorder writes MP4 with AAC where it can, else with Opus`
-(`packages/viewer-video/tests/`), `Save As offers M4A only where the browser encodes AAC,
-and Ogg Opus without it` (`apps/audio/tests/formats.test.ts`), `music m4a is offered only
-where the browser encodes AAC` (`apps/music/tests/audio-m4a.test.ts`), `Save As MP4 writes
-AAC sound where the browser encodes AAC, else Opus` (E2E,
-`e2e/web/viewers-video.nightly.spec.ts`), `a deck with sound effects exports to
-MP4 with an audio track of the planned length` (E2E), `a video document's music clip is in
-the exported WebM` (E2E), `names a clip whose sound track cannot be decoded, not a clip
+(`packages/viewer-video/tests/`), `Save As offers M4A with or without the browser AAC
+encoder, and Ogg Opus without it` (`apps/audio/tests/formats.test.ts`), `music m4a is offered
+where the browser or the bundled encoder writes AAC` (`apps/music/tests/audio-m4a.test.ts`),
+`Save As MP4 writes AAC sound, with the bundled encoder where the browser has none` (E2E,
+`e2e/web/viewers-video.nightly.spec.ts`, the page's AAC encoder refused), `a deck with sound
+effects exports to MP4 with an audio track of the planned length` (E2E, AAC with the page's
+AAC encoder refused), `a video document's music clip is in the exported WebM` (E2E), `names a clip whose sound track cannot be decoded, not a clip
 without sound` (`audio-mix.test.ts`: a video clip whose container has a sound track the
 browser cannot decode is named in "Some sounds could not be read and are left out", read
 with `media/probe.ts`; 2026-12-02), `an MP4 with Opus sound says so, and the Linux desktop
@@ -1874,8 +1916,8 @@ of a video document only`, `guide design video-explainer returns the explainer g
   to the first, middle and last frame that decodes; the audio policy (required when the
   export plans any sound, `planAudio`: effect and transition sounds, music, audio clips, and
   a video clip whose own file carries a sound track, read by `media/probe.ts`; else silent;
-  AAC or Opus, the two the export writes (Opus where the browser has no AAC encoder, as
-  Chromium on Linux), unless `--audio-codec` names one; since 2026-11-21, so that a correct
+  AAC or Opus, the two the export writes (Opus only where neither the browser's nor the
+  bundled AAC encoder runs, section 4), unless `--audio-codec` names one; since 2026-11-21, so that a correct
   hybrid film passes without flags: before, a film whose sound came from its clip was
   expected silent and a Linux export failed on Opus). It prints
   each check as passed, warning or failed and the file's SHA-256 (`tools/tests/verify-mp4.test.mjs`,
@@ -2029,8 +2071,10 @@ opts)`, with the page side `src/design-page-export.ts`): any export the page scr
     `fps`, `frames`, `duration_ms`, `video_codec`, `audio_codec` (null without sound), `notes`
     (the export's own: `fallback`, `no-sound`, `sound-skipped`, `simplified`, ...), with
     `skipped` and `simplified` when set, `srt` and `fonts`. Where the browser has no AAC
-    encoder (Chrome on Linux: H.264 yes, AAC no, 2026-11-18) the sound is Opus in the MP4, as
-    in the app, and a warning `audio_opus` says so; where it writes no MP4 at all the export's
+    encoder (Chrome on Linux: H.264 yes, AAC no, 2026-11-18) the bundled AAC encoder writes
+    the sound, as in the app (section 4; the CLI serves `fdk_aac.wasm` to its page); only
+    where that cannot run either is the sound Opus, and a warning `audio_opus` says so;
+    where it writes no MP4 at all the export's
     fallback writes WebM beside it (`<name>.webm`, `fallback` in `notes`, a warning).
     Without a browser the answer is `unavailable` as for `render`. Acceptance
     (`packages/cli/tests/video-export.test.ts`, skipped without Chrome or ffmpeg): `convert

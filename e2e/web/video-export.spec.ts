@@ -795,6 +795,14 @@ test('a deck with sound effects exports to MP4 with an audio track of the planne
   page,
 }, testInfo) => {
   test.setTimeout(240_000)
+  // the page's AAC encoder refuses, as in Firefox and Chromium without proprietary codecs:
+  // the export still chooses AAC, which the bundled encoder writes (docs/spec/video.md, 4)
+  await page.addInitScript(() => {
+    if (typeof AudioEncoder === 'undefined') return
+    const ask = AudioEncoder.isConfigSupported.bind(AudioEncoder)
+    AudioEncoder.isConfigSupported = async (config) =>
+      config.codec.startsWith('mp4a') ? { supported: false, config } : ask(config)
+  })
   const doc = createDocument({ name: 'Sound deck', width: 1920, height: 1080 })
   doc.kind = 'deck'
   const one = createPage(WHITE)
@@ -826,7 +834,8 @@ test('a deck with sound effects exports to MP4 with an audio track of the planne
   const got = await readAudio(page, bytes)
 
   expect(got).not.toBeNull()
-  expect(got!.codec).toMatch(/^(aac|opus)$/)
+  // MP4 sound is AAC: the browser's encoder, else the bundled one (docs/spec/video.md, 4)
+  expect(got!.codec).toBe('aac')
   expect(got!.channels).toBe(2)
   expect(got!.rate).toBe(48_000)
   // the planned length, give or take the codec's frame (AAC 1024, Opus 960 samples)

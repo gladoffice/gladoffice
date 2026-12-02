@@ -924,6 +924,20 @@ count and LAME-style delay/padding fields. Build with `node tools/mp3-wasm/build
 The dependency itself is not patched. Full Apache-2.0 and Rust runtime legal texts
 are included by the web notice generator from the locked Cargo graph.
 
+## AAC encoder
+
+`packages/audio-core/src/encoders/fdk_aac.wasm` (2026-12-02; 291,967 bytes, SHA-256
+`7a227498257481e92803dcbfb8142419fbe7797b514ce28d74151952296aab0e`) is compiled from Fedora's
+fdk-aac-free 2.0.3 release archive (`fdk-aac-free-2.0.3.tar.gz`, SHA-512
+`d5dcb11d95acd3671fe0d92f5a4954b3f25faf0937d7f94a02bec9d7e556b321f4e3205b91fe40b3475f04ee9f879609c6419a6c699f5d854658c9a6f8b524f1`,
+Fedora's lookaside cache; Fraunhofer FDK AAC licence, `tools/aac-wasm/LICENSE-FDK-AAC.txt`,
+which is the archive's `NOTICE` unchanged) with GladOffice's Apache-2.0 C interface
+`tools/aac-wasm/glad_aac.c`, by `node tools/aac-wasm/build.mjs` (wasi-sdk 34, `-Oz`, the
+encoder's sources only: libAACenc, libMpegTPEnc, libSYS, libPCMutils and part of libFDK).
+No file of the library is changed, so the "Third-Party Modified Version" name Fedora uses
+stays as it is and no change notice is due. Only the encoder is linked; the decoder, SBR
+and the rest are not in the binary. The archive is not in the repository: NOTICE offers it.
+
 ## MusicXML interoperability fixtures
 
 Two byte-for-byte OpenScore Lieder MXL downloads, fetched 2026-10-24, are stored in

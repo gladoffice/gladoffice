@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Save As M4A and Ogg Opus of a real sound, decoded back by the browser to its length and
-// pitch (docs/spec/audio.md, Formats). Both encoders are the browser's WebCodecs ones.
+// pitch (docs/spec/audio.md, Formats). Opus is the browser's WebCodecs encoder; AAC is the
+// bundled one here, the page's own encoder being refused.
 import { writeFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { writeWav } from '../../packages/audio-core/src/wav'
@@ -58,22 +59,16 @@ for (const [format, title] of [
     const pitches = format === 'm4a' ? [440, 880] : [440, 440]
     const path = testInfo.outputPath('tone.wav')
     await writeFile(path, writeWav(pitches.map(tone), RATE))
-    await page.goto('/')
-    // Save As offers M4A only where the browser has an AAC encoder (formats.ts,
-    // availableFormats): Chromium builds without proprietary codecs have none
-    if (format === 'm4a') {
-      const aac = await page.evaluate(async () => {
-        if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') return false
-        const config = {
-          codec: 'mp4a.40.2',
-          sampleRate: 48000,
-          numberOfChannels: 2,
-          bitrate: 192000,
-        }
-        return (await AudioEncoder.isConfigSupported(config)).supported === true
+    // M4A where the page's AAC encoder refuses, as in Firefox and Chromium without
+    // proprietary codecs: the bundled encoder writes it in the encode Worker (formats.ts)
+    if (format === 'm4a')
+      await page.addInitScript(() => {
+        if (typeof AudioEncoder === 'undefined') return
+        const ask = AudioEncoder.isConfigSupported.bind(AudioEncoder)
+        AudioEncoder.isConfigSupported = async (config) =>
+          config.codec.startsWith('mp4a') ? { supported: false, config } : ask(config)
       })
-      test.skip(!aac, 'this browser encodes no AAC')
-    }
+    await page.goto('/')
     await openFile(page, path)
     const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="audio"]')
     await expect(root.locator('canvas.au-wave')).toBeVisible()

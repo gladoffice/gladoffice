@@ -53,6 +53,10 @@ async function convert(
   onProgress: Progress,
 ): Promise<Written> {
   const m = await import('./media')
+  // MP4 sound is AAC: the bundled encoder where the browser has none (docs/spec/video.md, 4),
+  // registered with Mediabunny before the plan asks what it can encode
+  if (container === 'mp4')
+    await (await import('@gladoffice/audio-core/encoders/aac-fallback')).registerAacFallback()
   const env: PlanEnv = {
     video: (codec, width, height) => m.canEncodeVideo(codec, { width, height }),
     audio: (codec, sampleRate, numberOfChannels) =>

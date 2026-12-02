@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { aacConfigBytes, muxM4a } from '../src/encode/mp4-mux'
 import { runEncoder } from '../src/encode/webcodecs'
 import { encode } from '../src/formats'
 
 vi.mock('../src/encode/webcodecs', () => ({ runEncoder: vi.fn() }))
+
+afterEach(() => vi.unstubAllGlobals())
 
 /** the boxes of an MP4 level: type, start of body, end */
 function boxes(b: Uint8Array, from = 0, to = b.length) {
@@ -71,6 +73,8 @@ describe('the M4A writer', () => {
         timestamp: Math.round(((i - 1) * 1024e6) / 48000),
       })),
     })
+    vi.stubGlobal('AudioData', class {})
+    vi.stubGlobal('AudioEncoder', { isConfigSupported: async () => ({ supported: true }) })
     const left = new Float32Array(1500).fill(0.25)
     const right = new Float32Array(1500).fill(-0.25)
     const file = await encode('m4a', [left, right], 48000)

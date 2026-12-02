@@ -14,12 +14,18 @@ const stubEncoder = (codecs: string[]) =>
     }),
   })
 
-it('music m4a is offered only where the browser encodes AAC', async () => {
+it('music m4a is offered where the browser or the bundled encoder writes AAC', async () => {
   vi.stubGlobal('Worker', class {})
   vi.stubGlobal('AudioData', class {})
   stubEncoder(['opus'])
-  // Firefox: Opus but no AAC; the M4A item is left out of the menu
-  expect(await audioExportFormats()).toEqual(['mp3', 'ogg', 'flac'])
+  // Firefox: Opus but no AAC; the bundled encoder writes M4A
+  expect(await audioExportFormats()).toEqual(['mp3', 'ogg', 'm4a', 'flac'])
+  // without WebAssembly neither MP3 nor the bundled AAC encoder runs
+  vi.stubGlobal('WebAssembly', undefined)
+  expect(await audioExportFormats()).toEqual(['ogg', 'flac'])
+  vi.unstubAllGlobals()
+  vi.stubGlobal('Worker', class {})
+  vi.stubGlobal('AudioData', class {})
   stubEncoder(['opus', 'mp4a.40.2'])
   expect(await audioExportFormats()).toEqual(['mp3', 'ogg', 'm4a', 'flac'])
   stubEncoder(['mp4a.40.2'])
@@ -79,6 +85,8 @@ it('music m4a writes AAC in an MP4 container through Mediabunny', async () => {
   await expect(
     encodeM4a({ left: new Float32Array(0), right: new Float32Array(0), sampleRate: 48000 }),
   ).rejects.toThrow('no audio')
+  // no AAC encoder of the browser's and no WebAssembly for the bundled one
   stubEncoder([])
+  vi.stubGlobal('WebAssembly', undefined)
   await expect(encodeM4a({ left, right: left, sampleRate: 48000 })).rejects.toThrow('M4A')
 })

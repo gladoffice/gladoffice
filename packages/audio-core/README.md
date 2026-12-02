@@ -24,6 +24,12 @@ is `apps/audio`; decoding compressed formats is the browser's job there.
 - `./wav-labels` (labels as WAV cue points), `./label-parts` (one part of the mix per range
   label): the labels' files (`src/ops-labels.ts` holds their ops).
 - `./encoders/*`: browser encoders (MP3 via WebAssembly, Opus, the Ogg muxer) and `./encoders/encode`: `encodeAudio` (WAV, FLAC, MP3: the one encode path of the Audio and Music editors and the CLI) and `stereo()`.
+- `./encoders/aac-fallback`: `registerAacFallback()` registers the bundled AAC-LC encoder
+  with Mediabunny where the browser's `AudioEncoder` refuses AAC (resolves whether AAC can
+  be written), `nativeAac`, `aacFallbackRuns`; on a page it encodes in its own Worker
+  (`aac-worker.ts`). `./encoders/fdk-aac`: the encoder itself (`createAacStream`,
+  `encodeAacPcm` for a whole sound, `aacModule`), docs/spec/video.md 4 › The bundled AAC
+  encoder.
 
 ## Layout
 
@@ -41,6 +47,8 @@ E2E through the editor: `e2e/web/audio.spec.ts`, `e2e/web/audio-long-actions.spe
 
 - No DOM outside `src/encoders/`.
 - `src/encoders/rusty_mp3.wasm` is built, not hand-edited: `tools/mp3-wasm/` (see `ASSET-MODIFICATIONS.md`).
-- The MP3 and FLAC encoders, muxers, noise reduction and stretch stay out of the editor's first open.
+- `src/encoders/fdk_aac.wasm` is built, not hand-edited: `tools/aac-wasm/` (Fraunhofer FDK
+  AAC licence; NOTICE offers its source).
+- The MP3, AAC and FLAC encoders, muxers, noise reduction and stretch stay out of the editor's first open.
 
 Spec: [docs/spec/audio.md](../../docs/spec/audio.md) (Packages, Formats, AI, Budgets).

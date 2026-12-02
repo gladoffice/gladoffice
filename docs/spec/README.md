@@ -277,6 +277,14 @@ One line each; the details are in the spec named, and the open questions are in
   the owner has approved are listed in [assets-sources.md](assets-sources.md), and
   `bun run check:asset-sources` fails for a music, sound or picture record that names another.
 
+- 2026-12-02: codecs. The browser's and the system's own encoders come first. GladOffice
+  bundles one encoder of its own, AAC-LC from fdk-aac-free 2.0.3 (Fedora's tree with
+  HE-AAC removed, unmodified; encoder only, LC only), built to WebAssembly by
+  `tools/aac-wasm/`. It loads only where the browser cannot encode AAC, for MP4 sound and
+  M4A ([video.md](video.md), 4 › MP4 sound is AAC). FFmpeg's AAC encoder was rejected
+  (LGPL, larger). The Fraunhofer licence travels with the binary and the source is offered
+  (NOTICE).
+
 ### Decided by the agent (change if you disagree)
 
 - **Package manager.** Bun workspaces (`bun.lock`; user decision, 2026-10-11; npm before

@@ -540,6 +540,25 @@ export function generateWebNotices({
     }
   }
 
+  // the bundled AAC encoder (tools/aac-wasm): a copied asset built from a C library, so no
+  // npm or Cargo graph lists it; its licence is kept beside its build script
+  if (
+    files.some((path) => /fdk_aac[^/\\]*\.wasm$/.test(path)) ||
+    modules.some((id) => /packages\/audio-core\/src\/encoders\/fdk-aac\.ts/.test(slash(id)))
+  )
+    add(
+      'fdk-aac-free 2.0.3 (Third-Party Modified Version of the Fraunhofer FDK AAC Codec Library for Android)',
+      'FDK-AAC',
+      'https://src.fedoraproject.org/rpms/fdk-aac-free (source archive offered in NOTICE)',
+      [
+        {
+          file: 'LICENSE-FDK-AAC.txt',
+          text: read(join(root, 'tools/aac-wasm/LICENSE-FDK-AAC.txt')),
+        },
+      ],
+      'The AAC-LC encoder only, unmodified, compiled to WebAssembly (fdk_aac.wasm) with GladOffice’s Apache-2.0 interface (tools/aac-wasm); used where the browser cannot encode AAC.',
+    )
+
   if (packages.some(({ pkg }) => pkg.name === 'harfbuzzjs')) {
     add(
       'Unicode Character Database 17.0.0',

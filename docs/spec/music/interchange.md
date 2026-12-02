@@ -870,18 +870,22 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
 
 - File › Export › M4A writes AAC-LC (stereo, 192 kbit/s, the rendered rate when it is
   44.1 or 48 kHz, else resampled to 48 kHz) in an MP4 container. Encoding is the
-  browser's WebCodecs `AudioEncoder` (`mp4a.40.2`); the container is written by
-  Mediabunny (MPL-2.0, unmodified), the library the video export already uses
-  (`AudioSampleSource` into `Mp4OutputFormat`), loaded only on M4A export inside the same
-  short-lived Worker as MP3, Ogg and FLAC (`apps/music/src/aac-encode.ts`).
-- The option is shown only where `AudioEncoder.isConfigSupported` accepts that AAC
-  configuration; elsewhere (Firefox has no AAC encoder) it is hidden, not disabled, as
-  no reason helps the user: the other formats stay.
-- The CLI has no M4A: Node has no WebCodecs and GladOffice ships no AAC encoder of its
-  own (a WASM AAC encoder would be large and patent-encumbered for little gain over the
-  CLI's MP3, FLAC and WAV).
-- Acceptance: `music m4a is offered only where the browser encodes AAC`,
-  `music m4a writes AAC in an MP4 container through Mediabunny`.
+  browser's WebCodecs `AudioEncoder` (`mp4a.40.2`) where `AudioEncoder.isConfigSupported`
+  accepts that configuration, else the bundled AAC-LC encoder (fdk-aac-free in
+  WebAssembly, registered with Mediabunny: [video.md](../video.md), 4 › The bundled AAC
+  encoder; owner decision, 2026-12-02); the container is written by Mediabunny (MPL-2.0,
+  unmodified), the library the video export already uses (`AudioSampleSource` into
+  `Mp4OutputFormat`), loaded only on M4A export inside the same short-lived Worker as MP3,
+  Ogg and FLAC (`apps/music/src/aac-encode.ts`), where the bundled encoder runs in place.
+- The option is shown wherever WebAssembly runs (as MP3's); without it and without the
+  browser's AAC encoder it is hidden, not disabled, as no reason helps the user: the other
+  formats stay. Offline before the bundled encoder was ever loaded, the export says the
+  browser cannot encode M4A and names MP3 and WAV.
+- The CLI has no M4A yet: it could register the same encoder with Mediabunny in Node, but
+  its MP3, FLAC and WAV cover the need (an open item, not a refusal).
+- Acceptance: `music m4a is offered where the browser or the bundled encoder writes AAC`,
+  `music m4a writes AAC in an MP4 container through Mediabunny`, `music m4a uses the
+bundled AAC encoder where the browser has none` (`apps/music/tests/audio-m4a-fallback.test.ts`).
 
 ### FLAC
 

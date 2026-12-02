@@ -201,6 +201,10 @@ export function assets(hosted = hostedFonts) {
     ),
     // music: the editor's MP3 encoder and the synthesizer's data files (docs/spec/music.md)
     [join(repo, 'packages/audio-core/src/encoders/rusty_mp3.wasm'), 'rusty_mp3.wasm'],
+    // the bundled AAC-LC encoder an MP4's sound needs where Chrome has none (fdk-aac-free,
+    // unmodified; its licence travels with it, the source offer is in NOTICE)
+    [join(repo, 'packages/audio-core/src/encoders/fdk_aac.wasm'), 'fdk_aac.wasm'],
+    [join(repo, 'tools/aac-wasm/LICENSE-FDK-AAC.txt'), 'fdk_aac-LICENSE.txt'],
     // the music font the score export draws as paths (SIL OFL 1.1), with its licence
     [bravura('bravura.woff2'), 'bravura.woff2'],
     [bravura('LICENSE.txt'), 'bravura-LICENSE.txt'],

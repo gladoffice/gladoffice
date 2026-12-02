@@ -184,3 +184,8 @@ change. These source bytes, rather than pre-rebrand font hashes, are recorded.
 The Music MP3 Worker also seeds `tools/mp3-wasm/Cargo.toml` when its module or
 WASM asset is shipped. Its locked rusty_mp3 dependency and the Rust standard
 library are included; our Apache-2.0 wrapper is covered by the root license.
+
+The bundled AAC encoder (`fdk_aac*.wasm`, or `packages/audio-core/src/encoders/fdk-aac.ts`
+in the graph) adds fdk-aac-free 2.0.3 with the complete Fraunhofer FDK AAC licence from
+`tools/aac-wasm/LICENSE-FDK-AAC.txt` (the release archive's `NOTICE`, unchanged); the source
+offer is in NOTICE (tools/aac-wasm/README.md).

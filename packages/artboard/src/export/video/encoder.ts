@@ -5,7 +5,8 @@
 // How a video export encodes its frames (docs/spec/editors.md, Video and animated GIF
 // export): the browser's own WebCodecs encoders through Mediabunny (MPL-2.0, unmodified)
 // into MP4 or WebM, else the browser's MediaRecorder in real time, and GIFs with gifenc
-// (MIT). No encoder is bundled; Mediabunny is loaded only when a video is written.
+// (MIT). The one bundled encoder is AAC-LC (fdk-aac-free), for MP4 sound where the browser
+// has no AAC encoder; it and Mediabunny are loaded only when a video is written.
 import { GIFEncoder, applyPalette, quantize } from 'gifenc'
 
 import { RATE, mixWindow, type AudioJob } from './audio-mix'
@@ -31,7 +32,10 @@ export interface EncoderEnv {
   canEncodeAt720?(codec: VideoCodecId): Promise<boolean>
   /** MediaRecorder.isTypeSupported; absent without MediaRecorder */
   recorder?: (mime: string) => boolean
-  /** AudioEncoder.isConfigSupported accepts the codec at 48 kHz stereo; absent without AudioEncoder */
+  /**
+   * AudioEncoder.isConfigSupported accepts the codec at 48 kHz stereo, or the codec is AAC and
+   * the bundled encoder runs; absent with neither AudioEncoder nor WebAssembly
+   */
   canEncodeAudio?(codec: AudioCodecId): Promise<boolean>
 }
 
@@ -145,6 +149,9 @@ export async function browserEncoders(
     'captureStream' in HTMLCanvasElement.prototype
       ? (mime: string) => MediaRecorder.isTypeSupported(mime)
       : undefined
+  const audioEncoder = typeof AudioEncoder !== 'undefined'
+  // the bundled AAC encoder needs only WebAssembly (docs/spec/video.md, 4)
+  const bundledAac = typeof WebAssembly !== 'undefined'
   return {
     webcodecs,
     canEncode: async (codec) => {
@@ -164,16 +171,25 @@ export async function browserEncoders(
       })
     },
     ...(recorder ? { recorder } : {}),
-    ...(typeof AudioEncoder !== 'undefined'
+    ...(audioEncoder || bundledAac
       ? {
           canEncodeAudio: async (codec: AudioCodecId) => {
-            wakeMediaStack()
-            const { canEncodeAudio, QUALITY_HIGH } = await import('./media')
-            return canEncodeAudio(codec, {
-              numberOfChannels: 2,
-              sampleRate: RATE,
-              quality: QUALITY_HIGH,
-            })
+            if (audioEncoder) {
+              wakeMediaStack()
+              const { canEncodeAudio, QUALITY_HIGH } = await import('./media')
+              const native = await canEncodeAudio(codec, {
+                numberOfChannels: 2,
+                sampleRate: RATE,
+                quality: QUALITY_HIGH,
+              })
+              if (native) return true
+            }
+            // AAC from the bundled encoder where the browser has none (webCodecsSink), once
+            // it loads: offline before it was ever fetched the sound is Opus
+            if (codec !== 'aac' || !bundledAac) return false
+            const { registerAacFallback } =
+              await import('@gladoffice/audio-core/encoders/aac-fallback')
+            return registerAacFallback()
           },
         }
       : {}),
@@ -234,6 +250,10 @@ export async function webCodecsSink(
     latencyMode: 'quality',
   })
   output.addVideoTrack(source, { frameRate: fps })
+  // AAC where the browser cannot encode it: the bundled encoder, registered with this
+  // context's Mediabunny for what the browser refuses (docs/spec/video.md, 4)
+  if (audio?.codec === 'aac')
+    await (await import('@gladoffice/audio-core/encoders/aac-fallback')).registerAacFallback()
   const sound = audio ? new AudioSampleSource({ codec: audio.codec, quality: QUALITY_HIGH }) : null
   if (sound) output.addAudioTrack(sound)
   const sources = new Map(audio?.sources)

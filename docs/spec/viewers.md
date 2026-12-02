@@ -656,8 +656,11 @@ the tab closes); a file the browser cannot decode says so.
   opens). GIF: frames taken by seeking, drawn to a canvas, `gifenc` (already in the
   repository), at most 15 fps and 480 px wide. Each writer loads on its own Save As.
 - What a WebM or MP4 holds (`plan.ts`, DOM-free): an MP4 H.264 video and AAC sound (what
-  players expect; Opus only where the browser encodes no AAC, video.md, 4 → MP4 sound is
-  AAC: an Opus track is re-encoded as AAC where AAC is encoded, else kept as Opus), a WebM
+  players expect; video.md, 4 → MP4 sound is AAC: an Opus track is re-encoded as AAC, by
+  the browser's encoder or else the bundled one, which Save As MP4 registers with
+  Mediabunny before the plan asks; Opus is kept only where neither encodes the track: no
+  WebAssembly, the bundled encoder not loadable, a rate other than 44.1 or 48 kHz or more
+  than two channels), a WebM
   VP9 or VP8 and Opus or Vorbis. A stream already in a codec of
   the container keeps it and is copied where the cut allows (a part from the video's start;
   else it is re-encoded in that codec where the browser encodes it); any other stream is
@@ -694,7 +697,7 @@ right for the container is kept (copied where the cut allows)`,
 `sound the browser cannot encode is dropped and said`, `a video larger than the encoder
 takes is scaled down to fit 1920 × 1080`. E2E (`e2e/web/video.spec.ts`): `a WebM plays, grabs a
 frame as a PNG and saves a cut`; (`e2e/web/viewers-video.nightly.spec.ts`): `Save As MP4
-writes AAC sound where the browser encodes AAC, else Opus`.
+writes AAC sound, with the bundled encoder where the browser has none`.
 
 ## 3D model (`model`)
 

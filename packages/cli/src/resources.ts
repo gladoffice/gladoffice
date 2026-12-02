@@ -300,6 +300,15 @@ export function mp3WasmPath(): string | null {
   ])
 }
 
+/** The bundled AAC-LC encoder (fdk-aac-free WASM) the design page's MP4 export may load, beside the bundle or in the checkout. */
+export function aacWasmPath(): string | null {
+  const root = workspaceRoot()
+  return firstExisting([
+    join(scriptDir(), 'fdk_aac.wasm'),
+    root ? join(root, 'packages', 'audio-core', 'src', 'encoders', 'fdk_aac.wasm') : null,
+  ])
+}
+
 /** The music font (Bravura WOFF2, OFL) the score export outlines, beside the bundle or in the checkout. */
 export function bravuraPath(): string | null {
   let installed: string | null = null

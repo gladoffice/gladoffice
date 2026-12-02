@@ -4,7 +4,13 @@
 // export › Encoding): WebKitGTK and WPE answer no to every codec until their media stack
 // has started, which asking a media element what it plays does.
 import { afterEach, expect, it, vi } from 'vitest'
-import { browserEncoders } from './encoder'
+import { browserEncoders, chooseAudioCodec } from './encoder'
+
+/** whether the bundled AAC encoder loads (it does not offline before it was ever fetched) */
+const bundled = vi.hoisted(() => ({ loads: true }))
+vi.mock('@gladoffice/audio-core/encoders/aac-fallback', () => ({
+  registerAacFallback: async () => bundled.loads,
+}))
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -28,4 +34,37 @@ it('the encoder probe wakes the media stack first', async () => {
   )
   const env = await browserEncoders(1280, 720, 30)
   expect(await env.canEncode('avc')).toBe(true)
+})
+
+// docs/spec/video.md, 4 › MP4 sound is AAC: the browser's AAC encoder first, else the
+// bundled one (registered by webCodecsSink), which needs only WebAssembly
+it('MP4 sound is AAC with the bundled encoder where the browser has none', async () => {
+  vi.spyOn(HTMLMediaElement.prototype, 'canPlayType').mockReturnValue('maybe')
+  const browser = (codecs: string[]) =>
+    vi.stubGlobal('AudioEncoder', {
+      isConfigSupported: async (config: AudioEncoderConfig) => ({
+        supported: codecs.some((c) => config.codec.startsWith(c)),
+        config,
+      }),
+    })
+  browser(['opus'])
+  let env = await browserEncoders(1280, 720, 30)
+  expect(await env.canEncodeAudio?.('aac')).toBe(true)
+  expect(await env.canEncodeAudio?.('opus')).toBe(true)
+  expect(await chooseAudioCodec('mp4', env)).toBe('aac')
+  // offline before the bundled encoder was ever loaded: the browser's Opus
+  bundled.loads = false
+  expect(await chooseAudioCodec('mp4', env)).toBe('opus')
+  bundled.loads = true
+  // no AudioEncoder at all: AAC still, and no Opus
+  vi.stubGlobal('AudioEncoder', undefined)
+  env = await browserEncoders(1280, 720, 30)
+  expect(await env.canEncodeAudio?.('aac')).toBe(true)
+  expect(await env.canEncodeAudio?.('opus')).toBe(false)
+  expect(await chooseAudioCodec('webm', env)).toBeNull()
+  // neither AudioEncoder nor WebAssembly: no sound
+  vi.stubGlobal('WebAssembly', undefined)
+  env = await browserEncoders(1280, 720, 30)
+  expect(env.canEncodeAudio).toBeUndefined()
+  expect(await chooseAudioCodec('mp4', env)).toBeNull()
 })
