@@ -284,6 +284,12 @@ register({
     if (typeof op.layout !== 'string' || !Array.isArray(op.items)) {
       throw new GuidedError('op "addSmartArt" needs "layout" and "items".')
     }
+    // a venn draws at most four circles: more would be dropped from the slide
+    if (op.layout === 'venn' && op.items.length > 4) {
+      throw new GuidedError(
+        `op "addSmartArt": a venn draws 2-4 overlapping groups, not ${op.items.length}; keep the four that overlap, or use "matrix" or "list".`,
+      )
+    }
   },
   apply(op, ctx): OpRecord {
     const { index } = resolveSlide(ctx, op)
