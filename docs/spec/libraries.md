@@ -31,7 +31,7 @@ library view (music-library.md). Nothing is copied (`bun run check:duplicates`).
   choice, one of `photo`, `3d`, `illustration`, `painted`, `drawn`, `print`, `vector`,
   `collage`, `texture` (packages/templates/IMAGES.md §12, Type filter), by the same rules
   (none is Any and is left out; any other value, a fine medium id too, is dropped, checked
-  against the shared list `PICTURE_TYPES` of `@gladoffice/artboard/picture-mediums.mjs`; it
+  against the shared list `PICTURE_TYPES` of `@gladoffice/platform/picture-mediums.mjs`; it
   comes after `q` and before the origin; a change replaces the address; the rail's links keep
   it). The browser's Type select sits beside Kind and Orientation: Any, Photo, 3D render,
   Illustration (all) with Painted, Drawn, Print, Vector and Collage indented under it, then

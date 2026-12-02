@@ -5,12 +5,12 @@ import type {
   PictureForm,
   PictureMedium,
   PictureType,
-} from '../../artboard/src/host/picture-mediums.mjs'
+} from '../../platform/src/picture-mediums.mjs'
 import {
   PICTURE_TYPES,
   mediumType,
   ofPictureType,
-} from '../../artboard/src/host/picture-mediums.mjs'
+} from '../../platform/src/picture-mediums.mjs'
 
 export interface PictureUse {
   roles: Set<string>

@@ -527,7 +527,7 @@ rules only (no AI at build or run time):
   sentence's order. A query in any language reaches them through the lexicon, as the
   template search does.
 - `medium` (owner decision, 2026-12-01): how an illustration (or a 3D render) is rendered,
-  one of 13 ids (`PICTURE_MEDIUMS`, `packages/artboard/src/host/picture-mediums.mjs`):
+  one of 13 ids (`PICTURE_MEDIUMS`, `packages/platform/src/picture-mediums.mjs`):
   `photo`, `3d-render`, `watercolour`, `gouache-or-painted`, `oil-or-acrylic`,
   `ink-or-line-art`, `pencil-or-charcoal`, `woodcut-or-linocut`, `risograph-or-screenprint`,
   `flat-vector`, `paper-cut-or-collage`, `pixel-art`, `mixed-or-other`. What a picture _is_
@@ -554,7 +554,7 @@ rules only (no AI at build or run time):
   **Type filter** (owner decisions, 2026-12-01). One filter, derived from both facts, in the
   browser's Type select, the library address's `type`, `picture_search`'s `type` and
   `design pictures --type` (`design_pictures.type`). One table (`ofPictureType`,
-  `packages/artboard/src/host/picture-mediums.mjs`); the index carries the kind as form bits
+  `packages/platform/src/picture-mediums.mjs`); the index carries the kind as form bits
   (below). The medium decides where it is known, the kind where it is not: a photoreal picture
   whose manifest kind is `illustration` but whose medium is `photo` is a Photo, where users
   look for it.

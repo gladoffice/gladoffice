@@ -5,7 +5,7 @@
 // where they were opened (`from`, `insert`, `into`); the template gallery and the music
 // library keep their own parameters and take the same origin after them. Pure, no DOM.
 import { FEATURE_SVG } from '@gladoffice/platform/features'
-import { PICTURE_TYPES } from '@gladoffice/artboard/picture-mediums.mjs'
+import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
 
 /** the libraries that show in the shell's library dialog (LibraryDialog.svelte) */
 export type OverlayLibrary = 'pictures' | 'svg-assets' | 'sounds'

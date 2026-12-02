@@ -4,10 +4,10 @@
 import { gstSheetName } from '@gladoffice/gladsheet/sniff'
 
 /** A document's entries by name, as its package (or `''` for a single file) holds them. */
-export type Entries = ReadonlyMap<string, Uint8Array>
+type Entries = ReadonlyMap<string, Uint8Array>
 
 /** The longest AI instruction a message keeps, `…` included. */
-export const AI_MESSAGE_MAX = 72
+const AI_MESSAGE_MAX = 72
 /** Names a summary lists before "and N more". */
 const NAMED = 3
 

@@ -38,7 +38,6 @@
     "./search/stage-core.mjs": "./src/search/stage-core.mjs",
     "./search/staged-file.mjs": "./src/search/staged-file.mjs",
     "./search/lexicon-shards.mjs": "./src/search/lexicon-shards.mjs",
-    "./picture-mediums.mjs": "./src/host/picture-mediums.mjs",
     "./animation/parallax-rate.mjs": "./src/animation/parallax-rate.mjs",
     "./agent/*": "./src/agent/*.ts",
     "./animation/*": "./src/animation/*.ts",

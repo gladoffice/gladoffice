@@ -11,7 +11,7 @@ import {
   PICTURE_TYPES,
   mediumType,
   ofPictureType,
-} from '../../artboard/src/host/picture-mediums.mjs'
+} from '../../platform/src/picture-mediums.mjs'
 import { TEXT_SIDES, subjectSentence } from './picture-measure.mjs'
 import { assetName, forEachPictureSource } from './picture-sources.mjs'
 import { STYLE_PICTURE_NAME_RE } from './picture-library.mjs'

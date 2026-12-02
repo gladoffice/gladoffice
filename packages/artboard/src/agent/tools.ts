@@ -9,7 +9,7 @@ import { TEMPLATE_SEARCH_INPUT } from './templates'
 import { CRITIC_GUIDE, DESIGN_CHECK_INPUT } from './critic'
 import { fontGuide } from './validate'
 import { SVG_ASSET_SEARCH_TOOL, svgAssetInsertTool } from './svg-asset-tools'
-import { PICTURE_TYPES } from '../host/picture-mediums.mjs'
+import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
 
 export const WEBSITE_SEMANTICS =
   'On websites, give each band a group with role "section" and a kind (nav first, footer last), each page its role and one title, and each picture alt.'
