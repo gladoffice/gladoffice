@@ -95,8 +95,16 @@ function coloursOf(el: CanvasElement): unknown[] {
     return cellBoxes(el).flatMap((box) => {
       const base = cellTextColor(el, box.row)
       const { paragraphs, text } = box.cell
+      // a run draws a letter, or a line under or through a space
+      const draws = (r: { text: string; underline?: boolean; strike?: boolean }) =>
+        !!r.text.trim() ||
+        (!!r.text && !!((r.underline ?? el.underline) || (r.strike ?? el.strike)))
       const runs = paragraphs
-        ? paragraphs.flatMap((p) => p.runs.filter((r) => r.text.trim()).map((r) => r.color ?? base))
+        ? paragraphs.flatMap((p) => [
+            // a list marker: its own colour, else the cell's default (a picture marker has none)
+            p.marker && !p.marker.soft && !p.marker.image ? (p.marker.color ?? base) : undefined,
+            ...p.runs.filter(draws).map((r) => r.color ?? base),
+          ])
         : text.trim()
           ? [base]
           : []
@@ -215,6 +223,11 @@ export function checkStyle(c: Ctx, rules: StyleRules): void {
           message: `a soft shadow: the ${style} style uses hard offset shadows or none`,
           fix: `set the shadow's blur to 0 or remove it${orShapes}`,
         }
+      case 'page-gradient':
+        return {
+          message: `a gradient page background: the ${style} style uses flat colour`,
+          fix: 'set the page background to one solid colour of the palette',
+        }
       case 'glow':
         return { message: `a glow: the ${style} style uses none`, fix: 'remove the glow' }
       case 'radius':
@@ -248,8 +261,7 @@ export function checkStyle(c: Ctx, rules: StyleRules): void {
       severity: 'warn',
       ids: [],
       box: [0, 0, c.W, c.H],
-      message: `a gradient page background: the ${style} style uses flat colour`,
-      fix: 'set the page background to one solid colour of the palette',
+      ...describe('page-gradient'),
     })
   // a layout writes no element: the page as a whole
   if (banned.includes('layout')) {

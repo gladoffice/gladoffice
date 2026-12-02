@@ -346,12 +346,43 @@ describe('design critic: style', () => {
     drawn.borderColor = '#FF3EA5'
     drawn.borderWidth = 1
     drawn.rows[0]!.cells[0] = { text: 'Total' }
-    const issues = styleIssues(doc([covered, drawn]), {
+    // black runs, but the list marker inherits the green default
+    const bullet = createTable({ rows: 1, cols: 1 })
+    bullet.id = 'bullet'
+    bullet.x = 100
+    bullet.y = 700
+    bullet.color = '#1F8A3B'
+    bullet.borderWidth = 0
+    bullet.rows[0]!.cells[0] = {
+      text: 'Item',
+      paragraphs: [
+        {
+          marker: { text: '•', x: 0, indent: 20, width: 10, height: 10 },
+          runs: [{ text: 'Item', color: '#111111' }],
+        },
+      ],
+    }
+    // a green underlined space between two black words: its underline is drawn
+    const space = createTable({ rows: 1, cols: 1 })
+    space.id = 'space'
+    space.x = 600
+    space.y = 700
+    space.color = '#111111'
+    space.borderWidth = 0
+    space.rows[0]!.cells[0] = {
+      text: 'a b',
+      paragraphs: [
+        {
+          runs: [{ text: 'a' }, { text: ' ', color: '#1F8A3B', underline: true }, { text: 'b' }],
+        },
+      ],
+    }
+    const issues = styleIssues(doc([covered, drawn, bullet, space]), {
       ...RULES,
       never: { hues: ['green', 'pink'] },
     })
     const byMessage = (re: RegExp) => issues.find((i) => re.test(i.message))
-    expect(byMessage(/^green colour/)?.ids).toEqual(['drawn'])
+    expect(byMessage(/^green colour/)?.ids).toEqual(['drawn', 'bullet', 'space'])
     expect(byMessage(/^pink colour/)?.ids).toEqual(['drawn'])
   })
 
@@ -372,6 +403,20 @@ describe('design critic: style', () => {
     const shadow = styleIssues(doc([shadowed]), { ...RULES, own: {}, ownUnread: true })
     expect(shadow.find((i) => /^a shadow/.test(i.message))?.fix).toMatch(
       /^remove the shadow \(the bauhaus style's own options could not be loaded/,
+    )
+    // only the page background's gradient breaks a rule: the note is there too
+    const page = doc([])
+    page.pages[0]!.background = {
+      type: 'linear',
+      angle: 90,
+      stops: [
+        { color: '#F1ECE0', offset: 0 },
+        { color: '#E2DED3', offset: 1 },
+      ],
+    }
+    const gradient = styleIssues(page, { ...RULES, own: {}, ownUnread: true })
+    expect(gradient.find((i) => /gradient page background/.test(i.message))?.fix).toMatch(
+      /\(the bauhaus style's own options could not be loaded/,
     )
   })
 
