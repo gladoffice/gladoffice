@@ -377,7 +377,8 @@ radius`; pictures: `radii.image ?? radius` without a mask or under `rounded-rect
   "Card and picture corners rounded more than N % of the shorter side". Controls (buttons, badges, inputs) keep their own
   `radii` and `maxRadius` does not limit them: the owner gave Bauhaus `circle-frame` with its
   pill controls (default-overrides.json, 2026-12-02), and `design_check`'s `style` check leaves
-  button and badge plates out the same way. A colour option breaks `hues` when its primary,
+  button and badge plates out the same way, reading them with the same `platesOf` (5.8.5), so a
+  small decoration inside a button is counted. A colour option breaks `hues` when its primary,
   accent or accent 2 (light or dark set) is in one of those families. Hue families are the HSL hue of a colour
   that is not neutral (`hueFamily`, `packages/artboard/src/agent/style-never.ts`; the same
   function the `style` check of `design_check` uses).
@@ -765,7 +766,8 @@ tag text and a plate, matched 573 large groups, taller than 120 px or over 60,00
 templates, which became stadiums). Its plate is a `ground`, `accent` or `card` shape among the group's own children
 that is a `rect`, `rounded-rect` or `pill`, with no `adjust` but `adj`, covering at least 80 %
 of the group's box (the part of the box it lies over, not its own area: a plate as large as the
-button but pushed aside is none).
+button but pushed aside is none). `plateKind` and `platesOf` live in
+`packages/artboard/src/agent/plates.ts`, shared with `design_check`'s `style` check (4.5).
 
 Before any write the plate remembers the template's corners once, `plateCorners: { shapeId,
 adj? }`, as drawn (`adj` clamped to 0–50000, as the renderer clamps it) (artboard `ShapeElement`, an app field of the `.glad` file, read back only with one of
