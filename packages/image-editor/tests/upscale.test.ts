@@ -212,6 +212,7 @@ describe('Smart Upscale & Enhance', () => {
       const modal = document.createElement('div')
       modal.setAttribute('role', 'dialog')
       modal.setAttribute('aria-modal', 'true')
+      modal.toggleAttribute('data-upscale', true)
       modal.innerHTML = '<button type="button" data-upscale-scale="2">Upscale 2×</button>'
       target.append(modal)
       modal.querySelector('button')!.focus()

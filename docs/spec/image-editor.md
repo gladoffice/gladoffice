@@ -1918,8 +1918,8 @@ one chunk on use; the worker side stays out`.
     says so ("The model could not be downloaded. Check the connection and try again.") with
     **Try again**, which runs the preview again; a device that cannot run the model says "Upscale
     does not work on this device." The editor gives its keys to the dialog while it is open
-    (a key pressed in an `aria-modal` dialog over the editor is never an editor shortcut; the
-    Edit image modal that holds the editor keeps every shortcut).
+    (a key pressed in it, marked `data-upscale`, is never an editor shortcut; the Edit image
+    modal that holds the editor keeps every shortcut).
   - **The estimate** (owner decision, 2026-12-02): once the preview has run, the dialog says
     how long the chosen mode takes here, "About 3 min on this device" (`upscaleEstimate`; the
     time in the UI language's units, `Intl.NumberFormat` minutes, or seconds under a
