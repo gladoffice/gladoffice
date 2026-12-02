@@ -366,7 +366,7 @@ package's folders, licences and convert script and installs the repository's fra
     real WebAssembly engine in a worker thread and the browser's save plan; the edit
     changes one cell of the first worksheet (a workbook of chart sheets alone gets no
     edit). Every other value, formula and sheet name must survive; an
-    unedited package keeps its bytes but for `fullCalcOnLoad`.
+    unedited save keeps every package part byte-identical.
   - Decks (`packages/pptx-artboard/tests/corpus.test.ts`, acceptance
     `pptx corpus imports with a report and no crash` and
     `pptx corpus stays schema-valid after every element moves by 1 px`): the import
