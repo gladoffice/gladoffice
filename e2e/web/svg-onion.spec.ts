@@ -36,9 +36,66 @@ async function exportAnimatedSvg(
   await dialog.getByRole('button', { name: 'Download' }).click()
   const path = testInfo.outputPath(name)
   await (await download).saveAs(path)
+  // the dialog stays open after a download; Escape closes it once it is idle
+  await expect(dialog.getByRole('button', { name: 'Download' })).toBeEnabled()
+  await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
   return readFile(path, 'utf8')
 }
+
+interface ScrubCost {
+  /** the work a step does before the browser may draw, ms per step (median of three rounds) */
+  script: number
+  /** the time from step to step, each waiting for the next animation frame, ms per step */
+  wall: number
+  /** the steps that changed the drawing, of 25 per round */
+  moved: number
+}
+
+/**
+ * Three rounds of a scrub from the start: 25 steps forward, one per animation frame (the walk
+ * is 30 frames and a step past the end stays there).
+ */
+function scrubCost(page: Page): Promise<ScrubCost> {
+  return page.evaluate(async () => {
+    const target = document.querySelector('.gladoffice-svg .canvas-viewport')!
+    const artwork = document.querySelector('.gladoffice-svg svg.artboard')!
+    const nextFrame = () => new Promise((done) => requestAnimationFrame(done))
+    const middle = (values: number[]) => values.sort((a, b) => a - b)[1]!
+    // the drawing's own nodes (ghosts carry no node ids), cheap to read
+    const pose = () =>
+      [...artwork.querySelectorAll('[data-node-id]')]
+        .map((node) => node.getAttribute('transform'))
+        .join()
+    const scripts: number[] = []
+    const walls: number[] = []
+    let moved = 25
+    for (let round = 0; round < 3; round += 1) {
+      target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+      await nextFrame()
+      await nextFrame()
+      const start = performance.now()
+      let script = 0
+      let changed = 0
+      for (let step = 0; step < 25; step += 1) {
+        const before = pose()
+        const stepStart = performance.now()
+        target.dispatchEvent(new KeyboardEvent('keydown', { key: '.', bubbles: true }))
+        await Promise.resolve()
+        script += performance.now() - stepStart
+        await nextFrame()
+        if (pose() !== before) changed += 1
+      }
+      walls.push((performance.now() - start) / 25)
+      scripts.push(script / 25)
+      moved = Math.min(moved, changed)
+    }
+    return { script: middle(scripts), wall: middle(walls), moved }
+  })
+}
+
+const summary = (cost: ScrubCost) =>
+  `script ${cost.script.toFixed(1)} ms, step to step ${cost.wall.toFixed(1)} ms`
 
 test('onion skin shows ghosts under the artwork and leaves the export unchanged', async ({
   page,
@@ -53,9 +110,10 @@ test('onion skin shows ghosts under the artwork and leaves the export unchanged'
 
   const before = await exportAnimatedSvg(page, svg, testInfo, 'before.svg')
 
-  // a few frames in, then View › Onion skin
+  // a scrub without the ghosts leaves the playhead frames in, then View › Onion skin
   await artboard.click({ position: { x: 4, y: 4 } })
-  for (let step = 0; step < 6; step += 1) await page.keyboard.press('.')
+  const withoutGhosts = await scrubCost(page)
+  expect(withoutGhosts.moved).toBe(25)
   await svg.getByRole('button', { name: 'View', exact: true }).click()
   const row = svg.getByRole('menuitemcheckbox', { name: /Onion skin/ })
   await expect(row).toHaveAttribute('aria-checked', 'false')
@@ -73,32 +131,15 @@ test('onion skin shows ghosts under the artwork and leaves the export unchanged'
   ).toBe(true)
   await expect(svg.getByRole('group', { name: 'Onion skin' })).toBeVisible()
 
-  // scrubbing frame by frame stays smooth: the frame times while the playhead steps
-  const frameTimes = await page.evaluate(async () => {
-    const times: number[] = []
-    let last = performance.now()
-    let running = true
-    const tick = (now: number) => {
-      times.push(now - last)
-      last = now
-      if (running) requestAnimationFrame(tick)
-    }
-    requestAnimationFrame(tick)
-    const target = document.querySelector('.gladoffice-svg .canvas-viewport')!
-    for (let step = 0; step < 40; step += 1) {
-      target.dispatchEvent(new KeyboardEvent('keydown', { key: '.', bubbles: true }))
-      await new Promise((done) => requestAnimationFrame(done))
-    }
-    running = false
-    return times.slice(2)
-  })
-  const sorted = [...frameTimes].sort((a, b) => a - b)
-  const median = sorted[Math.floor(sorted.length / 2)]
-  testInfo.annotations.push({
-    type: 'scrub frame time',
-    description: `median ${median.toFixed(1)} ms, worst ${sorted.at(-1)!.toFixed(1)} ms over ${sorted.length} frames`,
-  })
-  expect(median).toBeLessThan(50)
+  // scrubbing stays smooth: a step's work with the ghosts on is about that of the same scrub
+  // without them, since the ghosts wait while the playhead moves (drawing them every step
+  // measured 6–10 ms against 3–4 ms here); this machine's load moves both alike
+  const withGhosts = await scrubCost(page)
+  expect(withGhosts.moved).toBe(25)
+  testInfo.annotations.push({ type: 'scrub, onion off', description: summary(withoutGhosts) })
+  testInfo.annotations.push({ type: 'scrub, onion on', description: summary(withGhosts) })
+  expect(withGhosts.script).toBeLessThanOrEqual(withoutGhosts.script * 1.4 + 1)
+  // at rest the ghosts follow the playhead
   await expect(ghosts).toHaveCount(4)
 
   // Shift+O hides them again; the export is the same with them on

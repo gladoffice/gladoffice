@@ -220,7 +220,11 @@ before and cool after, the nearest ghost the strongest, and a cap on the samples
     canvas's queries never see a ghost. Not in the document, the undo history or any
     export.
   - Hidden while the animation plays (the ghosts would trail the playhead and cost frames);
-    they come back when it stops.
+    they come back when it stops. While the playhead is scrubbed the ghosts wait and follow it
+    once it has rested for two frames: each ghost is a full drawing, and four of them more than
+    doubled a scrub step on the walker (measured 25 ms off, 52–64 ms on, on a loaded machine),
+    so a moving playhead never waits for them. A frame step (`.` or `,`) rests, so its ghosts
+    show a frame later.
   - **Settings:** while Onion skin is on in Animate mode, the timeline's settings row
     (after Frame rate and Loop) shows **Onion skin**: **Before**, **After** (0 to 10 each)
     and **Every** (1 to 60 `fr`), the same number fields as Duration and Frame rate (typed,
@@ -338,6 +342,8 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `ghost documents are cached per document version and frame`
 - `a frame's pose is solved once per document version`
 - `onion sampling of the walker fits a frame`
+- `onion ghosts follow the playhead once it rests`
+- `onion skin shows ghosts under the artwork and leaves the export unchanged` (E2E: a scrub with the ghosts on takes about as long as with them off)
 - `a motion path samples a bone tip every frame with dots at the keys that move it`
 - `a motion path follows a layer carried by its bone and caps its samples`
 - `the onion skin and motion paths change neither the document nor the undo history`

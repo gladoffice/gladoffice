@@ -8,6 +8,7 @@
    * fading with distance. The canvas draws it under the artwork; it takes no pointer events
    * and is never part of the document or an export. Hidden while the animation plays.
    */
+  import { untrack } from 'svelte'
   import { createRenderIdScope } from '../io/render-ids'
   import { getEditor } from '../store/editor.svelte'
   import OnionGhost from './OnionGhost.svelte'
@@ -27,12 +28,23 @@
     return scope
   }
 
+  // While the playhead moves, the ghosts wait: they follow it once it has rested for two frames,
+  // so a scrub never waits for four more copies of the drawing (svg-bones.md, Cost).
+  let ghostTime = $state(untrack(() => editor.playback.currentTime))
+  $effect(() => {
+    const time = editor.playback.currentTime
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => (ghostTime = time))
+    })
+    return () => cancelAnimationFrame(frame)
+  })
+
   const ghosts = $derived.by(() => {
     if (editor.playback.playing) return []
     const project = editor.document.project
     const settings = editor.view.onion
     // the farthest first, so the nearer ghosts lie over them
-    return onionTimes(editor.playback.currentTime, settings, project)
+    return onionTimes(ghostTime, settings, project)
       .sort((a, b) => b.index - a.index)
       .map((ghost) => {
         const slot = `${ghost.side}-${ghost.index}`

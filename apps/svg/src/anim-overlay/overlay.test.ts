@@ -134,6 +134,34 @@ describe('onion skin and motion paths', { timeout: 30_000 }, () => {
     expect(every.value).toBe('2')
   })
 
+  it('onion ghosts follow the playhead once it rests', async () => {
+    const { editor, view, settled } = setup()
+    editor.view.onionSkin = true
+    flushSync()
+    await settled()
+    const svg = view.container.querySelector('svg.artboard')!
+    const ghostMarkup = () =>
+      [...svg.querySelectorAll('.onion-ghost')].map((ghost) => ghost.innerHTML).join('|')
+    const at500 = ghostMarkup()
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+
+    // a moving playhead: the ghosts wait
+    editor.playback.seek(250)
+    flushSync()
+    await nextFrame()
+    editor.playback.seek(200)
+    flushSync()
+    await nextFrame()
+    flushSync()
+    expect(ghostMarkup()).toBe(at500)
+
+    // two frames at rest: they follow
+    await nextFrame()
+    await nextFrame()
+    flushSync()
+    expect(ghostMarkup()).not.toBe(at500)
+  })
+
   it('motion paths draw the selected bone tip over the artwork', async () => {
     const { editor, view, viewMenu, settled } = setup()
     editor.selection.selectBone('arm')
