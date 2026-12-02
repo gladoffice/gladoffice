@@ -352,6 +352,7 @@ export async function saveTab(
   }
   choosing(true)
   let reopen: OfficeFile | undefined
+  let releaseVersions: (() => void) | undefined
   try {
     // Save As › Save as type: chosen before the editor serializes (docs/spec/shell.md)
     const current = currentTabFormat(tab)
@@ -425,6 +426,8 @@ export async function saveTab(
     const written = copy ? { ...file, id: crypto.randomUUID() } : file
     // a package folder's entries as its writer left them: this save's version holds them
     let entries: ReadonlyMap<string, Uint8Array> | undefined
+    // closing the window waits from the write until this save's version is queued
+    releaseVersions = git?.holdVersions()
     const saved = await saveWithUserGesture(
       // a tab the user named saves under its name (docs/spec/shell.md, Tabs › Names); one
       // still on its default name suggests its first page's title (First save suggests…)
@@ -518,6 +521,7 @@ export async function saveTab(
       notify(() => t('saveFailed', { name: tab.title, error: messageForError(error) }), true)
     return false
   } finally {
+    releaseVersions?.()
     tab.saveOpen = false
     tab.saving = false
     tab.recovery.resume()

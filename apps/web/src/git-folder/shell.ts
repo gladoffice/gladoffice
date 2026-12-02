@@ -64,7 +64,22 @@ function queued<T>(path: string, run: () => Promise<T>): Promise<T> {
  * clean before its version is committed (docs/spec/git-folder.md, Saving).
  */
 export async function versionsSettled(): Promise<void> {
-  while (queues.size) await Promise.all(queues.values())
+  while (queues.size || saves.size) await Promise.all([...queues.values(), ...saves])
+}
+
+/**
+ * Saves under way, from their write until their version is queued: the tab is clean and
+ * Saved shows before the destination's folder is looked up.
+ */
+const saves = new Set<Promise<void>>()
+export function holdVersions(): () => void {
+  let release = () => {}
+  const save = new Promise<void>((resolve) => (release = resolve))
+  saves.add(save)
+  return () => {
+    saves.delete(save)
+    release()
+  }
 }
 
 /** Where the tab's next save goes in a git folder, if it is in one (and its mark). */

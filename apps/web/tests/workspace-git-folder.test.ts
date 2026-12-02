@@ -438,3 +438,37 @@ it('closing the window waits for the version a save is still making', async () =
   await settle()
   expect(settled).toBe(true)
 })
+
+it('closing right after Saved waits for the git lookup and the version it starts', async () => {
+  const tab = await mounted()
+  // the tab is clean and Saved shows while the destination's folder is still looked up
+  let found: (folder: string | null) => void = () => {}
+  const lookup = f.git.folderOf.getMockImplementation()!
+  const writes = f.files.save.mock.calls.length
+  // the lookups before the write answer; the one after it (where the save went) waits
+  let waiting = false
+  f.git.folderOf.mockImplementation((path: string) => {
+    if (f.files.save.mock.calls.length === writes) return lookup(path)
+    waiting = true
+    return new Promise((resolve) => (found = resolve)).then(() => lookup(path)) as ReturnType<
+      typeof lookup
+    >
+  })
+  let commit: (id: string) => void = () => {}
+  f.git.commit.mockImplementation(() => new Promise((resolve) => (commit = resolve)))
+  const saving = workspace.saveTab(tab)
+  // written, and looking up where it went
+  await vi.waitFor(() => expect(waiting).toBe(true))
+  let settled = false
+  void shell.versionsSettled().then(() => (settled = true))
+  await settle()
+  expect(settled).toBe(false)
+  f.git.folderOf.mockImplementation(lookup)
+  found(null)
+  await settle()
+  expect(settled).toBe(false)
+  commit('c1')
+  expect(await saving).toBe(true)
+  await settle()
+  expect(settled).toBe(true)
+})
