@@ -30,7 +30,16 @@ impl TemporaryFile {
             if path.file_name() == destination.file_name() {
                 continue;
             }
-            match OpenOptions::new().write(true).create_new(true).open(&path) {
+            let mut options = OpenOptions::new();
+            options.write(true).create_new(true);
+            // replacing a file: owner-only until its permissions are copied, before any
+            // byte is written, so a private file's bytes are never readable by others
+            // meanwhile; a new file takes the system's default, as it ends up with
+            #[cfg(unix)]
+            if destination.is_file() {
+                std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+            }
+            match options.open(&path) {
                 Ok(file) => {
                     return Ok(Self {
                         path,
@@ -76,6 +85,7 @@ pub fn write_atomically(path: &Path, bytes: &[u8]) -> Result<(), String> {
 
 fn write_with(path: &Path, write: impl FnOnce(&mut File) -> io::Result<()>) -> Result<(), String> {
     let mut temporary = TemporaryFile::create(path, &NEXT_TEMPORARY)?;
+    keep_permissions(temporary.file.as_ref().expect("new temporary file has an open handle"), path);
     write(
         temporary
             .file
@@ -83,7 +93,6 @@ fn write_with(path: &Path, write: impl FnOnce(&mut File) -> io::Result<()>) -> R
             .expect("new temporary file has an open handle"),
     )
         .map_err(|error| format!("Cannot write {}: {error}", temporary.path.display()))?;
-    keep_permissions(temporary.file.as_ref().expect("still open"), path);
     temporary.replace(path)
 }
 
@@ -177,6 +186,25 @@ mod tests {
             assert_eq!(std::fs::read(&path).unwrap(), b"saved");
             assert_eq!(mode(&path), original, "{name}");
         }
+    }
+
+    /// the bytes of a private file are never readable by others, not even in its temporary file
+    #[cfg(unix)]
+    #[test]
+    fn a_private_files_bytes_are_written_only_into_a_private_temporary_file() {
+        use std::os::unix::fs::PermissionsExt;
+        let scratch = Scratch::new();
+        let path = scratch.path("private.txt");
+        std::fs::write(&path, b"original").unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
+        let mut seen = None;
+        write_with(&path, |file| {
+            seen = Some(file.metadata()?.permissions().mode() & 0o777);
+            file.write_all(b"saved")
+        })
+        .unwrap();
+        assert_eq!(seen, Some(0o600));
+        assert_eq!(std::fs::read(&path).unwrap(), b"saved");
     }
 
     #[test]

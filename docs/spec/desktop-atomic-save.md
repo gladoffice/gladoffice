@@ -20,8 +20,10 @@ systems, not ordering of simultaneous saves or crash durability on every filesys
 Directory permission changes and malicious replacement of paths in a shared writable
 directory are not a new security boundary supplied by this helper.
 
-The replacement keeps the destination's permissions: before the rename, the
-temporary file takes the permissions of the existing destination file, so a private
+The replacement keeps the destination's permissions: before any byte is written, the
+temporary file takes the permissions of the existing destination file (on Unix it is
+created owner-only, `0600`, when it replaces a file, so a private file's bytes are never
+readable by others even for a moment), so a private
 `0600` file stays private and an executable script stays executable. This is best
 effort (a file system without permission bits keeps its defaults); ownership is not
 copied. On Windows, where the only permission is the read-only attribute, a
@@ -37,6 +39,7 @@ Acceptance criteria:
 - `creates and replaces complete documents`
 - `failed replacement preserves the destination`
 - `replacement keeps the destination permissions`
+- `a private file's bytes are written only into a private temporary file`
 - `missing destination parent reports a write failure`
 - `concurrent saves publish complete documents without shared temporary files`
 - `non UTF8 destination names are preserved`
