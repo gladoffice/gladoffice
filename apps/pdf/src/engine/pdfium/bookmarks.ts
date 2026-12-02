@@ -34,7 +34,47 @@ function readAction(doc: PdfDocument, action: number): Pick<Bookmark, 'pageIndex
   return { pageIndex: null };
 }
 
-function readNode(doc: PdfDocument, bm: number): Bookmark {
+/**
+ * What an outline read holds at most: a malformed or hostile PDF may nest bookmarks without end,
+ * and reading and the panel recurse. An outline past these is read in part and never rewritten
+ * from that part (retro review 2026-12-02).
+ */
+export const MAX_OUTLINE_NODES = 10000;
+export const MAX_OUTLINE_DEPTH = 64;
+
+/** Bookmarks read so far, and whether a limit cut the read short. */
+interface OutlineBudget {
+  nodes: number;
+  complete: boolean;
+}
+
+/** Walk `parent`'s children within the budget; `visit` reads each one (`null`: only count). */
+function walkChildren<T>(
+  doc: PdfDocument,
+  parent: number,
+  depth: number,
+  budget: OutlineBudget,
+  visit: ((bm: number) => T) | null,
+): T[] {
+  const m = doc.m;
+  const out: T[] = [];
+  let bm = m.FPDFBookmark_GetFirstChild(doc.handle, parent);
+  if (bm && depth >= MAX_OUTLINE_DEPTH) budget.complete = false;
+  else
+    while (bm) {
+      if (budget.nodes >= MAX_OUTLINE_NODES) {
+        budget.complete = false;
+        break;
+      }
+      budget.nodes++;
+      if (visit) out.push(visit(bm));
+      else walkChildren(doc, bm, depth + 1, budget, null);
+      bm = m.FPDFBookmark_GetNextSibling(doc.handle, bm);
+    }
+  return out;
+}
+
+function readNode(doc: PdfDocument, bm: number, depth: number, budget: OutlineBudget): Bookmark {
   const m = doc.m;
   const title = readUtf16(m, (buf, len) => m.FPDFBookmark_GetTitle(bm, buf, len));
   let target: Pick<Bookmark, 'pageIndex' | 'uri'> = { pageIndex: null };
@@ -44,23 +84,23 @@ function readNode(doc: PdfDocument, bm: number): Bookmark {
     const action = m.FPDFBookmark_GetAction(bm);
     if (action) target = readAction(doc, action);
   }
-  return { title, ...target, children: readChildren(doc, bm) };
+  const children = walkChildren(doc, bm, depth + 1, budget, (kid) =>
+    readNode(doc, kid, depth + 1, budget),
+  );
+  return { title, ...target, children };
 }
 
-function readChildren(doc: PdfDocument, parent: number): Bookmark[] {
-  const m = doc.m;
-  const out: Bookmark[] = [];
-  let bm = m.FPDFBookmark_GetFirstChild(doc.handle, parent);
-  let guard = 0;
-  while (bm && guard++ < 10000) {
-    out.push(readNode(doc, bm));
-    bm = m.FPDFBookmark_GetNextSibling(doc.handle, bm);
-  }
-  return out;
-}
-
+/** The outline, at most `MAX_OUTLINE_NODES` bookmarks and `MAX_OUTLINE_DEPTH` levels. */
 export function readBookmarks(doc: PdfDocument): Bookmark[] {
-  return readChildren(doc, 0);
+  const budget = { nodes: 0, complete: true };
+  return walkChildren(doc, 0, 0, budget, (bm) => readNode(doc, bm, 0, budget));
+}
+
+/** Whether the whole outline is within the read limits, so a rewrite from a read loses nothing. */
+function outlineFits(doc: PdfDocument): boolean {
+  const budget = { nodes: 0, complete: true };
+  walkChildren(doc, 0, 0, budget, null);
+  return budget.complete;
 }
 
 /** A GoTo destination pointing at the top of a page (or `y` when given). */
@@ -87,8 +127,10 @@ function writeNode(doc: PdfDocument, parent: number, node: Bookmark): void {
   for (const child of node.children) writeNode(doc, bm, child);
 }
 
-/** Replace the whole outline. */
+/** Replace the whole outline; refused while the outline is past the read limits. */
 export function writeBookmarks(doc: PdfDocument, list: Bookmark[]): void {
+  if (!outlineFits(doc))
+    throw new PdfError('UNSUPPORTED', 'the outline is past the read limits and is kept as it is');
   if (!doc.m.EPDFBookmark_Clear(doc.handle))
     throw new PdfError('INTERNAL', 'EPDFBookmark_Clear failed');
   for (const node of list) writeNode(doc, 0, node);

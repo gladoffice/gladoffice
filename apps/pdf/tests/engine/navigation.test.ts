@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { readBookmarks, writeBookmarks } from '@/engine/pdfium/bookmarks';
+import {
+  MAX_OUTLINE_DEPTH,
+  MAX_OUTLINE_NODES,
+  readBookmarks,
+  writeBookmarks,
+  type Bookmark,
+} from '@/engine/pdfium/bookmarks';
+import { PdfError } from '@/engine/errors';
 import { addLink, readLinks, removeAnnotation } from '@/engine/pdfium/links';
 import {
   addAttachment,
@@ -34,6 +41,37 @@ describe('bookmarks', () => {
     writeBookmarks(re, []);
     expect(readBookmarks(re)).toEqual([]);
     re.dispose();
+  });
+
+  it('an outline past the read limits is read in part and never rewritten from that part', async () => {
+    const doc = await PdfDocument.open(await makeFixture('two-pages'));
+    const many = Array.from({ length: MAX_OUTLINE_NODES + 1 }, (_, i) => ({
+      title: `B${i}`,
+      pageIndex: 0,
+      children: [],
+    }));
+    writeBookmarks(doc, many);
+    const read = readBookmarks(doc);
+    expect(read).toHaveLength(MAX_OUTLINE_NODES);
+    // renaming one would rewrite the outline without the bookmark the read left out
+    read[0] = { ...read[0]!, title: 'Renamed' };
+    expect(() => writeBookmarks(doc, read)).toThrow(PdfError);
+    const saved = doc.save();
+    doc.dispose();
+
+    const deep = await PdfDocument.open(saved);
+    let chain = { title: 'leaf', pageIndex: 0, children: [] } as Bookmark;
+    for (let i = 0; i < MAX_OUTLINE_DEPTH + 5; i++)
+      chain = { title: `L${i}`, pageIndex: 0, children: [chain] };
+    expect(() => writeBookmarks(deep, [chain])).toThrow(PdfError);
+    deep.dispose();
+    const fresh = await PdfDocument.open(await makeFixture('two-pages'));
+    writeBookmarks(fresh, [chain]);
+    let depth = 0;
+    for (let n = readBookmarks(fresh)[0]; n; n = n.children[0]) depth++;
+    expect(depth).toBe(MAX_OUTLINE_DEPTH);
+    expect(() => writeBookmarks(fresh, [])).toThrow(PdfError);
+    fresh.dispose();
   });
 });
 
