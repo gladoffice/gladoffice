@@ -703,8 +703,8 @@ export function createArtboardAgentSurface(
           // a deck's slide master and layouts (agent-editors.md, Slide masters and layouts)
           if (input.masters === true)
             try {
-              const only = input.page === undefined ? undefined : Number(input.page)
-              return { output: readMasters(doc, only, READ_CHARS), summary: 'Read the masters' }
+              const output = readMasters(doc, input.page, READ_CHARS)
+              return { output, summary: 'Read the masters' }
             } catch (error) {
               if (!(error instanceof OpError)) throw error
               return rejected({ error: error.message }, 'Masters not read')

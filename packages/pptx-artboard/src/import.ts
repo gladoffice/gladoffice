@@ -27,6 +27,7 @@ import {
   getSlideHidden,
   getSlideNotes,
   openPptx,
+  unescapeXml,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
 import { buildRenderSlide, type RenderNode } from '@gladoffice/pptx-render'
@@ -106,7 +107,8 @@ function deckLayouts(infos: SlideLayoutInfo[], width: number, height: number): S
     const byRole = placeholderRoles(info.placeholders, height * EMU_PER_PX)
     return {
       id: info.path,
-      name: info.name,
+      // the engine reads `<p:cSld name>` as written: `&amp;` and the like decoded here
+      name: unescapeXml(info.name),
       placeholders: info.placeholders.flatMap((p, i) => {
         const role = byRole.get(i)
         if (!role) return []
@@ -418,7 +420,7 @@ export async function importPptxWithPictures(
           deck.size.cy,
         )
     } else if (render.background.kind !== 'none') page.background = fill(render.background, ctx)
-    const mp: MasterPage = { id: uid(), name: part.name, kind: part.kind, page }
+    const mp: MasterPage = { id: uid(), name: unescapeXml(part.name), kind: part.kind, page }
     if (part.kind === 'layout') {
       mp.layout = part.partPath
       const xml = archive.readText(part.partPath) ?? ''

@@ -171,13 +171,21 @@ export function describeMasters(doc: ArtboardDocument): MasterSummary[] {
  * The master read within `limit` characters: every page, one page (`only`), or, when every
  * page is too long, the pages with their element counts and how to read one.
  */
-export function readMasters(doc: ArtboardDocument, only: number | undefined, limit: number) {
+export function readMasters(doc: ArtboardDocument, page: unknown, limit: number) {
   if (!hasMasters(doc)) throw new OpError('only a deck (Slides) has slide masters')
   const masters = describeMasters(doc)
+  const only =
+    page === undefined
+      ? undefined
+      : typeof page === 'number'
+        ? page
+        : masters.findIndex((m) => m.id === page)
   if (only !== undefined && !masters[only])
-    throw new OpError(`page out of range (0-${masters.length - 1})`, 'out_of_range', {
-      valid_range: [0, masters.length - 1],
-    })
+    throw new OpError(
+      `page: a 0-based master page index or its page id (0-${masters.length - 1})`,
+      'out_of_range',
+      { valid_range: [0, masters.length - 1] },
+    )
   const text = JSON.stringify({ masters: only === undefined ? masters : [masters[only]] })
   if (text.length <= limit) return text
   if (only !== undefined) throw new OpError('that master page is too large to read')
@@ -188,6 +196,18 @@ export function readMasters(doc: ArtboardDocument, only: number | undefined, lim
 }
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
+
+/**
+ * Adding or deleting a layout of a deck opened from PowerPoint is refused: its layouts are
+ * that file's parts, which a save writes back but does not add or remove (pptx-mapping.md,
+ * Saving onto the original).
+ */
+function refuseOnPowerPoint(masters: MasterPage[]): void {
+  if (masters.some((m) => m.layout?.startsWith('ppt/slideLayouts/')))
+    throw new OpError(
+      "this deck's layouts are those of the PowerPoint file it came from, which keeps its own set: rename, edit or use them instead of adding or deleting one",
+    )
+}
 
 function layoutPage(masters: MasterPage[], ref: string): MasterPage {
   const pages = masters.flatMap((m) =>
@@ -286,6 +306,7 @@ export function applyMasterOp(
       record = editMasters(doc, masters, op.ops, editing)
       break
     case 'addLayout': {
+      refuseOnPowerPoint(masters)
       const used = new Set(masters.map((m) => m.layout))
       let n = 1
       while (used.has(`custom-${n}`)) n++
@@ -323,6 +344,7 @@ export function applyMasterOp(
       break
     }
     case 'removeLayout': {
+      refuseOnPowerPoint(masters)
       const lp = layoutPage(masters, op.layout)
       const on = doc.pages.flatMap((p, i) => (p.layout === lp.layout ? [i] : []))
       if (on.length)

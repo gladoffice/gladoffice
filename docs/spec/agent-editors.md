@@ -1118,7 +1118,7 @@ keeps the flow order`).
     (the layout id slides and `setSlideLayout` use), `hidesMaster`, `ownBackground`,
     `slides` (the 0-based slides on a layout), its background and background picture
     and its elements as `design_read` shows them, a placeholder with its `placeholder`
-    role. `page` reads one master page. In the app the read keeps `design_read`'s
+    role. `page` (an index or a master page id) reads one master page. In the app the read keeps `design_read`'s
     48,000-character limit: too long, it lists the pages with their element counts and
     says to read one; one page too long is refused. The CLI's plain outline names each
     page's placeholders and a layout's slides. A deck without
@@ -1140,10 +1140,10 @@ keeps the flow order`).
     alignment move the slides' placeholders of that role, a master placeholder's font,
     colour and italic reach the layouts' and slides' placeholders that had the old value
     (a new default title font), a layout's or master's background fill and picture reach
-    the slides still on the old ones. Only the slides on these masters' layouts follow: a
-    slide of another master of an imported deck, and that master's layouts in `layouts`,
-    stay as they are (the user's Slide Master view does the same). The record lists the
-    inner ops' records.
+    the slides still on the old ones. A slide on a layout of another master of an
+    imported deck, and that master's layouts in `layouts`, stay as they are; a slide on
+    no layout (one `addPage` made) shows the master's shapes (the user's Slide Master view
+    does the same). The record lists the inner ops' records.
   - `addLayout {name, copy?, placeholders?}`: a new layout page after the others (or
     after `copy`, a layout it copies with new ids, its connectors and animations on the
     copies, `clonePageWithNewIds`); without `copy` it has the master's
@@ -1166,9 +1166,11 @@ keeps the flow order`).
     removes and those of a layout `removeLayout` deletes. PowerPoint export writes the
     edited master and layouts as real slideMaster and slideLayout parts (pptx-mapping.md,
     Slide master and layouts on export), the slides on them without copies of their
-    shapes. Saving onto an opened PowerPoint file writes a renamed layout's name into its
-    part; a layout added or deleted has no part there, so that save writes the deck
-    afresh, as export does.
+    shapes. A deck opened from PowerPoint saves onto its file: a renamed layout's name
+    goes into its part, master edits reach PowerPoint as Slide Master view's do, and its
+    layouts, being that file's parts, are never added or deleted: `addLayout` and
+    `removeLayout` refuse such a deck (its layout ids are `ppt/slideLayouts/…` paths) and
+    say to rename, edit or use them instead.
   - Acceptance (`packages/artboard/src/agent/master-ops.test.ts`): `design_read masters
 lists the master and layouts with their placeholders`, `editMasters adds a logo to the
 master and every slide shows it`, `editMasters changes the default title font and the
@@ -1184,10 +1186,12 @@ connectors glued to the copies`, `editMasters refuses what would break the deck 
 elsewhere`, `a layout id goes before a layout name, and an ambiguous name is refused`,
     `a document without a kind that reads as a deck has masters too`, `a layout rename keeps
 the slides as they are`, `a master read too large at once lists the pages, and a page is
-read alone`;
+read alone`, `a slide on no layout takes the master shapes too`, `a deck whose layouts are
+a PowerPoint file refuses adding and deleting layouts`;
     (`packages/pptx-artboard/tests/master-ops-export.test.ts`) `a master edited by the
-agent exports as real master and layout parts, not copies on each slide`, `layouts the
-agent renamed and added are saved into an opened PowerPoint file`, `editing the master
+agent exports as real master and layout parts, not copies on each slide`, `an opened
+PowerPoint file keeps layout renames and master edits over two saves, and refuses adding
+or deleting a layout`, `editing the master
 leaves slides of another master's layout as they are`; CLI
     (`packages/cli/tests/design-masters.test.ts`) `design read --masters and design apply
 master ops edit a deck's masters`.

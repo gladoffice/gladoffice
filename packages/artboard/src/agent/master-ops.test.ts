@@ -237,6 +237,40 @@ describe('master ops keep the rest of the deck right', () => {
         doc,
       ),
     ).toMatchObject({ kind: 'delete-content', count: 10 })
+    // a deleted layout takes its elements with it
+    const { doc: big } = run(blankDeck(), [
+      { op: 'addLayout', name: 'Busy' },
+      {
+        op: 'editMasters',
+        ops: ids.map((id) => ({ ...logo(id), page: 'glad-layout-custom-1-page' })),
+      },
+    ])
+    expect(
+      destructiveDesignCall('design_apply', { ops: [{ op: 'removeLayout', layout: 'Busy' }] }, big),
+    ).toMatchObject({ kind: 'delete-content', count: 11 })
+  })
+
+  it('a slide on no layout takes the master shapes too', () => {
+    const { doc } = run(blankDeck(), [
+      { op: 'addLayout', name: 'Quote' },
+      { op: 'addPage', name: 'loose' },
+      { op: 'editMasters', ops: [logo('logo')] },
+    ])
+    const loose = doc.pages.find((p) => p.name === 'loose')!
+    expect(loose.layout).toBeUndefined()
+    expect(loose.elements.some((e) => e.master && e.x === 1700)).toBe(true)
+  })
+
+  it('a deck whose layouts are a PowerPoint file refuses adding and deleting layouts', () => {
+    const doc = blankDeck()
+    const { doc: withMasters } = run(doc, [{ op: 'addLayout', name: 'Spare' }])
+    const masters = withMasters.masters!.map((m) =>
+      m.kind === 'layout' ? { ...m, layout: `ppt/slideLayouts/slideLayout${m.layout}.xml` } : m,
+    )
+    const opened = { ...withMasters, masters }
+    expect(refusal(opened, [{ op: 'addLayout', name: 'X' }])).toMatch(/PowerPoint file/)
+    expect(refusal(opened, [{ op: 'removeLayout', layout: 'Spare' }])).toMatch(/PowerPoint file/)
+    expect(run(opened, [{ op: 'renameLayout', layout: 'Spare', name: 'Kept' }]).doc).toBeTruthy()
   })
 
   it("a slide put on a layout shows the layout's shapes and placeholder fonts", () => {
@@ -454,5 +488,13 @@ describe('master ops through the agent surface', () => {
       masters: { index: number }[]
     }
     expect(one.masters.map((m) => m.index)).toEqual([1])
+    // a master page by its id too; another value says what page takes
+    const byId = JSON.parse(
+      (await call('design_read', { masters: true, page: 'glad-master-page' })).output,
+    ) as { masters: { index: number }[] }
+    expect(byId.masters.map((m) => m.index)).toEqual([0])
+    const wrong = await call('design_read', { masters: true, page: 'nope' })
+    expect(wrong.isError).toBe(true)
+    expect(wrong.output).toMatch(/0-based master page index or its page id/)
   })
 })

@@ -94,29 +94,59 @@ describe('master ops on export', () => {
     }
   })
 
-  it('layouts the agent renamed and added are saved into an opened PowerPoint file', async () => {
+  it('an opened PowerPoint file keeps layout renames and master edits over two saves, and refuses adding or deleting a layout', async () => {
     const original = business()
     const { doc, source } = await importPptx(original)
     const base: PptxBase = { bytes: original, source, snapshot: structuredClone(doc) }
     const layouts = doc.masters!.filter((m) => m.kind === 'layout')
+    // its layouts are the file's parts: none is added or deleted
+    for (const op of [
+      { op: 'addLayout', name: 'Quote' },
+      { op: 'removeLayout', layout: 'Vertical Title and Text' },
+    ]) {
+      const out = applyDesignOps(doc, [op])
+      expect('failure' in out && out.failure.error).toMatch(/PowerPoint file/)
+    }
+    // a rename is written into the layout's part, a name with `$&` as it is
     const renamed = run(doc, [
-      { op: 'renameLayout', layout: layouts[1]!.layout!, name: 'Agenda page' },
+      { op: 'renameLayout', layout: layouts[1]!.layout!, name: 'Price $& list' },
     ])
-    // a rename alone keeps the original's parts
-    const named = await importPptx((await savePptxOnto(renamed, base)).bytes)
-    expect(named.doc.masters!.map((m) => m.name)).toContain('Agenda page')
+    const first = await savePptxOnto(renamed, base)
+    const named = await importPptx(first.bytes)
+    expect(named.doc.masters!.map((m) => m.name)).toContain('Price $& list')
     expect(named.doc.masters!.filter((m) => m.kind === 'layout')).toHaveLength(layouts.length)
 
+    // a second save onto the first: the next rename and a master shape are kept too
+    const next: PptxBase = { bytes: first.bytes, source: first.source, snapshot: renamed }
     const edited = run(renamed, [
-      { op: 'addLayout', name: 'Quote', placeholders: ['title', 'body'] },
-      { op: 'setSlideLayout', page: 0, layout: 'Quote' },
+      { op: 'renameLayout', layout: layouts[2]!.layout!, name: 'Second' },
+      {
+        op: 'editMasters',
+        ops: [
+          {
+            op: 'addElement',
+            page: 0,
+            element: {
+              type: 'shape',
+              id: 'mark',
+              x: 5,
+              y: 5,
+              width: 40,
+              height: 40,
+              fill: '#a1b2c3',
+            },
+          },
+        ],
+      },
     ])
-    const back = await importPptx((await savePptxOnto(edited, base)).bytes)
+    const second = await savePptxOnto(edited, next)
+    const back = await importPptx(second.bytes)
     const names = back.doc.masters!.filter((m) => m.kind === 'layout').map((m) => m.name)
-    expect(names).toHaveLength(layouts.length + 1)
-    expect(names).toEqual(expect.arrayContaining(['Agenda page', 'Quote']))
-    const quote = back.doc.masters!.find((m) => m.name === 'Quote')!
-    expect(back.doc.pages[0]!.layout).toBe(quote.layout)
+    expect(names).toHaveLength(layouts.length)
+    expect(names).toEqual(expect.arrayContaining(['Price $& list', 'Second']))
+    const opened = await openPptx(second.bytes)
+    const xml = opened.deck.slides.map((s) => opened.archive.readText(s.path) ?? '').join('')
+    expect(xml.toUpperCase()).toContain('A1B2C3')
     expect(back.doc.pages).toHaveLength(doc.pages.length)
   })
 

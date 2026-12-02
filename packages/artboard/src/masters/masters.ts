@@ -237,8 +237,9 @@ export function propagateMasters(doc: ArtboardDocument, before: MasterPage[]): v
 
   for (const page of doc.pages) {
     const lp = layoutPage(page.layout)
-    // a slide on a layout of another master (an imported deck's) is not these masters'
-    if (!lp) continue
+    // a slide on a layout of another master (an imported deck's) is not these masters'; a
+    // slide on no layout shows the master's
+    if (page.layout && !lp) continue
     // a slide still on the background it inherited takes the new inherited one
     const was = inheritedBackground(before, page.layout)
     const now = inheritedBackground(masters, page.layout)
@@ -264,6 +265,7 @@ export function propagateMasters(doc: ArtboardDocument, before: MasterPage[]): v
     }
 
     // placeholders follow the layout's box, text size and alignment when those changed
+    if (!lp) continue
     const boxes = lp.page.elements.filter(isPlaceholder)
     const oldBoxes = new Map(
       (oldLayout?.page.elements.filter(isPlaceholder) ?? []).map((b) => [b.placeholder, b]),

@@ -351,7 +351,8 @@ export async function writeMasters(
       opened.archive.entries.set(
         from.part,
         new TextEncoder().encode(
-          xml.replace(/<p:cSld\b[^>]*>/, `<p:cSld name="${escapeXmlAttr(mp.name)}">`),
+          // a function, so a name with `$&` or `$1` stays literal
+          xml.replace(/<p:cSld\b[^>]*>/, () => `<p:cSld name="${escapeXmlAttr(mp.name)}">`),
         ),
       )
     if (same(mp.page, old.page)) {

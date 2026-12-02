@@ -529,12 +529,14 @@ Acceptance (`packages/artboard/src/mount.test.ts`): `a deck opened from PowerPoi
 PowerPoint onto its own file, keeping what it cannot edit`.
 
 A layout renamed by the agent (`renameLayout`) gets its new name in its part's
-`<p:cSld name>`. A layout added or deleted (`addLayout`, `removeLayout`;
-agent-editors.md, Slide masters and layouts) has no part in the package to go into, so
-such a deck is written from scratch, its masters as real parts (Slide master and layouts
-on export), rather than lose the layout. Acceptance
-(`packages/pptx-artboard/tests/master-ops-export.test.ts`): `layouts the agent renamed and
-added are saved into an opened PowerPoint file`.
+`<p:cSld name>` (written literally, whatever the name holds), on every later save too.
+The package's layouts are never added or deleted on a save, and a fresh write would lose
+what Slides does not model (document properties, charts, other masters, custom XML), so
+the agent's `addLayout` and `removeLayout` refuse a deck whose layouts are a PowerPoint
+file's (agent-editors.md, Slide masters and layouts). Acceptance
+(`packages/pptx-artboard/tests/master-ops-export.test.ts`): `an opened PowerPoint file
+keeps layout renames and master edits over two saves, and refuses adding or deleting a
+layout`.
 
 - **Source map.** `importPptx` also returns, per page, the slide part it came from
   (`ppt/slides/slideN.xml`) and, per top-level element, the `p:cNvPr id` (spid) of its
