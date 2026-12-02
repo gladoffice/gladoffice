@@ -22,7 +22,7 @@ const LISTS: [string, string, string][] = [
   ['apps/pdf/src/app/shortcuts/rows.ts', 'apps/pdf/src/app/shortcuts/locales/en.ts', 'scRegions'],
   ['apps/music/src/ShortcutsList.svelte', 'apps/music/src/late/locales/en.ts', 'regions'],
   [
-    'apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte',
+    'apps/svg/src/components/ShortcutsModal/groups.ts',
     'apps/svg/src/i18n/en.ts',
     "'shortcuts.regions'",
   ],

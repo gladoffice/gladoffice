@@ -502,9 +502,9 @@ describe('Home categories', () => {
     ).toContain("pickFile(['.json', '.lottie'])")
     // Music's File › Import reads MusicXML saved as .xml too
     expect(editors.music.imports).toEqual(['xml'])
-    expect(
-      readFileSync(new URL('../../music/src/mount.svelte.ts', import.meta.url), 'utf8'),
-    ).toContain("const IMPORT_TYPES = ['.musicxml', '.xml',")
+    expect(readFileSync(new URL('../../music/src/formats.ts', import.meta.url), 'utf8')).toContain(
+      "SCORE_IMPORT_EXTENSIONS = ['musicxml', 'xml',",
+    )
     // the Video viewer's Save frame as PNG is its one write outside Save As
     expect(
       Object.entries(editors).flatMap(([kind, entry]) =>
