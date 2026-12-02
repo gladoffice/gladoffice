@@ -305,7 +305,13 @@ describe('style prompts', () => {
 
   it('ship as static buckets the entry reads, English plus a note for other languages', async () => {
     const files = staticFiles()
-    const file = (lang: string) => JSON.parse(files.get(promptPath('ukiyo-e', lang))!)
+    // the numeric prompt fields ship once, in their own buckets, as `createPrompts` merges them
+    const fields = JSON.parse(files.get(fieldsPath('ukiyo-e'))!)
+    const file = (lang: string) => {
+      const bucket = JSON.parse(files.get(promptPath('ukiyo-e', lang))!)
+      bucket['ukiyo-e'] = { ...bucket['ukiyo-e'], ...fields['ukiyo-e'] }
+      return bucket
+    }
     const opts = { purpose: 'template', kind: 'poster' } as const
     expect(await stylePrompt(file('en'), 'ukiyo-e', { lang: 'en', ...opts })).toBe(
       composePrompt(promptData('ukiyo-e', 'en'), PROMPT_EN, opts),
