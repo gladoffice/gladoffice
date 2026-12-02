@@ -87,14 +87,18 @@ it('Made for Video composes the video prompt with the page controls', async () =
   await fireEvent.change(kind, { target: { value: 'video' } })
   const area = screen.getByRole('textbox') as HTMLTextAreaElement
   await waitFor(() => expect(area.value).toContain('## Motion'))
-  const expected = await stylePrompt({ risograph: data }, 'risograph', {
+  // made with a stand-in guide, cut before it: a guide also drops the check list's look-and-fix
+  // line (stylepick.md 8.1, Final check)
+  const guided = await stylePrompt({ risograph: data }, 'risograph', {
     lang: 'en',
     purpose: 'user',
     kind: 'video',
     plan: true,
     examples: [{ kind: 'preview', url: 'https://example.test/video' }],
     fonts: { source: 'gladoffice', base: 'https://font0.gladoffice.com/' },
+    guide: { title: 'STAND-IN', text: 'x' },
   })
+  const expected = guided.slice(0, guided.indexOf('## STAND-IN'))
   // the page options apply: font source, example links and the design guide
   expect(area.value.startsWith(expected.trimEnd())).toBe(true)
   expect(area.value).toContain('Make a video in the')

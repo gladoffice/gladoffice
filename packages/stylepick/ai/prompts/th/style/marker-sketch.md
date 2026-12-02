@@ -2,7 +2,6 @@
 id: marker-sketch
 dimension: style
 summary: "เส้นปากกาหมึกซึมลากเร็ว ๆ กับสีมาร์กเกอร์แอลกอฮอล์ไม่กี่ปื้นที่เลยออกนอกเส้น จางไปเป็นกระดาษเปล่าที่ขอบ"
-source: {"summary":"fb45a3b7","how":"1cdb7466","accent":"f4fe25d9","avoid":"c49aeb8e","prompt":"3c06aa4f"}
 ---
 
 ## How it works

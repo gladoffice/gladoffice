@@ -50,9 +50,10 @@ import {
   writeContent,
   type WriteResult,
 } from './content'
-import { readGuide } from '@gladoffice/platform/op-catalog'
+import { OpError, readGuide } from '@gladoffice/platform/op-catalog'
 import { findSvgAsset, svgAssetHits } from './svg-asset-tools'
 import { applyDesignOpsInPlace, describeDesign, loadedGroups, newErrors } from './design-ops'
+import { readMasters } from './master-ops'
 import { ui, type ExportPreset } from '../components/uiState.svelte'
 import { DESIGN_GUIDE } from './design-guide'
 import { DESIGN_RULES } from './design-rules'
@@ -699,6 +700,15 @@ export function createArtboardAgentSurface(
         }
         case 'design_read': {
           const doc = store.documentNow
+          // a deck's slide master and layouts (agent-editors.md, Slide masters and layouts)
+          if (input.masters === true)
+            try {
+              const output = readMasters(doc, input.page, READ_CHARS)
+              return { output, summary: 'Read the masters' }
+            } catch (error) {
+              if (!(error instanceof OpError)) throw error
+              return rejected({ error: error.message }, 'Masters not read')
+            }
           const page = input.page === undefined ? undefined : pageIndexOf(doc, input.page)
           const text = json(describe(page))
           // too large whole: the page in view in full, the others as an index
@@ -926,7 +936,12 @@ export function createArtboardAgentSurface(
           if (input.snapshot === true) snapshots.set(run.id, store.documentNow)
           // the document before the run's first change is the user's too
           const first = runs.get(run.id)?.first ?? store.documentNow
-          return designCheck(store.documentNow, input, pageTexts(first).join('\n'))
+          return designCheck(
+            store.documentNow,
+            input,
+            pageTexts(first).join('\n'),
+            store.designService ?? undefined,
+          )
         }
         case 'design_apply': {
           if (!Array.isArray(input.ops) || !input.ops.length)

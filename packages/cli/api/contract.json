@@ -205,6 +205,7 @@
         "force": "switch",
         "kind": "value",
         "limit": "value",
+        "masters": "switch",
         "mode": "value",
         "name": "value",
         "ops": "value",
@@ -218,7 +219,7 @@
         "template": "value",
         "type": "value"
       },
-      "usage": "design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design pictures <query> [--orientation o] [--type t] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>"
+      "usage": "design read <file.glad> [--page n] [--masters] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design pictures <query> [--orientation o] [--type t] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>"
     },
     "docs": {
       "options": {
@@ -3553,6 +3554,33 @@
         },
         "group": "elements"
       },
+      "addLayout": {
+        "fields": {
+          "copy": {
+            "type": "string"
+          },
+          "name": {
+            "required": true,
+            "type": "string"
+          },
+          "placeholders": {
+            "items": {
+              "enum": [
+                "title",
+                "subtitle",
+                "body",
+                "body2",
+                "heading",
+                "heading2"
+              ],
+              "type": "string"
+            },
+            "maxItems": 6,
+            "type": "array"
+          }
+        },
+        "group": "masters"
+      },
       "addLightField": {
         "fields": {
           "field": {
@@ -4575,10 +4603,12 @@
           "box": {
             "properties": {
               "height": {
+                "maximum": 20000,
                 "required": true,
                 "type": "number"
               },
               "width": {
+                "maximum": 20000,
                 "required": true,
                 "type": "number"
               },
@@ -4603,6 +4633,7 @@
             "type": "boolean"
           },
           "gap": {
+            "maximum": 2000,
             "minimum": 0,
             "type": "number",
             "unit": "px"
@@ -4619,7 +4650,8 @@
             "enum": [
               "row",
               "column",
-              "grid"
+              "grid",
+              "honeycomb"
             ],
             "required": true,
             "type": "string"
@@ -4855,6 +4887,26 @@
           }
         },
         "group": "arrange"
+      },
+      "editMasters": {
+        "fields": {
+          "ops": {
+            "items": {
+              "properties": {
+                "op": {
+                  "required": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "masters"
       },
       "fillFields": {
         "fields": {
@@ -5231,6 +5283,15 @@
         },
         "group": "flyThrough"
       },
+      "removeLayout": {
+        "fields": {
+          "layout": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "masters"
+      },
       "removePage": {
         "aliases": [
           "deleteSlide",
@@ -5275,6 +5336,19 @@
           }
         },
         "group": "document"
+      },
+      "renameLayout": {
+        "fields": {
+          "layout": {
+            "required": true,
+            "type": "string"
+          },
+          "name": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "masters"
       },
       "renameSection": {
         "fields": {
@@ -26633,6 +26707,9 @@
         "file": {
           "required": true,
           "type": "string"
+        },
+        "masters": {
+          "type": "boolean"
         },
         "page": {
           "maximum": 9007199254740991,

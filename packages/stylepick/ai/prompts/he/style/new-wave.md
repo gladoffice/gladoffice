@@ -2,7 +2,6 @@
 id: new-wave
 dimension: style
 summary: "שדות צבע בשכבות, רצועות רשת נקודות וגושים מוטים ששוברים את הרשת בכוונה, עם הדגשות ניאון על שחור."
-source: {"summary":"51c1b761","how":"df3ea59b","accent":"7012c546","avoid":"07e93ccf","prompt":"4722799d"}
 ---
 
 ## How it works

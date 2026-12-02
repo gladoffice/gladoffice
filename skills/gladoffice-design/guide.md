@@ -3,7 +3,7 @@
 
 # GladOffice design guide
 
-Use this guide whenever you make a new GladOffice piece, whether a deck, poster, social post, card, website, app screen, document or logo. It is written as an art director's brief, and the result will be judged rendered, at full size and as a thumbnail. If the user picked a style, colour, type and surface detail belong to that style; this guide keeps charge of the brief, the layout, the words and the final review. Each rule is a testable default; a brief that departs from one says why in a sentence.
+Use this guide whenever you make a new piece, whether a deck, poster, social post, card, website, app screen, document or logo. It is written as an art director's brief, and the result will be judged rendered, at full size and as a thumbnail. If the user picked a style, colour, type and surface detail belong to that style; this guide keeps charge of the brief, the layout, the words and the final review. Each rule is a testable default; a brief that departs from one says why in a sentence.
 
 ### 1. Settle the piece and its world
 

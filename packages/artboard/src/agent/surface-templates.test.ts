@@ -569,7 +569,8 @@ describe('artboard agent template tools', () => {
     // 40,151 with the comment, picture, paragraph, table-size, form control and layout ops
     // (AI gap items 8, 13, 14; owner decision, 2026-11-30), then 38,993 with design_apply's op
     // enum dropped: its description already names every op by guide topic (2026-12-01). The
-    // budget stays 39,336, as before those ops.
+    // budget stays 39,336, as before those ops; the masters group and design_read's masters
+    // flag (2026-12-02) fit under it.
     expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_336)
   })
 })

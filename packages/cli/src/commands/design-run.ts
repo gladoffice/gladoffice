@@ -29,6 +29,7 @@ import {
 } from '../formats/design'
 import { applyTemplateTo, searchTemplates, writeContentTo } from '../formats/design-templates'
 import { templateQuery } from '@gladoffice/artboard/agent/templates'
+import { describeMasters, hasMasters } from '@gladoffice/artboard/agent/master-ops'
 import { critiqueDesign } from '@gladoffice/artboard/agent/critic'
 import { cliLayouter } from '../formats/font-layouter'
 import { pageTexts, reviewErrors } from '@gladoffice/artboard/agent/design-review'
@@ -151,6 +152,7 @@ async function read(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const { path, doc } = await load(file, ctx)
+  if (flagBool(args, 'masters')) return readMasters(path, doc, args)
   const only = pageFlag(args, doc)
   const summary = describeDesign(doc, only)
   const head = `${basename(path)}: "${summary.name}", ${summary.kind}, ${summary.width}x${summary.height}, ${summary.pageCount} page(s), ${summary.elementCount} element(s)${summary.fields.length ? `, fields: ${summary.fields.join(', ')}` : ''}`
@@ -167,6 +169,39 @@ async function read(
       },
     }
   return { summary: [head, ...outline(summary.pages), ...videoOutline(summary)].join('\n') }
+}
+
+/** `read --masters`: a deck's master and layout pages (docs/spec/agent-editors.md, Slide masters and layouts) */
+function readMasters(path: string, doc: ArtboardDocument, args: ParsedArgs): CommandResult {
+  if (!hasMasters(doc))
+    throw new CliError(EXIT.usage, '--masters: only a deck (Slides) has slide masters', undefined, {
+      reason: 'invalid_argument',
+    })
+  const all = describeMasters(doc)
+  const only = flagString(args, 'page')
+  const masters = only === undefined ? all : all.filter((m) => m.index === Number(only))
+  if (!masters.length)
+    throw new CliError(
+      EXIT.usage,
+      `--page out of range (0-${all.length - 1})`,
+      { valid_range: [0, all.length - 1] },
+      { reason: 'out_of_range' },
+    )
+  const head = `${basename(path)}: "${doc.name}", ${all.length - 1} layout(s) on its slide master`
+  if (flagBool(args, 'json')) return { summary: head, detail: { name: doc.name, masters } }
+  // each page's outline, with its placeholders and, for a layout, the slides on it
+  const lines = masters.flatMap((m) => {
+    const [top, ...elements] = outline([
+      { ...m, name: `${m.name}${m.layout ? ` [${m.layout}]` : ''}` } as unknown as PageSummary,
+    ])
+    const roles = m.elements.flatMap((e) => (e.placeholder ? [e.placeholder] : []))
+    const facts = [
+      `placeholders: ${roles.join(', ') || 'none'}`,
+      ...(m.slides ? [`slides: ${m.slides.join(', ') || 'none'}`] : []),
+    ]
+    return [top!, `    ${facts.join('; ')}`, ...elements]
+  })
+  return { summary: [head, ...lines].join('\n') }
 }
 
 function outline(pages: PageSummary[]): string[] {

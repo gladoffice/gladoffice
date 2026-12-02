@@ -2,7 +2,6 @@
 id: new-wave
 dimension: style
 summary: "Слоистые цветовые поля, растровые полосы и наклонные блоки, нарочно ломающие сетку, с неоновыми акцентами на чёрном."
-source: {"summary":"51c1b761","how":"df3ea59b","accent":"7012c546","avoid":"07e93ccf","prompt":"4722799d"}
 ---
 
 ## How it works

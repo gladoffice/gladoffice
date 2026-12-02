@@ -10,6 +10,7 @@ import {
   ungroupElements,
 } from '../utils/arrange'
 import { uid } from '../utils/id'
+import { arrangeHoneycomb } from '../utils/honeycomb'
 import { cleanGrain, GRAIN_KINDS } from '../textures/grain'
 import {
   cleanForm,
@@ -108,19 +109,32 @@ export const ARRANGE_OP_SCHEMAS = {
     .object({
       op: z.literal('arrange'),
       ids: z.array(elementId).min(1).describe('in reading order'),
-      layout: z.enum(['row', 'column', 'grid']),
+      layout: z
+        .enum(['row', 'column', 'grid', 'honeycomb'])
+        .describe('honeycomb: hexagon cells in interlocking rows, grouped; returns the group'),
       box: z
         .object({
           x: z.number().describe('px, any'),
           y: z.number().describe('px, any'),
-          width: z.number().positive().describe('px'),
-          height: z.number().positive().describe('px'),
+          width: z.number().positive().max(20000).describe('px'),
+          height: z.number().positive().max(20000).describe('px'),
         })
         .strict()
         .optional()
         .describe('page px; default the box around the elements'),
-      gap: z.number().min(0).optional().describe('px between cells (default 24)'),
-      columns: z.number().int().min(1).max(24).optional().describe('grid: cells per row'),
+      gap: z
+        .number()
+        .min(0)
+        .max(2000)
+        .optional()
+        .describe('px between cells (default 24; honeycomb 8)'),
+      columns: z
+        .number()
+        .int()
+        .min(1)
+        .max(24)
+        .optional()
+        .describe('grid, honeycomb: cells per row'),
       fit: z
         .boolean()
         .optional()
@@ -294,6 +308,16 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
       const page = topLevelPage(doc, op.ids)
       if (new Set(op.ids).size !== op.ids.length) throw new OpError('ids must be distinct')
       const els = op.ids.map((id) => element(doc, id, true).el)
+      if (op.layout === 'honeycomb') {
+        const hive = arrangeHoneycomb(
+          page,
+          op.ids,
+          { columns: op.columns, gap: op.gap, box: op.box },
+          uid(),
+        )
+        if (!hive) throw new OpError('a honeycomb takes two or more top-level elements')
+        return { op: op.op, page: page.id, created: hive.id }
+      }
       const box = op.box ?? boundsOf(els)
       const n = els.length
       const columns =

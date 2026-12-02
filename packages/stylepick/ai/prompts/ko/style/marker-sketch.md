@@ -5,7 +5,6 @@ name: "마커 도시 스케치"
 summary: "빠른 만년필 선에 알코올 마커 색을 조금 넘쳐 칠하고 가장자리로 갈수록 맨 종이만 남겨요."
 swatch: ["#FBFAF6", "#2E2E2E", "#8FB8C9", "#E9A76B", "#B5C99A"]
 tier: short
-source: {"prompt":"3c06aa4f"}
 ---
 
 ## 표현 방법

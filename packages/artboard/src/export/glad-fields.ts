@@ -235,6 +235,7 @@ export const ELEMENT_FIELDS: Readonly<Record<string, readonly string[]>> = {
     'extensions',
     'height',
     'hidden',
+    'honeycomb',
     'id',
     'layout',
     'link',

@@ -296,6 +296,22 @@ describe('grouping', () => {
     expect(store().doc.pages[0].elements.map((e) => e.id)).toEqual([deep.id, other.id])
   })
 
+  it('Honeycomb arranges the selection in reading order as one hive, in one undo step', () => {
+    const c = createShape({ x: 0, y: 300, width: 80, height: 80 })
+    const a = createShape({ x: 0, y: 10, width: 80, height: 80 })
+    const b = createShape({ x: 200, y: 0, width: 80, height: 80 })
+    store().addElements([c, a, b])
+    store().select([c.id, a.id, b.id])
+    store().honeycombSelection()
+    const hive = store().doc.pages[0].elements[0] as GroupElement
+    expect(store().doc.pages[0].elements).toHaveLength(1)
+    expect(hive.honeycomb).toEqual({ columns: 2, gap: 8 })
+    expect(hive.children.map((e) => e.id)).toEqual([a.id, b.id, c.id])
+    expect(store().selection).toEqual([hive.id])
+    store().undo()
+    expect(store().doc.pages[0].elements.map((e) => e.id)).toEqual([c.id, a.id, b.id])
+  })
+
   it('group keeps page-space positions, ungroup restores them', () => {
     const a = createShape({ x: 100, y: 100, width: 50, height: 50 })
     const b = createShape({ x: 300, y: 200, width: 80, height: 40 })

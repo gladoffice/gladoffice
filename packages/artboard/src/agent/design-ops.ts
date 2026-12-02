@@ -67,6 +67,7 @@ import {
 import { ANIMATION_NOTES, KEYFRAMES_TOPIC, SLIDE_OP_SCHEMAS, applySlideOp } from './slide-ops'
 import { designOpExtras } from './design-examples'
 import { MODEL3D_OP_SCHEMAS, applyModel3dOp } from './model3d-ops'
+import { MASTER_OP_SCHEMAS, applyMasterOp } from './master-ops'
 import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
 import * as more from './more-ops'
 import {
@@ -380,6 +381,7 @@ const OP_SCHEMAS = {
   ...LAYOUT_OP_SCHEMAS,
   ...SLIDE_OP_SCHEMAS,
   ...more.MORE_OP_SCHEMAS,
+  ...MASTER_OP_SCHEMAS,
 } as const
 
 type DesignOpName = keyof typeof OP_SCHEMAS
@@ -484,6 +486,11 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
   },
   { name: 'content', summary: 'template placeholders', ops: ['fillFields'] },
   ...more.MORE_GROUPS,
+  {
+    name: 'masters',
+    summary: 'slide master and layouts',
+    ops: ['editMasters', 'addLayout', 'renameLayout', 'removeLayout'],
+  },
 ]
 
 /**
@@ -867,6 +874,11 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       if (op.op in TABLE_OP_SCHEMAS) return applyTableOp(doc, op as never) as DesignOpRecord
       if (op.op in more.MORE_OP_SCHEMAS)
         return more.applyMoreOp(doc, op as never, context) as DesignOpRecord
+      if (op.op in MASTER_OP_SCHEMAS)
+        return applyMasterOp(doc, op as never, {
+          catalog: designOpCatalogBody,
+          run: (view, ops) => applyDesignOpsInPlace(view, ops, context),
+        }) as DesignOpRecord
       if (op.op in interactive.INTERACTIVE_OP_SCHEMAS)
         return interactive.applyInteractiveOp(doc, op as never, newElementOf) as DesignOpRecord
       if (op.op in FORM_OP_SCHEMAS) return applyFormOp(doc, op as never) as DesignOpRecord

@@ -1411,7 +1411,7 @@
     "family": "drawing",
     "name": {
       "zh": "马克笔速写",
-      "en": "Marker urban sketch"
+      "en": "Marker sketch"
     },
     "core": true,
     "tags": [
@@ -1429,7 +1429,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Loose urban-sketch style: quick fountain-pen lines with alcohol-marker washes that spill slightly outside the lines, energetic unfinished edges, white paper showing through, three or four marker colors.",
+    "prompt": "Marker sketch: quick pen lines with chisel-tip alcohol-marker strokes layered transparently, from loose urban scenes to product renderings, white paper left for highlights, three or four marker colors plus greys.",
     "avoid": "工整的矢量、满铺上色",
     "note": null,
     "method": "image",
@@ -8680,7 +8680,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "1980s new-wave graphics: layered textures, deliberately broken grids, tilted shapes, neon accents on black.",
+    "prompt": "1980s Swiss new-wave graphics: stepped and spaced-out type, overlapping cyan, magenta and yellow screens, halftone fragments, a grid broken on purpose on a light ground.",
     "avoid": null,
     "note": null,
     "method": "image",

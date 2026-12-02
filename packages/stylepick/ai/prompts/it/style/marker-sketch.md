@@ -2,7 +2,6 @@
 id: marker-sketch
 dimension: style
 summary: "Linee veloci a stilografica con qualche campitura di pennarello ad alcol che sbordano oltre il tratto e sfumano verso la carta nuda ai bordi."
-source: {"summary":"fb45a3b7","how":"1cdb7466","accent":"f4fe25d9","avoid":"c49aeb8e","prompt":"3c06aa4f"}
 ---
 
 ## How it works

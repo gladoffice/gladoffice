@@ -10,6 +10,7 @@
     ChevronUp,
     Copy,
     Group,
+    Hexagon,
     Lock,
     LockOpen,
     PaintBucket,
@@ -316,6 +317,16 @@
                   <Icon icon={AlignVerticalDistributeCenter} size={13} />
                   {t('Distribute V')}
                 </button>
+                <button
+                  type="button"
+                  title={t('Arrange as hexagons in interlocking rows')}
+                  data-command="toolbar.context.Honeycomb"
+                  class="{DISTRIBUTE} hive"
+                  onclick={() => editor.honeycombSelection()}
+                >
+                  <Icon icon={Hexagon} size={13} />
+                  {t('Honeycomb')}
+                </button>
               </div>
             {/if}
 
@@ -470,6 +481,10 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.375rem;
+  }
+
+  .hive {
+    grid-column: 1 / -1;
   }
 
   .spaced {

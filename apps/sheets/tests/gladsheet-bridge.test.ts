@@ -75,6 +75,8 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
     /** the engine worker's tasks (spreadsheet.md, Off the page): a save writes `worker.planned` */
     async run(task: string) {
       if (task === 'digest') return 'digest'
+      // the package's part names already match its relationships
+      if (task === 'partCase') return null
       if (task === 'planSave') return worker.planned
       if (task === 'repair') return null
       throw new Error(`no fake for ${task}`)

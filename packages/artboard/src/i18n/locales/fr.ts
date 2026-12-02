@@ -571,6 +571,8 @@ export default {
   'Distribute H': 'Répartir H',
   'Distribute vertically': 'Répartir verticalement',
   'Distribute V': 'Répartir V',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': 'Ordre des calques',
   Transform: 'Transformation',
   Rotate: 'Rotation',

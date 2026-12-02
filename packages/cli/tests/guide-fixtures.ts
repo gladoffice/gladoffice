@@ -329,7 +329,7 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     return {
       command: 'design',
       file: 'd.glad',
-      groupFiles: { flyThrough: 'deck.glad', layout: 'site.glad' },
+      groupFiles: { flyThrough: 'deck.glad', layout: 'site.glad', masters: 'deck.glad' },
     }
   },
 

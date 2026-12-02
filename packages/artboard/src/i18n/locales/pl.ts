@@ -570,6 +570,8 @@ export default {
   'Distribute H': 'Rozmieść poz.',
   'Distribute vertically': 'Rozmieść w pionie',
   'Distribute V': 'Rozmieść pion.',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': 'Kolejność warstw',
   Transform: 'Przekształć',
   Rotate: 'Obróć',

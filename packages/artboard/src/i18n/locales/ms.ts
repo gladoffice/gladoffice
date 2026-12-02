@@ -567,6 +567,8 @@ export default {
   'Distribute H': 'Agih mendatar',
   'Distribute vertically': 'Agihkan secara menegak',
   'Distribute V': 'Agih menegak',
+  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
+  Honeycomb: 'Honeycomb',
   'Layer order': 'Susunan lapisan',
   Transform: 'Ubah bentuk',
   Rotate: 'Putar',

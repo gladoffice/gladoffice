@@ -346,6 +346,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     drawScale: false,
     autoLayout,
     scaleContent: yes,
+    honeycomb: obj({ columns: int(1, 24), gap: atLeast0 }, ['columns', 'gap'], true),
     assetSwatches: array,
     assetRig: object,
     assetFrames: object,

@@ -2,7 +2,6 @@
 id: new-wave
 dimension: style
 summary: "परतदार रंग-क्षेत्र, हाफ़टोन पट्टियाँ और झुके हुए खंड, जो जान-बूझकर ग्रिड तोड़ते हैं, काले पर नियॉन एक्सेंट के साथ।"
-source: {"summary":"51c1b761","how":"df3ea59b","accent":"7012c546","avoid":"07e93ccf","prompt":"4722799d"}
 ---
 
 ## How it works

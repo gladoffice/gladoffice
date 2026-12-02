@@ -566,7 +566,7 @@
 {"id":"marajoara-ceramics","group":"world-folk","en":"Contemporary Marajoara-inspired pottery","zh":"当代马拉若风格陶器","byeskills":true},
 {"id":"maramures-gate","group":"world-folk","en":"Maramureș carved gates","zh":"马拉穆列什木门","byeskills":true},
 {"id":"marble-gold","group":"design","en":"White marble and gold","byeskills":true},
-{"id":"marker-sketch","group":"drawing","en":"Marker urban sketch","zh":"马克笔速写","byeskills":true},
+{"id":"marker-sketch","group":"drawing","en":"Marker sketch","zh":"马克笔速写","byeskills":true},
 {"id":"maroon-woodcarving","group":"world-folk","en":"Maroon woodcarving","zh":"马龙人木雕","byeskills":true},
 {"id":"marquetry","group":"craft","en":"Pictorial marquetry","zh":"木片镶嵌画","byeskills":true},
 {"id":"mashrabiya","group":"world-folk","en":"Mashrabiya lattice","zh":"马什拉比亚木格窗","byeskills":true},

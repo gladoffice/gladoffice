@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Slide Master view (docs/spec/editors.md, Slide Master view): the master and its layouts
 // as pages, and what closing the view does to the slides.
-import { asPlaceholder, layoutsOf, placeholderBox, promptOf } from '../layouts/layouts'
+import { applyLayout, asPlaceholder, layoutsOf, placeholderBox, promptOf } from '../layouts/layouts'
 import type {
   ArtboardDocument,
   CanvasElement,
@@ -11,40 +11,43 @@ import type {
   TextElement,
 } from '../types'
 import { cloneElement } from '../utils/factory'
-import { uid } from '../utils/id'
 
 const isPlaceholder = (el: CanvasElement): el is TextElement =>
   el.type === 'text' && !!el.placeholder
 
-/** the master and a page per layout, made from `layouts` for a deck that has none */
+/**
+ * the master and a page per layout, made from `layouts` for a deck that has none; the ids
+ * are the same each time (`glad-master`, `glad-layout-<layout id>`), so a read and a later
+ * edit of the agent name the same boxes (docs/spec/agent-editors.md, Slide masters and layouts)
+ */
 export function mastersOf(doc: ArtboardDocument): MasterPage[] {
   if (doc.masters?.length) return doc.masters
   const layouts = layoutsOf(doc)
-  const prompt = (ph: SlideLayout['placeholders'][number]) => {
-    const el = placeholderBox(ph)
-    el.text = promptOf(ph.role)
-    return el
-  }
   const titleContent =
     layouts.find((l) => l.id === 'title-content' || /title and content/i.test(l.name)) ?? layouts[0]
-  const page = (elements: CanvasElement[]): Page => ({
-    id: uid(),
+  const page = (id: string, placeholders: SlideLayout['placeholders']): Page => ({
+    id: `${id}-page`,
     background: '#ffffff',
-    elements,
+    elements: placeholders.map((ph, k) => {
+      const el = placeholderBox(ph)
+      el.id = `${id}-${k}`
+      el.text = promptOf(ph.role)
+      return el
+    }),
   })
   return [
     {
-      id: uid(),
+      id: 'glad-master',
       name: 'Slide Master',
       kind: 'master',
-      page: page(titleContent ? titleContent.placeholders.map(prompt) : []),
+      page: page('glad-master', titleContent?.placeholders ?? []),
     },
     ...layouts.map((l): MasterPage => ({
-      id: uid(),
+      id: `glad-layout-${l.id}`,
       name: l.name,
       kind: 'layout',
       layout: l.id,
-      page: page(l.placeholders.map(prompt)),
+      page: page(`glad-layout-${l.id}`, l.placeholders),
     })),
   ]
 }
@@ -104,12 +107,25 @@ function inherit(
   }
 }
 
+/** a page's background: its fill and its picture */
+const backdrop = (page: Page) => ({
+  background: page.background,
+  backgroundImage: page.backgroundImage,
+})
+
 /** the background a slide of a layout inherits: the layout's own, else the master's */
 function inheritedBackground(masters: MasterPage[], layout: string | undefined) {
   const lp = masters.find((m) => m.kind === 'layout' && m.layout === layout)
-  return lp?.ownBackground
-    ? lp.page.background
-    : masters.find((m) => m.kind === 'master')?.page.background
+  const from = lp?.ownBackground ? lp : masters.find((m) => m.kind === 'master')
+  return from && backdrop(from.page)
+}
+
+/** gives `page` the fill and picture of `from` (copies) */
+function setBackdrop(page: Page, from: ReturnType<typeof backdrop>): void {
+  const copy = JSON.parse(JSON.stringify(from)) as ReturnType<typeof backdrop>
+  page.background = copy.background
+  if (copy.backgroundImage) page.backgroundImage = copy.backgroundImage
+  else delete page.backgroundImage
 }
 
 /** the shapes a master or layout draws on its slides (not its placeholders, nor its date
@@ -153,6 +169,31 @@ export function masterGraphicsFor(
 }
 
 /**
+ * Change Layout and New Slide: the page's placeholders move to the layout's boxes by role
+ * (`applyLayout`), a new one takes its layout page box's font, colour and italic, and the
+ * layout's background graphics replace the old copies (hidden ones stay hidden).
+ */
+export function placeOnLayout(doc: ArtboardDocument, page: Page, layout: SlideLayout): void {
+  const had = new Set(page.elements)
+  const copies = masterGraphicsFor(doc, layout.id)
+  applyLayout(page, layout)
+  const lp = doc.masters?.find((m) => m.kind === 'layout' && m.layout === layout.id)
+  for (const el of page.elements) {
+    if (had.has(el) || !isPlaceholder(el)) continue
+    const box = lp?.page.elements.find(
+      (b): b is TextElement => isPlaceholder(b) && b.placeholder === el.placeholder,
+    )
+    if (box) Object.assign(el, { fontFamily: box.fontFamily, color: box.color, italic: box.italic })
+  }
+  if (!copies) return
+  const hidden = page.elements.some((el) => el.master && el.hidden)
+  page.elements = [
+    ...copies.map((el) => (hidden ? { ...el, hidden: true } : el)),
+    ...page.elements.filter((el) => !el.master),
+  ]
+}
+
+/**
  * Closing Slide Master view: every slide gets the current shapes of the master and of its
  * layout as its `master` copies (hidden ones stay hidden), its placeholders move to its
  * layout's, and a slide still on the old inherited background takes the new one.
@@ -178,30 +219,40 @@ export function propagateMasters(doc: ArtboardDocument, before: MasterPage[]): v
             'fontSize',
             'fontWeight',
           ])
-  doc.layouts = masters.filter((m) => m.kind === 'layout').map(layoutOfPage)
+  // the layouts of these masters are rebuilt; another master's (an imported deck's) stay
+  const own = new Set([...before, ...masters].map((m) => m.layout))
+  doc.layouts = [
+    ...masters.filter((m) => m.kind === 'layout').map(layoutOfPage),
+    ...(doc.layouts ?? []).filter((l) => !own.has(l.id)),
+  ]
   // a layout whose background was changed in the view has its own; the others show the
   // master's
   for (const lp of masters) {
     if (lp.kind !== 'layout') continue
     const was = before.find((m) => m.id === lp.id)
-    if (was && !same(was.page.background, lp.page.background)) lp.ownBackground = true
-    if (!lp.ownBackground && master)
-      lp.page.background = JSON.parse(JSON.stringify(master.page.background)) as Page['background']
+    if (was && !same(backdrop(was.page), backdrop(lp.page))) lp.ownBackground = true
+    if (!lp.ownBackground && master && !same(backdrop(lp.page), backdrop(master.page)))
+      setBackdrop(lp.page, backdrop(master.page))
   }
 
   for (const page of doc.pages) {
     const lp = layoutPage(page.layout)
+    // a slide on a layout of another master (an imported deck's) is not these masters'; a
+    // slide on no layout shows the master's
+    if (page.layout && !lp) continue
     // a slide still on the background it inherited takes the new inherited one
     const was = inheritedBackground(before, page.layout)
     const now = inheritedBackground(masters, page.layout)
-    if (was !== undefined && now !== undefined && same(page.background, was))
-      page.background = JSON.parse(JSON.stringify(now)) as Page['background']
+    if (was && now && !same(was, now) && same(backdrop(page), was)) setBackdrop(page, now)
 
-    // background graphics: replaced when the master's or the layout's changed (hidden
-    // ones stay hidden); untouched slides keep their copies as they are
+    // background graphics: replaced when the master's or the layout's changed, or the
+    // layout now shows or hides the master's (hidden ones stay hidden); untouched slides
+    // keep their copies as they are
     const oldLayout = before.find((m) => m.kind === 'layout' && m.layout === page.layout)
     const graphicsChanged =
-      !same(graphics(oldMaster), graphics(master)) || !same(graphics(oldLayout), graphics(lp))
+      !same(graphics(oldMaster), graphics(master)) ||
+      !same(graphics(oldLayout), graphics(lp)) ||
+      !!oldLayout?.hidesMaster !== !!lp?.hidesMaster
     if (graphicsChanged) {
       const hidden = page.elements.some((el) => el.master && el.hidden)
       const copies = layoutGraphics(masters, lp).map((el): CanvasElement => ({

@@ -28,24 +28,23 @@ import {
   type PromptStrings,
   type StylePromptData,
 } from './style-prompt'
+import { checkSection, PAIRS, ratioText, shareText, typeLines } from './style-fields'
 
-/** the text pairs checked against AA, foreground first */
-const PAIRS: [ColourToken, ColourToken][] = [
-  ['text', 'bg'],
-  ['text', 'surface'],
-  ['text-muted', 'bg'],
-  ['text-muted', 'surface'],
-  ['primary', 'bg'],
-  ['secondary', 'bg'],
-  ['accent', 'bg'],
-  ['on-primary', 'primary'],
-]
+/** the palette role each colour token shows the share of */
+const TOKEN_ROLE: Partial<Record<ColourToken, string>> = {
+  bg: 'ground',
+  surface: 'surface',
+  text: 'text',
+  'text-muted': 'muted',
+  primary: 'primary',
+  secondary: 'accent',
+  accent: 'accent2',
+  border: 'line',
+}
 
 const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all))
 const rem = (n: number) => `${+(n / 16).toFixed(3)} rem`
-/** a contrast ratio, rounded down so a pair shown at 4.5 really reaches it */
-const ratioText = (r: number) => (Math.floor(r * 10) / 10).toFixed(1)
 const code = (css: string) => `\`${css}\``
 const cssBlock = (lines: string[]) => ['```css', ...lines, '```']
 const indent = (lines: string[], pad: string) => lines.map((l) => pad + l)
@@ -107,7 +106,10 @@ export function composeDesignMd(
     ...schemes.flatMap((sc) => [
       `### ${schemeName(sc)}`,
       '',
-      ...tokens.map((tk) => `- ${code(`--color-${tk}`)} ${colours[sc][tk]}${colon}${t.tokens[tk]}`),
+      ...tokens.map((tk) => {
+        const share = s.check && TOKEN_ROLE[tk] ? shareText(d, TOKEN_ROLE[tk], s.check) : ''
+        return `- ${code(`--color-${tk}`)} ${colours[sc][tk]}${colon}${t.tokens[tk]}${share && `${open}${share}${close}`}`
+      }),
       '',
     ]),
     ...(d.only ? [t.oneScheme, ''] : []),
@@ -159,6 +161,7 @@ export function composeDesignMd(
     fill(t.weights, { heading: g.weights.heading, body: g.weights.body, bold: strong }),
     ...(g.weights.accent ? [fill(t.accentWeight, { accent: g.weights.accent })] : []),
     fill(t.leading, leading),
+    ...(s.check && d.type ? ['', ...typeLines(d, s.check).slice(1)] : []),
     '',
     ...cssBlock([':root {', ...indent(typeCss(k), '  '), '}']),
   )
@@ -323,6 +326,17 @@ export function composeDesignMd(
 
   // 9. never: the style's avoid list and the pairs below AA
   section(t.never, ...(d.avoid ? [`- ${d.avoid}`] : []), ...fail, `- ${t.tokensOnly}`)
+
+  // 10. the final check (8.1, Final check)
+  if (s.check)
+    out.push(
+      ...checkSection(d, s, s.check, {
+        schemes,
+        names: { light: t.lightScheme, dark: t.darkScheme },
+        // a design guide ends with its own render-and-review request (styles-site.md, Prompt)
+        preview: !o.guide,
+      }),
+    )
 
   if (s.answerIn) out.push(s.answerIn, '')
   const links = examplesSection(s, o.examples ?? [])

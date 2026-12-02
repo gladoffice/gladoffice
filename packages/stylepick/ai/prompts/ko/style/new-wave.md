@@ -3,9 +3,8 @@ id: new-wave
 dimension: style
 name: "뉴웨이브"
 summary: "겹친 색면, 망점 띠, 기울어진 블록으로 격자를 의도적으로 깨고 검은 바탕에 네온 포인트를 더해요."
-swatch: ["#111111", "#FF3EA5", "#F6E94B", "#3B5BDB", "#EDEDED"]
+swatch: ["#F4F1EA", "#E5007D", "#00A0DC", "#FFE500", "#1A1A1A"]
 tier: short
-source: {"prompt":"4722799d"}
 ---
 
 ## 표현 방법

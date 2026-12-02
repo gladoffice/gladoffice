@@ -3,9 +3,8 @@ id: new-wave
 dimension: style
 name: "80年代新浪潮"
 summary: "层叠的平涂色块、网点碎片和倾斜方块故意打破网格，黑底上几处霓虹色。"
-swatch: ["#111111", "#FF3EA5", "#F6E94B", "#3B5BDB", "#EDEDED"]
+swatch: ["#F4F1EA", "#E5007D", "#00A0DC", "#FFE500", "#1A1A1A"]
 tier: short
-source: {"prompt":"4722799d"}
 ---
 
 ## 做法

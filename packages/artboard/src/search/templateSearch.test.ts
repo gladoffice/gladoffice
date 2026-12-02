@@ -13,6 +13,7 @@ import {
   type SearchResources,
 } from './templateSearch'
 import { Stager, styleWords, toIndexed } from './stage'
+import { Joined } from './joined'
 import { encodeStaged, idsFingerprint } from './staged-file.mjs'
 import type { TemplateMeta } from '../types'
 
@@ -274,17 +275,16 @@ describe('lazyTemplateSearch', () => {
 
     it('indexes no CJK word for a query without CJK', async () => {
       // the term tree's words, and the CJK characters coded for the index (`codeCjk`)
-      const tree = Object.getPrototypeOf(
-        (new MiniSearch({ fields: ['x'] }) as never as { _index: object })._index,
-      ) as { set: (term: string) => unknown }
-      const set = vi.spyOn(tree, 'set')
+      const set = vi.spyOn(Joined.prototype, 'ordered')
       const fromCharCode = vi.spyOn(String, 'fromCharCode')
       const coded = () =>
         fromCharCode.mock.calls.filter((codes) => codes.some((c) => c >= 0x80 && c <= 0x9f)).length
       const lazy = lazyTemplateSearch(metas, resources)
       await lazy.prepare('night')
       expect(lazy.search('night')).toEqual(full.search('night'))
-      const words = set.mock.calls.map(([term]) => term)
+      const words = set.mock.results.flatMap(({ value }) =>
+        (value as [string][]).map(([term]) => term),
+      )
       expect(words).toContain('night')
       expect(words.some((term) => /^[\x80-\x9f]/.test(term))).toBe(false)
       expect(coded()).toBe(0)

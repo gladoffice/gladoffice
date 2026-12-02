@@ -450,6 +450,28 @@ fast-4g`; "birthday" typed key by key, 12,270 templates; a loaded machine, load
         `.idx` files take about 3.5 s to arrive. What is left is joining the parts (0.8 s),
         filling the tree (0.7 s) and decoding (0.4 s) at that load, the next place to look;
         an idle machine's numbers wait for the final build (TODO.md).
+      - **Filling the tree** (2026-12-02). The catalogue's tree holds 70,432 words (262,000
+        keys over the 32 categories) and its root 485 children. MiniSearch's `set` finds a
+        node's child by comparing the word's next character with each child's edge in turn,
+        so most of the fill was spent scanning the top nodes. The tree is now filled by
+        `treeFiller` (`packages/artboard/src/search/fill-tree.ts`), which makes the same
+        edits in the same order (a split edge still moves behind its node's other edges) and
+        keeps, for a node of eight children or more, its edges by first character while the
+        tree fills: the same nodes, with their children in the same order, so the same
+        results in the same order. The words' order (`Joined.ordered`) is a counting sort by
+        first document, each document's words then by their place among its category's keys,
+        instead of a comparison sort of every word. Node CPU time, the catalogue's 70,432
+        words, twelve rounds alternated at load 55–70: `set` 1,463 ms, `treeFiller` 614 ms
+        (median). The first search ("birthday" in All, `tools/bench-template-search.mjs`, a
+        fresh process a run, five rounds alternated with the code before, load 2–4): CPU 991 ms
+        → 882 ms, wall 651 ms → 552 ms (medians), RSS 320 MB → 235 MB; every result list of 25
+        queries (prefixes, typos, several words, Chinese, Japanese, Russian, none) the same,
+        id for id. Joining the parts is left: 262,000 lookups of a word in a map of strings
+        (the postings' scan is a tenth of it); a shared word list across the categories'
+        files would make them numbers, a change of the file format, not taken up.
+        - Acceptance: `fills the tree as SearchableMap.set does, child order included`
+          (`packages/artboard/src/search/fill-tree.test.ts`), `orders the words by their
+first document, then by their place in its category` (`packages/artboard/src/search/joined.test.ts`).
         - Acceptance: `the first search in All shows its results within a few seconds, on
 Fast 4G too` (`packages/artboard/src/gallery/catalogSearch.test.ts`, structural, and
           `e2e/web/template-search-time.spec.ts`, timed with room for a loaded machine: 10 s,

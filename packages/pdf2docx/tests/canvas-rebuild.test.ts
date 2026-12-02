@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /** P19 canvas assembly: canvas pages emit framePr containers in per-page sections. */
 import { describe, expect, it } from 'vitest'
 import type { ImageBlock, IrPage, Line, Span, TableBlock, TextBlock } from '../src/ir'
@@ -179,12 +181,13 @@ describe('canvas page assembly (P19)', () => {
     const xml = await docXml(
       await rebuildDocx([canvasPage([...pins, blockAt('form label', 100, 400, 200, 12)])]),
     )
-    const holder = xml.match(/<w:p>(?:(?!<\/w:p>).)*?<wp:anchor.*?<\/w:p>/s)!
+    // every saved paragraph carries a w14:paraId, so <w:p> may have attributes
+    const holder = xml.match(/<w:p[ >](?:(?!<\/w:p>).)*?<wp:anchor.*?<\/w:p>/s)!
     expect(holder).not.toBeNull()
     expect(holder[0].match(/<wp:anchor/g)).toHaveLength(3)
     // one holder paragraph, not one per picture
     expect(xml.match(/<wp:anchor/g)).toHaveLength(3)
-    expect((xml.match(/<w:p>/g) ?? []).length).toBeLessThanOrEqual(3)
+    expect((xml.match(/<w:p[ >]/g) ?? []).length).toBeLessThanOrEqual(3)
     // stacking order still rides on relativeHeight per anchor
     const heights = [...holder[0].matchAll(/relativeHeight="(\d+)"/g)].map((m) => Number(m[1]))
     expect(new Set(heights).size).toBe(3)

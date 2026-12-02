@@ -5,7 +5,6 @@ name: "Croquis urbain au feutre"
 summary: "Des traits de plume rapides et quelques lavis de feutre qui débordent, la page se vidant vers les bords."
 swatch: ["#FBFAF6", "#2E2E2E", "#8FB8C9", "#E9A76B", "#B5C99A"]
 tier: short
-source: {"prompt":"3c06aa4f"}
 ---
 
 ## Technique

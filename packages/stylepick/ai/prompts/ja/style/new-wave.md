@@ -3,9 +3,8 @@ id: new-wave
 dimension: style
 name: "ニューウェーブ"
 summary: "重ねた色面、網点の帯、傾いたブロックで意図的にグリッドを崩し、黒地にネオン色のアクセントを加えます。"
-swatch: ["#111111", "#FF3EA5", "#F6E94B", "#3B5BDB", "#EDEDED"]
+swatch: ["#F4F1EA", "#E5007D", "#00A0DC", "#FFE500", "#1A1A1A"]
 tier: short
-source: {"prompt":"4722799d"}
 ---
 
 ## 表現方法
