@@ -8,6 +8,8 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { scanBody, type Block } from '@gladoffice/docx-engine'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
+import { unzipCapped } from '@gladoffice/platform/unzip-capped'
+import { DEFAULT_ZIP_LIMITS } from '@gladoffice/zip-gate'
 import {
   AM3D_NS,
   am3dModelMatrix,
@@ -76,6 +78,18 @@ function elementAt(xml: string, tag: string, from = 0): { start: number; end: nu
   return null
 }
 
+/** the `<Relationship … Id="id" …/>` element of a relationships part */
+const relationshipOf = (relsXml: string, id: string) =>
+  [...relsXml.matchAll(/<Relationship\b[^>]*\/>/g)].find(
+    (m) => /\bId="([^"]*)"/.exec(m[0])?.[1] === id,
+  )?.[0]
+/** an rIdN no relationship of the part uses */
+function freeRId(relsXml: string): string {
+  let n = 0
+  for (const m of relsXml.matchAll(/\bId="rId(\d+)"/g)) n = Math.max(n, +m[1]!)
+  return `rId${n + 1}`
+}
+
 const isAm3d = (xml: string) => xml.includes(AM3D_NS) && /<(?:[\w.-]+:)?model3d\b/.test(xml)
 const embedOf = (xml: string) => /<a:blip\b[^>]*\br:embed="([^"]*)"/.exec(xml)?.[1]
 
@@ -87,7 +101,13 @@ const embedOf = (xml: string) => /<a:blip\b[^>]*\br:embed="([^"]*)"/.exec(xml)?.
 export function openModel3dDocx(
   bytes: Uint8Array,
 ): { bytes: Uint8Array; found: Map<string, FoundModel3d> } | null {
-  const files = unzipSync(bytes)
+  // the engine's own zip limits, before a part is unpacked: this pass runs on the page,
+  // ahead of the engine's gate (docs/spec/quality.md, Malformed files)
+  const files = unzipCapped(bytes, {
+    entry: DEFAULT_ZIP_LIMITS.maxPartBytes,
+    total: DEFAULT_ZIP_LIMITS.maxTotalBytes,
+    count: DEFAULT_ZIP_LIMITS.maxParts,
+  })
   if (!files[DOC] || !files[RELS]) return null
   const xml = strFromU8(files[DOC])
   if (!xml.includes(AM3D_NS)) return null
@@ -111,10 +131,24 @@ export function openModel3dDocx(
     const fallback = elementAt(altXml, 'mc:Fallback')
     const read = readModel3d(altXml, { slidePath: DOC, relsXml })
     const picture = fallback ? altXml.slice(fallback.start, fallback.end) : ''
-    const rId = embedOf(picture)
+    const shared = embedOf(picture)
     const glb = read && files[read.glbPartPath]
-    if (!read || !rId || !glb || !/<w:drawing\b/.test(picture)) continue
-    const inner = picture.slice(picture.indexOf('>') + 1, picture.lastIndexOf('</'))
+    if (!read || !shared || !glb || !/<w:drawing\b/.test(picture)) continue
+    let inner = picture.slice(picture.indexOf('>') + 1, picture.lastIndexOf('</'))
+    // the models are keyed by their picture's relationship: a picture another model already
+    // uses gets a relationship of its own to the same part
+    let rId = shared
+    if (found.has(shared)) {
+      const rel = relationshipOf(relsXml, shared)
+      if (!rel) continue
+      rId = freeRId(relsXml)
+      relsXml = relsXml.replace(
+        /<\/Relationships>\s*$/,
+        `${rel.replace(`Id="${shared}"`, `Id="${rId}"`)}</Relationships>`,
+      )
+      targets.set(rId, targets.get(shared)!)
+      inner = inner.replace(`r:embed="${shared}"`, `r:embed="${rId}"`)
+    }
     out += xml.slice(at, el.start + alt.start) + inner
     at = el.start + alt.end
     const matrix = Object.keys(read.transform).length ? am3dModelMatrix(read.transform) : undefined
