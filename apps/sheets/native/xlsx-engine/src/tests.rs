@@ -2375,6 +2375,65 @@ fn phonetic_runs_stay_out_of_shared_strings() {
     );
 }
 
+/// Every cell that names a shared string gets its own copy, so one huge string named by
+/// thousands of cells exhausted the WASM heap and trapped. Excel keeps at most 32,767
+/// UTF-16 units in a cell; the reader cuts longer shared strings and their runs to that.
+#[test]
+fn oversized_shared_strings_are_cut_to_excels_cell_limit() {
+    // A surrogate pair straddles the limit, so the cut falls before it.
+    let plain = format!("{}\u{1F600}tail", "a".repeat(32_766));
+    let first_run = "r".repeat(30_000);
+    let second_run = "s".repeat(10_000);
+    let shared = format!(
+        r#"<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="3" uniqueCount="3"><si><t>{plain}</t></si><si><r><rPr><b/></rPr><t>{first_run}</t></r><r><t>{second_run}</t></r><r><t>gone</t></r></si><si><t>short</t></si></sst>"#
+    );
+    let (_dir, path) = open_fixture(&[
+        (
+            "xl/workbook.xml",
+            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+        ),
+        (
+            "xl/_rels/workbook.xml.rels",
+            r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+        ),
+        ("xl/sharedStrings.xml", &shared),
+        (
+            "xl/worksheets/sheet1.xml",
+            r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c></row></sheetData></worksheet>"#,
+        ),
+    ]);
+    let mut sessions = WorkbookSessions::new();
+    let metadata = sessions.open(&path).unwrap();
+    let sheet_id = metadata.sheets[0].id.clone();
+    let range = CellRange {
+        start_row: 0,
+        end_row: 0,
+        start_column: 0,
+        end_column: 2,
+    };
+    let result = loop {
+        let result = sessions
+            .read_range(&metadata.session_id, &sheet_id, &range)
+            .unwrap();
+        if result.indexing_complete {
+            break result;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    };
+    let text = |column: usize| match &result.cells[column].value {
+        Some(CellValue::String(text)) => text.clone(),
+        other => panic!("column {column}: {other:?}"),
+    };
+    assert_eq!(text(0), "a".repeat(32_766));
+    assert_eq!(text(1), format!("{first_run}{}", "s".repeat(2_767)));
+    assert_eq!(text(2), "short");
+    let runs = result.cells[1].rich.as_ref().unwrap();
+    assert_eq!(runs.len(), 2);
+    assert!(runs[0].bold);
+    assert_eq!(runs[0].text, first_run);
+    assert_eq!(runs[1].text, "s".repeat(2_767));
+}
+
 /// A tableStyleInfo without a name is Excel's style "None": no palette.
 #[test]
 fn nameless_table_style_gets_no_palette() {

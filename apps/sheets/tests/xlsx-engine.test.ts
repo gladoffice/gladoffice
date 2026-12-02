@@ -133,6 +133,56 @@ describe('XLSX engine (WASM)', () => {
     }
   })
 
+  it('a shared string over the cell limit named by thousands of cells opens cut to 32,767 characters', async () => {
+    // Each cell gets its own copy of its shared string: uncut, 5,000 copies of 1 MiB
+    // outgrew the 4 GiB WASM heap and the engine trapped with "unreachable".
+    const rows = Array.from(
+      { length: 5_000 },
+      (_, index) => `<row r="${index + 1}"><c r="A${index + 1}" t="s"><v>0</v></c></row>`,
+    ).join('')
+    const zip = new JSZip()
+    zip.file(
+      'xl/workbook.xml',
+      `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    )
+    zip.file(
+      'xl/_rels/workbook.xml.rels',
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
+    )
+    zip.file(
+      'xl/worksheets/sheet1.xml',
+      `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows}</sheetData></worksheet>`,
+    )
+    zip.file(
+      'xl/sharedStrings.xml',
+      `<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="5000" uniqueCount="1"><si><t>${'x'.repeat(1 << 20)}</t></si></sst>`,
+    )
+
+    const directory = await mkdtemp(join(tmpdir(), 'xlsx-engine-long-string-'))
+    const path = join(directory, 'long-string.xlsx')
+    await writeFile(path, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }))
+    const client = new XlsxTestEngine()
+    let sessionId: string | null = null
+    try {
+      const opened = openResultSchema.parse(await client.open(path))
+      sessionId = opened.sessionId
+      const result = workbookRangeResultSchema.parse(
+        await client.readRange({
+          sessionId,
+          sheetId: 'sheet-1',
+          range: { startRow: 4_999, endRow: 4_999, startColumn: 0, endColumn: 0 },
+        }),
+      )
+      expect(result.cells).toEqual([
+        { row: 4_999, column: 0, value: 'x'.repeat(32_767), styleIndex: 0 },
+      ])
+    } finally {
+      if (sessionId) await client.close(sessionId)
+      client.stop()
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
   it('opens a blankXlsxBuffer workbook and saves a first edit into it', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'xlsx-engine-blank-'))
     const sourcePath = join(directory, 'blank.xlsx')
