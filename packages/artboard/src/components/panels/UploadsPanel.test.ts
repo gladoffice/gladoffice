@@ -67,6 +67,9 @@ it('Import HyperFrames composition sits under For developers', () => {
   panel.unmount()
 })
 
+/** the SVG import parses and converts the file, which takes over 1 s on a loaded machine */
+const SLOW = { timeout: 10_000 }
+
 it('an uploaded SVG library asset inserts as native elements on a click', async () => {
   const { readFileSync } = await import('node:fs')
   const { resolve } = await import('node:path')
@@ -85,10 +88,10 @@ it('an uploaded SVG library asset inserts as native elements on a click', async 
     const el = panel.container.querySelector<HTMLElement>('[data-upload="image"]')
     if (!el) throw new Error('no upload yet')
     return el
-  })
+  }, SLOW)
   expect(tile.draggable).toBe(false)
   await fireEvent.click(tile)
-  await vi.waitFor(() => expect(editor.doc.pages[0]!.elements).toHaveLength(1))
+  await vi.waitFor(() => expect(editor.doc.pages[0]!.elements).toHaveLength(1), SLOW)
   const group = editor.doc.pages[0]!.elements[0]!
   expect(group).toMatchObject({ type: 'group', name: 'Crate' })
   expect(editor.selection).toEqual([group.id])
