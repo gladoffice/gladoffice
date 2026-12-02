@@ -1748,13 +1748,17 @@ video-recipes`, the MCP `guide("design", "video-recipes")` and the
     and as the in-app topic `video-recipes` of a video document.
   - **The twin stays one text** (`VIDEO_MOTION_NEUTRAL_SOURCE`): the core sections, then the
     recipes 10-13, so a style prompt carries both and the translations keep one item. It
-    opens with a **How to make it** block for outside AIs only (owner-approved): connect
-    GladOffice (`npx -y gladoffice setup`, or `gladoffice mcp install all`) for editable
-    videos with light fields, music and sound tools, checks and MP4 export; otherwise, with
-    code, one self-contained HTML/Canvas page whose every frame is a pure function of time
-    (seeded randomness, no timers), captured headless and encoded with ffmpeg, the sound on
-    the anchor table; without code, the treatment, shot table and anchor table and what is
-    needed to render them. The twin test compares it after that block with the core and the
+    opens with a **How to make it** block for outside AIs only (owner-approved), tool-neutral
+    (owner rule, 2026-12-02: an exported prompt or guide assumes the user has not installed
+    GladOffice, so the twin names no GladOffice tool, CLI, MCP or check and no product): in a
+    video editor or a motion tool, one composition at the film's length with the beat map and
+    the anchor table on its timeline, every move keyed at the guide's times, eases and
+    lengths; with code (CSS or JS animation), one self-contained HTML/Canvas page whose every
+    frame is a pure function of time (seeded randomness, no timers), captured headless and
+    encoded to video, the sound on the anchor table; without either, the treatment, shot
+    table and anchor table and what is needed to render them. Its sound section names a sound
+    library or a synthesizer, not GladOffice's built-in sounds (`video-motion-guide.test.ts`:
+    `names no GladOffice tool, CLI, MCP or check in the tool-neutral twin`). The twin test compares it after that block with the core and the
     recipes together.
   - **Owner rules**: one film-wide `setFilm` bloom (threshold 0.6, gain 0.15-0.25) for neon,
     light lines or a product lit on dark, never blur on shapes, lifted ×1.4 for 0.2 s by an
