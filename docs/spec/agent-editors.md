@@ -2036,13 +2036,15 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     `packages/artboard/src/agent/plates.ts`; a small decoration inside a button covers less
     than 80 % of it, is no plate and is counted), and a
     text, fill, stroke or table cell colour in a never hue, each never hue its own finding (a
-    table's cells as drawn: each cell's fill, its table look's included; each run's own colour,
-    else the look's or the table's; each edge's own border, else the table's; a default that
-    every cell overrides is drawn nowhere and is no finding). Rules
+    table's cells as drawn: each cell's fill, its table look's included; the colour of each run
+    that draws something (a letter, or an underlined or struck-through space), its own else the
+    look's or the table's; each list marker's own colour, else the same default; each edge's
+    own border, else the table's; a default that every cell overrides is drawn nowhere and is no
+    finding). Rules
     the host cannot read (offline before they were cached) leave the check out with
     `styleCheck: "not run: …"` in the output, never a clean result; when only the style's own
     options cannot be read, every finding's fix says they could not be loaded, so the style's
-    alternative is not named. The record holds no texture or ornaments option (`design.items` is the
+    alternative is not named (the page background's gradient finding included). The record holds no texture or ornaments option (`design.items` is the
     eight design items), so a texture or ornament set kept from an earlier style is not found
     yet (owner decision pending, 2026-12-02 retro review). The fix
     names the style's allowed alternative: its own option of that item as a `restyle_design`
