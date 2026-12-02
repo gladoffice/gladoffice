@@ -35,9 +35,11 @@ const hanPaths = [...lexiconPaths('海报', ['ja', 'ko', 'zh-TW', 'zh']), ...uiP
 const categoryPaths = (page: Page) => {
   const paths = new Set<string>()
   page.on('request', (request) => {
-    const match = new URL(request.url()).pathname.match(
-      /\/(?:catalog|search)(?:\/[^/]+)?\.(?:json|idx|cjk)$/,
-    )
+    const { pathname } = new URL(request.url())
+    // the template catalogue's files only: the music library has a catalog.json of its own
+    // (templates/music/catalog.json), which Home loads while idle (HomeMusic)
+    if (pathname.includes('/music/')) return
+    const match = pathname.match(/\/(?:catalog|search)(?:\/[^/]+)?\.(?:json|idx|cjk)$/)
     if (match) paths.add(match[0])
   })
   return paths
