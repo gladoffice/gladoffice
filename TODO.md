@@ -43,6 +43,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] First real CI run, macOS and Windows included (2026-12-01) — spec: docs/testing/ci.md; the lines "First GitHub CI run" and "After the first push: check the first CI runs" below
 - [ ] Final all-browser E2E, then the full release suites started by hand (2026-12-01) — spec: docs/RELEASE.md, docs/testing/ci.md
 - [ ] Build the desktop packages (Linux and Windows; macOS only if ready, owner's call), then release (2026-12-01) — spec: docs/RELEASE.md, docs/spec/desktop.md
+- [ ] Video export in the built desktop packages, before release (owner, 2026-12-02): on Windows (WebView2) and macOS (WKWebView) export a short deck and a video document with sound to MP4 and check it is H.264 with AAC (`tools/verify-mp4.mjs`); on Linux (WebKitGTK) do the same with and without the GStreamer H.264 and AAC encoder plugins installed, and check that without them the export still succeeds and the notice names the package to install — spec: docs/spec/editors/design-animation.md (Encoding), docs/spec/video.md (MP4 sound is AAC); probe results: ../tmp/webkitgtk-probe/
 
 ## Alpha release
 
