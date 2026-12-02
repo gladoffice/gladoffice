@@ -41,6 +41,12 @@ describe('fileFormula', () => {
     )
   })
 
+  it("a LET name's own value still reads the outer name", () => {
+    // `rate` in the first value is the workbook's name; the LET name starts after it
+    expect(fileFormula('LET(rate,rate+1,rate)')).toBe('_xlfn.LET(_xlpm.rate,rate+1,_xlpm.rate)')
+    expect(fileFormula('LET(x,1,y,x+y,y)')).toBe('_xlfn.LET(_xlpm.x,1,_xlpm.y,_xlpm.x+y,_xlpm.y)')
+  })
+
   it('strings, errors and structured references are left alone', () => {
     for (const formula of [
       '"F2#"&"@A1"&"LET(x,1,x)"',

@@ -73,6 +73,14 @@ describe('spillsDynamicArray', () => {
     expect(spillsDynamicArray('SUM(A1:A3)+XLOOKUP(1,A:A,B:B)')).toBe(false)
     expect(spillsDynamicArray('CONCAT("FILTER(",A1,")")')).toBe(false)
   })
+
+  // docs/spec/editors/spreadsheet.md, Formula functions the headless engine adds
+  it('marks a REGEXTEST over a range or an array as a dynamic array', () => {
+    expect(spillsDynamicArray('REGEXTEST(A1:A2,"^a")')).toBe(true)
+    expect(spillsDynamicArray('_xlfn.REGEXTEST(A1,{"^a";"^b"})')).toBe(true)
+    expect(spillsDynamicArray('REGEXTEST(A1,"^a{2}:")')).toBe(false)
+    expect(spillsDynamicArray('REGEXTEST(A1,"^a")')).toBe(false)
+  })
 })
 
 describe('dynamicArrayCellMetaIndex', () => {

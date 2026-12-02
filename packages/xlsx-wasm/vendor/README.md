@@ -14,16 +14,17 @@ The source is retained unchanged except for two edits, each marked Modified by G
 
 The formula engine, vendored to add the functions the published crate lacks (owner approval 2026-11-18; owner decision 2026-12-02: vendored, which replaces the 2026-11-07 and 2026-11-25 decisions to keep it unvendored). See docs/spec/editors/spreadsheet.md, Formula functions the headless engine adds. The manifest and the bitcode language tables are unchanged, so no dependency is added. Every other file is the published crate's, byte for byte. Changes, each changed upstream file marked Modified by GladOffice under the crate's SPDX line:
 
-- `src/functions/gladoffice.rs` (new, GladOffice's, Apache-2.0): LET, HYPERLINK, FORECAST, FORECAST.LINEAR, REGEXTEST and SUMPRODUCT, element-wise comparison and negation over ranges and arrays, and the added names (looked up after the language tables).
+- `src/functions/gladoffice.rs`, `src/functions/gladoffice/arrays.rs`, `src/functions/gladoffice/regex_subset.rs` (new, GladOffice's, Apache-2.0): LET (its names written out as their expressions), HYPERLINK, FORECAST, FORECAST.LINEAR, REGEXTEST (over the pattern subset the editor shares) and SUMPRODUCT; element-wise comparison and negation inside SUMPRODUCT, with whole columns cut to the used rows and a cell cap; implicit intersection of a range compared or signed in a single-value argument of a legacy formula; "not computed" (#NAME?, the file's value kept) for whatever the engine is not sure matches Excel, for the whole formula and its readers; and the added names (looked up after the language tables).
 - `src/functions/mod.rs`: the new `Function` variants, their names, `_xlfn.` storage names and dispatch.
-- `src/expressions/parser/static_analysis.rs`: their argument signatures.
+- `src/expressions/parser/static_analysis.rs`: their argument signatures, and `scalar_arguments_of` for the legacy intersection.
 - `src/expressions/parser/mod.rs`: `--x` keeps both negations (it was folded away, so `--TRUE` stayed TRUE).
-- `src/model.rs`: LET names resolve before the #NAME? error; comparisons and unary minus over ranges and arrays go element-wise.
-- `src/functions/financial.rs`: array constants in the value and date lists of IRR, MIRR, XNPV and XIRR (`XIRR({-100,110},{45658,46023})` was #VALUE!).
-- `src/test/test_gladoffice_functions.rs` (new, GladOffice's, Apache-2.0) and `src/test/mod.rs`: their tests (`cargo test --lib test_gladoffice` in this folder, or the whole suite with `cargo test --lib`).
+- `src/model.rs`: hooks into `functions/gladoffice`: a formula cell's evaluation (`evaluate_formula`, `note_evaluated`), ranges in an array context (`context_range`), and the operands of comparisons and unary minus (`compare_operands`, `unary_operand`).
+- `src/functions/financial.rs`: array constants in the value and date lists of IRR, MIRR, XNPV and XIRR (`XIRR({-100,110},{45658,46023})` was #VALUE!); MIRR without a positive flow is #DIV/0!.
+- `src/test/test_gladoffice_functions.rs` (new, GladOffice's, Apache-2.0) and `src/test/mod.rs`: their tests, including the REGEXTEST case table the editor runs too (`apps/sheets/tests/regextest-cases.json`). `bun run --filter @gladoffice/xlsx-wasm test` runs this crate's whole suite (`test:formula-engine`, `cargo test --locked --lib`).
 - `LICENSE-MIT`, `LICENSE-Apache-2.0`: the upstream repository's texts, which the published crate omits (the same files as `ironcalc/`).
+- `Cargo.lock`: the published crate's own, unchanged, so its tests build with the versions upstream tested.
 
-To compare with upstream: `diff -r` against `~/.cargo/registry/src/*/ironcalc_base-0.7.1` lists exactly the files above (plus the registry's `Cargo.lock` and `.cargo-ok`, which a vendored crate does not keep).
+To compare with upstream: `diff -r` against `~/.cargo/registry/src/*/ironcalc_base-0.7.1` lists exactly the files above (plus the registry's `.cargo-ok`).
 
 ## Both
 

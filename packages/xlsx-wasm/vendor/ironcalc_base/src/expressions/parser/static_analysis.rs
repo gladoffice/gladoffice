@@ -616,6 +616,14 @@ fn args_signature_networkdays_intl(arg_count: usize) -> Vec<Signature> {
 //
 // The signature of the functions should be defined only once
 
+/// GladOffice: which arguments of a call expect a single value (functions/gladoffice).
+pub(crate) fn scalar_arguments_of(kind: &Function, arg_count: usize) -> Vec<bool> {
+    get_function_args_signature(kind, arg_count)
+        .iter()
+        .map(|signature| matches!(signature, Signature::Scalar))
+        .collect()
+}
+
 // Given a function and a number of arguments this returns the arguments at each position
 // are expected to be scalars or vectors (array/ranges).
 // Sets signature::Error to all arguments if the number of arguments is incorrect.

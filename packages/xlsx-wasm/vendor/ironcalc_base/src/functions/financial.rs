@@ -1072,7 +1072,8 @@ impl<'a> Model<'a> {
             positive_values.push(p);
             negative_values.push(n);
         }
-        if last_negative_index == -1 {
+        // GladOffice: Excel needs a positive and a negative flow (all negative is #DIV/0!)
+        if last_negative_index == -1 || !values.iter().any(|value| *value > 0.0) {
             return CalcResult::new_error(
                 Error::DIV,
                 cell,

@@ -13,8 +13,8 @@
  * - CUBE*, WEBSERVICE and RTD read an outside source by design: a cell keeps the file's value;
  *   without one they answer Excel's error for a missing connection (no request is ever made).
  * - REGEXTEST(text, pattern, [case_sensitivity]), Excel's; Univer has only Google's REGEXMATCH.
- *   The headless engine computes the same function (spreadsheet.md, Formula functions the
- *   headless engine adds).
+ *   The headless engine computes the same function over the same pattern subset
+ *   (regex-subset.ts; spreadsheet.md, Formula functions the headless engine adds).
  */
 import {
   BaseFunction,
@@ -33,6 +33,7 @@ import {
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 
 import { arrayOf, firstValue } from './formula-functions'
+import { numberText, regexTest, strictNumber } from './regex-subset'
 import type { UniverRuntime } from './univer-state'
 import { OUTSIDE_SOURCE_FUNCTIONS } from './univer-sync/formula-cache'
 
@@ -431,51 +432,69 @@ class OutsideSource extends BaseFunction {
   }
 }
 
-/// REGEXTEST's test: case_sensitivity 0 (the default) matches case, 1 ignores it. Null for an
-/// invalid pattern or case_sensitivity (#VALUE!).
-export function regexTest(text: string, pattern: string, caseSensitivity = 0): boolean | null {
-  if (caseSensitivity !== 0 && caseSensitivity !== 1) return null
-  try {
-    return new RegExp(pattern, caseSensitivity === 1 ? 'iu' : 'u').test(text)
-  } catch {
-    return null
-  }
+/// A REGEXTEST text or pattern argument as text; null for a number the engines would not
+/// write alike (refused).
+function regexText(value: BaseValueObject): string | null {
+  if (value.isBoolean()) return value.getValue() ? 'TRUE' : 'FALSE'
+  // text that looks like a number or a date stays the text it is
+  if (value.isString()) return String(value.getValue())
+  if (value.isNumber()) return numberText(Number(value.getValue()))
+  return textOf(value)
 }
 
-const regexText = (value: BaseValueObject): string =>
-  value.isBoolean() ? (value.getValue() ? 'TRUE' : 'FALSE') : textOf(value)
+/// case_sensitivity: a number, a logical or plain decimal text; NaN otherwise (#VALUE!).
+function caseMode(value: BaseValueObject | undefined): number {
+  if (!value || value.isNull()) return 0
+  if (value.isBoolean()) return value.getValue() ? 1 : 0
+  if (value.isNumber()) return Number(value.getValue())
+  return strictNumber(String(value.getValue())) ?? Number.NaN
+}
 
-/// REGEXTEST; a range or an array as the text answers one boolean per cell.
+/// An argument as rows of values: a reference's cells, an array's elements, a value as 1×1.
+function valueRows(value: BaseValueObject): BaseValueObject[][] {
+  if (!value.isReferenceObject?.() && !value.isArray()) return [[value]]
+  const array = value.isArray()
+    ? (value as ArrayValueObject)
+    : (value as unknown as BaseReferenceObject).toArrayValueObject()
+  return Array.from({ length: array.getRowCount() }, (_, row) =>
+    Array.from(
+      { length: array.getColumnCount() },
+      (_, column) => array.get(row, column) ?? NullValueObject.create(),
+    ),
+  )
+}
+
+/// REGEXTEST(text, pattern, [case_sensitivity]), element by element over every argument
+/// (a single row or column stretches, as Excel's arrays do; past a shorter one is #N/A).
+/// Patterns outside the subset both engines share (regex-subset.ts) answer #VALUE!.
 class RegexTest extends BaseFunction {
   override minParams = 2
   override maxParams = 3
 
-  override calculate(
-    rawText: BaseValueObject,
-    rawPattern: BaseValueObject,
-    rawCase?: BaseValueObject,
-  ) {
-    const patternValue = firstValue(rawPattern)
-    if (patternValue.isError()) return patternValue
-    const caseValue = rawCase ? firstValue(rawCase) : undefined
-    if (caseValue?.isError()) return caseValue
-    const caseSensitivity = caseValue && !caseValue.isNull() ? Number(caseValue.getValue()) : 0
-    const pattern = regexText(patternValue)
-    const one = (value: BaseValueObject): BaseValueObject => {
-      if (value.isError()) return value
-      const result = regexTest(regexText(value), pattern, caseSensitivity)
-      return result === null
+  override calculate(text: BaseValueObject, pattern: BaseValueObject, mode?: BaseValueObject) {
+    const grids = [valueRows(text), valueRows(pattern), ...(mode ? [valueRows(mode)] : [])]
+    const rows = Math.max(...grids.map((grid) => grid.length))
+    const columns = Math.max(...grids.map((grid) => grid[0]?.length ?? 0))
+    const at = (grid: BaseValueObject[][], row: number, column: number) =>
+      grid[grid.length === 1 ? 0 : row]?.[grid[0]!.length === 1 ? 0 : column]
+    const one = (row: number, column: number): BaseValueObject => {
+      const [t, p, m] = grids.map((grid) => at(grid, row, column))
+      if (!t || !p || (mode && !m)) return ErrorValueObject.create(ErrorType.NA)
+      for (const value of [t, p, m]) if (value?.isError()) return value
+      const textValue = regexText(t)
+      const patternValue = regexText(p)
+      if (textValue === null || patternValue === null) return ErrorValueObject.create(ErrorType.VALUE)
+      const result = regexTest(textValue, patternValue, caseMode(m))
+      return result === null || result === 'refused'
         ? ErrorValueObject.create(ErrorType.VALUE)
         : BooleanValueObject.create(result)
     }
-    if (rawText.isReferenceObject?.() || rawText.isArray()) {
-      const array = rawText.isArray()
-        ? (rawText as ArrayValueObject)
-        : (rawText as unknown as BaseReferenceObject).toArrayValueObject()
-      if (array.getRowCount() === 1 && array.getColumnCount() === 1) return one(firstValue(array))
-      return array.mapValue((value) => one(value))
-    }
-    return one(rawText)
+    if (rows === 1 && columns === 1) return one(0, 0)
+    return arrayOf(
+      Array.from({ length: rows }, (_, row) =>
+        Array.from({ length: columns }, (_, column) => one(row, column)),
+      ),
+    )
   }
 }
 

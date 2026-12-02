@@ -321,7 +321,10 @@ impl<'a> Model<'a> {
             WrongReferenceKind { .. } => {
                 CalcResult::new_error(Error::REF, cell, "Wrong reference".to_string())
             }
-            OpRangeKind { left, right } => self.get_range(left, right, cell),
+            OpRangeKind { left, right } => match self.get_range(left, right, cell) {
+                CalcResult::Range { left, right } => self.context_range(Range { left, right }, cell),
+                other => other,
+            },
             WrongRangeKind { .. } => {
                 CalcResult::new_error(Error::REF, cell, "Wrong range".to_string())
             }
@@ -357,18 +360,21 @@ impl<'a> Model<'a> {
                 } else {
                     *column2 + cell.column
                 };
-                CalcResult::Range {
-                    left: CellReferenceIndex {
-                        sheet: *sheet_index,
-                        row: r1.min(r2),
-                        column: c1.min(c2),
+                self.context_range(
+                    Range {
+                        left: CellReferenceIndex {
+                            sheet: *sheet_index,
+                            row: r1.min(r2),
+                            column: c1.min(c2),
+                        },
+                        right: CellReferenceIndex {
+                            sheet: *sheet_index,
+                            row: r1.max(r2),
+                            column: c1.max(c2),
+                        },
                     },
-                    right: CellReferenceIndex {
-                        sheet: *sheet_index,
-                        row: r1.max(r2),
-                        column: c1.max(c2),
-                    },
-                }
+                    cell,
+                )
             }
             OpConcatenateKind { left, right } => {
                 let l = match self.get_string(left, cell) {
@@ -407,18 +413,12 @@ impl<'a> Model<'a> {
             }
             ArrayKind(s) => CalcResult::Array(s.to_owned()),
             DefinedNameKind((name, scope, _)) => {
-                if let Some(value) = crate::functions::let_lookup(name, cell) {
-                    return value;
-                }
                 if let Ok(Some(parsed_defined_name)) = self.get_parsed_defined_name(name, *scope) {
                     match parsed_defined_name {
                         ParsedDefinedName::CellReference(reference) => {
                             self.evaluate_cell(reference)
                         }
-                        ParsedDefinedName::RangeReference(range) => CalcResult::Range {
-                            left: range.left,
-                            right: range.right,
-                        },
+                        ParsedDefinedName::RangeReference(range) => self.context_range(range, cell),
                         ParsedDefinedName::InvalidDefinedNameFormula => CalcResult::new_error(
                             Error::NAME,
                             cell,
@@ -438,14 +438,11 @@ impl<'a> Model<'a> {
                 cell,
                 format!("table name \"{s}\" not supported."),
             ),
-            WrongVariableKind(s) => match crate::functions::let_lookup(s, cell) {
-                Some(value) => value,
-                None => CalcResult::new_error(
-                    Error::NAME,
-                    cell,
-                    format!("Variable name \"{s}\" not found."),
-                ),
-            },
+            WrongVariableKind(s) => CalcResult::new_error(
+                Error::NAME,
+                cell,
+                format!("Variable name \"{s}\" not found."),
+            ),
             CompareKind { kind, left, right } => {
                 let l = self.evaluate_node_in_context(left, cell);
                 if l.is_error() {
@@ -455,9 +452,10 @@ impl<'a> Model<'a> {
                 if r.is_error() {
                     return r;
                 }
-                if let Some(array) = self.compare_elementwise(kind, &l, &r, cell) {
-                    return array;
-                }
+                let (l, r) = match self.compare_operands(kind, l, r, cell) {
+                    Ok(operands) => operands,
+                    Err(result) => return result,
+                };
                 let compare = compare_values(&l, &r);
                 match kind {
                     OpCompare::Equal => {
@@ -506,11 +504,10 @@ impl<'a> Model<'a> {
             }
             UnaryKind { kind, right } => {
                 let value = self.evaluate_node_in_context(right, cell);
-                if let Some(array) =
-                    self.negate_elementwise(&value, matches!(kind, OpUnary::Percentage))
-                {
-                    return array;
-                }
+                let value = match self.unary_operand(kind, value, cell) {
+                    Ok(value) => value,
+                    Err(result) => return result,
+                };
                 let r = match self.cast_to_number(value, cell) {
                     Ok(f) => f,
                     Err(s) => {
@@ -846,7 +843,9 @@ impl<'a> Model<'a> {
                         );
                     }
                     Some(CellState::Evaluated) => {
-                        return self.get_cell_value(cell, cell_reference);
+                        let value = self.get_cell_value(cell, cell_reference);
+                        self.note_evaluated(&value);
+                        return value;
                     }
                     _ => {
                         // mark cell as being evaluated
@@ -854,7 +853,7 @@ impl<'a> Model<'a> {
                     }
                 }
                 let node = &self.parsed_formulas[cell_reference.sheet as usize][f as usize].clone();
-                let result = self.evaluate_node_in_context(node, cell_reference);
+                let result = self.evaluate_formula(node, cell_reference);
                 self.set_cell_value(cell_reference, &result);
                 // mark cell as evaluated
                 self.cells.insert(key, CellState::Evaluated);

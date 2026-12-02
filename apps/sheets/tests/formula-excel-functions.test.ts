@@ -10,8 +10,18 @@ import { describe, expect, it } from 'vitest'
 
 import { FALLBACK_CATALOG } from '../src/chrome/function-fallback'
 import { installFormulaExcelFixes, roundToMultiple } from '../src/renderer/formula-excel-fixes'
-import { groupBy, installExtraFunctions, regexTest } from '../src/renderer/formula-extra-functions'
+import { groupBy, installExtraFunctions } from '../src/renderer/formula-extra-functions'
 import { buildFunctionCatalog } from '../src/renderer/function-catalog'
+import { regexTest } from '../src/renderer/regex-subset'
+import cases from './regextest-cases.json'
+
+const REGEXTEST_CASES = cases as {
+  text?: string
+  textFormula?: string
+  pattern: string
+  case?: number | string
+  expect: boolean | string
+}[]
 import { installDateFunctions } from '../src/renderer/formula-functions'
 import { computeWorkbook } from './helpers/univer-formulas'
 
@@ -449,19 +459,50 @@ describe('functions the headless engine adds', () => {
           '=REGEXTEST("abc","a",2)',
           '=REGEXTEST(B1,"^[0-9]+$")',
           '=INDEX(REGEXTEST(A1:A2,"^a"),2,1)',
+          '=INDEX(REGEXTEST({"ab";"cd"},{"^a";"^c"}),2,1)',
+          '=INDEX(REGEXTEST({"ab";"AB"},"^a",{0;1}),2,1)',
+          '=REGEXTEST("a","A","0x1")',
         ],
         { A1: 'ab', A2: 'cd', B1: 42 },
       ),
-    ).toEqual([true, false, true, '#VALUE!', '#VALUE!', true, false])
+    ).toEqual([true, false, true, '#VALUE!', '#VALUE!', true, false, true, true, '#VALUE!'])
   }, 30_000)
 
-  it('regexTest matches with optional case and refuses bad patterns', () => {
+  it('regexTest matches with optional case and refuses patterns outside the shared subset', () => {
     expect(regexTest('abc', 'b')).toBe(true)
     expect(regexTest('abc', '^B')).toBe(false)
     expect(regexTest('Bcd', '^b', 1)).toBe(true)
-    expect(regexTest('abc', '(')).toBeNull()
+    expect(regexTest('abc', '(')).toBe('refused')
     expect(regexTest('abc', 'a', 2)).toBeNull()
+    // catastrophic backtracking is refused before it runs, and fast
+    const start = performance.now()
+    expect(regexTest(`${'a'.repeat(40)}!`, '(a+)+$')).toBe('refused')
+    expect(regexTest('a'.repeat(30_000), '^(a|aa)*$')).toBe('refused')
+    expect(regexTest('a'.repeat(30_000), '.*.*.*x')).toBe('refused')
+    expect(performance.now() - start).toBeLessThan(1000)
   })
+
+  // The same table runs through the headless engine (test_gladoffice_functions.rs,
+  // regextest_case_table_matches_the_editor), so both engines give the same results.
+  it('REGEXTEST gives the case table results both engines share', async () => {
+    const quote = (text: string) => `"${text.replaceAll('"', '""')}"`
+    const formulas = REGEXTEST_CASES.map((entry) => {
+      const text = entry.textFormula ?? quote(entry.text ?? '')
+      const mode =
+        entry.case === undefined
+          ? ''
+          : `,${typeof entry.case === 'string' ? quote(entry.case) : entry.case}`
+      return `=REGEXTEST(${text},${quote(entry.pattern)}${mode})`
+    })
+    const expected = REGEXTEST_CASES.map((entry) =>
+      entry.expect === 'refused' ? '#VALUE!' : entry.expect,
+    )
+    const got = await results(formulas)
+    const wrong = REGEXTEST_CASES.flatMap((entry, index) =>
+      got[index] === expected[index] ? [] : [`${JSON.stringify(entry)} gave ${String(got[index])}`],
+    )
+    expect(wrong).toEqual([])
+  }, 30_000)
 
   it('Insert Function lists REGEXTEST from the fallback catalog', () => {
     const fallback = FALLBACK_CATALOG.map((spec) => ({

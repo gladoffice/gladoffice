@@ -16,7 +16,6 @@ mod engineering;
 mod financial;
 mod financial_util;
 mod gladoffice;
-pub(crate) use gladoffice::let_lookup;
 mod information;
 mod logical;
 mod lookup_and_reference;

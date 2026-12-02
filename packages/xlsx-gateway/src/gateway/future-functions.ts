@@ -274,10 +274,38 @@ function functionCalls(formula: string): FormulaCall[] {
   return calls
 }
 
+/// Functions that spill only when an argument is a range or an array (Excel 2024's regular
+/// expressions); a single value gives a single result.
+const ELEMENT_WISE_FUNCTIONS = new Set(['REGEXEXTRACT', 'REGEXREPLACE', 'REGEXTEST'])
+
+/// True when the call's argument text holds a range (`:`) or an array constant (`{`)
+/// outside string literals.
+function takesArray(formula: string, call: FormulaCall): boolean {
+  let depth = 0
+  let cursor = formula.indexOf('(', call.end)
+  while (cursor >= 0 && cursor < formula.length) {
+    const character = formula[cursor]!
+    if (character === '"' || character === "'") {
+      cursor = quotedEnd(formula, cursor)
+      continue
+    }
+    if (character === '(') depth += 1
+    else if (character === ')' && --depth === 0) return false
+    else if (character === ':' || character === '{') return true
+    cursor += 1
+  }
+  return false
+}
+
 export function spillsDynamicArray(formula: string): boolean {
   return (
-    functionCalls(formula).some((call) => SPILL_FUNCTIONS.has(call.name.toUpperCase())) ||
-    returnsSpillReference(formula)
+    functionCalls(formula).some((call) => {
+      const name = call.name.toUpperCase()
+      return (
+        SPILL_FUNCTIONS.has(name) ||
+        (ELEMENT_WISE_FUNCTIONS.has(name) && takesArray(formula, call))
+      )
+    }) || returnsSpillReference(formula)
   )
 }
 
