@@ -324,5 +324,7 @@
   "4894dcdb30b357f1": "Tìm thao tác và chủ đề guide trong mọi miền",
   "4bedfbc1df7aecb5": "tên nhóm hoặc tên thao tác; với slides: design | spec; với design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
   "f2a9d6241505da97": "Chỉnh sửa bản nhạc .gladmusic bằng một loạt thao tác có trong guide(\"music\"). Trước tiên, dùng guide(\"music\", <group>) để tra các trường của chúng. Thao tác dùng các ID và chỉ mục do công cụ *_read tương ứng liệt kê. detail.check đếm số phát hiện của trình kiểm tra. importScore yêu cầu đường dẫn đầu ra mới.",
-  "49ccca92e13eb6f0": "apply, conform apply: ghi vào đường dẫn này thay vì ghi đè tại chỗ (importScore cần out hoặc force)"
+  "49ccca92e13eb6f0": "apply, conform apply: ghi vào đường dẫn này thay vì ghi đè tại chỗ (importScore cần out hoặc force)",
+  "89c0df2fc5a07ae1": "chỉ lấy ảnh thuộc loại này (photo, illustration, painted, texture, …)",
+  "cc9dea3fa6e06c46": "đọc trang chiếu cái và bố cục của bài trình chiếu (trang 0 là trang chiếu cái, tiếp theo là các bố cục, gồm chỗ dành sẵn và trang chiếu tương ứng) thay vì đọc các trang riêng; chỉnh sửa bằng các thao tác masters"
 }

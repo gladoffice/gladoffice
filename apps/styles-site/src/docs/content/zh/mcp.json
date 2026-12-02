@@ -324,5 +324,7 @@
   "4894dcdb30b357f1": "跨领域搜索操作和guide主题",
   "4bedfbc1df7aecb5": "分组或操作名称。幻灯片可用：design | spec；设计可用：design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
   "f2a9d6241505da97": "一批操作可编辑.gladmusic乐谱，操作列表见guide(\"music\")。先阅读guide(\"music\", <group>)，了解各操作的字段。操作以对应的*_read工具列出的ID和索引为目标。detail.check统计检查器发现的问题。importScore需要新的输出路径。",
-  "49ccca92e13eb6f0": "apply, conform apply：写入此路径，而不覆盖原文件（importScore需要指定out或force）"
+  "49ccca92e13eb6f0": "apply, conform apply：写入此路径，而不覆盖原文件（importScore需要指定out或force）",
+  "89c0df2fc5a07ae1": "只返回此类型的图片（photo、illustration、painted、texture、…）",
+  "cc9dea3fa6e06c46": "读取演示文稿的幻灯片母版和版式，而不是各幻灯片页面。第0页是母版，之后是各版式及其占位符和幻灯片；用masters操作进行编辑"
 }

@@ -567,8 +567,9 @@ export default {
   'Distribute H': 'Agih mendatar',
   'Distribute vertically': 'Agihkan secara menegak',
   'Distribute V': 'Agih menegak',
-  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
-  Honeycomb: 'Honeycomb',
+  'Arrange as hexagons in interlocking rows':
+    'Susun heksagon dalam baris yang saling mengunci seperti sarang lebah',
+  Honeycomb: 'Sarang lebah',
   'Layer order': 'Susunan lapisan',
   Transform: 'Ubah bentuk',
   Rotate: 'Putar',
@@ -3397,9 +3398,9 @@ export default {
   'Continent|globe place type': 'Benua',
   'Ocean|globe place type': 'Lautan',
   // ── hand-drawn fills and the two-pass outline (English until translated)
-  sketch: 'sketch',
-  Hachure: 'Hachure',
-  'Cross-hatch': 'Cross-hatch',
-  Roughness: 'Roughness',
-  'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  sketch: 'lakaran',
+  Hachure: 'Lorekan selari',
+  'Cross-hatch': 'Lorekan silang',
+  Roughness: 'Ketidakteraturan garis',
+  'Hand-drawn, two passes': 'Lukisan tangan, dua laluan',
 } satisfies Record<keyof typeof en, string>

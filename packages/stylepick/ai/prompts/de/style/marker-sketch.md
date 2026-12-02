@@ -1,17 +1,18 @@
 ---
 id: marker-sketch
 dimension: style
-summary: "Schnelle Füllerlinien mit ein paar Alkoholmarker-Flächen, die über sie hinauslaufen und zu den Rändern hin im bloßen Papier auslaufen."
+summary: "Schnelle Federstriche und transparente, übereinanderliegende Markerstriche mit Keilspitze; für Lichtstellen bleibt weißes Papier frei."
+source: {"summary":"c160ca64","how":"87144f7c","accent":"1bbcc051","avoid":"7f2ceb1b","prompt":"ea4c0351"}
 ---
 
 ## How it works
-Zeichnen Sie zuerst mit einem Füller in schnellen, sicheren Linien, die an Ecken überschießen, auf langen Senkrechten wackeln und einige Kanten offen lassen. Legen Sie dann Alkoholmarker-Flächen in drei oder vier Farben plus einem warmen Grau an, in schnellen parallelen Strichen, die leicht über die Linien hinauslaufen. Kolorieren Sie nur den Schwerpunkt dicht; lassen Sie die Farbe zu den Rändern hin zu bloßen Linien und weißem Papier ausklingen und lassen Sie mindestens ein Drittel der Seite weiß.
+Zeichnen Sie zuerst schnelle Federstriche, die an den Ecken überstehen; bauen Sie das Objekt mit leichten Konstruktionslinien und Ellipsen auf. Ziehen Sie mit der Keilspitze rasche parallele Markerstriche. Tragen Sie auf der Schattenseite dieselbe transparente Farbe zwei- oder dreimal auf, auch über die Linien hinaus. Lassen Sie für die Lichtstellen das Papier weiß, kolorieren Sie den Schwerpunkt dicht und lassen Sie den Rest in bloße Linien auslaufen. Verwenden Sie drei oder vier Farben und eine Grauabstufung.
 
 ## As an accent
-Übernehmen Sie nur die lockere Füllerlinie mit einer Markerfarbe, die darüber hinausläuft.
+Übernehmen Sie nur den lockeren Federstrich und eine in Schichten aufgetragene Markerfarbe, die über den Strich hinausläuft.
 
 ## Avoid
-Saubere Vektorlinien, Farbe auf der ganzen Seite, mit dem Lineal konstruierte perfekte Perspektive, mehr als fünf Farben.
+Saubere Vektorlinien, gesprühte Airbrush-Verläufe, aufgemalte Lichtstellen, Farbe auf der ganzen Seite.
 
 ## Image prompt template
-`Lockere urbane Skizze von {subject}: schnelle Füllerlinien mit Alkoholmarker-Flächen, die leicht über die Linien hinauslaufen, drei oder vier Markerfarben plus warmes Grau, lebhafte unfertige Ränder, weißes Papier scheint durch. Kein Text, keine Logos, keine Gesichter.`
+`Markerskizze von {subject}: schnelle Federstriche und zwei oder drei transparente Lagen von Strichen mit Alkoholmarkern mit Keilspitze, drei oder vier Markerfarben und eine Grauabstufung, ausgespartes weißes Papier für Lichtstellen und zu bloßen Linien auslaufende Ränder. Kein Text, keine Logos, keine Gesichter.`

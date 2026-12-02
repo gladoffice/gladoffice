@@ -8602,17 +8602,20 @@
     "marker-sketch": {
       "tr": [
         "ký họa đô thị bằng marker",
-        "ký họa bút máy",
-        "lớp màu marker cồn",
-        "vẽ marker và mực",
-        "phác thảo phố phóng khoáng",
-        "màu tràn ra đường viền",
-        "rìa phác thảo dang dở",
-        "khoảng giấy trắng",
-        "bảng màu marker hạn chế",
-        "vẽ đường phố tại chỗ"
+        "diễn họa thiết kế sản phẩm bằng marker",
+        "nét marker đầu vát",
+        "màu marker trong chồng lớp",
+        "tranh marker và mực",
+        "ký họa thành phố phóng khoáng",
+        "chừa giấy trắng làm điểm sáng",
+        "dải sắc độ xám bằng marker",
+        "rìa ký họa bỏ lửng",
+        "vẽ phố tại chỗ"
       ],
-      "extra": []
+      "extra": [
+        "vẽ sản phẩm bằng bút dạ",
+        "ký họa marker đầu vát"
+      ]
     },
     "maroon-woodcarving": {
       "tr": [
@@ -9717,18 +9720,21 @@
     },
     "new-wave": {
       "tr": [
-        "đồ họa làn sóng mới",
+        "đồ họa new wave",
         "Wolfgang Weingart",
-        "Swiss Punk",
+        "nghệ thuật chữ punk Thụy Sĩ",
         "Dan Friedman",
-        "chữ thử nghiệm thập niên 1980",
-        "bố cục lưới phá vỡ",
-        "dải bán sắc xếp lớp",
-        "khối màu nghiêng",
-        "điểm neon trên nền đen",
-        "kết cấu đồ họa chồng lấn"
+        "nghệ thuật chữ thể nghiệm thập niên 1980",
+        "bố cục phá lưới",
+        "chữ xếp bậc",
+        "chồng lớp lục lam, đỏ tía và vàng",
+        "dải tram chồng lớp",
+        "nền giấy sáng"
       ],
-      "extra": []
+      "extra": [
+        "kiểu chữ new wave",
+        "đồ họa in chồng màu"
+      ]
     },
     "new-wave-85": {
       "tr": [

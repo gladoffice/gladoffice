@@ -22,7 +22,7 @@ export default {
     'Der Text konnte nicht erkannt werden. Bitte die Verbindung prüfen und erneut versuchen.',
   ocrCopied: 'Kopiert',
   ocrAddLayers: 'Als Textebenen hinzufügen',
-  smartFill: 'Smart',
+  smartFill: 'Intelligent',
   aiFillHint:
     'Entfernt Objekte oder Bildfehler mit einem KI-Modell. Beim ersten Einsatz wird das Modell heruntergeladen (ca. 14 MB).',
   aiFillHintInApp: 'Entfernt Objekte oder Bildfehler mit einem KI-Modell.',

@@ -718,7 +718,7 @@ export default {
   settingsAskNote: '저장할 때 메모를 남길지 묻기',
   gitFolderDisable: '기록 보관 중지',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    '디스크에 있는 {name} 파일을 {time} 버전으로 바꿀까요? 복원한 버전이 다음 버전이 됩니다.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: '글꼴 포함',
   fontEmbedList: '포함할 글꼴',
@@ -771,7 +771,8 @@ export default {
   openElsewhereSaveBlocked:
     '“{name}” 파일이 다른 창에 열려 있어 이 창에서는 저장되지 않았습니다. 먼저 “여기서 편집”을 선택하세요.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: '{name}을 열려면 더 최신 GladOffice가 필요합니다',
+  newerFile:
+    '이 파일은 더 최신 버전의 GladOffice에서 만들었습니다. 파일을 열려면 GladOffice를 업데이트하세요.',
+  newerFileGet: '최신 GladOffice 받기',
 } satisfies ShellStrings

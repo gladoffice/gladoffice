@@ -567,8 +567,9 @@ export default {
   'Distribute H': 'Rozmístit vodor.',
   'Distribute vertically': 'Rozmístit svisle',
   'Distribute V': 'Rozmístit svisle',
-  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
-  Honeycomb: 'Honeycomb',
+  'Arrange as hexagons in interlocking rows':
+    'Uspořádat do včelí plástve: šestiúhelníky v prokládaných řadách',
+  Honeycomb: 'Včelí plástev',
   'Layer order': 'Pořadí vrstev',
   Transform: 'Transformovat',
   Rotate: 'Otočit',
@@ -3360,9 +3361,9 @@ export default {
   'Continent|globe place type': 'Světadíl',
   'Ocean|globe place type': 'Oceán',
   // ── hand-drawn fills and the two-pass outline (English until translated)
-  sketch: 'sketch',
-  Hachure: 'Hachure',
-  'Cross-hatch': 'Cross-hatch',
-  Roughness: 'Roughness',
-  'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  sketch: 'skica',
+  Hachure: 'Šrafování',
+  'Cross-hatch': 'Křížové šrafování',
+  Roughness: 'Nepravidelnost tahů',
+  'Hand-drawn, two passes': 'Ručně kreslená, dvojitá čára',
 } satisfies Record<keyof typeof en, string>

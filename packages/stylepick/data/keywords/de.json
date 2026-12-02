@@ -8609,17 +8609,20 @@
     "marker-sketch": {
       "tr": [
         "urbane Markerskizze",
-        "Skizzieren mit Füller",
-        "Alkoholmarker-Lavierungen",
+        "Produktentwurf mit Markern",
+        "Markerstriche mit Keilspitze",
+        "transparente Markerschichten",
         "Marker- und Tuschezeichnung",
         "lockere Stadtskizze",
-        "Farbe über den Konturen",
+        "Lichtstellen aus weißem Papier",
+        "Graustufen mit Markern",
         "unfertige Skizzenränder",
-        "weiße Papierlücken",
-        "begrenzte Markerpalette",
-        "Straßenzeichnen vor Ort"
+        "Straßenskizze vor Ort"
       ],
-      "extra": []
+      "extra": [
+        "Alkoholmarker",
+        "Markerlayout"
+      ]
     },
     "maroon-woodcarving": {
       "tr": [
@@ -9728,16 +9731,19 @@
       "tr": [
         "New-Wave-Grafik",
         "Wolfgang Weingart",
-        "Swiss Punk",
+        "Schweizer Punk-Typografie",
         "Dan Friedman",
         "experimentelle Typografie der 1980er",
-        "Layouts mit gebrochenem Raster",
-        "geschichtete Rasterstreifen",
-        "gekippte Farbblöcke",
-        "Neonakzente auf Schwarz",
-        "überlappende grafische Texturen"
+        "gebrochenes Gestaltungsraster",
+        "treppenartig gesetzte Schrift",
+        "überdruckte Cyan-Magenta-Gelb-Raster",
+        "geschichtete Halbtonstreifen",
+        "heller Papiergrund"
       ],
-      "extra": []
+      "extra": [
+        "Schweizer New Wave",
+        "Druckpasser-Versatz"
+      ]
     },
     "new-wave-85": {
       "tr": [

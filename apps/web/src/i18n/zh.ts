@@ -689,8 +689,7 @@ export default {
   versionNote: '备注',
   settingsAskNote: '保存时询问是否添加备注',
   gitFolderDisable: '停止保留历史记录',
-  gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+  gitRestoreConfirm: '要用{time}的版本替换磁盘上的{name}吗？还原后的内容将成为下一个版本。',
   createCardName: '{name}，{description}：{action}',
   fontEmbedToggle: '嵌入字体',
   fontEmbedList: '要嵌入的字体',
@@ -738,7 +737,7 @@ export default {
   openElsewhereEditHere: '在此编辑',
   openElsewhereSaveBlocked: '“{name}”已在另一个窗口中打开，因此未在此处保存。请先选择“在此编辑”。',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: '{name}需要较新版本的GladOffice',
+  newerFile: '此文件由较新版本的GladOffice创建。请更新GladOffice后再打开。',
+  newerFileGet: '获取最新版GladOffice',
 } satisfies ShellStrings

@@ -566,8 +566,9 @@ export default {
   'Distribute H': 'Phân bố ngang',
   'Distribute vertically': 'Phân bố theo chiều dọc',
   'Distribute V': 'Phân bố dọc',
-  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
-  Honeycomb: 'Honeycomb',
+  'Arrange as hexagons in interlocking rows':
+    'Xếp các ô lục giác thành các hàng đan xen như tổ ong',
+  Honeycomb: 'Tổ ong',
   'Layer order': 'Thứ tự lớp',
   Transform: 'Biến đổi',
   Rotate: 'Xoay',
@@ -3351,9 +3352,9 @@ export default {
   'Continent|globe place type': 'Châu lục',
   'Ocean|globe place type': 'Đại dương',
   // ── hand-drawn fills and the two-pass outline (English until translated)
-  sketch: 'sketch',
-  Hachure: 'Hachure',
-  'Cross-hatch': 'Cross-hatch',
-  Roughness: 'Roughness',
-  'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  sketch: 'vẽ tay',
+  Hachure: 'Gạch song song',
+  'Cross-hatch': 'Gạch đan chéo',
+  Roughness: 'Độ rung nét',
+  'Hand-drawn, two passes': 'Vẽ tay, hai lượt',
 } satisfies Record<keyof typeof en, string>

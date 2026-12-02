@@ -345,4 +345,68 @@ export const PROMPT_ES: PromptStrings = {
       'world-contemporary': 'un solo objeto de las calles y las pantallas de esa cultura',
     },
   },
+  check: {
+    strongest:
+      'Reserva los recursos más distintivos del estilo para lo que debe verse primero; mantén el cuerpo de texto y los detalles pequeños sencillos y legibles.',
+    share: 'aprox. {pct} %',
+    ratio: 'Escala tipográfica: cada tamaño es {ratio} veces el del nivel inferior.',
+    tiers: {
+      display: 'Títulos de gran tamaño',
+      heading: 'Títulos',
+      label: 'Etiquetas',
+      body: 'Cuerpo de texto',
+    },
+    cases: {
+      upper: 'todo en mayúsculas',
+      lower: 'en minúsculas',
+      title: 'mayúsculas en palabras clave',
+      sentence: 'mayúscula inicial de frase',
+      'small-caps': 'versalitas',
+    },
+    tier: '{tier}: {case}, espaciado entre letras de {tracking} em, interlineado de {leading}',
+    title: 'Comprueba antes de terminar',
+    colours: 'Solo estos colores:',
+    shares: 'Solo estos colores, cada uno en aproximadamente la proporción indicada:',
+    fonts: 'Solo estas fuentes y grosores: {fonts}.',
+    pairs: 'Cuerpo de texto solo en estos pares de colores (4.5:1):',
+    large:
+      'Los títulos y el texto grande también pueden usar estos pares con un contraste de al menos 3:1:',
+    pair: '{fg} sobre {bg} ({ratio}:1)',
+    buttons:
+      'Etiquetas de botones sobre {bg}: ningún color alcanza 4.5:1; el mejor es {fg}, con {ratio}:1, así que usa texto grande y en negrita.',
+    avoid: 'Evita',
+    preview:
+      'Si puedes previsualizar o renderizar el resultado, examínalo y corrige todo lo que no cumpla esta lista.',
+  },
+  never: {
+    items: {
+      colour: 'Paletas de colores',
+      fonts: 'Combinaciones de fuentes',
+      layout: 'Composiciones',
+      motion: 'Animación',
+      texture: 'Texturas',
+      ornaments: 'Ornamentos',
+      charts: 'Estilos de gráficos',
+    },
+    hues: 'Un color principal o de acento de estos tonos: {hues}',
+    hue: {
+      red: 'rojo',
+      orange: 'naranja',
+      yellow: 'amarillo',
+      green: 'verde',
+      cyan: 'cian',
+      blue: 'azul',
+      purple: 'morado',
+      pink: 'rosa',
+    },
+    flags: {
+      gradient: 'Rellenos degradados',
+      shadow: 'Sombras de cualquier tipo',
+      'soft-shadow':
+        'Sombras suaves y difusas (se permiten las sombras desplazadas de borde nítido)',
+      glow: 'Halos',
+    },
+    rounded: 'Esquinas redondeadas',
+    radius: 'Esquinas con un radio superior al {pct} % del lado corto',
+  },
 }

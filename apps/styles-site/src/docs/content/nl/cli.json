@@ -287,5 +287,7 @@
   "cb949c8d68a93565": "create --blank/search: design, deck, site, app, video (bepaalt exporteren en presenteren; standaard: design). Voor create is website een alias voor site.",
   "443578dc1c5a6a11": "apply, conform --apply: schrijf hierheen in plaats van naar het oorspronkelijke bestand (importScore vereist --out of --force); create/open: het nieuwe .gladmusic-bestand (verplicht); render: het audio- of partituurbestand (verplicht)",
   "d6e46d5e3ec79234": "Toont het naslagwerk voor bewerkingen en de ontwerphandleidingen die een agent nodig heeft voordat die bewerkingen of specificaties schrijft. Zonder argumenten toont `guide` alle domeinen met hun groepen. Gebruik `guide search \"<words>\"` om bewerkingen en onderwerpen te vinden of `guide style <style-id>` om de richtlijnen of AI-prompt van een visuele stijl te lezen. Onderwerpen buiten de groepen: slides design|spec, design design|video-motion|fly-through-recipes|check|fonts.",
-  "4894dcdb30b357f1": "Zoekt in alle domeinen naar bewerkingen en onderwerpen in guide"
+  "4894dcdb30b357f1": "Zoekt in alle domeinen naar bewerkingen en onderwerpen in guide",
+  "6abe9c3e8a0c0129": "read: lees het diamodel en de dia-indelingen van een presentatie (pagina 0 is het model, daarna volgen de indelingen met hun tijdelijke aanduidingen en dia’s) in plaats van de pagina’s; bewerk ze met de masters-bewerkingen",
+  "3429e42c3aa48c5e": "pictures: alleen afbeeldingen van dit type (photo, illustration, painted, texture, …)"
 }

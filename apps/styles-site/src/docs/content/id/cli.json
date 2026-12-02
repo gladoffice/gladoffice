@@ -287,5 +287,7 @@
   "cb949c8d68a93565": "create --blank/search: design, deck, site, app, video (menentukan cara ekspor dan presentasi; bawaan design). Untuk create, website adalah alias untuk site.",
   "443578dc1c5a6a11": "apply, conform --apply: tulis ke sini alih-alih menimpa file asal (importScore memerlukan --out atau --force); create/open: file .gladmusic baru (wajib); render: file audio atau partitur (wajib)",
   "d6e46d5e3ec79234": "Cetak referensi operasi dan panduan desain yang perlu dibaca agen sebelum menulis operasi atau spesifikasi. `guide` saja menampilkan setiap domain beserta grupnya. Gunakan `guide search \"<words>\"` untuk mencari operasi dan topik, atau `guide style <style-id>` untuk membaca uraian gaya visual atau prompt AI-nya. Topik di luar grup: slides design|spec, design design|video-motion|fly-through-recipes|check|fonts.",
-  "4894dcdb30b357f1": "Cari operasi dan topik guide di semua domain"
+  "4894dcdb30b357f1": "Cari operasi dan topik guide di semua domain",
+  "6abe9c3e8a0c0129": "read: baca master slide dan tata letak presentasi (halaman 0 adalah master, lalu tata letaknya beserta tempat isian dan slide) sebagai ganti halaman biasa; edit dengan operasi masters",
+  "3429e42c3aa48c5e": "pictures: hanya gambar jenis ini (photo, illustration, painted, texture, …)"
 }

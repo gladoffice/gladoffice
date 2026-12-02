@@ -118,5 +118,10 @@
   "0a843fed330264c4": "Haalt een element uit de indelingsstroom, stelt de beperkingen ervan in of zet het vast tijdens scrollen",
   "4a02176984da885c": "Wat verandert op een tablet of telefoon: verbergen, volgorde, grootte, tekst, menu, accordion, rij met swipe, ratio voor bijsnijden, vaste oproep tot actie en reset",
   "c1cb75eba208f790": "Maakt de pagina responsief: schakelt automatische indeling in op een webpagina zonder automatische indeling, zonder iets te verplaatsen",
-  "6546315a341d537f": "Verzend afzonderlijk. Vervangt een sjabloon (in totaal 16 MiB). Geeft de ID’s van de ingevulde pagina’s terug in rijvolgorde."
+  "6546315a341d537f": "Verzend afzonderlijk. Vervangt een sjabloon (in totaal 16 MiB). Geeft de ID’s van de ingevulde pagina’s terug in rijvolgorde.",
+  "6923bcfbfd8b2ee5": "diamodel en dia-indelingen",
+  "5de2ca2cc3a9f29b": "Bewerk het diamodel en de dia-indelingen van een presentatie zoals in de weergave Diamodel; de dia’s volgen de wijzigingen (modelvormen op elke dia, verplaatste en opnieuw opgemaakte tijdelijke aanduidingen en overgenomen achtergronden)",
+  "becacc265d2d58a6": "Voeg een dia-indeling toe; geeft de ID van de gemaakte indeling (created) terug voor setSlideLayout",
+  "4ea6ff72ae3647c7": "Wijzig de naam van een dia-indeling (layout)",
+  "784c30ddab6dbd12": "Verwijder een dia-indeling (layout) die op geen enkele dia wordt gebruikt (een presentatie behoudt minstens één indeling)"
 }

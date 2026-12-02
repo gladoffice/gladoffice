@@ -571,8 +571,9 @@ export default {
   'Distribute H': 'Horizontaal verdelen',
   'Distribute vertically': 'Verticaal verdelen',
   'Distribute V': 'Verticaal verdelen',
-  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
-  Honeycomb: 'Honeycomb',
+  'Arrange as hexagons in interlocking rows':
+    'Rangschik als honingraat: zeshoeken in rijen die in elkaar grijpen',
+  Honeycomb: 'Honingraat',
   'Layer order': 'Laagvolgorde',
   Transform: 'Transformeren',
   Rotate: 'Roteren',
@@ -3390,9 +3391,9 @@ export default {
   'Continent|globe place type': 'Continent',
   'Ocean|globe place type': 'Oceaan',
   // ── hand-drawn fills and the two-pass outline (English until translated)
-  sketch: 'sketch',
-  Hachure: 'Hachure',
-  'Cross-hatch': 'Cross-hatch',
-  Roughness: 'Roughness',
-  'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  sketch: 'schets',
+  Hachure: 'Parallelle arcering',
+  'Cross-hatch': 'Kruisarcering',
+  Roughness: 'Lijnruwheid',
+  'Hand-drawn, two passes': 'Handgetekend, dubbele lijn',
 } satisfies Record<keyof typeof en, string>

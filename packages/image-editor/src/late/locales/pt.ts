@@ -22,7 +22,7 @@ export default {
   ocrFailed: 'Não foi possível reconhecer o texto. Verifique a conexão e tente novamente.',
   ocrCopied: 'Copiado',
   ocrAddLayers: 'Adicionar como camadas de texto',
-  smartFill: 'Smart',
+  smartFill: 'Inteligente',
   aiFillHint:
     'Remove objetos ou imperfeições com um modelo de IA. O modelo é baixado no primeiro uso (cerca de 14 MB).',
   aiFillHintInApp: 'Remove objetos ou imperfeições com um modelo de IA.',

@@ -733,7 +733,7 @@ export default {
   settingsAskNote: 'Minta nota ketika menyimpan',
   gitFolderDisable: 'Berhenti menyimpan sejarah',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    'Pulihkan {name} pada cakera kepada versi {time}? Hasilnya menjadi versi seterusnya.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Benamkan fon',
   fontEmbedList: 'Fon untuk dibenamkan',
@@ -787,7 +787,8 @@ export default {
   openElsewhereSaveBlocked:
     'Fail “{name}” sudah dibuka dalam tetingkap lain, jadi fail itu tidak disimpan di sini. Pilih “Edit di sini” dahulu.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: '{name} memerlukan GladOffice yang lebih baharu',
+  newerFile:
+    'Fail ini dibuat dengan versi GladOffice yang lebih baharu. Kemas kini GladOffice untuk membukanya.',
+  newerFileGet: 'Muat turun GladOffice terkini',
 } satisfies ShellStrings

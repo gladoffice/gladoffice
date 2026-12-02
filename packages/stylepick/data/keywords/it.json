@@ -8603,17 +8603,20 @@
     "marker-sketch": {
       "tr": [
         "schizzo urbano a pennarello",
-        "schizzo a stilografica",
-        "velature di pennarelli ad alcol",
-        "disegno a marker e inchiostro",
-        "schizzo urbano sciolto",
-        "colore oltre i contorni",
-        "bordi di schizzo incompiuti",
-        "spazi di carta bianca",
-        "palette limitata di pennarelli",
+        "rendering di prodotto a pennarello",
+        "tratti a punta scalpello",
+        "passate trasparenti a pennarello",
+        "disegno a pennarello e inchiostro",
+        "schizzo libero di città",
+        "zone di luce in bianco carta",
+        "scala di grigi a pennarello",
+        "contorni incompiuti dello schizzo",
         "disegno di strada dal vero"
       ],
-      "extra": []
+      "extra": [
+        "pennarelli ad alcol",
+        "schizzo dal vero"
+      ]
     },
     "maroon-woodcarving": {
       "tr": [
@@ -9720,16 +9723,19 @@
       "tr": [
         "grafica new wave",
         "Wolfgang Weingart",
-        "Swiss Punk",
+        "tipografia punk svizzera",
         "Dan Friedman",
-        "tipografia sperimentale anni ottanta",
-        "impaginazioni a griglia spezzata",
-        "strisce retinate sovrapposte",
-        "blocchi di colore inclinati",
-        "accenti neon su nero",
-        "texture grafiche sovrapposte"
+        "tipografia sperimentale anni 1980",
+        "impaginazione a griglia spezzata",
+        "testo scalato a gradini",
+        "retini ciano magenta giallo sovrapposti",
+        "strisce a retino sovrapposte",
+        "fondo di carta chiara"
       ],
-      "extra": []
+      "extra": [
+        "new wave svizzera",
+        "fuori registro"
+      ]
     },
     "new-wave-85": {
       "tr": [

@@ -739,7 +739,7 @@ export default {
   settingsAskNote: 'Запрашивать заметку при сохранении',
   gitFolderDisable: 'Не хранить историю',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    'Заменить файл {name} на диске версией от {time}? Она станет следующей версией в истории.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Внедрять шрифты',
   fontEmbedList: 'Шрифты для внедрения',
@@ -792,7 +792,8 @@ export default {
   openElsewhereSaveBlocked:
     'Файл «{name}» открыт в другом окне, поэтому здесь он не сохранён. Сначала выберите «Редактировать здесь».',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: 'Для файла {name} нужна более новая версия GladOffice',
+  newerFile:
+    'Этот файл создан в более новой версии GladOffice. Обновите GladOffice, чтобы открыть его.',
+  newerFileGet: 'Скачать последнюю версию GladOffice',
 } satisfies ShellStrings

@@ -8604,17 +8604,19 @@
     "marker-sketch": {
       "tr": [
         "croquis urbain au marqueur",
-        "croquis au stylo-plume",
-        "lavis de feutres à alcool",
-        "dessin au marqueur et à l’encre",
+        "rendu de produit au marqueur",
+        "traits de marqueur biseauté",
+        "couches transparentes au marqueur",
+        "dessin au feutre et à l’encre",
         "croquis de ville libre",
-        "couleur débordant des contours",
+        "rehauts en réserve sur papier blanc",
+        "gamme de gris au marqueur",
         "bords de croquis inachevés",
-        "blancs du papier",
-        "palette limitée de marqueurs",
         "dessin de rue sur le vif"
       ],
-      "extra": []
+      "extra": [
+        "croquis au feutre à alcool"
+      ]
     },
     "maroon-woodcarving": {
       "tr": [
@@ -9721,18 +9723,21 @@
     },
     "new-wave": {
       "tr": [
-        "graphisme new wave",
+        "graphisme nouvelle vague",
         "Wolfgang Weingart",
-        "Swiss Punk",
+        "typographie punk suisse",
         "Dan Friedman",
-        "typo expérimentale des années 1980",
-        "mises en page à grille brisée",
+        "typographie expérimentale années 1980",
+        "grilles de mise en page brisées",
+        "typographie en escalier",
+        "trames cyan magenta jaune superposées",
         "bandes tramées superposées",
-        "blocs colorés inclinés",
-        "accents fluo sur noir",
-        "textures graphiques superposées"
+        "fond de papier clair"
       ],
-      "extra": []
+      "extra": [
+        "surimpression",
+        "décalage de repérage"
+      ]
     },
     "new-wave-85": {
       "tr": [

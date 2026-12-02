@@ -324,5 +324,7 @@
   "4894dcdb30b357f1": "ابحث في جميع المجالات عن العمليات وموضوعات guide",
   "4bedfbc1df7aecb5": "اسم مجموعة أو عملية، أو للشرائح (slides): design | spec، أو للتصميم (design): design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
   "f2a9d6241505da97": "عدّل نوتة .gladmusic بمجموعة من العمليات المدرجة في guide(\"music\"). اقرأ guide(\"music\", <group>) أولًا لمعرفة حقولها. تستهدف العمليات المعرّفات والفهارس التي تسردها أداة *_read المطابقة. يحصي detail.check نتائج أداة التحقق. يتطلب importScore مسار إخراج جديدًا في out.",
-  "49ccca92e13eb6f0": "apply, conform apply: الكتابة إلى هذا المسار بدلًا من تعديل الأصل (يتطلب importScore استخدام out أو force)"
+  "49ccca92e13eb6f0": "apply, conform apply: الكتابة إلى هذا المسار بدلًا من تعديل الأصل (يتطلب importScore استخدام out أو force)",
+  "89c0df2fc5a07ae1": "صور من هذا النوع فقط (photo, illustration, painted, texture, …)",
+  "cc9dea3fa6e06c46": "الشريحة الرئيسية وتخطيطات العرض التقديمي (الصفحة 0 هي الشريحة الرئيسية، ثم التخطيطات مع عناصرها النائبة وشرائحها) بدلًا من صفحاته؛ عدّلها باستخدام عمليات masters"
 }

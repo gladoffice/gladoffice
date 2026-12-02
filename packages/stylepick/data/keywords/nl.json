@@ -8597,18 +8597,21 @@
     },
     "marker-sketch": {
       "tr": [
-        "stadsschets met stift",
-        "schetsen met vulpen",
-        "alcoholmarkerwassingen",
-        "marker- en inkttekening",
+        "stadsschets met stiften",
+        "productvisualisatie met stiften",
+        "stiftstreken met beitelpunt",
+        "transparante stiftlagen",
+        "tekening met stift en inkt",
         "losse stadsschets",
-        "kleur buiten de contouren",
+        "wit papier als hooglicht",
+        "grijsverloop met stiften",
         "onafgewerkte schetsranden",
-        "witte papiergaten",
-        "beperkt markerpalet",
-        "straattekening op locatie"
+        "straatschets op locatie"
       ],
-      "extra": []
+      "extra": [
+        "productontwerp met stiften",
+        "schets met alcoholmarkers"
+      ]
     },
     "maroon-woodcarving": {
       "tr": [
@@ -9715,16 +9718,19 @@
       "tr": [
         "newwavegrafiek",
         "Wolfgang Weingart",
-        "Swiss Punk",
+        "Zwitserse punktypografie",
         "Dan Friedman",
-        "experimentele typografie jaren tachtig",
-        "lay-outs met doorbroken raster",
-        "gelaagde halftoonstroken",
-        "gekantelde kleurblokken",
-        "neonaccenten op zwart",
-        "overlappende grafische texturen"
+        "experimentele jaren 80-typografie",
+        "doorbroken rasters",
+        "getrapte typografie",
+        "overdruk in cyaan magenta geel",
+        "overlappende rasterstroken",
+        "lichte papiergrond"
       ],
-      "extra": []
+      "extra": [
+        "new wave typografie",
+        "grafiek met overdruk"
+      ]
     },
     "new-wave-85": {
       "tr": [

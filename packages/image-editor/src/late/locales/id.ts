@@ -21,7 +21,7 @@ export default {
   ocrFailed: 'Teks tidak dapat dikenali. Periksa koneksi, lalu coba lagi.',
   ocrCopied: 'Disalin',
   ocrAddLayers: 'Tambahkan sebagai lapisan teks',
-  smartFill: 'Smart',
+  smartFill: 'Cerdas',
   aiFillHint:
     'Hapus objek atau noda pada gambar dengan model AI. Model diunduh saat pertama kali digunakan (sekitar 14 MB).',
   aiFillHintInApp: 'Hapus objek atau noda pada gambar dengan model AI.',

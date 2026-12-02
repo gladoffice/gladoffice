@@ -8596,17 +8596,20 @@
     "marker-sketch": {
       "tr": [
         "sketsa kota dengan spidol",
-        "sketsa pena fountain",
-        "sapuan spidol alkohol",
+        "render desain produk dengan spidol",
+        "goresan spidol ujung pahat",
+        "lapisan spidol tembus pandang",
         "gambar spidol dan tinta",
-        "sketsa kota lepas",
-        "warna keluar garis tepi",
-        "tepi sketsa belum selesai",
-        "celah kertas putih",
-        "palet spidol terbatas",
-        "gambar jalan di lokasi"
+        "sketsa kota yang lepas",
+        "sorotan dari kertas putih",
+        "jenjang abu-abu spidol",
+        "tepian sketsa tidak tuntas",
+        "menggambar jalan di lokasi"
       ],
-      "extra": []
+      "extra": [
+        "gambar produk dengan spidol",
+        "sketsa spidol alkohol"
+      ]
     },
     "maroon-woodcarving": {
       "tr": [
@@ -9715,16 +9718,19 @@
       "tr": [
         "grafis new wave",
         "Wolfgang Weingart",
-        "Swiss Punk",
+        "tipografi punk Swiss",
         "Dan Friedman",
         "tipografi eksperimental 1980-an",
-        "tata letak kisi terpecah",
-        "strip halftone berlapis",
-        "blok warna miring",
-        "aksen neon di atas hitam",
-        "tekstur grafis tumpang tindih"
+        "tata letak yang mendobrak kisi",
+        "huruf bertingkat",
+        "lapisan sian magenta kuning bertumpuk",
+        "strip raster bertumpuk",
+        "latar kertas terang"
       ],
-      "extra": []
+      "extra": [
+        "tipografi new wave",
+        "grafis cetak tumpang warna"
+      ]
     },
     "new-wave-85": {
       "tr": [

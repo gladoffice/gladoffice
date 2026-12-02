@@ -718,8 +718,7 @@ export default {
   versionNote: 'ملاحظة',
   settingsAskNote: 'طلب ملاحظة عند الحفظ',
   gitFolderDisable: 'إيقاف الاحتفاظ بالمحفوظات',
-  gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+  gitRestoreConfirm: 'استبدال {name} على القرص بإصدار {time}؟ سيصبح هذا الإصدار هو الإصدار التالي.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'تضمين الخطوط',
   fontEmbedList: 'الخطوط المراد تضمينها',
@@ -772,7 +771,7 @@ export default {
   openElsewhereSaveBlocked:
     'الملف «{name}» مفتوح في نافذة أخرى، لذلك لم يُحفظ هنا. اختر «تحرير هنا» أولًا.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: 'يتطلب {name} إصدارًا أحدث من GladOffice',
+  newerFile: 'أُنشئ هذا الملف بإصدار أحدث من GladOffice. حدّث GladOffice لفتحه.',
+  newerFileGet: 'احصل على أحدث إصدار من GladOffice',
 } satisfies ShellStrings

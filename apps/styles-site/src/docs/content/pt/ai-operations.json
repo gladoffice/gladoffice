@@ -71,5 +71,6 @@
   "0ed739fd14bbe9b4": "adiciona, duplica, exclui, renomeia e reordena camadas; controla visibilidade, opacidade, modo de mesclagem, grupos, máscaras, mesclagem, camada ativa e estilo de camada; move e transforma pixels, cria camada por cópia ou exclui os pixels selecionados",
   "9fc2c5b94064f739": "preenchimento, gradiente, forma e texto; traços de pincel, borracha e esfuminho ao longo de pontos; eles pintam os pixels da camada, nunca a máscara. editText altera uma camada de texto; shapeLayer adiciona uma camada de forma editável",
   "07a5a5a78069e4d5": "pages: gira, exclui, reordena, numera e aplica marcas d’água às páginas",
-  "c7c665413ae846f8": "marcas d’água nas páginas"
+  "c7c665413ae846f8": "marcas d’água nas páginas",
+  "6923bcfbfd8b2ee5": "slide mestre e layouts"
 }

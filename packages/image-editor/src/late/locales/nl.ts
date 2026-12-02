@@ -21,7 +21,7 @@ export default {
   ocrFailed: 'De tekst kon niet worden herkend. Controleer de verbinding en probeer het opnieuw.',
   ocrCopied: 'Gekopieerd',
   ocrAddLayers: 'Toevoegen als tekstlagen',
-  smartFill: 'Smart',
+  smartFill: 'Slim',
   aiFillHint:
     'Verwijder met een AI-model een object of oneffenheid. Het model wordt bij het eerste gebruik gedownload (ongeveer 14 MB).',
   aiFillHintInApp: 'Verwijder met een AI-model een object of oneffenheid.',
