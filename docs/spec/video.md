@@ -1043,7 +1043,11 @@ not fit`, `setFilm sets and resets loudness`.
   shell: the same probe decides.
   Where an MP4's sound is Opus, the export notice says so (owner decision, 2026-12-02): "The
   sound is Opus because this browser cannot encode AAC; some players and apps may not play
-  it." (note `opus-sound`), with the install advice in the Linux desktop app. `tools/verify-mp4.mjs` (branch
+  it." (note `opus-sound`), with the install advice in the Linux desktop app; on every path
+  that writes an MP4: the Export dialog, Batch convert (the workspace control's `exportAs`
+  returns the dialog's notice in `notices`) and the Video viewer's Save As MP4 (its
+  WebCodecs and MediaRecorder routes, notice `opusSound`, when the file has sound).
+  `tools/verify-mp4.mjs` (branch
   feat/motion-guide-research) requires AAC by default and takes `--audio-codec opus` for
   files made where AAC is not encoded.
 - **Encode:** Mediabunny's audio source with the browser's WebCodecs `AudioEncoder`: AAC
@@ -1107,7 +1111,11 @@ the exported WebM` (E2E), `names a clip whose sound track cannot be decoded, not
 without sound` (`audio-mix.test.ts`: a video clip whose container has a sound track the
 browser cannot decode is named in "Some sounds could not be read and are left out", read
 with `media/probe.ts`; 2026-12-02), `an MP4 with Opus sound says so, and the Linux desktop
-app adds the advice` (`components/dialogs/export-formats.test.ts`).
+app adds the advice` (`components/dialogs/export-formats.test.ts`), `the artboard exports
+SVG, HTML, video, GIF and a project file without its dialog` (`mount-exports.test.ts`: the
+notice comes with the file), `an MP4 whose sound stays Opus says so` and `the MediaRecorder
+route says Opus sound when it records MP4 with Opus and sound`
+(`packages/viewer-video/tests/plan.test.ts`).
 
 ## 5. HyperFrames
 
@@ -2354,9 +2362,14 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   cannot play its video." (in every kind and on every path: Uploads, Elements, a drop, a
   paste, an empty frame; it would only be a grey box), and in the Linux desktop app with
   "Could not add {name}: GladOffice cannot play its video on this computer yet." and the
-  GStreamer install advice with Copy command when the clip is H.264 or AAC, else "…on this
-  computer." without advice (desktop.md, Linux media; 2026-12-02). A file that could not be
-  read at all says "Could not import {name}" with the error's details. A file
+  GStreamer install advice with Copy command when its picture is H.264, else "…on this
+  computer." without advice (an AAC sound alone does not bring it; desktop.md, Linux media;
+  2026-12-02). A file that could not be
+  read at all says "Could not import {name}" with the error's details. A video file whose
+  container has sound and no video track (an interview saved as `.mp4`) is added as an audio
+  clip, not as a blank 16:9 video (`an MP4 with sound and no picture is added as audio, not
+as a blank video`); in an empty picture frame it is refused with "Could not import
+  {name}". A file
   of a kind Uploads does not take (an `.avi`, a document) is refused with "Could not import
   {name}", instead of being skipped silently.
   Both are refusals, not errors: a plain toast, without "Copy error details"

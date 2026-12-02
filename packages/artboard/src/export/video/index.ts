@@ -16,6 +16,7 @@ import {
   browserEncoders,
   chooseAudioCodec,
   chooseEncoder,
+  noH264Encoder,
   soundNote,
   gifSink,
   recorderSink,
@@ -32,7 +33,7 @@ import { planAudio, type PlannedSound } from './audio-plan'
 import { RATE, framesIn, sourceKey, type AudioJob } from './audio-mix'
 import { readSources, type Decoded } from './audio-read'
 import { dataUrlBytes } from '../../sound/sounds'
-import { probeMedia } from '../../media/probe'
+import { probeSound } from '../../media/probe'
 import { captionMeasurer, captionPicture, captionSpans } from './captions'
 import type { ExportChoice } from './animated-image'
 import { filmJob } from './look'
@@ -139,7 +140,7 @@ async function audioJob(
     synth: async (s, rate) =>
       (await import('@gladoffice/audio-core/sound-clip')).renderSynthClip(s, rate),
     // a clip whose sound track the browser cannot decode is named in the notice
-    hasSound: async (src) => (await probeMedia(src))?.audio ?? false,
+    hasSound: probeSound,
   })
   const playing = sounds.filter((s) => sources.has(sourceKey(s)))
   if (!playing.length) return { job: null, skipped }
@@ -192,8 +193,15 @@ export async function exportVideo(
   const notes = new Set<VideoNote>(plan.notes as VideoNote[])
   if ((choice.kind === 'webcodecs' || choice.kind === 'recorder') && choice.fallback)
     notes.add('fallback')
-  // WebCodecs wrote WebM for an MP4: no H.264 encoder (what the Linux desktop app's advice fixes)
-  if (choice.kind === 'webcodecs' && choice.fallback && opts.format === 'mp4') notes.add('no-h264')
+  // WebCodecs wrote WebM for an MP4 and has no H.264 encoder even at 720p30 (what the Linux
+  // desktop app's advice fixes; a size or frame rate it refuses is not that)
+  if (
+    choice.kind === 'webcodecs' &&
+    choice.fallback &&
+    opts.format === 'mp4' &&
+    (await noH264Encoder(env))
+  )
+    notes.add('no-h264')
   if (choice.kind === 'recorder') notes.add('recorder')
   const simplified = simplifiedEffects(plan)
   if (simplified.length) notes.add('simplified')

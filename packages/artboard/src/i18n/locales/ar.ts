@@ -3319,6 +3319,10 @@ export default {
     'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.',
   'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
     'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
+  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
+    'To add H.264 video, run {command} in a terminal, then restart GladOffice.',
+  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
   'Copy command': 'Copy command',
   'Could not add {name}: this browser cannot play its video.':
     'Could not add {name}: this browser cannot play its video.',

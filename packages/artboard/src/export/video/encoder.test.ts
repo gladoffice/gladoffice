@@ -6,6 +6,7 @@ import {
   chooseAudioCodec,
   chooseEncoder,
   gifWriter,
+  noH264Encoder,
   soundNote,
   type AudioCodecId,
   type EncoderEnv,
@@ -16,6 +17,23 @@ const env = (codecs: VideoCodecId[], recorder?: string[]): EncoderEnv => ({
   webcodecs: true,
   canEncode: async (codec) => codecs.includes(codec),
   ...(recorder ? { recorder: (mime: string) => recorder.includes(mime) } : {}),
+})
+
+describe('noH264Encoder', () => {
+  it('a size or frame rate the H.264 encoder refuses is not a missing H.264 encoder', async () => {
+    const at720 = (yes: boolean): EncoderEnv => ({
+      ...env(['vp9']),
+      canEncodeAt720: async () => yes,
+    })
+    // 4K60 refused, 720p30 taken: the size, not the codec (no install advice)
+    expect(await noH264Encoder(at720(true))).toBe(false)
+    expect(await noH264Encoder(at720(false))).toBe(true)
+    // a probe that throws, or none at all, counts as no encoder
+    expect(
+      await noH264Encoder({ ...env([]), canEncodeAt720: () => Promise.reject(new Error('no')) }),
+    ).toBe(true)
+    expect(await noH264Encoder(env([]))).toBe(true)
+  })
 })
 
 describe('chooseEncoder', () => {

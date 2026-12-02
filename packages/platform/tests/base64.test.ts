@@ -65,6 +65,23 @@ describe('base64', () => {
     expect(svg.type).toBe('image/svg+xml')
     expect(await svg.text()).toBe('<svg>✓</svg>')
   })
+
+  it('blobOf decodes a data URL with media type parameters, never fetching it', async () => {
+    const fetch = vi.fn(async () => {
+      throw new Error('a data URL must not be fetched (the Content-Security-Policy)')
+    })
+    vi.stubGlobal('fetch', fetch)
+    try {
+      const clip = await blobOf('data:video/mp4;codecs=avc1;base64,AQID+g==')
+      expect(clip.type).toBe('video/mp4')
+      expect([...new Uint8Array(await clip.arrayBuffer())]).toEqual([1, 2, 3, 250])
+      const text = await blobOf('data:text/plain;charset=utf-8,%E2%9C%93')
+      expect(await text.text()).toBe('✓')
+      expect(fetch).not.toHaveBeenCalled()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })
 
 /** FileReader is a browser API; Node has none, so the test brings a stand-in */

@@ -82,8 +82,16 @@ export function mediaTypeOf(file: Pick<File, 'name' | 'type'>) {
   )
 }
 
+/** a video file this browser cannot play, met where a throw carries it to `refuseMedia` (overlays) */
+export class UnplayableVideoError extends Error {
+  constructor(name: string) {
+    super(`${name} is not a video this browser can read`)
+    this.name = 'UnplayableVideoError'
+  }
+}
+
 /** The media element for a file, sized for a page `pageWidth` wide; null if not media, or a
- *  video the browser cannot read. */
+ *  video the browser cannot read. A video file with sound and no picture is an audio clip. */
 export async function mediaFromFile(file: File, pageWidth: number): Promise<MediaElement | null> {
   const type = mediaTypeOf(file)
   if (!type) return null
@@ -104,6 +112,23 @@ export async function mediaFromFile(file: File, pageWidth: number): Promise<Medi
   const probe = await videoFrame(src)
   // a file the browser cannot read is no video (it would be a grey box until the export)
   if (probe === 'broken') return null
+  // no picture: a file whose container has sound and no video track (an `.mp4` interview)
+  // is an audio clip, not a blank 16:9 video
+  if (!probe) {
+    const codecs = await (await import('./probe')).probeCodecs(file)
+    if (codecs && !codecs.video && codecs.audio) {
+      const audio = createMedia({
+        kind: 'audio',
+        src,
+        mimeType: 'audio/mp4',
+        name,
+        width: 128,
+        height: 128,
+      })
+      const duration = await audioLength(src)
+      return duration ? { ...audio, duration } : audio
+    }
+  }
   const frame = probe
   const width = Math.round(pageWidth * 0.5)
   const height = Math.round(width / (frame?.aspect || 16 / 9))

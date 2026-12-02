@@ -7,11 +7,21 @@ import { linuxMediaHelp, type MediaHelp } from '@gladoffice/platform/desktop-med
 import { t } from '../i18n'
 import { probeCodecs } from './probe'
 
-/** the install advice, one sentence */
+/**
+ * the install advice, one sentence; where it brings no AAC encoder (Fedora and the systems
+ * built on it) it names H.264 only
+ */
 export function codecHelpText(help: MediaHelp): string {
-  return help.command
+  const { command } = help
+  if (!help.aac)
+    return command
+      ? t('To add H.264 video, run {command} in a terminal, then restart GladOffice.', { command })
+      : t(
+          'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
+        )
+  return command
     ? t('To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.', {
-        command: help.command,
+        command,
       })
     : t(
         'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
@@ -29,12 +39,15 @@ export function codecHelpAction(
 /** the codecs of a file's tracks (`probeCodecs`); null when its container cannot be read */
 type Codecs = { video: string | null; audio: string | null } | null
 
-/** H.264 or AAC: what the install advice makes playable */
-const adviceHelps = (codecs: Codecs) => codecs?.video === 'avc' || codecs?.audio === 'aac'
+/**
+ * H.264 pictures: what the install advice makes playable. An AAC sound alone does not count:
+ * a ProRes or HEVC picture with AAC sound stays unplayable after the install.
+ */
+const adviceHelps = (codecs: Codecs) => codecs?.video === 'avc'
 
 /**
  * The refusal of a media file the browser could not read: a video says that it cannot be
- * played here; in the Linux desktop app with the install advice when it is H.264 or AAC
+ * played here; in the Linux desktop app with the install advice when its picture is H.264
  * (what the advice brings), else without (AV1, HEVC, ProRes…: no promise). Anything else
  * "Could not import". `help` and `codecs` are the tests'.
  */
@@ -61,13 +74,5 @@ export async function mediaRefusal(
   return {
     text: `${t('Could not add {name}: GladOffice cannot play its video on this computer yet.', { name })} ${codecHelpText(h)}`,
     help: h,
-  }
-}
-
-/** a video file this browser cannot play, met where a throw carries it to `refuseMedia` (overlays) */
-export class UnplayableVideoError extends Error {
-  constructor(name: string) {
-    super(`${name} is not a video this browser can read`)
-    this.name = 'UnplayableVideoError'
   }
 }

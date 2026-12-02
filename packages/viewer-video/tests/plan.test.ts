@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, test } from 'vitest'
-import { fitWithin, planAudio, planVideo, saveNotices, type PlanEnv } from '../src/plan'
+import {
+  fitWithin,
+  planAudio,
+  planVideo,
+  recorderNotices,
+  saveNotices,
+  type PlanEnv,
+} from '../src/plan'
 
 /** a browser that encodes `video` codecs up to `max` pixels on a side and `audio` codecs */
 const env = (video: string[], audio: string[], max = 4096): PlanEnv => ({
@@ -86,6 +93,26 @@ describe('Save As codecs', () => {
       { key: 'noSound', params: { format: 'MP4' } },
     ])
     expect(saveNotices('webm', { scaled: null, soundDropped: false })).toEqual([])
+  })
+
+  test('an MP4 whose sound stays Opus says so', () => {
+    expect(saveNotices('mp4', { scaled: null, soundDropped: false, opus: true })).toEqual([
+      { key: 'opusSound', params: {} },
+    ])
+    // a WebM's sound is Opus as it should be; dropped sound is not Opus
+    expect(saveNotices('webm', { scaled: null, soundDropped: false, opus: true })).toEqual([])
+    expect(saveNotices('mp4', { scaled: null, soundDropped: true, opus: true })).toEqual([
+      { key: 'noSound', params: { format: 'MP4' } },
+    ])
+  })
+
+  test('the MediaRecorder route says Opus sound when it records MP4 with Opus and sound', () => {
+    expect(recorderNotices('video/mp4;codecs=avc1,opus', true)).toEqual([
+      { key: 'opusSound', params: {} },
+    ])
+    expect(recorderNotices('video/mp4;codecs=avc1,opus', false)).toEqual([])
+    expect(recorderNotices('video/mp4;codecs=avc1,mp4a.40.2', true)).toEqual([])
+    expect(recorderNotices('video/webm;codecs=vp9', true)).toEqual([])
   })
 
   test('a video larger than the encoder takes is scaled down to fit 1920 × 1080', async () => {

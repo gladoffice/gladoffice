@@ -17,9 +17,14 @@ export interface MediaProbe {
   audio: boolean
 }
 
-/** what the container of `file` says (a probe and the codecs); null when it cannot be read */
+/**
+ * what the container of `file` says (a probe and the codecs); null when it cannot be read.
+ * Without `length` the duration is not computed: an unindexed recording can need a scan to
+ * its end for it, and the codecs and the sound track need none.
+ */
 async function readContainer(
   file: Blob,
+  length = true,
 ): Promise<{ probe: MediaProbe; video: string | null; audio: string | null } | null> {
   let input: { dispose(): void } | null = null
   try {
@@ -33,7 +38,7 @@ async function readContainer(
     const [video, sound, seconds] = await Promise.all([
       source.getPrimaryVideoTrack(),
       source.getPrimaryAudioTrack(),
-      source.computeDuration(),
+      length ? source.computeDuration() : 0,
     ])
     const ms = Math.round(seconds * 1000)
     return {
@@ -72,8 +77,17 @@ export async function probeMedia(src: string): Promise<MediaProbe | null> {
 export async function probeCodecs(
   file: Blob,
 ): Promise<{ video: string | null; audio: string | null } | null> {
-  const read = await readContainer(file)
+  const read = await readContainer(file, false)
   return read ? { video: read.video, audio: read.audio } : null
+}
+
+/** whether a media data URL's file has a sound track (its length not computed) */
+export async function probeSound(src: string): Promise<boolean> {
+  try {
+    return (await readContainer(await blobOf(src), false))?.probe.audio ?? false
+  } catch {
+    return false
+  }
 }
 
 /** every media element of the document, groups included */

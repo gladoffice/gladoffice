@@ -18,7 +18,13 @@ const calls = vi.hoisted(() => ({
   html: [] as { kind: string; format?: string }[],
   video: [] as Record<string, unknown>[],
   bundles: [] as Record<string, unknown>[],
+  /** what the next video export's notice says (`exportVideo`'s notes) */
+  videoNotes: [] as string[],
+  /** whether this browser writes WebP frames (`canEncodeWebpFrames`) */
+  webp: true,
 }))
+
+vi.mock('./export/video/webp-probe', () => ({ canEncodeWebpFrames: async () => calls.webp }))
 
 // drawing pages needs a browser: the pictures stand in for them
 vi.mock('./export/rasterize', async (original) => ({
@@ -84,7 +90,7 @@ vi.mock('./export/video', () => ({
       return {
         blob: new Blob(['v'], { type }),
         ext,
-        notes: [],
+        notes: calls.videoNotes,
         simplified: [],
         skipped: [],
       }
@@ -278,6 +284,15 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
       perPage: 5000,
       pages: [0, 1, 2],
     })
+    expect((video as OfficeFile & { notices?: string[] }).notices).toBeUndefined()
+    // the dialog's notice comes along: a fallback to WebM and Opus sound are told
+    calls.videoNotes = ['fallback', 'no-h264', 'opus-sound']
+    const told = (await handle.exportAs!('mp4')) as OfficeFile & { notices?: string[] }
+    calls.videoNotes = []
+    expect(told.notices).toEqual([
+      'Exported. This browser cannot write MP4, so the video was saved as WebM. The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
+    ])
+    calls.video.splice(1)
     // GIF: 720 px wide at 15 fps by default, the deck's aspect kept
     const gif = await handle.exportAs!('gif')
     expect(gif).toMatchObject({ name: 'Talk.gif', mimeType: 'image/gif' })
@@ -324,6 +339,11 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
     const webp = await handle.exportAs!('webp')
     expect(webp).toMatchObject({ name: 'Talk.webp', mimeType: 'image/webp' })
     expect(calls.video[1]).toMatchObject({ format: 'webp', resolution: 405, fps: 15, sound: false })
+    // a browser that writes no WebP frames: WebP is not offered, and nothing is started
+    calls.webp = false
+    await expect(handle.exportAs!('webp')).rejects.toMatchObject({ code: 'unsupported' })
+    expect(calls.video).toHaveLength(2)
+    calls.webp = true
     // HyperFrames: the dialog's call, name and notices (fonts, motion kept at its end state)
     const frames = (await handle.exportAs!('hyperframes')) as OfficeFile & { notices?: string[] }
     expect(frames).toMatchObject({ name: 'Talk-hyperframes.zip', mimeType: 'application/zip' })

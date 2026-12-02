@@ -383,7 +383,8 @@ the show plays.
   **WebP** (an animated WebP: full colour, smaller; offered only where the browser can
   encode WebP frames: its page canvas and its `OffscreenCanvas` both write `image/webp`, not
   Safari and not WebKitGTK 2.52, whose `convertToBlob` writes a PNG; `export/video/webp-probe.ts`,
-  2026-12-02), with the GIF's options (owner decision, 2026-11-12).
+  2026-12-02; Batch convert's WebP there is refused before it starts as not offered,
+  `unsupported`), with the GIF's options (owner decision, 2026-11-12).
   Options: resolution (720p or 1080p: the short side of the frame, the long side follows
   the page's shape; designs also have **Page size**, the page's own pixels capped at
   3840 × 2160), frame rate (30 or 60 fps; a GIF 10 or 15 fps), seconds per page (3, 5, 8

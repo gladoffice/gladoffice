@@ -29,4 +29,7 @@ export default {
     'このブラウザーでは{format}用の音声をエンコードできません。保存されたビデオには音声がありません',
   scaledDown:
     'このブラウザーではこのビデオサイズで{format}をエンコードできません。{width} × {height}で保存されました',
+  // English until translated
+  opusSound:
+    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it',
 } satisfies Record<keyof typeof en, string>

@@ -6,8 +6,7 @@ import { t } from '../../i18n'
 import { errorToast } from '../overlays.svelte'
 import { refuseMedia } from '../import-media'
 import type { CanvasElement, ImageElement } from '../../types'
-import { mediaFromFile, mediaTypeOf } from '../../media/import'
-import { UnplayableVideoError } from '../../media/codec-help'
+import { mediaFromFile, mediaTypeOf, UnplayableVideoError } from '../../media/import'
 import { becomeVideo, isSlot, type VideoSource } from '../../media/slot'
 import { mediaAccept } from '../../media/media'
 import { libraryAssetText } from '../../media/artwork'
@@ -59,6 +58,8 @@ export async function fillImageFromFile(id: string, file: File | Blob): Promise<
   if (file instanceof File && mediaTypeOf(file)?.kind === 'video') {
     const video = await mediaFromFile(file, editor.doc.width)
     if (!video) throw new UnplayableVideoError(file.name)
+    // a file with sound and no picture cannot fill a picture frame
+    if (video.kind !== 'video') throw new Error(`${file.name} has no picture`)
     return fillWithVideo(id, video)
   }
   if (await placeAssetFile(file, { placeholderId: id })) return

@@ -3,7 +3,6 @@
 // frame), with its refusal told (docs/spec/video.md, 11, Clips from outside; desktop.md,
 // Linux media).
 import { t } from '../i18n'
-import { codecHelpAction, mediaRefusal } from '../media/codec-help'
 import { mediaFromFile, mediaTypeOf } from '../media/import'
 import type { MediaElement } from '../types'
 import { errorToast, toast } from './overlays.svelte'
@@ -11,9 +10,10 @@ import { errorToast, toast } from './overlays.svelte'
 /**
  * A media file the browser could not read: a video that cannot be played says so, in the
  * Linux desktop app with the install advice and Copy command where the advice helps. A
- * refusal, not an error: a plain toast.
+ * refusal, not an error: a plain toast. The advice and the codec probe load only here.
  */
 export async function refuseMedia(file: File, video: boolean): Promise<void> {
+  const { codecHelpAction, mediaRefusal } = await import('../media/codec-help')
   const { text, help } = await mediaRefusal(file, video)
   const action = codecHelpAction(help)
   toast(text, { ...(help ? { duration: 15000 } : {}), ...(action ? { action } : {}) })

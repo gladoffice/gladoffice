@@ -20,7 +20,9 @@ export const GSTREAMER_INSTALL: Record<DistroFamily, string> = {
   debian: 'sudo apt install gstreamer1.0-plugins-bad',
   fedora: 'sudo dnf install gstreamer1-plugins-bad-free gstreamer1-plugin-openh264',
   arch: 'sudo pacman -S gst-plugins-bad',
-  suse: 'sudo zypper install gstreamer-plugins-bad',
+  // the H.264 elements are a separate package from openSUSE's openh264 repository
+  // (codecs.opensuse.org: Tumbleweed and Leap 15.6, 2026-12-03)
+  suse: 'sudo zypper install gstreamer-plugins-bad gstreamer-plugin-openh264',
 }
 
 /** what the app's `linux_distro` command answers (src-tauri/src/linux_webview.rs) */
@@ -66,8 +68,9 @@ export interface MediaHelp {
   /** the command to run; null for the generic advice (no promise of a command) */
   command: string | null
   /**
-   * whether the advice brings an AAC encoder: Fedora's packages have no voaacenc, so its
-   * Opus-sound notice gets no advice (it would send the user round in a loop)
+   * whether the advice brings an AAC encoder: Fedora's packages (and those of the systems
+   * built on it) have no voaacenc, so there the advice names H.264 only and the Opus-sound
+   * notice gets none (it would send the user round in a loop)
    */
   aac: boolean
 }
@@ -79,7 +82,8 @@ export function mediaHelpFor(d: LinuxDistro): MediaHelp | null {
   const family = d.appimage ? null : distroFamily(d)
   return {
     command: family ? GSTREAMER_INSTALL[family] : null,
-    aac: family !== 'fedora',
+    // a Fedora-based system without a command (Silverblue, RHEL, an AppImage) has no AAC either
+    aac: !d.ids.includes('fedora'),
   }
 }
 

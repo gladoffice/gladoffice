@@ -8,7 +8,7 @@ import type { ArtboardDocument, MediaElement } from '../types'
 import { createDocument } from '../utils/factory'
 import { applyDesignOps } from './design-ops'
 import { registerVideoOps } from './video-ops'
-import { probeMedia } from '../media/probe'
+import { probeMedia, probeSound } from '../media/probe'
 import { createMedia } from '../media/media'
 import { mediaClipMessage, mediaClips } from './media-report'
 
@@ -71,6 +71,12 @@ describe('a clip read from its container', () => {
       audio: true,
     })
     expect(await probeMedia('data:video/mp4;base64,AAAA')).toBeNull()
+  })
+
+  it('a clip with media type parameters is read for its sound track', async () => {
+    const withCodecs = CLIP_MP4.replace('data:video/mp4;', 'data:video/mp4;codecs=avc1;')
+    expect(await probeSound(withCodecs)).toBe(true)
+    expect(await probeSound('data:video/mp4;base64,AAAA')).toBe(false)
   })
 })
 

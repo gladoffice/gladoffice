@@ -13,7 +13,9 @@ export function toBase64(bytes: Uint8Array): string {
     return (bytes as WithToBase64).toBase64!()
   const parts: string[] = []
   for (let i = 0; i < bytes.length; i += 0x8000)
-    parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000) as unknown as number[]))
+    parts.push(
+      String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000) as unknown as number[]),
+    )
   return btoa(parts.join(''))
 }
 
@@ -52,7 +54,8 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
  * not fetched (the app's Content-Security-Policy does not let a page fetch one).
  */
 export async function blobOf(src: string): Promise<Blob> {
-  const data = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(src)
+  // parameters after the media type (`;codecs=avc1`, `;charset=utf-8`) are skipped
+  const data = /^data:([^;,]*)(?:;(?!base64[;,])[^;,]*)*(;base64)?,(.*)$/s.exec(src)
   if (!data) return (await fetch(src)).blob()
   // a percent-encoded URL holds UTF-8 text (an SVG, mostly), which the Blob encodes back
   const body = data[2] ? fromBase64(data[3]!) : decodeURIComponent(data[3]!)

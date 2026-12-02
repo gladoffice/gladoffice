@@ -50,6 +50,18 @@ describe('Linux desktop media help (docs/spec/desktop.md, Linux media)', () => {
       aac: false,
     })
     expect(mediaHelpFor(linux())?.aac).toBe(true)
+    // the generic advice on a Fedora system promises no AAC either: Silverblue, an AppImage
+    for (const d of [
+      linux({ ids: ['fedora'], variant: 'silverblue' }),
+      linux({ ids: ['fedora'], appimage: true }),
+    ])
+      expect(mediaHelpFor(d)).toEqual({ command: null, aac: false })
+  })
+
+  it('the openSUSE command adds the separate OpenH264 plugin', () => {
+    expect(GSTREAMER_INSTALL.suse).toBe(
+      'sudo zypper install gstreamer-plugins-bad gstreamer-plugin-openh264',
+    )
   })
 
   it('helps only in the Linux desktop app, told by the app', async () => {
