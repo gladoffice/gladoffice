@@ -8,7 +8,7 @@
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import { fitInto, type Layer, type Pixels } from '../pixels'
-import { dropSource } from '../shape/drop-source'
+import { dropSource } from '../shape/rasterize'
 import { resizePixels } from './resize'
 
 export type UpscaleScale = 1 | 2 | 4

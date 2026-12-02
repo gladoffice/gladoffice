@@ -2,7 +2,7 @@
 // The image editor's AI (docs/spec/image-editor.md, AI): image_read, image_apply and the
 // guide, from the same op catalogue, without a browser; and the Image tab's agent surface.
 import { describe, expect, it, vi } from 'vitest'
-import { agentUpscale } from '../src/agent/cut-out'
+import { agentUpscale } from '../src/agent/upscale'
 import { ADJUSTMENTS } from '../src/adjust/registry'
 import { PictureDoc } from '../src/doc'
 import { applyImageOps, imageOpCatalogBody, imageOps, readImage, type ApplyEnv } from '../src/agent'

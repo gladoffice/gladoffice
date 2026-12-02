@@ -7,27 +7,6 @@
  */
 import { fitInto, type Pixels } from '../pixels'
 
-/**
- * The agent's Smart Upscale & Enhance (the `upscale` op): the picture through the upscale
- * model, stopped with the run (`signal`: the worker stops its tiles), and refused when the run
- * was stopped while it ran, so its batch rolls back and nothing is committed
- */
-export async function agentUpscale(
-  picture: Pixels,
-  scale: 1 | 2 | 4,
-  signal?: AbortSignal,
-): Promise<Pixels> {
-  const { upscale } = await import('@gladoffice/cutout/upscale')
-  const copy = {
-    width: picture.width,
-    height: picture.height,
-    data: new Uint8ClampedArray(picture.data),
-  }
-  const result = await upscale(copy, scale, signal ? { signal } : {})
-  signal?.throwIfAborted()
-  return result
-}
-
 /** the longest side the cut-out model is given, as Select subject does */
 const MODEL_SIDE = 2048
 

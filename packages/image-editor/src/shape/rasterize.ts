@@ -1,13 +1,32 @@
 // SPDX-License-Identifier: Apache-2.0
 // Rasterizing a shape or text layer (docs/spec/image-editor.md, Layer model › Shape layers;
 // Tools › Text stays editable): Layer › Rasterize layer, and the question a pixel tool's press
-// on a shape or text layer asks first.
-// Loaded on use.
+// on a shape or text layer asks first; Smart Upscale & Enhance drops the source of such a layer
+// in its own step (../size/upscale.ts). Loaded on use.
 import type { PictureDoc } from '../doc'
 import type { EditorState } from '../editor/state.svelte'
 import { lateText } from '../late/strings.svelte'
+import type { Layer } from '../pixels'
 import Question from '../Question.svelte'
-import { dropSource } from './drop-source'
+
+/** `layer`'s shape or text source dropped, its pixels kept, as one undo step 'rasterizeLayer' */
+export function dropSource(doc: PictureDoc, layer: Layer): void {
+  const { shape, text } = layer
+  const drop = () => {
+    delete layer.shape
+    delete layer.text
+  }
+  drop()
+  doc.record({
+    label: 'rasterizeLayer',
+    bytes: 0,
+    undo: () => {
+      if (shape) layer.shape = shape
+      if (text) layer.text = text
+    },
+    redo: drop,
+  })
+}
 
 /** the active layer's shape or text source dropped, its pixels kept: one undo step 'rasterizeLayer' */
 export function rasterizeLayer(doc: PictureDoc): void {
