@@ -890,13 +890,18 @@ idle tier (`likelyAfterOpen`), fetched once the opened page is idle, so the firs
 is normally instant (`apps/web/tests/shell-registry.test.ts`: `editor-preload.json lists the
 website parts for design and not for slides, and Docs' text parts as likely`). A right-click or
 menu key before that loads it on use; the next pointer or key press drops a menu still
-loading, so it never pops up late, and a newer right-click replaces it. A failed load shows no
+loading, so it never pops up late, and so does the frame's blur (a click in the shell, such
+as the AI dock's composer), and a newer right-click replaces it. The menu answers the document
+and selection of its right-click: if an edit (an AI edit in flight) changed them before its
+code arrived, its commands are disabled. A failed load shows no
 menu and is tried again on the next right-click. Its AI mark loads only when its AI commands
 are shown. Tests (`apps/docs/tests/docs-lazy-dialogs.test.ts`): `a right-click before the idle
 prefetch finishes still opens the menu`, `a right-click while the menu loads drops the pending
 menu when the user moves on`, `a newer right-click while the menu loads shows only its own
 menu, fetched once`, `a loaded menu opens at once and is not fetched again`, `a failed menu
-load shows no broken menu and the next right-click tries again`. `docsOnUse` keeps the menu, the Ask AI popover,
+load shows no broken menu and the next right-click tries again`, `a menu that arrives after an
+edit replaced the selection acts on nothing`, `a pending menu is dropped when the editor frame
+loses focus to the shell`. `docsOnUse` keeps the menu, the Ask AI popover,
 `shape-clip` and `shape-library` out of Docs' first open.
 
 Tests: `apps/web/tests/shared-helpers.test.ts`: `the shape path builders join the preset
