@@ -57,22 +57,31 @@ const fold = (text: string) =>
     .trim()
 const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
 const stop = (lang: string) => new Set(`${STOP[lang] ?? ''} ${STOP.en}`.split(' '))
+/** the template's name in the interface language's names file */
+const fileName = (meta: TemplateMeta, lang: string): string | undefined =>
+  lang === 'en'
+    ? undefined
+    : [...namesFiles.entries()].find(
+        ([name, names]) => name.endsWith(`.${lang}.json`) && names[meta.id],
+      )?.[1][meta.id]
 /** the template's names: its name and its name in the interface language */
 const namesOf = (meta: TemplateMeta, lang: string): string[] => {
   if (lang === 'en') return [meta.name]
-  const file = [...namesFiles.entries()].find(
-    ([name, names]) => name.endsWith(`.${lang}.json`) && names[meta.id],
-  )?.[1][meta.id]
-  const own = file ?? meta.i18n?.[lang]?.name
+  const own = fileName(meta, lang) ?? meta.i18n?.[lang]?.name
   return own ? [meta.name, own] : [meta.name]
 }
 /** 3 exact, 2 prefix at a word boundary, 1 every content word whole (CJK: anywhere), else 0 */
-function tier(meta: TemplateMeta, query: string, lang: string): number {
+function tier(
+  meta: TemplateMeta,
+  query: string,
+  lang: string,
+  names = namesOf(meta, lang),
+): number {
   const q = fold(query)
   const content = q.split(' ').filter((w) => w && !stop(lang).has(w))
   if ([...q].length < 2 || !content.length) return 0
   let best = 0
-  for (const name of namesOf(meta, lang).map(fold)) {
+  for (const name of names.map(fold)) {
     const own = name.split(' ')
     const holds = (w: string) => own.includes(w) || (UNSPACED.test(w) && name.includes(w))
     const t =
@@ -87,14 +96,23 @@ function tier(meta: TemplateMeta, query: string, lang: string): number {
   }
   return best
 }
+/**
+ * The templates the interface language's names file names that the search did not find: added
+ * in their name tier, after the found ones, in the catalogue's order
+ */
+const added = (engine: string[], query: string, lang: string) => {
+  const found = new Set(engine)
+  return metas
+    .filter(
+      (m) => !found.has(m.id) && fileName(m, lang) && tier(m, query, lang, [fileName(m, lang)!]),
+    )
+    .map((m) => m.id)
+}
 const expectedOrder = (engine: string[], query: string, lang: string) =>
-  engine
+  [...engine, ...added(engine, query, lang)]
     .map((id, at) => ({ id, at, tier: tier(byId.get(id)!, query, lang) }))
     .sort((a, b) => b.tier - a.tier || a.at - b.at)
     .map(({ id }) => id)
-
-/** the languages whose names come from the names files, which the search index does not hold */
-const NOT_INDEXED = new Set(['es', 'ja', 'ko', 'zh-TW'])
 
 /** [query, interface language, the template expected first (when the rule names one)] */
 const TABLE: [string, string, string?][] = [
@@ -148,17 +166,33 @@ describe('names first over the real catalogue', () => {
   it.each(TABLE)('%s (%s)', async (query, lang, first) => {
     const ids = await searchCatalog(library, query, lang, all)
     const engine = (await getCatalogSearch(library, all)).search(query)
-    // the same templates as the engine's; only the order changes
-    expect([...ids].sort()).toEqual([...engine].sort())
+    // the same templates as the engine's and those the interface language's names file names
+    expect([...ids].sort()).toEqual([...engine, ...added(engine, query, lang)].sort())
     // the named ones first (exact, then a prefix at a word boundary, then every word whole),
     // every other template in the engine's order
     expect(ids).toEqual(expectedOrder(engine, query, lang))
-    // the named template first, when the search finds it at all (a name of the names files is
-    // not in the search index: "Promesa de papel" finds templates through its words only)
-    if (first && (!NOT_INDEXED.has(lang) || engine.includes(first))) expect(ids[0]).toBe(first)
+    // the named template first, also by a name of the names files the search index does not hold
+    if (first) expect(ids[0]).toBe(first)
     // a query of one character or of stop words alone keeps the engine's order
     if ([...fold(query)].length < 2 || ['an', 'the', 'of the'].includes(query))
       expect(ids).toEqual(engine)
+  })
+
+  it('a name typed in the interface language finds its template', async () => {
+    const promise = 'presentation-a-paper-promise-t194'
+    for (const [query, lang] of [
+      ['Promesa de papel', 'es'],
+      ['紙に託す約束', 'ja'],
+      ['종이에 담은 약속', 'ko'],
+      ['紙上的承諾', 'zh-TW'],
+    ] as const) {
+      expect((await searchCatalog(library, query, lang, all))[0], query).toBe(promise)
+      // a names file of another language than the interface's adds nothing
+      const engine = (await getCatalogSearch(library, all)).search(query)
+      expect([...(await searchCatalog(library, query, 'fr', all))].sort(), query).toEqual(
+        [...engine].sort(),
+      )
+    }
   })
 
   it('a short query never puts a name holding it only inside a word first', async () => {

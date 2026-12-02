@@ -261,7 +261,7 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     the user fills. A photograph never makes a template "illustrated".
   - **Names first** (owner, 2026-11-27: "The Lantern Below" listed 362 templates with that
     template buried among them; review of 2026-12-02: whole words only). The search finds the
-    same templates as before; only their order changes. The templates the query names come
+    same templates as before, but for the names below; only their order changes. The templates the query names come
     first, by the rule of libraries.md, 10, Search order: a name that is the query (case,
     diacritics, punctuation and spacing aside), then a name that starts with the query at a
     word boundary, then a name that holds every query word but the function words as a
@@ -288,10 +288,17 @@ template first` and `a name in another language comes first`
     French, Spanish, Chinese, Japanese and Korean, one- and two-character CJK, typos), each
     the engine's set in the rule's order, and `a warm query costs at most 10 ms of names
 first` (`packages/templates/src/search.names-first.test.ts`).
-    The names in the names files (Spanish, Japanese, Korean, Traditional Chinese) count for
-    the order, but the search index does not hold them, so typing one finds the template
-    only through its other words (open, 2026-12-02: adding them to the index is a change of
-    the search's results, for the owner).
+    The names in the names files (Spanish, Japanese, Korean, Traditional Chinese) are not in
+    the search index (adding them grew the search data by 17.6 %, 2026-12-02). Instead the
+    interface language's names file, already loaded for the order, is matched by the same
+    rule: a template whose name there the query names is added to the results in its name
+    tier, after the templates of that tier the search found (owner decision, 2026-12-02).
+    This is the only way names first adds templates; it downloads nothing more, and a name
+    in a names file of another language than the interface's is not matched.
+    Acceptance: `a name in the interface language's names file finds its template` and `a
+names file of another language adds nothing` (`packages/artboard/src/gallery/catalogSearch.test.ts`),
+    `a name typed in the interface language finds its template`
+    (`packages/templates/src/search.names-first.test.ts`).
   - A query matches every word it names, function words aside. When no template does,
     results missing any one word are shown: the results missing each word take turns,
     starting with those that keep a category the query names, so "flyer for a bakery"

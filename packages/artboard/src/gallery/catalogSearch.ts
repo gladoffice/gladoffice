@@ -195,7 +195,8 @@ function idMatches(query: string, ids: string[]): string[] {
  * come first (`idMatches`); a query of one word that names some is answered from the index alone.
  * Then the templates whose name is the query, starts with it, or holds its words as whole words
  * (`templateNamesFirst`; docs/spec/editors/design.md, Templates › Names first), then the rest,
- * in the search's order.
+ * in the search's order. A template whose name in the interface language's names file the
+ * query names is added in its tier when the search did not find it.
  */
 export async function searchCatalog(
   library: TemplateCatalog,

@@ -404,6 +404,40 @@ describe('names first', () => {
     // in another language that name is not the template's
     expect((await searchCatalog(library, 'gato', 'fr'))[0]).toBe('catalogue')
   })
+
+  // owner decision, 2026-12-02: the names files are not in the search index
+  it("a name in the interface language's names file finds its template", async () => {
+    const library = shortLibrary({
+      loadNames: async (_category: string, lang: string): Promise<Record<string, string>> =>
+        lang === 'es'
+          ? { cartagena: 'Gato', breakfast: 'Desayuno con gato', 'pet-shop': 'Tienda de mascotas' }
+          : {},
+    })
+    const engine = await getCatalogSearch(library)
+    expect(engine.search('mascotas')).toEqual([])
+    expect(await searchCatalog(library, 'mascotas', 'es')).toEqual(['pet-shop'])
+    expect(await searchCatalog(library, 'tienda de mascotas', 'es')).toEqual(['pet-shop'])
+    // added in its tier: the exact name first, then the names holding the word, then the rest
+    expect(engine.search('gato')).not.toContain('cartagena')
+    expect(await searchCatalog(library, 'gato', 'es')).toEqual([
+      'cartagena',
+      'breakfast',
+      ...engine.search('gato').filter((id) => id !== 'breakfast'),
+    ])
+  })
+
+  it('a names file of another language adds nothing', async () => {
+    const library = shortLibrary({
+      loadNames: async (_category: string, lang: string): Promise<Record<string, string>> =>
+        lang === 'es' ? { cartagena: 'Gato', 'pet-shop': 'Tienda de mascotas' } : {},
+    })
+    const engine = await getCatalogSearch(library)
+    for (const lang of ['en', 'fr'])
+      for (const query of ['mascotas', 'gato'])
+        expect([...(await searchCatalog(library, query, lang))].sort(), query).toEqual(
+          [...engine.search(query)].sort(),
+        )
+  })
 })
 
 it("a search fetches each category's index file and no text", async () => {
