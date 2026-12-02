@@ -122,6 +122,16 @@ describe('onion skin and motion paths', { timeout: 30_000 }, () => {
     expect(editor.view.onion.before).toBe(10)
     const svg = view.container.querySelector('svg.artboard')!
     expect(svg.querySelectorAll('.onion-ghost[data-onion="before"]').length).toBeGreaterThan(2)
+    expect(before.value).toBe('10')
+
+    // a fraction is stored as a whole number of frames, and the field shows what is stored
+    const every = group.querySelectorAll<HTMLInputElement>('input')[2]
+    every.value = '2.4'
+    every.dispatchEvent(new Event('input', { bubbles: true }))
+    every.dispatchEvent(new Event('blur'))
+    flushSync()
+    expect(editor.view.onion.step).toBe(2)
+    expect(every.value).toBe('2')
   })
 
   it('motion paths draw the selected bone tip over the artwork', async () => {

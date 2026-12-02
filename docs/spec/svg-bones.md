@@ -224,7 +224,8 @@ before and cool after, the nearest ghost the strongest, and a cap on the samples
   - **Settings:** while Onion skin is on in Animate mode, the timeline's settings row
     (after Frame rate and Loop) shows **Onion skin**: **Before**, **After** (0 to 10 each)
     and **Every** (1 to 60 `fr`), the same number fields as Duration and Frame rate (typed,
-    committed on Enter or leaving the field, Escape restores). Kept per tab with the toggle.
+    committed on Enter or leaving the field, Escape restores); a value is stored as a whole
+    number within its limits and the field then shows what was stored (2.4 shows 2). Kept per tab with the toggle.
 - **Motion paths:** for the selected bone (its tip; a zero-length bone's pivot) and each
   selected layer (the centre of its own box, carried by its transform, groups and bone), the
   path it travels from 0 to the document's duration: one point per frame, at most 600 (a

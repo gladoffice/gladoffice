@@ -16,21 +16,24 @@
     /** a larger typed value commits as this one */
     max?: number
     suffix: string
-    onCommit(value: number): void
+    /** may return the value it stored (rounded, clamped), which the field then shows */
+    onCommit(value: number): number | void
   } = $props()
 
   // Writable: the typed draft until it is committed or the value changes.
   let draft = $derived(String(value))
 
-  function commit() {
+  function commit(input: HTMLInputElement) {
     const typed = Number(draft)
     if (!Number.isFinite(typed) || typed < min) {
       draft = String(value)
       return
     }
     const next = max === undefined ? typed : Math.min(max, typed)
-    draft = String(next)
-    onCommit(next)
+    const stored = onCommit(next)
+    draft = String(typeof stored === 'number' ? stored : next)
+    // the draft may be what the field showed before typing, which leaves the element as typed
+    input.value = draft
   }
 </script>
 
@@ -46,7 +49,7 @@
       oninput={(event) => {
         draft = event.currentTarget.value
       }}
-      onblur={commit}
+      onblur={(event) => commit(event.currentTarget)}
       onkeydown={(event) => {
         if (event.key === 'Enter') event.currentTarget.blur()
         if (event.key === 'Escape') {

@@ -13,8 +13,11 @@
   const { t } = editor
 
   const settings = $derived(editor.view.onion)
-  const set = (name: keyof OnionSettings, value: number) => {
-    editor.view.onion = { ...editor.view.onion, [name]: clampOnionSetting(name, value) }
+  /** stores the setting as a whole number within its limits; the field shows what is stored */
+  const set = (name: keyof OnionSettings, value: number): number => {
+    const stored = clampOnionSetting(name, value)
+    editor.view.onion = { ...editor.view.onion, [name]: stored }
+    return stored
   }
 </script>
 
