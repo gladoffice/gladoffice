@@ -56,3 +56,17 @@ it('the model counts as stored in the desktop app, which carries it, and in a br
   expect(await desktop.isStored()).toBe(true)
   vi.doUnmock('@gladoffice/heavy-files/in-app')
 })
+
+it("Smart Upscale & Enhance's first-use note counts only what is not stored yet", async () => {
+  let cached: (url: string) => boolean = () => false
+  vi.stubGlobal('caches', { match: vi.fn(async (url: string) => (cached(url) ? {} : undefined)) })
+  const { firstUseMegabytes } = await import('../src/upscale-client')
+  // nothing stored: the model and the WebAssembly runtime
+  expect(await firstUseMegabytes()).toBe(5)
+  // the runtime stored by Remove background, the AI fill or speech: the model alone
+  cached = (url) => url.endsWith('.wasm')
+  expect(await firstUseMegabytes()).toBe(2.4)
+  // both stored: nothing
+  cached = () => true
+  expect(await firstUseMegabytes()).toBe(0)
+})
