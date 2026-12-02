@@ -501,15 +501,16 @@ pub(crate) fn read_shared_strings(
             Event::End(element) if element.local_name().as_ref() == b"si" => {
                 let mut finished = std::mem::take(&mut runs);
                 let mut room = MAX_CELL_TEXT_UNITS;
-                let mut kept = 0;
-                for run in &mut finished {
+                // Runs past the limit, or emptied by the cut, are dropped.
+                finished.retain_mut(|run| {
                     normalize_cell_text(&mut run.text);
-                    if room > 0 {
-                        cut_to_utf16_units(&mut run.text, &mut room);
-                        kept += 1;
+                    if room == 0 {
+                        return false;
                     }
-                }
-                finished.truncate(kept);
+                    let was_empty = run.text.is_empty();
+                    cut_to_utf16_units(&mut run.text, &mut room);
+                    was_empty || !run.text.is_empty()
+                });
                 let mut text = current.clone();
                 normalize_cell_text(&mut text);
                 let mut text_room = MAX_CELL_TEXT_UNITS;
@@ -533,13 +534,13 @@ pub(crate) fn read_shared_strings(
 pub(crate) const MAX_CELL_TEXT_UNITS: usize = 32_767;
 
 /// Cuts `text` to the `room` UTF-16 units left, never inside a surrogate pair, and
-/// takes what it keeps from `room`.
+/// takes what it keeps from `room`; after a cut no room is left.
 pub(crate) fn cut_to_utf16_units(text: &mut String, room: &mut usize) {
     let mut used = 0;
     for (offset, character) in text.char_indices() {
         if used + character.len_utf16() > *room {
             text.truncate(offset);
-            *room -= used;
+            *room = 0;
             return;
         }
         used += character.len_utf16();

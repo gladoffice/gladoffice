@@ -17,7 +17,8 @@ Part of [editors.md](../editors.md).
   units) is cut to that limit when it is read, with its rich runs cut to the same total,
   as Excel keeps no more in a cell: every cell that names the string gets its own copy,
   so one oversized string named by thousands of cells used to exhaust the worker's memory
-  and trap the engine. Acceptance (Rust): `oversized_shared_strings_are_cut_to_excels_cell_limit`.
+  and trap the engine. A run that the cut leaves empty is dropped, so the runs always
+  spell the cell's text. An edited cell saves the cut text it shows. Acceptance (Rust): `oversized_shared_strings_are_cut_to_excels_cell_limit`.
   The decompression-bomb check (every part's real decoded length) runs once, when the
   workbook is opened; the save path's archive commands then read only the central
   directory and the parts they ask for, and the first part read brings along the small
