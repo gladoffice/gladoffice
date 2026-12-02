@@ -500,11 +500,20 @@ pub(crate) fn read_shared_strings(
             }
             Event::End(element) if element.local_name().as_ref() == b"si" => {
                 let mut finished = std::mem::take(&mut runs);
+                let mut room = MAX_CELL_TEXT_UNITS;
+                let mut kept = 0;
                 for run in &mut finished {
                     normalize_cell_text(&mut run.text);
+                    if room > 0 {
+                        cut_to_utf16_units(&mut run.text, &mut room);
+                        kept += 1;
+                    }
                 }
+                finished.truncate(kept);
                 let mut text = current.clone();
                 normalize_cell_text(&mut text);
+                let mut text_room = MAX_CELL_TEXT_UNITS;
+                cut_to_utf16_units(&mut text, &mut text_room);
                 strings.push(SharedString {
                     text,
                     runs: qualify_runs(finished),
@@ -516,6 +525,26 @@ pub(crate) fn read_shared_strings(
         buffer.clear();
     }
     Ok(strings)
+}
+
+/// Excel keeps at most 32,767 characters (UTF-16 units) in a cell. Each cell that names a
+/// shared string gets its own copy, so one longer string named by thousands of cells
+/// would otherwise exhaust the WASM heap.
+pub(crate) const MAX_CELL_TEXT_UNITS: usize = 32_767;
+
+/// Cuts `text` to the `room` UTF-16 units left, never inside a surrogate pair, and
+/// takes what it keeps from `room`.
+pub(crate) fn cut_to_utf16_units(text: &mut String, room: &mut usize) {
+    let mut used = 0;
+    for (offset, character) in text.char_indices() {
+        if used + character.len_utf16() > *room {
+            text.truncate(offset);
+            *room -= used;
+            return;
+        }
+        used += character.len_utf16();
+    }
+    *room -= used;
 }
 
 pub(crate) fn has_run_formatting(run: &RichRun) -> bool {
