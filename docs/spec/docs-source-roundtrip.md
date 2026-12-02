@@ -30,6 +30,29 @@ The Word corpus sweep (`docx corpus round-trips`, see `architecture.md`) reduces
 problem it finds to a unit case in `apps/docs/tests/corpus-findings.test.ts`. The
 rules those cases hold:
 
+- Opening a large document renders paragraph and run styling directly from the model.
+  Tiptap need not merge those same attributes for every DOM node. VML image data
+  without a relationship has no picture bytes. The drawing survives an edit to another paragraph.
+  - `opening a document with unlinked VML image data keeps the drawing on save`
+  - `Docs renders model attributes without merging them into HTML attributes`
+- A paragraph revision inside a block content control stays on the paragraph and its
+  runs. The control keeps its own wrapping XML. A textbox edit preserves inserted
+  and deleted runs in the box.
+  - `a revised paragraph stays inside its content control after editing and reopening`
+  - `editing a text box keeps its tracked insertions and deletions`
+- A numeric XML reference and text spelling the reference are distinct on open and save.
+  - `typing beside a literal numeric character reference keeps its spelling`
+- The corpus types in the first paragraph with text, including a paragraph marked
+  for deletion. It checks live and deleted text separately so a typed marker must
+  reopen in its original revision state. Its drawing count excludes empty VML picture
+  containers, its text comparison reads the Unicode equivalents of symbol-font runs,
+  and a protected field paragraph occupies a paragraph even when its result is empty.
+  Opening, saving and reopening each have a two-minute limit. A round trip opens
+  the file three times and saves it twice. An empty main body can acquire one empty
+  typing paragraph on an unedited save.
+  - `the corpus edits deleted text and preserves an orphan field separator’s empty paragraph`
+  - `the corpus distinguishes an empty typing paragraph from added body content`
+  - `the corpus counts drawings with content and compares symbol-font text by glyph`
 - A save without edits rewrites no block. The editor hands back every block the way
   the parser read it: a run that is only a line or page break keeps its own (plain)
   formatting instead of joining the styled run before it, and a hyperlink whose

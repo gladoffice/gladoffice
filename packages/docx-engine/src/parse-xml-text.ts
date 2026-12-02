@@ -82,8 +82,7 @@ export function onOffTagIn(xml: string, name: string): boolean | undefined {
 export function dropdownResultOf(list: XNode): string | undefined {
   const index = attrsOf(findChild(list, 'w:result') ?? findChild(list, 'w:default') ?? {})['w:val']
   const entry = findChildren(list, 'w:listEntry')[Number(index ?? 0)]
-  const text = entry ? attrsOf(entry)['w:val'] : undefined
-  return text === undefined ? undefined : decodeNumericCharRefs(text)
+  return entry ? attrsOf(entry)['w:val'] : undefined
 }
 
 export function plainText(xml: string): string {
@@ -128,14 +127,8 @@ export function mathTokens(xml: string): string[] {
   return tokens
 }
 
-/**
- * Numeric character references only (`&#65;` / `&#xF0B7;`), which fast-xml-parser
- * leaves alone. Text and attribute values read off the parse tree have already had
- * the five named entities resolved, so they must NOT be run through the named-entity
- * replacements again: a document whose visible text is literally `&lt;` is stored as
- * `&amp;lt;`, and a second decode would turn it into `<`.
- */
-export function decodeNumericCharRefs(text: string): string {
+/** Numeric references in raw XML, before the named ampersand is decoded. */
+function decodeNumericCharRefs(text: string): string {
   return text.replace(
     /&#(?:x([0-9a-f]+)|([0-9]+));/gi,
     (entity, hex: string | undefined, decimal: string | undefined) => {

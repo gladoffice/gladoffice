@@ -1544,14 +1544,9 @@ export async function saveDocx(
       if (fb.docxIndex !== undefined) fbDocxIndex = fb.docxIndex
       xml = generateParagraphXml({ ...fb.block, runs: embedInlinePictures(fb.block.runs) }, genCtx)
       xml = keepParaId(xml, fb.docxIndex)
-      // If the original paragraph was inside a w:sdt shell, re-wrap it
-      if (fb.block.sdtShell) {
-        xml = fb.block.sdtShell.openXml + xml + fb.block.sdtShell.closeXml
-      }
     } else if (fb.kind === 'table') {
       fbDocxIndex = fb.docxIndex
       xml = generateTableModelXml(embedTablePictures(fb.table), fb.originalXml)
-      if (fb.sdtShell) xml = fb.sdtShell.openXml + xml + fb.sdtShell.closeXml
     } else if (fb.kind === 'xml') {
       xml = fb.xml
       fbDocxIndex = fb.docxIndex
@@ -1603,6 +1598,10 @@ export async function saveDocx(
         paragraphRevisionXml(xml, revision) ??
         `<w:${revision.kind}${attrs}>${xml}</w:${revision.kind}>`
     }
+    // Paragraph revisions belong inside the content control, on the paragraph's runs and mark.
+    const shell =
+      fb.kind === 'generated' ? fb.block.sdtShell : fb.kind === 'table' ? fb.sdtShell : undefined
+    if (shell) xml = shell.openXml + xml + shell.closeXml
     if (fbDocxIndex !== undefined && fb.kind !== 'original') {
       // a block patched from its original bytes still holds its comments
       const nested = (nestedOpaque.get(fbDocxIndex) ?? []).filter((c) => !xml.includes(c)).join('')
