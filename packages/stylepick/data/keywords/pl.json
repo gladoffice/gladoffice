@@ -8611,17 +8611,20 @@
     "marker-sketch": {
       "tr": [
         "miejski szkic markerem",
-        "szkicowanie piórem wiecznym",
-        "lawowanie markerami alkoholowymi",
+        "wizualizacja produktu markerami",
+        "kreski markera ze ściętą końcówką",
+        "przezroczyste warstwy markera",
         "rysunek markerem i tuszem",
         "swobodny szkic miasta",
-        "kolor wychodzący poza kontury",
+        "refleksy z bieli papieru",
+        "stopniowanie szarości markerami",
         "niedokończone krawędzie szkicu",
-        "przerwy białego papieru",
-        "ograniczona paleta markerów",
-        "rysunek uliczny na miejscu"
+        "rysunek uliczny z natury"
       ],
-      "extra": []
+      "extra": [
+        "rysunek markerami alkoholowymi",
+        "szkic wzorniczy markerem"
+      ]
     },
     "maroon-woodcarving": {
       "tr": [
@@ -9728,16 +9731,19 @@
       "tr": [
         "grafika nowej fali",
         "Wolfgang Weingart",
-        "Swiss Punk",
+        "szwajcarska typografia punkowa",
         "Dan Friedman",
         "eksperymentalna typografia lat 80.",
         "układy z przełamaną siatką",
-        "warstwowe pasy rastra",
-        "przechylone bloki koloru",
-        "neonowe akcenty na czerni",
-        "nakładające się tekstury graficzne"
+        "typografia schodkowa",
+        "nakładane rastry cyjanu, magenty i żółci",
+        "warstwowe pasy rastra półtonowego",
+        "tło z jasnego papieru"
       ],
-      "extra": []
+      "extra": [
+        "szwajcarska nowa fala",
+        "raster typograficzny"
+      ]
     },
     "new-wave-85": {
       "tr": [

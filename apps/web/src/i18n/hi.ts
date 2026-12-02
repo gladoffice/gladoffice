@@ -724,7 +724,7 @@ export default {
   settingsAskNote: 'सहेजते समय नोट माँगें',
   gitFolderDisable: 'इतिहास रखना बंद करें',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    'क्या डिस्क पर मौजूद {name} की जगह {time} वाला वर्शन रखें? वही अगला वर्शन बन जाएगा।',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'फ़ॉन्ट एम्बेड करें',
   fontEmbedList: 'एम्बेड करने के लिए फ़ॉन्ट',
@@ -777,7 +777,7 @@ export default {
   openElsewhereSaveBlocked:
     '“{name}” दूसरी विंडो में खुली है, इसलिए इसे यहाँ सहेजा नहीं गया। पहले “यहाँ संपादित करें” चुनें।',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: '{name} के लिए GladOffice का नया वर्शन चाहिए',
+  newerFile: 'यह फ़ाइल GladOffice के नए वर्शन में बनी है। इसे खोलने के लिए GladOffice अपडेट करें।',
+  newerFileGet: 'GladOffice का सबसे नया वर्शन लें',
 } satisfies ShellStrings

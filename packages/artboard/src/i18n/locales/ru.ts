@@ -568,8 +568,9 @@ export default {
   'Distribute H': 'Распр. по гориз.',
   'Distribute vertically': 'Распределить по вертикали',
   'Distribute V': 'Распр. по верт.',
-  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
-  Honeycomb: 'Honeycomb',
+  'Arrange as hexagons in interlocking rows':
+    'Расположить в виде сот: шестиугольники в рядах со смещением',
+  Honeycomb: 'Соты',
   'Layer order': 'Порядок слоёв',
   Transform: 'Преобразовать',
   Rotate: 'Повернуть',
@@ -3376,9 +3377,9 @@ export default {
   'Continent|globe place type': 'Континент',
   'Ocean|globe place type': 'Океан',
   // ── hand-drawn fills and the two-pass outline (English until translated)
-  sketch: 'sketch',
-  Hachure: 'Hachure',
-  'Cross-hatch': 'Cross-hatch',
-  Roughness: 'Roughness',
-  'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  sketch: 'набросок',
+  Hachure: 'Штриховка',
+  'Cross-hatch': 'Перекрёстная штриховка',
+  Roughness: 'Неровность штрихов',
+  'Hand-drawn, two passes': 'От руки, двойная линия',
 } satisfies Record<keyof typeof en, string>

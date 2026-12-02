@@ -71,5 +71,6 @@
   "0ed739fd14bbe9b4": "voegt lagen toe, dupliceert, verwijdert, hernoemt en herschikt ze; regelt zichtbaarheid, dekking, overvloeimodus, groepen, maskers, samenvoegen, actieve laag en laagstijl; verplaatst en transformeert pixels, maakt een laag via kopiëren of verwijdert de geselecteerde pixels",
   "9fc2c5b94064f739": "vulling, verloop, vorm en tekst; streken met penseel, gum of uitsmeergereedschap langs punten; ze verven de pixels van de laag, nooit het masker. editText wijzigt een tekstlaag; shapeLayer voegt een bewerkbare vormlaag toe",
   "07a5a5a78069e4d5": "pages: draait, verwijdert, herschikt en nummert pagina’s en voegt watermerken toe",
-  "c7c665413ae846f8": "paginawatermerken"
+  "c7c665413ae846f8": "paginawatermerken",
+  "6923bcfbfd8b2ee5": "diamodel en dia-indelingen"
 }

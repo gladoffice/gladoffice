@@ -324,5 +324,7 @@
   "4894dcdb30b357f1": "Cari operasi dan topik guide di semua domain",
   "4bedfbc1df7aecb5": "nama grup atau operasi; untuk slides: design | spec; untuk design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
   "f2a9d6241505da97": "Edit partitur .gladmusic dengan satu batch operasi yang terdaftar di guide(\"music\"). Baca dulu guide(\"music\", <group>) untuk mengetahui bidangnya. Operasi memakai ID dan indeks yang tercantum pada alat *_read yang sesuai. detail.check menghitung temuan pemeriksa. importScore memerlukan jalur keluaran baru.",
-  "49ccca92e13eb6f0": "apply, conform apply: tulis ke sini alih-alih menimpa file asal (importScore memerlukan out atau force)"
+  "49ccca92e13eb6f0": "apply, conform apply: tulis ke sini alih-alih menimpa file asal (importScore memerlukan out atau force)",
+  "89c0df2fc5a07ae1": "hanya gambar jenis ini (photo, illustration, painted, texture, …)",
+  "cc9dea3fa6e06c46": "baca master slide dan tata letak presentasi (halaman 0 adalah master, lalu tata letaknya beserta tempat isian dan slide) sebagai ganti halaman biasa; edit dengan operasi masters"
 }

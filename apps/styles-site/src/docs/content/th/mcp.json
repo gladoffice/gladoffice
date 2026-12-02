@@ -324,5 +324,7 @@
   "4894dcdb30b357f1": "ค้นหาการดำเนินการและหัวข้อ guide ในทุกโดเมน",
   "4bedfbc1df7aecb5": "กลุ่มหรือชื่อการดำเนินการ สำหรับ slides: design | spec, สำหรับ design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
   "f2a9d6241505da97": "แก้ไขโน้ตเพลง .gladmusic ด้วยชุดการดำเนินการที่ระบุใน guide(\"music\") ให้อ่านฟิลด์จาก guide(\"music\", <group>) ก่อน การดำเนินการอ้างถึง ID และดัชนีที่เครื่องมือ *_read ที่ตรงกันแสดง detail.check นับรายการที่ตัวตรวจสอบพบ importScore ต้องใช้พาธเอาต์พุตใหม่",
-  "49ccca92e13eb6f0": "apply, conform apply: เขียนที่พาธนี้แทนการเขียนทับที่เดิม (importScore ต้องใช้ out หรือ force)"
+  "49ccca92e13eb6f0": "apply, conform apply: เขียนที่พาธนี้แทนการเขียนทับที่เดิม (importScore ต้องใช้ out หรือ force)",
+  "89c0df2fc5a07ae1": "เฉพาะรูปภาพประเภทนี้ (photo, illustration, painted, texture, …)",
+  "cc9dea3fa6e06c46": "แสดงต้นแบบสไลด์และเค้าโครงของงานนำเสนอแทนหน้าตามปกติ (หน้า 0 คือต้นแบบ ถัดมาคือเค้าโครงพร้อมตัวยึดตำแหน่งและสไลด์ของแต่ละเค้าโครง) แก้ไขด้วยการดำเนินการ masters"
 }

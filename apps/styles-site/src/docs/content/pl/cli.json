@@ -287,5 +287,7 @@
   "cb949c8d68a93565": "create --blank/search: design, deck, site, app, video (określa sposób eksportowania i prezentowania; domyślnie design). W poleceniu create można wpisać website zamiast site.",
   "443578dc1c5a6a11": "apply, conform --apply: zapisz w tym miejscu zamiast nadpisywać plik (importScore wymaga --out lub --force); create/open: nowy plik .gladmusic (wymagany); render: plik audio lub plik partytury (wymagany)",
   "d6e46d5e3ec79234": "Wyświetl dokumentację operacji i poradniki projektowania, których agent potrzebuje przed napisaniem operacji lub specyfikacji. Samo `guide` wyświetla wszystkie dziedziny wraz z grupami. Użyj `guide search \"<words>\"` do wyszukania operacji i tematów, a `guide style <style-id>` do odczytania wytycznych lub polecenia dla AI dotyczących stylu wizualnego. Tematy poza grupami: slides design|spec, design design|video-motion|fly-through-recipes|check|fonts.",
-  "4894dcdb30b357f1": "Szukaj operacji i tematów guide we wszystkich dziedzinach"
+  "4894dcdb30b357f1": "Szukaj operacji i tematów guide we wszystkich dziedzinach",
+  "6abe9c3e8a0c0129": "read: zamiast stron prezentacji zwraca jej wzorzec slajdów i układy (strona 0 to wzorzec, dalej są układy z symbolami zastępczymi i slajdami); edytuj je za pomocą operacji masters",
+  "3429e42c3aa48c5e": "pictures: tylko obrazy podanego typu (photo, illustration, painted, texture, …)"
 }

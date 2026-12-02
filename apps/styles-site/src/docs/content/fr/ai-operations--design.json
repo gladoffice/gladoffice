@@ -118,5 +118,10 @@
   "0a843fed330264c4": "Retire un élément du flux, règle ses contraintes ou le fixe lors du défilement",
   "4a02176984da885c": "Ce qui change sur tablette ou téléphone : masquage, ordre, taille, texte, menu, accordion, rangée swipe, rapport de recadrage ratio, appel à l’action fixe, reset",
   "c1cb75eba208f790": "Rend une page web adaptative : convertit une page sans mise en page automatique, sans déplacer ses éléments",
-  "6546315a341d537f": "À envoyer seule. Remplace un modèle (16 MiB au total). Renvoie les identifiants des pages remplies dans l’ordre des lignes."
+  "6546315a341d537f": "À envoyer seule. Remplace un modèle (16 MiB au total). Renvoie les identifiants des pages remplies dans l’ordre des lignes.",
+  "6923bcfbfd8b2ee5": "masque des diapositives et dispositions",
+  "5de2ca2cc3a9f29b": "Modifiez le masque des diapositives et les dispositions comme dans le mode Masque des diapositives. Les diapositives suivent les modifications (formes du masque sur chaque diapositive, déplacement et mise en forme des espaces réservés, arrière-plans hérités)",
+  "becacc265d2d58a6": "Ajoute une disposition de diapositive et renvoie son identifiant (created) pour setSlideLayout",
+  "4ea6ff72ae3647c7": "Renomme une disposition de diapositive (layout)",
+  "784c30ddab6dbd12": "Supprime une disposition de diapositive (layout) qu’aucune diapositive n’utilise (une présentation conserve au moins une disposition)"
 }

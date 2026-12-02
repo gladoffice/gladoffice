@@ -71,5 +71,6 @@
   "0ed739fd14bbe9b4": "ajouter, dupliquer, supprimer, renommer et réordonner des calques ; visibilité, opacité, mode de fusion, groupe, masque, fusion, calque actif et style de calque ; déplacer ou transformer les pixels ; calque par copie et suppression de la sélection",
   "9fc2c5b94064f739": "remplissage, dégradé, forme, texte ; traits de pinceau, de gomme et de doigt le long de points : ils agissent sur les pixels du calque, jamais sur son masque. editText modifie un calque de texte ; shapeLayer ajoute un calque de forme modifiable",
   "07a5a5a78069e4d5": "faire pivoter, supprimer, réordonner et numéroter les pages (pages), ou leur ajouter un filigrane",
-  "c7c665413ae846f8": "filigranes de page"
+  "c7c665413ae846f8": "filigranes de page",
+  "6923bcfbfd8b2ee5": "masque des diapositives et dispositions"
 }

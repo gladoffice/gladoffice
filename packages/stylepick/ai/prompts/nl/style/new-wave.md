@@ -1,17 +1,18 @@
 ---
 id: new-wave
 dimension: style
-summary: "Gelaagde kleurvlakken, halftoonstroken en gekantelde blokken die het raster met opzet doorbreken, met neonaccenten op zwart."
+summary: "Doorbreek de Zwitserse typografie: getrapte regels boven overlappende druklagen in cyaan, magenta en geel op licht papier."
+source: {"summary":"b76ac1b4","how":"1707996e","accent":"9e12618e","avoid":"b6e53884","prompt":"db33c938"}
 ---
 
 ## How it works
-Leg effen kleurvlakken, halftoonfotostroken, ruitjespapier en kleine tekens zoals krabbels, stippen en driehoeken in lagen over elkaar. Doorbreek het raster met opzet: kantel blokken vijf tot vijftien graden, laat elementen overlappen en over de rand lopen, laat vormen als een trap naar beneden stappen. Werk op zwart of wit met twee of drie neonaccenten, felroze, elektrisch geel of helderblauw. Verdeel de elementen over het hele kader met kleine tussenruimtes.
+Begin met een Zwitsers raster en doorbreek het bewust. Zet letters in treden met ruime spatiëring, meng groottes en gewichten in één regel en omkader of onderstreep woorden met zware lijnen. Druk transparante lagen in cyaan, magenta en geel over elkaar heen zodat nieuwe kleuren ontstaan. Voeg grove rasterfragmenten toe en kantel enkele blokken licht. Houd het papier licht en de tekst zwart, met zichtbare afwijkingen in het drukregister.
 
 ## As an accent
-Leen alleen een gekantelde stapel overlappende blokken met één neonaccent.
+Neem slechts één getrapte tekstregel over, boven overlappende druklagen in cyaan en magenta.
 
 ## Avoid
-Nette gecentreerde symmetrie, pastelzachtheid, 3D-renders, synthwave-zonsondergangen en chroom, zoveel lagen dat het onderwerp verdwijnt.
+Neon op zwart, gloed, kleurverlopen, zachte slagschaduwen, synthwave-zonsondergangen en chroom, nette gecentreerde symmetrie, zoveel lagen dat de tekst onleesbaar wordt.
 
 ## Image prompt template
-`Grafisch ontwerp in new-wavestijl uit de jaren tachtig met {subject}: gelaagde effen kleurvlakken, halftoonstroken en ruitjespapiertexturen, gekantelde overlappende blokken die het raster doorbreken, kleine krabbels en driehoeken, felroze en elektrisch gele accenten op zwart. Geen tekst, geen logo's, geen gezichten.`
+`Zwitserse newwavegrafiek uit de jaren 1980 van {subject}: transparante druklagen in cyaan, magenta en geel die over elkaar heen drukken, grove rasterfragmenten van foto’s, getrapte blokken en zware lijnen op een bewust doorbroken raster, licht gebroken wit papier, zichtbare afwijkingen in het drukregister. Geen tekst, geen letters, geen logo’s, geen gezichten.`

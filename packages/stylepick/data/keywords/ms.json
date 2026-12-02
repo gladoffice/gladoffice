@@ -8597,18 +8597,21 @@
     },
     "marker-sketch": {
       "tr": [
-        "lakaran bandar pen penanda",
-        "lakaran pen mata air",
-        "basuhan pen penanda alkohol",
-        "lukisan pen penanda dan dakwat",
+        "lakaran bandar dengan marker",
+        "render produk dengan marker",
+        "sapuan penanda hujung pahat",
+        "penanda lut sinar berlapis",
+        "lukisan penanda dan dakwat",
         "lakaran bandar bebas",
-        "warna melimpah garis luar",
-        "tepi lakaran belum selesai",
-        "ruang kertas putih",
-        "palet pen penanda terhad",
-        "lukisan jalan di lokasi"
+        "sorotan daripada kertas putih",
+        "julat ton kelabu penanda",
+        "tepi lakaran belum lengkap",
+        "lakaran jalanan di lokasi"
       ],
-      "extra": []
+      "extra": [
+        "lakaran marker alkohol",
+        "lakaran reka bentuk produk marker"
+      ]
     },
     "maroon-woodcarving": {
       "tr": [
@@ -9717,16 +9720,19 @@
       "tr": [
         "grafik gelombang baharu",
         "Wolfgang Weingart",
-        "Swiss Punk",
+        "tipografi punk Switzerland",
         "Dan Friedman",
-        "tipografi eksperimen 1980-an",
-        "susun atur grid terpecah",
-        "jalur halfton berlapis",
-        "blok warna condong",
-        "aksen neon atas hitam",
-        "tekstur grafik bertindih"
+        "tipografi eksperimental 1980-an",
+        "susun atur memecah grid",
+        "huruf bertingkat",
+        "lapisan sian magenta kuning bertindih",
+        "jalur halftona berlapis",
+        "latar kertas cerah"
       ],
-      "extra": []
+      "extra": [
+        "tipografi new wave",
+        "grafik cetakan tindih"
+      ]
     },
     "new-wave-85": {
       "tr": [

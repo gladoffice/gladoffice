@@ -21,7 +21,7 @@ export default {
   ocrFailed: 'ดึงข้อความไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
   ocrCopied: 'คัดลอกแล้ว',
   ocrAddLayers: 'เพิ่มเป็นเลเยอร์ข้อความ',
-  smartFill: 'Smart',
+  smartFill: 'อัจฉริยะ',
   aiFillHint: 'ลบวัตถุหรือตำหนิด้วยโมเดล AI ระบบจะดาวน์โหลดโมเดลเมื่อใช้งานครั้งแรก (ประมาณ 14 MB)',
   aiFillHintInApp: 'ลบวัตถุหรือตำหนิด้วยโมเดล AI',
   searchCommands: 'ค้นหาคำสั่ง',

@@ -21,7 +21,7 @@ export default {
   ocrFailed: 'Impossibile riconoscere il testo. Controlla la connessione e riprova.',
   ocrCopied: 'Copiato',
   ocrAddLayers: 'Aggiungi come livelli di testo',
-  smartFill: 'Smart',
+  smartFill: 'Intelligente',
   aiFillHint:
     'Rimuove oggetti o imperfezioni con un modello di IA. Il modello viene scaricato al primo utilizzo (circa 14 MB).',
   aiFillHintInApp: 'Rimuove oggetti o imperfezioni con un modello di IA.',

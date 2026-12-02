@@ -734,7 +734,7 @@ export default {
   settingsAskNote: 'Při ukládání žádat o poznámku',
   gitFolderDisable: 'Neuchovávat historii',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    'Nahradit soubor {name} na disku verzí z {time}? Stane se další verzí v historii.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Vložit písma',
   fontEmbedList: 'Písma k vložení',
@@ -787,7 +787,8 @@ export default {
   openElsewhereSaveBlocked:
     'Soubor „{name}“ je otevřený v jiném okně, proto zde nebyl uložen. Nejprve zvolte „Upravit zde“.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: 'Soubor {name} vyžaduje novější verzi GladOffice',
+  newerFile:
+    'Tento soubor byl vytvořen v novější verzi GladOffice. Chcete-li jej otevřít, aktualizujte GladOffice.',
+  newerFileGet: 'Stáhnout nejnovější verzi GladOffice',
 } satisfies ShellStrings

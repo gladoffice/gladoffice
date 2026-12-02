@@ -118,5 +118,10 @@
   "0a843fed330264c4": "Keluarkan elemen dari alur tata letak, atur batasannya, atau pertahankan posisinya saat menggulir",
   "4a02176984da885c": "Perubahan pada tablet atau ponsel: sembunyikan, urutan, ukuran, teks, menu, accordion, baris swipe, ratio pemotongan, ajakan bertindak yang tetap terlihat, reset",
   "c1cb75eba208f790": "Jadikan halaman responsif: ubah halaman situs web tanpa tata letak otomatis agar menggunakannya (tidak ada elemen yang berpindah)",
-  "6546315a341d537f": "Kirim operasi ini secara terpisah. Ganti templat (total 16 MiB). Mengembalikan ID halaman terisi sesuai urutan baris."
+  "6546315a341d537f": "Kirim operasi ini secara terpisah. Ganti templat (total 16 MiB). Mengembalikan ID halaman terisi sesuai urutan baris.",
+  "6923bcfbfd8b2ee5": "master slide dan tata letak",
+  "5de2ca2cc3a9f29b": "Edit master slide dan tata letak presentasi seperti pada tampilan Master Slide; slide akan mengikuti (bentuk master muncul di setiap slide, posisi dan gaya tempat isian ikut diubah, latar diwariskan)",
+  "becacc265d2d58a6": "Tambahkan tata letak slide; operasi mengembalikan ID tata letak yang dibuat (created) untuk setSlideLayout",
+  "4ea6ff72ae3647c7": "Ganti nama tata letak slide (layout)",
+  "784c30ddab6dbd12": "Hapus tata letak slide (layout) yang tidak digunakan oleh slide mana pun (presentasi harus menyisakan setidaknya satu tata letak)"
 }

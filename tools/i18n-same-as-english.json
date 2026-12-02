@@ -2657,7 +2657,12 @@
   "packages/image-editor/src/library/locales|kindPicture": ["fr"],
   "packages/image-editor/src/library/locales|kindTexture": ["fr"],
   "packages/image-editor/src/library/locales|libraryColor": ["es"],
+  "packages/image-editor/src/library/locales|libraryMedium": ["fr"],
   "packages/image-editor/src/library/locales|libraryOrientation": ["fr"],
+  "packages/image-editor/src/library/locales|medium3d": ["cs"],
+  "packages/image-editor/src/library/locales|mediumCollage": ["fr", "de", "es", "it", "nl"],
+  "packages/image-editor/src/library/locales|mediumPhoto": ["fr"],
+  "packages/image-editor/src/library/locales|mediumVector": ["nl"],
   "packages/image-editor/src/library/locales|orientationPortrait": ["fr"],
   "packages/image-editor/src/locales|actualSize": [
     "ar",

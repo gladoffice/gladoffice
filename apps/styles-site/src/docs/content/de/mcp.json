@@ -324,5 +324,7 @@
   "4894dcdb30b357f1": "Bereichsübergreifend nach Operationen und Themen in guide suchen",
   "4bedfbc1df7aecb5": "eine Gruppe oder ein Operationsname; für slides: design | spec; für design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
   "f2a9d6241505da97": "Bearbeitet eine Partitur im Format .gladmusic mit einem Stapel von Operationen aus guide(\"music\"). Lesen Sie zuerst in guide(\"music\", <group>) nach, welche Felder sie haben. Die Operationen verwenden die IDs und Indizes des passenden *_read-Werkzeugs. detail.check zählt die Prüfbefunde. importScore erfordert einen neuen Pfad in out.",
-  "49ccca92e13eb6f0": "apply, conform apply: an diesen Pfad schreiben, statt die Datei direkt zu ändern (importScore benötigt out oder force)"
+  "49ccca92e13eb6f0": "apply, conform apply: an diesen Pfad schreiben, statt die Datei direkt zu ändern (importScore benötigt out oder force)",
+  "89c0df2fc5a07ae1": "Nur Bilder dieses Typs (photo, illustration, painted, texture, …)",
+  "cc9dea3fa6e06c46": "Folienmaster und Layouts einer Präsentation statt ihrer Seiten (Seite 0 ist der Master; danach folgen Layouts mit Platzhaltern und Folien). Bearbeitung mit den Operationen unter masters"
 }

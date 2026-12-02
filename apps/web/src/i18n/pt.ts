@@ -739,7 +739,7 @@ export default {
   settingsAskNote: 'Pedir uma observação ao salvar',
   gitFolderDisable: 'Parar de manter o histórico',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    'Substituir {name} no disco pela versão de {time}? Ela se tornará a próxima versão.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Incorporar fontes',
   fontEmbedList: 'Fontes a incorporar',
@@ -793,7 +793,8 @@ export default {
   openElsewhereSaveBlocked:
     'O arquivo “{name}” está aberto em outra janela e, por isso, não foi salvo aqui. Primeiro, selecione “Editar aqui”.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: '{name} precisa de uma versão mais recente do GladOffice',
+  newerFile:
+    'Este arquivo foi criado em uma versão mais recente do GladOffice. Atualize o GladOffice para abri-lo.',
+  newerFileGet: 'Instalar a versão mais recente do GladOffice',
 } satisfies ShellStrings

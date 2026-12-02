@@ -8605,18 +8605,21 @@
     },
     "marker-sketch": {
       "tr": [
-        "esboço urbano com marcador",
-        "esboço com caneta-tinteiro",
-        "aguadas de marcador a álcool",
+        "esboço urbano a marcador",
+        "renderização de produto com marcador",
+        "traços de marcador de ponta chanfrada",
+        "camadas transparentes de marcador",
         "desenho com marcador e tinta",
-        "esboço solto de cidade",
-        "cor transbordando dos contornos",
-        "bordas de esboço inacabadas",
-        "lacunas de papel branco",
-        "paleta limitada de marcadores",
-        "desenho de rua no local"
+        "esboço solto da cidade",
+        "luzes no branco do papel",
+        "escala de cinzas com marcador",
+        "bordas inacabadas do esboço",
+        "desenho de rua feito no local"
       ],
-      "extra": []
+      "extra": [
+        "marcador à base de álcool",
+        "desenho de observação urbana"
+      ]
     },
     "maroon-woodcarving": {
       "tr": [
@@ -9721,18 +9724,21 @@
     },
     "new-wave": {
       "tr": [
-        "gráfica new wave",
+        "design gráfico new wave",
         "Wolfgang Weingart",
-        "Swiss Punk",
+        "tipografia punk suíça",
         "Dan Friedman",
         "tipografia experimental dos anos 1980",
-        "layouts de grade rompida",
-        "faixas de retícula sobrepostas",
-        "blocos de cor inclinados",
-        "acentos neon sobre preto",
-        "texturas gráficas sobrepostas"
+        "composição com grade quebrada",
+        "texto escalonado",
+        "retículas CMY sobrepostas",
+        "faixas de meio-tom sobrepostas",
+        "fundo de papel claro"
       ],
-      "extra": []
+      "extra": [
+        "new wave suíça",
+        "desalinhamento de registro"
+      ]
     },
     "new-wave-85": {
       "tr": [

@@ -241,12 +241,19 @@ describe('prompt fields', () => {
   })
 
   it('a language without the check words uses English', async () => {
-    expect(PROMPT_FR.check).toBeUndefined()
-    const text = await prompt(promptData('memphis', 'fr'), { lang: 'fr', purpose: 'user' })
+    // every site language has its own check words since the TR34 import; a language code the
+    // prompts do not know has none
+    expect(PROMPT_FR.check).toBeDefined()
+    const text = await prompt(promptData('memphis', 'fr'), { lang: 'xx', purpose: 'user' })
     expect(text).toContain(TITLE)
     expect(text).toContain(PROMPT_EN.check!.preview)
     // composePrompt itself adds nothing without the words
-    const bare = composePrompt(promptData('memphis', 'fr'), PROMPT_FR, { purpose: 'user' })
+    const bare = composePrompt(
+      promptData('memphis', 'fr'),
+      { ...PROMPT_FR, check: undefined },
+      { purpose: 'user' },
+    )
     expect(bare).not.toContain(TITLE)
+    expect(bare).not.toContain(PROMPT_FR.check!.title)
   })
 })

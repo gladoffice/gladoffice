@@ -8606,17 +8606,20 @@
     "marker-sketch": {
       "tr": [
         "městská skica fixem",
-        "skicování plnicím perem",
-        "lavírování alkoholovými fixy",
+        "vizualizace výrobku fixy",
+        "tahy fixem se zkoseným hrotem",
+        "průsvitné vrstvy fixu",
         "kresba fixem a inkoustem",
-        "volná městská skica",
-        "barva přesahující obrysy",
-        "nedokončené okraje skici",
-        "mezery bílého papíru",
-        "omezená paleta fixů",
-        "pouliční kresba na místě"
+        "volná skica města",
+        "světla z bílého papíru",
+        "stupnice šedých fixů",
+        "nedokončené kraje skici",
+        "pouliční kresba z místa"
       ],
-      "extra": []
+      "extra": [
+        "produktová skica markery",
+        "skicování alkoholovými fixy"
+      ]
     },
     "maroon-woodcarving": {
       "tr": [
@@ -9723,16 +9726,19 @@
       "tr": [
         "grafika nové vlny",
         "Wolfgang Weingart",
-        "Swiss Punk",
+        "švýcarská punková typografie",
         "Dan Friedman",
         "experimentální typografie 80. let",
         "rozvržení s narušenou mřížkou",
-        "vrstvené rastrové pásy",
-        "nakloněné barevné bloky",
-        "neonové akcenty na černé",
-        "překrývající se grafické textury"
+        "stupňovitá typografie",
+        "překryv azurové, purpurové a žluté",
+        "vrstvené polotónové pásy",
+        "podklad ze světlého papíru"
       ],
-      "extra": []
+      "extra": [
+        "švýcarská nová vlna",
+        "překryv tiskových rastrů"
+      ]
     },
     "new-wave-85": {
       "tr": [

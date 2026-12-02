@@ -118,5 +118,10 @@
   "0a843fed330264c4": "Rimuove un elemento dal flusso, ne imposta i vincoli oppure lo fissa durante lo scorrimento",
   "4a02176984da885c": "Cosa cambia su tablet o telefono: elemento nascosto, ordine, dimensioni, testo, menu, accordion, riga con swipe, ratio del ritaglio, invito all’azione fisso e reset",
   "c1cb75eba208f790": "Rende la pagina responsive: applica il layout automatico a una pagina web che ne è priva, senza spostare alcun elemento",
-  "6546315a341d537f": "Invia separatamente. Sostituisce un modello (16 MiB in totale). Restituisce gli ID delle pagine compilate nell’ordine delle righe."
+  "6546315a341d537f": "Invia separatamente. Sostituisce un modello (16 MiB in totale). Restituisce gli ID delle pagine compilate nell’ordine delle righe.",
+  "6923bcfbfd8b2ee5": "schema diapositiva e layout",
+  "5de2ca2cc3a9f29b": "Modifica lo schema diapositiva e i layout di una presentazione come nella vista Schema diapositiva. Le modifiche si riflettono nelle diapositive (forme dello schema su ogni diapositiva, posizione e stile dei segnaposto aggiornati, sfondi ereditati)",
+  "becacc265d2d58a6": "Aggiunge un layout diapositiva e ne restituisce l’ID (created) per setSlideLayout",
+  "4ea6ff72ae3647c7": "Rinomina un layout diapositiva (layout)",
+  "784c30ddab6dbd12": "Elimina un layout diapositiva (layout) non utilizzato da alcuna diapositiva (la presentazione ne conserva almeno uno)"
 }

@@ -21,7 +21,7 @@ export default {
   ocrFailed: 'テキストを認識できませんでした。接続を確認して再試行してください。',
   ocrCopied: 'コピーしました',
   ocrAddLayers: 'テキストレイヤーとして追加',
-  smartFill: 'Smart',
+  smartFill: 'スマート',
   aiFillHint:
     'AIモデルで不要な物や汚れを取り除きます。初回利用時にモデルをダウンロードします（約14 MB）。',
   aiFillHintInApp: 'AIモデルで不要な物や汚れを取り除きます。',

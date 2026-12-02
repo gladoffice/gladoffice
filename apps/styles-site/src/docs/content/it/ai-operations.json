@@ -71,5 +71,6 @@
   "0ed739fd14bbe9b4": "aggiunge, duplica, elimina, rinomina e riordina i livelli; gestisce visibilità, opacità, metodo di fusione, gruppi, maschere, unione, livello attivo e stile di livello; sposta e trasforma i pixel, crea un livello tramite copia o elimina i pixel selezionati",
   "9fc2c5b94064f739": "riempimento, sfumatura, forma e testo; tratti di pennello, gomma e sfumino lungo i punti; agiscono sui pixel del livello, mai sulla sua maschera. editText modifica un livello di testo; shapeLayer aggiunge un livello forma modificabile",
   "07a5a5a78069e4d5": "pages: ruota, elimina, riordina e numera le pagine e vi applica filigrane",
-  "c7c665413ae846f8": "filigrane delle pagine"
+  "c7c665413ae846f8": "filigrane delle pagine",
+  "6923bcfbfd8b2ee5": "schema diapositiva e layout"
 }

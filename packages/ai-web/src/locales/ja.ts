@@ -3,8 +3,8 @@ import type { AiPanelStrings } from './en'
 
 export default {
   settingsSummary: 'AIプロバイダーとローカルキーの設定',
-  statusKeyRemembered: 'key remembered',
-  statusKeySession: 'key for this session only',
+  statusKeyRemembered: 'キーを保存済み',
+  statusKeySession: 'キーはこのセッションのみ',
   byokTitle: '自分のキーを使う',
   byokNote:
     'GladOfficeにはAIサーバー、アカウント、クレジットはありません。「送信」と「接続をテスト」を押したときだけ、選択したプロバイダーに接続します。プロバイダーの利用料金が発生する場合があります。',

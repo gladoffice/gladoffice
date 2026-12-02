@@ -118,5 +118,10 @@
   "0a843fed330264c4": "Nimmt ein Element aus dem Layoutfluss, legt seine Beschränkungen fest oder fixiert es beim Scrollen",
   "4a02176984da885c": "Änderungen auf Tablet oder Smartphone: ausblenden, Reihenfolge, Größe, Text, Menü, accordion, Zeile mit swipe, Zuschnittverhältnis ratio, angeheftete Handlungsaufforderung, reset",
   "c1cb75eba208f790": "Macht eine Website-Seite responsiv: stellt eine Seite ohne automatisches Layout darauf um, ohne Elemente zu verschieben",
-  "6546315a341d537f": "Einzeln senden. Ersetzt eine Vorlage (insgesamt 16 MiB). Gibt die IDs der ausgefüllten Seiten in Zeilenreihenfolge zurück."
+  "6546315a341d537f": "Einzeln senden. Ersetzt eine Vorlage (insgesamt 16 MiB). Gibt die IDs der ausgefüllten Seiten in Zeilenreihenfolge zurück.",
+  "6923bcfbfd8b2ee5": "Folienmaster und Layouts",
+  "5de2ca2cc3a9f29b": "Bearbeitet den Folienmaster und die Layouts einer Präsentation wie in der Folienmasteransicht. Die Folien übernehmen die Änderungen (Masterformen auf jeder Folie, neue Positionen und Formatierungen für Platzhalter, vererbte Hintergründe)",
+  "becacc265d2d58a6": "Fügt ein Folienlayout hinzu und gibt dessen Layout-ID (created) für setSlideLayout zurück",
+  "4ea6ff72ae3647c7": "Benennt ein Folienlayout (layout) um",
+  "784c30ddab6dbd12": "Löscht ein Folienlayout (layout), dem keine Folie zugeordnet ist (in jeder Präsentation bleibt mindestens ein Layout erhalten)"
 }

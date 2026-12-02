@@ -324,5 +324,7 @@
   "4894dcdb30b357f1": "Искать операции и темы guide во всех областях",
   "4bedfbc1df7aecb5": "группа или имя операции; для slides: design | spec, для design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
   "f2a9d6241505da97": "Редактируйте партитуру .gladmusic пакетом операций из guide(\"music\"). Сначала прочитайте описание их полей в guide(\"music\", <group>). Операции используют идентификаторы и индексы, которые выводит соответствующий инструмент *_read. detail.check показывает количество замечаний по итогам проверки. Для importScore нужен новый выходной путь out.",
-  "49ccca92e13eb6f0": "apply, conform apply: запись по этому пути без перезаписи исходного файла (для importScore нужен out или force)"
+  "49ccca92e13eb6f0": "apply, conform apply: запись по этому пути без перезаписи исходного файла (для importScore нужен out или force)",
+  "89c0df2fc5a07ae1": "только изображения указанного типа (photo, illustration, painted, texture, …)",
+  "cc9dea3fa6e06c46": "образец слайдов и макеты презентации вместо её страниц (страница 0 — образец, затем макеты с их заполнителями и слайдами); редактируйте их операциями masters"
 }

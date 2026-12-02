@@ -567,8 +567,9 @@ export default {
   'Distribute H': 'क्षैतिज वितरण',
   'Distribute vertically': 'लंबवत रूप से वितरित करें',
   'Distribute V': 'लंबवत वितरण',
-  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
-  Honeycomb: 'Honeycomb',
+  'Arrange as hexagons in interlocking rows':
+    'षट्भुजों को जुड़ी कतारों में मधुमक्खी का छत्ता बनाते हुए सजाएँ',
+  Honeycomb: 'मधुमक्खी का छत्ता',
   'Layer order': 'लेयर क्रम',
   Transform: 'रूपांतरित करें',
   Rotate: 'घुमाएँ',
@@ -3357,9 +3358,9 @@ export default {
   'Continent|globe place type': 'महाद्वीप',
   'Ocean|globe place type': 'महासागर',
   // ── hand-drawn fills and the two-pass outline (English until translated)
-  sketch: 'sketch',
-  Hachure: 'Hachure',
-  'Cross-hatch': 'Cross-hatch',
-  Roughness: 'Roughness',
-  'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  sketch: 'स्केच',
+  Hachure: 'हैचिंग',
+  'Cross-hatch': 'क्रॉस हैचिंग',
+  Roughness: 'रेखा की अनियमितता',
+  'Hand-drawn, two passes': 'हाथ से खींची, दो बार',
 } satisfies Record<keyof typeof en, string>
