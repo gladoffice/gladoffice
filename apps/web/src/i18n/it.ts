@@ -646,6 +646,7 @@ export default {
   // English until translated (docs/format/gladaudio.md)
   saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
   saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
+  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
   saveFormat_lottie: 'Animazione Lottie (.json)',
   saveFormat_dotlottie: 'Animazione dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG ottimizzato (.svg)',

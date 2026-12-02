@@ -208,6 +208,32 @@ describe('package folders', () => {
     expect(packPackage(back)).toEqual(zip)
   })
 
+  it('a Save As never writes over an audio project folder of a newer version', async () => {
+    const AUDIO = 'application/vnd.gladoffice.audio+zip'
+    const project = (json: string) =>
+      files({ mimetype: AUDIO, 'project.json': json, 'notes/new.txt': 'x' })
+    const newer = new MemoryDirectory('session.gladaudio')
+    await writePackageFolder(newer, project('{"format":"gladaudio","schema":1,"minor":3}'))
+    const ours = files({ mimetype: AUDIO, 'project.json': '{"format":"gladaudio","schema":1}' })
+    await expect(prepareSaveFolder(newer, 'session.gladaudio', AUDIO, ours)).rejects.toMatchObject({
+      code: 'newer-package',
+      params: { name: 'session.gladaudio' },
+    })
+    // in a parent folder: its subfolder of that name is the same project
+    const parent = new MemoryDirectory('Music')
+    await writePackageFolder(
+      await parent.directory('session.gladaudio', true),
+      project('{"format":"gladaudio","schema":1,"minor":3}'),
+    )
+    await expect(prepareSaveFolder(parent, 'session.gladaudio', AUDIO, ours)).rejects.toMatchObject(
+      { code: 'newer-package' },
+    )
+    // one of this version is written over as before
+    const same = new MemoryDirectory('session.gladaudio')
+    await writePackageFolder(same, project('{"format":"gladaudio","schema":1}'))
+    expect(await prepareSaveFolder(same, 'session.gladaudio', AUDIO, ours)).toBe(same)
+  })
+
   it('a folder save never writes into a folder that is not a package', async () => {
     const empty = new MemoryDirectory('Report.gladdoc')
     expect(await prepareSaveFolder(empty, 'Report.gladdoc', DOC)).toBe(empty)

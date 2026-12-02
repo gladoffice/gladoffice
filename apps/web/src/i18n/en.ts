@@ -369,6 +369,7 @@ export const en = {
   errorWrongExtension:
     'Choose a file name ending in .{extension}. Changing the extension does not convert the file.',
   errorNotAPackage: '{name} is not a GladOffice document folder.',
+  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',

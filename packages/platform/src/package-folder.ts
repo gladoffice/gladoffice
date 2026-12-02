@@ -280,13 +280,57 @@ const notAPackage = (name: string) =>
     params: { name },
   })
 
+/** `project.json`'s schema and minor, or undefined when there is none or it is not JSON */
+function versionOf(json: Uint8Array | undefined): [number, number] | undefined {
+  if (!json) return undefined
+  try {
+    const { schema, minor = 0 } = JSON.parse(new TextDecoder().decode(json)) as {
+      schema?: unknown
+      minor?: unknown
+    }
+    return typeof schema === 'number' && typeof minor === 'number' ? [schema, minor] : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Refuse to write an audio project over a folder holding one of a newer version: this version
+ * would leave entries there its own reader refuses (docs/format/gladaudio.md, Versions).
+ */
+async function refuseNewer(dir: PackageDirectory, written: PackageFiles): Promise<void> {
+  const mine = versionOf(written.get('project.json'))
+  const listed = (await dir.list()).some((e) => e.name === 'project.json' && e.kind === 'file')
+  const there = listed ? versionOf(await dir.read('project.json')) : undefined
+  if (!mine || !there) return
+  if (there[0] > mine[0] || (there[0] === mine[0] && there[1] > mine[1]))
+    throw new PlatformError(
+      `${dir.name} was made by a newer GladOffice; save it in another folder.`,
+      'newer-package',
+      'Save file',
+      { params: { name: dir.name } },
+    )
+}
+
 /**
  * Where a folder save writes (docs/spec/gladdoc.md, Folder form): the picked folder when it
  * holds a package of this media type, or is empty and named like the file (`*.gladdoc`);
  * else a subfolder `name` in it, refused when that exists and is neither empty nor such a
- * package. A save never removes a file it did not write.
+ * package. A save never removes a file it did not write. An audio project (`written`, its
+ * entries) is refused over a folder holding one of a newer version.
  */
 export async function prepareSaveFolder(
+  picked: PackageDirectory,
+  name: string,
+  mimetype: string,
+  written?: PackageFiles,
+): Promise<PackageDirectory> {
+  const dir = await saveFolder(picked, name, mimetype)
+  if (written && mimetype === GLADAUDIO_MIMETYPE) await refuseNewer(dir, written)
+  return dir
+}
+
+async function saveFolder(
   picked: PackageDirectory,
   name: string,
   mimetype: string,
@@ -345,6 +389,7 @@ export async function saveFolderHandle(
   name: string,
   bytes: Uint8Array,
 ): Promise<DirectoryHandleLike> {
-  const mimetype = packageMimetype(unpackPackage(bytes)) ?? ''
-  return (await prepareSaveFolder(fsaDirectory(picked), name, mimetype)).handle!
+  const files = unpackPackage(bytes)
+  const mimetype = packageMimetype(files) ?? ''
+  return (await prepareSaveFolder(fsaDirectory(picked), name, mimetype, files)).handle!
 }

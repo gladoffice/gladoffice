@@ -486,7 +486,10 @@ of the version:
   project is **read-only until Save As**: no edit is possible, by hand or by the agent (its ops
   are refused with "read-only: the project was made by a newer GladOffice…"), the editor
   reports it through `onSaveAsFirst` and the shell's newer-minor strip, and a recovery copy is
-  the file itself. Export of the mix works; the CLI reads, checks and renders it and never
+  the file itself. A folder Save As onto a folder holding a project of a newer version is
+  refused ("X was made by a newer GladOffice; save it in another folder.", `newer-package`),
+  so a file of this version never sits beside entries its own reader refuses. Export of the
+  mix works; the CLI reads, checks and renders it and never
   writes over it, `--force` or not (`apply` in place or with `--out` naming it, `pack`,
   `unpack`). A writer of this version always writes `file`.
 - **The same or a lower minor**: a field the format does not define is an error naming its
@@ -655,7 +658,8 @@ Malformed files).
 
 `packages/platform/tests/package-folder.test.ts`: `a system file in a folder (Thumbs.db,
 desktop.ini) is not an entry, and a save never removes it`, `an audio project folder save
-removes only the sounds it wrote and keeps every other file`;
+removes only the sounds it wrote and keeps every other file`, `a Save As never writes over an
+audio project folder of a newer version`;
 `packages/platform/tests/unzip-capped.test.ts`: `a stored entry the caller picks is a view into
 the zip, not a copy`; `apps/desktop/src-tauri/src/git_gix_tests.rs`:
 `a_history_folder_made_before_a_format_gets_its_gitattributes_lines_at_the_next_save`.
