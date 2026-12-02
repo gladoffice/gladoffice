@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import type { ArtboardDocument, Page } from '../../types'
+import type { ArtboardDocument, GroupElement, Page } from '../../types'
 import { createDocument, createImage, createShape, createText } from '../../utils/factory'
 import { arrangeHoneycomb } from '../../utils/honeycomb'
 import { buildHtmlFiles } from './bundle'
@@ -70,6 +70,33 @@ describe('a hive in the CSS export (docs/spec/auto-layout.md, Honeycomb)', () =>
     const phone = media(out, '639.98', 'gl-hive')
     expect(phone).toMatch(/grid-template-columns:minmax\(0,1fr\)/)
     expect(phone).toMatch(/translate:none/)
+  })
+
+  it('a hive overrides the cells’ own margins, and keeps any other cell its size', () => {
+    const doc = hiveSite(3, 3)
+    const hive = doc.pages[0]!.elements.find((e) => e.id === 'hive') as GroupElement
+    hive.children.push(
+      Object.assign(createText({ text: 'Hi', x: 0, y: 0, width: 40, height: 20 }), { id: 'tx' }),
+    )
+    const out = html(doc)
+    // the inline `margin: 0px` of a flow child must not win over the hive's rows
+    expect(out).toMatch(/\.gl-hive>\*\{width:[\d.]+%!important;margin:0 0 -[\d.]+%!important\}/)
+    expect(out).toMatch(/\.gl-hive>\[data-el-id="tx"\]\{width:[\d.]+%!important;aspect-ratio:auto/)
+  })
+
+  it('a hostile element id cannot leave the style sheet', () => {
+    const doc = hiveSite(3, 3)
+    const hive = doc.pages[0]!.elements.find((e) => e.id === 'hive') as GroupElement
+    hive.id = 'h"]{}</style><script>alert(1)</script>'
+    hive.children[1]!.id = 'c"]</style><script>alert(2)</script>'
+    const out = html(doc)
+    // inside a quoted attribute the id is inert; in the style sheet it is escaped
+    const page = new DOMParser().parseFromString(out, 'text/html')
+    expect(page.querySelector('.gl-hive')).not.toBeNull()
+    expect([...page.scripts].some((s) => s.textContent?.includes('alert('))).toBe(false)
+    const css = [...page.querySelectorAll('style')].map((s) => s.textContent).join('\n')
+    expect(css).toContain('.gl-hive{')
+    expect(css).not.toContain('<')
   })
 
   it("a hive's pictures keep their hexagon as a stretched mask", () => {

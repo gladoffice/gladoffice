@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import type { ImageElement, Page, ShapeElement, TextElement } from '../types'
+import type { CanvasElement, ImageElement, Page, ShapeElement, TextElement } from '../types'
 import { createImage, createShape, createText } from './factory'
-import { arrangeHoneycomb, HEX_RATIO, hiveCells } from './honeycomb'
+import { MAX_GROUP_DEPTH } from './group-depth'
+import { arrangeHoneycomb, HEX_RATIO, hiveCells, readingOrder } from './honeycomb'
 
 const centre = (c: { x: number; y: number; size: number }) => ({
   x: c.x + c.size / 2,
@@ -59,5 +60,37 @@ describe('honeycomb placement (docs/spec/agent-editors.md, Layout helper)', () =
     // the text keeps its size in the middle of its cell
     expect([t.width, t.height]).toEqual([40, 20])
     expect(arrangeHoneycomb(page, ['hive'], {}, 'x')).toBeNull()
+  })
+
+  it('a cell loses its turn, and nothing moves when the group would be too deep', () => {
+    const turned = Object.assign(createShape({ x: 0, y: 0, width: 50, height: 50, rotation: 30 }), {
+      id: 'a',
+    })
+    const other = Object.assign(createShape({ x: 100, y: 0, width: 50, height: 50 }), { id: 'b' })
+    const page = { id: 'pg', background: '#fff', elements: [turned, other] } as Page
+    const hive = arrangeHoneycomb(page, ['a', 'b'], {}, 'hive')!
+    expect(hive.children[0]!.rotation).toBe(0)
+    // a group nested as deep as groups may go cannot join another group
+    let deep: CanvasElement = Object.assign(createShape({ x: 0, y: 0, width: 50, height: 50 }), {
+      id: 'leaf',
+    })
+    for (let i = 0; i < MAX_GROUP_DEPTH; i++)
+      deep = { ...deep, id: `g${i}`, type: 'group', children: [deep] } as CanvasElement
+    const free = Object.assign(createShape({ x: 300, y: 40, width: 50, height: 50 }), { id: 'c' })
+    const page2 = { id: 'pg', background: '#fff', elements: [deep, free] } as Page
+    const before = JSON.stringify(page2)
+    expect(arrangeHoneycomb(page2, [deep.id, 'c'], {}, 'hive')).toBeNull()
+    expect(JSON.stringify(page2)).toBe(before)
+  })
+
+  it('reading order takes rows within half a cell as one row', () => {
+    const at = (id: string, x: number, y: number) =>
+      Object.assign(createShape({ x, y, width: 100, height: 100 }), { id })
+    // b sits 20 px higher than a but in the same row; c is a row below
+    expect(readingOrder([at('c', 0, 200), at('a', 0, 20), at('b', 150, 0)])).toEqual([
+      'a',
+      'b',
+      'c',
+    ])
   })
 })

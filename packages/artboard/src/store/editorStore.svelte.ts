@@ -83,6 +83,7 @@ import {
   type AlignOp,
   type ReorderOp,
 } from '../utils/arrange'
+import { arrangeHoneycomb, readingOrder } from '../utils/honeycomb'
 import { fixPositions } from '../utils/ungroup'
 import { resolveKind } from '../export/html/kind'
 import { provideCanvasHost } from '../components/canvas/host'
@@ -911,21 +912,15 @@ class EditorStore {
     this.selection = [groupId]
   }
 
-  /** Position › Honeycomb: the selection, top to bottom and left to right, as one hive
-   * across its width (utils/honeycomb.ts, loaded on first use) */
-  async honeycombSelection() {
-    const { arrangeHoneycomb } = await import('../utils/honeycomb')
-    const els = [...this.selectedElements].sort((a, b) => a.y - b.y || a.x - b.x)
-    if (els.length < 3) return
+  /** Position › Honeycomb: the selection, in reading order, as one hive across its width
+   * (utils/honeycomb.ts) */
+  honeycombSelection() {
+    const ids = readingOrder(this.selectedElements)
+    if (ids.length < 3) return
     const groupId = uid()
     let made = false
     this.#mutate((d) => {
-      made = !!arrangeHoneycomb(
-        d.pages[this.pageIndex]!,
-        els.map((e) => e.id),
-        {},
-        groupId,
-      )
+      made = !!arrangeHoneycomb(d.pages[this.pageIndex]!, ids, {}, groupId)
     })
     if (made) this.selection = [groupId]
   }

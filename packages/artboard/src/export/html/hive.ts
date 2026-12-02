@@ -9,12 +9,12 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { BREAKPOINTS } from '../../layout/breakpoints'
 import type { CanvasElement, GroupElement, Page } from '../../types'
 import { HEX_RATIO, hivePitch } from '../../utils/honeycomb'
+import { elSel } from './flow'
 
 const HIVE_CSS = `.gl-hive{display:grid!important;align-items:start;justify-items:start;position:relative!important;height:auto!important}
 .gl-hive>[data-el-id]{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;height:auto!important;aspect-ratio:1;box-sizing:border-box}`
 
 const r4 = (n: number) => Math.round(n * 1e4) / 1e4
-const sel = (id: string) => `[data-el-id="${id.replace(/["\\]/g, (c) => `\\${c}`)}"]`
 
 function hives(els: CanvasElement[], out: GroupElement[] = []): GroupElement[] {
   for (const el of els)
@@ -48,10 +48,24 @@ function hiveCss(g: GroupElement, grid: string): string {
       (_, i) => `${grid}>:nth-child(${n}n+${2 * i + 2}){${down}}`,
     )
   const tablet = Math.min(C, 2)
+  // a share of a track (one column pitch) of `n` design px, for widths and margins
+  const ofTrack = (n: number) => `${r4((n / w / a) * 100)}%`
+  // anything but a picture or a shape keeps its size, centred in its cell (as the editor)
+  const others = g.children.filter((c) => c.type !== 'image' && c.type !== 'shape')
+  const centred = others.map((c) => {
+    const side = (w - c.width) / 2
+    const top = (w - c.height) / 2
+    return `${grid}>${elSel(c.id)}{width:${ofTrack(c.width)}!important;aspect-ratio:auto;margin:${ofTrack(top)} 0 ${ofTrack((b - 1) * w + top)} ${ofTrack(side)}!important}`
+  })
+  const phone = others.map(
+    (c) =>
+      `${grid}>${elSel(c.id)}{width:min(100%,${r4(c.width)}px)!important;margin:0 0 ${r4(gap)}px!important}`,
+  )
   return [
-    `${sel(g.id)}{height:auto!important;aspect-ratio:auto!important}`,
+    `${elSel(g.id)}{height:auto!important;aspect-ratio:auto!important}`,
     `${grid}{grid-template-columns:${cols(C)};padding-bottom:${below(C)}}`,
-    `${grid}>*{width:${r4(100 / a)}%!important;margin-bottom:${r4(((b - 1) / a) * 100)}%}`,
+    `${grid}>*{width:${r4(100 / a)}%!important;margin:0 0 ${ofTrack((b - 1) * w)}!important}`,
+    ...centred,
     ...lower(C),
     `@media (max-width:${BREAKPOINTS.tablet.below - 0.02}px){`,
     `${grid}{grid-template-columns:${cols(tablet)};padding-bottom:${below(tablet)}}`,
@@ -60,7 +74,8 @@ function hiveCss(g: GroupElement, grid: string): string {
     '}',
     `@media (max-width:${BREAKPOINTS.phone.below - 0.02}px){`,
     `${grid}{grid-template-columns:minmax(0,1fr);padding-right:0;padding-bottom:0;justify-items:center}`,
-    `${grid}>:nth-child(n){translate:none;width:min(100%,${r4(w)}px)!important;margin-bottom:calc(${r4(gap)}px - ${r4(1 - HEX_RATIO)} * min(100%,${r4(w)}px))}`,
+    `${grid}>:nth-child(n){translate:none;width:min(100%,${r4(w)}px)!important;margin:0 0 calc(${r4(gap)}px - ${r4(1 - HEX_RATIO)} * min(100%,${r4(w)}px))!important}`,
+    ...phone,
     '}',
   ].join('\n')
 }
@@ -73,17 +88,17 @@ export function hiveMarkup(page: Page, markup: string): { markup: string; css: s
   tpl.innerHTML = trustedHtml(markup)
   const css: string[] = []
   for (const g of found) {
-    const n = tpl.content.querySelector<HTMLElement>(sel(g.id))
-    const first = g.children[0] && n?.querySelector<HTMLElement>(sel(g.children[0].id))
+    const n = tpl.content.querySelector<HTMLElement>(elSel(g.id))
+    const first = g.children[0] && n?.querySelector<HTMLElement>(elSel(g.children[0].id))
     const grid = first?.parentElement
     if (!n || !grid || grid === n) continue
     grid.classList.add('gl-hive')
     // the cells in the hive's order, whatever their paint order
     for (const c of g.children) {
-      const cn = grid.querySelector<HTMLElement>(`:scope>${sel(c.id)}`)
+      const cn = grid.querySelector<HTMLElement>(`:scope>${elSel(c.id)}`)
       if (cn) grid.appendChild(cn)
     }
-    css.push(hiveCss(g, `${sel(g.id)} .gl-hive`))
+    css.push(hiveCss(g, `${elSel(g.id)} .gl-hive`))
   }
   if (!css.length) return { markup, css: '' }
   return { markup: tpl.innerHTML, css: [HIVE_CSS, ...css].join('\n') }

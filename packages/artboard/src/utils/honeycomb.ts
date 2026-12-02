@@ -9,6 +9,7 @@
 import type { CanvasElement, GroupElement, Page } from '../types'
 import { groupElements } from './arrange'
 import { elementAabb, unionRects } from './geometry'
+import { groupDepth, MAX_GROUP_DEPTH } from './group-depth'
 
 /** a flat-topped hexagon's height over its width (the `hexagon` shape in a square box) */
 export const HEX_RATIO = Math.sqrt(3) / 2
@@ -67,8 +68,24 @@ export function hiveCells(n: number, columns: number, gap: number, box: HiveBox)
   })
 }
 
+/**
+ * Element ids in reading order: rows top to bottom, each left to right. Elements whose tops
+ * are within half the smallest height of the row's first one share its row.
+ */
+export function readingOrder(els: readonly CanvasElement[]): string[] {
+  const tol = Math.min(...els.map((e) => e.height)) / 2
+  const rows: CanvasElement[][] = []
+  for (const el of [...els].sort((a, b) => a.y - b.y)) {
+    const row = rows.at(-1)
+    if (row && el.y - row[0]!.y < tol) row.push(el)
+    else rows.push([el])
+  }
+  return rows.flatMap((r) => r.sort((a, b) => a.x - b.x).map((e) => e.id))
+}
+
 /** a picture is cut to the hexagon, a plain shape becomes one; anything else keeps its shape */
 function intoCell(el: CanvasElement, cell: HiveCell): void {
+  el.rotation = 0
   if (el.type === 'image' || (el.type === 'shape' && !el.path)) {
     el.x = cell.x
     el.y = cell.y
@@ -99,6 +116,8 @@ export function arrangeHoneycomb(
     .map((id) => page.elements.find((e) => e.id === id))
     .filter((e): e is CanvasElement => !!e)
   if (els.length < 2 || els.length !== order.length) return null
+  // checked before anything moves: grouping must not fail half way
+  if (els.some((e) => groupDepth(e) >= MAX_GROUP_DEPTH)) return null
   const around = unionRects(els.map(elementAabb))
   const box = opts.box ?? { x: around.x, y: around.y, width: around.width }
   const columns = Math.min(

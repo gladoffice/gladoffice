@@ -933,12 +933,18 @@ keeps the flow order`).
     interlock; `gap` is the px between neighbouring edges (default 8 here). The cells fill
     the box's width (a given box's height too, whichever is smaller), from its top left. A
     picture is cut to `mask: 'hexagon'` and a plain shape becomes `shapeId: 'hexagon'`, both
-    sized to the cell; anything else keeps its size, centred in its cell. The elements
+    sized to the cell; anything else keeps its size, centred in its cell; every cell loses
+    its rotation. Nothing moves when the group could not be made (an element already as
+    deep as groups nest). The Position button takes the selection in reading order (rows
+    within half the smallest height of each other count as one row). The elements
     become one group, in the given order, that carries `honeycomb: {columns, gap}`
     (auto-layout.md, Honeycomb) and is returned as `created`; `fit` does not apply
     (`arrange honeycomb cuts pictures and shapes to hexagons in interlocking rows`,
     `utils/honeycomb.test.ts`: `cells of a hive interlock with the gap between edges`,
-    `a hive fits the box width, and a given box's height`).
+    `a hive fits the box width, and a given box's height`, `a cell loses its turn, and
+nothing moves when the group would be too deep`, `reading order takes rows within half a
+cell as one row`; `store/editorStore.test.ts`: `Honeycomb arranges the selection in
+reading order as one hive, in one undo step`).
   - `renameDocument {name}`: the document's name, which is the tab's title and, for a
     document never saved, the file name of its first save (`<name>.glad`, or the Save
     As format's extension); a saved document keeps its file name until Save As

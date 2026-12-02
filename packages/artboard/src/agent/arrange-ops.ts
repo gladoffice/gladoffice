@@ -116,13 +116,18 @@ export const ARRANGE_OP_SCHEMAS = {
         .object({
           x: z.number().describe('px, any'),
           y: z.number().describe('px, any'),
-          width: z.number().positive().describe('px'),
-          height: z.number().positive().describe('px'),
+          width: z.number().positive().max(20000).describe('px'),
+          height: z.number().positive().max(20000).describe('px'),
         })
         .strict()
         .optional()
         .describe('page px; default the box around the elements'),
-      gap: z.number().min(0).optional().describe('px between cells (default 24; honeycomb 8)'),
+      gap: z
+        .number()
+        .min(0)
+        .max(2000)
+        .optional()
+        .describe('px between cells (default 24; honeycomb 8)'),
       columns: z
         .number()
         .int()

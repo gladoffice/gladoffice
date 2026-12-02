@@ -784,7 +784,10 @@ tracks one column pitch wide, its right padding the part of the last cell that r
 past its pitch; each cell is its child node in order, `aspect-ratio:1`, as wide as a cell
 (`width` a percentage of its track), the next row pulled up by a negative bottom margin and
 every second cell of a row moved half a row down (`translate`, so a cell's own `transform`
-stays); the grid's bottom padding makes room for that half row. All lengths are
+stays). The cell rules are `!important`, so a flow child's inline `margin: 0px` never wins;
+a cell that is neither a picture nor a shape keeps its design size, centred in its cell, as
+in the editor; selectors are built with the flow export's `elSel`, which escapes every
+character of an id outside `[A-Za-z0-9_-]`. The grid's bottom padding makes room for that half row. All lengths are
 percentages of the grid, so the hive scales with the window. A picture fills its cell and
 keeps its hexagon as the flow export's stretched mask (Pictures cut to a shape); a shape's
 drawing stretches with its box. It runs over the flow markup (`hiveMarkup`, called by the
@@ -793,7 +796,10 @@ collapses: 2 cells a row on a tablet (when it has more), 1 on a phone (each cell
 design width, centred, no offset). No script, no `clip-path: path()` in px. Acceptance
 (`export/html/hive.test.ts`): `a hive exports as a CSS grid with interlocking rows`,
 `a hive collapses to two columns on a tablet and one on a phone`, `a hive's pictures keep
-their hexagon as a stretched mask`. The converter keeps a hive whole: the cut takes it as one
+their hexagon as a stretched mask`, `a hive overrides the cells’ own margins, and keeps any
+other cell its size`, `a hostile element id cannot leave the style sheet`; in a real browser
+(`e2e/web/flow-export.spec.ts`): `a hive interlocks in the real layout and collapses to one
+column on a phone`. The converter keeps a hive whole: the cut takes it as one
 leaf (`layout/cut.test.ts`: `a hive is one leaf`), so it never becomes a scaled canvas.
 
 ## Scroll motion (`animation/flow-scroll.ts`)
