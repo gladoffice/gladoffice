@@ -95,7 +95,8 @@ function hide(): void {
 function show(el: Element, doc: Document, refresh = false): void {
   const text = el.getAttribute('data-tip')
   if (!text) {
-    hide()
+    if (refresh || anchor !== el) hide()
+    else waitForText(el, doc)
     return
   }
   const t = ensureTip(doc)
@@ -165,6 +166,23 @@ function show(el: Element, doc: Document, refresh = false): void {
 
   if (autoHideTimer !== null) window.clearTimeout(autoHideTimer)
   autoHideTimer = window.setTimeout(hide, AUTO_HIDE_MS)
+}
+
+/**
+ * A tip whose delay ran out while its text was still loading (an empty `data-tip`, such as
+ * the AI mark's tooltip; docs/spec/ai.md, The AI mark) shows once the text arrives, while the
+ * pointer or focus stays on it; `hide` (leaving it) stops the wait.
+ */
+function waitForText(el: Element, doc: Document): void {
+  visibleObserver?.disconnect()
+  visibleObserver = new MutationObserver(() => {
+    if (anchor !== el || !el.isConnected) return hide()
+    if (!el.getAttribute('data-tip')) return
+    visibleObserver?.disconnect()
+    visibleObserver = null
+    show(el, doc)
+  })
+  visibleObserver.observe(el, { attributes: true, attributeFilter: ['data-tip'] })
 }
 
 /** Install the global ScreenTip listeners. Call once from the app entry; returns an uninstaller. */
