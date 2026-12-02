@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it, test } from 'vitest'
 import { contrast, hexToOklch, luminance } from '../src/core/color'
 import { rolesFromPalette, type ColourValues } from '../src/items/colour'
-import { colourFromStyle, styleSwatches } from '../tools/lib/colour'
+import { colourFromStyle, coloursFromStyles, styleSwatches } from '../tools/lib/colour'
 import { COLOUR_ROLES, type ItemOption } from '../src/items/types'
 import { ROOT, readJson } from '../tools/lib/data'
 import { checkColour } from '../tools/lib/item-checks'
@@ -107,12 +107,16 @@ describe('coloursFromStyles', () => {
 })
 
 describe('hand-tuned style palettes (stylepick.md 4.2, Colour)', () => {
-  it('survive a rerun of the generator: monochrome-ui and e-ink dark, soft-utility-ui white cards', () => {
+  it('a rerun of the generator writes the committed palettes, hand-tuned roles included', () => {
     const committed = new Map(
       readJson<ItemOption<ColourValues>[]>('data/items/style-colours.json').map((o) => [o.id, o]),
     )
-    for (const id of ['monochrome-ui', 'e-ink', 'soft-utility-ui'])
-      expect(colourFromStyle(id, ROOT), id).toEqual(committed.get(`from-style:${id}`))
+    // a rerun of the generator writes exactly the committed palettes, hand-tuned roles included
+    const ids = readJson<{ id: string }[]>('data/styles.json').map((s) => s.id)
+    const changed = coloursFromStyles(ids, ROOT).filter(
+      (o) => JSON.stringify(o) !== JSON.stringify(committed.get(o.id)),
+    )
+    expect(changed.map((o) => o.id)).toEqual([])
     const mono = committed.get('from-style:monochrome-ui')!.values.dark
     expect([mono.ground, mono.primary]).toEqual(['#0A0A0A', '#FFFFFF'])
     expect(committed.get('from-style:soft-utility-ui')!.values.light.surface).toBe('#FFFFFF')

@@ -96,6 +96,23 @@ const HAND_TUNED: Record<
   },
   // white cards on the light grey canvas
   'soft-utility-ui': { light: { surface: '#FFFFFF' } },
+  // pale tinted light grounds instead of the swatch's saturated screen green or amber
+  ascii: { light: { ground: '#EFFAF0', surface: '#DFF1E0', muted: '#5E6E5F', line: '#C1D9C2' } },
+  wireframe: {
+    light: { ground: '#EFFBF1', surface: '#DDF1E1', muted: '#5D6E60', line: '#BFD9C4' },
+  },
+  'rave-flyer': {
+    light: { ground: '#F0FAEF', surface: '#E1F1DE', muted: '#606E5D', line: '#C3D8C0' },
+  },
+  'led-matrix': {
+    light: { ground: '#FDF6EA', surface: '#F6EAD5', muted: '#726756', line: '#DFCFB4' },
+  },
+  'cassette-futurism': {
+    light: { ground: '#F0FAEF', surface: '#E1F1DE', muted: '#606E5D', line: '#C3D8C0' },
+  },
+  'net-art': {
+    light: { ground: '#F0FAEF', surface: '#E0F1DE', muted: '#5F6E5E', line: '#C3D8C0' },
+  },
 }
 
 export const colourFromStyle = (styleId: string, root: string) =>

@@ -268,9 +268,11 @@ Field names refer to `packages/artboard/src/types.ts`.
   `tools/lib/colour.ts`) so a rerun of `build-colour.ts` keeps them: the dark sets of
   `monochrome-ui` (a black ground, white as the main colour for inverted blocks with black
   labels, two distinct greys) and `e-ink` (a dark warm grey ground with low-contrast pale grey
-  text, the main colour a mid grey that carries white labels at 4.5:1), and `soft-utility-ui`'s
-  white cards (light surface). Test: `survive a rerun of the generator: monochrome-ui and e-ink
-dark, soft-utility-ui white cards` (`packages/stylepick/tests/items-colour.test.ts`).
+  text, the main colour a mid grey that carries white labels at 4.5:1), `soft-utility-ui`'s
+  white cards (light surface), and the pale tinted light grounds, surfaces, muted text and lines
+  of `ascii`, `wireframe`, `rave-flyer`, `led-matrix`, `cassette-futurism` and `net-art` (their
+  swatches lead with a saturated screen green or amber). Test: `a rerun of the generator writes
+the committed palettes, hand-tuned roles included` (`packages/stylepick/tests/items-colour.test.ts`).
 - **Font pairing**: `{ heading, body, accent? }`, each `{ family, weight }`, plus
   `scripts: Record<Script, { heading, body }>` for zh-Hans, zh-Hant, ja, ko, arabic,
   hebrew, devanagari, thai, cyrillic, greek. Every family exists in `packages/fonts` with the
