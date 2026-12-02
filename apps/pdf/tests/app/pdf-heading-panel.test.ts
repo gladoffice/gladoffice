@@ -7,7 +7,14 @@ import BookmarksPanel from '@/app/components/panels/BookmarksPanel.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { historyStore } from '@/app/stores/historyStore';
-import { writeBookmarks, readBookmarks } from '@/engine/pdfium/bookmarks';
+import {
+  MAX_OUTLINE_DEPTH,
+  readBookmarks,
+  writeBookmarks,
+  type Bookmark,
+} from '@/engine/pdfium/bookmarks';
+import { withUtf16 } from '@/engine/pdfium/memory';
+import { uiStore } from '@/app/stores/uiStore';
 import { headingFixture } from '../engine/helpers/headingFixture';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import headingOutlineSource from '@/web-svelte/HeadingOutline.svelte?raw';
@@ -67,6 +74,41 @@ it('PDF narrow bookmark toolbar retains every action without changing the outlin
   expect(documentStore.getState().dirty).toBe(false);
   expect(doc.save()).toEqual(before);
 });
+it('PDF bookmark rename that the engine refuses leaves the shown outline as the file has it', async () => {
+  await initI18n();
+  await changeLanguage('en');
+  await documentStore.getState().openBytes({
+    name: 'deep.pdf',
+    bytes: await createBlankDocument(1),
+  });
+  const doc = documentStore.getState().doc!;
+  // an outline one level deeper than a read holds (made elsewhere): edits are refused
+  let node: Bookmark = { title: 'Leaf', pageIndex: 0, children: [] };
+  for (let i = MAX_OUTLINE_DEPTH - 2; i >= 0; i--)
+    node = { title: i ? `Level ${i}` : 'Top', pageIndex: 0, children: [node] };
+  writeBookmarks(doc, [node]);
+  let leaf = doc.m.FPDFBookmark_GetFirstChild(doc.handle, 0);
+  for (let child; (child = doc.m.FPDFBookmark_GetFirstChild(doc.handle, leaf));) leaf = child;
+  withUtf16(doc.m, 'Hidden', (ptr) => doc.m.EPDFBookmark_AppendChild(doc.handle, leaf, ptr));
+  documentStore.getState().bump();
+  const view = setup();
+  await waitFor(() => expect(view.getByText('Top')).toBeTruthy());
+  fireEvent.click(view.getByTestId('bookmark-0'));
+  flushSync();
+  fireEvent.click(view.getByRole('button', { name: 'Rename' }));
+  flushSync();
+  const input = view.getByDisplayValue('Top');
+  fireEvent.input(input, { target: { value: 'Renamed' } });
+  fireEvent.blur(input);
+  flushSync();
+  await waitFor(() => expect(uiStore.getState().errorDialog).toBeTruthy());
+  flushSync();
+  expect(view.queryByText('Renamed')).toBeNull();
+  expect(view.getByText('Top')).toBeTruthy();
+  expect(readBookmarks(doc)[0]!.title).toBe('Top');
+  uiStore.getState().clearError();
+});
+
 it('PDF bookmark fallback navigates to heading geometry without changing document bytes', async () => {
   await initI18n();
   await changeLanguage('en');
@@ -119,9 +161,7 @@ it('PDF heading outline toggles have their own name and indent on the logical st
   ];
   const target = document.createElement('div');
   document.body.append(target);
-  mounted.push(
-    mount(HeadingOutline, { target, props: { nodes, onNavigate: vi.fn() } }),
-  );
+  mounted.push(mount(HeadingOutline, { target, props: { nodes, onNavigate: vi.fn() } }));
   flushSync();
   const view = { ...within(target), container: target };
   expect(view.getAllByRole('button', { name: 'Introduction' })).toHaveLength(1);

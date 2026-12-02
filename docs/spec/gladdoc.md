@@ -56,9 +56,16 @@ The `.gladdoc` container follows the conventions decided for `.glad` (2026-11-24
   ZIP, `mimetype` included. Reading either gives the same entries; writing a folder writes only
   changed files and removes entries the new document no longer has (never dot-files such as
   `.git`). A folder is read within its ZIP form's limits (count, a file's size, the total,
-  checked on disk before any file is read), and a write never goes through a link inside the
-  folder (CLI: acceptance `never writes through a folder of the package that is a link out
-of it`, `reads a folder only within the ZIP form limits`).
+  checked on disk before any file is read, and again on the bytes read), and a write never
+  goes through a link inside the folder (CLI: acceptance `never writes through a folder of the
+package that is a link out of it`, `reads a folder only within the ZIP form limits`,
+  `counts files against the limits it is given, not a fixed ceiling`). The CLI reads each
+  file through one descriptor that follows no link at its name and checks, once the file is
+  open and again before each write or removal, that its folder is still inside the package
+  (acceptances `a folder swapped for a link after the walk is never read through`, `… after
+the checks is never written through`). A folder is a package only when its `mimetype` is a
+  regular file (not a link) of at most 256 bytes naming the media type (acceptance `detects a
+package folder only by a small regular mimetype file`).
 
 |              |                                                                            |
 | ------------ | -------------------------------------------------------------------------- |

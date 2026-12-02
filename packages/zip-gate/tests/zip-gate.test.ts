@@ -137,6 +137,40 @@ describe('assertZipInflatesWithinLimits', () => {
     await expect(assertZipInflatesWithinLimits(bytes, LIMITS)).rejects.toThrow(/zip/)
   })
 
+  it('refuses a central directory that does not end where the end record starts', async () => {
+    // JSZip resolves every offset from another base when bytes come before the archive
+    // (it takes the gap as prepended data), so the gate would check other records.
+    const name = 'document.xml'
+    const make = async (bytes: number) => {
+      const zip = new JSZip()
+      zip.file(name, Buffer.alloc(bytes), { createFolders: false })
+      return (await zip.generateAsync({ type: 'nodebuffer' })) as Buffer
+    }
+    const directory = (zip: Buffer) => {
+      const eocd = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]))
+      return { offset: zip.readUInt32LE(eocd + 16), size: zip.readUInt32LE(eocd + 12) }
+    }
+    // a liar (1 MiB behind a 300-byte claim) behind a decoy: an honest archive laid out so
+    // that its central directory sits where the liar's end record points, from the start
+    const liar = await make(1024 * KB)
+    liar.writeUInt32LE(300, liar.lastIndexOf(Buffer.from(name)) - 46 + 24)
+    const honest = await make(300)
+    const at = directory(liar)
+    const own = directory(honest)
+    expect(own.size).toBe(at.size)
+    const decoy = Buffer.alloc(at.offset + at.size)
+    honest.copy(decoy, 0, 0, own.offset)
+    honest.copy(decoy, at.offset, own.offset, own.offset + own.size)
+    const archive = Buffer.concat([decoy, liar])
+    // JSZip takes the decoy as prepended bytes and inflates the liar's whole payload
+    const read = await JSZip.loadAsync(archive)
+    await expect(read.file(name)!.async('uint8array')).rejects.toThrow(/size mismatch/)
+    await expect(assertZipInflatesWithinLimits(archive, LIMITS)).rejects.toThrow(
+      /central directory/,
+    )
+    await expect(assertZipInflatesWithinLimits(honest, LIMITS)).resolves.toBeUndefined()
+  })
+
   it('keeps the default policy shared with the engines', () => {
     expect(DEFAULT_ZIP_LIMITS.maxParts).toBe(10000)
     // owner decision 2026-11-13 (docs/spec/quality.md, Malformed files)

@@ -3,7 +3,15 @@
 // truncated file, a text file renamed .docx, a legacy or encrypted file and a workbook given
 // to a Word command each get one sentence saying so (docs/spec/ai.md, Outside agents),
 // instead of the parser's "end of central directory not found".
-import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs'
+import {
+  closeSync,
+  constants as fsConstants,
+  existsSync,
+  lstatSync,
+  openSync,
+  readSync,
+  statSync,
+} from 'node:fs'
 import { basename, join } from 'node:path'
 import { GLADDOC_MIMETYPE, isGladdocZip } from '@gladoffice/gladdoc/sniff'
 import { GLADSHEET_MIMETYPE, isGladsheetZip } from '@gladoffice/gladsheet/sniff'
@@ -34,6 +42,27 @@ function head(path: string, length: number): Buffer {
   try {
     const buf = Buffer.alloc(length)
     return buf.subarray(0, readSync(fd, buf, 0, length, 0))
+  } finally {
+    closeSync(fd)
+  }
+}
+
+/** The most a package folder's `mimetype` file may hold: a media type and a line end. */
+const MAX_MIMETYPE_BYTES = 256
+
+/**
+ * The text of a package folder's `mimetype` file, or undefined unless it is a small regular
+ * file: a link is not followed and a large file is never read to learn it is not one.
+ */
+export function folderMimetype(dir: string): string | undefined {
+  const path = join(dir, 'mimetype')
+  const stat = lstatSync(path, { throwIfNoEntry: false })
+  if (!stat?.isFile() || stat.size > MAX_MIMETYPE_BYTES) return undefined
+  const fd = openSync(path, fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0))
+  try {
+    const buf = Buffer.alloc(MAX_MIMETYPE_BYTES + 1)
+    const got = readSync(fd, buf, 0, buf.length, 0)
+    return got > MAX_MIMETYPE_BYTES ? undefined : buf.subarray(0, got).toString('latin1')
   } finally {
     closeSync(fd)
   }
@@ -152,14 +181,7 @@ export function packageForm(
   if (!existsSync(path)) return undefined
   const { mimetype, isZip } = GIT_PACKAGES[kind]
   const stat = statSync(path)
-  if (stat.isDirectory()) {
-    const entry = join(path, 'mimetype')
-    return existsSync(entry) &&
-      statSync(entry).isFile() &&
-      readFileSync(entry, 'latin1').trim() === mimetype
-      ? 'folder'
-      : undefined
-  }
+  if (stat.isDirectory()) return folderMimetype(path)?.trim() === mimetype ? 'folder' : undefined
   return stat.isFile() && stat.size > 0 && isZip(head(path, 512)) ? 'zip' : undefined
 }
 

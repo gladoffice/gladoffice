@@ -1,9 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // The folder form of a package (docs/spec/gladdoc.md, Conventions shared with .glad).
-import { existsSync, mkdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { join } from 'node:path'
+import { GLADDOC_MIMETYPE } from '@gladoffice/gladdoc/sniff'
+import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { describe, expect, it } from 'vitest'
-import { readPackageFolder, writePackageFolder } from '../src/package-folder'
+import { isGladFolder } from '../src/fs'
+import { GLAD_LIMITS, readPackageFolder, writePackageFolder } from '../src/package-folder'
+import { packageForm } from '../src/sniff'
 import { tempDir } from './helpers'
 
 const bytes = (text: string) => new TextEncoder().encode(text)
@@ -75,5 +87,39 @@ describe('package folders', () => {
     writeFileSync(join(dir, 'more.bin'), new Uint8Array(1000))
     expect(() => readPackageFolder(dir, { ...limits, maxTotalBytes: 1500 })).toThrow(/1500/)
     expect(readPackageFolder(dir, limits).size).toBe(3)
+  })
+
+  it('counts files against the limits it is given, not a fixed ceiling', async () => {
+    // a .glad holds up to 20,000 parts: a folder `design unpack` wrote must open again
+    const dir = join(tempDir(), 'big.glad')
+    const many = new Map([['mimetype', bytes(GLAD_MIMETYPE)]])
+    for (let i = 0; i < 10_001; i++) many.set(`media/${i}.txt`, bytes(''))
+    await writePackageFolder(dir, many, GLAD_LIMITS)
+    expect(readPackageFolder(dir, GLAD_LIMITS).size).toBe(10_002)
+    expect(() => readPackageFolder(dir, { ...GLAD_LIMITS, maxParts: 10_000 })).toThrow(/10000/)
+  }, 60_000)
+
+  it('detects a package folder only by a small regular mimetype file', () => {
+    const root = tempDir()
+    const doc = join(root, 'a.gladdoc')
+    mkdirSync(doc)
+    writeFileSync(join(doc, 'mimetype'), GLADDOC_MIMETYPE)
+    expect(packageForm(doc, 'gladdoc')).toBe('folder')
+    // a large file named mimetype is not read whole to learn it is not one
+    writeFileSync(join(doc, 'mimetype'), GLADDOC_MIMETYPE + ' '.repeat(4096))
+    expect(packageForm(doc, 'gladdoc')).toBeUndefined()
+    const glad = join(root, 'a.glad')
+    mkdirSync(glad)
+    writeFileSync(join(glad, 'mimetype'), GLAD_MIMETYPE + '\n')
+    expect(isGladFolder(glad)).toBe(true)
+    writeFileSync(join(glad, 'mimetype'), GLAD_MIMETYPE + 'x'.repeat(4096))
+    expect(isGladFolder(glad)).toBe(false)
+    if (process.platform === 'win32') return
+    // a link named mimetype is not followed
+    const real = join(root, 'real-mimetype')
+    writeFileSync(real, GLAD_MIMETYPE)
+    rmSync(join(glad, 'mimetype'))
+    symlinkSync(real, join(glad, 'mimetype'))
+    expect(isGladFolder(glad)).toBe(false)
   })
 })

@@ -27,7 +27,7 @@ import {
 } from 'node:path'
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { assertPackageWithinLimits } from './limits'
-import { assertOfficeInput, packageForm, type OfficeFamily } from './sniff'
+import { assertOfficeInput, folderMimetype, packageForm, type OfficeFamily } from './sniff'
 import { assertNotOpen, noteInput, type OwnTab } from './open-files'
 import { CliError, EXIT, type ErrorHints } from './result'
 
@@ -279,10 +279,7 @@ export function extension(path: string): string {
 export function isGladFolder(abs: string): boolean {
   try {
     if (!statSync(abs).isDirectory()) return false
-    const mimetype = join(abs, 'mimetype')
-    return (
-      existsSync(mimetype) && readFileSync(mimetype, 'utf8').replace(/\r?\n$/, '') === GLAD_MIMETYPE
-    )
+    return folderMimetype(abs)?.replace(/\r?\n$/, '') === GLAD_MIMETYPE
   } catch {
     return false
   }

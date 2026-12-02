@@ -127,10 +127,28 @@ function writeNode(doc: PdfDocument, parent: number, node: Bookmark): void {
   for (const child of node.children) writeNode(doc, bm, child);
 }
 
-/** Replace the whole outline; refused while the outline is past the read limits. */
+/** Whether `list` is within the read limits, so the outline it writes reads back whole. */
+function listFits(list: readonly Bookmark[]): boolean {
+  let nodes = 0;
+  const stack = list.map((node) => ({ node, depth: 0 }));
+  while (stack.length) {
+    const { node, depth } = stack.pop()!;
+    if (++nodes > MAX_OUTLINE_NODES || depth >= MAX_OUTLINE_DEPTH) return false;
+    for (const child of node.children) stack.push({ node: child, depth: depth + 1 });
+  }
+  return true;
+}
+
+/**
+ * Replace the whole outline. Refused, with the outline left as it is, while the outline is
+ * past the read limits or when `list` would be: an outline is only written when it reads back
+ * whole.
+ */
 export function writeBookmarks(doc: PdfDocument, list: Bookmark[]): void {
   if (!outlineFits(doc))
     throw new PdfError('UNSUPPORTED', 'the outline is past the read limits and is kept as it is');
+  if (!listFits(list))
+    throw new PdfError('UNSUPPORTED', 'the new outline would be past the read limits');
   if (!doc.m.EPDFBookmark_Clear(doc.handle))
     throw new PdfError('INTERNAL', 'EPDFBookmark_Clear failed');
   for (const node of list) writeNode(doc, 0, node);

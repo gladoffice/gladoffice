@@ -175,6 +175,11 @@ function scanParts(bytes: Uint8Array): ScannedPart[] {
   if (cdOffset > bytes.byteLength || cdSize > bytes.byteLength - cdOffset) {
     throw new Error('zip: corrupt central directory')
   }
+  // JSZip takes a gap before the end record as prepended data and resolves every offset
+  // from another base; the gate would then check records JSZip never reads.
+  if (cdOffset + cdSize !== eocd) {
+    throw new Error('zip: the central directory does not end where the end record starts')
+  }
   const parts: ScannedPart[] = []
   let pos = cdOffset
   for (let i = 0; i < count; i++) {

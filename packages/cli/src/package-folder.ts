@@ -8,11 +8,16 @@
  * the wording of a codec's typed error.
  */
 import {
+  closeSync,
+  constants as fsConstants,
   existsSync,
+  fstatSync,
   lstatSync,
   mkdirSync,
+  openSync,
   readdirSync,
-  readFileSync,
+  readSync,
+  realpathSync,
   rmdirSync,
   rmSync,
   statSync,
@@ -27,9 +32,6 @@ import type { PackageForm } from './sniff'
 
 /** A package's entries by their `/`-separated path. */
 type PackageEntries = Map<string, Uint8Array>
-
-/** At most this many entries in a folder read, the Office packages' part ceiling. */
-const MAX_ENTRIES = 10_000
 
 /** A `.glad` package's ZIP limits (`@gladoffice/platform/package-folder`, docs/spec/quality.md). */
 export const GLAD_LIMITS: ZipLimits = {
@@ -49,20 +51,56 @@ function assertEntryPath(name: string): void {
     })
 }
 
+const notPackage = (dir: string, what: string) =>
+  new CliError(EXIT.conversion, `${dir}: ${what}, not a package folder`, undefined, {
+    reason: 'invalid_file',
+  })
+
 /** Every regular file under `dir` (dot-entries and links left out), by its relative path. */
-function walk(dir: string, prefix: string, found: string[]): void {
+function walk(dir: string, prefix: string, found: string[], maxParts: number): void {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (hidden(entry.name)) continue
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name
-    if (entry.isDirectory()) walk(join(dir, entry.name), rel, found)
+    if (entry.isDirectory()) walk(join(dir, entry.name), rel, found, maxParts)
     else if (entry.isFile()) found.push(rel)
-    if (found.length > MAX_ENTRIES)
-      throw new CliError(
-        EXIT.conversion,
-        `${dir}: more than ${MAX_ENTRIES} files, not a package folder`,
-        undefined,
-        { reason: 'invalid_file' },
-      )
+    if (found.length > maxParts) throw notPackage(dir, `more than ${maxParts} files`)
+  }
+}
+
+/** Opened without following a link at the last step (0 where the system has no such flag). */
+const NO_FOLLOW = fsConstants.O_NOFOLLOW ?? 0
+
+/** Refuse `path` unless the folder that holds it is still inside the package's real `root`. */
+function assertInside(root: string, path: string): void {
+  const parent = realpathSync(dirname(path))
+  if (parent !== root && !parent.startsWith(root + sep))
+    throw new CliError(EXIT.file, `${path} is outside the package folder`, undefined, {
+      reason: 'invalid_file',
+    })
+}
+
+/**
+ * One file of the package, read through one descriptor: a link at its name is not followed,
+ * its folder must still be inside the package once it is open (a folder swapped for a link
+ * after the walk is refused), and no more than `cap` bytes are read, whatever it has grown to.
+ */
+function readEntry(root: string, path: string, cap: number): Uint8Array {
+  const fd = openSync(path, fsConstants.O_RDONLY | NO_FOLLOW)
+  try {
+    const opened = fstatSync(fd)
+    assertInside(root, path)
+    const now = lstatSync(path)
+    if (!opened.isFile() || now.ino !== opened.ino || now.dev !== opened.dev)
+      throw new CliError(EXIT.file, `${path} changed while it was read`, undefined, {
+        reason: 'invalid_file',
+      })
+    const buf = Buffer.alloc(Math.min(opened.size, cap) + 1)
+    let got = 0
+    for (let n; got < buf.length && (n = readSync(fd, buf, got, buf.length - got, got));) got += n
+    if (got > cap) throw notPackage(root, `${path} grew past the ${cap} bytes left for it`)
+    return new Uint8Array(buf.buffer, buf.byteOffset, got)
+  } finally {
+    closeSync(fd)
   }
 }
 
@@ -76,25 +114,24 @@ export function readPackageFolder(
   limits: ZipLimits = DEFAULT_ZIP_LIMITS,
 ): PackageEntries {
   const names: string[] = []
-  walk(dir, '', names)
-  const tooBig = (what: string) =>
-    new CliError(EXIT.conversion, `${dir}: ${what}, not a package folder`, undefined, {
-      reason: 'invalid_file',
-    })
-  if (names.length > limits.maxParts) throw tooBig(`more than ${limits.maxParts} files`)
+  walk(dir, '', names, limits.maxParts)
   let total = 0
   for (const name of names) {
-    const size = statSync(join(dir, ...name.split('/'))).size
+    const size = lstatSync(join(dir, ...name.split('/'))).size
     total += size
     if (size > limits.maxPartBytes)
-      throw tooBig(`${name} is ${size} bytes (limit ${limits.maxPartBytes} a file)`)
+      throw notPackage(dir, `${name} is ${size} bytes (limit ${limits.maxPartBytes} a file)`)
     if (total > limits.maxTotalBytes)
-      throw tooBig(`its files are over ${limits.maxTotalBytes} bytes in all`)
+      throw notPackage(dir, `its files are over ${limits.maxTotalBytes} bytes in all`)
   }
+  // the checks above hold for what is read: one descriptor per file, inside the package
+  const root = realpathSync(dir)
   const entries: PackageEntries = new Map()
+  let left = limits.maxTotalBytes
   for (const name of names.sort()) {
-    const buf = readFileSync(join(dir, ...name.split('/')))
-    entries.set(name, new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength))
+    const data = readEntry(root, join(dir, ...name.split('/')), Math.min(limits.maxPartBytes, left))
+    left -= data.byteLength
+    entries.set(name, data)
   }
   return entries
 }
@@ -153,6 +190,7 @@ export async function writePackageFolder(
   mkdirSync(dir, { recursive: true })
   for (const name of entries.keys()) assertNoLink(dir, name)
   const old = readPackageFolder(dir, limits)
+  const root = realpathSync(dir)
   const written: string[] = []
   const removed: string[] = []
   for (const [name, bytes] of entries) {
@@ -162,12 +200,17 @@ export async function writePackageFolder(
     if (!out) continue
     const path = join(dir, ...name.split('/'))
     mkdirSync(dirname(path), { recursive: true })
+    // checked again at the moment of writing: the folder may have changed since the start
+    assertNoLink(dir, name)
+    assertInside(root, path)
     writeOutput(path, out)
     written.push(name)
   }
   for (const name of old.keys()) {
     if (entries.has(name)) continue
     const path = join(dir, ...name.split('/'))
+    assertNoLink(dir, name)
+    assertInside(root, path)
     rmSync(path, { force: true })
     pruneEmpty(dirname(path), dir)
     removed.push(name)
