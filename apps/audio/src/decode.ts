@@ -16,7 +16,16 @@ import {
   type Label,
 } from '@gladoffice/audio-core'
 import { untilAborted } from '@gladoffice/platform/worker-task'
-import { isGladaudioPackage } from '@gladoffice/platform/zip-head'
+
+/**
+ * A `.gladaudio` project (docs/format/gladaudio.md): a ZIP (no sound file starts `PK`) whose
+ * stored `mimetype` says so. The ZIP reader loads only for a ZIP, never in a sound file's
+ * first open (check-web-build's first-open budget).
+ */
+export async function isProject(bytes: Uint8Array): Promise<boolean> {
+  if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) return false
+  return (await import('@gladoffice/platform/zip-head')).isGladaudioPackage(bytes)
+}
 
 interface Decoded {
   channels: Channels
@@ -85,7 +94,7 @@ export async function decodeAudio(
 ): Promise<Decoded> {
   // a project imported or joined: its mix (docs/spec/audio.md, Project file); its reader
   // loads only then
-  if (isGladaudioPackage(bytes)) {
+  if (await isProject(bytes)) {
     await decoding?.()
     const { projectMix } = await import('./project')
     return { ...(await projectMix(bytes, signal)), mixed: true }

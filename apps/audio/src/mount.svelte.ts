@@ -8,12 +8,11 @@ import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platfo
 import type { Zippable } from 'fflate'
 import { AudioDoc, keepSourceMedia, mix } from '@gladoffice/audio-core'
 import type { ProjectInfo } from '@gladoffice/audio-core/project'
-import { isGladaudioPackage } from '@gladoffice/platform/zip-head'
 import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
 import { AudioController } from './controller.svelte'
-import { decodeAudio, decodeFailure } from './decode'
+import { decodeAudio, decodeFailure, isProject } from './decode'
 import {
   ACCEPT,
   availableFormats,
@@ -106,7 +105,7 @@ export async function mountEditor(
     }
   }
 
-  if (original && isGladaudioPackage(original.bytes)) {
+  if (original && (await isProject(original.bytes))) {
     // the project with its tracks, clips and labels; its reader loads only now
     const bytes = original.bytes
     const opened = await opening(original, async (signal, decoding) =>
