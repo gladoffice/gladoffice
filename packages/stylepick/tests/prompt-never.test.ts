@@ -91,6 +91,15 @@ describe('never lists in the final check', () => {
     })('de-stijl', { lang: 'en', purpose: 'user' })
     expect(without).toContain(TITLE)
     expect(check(without)).not.toContain(hexagon.en)
+    // Bauhaus's pill buttons and its corner limit agree: the limit names cards and pictures
+    const bauhaus = await createPrompts(read)('bauhaus', {
+      lang: 'en',
+      purpose: 'user',
+      kind: 'designmd',
+    })
+    expect(bauhaus).toContain('--radius-button: 9999px')
+    expect(check(bauhaus)).toContain('Card and picture corners rounded more than 2 %')
+    expect(check(bauhaus)).not.toMatch(/(?<!picture )Corners rounded more/)
     // an AI prompt has no final check, so it never waits for the never file
     const asked: string[] = []
     await createPrompts(async (path) => (asked.push(path), read(path)))('de-stijl', {

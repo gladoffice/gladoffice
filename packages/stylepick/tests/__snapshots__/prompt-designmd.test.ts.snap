@@ -665,7 +665,7 @@ Text of at least 24 px, or 18.7 px bold, may also use these pairs of at least 3:
 - #6E6C6D on #E5E5E2 (4.1:1)
 - #E1251B on #F5F5F2 (4.2:1)
 - #A86157 on #F5F5F2 (4.2:1)
-None of this: Centred layouts, decorative illustration, more than two typefaces, drop shadows, rounded friendly shapes, colour gradients. Gradient fills. Shadows of any kind. Glows. Corners rounded more than 2 % of the shorter side. Lines: Double; Triple; Thick and thin; Hand-drawn, light; Hand-drawn, bold; Sketchy; Marker; Thin brush; Bold brush; Ink wash; Chalk; Crayon; Pencil; Ornate scroll; Deco double; Neon; Pixel; Tape; Rope; Zipper; Wire; Chain; Beads. Shapes and image frames: Hexagon; Card with shadow; Floating; Glass; Neon frame; Blob; Organic; Cloud; Leaf; Flower; Heart; Star; Droplet; Speech bubble; Stamp; Instant photo; Squircle; Inset. Textures: Kraft paper; Canvas; Linen; Woven cloth; Denim; Felt; Cork; Wood grain; Marble; Watercolour wash; Little stars; Confetti. Ornaments: Simple flourish; Scallop; Ribbon; Confetti; Tape; Ticket; Stamp edge; Starburst; Sun rays; Fan.
+None of this: Centred layouts, decorative illustration, more than two typefaces, drop shadows, rounded friendly shapes, colour gradients. Gradient fills. Shadows of any kind. Glows. Card and picture corners rounded more than 2 % of the shorter side. Lines: Double; Triple; Thick and thin; Hand-drawn, light; Hand-drawn, bold; Sketchy; Marker; Thin brush; Bold brush; Ink wash; Chalk; Crayon; Pencil; Ornate scroll; Deco double; Neon; Pixel; Tape; Rope; Zipper; Wire; Chain; Beads. Shapes and image frames: Hexagon; Card with shadow; Floating; Glass; Neon frame; Blob; Organic; Cloud; Leaf; Flower; Heart; Star; Droplet; Speech bubble; Stamp; Instant photo; Squircle; Inset. Textures: Kraft paper; Canvas; Linen; Woven cloth; Denim; Felt; Cork; Wood grain; Marble; Watercolour wash; Little stars; Confetti. Ornaments: Simple flourish; Scallop; Ribbon; Confetti; Tape; Ticket; Stamp edge; Starburst; Sun rays; Fan.
 If you can preview or render your result, look at it and fix anything that breaks this list.
 ",
   "xerox-zine": "# Photocopy zine — design system
@@ -886,23 +886,23 @@ exports[`DESIGN.md output is stable in all six prompt languages > Translated DES
 {
   "es risograph": "759550c5fc758fdc",
   "es soft-3d": "b1637ed6bf786c88",
-  "es swiss": "dbafc3b7ce08c483",
+  "es swiss": "13aa1e4998f97b30",
   "es xerox-zine": "96516b60648927c9",
   "fr risograph": "391c88992dee564a",
   "fr soft-3d": "76162a4b7a0f9c27",
-  "fr swiss": "cb7d6b0fc24a499b",
+  "fr swiss": "b06716e58639463f",
   "fr xerox-zine": "f5c5d4ddd7f9b716",
   "ja risograph": "34109c792f6e3a38",
   "ja soft-3d": "953aa8ab15a10494",
-  "ja swiss": "cc3950fcf78fedb9",
+  "ja swiss": "0c349130237fb5ad",
   "ja xerox-zine": "d4be53cf37768019",
   "ko risograph": "eb23bae9741ebde9",
   "ko soft-3d": "b0a26b171e8cabef",
-  "ko swiss": "1e596be3aef74a40",
+  "ko swiss": "13e8773c395d5f06",
   "ko xerox-zine": "f44f1f101f3c43d3",
   "zh risograph": "1eaa9621b9420e9e",
   "zh soft-3d": "d6d135128304a489",
-  "zh swiss": "c84ae5ba49c93be8",
+  "zh swiss": "255d70cb2dcb6e47",
   "zh xerox-zine": "c83f27d4bd10ff30",
 }
 `;

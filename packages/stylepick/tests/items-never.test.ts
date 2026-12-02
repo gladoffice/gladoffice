@@ -91,6 +91,10 @@ describe('never lists', () => {
     // a shaped picture mask draws no corner, a card still takes `radius`
     const hex = { id: 'h', values: { radius: 0.1, mask: 'hexagon' } }
     expect(breaks('shapes', hex, { maxRadius: 0.02 })).toBe('radius')
+    // a corner mask draws its corner on pictures, as the style check reads it (MASK_CORNERS)
+    expect(breaks('shapes', shapes.get('pill')!, { maxRadius: 0.08 })).toBe('radius')
+    expect(breaks('shapes', shapes.get('squircle')!, { maxRadius: 0.2 })).toBe('radius')
+    expect(breaks('shapes', shapes.get('squircle')!, { maxRadius: 0.22 })).toBeUndefined()
     const hexSquare = { id: 's', values: { radius: 0.5, mask: 'hexagon', radii: { card: 0 } } }
     expect(breaks('shapes', hexSquare, { maxRadius: 0 })).toBeUndefined()
     expect(breaks('lines', optionsOf('lines').get('neon')!, { flags: ['glow'] })).toBe('glow')

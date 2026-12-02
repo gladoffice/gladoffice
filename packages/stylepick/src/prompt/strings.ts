@@ -385,8 +385,8 @@ export const PROMPT_EN: PromptStrings = {
       'soft-shadow': 'Soft, blurred shadows (hard offset shadows are fine)',
       glow: 'Glows',
     },
-    rounded: 'Rounded corners',
-    radius: 'Corners rounded more than {pct} % of the shorter side',
+    rounded: 'Rounded corners on cards and pictures',
+    radius: 'Card and picture corners rounded more than {pct} % of the shorter side',
   },
   subject:
     'Write each image prompt as this template with `{subject}` replaced by one plain sentence that names every element that must appear, for example: "Subject: a still life on a tabletop: a round ceramic teapot, two small cups and a closed book." No text, logos or faces in images.',

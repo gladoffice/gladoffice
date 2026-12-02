@@ -7,6 +7,7 @@ import {
   NEVER_FLAGS,
   NEVER_HUES,
   NEVER_ITEMS,
+  MASK_CORNERS,
   hueFamily,
 } from '@gladoffice/artboard/agent/style-never'
 import type { ColourValues } from '../../src/items/colour'
@@ -28,8 +29,9 @@ interface Shadowed {
 
 /**
  * The roundest corner an option draws on cards (`radii.card ?? radius`) and pictures
- * (`radii.image ?? radius`, only without a mask or under a rounded-rect one) (4.5). A circle is
- * not a rounded corner: a circle-mask picture's 0.5 is the circle itself. Controls (buttons,
+ * (`radii.image ?? radius` without a mask or under a rounded-rect one, a corner mask's own
+ * corner, `MASK_CORNERS`, under pill, arch or squircle) (4.5). A circle is not a rounded
+ * corner: a circle-mask picture's 0.5 is the circle itself. Controls (buttons,
  * badges, inputs) keep their own `radii` and are not counted (owner, 2026-12-02: Bauhaus has
  * pill controls); the `style` check leaves their plates out the same way.
  */
@@ -37,6 +39,8 @@ function cornerRadius(v: Shadowed): number {
   const r = v.radii ?? {}
   const all = [r.card ?? v.radius]
   if (!v.mask || v.mask === 'none' || v.mask === 'rounded-rect') all.push(r.image ?? v.radius)
+  // a corner mask draws its own corner on a picture, as the `style` check reads it
+  else all.push(MASK_CORNERS[v.mask])
   return Math.max(0, ...all.filter((x): x is number => x !== undefined))
 }
 
