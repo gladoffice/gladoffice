@@ -156,8 +156,8 @@ export function linkCss(policy?: MotionPolicy, states?: InteractionStates): stri
     policy === 'never'
       ? hoverRules(both, true, st)
       : policy === 'always'
-        ? hoverRules(plain, false, st)
-        : `${hoverRules(plain, false, st)}@media (prefers-reduced-motion:reduce){${hoverRules(both, true, st)}}`
+        ? hoverRules(plain, false, st, both)
+        : `${hoverRules(plain, false, st, both)}@media (prefers-reduced-motion:reduce){${hoverRules(both, true, st)}}`
   return `${rules}button.gl-btn{appearance:none;border:0;margin:0;padding:0;background:none;font:inherit;color:inherit;text-align:inherit;cursor:pointer}
 [data-gl-card]{position:relative!important;isolation:isolate}
 :is(.gl-stretch,.gl-thru,.gl-thru>.al-in,[data-gl-card]>.al-in){position:static!important}
@@ -523,14 +523,23 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
 
   // every link without a hover of its own gets its kind's; a press (`tap-press`) plays on
   // pointer down only, so it is not a hover
-  const hovered = (timeline.hover ?? [])
-    .filter((s) => s.effect !== 'tap-press')
-    .flatMap((s) => [s.id, ...(s.on ?? [])].map(to))
+  // each id once: a group's steps all name the same members
+  const hovered = [
+    ...new Set(
+      (timeline.hover ?? [])
+        .filter((s) => s.effect !== 'tap-press')
+        .flatMap((s) => [s.id, ...(s.on ?? [])].map(to)),
+    ),
+  ]
   // a link or card with a press of its own (`gl-np`) plays only that press, not the default
   // one (website-app.md, Hover and press in the style's numbers)
-  const pressedIds = (timeline.hover ?? [])
-    .filter((s) => s.effect === 'tap-press')
-    .flatMap((s) => [s.id, ...(s.on ?? [])].map(to))
+  const pressedIds = [
+    ...new Set(
+      (timeline.hover ?? [])
+        .filter((s) => s.effect === 'tap-press')
+        .flatMap((s) => [s.id, ...(s.on ?? [])].map(to)),
+    ),
+  ]
   const ownPress = (n: HTMLElement) =>
     pressedIds.some((h) => {
       const x = nodes.get(h)

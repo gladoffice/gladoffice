@@ -305,7 +305,11 @@ clamp(0, calc((0.56 - l) * 1000), 1) 0 h)`: a label that reads better on white, 
       default, so a file cannot write CSS of its own. **Which press wins:** a link or card
       with a press of its own (`tap-press`, on it, on what it holds, or listening on it) is
       marked `gl-np` and plays only its own press: the default press (tint and movement)
-      skips it; its default hover stays (a press is not a hover, below). Exported CSS only:
+      skips it; its default hover stays (a press is not a hover, below). Where presses of
+      their own do not play (the still rules: `never`, reduced motion) the still default press
+      is for every link, `gl-np` included, at the same specificity. A button with a hover of
+      its own (`gl-ohb`) and no press of its own still takes the default press while moving
+      (its hover tint stays its own). Exported CSS only:
       no script measures or moves anything. Acceptance
       (`packages/artboard/src/export/html/states.test.ts`): `without states the hovers keep
 the default numbers`, `the style's numbers reach the hover and press rules`, `a press
@@ -313,7 +317,8 @@ outranks the hover`, `a press that does not move leaves a button still`, `reduce
 keeps the tints and drops every movement`, `the still brightening waits for a device that
 hovers, focus brightens everywhere`, `under never only the still rules are written`,
       `an easing that is not a timing function falls back`, `a long easing is refused at once`,
-      `numbers out of range are clamped`; `semantic.test.ts`: `a link with a press of its own
+      `numbers out of range are clamped`, `a button with a hover of its own still takes the
+default press`; `semantic.test.ts`: `a link with a press of its own
 plays only its own press`.
     - **A press is not a hover** (QA scan 3, E1, 2026-11-03). A press (`tap-press`, the apps'
       buttons and tab bars) plays on pointer down only, so a link whose only effect is a press
