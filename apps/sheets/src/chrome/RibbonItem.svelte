@@ -115,9 +115,10 @@
         >
         <span
           ><strong>{text(item.label)}</strong
-          >{#if item.ai}{#await import('@gladoffice/ui/svelte/AiMark.svelte') then { default: AiMark }}<AiMark
-                lang={c.lang}
-              />{/await}{/if}</span
+          >{#if item.ai}{#await import('@gladoffice/ui/svelte/AiMark.svelte')}<span
+                style="display:inline-block;width:14px"
+                aria-hidden="true"
+              ></span>{:then { default: AiMark }}<AiMark lang={c.lang} />{:catch}{/await}{/if}</span
         >
         <MenuSelect
           cover

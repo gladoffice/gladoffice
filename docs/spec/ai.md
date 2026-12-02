@@ -202,10 +202,18 @@ key says so`.
     show it: background removal, select subject, OCR, local speech, trace and the image
     editor's Smart fill (MI-GAN; the checkbox called "AI" until this decision,
     image-editor.md). The mark and its controls load when first shown. Opening an editor or
-    its Review tab without a provider does not fetch the mark. Its tooltip loads from the
-    selected language's dictionary and falls back to English until the next translation package.
+    its Review tab without a provider does not fetch the mark, and the idle preload does not
+    fetch it either. The mark is decorative: its width (14 px) is held while it loads, so the
+    control does not grow when it arrives, and a failed load leaves the control without the
+    mark, never hidden or blocked, with no toast. Its tooltip loads from the selected
+    language's dictionary (English until it arrives); the Docs right-click items keep their
+    `data-tip` attribute meanwhile and fill it when the mark arrives.
     The production build checks `the AI mark and its tooltip dictionaries stay out of every
-editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`).
+editor's first open` and `the AI mark stays out of the idle preload's likely and on-use lists`
+    (`tools/tests/check-web-build-lazy.test.mjs`). Acceptance for a failed load: `PDF Ask AI and
+its presets appear without the AI mark when the mark cannot load`
+    (`apps/pdf/tests/app/pdf-ai-mark-failure.test.ts`) and `Slides Check spelling and Translate
+appear without the AI mark when the mark cannot load` (`packages/artboard/src/ai-mark-failure.test.ts`).
     Browser acceptance (`e2e/web/ai-visibility.spec.ts`): `docs: no AI is visible until a
 provider is configured`, `sheets: no AI is visible until a provider is configured`,
     `slides: no AI is visible until a provider is configured`.

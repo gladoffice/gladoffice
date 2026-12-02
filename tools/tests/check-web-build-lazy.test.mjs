@@ -1189,12 +1189,30 @@ test("the AI mark and its tooltip dictionaries stay out of every editor's first 
     'packages/ui/src/ai-mark-locales/en.ts',
   ]) {
     const report = { modules: { [file]: [id] }, firstOpen: { docs: [file] } }
-    const preload = { opening: { slides: [file] }, onUse: { music: [file] } }
+    const preload = { opening: { slides: [file] } }
     assert.deepEqual(aiMarkErrors(report, preload), [
       `The AI mark entered the docs first open: ${id}`,
       `The AI mark entered the slides first open: ${id}`,
     ])
   }
+})
+
+test("the AI mark stays out of the idle preload's likely and on-use lists", () => {
+  const id = 'packages/ui/src/svelte/AiMark.svelte'
+  const report = {
+    modules: {
+      'assets/AiMark.js': [id],
+      'assets/review.js': ['apps/docs/src/web-svelte/Review.svelte'],
+    },
+  }
+  // a chunk that only imports the mark on use is no preload of it
+  const clean = { likely: { docs: ['assets/review.js'] }, onUse: { docs: ['assets/review.js'] } }
+  assert.deepEqual(aiMarkErrors(report, clean), [])
+  const preload = { likely: { sheets: ['assets/AiMark.js'] }, onUse: { docs: ['assets/AiMark.js'] } }
+  assert.deepEqual(aiMarkErrors(report, preload), [
+    `The AI mark entered the sheets likely preload: ${id}`,
+    `The AI mark entered the docs on-use preload: ${id}`,
+  ])
 })
 
 test('version history loads on use, never in the shell or a first open', () => {

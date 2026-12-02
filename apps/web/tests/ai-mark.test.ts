@@ -6,7 +6,7 @@
 // (packages/image-editor/tests/ai-fill-mode.test.ts).
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { icon } from '../src/icons'
 import {
   AI_MARK_PATH,
@@ -52,19 +52,15 @@ it('every control that sends content to the AI provider shows the one AI mark', 
   for (const [file, count] of AI_CONTROLS) {
     const source = src(file)
     const mark = '@gladoffice/ui/svelte/AiMark.svelte'
-    if (file.endsWith('ContextMenuPanel.svelte')) {
-      expect(source).toContain(`import('${mark}')`)
-      expect(source.match(/<ai\.default\b/g)).toHaveLength(count)
-    } else if (file === 'apps/docs/src/web-svelte/Review.svelte') {
-      expect(source).toContain(`lazyPart(() => import('${mark}'))`)
-      expect(source.match(/<mark\.component\b/g)).toHaveLength(count)
-    } else {
-      const importsMark =
-        source.includes(`import AiMark from '${mark}'`) ||
-        source.includes(`import('${mark}') then { default: AiMark }`)
-      expect(importsMark, file).toBe(true)
-      expect(source.match(/<AiMark\b/g)?.length ?? 0, file).toBe(count)
-    }
+    // loaded apart from its control, so a failed load never hides the control: an await
+    // block with a {:catch}, or a lazy part whose failure goes to its own quiet report
+    expect(source, file).toContain(`import('${mark}')`)
+    expect(source, file).not.toContain(`import AiMark from '${mark}'`)
+    expect(source, file).toMatch(/\{:catch\}|\.need\(\(\) => \(markFailed = true\)\)/)
+    // one snippet drawn by every control, or the mark in each control
+    const rendered = source.match(/\{@render aiMark\(\)\}/g)?.length
+    const drawn = source.match(/<(?:AiMark|ai\.default|mark\.component)\b/g)?.length ?? 0
+    expect(rendered ?? drawn, file).toBe(count)
   }
   // Music's AI button, which carries the selected notes into the composer: the same component,
   // loaded with the button (shown only with a provider), so not in Music's first open
@@ -95,9 +91,10 @@ it("the AI mark is the AI button's star, filled, with the tooltip Uses your AI p
   expect(AI_MARK_SVG).toContain('fill="currentColor"')
   expect(AI_MARK_SVG).toContain('aria-hidden="true"')
   expect(aiMarkTip('en')).toBe('Uses your AI provider')
-  // English until the next translation package
+  // English until the language's dictionary arrives, then the translation
   expect(aiMarkTip('fr')).toBe('Uses your AI provider')
-  expect((await loadAiMarkStrings('fr')).tip).toBe('Uses your AI provider')
+  expect((await loadAiMarkStrings('fr')).tip).toBe('Utilise votre fournisseur d’AI')
+  await vi.waitFor(() => expect(aiMarkTip('fr')).toBe('Utilise votre fournisseur d’AI'))
   // its class is not an ai-* class: the AI gate hides it only with its control; its look is
   // inline (no CSS in any first open), in a theme token
   expect(AI_MARK_STYLE).toContain('color:var(--color-brand-secondary)')

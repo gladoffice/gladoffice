@@ -8,5 +8,5 @@
 {#if entry.current.available}
   {#await import('./PdfAgentControls.svelte') then { default: PdfAgentControls }}
     <PdfAgentControls language={lang()} entry={entry.current} mode="ribbon" />
-  {/await}
+  {:catch}<!-- no Ask AI when its code cannot load; no toast -->{/await}
 {/if}

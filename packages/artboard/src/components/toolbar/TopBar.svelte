@@ -160,9 +160,10 @@
       >
         <Icon icon={SquarePen} size={14} />
         <span class="label-lg">{t('Annotate for AI')}</span
-        >{#await import('@gladoffice/ui/svelte/AiMark.svelte') then { default: AiMark }}<AiMark
-            lang={locale.current}
-          />{/await}
+        >{#await import('@gladoffice/ui/svelte/AiMark.svelte')}<span
+            style="display:inline-block;width:14px"
+            aria-hidden="true"
+          ></span>{:then { default: AiMark }}<AiMark lang={locale.current} />{:catch}{/await}
       </button>
     {/if}
     {#if canResize(resolveKind(editor.doc))}

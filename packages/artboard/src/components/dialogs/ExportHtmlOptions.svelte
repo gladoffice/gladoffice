@@ -55,9 +55,10 @@
         ? t('Generating code…')
         : t(
             'Generate semantic code',
-          )}{#await import('@gladoffice/ui/svelte/AiMark.svelte') then { default: AiMark }}<AiMark
-          lang={locale.current}
-        />{/await}
+          )}{#await import('@gladoffice/ui/svelte/AiMark.svelte')}<span
+          style="display:inline-block;width:14px"
+          aria-hidden="true"
+        ></span>{:then { default: AiMark }}<AiMark lang={locale.current} />{:catch}{/await}
     </button>
   {/if}
 </div>

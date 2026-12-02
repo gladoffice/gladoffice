@@ -28,6 +28,6 @@
   >
     {#await import('./PdfAgentControls.svelte') then { default: PdfAgentControls }}
       <PdfAgentControls language={lang()} entry={entry.current} mode="selection" />
-    {/await}
+    {:catch}<!-- no Ask AI when its code cannot load; no toast -->{/await}
   </div>
 {/if}

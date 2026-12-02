@@ -110,7 +110,7 @@
   {#if annotate.app}
     {#await import('./SlideReview.svelte') then { default: SlideReview }}
       <SlideReview />
-    {/await}
+    {:catch}<!-- no AI review when its code cannot load -->{/await}
   {/if}
 {/if}
 
